@@ -160,7 +160,7 @@ void Campaign::account(Country& home) {
         d.front[f].men += u.start - u.men;
         load[f] += shellLoad(t) / 2, tankful[f] += fuelLoad(t) / 2;
         if (u.state == State::OnTrain) d.front[f].trains += 600;
-        if (u.cut || u.state == State::OnTrain || u.state == State::Away) continue;          // out of the depot's reach
+        if (u.cut || u.state == State::OnTrain || u.state == State::OnShip || u.state == State::Away) continue;          // out of the depot's reach
         auto& q = home.depot[f];
         const int64_t burnt = std::min(q.fuel, t.trucks * kIdle);
         q.fuel -= burnt, q.usedFuel += t.trucks * kIdle;
@@ -295,7 +295,7 @@ void Campaign::account(Country& home) {
         say(Event::Note, home.nation, -1, 1, "Steel for the quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month asked, " + nation::kilotonnes(c.steel) + " to be had." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " The page Allotment of the war economy (E) has the rest", true);
     }
     // The record of a month that is over is on the economy's sheet; the diary says so.
-    if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, "What " + nations[home.nation].name + " did in " + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
+    if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, [&] { for (auto* f : nation::record(data, m)) if (f->own) return "What " + data.names.land + " did in "; return std::string("What was done in "); }() + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
     for (auto& u : units) if (u.nation == home.nation) home.countedGuns += u.guns;
 }
 
@@ -382,7 +382,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     int best = -1;
     joined.resize(later.size());
     const nation::Planned* known = f.plan >= 0 ? &home.files->data->plan[size_t(f.plan)] : nullptr;
-    for (size_t i = 0; !known && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
+    for (size_t i = 0; home.raises && !known && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
     Unit u;
     if (best >= 0) u = later[size_t(best)];
     else {

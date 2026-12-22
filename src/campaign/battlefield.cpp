@@ -203,7 +203,8 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         p.faceX = std::sin(a), p.faceY = std::cos(a);
         if (const double w = std::atof(r["width_km"].c_str()); w > 0) p.width = std::clamp(w, 1.0, 12.0) * 1000;
         const std::string& m = r["mission"];
-        p.line = m == "hold" || m == "attack" || m == "screen";
+        p.works = m == "works";
+        p.line = p.works || m == "hold" || m == "attack" || m == "screen";
         for (auto& u : c.units) if (u.id == p.unit) p.cell = u.cell;
         if (p.cell >= 0) out.parts.push_back(std::move(p));
     }
@@ -302,13 +303,14 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             auto& r = out.rings[who];
             if (!r) r = std::make_shared<std::vector<Layout::Ring>>();
             r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands, v[5] == "old" ? 4 : 1, builtFrom(when, fort.xy[0], fort.xy[1])});
-            if (v[5] == "old") continue;
-            auto& each = out.concrete[who];
-            if (!each) each = std::make_shared<std::vector<Works::At>>();
             for (auto& q : map::pillboxes(fort)) {
                 const double dx = q.x - fort.xy[0], dy = q.y - fort.xy[1], far = std::max(1.0, std::hypot(dx, dy));
-                each->push_back({q.x, q.y, dx / far, dy / far, stands, builtFrom(when, q.x, q.y)});
+                r->back().all.push_back({q.x, q.y, dx / far, dy / far, stands, builtFrom(when, q.x, q.y)});
             }
+            if (v[5] == "old") continue;                        // the map does not show their casemates
+            auto& each = out.concrete[who];
+            if (!each) each = std::make_shared<std::vector<Works::At>>();
+            each->insert(each->end(), r->back().all.begin(), r->back().all.end());
             continue;
         }
         if (v[5] == "old") continue;
@@ -415,6 +417,32 @@ bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenari
     return true;
 }
 
+sim::Bunker bunker(const Works::At& a, const Campaign& c, double x, double y, sim::Side side) {
+    sim::Bunker b;
+    b.id = sim::placeId(a.x, a.y), b.x = int32_t(std::lround(a.x - x)), b.y = int32_t(std::lround(a.y - y));
+    b.faceX = int16_t(std::lround(a.faceX * 1000)), b.faceY = int16_t(std::lround(a.faceY * 1000));
+    b.stands = b.built = int16_t(a.stands), b.wire = 1000, b.side = side;      // laid in peace
+    if (const auto* w = c.wornAt(b.id)) {
+        b.stands = w->stands, b.wire = w->wire, b.mines = w->mines, b.since = w->since;
+        if (w->gone()) b.state = w->state == Campaign::Worn::Blown ? sim::Bunker::Blown : sim::Bunker::Broken, b.known = 3;
+    }
+    return b;
+}
+std::vector<sim::Bunker> works(const Layout& l, const Campaign& c, double x, double y, double wide, double high) {
+    std::vector<sim::Bunker> out;
+    const auto camp = camps(c);
+    auto take = [&](uint8_t who, const std::vector<Works::At>& all) {
+        for (auto& a : all) if (a.stands > 0 && a.x > x && a.y > y && a.x < x + wide && a.y < y + high && a.when.by(c.hour / 24)) {
+            const int cell = c.ground->cellAt(a.x, a.y);
+            const uint8_t holds = cell >= 0 && c.owner[size_t(cell)] ? c.owner[size_t(cell)] : who;
+            out.push_back(bunker(a, c, x, y, camp[holds] ? sim::Side::Poland : sim::Side::Germany));
+        }
+    };
+    for (auto& [who, all] : l.concrete) take(who, *all);
+    for (auto& [who, all] : l.rings) for (auto& r : *all) take(who, r.all);
+    return out;
+}
+
 struct Spot { double x, y; };                                   // map metres
 Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campaign& c, const Clash& k, std::string& error, int minute) {
     Field f;
@@ -433,6 +461,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     auto b = std::make_unique<sim::Battle>();
     if (!ground(world, scene, *b, f.scene, c.hour / 24)) return error = "no ground for " + std::string(scene), std::move(f);
     c.lend(b->bridges, camps(c)), b->span();
+    b->add(works(layout, c, f.scene.x, f.scene.y, b->ground.w * b->ground.cell, b->ground.h * b->ground.cell));
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
     // Germany and its friends are the battle's first side, whoever attacks; in a war without them whoever camps() names first.

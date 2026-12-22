@@ -37,8 +37,20 @@ std::string Campaign::nameOf(const Bridge& b) const {
 void Campaign::fell(Bridge& b, int minute, uint8_t by) {
     b.state = Bridge::Blown, b.since = minute, b.fuse = -1, b.nation = by, b.work = 0;
     if (b.rail && ground->rail[size_t(b.cell)]) track[size_t(b.cell)] = 0;
-    auto& e = say(Event::Note, by, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " is blown");
+    auto& e = say(Event::Note, by, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " is blown", true);
     e.hour = minute / 60, e.minute = int8_t(minute % 60);
+    b.told = false, hearOf(b);
+}
+// Whoever blew it knows. The player hears of it when troops or land of his side lie at the bridge, or when somebody in a battle has seen it (giveBack).
+void Campaign::hearOf(Bridge& b) {
+    if (b.told || !player || friends(player, b.nation)) return;
+    auto ours = [&](int c) { return friends(player, owner[size_t(c)]) || std::any_of(at(c).begin(), at(c).end(), [&](int i) { return friends(player, units[size_t(i)].nation); }); };
+    bool near = ours(b.cell);
+    for (int d = 0; d < 8 && !near; ++d) if (const int c = ground->step(b.cell, d); c >= 0) near = ours(c);
+    if (!near && enemies(player, b.nation)) return;
+    b.told = true;                                              // in a war that is not his it is no secret, and nobody forgets it when he enters that war
+    if (!near) return;
+    if (war(player)) say(Event::Note, player, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " is blown", true).other = b.nation;
 }
 
 // Once an hour, before anybody moves.
@@ -58,6 +70,7 @@ void Campaign::demolitions() {
     }
     for (Bridge& b : bridges) {
         if (b.state == Bridge::Blown) {
+            hearOf(b);
             if (b.battle || b.rail) continue;                   // the railway's engineers see to theirs: supply.cpp
             mend(b, 1);
             continue;
@@ -75,7 +88,7 @@ void Campaign::demolitions() {
         }
         if (b.fuse > now || (b.battle && !b.dud)) continue;     // a battle blows its own, at its minute
         if (b.dud) {
-            say(Event::Note, b.nation, b.cell, 1, nameOf(b) + ": the charges have failed"), b.state = Bridge::Spent, b.fuse = -1;
+            say(Event::Note, b.nation, b.cell, 1, nameOf(b) + ": the charges have failed", true), b.state = Bridge::Spent, b.fuse = -1;
             continue;
         }
         fell(b, b.fuse, b.nation);
@@ -98,14 +111,23 @@ void Campaign::lend(std::vector<sim::Bridge>& to, const std::vector<uint8_t>& ca
         const Bridge* b = const_cast<Campaign*>(this)->bridgeAt(s.id);
         if (!b || b->state == Bridge::Spent) continue;
         s.state = b->state == Bridge::Blown ? sim::Bridge::Blown : sim::Bridge::Prepared, s.by = camp[b->nation] ? sim::Side::Poland : sim::Side::Germany;
-        s.since = b->since, s.known = b->state == Bridge::Blown ? 3 : 0, s.fuse = b->state == Bridge::Prepared && !b->dud ? b->fuse : -1;
+        s.since = b->since, s.fuse = b->state == Bridge::Prepared && !b->dud && b->fuse != kHeld ? b->fuse : -1;
+        if (b->fuse == kHeld) s.spared |= uint8_t(1 << int(s.by));
+        // That it is gone knows whoever blew it. Of the others the war keeps count for the player alone; his side goes into a battle with what he knows.
+        s.known = b->state != Bridge::Blown ? 0 : enemies(player, b->nation) && !b->told ? uint8_t(1 << int(s.by)) : 3;
     }
 }
 void Campaign::giveBack(const std::vector<sim::Bridge>& from, double x, double y, uint8_t first, uint8_t second, bool over) {
     for (const sim::Bridge& s : from) {
         Bridge* b = bridgeAt(s.id);
         if (b) b->battle = !over;
+        // Seen in the battle: by those of his who are in it.
+        auto seen = [&](Bridge& k) { if (k.state == Bridge::Blown && !k.told && !friends(player, k.nation)) for (int side = 0; side < 2; ++side) if (const uint8_t n = side ? second : first; n && friends(player, n) && (s.known >> side & 1)) { k.told = true, say(Event::Note, player, k.cell, k.length >= 200 ? 2 : 1, nameOf(k) + " is blown", true).other = k.nation; break; } };
+        if (b && player) seen(*b);
         if (b && s.state == sim::Bridge::Whole && b->state == Bridge::Prepared && s.since > b->since) b->state = Bridge::Spent, b->since = s.since, b->fuse = -1;      // its charges failed there: they must be laid anew
+        // A bridge he wants to stand has no fuse in the war either, and gets none; when he lets it go again it is as any other.
+        auto hold = [&] { if (b->state != Bridge::Prepared || s.state != sim::Bridge::Prepared) return; if (s.spared >> int(s.by) & 1) b->fuse = kHeld, b->dud = false; else if (b->fuse == kHeld) b->fuse = -1; };
+        if (b) hold();
         if (s.state == sim::Bridge::Whole || (b && (b->state == Bridge::Blown || s.since <= b->since))) continue;
         if (!b) {
             Bridge n;
@@ -114,8 +136,11 @@ void Campaign::giveBack(const std::vector<sim::Bridge>& from, double x, double y
             b = &keep(n);
         }
         const uint8_t by = s.by == sim::Side::Germany ? first : second;
-        if (s.state == sim::Bridge::Blown) fell(*b, s.since, by), b->battle = !over;
-        else b->state = Bridge::Prepared, b->since = s.since, b->nation = by;
+        if (s.state == sim::Bridge::Blown) { fell(*b, s.since, by), b->battle = !over; if (player) seen(*b); }
+        else {
+            if (b->nation != by) b->fuse = -1, b->dud = false;  // another's fuse
+            b->state = Bridge::Prepared, b->since = s.since, b->nation = by, hold();
+        }
     }
 }
 }  // namespace campaign

@@ -35,15 +35,23 @@ void Battle::add(const std::vector<Bridge>& more) {
     for (const Bridge& b : more) {
         const auto it = std::lower_bound(bridges.begin(), bridges.end(), b.id, [](const Bridge& a, uint64_t id) { return a.id < id; });
         if (it == bridges.end() || it->id != b.id) bridges.insert(it, b);
-        else if (b.since > it->since) *it = b;                  // whoever saw it later
+        else {
+            const Bridge was = *it;
+            if (b.since > it->since) *it = b;                   // whoever saw it later
+            // What each side wants of it holds in both, and nobody forgets what he has seen: of the same state all of it, of another the charges he found (they are his until he sees what became of them).
+            it->spared = was.spared | b.spared;
+            it->known = uint8_t(it->known | ((was.state == b.state ? 15 : 12) & (was.known | b.known)));
+            if (it->state == Bridge::Prepared) it->known = uint8_t(it->known & ~(4 << int(it->by)));
+            if (was.state == Bridge::Prepared && b.state == was.state && b.by == was.by) it->fuse = was.fuse < 0 ? b.fuse : b.fuse < 0 ? was.fuse : std::min(was.fuse, b.fuse);
+            if (it->state == Bridge::Prepared && it->spared >> int(it->by) & 1) it->fuse = -1;
+        }
     }
 }
 
 bool Battle::prepare(size_t i, Side by) {
     Bridge& b = bridges[i];
     if (beat || b.state != Bridge::Whole) return false;
-    if (b.by != by) b.spared = false;                           // the other side's wish binds nobody here
-    b.state = Bridge::Prepared, b.by = by, b.since = tick, b.known = 0;
+    b.state = Bridge::Prepared, b.by = by, b.since = tick, b.known = uint8_t(b.known & ~(4 << int(by)));      // whoever knew of the enemy's charges there does not forget it; his own men have seen for themselves
     return true;
 }
 
@@ -57,7 +65,7 @@ bool Battle::clear(const Bridge& b, Side of) const {
 bool Battle::blow(size_t i, Side by) {
     Bridge& b = bridges[i];
     if (beat || b.state == Bridge::Blown || !clear(b, by)) return false;
-    b.state = Bridge::Blown, b.by = by, b.fuse = -1, b.since = tick, b.known = uint8_t(1 << int(by));
+    b.state = Bridge::Blown, b.by = by, b.fuse = -1, b.since = tick, b.known = uint8_t((b.known & 12) | 1 << int(by));
     blown.push_back({b.id, seconds()});
     events.push_back({tick, "A bridge is blown", -1, -1, int(by), b.x, b.y});
     span();
@@ -80,22 +88,29 @@ bool Battle::blow(size_t i, Side by) {
 
 // Once a minute: what is due goes, and whoever comes near enough sees that it is gone.
 void Battle::notice() {
-    for (size_t i = 0; i < bridges.size(); ++i) if (const Bridge& b = bridges[i]; b.state == Bridge::Prepared && b.fuse >= 0 && tick >= b.fuse && !b.spared) blow(i, b.by);
-    for (Bridge& b : bridges) if (b.state == Bridge::Blown && b.known != 3)
-        for (const Company& c : companies) if (!(b.known >> int(c.side) & 1) && !c.gone() && std::abs(c.x - b.x * 10) < kSees && std::abs(c.y - b.y * 10) < kSees) { b.known = 3; break; }
+    for (size_t i = 0; i < bridges.size(); ++i) if (const Bridge& b = bridges[i]; b.state == Bridge::Prepared && b.fuse >= 0 && tick >= b.fuse && !(b.spared >> int(b.by) & 1)) blow(i, b.by);
+    for (Bridge& b : bridges) {
+        if (b.state == Bridge::Blown && (b.known & 3) != 3)
+            for (const Company& c : companies) if (!(b.known >> int(c.side) & 1) && !c.gone() && std::abs(c.x - b.x * 10) < kSees && std::abs(c.y - b.y * 10) < kSees) { b.known |= 3; break; }
+        // Charges that were found there and are gone since: engineers beside it see that as well.
+        if (b.state == Bridge::Whole && (b.known & 12))
+            for (const Company& c : companies) if ((b.known >> int(c.side) & 4) && !c.gone() && types[c.type].branch == Branch::Engineer && std::abs(c.x - b.x * 10) < 5000 + b.length * 5 && std::abs(c.y - b.y * 10) < 5000 + b.length * 5) b.known = uint8_t(b.known & ~(4 << int(c.side)));
+    }
 }
 
-// As this side knows them: its own preparations, the enemy's only where its engineers have found them, and a bridge that is gone only once somebody has seen it.
-bool Battle::seemsWhole(const Bridge& b, Side side) const {
-    return b.state == Bridge::Whole || ((b.state == Bridge::Blown || b.by != side) && !(b.known >> int(side) & 1));
+// Its own preparations; the enemy's only where its engineers have found them, and then until it is seen what became of them; and that it is gone only once somebody
+// has seen it. Of everything else a side believes that the bridge stands and is free.
+Bridge Battle::bridgeAs(const Bridge& b, Side side) const {
+    Bridge k = b;
+    k.spared = uint8_t(b.spared & 1 << int(side));
+    if (b.state == Bridge::Blown ? b.known >> int(side) & 1 : b.state == Bridge::Prepared && b.by == side) return k;
+    k.since = k.fuse = -1, k.state = Bridge::Whole;
+    if (b.known >> int(side) & 4) k.state = Bridge::Prepared, k.by = Side(1 - int(side));     // when it is to go, only they know
+    return k;
 }
 std::vector<Bridge> Battle::bridgesAs(Side side) const {
     std::vector<Bridge> out = bridges;
-    for (Bridge& b : out) if (b.state == Bridge::Whole) b.spared &= b.by == side;
-    else {
-        if (seemsWhole(b, side)) b.state = Bridge::Whole, b.since = b.fuse = -1, b.spared = false;
-        else if (b.by != side && b.state == Bridge::Prepared) b.since = b.fuse = -1, b.spared = false;        // when it is to go, only they know
-    }
+    for (Bridge& b : out) b = bridgeAs(b, side);
     return out;
 }
 }  // namespace sim

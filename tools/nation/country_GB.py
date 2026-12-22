@@ -25,6 +25,7 @@ D = [
 ('quad', 'Gun tractors', 'tractor', 'trucks', '1938-01', 18000, 6500, 0, 250, 0, 0, 200, 2500, OURS, ''),
 ('bedford', 'Lorries and trucks', 'truck', 'trucks', '1930-01', 7000, 3600, 0, 140, 0, 0, 5000, 45000, OURS, 'The army took civil lorries as well'),
 ('hurricane', 'Hurricane and Spitfire', 'fighter', 'planes', '1938-01', 90000, 7800, 3000, 60, 0, 300, 300, 620, 'RICHARDS', '39 fighter squadrons at home; the reserve ours. Price as the Bf 109'),
+('curtiss', 'Curtiss Mohawk and Tomahawk', 'fighter', 'planes', '1940-07', 110000, 7800, 3000, 60, 0, 0, 0, 0, OURS, 'Bought in the United States: not made here'),
 ('wellington', 'Wellington, Whitley and Hampden', 'bomber', 'planes', '1938-01', 330000, 24000, 13500, 260, 0, 200, 120, 330, OURS, 'Price ours, beside the He 111'),
 ('blenheim', 'Blenheim and Battle', 'bomber', 'planes', '1937-01', 170000, 13000, 7000, 150, 0, 0, 500, 620, OURS, ''),
 ('hudson', 'Hudson and other American bombers', 'bomber', 'planes', '1939-06', 260000, 18000, 10000, 180, 0, 0, 20, 50, OURS, 'Bought in the United States: not made here'),
@@ -96,7 +97,7 @@ c.extra([
 ('abroad_grows', 0, '', OURS, L, ''), ('free_metals', 400, '', OURS, L, ''), ('free_food', 340, '', OURS, L, 'Chosen so that the gold goes as it went: a thousand million Reichsmark left in December 1940'), ('free_fibres', 300, '', OURS, L, ''), ('free_rest', 350, '', OURS, L, ''), ('swap_dearer', 1150, '', OURS, L, 'From the sterling area in place of America, dearer or farther'),
 *[(f'swap_{k}', v, '', OURS, L, '') for k, v in (('food', 700), ('fibres', 400), ('ore', 500), ('oil', 350), ('metals', 400), ('rubber', 900), ('rest', 300))],
 ])
-c.names('How the books of the United Kingdom are written. rate: pounds for a Reichsmark, 4.03 dollars and 40 cents.', land='the United Kingdom', people='British men and women', books='the United Kingdom', money='pounds', bank='The Bank of England', boats='Submarines', builders='Builders', rate=0.0993)
+c.names('How the books of the United Kingdom are written. rate: pounds for a Reichsmark, 4.03 dollars and 40 cents.', land='the United Kingdom', people='British men and women', books='the United Kingdom', money='pounds', bank='The Bank of England', boats='Submarines', builders='Builders', rate=0.0993, weak="Much in these books is borrowed from Germany's or estimated. What America lends from March 1941 on comes as history had it, whatever this war has become.")
 
 R = [   # mines oremines steelworks synthetic refinery buna smelters powder floor
 ('south', 'London and the south', 17, 0, 0, 0, 300, 500, 0, 250, 364), ('midlands', 'The Midlands and Lincolnshire', 222, 787, 270, 0, 100, 500, 0, 150, 217), ('yorkshire', 'Yorkshire', 193, 18, 134, 0, 100, 0, 0, 100, 85), ('northwest', 'Lancashire and Cumberland', 70, 67, 30, 0, 250, 0, 0, 200, 144),
@@ -109,7 +110,7 @@ c.routes([
 ('heavy', 'Fuel oil', 'fueloil', 330, 30, 500, 'uk_atlantic', DIG, '4.7 Mt in 1940'), ('gasoil', 'Gas oil, kerosene and lubricants', 'diesel', 150, 46, 500, 'uk_atlantic', DIG, ''),
 ('copper', 'Copper from Canada, Chile and Rhodesia', 'copper', 34, 449, 400, 'uk_atlantic', ABS, '313 kt in 1939, 480 in 1940'), ('rubber', 'Rubber from Malaya', 'rubber', 12, 800, 0, 'uk_south', ABS, '70 kt in 1939, 203 in 1940'),
 ('aluminium', 'Aluminium from Canada', 'aluminium', 6, 1100, 800, 'uk_atlantic', OURS, 'Amounts not in the accounts'), ('grain', 'Grain from Canada and the Plate', 'grain', 740, 95, 550, 'uk_atlantic', ABS, '8.8 Mt in 1939, 9.1 in 1940, 7.0 in 1941'),
-('hudsons', 'Aircraft from America', 'hudson', 100, 260000, 1000, 'uk_atlantic', DIG, 'Table 135: what reached the United Kingdom', '1940-01'), ('curtiss', 'Fighters from America', 'hurricane', 20, 110000, 1000, 'uk_atlantic', OURS, 'Curtiss, counted with the others', '1940-07'),
+('hudsons', 'Aircraft from America', 'hudson', 100, 260000, 1000, 'uk_atlantic', DIG, 'Table 135: what reached the United Kingdom', '1940-01'), ('curtiss', 'Fighters from America', 'curtiss', 20, 110000, 1000, 'uk_atlantic', OURS, 'How many is ours', '1940-07'),
 ], 'What Britain buys abroad, thousand tonnes a month, weapons in pieces. price: Reichsmark a tonne or a piece. free: thousandths to be paid in dollars, gold or Canadian dollars. sea: the ships\' route in data/oob/sea_routes.tsv.')
 def scale(i, *points): return [(f'route.{i}', m, v, '', s, '') for m, v, s in points]
 c.curves([

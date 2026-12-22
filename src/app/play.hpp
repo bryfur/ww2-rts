@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <regex>
 #include <sstream>
 
@@ -74,6 +75,41 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
                 if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+            } else if (what == "days") {                        // days H:M [no]: N again and again until then, as one who lets quiet times go by. What is asked he answers as late as he can, and as it would be without him; "no": with the second answer. Nothing may be decided while he is not asked.
+                int h = 0, m = 0, presses = 0, asked = 0, past = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                const size_t say = a.size() > 1 && a[1] == "no" ? 1 : 0;
+                const double from = g.minutes();
+                double seconds = 0, longest = 0, real = 0;
+                std::map<std::string, int> open;                // questions that lie there, and when they are over
+                auto look = [&] {
+                    for (auto& [id, due] : open) if (std::none_of(g.papers.begin(), g.papers.end(), [&, id = id](auto& q) { return q.id == id; })) {
+                        if (g.war && g.war->hour >= due) printf("PAST    %s, which waited until hour %d\n", id.c_str(), due), ++past, good_ = false;
+                        else printf("gone: %s, %d hours before its time\n", id.c_str(), g.war ? due - g.war->hour : 0);        // its matter came to an end before
+                    }
+                    open.clear();
+                    for (auto& q : g.papers) if (q.kind == Paper::Question) open[q.id] = q.due;
+                };
+                for (int still = 0; still < 40 && g.minutes() - g.begins < h * 60 + m;) {
+                    for (auto& q : g.papers) if (q.kind == Paper::Question && q.answers.size() > 1 && g.war && (q.state || q.due - g.war->hour <= 24)) {
+                        const size_t answer = say ? std::min(say, q.answers.size() - 1) : size_t(q.standing);
+                        g.answers.push_back({q.id, int(answer)}), ++asked, open.erase(q.id);
+                        printf("signed: %s: %s\n", q.title.c_str(), q.answers[answer].word.c_str());
+                    }
+                    run(0.1);
+                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
+                    look();
+                    const double was = g.minutes();
+                    tap("n", SDL_KMOD_NONE, true), tap("n", SDL_KMOD_NONE, false), ++presses;
+                    double took = 0;
+                    const Uint64 at0 = SDL_GetTicksNS();
+                    for (run(1 / 60.0); !g.paused && took < 60; took += 1 / 60.0) run(1 / 60.0), look();
+                    real += double(SDL_GetTicksNS() - at0) * 1e-9, seconds += took, longest = std::max(longest, g.minutes() - was), still = g.minutes() > was ? 0 : still + 1;
+                    if (still > 2) tap("escape", SDL_KMOD_NONE, true), tap("escape", SDL_KMOD_NONE, false), run(0.2);       // some sheet lies there
+                }
+                const double gone = (g.minutes() - from) / 1440;
+                if (g.minutes() - g.begins < h * 60 + m) printf("STUCK   after %.0f days\n", gone), good_ = false;
+                printf("%s days: %.0f in %d pictures and %.0f s of this machine, N %d times, %d answers, the longest run %.1f days, %d decisions passed\n", past ? "PAST   " : "ok     ", gone, int(seconds * 60), real, presses, asked, longest / 1440, past);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
@@ -135,13 +171,13 @@ public:
                     }
                     continue;
                 }
-                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff" || who == "gate" || who == "drill" || who == "stables" || who == "garage" || who == "range";      // behind the front and in the barracks, whoever is nearest
-                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
+                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff" || who == "office" || who == "gate" || who == "drill" || who == "stables" || who == "garage" || who == "range";      // behind the front and in the barracks, whoever is nearest
+                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || (who.rfind("battery:", 0) == 0 || who.rfind("company:", 0) == 0)) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
                     int stand = 0, company = -1;                // whose place it is
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
-                    if (who != "train") { for (auto& t : g.stands) if (!t.fought) for (size_t k = 0; k < t.now->companies.size(); ++k) {
+                    if (who != "train") { for (auto& t : g.stands) if (t.now && (!t.fought || who.rfind("company:", 0) == 0)) for (size_t k = 0; k < t.now->companies.size(); ++k) {
                         const auto& c = t.now->companies[k];
                         const auto branch = sim::types[c.type].branch;
                         if (life && (c.gone() || k >= t.outfits.size() || t.outfits[k] < 0 || g.outfits[size_t(t.outfits[k])].service != who)) continue;
@@ -150,13 +186,13 @@ public:
                             if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug) + ", " + std::to_string(c.posts) + " works, wire " + std::to_string(c.wire) + ", " + std::to_string(c.men) + " men";
                             continue;
                         }
-                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun or vehicle, or called so, by a part of the name in the lists: battery:150_mm, battery:motorcycle_company
+                        if ((who.rfind("battery:", 0) == 0 || who.rfind("company:", 0) == 0)) {    // whoever is on the march with such a gun or vehicle, or called so, by a part of the name in the lists: battery:150_mm, battery:motorcycle_company; company: likewise, on the march or not
                             const bool own = k < t.outfits.size() && t.outfits[k] >= 0 && size_t(t.outfits[k]) < g.outfits.size();
                             bool has = own && (g.outfits[size_t(t.outfits[k])].weapons + "\n" + g.outfits[size_t(t.outfits[k])].vehicles + "\n" + g.outfits[size_t(t.outfits[k])].name).find(who.substr(8)) != std::string::npos;
                             has |= !own && std::string(sim::types[c.type].name).find(who.substr(8)) != std::string::npos;
                             for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
-                            if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
+                            if (has && (c.moving || who[0] == 'c') && !c.gone() && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
                             continue;
                         }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;

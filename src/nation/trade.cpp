@@ -55,6 +55,11 @@ void Economy::tradeMonth(int month) {
     // Exports follow the markets of the world, the steel given to them, what was brought in to make them of, and prices.
     int64_t earned = part(part(D.exports(month), paid_), 700 + met(FromFibres) * 2 / 10 + met(FromRest) / 10);
     earned = part(earned, std::clamp<int64_t>(1000 - (p.prices - 1000) / 2, 500, 1050));
+    // A money that is dearer than history's sells less abroad, and whoever has it takes it out of the country before it falls; a cheaper one brings
+    // both back, and at home everything from abroad costs more. The measures are ours.
+    const int64_t dearer1 = dear() - 1000, flight = dearer1 ? mul(D.get("flight"), std::clamp<int64_t>(dearer1, -500, 500), 1000) : 0;
+    earned = part(earned, 1000 - std::clamp<int64_t>(dearer1, -500, 500) / 2);
+    if (dearer1 < 0) p.prices -= dearer1 / 40;
     // Free currency is paid in few countries, and most of them have goods enough of their own: whoever wants more of it sells below his cost.
     const int64_t usual = D.get("export_free"), free = part(earned, policy.dollars), lost = part(part(earned, std::max<int64_t>(0, policy.dollars - usual)), D.get("export_dumped"));
     earned -= std::min(lost, earned - free);
@@ -80,9 +85,9 @@ void Economy::tradeMonth(int month) {
         for (int k = 0; k < kAbroad; ++k) got[k] += extra[k];
         left = after;
     }
-    // What is still left buys for the stores: up to half as much again of what cannot be had in clearing.
+    // What is still left buys for the stores: up to half as much again (or what the row stores_bought says) of what cannot be had in clearing.
     int64_t store[kAbroad] = {}, stored[kAbroad];
-    for (int k : {FromOre, FromOil, FromMetals, FromRubber}) store[k] = left > 0 ? p.want[k][Free] / 2 : 0;
+    for (int k : {FromOre, FromOil, FromMetals, FromRubber}) store[k] = left > 0 ? part(p.want[k][Free], D.get("stores_bought", 500)) : 0;
     left = spend(left, store, policy.abroad, stored);
     for (int k = 0; k < kAbroad; ++k) {
         p.spent[k][Clearing] = got[k];
@@ -92,7 +97,7 @@ void Economy::tradeMonth(int month) {
     }
     for (int k = 0; k < kAbroad; ++k) if (stored[k]) p.spent[k][Free] += stored[k], p.got[k][Free] += mul(1000, stored[k], p.want[k][Free]);
     p.earned = earned, p.freeEarned = free;
-    p.exchange = std::max<int64_t>(0, std::min(p.exchange + free + D.invisiblesFree(month), D.get("exchange_kept")) + left);
+    p.exchange = std::max<int64_t>(0, std::min(p.exchange + free + D.invisiblesFree(month), D.get("exchange_kept")) + left - flight);
     p.clearing = p.clearing + earned - free + D.invisibles(month) - sent;
 }
 
@@ -101,6 +106,7 @@ int64_t Economy::met(Abroad k) const {
     const int64_t all = p.want[k][Free] + p.want[k][Clearing];
     return all ? mul(p.got[k][Free], p.want[k][Free], all) + mul(p.got[k][Clearing], p.want[k][Clearing], all) : 1000;
 }
+int64_t Economy::dear() const { return data->money.at.empty() ? 1000 : mul(1000, policy.money, std::max<int64_t>(1, data->money(monthOf(day_)))); }
 // What of a route's goods is paid for this month.
 int64_t Economy::bought(const Route& r) const {
     if (!trades()) return 1000;

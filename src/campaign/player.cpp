@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -46,27 +46,49 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     if (player && !friends(player, u.nation)) return no(Answer::Foreign);
     if (u.state == State::Away) return no(Answer::InBattle);
     if (u.train != Rail::None && u.train != Rail::Marching) return no(Answer::OnTrain);
+    if (u.state == State::OnShip) return no(Answer::OnShip);
     if (u.state == State::Mobilising) return no(Answer::Mobilising);
     if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     if (types[size_t(u.type)].kind == Type::Fortress && cell != u.cell) return no(Answer::Fortress);
     if (uint8_t o = owner[size_t(cell)]; !passes(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
-    r.arrives = std::max<int>(1, nations[u.nation].planHours);
+    // It refuses now, and not after a week on the road: drill() asks for the same.
+    if (m == Mission::Attack && war(u.nation) && stores(u) < 90 && !u.cut) return no(Answer::Empty);
+    if (m == Mission::Attack && war(u.nation) && u.cohesion < kStalled) return no(Answer::Worn);
+    r.arrives = std::max<int>(1, (nations[u.nation].planHours + 1) / 2);        // it goes straight to the division: the army's half of the work falls away, as for one under a staff he leads
     if (u.nextTarget >= 0 && u.nextMission == m && ground->apart(u.nextTarget, cell) <= 2) r.arrives = std::min<int>(r.arrives, u.nextIn);       // a small change to what is already on the wire
     if (cell != u.cell) {
         Unit t = u;                                             // a copy marches ahead
         t.held = true;
-        if (!route(t, cell, types[size_t(u.type)].motorised || m != Mission::Attack) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
+        if (!route(t, cell, true) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
+        // By the clock: as march() has it, faster than on average while it is light and not at all at night, unless it goes back.
+        const bool must = m == Mission::Withdraw || m == Mission::Refuge || u.cut > 0;
+        const float slow = 1 + float(std::max(0, u.fatigue - 400)) / 1500;
+        auto clock = [&](float work) {
+            int n = 0;
+            for (float left = work * slow; left > 0.01f && n < 24 * 60; ++n) { const int h = (hour + r.arrives + n) % 24; const bool dark = h < 5 || h >= 20; if (must) left -= 1 / (dark ? 1.3f : 0.8f); else if (!dark) left -= 1 / 0.65f; }
+            return n;
+        };
         float h = 0;
         int at_ = u.cell;
-        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
-        r.march = int(std::lround(h));
+        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); if (!k) r.contact = clock(h); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
+        r.march = clock(h);
     }
     if (m == Mission::Attack && war(u.nation)) {
         float with = 0, there = worth(u.nation, cell) + 0.4f * std::max(0.0f, expected(u.nation, cell, 1) - float(fear_[u.nation][size_t(cell)]) / 10);
         for (auto& o : units) if (friends(u.nation, o.nation) && o.inField() && (o.state == State::Ready || (companies && o.state == State::Away)) && (&o == &u || (o.mission == Mission::Attack && ground->apart(o.cell, cell) <= 2))) with += power(o, true);
         if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
+        // A day of fight() against somebody half dug in, ten hours of light, this division's share of it.
+        if (there > 0.5f) r.lose = int(1.5f * (0.4f + 1.6f * 0.5f) * std::min(there, with * 3) * 10 * power(u, true) / std::max(1.0f, with)) / 50 * 50;
+        for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
+        r.works = enemies(u.nation, law[size_t(cell)]) && fort(cell) > 20;
+        r.lack = stores(u) < 300 ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : u.fatigue > 650 ? Reason::Tired : Reason::None;
     }
     return r;
+}
+
+const char* Campaign::dry(const Unit& u) const {
+    if (types[size_t(u.type)].motorised && u.fuel <= std::min(u.supply, u.ammo)) return "petrol";
+    return u.ammo <= u.supply ? "shells" : "bread";
 }
 
 Reply Campaign::order(int i, Mission m, int cell) {
@@ -75,13 +97,13 @@ Reply Campaign::order(int i, Mission m, int cell) {
     Unit& u = units[size_t(i)];
     if (u.train == Rail::Marching) u.train = Rail::None, u.path.clear();
     u.held = true;
-    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives);
+    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives), u.nextTold = true;
     return r;
 }
 void Campaign::release(int i) {
     if (i < 0 || size_t(i) >= units.size()) return;
     Unit& u = units[size_t(i)];
-    u.held = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
+    u.held = u.told = u.nextTold = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
     for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2) hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour + 1);
 }
 
@@ -155,7 +177,7 @@ Reply Campaign::direct(int h, const Directive& d) {
 
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
-    q.orderIn = -1, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
+    q.orderIn = -1, q.runs = true, q.running = q.order, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
     if (q.stance == Stance::Attack) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
         if (q.order.objective >= 0) q.legs.push_back({place(q.order.objective), q.order.objective, -1});
@@ -167,7 +189,13 @@ void Campaign::releaseHq(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
-    q.held = q.asks = false, q.orderIn = -1, q.order = {}, q.chosen = {}, q.until = hour;
+    q.held = q.asks = q.runs = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
+    // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
+    for (Unit& u : units) if (!u.held && (u.told || u.nextTold)) {
+        bool under = false, led = false;
+        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) under |= k == h, led |= hqs[size_t(k)].level <= 2 && hqs[size_t(k)].held;
+        if (under && !led) u.told = u.nextTold = false;
+    }
 }
 
 void Campaign::ask(int h, bool yes) {

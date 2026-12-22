@@ -16,6 +16,7 @@ carrier	Bren carriers and armoured cars	carrier	tanks	1936-01	13000	5500	0	40	0	
 quad	Gun tractors	tractor	trucks	1938-01	18000	6500	0	250	0	0	200	2500	ours	
 bedford	Lorries and trucks	truck	trucks	1930-01	7000	3600	0	140	0	0	5000	45000	ours	The army took civil lorries as well
 hurricane	Hurricane and Spitfire	fighter	planes	1938-01	90000	7800	3000	60	0	300	300	620	RICHARDS	39 fighter squadrons at home; the reserve ours. Price as the Bf 109
+curtiss	Curtiss Mohawk and Tomahawk	fighter	planes	1940-07	110000	7800	3000	60	0	0	0	0	ours	Bought in the United States: not made here
 wellington	Wellington, Whitley and Hampden	bomber	planes	1938-01	330000	24000	13500	260	0	200	120	330	ours	Price ours, beside the He 111
 blenheim	Blenheim and Battle	bomber	planes	1937-01	170000	13000	7000	150	0	0	500	620	ours	
 hudson	Hudson and other American bombers	bomber	planes	1939-06	260000	18000	10000	180	0	0	20	50	ours	Bought in the United States: not made here

@@ -1,3 +1,4 @@
+# start: --front
 # As Spain in September 1939: a slip says that others go to war, and the clock goes on. A war opened from a file tells none of it again.
 # For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1

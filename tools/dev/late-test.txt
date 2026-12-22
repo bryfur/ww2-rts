@@ -1,3 +1,4 @@
+# start: --front
 # Papers whose matter is over do not lie on the desk any more, and an opened save has the list and the dates it was saved with. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:Before_the_war

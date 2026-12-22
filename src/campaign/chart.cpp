@@ -180,7 +180,7 @@ Point Chart::station(double x, double y) {
     return best;
 }
 Point Chart::crossroads(double x, double y) {
-    const uint64_t key = uint64_t(uint32_t(int32_t(std::lround(x)))) << 32 | uint32_t(int32_t(std::lround(y)));
+    const std::array<int, 3> key{int(std::lround(x)), int(std::lround(y)), world_.quarter(day_)};
     {
         std::lock_guard lock(mutex_);
         if (auto it = crossroads_.find(key); it != crossroads_.end()) return it->second;

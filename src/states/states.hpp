@@ -53,17 +53,32 @@ struct Fact {
 };
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
+struct Effect {
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead } kind = Pace;
+    int against = -1;                                           // Word: against whom, -1: anybody
+    int in = 0;                                                 // quarters until it begins
+    int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
+    std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
+};
 struct Row {                                                    // an act a power may come to by itself: acts.tsv
     std::string id, text;
     int power = -1;
     enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers
     std::vector<int> about;                                     // questions for Claim, a power for Vouch and Join
     int size = 0;                                               // Vouch: points of the word
+    int against = -1;                                           // and against whom it holds; -1: anybody
     Facts needs, like;
     int month = 0;                                              // the likeliest, months of the calendar
     int aim = 0;
     bool told = false;                                          // a crime of the state ("deed"): it happens and is told. Nobody is asked, no player can order, hasten or prevent it
     int desk = 0;                                               // days a player who leads this state is asked, if it needs no lead
+    bool middleBooks = false;                                   // that answer turns a dial: without an economy it is not offered
+    std::string middleText;                                     // what is told of the act when it was done that way
+    std::vector<Effect> middle;                                 // what the answer between yes and no does; empty: it is put off by three months
+    bool needsBooks = false;                                    // it turns a dial of the economy
+    bool dated = false;                                         // it comes on its day like a deed, and is none: a war outside the map
+    bool own = false;                                           // nobody comes to it by himself: only a player who leads this state can take it up (undertake)
+    std::vector<Effect> effects;                                // what it does beside being a fact: of the player's state only
     int dice = 0;                                               // which throw is its own
     int lead = 0;                                               // days from the decision to the deed: so long it lies on the player's desk, if it is his state
 };
@@ -80,6 +95,18 @@ struct Data {
     std::vector<Trouble> troubles;
     struct Text { std::string id, title, text; int power = -1; std::string yes, later, no; };               // papers.tsv: what lies on the player's desk, by the act, or "order.day", "order.offer", "order.back"
     std::vector<Text> papers;
+    // What there is to decide in a quarter of a year, for whoever leads this state: data/countries/<ID>/questions.tsv has the text, effects.tsv what each answer does. An
+    // answer without an effect is not there, and a question with less than two answers is not asked.
+    struct Matter {
+        int power = -1, from = 0;                               // the first day of its quarter
+        std::string id, topic, text;
+        Facts needs;
+        bool books = false;                                     // turns dials: asked only while an economy is kept for this state
+        struct Answer { std::string word, price; std::vector<Effect> effects; };
+        std::vector<Answer> answers;
+        int star = -1;                                          // what history chose, and what silence means. Never shown. -1: the text names none, and silence changes nothing
+    };
+    std::vector<Matter> matters;
     // How a war can end before the last man, terms.tsv: what the stronger one is content with, and how low the other's firmness has to be for it.
     struct Ending {
         int victor = -1, loser = -1;                            // -1: anybody
@@ -121,7 +148,7 @@ struct View {
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
-enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown };
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree };
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
 // Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
 // LayDown: the army of `by` goes into captivity; its government has gone abroad or gives way.
@@ -148,6 +175,9 @@ public:
     struct Paper { int row; int32_t due; };
     // An act that is a choice between offers (Moscow, August 1939): what lies on the table, and which of them his government would take. choose() before answer(Go).
     std::vector<int> offers(int row) const;
+    int more(int power) const;                                  // per cent that answers of the player add to its pace today
+    int pointsOf(int offer) const;                                // what speaks for it today
+    int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int would(int row) const;
     void choose(int row, int offer);
     std::vector<Paper> asks() const;                            // what lies on his desk unanswered: rows of acts.tsv, and the day on which it is done, silence being yes
@@ -157,7 +187,7 @@ public:
     // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
     struct Choice {
         int question = -1;
-        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host, Sue } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference; his own government would ask the enemy for terms: ask, or fight on
+        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host, Sue, Case } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference; his own government would ask the enemy for terms: ask, or fight on; a crisis of others that concerns him has begun, and his government goes no further than Choice::rung: he can
         int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
         int32_t due = 0;
         bool force = false;
@@ -168,8 +198,18 @@ public:
     void wait(int question);
     // Of his own accord. An act of his state that is possible today lies on his desk from now on and is done on its day; never a crime of the state. And in a crisis of
     // others he can go further than his government would: call up a part (3) or the whole army (4). Whoever judges the case sees it.
+    // The question of the quarter that lies before him: at most one, two weeks long, and none while a crisis of his own is open or another was asked within two weeks.
+    struct Before { int matter = -1; int32_t due = -1; };
+    Before before() const { return {matter_, matterDue_}; }
+    void middle(int row);                                       // the middle answer to an act: another course, or a delay
+    void settle(int matter, int answer);                        // at once. -1: it is left as it is
+    int answered(int matter) const { return settled_[size_t(matter)] - 1; }         // -1: not yet
+    bool books = false;                                         // is an economy kept for the player's state? Told by whoever runs the war, every morning
     std::vector<int> may() const;
     bool undertake(int row);
+    void stop(int row) { if (asked_[size_t(row)] >= 0 && own(row)) asked_[size_t(row)] = -1, wait_[size_t(row)] = 0; }        // what he has begun himself
+    bool asksFor(int row) const { return asked_[size_t(row)] >= 0 && !own(row); }                  // his government has asked for it
+    bool own(int row) const { return signed_for_[size_t(row)] == 2; }        // he has taken it up himself, nobody has asked him
     std::vector<std::pair<int, uint8_t>> steps() const;         // question, rung
     bool step(int question, uint8_t rung);
     int leadOf(int row) const;                                  // days from the decision to the deed
@@ -193,6 +233,7 @@ public:
     int32_t daySet(int question, int32_t from) const;           // which day would be set if the demand were made on that one
 
     bool holds(const Facts& f) const { return holds(f, last_); }
+    int will(int of) const { return will_[of]; }
     int alarm(int by, int of) const { return alarm_[by][of]; }
     int pace(int power) const;                                  // per cent at which it runs its programmes: 70 to 150
     Sum sum(int power, int question) const;                     // as it stands today
@@ -218,6 +259,7 @@ public:
         uint8_t mine = 0;                                       // of the player where he is neither claimant nor target: 1 his government wants war and he has been asked, 2 he stands by it, 3 he stays out; +8 he has put it off
         int32_t mineDue = -1;
         uint8_t rise = 0, limit = 0;                            // of the player in a crisis of others: the rung his government wants to go to and has asked him for; and one more than the highest he allows, 0: any
+        uint8_t brief = 0;                                      // the player has been told of this crisis of others, 2: and has answered
         uint8_t floor = 0;                                      // what he has done of his own accord: he is seen to stand there at least
         uint8_t table = 0;                                      // the conference he could call: 1 he has been asked, 2 he does not want it, 3 he does
         int32_t riseDue = -1, tableDue = -1;       // the target's friends ask it to give way; the claimant has been told to go back by a day
@@ -242,7 +284,6 @@ private:
     int seen(int by, int of) const;                             // tenths of divisions
     int fear(int by, int of, Bits with) const;
     int promised(int by, int to, int against) const;
-    int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int stake(int power, int question) const;
     int trouble(int power) const;
     std::string because(int p, int q) const;
@@ -261,7 +302,7 @@ private:
     void letDown(int power, int question);                      // it had promised more than it does
     bool fights(int question, int deed);
     void strike(int question, int deed);
-    void settle(int question);
+    void yield(int question);
     void home(int question);
     void callOff(int question);
     void taken(int question);
@@ -290,12 +331,23 @@ private:
     std::vector<Crisis> crises_;
     int16_t alarm_[kPowers][kPowers] = {}, will_[kPowers] = {}, dread_[kPowers] = {};
     int16_t word_[kPowers][kPowers] = {};                       // given since the start
+    int8_t wordAgainst_[kPowers][kPowers] = {};                 // and against whom, -1: anybody
     int32_t slow_[kPowers] = {};                                // the day it kept somebody waiting who had its word
     int32_t backed_[kPowers] = {};                              // the day it last let somebody down
     Bits released_[kPowers] = {};                               // those whose old alliance with it is worth nothing any more
     uint8_t broken_[kPowers] = {};                              // signatures broken
     int32_t signed_[kPowers] = {};              // the day of the last agreement it signed over a claim of its own, until it breaks it
     int32_t atWar_[kPowers] = {}, pled_[kPowers] = {};          // the day its war began, -1; it does not ask again before this day
+    struct Boost { int8_t power = 0; int16_t percent = 0; int32_t until = 0; };
+    void matters();                                             // asks the next one, or takes silence for an answer
+    void effect(const Effect& e);
+    std::vector<std::pair<int32_t, Effect>> later_;             // what an answer does from a later day on
+    std::vector<uint8_t> again_;                                // [row]: put off to the day in wait_, and comes back then
+    int32_t matter_ = -1, matterDue_ = -1, lastAsked_ = -1000;
+    std::vector<uint8_t> settled_;                              // [matter]: answer + 1
+    std::vector<int16_t> extra_;                                // [offer]: points it has been given
+    std::vector<Boost> boosts_;                                 // of the pace at which powers raise their armies
+    Bits alone_ = 0;                                            // those whom the player's state has told to give way
     std::vector<Plea> pleas_;                                   // what lies before the player
     std::vector<Act> out_;
 };

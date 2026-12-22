@@ -34,7 +34,12 @@ bool Campaign::join(Growth& g, bool called) {
 
 void Campaign::grow() {
     if (growth.empty() || !cabinets) return;
-    grown.resize(growth.size(), -1);
+    grown.resize(growth.size(), -1), hurried.resize(kNations, 0);
+    // What an answer adds to somebody's pace counts from its day to its end, for divisions already begun too: the days left shrink or grow by it.
+    for (int n = 1; n < kNations; ++n) if (const int p = cabinets.power[n], now = p < 0 ? 0 : cabinets.states.more(p); now != hurried[size_t(n)]) {
+        for (size_t i = 0; i < growth.size(); ++i) if (growth[i].unit.nation == n && growth[i].wave < 0 && grown[i] > hour / 24) grown[i] = hour / 24 + (grown[i] - hour / 24) * std::max(50, 100 + hurried[size_t(n)]) / std::max(50, 100 + now);
+        hurried[size_t(n)] = int16_t(now);
+    }
     for (size_t i = 0; i < growth.size(); ++i) if (Growth& g = growth[i]; g.wave < 0 && grown[i] > -2) {
         const uint8_t n = g.unit.nation;
         if (nations[n].fallen) { grown[i] = -2; continue; }

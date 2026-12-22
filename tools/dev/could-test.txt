@@ -1,0 +1,40 @@
+# start: --front
+# "What we could do": as France in 1936 he opens the page, begins something nobody has asked him for, finds it in the tray, and it is done on its day. A second thing is
+# begun and stopped again. ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+key 4
+key space
+until 1500:00 later
+key space
+wait 0.3
+try @decide:later
+wait 0.3
+key u
+wait 0.8
+shot could1
+click @could:2
+wait 0.3
+shot could2
+click @could:begin
+expect begun do:
+wait 0.6
+no @decide:later
+click @could:1
+click @could:begin
+wait 0.6
+shot could3
+click @could:away
+wait 0.3
+key 4
+key space
+until 2200:00 later
+expect chancellery: over
+shot could4

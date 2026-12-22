@@ -137,12 +137,13 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
         Row r;
         const std::string what = t.at(i, "do");
-        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
-        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.desk = t.number(i, "desk"), r.told = what == "deed";
+        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"own", Row::Mark}, {"dated", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
+        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.desk = t.number(i, "desk"), r.told = what == "deed", r.own = what == "own", r.dated = what == "dated";
         if (r.told && r.lead) return fail(i, "a deed has no lead: nobody is asked about it");
         if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");
         r.what = does.at(what);
         for (auto& w : split(t.at(i, "about"), ',')) { const int x = r.what == Row::Claim ? d.question(w) : d.power(w); if (x < 0) return fail(i, "about what: " + w); r.about.push_back(x); }
+        if (!t.at(i, "against").empty() && (r.what != Row::Vouch || (r.against = d.power(t.at(i, "against"))) < 0)) return fail(i, "a word against whom?");
         if (r.about.empty() != (r.what == Row::Mark || r.what == Row::Choose)) return fail(i, "about whom or what?");
         d.acts.push_back(r);
         return true;
@@ -202,6 +203,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         for (auto& o : d.offers) if (o.id == offers.at(i, "id") && o.row == d.row(offers.at(i, "act"))) o.more.push_back({f, offers.number(i, "points")}), any = true;
         if (!any) { error = offers.where(i) + "adds to an offer that is not there"; return false; }
     }
+    for (auto& a : d.acts) if ((a.told || a.dated) && (a.needs.size() != 1 || a.needs[0].kind != Fact::From || a.needs[0].no)) { error = "a deed, or what is dated, has a day and nothing else: " + a.id; return false; }
     if (!open("promises.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         const auto of = split(t.at(i, "start"), ',');
@@ -255,8 +257,101 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     // The other states that can be led have their own (docs/countries.md). A paper there may be about an act this program does not have yet: then nobody lays it on the desk.
     for (size_t p = 0; p < d.powers.size(); ++p) {
         std::string none;
-        if (d.powers[p].id == "DE" || !t.read(folder + "/../countries/" + d.powers[p].id + "/papers.tsv", none)) continue;
+        if (!t.read(folder + "/../countries/" + d.powers[p].id + "/papers.tsv", none)) continue;
         for (size_t i = 0; i < t.rows.size(); ++i) if (!t.at(i, "title").empty()) d.papers.push_back({t.at(i, "id"), t.at(i, "title"), t.at(i, "text"), int(p), t.at(i, "yes"), t.at(i, "later"), t.at(i, "no")});
+    }
+    // The questions of each quarter, of states that have said what their answers do.
+    for (size_t p = 0; p < d.powers.size(); ++p) {
+        Table text, act;
+        std::string none;
+        const std::string at = folder + "/../countries/" + d.powers[p].id + "/";
+        if (!act.read(at + "effects.tsv", none)) continue;
+        text.read(at + "questions.tsv", none);                  // Germany has none: its government asks through data/states
+        // Words for what an answer does; `books`: it needs an economy.
+        auto effects = [&](const std::string& words, std::vector<Effect>& out, bool& books, std::string& why) {
+            auto bad = [&](const std::string& what) { why = what; return false; };
+            for (auto& w : split(words, ';')) {
+                std::vector<std::string> t;
+                for (auto& x : split(w, ' ')) if (!x.empty()) t.push_back(x);
+                if (t.empty()) continue;
+                Effect e;
+                using E = Effect;
+                auto power = [&] { return t.size() > 1 && (e.a = d.power(t[1])) >= 0; };
+                auto value = [&](size_t k) { if (t.size() <= k) return false; e.value = std::atoi(t[k].c_str()); return e.value != 0 || t[k] == "0"; };
+                if (t.size() >= 3 && t[t.size() - 2] == "in") { if ((e.in = std::atoi(t.back().c_str())) < 1) return bad("in how many quarters: " + w); t.resize(t.size() - 2); }
+                if (t.size() >= 3 && t[t.size() - 2] == "for") { if ((e.quarters = std::atoi(t.back().c_str())) < 1) return bad("for how many quarters: " + w); t.resize(t.size() - 2); }
+                bool ok = false;
+                if (t[0] == "pace") e.kind = E::Pace, ok = power() && value(2) && e.quarters;
+                else if (t[0] == "word") e.kind = E::Word, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
+                else if (t[0] == "press") e.kind = E::Press, ok = power();
+                else if (t[0] == "alarm") e.kind = E::Alarm, ok = power() && value(2);
+                else if (t[0] == "will") e.kind = E::Will, ok = value(1);
+                else if (t[0] == "offer") { e.kind = E::Offer; ok = t.size() == 3 && value(2) && (e.a = d.offer(t[1])) >= 0; }
+                else if (t[0] == "fact") { e.kind = E::Done; ok = t.size() == 2 && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == int(p) && !d.acts[size_t(e.a)].told; }
+                else if (t[0] == "wait") e.kind = E::Wait, ok = value(1) && e.value > 0;
+                else if (t[0] == "instead") e.kind = E::Instead, ok = t.size() == 1;
+                else if (t[0] == "call") e.kind = E::Call, ok = value(1);
+                else if (t[0] == "dial") { e.kind = E::Dial; ok = t.size() == 3 && (t[2][0] == '=' || t[2].back() == '%'); if (ok) e.key = (t[2][0] == '=' ? "=" : "") + t[1], e.value = std::atoi(t[2].c_str() + (t[2][0] == '=')), books = true; }
+                if (!ok) return bad("nobody knows this effect: " + w);
+                out.push_back(e);
+            }
+            return true;
+        };
+        for (size_t i = 0; i < act.rows.size(); ++i) {
+            auto bad = [&](const std::string& what) { error = act.where(i) + what; return false; };
+            if (act.at(i, "quarter") == "act") {                // the middle answer to one of its acts
+                const int row = d.row(act.at(i, "topic"));
+                std::string why;
+                if (row < 0 || d.acts[size_t(row)].power != int(p)) return bad("no such act of this state");
+                Row& a = d.acts[size_t(row)];
+                const int n = act.number(i, "choice");
+                bool books = false;
+                if ((n != 1 && n != 2) || (n == 1 && !a.own) || !effects(act.at(i, "effects"), n == 1 ? a.effects : a.middle, books, why)) return bad(n == 1 && !a.own ? "what a government did by itself is in the world already" : "an answer to an act: " + why);
+                a.needsBooks |= n == 1 && books;
+                if (n == 2) a.middleText = act.at(i, "text"), a.middleBooks = books;
+                if (n == 2 && a.middleText.empty() && std::none_of(a.middle.begin(), a.middle.end(), [](auto& e) { return e.kind == Effect::Wait || e.kind == Effect::Instead; })) return bad("the act is done in another way: what is told of it?");
+                continue;
+            }
+            const std::string quarter = act.at(i, "quarter"), topic = act.at(i, "topic");
+            size_t row = 0;
+            while (row < text.rows.size() && (text.at(row, "quarter") != quarter || text.at(row, "topic") != topic)) ++row;
+            if (row == text.rows.size()) return bad("no such question: " + quarter + " " + topic);
+            std::string digits;
+            for (char c : quarter) if (std::isdigit(static_cast<unsigned char>(c))) digits += c;       // 1936Q1 or 1936-Q1
+            if (digits.size() != 5 || digits[4] < '1' || digits[4] > '4') return bad("which quarter?");
+            const std::string id = d.powers[p].id + ":" + digits + ":" + topic;
+            if (d.matters.empty() || d.matters.back().id != id) {
+                Data::Matter m;
+                m.power = int(p), m.id = id, m.topic = topic, m.text = text.at(row, "text"), m.from = calendar::dayOf(std::atoi(digits.substr(0, 4).c_str()), (digits[4] - '1') * 3 + 1, 1), m.star = -1;
+                std::string why;
+                if (!parse(d, act.at(i, "needs"), m.needs, why)) return bad(why);
+                d.matters.push_back(m);
+            }
+            auto& m = d.matters.back();
+            // The answer itself stands in questions.tsv: "*What one can do: what it costs || ...", the star being what history chose.
+            std::string all = text.at(row, "choices");
+            const int n = act.number(i, "choice");
+            for (int k = 1; k < n; ++k) { const size_t e = all.find("||"); if (e == std::string::npos) return bad("no such answer"); all = all.substr(e + 2); }
+            all = all.substr(0, all.find("||"));
+            while (!all.empty() && all.back() == ' ') all.pop_back();
+            while (!all.empty() && all.front() == ' ') all.erase(0, 1);
+            const bool star = !all.empty() && all[0] == '*';
+            if (star) all.erase(0, 1);
+            const size_t colon = all.find(": ");
+            if (n < 1 || colon == std::string::npos) return bad("the answer has no price");
+            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}};
+            a.price[0] = char(std::toupper(static_cast<unsigned char>(a.price[0])));
+            if (std::string why; !effects(act.at(i, "effects"), a.effects, m.books, why)) return bad(why);
+            if (star) m.star = int(m.answers.size());
+            m.answers.push_back(a);
+        }
+    }
+    for (auto& a : d.acts) if (a.own && a.effects.empty()) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
+    for (auto& m : d.matters) {
+        int real = 0;
+        for (auto& a : m.answers) real += !a.effects.empty();
+        if (m.star >= 0 && !m.answers[size_t(m.star)].effects.empty()) { error = "effects.tsv: " + m.id + ": what history chose is in the world already, it has no effect"; return false; }
+        if (m.answers.size() < 2 || real + 1 < int(m.answers.size())) { error = "effects.tsv: " + m.id + " has answers that change nothing"; return false; }        // one of them may be to leave things as they are
     }
     if (!open("done.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "start") == start) {

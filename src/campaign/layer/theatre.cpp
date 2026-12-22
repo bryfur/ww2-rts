@@ -69,6 +69,8 @@ private:
     void lay(Game& g);                                          // the table: which battle the interface wants on it
     void spans(Game& g);                                        // the bridges of this war, for the map; and those that go now
     std::vector<std::pair<uint64_t, map::BridgeState>> spans_;
+    void ruins(Game& g);                                        // and its works that are broken, as far as we know
+    std::vector<uint64_t> ruins_;
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
     void obey(Game& g);                                         // commands taken and given back
     void chancellery(Game& g);                                  // what the player's own government wants, on the desk
@@ -141,7 +143,7 @@ void Theatre::update(View& v, Game& g) {
     if (fights_ && !fights_->busy()) obey(g);
     // On which side of the battles his country stands follows from who is at war with whom, and changes with it.
     if (const auto side = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany; side != g.player) g.player = side, stage_.clear(g);
-    lay(g), near(v, g), spans(g);
+    lay(g), near(v, g), spans(g), ruins(g);
     if (g.front && !(fights_ && fights_->busy())) chancellery(g);
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
@@ -157,9 +159,14 @@ void Theatre::update(View& v, Game& g) {
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:"); };
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
+        if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
+            g.answers.erase(g.answers.begin() + long(k)), desk_ = ~0ull, g.refused.clear();
+            if (undertake(*war_, a.id.substr(6), &g.refused)) g.report("begun " + a.id.substr(6)); else g.report("not begun " + a.id.substr(6) + ": " + g.refused);
+            continue;
+        }
         if (!his(a.id)) { ++k; continue; }
         g.answers.erase(g.answers.begin() + long(k)), desk_ = ~0ull;
         if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
@@ -170,6 +177,7 @@ void Theatre::chancellery(Game& g) {
     auto mix = [&](int64_t v) { stamp = (stamp ^ uint64_t(v)) * 1099511628211ull; };
     if (war_->cabinets) {
         for (auto& a : war_->asks()) mix(a.row), mix(a.due);
+        mix(war_->cabinets.states.before().matter), mix(war_->cabinets.states.before().due);
         for (auto& a : war_->cabinets.states.choices()) mix(a.question), mix(a.kind), mix(a.with), mix(a.due);        // also what others begin: a war he may stand by
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
     }
@@ -185,7 +193,7 @@ void Theatre::chancellery(Game& g) {
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
         for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away
@@ -223,6 +231,7 @@ void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
     g.word.clear();
     version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
     if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
+    if (!ruins_.empty() && g.world) g.world->setRuins(ruins_ = {});
 }
 void Theatre::take(Game& g, const Opening&) {
     if (!next_) return;
@@ -265,6 +274,7 @@ bool Theatre::run(Game& g, int to) {
     if (eve_) if (auto b = g.laid()) while (b->seconds() < to) { *g.laid(true) = *b; if (!b->beat && to - b->seconds() >= 60) b->step(); else b->pulse(); }
     fights_->reach(to, hands_);
     hours(g, to / 3600);                                        // a full hour at once, though the next minute may have to wait for the fields
+    if (g.front && g.pace.run > 0 && !fights_->busy()) chancellery(g);         // days between two pictures: what his government asks lies there in its hour
     lay(g);
     return true;
 }
@@ -309,13 +319,31 @@ void Theatre::spans(Game& g) {
         if (it == all.end()) all.push_back({id, s}); else if (s == map::BridgeState::Blown) it->second = s; else return;
         if (s == map::BridgeState::Blown) went.push_back({id, at});
     };
-    for (auto& b : war_->bridges) if (b.state == Campaign::Bridge::Blown) put(b.id, true, b.since);
+    // Only what his side knows, as in the slip and in the diary: a bridge the enemy has charged, or blown with nobody there to see it, stands in the picture as it did.
+    for (auto& b : war_->bridges) if (g.everything || war_->knows(b, g.nation)) {
+        if (b.state == Campaign::Bridge::Blown) put(b.id, true, b.since);
         else if (b.state == Campaign::Bridge::Prepared) put(b.id, b.fuse >= 0 && !b.dud && !b.battle, b.fuse);
-    if (fights_) for (auto& f : fights_->list) for (auto& b : f.battle->bridges) if (b.state != sim::Bridge::Whole) put(b.id, b.state == sim::Bridge::Blown, b.since);
+    } else if (b.state == Campaign::Bridge::Blown && !war_->enemies(g.nation, b.nation)) put(b.id, true, b.since);        // in a war that is not his there is nothing to give away
+    if (fights_) for (auto& f : fights_->list) {
+        int side = -1;                                          // his in it
+        for (auto& m : f.members) if (side < 0 && war_->friends(g.nation, war_->units[size_t(m.unit)].nation)) side = int(m.side);
+        for (auto& b : f.battle->bridges) {
+            const sim::Bridge k = g.everything ? b : side >= 0 ? f.battle->bridgeAs(b, sim::Side(side)) : b;
+            if (k.state == sim::Bridge::Blown || (k.state == sim::Bridge::Prepared && (side >= 0 || g.everything))) put(k.id, k.state == sim::Bridge::Blown, k.since);
+        }
+    }
     std::sort(all.begin(), all.end());
     if (all == spans_) return;
     for (auto& w : went) if (!std::binary_search(spans_.begin(), spans_.end(), std::pair{w.id, map::BridgeState::Blown}) && g.reel.since(w.at) < 6) g.blown.push_back(w);
     g.world->setBridgeStates(spans_ = std::move(all));
+}
+void Theatre::ruins(Game& g) {
+    if (!g.world || !war_) return;
+    std::vector<uint64_t> all;
+    for (auto& w : war_->worn) if (w.gone()) all.push_back(w.id);
+    if (fights_) for (auto& f : fights_->list) for (auto& b : f.battle->bunkers) if (b.gone() && !sim::byHand(b.id) && (g.everything || b.known >> int(g.player) & 1)) all.push_back(b.id);
+    std::sort(all.begin(), all.end()), all.erase(std::unique(all.begin(), all.end()), all.end());
+    if (all != ruins_) g.world->setRuins(ruins_ = std::move(all));
 }
 void Theatre::near(const View& v, Game& g) {
     // The one on the table stands first and is Game's; it may still be there a second time, from when it was one among the others.
@@ -475,6 +503,8 @@ void Theatre::counters(View& v, Game& g) {
         } else if (u.gone_()) continue;
         if (cell < 0) continue;
         p.x = gr.mapX(cell), p.y = gr.mapY(cell), p.shown = true;
+        // On board it is where its ships are.
+        if (!p.told) app::aboard(g, int(i), p.x, p.y);
         if (next >= 0) { double f = double(u.gone) / 1000; p.x += (gr.mapX(next) - p.x) * f, p.y += (gr.mapY(next) - p.y) * f; }
         // Close up its companies take over.
         if (below[i] && !p.told) p.alpha *= ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist);

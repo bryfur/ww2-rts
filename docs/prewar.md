@@ -472,11 +472,15 @@ Tested as France and as the United Kingdom from 1 September 1939: silent, at war
 
 A day by which somebody has to go back is not a step of its own: it follows from a mobilisation against one who has marched. Tested on 150 worlds from 1936, as France and as the United Kingdom: with a silent player the border lands are settled as often as without him (124 of 150), the same conferences are called (89) and there are as many wars (France 53 and 53, Britain 63 and 61).
 
-**Of his own accord** (`could()`, `undertake()`): every act of his state whose conditions hold, open attacks and crimes excepted; and in a crisis of others going further than his government. France that mobilises as soon as the border lands of Czechoslovakia are asked for: they are given up in none of 191 worlds instead of 148; it is war in 106, and Berlin lets go in 42.
+**Of his own accord** (`could()`, `undertake()`; the page "What we could do", key U): every act of his state whose conditions hold, open attacks and crimes excepted; and in a crisis of others going further than his government. France that mobilises as soon as the border lands of Czechoslovakia are asked for: they are given up in none of 191 worlds instead of 148; it is war in 106, and Berlin lets go in 42.
 
 **His own government would ask for terms** (5.7): his to sign for three days; silence is yes. If he fights on, it is asked again after two weeks. Germany's government never asks (terms.tsv): whoever leads Germany fights on, as before.
 
 **New acts of single states** lie in `data/countries/<ID>/acts.tsv`, taken from `new_acts.tsv` only if they change something. Their luck hangs on their name, so that a new act changes nobody else's war. So far France's promise to Poland of May 1939 (its word weighs 30 instead of 20) and the word not to make peace alone (15 points before it asks for terms).
+
+**The first paper of a crisis of others.** When one begins that concerns him (its stake is 12 or more, he has given his word, or he has signed that it shall not be), he is told and asked how far to go, though his government means to go no further than the border: France in March 1936. Germany's papers stay as they were.
+
+**A deed** comes on history's day in every world in which that state exists, by no urge and no chance. With the purge of the Red Army fixed on 12 June 1937 Moscow takes the pact in 57 of 100 worlds in which it chooses, as before. Nothing reads `purge_1937.tsv` yet: what the army lost weighs here as 12 points of trouble until the end of 1939 and in no division on the map.
 
 **What he has to sign without the questions of the quarter** (`out/govern --start 1936-01-01 --country NAME --papers`, seed 1, 1 January 1936 to 23 August 1939): France 4 papers, the United Kingdom 2, the Soviet Union 3, Italy 4, with up to two and a half years without one. That is what [questions.md](questions.md) is for.
 

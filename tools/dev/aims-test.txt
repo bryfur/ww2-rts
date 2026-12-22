@@ -1,0 +1,73 @@
+# start: --front
+# An aim he signs himself. As France in September 1939: the page comes with the opening papers, he signs two, reads the line on the paper of his armies, puts one aside; the clock runs with the page
+# open; on 17 September the word to Poland has not been kept, and a slip and a paper say so. For ww2 --front --play with WW2_NO_MOUSE=1.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+click @read:away
+wait 0.3
+click @tonight:away
+wait 0.6
+shot aims1
+click @aims:sign:word
+expect aim word signed
+wait 0.3
+click @aims:sign:towns
+expect aim towns signed
+wait 0.3
+click @aims:sign:saar
+expect aim saar signed
+wait 0.3
+shot aims2
+click @aims:aside:saar
+expect aim saar put aside
+wait 0.3
+key 4
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+until 30:00
+key space
+wait 0.3
+key i
+wait 0.5
+shot aims3
+key i
+wait 0.3
+# Kept and opened again: the two he has are still his, and the one put aside can not be signed twice.
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 1
+click @menu:Open
+wait 0.5
+click @save:1
+wait 2
+key i
+wait 0.5
+shot aims4
+meet @aims:aside:word
+meet @aims:aside:towns
+no @aims:sign:saar
+key i
+key 4
+key space
+until 62:00
+key 4
+key space
+until 384:30 later
+expect aim word missed
+key space
+wait 1
+shot aims5
+click @wire*
+wait 1
+shot aims6

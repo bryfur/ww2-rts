@@ -203,7 +203,8 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         p.faceX = std::sin(a), p.faceY = std::cos(a);
         if (const double w = std::atof(r["width_km"].c_str()); w > 0) p.width = std::clamp(w, 1.0, 12.0) * 1000;
         const std::string& m = r["mission"];
-        p.line = m == "hold" || m == "attack" || m == "screen";
+        p.works = m == "works";
+        p.line = p.works || m == "hold" || m == "attack" || m == "screen";
         for (auto& u : c.units) if (u.id == p.unit) p.cell = u.cell;
         if (p.cell >= 0) out.parts.push_back(std::move(p));
     }

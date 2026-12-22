@@ -23,21 +23,29 @@ Poland	1939-03-01	regular	17561	43384	282877	800-1000	plwiki	high
 Poland	1939-09-01	war	45000-55000		950000-1000000		memory	low	With 30,000 and more of the reserve
 Czechoslovakia	1936-01-01	regular	8500-10000	7000-9000	165000-200000	400-600	cswiki,memory	low	Slovaks were 3.6 to 5 of 100
 Czechoslovakia	1938-09-28	war	35000-40000		1100000-1250000		memory	low	
-France	1936-01-01	regular	28000-31000	60000-75000	512409	800-1200	frwiki,memory	low	Saint-Cyr takes 400 to 800 a year; 100,000 officers of the reserve
-France	1939-09-20	war	110000-130000		4500000-5000000		memory	low	
+France	1936-01-01	regular	28000-31000	60000-75000	512409	800-1200	rhm36,frwiki,memory	medium	One officer to 18 men (rhm36). Saint-Cyr takes 400 to 800 a year; 100,000 officers of the reserve
+France	1939-09-20	regular	35000				frwiki	medium	400 generals among them. One to 20 men in peace (rhm36)
+France	1939-09-20	reserve	80000				frwiki	medium	Called up; about 5,000 of them were taken into the regular corps
+France	1939-09-20	war	115000		4500000-5000000		frwiki,memory	medium	Regular and reserve
 United Kingdom	1936-01-01	regular	12000-14000		192000-210000	600-700	memory	low	Sandhurst and Woolwich, eighteen months. 1,000 posts of subalterns empty
 United Kingdom	1936-01-01	territorial	6500-7500		120000-130000		enwiki,memory	low	
 United Kingdom	1935-01-01	air force	3500-4500		30000-33000	300	memory	low	2,500 pilots wanted by scheme C in two years
+United Kingdom	1938-03-10	shortfall	1200				hansard38	high	Of the establishment, with 22,000 men; the minister called the shortage at an end in July, after captains were made by years of service
+United Kingdom	1939-09-01	regular	13000-15000		224000	700-900	enwiki,memory	low	Men: enwiki. No count of the officers was found
+United Kingdom	1939-09-01	territorial	17000-20000		430000-440000		enwiki,ours	low	Ours, by the officers to a man of 1936; the doubling of March 1939 left many places empty
 Soviet Union	1936-01-01	regular	95000-107000		1100000-1300000	10000-13000	ruwiki,memory	low	767 of them of the rank of brigade commander and up
 Soviet Union	1937-01-01	regular	114300		1518090	13000	enwiki,ruwiki	high	34,000 places empty in 1937
 Soviet Union	1938-01-01	regular	179000		1582057	57000	enwiki,ruwiki,memory	medium	56 of 100 more than the year before; 39,000 places empty. Courses of some months for junior lieutenants
 Soviet Union	1939-09-01	regular	240000-280000		2000000	100000	memory	low	
 Soviet Union	1941-06-01	regular	373800				ruwiki	medium	Without political officers and airmen: 229,897 Russians were 61.5 of 100
 Italy	1936-01-01	regular	15000-18000	20000-25000	900000-1100000	800-1200	memory	low	With 30,000 and more of the reserve called up for Africa
+Italy	1940-05-09	regular	25400				legge368,ours	medium	The establishment, not the men there: our sum of its articles, with 1,371 of the Carabinieri; infantry 10,684, artillery 5,317, engineers 1,769. In the units one or two regular officers to a battalion and one or two regular sergeants to a company, the rest of the reserve
 Hungary	1936-01-01	regular	3500-4500		70000-80000		huwiki,memory	low	1,750 allowed by the treaty; more under civil names
 Spain	1931-04-14	regular	20576		118000		eswiki	high	190 generals
 Spain	1932-12-31	regular	12373				eswiki	high	90 generals; Azaña's law let the others go on full pay
 Spain	1936-07-17	regular	11668	9373	169819		eswiki	high	Establishment with the colonies and airmen; 96 generals. The police forces have 2,642 officers and 3,785 sergeants more. 8,000 found themselves on the government's side and 9,000 on the other; of those only about 4,000 stood by the government. Sergeants: 7,500 and 8,000
+Spain	1939-04-01	war	29023				murcia	medium	Only the provisional second lieutenants of Franco's army, made in courses of weeks; 8,739 stayed in it
+Spain	1940-04-01	regular	22000	17533			elgran40	low	The establishment: 144 generals and 21,861 officers. The staff complained that there were too few to lead
 Greece	1935-03-31	dismissed	1500				memory	low	After the rising of Venizelos' friends
 Estonia	1936-01-01	regular	1200-1500		11000-14000		memory	low	
 Latvia	1936-01-01	regular	2000-2300		20000-25000		lvwiki,memory	low	1,886 in December 1920

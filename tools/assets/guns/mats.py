@@ -8,7 +8,7 @@ from common import mat
 GREY, BROWN = (.375, .392, .400), (.375, .325, .285)
 POLISH_SAND, POLISH, POLISH_BROWN, SOVIET, FRENCH, BRITISH = (.625, .575, .440), (.375, .400, .265), (.345, .270, .210), (.31, .36, .22), (.36, .39, .29), (.40, .39, .27)
 
-def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.45, dust=.45, mud=.5):
+def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.35, dust=.28, mud=.5):
     dark = tuple(v * .84 for v in rgb)
     return dict(
         paint=lambda: mat.paint(rgb, 'paint', wear, dust, mud=mud, patches=spots if isinstance(spots, list) else [(spots, share, size)] if spots else None, seed=seed),

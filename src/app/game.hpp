@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
@@ -162,6 +163,8 @@ public:
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
+    std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
+    std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;

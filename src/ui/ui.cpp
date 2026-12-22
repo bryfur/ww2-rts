@@ -650,7 +650,13 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
-    if (decision_ >= 0 || attack_ > 0) { if (k == SDLK_ESCAPE) attack_ = 0; return k != SDLK_F11; }
+    if (!open_.empty() || attack_ > 0) {
+        if (k == SDLK_ESCAPE) {
+            attack_ = 0;
+            for (auto& q : g.papers) if (q.id == open_ && !q.state) { open_.clear(); break; }                       // the others can wait in the tray; war cannot
+        }
+        return k != SDLK_F11;
+    }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -727,7 +733,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     if (g.now()) drawGrips(p, g), drawSelection(p, g);
-    clockSheet(p, g);
+    clockSheet(p, g), traySheet(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && g.now()->companies[size_t(g.hovered)].side == g.player ? g.now()->companies[size_t(g.hovered)].battalion : -1;
         telegram(p, g);

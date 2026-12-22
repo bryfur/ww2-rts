@@ -153,7 +153,7 @@ private:
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
@@ -255,18 +255,27 @@ private:
     void savesPage(Paint&, app::Game&, Rect);
     void settingsPage(Paint&, app::Game&, Rect);
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || day_ || morning_ || end_ || decision_ >= 0 || attack_ > 0; }
+    bool modal() const { return menu_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     void autosave(app::Game&, const std::string& name);
     void readSettings(app::Game&);
     void writeSettings(const app::Game&) const;
-    void decisions(app::Game&);                                // puts the next one on the table when its day comes near
-    void decisionSheet(Paint&, app::Game&);
+    void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
+    app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
+    app::Paper westPaper(app::Game&) const;
+    void desk(app::Game&);                                     // Game::papers: what is new, what is due
+    void traySheet(Paint&, app::Game&);
+    void paperSheet(Paint&, app::Game&);
+    std::string open_, wirePaper_;                             // the paper being read; the one the slip under the clock leads to
+    std::map<std::string, int> put_;                           // seen: 1 heard of, 2 told that it is due
+    int wroteAt_ = -1;                                         // the hour
+    int choice_ = -1;                                          // the answer pointed at
+    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers
     void countriesPage(Paint&, app::Game&, Rect);
     void attackSheet(Paint&, app::Game&);
     int menu_ = NoPage;
     bool begun_ = true, countries_ = false;                    // a war is under way behind the menu; the left paper shows countries
-    int decision_ = -1, attack_ = 0;                           // a turn of the timeline; the country asked about
+    int attack_ = 0;                                           // the country asked about
     std::vector<int> decided_;
     std::vector<app::Game::Saved> saved_;
     std::string saidSaved_;

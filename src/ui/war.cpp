@@ -375,7 +375,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
     drawWarGrips(p, g);
-    clockSheet(p, g), telegram(p, g);
+    clockSheet(p, g), traySheet(p, g), telegram(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
@@ -397,7 +397,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (morning_) morningSheet(p, g);
     if (end_) endSheet(p, g);
     if (day_) daySheet(p, g);
-    if (decision_ >= 0) decisionSheet(p, g);
+    if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
     if (menu_) menuSheet(p, g);
 }

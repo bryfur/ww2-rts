@@ -443,6 +443,7 @@ void Ui::telegram(Paint& p, app::Game& g) {
         if (wireOpens_ == DayReport) day_ = true;
         else if (wireOpens_ == MorningPaper) morning_ = true;
         else if (wireOpens_ == EndPaper) end_ = true;
+        else if (wireOpens_ == DeskPaper) open_ = wirePaper_, choice_ = -1;
         else if (wireOpens_ == StaffPaper && asking_ >= 0) {
             g.formations = {app::Game::kStaffKey + asking_};
             if (const Base b = base(g, asking_); b.divisions) g.lookAt(b.at.x, b.at.y, std::clamp(double(far > 0 ? far : 500e3), 250e3, 700e3));

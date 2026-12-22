@@ -14,7 +14,7 @@ using namespace campaign;
 // ---- The desk's own part of a save ---------------------------------------------------------------------------------
 void Ui::begin(app::Game& g) {
     warBegin(g);
-    countries_ = false, page_ = 0, decision_ = -1, attack_ = 0, decided_.clear(), day_ = false;
+    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
 void Ui::save(app::Game&, savefile::File& f) {
     std::ostringstream o;
@@ -212,66 +212,219 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
 }
 
-// ---- Decisions of state -------------------------------------------------------------------------------------------------------
+// ---- Papers ---------------------------------------------------------------------------------------------------------------------
+// The war's own: Germany's steps in the timeline, and what the army is to do after Poland.
+static std::string victims(const Campaign& c, const std::vector<int>& turns) {
+    std::string s;
+    for (size_t i = 0; i < turns.size(); ++i) s += (i == 0 ? "" : i + 1 == turns.size() ? " and " : ", ") + the(c.nations[c.timeline[size_t(turns[i])].against].name);
+    return s;
+}
+static std::vector<int> sameDay(const Campaign& c, uint8_t nation, int turn) {
+    std::vector<int> out;
+    const Turn& t = c.timeline[size_t(turn)];
+    for (size_t i = 0; i < c.timeline.size(); ++i) if (const Turn& o = c.timeline[i]; !o.done && !o.choice && o.nation == nation && o.what != Turn::Note && o.hour == t.hour && (o.against != 0) == (t.against != 0)) out.push_back(int(i));
+    return out;
+}
+app::Paper Ui::attackPaper(app::Game& g, const std::vector<int>& turns) const {
+    const Campaign& c = *g.war;
+    const Turn& t = c.timeline[size_t(turns[0])];
+    app::Paper q;
+    q.id = say("turn:%d", turns[0]), q.from = "High Command", q.hour = c.hour, q.due = t.hour, q.state = true, q.standing = 1;
+    if (!t.against) {
+        q.title = "For your decision", q.text = capital(t.text) + ".";
+        q.answers = {{"Give the order", ""}, {"Not now", ""}};
+        return q;
+    }
+    const std::string victim = victims(c, turns);
+    auto is = [&](uint8_t n) { return std::any_of(turns.begin(), turns.end(), [&](int i) { return c.timeline[size_t(i)].against == n; }); };
+    // Who has orders to attack, and who of them stands within 200 km of that land: an army in Poland does not attack Belgium.
+    std::vector<int> land;
+    for (int k : c.ground->landCells) if (is(c.ground->home[size_t(k)])) land.push_back(k);
+    int ours = 0, told = 0, theirs = 0;
+    int64_t men = 0, tanks = 0;
+    for (auto& u : c.units) if (u.nation == g.nation && !u.gone_() && u.cell >= 0) for (int h = u.hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].stance == Stance::Attack) {
+        ++told;
+        if (std::any_of(land.begin(), land.end(), [&](int k) { return c.ground->metres(u.cell, k) < 200000; })) ++ours, men += u.men, tanks += u.tanks;
+        break;
+    }
+    for (auto& k : c.sightings(g.nation)) theirs += is(k.nation);
+    q.title = "Attack on " + victim;
+    if (ours) q.text = say("%d divisions stand ready to attack, with %s men and %s tanks.", ours, thousands(men / 1000 * 1000).c_str(), thousands(tanks).c_str());
+    else q.text = "None of our divisions stands ready to attack there.";
+    if (told > ours + ours / 5) q.text += say(ours ? " %d more have their orders, but are not within 200 km of the border." : " %d have their orders, but are not within 200 km of the border.", told - ours);
+    q.text += say(" We know of %d divisions on the other side.", theirs);
+    std::string help;
+    for (auto& o : c.timeline) if (!o.done && o.what == Turn::War && o.against == g.nation && o.hour < t.hour + 10 * 24 && !c.enemies(g.nation, o.nation)) help += (help.empty() ? "" : " and ") + the(c.nations[o.nation].name);
+    if (!help.empty()) q.text += "\n" + capital(help) + " have promised to stand by " + victim + ".";
+    for (auto& o : c.timeline) if (!o.done && o.what == Turn::Enter && o.nation != g.nation && is(o.against) && !c.enemies(g.nation, o.nation)) q.text += "\n" + capital(the(c.nations[o.nation].name)) + " has agreed to take its share.";
+    std::string joins;
+    for (int i : turns) for (auto& a : c.answers) if (a.war && a.victim == c.timeline[size_t(i)].against && (!a.by || a.by == g.nation) && a.nation != g.nation && !is(a.nation) && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation) && help.find(c.nations[a.nation].name) == std::string::npos && joins.find(c.nations[a.nation].name) == std::string::npos)
+        joins += (joins.empty() ? "" : ", ") + the(c.nations[a.nation].name);
+    if (!joins.empty()) q.text += "\nIt would also bring us war with " + joins + ".";
+    q.answers = {{"Give the order", ""}, {c.hour < 5 ? "Call it off" : "Not now", ""}};
+    return q;
+}
+// The west after Poland: before winter, or in spring. History's date was put off 29 times.
+constexpr int kWest = 72 * 24 + 4;                              // 12 November 1939, 04:00
+app::Paper Ui::westPaper(app::Game& g) const {
+    const Campaign& c = *g.war;
+    app::Paper q;
+    int all = 0, weak = 0, foes = 0, east = 0;
+    double middle, unused;
+    map::project(13.4, 51.9, middle, unused);                   // the longitude of Berlin
+    double shells = 0;
+    for (auto& u : c.units) if (u.nation == g.nation && !u.gone_()) ++all, weak += u.men * 10 < u.start * 9, east += u.cell >= 0 && c.ground->mapX(u.cell) > middle, shells += double(u.ammo) / 1000;
+    uint8_t france = 0;
+    for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "France") france = uint8_t(i);
+    for (auto& k : c.sightings(g.nation)) foes += k.nation == france;
+    q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = std::min(c.hour + 14 * 24, kWest - 7 * 24);
+    q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the columns are %d %% full of shells. We know of %d French divisions.",
+                 all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
+    q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg.";
+    if (east) q.text += say(" %d of our divisions stand east of Berlin and have to go there by rail.", east);
+    q.answers = {{"Rest, and attack in spring", "The enemy has the winter too. The order comes to you again in April."},
+                 {"Attack on 12 November", "Six weeks for the trains and for rest. Wet ground, short days, few days to fly. The order comes to you two weeks before."}};
+    q.standing = 0;
+    return q;
+}
+// Which of them lie open is worked out from the war itself, so nothing but the answers has to be saved.
 void Ui::decisions(app::Game& g) {
-    if (!g.front || decision_ >= 0 || menu_) return;            // a scripted game goes as history went
-    for (auto& d : g.war->decisions()) {
-        if (d.taken || d.refused || d.hour - g.war->hour > 14 * 24 || std::find(decided_.begin(), decided_.end(), d.turn) != decided_.end()) continue;
-        decision_ = d.turn, g.paused = true;
-        sound::play(sound::Cue::Paper);
-        return;
+    Campaign& c = *g.war;
+    auto put = [&](app::Paper q) {
+        for (auto& o : g.papers) if (o.id == q.id) { q.hour = o.hour; o = std::move(q); return; }
+        g.papers.push_back(std::move(q));
+    };
+    auto answered = [&](int turn) { return std::find(decided_.begin(), decided_.end(), turn) != decided_.end(); };
+    // Answers to them
+    for (size_t k = 0; k < g.answers.size();) {
+        const app::PaperAnswer a = g.answers[k];
+        const bool turn = a.id.starts_with("turn:");
+        if (!turn && a.id != "west:1939") { ++k; continue; }
+        wroteAt_ = -1;
+        g.answers.erase(g.answers.begin() + long(k)), std::erase_if(g.papers, [&](auto& q) { return q.id == a.id; });
+        if (!turn) {
+            decided_.push_back(kWestDecided);
+            if (a.answer == 1) for (auto& t : c.timeline) if (!t.done && !t.choice && t.nation == g.nation && t.against && t.hour > kWest && (c.nations[t.against].name == "Belgium" || c.nations[t.against].name == "Netherlands" || c.nations[t.against].name == "Luxembourg")) t.hour = kWest;
+            g.report(a.answer ? "paper west: November" : "paper west: spring");
+            continue;
+        }
+        const int first = std::atoi(a.id.c_str() + 5);
+        if (first < 0 || size_t(first) >= c.timeline.size() || c.timeline[size_t(first)].done) continue;
+        for (int i : sameDay(c, g.nation, first)) {
+            g.report(std::string("decision ") + (a.answer == 0 ? "yes: " : "no: ") + c.timeline[size_t(i)].text);
+            decided_.push_back(i), c.decide(i, a.answer == 0);
+        }
+        if (a.answer != 0 && c.hour < 5) {                      // no war: whatever Germany was to do this morning is called off with it, and nobody fights at Mokra
+            for (auto& d : c.decisions()) if (d.hour <= 24 && !answered(d.turn)) c.decide(d.turn, false), decided_.push_back(d.turn);
+            g.leave();
+        }
+    }
+    const int state = c.hour * 2 + (endShown_ && !end_);        // they are written anew every hour, and when the end of the campaign has been read
+    if (state == wroteAt_) { desk(g); return; }
+    wroteAt_ = state;
+    // What is open
+    if (g.front) for (auto& d : c.decisions()) if (!d.taken && !d.refused && d.hour - c.hour <= 14 * 24 && !answered(d.turn)) {        // a scripted game goes as history went
+        const auto l = sameDay(c, g.nation, d.turn);
+        if (!l.empty() && l[0] == d.turn) put(attackPaper(g, l));
+    }
+    if (g.front && endShown_ && !end_ && c.hour < kWest - 21 * 24 && !answered(kWestDecided)) put(westPaper(g));
+    std::erase_if(g.papers, [&](auto& q) {                      // too late: what was not ordered does not happen, and the army rests
+        if (q.id.starts_with("turn:")) { const int i = std::atoi(q.id.c_str() + 5); return size_t(i) >= c.timeline.size() || c.timeline[size_t(i)].done || c.timeline[size_t(i)].choice != 0; }
+        if (q.id == "west:1939" && c.hour >= q.due) { decided_.push_back(kWestDecided); return true; }
+        return false;
+    });
+    desk(g);
+}
+// Every paper of everybody: new ones are heard, those of state lie on top, and one that ends today is called once.
+void Ui::desk(app::Game& g) {
+    if (!open_.empty() && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == open_; })) open_.clear();
+    for (auto& q : g.papers) {
+        if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+        if (!put_.count(q.id)) {
+            put_[q.id] = 1, sound::play(sound::Cue::Paper), g.report("paper: " + q.title);
+            wire_ = q.from + ": " + q.title, wireAt_ = {}, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = DeskPaper, wirePaper_ = q.id;
+        } else if (put_[q.id] == 1 && q.due - g.war->hour <= 24 && q.due - q.hour > 48) {
+            put_[q.id] = 2;
+            if (!g.paused && open_ != q.id) {
+                g.pace.hold(60);
+                wire_ = q.from + " waits until " + clock((q.due % 24) * 60), wireAt_ = {}, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = DeskPaper, wirePaper_ = q.id;
+                sound::play(sound::Cue::Telephone), g.report("paper due: " + q.title);
+            }
+        }
     }
 }
-// One paper, two answers. What each of them brings is said as far as our side knows it.
-void Ui::decisionSheet(Paint& p, app::Game& g) {
-    Campaign& c = *g.war;
-    if (decision_ >= int(c.timeline.size()) || c.timeline[size_t(decision_)].done) { decision_ = -1; return; }
-    const Turn& t = c.timeline[size_t(decision_)];
-    const std::string victim = t.against ? c.nations[t.against].name : "";
+// The tray beside the clock.
+void Ui::traySheet(Paint& p, app::Game& g) {
+    if (g.papers.empty()) return;
+    const float s = p.s, x = std::floor(p.v.w / 2 + 231 * s), w = 86 * s;
+    const Rect r{x, 6 * s, x + w, 34 * s};
+    const int soonest = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.due < b.due; })->due - g.war->hour;
+    for (int i = std::min(3, int(g.papers.size())); i-- > 0;) p.t.paper(r.x0 + float(i) * 3 * s, r.y0 + float(i) * 3 * s, r.x1 - 6 * s + float(i) * 3 * s, r.y1 - 6 * s + float(i) * 3 * s, kPaper, 5 * s, s, 20 + float(i));
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1 - 6 * s, r.y1 - 6 * s, kWash);
+    p.type(r.x0 + 9 * s, r.y0 + 16 * s, g.papers.size() == 1 ? "1 paper" : say("%zu papers", g.papers.size()), 13, soonest <= 24 ? kRed : kInk);
+    hots_.push_back({r, [this, &g] {
+        if (g.papers.empty()) return;
+        open_ = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.due < b.due; })->id, choice_ = -1, sound::play(sound::Cue::Paper);
+    }, {}, "papers"});
+}
+// One paper. An answer is pointed at first and signed then: its price is read before it is paid.
+void Ui::paperSheet(Paint& p, app::Game& g) {
+    size_t at = 0;
+    while (at < g.papers.size() && g.papers[at].id != open_) ++at;
+    if (at == g.papers.size()) { open_.clear(); return; }
+    const app::Paper& q = g.papers[at];
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;
-    auto add = [&](const std::string& text) { for (auto& q : p.wrap(text, 14.5f, inner)) body.push_back(q); body.push_back(""); };
-    std::string what = t.text;
-    if (size_t i = what.find(" at "); i != std::string::npos && i + 6 < what.size() && what[i + 6] == ':') what.erase(i, 9);
-    if (t.against) {
-        int ours = 0, theirs = 0;
-        int64_t men = 0, tanks = 0;
-        for (auto& u : c.units) if (u.nation == g.nation && !u.gone_()) for (int h = u.hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].stance == Stance::Attack) { ++ours, men += u.men, tanks += u.tanks; break; }
-        for (auto& k : c.sightings(g.nation)) theirs += k.nation == t.against;
-        add(say("%d divisions stand ready to attack %s, with %s men and %s tanks. We know of %d divisions on the other side.", ours, victim.c_str(), thousands(men / 1000 * 1000).c_str(), thousands(tanks).c_str(), theirs));
-        std::string help;
-        for (auto& o : c.timeline) if (!o.done && o.what == Turn::War && o.against == g.nation && o.hour < t.hour + 10 * 24) help += (help.empty() ? "" : " and ") + the(c.nations[o.nation].name);
-        if (!help.empty()) add(capital(help) + " have promised to stand by " + victim + ".");
-        for (auto& o : c.timeline) if (!o.done && o.what == Turn::Enter && o.nation != g.nation && o.against == t.against && !c.enemies(g.nation, o.nation)) add(capital(the(c.nations[o.nation].name)) + " has agreed to take its share.");
-    } else add(capital(what) + ".");
-    const float h = (190 + float(body.size()) * 19) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
+    for (size_t i = 0; i <= q.text.size();) {
+        const size_t e = std::min(q.text.find('\n', i), q.text.size());
+        for (auto& line : p.wrap(q.text.substr(i, e - i), 14.5f, inner)) body.push_back(line);
+        body.push_back(""), i = e + 1;
+    }
+    // Two plain answers of a paper of state are signed at once; all others show what they cost.
+    const bool plain = q.answers.size() == 2 && q.answers[0].price.empty();
+    std::vector<std::vector<std::string>> prices;
+    float rows = 0;
+    if (!plain) for (auto& a : q.answers) prices.push_back(p.wrap(a.price, 12.5f, inner - 34 * s)), rows += (30 + float(prices.back().size()) * 15) * s;
+    const float h = (168 + float(body.size()) * 19) * s + rows, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 70 : 45));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
-    p.type(x, y, t.against ? "Attack on " + victim : "For your decision", 24), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
-    p.sign(x, y + 20 * s, "High Command, for signature by " + dateOf(t.hour / 24), 13, kFaint);
-    y += 34 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 30 * s;
-    for (auto& q : body) p.type(x, y, q, 14.5f), y += 19 * s;
-    const Rect ok{x, y0 + h - 58 * s, x + 190 * s, y0 + h - 26 * s};
-    p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, ok.has(mx_, my_) ? 0.18f : 0.07f));
-    p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(kRed, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 21 * s, "Give the order", 16, kRed, Centre);
-    auto answer = [this, &g](bool yes) {
-        Campaign& k = *g.war;
-        const Turn q = k.timeline[size_t(decision_)];
-        g.report(std::string("decision ") + (yes ? "yes: " : "no: ") + q.text), decided_.push_back(decision_);
-        k.decide(decision_, yes);
-        if (!yes && k.hour < 5) {                               // no war: whatever Germany was to do this morning is called off with it, and nobody fights at Mokra
-            for (auto& d : k.decisions()) if (d.hour <= 24 && d.turn != decision_) k.decide(d.turn, false), decided_.push_back(d.turn);
-            g.leave();
-        }
-        sound::play(yes ? sound::Cue::Stamp : sound::Cue::Paper);
-        decision_ = -1;
+    std::vector<std::string> head = p.wrap(q.title, 22, inner - 110 * s);
+    p.type(x, y, head[0], 22);
+    for (size_t i = 1; i < head.size(); ++i) p.type(x, y += 24 * s, head[i], 22);
+    p.type(e, y0 + 50 * s, dateOf(g.war->hour / 24), 13, kFaint, Right);
+    p.sign(x, y + 20 * s, q.from + (q.state ? ", for signature by " : ", answer by ") + dateOf(q.due / 24), 13, kFaint);
+    y += 34 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 28 * s;
+    for (auto& line : body) p.type(x, y, line, 14.5f), y += 19 * s;
+    y -= 14 * s;
+    auto sign = [this, &g, id = q.id](int n) {
+        g.answers.push_back({id, n}), g.report(say("answer %d: ", n + 1) + id), open_.clear(), choice_ = -1;
+        sound::play(sound::Cue::Stamp);
     };
-    hots_.push_back({ok, [answer] { answer(true); }, {}, "decide:yes"});
-    button(p, {e - 150 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, c.hour < 5 ? "Call it off" : "Not now", 0, false, [answer] { answer(false); }, kInk, "decide:no");
+    if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) {
+        const Rect row{x - 8 * s, y, e + 8 * s, y + (26 + float(prices[i].size()) * 15) * s};
+        const bool on = choice_ == int(i);
+        if (on || row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, on ? kWash : alpha(kInk, 0.06f));
+        p.t.frame(x, y + 7 * s, x + 11 * s, y + 18 * s, l, kInk);
+        if (on) p.cross(x + 5.5f * s, y + 12.5f * s, 5 * s, 2 * s, kBlue);
+        const float wide = p.type(x + 22 * s, y + 17 * s, q.answers[i].word, 14.5f, on ? kBlue : kInk);
+        if (int(i) == q.standing) p.sign(x + 32 * s + wide, y + 17 * s, "unless you answer", 12, kFaint);
+        for (size_t k = 0; k < prices[i].size(); ++k) p.type(x + 22 * s, y + (33 + float(k) * 15) * s, prices[i][k], 12.5f, kFaint);
+        hots_.push_back({row, [this, i] { choice_ = int(i); }, {}, say("answer:%zu", i + 1)});
+        y = row.y1 + 4 * s;
+    }
+    const Rect ok{x, y0 + h - 58 * s, x + 190 * s, y0 + h - 26 * s};
+    const bool ready = plain || choice_ >= 0;
+    const uint32_t ink = ready ? kRed : alpha(kFaint, 0.5f);
+    p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, ready && ok.has(mx_, my_) ? 0.18f : 0.07f));
+    p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
+    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 21 * s, plain ? q.answers[0].word : "Sign", 16, ink, Centre);
+    hots_.push_back({ok, ready ? std::function<void()>([this, sign, plain] { sign(plain ? 0 : choice_); }) : std::function<void()>{}, {}, "decide:yes"});
+    if (plain) button(p, {e - 150 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, q.answers[1].word.c_str(), 0, false, [sign] { sign(1); }, kInk, "decide:no");
+    else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this] { open_.clear(); }, kInk, "decide:later");
+    if (!plain && g.papers.size() > 1) button(p, {e - 212 * s, y0 + h - 55 * s, e - 108 * s, y0 + h - 29 * s}, "Next paper", 0, false, [this, next = g.papers[(at + 1) % g.papers.size()].id] { open_ = next, choice_ = -1; }, kBlue, "papers:next");
 }
 
 // ---- Other countries --------------------------------------------------------------------------------------------------------------

@@ -54,3 +54,18 @@ projects their small far texture from the near model, checks everything, writes 
 - Men and horses: an armature of up to 32 bones, vertex groups by bone name, two bones a vertex; every action becomes a movement of that name, with properties `metres`, `seconds` and `loop`.
 - Models that share one texture made by hand (trim sheets, leaves): `finish(..., atlas='build')`, UV map `uv`, colours `col`, and once `atlas('build', family, base, surface)`.
 - No swastikas, runes or other insignia of the regime. Nothing downloaded: every model and texture is ours.
+
+## What there is and what is wanted
+
+`tools/assets/state` compares the packed file with what the game asks for: the names in `enum Model`, the weapons and vehicles of the orders of battle
+(`data/units/looks.tsv`), houses by region. The scripts of a family stand in its `list`; `tools/assets/order` says which are baked first.
+
+State of 21 December 2026, written by the five modellers, not all baked yet:
+
+| Family | Written | Wanted next |
+|---|---|---|
+| men | German, Polish, uhlan, Soviet, Soviet rider, French, British, Slovak; officers, crews, medics, winter dress, at rest; horses in five coats; nine things for the hands; 86 movements | Italian, Hungarian, Romanian, Finnish dress; civilians on the roads |
+| axis | Panzer I to IV, 35(t), 38(t), command tank, armoured cars, half-tracks, lorries with loads, motorcycles, staff cars; Poland's tankettes, 7TP, Vickers, cars and lorries | wrecks (`Pz4_wreck`); Sd.Kfz. 231 six-wheeler; later marks from 1940 |
+| allies | T-26, BT, T-28, T-35, T-34, KV-1, T-37/38, BA-10/20, lorries, tractors; France's and Britain's tanks and lorries | Italy, Hungary, Romania; wrecks |
+| guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |
+| build | farms, towns, churches by region; 60 trees; bridge parts, works, ruins, field works | undergrowth, more forms of crowns, stations; map places the new kinds |

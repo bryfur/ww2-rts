@@ -1,5 +1,6 @@
 // The models made in Blender (render/models.hpp) in place of those built in C++ (models.cpp), wherever the file has them.
 #include "figures.hpp"
+#include "looks.hpp"
 #include "render/models.hpp"
 #include <cstring>
 
@@ -29,6 +30,7 @@ struct Table {
     std::vector<int> clips[kClips];                     // by skeleton: up to four of a kind, -1 for none
     std::vector<int> prop;                              // by movement: the model of what the hands hold, -1 for nothing
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
+    std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
     Known mount[3];                                     // a rider's horse, by nation
 } table;
 
@@ -78,6 +80,8 @@ void Figures::usePack(app::View& v) {
     for (int c = 0; c < kClips; ++c) movements(kClipNames[c], table.clips[c]);
     movements("FireKneel", table.fires[0]), movements("FireProne", table.fires[1]), movements("FireLmg", table.fires[2]);
     find(p, "Horse", table.mount[German]), find(p, "HorsePolish", table.mount[Polish]), find(p, "HorseSoviet", table.mount[Soviet]);
+    table.looks.resize(size_t(looks()));
+    for (int l = 1; l < looks(); ++l) find(p, lookName(uint16_t(l)), table.looks[size_t(l)]);
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
         {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}};
@@ -92,7 +96,7 @@ void Figures::usePack(app::View& v) {
 
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& own = known(m);
-    const Known& k = m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : own;
+    const Known& k = p.look && p.look < table.looks.size() && table.looks[p.look].many ? table.looks[p.look] : m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : own;
     if (!k.many) return false;
     const render::Pack& pack = pack_->pack();
     const uint32_t hash = hashOf(p.who ? p.who : f.tint);
@@ -125,13 +129,13 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         }
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
-    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t(std::clamp(p.recoil, 0.0f, 1.0f) * 255), i.stow = k.folded ? 255 : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t(std::clamp(p.recoil, 0.0f, 1.0f) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
     pack_->add(i, dist);
     if (body || p.outside < 0) return true;
 
     // The commander looks out of his hatch.
     float at[3];
-    const render::Pack::Pose pose = standing(aim, k.folded);
+    const render::Pack::Pose pose = standing(aim, towed(m));
     if (!pack.place(id, "hatch_commander", pose, at, nullptr)) return true;
     const float c = std::cos(f.yaw), s = std::sin(f.yaw), up = at[2] - 1.22f, side = at[0] * c - at[1] * s, along = at[0] * s + at[1] * c;
     const float nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;

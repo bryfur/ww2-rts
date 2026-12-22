@@ -16,7 +16,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 click @menu:Carry_on
-key 5
+key 4
 key space
 until 06:30
 expect battle Mokra joined

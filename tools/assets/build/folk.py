@@ -173,7 +173,16 @@ def bands(h, R, l, r, zs, mat='flat', col=(.55, .53, .48), high=.12, out=.04):
 def rail(h, R, l, r, z=2.75, deep=.95, side=-1, share=0.0, wide=None):   # the wooden balcony of the south, along the whole front
     if l > 1: return
     W = wide or h.L; m = h.m; x0, x1 = h.L * share - W / 2, h.L * share + W / 2; y0 = side * h.D / 2; y1 = y0 + side * deep; m.box(x0, min(y0, y1), z - .12, x1, max(y0, y1), z, 'boards', .75, bottom=True); ya, yb = sorted((y1, y1 - side * .06)); m.box(x0, ya, z, x1, yb, z + .95, 'boards', 1.0)
-EXTRA = dict(firewall=firewall, skirt=skirt, quoins=quoins, bands=bands, rail=rail, corners=corners, step=step_, finials=finials, ladder=ladder, nest=nest, porch=porch, dormer=dormer, cross=cross_gable, posts=posts, gallery=gallery, band=band, bench=bench, cornice=cornice, balcony=balcony, sign=shopsign, leanto=leanto)
+def gablearcade(h, R, l, r, deep=.65, side='l'):                         # Giebellaube of Masuria: the boarded gable stands so far before the wall below it, on three posts
+    m = h.m; s = -1 if side == 'l' else 1; x = s * (h.L / 2 + deep); y0, y1 = -h.D / 2, h.D / 2; z = h.plate - .02; F = lambda p: p if s < 0 else p[::-1]
+    Y = [y1, R.yr, y0]; m.poly(F([(x, y1, z), (x, y0, z), (x, y0, R.under(0, y0) - .02), (x, R.yr, R.ridge - .02), (x, y1, R.under(0, y1) - .02)]), 'boards', .85, 0, (0, -1, 0) if s < 0 else (0, 1, 0), plain=l > 2)
+    m.poly(F([(x, y0, z), (x, y1, z), (s * h.L / 2, y1, z), (s * h.L / 2, y0, z)]), 'boards', .5, plain=l > 2)
+    if l > 2: return
+    m.box(min(x, x - s * .2), y0 - .15, z - .24, max(x, x - s * .2), y1 + .15, z + .02, 'boards', .75, bottom=True)
+    for y in (y0 + .2, 0, y1 - .2):
+        m.box(min(x, x - s * .3), y - .17, -.4, max(x, x - s * .3), y + .17, z - .2, 'boards', .72, top=False, grain=True)
+        if l == 0: [m.beam((x - s * .15, y, z - .75), (x - s * .15, y + d * .55, z - .22), .14, .14, 'boards', .7, ends=False) for d in (-1, 1) if y0 < y + d * .55 < y1]
+EXTRA = dict(gablearcade=gablearcade, firewall=firewall, skirt=skirt, quoins=quoins, bands=bands, rail=rail, corners=corners, step=step_, finials=finials, ladder=ladder, nest=nest, porch=porch, dormer=dormer, cross=cross_gable, posts=posts, gallery=gallery, band=band, bench=bench, cornice=cornice, balcony=balcony, sign=shopsign, leanto=leanto)
 
 def register(table):
     """table: name -> dict of dwelling(); returns build(only)."""

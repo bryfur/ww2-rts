@@ -1117,7 +1117,11 @@ Conference conference(const Economy& e, const Policy& p) {
             const int64_t kt = mul(lack[ForAmmo], 1000, std::max<int64_t>(1, D.steelShell(m.month))) / 1000000;
             miss(kt * 1000, "t of shells", "t of shells"), miss(per(TankShop, LightTank, TankHunter), "tank", "tanks"), miss(per(GunShop, FieldGun, SiegeGun), "gun", "guns"), miss(per(TruckShop, Truck, Truck), "lorry", "lorries");
         } else if (o == OfAir) miss(per(PlaneShop, Fighter, OtherPlane), "aircraft", "aircraft");
-        else if (o == OfNavy) miss(per(Shipyard, Submarine, Submarine), "U-boat", "U-boats");
+        else if (o == OfNavy) {
+            std::string many = D.names.boats;
+            if (!D.names.german) many[0] = char(std::tolower(static_cast<unsigned char>(many[0])));
+            miss(per(Shipyard, Submarine, Submarine), many.substr(0, many.size() - 1).c_str(), many.c_str());
+        }
         else if (o == OfRailway) miss(per(RailShop, Wagon, Wagon), "goods wagon", "goods wagons"), miss(per(RailShop, Locomotive, Locomotive), "locomotive", "locomotives");
         const int64_t open = std::max<int64_t>(0, q.asks - q.gets);
         if (o <= OfRailway) q.without = text.empty() ? "Its works have all the steel they can work." : "Fewer in a month: " + text + ".";
@@ -1131,7 +1135,8 @@ Conference conference(const Economy& e, const Policy& p) {
                 if (r.mat == Ore) ore += kg; else if (r.mat == Petrol || r.mat == Diesel || r.mat == Avgas || r.mat == FuelOil) oil += kg;
             }
             miss(ore / 1000000 * 1000, "t of ore", "t of iron in ore"), miss(oil / 1000000 * 1000, "t of oil", "t of oil");
-            q.without = text.empty() ? "The neutral countries are paid." : "Not paid for, and not sent, in a month: " + text + ".";
+            if (D.buys) q.without = paid > 990 ? "What is sold abroad is sent." : "Of what is sold abroad " + std::to_string((1000 - paid) / 10) + " in a hundred parts cannot be made: so much less is earned.";
+            else q.without = text.empty() ? "The neutral countries are paid." : "Not paid for, and not sent, in a month: " + text + ".";
         } else if (o == OfBuilding) q.without = gets[ForBuilding] < D.get("upkeep_steel") ? "Not even repairs are covered: the works run down." : open * 50 < q.asks ? "Building has the steel its hands can use." : "Repairs are covered; the new oil, powder and rubber works come later.";
         else q.without = lack[ForCivil] * 20 < e.appetite(CivilShop) ? "Shops and households are served." : "Machines and tools for the works, and stoves, pots and radios for the people: " + std::to_string(100 * lack[ForCivil] / std::max<int64_t>(1, e.appetite(CivilShop))) + " in a hundred are not made.";
     }
@@ -1340,28 +1345,60 @@ double Powers::at(std::string_view nation, std::string_view what, int month) con
     return before ? before->value : -1;
 }
 
-void Economy::hold(const std::string& key, int until, int64_t before) {
-    const auto all = ::nation::list(policy, *data);
-    for (size_t i = 0; i < all.size(); ++i) if (all[i].first == key) {
-        for (size_t k = 0; k + 2 < his_.size(); k += 3) if (his_[k] == int32_t(i)) { his_[k + 1] = until; return; }       // what it was before the first of his answers
-        his_.push_back(int32_t(i)), his_.push_back(until), his_.push_back(int32_t(before));
+namespace { int placeOf(const Policy& p, const Data& d, const std::string& key) { const auto all = list(p, d); for (size_t i = 0; i < all.size(); ++i) if (all[i].first == key) return int(i); return -1; } }
+void Economy::weigh(int dial) {
+    const Answer* last = nullptr;
+    int64_t up = 1, down = 1, v = 0;
+    bool any = false;
+    for (auto& a : his_) if (a.dial == dial) { any = true, v = a.without; if (a.percent) up *= a.percent, down *= 100; else last = &a; }
+    if (!any) return;
+    if (last) v = last->value;
+    else if (v > 0 && up != down) {                             // a small number moves by one at least, and is never nothing where something was
+        const int64_t w = (v * up * 2 + down) / (down * 2);
+        v = std::max<int64_t>(up > 0, w == v ? v + (up > down ? 1 : -1) : w);
+    }
+    set(policy, *data, ::nation::list(policy, *data)[size_t(dial)].first, v);
+}
+void Economy::rule(const std::string& key, int64_t value) {
+    const int i = his_.empty() ? -1 : placeOf(policy, *data, key);
+    bool any = false;
+    for (auto& a : his_) if (a.dial == i) a.without = value, any = true;
+    if (any) weigh(i); else set(policy, *data, key, value);
+}
+void Economy::answer(const std::string& key, int percent, int64_t value, int until) {
+    const int i = placeOf(policy, *data, key);
+    if (i < 0) return;
+    int64_t without = ::nation::list(policy, *data)[size_t(i)].second;
+    for (auto& a : his_) if (a.dial == i) without = a.without;
+    if (!percent) std::erase_if(his_, [&](auto& a) { return a.dial == i && !a.percent; });        // a second answer takes the place of the first
+    his_.push_back({i, until, percent, 0, value, without}), weigh(i);
+}
+void Economy::expire() {
+    for (size_t k = 0; k < his_.size();) {
+        if (his_[k].until > day_) { ++k; continue; }
+        const Answer a = his_[k];
+        his_.erase(his_.begin() + long(k));
+        if (std::any_of(his_.begin(), his_.end(), [&](auto& b) { return b.dial == a.dial; })) weigh(a.dial);
+        else set(policy, *data, ::nation::list(policy, *data)[size_t(a.dial)].first, a.without);
     }
 }
-bool Economy::his(const std::string& key) const {
-    if (his_.empty()) return false;
-    const auto all = ::nation::list(policy, *data);
-    for (size_t k = 0; k + 2 < his_.size(); k += 3) if (all[size_t(his_[k])].first == key) return true;
-    return false;
+void Economy::sign(const Policy& p) {
+    const auto was = ::nation::list(policy, *data), now = ::nation::list(p, *data);
+    std::erase_if(his_, [&](auto& a) { return was[size_t(a.dial)].second != now[size_t(a.dial)].second; });
+    policy = p;
 }
-std::vector<std::pair<std::string, int64_t>> Economy::release() {
-    std::vector<std::pair<std::string, int64_t>> out;
-    if (his_.empty()) return out;
-    const auto all = ::nation::list(policy, *data);
-    for (size_t k = 0; k + 2 < his_.size();) {
-        if (his_[k + 1] > day_) { k += 3; continue; }
-        out.push_back({all[size_t(his_[k])].first, his_[k + 2]}), his_.erase(his_.begin() + long(k), his_.begin() + long(k) + 3);
-    }
-    return out;
+void Economy::resume(const Policy& p) {
+    policy = p;
+    const auto now = ::nation::list(p, *data);
+    for (auto& a : his_) a.without = now[size_t(a.dial)].second;
+    for (auto& a : his_) weigh(a.dial);
+}
+std::pair<int64_t, int64_t> Economy::dial(const std::string& key) const {
+    const int i = placeOf(policy, *data, key);
+    if (i < 0) return {-1, -1};
+    const int64_t v = ::nation::list(policy, *data)[size_t(i)].second;
+    for (auto& a : his_) if (a.dial == i) return {v, a.without};
+    return {v, v};
 }
 
 // ---- The other powers -----------------------------------------------------------------------------------------

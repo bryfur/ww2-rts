@@ -733,10 +733,10 @@ void Battle::move(int i, bool contact) {
     const CompanyType& ty = types[c.type];
     // Who only marches does not walk into an enemy: he goes to ground at rifle range, machine guns and guns where they can work
     // or where they are out of it, and goes on when the way is free. Going in is what an assault is for. Distances ours.
-    if (contact && c.order == Order::Move && c.state == State::Ready && !armoured(c) && !c.under(Word::Push, tick)) {
+    if (contact && c.order == Order::Move && c.state == State::Ready && (!armoured(c) || ty.branch == Branch::ArmouredCar) && !c.under(Word::Push, tick)) {
         const size_t n = c.path.size();
         const float dx = float(c.path[n - 2] * 10 - c.x), dy = float(c.path[n - 1] * 10 - c.y), d = std::sqrt(dx * dx + dy * dy) + 1;
-        const int room = ty.branch == Branch::Artillery ? 15000 : ty.branch == Branch::MachineGun || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir ? 8000 : 5000;
+        const int room = ty.branch == Branch::Artillery ? 15000 : ty.branch == Branch::ArmouredCar ? 10000 : ty.branch == Branch::MachineGun || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir ? 8000 : 5000;
         if (nearby(c.x, c.y, room, room, [&](int, const Quick& e) {
             if (e.side == uint8_t(c.side) || !(e.flags & fEffective) || e.seen < 300) return false;
             const float ex = float(e.x - c.x), ey = float(e.y - c.y), far = std::sqrt(ex * ex + ey * ey);

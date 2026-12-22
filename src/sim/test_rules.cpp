@@ -660,6 +660,22 @@ static void staffs() {
         const bool goes = std::any_of(b.events.begin(), b.events.end(), [](const Event& e) { return e.text.find("follows, nobody") != std::string::npos; });
         check(goes == (kind == 0), kind == 0 ? "where nobody stands in the way it marches" : kind == 1 ? "but not before its hour" : "and not where it expects somebody");
     }
+    // A division on wheels sends a forward detachment to the crossing on its way; the others set out when it has had time.
+    {
+        b = field(512);
+        bank(b, 8000, 6000), b.ground.prepare();
+        for (int k = 0; k < 5; ++k) { Battalion n = b.battalions[0]; n.companies.clear(), b.battalions.push_back(n); }
+        for (int k = 0; k < 3; ++k) b.add("motorised rifle company", "rifles", 0, 1500, 5500 + 300 * k, 500, 0), b.add("light tank company", "tanks", 2, 1200, 5500 + 300 * k, 500, 0),
+            b.add("light tank company", "tanks", 5, 900, 5500 + 300 * k, 500, 0), b.add("motorised rifle company", "rifles", 6, 700, 5500 + 300 * k, 500, 0);
+        for (int k = 0; k < 2; ++k) b.add("armoured car company", "cars", 3, 1500, 6600 + 200 * k, 500, 0), b.add("German engineer company", "engineers", 4, 1300, 6600 + 200 * k, 500, 0);
+        Headquarters q = h;
+        q.battalions = {0, 2, 3, 4, 5, 6}, q.plays = false, q.start = b.tick, q.end = b.tick + 900, q.delay = 30, q.goalX = 14000, q.goalY = 6000;
+        b.headquarters.push_back(q);
+        int over[7] = {};                                       // when the first of each battalion is across, minutes
+        for (int k = 1; k < 400; ++k) { b.step(); for (const Company& c : b.companies) if (!over[c.battalion] && c.x > 80500) over[c.battalion] = k; }
+        printf("     over the crossing 6.5 km ahead: cars after %d minutes, motorised battalion %d, engineers %d, tanks %d\n", over[3], over[0], over[4], over[2]);
+        check(over[3] && over[0] && over[2] && over[3] < over[2] && over[0] < over[2] && over[0] < over[6], "the forward detachment is over the crossing before the tanks");
+    }
     // A battalion the player holds is left alone.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);

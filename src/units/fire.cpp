@@ -48,7 +48,7 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         const Item& it = cast.items[k];
         const Body& o = bodies[k];
         const bool vehicle = it.role == Item::Fighting;
-        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || hypotf(o.x1 - o.x0, o.y1 - o.y0) <= 55) continue;
+        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55) continue;
         if (!visible(share, i, k, it)) continue;
         const uint32_t h = hashOf(uint32_t(i), uint32_t(k), 41);
         float x, y, yaw;
@@ -56,7 +56,7 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
+        const float far = o.far, gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
         const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;
@@ -244,8 +244,8 @@ void Fire::flames(Vec3 e, float s, float wide, int many, uint32_t hash, double c
     }
 }
 
-// What the battle has standing in the air: burning villages, smoke screens, the mist of the morning.
-void Fire::air(app::View& v, app::Game& g, const Moment& m) {
+// What the battle has standing in the air: burning villages and smoke screens.
+void Fire::air(app::Game& g, const Moment& m) {
     const sim::Battle &a = *g.before(), &b = *g.now();
     const float minute = float(g.minutes());
     const double clock = m.reel->now();
@@ -276,23 +276,6 @@ void Fire::air(app::View& v, app::Game& g, const Moment& m) {
             const float tone = 0.84f + 0.10f * chance(hashOf(p, 3));
             puff(from(m, x + std::cos(t) * w, y + std::sin(t) * w, z), r * (0.24f + 0.16f * chance(hashOf(p, 4))), tone, tone, tone * 0.98f, thick, p);
         }
-    }
-
-    // Mist lies in sheets a few metres deep, thicker where one can see less.
-    const float sight = float(b.visibility()), mist = ramp(4200, 900, sight);
-    if (mist <= 0 || v.camera.dist > 6000) return;
-    constexpr float kSheet = 230;
-    const double cx = v.camera.x - m.ox, cy = v.camera.y - m.oy;
-    const int n = int(std::min(3200.0, v.camera.dist * 1.6 + 700) / kSheet);
-    const double drift = m.t / 60;
-    const auto ix = int64_t(std::floor((cx - drift * b.weather.windX * 0.3) / kSheet)), iy = int64_t(std::floor((cy - drift * b.weather.windY * 0.3) / kSheet));
-    for (int j = -n; j <= n; ++j) for (int i = -n; i <= n; ++i) {
-        const uint32_t p = hashOf(uint32_t(ix + i), uint32_t(iy + j), 63);
-        const float x = float(double(ix + i) * kSheet + drift * b.weather.windX * 0.3) + kSheet * chance(p), y = float(double(iy + j) * kSheet + drift * b.weather.windY * 0.3) + kSheet * chance(hashOf(p, 1));
-        const float edge = ramp(1, 0.7f, std::sqrt(float(i * i + j * j)) / float(n + 1));
-        const Vec3 e = from(m, x, y, 3 + 5 * chance(hashOf(p, 2)));
-        if (!m.sees(e.x, e.y, e.z, 260)) continue;
-        add(Sheet, e, 170 + 90 * chance(hashOf(p, 3)), rgba(0.86f, 0.88f, 0.90f, 0.55f * mist * edge * (0.5f + 0.5f * chance(hashOf(p, 4)))), 0, p);
     }
 }
 
@@ -326,7 +309,7 @@ void Fire::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
     list_.clear(), count = 0;
     if (!g.now() || v.camera.dist > kReach) return;
     land_ = &v.terrain, exag_ = v.terrain.frame.exag;
-    air(v, g, m), wrecks(g, field, m), shots(g, field, m), raids(field, m);
+    air(g, m), wrecks(g, field, m), shots(g, field, m), raids(field, m);
     if (v.camera.dist < kFigureReach && m.people > 0.3f) for (size_t i = 0; i < field.tracks.size(); ++i) dust(g, field, m, int(i));
     if (list_.empty()) return;
     // The land shrinks smoke out of sight at the end of its reach, and paint goes on from back to front.

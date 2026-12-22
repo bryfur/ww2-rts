@@ -2,6 +2,7 @@
 // diary with what matters at the height one looks from, the books of losses, the report every morning, and the end.
 #include "ui.hpp"
 #include "sound/cue.hpp"
+#include <utility>
 #include <SDL3/SDL.h>
 
 namespace ui {
@@ -40,7 +41,7 @@ std::string Ui::near(const app::Game& g, double x, double y) const {
     static const char* way[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
     return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], best->name.c_str());
 }
-static std::string at(const std::string& place) { return place[0] >= '0' && place[0] <= '9' ? place : "at " + place; }
+static std::string at(const std::string& place) { return place.starts_with("the ") ? "in " + place : (place[0] >= '0' && place[0] <= '9') || (place[0] >= 'a' && place[0] <= 'z') ? place : "at " + place; }
 static std::string to(const std::string& place) { return place[0] >= '0' && place[0] <= '9' ? "a point " + place : place; }
 
 std::string Ui::doing(const app::Game& g, const Unit& u) const {
@@ -138,7 +139,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.nation == me ? -1 : WarDeclared; break;
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1; break;       // wars among others go into the diary only
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -185,7 +186,9 @@ void Ui::warUpdate(app::Game& g) {
     // Every hour that has passed.
     for (int h = warHour_ + 1; h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
-        if (c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
+        bool any = c.hour < 40 * 24;                            // in the quiet months only when there is something to say
+        for (auto& n : news_) any |= n.hour > h - 24 && n.hour <= h && n.weight > 0;
+        if (any && c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
     }
     if (c.hour % 24 == 5 && c.hour > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
     warHour_ = c.hour;
@@ -414,7 +417,9 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         for (size_t i = 0; i < c.hqs.size(); ++i) {
             const Hq& q = c.hqs[i];
             if (q.nation != g.nation || q.parent != parent || q.level < level) continue;
+            const size_t at = rows.size();
             rows.push_back({int(i), depth});
+            if (under(g, int(i)).empty()) { rows.resize(at); continue; }                         // dissolved, or not formed yet
             if (q.level == 3) self(int(i), 2, depth + 1, self);
             else if (int(i) == open) self(int(i), 1, depth + 1, self);
         }
@@ -555,8 +560,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);
     if (foe) return;
     if (battle) {
-        const std::string word = away ? "Down to the battle" : clash->hours > 0 ? "Lead it at " + c.place(clash->cell) + say(", in %d h", clash->hours) : "Lead it " + at(c.place(clash->cell));
-        button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, word.c_str(), 0, false, [&g, away, first] {
+        const std::string word = away ? "Down to the battle" : clash->hours > 0 ? "Lead it " + at(c.place(clash->cell)) + say(", in %d h", clash->hours) : "Lead it " + at(c.place(clash->cell));
+        const Rect lead{x, y0 + h - 62 * s, r, y0 + h - 40 * s};
+        if (!away && g.now() && lead.has(mx_, my_)) hint_ = g.place + " goes back to its staff";       // one battle at a time
+        button(p, lead, word.c_str(), 0, false, [&g, away, first] {
             if (away && g.now()) g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000);
             else g.takeOver = first;
         }, kRed, "button:Lead");
@@ -673,17 +680,21 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
         y += 38 * s;
     };
     auto names = [&](const std::vector<int>& all) {
-        std::string t;
-        int n = 0;
-        for (int i : all) if (commanded(g, i) && ++n <= 2) t += (t.empty() ? "" : ", ") + bare(c.units[size_t(i)].name);
-        if (n > 2) t += say(" and %d more", n - 2);
-        while (t.size() > 4 && p.t.width(t, {12 * s, 0, 0, 0.012f, Text::Sign}) > r - x - 18 * s) chop(t);
-        return t;
+        std::vector<std::string> who;
+        for (int i : all) if (commanded(g, i)) who.push_back(bare(c.units[size_t(i)].name));
+        for (size_t k = std::min<size_t>(who.size(), 2);; --k) {                  // as many as the line holds, and how many it does not
+            std::string t;
+            for (size_t i = 0; i < k; ++i) t += (t.empty() ? "" : ", ") + who[i];
+            if (who.size() > k) t += say(" and %zu more", who.size() - k);
+            const bool fits = p.t.width(t, {12 * s, 0, 0, 0.012f, Text::Sign}) <= r - x - 18 * s;
+            if (!fits && k <= 1) while (t.size() > 4 && p.t.width(t, {12 * s, 0, 0, 0.012f, Text::Sign}) > r - x - 18 * s) chop(t);
+            if (fits || k <= 1) return t;
+        }
     };
     if (g.now()) {
         std::vector<int> ours;
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].state == State::Away) ours.push_back(int(i));
-        row(g.place, names(ours), "led by you", true, [&g] { g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000); }, "fight:here");
+        row(g.place, names(ours), "open", true, [&g] { g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000); }, "fight:here");
     }
     int n = 0;
     for (auto& k : clashes_) {
@@ -824,6 +835,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
     std::string a, b;
     uint32_t ink = kInk;
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
+    else if (!hint_.empty()) a = capital(std::exchange(hint_, ""));
     else if (previewUnit_ >= 0 && previewCell_ >= 0) {
         if (!preview_) a = capital(campaign::words(preview_.answer)), ink = kRed;
         else {

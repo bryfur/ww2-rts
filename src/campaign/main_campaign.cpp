@@ -320,6 +320,7 @@ int main(int argc, char** argv) {
                 here.close(o);
                 printf("%s, %02d:00, %s: %zu companies, ground %.1f s, %d hours fought in %.1f s\n", dateOf(c.hour / 24).c_str(), c.hour % 24, c.place(k.cell).c_str(), companies, build, hours, fought);
                 for (auto& n : f.notes) printf("    %s\n", n.c_str());
+                for (auto& x : f.tie.shares) if (x.troop >= 0) printf("    with %s: %s, %zu companies, %d men\n", c.units[size_t(x.unit)].name.c_str(), c.troops[size_t(x.troop)].name.c_str(), x.companies.size(), x.men);
                 bool stood[2] = {};
                 for (auto& q : f.tie.forces) {
                     const Unit &b = here.units[size_t(q.unit)], &t = theirs.units[size_t(q.unit)];

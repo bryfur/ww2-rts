@@ -18,7 +18,7 @@ void Ui::begin(app::Game& g) {
 }
 void Ui::save(app::Game&, savefile::File& f) {
     std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\ndecided";
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\ndecided";
     for (int i : decided_) o << ' ' << i;
     o << "\n";
     const std::string s = o.str();
@@ -35,6 +35,7 @@ bool Ui::load(app::Game& g, const savefile::File& f) {
             w >> what;
             if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6));
             if (what == "morning") w >> morningAt_;
+            if (what == "poland") w >> reached_ >> fell_ >> endShown_;
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
         }
     }

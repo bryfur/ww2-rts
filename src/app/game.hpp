@@ -10,6 +10,7 @@
 #include "sound/raid.hpp"
 #include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 
 union SDL_Event;
@@ -36,6 +37,33 @@ struct View {                               // valid during one frame
 };
 
 class Layer;
+
+// A kind of company as history had it: a line of data/oob/company_types.tsv. The battle's rules know fewer kinds than the
+// armies had, so a company fights as the nearest one they know (sim::Company::type) and is drawn as what it was.
+struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids
+
+// Troops to be seen on the ground, company by company: a battle that is being fought, led by the player or not, or one division
+// that is in no battle, where it lines up, rests or marches. All are drawn by the same code. Divisions in no battle are never
+// stepped by the battle's rules: src/campaign/deploy.* moves them minute by minute as the theatre says.
+struct Stand {
+    static constexpr int kBattle = 1 << 24;
+    int key = -1;                                               // the war's division (Campaign::units), or kBattle + a battle's number. The same as long as it stands here
+    std::shared_ptr<const sim::Battle> before, now;             // a minute apart. When the clock runs fast minutes are left out: then before->tick is not the tick last seen
+    float between = 1;                                          // 0 = before, 1 = now. Its own: not every stand is at the same tick
+    scenario::Scene scene;                                      // where its ground lies on the map. If this changes, it begins anew
+    bool fought = false;                                        // by the battle's rules
+    bool contact = false;                                       // not fought, but in touch with the enemy: the theatre decides it by the hour. To be labelled so
+    std::string name;                                           // "Mokra", or the division
+    // Each may be empty, else one entry for every company.
+    // Who it is, whatever stand it is in: division * kIds + its number there; -1 unknown. When divisions come together in a battle, or
+    // come out of one, their companies are in another stand under the same number, on the same spot of the map.
+    static constexpr int kIds = 1024;
+    std::vector<int32_t> ids;
+    // What it is drawn as: an index into Game::outfits, or -1 for what its type in the battle says. With an outfit, `men` and `running`
+    // count the outfit's men and vehicles, in its order; when fewer run than it should have, the others are not there.
+    std::vector<int16_t> outfits;
+    std::vector<uint8_t> nations;                               // whose uniform, by the map's ids. Empty: Germany's and Poland's, by side
+};
 
 class Game {
 public:
@@ -114,6 +142,10 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
+    // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
+    // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
+    std::vector<Stand> stands;
+    std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
@@ -135,9 +167,13 @@ public:
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
+    struct Shown { int stand; Mark mark; };                     // the same for companies that are not fought; stand: its key, not its index
+    std::vector<Shown> others;
 
 private:
-    std::unique_ptr<sim::Battle> now_, before_;
+    void present();                                             // puts the battle on the table first among `stands`
+    bool table_ = false;                                        // it is there
+    std::shared_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
     int stopped_ = -1;
     double clock_ = 285;                                        // minutes, when no battle is loaded; it began at a quarter to five

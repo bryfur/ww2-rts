@@ -25,7 +25,8 @@ struct FrameData {                      // matches Frame in shaders/common.glsl
     Vec3 zenith; float cloud;
     Vec3 horizon; float rain;
     float eye[2], drift[2];
-    float season, pad2;                 // the month and how far it has gone: 8.5 is the middle of August
+    float season;                       // the month and how far it has gone: 8.5 is the middle of August
+    float mist, mistZ, mistDeep;
     VkDeviceAddress countries;
 };
 
@@ -55,6 +56,8 @@ public:
     bool fair = true;                               // ignore it and draw that afternoon
     // Snow, mud, frost and rain for the whole map, from a weather and an hour. Call outside a pass; does work once an hour of war.
     void skies(const map::Weather& w, double hours);
+    // Morning mist, set by whoever knows of any: see Frame in shaders/common.glsl. floor: metres above the sea.
+    struct { float much = 0, floor = 0, deep = 22; } mist;
     float season = 8.98f;                           // see FrameData; with `fair`, the end of August
 
 private:

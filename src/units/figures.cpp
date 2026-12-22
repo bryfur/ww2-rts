@@ -419,14 +419,13 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
 
 void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     for (const sound::Raid& r : field.raids) {
-        const sound::Point c = r.aim(*m.reel);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;
             const sound::Plane p = sound::planeAt(t, r.state != sound::Raid::Nothing);
-            const sound::Point at = r.target(k);
+            const sound::Point at = r.over(k, *m.reel);
             const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir, cy = std::cos(yaw), sy = std::sin(yaw);
-            const float x = c.x + at.x + cy * p.ahead, y = c.y + at.y + sy * p.ahead, base = ground(v, m, c.x + at.x, c.y + at.y) * v.terrain.frame.exag - float(m.ez);
+            const float x = at.x + cy * p.ahead, y = at.y + sy * p.ahead, base = ground(v, m, at.x, at.y) * v.terrain.frame.exag - float(m.ez);
             Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), base + p.up, yaw, 0, frameOf(Still, 0), 1, tintOf(1, 1, 1), float(std::fmod(m.reel->now() * 40, 6.2832 * 100))};
             const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), roll = t > 1 ? 0.5f * std::sin(std::min(t - 1, 6.28f) * 0.5f) * (h < 0.5f ? 1 : -1) : 0;
             if (d > kSkyReach || !m.sees(f.x, f.y, f.z, 60)) continue;
@@ -438,7 +437,7 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
             const sound::Plane from = sound::planeAt(-1.4f, true);
             const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
             Figure b = f;
-            b.x = float(m.ox + c.x + at.x + cy * ahead - m.ex), b.y = float(m.oy + c.y + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
+            b.x = float(m.ox + at.x + cy * ahead - m.ex), b.y = float(m.oy + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
             show(Bomb, d, b, {});
         }
     }
@@ -466,7 +465,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             if (p.side == g.player || seeAll() || std::any_of(stage.now->companies.begin(), stage.now->companies.end(), near)) draw(v, field, m, p.t, p.id, 1);
         }
 
-        // The dead, the wrecks and the holes in the ground.
+        // The dead and the wrecks.
         const double minute = stage.minutes();
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
@@ -496,18 +495,6 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
             p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0, p.flung = age - 0.15f;
             show(o.model, d, f, p);
-        }
-        for (Hole& o : field.holes) {
-            if (o.born > minute) continue;
-            Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.size * 40, 0, 0, o.size, tintOf(1, 1, 1)};
-            const float d = hypotf(f.x, f.y);
-            if (d > 3200) continue;
-            if (frame_ - o.placed > 30) o.z = ground(v, m, o.x, o.y), o.placed = frame_ - int(uint32_t(o.x * 7) % 10);
-            f.z = o.z * exag - float(m.ez);
-            if (!m.sees(f.x, f.y, f.z, 10)) continue;
-            f.scale *= 1 + 0.5f * (drawnSize(d) - 1), f.scale *= std::clamp((3200 - d) / 800, 0.0f, 1.0f);
-            f.z += 0.01f * d / 100;
-            show(Crater, d, f, {});
         }
     }
 

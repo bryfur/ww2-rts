@@ -238,6 +238,10 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         for (const Stand& s : g.stands) for (auto& m : s.now->companies) if (!m.gone()) ++companies, men += m.men, close += std::hypot(s.scene.x + m.x / 10.0 - v.camera.x, s.scene.y + m.y / 10.0 - v.camera.y) < 7200 ? m.men : 0;
         printf("%02d:%02d %zu stands, %d companies, %d men; %d men within 7 km\n", tick / 60, tick % 60, g.stands.size(), companies, men, close);
     }
+    if (tell && !g.loading && told != tick) for (const Thing& t : g.things) if (t.z > 0 || t.pitch != 0) {
+        double lon, lat;
+        map::unproject(t.x, t.y, lon, lat), printf("%02d:%02d %.4f:%.4f %s in flight, %.0f m up\n", tick / 60, tick % 60, lon, lat, t.name.c_str(), t.z);
+    }
     if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
         for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife ? 1 : 9) {
             const sim::Company& m = s.now->companies[i];
@@ -370,7 +374,7 @@ void Stage::minute(Show& s, int tick) {
             for (size_t k = way.size(); k-- > 0;) m.path.push_back(int32_t(std::lround(way[k].x - s.scene.x))), m.path.push_back(int32_t(std::lround(way[k].y - s.scene.y)));
             if (!m.path.empty()) m.goalX = m.path[0] * 10, m.goalY = m.path[1] * 10;
         }
-        m.dug = int16_t(q.settled && line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
+        m.dug = int16_t(!q.settled ? 0 : r.origin == u.cell && size_t(c.group) < r.stations.size() && r.stations[size_t(c.group)].line ? std::max<int>(u.dug, 800) : line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
         // The hour's losses show one company after the other.
         if (back || int(luck % 60) == tick % 60) {
             const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;

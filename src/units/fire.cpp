@@ -424,7 +424,7 @@ void Fire::embers(const app::Game& g, const Moment& m) {
             plume(at, s * (0.8f + 0.5f * chance(hashOf(p, 2))), o.age, std::max(0.1f, o.strong), true, p, clock + 10 * chance(p));
             if (o.strong > 0.25f && d < 3000) flames(at, s * (0.7f + 0.8f * o.strong), 4.0f, small_ ? 5 : 9, p, clock);
         }
-        if (dark_ > 0.1f) add(Ground, {e.x, e.y, e.z - o.up + 0.3f}, 3.5f * o.size, rgba(1, 0.5f, 0.2f, 0.25f * dark_ * o.strong), 1, o.id);
+        if (dark_ > 0.1f) add(Ground, {e.x, e.y, e.z - o.up + 0.3f}, 2.6f * o.size, rgba(1, 0.48f, 0.18f, (0.085f + 0.015f * std::sin(float(std::fmod(clock * 9 + double(o.id % 64), 6.2832)))) * dark_ * o.strong), 1, o.id);
     }
 }
 

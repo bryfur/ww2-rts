@@ -27,6 +27,51 @@ const AirHq* Campaign::airOrder(const Wing& w) const {          // the lowest co
     return nullptr;
 }
 
+// Where the troops are that an order speaks of.
+std::vector<int> Campaign::aims(const AirOrder& o) const {
+    std::vector<int> z;
+    if (o.cell >= 0) z.push_back(zoneOf(o.cell));
+    else if (o.hq >= 0 && size_t(o.hq) < under_.size()) for (int i : under_[size_t(o.hq)]) if (const Unit& u = units[size_t(i)]; u.inField() && (o.what != Sortie::Support || hostileNear(u.cell, u.nation))) z.push_back(zoneOf(u.assault >= 0 ? u.assault : u.cell));
+    std::sort(z.begin(), z.end()), z.erase(std::unique(z.begin(), z.end()), z.end());
+    return z;
+}
+
+std::pair<int, int> Campaign::reach(int index, const AirOrder& o) const {
+    std::pair<int, int> n{0, 0};
+    const auto z = aims(o);
+    for (auto& w : wings) {
+        bool mine = false;
+        for (int k = w.air, d = 0; k >= 0 && size_t(k) < airHqs.size() && d < 8 && !mine; k = airHqs[size_t(k)].parent, ++d) mine = k == index;
+        if (!mine) continue;
+        n.second += w.ready;
+        if (std::any_of(z.begin(), z.end(), [&](int q) { return flight(w, q) <= w.reach + 16; })) n.first += w.ready;
+    }
+    return n;
+}
+
+// Two that can both bomb the other's towns do not begin with it while the war on the ground has not come to either of them, nor to a friend next
+// door: from September 1939 to May 1940 neither side bombed the other's railways or towns in the west, for fear of the answer. A player may.
+bool Campaign::spares(uint8_t a, uint8_t b) const {
+    int bombers[2] = {}, home[2] = {-1, -1}, taken = 0;
+    for (auto& w : wings) if (w.role == Role::Bomber) for (int k = 0; k < 2; ++k) if (w.nation == (k ? b : a)) bombers[k] += w.planes;
+    if (std::min(bombers[0], bombers[1]) < 100) return false;
+    for (auto& q : hqs) if (q.level == 2 && q.cell >= 0 && q.stance == Stance::Attack && (q.nation == a || q.nation == b)) {        // he is coming anyway
+        const uint8_t other = q.nation == a ? b : a;
+        for (int y = -20; y <= 20; ++y) for (int x = -20; x <= 20; ++x) if (const int qx = ground->x(q.cell) + x, qy = ground->y(q.cell) + y; qx >= 0 && qy >= 0 && qx < ground->w && qy < ground->h && law[size_t(qy * ground->w + qx)] == other) return false;
+    }
+    for (auto& q : ground->cities) if (q.capital) for (int k = 0; k < 2; ++k) if (country(q) == (k ? b : a)) home[k] = q.cell;
+    std::vector<uint8_t> near(kNations);                        // of whom it is a matter: they and friends whose capital is not 1,000 km from theirs. Ours
+    for (auto& q : ground->cities) if (q.capital) for (int k = 0; k < 2; ++k) if (const uint8_t n = country(q); n && friends(k ? b : a, n) && home[k] >= 0 && ground->metres(q.cell, home[k]) < 1e6) near[n] = uint8_t(k + 1);
+    for (int c : ground->landCells) if (const uint8_t whose = law[size_t(c)], has = owner[size_t(c)]; near[whose] && near[has] && near[whose] != near[has]) ++taken;
+    return taken < 16;                                          // a thousand square kilometres; the French advance on the Saar took some 200
+}
+
+// From its field to the middle of a zone.
+double Campaign::flight(const Wing& w, int zone) const {
+    const Ground& g = *ground;
+    return double(g.metres(w.cell, std::min(g.h - 1, zone / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, zone % zonesWide_ * kZone + kZone / 2))) / 1000;
+}
+
 Answer Campaign::fly(int index, const AirOrder& o) {
     if (index < 0 || size_t(index) >= airHqs.size()) return Answer::Gone;
     AirHq& q = airHqs[size_t(index)];
@@ -80,6 +125,11 @@ void Campaign::air() {
     const Ground& g = *ground;
     const int n = int(zones_.size());
     std::fill(zones_.begin(), zones_.end(), Zone{});
+    for (auto& w : wings) {                                     // yesterday goes into the sum
+        for (auto k : {&AirToll::flown, &AirToll::lost, &AirToll::hurt, &AirToll::shot, &AirToll::cuts, &AirToll::tons}) w.total.*k += w.today.*k;
+        w.today = {};
+    }
+    std::vector<int> burnt(g.size());                           // [square]: aircraft destroyed on the field there this morning
     // Mechanics work through the night: a quarter of what stands in the hangars.
     for (size_t i = 0; i < wings.size(); ++i) {
         Wing& w = wings[i];
@@ -98,6 +148,7 @@ void Campaign::air() {
     // What there is to do in each zone, for each side: fighting to support, enemies on the move behind the front, his fields and railways.
     const size_t all = size_t(n * kSides);
     std::vector<float> battle(all), march(all), parked(all), lines(all);
+    std::vector<uint64_t> shy(kNations);
     auto slot = [&](int cell, int s) { return size_t(zoneOf(cell) * kSides + s); };
     for (auto& u : units) {
         const int s = side(u.nation);
@@ -110,17 +161,14 @@ void Campaign::air() {
         // Junctions his trains use, not farther than 200 km behind the front.
         for (auto& q : g.cities) if (q.people >= 60 && g.rail[size_t(q.cell)] && enemies(uint8_t(m), owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100 && expected(uint8_t(m), q.cell, 25) > 0) lines[slot(q.cell, s)] += 6 + float(trains[size_t(q.cell)]);
     }
+    // In zones of a country one spares its railways and fields are left alone.
+    for (int m : at_war_) if (const int s = side(uint8_t(m)); s >= 0) for (int o : at_war_) if (enemies(uint8_t(m), uint8_t(o)) && spares(uint8_t(m), uint8_t(o))) shy[size_t(m)] |= 1ull << o;
+    auto spared = [&](uint8_t n, int z) {
+        const int c = std::min(g.h - 1, z / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, z % zonesWide_ * kZone + kZone / 2);
+        return shy[n] >> law[size_t(c)] & 1;
+    };
     std::vector<int> places;
     for (int z = 0; z < n; ++z) for (int s = 0; s < kSides; ++s) if (const size_t k = size_t(z * kSides + s); battle[k] + march[k] + parked[k] + lines[k] > 0) { places.push_back(z); break; }
-    auto centre = [&](int z) { return std::min(g.h - 1, z / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, z % zonesWide_ * kZone + kZone / 2); };
-    // Where the troops are that an order speaks of.
-    auto wanted = [&](const AirHq& q) {
-        std::vector<int> z;
-        if (q.order.cell >= 0) z.push_back(zoneOf(q.order.cell));
-        else if (q.order.hq >= 0) for (int i : under_[size_t(q.order.hq)]) if (const Unit& u = units[size_t(i)]; u.inField() && (q.order.what != Sortie::Support || hostileNear(u.cell, u.nation))) z.push_back(zoneOf(u.assault >= 0 ? u.assault : u.cell));
-        std::sort(z.begin(), z.end()), z.erase(std::unique(z.begin(), z.end()), z.end());
-        return z;
-    };
 
     // Bombers choose first, then fighters go where bombers of either side will be. Sides choose without knowing the other's orders.
     std::vector<float> bombers(all), fighters(all), scouts(all), railmen(all), raiders(all);
@@ -140,10 +188,10 @@ void Campaign::air() {
         const AirHq* told = airOrder(w);
         const Sortie only = told ? told->order.what : Sortie::Rest;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
-        const std::vector<int> at = told ? wanted(*told) : places;
+        const std::vector<int> at = told ? aims(told->order) : places;
         float best = 0;
         for (int z : at) {
-            const float d = float(g.metres(w.cell, centre(z))) / 1000;
+            const float d = float(flight(w, z));
             if (d > float(w.reach) + 16) continue;
             const size_t k = size_t(z * kSides + s);
             float v = 0;
@@ -159,8 +207,8 @@ void Campaign::air() {
                 const float crowd = 1 / (1 + bombers[k] / 45);
                 offer(Sortie::Support, battle[k] * (dive ? 1.5f : 0.7f) * weight[0] * crowd);
                 offer(Sortie::Interdiction, march[k] * (dive ? 0.5f : 0.9f) * weight[1] * crowd);
-                offer(Sortie::Rails, lines[k] * (dive ? 0.4f : 1.0f) * weight[1] / (1 + railmen[k] / 20));
-                offer(Sortie::Airfields, parked[k] * (dive ? 0.25f : 0.4f) / (1 + raiders[k] / 40));
+                if (told || !spared(w.nation, z)) offer(Sortie::Rails, lines[k] * (dive ? 0.4f : 1.0f) * weight[1] / (1 + railmen[k] / 20));
+                if (told || !spared(w.nation, z)) offer(Sortie::Airfields, parked[k] * (dive ? 0.25f : 0.4f) / (1 + raiders[k] / 40));
             }
             v *= 1 - 0.4f * d / float(w.reach + 64);
             v *= 0.85f + 0.3f * unit(int(i), 20, z);
@@ -209,18 +257,23 @@ void Campaign::air() {
         if (w.sortie == Sortie::Rails) {                        // a junction out of use for a day or two; his railwaymen are at it at once
             int best = -1;
             for (auto& q : g.cities) if (zoneOf(q.cell) == w.zone && g.rail[size_t(q.cell)] && enemies(w.nation, owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100) if (best < 0 || trains[size_t(q.cell)] > trains[size_t(best)]) best = q.cell;
-            if (best >= 0 && unit(int(i), 23) < 0.02f * f * free) track[size_t(best)] = uint8_t(30 + int(40 * unit(int(i), 24)));
+            if (best >= 0 && unit(int(i), 23) < 0.02f * f * free) {
+                track[size_t(best)] = uint8_t(30 + int(40 * unit(int(i), 24))), ++w.today.cuts;
+                say(Event::Raid, w.nation, best, 0, w.name + " puts the junction at " + place(best) + " out of use").other = owner[size_t(best)];
+            }
         }
         if (w.sortie == Sortie::Airfields) for (size_t j = 0; j < wings.size(); ++j) if (Wing& o = wings[j]; o.planes > 0 && zoneOf(o.cell) == w.zone && enemies(w.nation, o.nation)) {
             const int hit = std::min<int>(o.planes, draw(f * free * 0.015f * float(o.planes) / std::max(1.0f, parked[size_t(w.zone * kSides + s)]), int(i), 25, int(j)));      // dispersed and hidden, most of them survive
-            o.planes = int16_t(o.planes - hit), o.ready = std::min(o.ready, o.planes), nations[o.nation].planesLost += hit;
+            o.planes = int16_t(o.planes - hit), o.ready = std::min(o.ready, o.planes), nations[o.nation].planesLost += hit, w.today.shot += hit, burnt[size_t(o.cell)] += hit;
         }
         // Losses to flak and accidents, more where enemy fighters are: from Germany's 285 of 1,900 in five weeks, of which two thirds flew
         // on a usual day. Several times as many come home with holes or worn engines and stand in the hangar.
         const float rate = 0.002f + 0.012f * theirs / (mine + theirs + 30) * 100 / float(std::max<int>(30, w.quality));
         const int lost = std::min<int>(w.ready, draw(float(w.ready) * rate, int(i), 21)), hurt = std::min<int>(w.ready - lost, draw(float(w.ready) * (rate * 5 + 0.05f), int(i), 26));
+        w.today.flown += w.ready, w.today.lost += lost, w.today.hurt += hurt;
         w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;
     }
+    for (int c : g.landCells) if (burnt[size_t(c)] > 5) say(Event::Raid, owner[size_t(c)], c, burnt[size_t(c)] > 20 ? 1 : 0, std::to_string(burnt[size_t(c)]) + " aircraft are destroyed on the field at " + place(c));
 
     // Transport aircraft bring to those who have run dry, spearheads and pockets, what they lack most. A third of their crews fly on a bad day.
     for (size_t i = 0; i < wings.size(); ++i) {
@@ -250,9 +303,10 @@ void Campaign::air() {
             q.fuel -= std::min(q.fuel, petrol), q.usedFuel += petrol, q.usedShells += shells;
             for (int c = 0; c < nation::kShells; ++c) q.shells[c] -= std::min(q.shells[c], shells * kParts[c] / 1000);
         }
-        w.zone = int32_t(zoneOf(u.cell)), w.sortie = Sortie::Supply;
+        w.zone = int32_t(zoneOf(u.cell)), w.sortie = Sortie::Supply, w.today.flown += w.ready, w.today.tons += int32_t((int64_t(w.ready) * kLift - kg) / 1000);
         const float foe = float(harried(u.cell, w.nation));
         const int lost = std::min<int>(w.ready, draw(float(w.ready) * (0.002f + 0.0004f * foe), int(i), 27)), hurt = std::min<int>(w.ready - lost, draw(float(w.ready) * 0.06f, int(i), 28));
+        w.today.lost += lost, w.today.hurt += hurt;
         w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;
         say(Event::Arrives, w.nation, u.cell, 0, w.name + " flies supplies to " + u.name, true).unit = to;
     }

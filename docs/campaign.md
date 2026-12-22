@@ -28,6 +28,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `layer/stage.cpp` | The divisions near the camera, company by company, for the units layer |
 | `fights.hpp` | The war fought by companies: all battles at once |
 | `rear.hpp`, `rear.cpp`, `layer/behind.cpp` | Life behind the front: who is on the roads there |
+| `camp.hpp`, `camp.cpp` | What stands there: airfields, railheads, hospitals, headquarters |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
 
@@ -188,7 +189,7 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
 
 ## Behind the front
 
-`rear.cpp` reads the war once an hour and changes nothing in it. What it finds is shown as one more stand within 11 km of the camera
+`rear.cpp` reads the war once an hour, in a thread (the frame only takes a `Glimpse`), and changes nothing in it. What it finds is shown as one more stand within 7.6 km of the camera
 (`Stand::kLife`). `WW2_STANDS=1` lists it.
 
 - **Supply:** each division's columns run from the railhead that feeds it, along the squares `supply.cpp` has reckoned with, and back
@@ -204,6 +205,21 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
   France six to ten million (J. Jackson, *The Fall of France*, 2001, as quoted by Wikipedia). How many leave each square in a day is ours, set to come to such totals.
 - **From the air:** where the enemy's aircraft attack traffic, people leave the road and lie down for some minutes. Nobody is
   hit in the picture, nothing is counted, and no order or goal of the player has to do with it.
+
+`camp.cpp` adds what stands there. The war says which and where, the lay-out is ours.
+
+- **Airfields:** every group of `Campaign::wings` on its field: a field of `data/map/bases.tsv` in its square, else the most open meadow there. Machines fit to fly
+  stand round the edge, apart from one another, the others before the sheds, with crews, tents, fuel, bombs and light guns. A group with a task that day
+  flies one to three times (ours): its machines taxi out, take off one after the other, are away for an hour or more, and land. `deploy::where()` gives each
+  machine's place for any second, so nothing has to be remembered. Flying boats are not shown.
+- **Railheads, ammunition points, field hospitals** lie where the streams above begin and end; **headquarters** of corps and above in a village of a square without a division,
+  if there is one next to theirs; **heavy batteries** that no division has at the moment near the staff that has them.
+- `Game::things` carries what only stands there and the aircraft, for `src/units/things.cpp`; the men are companies of the same stand as the traffic.
+- **Garrisons:** a fortress sector or a frontier guard is on one square for the war, but lies along its whole line (`data/map/forts.tsv`; the French great works by name from
+  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. A battle
+  near such a garrison counts only the companies within 14 km of its square.
+
+Where to look: `out/test_rear --find airfields Germany`, `--find camps`, `--find prisoners`; what it costs: `out/ww2 --bench --no-battle --advance 6075`, with `WW2_SLOW=1` for the parts of each slow frame.
 
 Not there yet: the crowds do not slow the armies down, who in truth stood in the same jams; people do not go back when their country has laid down its arms; by rail nobody flees.
 

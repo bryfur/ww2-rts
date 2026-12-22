@@ -164,7 +164,7 @@ void Behind::minute(int tick, double x, double y, const deploy::Camps& camps) {
         if (!p) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
         const bool ours = p->nation == player_ || (friends_ >> p->nation & 1) || p->stream->kind == deploy::Stream::Refugees || p->stream->kind == deploy::Stream::Prisoners;
         m.side = ours ? sim::Side::Germany : sim::Side::Poland, m.seen = 1000;
-        m.state = sim::State::Ready, m.updated = tick, m.men = m.start = int16_t(p->kind < 0 ? deploy::folk[p->folk].men : 40), m.cohesion = 1000, m.fatigue = 0, m.fired = m.aimed = false;
+        m.state = sim::State::Ready, m.updated = tick, m.men = m.start = int16_t(p->kind < 0 ? deploy::folk[p->folk].men : guns_[size_t(p->kind)] ? 40 : layout_->kinds[size_t(p->kind)].men), m.cohesion = 1000, m.fatigue = 0, m.fired = m.aimed = false;
         m.x = int32_t(std::lround((p->at.x - scene_.x) * 10)), m.y = int32_t(std::lround((p->at.y - scene_.y) * 10));
         m.faceX = int32_t(p->face.x * 1000), m.faceY = int32_t(p->face.y * 1000);
         m.moving = p->moving, m.order = p->down || p->stream == work ? sim::Order::Hold : sim::Order::Move, m.suppression = p->down ? 900 : 0;

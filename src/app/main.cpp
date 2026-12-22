@@ -1,5 +1,6 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
 #include "game.hpp"
+#include "calendar.hpp"
 #include "campaign/campaign.hpp"
 #include "labels.hpp"
 #include "map/memory.hpp"
@@ -32,6 +33,7 @@ struct Options {
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
+    int owners = -1;                                    // whose land it is, as history had it on this day (see src/calendar.hpp); -1: as the map has it
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
@@ -63,7 +65,7 @@ private:
     bool step();
     void finish();
     void save(const std::string& file);
-    bool settled() const { return terrain_.settled() && models_.settled(); }       // everything in the picture has come in
+    bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -444,6 +446,7 @@ int App::run(const Options& o) {
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
+    if (o.owners >= 0) world_.setOwners(world_.ownersOn(o.owners));
     { const campaign::Start s = campaign::readStarts(campaign::findFiles("."))[0]; game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day); }
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
@@ -553,6 +556,7 @@ int main(int argc, char** argv) {
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
+        else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
@@ -579,7 +583,7 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--share PERCENT] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--share PERCENT] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--owners DATE] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

@@ -446,6 +446,7 @@ void Ui::decisions(app::Game& g) {
     const int state = c.hour * 2 + (endShown_ && !end_);        // they are written anew every hour, and when the end of the campaign has been read
     if (state == wroteAt_) { desk(g); return; }
     wroteAt_ = state;
+    records(g);
     // What is open
     if (g.front) for (auto& d : c.decisions()) if (!d.taken && !d.refused && d.hour - c.hour <= 14 * 24 && !answered(d.turn)) {        // a scripted game goes as history went
         const auto l = sameDay(c, g.nation, d.turn);
@@ -454,6 +455,7 @@ void Ui::decisions(app::Game& g) {
     if (g.front && endShown_ && !end_ && c.hour < kWest - 21 * 24 && !answered(kWestDecided)) put(westPaper(g));
     std::erase_if(g.papers, [&](auto& q) {                      // too late: what was not ordered does not happen, and the army rests
         if (q.id.starts_with("turn:")) { const int i = std::atoi(q.id.c_str() + 5); return size_t(i) >= c.timeline.size() || c.timeline[size_t(i)].done || c.timeline[size_t(i)].choice != 0; }
+        if (q.kind != app::Paper::Question && c.hour >= q.due) return true;
         if (q.id == "west:1939" && c.hour >= q.due) { decided_.push_back(kWestDecided); return true; }
         return false;
     });
@@ -465,9 +467,9 @@ void Ui::desk(app::Game& g) {
     for (auto& q : g.papers) {
         if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (!put_.count(q.id)) {
-            put_[q.id] = 1, sound::play(sound::Cue::Paper), g.report("paper: " + q.title);
-            call(g, q.from + ": " + q.title, "Answer by " + dateOf(q.due / 24) + ".", {}, DeskPaper), wirePaper_ = q.id;
-        } else if (put_[q.id] == 1 && q.due - g.war->hour <= 24 && q.due - q.hour > 48) {
+            put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);
+            call(g, q.from + ": " + q.title, q.kind == app::Paper::Question ? "Answer by " + dateOf(q.due / 24) + "." : "", {}, DeskPaper), wirePaper_ = q.id;
+        } else if (q.kind == app::Paper::Question && put_[q.id] == 1 && q.due - g.war->hour <= 24 && q.due - q.hour > 48) {
             put_[q.id] = 2;
             if (!g.paused && open_ != q.id) {
                 g.pace.hold(60);
@@ -482,14 +484,15 @@ void Ui::traySheet(Paint& p, app::Game& g) {
     if (g.papers.empty()) return;
     const float s = p.s, x = std::floor(p.v.w / 2 + 231 * s), w = 86 * s;
     const Rect r{x, 6 * s, x + w, 34 * s};
-    const int soonest = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.due < b.due; })->due - g.war->hour;
+    int soonest = 1 << 30;                                      // to the next answer that is due
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question) soonest = std::min(soonest, q.due - g.war->hour);
     const Laid laid = lay(p, 20);
     for (int i = std::min(3, int(g.papers.size())); i-- > 0;) p.t.paper(r.x0 + float(i) * 3 * s, r.y0 + float(i) * 3 * s, r.x1 - 6 * s + float(i) * 3 * s, r.y1 - 6 * s + float(i) * 3 * s, kPaper, 5 * s, s, 20 + float(i));
     if (over(r)) p.t.box(r.x0, r.y0, r.x1 - 6 * s, r.y1 - 6 * s, kWash);
     p.type(r.x0 + 9 * s, r.y0 + 16 * s, g.papers.size() == 1 ? "1 paper" : say("%zu papers", g.papers.size()), 13, soonest <= 24 ? kRed : kInk);
     hots_.push_back({r, [this, &g] {
         if (g.papers.empty()) return;
-        open_ = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.due < b.due; })->id, choice_ = -1, sound::play(sound::Cue::Paper);
+        open_ = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.kind != b.kind ? a.kind < b.kind : a.due < b.due; })->id, choice_ = -1, readTop_ = 0, sound::play(sound::Cue::Paper);
     }, {}, "papers"});
 }
 // One paper. An answer is pointed at first and signed then: its price is read before it is paid.
@@ -497,6 +500,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     size_t at = 0;
     while (at < g.papers.size() && g.papers[at].id != open_) ++at;
     if (at == g.papers.size()) { open_.clear(); return; }
+    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; readSheet(p, g, copy); return; }
     const app::Paper& q = g.papers[at];
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;

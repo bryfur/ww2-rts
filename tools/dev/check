@@ -2,7 +2,7 @@
 # Build, then run every test at the same time (started half a second apart: ssh turns away many logins at once). Prints one line each, and the end of whatever failed.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 WW2_WEBGPU=1 tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
-D=/home/bryan/ww2-data/${MAPS:-out}                  # MAPS=other tries another set of map files
+D=/home/bryan/ww2-data/${MAPS:-$(cat tools/dev/map)}   # the set of map files that belongs to this state of the code; MAPS=other tries another
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
 run() { local n=$1; shift; sleep 0.5; { $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
 for t in out/test_*; do run "$(basename "$t")" "$t"; done

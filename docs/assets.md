@@ -53,6 +53,7 @@ projects their small far texture from the near model, checks everything, writes 
 - Ships (kind `ship`): origin amidships at the waterline, the hull below it; textures are packed as fine as they are made (up to 2048).
 - `thin` = 1 on a collection: fences, wire, railings; the outlines of its levels are not compared.
 - `aside` = 1: a thing that rightly does not stand in the middle, such as a motorcycle with its sidecar.
+- `size` on a collection (1 if none): how large the game draws it, with whatever it holds; women and children move on the men's skeleton. A walk's `metres` shrink with it.
 - `weight` on a collection (10 if none): how often the map takes this house or tree among its like; 1 is rare.
 - Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `hatch_commander` (the rim he looks out of), `exhaust`, `smoke`, `load` (middle of a lorry's bed: one of the models `Load_*` is put there).
   `seat_*`: on top of the seat in its middle, x the way the man faces; steering wheel 0.42 m ahead and 0.33 m above, feet 0.62 m ahead and 0.33 m below. `hatch_commander`: middle of the opening at the height of the rim, 0.45 m of room. `crew_*` of guns: on the ground where the man stands or kneels; his hands work 0.38 m ahead at 0.77 m, a round is swung in 0.6 m ahead at 0.98 m.

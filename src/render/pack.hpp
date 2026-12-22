@@ -54,6 +54,7 @@ struct Pack {
     std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
     struct Shade { float box[4], much; };                               // where each model darkens the ground under it: least x, y, most x, y
     std::vector<Shade> shades;
+    std::vector<float> sizes;                                           // for each model how large it is drawn, with what it holds: women and children share the men's skeleton
     std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
 

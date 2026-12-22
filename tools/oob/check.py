@@ -62,6 +62,7 @@ COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "units": "id parent nation level type name commander lat lon strength_pct available source confidence",
     "unit_changes": "id date change into name type ready source confidence note",
+    "rebuilt": "id date when made_of becomes source confidence note",
     "ships": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
     "submarines": "id nation name class tons launched commissioned flotilla state note lost fate source confidence",
     "submarine_flotillas": "id nation name commander base lat lon boats classes source confidence note",
@@ -89,8 +90,9 @@ COLUMNS = {
     "battles": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
     "positions": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
     "battles_1940": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
-    **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1940-04-09", "1940-05-10")},
-    **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1940-04-09", "_1940-05-10")},
+    "battles_1939-11-30": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
+    **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1939-11-30", "1940-04-09", "1940-05-10")},
+    **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1939-11-30", "_1940-04-09", "_1940-05-10")},
     "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
 }
 
@@ -552,6 +554,26 @@ def check_changes(units):
         if r["change"] in ("into", "disband"):
             over[r["id"]] = r["date"]
     return over
+
+
+def check_rebuilt(units):
+    """Units formed only because others were lost: the ids exist, and a new one is ready on the day this table names."""
+    keys, types = {r["key"] for r in table("sources")}, {r["type"] for r in table("division_types")}
+    by = {r["id"]: r for r in units}
+    for r in table("rebuilt"):
+        w = f"rebuilt.tsv, {r['id']}"
+        date(r, "date", w)
+        words(r, w, when="lost invaded", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        for i in [r["id"], *r["made_of"].split()]:
+            if i not in by:
+                errors.append(f"{w}: no unit {i}")
+        if (r["when"] == "lost") != bool(r["made_of"]):
+            errors.append(f"{w}: 'lost' and the units it is made of go together")
+        if r["becomes"] and r["becomes"] not in types:
+            errors.append(f"{w}: type {r['becomes']!r}")
+        if not r["becomes"] and r["id"] in by and by[r["id"]].get("available") != r["date"]:
+            errors.append(f"{w}: units_later.tsv has it on {by[r['id']].get('available')}")
 
 
 def check_day(m, day, known, over):
@@ -1016,7 +1038,7 @@ def words(row, where, **allowed):
             errors.append(f"{where}: {k} is {row[k]!r}")
 
 
-BOX = {"": (47.5, 56.5, 13, 30), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+BOX = {"": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
 
 
 def inside(row, where, day="", lat="lat", lon="lon"):
@@ -1123,6 +1145,7 @@ def main():
     units = check(m)
     air = check_attached(m, units)
     over = check_changes(units)
+    check_rebuilt(units)
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
     check_ships(m)
     check_navy(m)
@@ -1131,6 +1154,9 @@ def main():
     check_positions(units, keys)
     north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
     check_battles(list({u["id"]: u for u in units + north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
+    winter = days.get("1939-11-30", [])
+    check_battles(list({u["id"]: u for u in units + winter}.values()), keys, "battles_1939-11-30", "1939-11-30", datetime.date(1939, 11, 30), datetime.date(1940, 3, 13))
+    check_positions(winter, keys, "1939-11-30")
     check_positions(north, keys, "1940-04-09")
     check_positions(west, keys, "1940-05-10")
     for n in notes:

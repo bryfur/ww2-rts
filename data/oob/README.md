@@ -14,8 +14,9 @@ ready on 1 September; outline: later).
 |---|---|
 | `units.tsv` | Every formation, 1,085 rows. Columns in `docs/areas.md` |
 | `unit_names.tsv` | For each unit: its name in its own language, the place its position stands for, what is special |
-| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 492 rows. Same columns; a parent where one is known |
+| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 500 rows. Same columns; a parent where one is known |
 | `unit_changes.tsv` | What became of formations by then: renamed, converted, divided, sent home, disbanded, with the date; 229 rows. Its head explains the words |
+| `rebuilt.tsv` | Units of June 1940 that history formed or cut down only because others had been destroyed: what must have happened first |
 | `units_1939-11-30.tsv` | Finland and the four Soviet armies on its border, the first day of the Winter War |
 | `units_1940-04-09.tsv` | Norway and Denmark, before dawn |
 | `ships_1940-04-09.tsv` | The ships of those landings, group by group, with where they were that morning and what became of them |

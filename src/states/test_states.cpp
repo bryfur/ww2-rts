@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <set>
 #include <thread>
 using namespace states;
 
@@ -340,6 +341,47 @@ int main(int argc, char** argv) {
             check(!dead, "answers of " + d->powers[p1].name + " to the questions of the quarter: " + std::to_string(all) + "; without effect", dead);
             printf("      with books from 1936 on, eight worlds until war or September 1939: %.1f papers in each, the longest time without one %d days\n", asked / 8.0, longest);
         }
+    }
+    {   // He says no, and it stays no (FINDINGS2, 1 to 4 and 6).
+        int marches = 0, demands = 0, asked = 0, again = 0, called = 0, invited = 0, sat = 0, held = 0, late = 0;
+        for (uint64_t s = 1; s <= 400; ++s) {
+            Rough w = world(d, s, 0, 100, p("FR"));             // France, 1936 to 1939: every mobilisation refused
+            std::set<int> no;
+            while (w.view.day < calendar::dayOf(1939, 9, 1)) {
+                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Raise) { again += no.count(c.question); if (c.rung >= 4) { w.states.order(c.question, c.kind, false), no.insert(c.question), ++asked, marches += w.states.crisis(c.question).stage == States::Marched; } }
+                for (auto& a : w.day()) if (a.by == p("FR") && a.question >= 0 && no.count(a.question) && w.states.crisis(a.question).stage < States::Fighting) demands += a.what == What::Refuse, called += a.what == What::Partial || a.what == What::General;
+                std::erase_if(no, [&](int k) { const auto st = w.states.crisis(k).stage; return st < States::Talks || st >= States::Fighting; });
+            }
+        }
+        check(asked > 20 && marches > 5 && !demands && !again && !called, "France refuses to mobilise " + std::to_string(asked) + " times, " + std::to_string(marches) + " of them against a march: demands to go back, asked again, called up", demands + again + called);
+        for (uint64_t s = 1; s <= 120; ++s) {
+            Rough w = world(d, s, 0, 100, p("GB"));             // Britain invites, and mobilises the same day
+            while (w.view.day < calendar::dayOf(1939, 9, 1) && invited == sat) {
+                bool now = false;
+                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Host && !now) now = true, w.states.order(c.question, c.kind, true), w.states.step(c.question, 4);
+                if (!now) { w.day(); continue; }
+                ++invited;
+                for (int i = 0; i < 2 && invited != sat; ++i) for (auto& a : w.day()) sat += a.what == What::Confer && a.by == p("GB");
+                break;
+            }
+        }
+        check(invited > 20 && sat == invited, "invitations signed on a day of mobilisation: " + std::to_string(invited) + ", sent", sat);
+        for (uint64_t s = 1; s <= 60; ++s) {
+            Rough w = world(d, s, 0, 100, p("SU"));             // an act refused, and taken up by himself a week later
+            while (w.view.day < calendar::dayOf(1939, 1, 1) && w.states.asks().empty()) w.day();
+            if (w.states.asks().empty()) continue;
+            const int r = w.states.asks()[0].row;
+            w.states.answer(r, Reply::No);
+            for (int i = 0; i < 7; ++i) w.day();
+            if (!w.states.undertake(r)) continue;
+            ++held;
+            bool done = false;
+            for (int i = 0; i <= w.states.leadOf(r); ++i) for (auto& a : w.day()) done |= a.row == r;
+            late += !done;
+        }
+        check(held > 20 && !late, "acts refused and then taken up by himself: " + std::to_string(held) + ", not done on their day", late);
+        Rough w = world(d39, 1, calendar::dayOf(1939, 9, 1));
+        check(w.states.pledged(p("FR"), p("PL"), p("DE")) >= 20 && w.states.pledged(p("GB"), p("PL"), p("DE")) >= 20 && !w.states.pledged(p("FR"), p("PL"), p("SU")) && !w.states.pledged(p("GB"), p("PL"), p("SU")), "the word to Poland holds against Germany, not against the Soviet Union", w.states.pledged(p("GB"), p("PL"), p("SU")));
     }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;

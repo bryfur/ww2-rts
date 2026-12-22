@@ -106,6 +106,7 @@ struct Desk {
         }
         return t;
     }
+    std::string back(const std::string& him) const { return " Then we demand that " + him + " goes back within four days, and it may come to war."; }
     std::string days(int n) const { return n == 1 ? "one day" : std::to_string(n) + " days"; }
 };
 // What his own state calls it. The words about a step in a crisis fit any state, and are taken from the first list where his own has none.
@@ -152,7 +153,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     Memo m;
     m.id = "act:" + r.id + ":" + std::to_string(a.due), m.due = a.due * 24;
     m.title = t ? t->title : claims ? upper(k.d.questions[size_t(r.about[0])].title) : r.text;
-    m.text = t ? t->text : upper(office(k.d, k.me, k.v.day)) + " wants this: " + r.text + ".";
+    m.text = t ? t->text : k.s.asksFor(a.row) ? upper(office(k.d, k.me, k.v.day)) + " wants this: " + r.text + "." : "It can be done, though nobody has asked for it: " + r.text + ".";
     std::vector<int> who;
     std::string yes = "On " + calendar::words(a.due) + ".", no = claims ? "The claim rests. It is raised again after four to nine months." : "It is asked for again after four to nine months.";
     if (claims) {
@@ -244,7 +245,7 @@ std::vector<Memo> memos(const Campaign& c) {
             m.answers = {{a.rung >= 2 ? "Man the border" : a.rung == 1 ? "Protest" : "Say nothing yet", upper(office(k.d, k.me, k.v.day)) + " means to go no further for now. If things grow worse, you are asked again."}};
             for (auto [question, rung] : k.s.steps()) if (question == a.question) {
                 const int64_t men = k.callable(rung >= 4 ? 99 : 1);
-                m.answers.push_back({rung >= 4 ? "Mobilise" : "Call up reservists", (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work. " : std::string()) + upper(him) + " will see it, and may call up more of its own."});
+                m.answers.push_back({rung >= 4 ? "Mobilise" : "Call up reservists", (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work. " : std::string()) + upper(him) + " will see it, and may call up more of its own." + (rung >= 4 && !talks ? k.back(him) : "")});
             }
             if (!Campaign::playerDecides) m.answers.clear();
             out.push_back(std::move(m));
@@ -268,7 +269,7 @@ std::vector<Memo> memos(const Campaign& c) {
                                    {t && !t->no.empty() ? t->no : "Do not", "The day set stands. Nobody else may offer a table."}};
             else {
                 const int64_t men = k.callable(all ? 99 : 1);
-                m.answers = {{t && !t->yes.empty() ? t->yes : "Call them up", (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work, most of them within two weeks. " : std::string()) + upper(him) + " will see it, and so will " + (victim.empty() ? "the others" : victim) + "."},
+                m.answers = {{t && !t->yes.empty() ? t->yes : "Call them up", (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work, most of them within two weeks. " : std::string()) + upper(him) + " will see it, and so will " + (victim.empty() ? "the others" : victim) + "." + (all && !talks ? k.back(him) : "")},
                              {t && !t->no.empty() ? t->no : "Do not", std::string(all ? "Whoever is under arms stays there; nobody else is called." : "We man the border and call nobody.") + " Everybody will see that we go no further" + (word ? ", " + victim + " first." : ".")}};
             }
             m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + (host ? " will send the invitation" : all ? " will mobilise" : " will call them up") + " on " + calendar::words(a.due) + " if nothing else is ordered.";
@@ -350,8 +351,8 @@ std::vector<Could> could(const Campaign& c) {
         Could x;
         x.id = std::string(word[rung]) + ":" + k.d.questions[size_t(q)].id, x.days = 1;
         x.title = std::string(rung >= 4 ? "Mobilise" : "Call up reservists") + ": " + low(k.d.questions[size_t(q)].title);
-        x.text = "Our government does not want it. " + k.missions(q, true, who);
-        x.price = (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work. " : std::string()) + upper(k.the(crisis.claimant)) + " will see it, and may call up more of its own.";
+        x.text = (crisis.limit && rung >= crisis.limit ? "Our government wanted it, and was told no. " : "Our government does not want it. ") + k.missions(q, true, who);
+        x.price = (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work. " : std::string()) + upper(k.the(crisis.claimant)) + " will see it, and may call up more of its own." + (rung >= 4 && crisis.stage == States::Marched ? k.back(k.the(crisis.claimant)) : "");
         out.push_back(std::move(x));
     }
     for (int r : k.s.may()) {

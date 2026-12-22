@@ -55,6 +55,7 @@ using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
     enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead } kind = Pace;
+    int against = -1;                                           // Word: against whom, -1: anybody
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
 };
@@ -64,6 +65,7 @@ struct Row {                                                    // an act a powe
     enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers
     std::vector<int> about;                                     // questions for Claim, a power for Vouch and Join
     int size = 0;                                               // Vouch: points of the word
+    int against = -1;                                           // and against whom it holds; -1: anybody
     Facts needs, like;
     int month = 0;                                              // the likeliest, months of the calendar
     int aim = 0;
@@ -197,6 +199,8 @@ public:
     bool books = false;                                         // is an economy kept for the player's state? Told by whoever runs the war, every morning
     std::vector<int> may() const;
     bool undertake(int row);
+    bool asksFor(int row) const { return asked_[size_t(row)] >= 0 && !own(row); }                  // his government has asked for it
+    bool own(int row) const { return signed_for_[size_t(row)] == 2; }        // he has taken it up himself, nobody has asked him
     std::vector<std::pair<int, uint8_t>> steps() const;         // question, rung
     bool step(int question, uint8_t rung);
     int leadOf(int row) const;                                  // days from the decision to the deed
@@ -317,6 +321,7 @@ private:
     std::vector<Crisis> crises_;
     int16_t alarm_[kPowers][kPowers] = {}, will_[kPowers] = {}, dread_[kPowers] = {};
     int16_t word_[kPowers][kPowers] = {};                       // given since the start
+    int8_t wordAgainst_[kPowers][kPowers] = {};                 // and against whom, -1: anybody
     int32_t slow_[kPowers] = {};                                // the day it kept somebody waiting who had its word
     int32_t backed_[kPowers] = {};                              // the day it last let somebody down
     Bits released_[kPowers] = {};                               // those whose old alliance with it is worth nothing any more

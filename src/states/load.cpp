@@ -143,6 +143,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");
         r.what = does.at(what);
         for (auto& w : split(t.at(i, "about"), ',')) { const int x = r.what == Row::Claim ? d.question(w) : d.power(w); if (x < 0) return fail(i, "about what: " + w); r.about.push_back(x); }
+        if (!t.at(i, "against").empty() && (r.what != Row::Vouch || (r.against = d.power(t.at(i, "against"))) < 0)) return fail(i, "a word against whom?");
         if (r.about.empty() != (r.what == Row::Mark || r.what == Row::Choose)) return fail(i, "about whom or what?");
         d.acts.push_back(r);
         return true;
@@ -279,7 +280,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
                 if (t.size() >= 3 && t[t.size() - 2] == "for") { if ((e.quarters = std::atoi(t.back().c_str())) < 1) return bad("for how many quarters: " + w); t.resize(t.size() - 2); }
                 bool ok = false;
                 if (t[0] == "pace") e.kind = E::Pace, ok = power() && value(2) && e.quarters;
-                else if (t[0] == "word") e.kind = E::Word, ok = power() && value(2);
+                else if (t[0] == "word") e.kind = E::Word, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
                 else if (t[0] == "press") e.kind = E::Press, ok = power();
                 else if (t[0] == "alarm") e.kind = E::Alarm, ok = power() && value(2);
                 else if (t[0] == "will") e.kind = E::Will, ok = value(1);

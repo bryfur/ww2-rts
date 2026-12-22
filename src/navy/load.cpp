@@ -316,6 +316,40 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             if (w.way.size() < 2) continue;
             w.lo = w.hi = w.way[0];
             for (size_t i = 0; i < w.way.size(); ++i) { w.along.push_back(w.length); if (i + 1 < w.way.size()) w.length += apart(w.way[i], w.way[i + 1]); w.lo = {std::min(w.lo.x, w.way[i].x), std::min(w.lo.y, w.way[i].y)}, w.hi = {std::max(w.hi.x, w.way[i].x), std::max(w.hi.y, w.way[i].y)}; }
+            // How much water there is on either side. Since 26 August 1939 the Admiralty gave each ship her own way, off the lanes of peace, and so did others; how far apart is
+            // ours: six tenths of the water there is, 110 km (sixty miles) at most; on the last miles to a harbour and along the coast of England in one channel.
+            w.room.assign(w.way.size(), {});
+            constexpr double kMost = 110000, kChannel = 3500, kFlare = 0.3;
+            for (size_t i = 0; i < w.way.size() && w.way.size() > 1; ++i) {
+                const Point a = w.way[i ? i - 1 : 0], b = w.way[std::min(i + 1, w.way.size() - 1)];
+                const double l = std::max(1.0, apart(a, b));
+                Route::Room& r = w.room[i];
+                r.x = -(double(b.y) - a.y) / l, r.y = (double(b.x) - a.x) / l, r.left = r.right = kMost;
+                for (size_t e = i ? i - 1 : 0; e <= i && e + 1 < w.way.size(); ++e) {
+                    const Point c = w.way[e], d = w.way[e + 1];
+                    const int parts = std::max(1, int(apart(c, d) / 10000));
+                    for (int k = 0; k <= parts; ++k) {
+                        const double x = c.x + (double(d.x) - c.x) * k / parts, y = c.y + (double(d.y) - c.y) * k / parts;
+                        for (int side : {1, -1}) {
+                            double& most = side > 0 ? r.left : r.right;
+                            double off = 0;
+                            while (off < most / 0.6 && book->water.open({int32_t(x + r.x * side * off), int32_t(y + r.y * side * off)})) off += 3000;
+                            most = std::min(most, off * 0.6);
+                        }
+                    }
+                }
+            }
+            if (!w.room.empty()) {
+                auto narrow = [&](size_t i, double most) { w.room[i].left = std::min(w.room[i].left, most), w.room[i].right = std::min(w.room[i].right, most); };
+                if (w.kind == Route::Convoy || w.kind == Route::Ferry) for (size_t i = 0; i < w.room.size(); ++i) narrow(i, kChannel);
+                narrow(0, kChannel), narrow(w.room.size() - 1, kChannel);
+                auto flare = [&](size_t i, size_t from) { const double l = apart(w.way[i], w.way[from]) * kFlare; w.room[i].left = std::min(w.room[i].left, w.room[from].left + l), w.room[i].right = std::min(w.room[i].right, w.room[from].right + l); };
+                for (size_t i = 1; i < w.room.size(); ++i) flare(i, i - 1);
+                for (size_t i = w.room.size() - 1; i-- > 0;) flare(i, i + 1);
+                double broad = 0;
+                for (auto& r : w.room) broad = std::max({broad, r.left, r.right});
+                w.lo.x -= int32_t(broad), w.lo.y -= int32_t(broad), w.hi.x += int32_t(broad), w.hi.y += int32_t(broad);
+            }
             int a = 1, b = 12;
             if (std::sscanf(t.text(r, "months").c_str(), "%d-%d", &a, &b) == 2) { w.months = 0; for (int m = a; m <= b; ++m) w.months |= uint16_t(1 << (m - 1)); }
             for (std::string n : split(t.text(r, "flags"), ',')) { while (!n.empty() && n[0] == ' ') n.erase(0, 1); if (auto p = peoples.find(n); p != peoples.end()) if (const uint8_t c = nation(p->second)) w.flags.push_back(c); }
@@ -343,8 +377,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     out.traffic.assign(book->routes.size(), {});
     // How each makes war on trade, and from when. The line of * for whoever has none of his own.
     {
-        static const char* what[] = {"unseen", "shipmines", "airmines", "airtrade", "magnetic"};
-        book->conduct.assign(kNations, {0, 60, -1, 60, 0});
+        static const char* what[] = {"unseen", "shipmines", "airmines", "airtrade", "magnetic", "unwarned"};
+        book->conduct.assign(kNations, {0, 60, -1, 60, 0, 0});
         Table t;
         if (t.read(f.navy + "/conduct.tsv")) for (int round = 0; round < 2; ++round) for (auto& r : t.rows) {
             const bool any = t.text(r, "nation") == "*";

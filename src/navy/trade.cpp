@@ -1,6 +1,7 @@
 // Merchant ships. Nobody keeps a list of them: how many sail on a route is known, and where the how manieth of them is at any second
 // follows from that. What the war does to them is kept: routes that stop, and those that were sunk.
 #include "calendar.hpp"
+#include "map/weather.hpp"
 #include "navy.hpp"
 #include <cmath>
 
@@ -28,7 +29,9 @@ Pose Navy::station(const Convoy& c, double way, double port) const {
     size_t i = size_t(std::upper_bound(r.along.begin(), r.along.end(), at) - r.along.begin());
     i = std::clamp<size_t>(i, 1, r.way.size() - 1);
     const double from = r.along[i - 1], l = std::max(1.0, r.along[i] - from), k = at - from;
-    auto angle = [&](size_t j) { return std::atan2(double(r.way[j].y) - r.way[j - 1].y, double(r.way[j].x) - r.way[j - 1].x); };
+    // The whole convoy has one way of its own beside the lane.
+    const double own = 2 * part(mix(uint32_t(c.number) * 2 + c.back, 78 + uint32_t(c.route))) - 1;
+    auto angle = [&](size_t j) { const auto a = r.beside(j - 1, own), b = r.beside(j, own); return std::atan2(b.second - a.second, b.first - a.first); };
     auto wide = [&](size_t j) { return book->water.open(r.way[j - 1]) && book->water.open(r.way[j]) ? 1.0 : 0.25; };
     auto ease = [](double t) { t = std::clamp(t, 0.0, 1.0); return t * t * (3 - 2 * t); };
     // Bends are taken within two kilometres before and behind them, and columns close up before narrow water within five.
@@ -38,10 +41,10 @@ Pose Navy::station(const Convoy& c, double way, double port) const {
     const double a0 = a, w0 = w;
     if (i > 1) { double v = a0; blend(i, k, bend, v, angle(i - 1), true), a = v; v = w0, blend(i, k, close, v, wide(i - 1), false), w = v; }
     if (i + 1 < r.way.size() && l - k < std::max(bend, close)) { double v = a; if (l - k < bend) v = a0, blend(i, l - k, bend, v, angle(i + 1), true), a = v; if (l - k < close) v = w0, blend(i, l - k, close, v, wide(i + 1), false), w = v; }
-    const Point p = r.way[i - 1], q = r.way[i];
+    const auto p = r.beside(i - 1, own), q = r.beside(i, own);
     const double t = k / l, side = (c.back ? -port : port) * w;
     Pose o;
-    o.x = p.x + (double(q.x) - p.x) * t - std::sin(a) * side, o.y = p.y + (double(q.y) - p.y) * t + std::cos(a) * side;
+    o.x = p.first + (q.first - p.first) * t - std::sin(a) * side, o.y = p.second + (q.second - p.second) * t + std::cos(a) * side;
     o.heading = float(c.back ? std::remainder(a + 3.141592653589793, 6.283185307179586) : a), o.speed = float(pace(c.route));
     return o;
 }
@@ -78,12 +81,10 @@ Merchant Navy::merchant(int route, int64_t number, bool back, double hours) cons
     const double at = back ? r.length - way : way;
     size_t i = size_t(std::upper_bound(r.along.begin(), r.along.end(), at) - r.along.begin());
     i = std::clamp<size_t>(i, 1, r.way.size() - 1);
-    const Point a = r.way[i - 1], b = r.way[i];
-    const double l = std::max(1.0, r.along[i] - r.along[i - 1]), k = std::clamp((at - r.along[i - 1]) / l, 0.0, 1.0);
-    // Not one behind the other on a string: each keeps her own distance from the line, less where the water is narrow.
-    const double wide = book->water.open(a) && book->water.open(b) ? (part(mix(h, 2)) - 0.5) * 7000 : 0, ease = std::min({1.0, k * l / 15000, (1 - k) * l / 15000});
-    const double dx = (double(b.x) - a.x) / l, dy = (double(b.y) - a.y) / l;
-    m.x = a.x + dx * k * l - dy * wide * ease, m.y = a.y + dy * k * l + dx * wide * ease;
+    const double k = std::clamp((at - r.along[i - 1]) / std::max(1.0, r.along[i] - r.along[i - 1]), 0.0, 1.0), own = 2 * part(mix(h, 2)) - 1;
+    const auto a = r.beside(i - 1, own), b = r.beside(i, own);
+    const double dx = b.first - a.first, dy = b.second - a.second;
+    m.x = a.first + dx * k, m.y = a.second + dy * k;
     m.heading = std::atan2(float(back ? -dy : dy), float(back ? -dx : dx));
     m.route = route, m.number = int(number), m.back = back;
     m.tons = int32_t(r.tons * (0.5 + 1.1 * part(mix(h, 3)))), m.flag = r.flags[mix(h, 4) % r.flags.size()], m.look = r.looks[mix(h, 5) % 3];
@@ -100,8 +101,9 @@ void Navy::merchants(Point p, double reach, double second, std::vector<Merchant>
         for (size_t i = 0; i + 1 < r.way.size(); ++i) {
             const double dx = double(r.way[i + 1].x) - r.way[i].x, dy = double(r.way[i + 1].y) - r.way[i].y, l = dx * dx + dy * dy, t = l > 0 ? std::clamp(((double(p.x) - r.way[i].x) * dx + (double(p.y) - r.way[i].y) * dy) / l, 0.0, 1.0) : 0;
             const double off = std::hypot(p.x - r.way[i].x - dx * t, p.y - r.way[i].y - dy * t);
-            if (off >= reach + 4000) continue;
-            const double at = r.along[i] + t * (r.along[i + 1] - r.along[i]), half = std::sqrt((reach + 4000) * (reach + 4000) - off * off);
+            const double wide = reach + 4000 + std::max({r.room[i].left, r.room[i].right, r.room[i + 1].left, r.room[i + 1].right});
+            if (off >= wide) continue;
+            const double at = r.along[i] + t * (r.along[i + 1] - r.along[i]), half = std::sqrt(wide * wide - off * off);
             from = std::min(from, std::max(r.along[i], at - half)), to = std::max(to, std::min(r.along[i + 1], at + half));
         }
         if (to < 0) continue;
@@ -169,7 +171,7 @@ int Navy::flow(const std::string& id) const {
     if (book) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) if (book->routes[k].id == id) {
         const Traffic& t = traffic[k];
         const int sails = t.why == uint8_t(Stop::Ice) ? 1000 : t.open;
-        return int(int64_t(sails) * std::max(0, t.passed - t.sunk) / std::max(1, t.passed));
+        return t.passed > 0 ? int(int64_t(sails) * std::max(0, t.passed - t.sunk) / t.passed) : sails;
     }
     return -1;
 }
@@ -202,8 +204,11 @@ std::string Navy::convoyed(const Squadron& q) const {
 }
 
 void Navy::escorts(const Shore& s) {
-    for (int k = 0; k < int(book->routes.size()); ++k) {
+    // The convoys proper first; colliers and the like have what is left.
+    for (int turn = 0; turn < 2 * int(book->routes.size()); ++turn) {
+        const int k = turn % int(book->routes.size());
         const Route& r = book->routes[size_t(k)];
+        if ((r.kind == Route::Convoy || r.kind == Route::Ocean) != (turn < int(book->routes.size()))) continue;
         const int32_t since = traffic[size_t(k)].convoys;
         if (since < 0 || !traffic[size_t(k)].open) continue;
         const double every = r.many() * kMonth / std::max(1, r.ships), whole = r.length / pace(k) / 3600;
@@ -219,7 +224,7 @@ void Navy::escorts(const Shore& s) {
             const Pose m = station(c, std::clamp(made(c, hour + 8), 0.0, r.length), 0);
             const Point meet{int32_t(m.x), int32_t(m.y)};
             int best = -1;
-            double far = has ? 220000 : 480000;
+            double far = has ? 120000 : 480000;
             for (int j = 0; j < int(squadrons.size()); ++j) {
                 const Squadron& q = squadrons[size_t(j)];
                 if (q.held || q.port < 0 || q.task.order != Order::Stay || q.nextIn >= 0 || hour < q.rest || !(q.kind == Kind::Escort || q.kind == Kind::Destroyer || q.kind == Kind::TorpedoBoat) || !fit(q) || knots(q, true) < 14) continue;
@@ -303,7 +308,7 @@ void Navy::submarines(const Shore& s) {
     std::vector<Merchant> near;
     for (int k = 0; k < int(squadrons.size()); ++k) {
         const Squadron& q = squadrons[size_t(k)];
-        if (!q.sea() || !s.war(q.nation) || q.kind != Kind::Submarine || (q.task.order != Order::Raid && q.task.order != Order::Patrol)) continue;
+        if (q.ships.empty() || !q.sea() || !s.war(q.nation) || q.kind != Kind::Submarine || (q.task.order != Order::Raid && q.task.order != Order::Patrol)) continue;
         if (!does(q.nation, Conduct::Unseen)) continue;
         // Who rules the sea stops ships and searches them; only the weaker one sinks them from below [as the orders were in 1939].
         const Pose p = lead(k, 1800);
@@ -312,6 +317,8 @@ void Navy::submarines(const Shore& s) {
         if (sea >= 0 && q.nation < shared_.size() && size_t(sea) < shared_[q.nation].mine.size() && !needs_.empty() && shared_[q.nation].mine[size_t(sea)] > needs_[q.nation][size_t(sea)]) continue;
         const int boat = q.ships[0];
         if (!ships[size_t(boat)].fit() || will(boat).gone()) continue;
+        // In a gale nobody can stand at the tower's sights or keep a boat at periscope depth: from strength 7 on, a mean of 14 metres a second.
+        if (book->weather) if (const map::Sky w = book->weather->at(hour + 0.5, here.x, here.y); std::hypot(w.windX, w.windY) > 14) continue;
         // From a tower four metres above the water: smoke as far as the air is clear, by night a shadow at a few kilometres. A convoy shows farther.
         const bool night = dark(here, 1800);
         const double eye = night ? 5000 : std::min(20000, sight(here, hour)) * 0.9, many = night ? 8000 : eye * 1.3;
@@ -335,6 +342,10 @@ void Navy::submarines(const Shore& s) {
                 if (std::hypot(m.x - p.x, m.y - p.y) > eye || !prey(s, q.nation, m)) continue;
                 const Merchant was = merchant(m.route, m.number, m.back, hour - 0.5);
                 if (was.route >= 0 && std::hypot(was.x - p.x, was.y - p.y) <= eye) continue;
+                // By prize law she must be stopped, searched and her crew seen into boats. Near the enemy's coast that is "out of the question, owing to the patrols and the
+                // proximity of the enemy bases" (B.d.U., October 1939). A neutral has a right to it for longer than an enemy.
+                const bool warned = !does(q.nation, Conduct::Unwarned) || !s.war(m.flag);
+                if (warned && coast) continue;
                 if (chance(k, 121, m.number + m.route * 7) > (coast ? kCoast : kOpen)) continue;
                 Ship& a = will(boat);
                 const bool gun = !night && !coast && a.shells >= 100 && book->classes[size_t(a.type)].guns.number && (a.torpedoes == 0 || chance(k, 123, m.number) < 0.4f);
@@ -418,12 +429,12 @@ void Navy::trade(const Shore& s) {
             for (int e = 0; e < 2; ++e) now[e] = r.ends[e] < 0 ? uint8_t(0) : holder(s, book->ports[size_t(r.ends[e])]);
             if (now[0] && now[1] && s.enemies(now[0], now[1])) stop(0, Stop::War);
             // Who is at war with a stronger navy between him and the oceans: British and French patrols stop what is for Germany, and nine ships
-            // in ten do not even try. Coasts, the Baltic and Norway's own waters they do not reach.
+            // in ten do not even try [ours]. Germany did the same to Poland in the Baltic from the first day. Norway's own waters they do not reach.
             for (int e = 0; e < 2; ++e) if (now[e] && s.war(now[e])) {
                 double worst = 0;
                 for (size_t i = 0; i < r.way.size(); i += 3) {
                     const int b = book->basin(r.way[i]);
-                    if (b < 0 || needs_.empty() || book->basins[size_t(b)].closed == 1 || book->basins[size_t(b)].name == "Skagerrak") continue;
+                    if (b < 0 || needs_.empty() || book->basins[size_t(b)].name == "Skagerrak") continue;
                     double mine = 20;
                     if (now[e] < shared_.size() && size_t(b) < shared_[now[e]].mine.size()) mine += shared_[now[e]].mine[size_t(b)];
                     worst = std::max(worst, needs_[now[e]][size_t(b)] / (needs_[now[e]][size_t(b)] + mine));
@@ -439,6 +450,9 @@ void Navy::trade(const Shore& s) {
                 if (since < 0) t.convoys = -1;
                 else if (t.convoys < 0) t.convoys = std::max(since, hour);
             }
+            // At first ships wait for orders and for convoys: "merchant shipping traffic is at a low level", B.d.U. early in September 1939, "it will rise again about the
+            // beginning of October". How low is ours.
+            if (r.convoys >= 0) for (uint8_t n : r.nations) if (n && n < shared_.size() && s.war(n) && shared_[n].war >= 0 && hour - shared_[n].war < 28 * 24 && open == 1000) stop(600, Stop::Danger);
             // Many losses, and owners and crews stay at home for a while.
             if (t.passed > 40 && t.sunk * 100 > t.passed * 12) stop(500, Stop::Danger);
             t.passed += r.ships * open / 1000 * 2 / 30, t.open = int16_t(open), t.why = uint8_t(why);

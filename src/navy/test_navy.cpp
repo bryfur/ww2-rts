@@ -112,6 +112,9 @@ int main() {
     c.sea.merchants({0, 0}, 5e6, 0, all);
     check(all.size() > 200 && all.size() < 6000, "merchant ships under way", double(all.size()));
     check(c.sea.flow("ore_narvik") > 800 && c.sea.flow("ger_usa") < 400 && c.sea.flow("nowhere") == -1, "ore comes from Narvik, and little from America: thousandths", c.sea.flow("ger_usa"));
+    int dry = 0;
+    for (auto& m : all) dry += !c.sea.book->water.sea(c.sea.book->water.at({int32_t(m.x), int32_t(m.y)}));
+    printf("      %d of %zu merchants are where the grid of the sea has none\n", dry, all.size());
     std::set<int> kinds;
     for (auto& m : all) kinds.insert(m.look);
     check(kinds.size() >= 4 && !kinds.count(-1), "kinds of merchant ships to be seen", double(kinds.size()));

@@ -7,3 +7,6 @@ uk_atlantic	4	72	7	to	700	roskill,ours	medium	OB from 7 September 1939, HX from 
 uk_south	11	120	6	to	700	roskill,ours	medium	SL from 14 September 1939
 uk_gibraltar	23	96	6	to	700	roskill,ours	medium	HG from 26 September 1939, OG from 1 October
 iraq_oil	14	240	2	to	0	ours	low	
+coal_uk_coast	3	48	2	from	0	roskill	high	the colliers sailed in FN and FS as well; here in convoys of their own beside them, with escorts if any are left
+coal_uk_france	12	72	3	from	0	navhist	medium	convoys BC between the Bristol Channel and the Loire: BC.10 sailed about 17 October 1939, every third day or so; the first is reckoned back from that
+coal_uk_scandinavia	62	96	4	from	0	roskill	medium	with the convoys to Bergen, from 4 November 1939

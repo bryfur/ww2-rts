@@ -205,7 +205,11 @@ struct Route {                                                  // data/oob/sea_
     std::vector<Point> way;
     std::vector<double> along;                                  // metres at each point
     double length = 0;
-    Point lo, hi;                                               // the box round it
+    Point lo, hi;                                               // the box round it, with the room
+    // Ships do not follow each other on a string: at each point, how far they spread to the left and right of the way, in metres, and which way is left.
+    struct Room { double left = 0, right = 0, x = 0, y = 0; };
+    std::vector<Room> room;
+    std::pair<double, double> beside(size_t i, double u) const { const Room& r = room[i]; const double o = u > 0 ? u * r.left : u * r.right; return {way[i].x + r.x * o, way[i].y + r.y * o}; }       // u: -1 right, 1 left
     int ships = 0;                                              // a month, each way
     uint16_t months = 0xfff;                                    // bit 0: January; ice lets ships through
     std::vector<uint8_t> flags;                                 // under which they sail
@@ -238,7 +242,7 @@ struct Plan {                                                   // data/navy/pla
     std::string port;
 };
 
-enum class Conduct : uint8_t { Unseen, ShipMines, AirMines, AirTrade, Magnetic, kConduct };        // data/navy/conduct.tsv: ways to make war on trade, each from a day of the war on
+enum class Conduct : uint8_t { Unseen, ShipMines, AirMines, AirTrade, Magnetic, Unwarned, kConduct };        // data/navy/conduct.tsv: ways to make war on trade, each from a day of the war on
 struct Flight {                                                 // aircraft that belong to a navy and lay mines: data/oob/air_units*.tsv
     std::string name;
     uint8_t nation = 0;

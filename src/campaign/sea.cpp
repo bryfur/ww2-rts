@@ -131,6 +131,11 @@ void Campaign::broadside() {                                    // the hour that
         }
     }
     sea.news.clear();
+    // Once a day an economy hears how much of what is to come by sea does come.
+    auto trade = [&](Country& k) {
+        if (k && k.files) for (size_t i = 0; i < k.files->data->routes.size(); ++i) if (const auto& r = k.files->data->routes[i]; !r.sea.empty()) if (const int f = sea.flow(r.sea); f >= 0) k.economy.flow(int(i), f);
+    };
+    if (hour % 24 == 1) trade(home);
 }
 // Guns of ships beside a side's own on a square, as many field guns as would throw that weight in an hour; and the heavy ones among them.
 Aid Campaign::fromSea(int cell, uint8_t nation) const {

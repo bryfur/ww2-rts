@@ -143,6 +143,13 @@ int main() {
     c.sea.merchants({0, 0}, 5e6, 0, all);
     check(all.size() > 200 && all.size() < 6000, "merchant ships under way", double(all.size()));
     check(c.sea.flow("ore_narvik") > 800 && c.sea.flow("ger_usa") < 400 && c.sea.flow("nowhere") == -1, "ore comes from Narvik, and little from America: thousandths", c.sea.flow("ger_usa"));
+    // The war economy lives by it.
+    if (c.home) {
+        const auto& routes = c.home.files->data->routes;
+        int told = 0, cut = 0;
+        for (size_t i = 0; i < routes.size(); ++i) if (!routes[i].sea.empty()) told += c.home.economy.sailed(int(i)), cut += routes[i].blockade && c.sea.flow(routes[i].sea) < 200;
+        check(told >= 5 && cut >= 3, "routes of the war economy that go by what the ships do", told);
+    }
     int dry = 0;
     for (auto& m : all) dry += !c.sea.book->water.sea(c.sea.book->water.at({int32_t(m.x), int32_t(m.y)}));
     printf("      %d of %zu merchants are where the grid of the sea has none\n", dry, all.size());

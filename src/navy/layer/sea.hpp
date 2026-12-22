@@ -21,11 +21,26 @@ struct SeaOrder {
     int arrives = 0, hours = 0;                                 // until it has the order; under way after that
     std::vector<std::pair<double, double>> way;                 // map metres
 };
-struct SeaRow { int depth = 0; std::string name, commander; int ready = 0, all = 0; bool held = false; int key = -1; };       // key: a squadron, or -1: a heading
+enum class SeaDoing : uint8_t { Harbour, AtSea, Fighting };     // the later, the more it matters
+struct SeaRow {
+    int depth = 0;
+    std::string name, commander;
+    int ready = 0, all = 0;
+    bool held = false;
+    int key = -1;                                               // a squadron, or -1: a heading
+    std::string where;                                          // "Freetown", "off Hel"; empty where its heading says it
+    SeaDoing doing = SeaDoing::Harbour;                         // of a heading: the greatest of its squadrons
+};
+struct SeaChoice { std::string text; double x = 0, y = 0; bool any = false; };      // what the squadron could be sent to do: at that place, or with `any` at every place of the kind
+struct SeaConvoy { std::string name; double x = 0, y = 0; float heading = 0; int ships = 0, escorts = 0; int32_t code = 0; };      // "Methil to Southend"; code: navy::Task::squadron of an escort
+struct SeaLoss { int month = 0; const char* cause = ""; int ships = 0; int64_t tons = 0; bool ours = false; };        // merchant ships: month as calendar::monthOf; ours: under our flag, else sunk by us
 
 SeaPaper seaPaper(const Game& g, int squadron);
 std::vector<SeaOrder> seaOrders(const Game& g, int squadron, double x, double y);              // what a click there may mean, the likeliest first
 bool giveSea(Game& g, int squadron, const SeaOrder& o);
 void releaseSea(Game& g, int squadron);
-std::vector<SeaRow> seaRows(const Game& g);                     // the player's own navy, by station
+std::vector<SeaRow> seaRows(const Game& g);                     // the player's own navy, by station: the strongest first, overseas last
+std::vector<SeaChoice> seaChoices(const Game& g, int squadron);  // nearest first, the ones with `any` before all; a dozen at most. Once an hour is enough
+std::vector<SeaConvoy> seaConvoys(const Game& g);               // of ours and our friends; an enemy's never
+std::vector<SeaLoss> seaLosses(const Game& g);                  // by month and cause
 }  // namespace app

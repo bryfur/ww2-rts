@@ -3,6 +3,7 @@
 #include "campaign/campaign.hpp"
 #include <cmath>
 #include <map>
+#include <tuple>
 
 namespace app {
 using namespace navy;
@@ -146,9 +147,18 @@ std::vector<SeaRow> seaRows(const Game& g) {
     std::vector<SeaRow> out;
     if (!g.war || !g.war->sea) return out;
     const Navy& n = g.war->sea;
-    std::map<std::string, std::vector<int>> stations;
-    for (int k = 0; k < int(n.squadrons.size()); ++k) if (const Squadron& q = n.squadrons[size_t(k)]; q.nation == g.nation && !q.ships.empty()) stations[q.station >= 0 ? "Overseas" : q.home >= 0 ? n.book->ports[size_t(q.home)].name : "At sea"].push_back(k);
-    for (auto& [name, list] : stations) {
+    const std::string overseas = "Overseas";
+    std::map<std::string, std::pair<double, std::vector<int>>> stations;
+    for (int k = 0; k < int(n.squadrons.size()); ++k) if (const Squadron& q = n.squadrons[size_t(k)]; q.nation == g.nation && !q.ships.empty()) {
+        auto& s = stations[q.station >= 0 ? overseas : q.home >= 0 ? n.book->ports[size_t(q.home)].name : "At sea"];
+        s.first += n.strength(q), s.second.push_back(k);
+    }
+    // The strongest harbour first: there is the fleet. What is beyond the map comes last.
+    std::vector<std::pair<std::string, std::vector<int>>> order;
+    for (auto& [name, s] : stations) order.push_back({name, s.second});
+    std::stable_sort(order.begin(), order.end(), [&](auto& a, auto& b) { return (a.first == overseas) != (b.first == overseas) ? b.first == overseas : stations[a.first].first > stations[b.first].first; });
+    auto fights = [&](int k) { return std::any_of(n.clashes.begin(), n.clashes.end(), [&](const Clash& c) { return std::find(c.squadrons.begin(), c.squadrons.end(), k) != c.squadrons.end(); }) || std::any_of(n.falls.begin(), n.falls.end(), [&](const Fall& f) { return f.squadron == k; }); };
+    for (auto& [name, list] : order) {
         SeaRow head;
         head.name = name;
         std::stable_sort(list.begin(), list.end(), [&](int a, int b) { return n.strength(n.squadrons[size_t(a)]) > n.strength(n.squadrons[size_t(b)]); });
@@ -157,10 +167,73 @@ std::vector<SeaRow> seaRows(const Game& g) {
             const Squadron& q = n.squadrons[size_t(k)];
             SeaRow r;
             r.depth = 1, r.name = q.name, r.ready = n.fit(q), r.all = int(q.ships.size()), r.held = q.held, r.key = k;
-            head.ready += r.ready, head.all += r.all, rows.push_back(std::move(r));
+            r.where = q.station >= 0 ? n.book->ports[size_t(q.station)].name : q.port < 0 ? n.place(where(n, k)) : q.port != q.home ? n.book->ports[size_t(q.port)].name : "";
+            r.doing = fights(k) ? SeaDoing::Fighting : q.sea() ? SeaDoing::AtSea : SeaDoing::Harbour;
+            head.ready += r.ready, head.all += r.all, head.doing = std::max(head.doing, r.doing), rows.push_back(std::move(r));
         }
         out.push_back(std::move(head)), out.insert(out.end(), rows.begin(), rows.end());
     }
+    return out;
+}
+
+std::vector<SeaConvoy> seaConvoys(const Game& g) {
+    std::vector<SeaConvoy> out;
+    if (!g.war || !g.war->sea) return out;
+    for (auto& v : g.war->sea.convoys()) if (std::any_of(std::begin(v.nations), std::end(v.nations), [&](uint8_t n) { return n && (n == g.nation || g.war->friends(g.nation, n)); })) out.push_back({v.name, v.at.x, v.at.y, v.at.heading, v.ships, v.escorts, v.code});
+    return out;
+}
+
+std::vector<SeaChoice> seaChoices(const Game& g, int k) {
+    std::vector<SeaChoice> out;
+    if (!g.war || k < 0 || size_t(k) >= g.war->sea.squadrons.size()) return out;
+    const auto& c = *g.war;
+    const Navy& n = c.sea;
+    const Squadron& q = n.squadrons[size_t(k)];
+    if (q.nation != g.nation || q.ships.empty()) return out;
+    const Point here = where(n, k);
+    std::vector<std::pair<double, SeaChoice>> far;
+    auto place = [&](const std::string& text, Point p) { far.push_back({apart(p, here), {text, double(p.x), double(p.y), false}}); };
+    const bool boat = q.kind == Kind::Submarine;
+    if (q.station < 0) {
+        int mines = 0, asw = 0, guns = 0;
+        bool sweeper = false;
+        for (int i : q.ships) { const Ship& s = n.ships[size_t(i)]; const Class& t = n.book->classes[size_t(s.type)]; mines += s.mines + (q.port >= 0 ? t.mines : 0), asw += t.asw, sweeper |= s.kind == Kind::Minesweeper, guns = std::max(guns, t.guns.range); }
+        out.push_back({boat ? "Lie in wait on open water" : "Patrol on open water", 0, 0, true});
+        if (asw > 1 && !boat) out.push_back({"Hunt submarines on open water", 0, 0, true});
+        if (mines) out.push_back({"Lay mines on open water", 0, 0, true});
+        if (sweeper) out.push_back({"Sweep mines on open water", 0, 0, true});
+        const double reach = n.miles(q) * 0.45 * 1852;
+        for (auto& p : n.book->ports) if (!p.station && p.size >= 3 && apart(p.at, here) < reach) {
+            const int cell = c.ground->cellAt(p.at.x, p.at.y);
+            const uint8_t holds = cell >= 0 && c.owner[size_t(cell)] ? c.owner[size_t(cell)] : p.power;
+            if (c.against(g.nation, holds) && !boat && guns > 0) place("Watch or attack " + p.name, p.at);
+        }
+        if (!boat) for (auto& v : seaConvoys(g)) if (std::hypot(v.x - here.x, v.y - here.y) < reach) place("Go with the convoy " + v.name, {int32_t(v.x), int32_t(v.y)});
+    }
+    for (auto& p : n.book->ports) if (p.station && (p.name == "Atlantic Ocean" || (p.power && (p.power == g.nation || c.friends(g.nation, p.power))))) {
+        if (q.station >= 0 && &p == &n.book->ports[size_t(q.station)]) continue;
+        if (std::none_of(far.begin(), far.end(), [&](auto& o) { return o.second.x == p.at.x && o.second.y == p.at.y; })) place(p.at.x < 0 ? "Stations across the ocean" : "Stations beyond Suez", p.at);
+    }
+    if (q.station >= 0) for (auto& p : n.book->ports) if (!p.station && p.size >= 4 && p.power == g.nation) place("Come home to " + p.name, p.at);
+    std::stable_sort(far.begin(), far.end(), [](auto& a, auto& b) { return a.first < b.first; });
+    for (auto& [d, v] : far) if (out.size() < 12) out.push_back(std::move(v));
+    return out;
+}
+
+std::vector<SeaLoss> seaLosses(const Game& g) {
+    std::map<std::tuple<int, bool, int>, SeaLoss> all;
+    if (g.war) for (auto& l : g.war->sea.losses) if (l.kind == Kind::Merchant) {
+        const Cause c = Cause(l.cause);
+        const int cause = c == Cause::Torpedo ? 0 : c == Cause::Mine ? 1 : c == Cause::Bombs ? 2 : 3;
+        static const char* names[] = {"torpedoes", "mines", "aircraft", "guns"};
+        for (bool ours : {true, false}) if (ours ? l.nation == g.nation : l.by == g.nation) {
+            const int month = calendar::monthOf(l.hour / 24);
+            auto& e = all[{month, !ours, cause}];
+            e.month = month, e.cause = names[cause], ++e.ships, e.tons += l.tons, e.ours = ours;
+        }
+    }
+    std::vector<SeaLoss> out;
+    for (auto& [k, v] : all) out.push_back(v);
     return out;
 }
 }  // namespace app

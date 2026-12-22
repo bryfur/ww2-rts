@@ -392,6 +392,8 @@ private:
     bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
     Merchant merchant(int route, int64_t number, bool back, double hours) const;
 public:
+    struct Sailing { std::string name; Pose at; int ships = 0, escorts = 0; int32_t code = 0; uint8_t nations[2] = {0, 0}; };
+    std::vector<Sailing> convoys() const;                       // those at sea in this hour
     int32_t convoyNear(Point at, double reach, std::string* name = nullptr) const;       // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
     std::string convoyed(const Squadron& q) const;             // "a convoy from Southend to Methil"; empty if it is with none
 private:

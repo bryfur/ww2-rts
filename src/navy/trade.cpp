@@ -206,6 +206,27 @@ void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::s
     tell(second, at, by, m.flag, 0, "A " + flag + (flag.empty() ? "" : " ") + "ship of " + std::to_string(m.tons / 100 * 100) + " tons " + (m.convoy >= 0 ? "in convoy " : "") + "is " + (c == Cause::Mine ? "lost on a mine " : "sunk by " + who + " ") + place(at), squadron);
 }
 
+std::vector<Navy::Sailing> Navy::convoys() const {
+    std::vector<Sailing> out;
+    for (int k = 0; k < int(book->routes.size()) && k < int(traffic.size()); ++k) {
+        const Route& r = book->routes[size_t(k)];
+        const int32_t since = traffic[size_t(k)].convoys;
+        if (since < 0 || !traffic[size_t(k)].open || r.ships <= 0) continue;
+        const double every = r.many() * kMonth / r.ships, whole = r.length / pace(k) / 3600;
+        for (bool back : {false, true}) for (int64_t n = int64_t((hour - whole) / every) - 2; n <= int64_t(hour / every) + 1; ++n) {
+            const Convoy c{k, n, back};
+            const double way = made(c, hour);
+            if (n < 0 || sails(c) < since || way < 0 || way > r.length || (r.leaves > 0 && r.home == back && way > r.leaves)) continue;
+            Sailing v;
+            v.name = r.names[back] + " to " + r.names[!back], v.at = station(c, way, 0), v.code = code(c), v.nations[0] = r.nations[0], v.nations[1] = r.nations[1];
+            for (int i = 0; i < r.many(); ++i) v.ships += int(mix(uint32_t(k) * 977 + back, uint32_t(n * r.many() + i)) % 1000) < traffic[size_t(k)].open;
+            for (auto& g : gone) v.ships -= g.route == k && g.back == back && g.number / r.many() == n;
+            for (auto& q : squadrons) if (q.sea() && q.task.order == Order::Escort && q.task.squadron == v.code) v.escorts += fit(q);
+            if (v.ships > 0) out.push_back(std::move(v));
+        }
+    }
+    return out;
+}
 int32_t Navy::convoyNear(Point at, double reach, std::string* name) const {
     std::vector<Merchant> near;
     merchants(at, reach, 0, near);

@@ -293,6 +293,54 @@ int main(int argc, char** argv) {
         }
         check(unled > 30 && std::abs(unled - silent) < 8 && !on && asked, "an armistice with France by the end of 1940, of 60: nobody leads it " + std::to_string(unled) + ", a silent player " + std::to_string(silent) + ", one who fights on", on);
     }
+    {   // The questions of the quarter. Silence is the world as it is reckoned; every other answer makes another one, and it can be seen within thirty days in what governments reckon with
+        // or in a dial of the economy; within the years, for those without a dial, in what becomes of Europe.
+        for (size_t p1 = 0; p1 < d->powers.size(); ++p1) {
+            int all = 0, dead = 0, asked = 0, longest = 0;
+            for (size_t m = 0; m < d->matters.size(); ++m) if (d->matters[m].power == int(p1)) for (size_t a = 0; a < d->matters[m].answers.size(); ++a) {
+                if (d->matters[m].answers[a].effects.empty()) continue;
+                bool differs = false, came = false;
+                for (uint64_t s = 1; s <= 12 && !differs; ++s) {
+                    const bool war = d->matters[m].from >= calendar::dayOf(1939, 7, 1);
+                    Rough w = war ? world(d39, s, calendar::dayOf(1939, 9, 1), 100, int(p1)) : world(d, s, 0, 100, int(p1));
+                    Rough o = w;
+                    size_t mine = m;                            // the same question in the other start's list
+                    if (war) for (mine = 0; mine < d39->matters.size() && d39->matters[mine].id != d->matters[m].id;) ++mine;
+                    int left = -1;
+                    bool dial = false;
+                    while (w.view.day < calendar::dayOf(1941, 1, 1) && left != 0) {
+                        w.states.books = o.states.books = true;
+                        if (w.states.before().matter == int(mine)) came = true, left = 31, w.states.settle(int(mine), int(a)), o.states.settle(int(mine), d->matters[m].star);
+                        for (auto& x : w.day()) dial |= x.what == What::Decree;
+                        o.day(), left -= left > 0;
+                    }
+                    bool other = dial;
+                    for (int x = 0; x < int(d->powers.size()); ++x) {
+                        other |= w.states.pace(x) != o.states.pace(x);
+                        for (int y = 0; y < int(d->powers.size()); ++y) other |= w.states.alarm(x, y) != o.states.alarm(x, y) || w.states.pledged(x, y, -1) != o.states.pledged(x, y, -1);
+                    }
+                    for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].what == Row::Choose && left == 0) for (int f : w.states.offers(int(r))) other |= w.states.pointsOf(f) != o.states.pointsOf(f);
+                    differs = came && other;
+                }
+                ++all, dead += !differs;
+                if (!differs) printf("      %s, answer %zu: %s\n", d->matters[m].id.c_str(), a + 1, came ? "changes nothing" : "was never asked in twelve worlds");
+            }
+            if (!all) continue;
+            for (uint64_t s = 1; s <= 8; ++s) {
+                Rough w = world(d, s, 0, 100, int(p1));
+                int last = w.view.day, had = -1;
+                while (w.view.day < calendar::dayOf(1939, 9, 1) && !w.view.side[p1].foes) {
+                    w.states.books = true, w.day();
+                    const bool lies = w.states.before().matter >= 0 || !w.states.asks().empty() || !w.states.choices().empty();
+                    if (lies && had != 1) ++asked, longest = std::max(longest, w.view.day - last);
+                    if (lies) last = w.view.day;
+                    had = lies;
+                }
+            }
+            check(!dead, "answers of " + d->powers[p1].name + " to the questions of the quarter: " + std::to_string(all) + "; without effect", dead);
+            printf("      with books from 1936 on, eight worlds until war or September 1939: %.1f papers in each, the longest time without one %d days\n", asked / 8.0, longest);
+        }
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

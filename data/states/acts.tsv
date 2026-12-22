@@ -1,5 +1,5 @@
 # What a power may come to by itself. Every week the chance follows from the sum of its urge (docs/prewar.md, section 5.2): at 60 a half, at 50 one in eight, at 40 one in fifty.
-# do      mark: it happens and is a fact, no more. deed: the same, and a crime of the state: it is told, and no player is ever asked (docs/countries.md, section 3); no lead. claim: opens a question (questions.tsv, or on:POWER, an attack; several by commas). vouch: gives its word to a power, `size` points. join: goes to war with a
+# do      mark: it happens and is a fact, no more. deed: a crime of the state. It comes on the day of its `from:`, in every world in which that state exists: no urge, no chance, nobody orders, hastens or prevents it, no player is ever asked (docs/countries.md, section 3). claim: opens a question (questions.tsv, or on:POWER, an attack; several by commas). vouch: gives its word to a power, `size` points. join: goes to war with a
 #         power that is at war already. choose: weighs the offers of offers.tsv that name this row, and takes one
 # needs   what must be so. Facts, all of them, separated by commas; ! before one: not. Words: the id of a row or an offer that came true; open: tried: (it was open, and is not now) settled: held: fought: dropped: QUESTION; war:A-B; war:A; beaten:A;
 #         losing:A (a third of its army or its capital lost); lost:A-40 (per cent of its army); broken:A (it broke a signed agreement); word:A-B; level:A-2 (called up in part, 3: in full); short:A (currency for three months or
@@ -14,8 +14,8 @@ id	power	do	about	size	needs	like	month	aim	lead	desk	text	reason
 # ---- 1936
 chamber	FR	mark		0	from:1936-02-11		1936-02	52	0	12	The Chamber votes the pact with Moscow	The bill lay before the Chamber, and its debate was set for 11 February: a calendar that was there on 1 January. History: 27 February, the Senate on 12 March
 rhineland	DE	claim	rhineland	0	chamber	chamber	1936-03	33	10		Send soldiers into the demilitarised zone	The French vote was the pretext he had waited for since 1935. Fitted: 7 March 1936
-ethiopia	IT	mark		0	from:1936-03-01		1936-05	52	0		Addis Ababa falls; Italy calls itself an empire	A war outside this map, told as a line. History: 5 May 1936
-rising	ES	mark		0	from:1936-03-01		1936-07	37	0		Officers rise against the Spanish Republic	After the elections of 16 February, which were called on 7 January. History: 17 July 1936
+ethiopia	IT	mark		0	from:1936-05-05		1936-05	120	0		Addis Ababa falls; Italy calls itself an empire	A war outside this map that nobody here can hasten: it comes on history's day, 5 May 1936
+rising	ES	mark		0	from:1936-04-20		1936-07	37	0		Officers rise against the Spanish Republic	The generals met on 8 March, and a first rising was meant for about 20 April [from memory]: not before that. History: 17 July 1936
 legion	DE	mark		0	rising	rising	1936-08	50	6		Help the rebels in Spain: transport aircraft, then an air group	Franco's envoys asked on 25 July 1936
 romehelps	IT	mark		0	rising	rising	1936-08	52	0	5	Italy sends aircraft and troops to the Spanish rebels	
 moscowhelps	SU	mark		0	rising	rising,legion,romehelps	1936-10	50	0	7	Soviet tanks and aircraft reach the Spanish Republic	History: October 1936
@@ -24,7 +24,7 @@ britishprogramme	GB	mark		0	from:1936-02-01	held:rhineland	1936-03	46	0	14	Brita
 neutrality	BE	mark		0	held:rhineland	held:rhineland	1936-10	46	0		Belgium goes back to neutrality	The King's speech of 14 October 1936
 axis	IT	mark		0	ethiopia,rising	ethiopia,rising,legion	1936-10	38	0	10	Rome and Berlin come to terms; Mussolini speaks of an axis	History: 23 October and 1 November 1936. Until then Italy wavers over Austria
 # ---- 1937
-purge	SU	deed		0			1937-06	33	0		The heads of the Red Army are shot	Its own act, bound to nothing outside. History: 12 June 1937. How far it weakens the army is oob's: purge_1937.tsv
+purge	SU	deed		0	from:1937-06-12		1937-06	0	0		The heads of the Red Army are shot	Its own act, bound to nothing outside: a deed comes on history's day, 12 June 1937, in every world in which this state exists. How far it weakens the army is oob's: purge_1937.tsv
 # ---- 1938
 austria	DE	claim	austria	0	held:rhineland	axis,held:rhineland	1938-03	7	20		March into Austria	Fitted: 12 March 1938. Without the axis Italy may stand on the Brenner, and the sum of the risk says so
 mayalarm	CZ	mark		0	held:austria,!settled:sudetenland,!open:sudetenland	held:austria	1938-05	46	0		Prague believes that German troops are gathering and calls up a class	20 May 1938. Nobody has shown that they were

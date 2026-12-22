@@ -71,3 +71,5 @@ schrony	schrony1939.fortyfikacje.pl: a survey on the ground of the Polish field 
 fortpl	Fortyfikacja.pl: the Silesian Fortified Area point by point with a list of every work, its garrison (Śliwa), and Jeleśnia, after Polish archives and the German Denkschrift of 1941	http://www.fortyfikacja.pl/index.php?a=po	Number and state of works (positions_forts.tsv)
 wizna_pop	Popławski, on the defence of Wizna, Białostockie Teki Historyczne 13, 2015	https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/3780/1/BTH_13_2015_Poplawski_P.pdf	Wizna (battles.tsv, positions_forts.tsv)
 geonames	GeoNames, licence CC BY 4.0: must be named in the game's credits	https://www.geonames.org	Coordinates of villages in positions.tsv, positions_forts.tsv and battles.tsv
+balsi	Balsi.de, pages on German divisions, with command posts by date and losses; for the 30th Division from captured files in Moscow (ZAMO, collection 500, inventory 12477, file 225)	https://www.balsi.de	Command posts and losses in September 1939
+okhit	okh.it, short histories of German divisions	http://www.okh.it	Assembly area of the 29th Division

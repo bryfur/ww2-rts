@@ -1,0 +1,23 @@
+id	date	when	made_of	becomes	source	confidence	note
+# Units that history formed, or cut down, only because others had been destroyed. The dates of units_later.tsv alone would bring them into any war. when: `lost`: the units in `made_of` are destroyed or under half their
+# men; `invaded`: the nation's own army has been attacked in the west and is losing divisions. becomes: empty = a new unit with a row in units_later.tsv; else the unit `id` itself takes this type. See dated_units.md.
+fra_dlm7	1940-06-05	lost	fra_dlc4		frwiki	high	at Montlhéry, much reduced; near Rethel on the 9th
+fra_dlm4	1940-06-10	lost	fra_dlc1		frwiki	high	with 25 armoured vehicles
+fra_dlm1r	1940-06-10	lost	fra_dlm1		frwiki,ours	low	"in June"; day and place are ours
+fra_dlm2r	1940-06-10	lost	fra_dlm2		frwiki	medium	at Dourdan; one brigade, 20 H35 and 20 S35
+fra_dlm3r	1940-06-10	lost	fra_dlm3		frwiki,ours	low	its general is with the 10th Army on the 10th; strength and place ours
+fra_dli1	1940-06-12	lost	fra_d1m		frwiki,ours	low	formed from the 5th on; the day it is ready and the place are ours
+fra_dlina1	1940-06-14	lost	fra_d1na fra_d2na fra_d4na fra_d5na fra_dmar1		frwiki	high	gathers near Bernay from the 7th; three battalions and no guns on the 14th
+fra_dli17	1940-06-07	lost	fra_d18		frwiki	high	from men who came back from Dunkirk; caught on the march by the 7th Panzer Division
+fra_dli59	1940-06-08	lost	fra_d55 fra_d71		frwiki	medium	called 17th Infantry Division until 30 May
+fra_dli237	1940-06-07	lost	fra_d5m fra_d55		frwiki	medium	
+fra_dli241	1940-06-08	lost	fra_d61		frwiki	high	formed on 27 May
+fra_dli235	1940-06-07	invaded			memory	low	from depots
+fra_dli236	1940-06-08	invaded			frwiki,ours	low	from depots, as we suppose; one regiment and a group of 75 mm guns on the 10th
+fra_dli238	1940-06-08	invaded			frwiki,ours	medium	formed on 1 June at Arc-en-Barrois; the day it is ready is ours
+fra_dli239	1940-06-07	invaded			frwiki,ours	low	one of its regiments Czechoslovak
+fra_dli240	1940-06-13	invaded			frwiki	high	formed on 5 June, incomplete, on the Seine on the 13th
+fra_d53	1940-05-31	lost	fra_d53	French light infantry division, June 1940	frwiki	high	53rd Light Infantry Division, at Mailly
+fra_d8c	1940-06-06	invaded		French light infantry division, June 1940	frwiki	high	8th Colonial Light Infantry Division; by rail from Valence to the lower Seine, there on the 11th
+fra_d2c	1940-06-08	invaded		French light infantry division, June 1940	frwiki	medium	2nd Colonial Light Infantry Division
+gbr_beau	1940-05-31	invaded			ellis,enwiki	high	from the troops of the lines of communication, when the Germans had reached the Somme

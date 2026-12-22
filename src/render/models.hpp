@@ -28,6 +28,9 @@ public:
         uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
         uint8_t use = 0;                // low four bits: dirt of the road, 15 is plastered; high four: hatches, 15 is open
         uint32_t model = 0;
+        uint32_t pose2 = 0;             // for a skeleton: a second pose, mixed in by recoil / 255: the fade from one movement to the next
+        uint32_t lost = 0;              // parts that are not there: Pack::under()
+        // A skeleton has no turret, so for it: aim is where chest and head turn to, pitch how far it leans forward, recoil the share of pose2.
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
     // load() reads the shapes and tables and may run on any thread, once; init() waits for nothing if it has. The pages of textures come
@@ -91,5 +94,5 @@ private:
     void use(const Pipeline& p, const Buffer& instances, Textures land) const;
     float far_ = 1;                                     // metres at 1080 lines for a metre here
 };
-static_assert(sizeof(Models::Instance) == 52);
+static_assert(sizeof(Models::Instance) == 60);
 }  // namespace render

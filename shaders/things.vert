@@ -24,7 +24,7 @@ const vec3 ROOFS[32] = vec3[32](
     vec3(.44,.40,.35), vec3(.37,.31,.26), vec3(.47,.42,.36), vec3(.42,.36,.30),   vec3(.53,.47,.35), vec3(.43,.40,.34), vec3(.39,.36,.32), vec3(.47,.42,.33));
 const vec3 PLASTER[4] = vec3[4](vec3(.72,.67,.57), vec3(.63,.58,.50), vec3(.74,.67,.53), vec3(.60,.52,.44));
 const vec3 CITYROOF[4] = vec3[4](vec3(.40,.27,.22), vec3(.34,.33,.34), vec3(.44,.29,.23), vec3(.37,.35,.34));
-const int COTTAGE = 8, BARN = 9, TOWNHOUSE = 10, TENEMENT = 11, CHURCH = 12, EASTCHURCH = 13, FACTORY = 14, CASTLE = 16, BRIDGE = 18;
+const int COTTAGE = 8, BARN = 9, TOWNHOUSE = 10, TENEMENT = 11, CHURCH = 12, EASTCHURCH = 13, FACTORY = 14, CASTLE = 16, BRIDGE = 255, WILLOW = 39;
 
 void main() {
     Thing t = things.t[gl_InstanceIndex];
@@ -86,7 +86,7 @@ void main() {
         p.xy += v.sway * scale * 0.05 * vec2(sin(frame.time * 1.3 + at.x * 0.05), cos(frame.time * 1.1 + at.y * 0.05));
         vColour = v.c * mix(vec3(0.72, 0.82, 0.80), vec3(1.18, 1.10, 0.95), k) * (0.88 + 0.24 * fract(k * 23.7));
         float bare = 0.0;
-        if (v.c.g > v.c.r && (kind == 2 || kind == 3 || kind == 4 || kind == 6)) {      // what drops its leaves
+        if (v.c.g > v.c.r && (kind == 2 || kind == 3 || kind == 4 || kind == 6 || (kind >= WILLOW && kind != BRIDGE))) {      // what drops its leaves
             bare = 1.0 - leaves(frame.season + 0.35 * (k - 0.5));
             vec3 gold = mix(vec3(0.62, 0.50, 0.15), vec3(0.50, 0.29, 0.12), fract(k * 5.1)) * (0.55 + 0.9 * v.c.g);
             vColour = mix(vColour, gold, turned(frame.season + 0.5 * (k - 0.5)) * 0.85);

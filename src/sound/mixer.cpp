@@ -32,7 +32,7 @@ bool Mixer::push(const Command& c) {
     return true;
 }
 bool Mixer::play(const Play& p) { return push({Command::Start, false, 0, p, {}}); }
-bool Mixer::loop(uint32_t id, const Play& p) { return push({Command::Loop, false, id, p, {}}); }
+bool Mixer::loop(uint64_t id, const Play& p) { return push({Command::Loop, false, id, p, {}}); }
 bool Mixer::listen(const Listener& l) { return push({Command::Listen, false, 0, {}, l}); }
 bool Mixer::hold(bool still) { return push({Command::Hold, still, 0, {}, {}}); }
 
@@ -61,7 +61,7 @@ void Mixer::begin(const Command& c) {
     n.sound = &list[c.play.variant % list.size()], n.p = c.play, n.id = c.op == Command::Loop ? c.id : 0;
     n.start = clock_[size_t(c.play.bus)] + double(std::max(0.0f, c.play.after));
     n.rate = c.play.rate, n.gain = n.id ? 0 : c.play.gain;
-    if (n.id) n.at = double(c.id * 2654435761u >> 8) / 16777216.0 * double(n.sound->pcm.size());        // two of a kind never in step
+    if (n.id) n.at = double((uint32_t(c.id) ^ uint32_t(c.id >> 32) * 7919u) * 2654435761u >> 8) / 16777216.0 * double(n.sound->pcm.size());        // two of a kind never in step
     float loud = 0;
     { Voice t = n; t.gain = c.play.gain; Heard e = hear(t); loud = std::max(e.gl, e.gr); }
     if (loud < 1e-4f && !n.id) return;                          // 80 dB down: nobody would hear it

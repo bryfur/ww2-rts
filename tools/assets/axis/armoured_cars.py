@@ -109,7 +109,6 @@ def six(v):
             with on(h, (.54, .78, 1.29), (-.715, .90, 1.507), (.54, .58, 1.565), (.82, .45)): h.slab(.52, .16, .014, .02, lod=0); h.rect(.53, .17)
             with on(h, (.45, .79, 1.30), (-.715, .90, 1.507), (.45, .59, 1.71), (.16, .60)): visor(h, .26, .13, .03)
             with on(h, (-.715, .90, 1.507), (-1.93, .81, 1.32), (-.715, .76, 1.71), (.86, .62)): visor(h, .26, .12, .03)
-            with on(h, (-.715, .90, 1.507), (-1.93, .81, 1.32), (-.715, .76, 1.71), (.30, .42)): h.cross(.18, z=.02)
             with on(h, (2.0, .56, 1.04), (.54, .78, 1.29), (2.0, .40, 1.37), (.36, .55)): hatch(h, .70, .20, .012, .02, 'up', handle=False)
             h.box(.92, 1.30, .60, .88, .80, 1.12, lod=0, skip='y-'); h.box(.915, 1.305, .60, .885, 1.0, 1.01, 'gap', -1)
         for s in (1, -1): headlamp(h, (2.36, s * .60, 1.17), .10, stalk=.05, lod=1); h.tube([(2.2, s * 1.0, 1.0), (2.2, s * 1.0, 1.42)], .008, 3, 'white', 0)
@@ -141,7 +140,7 @@ def heavy_turret(v, TX, Z, plan, gz_):
     (a, ya, za, ra), (c, yc, zc, rc), (d, yd, zd, rd), (e, ye, ze, re) = plan
     for s in t.mirror():
         with on(t, (TX + c, yc, Z), (TX + d, yd, Z), (TX + c, rc, Z + zc), (.45, .55)): t.lathe([(0, .11), (.02, .105), (.02, 0)], v.seg(10), lod=0); visor(t, .14, .07, .035)
-        with on(t, (TX + a, ya, Z), (TX + c, yc, Z), (TX + a, ra, Z + za), (.62, .6)): t.lathe([(0, .035), (.02, .03), (.02, 0)], 8, lod=-1)
+        with on(t, (TX + a, ya, Z), (TX + c, yc, Z), (TX + a, ra, Z + za), (.52, .50)): t.cross(.22, z=.014)
     with on(t, (TX + e, ye, Z), (TX + e, -ye, Z), (TX + e + .34, re, Z + ze), (.5, .5)): hatch(t, .58, .40, .016, .04, 'left', handle=False); t.line([(0, -.2), (0, .2)], z=.018, closed=False); [(t.box(k * .15 - .06, k * .15 + .06, -.02, .02, .016, .03, lod=-1)) for k in (1, -1)]
     with t.at(frame((TX - .21, 0, Z + zc), (0, 0, 1), up)): t.rect(.70, .54)
     for s, hg in ((1, 'front'), (-1, 'back')): box_lid(t, TX - .21 + s * .128, 0, .66, .25, Z + zc, hg)

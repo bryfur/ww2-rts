@@ -46,6 +46,8 @@ vec2 slope(uint layer, vec2 p, float size) {                        // metres of
     return vec2(r, u) * 6553.5 / (2.0 * size / 256.0);
 }
 
+#include "meadow.glsl"
+
 const int STRIPS = 0, OPEN = 1, SMALL = 2, HUGE = 3;
 const int SOUTH = 3, NORTH = 4, ALPINE = 6, RUSSIAN = 7;
 
@@ -146,7 +148,7 @@ void main() {
     float n0 = noise(w, f, 5200, 4u, foot);
     float vary = 0.82 + 0.36 * mix(n0, mix(n1, mix(n2, n3, 0.3), 0.5), 0.6);
     float close = 1.0 - smoothstep(5.0, 20.0, foot), steep = length(g);
-    Field field = Field(0u, 99.0, vec2(0));
+    Field field = Field(0u, 99.0, vec2(0), 0u);
     if (close > 0.0 && a.z + b.x > 0.01) field = fieldAt(w, f, fieldKind);
     // What has no share in a pixel is not worked out: most have one or two kinds of ground.
     vec3 rock = vec3(0), grass = vec3(0), wood = vec3(0), crop = vec3(0), town = vec3(0), bare = vec3(0), marsh = vec3(0);
@@ -157,9 +159,18 @@ void main() {
         green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
         if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
         if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close);         // each meadow grazed or mown in its own time
-        green = mix(green, vec3(0.47, 0.44, 0.27), smoothstep(0.55, 0.85, n2 * 0.6 + n3 * 0.4) * 0.5 * (1.0 - smoothstep(1.0, 6.0, foot)));      // dry patches
-        float blades = foot < 0.35 ? noise(w, f, 1, 33u, foot) : 0.5;
-        grass = srgb(green) * vary * (0.86 + 0.28 * blades);
+        if (foot < 20.0) green = mix(green, meadow(green, damp(w, f, foot), frame.season), 1.0 - smoothstep(6.0, 20.0, foot));
+        float blades = 0.5, tuft = 0.0;
+        if (foot < 0.5) {
+            blades = noise(w, f, 1, 33u, foot) * 0.35 + grain(w, f, foot) * 0.65;
+            tuft = smoothstep(0.05, 0.6, tussock(w, f) + 0.7 * (blades - 0.5)) * (1.0 - smoothstep(0.2, 0.5, foot));
+        }
+        grass = srgb(green) * vary * (0.70 + 0.60 * blades) * (1.0 - 0.22 * tuft);
+        if (foot < 1.5) {                                           // a path trodden through it, and bare patches about the yards
+            float way = path(field), bare_ = (1.0 - smoothstep(0.05, 0.50 + foot, way + 0.6 * (blades - 0.5))) * (0.45 + 0.55 * smoothstep(0.35, 0.6, n3));
+            bare_ = max(bare_, smoothstep(0.02, 0.30, a.w) * smoothstep(0.50, 0.66, n3 * 0.6 + n2 * 0.4));
+            grass = mix(grass, srgb(vec3(0.50, 0.43, 0.30)) * (0.85 + 0.3 * n3), bare_ * 0.75 * (1.0 - smoothstep(0.5, 1.5, foot)));
+        }
         // Above the trees: thin turf, then rock and scree on what is steep.
         float alp = smoothstep(style == NORTH ? 700.0 : 1700.0, style == NORTH ? 1200.0 : 2500.0, high_ + 300.0 * (n1 - 0.5));
         grass = mix(grass, srgb(vec3(0.46, 0.44, 0.31)) * vary, alp * 0.7);
@@ -195,8 +206,8 @@ void main() {
         }
     }
     if (a.w > 0.0) {
-        float yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3) : 0.45;
-        town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3), yard);
+        float fine = foot < 0.5 ? grain(w, f, foot) - 0.5 : 0.0, yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3 + 0.35 * fine) : 0.45;
+        town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3 + 0.25 * fine), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3 + 0.45 * fine), yard);
     }
     if (b.y > 0.0) {
         bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea

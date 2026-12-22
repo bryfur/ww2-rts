@@ -4,6 +4,7 @@
 #include "gpu.hpp"
 #include "models.hpp"
 #include "shapes.hpp"
+#include "trodden.hpp"
 #include "view.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
@@ -58,6 +59,7 @@ public:
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
 
     FrameData frame{};
+    render::Trodden trodden;                        // what has been driven or dug over close to the eye
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
     float tint = 1;
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.

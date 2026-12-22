@@ -496,7 +496,8 @@ int Navy::haven(const Shore& s, int k, bool neutral) const {
 // ---- The hour -------------------------------------------------------------------------------------------------
 void Navy::begin(const Shore& s) {
     seed_ = s.seed, hour = s.hour;
-    known.assign(kNations, {});
+    known.assign(kNations, {}), atFirst.clear();
+    for (auto& p : book->ports) atFirst.push_back(s.owner(p.at));
     for (size_t i = 0; i < ships.size(); ++i) {
         Ship& a = ships[i];
         if (a.state == State::Building || a.home < 0 || book->ports[size_t(a.home)].station) continue;
@@ -566,7 +567,10 @@ void Navy::plan(const Shore& s) {
                 }
             } else if (q.back < 0 && q.task.order == Order::Move && q.task.port >= 0 && q.task.port != q.station) q.back = hour + book->ports[size_t(q.station)].miles / std::max(8, knots(q, false));
         }
-        if (q.port >= 0 && q.task.order != Order::Stay && hour >= q.rest && hour >= q.task.from) sail(s, int(k));
+        if (q.port >= 0 && q.task.order != Order::Stay && hour >= q.rest && hour >= q.task.from) {
+            if (q.task.order == Order::Lay) for (int i : q.ships) if (Ship& a = ships[size_t(i)]; a.fit()) a.mines = std::max(a.mines, int16_t(book->classes[size_t(a.type)].mines));      // taken on board for the occasion
+            sail(s, int(k));
+        }
         else if (q.sea() && q.path.size() < 2) sail(s, int(k));
         lay(s, int(k));
     }
@@ -574,6 +578,7 @@ void Navy::plan(const Shore& s) {
     meetings(s);
     bombard(s);
     raids(s);
+    trade(s);
     std::stable_sort(salvoes.begin(), salvoes.end(), [](const Salvo& a, const Salvo& b) { return a.second < b.second; });
     std::stable_sort(blows.begin(), blows.end(), [](const Blow& a, const Blow& b) { return a.second < b.second; });
     std::stable_sort(coming.begin(), coming.end(), [](const News& a, const News& b) { return a.second < b.second; });
@@ -607,7 +612,9 @@ void Navy::settle(const Shore& s) {
             // Along the line; the harbour's side of it is known to its own navy.
             int n = 0;
             for (int i : q.ships) n += ships[size_t(i)].mines, ships[size_t(i)].mines = 0;
-            Point to = q.task.at;
+            // Without a plan that says so: a few kilometres across the fairway, whichever way that runs.
+            const double a = chance(int(k), 10) * kPi, l = 1500 + std::min(3000, n * 40);
+            Point to{int32_t(q.task.at.x + std::cos(a) * l), int32_t(q.task.at.y + std::sin(a) * l)};
             for (auto& p : book->plans) if (p.nation == q.nation && p.task.order == Order::Lay && p.task.at == q.task.at) to = p.to;
             if (n > 0) {
                 uint64_t told = 1ull << q.nation;               // neutrals are warned of it, and friends

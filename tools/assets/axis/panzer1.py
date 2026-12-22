@@ -11,7 +11,8 @@ B = dict(road=[-1.02, -.46, .10, .66, 1.20], idler=(-1.74, .47, .245), drive=(1.
 Y, FENDER, ROOF = .835, .985, 1.415
 
 
-def build(v, k):
+def build(v, k, command=False):
+    top = command_room if command else turret
     L = v.level; h = v.part('hull'); b = k is B; n = k['nose']
     running_gear(v, Y, (k['road'], .265 + .045, lambda a, at: road_wheel(v, a, at, .265, .115, rubber=.17, dish=.028, hub=.22, sides=12, holes=5, hole_at=.58, hole_r=.20, wedge=.42, bolts=5, hub_out=.0)),
         (*k['drive'], .285, lambda a, at: sprocket(v, a, at, .315, .20, 20, windows=0, hub=.45, sides=14, face=.02, tooth=.032)),
@@ -39,7 +40,7 @@ def build(v, k):
         if L == 0:
             h.poly([(x, .975 + .055, z) for x, z in way_[3:]] + [(f + .30, 1.03, .70), (f + .12, 1.03, .93)], lod=0)
             for x in (f + .10, -.95, .0, .9): h.box(x - .01, x + .01, .64, 1.02, FENDER, FENDER + .012, lod=-1)
-    if L > 1: return turret(v)
+    if L > 1: return top(v)
     # Springs and the beam that joins the hindmost wheels
     for s in h.mirror():
         a, c = k['road'][-2] - .05, (k['idler'][0] - .10 if not b else k['road'][0] + .02)
@@ -112,7 +113,29 @@ def build(v, k):
     cable(h, [(.95, -.66, 1.07), (.55, -.95, 1.02), (-.6, -.97, 1.02), (-1.0, -.90, 1.02)], .010)
     antenna(v, 'antenna', (.62, -.80, 1.02), 1.9)
     v.place('smoke', (-1.3, 0, z0), (0, 0, 1)); v.place('hitch', (k['tail'] - .05, 0, .6), (-1, 0, 0)); v.place('seat_driver', (.05, .42, ROOF), (1, 0, 0))
-    turret(v)
+    top(v)
+
+
+def command_room(v):
+    """The small command tank (Sd.Kfz. 265): a fixed box in place of the turret, a low cupola on it, one machine gun in a ball. Height 1.99 m (Jentz & Doyle)."""
+    h = v.part('hull'); L = v.level; zt = 1.74
+    lo = [(.44, .40), (.12, .76), (-.42, .76), (-.80, .62)]; hi = [(.30, .38), (.06, .66), (-.42, .66), (-.72, .54)]
+    if L == 3: lo, hi = [lo[0], lo[1], lo[3]], [hi[0], hi[1], hi[3]]
+    h.convex([(x, s * y, ROOF - .02) for x, y in lo for s in (1, -1)] + [(x, s * y, zt) for x, y in hi for s in (1, -1)], lod=3, skip=lambda q, c: q.z < -.9)
+    h.lathe([(0, .26), (.13, .25), (.21, .21), (.21, 0)] if L < 2 else [(0, .26), (.21, .22), (.21, 0)], v.seg(12), (-.30, -.24, zt), lod=3)
+    g = v.part('gun', (.38, -.12, 1.58), 'hull'); g.lathe([(-.06, .10), (.03, .09), (.06, .05), (.06, 0)], v.seg(9), (.38, -.12, 1.58), 'x', lod=1); g.tube([(.42, -.12, 1.58), (.80, -.12, 1.58)], .018, 5 if L == 0 else 3, 'steel', 2)
+    v.place('muzzle', (.95, -.12, 1.58), (1, 0, 0), 'gun'); v.place('hatch_commander', (-.30, -.24, zt + .21), (1, 0, 0))
+    if L > 1: return
+    with h.at(plate((.44, -.40, ROOF), (.44, .40, ROOF), (.30, -.38, zt), (.72, .5))): visor(h, .24, .11, .03)
+    for s in h.mirror():
+        with h.at(plate((.44, .40, ROOF), (.12, .76, ROOF), (.30, .38, zt), (.5, .5))): visor(h, .20, .10, .03)
+        with h.at(plate((.12, .76, ROOF), (-.42, .76, ROOF), (.06, .66, zt), (.5, .5))): h.slab(.34, .22, .012, .02, lod=0); slit(h, .12); h.rect(.36, .24)
+    with h.at(plate((-.80, .62, ROOF), (-.80, -.62, ROOF), (-.72, .54, zt), (.5, .5))): h.cross(.20)
+    with h.at(T(-.30, -.24, zt)):
+        for a in range(0, 360, 60):
+            with h.at(R('Z', a), frame((.255, 0, .06), (1, 0, 0))): h.box(-.05, .05, -.012, .012, 0, .012, 'gap', -1, 'z-')
+    with h.at(frame((-.30, -.24, zt + .211), (0, 0, 1), (1, 0, 0))): h.line([(-.18, 0), (.18, 0)], .008, closed=False)
+    with h.at(frame((-.10, .28, zt), (0, 0, 1), (1, 0, 0))): hatch(h, .40, .44, .014, .03, 'left')
 
 
 TX, TY = -.13, -.17
@@ -152,6 +175,4 @@ def normal(line):
     a, b = Vector(line[0]), Vector(line[1]); d = b - a; return (d.z, 0, -d.x) if d.x < 0 else (-d.z, 0, d.x)
 
 
-if __name__ == '__main__':
-    if 'B' in sys.argv: make('Pz1B', lambda v: build(v, B), 'german1939', seed=(9.4, 2.2, .3))
-    else: make('Pz1', lambda v: build(v, A), 'german1939', seed=(5.2, 1.1, 0))
+KINDS = {'Pz1': (lambda v: build(v, A), 'german1939', (5.2, 1.1, 0)), 'Pz1.1': (lambda v: build(v, B), 'german1939', (9.4, 2.2, .3)), 'PzCommand': (lambda v: build(v, B, True), 'german1939', (6.7, 3.4, .5))}

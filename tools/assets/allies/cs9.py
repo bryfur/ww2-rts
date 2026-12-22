@@ -1,6 +1,6 @@
 """Morris CS 9 armoured car of the 12th Lancers. Run: tools/assets/blender tools/assets/allies/cs9.py
 
-length 4.77, width 2.05, height 2.13 (2.21)                             from memory: to be checked; the weight, 4.5 t, is in en.wikipedia (Morris CS9)
+length 4.77, width 2.05, height 2.13                                    tanks-encyclopedia.com, historyofwar.org (Morris CS9); wheelbase from memory
 no drawing at hand: shape after the Army's photograph of one in France, 1940 (en.wikipedia); +-8 cm
 open eight-sided turret with a Boys rifle and a Bren
 """

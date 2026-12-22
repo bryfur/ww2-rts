@@ -3,7 +3,7 @@ Run: tools/assets/blender tools/assets/allies/trucks_uk.py [MW|Quad]
 
 Bedford OY: length 6.22, width 2.18, height 3.09 with the cover          en.wikipedia (Bedford OY); wheelbase 3.99 from memory
 Bedford MW: 4.38 x 1.99 x 2.29 with the hood, wheelbase 2.51             from memory, to be checked
-Morris C8 Quad: 4.49 x 2.21 x 2.26, wheelbase 2.55                       from memory, to be checked
+Morris C8 Quad: 4.49 x 2.28 x 2.36                                       tanksinworldwar2.com; wheelbase 2.55 from memory
 shape: photographs in en.wikipedia (an OY in peace-time colours, an MW of the KRRC in Africa, a Quad on a pontoon bridge); +-8 cm
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -1,6 +1,6 @@
 """Universal (Bren) Carrier. Run: tools/assets/blender tools/assets/allies/carrier.py
 
-length 3.65, width 2.06, height 1.57                                    en.wikipedia (Universal Carrier); the measures from memory
+length 3.65, width 2.06, height 1.57                                    en.wikipedia, ww2db.com (Universal Carrier)
 no drawing at hand: shape after two photographs there (a mortar carrier from behind, a carrier from in front), scaled by the measures, +-6 cm
 open above: driver right, gunner left with the Bren in his protruding box, room for the section on both sides of the engine
 """

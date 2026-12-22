@@ -3,6 +3,7 @@
 #include "fights.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -66,6 +67,34 @@ int main(int, char** argv) {
                 check(!off && a.nations[germany].tanksLost == was.nations[germany].tanksLost, "opened and closed at once it changes nothing: divisions that differ", off);
             }
         }
+    }
+    {   // An airfield under a battle, mown and levelled: only the picture has it. The battle, the roads and the land the campaign reads are the same.
+        struct Point_ { double x, y; };
+        auto fought = [&](uint64_t& land) {
+            Campaign a = c;
+            deploy::Chart chart(world);
+            auto all = battlefield::clashes(a, germany);
+            auto f = battlefield::raise(world, chart, layout, a, all.at(0), error);
+            if (!f.battle) return std::pair<std::string, Point_>{};
+            for (int m = 0; m < 120; ++m) f.battle->step();
+            const double x = f.tie.x, y = f.tie.y;
+            land = 0;
+            for (int k = 0; k < 4000; ++k) land = land * 1099511628211ull + uint64_t(world.height(x + k % 64 * 250, y + k / 64 * 250.0) * 1000) * 16 + world.cover(x + k % 64 * 250, y + k / 64 * 250.0);
+            for (auto& l : world.roads(x, y, x + 16e3, y + 16e3)) for (double v : l.xy) land = land * 31 + uint64_t(int64_t(v * 10));
+            const auto bytes = f.battle->save();
+            return std::pair<std::string, Point_>{std::string(bytes.begin(), bytes.end()), {x, y}};
+        };
+        uint64_t before = 0, after = 0;
+        const auto [bare, at] = fought(before);
+        std::vector<map::Plot> fields;
+        for (int j = 0; j < 12; ++j) for (int i = 0; i < 12; ++i) fields.push_back({i % 2 ? map::Plot::Yard : map::Plot::Field, at.x + 700 + i * 1300, at.y + 700 + j * 1300, 0.4f, 600, 600});
+        world.setPlots(world.plan(fields, nullptr));
+        const auto mown = fought(after).first;
+        double moved = 0;
+        for (auto& p : fields) moved = std::max(moved, std::fabs(double(world.drawnHeight(p.x + 300, p.y) - world.height(p.x + 300, p.y))));
+        check(!bare.empty() && moved > 0.5, "airfields under a battle: metres the picture's ground is moved at most", moved);
+        check(bare == mown && before == after, "and two hours of that battle, to the last byte the same", double(mown.size()));
+        world.setPlots(nullptr);
     }
     {   // The same for the war's own battles, booked twice without a minute between.
         Campaign a = c;

@@ -141,25 +141,6 @@ std::vector<std::string> columns(const std::string& line) {
 }
 }  // namespace
 
-namespace {
-// "1936-1938", "1938-05", "1937-08 1939-06": from the first day of it to the last; a single month or year is both.
-void span(const std::string& s, int& from, int& to) {
-    std::vector<std::pair<int, int>> v;                         // year, month or 0
-    for (size_t i = 0; i < s.size();) {
-        if (!std::isdigit(uint8_t(s[i]))) { ++i; continue; }
-        const int y = std::atoi(s.c_str() + i);
-        i += 4;
-        int m = 0;
-        if (i + 2 < s.size() && s[i] == '-' && std::isdigit(uint8_t(s[i + 1])) && std::isdigit(uint8_t(s[i + 2])) && (i + 3 >= s.size() || !std::isdigit(uint8_t(s[i + 3])))) m = std::atoi(s.c_str() + i + 1), i += 3;
-        if (y > 1800 && y < 2000) v.push_back({y, m});
-    }
-    if (v.empty()) return;
-    from = calendar::dayOf(v[0].first, v[0].second ? v[0].second : 1, 1);
-    const auto [y, m] = v.back();
-    to = calendar::dayOf(y, m ? m : 12, 28);
-}
-}  // namespace
-
 void World::openWorks(const std::string& path) {
     static const char* kinds[] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
     std::ifstream f(path);
@@ -170,7 +151,7 @@ void World::openWorks(const std::string& path) {
         Work w;
         w.id = c[0], w.name = c[1], w.kind = Work::Kind(k - kinds), w.makes = c[3], w.region = c[4], w.nation = c[5], w.share = std::atoi(c[8].c_str());
         project(std::strtod(c[6].c_str(), nullptr), std::strtod(c[7].c_str(), nullptr), w.x, w.y);
-        if (c.size() > 12) span(c[12], w.from, w.to);
+        if (c.size() > 12) calendar::span(c[12], w.from, w.to);
         if (!w.share) w.output = 0;                             // not built yet, or worked out
         works.push_back(std::move(w));
     }
@@ -341,9 +322,7 @@ uint8_t World::region(double x, double y) const {
 }
 
 float World::share(int from, int to) const {
-    // What the tables call the strength is that of 1 September 1939, though building may have gone on.
-    to = std::min(to, calendar::dayOf(1939, 9, 1));
-    return day_ >= to ? 1 : day_ < from ? 0 : float(day_ - from + 1) / float(std::max(1, to - from));
+    return calendar::share(day_, from, to);
 }
 
 uint8_t World::quarter(int day) const {
@@ -397,7 +376,7 @@ void World::openForts(const std::string& path) {
         o.name = c[0], o.nation = c[1];
         o.kind = c[2] == "line" ? Fort::Line : c[2] == "area" ? Fort::Area : Fort::Work;
         o.width = std::strtof(c[3].c_str(), nullptr), o.strength = std::strtof(c[4].c_str(), nullptr), o.doubt = std::strtof(c[6].c_str(), nullptr);
-        if (c.size() > 10) span(c[10], o.from, o.to);
+        if (c.size() > 10) calendar::span(c[10], o.from, o.to);
         o.state = c[5] == "ready" ? Fort::Ready : c[5] == "partly" ? Fort::Partly : c[5] == "disarmed" ? Fort::Disarmed : Fort::Old;
         const char* p = c[7].c_str();
         for (;;) {
@@ -1078,13 +1057,19 @@ void World::workGround(int level, double X, double Y, Tile& t) const {
     }
 }
 
-void World::load(int level, uint32_t x, uint32_t y, Tile& t) {
+void World::load(int level, uint32_t x, uint32_t y, Tile& t) { load(level, x, y, t, nullptr); }
+void World::drawn(int level, uint32_t x, uint32_t y, Tile& t) {
+    const auto all = plots();
+    load(level, x, y, t, level >= 9 && all && !all->beds.empty() ? all.get() : nullptr);         // on coarser tiles a plot is less than a few cells
+}
+void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots) {
     bare(level, x, y, t);
     if (!t.sea) {
+        if (plots) layPlots(*plots, level, x, y, t);
         pave(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t, City);
         workGround(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t);
         drawLines(level, x, y, t);
-        if (level == kThings) placeThings(level, x, y, t);
+        if (level == kThings) placeThings(level, x, y, t, plots);
         raiseWoods(level, x, y, t);
     }
     auto [a, b] = std::minmax_element(std::begin(t.height), std::end(t.height));

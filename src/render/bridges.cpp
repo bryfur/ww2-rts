@@ -69,13 +69,13 @@ void Bridges::prepare(double x, double y, double dist) {
     }
     const bool off = dist > 14000;
     const double reach = std::clamp(dist * 2.2, 1500.0, 14000.0);
-    if (off || (now_.reach > 0 && std::hypot(x - now_.x, y - now_.y) < now_.reach * 0.25 && reach < now_.reach * 1.3 && reach > now_.reach * 0.4 && now_.changes == world_->bridgeChanges())) return;
+    if (off || (now_.reach > 0 && std::hypot(x - now_.x, y - now_.y) < now_.reach * 0.25 && reach < now_.reach * 1.3 && reach > now_.reach * 0.4 && now_.changes == world_->bridgeChanges() && now_.plots == world_->plotChanges())) return;
     // The works change with the day and with bombs, in the thread that draws: the builder gets those near as they are now.
     std::vector<map::Work> works;
     for (auto& w : world_->works) if (std::hypot(w.x - x, w.y - y) <= reach * 1.2) works.push_back(w);
     busy_ = std::async(std::launch::async, [world = world_, works = std::move(works), x, y, reach] {
         Built b;
-        b.x = x, b.y = y, b.reach = reach, b.changes = world->bridgeChanges();
+        b.x = x, b.y = y, b.reach = reach, b.changes = world->bridgeChanges(), b.plots = world->plotChanges();
         auto all = world->bridges(x - reach, y - reach, x + reach, y + reach, reach > 7000 ? 25 : reach > 4000 ? 10 : 0);
         std::sort(all.begin(), all.end(), [&](auto& p, auto& q) { return std::hypot(p.x - x, p.y - y) - p.length * 20 < std::hypot(q.x - x, q.y - y) - q.length * 20; });
         for (auto& r : all) {
@@ -104,8 +104,8 @@ void Bridges::prepare(double x, double y, double dist) {
         for (auto& f : world->bases) {
             if (f.port || std::hypot(f.x - x, f.y - y) > reach) continue;
             const auto first = uint32_t(b.vertices.size());
-            makeAirfield(f, [&](float u, float v) { return world->height(f.x + u, f.y + v); }, b.vertices);
-            b.items.push_back({f.x, f.y, 60, first, uint32_t(b.vertices.size()) - first});
+            makeAirfield(f, [&](float u, float v) { return world->drawnHeight(f.x + u, f.y + v); }, b.vertices);
+            b.items.push_back({f.x, f.y, 60, first, uint32_t(b.vertices.size()) - first, 0, true});
             b.things.push_back({0, 0, 0, 128, 0, uint8_t(map::mix32(int32_t(f.x), int32_t(f.y), 98) >> 24), kBridgeKind});
         }
         return b;
@@ -119,6 +119,7 @@ void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, f
         const Item& t = now_.items[i];
         const double d = std::hypot(t.x - eyeX, t.y - eyeY);
         if (d > farthest + t.size || d > 400 + t.size * 160) continue;          // small ones are gone sooner
+        if (t.field && d < fields) continue;
         if (t.id && std::any_of(falling.begin(), falling.end(), [&](const Fall& f) { return f.id == t.id; })) continue;
         const struct { float x, y, size, fade; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1};
         gpu_->constants(push);

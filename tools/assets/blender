@@ -4,6 +4,8 @@
 # bryan-ld is somebody's desktop: lowest priority, four threads each, two of its cores left alone, and never more than four at once (others wait).
 # (Opening every script first makes the shared disk ask for its latest state.)
 set -e
+# Closed while its owner uses it himself (ww2-trees/BRIEF.md). Blender is going to run on fpga instead; until then it does not run.
+echo "bryan-ld is closed (ww2-trees/BRIEF.md, 21 December, 21:35): no Blender until main says where it runs" >&2; exit 75
 s=$1; shift
 in="set -e; mkdir -p /mnt/games/ww2-data/tmp; for ((;;)); do for i in 1 2 3 4; do exec 9> /mnt/games/ww2-data/tmp/blender.\$i; if flock -n 9; then
 cd $(printf %q "$PWD"); find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 19 taskset -c 2-7,10-15 /snap/bin/blender --background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- $(printf '%q ' "$@"); fi; done; sleep 1; done"

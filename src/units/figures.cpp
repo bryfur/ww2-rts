@@ -320,7 +320,6 @@ void Figures::parade(app::View& v, const Moment& m) {
         Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez) + up, yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1), float(v.time)};
         const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         Pose p{clip, phase};
-        p.who = h;
         p.aims = true, p.aim = yaw + 0.4f;
         show(k, d, f, p);
     };

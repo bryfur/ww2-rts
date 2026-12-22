@@ -62,7 +62,7 @@ void Figures::usePack(app::View& v) {
         Known& k = table.model[m];
         find(p, n, k);
         if (!k.many && towed(Model(m))) find(p, n.substr(0, n.size() - 3), k), k.folded = true;
-        if (!k.many && horse(m)Draught) find(p, "Horse", k);
+        if (!k.many && m == HorseDraught) find(p, "Horse", k);
         found += k.many > 0;
     }
     for (int c = 0; c < kClips; ++c) for (size_t s = 0; s < p.skeletons.size(); ++s) {

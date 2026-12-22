@@ -25,6 +25,7 @@ bool readLayout(const std::string& oob, const campaign::Campaign& c, Layout& out
 
 struct Share {                                      // how a division is represented in the battle
     int unit = -1;                                  // of the campaign
+    int troop = -1;                                 // or these: corps troops lent to that division, in companies of their own
     std::vector<int> companies;                     // of the battle
     int hq = -1;                                    // of the battle: the division's staff
     int men = 0, tanks = 0, guns = 0;               // in those companies at the start; the rest of the division is behind the line

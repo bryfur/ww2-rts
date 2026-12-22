@@ -34,7 +34,7 @@ struct Paint {
 
     // On the ground
     Pixel at(Spot p) const;
-    double metresPerPixel() const { return v.camera.dist * v.terrain.frame.pixel; }
+    double metresPerPixel() const { return v.camera.dist * Camera::pixel(v.h); }
     void stroke(const std::vector<Pixel>& p, float w0, float w1, const Text::Pen& pen);
     void arrow(std::vector<Pixel> p, float w0, float w1, float head, const Text::Pen& pen);
     std::vector<Pixel> path(const std::vector<Spot>& p) const;                  // follows the ground between the points

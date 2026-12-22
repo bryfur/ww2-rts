@@ -18,17 +18,21 @@ struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot
 const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 }  // namespace
 
+bool Models::readShapes(std::vector<std::vector<uint8_t>>& raw) const {
+    for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) {
+        raw.emplace_back((pack_.size(l) + 3) / 4 * 4);
+        if (!raw.back().empty() && !pack_.read(l, 0, raw.back().data())) return raw.clear(), false;
+    }
+    return true;
+}
 bool Models::load(const std::string& file, std::string& error) {
     if (!pack_.open(file, error)) return false;
-    for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) {
-        raw_.emplace_back((pack_.size(l) + 3) / 4 * 4);
-        if (!raw_.back().empty() && !pack_.read(l, 0, raw_.back().data())) return error = file + ": damaged", raw_.clear(), pack_.close(), false;
-    }
+    if (!pack_.far() && !readShapes(raw_)) return error = file + ": damaged", pack_.close(), false;
     return true;
 }
 
 bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error) {
-    if (raw_.empty() && !load(file, error)) return false;
+    if (pack_.models.empty() && !load(file, error)) return false;
     auto no = [&](const char* why) { error = std::string(why) + ": the simple shapes stay", raw_.clear(), pack_.close(); return false; };
     if (!gpu.bc7) return no("this graphics card cannot read the textures of the models (BC7)");
     if (pack_.pages > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
@@ -59,8 +63,9 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
         raw_[2].insert(raw_[2].end(), reinterpret_cast<const uint8_t*>(v), reinterpret_cast<const uint8_t*>(v) + 16);
     }
     auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
-    vertices_ = table(raw_[0].data(), raw_[0].size()), indices_ = table(raw_[1].data(), raw_[1].size()), poses_ = table(raw_[2].data(), raw_[2].size());
-    raw_.clear();
+    for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>((pack_.size(l) + 3) / 4 * 4, 16));
+    shaped_ = false, frames_ = 0;
+    if (!raw_.empty()) shape();
     shown_ = pack_.levels;
     for (auto& l : shown_) l.page = kNoPage;
     shapes_ = table(shapes.data(), shapes.size() * sizeof(Shape)), levels_ = table(shown_.data(), shown_.size() * sizeof(Pack::Level)), parts_ = table(pack_.parts.data(), pack_.parts.size() * sizeof(Pack::Part));
@@ -84,19 +89,38 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     count_.resize(pack_.models.size() * 4);
     skip_ = skip, missing_ = 0, stop_ = false;
     state_.assign(pack_.pages, State::Away), wish_.assign(pack_.pages, 0), asked_.assign(pack_.pages, 0);
-    for (uint32_t i = 0; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); ++i) loaders_.emplace_back([this] { fetch(); });
+    for (uint32_t i = 0; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); ++i) loaders_.emplace_back([this, i] { fetch(i == 0); });
     return true;
 }
 
-void Models::fetch() {
+void Models::shape() {
+    const Buffer* to[] = {&vertices_, &indices_, &poses_};
+    for (size_t i = 0; i < 3; ++i) if (!raw_[i].empty()) gpu_->write(*to[i], 0, raw_[i].data(), raw_[i].size());
+    raw_.clear(), shaped_ = true;
+}
+
+void Models::fetch(bool first) {
+    const bool far = pack_.far();
+    if (far && first) {
+        { std::unique_lock l(mutex_); wake_.wait(l, [&] { return stop_ || wanted_ || frames_ > kFirst; }); if (stop_) return; }
+        std::vector<std::vector<uint8_t>> raw;
+        if (!readShapes(raw)) fprintf(stderr, "the shapes of the models are damaged: none are drawn\n");
+        std::lock_guard l(mutex_);
+        raw_ = std::move(raw);
+    }
     for (;;) {
         Page p{};
         {
             std::unique_lock l(mutex_);
-            wake_.wait(l, [&] { return stop_ || come_.size() < 2; });       // unpacked pages are large
             int best = -1;
-            for (size_t i = 0; i < state_.size(); ++i) if (state_[i] == State::Away && (best < 0 || asked_[i] > asked_[size_t(best)])) best = int(i);
-            if (stop_ || best < 0) return;
+            bool left = true;
+            wake_.wait(l, [&] {
+                if (stop_) return true;
+                best = -1, left = false;
+                for (size_t i = 0; i < state_.size(); ++i) if (state_[i] == State::Away) if (left = true; (!far || first || asked_[i]) && (best < 0 || asked_[i] > asked_[size_t(best)])) best = int(i);
+                return !left || (best >= 0 && come_.size() < 2);       // unpacked pages are large
+            });
+            if (stop_ || !left) return;
             p.page = uint32_t(best), state_[size_t(best)] = State::Coming;
         }
         p.base.resize(pack_.pageBytes()), p.surface.resize(pack_.pageBytes());
@@ -111,7 +135,9 @@ void Models::arrive() {
     {
         std::lock_guard l(mutex_);
         std::swap(asked_, wish_);
-        missing_ = 0;
+        if (!shaped_ && !raw_.empty()) shape();
+        missing_ = wanted_ && !shaped_, ++frames_;
+        if (pack_.far()) wake_.notify_all();
         for (size_t i = 0; i < state_.size(); ++i) missing_ += asked_[i] && state_[i] != State::Here;
         std::fill(wish_.begin(), wish_.end(), 0u);
         if (come_.empty()) return;
@@ -187,8 +213,14 @@ void Models::use(const Pipeline& p, const Buffer& instances, Textures land) cons
     gpu_->use(p, {&instances, &vertices_, &shapes_, &levels_, &parts_, &poses_}, {land, set_});
 }
 
+// The shapes are; or else they are wanted.
+bool Models::here() {
+    if (!shaped_ && !wanted_) { std::lock_guard l(mutex_); wanted_ = true; }
+    return shaped_;
+}
+
 void Models::draw(Textures land, bool sun) {
-    if (batches_.empty()) return;
+    if (batches_.empty() || !here()) return;
     if (sun) land = {};
     gpu_->indices(indices_, true);
     struct { uint32_t level, sun; } push{0, sun};
@@ -264,7 +296,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             close(Planted::kSquares);
         }
     }
-    if (runs_.empty()) return;
+    if (runs_.empty() || !here()) return;
     gpu_->indices(indices_, true);
     struct { uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; } push{0, v.sun, 0, 0, 0, 0, 1, 0};
     for (int holes = 0; holes < 2; ++holes) {

@@ -81,6 +81,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     file_ = openSource(terrain);
     std::vector<uint8_t> room;
     const uint8_t* p = file_ ? file_->read(0, sizeof(Header), room) : nullptr;
+    sum_ = 0;
     if (!p) { error = "cannot read " + terrain; return false; }
     Header h;
     std::memcpy(&h, p, sizeof h);
@@ -88,9 +89,11 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : reinterpret_cast<const Entry*>(file_->read(h.index, h.count * sizeof(Entry), index_));
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
+    add(entries_, count_ * sizeof(Entry));
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
+    folder = dir;
     openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
@@ -106,6 +109,12 @@ void World::openNet(const std::string& path) {
     const uint8_t* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : f->read(h.index, h.count * sizeof(NetEntry), net_.index);
     if (!e) { fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str()); return; }
     net_.entries = reinterpret_cast<const NetEntry*>(e), net_.count = h.count, net_.file = std::move(f);
+    add(e, h.count * sizeof(NetEntry));
+}
+void World::add(const void* data, size_t bytes) {
+    const auto* p = static_cast<const uint8_t*>(data);
+    for (uint64_t v; bytes >= 8; p += 8, bytes -= 8) std::memcpy(&v, p, 8), sum_ = (sum_ ^ v) * 0x9e3779b97f4a7c15u, sum_ ^= sum_ >> 29;
+    for (; bytes; ++p, --bytes) sum_ = (sum_ ^ *p) * 0x9e3779b97f4a7c15u, sum_ ^= sum_ >> 29;
 }
 
 void World::openLand(const std::string& path) {
@@ -433,8 +442,7 @@ void World::readLines(Reader& r) {
 }
 
 bool World::readVectors(const std::string& path, std::string& error) {
-    std::ifstream f(path, std::ios::binary);
-    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    const std::vector<uint8_t> b = readWhole(path);
     if (b.size() < 12 || std::memcmp(b.data(), "WW2VEC1", 8)) { error = "cannot read " + path; return false; }
     Reader r{b.data() + 8, b.data() + b.size()};
     for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
@@ -453,6 +461,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
         int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank;
         return ra != rb ? ra < rb : a.people > b.people;
     });
+    add(b.data(), b.size());
     for (auto& d : detail_) d.squares.resize(size_t(1) << (2 * d.level));
     readLines(r);
     // Railways whose licence asks for sharing alike are kept in files of their own.
@@ -461,6 +470,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
         std::ifstream g((slash == std::string::npos ? "" : path.substr(0, slash + 1)) + name, std::ios::binary);
         std::vector<uint8_t> more((std::istreambuf_iterator<char>(g)), {});
         if (more.size() < 12 || std::memcmp(more.data(), "WW2LIN1", 8)) continue;
+        add(more.data(), more.size());
         Reader q{more.data() + 8, more.data() + more.size()};
         readLines(q);
         if (!q.ok()) { error = std::string(name) + " is cut short"; return false; }

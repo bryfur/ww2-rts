@@ -1502,7 +1502,7 @@ void Field::beat(const sim::Battle& before, const sim::Battle& now) {
         ++looked;
         float x, y;
         lies(f, 1, x, y);
-        const sim::Company* own_ = f.company >= 0 ? &now.companies[size_t(f.company)] : nullptr;
+        const sim::Company* own_ = f.company >= 0 && size_t(f.company) < now.companies.size() ? &now.companies[size_t(f.company)] : nullptr;
         const sim::Company& own = own_ ? *own_ : now.companies[0];
         f.known = own_ && own.seen >= 600 && !own.gone() && hyp(float(own.x) / 10 - x, float(own.y) / 10 - y) < 400;
         for (const auto& c : now.companies) if (!f.known && c.side != f.side && !c.gone()) f.known = hyp(float(c.x) / 10 - x, float(c.y) / 10 - y) < 700;

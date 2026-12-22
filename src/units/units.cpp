@@ -23,7 +23,7 @@ public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
         // The open battle tells of every beat; the others are looked at when somebody looks.
-        g.onBeat.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.show(a, b); });
+        g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
     void update(View& v, Game& g) override {
         gather(v, g);

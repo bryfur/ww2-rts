@@ -58,9 +58,22 @@ std::string Ui::summary(const app::Game& g) const {
     if (g.now()) return s + ", at " + g.place;
     return best ? s + ", " + best->text : s;
 }
-void Ui::autosave(app::Game& g, const std::string& name) {
+bool Ui::autosave(app::Game& g, const std::string& name) {
     std::string error;
-    if (begun_ && !g.folder().empty() && !g.save(name, summary(g), error)) refusal_ = "Not saved: " + error, refusedAt_ = -1;
+    if (!begun_ || g.folder().empty() || g.save(name, summary(g), error)) return true;
+    refusal_ = "Not saved: " + error, refusedAt_ = -1;
+    return false;
+}
+// Before a war is left behind, for another or for good. If it cannot be saved he is told so once, on the menu; who then asks again means it.
+bool Ui::parting(app::Game& g) {
+    if (autosave(g, "auto-left") || warned_) return warned_ = false, true;
+    warned_ = true, menu_ = Menu, saidSaved_ = refusal_ + ". Whoever goes on now loses this war.", g.paused = true;
+    return false;
+}
+bool Ui::leave(app::Game& g) {
+    if (!parting(g)) return false;
+    writeSettings(g);
+    return g.quit = true;
 }
 
 // ---- Settings: kept beside the saves -----------------------------------------------------------------------------------
@@ -126,7 +139,7 @@ bool Ui::menuKey(int k, app::Game& g) {
         else if (menu_ != Menu) menu_ = Menu;
         else if (begun_) menu_ = NoPage;
     }
-    if (k == SDLK_Q && menu_ == Menu) autosave(g, "auto-left"), g.quit = true;
+    if (k == SDLK_Q && menu_ == Menu) leave(g);
     return k != SDLK_F11 && k != SDLK_F1;
 }
 void Ui::menuSheet(Paint& p, app::Game& g) {
@@ -177,7 +190,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     auto open = [this, &g](const std::string& path) {
         std::string error;
         if (g.load(path, error)) sound::play(sound::Cue::Paper);
-        else saidSaved_ = "It cannot be opened: " + error;
+        else saidSaved_ = "It cannot be opened: " + error, menu_ = Menu;      // also where the war that was running had to be put back
     };
     if (begun_) item("Carry on", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }, kBlue);
     else item("Continue", saved_.empty() ? "" : saved_[0].line, saved_.empty() ? std::function<void()>{} : [open, path = saved_[0].path] { open(path); }, kBlue);
@@ -192,7 +205,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     });
     item("Open", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; });
     item("Settings", "", [this] { menu_ = Settings; });
-    item("Leave", "", [this, &g] { autosave(g, "auto-left"), writeSettings(g), g.quit = true; }, kRed);
+    item("Leave", "", [this, &g] { leave(g); }, kRed);
     const char* word = "Sources and licences";                  // out of the way, but always there
     const float wide = p.t.width(word, {12 * s, 0, 0, 0.012f, Text::Sign});
     const Rect r{e - wide - 4 * s, y0 + h - 25 * s, e + 4 * s, y0 + h - 7 * s};
@@ -218,7 +231,7 @@ void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
         p.type(mid, t.y0 + 158 * s - up, k.year, 18, alpha(kInk, a), Centre);
         p.type(mid, t.y1 + 30 * s, k.title, 14, k.ready ? hot ? kBlue : kInk : alpha(kFaint, 0.7f), Centre);
         if (!k.ready || i == 0) p.sign(mid, t.y1 + 47 * s, k.ready ? "a first attempt" : "not yet", 12.5f, alpha(kFaint, k.ready ? 1 : 0.8f), Centre);
-        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { autosave(g, "auto-left"), begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), g.pace.notch[1] = i ? 0 : 1, g.pace.notch[2] = 2, menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
+        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { if (!parting(g)) return; begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), g.pace.notch[1] = i ? 0 : 1, g.pace.notch[2] = 2, menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
     }
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.
@@ -274,7 +287,7 @@ void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
         p.t.box(r.x0, y + 39 * s, r.x1, y + 39 * s + l, kRule);
         hots_.push_back({row, [this, &g, path = f.path] {
             std::string error;
-            if (!g.load(path, error)) saidSaved_ = "It cannot be opened: " + error;
+            if (!g.load(path, error)) saidSaved_ = "It cannot be opened: " + error, menu_ = Saves;
             else sound::play(sound::Cue::Paper), saved_.clear(), savesTop_ = 0;
         }, [this](int d) { savesTop_ -= d; }, say("save:%d", i + 1)});
         y += 40 * s;

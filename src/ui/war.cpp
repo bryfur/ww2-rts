@@ -400,7 +400,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_HOME: return toFront(g);
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
-        else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1;
+        else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1, grip_ = NoGrip;
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
         else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();

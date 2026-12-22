@@ -86,6 +86,26 @@ int main(int argc, char** argv) {
             check(same && refused, "    and saved and opened again on every day of a crisis: days", crises);
         }
     }
+    {   // An order given in the afternoon and a game saved in the evening: next morning it is carried out in the opened one too.
+        int ordered = 0, lost = 0;
+        for (uint64_t s = 1; s <= 20; ++s) for (const bool march : {true, false}) {
+            Rough w = world(d, s, 0, 100, p("DE"));
+            const int k = q("sudetenland");
+            while (w.view.day < 1300 && w.states.crisis(k).stage != States::Talks) w.day();
+            if (w.view.day >= 1300) continue;
+            march ? w.states.force(k) : w.states.drop(k);
+            States opened;
+            if (!opened.load(w.states.save(), d)) { ++lost; continue; }
+            View next = w.view;
+            ++next.day;
+            const auto a = w.states.morning(next), b = opened.morning(next);
+            bool same = a.size() == b.size(), there = false;
+            for (size_t i = 0; same && i < a.size(); ++i) same = a[i].what == b[i].what && a[i].by == b[i].by && a[i].about == b[i].about && a[i].question == b[i].question && a[i].due == b[i].due && a[i].text == b[i].text;
+            for (auto& x : b) there |= x.what == (march ? What::War : What::CallOff);
+            ++ordered, lost += !same || !there;
+        }
+        check(ordered > 20 && !lost, "ordered by day, saved by night, carried out in the morning: orders, " + std::to_string(lost) + " lost", ordered);
+    }
     {   // Nothing changes on the map: nobody changes his mind. Twenty days of the same picture in the middle of the talks.
         int moved = 0, looked = 0;
         for (uint64_t s = 1; s <= 40; ++s) {

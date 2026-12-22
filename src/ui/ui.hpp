@@ -406,7 +406,9 @@ private:
     bool menuKey(int key, app::Game&);
     bool modal() const { return menu_ || tonight_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
-    void autosave(app::Game&, const std::string& name);
+    bool autosave(app::Game&, const std::string& name);         // false: it could not be written
+    bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why
+    bool warned_ = false;
     void readSettings(app::Game&);
     void writeSettings(const app::Game&) const;
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline

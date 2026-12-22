@@ -858,7 +858,7 @@ namespace {
 struct Writer { std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
 struct Reader { const uint8_t *p, *end; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
-constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', '3'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', '4'};
 }  // namespace
 template <class A> void States::visit(A& a) {
     auto list = [&](auto& v) { auto n = uint32_t(v.size()); one(a, n); if (n != v.size()) { a.ok = false; return; } for (auto& e : v) one(a, e); };        // begun with the same data
@@ -875,6 +875,20 @@ template <class A> void States::visit(A& a) {
     if (many > uint32_t(kPowers)) { a.ok = false; return; }
     pleas_.resize(many);
     for (Plea& x : pleas_) one(a, x.due), one(a, x.by), one(a, x.to), one(a, x.ending), one(a, x.order), a.ok &= x.by >= 0 && x.to >= 0 && x.by < kPowers && x.to < kPowers && x.ending < data->endings.size();
+    // What has been ordered since the morning and is handed over at the next.
+    auto acts = uint32_t(out_.size());
+    one(a, acts);
+    if (acts > 1000) { a.ok = false; return; }
+    out_.resize(acts);
+    for (Act& x : out_) {
+        uint8_t small[] = {uint8_t(x.by), uint8_t(x.about), uint8_t(x.what)};
+        auto length = uint32_t(x.text.size());
+        one(a, x.day), one(a, small), one(a, x.question), one(a, x.row), one(a, x.due), one(a, length);
+        if (length > 10000) { a.ok = false; return; }
+        x.text.resize(length), a.raw(x.text.data(), length);
+        x.by = int8_t(small[0]), x.about = int8_t(small[1]), x.what = What(small[2]);
+        a.ok &= x.what <= What::LayDown && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1 && x.row < int(data->acts.size());
+    }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held), one(a, last_.border), one(a, last_.seen);
     for (Side& s : last_.side) { uint8_t small[] = {uint8_t(s.level), uint8_t(s.capital), uint8_t(s.beaten)}; one(a, s.day30), one(a, small), one(a, s.foes), one(a, s.lost), one(a, s.land), one(a, s.purse), s.level = Level(small[0] & 3), s.capital = small[1], s.beaten = small[2]; }

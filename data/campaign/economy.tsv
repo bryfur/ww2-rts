@@ -1,0 +1,49 @@
+# How the campaign's map and Germany's war economy (data/nation) fit together. src/campaign/economy.cpp uses this.
+# type: a division type of data/oob, and the types of data/nation/types.tsv it is raised as (the first that has room).
+# region: a region of data/nation/regions.tsv and its places, "name lon lat; ...": it is held as far as these are held. Choice of places: ours.
+what	key	value
+type	German infantry division, 1st wave	infantry
+type	German infantry division, 2nd wave	reserve
+type	German infantry division, 3rd wave	landwehr
+type	German infantry division, 4th wave	reserve
+type	German infantry division, 50th	infantry
+type	German Landwehr division	landwehr
+type	German motorised infantry division	motor
+type	German mountain division, 1st	mountain
+type	German mountain division, 2nd	mountain
+type	German mountain division, 3rd	mountain
+type	German panzer division, 1st	panzer
+type	German panzer division, 2nd	panzer
+type	German panzer division, 3rd	panzer
+type	German panzer division, 4th	panzer
+type	German panzer division, 5th	panzer
+type	German panzer division, 10th	panzer
+type	German Panzer Division Kempf	panzer
+type	German light division, 1st	light
+type	German light division, 2nd	light
+type	German light division, 3rd	light
+type	German light division, 4th	light
+type	German infantry division, 5th and 6th wave	landwehr
+type	German infantry division, 7th and 8th wave	reserve
+type	German garrison division, 9th wave	static
+type	German infantry division, 11th and 12th wave	infantry
+type	German light infantry division	infantry
+type	German garrison division, 13th and 14th wave	static garrison
+type	German panzer division, 1940 pattern	panzer panzer41
+type	German occupation division, 15th wave	static
+type	German motorised infantry division, 1940 pattern	motor
+type	German security division	garrison
+type	German mountain division, 1940 pattern	mountain
+region	ruhr	Essen 7.01 51.45; Dortmund 7.47 51.51; Duisburg 6.76 51.43; Aachen 6.08 50.78
+region	saar	Saarbruecken 7.00 49.23; Neunkirchen 7.18 49.35
+region	rhine	Cologne 6.96 50.94; Frankfurt 8.68 50.11; Ludwigshafen 8.44 49.48; Stuttgart 9.18 48.78
+region	middle	Berlin 13.40 52.52; Leipzig 12.37 51.34; Magdeburg 11.63 52.13; Halle 11.97 51.48
+region	north	Hamburg 9.99 53.55; Bremen 8.80 53.08; Kiel 10.13 54.30
+region	south	Munich 11.58 48.14; Nuremberg 11.08 49.45; Linz 14.29 48.30; Vienna 16.37 48.21
+region	silesia	Gleiwitz 18.67 50.29; Breslau 17.03 51.11
+region	bohemia	Prague 14.42 50.09; Pilsen 13.38 49.75; Brno 16.61 49.20; Ostrava 18.28 49.83
+region	kattowitz	Katowice 19.02 50.26; Sosnowiec 19.13 50.29; Rybnik 18.54 50.10
+region	galicia	Jaslo 21.47 49.74; Drohobych 23.50 49.35; Boryslav 23.42 49.29
+region	luxemburg	Luxemburg 6.13 49.61; Longwy 5.76 49.52; Thionville 6.17 49.36; Nancy 6.18 48.69
+region	belgium	Liege 5.57 50.63; Charleroi 4.44 50.41; Lens 2.83 50.43; Lille 3.06 50.63
+region	krivoirog	Kryvyi Rih 33.39 47.91; Dnipropetrovsk 35.04 48.46; Zaporizhzhia 35.14 47.84

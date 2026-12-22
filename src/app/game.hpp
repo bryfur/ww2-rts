@@ -114,6 +114,7 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
+    bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
     uint8_t nation = 0;                                         // the player's country, by the map's ids

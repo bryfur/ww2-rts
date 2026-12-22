@@ -13,7 +13,7 @@ Sector Campaign::open(const std::vector<int>& who) {
         Unit& u = units[size_t(i)];
         if (!u.inField() || u.state == State::Away) continue;
         if (s.forces.empty()) s.cell = u.cell;
-        s.forces.push_back({i, u.men, u.tanks, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.facing, u.mission, u.cell, u.assault, u.target});
+        s.forces.push_back({i, u.men, u.tanks, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.facing, u.mission, u.cell, u.assault, u.target, u.ammo, u.fuel});
         u.was = u.state, u.sector = int16_t(s.id), u.state = State::Away, u.next = -1, u.gone = 0;
     }
     rebuild();
@@ -40,11 +40,13 @@ void Campaign::close(const Outcome& o) {
         n.dead += lost - taken, n.prisoners += taken, n.tanksLost += machines - left;
         u.lost = lost, u.men = men, u.tanks = int16_t(std::clamp(l.tanks, 0, left)), u.broken = int16_t(left - u.tanks), u.guns = int16_t(std::clamp<int>(l.guns, 0, u.guns));
         u.cohesion = int16_t(std::clamp(l.cohesion, 0, 1000)), u.supply = int16_t(std::clamp(l.supply, 0, 1000)), u.fatigue = int16_t(std::clamp(l.fatigue, 0, 1000));
+        if (l.ammo >= 0) u.ammo = int16_t(std::min(l.ammo, 1000));
+        if (l.fuel >= 0) u.fuel = int16_t(std::min(l.fuel, 1000));
         if (l.cell >= 0 && size_t(l.cell) < ground->size() && ground->land[size_t(l.cell)] && l.cell != u.cell && (friends(u.nation, owner[size_t(l.cell)]) || enemies(u.nation, owner[size_t(l.cell)])))
             u.cell = l.cell, u.path.clear();
         u.assault = -1;
         u.state = u.men <= 0 ? State::Destroyed : u.cohesion < 200 ? State::Routed : u.cohesion < 400 ? State::Withdrawing : State::Ready;
-        if (u.gone_()) u.endCell = u.cell, u.endHour = hour;
+        if (u.gone_()) u.endCell = u.cell, u.endHour = hour, u.toll += u.lost;
     }
     for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it
     rebuild();

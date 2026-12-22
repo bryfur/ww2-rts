@@ -500,20 +500,20 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         title = say("%zu divisions", all.size());
     }
     int men = 0, start = 0, tanks = 0, broken = 0, guns = 0;
-    float supply = 0, sound = 0, rest = 0;
+    float food = 0, ammo = 0, fuel = 0, sound = 0, rest = 0;
     for (int i : one ? std::vector<int>{first} : all) {
         const Unit& u = c.units[size_t(i)];
         men += u.men, start += u.start, tanks += u.tanks, broken += u.broken, guns += u.guns, held |= u.held;
-        supply += float(u.supply) / 1000, sound += float(u.cohesion) / 1000, rest += 1 - float(u.fatigue) / 1000;
+        food += float(u.supply) / 1000, ammo += float(u.ammo) / 1000, fuel += float(u.fuel) / 1000, sound += float(u.cohesion) / 1000, rest += 1 - float(u.fatigue) / 1000;
     }
     const float n = float(std::max<size_t>(1, one ? 1 : all.size()));
     // A division that fights can be led in person: down to its companies.
     const bool away = one && !foe && one->state == State::Away;
     const battlefield::Clash* clash = one && !foe && one->nation == g.nation && !away ? fight(g, first) : nullptr;
     const bool battle = away || clash;
-    const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 3 * 16 + 38 + 44)) - 20;        // under the list of armies
+    const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 3 * 16 + 38 + (one ? 16 : 0) + (battle ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     p.sheet(unit_, 3);
@@ -535,7 +535,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         else p.sign(x, y, "no tanks", 13, kFaint);
         y += 19 * s;
         auto scale = [&](const char* name, float v, bool bad) { p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : alpha(kInk, 0.75f)), y += 16 * s; };
-        scale("Cohesion", sound / n, sound / n < 0.55f), scale("Supply", supply / n, supply / n < 0.4f), scale("Rested", rest / n, rest / n < 0.35f);
+        scale("Cohesion", sound / n, sound / n < 0.55f), scale("Food, fodder", food / n, food / n < 0.4f), scale("Shells", ammo / n, ammo / n < 0.4f), scale("Fuel", fuel / n, fuel / n < 0.3f), scale("Rested", rest / n, rest / n < 0.35f);
         if (one) scale("Dug in", float(one->dug) / 1000, false);
         y += 4 * s;
     }
@@ -772,7 +772,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
     }
     y += 18 * s;
     std::vector<int> worst;
-    for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.nation == g.nation && !u.gone_() && u.state != State::Mobilising && (u.supply < 300 || u.cohesion < 380 || u.cut >= 12)) worst.push_back(int(i));
+    for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.nation == g.nation && !u.gone_() && u.state != State::Mobilising && (c.stores(u) < 300 || u.cohesion < 380 || u.cut >= 12)) worst.push_back(int(i));
     std::stable_sort(worst.begin(), worst.end(), [&](int k, int m) { return c.units[size_t(k)].cohesion < c.units[size_t(m)].cohesion; });
     if (!worst.empty() && y < y0 + h - 100 * s) {
         p.sign(mid, y, "In need", 13, kFaint), y += 17 * s;
@@ -780,7 +780,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
             const Unit& u = c.units[size_t(worst[k])];
             const Rect line{mid - 6 * s, y - 13 * s, e + 6 * s, y + 5 * s};
             if (line.has(mx_, my_)) p.t.box(line.x0, line.y0, line.x1, line.y1, alpha(kInk, 0.07f));
-            p.sign(mid, y, u.name, 13), p.type(e, y, u.cut >= 12 ? "cut off" : u.supply < 300 ? "no supply" : "worn out", 12.5f, kRed, Right);
+            p.sign(mid, y, u.name, 13), p.type(e, y, u.cut >= 12 ? "cut off" : c.stores(u) < 300 ? (u.supply < 300 ? "no food" : u.ammo < 300 ? "no shells" : "no fuel") : "worn out", 12.5f, kRed, Right);
             hots_.push_back({line, [this, &g, i = worst[k]] { const Unit& q = g.war->units[size_t(i)]; g.formations = {i}, morning_ = false; if (q.cell >= 0) g.lookAt(g.war->ground->mapX(q.cell), g.war->ground->mapY(q.cell), 250e3); }, {}, say("need:%zu", k + 1)});
             y += 18 * s;
         }

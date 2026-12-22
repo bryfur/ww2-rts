@@ -116,9 +116,10 @@ int main(int, char** argv) {
         auto medium = [&](const Economy& e) { return at(e, "1940-04", "held.pz3") + at(e, "1940-04", "held.pz4") + at(e, "1940-04", "held.pz38t"); };
         const double more = medium(b) - medium(a);
         check(more > 200, say("medium tanks in May 1940: %.0f more than %.0f", more, medium(a)));
-        const double shells = total(a, "1939-09", "1940-04", "ammo") - total(b, "1939-09", "1940-04", "ammo"), planes = total(a, "1939-09", "1940-04", "aircraft") - total(b, "1939-09", "1940-04", "aircraft");
-        check(shells > 0 && planes > 20, say("paid with %.0f kt of ammunition and %.0f aircraft", shells, planes));
-        std::printf("More tanks from September 1939: %.0f medium tanks instead of %.0f at the end of April 1940, for %.0f kt of ammunition and %.0f aircraft.\n", medium(b), medium(a), shells, planes);
+        auto paid = [&](const char* what) { return total(a, "1939-09", "1940-04", what) - total(b, "1939-09", "1940-04", what); };
+        const double rifles = paid("kind.rifle"), guns = paid("kind.field_gun") + paid("kind.at_gun") + paid("kind.heavy_howitzer"), shells = paid("ammo");
+        check(rifles > 30000 && guns > 100 && shells > 0, say("paid with %.0f rifles, %.0f guns and %.0f kt of ammunition", rifles, guns, shells));
+        std::printf("More tanks from September 1939: %.0f medium tanks instead of %.0f at the end of April 1940, for %.0f rifles, %.0f guns and %.0f kt of ammunition.\n", medium(b), medium(a), rifles, guns, shells);
     }
 
     // Every kind of decision does something, and costs something else. One change held from a date, two figures.
@@ -147,6 +148,70 @@ int main(int, char** argv) {
         if (t.worse) check((pb - pa) * t.worse > 0, std::string(t.what) + " should cost " + t.price + say(": %.2f, was %.2f", pb, pa));
         std::printf("%-38s %s %.2f (was %.2f), %s %.2f (was %.2f)\n", t.what, t.gain, gb, ga, t.price, pb, pa);
     }
+    // ---- The decisions of docs/design.md, section 8 ---------------------------------------------------------------
+    // Held from the first day to the end of 1944. What counts in the end: the field army and the air force averaged over
+    // the war, U-boats, and how people live.
+    struct Score { double army, air, tanks, planes, ammo, boats, life; };
+    const int late = dayOf({1945, 1, 1});
+    auto score = [&](const Keys& c1) {
+        const Economy e = c1.empty() ? run(f, late) : with(f, c1, late);
+        auto mean = [&](const char* id) { return total(e, "1939-09", "1944-12", id) / 64; };
+        return Score{mean("power"), mean("airpower"), mean("tanks"), mean("aircraft"), mean("ammo"), mean("kind.submarine"), mean("comfort")};
+    };
+    const Score was = score({});
+    struct Extreme { const char* what; Keys change; double army; };     // army: at most this part of history's; 0: something else is lost
+    const Extreme extremes[] = {
+        // manpower
+        {"nobody called up", {{"callup.army", 0}, {"callup.air", 0}, {"callup.navy", 0}}, .6},
+        {"everybody called up", {{"callup.army", 250000}, {"protect", 0}}, .6},
+        {"skilled men taken like any other", {{"protect", 0}}, .85},
+        {"no women or men moved to the works", {{"comb", 0}}, .98},
+        // steel and floor
+        {"nothing for civilians", {{"steel.civil", 0}, {"floor.civil", 0}, {"fuel.petrol.civil", 0}, {"fuel.diesel.civil", 0}, {"rail.food", 0}}, .5},
+        {"no civilian works", {{"floor.civil", 0}}, .97},
+        {"tanks alone", {{"steel.tanks", 5000}, {"floor.tanks", 5000}}, .65},
+        {"aircraft alone", {{"steel.planes", 1000}, {"floor.planes", 5000}}, .75},
+        {"ships alone", {{"steel.ships", 5000}, {"floor.ships", 5000}}, .6},
+        {"neither guns nor tanks", {{"steel.guns", 0}, {"floor.guns", 0}, {"steel.tanks", 0}, {"floor.tanks", 0}}, .8},
+        {"no exports", {{"steel.export", 0}}, .97}, {"no building", {{"steel.building", 0}}, .95}, {"no locomotives or wagons", {{"steel.rail", 0}, {"floor.rail", 0}}, .95},
+        // fuel, ammunition, railway, divisions
+        {"no fuel for civilians", {{"fuel.petrol.civil", 0}, {"fuel.diesel.civil", 0}}, .85},
+        {"flak shells alone", {{"shells.flak", 10000}}, .9}, {"no flak shells or bombs", {{"shells.flak", 0}, {"shells.bombs", 0}}, .99},
+        {"army trains last", {{"rail.army", 0}}, .98},
+        {"twenty Panzer divisions every month", {{"raise.panzer41", 20}}, .65}, {"divisions sent half trained", {{"raise.infantry", 6}, {"half", 1}}, .95},
+        {"six divisions more every month", {{"raise.infantry", 6}}, .97},
+        {"no aviation spirit", {{"avgas", 0}}, 0},
+    };
+    for (auto& x : extremes) {
+        const Score q = score(x.change);
+        std::printf("%-40s army %3.0f (%3.0f)  air %4.0f (%4.0f)  life %3.0f (%3.0f)\n", x.what, q.army, was.army, q.air, was.air, q.life, was.life);
+        if (x.army > 0) check(q.army <= was.army * x.army, std::string(x.what) + say(": the army is worth %.0f divisions, %.0f in history", q.army, was.army));
+        else check(q.air < was.air * .5, std::string(x.what) + " grounds the air force");
+    }
+    // Quite different plans hold together, each is best at what it is for, and none is better than another in everything.
+    struct Sensible { const char* what; Keys change; double Score::* aim; double least; };
+    const Sensible plans[] = {
+        {"as history went", {}, nullptr, 0},
+        {"tanks", {{"floor.tanks", 200}, {"steel.tanks", 70}}, &Score::tanks, 1.8},
+        {"aircraft", {{"floor.planes", 420}, {"steel.planes", 40}, {"avgas", 480}}, &Score::planes, 1.4},
+        {"U-boats", {{"floor.ships", 300}, {"steel.ships", 200}}, &Score::boats, 1.8},
+        {"guns and shells", {{"floor.guns", 110}, {"steel.guns", 45}, {"floor.ammo", 420}, {"steel.ammo", 300}}, &Score::ammo, 1.08},
+        {"a calm home", {{"floor.civil", 600}, {"steel.civil", 350}, {"fuel.petrol.civil", 350}}, &Score::life, 1.05},
+    };
+    std::vector<Score> got;
+    for (auto& x : plans) {
+        const Score q = score(x.change);
+        got.push_back(q);
+        std::printf("%-20s army %3.0f  air %4.0f  tanks %4.0f  aircraft %4.0f  ammunition %3.0f  U-boats %4.1f  life %3.0f\n", x.what, q.army, q.air, q.tanks, q.planes, q.ammo, q.boats, q.life);
+        check(q.army > was.army * .9 && q.air > was.air * .9 && q.life > was.life * .93, std::string("a sensible plan holds together: ") + x.what);
+        if (x.aim) check(q.*x.aim > was.*x.aim * x.least, std::string("the plan reaches its aim: ") + x.what);
+    }
+    for (size_t i = 0; i < got.size(); ++i) for (size_t k = 0; k < got.size(); ++k) if (i != k) {
+        bool all = true;
+        for (auto m : {&Score::army, &Score::air, &Score::tanks, &Score::planes, &Score::ammo, &Score::boats, &Score::life}) all &= got[i].*m >= got[k].*m;
+        check(!all, std::string(plans[i].what) + " beats " + plans[k].what + " in everything");
+    }
+
     // Shares between fronts, classes of shell and missions of the air force show in what is delivered.
     {
         auto sent = [&](const Keys& c1, auto&& read) {
@@ -215,6 +280,67 @@ int main(int, char** argv) {
         e.policy.disband[type] = 5;
         for (int i = 0; i < 31; ++i) e.day(none);
         check(e.trained() > men + 30000, "disbanding gives soldiers back");
+    }
+
+    // Saved and loaded in the middle of the war it goes on as if nothing had happened, and a damaged file is refused.
+    {
+        Economy e = run(f, 700), l;
+        const auto bytes = e.save();
+        check(l.load(bytes, f.data) && l.hash() == e.hash() && l.months().size() == e.months().size(), "an economy survives saving");
+        Demand d;
+        d.front[East].fuel[1] = 5000000, d.front[East].shells[HeavyGun] = 400000, d.front[East].want[Truck] = 90000, d.front[East].men = 3000;
+        for (int i = 0; i < 90; ++i) e.day(d), l.day(d);
+        check(l.hash() == e.hash() && l.months().back().power == e.months().back().power, "and goes on the same");
+        auto cut = bytes;
+        cut.resize(cut.size() / 2);
+        check(!l.load(cut, f.data) && l.hash() == e.hash(), "half a file is refused and changes nothing");
+        // The hash sees what a day changes: a region held, a decision, a shop bombed.
+        Economy a = e, b = e, c1 = e;
+        a.hold(0, 500), set(b.policy, D, "release", 77), c1.bomb(RailShop, 100);
+        check(a.hash() != e.hash() && b.hash() != e.hash() && c1.hash() != e.hash(), "the hash covers the whole state");
+    }
+    // Orders out of bounds, bad dates, idle shops, slow floors.
+    {
+        Policy p = f.start;
+        set(p, D, "petrol", 3000), set(p, D, "callup.army", -5), set(p, D, "steel.export", -900);
+        check(p.petrol == 1000 && p.callup[Army] == 0 && p.steel[ForExport] == 0, "decisions are brought into bounds");
+        int day = 0;
+        check(!readDate("1944-08-9", day) && !readDate("1945-02-31", day) && !readDate("1945-13", day) && readDate("1944-02-29", day), "dates are read strictly");
+        Keys none;
+        for (auto& x : D.designs) if (x.shop == TankShop) none.push_back({"mix." + x.id, 0});
+        check(at(with(f, none, dayOf({1941, 1, 1})), "1940-12", "tanks") == 0, "tank works without a model build nothing");
+        const Economy moved = with(f, {{"floor.tanks", 5000}}, dayOf({1940, 9, 1}), dayOf({1939, 11, 1}));
+        const auto& m = moved.months();
+        check(m[5].floor[TankShop] < m[2].floor[TankShop] + 1000 && m[6].floor[TankShop] > m[5].floor[TankShop] + 3000, "floor moved in November works from March");
+        int64_t all = 0;
+        for (int64_t x : m[11].floor) all += x;
+        check(m[11].floor[TankShop] < all / 4, "tank works are not made out of nothing in a year");
+    }
+    // At the start there is an army, and there are stocks.
+    {
+        Economy e;
+        e.policy = f.start, e.begin(f.data);
+        const Month m = e.now();
+        check(m.divisions > 90 && m.stock[Petrol] > 100000000 && m.service[Army] > 3000000 && m.power > 50 && m.held[D.design("pz2")] > 1000000, "the books of the first morning show what is there");
+        for (auto& l : e.report(m)) check(!l.empty(), "a report on the first morning");
+    }
+    // Nobody under seventeen is called up, whatever is asked for.
+    {
+        Economy e = with(f, {{"youngest", 1930}, {"callup.army", 400000}}, dayOf({1941, 1, 1}));
+        check(e.civilians(1924) > 0 && e.civilians(1924) == run(f, 1).civilians(1924), "nobody is called up before he is seventeen");
+    }
+    // The murder of the Jews of Europe and the other crimes are told, dated, with their source, and are nobody's order.
+    {
+        std::string all;
+        for (auto& m : base.months()) for (auto& l : base.report(m)) all += l + "\n";
+        for (const char* w : {"Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "Einsatzgruppen", "Selbstschutz", "Piaśnica", "Przemyśl", "Kocborowo", "Owińska", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
+        // They began with the war: every month of its first autumn says so.
+        for (int m = 0; m < 3; ++m) {
+            std::string month;
+            for (auto& l : base.report(base.months()[size_t(m)])) month += l;
+            check(month.find("murder") != std::string::npos || month.find("shoot") != std::string::npos, "the killings of " + monthName(m) + " are in its report");
+        }
+        for (auto& k : list(f.start, D)) for (const char* w : {"jew", "camp", "deport", "ghetto", "hunger", "plunder"}) check(k.first.find(w) == std::string::npos, "no such decision: " + k.first);
     }
 
     // The other powers.

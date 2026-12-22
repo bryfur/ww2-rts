@@ -119,6 +119,7 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 }
 
 void Theatre::update(View& v, Game& g) {
+    g.war = war_.get();
     if (!war_) return;
     // Catch up with the clock: at once when far behind (a screenshot, a long jump), a slice of a frame at a time otherwise.
     int due = int(g.minutes() / 60);
@@ -492,7 +493,7 @@ void Theatre::counters(View& v, Game& g) {
             if (moving) { float ax, ay, bx, by; if (project(v, gr.mapX(from), gr.mapY(from), ax, ay) && project(v, gr.mapX(to), gr.mapY(to), bx, by)) hx = std::atan2(by - ay, bx - ax); }
             const bool big = at.told ? !k.brigade : t.men >= 9000 || t.name.find("ivision") != std::string::npos;
             s.piece.look = kindOf(size_t(s.key)) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(at.vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!c.war(u.nation)) << 21 | uint32_t(std::min<size_t>(2, s.units.size() - 1)) << 24;
-            s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(u.supply) / 1000, s.piece.heading = hx;
+            s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(c.stores(u)) / 1000, s.piece.heading = hx;
             s.piece.size = 25 * S * (0.72f + 0.28f * (1 - ramp(220e3f, 480e3f, dist)));
             if (dist < 380e3f || !c.war(u.nation)) s.label = shortName(at.told ? k.name : u.name);
             if (!c.war(u.nation)) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
@@ -530,7 +531,7 @@ void Theatre::counters(View& v, Game& g) {
                 const Unit& u = c.units[size_t(i)];
                 double m = place[size_t(i)].told ? place[size_t(i)].size * 28 : std::max(1.0f, c.power(u, false));
                 s.x += place[size_t(i)].x * m, s.y += place[size_t(i)].y * m, w += m;
-                men += float(u.men), start += float(u.start), sup += float(u.supply) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(size_t(i))], vague += place[size_t(i)].vague;
+                men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(size_t(i))], vague += place[size_t(i)].vague;
             }
             s.x /= w, s.y /= w;
             // On its strongest division's ground rather than in the empty middle.

@@ -58,6 +58,13 @@ void Campaign::air() {
             if (lost) { nations[w.nation].planesLost += w.planes / 5; w.planes = int16_t(w.planes * 4 / 5); }
             w.cell = to;
         }
+        // The shares of the economy's sheet: against the plan of the first day, so that history's own shares change nothing.
+        float weight[2] = {1, 1};
+        if (home && w.nation == home.nation) {
+            const auto front = frontOf(w.cell);
+            auto part = [&](const nation::Policy& p, nation::Mission m2) { return float(p.air[front][m2] + 1) / float(p.air[front][nation::Support] + p.air[front][nation::Interdiction] + 2); };
+            weight[0] = part(home.economy.policy, nation::Support) / part(home.files->start, nation::Support), weight[1] = part(home.economy.policy, nation::Interdiction) / part(home.files->start, nation::Interdiction);
+        }
         float best = 0;
         for (int z = 0; z < n; ++z) {
             float d = float(g.metres(w.cell, centre(z))) / 1000;
@@ -67,13 +74,20 @@ void Campaign::air() {
             if (w.role == Role::Fighter) v = b + 0.5f * m + 0.4f * bombers[size_t(z * kSides + s)], what = Sortie::Superiority, v /= 1 + fighters[size_t(z * kSides + s)] / 60;
             else if (w.role == Role::Recon) v = 5 + b + m, what = Sortie::Scout, v /= 1 + scouts[size_t(z * kSides + s)] / 25;
             else {
-                float close = b * (w.role == Role::Dive ? 1.5f : 0.7f), deep = m * (w.role == Role::Dive ? 0.5f : 0.9f);
+                float close = b * (w.role == Role::Dive ? 1.5f : 0.7f) * weight[0], deep = m * (w.role == Role::Dive ? 0.5f : 0.9f) * weight[1];
                 v = std::max(close, deep), what = close >= deep ? Sortie::Support : Sortie::Interdiction;
                 v /= 1 + bombers[size_t(z * kSides + s)] / 150;
             }
             v *= 1 - 0.4f * d / float(w.reach + 64);
             v *= 0.85f + 0.3f * unit(int(i), 20, z);
             if (v > best + 0.5f) best = v, w.zone = int16_t(z), w.sortie = what;
+        }
+        if (w.zone >= 0 && home && w.nation == home.nation) {   // without spirit on its field a group stays there
+            auto& d = home.depot[frontOf(w.cell)];
+            const int64_t need = w.planes * home.files->data->get("avgas_per_sortie");
+            if (d.avgas < need) w.zone = -1;
+            else d.avgas -= need;
+            d.usedAvgas += need;
         }
         if (w.zone < 0) { w.sortie = Sortie::Rest; continue; }
         float f = float(w.planes) * float(w.quality) / 100;

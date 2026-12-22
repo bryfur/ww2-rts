@@ -366,6 +366,12 @@ int main(int argc, char** argv) {
         printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d (%s, day %d); towns taken for good:", m.bzura, m.radom, m.crowd, c.place(m.crowdCell).c_str(), day(m.crowdHour));
         for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)", kTowns[i].name, day(m.town[i]), kTowns[i].day);
         puts("");
+        if (c.home) for (auto& q : c.home.economy.months()) {   // what the front and the works told each other
+            auto kt = [](const int64_t* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return double(s) / 1e6; };
+            printf("month %2d: shells asked %5.1f sent %5.1f made %5.1f kt; petrol and diesel asked %5.0f sent %5.0f, left %4.0f %4.0f; spirit asked %4.0f sent %4.0f; %6lld dead, %6lld hurt, %6lld replaced; %d divisions, %d forming; men %d weapons %d supplied %d, worth %d\n", q.month, kt(q.shellsAsked, nation::kShells), kt(q.fired, nation::kShells), kt(q.shells, nation::kShells),
+                   double(q.fuelAsked[1][0] + q.fuelAsked[2][0]) / 1e6, double(q.fuel[1][0] + q.fuel[2][0]) / 1e6, double(q.stock[nation::Petrol]) / 1e6, double(q.stock[nation::Diesel]) / 1e6, double(q.fuelAsked[0][1]) / 1e6, double(q.fuel[0][1]) / 1e6,
+                   (long long)q.dead, (long long)q.hurt, (long long)q.replaced, q.divisions, q.forming, q.manned, q.armed, q.supplied, q.power);
+        }
         if (!save.empty()) {
             savefile::File f;
             f.head.minutes = c.hour * 60, f.head.line = dateOf(c.hour / 24), f.parts.push_back({"theatre", c.save()});

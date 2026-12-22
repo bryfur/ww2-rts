@@ -104,7 +104,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         bool moving;
         const float d0 = std::max(d - reach, std::min(d, hypotf(hypotf(float(m.ox + o.x0 + o.ox0 - m.ex), float(m.oy + o.y0 + o.oy0 - m.ey)), pz)));
         float size = drawnSize(d0);
-        Field::at(t, k, m.f, size, x, y, yaw, moving), size = Field::drawnAs(cast, size);
+        Field::at(t, k, m.f, size, x, y, yaw, moving), size = Field::drawnAs(t, k, m.f, size);
         const bool still = !moving;
         if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
         if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
@@ -236,7 +236,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
                 field.land.settle(u, w, o.kind == Fallen::Man ? 0.5f : o.kind == Fallen::Beast ? 0.9f : 2.2f, false);
                 o.x = u - o.ox, o.y = w - o.oy, o.settled = true, o.placed = -100;
             }
-            const float size = field.drawnAs(o, drawnSize(d));
+            const float size = Field::drawnAs(o, drawnSize(d));
             field.lies(o, size, x, y);
             f.x = float(m.ox + x - m.ex), f.y = float(m.oy + y - m.ey);
             if (frame_ - o.placed > 20) {

@@ -251,7 +251,7 @@ int App::play() {                                       // sixty frames to the s
     };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
-        game_.pace.snap(dist);
+        game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
         for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled()); ++i) frame(false);
     };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };

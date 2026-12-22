@@ -59,6 +59,16 @@ public:
                 std::replace(who.begin(), who.end(), '_', ' ');
                 size_t i = 0;
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
+                if (g.now() && (who == "attack" || who == "tanks")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country
+                    int best = -1;
+                    for (size_t k = 0; k < g.now()->companies.size(); ++k) {
+                        const auto &c = g.now()->companies[k], &b = g.before()->companies[k];
+                        const bool tanks = sim::types[c.type].vehicles[0].vehicle >= 0;
+                        if (c.gone() || c.order != sim::Order::Assault || tanks != (who == "tanks") || std::abs(c.x - b.x) + std::abs(c.y - b.y) < 100 || g.now()->ground.coverAt(c.x / 10, c.y / 10) != sim::Open) continue;
+                        if (c.suppression > best) best = c.suppression, i = k;
+                    }
+                    if (best >= 0) printf("%s, %02d:%02d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60);
+                }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                 auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));

@@ -344,6 +344,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             o.clip0 = a.form != Column ? uint8_t(posture(it, a, h)) : seat, o.clip1 = b.form != Column ? uint8_t(posture(it, b, h)) : seat;
             if (riding && it.role != Item::Prisoner && it.role != Item::Guard && it.role != Item::Crewman && (it.seat != kClips || cycle)) o.clipMove = seat;
             else o.clipMove = it.role == Item::Prisoner ? Captive : it.role == Item::Guard ? Advance : riding && it.role != Item::Crewman ? March : b.fleeing || (b.assault && b.suppression > 60) || far > 100 ? Run : b.assault || b.alert ? Advance : March;
+            if (o.timing == Body::Bounds && it.role != Item::Crew) o.clip0 = o.clip1 = uint8_t(b.suppression > 640 ? Hug : chance(h) < 0.6f ? Prone : Kneel);       // who is not running lies down and fires
         } else if (animal) o.clip0 = o.clip1 = HorseStand, o.clipMove = far < 110 ? HorseWalk : far < 290 ? HorseTrot : HorseGallop;
         else o.clip0 = o.clip1 = o.clipMove = Still;
         if (it.host >= 0 && (it.hosted >> a.form & 1) && (it.hosted >> b.form & 1)) o.host = it.host;
@@ -357,9 +358,20 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
     return t.bodies;
 }
 
+float Field::drawnAs(const Track& t, size_t item, float f, float size) {
+    if (t.cast->travel == Travel::Rail) return std::min(size, kCoupled);
+    if (size <= kClose) return size;
+    auto room = [&](Form form) {
+        const Item* it = &t.cast->items[item];
+        for (int k = 0; k < 3 && it->host >= 0 && (it->hosted >> form & 1); ++k) it = &t.cast->items[size_t(it->host)];      // as large as what it sits on
+        return form == Line && (it->role == Item::Rifleman || it->role == Item::Leader || it->role == Item::Crew || it->role == Item::Weapon || it->role == Item::Fighting) ? 1.0f : 0.0f;
+    };
+    const float a = room(t.s[1].form), b = room(t.s[2].form), k = a + (b - a) * f * f * (3 - 2 * f);
+    return kClose + (size - kClose) * k;
+}
 void Field::at(const Track& t, size_t item, float f, float size, float& x, float& y, float& h, bool& moving) {
     const Body& b = t.bodies[item];
-    size = drawnAs(*t.cast, size);
+    size = drawnAs(t, item, f, size);
     const float u = std::clamp((f - b.t0) / b.dt, 0.0f, 1.0f);
     const float bx = b.x0 + (b.x1 - b.x0) * u, by = b.y0 + (b.y1 - b.y0) * u;
     x = bx + (b.ox0 + (b.ox1 - b.ox0) * u) * size, y = by + (b.oy0 + (b.oy1 - b.oy0) * u) * size;
@@ -420,6 +432,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         o.ox = x - o.x, o.oy = y - o.y, o.settled = land.has(x, y);
         const uint32_t h = roll();
         const Item& it = cast.items[size_t(item)];
+        o.most = drawnAs(t, size_t(item), f, 5.5f);
         o.kind = kind, o.model = it.model, o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
         o.clip = kind == Fallen::Man ? uint8_t(FallBack_ + h % 3) : kind == Fallen::Beast ? uint8_t(HorseFall) : uint8_t(Still);
         o.born = float(now.tick - 1) + f, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);

@@ -89,6 +89,7 @@ struct Fallen {
     bool known;                                 // to the other side
     sim::Side side;
     int company, item;                          // item -1: from before we were watching
+    float most = 1e9f;                          // it is drawn no larger than this
     float x, y, ox, oy;                         // lies at x + ox * drawn size: beside its gun, or along its train
     float heading, aim;
     float born;                                 // minutes since midnight, 1 September
@@ -128,8 +129,11 @@ public:
     Spot middle(int company, float f) const { return middle(tracks[size_t(company)], f); }
     void lies(const Fallen& f, float size, float& x, float& y) const;
     bool shows(const Fallen& f, sim::Side to) const;            // does this side know of it?
-    static float drawnAs(const Cast& c, float size) { return c.travel == Travel::Rail ? std::min(size, 1.5f) : size; }      // wagons grow less
-    float drawnAs(const Fallen& f, float size) const { return drawnAs(*tracks[size_t(f.company)].cast, size); }
+    // Who fights in the open has room to be drawn large. On the road, at rest and among the parked trucks there is less,
+    // and wagons are coupled.
+    static constexpr float kClose = 3.2f, kCoupled = 1.5f;
+    static float drawnAs(const Track& t, size_t item, float f, float size);
+    static float drawnAs(const Fallen& f, float size) { return std::min(size, f.most); }
 
     std::vector<Track> tracks;
     std::vector<Fallen> fallen;

@@ -24,11 +24,12 @@ struct Moment {
 };
 Moment momentOf(const app::View& v, const app::Game& g);
 // Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
-inline float drawnSize(float d) { return std::clamp(std::sqrt(std::max(d, 1.0f) / 190), 1.0f, 3.2f); }
+// A man is some 23 pixels tall from 200 m, 13 from 600 and 7 from 2 km, on a screen of 1080 lines.
+inline float drawnSize(float d) { return std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f); }
 constexpr float kFigureReach = 7200;
 // Beyond this much hurry a man at an attack's pace seems to run faster than any man can, and is a counter instead. With the
 // brake on that never happens below 2.4 km, where the pace reaches twenty. [invented]
-constexpr float kTooFast = 6.4f;
+constexpr float kTooFast = 5.2f;
 // How much of a company the player sees: 0 none, 1 all of it.
 float known(const app::Game& g, int company, float f);
 

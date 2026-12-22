@@ -102,7 +102,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         auto alone = [&](int i) {
             const Seen& s = seen[size_t(i)];
             const bool sel = chosen(i), hov = g.hovered == i;
-            float alpha = sel || hov ? 1 : std::max(1 - m.people, s.vague ? ramp(450, 700, dist) : ramp(1100, 1700, dist));
+            float alpha = sel || hov ? 1 : std::max(1 - m.people, s.vague ? ramp(450, 700, dist) : ramp(1200, 1900, dist));
             Node o{i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}};
             const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];

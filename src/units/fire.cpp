@@ -40,7 +40,7 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
     if (!t.s[1].moving && !t.s[2].moving) return;
     const auto [cx, cy] = field.middle(i, m.f);
     const Vec3 mid = from(m, cx, cy, 0);
-    const float d = length(mid), share = known(g, i, m.f), size = drawnSize(d);
+    const float d = length(mid), share = known(g, i, m.f), size = std::min(drawnSize(d), Field::kClose);
     const Cast& cast = *t.cast;
     if (d > 4200 || share <= 0 || cast.travel == Travel::Rail || !m.sees(mid.x, mid.y, mid.z, 700)) return;
     const auto& bodies = field.bodies(i);
@@ -94,7 +94,7 @@ void Fire::shots(app::Game& g, Field& field, const Moment& m) {
                 const double fired = start + double(s.at);
                 const float age = float(m.reel->since(fired));  // seconds on screen
                 if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
-                const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.08f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
+                const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
                 const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.tick), uint32_t(s.chance * 1.6e7f) + s.gun);
                 if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, int(c), size_t(r.item), t.cast->items[size_t(r.item)]));
@@ -110,14 +110,15 @@ void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, fl
     const Vec3 base = from(m, s.x, s.y, 0);
     const float d = length(base);
     if (d > kFigureReach) return;
-    const float size = Field::drawnAs(*t.cast, drawnSize(d));
+    const float size = r.item >= 0 ? Field::drawnAs(t, size_t(r.item), m.f, drawnSize(d)) : 1;
     const Vec3 at = from(m, s.x + r.ox * size, s.y + r.oy * size, r.up * size);
     if (!m.sees(at.x, at.y, at.z, 600)) return;
     const float ca = std::cos(r.aim), sa = std::sin(r.aim);
     const bool small = sound::small(s.arm), burst = s.rounds > 1;
+    const float least = 1.6f * land_->frame.pixel * d;             // or nobody would see from 2 km who fires
     const float w = (s.arm == Arm::Gun105 ? 1.5f : s.arm == Arm::Gun75 ? 1.25f : s.arm == Arm::Gun75Short ? 1.1f : s.arm == Arm::Gun37 ? 0.9f : s.arm == Arm::Gun20 ? 0.55f : s.arm == Arm::Mortar ? 0.6f : 0.4f) * size;
     if (seen && small) {
-        for (int q = 0; q < std::min<int>(s.rounds, 14); ++q) if (const float a = age - 0.075f * float(q); a >= 0 && a < 0.05f) add(Flash, at, (burst ? 0.55f : 0.38f) * size * (0.8f + 0.4f * chance(hashOf(h, uint32_t(q)))), 0, 0.8f, hashOf(h, uint32_t(q)));
+        for (int q = 0; q < std::min<int>(s.rounds, 14); ++q) if (const float a = age - 0.075f * float(q); a >= 0 && a < 0.065f) add(Flash, at, std::max((burst ? 0.55f : 0.38f) * size, least * (burst ? 1.4f : 1.0f)) * (0.8f + 0.4f * chance(hashOf(h, uint32_t(q)))), 0, 0.8f, hashOf(h, uint32_t(q)));
         const float life = burst ? 1.7f : 0.9f;
         if (age < life) puff({at.x + kWind.x * age, at.y + kWind.y * age, at.z + 0.35f * age}, ((burst ? 0.32f : 0.22f) + 0.5f * age) * size, 0.77f, 0.76f, 0.72f, (burst ? 0.22f : 0.3f) * (1 - age / life), h);
     } else if (seen) {
@@ -154,7 +155,7 @@ void Fire::strike(const sound::Shot& s, const Moment& m, float since, uint32_t h
     const Vec3 e = from(m, s.tx, s.ty, 0);
     const float d = length(e);
     if (d > kReach || !m.sees(e.x, e.y, e.z, 120)) return;
-    const float size = std::min(drawnSize(d), 2.2f);
+    const float size = std::min(drawnSize(d), 3.2f);
     const bool small = sound::small(s.arm), solid = s.armour && s.arm != Arm::Gun75 && s.arm != Arm::Gun75Short && s.arm != Arm::Gun105 && s.arm != Arm::Mortar;
     if (small || solid) {
         if (d > 3500) return;
@@ -210,7 +211,7 @@ void Fire::raids(Field& field, const Moment& m) {
             const Vec3 e = from(m, c.x + t.x, c.y + t.y, 0);
             const float d = length(e);
             if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
-            const float s = std::min(drawnSize(d), 2.2f);
+            const float s = std::min(drawnSize(d), 2.6f);
             blast(e, age, 2.7f * s, 1.6f, h);
             for (uint32_t q = 0; q < 4; ++q) {
                 const float a = 6.28f * chance(hashOf(h, q)), w = 14 + 16 * chance(hashOf(h, q, 1)), late = age - 0.08f * float(q + 1);
@@ -304,7 +305,7 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
         const float old = minute - o.born, age = m.since(double(o.born)), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
         if (old > burns) continue;
         float x, y;
-        const float s = field.drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
+        const float s = Field::drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
         field.lies(o, s, x, y);
         Vec3 e = from(m, x, y, 0);
         const float d = length(e);

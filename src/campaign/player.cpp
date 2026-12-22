@@ -176,7 +176,7 @@ Reply Campaign::direct(int h, const Directive& d) {
 
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
-    q.orderIn = -1, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
+    q.orderIn = -1, q.runs = true, q.running = q.order, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
     if (q.stance == Stance::Attack) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
         if (q.order.objective >= 0) q.legs.push_back({place(q.order.objective), q.order.objective, -1});
@@ -188,7 +188,7 @@ void Campaign::releaseHq(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
-    q.held = q.asks = false, q.orderIn = -1, q.order = {}, q.chosen = {}, q.until = hour;
+    q.held = q.asks = q.runs = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
     for (Unit& u : units) if (!u.held && (u.told || u.nextTold)) {
         bool under = false, led = false;

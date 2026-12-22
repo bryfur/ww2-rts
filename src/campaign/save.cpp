@@ -114,7 +114,8 @@ template <class A> void Campaign::visit(A& a) {
         auto option = [&](Hq::Option& o) { a.text(o.name), all(o.plan, o.objective, o.score, o.chance, o.days), a.list(o.arrows, [&](Hq::Arrow& w) { all(w.hq, w.from, w.to); }); };
         a.list(h.legs, leg), a.list(h.options, option), option(h.chosen);
         all(h.held, h.asks, h.orderIn, h.chosenUntil, h.ownStance), a.list(h.ownLegs, leg);
-        all(h.order.stance, h.order.objective), cells(h.order.axis), cells(h.order.line), cells(h.order.left), cells(h.order.right);
+        all(h.runs);
+        for (Directive* d : {&h.order, &h.running}) all(d->stance, d->objective), cells(d->axis), cells(d->line), cells(d->left), cells(d->right);
     });
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
@@ -197,7 +198,8 @@ bool Campaign::sound() const {
         const Hq& h = hqs[i];
         ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans;
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
-        ok &= option(h.chosen) && cell(h.order.objective) && cells(h.order.axis) && cells(h.order.line) && cells(h.order.left) && cells(h.order.right) && h.order.stance < Stance::kStances;
+        ok &= option(h.chosen);
+        for (const Directive* d : {&h.order, &h.running}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && d->stance < Stance::kStances;
         for (auto& o : h.options) ok &= option(o);
     }
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }

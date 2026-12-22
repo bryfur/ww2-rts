@@ -148,6 +148,11 @@ int main(int, char** argv) {
                 const bool signed_ = h >= 0 && bool(s.direct(h, o));
                 int guards = 0, divisions = 0;
                 for (int k = 0; k < 72; ++k) { s.step(); divisions = 0; for (auto& u : s.units) if (u.nation == him && u.told) (s.types[size_t(u.type)].local ? guards : divisions) += 1; }
+                const std::vector<int> mine = [&] { std::vector<int> v; for (size_t k = 0; k < s.units.size(); ++k) if (!s.units[k].gone_()) for (int q = s.units[k].hq; q >= 0; q = s.hqs[size_t(q)].parent) if (q == h) { v.push_back(int(k)); break; } return v; }();
+                for (int k = 0; k < 24 * 20; ++k) s.step();
+                int gone = 0;
+                for (int k : mine) if (!s.units[size_t(k)].gone_()) { bool in = false; for (int q = s.units[size_t(k)].hq; q >= 0; q = s.hqs[size_t(q)].parent) in |= q == h; gone += !in; }
+                check(mine.size() > 5 && !gone, "in twenty days nobody takes a division from the army he leads: taken", gone);
                 check(signed_ && divisions > 3 && !guards, "3rd Army sent to Warsaw: its divisions go by his order, the frontier guards not: guards", guards);
             }
             int said = 0, silent = 0;

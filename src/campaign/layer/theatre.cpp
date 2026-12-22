@@ -187,7 +187,7 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
     if (battle) {
         const savefile::Part* name = f.find("place");
-        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles;
+        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles, stage_.dress(g.stands[0], tie_, *war_);
     } else if (f.find("eve") && g.world) g.startMokra(*g.world);
     return true;
 }
@@ -209,7 +209,7 @@ void Theatre::battles(View& v, Game& g) {
     };
     if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
         if (c.hour < 5) return;
-        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), tied_ = g.battles, shot_ = g.now()->tick;
+        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), deploy::recognise(tie_, c, unfold_, *g.now()), stage_.dress(g.stands[0], tie_, c), tied_ = g.battles, shot_ = g.now()->tick;
         g.report("battle " + g.place + " joined");
     }
     if (g.now()) {
@@ -230,6 +230,7 @@ void Theatre::battles(View& v, Game& g) {
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;
             g.enter(std::move(f.battle), f.scene, c.place(k.cell)), tied_ = g.battles;
+            stage_.dress(g.stands[0], tie_, c);
             g.report("battle " + g.place + ": " + std::to_string(g.now()->companies.size()) + " companies");
             return;
         }

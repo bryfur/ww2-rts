@@ -57,6 +57,20 @@ K = lambda t: math.cos(TAU * t)
 
 
 # ---- Feet ----
+def rolled(pitch):
+    """How far the sole under the ankle has moved ahead and up when the heel rises by so many degrees: the foot rolls from the ball on to the
+    toes without sliding (there is no bone for the toes, so the boot stays stiff)."""
+    x, z, n = 0.0, 0.0, 30
+    if pitch <= 0:
+        return 0.0, 0.0
+    for i in range(n):
+        a = math.radians(pitch) * (i + 0.5) / n
+        q = BALL + (TOE - 0.008 - BALL) * min(1.0, a / math.radians(40))
+        d = math.radians(pitch) / n
+        x, z = x + q * math.sin(a) * d, z + q * math.cos(a) * d
+    return x, z
+
+
 def plant(p, s, x, y, pitch=0.0, yaw=None, on='flat', z=0.0, roll=0.0):
     """Puts a foot down: `x`, `y` is where the sole under the ankle would be if the foot were flat; it is turned about the heel or the ball."""
     yaw = (10 if s == 0 else -10) if yaw is None else yaw
@@ -64,6 +78,9 @@ def plant(p, s, x, y, pitch=0.0, yaw=None, on='flat', z=0.0, roll=0.0):
     c = V(x, y, z) + rot(yaw) @ q
     p.footr[s] = V(yaw, pitch, roll)
     p.foot[s] = c - rot(yaw, pitch, roll) @ q
+    if on == 'ball' and pitch > 0:
+        dx, dz = rolled(pitch)
+        p.foot[s] = V(x, y, z) + rot(yaw) @ V(dx, 0, 0) + V(0, 0, dz)
 
 
 def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=0.55):
@@ -76,7 +93,9 @@ def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=
         elif k < rise:
             pitch, q = 0.0, 0.0
         else:
-            pitch, q = push * ((k - rise) / (1 - rise)) ** 1.6, BALL
+            pitch = push * ((k - rise) / (1 - rise)) ** 1.6
+            dx, dz = rolled(pitch)
+            return x + dx, dz, pitch
         a = math.radians(pitch)
         return x + q - q * math.cos(a), q * math.sin(a), pitch
     if t < duty:
@@ -88,7 +107,8 @@ def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=
     h = lambda a, b, va, vb, w: (2 * w**3 - 3 * w**2 + 1) * a + (w**3 - 2 * w**2 + w) * va + (3 * w**2 - 2 * w**3) * b + (w**3 - w**2) * vb
     z = z0 + (z1 - z0) * float(smooth(0, 1, w)) + lift * math.sin(math.pi * min(1, w * 1.15)) ** 1.0 * (1 - 0.35 * w)
     pitch = p0 * (1 - float(smooth(0.05, 0.75, w))) + p1 * float(smooth(0.25, 1.0, w)) + 12 * math.sin(math.pi * w) * (1 - w)
-    return h(x0, x1, v0, v1, w), max(z, 0.0), pitch
+    toe = (TOE - 0.02) * math.sin(math.radians(max(0.0, pitch)))        # the toes clear the ground by two fingers
+    return h(x0, x1, v0, v1, w), max(z, toe + 0.018 * math.sin(math.pi * w)), pitch
 
 
 def gait(poses, metres, duty, ahead, apart=0.085, crouch=0.0, slack=0.996, yaws=6, chest=6, sway=0.016, tip=2.5, lean=4, hop=None, **foot):

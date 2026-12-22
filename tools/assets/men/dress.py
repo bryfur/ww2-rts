@@ -201,9 +201,9 @@ def armed(name, d, rifle, lmg, sets, gunner, bare_sets=None, hats=None):
 LOOKS = {}
 armed('German', GERMAN, 'Kar98k', 'MG34', [G_FIGHT, belt_kit + (mess,), G_FIGHT, G_MARCH], G_GUNNER, [(three, bread, bottle, tin), (three, bread, bottle, tin, ystraps), (three, tin)])
 armed('Polish', POLISH, 'Kb29', 'Wz28', [P_FIGHT, P_MARCH, P_FIGHT + (bottle,)], P_GUNNER, [(three, bread, gas_bag(98)), (three, gas_bag(98))])
-armed('Uhlan', UHLAN, 'Kb29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
+armed('Uhlan', UHLAN, 'Kbk29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
 armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP])
-armed('SovietRider', S_RIDER, 'MosinCarbine', 'DP', [(twin, webbing(-1), bandolier(1)), (twin, webbing(-1), bandolier(1))], (tools, webbing(-1), s_pans), None, [None, S_CAP])
+armed('SovietRider', S_RIDER, 'Mosin', 'DP', [(twin, webbing(-1), bandolier(1)), (twin, webbing(-1), bandolier(1))], (tools, webbing(-1), s_pans), None, [None, S_CAP])
 armed('French', FRENCH, 'Mas36', 'Fm2429', [F_KIT, F_KIT], F_KIT[1:])
 armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_KIT], B_KIT)
 armed('Slovak', SLOVAK, 'Kar98k', 'Wz28', [P_FIGHT, P_MARCH], P_GUNNER)

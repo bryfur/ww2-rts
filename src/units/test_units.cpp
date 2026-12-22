@@ -205,7 +205,9 @@ int main() {
             for (auto& q : b.bursts) fell += q.shooter >= 0 && q.when >= before.seconds();
             for (auto& r : one.volleys.back().shots) if (r.s.mark) {
                 ++seen;
-                if (physics::cellOf(one.ox + double(r.s.tx), false) != r.s.mark.cx || physics::cellOf(one.oy + double(r.s.ty), true) != r.s.mark.cy) fail("a shell goes elsewhere than the battle says, minute " + std::to_string(b.tick));
+                // To a centimetre: a place a tenth of a millimetre before the edge of its cell is the edge itself once it is a float.
+                auto in = [](double v, bool north, int32_t cell) { return physics::cellOf(v - 0.01, north) == cell || physics::cellOf(v + 0.01, north) == cell; };
+                if (!in(one.ox + double(r.s.tx), false, r.s.mark.cx) || !in(one.oy + double(r.s.ty), true, r.s.mark.cy)) fail("a shell goes elsewhere than the battle says, minute " + std::to_string(b.tick));
             }
             if (fell != seen) fail("shells fired and shells that fall are not the same number, minute " + std::to_string(b.tick));
             shells += seen;

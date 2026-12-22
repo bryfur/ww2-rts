@@ -188,7 +188,7 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
     c.lend(now, camp);
-    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
+    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.spared &= b.by == now[i].by, b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
 }
 
 void Fights::book(Campaign& c) {

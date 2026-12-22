@@ -145,7 +145,7 @@ private:
             auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
-                if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles); }
+                if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
                 k.nation = n;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));

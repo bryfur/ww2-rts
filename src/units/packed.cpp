@@ -4,6 +4,7 @@
 #include "packed.hpp"
 #include "render/models.hpp"
 #include <cstring>
+#include <map>
 #include <sstream>
 
 namespace units {
@@ -125,6 +126,13 @@ void Figures::usePack(app::View& v) {
     }
     for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m));
     packedMuzzle = muzzle;
+    static std::map<uint32_t, std::vector<Post>> posts;
+    posts.clear();
+    crewPosts = [](Model m, uint16_t look) -> const std::vector<Post>& {
+        auto [it, fresh] = posts.try_emplace(uint32_t(m) << 16 | look);
+        if (fresh) for (auto& q : postsOf(m, look)) if (!q.seat) it->second.push_back(q);
+        return it->second;
+    };
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
 }
 

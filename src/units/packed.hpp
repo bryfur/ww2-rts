@@ -15,6 +15,8 @@ Gait gaitOf(uint16_t act, bool horse = false);
 // Where men stand and sit at a gun or vehicle, from its own origin: x ahead, y left, z up; in the order of the names (crew_1, crew_2 ... then seat_...).
 struct Post { std::string name; float x, y, z, yaw; uint16_t act; bool seat; };      // act: what he does there, 0 if it is not said
 std::vector<Post> postsOf(Model m, uint16_t look = 0);
+// Those of the crew alone, worked out once; none without a file of models. Set by packed.cpp, so that tests can do without it.
+extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
 }  // namespace units

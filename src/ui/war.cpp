@@ -123,7 +123,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     pencils_.clear(), course_ = asking_ = -1;
-    skies_ = waters_ = tonight_ = false, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    skies_ = waters_ = tonight_ = false, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = false, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;

@@ -179,6 +179,8 @@ private:
 
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
+    std::map<int, std::string> helps_;                         // [country]: who would fight for it
+    int helpsAt_ = -1;
 
     // sea.cpp: the navy: its harbours and squadrons, and their orders
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron

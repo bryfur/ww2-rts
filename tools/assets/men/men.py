@@ -29,6 +29,7 @@ def export(kind, looks, arm, bones):
         for i, build in enumerate(variants):
             full = name if i == 0 else f'{name}.{i}'
             c = scene.collection(full)
+            c['size'] = dress.SIZE.get(name, 1.0)
             for q in range(4):
                 l = scene.collection(f'{full}_{q}', c)
                 o = kit.to_blender(build(q), f'{full}.body.{q}', {'men': mat}, bones, l, game=True)

@@ -14,20 +14,20 @@
 
 namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
-float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f}, overall = 1;
+float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f, 1, 0}, overall = 1;
 uint8_t turn = 0;
-uint64_t last[4] = {};                                          // when each cue was heard, milliseconds
+uint64_t last[size_t(sound::Cue::Count)] = {};                                          // when each cue was heard, milliseconds
 }  // namespace
 
 namespace sound {
 void play(Cue c, float gain) {
     if (!playing) return;
     // One pencil stroke for a dozen companies; and the telephone does not ring for every report of a bad morning.
-    const uint64_t now = SDL_GetTicks(), apart = c == Cue::Telephone ? 40000 : 120;
+    const uint64_t now = SDL_GetTicks(), apart = c == Cue::Telephone ? 40000 : c == Cue::Typewriter ? 8000 : 120;
     if (last[size_t(c)] && now - last[size_t(c)] < apart) return;
     last[size_t(c)] = now;
-    const Kind kinds[] = {kPaper, kPencil, kStamp, kTelephone};
-    const float db[] = {-24, -28, -20, -27};
+    const Kind kinds[] = {kPaper, kPencil, kStamp, kTelephone, kTypewriter};
+    const float db[] = {-24, -28, -20, -27, -31};
     Play p;
     p.kind = kinds[size_t(c)], p.variant = ++turn, p.bus = Bus::Interface, p.placed = false, p.x = c == Cue::Telephone ? 0.35f : 0;
     p.gain = gain * 2 * std::pow(10.0f, db[size_t(c)] / 20), p.rate = c == Cue::Telephone ? 1.0f : 0.95f + 0.02f * float(turn % 6);
@@ -48,7 +48,8 @@ public:
         // WW2_HEAR=FILE.wav: what would be heard goes into a file, picture by picture, whatever the machine takes to draw them.
         // For --play and its films, which have no window.
         if (const char* f = std::getenv("WW2_HEAR")) {
-            file_ = f, bank_.make(), mixer_.master(overall);
+            if (std::getenv("WW2_VOICES")) volumes[size_t(sound::Bus::Voices)] = 1;
+            file_ = f, bank_.make(3, volumes[size_t(sound::Bus::Voices)] > 0), mixer_.master(overall);
             for (size_t b = 0; b < size_t(sound::Bus::Count); ++b) mixer_.volume(sound::Bus(b), volumes[b]);
             survey_ = std::make_unique<sound::Survey>(v.world), playing = &mixer_;
             return;
@@ -69,7 +70,7 @@ public:
         for (size_t b = 0; b < size_t(sound::Bus::Count); ++b) mixer_.volume(sound::Bus(b), volumes[b]);
         mixer_.master(overall), playing = &mixer_;
         survey_ = std::make_unique<sound::Survey>(v.world);
-        helper_ = std::thread([this] { help(); });
+        helper_ = std::thread([this, men = volumes[size_t(sound::Bus::Voices)] > 0] { help(men); });
         SDL_ResumeAudioStreamDevice(stream_);
     }
     void update(View& v, Game& g) override {
@@ -83,13 +84,13 @@ public:
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
         const auto begun = std::chrono::steady_clock::now();
         sound::Moment m;
-        m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
+        m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt, m.sky = v.terrain.fair ? nullptr : &v.terrain.sky;
         // Who is near and what he fires, as src/units draws it. Whoever it does not draw is not heard.
         for (Game::Heard& h : g.heard) for (const Stand& s : g.stands) if (s.key == h.key && s.scene.x == h.x && s.scene.y == h.y && s.now && s.before) {
             for (size_t i = 0; i < h.troops.size() && i < s.ids.size(); ++i) if (s.ids[i] >= 0) h.troops[i].id = s.ids[i] | int64_t(1) << 40;        // the same in any battle
             sound::Ground a;
             a.key = h.key, a.before = s.before.get(), a.now = s.now.get(), a.between = g.now() == a.now ? g.between() : s.between, a.x = h.x, a.y = h.y, a.fought = s.fought;
-            a.shots = &h.shots, a.from = h.from, a.until = h.until, a.raids = &h.raids, a.troops = &h.troops;
+            a.shots = &h.shots, a.from = h.from, a.until = h.until, a.raids = &h.raids, a.troops = &h.troops, a.breaks = &h.breaks;
             m.grounds.push_back(a);
             break;
         }
@@ -110,7 +111,7 @@ public:
         if (bank_.ready()) director_.update(m, mixer_);
         if (file_.empty()) return;
         const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count() * 1000;
-        spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), loops_ = std::max(loops_, director_.stats.loops), ++pictures_;
+        spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), fought_ = std::max(fought_, int(std::count_if(m.grounds.begin(), m.grounds.end(), [](const sound::Ground& a) { return a.fought; }))), singing_ += director_.stats.singing > 0, loops_ = std::max(loops_, director_.stats.loops), ++pictures_;
         due_ += double(v.dt) * sound::kRate;
         std::vector<float> now(size_t(due_) * 2);
         due_ -= double(now.size() / 2), mixer_.render(now.data(), now.size() / 2);
@@ -144,8 +145,8 @@ private:
             more -= n * frame;
         }
     }
-    void help() {                                               // makes the sounds, then looks at the land when asked
-        bank_.make();
+    void help(bool men) {                                               // makes the sounds, then looks at the land when asked
+        bank_.make(3, men);
         std::unique_lock l(mutex_);
         while (true) {
             wake_.wait(l, [&] { return asked_ || stop_; });
@@ -161,7 +162,7 @@ private:
         if (FILE* f = file_.empty() ? nullptr : fopen(file_.c_str(), "wb")) {
             const uint32_t bytes = uint32_t(tape_.size() * 2), head[] = {0x46464952, bytes + 36, 0x45564157, 0x20746d66, 16, 0x00020001, sound::kRate, sound::kRate * 4, 0x00100004, 0x61746164, bytes};
             fwrite(head, 1, sizeof head, f), fwrite(tape_.data(), 2, tape_.size(), f), fclose(f);
-            printf("%s: %.1f s; at most %d grounds, %d loops, %d voices; %.3f ms a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, loops_, mixer_.stats().most, spent_ / std::max(1, pictures_), worst_);
+            printf("%s: %.1f s; at most %d grounds, %d of them fought over, singing in %d pictures, %d loops, %d voices; %.3f ms a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, fought_, singing_, loops_, mixer_.stats().most, spent_ / std::max(1, pictures_), worst_);
         }
         file_.clear(), tape_.clear();
     }
@@ -189,7 +190,7 @@ private:
     std::string file_;                                          // instead of a device
     std::vector<int16_t> tape_;
     double due_ = 0, spent_ = 0, worst_ = 0;
-    int pictures_ = 0, grounds_ = 0, loops_ = 0;
+    int pictures_ = 0, grounds_ = 0, fought_ = 0, singing_ = 0, loops_ = 0;
     double frontX_ = 1e30, frontY_ = 0;
 };
 }  // namespace

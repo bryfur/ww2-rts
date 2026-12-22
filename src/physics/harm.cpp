@@ -1,0 +1,220 @@
+#include "harm.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+
+namespace physics {
+namespace {
+const double kSide = map::tileSize(map::kThings);
+constexpr int kGrid = 32;
+uint32_t scramble(uint32_t h) { h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u; return h ^ h >> 15; }
+uint32_t hashOf(uint32_t a, uint32_t b, uint32_t c = 0) { return scramble(scramble(scramble(a * 0x9e3779b1u + 7) ^ b * 0x85ebca77u) ^ c * 0xc2b2ae3du); }
+float chance(uint32_t h) { return float(h >> 8) * (1.0f / 16777216.0f); }
+uint32_t of(const Burst& b) { return hashOf(uint32_t(int64_t(b.x * 16)), uint32_t(int64_t(b.y * 16)), uint32_t(int64_t(b.at * 16))); }
+bool plant(map::ThingKind k) { return map::kindInfo(k).plant; }
+bool tree(map::ThingKind k) { return plant(k) && k != map::Bush && k != map::Hedge && k != map::Thicket && k != map::Fern && k != map::Reed; }
+bool light(map::ThingKind k) { return k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
+// Straw, shingles and boards. By kind alone: the towns are of brick, and tiles cannot be told from straw here.
+float tinder(map::ThingKind k) { return k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
+}  // namespace
+
+// Ours: that two or three shells of a field howitzer finish a cottage and a dozen a block of flats.
+float strengthOf(map::ThingKind k) {
+    switch (k) {
+    case map::Fence: case map::Yard: case map::Rick: case map::Hedge: case map::Bush: case map::Thicket: case map::Fern: case map::Reed: return 0.15f;
+    case map::Wall: case map::Well: case map::Cross: case map::Shed: return 0.5f;
+    case map::Cottage: case map::Barn: case map::Stable: case map::PostMill: case map::SignalBox: return 2.5f;
+    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: return 5;
+    case map::Tenement: case map::Station: case map::TownHall: case map::Synagogue: case map::WaterTower: return 12;
+    case map::Church: case map::EastChurch: case map::Factory: case map::Castle: case map::Monument: return 22;
+    case map::Bunker: return 400;
+    default: return 1;                                          // trees: see harmOf
+    }
+}
+float harmOf(const Burst& b, const map::Thing& t, float x, float y) {
+    const map::ThingKind k = map::kindOf(t);
+    const float force = std::pow(b.kilos / 1.4f, 0.6f), scale = float(t.scale) / 128;       // 1: a shell of 105 mm
+    const float d = std::hypot(x, y);
+    if (tree(k)) {                                              // near the trunk it is cut, a little further off it may be thrown over
+        const float cut = 1.3f * std::cbrt(b.kilos / 1.4f) + 0.3f;
+        return d < cut ? 1.2f : 0.9f * std::exp(-(d - cut) / (0.8f * cut));
+    }
+    const map::Footprint f = map::footprint(k);
+    const float a = float(t.turn) * (6.2831853f / 256), c = std::cos(a), s = std::sin(a), l = std::max(f.x, 1.0f) * 0.5f * scale, w = std::max(f.y, 1.0f) * 0.5f * scale;
+    const float u = std::max(std::fabs(x * c + y * s) - l, 0.0f), v = std::max(std::fabs(y * c - x * s) - w, 0.0f), off = std::hypot(u, v);
+    // Inside it, all of it; beside the wall a third and less the further off.
+    const float part = off < 0.4f ? 1.0f : 0.35f * std::exp(-off / (1.6f * std::cbrt(b.kilos / 1.4f)));
+    return part < 0.02f ? 0 : force * part / (strengthOf(k) * std::max(scale, 0.4f));
+}
+
+uint64_t Harm::key(double x, double y) { return uint64_t(std::floor((y - map::kY0) / kSide)) << 32 | uint64_t(std::floor((x - map::kX0) / kSide)); }
+
+Harm::Block Harm::sorted(std::vector<map::Thing>&& things) {
+    Block b;
+    b.things = std::move(things);
+    auto cell = [](const map::Thing& t) { return size_t(t.y * kGrid >> 16) * kGrid + size_t(t.x * kGrid >> 16); };
+    b.first.assign(size_t(kGrid) * kGrid + 1, 0), b.list.resize(b.things.size());
+    for (auto& t : b.things) ++b.first[cell(t) + 1];
+    for (size_t i = 1; i < b.first.size(); ++i) b.first[i] += b.first[i - 1];
+    std::vector<uint32_t> at(b.first.begin(), b.first.end() - 1);
+    for (size_t i = 0; i < b.things.size(); ++i) b.list[at[cell(b.things[i])]++] = uint32_t(i);
+    return b;
+}
+Harm::Block* Harm::block(uint64_t k) {
+    auto it = blocks_.find(k);
+    if (it != blocks_.end()) return &it->second;
+    if (std::find(wanted_.begin(), wanted_.end(), k) == wanted_.end()) wanted_.push_back(k);
+    return nullptr;
+}
+template <class F> bool Harm::near(double x, double y, float reach, F f) {
+    const double u0 = (x - reach - map::kX0) / kSide, u1 = (x + reach - map::kX0) / kSide, v0 = (y - reach - map::kY0) / kSide, v1 = (y + reach - map::kY0) / kSide;
+    if (u0 < 0 || v0 < 0) return true;
+    bool all = true;
+    for (int pass = 0; pass < 2; ++pass)                        // first whether everything is there, so that nothing is done by halves
+        for (auto j = uint32_t(v0); j <= uint32_t(v1); ++j) for (auto i = uint32_t(u0); i <= uint32_t(u1); ++i) {
+            const uint64_t k = uint64_t(j) << 32 | i;
+            Block* b = block(k);
+            if (!b) { all = false; continue; }
+            if (!pass) continue;
+            const double ox = map::kX0 + i * kSide, oy = map::kY0 + j * kSide, cell = kSide / kGrid;
+            const int x0 = std::max(0, int((x - reach - ox) / cell)), x1 = std::min(kGrid - 1, int((x + reach - ox) / cell)), y0 = std::max(0, int((y - reach - oy) / cell)), y1 = std::min(kGrid - 1, int((y + reach - oy) / cell));
+            for (int q = y0; q <= y1; ++q) for (int p = x0; p <= x1; ++p) {
+                const size_t c = size_t(q) * kGrid + size_t(p);
+                for (uint32_t n = b->first[c]; n < b->first[c + 1]; ++n) {
+                    const map::Thing& t = b->things[b->list[n]];
+                    const double tx = ox + t.x * kSide / 65535, ty = oy + t.y * kSide / 65535;
+                    if (std::fabs(tx - x) <= double(reach) && std::fabs(ty - y) <= double(reach)) f(t, tx, ty);
+                }
+            }
+        }
+    return all;
+}
+
+Broken& Harm::hold(double x, double y, const map::Thing& t) {
+    auto& here = where_[key(x, y)];
+    for (uint32_t i : here) if (Broken& b = all_[i]; b.thing.x == t.x && b.thing.y == t.y && b.thing.kind == t.kind) return b;
+    std::lock_guard l(mutex_);
+    here.push_back(uint32_t(all_.size()));
+    all_.push_back({x, y, t});
+    all_.back().id = hashOf(uint32_t(int64_t(x * 8)), uint32_t(int64_t(y * 8)), t.kind);
+    return all_.back();
+}
+void Harm::give(Broken& b, double at, uint8_t state, float turn, float fast) {
+    if ((b.state | state) == b.state) return;
+    {
+        std::lock_guard l(mutex_);
+        b.was = b.state, b.state |= state, b.at = at, b.turn = turn, b.fast = fast;
+    }
+    falls_.push_back({size_t(&b - all_.data()), at});
+    const uint64_t k = key(b.x, b.y);
+    if (std::find(changed_.begin(), changed_.end(), k) == changed_.end()) changed_.push_back(k);
+}
+
+bool Harm::doBurst(const Burst& b) {
+    struct Hit { double x, y; map::Thing t; float harm; };
+    std::vector<Hit> hits;
+    if (!near(b.x, b.y, 24 + 8 * std::cbrt(b.kilos), [&](const map::Thing& t, double x, double y) { if (const float h = harmOf(b, t, float(b.x - x), float(b.y - y)); h > 0.02f) hits.push_back({x, y, t, h}); })) return false;
+    for (const Hit& h : hits) {
+        const map::ThingKind k = map::kindOf(h.t);
+        const uint32_t dice = hashOf(of(b), h.t.x, h.t.y);
+        const float away = std::atan2(float(h.y - b.y), float(h.x - b.x)) + (chance(hashOf(dice, 1)) - 0.5f) * 0.9f;
+        if (tree(k)) {
+            if (chance(dice) > h.harm) continue;
+            give(hold(h.x, h.y, h.t), b.at, chance(hashOf(dice, 2)) < 0.45f ? Torn : Flat, away, h.harm);
+            continue;
+        }
+        Broken& o = hold(h.x, h.y, h.t);
+        const float was = o.borne;
+        o.borne += h.harm;
+        if (light(k)) { if (o.borne >= 1) give(o, b.at, Flat, away, h.harm); continue; }
+        if (o.borne >= 1) give(o, b.at, Ruin | Holed, away, h.harm);
+        else if (o.borne >= 0.30f && was < 0.30f) give(o, b.at, Holed, away, h.harm);
+        else if (h.harm > 0.05f) falls_.push_back({size_t(&o - all_.data()), b.at}), o.fast = h.harm, o.turn = away;      // tiles fly, no more
+        if (!o.lit && h.harm > 0.15f && chance(hashOf(dice, 3)) < tinder(k)) o.lit = b.at + 5, o.out = o.lit + 2400 + 3600 * double(chance(hashOf(dice, 4)));
+    }
+    return true;
+}
+bool Harm::doPress(const Press& p) {
+    const double dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = std::hypot(dx, dy);
+    if (l < 0.01) return true;
+    struct Hit { double x, y; map::Thing t; };
+    std::vector<Hit> hits;
+    if (!near((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, float(l / 2) + 5, [&](const map::Thing& t, double x, double y) {
+            const map::ThingKind k = map::kindOf(t);
+            const float tall = map::kindInfo(k).tall * float(t.scale) / 128;
+            if (!light(k) && !(tree(k) && p.tonnes > 8 && tall < 7)) return;            // a tank pushes young trees over
+            if (k == map::Wall && p.tonnes < 6) return;
+            const double along = ((x - p.x0) * dx + (y - p.y0) * dy) / l;
+            const map::Footprint f = map::footprint(k);
+            const float a = float(t.turn) * (6.2831853f / 256), out = std::fabs(float(-std::sin(a) * dx + std::cos(a) * dy) / float(l)), across = f.x * 0.5f * (1 - out) + 0.3f;     // how far it reaches to the side of the way
+            if (along > -0.5 && along < l + 0.5 && std::fabs((y - p.y0) * dx - (x - p.x0) * dy) / l < double(p.half + across)) hits.push_back({x, y, t});
+        })) return false;
+    for (const Hit& h : hits) give(hold(h.x, h.y, h.t), p.at + std::clamp(((h.x - p.x0) * dx + (h.y - p.y0) * dy) / l / l, 0.0, 1.0), Flat, float(std::atan2(dy, dx)), 0.3f);
+    return true;
+}
+bool Harm::doFire(const Fire& f) {
+    struct Hit { double x, y; map::Thing t; };
+    std::vector<Hit> hits;
+    if (!near(f.x, f.y, f.reach, [&](const map::Thing& t, double x, double y) { if (!plant(map::kindOf(t)) && std::hypot(x - f.x, y - f.y) < double(f.reach) && tinder(map::kindOf(t)) > 0.05f) hits.push_back({x, y, t}); })) return false;
+    for (const Hit& h : hits) {
+        const uint32_t dice = hashOf(h.t.x, h.t.y, 5);
+        if (chance(dice) > 0.25f + 2 * tinder(map::kindOf(h.t))) continue;               // some are spared
+        Broken& o = hold(h.x, h.y, h.t);
+        if (o.lit) continue;
+        o.lit = f.at + 900 * double(chance(hashOf(dice, 1))) * double(chance(hashOf(dice, 2))), o.out = std::max(o.lit + 1200, f.until - 900 * double(chance(hashOf(dice, 3))));
+    }
+    return true;
+}
+
+void Harm::clear() {
+    if (busy_.valid()) busy_.wait(), busy_ = {};
+    std::lock_guard l(mutex_);
+    for (auto& [k, v] : where_) if (!v.empty()) changed_.push_back(k);
+    bursts_.clear(), presses_.clear(), fires_.clear(), all_.clear(), where_.clear(), falls_.clear(), wanted_.clear();
+}
+void Harm::burst(const Burst& b) { if (b.kilos > 0) bursts_.push_back(b); }
+void Harm::press(const Press& p) { presses_.push_back(p); }
+void Harm::burn(const Fire& f) {
+    if (std::none_of(fires_.begin(), fires_.end(), [&](const Fire& o) { return o.x == f.x && o.y == f.y && o.until == f.until; })) fires_.push_back(f);
+}
+
+void Harm::step(double now, const Load& load, bool wait) {
+    for (;;) {
+        if (busy_.valid() && (wait || busy_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) blocks_[coming_] = busy_.get();
+        // In the order in which they happen, so that it does not matter when the houses came to be known.
+        while (true) {
+            Due due{now, -1, 0};
+            auto look = [&](auto& list, int kind) { for (size_t i = 0; i < list.size(); ++i) if (list[i].at < due.at || (list[i].at == due.at && due.kind < 0)) due = {list[i].at, kind, i}; };
+            look(bursts_, 0), look(presses_, 1);
+            for (size_t i = 0; i < fires_.size(); ++i) if (fires_[i].reach > 0 && fires_[i].at <= due.at) due = {fires_[i].at, 2, i};
+            if (due.kind < 0) break;
+            const bool done = due.kind == 0 ? doBurst(bursts_[due.which]) : due.kind == 1 ? doPress(presses_[due.which]) : doFire(fires_[due.which]);
+            if (!done) break;
+            if (due.kind == 0) bursts_.erase(bursts_.begin() + long(due.which));
+            else if (due.kind == 1) presses_.erase(presses_.begin() + long(due.which));
+            else fires_[due.which].reach = 0;                   // stays in the list, so that nobody lights it again
+        }
+        if (busy_.valid() || wanted_.empty()) break;
+        coming_ = wanted_.back(), wanted_.pop_back();
+        busy_ = std::async(std::launch::async, [load, k = coming_] { return sorted(load(uint32_t(k), uint32_t(k >> 32))); });
+        if (!wait) break;
+    }
+    // Whatever burns out falls in: timber and straw to ash, walls of stone stand empty.
+    for (Broken& b : all_) if (b.out > 0 && now >= b.out && !(b.state & Burnt)) give(b, b.out, light(map::kindOf(b.thing)) ? Flat | Burnt : Ruin | Holed | Burnt, b.turn, 0.2f);
+    while (!falls_.empty() && (falls_.front().at < now - 90 || falls_.size() > 4000)) falls_.pop_front();
+}
+
+void Harm::wear(uint32_t x, uint32_t y, std::vector<map::Thing>& things) const {
+    std::lock_guard l(mutex_);
+    const auto it = where_.find(uint64_t(y) << 32 | x);
+    if (it == where_.end()) return;
+    std::unordered_map<uint64_t, uint32_t> at;
+    auto name = [](const map::Thing& t) { return uint64_t(t.kind) << 32 | uint64_t(t.x) << 16 | t.y; };
+    for (uint32_t i : it->second) if (all_[i].state) at[name(all_[i].thing)] = i;
+    for (map::Thing& t : things) if (auto f = at.find(name(t)); f != at.end()) {
+        const uint8_t s = all_[f->second].state;
+        t.state = s;
+        if (s & (Ruin | Torn | Flat)) t.scale = 0;
+    }
+}
+}  // namespace physics

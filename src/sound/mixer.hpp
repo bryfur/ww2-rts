@@ -94,7 +94,8 @@ private:
     bool still_ = false;
     float held_ = 0;                                            // 0 battle silent, 1 heard
     float busGain_[size_t(Bus::Count)] = {}, masterGain_ = 0;
-    float level_ = 0, ride_ = 1, power_ = 0;                                // the ear gets used to a loud battle
+    float own_[size_t(Bus::Count)] = {};                        // volumes that count for each voice: the battle's, the troops', the men's
+    float ride_ = 1, power_ = 0;                                // the ear gets used to a loud battle
 
     static constexpr int kLines = 8;
     std::array<std::vector<float>, kLines> line_;               // echo

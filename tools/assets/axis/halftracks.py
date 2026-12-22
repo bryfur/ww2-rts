@@ -211,7 +211,7 @@ def light(v, kind='1'):
         bumper(h, 2.24, .52, .56, .08, bend=.02); h.box(2.0, 2.24, -.28, .28, .50, .60, 'dark', 0)
         with h.at(T(-2.10, 0, .55)): tow_hook(h)
         antenna(v, 'antenna', (.12, -.76, 1.32), 1.8)
-        with h.at(frame((-1.66, .72, 1.12), (0, .62, .78), up)): stowroll(h)
+        with h.at(frame((-1.42, .73, 1.32), (0, .72, .69), up)): stowroll(h)
     if kind == '10': pak(v, -.10, 1.53)
     else:
         g = v.part('gun', (.10, 0, 1.68), 'hull'); g.box(-.24, .16, -.03, .03, 1.66, 1.73, 'steel', 1); g.tube([(.16, 0, 1.70), (.66, 0, 1.70)], .018, 5 if L == 0 else 3, 'steel', 2); g.tube([(.66, 0, 1.70), (.78, 0, 1.70)], .010, 4, 'steel', 0); h.tube([(.10, 0, 1.50), (.10, 0, 1.67)], .02, 5, 'steel', 0)
@@ -225,7 +225,7 @@ def light(v, kind='1'):
 
 def stowroll(h):
     """A rolled canvas strapped on."""
-    h.tube([(-.28, 0, .07), (.28, 0, .07)], .07, 7, 'canvas', 0)
+    h.tube([(0, -.28, .07), (0, .28, .07)], .07, 7, 'canvas', 0)
 
 
 def guard_flat(p, pts, y0, y1):
@@ -242,6 +242,6 @@ def room(p, rim, floor_z):
 
 
 KINDS = {'HalfTrack': (lambda v: tractor(v, KZ11), 'german1939', (3.2, 5.5, .4)), 'SdKfz10': (lambda v: tractor(v, KZ10), 'german1939', (7.4, 2.8, .1)), 'SdKfz7': (lambda v: tractor(v, KZ7), 'german1939', (1.1, 9.3, .7)),
-    'SdKfz251.1': (lambda v: spw(v.of('A'), '10'), 'german1940', (3.3, 6.1, .8)), 'SdKfz251.2': (lambda v: spw(v.of('A'), '3'), 'german1940', (8.1, 3.4, .6)), 'SdKfz251.3': (lambda v: spw(v.of('A')), 'german1940', (2.7, 9.9, .3)),
+    'SdKfz251_10': (lambda v: spw(v.of('A'), '10'), 'german1940', (3.3, 6.1, .8)), 'SdKfz251_3': (lambda v: spw(v.of('A'), '3'), 'german1940', (8.1, 3.4, .6)), 'SdKfz251_1940': (lambda v: spw(v.of('A')), 'german1940', (2.7, 9.9, .3)),
     'SdKfz250': (lambda v: light(v.of('A')), 'german1940', (4.2, 7.3, .5)), 'SdKfz250.1': (lambda v: light(v.of('A'), '3'), 'german1940', (6.6, 1.2, .9)), 'SdKfz250.2': (lambda v: light(v.of('A'), '10'), 'german1940', (9.2, 8.3, .1)),
     'SdKfz251': (spw, 'german1939', (5.9, 6.4, .2))}

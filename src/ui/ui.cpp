@@ -13,6 +13,7 @@ using namespace sim;
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
     warBegin(g);
+    taught_ = g.trace, moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
@@ -42,7 +43,7 @@ Ui::Extent Ui::extent(const app::Game& g) {
 bool Ui::atTable(const app::Game& g, const Camera& c) {
     if (!g.now() || c.dist > 100000) return false;
     const Extent e = extent(g);
-    const double out = 30000;                                   // so far beside it one still looks at it
+    const double out = 20000 + 0.45 * c.dist;                   // so far beside it one still looks at it: the higher, the more is in sight
     return c.x > e.x - out && c.y > e.y - out && c.x < e.x + e.w + out && c.y < e.y + e.h + out;
 }
 void Ui::shift(std::map<int, Plan>& all, double x, double y) {
@@ -59,15 +60,19 @@ void Ui::moved(app::View& v, app::Game& g) {
     if (heardTick_ >= 0) for (heard_ = 0; heard_ < e.size() && e[heard_].tick <= heardTick_;) ++heard_;
     gather(g);
 }
-// Battles that are over leave no papers; one that has gone into this battle, known by its companies, brings them along.
+// Battles that are over leave no papers. One that has gone into an older battle brings them along: seen at the moment its number
+// disappears, for later the same divisions may fight again somewhere else, and that is another story.
 void Ui::gather(app::Game& g) {
+    auto open = [&](int key) { return std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == key; }); };
     for (auto it = desks_.begin(); it != desks_.end();) {
-        if (std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == it->first; })) { ++it; continue; }
-        if (!g.stands.empty()) for (int32_t id : it->second.ids) if (id >= 0) {
-            const auto& all = g.stands[0].ids;
-            if (std::find(all.begin(), all.end(), id) != all.end()) { adopt(g, it->second); break; }
+        Desk& d = it->second;
+        if (int& at = d.into < 0 ? d.key : d.into; !open(at)) {
+            const app::Game::Fight* heir = nullptr;
+            for (int32_t id : d.ids) if (id >= 0 && !heir) for (auto& f : g.fights) if (f.hour < g.war->hour - 1 && std::find(f.ours.begin(), f.ours.end(), id / app::Stand::kIds) != f.ours.end()) { heir = &f; break; }
+            if (!heir) { it = desks_.erase(it); continue; }
+            d.into = heir->key;
         }
-        it = desks_.erase(it);
+        if (d.into >= 0 && d.into == table(g) && d.into == battle_) adopt(g, d), it = desks_.erase(it); else ++it;
     }
 }
 void Ui::adopt(app::Game& g, Desk& d) {
@@ -139,13 +144,14 @@ void Ui::focus(app::View& v, app::Game& g) {
 void Ui::reset(app::View& v, app::Game& g) {
     const int key = table(g);
     // Mokra gets its number when the war is declared. The same battle under another key keeps its papers, and what was chosen.
-    const bool open = std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == battle_; });
-    if (g.now() && battle_ >= 0 && battle_ != key && !open && !desks_.count(key) && tableName_ == g.place && tableSize_ == g.now()->companies.size() && g.now()->tick >= lastTick_ && g.now()->tick <= lastTick_ + 2) {
+    // Known by its place and its first company; others may have joined in the same moment, behind those that were there.
+    if (g.now() && battle_ >= 0 && battle_ != key && !desks_.count(key) && tableName_ == g.place && !g.now()->companies.empty() && tableFirst_ == g.now()->companies[0].name && g.now()->companies.size() >= tableSize_ && g.now()->tick >= lastTick_ && g.now()->tick <= lastTick_ + 5) {
             battle_ = key, g.selected = selection_;
         return;
     }
     if (battle_ != key && battle_ >= 0) {                       // put the other one's papers aside
         Desk& d = desks_[battle_];
+        d.key = battle_, d.into = -1;
         d.notes = std::move(notes_), d.heard = heard_, d.known = std::move(known_), d.idle = std::move(idle_), d.drafts = std::move(drafts_), d.first = std::move(first_), d.dayShown = dayShown_, d.crossed = crossed_, d.briefed = briefed_, d.extent = extent_, d.ids = std::move(ids_), d.heardTick = heardTick_;
         for (int i = 0; i < 10; ++i) d.groups[i] = std::move(groups_[i]);
     }
@@ -410,6 +416,7 @@ bool Ui::approve(app::Game& g) {
         q.then = l, cues.push_back(q);
     }
     if (!g.plan(b, tasks, cues)) return false;
+    ++approved_;
     sound::play(sound::Cue::Stamp);
     note(g.now()->tick, "New orders to " + n.name, 0, {g.scene.x + x / std::max(k, 1.0), g.scene.y + y / std::max(k, 1.0)});
     drafts_.erase(it);
@@ -612,11 +619,11 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
-    land(g), wanted(g);
+    gather(g), land(g), wanted(g);
     if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
-    tableSize_ = g.now()->companies.size();                     // it grows when somebody joins
+    tableSize_ = g.now()->companies.size(), tableFirst_ = g.now()->companies.empty() ? "" : g.now()->companies[0].name;        // it grows when somebody joins
     known_.resize(tableSize_, 0);
     std::erase_if(g.selected, [&](int i) { return size_t(i) >= tableSize_ || g.before()->companies[size_t(i)].gone(); });
     selection_ = g.selected;
@@ -677,6 +684,7 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
     pressX_ = x, pressY_ = y, moved_ = false, onPaper_ = false;
     if (auto* h = hot(x, y)) {
         onPaper_ = true;
+        pressed_ = h->r, pressedAt_ = time_;
         if (auto f = h->click; f && button == SDL_BUTTON_LEFT) f();         // a copy: what it does may redraw the papers
         return true;
     }
@@ -837,16 +845,17 @@ void Ui::under(app::View& v, app::Game& g) {
 }
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
+    ++frame_;
     hots_.clear();
     scaleBar(p);
     layout(v, g);
     if (!begun_) {                                              // the front page: only the map behind it
-        menuSheet(p, g);
+        menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
     if (aloft_) {
-        warOverlay(p, g);
+        warOverlay(p, g), lessonSlip(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
@@ -864,9 +873,10 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        tag(p, g);
+        lessonSlip(p, g), tag(p, g);
         modals(p, g);
     }
+    leaving(p);
     if (g.trace) publish(v, g);
 }
 

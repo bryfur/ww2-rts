@@ -8,6 +8,7 @@ from pieces import *
 import mats, check
 
 RAIL = .15
+BUFFER, FLOOR = RAIL + 1.05, RAIL + 1.22             # by the agreements of Europe's railways: buffers 0.94 to 1.065 m above the rail, a goods wagon's floor 1.2 to 1.25, its wheels 1.0 m across (remembered)
 CAMO = (mats.POLISH_SAND, [(mats.POLISH, .40, 2.6), (mats.POLISH_BROWN, .30, 2.6)])
 
 
@@ -31,17 +32,17 @@ def axle_pair(g, n, x, r, parent='hull', spoked=True):
     return p
 
 
-def frame(h, half, z=.95, w=1.30, mat='paint2', two=0):
+def frame(h, half, z=BUFFER - .10, w=1.30, mat='paint2', two=0):
     """Sole bars, buffer beams, buffers, hooks. two: where the wheels of a two-axled wagon are, for the farthest level."""
     if two:
         with h.levels(3):
-            for q in (-1, 1): h.box(q * two - .48, q * two + .48, -.9, .9, RAIL, .95, 'grime')
+            for q in (-1, 1): h.box(q * two - .48, q * two + .48, -.9, .9, RAIL, z, 'grime')
     for s in (-1, 1):
         h.box(-half + .30, half - .30, s * .92 - .06, s * .92 + .06, z - .22, z, mat)
         for q in (-1, 1):
-            h.lathe([(0, .10), (.30, .085), (.31, .055), (.50, .055), (.51, .19), (.55, .18)], 10, 'grime', look((q * (half - .55), s * .88, 1.05), (q * half, s * .88, 1.05)))
+            h.lathe([(0, .10), (.30, .085), (.31, .055), (.50, .055), (.51, .19), (.55, .18)], 10, 'grime', look((q * (half - .55), s * .88, BUFFER), (q * half, s * .88, BUFFER)))
     for q in (-1, 1):
-        h.box(q * (half - .62), q * (half - .50), -w, w, z - .22, z + .22, mat); h.beam((q * (half - .5), 0, 1.03), (q * (half - .18), 0, .98), .06, .07, 'steel'); h.sweep([(q * (half - .24), .02, .98), (q * (half - .16), .02, .80), (q * (half - .30), .02, .66)], .022, 'steel', 4)
+        h.box(q * (half - .62), q * (half - .50), -w, w, z - .22, z + .22, mat); h.beam((q * (half - .5), 0, z + .08), (q * (half - .18), 0, z + .03), .06, .07, 'steel'); h.sweep([(q * (half - .24), .02, z + .03), (q * (half - .16), .02, z - .15), (q * (half - .30), .02, z - .29)], .022, 'steel', 4)
 
 
 def bogie_(h, x, r, base):
@@ -131,43 +132,53 @@ def engine():
     return g.build('big')
 
 
-def flat(name='TrainFlat', load='rails'):
-    g = Model(name, coat((.42, .38, .30) if load == 'rails' else (.42, .26, .20))); h = g.part('hull'); half = 4.4
-    frame(h, half, mat='oxide', two=2.7)
-    for i, x in enumerate((-2.7, 2.7)): axle_pair(g, i + 1, x, .42)       # small, so that they stay under the deck at 1.03 m
-    for x in (-2.7, 2.7):
-        for s in (-1, 1): h.box(x - .14, x + .14, s * .98, s * 1.12, RAIL + .30, RAIL + .56, 'grime', .02); h.prism([(x - .62, .80), (x, .72), (x + .62, .80), (x + .62, .74), (x, .64), (x - .62, .74)], s * .99, s * 1.08, 'grime')
-    h.box(-3.95, 3.95, -1.38, 1.38, .95, 1.03, 'oldwoody')
+def running_gear(g, h, base):
+    """Two axles in guards, with their leaf springs."""
+    for i, x in enumerate((-base, base)): axle_pair(g, i + 1, x, .50)
+    for x in (-base, base):
+        for s in (-1, 1):
+            h.box(x - .14, x + .14, s * .98, s * 1.12, RAIL + .36, RAIL + .64, 'grime', .02); h.prism([(x - .62, .94), (x, .86), (x + .62, .94), (x + .62, .88), (x, .78), (x - .62, .88)], s * .99, s * 1.08, 'grime')
+            for q in (-1, 1): h.beam((x + q * .30, s * 1.0, BUFFER - .2), (x + q * .13, s * 1.0, RAIL + .34), .10, .02, 'grime')
+
+
+def flat(name='TrainFlat', load='rails', half=4.4, base=2.7, deck=3.95, stakes=5):
+    """A flat wagon. Without a load it is the German R Stuttgart: 12.20 m over buffers, axles 6.50 m apart, a deck 10.12 m long (German Wikipedia, Verbandsbauart). The one of the armoured train keeps the game's 8.8 m."""
+    g = Model(name, coat((.42, .38, .30) if load == 'rails' else (.42, .26, .20))); h = g.part('hull'); F = FLOOR
+    frame(h, half, mat='oxide', two=base); running_gear(g, h, base)
+    h.box(-deck, deck, -1.38, 1.38, F - .10, F, 'oldwoody'); h.box(-deck, deck, -.80, .80, BUFFER - .12, F - .09, 'oxide')
+    if deck > 5:
+        for s in (-1, 1): h.sweep([(-base + .9, s * .92, BUFFER - .3), (-1.3, s * .92, .62), (1.3, s * .92, .62), (base - .9, s * .92, BUFFER - .3)], .03, 'grime', 4)               # truss rods
     for s in (-1, 1):
-        h.box(-3.95, 3.95, s * 1.38, s * 1.41, .90, 1.05, 'oxide')
-        for k in range(5):                                      # stakes; with vehicles on it they are out, and only their sockets stand
-            x = -3.6 + 1.8 * k; h.beam((x, s * 1.42, .92), (x, s * 1.42, 1.62), .08, .05, 'oxide', up=(1, 0, 0)) if load else h.box(x - .06, x + .06, s * 1.40, s * 1.46, .86, 1.0, 'oxide')
+        h.box(-deck, deck, s * 1.38, s * 1.41, F - .13, F + .02, 'oxide')
+        for k in range(stakes):                                 # stakes; with vehicles on it they are out, and only their sockets stand
+            x = (deck - .35) * (2 * k / (stakes - 1) - 1); h.beam((x, s * 1.42, F - .11), (x, s * 1.42, F + .59), .08, .05, 'oxide', up=(1, 0, 0)) if load else h.box(x - .06, x + .06, s * 1.40, s * 1.46, F - .17, F - .03, 'oxide')
     if load == 'rails':
-        for k in range(6): h.box(-3.4, 2.6, -1.0 + .13 * k - .03, -1.0 + .13 * k + .03, 1.03, 1.16, 'grime')
+        for k in range(6): h.box(-3.4, 2.6, -1.0 + .13 * k - .03, -1.0 + .13 * k + .03, F, F + .13, 'grime')
         for q in range(3):
-            for k in range(5 - q): h.box(-1.9 + (q % 2) * .1, .6, .05 + .24 * k + .12 * q, .27 + .24 * k + .12 * q, 1.03 + .16 * q, 1.18 + .16 * q, 'oldwood', .01)
-        for k in range(4): h.box(1.1, 3.4, .10 + .26 * k, .33 + .26 * k, 1.03, 1.18, 'oldwood', .01)
-        h.box(-3.6, -2.6, .3, 1.1, 1.03, 1.45, 'wood', .01)
+            for k in range(5 - q): h.box(-1.9 + (q % 2) * .1, .6, .05 + .24 * k + .12 * q, .27 + .24 * k + .12 * q, F + .16 * q, F + .15 + .16 * q, 'oldwood', .01)
+        for k in range(4): h.box(1.1, 3.4, .10 + .26 * k, .33 + .26 * k, F, F + .15, 'oldwood', .01)
+        h.box(-3.6, -2.6, .3, 1.1, F, F + .42, 'wood', .01)
     return g.build('big')
 
 
 def boxcar():
-    """The covered goods wagon of all Europe: two axles, boards, a round roof. 9.3 m over buffers."""
-    g = Model('Boxcar', coat((.42, .26, .20))); h = g.part('hull'); half = 4.65
-    frame(h, half, mat='oxide', two=2.25)
-    for i, x in enumerate((-2.25, 2.25)): axle_pair(g, i + 1, x, .48)
-    for x in (-2.25, 2.25):
-        for s in (-1, 1): h.box(x - .14, x + .14, s * .98, s * 1.12, RAIL + .34, RAIL + .62, 'grime', .02); h.prism([(x - .62, .80), (x, .72), (x + .62, .80), (x + .62, .74), (x, .64), (x - .62, .74)], s * .99, s * 1.08, 'grime')
-    h.box(-3.95, 3.95, -1.36, 1.36, .95, 3.10, 'boards')
+    """The covered goods wagon of all Europe, here the German G Kassel: 9.60 m over buffers, axles 4.50 m apart (German Wikipedia, Verbandsbauart); boards, a round roof 3.8 m above the rail."""
+    g = Model('Boxcar', coat((.42, .26, .20))); h = g.part('hull'); half = 4.80; Z = FLOOR - .95
+    frame(h, half, mat='oxide', two=2.25); running_gear(g, h, 2.25)
+    h.box(-3.98, 3.98, -1.36, 1.36, FLOOR - .08, Z + 3.10, 'boards')
     def roof(level):
-        m = (8, 6, 4, 2)[level]; v = [(x, 1.46 * cos(pi * k / m) if 0 < k < m else (1.46 if k == 0 else -1.46), 3.06 + .52 * sin(pi * k / m)) for x in (-4.1, 4.1) for k in range(m + 1)]
+        m = (8, 6, 4, 2)[level]; v = [(x, 1.46 * cos(pi * k / m) if 0 < k < m else (1.46 if k == 0 else -1.46), Z + 3.06 + .46 * sin(pi * k / m)) for x in (-4.1, 4.1) for k in range(m + 1)]
         return v, [(k + 1, m + 2 + k, m + 1 + k, k) for k in range(m)] + [list(range(m + 1))[::-1], list(range(m + 1, 2 * m + 2)), (m + 1, 2 * m + 1, m, 0)]
     h.item(roof, 'grime', None, True)
     for s in (-1, 1):
-        for x in (-3.9, -2.4, -.95, .95, 2.4, 3.9): h.beam((x, s * 1.38, .95), (x, s * 1.38, 3.08), .08, .05, 'oxide', up=(1, 0, 0))
-        h.box(-.85, .75, s * 1.37, s * 1.43, 1.0, 2.95, 'boards'); h.box(-1.0, 2.5, s * 1.40, s * 1.44, 3.0, 3.06, 'steel'); h.box(-1.0, 2.5, s * 1.40, s * 1.43, .93, .97, 'steel'); h.beam((-.85, s * 1.44, 1.05), (.75, s * 1.44, 2.9), .07, .02, 'oxide')
-        for x in (-3.2, 3.2): h.box(x - .28, x + .28, s * 1.37, s * 1.39, 2.55, 2.85, 'grime')
-    h.box(-4.62, -4.02, -.9, .9, 1.02, 1.05, 'oldwoody')
+        for x in (-3.9, -2.4, -.95, .95, 2.4, 3.9): h.beam((x, s * 1.38, FLOOR - .08), (x, s * 1.38, Z + 3.08), .08, .05, 'oxide', up=(1, 0, 0))
+        h.box(-.85, .75, s * 1.37, s * 1.43, Z + 1.0, Z + 2.95, 'boards'); h.box(-1.0, 2.5, s * 1.40, s * 1.44, Z + 3.0, Z + 3.06, 'steel'); h.box(-1.0, 2.5, s * 1.40, s * 1.43, Z + .93, Z + .97, 'steel'); h.beam((-.85, s * 1.44, Z + 1.05), (.75, s * 1.44, Z + 2.9), .07, .02, 'oxide')
+        for x in (-3.2, 3.2): h.box(x - .28, x + .28, s * 1.37, s * 1.39, Z + 2.55, Z + 2.85, 'grime')
+        h.box(-.8, .7, s * 1.36, s * 1.60, .72, .75, 'oxide')
+        for x in (-.7, .6): h.beam((x, s * 1.40, FLOOR - .05), (x, s * 1.48, .74), .05, .02, 'oxide')
+    h.box(-4.66, -4.0, -1.0, 1.0, FLOOR - .05, FLOOR, 'oldwoody')
+    for y in (-.95, .95): h.tube((-4.62, y, FLOOR), (-4.62, y, FLOOR + 1.0), .02, 'steel', n=5)
+    h.tube((-4.62, -.95, FLOOR + 1.0), (-4.62, .95, FLOOR + 1.0), .02, 'steel', n=5)                                              # the brakeman's stand
     return g.build('big')
 
 
@@ -178,9 +189,9 @@ def locomotive():
     axle_pair(g, 6, 8.9, .45)
     for i, x in enumerate((-8.9, -7.4, -4.9, -3.4)): axle_pair(g, i + 7, x, .48)
     with h.levels(3): h.box(.3, 7.7, -.85, .85, .15, 1.55, 'grime')
-    h.box(-.9, 9.7, -.62, .62, .95, 1.25, 'black'); h.box(9.75, 9.87, -1.35, 1.35, .82, 1.30, 'red'); h.box(-9.87, -9.75, -1.35, 1.35, .82, 1.30, 'black')
+    h.box(-.9, 9.7, -.62, .62, .95, 1.25, 'black'); h.box(9.75, 9.87, -1.35, 1.35, .96, 1.44, 'red'); h.box(-9.87, -9.75, -1.35, 1.35, .96, 1.44, 'black')
     for q, x in ((1, 9.86), (-1, -9.86)):
-        for s in (-1, 1): h.lathe([(0, .10), (.30, .085), (.31, .055), (.50, .055), (.51, .20), (.55, .19)], 10, 'grime', look((x, s * .88, 1.05), (x + q, s * .88, 1.05)))
+        for s in (-1, 1): h.lathe([(0, .10), (.30, .085), (.31, .055), (.50, .055), (.51, .20), (.55, .19)], 10, 'grime', look((x, s * .88, BUFFER), (x + q, s * .88, BUFFER)))
     h.lathe([(.3, .92), (3.2, .92), (3.3, .86), (7.6, .84), (7.7, .90), (9.25, .90), (9.32, .82), (9.40, .40), (9.41, 0)], 18, 'black', at(0, 0, 2.95))
     h.box(.2, 3.1, -.85, .85, 1.45, 2.6, 'black', .05); h.box(7.9, 9.0, -.55, .55, 1.25, 2.2, 'black')
     for s in (-1, 1):
@@ -201,7 +212,7 @@ def locomotive():
         return v, [((i + 1) * ny + j, (i + 1) * ny + j + 1, i * ny + j + 1, i * ny + j)[::-1] for i in range(nx - 1) for j in range(ny - 1)]
     h.item(heap_, 'coal', None, False); h.lathe([(0, .35), (.12, .35)], 12, 'black', at(-8.5, 0, 2.63, ry=-90))
     for x in (-8.15, -4.15): bogie_(h, x, .48, 1.5)
-    g.place('smoke', (8.6, 0, 4.4), (0, 0, 1)); g.place('seat_1', (-.9, .8, 2.0)); g.place('tow', (-10.4, 0, 1.05), (-1, 0, 0))
+    g.place('smoke', (8.6, 0, 4.4), (0, 0, 1)); g.place('seat_1', (-.9, .8, 2.0)); g.place('tow', (-10.4, 0, BUFFER), (-1, 0, 0))
     return g.build('big')
 
 
@@ -235,6 +246,6 @@ def tatra():
     return g.build('big')
 
 
-ALL = dict(flatcar=lambda: flat('Flatcar', None), guns=guns, assault=assault, engine=engine, flat=flat, boxcar=boxcar, locomotive=locomotive, german=german, tatra=tatra)
+ALL = dict(flatcar=lambda: flat('Flatcar', None, 6.10, 3.25, 5.06, 8), guns=guns, assault=assault, engine=engine, flat=flat, boxcar=boxcar, locomotive=locomotive, german=german, tatra=tatra)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='big')

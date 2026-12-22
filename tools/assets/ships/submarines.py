@@ -1,8 +1,8 @@
 """Submarines on the surface. submarines.py NAME [--look]; NAMES below.
 
-UII    type II B/C      42.7 x 4.08 x 3.9 m    side view at german-navy.de (page "U-Boot Typ II", 9.5 pixels a metre, +-0.15 m)
-UVII   type VII B/C     66.6 x 6.2 x 4.7 m     same site, "Typ VII C" (6 pixels a metre, +-0.2 m); the tower as built, one 2 cm on the platform behind it
-UIX    type IX A/B      76.5 x 6.5 x 4.7 m     measures from memory; layout: the VII stretched, broad flat deck, memory
+BoatUII    type II B/C      42.7 x 4.08 x 3.9 m    side view at german-navy.de (page "U-Boot Typ II", 9.5 pixels a metre, +-0.15 m)
+BoatUVII   type VII B/C     66.6 x 6.2 x 4.7 m     same site, "Typ VII C" (6 pixels a metre, +-0.2 m); the tower as built, one 2 cm on the platform behind it
+BoatUIX    type IX A/B      76.5 x 6.5 x 4.7 m     measures from memory; layout: the VII stretched, broad flat deck, memory
 Orzel  Orzel and Sep    84.0 x 6.7 x 4.2 m     Wilk (Wilk, Rys, Zbik) 78.5 x 5.9 x 4.2 m    measures from memory, checked with en.wikipedia (first two); layout from memory of photographs, +-1.5 m
 SBoatRN British S       63.6 x 7.3 x 3.2 m     TBoatRN British T  84.3 x 8.1 x 4.5 m    Shchuka 57.0 x 6.2 x 3.8 m    Malyutka 44.5 x 3.3 x 2.9 m    Stalinets 77.8 x 6.4 x 4.1 m
 Redoutable French 1500 t  92.3 x 8.1 x 4.4 m   Adua  Italian 600 t  60.2 x 6.5 x 4.7 m        all: measures from memory, layout from memory of photographs
@@ -69,18 +69,18 @@ class Sub(Ship):
         s.M.place('smoke', (-L * .30, 0, .9)); s.M.place('ensign', (tower[0] - 2, 0, zt + .8), turn=math.pi)
 
 
-def UII():
-    s = Sub('UII', 42.7, 4.08, 3.9, [(-21.3, .45), (-19, .8), (-13, 1.25), (-5, 1.45), (13, 1.45), (18, 1.75), (20.8, 1.95), (21.35, 1.7)], GERMAN, casing=.44, tank=(.55, -.2, .22), rake=(1.0, 1.4, .8))
+def BoatUII():
+    s = Sub('BoatUII', 42.7, 4.08, 3.9, [(-21.3, .45), (-19, .8), (-13, 1.25), (-5, 1.45), (13, 1.45), (18, 1.75), (20.8, 1.95), (21.35, 1.7)], GERMAN, casing=.44, tank=(.55, -.2, .22), rake=(1.0, 1.4, .8))
     s.tower(.8, 4.7, .85, 3.95, .55, ((2.9, 8.7), (3.7, 9.5)), (-1.0, 0, 2.7)); s.gear((2.2, 5.2)); s.block(-6.2, -5.1, .4, None, 1.85, cut=.2); return s.done(screws=(.8, -.8))
 
 
-def UVII():
-    s = Sub('UVII', 66.6, 6.2, 4.7, [(-33.3, .25), (-31, .75), (-25, 1.1), (-16, 1.7), (-5, 1.95), (9, 2.1), (20, 2.45), (30, 2.8), (33.3, 2.75)], GERMAN, casing=.36, tank=(1.1, -.16, .14), rake=(1.2, 2.0, .9))
+def BoatUVII():
+    s = Sub('BoatUVII', 66.6, 6.2, 4.7, [(-33.3, .25), (-31, .75), (-25, 1.1), (-16, 1.7), (-5, 1.95), (9, 2.1), (20, 2.45), (30, 2.8), (33.3, 2.75)], GERMAN, casing=.36, tank=(1.1, -.16, .14), rake=(1.2, 2.0, .9))
     s.tower(-.2, 3.7, 1.0, 4.4, .75, ((1.1, 9.8), (3.3, 9.0)), (-3.4, 0, 3.9)); s.gun(-1.8, 3.9, 180, .02, 1.7, shield=False, r=.4); s.gun(7.0, None, 0, .088, 3.4, shield=False, r=.75, arc=(-150, 150), up=(-4, 30)); s.gear((.8, 5.4)); return s.done(screws=(1.1, -1.1))
 
 
-def UIX():
-    s = Sub('UIX', 76.5, 6.5, 4.7, [(-38.2, .5), (-34, 1.2), (-26, 1.7), (-6, 1.95), (12, 2.1), (26, 2.5), (36, 2.95), (38.2, 2.85)], GERMAN, casing=.50, tank=(1.1, -.20, .18), rake=(1.3, 2.1, .9))
+def BoatUIX():
+    s = Sub('BoatUIX', 76.5, 6.5, 4.7, [(-38.2, .5), (-34, 1.2), (-26, 1.7), (-6, 1.95), (12, 2.1), (26, 2.5), (36, 2.95), (38.2, 2.85)], GERMAN, casing=.50, tank=(1.1, -.20, .18), rake=(1.3, 2.1, .9))
     s.tower(.6, 5.0, 1.1, 4.5, .75, ((2.1, 9.9), (4.3, 9.1)), (-3.0, 0, 3.9)); s.gun(-1.4, 3.9, 180, .02, 1.7, shield=False, r=.4); s.gun(9.2, None, 0, .105, 4.2, shield=False, r=.8, up=(-4, 30)); s.gun(-9.5, None, 180, .037, 2.4, shield=False, r=.5); s.gear((1.8, 5.5)); return s.done(screws=(1.2, -1.2))
 
 
@@ -135,10 +135,10 @@ def Adua():
     s.tower(-3.8, 6.0, 1.3, 4.9, .8, ((.2, 9.8), (1.8, 9.4)), None, plan=[(6.0, .5), (5.0, 1.15), (2.0, 1.35), (-1.5, 1.3), (-3.8, .7)]); s.gun(9.0, None, 0, .10, 4.2, shield=False, r=.9, up=(-5, 35)); s.gear((1.0, 6.0)); return s.done(screws=(1.3, -1.3))
 
 
-NAMES = {f.__name__: (f, l) for f, l in ((UII, 42.7), (UVII, 66.6), (UIX, 76.5), (Orzel, 84.0), (Wilk, 78.5), (SBoatRN, 63.6), (TBoatRN, 84.3), (Shchuka, 57.0), (Malyutka, 44.5), (Stalinets, 77.8), (Redoutable, 92.3), (Adua, 60.2))}
+NAMES = {f.__name__: (f, l) for f, l in ((BoatUII, 42.7), (BoatUVII, 66.6), (BoatUIX, 76.5), (Orzel, 84.0), (Wilk, 78.5), (SBoatRN, 63.6), (TBoatRN, 84.3), (Shchuka, 57.0), (Malyutka, 44.5), (Stalinets, 77.8), (Redoutable, 92.3), (Adua, 60.2))}
 
 
-def make(name='UVII'): return NAMES[name][0]()
+def make(name='BoatUVII'): return NAMES[name][0]()
 
 
 if __name__ == '__main__':

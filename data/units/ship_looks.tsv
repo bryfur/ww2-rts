@@ -60,7 +60,7 @@ ships	Greece	Chao Ho		Danae	144	14.2	5	near
 ships	Greece	G		ClassAI	98.5	10.1	3.8	near
 ships	Greece	Kountouriotis		Soldati	106.7	10.2	3.6	near
 ships	Greece	Mississippi		Bretagne	166	26.9	9.8	near
-ships	Greece	Niki		T24	92.6	8.65	3.52	near
+ships	Greece	Niki		BoatT24	92.6	8.65	3.52	near
 ships	Greece	Pisa		Gangut	184.8	26.9	9.2	near
 ships	Greece	Thyella		Draug	69.2	7.3	2.9	near
 ships	Italy		Bolzano	Zara	182.7	20.6	6.8	near
@@ -112,7 +112,7 @@ ships	Poland	Wicher		Wicher	106.9	10.5	3.5	own
 ships	Portugal	Douro		ClassAI	98.5	10.1	3.8	near
 ships	Portugal	Guadiana		Draug	69.2	7.3	2.9	near
 ships	Romania		Regele Carol I	Passenger	130	15.5	5.2	near
-ships	Romania	Bistrița		T24	92.6	8.65	3.52	near
+ships	Romania	Bistrița		BoatT24	92.6	8.65	3.52	near
 ships	Romania	Regele Ferdinand		ClassVW	95.1	9	3.3	near
 ships	Romania	Vifor		Navigatori	107.3	10.2	3.6	near
 ships	Soviet Union	Admiral Hipper		Hipper	205.9	21.3	7.7	near
@@ -241,8 +241,8 @@ ships	Yugoslavia	Beograd		Bourrasque	106	9.7	3.5	near
 ships	Yugoslavia	Gazelle		Emden	155.1	14.3	5.93	near
 submarines	Denmark			SBoatRN	63.6	7.3	3.2	near
 submarines	Estonia	Kalev		SBoatRN	63.6	7.3	3.2	near
-submarines	Finland			UII	42.7	4.08	3.9	near
-submarines	Finland	Vetehinen		UVII	66.6	6.2	4.7	near
+submarines	Finland			BoatUII	42.7	4.08	3.9	near
+submarines	Finland	Vetehinen		BoatUVII	66.6	6.2	4.7	near
 submarines	France			SBoatRN	63.6	7.3	3.2	near
 submarines	France	Argonaute		SBoatRN	63.6	7.3	3.2	near
 submarines	France	Ariane		SBoatRN	63.6	7.3	3.2	near
@@ -258,20 +258,20 @@ submarines	France	Sirène		SBoatRN	63.6	7.3	3.2	near
 submarines	Germany	Liuzzi		Adua	60.2	6.5	4.7	near
 submarines	Germany	Marcello		Adua	60.2	6.5	4.7	near
 submarines	Germany	Marconi		Adua	60.2	6.5	4.7	near
-submarines	Germany	Type IA		UIX	76.5	6.5	4.7	near
-submarines	Germany	Type IIA		UII	42.7	4.08	3.9	own
-submarines	Germany	Type IIB		UII	42.7	4.08	3.9	own
-submarines	Germany	Type IIC		UII	42.7	4.08	3.9	own
-submarines	Germany	Type IID		UII	42.7	4.08	3.9	own
-submarines	Germany	Type IXA		UIX	76.5	6.5	4.7	own
-submarines	Germany	Type IXB		UIX	76.5	6.5	4.7	own
-submarines	Germany	Type IXC		UIX	76.5	6.5	4.7	own
-submarines	Germany	Type VIIA		UVII	66.6	6.2	4.7	own
-submarines	Germany	Type VIIB		UVII	66.6	6.2	4.7	own
-submarines	Germany	Type VIIC		UVII	66.6	6.2	4.7	own
-submarines	Germany	Type VIID		UVII	66.6	6.2	4.7	near
-submarines	Germany	Type XB		UIX	76.5	6.5	4.7	near
-submarines	Germany	Type XIV		UIX	76.5	6.5	4.7	near
+submarines	Germany	Type IA		BoatUIX	76.5	6.5	4.7	near
+submarines	Germany	Type IIA		BoatUII	42.7	4.08	3.9	own
+submarines	Germany	Type IIB		BoatUII	42.7	4.08	3.9	own
+submarines	Germany	Type IIC		BoatUII	42.7	4.08	3.9	own
+submarines	Germany	Type IID		BoatUII	42.7	4.08	3.9	own
+submarines	Germany	Type IXA		BoatUIX	76.5	6.5	4.7	own
+submarines	Germany	Type IXB		BoatUIX	76.5	6.5	4.7	own
+submarines	Germany	Type IXC		BoatUIX	76.5	6.5	4.7	own
+submarines	Germany	Type VIIA		BoatUVII	66.6	6.2	4.7	own
+submarines	Germany	Type VIIB		BoatUVII	66.6	6.2	4.7	own
+submarines	Germany	Type VIIC		BoatUVII	66.6	6.2	4.7	own
+submarines	Germany	Type VIID		BoatUVII	66.6	6.2	4.7	near
+submarines	Germany	Type XB		BoatUIX	76.5	6.5	4.7	near
+submarines	Germany	Type XIV		BoatUIX	76.5	6.5	4.7	near
 submarines	Greece			Wilk	78.5	5.9	4.2	near
 submarines	Italy			Adua	60.2	6.5	4.7	near
 submarines	Italy	Acciaio		Adua	60.2	6.5	4.7	own
@@ -315,7 +315,7 @@ submarines	Poland	S (Group I)		SBoatRN	63.6	7.3	3.2	near
 submarines	Poland	U		SBoatRN	63.6	7.3	3.2	near
 submarines	Poland	Wilk		Wilk	78.5	5.9	4.2	own
 submarines	Portugal			SBoatRN	63.6	7.3	3.2	near
-submarines	Romania			UVII	66.6	6.2	4.7	near
+submarines	Romania			BoatUVII	66.6	6.2	4.7	near
 submarines	Soviet Union	Bars		Stalinets	77.8	6.4	4.1	near
 submarines	Soviet Union	Dekabrist		Stalinets	77.8	6.4	4.1	near
 submarines	Soviet Union	Leninets		Stalinets	77.8	6.4	4.1	near
@@ -342,15 +342,15 @@ submarines	United Kingdom	S (Holland design)		SBoatRN	63.6	7.3	3.2	near
 submarines	United Kingdom	S (Navy design)		SBoatRN	63.6	7.3	3.2	near
 submarines	United Kingdom	S (Second Group)		SBoatRN	63.6	7.3	3.2	own
 submarines	United Kingdom	T		TBoatRN	84.3	8.1	4.5	own
-submarines	United Kingdom	Type VIIC		UVII	66.6	6.2	4.7	near
+submarines	United Kingdom	Type VIIC		BoatUVII	66.6	6.2	4.7	near
 submarines	United Kingdom	U		SBoatRN	63.6	7.3	3.2	near
 submarines	Yugoslavia	Hrabri		SBoatRN	63.6	7.3	3.2	near
 submarines	Yugoslavia	Ostevnik		SBoatRN	63.6	7.3	3.2	near
 submarines	Yugoslavia	Osvetnik		SBoatRN	63.6	7.3	3.2	near
 types		Danube barge		DanubeBarge	62	8.2	1.8	own
-types		R-boat		RBoot	41	5.8	1.7	own
+types		R-boat		BoatR	41	5.8	1.7	own
 types		Rhine barge		RhineBarge	80	9.4	2.3	own
-types		S-boat		SBoot	34.62	5.26	1.42	own
+types		S-boat		BoatS	34.62	5.26	1.42	own
 types		aviso Grille		Grille	135.1	13.5	3.8	own
 types		coaster		Coaster	58	9.2	3.6	own
 types		collier		Collier	88	13	5.6	own
@@ -361,16 +361,16 @@ types		lighter		Lighter	30	7	1.8	own
 types		liner		Liner	200	24.4	8.8	own
 types		minelayer Gryf		Gryf	103	13.06	3.6	own
 types		minesweeper Jaskółka		Jaskolka	45	5.5	1.7	own
-types		minesweeper M35		M35	68.1	8.7	2.65	own
+types		minesweeper M35		BoatM35	68.1	8.7	2.65	own
 types		ore ship		OreShip	134	17.8	7.6	own
 types		paddle tug		PaddleTug	65	8	1.3	own
 types		passenger steamer		Passenger	130	15.5	5.2	own
 types		river monitor		MonitorPL	34.5	5.05	0.7	own
 types		supply tanker Altmark		Uckermark	178.25	22	9.3	own
 types		tanker		Tanker	150	19.4	8.6	own
-types		torpedo boat 1923		T23	87.7	8.25	3.65	own
-types		torpedo boat 1924		T24	92.6	8.65	3.52	own
-types		torpedo boat 1935		T35	84.3	8.62	2.83	own
+types		torpedo boat 1923		BoatT23	87.7	8.25	3.65	own
+types		torpedo boat 1924		BoatT24	92.6	8.65	3.52	own
+types		torpedo boat 1935		BoatT35	84.3	8.62	2.83	own
 types		train ferry		Ferry	113	16.2	4.9	own
 types		tramp		Tramp	128	16.8	7.4	own
 types		trawler		Trawler	48	8	4	own

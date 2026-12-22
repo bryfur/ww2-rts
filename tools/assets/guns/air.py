@@ -191,7 +191,7 @@ def skin(rgb, under, spots=None, name='skin', line=None, size=3.2, share=.46, we
         f = n.math('GREATER_THAN', n.cells(1.0, v, out='Color'), 1 - share)
         c = n.mix(c, n.tone(spots, n.add(.92, n.mul(n.noise(.8, 4), .16))), f)
     below = n.step(n.nz, -.12, -.30)
-    if line is not None: below = n.most(below, n.step(n.z, line + .04, line - .04))
+    if line is not None: below = n.most(below, n.mul(n.step(n.z, line + .04, line - .04), n.step(n.nz, .50, .30)))       # sides, not the upper side of a low wing
     c = n.mix(c, n.tone(under, n.add(.90, n.mul(n.noise(1.3, 4), .18))), below)
     c = n.tone(c, n.sub(1.0, n.mul(n.most(n.rows(n.x, .92, .018), n.rows(n.y, 1.15, .014)), .22)))            # joints of the sheets
     c = n.mix(c, n.tone(c, .72), n.mul(n.step(n.noise(2.2, 5, .6, n.at((.25, 1.6, 1.6))), .58, .80), .30))      # oil and smoke drawn out along the body

@@ -166,6 +166,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
         f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
+        if (!foot && it.model != Horse && !v.terrain.fair && v.terrain.sky.mud > 0.1f) f.tint = tintOf(1 + 0.16f * v.terrain.sky.mud, 1 - 0.02f * v.terrain.sky.mud, 1 - 0.24f * v.terrain.sky.mud, 0.35f * v.terrain.sky.mud);      // plastered
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;

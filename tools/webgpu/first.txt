@@ -1,0 +1,17 @@
+wait 1
+shot 1-menu
+move 481 361
+wait 0.5
+click 481 361
+wait 3
+shot 2-new-war
+key F1
+wait 3
+shot 3-timings
+wheel 640 330 20
+wait 5
+shot 4-closer
+wheel 640 330 14
+wait 6
+shot 5-field
+memory

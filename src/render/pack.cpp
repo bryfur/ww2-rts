@@ -2,10 +2,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <zstd.h>
 
 namespace render {
@@ -19,8 +15,7 @@ V3 turned(V3 v, const float a[3], float angle) {                    // about an 
 }  // namespace
 
 void Pack::close() {
-    if (data_) munmap(const_cast<uint8_t*>(data_), length_);
-    data_ = nullptr, length_ = 0;
+    file_.reset();
     names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), sections_.clear(), byName_.clear();
     pages = side = mips = 0;
 }
@@ -31,7 +26,10 @@ const Pack::Section* Pack::section(uint32_t kind, uint32_t index) const {
 }
 bool Pack::read(Large l, uint32_t index, void* to) const {
     const Section* s = section(l, index);
-    return s && (!s->full || ZSTD_decompress(to, s->full, data_ + s->at, s->packed) == s->full);       // the checksum is looked at too
+    if (!s || !s->full) return s;
+    std::vector<uint8_t> room;
+    const uint8_t* p = file_->read(s->at, size_t(s->packed), room);
+    return p && ZSTD_decompress(to, size_t(s->full), p, size_t(s->packed)) == s->full;       // the checksum is looked at too
 }
 uint64_t Pack::size(Large l) const {
     const Section* s = section(l, 0);
@@ -52,22 +50,20 @@ template <class T> bool Pack::table(uint32_t kind, std::vector<T>& out) {
 bool Pack::open(const std::string& file, std::string& error) {
     close();
     auto no = [&](const char* why) { error = file + ": " + why; close(); return false; };
-    const int fd = ::open(file.c_str(), O_RDONLY);
-    if (fd < 0) return no("not there");
-    struct stat st;
-    void* m = fstat(fd, &st) == 0 && st.st_size >= 32 ? mmap(nullptr, size_t(st.st_size), PROT_READ, MAP_PRIVATE, fd, 0) : MAP_FAILED;
-    ::close(fd);
-    if (m == MAP_FAILED) return no("cannot be read");
-    data_ = static_cast<const uint8_t*>(m), length_ = uint64_t(st.st_size);
+    file_ = map::openSource(file);
+    if (!file_) return no("not there");
+    std::vector<uint8_t> room;
+    const uint8_t* head = file_->read(0, 32, room);
+    if (!head || std::memcmp(head, "WW2MODEL", 8)) return no("not a file of models");
     uint32_t version, count;
     uint64_t whole;
-    std::memcpy(&version, data_ + 8, 4), std::memcpy(&count, data_ + 12, 4), std::memcpy(&whole, data_ + 16, 8);
-    if (std::memcmp(data_, "WW2MODEL", 8)) return no("not a file of models");
+    std::memcpy(&version, head + 8, 4), std::memcpy(&count, head + 12, 4), std::memcpy(&whole, head + 16, 8);
     if (version != kVersion) return no("of another version; run tools/assets/make --pack again");
-    if (whole != length_ || count > 4096 || 32 + uint64_t(count) * sizeof(Section) > length_) return no("not whole");
+    const uint8_t* list = whole != file_->size() || count > 4096 ? nullptr : file_->read(32, count * sizeof(Section), room);
+    if (!list) return no("not whole");
     sections_.resize(count);
-    std::memcpy(sections_.data(), data_ + 32, count * sizeof(Section));
-    for (auto& s : sections_) if (s.at > length_ || s.packed > length_ - s.at || s.full > (1ull << 32) || (s.full && ZSTD_getFrameContentSize(data_ + s.at, s.packed) != s.full)) return no("not whole");
+    std::memcpy(sections_.data(), list, count * sizeof(Section));
+    for (auto& s : sections_) if (s.at > whole || s.packed > whole - s.at || s.full > (1ull << 32)) return no("not whole");
     std::vector<uint32_t> p;
     if (!table(kNames, names) || !table(kModels, models) || !table(kLevels, levels) || !table(kParts, parts) || !table(kPlaces, places) || !table(kSkeletons, skeletons) || !table(kClips, clips) || !table(kPages, p) || p.size() != 3) return no("damaged");
     pages = p[0], side = p[1], mips = p[2];

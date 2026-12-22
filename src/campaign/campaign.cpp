@@ -272,6 +272,13 @@ void Campaign::hold() {
     for (auto [c, n] : change) take(c, n);
 }
 
+// Works, or a town with something left in its stores.
+bool Campaign::behindWalls(const Unit& u) const {
+    const int k = ground->city[size_t(u.cell)];
+    return ground->fort[size_t(u.cell)] > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
+}
+int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
+
 // ---- Rest, wear and supply used ------------------------------------------------------------------------------
 void Campaign::rest() {
     for (size_t i = 0; i < units.size(); ++i) {
@@ -306,8 +313,8 @@ void Campaign::rest() {
         if (fighting) u.fatigue = int16_t(std::min(1000, u.fatigue + 8));
         // Cohesion comes back with rest and food, faster in good troops, and leaks away without supply.
         // Shut in, it loses heart day by day: slowly behind walls with stores, soon in the open.
-        const bool walls = ground->fort[size_t(u.cell)] > 20 || (ground->city[size_t(u.cell)] >= 0 && stock[size_t(ground->city[size_t(u.cell)])] > 0 && ground->cities[size_t(ground->city[size_t(u.cell)])].people >= 80);
-        const int most = at_war ? std::max(150, spirit_[u.nation] - (walls ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))) : 1000;
+        const bool walls = behindWalls(u);
+        const int most = at_war ? heart(u) : 1000;
         if (u.cohesion > most) u.cohesion = int16_t(std::max(most, u.cohesion - (walls ? hour % 2 : 3)));
         if (!fighting && u.cohesion < most) {
             float back = (touched ? 4.0f : moving ? 7.0f : 15.0f) * (0.6f + float(u.experience) / 1300) * std::min(1.0f, float(stores(u)) / 350);

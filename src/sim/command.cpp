@@ -213,7 +213,7 @@ void Battle::command() {
         if (b.task < 0) continue;
         const Task& t = b.plan[size_t(b.task)];
         if (t.mission != Mission::Attack) continue;
-        if (t.start > tick) b.wake = std::min(b.wake, t.start);
+        b.wake = std::min(b.wake, b.phase == Attacking ? tick + 1 : std::max(tick + 1, t.start));     // an attack under way is led every minute
         // Shells from shortly before the attack until our men are close: on the positions we know of near the objective,
         // or over the whole of it if we know of none.
         if (b.phase > Attacking || (b.phase == Forming ? tick < t.start - 12 || tick > t.start + 60 : tick - b.since > 30)) continue;

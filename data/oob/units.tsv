@@ -280,16 +280,16 @@ sov_tb22	sov_a3	Soviet Union	brigade	Soviet tank brigade, T-26	22nd Light Tank B
 sov_sd5	sov_a3	Soviet Union	division	Soviet rifle division	5th Rifle Division	Mikhail Grishin	55.410	28.420	100	1939-09-17	ruwiki,rkka,niehorster	high
 sov_tb25	sov_a3	Soviet Union	brigade	Soviet tank brigade, T-26	25th Light Tank Brigade	Arseny Borzikov	55.360	28.500	99	1939-09-17	ruwiki,niehorster	medium
 sov_sd10	sov_a3	Soviet Union	division	Soviet rifle division	10th Rifle Division	I. I. Fadeyev	55.580	28.620	100	1939-09-18	ruwiki,rkka,niehorster	medium
-sov_sk10	sov_a3	Soviet Union	corps		10th Rifle Corps	Yegorov	55.189	30.185			niehorster	low
-sov_sd115	sov_sk10	Soviet Union	division	Soviet rifle division	115th Rifle Division	M. A. Romanov	55.170	30.150	43	1939-09-22	niehorster,rkka	low
+sov_sk10	sov_a3	Soviet Union	corps		10th Rifle Corps	Yevgeny Yegorov	55.189	30.185			niehorster	low
+sov_sd115	sov_sk10	Soviet Union	division	Soviet rifle division	115th Rifle Division	Mikhail Afanasyevich Romanov	55.170	30.150	43	1939-09-22	niehorster,rkka	low
 sov_sd126	sov_sk10	Soviet Union	division	Soviet rifle division	126th Rifle Division	Nikolai Sokolov	55.450	28.880	43	1939-09-22	niehorster,rkka	low
 sov_a11	sov_bf	Soviet Union	army		11th Army (Minsk Group)	Nikifor Medvedev	53.880	27.480			ruwiki,niehorster	high
 sov_sk16	sov_a11	Soviet Union	corps		16th Rifle Corps	Alexander Korobkov	53.980	27.350			ruwiki,niehorster	medium
-sov_sd2	sov_sk16	Soviet Union	division	Soviet rifle division	2nd Rifle Division	S. I. Yeryomin	54.030	27.240	100	1939-09-17	ruwiki,rkka,niehorster	high
-sov_sd100	sov_sk16	Soviet Union	division	Soviet rifle division	100th Rifle Division	A. N. Yermakov	53.950	27.220	100	1939-09-17	ruwiki,rkka,niehorster	medium
+sov_sd2	sov_sk16	Soviet Union	division	Soviet rifle division	2nd Rifle Division	Stepan Yeryomin	54.030	27.240	100	1939-09-17	ruwiki,rkka,niehorster	high
+sov_sd100	sov_sk16	Soviet Union	division	Soviet rifle division	100th Rifle Division	Arkady Yermakov	53.950	27.220	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_kk3	sov_a11	Soviet Union	corps		3rd Cavalry Corps	Yakov Cherevichenko	54.130	27.550			ruwiki	medium
-sov_kd7	sov_kk3	Soviet Union	division	Soviet cavalry division	7th Cavalry Division		54.220	27.550	100	1939-09-17	ruwiki,rkka	medium
-sov_kd36	sov_kk3	Soviet Union	division	Soviet cavalry division	36th Cavalry Division		54.100	27.380	100	1939-09-17	ruwiki,rkka	medium
+sov_kd7	sov_kk3	Soviet Union	division	Soviet cavalry division	7th Cavalry Division	Fyodor Kamkov	54.220	27.550	100	1939-09-17	ruwiki,rkka	medium
+sov_kd36	sov_kk3	Soviet Union	division	Soviet cavalry division	36th Cavalry Division	Yefim Zybin	54.100	27.380	100	1939-09-17	ruwiki,rkka	medium
 sov_tb6	sov_a11	Soviet Union	brigade	Soviet tank brigade, BT	6th Light Tank Brigade	Nikolai Bolotnikov	54.050	27.290	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_kmg	sov_bf	Soviet Union	army		Dzerzhinsk Cavalry-Mechanised Group	Ivan Boldin	53.690	27.170			ruwiki,niehorster	high
 sov_tk15	sov_kmg	Soviet Union	corps		15th Tank Corps	Mikhail Petrov	53.660	27.100			ruwiki,niehorster	high
@@ -300,53 +300,53 @@ sov_kk6	sov_kmg	Soviet Union	corps		6th Cavalry Corps	Andrei Yeremenko	53.470	27
 sov_kd4	sov_kk6	Soviet Union	division	Soviet cavalry division	4th Cavalry Division	Ivan Muzychenko	53.500	27.070	100	1939-09-17	ruwiki,niehorster	medium
 sov_kd6	sov_kk6	Soviet Union	division	Soviet cavalry division	6th Cavalry Division		53.450	27.100	100	1939-09-17	ruwiki,niehorster	medium
 sov_kd11	sov_kk6	Soviet Union	division	Soviet cavalry division	11th Cavalry Division		53.420	27.180	100	1939-09-17	ruwiki,niehorster	medium
-sov_sk5	sov_kmg	Soviet Union	corps		5th Rifle Corps	Andrei Garnov	53.750	27.330			ruwiki,niehorster	medium
+sov_sk5	sov_kmg	Soviet Union	corps		5th Rifle Corps	Alexander Garnov	53.750	27.330			ruwiki,niehorster	medium
 sov_sd13	sov_sk5	Soviet Union	division	Soviet rifle division	13th Rifle Division	Andrei Naumov	53.740	27.250	100	1939-09-17	ruwiki,rkka,niehorster	medium
-sov_sd4	sov_sk5	Soviet Union	division	Soviet rifle division	4th Rifle Division	N. F. Klyuchnikov	53.600	27.230	100	1939-09-17	ruwiki,rkka,niehorster	medium
+sov_sd4	sov_sk5	Soviet Union	division	Soviet rifle division	4th Rifle Division	Nikolai Klyuchnikov	53.600	27.230	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_tb21	sov_bf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	21st Heavy Tank Brigade	Andrei Potaturchev	53.840	27.450	100	1939-09-17	ruwiki,niehorster	high
 sov_a4	sov_bf	Soviet Union	army		4th Army (Slutsk Group)	Vasily Chuikov	53.030	27.550			ruwiki,niehorster	high
-sov_sd8	sov_a4	Soviet Union	division	Soviet rifle division	8th Rifle Division		53.080	27.000	100	1939-09-17	ruwiki,rkka	high
+sov_sd8	sov_a4	Soviet Union	division	Soviet rifle division	8th Rifle Division	Ivan Fursin	53.080	27.000	100	1939-09-17	ruwiki,rkka	high
 sov_tb29	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	29th Light Tank Brigade	Semyon Krivoshein	53.170	27.200	74	1939-09-17	ruwiki,niehorster	high
 sov_tb32	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	32nd Light Tank Brigade	I. I. Gryzunov	53.170	27.460	87	1939-09-17	ruwiki,niehorster	medium
 sov_sk23	sov_a4	Soviet Union	corps		23rd Rifle Corps	Stepan Akimov	52.046	29.272			ruwiki,niehorster	medium
 sov_sd52	sov_sk23	Soviet Union	division	Soviet rifle division	52nd Rifle Division	Ivan Russiyanov	52.220	27.860	100	1939-09-18	ruwiki,rkka,niehorster	medium
 sov_sd143	sov_sk23	Soviet Union	division	Soviet rifle division	143rd Rifle Division	S. V. Orlov	53.040	28.270	43	1939-09-18	ruwiki,rkka,niehorster	low
-sov_sd55	sov_a4	Soviet Union	division	Soviet rifle division	55th Rifle Division		53.127	29.193	100	1939-09-23	niehorster,rkka	low
+sov_sd55	sov_a4	Soviet Union	division	Soviet rifle division	55th Rifle Division	Karp Stepanov	53.127	29.193	100	1939-09-23	niehorster,rkka	low
 sov_sd122	sov_a4	Soviet Union	division	Soviet rifle division	122nd Rifle Division	Pyotr Shevchenko	53.300	28.640	43	1939-09-23	niehorster,rkka	low
 sov_a10	sov_bf	Soviet Union	army		10th Army	Ivan Zakharkin	53.860	27.680			ruwiki,niehorster	high
 sov_sk11	sov_a10	Soviet Union	corps		11th Rifle Corps	Mikhail Shumilov	53.250	27.420			ruwiki,niehorster	medium
 sov_sd6	sov_sk11	Soviet Union	division	Soviet rifle division	6th Rifle Division	Nikolai Zolotukhin	53.380	27.360	100	1939-09-19	ruwiki,rkka,niehorster	low
-sov_sd33	sov_sk11	Soviet Union	division	Soviet rifle division	33rd Rifle Division		53.420	27.690	100	1939-09-19	ruwiki,rkka	low
-sov_sd121	sov_sk11	Soviet Union	division	Soviet rifle division	121st Rifle Division	A. I. Mavrichev	53.170	29.100	43	1939-09-20	ruwiki,rkka,niehorster	low
+sov_sd33	sov_sk11	Soviet Union	division	Soviet rifle division	33rd Rifle Division	Karp Zheleznikov	53.420	27.690	100	1939-09-19	ruwiki,rkka	low
+sov_sd121	sov_sk11	Soviet Union	division	Soviet rifle division	121st Rifle Division	Alexander Mavrichev	53.170	29.100	43	1939-09-20	ruwiki,rkka,niehorster	low
 sov_sk3	sov_a10	Soviet Union	corps		3rd Rifle Corps	Pavel Batov	54.030	28.090			niehorster	low
 sov_sd29	sov_sk3	Soviet Union	division	Soviet rifle division	29th Rifle Division		54.200	28.420	100	1939-09-23	niehorster,rkka	low
-sov_sd113	sov_sk3	Soviet Union	division	Soviet rifle division	113th Rifle Division		54.100	28.330	43	1939-09-24	niehorster,rkka	low
-sov_sd150	sov_sk3	Soviet Union	division	Soviet rifle division	150th Rifle Division	S. A. Knyazkov	54.515	30.422	43	1939-09-24	niehorster,rkka	low
+sov_sd113	sov_sk3	Soviet Union	division	Soviet rifle division	113th Rifle Division	Alexander Nechaev	54.100	28.330	43	1939-09-24	niehorster,rkka	low
+sov_sd150	sov_sk3	Soviet Union	division	Soviet rifle division	150th Rifle Division	Sergei Knyazkov	54.515	30.422	43	1939-09-24	niehorster,rkka	low
 sov_sk24	sov_bf	Soviet Union	corps		24th Rifle Corps		53.899	30.325			niehorster	low
 sov_sd139	sov_sk24	Soviet Union	division	Soviet rifle division	139th Rifle Division	Nikolai Belyaev	54.750	32.000	43	1939-09-26	niehorster,rkka	low
 sov_sd145	sov_sk24	Soviet Union	division	Soviet rifle division	145th Rifle Division	Alexander Volkhin	53.900	30.380	43	1939-09-26	niehorster,rkka	low
-sov_sd64	sov_bf	Soviet Union	division	Soviet rifle division	64th Rifle Division		54.783	32.047	43	1939-09-26	niehorster,rkka	low
-sov_sd164	sov_bf	Soviet Union	division	Soviet rifle division	164th Rifle Division	S. I. Denisov	54.560	30.500	43	1939-09-26	niehorster,rkka	low
+sov_sd64	sov_bf	Soviet Union	division	Soviet rifle division	64th Rifle Division	Alexander Volkov	54.783	32.047	43	1939-09-26	niehorster,rkka	low
+sov_sd164	sov_bf	Soviet Union	division	Soviet rifle division	164th Rifle Division	Sergei Denisov	54.560	30.500	43	1939-09-26	niehorster,rkka	low
 sov_uf		Soviet Union	front		Ukrainian Front	Semyon Timoshenko	49.420	26.990			ruwiki,niehorster	medium
 sov_a5	sov_uf	Soviet Union	army		5th Army (Shepetovka Group)	Ivan Sovetnikov	50.180	27.060			ruwiki,niehorster	high
-sov_sk15	sov_a5	Soviet Union	corps		15th Rifle Corps		51.110	28.050			ruwiki	medium
+sov_sk15	sov_a5	Soviet Union	corps		15th Rifle Corps	Vasily Repin	51.110	28.050			ruwiki	medium
 sov_sd60	sov_sk15	Soviet Union	division	Soviet rifle division	60th Rifle Division	Markis Salikhov	51.220	27.580	100	1939-09-17	ruwiki,rkka,niehorster	high
-sov_sd87	sov_sk15	Soviet Union	division	Soviet rifle division	87th Rifle Division	F. N. Matykin	50.800	27.350	100	1939-09-17	ruwiki,rkka,niehorster	high
+sov_sd87	sov_sk15	Soviet Union	division	Soviet rifle division	87th Rifle Division	Filipp Matykin	50.800	27.350	100	1939-09-17	ruwiki,rkka,niehorster	high
 sov_sk8	sov_a5	Soviet Union	corps		8th Rifle Corps	Rubin	50.320	26.950			ruwiki,niehorster	medium
 sov_sd45	sov_sk8	Soviet Union	division	Soviet rifle division	45th Rifle Division	Ivan Kornilov	50.600	27.400	100	1939-09-17	ruwiki,rkka,niehorster	high
 sov_sd81	sov_sk8	Soviet Union	division	Soviet rifle division	81st Rifle Division	Semyon Kondrusev	50.300	26.870	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_sd44	sov_sk8	Soviet Union	division	Soviet rifle division	44th Rifle Division	Alexei Vinogradov	50.130	26.800	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_tb36	sov_a5	Soviet Union	brigade	Soviet tank brigade, T-26	36th Light Tank Brigade	Mikhail Bogomolov	50.240	26.800	119	1939-09-17	ruwiki,niehorster	medium
 sov_a6	sov_uf	Soviet Union	army		6th Army (Volochisk Group)	Filipp Golikov	49.560	26.280			ruwiki,niehorster	high
-sov_sk17	sov_a6	Soviet Union	corps		17th Rifle Corps		49.520	26.350			ruwiki	medium
+sov_sk17	sov_a6	Soviet Union	corps		17th Rifle Corps	Konstantin Kolganov	49.520	26.350			ruwiki	medium
 sov_sd96	sov_sk17	Soviet Union	division	Soviet rifle division	96th Rifle Division	Grigory Khalyuzin	49.530	26.220	100	1939-09-17	ruwiki,rkka,niehorster	high
-sov_sd97	sov_sk17	Soviet Union	division	Soviet rifle division	97th Rifle Division	Gavriil Sherstyuk	49.270	26.290	100	1939-09-17	ruwiki,rkka,niehorster	low
+sov_sd97	sov_sk17	Soviet Union	division	Soviet rifle division	97th Rifle Division	Gavriil Sherstyuk	49.600	26.220	100	1939-09-17	ruwiki,rkka,niehorster,meltyukhov	medium
 sov_tb38	sov_a6	Soviet Union	brigade	Soviet tank brigade, T-26	38th Light Tank Brigade	Pyotr Volokh	49.460	26.400	57	1939-09-17	ruwiki,niehorster	medium
 sov_tb10	sov_a6	Soviet Union	brigade	Soviet heavy tank brigade, T-28	10th Heavy Tank Brigade	G. I. Ivanov	49.510	26.760	57	1939-09-17	ruwiki,niehorster	high
 sov_kk2	sov_a6	Soviet Union	corps		2nd Cavalry Corps	Fyodor Kostenko	49.700	26.550			ruwiki,niehorster	medium
-sov_kd3	sov_kk2	Soviet Union	division	Soviet cavalry division	3rd Cavalry Division		49.700	26.350	100	1939-09-17	ruwiki,rkka	low
-sov_kd5	sov_kk2	Soviet Union	division	Soviet cavalry division	5th Cavalry Division		49.630	26.320	100	1939-09-17	ruwiki,rkka	low
-sov_kd14	sov_kk2	Soviet Union	division	Soviet cavalry division	14th Cavalry Division		49.800	26.420	100	1939-09-17	ruwiki,rkka	low
+sov_kd3	sov_kk2	Soviet Union	division	Soviet cavalry division	3rd Cavalry Division	Mikhail Maleyev	49.700	26.350	100	1939-09-17	ruwiki,rkka,meltyukhov	medium
+sov_kd5	sov_kk2	Soviet Union	division	Soviet cavalry division	5th Cavalry Division		49.630	26.320	100	1939-09-17	ruwiki,rkka,meltyukhov	medium
+sov_kd14	sov_kk2	Soviet Union	division	Soviet cavalry division	14th Cavalry Division	Vasily Kryuchenkin	49.800	26.420	100	1939-09-17	ruwiki,rkka,meltyukhov	medium
 sov_tb24	sov_a6	Soviet Union	brigade	Soviet tank brigade, BT	24th Light Tank Brigade	Pavel Fotchenkov	49.580	26.330	94	1939-09-17	ruwiki,niehorster	high
 sov_a12	sov_uf	Soviet Union	army		12th Army (Kamenets-Podolsky Group)	Ivan Tyulenev	48.680	26.580			ruwiki,niehorster	high
 sov_sk13	sov_a12	Soviet Union	corps		13th Rifle Corps	Nikolai Kirillov	48.720	26.500			ruwiki,niehorster	medium
@@ -354,9 +354,9 @@ sov_sd72	sov_sk13	Soviet Union	division	Soviet rifle division	72nd Rifle Divisio
 sov_sd99	sov_sk13	Soviet Union	division	Soviet rifle division	99th Rifle Division	Ivan Turunov	48.560	26.480	100	1939-09-17	ruwiki,rkka,niehorster	low
 sov_kk4	sov_a12	Soviet Union	corps		4th Cavalry Corps	Dmitry Ryabyshev	48.960	26.450			ruwiki,niehorster	low
 sov_kd32	sov_kk4	Soviet Union	division	Soviet cavalry division	32nd Cavalry Division		49.000	26.350	100	1939-09-17	ruwiki,rkka	low
-sov_kd34	sov_kk4	Soviet Union	division	Soviet cavalry division	34th Cavalry Division		48.780	26.380	100	1939-09-17	ruwiki,rkka	low
+sov_kd34	sov_kk4	Soviet Union	division	Soviet cavalry division	34th Cavalry Division	Vladimir Tsetlin	48.780	26.380	100	1939-09-17	ruwiki,rkka	low
 sov_kk5	sov_a12	Soviet Union	corps		5th Cavalry Corps		49.190	26.830			ruwiki	low
-sov_kd9	sov_kk5	Soviet Union	division	Soviet cavalry division	9th Cavalry Division		49.170	26.570	100	1939-09-17	ruwiki,rkka	low
+sov_kd9	sov_kk5	Soviet Union	division	Soviet cavalry division	9th Cavalry Division	Nikolai Belov	49.170	26.570	100	1939-09-17	ruwiki,rkka	low
 sov_kd16	sov_kk5	Soviet Union	division	Soviet cavalry division	16th Cavalry Division		49.120	26.700	100	1939-09-17	ruwiki,rkka	low
 sov_tk25	sov_a12	Soviet Union	corps		25th Tank Corps	Ivan Yarkin	49.080	26.400			ruwiki,niehorster	medium
 sov_tb4	sov_tk25	Soviet Union	brigade	Soviet tank brigade, BT	4th Light Tank Brigade	Polikarpov	49.070	26.250	103	1939-09-17	ruwiki,niehorster	medium
@@ -364,15 +364,15 @@ sov_tb5	sov_tk25	Soviet Union	brigade	Soviet tank brigade, BT	5th Light Tank Bri
 sov_mb1	sov_tk25	Soviet Union	brigade	Soviet motorised rifle brigade	1st Motorised Rifle and Machine-gun Brigade		49.040	26.320	100	1939-09-17	ruwiki,niehorster	medium
 sov_tb23	sov_a12	Soviet Union	brigade	Soviet tank brigade, BT	23rd Light Tank Brigade	Timofei Mishanin	48.650	26.380	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_tb26	sov_a12	Soviet Union	brigade	Soviet tank brigade, T-26	26th Light Tank Brigade	Kuzma Semenchenko	48.940	26.360	100	1939-09-17	ruwiki,rkka,niehorster	low
-sov_tb14	sov_uf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	14th Heavy Tank Brigade	Nikolai Feklenko	50.450	30.350	100	1939-09-22	niehorster,rkka	low
+sov_tb14	sov_uf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	14th Heavy Tank Brigade		50.450	30.350	100	1939-09-22	niehorster,rkka	low
 sov_a13	sov_uf	Soviet Union	army		13th Army		48.450	27.800			niehorster	low
 sov_sk27	sov_uf	Soviet Union	corps		27th Rifle Corps	Pavel Artemenko	50.250	28.620			niehorster	low
-sov_sd7	sov_sk27	Soviet Union	division	Soviet rifle division	7th Rifle Division	S. V. Berzin	50.950	28.650	43	1939-09-24	niehorster,rkka	low
+sov_sd7	sov_sk27	Soviet Union	division	Soviet rifle division	7th Rifle Division	Sergei Verzin	50.950	28.650	43	1939-09-24	niehorster,rkka	low
 sov_sd131	sov_sk27	Soviet Union	division	Soviet rifle division	131st Rifle Division	Andrei Astanin	50.580	27.650	43	1939-09-24	niehorster,rkka	low
 sov_sd41	sov_sk27	Soviet Union	division	Soviet rifle division	41st Rifle Division	Georgy Mikushev	50.100	27.100	100	1939-09-22	rkka,niehorster	low
 sov_sk36	sov_uf	Soviet Union	corps		36th Rifle Corps		49.894	28.582			niehorster	low
-sov_sd140	sov_sk36	Soviet Union	division	Soviet rifle division	140th Rifle Division	L. G. Bazanets	49.920	28.500	43	1939-09-25	niehorster,rkka	low
-sov_sd169	sov_sk36	Soviet Union	division	Soviet rifle division	169th Rifle Division	N. L. Nikitin	49.230	28.400	43	1939-09-25	niehorster,rkka	low
+sov_sd140	sov_sk36	Soviet Union	division	Soviet rifle division	140th Rifle Division	Luka Basanets	49.920	28.500	43	1939-09-25	niehorster,rkka	low
+sov_sd169	sov_sk36	Soviet Union	division	Soviet rifle division	169th Rifle Division	Golovatsky	49.230	28.400	43	1939-09-25	niehorster,rkka	low
 sov_sd141	sov_sk36	Soviet Union	division	Soviet rifle division	141st Rifle Division	Yakov Tonkonogov	49.710	28.830	43	1939-09-26	rkka,niehorster	low
 sov_sk49	sov_uf	Soviet Union	corps		49th Rifle Corps		49.450	27.100			niehorster	low
 sov_sd23	sov_sk49	Soviet Union	division	Soviet rifle division	23rd Rifle Division	Vasily Pavlov	49.380	27.620	43	1939-09-24	niehorster,rkka	low
@@ -382,106 +382,106 @@ sov_sk37	sov_uf	Soviet Union	corps		37th Rifle Corps	Semyon Zybin	49.035	28.114	
 sov_sd58	sov_sk37	Soviet Union	division	Soviet rifle division	58th Rifle Division	Ivan Nikitin	48.890	26.850	100	1939-09-22	niehorster,rkka	low
 sov_sd130	sov_sk37	Soviet Union	division	Soviet rifle division	130th Rifle Division		49.070	27.680	43	1939-09-25	niehorster,rkka	low
 sov_sd146	sov_sk37	Soviet Union	division	Soviet rifle division	146th Rifle Division	Ivan Gerasimov	49.050	28.120	43	1939-09-25	niehorster,rkka	low
-sov_sd25	sov_uf	Soviet Union	division	Soviet rifle division	25th Rifle Division	D. I. Kislitsyn	50.420	30.600	43	1939-09-26	rkka,niehorster	low
-sov_sd15	sov_a13	Soviet Union	division	Soviet rifle division	15th Rifle Division	Mikhail Solomatin	46.970	31.990	43	1939-09-24	niehorster,rkka	medium
-sov_sd51	sov_a13	Soviet Union	division	Soviet rifle division	51st Rifle Division	Pyotr Tsirulnikov	46.860	29.680	60	1939-09-17	niehorster,rkka	medium
+sov_sd25	sov_uf	Soviet Union	division	Soviet rifle division	25th Rifle Division	Dmitry Kislitsyn	50.420	30.600	43	1939-09-26	rkka,niehorster	low
+sov_sd15	sov_a13	Soviet Union	division	Soviet rifle division	15th Rifle Division	Pyotr Sorokin	46.970	31.990	43	1939-09-24	niehorster,rkka	medium
+sov_sd51	sov_a13	Soviet Union	division	Soviet rifle division	51st Rifle Division		46.860	29.680	60	1939-09-17	niehorster,rkka	medium
 sov_sd95	sov_a13	Soviet Union	division	Soviet rifle division	95th Rifle Division	Daniil Yegorov	47.750	29.520	80	1939-09-17	niehorster,rkka	medium
-sov_sd124	sov_a13	Soviet Union	division	Soviet rifle division	124th Rifle Division	F. G. Sushchy	48.480	27.850	43	1939-09-25	niehorster,rkka	low
+sov_sd124	sov_a13	Soviet Union	division	Soviet rifle division	124th Rifle Division	Filipp Sushchy	48.480	27.850	43	1939-09-25	niehorster,rkka	low
 sov_sd135	sov_a13	Soviet Union	division	Soviet rifle division	135th Rifle Division	Fyodor Smekhotvorov	48.800	29.380	43	1939-09-25	niehorster,rkka	low
 sov_sd187	sov_a13	Soviet Union	division	Soviet rifle division	187th Rifle Division	Pavel Abramidze	48.280	28.320	43	1939-09-25	niehorster,rkka	low
 sov_lvo		Soviet Union	front		Leningrad Military District	Kirill Meretskov	59.940	30.310			rkka	medium
-sov_sd11	sov_lvo	Soviet Union	division	Soviet rifle division	11th Rifle Division		59.370	28.610	62	1939-09-01	rkka	medium
-sov_sd16	sov_lvo	Soviet Union	division	Soviet rifle division	16th Rifle Division		58.520	31.270	62	1939-09-01	rkka	medium
+sov_sd11	sov_lvo	Soviet Union	division	Soviet rifle division	11th Rifle Division	Pyotr Borisov	59.370	28.610	62	1939-09-01	rkka	medium
+sov_sd16	sov_lvo	Soviet Union	division	Soviet rifle division	16th Rifle Division	Ilya Lyubovtsev	58.520	31.270	62	1939-09-01	rkka	medium
 sov_sd18	sov_lvo	Soviet Union	division	Soviet rifle division	18th Rifle Division		61.790	34.350	62	1939-09-01	rkka	medium
-sov_sd14	sov_lvo	Soviet Union	division	Soviet rifle division	14th Rifle Division		59.220	39.880	42	1939-09-01	rkka	low
-sov_sd24	sov_lvo	Soviet Union	division	Soviet rifle division	24th Rifle Division		59.860	30.200	62	1939-09-01	rkka	low
-sov_sd43	sov_lvo	Soviet Union	division	Soviet rifle division	43rd Rifle Division		56.340	30.530	62	1939-09-01	rkka	medium
-sov_sd49	sov_lvo	Soviet Union	division	Soviet rifle division	49th Rifle Division		57.990	31.360	42	1939-09-01	rkka	low
-sov_sd56	sov_lvo	Soviet Union	division	Soviet rifle division	56th Rifle Division		57.820	28.330	62	1939-09-01	rkka	medium
-sov_sd70	sov_lvo	Soviet Union	division	Soviet rifle division	70th Rifle Division		60.140	30.210	62	1939-09-01	rkka	medium
+sov_sd14	sov_lvo	Soviet Union	division	Soviet rifle division	14th Rifle Division	Filipp Alyabushev	59.220	39.880	42	1939-09-01	rkka	low
+sov_sd24	sov_lvo	Soviet Union	division	Soviet rifle division	24th Rifle Division	Pyotr Veshchev	59.860	30.200	62	1939-09-01	rkka	low
+sov_sd43	sov_lvo	Soviet Union	division	Soviet rifle division	43rd Rifle Division	Vladimir Kirpichnikov	56.340	30.530	62	1939-09-01	rkka	medium
+sov_sd49	sov_lvo	Soviet Union	division	Soviet rifle division	49th Rifle Division	Pavel Vorobyov	57.990	31.360	42	1939-09-01	rkka	low
+sov_sd56	sov_lvo	Soviet Union	division	Soviet rifle division	56th Rifle Division	Mikhail Yevstigneyev	57.820	28.330	62	1939-09-01	rkka	medium
+sov_sd70	sov_lvo	Soviet Union	division	Soviet rifle division	70th Rifle Division	Fyodor Prokhorov	60.140	30.210	62	1939-09-01	rkka	medium
 sov_sd75	sov_lvo	Soviet Union	division	Soviet rifle division	75th Rifle Division		58.740	29.850	62	1939-09-01	rkka	low
-sov_sd88	sov_lvo	Soviet Union	division	Soviet rifle division	88th Rifle Division		64.540	40.550	42	1939-09-01	rkka	low
-sov_sd90	sov_lvo	Soviet Union	division	Soviet rifle division	90th Rifle Division		60.160	30.400	62	1939-09-01	rkka	medium
+sov_sd88	sov_lvo	Soviet Union	division	Soviet rifle division	88th Rifle Division	Pavel Yegorov	64.540	40.550	42	1939-09-01	rkka	low
+sov_sd90	sov_lvo	Soviet Union	division	Soviet rifle division	90th Rifle Division	Panteleimon Zaitsev	60.160	30.400	62	1939-09-01	rkka	medium
 sov_sd123	sov_lvo	Soviet Union	division	Soviet rifle division	123rd Rifle Division		59.990	30.450	42	1939-09-01	rkka	low
-sov_sd142	sov_lvo	Soviet Union	division	Soviet rifle division	142nd Rifle Division		59.750	30.600	42	1939-09-01	rkka	low
-sov_sd168	sov_lvo	Soviet Union	division	Soviet rifle division	168th Rifle Division		60.980	32.970	42	1939-09-01	rkka	low
+sov_sd142	sov_lvo	Soviet Union	division	Soviet rifle division	142nd Rifle Division	Pyotr Pshennikov	59.750	30.600	42	1939-09-01	rkka	low
+sov_sd168	sov_lvo	Soviet Union	division	Soviet rifle division	168th Rifle Division	Andrei Bondarev	60.980	32.970	42	1939-09-01	rkka	low
 sov_gsd54	sov_lvo	Soviet Union	division	Soviet mountain rifle division	54th Mountain Rifle Division		67.150	32.410	44	1939-09-01	rkka	medium
-sov_gsd104	sov_lvo	Soviet Union	division	Soviet mountain rifle division	104th Mountain Rifle Division		68.950	33.080	44	1939-09-01	rkka	medium
+sov_gsd104	sov_lvo	Soviet Union	division	Soviet mountain rifle division	104th Mountain Rifle Division	Vladimir Shcherbakov	68.950	33.080	44	1939-09-01	rkka	medium
 sov_tk10	sov_lvo	Soviet Union	corps		10th Tank Corps	Prokofy Romanenko	59.720	30.420			niehorster	medium
 sov_tb1	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	1st Light Tank Brigade	V. I. Ivanov	59.680	30.350	80	1939-09-01	niehorster	low
 sov_tb13	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	13th Light Tank Brigade	Viktor Baranov	59.650	30.450	80	1939-09-01	niehorster	low
 sov_mb15	sov_tk10	Soviet Union	brigade	Soviet motorised rifle brigade	15th Motorised Rifle and Machine-gun Brigade		59.730	30.300	80	1939-09-01	niehorster	low
-sov_tb20	sov_lvo	Soviet Union	brigade	Soviet heavy tank brigade, T-28	20th Heavy Tank Brigade	Semyon Borzilov	59.720	30.100	80	1939-09-01	niehorster	low
-sov_tb35	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	35th Light Tank Brigade		59.800	30.050	80	1939-09-01	niehorster	low
+sov_tb20	sov_lvo	Soviet Union	brigade	Soviet heavy tank brigade, T-28	20th Heavy Tank Brigade		59.720	30.100	80	1939-09-01	niehorster	low
+sov_tb35	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	35th Light Tank Brigade	Vladimir Kashuba	59.800	30.050	80	1939-09-01	niehorster	low
 sov_tb40	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	40th Light Tank Brigade		60.080	30.480	80	1939-09-01	niehorster	low
-sov_kd25	sov_lvo	Soviet Union	division	Soviet cavalry division	25th Cavalry Division		57.780	28.450	70	1939-09-01	ours	low
+sov_kd25	sov_lvo	Soviet Union	division	Soviet cavalry division	25th Cavalry Division	Fyodor Zakharov	57.780	28.450	70	1939-09-01	ours	low
 sov_mvo		Soviet Union	front		Moscow Military District	Semyon Budyonny	55.750	37.620			rkka	medium
 sov_sd1	sov_mvo	Soviet Union	division	Soviet rifle division	1st Moscow Proletarian Rifle Division		55.800	37.500	42	1939-09-01	rkka	medium
-sov_sd17	sov_mvo	Soviet Union	division	Soviet rifle division	17th Rifle Division		56.300	43.950	42	1939-09-01	rkka	medium
-sov_sd84	sov_mvo	Soviet Union	division	Soviet rifle division	84th Rifle Division		54.200	37.620	42	1939-09-01	rkka	medium
-sov_sd136	sov_mvo	Soviet Union	division	Soviet rifle division	136th Rifle Division		56.250	43.800	42	1939-09-01	rkka	medium
+sov_sd17	sov_mvo	Soviet Union	division	Soviet rifle division	17th Rifle Division	Terenty Batsanov	56.300	43.950	42	1939-09-01	rkka	medium
+sov_sd84	sov_mvo	Soviet Union	division	Soviet rifle division	84th Rifle Division	Vasily Konkov	54.200	37.620	42	1939-09-01	rkka	medium
+sov_sd136	sov_mvo	Soviet Union	division	Soviet rifle division	136th Rifle Division	Stepan Chernyak	56.250	43.800	42	1939-09-01	rkka	medium
 sov_sd137	sov_mvo	Soviet Union	division	Soviet rifle division	137th Rifle Division		55.390	43.830	21	1939-09-01	rkka	medium
-sov_sd144	sov_mvo	Soviet Union	division	Soviet rifle division	144th Rifle Division		57.000	41.000	42	1939-09-01	rkka	low
-sov_sd163	sov_mvo	Soviet Union	division	Soviet rifle division	163rd Rifle Division		54.150	37.750	42	1939-09-01	rkka	medium
-sov_sd172	sov_mvo	Soviet Union	division	Soviet rifle division	172nd Rifle Division		54.010	38.220	21	1939-09-01	rkka	medium
-sov_sd182	sov_mvo	Soviet Union	division	Soviet rifle division	182nd Rifle Division		57.770	40.930	21	1939-09-01	rkka	medium
+sov_sd144	sov_mvo	Soviet Union	division	Soviet rifle division	144th Rifle Division	Mikhail Pronin	57.000	41.000	42	1939-09-01	rkka	low
+sov_sd163	sov_mvo	Soviet Union	division	Soviet rifle division	163rd Rifle Division	Andrei Zelentsov	54.150	37.750	42	1939-09-01	rkka	medium
+sov_sd172	sov_mvo	Soviet Union	division	Soviet rifle division	172nd Rifle Division	Yakov Kreizer	54.010	38.220	21	1939-09-01	rkka	medium
+sov_sd182	sov_mvo	Soviet Union	division	Soviet rifle division	182nd Rifle Division	Mikhail Gavrilov	57.770	40.930	21	1939-09-01	rkka	medium
 sov_kalvo		Soviet Union	front		Kalinin Military District		56.860	35.910			rkka	medium
-sov_sd48	sov_kalvo	Soviet Union	division	Soviet rifle division	48th Rifle Division		56.830	35.850	42	1939-09-01	rkka	medium
-sov_sd67	sov_kalvo	Soviet Union	division	Soviet rifle division	67th Rifle Division		56.900	35.980	62	1939-09-01	rkka	medium
-sov_sd138	sov_kalvo	Soviet Union	division	Soviet rifle division	138th Rifle Division		56.260	34.330	42	1939-09-01	rkka	low
-sov_sd155	sov_kalvo	Soviet Union	division	Soviet rifle division	155th Rifle Division		56.710	28.660	42	1939-09-01	rkka	low
+sov_sd48	sov_kalvo	Soviet Union	division	Soviet rifle division	48th Rifle Division	Pavel Bogdanov	56.830	35.850	42	1939-09-01	rkka	medium
+sov_sd67	sov_kalvo	Soviet Union	division	Soviet rifle division	67th Rifle Division	Konstantin Komissarov	56.900	35.980	62	1939-09-01	rkka	medium
+sov_sd138	sov_kalvo	Soviet Union	division	Soviet rifle division	138th Rifle Division	Alexander Pastrevich	56.260	34.330	42	1939-09-01	rkka	low
+sov_sd155	sov_kalvo	Soviet Union	division	Soviet rifle division	155th Rifle Division	Pyotr Alexandrov	56.710	28.660	42	1939-09-01	rkka	low
 sov_orvo		Soviet Union	front		Orel Military District	Mikhail Yefremov	52.970	36.070			rkka	medium
-sov_sd19	sov_orvo	Soviet Union	division	Soviet rifle division	19th Rifle Division		51.670	39.200	42	1939-09-01	rkka	medium
+sov_sd19	sov_orvo	Soviet Union	division	Soviet rifle division	19th Rifle Division	Mikhail Ovchinnikov	51.670	39.200	42	1939-09-01	rkka	medium
 sov_sd120	sov_orvo	Soviet Union	division	Soviet rifle division	120th Rifle Division		51.100	40.030	21	1939-09-01	rkka	medium
 sov_sd149	sov_orvo	Soviet Union	division	Soviet rifle division	149th Rifle Division		50.860	39.070	21	1939-09-01	rkka	medium
 sov_sd180	sov_orvo	Soviet Union	division	Soviet rifle division	180th Rifle Division		52.620	38.500	21	1939-09-01	rkka	medium
-sov_sd185	sov_orvo	Soviet Union	division	Soviet rifle division	185th Rifle Division		50.600	36.590	21	1939-09-01	rkka	medium
+sov_sd185	sov_orvo	Soviet Union	division	Soviet rifle division	185th Rifle Division	Mikhail Romanov	50.600	36.590	21	1939-09-01	rkka	medium
 sov_hvo		Soviet Union	front		Kharkov Military District	Ivan Smirnov	50.000	36.250			rkka	medium
-sov_sd30	sov_hvo	Soviet Union	division	Soviet rifle division	30th Rifle Division	S. G. Galaktionov	48.460	35.050	42	1939-09-01	rkka,niehorster	medium
-sov_sd116	sov_hvo	Soviet Union	division	Soviet rifle division	116th Rifle Division		49.070	33.420	21	1939-09-01	rkka	medium
-sov_sd132	sov_hvo	Soviet Union	division	Soviet rifle division	132nd Rifle Division		47.840	35.140	21	1939-09-01	rkka	medium
-sov_sd134	sov_hvo	Soviet Union	division	Soviet rifle division	134th Rifle Division		47.100	37.550	62	1939-09-01	rkka	medium
-sov_sd147	sov_hvo	Soviet Union	division	Soviet rifle division	147th Rifle Division		50.010	32.990	21	1939-09-01	rkka	medium
-sov_sd151	sov_hvo	Soviet Union	division	Soviet rifle division	151st Rifle Division		48.510	32.260	21	1939-09-01	rkka	medium
-sov_sd156	sov_hvo	Soviet Union	division	Soviet rifle division	156th Rifle Division		44.950	34.100	21	1939-09-01	rkka	medium
+sov_sd30	sov_hvo	Soviet Union	division	Soviet rifle division	30th Rifle Division	Sergei Galaktionov	48.460	35.050	42	1939-09-01	rkka,niehorster	medium
+sov_sd116	sov_hvo	Soviet Union	division	Soviet rifle division	116th Rifle Division	Tikhon Klishev	49.070	33.420	21	1939-09-01	rkka	medium
+sov_sd132	sov_hvo	Soviet Union	division	Soviet rifle division	132nd Rifle Division	Sergei Biryuzov	47.840	35.140	21	1939-09-01	rkka	medium
+sov_sd134	sov_hvo	Soviet Union	division	Soviet rifle division	134th Rifle Division	Vladimir Bazarov	47.100	37.550	62	1939-09-01	rkka	medium
+sov_sd147	sov_hvo	Soviet Union	division	Soviet rifle division	147th Rifle Division	Aksel Anttila	50.010	32.990	21	1939-09-01	rkka	medium
+sov_sd151	sov_hvo	Soviet Union	division	Soviet rifle division	151st Rifle Division	Vasily Neretin	48.510	32.260	21	1939-09-01	rkka	medium
+sov_sd156	sov_hvo	Soviet Union	division	Soviet rifle division	156th Rifle Division	Platon Chernyaev	44.950	34.100	21	1939-09-01	rkka	medium
 sov_sd162	sov_hvo	Soviet Union	division	Soviet rifle division	162nd Rifle Division		50.310	34.900	21	1939-09-01	rkka	medium
 sov_sd192	sov_hvo	Soviet Union	division	Soviet rifle division	192nd Rifle Division		48.570	39.300	21	1939-09-01	rkka	medium
 sov_skvo		Soviet Union	front		North Caucasus Military District		47.230	39.720			rkka	medium
-sov_gsd28	sov_skvo	Soviet Union	division	Soviet mountain rifle division	28th Mountain Rifle Division		43.020	44.680	44	1939-09-01	rkka	medium
+sov_gsd28	sov_skvo	Soviet Union	division	Soviet mountain rifle division	28th Mountain Rifle Division	Viktor Kosyakin	43.020	44.680	44	1939-09-01	rkka	medium
 sov_sd31	sov_skvo	Soviet Union	division	Soviet rifle division	31st Rifle Division		48.720	44.500	42	1939-09-01	rkka	medium
-sov_sd38	sov_skvo	Soviet Union	division	Soviet rifle division	38th Rifle Division		47.270	39.600	42	1939-09-01	rkka	medium
+sov_sd38	sov_skvo	Soviet Union	division	Soviet rifle division	38th Rifle Division	Maxim Kirillov	47.270	39.600	42	1939-09-01	rkka	medium
 sov_sd74	sov_skvo	Soviet Union	division	Soviet rifle division	74th Rifle Division		45.040	38.980	42	1939-09-01	rkka	medium
 sov_sd103	sov_skvo	Soviet Union	division	Soviet rifle division	103rd Rifle Division		45.040	41.970	21	1939-09-01	rkka	medium
 sov_sd118	sov_skvo	Soviet Union	division	Soviet rifle division	118th Rifle Division		50.790	42.010	21	1939-09-01	rkka	medium
 sov_sd157	sov_skvo	Soviet Union	division	Soviet rifle division	157th Rifle Division		44.750	37.770	21	1939-09-01	rkka	medium
-sov_sd158	sov_skvo	Soviet Union	division	Soviet rifle division	158th Rifle Division		46.710	38.280	21	1939-09-01	rkka	medium
-sov_sd171	sov_skvo	Soviet Union	division	Soviet rifle division	171st Rifle Division		48.320	40.260	21	1939-09-01	rkka	medium
+sov_sd158	sov_skvo	Soviet Union	division	Soviet rifle division	158th Rifle Division	Vitaly Novozhilov	46.710	38.280	21	1939-09-01	rkka	medium
+sov_sd171	sov_skvo	Soviet Union	division	Soviet rifle division	171st Rifle Division	Alexander Budykho	48.320	40.260	21	1939-09-01	rkka	medium
 sov_kd10	sov_skvo	Soviet Union	division	Soviet cavalry division	10th Cavalry Division		44.050	43.060	60	1939-09-01	ours	low
 sov_kd12	sov_skvo	Soviet Union	division	Soviet cavalry division	12th Cavalry Division		44.990	41.120	60	1939-09-01	ours	low
 sov_zakvo		Soviet Union	front		Transcaucasus Military District		41.710	44.790			rkka	medium
-sov_gsd9	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	9th Mountain Rifle Division		41.640	41.660	44	1939-09-01	rkka	medium
+sov_gsd9	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	9th Mountain Rifle Division	Vasily Maslov	41.640	41.660	44	1939-09-01	rkka	medium
 sov_gsd20	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	20th Mountain Rifle Division		40.790	43.850	44	1939-09-01	rkka	medium
-sov_gsd47	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	47th Mountain Rifle Division		42.270	42.700	44	1939-09-01	rkka	medium
+sov_gsd47	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	47th Mountain Rifle Division	Timofei Grinchenko	42.270	42.700	44	1939-09-01	rkka	medium
 sov_gsd63	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	63rd Mountain Rifle Division		41.660	44.900	44	1939-09-01	rkka	medium
 sov_gsd76	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	76th Mountain Rifle Division		40.180	44.510	44	1939-09-01	rkka	medium
 sov_gsd77	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	77th Mountain Rifle Division		40.400	49.830	44	1939-09-01	rkka	medium
 sov_kd17	sov_zakvo	Soviet Union	division	Soviet cavalry division	17th Mountain Cavalry Division		40.750	43.980	50	1939-09-01	ours	low
 sov_privo		Soviet Union	front		Volga Military District		53.200	50.150			rkka	medium
-sov_sd53	sov_privo	Soviet Union	division	Soviet rifle division	53rd Rifle Division		51.480	46.120	21	1939-09-01	rkka	medium
-sov_sd61	sov_privo	Soviet Union	division	Soviet rifle division	61st Rifle Division		51.550	43.170	21	1939-09-01	rkka	medium
-sov_sd86	sov_privo	Soviet Union	division	Soviet rifle division	86th Rifle Division		55.790	49.120	42	1939-09-01	rkka	medium
+sov_sd53	sov_privo	Soviet Union	division	Soviet rifle division	53rd Rifle Division	Konstantin Baronov	51.480	46.120	21	1939-09-01	rkka	medium
+sov_sd61	sov_privo	Soviet Union	division	Soviet rifle division	61st Rifle Division	Nikolai Prishchepa	51.550	43.170	21	1939-09-01	rkka	medium
+sov_sd86	sov_privo	Soviet Union	division	Soviet rifle division	86th Rifle Division	Yuri Novoselsky	55.790	49.120	42	1939-09-01	rkka	medium
 sov_sd111	sov_privo	Soviet Union	division	Soviet rifle division	111th Rifle Division		54.320	48.380	21	1939-09-01	rkka	medium
-sov_sd117	sov_privo	Soviet Union	division	Soviet rifle division	117th Rifle Division		53.250	50.250	21	1939-09-01	rkka	medium
+sov_sd117	sov_privo	Soviet Union	division	Soviet rifle division	117th Rifle Division	Spiridon Chernyugov	53.250	50.250	21	1939-09-01	rkka	medium
 sov_sd129	sov_privo	Soviet Union	division	Soviet rifle division	129th Rifle Division		53.160	48.470	42	1939-09-01	rkka	medium
 sov_sd148	sov_privo	Soviet Union	division	Soviet rifle division	148th Rifle Division		51.550	45.980	21	1939-09-01	rkka	medium
 sov_sd173	sov_privo	Soviet Union	division	Soviet rifle division	173rd Rifle Division		53.200	45.000	42	1939-09-01	rkka	medium
 sov_urvo		Soviet Union	front		Ural Military District		58.010	56.240			rkka	medium
-sov_sd98	sov_urvo	Soviet Union	division	Soviet rifle division	98th Rifle Division		54.740	55.970	21	1939-09-01	rkka	medium
-sov_sd112	sov_urvo	Soviet Union	division	Soviet rifle division	112th Rifle Division		57.950	56.350	42	1939-09-01	rkka	medium
-sov_sd125	sov_urvo	Soviet Union	division	Soviet rifle division	125th Rifle Division		58.600	49.660	21	1939-09-01	rkka	medium
+sov_sd98	sov_urvo	Soviet Union	division	Soviet rifle division	98th Rifle Division	Alexander Zotov	54.740	55.970	21	1939-09-01	rkka	medium
+sov_sd112	sov_urvo	Soviet Union	division	Soviet rifle division	112th Rifle Division	Fyodor Rubtsov	57.950	56.350	42	1939-09-01	rkka	medium
+sov_sd125	sov_urvo	Soviet Union	division	Soviet rifle division	125th Rifle Division	Pavel Bogaichuk	58.600	49.660	21	1939-09-01	rkka	medium
 sov_sd159	sov_urvo	Soviet Union	division	Soviet rifle division	159th Rifle Division		55.170	59.650	21	1939-09-01	rkka	medium
-sov_sd170	sov_urvo	Soviet Union	division	Soviet rifle division	170th Rifle Division		53.630	55.950	21	1939-09-01	rkka	medium
-sov_sd186	sov_urvo	Soviet Union	division	Soviet rifle division	186th Rifle Division		54.800	56.050	42	1939-09-01	rkka	medium
+sov_sd170	sov_urvo	Soviet Union	division	Soviet rifle division	170th Rifle Division	Tikhon Silkin	53.630	55.950	21	1939-09-01	rkka	medium
+sov_sd186	sov_urvo	Soviet Union	division	Soviet rifle division	186th Rifle Division	Nikolai Biryukov	54.800	56.050	42	1939-09-01	rkka	medium
 svk_a		Slovakia	army		Field Army Bernolák	Ferdinand Čatloš	48.945	20.562			enwiki	high
 svk_d1	svk_a	Slovakia	division	Slovak infantry division	1st Infantry Division Jánošík	Anton Pulanich	49.230	20.360	100	1939-09-01	enwiki	high
 svk_d2	svk_a	Slovakia	division	Slovak infantry division	2nd Infantry Division Škultéty	Alexander Čunderlík	49.020	20.240	100	1939-09-02	enwiki	high

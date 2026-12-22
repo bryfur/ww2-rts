@@ -252,107 +252,105 @@ cdr_pol_orlik_ruckemann	Wilhelm Orlik-Rückemann		Poland	generał brygady	genera
 cdr_pol_sulik	Nikodem Sulik		Poland	podpułkownik	podpułkownik	generał brygady	1893-08-15	1954-01-14	pol_kop_sarny					Q6960436	wikidata,enwiki,plwiki	high
 cdr_pol_kotarba	Marceli Kotarba		Poland						pol_kop_czort						niehorster	medium
 cdr_pol_perkowicz	Edward Perkowicz		Poland	pułkownik	pułkownik	generał brygady	1886-10-27	1964-09-02	pol_on_dzis					Q21290754	wikidata,plwiki	high
-cdr_sov_kovalyov	Mikhail Kovalyov		Soviet Union	komandarm 2nd rank		general-polkovnik	1897-07-07	1967-08-31	sov_bf				Led the Belorussian Front into Poland in September 1939; his slow advance was criticised.	Q72837	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_kuznetsov	Vasily Kuznetsov		Soviet Union	komkor		general-polkovnik	1894-01-15	1964-06-20	sov_a3				Led the 3rd Army, encircled at Białystok in 1941, out of which he fought his way; his army raised the flag on the Reichstag.	Q2652975	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_davidovsky	Ivan Davidovsky		Soviet Union			general-leitenant	1896-06-12	1960-04-15	sov_sk4					Q16641288	wikidata,ruwiki	high
-cdr_sov_goryachev	Sergei Goryachev		Soviet Union	polkovnik			1897-09-20	1983-06-09	sov_sd50					Q16638894	wikidata,ruwiki,niehorster_org	high
-cdr_sov_koroteyev	Konstantin Koroteyev		Soviet Union	polkovnik		general-polkovnik	1901-02-25	1953-01-04	sov_sd27				Led the 27th Division; later the 9th, 11th and 52nd Armies.	Q4234062	wikidata,ruwiki,niehorster_org,memory	medium
+cdr_sov_kovalyov	Mikhail Kovalyov		Soviet Union	komandarm 2nd rank		general-polkovnik	1897-07-07	1967-08-31	sov_bf				Led the Belorussian Front into Poland in September 1939.	Q72837	wikidata,enwiki,ruwiki	high
+cdr_sov_kuznetsov	Vasily Kuznetsov		Soviet Union	komkor		general-polkovnik	1894-01-15	1964-06-20	sov_a3				Led the 3rd Army, encircled at Białystok in 1941, out of which he fought his way; his army raised the flag on the Reichstag.	Q2652975	wikidata,enwiki,ruwiki	medium
+cdr_sov_davidovsky	Ivan Davidovsky		Soviet Union	kombrig		general-leitenant	1896-06-12	1960-04-15	sov_sk4					Q16641288	wikidata,ruwiki	medium
+cdr_sov_goryachev	Sergei Goryachev		Soviet Union	polkovnik		general-leitenant	1897-09-20	1983-06-09	sov_sd50					Q16638894	wikidata,ruwiki,niehorster_org	high
+cdr_sov_koroteyev	Konstantin Koroteyev		Soviet Union	polkovnik		general-polkovnik	1901-02-25	1953-01-04	sov_sd27				Led the 27th Division; later the 9th, 11th and 52nd Armies.	Q4234062	wikidata,ruwiki,niehorster_org	high
 cdr_sov_akhlyustin	Pyotr Akhlyustin		Soviet Union	kombrig		general-maior	1896-06-12	1941-07-28	sov_kd24		1941-03-15:sov_mc13			Q4072981	wikidata,enwiki,ruwiki	high
-cdr_sov_lazarev	Ivan Lazarev		Soviet Union	kombrig			1898-01-07	1979-09-27	sov_tb22		1941-03-15:sov_mc10			Q4252806	wikidata,ruwiki,niehorster_org	high
+cdr_sov_lazarev	Ivan Lazarev		Soviet Union	kombrig		general-leitenant tankovykh voisk	1898-01-07	1979-09-27	sov_tb22		1941-03-15:sov_mc10			Q4252806	wikidata,ruwiki,niehorster_org	high
 cdr_sov_grishin	Mikhail Grishin		Soviet Union	polkovnik			1898-01-29	1982-04-14	sov_sd5					Q18634961	wikidata,ruwiki,niehorster_org	high
 cdr_sov_borzikov	Arseny Borzikov		Soviet Union	polkovnik			1900-02-16	1943-07-07	sov_tb25					Q60833975	wikidata,ruwiki,niehorster_org	high
 cdr_sov_fadeyev	I. I. Fadeyev		Soviet Union	polkovnik					sov_sd10						niehorster_org,ruwiki,rkka,niehorster	medium
-cdr_sov_yegorov	Yegorov		Soviet Union						sov_sk10						niehorster	low
-cdr_sov_romanov	M. A. Romanov		Soviet Union	polkovnik					sov_sd115						niehorster_org,niehorster,rkka	low
-cdr_sov_nikolai_sokolov	Nikolai Sokolov		Soviet Union	polkovnik			1896-01-12	1942-10-04	sov_sd126					Q4427210	wikidata,ruwiki,niehorster_org	high
+cdr_sov_yegorov	Yevgeny Yegorov		Soviet Union	komdiv		general-maior	1891-03-10	1950-04-19	sov_sk10					Q7276359	wikidata,niehorster,ruwiki	high
+cdr_sov_romanov	Mikhail Afanasyevich Romanov		Soviet Union	polkovnik			1897-10-12		sov_sd115					Q4397165	wikidata,niehorster_org,niehorster,rkka,ruwiki	high
+cdr_sov_nikolai_sokolov	Nikolai Sokolov		Soviet Union	komdiv			1896-01-12	1942-10-04	sov_sd126				Led the 126th Division from August 1939 to January 1940.	Q4427210	wikidata,ruwiki,niehorster_org	medium
 cdr_sov_medvedev	Nikifor Medvedev		Soviet Union	komdiv		general-leitenant	1888-02-07	1973-04-18	sov_a11					Q4287299	wikidata,ruwiki	high
-cdr_sov_korobkov	Alexander Korobkov		Soviet Union	kombrig		general-maior	1897-06-20	1941-07-22	sov_sk16				Led the 16th Rifle Corps, then the 4th Army at Brest in June 1941. Shot in July 1941 for its defeat; cleared in 1957.	Q4233525	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_yeryomin	S. I. Yeryomin		Soviet Union	kombrig					sov_sd2						niehorster_org,ruwiki,rkka,niehorster	medium
-cdr_sov_yermakov	A. N. Yermakov		Soviet Union	kombrig					sov_sd100						niehorster_org,ruwiki,rkka,niehorster	medium
-cdr_sov_cherevichenko	Yakov Cherevichenko		Soviet Union	komdiv		general-polkovnik	1894-10-12	1976-07-04	sov_kk3		1941-06-21:sov_a9n		Led the 3rd Cavalry Corps; his Southern Front retook Rostov in November 1941.	Q2635831	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_bolotnikov	Nikolai Bolotnikov		Soviet Union	polkovnik		general-maior tankovykh voisk	1898-12-24	1943-01-26	sov_tb6				Led the 6th Light Tank Brigade; killed in the defence of Leningrad.	Q4090917	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_boldin	Ivan Boldin		Soviet Union	komkor		general-polkovnik	1892-08-03	1965-03-28	sov_kmg				Led the mobile cavalry group in September 1939; fought out of encirclement for 45 days in 1941.	Q1529311	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_petrov	Mikhail Petrov		Soviet Union	komdiv		general-maior	1898-01-03	1941-10-10	sov_tk15		1941-03-15:sov_mc17		Led the 15th Tank Corps to Grodno; his 50th Army was encircled at Bryansk in October 1941, where he died of wounds.	Q4360812	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_kurkin	Alexei Kurkin		Soviet Union	kombrig		general-polkovnik	1901-03-30	1948-03-16	sov_tb2		1940-07-15:sov_mc3		Tank officer, one of the few whose corps reached its objective quickly in 1939; led the 3rd Mechanised Corps in 1941.	Q4248467	wikidata,enwiki,ruwiki,niehorster_org,memory	medium
+cdr_sov_korobkov	Alexander Korobkov		Soviet Union	kombrig		general-maior	1897-06-20	1941-07-22	sov_sk16				Led the 16th Rifle Corps, then the 4th Army at Brest in June 1941. Shot in July 1941 for its defeat; cleared in 1957.	Q4233525	wikidata,enwiki,ruwiki	high
+cdr_sov_yeryomin	Stepan Yeryomin		Soviet Union	kombrig		general-maior	1897-10-30	1941-07-28	sov_sd2					Q4177010	wikidata,niehorster_org,ruwiki,rkka,niehorster	high
+cdr_sov_yermakov	Arkady Yermakov		Soviet Union	kombrig		general-leitenant	1899-09-22	1957-10-25	sov_sd100					Q4176445	wikidata,niehorster_org,ruwiki,rkka,niehorster	high
+cdr_sov_cherevichenko	Yakov Cherevichenko		Soviet Union	komdiv		general-polkovnik	1894-10-12	1976-07-04	sov_kk3		1941-06-21:sov_a9n		Led the 3rd Cavalry Corps; his Southern Front retook Rostov in November 1941.	Q2635831	wikidata,enwiki,ruwiki	medium
+cdr_sov_bolotnikov	Nikolai Bolotnikov		Soviet Union	polkovnik		general-maior tankovykh voisk	1898-12-24	1943-01-26	sov_tb6				Led the 6th Light Tank Brigade; killed in the defence of Leningrad.	Q4090917	wikidata,ruwiki,niehorster_org	high
+cdr_sov_boldin	Ivan Boldin		Soviet Union	komkor		general-polkovnik	1892-08-03	1965-03-28	sov_kmg				Led the mobile cavalry group in September 1939; fought out of encirclement for 45 days in 1941.	Q1529311	wikidata,enwiki,ruwiki	medium
+cdr_sov_petrov	Mikhail Petrov		Soviet Union	komdiv		general-maior	1898-01-03	1941-10-10	sov_tk15		1941-03-15:sov_mc17		Led the 15th Tank Corps to Grodno; his 50th Army was encircled at Bryansk in October 1941, where he died of wounds.	Q4360812	wikidata,enwiki,ruwiki	medium
+cdr_sov_kurkin	Alexei Kurkin		Soviet Union	kombrig		general-polkovnik	1901-03-30	1948-03-16	sov_tb2		1940-07-15:sov_mc3		Led the 2nd Light Tank Brigade in Poland, the 3rd Mechanised Corps in 1941.	Q4248467	wikidata,enwiki,ruwiki,niehorster_org	high
 cdr_sov_yushchuk	Ivan Yushchuk		Soviet Union	polkovnik		general-maior	1898-05-05	1991-09-19	sov_tb27					Q16722903	wikidata,ruwiki,niehorster_org	high
-cdr_sov_yeremenko	Andrei Yeremenko		Soviet Union	komdiv		marshal Sovetskogo Soyuza	1892-10-02	1970-11-19	sov_kk6				Led the 6th Cavalry Corps to Białystok; later a front at Stalingrad.	Q48084	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_muzychenko	Ivan Muzychenko		Soviet Union	kombrig		general-leitenant	1901-10-29	1970-12-08	sov_kd4				Led the 4th Cavalry Division; his 6th Army was lost at Uman in August 1941, where he was captured.	Q4306704	wikidata,ruwiki,memory	medium
-cdr_sov_garnov	Andrei Garnov		Soviet Union						sov_sk5						ruwiki,niehorster	medium
-cdr_sov_naumov	Andrei Naumov		Soviet Union	kombrig		general-maior	1891-11-19	1950-04-19	sov_sd13				Led the 13th Division; captured in 1941, shot after the war by sentence of a Soviet court.	Q4314339	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_klyuchnikov	N. F. Klyuchnikov		Soviet Union	kombrig					sov_sd4						niehorster_org,ruwiki,rkka,niehorster	medium
-cdr_sov_potaturchev	Andrei Potaturchev		Soviet Union	kombrig			1898-11-02	1947	sov_tb21		1940-07-15:sov_td4			Q4374695	wikidata,ruwiki,niehorster_org	high
-cdr_sov_chuikov	Vasily Chuikov		Soviet Union	komkor		marshal Sovetskogo Soyuza	1900-01-31	1982-03-18	sov_a4				Led the 4th Army into Poland and the 9th in Finland, both without glory; made his name holding Stalingrad with the 62nd Army.	Q157594	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_krivoshein	Semyon Krivoshein		Soviet Union	kombrig		general-leitenant	1899-11-28	1978-09-16	sov_tb29		1941-04-01:sov_mc25		Tank officer of the Spanish war; stood beside Guderian when the Germans left Brest on 22 September 1939.	Q966942	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_yeremenko	Andrei Yeremenko		Soviet Union	komdiv		marshal Sovetskogo Soyuza	1892-10-02	1970-11-19	sov_kk6				Led the 6th Cavalry Corps to Białystok; later a front at Stalingrad.	Q48084	wikidata,enwiki,ruwiki	high
+cdr_sov_muzychenko	Ivan Muzychenko		Soviet Union	kombrig		general-leitenant	1901-10-29	1970-12-08	sov_kd4				Led the 4th Cavalry Division; his 6th Army was lost at Uman in August 1941, where he was captured.	Q4306704	wikidata,ruwiki	medium
+cdr_sov_garnov	Alexander Garnov		Soviet Union	komdiv		general-maior	1895-08-02		sov_sk5				Led the 5th Rifle Corps from February 1939 after a year and a half in Spain. Missing since June 1941.	Q18237860	wikidata,ruwiki,niehorster	high
+cdr_sov_naumov	Andrei Naumov		Soviet Union	kombrig		general-maior	1891-11-19	1950-04-19	sov_sd13				Led the 13th Division; captured in 1941, shot after the war by sentence of a Soviet court.	Q4314339	wikidata,ruwiki,niehorster_org	high
+cdr_sov_klyuchnikov	Nikolai Klyuchnikov		Soviet Union	kombrig					sov_sd4						niehorster_org,ruwiki,rkka,niehorster	medium
+cdr_sov_potaturchev	Andrei Potaturchev		Soviet Union	kombrig		general-maior tankovykh voisk	1898-11-02	1947	sov_tb21		1940-07-15:sov_td4			Q4374695	wikidata,ruwiki,niehorster_org	high
+cdr_sov_chuikov	Vasily Chuikov		Soviet Union	komkor		marshal Sovetskogo Soyuza	1900-01-31	1982-03-18	sov_a4				Led the 4th Army into Poland and the 9th in Finland, both without glory; made his name holding Stalingrad with the 62nd Army.	Q157594	wikidata,enwiki,ruwiki	medium
+cdr_sov_krivoshein	Semyon Krivoshein		Soviet Union	kombrig		general-leitenant	1899-11-28	1978-09-16	sov_tb29		1941-04-01:sov_mc25		Tank officer of the Spanish war; stood beside Guderian when the Germans left Brest on 22 September 1939.	Q966942	wikidata,enwiki,ruwiki	medium
 cdr_sov_gryzunov	I. I. Gryzunov		Soviet Union	polkovnik					sov_tb32						niehorster_org,ruwiki,niehorster	medium
 cdr_sov_stepan_akimov	Stepan Akimov		Soviet Union	kombrig		general-leitenant	1896-01-11	1941-10-29	sov_sk23					Q4059525	wikidata,enwiki,ruwiki	high
-cdr_sov_russiyanov	Ivan Russiyanov		Soviet Union	kombrig		general-leitenant	1900-08-29	1984-03-21	sov_sd52				Led the 52nd Division at Szack and Kobryn; his 100th Division became the 1st Guards in September 1941.	Q4400409	wikidata,ruwiki,niehorster_org,memory	medium
+cdr_sov_russiyanov	Ivan Russiyanov		Soviet Union	polkovnik		general-leitenant	1900-08-29	1984-03-21	sov_sd52				Led the 52nd Division at Szack and Kobryn; his 100th Division became the 1st Guards in September 1941.	Q4400409	wikidata,ruwiki,niehorster_org	high
 cdr_sov_s_v_orlov	S. V. Orlov		Soviet Union	kombrig					sov_sd143						niehorster_org,ruwiki,rkka,niehorster	low
 cdr_sov_shevchenko	Pyotr Shevchenko		Soviet Union	kombrig			1901-07-12	1976-11-17	sov_sd122		1939-11-30:sov_sd122			Q120269847	wikidata,ruwiki,niehorster_org	high
 cdr_sov_zakharkin	Ivan Zakharkin		Soviet Union	komkor		general-polkovnik	1889-01-27	1944-10-15	sov_a10					Q4188587	wikidata,enwiki,ruwiki	high
-cdr_sov_shumilov	Mikhail Shumilov		Soviet Union	kombrig		general-polkovnik	1895-11-05	1975-06-28	sov_sk11				Led the 11th Rifle Corps; held Stalingrad's south with the 64th Army.	Q651114	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_zolotukhin	Nikolai Zolotukhin		Soviet Union	kombrig		general-maior	1894-12-03	1961-03-31	sov_sd6				Led the 6th Division; captured, escaped and came back through the lines.	Q112992251	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_mavrichev	A. I. Mavrichev		Soviet Union	polkovnik					sov_sd121						niehorster_org,ruwiki,rkka,niehorster	low
-cdr_sov_batov	Pavel Batov		Soviet Union	kombrig		kombrig	1897-05-20	1985-04-19	sov_sk3				Led the 3rd Rifle Corps; later the 65th Army from the Don to the Oder.	Q2468507	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_knyazkov	S. A. Knyazkov		Soviet Union	polkovnik					sov_sd150		1939-11-30:sov_sd150				niehorster_org,niehorster,rkka	low
-cdr_sov_belyaev	Nikolai Belyaev		Soviet Union	polkovnik		general-maior	1897-06-20	1976-02-24	sov_sd139		1939-11-30:sov_sd139			Q4083448	wikidata,ruwiki,niehorster_org	high
-cdr_sov_volkhin	Alexander Volkhin		Soviet Union	polkovnik			1897-08-28	1974-09-29	sov_sd145				Led the 145th Division; condemned to death in 1942 for losing control of a division, reduced in rank and sent back to fight.	Q16631671	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_s_i_denisov	S. I. Denisov		Soviet Union	polkovnik					sov_sd164						niehorster_org,niehorster,rkka	low
-cdr_sov_timoshenko	Semyon Timoshenko		Soviet Union	komandarm 1st rank		marshal Sovetskogo Soyuza	1895-02-06	1970-03-31	sov_uf				Cavalryman; led the Ukrainian Front into Poland, broke the Mannerheim Line in February 1940 and was then People's Commissar of Defence, who began to retrain the army.	Q191702	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_shumilov	Mikhail Shumilov		Soviet Union	kombrig		general-polkovnik	1895-11-05	1975-06-28	sov_sk11				Led the 11th Rifle Corps; held Stalingrad's south with the 64th Army.	Q651114	wikidata,enwiki,ruwiki	high
+cdr_sov_zolotukhin	Nikolai Zolotukhin		Soviet Union	kombrig		general-maior	1894-12-03	1961-03-31	sov_sd6				Led the 6th Division. As a young officer he was captured by the Poles in 1920 and escaped.	Q112992251	wikidata,ruwiki,niehorster_org	high
+cdr_sov_mavrichev	Alexander Mavrichev		Soviet Union	polkovnik		general-maior	1901-07-21	1974-09-12	sov_sd121					Q91014780	wikidata,niehorster_org,ruwiki,rkka,niehorster	high
+cdr_sov_batov	Pavel Batov		Soviet Union	kombrig		kombrig	1897-05-20	1985-04-19	sov_sk3				Led the 3rd Rifle Corps; later the 65th Army from the Don to the Oder.	Q2468507	wikidata,enwiki,ruwiki	high
+cdr_sov_knyazkov	Sergei Knyazkov		Soviet Union	polkovnik		general-leitenant	1896-09-25	1976-03-06	sov_sd150		1939-11-30:sov_sd150			Q4225010	wikidata,niehorster_org,niehorster,rkka,ruwiki	high
+cdr_sov_belyaev	Nikolai Belyaev		Soviet Union	kombrig		general-maior	1897-06-20	1976-02-24	sov_sd139		1939-11-30:sov_sd139			Q4083448	wikidata,ruwiki,niehorster_org	medium
+cdr_sov_volkhin	Alexander Volkhin		Soviet Union	kombrig			1897-08-28	1974-09-29	sov_sd145				Led the 145th Division; condemned to death in 1942 for losing control of a division, reduced in rank and sent back to fight.	Q16631671	wikidata,ruwiki,niehorster_org,memory	medium
+cdr_sov_s_i_denisov	Sergei Denisov		Soviet Union	polkovnik		general-maior tankovykh voisk	1898-07-13	1943-06-22	sov_sd164					Q42295564	wikidata,niehorster_org,niehorster,rkka,ruwiki	high
+cdr_sov_timoshenko	Semyon Timoshenko		Soviet Union	komandarm 1st rank		marshal Sovetskogo Soyuza	1895-02-06	1970-03-31	sov_uf				Cavalryman; led the Ukrainian Front into Poland, broke the Mannerheim Line in February 1940 and was then People's Commissar of Defence, who began to retrain the army.	Q191702	wikidata,enwiki,ruwiki	medium
 cdr_sov_sovetnikov	Ivan Sovetnikov		Soviet Union	kombrig		general-leitenant	1897-06-01	1957-02-01	sov_a5					Q4426316	wikidata,enwiki,ruwiki	high
-cdr_sov_salikhov	Markis Salikhov		Soviet Union	polkovnik		general-maior	1896-05-15	1958-09	sov_sd60				Led the 60th Division; sentenced and reduced in rank in 1941, then captured near Dnepropetrovsk on 24 August 1941.	Q108137966	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_matykin	F. N. Matykin		Soviet Union	kombrig					sov_sd87						niehorster_org,ruwiki,rkka,niehorster	medium
+cdr_sov_salikhov	Markis Salikhov		Soviet Union	polkovnik		general-maior	1896-05-15	1958-09	sov_sd60				Led the 60th Division; sentenced and reduced in rank in 1941, then captured near Dnepropetrovsk on 24 August 1941.	Q108137966	wikidata,ruwiki,niehorster_org	medium
+cdr_sov_matykin	Filipp Matykin		Soviet Union	kombrig		general-maior	1899-11-24	1942-05-26	sov_sd87					Q12121890	wikidata,niehorster_org,ruwiki,rkka,niehorster	high
 cdr_sov_rubin	Rubin		Soviet Union						sov_sk8						ruwiki,niehorster	low
-cdr_sov_kornilov	Ivan Kornilov		Soviet Union	kombrig		general-maior	1899-09-14	1953-06-17	sov_sd45				Led the 45th Division; wounded and captured in October 1941.	Q3156133	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_kondrusev	Semyon Kondrusev		Soviet Union	polkovnik			1897-02-14	1941-06-24	sov_sd81		1941-03-15:sov_mc22		Led the 22nd Mechanised Corps; killed on the third day of the war, 24 June 1941.	Q12112319	wikidata,ruwiki,niehorster_org,memory	medium
+cdr_sov_kornilov	Ivan Kornilov		Soviet Union	kombrig		general-maior	1899-09-14	1953-06-17	sov_sd45				Led the 45th Division; wounded and captured in October 1941.	Q3156133	wikidata,ruwiki,niehorster_org	high
+cdr_sov_kondrusev	Semyon Kondrusev		Soviet Union	polkovnik			1897-02-14	1941-06-24	sov_sd81		1941-03-15:sov_mc22		Led the 22nd Mechanised Corps; killed on the third day of the war, 24 June 1941.	Q12112319	wikidata,ruwiki,niehorster_org	high
 cdr_sov_alexei_vinogradov	Alexei Vinogradov		Soviet Union	kombrig		kombrig	1899-02-12	1940-01-11	sov_sd44		1939-11-30:sov_sd44		His 44th Division was cut to pieces on the Raate road in January 1940; shot in front of his men.	Q4111718	wikidata,ruwiki,niehorster_org,memory	medium
 cdr_sov_bogomolov	Mikhail Bogomolov		Soviet Union	kombrig		komdiv	1897-01-11	1940-05-05	sov_tb36					Q4089616	wikidata,ruwiki,niehorster_org	high
 cdr_sov_golikov	Filipp Golikov		Soviet Union	kombrig		marshal Sovetskogo Soyuza	1900-07-16	1980-07-29	sov_a6				Led the 6th Army to Lwów; then head of military intelligence, whose warnings of 1941 he dressed to please Stalin. On 21 September 1939 he and his commissar Zakharychev ordered ten people shot without trial, no names given. His army's own prosecutor called the order criminal; Voroshilov reprimanded both.	Q48074	wikidata,enwiki,ruwiki,meltyukhov,svoboda	high
 cdr_sov_khalyuzin	Grigory Khalyuzin		Soviet Union	kombrig			1897-02-10	1975-09-27	sov_sd96					Q4495195	wikidata,ruwiki,niehorster_org	high
-cdr_sov_sherstyuk	Gavriil Sherstyuk		Soviet Union	polkovnik			1891-03-24	1953-12-31	sov_sd97					Q15061115	wikidata,ruwiki,niehorster_org	high
+cdr_sov_sherstyuk	Gavriil Sherstyuk		Soviet Union	polkovnik		general-maior	1891-03-24	1953-12-31	sov_sd97					Q15061115	wikidata,ruwiki,niehorster_org	high
 cdr_sov_volokh	Pyotr Volokh		Soviet Union	kombrig		general-leitenant	1896-12-30	1943-08-25	sov_tb38		1941-03-15:sov_mc18		Killed in action in 1943.	Q4124011	wikidata,ruwiki,niehorster_org	high
 cdr_sov_g_i_ivanov	G. I. Ivanov		Soviet Union	polkovnik					sov_tb10						niehorster_org,ruwiki,niehorster	medium
-cdr_sov_kostenko	Fyodor Kostenko		Soviet Union	komdiv		general-leitenant	1896-02-22	1942-05-26	sov_kk2		1940-07-15:sov_a26		Led the 2nd Cavalry Corps; killed at Kharkov in May 1942.	Q4235326	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_kostenko	Fyodor Kostenko		Soviet Union	komdiv		general-leitenant	1896-02-22	1942-05-26	sov_kk2		1940-07-15:sov_a26		Led the 2nd Cavalry Corps; killed at Kharkov in May 1942.	Q4235326	wikidata,enwiki,ruwiki	high
 cdr_sov_fotchenkov	Pavel Fotchenkov	Pyotr Fotchenkov	Soviet Union	polkovnik			1902	1941-08	sov_tb24		1940-07-15:sov_td8			Q4492242	wikidata,ruwiki,niehorster_org	high
-cdr_sov_tyulenev	Ivan Tyulenev		Soviet Union	komandarm 2nd rank		general armii	1892-01-28	1978-08-15	sov_a12				Led the 12th Army to the Hungarian border; later the Transcaucasus Front.	Q948758	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_tyulenev	Ivan Tyulenev		Soviet Union	komandarm 2nd rank		general armii	1892-01-28	1978-08-15	sov_a12				Led the 12th Army to the Hungarian border; later the Transcaucasus Front.	Q948758	wikidata,enwiki,ruwiki	medium
 cdr_sov_kirillov	Nikolai Kirillov		Soviet Union	kombrig		general-maior	1897-11-30	1950-08-25	sov_sk13				Led the 13th Rifle Corps, captured in 1941; shot in Moscow on 25 August 1950 on a charge of treason and cleared on 29 February 1956.	Q4221379	wikidata,ruwiki,generalsdk	high
-cdr_sov_vizzhilin	Viktor Vizzhilin		Soviet Union	kombrig			1901-04-18	1970-04-01	sov_sd72					Q15206048	wikidata,ruwiki,niehorster_org	high
-cdr_sov_turunov	Ivan Turunov		Soviet Union	kombrig		general-maior	1898-04-14	1941-08-05	sov_sd99					Q4466423	wikidata,ruwiki,niehorster_org	high
-cdr_sov_ryabyshev	Dmitry Ryabyshev		Soviet Union	komdiv		general-leitenant	1894-02-11	1985-11-18	sov_kk4		1940-07-15:sov_mc8		Led the 4th Cavalry Corps; his 8th Mechanised Corps struck at Dubno in June 1941.	Q2445505	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_vizzhilin	Viktor Vizzhilin		Soviet Union	polkovnik		general-maior	1901-04-18	1970-04-01	sov_sd72					Q15206048	wikidata,ruwiki,niehorster_org	high
+cdr_sov_turunov	Ivan Turunov		Soviet Union	kombrig		general-maior	1898-04-14	1941-08-05	sov_sd99					Q4466423	wikidata,ruwiki,niehorster_org	medium
+cdr_sov_ryabyshev	Dmitry Ryabyshev		Soviet Union	komdiv		general-leitenant	1894-02-11	1985-11-18	sov_kk4		1940-07-15:sov_mc8		Led the 4th Cavalry Corps; his 8th Mechanised Corps struck at Dubno in June 1941.	Q2445505	wikidata,enwiki,ruwiki	high
 cdr_sov_yarkin	Ivan Yarkin		Soviet Union	polkovnik			1900-09-13	1967-12-22	sov_tk25					Q20071000	wikidata,ruwiki	high
 cdr_sov_polikarpov	Polikarpov		Soviet Union						sov_tb4						ruwiki,niehorster	low
-cdr_sov_katukov	Mikhail Katukov		Soviet Union	polkovnik		general-maior tankovykh voisk	1900-09-04	1976-06-08	sov_tb5		1940-07-15:sov_td20		Led the 5th Light Tank Brigade; stopped Guderian at Mtsensk in October 1941 with ambushes, and became the best known of the tank army commanders.	Q60084	wikidata,enwiki,ruwiki,niehorster_org,memory	medium
+cdr_sov_katukov	Mikhail Katukov		Soviet Union	polkovnik		general-maior tankovykh voisk	1900-09-04	1976-06-08	sov_tb5		1940-07-15:sov_td20		Led the 5th Light Tank Brigade; stopped Guderian at Mtsensk in October 1941 with ambushes, and became the best known of the tank army commanders.	Q60084	wikidata,enwiki,ruwiki,niehorster_org	high
 cdr_sov_mishanin	Timofei Mishanin		Soviet Union	kombrig			1890-02-21	1941-06-28	sov_tb23		1940-07-15:sov_td12			Q55102269	wikidata,ruwiki,niehorster_org	high
-cdr_sov_semenchenko	Kuzma Semenchenko		Soviet Union	polkovnik		general-maior	1896-07-03	1965-09-05	sov_tb26		1941-01-15:sov_td19			Q4415368	wikidata,ruwiki,niehorster_org	high
-cdr_sov_feklenko	Nikolai Feklenko		Soviet Union	komdiv		general-leitenant	1901-12-12	1951-10-12	sov_tb14		1941-03-15:sov_mc19			Q4482428	wikidata,ruwiki,niehorster_org	high
-cdr_sov_artemenko	Pavel Artemenko		Soviet Union	kombrig		general-maior	1896-07-12	1950-06-10	sov_sk27				Led a rifle corps; captured in 1941, shot in 1950, cleared in 2004.	Q4070188	wikidata,ruwiki,memory	medium
-cdr_sov_berzin	S. V. Berzin		Soviet Union	polkovnik					sov_sd7						niehorster_org,niehorster,rkka	low
+cdr_sov_semenchenko	Kuzma Semenchenko		Soviet Union	polkovnik		general-maior	1896-07-03	1965-09-05	sov_tb26		1941-01-15:sov_td19			Q4415368	wikidata,ruwiki,niehorster_org	medium
+cdr_sov_feklenko	Nikolai Feklenko		Soviet Union	komdiv		general-leitenant	1901-12-12	1951-10-12			1941-03-15:sov_mc19			Q4482428	wikidata,ruwiki,niehorster_org	high
+cdr_sov_artemenko	Pavel Artemenko		Soviet Union	kombrig		general-maior	1896-07-12	1950-06-10	sov_sk27				Led a rifle corps; captured in 1941, shot in 1950, cleared in 2004.	Q4070188	wikidata,ruwiki	high
+cdr_sov_berzin	Sergei Verzin		Soviet Union	kombrig		general-maior	1898-08-28	1941-08-09	sov_sd7					Q109492721	wikidata,niehorster_org,niehorster,rkka,ruwiki	high
 cdr_sov_astanin	Andrei Astanin		Soviet Union	polkovnik			1897-12-27	1960-06-14	sov_sd131					Q8986197	wikidata,ruwiki,niehorster_org	high
 cdr_sov_mikushev	Georgy Mikushev		Soviet Union	polkovnik		general-maior	1898-05-24	1941-09-12	sov_sd41					Q4293281	wikidata,ruwiki,niehorster_org	high
-cdr_sov_bazanets	L. G. Bazanets		Soviet Union	polkovnik					sov_sd140						niehorster_org,niehorster,rkka	low
-cdr_sov_n_l_nikitin	N. L. Nikitin		Soviet Union	polkovnik					sov_sd169						niehorster_org,niehorster,rkka	low
-cdr_sov_tonkonogov	Yakov Tonkonogov		Soviet Union	polkovnik		general-maior	1897-05-15	1985-05-15	sov_sd141				Led the 141st Division; captured at Uman in 1941.	Q4460546	wikidata,ruwiki,niehorster_org,memory	medium
+cdr_sov_bazanets	Luka Basanets		Soviet Union	polkovnik		general-maior	1898-10-01	1962-07-30	sov_sd140					Q6701587	wikidata,niehorster_org,niehorster,rkka,ruwiki	high
+cdr_sov_tonkonogov	Yakov Tonkonogov		Soviet Union	polkovnik		general-maior	1897-05-15	1985-05-15	sov_sd141				Led the 141st Division; captured at Uman in 1941.	Q4460546	wikidata,ruwiki,niehorster_org	high
 cdr_sov_vasily_pavlov	Vasily Pavlov		Soviet Union	kombrig		general-maior	1892-12-17	1941-06-26	sov_sd23					Q4341482	wikidata,ruwiki,niehorster_org	high
 cdr_sov_a_g_gerasimov	A. G. Gerasimov		Soviet Union	kombrig					sov_sd62						niehorster_org,niehorster,rkka	low
 cdr_sov_monakhov	S. F. Monakhov		Soviet Union	polkovnik					sov_sd80						niehorster_org,niehorster,rkka	low
 cdr_sov_zybin	Semyon Zybin		Soviet Union			kombrig	1894-09-18	1941-08-05	sov_sk37					Q4194791	wikidata,ruwiki	high
 cdr_sov_ivan_nikitin	Ivan Nikitin		Soviet Union	kombrig		general-maior	1893-09-27	1956-09-07	sov_sd58					Q18274770	wikidata,ruwiki,niehorster_org	high
-cdr_sov_ivan_gerasimov	Ivan Gerasimov		Soviet Union	kombrig			1901-01-05	1968-04-19	sov_sd146				Led the 146th Division; captured in September 1941.	Q4136023	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_kislitsyn	D. I. Kislitsyn		Soviet Union	kombrig					sov_sd25						niehorster_org,rkka,niehorster	low
-cdr_sov_solomatin	Mikhail Solomatin		Soviet Union	kombrig		general-polkovnik	1894-12-05	1986-10-22	sov_sd15		1941-03-15:sov_td45			Q4428214	wikidata,ruwiki,niehorster_org	high
-cdr_sov_tsirulnikov	Pyotr Tsirulnikov		Soviet Union	kombrig		general-maior	1900-07-03	1985-01-28	sov_sd51				Led the 51st Division; captured in October 1941, escaped after two weeks, and was arrested for it in 1942.	Q4505884	wikidata,ruwiki,niehorster_org,memory	medium
+cdr_sov_ivan_gerasimov	Ivan Gerasimov		Soviet Union	kombrig			1901-01-05	1968-04-19	sov_sd146				Led the 146th Division; captured in September 1941.	Q4136023	wikidata,ruwiki,niehorster_org	high
+cdr_sov_kislitsyn	Dmitry Kislitsyn		Soviet Union	kombrig		general-maior	1896-02-19	1969-03-17	sov_sd25					Q19618132	wikidata,niehorster_org,rkka,niehorster,ruwiki	high
+cdr_sov_solomatin	Mikhail Solomatin		Soviet Union	kombrig		general-polkovnik	1894-12-05	1986-10-22			1941-03-15:sov_td45			Q4428214	wikidata,ruwiki,niehorster_org	high
 cdr_sov_daniil_yegorov	Daniil Yegorov		Soviet Union	kombrig			1892-12-16	1942-05-25	sov_sd95				Led the 95th Division; killed near Kharkov on 25 May 1942.	Q22017170	wikidata,ruwiki,niehorster_org,memory	medium
-cdr_sov_sushchy	F. G. Sushchy		Soviet Union	polkovnik					sov_sd124						niehorster_org,niehorster,rkka	low
+cdr_sov_sushchy	Filipp Sushchy		Soviet Union	polkovnik					sov_sd124						niehorster_org,niehorster,rkka,ruwiki	medium
 cdr_sov_smekhotvorov	Fyodor Smekhotvorov		Soviet Union	kombrig		general-maior	1900-07-17	1989	sov_sd135					Q4424484	wikidata,ruwiki,niehorster_org	high
 cdr_sov_abramidze	Pavel Abramidze		Soviet Union	polkovnik		general-maior	1901-03-19	1989-04-03	sov_sd187					Q2165882	wikidata,ruwiki,niehorster_org	high
-cdr_sov_meretskov	Kirill Meretskov		Soviet Union	komandarm 2nd rank		marshal Sovetskogo Soyuza	1897-06-07	1968-12-30	sov_lvo		1939-11-30:sov_lvo		Led the Leningrad district and the 7th Army in the first failed attacks on Finland. Chief of staff for five months; arrested and beaten in June 1941, then released to lead a front.	Q48145	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_romanenko	Prokofy Romanenko		Soviet Union	komdiv		general-polkovnik	1897-02-25	1949-03-10	sov_tk10		1939-11-30:sov_tk10		Led the 7th Rifle Corps at the start of the war, a tank army later.	Q4397078	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_meretskov	Kirill Meretskov		Soviet Union	komandarm 2nd rank		marshal Sovetskogo Soyuza	1897-06-07	1968-12-30	sov_lvo		1939-11-30:sov_lvo		Led the Leningrad district and the 7th Army in the first failed attacks on Finland. Chief of staff for five months; arrested and beaten in June 1941, then released to lead a front.	Q48145	wikidata,enwiki,ruwiki	medium
+cdr_sov_romanenko	Prokofy Romanenko		Soviet Union	komdiv		general-polkovnik	1897-02-25	1949-03-10	sov_tk10		1939-11-30:sov_tk10		Led the 7th Rifle Corps at the start of the war, a tank army later.	Q4397078	wikidata,enwiki,ruwiki	high
 cdr_sov_v_i_ivanov	V. I. Ivanov		Soviet Union	kombrig					sov_tb1		1939-11-30:sov_tb1				niehorster_org,niehorster	medium
-cdr_sov_viktor_baranov	Viktor Baranov		Soviet Union	polkovnik		general-leitenant	1906-01-04	1996-10-26	sov_tb13		1939-11-30:sov_tb13 1940-06-30:sov_td1			Q4077728	wikidata,ruwiki,niehorster_org	high
-cdr_sov_borzilov	Semyon Borzilov		Soviet Union	kombrig		general-maior tankovykh voisk	1893-08-18	1941-09-28	sov_tb20		1939-11-30:sov_tb20 1940-07-15:sov_td7			Q4093648	wikidata,ruwiki,niehorster_org	high
-cdr_sov_budyonny	Semyon Budyonny		Soviet Union			marshal Sovetskogo Soyuza	1883-04-13	1973-10-26	sov_mvo				Leader of the First Cavalry Army of the Civil War; commanded the Moscow district, and in 1941 the south-west, where Kiev was lost.	Q242474	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_yefremov	Mikhail Yefremov		Soviet Union	komkor		general-leitenant	1897-02-27	1942-04-19	sov_orvo				Shot himself when his 33rd Army was cut off at Vyazma in April 1942.	Q2470378	wikidata,enwiki,ruwiki,memory	medium
+cdr_sov_viktor_baranov	Viktor Baranov		Soviet Union	polkovnik		general-leitenant	1906-01-04	1996-10-26	sov_tb13		1939-11-30:sov_tb13 1940-06-30:sov_td1			Q4077728	wikidata,ruwiki,niehorster_org	medium
+cdr_sov_borzilov	Semyon Borzilov		Soviet Union	kombrig		general-maior tankovykh voisk	1893-08-18	1941-09-28			1939-11-30:sov_tb20 1940-07-15:sov_td7			Q4093648	wikidata,ruwiki,niehorster_org	high
+cdr_sov_budyonny	Semyon Budyonny		Soviet Union			marshal Sovetskogo Soyuza	1883-04-13	1973-10-26	sov_mvo				Leader of the First Cavalry Army of the Civil War; commanded the Moscow district, and in 1941 the south-west, where Kiev was lost.	Q242474	wikidata,enwiki,ruwiki	medium
+cdr_sov_yefremov	Mikhail Yefremov		Soviet Union	komkor		general-leitenant	1897-02-27	1942-04-19	sov_orvo				Shot himself when his 33rd Army was cut off at Vyazma in April 1942.	Q2470378	wikidata,enwiki,ruwiki	medium
 cdr_sov_smirnov	Ivan Smirnov		Soviet Union						sov_hvo						rkka	medium
-cdr_sov_galaktionov	S. G. Galaktionov		Soviet Union	polkovnik					sov_sd30						niehorster_org,rkka,niehorster	medium
+cdr_sov_galaktionov	Sergei Galaktionov		Soviet Union	kombrig					sov_sd30						niehorster_org,rkka,niehorster,ruwiki	medium
 cdr_slo_catlos	Ferdinand Čatloš		Slovakia			generál	1895-10-07	1972-10-16	svk_a				Slovak minister of defence, who led the army into Poland in 1939 and sent it into Russia. Planned to change sides in 1944; the rising refused his help, and the Soviets held him prisoner to 1947. The National Court in Bratislava gave him five years on 10 December 1947 as a minister of the wartime state; free in 1948.	Q555656	wikidata,enwiki,skwiki,generalsdk	medium
 cdr_slo_pulanich	Anton Pulanich		Slovakia			brigádny generál	1884-05-25	1962-01-04	svk_d1					Q9156385	wikidata	high
 cdr_slo_cunderlik	Alexander Čunderlík		Slovakia			generál	1878-10-18	1947	svk_d2					Q728048	wikidata	high
@@ -642,21 +640,21 @@ cdr_por_de_miranda_cabral	Tasso de Miranda Cabral		Portugal						por_hq						nie
 cdr_sov_vsevolod_yakovlev	Vsevolod Yakovlev		Soviet Union	komandarm 2nd rank		general-leitenant	1895-04-04	1974-04-02			1939-11-30:sov_a7		Led the 7th Army at the start of the Winter War.	Q2594589	wikidata,ruwiki,memory	medium
 cdr_sov_starikov	Filipp Starikov		Soviet Union			general-leitenant	1896-11-02	1980-10-02			1939-11-30:sov_sk19		Led the 19th Rifle Corps on the Isthmus.	Q4439890	wikidata,enwiki,ruwiki,memory	medium
 cdr_sov_kirponos	Mikhail Kirponos		Soviet Union	kombrig		general-polkovnik	1891-12-31	1941-09-20			1939-11-30:sov_sd70		His 70th Division crossed the ice behind Viipuri in March 1940. Led the South-Western Front in 1941; killed in the Kiev encirclement.	Q390171	wikidata,enwiki,ruwiki,niehorster_org,memory	medium
-cdr_sov_veshchev	Pyotr Veshchev		Soviet Union	kombrig							1939-11-30:sov_sd24				niehorster_org,niehorster,memory	medium
-cdr_sov_kirpichnikov	Vladimir Kirpichnikov		Soviet Union	kombrig		general-maior	1903-07-07	1950-08-28			1939-11-30:sov_sd43		Led the 43rd Division, cut off at Porlampi in 1941, where he was captured by the Finns. Shot in 1950 for treason.	Q4221785	wikidata,enwiki,ruwiki,niehorster_org,memory	medium
-cdr_sov_alyabushev	Filipp Alyabushev		Soviet Union	polkovnik		general-maior	1893-11-13	1941-06-25			1939-11-30:sov_sd123			Q4063734	wikidata,enwiki,ruwiki	high
+cdr_sov_veshchev	Pyotr Veshchev		Soviet Union	kombrig			1899-01-21	1939-12-06	sov_sd24		1939-11-30:sov_sd24			Q4110304	wikidata,niehorster_org,niehorster,ruwiki	high
+cdr_sov_kirpichnikov	Vladimir Kirpichnikov		Soviet Union	polkovnik		general-maior	1903-07-07	1950-08-28	sov_sd43		1939-11-30:sov_sd43		Led the 43rd Division, cut off at Porlampi in 1941, where he was captured by the Finns. Shot in 1950 for treason.	Q4221785	wikidata,enwiki,ruwiki,niehorster_org	high
+cdr_sov_alyabushev	Filipp Alyabushev		Soviet Union	polkovnik		general-maior	1893-11-13	1941-06-25	sov_sd14		1939-11-30:sov_sd123		Back from China in August 1939 he got the 14th Division, in December the 123rd, which broke the Mannerheim Line. Killed in June 1941.	Q4063734	wikidata,enwiki,ruwiki	high
 cdr_sov_gorelenko	Filipp Gorelenko		Soviet Union	kombrig			1888-11-26	1956-01-25			1939-11-30:sov_sk50 1940-08-01:sov_a7n			Q4143988	wikidata,enwiki,ruwiki	high
-cdr_sov_vorobyov	Pyotr Vorobyov		Soviet Union								1939-11-30:sov_sd49				niehorster,memory	medium
+cdr_sov_vorobyov	Pavel Vorobyov		Soviet Union	kombrig					sov_sd49		1939-11-30:sov_sd49				niehorster,ruwiki	medium
 cdr_sov_khabarov	Ivan Khabarov		Soviet Union	komdiv			1888-11-12	1960			1939-11-30:sov_a8			Q4353020	wikidata,enwiki,ruwiki	high
 cdr_sov_panin	Roman Panin		Soviet Union	polkovnik			1897-09-28	1949-06-01			1939-11-30:sov_sk1			Q3274679	wikidata,ruwiki	high
-cdr_sov_alexandrov	Pyotr Alexandrov		Soviet Union	polkovnik		general-maior	1899-06-26	1974-01-12			1939-11-30:sov_sd155			Q4061145	wikidata,ruwiki	high
+cdr_sov_alexandrov	Pyotr Alexandrov		Soviet Union	polkovnik		general-maior	1899-06-26	1974-01-12	sov_sd155		1939-11-30:sov_sd155			Q4061145	wikidata,ruwiki	high
 cdr_sov_cherepanov	Alexander Cherepanov		Soviet Union			general-leitenant	1895-11-09	1984-07-06			1939-11-30:sov_sk56			Q4512838	wikidata,enwiki,ruwiki	high
 cdr_sov_kondrashov	Grigory Kondrashov		Soviet Union	kombrig							1939-11-30:sov_sd18				niehorster_org,niehorster,memory	medium
-cdr_sov_bondarev	Andrei Bondarev		Soviet Union				1901-08-20	1961-09-23			1939-11-30:sov_sd168			Q2846804	wikidata,ruwiki	high
+cdr_sov_bondarev	Andrei Bondarev		Soviet Union	polkovnik		general-leitenant	1901-08-20	1961-09-23	sov_sd168		1939-11-30:sov_sd168			Q2846804	wikidata,ruwiki	high
 cdr_sov_kondratyev	Stepan Kondratyev		Soviet Union	kombrig			1895	1940			1939-11-30:sov_tb34		His 34th Light Tank Brigade was surrounded and starved at Lemetti; killed himself in February 1940.	Q16665311	wikidata,ruwiki,niehorster_org,memory	medium
 cdr_sov_dukhanov	Mikhail Dukhanov		Soviet Union	komdiv		general-leitenant	1896-07-02	1969-09-02			1939-11-30:sov_a9w		Led the 9th Army's beginnings in Karelia.	Q4171258	wikidata,enwiki,ruwiki,memory	medium
 cdr_sov_dashichev	Ivan Dashichev		Soviet Union	kombrig		general-maior	1897-01-03	1963-04-24			1939-11-30:sov_sk47		Gunner; led the 47th Rifle Corps at the head of the Raate road. Later in prison for the retreat from Feodosiya.	Q11287304	wikidata,ruwiki,memory	medium
-cdr_sov_zelentsov	Andrei Zelentsov		Soviet Union	kombrig			1896-11-16	1941-08-15			1939-11-30:sov_sd163		His 163rd Division was destroyed at Suomussalmi in December 1939.	Q502124	wikidata,ruwiki,memory	medium
+cdr_sov_zelentsov	Andrei Zelentsov		Soviet Union	polkovnik		general-maior	1896-11-16	1941-08-15	sov_sd163		1939-11-30:sov_sd163		His 163rd Division was destroyed at Suomussalmi in December 1939.	Q502124	wikidata,ruwiki,memory	medium
 cdr_sov_shmyrov	Shmyrov		Soviet Union								1939-11-30:sov_sks				niehorster	low
 cdr_sov_gusevsky	Nikolai Gusevsky		Soviet Union								1939-11-30:sov_gsd54				niehorster,memory	medium
 cdr_sov_frolov	Valerian Frolov		Soviet Union	komdiv		general-polkovnik	1895-05-26	1961-01-06			1939-10-01:sov_a14 1939-11-30:sov_a14w		Led the 14th Army, which took Petsamo in 1939 and held Murmansk in 1941.	Q2363085	wikidata,enwiki,ruwiki,memory	medium
@@ -864,7 +862,7 @@ cdr_ger_steiner	Felix Steiner		Germany				1896-05-23	1966-05-12			1941-05-01:ger
 cdr_ger_herrmann	Richard Herrmann		Germany				1895-12-20	1941-12-27			1941-02-28:ger_ssnord			Q15842385	wikidata,dewiki	high
 cdr_sov_chernyavsky	Mikhail Chernyavsky		Soviet Union	kombrig		general-leitenant	1899-03-26	1983			1940-06-30:sov_mc1			Q4514425	wikidata,ruwiki	high
 cdr_sov_andreyev	Konstantin Andreyev		Soviet Union	polkovnik			1901-02-23	1967-09-11			1940-06-30:sov_td3			Q15064021	wikidata,ruwiki,niehorster_org	high
-cdr_sov_novoselsky	Yuri Novoselsky		Soviet Union	kombrig		general-leitenant	1895-04-17	1975			1940-07-18:sov_mc2			Q60825260	wikidata,enwiki,ruwiki	high
+cdr_sov_novoselsky	Yuri Novoselsky		Soviet Union	kombrig		general-leitenant	1895-04-17	1975	sov_sd86		1940-07-18:sov_mc2			Q60825260	wikidata,enwiki,ruwiki	high
 cdr_sov_kuzmin	Grigory Kuzmin		Soviet Union				1895-01-02	1942-05-28			1940-07-18:sov_td11		Killed himself in 1942.	Q16668465	wikidata,ruwiki	high
 cdr_sov_mindro	Mikhail Mindro		Soviet Union								1940-07-18:sov_td16				dewiki,ruwiki	medium
 cdr_sov_solyankin	Yegor Solyankin		Soviet Union	polkovnik		general-maior	1901	1941-06-26			1940-07-15:sov_td2			Q27178463	wikidata,enwiki,ruwiki,niehorster_org	high
@@ -941,7 +939,7 @@ cdr_sov_vasilenko	Vasily Vasilenko		Soviet Union								1941-04-01:sov_md236				
 cdr_sov_sobennikov	Pyotr Sobennikov		Soviet Union	kombrig		general-leitenant	1894-07-13	1960-08-14			1940-07-15:sov_a8n			Q10749159	wikidata,enwiki,ruwiki	high
 cdr_sov_vasily_morozov	Vasily Morozov		Soviet Union	komdiv			1897-01-27	1964-07-11			1940-07-15:sov_a11n			Q4302934	wikidata,ruwiki	high
 cdr_sov_berzarin	Nikolai Berzarin		Soviet Union	kombrig		general-polkovnik	1904-04-01	1945-06-16			1941-05-15:sov_a27		Led the 27th Army; first Soviet commandant of Berlin.	Q553225	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_pshennikov	Pyotr Pshennikov		Soviet Union	polkovnik		general-leitenant	1895-02-09	1941-12-28			1941-05-15:sov_a23		Killed in action in 1941.	Q4385144	wikidata,enwiki,ruwiki	high
+cdr_sov_pshennikov	Pyotr Pshennikov		Soviet Union	polkovnik		general-leitenant	1895-02-09	1941-12-28	sov_sd142		1941-05-15:sov_a23		Killed in action in 1941.	Q4385144	wikidata,enwiki,ruwiki	high
 cdr_sov_filatov	Pyotr Filatov		Soviet Union	komkor		general-leitenant	1893-08-18	1941-07-14			1941-05-15:sov_a13n			Q3657949	wikidata,enwiki,ruwiki	high
 cdr_sov_chekharin	Andrei Chekharin		Soviet Union								1940-05-27:sov_sd37				rkka,dewiki	low
 cdr_sov_lazarenko	Ivan Lazarenko		Soviet Union	polkovnik		general-maior	1895-09-26	1944-06-26			1940-02-01:sov_sd42		Led the 42nd Division at Brest; condemned to death in September 1941, pardoned and sent back to the front, killed in June 1944.	Q4252933	wikidata,enwiki,ruwiki,memory	medium
@@ -953,7 +951,7 @@ cdr_sov_tkachyov	Mitrofan Tkachyov		Soviet Union								1940-07-30:sov_sd106				
 cdr_sov_nikolai_orlov	Nikolai Orlov		Soviet Union	kombrig		general-maior	1895-12-19	1965-03-03			1940-07-30:sov_sd108			Q4336696	wikidata,ruwiki	high
 cdr_sov_khlebtsev	Vasily Khlebtsev		Soviet Union				1894-04-12	1942-05-25			1940-07-30:sov_sd110			Q4498118	wikidata,ruwiki	high
 cdr_sov_korneyev	Fyodor Korneyev		Soviet Union								1940-07-30:sov_sd127				rkka,dewiki	medium
-cdr_sov_zotov	Alexander Zotov		Soviet Union	polkovnik		general-maior	1897-07-03	1959-04-12			1940-07-30:sov_sd128		Led the 128th Division; captured in 1941.	Q4194113	wikidata,ruwiki,memory	medium
+cdr_sov_zotov	Alexander Zotov		Soviet Union	polkovnik		general-maior	1897-07-03	1959-04-12	sov_sd98		1940-07-30:sov_sd128		Led the 128th Division; captured in 1941.	Q4194113	wikidata,ruwiki,memory	medium
 cdr_sov_fokanov	Yakov Fokanov		Soviet Union			general-leitenant	1899-10-09	1985-11-10			1940-07-30:sov_sd154			Q16712249	wikidata,enwiki,ruwiki	high
 cdr_sov_anton_mikhailov	Anton Mikhailov		Soviet Union								1940-07-30:sov_sd161				rkka,dewiki	medium
 cdr_sov_rakovsky	Vasily Rakovsky		Soviet Union			general-maior	1898-01-01	1978-01-07			1940-07-30:sov_sd167			Q62584184	wikidata,enwiki,ruwiki	high
@@ -1033,3 +1031,57 @@ cdr_gre_dedes	Panagiotis Dedes		Greece								1940-11-15:gre_d15				memory	low
 cdr_gre_stergiopoulos	Leonidas Stergiopoulos		Greece								1941-02-15:gre_d18				memory	low
 cdr_gre_liumbas	Nikolaos Liumbas		Greece								1941-01-28:gre_d19				memory	low
 cdr_gre_karassos	Christos Karassos		Greece								1941-02-15:gre_d20				memory	low
+cdr_sov_kamkov	Fyodor Kamkov		Soviet Union	kombrig		general-leitenant	1898-02-25	1951-07-18	sov_kd7					Q4211644	wikidata,ruwiki	medium
+cdr_sov_yefim_zybin	Yefim Zybin		Soviet Union	polkovnik		general-maior	1894-12-25	1946-08-25	sov_kd36					Q4194793	wikidata,ruwiki	high
+cdr_sov_fursin	Ivan Fursin		Soviet Union	kombrig					sov_sd8				Led the 8th Division from October 1938 to January 1940.		ruwiki	medium
+cdr_sov_stepanov	Karp Stepanov		Soviet Union	kombrig					sov_sd55				Led the 55th Division from October 1938 to February 1940.		ruwiki	medium
+cdr_sov_zheleznikov	Karp Zheleznikov		Soviet Union	kombrig		general-maior	1895-10-13	1957	sov_sd33					Q107412714	wikidata,ruwiki	high
+cdr_sov_nechaev	Alexander Nechaev		Soviet Union	polkovnik		general-leitenant	1902-12-12	1987-06-05	sov_sd113				Named to the 149th Division in August 1939, then to the 113th; the day of the change is not known.	Q18634665	wikidata,ruwiki	medium
+cdr_sov_volkov	Alexander Volkov		Soviet Union	polkovnik					sov_sd64				Led the 64th Division from September to 22 December 1939.		ruwiki	medium
+cdr_sov_repin	Vasily Repin		Soviet Union	komdiv		general-leitenant	1887	1971	sov_sk15					Q4393370	wikidata,ruwiki	high
+cdr_sov_kolganov	Konstantin Kolganov		Soviet Union	komdiv		general-leitenant	1896-12-25	1981-06-09	sov_sk17					Q4227634	wikidata,ruwiki	high
+cdr_sov_maleyev	Mikhail Maleyev		Soviet Union	polkovnik		general-maior	1899-06-10	1964-02-23	sov_kd3					Q4277610	wikidata,ruwiki	high
+cdr_sov_kryuchenkin	Vasily Kryuchenkin		Soviet Union	kombrig		general-leitenant	1894	1976-06-10	sov_kd14					Q4243230	wikidata,ruwiki	high
+cdr_sov_tsetlin	Vladimir Tsetlin		Soviet Union			general-maior	1899-11-27	1971-10-27	sov_kd34				Led the 34th Cavalry Division from June 1938 to February 1940 by his biography; the list of the division has Alexander Gerasimov in his place.	Q47453441	wikidata,ruwiki	medium
+cdr_sov_belov	Nikolai Belov		Soviet Union	kombrig		general-maior	1896-12-03	1941-08-09	sov_kd9					Q15996394	wikidata,ruwiki	high
+cdr_sov_golovatsky	Golovatsky		Soviet Union	kombrig					sov_sd169				Led the 169th Division from 11 September to December 1939; first name not found.		ruwiki	medium
+cdr_sov_sorokin	Pyotr Sorokin		Soviet Union	polkovnik					sov_sd15				Led the 15th Division from May 1938 to May 1940.		ruwiki	medium
+cdr_sov_pyotr_borisov	Pyotr Borisov		Soviet Union	polkovnik			1901-09-07	1940-02-05	sov_sd11				Led the 11th Division from February 1939; killed at its head in Karelia in February 1940.	Q4093890	wikidata,ruwiki	high
+cdr_sov_lyubovtsev	Ilya Lyubovtsev		Soviet Union	kombrig		general-maior	1899-01-03	1975-02-15	sov_sd16					Q4271787	wikidata,ruwiki	high
+cdr_sov_yevstigneyev	Mikhail Yevstigneyev		Soviet Union	kombrig					sov_sd56						ruwiki	medium
+cdr_sov_prokhorov	Fyodor Prokhorov		Soviet Union	polkovnik		general-maior	1896-02-14	1962-06-08	sov_sd70					Q109488368	wikidata,ruwiki	high
+cdr_sov_pavel_yegorov	Pavel Yegorov		Soviet Union	kombrig		general-maior	1896-02-18	1941	sov_sd88					Q4173769	wikidata,ruwiki	high
+cdr_sov_zaitsev	Panteleimon Zaitsev		Soviet Union	polkovnik		general-maior	1898-07-27	1944-03-01	sov_sd90					Q4184435	wikidata,ruwiki	high
+cdr_sov_shcherbakov	Vladimir Shcherbakov		Soviet Union	kombrig		general-leitenant	1901-07-14	1981-11-04	sov_gsd104					Q4528822	wikidata,ruwiki	high
+cdr_sov_kashuba	Vladimir Kashuba		Soviet Union	polkovnik		general-leitenant tankovykh voisk	1900-05-15	1963-03-06	sov_tb35					Q4218308	wikidata,ruwiki	medium
+cdr_sov_zakharov	Fyodor Zakharov		Soviet Union	polkovnik		general-leitenant	1894-04-22	1969-02-11	sov_kd25				Led the 25th Cavalry Division from July 1937 to October 1939.	Q4188684	wikidata,ruwiki	high
+cdr_sov_batsanov	Terenty Batsanov		Soviet Union	polkovnik		general-maior	1894-10-28	1941-09-20	sov_sd17					Q91093225	wikidata,ruwiki	high
+cdr_sov_konkov	Vasily Konkov		Soviet Union	kombrig		general-maior	1901-04-12	1993-03-27	sov_sd84					Q40015836	wikidata,ruwiki	high
+cdr_sov_chernyak	Stepan Chernyak		Soviet Union	polkovnik			1899-12-16	1976-07-21	sov_sd136					Q4514479	wikidata,ruwiki	high
+cdr_sov_pronin	Mikhail Pronin		Soviet Union	polkovnik		general-maior	1892-10-01	1978-11-26	sov_sd144					Q4380771	wikidata,ruwiki	high
+cdr_sov_kreizer	Yakov Kreizer		Soviet Union	polkovnik		general armii	1905-11-04	1969-11-29	sov_sd172				Led the 172nd Division from August 1939; his motorised division held the Berezina in July 1941.	Q2363310	wikidata,ruwiki	high
+cdr_sov_gavrilov	Mikhail Gavrilov		Soviet Union	polkovnik		general-maior	1898-02-25	1963-02-12	sov_sd182					Q109488634	wikidata,ruwiki	high
+cdr_sov_pavel_bogdanov	Pavel Bogdanov		Soviet Union	polkovnik		general-maior	1900-01-15	1950-04-24	sov_sd48				Led the 48th Division; captured in July 1941, he served the Germans and was shot in Moscow in 1950.	Q2944152	wikidata,ruwiki	high
+cdr_sov_komissarov	Konstantin Komissarov		Soviet Union	polkovnik		general-maior	1898-09-19	1942-03-02	sov_sd67					Q4229618	wikidata,ruwiki	high
+cdr_sov_pastrevich	Alexander Pastrevich		Soviet Union	polkovnik		general-maior	1897-09-13	1973-09-18	sov_sd138					Q21643771	wikidata,ruwiki	high
+cdr_sov_ovchinnikov	Mikhail Ovchinnikov		Soviet Union	polkovnik		general-maior	1896-05-25	1953-11-08	sov_sd19					Q28944220	wikidata,ruwiki	high
+cdr_sov_mikhail_romanov	Mikhail Romanov		Soviet Union	polkovnik		general-maior	1891-11-17	1941-12-03	sov_sd185				Named in the autumn of 1939 to the 185th Division, then forming near Belgorod; led the 172nd in the defence of Mogilev in 1941.	Q4397173	wikidata,ruwiki	medium
+cdr_sov_klishev	Tikhon Klishev		Soviet Union	polkovnik					sov_sd116				Led the 116th Division from August to December 1939.		ruwiki	medium
+cdr_sov_biryuzov	Sergei Biryuzov		Soviet Union	polkovnik		marshal Sovetskogo Soyuza	1904-08-21	1964-10-19	sov_sd132				Led the 132nd Division from August 1939 to 1942; later a marshal and head of the General Staff.	Q48055	wikidata,ruwiki	high
+cdr_sov_bazarov	Vladimir Bazarov		Soviet Union	kombrig			1898-07-15	1941-07-27	sov_sd134					Q39389561	wikidata,ruwiki	high
+cdr_sov_anttila	Aksel Anttila		Soviet Union	polkovnik		general-maior	1897-03-26	1953-03-11	sov_sd147				Led the 147th Division; in December 1939 he was "minister of defence" of the puppet government Moscow set up for Finland.	Q4067634	wikidata,ruwiki	high
+cdr_sov_neretin	Vasily Neretin		Soviet Union	polkovnik		general-maior	1900-04-14	1941-08-30	sov_sd151					Q4317463	wikidata,ruwiki	high
+cdr_sov_chernyaev	Platon Chernyaev		Soviet Union	kombrig		general-maior	1897-04-03	1942-07-23	sov_sd156					Q106256003	wikidata,ruwiki	high
+cdr_sov_kosyakin	Viktor Kosyakin		Soviet Union	komdiv		general-leitenant	1895-10-29	1958-02-13	sov_gsd28					Q28949610	wikidata,ruwiki	high
+cdr_sov_maxim_kirillov	Maxim Kirillov		Soviet Union	polkovnik			1896-05-05	1942-09-05	sov_sd38					Q124770201	wikidata,ruwiki	high
+cdr_sov_novozhilov	Vitaly Novozhilov		Soviet Union	polkovnik			1901-08-20	1974-03-28	sov_sd158					Q124770206	wikidata,ruwiki	high
+cdr_sov_budykho	Alexander Budykho		Soviet Union	polkovnik		general-maior	1893-08-12	1950-04-19	sov_sd171					Q4098224	wikidata,ruwiki	high
+cdr_sov_maslov	Vasily Maslov		Soviet Union	polkovnik		general-maior	1895	1979-05-22	sov_gsd9					Q16447733	wikidata,ruwiki	high
+cdr_sov_grinchenko	Timofei Grinchenko		Soviet Union	polkovnik		general-maior	1899-02-20	1968-02-26	sov_gsd47					Q113412694	wikidata,ruwiki	high
+cdr_sov_baronov	Konstantin Baronov		Soviet Union	kombrig		general-maior	1890-10-21	1943-07-12	sov_sd53					Q4078464	wikidata,ruwiki	high
+cdr_sov_prishchepa	Nikolai Prishchepa		Soviet Union	polkovnik		general-maior	1900-04-14	1941-08-14	sov_sd61					Q124911093	wikidata,ruwiki	medium
+cdr_sov_chernyugov	Spiridon Chernyugov		Soviet Union	polkovnik		general-maior	1901	1960-11-01	sov_sd117					Q62512985	wikidata,ruwiki	high
+cdr_sov_rubtsov	Fyodor Rubtsov		Soviet Union	kombrig		general-maior	1896-12-25	1941-09-19	sov_sd112				By his biography at the head of the 112th Division from 1938; the list of the division has Nikolai Ulyanov until 23 September 1939.	Q4399181	wikidata,ruwiki	medium
+cdr_sov_bogaichuk	Pavel Bogaichuk		Soviet Union	polkovnik		general-maior	1896-11-06	1941-12-21	sov_sd125					Q124771203	wikidata,ruwiki	medium
+cdr_sov_silkin	Tikhon Silkin		Soviet Union	polkovnik		general-maior	1893-06-29	1941	sov_sd170					Q109495864	wikidata,ruwiki	high
+cdr_sov_biryukov	Nikolai Biryukov		Soviet Union	polkovnik		general-leitenant	1901-12-06	1980-06-22	sov_sd186					Q4087131	wikidata,ruwiki	high

@@ -1,0 +1,14 @@
+#!/bin/bash
+# The war in WebAssembly against the war natively: every hash of every hour must be the same. Run through tools/dev/run, after tools/dev/build
+# and tools/dev/build-web. Arguments go to the program: --days 30 --seed 7
+cd "$(dirname "$(readlink -f "$0")")/../.."
+D=/home/bryan/ww2-data; N=$(basename "$PWD"); W=${WW2_DATA:-$D/out}
+. $D/web/emsdk/emsdk_env.sh > /dev/null 2>&1
+mkdir -p shots
+out/hashes --data "$W" "$@" > shots/war-native.txt 2>&1 & 
+node $D/build-$N-web/hashes.js --data "$W" "$@" > shots/war-wasm.txt 2>&1; R=$?
+wait
+grep '^  (' shots/war-native.txt | sed 's/^/native/'; grep '^  (' shots/war-wasm.txt | sed 's/^/wasm  /'
+n=$(grep -c '^[a-z]* [0-9]* [0-9a-f]\{16\}$' shots/war-native.txt)
+d=$(diff <(grep -v '^  (' shots/war-native.txt) <(grep -v '^  (' shots/war-wasm.txt) | head -5)
+[ $R = 0 ] && [ "$n" -gt 0 ] && [ -z "$d" ] && echo "same war: $n hashes equal" || { echo "DIFFERENT ($R); the first of $n:"; echo "$d"; exit 1; }

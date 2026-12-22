@@ -9,6 +9,10 @@
 #include <filesystem>
 #include <stb_image_write.h>
 #include <thread>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+void ww2Device(void (*then)());
+#endif
 #include "full_vert.h"
 #include "post_frag.h"
 
@@ -43,6 +47,8 @@ private:
     int shots();
     int bench();
     int play();
+    bool step();
+    void finish();
     void save(const std::string& file);
 
     Options opt_;
@@ -67,6 +73,8 @@ private:
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
     bool details_ = false;
+    Clock::time_point last_{};
+    double told_ = 0;                                   // when `targets` was written
 };
 
 void App::targets() {
@@ -315,10 +323,7 @@ int App::bench() {
 int App::run(const Options& o) {
     opt_ = o;
     std::string error;
-    namespace fs = std::filesystem;
-    std::string terrain = o.data + "/europe.map";
-    if (!fs::exists(terrain)) terrain = o.data + "/europe8.map";
-    if (!world_.open(terrain, o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
     if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
@@ -351,33 +356,46 @@ int App::run(const Options& o) {
     else if (o.bench) result = bench();
     else if (!o.play.empty()) result = play();
     else {
-        bool quit = false;
-        double told = 0;
-        for (auto last = Clock::now(); !quit;) {
-            auto t = Clock::now();
-            double dt = std::min(0.1, seconds(t - last));
-            last = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
-            events(quit);
-            quit |= game_.quit;
-            go(dt);
-            render(float(dt), true);
-            if (!o.targets.empty() && time_ > told + 0.1) {
-                told = time_;
-                if (FILE* f = fopen((o.targets + ".new").c_str(), "w")) {
-                    for (auto& t : game_.targets) fprintf(f, "%s %.0f %.0f\n", t.name.c_str(), t.x, t.y);
-                    fclose(f), rename((o.targets + ".new").c_str(), o.targets.c_str());
-                }
-            }
-            if (o.seconds > 0 && time_ > o.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
+#ifdef __EMSCRIPTEN__
+        puts("playing");                                // the page takes its curtain away
+        // The browser calls us for each frame, so that it can show the last one and hand over keys and clicks between them.
+        emscripten_set_main_loop_arg([](void* a) { if (static_cast<App*>(a)->step()) emscripten_cancel_main_loop(); }, this, 0, false);
+        return 0;
+#else
+        while (!step()) {}
+#endif
+    }
+    finish();
+    return result;
+}
+
+bool App::step() {                                      // of the real game, with its window; true when it is over
+    const auto t = Clock::now();
+    const double dt = last_ == Clock::time_point{} ? 0 : std::min(0.1, seconds(t - last_));
+    bool quit = false;
+    last_ = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
+    events(quit);
+    quit |= game_.quit;
+    go(dt);
+    render(float(dt), true);
+    if (!opt_.targets.empty() && time_ > told_ + 0.1) {
+        told_ = time_;
+        if (FILE* f = fopen((opt_.targets + ".new").c_str(), "w")) {
+            for (auto& t : game_.targets) fprintf(f, "%s %.0f %.0f\n", t.name.c_str(), t.x, t.y);
+            fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
+    if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
+    return quit;
+}
+
+void App::finish() {
     gpu_.waitIdle();
     for (auto& l : layers_) l->shutdown(gpu_);
     layers_.clear();
     terrain_.shutdown(), text_.shutdown();
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
     gpu_.destroy(post_), gpu_.destroy(postSet_);
-    return result;
 }
 }  // namespace
 
@@ -419,6 +437,14 @@ int main(int argc, char** argv) {
         }
     }
     if (o.samples != 1 && o.samples != 2 && o.samples != 4) o.samples = 4;
+#ifdef __EMSCRIPTEN__
+    // Asking for the graphics card takes turns of the browser's loop, so the game begins when it has come: src/web/device.cpp.
+    static App app;
+    static const Options given = o;
+    ww2Device([] { app.run(given); });
+    emscripten_exit_with_live_runtime();
+#else
     App app;
     return app.run(o);
+#endif
 }

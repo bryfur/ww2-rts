@@ -1,0 +1,10 @@
+#!/bin/bash
+# Build the game for a browser, into out/web/ (docs/webgpu.md). Needs a native build with WW2_WEBGPU=1 first, for its shaders.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+D=/home/bryan/ww2-data; N=$(basename "$PWD"); B=$D/build-$N-web; H=$D/build-$N; [ "$N" != ww2-rts ] || H=$D/build
+tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders web CMakeLists.txt -type f -exec cat {} + > /dev/null
+. $D/web/emsdk/emsdk_env.sh > /dev/null 2>&1
+[ -f $B/build.ninja ] || emcmake cmake -G Ninja -S . -B $B -Wno-dev -DHOST=$H -DFETCHCONTENT_SOURCE_DIR_SDL3=$D/build/_deps/sdl3-src -DFETCHCONTENT_SOURCE_DIR_STB=$D/build/_deps/stb-src > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
+cmake --build $B -j ${JOBS:-4} 2>&1 | grep -E 'error|warning|Error|undefined|^ +[0-9]+ \||FAILED|CMake' | awk 'NR <= 80'; [ \${PIPESTATUS[0]} = 0 ] || exit 1
+mkdir -p out/web && cp $B/web/ww2.* web/index.html out/web/ && ls -la out/web && echo built"

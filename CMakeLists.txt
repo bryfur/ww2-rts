@@ -25,6 +25,10 @@ FetchContent_Declare(VulkanHeaders GIT_REPOSITORY https://github.com/KhronosGrou
 FetchContent_Declare(volk GIT_REPOSITORY https://github.com/zeux/volk GIT_TAG vulkan-sdk-1.4.370.0 GIT_SHALLOW ON SYSTEM)
 FetchContent_Declare(vma GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator GIT_TAG v3.5.0 GIT_SHALLOW ON SYSTEM)
 FetchContent_Declare(stb GIT_REPOSITORY https://github.com/nothings/stb GIT_TAG 21866938dc8288aec83f31bb02e655a0d3847cd7 SYSTEM)
+if(EMSCRIPTEN)                                  # for a browser: docs/webgpu.md, tools/dev/build-web
+  include(web/web.cmake)
+  return()
+endif()
 FetchContent_MakeAvailable(SDL3 VulkanHeaders volk vma stb)
 
 # Shaders become headers holding SPIR-V, so the game is a single file plus its data.
@@ -49,7 +53,7 @@ foreach(s terrain things)                      # the same vertices, seen from th
   list(APPEND SPV_H ${SPV}/${s}_shadow.h)
 endforeach()
 
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp)
 target_link_libraries(worldmap PUBLIC libzstd.a)
 
 function(area name)                             # a library from src/<name>/

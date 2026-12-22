@@ -1641,3 +1641,75 @@ def _(t):                                       # standing sideways, two shots
     p.hand[0] = (V(-0.14, 0.17, 1.0), V(-0.5, -0.6, -0.5), V(-0.2, 0.2, 0.9))
     p.elbow[0] = V(-0.6, 1, -0.1)
     return p
+
+
+# ---- Guns lower and higher than the usual ----  breeches and hand wheels as a-guns measured them on its models, metres above the ground:
+# LoadLow and ServeLow: 0.66 to 0.76 and 0.59 to 0.78 (Pak 36, Bofors 37, 45 mm, light infantry gun); Load and Serve: about 1.0 and 0.78; LoadHigh and ServeHigh: 1.24 to 1.28 and
+# 0.98 to 1.24 (105 mm and 150 mm howitzers; on the mounts of the heavy anti-aircraft guns and the 21 cm mortar, whose crews stand on them).
+@move('LoadLow', 3.2)
+def _(t):                                       # on a knee, takes a round from the ground at his right and pushes it into the breech at 0.70 m
+    p = kneeling(10)
+    k = float(smooth(0.12, 0.38, t) * smooth(0.82, 0.62, t))
+    push = float(smooth(0.36, 0.46, t) * smooth(0.60, 0.50, t))
+    p.hips, p.hipr = V(-0.13 + 0.05 * push, 0, 0.42), rot(-40 + 26 * k, 6 + 6 * k)
+    p.spine = V(-14 * (1 - k), 22 - 4 * k + 10 * push, 0)
+    p.head = V(-46 * (1 - k), 20 - 6 * k, 0)
+    yaw = -48 * (1 - k)
+    d = rot(yaw) @ V(1, 0, 0)
+    c = d * (0.40 + 0.18 * k + 0.14 * push) + V(0, 0, 0.30 * (1 - k) + 0.70 * k)
+    l = rot(yaw) @ V(0, 1, 0)
+    p.prop, p.propr = c, rot(yaw)
+    p.hand = [(c - d * 0.10 + l * 0.085, d * 0.85 - l * 0.35 - V(0, 0, 0.2), V(0, 0, 1) + d * 0.2), (c - d * 0.22 - l * 0.075, d * 0.9 + l * 0.3, V(0, 0, 1) - l * 0.2)]
+    p.elbow = [V(-0.3, 1, -0.5), V(-0.4, -1, -0.3)]
+    p.open = [0.15, 0.15]
+    sling(p, 1)
+    return p
+
+
+@move('LoadHigh', 4.4)
+def _(t):                                       # standing, lifts a heavy round from the side to a breech at 1.26 m and rams it home
+    p = Pose()
+    k = shell_cycle(t)
+    low = float(smooth(0.82, 1.0, t) + smooth(0.18, 0.0, t))
+    push = float(smooth(0.42, 0.52, t) * smooth(0.64, 0.54, t))
+    yaw = -50 * (1 - k)
+    plant(p, 0, 0.22 + 0.04 * k, 0.15, yaw=0), plant(p, 1, -0.18, -0.19, yaw=-32)
+    p.hips, p.hipr = V(0.02 + 0.10 * push, -0.04, 0.905 - 0.13 * low), rot(yaw * 0.5, 3 + 14 * low + 5 * push)
+    p.spine = V(yaw * 0.5, 4 + 24 * low - 4 * k + 7 * push, 0)
+    p.head = V(yaw, 4 + 16 * low, 0)
+    p.knee = [V(1, 0.25, 0), V(1, -0.45, 0)]
+    d, l = rot(yaw) @ V(1, 0, 0), rot(yaw) @ V(0, 1, 0)
+    c = d * (0.36 + 0.10 * k + 0.17 * push) + V(0, 0, 1.26 * k + (0.98 - 0.36 * low) * (1 - k))
+    p.prop, p.propr = c, rot(yaw)
+    p.hand = [(c - d * 0.04 + l * 0.085 - V(0, 0, 0.02), d * 0.75 - l * 0.35 - V(0, 0, 0.25), V(0, 0, 1) + d * 0.3), (c - d * 0.17 - l * 0.085, d * 0.85 + l * 0.3, V(0, 0, 1) - l * 0.2)]
+    p.elbow = [V(-0.3, 0.8, -1), V(-0.5, -0.9, -0.6)]
+    p.open = [0.15, 0.15]
+    sling(p, 1)
+    return p
+
+
+@move('ServeLow', 3.0)
+def _(t):                                       # low behind the sight of a small gun, the wheels at 0.62 and 0.74 m
+    p = kneeling(24)
+    p.hips, p.hipr, p.spine = V(-0.15, 0, 0.385), rot(-12, 10), V(0, 26 + S(t), 0)
+    a = TAU * t
+    p.hand = [(V(0.33 + 0.04 * math.cos(a), 0.14, 0.62 + 0.04 * math.sin(a)), V(0.9, 0, -0.2), V(0, -0.4, 1)), (V(0.32, -0.12 + 0.02 * math.cos(2 * a), 0.74 + 0.02 * math.sin(2 * a)), V(0.9, 0.1, -0.1), V(0, 0.4, 1))]
+    p.elbow = [V(-0.3, 1, -0.4), V(-0.3, -1, -0.4)]
+    p.head = V(0, 4, 5)
+    p.open = [0.0, 0.0]
+    sling(p, 1)
+    return p
+
+
+@move('ServeHigh', 3.4)
+def _(t):                                       # standing at the sight, the wheels at 1.00 and 1.14 m
+    p = Pose()
+    plant(p, 0, 0.12, 0.15, yaw=4), plant(p, 1, -0.14, -0.15, yaw=-24)
+    p.hips, p.hipr, p.spine = V(-0.01, 0, 0.925), rot(-8, 5), V(4, 14 + S(t), 0)
+    a = TAU * t
+    p.hand = [(V(0.38 + 0.05 * math.cos(a), 0.15, 1.00 + 0.05 * math.sin(a)), V(0.9, 0, 0.0), V(0, -0.4, 1)), (V(0.37, -0.14 + 0.02 * math.cos(2 * a), 1.14 + 0.02 * math.sin(2 * a)), V(0.9, 0.1, 0.1), V(0, 0.4, 1))]
+    p.elbow = [V(-0.3, 1, -0.8), V(-0.3, -1, -0.8)]
+    p.head = V(0, 5, 5)
+    p.open = [0.0, 0.0]
+    sling(p, 1)
+    return p

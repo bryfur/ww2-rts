@@ -1,6 +1,8 @@
 # The campaign: the war above the battlefield
 
-`src/campaign/` runs every division in Europe from 1 September 1939, an hour at a time, on squares of 8 km.
+`src/campaign/` runs every division in Europe from the first hour of a start (`data/starts.tsv`; the usual one is 1 September 1939, 04:00), an hour at a time, on squares of 8 km.
+Hours, days and minutes are those of the one calendar, `src/calendar.hpp`: 0 is 1 January 1936, also in battles, saves, the economy and the weather. `Campaign::since()` counts from the first day, `warAge()` from
+the first war; no rule may name an hour. `out/same` tells whether two builds make the same war.
 
 | File | Holds |
 |---|---|

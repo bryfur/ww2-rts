@@ -51,7 +51,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     for (int k : c.ground->landCells) if (c.owner[size_t(k)] == g.nation) for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(k, d); q >= 0 && c.owner[size_t(q)] < beside.size()) beside[c.owner[size_t(q)]] = 1;
     for (size_t n = 1; n < c.nations.size(); ++n) if (int(n) != g.nation && !c.nations[n].fallen && (beside[n] || c.enemies(g.nation, uint8_t(n)) || c.nations[n].name == "United Kingdom" || c.nations[n].name == "Soviet Union")) if (const Could o = theirs(c, uint8_t(n)); o.all > 0) others.push_back({uint8_t(n), o});
     std::stable_sort(others.begin(), others.end(), [](auto& a, auto& b) { return a.could.by[2] > b.could.by[2]; });
-    if (others.size() > 7) others.resize(7);
+    if (others.size() > 8) others.resize(8);
     float most = we.all;
     for (auto& o : others) most = std::max(most, o.could.all);
     // What is missing, by number.
@@ -99,7 +99,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     line(c.nations[g.nation].name, we, false, kBlue);
     p.t.box(x, y + 4 * s, e, y + 4 * s + l, kRule), y += 8 * s;
     for (auto& o : others) line(c.nations[o.nation].name, o.could, true, c.enemies(g.nation, o.nation) ? kRed : kInk);
-    p.sign(x, y + 14 * s, "The others by what is known of their call-up in time of peace.", 12, kFaint), y += 34 * s;
+    p.sign(x, y + 14 * s, "The others by what is known of their call-up, as if it began tonight. Who has begun already is ahead of it.", 12, kFaint), y += 34 * s;
     p.t.box(x, y - 10 * s, e, y - 10 * s + l, kRule);
     for (auto& [what, how] : lacks) p.sign(x, y + 8 * s, what, 13.5f), p.type(from, y + 8 * s, how, 13), y += 19 * s;
     button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this] { tonight_ = false; }, kInk, "tonight:away");

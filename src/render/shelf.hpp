@@ -11,12 +11,13 @@ namespace render {
 
 class Shelf {
 public:
-    enum class State : uint8_t { Away, Coming, Here };
+    enum class State : uint8_t { Away, Coming, Here, Elsewhere };
     std::vector<int32_t> next;                          // to be fetched, the most wanted first
     int wanted = 0, missing = 0, starved = 0;           // of the last picture: how many it showed; how many of those are on their way; how many there is no room for
 
-    void start(size_t things, uint32_t places) {
-        state_.assign(things, State::Away), place_.assign(things, -1), now_.assign(things, 0), worth_.assign(things, 0);
+    // The first `elsewhere` of them are none of its business: they stand somewhere else for good.
+    void start(size_t things, uint32_t places, size_t elsewhere = 0) {
+        state_.assign(things, State::Away), std::fill_n(state_.begin(), std::min(elsewhere, things), State::Elsewhere), place_.assign(things, -1), now_.assign(things, 0), worth_.assign(things, 0);
         next.clear(), free_.clear(), wanted = missing = starved = 0;
         for (uint32_t i = places; i--;) free_.push_back(int32_t(i));
     }

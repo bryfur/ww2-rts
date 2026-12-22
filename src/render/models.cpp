@@ -81,10 +81,10 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     // 400 MB of vertices; a small one a quarter of that.
     farV_ = pack_.chunks[0].vertices, farI_ = pack_.chunks[0].indices + (pack_.chunks[0].indices & 1), slotV_ = 1, slotI_ = 2;
     for (size_t i = 1; i < pack_.chunks.size(); ++i) slotV_ = std::max<uint64_t>(slotV_, pack_.chunks[i].vertices), slotI_ = std::max<uint64_t>(slotI_, pack_.chunks[i].indices);
-    const uint64_t most = std::min<uint64_t>(gpu.small || few ? kVertices * room_ / std::min(pack_.pages, kRoom) : kVertices * 4, gpu.mostBytes / sizeof(Pack::Vertex));
+    const uint64_t most = std::min<uint64_t>(few ? kVertices * room_ / std::min(pack_.pages, kRoom) : gpu.small ? kVertices : kVertices * 4, gpu.mostBytes / sizeof(Pack::Vertex));
     if (farV_ > gpu.mostBytes / sizeof(Pack::Vertex)) return no("this graphics card cannot take that many vertices in one buffer");
     const uint64_t slots = std::min<uint64_t>(pack_.chunks.size() - 1, most > farV_ ? (most - farV_) / slotV_ : 0);
-    pieces_.start(pack_.chunks.size(), uint32_t(slots)), textures_.start(pack_.pages, room_);
+    pieces_.start(pack_.chunks.size(), uint32_t(slots), 1), textures_.start(pack_.pages, room_);
     for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>(l == Pack::Vertices ? (farV_ + slots * slotV_) * sizeof(Pack::Vertex) : l == Pack::Indices ? (farI_ + slots * slotI_) * 2 : (pack_.size(l) + 3) / 4 * 4 + pack_.joints.size() * 16, 16));      // the joints stand behind the poses
     shaped_ = false, frames_ = 0, near_.clear();
     chunkOf_.clear();

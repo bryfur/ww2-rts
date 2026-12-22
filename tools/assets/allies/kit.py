@@ -105,6 +105,7 @@ class Mesh:
         self.v += [V((p.x, -p.y, p.z)) for p in self.v[nv:]]
         for i in range(nf, len(self.f)):
             if i in getattr(self, 'far', ()): self.far.add(len(self.f))
+            if i in getattr(self, 'mid', ()): self.mid.add(len(self.f))
             if i in getattr(self, 'only_far', ()): self.only_far.add(len(self.f))
             self.f.append([j + k if j >= nv else j for j in reversed(self.f[i])])
             self.plate.append(list(reversed(self.plate[i])))
@@ -220,10 +221,10 @@ class Mesh:
         self.only_far = getattr(self, 'only_far', set()) | set(range(i, len(self.f)))
 
     @contextmanager
-    def last(self):
-        """four-cornered plates made only for the furthest level; if a part has any, it consists of nothing else there"""
+    def last(self, level=3):
+        """four-cornered plates made only for one far level, 3 or 2; if a part has any for a level, it consists of nothing else there"""
         i, old = len(self.f), self.depth; self.depth = 9; yield self; self.depth = old
-        n = set(range(i, len(self.f))); self.far = getattr(self, 'far', set()) | n; self.only_far = getattr(self, 'only_far', set()) | n
+        n = set(range(i, len(self.f))); a = 'far' if level == 3 else 'mid'; setattr(self, a, getattr(self, a, set()) | n); self.only_far = getattr(self, 'only_far', set()) | n
 
     def drawn(self): return self.core(-1)      # what is made inside is only baked into the plate below, at most 2.5 cm high
 
@@ -317,8 +318,9 @@ class Mesh:
     # Into Blender
     def data(self, materials, level=0, most=None):
         """the mesh; at a far level only its core, reduced to at most so many triangles"""
-        o = self.origin; pick = [i for i in range(len(self.f)) if (self.deep[i] >= level if level >= 0 else self.deep[i] == -1) and (level > 1 or i not in getattr(self, 'only_far', ())) and (level == 3 or i not in getattr(self, 'far', ()))]
+        o = self.origin; pick = [i for i in range(len(self.f)) if (self.deep[i] >= level if level >= 0 else self.deep[i] == -1) and (level > 1 or i not in getattr(self, 'only_far', ())) and (level == 3 or i not in getattr(self, 'far', ())) and (level == 2 or i not in getattr(self, 'mid', ()))]
         if level == 3 and getattr(self, 'far', None): pick = sorted(self.far)
+        if level == 2 and getattr(self, 'mid', None): pick = sorted(self.mid)
         used = sorted({j for i in pick for j in self.f[i]}); at = {j: k for k, j in enumerate(used)}
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([self.v[j] - o for j in used], [], [[at[j] for j in self.f[i]] for i in pick])
@@ -374,7 +376,7 @@ class Model:
     FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 26, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14, 'wheel': 9}, 3: {'hull': 58, 'turret': 26, 'track': 8, 'wheel': 5}}
 
     def build(self):
-        root = bpy.data.collections.new(self.name); root['kind'] = 'vehicle'; bpy.context.scene.collection.children.link(root)
+        root = bpy.data.collections.new(self.name); root['kind'] = self.kind; bpy.context.scene.collection.children.link(root)
         c = bpy.data.collections.new(self.name + '_0'); root.children.link(c)
         parent, origin, obs = dict(self.parent), {n: m.origin for n, m in self.parts.items()}, {}
         def put(n, data, coll, suffix=''):
@@ -415,6 +417,7 @@ class Model:
             print(f'   level {level}: {sum(count.values())}', count)
         return root
 
+    kind = 'vehicle'
     slab, most, free = None, {}, ()        # free: wheels on tyres beside a track
 
     def far_wheel(self, m, n, level=1):

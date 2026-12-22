@@ -114,7 +114,7 @@ def turret(M):
             for y in (.34, -.34): t.hinge(.26, y, .14, .02, 90)
             def fittings(h):
                 h.handle(-.45, .0, .14, rz=90)
-                with h.at((-.14, .19, 0)): h.disc(.18, .025, 14); h.disc(.09, .06, 10); h.cyl(.09, .065, .125, 8)
+                with h.at((-.14, .19, 0)): h.disc(.18, .025, 14); h.cyl(.09, .02, .125, 8)
                 with h.at((.02, -.33, 0)): h.disc(.075, .03, 10)
             lid(t, o, .25, 100, .035, more=fittings)
             with t.at((.47, .33, -.01)): t.cyl(.075, 0, .10, 10); t.lathe([(.055, .10), (.045, .22), (.03, .235)], 8)
@@ -139,8 +139,8 @@ def turret(M):
     M.place('muzzle', (tx + 1.58, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .4, -.25, tz + .12), 'gun'); M.place('hatch_commander', (cx - .18, .20, zb + .58), 'turret')
 
 
-def make():
-    M = Model('T34', mats.common({'paint': mats.paint(GREEN, wear=.4, dust=.5, mud_top=.9)}))
+def make(kind='T34'):
+    kind, _, rich = kind.partition('.'); M = Model(kind + _ + rich, mats.common({'paint': mats.paint(GREEN, wear=.4, dust=.5, mud_top=.9)}))
     hull(M)
     path = belt([(-2.62, .63, .30), (2.55, .69, .26)] + [(x, .465, .415) for x in WHEELS], sag=0)
     # the upper run lies on the wheels
@@ -153,9 +153,10 @@ def make():
     M.place('exhaust', (-2.85, .48, 1.15), turn=math.pi); M.place('exhaust_2', (-2.85, -.48, 1.15), turn=math.pi); M.place('hitch', (-2.9, 0, .8), turn=math.pi)
     M.place('smoke', (-1.2, 0, 1.7)); M.place('muzzle_hull', (2.35, -.48, 1.33))
     M.most = {('hull', 1): 850}
+    if rich: import stow; stow.more(M, kind)
     return M
 
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sheet.done(make(), 5.95, )
+    sheet.done(make(*[a for a in sheet.args() if a and a[0] != '-']), 5.95, )

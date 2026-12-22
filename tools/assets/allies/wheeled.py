@@ -94,6 +94,14 @@ def tilt(m, x0, x1, w, z0, z1, hoops=4, mat='canvas', arch_h=.18, back=True):
         tarp(m, x0 + .02, 0, w * 1.7, .06, 'y', z=z1 - arch_h * .9)
 
 
+def open_bed(m, x0, x1, w, z, side):
+    """canvas and hoops taken down and tied to the head board; the load comes from the game, at the place `load`"""
+    tarp(m, x1 - .13, 0, w * 1.75, .10, 'y', 3, z=z + side - .02)
+    with m.of('wood'), m.fine():
+        for k in range(3): m.tube([(x0 + .3, w - .09 - k * .04, z + .03), (x1 - .3, w - .09 - k * .04, z + .03)], .018, 4)
+    m.model.place('load', ((x0 + x1) / 2 - .10, 0, z))
+
+
 def crates(m, x, y, z, items, mat='wood'):
     """boxes: (dx, dy, length, width, height, turn)"""
     for dx, dy, l, w, h, rz in items:

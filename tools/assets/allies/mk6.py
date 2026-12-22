@@ -108,8 +108,8 @@ def turret(M):
     M.place('muzzle', (tx + .63, -.11, tz), 'gun'); M.place('muzzle_mg', (tx + .60, .08, tz), 'gun'); M.place('hatch_commander', (cx - .07, -.29, zr + .26), 'turret')
 
 
-def make():
-    M = Model('Mk6', mats.common({'paint': paint(91.0, 1.2, mud_top=.55)}))
+def make(kind='Mk6'):
+    kind, _, rich = kind.partition('.'); M = Model(kind + _ + rich, mats.common({'paint': paint(91.0, 1.2, mud_top=.55)}))
     hull(M)
     path = belt([(-1.12, .29, .24), (-.09, .67, .14), (1.57, .60, .27)] + [(x, .275, .24) for x in WHEELS[:3]])
     tracks(M, path, .845, .235, .090, thick=.03, horn=.045)
@@ -121,9 +121,10 @@ def make():
     wheels(M, lambda q: (idler_or_sprocket(q, .26, .17, .05, .08, .03, 6, 15, tooth=15, tooth_out=.035, plate=True), holes(q, .165, .016, 10, .087)), [(6, 1.57, .60)], .845)
     turret(M)
     M.place('exhaust', (-1.55, -.89, 1.0), turn=math.pi); M.place('hitch', (-1.95, 0, .85), turn=math.pi); M.place('smoke', (1.2, -.35, 1.2))
+    if rich: import stow; stow.more(M, kind)
     return M
 
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sheet.done(make(), 4.0)
+    sheet.done(make(*[a for a in sheet.args() if a and a[0] != '-']), 4.0)

@@ -73,7 +73,7 @@ def cruiser_turret(M, dx=0.0, dz=0.0, cupola='flat', open_=True):
                 h = [(.30 * math.cos(TAU * (i + .5) / 8), .30 * math.sin(TAU * (i + .5) / 8)) for i in range(8)]
                 if open_:
                     opening(t, h, .236)
-                    with t.at((0, 0, .235)): lid(t, h[6:] + h[:2], .28, 105, .02); lid(t, h[2:6], -.28, -105, .02)
+                    with t.at((0, 0, .235)): lid(t, [(.003, -.277)] + h[6:] + h[:2] + [(.003, .277)], .28, 105, .02); lid(t, [(-.003, .277)] + h[2:6] + [(-.003, -.277)], -.28, -105, .02)
                 else: t.disc(.2, .02)
         for x, y in ((X(.62), .52), (X(-.74), .50), (X(.62), -.52), (X(-.74), -.50)):
             with t.at((x, y, z - .02 if x < 0 else Z(2.35))): eye(t, .03)

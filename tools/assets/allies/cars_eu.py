@@ -97,7 +97,7 @@ def landsverk(M):
     with b.at((tx, 0, tz)): barrel(b, [(.40, .045), (.85, .038), (1.45, .030), (1.52, .036)], .0185, 9)
     M.place('muzzle', (tx + 1.53, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .64, -.21, tz + .02), 'gun'); M.place('muzzle_hull', (1.02, -.30, 1.62)); M.place('hatch_commander', (cx - .02, .20, zr + .01), 'turret')
     M.place('exhaust', (-2.62, -.60, .58), turn=math.pi); M.place('hitch', (-2.86, 0, .75), turn=math.pi); M.place('smoke', (1.9, 0, 1.4))
-    M.most = {('hull', 2): 255, ('hull', 3): 44, ('turret', 3): 20, ('wheel', 3): 4}
+    M.most = {('hull', 2): 255, ('hull', 3): 34, ('turret', 3): 20, ('wheel', 3): 4}
 
 
 def csaba(M):

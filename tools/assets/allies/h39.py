@@ -76,8 +76,8 @@ def cocarde_or_flag(m):
 
 
 def make(kind='H39'):
-    old = kind == 'H35'
-    M = Model(kind, mats.common({'paint': three_tone(9.0, .85, mud_top=.55) if not old else two_tone(5.0, .75, mud_top=.55)}))
+    kind, _, rich = kind.partition('.'); old = kind == 'H35'
+    M = Model(kind + _ + rich, mats.common({'paint': three_tone(9.0, .85, mud_top=.55) if not old else two_tone(5.0, .75, mud_top=.55)}))
     hull(M, old)
     path = belt([(-1.80, .45, .27), (-1.02, .80, .085), (.35, .80, .085), (1.70, .58, .33)] + [(x, .235, .20) for x in WHEELS])
     tracks(M, path, .81, .26, .095, thick=.03, horn=.05)
@@ -87,6 +87,7 @@ def make(kind='H39'):
     wheels(M, lambda m: idler_or_sprocket(m, .265, .20, .05, .08, .03, 6, 14, spoke=(.10, .08)), [(10, -1.80, .45)], .81)
     apx_r(M, .02, 1.445)
     M.place('exhaust', (-1.98, .76, .90), turn=math.pi); M.place('hitch', (-2.0, 0, .85), turn=math.pi); M.place('smoke', (-1.0, 0, 1.45))
+    if rich: import stow; stow.more(M, kind)
     return M
 
 

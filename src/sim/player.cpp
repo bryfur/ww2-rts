@@ -15,7 +15,7 @@ void Battle::tell(int i, Order o, int32_t x, int32_t y, int delay) {
     if (size_t(i) < work_.quick.size()) sync(size_t(i));
 }
 void Battle::hear() {
-    for (size_t i = 0; i < work_.quick.size(); ++i) if (work_.quick[i].heed) heed(int(i));
+    for (size_t i = 0; i < work_.quick.size(); ++i) if (work_.quick[i].heed & 1) heed(int(i));
 }
 void Battle::heed(int i) {
     Company& c = companies[size_t(i)];

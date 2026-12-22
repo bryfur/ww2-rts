@@ -126,7 +126,7 @@ int main(int argc, char** argv) {
         for (int d : {0, 1}) total[d][0] += l[d], total[d][1] += cases[i].theatre[d], taken[d] += l[d + 2], people[d] += cases[i].men[d];
         time += ms, held += h;
     }
-    printf("all: attackers lost %.0f men (%.1f %%), theatre %.0f; defenders %.0f (%.1f %%, %.0f of them taken), theatre %.0f; the defence stood in %d %%; %.2f ms a minute each\n", total[0][0], total[0][0] * 100 / people[0], total[0][1], total[1][0], total[1][0] * 100 / people[1], taken[1], total[1][1],
+    printf("all: attackers lost %.0f men (%.1f %%, %.0f of them taken), theatre %.0f; defenders %.0f (%.1f %%, %.0f of them taken), theatre %.0f; the defence stood in %d %%; %.2f ms a minute each\n", total[0][0], total[0][0] * 100 / people[0], taken[0], total[0][1], total[1][0], total[1][0] * 100 / people[1], taken[1], total[1][1],
         held * 100 / int(cases.size() * size_t(seeds)), time / double(cases.size()));
     Sum a;
     for (auto& s : sums) {

@@ -338,6 +338,12 @@ int main(int, char** argv) {
         check(a.declare(1, 3) == Answer::Yes, "the player attacks another country", 1);
         for (int i = 0; i < 100; ++i) a.step();
         check(a.enemies(1, 3) && a.enemies(1, 2), "and its guarantor comes to its help", 1);
+        Campaign d = b;                                         // the guarantor is at war with its equal already: a second one attacks
+        d.nations[4].name = "North", d.nations[4].start = d.nations[2].start * 2, d.nations[1].start = std::max(d.nations[1].start, d.nations[2].start);
+        t.nation = 4, t.against = 3, t.hour = d.hour, t.what = Turn::Enter, t.choice = 1, t.text = "Enters East", t.condition = "";
+        d.timeline.push_back(t);
+        for (int i = 0; i < 100; ++i) d.step();
+        check(d.enemies(4, 3) && !d.enemies(2, 4), "who fights one great power does not take on a second for a third country", 1);
     }
     {   // A sector handed to the company battle and back.
         Campaign a = war();

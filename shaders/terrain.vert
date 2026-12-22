@@ -1,8 +1,8 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
-layout(push_constant, scalar) uniform Push { Frame frame; Tiles tiles; };
-layout(set = 0, binding = 1) uniform sampler2DArray heights;
+#include "land.glsl"
+#include "tiles.glsl"
 layout(location = 0) out vec2 vP;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out float vMorph;
@@ -10,7 +10,7 @@ layout(location = 3) flat out uint vTile;
 
 const int GRID = 64;            // quads along a tile; one more ring of vertices hangs down as a skirt
 float heightAt(uint layer, vec2 p) {
-    return textureLod(heights, vec3((p * 256.0 + 1.5) / 259.0, layer), 0.0).r * 6553.5 - 500.0;
+    return textureLod(sampler2DArray(heights, SMOOTH), vec3((p * 256.0 + 1.5) / 259.0, layer), 0.0).r * 6553.5 - 500.0;
 }
 void main() {
     Tile t = tiles.t[gl_InstanceIndex];

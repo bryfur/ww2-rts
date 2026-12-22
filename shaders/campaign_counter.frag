@@ -2,8 +2,7 @@
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
 struct Piece { vec2 at; vec2 foot; float size; float alpha; uint fill; uint look; float strength; float supply; float heading; float pad; };
-layout(buffer_reference, scalar) readonly buffer Pieces { Piece c[]; };
-layout(push_constant, scalar) uniform Push { Pieces pieces; vec2 screen; };
+layout(set = 1, binding = 0, std430) readonly buffer Pieces { Piece c[]; } pieces;
 layout(location = 0) in vec2 vUv;
 layout(location = 1) flat in uint vPiece;
 layout(location = 2) flat in float vPin;

@@ -14,7 +14,7 @@ static uint32_t next(std::string_view& s) {             // one UTF-8 character
     return c;
 }
 
-bool Text::init(Gpu& gpu, const std::string& font, VkFormat colour, std::string& error) {
+bool Text::init(Gpu& gpu, const std::string& font, Format colour, std::string& error) {
     std::ifstream f(font, std::ios::binary);
     std::vector<unsigned char> own((std::istreambuf_iterator<char>(f)), {}), pixels;
     uint32_t w = 0, h = 0;
@@ -36,29 +36,16 @@ bool Text::init(Gpu& gpu, const std::string& font, VkFormat colour, std::string&
     }
     for (auto& m : glyphs_) for (auto& [c, g] : m) g.v0 /= float(h), g.v1 /= float(h);
     gpu_ = &gpu;
-    atlas_ = gpu.image(w, h, 1, VK_FORMAT_R8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
-    Buffer s = gpu.buffer(pixels.size(), VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-    std::memcpy(s.map, pixels.data(), pixels.size());
-    gpu.now([&](VkCommandBuffer c) {
-        gpu.toGeneral(atlas_);
-        VkBufferImageCopy r{};
-        r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, r.imageExtent = {w, h, 1};
-        vkCmdCopyBufferToImage(c, s.handle, atlas_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-    });
-    gpu.destroy(s);
-    setLayout_ = gpu.setLayout(1), set_ = gpu.set(setLayout_);
-    gpu.write(set_, 0, atlas_, Gpu::Linear);
-    layout_ = gpu.layout(16, setLayout_);
-    PipelineInfo p{text_vert, text_frag, layout_, colour};
-    p.write = false, p.blend = true;
+    atlas_ = gpu.image({.width = w, .height = h, .format = Format::R8});
+    gpu.write(atlas_, {.width = w, .height = h}, pixels.data(), pixels.size());
+    set_ = gpu.textures({&atlas_});
+    PipelineInfo p{.vert = text_vert, .frag = text_frag, .buffers = 1, .textures = {set_}, .colour = colour, .write = false, .blend = true};
     pipeline_ = gpu.pipeline(p);
     return true;
 }
 void Text::shutdown() {
     if (!gpu_) return;
-    gpu_->waitIdle();
-    gpu_->destroy(atlas_);
-    vkDestroyPipeline(gpu_->device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu_->device, layout_, nullptr), vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
+    gpu_->destroy(atlas_), gpu_->destroy(set_), gpu_->destroy(pipeline_);
     gpu_ = nullptr;
 }
 const Text::Glyph* Text::glyph(Face f, uint32_t c) const {       // a letter the face lacks comes from the map's
@@ -99,13 +86,11 @@ void Text::paper(float x0, float y0, float x1, float y1, uint32_t c, float shado
 }
 void Text::draw(float w, float h) {
     if (quads_.empty()) return;
-    Slice s = gpu_->alloc(quads_.size() * sizeof(Quad));
+    auto s = gpu_->alloc<Quad>(quads_.size());
     std::memcpy(s.map, quads_.data(), quads_.size() * sizeof(Quad));
-    struct { VkDeviceAddress quads; float w, h; } push{s.address, w, h};
-    VkCommandBuffer c = gpu_->cmd;
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_);
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 0, 1, &set_, 0, nullptr);
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-    vkCmdDraw(c, uint32_t(quads_.size()) * 6, 1, 0, 0);
+    const struct { float w, h; } push{w, h};
+    gpu_->use(pipeline_, {&s.buffer}, {set_});
+    gpu_->constants(push);
+    gpu_->draw(uint32_t(quads_.size()) * 6, 1, s.first * 6);
     quads_.clear();
 }

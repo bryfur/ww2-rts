@@ -28,16 +28,10 @@ uint32_t signOf(sim::Branch b) {
 }  // namespace
 
 void Counters::init(app::View& v) {
-    layout_ = v.gpu.layout(16);
-    PipelineInfo p{units_counter_vert, units_counter_frag, layout_, v.gpu.target.format};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = units_counter_vert, .frag = units_counter_frag, .buffers = 1, .colour = v.gpu.target.format, .write = false, .blend = true};
     pipeline_ = v.gpu.pipeline(p);
 }
-void Counters::shutdown(Gpu& gpu) {
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
-}
+void Counters::shutdown(Gpu& gpu) { gpu.destroy(pipeline_); }
 
 // The counters of one stage, before they look for a place.
 void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
@@ -110,7 +104,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             Node o{of | i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}, &stage, i};
             const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
-            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
+            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), (field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch)) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);
         };
         if (!merged_[n]) { for (int i : here) alone(i); continue; }
@@ -150,7 +144,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             sel |= chosen(i), hov |= open && g.hovered == i, vague += s.vague;
             if (s.moving) ++moving, hx += std::cos(s.hx), hy += std::sin(s.hx);
             if (s.vague) continue;
-            const uint32_t sign = signOf(sim::types[c.type].branch);
+            const uint32_t sign = field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch);
             votes[sign] += 2 - (sign == 3 || sign == 4), ++states[stateOf(i)];
             men += strengthNow(i) * float(sim::types[c.type].men), full += float(sim::types[c.type].men), alarm = std::max(alarm, alarmOf(i) * 0.8f);
         }
@@ -219,15 +213,14 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
     if (chits.empty()) return;
 
     v.text.draw(v.w, v.h);                                      // place names and the like belong underneath
-    Slice s = v.gpu.alloc(chits.size() * sizeof(Chit));
+    auto s = v.gpu.alloc<Chit>(chits.size());
     std::memcpy(s.map, chits.data(), chits.size() * sizeof(Chit));
-    struct { VkDeviceAddress chits; float w, h; } push{s.address, v.w, v.h};
-    VkCommandBuffer c = v.gpu.cmd;
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_);
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+    const struct { float w, h; } push{v.w, v.h};
+    v.gpu.use(pipeline_, {&s.buffer});
+    v.gpu.constants(push);
     // All pins first, then the counters: a pin never crosses somebody else's counter.
-    for (uint32_t i = 0; i < chits.size(); ++i) vkCmdDraw(c, 6, 1, 0, i * 2);
-    for (uint32_t i = 0; i < chits.size(); ++i) vkCmdDraw(c, 6, 1, 0, i * 2 + 1);
+    for (uint32_t i = 0; i < chits.size(); ++i) v.gpu.draw(6, 1, 0, (s.first + i) * 2);
+    for (uint32_t i = 0; i < chits.size(); ++i) v.gpu.draw(6, 1, 0, (s.first + i) * 2 + 1);
 
     for (const Chit& o : chits) {
         if (!(o.look & 0x40000u)) continue;

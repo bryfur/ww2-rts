@@ -48,7 +48,7 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         const Item& it = cast.items[k];
         const Body& o = bodies[k];
         const bool vehicle = it.role == Item::Fighting;
-        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || hypotf(o.x1 - o.x0, o.y1 - o.y0) <= 55) continue;
+        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55) continue;
         if (!visible(share, i, k, it)) continue;
         const uint32_t h = hashOf(uint32_t(i), uint32_t(k), 41);
         float x, y, yaw;
@@ -56,7 +56,7 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
+        const float far = o.far, gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
         const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;

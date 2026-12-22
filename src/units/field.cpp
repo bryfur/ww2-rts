@@ -113,7 +113,8 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
         return;
     }
     if (o.form != Column) return;
-    if (before && p.form == Column && !o.moving) {              // a halt: the road ahead may be changing, but nobody stirs yet
+    if (t.near && follow(b, c, t, o, before && p.form == Column && p.led ? &p : nullptr)) return;
+    if (before && p.form == Column && !o.moving && !p.way.empty()) {              // a halt: the road ahead may be changing, but nobody stirs yet
         o.way = p.way, o.here = p.here, o.side = p.side, o.back = p.back;
         return;
     }
@@ -146,6 +147,92 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     o.way = std::move(back), o.way.insert(o.way.end(), front.begin() + 1, front.end());
 }
 
+// Along the roads. The first time it looks for them ahead and behind; from then on its way only grows at the front.
+bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p) {
+    if (!roads || !roads->known()) return false;
+    const Spot me{float(c.x) / 10, float(c.y) / 10};
+    const float half = t.cast->column / 2, need = half + 60;
+    o.led = true, o.side = 0;
+    if (p && !o.moving) {                                       // a halt: after a minute they make room
+        o.road = p->road, o.here = o.was = p->here, o.back = p->back, ++t.halted;
+        o.off = t.halted > 1 ? 1.0f : p->off;
+        return true;
+    }
+    t.halted = 0;
+    // Where the battle will take it, and straight on from there, for whoever marches in front of its middle.
+    Way ahead;
+    ahead.add(me, 0);
+    for (size_t k = c.path.size(); k >= 2 && ahead.length() < 2500; k -= 2) ahead.add({float(c.path[k - 2]), float(c.path[k - 1])}, 0);
+    const bool more = ahead.length() >= 2500;
+    float h = o.face;
+    if (!ahead.empty()) ahead.point(ahead.length(), &h);
+    ahead.add({ahead.p.back().x + std::cos(h) * (need + 700), ahead.p.back().y + std::sin(h) * (need + 700)}, 0);
+    const float known = ahead.length() - (more ? 0 : need + 700);
+    auto grow = [&](Way& w, float to) {                         // until it is that long
+        for (int k = 0; k < 5 && w.length() < to; ++k) {
+            const float s = ahead.nearest(w.p.back(), 0, ahead.length()), e = std::min(ahead.length(), s + 800);
+            if (e - s < 20) { w.add({w.p.back().x + std::cos(h) * 400, w.p.back().y + std::sin(h) * 400}, 0); continue; }
+            Way part = ahead, piece;
+            part.cut(s + 1, e);
+            if (roads->lead(b.ground, w.p.back(), part.p, e < known, piece) && piece.length() > 30) w.join(piece);
+            else w.join(part);
+        }
+    };
+    if (p) {
+        o.road = p->road, o.back = p->back, o.was = p->here;
+        float along;
+        o.road.point(t.mid, &along);
+        if (std::cos(o.face - along) < -0.4f) {                 // about turn: the rear leads
+            const float l = o.road.length();
+            o.road.turn(), o.was = l - o.was, t.mid = l - t.mid, t.lag = -t.lag, o.back = !o.back, o.turned = true;
+        }
+        const Spot end = o.road.p.back();
+        float off = 0;
+        ahead.nearest(end, 0, ahead.length(), &off);
+        if (off > 330 || o.turned) o.road.cut(0, std::max(t.mid, o.was) + half + 15);      // its orders lead elsewhere now
+        grow(o.road, std::max(t.mid, o.was) + need + o.step * 2 + 200);
+        t.mid = std::max(t.mid, o.road.nearest(me, t.mid, t.mid + o.step * 1.6f + 40, &off));
+        if (off > 400) p = nullptr;                             // it has lost its way: begin again
+    }
+    if (!p) {
+        o.turned = false;
+        const float behind = half + (tick < 0 ? 1080.0f : 160.0f);
+        Way back, rear, front;
+        back.add(me, 0);
+        for (size_t k = t.trail.size(); k-- > 0 && back.length() < behind;) back.add(t.trail[k], 0);
+        float r = o.face + kPi;
+        if (!back.empty()) back.point(back.length(), &r);
+        if (back.length() < behind) back.add({back.p.back().x + std::cos(r) * (behind + 40 - back.length()), back.p.back().y + std::sin(r) * (behind + 40 - back.length())}, 0);
+        Spot start = me;
+        roads->near(me, 180, start);
+        if (!roads->lead(b.ground, start, back.p, true, rear)) rear = back;
+        if (rear.length() < behind) { float e; const Spot q = rear.point(rear.length(), &e); rear.add({q.x + std::cos(e) * (behind - rear.length()), q.y + std::sin(e) * (behind - rear.length())}, 0); }
+        rear.turn(), t.mid = o.was = rear.length();
+        o.road = std::move(rear), o.back = false;
+        grow(o.road, t.mid + need + 200);
+    }
+    if (const float drop = std::min(t.mid, o.was) - half - 1100; drop > 200) o.road.cut(drop, o.road.length()), t.mid -= drop, o.was -= drop;
+    o.here = t.mid;
+    return true;
+}
+void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, bool near) {
+    Track& t = tracks[size_t(i)];
+    if (t.near == near) return;
+    t.near = near;
+    if (!near || !roads || now.companies[size_t(i)].gone() || before.companies[size_t(i)].gone()) return;
+    bool any = false;
+    for (int k = 1; k <= 2; ++k) {
+        Stance& s = t.s[k];
+        if (s.form != Column || t.cast->travel == Travel::Rail) continue;
+        const sim::Battle& b = k == 1 ? before : now;
+        t.lag = 0;
+        if (!follow(b, b.companies[size_t(i)], t, s, k == 2 && t.s[1].form == Column && t.s[1].led ? &t.s[1] : nullptr)) continue;
+        const Spot q = s.road.point(s.here);
+        s.mx = q.x, s.my = q.y, any = true;
+    }
+    if (any) t.cached = -1;
+}
+
 // The simulation lets companies stand on the same spot. Move their pictures apart; only within a battalion, where it happens.
 void Field::spread(const sim::Battle& b) {
     const bool first = tick < 0;
@@ -173,13 +260,28 @@ void Field::spread(const sim::Battle& b) {
             if (!effective(b.companies[size_t(i)])) continue;
             struct Middle {                                     // wherever the stance ends up, that is where the company is seen
                 Stance& s;
-                ~Middle() { float h; s.mx = s.x, s.my = s.y; if (!s.way.empty()) along(s.way, s.here, s.mx, s.my, h); }
+                ~Middle() {
+                    float h;
+                    s.mx = s.x, s.my = s.y;
+                    if (s.led) { const Spot q = s.road.point(s.here); s.mx = q.x, s.my = q.y; }
+                    else if (!s.way.empty()) along(s.way, s.here, s.mx, s.my, h);
+                }
             } middle{s};
             if (t.cast->travel == Travel::Rail) continue;
             if (s.form == Column && !s.moving && !first && t.s[1].form == Column) continue;
             if (s.form == Column) {
                 int ahead = 0;                                  // two abreast, the next two behind them
                 float wait = 0;
+                if (s.led) {                                    // there is room for one on a road: all behind one another, whoever they belong to
+                    for (int v = 0; v < i; ++v) {
+                        const Track& q = tracks[size_t(v)];
+                        if (q.s[2].form == Column && q.s[2].led && b.companies[size_t(v)].side == bn.side && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && std::cos(q.s[2].face - s.face) > 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
+                    }
+                    t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -70.0f, first ? 1000.0f : 70.0f);
+                    s.here = std::max({t.cast->column / 2 + 5, t.mid - t.lag, t.s[1].led && t.s[1].form == Column && !first ? s.was : 0.0f});
+                    t.push = {0, 0};
+                    continue;
+                }
                 for (size_t v = 0; v < u; ++v) {
                     const Track& q = tracks[size_t(bn.companies[v])];
                     if (q.s[2].form == Column && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && ++ahead % 2 == 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
@@ -189,9 +291,10 @@ void Field::spread(const sim::Battle& b) {
                 t.push = {0, 0};
                 continue;
             }
-            if (t.lag != 0) {                                   // it deploys from where it was on the road
+            if (t.lag != 0 || (t.s[1].form == Column && t.s[1].led && !first)) {                                   // it deploys from where it was on the road
                 float x = t.s[1].x, y = t.s[1].y, h;
-                if (t.s[1].form == Column) along(t.s[1].way, t.s[1].here, x, y, h);
+                if (t.s[1].form == Column && t.s[1].led) x = t.s[1].mx, y = t.s[1].my;
+                else if (t.s[1].form == Column) along(t.s[1].way, t.s[1].here, x, y, h);
                 t.push = {x - t.s[1].x, y - t.s[1].y}, t.lag = 0;
             }
             if (s.moving && !first) t.push.x *= 0.88f, t.push.y *= 0.88f;
@@ -208,6 +311,12 @@ float Field::room(const Item& it, const Stance& s, Travel travel) {
     if (it.role == Item::Weapon) return it.inside ? 0.7f : 1.5f;
     return it.model == Motorcycle ? 0.9f : it.model == Bicycle ? 0.5f : 1.75f;
 }
+
+static Spot onRoad(const Way& w, float arc, float left, float& h) {
+    const Spot q = w.point(arc, &h);
+    return {q.x - std::sin(h) * left, q.y + std::cos(h) * left};
+}
+template <class P> static Spot onRoad(const Stance& s, const P& p, float size, float& h) { return onRoad(s.road, p.arc + p.hx * size, p.left + p.hy * size, h); }
 
 void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
     const Cast& c = *t.cast;
@@ -232,6 +341,12 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         p.hide = it.inside && s.form == Column;
         if (it.hosted >> s.form & 1) {
             const Place& q = places_[size_t(it.host)];
+            if (s.form == Column && s.led) {                    // round the bend after what draws it
+                p.arc = q.arc, p.left = q.left, p.hx = q.hx + a.x, p.hy = q.hy + a.y;
+                const Spot u = onRoad(s, p, 0, p.h), v = onRoad(s, p, 1, p.h);
+                p.x = u.x, p.y = u.y, p.ox = v.x - u.x, p.oy = v.y - u.y;
+                continue;
+            }
             const float ch = std::cos(q.h), sh = std::sin(q.h);
             p.x = q.x, p.y = q.y, p.ox = q.ox + ch * a.x - sh * a.y, p.oy = q.oy + sh * a.x + ch * a.y;
             p.h = q.h + (it.role == Item::Crew && it.index > 2 && s.form != Column ? wobble * 1.2f : 0);
@@ -242,7 +357,16 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             }
             continue;
         }
-        p.ox = p.oy = 0;
+        p.ox = p.oy = p.hx = p.hy = 0;
+        if (s.form == Column && s.led) {
+            p.arc = s.here + (s.back ? -a.x : a.x);
+            const float wide = s.road.width(p.arc), right = std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
+            const bool walks = man(it.model) && it.seat == kClips;
+            p.left = s.off > 0 ? (walks && chance(h) < 0.5f ? verge + chance(hashOf(h, 7)) : -verge - (walks ? chance(hashOf(h, 7)) : 0)) : a.y - right;
+            const Spot u = onRoad(s, p, 0, p.h);
+            p.x = u.x, p.y = u.y;
+            continue;
+        }
         if (s.form == Column || c.travel == Travel::Rail) {
             along(s.way, s.here + (s.back ? -a.x : a.x), p.x, p.y, p.h);
             p.x -= std::sin(p.h) * (a.y + s.side), p.y += std::cos(p.h) * (a.y + s.side);
@@ -316,12 +440,18 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const Place &z = p0_[i], &p = p1_[i], &q = places_[i];
         Body& o = t.bodies[i];
         const uint32_t h = hashOf(seed, uint32_t(i), 17);
-        const float gone = !fresh ? o.gone : std::fmod(o.gone + hyp(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), 4000.0f);
-        const float far = hyp(q.x + q.ox - p.x - p.ox, q.y + q.oy - p.y - p.oy), was = hyp(p.x + p.ox - z.x - z.ox, p.y + p.oy - z.y - z.oy);
-        const bool moving = far > 0.6f, animal = it.role == Item::Mount || it.role == Item::Team, foot = man(it.model);
+        const float gone = !fresh ? o.gone : std::fmod(o.gone + o.far, 4000.0f);
+        float far = hyp(q.x + q.ox - p.x - p.ox, q.y + q.oy - p.y - p.oy), was = hyp(p.x + p.ox - z.x - z.ox, p.y + p.oy - z.y - z.oy);
+        const bool animal = it.role == Item::Mount || it.role == Item::Team, foot = man(it.model);
         const Body last = o;
         o = {p.x, p.y, q.x, q.y, p.ox, p.oy, q.ox, q.oy, 0, 0, 0, 0, 1, 0, 0, 0, p.hide, q.hide, false, false, false};
         o.gone = gone, o.stride = last.stride, o.roll = last.roll, o.way = fresh ? 0 : last.way;
+        if (a.form == Column && b.form == Column && a.led && b.led && !b.turned) {
+            o.led = true, o.a0 = p.arc - a.here + b.was, o.a1 = q.arc, o.l0 = p.left, o.l1 = q.left, o.hx = q.hx, o.hy = q.hy;
+            far = hyp(o.a1 - o.a0, o.l1 - o.l0);
+        }
+        o.far = far;
+        const bool moving = far > 0.6f;
         o.hm = moving ? std::atan2(q.y + q.oy - p.y - p.oy, q.x + q.ox - p.x - p.ox) : q.h;
         o.h0 = a.moving && was > 0.6f ? std::atan2(p.y + p.oy - z.y - z.oy, p.x + p.ox - z.x - z.ox) : p.h;
         o.h1 = b.moving && moving ? o.hm : q.h;
@@ -337,18 +467,20 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             timing(o, drawnOut(it, t.brisk));
             if (!fresh) o.t0 = last.t0, o.dt = last.dt;         // only the land has changed
         }
+        if (o.led && std::fabs(o.a1 - o.a0) < 2) o.timing = Body::Settle, o.need = std::clamp(far / 60, 0.04f, 1.0f), o.lot = chance(h), timing(o, drawnOut(it, t.brisk));       // off the road, or back on it
         if (t.late > 0) o.timing = Body::Whole, o.t0 = t.late, o.dt = 1 - t.late;
         const bool cycle = c.travel == Travel::Cycle;
         if (foot) {
             const uint8_t seat = it.seat != kClips ? it.seat : uint8_t(cycle ? Drive : Stand);
-            o.clip0 = a.form != Column ? uint8_t(posture(it, a, h)) : seat, o.clip1 = b.form != Column ? uint8_t(posture(it, b, h)) : seat;
+            auto rests = [&](const Stance& s) { return s.form != Column ? uint8_t(posture(it, s, h)) : s.off > 0 && it.seat == kClips && !cycle ? uint8_t(chance(hashOf(h, 8)) < 0.7f ? SitDown : Stand) : seat; };
+            o.clip0 = rests(a), o.clip1 = rests(b);
             if (riding && it.role != Item::Prisoner && it.role != Item::Guard && it.role != Item::Crewman && (it.seat != kClips || cycle)) o.clipMove = seat;
             else o.clipMove = it.role == Item::Prisoner ? Captive : it.role == Item::Guard ? Advance : riding && it.role != Item::Crewman ? March : b.fleeing || (b.assault && b.suppression > 60) || far > 100 ? Run : b.assault || b.alert ? Advance : March;
             if (o.timing == Body::Bounds && it.role != Item::Crew) o.clip0 = o.clip1 = uint8_t(b.suppression > 640 ? Hug : chance(h) < 0.6f ? Prone : Kneel);       // who is not running lies down and fires
         } else if (animal) o.clip0 = o.clip1 = HorseStand, o.clipMove = far < 110 ? HorseWalk : far < 290 ? HorseTrot : HorseGallop;
         else o.clip0 = o.clip1 = o.clipMove = Still;
         if (it.host >= 0 && (it.hosted >> a.form & 1) && (it.hosted >> b.form & 1)) o.host = it.host;
-        else if (moving && c.travel != Travel::Rail) {
+        else if (moving && !o.led && c.travel != Travel::Rail) {
             const float wide = std::max(room(it, a, c.travel), room(it, b, c.travel));
             if (land.route(p.x + p.ox, p.y + p.oy, q.x + q.ox, q.y + q.oy, wide, way)) o.route = int32_t(t.routes.size()), o.steps = int32_t(way.size()) - 1, t.routes.insert(t.routes.end(), way.begin(), way.end());
         }
@@ -373,6 +505,11 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
     const Body& b = t.bodies[item];
     size = drawnAs(t, item, f, size);
     const float u = std::clamp((f - b.t0) / b.dt, 0.0f, 1.0f);
+    if (b.led) {
+        const Spot q = onRoad(t.s[2].road, b.a0 + (b.a1 - b.a0) * u + b.hx * size, b.l0 + (b.l1 - b.l0) * u + b.hy * size, h);
+        x = q.x, y = q.y, moving = b.far > 0.6f && (u > 0 || b.t0 <= 0) && (u < 1 || b.t0 + b.dt >= 1);
+        return;
+    }
     const float bx = b.x0 + (b.x1 - b.x0) * u, by = b.y0 + (b.y1 - b.y0) * u;
     x = bx + (b.ox0 + (b.ox1 - b.ox0) * u) * size, y = by + (b.oy0 + (b.oy1 - b.oy0) * u) * size;
     const float dx = b.x1 + b.ox1 - b.x0 - b.ox0, dy = b.y1 + b.oy1 - b.y0 - b.oy0, far = hyp(dx, dy);
@@ -400,6 +537,7 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
 }
 Spot Field::middle(const Track& t, float f) {
     const Stance &a = t.s[1], &b = t.s[2];
+    if (a.form == Column && b.form == Column && a.led && b.led && !b.turned) return b.road.point(b.was + (b.here - b.was) * f);
     return {a.mx + (b.mx - a.mx) * f, a.my + (b.my - a.my) * f};
 }
 void Field::lies(const Fallen& f, float size, float& x, float& y) const {

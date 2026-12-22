@@ -3,6 +3,7 @@
 #pragma once
 #include "cast.hpp"
 #include "land.hpp"
+#include "roads.hpp"
 #include "sim/sim.hpp"
 #include "sound/fire.hpp"
 #include "sound/raid.hpp"
@@ -34,6 +35,12 @@ struct Stance {
     bool back = false;                          // it has turned about: the rear leads
     float mx = 0, my = 0;                       // the middle of it as drawn
     float side = 0;                             // to the left of it, when another column uses it too
+    // Near the camera a column keeps to the roads: then this is its way instead, and `here` counts along it. It stays the
+    // same from minute to minute and only grows ahead of the column, so that everybody follows its bends.
+    bool led = false, turned = false;           // turned: end for end in this minute
+    Way road;
+    float was = 0;                              // where along it the middle was when the minute began
+    float off = 0;                              // 1: they halt, and have left the road to others
 };
 // One figure during the minute between two stances.
 struct Body {
@@ -48,6 +55,9 @@ struct Body {
     int16_t host = -1;                          // moves with this item both at the start and at the end
     int32_t route = -1, steps = 0;              // offsets to the left in Track::routes, when something stands in the way
     float gone = 0;                             // metres it has moved before this minute, for dust
+    float far = 0;                              // and in it
+    bool led = false;                           // along Stance::road: from a0 to a1, l0 to l1 to the left; hx, hy: from its host
+    float a0 = 0, a1 = 0, l0 = 0, l1 = 0, hx = 0, hy = 0;
     // When it moves within the minute, if that is ours to say: not at all, by bounds, or once to its new place.
     enum Timing : uint8_t { Whole, Bounds, Settle } timing = Whole;
     float need = 1, lot = 0;                    // the share of the minute it takes at its natural speed; its luck
@@ -62,6 +72,9 @@ struct Track {
     std::vector<uint8_t> out;                   // items
     std::vector<std::pair<int, float>> leaving; // who goes in this minute, and when
     Spot push{0, 0};
+    float mid = 0;                              // where along its road the battle has it; it may have to wait for others there
+    int halted = 0;                             // minutes
+    bool near = false;                          // somebody may be looking
     float lag = 0;                              // metres behind its place on the road, for those in front
     int quiet = 99, men = 0;                    // minutes since it was last in contact; men as drawn
     std::vector<Body> bodies;
@@ -132,6 +145,8 @@ public:
     // bodies() must have been called. Everything that draws asks here, so that fire comes from where the gun is seen.
     static void at(const Track& t, size_t item, float f, float size, float& x, float& y, float& heading, bool& moving);
     void at(int company, size_t item, float f, float size, float& x, float& y, float& h, bool& moving) const { at(tracks[size_t(company)], item, f, size, x, y, h, moving); }
+    // From now on somebody may see this company, or nobody can. A column is put on its road before he looks.
+    void attend(const sim::Battle& before, const sim::Battle& now, int company, bool near);
     void place(const sim::Battle& now, int company);            // ties a company's newest shots to its figures; bodies of both sides are worked out
     static Spot middle(const Track& t, float f);                // of a company as drawn
     Spot middle(int company, float f) const { return middle(tracks[size_t(company)], f); }
@@ -151,6 +166,7 @@ public:
     std::vector<sound::Raid> raids;
     int tick = -1;
     Land land;
+    std::shared_ptr<const Roads> roads;         // none: straight across country
 
 private:
     struct Member { Model model; Item::Role role; float x, y, heading; };
@@ -162,11 +178,12 @@ private:
     void release(Party& p);
     void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out);
     void spread(const sim::Battle& b);
+    bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
-    struct Place { float x, y, ox, oy, h; bool hide; };
+    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; };
     std::vector<Place> places_, p0_, p1_;
     size_t check_ = 0;
     uint32_t serial_ = 0;

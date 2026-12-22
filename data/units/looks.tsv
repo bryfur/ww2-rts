@@ -208,6 +208,12 @@ T-38	*	T38
 T-37	*	T37 T38
 BA-10	*	Ba10
 BA-20	*	Ba20
+# 1936 (tools/assets/allies/white_laffly.py, p16.py, light_mk.py, bilbao.py). oob's "light tank Mk II" is the Mk II to V together: 22 of the Mk V came in 1936, the shares are ours.
+White-Laffly	*	WhiteLaffly
+Schneider P 16	*	SchneiderP16
+light tank Mk II	*	LightMkII		1936-07-01
+light tank Mk II	*	LightMkII LightMkII LightMkII LightMkV	1936-07-01	
+Bilbao car	*	Bilbao
 Char B1	*	B1bis
 Somua	*	S35
 Hotchkiss H35	*	H35

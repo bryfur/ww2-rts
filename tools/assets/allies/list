@@ -134,3 +134,10 @@ planes40.py breguet521
 
 # The British tank before the cruisers
 vickers_medium.py
+
+# The armoured cars and light tanks of 1936
+white_laffly.py
+p16.py
+light_mk.py MkII
+light_mk.py MkV
+bilbao.py

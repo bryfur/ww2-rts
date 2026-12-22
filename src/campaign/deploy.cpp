@@ -284,6 +284,7 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
         for (size_t i = 0; i < companies.size(); ++i) {
             Point& q = companies[i];
             q = rest && round < 2 ? chart.street(q.x, q.y, 260) : chart.dry(q.x, q.y, 2500, false);        // quarters lie along the streets: src/units puts men and lorries there
+            if (const auto job = r.groups[size_t(r.companies[i].group)].job; !rest && (job == Group::Guns || job == Group::Tanks)) q = chart.dry(q.x, q.y, 700, true);       // batteries and tanks want room and a view
             if (chart.cover(q.x, q.y) == sim::Water) { const double a = double(i) * 2.399963, d = 90 * std::sqrt(double(i)); q = chart.dry(land.x + std::cos(a) * d, land.y + std::sin(a) * d, 9000, rest); }
         }
         for (int pass = 0; pass < 40; ++pass) {

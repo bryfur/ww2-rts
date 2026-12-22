@@ -139,6 +139,9 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
         return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+    }, [&](int i) {                                             // Mokra stands on the table before the war has begun and its two divisions are told
+        const Unit& u = war_->units[size_t(i)];
+        return u.state == State::Away || (g.now() && tied_ != g.battles && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }

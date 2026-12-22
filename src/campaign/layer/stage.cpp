@@ -47,11 +47,11 @@ static std::vector<int> lent(const campaign::Campaign& c, int unit) {
     return v;
 }
 
-std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit) {
+std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit, bool away) {
     const campaign::Unit& u = c.units[size_t(unit)];
     auto s = std::make_shared<Show>();
     std::vector<std::string> notes;
-    s->unit = unit, s->type = u.type, s->away = u.state == campaign::State::Away, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, unit, notes), s->lent = lent(c, unit);
+    s->unit = unit, s->type = u.type, s->away = away, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, unit, notes), s->lent = lent(c, unit);
     s->side = u.nation == c.player || c.friends(u.nation, c.player) ? sim::Side::Germany : sim::Side::Poland;
     s->stand.key = unit, s->stand.name = u.name;
     for (size_t k = 0; k < s->roll.companies.size(); ++k) {
@@ -61,7 +61,7 @@ std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit) 
     return s;
 }
 
-void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known) {
+void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights) {
     if (!chart_) return;
     if (c.hour < hour_) clear(g);
     const double minutes = g.minutes();
@@ -99,13 +99,13 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
     std::vector<std::shared_ptr<Show>> next;
     for (auto& n : near) {
         std::shared_ptr<Show> s;
-        for (auto& o : shows_) if (o->unit == n.unit && o->type == c.units[size_t(n.unit)].type && o->away == (c.units[size_t(n.unit)].state == campaign::State::Away) && (hour_ == c.hour || o->lent == lent(c, n.unit))) s = o;
-        if (!s) s = open(c, n.unit);
+        for (auto& o : shows_) if (o->unit == n.unit && o->type == c.units[size_t(n.unit)].type && o->away == fights(n.unit) && (hour_ == c.hour || o->lent == lent(c, n.unit))) s = o;
+        if (!s) s = open(c, n.unit, fights(n.unit));
         s->unwanted = 0, next.push_back(std::move(s));
     }
     for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) {       // stays a little, in case he comes back
         const campaign::Unit& u = c.units[size_t(o->unit)];
-        if ((o->unwanted += v.dt) < 6 && !u.gone_() && o->away == (u.state == campaign::State::Away) && u.type == o->type && next.size() < kMost + 8) next.push_back(o);
+        if ((o->unwanted += v.dt) < 6 && !u.gone_() && o->away == fights(o->unit) && u.type == o->type && next.size() < kMost + 8) next.push_back(o);
     }
     std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
     g.loading = false;

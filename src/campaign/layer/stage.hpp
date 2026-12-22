@@ -16,7 +16,8 @@ public:
     ~Stage() { stop(); }
     void init(map::World& world, const battlefield::Layout& layout, Game& g);
     // Once a frame, when the war has been brought up to the clock. `known`: how well the player knows of a division, 0 to 1000.
-    void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known);
+    // `fights`: its companies are in a battle that is drawn already; only its staffs and columns are left for us.
+    void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights);
     void clear(Game& g);                                        // another war
     void stop();
     deploy::Chart& chart() { return *chart_; }
@@ -53,7 +54,7 @@ private:
     void work();
     void trains(Rail& r, int tick);
     void minute(Show& s, int tick);                             // brings its battle up to this minute
-    std::shared_ptr<Show> open(const campaign::Campaign& c, int unit);
+    std::shared_ptr<Show> open(const campaign::Campaign& c, int unit, bool away);
     std::unique_ptr<deploy::Chart> chart_;
     const battlefield::Layout* layout_ = nullptr;
     std::vector<std::shared_ptr<Show>> shows_;                  // the nearest first; the list under the lock

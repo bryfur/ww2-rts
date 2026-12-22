@@ -318,3 +318,129 @@ def ushanka(m, q, tint, fur):
 # hat -> (function, height above which the head need not be built)
 HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
             budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74))
+
+
+# ---- More things to hang ----
+def pouch(q, tint, wide=0.10, high=0.11, deep=0.045, taper=(0.85, 1)):
+    m = Mesh()
+    m.kind = 'leather'
+    box(m, V(0, -wide / 2, -high * 0.6), V(deep, wide / 2, high * 0.4), C['pouch'], tint, B, taper=taper, skip='b' if q == 0 else 'bd')
+    return m
+
+
+def two_pouches(q, tint):
+    """Two pouches side by side, as Soviet riflemen wore them."""
+    if q > 0:
+        return pouch(q, tint, 0.110, 0.085, 0.040)
+    m = Mesh()
+    for s in (-1, 1):
+        m.join(pouch(q, tint, 0.052, 0.085, 0.040), t=(0, s * 0.028, 0))
+    return m
+
+
+def side_bag(q, tint, wide=0.27, high=0.25, deep=0.075):
+    """A canvas bag, as for the gas mask, hanging low on the hip."""
+    m = Mesh()
+    m.kind = 'gear'
+    if q == 0:
+        rows = [(-high, 0.46, 0.8), (-high * 0.55, 0.50, 1.0), (-0.03, 0.50, 0.9), (0.0, 0.42, 0.45)]
+        loft(m, [ring(V(deep * k / 2, 0, z), X, Y, deep * k / 2 + 0.003, wide * w, 6, power=4, start=math.pi) for z, w, k in rows], C['bag'], tint, B, (True, True), vs=[0, 0.4, 0.9, 1])
+    else:
+        box(m, V(0, -wide / 2, -high), V(deep, wide / 2, 0), C['bag'], tint, B, skip='b')
+    return m
+
+
+def back_pack(q, tint, wide=0.30, high=0.33, deep=0.12, leather=None, blanket=None, hide=None):
+    """A pack on the back; `blanket`: a roll laid round its top and sides; `hide`: a flap of calf skin."""
+    m = Mesh()
+    m.kind = 'gear'
+    if q >= 2:
+        box(m, V(0, -wide / 2 - 0.03, -high * 0.95), V(deep * 0.9, wide / 2 + 0.03, 0.04), C['plain'], (tint if blanket is None else blanket) * 0.85, B, skip='bd')
+        return m
+    box(m, V(0, -wide / 2, -high), V(deep, wide / 2, 0), C['canvas'], tint, B, taper=(0.92, 0.98), skip='bf')
+    face, t = (C['canvas'], tint) if hide is None else (C['hide'], hide)
+    e = deep * 0.96
+    p = np.array([V(deep, -wide / 2, -high), V(deep, wide / 2, -high), V(e, wide * 0.49, 0), V(e, -wide * 0.49, 0)])
+    m.add(p, face.at([0, 1, 1, 0], [0, 0, 1, 1]), [(0, 1, 2, 3) if np.cross(p[1] - p[0], p[2] - p[0])[0] > 0 else (3, 2, 1, 0)], t, B, 40, close=False)
+    if leather is not None and q == 0:
+        m.kind = 'leather'
+        for y in (-0.3, 0.3):
+            ribbon(m, [V(deep + 0.002, y * wide, -high * 0.9), V(deep + 0.002, y * wide, -high * 0.2), V(deep * 0.6, y * wide, 0.006)], [X, X, Z], 0.018, C['strap'], leather, B, 0.003, sides=False)
+    if blanket is not None:                     # the horseshoe
+        m.kind = 'gear'
+        r, x = 0.046, deep * 0.5
+        out = wide / 2 + r * 0.8
+        pts = [V(x, -out, -high * 0.85), V(x, -out, -0.03), V(x, -wide * 0.36, r * 0.9), V(x, wide * 0.36, r * 0.9), V(x, out, -0.03), V(x, out, -high * 0.85)]
+        pts = pts if q == 0 else [pts[0], pts[2], pts[3], pts[5]]
+        path(m, pts, [r] * len(pts), 6 if q == 0 else 3, C['canvas'], blanket, B, up=X)
+    return m
+
+
+def by_cloth(m, since):
+    """Everything added since then moves with the jacket under it."""
+    p = np.concatenate(m.p)
+    for i in range(since, len(m.b0)):
+        m.b0[i], m.b1[i], m.w[i] = torso_w(V(p[i][0], p[i][1], max(p[i][2], 0.98)))
+
+
+def coat_roll(m, q, tint, side=1):
+    """The skatka: a greatcoat rolled into a ring, from one shoulder (1: the left) to the other hip."""
+    m.kind = 'gear'
+    pts = []
+    for k in {0: range(10), 1: range(0, 10, 2), 2: (0, 3, 5, 8), 3: (0, 5)}[q]:
+        a = TAU * k / 10
+        up, x = math.cos(a), math.sin(a)        # a slanting ring round the trunk
+        z = 1.245 + 0.275 * up
+        f, b, w = (float(np.interp(z, [0.95, 1.10, 1.30, 1.42, 1.52], v)) for v in ([0.150, 0.155, 0.175, 0.140, 0.02], [0.150, 0.150, 0.170, 0.145, 0.02], [0.195, 0.195, 0.150, 0.130, 0.118]))
+        pts.append(V((f if x > 0 else -b) * abs(x) ** 0.6 * 1.15, side * w * (1 if up >= 0 else -1) * abs(up) ** 0.6, z))
+    if q == 3:
+        return
+    pts.append(pts[0])
+    since = len(m.b0)
+    path(m, pts, [0.050] * len(pts), (7, 4, 3)[q], C['canvas'] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.88), B, (False, False), up=V(0.01, side * -0.75, 0.66))
+    by_cloth(m, since)
+
+
+def cross_strap(m, q, tint, side=1, wide=0.030):
+    """A strap over one shoulder (1: the left) to the other hip: for bags and bandoliers."""
+    if q > 0:
+        return
+    m.kind = 'leather'
+    line = [surf(-side * a, z, 0.008) for a, z in ((62, 1.02), (38, 1.13), (5, 1.27), (-28, 1.40))] + [(V(0.012, side * 0.092, 1.487), V(0, 0.1 * side, 1))] + [surf(side * a, z, 0.008) for a, z in ((155, 1.40), (188, 1.24), (235, 1.05))]
+    since = len(m.b0)
+    ribbon(m, [p for p, _ in line], [n for _, n in line], wide, C['strap'], tint, B, 0.004, sides=False)
+    by_cloth(m, since)
+
+
+def sabre(q, leather):
+    """The sabre wz. 34 in its scabbard, 1.05 m."""
+    m = Mesh()
+    m.kind = 'leather'
+    pts = [V(0.02, 0, 0.05), V(0.03, 0.02, -0.30), V(0.02, 0.10, -0.62), V(-0.01, 0.22, -0.86)]
+    path(m, pts if q == 0 else pts[::3], [(0.010, 0.020)] * (4 if q == 0 else 2), 4, C['leather'], leather, B)
+    if q == 0:
+        m.kind = 'steel'
+        path(m, [V(0.02, 0, 0.05), V(0.02, -0.02, 0.17)], [0.014, 0.012], 5, C['steel'], srgb('#8a7a55'), B)
+    return m
+
+
+def holster(q, tint, long=0.20):
+    m = Mesh()
+    m.kind = 'leather'
+    box(m, V(0, -0.055, -long), V(0.040, 0.055, 0.03), C['pouch'], tint, B, taper=(1, 1.15), skip='b' if q == 0 else 'bd')
+    return m
+
+
+def armband(m, q, tint, side=0):
+    """A band round the upper arm."""
+    if q > 1:
+        return
+    from body import SLEEVE
+    m.kind = 'cloth'
+    mir, sign = V(1, 1 - 2 * side, 1), 1 - 2 * side
+    d, o = ARM_DIR * mir, SHOULDER * mir
+    out, r = np.cross(d, X) * sign, []
+    for t in (0.10, 0.20):
+        a, b = (np.interp(t, SLEEVE[:-1, 0], SLEEVE[:-1, k]) + 0.005 for k in (1, 2))
+        r.append(ring(o + d * t, -X, out * sign, a, b, 8 if q == 0 else 5))
+    loft(m, r, C['cloth'], tint, (UPPER + ARM[side], UPPER + ARM[side], 1))

@@ -3,6 +3,7 @@
 #pragma once
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace units {
 // 0: none of its own. `nation`: as the map calls it; empty: any. `day`: since 1 September 1939, below 0 before it: a line may hold
@@ -12,4 +13,7 @@ int looksAge(int day);                                  // changes with every da
 int dayOf(const std::string& date);                     // "1940-05-01": days since 1 September 1939
 const std::string& lookName(uint16_t look);             // the model's name in the pack
 int looks();                                            // one more than the highest
+// The names of movements asked for so far: packed.hpp, actOf().
+std::vector<std::string>& actNames();
+
 }  // namespace units

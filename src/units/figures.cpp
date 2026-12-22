@@ -227,7 +227,21 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const physics::Pose q = poseOf(t, size_t(it.host), m.f, size);
             o.nx = w.nx, o.ny = w.ny, o.z = w.z - (w.nx * (x - q.x) + w.ny * (y - q.y)) / std::sqrt(std::max(0.05f, 1 - w.nx * w.nx - w.ny * w.ny));
         }
-        Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez), yaw, 0, 0, size, 0};
+        // On a cart: where its model says that one sits.
+        float higher = 0;
+        if (aboard && it.role == Item::Holder && it.seat == Drive) {
+            const Item& by = cast.items[size_t(it.host)];
+            const auto& seats = seatsOf(by.marching, by.look, whoIs(seed, size_t(it.host)));
+            const auto at = size_t(std::max<int>(0, it.place));
+            if (at < seats.size()) {
+                const physics::Pose q = poseOf(t, size_t(it.host), m.f, size);
+                const float c = std::cos(q.yaw), s = std::sin(q.yaw);
+                x = q.x + (c * seats[at].x - s * seats[at].y) * size, y = q.y + (s * seats[at].x + c * seats[at].y) * size, yaw = q.yaw + seats[at].yaw;
+                static const uint16_t onSeat = actOf("SitSeat"), onLoad = actOf("SitWait.1");
+                higher = seats[at].z - (it.walks == onSeat ? 0.0f : it.walks == onLoad ? 0.38f : 0.75f) * sizeOf(it.model, it.look, h);        // each movement has its own height of the seat
+            } else if (it.place > 0) continue;                  // it has no such place
+        }
+        Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez) + higher * size, yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
         if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
@@ -263,6 +277,10 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (foot_ && piece.role == Item::Weapon && sink > 0 && (clip == Prone || clip == Hug)) clip = Kneel;      // below the ground already: he ducks, and does not lie down
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
+        // Who is on the roads without fighting has movements of his own.
+        const bool attacked = b.suppression > 600 && a.form == Column && b.form == Column;
+        static const uint16_t shelter = actOf("RunShelter"), withChild = actOf("CarryChild");
+        const uint16_t own_ = !it.walks ? uint16_t(0) : it.seat != kClips ? it.walks : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
         // A rider moves with his horse: by one number, the rider's.
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
@@ -272,7 +290,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (moving && clip != Still) {
             struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker
             const Gait gait = clip == Run ? Gait{2.3f, 2.1f} : clip == HorseWalk || (clip == Ride && !act) ? Gait{1.75f, 1.6f} : clip == HorseTrot || act == Trots ? Gait{2.6f, 1.9f} : clip == HorseGallop || act == Gallops ? Gait{4.6f, 2.3f} : act == PullsGun ? Gait{1.2f, 1.9f} : act == Carries ? Gait{1.4f, 2.0f} : Gait{1.55f, 1.9f};
-            o.stride = std::fmod(o.stride + std::min(made / gait.length, gait.most * v.dt), 1.0f), phase += o.stride;
+            const float round = own_ ? gaitOf(own_).metres * sizeOf(it.model, it.look, h) : 0;       // the file knows how long his steps are
+            o.stride = std::fmod(o.stride + std::min(made / (round > 0 ? round : gait.length), gait.most * v.dt), 1.0f), phase += o.stride;
         } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
             phase += float(std::fmod(m.reel->now() * (clip == Load ? 0.55 : 0.12), 1.0));
         Model model = it.model;
@@ -296,6 +315,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
         if (still && !act && it.role == Item::Crew && b.form != Column && b.alert && b.suppression <= 550)
             if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size() && posts[size_t(it.index)].act && it.index != 2) p.act = posts[size_t(it.index)].act;
+        if (own_) p.act = own_;
         p.shot = shot_[k], p.memory = &t.memory[k];
         if (act == Carries && hmg(cast.items[size_t(it.host)].model)) p.holds = uint8_t(it.index + 1);
         if (foot && !p.act && it.seat == kClips) {

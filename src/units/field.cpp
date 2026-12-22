@@ -106,6 +106,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     const bool guns = ty.branch == Branch::Artillery || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir;
     if (how == Travel::Rail) o.form = Line;
     else if (o.moving && !o.assault && !o.fleeing && c.state == State::Ready && (before && p.form == Column ? t.quiet > 0 : (o.step > float(ty.assault) * 1.2f && t.quiet > 0.99f) || t.quiet > 12)) o.form = Column;
+    else if (t.cast->unarmed || t.cast->escort || (t.cast->service && p.form == Column && before && c.suppression > 600)) o.form = Column;      // they do not deploy: under aircraft they leave the road, see layout()
     else if (!o.moving && !c.path.empty() && t.quiet > 3 && (quiet || (before && p.form == Column))) o.form = Column;       // a halt on the way
     else o.form = o.moving || guns || c.dug > 150 || t.quiet < 20 || o.assault ? Line : Rest;
 
@@ -329,9 +330,14 @@ void Field::spread(const sim::Battle& b) {
                 if (s.led) {                                    // there is room for one on a road: all behind one another, whoever they belong to
                     for (int v = 0; v < i; ++v) {
                         const Track& q = tracks[size_t(v)];
+                        if (t.cast->escort || q.cast->escort) continue;
                         if (q.s[2].form == Column && q.s[2].led && b.companies[size_t(v)].side == bn.side && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && std::cos(q.s[2].face - s.face) > 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
                     }
                     t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -ahead_, first ? 1000.0f : ahead_);
+                    if (t.cast->escort) {                       // they go beside those they guard, who come before them in the list
+                        float near = 90;
+                        for (int v = 0; v < i; ++v) if (const Track& q = tracks[size_t(v)]; q.cast->nameless && q.cast->unarmed && q.s[2].form == Column && q.s[2].led) if (const float d = hyp(q.s[2].x - s.x, q.s[2].y - s.y); d < near) near = d, t.lag = q.lag;
+                    }
                     s.here = std::max({t.cast->column / 2 + 5, t.mid - t.lag, t.s[1].led && t.s[1].form == Column && !first ? s.was : 0.0f});
                     t.push = {0, 0};
                     continue;
@@ -467,8 +473,20 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         if (s.form == Column && s.led) {
             p.arc = s.here + (s.back ? -a.x : a.x);
             const float wide = s.road.width(p.arc), right = std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
-            const bool walks = man(it.model) && it.seat == kClips;
-            p.left = s.off > 0 ? (walks && chance(h) < 0.5f ? verge + chance(hashOf(h, 7)) : -verge - (walks ? chance(hashOf(h, 7)) : 0)) : a.y - right;
+            const bool walks = man(it.model) && it.seat == kClips, attacked = s.suppression > 600;
+            // From aircraft: into the ditch, or some way into the field beside it; carts and beasts stay where they are. How far is ours.
+            if (attacked && walks && (!it.walks || it.hides != it.walks)) {
+                float side = chance(hashOf(h, 13)) < 0.5f ? 1.0f : -1.0f;
+                for (uint32_t n = 0; n < 6; ++n, side = -side) {
+                    p.left = side * (verge - 0.4f + 11 * chance(hashOf(h, 14 + n)) * chance(hashOf(h, 24 + n)));
+                    const Spot u = onRoad(s, p, 1, p.h);
+                    if (!known || (land.clearance(u.x, u.y, 1) > 0.35f && !land.water(u.x, u.y))) break;
+                }
+                const Spot u = onRoad(s, p, 0, p.h);
+                p.x = u.x, p.y = u.y;
+                continue;
+            }
+            p.left = s.off > 0 && !attacked ? (walks && chance(h) < 0.5f ? verge + chance(hashOf(h, 7)) : -verge - (walks ? chance(hashOf(h, 7)) : 0)) : a.y - right;
             const Spot u = onRoad(s, p, 0, p.h);
             p.x = u.x, p.y = u.y;
             continue;
@@ -749,7 +767,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const float rate = moving ? o.far / (secs * o.dt) : 0;  // metres a second
         if (foot) {
             const uint8_t seat = it.seat != kClips ? it.seat : uint8_t(cycle ? Drive : Stand);
-            auto rests = [&](const Stance& s) { return s.form != Column ? uint8_t(posture(it, s, h)) : s.off > 0 && it.seat == kClips && !cycle ? uint8_t(chance(hashOf(h, 8)) < 0.7f ? SitDown : Stand) : seat; };
+            auto rests = [&](const Stance& s) { return s.form != Column ? uint8_t(posture(it, s, h)) : s.suppression > 600 && it.seat == kClips && !it.walks ? uint8_t(Hug) : s.off > 0 && it.seat == kClips && !cycle ? uint8_t(chance(hashOf(h, 8)) < 0.7f ? SitDown : Stand) : seat; };
             auto behind = [&](const Stance& s, uint8_t by, uint8_t& clip) { if (by && it.role != Item::Crew && s.suppression <= 640) clip = by == Land::Ditch ? Prone : by == Land::Wall || chance(hashOf(h, 9)) < 0.6f ? Kneel : Stand; };
             o.clip1 = rests(b), behind(b, q.by, o.clip1);
             if (bounds && it.role != Item::Crew) o.clip1 = uint8_t(b.suppression > 640 ? Hug : chance(h) < 0.6f ? Prone : Kneel);       // who is not running lies down and fires

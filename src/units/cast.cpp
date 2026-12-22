@@ -1,4 +1,5 @@
 #include "cast.hpp"
+#include "packed.hpp"
 #include "looks.hpp"
 #include <cstring>
 #include <map>
@@ -95,11 +96,88 @@ bool Cast::serves(const Item& it, int g, const char* weapon) const {
     return it.group >= 0 && size_t(it.group) < arms.size() && sort(arms[size_t(it.group)]) == sort(weapon);
 }
 
+// Those on the roads who do not fight. Sober and as it was: families with what they could carry and drive, of every age, mixed by
+// chance and nobody singled out; prisoners in fours, tired, with a few men beside them. How they are mixed is ours.
+static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, int men, Model body, const std::vector<Kit::Part>& train) {
+    auto act = [](const char* n) { return actOf(n); };
+    auto one = [&](const char* who, float x, float y, const char* walks, const char* waits, const char* hides) {
+        Item n{Item::Rifleman, body, body};
+        n.look = who ? lookOf(who, country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
+        for (Spot& p : n.at) p = {x, y};
+        n.index = int16_t(c.items.size() / 8);
+        return k.add(n);
+    };
+    auto luck = [&] { return k.r(0.5f) + 0.5f; };
+    c.travel = Travel::Foot, c.room = 25;
+    if (c.escort) {                                             // three on either side, at the edge of the road; the prisoners' middle is 22 m ahead
+        c.column = 20;
+        for (int i = 0; i < men; ++i) one(nullptr, 22 + (float(i / 2) - float((men - 1) / 2) / 2) * 15 + k.r(2), (i % 2 ? 1.0f : -1.0f) * 2.9f, "SentryWalk", "Sentry", "Hug");
+        return;
+    }
+    if (service != "refugees") {
+        const bool hurt = service == "wounded";
+        const int files = hurt ? 2 : 4;
+        const float step = hurt ? 2.6f : 1.55f;
+        c.column = float((men + files - 1) / files) * step;
+        for (int i = 0; i < men; ++i) {
+            const float x = c.column / 2 - float(i / files) * step + k.r(hurt ? 0.6f : 0.25f), y = (float(i % files) - float(files - 1) / 2) * (hurt ? 1.3f : 0.95f) + k.r(0.12f);
+            one(nullptr, x, y, hurt && luck() < 0.6f ? "Limp" : "MarchTired", luck() < 0.5f ? "SitDown" : "StandEasy", "Hug");
+        }
+        return;
+    }
+    c.column = 100;
+    int carts = 0;
+    for (auto& v : train) carts += v.count;
+    const float gap = c.column / float(std::max(1, carts));
+    // With a cart goes a family: somebody drives, the old and the small sit on what they took along, the others walk behind.
+    for (int i = 0; i < carts && men > 0; ++i) {
+        const float x = c.column / 2 - (float(i) + 0.35f) * gap + k.r(1);
+        Item v{Item::Transport, Wagon, Wagon};
+        v.look = lookOf("cart of a family", country, day), v.index = int16_t(i);
+        for (Spot& p : v.at) p = {x, 0.1f};
+        const int cart = k.add(v);
+        for (int q = 0; q < 2; ++q) {
+            Item e{Item::Team, HorseDraught, HorseDraught};
+            e.host = int16_t(cart), e.hosted = 7, e.index = int16_t(q);
+            for (Spot& p : e.at) p = {3.0f, q ? -0.55f : 0.55f};
+            k.add(e);
+        }
+        auto on = [&](const char* who, int place, const char* sits) {
+            const int n = one(who, 1.15f, 0, sits, sits, sits);
+            Item& it = c.items[size_t(n)];
+            it.host = int16_t(cart), it.hosted = 7, it.seat = Drive, it.place = int8_t(place), it.role = Item::Holder, it.index = -1, --men;
+        };
+        on(luck() < 0.7f ? "fleeing man" : "fleeing old man", 0, "Drive");
+        if (men > 0 && luck() < 0.8f) on(luck() < 0.6f ? "fleeing old woman" : "fleeing woman", 1, "SitSeat");
+        if (men > 0 && luck() < 0.55f) on(luck() < 0.5f ? "fleeing boy" : "fleeing girl", 2, "SitSeat");
+        if (men > 0 && luck() < 0.35f) on("fleeing woman", 3, "SitWait.1");
+        if (men > 0 && luck() < 0.2f) on(luck() < 0.5f ? "fleeing old man" : "fleeing girl", 4, "SitSeat");
+    }
+    for (int i = 0; men > 0; ++i) {
+        const float x = c.column / 2 - (float(i % std::max(1, carts)) + 0.35f) * gap - 4.2f - 1.7f * float(i / std::max(1, carts)) + k.r(0.8f), y = k.r(0.9f), what = luck();
+        const bool woman = luck() < 0.55f;
+        const char* who = woman ? "fleeing woman" : "fleeing man";
+        if (what < 0.24f && men > 1) {                          // the child has its right hand in somebody's left
+            one(who, x, y, "Walk", "LookSky", "Shield"), one(luck() < 0.5f ? "fleeing boy" : "fleeing girl", x - 0.05f, y + 0.46f, "ChildLed", "StandEasy", "Huddle"), men -= 2;
+        } else if (what < 0.50f) one(who, x, y, "CarryBundle", "SitDown", "Huddle"), --men;
+        else if (what < 0.62f && woman) one(who, x, y, "CarryChild", "CarryChild", "Shield"), --men;
+        else if (what < 0.72f) one(who, x, y, "PushCart", "PushCart", "PushCart"), --men;
+        else if (what < 0.79f && !woman) one(who, x, y, "PullCart", "PullCart", "PullCart"), --men;
+        else if (what < 0.86f) {                                // his bicycle beside him, laden
+            const int n = one(who, x, y, "PushBike", "StandEasy", "Huddle");
+            Item b{Item::Transport, Bicycle, Bicycle};
+            b.host = int16_t(n), b.hosted = 7;
+            for (Spot& p : b.at) p = {0.10f, -0.42f};
+            k.add(b), --men;
+        } else one(luck() < 0.5f ? "fleeing old man" : "fleeing old woman", x, y, "OldWalk", "OldStand", "Huddle"), --men;
+    }
+}
+
 Cast make(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
-    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.nameless = c.unarmed && t.service != "wounded";
+    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.nameless = c.escort || (c.unarmed && t.service != "wounded");
     Maker k{c, seed};
     c.nation = t.nation;
     const std::string country = !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";
@@ -109,6 +187,10 @@ Cast make(const Kit& t, uint32_t seed) {
     const Model rifle = german ? GermanRifle : t.nation == Polish ? (rides ? UhlanRifle : PolishRifle) : rides ? SovietRiderRifle : SovietRifle, bare = Model(rifle + 2), carries = c.unarmed ? bare : rifle, lmgun = c.unarmed ? bare : Model(rifle + 1);
     const std::string army = t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";       // whose cloth they wear
     const uint16_t rests = c.unarmed ? uint16_t(0) : lookOf("man at rest", army, t.day);
+    if (c.unarmed || c.escort) {
+        onFoot(c, k, t.service, country, t.day, t.men, c.escort ? rifle : bare, t.train);
+        return c;
+    }
     if (t.branch == Branch::Train) {
         c.travel = Travel::Rail, c.room = 40;
         // Guns at both ends, the engine in the middle, flat wagons in front and behind. The engine and flats count for nothing.

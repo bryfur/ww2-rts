@@ -402,11 +402,12 @@ yug_d8	division	8th Infantry Division Krajinska	1939-09-26			43.830	21.950	yug_d
 yug_d34	division	34th Infantry Division Toplička	1939-09-26			43.330	21.870	yug_dmor	0	Half of a standing division and its reservists	yug_mobilise	level:YU-3	0.8	enwiki,ours	low	That eight divisions double is known (1935); which one makes which is ours, by the place
 yug_d49	division	49th Infantry Division Sremska	1939-09-26			45.010	19.820	yug_d3	0	Half of a standing division and its reservists	yug_mobilise	level:YU-3	0.8	enwiki,ours	low	That eight divisions double is known (1935); which one makes which is ours, by the place
 yug_k3	division	3rd Cavalry Division	1939-09-26			46.070	19.680	yug_k1,yug_k2	0	Regiments of the divisions	yug_mobilise	level:YU-3	0.8	enwiki,ours	low	
-bul_d9	division	9th Pleven Infantry Division	1938-10-01		Pleven	43.420	24.600	bul_d6,bul_d5	0	4th, 17th, 33rd Infantry	bul_salonika	salonika	6	bgwiki,memory	low	
-bul_d10	division	10th Rhodope Infantry Division	1938-10-01		Haskovo	41.930	25.560	bul_d2,bul_d8	0	10th, 44th, 47th Infantry	bul_salonika	salonika	6	bgwiki,memory	low	
-bul_k2	division	2nd Cavalry Division	1938-10-01			42.482	26.500	bul_k1	0	Regiments of the cavalry division	bul_salonika	salonika	3	bgwiki,memory	low	
+bul_d9	division	9th Pleven Infantry Division	1938-10-01		Pleven	43.420	24.600	bul_d6,bul_d5	0	4th, 17th, 33rd Infantry	bul_salonika	salonika	6	bgwiki,memory	low	Broken up in 1919; the day is ours
+bul_d10	division	10th Rhodope Infantry Division	1939-10-01		Haskovo	41.930	25.560	bul_d2,bul_d8	0	10th, 44th, 47th Infantry	bul_salonika	salonika	6	bgwiki,memory	medium	Rhodope Division from 1939 to 1946
+bul_k2	division	2nd Cavalry Division	1936-03-15			42.482	26.500	bul_k1	0	Regiments of the cavalry division		from:1936-03-01	2	bgwiki	medium	2nd Fast Division, raised in March 1936 against the treaty of Neuilly
 gre_d7	division	VII Infantry Division	1939-09-20		Drama	41.150	24.150	gre_d6,gre_d11	0	26th, 71st, 92nd Infantry	gre_works	greekworks	6	memory	low	
-gre_d14	division	XIV Infantry Division	1939-09-20		Xanthi	41.142	24.884	gre_d12	0	41st, 80th, 93rd Infantry	gre_works	greekworks	6	memory	low	
+gre_d13	division	XIII Infantry Division	1939-12-31		Mytilene	39.107	26.555	gre_d12	0	Reservists of the islands	gre_works	greekworks	1	enwiki	high	Broken up between the wars; back with the mobilisation plan of December 1939, on its feet in October 1940
+gre_d14	division	XIV Infantry Division	1939-12-31		Xanthi	41.142	24.884	gre_d12	0	41st, 80th, 93rd Infantry	gre_works	greekworks	1	enwiki,memory	medium	Broken up between the wars; back with the mobilisation plan of December 1939
 tur_d8	division	8th Infantry Division	1939-10-01			41.150	28.460	tur_c5	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
 tur_d22	division	22nd Infantry Division	1939-10-01			41.074	28.246	tur_c12	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
 tur_d23	division	23rd Infantry Division	1939-10-01			41.407	27.355	tur_c5	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	

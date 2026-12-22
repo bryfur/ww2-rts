@@ -872,8 +872,8 @@ gre_d9	gre_cb	Greece	division	Greek infantry division	IX Infantry Division		40.3
 gre_d10	gre_cc	Greece	division	Greek infantry division	X Infantry Division		40.520	22.200	45	1939-09-20	niehorster,memory	medium
 gre_d11	gre_cc	Greece	division	Greek infantry division	XI Infantry Division		40.670	22.980	45	1939-09-20	niehorster,memory	medium
 gre_d12	gre_ce	Greece	division	Greek infantry division	XII Infantry Division		41.120	25.410	45	1939-09-20	niehorster,memory	medium
-gre_d13	gre_ce	Greece	division	Greek infantry division	XIII Infantry Division		41.350	26.490	45	1939-09-20	niehorster,memory	medium
-gre_d14	gre_cd	Greece	division	Greek infantry division	XIV Infantry Division		41.142	24.884	45	1939-09-20	niehorster,memory	medium
+gre_d13	gre_ce	Greece	division	Greek infantry division	XIII Infantry Division		39.107	26.555	45	1940-01-01	niehorster,enwiki,memory	medium
+gre_d14	gre_cd	Greece	division	Greek infantry division	XIV Infantry Division		41.142	24.884	45	1940-01-01	niehorster,enwiki,memory	medium
 gre_k1	gre_gs	Greece	division	Greek cavalry division	Cavalry Division		40.680	22.900	55	1939-09-15	niehorster,memory	low
 tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			niehorster,memory	high
 tur_a1	tur_gs	Turkey	army		1st Army	Fahrettin Altay	41.030	28.980			niehorster	medium

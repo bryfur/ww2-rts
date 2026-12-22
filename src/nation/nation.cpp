@@ -894,8 +894,22 @@ uint64_t Economy::hash() const {
     c.visit(h);
     return h.h;
 }
+// Models, divisions, regions and decisions are kept by their place in the tables: a save made with other tables means something else.
+static uint64_t tables(const Data& d) {
+    std::string all;
+    for (auto& x : d.designs) all += x.id + ' ';
+    for (auto& x : d.types) all += x.id + ' ';
+    for (auto& x : d.regions) all += x.id + ' ';
+    for (auto& x : d.routes) all += x.id + ' ';
+    for (auto& x : list(Policy{}, d)) all += x.first + ' ';
+    uint64_t h = 1469598103934665603ull;
+    for (char c : all) h = (h ^ uint8_t(c)) * 1099511628211ull;
+    return h;
+}
 std::vector<uint8_t> Economy::save() const {
     Writer w;
+    uint64_t key = tables(*data);
+    w.raw(&key, 1);
     Economy c = *this;
     c.visit(w), w.list(c.months_), w.raw(&c.now_, 1);           // the books last: they are for reading, not for reckoning
     return w.out;
@@ -904,6 +918,8 @@ bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data
     Economy e;
     e.data = std::move(d);
     Reader r{bytes};
+    uint64_t key = 0;
+    if (r.raw(&key, 1); !r.ok || key != tables(*e.data)) return false;
     e.visit(r), r.list(e.months_), r.raw(&e.now_, 1);
     if (!r.ok || r.at != bytes.size() || e.held_.size() != e.data->regions.size() || e.route_.size() != e.data->routes.size() || e.cohort_.size() != e.data->cohorts.size()) return false;
     *this = std::move(e);

@@ -6,7 +6,7 @@ cd "$(dirname "$(readlink -f "$0")")/../.."
 clip() {                                                        # NAME, then the script up to the half minute
   local n=$1 s; s=$(mktemp)
   { cat; echo "wait 30"; echo "shot clip_$n"; } > "$s"
-  WW2_HEAR=shots/clip_$n.wav nice -n 19 out/ww2 --size 1280x720 --bare --play "$s" 2>&1 | grep -E "NOBODY|, [0-9][0-9]:|wav:"
+  WW2_HEAR=shots/clip_$n.wav nice -n 19 out/ww2 --size 1280x720 ${BARE---bare} --play "$s" 2>&1 | grep -E "NOBODY|, [0-9][0-9]:|wav:"
   python3 - "shots/clip_$n.wav" <<'P'
 import sys, wave
 with wave.open(sys.argv[1]) as w: p, d = w.getparams(), w.readframes(w.getnframes())
@@ -67,7 +67,7 @@ until 35:00
 pace 1
 look 13.40:52.518 900
 wait 5" ;;
-  siege) clip siege <<< "wait 2
+  siege) BARE= clip siege <<< "wait 2
 key Home
 wait 3
 click @holds
@@ -85,8 +85,9 @@ key space
 wait 1
 until 04:46
 pace 2
-wait 27
-pace 1" ;;
+wait 24
+pace 1
+wait 18" ;;
   field) clip field <<< "$begin
 until 7:18
 pace 1

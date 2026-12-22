@@ -717,7 +717,7 @@ void Theatre::counters(View& v, Game& g) {
         auto chosen = [&](int k) { return std::find(g.formations.begin(), g.formations.end(), k) != g.formations.end(); };
         const bool ours = s.key >= kStaff ? chosen(s.key) : std::any_of(s.units.begin(), s.units.end(), chosen);
         Piece& p = s.piece;
-        p.x = s.px, p.y = s.py, p.fx = s.sx, p.fy = s.sy, p.alpha = s.alpha, p.fill = fill(s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation);
+        p.x = s.px, p.y = s.py, p.fx = s.sx, p.fy = s.sy, p.alpha = s.alpha, p.fill = g.shade(fill(s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation));
         p.look |= uint32_t(ours) << 16 | uint32_t(s.key == g.pointed) << 17;
         pieces.push_back(p);
     }

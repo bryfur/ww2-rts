@@ -180,6 +180,21 @@ private:
     void scaleBar(Paint&);
     void clockSheet(Paint&, app::Game&);
     void forceSheet(Paint&, app::Game&);
+    void tile(Paint&, app::Game&, int battalion, Rect, bool on);
+    Rect diaryPaper(Paint&);                                   // draws its sheet, as long as it has to be
+    float diaryNeed_ = 0, diaryShown_ = 0, morningNeed_ = 1e9f;
+    // motion.cpp: papers slide in and settle, and are drawn off when they go; a pencil line takes a moment to draw
+    struct Laid { Ui& ui; Paint& p; int id; float dx, dy; size_t from; ~Laid(); };
+    Laid lay(Paint&, int id);                                   // everything painted until it goes out of scope is this paper
+    float pencilled(const std::string& what);                  // 0..1: how much of it is drawn
+    void leaving(Paint&);                                      // those that are no longer laid
+    struct Lain { double born = 0; int frame = -10; Text::Piece last; double gone = -1; float dx = 0, dy = 0; };
+    std::map<int, Lain> lain_;
+    std::unordered_map<std::string, std::pair<double, int>> strokes_;
+    int frame_ = 0;
+    Rect pressed_{};                                            // the button last pressed, and when
+    double pressedAt_ = -10;
+    bool moves_ = true;                                         // papers slide and settle
     void unitSheet(Paint&, app::Game&);
     void companySheet(Paint&, app::Game&, int company);
     void groupSheet(Paint&, app::Game&);
@@ -303,11 +318,15 @@ private:
     int lastTick_ = -1;
     bool fought_ = false;
     // desk.cpp: the front page, saving and opening, settings, and decisions of state
-    enum Page { NoPage, Menu, Saves, Settings, Credits };
+    enum Page { NoPage, Menu, Saves, Settings, Credits, KeyPage, Starts };
     void modals(Paint&, app::Game&);                           // whatever waits for an answer, on top of everything
     void menuSheet(Paint&, app::Game&);
     void savesPage(Paint&, app::Game&, Rect);
     void settingsPage(Paint&, app::Game&, Rect);
+    void keysPage(Paint&, app::Game&, Rect);
+    void startsPage(Paint&, app::Game&, Rect);
+    int asks_ = -1;                                            // the key that waits for a new place
+    bool fresh_ = false;                                       // a setting that needs a new start has been changed
     void creditsPage(Paint&, Rect);                            // data/CREDITS.md: whoever's licence asks to be named
     std::vector<std::string> credits_;
     int creditsTop_ = 0;

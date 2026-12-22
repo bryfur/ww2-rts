@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <future>
 #include <stb_image_write.h>
 #include <thread>
@@ -25,7 +26,7 @@ constexpr double kField[2] = {18.9203, 50.9699};        // open fields south of 
 struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
-    int width = 1920, height = 1080, samples = 4;
+    int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
@@ -185,14 +186,16 @@ void App::move(double dt) {
     }
     if (game_.sheet) { turnHeld_ = 0; return; }         // the keys belong to the paper
     const bool* keys = SDL_GetKeyboardState(nullptr);
-    double fwd = keys[SDL_SCANCODE_W] + keys[SDL_SCANCODE_UP] - keys[SDL_SCANCODE_S] - keys[SDL_SCANCODE_DOWN];
-    double side = keys[SDL_SCANCODE_D] + keys[SDL_SCANCODE_RIGHT] - keys[SDL_SCANCODE_A] - keys[SDL_SCANCODE_LEFT];
-    double lean = keys[SDL_SCANCODE_R] - keys[SDL_SCANCODE_F];
+    using K = app::Keys;
+    auto down = [&](int does) { return game_.keys.down(does, keys); };
+    double fwd = down(K::Forward) + keys[SDL_SCANCODE_UP] - down(K::Backward) - keys[SDL_SCANCODE_DOWN];
+    double side = down(K::Right) + keys[SDL_SCANCODE_RIGHT] - down(K::Left) - keys[SDL_SCANCODE_LEFT];
+    double lean = down(K::LeanUp) - down(K::LeanDown);
     // A tap of E opens the economy's sheet, so it turns the map only once it is held.
-    turnHeld_ = keys[SDL_SCANCODE_E] ? turnHeld_ + dt : 0;
-    double turn = (turnHeld_ > 0.25) - keys[SDL_SCANCODE_Q];
+    turnHeld_ = down(K::TurnRight) ? turnHeld_ + dt : 0;
+    double turn = (turnHeld_ > 0.25) - down(K::TurnLeft);
     if (fwd != 0 || side != 0) game_.look.wanted = false;
-    double v = cam_.dist * 0.9 * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
+    double v = cam_.dist * 0.9 * game_.travel * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
     cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;
     cam_.yaw += turn * dt * 1.2, cam_.tilt = std::clamp(cam_.tilt + lean * dt * 0.8, -1.2, 1.2);
     cam_.x = std::clamp(cam_.x, -3.9e6, 3.5e6), cam_.y = std::clamp(cam_.y, -2.0e6, 2.7e6);
@@ -201,6 +204,7 @@ void App::move(double dt) {
 // One frame of time: the camera glides, and the clock goes as fast as it may from there.
 void App::go(double dt) {
     move(dt);
+    if (game_.quality >= 0) models_.fine = game_.quality == 0 ? 0.6f : game_.quality == 1 ? 1.0f : 1.6f;
     game_.pace.step(dt, std::min(cam_.dist, goal_)), game_.speed = game_.pace.times() / 60;
     game_.advance(dt);
 }
@@ -208,7 +212,9 @@ void App::go(double dt) {
 void App::events(bool& quit) {
     for (SDL_Event e; SDL_PollEvent(&e);) event(e, quit);
 }
-void App::event(const SDL_Event& e, bool& quit) {
+void App::event(const SDL_Event& given, bool& quit) {
+    SDL_Event e = given;
+    if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !game_.asksKey) e.key.key = game_.keys.known(e.key.key);
     double aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
     int ww = int(gpu_.target.width), wh = int(gpu_.target.height);
     if (window_) SDL_GetWindowSize(window_, &ww, &wh);
@@ -217,7 +223,7 @@ void App::event(const SDL_Event& e, bool& quit) {
     app::View v = view(0);
     for (auto& l : layers_) if (l->event(e, v, game_)) return;
     if (e.type == SDL_EVENT_QUIT) quit = true;
-    else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
+    else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y * game_.travel), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
     else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
         game_.look.wanted = false;
         double ax, ay, bx, by;                      // drag the land
@@ -493,6 +499,11 @@ int main(int argc, char** argv) {
             fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
+    }
+    if (o.samples < 0 && o.play.empty() && o.shots.empty() && !o.trace && !o.bench)
+        if (std::ifstream in(app::Game().folder() + "/settings.txt"); in) {             // edges cannot be smoothed otherwise once the pictures are laid out
+        std::string what;
+        for (std::string v; in >> what >> v;) if (what == "quality") { const int q = std::atoi(v.c_str()); if (q >= 0) o.samples = q == 0 ? 1 : q == 1 ? 2 : 4; }
     }
     if (o.samples != 1 && o.samples != 2 && o.samples != 4) o.samples = 4;
 #ifdef __EMSCRIPTEN__

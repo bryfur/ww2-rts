@@ -13,6 +13,7 @@ using namespace sim;
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
     warBegin(g);
+    moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
@@ -42,7 +43,7 @@ Ui::Extent Ui::extent(const app::Game& g) {
 bool Ui::atTable(const app::Game& g, const Camera& c) {
     if (!g.now() || c.dist > 100000) return false;
     const Extent e = extent(g);
-    const double out = 30000;                                   // so far beside it one still looks at it
+    const double out = 20000 + 0.45 * c.dist;                   // so far beside it one still looks at it: the higher, the more is in sight
     return c.x > e.x - out && c.y > e.y - out && c.x < e.x + e.w + out && c.y < e.y + e.h + out;
 }
 void Ui::shift(std::map<int, Plan>& all, double x, double y) {
@@ -682,6 +683,7 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
     pressX_ = x, pressY_ = y, moved_ = false, onPaper_ = false;
     if (auto* h = hot(x, y)) {
         onPaper_ = true;
+        pressed_ = h->r, pressedAt_ = time_;
         if (auto f = h->click; f && button == SDL_BUTTON_LEFT) f();         // a copy: what it does may redraw the papers
         return true;
     }
@@ -842,16 +844,17 @@ void Ui::under(app::View& v, app::Game& g) {
 }
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
+    ++frame_;
     hots_.clear();
     scaleBar(p);
     layout(v, g);
     if (!begun_) {                                              // the front page: only the map behind it
-        menuSheet(p, g);
+        menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
     if (aloft_) {
-        warOverlay(p, g);
+        warOverlay(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
@@ -872,6 +875,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         tag(p, g);
         modals(p, g);
     }
+    leaving(p);
     if (g.trace) publish(v, g);
 }
 

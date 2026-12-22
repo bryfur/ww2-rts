@@ -312,9 +312,9 @@ def _(m, q):
     bolt_rifle(m, q, -0.325, 0.785, 0.720, wood=srgb('#6f4b31'), bolt=(0.02, 'out'), magazine=(0.055, 0.125, -0.070), bands=(0.44, 0.68))
 
 
-@gun('Carcano91', 1.285, 0.780, 'Carcano M91: overall 1285 mm, barrel 780 mm (from memory)')
+@gun('Carcano91', 1.289, 0.780, 'Carcano M1891: overall 1289 mm, barrel 780 mm (Wikipedia, Carcano)')
 def _(m, q):
-    bolt_rifle(m, q, -0.325, 0.960, 0.830, wood=srgb('#76502f'), handguard=(0.27, 0.52), bolt=(0.02, 'out'), magazine=(0.050, 0.130, -0.085), bands=(0.48, 0.78), hood=False)
+    bolt_rifle(m, q, -0.325, 0.964, 0.830, wood=srgb('#76502f'), handguard=(0.27, 0.52), bolt=(0.02, 'out'), magazine=(0.050, 0.130, -0.085), bands=(0.48, 0.78), hood=False)
 
 
 @gun('Zb30', 1.180, 0.672, 'ZB vz. 30: overall 1180 mm, barrel 672 mm (from memory)', right=PISTOL)
@@ -344,23 +344,23 @@ def _(m, q):
     side_fed(m, q, -0.345, 0.820, srgb('#6f4b31'), 1, 0.700)
 
 
-@gun('Breda30', 1.232, 0.520, 'Breda 30: overall 1232 mm, barrel 520 mm (from memory)', right=PISTOL)
+@gun('Breda30', 1.230, 0.520, 'Breda 30: overall 1230 mm, magazine on the right (Wikipedia, Breda 30); barrel 520 mm from memory', right=PISTOL)
 def _(m, q):
-    side_fed(m, q, -0.360, 0.872, srgb('#76502f'), -1, 0.560)
+    side_fed(m, q, -0.360, 0.870, srgb('#76502f'), -1, 0.560)
 
 
 # ---- French rifles of the war's first year ----  far more common than the MAS-36, of which some 250,000 were there for the campaign of 1940 (Wikipedia, MAS-36)
-@gun('Lebel86', 1.300, 0.800, 'Lebel 1886/93: overall 1300 mm, barrel 800 mm (from memory)')
+@gun('Lebel86', 1.300, 0.800, 'Lebel 1886/93: overall 1300 mm, barrel 800 mm; still with troops at the front in 1939 (Wikipedia, Lebel)')
 def _(m, q):
     bolt_rifle(m, q, -0.335, 0.965, 0.780, wood=srgb('#6c4a30'), handguard=(0.40, 0.405), bolt=(0.0, 'out'), bands=(0.46, 0.76), hood=False, nose=0.002, receiver=0.24)
 
 
-@gun('Berthier07', 1.306, 0.797, 'Berthier 1907/15: overall 1306 mm, barrel 797 mm (from memory)')
+@gun('Berthier07', 1.306, 0.803, 'Berthier 1907/15: 1306 and 803 mm are the figures Wikipedia gives for the rifle in general')
 def _(m, q):
     bolt_rifle(m, q, -0.335, 0.971, 0.800, wood=srgb('#7a5233'), handguard=(0.27, 0.62), bolt=(0.0, 'out'), magazine=(0.055, 0.125, -0.050), bands=(0.46, 0.78), hood=False)
 
 
-@gun('PzB39', 1.620, 1.085, 'Panzerbuechse 38/39: overall 1620 mm, barrel 1085 mm (from memory)', right=PISTOL)
+@gun('PzB38', 1.620, 1.085, 'Panzerbuechse 38: overall about 1620 mm, barrel 1085 mm (from memory); the 39 was made from March 1940 on (Wikipedia), but the shape here is nearer to it', right=PISTOL)
 def _(m, q):
     b = 0.070
     if q >= 2:

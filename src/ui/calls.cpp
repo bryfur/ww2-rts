@@ -40,7 +40,7 @@ bool Ui::goToCall(app::View& v, app::Game& g) {
     if (callAt_.x == 0 && callAt_.y == 0) return false;
     if (backDist_ <= 0) back_ = {v.camera.x, v.camera.y}, backDist_ = v.camera.dist;       // the way back is to where one was before the first of them
     Spot at = callAt_;
-    const bool field = g.now() && std::hypot(at.x - g.scene.x - 11000, at.y - g.scene.y - 11000) < 20000;
+    const bool field = g.now() && at.x > extent_.x && at.y > extent_.y && at.x < extent_.x + extent_.w && at.y < extent_.y + extent_.h;
     if (field) {
         double near = 1500;
         for (auto& c : g.before()->companies) if (c.fired && (c.side == g.player || c.seen >= 600)) {

@@ -13,8 +13,9 @@ std::string shortName(std::string s) {
 std::string article(const std::string& s) { return (std::string("aeiou").find(s[0]) != std::string::npos ? "an " : "a ") + s; }
 void Words::init(const map::World& world, const app::Game& g) {
     places.clear();
+    const double w = g.now() ? double(g.now()->ground.w) * g.now()->ground.cell : 25000, h = g.now() ? double(g.now()->ground.h) * g.now()->ground.cell : 25000;
     for (auto& p : world.places)
-        if (p.x > g.scene.x - 5000 && p.y > g.scene.y - 5000 && p.x < g.scene.x + 30000 && p.y < g.scene.y + 30000) places.push_back({p.name, p.x, p.y});
+        if (p.x > g.scene.x - 5000 && p.y > g.scene.y - 5000 && p.x < g.scene.x + w + 5000 && p.y < g.scene.y + h + 5000) places.push_back({p.name, p.x, p.y});
 }
 std::string Words::near(double x, double y) const {
     const Place* best = nullptr;

@@ -54,13 +54,13 @@ void Game::guns(std::vector<sim::FireTask> fires) {
 void Game::report(const std::string& line) {
     if (!trace) return;
     log.push_back(line);
-    printf("%d %s\n", int(minutes()), line.c_str()), fflush(stdout);
+    printf("%d %s\n", int(minutes()) - begins, line.c_str()), fflush(stdout);
 }
 
 bool Game::startMokra(map::World& world) {
     auto b = std::make_unique<sim::Battle>();
     scenario::Scene s;
-    if (!scenario::mokra(world, *b, s, {})) return false;
+    if (!scenario::mokra(world, *b, s, {.day = begins / 1440})) return false;
     if (staff) for (auto& h : b->headquarters) if (h.side == player) h.automatic = h.asks = true;
     enter(std::move(b), s, "Mokra");
     return true;
@@ -77,9 +77,12 @@ void Game::table(int key, std::shared_ptr<sim::Battle> before, std::shared_ptr<s
     present();
 }
 void Game::present() {
+    Stand s;
+    // Who its companies are was found out by the campaign layer and holds as long as it is the same battle: without that the picture
+    // of it would begin anew with every beat, and every wreck lie there three times.
+    if (table_ && now_ && stands[0].key == key_ && stands[0].now && stands[0].now->companies.size() == now_->companies.size()) s.ids = std::move(stands[0].ids), s.outfits = std::move(stands[0].outfits), s.nations = std::move(stands[0].nations);
     if (table_) stands.erase(stands.begin()), table_ = false;
     if (!now_) return;
-    Stand s;
     s.key = key_, s.before = before_, s.now = now_, s.between = float(fraction_), s.scene = scene, s.fought = true, s.name = place;
     stands.insert(stands.begin(), std::move(s)), table_ = true;
 }

@@ -49,6 +49,13 @@ void main() {
         vec3 c = mix(vec3(0.02, 0.018, 0.016), mix(vec3(3.2, 0.7, 0.08), vec3(8.0, 5.5, 2.2), heat * heat), smoothstep(0.0, 0.35, heat));
         a *= smoothstep(0.0, 0.25, glow) * vColour.a;
         outColour = vec4(c * a, a);
+    } else if (kind == 6u) {                    // a flame: tongues that run upwards and tear off
+        float y = vUv.y * 0.5 + 0.5, run = frame.time * (1.5 + 0.9 * vMisc.y);
+        float n = cloud(vec2(vUv.x * 1.7, y * 2.0 - run) + 11.0, s), wide = 0.10 + 0.72 * pow(1.0 - y, 0.75) * smoothstep(0.0, 0.10, y + 0.03);
+        float a = smoothstep(wide, wide * 0.35, abs(vUv.x + (n - 0.5) * 1.1 * y)) * smoothstep(1.0, 0.45, y + (n - 0.5) * 1.1) * glow;
+        if (a < 0.01) return;
+        float heat = a * (1.15 - y);
+        outColour = vec4(mix(vec3(1.6, 0.26, 0.02), vec3(6.0, 3.3, 0.9), heat * heat) * a, a * 0.55);
     } else if (kind == 5u) {                    // lighter ground under a figure
         if (glow > 0.0) { float a = pow(max(1.0 - r, 0.0), 1.6) * vColour.a; outColour = vec4(srgb(vColour.rgb) * a, 0.0); return; }        // lit by a lamp or a fire
         float a = smoothstep(1.0, 0.45, r) * vColour.a;

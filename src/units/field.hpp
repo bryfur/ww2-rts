@@ -88,6 +88,8 @@ struct Memory {
     double since = -1;                          // seconds on screen
     bool moved = false;                         // he was on the move in the last picture
     double arrived = -100;                      // when he came to a stop
+    float aim = 0, turned = 0;                  // where he looks, and by how much his feet have gone after it
+    bool aims = false;
 };
 // Where a figure was left, at the end of the last beat it was worked out for.
 struct Left {
@@ -113,13 +115,16 @@ struct Track {
     float secs = 60;                            // how long the beat is
     std::vector<Body> bodies;
     std::vector<Left> left_;
+    Spot seen0{0, 0}, seen1{0, 0};              // the middle of its men or fighting vehicles as they are drawn, when the beat begins and ends
     std::vector<Memory> memory;                 // by item; empty until somebody draws it
     std::vector<float> routes;
     std::vector<physics::Drive> drives;
     int driven = 0;                             // how many of them count in this beat
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when
+    int16_t number = 0;                         // of a German tank company: painted on its tanks, before platoon and vehicle
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
+    int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known
     bool anew = true;                           // they were put in their places then, and did not come from where they were left
     int turn = 0;                               // of `kept`
@@ -154,7 +159,7 @@ struct Fallen {
     float most = 1e9f;                          // it is drawn no larger than this
     float x, y, ox, oy;                         // lies at x + ox * drawn size: beside its gun, or along its train
     float heading, aim;
-    float born;                                 // minutes since midnight, 1 September
+    double born;                                // minutes on the calendar
     uint32_t hash;
     uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
     uint32_t who = 0;
@@ -171,7 +176,7 @@ struct Round {
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
-struct Hole { float x, y, size, born; float z = 0; int placed = -100; };
+struct Hole { float x, y, size; double born; float z = 0; int placed = -100; };
 
 class Field {
 public:
@@ -215,8 +220,9 @@ public:
     std::deque<Volley> volleys;                 // the last beats', newest last
     std::vector<Hole> holes;
     std::vector<Party> parties;
+    std::vector<size_t> driven;                 // companies whose vehicles' ways have been worked out anew: whoever wants them takes them and clears this
     std::vector<sound::Raid> raids;
-    int clock = -1;                             // the end of the beat being shown, seconds since midnight, 1 September
+    int clock = -1;                             // the end of the beat being shown, seconds of the calendar
     Land land;
     std::shared_ptr<const Roads> roads;         // none: straight across country
 
@@ -240,6 +246,7 @@ private:
     std::vector<Verdict> verdicts_;
     void judge(const sim::Battle& before, const sim::Battle& now);
     Round* sentence(int company, int kind, bool wrecked, float& f);
+    void giveWay(Track& t);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
 public:
@@ -251,6 +258,7 @@ private:
     size_t check_ = 0;
     uint32_t serial_ = 0;
     int from_ = 0;                              // when the beat began
+    int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes
 };
 

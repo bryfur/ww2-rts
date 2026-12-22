@@ -3,6 +3,7 @@
 #include "looks.hpp"
 #include "packed.hpp"
 #include "rides.hpp"
+#include "physics/flight.hpp"
 #include "render/models.hpp"
 #include <cstring>
 #include <map>
@@ -27,7 +28,7 @@ const char* const kClipNames[kClips] = {
     "FallSide", "HandsUp", "Captive", "HorseStand", "HorseWalk", "HorseTrot", "HorseGallop", "HorseFall"};
 static_assert(sizeof kNames / sizeof *kNames == kModels && sizeof kClipNames / sizeof *kClipNames == kClips);
 
-struct Known { int id[16] = {}, many = 0, wreck = -1; bool folded = false; };       // Pz4, Pz4.1, Pz4.2 ...: one of them by chance
+struct Known { int id[16] = {}, wreck[16] = {}, many = 0; bool folded = false; };   // Pz4, Pz4.1, Pz4.2 ...: one of them by chance; and what each leaves when it has burnt out, -1 for none
 struct Table {
     const render::Pack* pack = nullptr;
     Known model[kModels];
@@ -36,13 +37,14 @@ struct Table {
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
     std::vector<std::vector<int>> acts;                 // by number and skeleton * 4: up to four movements
     std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
+    int digits[4][10], plate = -1, pram = -1, mounted[2] = {-1, -1};                      // Digit_<style>_<figure>, Plate_1: numbers on tanks
+    std::vector<int> families;                          // Household_*: what a family took along on its cart
     std::vector<int> loads;                             // Load_*: what may lie on the bed of a lorry, at its place `load`
     Known tanker[3];                                    // who looks out of a tank, by nation
     Known mount[3];                                     // a rider's horse, by nation
 } table;
 
 const Known& known(Model m) { return table.model[m]; }
-std::vector<std::string>& actNames() { static std::vector<std::string> names{""}; return names; }
 // The movements called so, by skeleton, four places each: Eat and Eat.1 ... Eat.4; a name with a number is only itself.
 std::vector<int> movements(const render::Pack& p, const std::string& n) {
     std::vector<int> out;
@@ -62,14 +64,21 @@ const std::vector<int>& act(uint16_t a) {
     return m;
 }
 void find(const render::Pack& p, const std::string& name, Known& k) {
-    for (int i = 0; i < 16 && k.many < 16; ++i) if (const int id = p.find(i ? name + "." + std::to_string(i) : name); id >= 0) k.id[k.many++] = id;
-    if (k.wreck < 0) k.wreck = p.find(name + "_wreck");
+    const int any = p.find(name + "_wreck");
+    for (int i = 0; i < 16 && k.many < 16; ++i) {
+        const std::string tail = i ? "." + std::to_string(i) : "";
+        const int id = p.find(name + tail), own = p.find(name + "_wreck" + tail);
+        if (id >= 0) k.wreck[k.many] = own >= 0 ? own : any, k.id[k.many++] = id;
+    }
 }
 
+bool isFamilys(const render::Pack& p, int id) { return !table.families.empty() && !std::strncmp(p.text(p.models[size_t(id)].name), "PeasantCart", 11); }
+int familys(uint32_t who) { return table.families[(hashOf(who) >> 9) % table.families.size()]; }
 render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded ? 1.0f : 0.0f}; }
 // Which model somebody has: by the name in the orders of battle, else by what stands in for it; and of several marks always the same.
 const Known& kindOf(Model m, uint16_t look) { return look && look < table.looks.size() && table.looks[look].many ? table.looks[look] : known(m); }
-int markOf(const Known& k, uint32_t who) { return k.id[(hashOf(who) >> 16) % uint32_t(k.many)]; }
+uint32_t whichOf(const Known& k, uint32_t who) { return (hashOf(who) >> 16) % uint32_t(k.many); }
+int markOf(const Known& k, uint32_t who) { return k.id[whichOf(k, who)]; }
 bool muzzle(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns) {
     const Known& k = kindOf(hull, look);
     if (!k.many) return false;
@@ -119,24 +128,32 @@ void Figures::usePack(app::View& v) {
     }
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
-        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}};
+        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"CarryBundle", "Prop_Bundle"}, {"CarryChild", "Prop_Child"}, {"SitWait.1", "Prop_Child"}, {"PullCart", "Prop_Handcart"},
+        {"PushCart", "Prop_Handcart"}, {"OldWalk", "Prop_Stick"}, {"OldStand", "Prop_Stick"}, {"Drove", "Prop_Stick"}, {"HmgSetMount", "Prop_Tripod"}, {"HmgSetGun", "Prop_Gun"}};
     table.prop.assign(p.clips.size(), -1);
     for (size_t c = 0; c < p.clips.size(); ++c) for (auto& h : kHeld) {
         const std::string n = p.text(p.clips[c].name), of = h.clip;
         if (n == of || (of.find('.') == std::string::npos && n.rfind(of + ".", 0) == 0)) { table.prop[c] = p.find(h.prop); break; }
     }
-    for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m));
+    for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m)); else if (!std::strncmp(p.text(p.models[m].name), "Household_", 10)) table.families.push_back(int(m));
+    for (int s = 0; s < 4; ++s) for (int d = 0; d < 10; ++d) table.digits[s][d] = p.find("Digit_" + std::to_string(s) + "_" + std::to_string(d));
+    table.plate = p.find("Plate_1"), table.pram = p.find("Prop_Pram");
+    table.mounted[0] = p.find("Prop_Tripod"), table.mounted[1] = p.find("Prop_Gun");
     packedMuzzle = muzzle;
     static std::map<uint32_t, std::vector<Post>> posts;
     posts.clear();
     crewPosts = [](Model m, uint16_t look) -> const std::vector<Post>& {
         auto [it, fresh] = posts.try_emplace(uint32_t(m) << 16 | look);
-        if (fresh) for (auto& q : postsOf(m, look)) if (!q.seat) it->second.push_back(q);
+        if (fresh) {
+            it->second = postsOf(m, look);
+            std::stable_sort(it->second.begin(), it->second.end(), [](auto& a, auto& b) { return std::atoi(a.name.c_str() + 5) < std::atoi(b.name.c_str() + 5); });      // crew_, seat_: five letters both
+        }
         return it->second;
     };
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
 }
 
+static uint32_t snorm(float v) { return uint32_t(uint16_t(int16_t(std::clamp(v, -1.0f, 1.0f) * 32767))); }
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& own = known(m);
     const Known& k = m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : kindOf(m, p.look);
@@ -144,8 +161,8 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const render::Pack& pack = pack_->pack();
     const uint32_t who = p.who ? p.who : f.tint, hash = hashOf(who);
     // Burnt out: a wreck of its own once the fire has done its work, if there is one.
-    const bool ruined = p.burnt && k.wreck >= 0 && (f.tint >> 24) > 150;
-    const int id = ruined ? k.wreck : markOf(k, who);
+    const bool ruined = p.burnt && k.wreck[whichOf(k, who)] >= 0 && (f.tint >> 24) > 150;
+    const int id = ruined ? k.wreck[whichOf(k, who)] : markOf(k, who);
     const auto& what = pack.models[size_t(id)];
     render::Models::Instance i{};
     i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale * pack.sizes[size_t(id)], i.model = uint32_t(id), i.roll = f.travel;
@@ -185,25 +202,71 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
             o->phase = phase;
             if (const double t = clock_ - o->since; o->was >= 0 && t >= 0 && t < kFade) i.pose2 = pack_->step(o->was, o->wasPhase), fade = float(1 - t / kFade);
         }
-        if (clip >= 0 && dist < 400 * f.scale) hands = table.prop[size_t(clip)];
+        if (clip >= 0 && dist < 400 * f.scale) hands = p.holds && table.mounted[p.holds - 1] >= 0 ? table.mounted[p.holds - 1] : table.prop[size_t(clip)];
+        if (hands >= 0 && table.pram >= 0 && hash >> 5 & 1 && !std::strncmp(pack.text(pack.clips[size_t(clip)].name), "PushCart", 8)) hands = table.pram;
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
+    if (const int ring = p.thrown && p.flung > 0 ? pack.part(id, "turret") : -1; ring >= 0) {
+        // The turret by itself: the same model, and nothing of it but the turret.
+        const auto& q = pack.parts[what.part + uint32_t(ring)];
+        const physics::Toss o = physics::tossOf(hash, p.flung, q.pivot[2]);
+        render::Models::Instance u = i;
+        u.lost = ~pack.under(id, ring), i.lost = pack.under(id, ring);
+        u.yaw += o.yaw, u.up = snorm(o.leanX) | snorm(o.leanY) << 16;
+        // The ring is where it is thrown to; the model's own middle hangs from there.
+        const float nz = std::sqrt(std::max(0.05f, 1 - o.leanX * o.leanX - o.leanY * o.leanY)), c = std::cos(u.yaw), s = std::sin(u.yaw);
+        float lx = -nz * s, ly = nz * c, lz = o.leanX * s - o.leanY * c;      // to the left: up x ahead
+        const float l = 1 / std::sqrt(lx * lx + ly * ly + lz * lz);
+        lx *= l, ly *= l, lz *= l;
+        const float ax = ly * nz - lz * o.leanY, ay = lz * o.leanX - lx * nz, az = lx * o.leanY - ly * o.leanX;
+        const float cw = std::cos(f.yaw), sw = std::sin(f.yaw), x0 = q.pivot[0] * cw - q.pivot[1] * sw, y0 = q.pivot[0] * sw + q.pivot[1] * cw;
+        u.at = {f.x + (x0 + o.x - ax * q.pivot[0] - lx * q.pivot[1] - o.leanX * q.pivot[2]) * f.scale, f.y + (y0 + o.y - ay * q.pivot[0] - ly * q.pivot[1] - o.leanY * q.pivot[2]) * f.scale, f.z + (o.up - az * q.pivot[0] - lz * q.pivot[1] - nz * q.pivot[2]) * f.scale};
+        pack_->add(u, dist);
+    }
     pack_->add(i, dist);
+    if (p.number && !p.burnt && !ruined && table.digits[0][0] >= 0) {
+        // Three figures wherever the model has a place for them: number_<letter>_<height in cm>_<style>, x out of the plate.
+        const float lx = float(int16_t(f.up & 0xffff)) / 32767, ly = float(int16_t(f.up >> 16)) / 32767;
+        for (uint32_t q = 0; q < what.places; ++q) {
+            const char* name = pack.text(pack.places[what.place + q].name);
+            int cm, style;
+            char letter;
+            if (std::sscanf(name, "number_%c_%d_%d", &letter, &cm, &style) != 3 || style < 0 || style > 3) continue;
+            float at[3], out[3];
+            const float turned = p.aims ? std::remainder(p.aim - f.yaw, 6.2831853f) : 0;
+            if (!pack.place(id, name, standing(turned, false), at, out)) continue;
+            const float c = std::cos(f.yaw), s = std::sin(f.yaw), high = float(cm) / 100, flat = std::max(1e-3f, std::hypot(out[0], out[1])), nx = out[0] / flat, ny = out[1] / flat;
+            render::Models::Instance n{};
+            n.yaw = f.yaw + std::atan2(ny, nx), n.scale = f.scale * high, n.tint = n.paint = 0x00808080;
+            // The plate leans back by as much as its outward direction points up.
+            const float back = -out[2], wx = (nx * c - ny * s) * back + lx, wy = (nx * s + ny * c) * back + ly;
+            n.up = uint32_t(uint16_t(int16_t(std::clamp(wx, -1.0f, 1.0f) * 32767))) | uint32_t(uint16_t(int16_t(std::clamp(wy, -1.0f, 1.0f) * 32767))) << 16;
+            const int figure[3] = {p.number / 100 % 10, p.number / 10 % 10, p.number % 10};
+            for (int k = style == 1 && table.plate >= 0 ? -1 : 0; k < 3; ++k) {
+                const float along = k < 0 ? 0 : (float(k) - 1) * 0.62f * high;      // from the left, as somebody reads who stands before it
+                const float x = at[0] - ny * along, y = at[1] + nx * along, side = x * c - y * s, front = x * s + y * c;
+                n.at = {f.x + (side + lx * at[2]) * f.scale, f.y + (front + ly * at[2]) * f.scale, f.z + (at[2] - lx * side - ly * front) * f.scale};
+                n.model = uint32_t(k < 0 ? table.plate : table.digits[style][figure[k]]);
+                pack_->add(n, dist);
+            }
+        }
+    }
     if (hands >= 0) {
         render::Models::Instance held = i;
         held.model = uint32_t(hands), held.tint = held.paint = 0x00808080;
         pack_->add(held, dist);
     }
-    if (!body && !table.loads.empty() && !p.burnt && dist < 900 * f.scale && hash % 5u) {
+    const bool family = !body && isFamilys(pack, id);
+    if (!body && (family || (!table.loads.empty() && hash % 5u)) && !p.burnt && dist < 900 * f.scale) {
         float at[3];
         if (pack.place(id, "load", {}, at, nullptr)) {      // leaned with the lorry, to first order
             const float c = std::cos(f.yaw), s = std::sin(f.yaw), side = at[0] * c - at[1] * s, along = at[0] * s + at[1] * c, nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
             render::Models::Instance l = i;
             l.at = {f.x + (side + nx * at[2]) * f.scale, f.y + (along + ny * at[2]) * f.scale, f.z + (at[2] - nx * side - ny * along) * f.scale};
-            l.model = uint32_t(table.loads[(hash >> 9) % table.loads.size()]), l.roll = 0, l.aim = 0, l.stow = 0, l.use = 0, l.tint = l.paint = 0x00808080;
+            l.model = uint32_t(family ? familys(who) : table.loads[(hash >> 9) % table.loads.size()]), l.roll = 0, l.aim = 0, l.stow = 0, l.use = 0, l.tint = l.paint = 0x00808080;
             pack_->add(l, dist);
         }
     }
@@ -233,12 +296,6 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     return true;
 }
 
-uint16_t actOf(const std::string& name) {
-    auto& n = actNames();
-    for (size_t k = 1; k < n.size(); ++k) if (n[k] == name) return uint16_t(k);
-    n.push_back(name);
-    return uint16_t(n.size() - 1);
-}
 Gait gaitOf(uint16_t a, bool horse) {
     const auto& m = act(a);
     for (size_t s = 0; s * 4 < m.size(); ++s) if (m[s * 4] >= 0 && (std::string(table.pack->text(table.pack->skeletons[s].name)) == "Horse") == horse) {
@@ -258,11 +315,48 @@ std::vector<Post> postsOf(Model m, uint16_t look) {
         for (uint32_t i = 0; i < of.places; ++i) {
             const auto& q = p.places[of.place + i];
             const std::string n = p.text(q.name), does = p.text(p.tasks[of.place + i]);
-            if (n.rfind(stem, 0) == 0) out.push_back({n, q.at[0], q.at[1], q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), stem[0] == 's'});
+            if (n.rfind(stem, 0) == 0) out.push_back({n, q.at[0], q.at[1], q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), stem[0] == 's', does.rfind("Load", 0) == 0});
         }
         std::sort(out.begin() + long(from), out.end(), [](auto& a, auto& b) { return a.name.size() != b.name.size() ? a.name.size() < b.name.size() : a.name < b.name; });
     }
     return out;
+}
+const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
+    static const std::vector<Post> none;
+    static std::map<int, std::vector<Post>> seats;
+    static const render::Pack* of = nullptr;
+    const Known& k = kindOf(m, look);
+    if (!k.many) return none;
+    if (of != table.pack) seats.clear(), of = table.pack;
+    const int id = markOf(k, who);
+    const render::Pack& p = *table.pack;
+    const int load = isFamilys(p, id) ? familys(who) : -1;
+    auto [it, fresh] = seats.try_emplace(id * 4096 + load + 1);
+    if (!fresh) return it->second;
+    auto add = [&](int model, float x, float y, float z) {
+        std::vector<Post> some;
+        const auto& o = p.models[size_t(model)];
+        for (uint32_t i = 0; i < o.places; ++i) {
+            const auto& q = p.places[o.place + i];
+            const std::string n = p.text(q.name), does = p.text(p.tasks[o.place + i]);
+            if (n.rfind("seat_", 0) == 0) some.push_back({n, x + q.at[0], y + q.at[1], z + q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), true});
+        }
+        std::sort(some.begin(), some.end(), [](auto& a, auto& b) { return a.name < b.name; });
+        return some;
+    };
+    it->second = add(id, 0, 0, 0);
+    if (float at[3]; load >= 0 && p.place(id, "load", {}, at, nullptr)) {      // the driver's, and then those on the load: where he does not sit it is full
+        if (it->second.size() > 1) it->second.resize(1);
+        const auto more = add(load, at[0], at[1], at[2]);
+        it->second.insert(it->second.end(), more.begin(), more.end());
+    }
+    return it->second;
+}
+float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
+float lengthOf(uint16_t look) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    return m.foot[3] - m.foot[0];
 }
 const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who) {
     if (const Known& k = kindOf(m, look); k.many) return chassisOf(*table.pack, markOf(k, who), towed(m));

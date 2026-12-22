@@ -19,6 +19,8 @@ int32_t railAt(const Battle& b, int32_t y) {
 }
 
 bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
+    const int day = opt.day * 24 * 60;
+    const auto at = [day](int h, int m = 0) { return day + h * 60 + m; };
     Field f(world, b, scene);
     f.cut(50.965, 18.905, 3, 3);                                // 24.6 by 24.6 km
     // The Coal Trunk Line runs north to south behind Mokra, on a bank two metres high; its cuttings stop vehicles too.
@@ -27,8 +29,8 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
     b.ground.prepare();
     const double viaLat = 50.9630, viaLon = 18.9320;
     const Side D = Side::Germany, P = Side::Poland;
-    b.tick = kStart, b.scene = "mokra";
-    b.weather.mist = 900, b.weather.clears = at(7, 30);         // assumed: mist was common over Poland that dawn, no source for Mokra
+    b.tick = day + kStart, b.begins = day, b.scene = "mokra";
+    b.weather.mist = 900, b.weather.clears = 7 * 60 + 30;         // assumed: mist was common over Poland that dawn, no source for Mokra
     b.weather.windX = 25, b.weather.windY = 5;
 
     // ---- 4th Panzer Division. Tanks by company, see src/sim/data.cpp ----
@@ -115,7 +117,7 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
     int skiba = f.unit("Skiba's group, 19th Uhlans", P, 51.004, 18.950, 8);
     f.stand(skiba, "uhlan squadron", "3/19 Uhlans", 51.003, 18.932, 680, 300), f.stand(skiba, "uhlan squadron", "1/19 Uhlans", 51.036, 18.922, 680, 600);
     f.plan(skiba, {f.task(at(5), Mission::Reserve, 51.003, 18.934, 1500), f.task(at(10, 30), Mission::Reserve, 50.996, 18.944, 800)});
-    Trigger ride{0, 0, 900, f.task(0, Mission::Attack, 50.987, 18.940, 50.996, 18.945, 700, 24 * 60)};
+    Trigger ride{0, 0, 900, f.task(0, Mission::Attack, 50.987, 18.940, 50.996, 18.945, 700, at(24))};
     f.place(50.986, 18.938, ride.x, ride.y);
     b.battalions[size_t(skiba)].triggers.push_back(ride);
     f.stand(u19, "cavalry machine-gun squadron", "MG/19 Uhlans", 50.998, 18.890, 680, 600), f.stand(u19, "cavalry anti-tank platoon", "AT/19 Uhlans", 50.993, 18.888, 680, 600);
@@ -159,7 +161,7 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
     int arm = f.unit("21st Armoured Group", P, 50.966, 18.952, 8);
     f.stand(arm, "tankette squadron", "Tankettes/21", 50.967, 18.950, 650, 0), f.stand(arm, "Polish armoured car squadron", "Cars/21", 50.965, 18.952, 650, 0);
     f.plan(arm, {f.task(at(5), Mission::Reserve, 50.966, 18.951, 800)});
-    Trigger charge{0, 0, 450, f.task(0, Mission::Attack, 50.964, 18.922, viaLat, viaLon + 0.003, 600, 24 * 60)};
+    Trigger charge{0, 0, 450, f.task(0, Mission::Attack, 50.964, 18.922, viaLat, viaLon + 0.003, 600, at(24))};
     f.place(viaLat, viaLon - 0.003, charge.x, charge.y);
     b.battalions[size_t(arm)].triggers.push_back(charge);
     if (opt.train) {                                            // left Rudniki, 25 km up the line, about nine
@@ -167,13 +169,13 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
         int32_t x, y;
         f.place(51.035, 18.941, x, y);
         int c = b.add("armoured train", "Smialy", tr, railAt(b, y), y, 750, 0);
-        b.companies[size_t(c)].wait = int16_t(at(9, 15) - kStart);
+        b.companies[size_t(c)].wait = int16_t(at(9, 15) - b.tick);
         f.plan(tr, {f.task(at(5), Mission::Support, 50.99, 18.938, 0)});
         // No. 52 came over from the neighbouring sector in the afternoon and covered it (same page); the hour is ours.
         tr = f.unit("Armoured train 52", P, 51.050, 18.941, 5);
         f.place(51.050, 18.941, x, y);
         c = b.add("armoured train", "Pilsudczyk", tr, railAt(b, y), y, 700, 0);
-        b.companies[size_t(c)].wait = int16_t(at(15) - kStart);
+        b.companies[size_t(c)].wait = int16_t(at(15) - b.tick);
         f.plan(tr, {f.task(at(5), Mission::Support, 50.99, 18.938, 0)});
     }
 
@@ -191,9 +193,15 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
         if (n == recce) p = {f.task(at(5, 30), Mission::Scout, 50.963, 18.885, 3500 )}, p[0].end = at(7, 30);
         else if (p.empty()) p = {Task{at(5), Mission::Reserve, b.battalions[size_t(n)].rallyX, b.battalions[size_t(n)].rallyY, 0, 0, 1000, 0}};
     }
-    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) if (n != u12 && n != u19 && n != skiba) b.battalions[size_t(n)].triggers.clear();
+    // Its staff in command: everybody where he stood in the morning, and nothing written beforehand. That the 12th moves up to the
+    // railway, that the 19th goes back at noon and that Skiba rides against the crossing it must find for itself, or not.
+    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) {
+        Battalion& u = b.battalions[size_t(n)];
+        u.triggers.clear();
+        if (u.plan.size() > 1) u.plan.resize(1);
+    }
     // Patrols of the night before found the positions, and the gunners marked them on their maps.
-    if (opt.scouting) for (auto& c : b.companies) if (c.side == P && c.type != typeByName("armoured train")) c.knownX = c.x, c.knownY = c.y, c.knownTick = kStart, c.knownAs = c.type;
+    if (opt.scouting) for (auto& c : b.companies) if (c.side == P && c.type != typeByName("armoured train")) c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = c.type;
     return true;
 }
 

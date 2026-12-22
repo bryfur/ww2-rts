@@ -3,6 +3,7 @@
 // and never changes it.
 #pragma once
 #include "app/game.hpp"
+#include "behind.hpp"
 #include "campaign/deploy.hpp"
 #include <atomic>
 #include <condition_variable>
@@ -20,6 +21,7 @@ public:
     void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights);
     // Says of a battle's companies who they are and what they wear, so that they look the same in it as before.
     void dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const;
+    void heard(const campaign::Campaign& c) { behind_.heard(c); }        // after every hour of the war, also when many pass at once
     void clear(Game& g);                                        // another war
     void stop();
     deploy::Chart& chart() { return *chart_; }
@@ -62,6 +64,7 @@ private:
     void minute(Show& s, int tick);                             // brings its battle up to this minute
     std::shared_ptr<Show> open(const campaign::Campaign& c, int unit, bool away);
     std::unique_ptr<deploy::Chart> chart_;
+    Behind behind_;                                             // after the chart, which it uses
     const battlefield::Layout* layout_ = nullptr;
     std::vector<std::shared_ptr<Show>> shows_;                  // the nearest first; the list under the lock
     std::vector<std::shared_ptr<Rail>> rails_;                  // under the lock

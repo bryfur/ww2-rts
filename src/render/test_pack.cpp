@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
             if (!q.open(tmp, error)) return true;
             std::vector<uint8_t> b;
             bool good = true;
-            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) b.resize(q.size(l)), good &= b.empty() || q.read(l, 0, b.data());
+            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) for (uint32_t k = 0; k < (l == Pack::Poses ? 1 : q.chunks.size()); ++k) b.resize(q.size(l)), good &= b.empty() || q.read(l, k, b.data());
             b.resize(q.pageBytes());
             for (uint32_t k = 0; k < q.pages; ++k) good &= q.read(Pack::Base, k, b.data()) && q.read(Pack::Surface, k, b.data());
             return !good;
@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
     }
     std::vector<uint16_t> index(p.size(Pack::Indices) / 2);
     std::vector<Pack::Vertex> vertex(p.size(Pack::Vertices) / sizeof(Pack::Vertex));
-    if (!p.read(Pack::Indices, 0, index.data()) || !p.read(Pack::Vertices, 0, vertex.data())) fail("meshes cannot be read");
+    if (!p.shapes(vertex.data(), index.data())) fail("meshes cannot be read");
     size_t triangles[4] = {};
     for (auto& m : p.models) {
         const std::string name = p.text(m.name);
@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
             for (uint32_t k = 0; k < q.vertices; ++k) if (vertex[size_t(q.vertex) + k].bone[0] >= bones || vertex[size_t(q.vertex) + k].bone[1] >= bones) { fail(name + ": a part or bone that is not there"); break; }
         }
         const float w = std::max(m.foot[3] - m.foot[0], m.foot[4] - m.foot[1]), h = m.foot[5] - m.foot[2];
-        if (!(w > 0.05f && w < 120 && h > 0.02f && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
+        if (!(w > 0.05f && w < (m.kind == Pack::Ship || m.kind == Pack::Big ? 300 : 120) && h > 0.02f && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
         float at[3], ahead[3], up[3];
         bool fires = false;                                     // limbers and nets are of the same class
         for (uint32_t k = 0; k < m.parts; ++k) fires |= p.parts[m.part + k].moves == Pack::Elevates || p.parts[m.part + k].moves == Pack::Barrel;

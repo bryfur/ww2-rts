@@ -96,11 +96,11 @@ int main() {
             units::Kit k;
             k.country = country = cell[1], k.name = cell[0], k.nation = cell[1] == "Germany" ? units::German : cell[1] == "Poland" ? units::Polish : units::Soviet, k.men = std::atoi(cell[4].c_str());
             static const std::pair<const char*, sim::Branch> branches[] = {{"Rifle", sim::Branch::Rifle}, {"Cavalry", sim::Branch::Cavalry}, {"MotorRifle", sim::Branch::MotorRifle}, {"MachineGun", sim::Branch::MachineGun}, {"AntiTank", sim::Branch::AntiTank},
-                {"Artillery", sim::Branch::Artillery}, {"AntiAir", sim::Branch::Artillery}, {"Tank", sim::Branch::Tank}, {"ArmouredCar", sim::Branch::ArmouredCar}, {"Tankette", sim::Branch::Tankette}, {"Engineer", sim::Branch::Engineer}};
+                {"Artillery", sim::Branch::Artillery}, {"AntiAir", sim::Branch::AntiAir}, {"Tank", sim::Branch::Tank}, {"ArmouredCar", sim::Branch::ArmouredCar}, {"Tankette", sim::Branch::Tankette}, {"Engineer", sim::Branch::Engineer}};
             bool known = false;
             for (auto& [n, b] : branches) if (cell[3] == n) k.branch = b, known = true;
             if (!known) fail(cell[0] + " is of an unknown branch, " + cell[3]);
-            k.march = k.branch == sim::Branch::MotorRifle ? 350 : k.branch == sim::Branch::Artillery ? 180 : 75;
+            k.march = k.branch == sim::Branch::MotorRifle || k.branch == sim::Branch::AntiAir ? 350 : k.branch == sim::Branch::Artillery ? 180 : 75;
             auto parts = [&](const std::string& s, std::vector<units::Kit::Part>& out) {
                 std::string part;
                 for (std::stringstream in(s); std::getline(in, part, ',');) if (const size_t c = part.rfind(':'); c != std::string::npos) out.push_back({part.substr(0, c), std::atoi(part.c_str() + c + 1), int(out.size())});
@@ -156,7 +156,7 @@ int main() {
         }
     };
     // Prisoners walk off, guards and mended vehicles come back; nobody is in two places, nobody jumps.
-    size_t led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0;
+    size_t led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
     int crews = 0, crewsDead = 0;
     std::vector<std::pair<int, float>> coming;
     int captured = 0;
@@ -188,6 +188,9 @@ int main() {
     };
     const int began = b.seconds();
     size_t lying = 0;
+    double behind = 0;
+    std::string whoBehind;
+    std::map<size_t, std::pair<int, units::Spot>> said;         // where each was said to be when the last beat ended
     size_t count = 0;
     while (b.seconds() < began + 14 * 3600) {
         sim::Battle before = b;
@@ -202,7 +205,7 @@ int main() {
             const units::Track& t = one.tracks[i];
             for (uint32_t q = one.volleys.back().first[i]; q < one.volleys.back().first[i + 1]; ++q) {
                 const units::Round &r = one.volleys.back().shots[q], &r2 = two.volleys.back().shots[q];
-                ++fired, tied += r.item >= 0;
+                ++fired, tied += r.item >= 0, held += r.s.chance > 1;
                 if (r.item != r2.item || r.s.tx != r2.s.tx || r.ox != r2.ox) fail(b.companies[i].name + " fires differently the second time");
                 if (!std::isfinite(r.s.x + r.ox + r.s.tx + r.aim + r.up)) fail(b.companies[i].name + " fires from nowhere");
                 if (r.item < 0) continue;
@@ -216,7 +219,7 @@ int main() {
         }
         plannedFire(one, b), partiesGo(one, b);
         // Whoever falls, falls in the beat in which the battle lost him, and is not lying there earlier.
-        for (; lying < one.fallen.size(); ++lying) if (const float t = one.fallen[lying].born * 60; t < float(before.seconds()) - 0.5f || t > float(b.seconds()) + 0.5f) fail("somebody falls at another time than the battle has it, minute " + std::to_string(b.tick));
+        for (; lying < one.fallen.size(); ++lying) if (const double t = one.fallen[lying].born * 60; t < before.seconds() - 0.5 || t > b.seconds() + 0.5) fail("somebody falls at another time than the battle has it, minute " + std::to_string(b.tick));
         lying = one.fallen.size();
         if (before.beat == 0) for (auto& q : b.bombed) {
             ++raids;
@@ -235,14 +238,14 @@ int main() {
             if (!is || was) continue;
             shown.insert(std::upper_bound(shown.begin(), shown.end(), f.hash), f.hash);
             const auto& c = b.companies[size_t(f.company)];
-            bool near = c.seen >= 600 && (f.born > float(before.seconds()) / 60 - 0.01f || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
+            bool near = c.seen >= 600 && (f.born > before.seconds() / 60.0 - 0.01 || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
             for (auto& q : b.companies) near |= q.side == other && !q.gone() && std::hypot(float(q.x) / 10 - f.x, float(q.y) / 10 - f.y) < 760;
             if (!near) {
                 float x, y, e = 1e9f;
                 one.lies(f, 1, x, y);
                 for (auto& q : b.companies) if (q.side == other && !q.gone()) e = std::min(e, std::hypot(float(q.x) / 10 - x, float(q.y) / 10 - y));
                 char more[160];
-                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", float(b.seconds()) / 60 - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
+                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", b.seconds() / 60.0 - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
                 fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick) + more);
             }
         }
@@ -291,11 +294,17 @@ int main() {
             // The company is said to be where its men or vehicles are.
             double mx = 0, my = 0, n = 0;
             for (size_t k = 0; k < p.size(); ++k) if (units::man(t.cast->items[k].model) || t.cast->items[k].role == units::Item::Fighting) mx += t.left_[k].x + t.left_[k].ox, my += t.left_[k].y + t.left_[k].oy, ++n;
-            const units::Spot m = one.middle(int(i), 1);
+            const units::Spot m = one.middle(int(i), 1), begins = one.middle(int(i), 0);
+            // And it does not wander off: those who deploy are on their way, nobody else is far from where the battle has him.
+            if (t.s[2].form != units::Column) if (const double off = std::hypot(m.x - t.s[2].mx, m.y - t.s[2].my); off > behind) behind = off, whoBehind = c.name + ", minute " + std::to_string(b.tick);
+            if (const auto was = said.find(i); was != said.end() && was->second.first == before.seconds() && std::hypot(was->second.second.x - begins.x, was->second.second.y - begins.y) > 12 && !(t.s[1].form == units::Column)) fail(c.name + " has a counter that jumps, minute " + std::to_string(b.tick));
+            said[i] = {b.seconds(), m};
             if (std::hypot(mx / n - m.x, my / n - m.y) > 110) fail(c.name + " is drawn " + std::to_string(int(std::hypot(mx / n - m.x, my / n - m.y))) + " m from where it is said to be, minute " + std::to_string(b.tick));
             last[i] = t.left_;
         }
     }
+    printf("off the road nobody is drawn more than %.0f m from where the battle has him (%s)\n", behind, whoBehind.c_str());
+    if (behind > 420) fail("a company that deploys stays behind");
     for (auto& f : one.fallen) dead += f.kind == units::Fallen::Man;
     if (int(dead) != lost - captured) fail(std::to_string(lost) + " men lost, " + std::to_string(captured) + " of them captured, " + std::to_string(dead) + " lie on the field");
     if (int(led) != captured) fail(std::to_string(captured) + " men captured, " + std::to_string(led) + " led away");
@@ -354,6 +363,19 @@ int main() {
             was = is;
         }
         if (led != 115 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of 115 led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
+    }
+    {   // Looks go by the day: every date is one, none runs backwards, and whoever has a look in one year has one in every other.
+        if (units::dayOf("1939-09-01") != units::kWarDay || units::dayOf("1940-05-10") != units::kWarDay + 252 || units::dayOf("1936-03-07") != 66 || units::dayOf("1940-03-01") - units::dayOf("1940-02-28") != 2) fail("the calendar of looks.tsv is wrong");
+        const auto& t = units::table();
+        std::vector<int> days{units::dayOf("1936-01-01"), units::dayOf("1936-07-01")};
+        days.insert(days.end(), t.days.begin(), t.days.end());
+        int dated = 0;
+        for (auto& l : t.lines) {
+            dated += l.from > -1000000 || l.until < 1000000;
+            if (l.from >= l.until) fail("a line of looks.tsv ends before it begins: " + l.part + ", " + l.model);
+            for (const int d : days) if (d >= days[0] && !units::lookOf(l.part, l.nation == "*" ? "" : l.nation, d)) { fail("looks.tsv has nothing for " + l.part + ", " + l.nation + ", on day " + std::to_string(d)); break; }
+        }
+        printf("looks.tsv: %zu lines, %d with dates\n", t.lines.size(), dated);
     }
     {   // A company nobody has located: whoever stands near one of its dead sees him, and nobody sees the others.
         sim::Battle was;
@@ -834,7 +856,7 @@ int main() {
         film([](double t) { const double d = 1000 * std::exp(1.6 * std::sin(t * 0.7)); return std::pair{std::min(10.0, std::max(3.0, d / 120)), d}; }, false);
         film([](double t) { return std::pair{std::exp(1.5 * (1 + std::sin(t * 0.9))), 700.0}; }, false);
     }
-    printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
+    printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them, %zu were not fired because everybody ran\n", planned, smoke, raids, captured, homewards, bailed, tied, fired, held);
     printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
     for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
     if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);

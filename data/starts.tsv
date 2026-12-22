@@ -1,0 +1,12 @@
+# The days on which this program can begin. The first is the one taken when nobody says otherwise.
+#
+# id      the day the files describe: YYYY-MM-DD
+# title   for the front page
+# hour    the first hour of it that is simulated
+# files   which file plays which part, as part=name, separated by spaces; "-": there is none. What is not named here is the file every start uses.
+#         In data/oob: units, types, later, changes, moves, troops, trooptypes, air, airmoves, positions, timeline, actions, rebuilt, mobilise (its rows name their start). In data/campaign: nations, plans, lines, cities, economy, wings, answers.
+#         For data/nation a folder named after the id holds what differs (src/nation/load.cpp).
+#
+# 1 September 1939: the first shots fell at a quarter to five, so the hour before is the first.
+id	title	hour	files
+1939-09-01	1 September 1939: the war	4	

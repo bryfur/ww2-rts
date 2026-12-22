@@ -34,7 +34,7 @@ void Campaign::muster() {
     // Each square of Germany belongs to the front of the nearest neighbour.
     front_.assign(g.size(), 255);
     std::deque<int> next;
-    for (int c : g.landCells) if (uint8_t h = g.home[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
+    for (int c : g.landCells) if (uint8_t h = law[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
     while (!next.empty()) {
         const int c = next.front();
         next.pop_front();
@@ -57,7 +57,7 @@ void Campaign::muster() {
         for (int c = 0; c < kShells; ++c) d.shells[c] += shells * kParts[c] / 1000;
         d.fuel += fuelLoad(t) / 2, d.dayShells += shells / kDays, d.dayFuel += fuelLoad(t) / 2 / kDays;
     }
-    for (auto& w : wings) if (w.nation == home.nation) {
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) {
         const int64_t day = w.planes * home.files->data->get("avgas_per_sortie");
         home.depot[frontOf(w.cell)].avgas += day * kDays, home.depot[frontOf(w.cell)].dayAvgas += day;
         home.countedPlanes[int(w.role)] += w.planes;
@@ -85,6 +85,14 @@ void Campaign::account() {
         auto& c = home.files->events[i];
         if (home.taken[i] || c.key.rfind("need.", 0) == 0 || c.key.rfind("region.", 0) == 0) continue;
         bool now = c.day <= e.today();
+        // What comes of a war comes with that war: a blockade as soon as it is declared, bombs on their day if it is still fought then.
+        if (!c.war.empty()) {
+            const bool at = [&] { for (size_t n = 0; n < nations.size(); ++n) if (nations[n].name == c.war) return enemies(home.nation, uint8_t(n)) && !nations[n].fallen; return false; }();
+            if (c.key.rfind("bomb.", 0) == 0) { if (now && !at) home.taken[i] = 1; now = now && at; }
+            else now = at;
+        }
+        if (c.key == "war") now = nations[home.nation].foes != 0;      // the reserve is called up when there is a war, or somebody has called it before
+        if (c.key == "war" && !e.peace()) now = false;
         if (!c.needs.empty()) {
             const int r = data.region(c.needs), since = home.since[size_t(r)];
             now = since >= 0 && e.held(r) >= 700 && e.today() - since >= c.day - first[size_t(r)];
@@ -131,7 +139,7 @@ void Campaign::account() {
     }
     e.furlough(away - home.onLeave), home.onLeave = away;
     int32_t squadrons[4] = {}, short_ = 0;
-    for (auto& w : wings) if (w.nation == home.nation) squadrons[int(w.role)] += w.planes, short_ += w.role == Role::Recon ? w.start - w.planes : 0;
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) squadrons[int(w.role)] += w.planes, short_ += w.role == Role::Recon ? w.start - w.planes : 0;
     // Tanks, guns, then aircraft by Role.
     int64_t have[6] = {}, gone[6] = {k.tanksLost - home.countedTanks, std::max(0, home.countedGuns - guns)};
     for (int r = 0; r < 4; ++r) gone[2 + r] = std::max(0, home.countedPlanes[r] - squadrons[r]);
@@ -224,14 +232,14 @@ void Campaign::account() {
         u.tanks = int16_t(u.tanks + newTanks), u.guns = int16_t(u.guns + newGuns);
         home.tanks -= newTanks * 1000, home.guns -= newGuns * 1000;
     }
-    for (auto& w : wings) if (w.nation == home.nation && w.planes < w.start) {
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation && w.planes < w.start) {
         int64_t& pool = home.planes[int(w.role)];
         const int n = int(std::min<int64_t>({pool / 1000, w.start - w.planes, w.start / 10 + 1}));
-        w.planes = int16_t(w.planes + n), pool -= n * 1000;
+        w.planes = int16_t(w.planes + n), w.ready = int16_t(w.ready + n), pool -= n * 1000;
     }
     home.countedGuns = 0;
     std::fill(std::begin(home.countedPlanes), std::end(home.countedPlanes), 0);
-    for (auto& w : wings) if (w.nation == home.nation) home.countedPlanes[int(w.role)] += w.planes;
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) home.countedPlanes[int(w.role)] += w.planes;
     // The steel conference of the quarter: who comes away with least of what he asked, and what that means.
     if (nation::quarterBegins(e.today())) {
         const nation::Conference c = nation::conference(e, e.policy);

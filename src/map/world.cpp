@@ -1,7 +1,7 @@
 #include "world.hpp"
+#include "calendar.hpp"
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cmath>
 #include <fstream>
 
@@ -94,7 +94,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -190,7 +190,6 @@ void World::openLandmarks(const std::string& path) {
 }
 
 void World::openAreas(const std::string& path, const std::string& table) {
-    asOf1939_ = owner;
     std::ifstream f(path, std::ios::binary), t(table);
     std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
     if (b.size() < 20 || std::memcmp(b.data(), "WW2AREA1", 8) || !t) return;
@@ -214,7 +213,7 @@ void World::openAreas(const std::string& path, const std::string& table) {
         const auto c = columns(l);
         if (l.empty() || l[0] == '#' || c.size() < 3) continue;
         if (c[0] == "area") {
-            for (size_t i = 2; i < c.size(); ++i) { int y = 0, m = 0, d = 0; std::sscanf(c[i].c_str(), "%d-%d-%d", &y, &m, &d); areaDays.push_back(int((std::chrono::sys_days(std::chrono::year(y) / m / d) - std::chrono::sys_days(std::chrono::year(1939) / 9 / 1)).count())); }
+            for (size_t i = 2; i < c.size(); ++i) { int y = 0, m = 0, d = 0; std::sscanf(c[i].c_str(), "%d-%d-%d", &y, &m, &d); areaDays.push_back(calendar::dayOf(y, m, d)); }
             continue;
         }
         Area a{c[1], {}};
@@ -240,7 +239,7 @@ void World::openAreas(const std::string& path, const std::string& table) {
         for (size_t i = 0; i < area_.size(); i += 7) if (const uint8_t a = area_[i]; a && a != 255 && areas[a].owners[0] == c.id) sx += double(i % side), sy += double(i / side), ++n;
         if (n > 0) c.x = float(kX0 + (sx / n + 0.5) * 1000), c.y = float(kY0 + (sy / n + 0.5) * 1000), c.reach = float(std::sqrt(n * 7) * 300);
     }
-    setOwners(ownersOn(0));
+    setOwners(ownersOn(calendar::dayOf(1939, 9, 1)));                // the day europe.vec describes
     ownerChanges_ = 0;
 }
 
@@ -254,7 +253,26 @@ void World::setOwners(const std::vector<uint8_t>& byArea) {
     if (areas.empty() || byArea.size() != areas.size()) return;
     { std::lock_guard lock(areaMutex_); holders_ = std::make_shared<const std::vector<uint8_t>>(byArea); }
     for (size_t i = 0; i < owner.size(); ++i) if (const uint8_t a = area_[i]; a && a != 255) owner[i] = byArea[a];
+    for (auto& e : earlier_) places[e.place].name = byArea[e.area] == areas[e.area].owners[0] ? e.then : e.now;
     ++ownerChanges_;
+}
+
+void World::openEarlier(const std::string& path) {
+    std::ifstream f(path);
+    std::vector<uint32_t> at(places.size());                    // they were sorted since
+    for (uint32_t i = 0; i < places.size(); ++i) at[places[i].row] = i;
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l.empty() || l[0] == '#' || c.size() < 3) continue;
+        const auto row = size_t(std::atoi(c[0].c_str())), i = row < at.size() ? size_t(at[row]) : places.size();
+        if (i >= places.size() || places[i].name != c[1]) { fprintf(stderr, "%s belongs to other vectors\n", path.c_str()); earlier_.clear(); return; }
+        if (const uint8_t a = areaAt(double(places[i].x), double(places[i].y)); a && a < areas.size()) earlier_.push_back({uint32_t(i), a, c[2], c[1]});
+    }
+}
+
+bool World::holdsLand(uint8_t country) const {
+    std::lock_guard lock(areaMutex_);
+    return !holders_ || std::find(holders_->begin() + 1, holders_->end(), country) != holders_->end();
 }
 
 uint8_t World::areaAt(double x, double y) const {
@@ -270,7 +288,10 @@ uint8_t World::region(double x, double y) const {
     for (int ring = 0; ring < 7 && !whose && ownerSide; ++ring) for (int j = -ring; j <= ring && !whose; ++j) for (int i = -ring; i <= ring && !whose; ++i) {
         if (std::max(std::abs(i), std::abs(j)) != ring) continue;
         const double u = (x - kX0) / 1000 + i, v = (y - kY0) / 1000 + j;
-        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) if (uint8_t o = asOf1939_[size_t(v) * ownerSide + size_t(u)]; o != 255) whose = o;
+        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) {
+            const size_t at = size_t(v) * ownerSide + size_t(u);          // as of 1 September 1939, whoever has it now: houses do not change hands
+            if (const uint8_t o = area_.empty() || !area_[at] || area_[at] == 255 ? owner[at] : areas[area_[at]].owners.back(); o != 255) whose = o;
+        }
     }
     float mean = -1e9f;                                         // height of the country around, only if asked for
     for (size_t k = 0; k < regions.size(); ++k) {
@@ -322,12 +343,18 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
     if (!net_.count || x < 0 || y < 0 || x >= (1 << level) || y >= (1 << level)) return none;
     uint64_t k = key(level, uint32_t(x), uint32_t(y));
     {
-        std::lock_guard lock(netMutex_);
-        if (auto it = netCache_.find(k); it != netCache_.end()) {
-            netOrder_.splice(netOrder_.begin(), netOrder_, it->second.second);
-            return it->second.first;
+        std::unique_lock lock(netMutex_);
+        for (;;) {
+            if (auto it = netCache_.find(k); it != netCache_.end()) {
+                netOrder_.splice(netOrder_.begin(), netOrder_, it->second.second);
+                return it->second.first;
+            }
+            if (std::find(netComing_.begin(), netComing_.end(), k) == netComing_.end()) break;
+            netCame_.wait(lock);                        // another thread has it in hand: neighbouring tiles ask for the same square at once, and one may be of megabytes
         }
+        netComing_.push_back(k);
     }
+    struct Done { const World& w; uint64_t k; ~Done() { { std::lock_guard l(w.netMutex_); std::erase(w.netComing_, k); } w.netCame_.notify_all(); } } done{*this, k};
     auto* e = std::lower_bound(net_.entries, net_.entries + net_.count, k, [](const NetEntry& a, uint64_t v) { return a.key < v; });
     if (e == net_.entries + net_.count || e->key != k) return none;
     thread_local std::vector<uint8_t> room;
@@ -455,6 +482,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
         Place p;
         p.x = r.get<float>(), p.y = r.get<float>(), p.people = r.get<uint32_t>();
         p.rank = r.get<uint8_t>(), p.capital = r.get<uint8_t>(), p.owner = r.get<uint8_t>(), p.name = r.str();
+        p.row = uint32_t(places.size());
         places.push_back(std::move(p));
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) {

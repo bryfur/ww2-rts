@@ -159,6 +159,18 @@ static void orders() {
         for (int k = 0; k < 45; ++k) b.step();
         check(b.companies[0].x < 33000 || std::abs(b.companies[0].y - 40000) > 10000, "who breaks runs from the enemy, not to him");
     }
+    // Two companies that lie 1,500 m apart behind a wood know of each other after some hours, and still cannot shoot.
+    int found = 0;
+    for (uint32_t without : {0u, uint32_t(Battle::Patrols)}) {
+        b = field();
+        for (int y = 0; y < 256; ++y) for (int x = 80; x < 90; ++x) b.ground.cover[size_t(y * 256 + x)] = Wood;
+        b.ground.prepare(), b.without = without;
+        b.add("German rifle company", "one", 0, 2000, 4000, 500, 0), b.add("Polish rifle company", "other", 1, 3500, 4000, 500, 0);
+        for (int k = 0; k < 360; ++k) b.step();
+        found += b.companies[1].knownTick >= 0 ? without ? 100 : 1 : 0;
+        check(b.companies[1].seen < 300 && b.companies[1].men == b.companies[1].start, "nobody shoots at what a patrol reported");
+    }
+    check(found == 1, "patrols find an enemy nobody can see, and only patrols do");
     // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
     for (Order o : {Order::Move, Order::Assault}) {
         b = field();
@@ -228,6 +240,46 @@ static void sky() {
     check(b.bombed.size() == 1 && std::hypot(b.bombed[0].x - 5000, b.bombed[0].y - 4000) < 500, "bombs fall near where they were sent");
     b.step();
     check(b.bombed.empty(), "and only once");
+}
+
+// Shelled ground is remembered, and nobody fights otherwise for it.
+static void shelled() {
+    Battle b = field();
+    paint(b, 6200, 6900, Buildings);
+    b.add("105 mm battery", "guns", 0, 1000, 4000, 700, 0), b.add("motorised rifle company", "eyes", 0, 5200, 4000, 600, 600), b.add("uhlan squadron", "men", 1, 6500, 4000, 600, 600);
+    b.fires.push_back({Side::Germany, b.tick, b.tick + 40, 6500, 4000});
+    b.strikes.push_back({Side::Germany, b.tick + 5, 6500, 4000, 20});
+    int heavy = 0, light = 0, loads = 0, drawn = 0, wrong = 0;
+    for (int k = 0; k < 60; ++k) {
+        b.step();
+        drawn += int(b.bursts.size());
+        for (const Burst& s : b.bursts) {
+            const auto t = std::find_if(b.torn.begin(), b.torn.end(), [&](const Torn& t_) { return t_.x == s.x && t_.y == s.y; });
+            wrong += t == b.torn.end() || s.number >= t->count[s.kind] || s.when / 60 != b.tick - 1 || std::hypot(float(s.x) * 64 + 32 - 6500, float(s.y) * 64 + 32 - 4000) > 2000;
+        }
+    }
+    bool lit = false, order = true;
+    for (size_t i = 0; i < b.torn.size(); ++i) {
+        const Torn& t = b.torn[i];
+        light += t.count[Torn::Light], heavy += t.count[Torn::Heavy], loads += t.count[Torn::Load], lit |= t.lit >= 0;
+        if (i) order &= b.torn[i - 1].y < t.y || (b.torn[i - 1].y == t.y && b.torn[i - 1].x < t.x);
+    }
+    check(heavy > 150 && heavy < 700 && !light && loads == 20, "a battery's shells and twenty loads of bombs are counted where they fell");
+    check(drawn == heavy + loads && !wrong && order, "each is shown once, in the cell that counts it");
+    check(lit, "bombed houses burn");
+    Battle c;
+    c.ground = b.ground;
+    check(c.load(b.save()) && c.hash() == b.hash() && c.torn.size() == b.torn.size(), "it is saved");
+    for (int k = 0; k < 30; ++k) b.step(), c.step();
+    check(c.hash() == b.hash(), "    and goes on being counted alike");
+    c.torn.clear();
+    check(c.hash() != b.hash() && c.hash(false) == b.hash(false), "without it everything else is the same");
+    for (int k = 0; k < 30; ++k) b.step(), c.step();
+    check(c.hash(false) == b.hash(false), "    and stays so: it has no effect");
+    check(b.believed(Side::Germany).torn.empty(), "a staff's map does not carry it");
+    std::vector<Torn> a{{1, 1, {65000, 3, 0}, -1}, {5, 1, {1, 0, 0}, 90}}, o{{0, 0, {1000, 2, 1}, 70}, {4, 0, {0, 0, 2}, 100}, {9, 9, {7, 0, 0}, -1}};
+    addTorn(a, o, 1, 1);
+    check(a.size() == 3 && a[0].count[0] == 65535 && a[0].count[1] == 5 && a[0].lit == 70 && a[1].lit == 90 && a[1].count[2] == 2 && a[2].x == 10, "lists add up, stop at the most a cell can count, and keep the first fire");
 }
 
 // A made-up brigade fight with everything in it.
@@ -496,6 +548,18 @@ static void staffs() {
     for (int k = 0; k < 60; ++k) b.step();
     check(b.companies[0].state == State::Left && b.companies[0].gone() && b.companies[0].men == men && b.companies[0].x == x, "who has left is neither lost nor in the way");
     h.plays = true;
+    // Nobody in the way: it marches, but not before the hour, and not where it expects an enemy whom nobody has looked for yet.
+    for (int kind = 0; kind < 3; ++kind) {
+        b = field(384);
+        for (int k = 0; k < 4; ++k) b.add("German rifle company", "r", 0, 1500, 5400 + 300 * k, 500, 0);
+        Headquarters q = h;
+        q.battalions = {0}, q.plays = false, q.start = b.tick + (kind == 1 ? 240 : 0), q.end = b.tick + 700, q.delay = 20;
+        if (kind == 2) { Guess g; g.x = 5000, g.y = 6000, g.type = typeByName("Polish rifle company"); q.guesses.push_back(g); }
+        b.headquarters.push_back(q);
+        for (int k = 0; k < 60; ++k) b.step();
+        const bool goes = std::any_of(b.events.begin(), b.events.end(), [](const Event& e) { return e.text.find("follows, nobody") != std::string::npos; });
+        check(goes == (kind == 0), kind == 0 ? "where nobody stands in the way it marches" : kind == 1 ? "but not before its hour" : "and not where it expects somebody");
+    }
     // A battalion the player holds is left alone.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);
@@ -506,7 +570,7 @@ static void staffs() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), saving(), staffs();
+    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), shelled(), saving(), staffs();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

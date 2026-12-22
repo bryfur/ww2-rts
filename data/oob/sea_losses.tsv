@@ -1,0 +1,503 @@
+month	side	group	what	ships	tons	source	confidence	note
+# Losses at sea month by month, September 1939 to December 1941: the measure for a war at sea, not a script. tons: gross register tons.
+# group cause and theatre: the same ships sorted twice; total: their sum. warships: destroyers and bigger ships, and submarines, counted from our own lists. strength: German submarines at the start of the month.
+# December 1941: the 213 ships of unknown cause are for the most part those lost to Japan.
+1939-09	British, Allied and neutral	cause	submarine	41	153879	roskill	high	
+1939-09	British, Allied and neutral	cause	mine	8	29537	roskill	high	
+1939-09	British, Allied and neutral	cause	warship	1	5051	roskill	high	
+1939-09	British, Allied and neutral	cause	unknown and other	3	6378	roskill	high	
+1939-09	British, Allied and neutral	theatre	North Atlantic	19	104829	roskill	high	
+1939-09	British, Allied and neutral	theatre	waters of the United Kingdom	33	84965	roskill	high	
+1939-09	British, Allied and neutral	theatre	South Atlantic	1	5051	roskill	high	
+1939-09	British, Allied and neutral	total		53	194845	roskill	high	
+1939-09	France	warships	minelaying cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-09	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-09	Poland	warships	cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-09	Poland	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-09	United Kingdom	warships	aircraft carrier	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-09	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-10	British, Allied and neutral	cause	submarine	27	134807	roskill	high	
+1939-10	British, Allied and neutral	cause	mine	11	29490	roskill	high	
+1939-10	British, Allied and neutral	cause	warship	8	32058	roskill	high	
+1939-10	British, Allied and neutral	theatre	North Atlantic	18	110619	roskill	high	
+1939-10	British, Allied and neutral	theatre	waters of the United Kingdom	24	63368	roskill	high	
+1939-10	British, Allied and neutral	theatre	South Atlantic	4	22368	roskill	high	
+1939-10	British, Allied and neutral	total		46	196355	roskill	high	
+1939-10	Germany	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-10	United Kingdom	warships	battleship	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-11	British, Allied and neutral	cause	submarine	21	51589	roskill	high	
+1939-11	British, Allied and neutral	cause	mine	27	120958	roskill	high	
+1939-11	British, Allied and neutral	cause	warship	2	1722	roskill	high	
+1939-11	British, Allied and neutral	theatre	North Atlantic	6	17895	roskill	high	
+1939-11	British, Allied and neutral	theatre	waters of the United Kingdom	43	155668	roskill	high	
+1939-11	British, Allied and neutral	theatre	Indian Ocean	1	706	roskill	high	
+1939-11	British, Allied and neutral	total		50	174269	roskill	high	
+1939-11	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-11	United Kingdom	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-12	British, Allied and neutral	cause	submarine	25	80881	roskill	high	
+1939-12	British, Allied and neutral	cause	aircraft	10	2949	roskill	high	
+1939-12	British, Allied and neutral	cause	mine	33	82712	roskill	high	
+1939-12	British, Allied and neutral	cause	warship	4	22506	roskill	high	
+1939-12	British, Allied and neutral	cause	unknown and other	1	875	roskill	high	
+1939-12	British, Allied and neutral	theatre	North Atlantic	4	15852	roskill	high	
+1939-12	British, Allied and neutral	theatre	waters of the United Kingdom	66	152107	roskill	high	
+1939-12	British, Allied and neutral	theatre	South Atlantic	3	21964	roskill	high	
+1939-12	British, Allied and neutral	total		73	189923	roskill	high	
+1939-12	Germany	warships	heavy cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-12	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-12	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-01	British, Allied and neutral	cause	submarine	40	111263	roskill	high	
+1940-01	British, Allied and neutral	cause	aircraft	11	23693	roskill	high	
+1940-01	British, Allied and neutral	cause	mine	21	77116	roskill	high	
+1940-01	British, Allied and neutral	cause	unknown and other	1	2434	roskill	high	
+1940-01	British, Allied and neutral	theatre	North Atlantic	9	35970	roskill	high	
+1940-01	British, Allied and neutral	theatre	waters of the United Kingdom	64	178536	roskill	high	
+1940-01	British, Allied and neutral	total		73	214506	roskill	high	
+1940-01	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-01	Soviet Union	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-01	United Kingdom	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-01	United Kingdom	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-02	British, Allied and neutral	cause	submarine	45	169566	roskill	high	
+1940-02	British, Allied and neutral	cause	aircraft	2	853	roskill	high	
+1940-02	British, Allied and neutral	cause	mine	15	54740	roskill	high	
+1940-02	British, Allied and neutral	cause	warship	1	1761	roskill	high	
+1940-02	British, Allied and neutral	theatre	North Atlantic	17	74759	roskill	high	
+1940-02	British, Allied and neutral	theatre	waters of the United Kingdom	46	152161	roskill	high	
+1940-02	British, Allied and neutral	total		63	226920	roskill	high	
+1940-02	Germany	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-02	Germany	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-02	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-03	British, Allied and neutral	cause	submarine	23	62781	roskill	high	
+1940-03	British, Allied and neutral	cause	aircraft	7	8694	roskill	high	
+1940-03	British, Allied and neutral	cause	mine	14	35501	roskill	high	
+1940-03	British, Allied and neutral	cause	unknown and other	1	33	roskill	high	
+1940-03	British, Allied and neutral	theatre	North Atlantic	2	11215	roskill	high	
+1940-03	British, Allied and neutral	theatre	waters of the United Kingdom	43	95794	roskill	high	
+1940-03	British, Allied and neutral	total		45	107009	roskill	high	
+1940-03	German	total	lost by capture or scuttling since the start of the war	58	300000	roskill	medium	To 5 April 1940. 82 ships of 480,000 tons came home through the blockade, 246 of about one million lay in neutral ports abroad
+1940-03	France	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-03	Germany	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	British, Allied and neutral	cause	submarine	7	32467	roskill	high	
+1940-04	British, Allied and neutral	cause	aircraft	7	13409	roskill	high	
+1940-04	British, Allied and neutral	cause	mine	11	19799	roskill	high	
+1940-04	British, Allied and neutral	cause	merchant raider	1	5207	roskill	high	
+1940-04	British, Allied and neutral	cause	motor torpedo boat	1	151	roskill	high	
+1940-04	British, Allied and neutral	cause	unknown and other	31	87185	roskill	high	
+1940-04	British, Allied and neutral	theatre	North Atlantic	4	24570	roskill	high	
+1940-04	British, Allied and neutral	theatre	waters of the United Kingdom	54	133648	roskill	high	
+1940-04	British, Allied and neutral	total		58	158218	roskill	high	
+1940-04	France	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	Germany	warships	heavy cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	Germany	warships	light cruiser	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	Germany	warships	destroyer	10		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	Germany	warships	submarine	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	Norway	warships	coastal defence ship	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	Norway	warships	destroyer	6		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	United Kingdom	warships	destroyer	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-04	United Kingdom	warships	submarine	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	British, Allied and neutral	cause	submarine	13	55580	roskill	high	
+1940-05	British, Allied and neutral	cause	aircraft	48	158348	roskill	high	
+1940-05	British, Allied and neutral	cause	mine	20	47716	roskill	high	
+1940-05	British, Allied and neutral	cause	merchant raider	1	6199	roskill	high	
+1940-05	British, Allied and neutral	cause	motor torpedo boat	1	694	roskill	high	
+1940-05	British, Allied and neutral	cause	unknown and other	18	19924	roskill	high	
+1940-05	British, Allied and neutral	theatre	North Atlantic	9	49087	roskill	high	
+1940-05	British, Allied and neutral	theatre	waters of the United Kingdom	90	230607	roskill	high	
+1940-05	British, Allied and neutral	theatre	South Atlantic	1	6199	roskill	high	
+1940-05	British, Allied and neutral	theatre	Mediterranean	1	2568	roskill	high	
+1940-05	British, Allied and neutral	total		101	288461	roskill	high	
+1940-05	France	warships	destroyer	7		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	France	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	Germany	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	Netherlands	warships	coastal defence ship	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	Netherlands	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	Norway	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	Poland	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	United Kingdom	warships	heavy cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	United Kingdom	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	United Kingdom	warships	destroyer	7		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-05	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	British, Allied and neutral	cause	submarine	58	284113	roskill	high	
+1940-06	British, Allied and neutral	cause	aircraft	22	105193	roskill	high	
+1940-06	British, Allied and neutral	cause	mine	22	86076	roskill	high	
+1940-06	British, Allied and neutral	cause	warship	2	25506	roskill	high	
+1940-06	British, Allied and neutral	cause	merchant raider	4	29225	roskill	high	
+1940-06	British, Allied and neutral	cause	motor torpedo boat	3	6856	roskill	high	
+1940-06	British, Allied and neutral	cause	unknown and other	29	48527	roskill	high	
+1940-06	Italian	cause	aircraft	1	440	roskill	high	
+1940-06	Italian	cause	mine	8	8956	roskill	high	
+1940-06	Italian	cause	unknown and other	8	14025	roskill	high	
+1940-06	British, Allied and neutral	theatre	North Atlantic	53	296529	roskill	high	
+1940-06	British, Allied and neutral	theatre	waters of the United Kingdom	77	208924	roskill	high	
+1940-06	British, Allied and neutral	theatre	Mediterranean	6	45402	roskill	high	
+1940-06	British, Allied and neutral	theatre	Indian Ocean	2	15445	roskill	high	
+1940-06	British, Allied and neutral	theatre	Pacific	2	19196	roskill	high	
+1940-06	British, Allied and neutral	total		140	585496	roskill	high	
+1940-06	Italian	total		17	23421	roskill	high	Italian Admiralty; all seas, without German and captured ships
+1940-06	France	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	France	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	Italy	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	Italy	warships	submarine	10		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	Netherlands	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	Poland	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	United Kingdom	warships	aircraft carrier	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	United Kingdom	warships	destroyer	7		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-06	United Kingdom	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-07	British, Allied and neutral	cause	submarine	38	195825	roskill	high	
+1940-07	British, Allied and neutral	cause	aircraft	33	70193	roskill	high	
+1940-07	British, Allied and neutral	cause	mine	14	35598	roskill	high	
+1940-07	British, Allied and neutral	cause	merchant raider	11	67494	roskill	high	
+1940-07	British, Allied and neutral	cause	motor torpedo boat	6	13302	roskill	high	
+1940-07	British, Allied and neutral	cause	unknown and other	3	4501	roskill	high	
+1940-07	Italian	cause	warship	2	520	roskill	high	
+1940-07	Italian	cause	aircraft	3	11459	roskill	high	
+1940-07	Italian	cause	mine	1	3864	roskill	high	
+1940-07	Italian	cause	unknown and other	2	486	roskill	high	
+1940-07	British, Allied and neutral	theatre	North Atlantic	28	141474	roskill	high	
+1940-07	British, Allied and neutral	theatre	waters of the United Kingdom	67	192331	roskill	high	
+1940-07	British, Allied and neutral	theatre	South Atlantic	6	31269	roskill	high	
+1940-07	British, Allied and neutral	theatre	Mediterranean	2	6564	roskill	high	
+1940-07	British, Allied and neutral	theatre	Indian Ocean	2	15275	roskill	high	
+1940-07	British, Allied and neutral	total		105	386913	roskill	high	
+1940-07	Italian	total		8	16329	roskill	high	Italian Admiralty; all seas, without German and captured ships
+1940-07	France	warships	battleship	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-07	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-07	Italy	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-07	Italy	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-07	United Kingdom	warships	destroyer	7		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-07	United Kingdom	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-08	British, Allied and neutral	cause	submarine	56	267618	roskill	high	
+1940-08	British, Allied and neutral	cause	aircraft	15	53283	roskill	high	
+1940-08	British, Allied and neutral	cause	mine	5	11433	roskill	high	
+1940-08	British, Allied and neutral	cause	merchant raider	11	61767	roskill	high	
+1940-08	British, Allied and neutral	cause	motor torpedo boat	2	1583	roskill	high	
+1940-08	British, Allied and neutral	cause	unknown and other	3	1545	roskill	high	
+1940-08	Italian	cause	submarine	1	1968	roskill	high	
+1940-08	Italian	cause	aircraft	2	4798	roskill	high	
+1940-08	Italian	cause	mine	1	3298	roskill	high	The book prints 2,298 tons: a misprint by its own sums
+1940-08	Italian	cause	unknown and other	2	65	roskill	high	
+1940-08	British, Allied and neutral	theatre	North Atlantic	39	190048	roskill	high	
+1940-08	British, Allied and neutral	theatre	waters of the United Kingdom	45	162956	roskill	high	
+1940-08	British, Allied and neutral	theatre	Mediterranean	1	1044	roskill	high	
+1940-08	British, Allied and neutral	theatre	Indian Ocean	5	31001	roskill	high	
+1940-08	British, Allied and neutral	theatre	Pacific	2	12180	roskill	high	
+1940-08	British, Allied and neutral	total		92	397229	roskill	high	
+1940-08	Italian	total		6	10129	roskill	high	
+1940-08	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-08	Greece	warships	cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-08	Italy	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-08	Latvia	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-08	United Kingdom	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-08	United Kingdom	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-09	British, Allied and neutral	cause	submarine	59	295335	roskill	high	
+1940-09	British, Allied and neutral	cause	aircraft	15	56328	roskill	high	
+1940-09	British, Allied and neutral	cause	mine	7	8269	roskill	high	
+1940-09	British, Allied and neutral	cause	merchant raider	8	65386	roskill	high	
+1940-09	British, Allied and neutral	cause	motor torpedo boat	7	14951	roskill	high	
+1940-09	British, Allied and neutral	cause	unknown and other	4	8352	roskill	high	
+1940-09	Italian	cause	submarine	3	10706	roskill	high	
+1940-09	Italian	cause	aircraft	4	10431	roskill	high	
+1940-09	Italian	cause	mine	1	568	roskill	high	
+1940-09	British, Allied and neutral	theatre	North Atlantic	52	254553	roskill	high	
+1940-09	British, Allied and neutral	theatre	waters of the United Kingdom	39	131150	roskill	high	
+1940-09	British, Allied and neutral	theatre	South Atlantic	1	17801	roskill	high	
+1940-09	British, Allied and neutral	theatre	Mediterranean	2	5708	roskill	high	
+1940-09	British, Allied and neutral	theatre	Indian Ocean	6	39409	roskill	high	
+1940-09	British, Allied and neutral	total		100	448621	roskill	high	
+1940-09	Italian	total		8	21705	roskill	high	Italian Admiralty; all seas, without German and captured ships
+1940-09	Estonia	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-09	France	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-09	Italy	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-09	Italy	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-09	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-10	British, Allied and neutral	cause	submarine	63	352407	roskill	high	
+1940-10	British, Allied and neutral	cause	aircraft	6	8752	roskill	high	
+1940-10	British, Allied and neutral	cause	mine	24	32548	roskill	high	
+1940-10	British, Allied and neutral	cause	merchant raider	4	30539	roskill	high	
+1940-10	British, Allied and neutral	cause	motor torpedo boat	1	1595	roskill	high	
+1940-10	British, Allied and neutral	cause	unknown and other	5	17144	roskill	high	
+1940-10	Italian	cause	submarine	2	7758	roskill	high	
+1940-10	Italian	cause	mine	3	10030	roskill	high	
+1940-10	Italian	cause	unknown and other	3	2380	roskill	high	
+1940-10	British, Allied and neutral	theatre	North Atlantic	56	286644	roskill	high	
+1940-10	British, Allied and neutral	theatre	waters of the United Kingdom	43	131620	roskill	high	
+1940-10	British, Allied and neutral	theatre	Mediterranean	1	2897	roskill	high	
+1940-10	British, Allied and neutral	theatre	Indian Ocean	2	14621	roskill	high	
+1940-10	British, Allied and neutral	theatre	Pacific	1	7203	roskill	high	
+1940-10	British, Allied and neutral	total		103	442985	roskill	high	
+1940-10	Italian	total		8	20168	roskill	high	Italian Admiralty; all seas, without German and captured ships
+1940-10	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-10	Italy	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-10	Italy	warships	submarine	6		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-10	Sweden	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-10	United Kingdom	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-10	United Kingdom	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-11	British, Allied and neutral	cause	submarine	32	146613	roskill	high	
+1940-11	British, Allied and neutral	cause	aircraft	18	66438	roskill	high	
+1940-11	British, Allied and neutral	cause	mine	24	46762	roskill	high	
+1940-11	British, Allied and neutral	cause	warship	11	48748	roskill	high	
+1940-11	British, Allied and neutral	cause	merchant raider	9	74923	roskill	high	
+1940-11	British, Allied and neutral	cause	unknown and other	3	2231	roskill	high	
+1940-11	Italian	cause	warship	4	16938	roskill	high	
+1940-11	Italian	cause	aircraft	1	57	roskill	high	
+1940-11	Italian	cause	unknown and other	1	93	roskill	high	
+1940-11	British, Allied and neutral	theatre	North Atlantic	38	201341	roskill	high	
+1940-11	British, Allied and neutral	theatre	waters of the United Kingdom	48	92713	roskill	high	
+1940-11	British, Allied and neutral	theatre	Indian Ocean	7	57665	roskill	high	
+1940-11	British, Allied and neutral	theatre	Pacific	4	33996	roskill	high	
+1940-11	British, Allied and neutral	total		97	385715	roskill	high	
+1940-11	Italian	total		6	17088	roskill	high	Italian Admiralty; all seas, without German and captured ships
+1940-11	France	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-11	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-11	Netherlands	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-11	Soviet Union	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-11	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-12	British, Allied and neutral	cause	submarine	37	212590	roskill	high	
+1940-12	British, Allied and neutral	cause	aircraft	8	14890	roskill	high	
+1940-12	British, Allied and neutral	cause	mine	24	54331	roskill	high	
+1940-12	British, Allied and neutral	cause	warship	3	20971	roskill	high	
+1940-12	British, Allied and neutral	cause	merchant raider	5	25904	roskill	high	
+1940-12	British, Allied and neutral	cause	motor torpedo boat	2	8853	roskill	high	
+1940-12	British, Allied and neutral	cause	unknown and other	3	12029	roskill	high	
+1940-12	Italian	cause	warship	4	1416	roskill	high	
+1940-12	Italian	cause	submarine	4	24112	roskill	high	
+1940-12	Italian	cause	aircraft	4	8854	roskill	high	
+1940-12	Italian	cause	mine	2	6803	roskill	high	
+1940-12	Italian	cause	unknown and other	7	16015	roskill	high	
+1940-12	British, Allied and neutral	theatre	North Atlantic	42	239304	roskill	high	
+1940-12	British, Allied and neutral	theatre	waters of the United Kingdom	34	83308	roskill	high	
+1940-12	British, Allied and neutral	theatre	Pacific	6	26956	roskill	high	
+1940-12	British, Allied and neutral	total		82	349568	roskill	high	
+1940-12	Italian	total		21	57200	roskill	high	Italian Admiralty; all seas, without German and captured ships
+1940-12	France	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-12	Italy	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-12	United Kingdom	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1940-12	United Kingdom	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-01	British, Allied and neutral	cause	submarine	21	126782	roskill	high	
+1941-01	British, Allied and neutral	cause	aircraft	20	78597	roskill	high	
+1941-01	British, Allied and neutral	cause	mine	10	17107	roskill	high	
+1941-01	British, Allied and neutral	cause	warship	3	18738	roskill	high	
+1941-01	British, Allied and neutral	cause	merchant raider	20	78484	roskill	high	
+1941-01	British, Allied and neutral	cause	unknown and other	2	532	roskill	high	
+1941-01	British, Allied and neutral	theatre	North Atlantic	42	214382	roskill	high	
+1941-01	British, Allied and neutral	theatre	waters of the United Kingdom	15	36975	roskill	high	
+1941-01	British, Allied and neutral	theatre	South Atlantic	17	58585	roskill	high	
+1941-01	British, Allied and neutral	theatre	Indian Ocean	2	10298	roskill	high	
+1941-01	British, Allied and neutral	total		76	320240	roskill	high	
+1941-01	Italy	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-01	United Kingdom	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-01	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-02	British, Allied and neutral	cause	submarine	39	196783	roskill	high	
+1941-02	British, Allied and neutral	cause	aircraft	27	89305	roskill	high	
+1941-02	British, Allied and neutral	cause	mine	10	16507	roskill	high	
+1941-02	British, Allied and neutral	cause	warship	17	79086	roskill	high	
+1941-02	British, Allied and neutral	cause	merchant raider	1	7031	roskill	high	
+1941-02	British, Allied and neutral	cause	motor torpedo boat	3	2979	roskill	high	
+1941-02	British, Allied and neutral	cause	unknown and other	5	11702	roskill	high	
+1941-02	British, Allied and neutral	theatre	North Atlantic	69	317378	roskill	high	
+1941-02	British, Allied and neutral	theatre	waters of the United Kingdom	26	51381	roskill	high	
+1941-02	British, Allied and neutral	theatre	Mediterranean	2	8343	roskill	high	
+1941-02	British, Allied and neutral	theatre	Indian Ocean	5	26291	roskill	high	
+1941-02	British, Allied and neutral	total		102	403393	roskill	high	
+1941-02	Italy	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-02	Italy	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-02	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-02	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	British, Allied and neutral	cause	submarine	41	243020	roskill	high	
+1941-03	British, Allied and neutral	cause	aircraft	41	113314	roskill	high	
+1941-03	British, Allied and neutral	cause	mine	19	23585	roskill	high	
+1941-03	British, Allied and neutral	cause	warship	17	89838	roskill	high	
+1941-03	British, Allied and neutral	cause	merchant raider	4	28707	roskill	high	
+1941-03	British, Allied and neutral	cause	motor torpedo boat	9	20361	roskill	high	
+1941-03	British, Allied and neutral	cause	unknown and other	8	10881	roskill	high	
+1941-03	British, Allied and neutral	theatre	North Atlantic	63	364689	roskill	high	
+1941-03	British, Allied and neutral	theatre	waters of the United Kingdom	73	152862	roskill	high	
+1941-03	British, Allied and neutral	theatre	Mediterranean	2	11868	roskill	high	
+1941-03	British, Allied and neutral	theatre	Pacific	1	287	roskill	high	
+1941-03	British, Allied and neutral	total		139	529706	roskill	high	
+1941-03	Germany	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	Italy	warships	heavy cruiser	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	Italy	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	Italy	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	United Kingdom	warships	heavy cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	United Kingdom	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-03	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	British, Allied and neutral	cause	submarine	43	249375	roskill	high	
+1941-04	British, Allied and neutral	cause	aircraft	116	323454	roskill	high	
+1941-04	British, Allied and neutral	cause	mine	6	24888	roskill	high	
+1941-04	British, Allied and neutral	cause	merchant raider	6	43640	roskill	high	
+1941-04	British, Allied and neutral	cause	motor torpedo boat	3	4299	roskill	high	
+1941-04	British, Allied and neutral	cause	unknown and other	21	42245	roskill	high	
+1941-04	British, Allied and neutral	theatre	North Atlantic	45	260451	roskill	high	
+1941-04	British, Allied and neutral	theatre	waters of the United Kingdom	40	99031	roskill	high	
+1941-04	British, Allied and neutral	theatre	South Atlantic	3	21807	roskill	high	
+1941-04	British, Allied and neutral	theatre	Mediterranean	105	292518	roskill	high	
+1941-04	British, Allied and neutral	theatre	Indian Ocean	2	14094	roskill	high	
+1941-04	British, Allied and neutral	total		195	687901	roskill	high	
+1941-04	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	Greece	warships	battleship	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	Greece	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	Italy	warships	destroyer	8		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	United Kingdom	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	Yugoslavia	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-04	Yugoslavia	warships	destroyer	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	British, Allied and neutral	cause	submarine	58	325492	roskill	high	
+1941-05	British, Allied and neutral	cause	aircraft	65	146302	roskill	high	
+1941-05	British, Allied and neutral	cause	mine	9	23194	roskill	high	
+1941-05	British, Allied and neutral	cause	merchant raider	3	15002	roskill	high	
+1941-05	British, Allied and neutral	cause	unknown and other	4	1052	roskill	high	
+1941-05	British, Allied and neutral	theatre	North Atlantic	58	324550	roskill	high	
+1941-05	British, Allied and neutral	theatre	waters of the United Kingdom	59	100655	roskill	high	The book prints 99 ships: a misprint by its own sums
+1941-05	British, Allied and neutral	theatre	South Atlantic	2	11339	roskill	high	
+1941-05	British, Allied and neutral	theatre	Mediterranean	19	70835	roskill	high	
+1941-05	British, Allied and neutral	theatre	Indian Ocean	1	3663	roskill	high	
+1941-05	British, Allied and neutral	total		139	511042	roskill	high	
+1941-05	Germany	warships	battleship	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	Germany	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	Greece	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	Italy	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	United Kingdom	warships	battlecruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	United Kingdom	warships	light cruiser	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	United Kingdom	warships	destroyer	7		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-05	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	British, Allied and neutral	cause	submarine	61	310143	roskill	high	
+1941-06	British, Allied and neutral	cause	aircraft	25	61414	roskill	high	
+1941-06	British, Allied and neutral	cause	mine	10	15326	roskill	high	
+1941-06	British, Allied and neutral	cause	merchant raider	4	17759	roskill	high	
+1941-06	British, Allied and neutral	cause	unknown and other	9	27383	roskill	high	
+1941-06	British, Allied and neutral	theatre	North Atlantic	68	318740	roskill	high	
+1941-06	British, Allied and neutral	theatre	waters of the United Kingdom	34	86381	roskill	high	
+1941-06	British, Allied and neutral	theatre	South Atlantic	2	10134	roskill	high	
+1941-06	British, Allied and neutral	theatre	Mediterranean	3	9145	roskill	high	
+1941-06	British, Allied and neutral	theatre	Indian Ocean	2	7625	roskill	high	
+1941-06	British, Allied and neutral	total		109	432025	roskill	high	
+1941-06	France	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	France	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	Germany	warships	submarine	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	Italy	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	Soviet Union	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	Soviet Union	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	United Kingdom	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-06	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-07	British, Allied and neutral	cause	submarine	22	94209	roskill	high	
+1941-07	British, Allied and neutral	cause	aircraft	11	9275	roskill	high	
+1941-07	British, Allied and neutral	cause	mine	7	8583	roskill	high	
+1941-07	British, Allied and neutral	cause	merchant raider	1	5792	roskill	high	
+1941-07	British, Allied and neutral	cause	unknown and other	2	3116	roskill	high	
+1941-07	British, Allied and neutral	theatre	North Atlantic	23	97813	roskill	high	
+1941-07	British, Allied and neutral	theatre	waters of the United Kingdom	18	15265	roskill	high	
+1941-07	British, Allied and neutral	theatre	Mediterranean	2	7897	roskill	high	
+1941-07	British, Allied and neutral	total		43	120975	roskill	high	
+1941-07	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-07	Italy	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-07	Soviet Union	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-07	United Kingdom	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-07	United Kingdom	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-08	British, Allied and neutral	cause	submarine	23	80310	roskill	high	
+1941-08	British, Allied and neutral	cause	aircraft	9	23862	roskill	high	
+1941-08	British, Allied and neutral	cause	mine	3	1400	roskill	high	
+1941-08	British, Allied and neutral	cause	merchant raider	3	21378	roskill	high	
+1941-08	British, Allied and neutral	cause	motor torpedo boat	2	3519	roskill	high	
+1941-08	British, Allied and neutral	cause	unknown and other	1	230	roskill	high	
+1941-08	British, Allied and neutral	theatre	North Atlantic	25	83661	roskill	high	
+1941-08	British, Allied and neutral	theatre	waters of the United Kingdom	11	19791	roskill	high	
+1941-08	British, Allied and neutral	theatre	Mediterranean	2	5869	roskill	high	
+1941-08	British, Allied and neutral	theatre	Pacific	3	21378	roskill	high	
+1941-08	British, Allied and neutral	total		41	130699	roskill	high	
+1941-08	Germany	warships	submarine	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-08	Italy	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-08	Soviet Union	warships	destroyer	7		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-08	Soviet Union	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-08	United Kingdom	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-08	United Kingdom	warships	submarine	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	British, Allied and neutral	cause	submarine	53	202820	roskill	high	
+1941-09	British, Allied and neutral	cause	aircraft	12	40812	roskill	high	
+1941-09	British, Allied and neutral	cause	mine	9	14948	roskill	high	
+1941-09	British, Allied and neutral	cause	warship	1	7500	roskill	high	
+1941-09	British, Allied and neutral	cause	merchant raider	2	8734	roskill	high	
+1941-09	British, Allied and neutral	cause	motor torpedo boat	3	6676	roskill	high	
+1941-09	British, Allied and neutral	cause	unknown and other	4	4452	roskill	high	
+1941-09	British, Allied and neutral	theatre	North Atlantic	51	184546	roskill	high	
+1941-09	British, Allied and neutral	theatre	waters of the United Kingdom	23	54779	roskill	high	The book prints 13 ships: a misprint by its own sums
+1941-09	British, Allied and neutral	theatre	South Atlantic	2	15526	roskill	high	
+1941-09	British, Allied and neutral	theatre	Mediterranean	4	15951	roskill	high	
+1941-09	British, Allied and neutral	theatre	Indian Ocean	3	10347	roskill	high	
+1941-09	British, Allied and neutral	theatre	Pacific	1	4793	roskill	high	
+1941-09	British, Allied and neutral	total		84	285942	roskill	high	
+1941-09	Finland	warships	coastal defence ship	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	Italy	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	Soviet Union	warships	battleship	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	Soviet Union	warships	destroyer	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	Sweden	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-09	United Kingdom	warships	escort carrier	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-10	British, Allied and neutral	cause	submarine	32	156554	roskill	high	
+1941-10	British, Allied and neutral	cause	aircraft	10	35222	roskill	high	
+1941-10	British, Allied and neutral	cause	mine	4	19737	roskill	high	
+1941-10	British, Allied and neutral	cause	motor torpedo boat	2	3305	roskill	high	
+1941-10	British, Allied and neutral	cause	unknown and other	3	3471	roskill	high	
+1941-10	British, Allied and neutral	theatre	North Atlantic	32	154593	roskill	high	
+1941-10	British, Allied and neutral	theatre	waters of the United Kingdom	12	35996	roskill	high	
+1941-10	British, Allied and neutral	theatre	South Atlantic	1	5297	roskill	high	
+1941-10	British, Allied and neutral	theatre	Mediterranean	6	22403	roskill	high	
+1941-10	British, Allied and neutral	total		51	218289	roskill	high	
+1941-10	Germany	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-10	Italy	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-10	Romania	warships	seaplane carrier	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-10	Soviet Union	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-10	United Kingdom	warships	minelaying cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-10	United Kingdom	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	British, Allied and neutral	cause	submarine	13	62196	roskill	high	
+1941-11	British, Allied and neutral	cause	aircraft	10	23015	roskill	high	
+1941-11	British, Allied and neutral	cause	mine	5	1714	roskill	high	
+1941-11	British, Allied and neutral	cause	motor torpedo boat	7	17715	roskill	high	
+1941-11	British, Allied and neutral	theatre	North Atlantic	10	50215	roskill	high	
+1941-11	British, Allied and neutral	theatre	waters of the United Kingdom	20	30332	roskill	high	
+1941-11	British, Allied and neutral	theatre	South Atlantic	1	4953	roskill	high	
+1941-11	British, Allied and neutral	theatre	Mediterranean	4	19140	roskill	high	
+1941-11	British, Allied and neutral	total		35	104640	roskill	high	
+1941-11	Germany	warships	submarine	5		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	Italy	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	Soviet Union	warships	light cruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	Soviet Union	warships	destroyer	3		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	Soviet Union	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	United Kingdom	warships	battleship	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	United Kingdom	warships	aircraft carrier	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	United Kingdom	warships	light cruiser	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-11	United Kingdom	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	British, Allied and neutral	cause	submarine	26	124070	roskill	high	
+1941-12	British, Allied and neutral	cause	aircraft	25	72850	roskill	high	
+1941-12	British, Allied and neutral	cause	mine	19	63853	roskill	high	
+1941-12	British, Allied and neutral	cause	warship	2	6661	roskill	high	
+1941-12	British, Allied and neutral	cause	unknown and other	213	316272	roskill	high	
+1941-12	British, Allied and neutral	theatre	North Atlantic	10	50682	roskill	high	
+1941-12	British, Allied and neutral	theatre	waters of the United Kingdom	19	56845	roskill	high	
+1941-12	British, Allied and neutral	theatre	South Atlantic	1	6275	roskill	high	
+1941-12	British, Allied and neutral	theatre	Mediterranean	9	37394	roskill	high	
+1941-12	British, Allied and neutral	theatre	Indian Ocean	5	837	roskill	high	
+1941-12	British, Allied and neutral	theatre	Pacific	241	431673	roskill	high	
+1941-12	British, Allied and neutral	total		285	583706	roskill	high	
+1941-12	Germany	warships	submarine	10		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	Italy	warships	light cruiser	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	Italy	warships	destroyer	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	Italy	warships	submarine	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	Netherlands	warships	submarine	4		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	United Kingdom	warships	battleship	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	United Kingdom	warships	battlecruiser	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	United Kingdom	warships	escort carrier	1		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	United Kingdom	warships	light cruiser	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	United Kingdom	warships	destroyer	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1941-12	United Kingdom	warships	submarine	2		ours	medium	Counted from the column lost of ships.tsv and submarines.tsv
+1939-09	Germany	strength	submarines	57		roskill	high	49 ready for operations, 8 in training and trials, 7 commissioned in the quarter before
+1940-01	Germany	strength	submarines	56		roskill	high	32 ready for operations, 24 in training and trials, 4 commissioned in the quarter before
+1940-04	Germany	strength	submarines	52		roskill	high	46 ready for operations, 6 in training and trials, 9 commissioned in the quarter before
+1940-07	Germany	strength	submarines	51		roskill	high	28 ready for operations, 23 in training and trials, 15 commissioned in the quarter before
+1940-10	Germany	strength	submarines	64		roskill	high	27 ready for operations, 37 in training and trials, 22 commissioned in the quarter before
+1941-01	Germany	strength	submarines	89		roskill	high	22 ready for operations, 67 in training and trials, 30 commissioned in the quarter before
+1941-04	Germany	strength	submarines	113		roskill	high	32 ready for operations, 81 in training and trials, 47 commissioned in the quarter before
+1941-07	Germany	strength	submarines	158		roskill	high	65 ready for operations, 93 in training and trials, 53 commissioned in the quarter before
+1941-10	Germany	strength	submarines	198		roskill	high	80 ready for operations, 118 in training and trials, 69 commissioned in the quarter before
+1942-01	Germany	strength	submarines	249		roskill	high	91 ready for operations, 158 in training and trials, 49 commissioned in the quarter before

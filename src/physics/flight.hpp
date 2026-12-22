@@ -33,5 +33,8 @@ Point pointOf(sound::Arm a, float metres, float u);
 // from where it struck, `ahead` along its old way, `side` to the left of it. False when it is over.
 struct Bounce { float ahead, side, up; };
 bool bounceOf(uint32_t hash, float since, Bounce& out);
+// A turret that its own ammunition lifts off its ring: metres from there, `up` over the ground, how it has turned and how it leans.
+struct Toss { float x, y, up, yaw, leanX, leanY; };
+Toss tossOf(uint32_t hash, float since, float ring);            // ring: how high it sat
 bool glances(sound::Arm a, float metres, uint32_t hash);        // off the ground
 }  // namespace physics

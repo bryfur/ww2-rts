@@ -25,6 +25,9 @@ void main() {
         vec3 lift = normalize(mix(vec3(0, 0, 1), up, 0.35));
         p += (right * c.x * 0.8 + lift * (c.y + 0.9)) * s.size;
         pull = s.size * 0.7;
+    } else if (s.kind == 6u) {                  // a flame: it stands on its foot
+        p += (right * c.x * 0.62 + normalize(mix(vec3(0, 0, 1), up, 0.25)) * (c.y + 0.92)) * s.size;
+        pull = s.size * 0.5;
     } else if (s.kind == 5u) {                  // a patch of ground
         p += vec3(c * s.size, 0.0), pull = 0.6;
     } else {

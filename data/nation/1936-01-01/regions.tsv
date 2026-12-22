@@ -1,0 +1,17 @@
+# Where the plants are, as in ../regions.tsv: thousandths of the old Reich's plants, so the first eight rows add up to 1000. Austria, the Sudeten lands and the Czech lands are there to be held, if it comes to that; their shares, and those of the conquests of the war, are larger here because the plants of 1936 they are measured by were fewer.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	source	note
+ruhr	Ruhr and Aachen	535	68	645	440	160	330	61	151	239	1000	1000		0	USSBS_EFF	Hard coal 136.7 of 269 Mt
+saar	Saar	50	0	113	0	0	0	0	0	16	1000	1000		0	USSBS_EFF	14.5 Mt in 1938/39; behind the front and partly cleared until June 1940
+rhine	Rhineland and south-west	55	114	48	110	139	180	256	60	163	1000	1000		0	ours	
+middle	Central Germany and Berlin	214	379	116	400	183	470	444	488	330	1000	1000		0	USSBS_EFF	Brown coal
+north	North coast	0	342	26	0	374	0	30	171	141	1000	1000		0	ours	
+south	Bavaria	35	97	18	20	112	20	179	85	78	1000	1000		0	ours	
+silesia	Upper and Lower Silesia	111	0	34	30	32	0	30	45	33	1000	1000		0	USSBS_EFF	32 Mt
+bohemia	Bohemia and Moravia	70	0	41	0	57	0	0	0	50	0	0	Czechoslovakia	0	LONG_STEEL	Protectorate since March 1939
+kattowitz	Polish Upper Silesia	252	0	31	0	28	0	0	0	17	0	0	Poland	0	USSBS_EFF	Upper Silesia rose from 26.9 to 86.4 Mt once it was taken
+galicia	Galicia	0	0	0	0	49	0	0	0	0	0	0	Poland	0	ours	Oil wells: 0.4 Mt a year
+luxemburg	Luxemburg and Lorraine	29	2244	256	0	28	0	0	0	25	0	0	Luxemburg and France	0	LONG_STEEL	Split of 7.4 Mt of steel made outside the old Reich in 1941, and of 5.96 Mt of ore
+belgium	Belgium and northern France	0	1233	194	0	42	0	222	0	42	0	0	Belgium and France	1000	LONG_STEEL	3.9 Mt of steel in 1941; its coal stayed there
+krivoirog	Krivoi Rog and the Dnieper	0	267	15	0	0	0	0	0	0	0	0	the Soviet Union	0	LONG_STEEL	Ore from the Soviet Union: 0.2 to 0.5 Mt of iron
+austria	Austria	4	278	29	0	35	0	69	26	64	0	0	Austria, annexed	0	ours	Ore of the Erzberg, steel of Donawitz; shares ours
+sudeten	Sudeten lands	47	0	3	0	0	0	0	26	23	0	0	Czechoslovakia, by the Munich agreement	0	ours	Brown coal, textiles, glass; shares ours

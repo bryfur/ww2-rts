@@ -1,6 +1,8 @@
 # The campaign: the war above the battlefield
 
-`src/campaign/` runs every division in Europe from 1 September 1939, an hour at a time, on squares of 8 km.
+`src/campaign/` runs every division in Europe from the first hour of a start (`data/starts.tsv`; the usual one is 1 September 1939, 04:00), an hour at a time, on squares of 8 km.
+Hours, days and minutes are those of the one calendar, `src/calendar.hpp`: 0 is 1 January 1936, also in battles, saves, the economy and the weather. `Campaign::since()` counts from the first day, `warAge()` from
+the first war; no rule may name an hour. `out/same` tells whether two builds make the same war.
 
 | File | Holds |
 |---|---|
@@ -25,7 +27,7 @@
 | `posts.cpp` | What each division did hour by hour, as far back as deploy needs it |
 | `layer/stage.cpp` | The divisions near the camera, company by company, for the units layer |
 | `fights.hpp` | The war fought by companies: all battles at once |
-| `deploy.hpp`, `posts.cpp` | Where the companies of a division are (area ground) |
+| `rear.hpp`, `rear.cpp`, `layer/behind.cpp` | Life behind the front: who is on the roads there |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
 
@@ -40,6 +42,7 @@
     out/campaign --companies --log --days 8 --threads 4    # every fight as a battle: a line for each day and each battle
     out/campaign --why 5                # what every staff weighed and every division does on that day at noon
     out/test_fights                     # the books of the war by companies, on the real map; WW2_WEEK=1 looks at a whole week
+    out/test_rear --at 19.46:51.77:5:10 # who is on the roads round a place, on a day and at an hour
     out/campaign --mokra                # Mokra as a sector of the war, and what follows from it
     out/test_campaign                   # the rules, on an invented land; no map needed
     out/ww2 --no-battle --advance 10515 --shot a.png:20.5:51.8:1000000       # 8 September at noon
@@ -105,8 +108,8 @@ fell, which weapons are gone and what the depots of each front lack, and gets ba
   divisions of 1939 become the 6th to 9th Panzer Divisions from October. One destroyed is struck off, and its men are lost to the economy.
 - *A worn division* can be sent to rest (`rest()`): by a railway of ours, 50 km from the enemy. It comes back after weeks, full, built after the pattern of the day, and less experienced.
 - *Railway troops* set how fast lines are repaired.
-- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. Trade and bombing still
-  follow the calendar.
+- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. A blockade begins with the war it belongs to, and bombs
+  fall on their day in history only while that war is fought (`war` in the same file). The rest of trade follows the calendar.
 - *The diary* says each quarter how the steel was divided and who comes away worst, and each month that the record of what was done behind the fronts is on the page Report.
 
 Until the player signs a plan of his own on the sheet (key E), history's decisions are taken day by day. `out/campaign --log` ends with the
@@ -169,6 +172,27 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
 **Not good enough yet, so it is off:** see below.
 
 `raise()`, `settle()` and `joinMokra()` still make and book single battles; `--sectors` and `--mokra` use them.
+
+## Behind the front
+
+`rear.cpp` reads the war once an hour and changes nothing in it. What it finds is shown as one more stand within 11 km of the camera
+(`Stand::kLife`). `WW2_STANDS=1` lists it.
+
+- **Supply:** each division's columns run from the railhead that feeds it, along the squares `supply.cpp` has reckoned with, and back
+  empty. Five kilograms a man for a quiet day, and whatever shells and fuel it lacks. Horses up to 60 km, lorries from 25 km on.
+  Loads, daily marches, needs and distances: US War Department, TM-E 30-451, *Handbook on German Military Forces*, 1945, chapter VI
+  (ibiblio.org/hyperwar/Germany/HB/HB-6.html). A division in the line is fed from a station behind it, not from one beside it.
+- **Wounded and prisoners:** wounded follow a division's losses of the last hours, half of those who can be moved on foot. Whoever lays
+  down his arms goes to the victor's railhead for a day, in groups of a hundred with six guards. Proportions and sizes are ours.
+- **Refugees:** people of an invaded country leave the belt in front of the enemy by the roads that lead away, more of them the
+  nearer he is. Behind his front some go home. Sources for Poland speak of hundreds of thousands in September 1939 (A. Pyżewska, IPN,
+  1 September 2022; US Holocaust Memorial Museum, *German Invasion of Poland: Jewish Refugees, 1939*), on farm carts, by car while there was petrol, on foot
+  with bundles and a cow, under fire from German aircraft (P. Bukalska, *Polskie drogi*, Tygodnik Powszechny and IPN, 6 September 2009). For
+  France six to ten million (J. Jackson, *The Fall of France*, 2001, as quoted by Wikipedia). How many leave each square in a day is ours, set to come to such totals.
+- **From the air:** where the enemy's aircraft attack traffic, people leave the road and lie down for some minutes. Nobody is
+  hit in the picture, nothing is counted, and no order or goal of the player has to do with it.
+
+Not there yet: the crowds do not slow the armies down, who in truth stood in the same jams; people do not go back when their country has laid down its arms; by rail nobody flees.
 
 ## Saving
 

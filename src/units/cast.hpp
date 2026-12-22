@@ -2,6 +2,7 @@
 // The simulation knows a company as one point with counts; the rest is worked out here from its type.
 // How many trucks, horses and motorcycles there are, and every distance, is invented to look right.
 #pragma once
+#include "looks.hpp"
 #include "models.hpp"
 #include "sim/sim.hpp"
 #include <string>
@@ -25,6 +26,8 @@ struct Item {
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit
     uint16_t look = 0;                                          // looks.hpp: its model from Blender, if that has a name of its own; `model` stands in for it and says how it behaves
+    uint16_t walks = 0, waits = 0, hides = 0;                   // packed.hpp: movements of his own on the way, at a halt, and under aircraft; 0: those of a soldier
+    int8_t place = -1;                                          // the how manieth seat of its host, if the host's model says where these are
     uint8_t seat = kClips;                                      // how he sits in a column, if he rides; else kClips
     Spot at[kForms] = {};                                       // from the company or the host; in a column x runs along the way
 };
@@ -36,6 +39,7 @@ struct Cast {
     float column = 0;                                           // length
     bool service = false;                                       // staff, supply, workshops: not there to fight
     bool unarmed = false;                                       // wounded, prisoners, refugees
+    bool escort = false;                                        // guards beside prisoners
     bool nameless = false;                                      // nobody's troops: no counter
     int men = 0;                                                // at full strength, those inside vehicles too
     std::vector<std::string> arms;                              // by weapon group, if it is dressed as something the battle does not know; else empty
@@ -51,6 +55,7 @@ struct Kit {
     std::string name;
     Nation nation = German;
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
+    int day = kWarDay;                                          // of the calendar, for looks
     std::string country;                                        // as the map calls it, for looks; empty: by nation
     sim::Branch branch = sim::Branch::Rifle;
     int men = 0, march = 75;                                    // metres a minute

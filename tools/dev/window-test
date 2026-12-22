@@ -3,10 +3,12 @@
 # Run through tools/dev/run. Leaves pictures in shots/. Fails if validation says anything.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 N=$((1000 + RANDOM % 9000))                           # others may be testing on this machine too
-export DISPLAY=:$N SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/out}
+export DISPLAY=:$N SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/$(cat tools/dev/map)}
+[ -n "$WW2_MODELS" ] || { [ -f out/assets/models.pack ] && export WW2_MODELS=$PWD/out/assets/models.pack; }      # with the simple shapes alone, half of the drawing goes untested
+[ -f "${WW2_MODELS:-$WW2_DATA/models.pack}" ] || echo "NOTE: no models.pack: the models were not tested"
 Xvfb :$N -screen 0 960x540x24 > /dev/null 2>&1 & X=$!
 sleep 1
-out/ww2 --windowed --validate --samples 1 --trace --seconds 24 > /tmp/w.log 2>&1 & G=$!
+${WW2_BIN:-out/ww2} --windowed --validate --samples 1 --trace --seconds 24 > /tmp/w.log 2>&1 & G=$!
 sleep 4
 W=$(xdotool search --name '^ww2$' | tail -1)
 xdotool windowsize "$W" 900 500; sleep 0.5; xdotool windowmove "$W" 0 0; sleep 1      # resize: the swapchain is rebuilt

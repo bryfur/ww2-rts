@@ -49,7 +49,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     if (u.state == State::Mobilising) return no(Answer::Mobilising);
     if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     if (types[size_t(u.type)].kind == Type::Fortress && cell != u.cell) return no(Answer::Fortress);
-    if (uint8_t o = owner[size_t(cell)]; !friends(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
+    if (uint8_t o = owner[size_t(cell)]; !passes(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
     r.arrives = std::max<int>(1, nations[u.nation].planHours);
     if (u.nextTarget >= 0 && u.nextMission == m && ground->apart(u.nextTarget, cell) <= 2) r.arrives = std::min<int>(r.arrives, u.nextIn);       // a small change to what is already on the wire
     if (cell != u.cell) {
@@ -122,7 +122,7 @@ Reply Campaign::consider(int h, const Directive& d) const {
     if (d.objective >= 0) all.push_back(d.objective);
     for (int32_t c : all) {
         if (c < 0 || size_t(c) >= ground->size() || !ground->land[size_t(c)]) return no(Answer::Water);
-        if (uint8_t o = owner[size_t(c)]; !friends(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
+        if (uint8_t o = owner[size_t(c)]; !passes(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
     }
     r.arrives = std::max(1, nations[q.nation].planHours / 2);   // to its staff; as long again from there to the divisions
     if (d.objective >= 0 && d.stance == Stance::Attack && war(q.nation)) {
@@ -179,7 +179,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
     if (!r) return r;
     for (auto& a : o.arrows) if (a.to >= 0) {
         if (size_t(a.to) >= ground->size() || !ground->land[size_t(a.to)]) return r.answer = Answer::Water, r;
-        if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !enemies(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
+        if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !against(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
         if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
     }
     Hq& q = hqs[size_t(h)];
@@ -188,7 +188,14 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
 }
 
 std::vector<Hq::Option> Campaign::weigh(int h) const {
-    if (h < 0 || size_t(h) >= hqs.size() || !war(hqs[size_t(h)].nation)) return {};
+    if (h < 0 || size_t(h) >= hqs.size()) return {};
+    const uint8_t n = hqs[size_t(h)].nation;
+    if (!war(n)) {                                              // on the eve of an attack staffs plan for the morning: as if it had begun
+        if (n >= eve_.size() || !eve_[n]) return {};
+        Campaign next = *this;
+        for (int k = 0; k < 24 && !next.war(n) && next.eve_[n]; ++k) next.step();
+        return next.war(n) ? next.weigh(h) : std::vector<Hq::Option>{};
+    }
     Force f = gather(h);
     return f.units.empty() ? std::vector<Hq::Option>{} : options(h, f);
 }

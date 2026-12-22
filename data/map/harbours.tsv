@@ -1,0 +1,369 @@
+# Harbours: what stands along the water. Written by tools/assets/build/harbour_table.py; models: tools/assets/build/harbour.py, laid along x with the water towards -y.
+# kind line: pieces of `model` one after another along `points`, the land on the left hand; the points are the water's edge for Quay and QuayTimber, the middle for Jetty, Mole, Breakwater and Warehouse.
+# kind single: one `model`, its middle at the point. kind berth: for a ship alongside, the point on the quay's edge at her middle, `model` says on which side of her the quay is; `quay left` with the bow along `turn`; at a buoy the ship's middle.
+# turn: degrees counter-clockwise from the x axis of the map's own projection (not from true east: at Hamburg they differ by 8 degrees), of the model's x axis or the ship's bow. length: longest ship; depth: water, metres. year: when it was built; empty: there on 1 January 1936.
+kind	harbour	model	points	turn	length	depth	year	source
+line	Neufahrwasser	Quay_1	18.676174 54.396686;18.677533 54.397461;18.679049 54.399253;18.679490 54.400407;18.678593 54.402216;18.677113 54.402936;18.673328 54.403298;18.665042 54.404656;18.663846 54.404819;18.661962 54.406518;18.660558 54.407788					drawn along the water of ESA WorldCover: harbour canal, left bank
+line	Neufahrwasser	Quay_1	18.659596 54.407515;18.656999 54.406427;18.653674 54.405576;18.652345 54.405732					drawn along the water of ESA WorldCover: harbour basin, south side
+line	Neufahrwasser	Quay_1	18.652348 54.406047;18.654967 54.406722;18.658089 54.407797;18.659662 54.409045					drawn along the water of ESA WorldCover: harbour basin, north side
+line	Neufahrwasser	Quay_2	18.662186 54.409913;18.663453 54.409660;18.667484 54.408928					drawn along the water of ESA WorldCover: ammunition basin of the Westerplatte
+line	Neufahrwasser	Quay_2	18.667612 54.408349;18.663915 54.408475					drawn along the water of ESA WorldCover: ammunition basin of the Westerplatte
+line	Neufahrwasser	QuayTimber_1	18.663815 54.407141;18.665827 54.405856;18.669521 54.405285;18.674947 54.404572;18.678750 54.404029;18.679997 54.403574;18.681973 54.402024					drawn along the water of ESA WorldCover: canal, bank of the Westerplatte
+line	Neufahrwasser	Mole_1	18.659198 54.416435;18.660171 54.414918;18.661484 54.412416					drawn along the water of ESA WorldCover: east mole
+line	Neufahrwasser	Mole_1	18.660360 54.409078;18.658999 54.410681					place guessed: west mole
+line	Neufahrwasser	Quay_1	18.646149 54.366324;18.644886 54.367864;18.643580 54.369028;18.643402 54.371573;18.642500 54.373750;18.641862 54.375103					drawn along the water of ESA WorldCover: shipyards at the Dead Vistula
+line	Neufahrwasser	Quay_1	18.673414 54.382797;18.672619 54.384032;18.671057 54.387570;18.670265 54.388907					drawn along the water of ESA WorldCover: Kaiserhafen, west side
+single	Neufahrwasser	Lighthouse_1	18.659958 54.407231	0.0			1894	place guessed: by the harbour canal
+single	Neufahrwasser	MoleHead_1	18.659035 54.416703	90.0				drawn along the water of ESA WorldCover
+single	Neufahrwasser	MoleLight_2	18.659035 54.416703	0.0				drawn along the water of ESA WorldCover
+single	Neufahrwasser	MoleHead_1	18.658915 54.410905	90.0				place guessed
+single	Neufahrwasser	MoleLight_1	18.658915 54.410905	0.0				place guessed
+single	Neufahrwasser	CraneHammer_1	18.643005 54.370018	-90.0				place guessed: Schichau yard
+single	Neufahrwasser	Slip_1	18.642371 54.372932	180.0				place guessed: Schichau yard
+single	Neufahrwasser	Slip_1	18.642384 54.372528	180.0				place guessed: Schichau yard
+single	Neufahrwasser	FloatingDock_1	18.645165 54.369817	92.0				place guessed: Danziger Werft
+single	Neufahrwasser	Buoy_1	18.656836 54.418027	0.0				place guessed
+single	Neufahrwasser	Buoy_2	18.660517 54.418517	0.0				place guessed
+single	Neufahrwasser	CraneQuay_1	18.675961 54.403001	169.6				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.673682 54.403219	169.6				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.671441 54.403561	163.3				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.669217 54.403925	163.3				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.666994 54.404289	163.3				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.664771 54.404647	165.8				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.663052 54.405452	121.8				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.655591 54.406989	29.5				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.656917 54.407446	29.5				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.658160 54.407930	52.6				number and place ours
+single	Neufahrwasser	CraneQuay_1	18.659072 54.408653	52.6				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.672553 54.403183	163.3				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.671219 54.403401	163.3				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.669885 54.403620	163.3				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.668550 54.403838	163.3				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.667216 54.404057	163.3				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.659267 54.407090	-145.4				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.658142 54.406618	-145.4				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.655360 54.407129	29.5				number and place ours
+single	Neufahrwasser	HarbourShed_1	18.656554 54.407540	29.5				number and place ours
+berth	Neufahrwasser	quay left	18.672139 54.403493	163.3	170	9		opposite the Westerplatte, where Schleswig-Holstein lay from 25 August 1939; the exact place on the quay is a guess; drawn along the water of ESA WorldCover, length and depth ours
+berth	Neufahrwasser	quay left	18.667333 54.404281	163.3	150	8		drawn along the water of ESA WorldCover, length and depth ours
+berth	Neufahrwasser	quay left	18.656406 54.406275	-157.4	110	7		drawn along the water of ESA WorldCover, length and depth ours
+berth	Neufahrwasser	quay left	18.655344 54.406852	29.5	110	7		drawn along the water of ESA WorldCover, length and depth ours
+line	Gdynia	Quay_2	18.551153 54.517502;18.559620 54.518147;18.559878 54.518977;18.550313 54.519548					drawn along the water of ESA WorldCover: south mole
+line	Gdynia	Quay_2	18.550320 54.519430;18.550020 54.521640;18.553545 54.521808					drawn along the water of ESA WorldCover
+line	Gdynia	Quay_2	18.553694 54.521905;18.559613 54.522333;18.559751 54.524122;18.549841 54.523653;18.549661 54.524993;18.548653 54.524899;18.548093 54.526369					drawn along the water of ESA WorldCover: second mole and the basin behind it
+line	Gdynia	Quay_2	18.548373 54.526356;18.559805 54.527212;18.559559 54.529388;18.548865 54.528775;18.548451 54.529971;18.548355 54.532125					drawn along the water of ESA WorldCover: fishing harbour and coal basin
+line	Gdynia	Quay_2	18.548320 54.532125;18.555623 54.532720;18.556105 54.533682;18.548186 54.533441					drawn along the water of ESA WorldCover: coal mole and the marine station
+line	Gdynia	Quay_2	18.548006 54.534060;18.544439 54.533590;18.539821 54.532147;18.538560 54.531466;18.532657 54.529253;18.529606 54.528287;18.526126 54.528795					drawn along the water of ESA WorldCover: inner harbour, first basin, south side
+line	Gdynia	Quay_2	18.525928 54.529304;18.532609 54.531814;18.537891 54.533664;18.538118 54.534168;18.535164 54.535176;18.534401 54.535253;18.529293 54.533293;18.524810 54.531622;18.521291 54.531580					drawn along the water of ESA WorldCover: first and second basin, the mole between them
+line	Gdynia	Quay_2	18.521215 54.532191;18.526237 54.533972;18.532198 54.536194;18.530126 54.536898;18.529528 54.536891;18.525546 54.535525;18.520378 54.533658					drawn along the water of ESA WorldCover: second and third basin, the mole between them; the state of the third in 1936 is not known to us
+line	Gdynia	Quay_2	18.525791 54.540743;18.526018 54.540368;18.528427 54.539291;18.532991 54.538390					drawn along the water of ESA WorldCover: harbour canal, north side
+line	Gdynia	Quay_2	18.534991 54.540326;18.539907 54.539700;18.544528 54.536834;18.548218 54.536556					drawn along the water of ESA WorldCover: shipyard, north side
+line	Gdynia	Quay_2	18.548317 54.536762;18.548812 54.537787;18.550375 54.539784;18.551351 54.540893;18.552202 54.542561;18.553128 54.543459;18.555953 54.542738;18.560053 54.541688					drawn along the water of ESA WorldCover: naval harbour of Oksywie
+line	Gdynia	Breakwater_1	18.560419 54.541387;18.560855 54.537752					general knowledge, not measured: breakwater, north part
+line	Gdynia	Breakwater_1	18.562425 54.532602;18.561870 54.530798;18.561512 54.521132;18.561498 54.517088					general knowledge, not measured: breakwater, south part; two ends are on the map
+single	Gdynia	GrainSilo_1	18.526657 54.535014	31.0			1937	size: zabytek.pl; place guessed on the mole between the second and third basin
+single	Gdynia	CraneCoal_1	18.550076 54.532360	4.7				place guessed: coal mole
+single	Gdynia	CraneCoal_1	18.551772 54.532461	4.7				place guessed: coal mole
+single	Gdynia	CraneCoal_1	18.553467 54.532561	4.7				place guessed: coal mole
+single	Gdynia	Heap_1	18.550827 54.532962	0.0				place guessed
+single	Gdynia	Heap_1	18.552601 54.533027	0.0				place guessed
+single	Gdynia	MoleLight_1	18.560860 54.537617	0.0				general knowledge, not measured
+single	Gdynia	MoleLight_2	18.562420 54.532737	0.0				general knowledge, not measured
+single	Gdynia	MoleHead_1	18.560861 54.537572	0.0				general knowledge, not measured
+single	Gdynia	MoleHead_1	18.562419 54.532782	0.0				general knowledge, not measured
+single	Gdynia	CraneFloat_1	18.541994 54.535959	20.0				place guessed
+single	Gdynia	Slip_1	18.540677 54.540438	60.0			1938	place guessed: Gdynia shipyard, first keel laid in 1937-38
+single	Gdynia	Buoy_1	18.564755 54.536674	0.0				place guessed
+single	Gdynia	Buoy_2	18.564848 54.533979	0.0				place guessed
+single	Gdynia	CraneQuay_1	18.539251 54.531778	-138.3				number and place ours
+single	Gdynia	CraneQuay_1	18.537907 54.531168	-148.4				number and place ours
+single	Gdynia	CraneQuay_1	18.536479 54.530633	-148.4				number and place ours
+single	Gdynia	CraneQuay_1	18.535051 54.530097	-148.4				number and place ours
+single	Gdynia	CraneQuay_1	18.533623 54.529562	-148.4				number and place ours
+single	Gdynia	CraneQuay_1	18.532168 54.529048	-152.6				number and place ours
+single	Gdynia	CraneQuay_1	18.526535 54.529585	31.7				number and place ours
+single	Gdynia	CraneQuay_1	18.527832 54.530073	31.7				number and place ours
+single	Gdynia	CraneQuay_1	18.529129 54.530560	31.7				number and place ours
+single	Gdynia	CraneQuay_1	18.530426 54.531047	31.7				number and place ours
+single	Gdynia	CraneQuay_1	18.531723 54.531535	31.7				number and place ours
+single	Gdynia	CraneQuay_1	18.533031 54.532014	29.9				number and place ours
+single	Gdynia	CraneQuay_1	18.534354 54.532478	29.9				number and place ours
+single	Gdynia	CraneQuay_1	18.532963 54.534647	-147.8				number and place ours
+single	Gdynia	CraneQuay_1	18.531545 54.534103	-147.8				number and place ours
+single	Gdynia	CraneQuay_1	18.530127 54.533559	-147.8				number and place ours
+single	Gdynia	CraneQuay_1	18.528703 54.533020	-148.5				number and place ours
+single	Gdynia	CraneQuay_1	18.527272 54.532487	-148.5				number and place ours
+single	Gdynia	CraneQuay_1	18.521900 54.532486	30.2				number and place ours
+single	Gdynia	CraneQuay_1	18.523350 54.533001	30.2				number and place ours
+single	Gdynia	CraneQuay_1	18.524800 54.533515	30.2				number and place ours
+single	Gdynia	CraneQuay_1	18.527678 54.534563	31.5				number and place ours
+single	Gdynia	CraneQuay_1	18.529109 54.535096	31.5				number and place ours
+single	Gdynia	CraneQuay_1	18.530539 54.535629	31.5				number and place ours
+single	Gdynia	HarbourShed_1	18.538226 54.531063	-148.4				number and place ours
+single	Gdynia	HarbourShed_1	18.537122 54.530649	-148.4				number and place ours
+single	Gdynia	HarbourShed_1	18.536019 54.530236	-148.4				number and place ours
+single	Gdynia	HarbourShed_1	18.534916 54.529822	-148.4				number and place ours
+single	Gdynia	HarbourShed_1	18.526262 54.529707	31.7				number and place ours
+single	Gdynia	HarbourShed_1	18.527364 54.530121	31.7				number and place ours
+single	Gdynia	HarbourShed_1	18.528467 54.530536	31.7				number and place ours
+single	Gdynia	HarbourShed_1	18.529569 54.530950	31.7				number and place ours
+single	Gdynia	HarbourShed_1	18.530672 54.531364	31.7				number and place ours
+single	Gdynia	HarbourShed_1	18.534074 54.534847	-147.8				number and place ours
+single	Gdynia	HarbourShed_1	18.532978 54.534427	-147.8				number and place ours
+single	Gdynia	HarbourShed_1	18.531883 54.534007	-147.8				number and place ours
+single	Gdynia	HarbourShed_1	18.521566 54.532589	30.2				number and place ours
+single	Gdynia	HarbourShed_1	18.522687 54.532986	30.2				number and place ours
+single	Gdynia	HarbourShed_1	18.523807 54.533384	30.2				number and place ours
+single	Gdynia	HarbourShed_1	18.524928 54.533781	30.2				number and place ours
+berth	Gdynia	quay left	18.552121 54.533561	-178.1	160	10		marine station; drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	quay left	18.535394 54.530280	-148.4	150	9		drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	quay left	18.529272 54.530560	31.7	130	9		drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	quay left	18.531724 54.534226	-147.8	140	9		drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	quay left	18.523725 54.533081	30.2	130	9		drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	quay left	18.549679 54.538896	64.4	130	8		naval harbour of Oksywie; drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	quay left	18.554564 54.543092	-24.8	120	8		naval harbour of Oksywie; drawn along the water of ESA WorldCover, length and depth ours
+berth	Gdynia	buoy	18.556152 54.539720	90.0	150	9		naval harbour of Oksywie, roads; drawn along the water of ESA WorldCover, length and depth ours
+line	Hel	Jetty_1	18.801230 54.603746;18.800070 54.603735					general knowledge, not measured: fishing harbour, north mole
+line	Hel	Breakwater_1	18.800070 54.603735;18.800098 54.602747;18.800569 54.602526;18.800746 54.601764					drawn along the water of ESA WorldCover: fishing harbour, outer mole
+line	Hel	Breakwater_1	18.803097 54.600708;18.800627 54.600550					general knowledge, not measured: fishing harbour, south mole
+single	Hel	Lighthouse_2	18.812179 54.596931	0.0				place guessed; the old tower of 1826 was blown up in September 1939
+single	Hel	MoleLight_1	18.800750 54.601629	0.0				general knowledge, not measured
+single	Hel	MoleLight_2	18.800549 54.600549	0.0				general knowledge, not measured
+berth	Hel	buoy	18.802116 54.602541	100.0	60	5		fishing harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hel	buoy	18.795096 54.604496	120.0	130	9		roads before Hel; the naval harbour of 1931 to 1936 north-west of it is not on our map; drawn along the water of ESA WorldCover, length and depth ours
+line	Kiel	Quay_1	10.134772 54.316248;10.137727 54.318095;10.141695 54.320272;10.144464 54.322427;10.147670 54.326525;10.147972 54.328366					drawn along the water of ESA WorldCover: inner harbour, west side
+line	Kiel	Quay_1	10.149529 54.320178;10.146867 54.319606;10.143282 54.317506					drawn along the water of ESA WorldCover: Hoern, east side
+line	Kiel	Quay_1	10.150822 54.323784;10.152283 54.320696					drawn along the water of ESA WorldCover: building basin
+line	Kiel	Quay_1	10.169292 54.328187;10.165882 54.326487;10.163002 54.325172					drawn along the water of ESA WorldCover: naval yard
+line	Kiel	Quay_1	10.159626 54.324035;10.155770 54.322752					drawn along the water of ESA WorldCover: naval yard
+line	Kiel	Quay_1	10.141561 54.353786;10.142071 54.355408;10.142284 54.356363;10.143917 54.358908;10.145734 54.360969					drawn along the water of ESA WorldCover: naval harbour in the Wik
+line	Kiel	Jetty_1	10.142283 54.353638;10.148643 54.353694					drawn along the water of ESA WorldCover: naval harbour, south mole
+line	Kiel	Mole_1	10.151014 54.355152;10.150333 54.357997					drawn along the water of ESA WorldCover: naval harbour, outer mole
+line	Kiel	Quay_1	10.143575 54.368690;10.144016 54.367502;10.148176 54.367337					drawn along the water of ESA WorldCover: Holtenau, by the old locks
+single	Kiel	Slip_1	10.151924 54.323404	-90.0				place guessed: Germania yard
+single	Kiel	Slip_1	10.152533 54.323453	-90.0				place guessed: Germania yard
+single	Kiel	Slip_1	10.153143 54.323501	-90.0				place guessed: Germania yard
+single	Kiel	Slip_1	10.153753 54.323550	-90.0				place guessed: Germania yard
+single	Kiel	CraneHammer_1	10.156015 54.322531	0.0				place guessed: naval yard
+single	Kiel	CraneHammer_1	10.151455 54.320490	0.0				place guessed: Germania yard
+single	Kiel	FloatingDock_1	10.157375 54.324316	0.0				place guessed: naval yard
+single	Kiel	FloatingDock_1	10.165352 54.327989	40.0				place guessed: naval yard
+single	Kiel	CraneFloat_1	10.155710 54.326085	30.0				place guessed
+single	Kiel	Buoy_1	10.159327 54.330451	0.0				place guessed
+single	Kiel	CraneQuay_1	10.138570 54.318619	35.4				number and place ours
+single	Kiel	CraneQuay_1	10.140361 54.319602	35.4				number and place ours
+single	Kiel	CraneQuay_1	10.142053 54.320626	45.3				number and place ours
+single	Kiel	CraneQuay_1	10.143528 54.321774	45.3				number and place ours
+single	Kiel	CraneQuay_1	10.144810 54.322977	57.6				number and place ours
+single	Kiel	CraneQuay_1	10.168816 54.327891	-147.3				number and place ours
+single	Kiel	CraneQuay_1	10.167764 54.327367	-147.3				number and place ours
+single	Kiel	CraneQuay_1	10.166713 54.326843	-147.3				number and place ours
+single	Kiel	HarbourShed_1	10.144387 54.322892	57.6				number and place ours
+single	Kiel	HarbourShed_1	10.144962 54.323626	57.6				number and place ours
+single	Kiel	HarbourShed_1	10.145536 54.324360	57.6				number and place ours
+berth	Kiel	quay left	10.143240 54.357852	61.6	110	9		naval harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kiel	quay left	10.150674 54.356575	90.0	230	10		outer mole, its harbour side; big ships; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kiel	quay left	10.139685 54.319169	35.4	180	9		inner harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kiel	buoy	10.163534 54.342112	95.0	250	11		fjord; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kiel	buoy	10.162791 54.345224	95.0	250	11		fjord; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kiel	buoy	10.162047 54.348335	95.0	230	11		fjord; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kiel	quay left	10.167530 54.327309	-147.3	130	9		naval yard; drawn along the water of ESA WorldCover, length and depth ours
+line	Wilhelmshaven	Quay_1	8.134107 53.522097;8.133812 53.519507					drawn along the water of ESA WorldCover: building basin, east side
+line	Wilhelmshaven	Quay_1	8.133789 53.518992;8.131589 53.519040;8.128439 53.519330					drawn along the water of ESA WorldCover: building basin, south side
+line	Wilhelmshaven	Quay_1	8.128437 53.519504;8.128596 53.521331;8.128916 53.522697					drawn along the water of ESA WorldCover: building basin, west side
+line	Wilhelmshaven	Quay_1	8.150413 53.522928;8.149618 53.525595;8.149376 53.528557					drawn along the water of ESA WorldCover: north harbour, west side
+line	Wilhelmshaven	Quay_1	8.151164 53.529027;8.151360 53.530571;8.152036 53.531348;8.155067 53.531303;8.155091 53.528100					drawn along the water of ESA WorldCover: north harbour
+line	Wilhelmshaven	Quay_1	8.159841 53.524411;8.158291 53.523448;8.157916 53.521526;8.156396 53.520656;8.152134 53.520041					drawn along the water of ESA WorldCover: great harbour, south side
+single	Wilhelmshaven	DryDock_1	8.131966 53.523099	90.0				place guessed: naval yard, on the docks at the north side of the building basin
+single	Wilhelmshaven	DryDock_1	8.132842 53.522980	90.0				place guessed: naval yard
+single	Wilhelmshaven	CraneHammer_1	8.134942 53.520959	-90.0				place guessed: naval yard
+single	Wilhelmshaven	Slip_1	8.126920 53.520625	180.0				place guessed: naval yard
+single	Wilhelmshaven	Slip_1	8.126808 53.521023	180.0				place guessed: naval yard
+single	Wilhelmshaven	FloatingDock_1	8.154388 53.524234	90.0				place guessed
+single	Wilhelmshaven	CraneFloat_1	8.130919 53.520564	0.0				place guessed
+single	Wilhelmshaven	CraneQuay_1	8.151157 53.529567	76.2				number and place ours
+single	Wilhelmshaven	CraneQuay_1	8.152487 53.531386	-10.8				number and place ours
+single	Wilhelmshaven	CraneQuay_1	8.154300 53.531359	-10.8				number and place ours
+single	Wilhelmshaven	CraneQuay_1	8.134121 53.521558	-103.3				number and place ours
+single	Wilhelmshaven	CraneQuay_1	8.133999 53.520484	-103.3				number and place ours
+single	Wilhelmshaven	HarbourShed_1	8.157700 53.521078	-145.5				number and place ours
+berth	Wilhelmshaven	quay left	8.153609 53.531324	-10.8	180	10		north harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Wilhelmshaven	quay left	8.155079 53.529743	-99.2	240	10		north harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Wilhelmshaven	quay left	8.149497 53.527075	83.3	230	10		drawn along the water of ESA WorldCover, length and depth ours
+berth	Wilhelmshaven	quay left	8.133959 53.520798	-103.3	230	10		fitting-out quay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Wilhelmshaven	quay left	8.158083 53.522383	-106.1	180	10		drawn along the water of ESA WorldCover, length and depth ours
+line	Hamburg	Quay_1	9.949059 53.543838;9.954476 53.544988;9.960878 53.545759;9.967002 53.544981					drawn along the water of ESA WorldCover: St. Pauli
+line	Hamburg	Quay_1	9.957023 53.536097;9.962397 53.535104;9.968661 53.532895;9.967644 53.531200					drawn along the water of ESA WorldCover: Kaiser-Wilhelm-Hafen, north-east side
+line	Hamburg	Quay_1	9.967191 53.531224;9.962455 53.533053;9.957009 53.534982					drawn along the water of ESA WorldCover: Kaiser-Wilhelm-Hafen, south-west side
+line	Hamburg	Quay_1	9.957052 53.533472;9.961907 53.531611;9.967348 53.528009					drawn along the water of ESA WorldCover: Ellerholzhafen, north-east side
+line	Hamburg	Quay_1	9.966468 53.527040;9.960385 53.530402;9.955510 53.532419					drawn along the water of ESA WorldCover: Ellerholzhafen, south-west side
+line	Hamburg	Quay_1	10.004532 53.537670;10.013667 53.536478;10.023128 53.534513;10.021213 53.531852;10.012411 53.534306;10.003001 53.535445					drawn along the water of ESA WorldCover: Hansahafen
+line	Hamburg	Quay_1	10.008235 53.539708;10.015581 53.538719;10.020149 53.536966					drawn along the water of ESA WorldCover: Baakenhafen, north side
+line	Hamburg	Quay_1	10.019517 53.536597;10.014414 53.538149;10.008404 53.538693					drawn along the water of ESA WorldCover: Baakenhafen, south side
+line	Hamburg	Quay_1	9.986153 53.541953;9.992040 53.542184					drawn along the water of ESA WorldCover: Sandtorhafen, north side
+line	Hamburg	Quay_1	9.992130 53.541878;9.986263 53.541541					drawn along the water of ESA WorldCover: Sandtorhafen, south side
+line	Hamburg	Warehouse_1	9.994297 53.544300;9.984531 53.543673					place guessed: Speicherstadt, along the customs canal
+single	Hamburg	LandingStage_1	9.955833 53.545059	0.0				place guessed: St. Pauli landing stages
+single	Hamburg	LandingStage_1	9.956431 53.545108	0.0				place guessed: St. Pauli landing stages
+single	Hamburg	LandingStage_1	9.957029 53.545158	0.0				place guessed: St. Pauli landing stages
+single	Hamburg	LandingStage_1	9.957628 53.545208	0.0				place guessed: St. Pauli landing stages
+single	Hamburg	LandingStage_1	9.958226 53.545257	0.0				place guessed: St. Pauli landing stages
+single	Hamburg	FloatingDock_1	9.955642 53.543294	0.0				place guessed: Blohm & Voss
+single	Hamburg	FloatingDock_1	9.958484 53.543530	0.0				place guessed: Blohm & Voss
+single	Hamburg	CraneHammer_1	9.951661 53.540789	180.0				place guessed: Blohm & Voss
+single	Hamburg	Slip_1	9.961033 53.542428	-90.0				place guessed: Blohm & Voss
+single	Hamburg	Slip_1	9.961632 53.542477	-90.0				place guessed: Blohm & Voss
+single	Hamburg	Slip_1	9.962230 53.542527	-90.0				place guessed: Blohm & Voss
+single	Hamburg	Slip_1	9.962828 53.542577	-90.0				place guessed: Blohm & Voss
+single	Hamburg	CraneFloat_1	9.954076 53.533831	90.0				place guessed
+single	Hamburg	CraneQuay_1	9.957694 53.536020	-25.2				number and place ours
+single	Hamburg	CraneQuay_1	9.958993 53.535780	-25.2				number and place ours
+single	Hamburg	CraneQuay_1	9.960291 53.535540	-25.2				number and place ours
+single	Hamburg	CraneQuay_1	9.961590 53.535300	-25.2				number and place ours
+single	Hamburg	CraneQuay_1	9.962858 53.534994	-38.7				number and place ours
+single	Hamburg	CraneQuay_1	9.964028 53.534582	-38.7				number and place ours
+single	Hamburg	CraneQuay_1	9.965197 53.534169	-38.7				number and place ours
+single	Hamburg	CraneQuay_1	9.966580 53.531406	139.0				number and place ours
+single	Hamburg	CraneQuay_1	9.965440 53.531847	139.0				number and place ours
+single	Hamburg	CraneQuay_1	9.964300 53.532287	139.0				number and place ours
+single	Hamburg	CraneQuay_1	9.963159 53.532727	139.0				number and place ours
+single	Hamburg	CraneQuay_1	9.962012 53.533158	141.2				number and place ours
+single	Hamburg	CraneQuay_1	9.960844 53.533571	141.2				number and place ours
+single	Hamburg	CraneQuay_1	9.959676 53.533985	141.2				number and place ours
+single	Hamburg	CraneQuay_1	9.957665 53.533291	-40.8				number and place ours
+single	Hamburg	CraneQuay_1	9.958807 53.532853	-40.8				number and place ours
+single	Hamburg	CraneQuay_1	9.959950 53.532415	-40.8				number and place ours
+single	Hamburg	CraneQuay_1	9.961093 53.531977	-40.8				number and place ours
+single	Hamburg	CraneQuay_1	9.962192 53.531490	-56.1				number and place ours
+single	Hamburg	CraneQuay_1	9.963100 53.530888	-56.1				number and place ours
+single	Hamburg	CraneQuay_1	9.964009 53.530287	-56.1				number and place ours
+single	Hamburg	CraneQuay_1	9.965918 53.527282	129.1				number and place ours
+single	Hamburg	CraneQuay_1	9.964923 53.527833	129.1				number and place ours
+single	Hamburg	CraneQuay_1	9.963927 53.528383	129.1				number and place ours
+single	Hamburg	CraneQuay_1	9.962931 53.528933	129.1				number and place ours
+single	Hamburg	CraneQuay_1	9.961935 53.529484	129.1				number and place ours
+single	Hamburg	CraneQuay_1	9.960939 53.530034	129.1				number and place ours
+single	Hamburg	CraneQuay_1	9.959905 53.530546	137.2				number and place ours
+single	Hamburg	CraneQuay_1	10.005212 53.537628	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.006540 53.537454	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.007868 53.537281	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.009196 53.537108	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.010524 53.536934	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.011852 53.536761	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.013180 53.536588	-20.3				number and place ours
+single	Hamburg	CraneQuay_1	10.014490 53.536355	-27.2				number and place ours
+single	Hamburg	CraneQuay_1	10.015773 53.536088	-27.2				number and place ours
+single	Hamburg	CraneQuay_1	10.017057 53.535822	-27.2				number and place ours
+single	Hamburg	CraneQuay_1	10.018340 53.535555	-27.2				number and place ours
+single	Hamburg	CraneQuay_1	10.019624 53.535288	-27.2				number and place ours
+single	Hamburg	CraneQuay_1	10.020565 53.531983	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.019334 53.532326	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.018103 53.532670	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.016872 53.533013	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.015641 53.533356	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.014410 53.533699	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.013179 53.534043	146.9				number and place ours
+single	Hamburg	CraneQuay_1	10.011930 53.534319	160.6				number and place ours
+single	Hamburg	CraneQuay_1	10.010598 53.534480	160.6				number and place ours
+single	Hamburg	CraneQuay_1	10.009266 53.534641	160.6				number and place ours
+single	Hamburg	CraneQuay_1	10.007933 53.534803	160.6				number and place ours
+single	Hamburg	CraneQuay_1	10.006601 53.534964	160.6				number and place ours
+single	Hamburg	CraneQuay_1	10.008915 53.539662	-20.7				number and place ours
+single	Hamburg	CraneQuay_1	10.010241 53.539484	-20.7				number and place ours
+single	Hamburg	CraneQuay_1	10.011567 53.539305	-20.7				number and place ours
+single	Hamburg	CraneQuay_1	10.012893 53.539126	-20.7				number and place ours
+single	Hamburg	CraneQuay_1	10.014219 53.538948	-20.7				number and place ours
+single	Hamburg	CraneQuay_1	10.016719 53.538335	-40.8				number and place ours
+single	Hamburg	CraneQuay_1	10.017862 53.537897	-40.8				number and place ours
+single	Hamburg	CraneQuay_1	9.986826 53.542025	-4.2				number and place ours
+single	Hamburg	CraneQuay_1	9.988183 53.542078	-4.2				number and place ours
+single	Hamburg	CraneQuay_1	9.989539 53.542131	-4.2				number and place ours
+single	Hamburg	CraneQuay_1	9.990895 53.542184	-4.2				number and place ours
+single	Hamburg	HarbourShed_1	9.957680 53.536219	-25.2				number and place ours
+single	Hamburg	HarbourShed_1	9.958762 53.536020	-25.2				number and place ours
+single	Hamburg	HarbourShed_1	9.959844 53.535820	-25.2				number and place ours
+single	Hamburg	HarbourShed_1	9.960926 53.535620	-25.2				number and place ours
+single	Hamburg	HarbourShed_1	9.962008 53.535420	-25.2				number and place ours
+single	Hamburg	HarbourShed_1	9.963117 53.535122	-38.7				number and place ours
+single	Hamburg	HarbourShed_1	9.964092 53.534778	-38.7				number and place ours
+single	Hamburg	HarbourShed_1	9.965066 53.534434	-38.7				number and place ours
+single	Hamburg	HarbourShed_1	9.966041 53.534091	-38.7				number and place ours
+single	Hamburg	HarbourShed_1	9.966502 53.531211	139.0				number and place ours
+single	Hamburg	HarbourShed_1	9.965552 53.531578	139.0				number and place ours
+single	Hamburg	HarbourShed_1	9.964602 53.531945	139.0				number and place ours
+single	Hamburg	HarbourShed_1	9.963652 53.532312	139.0				number and place ours
+single	Hamburg	HarbourShed_1	9.962702 53.532679	139.0				number and place ours
+single	Hamburg	HarbourShed_1	9.961752 53.533030	141.2				number and place ours
+single	Hamburg	HarbourShed_1	9.960779 53.533375	141.2				number and place ours
+single	Hamburg	HarbourShed_1	9.959806 53.533720	141.2				number and place ours
+single	Hamburg	HarbourShed_1	9.958832 53.534065	141.2				number and place ours
+single	Hamburg	HarbourShed_1	9.957741 53.533485	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	9.958693 53.533120	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	9.959646 53.532755	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	9.960598 53.532390	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	9.961550 53.532025	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	9.962504 53.531565	-56.1				number and place ours
+single	Hamburg	HarbourShed_1	9.963261 53.531064	-56.1				number and place ours
+single	Hamburg	HarbourShed_1	9.964018 53.530563	-56.1				number and place ours
+single	Hamburg	HarbourShed_1	9.965785 53.527099	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.964956 53.527557	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.964126 53.528016	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.963296 53.528474	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.962466 53.528933	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.961636 53.529392	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.960806 53.529850	129.1				number and place ours
+single	Hamburg	HarbourShed_1	9.959073 53.530660	137.2				number and place ours
+single	Hamburg	HarbourShed_1	10.005169 53.537826	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.006276 53.537682	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.007383 53.537537	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.008489 53.537393	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.009596 53.537248	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.010703 53.537104	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.011809 53.536959	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.012916 53.536815	-20.3				number and place ours
+single	Hamburg	HarbourShed_1	10.014059 53.536644	-27.2				number and place ours
+single	Hamburg	HarbourShed_1	10.015129 53.536422	-27.2				number and place ours
+single	Hamburg	HarbourShed_1	10.016198 53.536199	-27.2				number and place ours
+single	Hamburg	HarbourShed_1	10.017268 53.535977	-27.2				number and place ours
+single	Hamburg	HarbourShed_1	10.018338 53.535755	-27.2				number and place ours
+single	Hamburg	HarbourShed_1	10.019407 53.535533	-27.2				number and place ours
+single	Hamburg	HarbourShed_1	10.020533 53.531784	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.019508 53.532070	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.018482 53.532356	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.017456 53.532642	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.016430 53.532928	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.015404 53.533214	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.014379 53.533500	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.013353 53.533786	146.9				number and place ours
+single	Hamburg	HarbourShed_1	10.011312 53.534201	160.6				number and place ours
+single	Hamburg	HarbourShed_1	10.010202 53.534336	160.6				number and place ours
+single	Hamburg	HarbourShed_1	10.009092 53.534470	160.6				number and place ours
+single	Hamburg	HarbourShed_1	10.007981 53.534604	160.6				number and place ours
+single	Hamburg	HarbourShed_1	10.006871 53.534739	160.6				number and place ours
+single	Hamburg	HarbourShed_1	10.005761 53.534873	160.6				number and place ours
+single	Hamburg	HarbourShed_1	10.008874 53.539861	-20.7				number and place ours
+single	Hamburg	HarbourShed_1	10.009979 53.539712	-20.7				number and place ours
+single	Hamburg	HarbourShed_1	10.011084 53.539563	-20.7				number and place ours
+single	Hamburg	HarbourShed_1	10.012189 53.539414	-20.7				number and place ours
+single	Hamburg	HarbourShed_1	10.013294 53.539266	-20.7				number and place ours
+single	Hamburg	HarbourShed_1	10.014399 53.539117	-20.7				number and place ours
+single	Hamburg	HarbourShed_1	10.016606 53.538603	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	10.017558 53.538238	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	10.018510 53.537872	-40.8				number and place ours
+single	Hamburg	HarbourShed_1	10.018834 53.536543	145.0				number and place ours
+single	Hamburg	HarbourShed_1	10.017825 53.536850	145.0				number and place ours
+single	Hamburg	HarbourShed_1	10.016816 53.537157	145.0				number and place ours
+single	Hamburg	HarbourShed_1	10.015807 53.537463	145.0				number and place ours
+single	Hamburg	HarbourShed_1	10.014798 53.537770	145.0				number and place ours
+single	Hamburg	HarbourShed_1	10.013860 53.537963	163.4				number and place ours
+single	Hamburg	HarbourShed_1	10.012740 53.538065	163.4				number and place ours
+single	Hamburg	HarbourShed_1	10.011620 53.538166	163.4				number and place ours
+single	Hamburg	HarbourShed_1	10.010500 53.538267	163.4				number and place ours
+berth	Hamburg	quay left	9.959737 53.535595	-25.2	170	9		Kaiser-Wilhelm-Hafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	9.964870 53.532120	139.0	160	9		Kaiser-Wilhelm-Hafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	9.964606 53.529824	-56.1	160	9		Ellerholzhafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	9.963428 53.528720	129.1	160	9		Ellerholzhafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	10.009110 53.537073	-20.3	170	9		Hansahafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	10.018196 53.535538	-27.2	170	9		Hansahafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	10.016770 53.533091	146.9	170	9		Hansahafen; drawn along the water of ESA WorldCover, length and depth ours
+berth	Hamburg	quay left	10.011545 53.539262	-20.7	130	8		Baakenhafen; drawn along the water of ESA WorldCover, length and depth ours

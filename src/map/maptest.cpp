@@ -1,6 +1,7 @@
 // Checks the map file against itself: neighbours agree along their edges, generated tiles sit on stored ones,
 // known places are at the right height, and the projection inverts. Prints the cost of loading a tile.
 #include "world.hpp"
+#include "calendar.hpp"
 #include "parts.hpp"
 #include <algorithm>
 #include <chrono>
@@ -98,9 +99,12 @@ int main(int argc, char** argv) {
             check(!low, "decks lower than what they cross", double(low));
 // Poniatowski, Kierbedz and the Citadel, each where it stood, and none of the five built since or on the sites of others.
             size_t there = 0;
-            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0256, 52.2463}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
+            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0220, 52.2493}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
             check(there == 3, "the three great road bridges of Warsaw stand", double(there));
             check(great == 3, "    and no later one", double(great));
+            double fx, fy;
+            project(21.0256, 52.2463, fx, fy);
+            check(std::none_of(all.begin(), all.end(), [&](auto& b) { return b.kind == CrossingKind::RoadBridge && std::hypot(b.x - fx, b.y - fy) < 150; }), "    nor the footbridge of 2024", 0);
             Bridge c;
             const uint32_t before = w.bridgeChanges();
             w.setBridge(all[0].id, BridgeState::Blown), w.setBridge(all[0].id, BridgeState::Blown);
@@ -119,6 +123,7 @@ int main(int argc, char** argv) {
         check(pieces > 0 && bed < 16, "railway beds by Mokra: furthest from the ground, m", bed);
         check(pieces > 0 && off / double(pieces) < 3, "railway beds by Mokra: mean distance from the ground, m", off / double(std::max<size_t>(1, pieces)));
     } else printf("      no europe.net: roads not tested\n");
+    constexpr int kWar = calendar::dayOf(1939, 9, 1);           // the days below count from here
     if (!w.areas.empty()) {     // Who held what before the war, and that putting it back gives September 1939 again.
         auto who = [&](double lon, double lat) { double x, y; project(lon, lat, x, y); const uint8_t o = w.owner[size_t((y - kY0) / 1000) * w.ownerSide + size_t((x - kX0) / 1000)]; for (auto& c : w.countries) if (c.id == o) return c.name; return std::string("nobody"); };
         struct { const char* n; double lon, lat; int day; const char* of; } was[] = {{"Vienna, January 1936", 16.37, 48.21, -1339, "Austria"}, {"Vienna, 14 March 1938", 16.37, 48.21, -536, "Germany"}, {"Prague, January 1936", 14.42, 50.09, -1339, "Czechoslovakia"},
@@ -126,8 +131,12 @@ int main(int argc, char** argv) {
             {"Kaschau, October 1938", 21.26, 48.72, -320, "Czechoslovakia"}, {"Kaschau, December 1938", 21.26, 48.72, -260, "Hungary"}, {"Uzhok, January 1939", 23.2, 48.6, -230, "Czechoslovakia"}, {"Uzhok, April 1939", 23.2, 48.6, -140, "Hungary"},
             {"Brno, February 1939", 16.61, 49.20, -200, "Czechoslovakia"}, {"Brno, April 1939", 16.61, 49.20, -140, "Germany"}, {"Sillein, April 1939", 18.74, 49.22, -140, "Slovakia"}, {"Memel, January 1939", 21.14, 55.71, -230, "Lithuania"}, {"Memel, April 1939", 21.14, 55.71, -140, "Germany"}, {"Danzig, January 1936", 18.65, 54.35, -1339, "Danzig"}};
         const auto before = w.owner;
-        for (auto& q : was) { w.setOwners(w.ownersOn(q.day)); const std::string is = who(q.lon, q.lat); check(is == q.of, (std::string(q.n) + ": " + is).c_str(), 0); }
+        for (auto& q : was) { w.setOwners(w.ownersOn(kWar + q.day)); const std::string is = who(q.lon, q.lat); check(is == q.of, (std::string(q.n) + ": " + is).c_str(), 0); }
+        auto named = [&](const char* n) { return std::any_of(w.places.begin(), w.places.end(), [&](auto& p) { return p.name == n; }); };
         w.setOwners(w.ownersOn(0));
+        check(named("Praha") && named("Karlovy Vary") && !named("Prag"), "Praha and Karlovy Vary in January 1936", 1);
+        w.setOwners(w.ownersOn(kWar));
+        check(named("Prag") && named("Karlsbad") && !named("Praha"), "Prag and Karlsbad in September 1939", 1);
         size_t off = 0;
         for (size_t i = 0; i < before.size(); ++i) off += before[i] != w.owner[i];
         check(!off, "owners of 1 September 1939 come back, square km that do not", double(off));

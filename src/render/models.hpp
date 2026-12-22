@@ -51,7 +51,7 @@ public:
 
     // Each frame: begin, add whatever stands about, end; then the shadows inside the shadow pass and draw inside the main one.
     void begin(float pixel);                            // radians per pixel
-    void add(const Instance& i, float dist);
+    void add(const Instance& i, float dist, bool broken = false);      // broken: of a house, with holes in it, as many as the low four bits of `use` say
     void end();
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
@@ -64,14 +64,29 @@ public:
     struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0; } stats;
 
 private:
-    struct Batch { uint32_t model, level, first, count; };
+    struct Batch { uint32_t model, level, first, count; bool broken; };
     Pack pack_;
     Gpu* gpu_ = nullptr;
     // Pages of textures on their way: loaders take the one most wanted.
     enum class State : uint8_t { Away, Coming, Here };
-    struct Page { uint32_t page; bool good; std::vector<uint8_t> base, surface; };
+    struct Page { uint32_t page; bool good; std::vector<uint8_t> base, surface; uint32_t mip = 0, row = 0; uint64_t at = 0; bool begun = false; };        // how far it has gone up
     void fetch(bool first);                             // a loader; from a server only the first one takes pages that nobody has asked for
-    void arrive();                                      // one page a frame goes to the graphics card
+    void arrive();                                      // pages go to the graphics card, a piece a frame
+    void place(Page& p);                                // a place for it, somebody else's if need be
+    struct Near { size_t chunk; std::vector<uint8_t> v, i; };
+    std::vector<Near> near_;                            // pieces of the shapes on their way
+    // Room for vertices, 100 MB: a card need not take more than 128 MB in one piece. The far levels always stay.
+    static constexpr uint64_t kVertices = 5000000;
+    uint64_t capacity_ = 0, empty_ = 0, roomy_ = 0;     // in all; not taken; that and what is out of sight
+    std::vector<State> chunk_;
+    std::vector<int64_t> home_;                        // where the vertices of each piece begin on the card, -1: not there
+    std::vector<double> touched_;                       // when each was last drawn
+    int nextChunk(bool first) const;
+    bool settle(size_t chunk);
+    std::vector<uint32_t> lack_, need_;                 // how much of each piece this frame missed; and the last one did
+    std::vector<uint16_t> chunkOf_;                     // of each level
+    uint32_t level(const Pack::Model& m, uint32_t l, uint32_t many, int32_t& vertex);
+    bool bring(bool first);
     void shape();                                       // the shapes go there
     bool here();
     bool readShapes(std::vector<std::vector<uint8_t>>& raw) const;
@@ -81,6 +96,15 @@ private:
     static constexpr int kFirst = 30;                   // frames before anything is fetched that is not in the picture
     std::vector<Pack::Level> shown_;                    // levels as the graphics card has them: page kNoPage until it is there
     static constexpr uint32_t kNoPage = ~0u;
+    // The graphics card keeps so many pages and no more, 11 MB each: 246 MB. When all places are taken, a page that is wanted gets that of
+    // the one nobody has seen for longest, if it has been out of sight for a while.
+    static constexpr uint32_t kRoom = 22;
+    static constexpr double kLinger = 3;                // seconds
+    uint32_t room_ = 0, used_ = 0, spare_ = 0;          // places; those taken or promised; those that could be given away
+    std::vector<uint32_t> layer_;                       // of each page here
+    std::vector<uint32_t> free_;                        // places not taken
+    std::vector<double> seen_;                          // when each page was last wanted
+    double now_ = 0, last_ = 0;
     std::vector<State> state_;
     std::vector<uint32_t> wish_, asked_;                // how much of each page this frame draws; and the last one did
     std::vector<Page> come_;
@@ -92,12 +116,12 @@ private:
     Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
     Image base_, surface_;
     Textures set_;                                      // the two above
-    Pipeline solid_, cut_, solidShadow_, cutShadow_, contact_;
+    Pipeline broken_, solid_, cut_, solidShadow_, cutShadow_, contact_;
     Pipeline thing_[2][2];                              // [sun][with holes]
     struct Run { uint32_t tile, model, level, first, count; float fit; };
     std::vector<Run> runs_;
     std::vector<Instance> list_;
-    std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
+    std::vector<uint32_t> key_, count_;                 // model * 8 + broken * 4 + level of each; how many of each key
     std::vector<Batch> batches_;
     Buffer instances_;                                  // of this frame
     void use(const Pipeline& p, const Buffer& instances, Textures land) const;

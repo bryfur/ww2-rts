@@ -16,7 +16,9 @@ public:
     // What a train is made of, front to back: the names are those of data/units/looks.tsv, `like` stands in for them.
     struct Wagon { const char* name; Model like; float length; bool open; };
     static std::vector<Wagon> made(const app::Transport& t);
-    static constexpr float kEngine = 21, kBoxcar = 9.5f, kFlat = 9.0f, kDeck = 1.03f, kSmoke = 1.9f;       // lengths over buffers; the deck of a flat wagon; from the buffers to the chimney
+    static constexpr float kEngine = 21, kBoxcar = 9.5f, kFlat = 9.0f, kSmoke = 1.9f;       // lengths over buffers, unless the model from Blender says another; from the buffers to the chimney
+    // The deck of a flat wagon: of a short one, and of the long one of the German standard type, which carries two vehicles.
+    static constexpr float kLong = 11, kDeck = 1.03f, kLongDeck = 1.37f;
     void draw(app::View& v, const app::Game& g, const Moment& m, Figures& f, Fire& smoke);
     int count = 0;
 private:

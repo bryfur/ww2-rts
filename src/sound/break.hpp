@@ -6,7 +6,7 @@
 namespace sound {
 struct Break {
     enum Kind : uint8_t { Roof, Wall, Tree, Fence, Bridge, kKinds } kind;
-    double at;                                                  // when it begins to give way, seconds since midnight, 1 September
+    double at;                                                  // when it begins to give way, seconds of the calendar
     float x, y;                                                 // metres on the ground of the stand
     float size;                                                 // how long it is, metres: the house, the tree, the piece of fence
 };

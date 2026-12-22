@@ -16,7 +16,7 @@ enum Kind : uint8_t {
     // Many at once, too far off to tell apart
     kCrackle, kThunder, kBarrage,
     // Things that move: loops
-    kEngineLight, kEngineHeavy, kEngineCar, kMotorcycle, kIdle, kTracks, kHooves, kMarch, kWagon, kCamp, kSteam, kSteamIdle, kBomber, kFire,
+    kEngineLight, kEngineHeavy, kEngineCar, kMotorcycle, kIdle, kTracks, kHooves, kMarch, kWagon, kCamp, kLorries, kSteam, kSteamIdle, kBomber, kFire,
     kNeigh, kSteamWhistle,
     // The land: loops, then single calls
     kWindField, kWindTrees, kWindHigh, kGrasshoppers, kCrickets, kSea, kWater,

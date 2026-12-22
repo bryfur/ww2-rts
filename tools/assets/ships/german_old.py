@@ -2,8 +2,10 @@
 Run: tools/assets/blender tools/assets/ships/german_old.py [Schlesien] [--look]
 
 length 127.6, beam 22.2, draught 8.25; four 28 cm guns in two turrets, ten 15 cm in the sides, 10.5 cm against aircraft        en.wikipedia
-lengths and heights along the ship: read off the side view of 1939 shown at the-blueprints.com (11.6 pixels a metre, so +-0.5 m), compared with
+lengths and heights along the ship: read off the side view at german-navy.de (page "Schleswig-Holstein", 5.5 pixels a metre, +-0.4 m) and compared with
 a photograph from the side after the refit (Bundesarchiv, en.wikipedia); breadths of the deck: the plan of 1906 in Brassey's (en.wikipedia), +-0.5 m
+(the first version was measured on a view at the-blueprints.com, before its robots.txt was read, which keeps programs like this one out; checked and
+corrected with the drawing named above: the bridge, the funnels and the fore mast are now 2 to 4 m lower; positions along the ship agreed within 1.5 m)
 the bridge, the turrets with their round tops and the stern: photographs of 1939 in the same pages
 guessed: positions athwart of boats, cranes, light guns; everything below the water; which light guns stood where
 paint: light grey, the hull a little darker; tones ours. No flag: the ensign of the time is not shown.
@@ -47,7 +49,7 @@ def ship(M):
         with m.at((22.0, s * 5.6, 16.5)): m.cyl(.45, 0, 1.3, 7)
     with m.at((23.0, 0, 18.9)): m.cyl(1.0, 0, 1.0, 9); m.box(-.5, .5, -3.0, 3.0, 1.0, 1.7, True, .1)
     m.mark('bridge')
-    fx = 20.2
+    fx = 21.2
     mast(m, fx, 12.8, 32.4, 1.15, .85, n=10)
     with m.at((fx, 0, 0)):
         with m.core(2): m.lathe([(.95, 30.2), (1.9, 32.3), (1.9, 34.7), (1.55, 35.2), (0, 35.3)], 12)
@@ -94,16 +96,16 @@ def ship(M):
     m.mark('deck')
     B = [(-28.5, 26.8, 8.2, 5.7, 8.0, 8.2, 'paint'), (-28, -5.6, 7.2, 8.0, 10.45), (10.8, 26.4, 7.2, 8.0, 10.45), (14.2, 27.4, 5.8, 12.6, 14.0, 6.0), (13.2, 27.0, 6.6, 16.0, 17.4, 6.8), (5.2, 10.4, 1.8, 8.0, 24.4, 1.8, 'paint'), (-3.25, .25, 1.6, 8.0, 24.4), (-19.6, -13, 3.0, 13.5, 17.4),
          (28.6, 38.6, 3.6, 6.2, 9.2, 3.4), (-40.2, -30.4, 3.6, 6.2, 9.2, 3.4)]
-    T = [(20.2, 10, 35.3, 1.6), (-16.2, 10, 39.5, .5)]
+    T = [(21.2, 10, 35.3, 1.6), (-16.2, 10, 39.5, .5)]
     def more(q):
-        q.box(17.0, 27.2, -3.6, 3.6, 10.4, 12.7, False); q.box(18.2, 22.2, -1.9, 1.9, 32.2, 35.2); q.box(16.0, 25.6, -3.6, 3.6, 18.6, 20.0, False)
+        q.box(17.0, 27.2, -3.6, 3.6, 10.4, 12.7, False); q.box(19.2, 23.2, -1.9, 1.9, 32.2, 35.2); q.box(16.0, 25.6, -3.6, 3.6, 18.6, 20.0, False)
         for y in (1.05, -1.05): tube2(q, 37, y, 7.9, 0, 7.5, .32); tube2(q, -38.5, y, 7.9, 180, 7.5, .32)
         for s_ in (1, -1):
             for x, b in ((-20.5, 166), (-11, 162), (0, 20), (11, 18), (20, 14)): tube2(q, x, s_ * (h.y(x, 4) + .4), 4.0, s_ * b, 5.4, .22)
         with q.of('canvas'):
             for x, y in ((1.6, 7.4), (1.6, -7.4), (-9.6, 6.6), (-9.6, -6.6)): z = 8.3 if x > 0 else 10.7; q.hexa([(x - 4.6, y - .9, z), (x + 4.9, y - .5, z), (x + 4.9, y + .5, z), (x - 4.6, y + .9, z)], [(x - 4.4, y - .5, z + 1.5), (x + 4.6, y - .2, z + 1.5), (x + 4.6, y + .2, z + 1.5), (x - 4.4, y + .5, z + 1.5)], False)
         with q.of('black'): q.box(5.0, 10.6, -1.9, 1.9, 23.6, 24.5); q.box(-3.4, .4, -1.7, 1.7, 23.6, 24.5)
-        yard(q, 20.8, 31.0, 13.0, .16)
+        yard(q, 21.8, 31.0, 13.0, .16)
     h.distant(m, B, T, more)
     plan = [(5.2, 1.3), (4.7, 3.0), (3.2, 3.8), (.4, 4.0), (-2.4, 3.8), (-4.0, 2.9), (-4.7, 1.3)]
     for n, x, b, a in ((1, 33.4, 0, (-135, 135)), (2, -35.2, 180, (-135, 135))): round_turret(M, n, x, at(SHEER, x) + .75, 3.9, 2.75, plan, ((1.05, -1.05), 11.4, .28, 1.2), a, bearing=b, roof='paint')
@@ -116,9 +118,16 @@ def ship(M):
     M.place('smoke', (7.8, 0, 24.6)); M.place('smoke_2', (-1.5, 0, 24.6)); M.place('ensign', (-63.8, 0, 11.6), turn=math.pi); M.place('wake', (-61.0, 0, 0), turn=math.pi)
 
 
+def lower(M, x0=-10.0, z0=10.45, k=.827):
+    """bridge, funnels and fore mast were built too high: everything above the upper deck house before x0 is brought down to the heights of the drawing"""
+    f = lambda v: V((v[0], v[1], z0 + (v[2] - z0) * k)) if v[0] > x0 and v[2] > z0 else V(v)
+    for m in M.parts.values(): m.v = [f(v) for v in m.v]; m.origin = f(m.origin)
+    M.places = [(n, f(p), *q) for n, p, *q in M.places]
+
+
 def make(kind='SchleswigHolstein'):
     rows = [(-61, 58, 4.55, 1.9, .20), (30, 57, 2.6, 2.4, .20), (-60, -30, 2.6, 2.1, .20)]; up = [(-28, 26, 7.1, 1.7, .22), (11, 26, 9.4, 1.7, .22), (-28, -6, 9.4, 1.7, .22)]
-    M = Model(kind, sea.common(HULL, LIGHT, rows, up)); ship(M); quota(M, ('1', '2')); return M
+    M = Model(kind, sea.common(HULL, LIGHT, rows, up)); ship(M); lower(M); quota(M, ('1', '2')); return M
 
 
 if __name__ == '__main__':

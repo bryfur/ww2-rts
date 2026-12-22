@@ -108,8 +108,9 @@ TREES = {
  'Pine_torn_2': lambda: Crown(185, 'pine', 16.0, 8.0, 5.0, .17, 12.0, n=6, N=260, torn=(3.4, .4), count=(8, 0, 0), limb=.03, card=1.2),
  'Oak_felled_1': lambda: felled(191, 'oak', 9.0, .26, 5), 'Pine_felled_1': lambda: felled(192, 'pine', 12.0, .17, 0), 'Pine_felled_2': lambda: felled(193, 'pine', 10.0, .19, 10),
 }
+TREES |= {f'{k.split(chr(95))[0]}_thrown_1': (lambda f=TREES[k]: thrown(f())) for k in ('Oak_wood_1', 'Beech_wood_1', 'Lime_field_1', 'Birch_wood_1', 'Alder_wood_1', 'Pine_wood_1', 'Spruce_wood_1', 'Fir_wood_1', 'Poplar_1', 'Willow_1', 'Apple_1')}      # blown over, for the physics agent
 def make(f): c = f(); return c.levels() if isinstance(c, Crown) else c
 def build(only=None): return {n: model(n, make(f), 'trees', 'trees') for n, f in TREES.items() if not only or n in only}
 STEM = {'Umbrella': 'pine', 'Bush': 'thorn', 'Hedge': 'thorn', 'Cherry': 'apple', 'Thicket': '', 'Fern': '', 'Bramble': '', 'Edge': '', 'Deadwood': ''}
-def of(kind): return [n for n in TREES if STEM.get(n.split('_')[0], n.split('_')[0].lower()) == kind and not any(q in n for q in ('torn', 'felled'))]
+def of(kind): return [n for n in TREES if STEM.get(n.split('_')[0], n.split('_')[0].lower()) == kind and not any(q in n for q in ('torn', 'felled', 'thrown'))]
 if __name__ == '__main__': start(); export('trees', build().values(), 'tree', 'trees')

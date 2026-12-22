@@ -324,6 +324,7 @@ int App::play() {                                       // sixty frames to the s
         struct Seen { double at; std::vector<uint8_t> px; };
         std::vector<Seen> seen;                         // written when all is over: that takes longer than a picture may
         std::filesystem::create_directories("shots/film");
+        const bool patient = std::exchange(game_.patient, false);      // scripts wait for ruins and craters; a player does not, and it is his picture that is wanted
         const auto begin = Clock::now();
         double last = 0, still = -1, worst = 0, before = 0;
         std::vector<double> parts;                      // of the longest frame, as WW2_SLOW prints them
@@ -339,6 +340,7 @@ int App::play() {                                       // sixty frames to the s
             printf("%s %.2f s, from %.0f m: %s%s, %d tiles, %d things, %.2f + %.2f million triangles, longest frame %.0f ms, %.0f of it before drawing\n", name.c_str(), now, cam_.dist, settled() ? "settled" : "land coming in", game_.loading ? ", troops being worked out" : "", terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, worst * 1000, before * 1000);
             gpu_.waitIdle(), seen.push_back({now, gpu_.readBack()}), ++k;
         }
+        game_.patient = patient;
         printf("%s: at rest after %.2f s; parts of the longest frame, ms worked", name.c_str(), still);
         for (double q : parts) printf(" %.1f", q);
         puts("");

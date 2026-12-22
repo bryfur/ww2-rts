@@ -32,7 +32,7 @@ void main() {
         float n, a;
         vec2 w = mod(frame.eye + vPos.xy, 65536.0);
         n = noise(mod(w, 4096.0) / 1.5, 41u) * 0.55 + noise(mod(w, 4096.0) / 5.0, 42u) * 0.45;
-        if (vKind == 1u) { float r = length(vUv); a = smoothstep(1.0, 0.55, r + (n - 0.5) * 0.5) * smoothstep(age * 0.85, age * 0.85 + 0.25, n + 0.25 * (1.0 - age)); }
+        if (vKind == 1u) { float r = length(vUv); a = smoothstep(1.0, 0.55, r + (n - 0.5) * 0.5) * smoothstep(0.0, 0.30, n - mix(0.22 + 0.16 * r, 0.85, sqrt(age))); }
         else { float back = 1.0 - (vUv.y * 0.5 + 0.5); a = smoothstep(1.0, 0.3, abs(vUv.x)) * (1.0 - back) * smoothstep(0.1, 0.6, n + 0.5 * (1.0 - back)); }        // youngest at its head
         a *= vMisc.z;
         if (a < 0.01) return;

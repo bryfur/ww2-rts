@@ -188,7 +188,7 @@ void Hulls::fires(app::Game& g, const Seen& q) {
         smoke(q, at, r * q.size, 0.07f, 0.62f * much, 110, h);
         const Vec3 e = q.of(at);
         if (m_.sees(e.x, e.y, e.z, 30)) {
-            if (q.far < 9000) fire_.flames(e, r * 1.7f * q.size * much, 2.2f, 7, h, m_.reel->now());
+            if (q.far < 9000) fire_.flames(e, r * 1.15f * q.size * much, 4.0f, 11, h, m_.reel->now());
             else fire_.add(units::Fire::Flash, e, 5 * q.size * much, 0, 0.7f, h);
             if (fire_.dark() > 0.1f) fire_.add(units::Fire::Ground, {q.at.x, q.at.y, float(-m_.ez) + 0.4f}, 6 * q.k->half * q.size, rgba(1, 0.5f, 0.2f, 0.22f * fire_.dark() * much), 1, h);
         }
@@ -205,7 +205,7 @@ void Hulls::splash(Vec3 at, float high, float wide, float age, uint32_t h) {
         const float lean = 0.10f * (chance(h) - 0.5f), drift = ramp(0.3f, 1, u) * 0.16f;
         splashes_.push_back({at, high * std::max(up, 0.05f), wide * (0.75f + 0.6f * u), u, chance(hashOf(h, 1)), Column, {lean + wind_[0] / std::max(blow_, 1.0f) * drift, lean + wind_[1] / std::max(blow_, 1.0f) * drift, 0}, 0.95f});
     }
-    if (age < kFoam) splashes_.push_back({at, 0, wide * (0.8f + 1.9f * std::sqrt(std::min(age / 6, 1.0f))), age / kFoam, chance(h), Foam, {0, 0, 0}, 0.8f * ramp(0, 0.5f, age) * (1 - ramp(0.5f * kFoam, kFoam, age))});
+    if (age < kFoam) splashes_.push_back({at, 0, wide * (0.8f + 1.9f * std::sqrt(std::min(age / 6, 1.0f))), age / kFoam, chance(h), Foam, {0, 0, 0}, 0.72f * ramp(0, 0.5f, age) * (1 - ramp(0.5f * kFoam, kFoam, age))});
 }
 
 // Muzzle flash and powder smoke, from where she was when she fired.

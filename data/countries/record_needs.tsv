@@ -1,0 +1,48 @@
+# Lines of a country's record.tsv that are true only in a world in which something came about. A line none of these rows fits is told as it stands; of several rows that fit one line, one that holds is enough.
+# id country. from, until months. words: what stands in the line, in its text or among those who did it; * every line. told: with which month's paper instead, empty: its own.
+# needs: conditions as in data/states/acts.tsv, all of them, or never. Judged on the day the paper is written, the first of the next month.
+# Which lines need what is ours, after the remarks at the head of each record.tsv; not yet read by a second person. Lines of France, Britain, Italy and Spain from September 1939 on that speak of the war are not sorted yet.
+id	from	until	words	told	needs	note
+FR	1940-06	1941-12	France (Vichy)		never	the state after an armistice; until this program knows one
+FR	1940-06	1941-12	Free France		never	as above
+SU	1937-05	1937-05	Tukhachevsky	1937-06	purge	told with the act
+SU	1937-06	1937-06	Tukhachevsky		purge	
+SU	1939-02	1939-02	Yegorov		purge	
+SU	1939-09	1941-05	eastern Poland		fought:polandeast	Red Army in eastern Poland
+SU	1939-09	1941-05	marches into Poland		fought:polandeast	
+SU	1939-09	1941-05	marches into Poland		held:polandeast	
+SU	1939-09	1941-05	occupied east of Poland		fought:polandeast	
+SU	1939-09	1941-05	occupied east of Poland		held:polandeast	
+SU	1939-09	1941-05	west of Poland		fought:polandeast	
+SU	1939-09	1941-05	west of Poland		held:polandeast	
+SU	1939-09	1941-05	occupied east.		fought:polandeast	
+SU	1939-09	1941-05	occupied east.		held:polandeast	
+SU	1939-09	1941-05	at the bridge of Brest		fought:polandeast	
+SU	1939-09	1941-05	at the bridge of Brest		held:polandeast	
+SU	1939-09	1941-05	at Brest		fought:polandeast	
+SU	1939-09	1941-05	at Brest		held:polandeast	
+SU	1939-09	1941-05	Polish officers		fought:polandeast	
+SU	1939-09	1941-05	Polish officers		held:polandeast	
+SU	1939-09	1941-05	Polish prisoners		fought:polandeast	
+SU	1939-09	1941-05	Polish prisoners		held:polandeast	
+SU	1939-09	1941-05	German part of Poland		fought:polandeast	
+SU	1939-09	1941-05	German part of Poland		held:polandeast	
+SU	1939-09	1941-05	young Ukrainians		fought:polandeast	
+SU	1939-09	1941-05	young Ukrainians		held:polandeast	
+SU	1939-09	1941-05	eastern Poland		held:polandeast	
+SU	1939-11	1940-03	Helsinki		fought:karelia	
+SU	1939-11	1940-03	44th Rifle Division		fought:karelia	
+SU	1939-11	1940-03	peace with Finland		fought:karelia	
+SU	1940-06	1940-06	occupies Lithuania		held:baltics,held:bessarabia	
+SU	1940-07	1941-05	In Lithuania		held:baltics	
+SU	1940-07	1941-05	In Estonia		held:baltics	
+SU	1940-07	1941-05	Baltic republics		held:baltics	
+SU	1940-07	1941-05	Bukovina		held:bessarabia	
+SU	1941-06	1941-06	in Moldavia and Bukovina		held:baltics,held:bessarabia	
+SU	1941-06	1941-06	Germany attacks		war:DE-SU	
+SU	1941-06	1941-06	The German army and the SS		war:DE-SU	
+SU	1941-07	1941-12	*		war:DE-SU	everything of these months comes out of that war
+ES	1936-07	1936-07	insurgents		rising	
+ES	1936-07	1936-07	On 18 July		rising	
+ES	1936-07	1936-07	rising fails		rising	
+ES	1936-08	1939-08	*		rising	

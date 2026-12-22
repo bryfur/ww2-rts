@@ -766,6 +766,7 @@ private:
     void sail(bool first = false);
     void broadside();
     int offQuay(int quay, uint8_t nation) const;
+    navy::Navy::Passage_ askVoyage(int unit, int cell, navy::Shore& v, const navy::Navy::Passage_* like) const;
     void lostAtSea(int unit, int dead, int taken);
     void shipping();                                            // troops that come to the quay, and those that are landed
     bool lift(int unit, int cell, navy::Lift& l, std::string& no) const;

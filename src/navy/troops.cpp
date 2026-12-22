@@ -32,7 +32,7 @@ void Navy::draw(Voyage& v) const {
     r.room.assign(r.way.size(), {});
 }
 
-Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
+Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage_* like) const {
     Passage_ r;
     if (!l.nation || l.men <= 0) return r.no = "there is nobody to go", r;
     // Who is still on the way to the quay can be told another place; the ships that wait for him count as free.
@@ -70,6 +70,8 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
     a.avoid = &avoid;
     for (size_t k = 0; k < pairs.size() && k < 4 && r.way.empty(); ++k) {
         const auto [d, f, t] = pairs[k];
+        if (like && like->from == f && like->to == t && !like->way.empty()) { r.from = f, r.to = t, r.way = like->way; break; }
+        like = nullptr;
         const Port& p = book->ports[size_t(f)];
         auto way = book->water.way(p.lane.front(), t < 0 ? beach : book->ports[size_t(t)].lane.front(), a);
         if (way.empty()) continue;
@@ -80,6 +82,7 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
         r.way.erase(std::unique(r.way.begin(), r.way.end()), r.way.end());
     }
     if (r.way.size() < 2) return r.way.clear(), r.no = "there is no way there by sea", r;
+    if (like && !like->ok) like = nullptr;                      // it was refused before its risk was reckoned
     double length = 0;
     for (size_t i = 0; i + 1 < r.way.size(); ++i) length += apart(r.way[i], r.way[i + 1]);
     r.ships = std::clamp(int(std::lround((l.men * kTonsMan + l.tanks * kTonsTank) / kSteamer)), 1, 40), r.tons = r.ships * kSteamer;
@@ -91,7 +94,8 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
     r.most = has / r.tons;
     if (!r.most) return r.no = "there is not so much shipping", r;
     if (used + r.tons > has) return r.no = "the ships are on other voyages", r;
-    risk(l, r, s);
+    if (like) r.risk = like->risk, r.men = like->men;
+    else risk(l, r, s);
     r.ok = true;
     return r;
 }

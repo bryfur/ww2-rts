@@ -360,7 +360,7 @@ public:
     // Troops by sea. ships and tons it takes; sails, lands: hours from now, when the troops stand at the quay already; most: so many like it can go at one time.
     struct Passage_ { bool ok = false; std::string no; int ships = 0, tons = 0, sails = 0, lands = 0, most = 0, risk = 0, men = 0; int from = -1, to = -1; std::vector<Point> way; };
     // risk: thousandths of its ships, men: of its men, that his admirals expect to lose, by where the enemy's fleet is at home and his aircraft are based; not by what is at sea.
-    Passage_ considerVoyage(const Lift& l, const Shore& s) const;
+    Passage_ considerVoyage(const Lift& l, const Shore& s, const Passage_* like = nullptr) const;       // like: one asked just before; the same harbours, the same way and risk
     void risk(const Lift& l, Passage_& r, const Shore& s) const;
     Passage_ orderVoyage(const Lift& l, const Shore& s);
     void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins

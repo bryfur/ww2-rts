@@ -353,6 +353,14 @@ int main() {
             const auto w = f.considerVoyages(list, aix);
             const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             check(list.size() == 3 && w.go >= 1 && w.wait >= 1 && w.go + w.wait == 3 && w.last > w.first, ("three from Africa: " + std::to_string(w.go) + " go, " + std::to_string(w.wait) + " wait, ashore after " + std::to_string(w.first) + " to " + std::to_string(w.last) + " h; milliseconds to ask: " + w.no).c_str(), ms);
+            // A pointer that moves asks for an army: a dozen British divisions at once.
+            std::vector<int> army;
+            for (int i = 0; i < int(f.units.size()) && army.size() < 12; ++i) if (const campaign::Unit& u = f.units[size_t(i)]; u.nation == f.player && u.cell >= 0 && f.types[size_t(u.type)].men > 9000 && !u.gone_() && f.owner[size_t(u.cell)] == f.player) army.push_back(i);
+            for (int i : army) if (f.units[size_t(i)].state == campaign::State::Mobilising) f.units[size_t(i)].state = campaign::State::Ready;
+            const auto t1 = std::chrono::steady_clock::now();
+            const auto many_ = f.considerVoyages(army, douai);
+            const double ms_ = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
+            check(army.size() == 12 && many_.go + many_.wait > 8 && ms_ < 60, ("a dozen at once: " + std::to_string(many_.go) + " go, " + std::to_string(many_.wait) + " wait; milliseconds to ask").c_str(), ms_);
             f.orderVoyages(list, aix);
             campaign::Campaign g_ = f;
             check(g_.load(f.save()) && g_.hash() == f.hash(), "who waits is saved");

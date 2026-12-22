@@ -192,14 +192,20 @@ int toQuay(const Ground& g, int from, navy::Point quay) {       // hours to the 
     return km < 24 ? 0 : km < 60 ? int(km / 2.5) : 36 + int(km * 1.3 / 25);
 }
 }  // namespace
-navy::Navy::Passage_ Campaign::considerVoyage(int i, int cell) const {
+navy::Navy::Passage_ Campaign::askVoyage(int i, int cell, navy::Shore& v, const navy::Navy::Passage_* like) const {
     navy::Navy::Passage_ r;
     navy::Lift l;
-    if (!sea) return r.no = "there are no ships", r;
     if (!lift(i, cell, l, r.no)) return r;
     // Not where an enemy is known to stand; for a held shore there is no rule yet. Whoever stands there unseen is met there.
-    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { if (l.shore && v.coast(l.nation, l.to, false) == navy::Shore::Held) r.no = "the shore is held"; else r = sea.considerVoyage(l, v); });
+    if (l.shore && v.coast(l.nation, l.to, false) == navy::Shore::Held) return r.no = "the shore is held", r;
+    r = sea.considerVoyage(l, v, like);
     if (r.ok) { const int more = toQuay(*ground, units[size_t(i)].cell, sea.book->ports[size_t(r.from)].at); r.sails += more, r.lands += more; }
+    return r;
+}
+navy::Navy::Passage_ Campaign::considerVoyage(int i, int cell) const {
+    navy::Navy::Passage_ r;
+    if (!sea) return r.no = "there are no ships", r;
+    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { r = askVoyage(i, cell, v, nullptr); });
     return r;
 }
 navy::Navy::Passage_ Campaign::orderVoyage(int i, int cell) {
@@ -223,15 +229,17 @@ Campaign::Convoyage Campaign::considerVoyages(const std::vector<int>& list, int 
     Convoyage all;
     if (!sea) return all.no = "there are no ships", all.refused = int(list.size()), all;
     double lost = 0, dead = 0, men = 0;
-    std::vector<double> back;                                   // of the ships that go in one round: when they are home again
+    navy::Navy::Passage_ last;
+    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) {
     int tons = 0, round = 0;
     for (int i : list) if (i >= 0 && size_t(i) < units.size()) {
-        const navy::Navy::Passage_ r = considerVoyage(i, cell);
+        const navy::Navy::Passage_ r = askVoyage(i, cell, v, last.way.empty() ? nullptr : &last);
+        if (r.ok) last = r;
         const bool later = !r.ok && r.no == kNoShips;
         if (!r.ok && !later) { ++all.refused, all.no = r.no; continue; }
         const uint8_t n = units[size_t(i)].nation;
         int used = 0;
-        for (auto& v : sea.voyages) if (v.what.nation == n) used += v.ships * 3500;
+        for (auto& o : sea.voyages) if (o.what.nation == n) used += o.ships * 3500;
         if (later || used + tons + r.tons > sea.book->lift[n]) {
             // The next round begins when the first ships are home: there and back again, once more for each round.
             if (!all.go && !all.wait) round = 1;
@@ -244,6 +252,7 @@ Campaign::Convoyage Campaign::considerVoyages(const std::vector<int>& list, int 
         lost += double(r.risk) * r.ships, dead += double(r.men) * units[size_t(i)].men, men += units[size_t(i)].men;
         all.from = r.from, all.to = r.to;
     }
+    });
     if (all.ships) all.risk = int(std::lround(lost / all.ships));
     if (men > 0) all.men = int(std::lround(dead / men));
     return all;

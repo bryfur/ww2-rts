@@ -694,7 +694,8 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
         const Rect box{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 37 * s};
         if (over(box)) p.t.box(box.x0, box.y0, box.x1, box.y1, alpha(kInk, 0.07f));
         p.cross(x + 5 * s, y + 13 * s, 4 * s, 1.8f * s, on ? kRed : alpha(kRed, 0.45f));
-        p.type(x + 18 * s, y + 17 * s, short_(capital(place), 13.5f, r - x - 74 * s), 13.5f), p.sign(r, y + 17 * s, when, 12, kFaint, Right), p.sign(x + 18 * s, y + 31 * s, who, 12, kFaint);
+        const float room = r - x - 26 * s - (when.empty() ? 0 : p.t.width(when, {12 * s, 0, 0, 0.012f, Text::Sign}));
+        p.type(x + 18 * s, y + 17 * s, short_(capital(place), 13.5f, room), 13.5f), p.sign(r, y + 17 * s, when, 12, kFaint, Right), p.sign(x + 18 * s, y + 31 * s, who, 12, kFaint);
         p.t.box(x, y + 37 * s, r, y + 37 * s + l, kRule);
         hots_.push_back({box, std::move(click), {}, name});
         y += 38 * s;
@@ -714,10 +715,9 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
     int k_ = 0;
     for (auto& f : g.fights) {                                  // every one goes on, whether we look or not
         if (!ownFight(g, f)) continue;
-        const int lost = f.us.men - f.us.menNow, tanks = f.us.tanks - f.us.tanksNow;
-        std::string when = lost > 0 ? thousands(lost) + " men" : "";
-        if (tanks > 0) when += (when.empty() ? "" : ", ") + say("%d tanks", tanks);
-        row((f.mine ? "\u25a0 " : "") + capital(f.name), names(f.ours), when.empty() ? "" : when + " lost", true, [this, &g, key = f.key] { for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; } }, say("battle:%d", ++k_));
+        const int lost = f.us.men - f.us.menNow;
+        const std::string when = lost > 0 ? thousands(lost) + " lost" : "";
+        row((f.mine ? "\u25a0 " : "") + capital(f.name), names(f.ours), when, true, [this, &g, key = f.key] { for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; } }, say("battle:%d", ++k_));
     }
     if (g.now() && g.fights.empty()) {
         std::vector<int> ours;

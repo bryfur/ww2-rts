@@ -75,6 +75,8 @@ def main():
             h = min(got, key=lambda h: (h[4] != name, math.hypot((h[0] - lo) * k, h[1] - la)))
             used.add(h)
             t += [h[2], h[3]]
+            if h[4] == name and h[5] > 0.01:
+                t[0], t[1] = h[0], h[1]                         # our table may know the place better too
             continue
         if number in exact and n * 0.02 < exact[number][1] < n * 4:
             t += [exact[number][1], "by number " + exact[number][2]]

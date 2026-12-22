@@ -144,7 +144,7 @@ def make():
     path = belt([(-2.62, .63, .30), (2.55, .69, .26)] + [(x, .465, .415) for x in WHEELS], sag=0)
     # the upper run lies on the wheels
     path = belt([(-2.62, .63, .30), (-1.86, .465, .43), (-.99, .465, .425), (-.12, .465, .425), (.88, .465, .43), (2.55, .69, .26)] + [(x, .465, .415) for x in WHEELS])
-    tracks(M, path, 1.21, .55, .172, thick=.05, horn=.10, inner=.5)
+    tracks(M, path, 1.21, .55, .172, thick=.05, horn=.10)
     wheels(M, lambda m: road_wheel(m, .415, .40, .07, dish=.05, hub=.34, hub_out=-.0, n=16, double=.07, holes=8), [(i + 1, x, .465) for i, x in enumerate(WHEELS)], 1.21)
     wheels(M, lambda m: idler_or_sprocket(m, .26, .30, .05, .09, .02, 5, 14, plate=True), [(6, 2.55, .69)], 1.21)
     wheels(M, lambda m: (idler_or_sprocket(m, .30, .34, .04, .11, .02, 6, 14, plate=True), [holes(m, .20, .055, 6, .162)]), [(7, -2.62, .63)], 1.21)

@@ -163,7 +163,7 @@ class Mesh:
         for i in range(n):
             if i in skip: continue
             (x0, z0), (x1, z1) = outline[i], outline[(i + 1) % n]
-            if a < 0: x0, z0, x1, z1 = x1, z1, x0, z0
+            if a > 0: x0, z0, x1, z1 = x1, z1, x0, z0
             with self.of(rivet=rivet.get(i, 0)): self.quad((x0, -w, z0), (x1, -w, z1), (x1, w, z1), (x0, w, z0))
 
     def loft(self, rings, caps=(False, True), smooth=True, closed=True):
@@ -250,9 +250,11 @@ class Mesh:
             if across:
                 d = (x1 - x0) / n; a = x0 + d * i
                 self.poly([(a, y0, z + .004), (a + d * tilt, y0, z + h), (a + d * tilt, y1, z + h), (a, y1, z + .004)])
+                self.poly([(a + d * tilt, y0, z + h), (a + d * (tilt + .1), y0, z), (a + d * (tilt + .1), y1, z), (a + d * tilt, y1, z + h)])
             else:
                 d = (y1 - y0) / n; a = y0 + d * i
                 self.poly([(x0, a + d * tilt, z + h), (x0, a, z + .004), (x1, a, z + .004), (x1, a + d * tilt, z + h)])
+                self.poly([(x0, a + d * (tilt + .1), z), (x0, a + d * tilt, z + h), (x1, a + d * tilt, z + h), (x1, a + d * (tilt + .1), z)])
 
     @fitting
     def handle(self, x, y, length=.12, h=.035, rz=0, r=.007):

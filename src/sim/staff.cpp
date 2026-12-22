@@ -12,6 +12,7 @@ constexpr int kKept = 6;
 constexpr int kThink = 25, kPrepare = 60;                      // minutes a staff takes to make up its mind; for its first plan
 constexpr int kRear = 30;                                       // minutes a rearguard stays when a line is given up. Ours
 constexpr int kHasty = 12, kWord = 15;                          // the head of a column needs so long to see what it has met, and to pass the word
+constexpr int kLead = 40;                                       // minutes the forward detachment has before the others set out. Ours
 constexpr int kDear = 5;                                        // a battalion of foot breaks its attack off after so many of a hundred. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
@@ -615,16 +616,56 @@ bool Battle::follow(int index) {
     for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; if (b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].go && b.plan[size_t(b.task)].by == index) for (int i : b.companies) if (companies[size_t(i)].moving) { h.look = tick + 10; return true; } }
     for (Man& m : all) m.ahead = (m.x - cx) * ux + (m.y - cy) * uy;
     std::stable_sort(all.begin(), all.end(), [](const Man& a, const Man& b) { return a.ahead > b.ahead; });
-    for (size_t k = 0; k < all.size(); ++k) {
-        Battalion& b = battalions[size_t(all[k].n)];
-        const float side = k % 2 ? 450.0f : -450.0f, back = 900.0f * float(k / 2);
-        // The second pair starts when the first is half an hour ahead.
-        const Task t{tick + h.delay / 2 + int(k / 2) * 15, Mission::Reserve, int32_t(gx - ux * back + uy * side), int32_t(gy - uy * back - ux * side), 0, 0, 800, 0, true, index};
+    // A forward detachment goes before a long march: whoever is there to scout, and of a division on wheels its foremost motorised battalion
+    // and the engineers with it. It makes for the first bridge or crossing on the way and holds it until the others come; if there is none, for the goal.
+    int wheeled = 0, marching = 0;
+    for (const Man& m : all) { const Branch k = branchOf(*this, battalions[size_t(m.n)]); wheeled += k == Branch::Tank || k == Branch::MotorRifle, ++marching; }
+    const bool mobile = wheeled * 2 > marching;
+    std::vector<int> fore;
+    if (len > 3000) {
+        for (int n : h.battalions) {
+            const Battalion& b = battalions[size_t(n)];
+            const Branch k = branchOf(*this, b);
+            if (b.held || !(k == Branch::ArmouredCar || k == Branch::Tankette || (mobile && k == Branch::Engineer))) continue;
+            if (std::any_of(b.companies.begin(), b.companies.end(), [&](int i) { const Company& c = companies[size_t(i)]; return effective(c) && c.cohesion > 560; })) fore.push_back(n);
+        }
+        // Only if there is a main body left behind it, three battalions or more; and never the engineers alone.
+        const auto men = mobile ? std::find_if(all.begin(), all.end(), [&](const Man& m) { return branchOf(*this, battalions[size_t(m.n)]) == Branch::MotorRifle; }) : all.end();
+        if (men != all.end() && all.size() > 3) fore.push_back(men->n), all.erase(men);
+        else std::erase_if(fore, [&](int n) { return branchOf(*this, battalions[size_t(n)]) == Branch::Engineer; });
+    }
+    auto send = [&](int n, const Task& t) {
+        Battalion& b = battalions[size_t(n)];
         for (size_t q = b.plan.size(); q-- > size_t(b.task + 1);) if (b.plan[q].by == index || b.plan[q].start >= t.start) b.plan.erase(b.plan.begin() + long(q));
         b.plan.push_back(t), b.wake = tick;
+    };
+    if (!fore.empty()) {
+        float tx = gx, ty = gy;
+        std::vector<int32_t> way;                               // the last point first
+        ground.path(int32_t(cx), int32_t(cy), h.goalX, h.goalY, mobile ? Mover::Light : Mover::Men, way);
+        float px = cx, py = cy;
+        for (size_t q = way.size(); q >= 2 && tx == gx && ty == gy; q -= 2) {
+            const float nx = float(way[q - 2]), ny = float(way[q - 1]), dx = nx - px, dy = ny - py, l2 = dx * dx + dy * dy + 1;
+            float best = 2;
+            for (auto [wx, wy] : ground.ways()) {
+                const float along = std::clamp(((float(wx) - px) * dx + (float(wy) - py) * dy) / l2, 0.0f, 1.0f);
+                if (along < best && std::hypot(float(wx) - px - dx * along, float(wy) - py - dy * along) < 200 && std::hypot(float(wx) - cx, float(wy) - cy) > 1200) best = along, tx = float(wx) + ux * 300, ty = float(wy) + uy * 300;
+            }
+            px = nx, py = ny;
+        }
+        for (size_t k = 0; k < fore.size(); ++k) {
+            const float side = float((k + 1) / 2) * (k % 2 ? 300.0f : -300.0f);
+            send(fore[k], Task{tick + std::min(h.delay, 30) / 3, Mission::Reserve, int32_t(tx + uy * side), int32_t(ty - ux * side), 0, 0, 700, 0, true, index});
+        }
     }
-    h.look = tick + h.delay / 2 + 30;
-    events.push_back({tick, h.name + " follows, nobody in the way", -1, -1, int(h.side), h.goalX, h.goalY});
+    const int wait = fore.empty() ? 0 : kLead;
+    for (size_t k = 0; k < all.size(); ++k) {
+        const float side = k % 2 ? 450.0f : -450.0f, back = 900.0f * float(k / 2);
+        // The second pair starts when the first is half an hour ahead.
+        send(all[k].n, Task{tick + h.delay / 2 + wait + int(k / 2) * 15, Mission::Reserve, int32_t(gx - ux * back + uy * side), int32_t(gy - uy * back - ux * side), 0, 0, 800, 0, true, index});
+    }
+    h.look = tick + h.delay / 2 + wait + 30;
+    events.push_back({tick, h.name + (fore.empty() ? " follows, nobody in the way" : " follows, nobody in the way, a forward detachment ahead"), -1, -1, int(h.side), h.goalX, h.goalY});
     return true;
 }
 

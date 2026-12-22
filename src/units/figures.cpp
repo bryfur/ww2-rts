@@ -296,7 +296,10 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model) && (&piece == &it || it.index < 3)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
             if (foot_ && piece.role == Item::Weapon && sink > 0 && (clip == Prone || clip == Hug)) clip = Kneel;      // below the ground already: he ducks, and does not lie down
             // Where the ground itself is cut he stands on its bottom; nothing is laid upon it, and nobody has to be drawn lower.
-            cut = (hole != None || sink != 0) && dist < (v.gpu.small ? 80 : 150) && Digger::fine(v, m.ox + double(x), m.oy + double(y));      // farther off the land is drawn too coarsely for a hole of one man
+            // Farther off the land is drawn too coarsely for a hole of one man; a trench can still be seen.
+            const bool trench = it.trench && b.dug >= kLinked;
+            cut = (hole != None || sink != 0) && (trench ? v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) < -0.1f : dist < (v.gpu.small ? 80 : 150) && Digger::fine(v, m.ox + double(x), m.oy + double(y)));
+            if (trench) hole = None;
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
         // Who is on the roads without fighting has movements of his own.

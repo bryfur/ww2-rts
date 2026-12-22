@@ -30,6 +30,7 @@ void Campaign::begin() {
         u.target = u.cell, u.wait = 0;
         u.state = u.ready > hour ? State::Mobilising : State::Ready;
         nations[u.nation].start += u.men;
+        if (types[size_t(u.type)].local && u.camp < 0) u.camp = u.cell;
         if (const uint8_t o = owner[size_t(u.cell)]; o && !friends(u.nation, o) && u.state == State::Ready) owner[size_t(u.cell)] = u.nation;      // a garrison in another country
     }
     for (auto& w : wings) w.zone = -1;
@@ -263,7 +264,7 @@ void Campaign::hold() {
         for (int y = -3; y <= 3 && !kept; ++y) for (int x = -3; x <= 3 && !kept; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
             if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
-            for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || std::max(std::abs(x), std::abs(y)) == 0;
+            for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || u.next == c || std::max(std::abs(x), std::abs(y)) == 0;
         }
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];

@@ -73,10 +73,10 @@ void Campaign::arrivals() {
                 Hq& to = hqs[size_t(n)];
                 if (to.parent < 0 && q.parent != n) to.parent = q.parent;
                 to.stance = q.stance, to.legs = q.legs, to.leg = q.leg, to.cell = q.cell, to.plan = q.plan, to.objective = q.objective;
-                to.held = q.held, to.asks = q.asks, to.order = q.order, to.orderIn = q.orderIn, to.ownStance = q.ownStance, to.ownLegs = q.ownLegs;
+                to.held = q.held, to.asks = q.asks, to.order = q.order, to.running = q.running, to.runs = q.runs, to.orderIn = q.orderIn, to.ownStance = q.ownStance, to.ownLegs = q.ownLegs;
                 for (Unit& u : units) if (u.hq == h) u.hq = int16_t(n);
                 for (Hq& o : hqs) if (o.parent == h && &o != &to) o.parent = int16_t(n);
-                q.held = false;
+                q.held = q.runs = false;
             }
             changed[i] = 1;
             continue;

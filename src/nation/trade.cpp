@@ -85,9 +85,9 @@ void Economy::tradeMonth(int month) {
         for (int k = 0; k < kAbroad; ++k) got[k] += extra[k];
         left = after;
     }
-    // What is still left buys for the stores: up to half as much again of what cannot be had in clearing.
+    // What is still left buys for the stores: up to half as much again (or what the row stores_bought says) of what cannot be had in clearing.
     int64_t store[kAbroad] = {}, stored[kAbroad];
-    for (int k : {FromOre, FromOil, FromMetals, FromRubber}) store[k] = left > 0 ? p.want[k][Free] / 2 : 0;
+    for (int k : {FromOre, FromOil, FromMetals, FromRubber}) store[k] = left > 0 ? part(p.want[k][Free], D.get("stores_bought", 500)) : 0;
     left = spend(left, store, policy.abroad, stored);
     for (int k = 0; k < kAbroad; ++k) {
         p.spent[k][Clearing] = got[k];

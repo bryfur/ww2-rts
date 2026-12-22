@@ -114,6 +114,47 @@ int main(int, char** argv) {
             for (int h = 0; h < 5 * 24; ++h) { p.step(); if (std::getenv("WW2_FIGHTS") && h % 6 == 5) for (int i : sent) { const Progress g = p.progress(i); const Unit& u = p.units[size_t(i)]; printf("      %5.2f %-28s %.0f km, %s %s, %d h; mission %d state %d heart %d men %d tired %d stores %d assault %d target %s\n", p.since() / 24.0 + 1, u.name.c_str(), p.ground->metres(u.cell, mark) / 1000, words(g.doing), words(g.reason), g.hours, int(u.mission), int(u.state), u.cohesion, u.men, u.fatigue, std::min(u.supply, u.ammo), u.assault >= 0, p.place(u.target).c_str()); } for (int i : sent) if (p.units[size_t(i)].assault >= 0) { if (began < 0) began = p.since(); fought |= 1 << (std::find(sent.begin(), sent.end(), i) - sent.begin()); } }
             check(began >= 0 && began - from <= promised + 6 && began < 5 * 24, "and they attack at the hour that was named, six hours later at the most: day of September", began / 24 + 1);
             check(fought == 7, "all three of them", fought);
+            {   // In the middle of it he sends one of them elsewhere: it lets go, and goes there.
+                Campaign s = begin("1939-09-01");
+                s.player = me;
+                while (s.since() < from) s.step();
+                for (int i : sent) s.order(i, Mission::Attack, mark);
+                int h = 0;
+                while (h < 72 && s.units[size_t(sent[1])].assault < 0) s.step(), ++h;
+                map::project(6.75, 49.15, x, y);                // back and to the west, ours
+                const int there = p.ground->cellAt(x, y);
+                double ex, ey;
+                map::project(6.60, 49.42, ex, ey);              // another part of the front, on the other bank
+                const int foe = p.ground->cellAt(ex, ey);
+                const bool was = s.units[size_t(sent[1])].assault >= 0;
+                const Reply r = s.order(sent[1], Mission::Attack, foe);
+                const double begun = s.ground->metres(s.units[size_t(sent[1])].cell, foe);
+                int late = 0;
+                for (int k = 0; k < r.arrives - 1; ++k) s.step();
+                const int until = s.units[size_t(sent[1])].assault;
+                for (int k = 0; k < 40; ++k) { s.step(); late += k > 2 && s.units[size_t(sent[1])].assault == until && until >= 0; }
+                check(was && r && until >= 0 && !late && s.ground->metres(s.units[size_t(sent[1])].cell, foe) < begun, "sent elsewhere in the middle of the attack: hours for which it goes on with the old one", late);
+                (void)there;
+            }
+            {   // As Germany, an army with home guards beside its divisions: he sends the army, not them.
+                Campaign s = begin("1939-09-01");
+                s.player = him;
+                for (int k = 0; k < 30; ++k) s.step();
+                int h = -1;
+                for (size_t k = 0; k < s.hqs.size(); ++k) if (s.hqs[k].nation == him && s.hqs[k].name == "3rd Army") h = int(k);
+                Directive o;
+                map::project(21.01, 52.23, x, y);
+                o.stance = Stance::Attack, o.objective = p.ground->cellAt(x, y);
+                const bool signed_ = h >= 0 && bool(s.direct(h, o));
+                int guards = 0, divisions = 0;
+                for (int k = 0; k < 72; ++k) { s.step(); divisions = 0; for (auto& u : s.units) if (u.nation == him && u.told) (s.types[size_t(u.type)].local ? guards : divisions) += 1; }
+                const std::vector<int> mine = [&] { std::vector<int> v; for (size_t k = 0; k < s.units.size(); ++k) if (!s.units[k].gone_()) for (int q = s.units[k].hq; q >= 0; q = s.hqs[size_t(q)].parent) if (q == h) { v.push_back(int(k)); break; } return v; }();
+                for (int k = 0; k < 24 * 20; ++k) s.step();
+                int gone = 0;
+                for (int k : mine) if (!s.units[size_t(k)].gone_()) { bool in = false; for (int q = s.units[size_t(k)].hq; q >= 0; q = s.hqs[size_t(q)].parent) in |= q == h; gone += !in; }
+                check(mine.size() > 5 && !gone, "in twenty days nobody takes a division from the army he leads: taken", gone);
+                check(signed_ && divisions > 3 && !guards, "3rd Army sent to Warsaw: its divisions go by his order, the frontier guards not: guards", guards);
+            }
             int said = 0, silent = 0;
             for (auto& e : p.events) said += e.what == Event::Stuck && e.nation == me && e.unit >= 0 && std::count(sent.begin(), sent.end(), e.unit);
             for (int i : sent) if (const Progress g = p.progress(i); g.doing == Progress::Idle && g.reason == Reason::None) ++silent;

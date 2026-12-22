@@ -70,21 +70,33 @@ From July 1940, half a year on: ammunition 63,000 t a month becomes 88,000, besi
 `data/nation/1936-01-01/` holds the Germany of that day; files it lacks are the war's. `load(folder, files, error, "1936-01-01")` reads it. A start is one in peace
 when its `start.tsv` has an `exchange`. The plants, people and rules are the same. `src/nation/peace.cpp` adds what bound Germany then, and all of it ends with `mobilise()`:
 
-- **Foreign exchange.** What exports earn, less interest and clearing debts, pays for five kinds of imports: metals and rubber, oil, food, fibres, the rest. The plan shares it out (page Trade);
-  what one does not need goes round again. Exports follow the world's markets, the steel given to them, the fibres bought for them, and prices. As more people have work, more is wanted.
-- **Work.** 2.5 million are without work. The branches hire what they lack, slowly, and most of those they get have to learn. A class that comes home looks for work too.
-- **Service.** Each October a class is called up; it serves `term` months, then belongs to the reserve. Reserve and Landwehr divisions are only weapons in a store and lists of names until `mobilise()`.
+- **Two purses** (`trade.cpp`). About a tenth of the exports is paid in free currency, which buys anywhere; the rest is goods against goods, land by land (clearing). Seven wants (food, fibres, ore, oil, metals, rubber,
+  the rest) each need some of both: `free` in `routes.tsv`, `free_*` in `start.tsv`. The plan's shares divide both purses (page Trade); what one want does not need goes round again. What free currency lacks can in part be had
+  in clearing, dearer (`swap_*`): the New Plan. More can be sold for free currency, each extra mark at the cost of another (`freeexport`). Gold that is left over buys for the stores. How the wants divide between the purses is ours;
+  one figure stands behind it, 6 to 7 % of the trade in free currency (FRUS35).
+- **Work.** 2.5 million are without work. The branches hire what they lack, one in ten of those who look finds what fits in a month. Frost stops the building sites from December to February. The count is that of the labour exchanges, and the
+  report says who is not in it: men in the labour service (SJB39), in the army's short courses, soldiers, women who gave up work for a marriage loan, Jews driven out of theirs.
+- **Service.** Each October a class is called up; it serves `term` months, then belongs to the reserve. Three sorts of reserve: men who have served, men taught for ten weeks (`courses`; 808,000 until 1939), soldiers of the old war.
+  Reserve and Landwehr divisions are only weapons in a store and lists of names until `mobilise()`; `wave` in `types.tsv` says whether the younger or the older men fill them, and that and the officers make their quality.
+- **Officers.** 9,900 with the recalled ones, against 44 for a thousand men that the General Staff reckoned with. A cadet is a lieutenant after two years (`cadets`), whatever is ordered later. Below 70 % of the need divisions learn
+  more slowly, at worst at half speed. In a war the reserve's officers come to them, and the measure is the mobilisation plan's 22.
+- **Steel is not rationed at first**: half of it goes to whoever has ordered. When for two months a tenth more is ordered than there is, quotas begin for good; by history's decisions that is January 1937, with a fifth less capacity June 1936.
+  Then, as in the war, a quota is a promise: what does not come is owed, office by office, and is made good before new steel is given out, as far as a third more goes.
+- **Aircraft** crash and wear out without a war, and a model no longer built goes to the schools.
 - **Money.** What the forces cost above the taxes is owed. What savings and bills cannot take up drives prices, and dear goods sell badly abroad.
 - **Countries that are annexed** are regions like any other: `hold()` gives their works, and rows of `events_history.tsv` that need the region bring workers, soldiers, gold and arms
   (`gain.*`, `seize.*`). Nothing comes because a date has come.
 
 Rows `war.KEY` of `start.tsv` take the place of KEY with mobilisation: rationing, blockade stocks, the needs of the forces.
 
-**What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 17 % too low in the run for want of it.
+**What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 11 % too low in the run, and that may be why.
 
-By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (but those of 1938) and ore, and within 20 % for aircraft and the cost of the forces. About 9 thousand million are owed by March 1938 (12 in Mefo
-bills). On 1 September 1939 the run has 107 divisions, 3.2 million in the army and 950,000 t of ammunition where the war's own start has 103, 3.8 and 1.15 million. Going on into the war without a new
-fit, it makes 82 % of the steel of the other start in 1940 and 72 % in 1942.
+By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (1938: -11 %), aircraft and the cost of the forces; the ore dug in 1938 is 14 % too much. The mean of the unemployed is 6 % too high in 1936 and 14 % too low in 1937: the winters
+are too mild. The bridge of `docs/prewar.md`: on 1 October 1938 46 divisions (46), 2,607 tanks (2,608), 2,850 combat aircraft (3,194); on 1 September 1939 105 divisions (103), 3.83 million men (3.74), 2,030,000 t of steel a month (1,975,000), 970,000 t of
+ammunition (1,154,000), tanks by model within 17 %. Nothing was pulled at the end: what was wrong was a rule (hands in the chemical works were measured by the works of 1936). Going on into the war without a new fit it makes 97 % of the other start's steel in 1940
+and 90 % in 1942, tanks 95 and 87, aircraft 92 and 86.
+
+`might()` is Germany as others see it, and `powers.tsv` what the others had, 1933 to 1939: for the governments of `src/states`, whose alarm and programmes turn on it.
 
 The record from January 1936 is in `1936-01-01/facts.tsv`, a line for every month; the war's record follows it.
 

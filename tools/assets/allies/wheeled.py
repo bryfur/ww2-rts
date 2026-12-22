@@ -80,11 +80,11 @@ def tilt(m, x0, x1, w, z0, z1, hoops=4, mat='canvas', arch_h=.18, back=True):
     with m.of(mat), m.core(2):
         r = [m.add([(x, y * (k + (1 - k) * .5), z0 + (z - z0) * k) for y, z in prof]) for x, k in xs]
         for a, b in zip(r, r[1:]):
-            for i in range(len(prof) - 1): m.face([a[i + 1], a[i], b[i], b[i + 1]], True)
-        m.face(r[-1][::-1])
-        if back: m.face(r[0])
+            for i in range(len(prof) - 1): m.face([a[i], a[i + 1], b[i + 1], b[i]], True)
+        m.face(r[-1])
+        if back: m.face(r[0][::-1])
     if not back:
-        with m.of('dark'): m.poly([(x0 + .25, y * .98, z) for y, z in prof])
+        with m.of('dark'): m.poly([(x0 + .25, y * .98, z) for y, z in prof[::-1]])
         tarp(m, x0 + .02, 0, w * 1.7, .06, 'y', z=z1 - arch_h * .9)
 
 

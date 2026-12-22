@@ -87,12 +87,12 @@ def hull(M):
     m.mark('rear')
 
 
-def turret(M):
-    cx, zb = -.05, 1.65; zr = 2.245
+def turret(M, cx=-.05, zb=1.65, zr=2.245, gun47_=False):
+    """APX 3 with the 25 mm gun, or the very similar APX 2 of the AMC 35 with the 47"""
     t = M.part('turret', (cx, 0, zb), 'hull')
     low = [(.74, .36), (.40, .66), (-.40, .66), (-.86, .34)]; up = [(.50, .27), (.24, .46), (-.30, .46), (-.60, .24)]
     with t.at((cx, 0, 0)):
-        t.lathe([(.64, 1.61), (.64, 1.67)], 18, caps=False)
+        t.lathe([(.64, zb - .04), (.64, zb + .02)], 18, caps=False)
         with t.core():
             i, j = t.add(plan(low, zb)), t.add(plan(up, zr))
             for k in range(8):
@@ -109,18 +109,20 @@ def turret(M):
             with t.at((.20, -.24, 0)): periscope(t, .09, .06)
         for s in (1, -1):
             nr = (0, s * .59, .20)
-            with t.frame((.0, s * .565, 1.94), (1, 0, 0), nr):
+            with t.frame((.0, s * .565, zb + .29), (1, 0, 0), nr):
                 t.box(-.12, .12, -.04, .04, 0, .035, False, .012)
                 with t.of('dark'), t.drawn(): t.box(-.08, .08, -.008, .010, .035, .039)
-            with t.frame((.45, s * .465, 1.95), (.33, -s * .30, 0), (.29, s * .33, .20)): t.disc(.045, .03, 8)
-            with t.frame((-.52, s * .44, 1.95), (-.44, -s * .30, 0), (-.30, s * .45, .22)): t.panel(-.12, .12, -.14, .14, .015); t.handle(0, 0, .10)
-    tx, tz = cx + .62, 1.93; gy = .13
+            with t.frame((.45, s * .465, zb + .30), (.33, -s * .30, 0), (.29, s * .33, .20)): t.disc(.045, .03, 8)
+            with t.frame((-.52, s * .44, zb + .30), (-.44, -s * .30, 0), (-.30, s * .45, .22)): t.panel(-.12, .12, -.14, .14, .015); t.handle(0, 0, .10)
+    tx, tz = cx + .62, zb + .28; gy = .13
     g = M.part('gun', (tx, 0, tz), 'turret')
     with g.at((tx, 0, tz)):
         shields(g, -gy, gy, r=.235, w=.24, a0=-20, a1=150)
     b = M.part('barrel', (tx, -gy, tz), 'gun', recoil=.2)
-    with b.at((tx, -gy, tz)): barrel(b, [(.28, .055), (.55, .050), (.56, .034), (1.30, .024), (1.31, .038), (1.42, .038)], .0125, 9)
-    M.place('muzzle', (tx + 1.42, -gy, tz), 'gun'); M.place('muzzle_mg', (tx + .5, gy, tz), 'gun'); M.place('hatch_commander', (cx - .16, -.20, zr + .03), 'turret')
+    with b.at((tx, -gy, tz)):
+        if gun47_: gun47(b)
+        else: barrel(b, [(.28, .055), (.55, .050), (.56, .034), (1.30, .024), (1.31, .038), (1.42, .038)], .0125, 9)
+    M.place('muzzle', (tx + (1.13 if gun47_ else 1.42), -gy, tz), 'gun'); M.place('muzzle_mg', (tx + .5, gy, tz), 'gun'); M.place('hatch_commander', (cx - .16, -.20, zr + .03), 'turret')
 
 
 def make():

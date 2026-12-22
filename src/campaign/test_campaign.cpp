@@ -226,6 +226,58 @@ int main(int, char** argv) {
             }
         }
     }
+    {   // What he has seen in peace is not whole again when he goes to war with whoever blew it (95).
+        Campaign c = war();
+        int far = -1;                                           // a square of country 2 with nobody of country 3 near
+        for (int q : c.ground->landCells) if (far < 0 && c.owner[size_t(q)] == 2) {
+            bool close = c.friends(3, 2);
+            for (int d = 0; d < 8; ++d) if (const int o = c.ground->step(q, d); o >= 0) { close |= c.friends(3, c.owner[size_t(o)]); for (int i : c.at(o)) close |= c.friends(3, c.units[size_t(i)].nation); }
+            if (!close && c.at(q).empty()) far = q;
+        }
+        auto down = [&](Campaign& w) { Campaign::Bridge b; b.id = 5, b.cell = far, b.nation = 2, b.length = 1000, b.state = Campaign::Bridge::Blown, b.since = w.hour * 60, w.bridges = {b}, w.player = 3; };
+        const auto was2 = c.nations[2].foes, was3 = c.nations[3].foes;
+        c.nations[3].foes = 0, c.nations[2].foes &= ~(1ull << 3);
+        down(c);
+        const size_t had = c.events.size();
+        c.hearOf(c.bridges[0]);
+        const bool seen = c.knows(c.bridges[0], 3), quiet = c.events.size() == had;
+        c.nations[3].foes |= 1ull << 2, c.nations[2].foes |= 1ull << 3;
+        check(far >= 0 && seen && quiet && c.knows(c.bridges[0], 3), "a bridge blown in a war that is not his: no word of it, and it stays down when he goes to war (95)", far);
+        down(c), c.hearOf(c.bridges[0]);
+        check(!c.knows(c.bridges[0], 3), "    but in his own war he hears of it only when somebody is there", 1);
+        // And a battle on that ground begins with what each side knows (94).
+        const std::vector<uint8_t> camp = [&] { std::vector<uint8_t> v(c.nations.size(), 0); v[2] = 1; return v; }();
+        std::vector<sim::Bridge> to(1);
+        to[0].id = 5, c.lend(to, camp);
+        check(to[0].state == sim::Bridge::Blown && to[0].by == sim::Side::Poland && to[0].known == 2, "a battle begins there: his side does not know what the war has not told him (94)", to[0].known);
+        c.bridges[0].told = true, to[0] = {}, to[0].id = 5, c.lend(to, camp);
+        check(to[0].known == 3, "    and knows what it has", to[0].known);
+        c.nations[2].foes = was2, c.nations[3].foes = was3;
+    }
+    {   // He wants his bridge to stand: the war sets no minute for it, not while the battle goes on and not after it, until he lets it go again (92).
+        Campaign c = war();
+        int cell = -1;
+        for (int q : c.ground->landCells) for (int d = 0; d < 8 && cell < 0; ++d) if (const int o = c.ground->step(q, d); o >= 0 && c.owner[size_t(q)] == 2 && c.owner[size_t(o)] == 1) cell = q;
+        Campaign::Bridge b;
+        b.id = 5, b.cell = cell, b.nation = 2, b.length = 50, b.state = Campaign::Bridge::Prepared, b.since = c.start * 60 - 60, b.sure = 1000;
+        c.bridges = {b}, c.player = 2;
+        const std::vector<uint8_t> camp = [&] { std::vector<uint8_t> v(c.nations.size(), 0); v[2] = 1; return v; }();
+        sim::Bridge there;
+        there.id = 5, there.state = sim::Bridge::Prepared, there.by = sim::Side::Poland, there.since = b.since, there.spared = 2;
+        Campaign free = c;
+        c.giveBack({there}, 0, 0, 1, 2, false);
+        std::vector<sim::Bridge> to(1);
+        to[0].id = 5, c.lend(to, camp);
+        const bool lent = to[0].state == sim::Bridge::Prepared && to[0].fuse < 0 && to[0].spared == 2;
+        c.giveBack({there}, 0, 0, 1, 2, true);
+        for (int i = 0; i < 30 && c.bridges.size() == 1 && c.bridges[0].state == Campaign::Bridge::Prepared; ++i) c.step(), free.step();
+        check(lent && c.bridges.size() == 1 && c.bridges[0].state != Campaign::Bridge::Blown && free.bridges[0].state == Campaign::Bridge::Blown, "a bridge he wants to stand is not blown by the war, as the same one is without his word (92)", c.bridges.empty() ? -1 : c.bridges[0].state);
+        Campaign d = war();
+        d.bridges = {b}, d.giveBack({there}, 0, 0, 1, 2, false);
+        const int held = d.bridges[0].fuse;
+        there.spared = 0, d.giveBack({there}, 0, 0, 1, 2, false);
+        check(held == Campaign::kHeld && d.bridges[0].fuse == -1, "    and is as any other when he takes that back (92)", d.bridges[0].fuse);
+    }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
         bool same = true, on = true;

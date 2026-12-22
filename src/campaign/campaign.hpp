@@ -485,6 +485,7 @@ public:
         bool told = false;                                      // the player's country knows that it is blown, though not by its own hand
     };
     std::vector<Bridge> bridges;
+    static constexpr int32_t kHeld = INT32_MAX;                 // as a fuse: the player has ordered it to stand, in a battle, and has not taken that back
     bool knows(const Bridge& b, uint8_t nation) const { return friends(nation, b.nation) || (nation == player && b.told); }        // what has been done to it
     struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
     std::vector<Charge> charges;

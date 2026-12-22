@@ -1,10 +1,12 @@
 #include "app/game.hpp"
+#include "physics/layer/record.hpp"
 #include "counters.hpp"
 #include "eyes.hpp"
 #include "fire.hpp"
 #include "looks.hpp"
 #include "relics.hpp"
 #include "packed.hpp"
+#include "dig.hpp"
 #include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
@@ -57,11 +59,16 @@ public:
                 h.shots.clear(), h.from = last->from, h.until = last->until;
                 for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
             }
-            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
+            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), units::wrecks(*s, g.player, h.breaks, h.fires), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
+        digger_.begin(v);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i)
+            if (s->field.tracks[i].cached >= 0 && !s->before->companies[i].gone() && units::known(*s, g.player, int(i)) > 0.5f) digger_.draw(v, s->field, s->m, s->field.tracks[i], uint64_t(uint32_t(s->key)) << 16 | i);
+        digger_.end(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (!s->field.tracks[i].works.wire.empty() && units::known(*s, g.player, int(i)) > 0.5f) digger_.wire(v, s->m, s->field.tracks[i], figures_);
         trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {
@@ -78,7 +85,7 @@ public:
                     for (int q = 0; q <= n; ++q, x0 = x, y0 = y) {
                         const float f = b.t0 + b.dt * float(q) / float(n);
                         units::Field::at(t, k, f, 1, x, y, h, go);
-                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes});
+                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes, c.half, c.tracks, b.led});
                     }
                 }
             }
@@ -120,7 +127,7 @@ private:
             if (it != had.end()) s = std::move(*it);
             else {
                 auto n = std::make_unique<Ground>();
-                n->ids = t.ids, n->key = t.key, n->ox = t.scene.x, n->oy = t.scene.y, dress(v, g, t, n->field), s = std::move(n), anew = true;
+                n->ids = t.ids, n->key = t.key, n->ox = n->field.ox = t.scene.x, n->oy = n->field.oy = t.scene.y, n->field.lain = [&g](int32_t cx, int32_t cy, int kind) { return physics::shelledAt(g.war, cx, cy)[size_t(kind)]; }, dress(v, g, t, n->field), s = std::move(n), anew = true;
             }
             s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
             stages_.push_back(std::move(s));
@@ -160,6 +167,8 @@ private:
             return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
         };
         const int day = int(std::floor(g.minutes() / 1440));
+        const int month = calendar::dateOf(day).month;
+        const bool winter = month == 12 || month <= 2;          // coats from December to February: ours
         f.dress.assign(t.now->companies.size(), nullptr);
         for (size_t i = 0; i < f.dress.size(); ++i) {
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
@@ -169,11 +178,11 @@ private:
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
             const int kind = own && g.outfits[size_t(look)].service == "refugees" ? int(i % 8) : 0;       // no two groups one behind the other are made up alike
-            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, units::looksAge(day) << 16 | int(n) << 8 | land});
+            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
-                k.nation = n, k.day = day;
+                k.nation = n, k.day = day, k.winter = winter;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99 + uint32_t(kind)));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
@@ -250,6 +259,7 @@ private:
     units::Fire fire_;
     units::Trains trains_;
     units::Things things_;
+    units::Digger digger_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

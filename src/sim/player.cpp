@@ -191,13 +191,19 @@ void Battle::take(int index, bool player) {
 void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vector<Line>& lines, int start, int end) {
     Headquarters& h = headquarters[size_t(index)];
     auto same = [&] {
-        if (h.mission != m || std::abs(h.goalX - x) + std::abs(h.goalY - y) > 300 || h.lines.size() != lines.size()) return false;
+        if (h.mission != m || std::abs(h.goalX - x) + std::abs(h.goalY - y) > 300) return false;
+        if (m == Mission::Withdraw && lines.empty()) return true;               // it keeps the lines it holds until then
+        if (h.lines.size() != lines.size()) return false;
         for (size_t k = 0; k < lines.size(); ++k) if (std::abs(h.lines[k].x0 - lines[k].x0) + std::abs(h.lines[k].y0 - lines[k].y0) + std::abs(h.lines[k].x1 - lines[k].x1) + std::abs(h.lines[k].y1 - lines[k].y1) > 600) return false;
         return true;
     };
     h.end = end;
-    if (same()) return;
-    h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0;
+    if (same()) { if (m == Mission::Withdraw) h.start = start; return; }         // earlier or later than was said
+    if (m == Mission::Withdraw && h.mission == Mission::Hold && lines.empty()) {
+        h.mission = m, h.goalX = x, h.goalY = y, h.start = start, h.wish = -1, h.look = std::min(h.look, tick + 1);
+        return;                                                 // whatever it is about to do in its line goes on
+    }
+    h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0, h.wish = -1;
     h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
 }
 

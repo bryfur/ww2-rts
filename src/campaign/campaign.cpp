@@ -134,6 +134,7 @@ void Campaign::step() {
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     history();
+    if (hour % 24 == 7) assemblies();
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
@@ -143,6 +144,7 @@ void Campaign::step() {
     if (hour % 24 == 4) allot();
     command();
     fight();
+    patrols();
     move();
     hold();
     rest();

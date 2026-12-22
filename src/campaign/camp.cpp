@@ -70,7 +70,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
 
     // ---- Airfields
     // Every field of the map takes the groups of its square, the largest first; who finds none lies on a meadow.
-    struct Field { Point at; double half; bool sheds; std::vector<const Glimpse::Flock*> groups; uint32_t seed; };
+    struct Field { Point at; double half; bool sheds; std::vector<const Glimpse::Flock*> groups; uint32_t seed; double axis = 0; };       // axis: of the strip, radians
     std::vector<Field> fields;
     for (auto& f : c.flocks) {
         static const char* const boats[] = {"London", "Do 18", "Stranraer", "He 59", "He 60", "He 115", "Sunderland"};       // on the water: no field, no picture yet
@@ -80,22 +80,42 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const uint32_t seed = mix(uint32_t(f.cell), base ? 11 : 12);
         auto it = std::find_if(fields.begin(), fields.end(), [&](const Field& q) { return q.seed == seed; });
         if (it == fields.end()) {
-            Field q{base ? Point{base->x, base->y} : middle(f.cell), base ? base->reach() * 0.74 : 330, base != nullptr, {}, seed};
+            Field q{base ? Point{base->x, base->y} : middle(f.cell), base ? base->reach() * 0.74 : 330, base != nullptr, {}, seed, 0};
             if (off(q.at, asked) > reach + 6000) continue;
-            if (!base) {                                        // the most open ground near the middle of the square
-                double best = -1e9;
-                Point to = q.at;
+            // What stands in the way of a strip through p that way: from where the run begins to where they are fifty metres up, over its width.
+            auto way = [&](Point p, double half, double a) {
+                double cost = 0;
+                for (double d = -half * 0.9; d < half * 0.85 + 650; d += 30) for (const int side : {-18, 0, 18}) {
+                    const auto c = chart.cover(p.x + std::cos(a) * d - std::sin(a) * side, p.y + std::sin(a) * d + std::cos(a) * side);
+                    cost += c == sim::Buildings ? 3 : c == sim::Wood ? 2 : 0;
+                }
+                return cost;
+            };
+            // Both ways along it, for the wind blows one way today and the other tomorrow.
+            auto strip = [&](Point p, double half, double from, double to, double& best) {
+                double least = 1e18;
+                for (double a = from; a < to; a += kPi / 18) if (const double c = way(p, half, a) + way(p, half, a + kPi); c < least) least = c, best = a;
+                return least;
+            };
+            if (base) strip(q.at, q.half, -1.2, 1.2, q.axis);   // the sheds stand in the north: nobody flies that way
+            else {                                              // the most open ground near the middle of the square, and then where a strip is free
+                std::vector<std::pair<double, Point>> places;
                 for (int j = -5; j <= 5; ++j) for (int i = -5; i <= 5; ++i) {      // inside its square: the next one may have a field too
                     const Point p{q.at.x + i * 550, q.at.y + j * 550};
-                    double w = -std::hypot(i, j);
-                    for (int k = 0; k < 40; ++k) {
-                        const double a = k * 2.399963, d = 330 * std::sqrt(k / 40.0);
+                    double w = std::hypot(i, j);
+                    for (int k = 0; k < 80; ++k) {
+                        const double a = k * 2.399963, d = 420 * std::sqrt(k / 80.0);
                         const Point s{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
-                        w -= (chart.cover(s.x, s.y) == sim::Open ? 0 : 6) + (chart.road(s.x, s.y) ? 9 : 0);
+                        w += (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) ? 9 : 0);
                     }
-                    if (w > best) best = w, to = p;
+                    places.push_back({w, p});
                 }
-                q.at = to;
+                std::stable_sort(places.begin(), places.end(), [](auto& a, auto& b) { return a.first < b.first; });
+                double least = 1e18;
+                for (size_t k = 0; k < 14; ++k) {
+                    double axis = 0;
+                    if (const double w = places[k].first + strip(places[k].second, 420, -kPi / 2, kPi / 2, axis); w < least) least = w, q.at = places[k].second, q.axis = axis;
+                }
             }
             fields.push_back(q), it = fields.end() - 1;
         }
@@ -105,9 +125,9 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         int most = 0;
         for (auto* q : f.groups) most += q->planes;
         if (!f.sheds) f.half = 330 + std::clamp(most - 30, 0, 80) * 2.5;       // a meadow is as large as it has to be
-        // Into the wind, which is another one every day; the sheds stand in the north, so nobody flies that way.
+        // Into the wind, as far as the strip lets them: one way or the other, by the day.
         const uint32_t day = uint32_t(c.hour / 24);
-        const double wind = (unit(mix(f.seed, day)) - 0.5) * 1.1 + (mix(f.seed, day, 3) & 1 ? kPi : 0);
+        const double wind = f.axis + (mix(f.seed, day, 3) & 1 ? kPi : 0);
         const Point run{std::cos(wind), std::sin(wind)};
         // Parked round the edge, away from one another so that a bomb hits only one, from the east by the south to the west, in rows
         // if there are many; not where the others take off and land.
@@ -226,9 +246,41 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         }
     }
 
+    // ---- Heavy batteries that wait for a task, near the staff that has them, in position and with their shells
+    for (auto& s : c.heavies) {
+        const Point m = middle(s.cell);
+        if (off(m, asked) > reach + 5000) continue;
+        const uint32_t seed = mix(uint32_t(s.troop), 81);
+        const std::string mm = std::to_string(s.calibre) + " mm";
+        int kind = -1;
+        for (size_t i = 0; i < l.kinds.size(); ++i) if (const auto& q = l.kinds[i]; q.branch == "Artillery" && q.nation == s.nation && q.service.empty() && (kind < 0 || (q.weapons.find(mm) != std::string::npos && l.kinds[size_t(kind)].weapons.find(mm) == std::string::npos))) kind = int(i);
+        if (kind < 0) continue;
+        const double a = unit(seed) * 2 * kPi, len = s.facing & 1 ? 1.41421356 : 1;
+        const Point ahead{kDx[s.facing] / len, kDy[s.facing] / len}, at = roomy(chart, {m.x + std::cos(a) * 1500, m.y + std::sin(a) * 1500}, 1400, 300, 120);
+        const int n = std::clamp((s.guns + 2) / 4, 1, 9);
+        for (int i = 0; i < n; ++i) {
+            Layer q{out, chart, mix(seed, uint32_t(i)), s.nation, at, ahead, 0};
+            const Point p = turned({-(i / 3) * 330.0, (i % 3 - 1) * 260.0}, ahead);
+            q.at = roomy(chart, {at.x + p.x, at.y + p.y}, 120, 110, 40);
+            q.men(Airmen, 0, 0, kind);
+            for (int g = 0; g < 4; ++g) q.put("ShellBaskets", -14, (g - 1.5) * 32), q.put("ShellCases", -17, (g - 1.5) * 32 + 3);
+        }
+    }
+
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them
     for (auto& s : c.staffs) {
-        const Point m = middle(s.cell);
+        // In a square of its own if there is one next to it, off the line: among a division's foxholes and billets nobody would find it.
+        auto cost = [&](int cell) {
+            const int i = c.at(cell);
+            if (i < 0 || !g.land[size_t(cell)] || !c.friends(s.nation, c.owner[size_t(i)])) return 1000;
+            int n = 0;
+            for (auto& t : c.troops) n += !t.taken && t.cell == cell;
+            const auto* side = c.side(s.nation);
+            return n * 10 + (side && side->threat[size_t(i)] ? 25 : 0);
+        };
+        int at = s.cell, least = cost(s.cell);
+        for (int d = 0; d < 8 && least > 0; ++d) if (const int q = g.step(s.cell, d); q >= 0 && cost(q) < least) at = q, least = cost(q);
+        const Point m = middle(at);
         if (off(m, asked) > reach + 5000) continue;
         const auto homes = chart.villages(m.x - 3500, m.y - 3500, m.x + 3500, m.y + 3500);
         const uint32_t seed = mix(uint32_t(s.hq), 71);

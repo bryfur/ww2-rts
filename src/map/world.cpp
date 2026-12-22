@@ -77,6 +77,12 @@ void unproject(double x, double y, double& lon, double& lat) {
     lat = t / DEG;
 }
 
+// A table inside a file. It follows data of any length and may begin at an odd place; then it is copied to an even one.
+template <class T> static const T* table(const Source& f, uint64_t at, size_t n, std::vector<uint8_t>& room) {
+    const uint8_t* p = f.read(at, n * sizeof(T), room);
+    if (p && reinterpret_cast<uintptr_t>(p) % alignof(T)) room.assign(p, p + n * sizeof(T)), p = room.data();
+    return reinterpret_cast<const T*>(p);
+}
 bool World::open(const std::string& terrain, const std::string& vectors, std::string& error) {
     file_ = openSource(terrain);
     std::vector<uint8_t> room;
@@ -85,8 +91,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!p) { error = "cannot read " + terrain; return false; }
     Header h;
     std::memcpy(&h, p, sizeof h);
-    // The index follows data of any length, so it may be unaligned; every supported CPU reads it fine.
-    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : reinterpret_cast<const Entry*>(file_->read(h.index, h.count * sizeof(Entry), index_));
+    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : table<Entry>(*file_, h.index, h.count, index_);
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
@@ -106,9 +111,9 @@ void World::openNet(const std::string& path) {
     if (!p) return;
     NetHeader h;
     std::memcpy(&h, p, sizeof h);
-    const uint8_t* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : f->read(h.index, h.count * sizeof(NetEntry), net_.index);
+    const NetEntry* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : table<NetEntry>(*f, h.index, h.count, net_.index);
     if (!e) { fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str()); return; }
-    net_.entries = reinterpret_cast<const NetEntry*>(e), net_.count = h.count, net_.file = std::move(f);
+    net_.entries = e, net_.count = h.count, net_.file = std::move(f);
     add(e, h.count * sizeof(NetEntry));
 }
 void World::add(const void* data, size_t bytes) {

@@ -6,7 +6,7 @@ Land Survey::around(double x, double y, double radius) {
     using namespace map;
     constexpr int kLevel = 10;                                  // cells of 32 m
     const double side = tileSize(kLevel), cells = double(1 << kLevel);
-    Land l{0, 0, 0, 0, 0};
+    Land l{0, 0, 0, 0, 0, 0};
     float all = 0;
     constexpr int n = 256;
     for (int i = 0; i < n; ++i) {                               // a sunflower: even over the disc, the middle counting more
@@ -37,6 +37,10 @@ Land Survey::around(double x, double y, double radius) {
         }
     }
     if (all > 0) for (float* f : {&l.wood, &l.field, &l.village, &l.water, &l.sea}) *f /= all;
+    // How much of a town there is around: from the people who lived there.
+    double people = 0;
+    for (const Place& p : world_.places) if (const double d = std::hypot(double(p.x) - x, double(p.y) - y) / 1000; d < 15) people += p.people / (1 + std::pow(d / (1.5 + std::sqrt(p.people / 1e5)), 4));
+    l.town = std::clamp((float(std::log10(people + 1)) - 4.4f) / 1.5f, 0.0f, 1.0f);
     return l;
 }
 }  // namespace sound

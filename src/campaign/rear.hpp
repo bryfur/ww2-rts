@@ -59,6 +59,8 @@ struct Glimpse {
     std::vector<Troops> troops;
     struct Flock { int wing, cell, planes, ready; std::string plane; uint8_t nation; campaign::Role role; campaign::Sortie sortie; };
     struct Staff { int hq, cell, level; uint8_t nation; };
+    struct Heavy { int troop, cell, guns, calibre, facing; uint8_t nation; };
+    std::vector<Heavy> heavies;                                 // artillery of corps and armies that no division has at the moment
     std::vector<Flock> flocks;                                  // groups of aircraft on their fields
     std::vector<Staff> staffs;                                  // of corps and above
     // The square's place in the window; -1 outside.

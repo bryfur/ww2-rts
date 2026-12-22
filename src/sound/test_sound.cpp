@@ -219,7 +219,7 @@ void mixerAlone(const Bank& bank) {
     for (int i = 0; i < 6000; ++i) refused += !m.play(Play{kRifle});
     check(refused > 0 && refused < 6000, "a full ring refuses instead of blocking", refused);
     // The staff room.
-    for (Kind k : {kPaper, kPencil, kStamp, kTelephone, kTypewriter}) {
+    for (Kind k : {kPaper, kPencil, kStamp, kTelephone, kTypewriter, kTelegram, kSlide}) {
         Mixer u(bank);
         Play p;
         p.kind = k, p.bus = Bus::Interface, p.placed = false, p.x = 0, p.gain = 0.1f;
@@ -490,7 +490,7 @@ int main(int argc, char** argv) {
             const std::vector<Break> list = {{k, a.seconds() + 3.0, float(cx - st.scene.x), float(cy + 80 - st.scene.y), 14}};
             return run(9, 300, [&](int i, Moment& m) { Ground g = ground(7, st.scene.x, st.scene.y); g.between = float(i / 3600.0), g.shots = &quiet, g.from = a.seconds(), g.until = b.seconds(), g.raids = &none, g.troops = &troops, g.breaks = &list; m.grounds = {g}; });
         };
-        const char* what[] = {"a roof", "a wall", "a tree", "a fence", "a bridge"};
+        const char* what[] = {"a roof", "a wall", "a tree", "a fence", "a bridge", "a tank burns", "a tank stops", "its turret comes down"};
         for (int k = 0; k < Break::kKinds; ++k) {
             const Pcm p = broken(Break::Kind(k));
             check(measure(p, 0, 2.9).peak < 1e-5 && measure(p, 3, 9).peak > 0.01, (std::string("gives way in its second and not before: ") + what[k]).c_str(), db(measure(p, 3, 9).peak), "dBFS");
@@ -514,6 +514,45 @@ int main(int argc, char** argv) {
             return measure(out).peak;
         };
         check(passing(100) > 2e-3 && passing(3000) < 1e-6, "a 105 mm shell going over: peak", db(passing(100)), "dBFS");
+        // Behind the front: each softly, and prisoners and refugees never singing nor crying.
+        auto behind = [&](Troop::Role role, Troop::Way way, float pace, int carts, int men, float known = 1) {
+            troops.assign(troops.size(), {});
+            Troop& t = troops[0];
+            t.id = 11, t.role = role, t.way = way, t.men = int16_t(men), t.known = known, t.pace = pace, t.length = pace > 0 ? 150 : 0, t.carts = uint8_t(carts), t.x = float(cx + 60 - st.scene.x), t.y = float(cy + 60 - st.scene.y);
+            return run(20, 200, [&](int i, Moment& m) { Ground g = ground(9, st.scene.x, st.scene.y); g.fought = false, g.between = float(i / 3600.0), g.troops = &troops; m.grounds = {g}; });
+        };
+        struct Life { const char* what; Troop::Role role; Troop::Way way; float pace; int carts, men; } lives[] = {{"refugees", Troop::People, Troop::Foot, 55, 7, 36}, {"prisoners", Troop::Captives, Troop::Foot, 60, 0, 100}, {"walking wounded", Troop::Wounded, Troop::Foot, 50, 0, 20},
+            {"ambulances", Troop::Medical, Troop::Truck, 300, 0, 9}, {"supply wagons", Troop::Supply, Troop::Horse, 75, 13, 26}, {"a dump", Troop::Dump, Troop::Foot, 0, 0, 20}, {"a railhead", Troop::Railhead, Troop::Foot, 0, 0, 24}};
+        for (auto& c : lives) { const double l = db(measure(behind(c.role, c.way, c.pace, c.carts, c.men), 2).all); check(l > -72 && l < -34, (std::string("behind the front: ") + c.what).c_str(), l, "dBFS"); }
+        // Fires in houses: near one, and forty of them a kilometre and a half away as a few loops.
+        auto burn = [&](int n, double off) { return run(6, 300, [&](int, Moment& m) { for (int k = 0; k < n; ++k) m.fires.push_back({uint64_t(k + 1), cx + off + k % 8 * 22, cy + k / 8 * 22, 12, 0.8f}); }); };
+        const double one = db(measure(burn(1, 60), 2).all), town = db(measure(burn(40, 1500), 2).all);
+        check(one > -50 && one < -24 && town < one - 2 && town > -75, "a house on fire beside us", one, "dBFS"), check(loops <= 6, "   forty of them 1.5 km away: loops", loops), check(town > -75, "   and their level", town, "dBFS");
+        // Ships: 28 cm at three distances over water, 15 cm beside it, a shell overhead, columns, a hull.
+        auto salvo = [&](int calibre, double away, bool overhead = false, bool only = false) {
+            return run(overhead ? 40 : 30 + away / 343, 1000, [&](int, Moment& m) {
+                Salvo s{};
+                s.what = Salvo::Gun, s.id = 3, s.at = a.seconds() + 2, s.x = cx, s.y = cy + away, s.tx = overhead ? cx : cx + 20000, s.ty = overhead ? cy - 9000 : cy + away, s.flight = overhead ? 30 : 200, s.calibre = calibre, s.shots = 3, s.seen = true;
+                if (only) s.at = a.seconds() - 27, s.flight = 30, s.tx = cx + 150, s.ty = cy + 100;
+                m.salvos = {s};
+            });
+        };
+        double was = 1e9;
+        for (double km : {0.3, 5.0, 20.0}) {
+            const Pcm p = salvo(280, km * 1000);
+            char s[80];
+            snprintf(s, sizeof s, "28 cm over water, %.1f km: peak", km), check(db(measure(p).peak) < was - 3 && measure(p).peak > 4e-3, s, db(measure(p).peak), "dBFS"), was = db(measure(p).peak);
+        }
+        check(db(measure(salvo(150, 5000)).peak) < db(measure(salvo(280, 5000)).peak) - 2, "15 cm at 5 km: peak", db(measure(salvo(150, 5000)).peak), "dBFS");
+        {
+            auto ships = [&](float speed, float sunk, bool moored) { return db(measure(run(8, 250, [&](int, Moment& m) { m.ships = {{5, cx + 80, cy, 180, speed, 0, sunk, moored}}; }), 2).all); };
+            check(ships(9, 0, false) > ships(0, 0, false) + 3, "a cruiser going past, against one that lies still", ships(9, 0, false), "dBFS");
+            check(ships(0, 0, true) > -70, "alongside in harbour", ships(0, 0, true), "dBFS");
+        }
+        {
+            auto plane = [&](double speed, float z) { return db(measure(run(6, 250, [&](int i, Moment& m) { m.machines = {{77, cx + 60 + speed * i / 60.0, cy + 50, z, 1}}; }), 2).all); };
+            check(plane(45, 0.5f) > plane(3, 0) + 4 && plane(0, 0) < -90, "an aircraft at the start against one that taxies; parked: silent", plane(45, 0.5f), "dBFS");
+        }
         // Forty battles in every direction, each the busiest minute of Mokra.
         const sim::Battle fa = st.now;
         sim::Battle fb = fa;
@@ -546,6 +585,9 @@ int main(int argc, char** argv) {
     };
     const double january = 131 * 1440;                          // from 1 September
     Pcm dry = under(0, 18, 0, 700, 0.6f), rain = under(4, 14, 0, 700, 0.4f), warm = under(0, 18, 0, 1380, -0.5f), cold = under(0, -8, 20, january + 1380, -0.8f);
+    auto place = [&](float town, bool siege) { return st.run(14, 1, true, mx, my, 1500, 0, Land{0.1f, 0.1f, 0.8f, 0, 0}, [&](int, Moment& m, Mixer&) { m.town = town, m.siege = siege, m.minutes = kWar + 700; }); };
+    const double lives_ = db(at(place(1, false), 200)), still_ = db(at(place(1, true), 200));
+    check(lives_ > still_ + 4, "a city by day against the same under siege: 200 Hz", lives_ - still_, "dB");
     check(db(at(rain, 6000)) > db(at(dry, 6000)) + 6, "rain on a field: 6 kHz against a dry day", db(at(rain, 6000)) - db(at(dry, 6000)), "dB");
     check(db(at(warm, 4600)) > db(at(cold, 4600)) + 15, "no crickets on a night in January: 4.6 kHz against September", db(at(cold, 4600)) - db(at(warm, 4600)), "dB");
     printf("%s\n", failures ? "FAILED" : "all is well");

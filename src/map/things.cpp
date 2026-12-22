@@ -8,6 +8,35 @@
 #include <unordered_set>
 
 namespace map {
+
+std::vector<Pillbox> pillboxes(const Fort& f) {
+    std::vector<Pillbox> out;
+    if (f.xy.size() < 2) return out;
+    const double deep = f.width * 1000;
+    const auto seed = int32_t(f.xy[0]);
+    int n = 0;
+    auto one = [&](double px, double py, float turn) {
+        const uint32_t h = mix32(seed, n++, 69);
+        out.push_back({px, py, turn + (unit32(h) - 0.5f) * 0.6f, 0.8f + 0.5f * unit32(h * 31), uint8_t(h >> 24)});
+    };
+    if (f.kind != Fort::Line) {
+        for (int i = 0; i < int(f.strength); ++i) { const uint32_t h = mix32(seed, i, 70); const float a = unit32(h) * 6.2832f, r = float(deep) * 0.5f * std::sqrt(unit32(h * 31)); one(f.xy[0] + r * std::cos(a), f.xy[1] + r * std::sin(a), a); }
+        return out;
+    }
+    const double step = 1000 / f.strength;
+    double next = step / 2;
+    for (size_t i = 0; i + 3 < f.xy.size(); i += 2) {
+        const double dx = f.xy[i + 2] - f.xy[i], dy = f.xy[i + 3] - f.xy[i + 1], len = std::hypot(dx, dy);
+        for (; next < len; next += step) {
+            const uint32_t h = mix32(seed, n, 71);
+            const double off = (unit32(h) - 0.5) * deep, along = next + (unit32(h * 31) - 0.5) * step;
+            one(f.xy[i] + dx / len * along - dy / len * off, f.xy[i + 1] + dy / len * along + dx / len * off, float(std::atan2(dy, dx)));
+        }
+        next -= len;
+    }
+    return out;
+}
+
 namespace {
 
 float smooth(double x, double y, uint32_t s) {                  // 0..1, one knot per unit
@@ -144,27 +173,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         for (size_t i = 0; i < f.xy.size(); i += 2) x0 = std::min(x0, f.xy[i]), x1 = std::max(x1, f.xy[i]), y0 = std::min(y0, f.xy[i + 1]), y1 = std::max(y1, f.xy[i + 1]);
         const double deep = f.width * 1000;
         if (x1 + deep < X || x0 - deep > X + size || y1 + deep < Y || y0 - deep > Y + size) continue;
-        const auto seed = int32_t(f.xy[0]);
-        int n = 0;
-        auto one = [&](double px, double py, float turn) {
-            const uint32_t h = mix32(seed, n++, 69);
-            build(Bunker, float(px - X), float(py - Y), turn + (unit32(h) - 0.5f) * 0.6f, 0.8f + 0.5f * unit32(h * 31), uint8_t(h >> 24), 2);
-        };
-        if (f.kind != Fort::Line) {
-            for (int i = 0; i < int(f.strength); ++i) { const uint32_t h = mix32(seed, i, 70); const float a = unit32(h) * 6.2832f, r = float(deep) * 0.5f * std::sqrt(unit32(h * 31)); one(f.xy[0] + r * std::cos(a), f.xy[1] + r * std::sin(a), a); }
-            continue;
-        }
-        const double step = 1000 / f.strength;
-        double next = step / 2;
-        for (size_t i = 0; i + 3 < f.xy.size(); i += 2) {
-            const double dx = f.xy[i + 2] - f.xy[i], dy = f.xy[i + 3] - f.xy[i + 1], len = std::hypot(dx, dy);
-            for (; next < len; next += step) {
-                const uint32_t h = mix32(seed, n, 71);
-                const double off = (unit32(h) - 0.5) * deep, along = next + (unit32(h * 31) - 0.5) * step;
-                one(f.xy[i] + dx / len * along - dy / len * off, f.xy[i + 1] + dy / len * along + dx / len * off, float(std::atan2(dy, dx)));
-            }
-            next -= len;
-        }
+        for (auto& b : pillboxes(f)) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
     }
 
     // A town hall in each town, a manor by one village in four, a station where the railway passes a place. Where exactly is made up.

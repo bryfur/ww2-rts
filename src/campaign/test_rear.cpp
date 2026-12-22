@@ -55,11 +55,16 @@ int main(int argc, char** argv) {
                 const auto news = deploy::glimpse(c, losses, x, y);
                 const auto q = deploy::camps(chart, news, layout, {}, world.bases, 5000);
                 double mx = 0, my = 0, lon, lat;
-                int n = 0, away = 0;
+                int n = 0, away = 0, soon = 1 << 30;
                 deploy::Flown f;
                 for (auto& p : q.planes) if (c.ground->cellAt(p.stand.x, p.stand.y) == cell) mx += p.stand.x, my += p.stand.y, ++n, away += !deploy::where(p, c.hour * 3600.0, f) || f.z > 0;
+                for (auto& p : q.planes) for (auto& [out, back] : p.flights) if (out >= c.hour * 60 && c.ground->cellAt(p.stand.x, p.stand.y) == cell) soon = std::min(soon, out);
                 if (n) map::unproject(mx / n, my / n, lon, lat), printf("--advance %d --shot FILE:%.4f:%.4f:900  %d of %d aircraft, %d in the air:", c.since() * 60 - 285, lon, lat, n, planes, away);
                 for (auto& w : c.wings) if (n && w.cell == cell && w.planes > 0) printf(" %s %s %d;", w.name.c_str(), w.plane.c_str(), w.planes);
+                if (n && soon < 1 << 30) printf(" next take-off --advance %d", soon - (c.hour - c.since()) * 60 - 285);
+                if (n && soon < 1 << 30) for (auto& p : q.planes) if (deploy::where(p, soon * 60.0 + 200, f) && std::hypot(f.at.x - p.stand.x, f.at.y - p.stand.y) > 20) {       // where the first ones are three minutes later
+                    map::unproject(f.at.x, f.at.y, lon, lat), printf(", then at %.4f:%.4f, %.0f m up", lon, lat, f.z);
+                }
                 if (n) puts("");
             }
             return 0;
@@ -165,7 +170,7 @@ int main(int argc, char** argv) {
     }
     // On the fields: nobody on top of another, nobody in a house, and everything that flies does so smoothly and comes home.
     {
-        int planes = 0, close = 0, walls = 0, flown = 0, night = 0;
+        int planes = 0, close = 0, walls = 0, flown = 0, night = 0, low = 0, over = 0;
         double jump = 0, turn = 0, high = 0;
         std::map<int, int> at;
         for (auto& w : c.wings) if (w.planes > 0 && w.sortie != Sortie::Rest) ++at[w.cell];
@@ -186,6 +191,8 @@ int main(int argc, char** argv) {
                 for (double t = dawn + 5 * 3600; t < dawn + 21 * 3600; t += 1) {
                     const bool here = deploy::where(p, t, f);
                     if (here && had) jump = std::max(jump, std::hypot(f.at.x - was.at.x, f.at.y - was.at.y)), turn = std::max(turn, std::fabs(double(std::remainder(f.yaw - was.yaw, 6.2831853f)))), high = std::max(high, std::fabs(double(f.z - was.z)));
+                    // Below thirty metres over a house?
+                    if (here && had && f.pitch != 0 && f.z < 30) ++low, over += chart.cover(f.at.x, f.at.y) == sim::Buildings;
                     had = here, was = f;
                 }
             }
@@ -194,6 +201,7 @@ int main(int argc, char** argv) {
         check(planes > 100, "aircraft are there", planes);
         check(close * 100 <= planes, "standing on top of one another", close);
         check(walls * 50 <= planes, "in houses or water", walls);
+        check(over * 100 <= low, "seconds low over houses", over);
         check(!night, "in the air at two in the morning", night);
         check(jump < 75 && high < 9, "metres an aircraft makes in a second at most", jump);
         check(turn < 1.2, "radians it turns in a second at most", turn);

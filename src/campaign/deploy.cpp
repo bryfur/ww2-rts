@@ -554,7 +554,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
         ox = int32_t(std::clamp(std::round(q.x - scene.x), 200.0, w - 200)), oy = int32_t(std::clamp(std::round(q.y - scene.y), 200.0, h - 200));
         for (int k = 0; k < 40; ++k) for (int e = 0; e < 8; ++e) {
             const int32_t x = ox + kDx[e] * k * 64, y = oy + kDy[e] * k * 64;
-            if (x > 100 && y > 100 && x < w - 100 && y < h - 100 && b.ground.coverAt(x, y) != sim::Water) { ox = x, oy = y; return; }
+            if (x > 100 && y > 100 && x < w - 100 && y < h - 100 && (b.ground.coverAt(x, y) != sim::Water || b.ground.edge[b.ground.at(x / b.ground.cell, y / b.ground.cell)] == sim::Crossing)) { ox = x, oy = y; return; }
         }
     };
     // Where its battalions are to fight: lined up towards the foe, on its part of the square. Its companies come from where they are.

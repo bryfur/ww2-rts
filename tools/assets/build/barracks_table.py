@@ -4,7 +4,7 @@
 # HOUSE_1 is a company's house, HOUSE_2 the staff's, HOUSE_3 the canteen: Barracks_German_1 and so on. Where a country has no HOUSE_3, HOUSE_2 stands there.
 import math, os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../data/map/barracks.tsv')
-FOOT = {'HOUSE_1': (74, 19), 'HOUSE_2': (54, 16), 'HOUSE_3': (54, 16), 'BarracksGate_1': (22, 7), 'DrillSquare_1': (40, 40), 'BarracksKitchen_1': (27, 16), 'BarracksStable_1': (62, 13), 'BarracksHall_1': (44, 20), 'BarracksGarage_1': (60, 16), 'BicycleStand_1': (12, 3), 'Obstacles_1': (24, 6),
+FOOT = {'HOUSE_1': (74, 19), 'HOUSE_2': (54, 16), 'HOUSE_3': (54, 16), 'BarracksGate_1': (22, 7), 'DrillSquare_1': (10, 10), 'BarracksKitchen_1': (27, 16), 'BarracksStable_1': (62, 13), 'BarracksHall_1': (44, 20), 'BarracksGarage_1': (60, 16), 'BicycleStand_1': (12, 3), 'Obstacles_1': (24, 6),
         'HorseRail_1': (21, 5), 'DungHeap_1': (8, 6), 'CoalHeap_1': (9, 7), 'AmmoShed_1': (32, 22), 'TankWash_1': (28, 11), 'RailRamp_1': (64, 6), 'Flagpole_1': (1, 1), 'WatchTower_1': (4, 4), 'RangeButt_1': (30, 14), 'RangeStand_1': (27, 11), 'RangeBank_1': (25, 8.4),
         'BarracksWall_1': (25, .6), 'BarracksWall_2': (10, .6), 'BarracksCorner_1': (4, 4), 'BarracksFence_1': (25, .6)}
 def run(a, b):                                                          # pieces of 25 and 10 m that fill a length, evenly
@@ -31,6 +31,7 @@ RANGE = [('RangeStand_1', 0, 0, 90), ('RangeButt_1', 303, 0, 270), ('WatchTower_
 AMMO = [('AmmoShed_1', 0, 36, 90), ('AmmoShed_1', 0, -36, 90), ('AmmoShed_1', -38, 36, 90), ('AmmoShed_1', -38, -36, 90), ('WatchTower_1', 30, 8, 0)] + fence(56, 62, 4, front='BarracksWall_1')
 RAMP = [('RailRamp_1', 0, 0, 0)]
 LAY = {'foot': FOOT_ + GATE(134) + fence(134, 104, 12.5), 'horse': HORSE + GATE(150) + fence(150, 106, 12.5), 'motor': MOTOR + GATE(150) + fence(150, 108, 12.5), 'range': RANGE, 'ammunition': AMMO, 'ramp': RAMP}
+LAY = {k: [r for q in L for r in ([('DrillSquare_1', q[1] + x, q[2] + y, 0) for x in (-15, -5, 5, 15) for y in (-15, -5, 5, 15)] if q[0] == 'DrillSquare_1' else [q])] for k, L in LAY.items()}      # a square of 40 m in pieces of 10, so that it lies on uneven ground
 KEEP = {'foot': [(x, s * 58, 26, 6) for x in (38, -42) for s in (-1, 1)], 'horse': [(58, s * 56, 26, 6) for s in (-1, 1)], 'motor': [(58, s * 58, 26, 6) for s in (-1, 1)]}                      # where a company falls in: 120 men in three ranks
 def box(m, f, l, t): w, d = FOOT[m]; c, s = abs(math.cos(math.radians(t))), abs(math.sin(math.radians(t))); return f, l, (w * c + d * s) / 2, (w * s + d * c) / 2
 bad = 0

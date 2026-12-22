@@ -218,7 +218,7 @@ public:
     static constexpr int kStaffKey = 1 << 20;
     struct Counter { int key; std::vector<int> units; float x0, y0, x1, y1; };
     std::vector<Counter> counters;
-    struct Box { float x0, y0, x1, y1; };
+    struct Box { float x0, y0, x1, y1; bool great = false; };  // great: a town above half a million, which no counter may cover
     std::vector<Box> names;                                     // where the map has written the names of its towns in this picture
     std::vector<int> formations;                                // selected, by key
     int pointed = -1;                                           // key of the counter under the pointer

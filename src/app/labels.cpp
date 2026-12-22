@@ -39,6 +39,9 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         return sx > -200 && sx < w + 200 && sy > -50 && sy < h + 50 ? cw : 0.0f;
     };
     const float scale = std::max(1.0f, h / 1080);
+    // At night dark ink on dark land is a smudge: pale letters with a dark rim instead. The same measure as ui::Paint::dark.
+    const auto& f = terrain.frame;
+    const bool night = 1.25f - 1.6f * (0.35f * (f.sunlit.x + f.sunlit.y + f.sunlit.z) / 3 + (f.skylit.x + f.skylit.y + f.skylit.z) / 3) > 0.55f;
 
     // Places. The list is sorted by importance, so the first to claim a spot keeps it.
     double reach = 0;
@@ -60,14 +63,14 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             st.size = (grade == 3 ? 17.0f : grade == 2 ? 15.0f : grade == 1 ? 14.0f : 13.0f) * scale;
             float r = (grade == 3 ? 4.6f : grade == 2 ? 3.8f : 3.0f) * scale, tw = text.width(p.name, st);
             if (d < far && shown < 260) {
-                Rect box{sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f};
+                Rect box{sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, p.people >= 500000};
                 if (take(box)) want = 1, ++shown;
             }
             float& a = place_[i];
             a += std::clamp(want - a, -step, step);
             if (a > 0.01f) {
-                text.disc(sx, sy, r, fade(p.capital ? 0xff2222b0u : 0xff201c1au, a), fade(0xe0f0f4f6u, a));
-                st.colour = fade(0xff16120fu, a), st.halo = fade(0xc8ecf2f5u, a);
+                text.disc(sx, sy, r, fade(p.capital ? 0xff2222b0u : 0xff201c1au, a), fade(night ? 0xc0ccd8dcu : 0xe0f0f4f6u, a));
+                st.colour = fade(night ? 0xffd2dee2u : 0xff16120fu, a), st.halo = fade(night ? 0xd0141210u : 0xc8ecf2f5u, a);
                 text.add(sx + r + 4 * scale, sy + st.size * 0.36f, p.name, st);
             }
         } else place_[i] = 0;

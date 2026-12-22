@@ -171,7 +171,7 @@ struct Headquarters {                                           // of a regiment
     bool asks = false;                                          // thinks, but leaves the choice to the player: see options
     bool plays = false;                                         // plays its plans through on the map, as one that asks always does; else
                                                                 // it decides by rule of thumb, no worse and at no cost. Never set by who is watching
-    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it
+    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it. Withdraw: go there
     int32_t goalX = 0, goalY = 0;
     int start = 0, end = 0;                                     // when it may begin, when it must be done
     int delay = 45;                                             // minutes from a decision to the battalions' orders
@@ -414,12 +414,12 @@ private:
     struct Spot { float x, y, weight; int type, dug; bool hard; };          // an enemy as the staff's map has it, metres
     void staff(int index);
     std::vector<Spot> picture(const Headquarters& h) const;
-    void attackOptions(int index);
+    void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have
     void holdOptions(int index);
     int lay(const Headquarters& h, int index, const Option& plan, int game);    // puts a plan on this map; when to stop playing
     void weigh(int index);
     void carryOut(int index, const Option& o);
-    void retire(int index);
+    void retire(int index, int32_t x, int32_t y);
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
     bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres

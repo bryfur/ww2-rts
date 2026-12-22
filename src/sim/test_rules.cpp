@@ -297,9 +297,9 @@ static void beats() {
             b.step();
             for (const Company& c : b.companies) scared[six] += c.suppression;
         }
-        for (const Company& c : b.companies) { men[six] += c.start - c.men; for (int k = 0; k < kKinds; ++k) tanks[six] += c.broken[k] + c.wrecked[k]; }
+        for (const Company& c : b.companies) { men[six] += c.start - c.men - c.captured; for (int k = 0; k < kKinds; ++k) tanks[six] += c.broken[k] + c.wrecked[k]; }
     }
-    printf("     24 fights in minutes and in beats: men lost %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", men[0] / 24, men[1] / 24, tanks[0] / 24, tanks[1] / 24, scared[0] / 1e5, scared[1] / 1e5);
+    printf("     24 fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", men[0] / 24, men[1] / 24, tanks[0] / 24, tanks[1] / 24, scared[0] / 1e5, scared[1] / 1e5);
     check(std::fabs(men[1] / men[0] - 1) < 0.2 && std::fabs(tanks[1] / tanks[0] - 1) < 0.2, "beats change little of what a fight costs");
 
     Battle b = field();
@@ -454,11 +454,16 @@ static void staffs() {
     b.take(0, true);
     const size_t lines = b.battalions[0].plan.size();
     for (int k = 0; k < 90; ++k) b.step();
-    b.direct(0, Mission::Attack, 8000, 2500, {}, b.tick, b.tick + 500);
+    b.direct(0, Mission::Attack, 8000, 2500, {}, b.tick, b.tick + 1800);
     check(b.battalions[0].plan.size() == lines && b.headquarters[0].goalY == 2500, "taken over by the player it plans nothing, but hears what is wanted of it");
     b.take(0, false);
     for (int k = 0; k < 60; ++k) b.step();
     check(b.battalions[0].plan.size() > lines, "given back it plans again");
+    b.direct(0, Mission::Withdraw, 1500, 6000, {}, b.tick, b.tick + 500);
+    for (int k = 0; k < 150; ++k) b.step();
+    int back = 0;
+    for (const Company& c : b.companies) back += c.side == Side::Germany && c.x < 40000;
+    check(back == 4, "told to go back, all of it goes");
     b.leave({0, 1});
     const int men = b.companies[0].men, x = b.companies[0].x;
     for (int k = 0; k < 60; ++k) b.step();

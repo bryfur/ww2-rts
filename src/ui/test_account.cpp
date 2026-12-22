@@ -41,6 +41,15 @@ int main() {
         v.war(Us, Poland), v.run(5), v.all[Us].fallen = true, v.run(1);
         check(v.closed && v.a.end == Account::Fell && !Account::fighting(v.all), "after a war of two nobody fights any more (34)");
     }
+    {   // Another war begins before he has read the account of the last: that one stays as it was (91).
+        World w;
+        w.war(Us, Poland), w.run(4), w.all[Us].dead = 700, w.all[Poland].fallen = true, w.run(1);
+        const Account::Closed was = w.a.closed;
+        check(was.end == Account::Won && was.lost.dead == 700 && was.foes == 1ull << Poland && was.days() == w.a.days(), "what is over is kept for the sheet");
+        w.war(Us, Finland), w.run(1), w.all[Us].dead = 900, w.run(6);
+        check(w.a.open && w.a.end == Account::None && w.a.closed.end == Account::Won && w.a.closed.until == was.until && w.a.closed.lost.dead == 700 && w.a.closed.foes == was.foes, "    also when the next war is on: no sheet without an end (91)");
+        w.peace(Us, Finland), w.run(1), check(w.a.closed.end == Account::Peace && w.a.closed.lost.dead == 200, "    and the next account is the next war's");
+    }
     {   // One signs, the other is beaten.
         World w;
         w.war(Us, Poland), w.run(2), w.war(Us, France), w.run(2), w.peace(Us, France), w.run(2);

@@ -379,7 +379,10 @@ void Battle::shoot() {
     // Smoke shells, now that nobody is looking for a target any more.
     std::sort(w.shells.begin(), w.shells.end(), [](const Smoke& a, const Smoke& b) { return std::tie(a.x, a.y, a.radius) < std::tie(b.x, b.y, b.radius); });
     for (const Smoke& m : w.shells) smokes.push_back(m);
-    if (!beat) for (const Strike& t : strikes) if (t.tick == tick) bomb(t);
+    if (!beat) for (Strike& t : strikes) {
+        if (!t.picked && t.tick >= tick && t.tick - tick <= Strike::kPicks) pick(t);
+        if (t.tick == tick) bomb(t);
+    }
     if (!outside.empty()) offshore();
     grapple();
 
@@ -893,6 +896,7 @@ uint64_t Battle::hash(bool shelled) const {
         for (int64_t x : {int64_t(id(t.shooter)), int64_t(id(t.target)), int64_t(t.weapon), int64_t(t.kind), int64_t(t.wrecked), int64_t(t.crew), int64_t(t.in)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
+    if (planes[0] || planes[1]) sum += mix(uint64_t(planes[0]) << 32 ^ uint64_t(planes[1]) ^ 0x51);
     for (const Bridge& b : bridges) if (b.state != Bridge::Whole || b.spared) {
         uint64_t h = 4;
         for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since), int64_t(b.fuse) * 2 + b.spared}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;

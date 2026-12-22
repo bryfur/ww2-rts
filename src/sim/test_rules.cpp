@@ -730,6 +730,37 @@ static void staffs() {
         printf("     over the crossing 6.5 km ahead: cars after %d minutes, motorised battalion %d, engineers %d, tanks %d\n", over[3], over[0], over[4], over[2]);
         check(over[3] && over[0] && over[2] && over[3] < over[2] && over[0] < over[2] && over[0] < over[6], "the forward detachment is over the crossing before the tanks");
     }
+    // Raiders pick their mark before they are there: who moves off is missed, and nothing slides about at the last minute. And whoever has guns for it fires at them.
+    {
+        int hitStanding = 0, hitGone = 0, slid = 0;
+        for (uint64_t s = 1; s <= 20; ++s) for (int gone = 0; gone < 2; ++gone) {
+            b = field(384), b.seed = s;
+            b.add("Polish rifle company", "column", 1, 4000, 6000, 500, 0);
+            const int at = b.tick + 20;
+            b.strikes.push_back({Side::Germany, at, 4000, 6000, 12});
+            int32_t x = 0, y = 0;
+            for (int k = 0; k < 24; ++k) {
+                b.companies[0].seen = 1000;
+                if (gone && b.tick == at - 9) b.order(0, Order::Move, 9000, 6000, 0);
+                b.step();
+                if (b.tick > at - Strike::kPicks && b.tick <= at && b.strikes[0].picked) { if (x || y) slid += b.strikes[0].x != x || b.strikes[0].y != y; x = b.strikes[0].x, y = b.strikes[0].y; }
+            }
+            (gone ? hitGone : hitStanding) += b.companies[0].start - b.companies[0].men;
+        }
+        printf("     twenty raids on a company: %d men lost where it stood, %d when it had left ten minutes before\n", hitStanding, hitGone);
+        check(!slid && hitStanding > 20 && hitGone * 3 < hitStanding, "a raid keeps the mark it has picked");
+        int lost[2] = {};
+        for (uint64_t s = 1; s <= 200; ++s) for (int guns = 0; guns < 2; ++guns) {
+            b = field(384), b.seed = s;
+            b.add("Polish rifle company", "p", 1, 4000, 6000, 500, 500);
+            if (guns) b.add("cavalry machine-gun squadron", "mg", 1, 4200, 6000, 500, 500), b.add("cavalry machine-gun squadron", "mg", 1, 4200, 6200, 500, 500);
+            b.strikes.push_back({Side::Germany, b.tick + 12, 4000, 6000, 12});
+            for (int k = 0; k < 14; ++k) b.companies[0].seen = 1000, b.step();
+            lost[guns] += b.planes[0];
+        }
+        printf("     two hundred raids of 12: %d aircraft lost over a rifle company, %d with 24 heavy machine guns there\n", lost[0], lost[1]);
+        check(lost[1] > lost[0] && lost[1] < 40, "machine guns bring one down now and then");
+    }
     // The player does it himself: nobody but engineers can, it takes them time, and it goes when he says.
     {
         b = field(512);

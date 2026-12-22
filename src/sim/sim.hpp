@@ -26,6 +26,7 @@ struct Weapon {
     int least;                      // nearer than this it cannot fire over a hill
     bool smoke;                     // has smoke shells
     float shell = 0;                // kilograms of what it throws; 0: bullets, or not known
+    float airRange = 0, air = 0;    // metres; aircraft one gun brings down in a minute of fire within it
     float rate = 0;                 // rounds a minute at a good target; small arms only, and only for rounds()
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; };      // km/h; -1 for no gun; tonnes 0: not known
@@ -195,7 +196,13 @@ struct Battalion {                                              // or a regiment
 // Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
 struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; };
 // Dive bombers over a point at a certain minute.
-struct Strike { Side side; int tick; int32_t x, y; int aircraft; };
+struct Strike {                                                  // a raid of dive bombers
+    Side side; int tick; int32_t x, y; int aircraft;            // where they were sent; once they have picked their mark, that
+    bool picked = false;                                        // they pick it so long before they drop, and what has moved away since is missed
+    int32_t sentX = 0, sentY = 0;                               // and then where they had been sent, so that whoever drew them coming knows them again
+    static constexpr int kPicks = 10;                           // minutes
+};
+struct Downed { Side side; int tick; int32_t x, y; int aircraft; };                  // shot down over this place
 
 // ---- Higher headquarters ----------------------------------------------------------------------------------------
 // What a headquarters believes stands somewhere before anyone has seen it.
@@ -388,6 +395,8 @@ public:
     std::vector<Smoke> smokes;
     std::vector<Hulk> hulks;
     std::vector<Bridge> bridges;                                // by id: src/sim/bridges.cpp. Whoever cuts the ground gives them, with add() and span()
+    std::vector<Downed> downed;                                 // in this minute, for drawing
+    int planes[2] = {};                                         // aircraft each side has lost over this battle: whoever runs the war books what is new
     std::vector<Blown> blown;                                   // in this minute, for drawing
     std::vector<Torn> torn;                                     // by y, then x: torn.cpp
     std::vector<Burst> bursts;                                  // for drawing, neither saved nor hashed: the shells of this minute as far as it has gone
@@ -551,6 +560,8 @@ private:
     void forget(int company);
     void burn(int32_t x, int32_t y);
     void notice();                                              // who sees that a bridge is gone
+    void pick(Strike& s);                                       // their mark
+    void flak(const Strike& s);                                 // what is fired at them
     void demolitions();                                         // whoever holds or goes back has them blown: demolition.cpp
     void lay(int company, size_t bridge);
     int sappers(const Bridge& b, Side by, int company) const;   // the engineers who can be there first

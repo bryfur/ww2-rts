@@ -7,7 +7,7 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 9 bridges (8 is another branch's); 10, a colon: bridges that are to be spared
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 9 bridges (8 is another branch's); 10, a colon: bridges that are to be spared, raids that have picked their mark, aircraft lost
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -44,7 +44,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
     auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
-    auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); }); };
+    auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); if (a.version >= 10) all(s.picked, s.sentX, s.sentY); }); };
 
     a.text(scene), all(tick, seed, without);
     if (a.version >= 4) a.number(begins);
@@ -97,6 +97,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         else game(h.study.base), game(h.study.before), game(h.study.map);
     });
     shells(fires), raids(strikes), raids(bombed), way(rail);
+    if (a.version >= 10) all(planes[0], planes[1]);
     all(weather.dawn, weather.dusk, weather.sight, weather.mist, weather.clears, weather.windX, weather.windY, weather.flying);
     a.list(smokes, [&](Smoke& s) { all(s.x, s.y, s.radius, s.until, s.fixed); });
     a.list(hulks, [&](Hulk& h) { all(h.x, h.y, h.company, h.kind, h.number, h.since, h.wrecked); });

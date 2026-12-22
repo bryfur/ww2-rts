@@ -134,7 +134,7 @@ def command_room(v):
     with h.at(T(-.30, -.24, zt)):
         for a in range(0, 360, 60):
             with h.at(R('Z', a), frame((.255, 0, .06), (1, 0, 0))): h.box(-.05, .05, -.012, .012, 0, .012, 'gap', -1, 'z-')
-    with h.at(frame((-.30, -.24, zt + .211), (0, 0, 1), (1, 0, 0))): h.line([(-.18, 0), (.18, 0)], .008, closed=False)
+    half_lids(h, -.30, -.24, .20, zt + .21)
     with h.at(frame((-.10, .28, zt), (0, 0, 1), (1, 0, 0))): hatch(h, .40, .44, .014, .03, 'left')
 
 
@@ -165,10 +165,10 @@ def turret(v):
             with t.at(plate((TX + .40, .44, z(0)), (TX + .10, .58, z(0)), (TX + .27, .35, z(.29)), (.55, .55))): t.lathe([(0, .035), (.03, .03), (.035, 0)], 8, lod=-1)
     with t.at(frame((TX - .10, TY + .06, z(.336)), (0, 0, 1), (1, 0, 0))):
         a = [(math.cos(math.radians(q)) * .31, math.sin(math.radians(q)) * .31) for q in range(-200, 21, 20)]
-        if L == 0: t.prism([(x, y) for x, y in a], 0, .016, 'z', skip='lo')
-        t.line(a, .010); t.lathe([(0, .055), (.03, .05), (.03, 0)], 10, (-.10, -.12, .016), lod=-1); t.row((-.22, .13), (.22, .13), 2, r=.025, h=.03)
+        t.line(a, .010)
+    lid(t, [(TX - .10 + y, TY + .06 - x) for x, y in a], z(.336), 'front')
     for y in (-.10, .08): t.lathe([(-.04, .028), (.035, .026), (.035, 0)], 6, (TX + .22, TY + y, z(.31)), 'z', 'steel', 0)
-    v.place('seat_commander', (TX - .12, TY, z(.33)), (1, 0, 0), 'turret')
+    v.place('hatch_commander', (TX - .20, TY + .05, z(.34)), (1, 0, 0), 'turret')
 
 
 def normal(line):

@@ -90,7 +90,7 @@ def material(name):
         col = n.mix(col, lin((.12, .11, .10)), n.mul(n.less(near), .60))           # corners gather dirt
         if dusty:                                                              # dust on what faces up, mud round the running gear
             low = n.less(n.step(z, .20, 1.15)); lie = n.mul(n.step(up, .35, .95), n.step(n.add(n.mul(mid, .6), n.mul(big, .6)), .38, .92))
-            d = n.add(n.mul(lie, .34), n.mul(low, n.add(.10, n.mul(n.step(mid, .38, .66), .48))))
+            d = n.add(n.mul(lie, .16), n.mul(low, n.add(.05, n.mul(n.step(mid, .38, .66), .26))))
             if name in ('rubber', 'track'): d = n.add(d, n.mul(n.step(fine, .40, .65), .16))
             d = n.math('MINIMUM', n.mul(d, dusty), .70)
             col = n.mix(col, lin((.520, .465, .375)), d); rough = n.add(n.mul(rough, n.less(d)), n.mul(.96, d)); mask = n.mul(mask, n.less(d))

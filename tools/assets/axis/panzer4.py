@@ -17,7 +17,7 @@ FENDER, ROOF = 1.235, 1.75
 def gear_4(v, sides=12):
     running_gear(v, TRACK_Y,
         (WHEELS, AXLE, lambda n, at: road_wheel(v, n, at, R_ROAD, .245, gap=.085, rubber=.20, dish=.022, hub=.27, sides=sides, holes=8, hole_at=.56, hole_r=.085)),
-        (*SPROCKET, .372, lambda n, at: sprocket(v, n, at, .405, .30, 20, windows=6, hub=.42, sides=14, face=.03)),
+        (*SPROCKET, .372, lambda n, at: sprocket(v, n, at, .405, .30, 20, windows=6, hub=.42, sides=12, face=.03)),
         (*IDLER, .33, lambda n, at: spoked_idler(v, n, at, .33, .24)),
         ([(x, .96) for x in ROLLERS], .125, lambda n, at: roller(v, n, at, .125, .20, 9)), (TRACK_W, PITCH, THICK))
     h = v.part('hull')
@@ -147,7 +147,7 @@ def turret(v):
     if L == 3: pts = [(.76, .60, .20), (.45, .70, 0), (-.10, .92, 0), (-.95, .5, 0), (.54, .56, .50), (-.80, .45, .575)]
     t.convex([(x, s * y, z(h)) for x, y, h in pts for s in (1, -1)], lod=3, skip=lambda n, c: n.z < -.9)
     if L == 0: t.lathe([(0, .90), (.03, .90)], 20, (TX, 0, ROOF - .01), mat='dark')
-    cupola(t, (-.57, 0, z(.565)), .365, .345, 5, sides=13, base=.375, drop=.35 if L < 2 else .02)
+    cupola(t, (-.57, 0, z(.565)), .365, .345, 5, sides=12, base=.375, drop=.35 if L < 2 else .02)
     # The gun in its rounded shield, let into the front plate, with the machine gun beside it
     g = v.part('gun', (.56, 0, 1.97), 'turret'); gz = 1.97
     if L < 2:
@@ -182,7 +182,7 @@ def turret(v):
     for x, y in ((.36, .60), (-.42, .64)):
         for s in (1, -1):
             with t.at(frame((x, s * y, z(.50)), (0, s * .9, .4))): t.lathe([(0, .025), (.05, .02), (.05, .035), (.065, .035), (.065, 0)], 6, lod=-1)
-    v.place('seat_commander', (-.57, 0, z(.90)), (1, 0, 0), 'turret'); v.place('hatch_commander', (-.57, 0, z(.92)), (0, 0, 1), 'turret')
+    v.place('hatch_commander', (-.57, 0, z(.912)), (1, 0, 0), 'turret')
 
 
 def build(v, extra=0):

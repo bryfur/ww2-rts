@@ -59,7 +59,7 @@ def car(v, k):
         tub(h, k['tub'], floor=k['z0'] + .04)
         windscreen(h, xc - .04, zc - .02, k.get('screenw', hw - .10), k['screen'], .12)
         if L < 2:
-            steering(h, (xc - .42, .32, zc + .04), .19, 42)
+            sx, sy, _ = k['seats'][0]; steering(h, (sx + .42, sy, k['z0'] + .73), .19, 42)
             for x, yy, w in k['seats']: seat(h, x, yy, k['z0'] + .40, w, .46, .44, k.get('seat', 'canvas'))
         folded_top(h, *k['top'])
         if L == 0:

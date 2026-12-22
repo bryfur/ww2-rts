@@ -159,8 +159,8 @@ def t_turret(v, TX, Z, base, roof, H, cup, cr, ch, gz_, reach, make_):
     with t.at(T(TX + cx, cy, Z + H)):
         for a in (0, 90, 180, 270):
             with t.at(R('Z', a), frame((cr * 1.01, 0, ch * .36), (1, 0, 0))): t.box(-.09, .09, -.035, .035, -.01, .025, 'paint', 0, 'z-'); t.box(-.07, .07, -.010, .010, .025, .027, 'gap', -1, 'z-')
-        t.lathe([(0, .04), (.09, .038), (.09, .05), (.14, .05), (.14, 0)], 7, (cr * .45, cr * .3, ch - .02), mat='steel', lod=0)
-        with t.at(T(0, 0, ch)): t.line([(-cr * .62, 0), (cr * .62, 0)], .010, closed=False); t.box(-cr * .7, -cr * .5, -.08, .08, 0, .02, lod=-1)
+        t.lathe([(0, .04), (.09, .038), (.09, .05), (.14, .05), (.14, 0)], 7, (cr * .84, cr * .2, ch * .62), mat='steel', lod=0)
+    lid(t, [(TX + cx + math.cos(2 * math.pi * i / 10) * cr * .70, cy + math.sin(2 * math.pi * i / 10) * cr * .70) for i in range(10)], Z + H + ch, 'back')
     with t.at(frame((TX + .35, -.28, Z + H - .02), (.12, 0, 1), up)): t.lathe([(0, .05), (.10, .045), (.10, 0)], 8, mat='steel', lod=0)
     with t.at(frame((TX - .45, -.22, Z + H), (0, 0, 1), up)): t.row((-.12, 0), (.12, 0), 4); t.rect(.34, .30)
 

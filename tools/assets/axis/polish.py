@@ -59,8 +59,9 @@ def tankette(v, tks):
     # Roof: two lids; the gunner's periscope on the TKS
     with h.at(frame((-.04, 0, 1.306), (.0, 0, 1), up)):
         for x in (-.27, .27):
-            with h.at(T(x, 0, 0)): hatch(h, .46, .62, .014, .02, 'right' if x > 0 else 'left')
+            with h.at(T(x, 0, 0)): h.rect(.48, .64)
         if tks: h.lathe([(0, .05), (.09, .045), (.09, 0)], 8, (.20, .26, .01), mat='steel', lod=0)
+    for s, hg in ((-1, 'right'), (1, 'left')): box_lid(h, -.04, s * .27, .46, .62, 1.309, hg, t=.014)
     with on(h, (1.18, -.56, .56), (1.18, .56, .56), (.60, -.56, .82), (.5, .5)):
         hatch(h, .50, .34, .012, .02, 'up'); h.row((-.52, -.27), (.52, -.27), 13, r=.009); h.row((-.52, .25), (.52, .25), 13, r=.009)
         for s in (1, -1): h.tube([(s * .10 - .04, .05, .012), (s * .10 - .04, .05, .05), (s * .10 + .04, .05, .05), (s * .10 + .04, .05, .012)], .008, 4, 'paint', -1)
@@ -156,7 +157,7 @@ def turret_7tp(v, TX, TY, Z):
     gz = Z + .385; gx = TX + .88; g = v.part('gun', (gx, TY + .05, gz), 'turret'); b = v.part('barrel', (gx + .1, TY + .05, gz), 'gun', recoil=.3)
     if L < 2: g.box(gx - .02, gx + .20, TY - .10, TY + .16, gz - .14, gz + .12, lod=1, skip='x-'); g.tube([(gx + .1, TY + .05, gz), (gx + .34, TY + .05, gz)], .060, v.seg(7), 'steel', 1); g.lathe([(0, .10), (.05, .09), (.08, .05), (.08, 0)], v.seg(9), (gx - .02, TY - .24, gz), 'x', lod=0); g.tube([(gx + .04, TY - .24, gz), (gx + .42, TY - .24, gz)], .034, 6, 'steel', 0)
     b.lathe([(.30, .040), (1.10, .030), (1.11, .040), (1.22, .040), (1.22, 0)] if L == 0 else [(0, .045), (1.22, .032), (1.22, 0)], v.seg(7), (gx, TY + .05, gz), 'x', 'steel', 3)
-    v.place('muzzle', (gx + 1.24, TY + .05, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (gx + .44, TY - .24, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', P(-.15, -.18, .68), (1, 0, 0), 'turret')
+    v.place('muzzle', (gx + 1.24, TY + .05, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (gx + .44, TY - .24, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', P(-.18, -.21, .68), (1, 0, 0), 'turret')
     if L > 1: return
     for s in (1, -1):
         with t.at(T(0, TY, 0), Matrix.Diagonal((1, s, 1, 1))):
@@ -165,9 +166,8 @@ def turret_7tp(v, TX, TY, Z):
             with on(t, Q(.28, .66, 0), Q(-.30, .66, 0), Q(.10, .50, .67), (.35, .62)): slit(t, .12)
             with on(t, Q(.91, .44, .09), Q(.50, .44, .09), Q(.85, .42, .54), (.5, .5)): t.row((-.16, -.19), (.16, -.19), 5); t.row((-.14, .19), (.14, .19), 5)
     with t.at(frame(P(-.18, 0, .671), (0, 0, 1), up)):
-        for x in (-.24, .20):
-            with t.at(T(x, 0, 0)): hatch(t, .36, .50, .016, .03, 'left' if x < 0 else 'right')
         t.row((-.38, -.72), (.38, -.72), 9)
+    box_lid(t, TX - .18, TY + .22, .36, .50, Z + .672, 'left'); box_lid(t, TX - .18, TY - .21, .38, .50, Z + .672, 'right')
     t.lathe([(0, .07), (.12, .065), (.13, .05), (.16, .05), (.16, 0)], v.seg(8), P(.22, .22, .655), mat='paint', lod=0)                         # the Gundlach periscope
     with on(t, P(-1.02, .40, .13), P(-1.02, -.40, .13), P(-.98, .36, .66), (.5, .5)): riveted_box(t, .74, .48)
     antenna(v, 'antenna', P(-.80, .36, .60), 1.5, 'turret')
@@ -189,7 +189,7 @@ def turret_mg(v, name, TX, TY, Z):
         with t.at(T(TX, TY, Z), R('Z', a + 22.5), frame((r - .002, 0, .28), (1, 0, 0))): t.row((0, -.24), (0, .24), 7, r=.009)
     for a in (90, 180, 270):
         with t.at(T(TX, TY, Z), R('Z', a), frame((r - .01, 0, .38), (1, 0, 0))): slit(t, .10)
-    with t.at(frame((TX - .12, TY, Z + .582), (0, 0, 1), up)): hatch(t, .44, .40, .014, .03, 'left')
+    box_lid(t, TX - .16, TY, .44, .42, Z + .582, 'left')
 
 
 def turret_b(v, TX, TY, Z):
@@ -205,7 +205,7 @@ def turret_b(v, TX, TY, Z):
             with t.at(T(TX, TY, Z), R('Z', a), frame((r - .052, 0, .28), (1, 0, .18))): t.row((0, -.24), (0, .22), 6, r=.009)
     for s in (90, 270):
         with t.at(T(TX, TY, Z), R('Z', s), frame((r - .055, 0, .36), (1, 0, .18))): slit(t, .12)
-    with t.at(frame((TX - .10, TY, Z + .692), (0, 0, 1), up)): hatch(t, .60, .50, .016, .04, 'left'); t.line([(0, -.25), (0, .25)], z=.018, closed=False)
+    box_lid(t, TX - .10, TY + .15, .29, .52, Z + .692, 'left'); box_lid(t, TX - .10, TY - .15, .29, .52, Z + .692, 'right')
 
 
 # ---- Armoured cars -------------------------------------------------------------------------------------------------------------------
@@ -241,10 +241,11 @@ def turret_8(v, TX, Z, r0, r1, H, cup, gun, tail):
     """An eight-sided turret with a short 37 mm gun; cup: radius and height of the small cupola; tail: a machine gun looking back as well."""
     t = v.part('turret', (TX, 0, Z), 'hull'); L = v.level; n = 8 if L < 3 else 6; P = lambda x, y, z: (TX + x, y, Z + z)
     t.lathe([(0, r0), (H * .97, r1), (H, r1 * .96), (H, 0)] if L == 0 else [(0, r0), (H, r1), (H, 0)], n, (TX, 0, Z), smooth=False, lod=3, turn=.5)
-    t.lathe([(0, cup[0]), (cup[1], cup[0] * .72), (cup[1], 0)], n, P(-.02, 0, H), smooth=False, lod=2, turn=.5)
+    if L: t.lathe([(0, cup[0]), (cup[1], cup[0] * .72), (cup[1], 0)], n, P(-.02, 0, H), smooth=False, lod=2, turn=.5)
     ap = math.cos(math.pi / 8); gx, gz = TX + (r0 + (r1 - r0) * .45) * ap, Z + gun[1]; g = v.part('gun', (gx, .06, gz), 'turret'); b = v.part('barrel', (gx + .1, .06, gz), 'gun', recoil=.15)
     if L < 2: g.lathe([(-.05, .17), (.05, .15), (.09, .11), (.09, 0)], v.seg(10), (gx, .06, gz), 'x', lod=1); g.tube([(gx + .05, .06, gz - .075), (gx + .36, .06, gz - .075)], .034, 6, 'steel', 0)
-    b.lathe([(0, .050), (.42, .044), (.42, 0)], v.seg(7), (gx, .06, gz), 'x', 'steel', 3); v.place('muzzle', (gx + .44, .06, gz), (1, 0, 0), 'barrel'); v.place('hatch_commander', P(-.05, 0, H + cup[1]), (1, 0, 0), 'turret')
+    b.lathe([(0, .050), (.42, .044), (.42, 0)], v.seg(7), (gx, .06, gz), 'x', 'steel', 3); v.place('muzzle', (gx + .44, .06, gz), (1, 0, 0), 'barrel'); v.place('hatch_commander', P(-.02, 0, H + .01), (1, 0, 0), 'turret')
+    if L == 0: lid(t, [(TX - .02 + math.cos(2 * math.pi * (i + .5) / 8) * (cup[0] + .05), math.sin(2 * math.pi * (i + .5) / 8) * (cup[0] + .05)) for i in range(8)], Z + H - .002, 'back', t=cup[1], grip=False)
     if L > 1: return
     lean = (H, 0, r0 - r1); mid = (r0 + r1) / 2 * ap
     for i in range(8):
@@ -304,7 +305,7 @@ def c2p(v):
         h.prism([(.98, .70), (.90, .84), (-1.12, .82), (-1.12, .66)], .56, .84, 'y', lod=2, skip='lo')
     windscreen(h, .86, .82, .62, .62, .10)
     if L < 2:
-        steering(h, (.62, .30, 1.06), .18, 35)
+        steering(h, (.70, .32, 1.31), .18, 35)
         for y in (.32, -.32): seat(h, .28, y, .98, .46, .42, .40, 'leather', 1)
         h.box(-.86, -.30, -.58, .58, .82, 1.02, 'paint', 1, 'z-'); h.box(-.84, -.34, -.54, .54, 1.02, 1.06, 'leather', 1); h.box(-.92, -.86, -.60, .60, .82, 1.36, 'paint', 1, 'z-'); h.tube([(-1.02, -.50, 1.0), (-1.02, .50, 1.0)], .10, v.seg(8), 'canvas', 1)
         headlamp(h, (1.02, .62, 1.12), .085, stalk=.16); headlamp(h, (1.02, -.62, 1.12), .085, stalk=.16); muffler(h, (-1.26, -.35, .98), (-1.26, .35, .98), .07, 2, lod=0)
@@ -351,6 +352,6 @@ KINDS = {
     'Tks': (lambda v: tankette(v, True), 'polish1939', (3.3, 1.2, .4)), 'Tk3': (lambda v: tankette(v, False), 'polish1939', (7.9, 4.2, .1)),
     'Tp7': (lambda v: vickers(v, '7TP'), 'polish1939', (1.5, 8.2, .7)), 'Tp7.1': (lambda v: tank_loaded(v, 5), 'polish1939', (11.2, 5.1, .3)), 'Tks.1': (lambda v: tankette(v, True), 'polish1939', (6.8, 9.9, .9)), 'VickersTwin': (lambda v: vickers(v, 'twin'), 'polish1939', (5.4, 2.9, .2)), 'Vickers47': (lambda v: vickers(v, 'single'), 'polish1939', (9.8, 6.6, .5)),
     'Wz34': (wz34, 'polish1939', (2.6, 7.4, .3)), 'Wz29': (wz29, 'polish1939', (8.1, .9, .6)),
-    'C2P': (c2p, 'polish_green', (4.7, 3.3, .8)), 'C4P': (lambda v: fiat(v, 'men', True), 'polish_green', (6.3, 5.5, .2)),
-    'PolishTruck': (lambda v: fiat(v, 'tilt'), 'polish_green', (1.2, 9.4, .4)), 'PolishTruck.1': (lambda v: fiat(v, 'men'), 'polish1939', (3.7, 2.1, .6)), 'PolishTruck.2': (lambda v: fiat(v, 'crates'), 'polish_green', (9.2, 7.3, .9)),
+    'C2P': (c2p, 'polish_green', (4.7, 3.3, .8)), 'C4P': (lambda v: fiat(v, 'open', True), 'polish_green', (6.3, 5.5, .2)),
+    'PolishTruck': (lambda v: fiat(v, 'tilt'), 'polish_green', (1.2, 9.4, .4)), 'PolishTruck.1': (lambda v: fiat(v, 'open'), 'polish1939', (3.7, 2.1, .6)), 'PolishTruck.2': (lambda v: fiat(v, 'open'), 'polish_green', (9.2, 7.3, .9)),
 }

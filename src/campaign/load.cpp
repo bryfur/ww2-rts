@@ -498,6 +498,26 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
     }
+    // Governments, and what they need of this map. Then the timeline keeps only what happens on the first day, and what comes with a date from
+    // outside the map; all else is for them to decide.
+    auto states_ = std::make_shared<states::Data>();
+    if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
+    else if (!states::read(f.own + "/../states", at.id, *states_, bad)) notes.push_back("no governments: " + bad);
+    else {
+        Cabinets& k = c.cabinets;
+        for (auto& p : states_->powers) k.nation.push_back(nation(p.name));
+        for (size_t p = 0; p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = int8_t(p);
+        for (auto& q : states_->questions) {
+            k.gives.emplace_back();
+            for (auto& name : q.gives) {
+                size_t i = 0;
+                while (i < world.areas.size() && world.areas[i].name != name) ++i;
+                if (i < world.areas.size()) k.gives.back().push_back(uint8_t(i)); else if (!world.areas.empty()) notes.push_back("questions.tsv: the map has no area " + name);
+            }
+        }
+        k.data = states_;
+        std::erase_if(c.timeline, [&](const Turn& t) { return t.hour >= at.day * 24 + 24 && t.condition.rfind("Date", 0) != 0; });
+    }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
 
@@ -541,6 +561,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         c.home.files = std::move(files);
     } else if (!why.empty()) notes.push_back("no war economy: " + why);
     c.player = nation("Germany");
+    if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
     return true;
 }

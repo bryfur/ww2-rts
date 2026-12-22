@@ -7,6 +7,7 @@
 #pragma once
 #include "calendar.hpp"
 #include "nation/nation.hpp"
+#include "states/states.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <map>
@@ -361,6 +362,17 @@ struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; st
 struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
 struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
 
+// Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
+struct Cabinets {
+    std::shared_ptr<const states::Data> data;                   // these four never change
+    std::vector<uint8_t> nation;                                // [power]: country id, 0 if it is not on this map
+    int8_t power[kNations];                                     // [country id]: power, -1 if it has no say
+    std::vector<std::vector<uint8_t>> gives;                    // [question]: the areas that change hands
+    states::States states;
+    Cabinets() { std::fill(std::begin(power), std::end(power), int8_t(-1)); }
+    explicit operator bool() const { return data != nullptr; }
+};
+
 class Campaign {
 public:
     std::shared_ptr<const Ground> ground;
@@ -384,7 +396,8 @@ public:
     void releaseAir(int airHq);
     const AirHq* airOrder(const Wing& w) const;                 // the order it is under, null: its staffs choose
     std::vector<Turn> timeline;
-    std::vector<Answers> answers;                               // never changes: who comes to whose help
+    std::vector<Answers> answers;                               // never changes: who comes to whose help, where there are no governments
+    Cabinets cabinets;                                          // states.cpp
     int32_t pactHour = -1;                                      // when the Soviet Union marched up to the agreed line
     int32_t sectors = 0;                                        // opened so far
     std::vector<Event> events;
@@ -474,6 +487,15 @@ public:
     std::vector<Decision> decisions() const;                    // steps of the player's country still to come
     bool decide(int turn, bool yes);                            // take or refuse one; before its day
     Answer declare(uint8_t by, uint8_t against);                // war, from the next hour
+    std::vector<uint8_t> wouldFight(uint8_t by, uint8_t against) const;         // who would go to war with `by` for it, as the diplomats reckon today
+    void propose(uint8_t by, uint8_t against, int32_t day, std::string text);   // an attack for the player to decide on: decisions(), decide()
+    states::View view() const;                                  // what governments are shown
+    std::vector<states::Act> acts;                              // what governments did in the last week, the newest last
+    std::vector<states::States::Paper> asks() const { return cabinets ? cabinets.states.asks() : std::vector<states::States::Paper>(); }        // what the player's own state wants of him
+    void answer(int row, states::Reply r, int days = 0) { if (cabinets) cabinets.states.answer(row, r, days); }
+    void setDay(int question, int32_t day) { if (cabinets) cabinets.states.set(question, day); }       // his moves in a crisis of his state; what comes of them is seen in the morning
+    void drop(int question) { if (cabinets) cabinets.states.drop(question); }
+    void force(int question) { if (cabinets) cabinets.states.force(question); }
     std::string place(int cell) const;                          // "Radom", "north of Radom"
 
     // Open a sector as a company battle: its units stand still here until the result comes back.
@@ -510,6 +532,7 @@ private:
     // campaign.cpp
     void rebuild();
     void history();
+    void govern();                                              // states.cpp: once a day at six
     void rights();
     void handOver();
     void barracks();

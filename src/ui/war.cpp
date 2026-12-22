@@ -862,6 +862,7 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
         const int lost = f.us.men - f.us.menNow;
         const std::string when = lost > 0 ? thousands(lost) + " lost" : "";
         row((f.mine ? "\u25a0 " : "") + capital(f.name), names(f.ours), when, true, [this, &g, key = f.key] { for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; } }, say("battle:%d", ++k_));
+        if (!hots_.empty()) { Hot again = hots_.back(); again.name = "battle:" + capital(f.name), hots_.push_back(std::move(again)); }          // for scripts: by its name, wherever it stands in the list
     }
     if (g.now() && g.fights.empty()) {
         std::vector<int> ours;

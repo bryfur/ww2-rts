@@ -960,7 +960,10 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (q.ok && free(q.x, q.y)) put("unit:" + c.name, q.x, q.y);
     }
     for (auto& k : words_.places) if (Pixel q = p.at({k.x, k.y}); q.ok && free(q.x, q.y)) put("place:" + k.name, q.x, q.y);
-    for (auto& k : spans_) if (free((k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2)) put(say("span:%zu", k.bridge), (k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2);
+    for (auto& k : spans_) if (const float x = (k.r.x0 + k.r.x1) / 2, y = (k.r.y0 + k.r.y1) / 2; free(x, y) && k.bridge < g.now()->bridges.size()) {
+        put(say("span:%zu", k.bridge), x, y);
+        put("span:" + words_.near(g, g.now()->bridges[k.bridge].x, g.now()->bridges[k.bridge].y), x, y);
+    }
     const auto fires = guns(g);
     if (artillery(g) && fire_ >= 0 && fire_ < int(fires.size()))
         if (Pixel q = p.at({g.scene.x + fires[size_t(fire_)].x, g.scene.y + fires[size_t(fire_)].y}); q.ok && free(q.x, q.y)) put("grip:fire", q.x, q.y);

@@ -82,6 +82,15 @@ struct Transport {
     enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
+// Something that only stands there, or moves by itself without being anybody's company: a parked aircraft or one that takes off, tents, crates.
+struct Thing {
+    uint64_t id = 0;                                            // the same as long as it is the same thing
+    double x = 0, y = 0;                                        // map metres
+    float yaw = 0, z = 0, pitch = 0, roll = 0;                  // yaw from east to the left, radians; z: metres above the ground; nose up; left wing up. All three 0: on the slope of the ground
+    std::string name;                                           // a model of the pack, or what data/units/looks.tsv calls it
+    uint8_t nation = 0;                                         // by the map's ids
+};
+
 class Game {
 public:
     // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
@@ -206,6 +215,7 @@ public:
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
+    std::vector<Thing> things;                                  // within some kilometres of the camera; filled anew every frame by the campaign layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
@@ -271,6 +281,7 @@ public:
 };
 
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
+std::unique_ptr<Layer> makeCover();                             // src/render/cover.cpp: grass, stubble, clods, stones close up
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makePhysics();                           // src/physics/layer/: before units, which draws its smoke
 std::unique_ptr<Layer> makeUnits();                             // src/units/

@@ -242,6 +242,46 @@ static void sky() {
     check(b.bombed.empty(), "and only once");
 }
 
+// Shelled ground is remembered, and nobody fights otherwise for it.
+static void shelled() {
+    Battle b = field();
+    paint(b, 6200, 6900, Buildings);
+    b.add("105 mm battery", "guns", 0, 1000, 4000, 700, 0), b.add("motorised rifle company", "eyes", 0, 5200, 4000, 600, 600), b.add("uhlan squadron", "men", 1, 6500, 4000, 600, 600);
+    b.fires.push_back({Side::Germany, b.tick, b.tick + 40, 6500, 4000});
+    b.strikes.push_back({Side::Germany, b.tick + 5, 6500, 4000, 20});
+    int heavy = 0, light = 0, loads = 0, drawn = 0, wrong = 0;
+    for (int k = 0; k < 60; ++k) {
+        b.step();
+        drawn += int(b.bursts.size());
+        for (const Burst& s : b.bursts) {
+            const auto t = std::find_if(b.torn.begin(), b.torn.end(), [&](const Torn& t_) { return t_.x == s.x && t_.y == s.y; });
+            wrong += t == b.torn.end() || s.number >= t->count[s.kind] || s.when / 60 != b.tick - 1 || std::hypot(float(s.x) * 64 + 32 - 6500, float(s.y) * 64 + 32 - 4000) > 2000;
+        }
+    }
+    bool lit = false, order = true;
+    for (size_t i = 0; i < b.torn.size(); ++i) {
+        const Torn& t = b.torn[i];
+        light += t.count[Torn::Light], heavy += t.count[Torn::Heavy], loads += t.count[Torn::Load], lit |= t.lit >= 0;
+        if (i) order &= b.torn[i - 1].y < t.y || (b.torn[i - 1].y == t.y && b.torn[i - 1].x < t.x);
+    }
+    check(heavy > 150 && heavy < 700 && !light && loads == 20, "a battery's shells and twenty loads of bombs are counted where they fell");
+    check(drawn == heavy + loads && !wrong && order, "each is shown once, in the cell that counts it");
+    check(lit, "bombed houses burn");
+    Battle c;
+    c.ground = b.ground;
+    check(c.load(b.save()) && c.hash() == b.hash() && c.torn.size() == b.torn.size(), "it is saved");
+    for (int k = 0; k < 30; ++k) b.step(), c.step();
+    check(c.hash() == b.hash(), "    and goes on being counted alike");
+    c.torn.clear();
+    check(c.hash() != b.hash() && c.hash(false) == b.hash(false), "without it everything else is the same");
+    for (int k = 0; k < 30; ++k) b.step(), c.step();
+    check(c.hash(false) == b.hash(false), "    and stays so: it has no effect");
+    check(b.believed(Side::Germany).torn.empty(), "a staff's map does not carry it");
+    std::vector<Torn> a{{1, 1, {65000, 3, 0}, -1}, {5, 1, {1, 0, 0}, 90}}, o{{0, 0, {1000, 2, 1}, 70}, {4, 0, {0, 0, 2}, 100}, {9, 9, {7, 0, 0}, -1}};
+    addTorn(a, o, 1, 1);
+    check(a.size() == 3 && a[0].count[0] == 65535 && a[0].count[1] == 5 && a[0].lit == 70 && a[1].lit == 90 && a[1].count[2] == 2 && a[2].x == 10, "lists add up, stop at the most a cell can count, and keep the first fire");
+}
+
 // A made-up brigade fight with everything in it.
 static Battle brawl(uint64_t seed) {
     Battle b = field(384);
@@ -530,7 +570,7 @@ static void staffs() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), saving(), staffs();
+    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), shelled(), saving(), staffs();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

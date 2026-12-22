@@ -48,6 +48,9 @@ bool Battle::move(Ground to, int32_t dx, int32_t dy) {
     for (auto* v : {&strikes, &bombed}) for (Strike& s : *v) s.x += dx, s.y += dy;
     for (Smoke& s : smokes) s.x += dx, s.y += dy;
     for (Hulk& k : hulks) k.x += X, k.y += Y;
+    // Shifts are whole tiles of 8 km. What lies outside of the new ground now is kept, for the battle may grow back over it.
+    for (Torn& t : torn) t.x += dx / Torn::kCell, t.y += dy / Torn::kCell;
+    bursts.clear();
     for (Event& e : events) if (e.x || e.y) e.x += dx, e.y += dy;
     for (Volley& v : volleys) if (v.spread) v.x += dx, v.y += dy;
     way(rail);
@@ -96,6 +99,7 @@ bool Battle::absorb(Battle&& o) {
     wanted_.insert(wanted_.end(), mine.begin() + asked_, mine.end()), wanted_.insert(wanted_.end(), o.wanted_.begin() + o.asked_, o.wanted_.end());
     asked_ += o.asked_;
     if (rail.empty()) rail = std::move(o.rail);
+    addTorn(torn, o.torn, 0, 0);
     for (size_t k = 0; k < std::size(tally); ++k) for (int s = 0; s < 2; ++s) tally[k].men[s] += o.tally[k].men[s], tally[k].machines[s] += o.tally[k].machines[s];
     for (size_t k = 0; k < std::size(besides); ++k) for (int d = 0; d < 2; ++d) besides[k].men[d] += o.besides[k].men[d], besides[k].machines[d] += o.besides[k].machines[d];
     changed();

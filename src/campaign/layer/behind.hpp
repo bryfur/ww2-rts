@@ -1,8 +1,9 @@
-// The life behind the front near the camera, out of src/campaign/rear.*, as one more stand: its companies are groups on the road.
+// The life behind the front near the camera, out of src/campaign/rear.* and camp.*, as one more stand: its companies are groups on the
+// road, or at work on an airfield, in a hospital, at a station. What stands there besides, and aircraft, are Game::things.
 // A thread of its own works some minutes ahead of the clock, as Stage does for the divisions.
 #pragma once
 #include "app/game.hpp"
-#include "campaign/rear.hpp"
+#include "campaign/camp.hpp"
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -13,17 +14,21 @@ namespace app {
 class Behind {
 public:
     ~Behind() { stop(); }
-    void init(deploy::Chart& chart, const battlefield::Layout& layout, Game& g);        // adds its outfits to Game::outfits
+    void init(map::World& world, deploy::Chart& chart, const battlefield::Layout& layout, Game& g);        // adds its outfits to Game::outfits
     // Once a frame, after the divisions have been put among Game::stands. `known`: as for Stage.
     void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known);
+    void heard(const campaign::Campaign& c) { losses_.hear(c); }
     void clear();
     void stop();
 private:
+    int outfitOf(int look) const { return look / 256 < deploy::kFolk ? outfit_ + look / 256 : guns_[size_t(look / 256 - deploy::kFolk)]; }
+    std::vector<int> guns_;                                     // [Layout::kinds]: its place in Game::outfits, for airfields
     static constexpr int kSlots = 240, kAhead = 5;              // groups at a time; minutes worked out in advance
     struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; int made; std::vector<int32_t> ids; std::vector<int16_t> outfits; std::vector<uint8_t> nations; };
     void work();
-    void minute(int tick, double x, double y);
+    void minute(int tick, double x, double y, const deploy::Camps& camps);
     deploy::Chart* chart_ = nullptr;
+    const map::World* world_ = nullptr;
     const battlefield::Layout* layout_ = nullptr;
     int outfit_ = 0;                                            // the first of ours in Game::outfits
     deploy::Losses losses_;
@@ -33,7 +38,7 @@ private:
     // Under the lock:
     std::mutex mutex_;
     std::condition_variable wake_;
-    std::vector<deploy::Stream> streams_;
+    std::shared_ptr<const deploy::Glimpse> news_;               // what the war says round the camera
     std::shared_ptr<const campaign::Ground> ground_;
     uint8_t player_ = 0;
     uint64_t friends_ = 0;
@@ -41,6 +46,7 @@ private:
     int wanted_ = -1, heard_ = 0;                               // the minute on the clock; the last for which the war has spoken
     double atX_ = 0, atY_ = 0;
     std::deque<Frame> ready_;
+    std::shared_ptr<const deploy::Camps> camps_;                // of the last news
     // The worker's own:
     std::unique_ptr<deploy::Rear> rear_;
     sim::Battle battle_;

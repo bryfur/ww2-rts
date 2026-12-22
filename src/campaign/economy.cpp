@@ -85,6 +85,14 @@ void Campaign::account() {
         auto& c = home.files->events[i];
         if (home.taken[i] || c.key.rfind("need.", 0) == 0 || c.key.rfind("region.", 0) == 0) continue;
         bool now = c.day <= e.today();
+        // What comes of a war comes with that war: a blockade as soon as it is declared, bombs on their day if it is still fought then.
+        if (!c.war.empty()) {
+            const bool at = [&] { for (size_t n = 0; n < nations.size(); ++n) if (nations[n].name == c.war) return enemies(home.nation, uint8_t(n)) && !nations[n].fallen; return false; }();
+            if (c.key.rfind("bomb.", 0) == 0) { if (now && !at) home.taken[i] = 1; now = now && at; }
+            else now = at;
+        }
+        if (c.key == "war") now = nations[home.nation].foes != 0;      // the reserve is called up when there is a war, or somebody has called it before
+        if (c.key == "war" && !e.peace()) now = false;
         if (!c.needs.empty()) {
             const int r = data.region(c.needs), since = home.since[size_t(r)];
             now = since >= 0 && e.held(r) >= 700 && e.today() - since >= c.day - first[size_t(r)];

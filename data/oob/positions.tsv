@@ -73,10 +73,10 @@ pol_lowyb	1st Naval Rifle Regiment	regiment	line	1		Wejherowo	54.606	18.236	290	
 pol_lowyb	2nd Naval Rifle Regiment	regiment	line	2		Gdynia	54.519	18.532	180	8	hold	Kolibki, the Kacza, Witomino	54.483	18.567	field	plwiki	high	0	I battalion behind at Witomino
 pol_lowyb	II battalion, 2nd Naval Rifles	battalion	line	2	2	Orłowo	54.478	18.555	170	4	hold	Kolibki, Mały Kack	54.483	18.567	field	plwiki	high	5	
 pol_lowyb	3rd Naval Battalion	battalion	line	3	1	Koleczkowo	54.486	18.344	240	10	hold	Koleczkowo			field	plwiki	medium	13	
-pol_lowyb	Westerplatte garrison	garrison	line			Westerplatte	54.407	18.672	180	0.8	garrison	the peninsula			bunkers	plwiki,1939pl	high	16	205 to 225 men under Major Sucharski: seven guard houses, one field gun, two anti-tank guns, four mortars, about 40 machine guns
+pol_westerplatte	Westerplatte garrison	garrison	line			Westerplatte	54.407	18.672	180	0.8	garrison	the peninsula			bunkers	plwiki,1939pl	high	0	205 to 225 men under Major Sucharski: seven guard houses, one field gun, two anti-tank guns, four mortars, about 40 machine guns
 pol_lowyb	Polish post office	garrison	line			Gdańsk	54.352	18.646		0.1	garrison	the building on Heveliusplatz			none	plwiki	high	20	55 postal workers with pistols, three light machine guns and grenades
 pol_lowyb	2nd Rifle Battalion, Tczew	battalion	line			Tczew	54.093	18.795	90	3	hold	the bridges			field	plwiki	high	50	With an engineer company; bridges mined
-pol_lowyb	Hel Fortified Region	garrison	line			Hel	54.635	18.760	270	34	garrison	the peninsula			bunkers	plwiki	high	20	About 3,000 sailors and border guards; batteries of 152, 105 and 75 mm
+pol_hel	Hel Fortified Region	garrison	line			Hel	54.635	18.760	270	34	garrison	the peninsula			bunkers	plwiki	high	0	About 3,000 sailors and border guards; batteries of 152, 105 and 75 mm
 pol_d14	57th Infantry Regiment	regiment	line	2		Poznań	52.407	16.930	270	10	hold	Ławica, Junikowo, Górczyn	52.407	16.819	field	plwiki	high	10	Its scouts far ahead at Zbąszyń and Nowy Tomyśl
 pol_d14	58th Infantry Regiment	regiment	line	3		Owińska	52.512	16.981	330	12	hold	the Warta from Owińska to Bolechowo	52.534	16.978	field	plwiki	high	17	III battalion at Winiary, II in reserve
 pol_d14	55th Infantry Regiment	regiment	line	1		Leszno	51.840	16.575	270	10	hold	Leszno			field	plwiki	medium	66	With the Greater Poland Cavalry Brigade, 65 km from the division; raids Wschowa on 2 September
@@ -197,6 +197,7 @@ ger_bgoldap	Goldap brigade	division	line	1		Gołdap	54.306	22.304	100	50	screen	
 ger_gmedem	Group Medem	division	line	1		Kwidzyn	53.725	18.931	250	30	attack	Tczew	54.093	18.795	none	dewiki,plwiki	medium	35	From Marienwerder and Marienburg; an armoured train and engineers for the bridges at 04:45
 ger_geberhardt	Landespolizei Regiment 1, Danzig	regiment	line	1		Sopot	54.347	18.600	330	6	attack	Gdynia	54.519	18.532	none	plwiki,dewiki	medium	3	Set beside the others at the division's own place; the source, or our reading of it, has only Sopot behind
 ger_geberhardt	Landespolizei Regiment 2, Danzig	regiment	line	2		Gdańsk	54.352	18.646	270	10	attack	Żukowo	54.342	18.365	none	plwiki,dewiki	medium	1	
+ger_mstosstrupp	Naval Assault Company	battalion	line			Danzig-Neufahrwasser	54.401	18.668	10	0.5	attack	Westerplatte	54.407	18.672	none	plwiki,1939pl	medium	0	225 men landed by night from the battleship Schleswig-Holstein; attacks after its first salvo at 04:48
 ger_ssdanzig	SS Home Guard Danzig	regiment	line	1		Gdańsk	54.352	18.646	0	1	attack	Westerplatte	54.407	18.672	none	plwiki	medium	1	One company against Westerplatte, one at the post office, the rest to Tczew
 ger_g1b	Frontier Guard Regiments 32 and 42	group	line	1		Lębork	54.539	17.750	90	30	attack	Wejherowo	54.606	18.236	none	plwiki,dewiki	medium	3	
 ger_d207	Infantry Regiments 322, 368, 374	group	line	1		Bytów	54.171	17.492	90	12	attack	Kościerzyna	54.122	17.981	none	ldw,plwiki	medium	1	

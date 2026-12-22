@@ -1,0 +1,196 @@
+# What changes with the calendar: the war's (../curves.tsv) and the years before it.
+id	month	value	unit	source	note
+exports	1936-01	410	MRM	SJB39	4,768 million in 1936, 5,911 in 1937, 5,257 in 1938 (RITSCHL for the balance); months ours, and a little more than that, for they lose something when fibres and steel are short
+exports	1936-07	432	MRM	SJB39	
+exports	1937-01	500	MRM	SJB39	
+exports	1937-09	575	MRM	SJB39	
+exports	1938-01	515	MRM	SJB39	
+exports	1938-07	478	MRM	SJB39	
+exports	1939-01	470	MRM	SJB39	
+exports	1939-08	480	MRM	SJB39	
+invisibles_free	1936-01	-3	MRM	ours	How the invisibles divide between free currency and clearing: ours, so that what was sold abroad in 1937 paid the debts of that year
+invisibles_free	1936-12	-3	MRM	ours	
+invisibles_free	1937-01	-62	MRM	ours	
+invisibles_free	1937-12	-62	MRM	ours	
+invisibles_free	1938-01	-12	MRM	ours	
+invisibles_free	1939-08	-12	MRM	ours	
+labour_service	1936-01	208	thousand	SJB39	Men in the labour service at mid-year, p. 654
+labour_service	1936-07	205	thousand	SJB39	
+labour_service	1937-07	251	thousand	SJB39	
+labour_service	1938-07	293	thousand	SJB39	
+labour_service	1939-07	347	thousand	SJB39	
+invisibles	1936-01	-44	MRM	RITSCHL	In clearing, with ../invisibles_free the whole. Interest, clearing debts, freight and what is not explained: exports less imports, less what the reserve moved and what was sold of holdings abroad
+invisibles	1936-12	-44	MRM	RITSCHL	
+invisibles	1937-01	-40	MRM	RITSCHL	
+invisibles	1937-12	-40	MRM	RITSCHL	
+invisibles	1938-01	-55	MRM	RITSCHL	
+invisibles	1939-08	-55	MRM	RITSCHL	
+income	1936-01	330	MRM	ours	What taxes left for the forces; the rest of 9.0, 10.85 and 15.5 thousand million (GHDI) was Mefo bills and loans
+income	1937-01	480	MRM	ours	
+income	1938-01	620	MRM	ours	
+income	1939-01	800	MRM	ours	
+income	1939-08	900	MRM	ours	
+route.lulea	1936-01	620		LONG_STEEL	4.95 Mt of iron from Sweden in 1936, 5.45 in 1937, 5.40 in 1938
+route.lulea	1937-01	740		LONG_STEEL	
+route.lulea	1939-08	740		LONG_STEEL	
+route.lulea	1939-09	580		LONG_STEEL	Follows the iron in Swedish ore: 5.34, 5.03, 4.21, 5.57 and 2.63 Mt, 1940 to 1944
+route.lulea	1939-10	665		LONG_STEEL	
+route.lulea	1939-11	730		LONG_STEEL	
+route.lulea	1939-12	1000		LONG_STEEL	
+route.lulea	1940-04	800		LONG_STEEL	
+route.lulea	1940-06	1000		LONG_STEEL	
+route.lulea	1941-12	1000		LONG_STEEL	
+route.lulea	1942-04	800		LONG_STEEL	
+route.lulea	1942-12	800		LONG_STEEL	
+route.lulea	1943-04	1080		LONG_STEEL	
+route.lulea	1943-12	1080		LONG_STEEL	
+route.lulea	1944-04	400		LONG_STEEL	
+route.africa_ore	1936-01	1000		LONG_STEEL	Other ore than Swedish and French: 1.29, 1.89 and 2.35 Mt of iron, 1936 to 1938; what was brought in on top of it is ours
+route.africa_ore	1936-12	1000		LONG_STEEL	
+route.africa_ore	1937-06	1350		LONG_STEEL	
+route.africa_ore	1938-06	2200		LONG_STEEL	
+route.africa_ore	1939-08	2200		LONG_STEEL	
+foreign	1936-01	200	thousand	ours	Foreign workers in peace: 381,000 in the spring of 1939; free to leave, most of them
+foreign	1938-12	300	thousand	ours	
+foreign	1939-09	0.3	million	HERBERT	Foreign civilian workers and prisoners of war at work in the Reich. 0.3 and over 1 million Poles by May 1940, just under 3 million in spring 1941, 7.6 million in summer 1944; 1943 and 1944 PW_LABOUR; 1942 and 1945 between
+foreign	1939-12	0.5	million	HERBERT	
+foreign	1940-05	1.2	million	HERBERT	
+foreign	1940-11	1.8	million	HERBERT	
+foreign	1941-04	2.9	million	HERBERT	
+foreign	1941-10	3.1	million	HERBERT	
+foreign	1942-05	4.0	million	HERBERT	
+foreign	1942-12	5.4	million	HERBERT	
+foreign	1943-08	6.66	million	HERBERT	
+foreign	1943-11	7.2	million	HERBERT	
+foreign	1944-08	7.65	million	HERBERT	
+foreign	1944-11	7.6	million	HERBERT	
+foreign	1945-02	7.0	million	HERBERT	
+harvest	1935-08	930		ours	
+harvest	1936-08	960		ours	
+harvest	1937-08	960		ours	
+harvest	1938-08	1080		ours	Good harvests in 1938 and 1939 (DHM)
+harvest	1939-08	1000		ours	What a harvest brings against a normal year with all hands: weather, and fewer horses, machines and fertiliser than our rules count. Set so that Germans eat nine tenths of what they ate before the war (KLATT)
+harvest	1940-08	890		ours	
+harvest	1941-08	840		ours	
+harvest	1942-08	800		ours	
+harvest	1943-08	840		ours	
+harvest	1944-08	820		ours	
+rail_weather	1936-01	940		ours	
+rail_weather	1936-03	980		ours	
+rail_weather	1936-04	1000		ours	
+rail_weather	1936-11	1000		ours	
+rail_weather	1936-12	960		ours	
+rail_weather	1937-01	940		ours	
+rail_weather	1937-03	980		ours	
+rail_weather	1937-04	1000		ours	
+rail_weather	1937-11	1000		ours	
+rail_weather	1937-12	960		ours	
+rail_weather	1938-01	940		ours	
+rail_weather	1938-03	980		ours	
+rail_weather	1938-04	1000		ours	
+rail_weather	1938-11	1000		ours	
+rail_weather	1938-12	960		ours	
+rail_weather	1939-01	940		ours	
+rail_weather	1939-03	980		ours	
+rail_weather	1939-04	1000		ours	
+rail_weather	1939-09	1000		ours	Ice, snow and dark; the winters of 1940 and 1942 were the bad ones
+rail_weather	1939-12	950		ours	
+rail_weather	1940-01	830		ours	
+rail_weather	1940-02	830		ours	
+rail_weather	1940-03	930		ours	
+rail_weather	1940-04	1000		ours	
+rail_weather	1940-11	1000		ours	
+rail_weather	1941-01	930		ours	
+rail_weather	1941-02	950		ours	
+rail_weather	1941-03	1000		ours	
+rail_weather	1941-11	980		ours	
+rail_weather	1942-01	860		ours	
+rail_weather	1942-02	870		ours	
+rail_weather	1942-03	950		ours	
+rail_weather	1942-04	1000		ours	
+rail_weather	1942-11	1000		ours	
+rail_weather	1943-01	960		ours	
+rail_weather	1943-03	1000		ours	
+rail_weather	1943-11	1000		ours	
+rail_weather	1944-01	960		ours	
+rail_weather	1944-03	1000		ours	
+rail_weather	1944-08	1000		ours	
+rail_weather	1944-12	950		ours	
+productivity	1939-09	1000		OVERY_S	Output a worker in armaments, 1939 = 1000: 87.6, 75.9, 99.6, 131.6, 160 for 1940 to 1944, put at the middle of the year; 1945 ours. Not the player's to change
+productivity	1940-07	876		OVERY_S	
+productivity	1941-07	759		OVERY_S	
+productivity	1942-07	996		OVERY_S	
+productivity	1943-07	1316		OVERY_S	
+productivity	1944-07	1600		OVERY_S	
+productivity	1945-01	1500		OVERY_S	
+steel_shell	1939-09	3400		SALAVRAKOS	Kilograms of steel for 1000 g of ammunition. Mierzejewski: material fell from 4 to 2 times the weight of the product between 1941 and 1944; ours is a little lower at the start
+steel_shell	1941-12	3400		SALAVRAKOS	
+steel_shell	1943-01	2700		SALAVRAKOS	
+steel_shell	1944-06	2000		SALAVRAKOS	
+copper_shell	1939-09	40		SCHERNER	Table A2: copper for each 1000 of steel in ammunition
+copper_shell	1940-02	24		SCHERNER	
+copper_shell	1941-02	13		SCHERNER	
+copper_shell	1941-05	17.6		SCHERNER	
+copper_shell	1941-08	12.3		SCHERNER	
+copper_shell	1941-11	7		SCHERNER	
+copper_shell	1942-02	2.1		SCHERNER	
+copper_shell	1942-11	1.8		SCHERNER	
+copper_shell	1943-05	1.3		SCHERNER	
+copper_arms	1939-09	21.4		SCHERNER	Table A2: weapons and equipment
+copper_arms	1940-02	17		SCHERNER	
+copper_arms	1941-02	13		SCHERNER	
+copper_arms	1941-08	11.3		SCHERNER	
+copper_arms	1941-11	8.6		SCHERNER	
+copper_arms	1942-02	7.3		SCHERNER	
+copper_arms	1942-05	4.8		SCHERNER	
+copper_arms	1942-11	4		SCHERNER	
+copper_arms	1943-05	2.2		SCHERNER	
+camps	1942-09	110	thousand	HERBERT	Prisoners held in the concentration camps, pp. 202 and 204: held, not all of them put to work. Not among the foreign workers above; the report names them, the rules do not count them
+camps	1943-04	203	thousand	HERBERT	
+camps	1944-08	524	thousand	HERBERT	
+camps	1944-12	600	thousand	HERBERT	
+route.romania_petrol	1939-09	900		USSBS_OIL	Imports of petrol 683, 1,124, 1,021, 804, 542 kt, 1940 to 1944
+route.romania_petrol	1940-06	900		USSBS_OIL	
+route.romania_petrol	1940-12	1300		USSBS_OIL	
+route.romania_petrol	1941-06	1700		USSBS_OIL	
+route.romania_petrol	1942-06	1550		USSBS_OIL	
+route.romania_petrol	1943-06	1300		USSBS_OIL	
+route.romania_petrol	1944-04	1200		USSBS_OIL	
+route.romania_petrol	1944-06	500		USSBS_OIL	
+route.romania_petrol	1944-08	200		USSBS_OIL	
+route.romania_diesel	1939-09	850		USSBS_OIL	Imports of diesel 501, 612, 208, 435, 371 kt
+route.romania_diesel	1940-06	900		USSBS_OIL	
+route.romania_diesel	1940-12	1300		USSBS_OIL	
+route.romania_diesel	1941-06	1650		USSBS_OIL	
+route.romania_diesel	1942-01	700		USSBS_OIL	
+route.romania_diesel	1942-06	560		USSBS_OIL	
+route.romania_diesel	1943-06	1200		USSBS_OIL	
+route.romania_diesel	1944-04	1100		USSBS_OIL	
+route.romania_diesel	1944-06	500		USSBS_OIL	
+route.romania_diesel	1944-08	200		USSBS_OIL	
+route.narvik	1939-09	1000		LONG_STEEL	Share of Narvik in Swedish shipments: 13, 8, 13, 19 and 24 per cent, 1940 to 1944; the port was wrecked in April 1940
+route.narvik	1940-12	1000		LONG_STEEL	
+route.narvik	1941-01	250		LONG_STEEL	
+route.narvik	1942-01	350		LONG_STEEL	
+route.narvik	1943-01	600		LONG_STEEL	
+route.narvik	1943-12	600		LONG_STEEL	
+route.narvik	1944-01	480		LONG_STEEL	
+route.oxelosund	1939-09	670		LONG_STEEL	519 kt of ore shipped from September to December 1939
+route.oxelosund	1939-12	670		LONG_STEEL	
+route.oxelosund	1940-04	1000		LONG_STEEL	
+route.oxelosund	1943-12	1000		LONG_STEEL	
+route.oxelosund	1944-01	600		LONG_STEEL	
+route.avgas_abroad	1940-01	1000		USSBS_OIL	
+route.avgas_abroad	1940-12	800		USSBS_OIL	
+route.avgas_abroad	1941-06	250		USSBS_OIL	
+route.avgas_abroad	1942-01	900		USSBS_OIL	
+route.avgas_abroad	1942-07	1300		USSBS_OIL	
+route.avgas_abroad	1943-07	1650		USSBS_OIL	
+route.avgas_abroad	1944-04	1900		USSBS_OIL	
+route.avgas_abroad	1944-09	500		USSBS_OIL	
+route.transsib	1940-03	300		ERICSON	
+route.transsib	1940-12	400		ERICSON	
+route.transsib	1941-01	1200		ERICSON	
+route.transsib	1941-05	4000		ERICSON	
+route.soviet_copper	1940-02	800		ERICSON	
+route.soviet_copper	1941-01	1300		ERICSON	

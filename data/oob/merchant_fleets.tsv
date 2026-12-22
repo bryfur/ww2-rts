@@ -1,0 +1,60 @@
+nation	day	ships	tons	motor_tons	oil_fired_tons	source	confidence	note
+# Merchant ships of 100 gross register tons and more by flag. tons: gross register tons, sailing ships included in 1937 and 1938; motor_tons, oil_fired_tons: the part driven by diesel engines and by steam from oil, which needs imported fuel.
+# A start in January 1936 uses the figures of July 1937, the first we have; the German fleet was some 3.7 million tons then (ours).
+United Kingdom	1937-07-01	7264	17543941	3735018	5069596	statjb38	high	
+United States	1937-07-01	2931	9888816	712739	7782576	statjb38	high	
+All other countries	1937-07-01	3185	4961426	732619	1050511	statjb38	high	
+Japan	1937-07-01	2564	4475110	1113416	545000	statjb38	high	
+Norway	1937-07-01	1901	4347612	2435931	633407	statjb38	high	
+Germany	1937-07-01	2191	3937241	877370	801471	statjb38	high	
+Italy	1937-07-01	1270	3212634	652630	965085	statjb38	high	
+British dominions and colonies	1937-07-01	2447	3085568	391643	675196	statjb38	high	
+France	1937-07-01	1366	2870249	324576	1128507	statjb38	high	
+Netherlands	1937-07-01	1416	2634321	1023487	785849	statjb38	high	
+Greece	1937-07-01	613	1855435	13099		statjb38	high	
+Sweden	1937-07-01	1249	1501969	597976	56986	statjb38	high	
+Soviet Union	1937-07-01	672	1258236	330167	101293	statjb38	high	
+Denmark	1937-07-01	693	1117987	544719	52822	statjb38	high	
+Spain	1937-07-01	867	1054682	236880	127522	statjb38	high	
+United Kingdom	1938-07-01	7203	17780859	4054247	5218412	statjb38	high	
+United States	1938-07-01	2839	9486170	743943	7507220	statjb38	high	
+All other countries	1938-07-01	3247	5100049	855244	1134823	statjb38	high	
+Japan	1938-07-01	2187	5006712	1285084	645844	statjb38	high	
+Norway	1938-07-01	1965	4614005	2746299	671670	statjb38	high	
+Germany	1938-07-01	2328	4243835	1044462	820635	statjb38	high	
+Italy	1938-07-01	1293	3290484	679535	980954	statjb38	high	
+British dominions and colonies	1938-07-01	2476	3166961	405683	713845	statjb38	high	
+France	1938-07-01	1307	2903594	345364	1160965	statjb38	high	
+Netherlands	1938-07-01	1482	2855382	1226994	840338	statjb38	high	
+Greece	1938-07-01	638	1889269	20954		statjb38	high	
+Sweden	1938-07-01	1246	1575701	705394	67242	statjb38	high	
+Soviet Union	1938-07-01	693	1280878	332572	114543	statjb38	high	
+Denmark	1938-07-01	695	1129859	555109	64128	statjb38	high	
+Spain	1938-07-01	839	958930	199019	117833	statjb38	high	
+United Kingdom	1939-07-01	6722	17891134			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+United States	1939-07-01	2450	9038536			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more; without the ships of the Great Lakes
+Japan	1939-07-01	2337	5629845			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Norway	1939-07-01	1987	4833813			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Germany	1939-07-01	2459	4482662			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Italy	1939-07-01	1227	3424804			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+British dominions and colonies	1939-07-01	2255	3110791			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Netherlands	1939-07-01	1523	2969578			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+France	1939-07-01	1231	2933933			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Greece	1939-07-01	607	1780666			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Sweden	1939-07-01	1231	1577120			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Soviet Union	1939-07-01		1306000			memory	low	
+Denmark	1939-07-01	705	1174944			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Spain	1939-07-01	777	902251			lloyds39	high	Steamers and motor ships only, with those of 100 tons and more
+Finland	1939-07-01		626000			memory	medium	
+Yugoslavia	1939-07-01		411000			memory	medium	
+Belgium	1939-07-01		408000			memory	medium	
+Portugal	1939-07-01		269000			memory	medium	
+Danzig	1939-07-01		250000			memory	low	With the German tankers registered at Danzig; the number is rough
+Estonia	1939-07-01		234000			memory	medium	
+Turkey	1939-07-01		224000			memory	medium	
+Latvia	1939-07-01		200000			memory	medium	
+Poland	1939-07-01		122000			memory	medium	Among them four liners; most ships escape to Britain
+Romania	1939-07-01		112000			memory	medium	
+Ireland	1939-07-01		74000			memory	low	
+Bulgaria	1939-07-01		22000			memory	medium	
+Lithuania	1939-07-01		5000			memory	low	

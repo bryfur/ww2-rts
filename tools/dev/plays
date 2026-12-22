@@ -4,8 +4,9 @@
 cd "$(dirname "$(readlink -f "$0")")/../.."
 [ $# -gt 0 ] || set -- $(for f in tools/dev/*-test.txt; do f=${f##*/}; echo "${f%-test.txt}"; done)
 in='cd "$1" || exit 1; shift; one=$1; shift
-[ -d /mnt/games/ww2-data ] && D=/mnt/games/ww2-data/out T=/mnt/games/ww2-data/tmp || D=$HOME/ww2-data T=${TMPDIR:-/tmp}
-busy=$(pgrep -x Wow.exe; ps -eo args | grep -F "Warcraft\\" | grep -v grep); for p in $(pgrep -x ww2); do [ "$(readlink /proc/$p/exe)" != /mnt/games/WW2/ww2 ] || busy=1; done
+M=$(cat tools/dev/map); [ -d /mnt/games/ww2-data ] && D=/mnt/games/ww2-data/$M T=/mnt/games/ww2-data/tmp || D=$HOME/ww2-$M T=${TMPDIR:-/tmp}
+[ -f $D/europe.map ] || { echo "no map in $D"; exit 1; }
+busy=$([ ! -d /mnt/games/WW2 ] || tools/dev/playing)
 [ -z "$busy" ] || { echo "somebody is playing there: not now"; exit 3; }
 export T=$(mktemp -d -p $T plays.XXXX) WW2_DATA=$D; [ -f out/assets/models.pack ] && export WW2_MODELS=$PWD/out/assets/models.pack
 cp out/ww2 $T/game

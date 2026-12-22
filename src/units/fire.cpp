@@ -319,8 +319,8 @@ void Fire::add(app::View& v, const app::Game& g, Stage& stage) {
     air(stage), wrecks(g, stage), shots(g, stage), raids(stage.field, stage.m);
     if (v.camera.dist < kFigureReach && stage.m.people > 0.3f) for (size_t i = 0; i < stage.field.tracks.size(); ++i) dust(g, stage, int(i));
 }
-void Fire::end(app::View& v) {
-    if (list_.empty()) return;
+void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {
+    if (list_.empty() && marks.empty()) return;
     // The land shrinks smoke out of sight at the end of its reach, and paint goes on from back to front.
     order_.clear();
     for (size_t i = 0; i < list_.size(); ++i) {
@@ -330,9 +330,14 @@ void Fire::end(app::View& v) {
         if (d > kReach * 0.75f && s.kind != Streak) s.size *= std::max(0.0f, (kReach - d) / (kReach * 0.25f));
     }
     std::sort(order_.begin(), order_.end());
-    Slice out = v.gpu.alloc(list_.size() * sizeof(Sprite));
-    for (size_t i = 0; i < order_.size(); ++i) std::memcpy(out.map + i * sizeof(Sprite), &list_[order_[i].second], sizeof(Sprite));
-    sprites_ = out.address, count = int(list_.size());
+    Slice out = v.gpu.alloc((list_.size() + marks.size()) * sizeof(Sprite));
+    size_t at = 0;
+    for (const Figures::Mark& k : marks) {
+        const Sprite s{{k.x, k.y, k.z + 0.15f}, k.size * 0.85f, {0, 0, 0}, 0, k.nation == German ? rgba(0.80f, 0.84f, 0.86f, k.light) : k.nation == Polish ? rgba(0.92f, 0.80f, 0.70f, k.light) : rgba(0.90f, 0.72f, 0.66f, k.light), Ground, 0, 0};
+        std::memcpy(out.map + at++ * sizeof(Sprite), &s, sizeof s);
+    }
+    for (size_t i = 0; i < order_.size(); ++i) std::memcpy(out.map + at++ * sizeof(Sprite), &list_[order_[i].second], sizeof(Sprite));
+    sprites_ = out.address, count = int(at);
 }
 
 void Fire::draw(app::View& v) {

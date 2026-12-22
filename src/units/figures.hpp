@@ -54,6 +54,8 @@ public:
     void draw(app::View& v, bool sun = false);
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
+    struct Mark { float x, y, z, size, light; Nation nation; };
+    std::vector<Mark> marks;                    // lighter ground under whoever stands on it
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has

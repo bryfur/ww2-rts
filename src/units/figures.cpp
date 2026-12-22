@@ -171,6 +171,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         show(model, dist, f, p);
+        static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
+        if (way != 'a' && dist > 250 && (foot || way == 'b') && it.role != Item::Holder && it.role != Item::Mount && it.role != Item::Team) marks.push_back({f.x, f.y, f.z, (foot ? 1.5f : 4.2f) * f.scale, (way == 'b' ? 0.26f : 0.15f) * std::clamp((dist - 300) / (way == 'b' ? 300 : 700), 0.0f, 1.0f), cast.nation});
         // Earthworks: a scrape for every man, a pit for every gun.
         const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
         if (dug > 0 && still && b.form == Line && (it.role == Item::Rifleman || it.role == Item::Leader || it.role == Item::Weapon) && dist < 2600) {
@@ -216,7 +218,7 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
 
 void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
-    batches_.clear(), count = 0, ++frame_;
+    batches_.clear(), marks.clear(), count = 0, ++frame_;
     pixel_ = v.terrain.frame.pixel;
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);

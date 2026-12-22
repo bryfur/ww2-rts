@@ -50,6 +50,10 @@ void main() {
         vec3 c = mix(vec3(0.02, 0.018, 0.016), mix(vec3(3.2, 0.7, 0.08), vec3(8.0, 5.5, 2.2), heat * heat), smoothstep(0.0, 0.35, heat));
         a *= smoothstep(0.0, 0.25, glow) * vColour.a;
         outColour = vec4(c * a, a);
+    } else if (kind == 5u) {                    // lighter ground under a figure
+        float a = smoothstep(1.0, 0.45, r) * vColour.a;
+        vec3 c = srgb(vColour.rgb) * (frame.sunlit * 0.75 + frame.skylit);
+        outColour = vec4(haze(c, vPos, frame) * a, a);
     } else {                                    // earth thrown up in spikes
         vec2 p = vec2(vUv.x, vUv.y * 0.5 + 0.5);
         float fan = p.x / max(0.12, 0.18 + p.y * 0.85);

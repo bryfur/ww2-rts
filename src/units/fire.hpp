@@ -10,11 +10,11 @@ public:
     void shutdown(Gpu& gpu);
     void begin(app::View& v);                   // then add() every stage, then end()
     void add(app::View& v, const app::Game& g, Stage& s);
-    void end(app::View& v);
+    void end(app::View& v, const std::vector<Figures::Mark>& marks);
     void draw(app::View& v);
     int count = 0;
 private:
-    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray };
+    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray, Ground };
     struct Sprite { Vec3 at; float size; Vec3 axis; float glow; uint32_t colour, kind; float seed, spin; };
     void add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis = {0, 0, 0});
     void puff(Vec3 at, float size, float r, float g, float b, float a, uint32_t hash, float glow = 0);

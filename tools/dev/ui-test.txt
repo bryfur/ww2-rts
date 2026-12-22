@@ -95,13 +95,23 @@ clear
 click @button:Strike
 expect guns: 1 fires
 clear
-# The clock: stop at the first attack.
+# The clock: from close by it is slow and says why; locked, it goes as fast as asked; and it stops at the first attack.
 key Escape
+mousemove 640 400
+key 3
+wheel 20
+expect clock: 3 close
+key k
+expect clock: 10 locked
+key k
+expect clock: 3 close
+shot ui9
+wheel -28
+expect clock: 720 on the map
 click @holds
 click @hold:0
 click @hold:0
 click @holds
-key 4
 key space
 expect held: Reconnaissance Battalion 7 attacks
 shot ui6
@@ -109,7 +119,7 @@ shot ui6
 click @holds
 click @hold:0
 click @holds
-key 6
+key 4
 key space
 until 18:45
 shot ui7

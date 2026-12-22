@@ -5,8 +5,6 @@
 
 namespace ui {
 using namespace sim;
-constexpr double kSpeeds[] = {1 / 60.0, 1 / 6.0, 1, 12, 144, 288};
-static const char* const kSpeedNames[] = {"Watch", "Tactical", "Battle", "Campaign", "Fast", "Quiet"};
 static const char* const kMissions[] = {"Hold", "Attack", "Reserve", "Support", "Scout", "Withdraw"};
 constexpr float kWide = 280, kEdge = 12;
 
@@ -74,7 +72,7 @@ static std::string weather(const Battle& b) {
 
 // ---- The clock ----------------------------------------------------------------------------------------------------
 void Ui::clockSheet(Paint& p, app::Game& g) {
-    const float s = p.s, w = 408 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
+    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
     const Rect r{x, y, x + w, y + h};
     p.sheet(r, 1);
     hots_.push_back({r, {}, [this, &g](int d) { speed(g, d); }});
@@ -88,16 +86,38 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
     p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
     if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
-    int at = 0;
-    for (int i = 0; i < 6; ++i) if (std::fabs(std::log(g.speed / kSpeeds[i])) < std::fabs(std::log(g.speed / kSpeeds[at]))) at = i;
-    int show = at;
-    for (int i = 0; i < 6; ++i) {                               // six rising notches
-        const Rect n{x + (274 + float(i) * 11) * s, 4 * s, x + (285 + float(i) * 11) * s, 40 * s};
+    // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.
+    using app::Pace;
+    const Pace& c = g.pace;
+    const Pace::Why why = c.why();
+    int show = -1;
+    for (int i = 0; i < 4; ++i) {
+        const Rect n{x + (262 + float(i) * 13) * s, 4 * s, x + (275 + float(i) * 13) * s, 40 * s};
         if (over(n)) show = i;
-        p.t.box(n.x0 + 2 * s, (28 - 2.6f * float(i)) * s - 5 * s, n.x1 - 2 * s, 29 * s, i <= at ? kInk : alpha(kInk, over(n) ? 0.45f : 0.20f));
-        hots_.push_back({n, [&g, i] { g.speed = kSpeeds[i]; }, [this, &g](int d) { speed(g, d); }, say("speed:%d", i + 1)});
+        const bool set = i <= c.notch[c.map], runs = c.times() > Pace::kWish[c.map][i] * 0.7 || i == 0;
+        p.t.box(n.x0 + 2 * s, (27 - 4.5f * float(i)) * s - 4 * s, n.x1 - 2 * s, 31 * s, set ? alpha(kInk, runs ? 1.0f : 0.42f) : alpha(kInk, over(n) ? 0.30f : 0.13f));
+        hots_.push_back({n, [&g, i] { g.pace.set(i); }, [this, &g](int d) { speed(g, d); }, say("speed:%d", i + 1)});
     }
-    p.sign(x + 366 * s, 28 * s, kSpeedNames[show], 12, show == at ? kInk : kFaint, Centre);
+    // How fast it goes, and why: what the clock does by itself must never be a riddle.
+    static const char* const reasons[][2] = {{"on the field", "on the map"}, {"close", "close"}, {"a call", "a call"}, {"locked", "locked"}};
+    if (const std::string now = say("clock: %.0f %s", c.times(), reasons[why][c.map]); g.trace && std::fabs(c.times() / paceWas_ - 1) < 1e-4 && now != paceSaid_) g.report(paceSaid_ = now);       // once it has settled
+    paceWas_ = c.times();
+    const Rect lock{x + 412 * s, 6 * s, x + 440 * s, 38 * s};
+    const float mid = x + 363 * s;
+    p.type(mid, 20 * s, paceWords(show >= 0 ? Pace::kWish[c.map][show] : c.times()), 14, show >= 0 ? kFaint : why == Pace::Call ? kRed : kInk, Centre);
+    p.sign(mid, 35 * s, show >= 0 ? "at most" : reasons[why][c.map], 11.5f, why == Pace::Call && show < 0 ? kRed : why == Pace::Locked ? kBlue : kFaint, Centre);
+    const bool on = c.locked, near = over(lock);
+    const uint32_t ink = on ? kBlue : alpha(kInk, near ? 0.75f : 0.35f);
+    const float lx = (lock.x0 + lock.x1) / 2, ly = 24 * s, up = on ? 0 : 3 * s;           // a padlock, open or shut
+    p.t.box(lx - 6 * s, ly - 1 * s, lx + 6 * s, ly + 8 * s, ink);
+    p.t.line(lx - 4 * s, ly - 1 * s, lx - 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx - 4 * s, ly - 6 * s - up, lx + 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx + 4 * s, ly - 6 * s - up, lx + 4 * s, ly - (on ? 1 : 4) * s - up, 1.8f * s, ink);
+    hots_.push_back({lock, [this, &g] { lock_(g); }, {}, "lock"});
+}
+// In words that need no sum: so many times as fast as life, or how long an hour or a day takes.
+std::string Ui::paceWords(double times) {
+    if (times < 100) return say("%.0f\u00d7", times);
+    const double t = (times < 700 ? 3600 : 86400) / times;
+    return std::string(times < 700 ? "hour in " : "day in ") + (t >= 95 ? say("%.0f min", t / 60) : say("%.0f s", t));
 }
 
 // ---- Order of battle ----------------------------------------------------------------------------------------------

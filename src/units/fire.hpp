@@ -1,5 +1,5 @@
-// Flashes, tracers, shell bursts, dust and smoke. Everything is a function of game time, so a paused battle stands still.
-// At higher speeds effects are stretched in game time, and thinned out, so that they last as long on screen as at 1x.
+// Flashes, tracers, shell bursts, dust and smoke. Their ages are seconds on screen (app::Reel), so they last as long at any
+// pace, and a paused battle stands still. At higher paces there are fewer of them.
 #pragma once
 #include "figures.hpp"
 
@@ -24,7 +24,7 @@ private:
     void blast(Vec3 at, float age, float size, float last, uint32_t hash);
     void plume(Vec3 at, float size, float age, float left, bool black, uint32_t hash, double clock);
     void flames(Vec3 at, float size, float wide, int many, uint32_t hash, double clock);
-    void raids(app::Game& g, Field& field, const Moment& m);
+    void raids(Field& field, const Moment& m);
     void air(app::View& v, app::Game& g, const Moment& m);
     void wrecks(app::Game& g, Field& field, const Moment& m);
     float ground(const Moment& m, float x, float y) const { return land_->groundAt(m.ox + x, m.oy + y) * exag_ - float(m.ez); }

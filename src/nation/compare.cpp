@@ -46,6 +46,16 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "called") v = double(m.called) / 1e3;
     else if (s == "comfort") v = m.comfort;
     else if (s == "divisions") v = m.divisions;
+    else if (s == "power") v = m.power;
+    else if (s == "manned") v = m.manned / 10.0;
+    else if (s == "armed") v = m.armed / 10.0;
+    else if (s == "supplied") v = m.supplied / 10.0;
+    else if (s == "drilled") v = m.drilled / 10.0;
+    else if (s == "airpower") v = m.planes;
+    else if (s == "machines") v = m.machines / 10.0;
+    else if (s == "stores") v = m.stores / 10.0;
+    else if (s == "short.petrol") v = double(m.fuelAsked[1][ClaimArmy] - m.fuel[1][ClaimArmy]) / 1e6;
+    else if (s == "short.avgas") v = double(m.fuelAsked[0][ClaimAir] - m.fuel[0][ClaimAir]) / 1e6;
     else if (a == "held") { int i = d.design(b); if (i < 0) return false; v = double(m.held[i]) / 1000; }
     else return false;
     return true;
@@ -112,8 +122,8 @@ bool fit(const std::string& folder, const Files& f) {
     std::vector<std::vector<double>> push(kShops, std::vector<double>(size_t(months), 1));
     std::vector<Policy> plan(size_t(months), f.start);
     std::vector<int64_t> comb(size_t(months), 40000);
-    std::vector<double> total(size_t(months), 1.2e6), made(size_t(months), 1.4e9);
-    const int lead = int(D.get("floor_move_months")) + 1;
+    std::vector<double> total(size_t(months), 1.2e6), under(size_t(months), 6e6), made(size_t(months), 1.4e9);
+    const int lead = int(D.get("floor_move_months"));
     Economy e;
     for (int round = 0; round < 40; ++round) {
         for (int m = 0; m < months; ++m) {
@@ -125,10 +135,12 @@ bool fit(const std::string& folder, const Files& f) {
                 for (size_t k = now; k <= then; ++k) floor = std::max(floor, want[size_t(s)][k] * push[size_t(s)][k] / (double(D.productivity(int(k))) / 1000));
                 p.floor[s] = int(std::lround(std::clamp(floor / total[now] * 1000, 1.0, 600.0))), used += p.floor[s];
             }
-            if (used > 920) for (int s = 0; s <= RailShop; ++s) p.floor[s] = int(p.floor[s] * 920 / used);
-            p.floor[CivilShop] = int(std::max(80.0, 1000 - used));
+            // The civilian branch must at least keep the machines and the forces' own stores going.
+            const double least = std::clamp(1150 * (total[now] * double(D.get("machine_need")) / 1000 + under[now] * double(D.get("stores_per_man")) / 1000) / (double(D.productivity(m)) / 1000) / total[now], 60.0, 500.0);
+            if (used > 1000 - least) for (int s = 0; s <= RailShop; ++s) p.floor[s] = int(p.floor[s] * (1000 - least) / used);
+            p.floor[CivilShop] = int(std::max(least, 1000 - used));
             double steel = 0;
-            for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * 1.12 * std::min(1.0, push[size_t(s)][now]) / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
+            for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * 1.05 * std::min(1.0, push[size_t(s)][now]) / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
             double rest = std::max(150.0, 1000 - steel);
             p.steel[ForExport] = int(std::min(double(D.get("export_steel")) / made[now] * 1000, rest * .25)), p.steel[ForCivil] = int(rest * .4), p.steel[ForBuilding] = int(rest) - p.steel[ForExport] - p.steel[ForCivil];
         }
@@ -142,7 +154,7 @@ bool fit(const std::string& folder, const Files& f) {
             auto& b = e.months()[size_t(m)];
             double all = 0;
             for (int64_t x : b.floor) all += double(x);
-            total[size_t(m)] = all, made[size_t(m)] = double(b.made[Steel]) * double(D.get("rolled")) / 1000;
+            under[size_t(m)] = double(b.service[0] + b.service[1] + b.service[2]), total[size_t(m)] = all, made[size_t(m)] = double(b.made[Steel]) * double(D.get("rolled")) / 1000;
             int64_t hands = b.men[Arms] + b.women[Arms] + b.foreign[Arms], need = int64_t(all * 1000 / double(D.get("rm_per_worker")) * 1.05);
             size_t before = size_t(std::max(0, m - 2));
             comb[before] = std::clamp<int64_t>(comb[before] + (need - hands) / 12, 0, 160000);

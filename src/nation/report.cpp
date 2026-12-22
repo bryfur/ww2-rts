@@ -45,6 +45,13 @@ std::vector<std::string> Economy::report(const Month& m) const {
     }
     say("Ammunition: " + kt(total(m.shells, kShells)) + " thousand tonnes made, " + kt(total(m.fired, kShells)) + " sent to the fronts, " + kt(total(m.shellStock, kShells)) + " in store. Held back by " + kLimitName[m.tightest(AmmoShop)] + ".");
 
+    {                                                           // a store full of the wrong shells helps nobody
+        std::string s;
+        for (int c = 0; c < kShells; ++c) if (m.shellsAsked[c] > 0 && m.fired[c] * 100 < m.shellsAsked[c] * 95)
+            s += (s.empty() ? "" : "; ") + std::string(kShellName[c]) + ": asked " + kt(m.shellsAsked[c], 1) + ", sent " + kt(m.fired[c], 1) + ", in store " + kt(m.shellStock[c], 1);
+        if (!s.empty()) say("The fronts are short of shells, in thousand tonnes. " + s + ".");
+    }
+
     std::map<int, std::pair<int64_t, int64_t>> kinds;           // built and lost, by kind
     for (size_t i = 0; i < D.designs.size(); ++i) kinds[D.designs[i].kind].first += m.built[i], kinds[D.designs[i].kind].second += m.lost[i];
     auto group = [&](int a, int b) { int64_t n = 0, l = 0; for (int k = a; k <= b; ++k) n += kinds[k].first, l += kinds[k].second; return std::pair{n / 1000, l / 1000}; };
@@ -69,14 +76,24 @@ std::vector<std::string> Economy::report(const Month& m) const {
     say("Copper in store " + kt(m.stock[Copper], 1) + " thousand tonnes, rubber " + kt(m.stock[Rubber], 1) + ", aluminium " + kt(m.stock[Aluminium], 1) + ".");
     say("Railway: " + number(m.railDone) + " thousand wagon loads carried of " + number(m.railWant) + " wanted.");
     say("Army " + million(m.service[Army]) + ", air force " + million(m.service[Air]) + ", navy " + million(m.service[Navy]) + "; " + number(m.divisions) + " divisions, " + number(m.forming) + " forming. Called up "
-        + number(m.called) + ", killed or missing " + number(m.dead) + ", wounded " + number(m.hurt) + ".");
+        + number(m.called) + (m.weak ? " (" + number(m.weak) + " of them under 19 or over 40, half of whom cannot go to the front)" : "") + ", killed or missing " + number(m.dead) + ", wounded " + number(m.hurt) + ".");
+    say("The field army has " + percent(m.manned) + " of its men and " + percent(m.armed) + " of its weapons and vehicles, and got " + percent(m.supplied) + " of the shells and fuel it asked for. It is worth "
+        + number(m.power) + " full divisions." + (m.waiting ? " " + number(m.waiting) + " divisions are trained and wait for weapons." : ""));
+    if (m.lacking > 0) say(number(m.replaced) + " replacements went to the fronts; the field army is still " + number(m.lacking) + " men short.");
+    if (m.machines < 900) say("Industry got " + percent(m.machines) + " of the machines, tools and repairs it needs: the works are wearing out.");
+    if (m.stores < 900) say("The forces and the weapon works got " + percent(m.stores) + " of the radios, optics, bearings, clothing and spare parts they need.");
     // Rations of a normal consumer in the first two years of the war: DHM. Later cuts follow the grain in this run.
     say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
     const int64_t german = total(m.men, kPools) + total(m.women, kPools), foreign = total(m.foreign, kPools);
     say("At work: " + million(german) + " Germans and " + million(foreign) + " foreign workers and prisoners of war, most of the foreigners by force. Of every hundred workers in the metal industries "
         + std::to_string(m.foreign[Arms] * 100 / std::max<int64_t>(1, m.men[Arms] + m.women[Arms] + m.foreign[Arms])) + " were foreign, on farms " + std::to_string(m.foreign[Farm] * 100 / std::max<int64_t>(1, m.men[Farm] + m.women[Farm] + m.foreign[Farm]))
-        + ". Their number is the historical one.");
-    for (auto& f : D.facts) if (f.month == m.month) say(f.text + " [" + f.source + "]");
+        + ". The total follows the historical figures; how they divide between trades is our estimate.");
+    // What was done is told by the calendar of the real war, whatever this one has become.
+    bool told = false;
+    for (auto& f : D.facts) if (f.month == m.month && f.month < monthOf(day_)) {
+        if (!told) told = true, say("From the record of the war as it was:");
+        say(f.text + " [" + f.source + "]");
+    }
     return out;
 }
 

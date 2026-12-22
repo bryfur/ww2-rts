@@ -775,36 +775,36 @@ hun_c6	hun_gs	Hungary	corps		VI Corps		47.530	21.630			niehorster	high
 hun_c7	hun_gs	Hungary	corps		VII Corps		48.100	20.780			niehorster	high
 hun_c8	hun_gs	Hungary	corps		VIII Corps	Ferenc Szombathelyi	48.730	21.250			niehorster,memory	high
 hun_cm	hun_gs	Hungary	corps		Mobile Corps		47.520	19.100			niehorster	medium
-hun_b1	hun_c1	Hungary	brigade	Hungarian infantry brigade	1st Infantry Brigade	József Makay	47.460	19.000	50	1939-09-12	ahf,niehorster,memory	low
-hun_b2	hun_c1	Hungary	brigade	Hungarian infantry brigade	2nd Infantry Brigade	László Horváth	47.450	19.130	50	1939-09-12	ahf,niehorster,memory	low
-hun_b3	hun_c1	Hungary	brigade	Hungarian infantry brigade	3rd Infantry Brigade	Géza Laktos	47.784	19.133	50	1939-09-12	ahf,niehorster,memory	low
-hun_b4	hun_c2	Hungary	brigade	Hungarian infantry brigade	4th Infantry Brigade	Dezső Thold	47.700	17.630	50	1939-09-12	ahf,niehorster,memory	low
-hun_b5	hun_c2	Hungary	brigade	Hungarian infantry brigade	5th Infantry Brigade	Gusztáv Hennyey	47.170	18.380	50	1939-09-12	ahf,niehorster,memory	low
-hun_b6	hun_c2	Hungary	brigade	Hungarian infantry brigade	6th Infantry Brigade	Ferenc Feketehalmy-Czeydner	47.740	18.120	50	1939-09-12	ahf,niehorster,memory	low
-hun_b7	hun_c3	Hungary	brigade	Hungarian infantry brigade	7th Infantry Brigade	Károly Zalay	47.685	16.590	50	1939-09-12	ahf,niehorster,memory	low
-hun_b8	hun_c3	Hungary	brigade	Hungarian infantry brigade	8th Infantry Brigade	Győző Weinmann	47.250	16.600	50	1939-09-12	ahf,niehorster,memory	low
-hun_b9	hun_c3	Hungary	brigade	Hungarian infantry brigade	9th Infantry Brigade	János Székely	46.453	16.991	50	1939-09-12	ahf,niehorster,memory	low
-hun_b10	hun_c4	Hungary	brigade	Hungarian infantry brigade	10th Infantry Brigade	Frigyes Gyimessy	46.367	17.800	50	1939-09-12	ahf,niehorster,memory	low
-hun_b11	hun_c4	Hungary	brigade	Hungarian infantry brigade	11th Infantry Brigade	János Dömötör	46.100	18.200	50	1939-09-12	ahf,niehorster,memory	low
-hun_b12	hun_c4	Hungary	brigade	Hungarian infantry brigade	12th Infantry Brigade	József Benke	46.344	18.713	50	1939-09-12	ahf,niehorster,memory	low
-hun_b13	hun_c5	Hungary	brigade	Hungarian infantry brigade	13th Infantry Brigade	Gyula Nagy	46.900	19.700	50	1939-09-12	ahf,niehorster,memory	low
-hun_b16	hun_c6	Hungary	brigade	Hungarian infantry brigade	16th Infantry Brigade	Alfréd Friedrich	46.672	21.101	50	1939-09-12	ahf,niehorster,memory	low
-hun_b17	hun_c6	Hungary	brigade	Hungarian infantry brigade	17th Infantry Brigade	Szilárd Bakay	47.550	21.600	50	1939-09-12	ahf,niehorster,memory	low
-hun_b18	hun_c6	Hungary	brigade	Hungarian infantry brigade	18th Infantry Brigade	Károly Olgyay	47.965	21.719	50	1939-09-12	ahf,niehorster,memory	low
-hun_b20	hun_c7	Hungary	brigade	Hungarian infantry brigade	20th Infantry Brigade	Ödön Domaniczky	47.895	20.383	50	1939-09-12	ahf,niehorster,memory	low
-hun_b21	hun_c7	Hungary	brigade	Hungarian infantry brigade	21st Infantry Brigade	Jenő Röder	48.330	19.670	50	1939-09-12	ahf,niehorster,memory	low
-hun_b22	hun_c8	Hungary	brigade	Hungarian infantry brigade	22nd Infantry Brigade	Sándor Eötvös	48.650	20.530	50	1939-09-12	ahf,niehorster,memory	low
-hun_b23	hun_c8	Hungary	brigade	Hungarian infantry brigade	23rd Infantry Brigade	József Heszlényi	48.690	21.230	50	1939-09-12	ahf,niehorster,memory	low
-hun_b24	hun_c8	Hungary	brigade	Hungarian infantry brigade	24th Infantry Brigade	Andor Vásárhelyi	48.630	22.250	50	1939-09-12	ahf,niehorster,memory	low
-hun_b14	hun_c5	Hungary	brigade	Hungarian infantry brigade	14th Infantry Brigade	Marcell Stomm	46.280	20.120	50	1939-09-12	ahf,enwiki,niehorster	medium
-hun_b15	hun_c5	Hungary	brigade	Hungarian infantry brigade	15th Infantry Brigade	Lajos Veress	46.434	19.485	50	1939-09-12	ahf,enwiki,niehorster	medium
-hun_b19	hun_c7	Hungary	brigade	Hungarian infantry brigade	19th Infantry Brigade	József Csatáry	48.080	20.750	50	1939-09-12	ahf,enwiki,niehorster	medium
-hun_mt1	hun_c8	Hungary	brigade	Hungarian mountain brigade	1st Mountain Brigade		48.180	23.290	70	1939-09-08	niehorster,memory	low
-hun_bg8	hun_c8	Hungary	brigade	Hungarian mountain brigade	8th Border Guard Brigade		48.442	22.718	70	1939-09-08	niehorster,memory	low
-hun_m1	hun_cm	Hungary	brigade	Hungarian motorised brigade	1st Motorised Brigade		47.500	19.170	70	1939-09-05	niehorster,memory	low
-hun_m2	hun_cm	Hungary	brigade	Hungarian motorised brigade	2nd Motorised Brigade		48.400	22.600	70	1939-09-05	niehorster,memory	low
-hun_k1	hun_cm	Hungary	brigade	Hungarian cavalry brigade	1st Cavalry Brigade		47.550	18.950	75	1939-09-05	niehorster,memory	low
-hun_k2	hun_cm	Hungary	brigade	Hungarian cavalry brigade	2nd Cavalry Brigade		47.980	21.650	75	1939-09-05	niehorster,memory	low
+hun_b1	hun_c1	Hungary	brigade	Hungarian infantry brigade	1st Infantry Brigade	József Makay	47.460	19.000	50	1939-09-12	ahf,hunarmy	high
+hun_b2	hun_c1	Hungary	brigade	Hungarian infantry brigade	2nd Infantry Brigade	László Horváth	47.450	19.130	50	1939-09-12	ahf,hunarmy	high
+hun_b3	hun_c1	Hungary	brigade	Hungarian infantry brigade	3rd Infantry Brigade	Géza Laktos	47.530	19.090	50	1939-09-12	ahf,hunarmy	high
+hun_b4	hun_c2	Hungary	brigade	Hungarian infantry brigade	4th Infantry Brigade	Dezső Thold	47.180	18.430	50	1939-09-12	ahf,hunarmy	high
+hun_b5	hun_c2	Hungary	brigade	Hungarian infantry brigade	5th Infantry Brigade	Gusztáv Hennyey	47.700	17.630	50	1939-09-12	ahf,hunarmy	high
+hun_b6	hun_c2	Hungary	brigade	Hungarian infantry brigade	6th Infantry Brigade	Ferenc Feketehalmy-Czeydner	47.740	18.120	50	1939-09-12	ahf,hunarmy	high
+hun_b7	hun_c3	Hungary	brigade	Hungarian infantry brigade	7th Infantry Brigade	Károly Zalay	47.685	16.590	50	1939-09-12	ahf,hunarmy	high
+hun_b8	hun_c3	Hungary	brigade	Hungarian infantry brigade	8th Infantry Brigade	Győző Weinmann	47.250	16.600	50	1939-09-12	ahf,hunarmy	high
+hun_b9	hun_c3	Hungary	brigade	Hungarian infantry brigade	9th Infantry Brigade	János Székely	46.453	16.991	50	1939-09-12	ahf,hunarmy	high
+hun_b10	hun_c4	Hungary	brigade	Hungarian infantry brigade	10th Infantry Brigade	Frigyes Gyimessy	46.367	17.800	50	1939-09-12	ahf,hunarmy	high
+hun_b11	hun_c4	Hungary	brigade	Hungarian infantry brigade	11th Infantry Brigade	János Dömötör	46.100	18.200	50	1939-09-12	ahf,hunarmy	high
+hun_b12	hun_c4	Hungary	brigade	Hungarian infantry brigade	12th Infantry Brigade	József Benke	46.344	18.713	50	1939-09-12	ahf,hunarmy	high
+hun_b13	hun_c5	Hungary	brigade	Hungarian infantry brigade	13th Infantry Brigade	Gyula Nagy	46.900	19.700	50	1939-09-12	ahf,hunarmy	high
+hun_b16	hun_c6	Hungary	brigade	Hungarian infantry brigade	16th Infantry Brigade	Alfréd Friedrich	47.186	20.179	50	1939-09-12	ahf,hunarmy	high
+hun_b17	hun_c6	Hungary	brigade	Hungarian infantry brigade	17th Infantry Brigade	Szilárd Bakay	47.550	21.600	50	1939-09-12	ahf,hunarmy	high
+hun_b18	hun_c6	Hungary	brigade	Hungarian infantry brigade	18th Infantry Brigade	Károly Olgyay	46.672	21.101	50	1939-09-12	ahf,hunarmy	high
+hun_b20	hun_c7	Hungary	brigade	Hungarian infantry brigade	20th Infantry Brigade	Ödön Domaniczky	47.895	20.383	50	1939-09-12	ahf,hunarmy	high
+hun_b21	hun_c7	Hungary	brigade	Hungarian infantry brigade	21st Infantry Brigade	Jenő Röder	48.330	19.670	50	1939-09-12	ahf,hunarmy	high
+hun_b22	hun_c8	Hungary	brigade	Hungarian infantry brigade	22nd Infantry Brigade	Sándor Eötvös	47.960	21.740	50	1939-09-12	ahf,hunarmy	high
+hun_b23	hun_c8	Hungary	brigade	Hungarian infantry brigade	23rd Infantry Brigade	József Heszlényi	48.690	21.230	50	1939-09-12	ahf,hunarmy	high
+hun_b24	hun_c8	Hungary	brigade	Hungarian infantry brigade	24th Infantry Brigade	Andor Vásárhelyi	48.630	22.250	50	1939-09-12	ahf,hunarmy	high
+hun_b14	hun_c5	Hungary	brigade	Hungarian infantry brigade	14th Infantry Brigade	Marcell Stomm	46.280	20.120	50	1939-09-12	ahf,hunarmy	high
+hun_b15	hun_c5	Hungary	brigade	Hungarian infantry brigade	15th Infantry Brigade	Lajos Veress	46.434	19.485	50	1939-09-12	ahf,hunarmy	high
+hun_b19	hun_c7	Hungary	brigade	Hungarian infantry brigade	19th Infantry Brigade	József Csatáry	48.080	20.750	50	1939-09-12	ahf,hunarmy	high
+hun_mt1	hun_c8	Hungary	brigade	Hungarian mountain brigade	1st Mountain Brigade		48.180	23.290	70	1939-10-01	hunarmy,niehorster	medium
+hun_bg8	hun_c8	Hungary	brigade	Hungarian mountain brigade	8th Border Guard Brigade		48.442	22.718	70	1939-09-08	hunarmy,niehorster	medium
+hun_m1	hun_cm	Hungary	brigade	Hungarian motorised brigade	1st Motorised Brigade		47.500	19.170	70	1939-09-05	hunarmy,niehorster	medium
+hun_m2	hun_cm	Hungary	brigade	Hungarian motorised brigade	2nd Motorised Brigade		48.400	22.600	70	1939-09-05	hunarmy,niehorster	medium
+hun_k1	hun_cm	Hungary	brigade	Hungarian cavalry brigade	1st Cavalry Brigade		47.940	21.680	75	1939-09-05	hunarmy,niehorster	medium
+hun_k2	hun_cm	Hungary	brigade	Hungarian cavalry brigade	2nd Cavalry Brigade		47.550	18.950	75	1939-09-05	hunarmy,niehorster	medium
 yug_gs		Yugoslavia	army_group		General Staff	Dušan Simović	44.821	20.466			memory	medium
 yug_a1	yug_gs	Yugoslavia	army		1st Army Area		45.250	19.850			niehorster,memory	medium
 yug_a2	yug_gs	Yugoslavia	army		2nd Army Area		43.850	18.383			niehorster,memory	medium
@@ -876,39 +876,53 @@ tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			niehorste
 tur_a1	tur_gs	Turkey	army		1st Army	Fahrettin Altay	41.030	28.980			niehorster	medium
 tur_a2	tur_gs	Turkey	army		2nd Army		39.650	27.890			niehorster	medium
 tur_a3	tur_gs	Turkey	army		3rd Army	Kâzım Orbay	39.753	39.493			niehorster	medium
-tur_d1	tur_a1	Turkey	division	Turkish infantry division	1st Infantry Division		41.161	27.801	60	1939-10-01	niehorster,memory	low
-tur_d61	tur_a1	Turkey	division	Turkish infantry division	61st Infantry Division		40.991	27.510	60	1939-10-01	niehorster,memory	low
-tur_d8	tur_a1	Turkey	division	Turkish infantry division	8th Infantry Division		41.150	28.460	60	1939-10-01	niehorster,memory	low
-tur_d22	tur_a1	Turkey	division	Turkish infantry division	22nd Infantry Division		41.074	28.246	60	1939-10-01	niehorster,memory	low
-tur_d28	tur_a1	Turkey	division	Turkish infantry division	28th Infantry Division		41.428	27.097	60	1939-10-01	niehorster,memory	low
-tur_d23	tur_a1	Turkey	division	Turkish infantry division	23rd Infantry Division		41.407	27.355	60	1939-10-01	niehorster,memory	low
-tur_d24	tur_a1	Turkey	division	Turkish infantry division	24th Infantry Division		40.855	26.633	60	1939-10-01	niehorster,memory	low
-tur_d33	tur_a1	Turkey	division	Turkish infantry division	33rd Infantry Division		41.670	26.570	60	1939-10-01	niehorster,memory	low
+tur_c10	tur_a1	Turkey	corps		X Corps		41.720	27.200			niehorster,enwiki	medium
+tur_c3	tur_a1	Turkey	corps		III Corps		41.180	27.830			niehorster,enwiki	medium
+tur_c4	tur_a1	Turkey	corps		IV Corps		41.130	28.430			niehorster,enwiki	medium
+tur_c20	tur_a1	Turkey	corps		XX Corps	Cemil Cahit Toydemir	41.390	27.400			niehorster,enwiki	medium
+tur_c1	tur_a2	Turkey	corps		I Corps		40.140	26.440			niehorster,enwiki	medium
+tur_c2	tur_a2	Turkey	corps		II Corps		40.450	26.660			niehorster,enwiki	medium
+tur_c5	tur_a2	Turkey	corps		V Corps		40.190	29.050			niehorster,enwiki	medium
+tur_c12	tur_a2	Turkey	corps		XII Corps		38.420	27.130			niehorster,enwiki	medium
+tur_c6	tur_gs	Turkey	corps		VI Corps		40.770	29.920			niehorster,enwiki	medium
+tur_c17	tur_gs	Turkey	corps		XVII Corps		37.590	36.930			niehorster,enwiki	medium
+tur_c7	tur_a3	Turkey	corps		VII Corps		37.910	40.210			niehorster,enwiki	medium
+tur_c8	tur_a3	Turkey	corps		VIII Corps		40.870	35.470			niehorster,enwiki	medium
+tur_c9	tur_a3	Turkey	corps		IX Corps		40.340	42.600			niehorster,enwiki	medium
+tur_c18	tur_a3	Turkey	corps		XVIII Corps		40.600	43.100			niehorster,enwiki	medium
+tur_d1	tur_c3	Turkey	division	Turkish infantry division	1st Infantry Division		41.161	27.801	60	1939-10-01	niehorster,memory	low
+tur_d61	tur_c3	Turkey	division	Turkish infantry division	61st Infantry Division		40.991	27.510	60	1939-10-01	niehorster,memory	low
+tur_d8	tur_c4	Turkey	division	Turkish infantry division	8th Infantry Division		41.150	28.460	60	1939-10-01	niehorster,memory	low
+tur_d22	tur_c4	Turkey	division	Turkish infantry division	22nd Infantry Division		41.074	28.246	60	1939-10-01	niehorster,memory	low
+tur_d28	tur_c4	Turkey	division	Turkish infantry division	28th Infantry Division		41.428	27.097	60	1939-10-01	niehorster,memory	low
+tur_d23	tur_c20	Turkey	division	Turkish infantry division	23rd Infantry Division		41.407	27.355	60	1939-10-01	niehorster,memory	low
+tur_d24	tur_c20	Turkey	division	Turkish infantry division	24th Infantry Division		40.855	26.633	60	1939-10-01	niehorster,memory	low
+tur_d33	tur_c20	Turkey	division	Turkish infantry division	33rd Infantry Division		41.670	26.570	60	1939-10-01	niehorster,memory	low
 tur_d11	tur_a1	Turkey	division	Turkish infantry division	11th Infantry Division		41.000	29.100	60	1939-10-01	niehorster,memory	low
-tur_d16	tur_a2	Turkey	division	Turkish infantry division	16th Infantry Division		40.146	26.406	60	1939-10-01	niehorster,memory	low
-tur_d57	tur_a2	Turkey	division	Turkish infantry division	57th Infantry Division		39.790	26.340	60	1939-10-01	niehorster,memory	low
-tur_d4	tur_a2	Turkey	division	Turkish infantry division	4th Infantry Division		40.408	26.672	60	1939-10-01	niehorster,memory	low
-tur_d5	tur_a2	Turkey	division	Turkish infantry division	5th Infantry Division		40.202	29.068	60	1939-10-01	niehorster,memory	low
-tur_d6	tur_a2	Turkey	division	Turkish infantry division	6th Infantry Division		40.352	27.977	60	1939-10-01	niehorster,memory	low
-tur_d25	tur_a2	Turkey	division	Turkish infantry division	25th Infantry Division		39.620	27.920	60	1939-10-01	niehorster,memory	low
-tur_d63	tur_a2	Turkey	division	Turkish infantry division	63rd Infantry Division		38.438	27.150	60	1939-10-01	niehorster,memory	low
-tur_d70	tur_a2	Turkey	division	Turkish infantry division	70th Infantry Division		37.850	27.850	60	1939-10-01	niehorster,memory	low
-tur_d7	tur_gs	Turkey	division	Turkish infantry division	7th Infantry Division		40.776	29.931	60	1939-10-01	niehorster,memory	low
-tur_d17	tur_gs	Turkey	division	Turkish infantry division	17th Infantry Division		39.795	30.530	60	1939-10-01	niehorster,memory	low
-tur_d41	tur_gs	Turkey	division	Turkish infantry division	41st Infantry Division		37.877	32.473	60	1939-10-01	niehorster,memory	low
-tur_d20	tur_gs	Turkey	division	Turkish infantry division	20th Infantry Division		37.610	36.945	60	1939-10-01	niehorster,memory	low
-tur_d39	tur_gs	Turkey	division	Turkish infantry division	39th Infantry Division		37.077	37.383	60	1939-10-01	niehorster,memory	low
-tur_d2	tur_a3	Turkey	division	Turkish infantry division	2nd Infantry Division		37.920	40.230	60	1939-10-01	niehorster,memory	low
-tur_d10	tur_a3	Turkey	division	Turkish infantry division	10th Infantry Division		38.680	39.220	60	1939-10-01	niehorster,memory	low
-tur_d12	tur_a3	Turkey	division	Turkish infantry division	12th Infantry Division		40.873	35.463	60	1939-10-01	niehorster,memory	low
-tur_d15	tur_a3	Turkey	division	Turkish infantry division	15th Infantry Division		41.280	36.344	60	1939-10-01	niehorster,memory	low
-tur_d3	tur_a3	Turkey	division	Turkish infantry division	3rd Infantry Division		40.328	42.587	60	1939-10-01	niehorster,memory	low
-tur_d9	tur_a3	Turkey	division	Turkish infantry division	9th Infantry Division		39.920	41.290	60	1939-10-01	niehorster,memory	low
-tur_d29	tur_a3	Turkey	division	Turkish infantry division	29th Infantry Division		39.720	43.051	60	1939-10-01	niehorster,memory	low
-tur_d48	tur_a3	Turkey	division	Turkish infantry division	48th Infantry Division		40.608	43.097	60	1939-10-01	niehorster,memory	low
-tur_k1	tur_a3	Turkey	division	Turkish cavalry division	1st Cavalry Division		39.750	43.200	60	1939-09-20	niehorster,memory	low
+tur_d16	tur_c1	Turkey	division	Turkish infantry division	16th Infantry Division		40.146	26.406	60	1939-10-01	niehorster,memory	low
+tur_d57	tur_c1	Turkey	division	Turkish infantry division	57th Infantry Division		39.790	26.340	60	1939-10-01	niehorster,memory	low
+tur_d4	tur_c2	Turkey	division	Turkish infantry division	4th Infantry Division		40.408	26.672	60	1939-10-01	niehorster,memory	low
+tur_d5	tur_c5	Turkey	division	Turkish infantry division	5th Infantry Division		40.202	29.068	60	1939-10-01	niehorster,memory	low
+tur_d6	tur_c5	Turkey	division	Turkish infantry division	6th Infantry Division		40.352	27.977	60	1939-10-01	niehorster,memory	low
+tur_d25	tur_c5	Turkey	division	Turkish infantry division	25th Infantry Division		39.620	27.920	60	1939-10-01	niehorster,memory	low
+tur_d63	tur_c12	Turkey	division	Turkish infantry division	63rd Infantry Division		38.438	27.150	60	1939-10-01	niehorster,memory	low
+tur_d70	tur_c12	Turkey	division	Turkish infantry division	70th Infantry Division		37.850	27.850	60	1939-10-01	niehorster,memory	low
+tur_d7	tur_c6	Turkey	division	Turkish infantry division	7th Infantry Division		40.776	29.931	60	1939-10-01	niehorster,memory	low
+tur_d17	tur_c6	Turkey	division	Turkish infantry division	17th Infantry Division		39.795	30.530	60	1939-10-01	niehorster,memory	low
+tur_d41	tur_c6	Turkey	division	Turkish infantry division	41st Infantry Division		37.877	32.473	60	1939-10-01	niehorster,memory	low
+tur_d20	tur_c17	Turkey	division	Turkish infantry division	20th Infantry Division		37.610	36.945	60	1939-10-01	niehorster,memory	low
+tur_d39	tur_c17	Turkey	division	Turkish infantry division	39th Infantry Division		37.077	37.383	60	1939-10-01	niehorster,memory	low
+tur_d2	tur_c7	Turkey	division	Turkish infantry division	2nd Infantry Division		37.920	40.230	60	1939-10-01	niehorster,memory	low
+tur_d10	tur_c7	Turkey	division	Turkish infantry division	10th Infantry Division		38.680	39.220	60	1939-10-01	niehorster,memory	low
+tur_d12	tur_c8	Turkey	division	Turkish infantry division	12th Infantry Division		40.873	35.463	60	1939-10-01	niehorster,memory	low
+tur_d15	tur_c8	Turkey	division	Turkish infantry division	15th Infantry Division		41.280	36.344	60	1939-10-01	niehorster,memory	low
+tur_d3	tur_c9	Turkey	division	Turkish infantry division	3rd Infantry Division		40.328	42.587	60	1939-10-01	niehorster,memory	low
+tur_d9	tur_c9	Turkey	division	Turkish infantry division	9th Infantry Division		39.920	41.290	60	1939-10-01	niehorster,memory	low
+tur_d29	tur_c9	Turkey	division	Turkish infantry division	29th Infantry Division		39.720	43.051	60	1939-10-01	niehorster,memory	low
+tur_d48	tur_c18	Turkey	division	Turkish infantry division	48th Infantry Division		40.608	43.097	60	1939-10-01	niehorster,memory	low
+tur_k1	tur_c9	Turkey	division	Turkish cavalry division	1st Cavalry Division		39.750	43.200	60	1939-09-20	niehorster,memory	low
 tur_k2	tur_a1	Turkey	division	Turkish cavalry division	2nd Cavalry Division		41.743	27.226	60	1939-09-20	niehorster,memory	low
-tur_k14	tur_gs	Turkey	division	Turkish cavalry division	14th Cavalry Division		37.170	38.795	60	1939-09-20	niehorster,memory	low
+tur_k14	tur_c17	Turkey	division	Turkish cavalry division	14th Cavalry Division		37.170	38.795	60	1939-09-20	niehorster,memory	low
 fin_hq		Finland	army_group		Defence Council	Carl Gustaf Mannerheim	60.164	24.932			niehorster,memory	high
 fin_ka	fin_hq	Finland	army		Army of the Isthmus	Hugo Österman	60.710	28.750			niehorster	medium
 fin_c2	fin_ka	Finland	corps		II Corps	Harald Öhquist	60.800	28.600			niehorster,memory	medium
@@ -1031,32 +1045,38 @@ sui_l2	sui_c2	Switzerland	brigade	Swiss light brigade	2nd Light Brigade		47.483	
 sui_l3	sui_c3	Switzerland	brigade	Swiss light brigade	3rd Light Brigade		47.553	8.905	95	1939-09-03	niehorster,memory	medium
 esp_hq		Spain	army_group		Army Ministry	José Enrique Varela	40.402	-3.685			memory	high
 esp_c1	esp_hq	Spain	corps		I Corps	Andrés Saliquet	40.430	-3.740			niehorster,memory	medium
-esp_c2	esp_hq	Spain	corps		II Corps		37.405	-5.980			niehorster	medium
-esp_c3	esp_hq	Spain	corps		III Corps		39.487	-0.402			niehorster	medium
+esp_c2	esp_hq	Spain	corps		II Corps		37.405	-5.980			niehorster,eswiki	medium
+esp_c3	esp_hq	Spain	corps		III Corps	Antonio Aranda	39.487	-0.402			niehorster,eswiki	medium
 esp_c4	esp_hq	Spain	corps		IV Corps	Luis Orgaz	41.385	2.181			niehorster,memory	medium
-esp_c5	esp_hq	Spain	corps		V Corps		41.650	-0.890			niehorster	medium
-esp_c6	esp_hq	Spain	corps		VI Corps		42.350	-3.680			niehorster	medium
+esp_c5	esp_hq	Spain	corps		V Corps	José Monasterio	41.650	-0.890			niehorster,eswiki	medium
+esp_c6	esp_hq	Spain	corps		VI Corps	José López-Pinto	42.350	-3.680			niehorster,eswiki	medium
 esp_c7	esp_hq	Spain	corps		VII Corps		41.650	-4.750			niehorster	medium
 esp_c8	esp_hq	Spain	corps		VIII Corps		43.350	-8.410			niehorster	medium
-esp_d11	esp_c1	Spain	division	Spanish infantry division	11th Division		40.380	-3.660	50	1939-10-01	niehorster,memory	low
-esp_d12	esp_c1	Spain	division	Spanish infantry division	12th Division		38.880	-6.970	50	1939-10-01	niehorster,memory	low
-esp_d13	esp_c1	Spain	division	Spanish infantry division	13th Division		39.867	-4.017	50	1939-10-01	niehorster,memory	low
-esp_d21	esp_c2	Spain	division	Spanish infantry division	21st Division		37.420	-5.950	50	1939-10-01	niehorster,memory	low
-esp_d22	esp_c2	Spain	division	Spanish infantry division	22nd Division		36.132	-5.453	50	1939-10-01	niehorster,memory	low
-esp_d23	esp_c2	Spain	division	Spanish infantry division	23rd Division		37.165	-3.585	50	1939-10-01	niehorster,memory	low
-esp_d31	esp_c3	Spain	division	Spanish infantry division	31st Division		39.500	-0.420	50	1939-10-01	niehorster,memory	low
-esp_d32	esp_c3	Spain	division	Spanish infantry division	32nd Division		38.351	-0.484	50	1939-10-01	niehorster,memory	low
-esp_d41	esp_c4	Spain	division	Spanish infantry division	41st Division		41.430	2.120	50	1939-10-01	niehorster,memory	low
-esp_d42	esp_c4	Spain	division	Spanish infantry division	42nd Division		41.983	2.825	50	1939-10-01	niehorster,memory	low
-esp_d43	esp_c4	Spain	division	Spanish infantry division	43rd Division		41.617	0.622	50	1939-10-01	niehorster,memory	low
-esp_d51	esp_c5	Spain	division	Spanish infantry division	51st Division		41.680	-0.920	50	1939-10-01	niehorster,memory	low
-esp_d52	esp_c5	Spain	division	Spanish infantry division	52nd Division		42.136	-0.409	50	1939-10-01	niehorster,memory	low
-esp_d61	esp_c6	Spain	division	Spanish infantry division	61st Division		42.370	-3.720	50	1939-10-01	niehorster,memory	low
-esp_d62	esp_c6	Spain	division	Spanish infantry division	62nd Division		42.820	-1.650	50	1939-10-01	niehorster,memory	low
-esp_d71	esp_c7	Spain	division	Spanish infantry division	71st Division		41.680	-4.750	50	1939-10-01	niehorster,memory	low
-esp_d72	esp_c7	Spain	division	Spanish infantry division	72nd Division		43.350	-5.830	50	1939-10-01	niehorster,memory	low
-esp_d81	esp_c8	Spain	division	Spanish infantry division	81st Division		43.010	-7.556	50	1939-10-01	niehorster,memory	low
-esp_d82	esp_c8	Spain	division	Spanish infantry division	82nd Division		42.220	-8.730	50	1939-10-01	niehorster,memory	low
+esp_c9	esp_hq	Spain	corps		IX Corps		35.890	-5.350			niehorster	medium
+esp_c10	esp_hq	Spain	corps		X Corps		35.270	-2.950			niehorster	medium
+esp_d11	esp_c1	Spain	division	Spanish infantry division	11th Division		40.380	-3.660	50	1939-10-01	eswiki,niehorster	medium
+esp_d12	esp_c1	Spain	division	Spanish infantry division	12th Division		38.880	-6.970	50	1939-10-01	eswiki,niehorster	medium
+esp_d13	esp_c1	Spain	division	Spanish infantry division	13th Division		40.350	-3.720	50	1939-10-01	eswiki,niehorster	medium
+esp_d21	esp_c2	Spain	division	Spanish infantry division	21st Division		37.420	-5.950	50	1939-10-01	eswiki,niehorster	medium
+esp_d22	esp_c2	Spain	division	Spanish infantry division	22nd Division		36.132	-5.453	50	1939-10-01	eswiki,niehorster	medium
+esp_d23	esp_c2	Spain	division	Spanish infantry division	23rd Division		37.165	-3.585	50	1939-10-01	eswiki,niehorster	medium
+esp_d31	esp_c3	Spain	division	Spanish infantry division	31st Division		39.500	-0.420	50	1939-10-01	eswiki,niehorster	medium
+esp_d32	esp_c3	Spain	division	Spanish infantry division	32nd Division		38.351	-0.484	50	1939-10-01	eswiki,niehorster	medium
+esp_d41	esp_c4	Spain	division	Spanish infantry division	41st Division		41.430	2.120	50	1939-10-01	eswiki,niehorster	medium
+esp_d42	esp_c4	Spain	division	Spanish infantry division	42nd Division		41.983	2.825	50	1939-10-01	eswiki,niehorster	medium
+esp_d43	esp_c4	Spain	division	Spanish infantry division	43rd Division		41.617	0.622	50	1939-10-01	eswiki,niehorster	medium
+esp_d51	esp_c5	Spain	division	Spanish infantry division	51st Division		41.680	-0.920	50	1939-10-01	eswiki,niehorster	medium
+esp_d52	esp_c5	Spain	division	Spanish infantry division	52nd Division		42.570	-0.550	50	1939-10-01	eswiki,niehorster	medium
+esp_d61	esp_c6	Spain	division	Spanish infantry division	61st Division		42.370	-3.720	50	1939-10-01	eswiki,niehorster	medium
+esp_d62	esp_c6	Spain	division	Spanish infantry division	62nd Division		42.820	-1.650	50	1939-10-01	eswiki,niehorster	medium
+esp_d71	esp_c7	Spain	division	Spanish infantry division	71st Division		41.680	-4.750	50	1939-10-01	eswiki,niehorster	medium
+esp_d72	esp_c7	Spain	division	Spanish infantry division	72nd Division		42.600	-5.570	50	1939-10-01	eswiki,niehorster	medium
+esp_d81	esp_c8	Spain	division	Spanish infantry division	81st Division		43.320	-8.380	50	1939-10-01	eswiki,niehorster	medium
+esp_d82	esp_c8	Spain	division	Spanish infantry division	82nd Division		43.010	-7.560	50	1939-10-01	eswiki,niehorster	medium
+esp_d91	esp_c9	Spain	division	Spanish infantry division	91st Division		35.870	-5.360	60	1939-10-01	eswiki,niehorster	medium
+esp_d92	esp_c9	Spain	division	Spanish infantry division	92nd Division		35.570	-5.370	60	1939-10-01	eswiki,niehorster	medium
+esp_d101	esp_c10	Spain	division	Spanish infantry division	101st Division		35.240	-2.970	60	1939-10-01	eswiki,niehorster	medium
+esp_d102	esp_c10	Spain	division	Spanish infantry division	102nd Division		35.200	-3.930	60	1939-10-01	eswiki,niehorster	medium
 esp_k1	esp_hq	Spain	division	Spanish cavalry division	1st Cavalry Division		40.482	-3.360	50	1939-10-01	niehorster,memory	low
 esp_bal	esp_hq	Spain	brigade	Spanish island garrison	Balearic Islands Garrison		39.590	2.670	60	1939-09-01	niehorster,memory	low
 por_hq		Portugal	army		Portuguese Army	Tasso de Miranda Cabral	38.725	-9.147			niehorster	high

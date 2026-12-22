@@ -1,6 +1,7 @@
 // What every part of the running game shares: the clock, the battle, what is selected, and the layers that draw and
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
+#include "pace.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
@@ -44,12 +45,15 @@ public:
     float between() const { return float(fraction_); }          // 0 = before(), 1 = now()
     double minutes() const;                                     // since midnight, 1 September 1939, for display
 
-    // Time. Speed is game minutes per real second: 1/60 is real time, 1 is the design's "Battle" setting.
-    double speed = 1;
+    // Time. What the player sets is the pace; main.cpp works out the speed from it once a frame, by how close one looks.
+    Pace pace;
+    double speed = 1;                                           // what it comes to: game minutes per real second
+    Reel reel;                                                  // seconds on screen, for whatever has an age or a beat there
     bool paused = true;
-    int stopAt = 0;                                             // pause when this tick is reached; 0 for never. onMinute may pause or change speed too
+    int stopAt = 0;                                             // pause once this tick has been shown; 0 for never. onMinute may pause too
     void advance(double realSeconds);                           // called once a frame, before drawing
-    // Called after every minute with before() and now(), for layers that remember what happened.
+    // Called after every minute with before() and now(), for layers that remember what happened. That minute is only about
+    // to be shown: whoever tells the player of it tells what before() knows, which he has seen.
     std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
@@ -110,6 +114,7 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
+    bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
     uint8_t nation = 0;                                         // the player's country, by the map's ids
@@ -134,6 +139,7 @@ public:
 private:
     std::unique_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
+    int stopped_ = -1;
     double clock_ = 285;                                        // minutes, when no battle is loaded; it began at a quarter to five
 };
 

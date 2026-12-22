@@ -1,4 +1,5 @@
 // Runs the war in Europe from 1 September 1939 by itself and compares it with history.
+//   campaign --why DAY [--seed S]                    what every staff weighed and every division does at noon of that day of September
 //   campaign --mokra                                the battle of Mokra as a sector of the war, and what follows from it
 //   campaign --sectors N [--hours H] [--days D]     N sectors as company battles, against the theatre's own rules
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
@@ -170,7 +171,7 @@ int main(int argc, char** argv) {
     int runs = 50, days = 63, threads = 5;
     uint64_t seed = 1;
     bool log = false, list = false;
-    int sectors = 0, hours = 12;
+    int sectors = 0, hours = 12, why = 0;
     bool mokra = false;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
@@ -184,6 +185,7 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
         else if (a == "--units") list = true;
+        else if (a == "--why") why = atoi(value()), log = true;
         else if (a == "--mokra") mokra = true;
         else if (a == "--sectors") sectors = std::max(1, atoi(value()));
         else if (a == "--hours") hours = std::max(1, atoi(value()));
@@ -234,6 +236,26 @@ int main(int argc, char** argv) {
                 map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
                 if (u.target >= 0) map::unproject(ground->mapX(u.target), ground->mapY(u.target), tx, ty);
                 printf("%2d %-34s %.1f %.1f  to %.1f %.1f  men %5d tanks %3d+%3d coh %4d sup %4d fat %4d dug %4d state %d mission %d wait %d assault %d near %d cut %d flow %d\n", c.hour / 24 + 1, u.name.c_str(), lon, lat, tx, ty, u.men, u.tanks, u.broken, u.cohesion, u.supply, u.fatigue, u.dug, int(u.state), int(u.mission), u.wait, u.assault >= 0, c.hostileNear(u.cell, u.nation), u.cut, c.flow[size_t(u.cell)]);
+            }
+            if (draw && why && c.hour == why * 24 - 12) {               // what the staffs know and want, at noon of one day
+                static const char* mi[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};
+                printf("---- %s, noon: headquarters\n", dateOf(c.hour / 24).c_str());
+                for (size_t h = 0; h < c.hqs.size(); ++h) {
+                    const Hq& q = c.hqs[h];
+                    if (!c.war(q.nation) || q.cell < 0 || q.options.empty()) continue;
+                    printf("%s, %s: at %s; %s for %d hours\n", c.nations[q.nation].name.c_str(), q.name.c_str(), c.place(q.cell).c_str(), q.objective >= 0 ? c.place(q.objective).c_str() : "no objective", c.hour - q.hold);
+                    for (auto& o : q.options) printf("    %4d %s%s, chance %d %%, %d days\n", o.score, o.name.c_str(), o.plan == q.plan ? " *" : "", o.chance, o.days);
+                }
+                puts("---- divisions");
+                for (size_t i = 0; i < c.units.size(); ++i) {
+                    const Unit& u = c.units[i];
+                    if (!c.war(u.nation) || !u.inField() || (u.nation != places.germany && u.nation != places.poland) || ground->mapX(u.cell) < -900e3 + 0) continue;
+                    double lon, lat;
+                    map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
+                    const Progress p = c.progress(int(i));
+                    printf("%-3s %-34s %-22s %.1f %.1f  %s to %s, %s %s, %d h; coh %d sup %d fat %d cut %d near %d here %zu\n", u.nation == places.germany ? "GER" : "POL", u.name.c_str(), u.hq >= 0 ? c.hqs[size_t(u.hq)].name.c_str() : "", lon, lat,
+                        mi[int(u.mission)], c.place(u.target).c_str(), words(p.doing), words(p.reason), p.hours, u.cohesion, u.supply, u.fatigue, u.cut, c.hostileNear(u.cell, u.nation), c.at(u.cell).size());
+                }
             }
             c.step();
             watch(c, places, m);
@@ -322,7 +344,7 @@ int main(int argc, char** argv) {
         double secs = since(t0);
         for (auto& e : c.events) printf("%-18s %02d:00  %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
         if (list) for (auto& u : c.units) if (c.war(u.nation)) {
-            const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned"};
+            const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned", "disbanded"};
             const char* mi[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};
             double lon, lat;
             map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
@@ -331,9 +353,25 @@ int main(int argc, char** argv) {
         printf("%.1f s for %d days. Warsaw reached %d (%s), fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San by the 22nd\n", secs, days, day(m.reached), m.first.c_str(), day(m.fell()), day(m.ended), day(m.soviets), m.west);
         printf("Poland: %d killed and wounded, %d prisoners, %d interned, %d scattered. Germany: %d killed and wounded, %d tanks and %d aircraft lost. France and Britain: %d men; held %d German squares, lost %d\n",
                m.polishDead, m.polishTaken, m.polishOut, m.scattered, m.germanDead, m.germanTanks, m.germanPlanes, m.westLost, m.saar, m.alsace);
+        // Formations that became others: never both at once.
+        int twice = 0, done = 0, waiting = 0, came = 0, never = 0;
+        for (size_t i = 0; i < c.changes.size(); ++i) {
+            const uint8_t w = i < c.changed.size() ? c.changed[i] : 0;
+            done += w == 1, waiting += w == 0 && c.changes[i].hour < c.hour;
+            if (list && w == 0 && c.changes[i].hour < c.hour) printf("  still to change: %s\n", c.changes[i].id.c_str());
+            if (c.changes[i].what == Change::Into) for (auto& a : c.units) if (a.id == c.changes[i].id && !a.gone_()) for (auto& b : c.units) if (!b.gone_() && std::find(c.changes[i].into.begin(), c.changes[i].into.end(), b.id) != c.changes[i].into.end()) ++twice, printf("  both exist: %s and %s\n", a.name.c_str(), b.name.c_str());
+        }
+        for (size_t k = 0; k < c.later.size(); ++k) { const uint8_t w = k < c.joined.size() ? c.joined[k] : 0; came += w == 1, never += w == 2; if (list && w != 1 && c.later[k].ready < c.hour) printf("  %s: %s\n", w ? "not raised" : "no place yet", c.later[k].name.c_str()); }
+        printf("%d changes made, %d overdue, %d formations twice; %d new divisions, %d not raised\n", done, waiting, twice, came, never);
         printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d (%s, day %d); towns taken for good:", m.bzura, m.radom, m.crowd, c.place(m.crowdCell).c_str(), day(m.crowdHour));
         for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)", kTowns[i].name, day(m.town[i]), kTowns[i].day);
         puts("");
+        if (c.home) for (auto& q : c.home.economy.months()) {   // what the front and the works told each other
+            auto kt = [](const int64_t* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return double(s) / 1e6; };
+            printf("month %2d: shells asked %5.1f sent %5.1f made %5.1f kt; petrol and diesel asked %5.0f sent %5.0f, left %4.0f %4.0f; spirit asked %4.0f sent %4.0f; %6lld dead, %6lld hurt, %6lld replaced; %d divisions, %d forming; men %d weapons %d supplied %d, worth %d\n", q.month, kt(q.shellsAsked, nation::kShells), kt(q.fired, nation::kShells), kt(q.shells, nation::kShells),
+                   double(q.fuelAsked[1][0] + q.fuelAsked[2][0]) / 1e6, double(q.fuel[1][0] + q.fuel[2][0]) / 1e6, double(q.stock[nation::Petrol]) / 1e6, double(q.stock[nation::Diesel]) / 1e6, double(q.fuelAsked[0][1]) / 1e6, double(q.fuel[0][1]) / 1e6,
+                   (long long)q.dead, (long long)q.hurt, (long long)q.replaced, q.divisions, q.forming, q.manned, q.armed, q.supplied, q.power);
+        }
         if (!save.empty()) {
             savefile::File f;
             f.head.minutes = c.hour * 60, f.head.line = dateOf(c.hour / 24), f.parts.push_back({"theatre", c.save()});

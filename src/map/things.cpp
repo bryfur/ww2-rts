@@ -69,6 +69,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         if (inside(x, y, 0)) {
             const float r = std::min(z.x, z.y) * scale / 2 + 0.5f;
             if (edge(Road, x, y) < r || edge(Rail, x, y) < r + 5 || edge(River, x, y) < r + 2 || coverAt(x, y) == Water) return false;
+            for (float a : {-0.5f, 0.5f}) for (float b : {-0.5f, 0.5f}) if (const float u = a * z.x * scale, v = b * z.y * scale; coverAt(x + u * std::cos(turn) - v * std::sin(turn), y + u * std::sin(turn) + v * std::cos(turn)) == Water) return false;
         }
         taken.take(x, y, turn, z.x * scale, z.y * scale);
         put(k, x, y, scale, turn, tint);
@@ -81,6 +82,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         for (auto j = int64_t(std::floor((Y - 60 - kY0) / side)); j <= int64_t(std::floor((Y + size + 60 - kY0) / side)); ++j)
             for (auto i = int64_t(std::floor((X - 60 - kX0) / side)); i <= int64_t(std::floor((X + size + 60 - kX0) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
     }
+    if (net_.count) for (auto& b : bridges(X - 300, Y - 300, X + size + 300, Y + size + 300, 6)) taken.take(float(b.x - X), float(b.y - Y), b.turn, b.length + 8, b.width + 5);
+    for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 1.3 && std::fabs(w.y - Y - size / 2) < size * 1.3) for (int k = 0; k < std::clamp(1 + w.share / 170, 1, 4); ++k) taken.take(float(w.x - X) + (k & 1 ? 390.0f : 0.0f), float(w.y - Y) - (k & 2 ? 270.0f : 0.0f), 0, 400, 270);    // drawn by src/render/bridges.cpp
     // Landmarks first: they stand where they stand.
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);
@@ -217,6 +220,10 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const float x = (float(i) + 0.2f + 0.6f * unit32(h)) / H * size, y = (float(j) + 0.2f + 0.6f * unit32(g)) / H * size;
         if (coverAt(x, y) != Built) continue;
         const int T = townAt(x, y);
+        // Round the great works the land cover's buildings are sheds and halls, not homes.
+        bool plant = false;
+        for (auto& w : works) plant |= std::hypot(w.x + 150 - X - x, w.y - 80 - Y - y) < 1100;
+        if (plant) { if (unit32(g * 7) < 0.13f) build(Factory, x, y, smooth(ox / 900, oy / 900, 66) * 1.5f, 0.6f + 0.5f * unit32(g * 13), uint8_t(h >> 24), 4); continue; }
         if (unit32(g * 7) > (net_.count ? (T >= 4 ? 0.7f : 0.38f) : 0.72f)) continue;
         const float turn = smooth((ox + x) / 380, (oy + y) / 380, 52) * 6.28f + (g & 1 ? kPi / 2 : 0);
         build(T >= 5 ? Tenement : T >= 3 ? TownHouse : unit32(h * 3) < 0.35f ? Barn : Cottage, x, y, turn, 0.8f + 0.25f * unit32(g * 13), uint8_t(h >> 24), 2);

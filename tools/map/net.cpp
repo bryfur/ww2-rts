@@ -1,15 +1,16 @@
 // Turn today's OpenStreetMap network into the roads and rivers of 1939, as far as a program can.
 //     g++ -O2 -std=c++20 net.cpp ../../src/map/world.cpp -lzstd -o net
-//     net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS [TOWNS.tsv]
+//     net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv
 //
 // 1. Motorways, slip roads and dated later roads go; the Autobahn and autostrade of 1939 come from OpenHistoricalMap.
 // 2. Roundabouts become plain junctions, and dual carriageways one road.
 // 3. By-passes: where a main road runs round a place and an old road runs through it at little extra length, the
 //    signs of a modern road are counted (see `evidence`). Enough of them, and the main road goes back through the place.
-// 4. Streets outside the place as it was in 1939 go.
-// 5. Every town is joined to its neighbours along the shortest good road, and those roads become main roads. Express
+// 4. Bridges over the great rivers that were built later go, where we have a list of those of 1939.
+// 5. Streets outside the place as it was in 1939 go.
+// 6. Every town is joined to its neighbours along the shortest good road, and those roads become main roads. Express
 //    roads that no such route needs go.
-// 6. Rivers get a width: a tag, the land cover, or the length of all streams above.
+// 7. Rivers get a width: a tag, the land cover, or the length of all streams above.
 // Numbers marked "tuned" were set by eye on Poland, Germany, France and England; they have no other source.
 #include "../../src/map/net.hpp"
 #include "../../src/map/world.hpp"
@@ -775,6 +776,55 @@ void routes() {
     say("%.0f km raised to main or secondary road, %.0f km of express road no route needs removed", up / 1000, down / 1000);
 }
 
+// Great rivers whose bridges of 1939 are known: every other road bridge goes (data/map/bridges_1939.tsv).
+void bridges(const std::string& path) {
+    struct River { std::vector<uint32_t> names; double w, s, e, n; std::vector<std::array<double, 3>> stood; size_t gone = 0, kept = 0; std::vector<uint8_t> found; };
+    std::vector<River> rivers;
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (c.size() < 7) continue;
+        auto num = [&](size_t i) { return atof(c[i].c_str()); };
+        if (c[0] == "river") {
+            River r{{}, num(2), num(3), num(5), num(6), {}, 0, 0, {}};
+            for (size_t a = 0, b; a <= c[1].size(); a = b + 1) { b = std::min(c[1].find('|', a), c[1].size()); r.names.push_back(hashOf(sv(c[1]).substr(a, b - a))); }
+            rivers.push_back(r);
+        } else if (c[0] == "bridge" && !rivers.empty()) { double x, y; map::project(num(2), num(3), x, y), rivers.back().stood.push_back({x, y, num(4) * 1000}), rivers.back().found.push_back(0); }
+    }
+    if (rivers.empty()) { printf("no rivers in %s\n", path.c_str()); exit(1); }
+    auto which = [&](const W& w) { for (size_t i = 0; i < rivers.size(); ++i) if (std::find(rivers[i].names.begin(), rivers[i].names.end(), w.name) != rivers[i].names.end()) return int(i); return -1; };
+    Grid g(200, [&](const W& w) { return w.kind == osm::Water && w.cls == osm::River && w.name && which(w) >= 0; });
+    for (size_t e = 0; e < edges.size(); ++e) {
+        if (off[e] || edges[e].way == kJoin) continue;
+        for (uint32_t i = edges[e].from; i < edges[e].to && !off[e]; ++i) {
+            Pt p = P(edges[e].way, i), q = P(edges[e].way, i + 1);
+            const double l = dist(p, q) * 5 + 1;
+            if (l > 30000) continue;
+            g.near((p.x + double(q.x)) / 2, (p.y + double(q.y)) / 2, l, [&](uint32_t v, uint32_t s) {
+                if (off[e]) return;
+                Pt c = P(v, s), d = P(v, s + 1);
+                double rx = double(q.x) - p.x, ry = double(q.y) - p.y, sx = double(d.x) - c.x, sy = double(d.y) - c.y, z = rx * sy - ry * sx;
+                if (std::fabs(z) < 1) return;
+                double k = ((c.x - double(p.x)) * sy - (c.y - double(p.y)) * sx) / z, m = ((c.x - double(p.x)) * ry - (c.y - double(p.y)) * rx) / z;
+                if (k < 0 || k > 1 || m < 0 || m > 1) return;
+                const double x = (p.x + rx * k) / 10, y = (p.y + ry * k) / 10;
+                double lon, lat;
+                map::unproject(x, y, lon, lat);
+                River& r = rivers[size_t(which(ways[v]))];
+                if (lon < r.w || lon > r.e || lat < r.s || lat > r.n) return;
+                for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { ++r.kept, r.found[b] = 1; return; }
+                off[e] = 1, edges[e].len += 1e6f, ++r.gone;                     // so long that no gap is ever mended with it
+            });
+        }
+    }
+    for (auto& r : rivers) {
+        size_t missing = 0;
+        for (size_t b = 0; b < r.stood.size(); ++b) if (!r.found[b]) { double lon, lat; map::unproject(r.stood[b][0], r.stood[b][1], lon, lat), printf("    no road found for the bridge at %.3f %.3f\n", lon, lat), ++missing; }
+        say("a great river: %zu road crossings later than 1939 removed, %zu kept, %zu bridges of 1939 without a road today", r.gone, r.kept, missing);
+    }
+}
+
 // Loose ends left by all that: pieces joined to nothing.
 void sweep() {
     Sets s(vertices);
@@ -1197,6 +1247,13 @@ void write(const std::string& path) {
     std::vector<map::NetEntry> index;
     std::unordered_map<uint64_t, std::vector<map::Site>> sites;
     for (auto& s : spots) {
+        if (s.cls == osm::Mosque) {                             // those of western and central Europe were built after the war
+            const int i = std::clamp(int((s.x - map::kX0) / 1000), 0, int(world.ownerSide) - 1), j = std::clamp(int((s.y - map::kY0) / 1000), 0, int(world.ownerSide) - 1);
+            const uint8_t reg = region[world.owner[size_t(j) * world.ownerSide + size_t(i)]];
+            double lon, lat;
+            map::unproject(s.x, s.y, lon, lat);
+            if (reg == West || reg == North || (lon < 15.5 && lat > 36.5)) continue;
+        }
         map::SiteKind k;
         switch (s.cls) {
             case osm::City: case osm::Town: k = map::SiteKind::Town; break;
@@ -1285,7 +1342,7 @@ void look(const char* when) {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 7) return puts("net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS [TOWNS.tsv]"), 2;
+    if (argc < 9) return puts("net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv"), 2;
     const std::string dir = argv[1];
     threads = std::max(1, atoi(argv[6]));
     std::string error;
@@ -1298,7 +1355,7 @@ int main(int argc, char** argv) {
                      : is({"Soviet Union"}) ? East : is({"Sweden", "Norway", "Finland", "Iceland"}) ? North : South;
     }
     load(dir);
-    places(dir, argc > 7 ? argv[7] : nullptr);
+    places(dir, argv[7]);
     spotGrid = std::make_unique<SpotGrid>();
     roundabouts();
     carriageways();
@@ -1307,6 +1364,7 @@ int main(int argc, char** argv) {
     look("graph");
     bypasses((std::string(argv[5]) + ".bypass.tsv").c_str());
     look("by-passes");
+    bridges(argv[8]);
     streets();
     railTrails();
     mend();

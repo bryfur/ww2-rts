@@ -1,5 +1,6 @@
 // Draws the land: picks tiles by distance, streams them in, draws ground, trees and houses.
 #pragma once
+#include "bridges.hpp"
 #include "gpu.hpp"
 #include "shapes.hpp"
 #include "view.hpp"
@@ -36,7 +37,7 @@ public:
     VkDescriptorSetLayout setLayout() const { return setLayout_; }     // binding 6 is the shadow map
     VkDescriptorSet set() const { return set_; }
     float groundAt(double x, double y) const;       // metres, from the finest tile loaded there
-    bool settled() const { return pending_ == 0 && fading_ == 0; }     // everything wanted is in
+    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
 
     FrameData frame{};
     VkDeviceAddress frameAddress = 0;
@@ -76,6 +77,7 @@ private:
     static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = int(map::kThingMost);
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
+    Bridges bridges_;
     Image heights_, covers_, lines_, marks_, lands_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
     ShapeRange mesh_[map::kThingKinds][2];

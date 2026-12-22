@@ -18,6 +18,7 @@ constexpr int kGrid = 64;
 
 void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples) {
     gpu_ = &gpu, world_ = &world;
+    bridges_.init(gpu, world);
     constexpr auto usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     heights_ = gpu.image(kHeightN, kHeightN, kSlots, VK_FORMAT_R16_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
     covers_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
@@ -137,6 +138,7 @@ void Terrain::shutdown() {
     for (auto& t : workers_) t.join();
     workers_.clear();
     gpu_->waitIdle();
+    bridges_.shutdown();
     for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_}) gpu_->destroy(*b);
     for (auto p : {ground_, thing_, sky_, groundShadow_, thingShadow_}) vkDestroyPipeline(gpu_->device, p, nullptr);
@@ -360,6 +362,7 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
     Slice f = gpu_->alloc(sizeof frame);
     std::memcpy(f.map, &frame, sizeof frame);
     frameAddress = f.address;
+    bridges_.prepare(cam.x, cam.y, cam.dist);
 }
 
 void Terrain::bind(VkPipeline p, VkPipelineLayout l) {
@@ -415,6 +418,7 @@ void Terrain::shadows(const std::function<void()>& more) {
     vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
     vkCmdBeginRendering(c, &ri);
     drawThings(thingShadow_, frame.shadeTexel * kShadow);
+    bind(thingShadow_, thingLayout_), bridges_.draw(thingLayout_, frameAddress, camX_, camY_, frame.shadeTexel * kShadow);
     drawGround(groundShadow_, 10);
     if (more) more();
     vkCmdEndRendering(c);
@@ -424,6 +428,7 @@ void Terrain::shadows(const std::function<void()>& more) {
 void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, frame.reach13);
+    bind(thing_, thingLayout_), bridges_.draw(thingLayout_, frameAddress, camX_, camY_, 16000);
     drawGround(ground_, -1);
     bind(sky_, thingLayout_);
     vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 8, &frameAddress);

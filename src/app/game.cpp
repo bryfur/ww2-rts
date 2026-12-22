@@ -65,7 +65,7 @@ bool Game::startMokra(map::World& world) {
 }
 void Game::enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name) {
     before_ = std::make_unique<sim::Battle>(*b), now_ = std::move(b), scene = where, place = std::move(name), ++battles;
-    fraction_ = 1, selected.clear(), marks.clear(), drawn.clear(), hovered = -1;
+    fraction_ = 1, stopped_ = -1, selected.clear(), marks.clear(), drawn.clear(), hovered = -1;
 }
 void Game::leave() {
     if (!now_) return;
@@ -100,10 +100,11 @@ void Game::release(const std::vector<int>& companies) {
         if (all) b.held = false, report("release " + b.name);
     }
 }
-// Invented. Tank and armoured car companies have radio; the rest send runners, slowly under fire.
+// Invented. Tank and armoured car companies have radio; the rest send runners. Heavy fire costs a minute more. An order
+// given while a minute is being shown counts from the end of it.
 int Game::delay(int company) const {
     const auto& c = now_->companies[size_t(company)];
-    return (sim::types[c.type].vehicles[0].vehicle >= 0 ? 3 : 6) + c.suppression / 150;
+    return (sim::types[c.type].vehicles[0].vehicle >= 0 ? 1 : 2) + (c.suppression >= 600);
 }
 // Invented, and far shorter than the design's two to four hours for a division, so that a day's battle can be steered:
 // ten minutes to shift what is already planned, twenty-five for something new.
@@ -127,19 +128,18 @@ bool Game::plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> c
 }
 void Game::advance(double real) {
     if (paused) return;
-    if (!now_) { clock_ += real * speed; return; }
+    if (!now_) { clock_ += real * speed, reel.run(clock_ * 60, speed * 60); return; }
     fraction_ += real * speed;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(8);       // the clock slows before the picture does
     while (fraction_ >= 1) {
+        if (now_->tick == stopAt && stopped_ != stopAt) { stopped_ = stopAt, paused = true, fraction_ = 1; break; }
         *before_ = *now_;
         now_->step();
-        const double was = speed;
-        for (auto& f : onMinute) f(*before_, *now_);
         fraction_ -= 1;
-        if (paused) { fraction_ = 1; return; }                  // something happened that the player wants to see
-        if (speed < was) { fraction_ = std::min(fraction_, 0.0); return; }
-        if (now_->tick == stopAt) { paused = true, fraction_ = 1; return; }
+        for (auto& f : onMinute) f(*before_, *now_);
+        if (paused) { fraction_ = 0; break; }                   // something has happened that the player wants to see
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
     }
+    reel.run(minutes() * 60, speed * 60);
 }
 }  // namespace app

@@ -18,6 +18,7 @@ int Campaign::draw(float e, int who, int purpose, int k) const {        // round
 }
 
 void Campaign::begin() {
+    raiseWorks();
     rights();
     known.resize(kNations);
     const size_t n = ground->size();
@@ -158,6 +159,7 @@ void Campaign::step() {
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});
     }
     ++hour;
+    if (hour % 24 == 0) raiseWorks();                           // where the day turns, so that a war read from a file at any hour has the same
     sail();
     record();
 }
@@ -246,7 +248,7 @@ void Campaign::hold() {
             int c = ground->step(u.cell, d);
             if (c < 0 || !ground->land[size_t(c)] || !enemies(u.nation, owner[size_t(c)]) || !at(c).empty()) continue;
             if (ground->great[size_t(u.cell)] >> d & 1) continue;                       // not over a great river
-            if (ground->fort[size_t(c)] > 20) continue;
+            if (fort(c) > 20) continue;
             if (u.mission != Mission::Attack && enemies(u.nation, law[size_t(c)]) && !enemies(u.nation, law[size_t(u.cell)])) continue;       // on guard at its own border
             bool contested = false;
             for (int e = 0; e < 8 && !contested; ++e) if (int q = ground->step(c, e); q >= 0) for (int j : at(q)) contested |= enemies(u.nation, units[size_t(j)].nation);
@@ -265,7 +267,7 @@ void Campaign::hold() {
         int sides[8], n = 0;
         for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0 && enemies(o, owner[size_t(q)]) && (over || !(ground->great[size_t(c)] >> d & 1))) sides[n++] = q;
         if (n && fresh(c)) continue;
-        if (!n || (ground->fort[size_t(c)] > 20 && !over && n < 6)) continue;            // works stop police and border guards, until they are left behind
+        if (!n || (fort(c) > 20 && !over && n < 6)) continue;            // works stop police and border guards, until they are left behind
         // Any defender within 24 km keeps it; the taker must have troops within 50 km, unless it is a corner left behind.
         bool kept = false;
         for (int y = -3; y <= 3 && !kept; ++y) for (int x = -3; x <= 3 && !kept; ++x) {
@@ -303,7 +305,7 @@ void Campaign::hold() {
 // Works, or a town with something left in its stores.
 bool Campaign::behindWalls(const Unit& u) const {
     const int k = ground->city[size_t(u.cell)];
-    return ground->fort[size_t(u.cell)] > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
+    return fort(u.cell) > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
 }
 int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
 

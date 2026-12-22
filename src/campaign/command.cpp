@@ -572,7 +572,7 @@ void Campaign::defend(int index) {
     float best = 0, with = 0;
     int at_ = -1;
     if (q.stance == Stance::Hold && fronts == 1 && hour > nation.warSince + 16) for (auto& s : seen_[me]) {
-        if (enemies(me, law[size_t(s.first)]) || g.fort[size_t(s.first)] > 30) continue;             // not into the enemy's own land
+        if (enemies(me, law[size_t(s.first)]) || fort(s.first) > 30) continue;             // not into the enemy's own land
         float gathered = 0;
         int count = 0;
         for (int i : mine) if (const Unit& u = units[size_t(i)]; fit(u) && g.apart(u.cell, s.first) <= 5) gathered += power(u, true), ++count;

@@ -39,7 +39,9 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
     std::vector<uint8_t> home;                                  // country at the start; 0 is sea. Whose it is by right now: Campaign::law
     std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
-    std::vector<uint8_t> fort;                                  // works built before the war, 0..100
+    std::vector<uint8_t> fort;                                  // works, 0..100, when all of them are built. What stands today: Campaign::fort()
+    struct Works { int from = -1000000, to = -1000000; uint8_t strength = 0; std::vector<int32_t> cells; };       // days of the calendar
+    std::vector<Works> works;                                   // what `fort` is made of, line by line; empty: all of it was always there
     std::vector<uint8_t> road;                                  // how good the roads are, per cent of western Europe's
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
     std::vector<int16_t> city;                                  // index, or -1
@@ -493,6 +495,9 @@ public:
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
     // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
     void shotDown(const std::vector<int>& zones, int side, int planes);         // over a battle of companies: taken from the groups that support the front there
+    // How many attack: until they are so many times as strong as the one attacked; and what stays at the border of whoever would come in for him, as a share of
+    // his strength. Both ours. Set by out/outbreak alone, to see what hangs on them.
+    static inline float enough = 2.5f, guard = 0.33f;
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
@@ -511,6 +516,7 @@ public:
     void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
+    int fort(int cell) const { return forts_.empty() ? ground->fort[size_t(cell)] : forts_[size_t(cell)]; }        // works that stand today, 0..100
     std::vector<uint8_t> law;                                   // [square]: whose land by right; `owner` is who holds it
     std::vector<uint8_t> holders;                               // [area]: who it was given to, or kAsBegun. Empty as long as nothing has changed
     static constexpr uint8_t kAsBegun = 255;
@@ -604,6 +610,7 @@ private:
     void barracks();
     void goHome(Unit& u);
     void disband(Unit& u);
+    void raiseWorks();                                          // terms.cpp: what of them stands today
     void relay();                                               // supply.cpp: railways of countries at peace, once a day
     int laying(uint8_t nation) const;                           // per cent of a square of line its railway troops put back in six hours
     uint64_t books() const;                                     // save.cpp: which data files these are
@@ -730,6 +737,7 @@ private:
     std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
     std::vector<std::pair<int, int>> edge_;                     // squares along the borders of the start, and the square beyond
     std::vector<int> at_war_;                                   // countries at war
+    std::vector<uint8_t> forts_;                                // [square], of today; follows from the date
     std::vector<std::vector<int>> under_;                       // units below each headquarters, at any depth
     std::vector<uint8_t> front_;                                // [cell]: the economy's front it belongs to
     std::vector<Zone> zones_;

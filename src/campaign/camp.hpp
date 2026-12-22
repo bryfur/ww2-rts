@@ -19,7 +19,7 @@ struct Plane {
     int turn = 0;                                               // the how manieth to take off
     std::vector<std::pair<int, int>> flights;                   // minutes: the first of the group rolls, and the first touches down again
 };
-struct Camps { std::vector<Fixed> things; std::vector<Crew> crews; std::vector<Plane> planes; std::vector<map::Plot> plots; };        // plots: the ground under it, mown and level in the picture
+struct Camps { std::vector<Fixed> things; std::vector<Crew> crews; std::vector<Plane> planes; std::vector<map::Plot> plots; std::vector<std::pair<int, int>> elsewhere; };        // plots: the ground under it, mown and level in the picture; elsewhere: Campaign::wings, and how many of its aircraft found no room on the field
 // Within reach of the place asked for. In any thread.
 Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const std::vector<Stream>& streams, const std::vector<map::Base>& bases, double reach);
 

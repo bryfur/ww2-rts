@@ -253,7 +253,7 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
     if (!p) {
         if (!o.moving) o.off = 1, t.halted = 2;
         o.turned = again;                                       // nobody can follow the old way into the new one
-        const float behind = half + (clock < 0 ? 1080.0f : 160.0f);
+        const float behind = half + (clock < 0 || arrives_ ? 1080.0f : 160.0f);       // room for the queue
         Way back, rear, front;
         back.add(me, 0);
         for (size_t k = t.trail.size(); k-- > 0 && back.length() < behind;) back.add(t.trail[k], 0);
@@ -278,6 +278,7 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
     t.near = near;
     if (!near || !roads || now.companies[size_t(i)].gone() || before.companies[size_t(i)].gone()) return;
     bool any = false;
+    arrives_ = true;
     for (int k = 1; k <= 2; ++k) {
         Stance& s = t.s[k];
         const sim::Battle& b = k == 1 ? before : now;
@@ -289,7 +290,71 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
         const Spot q = s.road.point(s.here);
         s.mx = q.x, s.my = q.y, any = true;
     }
-    if (any) t.cached = -1;
+    if (any) t.cached = -1, t.arrived = anew_ = true;
+    arrives_ = false;
+}
+
+// How many metres company i waits for those of its side on the same road.
+float Field::queue(const sim::Battle& b, int i) {
+    Track& t = tracks[size_t(i)];
+    Stance& s = t.s[2];
+    // How far ahead of it q is on the same road, metres, both as the war has them; false on any other road.
+    auto ahead = [&](size_t v, float need, float& on) {
+        const Track& q = tracks[v];
+        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != b.companies[size_t(i)].side || std::cos(q.s[2].face - s.face) <= 0 || hyp(q.s[2].x - s.x, q.s[2].y - s.y) > need + 400) return false;
+        // They may share it for a part only: its middle, its ends or a place between them must be on it.
+        for (const float part : {0.0f, 0.5f, -0.5f, 0.25f, -0.25f}) {
+            const float k = part * q.cast->column;
+            float off = 0;
+            on = s.road.nearest(q.s[2].road.point(q.mid + k), std::max(0.0f, t.mid - need - 50), t.mid + need + 50, &off) - k - t.mid;
+            if (off < 10) return true;
+        }
+        return false;
+    };
+    auto behind = [&](bool beside) {
+        float w = 0, on;
+        for (size_t v = 0; v < tracks.size(); ++v) {
+            const Track& q = tracks[v];
+            // Whoever is in front by the war's count stays there; of two in one place the first in the list. As far behind him as both are long.
+            const float need = (q.cast->column + t.cast->column) / 2 + 25;
+            if (q.beside == beside && ahead(v, need, on) && std::fabs(on) < need && (std::fabs(on) < 1 ? int(v) < i : on > 0)) w = std::max(w, need - on + q.lag);
+        }
+        return w;
+    };
+    // Two of a division's columns may come together on one road, which has room for one: then the later one goes in the field beside it. [the 300 and 100 m are ours]
+    const float there = behind(false);
+    if (t.cast->unarmed) t.beside = false;
+    else if (t.beside ? there < 100 : there > 300) t.beside = !t.beside;
+    if (!t.beside) { s.side = 0; return there; }
+    // Where the road is free at his place he takes it all the same.
+    const float mine = behind(true);
+    bool full = false;
+    float on;
+    for (size_t v = 0; v < tracks.size() && !full; ++v) {
+        const Track& q = tracks[v];
+        const float need = (q.cast->column + t.cast->column) / 2 + (t.s[1].side > 0 ? 60 : 25);
+        full = !q.beside && ahead(v, need + 1000, on) && std::fabs(on - q.lag + mine) < need;
+    }
+    s.side = full ? 1.0f : 0.0f;
+    return mine;
+}
+
+// Those who have just been put on their roads have not queued yet, and it would take them minutes: now, before anybody sees them.
+void Field::queued(const sim::Battle& b) {
+    if (!anew_) return;
+    anew_ = false;
+    for (int pass = 0; pass < 6; ++pass) for (size_t i = 0; i < tracks.size(); ++i) {
+        Track& t = tracks[i];
+        if (!t.arrived || t.s[2].form != Column || !t.s[2].led) continue;
+        const float lag = std::min(queue(b, int(i)), 1000.0f), more = lag - t.lag, least = t.cast->column / 2 + 5;
+        t.lag = lag;
+        if (Stance& a = t.s[1]; a.form == Column && a.led) a.side = t.s[2].side, a.here = std::max(least, a.here - more);
+        Stance& s = t.s[2];
+        s.was = std::max(least, s.was - more), s.here = std::max(least, t.mid - lag);
+        for (Stance* z : {&t.s[1], &t.s[2]}) if (z->form == Column && z->led) { const Spot q = z->road.point(z->here); z->mx = q.x, z->my = q.y; }
+        t.cached = -1;
+    }
+    for (Track& t : tracks) t.arrived = false;
 }
 
 // The simulation lets companies stand on the same spot. Move their pictures apart; only within a battalion, where it happens.
@@ -333,13 +398,7 @@ void Field::spread(const sim::Battle& b) {
                 int ahead = 0;                                  // two abreast, the next two behind them
                 float wait = 0;
                 if (s.led) {                                    // there is room for one on a road: all behind one another, whoever they belong to
-                    for (size_t v = 0; v < tracks.size(); ++v) {
-                        const Track& q = tracks[v];
-                        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != bn.side || std::cos(q.s[2].face - s.face) <= 0) continue;
-                        // Whoever is in front by the war's count stays there; of two in one place the first in the list. As far behind him as both are long.
-                        const float dx = q.s[2].x - s.x, dy = q.s[2].y - s.y, on = dx * std::cos(s.face) + dy * std::sin(s.face), apart = hyp(dx, dy), need = (q.cast->column + t.cast->column) / 2 + 25;
-                        if (apart < need && (apart < 1 ? int(v) < i : on > 0 || (on == 0 && int(v) < i))) wait = std::max(wait, need - apart + q.lag);
-                    }
+                    wait = queue(b, i);
                     t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -ahead_, first ? 1000.0f : ahead_);
                     if (t.cast->escort) {                       // they go beside those they guard, who come before them in the list
                         float near = 90;
@@ -503,6 +562,12 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             if (s.off > 0 && !attacked && walks) {             // each file to its own side, the outer ones further out; guards outside of all
                 const float out = verge + (c.escort ? 3.2f : std::fabs(a.y) * 1.15f - 0.3f) + 0.3f * chance(hashOf(h, 7));
                 p.left = a.y > 0 ? out : -out;
+            } else if (s.side > 0 && !attacked) {               // beside the road, or as near to it as trees, houses and water leave room
+                const float need = 0.5f * room(it, s, c.travel) + 0.3f;
+                for (p.left = wide + 3.6f + a.y; p.left > a.y - right; p.left -= 0.8f) {
+                    const Spot u = onRoad(s.road, p.arc, p.left, p.h);
+                    if (!known || (land.clearance(u.x, u.y, 3) > need && !land.water(u.x, u.y))) break;
+                }
             } else {
                 p.left = a.y - right;
                 if (s.off > 0 && !attacked) {                   // off the road, unless a tree or a house stands there: then as far to the side as there is room

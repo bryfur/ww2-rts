@@ -112,7 +112,7 @@ def turret(M):
 
 
 def make():
-    M = Model('S35', mats.common({'paint': two_tone(2.0, .95, a=(.315, .365, .345), b=(.60, .565, .46), mud_top=.6)}))
+    M = Model('S35', mats.common({'paint': two_tone(2.0, .95, a=(.315, .365, .345), b=(.56, .53, .43), mud_top=.6)}))
     hull(M)
     path = belt([(-2.10, .52, .36), (-1.10, .80, .105), (.50, .80, .105), (2.20, .54, .36), (1.78, .165, .135), (-1.60, .165, .135)])
     tracks(M, path, .86, .34, .105, thick=.035, horn=.06)

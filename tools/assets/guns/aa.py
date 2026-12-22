@@ -101,7 +101,7 @@ def flak30(name='Flak20', k=1., gun=None):
     trailer(g, (-3.4 * k, 1.6 * k, 18), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .17, rim=.62, holes=0, bolts=5, cap=.05), (-1.92, 0, .54))
     ammo(h, [(x * k, y * k, a) for x, y, a in ((-1.25, -.95, 20), (-1.55, -.60, 35), (-1.1, 1.15, -25))])
     if gun: crew(g, (-.52, .56, 0, .98, 'seat'), (-.95, .16, -20, .555), (-.62, -.52, 0, .92, 'seat'), (-1.7, .9), (-2.3, -.3, 0), clips=('', 'LoadHigh'))
-    else: crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))], clips=('', 'Load' if k < 1.1 else 'LoadHigh'))
+    else: crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.85, -1.15), (-1.7, 1.35), (-2.1, .1, 0))], clips=('', 'Load' if k < 1.1 else 'LoadHigh'))
     return g.build('big')
 
 
@@ -265,7 +265,7 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     for n, x in ((1, 1.62), (2, -1.62)):
         w = g.part(f'wheel_l{n}', (x, .80, R), 'hull'); tyre_wheel(w, R, .19, rim=.60, holes=6, cap=.05, four=True); g.copy(w, f'wheel_r{n}', (x, -.80, R), 180)
     ammo(h, ((-2.0, 1.45, 10), (-2.3, 1.1, 25), (-2.2, -1.4, -15)), 'paint2', (.48, .30, .34))
-    crew(g, (-.42, .62, 0, zc + .62, 'seat'), (-.42, -.62, 0, zc + .62, 'seat'), (-.86, .40, -40, zc + .305), (-1.6, .8), (-2.3, -.6), (-2.7, .9), (-2.0, 2.4, 0), clips=('', '', 'Load'))
+    crew(g, (-.42, .62, 0, zc + .62, 'seat'), (-.42, -.62, 0, zc + .62, 'seat'), (-.86, .40, -40, zc + .305), (-2.45, 1.75), (-2.4, -.95), (-3.3, .9), (-2.0, 2.9, 0), clips=('', '', 'Load'))
     return g.build('big')
 
 

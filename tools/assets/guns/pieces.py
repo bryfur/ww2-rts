@@ -171,16 +171,17 @@ def dished(p, x, z, w, h, mat='paint', back=.18, t=.012):
 
 def within(g, x, y, a, clip):
     """Moves a man along so that the hand wheel he turns lies .38 m ahead of him, or his round ends at the breech, .6 m ahead, from the side, out of the way of the recoil: the reach of the movements in tools/assets/men/moves.py."""
-    if clip.startswith('Load') and abs(math.sin(a)) < .7: a = -math.copysign(radians(45), y)
+    if clip == 'LoadLow': a = -math.copysign(radians(32), y)     # behind the wheel, not in it
+    elif clip.startswith('Load') and abs(math.sin(a)) < .7: a = -math.copysign(radians(30), y)
     d = V((cos(a), sin(a)))
-    if clip.startswith('Serve'):
+    if clip in ('Serve', 'ServeLow', 'ServeHigh'):               # not Serve.1, who brings the rounds
         hubs = [V(q[:2]) for q in g.hubs if q.y * y >= 0]
         if not hubs: return x, y, a
         c = min(hubs, key=lambda q: (q - V((x, y)) - d * .38).length); return *(c - d * .38), a
     if clip.startswith('Load'):
         b = next((p for p in g.parts if p.name == 'barrel'), None)
         if not b: return x, y, a
-        end = V((min((T @ V(v)).x for draw, _, T, _, shown in b.items if 0 in shown for v in draw(0)[0]) - .12, 0))
+        end = V((min((T @ V(v)).x for draw, _, T, _, shown in b.items if 0 in shown for v in draw(0)[0]) - (.12 if clip == 'LoadLow' else .28), 0))
         return (*(end - d * .6), a) if (end - V((x, y)) - d * .6).length < .8 else (x, y, a)
     return x, y, a
 
@@ -189,7 +190,7 @@ def mortar_crew(g, muzzle, *others, load='Load', lay='ServeLow'):
     """Number 1 kneels at the sight on the left, 2 lets the bomb slide into the muzzle from the right, .6 m ahead of him; the others wait."""
     x, y, a = within(g, muzzle[0] - .45, .55, radians(-60), lay); g.place('crew_1', (x, y, 0), (cos(a), sin(a), 0), None, lay)
     a = radians(75); g.place('crew_2', (muzzle[0] - .6 * cos(a), -.6 * sin(a), 0), (cos(a), sin(a), 0), None, load)
-    for i, (x, y, a) in enumerate(others): g.place(f'crew_{i + 3}', (x, y, 0), (cos(radians(a)), sin(radians(a)), 0), None, 'Kneel')
+    for i, (x, y, a) in enumerate(others): g.place(f'crew_{i + 3}', (x, y, 0), (cos(radians(a)), sin(radians(a)), 0), None, 'Serve.1')
 
 
 def crew(g, *spots, clips=None):
@@ -198,12 +199,17 @@ def crew(g, *spots, clips=None):
     clips: their movements (tools/assets/men/moves.py), else after the height of the bore, for which these were made: rounds at 0.70, 0.98, 1.26, 1.52 m."""
     bore = next((p.origin.z for p in g.parts if p.name == 'barrel'), 0)
     clips = clips or (() if not bore else ('ServeLow', 'LoadLow') if bore < .85 else ('Serve', 'Serve', 'Load') if bore < 1.15 else ('ServeHigh', 'ServeHigh', 'LoadHigh' if bore < 1.38 else 'LoadUp'))
+    rest = [i for i in range(len(spots)) if i >= max(2, len(clips)) or i < len(clips) and not clips[i] and len(spots[i]) < 5]; idle = dict(zip(rest, ['Serve.1', 'Serve.1', 'StandEasy', 'StandEasy']))      # they bring the rounds up, or wait
+    if rest: idle[rest[-1]] = 'Observe'                         # the last one leads the gun and looks where it hits
     for i, q in enumerate(spots):
-        clip = 'LaySeat' if len(q) > 4 else clips[i] if i < len(clips) else ''
+        clip = 'LaySeat' if len(q) > 4 else (clips[i] if i < len(clips) else '') or idle.get(i, '')
         if len(q) > 3:
             a = radians(q[2]); g.place(('seat_' if len(q) > 4 else 'crew_') + str(i + 1), (q[0], q[1], q[3]), (cos(a), sin(a), 0), 'turret' if any(p.name == 'turret' for p in g.parts) else None, clip); continue
         a = radians(q[2]) if len(q) > 2 else math.atan2(-q[1], -.35 - q[0])
         x, y, a = within(g, q[0], q[1], a, clip)
+        if i in rest:                                           # nobody stands in another's back: they give way to the rear
+            men = [p for n, p, *_ in g.places if n.startswith(('crew_', 'seat_'))]
+            while any(math.hypot(p.x - x, p.y - y) < .85 for p in men): x -= .1
         g.place(f'crew_{i + 1}', (x, y, 0), (cos(a), sin(a), 0), None, clip)
 
 

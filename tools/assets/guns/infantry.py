@@ -162,7 +162,7 @@ def mg34():
     e.tube((-.30, .085, Z + .02), (-.30, .085, Z + .17), .013, 'steel', n=6); e.box(-.35, -.26, .065, .105, Z + .15, Z + .20, 'steel', .006)      # sight
     g.place('muzzle', (.70, 0, Z + .008), parent='gun')
     h.box(-.16, .22, .30, .40, 0, .17, 'paint', .008, at(-.1, .22, 0, rz=12)); h.box(-.14, .20, .30, .39, 0, .17, 'paint', .008, at(-.2, .34, 0, rz=20))
-    crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Kneel', 'Observe'))
+    crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
@@ -180,7 +180,7 @@ def ckm30():
     h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.05, 0, 0, rz=8)); h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.16, .14, 0, rz=14))
     h.sweep([(-.05, .16, Z), (-.05, .22, Z - .08), (-.05, .27, .30), (-.05, .29, .19)], .012, 'canvas', 4)
     h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.46, .24, 0, ry=-90)); h.sweep([(.10, .0, Z), (.22, .16, .30), (.40, .22, .22), (.46, .24, .22)], .011, 'rubber', 4)     # water can and hose
-    crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Kneel', 'Observe'))
+    crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
@@ -202,7 +202,7 @@ def maxim():
     g.place('muzzle', (.73, 0, Z), parent='gun')
     wheels(g, lambda w: wood_wheel(w, R, .035, 'wheel', 8, .035, .09, felloe=.03, spoke=.022, n=14), .25, R)
     h.box(-.13, .13, .32, .44, 0, .20, 'paint2', .006, at(-.08, 0, 0, rz=6)); h.sweep([(-.05, .05, Z), (-.05, .24, Z - .04), (-.07, .34, .28), (-.07, .38, .20)], .014, 'canvas', 4)
-    crew(g, (-.80, .0, 0), (-.30, .66, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Kneel', 'Observe'))
+    crew(g, (-.80, .0, 0), (-.30, .66, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
@@ -269,7 +269,7 @@ def legrw36():
     K = at(-.35, .52, 0, rz=20)
     h.box(-.20, .20, -.13, .13, 0, .11, 'paint2', .008, K)
     for i in range(3): bomb(h, K @ at(0, -.07 + .07 * i, .125), .025)
-    crew(g, (-.62, .02, 0), (-.42, .72, -60), clips=('ServeLow', 'Kneel'))
+    mortar_crew(g, f + d * .465, load='LoadLow')
     return g.build()
 
 
@@ -287,7 +287,7 @@ def wz36():
     K = at(-.40, .50, 0, rz=20)
     h.box(-.18, .18, -.12, .12, 0, .11, 'canvas', .02, K)
     for i in range(3): bomb(h, K @ at(0, -.07 + .07 * i, .125), .023)
-    crew(g, (-.62, .02, 0), (-.42, .72, -60), clips=('ServeLow', 'Kneel'))
+    mortar_crew(g, f + d * .648, load='LoadLow')
     return g.build()
 
 

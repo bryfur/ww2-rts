@@ -67,6 +67,7 @@ ready on 1 September; outline: later).
   of an old one is named in `unit_changes.tsv` with `into`: a program that reads only `units_later.tsv` counts both.
 - **Changes** are history for units that history left whole. Losses in battle are not in the file, but for the 51st Highland Division, whose name
   passed to another. The Baltic armies end there in 1940, because they were made part of the Red Army after the annexation.
+- **How to use the three days in a war that went another way**: `dated_units.md`, what in them is fact, what a plan, and what to ignore.
 - **The three days** use the ids of `units.tsv` and `units_later.tsv`, with the name and type of the day. Parents may be of another nation
   (the 51st Highland under the French Colonial Corps). check.py wants every division of the armies concerned in the file.
 

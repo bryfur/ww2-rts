@@ -9,7 +9,8 @@ sov_sd90	90th Rifle Division	division	line	1		Lembolovo	60.314	30.277	330	12	att
 sov_sd142	142nd Rifle Division with 35th Tank Brigade	division	line	1		Vaskelovo	60.396	30.354	340	15	attack	Rautu	60.551	30.214	none	wwar,niehorster,ours	medium	7	
 sov_sd49	49th Rifle Division	division	line	1		Nikulyasy	60.442	30.764	330	15	attack	Taipale	60.627	30.512	none	wwar,enwiki,ours	high	8	At the river Taipale on 6 December, tries to cross at three places
 sov_tb1	1st and 13th Tank Brigades, 15th Rifle Brigade	group	tanks	1		Vaskelovo	60.396	30.354	330		reserve	Kiviniemi	60.681	30.007	none	wwar,niehorster,ours	medium	19	10th Tank Corps, for the bridge at Kiviniemi
-fin_gu	Cavalry regiments, 3rd and 7th Separate and 1st Jäger Battalions	group	line			Uusikirkko	60.321	29.257	120	30	screen	the coast road and the railway			field	wwar,niehorster	high	11	Delays the advance to 6 December; Rajajoki to the main line
+fin_kv	Uusimaa and Häme Cavalry Regiments	group	scouts			Uusikirkko	60.321	29.257	130		screen	the railway to Viipuri			field	wwar,ours	medium	9	Part of the group at Uusikirkko; its strength is counted here and not in the group's
+fin_gu	3rd and 7th Separate and 1st Jäger Battalions	group	line			Uusikirkko	60.321	29.257	120	30	screen	the coast road and the railway			field	wwar,niehorster	high	11	Delays the advance to 6 December; Rajajoki to the main line
 fin_gm	1st and 4th Separate and 3rd Jäger Battalions	group	line			Kivennapa	60.359	29.742	130	20	screen	the road to Viipuri			field	wwar,niehorster	high	10	Its staff at Muolaa; the forward place is ours
 fin_gl	2nd and 5th Separate and 2nd Jäger Battalions	group	line			Lipola	60.485	30.018	140	16	screen	Lipola	60.485	30.018	field	wwar,niehorster	high	13	
 fin_gr	3rd Brigade, 6th Separate and 4th Jäger Battalions, Detachment Metsäpirtti	group	line			Rautu	60.551	30.214	140	30	screen	Rautu and Metsäpirtti	60.551	30.214	field	wwar,niehorster	high	1	

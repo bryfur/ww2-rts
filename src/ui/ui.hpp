@@ -170,6 +170,9 @@ private:
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
     enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
+    uint64_t foesHad_ = 0;                                     // against whom his war was, by country; warFrom_: since which hour
+    int warFrom_ = -1;
+    void toStarts(app::Game&);                                  // the front page, from inside a war
     bool overShown_ = false, over_all_ = false;                // his own war is at an end, by his fall or his enemies'; over_all_: that is what the end sheet speaks of
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};

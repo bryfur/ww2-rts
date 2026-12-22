@@ -253,6 +253,7 @@ public:
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
+    bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
     bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.

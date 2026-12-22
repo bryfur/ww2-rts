@@ -32,6 +32,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             w >> what;
             if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6));
             if (what == "morning") w >> morningAt_;
+            if (what == "against") w >> foesHad_ >> warFrom_;
             if (what == "poland") { w >> reached_ >> fell_ >> endShown_; if (bool b; w >> b) overShown_ = b; }
             if (what == "west") w >> westFrom_;
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
@@ -42,7 +43,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
 }
 void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << ' ' << overShown_ << "\ndecided";
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << ' ' << overShown_ << "\nagainst " << foesHad_ << ' ' << warFrom_ << "\ndecided";
     for (int i : decided_) o << ' ' << i;
     o << "\n";
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
@@ -66,6 +67,11 @@ bool Ui::autosave(app::Game& g, const std::string& name) {
     return false;
 }
 // Before a war is left behind, for another or for good. If it cannot be saved he is told so once, on the menu; who then asks again means it.
+void Ui::toStarts(app::Game& g) {
+    double x, y;
+    map::project(15, 52.5, x, y);
+    leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_, menu_ = Starts, g.lookAt(x, y, 5.2e6);
+}
 bool Ui::parting(app::Game& g) {
     if (autosave(g, "auto-left") || warned_) return warned_ = false, true;
     warned_ = true, menu_ = Menu, saidSaved_ = refusal_ + ". Whoever goes on now loses this war.", g.paused = true;
@@ -181,11 +187,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     };
     if (saved_.empty() && savesTop_ == 0) saved_ = g.saved(), savesTop_ = 1;                // looked up once, when the page opens
     item("Carry on", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }, kBlue);
-    item("Begin anew", "", [this, &g] {
-        double x, y;
-        map::project(15, 52.5, x, y);
-        leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_, menu_ = Starts, g.lookAt(x, y, 5.2e6);
-    });
+    item("Begin anew", "", [this, &g] { toStarts(g); });
     item("Save", saidSaved_ == "saved" ? saidSaved_ : "", g.folder().empty() ? std::function<void()>{} : [this, &g] {
         std::string error;
         long long name = std::time(nullptr);

@@ -482,3 +482,13 @@ ger36_at	Germany	battalion	Anti-tank battalion, 1936	Panzerabwehrabteilung		memo
 ger36_cav	Germany	regiment	Cavalry regiment, 1936	Kavallerieregiment		memory; ours	low
 ger36_mtb	Germany	battalion	Mountain battalion, 1936	Gebirgsjägerbataillon		memory; ours	low
 ger36_lpb	Germany	battalion	Landespolizei battalion, 1936	Landespolizeiabteilung		memory; ours	low
+sov36_bn	Soviet Union	battalion	Rifle battalion, 1936	Стрелковый батальон		ruwiki; ours	medium
+sov36_rgt_	Soviet Union	regiment	Rifle regiment, 1936	Стрелковый полк		ruwiki; ours	medium
+sov36_rgt_t	Soviet Union	regiment	Rifle regiment of a territorial division, 1936	Стрелковый полк территориальной дивизии		ruwiki; ours	medium
+sov36_ap	Soviet Union	regiment	Artillery regiment, 1936	Артиллерийский полк		ruwiki; ours	medium
+sov36_tb	Soviet Union	battalion	Tank battalion of a rifle division, 1936	Отдельный танковый батальон		ruwiki; ours	medium
+sov36_rec	Soviet Union	battalion	Reconnaissance battalion, 1936	Отдельный разведывательный батальон		ruwiki; ours	medium
+sov36_aa	Soviet Union	battalion	Anti-aircraft battalion, 1936	Отдельный зенитный дивизион		ruwiki; ours	medium
+sov36_mrgt	Soviet Union	regiment	Mountain rifle regiment, 1936	Горнострелковый полк		ours	medium
+sov36_mbr	Soviet Union	brigade	Mechanised brigade, 1936	Механизированная бригада		ruwiki; ours	medium
+sov36_rbr	Soviet Union	brigade	Rifle and machine-gun brigade, 1936	Стрелково-пулемётная бригада		ruwiki; ours	medium

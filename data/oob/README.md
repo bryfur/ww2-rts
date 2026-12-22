@@ -285,6 +285,8 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
     How the tank brigade's companies were mixed of Medium and light tanks is ours. The 72 guns of the anti-aircraft division no longer count as field guns.
   - Germany: the 13th company still has its six light and two medium Minenwerfer by the table of 1 November 1934 (tacnote); infantry guns came in their place from 1935 on, regiment by regiment, and how far that was in January 1936 is not known to us. Nine MG 13 in a rifle company: min37. Twelve MG 08 in a machine-gun company, no mortars and no
     50 mm mortar yet: from memory. Four companies of 17 Panzer I in a battalion are ours, chosen to come near the 290 tanks of the type. The army's own charts of 1935 and October 1936 are on wwii.germandocsinrussia.org (nodes 825 and 912); that site forbids programs to fetch its pictures, so somebody has to look at them by hand.
+  - Soviet Union: the rifle division is the establishment 04/620 of 31 December 1935, one day before the start, as ruwiki prints it: 13,060 men, regiments of 2,485, 44 guns beside the 18 of the regiments. Peace-time divisions held a fraction of it. Left out: its 84 tankettes, its 18 mortars of 82 mm and its twelve 37 mm anti-aircraft guns, which by our
+    memory had not reached the troops (76 mm guns stand for the last). Mixed and territorial divisions get no tank battalion and no reconnaissance battalion: ours. Mechanised corps and brigades: numbers of tanks by the establishment, companies ours. Mountain division: ours.
 
 Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
 

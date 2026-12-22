@@ -2963,3 +2963,102 @@ ger36_mtb	company	German mountain machine-gun company, 1936	1			memory; ours	low
 ger36_lpb	support	ger_bn_staff	1			memory; ours	low
 ger36_lpb	company	German Landespolizei company, 1936	3			memory; ours	low
 ger36_lpb	company	German Landespolizei machine-gun company, 1936	1			memory; ours	low
+Soviet rifle division, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_rgt_	3			ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_tb	1	tank battalion		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov_eng	1	engineers		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_rec	1	reconnaissance		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_aa	1	anti-aircraft		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_sup	1	services		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_med	1	services		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_oth	1	services		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov36_rgt_	3			ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov_eng	1	engineers		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	company	Soviet scout squadron	1	reconnaissance		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov36_aa	1	anti-aircraft		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_sup	1	services		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_med	1	services		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_oth	1	services		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov36_rgt_t	3			ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	company	Soviet anti-tank battery, 1936	1	division		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov_eng	1	engineers		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	company	Soviet scout squadron	1	reconnaissance		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov36_aa	1	anti-aircraft		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_sup	1	services		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_med	1	services		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_oth	1	services		ruwiki; ours	medium
+Soviet mountain division, 1936	support	sov_div	1	staff		ours	medium
+Soviet mountain division, 1936	formation	sov36_mrgt	3			ours	medium
+Soviet mountain division, 1936	support	sov_ar	1	artillery		ours	medium
+Soviet mountain division, 1936	company	Soviet mountain gun battery	6	artillery		ours	medium
+Soviet mountain division, 1936	company	122 mm howitzer battery	3	artillery		ours	medium
+Soviet mountain division, 1936	company	Soviet engineer company	1	engineers		ours	medium
+Soviet mountain division, 1936	company	Soviet scout squadron	1	reconnaissance		ours	medium
+Soviet mountain division, 1936	support	sov_med	1	services		ours	medium
+Soviet cavalry division, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet cavalry division, 1936	formation	sov_crgt	4	cavalry regiments		ruwiki; ours	medium
+Soviet cavalry division, 1936	formation	sov_ctk	1	tank regiment		ruwiki; ours	medium
+Soviet cavalry division, 1936	company	Soviet armoured car company, 1936	1	reconnaissance		ruwiki; ours	medium
+Soviet cavalry division, 1936	formation	sov_kad	1	horse artillery		ruwiki; ours	medium
+Soviet cavalry division, 1936	company	Soviet anti-tank battery, 1936	1	division		ruwiki; ours	medium
+Soviet cavalry division, 1936	support	sov_csup	1	services		ruwiki; ours	medium
+Soviet mechanised corps, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet mechanised corps, 1936	formation	sov36_mbr	2			ruwiki; ours	medium
+Soviet mechanised corps, 1936	formation	sov36_rbr	1			ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	BT tank company	4	tank battalions		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	Soviet flame tank company	1	tank battalions		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	T-37 amphibious company	2	reconnaissance		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	Soviet engineer company, motorised	2	engineers		ruwiki; ours	medium
+Soviet mechanised corps, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet mechanised corps, 1936	support	sov_tsup	1	services		ruwiki; ours	medium
+Soviet mechanised brigade, 1936	formation	sov36_mbr	1			ruwiki; ours	medium
+Soviet mechanised brigade, 1936	support	sov_tsup	1	services		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	support	sov_tbde	1	brigade		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	T-28 tank company	5	tank battalions		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	BT tank company	1	reconnaissance		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	T-26 tank company	1	tank battalions		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	support	sov_tbn	2	tank battalions		ruwiki; ours	medium
+sov36_bn	support	sov36_bn_	1			ruwiki; ours	medium
+sov36_bn	company	Soviet rifle company, 1936	3			ruwiki; ours	medium
+sov36_bn	company	Soviet machine-gun company, 1936	1			ruwiki; ours	medium
+sov36_rgt_	support	sov36_rgt	1	regiments		ruwiki; ours	medium
+sov36_rgt_	formation	sov36_bn	3	rifle battalions		ruwiki; ours	medium
+sov36_rgt_	company	Soviet regimental gun battery	1	regiments		ruwiki; ours	medium
+sov36_rgt_	company	Soviet anti-tank battery, 1936	1	regiments		ruwiki; ours	medium
+sov36_rgt_t	support	sov36_rgt	1	regiments		ruwiki; ours	medium
+sov36_rgt_t	formation	sov36_bn	3	rifle battalions		ruwiki; ours	medium
+sov36_rgt_t	company	Soviet regimental gun battery	1	regiments		ruwiki; ours	medium
+sov36_ap	support	sov_ar	1			ruwiki; ours	medium
+sov36_ap	support	sov_ab	4			ruwiki; ours	medium
+sov36_ap	company	76 mm field battery	5			ruwiki; ours	medium
+sov36_ap	company	122 mm howitzer battery	3			ruwiki; ours	medium
+sov36_ap	company	152 mm howitzer battery	3			ruwiki; ours	medium
+sov36_ap	support	sov36_amm	1			ruwiki; ours	medium
+sov36_tb	support	sov_sbn	1			ruwiki; ours	medium
+sov36_tb	company	T-26 tank company	3			ruwiki; ours	medium
+sov36_rec	support	sov_sbn	1			ruwiki; ours	medium
+sov36_rec	company	Soviet scout squadron	1			ruwiki; ours	medium
+sov36_rec	company	Soviet armoured car company, 1936	1			ruwiki; ours	medium
+sov36_rec	company	T-37 amphibious company	1			ruwiki; ours	medium
+sov36_aa	support	sov_sbn	1			ruwiki; ours	medium
+sov36_aa	company	Soviet anti-aircraft battery	3			ruwiki; ours	medium
+sov36_mrgt	support	sov36_rgt	1	regiments		ours	medium
+sov36_mrgt	company	Soviet mountain rifle company, 1936	9	mountain battalions		ours	medium
+sov36_mrgt	company	Soviet machine-gun company, 1936	3	mountain battalions		ours	medium
+sov36_mrgt	support	sov36_bn_	3	mountain battalions		ours	medium
+sov36_mbr	support	sov_tbde	1	brigade		ruwiki; ours	medium
+sov36_mbr	formation	sov_tbn_bt	3	tank battalions		ruwiki; ours	medium
+sov36_mbr	company	Soviet flame tank company	2	tank battalions		ruwiki; ours	medium
+sov36_mbr	company	T-37 amphibious company	1	reconnaissance		ruwiki; ours	medium
+sov36_mbr	company	Soviet motorised rifle company	3	motor rifle battalion		ruwiki; ours	medium
+sov36_rbr	support	sov_tbde	1	motor rifle battalions		ruwiki; ours	medium
+sov36_rbr	formation	sov_mbn	3	motor rifle battalions		ruwiki; ours	medium
+sov36_rbr	company	76 mm field battery, motorised	5	artillery		ruwiki; ours	medium

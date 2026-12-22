@@ -482,3 +482,8 @@ German mountain machine-gun company, 1936	Germany	proposed	MachineGun	160	rifles
 German Landespolizei company, 1936	Germany	proposed	Rifle	150	rifles:125,light machine guns:6		ours	165	4	2	2	k98k:150 mg13:6	Hundertschaft der Landespolizei	ours	75	50	
 German Landespolizei machine-gun company, 1936	Germany	proposed	MachineGun	120	rifles:75,heavy machine guns:6		ours	140	30	2	2	k98k:115 mg08:6	Maschinengewehr-Hundertschaft	ours	75	40	
 German 105 mm battery, 1936	Germany	proposed	Artillery	140	105 mm howitzers:4,light machine guns:2		memory; ours	160	115	1	2	k98k:130 mg13:2 lefh16:4	Batterie leichter Feldhaubitzen	memory; ours	130	20	
+Soviet rifle company, 1936	Soviet Union	proposed	Rifle	142	rifles:115,light machine guns:12,heavy machine guns:2		ruwiki; ours	150	4	0	0	m9130:130 dp27:12 maxim:2	Стрелковая рота	ruwiki; ours	75	50	
+Soviet machine-gun company, 1936	Soviet Union	proposed	MachineGun	112	rifles:40,heavy machine guns:12		ruwiki; ours	120	36	0	0	m9130:95 maxim:12	Пулемётная рота	ruwiki; ours	75	40	
+Soviet anti-tank battery, 1936	Soviet Union	proposed	AntiTank	54	rifles:24,45 mm anti-tank guns:6		ruwiki; ours	60	42	2	0	m9130:50 k19:6	Батарея 45-мм пушек	ruwiki; ours	75	30	
+Soviet mountain rifle company, 1936	Soviet Union	proposed	Rifle	145	rifles:115,light machine guns:9,heavy machine guns:2		ours	165	45	0	0	m9130:140 dp27:9 maxim:2	Горнострелковая рота	ours	75	50	
+Soviet armoured car company, 1936	Soviet Union	proposed	ArmouredCar	70		BA-10:12	ruwiki; ours	90	0	8	3	m9130:40 ba3:12	Автоброневая рота	ruwiki; ours	450	150	

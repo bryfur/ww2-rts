@@ -31,7 +31,7 @@ private:
     struct Seen {
         const app::Vessel* o; const Look* k; const Ship* ship;
         Vec3 at; float c, s, far;                               // from the eye; her heading's cosine and sine; metres to her
-        float size, sink, trim, list, roll;                     // radians: bow up, to port
+        float speed, size, sink, trim, list, roll;                     // radians: bow up, to port
         double lag[kSteps][2]; float back[kSteps];              // the way she came, metres from the eye
         float aim = 0, pitch = 0, ready = 0, kick = 0;          // her guns: bearing from the bow, height, 1 when they are laid
         uint32_t hash;

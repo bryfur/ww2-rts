@@ -122,7 +122,7 @@ void Hulls::water(const Seen& q) {
     if (q.far > 45000) return;
     const Look& k = *q.k;
     Hull h{};
-    h.at = {q.at.x, q.at.y, float(-m_.ez)}, h.heading = q.o->heading, h.length = k.length * q.size, h.half = k.half * q.size, h.speed = q.o->speed;
+    h.at = {q.at.x, q.at.y, float(-m_.ez)}, h.heading = q.o->heading, h.length = k.length * q.size, h.half = k.half * q.size, h.speed = q.speed;
     h.seed = chance(q.hash), h.side = k.side * q.size, h.house = k.high * 0.35f * q.size, h.foam = 1, h.sunk = q.o->sunk;
     for (int i = 0; i < 12; ++i) h.line[i] = k.line[i] * q.size * (1 - 0.6f * q.o->sunk);
     hulls_.push_back(h);
@@ -138,7 +138,7 @@ void Hulls::water(const Seen& q) {
 // older they are the fewer: every second one is left out when it has twice the age.
 void Hulls::smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash) {
     if (thick < 0.01f) return;
-    const float vx = q.c * q.o->speed - wind_[0], vy = q.s * q.o->speed - wind_[1], rel = std::max(1.5f, std::hypot(vx, vy)), every = std::max(0.25f, radius * 0.75f / rel), young = every * 10;
+    const float vx = q.c * q.speed - wind_[0], vy = q.s * q.speed - wind_[1], rel = std::max(1.5f, std::hypot(vx, vy)), every = std::max(0.25f, radius * 0.75f / rel), young = every * 10;
     const float x0 = from.x * q.size, y0 = from.y * q.size, z0 = q.of(from).z;
     for (int o = 0; o < 8; ++o) {
         const float a0 = o ? young * float(1 << (o - 1)) : 0, a1 = young * float(1 << o);
@@ -151,7 +151,7 @@ void Hulls::smoke(const Seen& q, Vec3 from, float radius, float dark, float thic
             const float u = age / life, goes = (i & 1) ? 1 - ramp(a0 + (a1 - a0) * 0.6f, a1, age) : 1;      // the next age has no place for it
             const uint32_t h = hashOf(hash, uint32_t(i << o), 5);
             float x, y;
-            q.was(double(age * q.o->speed), x, y);
+            q.was(double(age * q.speed), x, y);
             const float grow = std::sqrt(age), wob = radius * 0.35f * grow, lift = 11 * (1 - std::exp(-age / 7)) + 0.35f * age;
             const float r = (radius * (0.9f + 0.85f * grow) + 0.10f * age) * (1 + 0.35f * u * float(o > 2));
             const Vec3 e{x + q.c * x0 - q.s * y0 + wind_[0] * age * 0.92f + (chance(h) - 0.5f) * wob, y + q.s * x0 + q.c * y0 + wind_[1] * age * 0.92f + (chance(hashOf(h, 1)) - 0.5f) * wob, z0 + (lift + (chance(hashOf(h, 2)) - 0.4f) * 0.25f * wob) * q.size};
@@ -166,11 +166,11 @@ void Hulls::funnels(const Seen& q) {
     if (q.far > 26000 || q.o->sunk > 0.5f || q.k->funnels.empty()) return;
     const Kind kind = q.ship->kind;
     const bool coal = kind == Kind::Merchant || kind == Kind::Auxiliary || kind == Kind::CoastShip || kind == Kind::Minesweeper || kind == Kind::Escort || (kind == Kind::Battleship && q.ship->tons < 16000);
-    const float full = std::clamp(q.o->speed / 14, 0.0f, 1.0f), wants = 0.35f + 0.65f * full * full;
-    const float thick = q.o->speed > 0.5f ? (coal ? 0.42f : 0.17f) * wants : q.ready > 0 ? (coal ? 0.26f : 0.10f) : coal ? 0.13f : 0.03f;
+    const float full = std::clamp(q.speed / 14, 0.0f, 1.0f), wants = 0.35f + 0.65f * full * full;
+    const float thick = q.speed > 0.5f ? (coal ? 0.42f : 0.17f) * wants : q.ready > 0 ? (coal ? 0.26f : 0.10f) : coal ? 0.13f : 0.03f;
     const float radius = std::clamp(q.k->length * 0.0145f, 0.4f, 2.6f);
     for (size_t i = 0; i < std::min<size_t>(q.k->funnels.size(), 4); ++i)
-        smoke(q, q.k->funnels[i], radius * q.size, coal ? 0.20f : 0.42f, thick * (i % 2 ? 0.7f : 1.0f) * (1 - q.o->sunk), q.o->speed > 0.5f ? (coal ? 85.0f : 45.0f) : (coal ? 40.0f : 18.0f), hashOf(q.hash, uint32_t(i), 3));
+        smoke(q, q.k->funnels[i], radius * q.size, coal ? 0.20f : 0.42f, thick * (i % 2 ? 0.7f : 1.0f) * (1 - q.o->sunk), q.speed > 0.5f ? (coal ? 85.0f : 45.0f) : (coal ? 40.0f : 18.0f), hashOf(q.hash, uint32_t(i), 3));
 }
 
 // Where she burns, from the blows of the hour.
@@ -270,7 +270,7 @@ void Hulls::broadside(app::Game& g, const Salvo& s, int number, float age) {
             const float out = (8 + 11 * float(c)) * size * (1 - std::exp(-a * 2.6f)), r = (3.2f + 1.2f * float(c) + 13 * std::sqrt(u)) * size, wob = 7 * size * u;
             const Vec3 e{o.at.x + o.x * out + wind_[0] * a + (chance(hashOf(w, 1)) - 0.5f) * wob, o.at.y + o.y * out + wind_[1] * a + (chance(hashOf(w, 2)) - 0.5f) * wob, o.at.z + o.z * out + 0.5f * a + (chance(hashOf(w, 3)) - 0.3f) * wob};
             const float tone = 0.50f + 0.12f * u + 0.06f * chance(hashOf(w, 4));
-            fire_.puff(e, r, tone * 1.10f, tone, tone * 0.82f, 0.62f * (1 - u) * (1 - 0.5f * u) * ramp(0, 0.05f, a), w, a < 0.5f ? 0.6f * (1 - a * 2) : 0);
+            fire_.puff(e, r, tone * 1.05f, tone * 0.98f, tone * 0.86f, 0.62f * (1 - u) * (1 - 0.5f * u) * ramp(0, 0.05f, a), w, a < 0.5f ? 0.6f * (1 - a * 2) : 0);
         }
     }
 }
@@ -287,7 +287,7 @@ void Hulls::falls(app::View& v, app::Game& g, const Salvo& s, int number, float 
     dx /= d, dy /= d;
     const float cal = float(s.calibre);
     const bool bomb = s.what == Salvo::Bomb, charge = s.what == Salvo::Charge, torpedo = s.what == Salvo::Torpedo;
-    const float high = charge ? 24.0f : bomb ? 48.0f : torpedo ? 58.0f : std::max(3.0f, 0.205f * cal), wide = charge ? 11.0f : bomb || torpedo ? 12.0f : std::max(0.7f, 0.024f * cal);
+    const float high = charge ? 24.0f : bomb ? 48.0f : torpedo ? 58.0f : std::max(3.0f, 0.205f * cal), wide = charge ? 11.0f : bomb || torpedo ? 12.0f : std::max(0.9f, 0.032f * cal);
     const float heavy = bomb ? 2.4f : torpedo ? 3.2f : 1.15f * std::pow(cal / 105, 0.95f);       // against a 105 mm shell
     const int hits = std::min<int>(s.hits, 4), misses = std::min(torpedo ? 0 : s.shots - s.hits, 12);
     for (int i = 0; i < misses; ++i) {
@@ -359,17 +359,21 @@ void Hulls::update(app::View& v, app::Game& g) {
         if (std::getenv("WW2_SALVOES")) for (const Salvo& s : n.salvoes) printf("salvo %d s %d: %d mm x %d (%d hit) by %s at %d, flight %.1f\n", n.hour, s.second, s.calibre, s.shots, s.hits, s.by >= 0 ? n.ships[size_t(s.by)].name.c_str() : "?", s.at, s.flight / 10.0);
         for (size_t i = 0; i < n.salvoes.size(); ++i) if (n.salvoes[i].by >= 0) by_[size_t(n.salvoes[i].by)].push_back(int(i));
     }
+    static const char* const follow = std::getenv("WW2_FOLLOW");       // for pictures: the camera stays with the ship of this name
+    if (follow) for (size_t i = 0; i < n.ships.size(); ++i) if (n.ships[i].name == follow && n.there(int(i))) { const Pose p = n.at(int(i), second_); v.camera.x = p.x, v.camera.y = p.y; if (static int k = 0; ++k % 60 == 0) printf("follow %s: second %.1f, %.1f m/s, %.1f times\n", follow, second_, p.speed, g.speed * 60); break; }
     for (const app::Vessel& o : g.vessels) {
         if (o.model < 0) continue;
         const Ship& ship = n.ships[size_t(o.key)];
         Seen q{};
+        q.speed = o.speed;
+        if (!o.moored && !ship.gone() && q.speed < 0.5f) { const Pose a = n.at(o.key, std::max(0.0, second_ - 1)), b = n.at(o.key, second_ + 1); q.speed = float(std::hypot(b.x - a.x, b.y - a.y) / 2); }     // where two legs of her way meet it says none
         q.o = &o, q.ship = &ship, q.k = &lookOf(v, o.model, ship.look >= 0 ? n.book->models[size_t(ship.look)].name : o.name);
         q.c = std::cos(o.heading), q.s = std::sin(o.heading), q.size = o.size, q.hash = hashOf(uint32_t(o.key), 311);
         q.at = {float(o.x - m_.ex), float(o.y - m_.ey), float(-m_.ez)}, q.far = length(q.at);
         // The sea moves her, small ones more; hardly in a harbour.
         const float sea = (o.moored ? 0.12f : 1.0f) * std::min(blow_, 16.0f) / 16 * std::clamp(70 / q.k->length, 0.25f, 1.6f) * (1 - o.sunk), beat = 6.2832f / std::clamp(4 + q.k->length * 0.05f, 4.0f, 14.0f);
         const auto clock = float(std::fmod(v.time, 3600.0));
-        q.roll = 0.13f * sea * std::sin(clock * beat + q.hash % 7), q.trim = 0.035f * sea * std::sin(clock * beat * 1.27f + q.hash % 5) + 0.006f * std::min(o.speed / 12, 1.3f);
+        q.roll = 0.13f * sea * std::sin(clock * beat + q.hash % 7), q.trim = 0.035f * sea * std::sin(clock * beat * 1.27f + q.hash % 5) + 0.006f * std::min(q.speed / 12, 1.3f);
         q.sink = 0.5f * sea * std::sin(clock * beat * 0.83f + q.hash % 11), q.list = o.list;
         int model = o.model;
         if (o.sunk > 0) {                                       // in deep water she goes down by one end; in a harbour until she sits on the bottom
@@ -378,11 +382,11 @@ void Hulls::update(app::View& v, app::Game& g) {
             else q.sink = -(q.k->high + 12) * u * u * (0.35f + 0.65f * u) - 1.5f * u, q.trim += end * 0.55f * ramp(0.25f, 1, u), q.list *= 1 - 0.4f * ramp(0.5f, 1, u);
         }
         q.at.z += q.sink * q.size;
-        const float half = q.k->length * q.size / 2, wake = std::clamp(o.speed * 170, half * 1.2f, 2600.0f);
+        const float half = q.k->length * q.size / 2, wake = std::clamp(q.speed * 170, half * 1.2f, 2600.0f);
         for (int i = 0; i < kSteps; ++i) {
             const float back = i < 9 ? -half - 14 + (2 * half + 14) * float(i) / 8 : half + wake * std::pow(float(i - 8) / float(kSteps - 9), 1.7f);
             q.back[i] = back;
-            if (i < 9 || o.speed < 0.5f) q.lag[i][0] = double(q.at.x - q.c * back), q.lag[i][1] = double(q.at.y - q.s * back);
+            if (i < 9 || q.speed < 0.5f) q.lag[i][0] = double(q.at.x - q.c * back), q.lag[i][1] = double(q.at.y - q.s * back);
             else {
                 const Pose p = n.astern(o.key, second_, double(back));
                 const double in = double(ramp(half, half * 2.2f, back));        // she herself is stiff, where her way bends
@@ -396,7 +400,7 @@ void Hulls::update(app::View& v, app::Game& g) {
         i.up = snorm(-q.s * port - q.c * bow) | snorm(q.c * port - q.s * bow) << 16;
         i.burnt = uint8_t(std::clamp(o.harm * 1.5f - 0.5f, 0.0f, 1.0f) * 255);
         i.aim = int16_t(q.aim / kPi_ * 32767), i.pitch = int16_t(q.pitch / kPi_ * 32767), i.stow = uint8_t((1 - q.ready) * 255 + 0.5f), i.recoil = uint8_t(q.kick * 255);
-        i.roll = float(std::fmod(now_ * std::min(o.speed, 12.0f) * 1.2, 6.2831853)), i.model = uint32_t(model);
+        i.roll = float(std::fmod(now_ * std::min(q.speed, 12.0f) * 1.2, 6.2831853)), i.model = uint32_t(model);
         v.models.add(i, q.far / std::clamp(q.k->length / 32, 1.0f, 5.0f));      // levels of detail are made for things as large as a lorry
         seen_.push_back(q);
     }

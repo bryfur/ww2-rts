@@ -57,7 +57,7 @@ def job(module, names, what):
     stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(module).build(names.split(',') if names != 'all' else None)
     for c in M.values():
         for o in c.all_objects: o.hide_render = True
-    if 'parade' in what: g = what.split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
+    if 'parade' in what: g = what.split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]), level=int(g[6]) if len(g) > 6 else 0)
     for c in M.values():
         if 'views' in what: views(c)
         if 'levels' in what: levels(c)

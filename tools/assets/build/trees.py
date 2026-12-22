@@ -72,6 +72,27 @@ TREES = {
  'Cypress_2': lambda: Column(72, 'cypress', 10.0, .4, 1.9, .13, fat=.36, card=.9, limb=.05, count=(460, 140, 36), droop=-.7, face=.1, top='top1'),
  'Olive_1': lambda: Crown(81, 'olive', 5.4, 1.5, 5.6, .22, 1.4, n=7, flat=.85, egg=.45, N=420, count=(420, 130, 30), wild=.8, limb=.03, card=1.0),
  'Olive_2': lambda: Crown(82, 'olive', 4.6, 1.2, 4.6, .24, 1.1, n=6, flat=.85, egg=.45, N=340, count=(330, 110, 28), wild=1.2, limb=.03, card=.95, lean=(.4, .1), top='top1'),
+ # more forms: forked, crowded to one side, spreading, broken by age; they keep their outline at a kilometre
+ 'Oak_field_4': lambda: Crown(211, 'oak', 13.6, 2.4, 13.5, .38, 2.8, lum=ragged(13.6, 3.0, 13.5, 10), N=820, count=(760, 230, 50), **O),
+ 'Oak_field_5': lambda: Crown(212, 'oak', 11.2, 2.2, 15.0, .36, 2.4, lum=umbrella(11.2, 3.0, 15.0, 11), N=880, count=(860, 240, 52), **O),
+ 'Oak_wood_4': lambda: Crown(213, 'oak', 15.4, 5.0, 8.6, .22, 5.0, lum=forked(15.4, 5.6, 9.0), N=720, count=(700, 200, 48), top='top1', **W),
+ 'Oak_wood_5': lambda: Crown(214, 'oak', 14.2, 5.6, 8.4, .20, 5.8, lum=onesided(14.2, 5.6, 8.4), N=640, count=(600, 180, 44), top='top1', **W),
+ 'Beech_wood_3': lambda: Crown(215, 'beech', 16.4, 6.4, 9.6, .23, 6.6, lum=forked(16.4, 6.8, 9.8), N=740, count=(720, 200, 48), top='top1', up=.4, **W),
+ 'Beech_field_2': lambda: Crown(216, 'beech', 13.8, 2.0, 13.4, .36, 2.2, lum=onesided(13.8, 2.4, 13.4, 9, 1.0, .14), N=860, count=(840, 240, 52), up=.25, **O),
+ 'Lime_field_2': lambda: Crown(217, 'lime', 14.2, 2.4, 10.4, .32, 2.6, lum=forked(14.2, 2.8, 10.8, 7), N=840, count=(820, 230, 50), up=.35, **O),
+ 'Birch_wood_3': lambda: Crown(218, 'birch', 14.6, 4.6, 5.6, .12, 5.4, lum=forked(14.6, 5.2, 6.0, 5, .5, 1.3), N=460, count=(460, 150, 40), top='top1', **B),
+ 'Birch_field_3': lambda: Crown(219, 'birch', 12.6, 2.2, 7.2, .15, 3.0, lum=forked(12.6, 2.4, 7.6, 6, .5, 1.2), N=600, count=(580, 180, 42), **B),
+ 'Alder_wood_3': lambda: Crown(220, 'alder', 11.6, 2.4, 6.6, .13, 2.2, lum=forked(11.6, 2.8, 7.0, 5), N=520, count=(500, 160, 42), top='top1', up=.3, **W),
+ 'Pine_wood_4': lambda: Crown(221, 'pine', 16.6, 8.6, 6.2, .18, 9.0, lum=forked(16.6, 9.6, 6.6, 4, .5, .8), N=440, up=.2, count=(420, 130, 40), **P),
+ 'Pine_wood_5': lambda: Crown(222, 'pine', 15.4, 9.0, 6.0, .16, 10.4, lum=onesided(15.4, 9.6, 6.2, 6, .7, .34), N=380, up=.15, lean=(.6, .1), count=(360, 110, 34), **P),
+ 'Pine_wood_6': lambda: Crown(223, 'pine', 16.8, 7.0, 6.4, .19, 12.0, lum=ragged(16.8, 7.4, 7.0, 7), N=400, up=.15, count=(360, 120, 36), **P),
+ 'Pine_field_3': lambda: Crown(224, 'pine', 11.8, 4.2, 10.4, .26, 5.0, lum=umbrella(11.8, 5.4, 10.4, 9, .30), N=560, up=.2, lean=(.7, -.4), count=(560, 180, 44), top='top1', **{**P, 'card': 1.35}),
+ 'Spruce_wood_3': lambda: Spire(225, 'spruce', 13.2, 3.4, 6.2, .19, sag=.55, gap=.95, card=1.25, count=(560, 180, 48), limb=.03),
+ # the forest floor and the edge of the field: cheap, to be scattered
+ 'Fern_1': lambda: litter(301, [('reed', 'top', 1, 1)], 2.6, 2.2, 1.05, 24, 10), 'Fern_2': lambda: litter(302, [('reed', 'top', 1, 1)], 3.6, 2.6, .85, 28, 11), 'Fern_3': lambda: litter(303, [('reed', 'top', .7, 1), ('reed', 'top1', .3, .8)], 3.0, 3.0, 1.0, 28, 11),
+ 'Bramble_1': lambda: litter(311, [('reed', 'top1', 1, .85)], 2.6, 2.0, 1.2, 24, 10, .9), 'Bramble_2': lambda: litter(312, [('reed', 'top1', .8, .7), ('reed', 'dead', .2, .9)], 3.8, 2.6, 1.1, 28, 11, .9),
+ 'Edge_grass_1': lambda: litter(321, [('reed', 'dead', 1, 1.1)], 3.2, 2.0, .75, 26, 11, .35), 'Edge_grass_2': lambda: litter(322, [('reed', 'dead', .75, 1.2), ('reed', 'top1', .25, .8)], 4.4, 2.2, .85, 28, 12, .4), 'Edge_grass_3': lambda: litter(323, [('reed', 'dead', .8, .9), ('reed', 'top', .2, 1)], 2.4, 2.4, .7, 22, 9, .4),
+ 'Deadwood_1': lambda: deadwood(331, 'pine', 5.6, .13, 2), 'Deadwood_2': lambda: deadwood(332, 'oak', 4.2, .17, 2), 'Deadwood_3': lambda: deadwood(333, 'birch', 6.2, .09, 1),
  # low growth
  'Bush_1': lambda: shrub(91, 2.3, 3.4), 'Hedge_1': lambda: row(95, 5.0, 1.7, 1.2, (330, 110, 28)),
  'Bush_2': lambda: shrub(92, 1.7, 2.6, 4, (160, 60, 18)), 'Bush_3': lambda: shrub(93, 3.2, 3.8, 6, (300, 100, 26)),
@@ -89,6 +110,6 @@ TREES = {
 }
 def make(f): c = f(); return c.levels() if isinstance(c, Crown) else c
 def build(only=None): return {n: model(n, make(f), 'trees', 'trees') for n, f in TREES.items() if not only or n in only}
-STEM = {'Umbrella': 'pine', 'Bush': 'thorn', 'Hedge': 'thorn', 'Cherry': 'apple', 'Thicket': ''}
+STEM = {'Umbrella': 'pine', 'Bush': 'thorn', 'Hedge': 'thorn', 'Cherry': 'apple', 'Thicket': '', 'Fern': '', 'Bramble': '', 'Edge': '', 'Deadwood': ''}
 def of(kind): return [n for n in TREES if STEM.get(n.split('_')[0], n.split('_')[0].lower()) == kind and not any(q in n for q in ('torn', 'felled'))]
 if __name__ == '__main__': start(); export('trees', build().values(), 'tree', 'trees')

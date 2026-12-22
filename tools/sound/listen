@@ -16,7 +16,7 @@ C = [  # file, title, when and where, what one hears, what is unsure
  ("village", "Night", "1 September, 22:40, a small town", "Crickets, a dog, an owl now and then.", "Are the crickets too loud or too shrill?"),
  ("dawn", "Dawn", "1 September, 4:59, fields near Mokra", "The first birds, crickets, wind. The quietest of all clips.", "Are the birds birds?"),
 ]
-NEW = {"guns": "New at 7:30: the ship as she is in the game now"}
+NEW = {"guns": "New at 7:12: the ship as she is in the game now"}
 def part(n, c):
     f, title, where, hears, unsure = c
     if not os.path.exists(f"clip_{f}.wav"): return ""

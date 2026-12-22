@@ -49,6 +49,7 @@ float known(const Stage& s, sim::Side player, int company);
 constexpr float kSkyReach = 14000;
 
 class Figures {
+    friend class Trains;
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);

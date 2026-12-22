@@ -90,6 +90,10 @@ struct Fort {
     std::vector<double> xy;             // map metres
 };
 
+// The works of such a line one by one: as many as there were, but each one's place is made up, always the same.
+struct Pillbox { double x, y; float turn, scale; uint8_t seed; };
+std::vector<Pillbox> pillboxes(const Fort& f);
+
 // How people build, by region (data/map/regions.tsv). `stems` are the names under which its models go, best first: a
 // cottage of this region is Cottage_<stem>_1, _2, ...; the next stem is taken where the first has none.
 struct Region {

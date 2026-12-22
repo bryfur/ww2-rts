@@ -137,6 +137,7 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
+    terrain_.patient = game_.patient;
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
     terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt), part();

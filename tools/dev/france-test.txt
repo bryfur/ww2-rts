@@ -21,7 +21,10 @@ until 60:00
 expect war held: We declare war on Germany
 key 4
 key space
-until 760:00
+until 760:00 later
+wait 0.3
+# The question of the quarter (skilled hands for the works) lies there by now.
+try @decide:later
 wait 0.3
 key e
 wait 0.8

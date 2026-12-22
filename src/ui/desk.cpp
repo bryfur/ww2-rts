@@ -497,9 +497,16 @@ void Ui::decisions(app::Game& g) {
     // What is open
     if (g.front) for (auto& d : c.decisions()) if (!d.taken && !d.refused && d.hour - c.hour <= 14 * 24 && !answered(d.turn)) {        // a scripted game goes as history went
         const auto l = sameDay(c, g.nation, d.turn);
-        if (!l.empty() && l[0] == d.turn) put(attackPaper(g, l));
+        if (l.empty() || l[0] != d.turn) continue;
+        app::Paper q = attackPaper(g, l);
+        if (!decides()) {                                       // it is told, and the army has its orders
+            for (int i : l) c.decide(i, true), decided_.push_back(i);
+            q.id = say("decided:%d", d.turn), q.kind = app::Paper::Notice, q.answers.clear(), q.due = std::max(d.hour, c.hour + 24), q.text += "\nThe Chancellery has decided it. The army attacks on " + dateOf(d.hour / 24) + ".";
+            g.report("decided: " + q.title);
+        }
+        put(std::move(q));
     }
-    if (g.front && endShown_ && !end_ && !answered(kWestDecided) && !westward(c, g.nation).empty()) put(westPaper(g));
+    if (g.front && decides() && endShown_ && !end_ && !answered(kWestDecided) && !westward(c, g.nation).empty()) put(westPaper(g));
     std::erase_if(g.papers, [&](auto& q) {                      // too late: what was not ordered does not happen, and the army rests
         if (q.id.starts_with("turn:")) { const int i = std::atoi(q.id.c_str() + 5); return size_t(i) >= c.timeline.size() || c.timeline[size_t(i)].done || c.timeline[size_t(i)].choice != 0; }
         if (q.kind != app::Paper::Question && c.hour >= q.due) return true;
@@ -663,7 +670,7 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     p.t.box(x, y0 + 56 * s, e, y0 + 56 * s + l, alpha(kInk, 0.7f));
     float y = y0 + 84 * s;
     for (auto& q : body) p.type(x, y, q, 14), y += 18 * s;
-    button(p, {x, y0 + h - 50 * s, x + 150 * s, y0 + h - 24 * s}, "Declare war", 0, false, [this, &g] {
+    button(p, {x, y0 + h - 50 * s, x + 150 * s, y0 + h - 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this, &g] {
         const Answer a = g.war->declare(g.nation, uint8_t(attack_));
         g.report("declare " + g.war->nations[size_t(attack_)].name + ": " + campaign::words(a));
         if (a != Answer::Yes) refusal_ = capital(campaign::words(a)), refusedAt_ = -1;

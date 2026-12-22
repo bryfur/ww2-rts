@@ -298,7 +298,7 @@ private:
     double heardTo_ = 0;
 
     // Which models stand for a broken thing: as it was, and what it can become. -1: there is none.
-    struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
+    struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1, ruinFit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
     std::vector<Look> looks_;
     std::unordered_map<std::string, std::vector<int>> kin_;     // models by name: a pack is long
     Look find(View& v, const Broken& b) {
@@ -327,7 +327,12 @@ private:
         }
         l.holed = any(stem + "_Holed"), l.half = any(stem + "_Half"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
         if (l.ruin < 0) l.ruin = any(std::string(info.name) + "_Polish_Ruin");
-        if (l.ruin < 0 && info.foot.x > 9) l.ruin = any("TownHouse_Polish_Ruin");
+        if (l.ruin < 0) {                                       // nobody has made one yet: another's, as long as this house was. Of timber on the farms, of brick in towns
+            const auto k = map::kindOf(b.thing);
+            const bool farm = k == map::Barn || k == map::Stable || k == map::Shed || k == map::PostMill;
+            if (farm || info.foot.x > 9) l.ruin = any(farm ? "Cottage_Polish_Ruin" : "TownHouse_Polish_Ruin");
+            if (l.ruin >= 0) { const auto &w = p.models[size_t(l.whole)], &m = p.models[size_t(l.ruin)]; l.ruinFit = std::clamp((w.foot[3] - w.foot[0]) / std::max(m.foot[3] - m.foot[0], 1.0f), 0.5f, 2.0f); }
+        }
         return l;
     }
 
@@ -399,7 +404,7 @@ private:
             const float lasts = 1.5f, a = std::min(age / lasts, 1.0f), tall = v.models.pack().models[size_t(l.whole)].foot[5] * o.scale;
             const float black = burnt;
             burnt = std::min(burnt, 0.22f);
-            if (l.ruin >= 0) put(l.ruin, false, 0);
+            if (l.ruin >= 0) { const float was = o.scale; o.scale *= l.ruinFit, put(l.ruin, false, 0), o.scale = was; }
             burnt = black;
             if (a < 1 || l.ruin < 0) { o.at.z -= tall * (l.ruin < 0 ? 0.55f : 0.9f) * a * a; put(l.whole, true, 0.75f + 0.25f * a); }
             return;

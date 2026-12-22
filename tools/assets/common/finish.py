@@ -183,6 +183,7 @@ def texture(arrays, i, base, surf, cut=False):
     """Compress a base and a surface map into the file. Rows from the top, as the graphics card wants them."""
     b8, s8 = [(np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1] for x in (base, surf)]
     if not cut: b8[..., 3] = 255
+    if b8[..., :3].std() < 1 or (cut and (b8[..., 3] > 127).mean() < 0.01): bad('a texture with nothing on it')
     bm, sm = bc7.mips(b8, True, cut), bc7.mips(s8, False)
     for k, (b, s) in enumerate(zip(bm, sm)): arrays[f't{i}_base_{k}'], arrays[f't{i}_surf_{k}'] = bc7.compress(b), bc7.compress(s)
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}

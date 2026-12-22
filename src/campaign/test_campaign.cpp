@@ -226,6 +226,58 @@ int main(int, char** argv) {
             }
         }
     }
+    {   // What he has seen in peace is not whole again when he goes to war with whoever blew it (95).
+        Campaign c = war();
+        int far = -1;                                           // a square of country 2 with nobody of country 3 near
+        for (int q : c.ground->landCells) if (far < 0 && c.owner[size_t(q)] == 2) {
+            bool close = c.friends(3, 2);
+            for (int d = 0; d < 8; ++d) if (const int o = c.ground->step(q, d); o >= 0) { close |= c.friends(3, c.owner[size_t(o)]); for (int i : c.at(o)) close |= c.friends(3, c.units[size_t(i)].nation); }
+            if (!close && c.at(q).empty()) far = q;
+        }
+        auto down = [&](Campaign& w) { Campaign::Bridge b; b.id = 5, b.cell = far, b.nation = 2, b.length = 1000, b.state = Campaign::Bridge::Blown, b.since = w.hour * 60, w.bridges = {b}, w.player = 3; };
+        const auto was2 = c.nations[2].foes, was3 = c.nations[3].foes;
+        c.nations[3].foes = 0, c.nations[2].foes &= ~(1ull << 3);
+        down(c);
+        const size_t had = c.events.size();
+        c.hearOf(c.bridges[0]);
+        const bool seen = c.knows(c.bridges[0], 3), quiet = c.events.size() == had;
+        c.nations[3].foes |= 1ull << 2, c.nations[2].foes |= 1ull << 3;
+        check(far >= 0 && seen && quiet && c.knows(c.bridges[0], 3), "a bridge blown in a war that is not his: no word of it, and it stays down when he goes to war (95)", far);
+        down(c), c.hearOf(c.bridges[0]);
+        check(!c.knows(c.bridges[0], 3), "    but in his own war he hears of it only when somebody is there", 1);
+        // And a battle on that ground begins with what each side knows (94).
+        const std::vector<uint8_t> camp = [&] { std::vector<uint8_t> v(c.nations.size(), 0); v[2] = 1; return v; }();
+        std::vector<sim::Bridge> to(1);
+        to[0].id = 5, c.lend(to, camp);
+        check(to[0].state == sim::Bridge::Blown && to[0].by == sim::Side::Poland && to[0].known == 2, "a battle begins there: his side does not know what the war has not told him (94)", to[0].known);
+        c.bridges[0].told = true, to[0] = {}, to[0].id = 5, c.lend(to, camp);
+        check(to[0].known == 3, "    and knows what it has", to[0].known);
+        c.nations[2].foes = was2, c.nations[3].foes = was3;
+    }
+    {   // He wants his bridge to stand: the war sets no minute for it, not while the battle goes on and not after it, until he lets it go again (92).
+        Campaign c = war();
+        int cell = -1;
+        for (int q : c.ground->landCells) for (int d = 0; d < 8 && cell < 0; ++d) if (const int o = c.ground->step(q, d); o >= 0 && c.owner[size_t(q)] == 2 && c.owner[size_t(o)] == 1) cell = q;
+        Campaign::Bridge b;
+        b.id = 5, b.cell = cell, b.nation = 2, b.length = 50, b.state = Campaign::Bridge::Prepared, b.since = c.start * 60 - 60, b.sure = 1000;
+        c.bridges = {b}, c.player = 2;
+        const std::vector<uint8_t> camp = [&] { std::vector<uint8_t> v(c.nations.size(), 0); v[2] = 1; return v; }();
+        sim::Bridge there;
+        there.id = 5, there.state = sim::Bridge::Prepared, there.by = sim::Side::Poland, there.since = b.since, there.spared = 2;
+        Campaign free = c;
+        c.giveBack({there}, 0, 0, 1, 2, false);
+        std::vector<sim::Bridge> to(1);
+        to[0].id = 5, c.lend(to, camp);
+        const bool lent = to[0].state == sim::Bridge::Prepared && to[0].fuse < 0 && to[0].spared == 2;
+        c.giveBack({there}, 0, 0, 1, 2, true);
+        for (int i = 0; i < 30 && c.bridges.size() == 1 && c.bridges[0].state == Campaign::Bridge::Prepared; ++i) c.step(), free.step();
+        check(lent && c.bridges.size() == 1 && c.bridges[0].state != Campaign::Bridge::Blown && free.bridges[0].state == Campaign::Bridge::Blown, "a bridge he wants to stand is not blown by the war, as the same one is without his word (92)", c.bridges.empty() ? -1 : c.bridges[0].state);
+        Campaign d = war();
+        d.bridges = {b}, d.giveBack({there}, 0, 0, 1, 2, false);
+        const int held = d.bridges[0].fuse;
+        there.spared = 0, d.giveBack({there}, 0, 0, 1, 2, false);
+        check(held == Campaign::kHeld && d.bridges[0].fuse == -1, "    and is as any other when he takes that back (92)", d.bridges[0].fuse);
+    }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
         bool same = true, on = true;
@@ -514,6 +566,109 @@ int main(int, char** argv) {
         a.units[size_t(i)].men = a.units[size_t(i)].peace = 5000;
         a.begin();
         check(a.nations[2].start == a.units[size_t(i)].start, "an army in peace is reckoned by what it will be: men", a.nations[2].start);
+    }
+    {   // Whose order it is. A directive counts when it has arrived at the division and not before; given back to its staff, an army is given back.
+        Campaign a = war();
+        a.player = 1;
+        for (int i = 0; i < 24; ++i) a.step();
+        Hq group;
+        group.name = "Army Group", group.nation = 1, group.level = 3, group.cell = a.hqs[0].cell;
+        a.hqs.push_back(group), a.hqs[0].parent = 2;
+        for (int i = 0; i < 2; ++i) a.step();
+        auto told = [&] { int n = 0; for (auto& u : a.units) n += u.nation == 1 && u.told; return n; };
+        const bool attacking = std::any_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.nation == 1 && u.mission == Mission::Attack; });
+        Directive d;
+        d.stance = Stance::Attack, d.objective = 35 * 90 + 60;
+        const Reply r = a.direct(2, d);
+        int early = 0;
+        for (int i = 0; i < r.arrives; ++i) { a.step(); if (i + 1 < r.arrives) early += told(); }
+        check(r && attacking && !early && a.hqs[0].held, "a directive to the army group: until it arrives nobody attacks by the player's order", early);
+        for (int i = 0; i < 24; ++i) a.step();
+        check(told() > 3, "then its divisions do", told());
+        int other = 0;
+        for (auto& u : a.units) other += u.nation == 1 && u.told && u.mission == Mission::Attack && a.ground->apart(u.target, d.objective) > 40;
+        a.releaseHq(0);
+        check(!told() && a.hqs[2].held, "one army of it is given back to its staff: divisions that still go by his order", told());
+        for (int i = 0; i < 24; ++i) a.step();
+        check(!told(), "a day later too, though the group is still his", told());
+        {   // A new attack signed when the old goal has been taken is not reported as reached, and does not end before it has begun.
+            Campaign c = war();
+            c.player = 1;
+            for (int i = 0; i < 24; ++i) c.step();
+            Directive one = d, two = d;
+            one.objective = 25 * 90 + 47, two.objective = 25 * 90 + 65;
+            c.direct(0, one);
+            for (int i = 0; i < 24 * 8 && c.enemies(1, c.owner[size_t(one.objective)]); ++i) c.step();
+            const bool ours = !c.enemies(1, c.owner[size_t(one.objective)]);
+            for (int i = 0; i < 24; ++i) c.step();
+            const size_t before = c.events.size();
+            const Reply n = c.direct(0, two);
+            for (int i = 0; i < n.arrives + 2; ++i) c.step();
+            int wrong = 0;
+            for (size_t i = before; i < c.events.size(); ++i) wrong += c.events[i].what == Event::Done && c.events[i].hq == 0;
+            check(ours && n && !wrong && c.hqs[0].runs && c.hqs[0].stance == Stance::Attack && c.hqs[0].running.objective == two.objective, "a new attack after the old goal was taken: reported as reached before it begins", wrong);
+            // While a second order travels the first one runs.
+            Directive back = two;
+            back.objective = 30 * 90 + 60;
+            const Reply m = c.direct(0, back);
+            c.step();
+            check(m && c.hqs[0].running.objective == two.objective && c.hqs[0].order.objective == back.objective, "until the next one arrives it goes by the one before", 1);
+        }
+        // The same with a halt: it does not call off what is under way before it has arrived.
+        Campaign b = war();
+        b.player = 1;
+        for (int i = 0; i < 24; ++i) b.step();
+        b.direct(0, d);
+        for (int i = 0; i < 30; ++i) b.step();
+        Directive h;
+        h.stance = Stance::Halt;
+        const Reply k = b.direct(0, h);
+        int left = 0;
+        for (auto& u : b.units) left += u.nation == 1 && u.told;
+        b.step();
+        int still = 0;
+        for (auto& u : b.units) still += u.nation == 1 && u.told;
+        check(k && k.arrives > 1 && left > 3 && still == left, "a halt that is on its way changes nothing yet: divisions under the old order", still);
+    }
+    {   // Sent against the same place, they go together: the one that has stood before the enemy for weeks waits for the other, for half a day at most.
+        for (const bool comes : {true, false}) {
+            Campaign a = land();
+            a.player = 1;
+            const int front = add(a, 1, 44, 25, 900), behind = add(a, 1, comes ? 42 : 39, 25, 900), foe = add(a, 2, 45, 25, 300);
+            a.units[size_t(foe)].mission = Mission::Hold;
+            a.begin();
+            for (int i = 0; i < 3; ++i) a.step();
+            a.units[size_t(front)].mission = a.units[size_t(behind)].mission = Mission::Hold;
+            const Reply r = a.order(front, Mission::Attack, 25 * 90 + 45);
+            a.order(behind, Mission::Attack, 25 * 90 + 45);
+            int first = -1, together = -1, had = 0;
+            for (int i = 0; i < 24 * 4 && first < 0; ++i) { a.step(); if (!had && a.units[size_t(front)].told) had = a.hour; if (a.units[size_t(front)].assault >= 0) first = a.hour, together = a.ground->apart(a.units[size_t(behind)].cell, 25 * 90 + 45); }
+            check(r && first >= 0 && (comes ? first > had + 2 && first <= had + 15 : first <= had + 15), comes ? "a division at the front waits for the other sent with it: hours" : "but not for days for one that is far off: hours", first - had);
+            (void)together;
+        }
+    }
+    {   // It stops once and says so once; and it says what is lacking.
+        Campaign a = land();
+        a.player = 1;
+        const int one = add(a, 1, 44, 25, 0), foe = add(a, 2, 45, 25, 900);
+        a.units[size_t(foe)].mission = Mission::Hold;
+        a.begin();
+        for (int i = 0; i < 3; ++i) a.step();
+        a.order(one, Mission::Attack, 25 * 90 + 45);
+        for (int i = 0; i < 12; ++i) a.step();
+        auto said = [&] { int n = 0; for (auto& e : a.events) n += e.what == Event::Stuck && e.unit == one; return n; };
+        const bool began = a.units[size_t(one)].assault >= 0;
+        a.units[size_t(one)].cohesion = 650, a.units[size_t(one)].ammo = 40;
+        for (int i = 0; i < 4; ++i) a.units[size_t(one)].ammo = 40, a.step();
+        const std::string text = a.events.empty() ? "" : [&] { std::string t; for (auto& e : a.events) if (e.what == Event::Stuck && e.unit == one) t = e.text; return t; }();
+        const int once = said();
+        for (int i = 0; i < 9; ++i) a.units[size_t(one)].ammo = 900, a.units[size_t(one)].cohesion = std::min<int>(a.units[size_t(one)].cohesion, 650), a.step();
+        check(began && once == 1 && said() <= 2 && text.find("shells") != std::string::npos && text.find("bread") == std::string::npos, "out of shells it stops, says so once, and says shells: messages", once);
+        Unit dry = a.units[size_t(one)];
+        dry.supply = dry.ammo = 900, dry.fuel = 30, dry.type = 0;
+        const std::string fuel = a.dry(dry);
+        dry.fuel = 900, dry.supply = 20;
+        check(fuel == "petrol" && std::string(a.dry(dry)) == "bread", "a motorised division without petrol says petrol", 1);
     }
     {   // Attacked from two sides while its army is still being called up: nobody has been lost, so nobody runs for a neutral border.
         Campaign a = land();

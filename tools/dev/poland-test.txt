@@ -10,6 +10,9 @@ wait 0.5
 expect war over: it has laid down its arms
 expect the account
 shot poland1
+# Nothing runs on under it (91).
+key N
+wait 1
 click @over:anew
 wait 0.5
 no @over:on

@@ -812,6 +812,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         return k != SDLK_F11;
     }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
+    if (end_) return k != SDLK_F11;                             // nothing goes on under the account: a war that began there would change it
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
     if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, sound::play(sound::Cue::Paper); return true; }

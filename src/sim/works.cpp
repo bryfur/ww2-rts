@@ -266,7 +266,7 @@ void Battle::garrison(bool now) {
         if (b.holder >= 0 || n * kRoom >= c.men || n >= 100) continue;
         if (b.side != c.side) {
             if (b.state == Bunker::Prepared) b.state = Bunker::Whole, b.laid = 0;        // the charges are found
-            b.spared = false, b.side = c.side;
+            b.side = c.side;
             events.push_back({tick, c.name + " takes a work of the enemy", c.battalion, w.company, int(c.side), b.x, b.y});
         }
         b.holder = w.company, ++n;
@@ -279,8 +279,12 @@ void Battle::garrison(bool now) {
 void Battle::add(const std::vector<Bunker>& more) {
     for (const Bunker& b : more) {
         const auto it = std::lower_bound(bunkers.begin(), bunkers.end(), b.id, [](const Bunker& a, uint64_t id) { return a.id < id; });
-        if (it == bunkers.end() || it->id != b.id) bunkers.insert(it, b);
-        else if (b.gone() != it->gone() ? b.gone() : it->holder < 0 && (b.holder >= 0 || std::max(b.since, b.left) > std::max(it->since, it->left) || (b.left == it->left && b.stands < it->stands))) *it = b;
+        if (it == bunkers.end() || it->id != b.id) { bunkers.insert(it, b); continue; }
+        const Bunker was = *it;
+        if (b.gone() != it->gone() ? b.gone() : it->holder < 0 && (b.holder >= 0 || std::max(b.since, b.left) > std::max(it->since, it->left) || (b.left == it->left && b.stands < it->stands))) *it = b;
+        it->spared = was.spared | b.spared;                     // what each side wants of it holds in both, and nobody forgets what he has seen
+        if (was.gone() && b.gone()) it->known = was.known | b.known;
+        if (it->state == Bunker::Whole && was.state == b.state) it->laid = std::max(was.laid, b.laid);       // work begun on charges
     }
 }
 
@@ -296,13 +300,15 @@ int Battle::chargeWork(size_t k, Side by, int company) {
 }
 bool Battle::fireWork(size_t k, Side by) {
     if (k >= bunkers.size() || bunkers[k].state != Bunker::Prepared || bunkers[k].by != by || !hands(bunkers[k], by)) return false;
-    bunkers[k].laid = 2000, bunkers[k].spared = false;          // it goes in the next minute, or as soon as nobody of ours is in it
+    bunkers[k].laid = 2000, bunkers[k].spared = uint8_t(bunkers[k].spared & ~(1 << int(by)));      // it goes in the next minute, or as soon as nobody of ours is in it
     return true;
 }
 bool Battle::spareWork(size_t k, Side by, bool yes) {
     if (k >= bunkers.size() || !(seemsWhole(bunkers[k], by) || bunkers[k].state == Bunker::Prepared)) return false;
     Bunker& b = bunkers[k];
-    if (!b.gone() && !(b.state == Bunker::Prepared && b.by != by)) b.spared = yes, b.laid = std::min(b.laid, 1000);
+    const uint8_t bit = uint8_t(1 << int(by));                  // his alone, as with a bridge: the enemy does with it what he likes
+    b.spared = yes ? b.spared | bit : uint8_t(b.spared & ~bit);
+    if (b.state == Bunker::Prepared && b.by == by) b.laid = std::min(b.laid, 1000);
     return true;
 }
 Battle::Charging Battle::wouldChargeWork(size_t k, Side by, int company) const {
@@ -339,7 +345,7 @@ void Battle::collapse() {
             events.push_back({tick, "Charges are laid in a work", c.battalion, int(i), int(c.side), b.x, b.y});
             break;
         }
-    for (size_t k = 0; k < bunkers.size(); ++k) if (const Bunker& b = bunkers[k]; b.state == Bunker::Prepared && !b.spared) {
+    for (size_t k = 0; k < bunkers.size(); ++k) if (const Bunker& b = bunkers[k]; b.state == Bunker::Prepared && !(b.spared >> int(b.by) & 1)) {
         const int32_t x = b.x * 10, y = b.y * 10;
         if (b.laid <= 1000 && !(b.holder < 0 && hands(b, b.by) && nearby(x, y, 1500, 1500, [&](int, const Quick& q) { return q.side != uint8_t(b.by) && q.flags & fEffective && q.seen >= 300; }))) continue;
         if (b.holder >= 0 || nearby(x, y, 600, 600, [&](int, const Quick& q) { return q.side == uint8_t(b.by) && !(q.flags & (fGone | fRouted)); })) continue;
@@ -355,7 +361,8 @@ void Battle::collapse() {
 std::vector<Bunker> Battle::bunkersAs(Side side) const {
     std::vector<Bunker> out = bunkers;
     for (Bunker& b : out) {
-        if (seemsWhole(b, side) && b.state != Bunker::Whole) b.state = Bunker::Whole, b.since = -1, b.laid = 0, b.spared = false;
+        if (seemsWhole(b, side) && b.state != Bunker::Whole) b.state = Bunker::Whole, b.since = -1, b.laid = 0;
+        b.spared = uint8_t(b.spared & 1 << int(side));
         if (b.side != side) b.stands = b.built;
         if (b.holder >= 0 && companies[size_t(b.holder)].side != side) b.holder = -1;
     }

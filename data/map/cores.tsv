@@ -13,7 +13,7 @@ works	Warszawa	21.0345	52.2405	330	180	120.8			general knowledge	Polish
 villas	Warszawa	21.055	52.232	900	430	130.8	130.8		general knowledge	Polish
 villas	Warszawa	20.985	52.27	750	600	100.8			general knowledge	Polish
 villas	Warszawa	21.0075	52.2145	380	300	108.8	108.8		general knowledge	Polish
-old	Warszawa	21.011	52.251	560	260	118.8	118.8		general knowledge	Polish
+old	Warszawa	21.011	52.251	560	260	118.8	118.8		general knowledge	Old
 square	Warszawa	21.0118	52.2408	95	95	90.8			general knowledge: Pilsudski square	Polish
 square	Warszawa	21.0107	52.2436	60	60	90.8			general knowledge: Theatre square	Polish
 square	Warszawa	21.0131	52.2472	45	45	90.8			general knowledge: Castle square	Polish
@@ -36,26 +36,26 @@ works	Łódź	19.4445	51.78	420	320	9.6			general knowledge	Polish
 square	Łódź	19.4546	51.7768	42	42	89.6			general knowledge: Liberty square	Polish
 inner	Kraków	19.938	50.061	1500	1200	90.0			general knowledge	Polish
 inner	Kraków	19.946	50.05	650	520	90.0			general knowledge	Polish
-old	Kraków	19.938	50.061	700	460	90.0	98.0		general knowledge	Polish
+old	Kraków	19.938	50.061	700	460	90.0	98.0		general knowledge	Old
 square	Kraków	19.9373	50.0617	100	100	90.0			general knowledge: Main market	Polish
 inner	Poznań	16.918	52.404	1600	1150	177.6			general knowledge	Prussian
-old	Poznań	16.934	52.408	420	360	87.6			general knowledge	Prussian
+old	Poznań	16.934	52.408	420	360	87.6			general knowledge	Hanse
 square	Poznań	16.9342	52.4083	70	70	87.6			general knowledge: Old market	Prussian
 inner	Lwów	24.024	49.839	1750	1300	93.1			general knowledge	Polish
-old	Lwów	24.0322	49.8419	360	300	93.1			general knowledge	Polish
+old	Lwów	24.0322	49.8419	360	300	93.1			general knowledge	Old
 square	Lwów	24.0315	49.8417	66	66	93.1			general knowledge: Market	Polish
 inner	Wilno	25.275	54.686	1200	800	4.3			general knowledge	Polish
-old	Wilno	25.287	54.68	850	560	94.3			general knowledge	Polish
+old	Wilno	25.287	54.68	850	560	94.3			general knowledge	Old
 inner	Danzig	18.647	54.353	1150	650	98.9			general knowledge	Prussian
-old	Danzig	18.6535	54.3495	950	480	98.9	98.9		general knowledge	Prussian
+old	Danzig	18.6535	54.3495	950	480	98.9	98.9		general knowledge	Hanse
 inner	Gdynia	18.536	54.519	950	560	128.8			general knowledge	Polish
 inner	Lublin	22.557	51.2475	950	480	7.0			general knowledge	Polish
-old	Lublin	22.5685	51.2478	330	240	2.0			general knowledge	Polish
+old	Lublin	22.5685	51.2478	330	240	2.0			general knowledge	Old
 inner	Częstochowa	19.123	50.812	950	480	1.3			general knowledge	Polish
-old	Toruń	18.606	53.0105	720	360	168.9			general knowledge	Prussian
+old	Toruń	18.606	53.0105	720	360	168.9			general knowledge	Hanse
 inner	Katowice	19.022	50.259	950	650	179.2			general knowledge	Silesian
 inner	Bydgoszcz	18.004	53.127	900	700	88.4			general knowledge	Prussian
-old	Bydgoszcz	18.001	53.122	330	240	178.4			general knowledge	Prussian
+old	Bydgoszcz	18.001	53.122	330	240	178.4			general knowledge	Hanse
 inner	Berlin	13.4	52.515	6200	4600	174.8			general knowledge	German
 works	Berlin	13.263	52.538	1300	700	174.7			general knowledge	German
 works	Berlin	13.33	52.527	700	450	174.7			general knowledge	German
@@ -78,24 +78,24 @@ square	Praha	14.4212	50.0873	56	56	85.7			general knowledge: Old Town square	Ger
 inner	Budapest	19.066	47.501	2900	1900	89.3			general knowledge	German
 old	Budapest	19.033	47.5015	700	250	124.3			general knowledge	German
 inner	Königsberg	20.505	54.711	1900	1400	0.4			general knowledge	Prussian
-old	Königsberg	20.511	54.708	850	560	0.4			general knowledge	Prussian
+old	Königsberg	20.511	54.708	850	560	0.4			general knowledge	Hanse
 inner	Stettin	14.548	53.43	1400	950	85.6			general knowledge	Prussian
-old	Stettin	14.5605	53.4255	480	300	65.6			general knowledge	Prussian
+old	Stettin	14.5605	53.4255	480	300	65.6			general knowledge	Hanse
 inner	Breslau	17.035	51.105	2300	1700	177.7			general knowledge	German
-old	Breslau	17.033	51.1105	760	520	177.7			general knowledge	German
+old	Breslau	17.033	51.1105	760	520	177.7			general knowledge	Hanse
 square	Breslau	17.0316	51.11	95	95	87.7			general knowledge: Ring	German
 inner	Hamburg	9.995	53.554	2700	1700	172.0			general knowledge	German
-old	Hamburg	9.982	53.5475	700	420	171.9			general knowledge	German
+old	Hamburg	9.982	53.5475	700	420	171.9			general knowledge	Hanse
 inner	München	11.573	48.14	2300	1900	83.7			general knowledge	German
 old	München	11.5755	48.1373	650	560	83.7			general knowledge	German
 square	München	11.5755	48.1372	42	42	83.7			general knowledge: Marienplatz	German
 inner	Leipzig	12.375	51.337	2100	1700	84.0			general knowledge	German
-old	Leipzig	12.3745	51.3405	460	380	84.0			general knowledge	German
+old	Leipzig	12.3745	51.3405	460	380	84.0			general knowledge	Hanse
 inner	Dresden	13.742	51.047	2200	1500	175.1			general knowledge	German
 old	Dresden	13.7385	51.0505	620	480	175.1			general knowledge	German
 inner	Dresden	13.747	51.063	900	650	85.1			general knowledge	German
 inner	Köln	6.95	50.938	2300	1300	79.9			general knowledge	German
-old	Köln	6.957	50.9375	1100	650	79.9			general knowledge	German
+old	Köln	6.957	50.9375	1100	650	79.9			general knowledge	Hanse
 inner	Frankfurt am Main	8.68	50.115	2000	1400	171.3			general knowledge	German
 old	Frankfurt am Main	8.683	50.112	850	420	171.3			general knowledge	German
 inner	Paris	2.342	48.862	5200	4200	156.7			general knowledge	French
@@ -115,18 +115,18 @@ old	Antwerpen	4.402	51.2195	750	450	77.8			general knowledge	Dutch
 inner	København	12.565	55.679	2700	2000	38.9			general knowledge	Nordic
 old	København	12.577	55.68	900	640	23.9			general knowledge	Nordic
 inner	Oslo	10.745	59.915	1500	1000	172.0			general knowledge	Nordic
-inner	Riga	24.119	56.954	1450	1050	48.5			general knowledge	Polish
-old	Riga	24.107	56.949	450	330	138.4			general knowledge	Polish
+inner	Riga	24.119	56.954	1450	1050	48.5			general knowledge	Nordic
+old	Riga	24.107	56.949	450	330	138.4			general knowledge	Hanse
 inner	Kaunas	23.913	54.898	900	360	178.2			general knowledge	Polish
-old	Kaunas	23.888	54.897	430	280	178.2			general knowledge	Polish
-rows	London	-0.11	51.513	11000	8500	164.3			general knowledge	Dutch
-inner	London	-0.125	51.513	4300	2300	169.2			general knowledge	Dutch
-inner	London	-0.09	51.514	1500	900	169.3			general knowledge	Dutch
-inner	Milano	9.19	45.465	2500	2300	82.3			general knowledge	French
-inner	Roma	12.487	41.899	3000	2400	85.0			general knowledge	French
-old	Roma	12.474	41.898	1100	850	85.0			general knowledge	French
+old	Kaunas	23.888	54.897	430	280	178.2			general knowledge	Old
+rows	London	-0.11	51.513	11000	8500	164.3			general knowledge	British
+inner	London	-0.125	51.513	4300	2300	169.2			general knowledge	British
+inner	London	-0.09	51.514	1500	900	169.3			general knowledge	British
+inner	Milano	9.19	45.465	2500	2300	82.3			general knowledge	Mediterranean
+inner	Roma	12.487	41.899	3000	2400	85.0			general knowledge	Mediterranean
+old	Roma	12.474	41.898	1100	850	85.0			general knowledge	Mediterranean
 inner	Beograd	20.463	44.814	1500	950	135.3			general knowledge	Polish
 inner	București	26.099	44.436	1900	1500	94.3			general knowledge	Polish
-inner	Moskva	37.617	55.755	2900	2600	104.6			general knowledge	Polish
-inner	Leningrad	30.335	59.933	3700	2900	98.9			general knowledge	Polish
-inner	Kyiv	30.516	50.449	1700	1000	98.1			general knowledge	Polish
+inner	Moskva	37.617	55.755	2900	2600	104.6			general knowledge	Russian
+inner	Leningrad	30.335	59.933	3700	2900	98.9			general knowledge	Russian
+inner	Kyiv	30.516	50.449	1700	1000	98.1			general knowledge	Russian

@@ -766,7 +766,7 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const float half = float(l.width / 2 / c), r = kLineReach + half;
         const auto look = uint8_t(l.cls | l.surface << 3 | (l.flags & kBridge ? 64 : 0)), wide = uint8_t(std::clamp(l.width * 4, 1.0f, 255.0f));
         for (size_t i = 0; i + 1 < l.size(); ++i) {
-            const uint16_t bank = l.kind == River ? bankOf(l, i) : 65535;
+            const uint16_t bank = l.kind == River && level >= 10 ? bankOf(l, i) : 65535;      // not from afar: it reads the ground there
             around(float((l.xy[2 * i] - X) / c) + 0.5f, float((l.xy[2 * i + 1] - Y) / c) + 0.5f, float((l.xy[2 * i + 2] - X) / c) + 0.5f, float((l.xy[2 * i + 3] - Y) / c) + 0.5f, r,
                    [&](int x, int y, float e) {
                        // The bank's height counts as distance, a metre up as six along: so the edge stays even.
@@ -864,7 +864,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const float deep = std::min(3.0f, 0.5f + 0.35f * std::sqrt(l.width)), bank = float((1.5 + 2.2 * deep) / c);      // sizes are ours
         for (size_t i = 0; i + 1 < l.size(); ++i) {
             const auto x0 = float((l.xy[2 * i] - X) / c), y0 = float((l.xy[2 * i + 1] - Y) / c), x1 = float((l.xy[2 * i + 2] - X) / c), y1 = float((l.xy[2 * i + 3] - Y) / c);
-            const uint16_t high = half > 0.35f ? bankOf(l, i) : 65535;
+            const uint16_t high = half > 0.35f && level >= 10 ? bankOf(l, i) : 65535;
             // The lower course of a great river lies as low as the sea in the heights. Half a metre more tells the two apart, by eye too; it goes where the sea begins.
             if (l.width >= 25 && deepSide_) around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + 1 + float(80 / c), [&](int x, int y, float e) {
                 uint16_t& h = t.height[size_t(y) * kHeightN + size_t(x)];

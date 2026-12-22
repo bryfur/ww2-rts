@@ -16,6 +16,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
 | `names-1936.tsv` | Names of 1,576 places as Czechoslovakia and Lithuania wrote them | `vectors.py --areas` | Credits only |
 | `europe.squares` | What the campaign finds in the tiles, worked out beforehand; the game does without it, slower | `out/squares` | As `europe.net` |
+| `europe.depth` | How deep the sea is, by square kilometre | `depth.py` | Public domain |
 | `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
 | `europe.sky` | The weather of every day from 1939 to 1945, by squares of 256 km | `weather.py` | Public domain |
 | `font.bin` | The letters the names need | `font.py` | |
@@ -27,6 +28,13 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 
 `data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, and bridges with parts of their own),
 `regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too; `plants.tsv` says which models stand for trees and for buildings that are alike everywhere.
+
+`harbours.tsv` holds quays, moles, cranes, sheds and berths (`src/map/harbours.cpp`: the ground comes up to the paving, the water to the wall).
+`streets_1939.tsv` is laid over `europe.net` when that is read (`src/map/streets.cpp`): later streets go, vanished ones and the bridges at Tczew come. It is made by
+`tools/map/streets.py` from the tracings in `tools/map/plans/`: one file for a town, with control points and the streets in pixels of an old plan. To add a town: write such a file,
+print today's streets round it with `lines DIR lon lat metres -`, run `streets.py`, and look at `--check`. The file counts into `World::sum()`, so `europe.squares` must be made anew after a change.
+`cores.tsv` says how the quarters of cities were built (`src/map/city.cpp`): from the streets it finds the blocks and sets house fronts round them without gaps, corner houses at
+crossings of about 90 degrees, and as many yards behind as there is room for. Cities of over 60,000 people without a row get a round heart sized by their people.
 
 Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
@@ -45,6 +53,7 @@ Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.
 | `height(x, y)`, `cover(x, y)` | The stored ground at a point |
 | `look(x, y)` | Building style, field layout, hedges, conifers |
 | `forts` | The fortifications |
+| `depth(x, y)`, `floats(x, y, draught)`, `berths` | How deep the water is, whether a ship floats there, and where she may lie: harbours as deep as their berths need, the sea from GEBCO, rivers by a rule from their width |
 | `bridges(box, shortest)`, `bridge(id, out)` | Bridges: type, spans, deck and clearance, the load they carry, their state |
 | `setBridge(id, state)`, `bridgeStates()`, `setBridgeStates(all)` | Blow one, lay charges, build a bridge of boats; save and restore |
 | `works`, `setWork(index, output, damage)` | Great works and coalfields, their smoke and their ruins |
@@ -201,12 +210,13 @@ from OpenStreetMap's places. Railways with share-alike terms have their own two 
   period maps road by road. Bridges over other rivers than the Vistula and the Rhine are today's, less those of the roads that went.
 - **Surfaces, widths, avenues** are rules, not records.
 - **Woods** by region follow a reconstruction that is weakest before 1960. Clearings and single woods may be wrong anywhere.
-- **Towns** are circles filled with today's streets. Quarters destroyed in the war and rebuilt have their new streets.
+- **Towns** are circles filled with today's streets. Quarters destroyed in the war and rebuilt have their new streets, but for Warsaw's northern quarter and the centre west of Marszałkowska,
+  which follow a plan of about 1914; streets laid out there between the wars are missing. How each block was built is invented.
 - **Fortifications** are drawn from general knowledge to the accuracy given in the file; the bunkers along them are placed by a rule.
 - **Airfields**: the hand-written ones are to about 1 km. Those from Wikidata may have been small in 1939, and carry today's names.
 - **Names** follow the country that held the place, unless `tools/map/names_1939.tsv` has the name of 1939 (4,759 places by GeoNames id,
   each with its source and how sure it is) or `names_1939.json` does. `check_names.py` lists places that still show a modern name.
-- **Tczew**: the road bridge of 1857 is missing; it is closed today and OpenStreetMap has no road on it. The railway bridge stands.
-- **Airfields** inside today's towns (Mokotów) still have later streets drawn across them.
+- **Tczew**: both bridges have their true place and, to some 20 m, their length of 1,030 m; ten equal spans are a guess.
+- **Water**: only the harbours in the table have their basins as they were. Danzig's outer port of the 1970s and Wilhelmshaven's fourth entrance of 1942 are still there.
 - **Drained valleys** have an invented pattern of meadow, wood and marsh, and the river follows a middle line, in long straight pieces on the Volga and the Dnieper.
 - **Canals and canalised rivers** (the Rhine side canal, the Volga–Don canal) are today's.

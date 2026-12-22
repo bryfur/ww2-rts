@@ -4,7 +4,7 @@
 # we do not know exactly: ten in all is our guess from the length. The height of the deck is ours, from the ground at its ends.
 # No control points, so the points are longitude,latitude.
 source	Wikidata Q17680244; pl.wikipedia, Mosty tczewskie
-bridge	Tczew road bridge	2	2	6.5	0	18.8037,54.09268 18.8202,54.09254	10	13
-railbridge	Tczew railway bridge	0	0	4.5	0	18.8037,54.09303 18.8202,54.09303	10	13.4
-road	Tczew, to the bridge	2	2	7	2	18.8037,54.09268 18.8025,54.09245 18.8008,54.0920 18.7993,54.0918 18.7982,54.0919
+bridge	Tczew road bridge	2	2	6.5	0	18.8042,54.09268 18.8202,54.09254	10	13
+railbridge	Tczew railway bridge	0	0	4.5	0	18.8042,54.09303 18.8202,54.09303	10	13.4
+road	Tczew, to the bridge	2	2	7	2	18.8042,54.09268 18.8025,54.09245 18.8008,54.0920 18.7993,54.0918 18.7982,54.0919
 road	Lisewo, to the bridge	2	2	7	0	18.8202,54.09254 18.8213,54.0925

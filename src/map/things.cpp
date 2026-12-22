@@ -250,11 +250,9 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                     if (f.room > 150) up(Lot, scale, 40 * scale); else if (f.room > 122) up(Lotshort, scale, 40 * scale);
                 } else if (!(f.room > 44 && up(Lotshort, scale))) up(Tenement, scale);
                 break;
-            case Core::Old: {
-                const float s = std::clamp(f.wide / 15.8f, 0.6f, 0.85f);
-                if (!(f.room > 26 && up(Lotshort, s))) up(Tenement, s);
+            case Core::Old:                                     // one model holds two or three narrow houses; behind them, if there is room, one across the yard
+                if (up(Tenement, std::clamp(f.wide / 15.8f, 0.9f, 1.1f)) && f.room > 50 && r1 < 0.7f) up(Tenement, 0.85f, 19);
                 break;
-            }
             case Core::Rows: if (r < 0.94f) { if (r1 < 0.25f) up(Tenement, std::clamp(f.wide / 15.8f, 0.7f, 0.85f)); else up(TownHouse, std::clamp(f.wide / 12.3f, 0.85f, 1.1f)); if (f.room > 60 && r1 > 0.6f) up(Barn, 0.55f, 18); } break;
             case Core::Villas: if (r < 0.9f) up(Villa, 0.92f + 0.12f * r1, 4 * r1); break;
             default: if (r < 0.75f) up(Factory, 0.75f + 0.3f * r1);

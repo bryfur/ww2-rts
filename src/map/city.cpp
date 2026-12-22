@@ -245,7 +245,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         float from = first > 2.5f ? 0 : meet(half[0] + set, mine[(k + 1) % mine.size()].half + set, first), to = run.back() - (last > 2.5f ? 0 : meet(half.back() + set, other[next].half + set, last));
         if (house[size_t(i)][k]) from += kHouse + 0.8f;
         if (last < 2.5f && house[size_t(way.back())][next]) to -= kHouse + 0.8f;
-        const float unit = c->kind == Core::Inner ? kHouse : c->kind == Core::Old ? 12.0f : c->kind == Core::Rows ? 12.3f : c->kind == Core::Villas ? 25.0f : 56.0f;
+        const float unit = c->kind <= Core::Inner ? kHouse : c->kind == Core::Rows ? 12.3f : c->kind == Core::Villas ? 25.0f : 56.0f;
         const int n = int((to - from) / unit + 0.42f);
         if (n < 1) continue;
         size_t s = 1;

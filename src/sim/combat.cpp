@@ -673,8 +673,20 @@ void Battle::move(int i, bool contact) {
     if (c.wait > 0) { c.wait = int16_t(c.wait - (beat == beats - 1)); return; }
     if (c.state == State::Stalled) return;
     if ((c.under(Word::Halt, tick) || c.under(Word::Down, tick)) && c.state == State::Ready) return;
-    if (!contact && !was) rest(c, tick - c.updated);            // it stood still until now
     const CompanyType& ty = types[c.type];
+    // Who only marches does not walk into an enemy: he goes to ground at rifle range, machine guns and guns where they can work
+    // or where they are out of it, and goes on when the way is free. Going in is what an assault is for. Distances ours.
+    if (contact && c.order == Order::Move && c.state == State::Ready && !armoured(c) && !c.under(Word::Push, tick)) {
+        const size_t n = c.path.size();
+        const float dx = float(c.path[n - 2] * 10 - c.x), dy = float(c.path[n - 1] * 10 - c.y), d = std::sqrt(dx * dx + dy * dy) + 1;
+        const int room = ty.branch == Branch::Artillery ? 15000 : ty.branch == Branch::MachineGun || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir ? 8000 : 5000;
+        if (nearby(c.x, c.y, room, room, [&](int, const Quick& e) {
+            if (e.side == uint8_t(c.side) || !(e.flags & fEffective) || e.seen < 300) return false;
+            const float ex = float(e.x - c.x), ey = float(e.y - c.y), far = std::sqrt(ex * ex + ey * ey);
+            return far < float(room) && ex * dx + ey * dy > 0.3f * far * d;
+        })) return;
+    }
+    if (!contact && !was) rest(c, tick - c.updated);            // it stood still until now
     // Near a known enemy, everybody goes carefully.
     const bool close = contact && nearby(c.x, c.y, 13999, 13999, [&](int, const Quick& e) { return e.side != uint8_t(c.side) && !(e.flags & fGone) && e.seen >= 300; });
     float v = float(c.order == Order::Assault || close ? ty.assault : ty.march);

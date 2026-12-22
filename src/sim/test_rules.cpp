@@ -148,6 +148,22 @@ static void orders() {
     check(b.companies[0].x == 20000, "an order takes its time to arrive");
     b.step();
     check(b.companies[0].x > 20000, "and is then obeyed");
+    // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
+    for (Order o : {Order::Move, Order::Assault}) {
+        b = field();
+        b.add("German rifle company", "men", 0, 2000, 4000, 500, 0);
+        b.add("Polish rifle company", "enemy", 1, 4000, 4000, 500, 0);        // in the open: one that has dug in and is silent is seen too late
+        b.companies[1].ammo[0] = b.companies[1].ammo[1] = 0, b.companies[1].reserve = 0;
+        b.order(0, o, 4000, 4000, 0);
+        int nearest = 1 << 30;
+        for (int k = 0; k < 90; ++k) b.step(), nearest = std::min(nearest, (b.companies[1].x - b.companies[0].x) / 10);
+        if (o == Order::Assault) { check(nearest < 300, "an assault goes in"); continue; }
+        printf("     a march ends %d m from an enemy\n", nearest);
+        check(nearest > 400 && nearest < 550, "who only marches stops at rifle range of an enemy he sees");
+        b.leave({1});
+        for (int k = 0; k < 60; ++k) b.step();
+        check(b.companies[0].x > 39000, "and marches on when he is gone");
+    }
     b = field();
     bank(b, 4000, 4000);
     int t = b.add("light tank company", "tanks", 0, 3000, 4000, 500, 0);

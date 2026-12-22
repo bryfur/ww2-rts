@@ -267,12 +267,12 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
     struct Axis { float x, y, fromX, fromY; const char* name; bool round; };
     std::vector<Axis> axes;
     auto form = [&](Axis& x, float dx, float dy) {
-        // Form up as near as one can without being seen from what we know of.
+        // Form up as near as one can without being seen from what we know of, and not beside one of them behind a hedge.
         const float l = std::hypot(dx, dy) + 1;
         for (float back = 1300; ; back += 400) {
             x.fromX = x.x - dx / l * back, x.fromY = x.y - dy / l * back;
             bool seen = false;
-            for (const Spot& e : enemy) seen = seen || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.view(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
+            for (const Spot& e : enemy) seen = seen || std::hypot(e.x - x.fromX, e.y - x.fromY) < 1000 || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.view(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
             if (!seen || back > 3000) break;
         }
     };
@@ -301,7 +301,10 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
         axes.push_back(x);
     }
     auto attack = [&](const Axis& a, int start, int width) { return Task{start, Mission::Attack, int32_t(a.x), int32_t(a.y), int32_t(a.fromX), int32_t(a.fromY), width, std::min(h.end, start + 150), false, index}; };
-    auto reserve = [&](const Axis& a, int T, int width) { return Task{T, Mission::Reserve, int32_t(a.fromX), int32_t(a.fromY), 0, 0, width, 0, false, index}; };
+    auto reserve = [&](const Axis& a, int T, int width) {       // behind the start line, not on it
+        const float dx = a.fromX - a.x, dy = a.fromY - a.y, l = std::hypot(dx, dy) + 1;
+        return Task{T, Mission::Reserve, int32_t(a.fromX + dx / l * 700), int32_t(a.fromY + dy / l * 700), 0, 0, width, 0, false, index};
+    };
     // The riflemen take a quarter of an hour longer over the same ground than the tanks.
     const int lead = 20;
     enum Manner { Together, TanksAlone, MenFirst, MenAlone, kManners };

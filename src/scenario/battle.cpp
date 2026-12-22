@@ -1,5 +1,6 @@
 // Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log ...]
 #include "mokra.hpp"
+#include <cmath>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -225,8 +226,10 @@ int main(int argc, char** argv) {
         prepare(logged, b), hours(b, seed, std::min(runs, 20));
         return 0;
     }
-    struct Case { const char* name; Options o; };
-    std::vector<Case> cases = {{"as it happened", {}}};
+    // The marks are asked of two battles: the one written after history, which tests the rules, and the one both staffs fight as they see fit.
+    struct Case { const char* name; Options o; bool marks = false; };
+    std::vector<Case> cases = {{"as it happened", {}, true}};
+    if (!brief) cases.push_back({"both staffs in command", {true, false, false, true, true}, true});
     if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}}), cases.push_back({"Germans go round by Izbiska", {true, false, false, false, false, true}}), cases.push_back({"round by Izbiska, no train", {false, false, false, false, false, true}});
     if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"round by Izbiska, Polish staff", {true, false, false, false, true, true}}), cases.push_back({"together, Polish staff", {true, false, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
     int bad = 0;
@@ -250,20 +253,34 @@ int main(int argc, char** argv) {
             continue;
         }
         printf("%s: %d battles in %.1f s\n", k.name, runs, secs);
-        auto line = [&](const char* what, int got, const char* unit, int lo, int hi, const char* history) {
-            bool ok = got >= lo && got <= hi;
-            if (&k == &cases[0]) printf("  %-4s %-34s %5d%s   want %d-%d   history: %s\n", ok ? "ok" : "OFF", what, got, unit, lo, hi, history), bad += !ok;
-            else printf("       %-34s %5d%s\n", what, got, unit);
+        // One rule for every mark: it is missed when the result lies outside its band by more than one standard error of this many runs. For a
+        // share that is the usual root; for a median half the way between the runs that lie half a root of their number to both sides of the middle.
+        const double n = double(runs);
+        auto spread = [&](std::vector<int> v) {
+            std::sort(v.begin(), v.end());
+            const double half = std::sqrt(n) / 2;
+            auto of = [&](double at) { return double(v[size_t(std::clamp(at, 0.0, n - 1))]); };
+            return (of(n / 2 + half) - of(n / 2 - half)) / 2;
         };
-        line("railway held at dusk", held * 100 / runs, " %", 60, 100, "held");
-        line("Germans across at the viaduct", crossed * 100 / runs, " %", 0, 60, "no");
+        auto line = [&](const char* what, double got, double error, const char* unit, int lo, int hi, const char* history, bool open = false) {
+            if (!k.marks) { printf("       %-34s %5.0f%s\n", what, got, unit); return; }
+            const bool in = got >= lo && got <= hi, near = got >= lo - error && got <= hi + error;
+            printf("  %-4s %-34s %5.0f%s +- %.0f   want %d-%d   history: %s\n", open ? "OPEN" : in ? "ok" : near ? "edge" : "OFF", what, got, unit, error, lo, hi, history), bad += !near && !open;
+        };
+        auto share = [&](const char* what, int of, int lo, int hi, const char* history) { const double q = of / n; line(what, 100 * q, 100 * std::sqrt(q * (1 - q) / n), " %", lo, hi, history); };
+        auto middle = [&](const char* what, const std::vector<int>& v, int lo, int hi, const char* history, bool open = false) { line(what, median(v), spread(v), "", lo, hi, history, open); };
+        share("railway held at dusk", held, 60, 100, "held");
+        // Of the written battle only: there the Germans come piece by piece, as they did. A staff that attacks in one blow gets over, and is thrown back or not.
+        if (k.o.germanStaff) printf("       %-34s %5d %%\n", "Germans across at the viaduct", crossed * 100 / runs); else share("Germans across at the viaduct", crossed, 0, 60, "no");
         // Not a pass mark: it did happen, about 15:00 (history of the 19th Uhlans), but one event says little about how often it should.
         printf("       %-34s %5d %%                   history: yes, about 15:00\n", "Germans across at Izbiska", north * 100 / runs);
-        line("Polish men lost, median", median(pl), "", 350, 750, "about 500-530");
-        line("Polish field guns lost, median", median(gu), "", 1, 9, "5");
-        line("German men lost, median", median(ge), "", 250, 1200, "a few hundred to 1,200");
-        line("German tanks out, median", median(tk), "", 40, 120, "50, 62, 76 or over 100");
-        line("of those wrecked, median", median(wr), "", 10, 50, "about 40");
+        // Open: 500 to 530 are the losses of the whole brigade, horse holders, gunners and train with it; the battle has the men in the line and the guns. The band
+        // is to be drawn anew from how they divide, before anything is run against it.
+        middle("Polish men lost, median", pl, 350, 750, "about 500-530, whole brigade; the battle has the line only", true);
+        middle("Polish field guns lost, median", gu, 1, 9, "5");
+        middle("German men lost, median", ge, 250, 1200, "a few hundred to 1,200");
+        middle("German tanks out, median", tk, 40, 120, "50, 62, 76 or over 100");
+        middle("of those wrecked, median", wr, 10, 50, "about 40");
     }
     // The same seed must give the same battle, to the last man.
     sim::Battle b, e1, e2;

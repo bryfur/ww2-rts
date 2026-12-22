@@ -4,6 +4,7 @@
 #include "packed.hpp"
 #include "rides.hpp"
 #include "physics/flight.hpp"
+#include <chrono>
 #include <cstring>
 #include <string>
 #include "units_figure_vert.h"
@@ -198,6 +199,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     const double began = m.t - double(m.f * m.secs);            // of the beat, game seconds
     auto hmg = [](Model m) { return m == GermanHmg || m == PolishHmg || m == SovietHmg; };
     static const uint16_t setMount = actOf("HmgSetMount");
+    const bool cycles = cast.travel == Travel::Cycle;       // astride: Drive has its own seat, 0.75 m up; in the sidecar one sits as in a car
     const bool setsUp = gaitOf(setMount).there;            // the pack has these movements
     for (size_t k = 0; k < cast.items.size(); ++k) {
         if (t.left(k, m.f)) continue;
@@ -227,7 +229,10 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (it.ride >= 0 && foot && o.march0 && o.march1 && d0 < 900) {
             under = size_t(it.host);
             if (cast.items[under].role == Item::Weapon && cast.items[under].host >= 0) under = size_t(cast.items[under].host);
-            if (!t.left(under, m.f)) if (const auto& seats = seatsOf(cast.items[under].marching, cast.items[under].look, whoIs(seed, under)); size_t(it.ride) < seats.size()) sat = &seats[size_t(it.ride)];
+            if (!t.left(under, m.f)) {
+                if (const auto& seats = seatsOf(cast.items[under].marching, cast.items[under].look, whoIs(seed, under)); size_t(it.ride) < seats.size()) sat = &seats[size_t(it.ride)];
+                else if (cycles && !seats.empty()) continue;        // a machine without a sidecar
+            }
         }
         if (!sat && (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove)) continue;
         // Five seconds on the screen for putting it together: until then its parts are in the men's hands. A shot does not wait for them.
@@ -273,7 +278,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const Body& w = t.bodies[under];
             const physics::Pose q = poseOf(t, under, m.f, size);
             const float c = std::cos(q.yaw), s = std::sin(q.yaw), sx = c * sat->x - s * sat->y, sy = s * sat->x + c * sat->y;
-            x = q.x + sx * size, y = q.y + sy * size, yaw = q.yaw + sat->yaw, higher = sat->z;
+            x = q.x + sx * size, y = q.y + sy * size, yaw = q.yaw + sat->yaw, higher = sat->z - (cycles && it.ride < 2 ? 0.75f : 0.0f);
             o.nx = w.nx, o.ny = w.ny, o.z = w.z - (w.nx * sx + w.ny * sy) * size / std::sqrt(std::max(0.05f, 1 - w.nx * w.nx - w.ny * w.ny));
         }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez) + higher * size, yaw, 0, 0, size, 0};
@@ -323,7 +328,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         const bool attacked = b.suppression > 600 && a.form == Column && b.form == Column;
         static const uint16_t shelter = actOf("RunShelter"), withChild = actOf("CarryChild");
         static const uint16_t steers = actOf("DriveCar"), sitsIn = actOf("SitSeat");
-        const uint16_t own_ = sat ? (sat->act ? sat->act : it.ride ? sitsIn : steers) : !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
+        const uint16_t own_ = sat ? (sat->act ? sat->act : cycles && it.ride < 2 ? uint16_t(0) : it.ride ? sitsIn : steers) : !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
         // A rider moves with his horse: by one number, the rider's.
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
@@ -372,8 +377,9 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         if (own_) {
             // An arm in a sling belongs to one of the wounded, and he does not limp.
-            static const uint16_t limps = actOf("Limp"), sling = actOf("WalkSling"), hurt = lookOf("wounded man", "Germany"), hurtToo = lookOf("wounded man", "Poland");
-            p.act = (own_ == limps || moving) && hurt && (it.look == hurt || it.look == hurtToo) && variantOf(it.model, it.look, h) == 1 ? sling : own_;
+            static const uint16_t limps = actOf("Limp"), sling = actOf("WalkSling"), stands = actOf("StandSling"), easy = actOf("StandEasy"), queues = actOf("Queue");
+            const bool slung = it.look && lookName(it.look).ends_with("Wounded") && variantOf(it.model, it.look, h) == 1;       // every army's second one
+            p.act = slung && (own_ == limps || moving) ? sling : slung && (own_ == easy || own_ == queues) && gaitOf(stands).there ? stands : own_;
         }
         p.shot = shot_[k], p.memory = &t.memory[k];
         if (act == Carries && hmg(cast.items[size_t(it.host)].model)) p.holds = uint8_t(it.index + 1);
@@ -456,6 +462,16 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
         if (!cut && (hole != None || sink != 0)) f.z -= v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) * exag;      // the model with its dark floor lies on the land as it was, not in the hole
         const float ground_ = f.z;
+        if (const float afar = std::clamp((dist - 120) / 100, 0.0f, 1.0f); afar > 0 && (foot || horse(it.model))) {       // proposals, see Figures::trial()
+            if (trial('t') && foot) {
+                const map::Field w = map::fieldAt(m.ox + double(x), m.oy + double(y), map::Layout::Strips);
+                const float u = map::unit32(w.id);
+                if (u < 0.44f && w.edge > 0.6f && stubble_) { const uint32_t c = f.tint; auto less = [&](int k) { return uint32_t(float(c >> k & 255) * (1 - 0.3f * afar)) << k; }; f.tint = less(0) | less(8) | less(16) | (c & 0xff000000u); }
+            }
+            if (trial('s')) marks.push_back({f.x, f.y, f.z, (foot ? 0.95f : 1.5f) * f.scale, -0.42f * afar * std::clamp((1400 - dist) / 500, 0.0f, 1.0f), cast.nation});
+            if (trial('l')) f.scale *= 1 + 0.25f * afar;
+        }
+        if (trial('o') && dist < 900 && it.role == Item::Rifleman && foot) members.push_back({m.ox + double(x), m.oy + double(y), o.z, size, &t, it.index});
         f.z -= cut ? 0.0f : sink * f.scale, show(model, dist, f, p), f.z = ground_;
         static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
         if (way != 'a' && dist > 250 && (foot || way == 'b') && it.role != Item::Holder && it.role != Item::Mount && it.role != Item::Team) marks.push_back({f.x, f.y, f.z, (foot ? 1.5f : 4.2f) * f.scale, (way == 'b' ? 0.26f : 0.15f) * std::clamp((dist - 300) / (way == 'b' ? 300 : 700), 0.0f, 1.0f), cast.nation});
@@ -523,9 +539,51 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     }
 }
 
+// Round the section that is pointed at, and what it is and does: one of three proposals, see trial().
+void Figures::outline(app::View& v, const std::vector<std::unique_ptr<Stage>>& stages) const {
+    if (members.empty()) return;
+    float px = v.w / 2, py = v.h / 2;
+    if (!trial('c')) SDL_GetMouseState(&px, &py);               // c: in scripts, the middle of the picture
+    const Member* best = nullptr;
+    float least = 60 * v.scale;
+    for (auto& m : members) if (float x, y; v.project(m.x, m.y, double(m.z) + 0.9 * double(m.size), x, y)) if (const float d = hypotf(x - px, y - py); d < least) least = d, best = &m;
+    if (!best) return;
+    struct Corner { double x, y; float z; };
+    std::vector<Corner> all, hull;
+    int men = 0;
+    for (auto& m : members) if (m.of == best->of && m.squad == best->squad) {
+        ++men;
+        for (int k = 0; k < 10; ++k) { const double a = k * 0.6283185, r = 1.5 * double(m.size); all.push_back({m.x + std::cos(a) * r, m.y + std::sin(a) * r, m.z}); }
+    }
+    std::sort(all.begin(), all.end(), [](auto& a, auto& b) { return std::pair{a.x, a.y} < std::pair{b.x, b.y}; });
+    for (int side = 0; side < 2; ++side) {
+        const size_t from = hull.size();
+        for (auto& c : all) {
+            while (hull.size() >= from + 2) { auto &a = hull[hull.size() - 2], &b = hull.back(); if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0) break; hull.pop_back(); }
+            hull.push_back(c);
+        }
+        hull.pop_back(), std::reverse(all.begin(), all.end());
+    }
+    float x0 = 0, y0 = 0, low = 0, middle = 0;
+    for (size_t k = 0; k <= hull.size(); ++k) {
+        float x, y;
+        const Corner& c = hull[k % hull.size()];
+        if (!v.project(c.x, c.y, double(c.z) + 0.05, x, y)) return;
+        if (k) v.text.line(x0, y0, x, y, 3.4f * v.scale, 0x50101010u), v.text.line(x0, y0, x, y, 1.6f * v.scale, 0xe8f2f6f8u);
+        x0 = x, y0 = y, low = k ? std::max(low, y) : y, middle += k ? x / float(hull.size()) : 0;
+    }
+    std::string words;
+    for (auto& s : stages) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (&s->field.tracks[i] == best->of) words = s->now->companies[i].name;
+    const Stance& s = best->of->s[2];
+    words += ", " + std::to_string(best->squad + 1) + ". section: " + std::to_string(men) + (men == 1 ? " man " : " men ") + (s.fleeing ? "running away" : s.suppression > 550 ? "pinned down" : s.assault && s.moving ? "attacking" : s.form == Column && s.moving ? "on the march" : s.moving ? "advancing" : s.form == Rest ? "at rest" : s.firing ? "firing" : s.dug > 300 ? "dug in" : "waiting");
+    Text::Style t{13 * v.scale, 0xff1c2022u, 0xd8f2f6f8u};
+    v.text.add(middle - v.text.width(words, t) / 2, low + 18 * v.scale, words, t);
+}
+
 void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
-    batches_.clear(), marks.clear(), count = 0, ++frame_;
+    batches_.clear(), marks.clear(), members.clear(), count = 0, ++frame_;
+    stubble_ = v.terrain.season > 7.9f && v.terrain.season < 10;       // of winter corn, as tilled() in shaders/terrain.frag has it
     pixel_ = float(Camera::pixel(v.h)), clock_ = m.reel ? m.reel->now() : v.time;
     trodden_ = &v.terrain.trodden, ex_ = m.ex, ey_ = m.ey;
     static const bool review = std::getenv("WW2_PARADE");
@@ -538,8 +596,17 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
     if (v.camera.dist < kFigureReach * 1.6) {
         const float exag = v.terrain.frame.exag;
         auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
-        for (size_t i = 0; i < field.tracks.size(); ++i)
-            if (!stage.before->companies[i].gone()) draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i)));
+        // Whoever is seen for the first time has to be drawn up first, a third of a millisecond each: the nearest first, and the others in the next pictures.
+        static thread_local std::vector<std::pair<float, size_t>> fresh;
+        fresh.clear();
+        auto one = [&](size_t i) { draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i))); };
+        for (size_t i = 0; i < field.tracks.size(); ++i) if (!stage.before->companies[i].gone()) {
+            const auto& c = stage.now->companies[i];
+            if (field.tracks[i].cached >= 0) one(i);
+            else fresh.push_back({hypotf(float(m.ox + c.x / 10.0 - m.ex), float(m.oy + c.y / 10.0 - m.ey)), i});
+        }
+        std::sort(fresh.begin(), fresh.end());
+        for (const auto began = std::chrono::steady_clock::now(); auto& [d, i] : fresh) if (one(i); std::chrono::steady_clock::now() - began > std::chrono::milliseconds(6)) break;
         for (Party& p : field.parties) {                        // of the enemy's, those who pass near somebody of ours
             const Spot at = Field::middle(p.t, m.f);
             const auto near = [&](const sim::Company& c) { return c.side == g.player && !c.gone() && hypotf(float(c.x) / 10 - at.x, float(c.y) / 10 - at.y) < 700; };

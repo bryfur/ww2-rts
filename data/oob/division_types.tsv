@@ -3,27 +3,27 @@ type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	mo
 # France and Britain). tanks: also tankettes and, for units without tanks, armoured cars. trucks: lorries and tractors, not cars. battalions: infantry,
 # tank and cavalry (a Polish cavalry regiment counts as one). speed_km_day: a day's march that can be kept up for a week, chosen by us.
 # Source keys: sources.tsv; "ours" marks our own estimate.
-German infantry division, 1st wave	Germany	Infanterie-Division 1. Welle	17734	4842	615	0	48	75	9	30	0	0	niehorster_org; mueller
-German infantry division, 2nd wave	Germany	Infanterie-Division 2. Welle	15273	4854	509	0	48	75	9	30	0	0	niehorster_org; mueller
-German infantry division, 3rd wave	Germany	Infanterie-Division 3. Welle	17901	6033	248	0	48	75	9	25	0	0	niehorster_org; mueller
-German infantry division, 4th wave	Germany	Infanterie-Division 4. Welle	15019	4077	536	0	48	75	9	28	0	0	niehorster_org; mueller
+German infantry division, 1st wave	Germany	Infanterie-Division 1. Welle	17734	4842	615	0	48	75	9	30	0	0	niehorster_org; mueller; dap20255 (17,875 men; 2nd and 4th wave 1,000 to 2,000 fewer, 3rd 600 more)
+German infantry division, 2nd wave	Germany	Infanterie-Division 2. Welle	15273	4854	509	0	48	75	9	30	0	0	niehorster_org; mueller; dap20255 (17,875 men; 2nd and 4th wave 1,000 to 2,000 fewer, 3rd 600 more)
+German infantry division, 3rd wave	Germany	Infanterie-Division 3. Welle	17901	6033	248	0	48	75	9	25	0	0	niehorster_org; mueller; dap20255 (17,875 men; 2nd and 4th wave 1,000 to 2,000 fewer, 3rd 600 more)
+German infantry division, 4th wave	Germany	Infanterie-Division 4. Welle	15019	4077	536	0	48	75	9	28	0	0	niehorster_org; mueller; dap20255 (17,875 men; 2nd and 4th wave 1,000 to 2,000 fewer, 3rd 600 more)
 German infantry division, 50th	Germany	50. Infanterie-Division (Grenztruppen)	12000	3000	400	0	24	9	9	28	0	0	ldw (9 companies and 3 anti-tank guns to a regiment); ours (men, horses, lorries, guns)
 German Landwehr division	Germany	Landwehr-Division	15000	5000	250	0	36	36	9	25	0	0	ours (after the 3rd wave)
 German motorised infantry division	Germany	Infanterie-Division (mot.)	16445	0	1687	18	48	72	9	120	1	0	niehorster_org; mueller
-German mountain division, 1st	Germany	1. Gebirgs-Division	17200	5000	1000	0	48	72	9	25	0	0	niehorster_org; ours (men, animals, lorries)
-German mountain division, 2nd	Germany	2. Gebirgs-Division	13100	3500	700	0	24	48	6	25	0	0	niehorster_org (as the 3rd); ours (men, animals, lorries)
-German mountain division, 3rd	Germany	3. Gebirgs-Division	13100	3500	700	0	24	48	6	25	0	0	niehorster_org; ours (men, animals, lorries)
-German panzer division, 1st	Germany	1. Panzer-Division	11800	0	1400	309	24	48	7	120	1	1	niehorster_org; niehorster (tanks); ours (men and lorries, after the usual 11,800 men)
-German panzer division, 2nd	Germany	2. Panzer-Division	11800	0	1400	322	24	48	7	120	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
-German panzer division, 3rd	Germany	3. Panzer-Division mit Panzer-Lehr-Abteilung	12200	0	1450	391	24	48	8	120	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
-German panzer division, 4th	Germany	4. Panzer-Division	10300	0	1200	341	24	33	6	120	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
-German panzer division, 5th	Germany	5. Panzer-Division	12000	0	1450	335	24	51	8	120	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
+German mountain division, 1st	Germany	1. Gebirgs-Division	17200	5000	1000	0	48	72	9	25	0	0	niehorster_org; dap20255 (about 17,000 men with three regiments); ours (animals, lorries)
+German mountain division, 2nd	Germany	2. Gebirgs-Division	13100	3500	700	0	24	48	6	25	0	0	niehorster_org (as the 3rd); dap20255 (about 17,000 men with three regiments); ours (animals, lorries)
+German mountain division, 3rd	Germany	3. Gebirgs-Division	13100	3500	700	0	24	48	6	25	0	0	niehorster_org; dap20255 (about 17,000 men with three regiments); ours (animals, lorries)
+German panzer division, 1st	Germany	1. Panzer-Division	11800	0	1400	309	24	48	7	120	1	1	niehorster_org; niehorster (tanks); dap20255 (about 12,000 men); ours (lorries, the men of each division)
+German panzer division, 2nd	Germany	2. Panzer-Division	11800	0	1400	322	24	48	7	120	1	1	niehorster_org; niehorster (tanks); dap20255 (about 12,000 men); ours (lorries, the men of each division)
+German panzer division, 3rd	Germany	3. Panzer-Division mit Panzer-Lehr-Abteilung	12200	0	1450	391	24	48	8	120	1	1	niehorster_org; niehorster (tanks); dap20255 (about 12,000 men); ours (lorries, the men of each division)
+German panzer division, 4th	Germany	4. Panzer-Division	10300	0	1200	341	24	33	6	120	1	1	niehorster_org; niehorster (tanks); dap20255 (about 12,000 men); ours (lorries, the men of each division)
+German panzer division, 5th	Germany	5. Panzer-Division	12000	0	1450	335	24	51	8	120	1	1	niehorster_org; niehorster (tanks); dap20255 (about 12,000 men); ours (lorries, the men of each division)
 German panzer division, 10th	Germany	10. Panzer-Division (in Aufstellung)	8000	0	900	150	12	27	5	120	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
 German Panzer Division Kempf	Germany	Panzerverband Ostpreußen	9500	0	1100	164	48	51	5	110	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
-German light division, 1st	Germany	1. leichte Division mit Panzer-Regiment 11	11000	0	1300	226	24	51	7	130	1	1	niehorster_org; niehorster (tanks); ours (men and lorries, after the usual 10,800 men)
-German light division, 2nd	Germany	2. leichte Division	10800	0	1300	85	24	51	6	130	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
-German light division, 3rd	Germany	3. leichte Division	10000	0	1300	80	24	51	5	130	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
-German light division, 4th	Germany	4. leichte Division	10800	0	1300	62	24	51	6	130	1	1	niehorster_org; niehorster (tanks); ours (men and lorries)
+German light division, 1st	Germany	1. leichte Division mit Panzer-Regiment 11	11000	0	1300	226	24	51	7	130	1	1	niehorster_org; niehorster (tanks); dap20255 (about 11,000 men); ours (lorries, the men of each division)
+German light division, 2nd	Germany	2. leichte Division	10800	0	1300	85	24	51	6	130	1	1	niehorster_org; niehorster (tanks); dap20255 (about 11,000 men); ours (lorries, the men of each division)
+German light division, 3rd	Germany	3. leichte Division	10000	0	1300	80	24	51	5	130	1	1	niehorster_org; niehorster (tanks); dap20255 (about 11,000 men); ours (lorries, the men of each division)
+German light division, 4th	Germany	4. leichte Division	10800	0	1300	62	24	51	6	130	1	1	niehorster_org; niehorster (tanks); dap20255 (about 11,000 men); ours (lorries, the men of each division)
 German cavalry brigade	Germany	1. Kavallerie-Brigade	6684	4552	205	0	12	21	3	50	0	0	niehorster_org; mueller
 German airborne division	Germany	7. Flieger-Division	9000	0	200	0	12	24	7	100	1	0	ours
 German motorised regiment	Germany	Infanterie-Regiment (mot.)	3200	0	500	0	0	12	3	120	1	0	ours (after niehorster_org, motorised infantry regiment)

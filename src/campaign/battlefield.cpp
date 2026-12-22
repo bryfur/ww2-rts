@@ -10,6 +10,7 @@
 #include <sstream>
 
 namespace battlefield {
+std::vector<uint8_t> camps(const campaign::Campaign& c);         // fights.cpp
 using namespace campaign;
 
 // ---- Where ----------------------------------------------------------------------------------------------------
@@ -285,6 +286,11 @@ bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenari
         made.push_back({bx, by});
     }
     g.prepare();
+    // Whole, all of them: who has the war at hand knows better, Campaign::lend().
+    std::vector<sim::Bridge> all;
+    for (const map::Bridge& q : world.bridges(at.x, at.y, at.x + g.w * g.cell, at.y + g.h * g.cell, 6)) if (q.kind == map::CrossingKind::RoadBridge || q.kind == map::CrossingKind::RailBridge)
+        all.push_back({.id = q.id, .x = int32_t(q.x - at.x), .y = int32_t(q.y - at.y), .length = int32_t(q.length), .rail = q.kind == map::CrossingKind::RailBridge});
+    b.add(all);
     return true;
 }
 
@@ -305,6 +311,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     std::snprintf(scene, sizeof scene, "sector:%.4f:%.4f:4", lat, lon);
     auto b = std::make_unique<sim::Battle>();
     if (!ground(world, scene, *b, f.scene)) return error = "no ground for " + std::string(scene), std::move(f);
+    c.lend(b->bridges, camps(c)), b->span();
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
     // Germany and its friends are the battle's first side, whoever attacks.

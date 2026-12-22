@@ -344,7 +344,7 @@ Run 200 unattended battles with the historical plans:
 | Measure | Historical accounts | Pass |
 |---|---|---|
 | Poles hold the railway at dusk | Yes | At least 60 % of runs |
-| Polish casualties | About 500–530 | Median 350–750 |
+| Polish casualties | About 500–530, the whole brigade | Open: the battle has only the line and the guns; the band is drawn anew once it is known how the losses divide |
 | German tanks out of action | 50, 62, 76 or "over 100", by source | Median 40–120 |
 | German tanks repaired in two days | "Most" | At least half |
 

@@ -69,6 +69,54 @@ static void ground() {
     check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "each goes where he is carried, or not at all");
     b.ground.loads = {{4100, 3000, Carry::None}, {4100, 6000, Carry::None}}, b.ground.prepare();
     check(over(Mover::Men) == -1 && over(Mover::Light) == -1, "over broken bridges nobody goes");
+    // The same by a change on the spot; and what has been remembered of ways is forgotten.
+    const size_t near = std::abs(b.ground.ways()[0].second - 3000) < 200 ? 0 : 1;
+    b.ground.carry(near, Carry::All);
+    check(std::abs(over(Mover::Heavy) - 3000) < 100, "mended, it carries again");
+    b.ground.carry(1 - near, Carry::Light), b.ground.carry(near, Carry::None);
+    check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100, "blown, one goes round by the next that carries him");
+    const uint32_t views = b.ground.stamp();
+    b.ground.carry(near, Carry::Men);
+    check(b.ground.stamp() == views && std::abs(over(Mover::Men) - 3000) < 100, "and what one sees has not changed by it");
+}
+
+// A river across the field with two bridges; a company of ours on its way over the near one, one of his beyond.
+static void bridges() {
+    Battle b = field();
+    paint(b, 4000, 4200, Water);
+    for (int y = 0; y < b.ground.h; ++y) for (int x = 4000 / 32; x < 4200 / 32; ++x) if (std::abs(y * 32 - 3000) < 40 || std::abs(y * 32 - 6000) < 40) b.ground.edge[b.ground.at(x, y)] = Crossing;
+    const int us = b.add("motorised rifle company", "ours", 0, 3000, 3000, 550, 0), rear = b.add("motorised rifle company", "behind", 0, 1000, 3000, 550, 0), him = b.add("uhlan squadron", "his", 1, 7500, 3000, 550, 0);
+    b.add(std::vector<Bridge>{{.id = 9, .x = 4100, .y = 6000, .length = 200}, {.id = 7, .x = 4100, .y = 3000, .length = 200}}), b.span();
+    check(b.bridges.size() == 2 && b.bridges[0].id == 7, "bridges stand in order");
+    auto over = [&](const Battle& q, int i) { for (size_t k = 0; k + 1 < q.companies[size_t(i)].path.size(); k += 2) if (std::abs(q.companies[size_t(i)].path[k] - 4100) < 90) return int(q.companies[size_t(i)].path[k + 1]); return -1; };
+    b.order(rear, Order::Move, 5500, 3000, 0);
+    check(std::abs(over(b, rear) - 3000) < 100, "the way leads over the near one");
+    b.companies[size_t(us)].x = 40000, b.companies[size_t(us)].y = 30000;
+    check(b.prepare(0, Side::Germany) && !b.blow(0, Side::Germany) && b.bridges[0].state == Bridge::Prepared, "not while our own are on it");
+    b.companies[size_t(us)].x = 30000;
+    const uint64_t before = b.hash();
+    check(b.blow(0, Side::Germany) && b.blown.size() == 1 && b.hash() != before, "once they are over it goes");
+    check(std::abs(over(b, rear) - 6000) < 100, "and who was to go over it takes the other way");
+    check(b.bridgesAs(Side::Germany)[0].state == Bridge::Blown && b.bridgesAs(Side::Poland)[0].state == Bridge::Whole, "the enemy does not know it yet");
+    b.companies[size_t(him)].x = 55000, b.step();
+    check(b.bridgesAs(Side::Poland)[0].state == Bridge::Blown && b.blown.empty(), "until somebody has come near enough to see it");
+    // Saved, and opened on a ground on which it stands.
+    Battle c;
+    c.ground = b.ground;
+    for (size_t k = 0; k < c.ground.ways().size(); ++k) c.ground.carry(k, Carry::All);
+    check(c.load(b.save()) && c.hash() == b.hash(), "a saved battle has its bridges again");
+    for (int k = 0; k < 30; ++k) b.step(), c.step();
+    check(c.hash() == b.hash() && over(c, rear) == over(b, rear), "and goes on the same");
+    // Two side by side are one crossing: it is shut when both are gone.
+    Battle d = field();
+    paint(d, 4000, 4200, Water);
+    for (int y = 0; y < d.ground.h; ++y) for (int x = 4000 / 32; x < 4200 / 32; ++x) if (std::abs(y * 32 - 3000) < 70) d.ground.edge[d.ground.at(x, y)] = Crossing;
+    const int one = d.add("motorised rifle company", "ours", 0, 2000, 3000, 550, 0);
+    d.add(std::vector<Bridge>{{.id = 1, .x = 4100, .y = 2980}, {.id = 2, .x = 4100, .y = 3020}}), d.span();
+    std::vector<int32_t> way;
+    check(d.blow(0, Side::Germany) && d.ground.path(3000, 3000, 5000, 3000, Mover::Men, way), "one of two side by side still carries");
+    check(d.blow(1, Side::Germany) && !d.ground.path(3000, 3000, 5000, 3000, Mover::Men, way), "with both gone nobody comes over");
+    (void)one;
 }
 
 static void shooting() {
@@ -186,6 +234,29 @@ static void orders() {
         check(b.companies[1].seen < 300 && b.companies[1].men == b.companies[1].start, "nobody shoots at what a patrol reported");
     }
     check(found == 1, "patrols find an enemy nobody can see, and only patrols do");
+    // The table of weapons is read by the names of its columns, and several hands add some: here one sees if they were mixed up.
+    auto gun = [](const char* n) { for (int i = 0; i < weaponCount(); ++i) if (std::string(weapons[i].name) == n) return weapons[i]; return Weapon{}; };
+    check(gun("rifles").rate == 10 && gun("light machine guns").rate == 100 && gun("heavy machine guns").rate == 250 && gun("105 mm howitzers").rate == 0, "small arms have their rate of fire, and only they");
+    check(gun("rifles").shell == 0 && std::abs(gun("105 mm howitzers").shell - 14.8f) < 0.01f && gun("rifles").range == 500, "and the weight of a shell is not taken for it");
+    // Rounds, for whoever draws and sounds the fight: more the nearer, none from who is silent, and the beats add up to the minute.
+    int fired[2] = {};
+    for (int far = 0; far < 2; ++far) {
+        b = field();
+        b.add("German rifle company", "g", 0, 2000, 4000, 500, 0), b.add("Polish rifle company", "p", 1, far ? 2450 : 2150, 4000, 500, 0);
+        b.companies[0].seen = b.companies[1].seen = 1000;
+        b.step(), b.step();
+        Company& g = b.companies[0];
+        check(g.fired && b.rounds(0, 0) >= 0, "a company in a fight fires");
+        g.suppression = 0;
+        for (b.beat = 0; b.beat < b.beats; ++b.beat) fired[far] += b.rounds(0, 0);
+        b.beat = 0;
+        const float d = float(b.companies[1].x - g.x) / 10, want = float(g.arms[0]) * weapons[types[g.type].group[0].weapon].rate * (d < 400 ? 0.5f - 0.3f * d / 400 : 0.2f - 0.12f * (d - 400) / 800);
+        check(std::abs(float(fired[far]) - want) <= 1, "the beats of a minute add up to it");
+        g.fired = false;
+        check(b.rounds(0, 0) == 0, "who does not fire has no rounds");
+    }
+    check(fired[0] > fired[1] * 3 / 2, "and at 150 m more than at 450");
+    printf("     a rifle company's rifles: %d rounds a minute at 150 m, %d at 450\n", fired[0], fired[1]);
     // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
     for (Order o : {Order::Move, Order::Assault}) {
         b = field();
@@ -384,7 +455,8 @@ static void promises() {
 static void beats() {
     // Six short steps make a minute, and a minute of six beats comes to much the same as a minute at once.
     double men[2] = {}, tanks[2] = {}, scared[2] = {};
-    for (uint64_t s = 1; s <= 24; ++s) for (int six = 0; six < 2; ++six) {
+    constexpr int kFights = 120;
+    for (uint64_t s = 1; s <= kFights; ++s) for (int six = 0; six < 2; ++six) {
         Battle b = brawl(s);
         b.beats = six ? 6 : 1;
         for (int k = 0; k < 200; ++k) {
@@ -393,7 +465,7 @@ static void beats() {
         }
         for (const Company& c : b.companies) { men[six] += c.start - c.men - c.captured; for (int k = 0; k < kKinds; ++k) tanks[six] += c.broken[k] + c.wrecked[k]; }
     }
-    printf("     24 fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", men[0] / 24, men[1] / 24, tanks[0] / 24, tanks[1] / 24, scared[0] / 1e5, scared[1] / 1e5);
+    printf("     %d fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", kFights, men[0] / kFights, men[1] / kFights, tanks[0] / kFights, tanks[1] / kFights, scared[0] / 1e5, scared[1] / 1e5);
     check(std::fabs(men[1] / men[0] - 1) < 0.2 && std::fabs(tanks[1] / tanks[0] - 1) < 0.2, "beats change little of what a fight costs");
 
     Battle b = field();
@@ -442,13 +514,14 @@ static void words() {
     check(east(b) > x + 500, "ten minutes later it goes on by itself");
 
     int up = 0, down = 0;
-    for (uint64_t s = 1; s <= 12; ++s) for (Word w : {Word::Halt, Word::Down}) {
+    for (uint64_t s = 1; s <= 60; ++s) for (Word w : {Word::Halt, Word::Down}) {
         b = near(Order::Move), b.seed = s;
         b.add("cavalry machine-gun squadron", "guns", 1, 3850, 4100, 600, 800);
         b.call(0, w);
         for (int k = 0; k < 9; ++k) b.step();
         (w == Word::Down ? down : up) += b.companies[0].start - b.companies[0].men;
     }
+    printf("     sixty times nine minutes before machine guns: %d men hit standing, %d lying\n", up, down);
     check(down * 4 < up * 3, "men who lie down lose fewer");
 
     b = near(Order::Move);
@@ -734,7 +807,7 @@ static void works() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs(), works();
+    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs(), works();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

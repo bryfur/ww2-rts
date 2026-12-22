@@ -52,7 +52,9 @@ bool read(const std::string& w, const std::string& v, const std::string& t, Tabl
         const std::string name = ws.of(r, "name");
         if (name.empty() || out.weapon.count(name)) return error = "weapons.tsv: no name, or twice: " + name, false;
         out.weapon[name] = int(out.weapons.size());
-        out.weapons.push_back({keep(name), int(n("range")), n("soft"), n("noise"), n("shots"), n("hit500"), n("p100"), n("p500"), n("p1000"), n("indirect") != 0, int(n("minutes")), int(n("min_range")), n("smoke") != 0, n("shell_kg"), n("calibre_mm"), n("velocity_ms")});
+        // By name, not by place: two branches that each add a number would else swap them without a word.
+        out.weapons.push_back({.name = keep(name), .range = int(n("range")), .soft = n("soft"), .noise = n("noise"), .shots = n("shots"), .hit500 = n("hit500"), .pierce100 = n("p100"), .pierce500 = n("p500"), .pierce1000 = n("p1000"), .indirect = n("indirect") != 0,
+                               .minutes = int(n("minutes")), .least = int(n("min_range")), .smoke = n("smoke") != 0, .shell = n("shell_kg"), .calibre = n("calibre_mm"), .speed = n("velocity_ms"), .rate = n("rate")});
     }
     auto find = [&](const std::map<std::string, int>& m, const std::string& name) { auto i = m.find(name); return i == m.end() ? -1 : i->second; };
     for (auto& r : vs.rows) {

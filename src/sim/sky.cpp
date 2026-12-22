@@ -33,7 +33,8 @@ float Battle::clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const {
 }
 
 void Battle::sky() {
-    bombed.clear(), bursts.clear();
+    bombed.clear(), bursts.clear(), blown.clear();
+    if (!bridges.empty()) notice();
     std::erase_if(smokes, [&](const Smoke& s) { return s.until <= tick; });
     for (Smoke& s : smokes) if (!s.fixed) s.x += weather.windX, s.y += weather.windY;
     std::erase_if(fires, [&](const FireTask& f) { return f.end <= tick; });

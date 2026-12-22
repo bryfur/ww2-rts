@@ -211,6 +211,9 @@ struct Hq {
     bool asks = false;                                          // lays its options before the player and goes on as before until he approves one
     Directive order;
     int16_t orderIn = -1;                                       // hours until `order` arrives; -1: it has, or there is none
+    // What it goes by. `order` is what he has signed last; until that arrives the one before it runs, or if there was none, its staff's own plan.
+    bool runs = false;
+    Directive running;
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it

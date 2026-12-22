@@ -507,6 +507,29 @@ int main(int, char** argv) {
         check(!told() && a.hqs[2].held, "one army of it is given back to its staff: divisions that still go by his order", told());
         for (int i = 0; i < 24; ++i) a.step();
         check(!told(), "a day later too, though the group is still his", told());
+        {   // A new attack signed when the old goal has been taken is not reported as reached, and does not end before it has begun.
+            Campaign c = war();
+            c.player = 1;
+            for (int i = 0; i < 24; ++i) c.step();
+            Directive one = d, two = d;
+            one.objective = 25 * 90 + 47, two.objective = 25 * 90 + 65;
+            c.direct(0, one);
+            for (int i = 0; i < 24 * 8 && c.enemies(1, c.owner[size_t(one.objective)]); ++i) c.step();
+            const bool ours = !c.enemies(1, c.owner[size_t(one.objective)]);
+            for (int i = 0; i < 24; ++i) c.step();
+            const size_t before = c.events.size();
+            const Reply n = c.direct(0, two);
+            for (int i = 0; i < n.arrives + 2; ++i) c.step();
+            int wrong = 0;
+            for (size_t i = before; i < c.events.size(); ++i) wrong += c.events[i].what == Event::Done && c.events[i].hq == 0;
+            check(ours && n && !wrong && c.hqs[0].runs && c.hqs[0].stance == Stance::Attack && c.hqs[0].running.objective == two.objective, "a new attack after the old goal was taken: reported as reached before it begins", wrong);
+            // While a second order travels the first one runs.
+            Directive back = two;
+            back.objective = 30 * 90 + 60;
+            const Reply m = c.direct(0, back);
+            c.step();
+            check(m && c.hqs[0].running.objective == two.objective && c.hqs[0].order.objective == back.objective, "until the next one arrives it goes by the one before", 1);
+        }
         // The same with a halt: it does not call off what is under way before it has arrived.
         Campaign b = war();
         b.player = 1;

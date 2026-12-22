@@ -337,6 +337,46 @@ static void sky() {
     check(b.bombed.empty(), "and only once");
 }
 
+// Guns: laid before they fire, a few minutes from a man found to the first shell, a plan that takes time, and up with the attack.
+static void gunners() {
+    // Minutes until a battery fires at men whom only others see: it has just halted, it has stood there for long, or the rule is off.
+    int first[3] = {};
+    for (int k = 0; k < 3; ++k) {
+        Battle b = field(384);
+        if (k == 2) b.without = Battle::Gunnery;
+        for (int x = 3600; x < 4000; x += 32) paint(b, x, x + 32, Wood);
+        b.add("105 mm battery", "guns", 0, 1000, 6000, 500, 500);
+        for (int j = 0; j < 3; ++j) b.add("Polish rifle company", "p", 1, 7000, 5900 + 100 * j, 500, 0);
+        for (Company& c : b.companies) if (c.side == Side::Poland) c.path = {7000, 1000};
+        if (!k) b.companies[0].halted = b.tick;
+        else b.tick += 60;
+        const int began = b.tick;
+        while (!b.companies[0].fired && b.tick - began < 60) { for (int j = 1; j < 4; ++j) { Company& c = b.companies[size_t(j)]; if (c.seen < 600) c.found = b.tick; c.seen = 1000; } b.step(); }
+        first[k] = b.tick - began;
+    }
+    printf("     guns fire at what others see after %d minutes when they have just halted, %d when they stood, %d without the rule\n", first[0], first[1], first[2]);
+    check(first[0] >= 15 && first[0] <= 19, "a battery is laid for a quarter of an hour before it fires at what others see");
+    check(first[1] >= 6 && first[1] <= 10 && first[2] <= 4, "and finds the range for some minutes");
+
+    // Nobody has seen the enemy on the objective: a prepared attack gets shells on it all the same, one without a plan does not.
+    int blind[2] = {};
+    for (int called = 0; called < 2; ++called) {
+        Battle b = field(384);
+        b.add("105 mm battery", "guns", 0, 1000, 6000, 500, 500);
+        for (int j = 0; j < 4; ++j) b.add("German rifle company", "g", 0, 4000, 5700 + 200 * j, 500, 0);
+        b.add("Polish rifle company", "p", 1, 9500, 6000, 500, 900);                 // behind the objective, and nobody has seen him
+        b.battalions.push_back(b.battalions[0]);
+        b.battalions[0].companies = {1, 2, 3, 4}, b.battalions[2].companies = {0};
+        b.companies[0].battalion = 2;
+        Task t{b.tick + 45, Mission::Attack, 8000, 6000, 4000, 6000, 1200, b.tick + 240};
+        t.called = called;
+        b.battalions[0].plan = {t};
+        for (int k = 0; k < 70; ++k) b.step(), blind[called] += b.companies[0].aimed;
+    }
+    printf("     minutes of shells on an objective where nobody was seen: %d with a fire plan, %d without\n", blind[0], blind[1]);
+    check(blind[0] > 5 && !blind[1], "without a fire plan no shells on ground where nobody was seen");
+}
+
 // Shelled ground is remembered, and nobody fights otherwise for it.
 static void shelled() {
     Battle b = field();
@@ -898,6 +938,25 @@ static void staffs() {
         check(again.load(b.save()) && again.bridges[0].spared && again.hash() == b.hash(), "which is saved");
         for (int k = 0; k < 40; ++k) { for (Company& c : b.companies) c.seen = 1000; b.step(); }
         check(b.bridges[0].state == Bridge::Prepared, "it stands though he is before it");
+        {   // A minute that somebody had set for it does not outlast his word, and his word can be taken back (92).
+            Battle c = b;
+            c.bridges[0].fuse = c.tick + 1, c.bridges[0].spared = 0;
+            check(c.spare(0, Side::Poland, true) && c.bridgeAs(c.bridges[0], Side::Poland).fuse < 0, "a fuse that was set is put out by his word (92)");
+            c.companies[3].state = State::Gone;
+            for (int k = 0; k < 5; ++k) c.step();
+            check(c.bridges[0].state == Bridge::Prepared && c.spare(0, Side::Poland, false) && c.wouldFire(0, Side::Poland).why == Battle::Firing::Now && c.fire(0, Side::Poland), "    it stands, and can still be let go or fired (92)");
+        }
+        {   // A file of version 13: one wish for both, and a side's own bit where its engineers had found the other's charges (96).
+            Battle old = b;
+            old.bridges[0].by = Side::Germany, old.bridges[0].spared = 1, old.bridges[0].known = 1 << int(Side::Poland);
+            Battle c;
+            c.ground = b.ground;
+            const bool read = c.load(old.save(13));
+            check(read && c.bridgeAs(c.bridges[0], Side::Poland).state == Bridge::Prepared && c.bridgeAs(c.bridges[0], Side::Poland).by == Side::Germany, "from an older file: charges once found are still known (96)");
+            check(read && c.bridgeAs(c.bridges[0], Side::Germany).spared && !c.bridgeAs(c.bridges[0], Side::Poland).spared, "    and the wish is of the side whose charges they are");
+            old.bridges[0].state = Bridge::Blown, old.bridges[0].known = 1 << int(Side::Germany);
+            check(c.load(old.save(13)) && c.bridgeAs(c.bridges[0], Side::Germany).state == Bridge::Blown && c.bridgeAs(c.bridges[0], Side::Poland).state == Bridge::Whole, "    and who had seen that it was gone");
+        }
         b.companies[3].state = State::Gone;
         const bool lit = b.fire(0, Side::Poland);
         b.step(), b.step();
@@ -1119,6 +1178,12 @@ static void places() {
         int laid = -1;
         for (int k = 0; k < 120 && laid < 0; ++k) { b.step(); if (b.bunkers[1].state == Bunker::Prepared) laid = k; }
         check(laid > 20 && b.bunkers[1].by == Side::Poland, "after a while the charges are laid");
+        {   // The enemy's wish is his own affair: it does not hold our charges back, and he learns nothing by it.
+            Battle c = b;
+            check(c.spareWork(1, Side::Germany, true) && !c.bunkersAs(Side::Poland)[1].spared && c.bunkersAs(Side::Germany)[1].spared && c.bunkersAs(Side::Germany)[1].state == Bunker::Whole, "the enemy may want it to stand, and does not hear of charges");
+            c.order(0, Order::Move, 4400, 4000, 0), minutes(c, 5);
+            check(c.fireWork(1, Side::Poland) && (minutes(c, 30), c.bunkers[1].state == Bunker::Blown), "    it goes all the same when we say so");
+        }
         check(b.spareWork(1, Side::Poland, true) && b.fireWork(1, Side::Poland) && !b.bunkers[1].spared, "he can let it stand, and think again");
         minutes(b, 3);
         check(b.bunkers[1].state == Bunker::Prepared, "not while our own are at it");
@@ -1312,7 +1377,7 @@ static void mended() {
 }
 
 int main() {
-    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs(), works(), places(), mended();
+    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), gunners(), shelled(), saving(), staffs(), works(), places(), mended();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

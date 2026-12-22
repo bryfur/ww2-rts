@@ -150,6 +150,9 @@ struct Unit {                                                   // a division, o
     Mission nextMission = Mission::Stand;                       // an order on its way: nothing is done about it before it arrives
     int32_t nextTarget = -1;                                    // its square, or -1 when none is coming
     int16_t nextIn = 0;                                         // hours until it does
+    // Whose: the player's, given to the division itself or by the directive of a staff he leads. Then it is carried out at any odds, see drill().
+    bool told = false, nextTold = false;                        // the mission it has; the order on its way
+    int8_t waited = 0;                                          // hours beside the enemy for others under the same order
     Reason reason = Reason::None;
     State was = State::Ready;                                   // before its sector was opened
     int32_t sector = 0;                                         // Sector::id it is fighting in
@@ -208,6 +211,9 @@ struct Hq {
     bool asks = false;                                          // lays its options before the player and goes on as before until he approves one
     Directive order;
     int16_t orderIn = -1;                                       // hours until `order` arrives; -1: it has, or there is none
+    // What it goes by. `order` is what he has signed last; until that arrives the one before it runs, or if there was none, its staff's own plan.
+    bool runs = false;
+    Directive running;
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it
@@ -479,6 +485,7 @@ public:
         bool told = false;                                      // the player's country knows that it is blown, though not by its own hand
     };
     std::vector<Bridge> bridges;
+    static constexpr int32_t kHeld = INT32_MAX;                 // as a fuse: the player has ordered it to stand, in a battle, and has not taken that back
     bool knows(const Bridge& b, uint8_t nation) const { return friends(nation, b.nation) || (nation == player && b.told); }        // what has been done to it
     struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
     std::vector<Charge> charges;
@@ -521,7 +528,9 @@ public:
     Reply consider(int unit, Mission m, int cell) const;
     Reply order(int unit, Mission m, int cell);
     void release(int unit);
-    Reply entrain(int unit, int cell);                          // by rail
+    // By rail. lines: of lines(its nation), for whoever asks for many at once; a search that finds no way goes over the whole network.
+    Reply entrain(int unit, int cell, const std::vector<int32_t>* lines = nullptr);
+    std::vector<int32_t> lines(uint8_t nation) const;           // [square]: which of the networks that nation can run trains on, 0: none. As things stand now
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
     // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
     void shotDown(const std::vector<int>& zones, int side, int planes);         // over a battle of companies: taken from the groups that support the front there
@@ -530,6 +539,7 @@ public:
     // What hangs on 2.5: with the armies of 1936 the Soviet Union beats Finland within sixty days in 2 of 8 wars, with 4 in 8 of 8; Germany and Italy are never that
     // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
+    const char* dry(const Unit& u) const;                       // player.cpp: what it has run out of
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
@@ -741,14 +751,13 @@ private:
     void peacetime(uint8_t by, uint8_t of);
     void pact();
     void drill(int unit);
-    bool ordered(const Unit& u) const;
     bool companions(int unit) const;
     void reserves();
     void guards();
     void defend(int hq);
     int breakout(const Unit& u) const;
     int refuge(const Unit& u) const;
-    void send(Unit& u, Mission m, int cell, int delay);
+    void send(Unit& u, Mission m, int cell, int delay, bool his = false);       // his: the player's own
     float expected(uint8_t nation, int cell, int reach) const;  // strength it believes stands within reach
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp

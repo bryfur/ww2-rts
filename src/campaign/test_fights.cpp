@@ -96,6 +96,44 @@ int main(int, char** argv) {
         check(bare == mown && before == after, "and two hours of that battle, to the last byte the same", double(mown.size()));
         world.setPlots(nullptr);
     }
+    {   // The war and a battle of its own agree about a bridge, hour by hour: his wish, and what he has heard (92, 94).
+        Campaign a = c;
+        a.companies = true, a.player = germany;
+        battlefield::Fights f(world, layout);
+        f.hour(a);
+        int his = -1;
+        size_t at = 0;
+        for (; at < f.list.size() && his < 0; ++at) for (auto& m : f.list[at].members) if (a.units[size_t(m.unit)].nation == germany) his = int(m.side);
+        check(his >= 0, "a battle of his is on", double(f.list.size()));
+        if (his >= 0) {
+            const int id = f.list[at - 1].id;
+            uint8_t foe = 0;
+            for (auto& m : f.list[at - 1].members) if (int(m.side) != his) foe = a.units[size_t(m.unit)].nation;
+            sim::Battle& b = *f.find(id)->battle;
+            const int due = b.tick + 200;
+            const int cell = a.units[size_t(f.list[at - 1].members[0].unit)].cell;
+            auto both = [&](uint64_t n, sim::Bridge::State s, int side) {
+                sim::Bridge q;
+                q.id = n, q.x = 3000 + int(n) * 500, q.y = 3000, q.length = 40, q.state = s, q.by = sim::Side(side), q.since = b.tick - 5, q.known = s == sim::Bridge::Blown ? uint8_t(1 << side) : uint8_t(0);
+                b.add({q});
+                Campaign::Bridge w;
+                w.id = n, w.cell = cell, w.state = s == sim::Bridge::Blown ? Campaign::Bridge::Blown : Campaign::Bridge::Prepared, w.nation = side == his ? germany : foe, w.length = 40, w.since = q.since, w.battle = true;
+                a.bridges.insert(std::lower_bound(a.bridges.begin(), a.bridges.end(), n, [](auto& x, uint64_t y) { return x.id < y; }), w);
+            };
+            auto war_ = [&](uint64_t n) -> Campaign::Bridge& { return *std::find_if(a.bridges.begin(), a.bridges.end(), [&](auto& x) { return x.id == n; }); };
+            auto here = [&](uint64_t n) -> sim::Bridge& { auto& l = f.find(id)->battle->bridges; return *std::find_if(l.begin(), l.end(), [&](auto& x) { return x.id == n; }); };
+            both(1, sim::Bridge::Blown, 1 - his), both(2, sim::Bridge::Blown, 1 - his), both(3, sim::Bridge::Prepared, his), both(4, sim::Bridge::Prepared, his);
+            war_(1).told = true;
+            here(3).spared = uint8_t(1 << his), war_(3).fuse = war_(4).fuse = due;
+            f.hour(a);
+            check(here(1).known >> his & 1, "what the war has told him his side in the battle knows (94)", here(1).known);
+            check(!(here(2).known >> his & 1) && !war_(2).told, "    and what it has not, neither", here(2).known);
+            check(here(3).fuse < 0 && war_(3).fuse == Campaign::kHeld, "a bridge he wants to stand gets no minute from the war (92)", here(3).fuse);
+            check(here(4).fuse == due, "    another does", here(4).fuse);
+            here(3).spared = 0, f.hour(a);
+            check(war_(3).fuse == -1, "    and when he lets it go again it is as any other (92)", war_(3).fuse);
+        }
+    }
     {   // The same for the war's own battles, booked twice without a minute between.
         Campaign a = c;
         a.companies = true;
@@ -200,7 +238,7 @@ int main(int, char** argv) {
     std::vector<uint8_t> owned = a.owner;
     int twice = 0, lost = 0, apart = 0, holes = 0, zero = 0, most = 0, shut = 0, leaps = 0;
     double balance = 0;
-    std::set<int> ids;
+    std::set<int> ids, danzig;
     savefile::File saved;
     auto hour = [&](Campaign& w, battlefield::Fights& f, int threads) { f.until(w.hour * 60 + 60, threads), w.step(), f.hour(w); };
     for (int h = 0; h < hours; ++h) {
@@ -234,6 +272,7 @@ int main(int, char** argv) {
         std::vector<int> in(a.units.size());
         for (auto& f : fights->list) {
             ids.insert(f.id), zero += f.id <= 0;
+            for (auto& m : f.members) if (a.units[size_t(m.unit)].name.find("Westerplatte") != std::string::npos) danzig.insert(f.id);
             bool side[2] = {};
             for (auto& m : f.members) if (m.here) ++in[size_t(m.unit)], side[size_t(m.side)] = true, lost += a.units[size_t(m.unit)].sector != f.id;
             holes += !side[0] || !side[1];
@@ -260,6 +299,7 @@ int main(int, char** argv) {
     check(!leaps, "no division in a battle leaps over a square", leaps);
     check(!lost, "and who is away is in the battle he is said to be in", lost);
     check(!holes, "no battle goes on with one side", holes);
+    check(danzig.size() == 1, "the Westerplatte's two hundred are not thrown out by weight alone, again and again: battles for it", double(danzig.size()));
     check(!zero && ids.size() > 3, "every battle has a number of its own", double(ids.size()));
     check(balance == 0, "what is written down as lost is what is missing: men, at worst in an hour", balance);
     int flips = 0;

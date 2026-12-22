@@ -62,6 +62,7 @@ bool Battle::spare(size_t bridge, Side by, bool yes) {
     if (const Bridge k = bridgeAs(b, by); k.state == Bridge::Blown || (k.state == Bridge::Prepared && k.by != by)) return false;        // and never more than he knows himself
     const uint8_t bit = uint8_t(1 << int(by));
     b.spared = yes ? b.spared | bit : uint8_t(b.spared & ~bit);
+    if (yes && b.state == Bridge::Prepared && b.by == by) b.fuse = -1;      // his word takes back whatever minute was set
     return true;
 }
 

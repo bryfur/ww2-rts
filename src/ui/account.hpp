@@ -12,6 +12,8 @@ struct Account {
     uint64_t paper = 0;                                         // enemies already beaten when it began
     int from = -1, until = -1;                                  // hours
     struct Cost { int64_t dead = 0, prisoners = 0, tanks = 0, planes = 0; } before;
+    // The last war that is over, as the sheet tells it: another may have begun before he has read it.
+    struct Closed { int end = None, from = -1, until = -1; uint64_t foes = 0; Cost lost; int days() const { return std::max(1, (until - from) / 24 + 1); } } closed;
 
     static Cost cost(const campaign::Nation& n) { return {n.dead, n.prisoners, n.tanksLost, n.planesLost}; }
     static uint64_t live(const std::vector<campaign::Nation>& all, uint8_t me) {        // enemies who still fight
@@ -41,8 +43,10 @@ struct Account {
             for (size_t i = 1; i < all.size() && i < 64; ++i) if ((foes >> i & 1) && !all[i].fallen && !(us.foes >> i & 1)) end = Peace;
         }
         open = false, until = hour;
+        close(cost(us));
         return true;
     }
+    void close(const Cost& now) { closed = {end, from, until, foes, {now.dead - before.dead, now.prisoners - before.prisoners, now.tanks - before.tanks, now.planes - before.planes}}; }
     int days() const { return std::max(1, (until - from) / 24 + 1); }
 };
 }  // namespace ui

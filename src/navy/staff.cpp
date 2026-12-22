@@ -80,6 +80,7 @@ void Navy::think(const Shore& s, int k) {
     if (q.nextIn >= 0) return;                                  // an order is on its way
     const Class& c = book->classes[size_t(ships[size_t(q.ships[0])].type)];
     const int out = q.sea() && q.sailed >= 0 ? hour - q.sailed : 0;
+    const bool ocean = q.kind == Kind::Submarine && c.range > 5000 && c.torpedoes > 8;       // a boat for the ocean, not one of the small ones
     if (q.task.order == Order::Escape || q.task.order == Order::Move) return;
     // A submarine of a navy that is all but beaten in its sea does not come home when the great harbour is gone, or when it is badly hurt: it
     // tries to reach a friend, or puts in with a neutral while it still can.
@@ -112,7 +113,6 @@ void Navy::think(const Shore& s, int k) {
         if (q.kind == Kind::Submarine && ships[size_t(q.ships[0])].torpedoes <= 0 && c.torpedoes > 0 && q.task.order != Order::Lay) return set(k, {}, Why::Fuel, 0);
         if (shells < 200 && q.kind != Kind::Submarine) return set(k, {}, Why::Fuel, 0);
         // Dönitz's war log for autumn 1939: ocean boats were out for 33 days in the mean, 20 to 44, the last week of it on the way home. The small ones for some ten days [ours].
-        const bool ocean = c.range > 5000 && c.torpedoes > 8;
         const int stay = q.kind == Kind::Submarine ? 24 * ((ocean ? 18 : 6) + int((ocean ? 16 : 7) * lot(q.ships[0], 132, q.sailed / 24))) : patience(q.kind);
         if (out > stay && q.task.order != Order::Lay && q.task.order != Order::Support && !(q.task.order == Order::Escort && q.task.squadron < -1)) return set(k, {}, Why::Home, 0);
     }
@@ -218,17 +218,19 @@ void Navy::think(const Shore& s, int k) {
         if (q.kind == Kind::Submarine && !(q.sea() && q.task.order != Order::Stay)) {
             int best = -1; double v = 0;
             const int base = book->basin(home.at);
-            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > c.range * 0.3 || (b >= 0 && b != base && (book->basins[size_t(b)].closed || (base >= 0 && book->basins[size_t(base)].closed == 2)))) continue; if (const double w = e.size * (0.5 + lot(k, 102, int(p) + hour / 48 * 512)) / (1 + d / 900); w > v) v = w, best = int(p); }
+            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > c.range * 0.3 || (b >= 0 && b != base && (book->basins[size_t(b)].closed || (base >= 0 && book->basins[size_t(base)].closed == 2)))) continue; if (const double w = e.size * (0.5 + lot(k, 102, int(p) + hour / 48 * 512)) / (1 + d / 900) * (ocean && b >= 0 && book->basins[size_t(b)].name == "Atlantic" ? 4 : 1); w > v) v = w, best = int(p); }
+            // Large boats go out into the ocean where they can reach it: "the Channel as operations area must be reserved for small boats", and boats close to the coast "were less
+            // successful than those in remote sea areas" (Dönitz's war log, October 1939).
             // Off the ways that lead there, clear of the harbours themselves and of narrow water, where the hunters are.
-            const double far = c.range > 5000 ? 380000 : 160000;
-            for (int n = 0; best >= 0 && n < 14; ++n) {
+            const double far = ocean ? 450000 : 160000;
+            for (int n = 0; best >= 0 && n < 28; ++n) {
                 const Point e = book->ports[size_t(best)].lane.empty() ? book->ports[size_t(best)].at : book->ports[size_t(best)].lane.front();
                 const int w = book->water.nearest({e.x + int32_t((lot(k, 103, n + hour / 24 * 16) - 0.5f) * 2 * far), e.y + int32_t((lot(k, 104, n + hour / 24 * 16) - 0.5f) * 2 * far)}, 3);
                 if (w < 0) continue;
                 const Point m = book->water.middle(w);
                 bool clear = true;
                 for (auto& o : book->ports) clear &= o.station || apart(o.at, m) > far * 0.3 || !s.enemies(me, holder(s, o));
-                if (!clear) continue;
+                if (!clear || (ocean && n < 20 && (book->basin(m) < 0 || book->basins[size_t(book->basin(m))].name != "Atlantic"))) continue;
                 idea(Order::Raid, m, 45000, Why::Trade, 48);
                 break;
             }

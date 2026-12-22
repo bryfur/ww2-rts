@@ -385,7 +385,7 @@ private:
     Point fairway(int port, int who) const;     // a place on the ways that lead to a harbour, where mines pay; {0, 0} if there is none
     // trade.cpp
     void trade(const Shore& s);                                 // what sails today, and who is sunk in this hour
-    void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who);
+    void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who, int squadron = -1);
     bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
     Merchant merchant(int route, int64_t number, bool back, double hours) const;
 public:

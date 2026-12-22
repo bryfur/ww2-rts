@@ -121,7 +121,7 @@ void Mixer::mix(Voice& v, float* bus, float* wet, double clock) {
     Heard h = hear(v);
     bool fresh = !v.running;
     if (fresh) {
-        double due = v.start + (v.p.placed && v.p.late && !v.id ? double(std::min(h.far / kSpeed, 20.0f)) : 0.0);
+        double due = v.start + (v.p.placed && v.p.late && !v.id ? double(std::min(h.far / kSpeed, 20.0f) / v.p.hurry) : 0.0);
         double wait = (due - clock) * kRate;
         if (v.dying) { v.sound = nullptr; return; }
         if (wait >= double(kBlock)) return;

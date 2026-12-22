@@ -34,6 +34,8 @@ struct Fight {
     std::vector<Member> members;
     struct Count { int men = 0, tanks = 0, broken = 0, wrecked = 0, guns = 0, taken = 0, shells = 0; };
     std::vector<Count> counts;                      // of each share, as last booked
+    int64_t contact = 0, firing = 0;                // company-minutes in touch with an enemy, and with weapons going: for measuring, not saved
+    int attacks = 0;                                // battalion-hours under orders to attack
 };
 
 class Fights {
@@ -52,6 +54,7 @@ public:
     uint64_t hash(const campaign::Campaign& c) const;
     deploy::Chart& chart() { return chart_; }
     std::vector<std::string> notes;                 // what could not be done
+    std::vector<std::string> journal;               // a line for every battle that is over
     struct { int opened = 0, joined = 0, merged = 0, closed = 0, refused = 0, most = 0, companies = 0; } tally;      // for measuring
 
 private:

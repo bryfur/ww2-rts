@@ -27,7 +27,11 @@ Sector Campaign::open(int cell, int reach) {
     return s;
 }
 
-void Campaign::close(const Outcome& o) { book(o, true); }
+void Campaign::close(const Outcome& o) {
+    book(o, true);
+    for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it
+    rebuild();
+}
 
 void Campaign::book(const Outcome& o, bool home_) {
     std::vector<int> back;
@@ -45,7 +49,11 @@ void Campaign::book(const Outcome& o, bool home_) {
         if (l.ammo >= 0) u.ammo = int16_t(std::min(l.ammo, 1000));
         if (l.fuel >= 0) u.fuel = int16_t(std::min(l.fuel, 1000));
         if (l.cell >= 0 && size_t(l.cell) < ground->size() && ground->land[size_t(l.cell)] && l.cell != u.cell && (friends(u.nation, owner[size_t(l.cell)]) || enemies(u.nation, owner[size_t(l.cell)])))
-            u.cell = l.cell, u.path.clear();
+{
+            bool foe = false;                                   // somebody else's fight: two enemies on one square could never attack each other
+            for (int j : at(l.cell)) foe |= enemies(u.nation, units[size_t(j)].nation) && std::none_of(o.lines.begin(), o.lines.end(), [&](const Outcome::Line& q) { return q.unit == j && q.cell != l.cell; });
+            if (!foe) put(l.unit, l.cell), u.path.clear();
+        }
         if (!home_) {
             if (u.men * 100 < u.start * 15) leave(u, u.cut > 24 ? State::Captured : State::Destroyed, u.cut > 24 ? 85 : 50);      // what is left of it does not count as a division
             continue;
@@ -62,7 +70,6 @@ void Campaign::book(const Outcome& o, bool home_) {
         n.dead += lost - taken, n.prisoners += taken, n.tanksLost += t.tanks - tanks;
         t.men = men, t.tanks = int16_t(tanks), t.guns = int16_t(std::clamp<int>(l.guns, 0, t.guns));
     }
-    if (home_) for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it
     rebuild();
     for (int i : back) if (Unit& u = units[size_t(i)]; u.inField() && enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
 }

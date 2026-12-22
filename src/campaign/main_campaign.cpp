@@ -280,7 +280,8 @@ int main(int argc, char** argv) {
                     printf("%s: %zu battles, %d companies; day %.1f s, battles %.1f, war and openings %.1f; Germany %d dead and wounded, %d tanks, Poland %d and %d prisoners; opened %d, joined %d, merged %d, closed %d, no room %d\n", dateOf(c.hour / 24).c_str(), fights->list.size(), n, since(began), inBattles, inTheatre,
                         de.dead, de.tanksLost, pl.dead, pl.prisoners, fights->tally.opened, fights->tally.joined, fights->tally.merged, fights->tally.closed, fights->tally.refused);
                     for (auto& w : fights->notes) printf("    %s\n", w.c_str());
-                    fights->notes.clear(), inBattles = inTheatre = 0, began = Clock::now();
+                    for (auto& w : fights->journal) printf("    %s\n", w.c_str());
+                    fights->journal.clear(), fights->notes.clear(), inBattles = inTheatre = 0, began = Clock::now();
                     fflush(stdout);
                 }
             } else c.step();

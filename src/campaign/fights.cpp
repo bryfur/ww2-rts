@@ -75,7 +75,10 @@ void Fights::until(int tick, int threads) {
             Fight& f = list[work[k].second];
             while (f.battle->tick < tick) {
                 f.battle->step();
-                if (f.battle->inContact()) for (auto& m : f.battle->companies) if (m.fired) { f.shot = f.battle->tick; break; }
+                f.contact += f.battle->inContact();
+                int fired = 0;
+                if (f.battle->inContact()) for (auto& m : f.battle->companies) fired += m.fired;
+                if (fired) f.shot = f.battle->tick, f.firing += fired;
             }
         }
     };
@@ -211,6 +214,19 @@ void Fights::part(Campaign& c) {
         if (sides[0] && sides[1] && (f.battle->tick - f.shot < kQuiet || c.night())) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         ++tally.closed;
+        char line[400];
+        int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};
+        for (auto& m : f.members) { const int s = int(m.side); ++n[s], men[s] += m.men, lost[s] += m.men - m.menNow, tanks[s] += m.tanks - m.tanksNow; }
+        std::snprintf(line, sizeof line, "%s, %d hours to %02d:00: %zu companies; %lld company-hours in contact, %lld firing, %d battalion-hours attacking; %d divisions lost %d of %d men, %d tanks; %d lost %d of %d, %d tanks", f.name.c_str(), c.hour - f.hour, c.hour % 24,
+            f.battle->companies.size(), (long long)f.contact / 60, (long long)f.firing / 60, f.attacks, n[0], lost[0], men[0], tanks[0], n[1], lost[1], men[1], tanks[1]);
+        std::string say = line;
+        double hurt[2] = {};
+        for (auto& t : f.battle->tally) for (int s = 0; s < 2; ++s) hurt[s] += t.men[s];
+        int left[2] = {}, gone[2] = {}, states[2][6] = {}, start[2] = {};
+        for (auto& q : f.battle->companies) ++states[int(q.side)][int(q.state)], left[int(q.side)] += q.men, start[int(q.side)] += q.start, gone[int(q.side)] += q.captured;
+        std::snprintf(line, sizeof line, " | its own tally %.0f and %.0f; men %d of %d, %d of %d", hurt[0], hurt[1], left[0], start[0], left[1], start[1]);
+        if (std::getenv("WW2_FIGHTS")) { say += line; for (size_t k = 0; k < f.battle->events.size() && k < 25; ++k) { auto& e = f.battle->events[k]; say += "\n        " + std::to_string(e.tick / 60 % 24) + ":" + std::to_string(e.tick % 60) + " " + e.text; } }
+        journal.push_back(say);
     }
     c.book(home, true);
     std::erase_if(list, [](const Fight& f) { return std::none_of(f.members.begin(), f.members.end(), [](const Fight::Member& m) { return m.here; }); });
@@ -375,6 +391,7 @@ bool Fights::join(Campaign& c, std::shared_ptr<sim::Battle> mokra, const scenari
 // ---- Orders and supply from the war above ------------------------------------------------------------------------
 void Fights::serve(Campaign& c, Fight& f) {
     sim::Battle& b = *f.battle;
+    for (auto& n : b.battalions) f.attacks += n.task >= 0 && n.task < int(n.plan.size()) && n.plan[size_t(n.task)].mission == sim::Mission::Attack;
     const Ground& g = *c.ground;
     const double w = b.ground.w * b.ground.cell, h = b.ground.h * b.ground.cell;
     auto here = [&](double x, double y, int32_t& ox, int32_t& oy) { ox = int32_t(std::clamp(x - f.scene.x, 200.0, w - 200)), oy = int32_t(std::clamp(y - f.scene.y, 200.0, h - 200)); };

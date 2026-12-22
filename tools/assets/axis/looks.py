@@ -20,7 +20,7 @@ def stage():
     s.cycles.device = 'GPU'; s.cycles.samples = 48; s.cycles.use_denoising = True; s.render.threads_mode = 'FIXED'; s.render.threads = 4
     s.view_settings.view_transform = 'Standard'; s.view_settings.exposure = 0
     c = kit.collection('stage'); w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .68, .90, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
-    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); c.objects.link(sun); sun.data.energy = 3.6; sun.data.angle = .01; sun.data.color = (1, .95, .87); sun.rotation_euler = (math.radians(42), 0, math.radians(-125))
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); c.objects.link(sun); sun.data.energy = 4.6; sun.data.angle = .01; sun.data.color = (1, .95, .87); sun.rotation_euler = (math.radians(42), 0, math.radians(-125))
     me = bpy.data.meshes.new('ground'); me.from_pydata([(-300, -300, 0), (300, -300, 0), (300, 300, 0), (-300, 300, 0)], [], [(0, 1, 2, 3)]); g = bpy.data.objects.new('floor', me); c.objects.link(g)
     m = bpy.data.materials.new('field'); m.use_nodes = True; n = paint.Nodes(m.node_tree); geo = m.node_tree.nodes.new('ShaderNodeNewGeometry').outputs[0]
     n.put(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'], n.mix(paint.lin((.42, .45, .27)), paint.lin((.52, .47, .32)), n.step(n.noise(geo, .8, 5), .4, .6))); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1
@@ -65,4 +65,4 @@ def sheet(name, levels, out, args):
             vis(k, True)
             for ob in levels[k][1].objects:
                 if not ob.parent: ob.location.y += (hi.y * 2 + 1.6) * (1.5 - k)
-        shot(p('levels'), orbit(30, 38, L * 5.2), (mid.x, 0, .8), 1800, 760, lens=62)
+        shot(p('levels'), orbit(20, 38, L * 6.3), (mid.x, 0, .4), 1800, 640, lens=66)

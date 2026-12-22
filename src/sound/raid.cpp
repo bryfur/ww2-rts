@@ -11,12 +11,22 @@ float chance(uint32_t a, uint32_t b, uint32_t c) {
 }  // namespace
 
 Point Raid::target(int plane) const {
+    if (size_t(plane) * 5 < falls.size()) return falls[size_t(plane) * 5];
+    return guess(plane);
+}
+Point Raid::guess(int plane) const {
     const float a = chance(uint32_t(tick), uint32_t(plane), 1) * 6.28318f, r = 105 * std::sqrt(-2 * std::log(std::max(0.03f, chance(uint32_t(tick), uint32_t(plane), 2))));
     return {std::cos(a) * r, std::sin(a) * r};
 }
 Point Raid::small(int plane, uint32_t which) const {
+    if (const size_t k = size_t(plane) * 5; k < falls.size()) return {falls[k + 1 + which].x - falls[k].x, falls[k + 1 + which].y - falls[k].y};
     const float a = 6.28318f * chance(uint32_t(tick), uint32_t(plane), 90 + which), w = 14 + 16 * chance(uint32_t(tick), uint32_t(plane), 95 + which);
     return {std::cos(a) * w, std::sin(a) * w};
+}
+Point Raid::over(int plane, const app::Reel& reel) const {
+    const float k = std::clamp(float(reel.since(tick * 60.0)) / 2.2f, 0.0f, 1.0f), s = k * k * (3 - 2 * k);
+    const Point a = aim(reel), g = guess(plane), t = target(plane);
+    return {a.x + g.x + (t.x - g.x) * s, a.y + g.y + (t.y - g.y) * s};
 }
 Point Raid::aim(const app::Reel& reel) const {
     const float k = state == Hits ? std::clamp(float(reel.since(tick * 60.0)) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);

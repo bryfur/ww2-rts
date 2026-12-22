@@ -2,7 +2,7 @@
 //   campaign --why DAY [--seed S]                    what every staff weighed and every division does at noon of that day of September
 //   campaign --mokra                                the battle of Mokra as a sector of the war, and what follows from it
 //   campaign --sectors N [--hours H] [--days D]     N sectors as company battles, against the theatre's own rules
-//   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
+//   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T] [--orders]
 #include "battlefield.hpp"
 #include "campaign.hpp"
 #include "fights.hpp"
@@ -179,7 +179,7 @@ int main(int argc, char** argv) {
     std::string data = getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME") ? getenv("HOME") : ".") + "/ww2-data", pictures, save, load, oob;
     int runs = 50, days = 63, threads = 5;
     uint64_t seed = 1;
-    bool log = false, list = false;
+    bool log = false, orders = false, list = false;
     int sectors = 0, hours = 12, why = 0;
     bool mokra = false, companies = false;
     int keepDay = 0;                                            // every battle that is going on when this day begins is written into `keepAt`
@@ -195,6 +195,7 @@ int main(int argc, char** argv) {
         else if (a == "--days") days = std::max(1, atoi(value()));
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
+        else if (a == "--orders") orders = true;
         else if (a == "--units") list = true;
         else if (a == "--why") why = atoi(value()), log = true;
         else if (a == "--mokra") mokra = true;
@@ -207,7 +208,7 @@ int main(int argc, char** argv) {
         else if (a == "--map") pictures = value(), log = true;
         else if (a == "--save") save = value(), log = true;
         else if (a == "--load") load = value(), log = true;
-        else return fprintf(stderr, "campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T] [--companies] [--keep DAY DIR] [--battle FILE [--hours N] [--log]]\n"), 2;
+        else return fprintf(stderr, "campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T] [--orders] [--companies] [--keep DAY DIR] [--battle FILE [--hours N] [--log]]\n"), 2;
     }
     using Clock = std::chrono::steady_clock;
     auto since = [](Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); };
@@ -257,6 +258,7 @@ int main(int argc, char** argv) {
     auto run = [&](uint64_t s, Marks& m, Campaign* keep, bool draw, int crew = 0, uint64_t* whole = nullptr) {
         Campaign c = start;
         c.seed = s;
+        if (orders) for (auto& t : c.timeline) if (t.nation == c.player && !t.choice) t.choice = 1;          // the player gives every order that history has him give
         std::unique_ptr<battlefield::Fights> fights;
         if (companies) fights = std::make_unique<battlefield::Fights>(world, unfold), c.companies = true, fights->threads = crew ? crew : threads;
         double inBattles = 0, inTheatre = 0;

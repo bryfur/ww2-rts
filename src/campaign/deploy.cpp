@@ -222,6 +222,22 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             }
         }
     }
+    if (auto it = l.concrete.find(u.nation); it != l.concrete.end()) r.concrete = it->second;
+    // A garrison lies along its line, a battalion beside the other, with the guns in the great works and behind.
+    if (auto it = l.works.find(u.id); it != l.works.end() && it->second.line.size() >= 4 && r.stations.empty()) {
+        const auto& w = it->second;
+        r.stations.resize(r.groups.size()), r.origin = w.cell;
+        for (const Group::Job is : {Group::Line, Group::Guns, Group::AntiTank}) {
+            std::vector<size_t> mine;
+            for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == is) mine.push_back(i);
+            for (size_t k = 0; k < mine.size(); ++k) {
+                const bool inside = is == Group::Guns && k < w.great.size();
+                const auto& a = inside ? w.great[k] : w.line[(2 * k + 1) * w.line.size() / (2 * mine.size())];
+                const double back = inside ? 0 : is == Group::Guns ? 2600 : is == Group::AntiTank ? 600 : 0;
+                r.stations[mine[k]] = {{a.x - a.faceX * back, a.y - a.faceY * back}, {a.faceX, a.faceY}, is == Group::Line ? std::clamp(double(w.line.size()) * 500 / double(mine.size()), 900.0, 4000.0) : 1200, true};
+            }
+        }
+    }
     return r;
 }
 
@@ -286,7 +302,14 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
                 along = front - back[o.job] - (n / 3) * 500, across = shift + (double(n % 3) - 1) * width * 0.27, wide = o.job == Group::AntiTank && !attacks ? width * 0.7 : 1700;
             }
             wide = std::clamp(wide, 600.0, 4000.0);
-            centres[i] = chart.dry(own.x + fx * along + rx * across, own.y + fy * along + ry * across, 2500, false);
+            Point to{own.x + fx * along + rx * across, own.y + fy * along + ry * across};
+            // Where the country has built in concrete, whoever defends goes into it if it lies about where he would stand.
+            if (r.concrete && !attacks && rank < ahead) {
+                double near = 3500;
+                const Point want = to;
+                for (auto& q : *r.concrete) if (const double e = std::hypot(q.x - want.x, q.y - want.y); e < near && q.faceX * fx + q.faceY * fy > 0.2) near = e, to = {q.x, q.y};
+            }
+            centres[i] = chart.dry(to.x, to.y, 2500, false);
             const double n = double(o.companies.size()), step = std::min(450.0, std::max(150.0, wide / std::max(1.0, n)));
             for (size_t j = 0; j < o.companies.size(); ++j) {
                 const double jx = (double(j) - (n - 1) / 2) * step, jy = j % 2 ? -300 : 0;
@@ -332,6 +355,23 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             const double jx = (double(j) - (n - 1) / 2) * step, jy = j % 2 ? -300 : 0, a = double(j) * 2.399963, d = 60 + 95 * std::sqrt(double(j));
             companies[k] = s.line ? Point{centres[i].x + s.face.y * jx + s.face.x * jy, centres[i].y - s.face.x * jx + s.face.y * jy} : Point{centres[i].x + std::cos(a) * d, centres[i].y + std::sin(a) * d};
             faces[k] = s.face, quarters[k] = !s.line;
+        }
+    }
+    // Every company of a garrison, and of a defender's first line, takes one of the works near its place.
+    if (r.concrete && !attacks) {
+        std::vector<uint8_t> taken(r.concrete->size(), 0);
+        for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == Group::Line && (kept[i] ? r.stations[i].line : !rest)) for (int k : r.groups[i].companies) {
+            Point& q = companies[size_t(k)];
+            size_t best = taken.size();
+            double near = 700;
+            for (size_t j = 0; j < taken.size(); ++j) if (!taken[j]) {
+                const auto& w = (*r.concrete)[j];
+                if (std::fabs(w.x - q.x) > near || std::fabs(w.y - q.y) > near) continue;
+                if (const double e = std::hypot(w.x - q.x, w.y - q.y); e < near) near = e, best = j;
+            }
+            if (best == taken.size()) continue;
+            const auto& w = (*r.concrete)[best];
+            taken[best] = 1, q = {w.x - w.faceX * 25, w.y - w.faceY * 25}, faces[size_t(k)] = {w.faceX, w.faceY};
         }
     }
     // On dry land, at rest beside a street, and nobody on top of somebody else. On a narrow strip of coast they come together where there is land.
@@ -804,7 +844,10 @@ void leave(Campaign& c, const Layout& l, const battlefield::Tie& tie, const sim:
 
 Extent extent(const Division& d) {
     Extent e{1e18, 1e18, -1e18, -1e18};
-    for (size_t i = 0; i < d.bodies().size(); ++i) if (const auto& b = d.bodies()[i]; b.here && d.roll().companies[i].fights) e = {std::min(e.x0, b.at.x), std::min(e.y0, b.at.y), std::max(e.x1, b.at.x), std::max(e.y1, b.at.y)};
+    const auto& u = d.unit();
+    const double cx = d.homeX(), cy = d.homeY();                // of a garrison along thirty kilometres only those near its square count
+    for (size_t i = 0; i < d.bodies().size(); ++i) if (const auto& b = d.bodies()[i]; b.here && d.roll().companies[i].fights && (u.cell < 0 || std::hypot(b.at.x - cx, b.at.y - cy) < 14e3)) e = {std::min(e.x0, b.at.x), std::min(e.y0, b.at.y), std::max(e.x1, b.at.x), std::max(e.y1, b.at.y)};
+    if (e.x0 > e.x1) e = {cx - 2000, cy - 2000, cx + 2000, cy + 2000};
     return e;
 }
 }  // namespace deploy

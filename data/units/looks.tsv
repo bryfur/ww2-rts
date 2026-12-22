@@ -275,52 +275,100 @@ cart of a family	*	PeasantCart.2 PeasantCart
 120 mm howitzer	*	Howitzer120
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
-# Aircraft, as data/oob/air_units.tsv names them
+# Those who work behind the front: src/units/cast.cpp, atWork().
+groundman	Poland	PolishGroundman
+groundman	France	FrenchGroundman
+groundman	Belgium	FrenchGroundman
+groundman	Netherlands	FrenchGroundman
+groundman	United Kingdom	BritishGroundman
+groundman	Soviet Union	SovietGroundman
+groundman	*	GermanGroundman
+nurse	Poland	PolishNurse
+nurse	France	FrenchNurse
+nurse	Belgium	FrenchNurse
+nurse	Netherlands	FrenchNurse
+nurse	United Kingdom	BritishNurse
+nurse	Soviet Union	SovietNurse
+nurse	*	GermanNurse
+railwayman	Poland	PolishRailwayman
+railwayman	*	GermanRailwayman
+# Aircraft on their fields, by the types of data/oob/air_units.tsv. A type without a model of its own stands there as the nearest one there is (ours): the Mureaux as
+# another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
+PZL.23	*	P23
+PZL.37	*	P37
+PZL P.7	*	P7
+PZL P.	*	P11
+RWD-14	*	Rwd14
+Lublin R	*	LublinR13
+Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
 Ju 87	*	Ju87
+Ju 88	*	He111
+Ju 52 bomber	*	Ju52Bomber
+Ju 52	*	Ju52
 He 111	*	He111
+He 45	*	Hs126
+He 46	*	Hs126
+He46	*	Hs126
 Do 17	*	Do17
 Bf 109	*	Bf109
 Bf 110	*	Bf110
 Hs 123	*	Hs123
 Hs 126	*	Hs126
 Fi 156	*	Fi156
-Ju 52 bomber	*	Ju52Bomber
-Ju 52	*	Ju52
 He 51	*	He51
-P.11	*	P11
-PZL.23	*	P23
-PZL.37	*	P37
-RWD-14	*	Rwd14
-I-16	*	I16
+CR.32	*	CR32
+Fokker G	*	FokkerG1
+Fokker D.XXI	*	FokkerD21
+Ar 68	*	He51
+I-15bis and	*	I15bis R5
+SB and I-15	*	SB SB I15bis
+SB and R-5	*	SB SB R5
+I-16	*	I16 I16 I15bis
 I-15bis	*	I15bis
-I-15	*	I15
-SB	*	SB
-R-5	*	R5
+DI-6	*	I15
+DB-3	*	DB3
 TB-3	*	TB3
-Morane-Saulnier 406	*	MS406
-Potez 63	*	Potez63
+R-10	*	R5
+R-5	*	R5
+SB	*	SB
+Morane	*	MS406
+Curtiss	*	H75
 Bloch 15	*	Bloch152
-Curtiss H-75	*	H75
-LeO 45	*	LeO451
+Dewoitine	*	MS406
+Nieuport 62	*	MS406
+Potez 63	*	Potez63
+Mureaux	*	Mureaux115
+Breguet 27	*	Breguet27
+Potez 25	*	R5
+Potez 39	*	Lysander
+Potez 540	*	LeO451
+Amiot 143	*	Amiot143
+Bloch 131	*	Bloch131
+Bloch 210	*	Bloch210
+Bloch 2	*	LeO451
+Farman 22	*	LeO451
+LeO 25	*	LeO451
+Anson I and Battle	*	Battle Battle Anson
+Anson I and Hampden	*	Hampden Hampden Anson
+Anson I and Wellington	*	Wellington Wellington Anson
+Anson I and Whitley	*	Whitley Whitley Anson
+Heyford	*	Whitley
+Harrow	*	Wellington
+Hind and Spitfire	*	Spitfire
+Gladiator II and	*	Gladiator Hurricane
+Battle I and Gaunt	*	Battle Gladiator
 Hurricane	*	Hurricane
 Spitfire	*	Spitfire
 Blenheim IV	*	Blenheim
-Blenheim	*	Blenheim1
-Battle I	*	Battle
+Blenheim I	*	Blenheim1
+Battle	*	Battle
 Wellington	*	Wellington
 Whitley	*	Whitley
+Hampden	*	Hampden
+Hudson	*	Blenheim
+Anson	*	Anson
 Lysander	*	Lysander
 Gladiator	*	Gladiator
-Fokker G	*	FokkerG1
-Fokker D.XXI	*	FokkerD21
-CR.32	*	CR32
-Bloch 210	*	Bloch210
-Bloch 131	*	Bloch131
-Mureaux 11	*	Mureaux115
-DB-3	*	DB3
-Lublin R.XIII	*	LublinR13
-Breguet 27	*	Breguet27
-Hampden	*	Hampden
-Amiot 143	*	Amiot143
-P.7a	*	P7
-Anson	*	Anson
+Hector	*	Gladiator
+Hind	*	Gladiator
+Vildebeest	*	Gladiator

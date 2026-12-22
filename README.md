@@ -71,6 +71,8 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map39 ou
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paper-test.txt   # Poland to its end, and the papers after it
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/record-test.txt  # the monthly record, read and put away; an older save opened
+    out/ww2 --play tools/dev/air-test.txt                                  # the air commands and their orders
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear

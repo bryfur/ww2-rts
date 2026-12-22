@@ -23,7 +23,9 @@ private:
     struct Memory { float ox = 0, oy = 0, alpha = 0; uint64_t used = 0; bool fresh = true; };
     static constexpr int64_t kBattalions = 1 << 24, kClusters = 2 << 24;
     std::unordered_map<int64_t, Memory> memory_;
-    std::unordered_map<int, std::vector<uint8_t>> merged;       // by stage, by battalion
+    // One rule for one height: all battalions of the picture as one sign each, or all as companies. Whichever most need in the last picture.
+    bool whole_ = false;
+    int close_ = 0, all_ = 0;                                   // companies that have no room of their own, and all, so far in this picture
     std::vector<Node> nodes_;
     Pipeline pipeline_;
 };

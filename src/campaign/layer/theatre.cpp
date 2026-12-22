@@ -254,7 +254,7 @@ void Theatre::near(const View& v, Game& g) {
         for (auto& s : f.tie.shares) {
             const Unit& u = war_->units[size_t(s.unit)];
             std::vector<std::string> notes;
-            const deploy::Roll roll = s.troop < 0 && !s.numbers.empty() ? deploy::unfold(unfold_, *war_, u, notes) : deploy::Roll{};
+            const deploy::Roll roll = s.troop < 0 && !s.numbers.empty() ? deploy::unfold(unfold_, *war_, s.unit, notes) : deploy::Roll{};
             for (size_t k = 0; k < s.companies.size(); ++k) {
                 const size_t i = size_t(s.companies[k]);
                 n.nations[i] = u.nation;

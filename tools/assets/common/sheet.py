@@ -6,6 +6,7 @@ from mathutils import Vector, Matrix
 from . import scene, wm as wm_, bake
 
 CELL = (640, 440)
+ENGINE = 'CYCLES'                                               # Eevee takes as long on bryan-cc and loses the shade under a tank
 
 def bsdf(m):
     m.use_nodes = True
@@ -51,6 +52,7 @@ def render(objs, cam, size, samples=48):
     for o in s.collection.all_objects: o.hide_render = not (o in objs or o.name.startswith(('sun', 'ground')))
     s.camera = cam
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = size[0], size[1], 100
+    s.eevee.taa_render_samples = 32
     s.cycles.samples, s.cycles.use_denoising = min(samples, 14) if scene.slow() else samples, True
     s.render.image_settings.file_format = 'PNG'
     f = os.path.join(bpy.app.tempdir, 'cell.png'); s.render.filepath = f
@@ -87,7 +89,7 @@ def letters(img, text, x, y, size=20):
 def draw(path, out):
     w = wm_.Wm(path)
     s = bpy.context.scene
-    s.render.engine = 'CYCLES'
+    s.render.engine = ENGINE
     for o in list(s.collection.all_objects): o.hide_render = True
     s.world.use_nodes = True
     bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value, bg.inputs[1].default_value = (0.62, 0.72, 0.85, 1), 0.75
@@ -98,6 +100,8 @@ def draw(path, out):
     me = bpy.data.meshes.new('ground'); r = 3000; me.from_pydata([(-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0)], [], [(0, 1, 2, 3)]); me.materials.append(gm)
     bake.link(bpy.data.objects.new('ground', me))
     mats = [material(w, i) for i in range(len(w.h['textures']))]
+    from .finish import DRAFT
+    CELL = (384, 264) if DRAFT else globals()['CELL']
     W, H = CELL
     cam = camera((0, 0, 0), (1, 1, 1))
     rows = []

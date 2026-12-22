@@ -233,7 +233,7 @@ private:
     // The ground of a battle: it may be cut anew, larger and with another corner, while the battle goes on.
     struct Extent { double x = 0, y = 0, w = 0, h = 0; bool operator==(const Extent&) const = default; };       // map metres
     // What lay on the table for the battles one is not looking at now, by key: many go on at once.
-    struct Desk { std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::map<int, int> first; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; Extent extent{}; std::vector<int32_t> ids; int heardTick = -1; };
+    struct Desk { int key = -1, into = -1; std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::map<int, int> first; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; Extent extent{}; std::vector<int32_t> ids; int heardTick = -1; };
     std::map<int, Desk> desks_;
     bool late_ = false;                                         // what is being read out happened a while ago
     bool briefed_ = false;                                      // this one has shown its paper

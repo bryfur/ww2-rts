@@ -213,6 +213,16 @@ vehicle.py DummyTank
 vehicle.py DummyTank.1
 vehicle.py WagonMg
 vehicle.py WagonMg_1936
+vehicle.py Pz1_1940
+vehicle.py Pz1_1940.1
+vehicle.py PzCommand_1940
+vehicle.py PzCommand_1940.1
+vehicle.py Pz2_1940
+vehicle.py Pz35_1940
+vehicle.py Car222_1940
+vehicle.py Car222_1940.1
+vehicle.py Car231_1940
+vehicle.py Car231_1940.1
 digits.py
 # Burnt out
 wreck.py Pz1

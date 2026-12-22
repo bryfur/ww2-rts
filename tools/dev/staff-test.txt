@@ -1,11 +1,5 @@
 # The staff's proposals, which are off in the game: ww2 --staff --play tools/dev/staff-test.txt
 wait 2
-click @holds
-click @hold:1
-click @hold:1
-click @hold:2
-click @hold:2
-click @holds
 key 4
 key space
 until 10:45

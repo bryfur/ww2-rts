@@ -54,7 +54,7 @@ void Campaign::fight() {
         const int cell = attacks[a].first;
         const uint8_t who = units[size_t(attacks[a].second)].nation;
         std::vector<int> defenders;
-        for (int j : at(cell)) if (enemies(who, units[size_t(j)].nation)) defenders.push_back(j);
+        for (int j : at(cell)) if (enemies(who, units[size_t(j)].nation) && units[size_t(j)].state != State::Away) defenders.push_back(j);
         if (defenders.empty()) { a = b; continue; }
         const Unit& first = units[size_t(defenders[0])];
         const Land land = Land(g.land[size_t(cell)]);
@@ -137,7 +137,7 @@ void Campaign::fight() {
             u.men -= men, u.lost += std::max(1, men), nations[u.nation].dead += men;
             if (u.tanks > 0) {                                  // about a quarter of those hit are beyond repair; historians count 217 to 236 of some 700
                 // Guns dug in and laid beforehand cost many; ones caught on the move cost few.
-                float hit = std::min(float(u.tanks) * 0.016f, 0.30f * (0.03f + 4.5f * ready * ready) * guns * std::min(1.0f, float(u.tanks) / 150)) * tempo;
+                float hit = std::min(float(u.tanks) * 0.013f, 0.30f * (0.02f + 4.6f * ready * ready) * guns * std::min(1.0f, float(u.tanks) / 150)) * tempo;
                 int out = std::min<int>(u.tanks, draw(hit, i, 33)), dead = draw(float(out) * 0.25f, i, 37);
                 u.tanks = int16_t(u.tanks - out), u.broken = int16_t(u.broken + out - dead), nations[u.nation].tanksLost += dead;
             }
@@ -210,7 +210,7 @@ void Campaign::retreat(int i, int from) {
             u.path.insert(u.path.begin(), next), c = next;
         }
         if (u.mission != Mission::Attack) u.target = c;
-        u.wait = 0;
+        u.nextTarget = -1;                                      // whatever was on its way to it has been overtaken
     }
 }
 }  // namespace campaign

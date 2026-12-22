@@ -72,6 +72,9 @@ int main(int argc, char** argv) {
         const float w = m.foot[3] - m.foot[0], h = m.foot[5] - m.foot[2];
         if (!(w > 0.05f && w < 120 && h > 0.02f && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
         float at[3], ahead[3], up[3];
+        bool fires = false;                                     // limbers and nets are of the same class
+        for (uint32_t k = 0; k < m.parts; ++k) fires |= p.parts[m.part + k].moves == Pack::Elevates || p.parts[m.part + k].moves == Pack::Barrel;
+        if (!fires) continue;
         if (m.kind == Pack::Gun && !p.place(p.find(name), "muzzle", {}, at, ahead)) fail(name + " is a gun without a muzzle");
         else if (m.kind == Pack::Gun && ahead[0] < 0.2f) fail(name + " does not point forward");
         else if (m.kind == Pack::Gun && p.place(p.find(name), "muzzle", {0, 0.3f, 0, 0}, up, nullptr) && up[2] < at[2] - 0.001f) fail(name + ": its muzzle sinks when it should rise");

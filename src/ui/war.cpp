@@ -1070,7 +1070,8 @@ void Ui::warTag(Paint& p, app::Game& g) {
             a = capital(g.war->place(previewCell_)), b = "sets off in " + hours(preview_.arrives) + ", " + (preview_.odds > 0 ? hours(std::max(1, preview_.contact)) + " to the enemy" : hours(preview_.march) + " on the road");
             if (preview_.odds > 0) b += ", " + odds(preview_.odds);
             if (preview_.foe > 0) b += ", " + about(preview_.foe) + " men there" + (preview_.works ? " in works" : ""); else if (preview_.works) b += ", works";
-            if (preview_.lose >= 50) b += ", some " + thousands(preview_.lose) + " of ours lost in a day";
+            // Rough: reckoned by the rules above the battles, and a battle of companies costs more. So no figure.
+            if (preview_.lose > 0 && preview_.odds > 0) { const float part = float(preview_.lose) / float(std::max(1, g.war->units[size_t(previewUnit_)].men)); b += part < 0.01f ? ", few losses" : part < 0.04f ? ", heavy losses" : ", very heavy losses"; }
             if (preview_.lack != Reason::None) b += ", " + std::string(campaign::words(preview_.lack));
         }
     }

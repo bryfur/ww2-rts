@@ -289,9 +289,11 @@ int App::shots() {
         int n = 0;
         double used = 0;
         for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
-        if (opt_.still) { time_ = 1000; for (int i = 0; i < 90; ++i) time_ += 1 / 60.0, render(1 / 60.0f, true); }     // the same moment however long the land took to come in
+        std::vector<double> ms;                                             // of the last sixty frames: one alone says little
+        if (opt_.still) { time_ = 1000; for (int i = 0; i < 90; ++i) { time_ += 1 / 60.0, render(1 / 60.0f, true); if (i >= 30) ms.push_back(gpu_.gpuMs); } }     // the same moment however long the land took to come in
         save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
+        if (!ms.empty()) std::sort(ms.begin(), ms.end()), printf("median %.2f, least %.2f; ", ms[ms.size() / 2], ms[0]);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
         printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
         fflush(stdout);

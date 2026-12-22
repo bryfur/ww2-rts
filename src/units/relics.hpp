@@ -1,5 +1,5 @@
 // What a fight leaves belongs to the place, not to the picture of one battle: when battles grow, move to other ground, come
-// together or end, and when nobody looks for a while, the dead, the wrecks and the craters stay where they are on the map.
+// together or end, and when nobody looks for a while, the dead and the wrecks stay where they are on the map.
 #pragma once
 #include "field.hpp"
 
@@ -13,10 +13,8 @@ public:
             const auto c = size_t(o.company);
             dead_.push_back({ox + o.x, oy + o.y, o.company >= 0 && c < ids.size() ? ids[c] : -1, key, std::move(o)});
         }
-        for (Hole& h : f.holes) holes_.push_back({ox + h.x, oy + h.y, h});
-        f.fallen.clear(), f.holes.clear();
+        f.fallen.clear();
         if (dead_.size() > 40000) dead_.erase(dead_.begin(), dead_.end() - 30000);
-        if (holes_.size() > 40000) holes_.erase(holes_.begin(), holes_.end() - 30000);
     }
     // And another one takes over what lies on its ground, w by h metres.
     void adopt(Field& f, int key, double ox, double oy, double w, double h, const std::vector<int32_t>& ids, size_t companies) {
@@ -32,19 +30,12 @@ public:
             f.fallen.push_back(std::move(o)), f.heir = true;
             return true;
         });
-        std::erase_if(holes_, [&](Scar& s) {
-            if (!on(s.x, s.y)) return false;
-            s.h.x = float(s.x - ox), s.h.y = float(s.y - oy), s.h.placed = -100, f.holes.push_back(s.h), f.heir = true;
-            return true;
-        });
     }
-    bool empty() const { return dead_.empty() && holes_.empty(); }
-    void clear() { dead_.clear(), holes_.clear(); }
+    bool empty() const { return dead_.empty(); }
+    void clear() { dead_.clear(); }
 
 private:
     struct Dead { double x, y; int32_t id; int key; Fallen f; };
-    struct Scar { double x, y; Hole h; };
     std::vector<Dead> dead_;
-    std::vector<Scar> holes_;
 };
 }  // namespace units

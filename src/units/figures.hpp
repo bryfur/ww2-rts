@@ -47,11 +47,13 @@ float knows(const Stage& s, sim::Side player, int company);
 float known(const Stage& s, sim::Side player, int company);
 // Every company as it is drawn, for src/sound: hearing.cpp.
 void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out);
+void wrecks(const Stage& s, sim::Side player, std::vector<sound::Break>& breaks, std::vector<sound::Fire>& fires);
 
 constexpr float kSkyReach = 14000;
 
 class Figures {
     friend class Trains;
+    friend class Things;
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
@@ -74,6 +76,7 @@ private:
         float phase = 0;                        // of the movement, 0..1 and round again
         float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
         bool aims = false;
+        float lift = 0;                         // how far a gun's barrel is raised, radians
         float recoil = 0;                       // 1 at the shot, 0 at rest
         float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
@@ -117,6 +120,7 @@ private:
     void ride(const app::View& v, const Track& t, size_t item, const Moment& m, float size, float kick, float aim, bool fine, Body& o, Figure& f) const;
     physics::Pose poseOf(const Track& t, size_t item, float f, float size) const;
     std::vector<sound::Arm> arm_;               // of kick_
+    std::vector<float> lift_;                   // the same for its barrel; below 0: none
     std::vector<float> at_;                     // where that shot goes, from east to the left
     std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };

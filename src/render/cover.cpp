@@ -217,7 +217,7 @@ private:
             const auto cm = [](float s) { return uint32_t(std::clamp(s, 0.0f, 1.27f) * 100); };
             const auto place = [](float a) { return uint32_t(std::clamp((a + 1) / float(kSquare + 2), 0.0f, 1.0f) * 65535); };           // a row may lie a little outside
             turn = std::fmod(turn + 12.5664f, 6.2832f) / 6.2832f;
-            made_[size_t(n)] = {place(x) | place(y) << 16, v.terrain.groundAt(X + x, Y + y), uint32_t(crop.kind) | uint32_t(grass.kind) << 4 | cm(crop.size) << 8 | cm(grass.size) << 15 | uint32_t(turn * 1023) << 22,
+            made_[size_t(n)] = {place(x) | place(y) << 16, v.terrain.landAt(X + x, Y + y), uint32_t(crop.kind) | uint32_t(grass.kind) << 4 | cm(crop.size) << 8 | cm(grass.size) << 15 | uint32_t(turn * 1023) << 22,
                                  (packed(crop.c) & 0xffffffu) | uint32_t(lot * 255) << 24, (packed(grass.c) & 0xffffffu) | uint32_t(grass.across) << 24};
         }
         if (ruts) std::stable_partition(made_.begin(), made_.end(), [](const Sprig& s) { return (s.look & 15u) == Pat; });       // they do not thin out with distance as the rest does

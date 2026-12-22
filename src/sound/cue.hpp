@@ -3,7 +3,7 @@
 #pragma once
 
 namespace sound {
-enum class Cue { Paper, Pencil, Stamp, Telephone, Typewriter, Count };      // a sheet turned; a mark on the map; an order signed; a report comes in; words just typed
+enum class Cue { Paper, Pencil, Stamp, Telephone, Typewriter, Telegram, Slide, Count };      // a sheet turned; a mark on the map; an order signed; a report comes in; words just typed; the wire prints; a sheet pushed aside
 void play(Cue c, float gain = 1);                               // too soon after the last of its kind, it is left out
 
 // Battle: fire and what it breaks. Troops: engines, horses, boots, trains. Voices: men, made by program; 0 until somebody has

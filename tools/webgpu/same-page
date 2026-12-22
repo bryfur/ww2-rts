@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""The war in the page itself against the war in the native game: every full hour's hash must be the same.
+  same-page NATIVE PAGE     two logs, of out/ww2 --companies --hashes --play SCRIPT and of browse.py --args "--trace --companies --hashes"
+Hours that only one of them has reached are left out; it says how many were compared. Ends with 1 if one differs or none could be compared."""
+import re, sys
+def read(f): return {int(m[1]): m[2] for l in open(f, errors="replace") if (m := re.search(r"\bhash (\d+) ([0-9a-f]{16})", l))}
+a, b = map(read, sys.argv[1:3])
+both = sorted(a.keys() & b.keys())
+bad = [h for h in both if a[h] != b[h]]
+if bad: print(f"DIFFERENT from hour {bad[0]} on ({len(bad)} of {len(both)}): native {a[bad[0]]}, page {b[bad[0]]}")
+elif both: print(f"same war in the page: {len(both)} hours equal, {both[0]} to {both[-1]}")
+else: print(f"nothing to compare: {len(a)} hours natively, {len(b)} in the page")
+sys.exit(bool(bad) or not both)

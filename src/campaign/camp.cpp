@@ -1,0 +1,338 @@
+#include "camp.hpp"
+#include "map/world.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace deploy {
+using namespace campaign;
+namespace {
+constexpr double kPi = 3.14159265358979;
+uint32_t mix(uint32_t h) { h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u; return h ^ h >> 15; }
+uint32_t mix(uint32_t a, uint32_t b, uint32_t c = 0) { return mix(mix(mix(a * 0x9e3779b1u + 7) ^ b * 0x85ebca77u) ^ c * 0xc2b2ae3du); }
+double unit(uint32_t h) { return double(h >> 8) / 16777216.0; }
+Point turned(Point p, Point ahead) { return {ahead.x * p.x - ahead.y * p.y, ahead.y * p.x + ahead.x * p.y}; }        // p: forward and left
+double off(Point a, Point b) { return std::hypot(a.x - b.x, a.y - b.y); }
+float yawOf(Point d) { return float(std::atan2(d.y, d.x)); }
+
+// Everything of one place, laid out round a middle and along a direction.
+struct Layer {
+    Camps& out;
+    Chart& chart;
+    uint32_t seed;
+    uint8_t nation;
+    Point at, ahead;
+    uint32_t n = 0;
+    bool clear(Point p) const { const auto c = chart.cover(p.x, p.y); return c != sim::Water && c != sim::Wood && c != sim::Buildings && !chart.road(p.x, p.y); }
+    // `forward`, `left`: metres from the middle; turn: from its direction. Not in a house, a wood or on a road.
+    void put(const char* name, double forward, double left, double turn = 0, double loose = 0.06) {
+        const uint32_t h = mix(seed, ++n);
+        const Point q = turned({forward, left}, ahead), p{at.x + q.x, at.y + q.y};
+        if (clear(p)) out.things.push_back({uint64_t(seed) << 32 | n, p, yawOf(ahead) + float(turn + (unit(h) - 0.5) * loose * 2), name, nation});
+    }
+    void men(Folk f, double forward, double left, int kind = -1) {
+        const Point q = turned({forward, left}, ahead);
+        out.crews.push_back({uint64_t(seed) << 32 | 0x80000000u | ++n, {at.x + q.x, at.y + q.y}, ahead, f, kind, nation});
+    }
+};
+// The nearest place to p with room for something so long and so wide, whichever way it lies: most of it open, off the road.
+Point roomy(Chart& chart, Point p, double reach, double length, double width) {
+    Point best = p;
+    double least = 1e18;
+    for (int k = 0; k < 90; ++k) {
+        const double a = k * 2.399963, d = reach * std::sqrt(k / 90.0);
+        const Point q{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
+        double cost = d / 15;
+        for (int j = -1; j <= 1; ++j) for (int i = -2; i <= 2; ++i) {
+            const double x = q.x + i * length / 4, y = q.y + j * width / 2;
+            cost += (chart.cover(x, y) == sim::Open ? 0 : 5) + (chart.road(x, y) ? 5 : 0);
+        }
+        if (cost < least) least = cost, best = q;
+    }
+    return best;
+}
+}  // namespace
+
+Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const std::vector<Stream>& streams, const std::vector<map::Base>& bases, double reach) {
+    Camps out;
+    if (c.owner.empty()) return out;
+    const Ground& g = *c.ground;
+    const Point asked{c.x, c.y};
+    auto middle = [&](int cell) { return Point{g.mapX(cell), g.mapY(cell)}; };
+    // Beside the road at a square's crossroads, on open ground: `aside` metres from it.
+    auto beside = [&](int cell, double aside, uint32_t h, Point& ahead) {
+        const Point m = middle(cell), x = chart.crossroads(m.x, m.y);
+        const double a = unit(h) * 2 * kPi;
+        const Point p = chart.dry(x.x + std::cos(a) * aside, x.y + std::sin(a) * aside, 900, true);
+        const double d = std::max(1.0, off(p, x));
+        ahead = {(x.x - p.x) / d, (x.y - p.y) / d};
+        return p;
+    };
+
+    // ---- Airfields
+    // Every field of the map takes the groups of its square, the largest first; who finds none lies on a meadow.
+    struct Field { Point at; double half; bool sheds; std::vector<const Glimpse::Flock*> groups; uint32_t seed; };
+    std::vector<Field> fields;
+    for (auto& f : c.flocks) {
+        static const char* const boats[] = {"London", "Do 18", "Stranraer", "He 59", "He 60", "He 115", "Sunderland"};       // on the water: no field, no picture yet
+        if (std::any_of(std::begin(boats), std::end(boats), [&](const char* b) { return f.plane.find(b) != std::string::npos; }) || f.plane.empty()) continue;
+        const map::Base* base = nullptr;
+        for (auto& b : bases) if (!b.port && g.cellAt(b.x, b.y) == f.cell && (!base || b.size > base->size)) base = &b;
+        const uint32_t seed = mix(uint32_t(f.cell), base ? 11 : 12);
+        auto it = std::find_if(fields.begin(), fields.end(), [&](const Field& q) { return q.seed == seed; });
+        if (it == fields.end()) {
+            Field q{base ? Point{base->x, base->y} : middle(f.cell), base ? base->reach() * 0.74 : 330, base != nullptr, {}, seed};
+            if (off(q.at, asked) > reach + 6000) continue;
+            if (!base) {                                        // the most open ground near the middle of the square
+                double best = -1e9;
+                Point to = q.at;
+                for (int j = -5; j <= 5; ++j) for (int i = -5; i <= 5; ++i) {      // inside its square: the next one may have a field too
+                    const Point p{q.at.x + i * 550, q.at.y + j * 550};
+                    double w = -std::hypot(i, j);
+                    for (int k = 0; k < 80; ++k) {
+                        const double a = k * 2.399963, d = 420 * std::sqrt(k / 80.0);
+                        const Point s{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
+                        w -= (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) ? 9 : 0);
+                    }
+                    if (w > best) best = w, to = p;
+                }
+                q.at = to;
+            }
+            fields.push_back(q), it = fields.end() - 1;
+        }
+        it->groups.push_back(&f);
+    }
+    for (auto& f : fields) {
+        int most = 0;
+        for (auto* q : f.groups) most += q->planes;
+        if (!f.sheds) f.half = 330 + std::clamp(most - 30, 0, 80) * 2.5;       // a meadow is as large as it has to be
+        // Into the wind, which is another one every day; the sheds stand in the north, so nobody flies that way.
+        const uint32_t day = uint32_t(c.hour / 24);
+        double wind = (unit(mix(f.seed, day)) - 0.5) * 1.1 + (mix(f.seed, day, 3) & 1 ? kPi : 0);
+        if (!f.sheds) {                                         // from a meadow wherever no wood or house stands in the way, more or less into the wind
+            double least = 1e18, best = wind;
+            for (int i = -4; i <= 4; ++i) {
+                const double a = wind + i * 0.17;
+                double cost = std::abs(i) * 0.7;
+                for (double d = -0.85; d < 1.7; d += 0.05) for (const int side : {-14, 14}) cost += chart.cover(f.at.x + std::cos(a) * d * f.half - std::sin(a) * side, f.at.y + std::sin(a) * d * f.half + std::cos(a) * side) == sim::Open ? 0 : 1;
+                if (cost < least) least = cost, best = a;
+            }
+            wind = best;
+        }
+        const Point run{std::cos(wind), std::sin(wind)};
+        // Parked round the edge, away from one another so that a bomb hits only one, from the east by the south to the west, in rows
+        // if there are many; not where the others take off and land.
+        std::vector<Point> stands;
+        for (double r = f.half * 0.9; r > 60 && int(stands.size()) < most; r -= 50) {
+            for (double a = 0.25; a > -kPi - 0.25; a -= 46 / r) {
+                const Point p{f.at.x + std::cos(a) * r, f.at.y + std::sin(a) * r};
+                if (std::fabs((p.x - f.at.x) * run.y - (p.y - f.at.y) * run.x) < 42 || chart.road(p.x, p.y) || (!f.sheds && chart.cover(p.x, p.y) != sim::Open)) continue;
+                stands.push_back(p);
+            }
+        }
+        size_t next = 0;
+        int before = 0;                                         // machines of other groups
+        for (size_t gi = 0; gi < f.groups.size(); ++gi) {
+            const Glimpse::Flock& w = *f.groups[gi];
+            const uint32_t seed = mix(uint32_t(w.wing), 21);
+            Layer q{out, chart, seed, w.nation, f.at, {0, 1}, 0};
+            // How often a group flies on a day with a task, and for how long: ours.
+            std::vector<std::pair<int, int>> flights;
+            if (w.sortie != Sortie::Rest) {
+                const int times = w.role == Role::Fighter || w.role == Role::Dive ? 3 : w.role == Role::Recon ? 1 : 2;
+                for (int k = 0; k < times; ++k) {
+                    const int m = int(day) * 1440 + 330 + int(mix(seed, day, 5) % 60) + k * (780 / times) + before / 2;
+                    flights.push_back({m, m + 60 + int(mix(seed, day, uint32_t(k) + 6) % 50)});
+                }
+            }
+            const int flying = w.role == Role::Recon ? std::min(3, w.ready) : (w.ready * 4 + 4) / 5;
+            for (int k = 0; k < w.planes; ++k) {
+                // The staff flight and the scouts of a dive bomber group flew the Do 17: written "Do 17P Ju 87B" in the lists.
+                const size_t two = w.plane.find("Do 17P Ju 87");
+                Plane p{uint64_t(seed) << 32 | uint32_t(k) | 0x40000000u, two == std::string::npos ? w.plane : k < 3 ? "Do 17P" : w.plane.substr(two + 7), w.nation, {}, {f.at.x - run.x * f.half * 0.85, f.at.y - run.y * f.half * 0.85}, run, 0, k, {}};
+                const uint32_t h = mix(seed, uint32_t(k), 9);
+                if (k >= w.ready && f.sheds) {                  // being mended before the sheds
+                    const int s = k - w.ready;
+                    p.stand = {f.at.x + (s % 9 - 4) * 27 + (unit(h) - 0.5) * 5, f.at.y + f.half - 48 - (s / 9) * 26 - int(gi) * 30};
+                    p.yaw = float(-kPi / 2 + (unit(h * 3) - 0.5) * 0.5);
+                } else {
+                    if (stands.empty()) break;
+                    if (next >= stands.size()) break;           // no room: they are somewhere else in the square
+                    const Point s = stands[next++];
+                    p.stand = {s.x + (unit(h) - 0.5) * 9, s.y + (unit(h * 5) - 0.5) * 9};
+                    p.yaw = yawOf({f.at.x - s.x, f.at.y - s.y}) + float((unit(h * 7) - 0.5) * 0.7);
+                    if (k < flying) p.flights = flights;
+                    // Beside every third machine what it takes with it.
+                    if (k % 3 == 1) {
+                        const Point in{std::cos(p.yaw), std::sin(p.yaw)};
+                        Layer at{out, chart, mix(seed, uint32_t(k), 31), w.nation, {p.stand.x - in.x * 14, p.stand.y - in.y * 14}, in, 0};
+                        const bool bombs = w.role == Role::Bomber || w.role == Role::Dive;
+                        for (int i = 0; i < (bombs ? 5 : 0); ++i) at.put("Bomb", 0, 11 + i * 0.9, 0, 0.02);
+                        at.put("Load_Drums", -3, -9), at.put(bombs ? "Crates" : "ShellCases", -4, 7);
+                    }
+                    if (k % 8 == 2) q.at = p.stand, q.ahead = {std::cos(p.yaw), std::sin(p.yaw)}, q.men(Airmen, -16, 0);
+                }
+                out.planes.push_back(std::move(p));
+            }
+            before += w.planes;
+            // Tents of the crews at the edge, west of the sheds; its lorries beside them.
+            const char* tent = "Tent";
+            q.at = {f.at.x - f.half * 0.98 - 30 - int(gi % 3) * 34, f.at.y + f.half * 0.25 + int(gi / 3) * 60}, q.ahead = {1, 0};
+            for (int k = 0; k < std::clamp(w.planes / 4, 3, 9); ++k) q.put(tent, -(k / 3) * 11, (k % 3) * 9);
+            for (int k = 0; k < 3; ++k) q.put("lorry", 14, k * 5.0);
+            q.men(Airmen, -14, -14);
+        }
+        // Light guns against low attacks, on two sides. Not everybody had them there, but nobody wanted to be without.
+        const uint8_t nation = f.groups[0]->nation;
+        int gun = -1;
+        for (size_t k = 0; k < l.kinds.size() && gun < 0; ++k) if (l.kinds[k].branch == "AntiAir" && l.kinds[k].nation == nation && l.kinds[k].service.empty()) gun = int(k);
+        if (gun >= 0) for (int k = 0; k < (before > 25 ? 2 : 1); ++k) {
+            Layer q{out, chart, mix(f.seed, uint32_t(k), 41), nation, {f.at.x + (k ? -1 : 1) * (f.half + 190), f.at.y - f.half * 0.35}, {k ? -1.0 : 1.0, 0}, 0};
+            q.men(Airmen, 0, 0, gun), q.put("ShellCases", -12, 6), q.put("ShellCases", -13, -5);
+        }
+        if (f.sheds) {                                          // the store of fuel, beside the tanks the map has there
+            Layer q{out, chart, mix(f.seed, 51), nation, {f.at.x - f.half * 0.75, f.at.y + f.half - 70}, {1, 0}, 0};
+            for (int k = 0; k < 6; ++k) q.put("Load_Drums", (k % 3) * 4.5, (k / 3) * 4.0);
+        }
+    }
+
+    // ---- Where the columns load and unload, and where the wounded are taken
+    std::vector<uint32_t> done;
+    std::vector<Point> camps_;                                  // several divisions share a crossroads: each keeps away from the others
+    auto apart = [&](int cell, double aside, uint32_t h, Point& ahead) {
+        Point p;
+        for (int k = 0; k < 9; ++k) if (p = beside(cell, aside + k * 60, h + uint32_t(k) * 977, ahead); std::none_of(camps_.begin(), camps_.end(), [&](Point q) { return off(p, q) < 130; })) break;
+        return camps_.push_back(p), p;
+    };
+    auto once = [&](uint32_t id) { if (std::find(done.begin(), done.end(), id) != done.end()) return false; done.push_back(id); return true; };
+    for (auto& s : streams) {
+        if (s.cells.size() < 2) continue;
+        const int first = s.cells.front(), last = s.cells.back();
+        if (s.kind == Stream::Supply && off(middle(first), asked) < reach + 5000 && once(mix(uint32_t(first), s.nation, 61))) {
+            const Point m = middle(first), rail = chart.station(m.x, m.y), road = chart.street(rail.x, rail.y, 2500);
+            const Point yard = roomy(chart, {(rail.x + road.x) / 2, (rail.y + road.y) / 2}, 600, 90, 40);
+            const double d = std::max(1.0, off(yard, rail));
+            const Point in{(rail.x - yard.x) / d, (rail.y - yard.y) / d};       // towards the line
+            Layer q{out, chart, mix(uint32_t(first), s.nation, 62), s.nation, yard, {-in.y, in.x}, 0};
+            static const char* const goods[] = {"Crates", "Load_Sacks", "Load_Drums", "ShellCases", "Crates", "Load_Boxes", "ShellBaskets", "Load_Sacks"};
+            for (int k = 0; k < 28; ++k) q.put(goods[mix(q.seed, uint32_t(k / 4)) % 8], (k % 14 - 6.5) * 6, (k / 14) * -5.0);
+            q.men(Railmen, 0, -14), q.men(Labour, 30, -12);
+        }
+        if (s.kind == Stream::Supply && off(middle(last), asked) < reach + 3000 && once(mix(uint32_t(s.unit), 63))) {
+            Point ahead;
+            const Point p = apart(last, 230, mix(uint32_t(s.unit), 64), ahead);
+            Layer q{out, chart, mix(uint32_t(s.unit), 65), s.nation, p, ahead, 0};
+            for (int k = 0; k < 18; ++k) q.put(k % 6 < 3 ? "ShellBaskets" : k % 6 < 5 ? "ShellCases" : "Crates", (k / 6) * -14.0, (k % 6 - 2.5) * 8);       // in stacks, apart, for the same reason as the aircraft
+            for (int k = 0; k < 4; ++k) q.put("Load_Drums", -60, k * 5.0 - 7);
+            q.put("CamoNet", -14, 0), q.put("CamoNet", 0, 16);
+            q.men(Labour, 12, 0);
+        }
+        if (s.kind == Stream::Wounded && s.cells.size() >= 3 && off(middle(last), asked) < reach + 3000 && once(mix(uint32_t(s.unit), 66))) {
+            Point ahead;
+            const Point p = apart(last, 160, mix(uint32_t(s.unit), 67), ahead);
+            Layer q{out, chart, mix(uint32_t(s.unit), 68), s.nation, p, ahead, 0};
+            for (int k = 0; k < 10; ++k) q.put("Tent", (k / 5) * -16.0, (k % 5 - 2) * 11);
+            for (int k = 0; k < 3; ++k) q.put("ambulance", 16, (k - 1) * 7.0);
+            q.men(Nurses, 8, 0);
+        }
+    }
+
+    // ---- Heavy batteries that wait for a task, near the staff that has them, in position and with their shells
+    for (auto& s : c.heavies) {
+        const Point m = middle(s.cell);
+        if (off(m, asked) > reach + 5000) continue;
+        const uint32_t seed = mix(uint32_t(s.troop), 81);
+        const std::string mm = std::to_string(s.calibre) + " mm";
+        int kind = -1;
+        for (size_t i = 0; i < l.kinds.size(); ++i) if (const auto& q = l.kinds[i]; q.branch == "Artillery" && q.nation == s.nation && q.service.empty() && (kind < 0 || (q.weapons.find(mm) != std::string::npos && l.kinds[size_t(kind)].weapons.find(mm) == std::string::npos))) kind = int(i);
+        if (kind < 0) continue;
+        const double a = unit(seed) * 2 * kPi, len = s.facing & 1 ? 1.41421356 : 1;
+        const Point ahead{kDx[s.facing] / len, kDy[s.facing] / len}, at = roomy(chart, {m.x + std::cos(a) * 1500, m.y + std::sin(a) * 1500}, 1400, 300, 120);
+        const int n = std::clamp((s.guns + 2) / 4, 1, 9);
+        for (int i = 0; i < n; ++i) {
+            Layer q{out, chart, mix(seed, uint32_t(i)), s.nation, at, ahead, 0};
+            const Point p = turned({-(i / 3) * 330.0, (i % 3 - 1) * 260.0}, ahead);
+            q.at = roomy(chart, {at.x + p.x, at.y + p.y}, 120, 110, 40);
+            q.men(Airmen, 0, 0, kind);
+            for (int g = 0; g < 4; ++g) q.put("ShellBaskets", -14, (g - 1.5) * 32), q.put("ShellCases", -17, (g - 1.5) * 32 + 3);
+        }
+    }
+
+    // ---- Headquarters: in the houses of the largest village near by, with their cars before them
+    for (auto& s : c.staffs) {
+        // In a square of its own if there is one next to it, off the line: among a division's foxholes and billets nobody would find it.
+        auto cost = [&](int cell) {
+            const int i = c.at(cell);
+            if (i < 0 || !g.land[size_t(cell)] || !c.friends(s.nation, c.owner[size_t(i)])) return 1000;
+            int n = 0;
+            for (auto& t : c.troops) n += !t.taken && t.cell == cell;
+            const auto* side = c.side(s.nation);
+            return n * 10 + (side && side->threat[size_t(i)] ? 25 : 0);
+        };
+        int at = s.cell, least = cost(s.cell);
+        for (int d = 0; d < 8 && least > 0; ++d) if (const int q = g.step(s.cell, d); q >= 0 && cost(q) < least) at = q, least = cost(q);
+        const Point m = middle(at);
+        if (off(m, asked) > reach + 5000) continue;
+        const auto homes = chart.villages(m.x - 3500, m.y - 3500, m.x + 3500, m.y + 3500);
+        const uint32_t seed = mix(uint32_t(s.hq), 71);
+        const Point h = homes.empty() ? m : homes[seed % std::min<size_t>(homes.size(), 3)], road = chart.street(h.x, h.y, 800);
+        Layer q{out, chart, seed, s.nation, roomy(chart, road, 260, 40, 24), {1, 0}, 0};
+        for (int k = 0; k < 3 + s.level * 2; ++k) q.put("staff car", (k % 5) * 6.5, (k / 5) * 9.0, kPi / 2);
+        for (int k = 0; k < 2; ++k) q.put("motorcycle", -8 - k * 2.5, 2, kPi / 2);
+        q.men(Clerks, 0, 14);
+        if (s.level > 1) q.men(Clerks, 30, 18);
+    }
+    return out;
+}
+
+// Taxiing 7 m/s, off the ground at 35, away at up to 70 with a climb of one in ten; back at 45 and one in fourteen. About right for all of them.
+bool where(const Plane& p, double seconds, Flown& o) {
+    o = {p.stand, p.yaw, 0, 0, 0};
+    constexpr double kTaxi = 7, kRun = 15, kGrip = 2.4, kGlide = 95, kRoll = 14;
+    const double taxi = off(p.stand, p.start) / kTaxi;
+    const float along = yawOf(p.ahead);
+    for (auto& [out, back] : p.flights) {
+        const double a = seconds - (out * 60.0 + p.turn * 22), b = seconds - (back * 60.0 + p.turn * 30);
+        if (a < 0) return true;
+        auto drive = [&](Point from, Point to, double t) {      // straight across the grass, turning over the first and last seconds
+            const double way = std::max(1.0, off(from, to)), s = std::min(way, t * kTaxi), all = way / kTaxi;
+            o.at = {from.x + (to.x - from.x) * s / way, from.y + (to.y - from.y) * s / way}, o.yaw = yawOf({to.x - from.x, to.y - from.y});
+            return all;
+        };
+        auto bend = [](float from, float to, double t) { float d = std::remainder(to - from, float(2 * kPi)); return from + d * float(std::clamp(t, 0.0, 1.0)); };
+        if (a < taxi) {
+            drive(p.stand, p.start, a);
+            const float way = o.yaw;
+            o.yaw = a < 4 ? bend(p.yaw, way, a / 4) : bend(way, along, (a - taxi + 3) / 3);
+            return true;
+        }
+        if (const double r = a - taxi; b < -kGlide) {
+            double s, z = 0;
+            if (r < kRun) s = kGrip * r * r / 2, o.pitch = r < 6 ? 0.12f * float(1 - r / 6) : r > kRun - 2 ? 0.1f * float((r - kRun + 2) / 2) : 0.001f;      // the tail comes up as it gains way
+            else {
+                const double f = r - kRun, v = kGrip * kRun;
+                s = kGrip * kRun * kRun / 2 + v * f + std::min(f, 40.0) * std::min(f, 40.0) * 0.42 + std::max(0.0, f - 40) * 33, z = (s - kGrip * kRun * kRun / 2) * 0.1 * std::min(1.0, f / 8), o.pitch = 0.1f;
+            }
+            if (s > 9000) return false;
+            o.at = {p.start.x + p.ahead.x * s, p.start.y + p.ahead.y * s}, o.yaw = along, o.z = float(z);
+            return true;
+        }
+        if (b < 0) {
+            const double s = 60 + b * 45;                       // sixty metres inside the edge it touches down
+            o.at = {p.start.x + p.ahead.x * s, p.start.y + p.ahead.y * s}, o.yaw = along, o.z = float(-b * 45 / 14 * std::min(1.0, -b / 6 + 0.15)), o.pitch = b > -5 ? 0.09f : -0.03f;
+            return true;
+        }
+        const double roll = 60 + 45 * std::min(b, kRoll) - 45 / kRoll * std::min(b, kRoll) * std::min(b, kRoll) / 2;
+        const Point stop{p.start.x + p.ahead.x * (60 + 45 * kRoll / 2), p.start.y + p.ahead.y * (60 + 45 * kRoll / 2)};
+        if (b < kRoll) { o.at = {p.start.x + p.ahead.x * roll, p.start.y + p.ahead.y * roll}, o.yaw = along, o.pitch = 0.001f; return true; }
+        const double home = off(stop, p.stand) / kTaxi;
+        if (b < kRoll + home) {
+            drive(stop, p.stand, b - kRoll);
+            const float way = o.yaw;
+            o.yaw = b - kRoll < 3 ? bend(along, way, (b - kRoll) / 3) : bend(way, p.yaw, (b - kRoll - home + 4) / 4);
+            return true;
+        }
+        o = {p.stand, p.yaw, 0, 0, 0};
+    }
+    return true;
+}
+}  // namespace deploy

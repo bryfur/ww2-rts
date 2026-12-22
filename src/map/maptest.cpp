@@ -99,9 +99,12 @@ int main(int argc, char** argv) {
             check(!low, "decks lower than what they cross", double(low));
 // Poniatowski, Kierbedz and the Citadel, each where it stood, and none of the five built since or on the sites of others.
             size_t there = 0;
-            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0256, 52.2463}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
+            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0220, 52.2493}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
             check(there == 3, "the three great road bridges of Warsaw stand", double(there));
             check(great == 3, "    and no later one", double(great));
+            double fx, fy;
+            project(21.0256, 52.2463, fx, fy);
+            check(std::none_of(all.begin(), all.end(), [&](auto& b) { return b.kind == CrossingKind::RoadBridge && std::hypot(b.x - fx, b.y - fy) < 150; }), "    nor the footbridge of 2024", 0);
             Bridge c;
             const uint32_t before = w.bridgeChanges();
             w.setBridge(all[0].id, BridgeState::Blown), w.setBridge(all[0].id, BridgeState::Blown);
@@ -129,11 +132,26 @@ int main(int argc, char** argv) {
             {"Brno, February 1939", 16.61, 49.20, -200, "Czechoslovakia"}, {"Brno, April 1939", 16.61, 49.20, -140, "Germany"}, {"Sillein, April 1939", 18.74, 49.22, -140, "Slovakia"}, {"Memel, January 1939", 21.14, 55.71, -230, "Lithuania"}, {"Memel, April 1939", 21.14, 55.71, -140, "Germany"}, {"Danzig, January 1936", 18.65, 54.35, -1339, "Danzig"}};
         const auto before = w.owner;
         for (auto& q : was) { w.setOwners(w.ownersOn(kWar + q.day)); const std::string is = who(q.lon, q.lat); check(is == q.of, (std::string(q.n) + ": " + is).c_str(), 0); }
+        auto named = [&](const char* n) { return std::any_of(w.places.begin(), w.places.end(), [&](auto& p) { return p.name == n; }); };
+        w.setOwners(w.ownersOn(0));
+        check(named("Praha") && named("Karlovy Vary") && !named("Prag"), "Praha and Karlovy Vary in January 1936", 1);
         w.setOwners(w.ownersOn(kWar));
+        check(named("Prag") && named("Karlsbad") && !named("Praha"), "Prag and Karlsbad in September 1939", 1);
         size_t off = 0;
         for (size_t i = 0; i < before.size(); ++i) off += before[i] != w.owner[i];
         check(!off, "owners of 1 September 1939 come back, square km that do not", double(off));
     } else printf("      no europe.areas: owners before 1939 not tested\n");
+    {   // Harbours and depths.
+        check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));
+        size_t dry = 0;
+        for (auto& b : w.berths) {          // a ship with 20 m of beam lies in water from bow to stern
+            const double ux = std::cos(b.heading), uy = std::sin(b.heading), off = b.side == Berth::Buoy ? 0 : b.side == Berth::QuayLeft ? -12 : 12;
+            for (double k : {-0.45, 0.0, 0.45}) if (!w.floats(b.x + ux * b.length * k - uy * off, b.y + uy * b.length * k + ux * off, b.depth - 1)) { ++dry; double lo, la; unproject(b.x, b.y, lo, la); printf("      dry: %s %.4f %.4f at %.2f of her length: %.1f m of water\n", b.harbour.c_str(), lo, la, k, w.depth(b.x + ux * b.length * k - uy * off, b.y + uy * b.length * k + ux * off)); break; }
+        }
+        check(dry == 0, "berths too shallow for their ships", double(dry));
+        struct { const char* n; double lon, lat, lo, hi; } deep[] = {{"off Gdynia, metres of water", 18.70, 54.52, 15, 60}, {"Gulf of Danzig", 19.2, 54.75, 50, 115}, {"German Bight", 7.2, 54.4, 20, 50}, {"Strait of Dover", 1.5, 51.0, 20, 60}, {"Norwegian Sea", 3, 66, 500, 3000}, {"Vistula at Warsaw", 21.0256, 52.2463, 1, 6}, {"Mokra, dry land", 18.905, 50.975, 0, 0}};
+        for (auto& q : deep) { double x, y; project(q.lon, q.lat, x, y); const double d = w.depth(x, y); check(d >= q.lo && d <= q.hi, q.n, d); }
+    }
     {   // Bridges, works and airfields in parts: spans fill the bridge from end to end, whatever its state, and every size is sane.
         double wx, wy, gap = 0;
         project(21.02, 52.25, wx, wy);

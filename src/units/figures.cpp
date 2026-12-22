@@ -177,7 +177,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     const Cast& cast = *t.cast;
     const bool rail = cast.travel == Travel::Rail;
     // When each of them fires: the same shots that flash and are heard.
-    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot), at_.assign(cast.items.size(), 0.0f), arm_.assign(cast.items.size(), sound::Arm::Gun37);
+    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot), at_.assign(cast.items.size(), 0.0f), lift_.assign(cast.items.size(), -1.0f), arm_.assign(cast.items.size(), sound::Arm::Gun37);
     if (const auto c = size_t(&t - field.tracks.data()); &t >= field.tracks.data() && c < field.tracks.size() && d - reach < 2500)
         for (size_t n = field.volleys.size(); n-- > 0;) {
             const Volley& w = field.volleys[n];
@@ -187,7 +187,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 const double at = w.from + double(r.s.at);
                 const auto age = float(m.reel->since(at));
                 if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -4 || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
-                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age, at_[size_t(r.item)] = r.aim;
+                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age, at_[size_t(r.item)] = r.aim, lift_[size_t(r.item)] = r.lift;
                 if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age, arm_[size_t(r.item)] = r.s.arm;
             }
         }
@@ -278,6 +278,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && !cast.unarmed && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
         else if (moving && it.role == Item::Crew && b.form == Line && it.host >= 0 && gun(cast.items[size_t(it.host)].model) && !b.fleeing) act = PullsGun;
         else if (moving && it.role == Item::Crew && it.index < 2 && b.form == Line && it.host >= 0 && cast.items[size_t(it.host)].inside && !man(cast.items[size_t(it.host)].model) && !b.fleeing && it.seat == kClips) act = Carries;
+        else if (moving && o.crawls) act = Crawls;
         else if (moving && clip == Ride) act = rate < 1.9f ? NoAct : rate < 4.8f ? Trots : Gallops;
         if (act) clip = actIs(act).like;
         // Who has dug in is in his hole: a scrape after half an hour, a foxhole or a pit for the gun after an hour and a half. The
@@ -308,7 +309,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         o.way = covered, o.roll = std::fmod(o.roll + made, 4000.0f);
         if (moving && clip != Still) {
             struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker
-            const Gait gait = clip == Run ? Gait{2.3f, 2.1f} : clip == HorseWalk || (clip == Ride && !act) ? Gait{1.75f, 1.6f} : clip == HorseTrot || act == Trots ? Gait{2.6f, 1.9f} : clip == HorseGallop || act == Gallops ? Gait{4.6f, 2.3f} : act == PullsGun ? Gait{1.2f, 1.9f} : act == Carries ? Gait{1.4f, 2.0f} : Gait{1.55f, 1.9f};
+            const Gait gait = clip == Run ? Gait{2.3f, 2.1f} : clip == HorseWalk || (clip == Ride && !act) ? Gait{1.75f, 1.6f} : clip == HorseTrot || act == Trots ? Gait{2.6f, 1.9f} : clip == HorseGallop || act == Gallops ? Gait{4.6f, 2.3f} : act == PullsGun ? Gait{1.2f, 1.9f} : act == Carries ? Gait{1.4f, 2.0f} : act == Crawls ? Gait{0.7f, 0.9f} : Gait{1.55f, 1.9f};
             const float round = own_ ? gaitOf(own_).metres * sizeOf(it.model, it.look, h) : 0;       // the file knows how long his steps are
             o.stride = std::fmod(o.stride + std::min(made / (round > 0 ? round : gait.length), gait.most * v.dt), 1.0f), phase += o.stride;
         } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
@@ -353,7 +354,16 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             else if (last.moved) last.moved = false, last.arrived = m.reel->now();
             auto low = [](uint8_t c) { return c == Prone || c == Hug; };
             auto does = [&](Act a, float at) { if (at >= 0 && at < 1) p.act = called[a], p.phase = at, p.timed = true; };
-            const bool goes = o.far > 0.6f && !b.fleeing;
+            const bool goes = o.far > 0.6f && !b.fleeing && !o.crawls;
+            // Under fire they flinch, each when it is too close for him; the harder they are pressed the more often. A leader lifts his arm before they go.
+            if (still && b.suppression > 150 && b.form == Line && std::fabs(p.shot) > 1.3f && it.role != Item::Crew) {
+                const double turn = m.reel->now() / (4.5 + 5 * double(chance(hashOf(h, 91)))) + double(chance(hashOf(h, 92)));
+                const float u = float(turn - std::floor(turn)) * (4.5f + 5 * chance(hashOf(h, 91)));
+                if (chance(hashOf(h, uint32_t(int64_t(turn) & 0xffffff), 93)) < 0.25f + float(b.suppression) / 1400) {
+                    if (low(clip)) does(Flinches, u / 1.7f);
+                    else if (clip == Stand) does(Ducks, u / 1.5f);
+                }
+            }
             const auto set = goes ? float(m.reel->since(began + double(o.t0 * m.secs))) : -99.0f, end = goes && o.t0 + o.dt < 0.999f ? float(m.reel->since(began + double((o.t0 + o.dt) * m.secs))) : -99.0f;
             if (still && m.f > o.t0) {
                 const auto e = float(m.reel->now() - last.arrived);
@@ -362,6 +372,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             } else if (still && set < 0) {
                 if (low(clip)) does(GetsUp, (set + 0.57f) / 1.1f);
                 else if (clip == Kneel) does(KneelsUp, (set + 0.9f) / 0.9f);
+                if (it.leads && b.assault && set > -3.4f && set < -1.1f) does(Signals, (set + 3.4f) / 2.3f);
             } else if (moving && low(o.clip0) && o.t0 > 0 && set < 0.53f) does(GetsUp, (set + 0.57f) / 1.1f);
             else if (moving && low(o.clip1) && end > -0.55f) does(GoesProne, 0.55f + end);
         }
@@ -394,6 +405,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float want = std::fabs(side) > most ? side - std::copysign(most, side) : 0;
             last.turned = moving ? 0 : last.turned + std::clamp(want - last.turned, -2.5f * v.dt, 2.5f * v.dt);
             p.aim = last.aim, f.yaw += last.turned;
+        }
+        if (it.role == Item::Weapon && !it.inside && b.form == Line) {        // laid for its next shot, five degrees a second; and left there after the last
+            float& now = t.memory[k].lift;
+            const float to = lift_[k] >= 0 ? lift_[k] : now >= 0 ? now : it.direct ? 0.0f : 0.17f;
+            now = now < 0 ? to : now + std::clamp(to - now, -0.09f * v.dt, 0.09f * v.dt), p.lift = now;
         }
         p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
@@ -431,14 +447,13 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
 
 void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     for (const sound::Raid& r : field.raids) {
-        const sound::Point c = r.aim(*m.reel);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;
             const sound::Plane p = sound::planeAt(t, r.state != sound::Raid::Nothing);
-            const sound::Point at = r.target(k);
+            const sound::Point at = r.over(k, *m.reel);
             const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir, cy = std::cos(yaw), sy = std::sin(yaw);
-            const float x = c.x + at.x + cy * p.ahead, y = c.y + at.y + sy * p.ahead, base = ground(v, m, c.x + at.x, c.y + at.y) * v.terrain.frame.exag - float(m.ez);
+            const float x = at.x + cy * p.ahead, y = at.y + sy * p.ahead, base = ground(v, m, at.x, at.y) * v.terrain.frame.exag - float(m.ez);
             Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), base + p.up, yaw, 0, frameOf(Still, 0), 1, tintOf(1, 1, 1), float(std::fmod(m.reel->now() * 40, 6.2832 * 100))};
             const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), roll = t > 1 ? 0.5f * std::sin(std::min(t - 1, 6.28f) * 0.5f) * (h < 0.5f ? 1 : -1) : 0;
             if (d > kSkyReach || !m.sees(f.x, f.y, f.z, 60)) continue;
@@ -450,7 +465,7 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
             const sound::Plane from = sound::planeAt(-1.4f, true);
             const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
             Figure b = f;
-            b.x = float(m.ox + c.x + at.x + cy * ahead - m.ex), b.y = float(m.oy + c.y + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
+            b.x = float(m.ox + at.x + cy * ahead - m.ex), b.y = float(m.oy + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
             show(Bomb, d, b, {});
         }
     }
@@ -479,7 +494,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             if (p.side == g.player || seeAll() || std::any_of(stage.now->companies.begin(), stage.now->companies.end(), near)) draw(v, field, m, p.t, p.id, 1);
         }
 
-        // The dead, the wrecks and the holes in the ground.
+        // The dead and the wrecks.
         const double minute = stage.minutes();
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
@@ -509,18 +524,6 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
             p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0, p.flung = age - 0.15f;
             show(o.model, d, f, p);
-        }
-        for (Hole& o : field.holes) {
-            if (o.born > minute) continue;
-            Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.size * 40, 0, 0, o.size, tintOf(1, 1, 1)};
-            const float d = hypotf(f.x, f.y);
-            if (d > 3200) continue;
-            if (frame_ - o.placed > 30) o.z = ground(v, m, o.x, o.y), o.placed = frame_ - int(uint32_t(o.x * 7) % 10);
-            f.z = o.z * exag - float(m.ez);
-            if (!m.sees(f.x, f.y, f.z, 10)) continue;
-            f.scale *= 1 + 0.5f * (drawnSize(d) - 1), f.scale *= std::clamp((3200 - d) / 800, 0.0f, 1.0f);
-            f.z += 0.01f * d / 100;
-            show(Crater, d, f, {});
         }
     }
 

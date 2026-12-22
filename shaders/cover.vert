@@ -40,12 +40,14 @@ void main() {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);                         // nothing, unless it goes on to the end
     vec2 local = vec2(s.xy & 0xffffu, s.xy >> 16) / 65535.0 * (SQUARE + 2.0) - 1.0, p = corner + local / tile;
     vec3 foot = vec3(at + local, s.z * frame.exag - frame.camZ);
+    foot.z += dugBy(foot.xy) * frame.exag;
     float d = length(foot);
     vec4 shares = ground(p);
     vec4 near = (textureLod(sampler2DArray(lines, SMOOTH), vec3((p * 256.0 + 1.0) / 258.0, layer), 0.0) * 12.0 - 4.0) * tile / 256.0;       // metres to the edge of border, river, rail, road
     if (min(near.y, min(near.z, near.w)) < 0.35) return;
     float lot = float(s.crop >> 24) / 255.0;
     bool tilled = shares.y > 0.5;
+    if (bareBy(foot.xy) > 0.15 + 0.5 * lot) return;                 // fresh earth round a crater, in a trench
     vec2 there = part + local;
     ivec2 w = world + ivec2(floor(there));
     if (shares.z > 0.1) {                                            // between houses, where the yards are green

@@ -488,15 +488,31 @@ hun_c9		Hungary	corps		IX Corps		46.770	23.590		1940-10-01	memory	medium
 hun_b25	hun_c9	Hungary	brigade	Hungarian infantry brigade	25th Infantry Brigade		47.050	21.920	70	1940-12-01	memory,ours	low
 hun_b26	hun_c9	Hungary	brigade	Hungarian infantry brigade	26th Infantry Brigade		47.790	22.880	70	1940-12-01	memory,ours	low
 hun_b27	hun_c9	Hungary	brigade	Hungarian infantry brigade	27th Infantry Brigade		46.540	24.560	70	1940-12-01	memory,ours	low
-tur_d46	tur_c3	Turkey	division	Turkish infantry division	46th Infantry Division		41.210	27.780	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d62	tur_c3	Turkey	division	Turkish infantry division	62nd Infantry Division		41.440	27.920	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d64	tur_c4	Turkey	division	Turkish infantry division	64th Infantry Division		41.020	28.580	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d52	tur_c20	Turkey	division	Turkish infantry division	52nd Infantry Division		41.570	27.770	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d32	tur_c2	Turkey	division	Turkish infantry division	32nd Infantry Division		40.860	26.650	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d66	tur_c2	Turkey	division	Turkish infantry division	66th Infantry Division		40.890	26.900	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d69	tur_c2	Turkey	division	Turkish infantry division	69th Infantry Division		40.610	27.110	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d71	tur_c12	Turkey	division	Turkish infantry division	71st Infantry Division		38.610	27.430	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d51	tur_c18	Turkey	division	Turkish infantry division	51st Infantry Division		39.950	41.270	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d53	tur_c7	Turkey	division	Turkish infantry division	53rd Infantry Division		37.310	40.740	75	1940-12-01	niehorster,enwiki,ours	low
-tur_d67	tur_c18	Turkey	division	Turkish infantry division	67th Infantry Division		41.110	42.700	75	1940-12-01	niehorster,enwiki,ours	low
+tur_c8	tur_a3	Turkey	corps		VIII Corps		40.870	35.470		1940-06-01	yuksel,niehorster,ours	medium
+tur_c10	tur_a1	Turkey	corps		X Corps		41.720	27.200		1939-12-01	yuksel,niehorster,ours	medium
+tur_c12	tur_a2	Turkey	corps		XII Corps		38.420	27.130		1939-12-01	yuksel,niehorster,ours	medium
+tur_c17	tur_gs	Turkey	corps		XVII Corps		37.590	36.930		1939-12-01	yuksel,niehorster,ours	medium
+tur_c18	tur_a3	Turkey	corps		XVIII Corps		40.600	43.100		1939-12-01	yuksel,niehorster,ours	medium
+tur_c20	tur_a1	Turkey	corps		XX Corps	Cemil Cahit Toydemir	41.390	27.400		1939-12-01	yuksel,niehorster,ours	medium
+tur_d8	tur_c4	Turkey	division	Turkish infantry division	8th Infantry Division		41.150	28.460	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d22	tur_c4	Turkey	division	Turkish infantry division	22nd Infantry Division		41.074	28.246	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d24	tur_c20	Turkey	division	Turkish infantry division	24th Infantry Division		40.855	26.633	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d25	tur_c5	Turkey	division	Turkish infantry division	25th Infantry Division		39.620	27.920	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d63	tur_c12	Turkey	division	Turkish infantry division	63rd Infantry Division		38.430	27.170	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d70	tur_c12	Turkey	division	Turkish infantry division	70th Infantry Division		37.850	27.850	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d39	tur_c17	Turkey	division	Turkish infantry division	39th Infantry Division		37.077	37.383	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d10	tur_c7	Turkey	division	Turkish infantry division	10th Infantry Division		38.690	39.240	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d12	tur_c8	Turkey	division	Turkish infantry division	12th Infantry Division		40.873	35.463	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d15	tur_c8	Turkey	division	Turkish infantry division	15th Infantry Division		41.280	36.344	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d29	tur_c9	Turkey	division	Turkish infantry division	29th Infantry Division		39.730	43.070	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d48	tur_c18	Turkey	division	Turkish infantry division	48th Infantry Division		40.608	43.097	75	1940-04-01	niehorster,yuksel,ours	low
+tur_d62	tur_c3	Turkey	division	Turkish infantry division	62nd Infantry Division		41.440	27.920	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d64	tur_c4	Turkey	division	Turkish infantry division	64th Infantry Division		41.020	28.580	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d32	tur_c2	Turkey	division	Turkish infantry division	32nd Infantry Division		40.860	26.650	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d66	tur_c2	Turkey	division	Turkish infantry division	66th Infantry Division		40.890	26.900	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d69	tur_c2	Turkey	division	Turkish infantry division	69th Infantry Division		40.610	27.110	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d71	tur_c12	Turkey	division	Turkish infantry division	71st Infantry Division		38.610	27.430	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d51	tur_c18	Turkey	division	Turkish infantry division	51st Infantry Division		39.950	41.270	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d53	tur_c7	Turkey	division	Turkish infantry division	53rd Infantry Division		37.310	40.740	75	1940-12-01	niehorster,yuksel,ours	low
+tur_d67	tur_c18	Turkey	division	Turkish infantry division	67th Infantry Division		41.110	42.700	75	1940-12-01	niehorster,yuksel,ours	low
 tur_ab1	tur_a1	Turkey	brigade	Turkish armoured brigade	Independent Armoured Brigade		41.430	27.350	80	1940-06-01	niehorster,enwiki,ours	low

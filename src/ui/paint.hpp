@@ -9,8 +9,8 @@ constexpr uint32_t alpha(uint32_t c, float a) { return (c & 0xffffff) | uint32_t
 constexpr uint32_t kPaper = rgb(0xeadfc4), kInk = rgb(0x2c2822), kFaint = rgb(0x7d7259), kRule = rgb(0xbfb190), kBlue = rgb(0x1d4aa6), kRed = rgb(0xb4362a), kHalo = rgb(0xf6efdc, 210), kWash = rgb(0x6b98dc, 105);
 
 struct Rect { float x0, y0, x1, y1; bool has(float x, float y) const { return x >= x0 && x < x1 && y >= y0 && y < y1; } };
-struct Spot { double x, y; };                                   // map metres
-struct Pixel { float x, y; bool ok; };
+struct Spot { double x = 0, y = 0; };                                   // map metres
+struct Pixel { float x = 0, y = 0; bool ok = false; };
 std::string say(const char* format, ...) __attribute__((format(printf, 1, 2)));
 void chop(std::string& s);                                      // the last letter off, however many bytes it has
 std::string clock(double minutes);                              // since midnight, as 08:05

@@ -231,7 +231,7 @@ int main(int argc, char** argv) {
         Campaign c = start;
         c.seed = s;
         std::unique_ptr<battlefield::Fights> fights;
-        if (companies) fights = std::make_unique<battlefield::Fights>(world, unfold), c.companies = true;
+        if (companies) fights = std::make_unique<battlefield::Fights>(world, unfold), c.companies = true, fights->threads = crew ? crew : threads;
         double inBattles = 0, inTheatre = 0;
         auto began = Clock::now();
         if (!load.empty()) {

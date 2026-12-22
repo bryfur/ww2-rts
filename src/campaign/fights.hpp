@@ -44,6 +44,7 @@ public:
     std::vector<Fight> list;                        // in order of id
     void hour(campaign::Campaign& c);               // all battles stand at c.hour * 60
     void until(int tick, int threads);              // every battle on to this minute
+    int threads = 4;                                // for hour(): fields are made at the same time
     int minute(int threads);                        // one minute of all; the tick they are at then
     Fight* find(int id) { for (auto& f : list) if (f.id == id) return &f; return nullptr; }
     int of(int unit) const { for (auto& f : list) for (auto& m : f.members) if (m.here && m.unit == unit) return f.id; return 0; }
@@ -64,7 +65,15 @@ private:
     void serve(campaign::Campaign& c, Fight& f);    // orders, shells and aircraft for the next hour
     void recount(const campaign::Campaign& c, Fight& f);
     bool stage(const campaign::Campaign& c, Fight& f, const std::vector<int>& cells);        // the ground under it, or a larger one
-    void enter(campaign::Campaign& c, Fight& f, const std::vector<int>& units);
+    struct Job {                                    // a field to be made or enlarged this hour
+        Fight* f = nullptr;
+        std::vector<Fight*> others;                 // battles that become part of it
+        std::vector<int> cells;
+        std::vector<std::pair<int, deploy::Aim>> aims;       // the divisions that come
+        std::vector<std::string> notes;
+    };
+    void enlist(campaign::Campaign& c, Job& job, const std::vector<int>& units);
+    void build(const campaign::Campaign& c, Job& job);
     void dismiss(campaign::Campaign& c, Fight& f, Fight::Member& m, campaign::Outcome& home);
     map::World& world_;
     const Layout& layout_;

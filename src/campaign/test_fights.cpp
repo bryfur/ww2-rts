@@ -114,6 +114,7 @@ int main(int, char** argv) {
         Campaign b = c;
         b.companies = true;
         battlefield::Fights g(world, layout);
+        g.threads = 1;
         const bool there = b.load(saved.find("theatre")->bytes) && g.load(saved);
         check(there && !g.list.empty(), "it can be opened from a file: battles", double(g.list.size()));
         for (int h = 25; h < hours; ++h) hour(b, g, 1);

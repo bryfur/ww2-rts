@@ -245,10 +245,10 @@ def m33(m, q, tint):
     """The Italian helmet of 1933: smooth and round, a small peak, a little flare behind (from memory)."""
     def rim(a):
         f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
-        return (0.142 if f else 0.143, 0.114, 1.672 + 0.028 * f ** 1.5 - 0.010 * b)
+        return (0.137 if f else 0.137, 0.1085, 1.678 + 0.020 * f ** 1.5 - 0.010 * b)
     def step(a):
         return (0.121 if math.cos(a) > 0 else 0.126, 0.101, 1.708)
-    shell(m, q, tint, 1.806, rim, step, 0.62)
+    shell(m, q, tint, 1.816, rim, step, 0.56)
 
 
 def vz32(m, q, tint):

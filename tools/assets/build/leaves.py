@@ -108,7 +108,9 @@ def bark(kind):
     if kind == 'birch':
         c = tex.lerp((.66, .64, .59), (.86, .845, .80), N(h, w, 4, 40, (1, 1))); d = tex.step(.60, .70, N(h, w, 5, 14, (1, .16), 1.3)); d = np.maximum(d, tex.step(.66, .74, N(h, w, 6, 60, (.8, .7), 1.2))); return tex.lerp(c, tex.full(h, w, (.17, .155, .14)), d * .85)
     if kind == 'pine':                                                  # grey plates below, orange above: the foot of the picture is the foot of the tree
-        y = np.linspace(0, 1, h)[:, None] + (big - .5) * .3; lo = rough((.24, .20, .165), (.47, .385, .315), 22, 2.4); hi = rough((.50, .30, .18), (.70, .455, .29), 18, 1.2, 7); return lo + (hi - lo) * tex.step(.55, .85, y)[..., None]
+        e, who = tex.scatter(h, w, 5, 17, 2.1); t = tex.rnd(who.max() + 1, 9)[who]; lo = rough((.33, .27, .22), (.52, .435, .365), 9, 1.6) * (.86 + .24 * t)[..., None] * (.52 + .48 * tex.step(.2, 4.5, e))[..., None]      # plates as long as a hand, dark cracks between them
+        e, who = tex.scatter(h, w, 6, 11, .8); t = tex.rnd(who.max() + 1, 10)[who]; hi = rough((.47, .325, .225), (.64, .465, .335), 16, .8, 7) * (.86 + .22 * t)[..., None] * (.80 + .20 * tex.step(.1, 1.6, e))[..., None]                       # thin scales that peel
+        y = np.linspace(0, 1, h)[:, None] + (big - .5) * .10 + (tex.noise(h, w, 8, 20, (.3, 1), 1) - .5) * .06; return lo + (hi - lo) * tex.step(.40, .60, y)[..., None]
     if kind == 'beech': return rough((.42, .41, .375), (.56, .55, .505), 70, .6)
     if kind in ('spruce', 'fir'): return rough((.27, .225, .19), (.44, .385, .335), 14, 1.2)
     if kind == 'larch': return rough((.27, .21, .175), (.47, .375, .31), 20, 2.2)
@@ -168,7 +170,7 @@ def floor(what, seed):
             g = math.pi / 2 + rng.uniform(-1.0, 1.0); p = np.array([rng.uniform(.3, .7), .02]); bend = (g - math.pi / 2) * -.12; z = .02 + .03 * i
             for k in range(9):
                 q = p + np.array([math.cos(g), math.sin(g)]) * .085; g -= bend; q = np.clip(q, .05, .92); t.stick((*p, z), (*q, z), .006, .005, (.36, .22, .18))
-                for _ in range(5): a = rng.uniform(0, 6.28); L = rng.uniform(.055, .085); d = np.array([math.cos(a), math.sin(a)]); m = np.array([-d[1], d[0]]) * L * .42; o = p + (q - p) * rng.random(); o = np.clip(o, .08, .90); c = np.array((.24, .30, .11)) + (np.array((.44, .46, .18)) - np.array((.24, .30, .11))) * rng.random(); t.poly([(*o, z + .01), (*(o + d * L * .5 - m), z + .01), (*(o + d * L), z + .01), (*(o + d * L * .5 + m), z + .01)], c, .2 + .7 * rng.random(), .8)
+                for _ in range(11 - k // 2): a = rng.uniform(0, 6.28); L = rng.uniform(.055, .09); d = np.array([math.cos(a), math.sin(a)]); m = np.array([-d[1], d[0]]) * L * .42; o = p + (q - p) * rng.random(); o = np.clip(o, .08, .90); c = np.array((.13, .195, .085)) + (np.array((.32, .375, .15)) - np.array((.13, .195, .085))) * rng.random() ** 1.3; t.poly([(*o, z + .01), (*(o + d * L * .5 - m), z + .01), (*(o + d * L), z + .01), (*(o + d * L * .5 + m), z + .01)], c, .2 + .7 * rng.random(), .8)
                 p = q
     else:
         for i in range(150):

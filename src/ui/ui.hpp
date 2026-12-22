@@ -270,6 +270,7 @@ private:
     std::vector<int> selection_;                                // as it was when the papers were last looked after
     size_t tableSize_ = 0;                                      // companies of the battle these papers are about
     std::string tableName_;
+    std::string tableFirst_;                                    // the name of its first company
     void focus(app::View&, app::Game&);                        // the battle one is at, on the table
     void goTo(app::Game&, const app::Game::Fight&);
     const app::Game::Fight* battle(const app::Game&, int unit) const;           // the open one a division is in
@@ -291,6 +292,15 @@ private:
     Other over_, stood_;                                        // pointed at, clicked
     int want_ = -1;                                             // Stand::ids of the company to choose once its battle is on the table
     bool apart_ = false;                                        // beside the battle, looking at a division that is not in it: the war's papers
+    // lesson.cpp: the first quarter of an hour
+    void teach(app::Game&, int step);                          // -1: that is enough
+    bool learnt(const app::Game&) const;
+    void lessonSlip(Paint&, app::Game&);
+    static constexpr int kSteps = 10;
+    int step_ = -1;
+    bool taught_ = false;
+    int approved_ = 0, ran_ = 0, seenApproved_ = 0, seenOn_ = 0;      // plans signed, and N pressed, so far
+    double stepAt_ = 0, seenX_ = 0, seenY_ = 0, seenDist_ = 0, seenMinute_ = 0;
     // calls.cpp
     void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);
     std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."

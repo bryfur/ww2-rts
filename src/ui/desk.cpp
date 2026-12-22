@@ -18,7 +18,7 @@ void Ui::begin(app::Game& g) {
     for (auto& s : groups_) s.clear();
     battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
-    g.selected.clear(), g.formations.clear(), clashes_.clear(), seen_.clear(), weighedFor_ = -1;
+    g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
@@ -79,6 +79,7 @@ void Ui::readSettings(app::Game& g) {
         if (what == "master") sound::master(v);
         for (int i = 0; i < int(sound::Bus::Count); ++i) if (what == say("volume%d", i)) sound::volume(sound::Bus(i), v);
         if (what == "moves" && !g.trace) moves_ = v > 0;
+        if (what == "taught" && !g.trace) taught_ = v > 0;
         if (what == "travel") g.travel = std::clamp(v, 0.3f, 2.5f);
         if (what == "quality") g.quality = std::clamp(int(v), -1, 2);
         if (what == "yellow") g.clearColours = v > 0;
@@ -95,7 +96,7 @@ void Ui::writeSettings(const app::Game& g) const {
     std::error_code e;
     std::filesystem::create_directories(g.folder(), e);
     std::ofstream o(settingsFile(g));
-    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\nmoves " << moves_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
+    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nmoves " << moves_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
     for (int i = 0; i < app::Keys::kAll; ++i) if (g.keys.now[i] != app::Keys::of(i).usual) o << "key-" << app::Keys::of(i).id << ' ' << int64_t(g.keys.now[i]) << "\n";
     for (int i = 0; i < int(sound::Bus::Count); ++i) o << "volume" << i << ' ' << sound::volume(sound::Bus(i)) << "\n";
     if (SDL_Window* w = window()) o << "screen " << ((SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN) != 0) << "\n";
@@ -130,7 +131,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     const bool menu = menu_ == Menu, starts = menu_ == Starts || (menu && !begun_);
     const float s = p.s, l = std::max(1.0f, s), room = p.v.h - 32 * s;
     const float w = (starts ? 660 : menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 460) * s;
-    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 188 + 26 * (10 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : starts ? 380 : 380) * s);
+    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (10 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : starts ? 380 : 380) * s);
     const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, begun_ ? 80 : 40));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
@@ -308,6 +309,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     line("Speed of the map", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
     button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");
+    if (begun_) button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
 }
 // Every key and what it is for. Click one and press another: they change places if that one was taken.
 void Ui::keysPage(Paint& p, app::Game& g, Rect r) {

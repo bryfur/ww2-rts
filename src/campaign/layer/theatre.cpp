@@ -205,7 +205,11 @@ bool Theatre::hours(Game& g, int hour) {
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
             eve_ = false;
             if (auto b = g.laid()) {
-                if (fights_->join(c, b, g.scene)) g.report("battle " + g.place + " joined"); else g.leave();
+                if (fights_->join(c, b, g.scene)) {             // it stays on the table, under the number it has from now on: until here the key was only a count of tables
+                    auto& f = *std::find_if(fights_->list.begin(), fights_->list.end(), [&](auto& q) { return q.battle == b; });
+                    if (!f.before) f.before = std::make_shared<sim::Battle>(*f.battle);
+                    g.table(Stand::kBattle + f.id, f.before, f.battle, f.scene, g.place), g.report("battle " + g.place + " joined");
+                } else g.leave();
             }
         }
         fights_->begin(c);

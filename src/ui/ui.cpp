@@ -13,7 +13,7 @@ using namespace sim;
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
     warBegin(g);
-    moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
+    taught_ = g.trace, moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
@@ -144,8 +144,8 @@ void Ui::focus(app::View& v, app::Game& g) {
 void Ui::reset(app::View& v, app::Game& g) {
     const int key = table(g);
     // Mokra gets its number when the war is declared. The same battle under another key keeps its papers, and what was chosen.
-    const bool open = std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == battle_; });
-    if (g.now() && battle_ >= 0 && battle_ != key && !open && !desks_.count(key) && tableName_ == g.place && tableSize_ == g.now()->companies.size() && g.now()->tick >= lastTick_ && g.now()->tick <= lastTick_ + 2) {
+    // Known by its place and its first company; others may have joined in the same moment, behind those that were there.
+    if (g.now() && battle_ >= 0 && battle_ != key && !desks_.count(key) && tableName_ == g.place && !g.now()->companies.empty() && tableFirst_ == g.now()->companies[0].name && g.now()->companies.size() >= tableSize_ && g.now()->tick >= lastTick_ && g.now()->tick <= lastTick_ + 5) {
             battle_ = key, g.selected = selection_;
         return;
     }
@@ -416,6 +416,7 @@ bool Ui::approve(app::Game& g) {
         q.then = l, cues.push_back(q);
     }
     if (!g.plan(b, tasks, cues)) return false;
+    ++approved_;
     sound::play(sound::Cue::Stamp);
     note(g.now()->tick, "New orders to " + n.name, 0, {g.scene.x + x / std::max(k, 1.0), g.scene.y + y / std::max(k, 1.0)});
     drafts_.erase(it);
@@ -622,7 +623,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
-    tableSize_ = g.now()->companies.size();                     // it grows when somebody joins
+    tableSize_ = g.now()->companies.size(), tableFirst_ = g.now()->companies.empty() ? "" : g.now()->companies[0].name;        // it grows when somebody joins
     known_.resize(tableSize_, 0);
     std::erase_if(g.selected, [&](int i) { return size_t(i) >= tableSize_ || g.before()->companies[size_t(i)].gone(); });
     selection_ = g.selected;
@@ -854,7 +855,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     if (aloft_) {
-        warOverlay(p, g), leaving(p);
+        warOverlay(p, g), lessonSlip(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
@@ -872,7 +873,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        tag(p, g);
+        lessonSlip(p, g), tag(p, g);
         modals(p, g);
     }
     leaving(p);

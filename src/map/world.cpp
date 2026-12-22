@@ -342,7 +342,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
     readLines(r);
     // Railways whose licence asks for sharing alike are kept in files of their own.
     const auto slash = path.rfind('/');
-    for (const char* name : {"rail-odbl.lin", "rail-bysa.lin"}) {
+    for (const char* name : {"rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}) {
         std::ifstream g((slash == std::string::npos ? "" : path.substr(0, slash + 1)) + name, std::ios::binary);
         std::vector<uint8_t> more((std::istreambuf_iterator<char>(g)), {});
         if (more.size() < 12 || std::memcmp(more.data(), "WW2LIN1", 8)) continue;

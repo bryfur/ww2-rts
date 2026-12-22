@@ -294,6 +294,7 @@ public:
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
     enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
     uint32_t without = 0;
+    static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();                                                // to the end of the minute
@@ -338,7 +339,7 @@ private:
     struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0; int32_t flank = 0; bool overrun = false; };
     // What the scans over many companies read: 16 bytes instead of a whole company.
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
-    struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: it is held, or orders or a word are on their way
+    struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: 1 it is held, or orders or a word are on their way; 2 it attacks
     // Where shells are wanted this minute; from `asked_` on, by order. Worked out as the minute begins, and kept until it ends.
     struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
     std::vector<Fire> wanted_;

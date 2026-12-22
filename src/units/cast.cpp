@@ -64,8 +64,31 @@ Kit kitOf(int type, sim::Side side) {
     return k;
 }
 
+Kit kitOf(const std::string& name, Branch branch, Nation nation, int men, const std::string& weapons, const std::string& vehicles) {
+    Kit k;
+    k.name = name, k.branch = branch, k.nation = nation, k.men = men;
+    k.march = branch == Branch::MotorRifle ? 350 : branch == Branch::Artillery ? 180 : 75;
+    auto parts = [](const std::string& s, std::vector<Kit::Part>& out) {
+        for (size_t at = 0; at < s.size();) {
+            const size_t end = std::min(s.find(',', at), s.size()), c = s.rfind(':', end - 1);
+            if (c != std::string::npos && c > at) out.push_back({s.substr(at, c - at), std::atoi(s.c_str() + c + 1), int(out.size())});
+            at = end + 1;
+        }
+    };
+    parts(weapons, k.weapons), parts(vehicles, k.vehicles);
+    return k;
+}
+bool Cast::serves(const Item& it, int g, const char* weapon) const {
+    if (arms.empty()) return it.group == g;
+    auto sort = [](const std::string& n) {                      // what it is used like
+        return has(n, "anti-air") ? 6 : has(n, "mortar") ? 1 : has(n, "machine") ? 2 : has(n, "anti-tank") || has(n, "37 mm") || has(n, "45 mm") || has(n, "47 mm") ? 3 : has(n, "howitzer") || has(n, "gun") || has(n, "mm") ? 4 : 5;
+    };
+    return it.group >= 0 && size_t(it.group) < arms.size() && sort(arms[size_t(it.group)]) == sort(weapon);
+}
+
 Cast make(const Kit& t, uint32_t seed) {
     Cast c;
+    c.men = t.men;
     Maker k{c, seed};
     c.nation = t.nation;
     const bool german = t.nation == German, armour = !t.vehicles.empty();

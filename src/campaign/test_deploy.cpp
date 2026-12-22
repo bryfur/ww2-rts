@@ -1,0 +1,161 @@
+// Where the companies of a division are, over the first days of the war: that nobody jumps, nobody stands in the water, that
+// it does not matter who looked before, and that a battle finds them where they were seen. Needs the map: WW2_DATA or ~/ww2-data.
+//   test_deploy [--days N] [--every N] [--watch NAME] [--from DAY]
+#include "deploy.hpp"
+#include "map/world.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <memory>
+using namespace campaign;
+
+namespace {
+int faults = 0;
+void check(bool ok, const char* what, double got = 0) { printf("  %-4s %s (%g)\n", ok ? "ok" : "OFF", what, got), faults += !ok; }
+using Clock = std::chrono::steady_clock;
+double since(Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); }
+const char* const kinds[] = {"rest", "line", "assault", "march", "loading", "riding", "unloading", "battle", "gone"};
+}  // namespace
+
+int main(int argc, char** argv) {
+    int days = 3, every = 25, from = 0;
+    std::string watch;
+    for (int i = 1; i + 1 < argc; i += 2) {
+        if (!std::strcmp(argv[i], "--days")) days = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--every")) every = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--from")) from = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--watch")) watch = argv[i + 1];
+    }
+    const char* data = std::getenv("WW2_DATA");
+    const char* home = std::getenv("HOME");
+    const std::string dir = data ? data : std::string(home ? home : ".") + "/ww2-data";
+    map::World world;
+    std::string error;
+    if (!world.open(dir + "/europe.map", dir + "/europe.vec", error)) return printf("no map, nothing tested: %s\n", error.c_str()), 0;
+    auto ground = readGround(world, error);
+    Campaign c;
+    std::vector<std::string> notes;
+    const Files files = findFiles(argv[0]);
+    battlefield::Layout layout;
+    if (!ground || !readStart(files, world, ground, c, error, notes) || !battlefield::readLayout(files.oob, c, layout, error)) return printf("%s\n", error.c_str()), 1;
+    deploy::Chart chart(world), other(world);
+    uint8_t germany = 0;
+    for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") germany = uint8_t(i);
+
+    // Every division has somebody to show, of every nation.
+    int empty = 0, most = 0, companies = 0;
+    std::map<std::string, int> without;
+    for (size_t i = 0; i < c.units.size(); ++i) {
+        std::vector<std::string> n;
+        const auto r = deploy::unfold(layout, c, c.units[i], n);
+        empty += r.companies.empty(), most = std::max(most, int(r.companies.size())), companies += int(r.companies.size());
+        if (!n.empty()) ++without[c.types[size_t(c.units[i].type)].id];
+    }
+    check(!empty, "divisions without a company", empty);
+    check(most < 500, "companies in the largest", most);
+    printf("       %zu divisions, %d companies; stand-ins for %zu types:", c.units.size(), companies, without.size());
+    for (auto& [n, k] : without) printf(" %s (%d);", n.c_str(), k);
+    puts("");
+
+    while (c.hour < from * 24) c.step();
+    struct Seen { int unit; std::unique_ptr<deploy::Division> live; std::vector<deploy::Division::Body> was; };
+    std::vector<Seen> seen;
+    for (size_t i = 0; i < c.units.size(); ++i) if (watch.empty() ? int(i) % every == 0 && !c.units[i].gone_() : c.units[i].name.find(watch) != std::string::npos) {
+        std::vector<std::string> n;
+        seen.push_back({int(i), std::make_unique<deploy::Division>(chart, c.ground, deploy::unfold(layout, c, c.units[i], n), c.units[i]), {}});
+    }
+    double worst = 0, apart = 0, build = 0, buildMost = 0, stepping = 0;
+    int jumps = 0, wet = 0, close = 0, built = 0, moving = 0, all = 0, settled = 0, hurried = 0;
+    std::string who;
+    for (const int end = c.hour + days * 24; c.hour < end;) {
+        const int hour = c.hour;
+        for (auto& s : seen) {
+            const Unit& u = c.units[size_t(s.unit)];
+            auto t0 = Clock::now();
+            s.live->hear(u);
+            for (int m = hour * 60; m < hour * 60 + 60; ++m) {
+                s.live->to(m);
+                const auto& now = s.live->bodies();
+                for (size_t k = 0; k < s.was.size(); ++k) if (s.was[k].here && now[k].here) {
+                    const double d = std::hypot(now[k].at.x - s.was[k].at.x, now[k].at.y - s.was[k].at.y), may = s.live->roll().companies[k].pace + 1;
+                    if (d > worst) worst = d, who = s.live->roll().companies[k].name;
+                    hurried += d > may;
+                    if (d > may * 4 + 1) { if (++jumps < 8) printf("       %s jumps %.0f m at %d %02d:%02d, %s\n", s.live->roll().companies[k].name.c_str(), d, m / 1440 + 1, m / 60 % 24, m % 60, kinds[s.live->post().kind]); }
+                }
+                s.was = now;
+            }
+            stepping += since(t0);
+            for (auto& b : s.was) all += b.here, moving += b.here && b.moving, settled += b.here && b.settled;
+            if (!watch.empty()) {
+                const auto& p = u.been.back();
+                double x = 0, y = 0; int n = 0, mv = 0;
+                for (auto& b : s.was) if (b.here) x += b.at.x, y += b.at.y, ++n, mv += b.moving;
+                double lon, lat;
+                map::unproject(x / std::max(1, n), y / std::max(1, n), lon, lat);
+                printf("%d %02d:00 %-9s cell %d next %d gone %d facing %d slot %d/%d, kept %zu; companies %d around %.3f %.3f, %d moving\n", hour / 24 + 1, hour % 24, kinds[p.kind], p.cell, p.next, p.gone, p.facing, p.slot, p.slots, u.been.size(), n, lon, lat, mv);
+            }
+            if ((hour + s.unit) % 7 == 0) {                     // somebody who looks here for the first time; at times with nothing in his chart
+                std::vector<std::string> n;
+                t0 = Clock::now();
+                deploy::Division d(built % 3 ? chart : other, c.ground, deploy::unfold(layout, c, u, n), u);
+                d.to(hour * 60 + 59);
+                const double took = since(t0);
+                build += took, buildMost = std::max(buildMost, took), ++built;
+                if (took > 0.3) printf("       %.1f s for %s, %s; kept %zu from %d, now %d\n", took, u.name.c_str(), kinds[d.post().kind], u.been.size(), u.been.front().hour, hour);
+                double off = 0;
+                for (size_t k = 0; k < s.was.size(); ++k) if (s.was[k].here || d.bodies()[k].here) off = std::max(off, s.was[k].here != d.bodies()[k].here ? 1e6 : std::hypot(s.was[k].at.x - d.bodies()[k].at.x, s.was[k].at.y - d.bodies()[k].at.y));
+                if (off > 1) printf("       %s is %.0f m from where it was seen, %d %02d:59, %s; kept %zu from %d\n", u.name.c_str(), off, hour / 24 + 1, hour % 24, kinds[d.post().kind], u.been.size(), u.been.front().hour);
+                apart = std::max(apart, off);
+                for (size_t k = 0; k < s.was.size(); ++k) if (s.was[k].here && s.was[k].settled) {
+                    if (chart.cover(s.was[k].at.x, s.was[k].at.y) == sim::Water && wet++ % 200 == 0) printf("       %s rests in the water, %s\n", s.live->roll().companies[k].name.c_str(), kinds[s.live->post().kind]);
+                    for (size_t j = 0; j < k; ++j) close += s.was[j].here && s.was[j].settled && std::hypot(s.was[k].at.x - s.was[j].at.x, s.was[k].at.y - s.was[j].at.y) < 60;
+                }
+            }
+        }
+        c.step();
+    }
+    printf("       %zu divisions for %d days: %d company-hours, %.0f %% moving, %.0f %% in their places, %d company-minutes in a hurry; %.1f s of walking\n", seen.size(), days, all, 100.0 * moving / std::max(1, all), 100.0 * settled / std::max(1, all), hurried, stepping);
+    check(!jumps, "jumps", jumps);
+    printf("       the fastest: %s, %.0f m in a minute\n", who.c_str(), worst);
+    check(apart <= 1, "metres between who has watched all the time and who comes now", apart);
+    check(!wet, "companies resting in the water", wet);
+    check(close < 20, "pairs of companies on the same spot", close);
+    printf("       a division seen for the first time: %.0f ms on average, %.0f at most\n", 1000 * build / std::max(1, built), 1000 * buildMost);
+
+    // Saved, loaded and asked again; and a battle that opens now.
+    const uint64_t before = c.hash();
+    Campaign d = c;
+    check(d.load(c.save()) && d.hash() == before, "saved and loaded");
+    int fights = 0;
+    for (auto& k : battlefield::clashes(c, germany)) {
+        if (++fights > 3) break;
+        std::vector<int> in = k.attackers;
+        in.insert(in.end(), k.defenders.begin(), k.defenders.end());
+        std::vector<std::vector<deploy::Division::Body>> was;
+        for (int i : in) {
+            std::vector<std::string> n;
+            deploy::Division a(chart, c.ground, deploy::unfold(layout, c, c.units[size_t(i)], n), c.units[size_t(i)]);
+            a.to(c.hour * 60), was.push_back(a.bodies());
+        }
+        Campaign e = c;
+        auto f = battlefield::raise(world, chart, layout, e, k, error);
+        if (!f.battle) { check(false, error.c_str()); continue; }
+        int far = 0, n = 0;
+        double off = 0;
+        for (auto& s : f.tie.shares) for (size_t j = 0; j < s.companies.size(); ++j) {
+            const auto& m = f.battle->companies[size_t(s.companies[j])];
+            const auto& b = was[size_t(std::find(in.begin(), in.end(), s.unit) - in.begin())][size_t(s.numbers[j])];
+            const double q = std::hypot(f.scene.x + m.x / 10.0 - b.at.x, f.scene.y + m.y / 10.0 - b.at.y);
+            far += q > 40 && b.settled, ++n, off = std::max(off, q);
+        }
+        printf("       %s: %d companies, at most %.0f m from where they were seen\n", c.place(k.cell).c_str(), n, off);
+        check(far * 50 <= n, "of those in their places more than 40 m", far);
+    }
+    check(c.hash() == before, "looking changes nothing");
+    puts(faults ? "FAILED" : "passed");
+    return faults != 0;
+}

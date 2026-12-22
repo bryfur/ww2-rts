@@ -34,13 +34,15 @@ void Fire::puff(Vec3 at, float size, float r, float g, float b, float a, uint32_
 }
 
 // The dust a company raises on the move.
-void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
-    if (g.before()->companies[size_t(i)].gone()) return;
+void Fire::dust(const app::Game& g, Stage& stage, int i) {
+    [[maybe_unused]] Field& field = stage.field;
+    const Moment& m = stage.m;
+    if (stage.before->companies[size_t(i)].gone()) return;
     const Track& t = field.tracks[size_t(i)];
     if (!t.s[1].moving && !t.s[2].moving) return;
     const auto [cx, cy] = field.middle(i, m.f);
     const Vec3 mid = from(m, cx, cy, 0);
-    const float d = length(mid), share = known(g, i, m.f), size = std::min(drawnSize(d), Field::kClose);
+    const float d = length(mid), share = known(stage, g.player, i), size = std::min(drawnSize(d), Field::kClose);
     const Cast& cast = *t.cast;
     if (d > 4200 || share <= 0 || cast.travel == Travel::Rail || !m.sees(mid.x, mid.y, mid.z, 700)) return;
     const auto& bodies = field.bodies(i);
@@ -49,8 +51,8 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         const Body& o = bodies[k];
         const bool vehicle = it.role == Item::Fighting;
         if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55) continue;
-        if (!visible(share, i, k, it)) continue;
-        const uint32_t h = hashOf(uint32_t(i), uint32_t(k), 41);
+        if (!visible(share, t.seed, uint32_t(k), it)) continue;
+        const uint32_t h = hashOf(t.seed, uint32_t(k), 41);
         float x, y, yaw;
         bool moving;
         field.at(i, k, m.f, size, x, y, yaw, moving);
@@ -74,12 +76,14 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
     }
 }
 
-bool Fire::visible(float share, int company, size_t item, const Item& it) {      // as in Figures: of a company half known, half is seen
-    return share >= 1 || (share > 0 && share - 0.92f * chance(it.host >= 0 ? hashOf(uint32_t(company), uint32_t(it.host), 41) : hashOf(uint32_t(company), uint32_t(item), 41)) > 0.04f);
+bool Fire::visible(float share, uint32_t company, size_t item, const Item& it) {      // as in Figures: of a company half known, half is seen
+    return share >= 1 || (share > 0 && share - 0.92f * chance(it.host >= 0 ? hashOf(company, uint32_t(it.host), 41) : hashOf(company, uint32_t(item), 41)) > 0.04f);
 }
 
 // Everything src/sound plays, at the same moment and from the same place: flash, smoke, tracer, strike.
-void Fire::shots(app::Game& g, Field& field, const Moment& m) {
+void Fire::shots(const app::Game& g, Stage& stage) {
+    [[maybe_unused]] Field& field = stage.field;
+    const Moment& m = stage.m;
     using sound::Arm;
     for (const Volley& v : field.volleys) {
         const double start = (v.tick - 1) * 60.0;
@@ -87,7 +91,7 @@ void Fire::shots(app::Game& g, Field& field, const Moment& m) {
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
-            const float share = known(g, int(c), m.f);
+            const float share = known(stage, g.player, int(c));
             for (uint32_t q = v.first[c]; q < v.first[c + 1]; ++q) {
                 const Round& r = v.shots[q];
                 const sound::Shot& s = r.s;
@@ -97,7 +101,7 @@ void Fire::shots(app::Game& g, Field& field, const Moment& m) {
                 const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
                 const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.tick), uint32_t(s.chance * 1.6e7f) + s.gun);
-                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, int(c), size_t(r.item), t.cast->items[size_t(r.item)]));
+                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]));
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
         }
@@ -245,9 +249,11 @@ void Fire::flames(Vec3 e, float s, float wide, int many, uint32_t hash, double c
 }
 
 // What the battle has standing in the air: burning villages and smoke screens.
-void Fire::air(app::Game& g, const Moment& m) {
-    const sim::Battle &a = *g.before(), &b = *g.now();
-    const float minute = float(g.minutes());
+void Fire::air(Stage& stage) {
+    [[maybe_unused]] Field& field = stage.field;
+    const Moment& m = stage.m;
+    const sim::Battle &a = *stage.before, &b = *stage.now;
+    const float minute = float(stage.minutes());
     const double clock = m.reel->now();
     for (const sim::Smoke& o : b.smokes) {
         const float was = o.fixed ? 0.0f : 1.0f, x0 = float(o.x) - was * float(b.weather.windX), y0 = float(o.y) - was * float(b.weather.windY);
@@ -279,8 +285,10 @@ void Fire::air(app::Game& g, const Moment& m) {
     }
 }
 
-void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
-    const float minute = float(g.minutes());
+void Fire::wrecks(const app::Game& g, Stage& stage) {
+    [[maybe_unused]] Field& field = stage.field;
+    const Moment& m = stage.m;
+    const float minute = float(stage.minutes());
     const double clock = m.reel->now();
     for (const Fallen& o : field.fallen) {
         if ((o.kind != Fallen::Burnt && o.kind != Fallen::Broken) || o.born > minute) continue;
@@ -305,12 +313,13 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
     }
 }
 
-void Fire::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
-    list_.clear(), count = 0;
-    if (!g.now() || v.camera.dist > kReach) return;
-    land_ = &v.terrain, exag_ = v.terrain.frame.exag;
-    air(g, m), wrecks(g, field, m), shots(g, field, m), raids(field, m);
-    if (v.camera.dist < kFigureReach && m.people > 0.3f) for (size_t i = 0; i < field.tracks.size(); ++i) dust(g, field, m, int(i));
+void Fire::begin(app::View& v) { list_.clear(), count = 0, land_ = &v.terrain, exag_ = v.terrain.frame.exag; }
+void Fire::add(app::View& v, const app::Game& g, Stage& stage) {
+    if (v.camera.dist > kReach) return;
+    air(stage), wrecks(g, stage), shots(g, stage), raids(stage.field, stage.m);
+    if (v.camera.dist < kFigureReach && stage.m.people > 0.3f) for (size_t i = 0; i < stage.field.tracks.size(); ++i) dust(g, stage, int(i));
+}
+void Fire::end(app::View& v) {
     if (list_.empty()) return;
     // The land shrinks smoke out of sight at the end of its reach, and paint goes on from back to front.
     order_.clear();

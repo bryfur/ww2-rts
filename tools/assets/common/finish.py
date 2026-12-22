@@ -158,7 +158,7 @@ def texture(arrays, i, base, surf, cut=False):
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}
 
 def remember(outputs):
-    """Which files this script used, so that tools/assets/build runs it again only when one of them changed."""
+    """Which files this script used, so that tools/assets/make runs it again only when one of them changed."""
     root = os.getcwd()
     script = os.path.abspath(sys.argv[sys.argv.index('--python') + 1])
     used = {script} | {os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, '__file__', None) and '/tools/assets/' in os.path.abspath(m.__file__)}

@@ -288,6 +288,8 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         return true;
     }
     if (on < 0) {
+        if (apart_ && !unitsAt(v, g, x, y).empty()) { apart_ = false; return true; }        // back to the battle beside it
+        if (const Other o = otherAt(v, g, x, y); o.stand >= 0 && takeOther(g, o, add)) return true;
         if (!add) chosen.clear();
         Paint p(v);                                             // a cross on the map: whoever of ours fights there
         if (v.camera.dist < 900e3) for (auto& k : clashes_) if (const Pixel q = p.at(spot(g, k.cell)); q.ok && std::hypot(q.x - x, q.y - y) < 14 * v.scale)
@@ -374,7 +376,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y0, x1, y0, 1.6f * s, 1.6f * s, pen), p.t.line(x1, y0, x1, y1, 1.6f * s, 1.6f * s, pen);
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
-    drawWarGrips(p, g);
+    drawOthers(p, g), drawWarGrips(p, g);
     clockSheet(p, g), traySheet(p, g), telegram(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
@@ -494,6 +496,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
             for (int h = one->hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].level < 3) small += (small.empty() ? "" : ", ") + c.hqs[size_t(h)].name;
             if (one->nation != g.nation) small = c.nations[one->nation].name;
             words = p.wrap(doing(g, *one), 13.5f, inner), held = one->held;
+            if (unfought(g, first)) for (auto& q : p.wrap("In touch with the enemy; not fought company by company.", 13.5f, inner)) words.push_back(q);
+            if (const std::string who = standing(g, first); !who.empty()) for (auto& q : p.wrap(who, 13.5f, inner)) words.push_back(q);
         }
     } else if (g.formations.size() == 1) {
         const Hq& q = c.hqs[size_t(first - kStaff)];
@@ -866,7 +870,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
             else if (u.nation != g.nation) b = c.nations[u.nation].name;
         }
         if (c.against(g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
-    }
+    } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);

@@ -31,7 +31,7 @@ static void onward(sim::Battle& b) { if (b.beat || b.tick / 60 % 2) b.pulse(); e
 int main() {
     const char *d = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
     std::string data = d ? d : std::string(home ? home : ".") + "/ww2-data", error;
-    if (!std::filesystem::exists(data + "/europe.map") && std::filesystem::exists(data + "/out/europe.map")) data += "/out";
+    if (!std::filesystem::exists(data + "/europe.map")) { printf("FAIL  no map in %s: WW2_DATA names the set of tools/dev/map\n", data.c_str()); return 1; }       // never another set by itself
     map::World world;
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) { printf("%s\n", error.c_str()); return 1; }
     sim::Battle b;

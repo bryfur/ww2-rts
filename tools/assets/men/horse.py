@@ -265,8 +265,9 @@ def bridle(m, q, leather, reins=True, hands=V(0.34, 0, 1.845)):
                     m.b0[n0 + i], m.b1[n0 + i], m.w[n0 + i] = b
 
 
-def harness(m, q, leather, heavy=1.0):
-    """Breast-collar harness with traces, a girth and a breeching strap, as armies used it for guns and wagons. The traces end at the hitch."""
+def harness(m, q, leather, heavy=1.0, long=False):
+    """Breast-collar harness with traces, a girth and a breeching strap, as armies used it for guns and wagons. The traces end at the hitch; long: of the pairs in front, they run on past the
+    next horse, on its outer side, to its collar 2.7 m behind."""
     if q > 1:
         return
     m.kind = 'leather'
@@ -281,9 +282,11 @@ def harness(m, q, leather, heavy=1.0):
     for s in (1, -1):
         w = 0.30 * (1 + 0.14 * heavy)
         tr = [V(0.42, s * 0.262 * (1 + 0.16 * heavy), 1.10), V(-0.05, s * (w + 0.015), 1.04), V(-0.60, s * (w + 0.01), 0.96), V(-1.15, s * 0.33, 0.88)]
+        if long:
+            tr = tr[:3] + [V(-1.20, s * 0.375, 0.93), V(-2.28, s * 0.350, 1.09)]
         n0 = len(m.b0)
         for up in ((V(0, s, 0), V(0, 0, 1)) if q == 0 else (V(0, s, 0),)):
-            ribbon(m, tr, [up] * 4, 0.040 if up[1] else 0.012, C['strap'], leather * 0.85, body_w, 0.006, sides=False)
+            ribbon(m, tr, [up] * len(tr), 0.040 if up[1] else 0.012, C['strap'], leather * 0.85, body_w, 0.006, sides=False)
         if q == 0:                              # the strap over the neck that carries the band
             ribbon(m, [V(0.50, s * 0.225, 1.12), V(0.50, s * 0.200, 1.35), V(0.47, s * 0.075, 1.555), V(0.47, 0, 1.575)], [V(0, s, 0), V(0, s, 0.2), V(0, s * 0.4, 1), V(0, 0, 1)], 0.032, C['strap'], leather, (CHEST, CHEST, 1), 0.004, sides=False)
     band(m, 0.16, leather, 0.055, heavy, steps=14 if q == 0 else 8)
@@ -311,7 +314,7 @@ def riding(q, colour='bay', wool=WOOL_G, roll_=srgb('#6d6f5a'), bags=True, tack=
     return m
 
 
-def draught(q, colour='chestnut', tack=True):
+def draught(q, colour='chestnut', tack=True, long=False, ridden=False):
     m = Mesh()
     coat(m, q, *[c / 0.8 for c in COATS[colour]], heavy=1.0)
     if tack:
@@ -319,8 +322,12 @@ def draught(q, colour='chestnut', tack=True):
             p = m.p[k]
             wet = np.exp(-((p[:, 0] - 0.16) / 0.10) ** 2) + np.exp(-((p[:, 2] - 1.03) / 0.10) ** 2) * (p[:, 0] > -0.7) * (p[:, 2] > 0.85) + smooth(0.45, 0.70, p[:, 0]) * (p[:, 2] < 1.35) * (p[:, 2] > 0.95)
             m.tint[k] = np.array(m.tint[k]) * (1 - 0.30 * np.clip(wet, 0, 1))[:, None]
-        harness(m, q, srgb('#4c382b') / 0.72)
-        bridle(m, q, srgb('#4c382b') / 0.72, hands=V(-0.55, 0, 1.62))
+        harness(m, q, srgb('#4c382b') / 0.72, long=long)
+        if ridden:                              # the near horse of a pair carries the driver
+            saddle(m, q, LEATHER / 0.72, WOOL_G / 0.8, False, None)
+            bridle(m, q, srgb('#4c382b') / 0.72)
+        else:
+            bridle(m, q, srgb('#4c382b') / 0.72, hands=V(-0.55, 0, 1.62))
     return m
 
 
@@ -331,7 +338,9 @@ def look(f, *a, **k):
 # Army horses were mostly bays, browns and blacks: of the coats a dozen riding horses have, one is grey.
 ORDER = ('bay', 'brown', 'black', 'dark', 'light bay', 'chestnut', 'brown', 'bay', 'dark', 'grey')
 HEAVY = ('brown', 'bay', 'black', 'chestnut', 'dark', 'light bay', 'bay', 'dun')
-LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in HEAVY], 'HorseBare': [look(riding, c, tack=False) for c in ORDER[:6]],
+# Of a team: HorseLead for the pairs in front, HorseDraught at the pole; ...Near are the left horses, on which the drivers sit.
+LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in HEAVY], 'HorseDraughtNear': [look(draught, c, ridden=True) for c in HEAVY[:6]],
+         'HorseLead': [look(draught, c, long=True) for c in HEAVY[1:7]], 'HorseLeadNear': [look(draught, c, long=True, ridden=True) for c in HEAVY[:6]], 'HorseBare': [look(riding, c, tack=False) for c in ORDER[:6]],
          'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER]}
 
 
@@ -562,3 +571,7 @@ def falling(t):
 
 
 add('HorseFall', [falling(i / (N - 1)) for i in range(N)], 1.6, loop=False)
+
+
+import cattle                                   # noqa: E402  cows, on the same skeleton
+LOOKS.update(cattle.LOOKS)

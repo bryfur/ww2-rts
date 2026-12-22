@@ -33,13 +33,39 @@ def _(t):                                       # the arms hang, the weight goes
 
 
 @move('StandEasy', 8.0)
-def _(t):                                       # a hand on the hip, the other at the chin, thinking or listening
+def _(t):                                       # a hand on the hip, the other hangs; looks down and up again
     p = free(stand(0.45))
-    p.head = V(12 * S(t), 5 + 2 * S(2 * t), 3)
-    c, r = chest_point(p, V(0.135, 0.02, 1.475))
-    p.hand = [(V(0.03, 0.205, 1.02), V(0.5, -0.75, -0.4), V(-0.6, -0.2, 0.8)), (c, r @ V(-0.3, 0.45, 0.8), r @ V(-0.4, 0.8, -0.2))]
-    p.elbow = [V(-0.4, 1, 0.2), V(0.3, -0.5, -1)]
-    p.open = [0.4, 0.05]
+    k = float(smooth(0.3, 0.42, t) * smooth(0.8, 0.68, t))
+    p.head = V(14 * S(t), 4 + 16 * k, 3)
+    p.hand = [(V(0.03, 0.205, 1.02), V(0.5, -0.75, -0.4), V(-0.6, -0.2, 0.8)), (V(0.02 + 0.01 * S(2 * t), -0.265, 0.85), None, V(1, -0.1, 0))]
+    p.elbow = [V(-0.4, 1, 0.2), V(-0.9, -0.4, -0.4)]
+    p.open = [0.4, 0.5]
+    return p
+
+
+@move('StandEasy', 9.0)
+def _(t):                                       # arms crossed on the breast
+    p = free(stand(-0.3 + 0.1 * S(t)))
+    p.head = V(-18 * S(t), 3 + 2 * S(3 * t), 0)
+    c, r = chest_point(p, V(0.165, -0.095, 1.235))
+    d, _ = chest_point(p, V(0.195, 0.075, 1.265))
+    p.hand = [(c, r @ V(0.05, -0.98, 0.10), r @ V(0.1, 0.2, 1)), (d, r @ V(0.05, 0.98, 0.10), r @ V(0.1, -0.2, 1))]
+    p.elbow = [V(-0.1, 0.9, -1), V(-0.1, -0.9, -1)]
+    p.open = [0.2, 0.2]
+    return p
+
+
+@move('StandSling', 9.0)
+def _(t):                                       # the left forearm in its sling (*Wounded.1), the right hand supports it or hangs
+    p = free(stand(0.3))
+    p.head = V(10 * S(t), 14 + 3 * S(2 * t), 0)
+    k = float(smooth(0.25, 0.40, t) * smooth(0.85, 0.70, t))
+    c, r = chest_point(p, V(0.225, -0.015, 1.165))
+    p.hand[0] = (c, r @ V(0.25, -0.95, 0.12), r @ V(0.1, 0.1, 1))
+    lo, up = V(0.02, -0.265, 0.85), c + r @ V(0.02, 0.10, -0.075)
+    p.hand[1] = (lo * (1 - k) + up * k + V(0.10, -0.04, 0) * 4 * k * (1 - k), unit(V(0.2, 0.9, 0.1) * k + V(0, 0, -1) * (1 - k)), unit(V(1, -0.1, 0.0)))
+    p.elbow = [V(-0.4, 0.8, -1), V(-0.6, -0.8, -0.6)]
+    p.open = [0.35, 0.4]
     return p
 
 

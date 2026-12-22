@@ -24,7 +24,7 @@ for i, p in enumerate(a):                       # both hands on the plough's han
     p.elbow = [V(-0.7, 0.7, -0.5), V(-0.7, -0.7, -0.5)]
     p.prop, p.propr = V(0.42, 0, 0), rot(1.2 * S(t), 0, 1.0 * S(2 * t))
     p.open = [0.0, 0.0]
-add('Plough', a, 1.25, 1.30)
+add('Plough', a, 1.30 * 1.25 / 1.60, 1.30)      # as many seconds a metre as HorsePull before him
 
 
 @move('Flail', 1.7)

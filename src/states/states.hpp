@@ -75,6 +75,8 @@ struct Data {
     std::vector<Row> acts;
     std::vector<Offer> offers;
     std::vector<Trouble> troubles;
+    struct Text { std::string id, title, text; };               // papers.tsv: what lies on the player's desk, by the act, or "order.day", "order.offer", "order.back"
+    std::vector<Text> papers;
     struct Begun { std::string fact; int day; };
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
@@ -128,10 +130,20 @@ public:
     std::vector<Act> morning(const View& v);
     void answer(int row, Reply r, int days = 0);                // of the player to an Ask
     struct Paper { int row; int32_t due; };
-    std::vector<Paper> asks() const;                            // what lies on his desk: rows of acts.tsv, and the day on which silence is yes
+    std::vector<Paper> asks() const;                            // what lies on his desk unanswered: rows of acts.tsv, and the day on which it is done, silence being yes
     // The player's own hand in a crisis of his state: the day set is moved, the claim dropped, force used at once. What governments do about it follows.
     void set(int question, int32_t day);                        // not before three days from now
     void drop(int question);
+    // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
+    struct Choice {
+        int question = -1;
+        enum Kind : uint8_t { Day, Offer, Back } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go
+        int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
+        int32_t due = 0;
+        bool force = false;
+    };
+    std::vector<Choice> choices() const;
+    void order(int question, Choice::Kind kind, bool force);    // for this one step; it is off his desk then, and carried out on its day
     void force(int question);
     // Somebody attacked somebody, and it was not this library's doing: the player's state, or a war the map brought about. Who stands by the victim follows.
     void attacked(int by, int target);
@@ -152,6 +164,7 @@ public:
     // What our diplomats report of it: nobody abroad knows its temper, so it is said how sure they are. This is what a player may see.
     struct Report { uint8_t stand = 0; enum Sure : uint8_t { Guess, Likely, Certain } sure = Guess; std::string text; };       // stand: as Crisis::stand
     Report report(int power, int question) const;
+    Report forecast(int power, int question, bool force = false) const;        // before a claim is made: what it would do if the player's state went at it now; with `force` not by a demand but by an attack
     std::string the(int power) const;                           // "the Soviet Union"
     std::string The(int power) const;
     std::string says(int power, int question) const;            // "France waits for Britain; a caretaker cabinet"
@@ -163,7 +176,7 @@ public:
         uint8_t deed = 0;                                       // 0 a demand; 1 a day set, or a march nobody resists; 2 force; 3 force in spite of an accepted offer
         int8_t claimant = -1;                                   // who asks: of the question, or whoever attacks
         int8_t host = -1;                                       // who called the conference
-        uint8_t pressed = 0, warned = 0, fought = 0, called = 0;       // the target's friends ask it to give way; the claimant has been told to go back by a day
+        uint8_t pressed = 0, warned = 0, fought = 0, called = 0, order = 0;       // the target's friends ask it to give way; the claimant has been told to go back by a day
         int32_t opened = -1, due = -1, moved = -1;              // moved: the day of the last change of stage
         int32_t from = 0;                                       // it may not begin again before this day
         uint32_t news = 0;                                      // what everybody last judged by
@@ -190,7 +203,7 @@ private:
     int trouble(int power) const;
     std::string because(int p, int q) const;
     std::string over(int q) const;
-    std::string words(int power, int question, const Sum& s) const;
+    std::string words(int power, int question, const Sum& s, const Crisis& c) const;
     Sum sum(int power, int question, const Crisis& c, int deed, const uint8_t* stands, bool quiet) const;       // quiet: without its temper, which nobody outside knows
     void judge(int question, const Crisis& c, int deed, bool quiet, uint8_t* first, uint8_t* stands, int* firm) const;
     void expect(int question, const Crisis& c, bool asking, uint8_t* first, uint8_t* stands, int* firm) const;
@@ -205,6 +218,7 @@ private:
     void settle(int question);
     void taken(int question);
     void war(int by, int against, int question, const std::string& text);
+    bool chosen(int question, Choice::Kind kind, bool force);
     int nerve(int question, bool offered) const;                // of the claimant, tenths: from kFight on he uses force
     int risk(int claimant, int question, bool asking) const;    // what he is told he would meet, tenths: if he puts his demand, or if he goes at it
     int heeds(int claimant, int risk) const;
@@ -219,6 +233,7 @@ private:
     std::vector<int32_t> done_;                                 // [row]: the day it happened last, -1
     std::vector<int32_t> chosen_;                               // [offer]
     std::vector<int32_t> asked_, wait_;                         // [row]: the day an Ask is due; not before this day
+    std::vector<uint8_t> signed_for_;                           // [row]: the player has said yes to it
     std::vector<Crisis> crises_;
     int16_t alarm_[kPowers][kPowers] = {}, will_[kPowers] = {}, dread_[kPowers] = {};
     int16_t word_[kPowers][kPowers] = {};                       // given since the start

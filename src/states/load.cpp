@@ -189,6 +189,13 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (!facts(i, t.at(i, "needs"), x.needs)) return false;
         d.troubles.push_back(x);
     }
+    if (!open("papers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const std::string id = t.at(i, "id");
+        if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back") return fail(i, "a paper about no act");
+        if (t.at(i, "title").empty() || t.at(i, "text").empty()) return fail(i, "a paper without a title or a text");
+        d.papers.push_back({id, t.at(i, "title"), t.at(i, "text")});
+    }
     if (!open("done.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "start") == start) {
         Facts f;

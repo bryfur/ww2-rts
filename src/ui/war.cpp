@@ -521,9 +521,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const battlefield::Clash* clash = one && !foe && one->nation == g.nation && !away ? fight(g, first) : nullptr;
     const auto* open = one && !foe ? this->battle(g, first) : nullptr;
     const bool battle = open || (g.fights.empty() && (away || clash));
+    const bool down = one && !foe && !battle && one->inField() && p.v.camera.dist > 15000;                    // every division can be looked at on the ground
     const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     p.sheet(unit_, 3);
@@ -564,6 +565,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);
     if (foe) return;
+    if (down) button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, "To its companies", 0, false, [this, &g, first] {
+        const Spot at = middle(g, {first});
+        g.lookAt(at.x, at.y, 9000), stood_ = {};
+    }, kBlue, "button:Companies");
     if (open) button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, "Down to its companies", 0, false, [this, &g, key = open->key] {
         for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; }
     }, kRed, "button:Lead");

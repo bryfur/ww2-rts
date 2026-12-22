@@ -35,6 +35,11 @@ def beam(m, x0, x1, y, r=.10, z=None):
             for x in (-a * .6, a * .55): m.lathe([(r * 1.08, x - .02), (r * 1.08, x + .02)], 8, 'x', caps=False)
 
 
+def log(m, x0, x1, y, r=.12):
+    """a beam for models that have no triangles to spare"""
+    with m.at(((x0 + x1) / 2, y, over(m, (x0, y), (x1, y)) + r * .85)), m.of('wood'), m.core(2): a = (x1 - x0) / 2; m.lathe([(r * .9, a), (r, -a)] if a < 0 else [(r * .9, -a), (r, a)], 6, 'x')
+
+
 def roll(m, x, y, length, r=.09, along='x', straps=2, mat='canvas'):
     d = (length / 2, 0) if along == 'x' else (0, length / 2); tarp(m, x, y, length, r, along, straps, mat, z=over(m, (x - d[0], y - d[1]), (x + d[0], y + d[1])))
 
@@ -78,8 +83,11 @@ def h39(m): roll(m, -1.30, .05, .90, .11, 'y', 3); bag(m, -.98, .42, 88); bag(m,
 def a13(m): roll(m, 1.55, .0, 1.1, .12, 'y', 3, 'paint'); roll(m, -1.30, -.45, .9, .10, 'y'); tins(m, -.95, -1.06, 4); bag(m, -1.35, .42, 90); bag(m, -1.72, .15, 84)
 def mk6(m): roll(m, 1.42, .30, .62, .085, 'y', 2, 'paint'); tins(m, -.80, .84, 3); roll(m, .55, -.84, .75, .08); bag(m, -1.35, .30, 90); bag(m, -1.35, -.05, 86)
 
+def kv1(m): log(m, -.4, -2.6, 1.42, .12)
+def t37(m): roll(m, -1.10, .0, .9, .08, 'y', 2); bag(m, .55, .78, 4)
 
-KINDS = {'Bt7': bt7, 'T34': t34, 'R35': r35, 'H39': h39, 'A13': a13, 'Mk6': mk6}
+
+KINDS = {'Bt7': bt7, 'T34': t34, 'R35': r35, 'H39': h39, 'A13': a13, 'Mk6': mk6, 'KV1': kv1, 'T37': t37}
 
 
 def more(M, kind):

@@ -140,6 +140,7 @@ def make(kind='T37'):
     wheels(M, lambda m: idler_or_sprocket(m, ir, .14, .035, .05, .03, 6, 12, spoke=(.05, .04)), [(8, ix, iz)], s['yt'])
     cx, cy, r, z0, z1, z2 = s['turret']; mg_turret(M, cx, cy, r, z0, z1, z2, 1.55 if kind == 'T37' else 1.33)
     M.place('exhaust', (-1.02, .6, 1.32) if kind == 'T37' else (-1.63, .12, 1.03), turn=math.pi); M.place('hitch', (-1.75, 0, .9), turn=math.pi); M.place('smoke', (-1.3, 0, 1.25))
+    if kind == 'T37': import stow; stow.more(M, kind)
     return M
 
 

@@ -72,14 +72,14 @@ static Books books(const Navy& n, int until) {
     }
     return b;
 }
-static int wars(const std::string& data, const std::string& id, int days, int runs, int threads, uint64_t seed, bool log, const std::string& watch) {
+static int wars(const std::string& data, const std::string& id, int days, int runs, int threads, uint64_t seed, bool log, const std::string& watch, const std::string& country) {
     map::World world;
     std::string error;
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     auto ground = campaign::readGround(world, error);
     campaign::Campaign start;
     std::vector<std::string> notes;
-    if (!ground || !campaign::readStart(campaign::findFiles("."), world, ground, start, error, notes, id)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    if (!ground || !campaign::readStart(campaign::findFiles("."), world, ground, start, error, notes, id, country.empty() ? "Germany" : country)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     if (!start.sea) { for (auto& n : notes) printf("  %s\n", n.c_str()); return fprintf(stderr, "no navies\n"), 1; }
     const int end = start.hour / 24 * 24 + days * 24;
     std::vector<Books> all(static_cast<size_t>(runs));
@@ -94,8 +94,11 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         c.seed = seed + uint64_t(r);
         const auto t = std::chrono::steady_clock::now();
         size_t told = 0, heard = 0;
+        if (country == "United Kingdom" || country == "France") for (int n = 1; n < kNations; ++n) if (c.nations[size_t(n)].name == "Germany") c.propose(c.player, uint8_t(n), c.start / 24 + 2, "for Poland"), c.decide(int(c.timeline.size()) - 1, true);       // until his government asks him
         std::map<std::array<int, 3>, std::pair<int, int>> seen;  // German minefields: when and where laid; mines, merchant ships sunk
         while (c.hour < end) {
+            if (log && !country.empty() && c.hour % 24 == 9) for (auto& paper : c.asks()) printf("%s  -- asked: row %d, done on %s\n", calendar::words(c.hour / 24).c_str(), paper.row, calendar::words(paper.due).c_str());
+            for (auto& paper : c.asks()) c.answer(paper.row, states::Reply::Go);        // a player who signs what his state lays before him
             c.step();
             for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == campaign::Event::Sea && c.nations[c.events[k].nation].name == "Germany" && c.events[k].text.find(" sights a convoy") != std::string::npos) means[size_t(r)][calendar::monthOf(c.events[k].hour / 24)]["convoys met by ocean submarines"] += 1;
             for (size_t k = heard; k < c.events.size(); ++k) if (const auto& e = c.events[k]; e.what == campaign::Event::Sea && e.text.find(" ship of ") != std::string::npos && e.text.find(" sunk by U-") != std::string::npos && e.text.find("A German") != 0) {
@@ -116,7 +119,8 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
                 const auto month = calendar::dateOf(c.hour / 24);
                 means[size_t(r)][calendar::monthOf(c.hour / 24)][c.sea.book->classes[size_t(c.sea.ships[size_t(q.ships[0])].type)].range > 5000 ? "Germany: ocean submarines at sea" : "Germany: small submarines at sea"] += 1.0 / calendar::daysIn(month.year, month.month);
             }
-            if (log) for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.what == campaign::Event::Sea) printf("%s %02d:%02d  %s[%s] %s\n", calendar::words(e.hour / 24).c_str(), e.hour % 24, e.minute, e.weight > 1 ? "** " : "", c.nations[e.nation].name.c_str(), e.text.c_str());
+            if (log && !country.empty()) for (size_t k = told; k < c.events.size(); ++k) if (const auto& e = c.events[k]; e.what == campaign::Event::War || e.what == campaign::Event::Asks) printf("%s %02d:00  -- %s\n", calendar::words(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
+            if (log) for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.what == campaign::Event::Sea && (country.empty() || (e.weight > 0 && c.hears(c.player, e)))) printf("%s %02d:%02d  %s[%s] %s\n", calendar::words(e.hour / 24).c_str(), e.hour % 24, e.minute, e.weight > 1 ? "** " : "", c.nations[e.nation].name.c_str(), e.text.c_str());
             const Navy& n = c.sea;
             if (!watch.empty()) for (size_t k = 0; k < n.squadrons.size(); ++k) if (const Squadron& q = n.squadrons[k]; (watch == "all" || q.name.rfind(watch, 0) == 0) && !q.ships.empty()) { const Pose p = n.lead(int(k), 0); double lon, lat; map::unproject(p.x, p.y, lon, lat); const Ship& s = n.ships[size_t(q.ships[0])]; printf("  %s %02d:00 %s: %.3f %.3f, %s%s, %d knots, %d ships, hull %d, engine %d, fuel %d, %s\n", calendar::words(n.hour / 24).c_str(), n.hour % 24, q.name.c_str(), lon, lat, words(q.task.order), p.moored ? " moored" : "", q.knots, n.fit(q), s.hull, s.engine, s.miles, words(Why(q.why)));
                 for (auto& f : n.falls) if (f.squadron == int(k)) { double x, y; map::unproject(f.at.x, f.at.y, x, y); printf("      %d shells of %d mm on %.4f %.4f, minute %d to %d\n", f.shells, f.calibre, x, y, f.from / 60, f.until / 60); } }
@@ -185,7 +189,7 @@ int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", error, watch, which;
     int days = 35, runs = 1, threads = 5;
     uint64_t seed = 1;
-    std::string fleets;
+    std::string fleets, country;                                // --country: who the player is; --log then tells what he hears
     bool log = false, routes = false, alone = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -196,6 +200,7 @@ int main(int argc, char** argv) {
         else if (a == "--alone") alone = true;
         else if (a == "--threads" && i + 1 < argc) threads = std::atoi(argv[++i]);
         else if (a == "--start" && i + 1 < argc) which = argv[++i];
+        else if (a == "--country" && i + 1 < argc) country = argv[++i];
         else if (a == "--routes") routes = true;
         else if (a == "--fleets" && i + 1 < argc) fleets = argv[++i];
         else if (a == "--squadron" && i + 1 < argc) watch = argv[++i];
@@ -222,7 +227,7 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    if (!alone && !routes) return wars(data, which, days, runs, threads, seed, log, watch);
+    if (!alone && !routes) return wars(data, which, days, runs, threads, seed, log, watch, country);
     map::World world;
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     using Clock = std::chrono::steady_clock;

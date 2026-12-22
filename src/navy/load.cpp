@@ -73,6 +73,14 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         Passage p;
         p.name = passages.text(r, "name"), p.owners = split(passages.text(r, "owners"), ','), p.draught = int(std::lround(passages.number(r, "draught", 99) * 10)), p.length = int(passages.number(r, "length", 999)), p.knots = int(passages.number(r, "knots")), p.hours = int(passages.number(r, "hours"));
         if (passages.text(r, "kind") == "shoal") { for (Point q : all(passages.text(r, "points"))) book->water.shoals.push_back({q, int(passages.number(r, "radius", 5) * 1000), p.draught}); continue; }
+        if (passages.text(r, "kind") == "watched") {
+            for (Point q : all(passages.text(r, "points"))) {
+                Book::Narrow w{q, int(passages.number(r, "radius", 20) * 1000), {}};
+                for (auto& o : p.owners) if (const uint8_t n = nation(o)) w.owners.push_back(n);
+                book->narrows.push_back(std::move(w));
+            }
+            continue;
+        }
         if (auto it = lane.find("passage:" + p.name); it != lane.end()) p.way = all(lanes.text(*it->second, "lane"));
         else { notes.push_back("lanes.tsv has no way through " + p.name); continue; }
         ways.push_back(std::move(p));
@@ -299,6 +307,11 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     std::vector<Squadron> kept;
     for (auto& q : out.squadrons) if (!q.ships.empty()) { for (int i : q.ships) out.ships[size_t(i)].squadron = int(kept.size()); kept.push_back(std::move(q)); }
     out.squadrons = std::move(kept);
+
+    // Several such groups of one port are numbered.
+    std::map<std::pair<uint8_t, std::string>, std::vector<int>> alike;
+    for (size_t i = 0; i < out.squadrons.size(); ++i) if (const auto& q = out.squadrons[i]; !q.sea() && q.name.find(" at ") != std::string::npos) alike[{q.nation, q.name}].push_back(int(i));
+    for (auto& [key, list] : alike) if (list.size() > 1) for (size_t j = 0; j < list.size(); ++j) out.squadrons[size_t(list[j])].name += ", group " + std::to_string(j + 1);
 
     // Halves of one flotilla in two harbours: told apart by where they are at home.
     for (size_t i = 0; i < out.squadrons.size(); ++i) {

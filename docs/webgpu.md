@@ -33,6 +33,7 @@ WGSL is never written or changed by hand; read it in the build folder, `wgsl_h/`
 - Buffers: `layout(set = 1, binding = 0, std430) readonly buffer Things { Thing t[]; } things;`. In a structure a packed vec3 is a `V3`; vec2 stands
   at multiples of 8 bytes, vec4 (and a vec3 with a float behind it) at multiples of 16. The C++ structure stays as it is.
 - Textures and samplers are apart: `texture(sampler2D(atlas, SMOOTH), uv)`. `texelFetch` takes the texture alone.
+- The layer of a texture array: Vulkan rounds the number, WGSL as Tint writes it cuts it. One that comes from the vertices without `flat` gets 0.25 on top, or some cards (NVIDIA's) read the page before.
 - `land.glsl` has the land's textures and `sunlight()`.
 - Left out, because WebGPU has none of it: buffer addresses, 64-bit numbers, arrays of textures without a size, geometry and mesh stages, reading one's own target.
 - The screen's y: both think as Vulkan does; `common.glsl` turns it over for WebGPU.

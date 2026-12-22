@@ -112,6 +112,10 @@ def build(v, k, command=False):
     with h.at(frame((1.25 + n, -.90, FENDER), (0, 0, 1), (0, -1, 0))): jack(h)
     cable(h, [(.95, -.66, 1.07), (.55, -.95, 1.02), (-.6, -.97, 1.02), (-1.0, -.90, 1.02)], .010)
     antenna(v, 'antenna', (.62, -.80, 1.02), 1.9)
+    # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
+    y = .702 if not b else .742; x = -.97 if not b else -.92
+    for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_12_1', (x, s * y, 1.13 if not b else 1.27), (0, s, 0))
+    v.place('number_c_14_1', (k['tail'] - .005, -.30, (z1 + .97) / 2), (-1, 0, .05))
     v.place('smoke', (-1.3, 0, z0), (0, 0, 1)); v.place('hitch', (k['tail'] - .05, 0, .6), (-1, 0, 0)); v.place('seat_driver', (.05, .42, ROOF), (1, 0, 0))
     top(v)
 

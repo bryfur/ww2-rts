@@ -129,12 +129,18 @@ def hull(v):
     with h.at(frame((-1.85, -1.31, FENDER), (0, 0, 1), (0, -1, 0))): chest(h, .40, .19, .13, 'wood')
     cable(h, [(-1.55, -1.10, 1.768), (-2.12, -1.10, 1.768), (-2.24, -1.0, 1.768), (-2.27, -.6, 1.768), (-2.27, .6, 1.768), (-2.24, 1.0, 1.768), (-2.12, 1.10, 1.768), (-1.55, 1.10, 1.768)], .014)
     antenna(v, 'antenna', (.62, -1.27, 1.50))
+    # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
+    for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_14_1', (.42, s * 1.202, 1.52), (0, s, 0))
+    v.place('number_c_16_1', (-2.303, 0, 1.50), (-1, 0, 0))
     v.place('exhaust', (-2.76, -.20, 1.38), (-1, 0, .5)); v.place('smoke', (-1.6, 0, ROOF), (0, 0, 1)); v.place('hitch', (-2.52, 0, .8), (-1, 0, 0))
     v.place('seat_driver', (1.20, .55, ROOF), (1, 0, 0)); v.place('seat_radio', (1.20, -.55, ROOF), (1, 0, 0))
 
 
 def normal(line):
     a, b = Vector(line[0]), Vector(line[1]); d = b - a; return (d.z, 0, -d.x) if d.z > 0 else (-d.z, 0, d.x)
+
+
+def outward(a, b, c): a, b, c = Vector(a), Vector(b), Vector(c); return (b - a).cross(c - a).normalized()
 
 
 TX, TZ = .04, ROOF + .012
@@ -182,6 +188,8 @@ def turret(v):
     for x, y in ((.36, .60), (-.42, .64)):
         for s in (1, -1):
             with t.at(frame((x, s * y, z(.50)), (0, s * .9, .4))): t.lathe([(0, .025), (.05, .02), (.05, .035), (.065, .035), (.065, 0)], 6, lod=-1)
+    n = outward((.62, .605, z(.10)), (-.03, .95, z(0)), (.42, .58, z(.51)))
+    for a, s in (('d', 1), ('e', -1)): v.place(f'number_{a}_18_0', (.20, s * .790, z(.105)), (n.x, s * n.y, n.z), 'turret')                   # on the turret: some regiments only (memory)
     v.place('hatch_commander', (-.57, 0, z(.912)), (1, 0, 0), 'turret')
 
 

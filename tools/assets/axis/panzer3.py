@@ -87,6 +87,9 @@ def build(v, k, command=False):
     cable(h, [(k['deck_end'] + .02, -.9, 1.35), (-1.80, -1.0, ROOF), (-1.1, -1.03, ROOF + .015)], .013)
     if command: frame_aerial(h)
     else: antenna(v, 'antenna', (.70, -1.16, ROOF - .10), 1.9)
+    # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
+    for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_12_1', (-.72, s * (w + .003), (F + ROOF) / 2 + .01), (0, s, 0))
+    v.place('number_c_14_1', (t + .01, -.10, 1.15), (-1, 0, .1))
     v.place('exhaust', (t - .28, .30, 1.2), (-1, 0, .3)); v.place('smoke', (-1.5, 0, ROOF), (0, 0, 1)); v.place('hitch', (t - .1, 0, .62), (-1, 0, 0)); v.place('seat_driver', (f - .28, .64, ROOF)); v.place('seat_1', (f - .28, -.64, ROOF))
     turret(v, command)
 
@@ -98,6 +101,9 @@ def frame_aerial(p, x0=-2.25, x1=-.98, hw=.92, z=1.98):
     for y in (-.32, .32): p.tube([(x0, y, z), (x1, y, z)], r * .8, 4 if p.v.level == 0 else 3, 'paint', 1, caps=False)
     for x in (x0 + .25, x1 - .15):
         for s in (1, -1): p.tube([(x, s * hw, z), (x, s * hw, 1.40)], r, 4, 'paint', 0, caps=False)
+
+
+def outward(a, b, c): a, b, c = Vector(a), Vector(b), Vector(c); return (b - a).cross(c - a).normalized()
 
 
 TX = .04
@@ -131,6 +137,8 @@ def turret(v, command):
     with on(t, (TX + .90, -.52, z(.20)), (TX + .90, .52, z(.20)), (TX + .62, -.46, z(.46)), (.5, .5)): t.rect(.86, .34, w=.02)
     with on(t, (TX + .62, -.46, z(.46)), (TX + .62, .46, z(.46)), (TX + .15, -.58, z(.53)), (.5, .5)):
         t.lathe([(0, .09), (.022, .085), (.022, 0)], v.seg(9), (.26, .08, 0), lod=0); t.lathe([(0, .055), (.015, .05), (.015, 0)], 10, (-.28, .10, 0), lod=-1); t.row((-.40, -.18), (.40, -.18), 8, r=.009)
+    n = outward((TX + .60, .60, z(0)), (TX + .10, .86, z(0)), (TX + .62, .46, z(.46)))
+    for a, s in (('d', 1), ('e', -1)): v.place(f'number_{a}_18_0', (TX + .345, s * .688, z(.115)), (n.x, s * n.y, n.z), 'turret')            # on the turret: some regiments only (memory)
     v.place('hatch_commander', (TX - .46, 0, z(.905)), (1, 0, 0), 'turret')
 
 

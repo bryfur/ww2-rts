@@ -209,8 +209,12 @@ class Column(Spire):
 def join(*parts):
     """Several trees as one model: (levels, x, y, turn, size)."""
     out = [Card() for _ in range(4)]
-    for lv, x, y, turn, size in parts:
-        for m, q in zip(out, lv): n = len(m.tri); m.put(q, turn, (x, y, 0), size); m.solid |= {i + n for i in q.solid}
+    for i, (lv, x, y, turn, size) in enumerate(parts):
+        for l, (m, q) in enumerate(zip(out, lv)):
+            if l == 3:                                                  # from afar one cap stands for them all
+                if i: continue
+                size *= 1.5
+            n = len(m.tri); m.put(q, turn, (x, y, 0), size); m.solid |= {i + n for i in q.solid}
     return out
 def patch(seed, kind, w, d, h, count):
     """Standing plants (reeds, corn left over): upright cards in all directions."""

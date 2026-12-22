@@ -18,6 +18,8 @@ terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
+| `names-1936.tsv` | Names of 1,576 places as Czechoslovakia and Lithuania wrote them | `vectors.py --areas` | Credits only |
+| `europe.squares` | What the campaign finds in the tiles, worked out beforehand; the game does without it, slower | `out/squares` | As `europe.net` |
 | `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
 | `europe.sky` | The weather of every day from 1939 to 1945, by squares of 256 km | `weather.py` | Public domain |
 | `font.bin` | The letters the names need | `font.py` | |
@@ -67,10 +69,10 @@ bridge of boats beside it (16 t). `carries()` gives tonnes for the state. Type a
 Over the Vistula below Kraków and the Rhine below Basel only road bridges of 1939 stand (`data/map/bridges_1939.tsv`); elsewhere later ones may.
 A bridge named in `landmarks.tsv` has its real length, spans and parts of its own.
 
-**Owners.** Land is cut into 59 areas that always had one owner each; eleven of them changed hands between 1936 and 1939 (Austria, the Sudetenland,
-Teschen, southern Slovakia, Ruthenia, Bohemia and Moravia, Memel ...). `ownersOn(day)` gives history's owners for a start, the day counted from
+**Owners.** Land is cut into 78 areas that always had one owner each; eleven of them changed hands between 1936 and 1939 (Austria, the Sudetenland,
+Teschen, southern Slovakia, Ruthenia, Bohemia and Moravia, Memel ...), others might have or did later (the Rhineland's zone, the Corridor, Wilno, Bessarabia ...: `data/map/cuts.tsv`). `ownersOn(day)` gives history's owners for a start, the day counted from
 1 September 1939; afterwards only `setOwners` changes them, called by whoever runs the peace or the war. Borders, names of countries and tints follow.
-`out/ww2 --owners -1339 --shot ...` shows January 1936. Names of towns stay those of 1939.
+`out/ww2 --owners -1339 --shot ...` shows January 1936. Places on such land have the name of their first owner back while he holds them (`names-1936.tsv`, made by `vectors.py --areas`).
 
 **Models.** Each `Thing` in a tile carries its kind, region, variant and state, enough to pick a model: `<Kind>_<stem>_<n>`, the stems from
 `regions.tsv`, best first. Bridges, works and airfields come as lists of parts (`src/map/parts.hpp`), each with a model name, a nominal size
@@ -161,8 +163,10 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
     python3 tools/map/motorways.py S N/motorways.txt
     N/osm N/eu 5 S/osm-europe/*.osm.pbf                           # 5 minutes; then the .pbf files can go
     N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 4 N/towns39.tsv data/map/bridges_1939.tsv N/drained.bin    # 45 minutes on a busy machine, 17 GB of memory for a moment, 13 GB of files
+    python3 tools/map/vectors.py --src S --towns N/towns39.tsv --areas O/europe.areas --out O/europe.vec     # once more, for names-1936.tsv
     python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
+    out/squares --data O                                          # last: after every change of the .map, .net, .vec or .lin files
 
 `net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
 `netview` draws a piece of the network as a picture, `preview.py` the borders and names, and `check_data.py` checks `data/map/`.

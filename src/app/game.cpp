@@ -92,6 +92,15 @@ void Game::leave() {
     selected.clear(), marks.clear(), drawn.clear(), hovered = -1, handOver = false, stopAt = 0;
     present();
 }
+bool Game::demolish(size_t bridge, Demolition what, int company) {
+    if (settle) settle();
+    if (!now_ || bridge >= now_->bridges.size()) return false;
+    switch (what) {
+    case Demolition::Charge: return company >= 0 && now_->bridgesAs(player)[bridge].state == sim::Bridge::Whole && now_->charge(bridge, player, company) >= 0;
+    case Demolition::Fire: return now_->fire(bridge, player);
+    default: return now_->spare(bridge, player, what == Demolition::Spare);
+    }
+}
 bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     if (settle) settle();
     if (!now_ || company < 0 || size_t(company) >= now_->companies.size()) return false;

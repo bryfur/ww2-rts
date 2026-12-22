@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <fstream>
 #include <map>
+#include <sstream>
 
 namespace nation {
 namespace {
@@ -47,6 +49,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
     };
 
     say(std::string(kMonth[mon]) + " " + std::to_string(year));
+    if (!N.weak.empty()) say(N.weak);
     say("Steel: " + kt(m.made[Steel]) + " thousand tonnes" + change(m.made[Steel], before ? before->made[Steel] : 0) + ". Held back by " + kLimitName[m.tightestPlant(Steelworks)]
         + ". Coal " + kt(m.made[Coal]) + ", ore in stock for " + std::to_string(m.used[Ore] ? m.stock[Ore] * m.days / m.used[Ore] : 0) + " days.");
     {
@@ -133,7 +136,8 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.machines < 900) say("Industry got " + percent(m.machines) + " of the machines, tools and repairs it needs: the works are wearing out.");
     if (m.stores < 900) say("The forces and the weapon works got " + percent(m.stores) + " of the radios, optics, bearings, clothing and spare parts they need.");
     // Rations of a normal consumer in the first two years of the war: DHM. Later cuts follow the grain in this run.
-    say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
+    if (!N.german) say("Food and fodder stand at " + percent(m.ration) + " of what is eaten in peace, civilian life at " + percent(m.comfort) + " of 1938.");
+    else say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
     if (const int64_t food = total(m.food, kLands); food > 0) {
         std::string whose;
         for (size_t i = 0; i < D.lands.size(); ++i) if (m.food[i]) whose += (whose.empty() ? "" : ", ") + D.lands[i].name + " " + kt(m.food[i]);
@@ -154,7 +158,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.month < monthOf(day_)) {
         const auto told = record(D, m.month);
         say(m.month < kBase ? "From the record of these years as they were:" : "From the record of the war as it was:");
-        auto tell = [&](bool others) { for (auto* f : told) if (f->by.empty() != others) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f->source + "]"); };
+        auto tell = [&](bool others) { for (auto* f : told) if (f->by.empty() != others) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + cited(D, *f)); };
         tell(false);
         if (!N.german) say("This record is not complete.");
         else say(m.month < kBase ? "This record is not complete. In every month German officials, police, party men and SS persecuted, locked up and robbed people in their own country, and many others looked on or gained by it." : "This record is not complete. In every month of the war Germans murdered, starved, deported and robbed people in the lands they held.");
@@ -165,10 +169,49 @@ std::vector<std::string> Economy::report(const Month& m) const {
 
 std::string kilotonnes(int64_t kg) { return kt(kg); }
 
+// A source as a reader wants it: who and what. How we came by it, which chapters and what is disputed stands in the file and on the page of sources.
+static std::string brief(std::string s) {
+    size_t end = s.size();
+    for (const char* stop : {"; ", " (", ". "}) {
+        size_t at = s.find(stop, 24);
+        while (at != std::string::npos && *stop == '.' && std::isupper(static_cast<unsigned char>(s[at - 1])) && (s[at - 2] == ' ' || s[at - 2] == '.')) at = s.find(stop, at + 1);      // "I. T. A. Wallace-Johnson"
+        end = std::min(end, at);
+    }
+    s.resize(end);
+    if (s.size() > 96) { s.resize(s.find_last_of(' ', 92)); while (!s.empty() && (s.back() == ',' || s.back() == ':')) s.pop_back(); s += " ..."; }
+    return s;
+}
+std::string titles(const std::string& keys, const std::string& country, const std::string& common) {
+    static std::map<std::string, std::map<std::string, std::string>> books;
+    auto book = [](const std::string& folder) -> const std::map<std::string, std::string>& {
+        auto [it, fresh] = books.try_emplace(folder);
+        if (fresh) for (const char* file : {"/sources.tsv", "/sources_more.tsv"}) {
+            std::ifstream in(folder + file);
+            for (std::string line; std::getline(in, line);) if (!line.empty() && line[0] != '#') if (const size_t a = line.find('\t'); a != std::string::npos) it->second[line.substr(0, a)] = line.substr(a + 1, line.find('\t', a + 1) - a - 1);
+        }
+        return it->second;
+    };
+    const auto &own = book(country), &all = book(common);
+    std::string out, one;
+    for (std::istringstream in(keys); std::getline(in, one, ';');) {
+        one.erase(0, one.find_first_not_of(' '));
+        const size_t end = std::min(one.find(' '), one.size());
+        const std::string key = one.substr(0, end);
+        if (key.empty() || key == "ours" || key == "memory") continue;          // whoever reads has nothing of that
+        const auto mine = own.find(key), it = mine != own.end() ? mine : all.find(key);
+        out += (out.empty() ? "" : "; ") + (mine == own.end() && it == all.end() ? one : (mine != own.end() ? brief(it->second) : it->second) + one.substr(end));
+    }
+    return out;
+}
+std::string cited(const Data& d, const Fact& f) {
+    const std::string s = d.names.german ? f.source : titles(f.source, d.folder + "/..", d.folder + "/../../../nation");
+    return s.empty() ? s : " [" + s + "]";
+}
+
 std::vector<std::string> reckoning(const Economy& e, bool others) {
     const Data& D = *e.data;
     std::vector<std::string> out;
-    auto told = [&](const Fact& f) { return f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f.source + "]"; };
+    auto told = [&](const Fact& f) { return f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + cited(D, f); };
     if (others) {
         out.push_back(e.peace() ? "#What others did in these years" : "#What others did in the lands of this war");
         std::string whose;

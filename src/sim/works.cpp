@@ -286,7 +286,7 @@ void Battle::add(const std::vector<Bunker>& more) {
 
 // ---- Blowing them up ---------------------------------------------------------------------------------------------
 int Battle::chargeWork(size_t k, Side by, int company) {
-    if (k >= bunkers.size() || bunkers[k].state != Bunker::Whole) return -1;
+    if (k >= bunkers.size() || !seemsWhole(bunkers[k], by)) return -1;                   // what he cannot know the engineers find there
     const Bunker& b = bunkers[k];
     const int who = sappers(b.x, b.y, by, company);
     if (who < 0) return -1;
@@ -300,14 +300,14 @@ bool Battle::fireWork(size_t k, Side by) {
     return true;
 }
 bool Battle::spareWork(size_t k, Side by, bool yes) {
-    if (k >= bunkers.size() || bunkers[k].gone() || (bunkers[k].state == Bunker::Prepared && bunkers[k].by != by)) return false;
+    if (k >= bunkers.size() || !(seemsWhole(bunkers[k], by) || bunkers[k].state == Bunker::Prepared)) return false;
     Bunker& b = bunkers[k];
-    b.spared = yes, b.laid = std::min(b.laid, 1000);
+    if (!b.gone() && !(b.state == Bunker::Prepared && b.by != by)) b.spared = yes, b.laid = std::min(b.laid, 1000);
     return true;
 }
 Battle::Charging Battle::wouldChargeWork(size_t k, Side by, int company) const {
     Charging r;
-    if (k >= bunkers.size() || bunkers[k].state != Bunker::Whole) return r;
+    if (k >= bunkers.size() || !seemsWhole(bunkers[k], by)) return r;
     const Bunker& b = bunkers[k];
     if ((r.company = sappers(b.x, b.y, by, company)) < 0) return r;
     const Company& c = companies[size_t(r.company)];
@@ -322,10 +322,17 @@ bool Battle::hands(const Bunker& b, Side by) const {
 // Once a minute. Half an hour for a full company of engineers, ours: not under fire, on the spot, with no enemy within half a kilometre and nobody but our own in the work. What is ready goes
 // when he says so, or when the enemy is about to have it, unless it is to stand.
 void Battle::collapse() {
-    for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.held && c.work && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0 && !c.moving && c.suppression < 250)
+    for (size_t i = 0; i < companies.size(); ++i) if (Company& c = companies[i]; c.held && c.work && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0 && !c.moving && c.suppression < 250)
         for (Bunker& b : bunkers) if (b.id == c.work) {
             const int32_t x = b.x * 10, y = b.y * 10;
-            if (b.state != Bunker::Whole || std::abs(c.x - x) > 800 || std::abs(c.y - y) > 800 || (b.holder >= 0 && companies[size_t(b.holder)].side != c.side)) break;
+            if (std::abs(c.x - x) > 800 || std::abs(c.y - y) > 800) break;
+            if (b.gone()) {                                     // somebody was there before them, or a shell
+                if (!(b.known >> int(c.side) & 1)) b.known = uint8_t(b.known | 1 << int(c.side)), events.push_back({tick, c.name + " finds the work in ruins", c.battalion, int(i), int(c.side), b.x, b.y});
+                c.work = 0;
+                break;
+            }
+            if (b.state == Bunker::Prepared && b.by != c.side && b.holder < 0) b.state = Bunker::Whole, b.laid = 0, events.push_back({tick, c.name + " takes the enemy's charges out of a work", c.battalion, int(i), int(c.side), b.x, b.y});
+            if (b.state != Bunker::Whole || (b.holder >= 0 && companies[size_t(b.holder)].side != c.side)) break;
             if (nearby(x, y, 5000, 5000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; })) break;
             if ((b.laid += 1000 * c.men / (170 * 30)) < 1000) break;
             b.laid = 1000, b.state = Bunker::Prepared, b.by = c.side, b.since = tick;
@@ -348,8 +355,7 @@ void Battle::collapse() {
 std::vector<Bunker> Battle::bunkersAs(Side side) const {
     std::vector<Bunker> out = bunkers;
     for (Bunker& b : out) {
-        if (b.gone() && !(b.known >> int(side) & 1)) b.state = Bunker::Whole, b.since = -1;
-        if (b.state == Bunker::Prepared && b.by != side) b.state = Bunker::Whole, b.laid = 0;
+        if (seemsWhole(b, side) && b.state != Bunker::Whole) b.state = Bunker::Whole, b.since = -1, b.laid = 0, b.spared = false;
         if (b.side != side) b.stands = b.built;
         if (b.holder >= 0 && companies[size_t(b.holder)].side != side) b.holder = -1;
     }

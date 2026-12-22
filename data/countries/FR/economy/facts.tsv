@@ -1,4 +1,4 @@
-# The record of data/countries/FR/record.tsv from September 1939 on, in the form of data/nation/facts.tsv.
+# The record of data/countries/FR/record.tsv from 1939-09 on, in the form of data/nation/facts.tsv.
 month	text	source	confidence	place	by
 1939-09	From 5 September all German and Austrian men from 17 to 50, later to 65, have to report and are locked up as enemies. Most of them had fled from Hitler. The camp of Les Milles, a tile works near Aix, is one of dozens. Counts of the interned run from 15,000 to 20,000.	USHMM_MILLES; ENEMYALIENS_S			
 1939-09	On 26 September the government dissolves the Communist Party and everything around it. In Indochina the police arrest some 2,000 people, Communists and Trotskyists, and close their papers.	LOC_VIET; CHAPMAN			

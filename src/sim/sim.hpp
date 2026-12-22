@@ -359,7 +359,7 @@ struct Bridge {
     int32_t length = 0;
     State state = Whole;
     Side by = Side::Germany;                                    // who prepared or blew it
-    uint8_t known = 0;                                          // a bit for each side that knows it is blown
+    uint8_t known = 0;                                          // a bit for each side that knows it is blown, or that the other has prepared it
     int32_t since = -1;                                         // the minute in which it came to that; -1: as it always was
     int32_t fuse = -1;                                          // prepared: the minute in which it is to go, or as soon after as nobody of theirs is on it; -1: none set
     bool rail = false;
@@ -508,6 +508,8 @@ public:
     struct Firing { enum Why : uint8_t { NoCharges, NoEngineers, OursOnIt, Now } why = NoCharges; std::vector<int> cutOff, goRound; };      // ours that could not come back any more, and those that would have to go round
     Charging wouldCharge(size_t bridge, Side by, int company = -1) const;
     Firing wouldFire(size_t bridge, Side by) const;
+    static bool seemsWhole(const Bunker& b, Side side) { return b.state == Bunker::Whole || (b.gone() && !(b.known >> int(side) & 1)) || (b.state == Bunker::Prepared && b.by != side); }       // the same of a work
+    bool seemsWhole(const Bridge& b, Side side) const;          // for that side: it stands, and nobody has laid charges there that it knows of
     std::vector<Bridge> bridgesAs(Side side) const;             // as that side knows them
     // Works: src/sim/works.cpp. Only between two minutes.
     void add(const std::vector<Bunker>& more);                  // of ground that is new, or of another battle there; for one that is known the later state counts

@@ -581,7 +581,18 @@ void Theatre::counters(View& v, Game& g) {
     for (size_t h = 0; h < nh; ++h) for (int k = int(h), deep = 0; k >= 0 && deep < 8; k = c.hqs[size_t(k)].parent, ++deep) all[size_t(k)].insert(all[size_t(k)].end(), held[h].begin(), held[h].end());
     for (size_t h = 0; h < nh; ++h) if (const int k = c.hqs[h].parent; k >= 0 && !all[h].empty()) parts[size_t(k)].push_back(int(h));
     struct Spot { double x = 0, y = 0; };
-    auto middle = [&](const std::vector<int>& units) { Spot m; for (int i : units) m.x += place[size_t(i)].x / double(units.size()), m.y += place[size_t(i)].y / double(units.size()); return m; };
+    // Without those that stand far from the rest: a brigade on Malta does not draw the staff in London over the Channel.
+    auto middle = [&](const std::vector<int>& units) {
+        auto mean = [&](const std::vector<int>& of) { Spot m; for (int i : of) m.x += place[size_t(i)].x / double(of.size()), m.y += place[size_t(i)].y / double(of.size()); return m; };
+        if (units.size() < 3) return mean(units);
+        std::vector<double> xs, ys;
+        for (int i : units) xs.push_back(place[size_t(i)].x), ys.push_back(place[size_t(i)].y);
+        for (auto* v : {&xs, &ys}) std::nth_element(v->begin(), v->begin() + long(v->size() / 2), v->end());
+        const double x = xs[xs.size() / 2], y = ys[ys.size() / 2];
+        std::vector<int> near;
+        for (int i : units) if (std::hypot(place[size_t(i)].x - x, place[size_t(i)].y - y) < 700e3) near.push_back(i);
+        return mean(near.empty() ? units : near);
+    };
     // How far apart things lie: each to its nearest, on average. Those that share a square count once.
     auto apart = [&](const std::vector<Spot>& at) {
         double sum = 0; int n = 0;

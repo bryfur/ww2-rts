@@ -837,6 +837,24 @@ static void staffs() {
             check(sent == 0 && two.bridges[named].state == Bridge::Prepared && two.bridges[1 - named].state == Bridge::Whole, "of two bridges side by side the one he named gets the charges");
             check(saved && c.bridges[named].state == Bridge::Prepared, "    also in a battle that was saved while they were on their way");
         }
+        for (int gone = 0; gone < 2; ++gone) {                  // One that the enemy has charged, or blown unseen: asked about it, nothing is given away; on the spot they find out.
+            Battle two = field(512), plain;
+            river(two, 8000, 6000), two.ground.prepare();
+            Bridge p;
+            p.id = 7, p.x = 8000, p.y = 6000, p.length = 11;
+            two.add({p}), two.span();
+            two.add("Polish engineer company", "e", 1, 11000, 6000, 500, 0);
+            const Battle::Charging before = two.wouldCharge(0, Side::Poland);
+            two.prepare(0, Side::Germany);
+            if (gone) two.blow(0, Side::Germany);
+            const Battle::Charging after = two.wouldCharge(0, Side::Poland);
+            check(two.bridgesAs(Side::Poland)[0].state == Bridge::Whole && after.company == 0 && after.minutes == before.minutes && after.metres == before.metres, gone ? "a bridge blown unseen is spoken of like a whole one" : "a bridge the enemy has charged is spoken of like a whole one");
+            check(two.charge(0, Side::Poland) == 0, "    engineers can be sent there");
+            for (int k = 0; k < 150; ++k) two.step();
+            const Bridge q = two.bridgesAs(Side::Poland)[0];
+            check(gone ? q.state == Bridge::Blown : q.state == Bridge::Prepared && q.by == Side::Germany, "    and find it as it is");
+            check(two.companies[0].bridge == 0 && two.wouldCharge(0, Side::Poland).company == -1, "    after which nobody is sent there");
+        }
         // What it would come to, said beforehand; and a bridge that is to stand, with the enemy before it.
         b.add("Polish rifle company", "far bank", 1, 5000, 6000, 500, 0), b.add("light tank company", "tanks", 0, 7600, 6000, 500, 0);
         for (Company& c : b.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0, c.seen = 1000; }
@@ -1079,6 +1097,11 @@ static void places() {
         b.order(0, Order::Move, 4400, 4000, 0), minutes(b, 30);
         check(b.bunkers[1].state == Bunker::Blown && b.bunkers[0].state == Bunker::Whole, "then it goes, and the others stand");
         check(b.bunkersAs(Side::Germany)[1].state == Bunker::Whole && b.bunkersAs(Side::Poland)[1].gone(), "the enemy does not know it before he has seen it");
+        b.companies[0].state = State::Gone, b.changed();         // else they would stop before him
+        b.bunkers[1].known = 2, b.add("German engineer company, on foot", "theirs", 0, 2700, 4000, 500, 0);
+        check(b.chargeWork(1, Side::Poland) < 0 && b.chargeWork(1, Side::Germany) == 1, "so his engineers can be sent there");
+        minutes(b, 60);
+        check(b.bunkersAs(Side::Germany)[1].gone() && !b.companies[1].work && b.bunkers[1].by == Side::Poland, "and find it in ruins");
     }
     {   // One of three works is to go while their company is in them: not before it has left, and nothing is wrong with it afterwards.
         Battle b = line();

@@ -6,6 +6,8 @@
 #include "looks.hpp"
 #include "relics.hpp"
 #include "packed.hpp"
+#include "dig.hpp"
+#include <utility>
 #include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
@@ -58,11 +60,16 @@ public:
                 h.shots.clear(), h.from = last->from, h.until = last->until;
                 for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
             }
-            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
+            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), units::wrecks(*s, g.player, h.breaks, h.fires), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
+        digger_.begin(v);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i)
+            if (s->field.tracks[i].cached >= 0 && !s->before->companies[i].gone() && units::known(*s, g.player, int(i)) > 0.5f) digger_.draw(v, s->field, s->m, s->field.tracks[i], uint64_t(uint32_t(s->key)) << 16 | i);
+        digger_.end(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (!s->field.tracks[i].works.wire.empty() && units::known(*s, g.player, int(i)) > 0.5f) digger_.wire(v, *s, int(i), figures_);
         trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {
@@ -79,7 +86,7 @@ public:
                     for (int q = 0; q <= n; ++q, x0 = x, y0 = y) {
                         const float f = b.t0 + b.dt * float(q) / float(n);
                         units::Field::at(t, k, f, 1, x, y, h, go);
-                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes});
+                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes, c.half, c.tracks, b.led});
                     }
                 }
             }
@@ -161,6 +168,10 @@ private:
             return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
         };
         const int day = int(std::floor(g.minutes() / 1440));
+        const int month = calendar::dateOf(day).month;
+        const bool frost = month == 12 || month <= 2, cold = month >= 11 || month <= 3;        // coats from December to February, on the road from November to March: ours
+        for (size_t i = t.nations.size(); i-- > 0;) if (i < t.now->companies.size() && t.nations[i])
+            for (auto& c : v.world.countries) if (c.id == t.nations[i]) f.lands[t.now->companies[i].side == sim::Side::Germany ? 0 : 1] = c.name;
         f.dress.assign(t.now->companies.size(), nullptr);
         for (size_t i = 0; i < f.dress.size(); ++i) {
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
@@ -169,12 +180,13 @@ private:
             if (!own && t.nations.empty()) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
-            const int kind = own && g.outfits[size_t(look)].service == "refugees" ? int(i % 8) : 0;       // no two groups one behind the other are made up alike
-            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, units::looksAge(day) << 16 | int(n) << 8 | land});
+            const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
+            const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
+            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
-                k.nation = n, k.day = day;
+                k.nation = n, k.day = day, k.winter = winter;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99 + uint32_t(kind)));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
@@ -192,10 +204,11 @@ private:
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {
         auto& m = v.terrain.mist;
-        m.much = 0;
-        units::Stage* at = nullptr;                             // of the ground one looks at
-        for (auto& s : stages_) if (!at && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        units::Stage* at = nullptr;                             // of the battle one looks at
+        for (auto& s : stages_) if (!at && s->fought && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        if (std::exchange(misty_, at != nullptr) && !at) m.much = 0;    // only what was put there from here: at sea the fleet's layer sets it
         if (!at) return;
+        m.much = 0;
         auto& s = static_cast<Ground&>(*at);
         if (!s.level) {
             s.level = true;
@@ -251,6 +264,8 @@ private:
     units::Fire fire_;
     units::Trains trains_;
     units::Things things_;
+    units::Digger digger_;
+    bool misty_ = false;                                        // the mist is a battlefield's
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

@@ -2,6 +2,7 @@
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
 //   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
 #include "app/game.hpp"
+#include "borders.hpp"
 #include "stage.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/fights.hpp"
@@ -41,7 +42,6 @@ public:
 private:
     struct Piece { float x, y, fx, fy, size, alpha; uint32_t fill, look; float strength, supply, heading, pad; };
     struct Corner { float x, y, u, w; uint32_t a, b; float soft; uint32_t kind; };
-    struct Line { std::vector<float> xy; bool ring = false, third = false; };  // map metres; the hostile side is on its left
     struct Shown {                                              // one counter
         int key;                                                // unit, or headquarters + kStaff
         double x, y;
@@ -55,7 +55,6 @@ private:
     std::vector<uint8_t> opened_;                               // [Hq]: shown by its parts, not as one counter
     static constexpr int kStaff = Game::kStaffKey;
 
-    void owners(View& v);
     // The war fought by companies: campaign/fights.hpp
     bool run(Game& g, int to);                                  // brings everything to this second; false: come back, fields are being made
     bool hours(Game& g, int hour);
@@ -67,7 +66,6 @@ private:
     void obey(Game& g);                                         // commands taken and given back
     void list(Game& g);
     void afresh(Game& g);                                       // another war: forget what was drawn of the last
-    void fronts();
     void sighted();
     void counters(View& v, Game& g);
     void ribbon(const std::vector<std::pair<float, float>>& p, float half, uint32_t a, uint32_t b, uint32_t kind, bool taper = false);
@@ -77,10 +75,11 @@ private:
     std::string shortName(const std::string& n) const;
 
     std::unique_ptr<Campaign> war_;
-    std::shared_ptr<Ground> ground_;
-    std::vector<uint8_t> drawn_;                                // owners already on the map's texture
+    std::shared_ptr<Ground> ground_, base_;                     // base_: as the map has it; a start puts its own owners on a copy
+    std::string which_ = "?";                                   // Game::start this war was read for
+    bool prepare(map::World& world, Game& g);
     std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, as at the start
-    std::vector<Line> lines_;
+    Borders borders_;                                           // owners on the map, and the front
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
     std::unordered_map<int, Memory> memory_;
@@ -107,24 +106,35 @@ void Theatre::init(View& v, Game& g) {
     all_ = std::getenv("WW2_SEE_ALL") != nullptr, supply_ = std::getenv("WW2_SUPPLY") != nullptr;
 
     std::string error;
-    ground_ = readGround(v.world, error);
-    auto war = std::make_unique<Campaign>();
-    std::vector<std::string> notes;
-    if (!ground_ || !readStart(findFiles("."), v.world, ground_, *war, error, notes)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
-    if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
-    for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
-    if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
-    else stage_.init(v.world, unfold_, g);
-    war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
-    start_ = war->save();
-    war_ = std::move(war);
-    fights_ = std::make_unique<battlefield::Fights>(v.world, unfold_);
-    hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8), fights_->threads = hands_;
+    base_ = readGround(v.world, error);
+    if (!base_) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
+    if (!prepare(v.world, g)) return;
     eve_ = g.now() != nullptr;
     g.runner = [this, &g](int to) { return run(g, to); };
     g.settle = [this, &g] { still(g), lay(g); };
-    drawn_ = ground_->home;
+}
+
+// The war of the start that Game::start names, as its files have it. False: they cannot be read, and the war before stays.
+bool Theatre::prepare(map::World& world, Game& g) {
+    std::string error;
+    auto ground = std::make_shared<Ground>(*base_);
+    auto war = std::make_unique<Campaign>();
+    std::vector<std::string> notes;
+    if (!readStart(findFiles("."), world, ground, *war, error, notes, g.start)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return false; }
+    if (war_) still(g), fights_.reset(), stage_.clear(g), stage_.stop(), unfold_ = {};
+    ground_ = std::move(ground), which_ = g.start;
+    if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
+    for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
+    if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
+    else stage_.init(world, unfold_, g);
+    war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
+    start_ = war->save();
+    war_ = std::move(war);
+    fights_ = std::make_unique<battlefield::Fights>(world, unfold_);
+    hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8), fights_->threads = hands_;
+    version_ = -1, borders_.forget();
     g.war = war_.get(), g.nation = player_, g.begins = war_->midnight() * 60;
+    return true;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
@@ -156,25 +166,28 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
-    if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
+    borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0), version_ = war_->version;
 }
 
 // ---- On disk ---------------------------------------------------------------------------------------------------
 void Theatre::afresh(Game& g) {
-    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
+    version_ = -1, borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
     g.fights.clear(), g.commands.clear(), g.focus = -1, asked_ = false;
 }
 void Theatre::begin(Game& g) {
     if (!war_) return;
     still(g);
+    if (g.start != which_ && g.world && !prepare(*g.world, g)) g.start = which_;
     war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
-    g.eve(war_->start), afresh(g), eve_ = true;                 // Mokra is laid on the table after this
+    g.eve(war_->start), afresh(g), eve_ = !war_->timeline.empty();       // Mokra is laid on the table after this, where the war begins with it
+    g.begins = war_->midnight() * 60;
 }
 void Theatre::save(Game& g, savefile::File& f) {
     if (!war_) return;
     still(g);
     const int now = g.seconds();
     f.parts.push_back({"theatre", war_->save()}), fights_->save(f);
+    if (!which_.empty()) f.parts.push_back({"start", {which_.begin(), which_.end()}});
     f.parts.push_back({"clock", {uint8_t(now), uint8_t(now >> 8), uint8_t(now >> 16), uint8_t(now >> 24)}});
     if (!eve_ && g.now()) if (const int id = g.tableKey() - Stand::kBattle; id > 0) f.parts.push_back({"table", {uint8_t(id), uint8_t(id >> 8), uint8_t(id >> 16), uint8_t(id >> 24)}});
     if (eve_ && g.now()) f.parts.push_back({"eve", {1}});       // Mokra stands ready, and the war has not begun
@@ -183,6 +196,12 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     const savefile::Part *p = f.find("theatre"), *clock = f.find("clock");
     if (!war_ || !p) return !war_;
     if (!clock || clock->bytes.size() != 4 || !g.world) return false;
+    {
+        const savefile::Part* of = f.find("start");
+        const std::string was = g.start;
+        g.start = of ? std::string(of->bytes.begin(), of->bytes.end()) : "";
+        if (g.start != which_ && !prepare(*g.world, g)) { g.start = was; return false; }
+    }
     auto fights = std::make_unique<battlefield::Fights>(*g.world, unfold_);
     if (!fights->load(f)) return false;
     still(g);
@@ -210,6 +229,7 @@ bool Theatre::hours(Game& g, int hour) {
     for (;;) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
+        if (g.hashes) printf("hash %d %016llx\n", c.hour, static_cast<unsigned long long>(fights_->hash(c)));
         c.step(), stage_.heard(c);
         if (c.hour <= c.start) continue;                        // war is declared in the first hour
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
@@ -306,6 +326,7 @@ void Theatre::obey(Game& g) {
     for (auto& k : std::exchange(g.commands, {})) {
         auto* f = fights_->find(k.key - Stand::kBattle);
         if (!f) continue;                                       // it is over
+        if (k.mine && std::none_of(f->members.begin(), f->members.end(), [&](auto& m) { return m.here && war_->units[size_t(m.unit)].nation == player_; })) continue;       // friends' own affair
         auto& b = *f->battle;
         if (!k.mine) {                                          // what he held goes back to its battalions, and they to their staffs
             std::vector<int> held;
@@ -336,159 +357,6 @@ void Theatre::list(Game& g) {
         g.fights.push_back(std::move(q));
     }
     std::stable_sort(g.fights.begin(), g.fights.end(), [](const Game::Fight& a, const Game::Fight& b) { return a.us.menNow + a.them.menNow > b.us.menNow + b.them.menNow; });
-}
-
-// ---- Whose land -----------------------------------------------------------------------------------------------
-// The map keeps owners by the kilometre, the war by 8 km. Conquered squares are drawn with soft edges, and never spill
-// over a border of the start that has not been crossed.
-void Theatre::owners(View& v) {
-    const Ground& g = *ground_;
-    const int side = int(v.world.ownerSide), k = kCell / 1000;
-    const int bx = int((g.x0 - map::kX0) / 1000), by = int((g.y0 - map::kY0) / 1000);
-    int x0 = g.w, y0 = g.h, x1 = -1, y1 = -1;
-    for (int c : g.landCells) if (war_->owner[size_t(c)] != drawn_[size_t(c)]) x0 = std::min(x0, g.x(c)), x1 = std::max(x1, g.x(c)), y0 = std::min(y0, g.y(c)), y1 = std::max(y1, g.y(c));
-    if (version_ == 0 || x1 < 0) {                              // the first time: Danzig, which the campaign counts as German
-        if (x1 < 0 && version_ > 0) return;
-        x0 = y0 = 1 << 20, x1 = y1 = -1;
-        for (int y = 0; y < g.h * k; ++y) for (int x = 0; x < g.w * k; ++x) {
-            uint8_t o = v.world.owner[size_t(y + by) * size_t(side) + size_t(x + bx)];
-            if (o && o != 255 && o < war_->nations.size() && war_->nations[o].name == "Danzig") x0 = std::min(x0, x / k), x1 = std::max(x1, x / k), y0 = std::min(y0, y / k), y1 = std::max(y1, y / k);
-        }
-        if (x1 < 0) return;
-    }
-    x0 = std::max(1, x0 - 1), y0 = std::max(1, y0 - 1), x1 = std::min(g.w - 2, x1 + 1), y1 = std::min(g.h - 2, y1 + 1);
-    drawn_ = war_->owner;
-    const int w = (x1 - x0 + 1) * k, h = (y1 - y0 + 1) * k;
-    std::vector<uint8_t> out(size_t(w) * size_t(h));
-    for (int j = 0; j < h; ++j) for (int i = 0; i < w; ++i) {
-        const int kx = x0 * k + i, ky = y0 * k + j;
-        uint8_t was = v.world.owner[size_t(ky + by) * size_t(side) + size_t(kx + bx)];
-        uint8_t& o = out[size_t(j) * size_t(w) + size_t(i)];
-        o = was;
-        if (!was || was == 255 || was >= war_->nations.size()) continue;
-        if (war_->nations[was].name == "Danzig") was = player_, o = was;
-        if (!war_->nations[was].foes && was != player_) continue;
-        // The four squares around this kilometre vote with their nearness.
-        float fx = (float(kx) + 0.5f) / float(k) - 0.5f, fy = (float(ky) + 0.5f) / float(k) - 0.5f;
-        int cx = int(std::floor(fx)), cy = int(std::floor(fy));
-        fx -= float(cx), fy -= float(cy);
-        uint8_t who[4]; float vote[4] = {};
-        int n = 0;
-        for (int q = 0; q < 4; ++q) {
-            int c = (cy + (q >> 1)) * g.w + cx + (q & 1);
-            float s = (q & 1 ? fx : 1 - fx) * (q >> 1 ? fy : 1 - fy);
-            if (!g.land[size_t(c)]) continue;
-            uint8_t a = war_->law[size_t(c)] == war_->owner[size_t(c)] ? was : war_->owner[size_t(c)];
-            if (war_->law[size_t(c)] != was && war_->law[size_t(c)] == war_->owner[size_t(c)]) s *= 0.2f;      // the land beyond the border says little
-            int f = 0;
-            while (f < n && who[f] != a) ++f;
-            if (f == n) who[n++] = a;
-            vote[f] += s;
-        }
-        int best = -1;
-        for (int f = 0; f < n; ++f) if (best < 0 || vote[f] > vote[best]) best = f;
-        if (best >= 0 && (who[best] == was || war_->enemies(was, who[best]) || war_->nations[was].fallen)) o = who[best];
-    }
-    v.terrain.own(uint32_t(x0 * k + bx), uint32_t(y0 * k + by), uint32_t(w), uint32_t(h), out.data());
-}
-
-// ---- The front -----------------------------------------------------------------------------------------------
-// Between hostile squares: a level line of "ours minus theirs", smoothed a little, then rounded.
-void Theatre::fronts() {
-    lines_.clear();
-    const Ground& g = *ground_;
-    const Campaign& c = *war_;
-    int x0 = g.w, y0 = g.h, x1 = 0, y1 = 0;
-    std::vector<int8_t> side(g.size(), 0);                      // 1 ours, -1 against us, 0 neither
-    for (int q : g.landCells) {
-        uint8_t o = c.owner[size_t(q)];
-        if (!c.war(o)) continue;
-        side[size_t(q)] = c.friends(player_, o) ? 1 : c.enemies(player_, o) ? -1 : 0;
-        // The Soviet Union's own front against Poland is on the map as well.
-        if (!side[size_t(q)]) side[size_t(q)] = 2;
-        x0 = std::min(x0, g.x(q)), x1 = std::max(x1, g.x(q)), y0 = std::min(y0, g.y(q)), y1 = std::max(y1, g.y(q));
-    }
-    auto at = [&](int x, int y) { return x < 0 || y < 0 || x >= g.w || y >= g.h ? int8_t(0) : side[size_t(y * g.w + x)]; };
-    for (int pass = 0; pass < 2; ++pass) {                      // 0: we against them; 1: the third party against them
-        const int8_t us = pass ? 2 : 1;
-        auto value = [&](int x, int y, bool& ok) {              // at a square's centre
-            int8_t s = at(x, y);
-            ok = s == us || s == -1;
-            if (!ok) return 0.0f;
-            float sum = 0, w = 0;
-            for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
-                int8_t t = at(x + i, y + j);
-                if (t != us && t != -1) continue;
-                float k = i || j ? (i && j ? 0.35f : 0.6f) : 2.6f;
-                sum += t == us ? k : -k, w += k;
-            }
-            return sum / w;
-        };
-        struct Piece { float ax, ay, bx, by; };
-        std::vector<Piece> pieces;
-        for (int y = y0 - 1; y <= y1; ++y) for (int x = x0 - 1; x <= x1; ++x) {
-            if (at(x, y) == at(x + 1, y) && at(x, y) == at(x, y + 1) && at(x, y) == at(x + 1, y + 1)) continue;
-            bool ok[4];
-            float f[4] = {value(x, y, ok[0]), value(x + 1, y, ok[1]), value(x + 1, y + 1, ok[2]), value(x, y + 1, ok[3])};
-            // On a coast or beside a neutral the missing corner takes its neighbours' mean, so that lines reach the shore.
-            int known = ok[0] + ok[1] + ok[2] + ok[3];
-            if (known < 2) continue;
-            for (int i = 0; i < 4; ++i) if (!ok[i]) { float s = 0; int n = 0; for (int d : {1, 3}) if (ok[(i + d) & 3]) s += f[(i + d) & 3], ++n; f[i] = n ? s / float(n) : 0.01f; }
-            static const float cx[4] = {0, 1, 1, 0}, cy[4] = {0, 0, 1, 1};
-            float hx[4], hy[4]; int n = 0; bool up[4];
-            for (int e = 0; e < 4; ++e) {
-                int a = e, b = (e + 1) & 3;
-                if ((f[a] > 0) == (f[b] > 0)) continue;
-                float t = f[a] / (f[a] - f[b]);
-                hx[n] = float(x) + cx[a] + (cx[b] - cx[a]) * t, hy[n] = float(y) + cy[a] + (cy[b] - cy[a]) * t, up[n] = f[a] > 0, ++n;
-            }
-            // Leaving through an edge from ours to theirs, going round the square, keeps our land on the right.
-            for (int i = 0; i + 1 < n; i += 2) {
-                int a = i, b = i + 1;
-                if (!up[a]) std::swap(a, b);
-                pieces.push_back({hx[a], hy[a], hx[b], hy[b]});
-            }
-        }
-        // Join them end to end.
-        auto key = [](float x, float y) { return int64_t(std::lround(x * 1024)) << 32 | uint32_t(std::lround(y * 1024)); };
-        std::unordered_map<int64_t, int> starts, ends;
-        for (size_t i = 0; i < pieces.size(); ++i) starts[key(pieces[i].ax, pieces[i].ay)] = int(i), ends[key(pieces[i].bx, pieces[i].by)] = int(i);
-        std::vector<uint8_t> used(pieces.size());
-        for (size_t i = 0; i < pieces.size(); ++i) {
-            if (used[i]) continue;
-            size_t first = i;
-            for (int guard = 0; guard < 20000; ++guard) {
-                auto it = ends.find(key(pieces[first].ax, pieces[first].ay));
-                if (it == ends.end() || used[size_t(it->second)] || size_t(it->second) == i) break;
-                first = size_t(it->second);
-            }
-            std::vector<std::pair<float, float>> p{{pieces[first].ax, pieces[first].ay}};
-            for (size_t k = first;;) {
-                used[k] = 1, p.push_back({pieces[k].bx, pieces[k].by});
-                auto it = starts.find(key(pieces[k].bx, pieces[k].by));
-                if (it == starts.end() || used[size_t(it->second)]) break;
-                k = size_t(it->second);
-            }
-            Line l;
-            l.third = pass;
-            l.ring = p.size() > 3 && std::hypot(p.front().first - p.back().first, p.front().second - p.back().second) < 0.01f;
-            float along = 0;                                    // scraps between two squares say nothing
-            for (size_t k = 0; k + 1 < p.size(); ++k) along += std::hypot(p[k + 1].first - p[k].first, p[k + 1].second - p[k].second);
-            if (along < (l.ring ? 4.5f : 2.5f)) continue;
-            for (int round = 0; round < 3; ++round) {           // cut the corners
-                std::vector<std::pair<float, float>> q;
-                if (!l.ring) q.push_back(p.front());
-                for (size_t k = 0; k + 1 < p.size(); ++k) {
-                    auto [ax, ay] = p[k]; auto [bx, by] = p[k + 1];
-                    q.push_back({ax * 0.75f + bx * 0.25f, ay * 0.75f + by * 0.25f}), q.push_back({ax * 0.25f + bx * 0.75f, ay * 0.25f + by * 0.75f});
-                }
-                q.push_back(l.ring ? q.front() : p.back());
-                p = std::move(q);
-            }
-            for (auto [x, y] : p) l.xy.push_back(float(g.x0 + (double(x) + 0.5) * kCell)), l.xy.push_back(float(g.y0 + (double(y) + 0.5) * kCell));
-            lines_.push_back(std::move(l));
-        }
-    }
 }
 
 // A band along points on the screen. `u` runs from 0 to 1 along it, `w` from -1 to 1 across.
@@ -780,6 +648,15 @@ void Theatre::counters(View& v, Game& g) {
             a.px += (a.sx - a.px) * 0.05f, a.py += (a.sy - a.py) * 0.05f;
             float ox = a.px - a.sx, oy = a.py - a.sy, l = std::hypot(ox, oy), most = 70 * S;
             if (l > most) a.px = a.sx + ox / l * most, a.py = a.sy + oy / l * most;
+            for (auto& t : g.names) if (t.great) {              // out of the way of a great town: its name stays where it is
+                const float w = a.piece.size * 0.74f, up = a.piece.size * 0.78f, down = a.piece.size * 0.56f;           // the strokes above it count too
+                const float left = a.px + w - t.x0, right = t.x1 - (a.px - w), above = a.py + down - t.y0, below = t.y1 - (a.py - up);
+                if (left <= 0 || right <= 0 || above <= 0 || below <= 0) continue;
+                const float to[4][2] = {{a.px, a.py - above}, {a.px, a.py + below}, {a.px - left, a.py}, {a.px + right, a.py}};
+                const auto* best = to[0];                       // to the side on which its true place lies
+                for (auto& q : to) if (std::hypot(q[0] - a.sx, q[1] - a.sy) < std::hypot(best[0] - a.sx, best[1] - a.sy)) best = q;
+                a.px = best[0], a.py = best[1];
+            }
         }
     }
     const float follow = std::min(1.0f, v.dt * 9);
@@ -872,7 +749,7 @@ void Theatre::overlay(View& v, Game& g) {
     }
     // The front. Thin from far away, and gone close up, where a line would claim more than anybody knows.
     const float a = ramp(12e3f, 40e3f, dist);
-    if (a > 0.01f) for (const Line& l : lines_) {
+    if (a > 0.01f) for (const Borders::Line& l : borders_.lines) {
         std::vector<std::pair<float, float>> p;
         auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(l.third ? 0xff24247au : kOurs, a), fade(kTheirs, a), 1); p.clear(); };
         for (size_t i = 0; i + 1 < l.xy.size(); i += 2) {

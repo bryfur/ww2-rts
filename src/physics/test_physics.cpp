@@ -24,7 +24,7 @@ void flights() {
     const auto t0 = std::chrono::steady_clock::now();
     flightOf(Arm::Rifle, 100);
     check(true, "the tables are worked out in, ms", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
-    // From memory of handbooks, with room: leFH 18 10,675 m; 75 mm wz. 1897 8,500 to 11,000; 8 cm GrW 34 2,400; s.S. ball about 4,700; KwK 37 6,200.
+    // As the articles named in flight.cpp have them, with room: leFH 18 10,675 m; 75 mm wz. 1897 8,500 to 11,000; 8 cm GrW 34 2,400; s.S. ball about 4,700; KwK 37 6,200.
     check(within(farthest(Arm::Gun105), 10100, 11200), "105 mm howitzer carries, m", farthest(Arm::Gun105));
     check(within(farthest(Arm::Gun75), 8500, 11000), "75 mm field gun, m", farthest(Arm::Gun75));
     check(within(farthest(Arm::Mortar), 2200, 2900), "81 mm mortar, m", farthest(Arm::Mortar));
@@ -231,7 +231,7 @@ void breaking() {
     bool same = a.all().size() == b.all().size();
     for (auto& o : a.all()) same &= at(b, o.x - ox, o.y - oy) == o.state;
     check(same, "the same, whenever the houses came to be known", double(b.all().size()));
-    auto things = load(tx, ty);
+    std::vector<map::Thing> things = load(tx, ty).things;
     a.wear(tx, ty, things);
     int gone = 0, holed = 0;
     for (auto& t : things) gone += t.scale == 0, holed += t.state == Holed;
@@ -270,7 +270,7 @@ void breaking() {
     check(!back.load(cut) && back.all().size() == a.all().size(), "    but not from a damaged file");
     Harm moved;
     moved.load(file);
-    for (int k = 0; k < 9; ++k) moved.step(500, [&](uint32_t x, uint32_t y) { auto v = load(x, y); for (auto& t : v) t.x = uint16_t(t.x + 200); return v; }, true);
+    for (int k = 0; k < 9; ++k) moved.step(500, [&](uint32_t x, uint32_t y) { std::vector<map::Thing> v = load(x, y).things; for (auto& t : v) t.x = uint16_t(t.x + 200); return v; }, true);
     int still = 0;
     for (auto& o : moved.all()) still += o.state != 0;
     check(still == 0, "    and what the map has no more is forgotten", still);
@@ -280,7 +280,31 @@ void breaking() {
     for (auto& o : f.all()) lit += o.lit > 0;
     f.step(60000, load, true);
     for (auto& o : f.all()) ash += (o.state & Burnt) != 0;
+    for (int k = 0; k < 40; ++k) f.step(60000 + 9000 * k, load, true);
+    lit = ash = 0;
+    for (auto& o : f.all()) lit += o.lit > 0, ash += (o.state & Burnt) != 0;
     check(lit > 2 && ash == lit, "a village that burns is burnt when it is out, houses", ash);
+    {   // A street of thatch, and a yard with three barns: how far it goes, and that nobody need watch.
+        auto village = [&](uint32_t x, uint32_t y) {
+            std::vector<map::Thing> v;
+            if (x == tx && y == ty) for (int i = 0; i < 40; ++i) put(v, map::Cottage, 60 + i * 16, 300, 64), put(v, map::Barn, 60 + i * 16, 330), put(v, map::Tenement, 60 + i * 16, 700);
+            return v;
+        };
+        auto burnt = [&](float wind, float rain, int steps, double row) {
+            Harm h;
+            h.air = [=](double, double, double) { return Harm::Air{wind, 0, rain, 0}; };
+            h.burn({100, ox + 100, oy + row, 20});
+            for (int k = 1; k <= steps; ++k) for (int q = 0; q < 2; ++q) h.step(100 + 86400.0 * k / steps, village, true);
+            std::vector<std::pair<double, double>> at;
+            for (auto& o : h.all()) if (o.lit > 0) at.push_back({o.x, o.lit});
+            std::sort(at.begin(), at.end());
+            return at;
+        };
+        const auto still = burnt(0, 0, 1, 315), storm = burnt(14, 0, 1, 315), wet = burnt(14, 3, 1, 315), town = burnt(6, 0, 1, 700);
+        printf("      houses burnt: calm %zu, storm %zu, storm with rain %zu; in a town of brick %zu\n", still.size(), storm.size(), wet.size(), town.size());
+        check(storm.size() > still.size() && wet.size() < storm.size() && still.size() < 30 && storm.size() >= 8, "fire goes with the wind and hates the rain", double(storm.size()));
+        check(storm == burnt(14, 0, 700, 315), "    the same whether anybody watched or not");
+    }
 }
 void record() {
     using namespace physics;

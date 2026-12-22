@@ -15,9 +15,10 @@ float chance(uint32_t h) { return float(h >> 8) * (1.0f / 16777216.0f); }
 uint32_t of(const Burst& b) { return b.id ? b.id : hashOf(uint32_t(int64_t(b.x * 16)), uint32_t(int64_t(b.y * 16)), uint32_t(int64_t(b.at * 16))); }
 bool plant(map::ThingKind k) { return map::kindInfo(k).plant; }
 bool tree(map::ThingKind k) { return plant(k) && k != map::Bush && k != map::Hedge && k != map::Thicket && k != map::Fern && k != map::Reed; }
-bool light(map::ThingKind k) { return k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
+bool stook(map::ThingKind k) { return k == map::Stook || k == map::Haycock || k == map::Hayrack; }
+bool slight(map::ThingKind k) { return stook(k) || k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
 // Straw, shingles and boards: how readily it burns. By kind alone: the towns are of brick, and tiles cannot be told from straw here.
-float tinder(map::ThingKind k) { return k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
+float tinder(map::ThingKind k) { return stook(k) || k == map::Fixture ? 0 : k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
 }  // namespace
 
 // Ours: that two or three shells of a field howitzer finish a cottage and a dozen a block of flats.
@@ -26,10 +27,12 @@ float strengthOf(map::ThingKind k) {
     case map::Fence: case map::Yard: case map::Rick: case map::Hedge: case map::Bush: case map::Thicket: case map::Fern: case map::Reed: return 0.15f;
     case map::Wall: case map::Well: case map::Cross: case map::Shed: return 0.5f;
     case map::Cottage: case map::Barn: case map::Stable: case map::PostMill: case map::SignalBox: return 2.5f;
-    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: return 5;
+    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: case map::Villa: return 5;
     case map::Tenement: case map::Station: case map::TownHall: case map::Synagogue: case map::WaterTower: return 12;
-    case map::Church: case map::EastChurch: case map::Factory: case map::Castle: case map::Monument: return 22;
-    case map::Bunker: return 400;
+    case map::Lotshort: case map::Corner: return 15;
+    case map::Church: case map::EastChurch: case map::Lot: case map::Factory: case map::Castle: case map::Monument: return 22;
+    case map::Bunker: case map::Fixture: return 400;
+    case map::Stook: case map::Haycock: case map::Hayrack: return 0.08f;          // blown about: nothing is left to draw
     default: return 1;                                          // trees: see harmOf
     }
 }
@@ -51,9 +54,9 @@ float harmOf(const Burst& b, const map::Thing& t, float x, float y) {
 
 uint64_t Harm::key(double x, double y) { return uint64_t(std::floor((y - map::kY0) / kSide)) << 32 | uint64_t(std::floor((x - map::kX0) / kSide)); }
 
-Harm::Block Harm::sorted(std::vector<map::Thing>&& things) {
+Harm::Block Harm::sorted(Land&& land) {
     Block b;
-    b.things = std::move(things);
+    b.things = std::move(land.things), b.water = std::move(land.water);
     auto cell = [](const map::Thing& t) { return size_t(t.y * kGrid >> 16) * kGrid + size_t(t.x * kGrid >> 16); };
     b.first.assign(size_t(kGrid) * kGrid + 1, 0), b.list.resize(b.things.size());
     for (auto& t : b.things) ++b.first[cell(t) + 1];
@@ -132,9 +135,9 @@ bool Harm::doBurst(const Burst& b, bool quiet) {
         }
         Broken& o = hold(h.x, h.y, h.t);
         o.sum = std::min(o.sum + int32_t(h.harm * 4096 + 0.5f), 1 << 24), o.borne = float(o.sum) / 4096;
-        if (o.borne >= 1) give(o, b.at, uint8_t(light(k) ? int(Flat) : Ruin | Holed), away, h.harm, quiet);
-        else if (o.borne >= 0.30f && !light(k)) give(o, b.at, Holed, away, h.harm, quiet);
-        if (!quiet && !light(k) && o.at != b.at && h.harm > 0.05f) falls_.push_back({size_t(&o - all_.data()), b.at}), o.fast = h.harm;      // tiles fly, no more
+        if (o.borne >= 1) give(o, b.at, uint8_t(slight(k) ? int(Flat) : Ruin | Holed), away, h.harm, quiet);
+        else if (o.borne >= 0.30f && !slight(k)) give(o, b.at, Holed, away, h.harm, quiet);
+        if (!quiet && !slight(k) && o.at != b.at && h.harm > 0.05f) falls_.push_back({size_t(&o - all_.data()), b.at}), o.fast = h.harm;      // tiles fly, no more
     }
     return true;
 }
@@ -146,7 +149,7 @@ bool Harm::doPress(const Press& p) {
     if (!near((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, float(l / 2) + 5, [&](const map::Thing& t, double x, double y) {
             const map::ThingKind k = map::kindOf(t);
             const float tall = map::kindInfo(k).tall * float(t.scale) / 128;
-            if (!light(k) && !(tree(k) && p.tonnes > 8 && tall < 7)) return;            // a tank pushes young trees over
+            if (!slight(k) && !(tree(k) && p.tonnes > 8 && tall < 7)) return;            // a tank pushes young trees over
             if (k == map::Wall && p.tonnes < 6) return;
             const double along = ((x - p.x0) * dx + (y - p.y0) * dy) / l;
             const map::Footprint f = map::footprint(k);
@@ -154,6 +157,39 @@ bool Harm::doPress(const Press& p) {
             if (along > -0.5 && along < l + 0.5 && std::fabs((y - p.y0) * dx - (x - p.x0) * dy) / l < double(p.half + across)) hits.push_back({x, y, t});
         })) return false;
     for (const Hit& h : hits) hold(h.x, h.y, h.t).pressed = true, give(hold(h.x, h.y, h.t), p.at + std::clamp(((h.x - p.x0) * dx + (h.y - p.y0) * dy) / l / l, 0.0, 1.0), Flat, float(std::atan2(dy, dx)), 0.3f, false);
+    return true;
+}
+// It burns from the earliest time at which anything sets it alight, whoever comes to know of it first.
+void Harm::light(Broken& b, double at) {
+    if (b.lit && b.lit <= at) return;
+    b.lit = at, b.out = at + 2400 + 3600 * double(chance(hashOf(hashOf(b.thing.x, b.thing.y, 5), 3)));
+    const auto i = uint32_t(&b - all_.data());
+    if (std::find(hot_.begin(), hot_.end(), i) == hot_.end()) hot_.push_back(i);
+}
+// Straw takes fire easily, brick and tile seldom; it falls off with the distance from wall to wall, goes with the wind and hates rain. The numbers are ours, set
+// so that a farmyard burns as a whole and a street of thatch in a strong wind for some houses on.
+bool Harm::spread(double now) {
+    size_t which = hot_.size();
+    for (size_t k = 0; k < hot_.size(); ++k) if (const Broken& b = all_[hot_[k]]; b.lit <= now && (which == hot_.size() || b.lit < all_[hot_[which]].lit)) which = k;
+    if (which == hot_.size()) return false;
+    const Broken from = all_[hot_[which]];
+    struct Next { double x, y; map::Thing t; double at; };
+    std::vector<Next> next;
+    const Air w = air ? air(from.lit, from.x, from.y) : Air{};
+    const float speed = std::sqrt(w.windX * w.windX + w.windY * w.windY), wet = 1 / (1 + 2 * std::max(w.rain, 0.0f)) * (w.snow > 5 ? 0.5f : 1.0f);
+    const map::Footprint f = map::footprint(map::kindOf(from.thing));
+    const float own = std::min(f.x, f.y) * 0.5f * float(from.thing.scale) / 128;
+    if (!near(from.x, from.y, 34, [&](const map::Thing& t, double x, double y) {
+            const map::ThingKind k = map::kindOf(t);
+            if (plant(k) || k == map::Fence || k == map::Yard || tinder(k) <= 0 || (x == from.x && y == from.y)) return;
+            const map::Footprint g = map::footprint(k);
+            const float dx = float(x - from.x), dy = float(y - from.y), d = std::max(std::sqrt(dx * dx + dy * dy), 0.1f), gap = std::max(0.0f, d - own - std::min(g.x, g.y) * 0.5f * float(t.scale) / 128);
+            const float with = std::clamp(std::exp(0.10f * (w.windX * dx + w.windY * dy) / d), 0.3f, 3.0f) * (1 + 0.02f * speed);
+            const uint32_t dice = hashOf(hashOf(from.thing.x, from.thing.y, 91), hashOf(t.x, t.y, 92));
+            if (chance(dice) < std::min(0.95f, 2.6f * tinder(k)) * std::exp(-gap / 7) * with * wet) next.push_back({x, y, t, from.lit + (300 + 1500 * double(chance(hashOf(dice, 1)))) / double(std::sqrt(with))});
+        })) return false;
+    hot_.erase(hot_.begin() + long(which));
+    for (const Next& n : next) light(hold(n.x, n.y, n.t), n.at);
     return true;
 }
 bool Harm::doFire(const Fire& f) {
@@ -165,15 +201,22 @@ bool Harm::doFire(const Fire& f) {
         if (chance(dice) > 0.15f + 1.8f * tinder(map::kindOf(h.t))) continue;               // some are spared
         Broken& o = hold(h.x, h.y, h.t);
         const double lit = f.at + 900 * double(chance(hashOf(dice, 1))) * double(chance(hashOf(dice, 2)));
-        if (!o.lit || lit < o.lit) o.lit = lit, o.out = lit + 2400 + 3600 * double(chance(hashOf(dice, 3)));
+        light(o, lit);
     }
     return true;
 }
 
+bool Harm::wet(double x, double y) {
+    const auto it = blocks_.find(key(x, y));
+    if (it == blocks_.end() || it->second.water.empty()) return false;
+    const double u = (x - map::kX0) / kSide, v = (y - map::kY0) / kSide;
+    const int i = std::min(map::kCells - 1, int((u - std::floor(u)) * map::kCells)), j = std::min(map::kCells - 1, int((v - std::floor(v)) * map::kCells));
+    return it->second.water[size_t(j) * size_t(map::kCells) + size_t(i)];
+}
 bool Harm::gap(double x, double y, float& gap) {
     return near(x, y, 26, [&](const map::Thing& t, double tx, double ty) {
         const map::ThingKind k = map::kindOf(t);
-        if (plant(k) || light(k)) return;
+        if (plant(k) || slight(k) || k == map::Fixture) return;
         const map::Footprint f = map::footprint(k);
         const float s = float(t.scale) / 128, a = float(t.turn) * (6.2831853f / 256), c = std::cos(a), n = std::sin(a), dx = float(x - tx), dy = float(y - ty);
         const float u = std::max(std::fabs(dx * c + dy * n) - f.x * 0.5f * s, 0.0f), v = std::max(std::fabs(dy * c - dx * n) - f.y * 0.5f * s, 0.0f);
@@ -185,7 +228,7 @@ void Harm::clear() {
     if (busy_.valid()) busy_.wait(), busy_ = {};
     std::lock_guard l(mutex_);
     for (auto& [k, v] : where_) if (!v.empty()) changed_.push_back(k);
-    bursts_.clear(), past_.clear(), presses_.clear(), fires_.clear(), all_.clear(), where_.clear(), falls_.clear(), wanted_.clear();
+    bursts_.clear(), hot_.clear(), past_.clear(), presses_.clear(), fires_.clear(), all_.clear(), where_.clear(), falls_.clear(), wanted_.clear();
 }
 void Harm::burst(const Burst& b) { if (b.kilos > 0) bursts_.push_back(b); }
 void Harm::press(const Press& p) { presses_.push_back(p); }
@@ -268,6 +311,7 @@ void Harm::step(double now, const Load& load, bool wait, double budget) {
         busy_ = std::async(std::launch::async, [load, k = coming_] { return sorted(load(uint32_t(k), uint32_t(k >> 32))); });
         if (!wait) break;
     }
+    while (spread(now)) {}
     if (unsure_) {                                              // a few at a time, or every tile of the war would be read at once
         unsure_ = false;
         size_t asked = 0;
@@ -282,7 +326,7 @@ void Harm::step(double now, const Load& load, bool wait, double budget) {
         }
     }
     // Whatever burns out falls in: timber and straw to ash, walls of stone stand empty.
-    for (Broken& b : all_) if (b.out > 0 && now >= b.out && !(b.state & Burnt)) give(b, b.out, light(map::kindOf(b.thing)) ? Flat | Burnt : Ruin | Holed | Burnt, b.turn, 0.2f, b.out < now - 60);
+    for (Broken& b : all_) if (b.out > 0 && now >= b.out && !(b.state & Burnt)) give(b, b.out, slight(map::kindOf(b.thing)) ? Flat | Burnt : Ruin | Holed | Burnt, b.turn, 0.2f, b.out < now - 60);
     while (!falls_.empty() && (falls_.front().at < now - 90 || falls_.size() > 4000)) falls_.pop_front();
 }
 

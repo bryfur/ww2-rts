@@ -100,6 +100,7 @@ lorry	Germany	GermanTruck GermanTruck GermanTruck GermanTruck SixWheeler	1939-01
 lorry	Germany	GermanTruck_1936		1937-07-12
 lorry	Germany	GermanTruck_1936 GermanTruck	1937-07-12	1939-01-01
 # Tractors: as for the lorries.
+light gun tractor	France	P17
 gun tractor	Germany	HalfTrack SdKfz10 SdKfz7	1939-01-01	
 gun tractor	Germany	HalfTrack_1936 SdKfz7_1936		1937-07-12
 gun tractor	Germany	HalfTrack_1936 SdKfz7_1936 HalfTrack SdKfz10 SdKfz7	1937-07-12	1939-01-01
@@ -162,8 +163,9 @@ BA-20	*	Ba20
 Char B1	*	B1bis
 Somua	*	S35
 Hotchkiss H35	*	H35
+Hotchkiss H 35	*	H35
 Hotchkiss H	*	H39 H35
-Renault R35	*	R35
+Renault R	*	R35
 Renault FT	*	FT
 FCM	*	FCM36
 AMC 35	*	AMC35
@@ -191,8 +193,11 @@ lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
-light gun tractor	France	P17
 supply carrier	France	UE
+motorcycle	France	ReneGillet
+motorcycle	United Kingdom	NortonBig4
+staff car	France	Traction
+staff car	United Kingdom	Snipe
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
 motorcycle	Germany	Motorcycle MotorcycleSolo
@@ -229,6 +234,8 @@ flat wagon	*	Flatcar
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
 horse wagon	Poland	WagonPolish
+staff officer	Germany	GermanStaffOfficer
+staff officer	Poland	PolishStaffOfficer
 officer	Germany	GermanOfficer
 leader	Germany	GermanLeader GermanNco
 leader	Poland	PolishLeader
@@ -241,21 +248,6 @@ foxhole	*	Foxhole_1
 gun nest	*	Nest_1
 gun pit	*	GunPit_1
 # People of the invaded country on the roads: src/units/cast.cpp, onFoot().
-fleeing man	Poland	PolishFarmMan PolishTownMan
-fleeing man	Soviet Union	EasternFarmMan
-fleeing man	Germany	GermanFarmMan GermanTownMan
-fleeing man	*	FrenchFarmMan FrenchTownMan
-fleeing woman	Poland	PolishFarmWoman PolishTownWoman
-fleeing woman	Soviet Union	EasternFarmWoman
-fleeing woman	Germany	GermanFarmWoman GermanTownWoman
-fleeing woman	*	FrenchFarmWoman FrenchTownWoman
-fleeing old man	*	PolishOldMan
-fleeing old woman	*	PolishOldWoman
-fleeing boy	Germany	GermanBoy
-fleeing boy	*	PolishBoy
-fleeing girl	Germany	GermanGirl
-fleeing girl	*	PolishGirl
-# The same in the cold, November to March.
 winter fleeing man	Poland	PolishFarmManWinter PolishTownManWinter
 winter fleeing man	Soviet Union	EasternFarmManWinter
 winter fleeing man	Germany	GermanFarmManWinter GermanTownManWinter
@@ -270,6 +262,20 @@ winter fleeing boy	Germany	GermanBoyWinter
 winter fleeing boy	*	PolishBoyWinter
 winter fleeing girl	Germany	GermanGirlWinter
 winter fleeing girl	*	PolishGirlWinter
+fleeing man	Poland	PolishFarmMan PolishTownMan
+fleeing man	Soviet Union	EasternFarmMan
+fleeing man	Germany	GermanFarmMan GermanTownMan
+fleeing man	*	FrenchFarmMan FrenchTownMan
+fleeing woman	Poland	PolishFarmWoman PolishTownWoman
+fleeing woman	Soviet Union	EasternFarmWoman
+fleeing woman	Germany	GermanFarmWoman GermanTownWoman
+fleeing woman	*	FrenchFarmWoman FrenchTownWoman
+fleeing old man	*	PolishOldMan
+fleeing old woman	*	PolishOldWoman
+fleeing boy	Germany	GermanBoy
+fleeing boy	*	PolishBoy
+fleeing girl	Germany	GermanGirl
+fleeing girl	*	PolishGirl
 cart of a family	*	PeasantCart.2 PeasantCart
 75 mm mountain	Slovakia	Mountain75Slovak
 100 mm howitzer	Slovakia	Howitzer100Slovak
@@ -290,9 +296,89 @@ cart of a family	*	PeasantCart.2 PeasantCart
 120 mm howitzer	*	Howitzer120
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
-# Aircraft, as data/oob/air_units.tsv names them
-Ju 87	*	Ju87
-He 111	*	He111
+37 mm anti-aircraft	Germany	Flak37
+# Dress: soldiers of an army, a trade or a year for which src/units/cast.cpp, dressUp(), has no figure of its own.
+# The old German helmet: the new one was accepted on 25 June 1935 and more than a million were made in two years (Wikipedia, "Stahlhelm"); collectors see the old one
+# in many pictures of 1939 and 1940 (germanhelmetvault.com/heer). No order to hand it in was found: the dates and the shares (all, one in three, one in thirteen) are ours.
+wounded man	Germany	GermanWounded
+driver in uniform	Germany	GermanDriver
+bare engineer	Germany	GermanEngineerBare
+armed engineer	Germany	GermanEngineer
+signaller	Germany	GermanSignaller GermanWireless
+medic	Germany	GermanMedic
+wounded man	Poland	PolishWounded
+driver in uniform	Poland	PolishDriver
+bare engineer	Poland	PolishEngineerBare
+armed engineer	Poland	PolishEngineer
+signaller	Poland	PolishSignaller PolishWireless
+medic	Poland	PolishMedic
+wounded man	Soviet Union	SovietWounded
+driver in uniform	Soviet Union	SovietDriver
+bare engineer	Soviet Union	SovietEngineerBare
+armed engineer	Soviet Union	SovietEngineer
+signaller	Soviet Union	SovietSignaller SovietWireless
+medic	Soviet Union	SovietMedic
+wounded man	France	FrenchWounded
+driver in uniform	France	FrenchDriver
+bare engineer	France	FrenchEngineerBare
+armed engineer	France	FrenchEngineer
+signaller	France	FrenchSignaller FrenchWireless
+medic	France	FrenchMedic
+wounded man	United Kingdom	BritishWounded
+driver in uniform	United Kingdom	BritishDriver
+bare engineer	United Kingdom	BritishEngineerBare
+armed engineer	United Kingdom	BritishEngineer
+signaller	United Kingdom	BritishSignaller BritishWireless
+medic	United Kingdom	BritishMedic
+winter rifleman	Germany	GermanWinter
+winter rifleman	Poland	PolishWinter
+winter rifleman	Soviet Union	SovietWinter
+winter rifleman	Austria	AustrianWinter
+winter rifleman	Czechoslovakia	CzechWinter
+rifleman	Germany	GermanEarlyRifle		1937-07-01
+rifleman	Germany	GermanEarlyRifle GermanRifle GermanRifle	1937-07-01	1938-10-01
+rifleman	Germany	GermanRifle GermanRifle GermanRifle GermanEarlyRifle.2	1938-10-01	1941-01-01
+rifleman	Germany	GermanRifle	1941-01-01	
+rifleman	Austria	AustrianRifle
+rifleman	Czechoslovakia	CzechRifle
+rifleman	France	FrenchRifle
+rifleman	United Kingdom	BritishRifle
+rifleman	Slovakia	SlovakRifle
+rifleman	Spain	NationalRifle
+light gunner	Germany	GermanEarlyLmg		1937-07-01
+light gunner	Germany	GermanEarlyLmg GermanLmg GermanLmg	1937-07-01	1938-10-01
+light gunner	Germany	GermanLmg GermanLmg GermanLmg GermanEarlyLmg	1938-10-01	1941-01-01
+light gunner	Germany	GermanLmg	1941-01-01	
+light gunner	Austria	AustrianLmg
+light gunner	Czechoslovakia	CzechLmg
+light gunner	France	FrenchLmg
+light gunner	United Kingdom	BritishLmg
+light gunner	Slovakia	SlovakLmg
+light gunner	Spain	NationalLmg
+unarmed soldier	Germany	GermanEarlyBare		1937-07-01
+unarmed soldier	Germany	GermanEarlyBare GermanBare GermanBare	1937-07-01	1938-10-01
+unarmed soldier	Germany	GermanBare GermanBare GermanBare GermanEarlyBare	1938-10-01	1941-01-01
+unarmed soldier	Germany	GermanBare	1941-01-01	
+unarmed soldier	Austria	AustrianBare
+unarmed soldier	Czechoslovakia	CzechBare
+unarmed soldier	France	FrenchBare
+unarmed soldier	United Kingdom	BritishBare
+unarmed soldier	Slovakia	SlovakBare
+unarmed soldier	Spain	NationalBare
+officer	Austria	AustrianOfficer
+officer	Czechoslovakia	CzechOfficer
+officer	France	FrenchOfficer
+officer	United Kingdom	BritishOfficer
+officer	Slovakia	SlovakOfficer
+officer	Spain	NationalOfficer
+officer	Poland	PolishOfficer
+officer	Soviet Union	SovietOfficer
+leader	France	FrenchLeader
+man at rest	France	FrenchRest
+leader	United Kingdom	BritishLeader
+man at rest	United Kingdom	BritishRest
+leader	Slovakia	SlovakLeader
+man at rest	Slovakia	SlovakRest
 # Those who work behind the front: src/units/cast.cpp, atWork().
 groundman	Poland	PolishGroundman
 groundman	France	FrenchGroundman
@@ -314,93 +400,89 @@ railwayman	*	GermanRailwayman
 # another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
 PZL.23	*	P23
 PZL.37	*	P37
+PZL P.7	*	P7
 PZL P.	*	P11
 RWD-14	*	Rwd14
-Lublin R	*	Rwd14
+Lublin R	*	LublinR13
 Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
-Ju 88	*	He111
+Ju 87	*	Ju87
+He 111	*	He111
+Ju 88	*	Ju88
+Ju 52 bomber	*	Ju52Bomber
 Ju 52	*	Ju52
 He 45	*	Hs126
-He 46	*	Hs126
-He46	*	Hs126
+He 46	*	He46
+He46	*	He46
 Do 17	*	Do17
 Bf 109	*	Bf109
 Bf 110	*	Bf110
 Hs 123	*	Hs123
 Hs 126	*	Hs126
 Fi 156	*	Fi156
-Ju 52 bomber	*	Ju52Bomber
 He 51	*	He51
-P.11	*	P11
-I-16	*	I16
-I-15bis	*	I15bis
-I-15	*	I15
-SB	*	SB
-R-5	*	R5
-TB-3	*	TB3
-Morane-Saulnier 406	*	MS406
-Potez 63	*	Potez63
-Bloch 15	*	Bloch152
-Curtiss H-75	*	H75
-LeO 45	*	LeO451
-Hurricane	*	Hurricane
-Spitfire	*	Spitfire
-Blenheim IV	*	Blenheim
-Blenheim	*	Blenheim1
-Battle I	*	Battle
-Wellington	*	Wellington
-Whitley	*	Whitley
-Lysander	*	Lysander
-Gladiator	*	Gladiator
+CR.32	*	CR32
 Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
-CR.32	*	CR32
-Bloch 210	*	Bloch210
-Bloch 131	*	Bloch131
-Mureaux 11	*	Mureaux115
-DB-3	*	DB3
-Lublin R.XIII	*	LublinR13
-Breguet 27	*	Breguet27
-Hampden	*	Hampden
-Amiot 143	*	Amiot143
-P.7a	*	P7
-Anson	*	Anson
-Ar 68	*	He51
+Ar 68	*	Ar68
 I-15bis and	*	I15bis R5
 SB and I-15	*	SB SB I15bis
 SB and R-5	*	SB SB R5
 I-16	*	I16 I16 I15bis
-DI-6	*	I15
-DB-3	*	SB
+I-15bis	*	I15bis
+I-15	*	I15
+DI-6	*	DI6
+DB-3	*	DB3
+TB-3	*	TB3
 R-10	*	R5
+R-5	*	R5
+SB	*	SB
 Morane	*	MS406
 Curtiss	*	H75
-Dewoitine	*	MS406
-Nieuport 62	*	MS406
-Mureaux	*	Lysander
-Breguet 27	*	R5
+Bloch 15	*	Bloch152
+Dewoitine	*	D510 MS406
+Nieuport 62	*	NiD62
+Potez 63	*	Potez63
+Mureaux	*	Mureaux115
+Breguet 27	*	Breguet27
+Potez 25 & 39	*	Potez39
 Potez 25	*	R5
-Potez 39	*	Lysander
-Potez 540	*	LeO451
-Amiot 143	*	LeO451
-Bloch 131	*	LeO451
+Potez 39	*	Potez39
+Potez 540	*	Potez540
+Amiot 143	*	Amiot143
+Bloch 131	*	Bloch131
+Bloch 210	*	Bloch210
 Bloch 2	*	LeO451
-Farman 22	*	LeO451
+Farman 22	*	Farman222
+LeO 45	*	LeO451
 LeO 25	*	LeO451
-Anson I and Battle	*	Battle Battle Blenheim1
-Anson I and Hampden	*	Blenheim Blenheim Blenheim1
-Anson I and Wellington	*	Wellington Wellington Blenheim1
-Anson I and Whitley	*	Whitley Whitley Blenheim1
+Anson I and Battle	*	Battle Battle Anson
+Anson I and Hampden	*	Hampden Hampden Anson
+Anson I and Wellington	*	Wellington Wellington Anson
+Anson I and Whitley	*	Whitley Whitley Anson
 Heyford	*	Whitley
 Harrow	*	Wellington
 Hind and Spitfire	*	Spitfire
 Gladiator II and	*	Gladiator Hurricane
 Battle I and Gaunt	*	Battle Gladiator
+Hurricane	*	Hurricane
+Spitfire	*	Spitfire
+Blenheim IV	*	Blenheim
 Blenheim I	*	Blenheim1
 Battle	*	Battle
-Hampden	*	Blenheim
-Hudson	*	Blenheim
-Anson	*	Blenheim1
-Hector	*	Gladiator
-Hind	*	Gladiator
+Wellington	*	Wellington
+Whitley	*	Whitley
+Hampden	*	Hampden
+Hudson	*	Hudson
+Anson	*	Anson
+Lysander	*	Lysander
+Gladiator	*	Gladiator
+Sunderland	*	Sunderland
+He 115	*	He115
+Do 18	*	Do18
+He 59	*	He59
+He 60	*	He60
+London	*	London
+Stranraer	*	London
+Hector	*	Hind
+Hind	*	Hind
 Vildebeest	*	Gladiator

@@ -4,6 +4,12 @@
 #include <cstring>
 
 namespace sound {
+Troop::Role roleOf(const char* s) {
+    static const struct { const char* name; Troop::Role role; } all[] = {{"", Troop::Fighting}, {"medical", Troop::Medical}, {"wounded", Troop::Wounded}, {"prisoners", Troop::Captives}, {"guards", Troop::Guards},
+        {"refugees", Troop::People}, {"airfield", Troop::Airfield}, {"hospital", Troop::Hospital}, {"dump", Troop::Dump}, {"railhead", Troop::Railhead}, {"staff", Troop::Staff}};
+    for (auto& a : all) if (!std::strcmp(a.name, s)) return a.role;
+    return Troop::Supply;
+}
 void muster(const sim::Battle& before, const sim::Battle& now, float between, sim::Side player, int key, std::vector<Troop>& out) {
     using namespace sim;
     out.assign(now.companies.size(), {});

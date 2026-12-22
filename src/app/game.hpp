@@ -82,6 +82,22 @@ struct Transport {
     enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
+// A ship to be seen near the camera, in this frame. src/navy/layer/fleet.cpp fills Game::vessels out of Campaign::sea and draws them.
+struct Vessel {
+    int key = -1;                                               // navy::Navy::ships; -1: a merchant ship, one of many, which has neither past nor fate
+    std::string name;
+    int model = -1;                                             // in View::models; -1: the file of models has none for it
+    float length = 100;                                         // metres
+    uint8_t nation = 0;
+    double x = 0, y = 0;                                        // map metres, her middle
+    float heading = 0, speed = 0;                               // radians from east; metres a second
+    float size = 1;                                             // drawn so much larger than life
+    float sunk = 0, list = 0;                                   // 0 afloat, 1 on the bottom; how far she leans to port, radians
+    float harm = 0;                                             // 0 whole, 1 a wreck
+    float fire = 0;                                             // how much of her burns
+    bool moored = false;
+};
+
 // Something that only stands there, or moves by itself without being anybody's company: a parked aircraft or one that takes off, tents, crates.
 struct Thing {
     uint64_t id = 0;                                            // the same as long as it is the same thing
@@ -144,6 +160,7 @@ public:
     struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
+    bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
     struct Target { std::string name; float x, y; };
@@ -153,11 +170,13 @@ public:
     // Whole games: saves.cpp
     std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
     map::World* world = nullptr;
+    const map::Weather* weather = nullptr;                      // of the whole war; its hours count from 1 January 1936
     struct Saved { std::string path, line; int64_t minutes, written; };
     std::string folder() const;
     std::vector<Saved> saved() const;                           // the newest first
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
+    std::string start;                                          // which one: an id of data/starts.tsv; empty: the first
     void newWar();                                              // back to the eve of it
     void eve(int startHour) { begins = startHour / 24 * 1440, clock((startHour * 60 + 45) * 60); }      // of a war that begins at this hour of the calendar
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
@@ -215,6 +234,10 @@ public:
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
+    std::vector<Vessel> vessels;                                // near the camera, and only those the player's side knows of
+    int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
+    struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
+    std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
     std::vector<Thing> things;                                  // within some kilometres of the camera; filled anew every frame by the campaign layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
@@ -228,7 +251,7 @@ public:
     static constexpr int kStaffKey = 1 << 20;
     struct Counter { int key; std::vector<int> units; float x0, y0, x1, y1; };
     std::vector<Counter> counters;
-    struct Box { float x0, y0, x1, y1; };
+    struct Box { float x0, y0, x1, y1; bool great = false; };  // great: a town above half a million, which no counter may cover
     std::vector<Box> names;                                     // where the map has written the names of its towns in this picture
     std::vector<int> formations;                                // selected, by key
     int pointed = -1;                                           // key of the counter under the pointer
@@ -239,13 +262,13 @@ public:
     // counted from `from`; both ends in seconds of the calendar. A new `until` is a new beat; within a beat the
     // muzzles may move once more, when somebody comes near enough to see them, but no shot comes or goes.
     // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
-    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; };       // troops: one for each company
+    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; std::vector<sound::Fire> fires; };       // troops: one for each company; fires: vehicles
     std::vector<Heard> heard;
     // Fires and clouds of dust that belong to houses and trees: src/physics says where, the units layer draws them with the rest of its smoke.
     struct Ember { double x, y; float up, size, strong, age; uint32_t id; enum Kind : uint8_t { House, Dust, Burst } kind; };      // map metres; metres over the ground and across; 0 to 1; seconds on the screen
     std::vector<Ember> embers;
     // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
-    struct Track { double at, x0, y0, x1, y1; float half, tonnes; };        // seconds of the calendar; map metres
+    struct Track { double at, x0, y0, x1, y1; float half, tonnes, apart = 0.8f; bool chains = false, road = false; };        // seconds of the calendar; map metres; apart: from the middle to a wheel or chain
     std::vector<Track> tracks;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
@@ -284,10 +307,12 @@ public:
 std::unique_ptr<Layer> makeCover();                             // src/render/cover.cpp: grass, stubble, clods, stones close up
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makePhysics();                           // src/physics/layer/: before units, which draws its smoke
+std::unique_ptr<Layer> makePall();                              // src/physics/layer/pall.cpp: the smoke of burning towns from far off
 std::unique_ptr<Layer> makeUnits();                             // src/units/
 std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/
 std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
+std::unique_ptr<Layer> makeFleet();                             // src/navy/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others
 
 }  // namespace app

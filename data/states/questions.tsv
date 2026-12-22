@@ -1,0 +1,28 @@
+# What one power can want of another. Every power can also simply be attacked: that is the question "on:POWER", which needs no row here; whoever has a stake or has given its word answers.
+# form    march: troops walk in, and one sees who resists. demand: talks with a day set, and force after it
+# days    demand: from the first word to the day set. Ours, near history's: the Czech crisis from the Sudeten party's last terms to 1 October 1938; Danzig from the spring to the end of the harvest of 1939
+# signs   1: an agreement over it bears the signatures of the powers that sat at the table, and breaking it is felt (shifts.tsv, broken:)
+# gives   areas of the map (data/map/areas.tsv) that change hands, by name, separated by ;
+# want    points towards force when the day has come
+# limited 1: a war over it ends when the claimant holds what he asked for. 2: he has what he wanted then, but nobody makes peace
+# zones   days in which it is handed over by agreement, near history's; 0: at once
+id	claimant	target	form	days	signs	limited	zones	gives	want	title	reason
+rhineland	DE		march	0	0	0	0	Demilitarised Rhineland	20	Soldiers in the demilitarised zone	Nobody lives there who could resist: France and the others of Locarno judge it
+austria	DE	AT	march	0	0	0	0	Austria	25	The union of Austria with Germany	
+sudetenland	DE	CZ	demand	75	1	0	10	Sudetenland	30	The border lands of Czechoslovakia	
+teschen	PL	CZ	demand	4	0	0	10	Teschen beyond the Olza	20	Teschen beyond the Olza	An ultimatum of a day in 1938
+southslovakia	HU	CZ	demand	32	1	0	6	Southern Slovakia;Engerau and Theben	10	The south of Slovakia	Settled by the award of Vienna, 2 November 1938
+prague	DE	CZ	march	0	0	0	0	Bohemia and Moravia	25	The rest of the Czech lands	Bohemia and Moravia under German rule, Slovakia made a state of its own under German protection
+ruthenia	HU	CZ	march	0	0	0	0	Carpathian Ruthenia	15	Carpathian Ruthenia	
+memel	DE	LT	demand	4	0	0	1	Memel	20	The Memel land	
+danzig	DE	PL	demand	130	1	0	0	Danzig	32	Danzig and a road through the Corridor	
+albania	IT	AL	march	0	0	0	0		20	Albania	Under the Italian crown; on the map it stays itself
+polandeast	SU	PL	march	0	0	2	0	Eastern Poland;Wilno, the eastern part;Wilno and its surroundings;Wilno, the northern corner	30	The Polish lands beyond the Curzon line	
+estonia	SU	EE	demand	6	0	0	0		25	Bases in Estonia	
+latvia	SU	LV	demand	6	0	0	0		25	Bases in Latvia	
+lithuania	SU	LT	demand	6	0	0	0		25	Bases in Lithuania, against Wilno	
+karelia	SU	FI	demand	48	0	1	0	Karelia and the land ceded in 1940	25	The border before Leningrad	
+baltics	SU	EE	march	0	0	0	0	Estonia	30	Estonia, Latvia and Lithuania	The other two go with it
+bessarabia	SU	RO	demand	3	0	0	4	Bessarabia and northern Bukovina	25	Bessarabia and northern Bukovina	
+transylvania	HU	RO	demand	55	0	0	14	Northern Transylvania	15	Transylvania	Settled by the second award of Vienna, 30 August 1940
+dobruja	BG	RO	demand	30	0	0	10	Southern Dobruja	10	The southern Dobruja	

@@ -19,6 +19,7 @@
 #include "relics.hpp"
 #include "roads.cpp"
 #include "verdict.cpp"
+#include "works.cpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -157,7 +158,7 @@ int main() {
         }
     };
     // Prisoners walk off, guards and mended vehicles come back; nobody is in two places, nobody jumps.
-    size_t shells = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
+    size_t shells = 0, thrown = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
     int crews = 0, crewsDead = 0;
     std::vector<std::pair<int, float>> coming;
     int captured = 0;
@@ -270,10 +271,13 @@ int main() {
                 if (f == 0) continue;                           // taken prisoner
                 auto o = std::find_if(one.fallen.rbegin(), one.fallen.rend(), [&](auto& q) { return q.company == int(i) && q.item == k && q.model == u.cast->items[size_t(k)].model; });
                 if (o == one.fallen.rend()) { fail(c.name + " loses something that does not fall"); continue; }
+                thrown += o->px != 0 || o->py != 0;
+                if (std::hypot(o->px, o->py) > 2.5f) fail(c.name + ": somebody is thrown too far");
                 for (float size : {1.0f, 1.4f, 3.0f}) {
                     float x, y, h, p, q;
                     bool go;
                     one.at(int(i), size_t(k), f, size, x, y, h, go), one.lies(*o, size, p, q);
+                    p -= o->px, q -= o->py;                    // whom a burst throws goes from there
                     if (std::hypot(x - p, y - q) > 0.1f) fail(c.name + ": a loss jumps " + std::to_string(std::hypot(x - p, y - q)) + " m when it falls");
                 }
             }
@@ -345,6 +349,30 @@ int main() {
         if (run != 1 || lying() != before - 1) fail(c.name + " comes back with " + std::to_string(run) + " vehicles, " + std::to_string(before - lying()) + " fewer on the field");
         if (std::hypot(f.tracks[i].s[1].x, f.tracks[i].s[1].y) < 100) fail(c.name + " comes back from the corner of the map");
         break;
+    }
+    {   // Whoever has dug for days stands in his trench; it runs from man to man without a jump, and the wire lies beyond a grenade's throw.
+        size_t men = 0, off = 0, jumps = 0, near = 0, wires = 0;
+        for (int type = 0; type < sim::typeCount(); ++type) for (const int dug : {600, 700, 880, 1000}) {
+            const units::Cast& c = units::castOf(type, sim::Side::Germany);
+            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, 1234, {});
+            if (dug < units::kLinked && !w.empty()) fail("a trench after an hour");
+            if (dug < units::kLinked) continue;
+            const float cd = std::cos(0.7f), sd = std::sin(0.7f);
+            std::vector<units::Spot> stand;
+            for (const units::Item& it : c.items) if (it.trench) {
+                const float u = it.at[units::Line].y, a = it.front + units::bayAt(u, 1234, dug), x = 500 + cd * a - sd * u, y = 700 + sd * a + cd * u;
+                float best = 1e9f;
+                for (auto& d : w.ditches) for (size_t k = 1; k < d.at.size(); ++k) {
+                    const float dx = d.at[k].x - d.at[k - 1].x, dy = d.at[k].y - d.at[k - 1].y, s = std::clamp(((x - d.at[k - 1].x) * dx + (y - d.at[k - 1].y) * dy) / (dx * dx + dy * dy), 0.0f, 1.0f);
+                    best = std::min(best, std::hypot(d.at[k - 1].x + dx * s - x, d.at[k - 1].y + dy * s - y));
+                }
+                ++men, off += best > 0.3f, stand.push_back({x, y});
+            }
+            for (auto& d : w.ditches) for (size_t k = 1; k < d.at.size(); ++k) jumps += std::hypot(d.at[k].x - d.at[k - 1].x, d.at[k].y - d.at[k - 1].y) > 2.2f;
+            for (auto& l : w.wire) for (auto& p : l) { ++wires; for (auto& q : stand) near += std::hypot(p.x - q.x, p.y - q.y) < 30; }
+        }
+        printf("in the trenches: %zu men, %zu of them beside it; %zu jumps; %zu posts of wire, %zu too near\n", men, off, jumps, wires, near);
+        if (!men || !wires || off || jumps || near) fail("trenches and wire do not fit the men");
     }
     {   // A broken company gives itself up to the riflemen beside it; its guards must be the riflemen's own.
         sim::Battle was;
@@ -716,6 +744,19 @@ int main() {
             auto men = [](const units::Item& it) { return units::man(it.model); };
             if (!carts.service || !staff.service || count(carts, carries) != 31 || count(staff, carries) != 26 || count(carts, men) != 120 || count(staff, men) != 90 || carts.travel != units::Travel::Foot || staff.travel != units::Travel::Truck) fail("a supply column or a staff is dressed wrong");
             if (count(carts, [](auto& it) { return it.role == units::Item::Fighting; }) + count(staff, [](auto& it) { return it.role == units::Item::Fighting; })) fail("lorries fight");
+            if (count(staff, [](auto& it) { return it.ride == 0; }) != 26) fail("a staff's cars have no drivers");
+            // Coats on the road in winter; in a hospital's yard only those who nurse are not hurt.
+            units::Kit on = units::kitOf("refugees", sim::Branch::Rifle, units::Polish, 60, "", "horse wagon:4");
+            on.service = "refugees", on.country = "Poland", on.day = units::dayOf("1939-12-01");
+            auto named = [&](const units::Cast& c, const char* part) { return count(c, [&](auto& it) { return men(it) && units::lookName(it.look).find(part) != std::string::npos; }); };
+            const int warm = named(units::make(on, 1), "Winter");
+            on.winter = true;
+            const units::Cast cold = units::make(on, 1);
+            if (warm || named(cold, "Winter") != count(cold, men)) fail("people on the road in December: " + std::to_string(named(cold, "Winter")) + " of " + std::to_string(count(cold, men)) + " in winter dress, in summer " + std::to_string(warm));
+            units::Kit yard = units::kitOf("hospital", sim::Branch::Rifle, units::German, 40, "", "");
+            yard.service = "hospital", yard.country = "Germany", yard.day = on.day;
+            const units::Cast hurt = units::make(yard, 1);
+            if (named(hurt, "Wounded") + named(hurt, "Nurse") + named(hurt, "Medic") != count(hurt, men)) fail("soldiers in full gear among a hospital's wounded");
         }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;
@@ -876,7 +917,7 @@ int main() {
         film([](double t) { return std::pair{std::exp(1.5 * (1 + std::sin(t * 0.9))), 700.0}; }, false);
     }
     printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them, %zu were not fired because everybody ran\n", planned, smoke, raids, captured, homewards, bailed, tied, fired, held);
-    printf("%d men lost, %zu on the field, %zu fallen in all; %zu shells of the record seen to fall; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), shells, worst, who.c_str());
+    printf("%d men lost, %zu on the field, %zu fallen in all; %zu shells of the record seen to fall, %zu men thrown by them; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), shells, thrown, worst, who.c_str());
     for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
     if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);
     else puts("units passed");

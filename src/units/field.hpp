@@ -2,6 +2,8 @@
 // what burns, where shells came down. It listens to the battle and never changes it.
 #pragma once
 #include "cast.hpp"
+#include <array>
+#include "works.hpp"
 #include "land.hpp"
 #include "physics/drive.hpp"
 #include "roads.hpp"
@@ -72,6 +74,8 @@ struct Body {
     float a0 = 0, a1 = 0, l0 = 0, l1 = 0, hx = 0, hy = 0;
     // When it moves within the beat, if that is ours to say: all the time, by bounds, or once to its new place.
     enum Timing : uint8_t { Whole, Bounds, Settle } timing = Whole;
+    uint8_t wave = 0;                           // in bounds: with whom he goes, group after group
+    bool crawls = false;                        // a metre or so, flat on the ground
     float need = 1, lot = 0;                    // the share of the beat it takes at its natural speed; its luck
     // Vehicles: how fast they came into this beat (metres a second), and the shares of dt they take to set off and to stop.
     float came = 0, up = 0, down = 0;
@@ -102,6 +106,9 @@ struct Left {
 struct Track {
     const Cast* cast = nullptr;
     Stance s[3];                                // the one before that, before, now
+    Works works;                                // Field::worksOf(), for worksFor; worksTurn counts how often it was anew
+    std::array<float, 5> worksFor{};
+    uint32_t worksTurn = 0;
     std::vector<Spot> trail;                    // where it has been, newest last
     enum : uint8_t { Here, Gone, Going, Away }; // Going: in this beat; Away: with a Party
     std::vector<uint8_t> out;                   // items
@@ -165,9 +172,11 @@ struct Fallen {
     uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
     uint32_t who = 0;
     bool settled = false;                       // its place has been looked at for trees and water
+    float px = 0, py = 0;                       // a burst has thrown him so far, metres: where he lies, less where he stood
     float z = 0, nx = 0, ny = 0;
     int placed = -100;
 };
+constexpr float kThrown = 0.7f;                 // seconds on screen that it takes
 constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell smoke hangs
 // A shot of src/sound's list, tied to who is seen to fire it. The muzzle is at (s.x + ox * size, s.y + oy * size), `up * size`
 // above the ground; what it strikes at (s.tx, s.ty).
@@ -175,6 +184,7 @@ struct Round {
     sound::Shot s;
     float ox = 0, oy = 0, up = 1, aim = 0, lift = 0;      // lift: of the barrel above level
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
+    bool unseen = false;                        // its gun is on somebody's shoulder at that moment, but where it falls is counted: no flash
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
 
@@ -188,6 +198,7 @@ public:
     std::vector<const Cast*> dress;
     bool heir = false;                          // `fallen` come from whoever drew this ground before: beginning anew leaves them
     bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
+    std::string lands[2] = {"Germany", "Poland"};              // whose aircraft come for either side, as the map calls them
     void beat(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
     std::vector<Body>& bodies(Track& t, uint32_t seed);
@@ -201,6 +212,9 @@ public:
     static void at(const Track& t, size_t item, float f, float size, float& x, float& y, float& heading, bool& moving);
     void at(int company, size_t item, float f, float size, float& x, float& y, float& h, bool& moving) const { at(tracks[size_t(company)], item, f, size, x, y, h, moving); }
     // From now on somebody may see this company, or nobody can. A column is put on its road before he looks.
+    // Metres from the nearest trunk or wall, 1 at most and where nothing is known; below 0 in a house and in water.
+    float roomAt(float x, float y) const;
+    const Works& worksOf(Track& t);             // the trenches and the wire of a company, as it stands at the end of this beat
     void attend(const sim::Battle& before, const sim::Battle& now, int company, bool near);
     void place(const sim::Battle& now, int company);            // ties a company's newest shots to its figures; bodies of both sides are worked out
     static Spot middle(const Track& t, float f);                // of a company as drawn

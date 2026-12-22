@@ -25,9 +25,11 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `battlefield.hpp` | A sector as a company battle on the real ground, and its result carried back |
 | `deploy.hpp`, `deploy.cpp`, `chart.cpp` | Where every company of every division is at any minute |
 | `posts.cpp` | What each division did hour by hour, as far back as deploy needs it |
+| `layer/borders.cpp` | Whose land is whose on the map, and the front line, by a thread |
 | `layer/stage.cpp` | The divisions near the camera, company by company, for the units layer |
 | `fights.hpp` | The war fought by companies: all battles at once |
 | `rear.hpp`, `rear.cpp`, `layer/behind.cpp` | Life behind the front: who is on the roads there |
+| `patrols.cpp` | What a front costs where nobody attacks |
 | `camp.hpp`, `camp.cpp` | What stands there: airfields, railheads, hospitals, headquarters |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
@@ -50,6 +52,19 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 
 In the game: F6 supply, F7 everything (not only what Germany knows), left click a counter, right click sends it,
 Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle.
+
+
+## A start in peace
+
+`data/starts.tsv` has a second line, 1 January 1936; `--start 1936-01-01`, or the leaf of January on the front page. What differs there:
+
+- The land belongs to whom `World::ownersOn` says for that day; borders, tints and names of the map follow `Campaign::law` from then on (`Theatre::lands`).
+- Nobody is at war (its timeline is empty), so every army is in its garrisons with the men of `strength_pct`, as `standDown()` would leave it, and is called up by its government.
+- Governments decide, by `src/states`; the economy is the one of peace, and asks them for the causes of its plan. Divisions it raises come with their own name, garrison and parents; at mobilisation the reserve divisions follow after the days of their wave.
+- `types=` names two files, for the divisions of 1936 and those raised later.
+- `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same.
+
+Not yet: cavalry whose regiments became light divisions stays beside them; a partial call-up takes no men from the works; the player has no paper for what his own government does without force (the Rhineland, Austria), it happens on its day.
 
 ## For the interface
 
@@ -147,6 +162,12 @@ of its army or, for two days, its capital. Then Polish staffs near a neutral bor
 **Determinism.** Chance comes from (seed, hour, who, purpose). State is integers. The test compares hashes on one and six threads,
 and a war saved and loaded at a dozen hours with one that was not.
 
+### A quiet front
+
+Where enemies lie next to each other and nobody attacks, `patrols.cpp` takes a few men by day: 0.02 of a thousand an hour before works of concrete, a tenth of that elsewhere, three
+times as many on the first day in a square of the enemy's zone. The first number is fitted to the Saar in September and October 1939 (about 2,000 French, 666 Germans with the missing); the others are ours. By
+18 October the French lose 1,400 to 1,960 and the Germans in the west 310 to 430 in three wars. It tires nobody and opens no battle.
+
 ## Agreement with the company battle
 
 The theatre's rules and the battle's share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division
@@ -203,10 +224,13 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
   if there is one next to theirs; **heavy batteries** that no division has at the moment near the staff that has them.
 - `Game::things` carries what only stands there and the aircraft, for `src/units/things.cpp`; the men are companies of the same stand as the traffic.
 - **Garrisons:** a fortress sector or a frontier guard is on one square for the war, but lies along its whole line (`data/map/forts.tsv`; the French great works by name from
-  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. A battle
-  near such a garrison counts only the companies within 14 km of its square.
+  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. Who holds which piece says
+  `data/oob/sectors_1939-09.tsv`; without it, whoever is nearest. A battle before such a garrison takes in the companies whose works lie on its ground, the others stay in theirs: `out/test_garrison` sets two
+  divisions before each of five of them.
 
 Where to look: `out/test_rear --find airfields Germany`, `--find camps`, `--find prisoners`; what it costs: `out/ww2 --bench --no-battle --advance 6075`, with `WW2_SLOW=1` for the parts of each slow frame.
+
+An airfield's strip lies where no house or wood is in the way, within the square the war gives the group.
 
 Not there yet: the crowds do not slow the armies down, who in truth stood in the same jams; people do not go back when their country has laid down its arms; by rail nobody flees.
 

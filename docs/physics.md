@@ -34,14 +34,43 @@ number alone. The picture's shells go exactly there (`units::Field::mark`), thei
 | 4 | Going: engine power and ground pressure against slope, mud, snow | none; a table by vehicle |
 | 5 | Fires that drive men out | heat in the smokes that are there already |
 
-State on 22 December 2026: A1, A2 and A3 are in the game, the record of shelled ground, and of A4 the craters; A5 and A6 are not begun. B4 is written and tested (`going.*`) and waits for combat.
+State on 22 December 2026: A1 to A3 are in the game, and the record of shelled ground; of A4 craters, trenches (`src/units`) and ruts, with water in them; of A5 fire that goes from house
+to house by wind and rain; of A6 that a man who falls to a shell stood near it and is thrown down. Smoke does not run downhill yet. Of B3 the first step is in: `sim::Mover`, `Ground::loads`, all of which carry all. B4 is written and tested (`going.*`) and waits for combat.
 How it is built: `flight` (paths, tosses), `ride` and `drive` (standing, springs, hooks, ways), `harm` (what breaks), `mark` (where the shells of the record fell), `earth` (the sheets of dug ground), `layer/` (the only part that draws),
 `src/units/rides.*` (what it needs of a model) and `src/units/verdict.cpp` (which shot hit which machine). To look at it:
 `--view Pz2/circle=9/drive=3,GermanTruck/circle=11/tow=Pak36`; `WW2_SHELL=LON:LAT:RADIUS:SHELLS:KILOGRAMS` shells a place once somebody looks closely; `WW2_WHOLE=1`
 leaves everything whole; in scripts `look kill` goes where the next machine is about to be hit. What vehicles pressed flat is saved with the war, by its place on the map; what
 another map no longer has there is forgotten.
 
-Known gaps: men, houses and roads do not know of ruins yet (a ruin is still a house to walk round, a felled tree still a trunk at its foot); fires do not spread by themselves; bridges do not fall to shells.
+Known gaps: men, houses and roads do not know of ruins yet (a ruin is still a house to walk round, a felled tree still a trunk at its foot); what vehicles press flat and the ruts they leave depend on somebody watching; bridges do not fall to shells.
+
+### B3 on paper: bridges by load (a proposal, nothing of it is built)
+
+What there is: `map::Bridge::tonnes` and `state` for every bridge (usual classes of the time by type, not records of the bridge); in the battle a cell is a `Crossing`
+or not, and `Ground::path` knows men and vehicles. The map's road bridges over water, 6 m and longer, in squares of 24 km:
+
+| | Bridges | 10 t and less | 11 to 24 t | more |
+|---|---|---|---|---|
+| Mokra | 37 | 26 | 4 | 7 |
+| The Bzura | 73 | 50 | 7 | 16 |
+| Sedan | 122 | 15 | 88 | 19 |
+
+So it matters most in the east, where two bridges in three are of timber and a Panzer III or IV (some 16 to 20 t) is too heavy for them.
+
+1. Three kinds of movers instead of two: men (and horses), light vehicles up to 10 t (lorries, armoured cars, tankettes, Panzer I and II, guns behind horses), heavy ones
+   above. A company goes by its heaviest vehicle that still runs. The weights belong into `data/oob/vehicles.tsv` as a column with its source.
+2. The ground gets one byte for each way (`Ground::ways()`), how much it carries: nothing, men only, light, all. Cells stay as they are. It is filled from
+   `World::bridges` where the ground is cut (`chart.cpp`); fords and level crossings carry all.
+3. `path()`, `regions()` and `search()` take the kind of mover instead of `vehicle`; the memory of ways has it in its key. Cost: one more pair of region maps for a ground, and
+   their time in `prepare()`, to be measured; nothing in a battle's minute.
+4. States change in a battle: engineers prepare and blow (`Prepared`, `Blown`), bombs and shells damage. The record of shelled ground can say when a bridge was hit, but a hit has to be
+   decided by the battle with a draw of its own. After a change `prepare()` runs again for that ground, a few times a day.
+5. A bridge is mended or a military one laid (16 t) by engineers, in hours to be agreed. Without 5 a broken bridge stops armour for good, so 4 and 5 come together.
+6. Too heavy a vehicle on a bridge: it is not let on. Breaking through is not worth a rule.
+7. Bridges belong to the map, not to one battle: state and saving through `World::setBridge` and `bridgeStates()`, written when the hour is booked, as the record of shelled ground is.
+
+What it must not do: the marks of Mokra have to stay in their bounds with 1 to 3 alone, and staffs have to plan with the same ways, or whole battalions will set out for a bridge they
+cannot use. Order: 1 to 3 as one step with everything carrying all (same results as today, to the hash), then the real loads, then 4 and 5.
 
 Order: B4, B2, B3, B1, B5, each only when combat has agreed, with its cost for a battle and what it does to the marks of Mokra.
 

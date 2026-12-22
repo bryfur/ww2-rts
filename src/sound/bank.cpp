@@ -18,7 +18,10 @@ const char* names[] = {
     "paper", "pencil", "stamp", "telephone", "typewriter",
     "rain_grass", "rain_leaves", "rain_roof", "rain_canvas", "mud", "snow",
     "rush", "roof", "wall", "tree", "fence", "splinters", "tiles", "blaze", "rubble",
-    "cheer", "song"};
+    "feet", "people", "cow", "kitchen", "crates", "shunt", "aero",
+    "ship_gun", "ship_gun_far", "column", "ship", "hull", "harbour", "foghorn", "groan", "gull",
+    "city", "tram", "turret", "telegram", "slide",
+    "murmur", "cheer", "song"};
 static_assert(sizeof names / sizeof *names == kSounds);
 
 // Muzzle blasts. A full-power rifle peaks near 0.5-1 kHz and is over in a third of a second; bigger guns go lower and longer.
@@ -809,23 +812,289 @@ Buf song(Rng& r, int which) {
     filter(b, High, 110, 0.707f, true);
     return b;
 }
+// Some twenty people talking low, each to his neighbour: tired, now and then a word, never a cry.
+Buf murmur(Rng& r) {
+    Buf b(samples(16), 0);
+    for (int m = 0; m < 18; ++m) {
+        const bool woman = m % 3 == 0;
+        Throat t = somebody(r, 0.10f);
+        if (woman) t.size *= 1.15f;
+        const float f = woman ? r.in(165, 225) : r.in(90, 140), g = 0.2f + 0.8f * std::pow(r.u(), 2.0f);
+        for (float at = r.in(0, 6); at < 15;) {
+            std::vector<Say> line;
+            float end = at, h = f * r.in(1.0f, 1.15f);
+            for (int k = 0, n = int(r.in(3, 11)); k < n; ++k, h *= r.in(0.94f, 1.02f)) {
+                const float len = r.in(0.09f, 0.24f);
+                line.push_back({len, h, h * r.in(0.93f, 1.05f), int(r.u() * 4.99f), int(r.u() * 4.99f), r.in(0.4f, 1), 0, 0.22f}), end += len;
+            }
+            voice(b, at, line, t, g, r, true), at = end + r.in(1.5f, 7);
+        }
+    }
+    filter(b, High, 90, 0.707f, true), filter(b, Low, 2600, 0.707f, true);
+    return b;
+}
+
+// ---- Behind the front -----------------------------------------------------------------------------------------
+Buf feet(Rng& r) {                                              // a hundred men who no longer lift them
+    const float s = 9;
+    Buf b(samples(s), 0);
+    for (int m = 0; m < 46; ++m) {
+        const int steps = int(r.in(1.35f, 1.6f) * s);
+        const float off = r.u(), g = r.in(0.3f, 1.0f);
+        for (int k = 0; k < steps; ++k) {
+            const float t = std::fmod((float(k) + off + r.in(-0.07f, 0.07f) + 1) / float(steps), 1.0f) * s;
+            puff(b, t, r.in(0.10f, 0.22f), r.in(600, 2100), 0.6f, 0.10f * g, r, true, 0.4f);
+            if (r.u() < 0.6f) ring(b, t, r.in(80, 120), 0.010f, 0.09f * g, r, true);
+        }
+    }
+    return b;
+}
+Buf people(Rng& r) {                                            // shoes, a handcart, a pram whose wheel wants oil, a bucket on a hook
+    const float s = 11;
+    Buf b(samples(s), 0);
+    for (int m = 0; m < 20; ++m) {
+        const int steps = int(r.in(1.5f, 1.95f) * s);
+        const float off = r.u(), g = r.in(0.3f, 1.0f);
+        for (int k = 0; k < steps; ++k) puff(b, std::fmod((float(k) + off + r.in(-0.05f, 0.05f) + 1) / float(steps), 1.0f) * s, r.in(0.05f, 0.11f), r.in(900, 2600), 0.7f, 0.11f * g, r, true, 0.25f);
+    }
+    for (int w = 0; w < 2; ++w) {
+        const int turns = 9 + 4 * w;
+        const float f = r.in(1500, 2300), off = r.u();
+        for (int k = 0; k < turns; ++k) tone(b, {(float(k) + off) / float(turns) * s, 0.16f, f, f * r.in(1.05f, 1.12f), 0.035f, 3, 0.35f, 24, 0.01f, 0.05f, 0.1f}, r, true);
+    }
+    Buf roll = hiss(r, b.size(), 160, 1300, true);
+    toLevel(roll, 0.03f), times(roll, sway(r, roll.size(), 40, 0.5f)), add(b, 0, roll, 1);
+    for (int k = 0; k < 22; ++k) ring(b, r.in(0, s), r.in(700, 2600), r.in(0.01f, 0.05f), 0.05f, r, true);
+    return b;
+}
+Buf cow(Rng& r) {
+    Buf b(samples(2.6f), 0);
+    const float f = r.in(105, 135), len = r.in(1.3f, 1.9f);
+    tone(b, {0.02f, 0.35f, f * 0.8f, f, 0.35f, 18, 0.88f, 0, 0, 0.10f, 0, 0.5f}, r), tone(b, {0.30f, len, f, f * 0.86f, 0.6f, 18, 0.90f, 5, 0.006f, 0.12f, 0.22f, 0.6f}, r);
+    Buf c = b;
+    filter(b, Band, 330, 0.8f), filter(c, Band, 950, 1.1f);
+    for (size_t i = 0; i < b.size(); ++i) b[i] += 0.6f * c[i];
+    return b;
+}
+Buf kitchen(Rng& r) {                                           // the stove draws, soup boils, a lid, a ladle, mess tins in a queue
+    const float s = 13;
+    Buf b = hiss(r, samples(s), 70, 500, true);
+    toLevel(b, 0.05f), times(b, sway(r, b.size(), 30, 0.4f));
+    for (int k = 0; k < 90; ++k) { const float g = r.u(); puff(b, r.in(0, s), 0.006f, r.in(1400, 4600), 0.9f, 0.03f + 0.2f * g * g * g, r, true, 0.02f); }
+    for (int k = 0; k < 140; ++k) { const float f = r.in(180, 460); tone(b, {r.in(0, s), 0.05f, f, f * 1.4f, r.in(0.01f, 0.06f)}, r, true); }
+    for (int k = 0; k < 6; ++k) { const float t = r.in(0, s); for (float f : {620.0f, 1010.0f, 1730.0f, 2600.0f}) ring(b, t, f * r.in(0.95f, 1.05f), 0.09f, 0.10f, r, true); }
+    for (int k = 0; k < 24; ++k) ring(b, r.in(0, s), r.in(1500, 3800), r.in(0.015f, 0.05f), 0.09f, r, true);
+    return b;
+}
+Buf crates(Rng& r) {                                            // passed from hand to hand and stacked
+    const float s = 15;
+    Buf b(samples(s), 0);
+    for (float t = r.in(0.2f, 1); t < s - 0.6f; t += r.in(0.9f, 2.4f)) {
+        const float g = r.in(0.4f, 1), low = r.in(95, 150);
+        ring(b, t, low, 0.030f, 0.6f * g, r, true), ring(b, t, low * 2.6f, 0.018f, 0.35f * g, r, true), puff(b, t, 0.05f, r.in(500, 1100), 0.7f, 0.30f * g, r, true, 0.03f);
+        if (r.u() < 0.5f) puff(b, std::max(0.0f, t - 0.15f), 0.25f, r.in(700, 1500), 0.7f, 0.07f, r, true, 0.4f);       // pushed into place
+        if (r.u() < 0.3f) ring(b, t + 0.1f, r.in(1200, 2400), 0.03f, 0.15f, r, true);
+    }
+    for (int k = 0; k < 40; ++k) puff(b, r.in(0, s), 0.08f, r.in(600, 1400), 0.7f, 0.05f, r, true, 0.3f);
+    return b;
+}
+// The engine pushes, and wagon after wagon takes it up: buffers striking away down the train.
+Buf shunt(Rng& r) {
+    Buf b(samples(4.6f), 0);
+    float t = 0.02f, gap = r.in(0.15f, 0.22f), g = 1;
+    for (int k = 0, n = int(r.in(9, 16)); k < n && t < 3.6f; ++k, t += gap * r.in(0.85f, 1.15f), g *= 0.88f, gap *= 0.99f) {
+        ring(b, t, r.in(72, 100), 0.05f, 0.6f * g, r), puff(b, t, 0.05f, r.in(900, 1700), 0.6f, 0.45f * g, r, false, 0.02f);
+        for (int q = 0; q < 4; ++q) ring(b, t, r.in(380, 2300), r.in(0.02f, 0.08f), 0.22f * g, r);
+    }
+    tone(b, {t, 0.7f, r.in(420, 560), r.in(330, 420), 0.05f, 6, 0.7f, 17, 0.03f, 0.15f}, r);                  // brakes
+    return b;
+}
+Buf aero(Rng& r) {                                              // one engine, twelve cylinders, close by; and its airscrew, which is the louder of the two
+    Buf b = engine({13, 12, r.in(1850, 2050), 120, 0.9f, 0.16f, 0, 0, 0.12f}, r), p = engine({13, 3, r.in(2400, 2560), 85, 1.0f, 0.10f, 0, 0, 0.12f}, r), w = hiss(r, b.size(), 180, 2200, true);
+    toLevel(w, 0.10f), times(w, sway(r, w.size(), 43, 0.25f));
+    for (size_t i = 0; i < b.size(); ++i) b[i] = 0.6f * b[i] + p[i] + w[i];
+    return b;
+}
+
+// ---- The sea --------------------------------------------------------------------------------------------------
+// Two or three barrels of 28 cm, a few hundredths of a second apart so that the shells do not disturb each other. No trees
+// and no walls: what comes back is little, but the long low part carries.
+constexpr Blast k280mm{8.0f, 5.5f, 1.0f, {0.75f, 0.70f, 0.52f, 0.38f, 0.28f, 0.19f, 0.11f, 0.055f}, {0.70f, 0.58f, 0.42f, 0.28f, 0.18f, 0.11f, 0.07f, 0.04f}, 0.12f};
+Buf shipGun(Rng& r) {
+    Buf b(samples(5.7f), 0);
+    float t = 0;
+    for (int k = 0, n = r.u() < 0.5f ? 2 : 3; k < n; ++k, t += r.in(0.02f, 0.07f)) add(b, samples(t), blast(k280mm, r), r.in(0.8f, 1));
+    toPeak(b, 1), drive(b, 2.2f), fade(b, 0, 1.2f);
+    return b;
+}
+Buf shipGunFar(Rng& r) {
+    Buf b(samples(9), 0);
+    float t = 0;
+    for (int k = 0, n = r.u() < 0.5f ? 2 : 3; k < n; ++k, t += r.in(0.03f, 0.09f)) add(b, samples(t), distant(r.in(9, 12), r.in(260, 380), 3.4f, 8.5f, 0.16f, r), r.in(0.7f, 1));
+    fade(b, 0, 2);
+    return b;
+}
+// A shell bursts under water: a thud through the sea, the column goes up with a roar, stands, and comes down as heavy rain.
+Buf column(Rng& r) {
+    const float s = 6.5f, up = r.in(0.5f, 0.75f), down = up + r.in(1.0f, 1.6f);
+    Buf b(samples(s), 0), a = hiss(r, b.size(), 130, 2400), c = hiss(r, b.size(), 420, 7500), low = hiss(r, b.size(), 28, 170);
+    toLevel(a, 0.30f), toLevel(c, 0.24f), toLevel(low, 0.5f);
+    for (size_t i = 0; i < b.size(); ++i) {
+        const float t = float(i) / kRate, x = (t - down) / 0.7f;
+        b[i] = low[i] * std::min(1.0f, t / 0.01f) * std::exp(-t / 0.22f) + a[i] * std::min(1.0f, t / 0.12f) * std::exp(-std::max(0.0f, t - up * 0.4f) / 0.45f) + c[i] * (x < 0 ? std::exp(-x * x) : std::exp(-(t - down) / 1.3f));
+    }
+    ring(b, 0.005f, 41, 0.11f, 1.0f, r), ring(b, 0.005f, 67, 0.07f, 0.6f, r);
+    for (int k = 0; k < 160; ++k) { const float t = down - 0.3f + r.wait(1.2f); if (t < s - 0.1f) puff(b, t, r.in(0.01f, 0.04f), r.in(500, 3200), 0.8f, 0.22f * std::exp(-(t - down) / 1.5f), r); }
+    fade(b, 0, 0.8f);
+    return b;
+}
+Buf ship(Rng& r) {                                              // turbines and fans behind steel, the screws beating slowly
+    const float s = 12;
+    Buf b = hiss(r, samples(s), 45, 620, true), hum(b.size(), 0);
+    toLevel(b, 0.22f);
+    auto steady = [&](float hz, float g) { const float cycles = std::round(hz * s), ph = r.u() * kTau; for (size_t i = 0; i < hum.size(); ++i) hum[i] += g * std::sin(float(6.283185307 * std::fmod(double(cycles) * double(i) / double(hum.size()), 1.0)) + ph); };
+    for (int k = 1; k <= 7; ++k) steady(118 * float(k), 1 / float(k + 1));
+    steady(1460, 0.06f);                                        // the gears
+    toLevel(hum, 0.10f), add(b, 0, hum, 1);
+    for (size_t i = 0; i < b.size(); ++i) b[i] *= 1 + 0.28f * std::sin(kTau * std::round(3.9f * s) * float(i) / float(b.size()));
+    return b;
+}
+Buf hull(Rng& r) {                                              // the sea along her side: a rush at the bow, slaps under the flare
+    const float s = 16;
+    Buf b = hiss(r, samples(s), 260, 4200, true), low = hiss(r, b.size(), 60, 420, true);
+    toLevel(b, 0.16f), times(b, sway(r, b.size(), 6, 0.45f)), toLevel(low, 0.16f), times(low, sway(r, low.size(), 5, 0.6f)), add(b, 0, low, 1);
+    for (int k = 0; k < 7; ++k) {
+        const float t = (float(k) + r.in(0.1f, 0.9f)) / 7 * s, g = r.in(0.4f, 1);
+        ring(b, t, r.in(48, 85), 0.06f, 0.7f * g, r, true), puff(b, t, 0.45f, r.in(260, 520), 0.6f, 0.5f * g, r, true, 0.08f), puff(b, t + 0.15f, 1.3f, r.in(1500, 3000), 0.5f, 0.28f * g, r, true, 0.2f);
+    }
+    return b;
+}
+Buf harbour(Rng& r) {                                           // riveting far off, a winch, a chain, a hammer on a hull; water between quay and side
+    const float s = 27;
+    Buf b(samples(s), 0);
+    for (int run = 0; run < 3; ++run) { float t = r.in(0, s); for (int k = 0, n = int(r.in(14, 30)); k < n; ++k, t += r.in(0.052f, 0.060f)) puff(b, t, 0.02f, r.in(1700, 2300), 1.4f, 0.13f, r, true, 0.02f), ring(b, t, 1240, 0.02f, 0.07f, r, true); }
+    { float t = r.in(0, s); for (int k = 0; k < 70; ++k, t += 0.071f * r.in(0.95f, 1.05f)) ring(b, t, r.in(260, 330), 0.012f, 0.16f, r, true), puff(b, t, 0.02f, r.in(700, 1200), 0.8f, 0.10f, r, true, 0.05f); }
+    { const float t = r.in(0, s); for (int k = 0; k < 60; ++k) ring(b, t + r.in(0, 2.6f), r.in(900, 3400), r.in(0.01f, 0.03f), r.in(0.03f, 0.13f), r, true); }
+    for (int k = 0; k < 7; ++k) { const float t = r.in(0, s), g = r.in(0.4f, 1); for (float f : {410.0f, 690.0f, 1130.0f, 1890.0f}) ring(b, t, f * r.in(0.96f, 1.04f), 0.16f, 0.16f * g, r, true); }
+    Buf w = hiss(r, b.size(), 200, 1500, true);
+    toLevel(w, 0.035f), times(w, sway(r, w.size(), 14, 0.8f)), add(b, 0, w, 1);
+    return b;
+}
+Buf foghorn(Rng& r) {
+    Buf b(samples(6), 0);
+    const float f = r.in(112, 150);
+    tone(b, {0.05f, 4.6f, f, f * 0.99f, 0.5f, 14, 0.80f, 0, 0, 0.02f, 0.01f, 0.25f}, r), tone(b, {0.05f, 4.6f, f * 1.26f, f * 1.25f, 0.3f, 10, 0.75f, 0, 0, 0.02f, 0.01f, 0.2f}, r);
+    fade(b, 0.15f, 0.8f);
+    return b;
+}
+Buf groan(Rng& r) {                                             // plates and frames giving way, and air driven out of her
+    Buf b(samples(6), 0);
+    for (int k = 0; k < 3; ++k) { const float f = r.in(62, 130); tone(b, {r.in(0, 2.6f), r.in(1.2f, 2.8f), f, f * r.in(0.55f, 0.85f), 0.4f, 16, 0.86f, r.in(9, 16), 0.05f, 0.35f, 0.1f, 0.5f}, r); }
+    filter(b, Band, 260, 0.5f), toLevel(b, 0.3f);
+    Buf a = hiss(r, b.size(), 300, 3000);
+    toLevel(a, 0.12f), fade(a, 1.5f, 2.5f), add(b, 0, a, 1);
+    for (int k = 0; k < 6; ++k) ring(b, r.in(0.2f, 4), r.in(90, 240), 0.12f, r.in(0.3f, 0.8f), r);
+    fade(b, 0.3f, 1.2f);
+    return b;
+}
+Buf gull(Rng& r) {
+    Buf b(samples(3.4f), 0);
+    const float f = r.in(1050, 1350);
+    float t = 0.02f;
+    for (int k = 0, n = int(r.in(2, 8)); k < n && t < 2.9f; ++k) { const float d = k ? r.in(0.16f, 0.24f) : r.in(0.3f, 0.5f); tone(b, {t, d, f * 1.15f, f * 0.82f, 0.5f, 7, 0.72f, 0, 0, 0.08f, 0.25f, 0.5f}, r), t += d + r.in(0.05f, 0.12f); }
+    filter(b, High, 700);
+    return b;
+}
+
+// ---- A town, and the rest -------------------------------------------------------------------------------------
+Buf city(Rng& r) {                                              // from over the roofs: wheels on stone everywhere, trams, somebody beating a carpet
+    const float s = 29;
+    Buf b = hiss(r, samples(s), 50, 520, true), a = hiss(r, b.size(), 500, 2600, true);
+    toLevel(b, 0.20f), times(b, sway(r, b.size(), 12, 0.25f)), toLevel(a, 0.035f), times(a, sway(r, a.size(), 20, 0.35f)), add(b, 0, a, 1);
+    for (int k = 0; k < 4; ++k) { const float f = r.in(95, 150); tone(b, {r.in(0, s), r.in(4, 7), f, f * r.in(1.2f, 1.6f), 0.05f, 6, 0.6f, 0, 0, 0.02f, 0.1f}, r, true); }       // trams drawing away
+    for (int w = 0; w < 5; ++w) { float t = r.in(0, s); const float g = r.in(0.02f, 0.07f); for (int k = 0; k < 60; ++k, t += r.in(0.05f, 0.11f)) puff(b, t, 0.03f, r.in(500, 1500), 0.8f, g, r, true, 0.1f); }   // carts on cobbles
+    for (int k = 0; k < 9; ++k) ring(b, 11.0f + 0.62f * float(k), r.in(210, 260), 0.025f, 0.10f, r, true);
+    return b;
+}
+Buf tram(Rng& r) {                                              // two strokes of the bell, wheels in the groove, a squeal in the bend
+    Buf b = hiss(r, samples(6.5f), 70, 700);
+    toLevel(b, 0.22f);
+    for (size_t i = 0; i < b.size(); ++i) { const float x = (float(i) / float(b.size()) - 0.5f) * 4; b[i] *= std::exp(-x * x); }
+    for (float t : {1.0f, 1.32f}) for (float f : {2050.0f, 2880.0f, 4310.0f}) ring(b, t, f, 0.22f, 0.12f, r);
+    tone(b, {2.6f, 1.6f, r.in(1700, 2100), r.in(2100, 2500), 0.05f, 4, 0.5f, 31, 0.02f, 0.06f, 0.1f}, r);
+    fade(b, 0.4f, 1);
+    return b;
+}
+Buf turret(Rng& r) {                                            // several tonnes of steel come down on the field
+    Buf b(samples(2.6f), 0);
+    ring(b, 0.005f, 52, 0.09f, 1.0f, r), ring(b, 0.005f, 88, 0.06f, 0.7f, r), puff(b, 0, 0.12f, 420, 0.6f, 0.6f, r, false, 0.02f);
+    for (float t : {0.005f, r.in(0.35f, 0.55f)}) for (int k = 0; k < 9; ++k) ring(b, t, 190 * std::pow(12.0f, r.u()), r.in(0.04f, 0.22f), (t < 0.01f ? 0.4f : 0.16f) * r.in(0.3f, 1), r);
+    toPeak(b, 1), drive(b, 1.5f);
+    return b;
+}
+Buf telegram(Rng& r) {                                          // the machine on the shelf starts by itself, and stops; the strip is torn off
+    Buf b(samples(2.4f), 0);
+    for (float t = 0.02f; t < 1.5f; t += 0.150f) for (int k = 0; k < 7; ++k) if (r.u() < 0.62f) { const float u = t + 0.020f * float(k) * r.in(0.97f, 1.03f); puff(b, u, 0.006f, r.in(2600, 3800), 1, 0.4f, r, false, 0.02f), ring(b, u, r.in(700, 860), 0.006f, 0.3f, r); }
+    Buf motor = hiss(r, b.size(), 120, 900);
+    toLevel(motor, 0.035f);
+    for (size_t i = 0; i < b.size(); ++i) { const float t = float(i) / kRate; b[i] += motor[i] * (t < 1.6f ? 1 : std::exp(-(t - 1.6f) / 0.1f)); }
+    for (int k = 0; k < 50; ++k) puff(b, 1.85f + 0.22f * r.u(), 0.006f, r.in(2500, 8000), 1.2f, 0.25f, r);
+    return b;
+}
+Buf slide(Rng& r) {                                             // a sheet pushed across the table
+    Buf b = hiss(r, samples(0.55f), 1100, 6000);
+    for (size_t i = 0; i < b.size(); ++i) { const float x = float(i) / float(b.size()); b[i] *= std::pow(std::sin(3.14159f * std::pow(x, 0.7f)), 1.5f) * (1 + 0.3f * std::sin(kTau * 41 * x)); }
+    return b;
+}
 }  // namespace
 
 const char* name(Kind k) { return names[k]; }
+
+// At how many samples a second a sound is kept: the fewest with which, 50 m away, less than a six-hundredth of what the ear
+// weighs is lost (28 dB down, A-weighted), and 32,000 where that would ask for more. test_sound measures it again.
+int kept(Kind k) {
+    switch (k) {
+    case kGun105Far: case kThunder: case kBarrage: case kBomber: case kPigeon: case kOwl: case kBell: case kCow: case kShipGunFar: case kMurmur: case kCheer: return 8000;
+    case kMg34Far: case kMg13Far: case kWz30Far: case kWz28Far: case kHotchkissFar: case kGun20Far: case kGun37Far: case kGun75Far: case kBurstFar: case kCrackle:
+    case kDog: case kShip: case kFoghorn: case kSong: return 12000;
+    case kRifleFar: case kSteamWhistle: case kWater: case kCrow: case kHen: case kTelephone: case kGroan: case kCity: case kTram: return 16000;
+    case kGun20: case kGun37: case kGun75: case kGun105: case kMortar: case kBurst75: case kBurst105: case kWhistle: case kDive: case kRicochet: case kWreck:
+    case kEngineLight: case kEngineHeavy: case kEngineCar: case kMotorcycle: case kIdle: case kWagon: case kCamp: case kLorries: case kSteam: case kFire: case kNeigh:
+    case kWindField: case kWindHigh: case kCrickets: case kSea: case kRobin: case kTit: case kLark: case kRooster: case kRainRoof: case kRainCanvas: case kMud:
+    case kBlaze: case kKitchen: case kCrates: case kShunt: case kAero: case kShipGun: case kHull: case kHarbour: case kGull: case kTurret: return 24000;
+    case kSnap: case kGrasshoppers: case kPaper: case kTypewriter: case kTelegram: return 48000;
+    default: return 32000;
+    }
+}
 size_t Bank::bytes() const { size_t n = 0; for (auto& k : sounds_) for (auto& s : k) n += s.pcm.size() * 2; return n; }
 
-void Bank::make(int threads, bool voices) {
+void Bank::make(int threads, bool voices, Size size) {
     // A list of sounds to make, each with its own seed, so that it does not matter which thread makes which.
     struct Job { Kind kind; size_t slot; bool loop; uint64_t seed; std::function<Buf(Rng&)> make; };
     std::vector<Job> jobs;
-    auto many = [&](Kind k, int n, std::function<Buf(Rng&)> make, bool loop = false) {
-        for (int i = 0; i < n; ++i) jobs.push_back({k, sounds_[k].size(), loop, 1939 + jobs.size(), make}), sounds_[k].emplace_back();
+    uint64_t seed = 1939;
+    auto many = [&](Kind k, int n, std::function<Buf(Rng&)> make, bool loop = false, int kept = 99) {
+        const size_t most = size_t(size == Small ? std::min(kept, (n + 1) / 2) : std::min(kept, n));
+        for (int i = 0; i < n; ++i, ++seed) if (size_t(i) < most) jobs.push_back({k, sounds_[k].size(), loop, seed, make}), sounds_[k].emplace_back();
     };
-    auto finish = [](Sound& s, Buf b, bool loop) {
+    auto finish = [size](Kind k, Sound& s, Buf b, bool loop) {
         if (loop) { float m = 0; for (float v : b) m += v; m /= float(b.size()); for (float& v : b) v -= m; }
         else filter(b, High, 18), fade(b, 0, std::min(0.25f, float(b.size()) / kRate * 0.15f));
         toPeak(b, 0.9f);
-        s.loop = loop, s.rms = level(b), s.pcm.resize(b.size());
+        s.loop = loop, s.rms = level(b);
+        if (size != Whole) {
+            if (!loop) {                                        // what comes 60 dB after the rest is not heard
+                double all = 0, left = 0;
+                for (float v : b) all += double(v) * v;
+                size_t n = b.size();
+                while (n > 1 && left < all * 1e-6) --n, left += double(b[n]) * b[n];
+                if (n + samples(0.03f) < b.size()) b.resize(n + samples(0.03f)), fade(b, 0, 0.03f);
+            }
+            const int rate = size == Small ? std::min(kept(k), 24000) : kept(k);
+            if (rate < kRate) b = fewer(b, rate, loop, s.step);
+            for (float& v : b) v = std::clamp(v, -1.0f, 1.0f);
+        }
+        s.pcm.resize(b.size());
         for (size_t i = 0; i < b.size(); ++i) s.pcm[i] = int16_t(std::lround(b[i] * 32767));
     };
 
@@ -852,7 +1121,7 @@ void Bank::make(int threads, bool voices) {
     many(kEngineHeavy, 2, [](Rng& r) { return engine({5, 6, r.in(1900, 2100), 88, 0.60f, 0.15f, 520, 0.16f, 0.5f}, r); }, true);
     many(kEngineCar, 2, [](Rng& r) { return engine({5, 8, r.in(1900, 2200), 120, 0.45f, 0.08f, 900, 0.10f, 0.4f}, r); }, true);
     many(kMotorcycle, 2, [](Rng& r) { return engine({5, 2, r.in(2500, 2900), 150, 0.75f, 0.20f, 0, 0, 0.6f}, r); }, true);
-    many(kIdle, 2, [](Rng& r) { return engine({6, 6, r.in(560, 660), 80, 0.35f, 0.14f, 400, 0.08f, 0.3f}, r); }, true);
+    many(kIdle, 2, [](Rng& r) { return engine({13, 6, r.in(560, 660), 80, 0.35f, 0.14f, 400, 0.08f, 0.3f}, r); }, true);
     many(kTracks, 3, tracks, true), many(kHooves, 2, hooves, true), many(kMarch, 1, march, true);
     many(kSteam, 1, [](Rng& r) { return steam(r, true); }, true), many(kSteamIdle, 1, [](Rng& r) { return steam(r, false); }, true);
     many(kBomber, 1, bomber, true), many(kDive, 3, dive), many(kFire, 2, fire, true);
@@ -872,22 +1141,38 @@ void Bank::make(int threads, bool voices) {
     many(kPaper, 4, paper), many(kPencil, 5, pencil), many(kStamp, 2, stamp), many(kTelephone, 1, telephone);
 
     // Later additions go here, at the end, so that the others keep their seeds and stay as they were.
-    many(kWagon, 2, wagon, true), many(kCamp, 2, camp, true);
+    many(kWagon, 2, wagon, true), many(kCamp, 2, camp, true, 1);         // of these one is enough: each voice begins somewhere else in it
     many(kTypewriter, 4, typewriter);
     for (int k = 0; k < 4; ++k) many(Kind(kRainGrass + k), 1, [k](Rng& r) { return rain(r, k); }, true);
     many(kMud, 1, mud, true), many(kSnow, 1, snow, true), many(kRush, 3, rush), many(kRoof, 3, roof), many(kWall, 3, wall), many(kTree, 4, tree), many(kFence, 3, fence);
     many(kSplinters, 4, splinters), many(kTiles, 4, tiles), many(kBlaze, 2, blaze, true), many(kRubble, 1, rubble, true);
-    many(kLorries, 3, lorries, true);
+    many(kLorries, 3, lorries, true, 2);
     if (voices) {
         many(kCheer, 3, cheer);
         for (int k = 0; k < 2; ++k) many(kSong, 1, [k](Rng& r) { return song(r, k); }, true);
+    }
+    // From here on with seeds of their own, whether there are voices or not.
+    seed = 5000;
+    many(kFeet, 2, feet, true), many(kPeople, 2, people, true), many(kCow, 3, cow), many(kKitchen, 1, kitchen, true), many(kCrates, 2, crates, true, 1), many(kShunt, 4, shunt), many(kAero, 2, aero, true);
+    many(kShipGun, 4, shipGun), many(kShipGunFar, 4, shipGunFar), many(kColumn, 5, column), many(kShip, 1, ship, true), many(kHull, 1, hull, true), many(kHarbour, 1, harbour, true);
+    many(kFoghorn, 2, foghorn), many(kGroan, 3, groan), many(kGull, 4, gull), many(kCity, 1, city, true), many(kTram, 3, tram), many(kTurret, 3, turret), many(kTelegram, 3, telegram), many(kSlide, 3, slide);
+    if (voices) seed = 7000, many(kMurmur, 2, murmur, true);
+    // More takes of what is heard dozens of times a minute from afar, or one knows a shot again. The guns' in the order of their lengths.
+    if (size != Small) {
+        seed = 9000;
+        many(kRifleFar, 10, [](Rng& r) { return distant(0.6f, r.in(1100, 1700), 0.45f, 1.3f, 0.12f, r); });
+        for (const Gun& g : guns) for (int t = 0; t < 2; ++t) for (int n : g.rounds)
+            many(Kind(g.near + 1), 1, [=](Rng& r) { return machineGun(g.rpm, n, true, g.low, r); });
+        for (int t = 0; t < 2; ++t) for (int n : {1, 2, 3, 4}) many(kGun20Far, 1, [=](Rng& r) { return autocannon(n, true, r); });
+        many(kCrackle, 6, crackle), many(kBurstSmall, 4, [](Rng& r) { return burst(kHeSmall, 1.8f, 14, r); }), many(kMortar, 3, [](Rng& r) { return shot(kTube, 1.6f, r); });
+        many(kGun37Far, 2, [](Rng& r) { return distant(1.8f, 950, 1.0f, 2.6f, 0.14f, r); });
     }
 
     std::atomic<size_t> next{0};
     auto work = [&] {
         for (size_t i; !stop_ && (i = next++) < jobs.size();) {
             Rng r(jobs[i].seed);
-            finish(sounds_[jobs[i].kind][jobs[i].slot], jobs[i].make(r), jobs[i].loop);
+            finish(jobs[i].kind, sounds_[jobs[i].kind][jobs[i].slot], jobs[i].make(r), jobs[i].loop);
         }
     };
     std::vector<std::thread> others;

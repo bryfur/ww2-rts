@@ -77,6 +77,12 @@ void unproject(double x, double y, double& lon, double& lat) {
     lat = t / DEG;
 }
 
+// A table inside a file. It follows data of any length and may begin at an odd place; then it is copied to an even one.
+template <class T> static const T* table(const Source& f, uint64_t at, size_t n, std::vector<uint8_t>& room) {
+    const uint8_t* p = f.read(at, n * sizeof(T), room);
+    if (p && reinterpret_cast<uintptr_t>(p) % alignof(T)) room.assign(p, p + n * sizeof(T)), p = room.data();
+    return reinterpret_cast<const T*>(p);
+}
 bool World::open(const std::string& terrain, const std::string& vectors, std::string& error) {
     file_ = openSource(terrain);
     std::vector<uint8_t> room;
@@ -85,8 +91,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!p) { error = "cannot read " + terrain; return false; }
     Header h;
     std::memcpy(&h, p, sizeof h);
-    // The index follows data of any length, so it may be unaligned; every supported CPU reads it fine.
-    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : reinterpret_cast<const Entry*>(file_->read(h.index, h.count * sizeof(Entry), index_));
+    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : table<Entry>(*file_, h.index, h.count, index_);
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
@@ -94,7 +99,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openHarbours("data/map/harbours.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -106,9 +111,9 @@ void World::openNet(const std::string& path) {
     if (!p) return;
     NetHeader h;
     std::memcpy(&h, p, sizeof h);
-    const uint8_t* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : f->read(h.index, h.count * sizeof(NetEntry), net_.index);
+    const NetEntry* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : table<NetEntry>(*f, h.index, h.count, net_.index);
     if (!e) { fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str()); return; }
-    net_.entries = reinterpret_cast<const NetEntry*>(e), net_.count = h.count, net_.file = std::move(f);
+    net_.entries = e, net_.count = h.count, net_.file = std::move(f);
     add(e, h.count * sizeof(NetEntry));
 }
 void World::add(const void* data, size_t bytes) {
@@ -363,6 +368,7 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
     auto c = std::make_shared<Chunk>();
     const double side = tileSize(level);
     if (!decodeChunk(bytes, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
+    if (!mends_.empty()) mend(level, kX0 + double(x) * side, kY0 + double(y) * side, *c);
     std::lock_guard lock(netMutex_);
     if (!netCache_.count(k)) {
         netOrder_.push_front(k);
@@ -716,6 +722,13 @@ template <int N = kCoverN, class F> void around(float x0, float y0, float x1, fl
 uint8_t toEdge(float cells) { return uint8_t(std::clamp((cells + kLineInside) * (255.0f / (kLineReach + kLineInside)) + 0.5f, 0.0f, 255.0f)); }
 }  // namespace
 
+// Wide rivers have one width all along, their real banks have not: ground this high beside one is not in it.
+uint16_t World::bankOf(const Line& l, size_t i) const {
+    if (l.width < 25) return 65535;
+    const double *p = &l.xy[2 * i], *q = p + 2;
+    return toHeight(1.5f + std::min({height(p[0], p[1]), height(q[0], q[1]), height((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)}));
+}
+
 void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     const Detail* d = &detail_[2];
     for (auto& c : detail_) if (level >= c.level) { d = &c; break; }
@@ -752,13 +765,17 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         if (l.kind == River && level < 9 && l.width < 1500 / double(1 << std::max(0, level - 3))) return;
         const float half = float(l.width / 2 / c), r = kLineReach + half;
         const auto look = uint8_t(l.cls | l.surface << 3 | (l.flags & kBridge ? 64 : 0)), wide = uint8_t(std::clamp(l.width * 4, 1.0f, 255.0f));
-        for (size_t i = 0; i + 1 < l.size(); ++i)
+        for (size_t i = 0; i + 1 < l.size(); ++i) {
+            const uint16_t bank = l.kind == River && level >= 10 ? bankOf(l, i) : 65535;      // not from afar: it reads the ground there
             around(float((l.xy[2 * i] - X) / c) + 0.5f, float((l.xy[2 * i + 1] - Y) / c) + 0.5f, float((l.xy[2 * i + 2] - X) / c) + 0.5f, float((l.xy[2 * i + 3] - Y) / c) + 0.5f, r,
                    [&](int x, int y, float e) {
-                       put(l.kind, x, y, e - half);
+                       // The bank's height counts as distance, a metre up as six along: so the edge stays even.
+                       const float up = bank == 65535 ? -1e9f : (float(t.height[size_t(y) * kHeightN + size_t(x)]) - float(bank)) * kHeightScale * 6 / float(c);
+                       put(l.kind, x, y, std::max(e - half, up));
                        size_t k = size_t(y) * kCoverN + size_t(x);
                        if (l.kind == Road && e - half < close[k]) close[k] = e - half, t.marks[2 * k] = look, t.marks[2 * k + 1] = wide;
                    });
+        }
     });
 }
 
@@ -789,6 +806,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (std::hypot(X + (u - 0.5) * c - b.x, Y + (v - 0.5) * c - b.y) < r && (o[0] & 15) != Water && (o[0] & 15) != Built) o[0] = Grass | Grass << 4, o[1] = 0;
         }
     }
+    pave(level, X, Y, t, Built);
     std::vector<float> cut;                                                                 // metres to dig, per height sample
     std::vector<const Line*> water, beds;
     std::vector<std::shared_ptr<const Chunk>> hold;                                         // keeps the lines alive
@@ -837,16 +855,28 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                         if (spanned(wx, wy, ux, uy)) o[0] = Water | Water << 4, o[1] = 0;
                     });
                 }
+    // A brook that runs on into a wide river is not dug into its bed there.
+    std::vector<uint8_t> wet;
+    if (fine && !water.empty()) { wet.resize(size_t(kCoverN) * kCoverN); for (size_t i = 0; i < wet.size(); ++i) wet[i] = (t.cover[2 * i] & 15) == Water && t.cover[2 * i + 1] < 128; }
     for (auto* p : water) {
         const Line& l = *p;
         const float half = float(l.width / 2 / c);
         const float deep = std::min(3.0f, 0.5f + 0.35f * std::sqrt(l.width)), bank = float((1.5 + 2.2 * deep) / c);      // sizes are ours
         for (size_t i = 0; i + 1 < l.size(); ++i) {
             const auto x0 = float((l.xy[2 * i] - X) / c), y0 = float((l.xy[2 * i + 1] - Y) / c), x1 = float((l.xy[2 * i + 2] - X) / c), y1 = float((l.xy[2 * i + 3] - Y) / c);
-            if (half > 0.35f) around(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, half + 0.01f, [&](int x, int y, float) { uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2]; o[0] = Water | Water << 4, o[1] = 0; });
+            const uint16_t high = half > 0.35f && level >= 10 ? bankOf(l, i) : 65535;
+            // The lower course of a great river lies as low as the sea in the heights. Half a metre more tells the two apart, by eye too; it goes where the sea begins.
+            if (l.width >= 25 && deepSide_) around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + 1 + float(80 / c), [&](int x, int y, float e) {
+                uint16_t& h = t.height[size_t(y) * kHeightN + size_t(x)];
+                if (e > half + 1 && (t.cover[(size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))) * 2] & 15) != Water) return;       // wider here than its line
+                if (h < toHeight(-0.6f) || h >= toHeight(0.75f)) return;
+                h = std::max(h, toHeight(0.75f * std::clamp(1 - seaDepth(X + (x - 1) * c, Y + (y - 1) * c) / 2.5f, 0.0f, 1.0f)));
+            });
+            if (half > 0.35f) around(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, half + 0.01f, [&](int x, int y, float) { if (t.height[size_t(y) * kHeightN + size_t(x)] + 5 > high) return; uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2]; o[0] = Water | Water << 4, o[1] = 0; });
             if (!fine || l.width >= 25) continue;               // the heights already have the wide ones
             if (cut.empty()) cut.assign(size_t(kHeightN) * kHeightN, 0.0f);
             around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + bank, [&](int x, int y, float e) {    // height samples sit on cell corners
+                if (wet[size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))]) return;
                 float k = std::clamp(1 - (e - half) / bank, 0.0f, 1.0f);
                 float& o = cut[size_t(y) * kHeightN + size_t(x)];
                 o = std::max(o, deep * k * k * (3 - 2 * k));
@@ -857,6 +887,9 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         // Ground beside a railway may be no higher or lower than a slope of 1 in 1.5 from the edge of its bed allows.
         std::vector<float> least(size_t(kHeightN) * kHeightN, -1e9f), most(size_t(kHeightN) * kHeightN, 1e9f);
         for (auto* p : beds) for (size_t i = 0; i + 1 < p->size(); ++i) {
+            bool aloft = false;                                 // on a long bridge over a flood plain there is no bank under the rails
+            for (auto& b : spans_) aloft |= b.depth > 0 && std::hypot((p->xy[2 * i] + p->xy[2 * i + 2]) / 2 - b.x, (p->xy[2 * i + 1] + p->xy[2 * i + 3]) / 2 - b.y) < b.length / 2;
+            if (aloft) continue;
             const auto x0 = float((p->xy[2 * i] - X) / c) + 1, y0 = float((p->xy[2 * i + 1] - Y) / c) + 1, x1 = float((p->xy[2 * i + 2] - X) / c) + 1, y1 = float((p->xy[2 * i + 3] - Y) / c) + 1;
             const float dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy + 1e-6f, top = p->flags & kNarrow ? 2.6f : 4.2f;
             around<kHeightN>(x0, y0, x1, y1, float(34 / c), [&](int x, int y, float e) {
@@ -875,6 +908,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (fine && l0 == kNetLevels[0])
         approaches(X, Y, c, hold, int64_t(std::floor((X - reach - kX0) / side)), int64_t(std::floor((Y - reach - kY0) / side)), int64_t(std::floor((X + size + reach - kX0) / side)), int64_t(std::floor((Y + size + reach - kY0) / side)), t);
     for (size_t i = 0; i < cut.size(); ++i) if (cut[i] > 0) t.height[i] = uint16_t(std::max(0.0f, float(t.height[i]) - cut[i] / kHeightScale));
+    shapeHarbours(level, X, Y, t);
 }
 
 void World::bare(int level, uint32_t x, uint32_t y, Tile& t) {
@@ -911,6 +945,7 @@ std::vector<double> World::rail(double x0, double y0, double x1, double y1) cons
 void World::load(int level, uint32_t x, uint32_t y, Tile& t) {
     bare(level, x, y, t);
     if (!t.sea) {
+        pave(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t, City);
         drawLines(level, x, y, t);
         if (level == kThings) placeThings(level, x, y, t);
         raiseWoods(level, x, y, t);

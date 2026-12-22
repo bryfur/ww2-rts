@@ -22,14 +22,18 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
     const float side = float(kSide);
     out->cover.resize(size_t(map::kCells) * map::kCells);
     for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
-        out->cover[size_t(y) * map::kCells + size_t(x)] = t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15;
+        out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));
     std::vector<std::vector<std::pair<float, float>>> trees(size_t(kGrid) * kGrid);
     std::vector<std::vector<House>> houses(size_t(kBlocks) * kBlocks);
     for (const map::Thing& h : t->things) {
         const float x = float(h.x) / 65535 * side, y = float(h.y) / 65535 * side;
         auto cell = [&](int n) { return size_t(std::min(n - 1, int(y / side * float(n)))) * size_t(n) + size_t(std::min(n - 1, int(x / side * float(n)))); };
-        const map::Footprint f = map::footprint(map::kindOf(h));
-        if (f.x <= 0) { trees[cell(kGrid)].push_back({x, y}); continue; }
+        map::Footprint f = map::footprint(map::kindOf(h));
+        if (map::kindOf(h) == map::Monument && h.variant < world.landmarks.size()) f = {world.landmarks[h.variant].length, world.landmarks[h.variant].depth};
+        if (const map::ThingKind k = map::kindOf(h); f.x <= 0) {       // what has a trunk to stand behind; not fern, reeds, stooks that are carted off
+            if (map::kindInfo(k).plant && k != map::Fern && k != map::Reed) trees[cell(kGrid)].push_back({x, y});
+            continue;
+        }
         const float s = float(h.scale) / 128, a = float(h.turn) * (6.28318f / 256);                   // as in shaders/things.vert
         houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a), map::kindOf(h) == map::Wall});
     }

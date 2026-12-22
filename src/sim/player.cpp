@@ -11,7 +11,7 @@ namespace { constexpr int kAttacking = 1, kPullingBack = 2, kHolding = 4; }     
 void Battle::tell(int i, Order o, int32_t x, int32_t y, int delay) {
     Company& c = companies[size_t(i)];
     c.held = true, c.told = {o, x, y, tick + delay, {}};
-    if (std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400 && !ground.path(c.x / 10, c.y / 10, x, y, types[c.type].vehicles[0].vehicle >= 0, c.told.path)) c.told.path.clear();
+    if (std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400 && !ground.path(c.x / 10, c.y / 10, x, y, types[c.type].vehicles[0].vehicle >= 0 ? std::max(moverOf(c), Mover::Light) : Mover::Men, c.told.path)) c.told.path.clear();
     if (size_t(i) < work_.quick.size()) sync(size_t(i));
 }
 void Battle::hear() {
@@ -191,13 +191,19 @@ void Battle::take(int index, bool player) {
 void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vector<Line>& lines, int start, int end) {
     Headquarters& h = headquarters[size_t(index)];
     auto same = [&] {
-        if (h.mission != m || std::abs(h.goalX - x) + std::abs(h.goalY - y) > 300 || h.lines.size() != lines.size()) return false;
+        if (h.mission != m || std::abs(h.goalX - x) + std::abs(h.goalY - y) > 300) return false;
+        if (m == Mission::Withdraw && lines.empty()) return true;               // it keeps the lines it holds until then
+        if (h.lines.size() != lines.size()) return false;
         for (size_t k = 0; k < lines.size(); ++k) if (std::abs(h.lines[k].x0 - lines[k].x0) + std::abs(h.lines[k].y0 - lines[k].y0) + std::abs(h.lines[k].x1 - lines[k].x1) + std::abs(h.lines[k].y1 - lines[k].y1) > 600) return false;
         return true;
     };
     h.end = end;
-    if (same()) return;
-    h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0;
+    if (same()) { if (m == Mission::Withdraw) h.start = start; return; }         // earlier or later than was said
+    if (m == Mission::Withdraw && h.mission == Mission::Hold && lines.empty()) {
+        h.mission = m, h.goalX = x, h.goalY = y, h.start = start, h.wish = -1, h.look = std::min(h.look, tick + 1);
+        return;                                                 // whatever it is about to do in its line goes on
+    }
+    h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0, h.wish = -1;
     h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
 }
 

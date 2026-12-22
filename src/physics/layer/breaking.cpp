@@ -33,9 +33,14 @@ constexpr float kDyes[16][3] = {{1, 1, 1}, {1.02f, 1.0f, .94f}, {1.03f, .97f, .8
 
 class Breaking : public Layer {
 public:
-    void init(View& v, Game&) override {
+    void init(View& v, Game& g) override {
         chunks_.init(v);
         on_ = v.terrain.planting() && !v.models.pack().models.empty() && !std::getenv("WW2_WHOLE");
+        harm_.air = [&g](double at, double x, double y) {
+            if (!g.weather || !g.weather->ready()) return Harm::Air{};
+            const map::Sky s = g.weather->at(at / 3600, x, y);
+            return Harm::Air{s.windX, s.windY, s.rain, s.snow};
+        };
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
     void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), ruts_.clear(), rutted_.clear(), dugX_ = 1e18, emptied_ = true; }

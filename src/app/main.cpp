@@ -396,7 +396,7 @@ int App::run(const Options& o) {
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
-    game_.world = &world_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
+    game_.world = &world_, game_.weather = &weather_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }

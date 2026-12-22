@@ -144,6 +144,7 @@ public:
     // Whole games: saves.cpp
     std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
     map::World* world = nullptr;
+    const map::Weather* weather = nullptr;                      // of the whole war; its hours count from 1 January 1936
     struct Saved { std::string path, line; int64_t minutes, written; };
     std::string folder() const;
     std::vector<Saved> saved() const;                           // the newest first

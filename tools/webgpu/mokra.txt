@@ -1,6 +1,27 @@
-wait 12
-shot mokra-1
-wheel 640 330 6
-wait 12
-shot mokra-2
-memory
+wait 1
+key Space
+wait 0.5
+click 409 369                       # the reconnaissance battalion
+wait 0.5
+click 640 560 right                 # go there
+key 4                               # sixty times real time
+wait 6
+key Escape
+wait 0.7
+key Escape
+wait 0.7
+shot save-4-menu
+click 469 385                       # Save
+wait 2
+shot save-5-saved
+reload
+wait 1
+key Escape
+wait 1
+shot save-6-reloaded
+click 469 428                       # Open
+wait 1
+shot save-7-list
+click 520 330
+wait 5
+shot save-8-opened

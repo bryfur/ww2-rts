@@ -1,7 +1,8 @@
 // The big map files in a browser: pieces fetched by HTTP ranges, in blocks, with the newest kept in memory; the browser's own cache keeps
-// more on disk. The game runs in a worker and its helpers in more of them, and a worker may wait for the network.
+// more on disk. The game runs in a worker and its helpers in more of them, and a worker may wait.
 #include "map/source.hpp"
 #include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <cstring>
 #include <emscripten.h>
@@ -10,29 +11,37 @@
 #include <mutex>
 #include <unordered_map>
 
-// Bytes `from` up to `to` of a file into memory at `into`; returns the size of the whole file, or -1.
-EM_JS(double, ww2_fetch, (const char* path, double from, double to, uint8_t* into), {
-    if (typeof process == 'object' && process.versions && process.versions.node) {         // a test without a browser
-        try {
-            const fs = require('fs'), f = fs.openSync(UTF8ToString(path), 'r');
-            const n = fs.readSync(f, HEAPU8, into >>> 0, to - from, from), all = fs.fstatSync(f).size;
-            fs.closeSync(f);
-            return n < 0 ? -1 : all;
-        } catch (e) { return -1; }
-    }
-    try {
-        const x = new XMLHttpRequest();
-        x.open('GET', UTF8ToString(path), false);
-        x.responseType = 'arraybuffer';
-        x.setRequestHeader('Range', 'bytes=' + from + '-' + (to - 1));
-        x.send();
-        if (x.status != 206) return -1;
-        const b = new Uint8Array(x.response);
-        if (b.length > to - from) return -1;
-        HEAPU8.set(b, into >>> 0);
-        return Number(x.getResponseHeader('Content-Range').split('/')[1]);
-    } catch (e) { return -1; }
-});
+// Bytes `from` up to `to` of a file into memory at `into`. The page's own thread fetches, since the game leaves it free: a worker that waits
+// for the network itself never comes back to its browser's loop, and the answers it has read are never let go. Then `done` is 1 and `all` the
+// size of the whole file, or -1.
+static void ask(const char* path, double from, double to, uint8_t* into, std::atomic<int>* done, double* all) {
+    MAIN_THREAD_ASYNC_EM_ASM({
+        const path = UTF8ToString($0), from = $1, to = $2, into = $3 >>> 0, done = $4 >>> 2, all = $5 >>> 3;
+        const end = n => { HEAPF64[all] = n; Atomics.store(HEAP32, done, 1); Atomics.notify(HEAP32, done); };
+        if (typeof process == "object" && process.versions && process.versions.node) {         // a test without a browser
+            try {
+                const fs = require("fs"), f = fs.openSync(path, "r"), n = fs.readSync(f, HEAPU8, into, to - from, from), size = fs.fstatSync(f).size;
+                fs.closeSync(f);
+                end(n < 0 ? -1 : size);
+            } catch (e) { end(-1); }
+            return;
+        }
+        fetch(path, { headers: { Range: "bytes=" + from + "-" + (to - 1) } }).then(async r => {
+            if (r.status != 206) { if (r.body) r.body.cancel(); return end(-1); }
+            const b = new Uint8Array(await r.arrayBuffer());
+            if (b.length > to - from) return end(-1);
+            HEAPU8.set(b, into);
+            end(Number(r.headers.get("Content-Range").split("/")[1]));
+        }).catch(() => end(-1));
+    }, path, from, to, into, done, all);
+}
+static double fetched(const std::string& path, uint64_t from, uint64_t to, uint8_t* into) {
+    std::atomic<int> done = 0;
+    double all = -1;
+    ask(path.c_str(), double(from), double(to), into, &done, &all);
+    while (!done) emscripten_futex_wait(&done, 0, INFINITY);
+    return all;
+}
 
 namespace map {
 namespace {
@@ -50,7 +59,7 @@ struct Fetched : Source {
     // The war is worked out from the same map everywhere, so a piece that does not come may not be left out: ask again, then give up aloud.
     double fetch(uint64_t from, uint64_t to, uint8_t* into) const {
         for (int k = 0;; ++k) {
-            const double n = ww2_fetch(path.c_str(), double(from), double(to), into);
+            const double n = fetched(path, from, to, into);
             if (n >= 0) return n;
             if (k == 8) {
                 MAIN_THREAD_EM_ASM({ if (Module.ww2Lost) Module.ww2Lost(UTF8ToString($0)); }, path.c_str());
@@ -96,7 +105,7 @@ std::unique_ptr<Source> openSource(const std::string& path) {
     auto f = std::make_unique<Fetched>();
     f->path = path;
     uint8_t first[16];
-    const double n = ww2_fetch(path.c_str(), 0, sizeof first, first);
+    const double n = fetched(path, 0, sizeof first, first);
     if (n < double(sizeof first)) return nullptr;
     f->size_ = uint64_t(n);
     return f;

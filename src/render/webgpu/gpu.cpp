@@ -22,6 +22,11 @@ constexpr uint64_t kRing = 24 << 20;
 constexpr uint32_t kBuffers = 8, kQueries = 32, kFrameBlock = 512;
 [[maybe_unused]] constexpr int kFrames = 2;           // on their way at once; a browser keeps count itself
 constexpr int kTimers = 4;
+#ifdef __EMSCRIPTEN__
+constexpr wgpu::CallbackMode kLater = wgpu::CallbackMode::AllowSpontaneous;      // from the browser's own loop, between our frames
+#else
+constexpr wgpu::CallbackMode kLater = wgpu::CallbackMode::AllowProcessEvents;
+#endif
 constexpr wgpu::ShaderStage kStages = wgpu::ShaderStage::Vertex | wgpu::ShaderStage::Fragment;
 
 struct WBuffer { wgpu::Buffer buffer; };
@@ -278,10 +283,10 @@ void Gpu::end() {
     i.queue.Submit(1, &c);
     i.encoder = nullptr;
     ++i.pending;
-    i.queue.OnSubmittedWorkDone(wgpu::CallbackMode::AllowProcessEvents, [p = &i.pending](wgpu::QueueWorkDoneStatus, wgpu::StringView) { --*p; });
+    i.queue.OnSubmittedWorkDone(kLater, [p = &i.pending](wgpu::QueueWorkDoneStatus, wgpu::StringView) { --*p; });
     if (t && t->passes) {
         t->busy = true;
-        t->read.MapAsync(wgpu::MapMode::Read, 0, t->passes * 16, wgpu::CallbackMode::AllowProcessEvents, [this, t](wgpu::MapAsyncStatus s, wgpu::StringView) {
+        t->read.MapAsync(wgpu::MapMode::Read, 0, t->passes * 16, kLater, [this, t](wgpu::MapAsyncStatus s, wgpu::StringView) {
             t->busy = false;
             if (s != wgpu::MapAsyncStatus::Success) return;
             auto* q = static_cast<const uint64_t*>(t->read.GetConstMappedRange(0, t->passes * 16));

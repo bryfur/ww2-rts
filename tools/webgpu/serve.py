@@ -49,6 +49,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, *_): pass
 
-class Server(http.server.ThreadingHTTPServer): daemon_threads = True
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(self, *_): pass                        # a browser that hangs up
+
 print(f"http://127.0.0.1:{a.port}/   map from {a.map}")
 Server(("127.0.0.1", a.port), Handler).serve_forever()

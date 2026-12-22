@@ -30,15 +30,21 @@ def hear(m):
     said.append(t)
     if "validation:" in t or t.startswith("ww2: ") or "is lost" in t or "Uncaught" in t: bad.append(t)
     if len(said) < 400: print(f"{time.time() - t0:6.1f}  {t[:400]}", flush=True)
-PARTS = """async () => { const m = await performance.measureUserAgentSpecificMemory(); const by = {};
-  for (const b of m.breakdown) { const k = (b.attribution[0] ? b.attribution[0].scope.replace('GlobalScope', '') : 'shared') + ' ' + b.types.join('+'); by[k] = (by[k] || 0) + b.bytes / 1048576; }
-  return Object.entries(by).filter(e => e[1] >= 1).sort((a, b) => b[1] - a[1]).map(e => e[0] + ' ' + e[1].toFixed(0)).join(', '); }"""
+def kinds(pid):
+    """A process's resident memory by the names its mappings carry, MB; shared files with /dev/shm or memfd are the game's heap and what goes to the graphics card."""
+    by, name = {}, ""
+    for l in open(f"/proc/{pid}/smaps"):
+        w = l.split()
+        if "-" in w[0] and not w[0].endswith(":"): name = " ".join(w[5:]) or "[no name]"; name = "/dev/shm or memfd" if "memfd" in name or "/dev/shm" in name else "libraries" if name.startswith("/") else name
+        elif w[0] == "Rss:": by[name] = by.get(name, 0) + int(w[1]) / 1024
+    return ", ".join(f"{k} {v:.0f}" for k, v in sorted(by.items(), key=lambda e: -e[1]) if v >= 10)
 def memory(cdp):
     """What the browser's processes hold, MB: resident, and what is theirs alone."""
     out = {}
     for p in cdp.send("SystemInfo.getProcessInfo")["processInfo"]:
         try: s = dict(l.split(":") for l in open(f"/proc/{p['id']}/smaps_rollup").read().splitlines()[1:])
         except OSError: continue
+        if p["type"] == "renderer" and int(s["Rss"].split()[0]) > 500000: print("        the page by kind, MB:", kinds(p["id"]))
         k = out.setdefault(p["type"], [0, 0]); k[0] += int(s["Rss"].split()[0]) // 1024; k[1] += int(s["Pss"].split()[0]) // 1024
     return ", ".join(f"{k} {v[0]} resident ({v[1]} its share)" for k, v in out.items())
 try:
@@ -72,7 +78,7 @@ try:
             elif s[0] == "click": page.mouse.click(n[0], n[1], button=s[3] if len(s) > 3 else "left")
             elif s[0] == "wheel":
                 page.mouse.move(n[0], n[1])
-                for _ in range(int(abs(n[2]))): page.mouse.wheel(0, -100 if n[2] > 0 else 100); page.wait_for_timeout(60)
+                for _ in range(int(abs(n[2]))): page.mouse.wheel(0, -100 if n[2] > 0 else 100); page.wait_for_timeout(35)
             elif s[0] == "drag":
                 page.mouse.move(n[0], n[1]); page.mouse.down(button=s[5] if len(s) > 5 else "left")
                 page.mouse.move(n[2], n[3], steps=12); page.mouse.up(button=s[5] if len(s) > 5 else "left")
@@ -80,7 +86,7 @@ try:
             elif s[0] == "hold": page.keyboard.down(s[1]); page.wait_for_timeout(n[1] * 1000); page.keyboard.up(s[1])
             elif s[0] == "memory":
                 print(f"{time.time() - t0:6.1f}  memory, MB: {memory(cdp) if cdp else '?'}; game's heap {page.evaluate('Module.HEAPU8 ? Module.HEAPU8.length / 1048576 : wasmMemory.buffer.byteLength / 1048576'):.0f}")
-                print(f"{time.time() - t0:6.1f}  the page by its own account, MB: {page.evaluate(PARTS)}")
+
             elif s[0] == "reload": start()
         page.screenshot(path=str(a.out / "last.png"))
         c.close()

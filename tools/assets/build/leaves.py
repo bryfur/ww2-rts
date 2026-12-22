@@ -200,4 +200,4 @@ def main(only=None):
         for i, n in enumerate(trees.of(k)[:2]):
             c = trees.TREES[n](); m = tree.Card(); c.wood(m, c.limb, 6, .1); c.cards(m, c.count[0], c.card, ('spray0', 'spray1')); o = m.object('top', col, 'trees'); shot(k, c.top, [o], cards, 0, 0, 2 * c.reach()); bpy.data.objects.remove(o); print(n, 'from above', flush=True)
     save(); print('page of trees painted')
-if __name__ == '__main__': a = sys.argv[sys.argv.index('--') + 1:]; main(a[0].split(',') if a else None)
+if __name__ == '__main__': a = sys.argv[sys.argv.index('--') + 1:]; main(a[0].split(',') if a else None); start(); export_atlas('trees', True)

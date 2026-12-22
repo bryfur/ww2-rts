@@ -16,11 +16,12 @@ def tuv(kind, part, u, v): x, y, w, h = cellof(kind, part); return ((x + INSET +
 
 class Card(Mesh):
     """A Mesh whose faces wear the trees' page."""
+    def __init__(s): super().__init__(0); s.solid = set()
     def quad(s, P, N, kind, part, tone, sway):
         s.fan([(p, n, tuv(kind, part, u, v), (*t, w)) for p, n, (u, v), t, w in zip(P, N, ((0, 0), (1, 0), (1, 1), (0, 1)), tone, sway)])
     def tube(s, P, R, n, kind, tone=(1, 1, 1), sway=None, tall=3.2, part='bark'):
         """A limb through the points P with the radii R. The bark runs once round it, and up and down again along it."""
-        ring, v, side = [], 0.0, (1.0, 0.0, 0.0); x, y, w, h = cellof(kind, part)
+        first = len(s.tri); ring, v, side = [], 0.0, (1.0, 0.0, 0.0); x, y, w, h = cellof(kind, part)
         for i, p in enumerate(P):
             d = unit(sub(P[min(i + 1, len(P) - 1)], P[max(i - 1, 0)])); up = cross(d, side); up = unit(up) if dot(up, up) > .02 else unit(cross(d, (0.0, 1.0, 0.0))); side = cross(up, d)
             if i: v += math.dist(p, P[i - 1]) / tall
@@ -29,6 +30,7 @@ class Card(Mesh):
             ring.append(row)
         for a, b in zip(ring, ring[1:]):
             for k in range(n): s.fan([a[k], a[k + 1], b[k + 1], b[k]])
+        s.solid |= set(range(first, len(s.tri)))
 
 # ---- growing
 def lumps(rng, h, base, wide, n=7, flat=1.0, egg=.45, part=.52):

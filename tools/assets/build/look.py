@@ -48,7 +48,7 @@ def levels(c):
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(a[0]).build(a[1].split(',') if a[1] != 'all' else None)
     for c in M.values():
-        for o in c.objects: o.hide_render = True
+        for o in c.all_objects: o.hide_render = True
     for c in M.values():
         if 'views' in a[2]: views(c)
         if 'levels' in a[2]: levels(c)

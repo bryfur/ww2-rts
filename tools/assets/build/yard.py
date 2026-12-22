@@ -5,7 +5,7 @@ import random, farm_pl, trees
 stage(); ground(3000); os.makedirs(OUT, exist_ok=True)
 H, T = farm_pl.build(), trees.build()
 for c in (*H.values(), *T.values()):
-    for o in c.objects: o.hide_render = True
+    for o in c.all_objects: o.hide_render = True
 r = random.Random(4); P = math.pi; things = []
 def farm(x, y, side, a, b):                                             # cottage gable to the road (which runs along x), barn across the yard behind
     things.append((H[a], (x, y + side * 9, 0), P / 2 * side)); things.append((H[b], (x + 9, y + side * 34, 0), 0 if side < 0 else P))

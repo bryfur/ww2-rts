@@ -18,8 +18,8 @@ TREES = {
  'Pine_wood_1': lambda: Crown(31, 'pine', 16.0, 10.0, 5.6, .16, 11.5, lum=pine_lumps(16, 5.6), N=420, card=1.25, droop=.05, up=.15, limb=.03, count=(400, 110, 28), face=.5),
  'Pine_field_1': lambda: Crown(32, 'pine', 13.0, 4.6, 8.6, .21, 6.0, lum=pine_lumps(13, 8.6, 2), N=520, card=1.35, droop=.05, up=.2, limb=.035, count=(600, 180, 38), face=.5, top='top1'),
  'Spruce_wood_1': lambda: Spire(41, 'spruce', 17.5, 3.0, 5.6, .17, card=1.15, count=(760, 230, 50), limb=.03),
- 'Spruce_field_1': lambda: Spire(42, 'spruce', 16.0, .6, 7.0, .19, card=1.25, count=(860, 240, 52), limb=.03, top='top1'),
+ 'Spruce_field_1': lambda: Spire(42, 'spruce', 16.0, .6, 7.0, .19, card=1.25, count=(740, 230, 52), limb=.03, top='top1'),
 }
 def build(only=None): return {n: model(n, f().levels(), 'trees', 'trees') for n, f in TREES.items() if not only or n in only}
 def of(kind): return [n for n, f in TREES.items() if n.split('_')[0].lower() == kind]
-if __name__ == '__main__': build()
+if __name__ == '__main__': start(); export('trees', build().values(), 'tree', 'trees')

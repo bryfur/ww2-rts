@@ -125,6 +125,7 @@ class Mesh:
         uv = me.uv_layers.new(name='uv'); col = me.color_attributes.new('col', 'FLOAT_COLOR', 'CORNER'); C = [c for i in keep for c in self.tri[i]]
         uv.data.foreach_set('uv', [x for c in C for x in c[2]]); col.data.foreach_set('color', [x for c in C for x in c[3]])
         me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.normals_split_custom_set([c[1] for c in C]); me.materials.append(material(mat or 'build'))
+        if mat == 'trees': me.materials.append(material('bark')); solid = self.solid; me.polygons.foreach_set('material_index', [int(i in solid) for i in keep])      # limbs have no holes
         o = bpy.data.objects.new(name, me); o['page'] = self.page; collection.objects.link(o); return o
 
 FOLDER = os.getcwd() + '/out/assets/build'
@@ -133,12 +134,12 @@ def material(name):
     import bpy
     m = bpy.data.materials.get(name)
     if m: return m
-    m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
-    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{FOLDER}/{name}_base.png', check_existing=True); u = N.new('ShaderNodeUVMap'); u.uv_map = 'uv'
+    m = bpy.data.materials.new(name); m['cut'] = int(name == 'trees'); N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
+    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f"{FOLDER}/{'trees' if name == 'bark' else name}_base.png", check_existing=True); u = N.new('ShaderNodeUVMap'); u.uv_map = 'uv'
     a = N.new('ShaderNodeVertexColor'); a.layer_name = 'col'; x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
     L.new(u.outputs[0], t.inputs[0]); L.new(t.outputs[0], x.inputs[6]); L.new(a.outputs[0], x.inputs[7]); L.new(x.outputs[2], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = .9; b.inputs['Specular IOR Level'].default_value = .25
-    if not name == 'build': leaf(m, t, b)
+    if name == 'trees': leaf(m, t, b)
     return m
 def leaf(m, t, b):
     """Leaves in Blender as the game lights them: cut out by alpha, normals as given on both sides, some light coming through."""
@@ -150,5 +151,15 @@ def model(name, levels, atlas='build', mat=None, **props):
     import bpy
     c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c); c['atlas'] = atlas
     for k, v in props.items(): c[k] = v
-    for i, m in enumerate(levels): m.object(f'{name}_{i}', c, mat)
+    for i, m in enumerate(levels): d = bpy.data.collections.new(f'{name}_{i}'); c.children.link(d); m.object(f'{name}_{i}', d, mat)
     print(f'{name:28s} triangles ' + ' '.join(f'{m.count():6d}' for m in levels), flush=True); return c
+def export(name, models, kind, atlas='build'):
+    """Writes out/assets/build/NAME.wm for the packer."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import importlib; f = importlib.import_module('common.finish')
+    f.finish(list(models), family='build', name=name, kind=kind, atlas=atlas, sheet=False)
+    if f.problems: raise SystemExit(1)
+def export_atlas(name, cut=False):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import importlib; f = importlib.import_module('common.finish')
+    f.finish_sheet(name, 'build', f'{FOLDER}/{name}_base.png', f'{FOLDER}/{name}_surface.png', cut)
+def start():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from common import scene; scene.clean()

@@ -72,4 +72,4 @@ def barn(l, v=0):
     return m
 MODELS = [(f'Cottage_Polish_{v + 1}', cottage, v) for v in range(4)] + [(f'Barn_Polish_{v + 1}', barn, v) for v in range(3)]
 def build(only=None): return {n: model(n, [f(l, v) for l in range(4)]) for n, f, v in MODELS if not only or n in only}
-if __name__ == '__main__': build()
+if __name__ == '__main__': start(); export('farm_pl', build().values(), 'house')

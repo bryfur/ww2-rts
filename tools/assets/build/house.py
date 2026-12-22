@@ -176,7 +176,7 @@ class House:
                 s.m.poly([q(b, z, out), q(b, z, 0), q(b, z + size, 0), q(b, z + size, out)], 'boards', .8); s.m.poly([q(a, z, 0), q(a, z, out), q(a, z + size, out), q(a, z + size, 0)], 'boards', .8)
                 s.m.poly([q(a, z, 0), q(b, z, 0), q(b, z, out), q(a, z, out)], 'boards', .7)
 def chimney(m, l, x, y, z0, z1, w=.55, d=.55, mat='brick', tint=1.0, cap=True):
-    if l > 2: return m.box(x - w / 2, y - d / 2, z0, x + w / 2, y + d / 2, z1, mat, tint, plain=True)
+    if l > 2: return                                                    # less than a pixel wide by then
     m.box(x - w / 2, y - d / 2, z0, x + w / 2, y + d / 2, z1, mat, tint, top='felt')
     if cap and l == 0:
         e = .06; m.box(x - w / 2 - e, y - d / 2 - e, z1 - .22, x + w / 2 + e, y + d / 2 + e, z1 - .08, mat, tint, bottom=True)

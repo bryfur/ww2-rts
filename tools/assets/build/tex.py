@@ -1,7 +1,7 @@
 # The surfaces of everything that is built: two pages for the whole family, painted here by numbers, no pictures from outside.
 # Page 0 is timber and straw, page 1 masonry; a level of a model wears one page. Each is a trim sheet. Each material is a strip across the whole width and repeats sideways (U); upwards kit.Mesh cuts faces where a strip
 # ends, so it repeats that way too. Windows and doors are single cells above the strips. All colours are sRGB, 0..1.
-import numpy as np, zlib, struct, os
+import numpy as np, zlib, struct, os, sys
 
 W, H, PPM, PAD = 2048, 2048, 64, 8           # texels of a page; texels a metre; guard around each strip
 DPM = 112                                   # texels a metre in cells
@@ -240,4 +240,4 @@ def paint(folder):
             col[at] = q; srf[at + (0,)] = np.where((q.mean(-1) < .26) & (n in GLASS), .15, .85)
         C.append(col); S.append(srf)
     for n, q in (('base', C), ('surface', S)): png(f'{folder}/build_{n}.png', (np.clip(np.concatenate(q), 0, 1) * 255 + .5).astype(np.uint8))
-if __name__ == '__main__': paint(os.getcwd() + '/out/assets/build'); print('two pages painted')
+if __name__ == '__main__': paint(os.getcwd() + '/out/assets/build'); print('two pages painted'); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kit; kit.start(); kit.export_atlas('build')

@@ -152,6 +152,31 @@ int main(int, char** argv) {
             check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
         }
     }
+    {   // France in 1936 with its own books: in peace, and a war that comes three years too early.
+        auto land = readGround(world, error);
+        Campaign f;
+        if (!land || !readStart(findFiles(argv[0]), world, land, f, error, notes, "1936-01-01", "France")) return printf("FAIL  %s\n", error.c_str()), 1;
+        const Country* own = f.books(fr);
+        check(own && own->economy.peace() && own->economy.trades(), "France of 1936 keeps books, and they are those of a peace", own ? double(own->economy.now().exchange) / 1000 : 0);
+        if (own) {
+            int linked = 0, all = 0;
+            for (auto& u : f.units) if (u.nation == fr && !u.gone_()) ++all, linked += u.formation >= 0;
+            check(linked == all && all == own->economy.now().divisions, "every division of it is one of the books'", linked);
+            while (f.since() < 40 * 24) f.step();
+            const int64_t men = own->economy.strength(nation::Army);
+            f.declare(fr, de);
+            const Campaign saved = f;
+            while (f.since() < 100 * 24) f.step();
+            int now = 0;
+            int64_t have = 0, full = 0;
+            for (auto& u : f.units) if (u.nation == fr && !u.gone_()) ++now, have += u.men, full += u.start;
+            check(!own->economy.peace() && own->economy.strength(nation::Army) > men + 1500000, "war calls up its reserve: thousand men", double(own->economy.strength(nation::Army)) / 1000);
+            check(now > all + 30 && have > full * 85 / 100, "and its divisions stand and have their men: per cent", 100.0 * double(have) / double(std::max<int64_t>(1, full)));
+            check(own->economy.trades() && !own->economy.running(own->files->data->route("coal_ruhr")), "it still buys abroad, and no coal comes from the Ruhr", 1);
+            Campaign again = saved;
+            check(again.load(f.save()) && again.hash() == f.hash(), "saved", 1);
+        }
+    }
     {   // 1936: what the own government wants lies on the desk before it is done.
         auto land = readGround(world, error);
         Campaign peace;

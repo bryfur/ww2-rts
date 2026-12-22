@@ -250,6 +250,8 @@ private:
     int heardTick_ = -1;                                        // of the last event read out
     int picked_ = -1;                                           // the battle he went to by hand, and where the camera was then
     Spot pickedAt_{};
+    int landing_ = -1;                                          // on its way there: once it is on the table, to where its troops are
+    void land(app::Game&);
     std::vector<int> selection_;                                // as it was when the papers were last looked after
     size_t tableSize_ = 0;                                      // companies of the battle these papers are about
     std::string tableName_;

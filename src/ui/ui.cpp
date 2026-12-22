@@ -93,7 +93,28 @@ const app::Game::Fight* Ui::battle(const app::Game& g) const {
 }
 void Ui::goTo(app::Game& g, const app::Game::Fight& f) {
     const Spot at = spot(g, f.cell);
-    g.focus = picked_ = f.key, pickedAt_ = at, g.lookAt(at.x, at.y, 14000);
+    g.focus = picked_ = landing_ = f.key, pickedAt_ = at, g.lookAt(at.x, at.y, 14000);
+}
+// The war knows a battle by one square of 8 km; its companies may stand a good way from the middle of that. Land where ours
+// fire, else in the middle of those who fight on foot and in tanks.
+void Ui::land(app::Game& g) {
+    if (landing_ < 0 || table(g) != landing_) return;
+    landing_ = -1;
+    std::vector<double> x, y;
+    for (bool firing : {true, false}) {
+        for (size_t i = 0; i < g.before()->companies.size(); ++i) {
+            const Company& c = g.before()->companies[i];
+            const Branch b = types[c.type].branch;
+            if (!own(g, int(i)) || c.gone() || b == Branch::Artillery || b == Branch::Train || (firing && !c.fired)) continue;
+            Spot s;
+            g.toMap(c, s.x, s.y), x.push_back(s.x), y.push_back(s.y);
+        }
+        if (x.size() > 2) break;
+    }
+    if (x.empty()) return;
+    std::nth_element(x.begin(), x.begin() + long(x.size() / 2), x.end()), std::nth_element(y.begin(), y.begin() + long(y.size() / 2), y.end());       // the one in the middle: a straggler does not pull it away
+    pickedAt_ = {x[x.size() / 2], y[y.size() / 2]};
+    g.lookAt(pickedAt_.x, pickedAt_.y, 14000);
 }
 // Papers and orders are for the battle one is at: the nearest, but not a new one for every step along the boundary.
 void Ui::focus(app::View& v, app::Game& g) {
@@ -591,7 +612,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
-    wanted(g);
+    land(g), wanted(g);
     if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);

@@ -13,8 +13,24 @@ VERSION = 2                                                     # a section more
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
 KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
 KINDS['landmark'] = KINDS['big']
-NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS = range(1, 19)
+NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SHADES = range(1, 20)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
+
+def shade(p, idx, kind, height=0.8, cell=0.12):
+    """Where a thing darkens the ground under it: a box, and how much of the box is really covered by what lies low."""
+    t = p[idx.reshape(-1, 3)]
+    low = t[(t[:, :, 2].min(1) < height)]
+    if kind in ('man', 'horse', 'aircraft', 'ship', 'house', 'tree', 'landmark') or not len(low): return (0, 0, 0, 0, 0)
+    a, b = low[:, :, :2].min((0, 1)), low[:, :, :2].max((0, 1))
+    n = np.clip(np.ceil((b - a) / cell).astype(int), 1, 400)
+    grid = np.zeros(n + 1, bool)
+    lo, hi = np.floor((low[:, :, :2].min(1) - a) / cell).astype(int), np.ceil((low[:, :, :2].max(1) - a) / cell).astype(int)
+    for (x0, y0), (x1, y1) in zip(lo, hi): grid[x0:max(x1, x0 + 1), y0:max(y1, y0 + 1)] = True
+    # Poles, trails and spades stick out thinly: the box shrinks to the rows and columns that are filled.
+    fx, fy = grid.mean(1), grid.mean(0)
+    xs, ys = np.nonzero(fx > 0.35 * fx.max())[0], np.nonzero(fy > 0.35 * fy.max())[0]
+    x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
+    return (a[0] + x0 * cell, a[1] + y0 * cell, a[0] + x1 * cell, a[1] + y1 * cell, float(np.clip(grid[x0:x1, y0:y1].mean() * 1.5, 0.15, 1)))
 
 def main(out, files):
     names, where = bytearray(), {}
@@ -75,7 +91,7 @@ def main(out, files):
 
     models, levels, parts, places, vertices, indices = [], bytearray(), bytearray(), bytearray(), [], []
     nl = np_ = npl = nv = ni = 0
-    tasks, depths = bytearray(), bytearray()
+    tasks, depths, shades = bytearray(), bytearray(), bytearray()
     seen = {}
     for k, h in enumerate(heads):
         a = files[k][1]
@@ -84,6 +100,7 @@ def main(out, files):
             seen[m['name']] = files[k][0]
             depths += struct.pack('<f', m.get('depth', 0))
             lo, hi = np.array(m['lo']), np.array(m['hi'])
+            shades += struct.pack('<5f', *shade(lo + a[f'm{j}_v0']['p'] / 65535.0 * np.maximum(hi - lo, 1e-3), a[f'm{j}_i0'], m['kind']))
             rec = (name(m['name']), KINDS[m['kind']], len(m['levels']), known[m['skeleton']][0] if m['skeleton'] else 0xffff, nl, np_, len(m['parts']), npl, len(m['places']), *lo, *np.maximum(hi - lo, 1e-3), *m['footprint'], int(m.get('weight', 10)))
             models.append((m['name'], struct.pack('<IBBH5I3f3f6fI', *rec)))
             for i, l in enumerate(m['levels']):
@@ -123,7 +140,7 @@ def main(out, files):
 
     sections = [(NAMES, 0, bytes(names)), (MODELS, 0, b''.join(b for _, b in models)), (LEVELS, 0, bytes(levels)), (PARTS, 0, bytes(parts)), (PLACES, 0, bytes(places)), (SKELETONS, 0, bytes(skeletons)),
                 (CLIPS, 0, bytes(clips)), (VERTICES, 0, b''.join(v.tobytes() for v in vertices)), (INDICES, 0, b''.join(i.tobytes() for i in indices)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
-                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths)), (KICKS, 0, bytes(kicks)), (CHAIN, 0, bytes(chain)), (JOINTS, 0, bytes(joints))]
+                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths)), (KICKS, 0, bytes(kicks)), (CHAIN, 0, bytes(chain)), (JOINTS, 0, bytes(joints)), (SHADES, 0, bytes(shades))]
     for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
     body = [pack(s) if s else b'' for _, _, s in sections]
     where = 32 + 32 * len(sections)

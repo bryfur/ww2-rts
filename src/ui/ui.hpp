@@ -183,6 +183,8 @@ private:
     Spot wireAt_{};
     double wiredAt_ = -100, time_ = 0;
     int wireTick_ = 0;
+    double paceWas_ = 1;
+    std::string paceSaid_;                                      // for tests
     std::string refusal_;                                       // a word at the pointer, for a moment
     double refusedAt_ = -10;
     int lastTick_ = -1;

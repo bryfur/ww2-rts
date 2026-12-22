@@ -33,7 +33,7 @@ click @holds
 click @warhold:7
 click @warhold:7
 click @holds
-key 5
+key 4
 key space
 expect war held: Morning report, 1 September 1939
 click @wire

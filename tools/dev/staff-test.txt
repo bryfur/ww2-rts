@@ -1,6 +1,7 @@
 # The staff's proposals, which are off in the game: ww2 --staff --play tools/dev/staff-test.txt
 wait 2
-key 4
+mousemove 640 400
+wheel -8
 key space
 until 10:45
 key space

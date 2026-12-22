@@ -68,7 +68,7 @@ static std::string weather(const Battle& b) {
 
 // ---- The clock ----------------------------------------------------------------------------------------------------
 void Ui::clockSheet(Paint& p, app::Game& g) {
-    const float s = p.s, w = 408 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
+    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
     const Rect r{x, y, x + w, y + h};
     p.sheet(r, 1);
     hots_.push_back({r, {}, [this, &g](int d) { speed(g, d); }});
@@ -96,8 +96,10 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     }
     // How fast it goes, and why: what the clock does by itself must never be a riddle.
     static const char* const reasons[][2] = {{"on the field", "on the map"}, {"close", "close"}, {"a call", "a call"}, {"locked", "locked"}};
-    const Rect lock{x + 374 * s, 6 * s, x + 402 * s, 38 * s};
-    const float mid = x + 344 * s;
+    if (const std::string now = say("clock: %.0f %s", c.times(), reasons[why][c.map]); g.trace && std::fabs(c.times() / paceWas_ - 1) < 1e-4 && now != paceSaid_) g.report(paceSaid_ = now);       // once it has settled
+    paceWas_ = c.times();
+    const Rect lock{x + 412 * s, 6 * s, x + 440 * s, 38 * s};
+    const float mid = x + 363 * s;
     p.type(mid, 20 * s, paceWords(show >= 0 ? Pace::kWish[c.map][show] : c.times()), 14, show >= 0 ? kFaint : why == Pace::Call ? kRed : kInk, Centre);
     p.sign(mid, 35 * s, show >= 0 ? "at most" : reasons[why][c.map], 11.5f, why == Pace::Call && show < 0 ? kRed : why == Pace::Locked ? kBlue : kFaint, Centre);
     const bool on = c.locked, near = over(lock);

@@ -376,8 +376,9 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         if (own_) {
             // An arm in a sling belongs to one of the wounded, and he does not limp.
-            static const uint16_t limps = actOf("Limp"), sling = actOf("WalkSling"), hurt = lookOf("wounded man", "Germany"), hurtToo = lookOf("wounded man", "Poland");
-            p.act = (own_ == limps || moving) && hurt && (it.look == hurt || it.look == hurtToo) && variantOf(it.model, it.look, h) == 1 ? sling : own_;
+            static const uint16_t limps = actOf("Limp"), sling = actOf("WalkSling"), stands = actOf("StandSling"), easy = actOf("StandEasy"), queues = actOf("Queue");
+            const bool slung = it.look && lookName(it.look).ends_with("Wounded") && variantOf(it.model, it.look, h) == 1;       // every army's second one
+            p.act = slung && (own_ == limps || moving) ? sling : slung && (own_ == easy || own_ == queues) && gaitOf(stands).there ? stands : own_;
         }
         p.shot = shot_[k], p.memory = &t.memory[k];
         if (act == Carries && hmg(cast.items[size_t(it.host)].model)) p.holds = uint8_t(it.index + 1);

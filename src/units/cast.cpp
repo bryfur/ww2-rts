@@ -394,7 +394,7 @@ static Cast put(const Kit& t, uint32_t seed) {
                 limber = k.add(l);
                 for (int h = 0; h < 6; ++h) {
                     Item e{Item::Team, HorseDraught, HorseDraught};
-                    e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h);
+                    e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h), e.look = h > 1 ? lookOf(h % 2 ? "horse in front" : "near horse in front", "", t.day) : h ? uint16_t(0) : lookOf("near horse at the pole", "", t.day);
                     for (Spot& p : e.at) p = {2.3f + float(h / 2) * 2.7f, h % 2 ? -0.55f : 0.55f};
                     k.add(e);
                 }

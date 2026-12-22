@@ -18,7 +18,7 @@ bool tree(map::ThingKind k) { return plant(k) && k != map::Bush && k != map::Hed
 bool stook(map::ThingKind k) { return k == map::Stook || k == map::Haycock || k == map::Hayrack; }
 bool slight(map::ThingKind k) { return stook(k) || k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
 // Straw, shingles and boards: how readily it burns. By kind alone: the towns are of brick, and tiles cannot be told from straw here.
-float tinder(map::ThingKind k) { return stook(k) || k == map::Fixture ? 0 : k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
+float tinder(map::ThingKind k) { return k == map::Fixture ? 0 : stook(k) ? 0.35f : k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
 }  // namespace
 
 // Ours: that two or three shells of a field howitzer finish a cottage and a dozen a block of flats.
@@ -32,7 +32,7 @@ float strengthOf(map::ThingKind k) {
     case map::Lotshort: case map::Corner: return 15;
     case map::Church: case map::EastChurch: case map::Lot: case map::Factory: case map::Castle: case map::Monument: return 22;
     case map::Bunker: case map::Fixture: return 400;
-    case map::Stook: case map::Haycock: case map::Hayrack: return 0.08f;          // blown about: nothing is left to draw
+    case map::Stook: case map::Haycock: case map::Hayrack: return 0.12f;
     default: return 1;                                          // trees: see harmOf
     }
 }

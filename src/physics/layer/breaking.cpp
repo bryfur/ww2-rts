@@ -353,7 +353,7 @@ private:
             return l;
         }
         l.holed = any(stem + "_Holed"), l.half = any(stem + "_Half"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
-        if (map::kindOf(b.thing) == map::Stook) l.flat = any("Stook_Crushed");
+        if (map::kindOf(b.thing) == map::Stook) l.flat = any("Stook_Crushed");          // knocked over, or driven through
         if (l.ruin < 0) l.ruin = any(std::string(info.name) + "_Polish_Ruin");
         if (l.ruin < 0) {                                       // nobody has made one yet: another's, as long as this house was. Of timber on the farms, of brick in towns
             const auto k = map::kindOf(b.thing);
@@ -375,7 +375,10 @@ private:
             const auto dx = float(b.x - ex), dy = float(b.y - ey), z = b.thing.z * exag - float(ez), d = std::sqrt(dx * dx + dy * dy + z * z);
             if (d > kReach || l.whole < 0 || !b.sure) continue;
             const map::Thing& t = b.thing;
-            if (const auto k = map::kindOf(t); k == map::Stook || k == map::Haycock || k == map::Hayrack) continue;
+            // Sheaves and hay: a shell right among them leaves nothing, one near by or a vehicle what lies about.
+            const bool straw = map::kindOf(t) == map::Stook || map::kindOf(t) == map::Haycock || map::kindOf(t) == map::Hayrack;
+            if (const float now = v.terrain.frame.season * 16; straw && (now < float(t.region) || now >= float(t.style))) continue;          // not yet set up, or carted off: as in models_vertex.glsl
+            if (straw && b.state && (l.flat < 0 || (!b.pressed && b.borne > 4))) continue;
             const bool plant = map::kindInfo(map::kindOf(t)).plant;
             const auto age = float(g.reel.since(b.at));         // on the screen
             const float k = float(t.tint) / 255, frac = k * 7.3f - std::floor(k * 7.3f), scale = float(t.scale) / 128;
@@ -389,7 +392,7 @@ private:
                 const map::Footprint f = map::footprint(map::kindOf(t));
                 const float tall = v.models.pack().models[size_t(l.whole)].foot[5] * o.scale;
                 const float strong = std::min(1.0f, burnt * 8) * std::min(1.0f, (1 - burnt) * 3);
-                g.embers.push_back({b.x, b.y, tall * (0.75f - 0.5f * burnt), std::max(f.x, 5.0f) * scale, strong, float(g.reel.since(b.lit)), b.id, Game::Ember::House});
+                g.embers.push_back({b.x, b.y, tall * (0.75f - 0.5f * burnt), (straw ? 1.5f : std::max(f.x, 5.0f)) * scale, strong, float(g.reel.since(b.lit)), b.id, Game::Ember::House});
             }
         }
         flying(v, g);

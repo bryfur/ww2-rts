@@ -10,6 +10,7 @@ struct Drive {
     struct Step { float x, y, yaw, at; };                       // at: metres from the start; turning on the spot counts as way, see kTurn
     std::vector<Step> steps;
     float length = 0;
+    float reverse = 0;                                          // so many metres at the start are made backwards
     Pose pose(float metres) const;                              // held at both ends
     bool empty() const { return steps.size() < 2; }
 };

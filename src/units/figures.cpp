@@ -168,7 +168,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 const Round& r = w.shots[q];
                 const double at = w.from + double(r.s.at);
                 const auto age = float(m.reel->since(at));
-                if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -1.6f || age > 5 || r.s.chance >= sound::share(m.reel->times(at))) continue;
+                if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -1.6f || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
                 if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age;
                 if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age, arm_[size_t(r.item)] = r.s.arm;
             }
@@ -234,7 +234,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
         // Legs and wheels go by the way made on the screen since the last picture.
-        const float covered = o.share(m.f), made = o.far * std::max(0.0f, covered - o.way) / size;
+        const float covered = o.share(m.f), made = (o.drive >= 0 && covered * o.far < t.drives[size_t(o.drive)].reverse ? -1.0f : 1.0f) * o.far * std::max(0.0f, covered - o.way) / size;
         o.way = covered, o.roll = std::fmod(o.roll + made, 4000.0f);
         if (moving && clip != Still) {
             struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker

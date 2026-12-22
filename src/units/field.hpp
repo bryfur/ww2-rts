@@ -3,7 +3,7 @@
 #pragma once
 #include "cast.hpp"
 #include "land.hpp"
-#include "physics/ride.hpp"
+#include "physics/drive.hpp"
 #include "roads.hpp"
 #include "sim/sim.hpp"
 #include "sound/fire.hpp"
@@ -64,6 +64,7 @@ struct Body {
     uint32_t rides = 0;                         // render::Models::Instance::pose, of a vehicle
     int16_t host = -1;                          // moves with this item both at the start and at the end
     int32_t route = -1, steps = 0;              // offsets to the left in Track::routes, when something stands in the way
+    int16_t drive = -1;                         // of a vehicle off the road: its way, in Track::drives
     float gone = 0;                             // metres it has moved before this beat, for dust
     float far = 0;                              // and in it
     float reach = 1;                            // the share of the way to its place that it makes in this beat
@@ -105,6 +106,8 @@ struct Track {
     std::vector<Body> bodies;
     std::vector<Left> left_;
     std::vector<float> routes;
+    std::vector<physics::Drive> drives;
+    int driven = 0;                             // how many of them count in this beat
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
@@ -223,6 +226,11 @@ private:
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
+    // Whose shot put which vehicle out of action, and when: verdict.cpp.
+    struct Verdict { int target, kind; bool wrecked; float f; size_t volley; uint32_t shot; };
+    std::vector<Verdict> verdicts_;
+    void judge(const sim::Battle& before, const sim::Battle& now);
+    Round* sentence(int company, int kind, bool wrecked, float& f);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
 public:

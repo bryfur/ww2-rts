@@ -547,7 +547,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
     const bool fresh = t.cached != clock;
     if (t.tiles != land.tiles()) for (auto& k : t.kept) k.clear();
     if (fresh) t.brisk = hurry, t.retimed = 0, t.anew = t.cached < 0 || clock - t.cached > 2 * int(t.secs) + 10 || t.left_.size() != t.cast->items.size(), ++t.turn;
-    t.cached = clock, t.tiles = land.tiles(), t.routes.clear();
+    t.cached = clock, t.tiles = land.tiles(), t.routes.clear(), t.driven = 0;
     const int m = t.turn % 3;
     if (t.anew) layout(t, t.s[0], seed, (m + 1) % 3), p0_.swap(places_), layout(t, t.s[1], seed, (m + 2) % 3), p1_.swap(places_);
     layout(t, t.s[2], seed, m);
@@ -607,6 +607,23 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             o.led = true, o.a0 = w.a, o.a1 = b.moving && !t.anew ? std::max(q.arc, w.a) : q.arc, o.l0 = w.l, o.l1 = q.left, o.hx = q.hx, o.hy = q.hy;
             far = hyp(o.a1 - o.a0, o.l1 - o.l0);
         }
+        // A vehicle across country drives: bends it can take, round what stands in the way. Where it stands it does not turn like a top.
+        if (drives && !o.led && !hosted) {
+            const bool spins = tracked(it.model);
+            if (!spins && far <= 0.6f) o.hm = w.h;
+            if (far > 0.6f) {
+                const float wide = std::max(room(it, a, c.travel), room(it, b, c.travel)), dx = o.x1 + o.ox1 - me.x, dy = o.y1 + o.oy1 - me.y, l = hyp(dx, dy);
+                static thread_local std::vector<physics::Point2> guide;
+                guide.assign(1, {me.x, me.y});
+                if (land.route(me.x, me.y, me.x + dx, me.y + dy, wide, way)) for (size_t q = 1; q + 1 < way.size(); ++q) { const float s = float(q) / float(way.size() - 1); guide.push_back({me.x + dx * s - dy / l * way[q], me.y + dy * s + dx / l * way[q]}); }
+                guide.push_back({me.x + dx, me.y + dy});
+                if (size_t(t.driven) == t.drives.size()) t.drives.emplace_back();
+                physics::Drive& d = t.drives[size_t(t.driven)];
+                const bool known = land.tiles() > 0;
+                physics::plan({it.role == Item::Fighting && !spins ? 5.5f : 6.5f, spins, wide * 0.8f}, {me.x, me.y, w.h}, guide, !b.moving && !road, q.h, [&](float x, float y, float cap) { return known ? land.clearance(x, y, cap) : cap; }, d);
+                if (!d.empty()) o.drive = int16_t(t.driven++), far = d.length;
+            }
+        }
         // Everybody goes at his own pace, faster if his company is ahead of him; and gets there when he gets there.
         const float own = foot ? (b.alert || b.fleeing ? 3.2f : 1.5f) : animal ? 3.0f : b.alert ? 6.0f : 4.0f, pace = std::max(own, b.moving ? std::max(company * 1.4f + 0.4f, foot && b.form == Column ? 2.2f : 0.0f) : 0.0f);
         const bool bounds = b.assault && b.moving && foot && b.suppression > 60 && !o.led && b.form == Line, going = w.going || t.late > 0;
@@ -644,6 +661,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const float turn = std::atan2(o.y1 + o.oy1 - w.y - w.oy, o.x1 + o.ox1 - w.x - w.ox);
         o.far = far * o.reach;
         o.hm = moving ? turn : q.h, o.h1 = moving && (b.moving || o.reach < 1) ? o.hm : q.h;
+        if (drives && !tracked(it.model) && !moving) o.hm = o.h1 = w.h;      // a car cannot turn where it stands
         if (!foot && !animal && (towed_ || c.travel == Travel::Rail)) o.h1 = o.hm = q.h;        // guns are dragged, trains back up
         o.march0 = a.form == Column, o.march1 = b.form == Column, o.grooms = q.grooms && !moving;
         const bool riding = o.march0 && o.march1 && foot, cycle = c.travel == Travel::Cycle;
@@ -661,7 +679,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         } else if (animal) o.clip0 = o.clip1 = HorseStand, o.clipMove = rate < 1.9f ? HorseWalk : rate < 4.8f ? HorseTrot : HorseGallop;
         else o.clip0 = o.clip1 = o.clipMove = Still;
         if (host && host->reach > 0) o.host = it.host;
-        else if (moving && !o.led && c.travel != Travel::Rail) {
+        else if (moving && !o.led && o.drive < 0 && c.travel != Travel::Rail) {
             const float wide = std::max(room(it, a, c.travel), room(it, b, c.travel));
             if (land.route(w.x + w.ox, w.y + w.oy, o.x1 + o.ox1, o.y1 + o.oy1, wide, way)) o.route = int32_t(t.routes.size()), o.steps = int32_t(way.size()) - 1, t.routes.insert(t.routes.end(), way.begin(), way.end());
         }
@@ -709,6 +727,26 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
     if (b.led) {
         const Spot q = onRoad(t.s[2].road, b.a0 + (b.a1 - b.a0) * u + b.hx * size, b.l0 + (b.l1 - b.l0) * u + b.hy * size, h);
         x = q.x, y = q.y;
+        return;
+    }
+    if (b.drive >= 0) {
+        const physics::Drive& d = t.drives[size_t(b.drive)];
+        const physics::Pose p = d.pose(u * d.length);
+        x = p.x, y = p.y, h = p.yaw;
+        return;
+    }
+    if (b.host >= 0 && t.bodies[size_t(b.host)].drive >= 0) {   // keeps its place on it, or behind it, as it turns
+        const Body& o = t.bodies[size_t(b.host)];
+        float ax, ay, ah;
+        bool go;
+        at(t, size_t(b.host), f, size, ax, ay, ah, go);
+        const physics::Drive& d = t.drives[size_t(o.drive)];
+        const auto &e = d.steps.front(), &z = d.steps.back();
+        const float w = o.share(f) * o.reach, c0 = std::cos(e.yaw), s0 = std::sin(e.yaw), c1 = std::cos(z.yaw), s1 = std::sin(z.yaw), h0 = e.yaw, h1 = z.yaw;
+        // From its middle, and then what grows with the size; along and across it.
+        const float dx0 = b.x0 - e.x + b.ox0 * size, dy0 = b.y0 - e.y + b.oy0 * size, dx1 = b.x1 - z.x + b.ox1 * size, dy1 = b.y1 - z.y + b.oy1 * size;
+        const float u0 = c0 * dx0 + s0 * dy0, v0 = c0 * dy0 - s0 * dx0, u1 = c1 * dx1 + s1 * dy1, v1 = c1 * dy1 - s1 * dx1, p = u0 + (u1 - u0) * w, q = v0 + (v1 - v0) * w;
+        x = ax + std::cos(ah) * p - std::sin(ah) * q, y = ay + std::sin(ah) * p + std::cos(ah) * q, h = turnBy(b.h0 - h0, b.h1 - h1, w) + ah;
         return;
     }
     const float bx = b.x0 + (b.x1 - b.x0) * u, by = b.y0 + (b.y1 - b.y0) * u;
@@ -778,8 +816,13 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         if (kind == Fallen::Man) o.heading += (chance(hashOf(h, 6)) - 0.5f) * 2;
         fallen.push_back(o);
     };
-    auto leave = [&](int item, Fallen::Kind kind) {
-        const float f = 0.06f + 0.88f * chance(roll());
+    auto leave = [&](int item, Fallen::Kind kind, int machine = -1) {
+        float f = 0.06f + 0.88f * chance(roll());
+        if (Round* r = machine >= 0 ? sentence(i, machine, kind == Fallen::Burnt, f) : nullptr) {        // where it is when that shot comes down
+            float x, y, h;
+            bool go;
+            bodies(i), at(i, size_t(item), f, 1, x, y, h, go), r->s.tx = x, r->s.ty = y;
+        }
         t.out[size_t(item)] = Track::Going, t.leaving.push_back({item, f});
         fall(item, kind, f);
         return f;
@@ -799,11 +842,11 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
     for (int k = 0; k < sim::kKinds; ++k) {
         int burnt = c.wrecked[k] - p.wrecked[k], broken = c.broken[k] - p.broken[k];
         auto kind = [&](const Item& it) { return it.role == Item::Fighting && it.group == k; };
-        for (int v; burnt > 0 && (v = choose(kind)) >= 0; --burnt) leave(v, Fallen::Burnt), hit.push_back(v);
-        for (int v; broken > 0 && (v = choose(kind)) >= 0; --broken) leave(v, Fallen::Broken), hit.push_back(v);
+        for (int v; burnt > 0 && (v = choose(kind)) >= 0; --burnt) leave(v, Fallen::Burnt, k), hit.push_back(v);
+        for (int v; broken > 0 && (v = choose(kind)) >= 0; --broken) leave(v, Fallen::Broken, k), hit.push_back(v);
         // Lost while it was on its own: then it is there again after all.
-        for (; burnt > 0; --burnt) if (int v = recall(i, kind); v >= 0) leave(v, Fallen::Burnt);
-        for (; broken > 0; --broken) if (int v = recall(i, kind); v >= 0) leave(v, Fallen::Broken);
+        for (; burnt > 0; --burnt) if (int v = recall(i, kind); v >= 0) leave(v, Fallen::Burnt, k);
+        for (; broken > 0; --broken) if (int v = recall(i, kind); v >= 0) leave(v, Fallen::Broken, k);
         for (; broken < 0; ++broken) {                          // put right again: it drives home from where it stood
             auto f = std::find_if(fallen.begin(), fallen.end(), [&](const Fallen& q) { return q.company == i && q.kind == Fallen::Broken && (q.item >= 0 ? cast.items[size_t(q.item)].group == k : q.model == cast.items[0].model); });
             int v = f != fallen.end() ? f->item : -1;
@@ -1060,7 +1103,7 @@ void Field::place(const sim::Battle& now, int i) {
         const Item& it = cast.items[size_t(r.item)];
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;
-        if (foe) {                                              // somebody or something in the other company
+        if (foe && !r.s.kill) {                                 // somebody or something in the other company
             const float then = std::min(1.0f, f + r.s.flight / t.secs);
             for (uint32_t k = 0; k < 8; ++k) {
                 const uint32_t p = hashOf(uint32_t(r.s.chance * 1e6f), k, 5);
@@ -1102,8 +1145,9 @@ void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     }
     spread(now);
     for (size_t i = 0; i < tracks.size(); ++i) if (before.companies[i].gone()) tracks[i].s[0] = tracks[i].s[1] = tracks[i].s[2];
+    shoot(before, now), judge(before, now);
     for (size_t i = 0; i < tracks.size(); ++i) casualties(before, now, int(i));
-    walk(now), shoot(before, now), sound::follow(raids, before, now);
+    walk(now), sound::follow(raids, before, now);
     if (!before.beat) for (const sound::Raid& r : raids) if (r.state == sound::Raid::Hits && std::any_of(now.bombed.begin(), now.bombed.end(), [&](auto& s) { return float(s.x) == r.x && float(s.y) == r.y; }))
         for (int k = 0; k < r.aircraft; ++k) holes.push_back({r.x + r.target(k).x, r.y + r.target(k).y, 3.4f, float(before.tick) + 0.9f});
     if (holes.size() > 6000) holes.erase(holes.begin(), holes.begin() + 1000);

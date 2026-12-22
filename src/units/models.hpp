@@ -48,6 +48,8 @@ constexpr bool lmg(Model m) { return man(m) && m % 3 == 1; }
 constexpr Model bareAs(Model m) { return Model(m / 3 * 3 + 2); }        // the same man without his weapon
 constexpr Model bareOf(Nation n) { return n == German ? GermanBare : n == Polish ? PolishBare : SovietBare; }
 constexpr bool gun(Model m) { return m >= Pak36 && m <= Flak76Tow; }
+// On tracks alone: it can turn where it stands.
+constexpr bool tracked(Model m) { return (m >= Pz1 && m <= PzCommand) || m == Tks || m == Tk3 || (m >= Tp7 && m <= T37Turret); }
 constexpr bool towed(Model m) { return gun(m) && (m - Pak36) % 2; }
 // Where a turret sits on its hull, and where the muzzle is from the model's own origin.
 struct Mount { Model turret; Vec3 at; };

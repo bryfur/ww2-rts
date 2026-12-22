@@ -387,7 +387,7 @@ Division::Division(Chart& chart, std::shared_ptr<const Ground> ground, Roll roll
         if (roll_.groups[size_t(i)].job != Group::Services && roll_.groups[size_t(i)].troop < 0) lead[k] = tail[k];
     }
     for (size_t m = 0; m < n; ++m) behind_[m] -= lead[size_t(lane_[m])] / 3;           // the theatre's division is where a third of its fighting troops has passed
-    from_.assign(lanes, 0), to_.assign(lanes, 0);
+    from_.assign(lanes, 0), to_.assign(lanes, 0), long_ = tail;
 }
 
 const Post& Division::postAt(int hour) const {

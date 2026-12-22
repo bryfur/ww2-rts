@@ -60,6 +60,14 @@ int main(int argc, char** argv) {
     printf("       %zu divisions, %d companies; stand-ins for %zu types:", c.units.size(), companies, without.size());
     for (auto& [n, k] : without) printf(" %s (%d);", n.c_str(), k);
     puts("");
+    for (auto* name : {"31st Infantry Division", "1st Panzer Division", "1st Light Division", "10th Infantry Division", "Volhynian Cavalry Brigade", "5th Rifle Division"}) for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].name == name) {
+        std::vector<std::string> n;
+        const deploy::Division d(chart, c.ground, deploy::unfold(layout, c, int(i), n), c.units[i]);
+        printf("       on the road, %s (%s):", name, c.nations[c.units[i].nation].name.c_str());
+        for (double l : d.columns()) printf(" %.1f km", l / 1000);
+        puts("");
+        break;
+    }
 
     while (c.hour < from * 24) c.step();
     struct Seen { int unit; std::unique_ptr<deploy::Division> live; std::vector<deploy::Division::Body> was; };

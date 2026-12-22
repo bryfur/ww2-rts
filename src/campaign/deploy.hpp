@@ -120,6 +120,7 @@ public:
     };
     const std::vector<Body>& bodies() const { return now_; }
     const Roll& roll() const { return roll_; }
+    const std::vector<double>& columns() const { return long_; }       // metres of road each of its columns takes
     const campaign::Unit& unit() const { return unit_; }
     const campaign::Post& post() const { return post_; }        // what it is about at that minute
     void ahead(int company, double metres, std::vector<Point>& out) const;      // the way it goes on, from where it is
@@ -158,6 +159,7 @@ private:
     std::vector<Walker> walk_;
     std::vector<Lane> lanes_;
     std::vector<int> lane_;                                     // of each company
+    std::vector<double> long_;
     std::vector<double> behind_;                                // metres behind the head of its column
     std::vector<double> from_, to_;                             // where each lane's head is when the hour begins and ends
 };

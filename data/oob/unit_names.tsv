@@ -1221,9 +1221,9 @@ ger_d556	556. Infanterie-Division	Müllheim	formed 1940-02-11; for the positions
 ger_d557	557. Infanterie-Division	Rastatt	formed 1940-02-15; for the positions on the upper Rhine; the ready date is ours
 ger_d199	199. Infanterie-Division	Drammen	formed 1 November 1940 in Norway from parts of the 69th, 163rd, 181st, 196th and 214th
 ger_d205	205. Infanterie-Division	Freiburg	the 14th Landwehr Division renamed and brought to the 3rd wave's establishment
-ger_d4m	4. Gebirgs-Division	Heuberg	formed 23 October 1940 from parts of the 25th and 27th
-ger_d5m	5. Gebirgs-Division	Salzburg	formed 25 October 1940 from parts of the 1st Mountain and 10th
-ger_d6m	6. Gebirgs-Division	Heuberg	formed 1 June 1940
+ger_gb4	4. Gebirgs-Division	Heuberg	formed 23 October 1940 from parts of the 25th and 27th
+ger_gb5	5. Gebirgs-Division	Salzburg	formed 25 October 1940 from parts of the 1st Mountain and 10th
+ger_gb6	6. Gebirgs-Division	Heuberg	formed 1 June 1940
 ger_d16m	16. Infanterie-Division (mot.)	Sennelager	formed 6 August 1940 from half of the 16th and the staff of the 228th
 ger_s207	207. Sicherungs-Division	Groß-Born	formed 1941-03-15 from a third of the 207th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
 ger_s281	281. Sicherungs-Division	Groß-Born	formed 1941-03-15 from a third of the 207th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
@@ -1434,15 +1434,15 @@ fra_bs1	1re brigade de spahis	Longwy	the date is from memory
 fra_bs2	2e brigade de spahis	Altkirch	the date is from memory
 fra_bs3	3e brigade de spahis	Laval-Dieu	raised in Algeria after mobilisation; the date is from memory
 fra_bc1	1re brigade de cavalerie	Stenay	horsed; the date is ours, the type the nearest
-fra_d8	8e division d'infanterie	Metz	reserve of the 3rd Army in May 1940; the date is ours
-fra_d8c	8e division d'infanterie coloniale	Grenoble	in the Alps in May 1940; the date is ours
+fra_d8	8e division d'infanterie	Mognéville	in the south and North Africa until April 1940; reached Mognéville, Meuse, from 8 May
+fra_d8c	8e division d'infanterie coloniale	Livron	formed about 1 April 1940 near Rambouillet; to the Alps in mid-May
 fra_d7na	7e division d'infanterie nord-africaine	Valdahon	formed 16 March 1940; the ready date is ours
 fra_d87af	87e division d'infanterie d'Afrique	Constantine	to France in the winter; the date is ours
 fra_d82af	82e division d'infanterie d'Afrique	Alger	to France in the winter; the date is ours
 fra_d83af	83e division d'infanterie d'Afrique	Tunis	left behind to hold North Africa; town and date are ours
 fra_d88af	88e division d'infanterie d'Afrique	Sfax	left behind to hold North Africa; town and date are ours
-fra_d86af	86e division d'infanterie d'Afrique	Alger	left behind to hold North Africa; town and date are ours
-fra_d180af	180e division d'infanterie d'Afrique	Sousse	left behind to hold North Africa; town and date are ours
+fra_d86af	86e division d'infanterie d'Afrique	Beirut	sent to the Levant in September 1939; town and date are ours
+fra_d180af	180e division d'infanterie d'Afrique	Oran	left behind to hold North Africa; town and date are ours
 fra_d181af	181e division d'infanterie d'Afrique	Oran	left behind to hold North Africa; town and date are ours
 fra_d182af	182e division d'infanterie d'Afrique	Alger	left behind to hold North Africa; town and date are ours
 fra_d183af	183e division d'infanterie d'Afrique	Constantine	left behind to hold North Africa; town and date are ours
@@ -1453,7 +1453,7 @@ fra_dli17	17e division légère d'infanterie	Vernon	raised in haste after Dunkir
 fra_dli40	40e division légère d'infanterie	Blangy-sur-Bresle	from the 2nd Light Division of Chasseurs; raised in haste after Dunkirk; place and date are ours
 fra_dli59	59e division légère d'infanterie	Beaumont-sur-Oise	raised in haste after Dunkirk; place and date are ours
 fra_dli235	235e division légère d'infanterie	Orléans	raised in haste after Dunkirk; place and date are ours
-fra_dli236	236e division légère d'infanterie	Bernay	raised in haste after Dunkirk; place and date are ours
+fra_dli236	236e division légère d'infanterie	Elbeuf	raised in haste after Dunkirk; place and date are ours
 fra_dli237	237e division légère d'infanterie	Vernon	raised in haste after Dunkirk; place and date are ours
 fra_dli238	238e division légère d'infanterie	Meaux	raised in haste after Dunkirk; place and date are ours
 fra_dli239	239e division légère d'infanterie	Montmirail	raised in haste after Dunkirk; place and date are ours

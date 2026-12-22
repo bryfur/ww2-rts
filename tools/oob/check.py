@@ -37,6 +37,7 @@ TAKEN = {
     ("Soviet Union", "Estonia"): "1940-06-17", ("Soviet Union", "Latvia"): "1940-06-17", ("Soviet Union", "Lithuania"): "1940-06-15",
     ("Soviet Union", "Romania"): "1940-06-28", ("Hungary", "Romania"): "1940-09-05", ("United Kingdom", "France"): "1939-09-10", ("United Kingdom", "Greece"): "1941-03-07",
     ("Poland", "France"): "1939-10-01", ("Poland", "Syria"): "1940-04-12", ("Poland", "United Kingdom"): "1940-06-25",
+    ("United Kingdom", "Norway"): "1940-04-14", ("France", "Norway"): "1940-04-19", ("Poland", "Norway"): "1940-05-08",
 }
 # The day files units_DATE.tsv: whose divisions must be there in full. Everything else in them is a choice.
 DAYS = {"1939-11-30": ("Finland",), "1940-04-09": ("Norway", "Denmark"), "1940-05-10": ("Germany", "France", "Belgium", "Netherlands")}
@@ -562,7 +563,8 @@ def check_day(m, day, known, over):
             date(r, "available", w)
         r["x"], r["y"] = FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72))
         land, ok = m.at(r["x"], r["y"]), {r["nation"]} | SAME_LAND.get(r["nation"], set())
-        if land not in ok and TAKEN.get((r["nation"], land), "9") > day and not (land == "sea" and m.near(r["x"], r["y"], 2) & ok):
+        ok |= {b for (a, b), d in TAKEN.items() if a == r["nation"] and d <= day}
+        if land not in ok and not (land == "sea" and m.near(r["x"], r["y"], 2) & ok):
             errors.append(f"{w}: lies in {land}")
     for r in rows:
         p = here.get(r["parent"])

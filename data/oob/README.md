@@ -3,7 +3,7 @@
 Who stood where on 1 September 1939, across Europe, with a source and a confidence for every row. The text files here are
 the truth: edit them by hand, then run the check. Nothing generates them.
 
-    tools/dev/run python3 tools/oob/check.py --png shots/oob.png [--at LON LAT WIDTH_KM] [--nation NAME]
+    tools/dev/run python3 tools/oob/check.py --png shots/oob.png [--at LON LAT WIDTH_KM] [--nation NAME] [--day 1940-05-10]
 
 It returns 0 when all is well, compares the totals with published ones, and draws every unit on the 1939 map (filled:
 ready on 1 September; outline: later).
@@ -14,7 +14,12 @@ ready on 1 September; outline: later).
 |---|---|
 | `units.tsv` | Every formation, 1,065 rows. Columns in `docs/areas.md` |
 | `unit_names.tsv` | For each unit: its name in its own language, the place its position stands for, what is special |
-| `units_later.tsv` | Formations raised after 1 September, to mid-1941, with the date they are ready. Same columns, no parent |
+| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 480 rows. Same columns; a parent where one is known |
+| `unit_changes.tsv` | What became of formations by then: renamed, converted, divided, sent home, disbanded, with the date; 229 rows. Its head explains the words |
+| `units_1939-11-30.tsv` | Finland and the four Soviet armies on its border, the first day of the Winter War |
+| `units_1940-04-09.tsv` | Norway and Denmark, before dawn |
+| `ships_1940-04-09.tsv` | The ships of those landings, group by group, with where they were that morning and what became of them |
+| `units_1940-05-10.tsv` | The west before dawn, with every German division wherever it was |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
@@ -39,6 +44,13 @@ ready on 1 September; outline: later).
 - `corps` also stands for operational groups and similar commands. Units smaller than a division are `brigade`, also
   regiments that fought on their own, frontier guards and fortress sectors.
 - Units south of 34° N are left out because the map ends there: Egypt, Palestine, most of Libya, Morocco, the Canaries.
+
+- **Later formations**: `available` is the day a unit is ready, not the day it was raised (that is in its note). A later unit that takes the place
+  of an old one is named in `unit_changes.tsv` with `into`: a program that reads only `units_later.tsv` counts both.
+- **Changes** are history for units that history left whole. Losses in battle are not in the file, but for the 51st Highland Division, whose name
+  passed to another. The Baltic armies end there in 1940, because they were made part of the Red Army after the annexation.
+- **The three days** use the ids of `units.tsv` and `units_later.tsv`, with the name and type of the day. Parents may be of another nation
+  (the 51st Highland under the French Colonial Corps). check.py wants every division of the armies concerned in the file.
 
 - **Corps troops** stand at the headquarters of their parent, because no source says where each battalion was. A few battalions that the
   charts lend to a division are listed under the corps.
@@ -67,13 +79,24 @@ ready on 1 September; outline: later).
 - The Luftwaffe on 1 September, to the single aircraft (Holm's list); which Soviet air regiment was stationed where (archive table); the
   bases and aircraft of the RAF's squadrons.
 
+- The three days: which division stood under which corps and army (charts for the day, checked against a second list for Germany); headquarters
+  towns of the French corps and of about 30 French divisions, of the Belgian divisions, and of the German divisions in reserve.
+- Later formations: every German division but a few marked low (Tessin, German Wikipedia); the Soviet mechanised corps, their divisions,
+  commanders and tanks; in which month a Soviet rifle division first appears in a western district (archive tables).
+
 **Inferred**: 
+- On the three days, the spot of a German division within its corps' strip, and of a French, British or Dutch division within its corps' sector: set
+  by hand from the map of the corps. The spots of the Soviet divisions of 30 November follow the road each of them attacked on.
 - The exact spot of a German division within its assembly area, and the headquarters of German corps for which no town was found.
 - Soviet divisions within their group's concentration area; which second echelon corps led which division, and their dates.
 - Garrisons of the Greek, Yugoslav, Bulgarian, Swedish and Swiss divisions; Greek, Yugoslav, Hungarian and Turkish command
   charts are from 1940 or 1941, not 1939.
 
 **Guessed**, look here first when better books are at hand:
+- **Later formations** outside Germany and the Soviet mechanised corps: the British, Polish, Greek, Hungarian and Romanian ones, the Finnish divisions of
+  June 1941 and the French light divisions of June 1940 are from memory. Dates of readiness are ours everywhere, except where a unit was
+  only renamed. Towns of the Soviet rifle divisions raised in spring 1941 are from memory.
+- **Establishments** of the new types of 1940 and 1941, the strength of the Soviet tank divisions, and the merchant ships of the Norwegian campaign.
 - **Italy**: garrisons and commanders are sourced (Wikipedia, one source each); the armies above them and all dates are ours.
 - **Romania**: garrisons, corps and the 1st Army are from one site (Grecu); corps towns, the other armies and the cavalry are from memory.
 - **Hungary**: brigades, commanders and founding dates are sourced; the towns of all but three brigades are ours.
@@ -99,9 +122,11 @@ ready on 1 September; outline: later).
 
 ## Missing
 
-- Navies; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
+- Navies, but for the ships of 9 April 1940; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
 - Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
 - Company layouts for France, Britain, Slovakia and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
   with some weapons it does not have (mortars of 50 mm, infantry guns, howitzers of 122 to 155 mm, anti-aircraft guns).
-- Soviet, British, French and Italian formations raised after September 1939, but for a few armoured ones.
+- Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Turkey, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
+  was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.
+- Soviet districts other than Leningrad on 30 November 1939, and the divisions at home in Britain on 10 May 1940.

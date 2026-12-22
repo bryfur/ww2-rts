@@ -1,0 +1,34 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence
+# Norway and Denmark on 9 April 1940, before dawn. Germans stand where they landed that day or waited for it; Allied brigades where they were, `available` on the
+# day they landed in Norway. The ships: ships_1940-04-09.tsv. Same ids as units.tsv and units_later.tsv; staffs and brigades that stood only here are new. To
+# check the campaign against history and for later starts, not a script.
+ger_c21		Germany	corps		Group XXI	Nikolaus von Falkenhorst	53.550	9.990			niehorster,tessin	high
+ger_gb3	ger_c21	Germany	division	German mountain division, 3rd	3rd Mountain Division	Eduard Dietl	68.430	17.400	80	1940-04-09	niehorster,enwiki	high
+ger_d69	ger_c21	Germany	division	German infantry division, 2nd wave	69th Infantry Division	Hermann Tittel	60.390	5.330	85	1940-04-09	niehorster,enwiki	high
+ger_d163	ger_c21	Germany	division	German infantry division, 7th and 8th wave	163rd Infantry Division	Erwin Engelbrecht	59.910	10.740	85	1940-04-09	niehorster,enwiki	high
+ger_d196	ger_c21	Germany	division	German infantry division, 7th and 8th wave	196th Infantry Division	Richard Pellengahr	54.370	18.600	95	1940-04-12	niehorster,enwiki,ours	medium
+ger_d181	ger_c21	Germany	division	German infantry division, 7th and 8th wave	181st Infantry Division	Kurt Woytasch	53.500	9.940	95	1940-04-20	niehorster,enwiki,ours	medium
+ger_d214	ger_c21	Germany	division	German infantry division, 3rd wave	214th Infantry Division	Max Horn	54.130	12.100	95	1940-04-17	niehorster,ours	low
+ger_gb2		Germany	division	German mountain division, 2nd	2nd Mountain Division	Valentin Feurstein	54.330	10.140	95	1940-05-01	niehorster,ours	low
+ger_c31	ger_c21	Germany	corps		XXXI Corps Command	Leonhard Kaupisch	54.520	9.500			niehorster	high
+ger_d170	ger_c31	Germany	division	German infantry division, 7th and 8th wave	170th Infantry Division	Walter Wittke	54.810	9.330	95	1940-04-09	niehorster,ours	high
+ger_rb11	ger_c31	Germany	brigade	German motorised brigade	11th Rifle Brigade (motorised)	Günther Angern	54.860	8.930	100	1940-04-09	niehorster,ours	high
+ger_d198	ger_c31	Germany	division	German infantry division, 7th and 8th wave	198th Infantry Division	Otto Roettig	54.170	12.090	95	1940-04-09	niehorster,ours	high
+nor_hq		Norway	army		Norwegian Army	Kristian Laake	59.920	10.740			enwiki	high
+nor_d1	nor_hq	Norway	division	Norwegian division	1st Division	Carl Johan Erichsen	59.120	11.390	25	1940-04-12	enwiki,ours	high
+nor_d2	nor_hq	Norway	division	Norwegian division	2nd Division	Jacob Hvinden Haug	59.950	10.800	25	1940-04-12	enwiki,ours	high
+nor_d3	nor_hq	Norway	division	Norwegian division	3rd Division	Einar Liljedahl	58.160	7.980	20	1940-04-12	enwiki,ours	high
+nor_d4	nor_hq	Norway	division	Norwegian division	4th Division	William Steffens	60.450	5.450	20	1940-04-14	enwiki,ours	high
+nor_d5	nor_hq	Norway	division	Norwegian division	5th Division	Jacob Ager Laurantzon	63.420	10.400	15	1940-04-14	enwiki,ours	high
+nor_d6	nor_hq	Norway	division	Norwegian division	6th Division	Carl Gustav Fleischer	69.060	18.520	60	1940-04-09	enwiki,ours	medium
+nor_fb	nor_hq	Norway	brigade	Norwegian brigade group	East Finnmark Battalions		69.720	30.030	50	1939-10-15	enwiki,ours	medium
+den_hq		Denmark	army		Danish Army	William Prior	55.680	12.550			niehorster	high
+den_ds	den_hq	Denmark	division	Danish division	Zealand Division	Hans Rolsted	55.730	12.400	60	1940-04-09	niehorster,memory,ours	medium
+den_dj	den_hq	Denmark	division	Danish division	Jutland Division	Frederik Essemann	56.450	9.400	60	1940-04-09	niehorster,memory,ours	medium
+gbr_wo		United Kingdom	army_group		War Office	Edmund Ironside	51.505	-0.120			enwiki	high
+gbr_b146	gbr_wo	United Kingdom	brigade	British independent brigade	146th Infantry Brigade	Charles Phillips	56.020	-3.440	95	1940-04-16	enwiki	high
+gbr_b148	gbr_wo	United Kingdom	brigade	British independent brigade	148th Infantry Brigade	Harold Morgan	56.050	-3.400	70	1940-04-18	enwiki	high
+gbr_b24g	gbr_wo	United Kingdom	brigade	British independent brigade	24th Guards Brigade	William Fraser	55.950	-4.760	95	1940-04-15	enwiki	high
+gbr_b15	gbr_wo	United Kingdom	brigade	British independent brigade	15th Infantry Brigade	Herbert Smyth	50.350	2.800	100	1940-04-23	enwiki,ours	medium
+fra_dlch1		France	division	French light chasseur division	1st Light Division of Chasseurs	Antoine Béthouart	48.390	-4.490	95	1940-04-19	enwiki,france1940	medium
+pol_podhale		Poland	brigade	Polish mountain brigade in France	Podhale Rifle Brigade	Zygmunt Bohusz-Szyszko	48.410	-4.450	100	1940-05-08	enwiki,ours	medium

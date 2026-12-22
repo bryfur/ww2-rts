@@ -36,20 +36,18 @@ ger_d20m	1939-11-01	convert		20th Infantry Division (motorised)	German motorised
 ger_d29m	1939-11-01	convert		29th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours
 ger_d2m	1939-11-01	convert		2nd Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours
 ger_fl7	1939-11-01	convert		7th Air Division	German airborne division		memory	low	grew to two parachute regiments by May 1940
+ger_g15	1939-11-01	into	ger_d395				memory,ours	low	
 ger_gaachen	1939-11-01	into	ger_d526				memory,ours	low	
 ger_a5	1939-11-04	rename		18th Army			tessin	high	Frontier Command Centre in Poland from 13 October
 ger_g1	1939-11-07	into	ger_c31				tessin	high	
 sov_uf	1939-11-14	rename		Kiev Special Military District			memory	medium	
+ger_bkoenigsberg	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_bnetze	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_g12	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_g14	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_g15	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_g1b	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_g3	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_g9	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_gb1	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_gb2	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_gb3	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_gmedem	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 ger_gwendel	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
 fin_ck	1939-12-15	disband					ours	low	the covering troops joined the divisions behind them

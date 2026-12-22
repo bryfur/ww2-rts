@@ -46,6 +46,9 @@ struct Pack {
     std::vector<Place> places;
     std::vector<Skeleton> skeletons;
     std::vector<Clip> clips;
+    std::vector<uint32_t> tasks;                                        // for each place the name of what a man does there (Serve, LoadHigh ...), or an empty one
+    std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
+    std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
 
     Pack() = default;

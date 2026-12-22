@@ -51,6 +51,7 @@ void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out);
 constexpr float kSkyReach = 14000;
 
 class Figures {
+    friend class Trains;
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
@@ -78,8 +79,8 @@ private:
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+        uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
-        uint8_t act = NoAct;                    // what he does more exactly than `clip`, which stands in for it
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
     void show(Model m, float dist, Figure f, const Pose& p);

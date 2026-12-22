@@ -46,7 +46,7 @@ def main(out, files):
     # Pages are read one by one while the game runs, so what is met together lies together: by the lines of tools/assets/groups.
     groups = [l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'groups')) if l.strip() and l[0] != '#']
     def group(h):
-        n = f"{h['family']}/{h['name']}"
+        n = f"{h['family']}/{h['name']}:{h['models'][0]['kind'] if h['models'] else ''}"
         return next((i for i, g in enumerate(groups) if re.search('^' + g[1], n)), len(groups))
     squares, shared, less = [], {}, {}
     for k, h in enumerate(heads):
@@ -103,16 +103,17 @@ def main(out, files):
             while len(n) > 1 and n[-1] > n[-2]: n.pop(); m['levels'].pop()
     # Shapes in pieces, for a reader at the end of a line: first the far levels of everything, then the near ones of what is met together.
     pieces, piece = [[[], [], 0, 0]], {}
-    MOST = 400000                                           # vertices in a piece, 8 MB: the graphics card has room for so many and changes them as they are wanted
-    for g in range(len(groups) + 1):
-        fresh = True
-        for k, h in enumerate(heads):
-            if group(h) != g: continue
-            for j, m in enumerate(h['models']):
-                n = [(len(files[k][1][f'm{j}_v{i}']), len(files[k][1][f'm{j}_i{i}'])) for i in range(len(m['levels']))]
-                near = [i for i in range(len(n)) if i < 2 and i < len(n) - 1]
-                if near and (fresh or pieces[-1][2] + sum(n[i][0] for i in near) > MOST): pieces.append([[], [], 0, 0]); fresh = False
-                for i in range(len(n)): w = piece[k, j, i] = len(pieces) - 1 if i in near else 0; pieces[w][2] += n[i][0]; pieces[w][3] += n[i][1]
+    MOST = (100000, 200000)                                 # vertices and indices in a piece, 2.4 MB: the graphics card has places of one size and changes what is in them
+    def together(h, n):                                     # within a group: what one country or one kind of land has; men by their army
+        w = n.split('_')
+        return (w[1] if len(w) > 2 else '') if h['family'] == 'build' else re.match('[A-Z]+[a-z]*', n)[0] if h['family'] == 'men' else ''
+    order = sorted((group(h), together(h, m['name']), k, j) for k, h in enumerate(heads) for j, m in enumerate(h['models']))
+    for _, _, k, j in order:
+        m = heads[k]['models'][j]
+        n = [(len(files[k][1][f'm{j}_v{i}']), len(files[k][1][f'm{j}_i{i}'])) for i in range(len(m['levels']))]
+        near = [i for i in range(len(n)) if i < 2 and i < len(n) - 1]
+        if near and (len(pieces) == 1 or any(pieces[-1][2 + q] + sum(n[i][q] for i in near) > MOST[q] for q in (0, 1))): pieces.append([[], [], 0, 0])
+        for i in range(len(n)): w = piece[k, j, i] = len(pieces) - 1 if i in near else 0; pieces[w][2] += n[i][0]; pieces[w][3] += n[i][1]
     chunks, start = bytearray(), []
     for q in pieces: q[3] += q[3] & 1; start.append([nv, ni]); chunks += struct.pack('<4I', nv, q[2], ni, q[3]); nv += q[2]; ni += q[3]
     for k, h in enumerate(heads):

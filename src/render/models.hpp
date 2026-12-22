@@ -5,6 +5,7 @@
 #include "gpu.hpp"
 #include "pack.hpp"
 #include "planting.hpp"
+#include "shelf.hpp"
 #include "view.hpp"
 #include <condition_variable>
 #include <mutex>
@@ -61,32 +62,28 @@ public:
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};
     float fine = 1;
-    struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0; } stats;
+    struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0, pieces = 0, pages = 0, starved = 0; } stats;
 
 private:
-    struct Batch { uint32_t model, level, first, count; bool broken; };
+    struct Batch { uint32_t model, level, first, count; bool broken; float pixels; };
     Pack pack_;
     Gpu* gpu_ = nullptr;
     // Pages of textures on their way: loaders take the one most wanted.
-    enum class State : uint8_t { Away, Coming, Here };
     struct Page { uint32_t page; bool good; std::vector<uint8_t> base, surface; uint32_t mip = 0, row = 0; uint64_t at = 0; bool begun = false; };        // how far it has gone up
     void fetch(bool first);                             // a loader; from a server only the first one takes pages that nobody has asked for
     void arrive();                                      // pages go to the graphics card, a piece a frame
-    void place(Page& p);                                // a place for it, somebody else's if need be
+    bool place(Page& p);
     struct Near { size_t chunk; std::vector<uint8_t> v, i; };
     std::vector<Near> near_;                            // pieces of the shapes on their way
-    // Room for vertices, 100 MB: a card need not take more than 128 MB in one piece. The far levels always stay.
+    // Room for vertices: 100 MB on a small card, 400 on others.
     static constexpr uint64_t kVertices = 5000000;
-    uint64_t capacity_ = 0, empty_ = 0, roomy_ = 0;     // in all; not taken; that and what is out of sight
-    std::vector<State> chunk_;
-    std::vector<int64_t> home_;                        // where the vertices of each piece begin on the card, -1: not there
-    std::vector<double> touched_;                       // when each was last drawn
-    int nextChunk(bool first) const;
-    bool settle(size_t chunk);
-    std::vector<uint32_t> lack_, need_;                 // how much of each piece this frame missed; and the last one did
+    Shelf pieces_, textures_;                           // which pieces of the shapes and which pages are on the card. Loaders take from `next` under the lock
+    uint64_t farV_ = 0, farI_ = 0, slotV_ = 1, slotI_ = 2;              // vertices and indices of the far levels, which stand first; and in the place of a piece
     std::vector<uint16_t> chunkOf_;                     // of each level
-    uint32_t level(const Pack::Model& m, uint32_t l, uint32_t many, int32_t& vertex);
-    bool bring(bool first);
+    uint32_t level(const Pack::Model& m, uint32_t l, float pixels, int32_t& vertex, uint32_t& index);
+    float covers(const Pack::Model& m, float scale, float dist) const;
+    std::vector<float> pixels_;                         // by key_: how many they cover
+    float pixel_ = 1e-3f;                               // radians
     void shape();                                       // the shapes go there
     bool here();
     bool readShapes(std::vector<std::vector<uint8_t>>& raw) const;
@@ -96,18 +93,11 @@ private:
     static constexpr int kFirst = 30;                   // frames before anything is fetched that is not in the picture
     std::vector<Pack::Level> shown_;                    // levels as the graphics card has them: page kNoPage until it is there
     static constexpr uint32_t kNoPage = ~0u;
-    // The graphics card keeps so many pages and no more, 11 MB each: 246 MB. When all places are taken, a page that is wanted gets that of
-    // the one nobody has seen for longest, if it has been out of sight for a while.
-    static constexpr uint32_t kRoom = 22;               // half of it on a small card, which takes its memory from the machine's
-    static constexpr double kLinger = 3;                // seconds
-    uint32_t room_ = 0, used_ = 0, spare_ = 0;          // places; those taken or promised; those that could be given away
-    std::vector<uint32_t> layer_;                       // of each page here
-    std::vector<uint32_t> free_;                        // places not taken
+    // The graphics card keeps so many pages and no more, 11 MB each: 246 MB; half of it on a small card, which takes its memory from the machine's.
+    static constexpr uint32_t kRoom = 22;
+    uint32_t room_ = 0;
     std::vector<bool> hay_;                             // of each model: a stook or hay, which ends at 700 m
-    std::vector<double> seen_;                          // when each page was last wanted
-    double now_ = 0, last_ = 0;
-    std::vector<State> state_;
-    std::vector<uint32_t> wish_, asked_;                // how much of each page this frame draws; and the last one did
+    double last_ = 0;                                   // when the last picture was
     std::vector<Page> come_;
     std::vector<std::thread> loaders_;
     std::mutex mutex_;
@@ -119,7 +109,7 @@ private:
     Textures set_;                                      // the two above
     Pipeline broken_, solid_, cut_, solidShadow_, cutShadow_, contact_;
     Pipeline thing_[2][2];                              // [sun][with holes]
-    struct Run { uint32_t tile, model, level, first, count; float fit; };
+    struct Run { uint32_t tile, model, level, first, count; float fit, pixels; };
     std::vector<Run> runs_;
     std::vector<Instance> list_;
     std::vector<uint32_t> key_, count_;                 // model * 8 + broken * 4 + level of each; how many of each key

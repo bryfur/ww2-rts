@@ -676,7 +676,7 @@ int main(int, char** argv) {
                 Campaign c = land(0);
                 add(c, 1, 30, 25, 0), add(c, 1, 30, 20, 0), add(c, 2, 60, 25, 0);
                 c.timeline[0].hour = day * 24;
-                c.home.files = files36, c.home.nation = 1;
+                c.home.files = files36, c.home.nation = 1, c.home.planHours = c.nations[1].planHours;
                 const auto& d = *files36->data;
                 c.home.kinds = {{int16_t(d.type("panzer"))}, {int16_t(d.type("infantry"))}, {}, {}}, c.home.regions.resize(d.regions.size());
                 c.begin();
@@ -685,6 +685,7 @@ int main(int, char** argv) {
             Campaign a = from(60), b = from(5000);
             run(a, 59), run(b, 59);
             check(a.home.economy.peace() && b.home.economy.peace(), "peace in January 1936, and the books are kept", a.home.economy.today());
+            check(a.nations[1].planHours > 6 && a.nations[1].planHours <= 9, "half the officers it needs: hours from an order to the troops, not 6", a.nations[1].planHours);
             const int64_t before = a.home.economy.trained(), listed = a.home.economy.reserve();
             const Campaign saved = a;
             run(a, 63), run(b, 63);

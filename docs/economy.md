@@ -86,7 +86,11 @@ when its `start.tsv` has an `exchange`. The plants, people and rules are the sam
   more slowly, at worst at half speed. In a war the reserve's officers come to them, and the measure is the mobilisation plan's 22.
 - **Steel is not rationed at first**: half of it goes to whoever has ordered. When for two months a tenth more is ordered than there is, quotas begin for good; by history's decisions that is January 1937, with a fifth less capacity June 1936.
   Then, as in the war, a quota is a promise: what does not come is owed, office by office, and is made good before new steel is given out, as far as a third more goes.
-- **Aircraft** crash and wear out without a war, and a model no longer built goes to the schools.
+- **Aircraft** crash and wear out without a war, and a model no longer built goes to the schools. `spares` is the part of the aircraft works that makes engines and parts: with a tenth 58 in a hundred can fly (57 in August 1938), with three tenths 80, and fewer new ones are built.
+- **The plan of the army** (`steps.tsv`, `causes.tsv`; the divisions themselves are rows of `data/oob/raising.tsv`). Each division is begun when its causes are there, as long after the last of them as history's plan had it, and takes a cadre from its
+  parents, who lose some of what they had learnt. Causes are facts of the governments (`held:rhineland`, `held:austria`), mobilisation, or his own decision `programme`. He can have fewer in a year (`plan.most`) or all sooner (`plan.ahead`).
+  In peace a division has 68 % of its men. `out/economy --start 1936-01-01 --plan` lists every division beside the day it stood in history: the 4th Panzer Division stands on 8 November 1938, two days early; most of the others come within three months.
+- **Too few officers** also slow the staffs: an order takes up to half as long again until the troops have it.
 - **Money.** What the forces cost above the taxes is owed. What savings and bills cannot take up drives prices, and dear goods sell badly abroad.
 - **Countries that are annexed** are regions like any other: `hold()` gives their works, and rows of `events_history.tsv` that need the region bring workers, soldiers, gold and arms
   (`gain.*`, `seize.*`). Nothing comes because a date has come.
@@ -95,10 +99,10 @@ Rows `war.KEY` of `start.tsv` take the place of KEY with mobilisation: rationing
 
 **What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 9 % too low in the run, and that may be why.
 
-By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (1938: -9 %), aircraft and the cost of the forces; the ore dug in 1938 is 14 % too much. The mean of the unemployed is 6 % too high in 1936 and 14 % too low in 1937: the winters
-are too mild. The bridge of `docs/prewar.md`: on 1 October 1938 46 divisions (46), 2,607 tanks (2,608), 2,850 combat aircraft (3,194); on 1 September 1939 105 divisions (103), 3.83 million men (3.74), 2,030,000 t of steel a month (1,975,000), 970,000 t of
-ammunition (1,154,000), tanks by model within 17 %. Nothing was pulled at the end: what was wrong was a rule (hands in the chemical works were measured by the works of 1936). Going on into the war without a new fit it makes 97 % of the other start's steel in 1940
-and 90 % in 1942, tanks 95 and 87, aircraft 92 and 86.
+By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports and the cost of the forces, and within 11 % for aircraft; the ore dug in 1938 is 12 % too much, the stock of ore at the end of 1938 right within 3 %. The mean of the unemployed is 2 % too high in 1936 and 11 %
+too low in 1937; the winters are still 15 to 25 % too mild. The bridge of `docs/prewar.md`: on 1 October 1938 45 divisions (46), 2,590 tanks (2,608), 2,870 combat aircraft (3,194); on 1 September 1939 103 divisions (103), 3.83 million men (3.74), 2,025,000 t of steel a month (1,975,000),
+967,000 t of ammunition (1,154,000), tanks by model within 13 %. Most start values and many rates are ours and were set so that these years come out: it is a fit and no proof. Going on into the war without a new one it makes 97 % of the other start's steel in 1940 and 90 % in 1942, tanks 94 and 86,
+aircraft 91 and 85.
 
 **Who waits** (`--wait 1938-11-01`): free currency stays at the floor where it has been since 1936, and exports fall from 430 to 330 million RM a month as prices rise. From September 1938 to September 1941 steel goes from 1,955,000 to 1,800,000 t a month, for
 want of hands and not of ore; civilian life from 85 to 74 of 100, for want of food and fibres from abroad; and eleven divisions ordered each autumn give 67 where conquest and call-up gave 105. It wears down, it does not break.
@@ -106,6 +110,12 @@ want of hands and not of ore; civilian life from 85 to 74 of 100, for want of fo
 `might()` is Germany as others see it, and `powers.tsv` what the others had, 1933 to 1939: for the governments of `src/states`, whose alarm and programmes turn on it.
 
 The record from January 1936 is in `1936-01-01/facts.tsv`, a line for every month; the war's record follows it.
+
+## Papers
+
+A few times a year the economy asks (`papers.cpp`; the sheet's layer puts it on the desk, `src/app/paper.hpp`): the steel of the next quarter when it is rationed, the free currency twice a year when it is much too small, the autumn order every March, and once each the great
+programme and two years of service. The first answer stands and changes nothing. The prices of the others are read from the economy run on for half a year under each; an answer that would change nothing one can see is left out, and a question with one answer is not put. What he answers
+holds against history's decisions for a time (a quarter, a year, for ever), then the staff follows history again. `out/economy --papers` prints them all; `--answer N` always gives the same.
 
 ## Forced labour, plunder and persecution
 

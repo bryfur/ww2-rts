@@ -16,6 +16,7 @@ void Economy::peaceBegins() {
     auto& p = peace_;
     p.on = 1, p.idle = D.get("idle"), p.exchange = D.get("exchange"), p.prices = 1000;
     p.reserve[Served] = D.get("reserve_served"), p.reserve[Old] = D.get("reserve"), p.labour = D.labour(monthOf(day_));
+    p.fit = D.get("fit_least") + policy.spares * 13 / 10;
     p.officers = D.get("officers"), p.reserveOfficers = D.get("reserve_officers");
     std::fill(std::begin(p.cadets), std::end(p.cadets), D.get("cadets") / 12);
     rationed_ = 0;

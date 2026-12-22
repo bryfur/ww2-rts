@@ -192,6 +192,7 @@ struct Policy {
     int term = 12;                              // months a recruit serves, before the war
     int64_t courses = 0;                        // men a month who never served and are taught for ten weeks
     int cadets = 1600;                          // a year, to be officers two years later
+    int spares = 100;                           // thousandths of the aircraft works that make engines and parts for machines that fly already
     int olds = 0;                               // thousandths of what the field army lacks that is kept back from new divisions
     bool cadre = false;                         // a new division gets a tenth of its men from old ones: it learns faster, they lose their best
     bool half = false;                          // send divisions to the front before training is finished
@@ -260,6 +261,7 @@ struct Month {                                  // the books of one month, the s
     int64_t food[kLands] = {}, mouths = 0;     // taken from others this month, by Data::lands; what Germany, its forces and its workers would eat
     int64_t earned = 0, spent[kAbroad] = {}, wanted[kAbroad] = {}, exchange = 0;            // before the war: trade, thousands of Reichsmark; exchange: gold and free currency
     int64_t freeEarned = 0, freeSpent[kAbroad] = {}, freeWanted[kAbroad] = {}, clearing = 0;            // of that in free currency; what is owed to us in clearing
+    int64_t fit = 0;                            // of a thousand combat aircraft, those that can fly
     int64_t officers = 0, led = 0, courses = 0, labour = 0, reserves[kReserves] = {};       // officers with the army and thousandths of those it needs; men in short courses and in the labour service
     int64_t quota[kUses] = {}, arrears[kUses] = {};         // steel promised for a month, and what is still owed of it
     int64_t rationed = 0, ordered = 0;          // steel goes by the plan alone; what was on order while it did not
@@ -309,6 +311,7 @@ public:
     int64_t reserve() const { return peace_.reserve[Served] + peace_.reserve[Half] + peace_.reserve[Old]; }
     int64_t reserve(Reserve r) const { return peace_.reserve[r]; }
     int64_t officers() const { return peace_.officers; }    // of the army, with those recalled; in a war with those of the reserve
+    int fit() const { return int(peace_.fit); }             // thousandths of the combat aircraft that can fly; 0: not reckoned
     int64_t led() const;                        // thousandths of the officers it needs
     bool rationed() const { return rationed_ != 0; }
     int64_t arrears(int use) const { return arrears_[use]; }
@@ -415,6 +418,7 @@ private:
         int64_t clearing = 0, freeEarned = 0;
         int64_t reserve[kReserves] = {}, course[3] = {}, labour = 0;          // course: by the months still to go
         int64_t officers = 0, reserveOfficers = 0, cadets[24] = {};
+        int64_t fit = 0;                        // stays in a war, as the officers do
         int64_t got[kAbroad][kPurses] = {}, want[kAbroad][kPurses] = {}, spent[kAbroad][kPurses] = {};          // got: thousandths of what was wanted
         int64_t term[48] = {};                  // recruits by the months they have served
     } peace_;

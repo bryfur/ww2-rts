@@ -81,7 +81,13 @@ void Campaign::air() {
     const int n = int(zones_.size());
     std::fill(zones_.begin(), zones_.end(), Zone{});
     // Mechanics work through the night: a quarter of what stands in the hangars.
-    for (size_t i = 0; i < wings.size(); ++i) if (Wing& w = wings[i]; w.ready < w.planes) w.ready = int16_t(std::min<int>(w.planes, w.ready + draw(float(w.planes - w.ready) * 0.25f, int(i), 22)));
+    for (size_t i = 0; i < wings.size(); ++i) {
+        Wing& w = wings[i];
+        // Where the economy reckons with spares, no more can fly than it has parts for.
+        const int most = home && w.nation == home.nation && home.economy.fit() ? w.planes * home.economy.fit() / 1000 : w.planes;
+        if (w.ready < most) w.ready = int16_t(std::min<int>(most, w.ready + draw(float(w.planes - w.ready) * 0.25f, int(i), 22)));
+        else w.ready = int16_t(most);
+    }
     for (auto& m : airMoves) if (!m.done && hour >= m.hour && war(wings[size_t(m.wing)].nation) && passes(wings[size_t(m.wing)].nation, owner[size_t(m.cell)])) wings[size_t(m.wing)].cell = m.cell, m.done = true;
     if (at_war_.empty()) return;
     bool open = false;                                          // nobody left to fight: the squadrons rest

@@ -516,6 +516,8 @@ int main(int, char** argv) {
         // Free currency can be had, at a loss. Officers cannot be had in a hurry. Short courses make the reserve.
         const Economy dumped = other({{"freeexport", 250}}, late);
         check(sum(dumped, "free", 1937) > sum(base, "free", 1937) * 1.8 && sum(dumped, "exports", 1937) < sum(base, "exports", 1937) * .92, say("sold for free currency: %.0f million, not %.0f", sum(dumped, "free", 1937), sum(base, "free", 1937)));
+        const Economy parts = other({{"spares", 300}}, late), none3 = other({{"spares", 0}}, late);
+        check(parts.fit() > base.fit() + 150 && base.fit() > none3.fit() + 80 && sum(parts, "aircraft", 1937) < sum(base, "aircraft", 1937) * .85, say("aircraft that can fly, of a thousand: %.0f with many spares, %.0f as it was", parts.fit(), base.fit()));
         const int two = dayOf({1938, 3, 2});
         const Economy school = other({{"cadets", 5000}}, two), usual = run(p, two), untaught = other({{"courses", 0}}, war);
         check(school.month(monthOf(late) - 2)->officers < usual.month(monthOf(late) - 2)->officers + 100 && school.officers() > usual.officers() + 500, "more cadets are officers two years later, and not before");

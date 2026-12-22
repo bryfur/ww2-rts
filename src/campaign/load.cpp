@@ -556,6 +556,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     Table link;
     if (const uint8_t de = nation("Germany"); !std::getenv("WW2_NO_ECONOMY") && de && nation::load(nation::findData(f.own), *files, why, at.id) && link.read(own("economy", "economy.tsv"))) {
         const auto& d = *files->data;
+        c.home.planHours = c.nations[de].planHours;
         c.home.nation = de, c.home.kinds.resize(c.types.size()), c.home.regions.resize(d.regions.size());
         for (auto& r : link.rows) {
             const std::string what = link.text(r, "what"), key = link.text(r, "key");

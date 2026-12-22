@@ -383,6 +383,13 @@ void Economy::monthBegins() {
         training_[D.get("training_months") - 1] += fit - late, training_[5] += late;
     }
     now_.called = called;
+    if (peace_.fit) peace_.fit += (std::min<int64_t>(800, D.get("fit_least") + policy.spares * 13 / 10) - peace_.fit) / 6;       // parts are used up and stores filled within half a year
+    if (peace_.officers && !peace_.on) {                        // in a war the schools go on, and those who are called up have officers among them; one of fifty dead is one
+        auto& p = peace_;
+        p.officers += p.cadets[0] + called / 60 - (months_.empty() ? 0 : months_.back().dead / 50);
+        for (int k = 0; k < 23; ++k) p.cadets[k] = p.cadets[k + 1];
+        p.cadets[23] = policy.cadets / 12;
+    }
     if (peace_.on) peaceMonth(mul(called, policy.callup[Army], std::max<int64_t>(1, sum(policy.callup, kServices))));
     if (policy.comb > 0) {                                      // men and women alike, as they are found there; no more than there is work for
         const int64_t base = std::clamp<int64_t>(needBase() - workers(Base), 0, policy.comb / 2), arms = std::max<int64_t>(0, part(needFloor(), 1050) - workers(Arms));
@@ -616,7 +623,9 @@ void Economy::shops(int dim) {
             auto& g = D.designs[i];
             if (g.shop != s || tooled_[i] <= 0) continue;
             int64_t price = g.learn ? g.price + mul(g.price, g.learn * 1000, g.learn * 1000 + made_[i]) : g.price;
-            int64_t n = mul(mul(rm, tooled_[i], 1000), 1000, std::max<int64_t>(1, price)), full = n;     // thousandths of a piece
+            int64_t n = mul(mul(rm, tooled_[i], 1000), 1000, std::max<int64_t>(1, price));     // thousandths of a piece
+            if (s == PlaneShop && peace_.fit) n = mul(n, 1000 - policy.spares, 900);         // the prices have a tenth for spares in them
+            const int64_t full = n;
             int64_t copper = part(g.steel, D.copperArms(now_.month)) / (s == CivilShop || s == RailShop ? 4 : 1);
             Limit l = idle;
             auto cap = [&](int64_t have, int64_t each, Limit by) { if (each > 0 && part(n, each) > have) n = mul(std::max<int64_t>(0, have), 1000, each), l = by; };
@@ -712,6 +721,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
     int64_t planes = 0;
     for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].kind >= Fighter && D.designs[i].kind <= DiveBomber) planes += fielded_[i] / 1000;
     int64_t flights = part(planes, D.get("sorties_per_plane")), asked = 0;
+    if (peace_.fit) flights = mul(flights, peace_.fit, 580);    // what a machine flies is measured in a year in which that many could
     for (auto& f : d.front) asked += f.fuel[0];
     for (int f = 0; f < kFronts; ++f) {
         int64_t fuel = transit_[f][day_ & 15][kShells], n = std::min(fuel / std::max<int64_t>(1, D.get("avgas_per_sortie")), mul(flights, d.front[f].fuel[0], std::max<int64_t>(1, asked)));
@@ -948,7 +958,7 @@ void Economy::fill(Month& m) const {
         m.freeSpent[k] = peace_.spent[k][Free], m.freeWanted[k] = peace_.want[k][Free];
     }
     m.freeEarned = peace_.on ? peace_.freeEarned : 0, m.clearing = peace_.clearing;
-    m.officers = peace_.officers, m.led = led(), m.courses = sum(peace_.course, 3), m.labour = peace_.labour, m.rationed = rationed_, m.ordered = rationed_ ? 0 : sum(order_, kUses);
+    m.fit = peace_.fit, m.officers = peace_.officers, m.led = led(), m.courses = sum(peace_.course, 3), m.labour = peace_.labour, m.rationed = rationed_, m.ordered = rationed_ ? 0 : sum(order_, kUses);
     std::copy(peace_.reserve, peace_.reserve + kReserves, m.reserves), std::copy(quota_, quota_ + kUses, m.quota), std::copy(arrears_, arrears_ + kUses, m.arrears);
     m.lootedWagons = looted_[0], m.lootedLocomotives = looted_[1];
     m.seizedWorks = 0;
@@ -1254,7 +1264,7 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     static const char* const abroad[kAbroad] = {"food", "fibres", "ore", "oil", "metals", "rubber", "rest"};
     for (int i = 0; i < kAbroad; ++i) f(std::string("abroad.") + abroad[i], p.abroad[i], 0, kMost);
     f("freeexport", p.dollars, 0, 400);
-    f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000);
+    f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300);
 }
 }  // namespace
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value) {

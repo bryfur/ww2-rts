@@ -54,6 +54,7 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "idle") v = double(m.idle) / 1e6;
     else if (s == "reserve") v = double(m.reserve) / 1e6;
     else if (s == "officers") v = double(m.officers) / 1e3;
+    else if (s == "fit") v = double(m.fit) / 10;
     else if (s == "led") v = double(m.led) / 10;
     else if (s == "courses") v = double(m.courses) / 1e3;
     else if (s == "rationed") v = double(m.rationed);

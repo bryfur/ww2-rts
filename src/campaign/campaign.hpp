@@ -332,6 +332,7 @@ struct Country {
     std::vector<std::vector<int16_t>> kinds;                    // [Type]: divisions of the economy it stands for
     uint8_t nation = 0;
     nation::Economy economy;
+    int8_t planHours = 0;                                       // of its staffs when they have officers enough; from the files
     uint8_t following = 1;                                      // history's decisions, until the player signs his own
     std::vector<uint8_t> taken;                                 // [event of the economy's file]: done
     struct Depot {                                              // at the railheads of a front, kilograms and men

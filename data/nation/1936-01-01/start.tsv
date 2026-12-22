@@ -198,6 +198,7 @@ winter_build	800		ours	low	Thousandths of the building that stops in the hardest
 trades_hire	35		ours	low	Thousandths of those without work
 aircraft_worn	32		ours	low	Thousandths of the combat aircraft that crash or are worn out in a month of peace
 aircraft_retired	45		ours	low	And of a model no longer built that go to the schools
+fit_least	450		MURRAY	medium	Thousandths of the combat aircraft that fly without any spares: so that a tenth of the works on spares gives the 57 in a hundred of August 1938
 peace_strength	680		OOB	medium	Thousandths of its war establishment that a division has in peace: strength_pct of units_1936-01-01.tsv
 ration_at	1100		ours	low	Steel is rationed when for two months a tenth more is ordered than there is, thousandths
 winter_other	18		ours	low	Of a thousand men in other trades, who loses his work in a month of the hardest frost

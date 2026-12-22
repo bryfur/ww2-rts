@@ -285,7 +285,7 @@ private:
         tabs_.push_back({"Steel", "Who gets the steel that is made. A branch that gets more than it can work gives it back; one that gets less stands idle.", {all("Steel", "steel.", use, kUseName, kUses)}});
         tabs_.push_back({"Factories", "The floor of the metal industries: what each branch is to have. What moves stands idle for four months, and an eighth of it is lost on the way.", {all("Factory floor", "floor.", use, kShopName, kShops)}});
         tabs_.push_back({"Tanks", "What the tank works build. A new model means two idle months, and the first pieces cost twice the work.", {models("Tank works", {TankShop})}});
-        tabs_.push_back({"Aircraft", "What the aircraft works and the shipyards build. A ship laid down now is handed over in ten months or more.", {models("Aircraft works", {PlaneShop}), models("Shipyards", {Shipyard}), models("Railway works", {RailShop})}});
+        tabs_.push_back({"Aircraft", "What the aircraft works and the shipyards build. A ship laid down now is handed over in ten months or more.", {models("Aircraft works", {PlaneShop}), {"In place of new ones", false, {{"Engines and spares", "spares", 300, 10, "‰"}}}, models("Shipyards", {Shipyard}), models("Railway works", {RailShop})}});
         tabs_.push_back({"Guns", "What the weapon and vehicle works build.", {models("Weapon works", {GunShop}), models("Vehicle works", {TruckShop})}});
         tabs_.push_back({"Shells", "What the ammunition works fill, by weight.", {all("Ammunition", "shells.", shell, kShellName, kShells)}});
         tabs_.push_back({"Trade", "Before the war raw materials and food are bought with what exports earn. There are two purses: free currency buys everywhere, and there is little of it; all else is goods against goods, land by land. What free currency lacks can in part be had there, dearer.", {{"What is bought first", true, {{"Food and fodder", "abroad.food"}, {"Cotton, wool, hides, timber", "abroad.fibres"}, {"Iron ore", "abroad.ore"}, {"Oil", "abroad.oil"}, {"Copper, other metals", "abroad.metals"}, {"Rubber", "abroad.rubber"}, {"Everything else", "abroad.rest"}}}, {"What is sold", false, {{"For free currency, at a loss", "freeexport", 400, 5, "‰"}}}}});
@@ -312,6 +312,7 @@ private:
     }
 
     bool available(const std::string& key) const {
+        if (key == "spares") return eco().fit() > 0;
         if (key.rfind("mix.", 0) != 0) return true;
         int i = book().data->design(key.substr(4));
         return i >= 0 && book().data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || book().data->designs[size_t(i)].from > book().data->begins - 365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
@@ -538,6 +539,7 @@ private:
         auto look = [](auto& l, const std::string& k) { for (auto& q : l) if (q.first == k) return double(q.second); return 0.0; };
         for (auto& g : tab.groups) {
             double all = 0, before = 0;
+            if (std::none_of(g.dials.begin(), g.dials.end(), [&](auto& d) { return available(d.key); })) continue;
             for (auto& d : g.dials) all += look(drafted, d.key), before += look(signedNow, d.key);
             y += step * 0.8f;
             p.type(r.x0, y, g.title, 16);

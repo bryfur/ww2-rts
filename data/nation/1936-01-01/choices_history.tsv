@@ -69,6 +69,7 @@ date	key	value	unit	source	note
 1936-01-01	callup.air	6500		ours	
 1938-01-01	callup.air	9000		ours	
 1936-01-01	callup.navy	1100		ours	
+1936-01-01	spares	100		ours	A tenth of the aircraft works, as the prices reckon
 1936-01-01	freeexport	90		ours	
 1936-10-01	courses	24000		OOB	808,000 half-trained men by August 1939 (growth_1936_1939.tsv)
 1936-01-01	cadets	1600		OOB	Cadets a year (officers.tsv)

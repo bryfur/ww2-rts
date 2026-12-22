@@ -190,6 +190,9 @@ public:
     std::array<uint64_t, kNations> pledged{};                   // whose ships it lets in though it is not at war yet: allies and those it has given its word
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
     virtual void bombers(std::vector<Planes>&) const {}         // every group that could be sent against ships on some day, with what it could spare; planes: those that are in this hour
+    // An open shore, for that country's troops: free; held by an enemy on it or beside it, as far as they know or, `there`, as they find it; or closed to them, because it is a neutral's.
+    enum Coast : uint8_t { Free, Held, Closed };
+    virtual Coast coast(uint8_t, Point, bool) const { return Free; }
     virtual bool joined(uint8_t, Point, Point) const { return true; }      // whether that country's troops can walk from the land near the one to the land near the other
     std::vector<Need> needs;
     std::vector<Planes> planes;
@@ -251,13 +254,13 @@ struct Voyage {
     int16_t load = 24, unload = 24;                             // hours
     int16_t ships = 0, knots = 12;
     uint64_t sunk = 0, seen = 0;                                // by ship; seen: by nation, in the last hours
-    int32_t seenHour = -1000, lostMen = 0, lostTanks = 0;
+    int32_t seenHour = -1000, lostMen = 0, lostTanks = 0, taken = 0;     // lostMen: drowned or killed; taken: in the enemy's hands
     bool home = false;                                          // called back
     std::vector<Point> way;
     Route line;                                                 // worked out of `way`, not saved
     bool open() const { return leg == Sailing || (leg == Landing && what.shore); }          // under way, or at anchor off a shore: no harbour protects it
 };
-struct Landed { int32_t cargo = -1; Point at; int32_t lostMen = 0, lostTanks = 0; bool shore = false, home = false, all = false; };      // all: nobody is left
+struct Landed { int32_t cargo = -1; Point at; int32_t lostMen = 0, lostTanks = 0, taken = 0; bool shore = false, home = false, all = false; };      // all: no ship is left; whoever is not lost or taken was picked up
 
 struct Plan {                                                   // data/navy/plans.tsv: what a command means to do with a squadron when a war begins or threatens
     uint8_t nation = 0;
@@ -361,7 +364,8 @@ public:
     void risk(const Lift& l, Passage_& r, const Shore& s) const;
     Passage_ orderVoyage(const Lift& l, const Shore& s);
     void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins
-    bool stopVoyage(int32_t cargo);                             // true if it is given up at once; at sea it turns back, and `landed` tells of it
+    enum class Halt : uint8_t { None, Ended, Turned, Late };   // there was no voyage; given up at once; the ships turn back, and `landed` tells of it; they are landing or on the way back already
+    Halt stopVoyage(int32_t cargo);
     const Voyage* voyage(int32_t cargo) const { for (auto& v : voyages) if (v.what.cargo == cargo) return &v; return nullptr; }
     // What this nation may be told of a squadron: its own and its friends' as they are, a foreign one as last reported.
     bool sees(uint8_t nation, int squadron, const Shore& s, Sight& out) const;
@@ -455,6 +459,8 @@ private:
     int size(const Convoy& c) const;                            // ships in it
     // troops.cpp
     void voyaging(const Shore& s);
+    bool still(Voyage& v, const Shore& s, Point here);           // asks every hour whether what was true at the order still is, and does the next best; false: the voyage is over
+    bool reroute(Voyage& v, const Shore& s, Point here);         // from here to another harbour: near the goal, or else home; false: there is none
     void draw(Voyage& v) const;                                 // its line
     void hit(const Merchant& m, Cause c);
     Pose station(const Convoy& c, double way, double port) const;

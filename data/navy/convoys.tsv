@@ -1,10 +1,10 @@
 # Routes on which ships sail together once their country is at war with somebody who sinks them. days: of the war, from which convoys leave; every: hours between two of them in one direction; columns side by side.
-# home: from or to, the end where the escorts lie; escorted: how far from there they go along, km (0: all the way). Nothing here says that a convoy arrives. parts: outward bound, km from home where the convoy is dissolved and each goes on alone (0: it is not). share: thousandths of the route's ships that sail in convoy, the others alone; 650 on the ocean is fitted to Roskill's 5,756.
+# home: from or to, the end where the escorts lie; escorted: how far from there they go along, km (0: all the way). Nothing here says that a convoy arrives. parts: outward bound, km from home where the convoy is dissolved and each goes on alone (0: it is not). share: thousandths of the route's ships that sail in convoy, the others alone; 800 on the ocean is fitted to Roskill's 5,756.
 # Not all trade: the official history counts 5,756 ships in convoy to the end of 1939 (Roskill I, chapter VI), the US Navy's report 51 over 900 in September, and "roughly half the shipping" in the first six months. The colliers of the east coast, those to France and to Scandinavia therefore sail alone here, though some went with FN, FS, BC and ON.
 route	days	every	columns	home	escorted	parts	share	source	confidence	note
 uk_east_coast	3	48	2	from	0	0	1000	roskill	high	FN from 6 September 1939, FS from the 7th; every other day; two columns in the swept channel
 uk_norway	62	96	4	from	0	0	1000	roskill	high	ON from 4 November 1939, HN from the 7th; every fourth day or so is ours
-uk_atlantic	4	72	7	to	700	800	650	roskill,ours	medium	OB from 7 September 1939, HX from the 16th; one line for both; escorts to 12 or 15 degrees west
-uk_south	11	120	6	to	700	800	650	roskill,ours	medium	SL from 14 September 1939
-uk_gibraltar	23	96	6	to	700	0	650	roskill,ours	medium	HG from 26 September 1939, OG from 1 October
+uk_atlantic	4	72	7	to	700	800	800	roskill,ours	medium	OB from 7 September 1939, HX from the 16th; one line for both; escorts to 12 or 15 degrees west
+uk_south	11	120	6	to	700	800	800	roskill,ours	medium	SL from 14 September 1939
+uk_gibraltar	23	96	6	to	700	0	800	roskill,ours	medium	HG from 26 September 1939, OG from 1 October
 iraq_oil	14	240	2	to	0	0	1000	ours	low	

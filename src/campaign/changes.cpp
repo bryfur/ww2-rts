@@ -159,6 +159,7 @@ void Campaign::arrivals() {
         const uint8_t there = owner[size_t(p.cell)];
         const bool sea = u.nation != there;                     // at home it goes by rail, two days ahead
         if (hour / 24 != p.hour / 24 - (sea ? 0 : 2)) continue;
+        if ((this->sea && this->sea.voyage(p.unit)) || waitsFor(p.unit) >= 0 || std::find(crossed_.begin(), crossed_.end(), p.unit) != crossed_.end()) continue;       // somebody sends it, or has sent it, by ship
         if (!u.inField() || u.state == State::Away || u.held || !war(u.nation) || !friends(u.nation, there) || nations[there].fallen || (!sea && hostileNear(u.cell, u.nation))) continue;
         if (!sea) {
             if (u.state == State::Mobilising) { if (int c = room(p.cell, u.nation); c >= 0) put(p.unit, c), u.target = c; }         // it forms up where it is needed

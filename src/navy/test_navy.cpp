@@ -3,6 +3,7 @@
 #include "campaign/campaign.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
+#include <bit>
 #include <chrono>
 #include <algorithm>
 #include <cmath>
@@ -227,7 +228,7 @@ int main() {
             const auto w = uk.considerVoyage(first_, douai);
             check(w.ok && uk.hash() == none, w.ok ? "a division can go to France: hours until it is ashore" : w.no.c_str(), w.lands);
             printf("      %d ships of %d tons in all, from %s to %s, at sea in %d hours, %d such at one time\n", w.ships, w.tons, uk.sea.book->ports[size_t(std::max(0, w.from))].name.c_str(), uk.sea.book->ports[size_t(std::max(0, w.to))].name.c_str(), w.sails, w.most);
-            check(uk.orderVoyage(first_, douai).ok && !uk.considerVoyage(first_, douai).ok && uk.orderVoyage(second_, douai).ok, "ordered, and not twice");
+            check(uk.orderVoyage(first_, douai).ok && uk.orderVoyage(first_, douai).ok && uk.orderVoyage(second_, douai).ok && uk.sea.voyages.size() == 2, "ordered, and told once more: one voyage each");
             const int men = uk.units[size_t(first_)].men, since = uk.hour;
             bool aboard = false, same = true, seen_ = false, watched_ = false;
             int hours = 0;
@@ -251,6 +252,95 @@ int main() {
             for (int h = 0; h < 24 * 8 && t.state == campaign::State::OnShip; ++h) uk.step();
             check(t.inField() && uk.owner[size_t(t.cell)] == uk.player, "the other, called back, is at home");
         } else check(false, "the 1st and 2nd Division");
+        // Every man of a division is somewhere in the end: with it, drowned, taken or picked up; and the war, the books and the news say the same.
+        {
+            double sx, sy;
+            map::project(-1.2, 60.3, sx, sy);
+            const int shetland = ground->cellAt(sx, sy);
+            int counted = 0, wrong = 0, sunk = 0, gone_ = 0, told = 0;
+            for (int seed = 1; seed <= 6; ++seed) {
+                campaign::Campaign g_ = war;
+                g_.seed = uint64_t(seed);
+                while (g_.hour < g_.start + 12 * 24) g_.step();
+                int i = -1;
+                for (int k = 0; k < int(g_.units.size()); ++k) if (g_.units[size_t(k)].id == "ger_d10") i = k;
+                if (i < 0) continue;
+                if (const auto r_ = g_.orderVoyage(i, shetland); !r_.ok) { printf("      seed %d: %s\n", seed, r_.no.c_str()); continue; }
+                Voyage last;
+                int before = 0, toll = 0;
+                for (int h = 0; h < 24 * 30 && g_.sea.voyage(i); ++h) { last = *g_.sea.voyage(i), before = g_.units[size_t(i)].men, toll = g_.units[size_t(i)].toll + g_.units[size_t(i)].lost; g_.step(); }
+                if (g_.units[size_t(i)].state == campaign::State::OnShip) before = g_.units[size_t(i)].men, toll = g_.units[size_t(i)].toll + g_.units[size_t(i)].lost, g_.step();
+                const campaign::Unit& u = g_.units[size_t(i)];
+                int said = 0;
+                for (auto& e : g_.events) if (e.text.find(u.name) == 0 && (e.text.find("men lost at sea") != std::string::npos || e.text.find("taken prisoner") != std::string::npos)) { int a = 0, b = 0; if (const size_t at_ = e.text.find(", "); at_ != std::string::npos) std::sscanf(e.text.c_str() + at_, ", %d men lost at sea, %d", &a, &b); said = a + b; }
+                ++counted, sunk += std::popcount(last.sunk);
+                const int books = u.toll + u.lost - toll;
+                if (u.gone_()) ++gone_, wrong += u.men != 0 || books != before;
+                else wrong += before - u.men != books || books != said, told += said;
+            }
+            check(counted >= 4 && sunk > 10 && !wrong, ("divisions sent to the Shetlands whose men do not add up, of " + std::to_string(counted) + ", " + std::to_string(gone_) + " lost, ships sunk " + std::to_string(sunk) + ", men the others lost " + std::to_string(told)).c_str(), wrong);
+        }
+        // What was true at the order is asked again every hour.
+        {
+            const int i = unit("gbr_d2");
+            const auto take = [&](campaign::Campaign& w, double lon0, double lat0, double lon1, double lat1) { for (int q : ground->landCells) { double lon, lat; map::unproject(ground->mapX(q), ground->mapY(q), lon, lat); if (lon > lon0 && lon < lon1 && lat > lat0 && lat < lat1 && w.nations[w.owner[size_t(q)]].name == "France") w.owner[size_t(q)] = foe; } };
+            const auto run_ = [&](Voyage::Leg leg, int hours, double lon0, double lat0, double lon1, double lat1) {
+                campaign::Campaign w = uk;
+                if (!w.orderVoyage(i, douai).ok) return std::string("no voyage");
+                int h = 0;
+                for (; h < 400 && w.sea.voyage(i) && w.sea.voyage(i)->leg != leg; ++h) w.step();
+                for (int k = 0; k < hours; ++k) w.step();
+                const int men = w.units[size_t(i)].men;
+                take(w, lon0, lat0, lon1, lat1);
+                for (h = 0; h < 24 * 25 && w.sea.voyage(i); ++h) w.step();
+                w.step();
+                const campaign::Unit& u = w.units[size_t(i)];
+                if (w.sea.voyage(i)) return std::string("still at sea");
+                if (u.gone_()) return std::string("gone");
+                const uint8_t o = w.owner[size_t(u.cell)];
+                return (o == foe ? "on the enemy's ground" : w.nations[o].name) + (u.men > men * 9 / 10 ? "" : ", few");
+            };
+            const auto a = run_(Voyage::Sailing, 2, -0.6, 49.2, 0.7, 49.9), b = run_(Voyage::Loading, 5, -0.6, 49.2, 0.7, 49.9), d = run_(Voyage::Gathering, 2, -0.6, 49.2, 0.7, 49.9), e = run_(Voyage::Sailing, 2, -6, 42, 9, 52);
+            check(a == "France" && b == "France" && d == "France", ("Le Havre is lost while they are at sea, on the quay, on the way: they land in " + a + ", " + b + ", " + d).c_str());
+            check(e == "United Kingdom", ("all harbours of France are lost: they come home to " + e).c_str());
+            // Ships sunk at the quay leave the men on it; a voyage given up there keeps its losses.
+            campaign::Campaign w = uk;
+            w.orderVoyage(i, douai);
+            for (int h = 0; h < 400 && w.sea.voyage(i) && w.sea.voyage(i)->leg != Voyage::Loading; ++h) w.step();
+            campaign::Campaign x_ = w;
+            const int men = w.units[size_t(i)].men;
+            for (auto& v : w.sea.voyages) if (v.what.cargo == i) v.sunk = (1ull << v.ships) - 1, v.lostMen = 40;
+            w.step(), w.step();
+            check(w.units[size_t(i)].inField() && w.units[size_t(i)].men == men - 40, "all ships sunk while loading: men left", w.units[size_t(i)].men);
+            for (auto& v : x_.sea.voyages) if (v.what.cargo == i) v.lostMen = 300, v.lostTanks = 2;
+            const int tanks = x_.units[size_t(i)].tanks;
+            const bool ended = x_.stopVoyage(i) == Navy::Halt::Ended;
+            x_.step();
+            check(ended && x_.units[size_t(i)].men == men - 300 && x_.units[size_t(i)].tanks == tanks - 2, "called back at the quay, with its losses");
+        }
+        // An open shore: somebody has come there meanwhile; and the war is over before they are there.
+        {
+            double sx, sy;
+            map::project(-1.2, 60.3, sx, sy);
+            const int shetland = ground->cellAt(sx, sy);
+            for (bool peace : {false, true}) {
+                campaign::Campaign g_ = war;
+                while (g_.hour < g_.start + 12 * 24) g_.step();
+                int i = -1, j = -1;
+                for (int k = 0; k < int(g_.units.size()); ++k) if (g_.units[size_t(k)].id == "ger_d10") i = k; else if (g_.units[size_t(k)].id == "gbr_d54") j = k;
+                const bool went = i >= 0 && j >= 0 && g_.orderVoyage(i, shetland).ok;
+                for (int h = 0; h < 400 && g_.sea.voyage(i) && g_.sea.voyage(i)->leg != Voyage::Sailing; ++h) g_.step();
+                const uint8_t him = g_.units[size_t(i)].nation, other = g_.units[size_t(j)].nation;
+                if (peace) for (int n = 0; n < campaign::kNations; ++n) { g_.nations[size_t(n)].foes &= ~(1ull << him); if (n == him) g_.nations[size_t(n)].foes = 0; }
+                else g_.units[size_t(j)].cell = g_.units[size_t(j)].target = shetland, g_.units[size_t(j)].next = -1, g_.units[size_t(j)].path.clear();
+                const bool loaded = g_.load(g_.save());         // the index by squares is made anew
+                for (int h = 0; h < 24 * 25 && g_.sea.voyage(i); ++h) g_.step();
+                g_.step();
+                const campaign::Unit& u = g_.units[size_t(i)];
+                const bool alone = u.gone_() || std::none_of(g_.at(u.cell).begin(), g_.at(u.cell).end(), [&](int k) { return g_.units[size_t(k)].nation == other; });
+                check(went && loaded && !g_.sea.voyage(i) && alone && (!peace || (u.inField() && g_.owner[size_t(u.cell)] == him)), peace ? "peace before the landing: they are at home again" : u.gone_() ? "a held shore: they are lost" : g_.owner[size_t(u.cell)] == him && g_.nations[him].name == "Germany" && ground->apart(u.cell, shetland) > 4 ? "a held shore: they turned back" : "a held shore: they stand beside it");
+            }
+        }
         // Many at once: France has ships for one of three from Africa, the others wait until those are home.
         {
             campaign::Campaign f = uk;

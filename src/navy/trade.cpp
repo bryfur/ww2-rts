@@ -587,8 +587,9 @@ void Navy::trade(const Shore& s) {
                 else if (t.convoys < 0) t.convoys = std::max(since, hour);
             }
             // At first ships wait for orders and for convoys: "merchant shipping traffic is at a low level", B.d.U. early in September 1939, "it will rise again about the
-            // beginning of October". How low is ours.
-            if (r.convoys >= 0) for (uint8_t n : r.nations) if (n && n < shared_.size() && s.war(n) && shared_[n].war >= 0 && hour - shared_[n].war < 28 * 24 && open == 1000) stop(600, Stop::Danger);
+            // beginning of October". Britain's imports were 2.8 million tons in September 1939, 3.1, 3.5, 3.7 and 3.8 in January, of some 4.6 in peace (Hancock and Gowing, British War
+            // Economy, chapter 4): so 600 of 1000 at first and two more each day, to 900, on the ocean; along the coast four weeks of it. Fitted to those five months.
+            if (r.convoys >= 0) for (uint8_t n : r.nations) if (n && n < shared_.size() && s.war(n) && shared_[n].war >= 0) stop(r.kind == Route::Ocean ? std::min(900, 600 + (hour - shared_[n].war) / 12) : hour - shared_[n].war < 28 * 24 ? 600 : 1000, Stop::Danger);
             // Many losses, and owners and crews stay at home for a while.
             if (t.passed > 40 && t.sunk * 100 > t.passed * 12) stop(500, Stop::Danger);
             t.passed += r.ships * open / 1000 * 2 / 30, t.open = int16_t(open), t.why = uint8_t(why);

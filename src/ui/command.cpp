@@ -153,10 +153,10 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         int to = cell;
         if (cell >= 0 && m != Mission::Attack && !rail) for (int d = asked / 3; d > 0 && to == cell; d = 0) if (const int n = c.ground->step(cell, (asked / 3 - 1) % 8); n >= 0 && c.ground->land[size_t(n)]) to = n;
         ++asked;
-        if (c.sea && (c.sea.voyage(k) || c.waitsFor(k) >= 0) && !c.stopVoyage(k)) { ++sent, g.report("division " + c.units[size_t(k)].name + ": the ships turn back"); continue; }
         const Reply r = rail ? c.entrain(k, to) : c.order(k, m, to);
         if (!r && r.answer == Answer::NoWay && to >= 0) { over.push_back(k); continue; }       // over the sea, then, all together
         if (!r) { why = r.answer; continue; }
+        if (c.sea) c.stopVoyage(k);                             // it was on its way to a harbour, or waited for ships: that is over with the new order
         ++sent, g.report("division " + c.units[size_t(k)].name + ": " + (rail ? "by rail to " : m == Mission::Attack ? "attack " : "go to ") + c.place(to) + " in " + std::to_string(r.arrives));
     }
     if (!over.empty()) {
@@ -171,7 +171,10 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
 void Ui::haltDivisions(app::Game& g) {
     Campaign& c = *g.war;
     for (int k : g.formations) if (k < kStaff && commanded(g, k)) {
-        if (c.sea && (c.sea.voyage(k) || c.waitsFor(k) >= 0) && !c.stopVoyage(k)) g.report("division " + c.units[size_t(k)].name + ": the ships turn back"), sound::play(sound::Cue::Pencil);
+        if (const auto h = c.sea ? c.stopVoyage(k) : navy::Navy::Halt::None; h == navy::Navy::Halt::Turned || h == navy::Navy::Halt::Ended) {
+            const std::string what = c.units[size_t(k)].name + (h == navy::Navy::Halt::Turned ? ": the ships turn back" : ": it does not sail");
+            news_.push_back({c.hour, what + ".", 0, 1, false, {}}), g.report("division " + what), sound::play(sound::Cue::Pencil);
+        } else if (h == navy::Navy::Halt::Late) refusal_ = c.sea.voyage(k)->home ? "It is on its way back" : "It is landing already", refusedAt_ = -1;
         else if (const Reply r = c.order(k, Mission::Hold, c.units[size_t(k)].cell)) g.report("division " + c.units[size_t(k)].name + ": hold in " + std::to_string(r.arrives)), sound::play(sound::Cue::Pencil);
     }
 }

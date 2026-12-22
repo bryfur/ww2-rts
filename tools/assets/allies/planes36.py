@@ -7,7 +7,8 @@ are guesses within some 10 cm. Britain: the aluminium dope of peace with bright 
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'guns')); sys.path.append(HERE)
 from air import *
 from planes import bomb
-from planes2 import rounds, stripes, nacelle, exhausts, tailwheel, headrest, FR, RWB, RB
+import planes2
+from planes2 import stripes, nacelle, exhausts, tailwheel, headrest, FR, RWB, RB
 import check
 from horse_fr import run
 
@@ -15,6 +16,28 @@ SILVER, SILVER2 = (.560, .572, .575), (.540, .552, .558)
 def coat(*a, **k): c = paints(*a, **k); c['metal'] = c['bare']; return c                                  # metal: bare sheet that counts for the length
 silver = lambda line=None: coat(SILVER, SILVER2, line=line, wear=.12)
 FRNIGHT, FRGREEN, FRSILVER = (.235, .250, .190), (.300, .330, .225), (.600, .615, .610)
+
+
+def rounds(h, wing, hw, x, y, up=None, low=None, bx=None, bz=0, side=None):
+    """planes2.rounds; but on the body's side a roundel of six triangles a colour stands in at a little distance. With 56 a colour the big ones lost the white and the blue to the limit there, and a red disc was left."""
+    planes2.rounds(h, wing, hw, x, y, up, low)
+    for s in (-1, 1) if side else ():
+        put, u = on_body(hw, s)
+        with h.levels(0): disc_near(h, (put, u), (bx, bz), side)
+        for k, (r, mat) in enumerate(side):
+            v = [put(1.6 * (k + 1))(bx + r * cos(tau * (i + .5) / 8), bz + r * sin(tau * (i + .5) / 8)) for i in range(8)]; f = [(3, 4, 7, 0), (0, 1, 2, 3), (4, 5, 6, 7)]
+            with h.levels(1): h.shell(v, f if u else [q[::-1] for q in f], mat, None, False)
+
+
+def disc_near(p, where, c, rings, n=14):
+    """air.disc for a body, close by only."""
+    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], where[0](k + 1), mat, where[1], 2 if r < .5 else 3, (0,))
+
+
+def always(h, draw):
+    """Something the outline cannot do without: it is chosen first for the farthest level."""
+    with h.levels(0, 1, 2): draw()
+    with h.levels(3): draw()
 
 
 def tailskid(h, x, z0, z): h.beam((x + .25, 0, z0), (x, 0, z), .05, .06, 'steel')

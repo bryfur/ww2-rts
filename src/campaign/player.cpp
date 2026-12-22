@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is broken and cannot attack before it has rested", "it has neither shells nor bread to attack with"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -50,7 +50,10 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     if (types[size_t(u.type)].kind == Type::Fortress && cell != u.cell) return no(Answer::Fortress);
     if (uint8_t o = owner[size_t(cell)]; !passes(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
-    r.arrives = std::max<int>(1, nations[u.nation].planHours);
+    // It refuses now, and not after a week on the road: drill() asks for the same.
+    if (m == Mission::Attack && war(u.nation) && stores(u) < 90 && !u.cut) return no(Answer::Empty);
+    if (m == Mission::Attack && war(u.nation) && u.cohesion < kStalled) return no(Answer::Worn);
+    r.arrives = std::max<int>(1, (nations[u.nation].planHours + 1) / 2);        // it goes straight to the division: the army's half of the work falls away, as for one under a staff he leads
     if (u.nextTarget >= 0 && u.nextMission == m && ground->apart(u.nextTarget, cell) <= 2) r.arrives = std::min<int>(r.arrives, u.nextIn);       // a small change to what is already on the wire
     if (cell != u.cell) {
         Unit t = u;                                             // a copy marches ahead
@@ -58,13 +61,18 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
         if (!route(t, cell, types[size_t(u.type)].motorised || m != Mission::Attack) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
         float h = 0;
         int at_ = u.cell;
-        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
+        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); if (!k) r.contact = int(std::lround(h)); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
         r.march = int(std::lround(h));
     }
     if (m == Mission::Attack && war(u.nation)) {
         float with = 0, there = worth(u.nation, cell) + 0.4f * std::max(0.0f, expected(u.nation, cell, 1) - float(fear_[u.nation][size_t(cell)]) / 10);
         for (auto& o : units) if (friends(u.nation, o.nation) && o.inField() && (o.state == State::Ready || (companies && o.state == State::Away)) && (&o == &u || (o.mission == Mission::Attack && ground->apart(o.cell, cell) <= 2))) with += power(o, true);
         if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
+        // A day of fight() against somebody half dug in, ten hours of light, this division's share of it.
+        if (there > 0.5f) r.lose = int(1.5f * (0.4f + 1.6f * 0.5f) * std::min(there, with * 3) * 10 * power(u, true) / std::max(1.0f, with)) / 50 * 50;
+        for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
+        r.works = enemies(u.nation, law[size_t(cell)]) && fort(cell) > 20;
+        r.lack = stores(u) < 300 ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : u.fatigue > 650 ? Reason::Tired : Reason::None;
     }
     return r;
 }

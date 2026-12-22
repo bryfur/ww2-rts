@@ -41,6 +41,7 @@ private:
     std::shared_ptr<const deploy::Glimpse> news_;               // what the war says round the camera
     std::shared_ptr<const campaign::Ground> ground_;
     uint8_t player_ = 0;
+    sim::Side ours_ = sim::Side::Germany;                       // the side of a battle his country stands on
     uint64_t friends_ = 0;
     bool fresh_ = false, anew_ = false, quit_ = false;
     bool leapt_ = false, serving_ = false;                      // the camera has gone where the minutes worked out know of nobody: they are made again from the one on the clock; that is under way

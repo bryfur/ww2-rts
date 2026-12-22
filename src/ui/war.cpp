@@ -1027,8 +1027,11 @@ void Ui::warTag(Paint& p, app::Game& g) {
     else if (previewUnit_ >= 0 && previewCell_ >= 0) {
         if (!preview_) a = capital(campaign::words(preview_.answer)), ink = kRed;
         else {
-            a = capital(g.war->place(previewCell_)), b = "sets off in " + hours(preview_.arrives) + ", " + hours(preview_.march) + " on the road";
+            a = capital(g.war->place(previewCell_)), b = "sets off in " + hours(preview_.arrives) + ", " + (preview_.odds > 0 ? hours(std::max(1, preview_.contact)) + " to the enemy" : hours(preview_.march) + " on the road");
             if (preview_.odds > 0) b += ", " + odds(preview_.odds);
+            if (preview_.foe > 0) b += ", " + about(preview_.foe) + " men there" + (preview_.works ? " in works" : ""); else if (preview_.works) b += ", works";
+            if (preview_.lose >= 50) b += ", some " + thousands(preview_.lose) + " of ours lost in a day";
+            if (preview_.lack != Reason::None) b += ", " + std::string(campaign::words(preview_.lack));
         }
     }
     else if (tool_ == Tool::Air && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}

@@ -87,7 +87,8 @@ struct Troop {                                                  // a battalion o
 };
 struct Aid { float guns = 0, heavy = 0, tanks = 0, antiTank = 0, engineers = 0, men = 0; int count = 0; };       // what troops add to a division
 
-constexpr int kNations = 64;                                    // country ids on the map are below this
+constexpr int kNations = 64;
+constexpr int kStalled = 600;                                   // Unit::cohesion below which an attack stalls. Ours                                    // country ids on the map are below this
 struct Nation {
     std::string name;
     int8_t skill = 0;                                           // per cent better or worse than its numbers. Invented, see docs
@@ -302,13 +303,18 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, Worn, Empty, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
     int arrives = 0;                                            // hours until the troops have it
     int march = 0;                                              // hours on the road after that; fighting not counted
+    int contact = 0;                                            // of these until it stands before the enemy it is to attack
     int odds = 0;                                               // per cent: our strength near the target against what is known there. 0: nothing known
+    // What the staff thinks of an attack. It is carried out all the same.
+    int foe = 0, lose = 0;                                      // men known to stand there; men of ours it reckons to lose in the first day of it. 0: no idea
+    bool works = false;                                         // they have works
+    Reason lack = Reason::None;                                 // what the division is short of
     std::vector<int32_t> way;                                   // squares, from the unit to the target
     operator bool() const { return answer == Answer::Yes; }
 };
@@ -497,6 +503,8 @@ public:
     void shotDown(const std::vector<int>& zones, int side, int planes);         // over a battle of companies: taken from the groups that support the front there
     // How many attack: until they are so many times as strong as the one attacked; and what stays at the border of whoever would come in for him, as a share of
     // his strength. Both ours. Set by out/outbreak alone, to see what hangs on them.
+    // What hangs on 2.5: with the armies of 1936 the Soviet Union beats Finland within sixty days in 2 of 8 wars, with 4 in 8 of 8; Germany and Italy are never that
+    // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
@@ -704,6 +712,8 @@ private:
     void peacetime(uint8_t by, uint8_t of);
     void pact();
     void drill(int unit);
+    bool ordered(const Unit& u) const;
+    bool companions(int unit) const;
     void reserves();
     void guards();
     void defend(int hq);

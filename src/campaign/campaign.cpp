@@ -319,7 +319,7 @@ void Campaign::rest() {
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
-        if (hour % 24 == 23 && at_war && !touched && u.cut == 0 && u.supply > 400 && u.men < u.start) {
+        if (hour % 24 == 23 && at_war && !touched && u.state != State::Mobilising && u.cut == 0 && u.supply > 400 && u.men < u.start) {
             int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
             if (home && u.nation == home.nation) {              // those the depots of his front have sent
                 auto& d = home.depot[frontOf(u.cell)];
@@ -372,7 +372,7 @@ void Campaign::rearGoes(uint8_t who, int men, bool interned) {
 int Campaign::rally(const Unit& u, int men) {
     Unit* best = nullptr;
     int far = 9;                                                // 70 km: three nights on foot. Invented, as is the share of them that gets there
-    for (Unit& o : units) if (o.inField() && o.nation == u.nation && &o != &u && o.id.rfind("garrison:", 0) == 0 && o.cohesion > 250) if (int d = ground->apart(o.cell, u.cell); d < far) far = d, best = &o;
+    for (Unit& o : units) if (o.inField() && o.nation == u.nation && &o != &u && stronghold(o.cell) && (types[size_t(o.type)].kind == Type::Fortress || o.id.rfind("garrison:", 0) == 0) && o.cohesion > 125) if (int d = ground->apart(o.cell, u.cell); d < far) far = d, best = &o;
     if (!best) return 0;
     const int come = int(int64_t(men) * (best->cut > 24 ? 35 : 70) * (12 - far) / 1200);
     best->men += come, best->start += come;
@@ -392,7 +392,8 @@ void Campaign::leave(Unit& u, State end, int percent) {
     }
     n.tanksLost += u.tanks + u.broken;
     say(end == State::Interned ? Event::Interned : Event::Lost, u.nation, u.cell, types[size_t(u.type)].men >= 9000 ? 1 : 0, u.name + (end == State::Interned ? " crosses the border and is interned" : end == State::Captured ? " lays down its arms" : " is destroyed")).unit = int(&u - units.data());
-    u.lost = u.men, u.toll += u.men, u.men = 0, u.tanks = u.broken = u.guns = 0;
+    u.toll += u.lost + u.men;                                   // with what the last hour cost
+    u.lost = u.men, u.men = 0, u.tanks = u.broken = u.guns = 0;
     u.endCell = u.cell, u.endHour = hour;
     put(int(&u - units.data()), -1);
     u.state = end, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;

@@ -23,7 +23,7 @@ enum class Land : uint8_t { Sea, Plain, Wood, Marsh, Hills, Mountain };
 // Directions, anticlockwise from east. The opposite of d is d ^ 4.
 constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 
-struct City { std::string name; int cell; int people; uint8_t country; bool capital; int garrison = 0; };     // people in thousands, 1939 where we know it; men it raises when the enemy comes near
+struct City { std::string name; int cell; int people; uint8_t country; bool capital; int garrison = 0; bool strong = false; };      // strong: a place to be besieged, with stores, a garrison or the government in it. People in thousands, 1939 where we know it; men it raises when the enemy comes near
 
 struct Ground {                                                 // never changes; shared by every copy of a war
     int w = 0, h = 0;
@@ -138,6 +138,7 @@ struct Unit {                                                   // a division, o
     int8_t facing = 0;                                          // towards the enemy
     int8_t front = 0;                                           // squares of front it holds
     int16_t cut = 0;                                            // hours without a way home
+    int16_t siege = 0;                                          // hours enemy troops have stood all round it: `cut` only says who owns the land
     int32_t lost = 0;                                           // men, in the last hour
     int16_t ammo = 1000, fuel = 1000;                           // as `supply`, which is food and fodder: 1000 is all its columns carry
     int16_t formation = -1;                                     // in the economy that raised it
@@ -451,6 +452,8 @@ private:
     void muster();                                              // ties the divisions of the first morning to the economy's
     void account();                                             // once a day
     void recruit(const nation::Supply::Arrival& a);
+    bool besieged(const Unit& u) const;                         // enemy troops on six of the eight sides
+    bool stronghold(int cell) const { const int k = ground->city[size_t(cell)]; return k >= 0 && ground->cities[size_t(k)].strong; }
     bool raised(const Unit& u) const { return home && u.nation == home.nation && !home.kinds[size_t(u.type)].empty(); }      // by the economy, not by the calendar
     // command.cpp
     void look();

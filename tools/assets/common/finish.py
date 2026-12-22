@@ -11,8 +11,7 @@ VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<f4
 FRAMES = 32                                                     # steps of a movement at most
 
 def arguments():
-    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    return a
+    return [a for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) if a]
 DRAFT = '--draft' in arguments()                                # small and quick, to look at shapes
 NOSHEET = '--no-sheet' in arguments()
 

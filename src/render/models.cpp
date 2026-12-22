@@ -8,10 +8,12 @@
 #include "models_frag.h"
 #include "models_cut_frag.h"
 #include "models_shade_frag.h"
+#include "models_contact_vert.h"
+#include "models_contact_frag.h"
 
 namespace render {
 namespace {
-struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
+struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot[6]; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
 struct Tables { VkDeviceAddress shapes, levels, parts, poses, vertices; };
 const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 size_t up16(size_t n) { return (n + 15) / 16 * 16; }
@@ -28,7 +30,7 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
 
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
-        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0};
+        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {m.foot[0], m.foot[1], m.foot[2], m.foot[3], m.foot[4], m.foot[5]}};
         if (m.skeleton != 0xffff) s.bones = pack_.skeletons[m.skeleton].bones, s.pose = pack_.skeletons[m.skeleton].pose;
         shapes.push_back(s);
     }
@@ -95,6 +97,9 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
     solid_ = gpu.pipeline(p);
     p.frag = models_cut_frag;
     cut_ = gpu.pipeline(p);
+    PipelineInfo g{models_contact_vert, models_contact_frag, layout_, colour, depth, samples};
+    g.write = false, g.blend = true;
+    contact_ = gpu.pipeline(g);
     PipelineInfo d{models_vert, {}, layout_, VK_FORMAT_UNDEFINED, VK_FORMAT_D32_SFLOAT};
     d.compare = VK_COMPARE_OP_LESS_OR_EQUAL, d.bias = 1.5f;
     solidShadow_ = gpu.pipeline(d);
@@ -109,7 +114,7 @@ void Models::shutdown() {
     gpu_->waitIdle();
     for (auto* b : {&vertices_, &indices_, &tables_}) gpu_->destroy(*b);
     for (auto* i : {&base_, &surface_}) gpu_->destroy(*i);
-    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_}) vkDestroyPipeline(gpu_->device, *p, nullptr), *p = VK_NULL_HANDLE;
+    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_}) vkDestroyPipeline(gpu_->device, *p, nullptr), *p = VK_NULL_HANDLE;
     vkDestroyPipelineLayout(gpu_->device, layout_, nullptr), vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
     layout_ = VK_NULL_HANDLE, setLayout_ = VK_NULL_HANDLE, gpu_ = nullptr;
     list_.clear(), key_.clear(), count_.clear(), batches_.clear(), pack_.close();
@@ -159,6 +164,14 @@ void Models::draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun) {
     vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 0, 2, sets, 0, nullptr);
     vkCmdBindIndexBuffer(c, indices_.handle, 0, VK_INDEX_TYPE_UINT16);
     struct { VkDeviceAddress frame, instances, tables; uint32_t level, sun; } push{frame, instances_, tables_.address, 0, sun};
+    if (!sun) {                                                         // the ground first, dark under what stands on it
+        vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, contact_);
+        vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+        for (const Batch& b : batches_) {
+            const auto kind = pack_.models[b.model].kind;
+            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree) vkCmdDraw(c, 6, b.count, 0, b.first);
+        }
+    }
     for (int holes = 0; holes < 2; ++holes) {
         bool bound = false;
         for (const Batch& b : batches_) {

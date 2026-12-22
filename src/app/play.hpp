@@ -74,6 +74,13 @@ public:
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "friends") {                         // the greatest battle that our friends fight without us: DISTANCE
+                    bool found = false;
+                    if (g.war) for (auto& f : g.fights) if (!found && !f.ours.empty() && std::none_of(f.ours.begin(), f.ours.end(), [&](int k) { return g.war->units[size_t(k)].nation == g.nation; }))
+                        found = true, at_[0] = g.war->ground->mapX(f.cell), at_[1] = g.war->ground->mapY(f.cell), look(at_[0], at_[1], opt(1), opt(2), opt(3)), printf("friends fight: %s\n", f.name.c_str());
+                    if (!found) printf("NOWHERE a battle of our friends\n"), good_ = false;
+                    continue;
+                }
                 const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
                 if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
@@ -179,7 +186,8 @@ public:
             } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
             else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
-            else if (what == "click" || what == "double") {
+            else if (what == "click" || what == "double" || what == "try") {               // try: a click, if the interface shows it
+                if (what == "try" && std::none_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); })) continue;
                 if (place(x, y)) {
                     int b = number(1);
                     move(x, y), run(0.05), press(b, true, 1), press(b, false, 1);

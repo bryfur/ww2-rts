@@ -10,7 +10,7 @@ constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kWide = 280, kEdge = 12;
 static const char* const kStances[] = {"Stand", "Attack", "Hold", "Demonstrate", "Delay", "Withdraw", "Halt"};
 // An arrow without a waypoint is bent a little, so that neighbours can be told apart; this is where its middle lies.
-static Spot midway(Spot a, Spot b, int hq) { const double k = hq % 2 ? 0.05 : -0.05; return {(a.x + b.x) / 2 - (b.y - a.y) * k, (a.y + b.y) / 2 + (b.x - a.x) * k}; }
+Spot midway(Spot a, Spot b, int hq) { const double k = hq % 2 ? 0.05 : -0.05; return {(a.x + b.x) / 2 - (b.y - a.y) * k, (a.y + b.y) / 2 + (b.x - a.x) * k}; }
 static std::string point(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? "a point " + place : place; }
 std::string odds(int percent) {
     if (percent >= 900) return "hardly anybody known there";
@@ -319,7 +319,7 @@ void Ui::drawWar(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const double dist = p.v.camera.dist;
     const int open = openHq(g);
-    if (dist < 3.4e6 && plans_ != 2) {
+    if (dist < 3.4e6 && plans_ != 2 && !skies_) {
         for (size_t h = 0; h < c.hqs.size(); ++h) {
             const Hq& q = c.hqs[h];
             if (int(h) == open || !c.friends(g.nation, q.nation) || !c.war(q.nation) || c.nations[q.nation].fallen || q.level > 2) continue;

@@ -13,7 +13,7 @@ using namespace campaign;
 namespace {
 // All of these are ours. A battle of eight divisions on 48 km is about what the rules can still run quickly, and about a corps' front.
 constexpr int kMostMen = 8 * 16000, kMostSquares = 5;           // no battle grows beyond this: the front is cut there
-constexpr double kTile = 8192;                                  // of the map at 32 m a cell; grounds are cut on whole ones
+constexpr double kTile = map::tileSize(10);                     // 8 km; grounds are cut on whole ones
 constexpr int kMostTiles = 9;
 constexpr double kMargin = 9000, kEdge = 2500;                  // metres of ground around the squares; no company closer to the edge than that
 constexpr double kNear = 4500;                                  // an enemy this close is contact
@@ -92,10 +92,14 @@ int Fights::minute(int threads) {
 }
 
 void Fights::hour(Campaign& c) {
-    book(c);
-    part(c);
-    meet(c);
+    static const bool tell = getenv("WW2_FIGHTS");
+    auto at = [&](const char* w) { if (tell) fprintf(stderr, "%d %s\n", c.hour, w); };
+    at("book"), book(c);
+    at("part"), part(c);
+    at("meet"), meet(c);
+    at("serve");
     for (auto& f : list) serve(c, f);
+    at("done");
     int companies = 0;
     for (auto& f : list) for (auto& m : f.battle->companies) companies += !m.gone();
     tally.most = std::max(tally.most, int(list.size())), tally.companies = std::max(tally.companies, companies);
@@ -253,7 +257,8 @@ void Fights::enter(Campaign& c, Fight& f, const std::vector<int>& units) {
         std::erase_if(f.members, [&](const Fight::Member& o) { return o.unit == q.unit && !o.here && (m.men = o.men, m.tanks = o.tanks, true); });      // back again: one account
         f.members.push_back(m);
     }
-    for (auto& h : f.battle->headquarters) h.study = {}, h.options.clear();
+    // A staff cannot go on weighing when the field has changed under its map: it looks again.
+    for (auto& h : f.battle->headquarters) { h.study = {}, h.options.clear(); if (h.step != sim::Headquarters::Leaving) h.step = sim::Headquarters::Watching, h.look = f.battle->tick; }
     f.battle->changed();
     f.shot = f.battle->tick;                                    // begun anew
 }

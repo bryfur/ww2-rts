@@ -5,9 +5,6 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from broken import *
 import kit, city, mill
 BR = ('brick', (.55, .50, .47))
-class Blind:                                                            # windows without glass or frames: black holes
-    def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: old(m, o, al, up, w, h, 'dark', .5)
-    def __exit__(s, *a): kit.Mesh.cell = s.old
 def floors(m, l, b, x0, x1, tint=.55, skip=0):
     X0, X1, Y0, Y1, H, n = b; st = (H - .6) / n
     if l > 2: return

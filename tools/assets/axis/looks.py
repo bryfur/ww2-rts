@@ -15,9 +15,8 @@ def man(col, at):
 
 def stage():
     import kit
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
-    for d in pr.devices: d.use = d.type == 'OPTIX'
-    s.cycles.device = 'GPU'; s.cycles.samples = 48; s.cycles.use_denoising = True; s.render.threads_mode = 'FIXED'; s.render.threads = 4
+    s = bpy.context.scene; s.render.engine = 'CYCLES'
+    s.cycles.samples = 12; s.cycles.use_denoising = True; s.render.threads_mode = 'FIXED'; s.render.threads = 4
     s.view_settings.view_transform = 'Standard'; s.view_settings.exposure = 0
     c = kit.collection('stage'); w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .68, .90, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); c.objects.link(sun); sun.data.energy = 4.6; sun.data.angle = .01; sun.data.color = (1, .95, .87); sun.rotation_euler = (math.radians(42), 0, math.radians(-125))
@@ -36,7 +35,7 @@ def shot(path, eye, look, w, h, lens=None, ortho=None):
     cam.data.type = 'ORTHO' if ortho else 'PERSP'
     if ortho: cam.data.ortho_scale = ortho
     if lens: cam.data.lens = lens
-    s.camera = cam; s.render.resolution_x, s.render.resolution_y = w, h; s.render.filepath = path; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True)
+    s.camera = cam; s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 62; s.render.filepath = path; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True)
 
 
 def sheet(name, levels, out, args):

@@ -1,6 +1,6 @@
 # All .wm files into one file for the game: tools/dev/run python3 tools/assets/common/pack.py OUT [FILES...]
 # Needs numpy and zstd, not Blender. The format is written down in src/render/pack.hpp; both must change together.
-import sys, os, json, struct, math
+import sys, os, json, re, struct, math
 import numpy as np
 try:
     from compression import zstd                                # Python 3.14
@@ -25,16 +25,28 @@ def main(out, files):
     fail = []
 
     # Textures into pages: squares sorted by size fill the pages along a Z curve without gaps.
-    squares, shared = [], {}
+    # Pages are read one by one while the game runs, so what is met together lies together: by the lines of tools/assets/groups.
+    groups = [l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'groups')) if l.strip() and l[0] != '#']
+    def group(h):
+        n = f"{h['family']}/{h['name']}"
+        return next((i for i, g in enumerate(groups) if re.search('^' + g[1], n)), len(groups))
+    squares, shared, less = [], {}, {}
     for k, h in enumerate(heads):
         for i, t in enumerate(h['textures']):
             if t['width'] != t['height'] or t['width'] not in (256, 512, 1024, 2048): fail.append(f"{h['name']}: texture of {t['width']} x {t['height']}")
-            squares.append((-t['width'], k, i))
+            # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
+            # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
+            t['drop'] = 0
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            t['width'] >>= t['drop']
+            squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k
     squares.sort()
-    spot, at = {}, 0
-    for w, k, i in squares:
+    spot, at, last, full = {}, 0, None, (PAGE // 256) ** 2
+    for g, w, k, i in squares:
         n = (-w // 256) ** 2                                    # in cells of 256
+        if g != last and at % full > full // 2: at = -(-at // full) * full                      # a group begins a page of its own, unless it only finds a corner used
+        at = -(-at // n) * n; last = g
         page, c = divmod(at, (PAGE // 256) ** 2)
         x = sum((c >> 2 * b & 1) << b for b in range(4)); y = sum((c >> 2 * b + 1 & 1) << b for b in range(4))
         spot[k, i] = (page, x * 256, y * 256, -w); at += n
@@ -44,7 +56,7 @@ def main(out, files):
     for (k, i), (page, x, y, w) in spot.items():
         for m in range(MIPS):
             s, u, v = w >> m + 2, x >> m + 2, y >> m + 2
-            base[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_base_{m}']; surf[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_surf_{m}']
+            base[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_base_{m + less[k, i]}']; surf[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_surf_{m + less[k, i]}']
 
     skeletons, clips, poses, known, posed = bytearray(), bytearray(), [], {}, 0
     nclips = 0

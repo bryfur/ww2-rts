@@ -170,8 +170,11 @@ def dished(p, x, z, w, h, mat='paint', back=.18, t=.012):
 
 
 def crew(g, *spots):
-    """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech."""
+    """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech. (x, y, heading, z) stands on the mount, and turns with it;
+    (x, y, heading, z, 'seat') sits there. Number 1 lays the gun, 2 is the man on its other side, 3 loads."""
     for i, q in enumerate(spots):
+        if len(q) > 3:
+            a = radians(q[2]); g.place(('seat_' if len(q) > 4 else 'crew_') + str(i + 1), (q[0], q[1], q[3]), (cos(a), sin(a), 0), 'turret' if any(p.name == 'turret' for p in g.parts) else None); continue
         a = radians(q[2]) if len(q) > 2 else math.atan2(-q[1], -.35 - q[0])
         g.place(f'crew_{i + 1}', (q[0], q[1], 0), (cos(a), sin(a), 0))
 

@@ -4,7 +4,7 @@ from kit import *
 from parts import *
 
 # 4.81 by 2.22 by 1.99 m, clearance 0.345 m, five road wheels of 550 mm on leaf springs, four rollers of 220 mm, tracks 300 mm wide, pitch 91 to 98 mm, 2 cm KwK 30 and MG 34
-# (Jentz & Doyle, Panzer Tracts 2-1; Wikipedia, Panzer II). Places: measured on a side drawing scaled to 4.81 m (Wikimedia Commons) and on photographs of the tank in Bovington.
+# (length, width, height: Wikipedia, Panzer II; the rest from memory). Places: measured on a side drawing scaled to 4.81 m (Wikimedia Commons) and on photographs of the tank in Bovington.
 ROAD = [-1.306, -.68, -.065, .56, 1.194]; Y = .92; FENDER, ROOF = 1.13, 1.435; W = 1.11
 up = (1, 0, 0)
 

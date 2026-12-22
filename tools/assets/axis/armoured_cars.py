@@ -17,7 +17,7 @@ def guard(p, path, y0, y1, lod=2, keep=None, t=.016):
         for x, z in pts[1:-1]: p.box(x - .01, x + .01, y0, y1 + .004, z - .004, z + .008, lod=-1)
 
 
-# Sd.Kfz. 222: 4.80 by 1.95 by 2.00 m, Sd.Kfz. 221: 4.80 (4.56) by 1.95 by 1.70 m, wheelbase 2.80 m, tyres 210-18 (0.88 m)  (Spielberger; Wikipedia, Leichter Panzerspaehwagen).
+# Sd.Kfz. 222: 4.80 by 1.95 by 2.00 m, Sd.Kfz. 221: 4.80 (4.56) by 1.95 by 1.70 m, wheelbase 2.80 m, tyres 210-18 (0.88 m)  (Wikipedia, Leichter Panzerspaehwagen: 4.80 by 1.95 by 1.70 for the family; the 222's height, wheelbase and tyres from memory).
 # Outline of the plates: measured on a side view (tank-afv.com) scaled to 4.80 m; widths of roof and belly: guessed from photographs.
 def light(v, kind):
     h = v.part('hull'); L = v.level; ax = [(1.66, .80, 0), (-1.16, .80, 0)]
@@ -148,7 +148,7 @@ def heavy_turret(v, TX, Z, plan, gz_):
     with t.at(plate((TX + a, -ra, Z + za), (TX + a, ra, Z + za), (TX + c, -rc, Z + zc), (.5, .5))): t.row((-.48, -.22), (.48, -.22), 9, r=.008)
 
 
-# Sd.Kfz. 231 (8-Rad): 5.85 by 2.20 by 2.35 m, eight wheels of 0.86 m (Wikipedia, Schwerer Panzerspaehwagen). Outline measured on a side view scaled to 5.85 m; widths guessed.
+# Sd.Kfz. 231 (8-Rad): 5.85 by 2.20 by 2.35 m (Wikipedia: 5.9 by 2.2; height without the frame aerial and the wheels, 0.86 m, from memory). Outline measured on a side view scaled to 5.85 m; widths guessed.
 def eight(v):
     h = v.part('hull'); L = v.level; ax = [(2.06, .87, 0), (.713, .87, 0), (-.684, .87, 0), (-2.04, .87, 0)]
     wheels(v, ax, .43, .22, holes=6, rim=.60)

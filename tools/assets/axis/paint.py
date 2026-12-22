@@ -6,7 +6,7 @@ _mats, _scheme = {}, {}
 
 # First, second and third colour, sRGB as seen from some way off: weathered, so lighter than the paint in the tin; shares of the second and third; size of the patches (m)
 SCHEMES = {
-    # Germany: dark grey no. 46 with dark brown no. 45 on about a third, blended edges, ordered in 1937, dropped in June 1940 (T. L. Jentz, H. L. Doyle). Shades: ours.
+    # Germany: dark grey no. 46 with dark brown no. 45 on about a third, blended edges, ordered in 1937, dropped in June 1940 (known from the books of Jentz and Doyle, from memory). Shades: ours.
     'german1939': dict(c=((.375, .392, .400), (.375, .325, .285), (0, 0, 0)), share=(.34, 0), size=2.3, soft=.10),
     'german1940': dict(c=((.355, .372, .382), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
     # Lorries taken from firms and farms: often still in their own colours, or in one coat of grey over them (photographs of 1939). Shades: guesses.

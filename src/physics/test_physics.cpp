@@ -2,6 +2,7 @@
 #include "drive.hpp"
 #include "flight.hpp"
 #include "going.hpp"
+#include "harm.hpp"
 #include "ride.hpp"
 #include <chrono>
 #include <cstdio>
@@ -185,10 +186,65 @@ void ground() {
     check(30 * going(machineOf("T-34"), true, 30, 53, mud) > 27 * going(machineOf("Panzer III"), true, 20, 40, mud), "in it a T-34 is a third faster than a Panzer III, km/h", 0.03 * going(machineOf("T-34"), true, 30, 53, mud));
     check(going(machineOf("Panzer IV"), true, 18, 40, frozen) > 900, "frost makes mud a road", going(machineOf("Panzer IV"), true, 18, 40, frozen));
 }
+
+void breaking() {
+    using namespace physics;
+    // A village and a wood on one tile, made up here.
+    const uint32_t tx = 4200, ty = 4100;
+    const double side = map::tileSize(map::kThings), ox = map::kX0 + tx * side, oy = map::kY0 + ty * side;
+    auto put = [&](std::vector<map::Thing>& v, map::ThingKind k, double x, double y, uint8_t turn = 0) { map::Thing t{}; t.x = uint16_t(x / side * 65535), t.y = uint16_t(y / side * 65535), t.scale = 128, t.turn = turn, t.kind = k; v.push_back(t); };
+    const Harm::Load load = [&](uint32_t x, uint32_t y) {
+        std::vector<map::Thing> v;
+        if (x != tx || y != ty) return v;
+        for (int i = 0; i < 10; ++i) put(v, map::Cottage, 200 + i * 25, 300), put(v, map::Fence, 200 + i * 25, 290);
+        for (int i = 0; i < 40; ++i) for (int k = 0; k < 40; ++k) put(v, map::Pine, 500 + i * 5, 500 + k * 5);
+        put(v, map::Church, 300, 400), put(v, map::Bunker, 700, 200);
+        return v;
+    };
+    auto run = [&](Harm& h, bool wait) {
+        h.burst({100, ox + 200, oy + 300, 1.4f}), h.burst({110, ox + 201, oy + 301, 1.4f}), h.burst({120, ox + 199, oy + 299, 1.4f}), h.burst({130, ox + 200, oy + 300, 1.4f});
+        h.burst({105, ox + 225, oy + 300, 1.4f});
+        for (int k = 0; k < 60; ++k) h.burst({200.0 + k, ox + 520 + (k * 37) % 160, oy + 520 + (k * 53) % 160, 1.4f});
+        h.burst({300, ox + 700, oy + 200, 125}), h.burst({301, ox + 300, oy + 400, 0.5f});
+        h.press({310, ox + 262, oy + 280, ox + 262, oy + 320, 1.2f, 9});
+        for (int t = 90; t < 400; ++t) { h.step(t, load, wait); if (!wait) for (int k = 0; k < 1000000 && k < 3; ++k) h.step(t, load); }
+        for (int k = 0; k < 50; ++k) h.step(400, load, true);
+    };
+    auto at = [&](const Harm& h, double x, double y) { for (auto& b : h.all()) if (std::hypot(b.x - ox - x, b.y - oy - y) < 0.2) return int(b.state); return 0; };
+    Harm a, b;
+    run(a, true), run(b, false);
+    check(at(a, 200, 300) == (Ruin | Holed), "four shells into a cottage leave a ruin", at(a, 200, 300));
+    check(at(a, 225, 300) == Holed, "    one makes a hole in the next", at(a, 225, 300));
+    check(at(a, 425, 300) == 0 && at(a, 700, 200) == 0 && !(at(a, 300, 400) & Ruin), "    others stand, and so does a bunker under a heavy bomb");
+    check(at(a, 262, 290) == 0 && at(a, 250, 290) == 0, "a tank that passes a fence leaves it alone", at(a, 250, 290));
+    Harm c;
+    c.press({10, ox + 251, oy + 280, ox + 251, oy + 299, 1.2f, 9}), c.step(20, load, true);
+    check(at(c, 250, 290) == Flat, "    and one that drives over it flattens it", at(c, 250, 290));
+    int down = 0, torn = 0;
+    for (auto& o : a.all()) down += (o.state & Flat) != 0, torn += (o.state & Torn) != 0;
+    check(within(down + torn, 15, 200) && torn && down, "sixty shells in a pine wood fell or tear so many trees", down + torn);
+    bool same = a.all().size() == b.all().size();
+    for (auto& o : a.all()) same &= at(b, o.x - ox, o.y - oy) == o.state;
+    check(same, "the same, whenever the houses came to be known", double(b.all().size()));
+    auto things = load(tx, ty);
+    a.wear(tx, ty, things);
+    int gone = 0, holed = 0;
+    for (auto& t : things) gone += t.scale == 0, holed += t.state == Holed;
+    int want = 0;
+    for (auto& o : a.all()) want += (o.state & (Ruin | Torn | Flat)) != 0;
+    check(gone == want && holed >= 1, "the map gives up what is drawn as broken", gone);
+    Harm f;
+    f.burn({50, 4000, ox + 300, oy + 300, 110}), f.step(60, load, true);
+    int lit = 0, ash = 0;
+    for (auto& o : f.all()) lit += o.lit > 0;
+    f.step(60000, load, true);
+    for (auto& o : f.all()) ash += (o.state & Burnt) != 0;
+    check(lit > 2 && ash == lit, "a village that burns is burnt when it is out, houses", ash);
+}
 }  // namespace
 
 int main() {
-    flights(), riding(), driving(), ground();
+    flights(), riding(), driving(), ground(), breaking();
     printf(failures ? "%d FAILED\n" : "all well\n", failures);
     return failures != 0;
 }

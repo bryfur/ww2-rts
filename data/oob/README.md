@@ -27,6 +27,9 @@ ready on 1 September; outline: later).
 | `ships_1936-01-01.tsv` | Warships of destroyer size and up and submarines on 1 January 1936, with those that were gone by 1939 |
 | `merchant_fleets.tsv`, `sea_routes.tsv`, `sea_losses.tsv` | Merchant ships by flag in 1937, 1938 and 1939; the main routes with cargo and ships a month; losses at sea month by month to December 1941 |
 | `units_1940-05-10.tsv` | The west before dawn, with every German division wherever it was |
+| `air_units_1940-05-10.tsv`, `air_units_1940-04-09.tsv` | The air forces of those two days, group by group with base, commander, aircraft on hand and the army each worked for; columns as in `air_units.tsv` |
+| `tanks_1940-05-10.tsv` | Tanks by model in every division and tank battalion of 10 May 1940 |
+| `measure.tsv` | What the war was on its great days: divisions, men, guns, tanks, aircraft, and what each campaign had cost by its end, with the span in the literature. For holding the campaign against, never a target it steers to |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
@@ -53,7 +56,9 @@ ready on 1 September; outline: later).
 | `air_units_1936-01-01.tsv`, `corps_troops_1936-01-01.tsv`, `corps_troop_types_1936.tsv` | Air units and corps troops of that day for Germany, France, Britain, the Soviet Union, Czechoslovakia and Poland; columns as in the files of 1939 |
 | `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
 | `spain_1936-07.tsv` | The garrisons of Spain in July 1936 by regiment, the brigade or division above each (`parent`), and the side each ended on |
-| `spain_armies.tsv`, `spain_aid.tsv`, `spain_contingents.tsv` | The two armies of the civil war at seven moments; foreign help, giver by giver; the 45 foreign units one by one (Legion Condor, Italian corps, Soviet airmen and tanks, International Brigades). Each waits for its act in `needs` |
+| `spain_divisions.tsv` | Both armies of the civil war division by division on 31 December 1936, 1937 and 1938, with corps, army, place, commander and brigades; 270 rows. The rebels at the end of 1936 and 1937 are partly from memory (`low`) |
+| `spain_brigades.tsv` | The 254 mixed and international brigades of the government and 13 of the rebels: when, where and out of what they were set up, the division at each turn of the year, the end. All wait for `rising` |
+| `spain_armies.tsv`, `spain_aid.tsv`, `spain_contingents.tsv` | The two armies of the civil war at nine moments; foreign help, giver by giver; the 45 foreign units one by one (Legion Condor, Italian corps, Soviet airmen and tanks, International Brigades). Each waits for its act in `needs` |
 | `raising.tsv` | Every German division and infantry regiment, and every division and brigade of the other armies that did not stand on 1 January 1936: when raised, where, out of what, and `step`, `needs`, `months`; 647 rows |
 | `decisions.tsv` | 27 decisions of governments about their own armies, columns as in `data/states/acts.tsv`. The words of every `needs` are those acts, the questions and powers there, and these ids; `check.py` knows them all |
 | `air_raising_1936_1939.tsv` | The Luftwaffe from 1934 to September 1939, 180 staffs, groups and squadrons: day, place, out of what, later names, the row of `air_units.tsv` it became |
@@ -136,6 +141,7 @@ ready on 1 September; outline: later).
   charts are from 1940 or 1941, not 1939.
 
 **Guessed**, look here first when better books are at hand:
+- **10 May 1940**: German corps artillery, engineers and anti-aircraft battalions are not there; the observation squadrons with the German armies are one row; Dutch reconnaissance groups and most Norwegian and Danish air strengths are from memory; French tanks are establishments, German ones a count. Divisions at home in Britain: that they were there is sure, strength and place are ours.
 - **Navies**: Italian bases and submarine squadrons are those of June 1940; bases of the Soviet, Spanish, Swedish, Turkish and other small navies are ours.
 - **Later formations** outside Germany and the Soviet mechanised corps: the British, Polish, Greek, Hungarian and Romanian ones, the Finnish divisions of
   June 1941 and the French light divisions of June 1940 are from memory. Dates of readiness are ours everywhere, except where a unit was
@@ -144,7 +150,7 @@ ready on 1 September; outline: later).
 - **Italy**: garrisons and commanders are sourced (Wikipedia, one source each); the armies above them and all dates are ours.
 - **Romania**: garrisons, corps and the 1st Army are from one site (Grecu); corps towns, the other armies and the cavalry are from memory.
 - **Hungary**: brigades, commanders and seats are sourced, but the seats are those of June 1941.
-- **Turkey**: corps and their towns are those of June 1941; which of the divisions existed in 1939, their towns and all dates are ours. **Spain**:
+- **Turkey**: corps, divisions and their towns are the general staff's list of 27 April 1939 (`yuksel`); strengths and days are ours. What the war added, five corps and some twenty divisions, is in `units_later.tsv`, by the order of June 1941, days and most towns ours. **Spain**:
   corps, seats and most commanders are sourced; the divisions in Morocco by number only; dates are ours.
 - **Air bases**: coordinates were set by hand to within some km; rows that say so rest on our reading of a small place name. Soviet and
   French aircraft numbers are establishments, and Soviet aircraft types per regiment are the usual ones, not records.
@@ -244,7 +250,8 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
   the class articles go; Italian and Dutch submarines and Soviet submarines are missing.
 - **`merchant_fleets.tsv`**: Lloyd's Register, the smaller flags from memory. **`sea_losses.tsv`**: Roskill's Appendix R; the sums of causes, theatres and totals agree, two misprints of the book are put right and noted. German merchant losses are only one sum to April 1940.
 - **`sea_routes.tsv`**: Germany's trade by sea is counted (tons of 1937, ships of 1936). Coal, ferries, the Mediterranean and the oceans are from memory, the number of ships there is ours. The ore of Luleå, Narvik and Oxelösund is from the shipments of the winter of 1939.
-- **Not there:** small craft of Italy, the Balkans, Turkey, the Low Countries and the Baltic states, Swedish torpedo and guard boats.
+- **Small craft of the south and of the small navies.** Italy: the divisions and stations are Niehorster's of June 1940 set back to 1939, names and classes sure, years of service partly from memory. Baltic states, Yugoslavia, Romania: his charts. Greece, Turkey, Bulgaria, Hungary, the Dutch river gunboats and the old Swedish torpedo boats lean on memory (`low`, `medium`).
+- **Not there:** Italian ships in East Africa and China.
 
 ## Where the sources disagree
 
@@ -266,8 +273,8 @@ Files of their own beside those of 1939; no program reads them yet. `tools/oob/c
   `peace_men`: the rest are corps troops, schools, air force and overseas.
 - **How sure.** Germany: garrisons and cadres of every regiment from the Lexikon der Wehrmacht. Soviet Union: district and establishment of the rifle divisions from the archive's table for that very day; corps, staffs and the garrison of every regiment
   from the army's own list of 1 July 1935 (`rkka35`). What moved in the half year between is known for the 18th Rifle and the 11th and 16th Cavalry Divisions only. Poland, Austria: Wikipedia's pages of the units, good.
-  France: the peace lists of about half the divisions, most other garrisons from the regiments' pages; a dozen from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
-  Bulgaria, Greece: checked against the divisions' pages (Bulgarian divisions called themselves regiments until 1938). Romania, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
+  France: the peace lists of about half the divisions, most other garrisons from the regiments' pages; a dozen from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments from the histories of the divisions, their towns those of 1939 (`medium`), the seven divisions raised by depots without. Czechoslovakia: divisions sure, most regiments' towns from memory.
+  Bulgaria, Greece: checked against the divisions' pages (Bulgarian divisions called themselves regiments until 1938). Greek and Portuguese regiments: the peace lists of August 1940 and September 1939 set back. Romania: the seats of 1939 set back, and three regiments to a division after Grecu's pages (`rra`, order of 1939 to 1941); towns are sourced for the 1st, 3rd, 12th and 15th to 17th Divisions, for the others from the regiment's name; corps, mountain and cavalry brigades stay `low`. Turkey: the order and towns of 1923 to 1933 with the four divisions of 1934 (`yuksel`); regiments only at the Straits. Peace strengths are in `peace_men` with a span where sources differ.
 - **Dates in `raising.tsv`, `air_raising_1936_1939.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand, when `needs` holds; `months` is the time from the order.
   Empty `needs`: law or under way on 1 January 1936. Sure in these files: German divisions, regiments and air groups with day, place and parents; Polish reserve divisions; British second line. **Ours:** the months of single units, the cause of a single
   air group, the split of men between two steps, the parents marked so (Italian, Turkish, Finnish, Yugoslav, most new Soviet divisions of 1939), French regions of the reserve divisions partly (`low`).
@@ -303,4 +310,4 @@ The morning of 1 October 1938 as it would have been without Munich, for a test o
   regiments; so are the companies' men, horses and vehicles of most smaller nations. The Hungarian, Romanian, Bulgarian and Yugoslav ones are those of 1941.
 - Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
   was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.
-- Soviet districts other than Leningrad on 30 November 1939, and the divisions at home in Britain on 10 May 1940.
+- Soviet districts other than Leningrad on 30 November 1939.

@@ -1,7 +1,8 @@
 id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence
-# The west on 10 May 1940, before dawn, with every German division wherever it was. Divisions on the march or in training are `available` later. Left out:
-# divisions at home in Britain, and southern Norway's, which had laid down their arms. Same ids as units.tsv and units_later.tsv; staffs and brigades that stood
-# only here are new. To check the campaign against history and for later starts, not a script.
+# The west on 10 May 1940, before dawn, with every German division wherever it was. Divisions on the march or in training are `available` later. Divisions at home
+# in Britain stand where their command was, half trained and with few guns: strength is ours. Left out: southern Norway's, which had laid down their arms. Same
+# ids as units.tsv and units_later.tsv; staffs and brigades that stood only here are new. To check the campaign against history and for later starts, not a
+# script.
 ger_ag_n		Germany	army_group		Army Group B	Fedor von Bock	51.430	7.130			niehorster,dewiki	high
 ger_a5	ger_ag_n	Germany	army		18th Army	Georg von Küchler	51.840	6.610			niehorster,dewiki	high
 ger_c10	ger_a5	Germany	corps		X Corps	Christian Hansen	52.320	7.250			niehorster,dewiki	high
@@ -234,6 +235,23 @@ gbr_d12	gbr_bef	United Kingdom	division	British second-line division	12th (Easte
 gbr_d23	gbr_bef	United Kingdom	division	British second-line division	23rd (Northumbrian) Division	William Herbert	50.350	2.450	65	1940-04-20	niehorster,ours	medium
 gbr_d46	gbr_bef	United Kingdom	division	British second-line division	46th Infantry Division	Henry Curtis	48.050	-1.750	65	1940-04-20	niehorster,ours	medium
 gbr_ad1		United Kingdom	division	British armoured division	1st Armoured Division	Roger Evans	50.900	-2.300	60	1940-05-21	niehorster,memory	medium
+gbr_d56		United Kingdom	division	British territorial division	1st London Division	Claude Liardet	51.150	0.880	65	1940-05-10	enwiki,memory,ours	low
+gbr_can1		United Kingdom	division	British infantry division	1st Canadian Infantry Division	Andrew McNaughton	51.270	-0.820	85	1940-05-10	enwiki,memory,ours	low
+gbr_d43		United Kingdom	division	British territorial division	43rd (Wessex) Infantry Division	Robert Pollok	51.200	-2.180	65	1940-05-10	enwiki,memory,ours	low
+gbr_d52		United Kingdom	division	British territorial division	52nd (Lowland) Infantry Division	James Drew	55.862	-4.239	60	1940-05-10	enwiki,memory,ours	low
+gbr_d53		United Kingdom	division	British territorial division	53rd (Welsh) Infantry Division	Bernard Wilson	54.600	-5.930	55	1940-05-10	enwiki,memory,ours	low
+gbr_d54		United Kingdom	division	British territorial division	54th (East Anglian) Infantry Division		52.200	0.117	50	1940-05-10	enwiki,memory,ours	low
+gbr_d55		United Kingdom	division	British territorial division	55th (West Lancashire) Infantry Division	Vivian Majendie	53.405	-2.962	50	1940-05-10	enwiki,memory,ours	low
+gbr_d49		United Kingdom	division	British territorial division	49th (West Riding) Infantry Division	Pierse Mackesy	53.790	-1.551	40	1940-05-10	enwiki,memory,ours	low
+gbr_d47		United Kingdom	division	British second-line division	2nd London Division		51.540	-0.200	35	1940-05-10	enwiki,memory,ours	low
+gbr_d9		United Kingdom	division	British second-line division	9th (Highland) Infantry Division	Alan Cunningham	57.145	-2.105	35	1940-05-10	enwiki,memory,ours	low
+gbr_d15		United Kingdom	division	British second-line division	15th (Scottish) Infantry Division	Robert Money	55.600	-2.720	35	1940-05-10	enwiki,memory,ours	low
+gbr_d18		United Kingdom	division	British second-line division	18th Infantry Division		52.630	1.300	35	1940-05-10	enwiki,memory,ours	low
+gbr_d38		United Kingdom	division	British second-line division	38th (Welsh) Infantry Division		51.483	-3.168	35	1940-05-10	enwiki,memory,ours	low
+gbr_d45		United Kingdom	division	British second-line division	45th Infantry Division		50.700	-3.530	35	1940-05-10	enwiki,memory,ours	low
+gbr_d59		United Kingdom	division	British second-line division	59th (Staffordshire) Infantry Division		52.805	-2.116	35	1940-05-10	enwiki,memory,ours	low
+gbr_d61		United Kingdom	division	British second-line division	61st Infantry Division		52.480	-1.900	35	1940-05-10	enwiki,memory,ours	low
+gbr_d66		United Kingdom	division	British second-line division	66th Infantry Division		53.763	-2.705	35	1940-05-10	enwiki,memory,ours	low
 bel_hq		Belgium	army_group		General Headquarters	Léopold III	51.050	4.400			niehorster	high
 bel_c1	bel_hq	Belgium	corps		I Corps	Alexis Vander Veken	50.780	5.460			18daagse	high
 bel_d4	bel_c1	Belgium	division	Belgian infantry division	4th Infantry Division	René De Grave	50.900	5.450	90	1939-09-01	niehorster,18daagse	high

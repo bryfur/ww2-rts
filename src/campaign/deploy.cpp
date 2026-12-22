@@ -793,11 +793,12 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             m.faceX = int32_t(at.face.x * 1000), m.faceY = int32_t(at.face.y * 1000);
             // Who stands at a work of concrete has it, and those within a few hundred metres that stand as much; the rest of him lies in the trenches between them.
             // Among old forts the garrison's battalions fight on the ramparts and have casemates to go to: four for a company, ours; of an area with new works they have one.
-            if (dug && !aim.attacks && o.job == Group::Line && e.troop < 0) {
+            const bool crew = t.kind == Type::Fortress && o.job != Group::Tanks;     // of a fortress the batteries have shelters too
+            if (dug && !aim.attacks && (o.job == Group::Line || crew) && e.troop < 0) {
                 int stands = 0, posts = 0;
-                if (r.concrete) for (auto& q : *r.concrete) if (std::fabs(q.x - at.at.x) < 60 && std::fabs(q.y - at.at.y) < 60) stands = std::max(stands, q.stands);
+                if (r.concrete && o.job == Group::Line) for (auto& q : *r.concrete) if (std::fabs(q.x - at.at.x) < 60 && std::fabs(q.y - at.at.y) < 60) stands = std::max(stands, q.stands);
                 if (stands) for (auto& q : *r.concrete) posts += q.stands >= stands && std::fabs(q.x - at.at.x) < 350 && std::fabs(q.y - at.at.y) < 350;
-                if (!stands && t.kind == Type::Fortress && r.rings) for (auto& q : *r.rings) if (std::hypot(q.x - at.at.x, q.y - at.at.y) < q.reach) stands = q.stands, posts = q.posts;
+                if (!stands && crew && r.rings) for (auto& q : *r.rings) if (std::hypot(q.x - at.at.x, q.y - at.at.y) < q.reach) stands = q.stands, posts = q.posts;
                 if (stands) sim::shelter(m, stands, posts), m.wire = 1000;             // laid in peace
             }
             for (auto& a : m.ammo) a = int16_t(int(a) * std::clamp(u.ammo + 200, 200, 1000) / 1000);

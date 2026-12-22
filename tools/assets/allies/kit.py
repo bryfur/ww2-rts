@@ -416,6 +416,7 @@ class Model:
                 for n2, of, o, turn, p in self.copies:
                     if of == n and (level == 1 or n.startswith(('wheel_', 'spare_')) and (not self.slab or n in self.free)): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
             print(f'   level {level}: {sum(count.values())}', count)
+        self.root = root
         return root
 
     kind, flags, size, thrown = 'vehicle', {}, None, None        # flags: properties of the collection; size of the texture, if not the usual; thrown: a track that lies on the ground

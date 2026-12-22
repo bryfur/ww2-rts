@@ -182,7 +182,9 @@ s_bottle = on(lambda q, d: g.canteen(q, d['canvas']), -112, 1.030, 0.008)
 s_spade = on(lambda q, d: g.spade(q, d['canvas'], WOOD), -140, 1.030, 0.008, weight=hip(1))
 S_BELT = (twin, gas_bag(96, 0.97), webbing(-1), s_bottle)
 S_FIGHT = S_BELT + (rolled_coat,)
-S_PACK = S_BELT + (s_spade, pack('#827b59', wide=0.30, high=0.30, deep=0.13))
+S_PACK = S_BELT + (s_spade, pack('#827b59', '#726a5c', wide=0.30, high=0.30, deep=0.13))        # the canvas knapsack of 1938 with the coat folded round it
+sack = lambda m, q, d: (b.hang(m, g.duffel(q, d['canvas'] * 1.03), 180, 1.400, -0.002), g.y_straps(m, q, d['canvas'], 0.030))
+S_SACK = (twin, gas_bag(96, 0.97), s_bottle, s_spade, sack)
 s_pans = on(lambda q, d: g.pouch(q, d['canvas'], 0.24, 0.24, 0.09), -100, 0.98, 0.006, weight=hip(1))       # the bag with spare pans
 S_GUNNER = (tools, gas_bag(96, 0.97), webbing(-1), s_pans, rolled_coat)
 
@@ -190,12 +192,22 @@ S_GUNNER = (tools, gas_bag(96, 0.97), webbing(-1), s_pans, rolled_coat)
 F_BOOT = tone('#4a3527')
 FRENCH = dict(hat=('adrian', tone('#565a41'), tone('#565a41')), coat=tone('#776b4d'), upper='capote_upper', skirt='coat_skirt', cut=dict(hem=0.44, z0=0.34, flare=0.055, thick=0.010), sleeve=1.10, collar=(tone('#776b4d'), 'patches'), straps=None,
               legs=tone('#746a4f'), flare=0.030, boots=('wrapped', F_BOOT, tone('#6c6248')), belt=(tone('#7a5536'), '#8a7a55'), leather=tone('#7a5536'), canvas=tone('#8a8260'), tin=tone('#5a5d45'), felt=tone('#7a7152'), roll=tone('#6e6348'))
+# On the march the front corners of the skirts were buttoned back. The older coat with two rows of buttons was the commoner one until 1940, the new one had one row (Plastic Soldier Review on a
+# set of 1939-40, which also names the pouches of 1916, the water bottle of 1935, the gas mask's bag at the side, puttees).
+FRENCH = dict(FRENCH, cut=dict(FRENCH['cut'], turned=True))
+F_OLD = dict(FRENCH, coat=tone('#7c7153'), upper='coat_upper', collar=(tone('#7c7153'), 'patches'))
+F_TUNIC = dict(FRENCH, coat=tone('#7a6f50'), upper='polish_upper', skirt='suit_skirt', cut=dict(hem=0.74), sleeve=1.0, collar=(tone('#7a6f50'), 'patches'))
 F_KIT = (three, bread, bottle, gas_bag(98), webbing(-1), ystraps, pack('#8a8260', '#766b4e', wide=0.30, high=0.30))
+F_FIELD = (three, bread, bottle, gas_bag(98), webbing(-1), ystraps, rolled_coat)          # packs left behind, the blanket over the shoulder
 BRITISH = dict(hat=('mk1', tone('#585b42')), coat=tone('#6d6146'), upper='battle_upper', skirt=None, collar=(tone('#6d6146'), 'cloth'), straps=(tone('#6d6146'), 'cloth'), legs=tone('#6a5f45'), boots=('wrapped', S_BOOT, tone('#8f8863')),
                belt=(tone('#8a8760'), '#a08d5a'), leather=tone('#8a8760'), canvas=tone('#8a8760'), tin=tone('#585b42'), felt=tone('#7a704f'), roll=tone('#6d6146'))
 b_pouch = lambda m, q, d: [on(lambda q, d: g.pouch(q, d['canvas'], 0.12, 0.20, 0.07, (0.95, 1)), s * 36, 1.10, 0.008)(m, q, d) for s in (1, -1)]
 b_mask = on(lambda q, d: g.side_bag(q, d['canvas'], 0.26, 0.24, 0.09), 6, 1.33, 0.004, weight=(CHEST, CHEST, 1), far=2)         # the respirator worn high on the breast
 B_KIT = (b_pouch, b_mask, ystraps, s_bottle, on(lambda q, d: g.side_bag(q, d['canvas'], 0.28, 0.25, 0.10), 180, 1.36, 0.004, weight=(CHEST, SPINE, 0.8), far=2))
+cape = lambda m, q, d: b.hang(m, g.roll(q, 0.34, 0.045, tone('#6f6d48'), None), 180, 1.425, 0.060) if q <= 1 else None      # the gas cape rolled on top of the small pack
+B_CAPE = B_KIT + (cape,)
+B_MARCH = (b_pouch, b_mask, ystraps, s_bottle, pack('#8a8760', None, wide=0.38, high=0.36, deep=0.14))                 # marching order with the large pack; the haversack at the left hip
+B_MARCH += (on(lambda q, d: g.side_bag(q, d['canvas'], 0.28, 0.25, 0.09), 100, 1.00, 0.008, weight=hip(0)),)
 SLOVAK = dict(POLISH, hat=('vz32', tone('#545a41')), coat=tone('#6f6e50'), legs=tone('#6c6a4d'), collar=(tone('#6f6e50'), 'patches'), straps=(tone('#6f6e50'), 'cloth'), boots=('wrapped', P_BOOT, tone('#66644a')))
 
 
@@ -223,13 +235,13 @@ LOOKS = {}
 armed('German', GERMAN, 'Kar98k', 'MG34', [G_FIGHT, belt_kit + (mess,), G_MARCH3, G_MARCH, G_FIGHT, G_MARCH2], G_GUNNER, [(three, bread, bottle, tin), (three, bread, bottle, tin, ystraps), (three, tin)])
 armed('Polish', POLISH, 'Kb29', 'Wz28', [P_FIGHT, P_MARCH, P_FIGHT + (bottle,)], P_GUNNER, [(three, bread, gas_bag(98)), (three, gas_bag(98))])
 armed('Uhlan', UHLAN, 'Kbk29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
-armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP])
+armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT, S_SACK, S_SACK], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP, None, S_CAP])
 armed('SovietRider', S_RIDER, 'Mosin', 'DP', [(twin, webbing(-1), bandolier(1)), (twin, webbing(-1), bandolier(1))], (tools, webbing(-1), s_pans), None, [None, S_CAP])
 armed('French', FRENCH, 'Lebel86', 'Fm2429', [F_KIT] * 4, F_KIT[1:])
 for i, rifle in enumerate(('Lebel86', 'Berthier07', 'Berthier07', 'Mas36')):         # old rifles for most, the new one for some
-    LOOKS['FrenchRifle'][i] = look(FRENCH, rifle, F_KIT, None, i % 3, i)
+    LOOKS['FrenchRifle'][i] = look((F_OLD, F_OLD, FRENCH, F_TUNIC)[i], rifle, F_KIT if i != 1 else F_FIELD, None, i % 3, i)
 LOOKS['FrenchBare'] = LOOKS['FrenchBare'][:3]
-armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_KIT], B_KIT)
+armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_CAPE, B_MARCH], B_KIT)
 armed('Slovak', SLOVAK, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Romanian', ROMANIAN, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Hungarian', HUNGARIAN, 'Mannlicher35', 'Solothurn31', [P_FIGHT, P_MARCH], P_GUNNER)
@@ -264,6 +276,6 @@ LOOKS.update(
     SovietRest=[look(SOVIET, None, (), S_CAP), look(SOVIET, None, (s_bottle,), S_CAP, 1), look(dict(SOVIET, belt=None), None, (), S_CAP, 2)],
     SovietWinter=[look(S_WINTER, 'Mosin', S_BELT), look(S_QUILT, 'Mosin', S_BELT, None, 1)])
 LOOKS.update({name: [lambda q, f=f: settle(f(q))] for name, f in g.PROPS.items()})
-import civil, services, early                   # noqa: E402  people without uniform; services; dress of 1936
-LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS})
+import civil, services, early, corps            # noqa: E402  people without uniform; services; dress of 1936; special troops and all who are not riflemen
+LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS})
 SIZE = {**civil.SIZE, **services.SIZE}                             # how large the game draws a model, where it is not 1

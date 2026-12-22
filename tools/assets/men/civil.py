@@ -291,13 +291,39 @@ PEOPLE = {
 # In the cold: a coat over it, a shawl over the kerchief. Made from the summer people.
 def wintry(d, colour):
     if 'skirt' in d:
-        return with_(dict(d, top=('capote_upper', 'coat_skirt', tone(colour), COAT), thick=0.010, arm=0.98, collar=tone(colour)), has(shawl, tone('#6a6058')))
+        st, hem, chart = d['skirt']             # farm women: a thick jacket over the skirt; else a coat, whose skirt takes the place of the frock's
+        short = d.get('jacket')
+        return dict(d, more=[has(shawl, tone('#6a6058'))], thick=0.012, arm=0.98, collar=tone(colour), sleeves=tone(colour), top=('capote_upper', 'suit_skirt', tone(colour), dict(hem=0.80, flare=0.075)) if short else ('capote_upper', None, tone(colour), {}),
+                    skirt=d['skirt'] if short else (tone(colour), min(hem, 0.44), 'coat_skirt'))
     return dict(d, top=('coat_upper', 'coat_skirt', tone(colour), COAT), thick=0.010, arm=1.08, collar=tone(colour), sleeves=tone(colour))
 
 
-for land, tones in (('Polish', ('#59503f', '#4c4a45')), ('German', ('#565a52', '#5b564c')), ('French', ('#55585c', '#5c554a')), ('Eastern', ('#6b5d48', '#544a3d'))):
-    for who in ('FarmMan', 'FarmWoman'):
-        PEOPLE[f'{land}{who}Winter'] = [wintry(d, tones[i % 2]) for i, d in enumerate(PEOPLE[land + who][:2])]
+# Farm people keep to browns and greys, townspeople to dark cloth; a hat instead of straw, a cap for whoever went bareheaded, muffler and thick stockings for children.
+WARM = dict(FarmMan=('#59503f', '#4c4a45'), FarmWoman=('#5d5244', '#4f4c4c'), TownMan=('#403f40', '#55504a', '#46484b'), TownWoman=('#504547', '#4b4c50', '#5a5143'), OldMan=('#46423c', '#3c3b3b'), OldWoman=('#423d3a', '#4c4741'), Boy=('#57503f', '#4b4d52'), Girl=('#64504c', '#52585e'))
+SHADE = dict(German=0.98, French=1.0, Eastern=1.08, Polish=1.0)
+
+
+def cold(d, who, colour, k):
+    """One of the summer people in the cold."""
+    d = wintry(dict(d, jacket=who == 'FarmWoman'), colour)
+    head = list(d['head'])
+    if 'skirt' in d:
+        if who in ('TownWoman', 'Girl') and k % 2:       # a felt hat or a knitted cap instead of bare hair
+            head = head + [has(g.beret, tone('#6a4a44' if who == 'Girl' else '#4a4446'), False)] if who == 'Girl' else head
+        d = dict(d, stockings=tone('#4a423c'))
+    elif not head or who == 'Boy':
+        head = [has(g.beret, tone('#4a4e57'), False)] if who == 'Boy' and k % 2 else [cap('#45423c')]
+    elif who == 'FarmMan' and k % 2:
+        head = [has(g.ushanka, tone('#5a4f42'), tone('#6f6355'))] if k == 1 else head
+    more = [has(shawl, tone(('#6d4b44', '#596066', '#6d6650')[k % 3]))] if who in ('Boy',) else []
+    return with_(dict(d, head=head, covered=1.74), *more)
+
+
+for land in ('Polish', 'German', 'French', 'Eastern'):
+    for who, tones in WARM.items():
+        if land + who in PEOPLE:
+            some = PEOPLE[land + who][:3 if 'Town' in who else 2]
+            PEOPLE[f'{land}{who}Winter'] = [cold(d, who, '#%02x%02x%02x' % tuple(min(255, int(int(tones[i % len(tones)][n:n + 2], 16) * SHADE[land])) for n in (1, 3, 5)), i) for i, d in enumerate(some)]
 for name in PEOPLE:                             # size of the figure as the game draws it; the skeleton is that of a man of 1.75 m
     SIZE[name] = 0.98 if 'OldMan' in name else 0.90 if 'OldWoman' in name else 0.93 if 'Woman' in name else 0.72 if 'Boy' in name else 0.70 if 'Girl' in name else 1.0
 LOOKS = {name: [lambda q, d=d: person(q, d) for d in v] for name, v in PEOPLE.items()}

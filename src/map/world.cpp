@@ -861,8 +861,9 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             const auto x0 = float((l.xy[2 * i] - X) / c), y0 = float((l.xy[2 * i + 1] - Y) / c), x1 = float((l.xy[2 * i + 2] - X) / c), y1 = float((l.xy[2 * i + 3] - Y) / c);
             const uint16_t high = half > 0.35f ? bankOf(l, i) : 65535;
             // The lower course of a great river lies as low as the sea in the heights. Half a metre more tells the two apart, by eye too; it goes where the sea begins.
-            if (l.width >= 25 && deepSide_) around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + 1, [&](int x, int y, float) {
+            if (l.width >= 25 && deepSide_) around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + 1 + float(80 / c), [&](int x, int y, float e) {
                 uint16_t& h = t.height[size_t(y) * kHeightN + size_t(x)];
+                if (e > half + 1 && (t.cover[(size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))) * 2] & 15) != Water) return;       // wider here than its line
                 if (h < toHeight(-0.6f) || h >= toHeight(0.75f)) return;
                 h = std::max(h, toHeight(0.75f * std::clamp(1 - seaDepth(X + (x - 1) * c, Y + (y - 1) * c) / 2.5f, 0.0f, 1.0f)));
             });

@@ -207,6 +207,7 @@ def mesh_of(p, which):
         except ValueError: continue
         g.material_index = names.index(m); g.smooth = sm
     bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=1e-5)
+    b.normal_update(); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3 and not flat(f)])        # twisted plates first, or they would seem buried
     if which == 'main': cull(b)
     bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4 or not flat(f)])
     bmesh.ops.delete(b, geom=[f for f in b.faces if f.calc_area() < 1e-9], context='FACES')

@@ -103,6 +103,7 @@ struct Roll {
     std::vector<Company> companies;
     int men = 0, tanks = 0;                                     // of those that fight, at full strength
     int origin = -1;                                            // the square it was on when the war began; there its groups have
+    std::shared_ptr<const std::vector<battlefield::Works::At>> concrete;       // the fortified lines of its country
     std::vector<Station> stations;                              // the places they had in history, as far as they are known: [group], or empty
 };
 Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, int unit, std::vector<std::string>& notes);
@@ -126,6 +127,8 @@ public:
     const Roll& roll() const { return roll_; }
     const std::vector<double>& columns() const { return long_; }       // metres of road each of its columns takes
     const campaign::Unit& unit() const { return unit_; }
+    double homeX() const { return ground_->mapX(std::max(0, unit_.cell)); }
+    double homeY() const { return ground_->mapY(std::max(0, unit_.cell)); }
     const campaign::Post& post() const { return post_; }        // what it is about at that minute
     void ahead(int company, double metres, std::vector<Point>& out) const;      // the way it goes on, from where it is
     // The places of its battalions and companies when it stands: `centres` one for each group.

@@ -98,6 +98,15 @@ struct Vessel {
     bool moored = false;
 };
 
+// Something that only stands there, or moves by itself without being anybody's company: a parked aircraft or one that takes off, tents, crates.
+struct Thing {
+    uint64_t id = 0;                                            // the same as long as it is the same thing
+    double x = 0, y = 0;                                        // map metres
+    float yaw = 0, z = 0, pitch = 0, roll = 0;                  // yaw from east to the left, radians; z: metres above the ground; nose up; left wing up. All three 0: on the slope of the ground
+    std::string name;                                           // a model of the pack, or what data/units/looks.tsv calls it
+    uint8_t nation = 0;                                         // by the map's ids
+};
+
 class Game {
 public:
     // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
@@ -226,6 +235,7 @@ public:
     int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
     struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
     std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
+    std::vector<Thing> things;                                  // within some kilometres of the camera; filled anew every frame by the campaign layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
@@ -238,6 +248,8 @@ public:
     static constexpr int kStaffKey = 1 << 20;
     struct Counter { int key; std::vector<int> units; float x0, y0, x1, y1; };
     std::vector<Counter> counters;
+    struct Box { float x0, y0, x1, y1; };
+    std::vector<Box> names;                                     // where the map has written the names of its towns in this picture
     std::vector<int> formations;                                // selected, by key
     int pointed = -1;                                           // key of the counter under the pointer
     // Whether the camera is down at the battle, or looks at the war.

@@ -10,6 +10,7 @@ namespace sim {
 namespace {
 constexpr int kKept = 6;
 constexpr int kThink = 25, kPrepare = 60;                      // minutes a staff takes to make up its mind; for its first plan
+constexpr int kRear = 30;                                       // minutes a rearguard stays when a line is given up. Ours
 constexpr int kDear = 5;                                        // a battalion of foot breaks its attack off after so many of a hundred. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
@@ -529,10 +530,15 @@ void Battle::holdOptions(int index) {
             order.push_back({s / float(std::max(1, c)), f});
         }
         std::sort(order.begin(), order.end());
+        // The half that has him in front of it stays half an hour longer, as a rearguard.
+        std::vector<std::pair<float, int>> facing;
+        for (auto& [s, f] : order) facing.push_back({away(f), f});
+        std::sort(facing.begin(), facing.end());
+        auto later = [&](int f) { for (size_t k = 0; k < facing.size() / 2; ++k) if (facing[k].second == f) return kRear; return 0; };
         for (size_t k = 0; k < order.size(); ++k) {
             const float u = (float(k) + 0.5f) / float(order.size());
             const float width = std::hypot(float(n.x1 - n.x0), float(n.y1 - n.y0)) / float(order.size());
-            o.tasks.push_back({order[k].second, Task{tick + kThink + h.delay / 2, Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
+            o.tasks.push_back({order[k].second, Task{tick + kThink + h.delay / 2 + later(order[k].second), Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
         }
         h.options.push_back(o);
     }

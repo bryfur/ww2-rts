@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
             if (!q.open(tmp, error)) return true;
             std::vector<uint8_t> b;
             bool good = true;
-            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) b.resize(q.size(l)), good &= b.empty() || q.read(l, 0, b.data());
+            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) for (uint32_t k = 0; k < (l == Pack::Poses ? 1 : q.chunks.size()); ++k) b.resize(q.size(l)), good &= b.empty() || q.read(l, k, b.data());
             b.resize(q.pageBytes());
             for (uint32_t k = 0; k < q.pages; ++k) good &= q.read(Pack::Base, k, b.data()) && q.read(Pack::Surface, k, b.data());
             return !good;
@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
     }
     std::vector<uint16_t> index(p.size(Pack::Indices) / 2);
     std::vector<Pack::Vertex> vertex(p.size(Pack::Vertices) / sizeof(Pack::Vertex));
-    if (!p.read(Pack::Indices, 0, index.data()) || !p.read(Pack::Vertices, 0, vertex.data())) fail("meshes cannot be read");
+    if (!p.shapes(vertex.data(), index.data())) fail("meshes cannot be read");
     size_t triangles[4] = {};
     for (auto& m : p.models) {
         const std::string name = p.text(m.name);

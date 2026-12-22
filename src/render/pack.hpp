@@ -4,6 +4,7 @@
 // and full length; then the sections, each packed by zstd with a checksum. All numbers little-endian.
 #pragma once
 #include "map/source.hpp"
+#include <cstdlib>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -14,7 +15,7 @@
 namespace render {
 
 struct Pack {
-    static constexpr uint32_t kVersion = 2;
+    static constexpr uint32_t kVersion = 3;                          // 2 is read too: its shapes are in one piece
     enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big, Ship };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
@@ -55,6 +56,8 @@ struct Pack {
     std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
     struct Shade { float box[4], much; };                               // where each model darkens the ground under it: least x, y, most x, y
     std::vector<Shade> shades;
+    struct Chunk { uint32_t vertex, vertices, index, indices; };        // the shapes come in pieces: first the far levels of all, then the near ones of what is met together
+    std::vector<Chunk> chunks;
     std::vector<float> sizes;                                           // for each model how large it is drawn, with what it holds: women and children share the men's skeleton
     std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
@@ -65,18 +68,20 @@ struct Pack {
     // Reads the tables. False with a reason if there is no such file or it is not ours; then nothing is in it.
     bool open(const std::string& file, std::string& error);
     void close();
-    bool far() const { return file_ && file_->far(); }                  // see map::Source
+    bool far() const { return file_ && (file_->far() || std::getenv("WW2_FAR")); }       // see map::Source; WW2_FAR=1 tries it with a file
     int find(std::string_view name) const;                              // -1: not here
     const char* text(uint32_t name) const { return names.data() + name; }
     int clip(int skeleton, std::string_view name) const;                // counted from 0 in `clips`; -1: none
     // One bit for a part and each that hangs on it (bit 31: all from the 32nd on); for Models::Instance::lost.
     uint32_t under(int model, int part) const;
     int part(int model, std::string_view name) const;                   // counted in its model; -1: none
-    // Large things, unpacked where they are wanted. Vertices, indices and poses have a size(); pages are pageBytes() long. May be called from several threads.
+    // Large things, unpacked where they are wanted. Vertices and indices are read by `chunks` and have a size() in all, as poses have; pages are pageBytes() long. May be called from several threads.
     enum Large : uint32_t { Vertices = 8, Indices = 9, Poses = 10, Base = 12, Surface = 13 };
     uint64_t size(Large l) const;
     uint64_t pageBytes() const;
     bool read(Large l, uint32_t index, void* to) const;
+    bool shapes(Vertex* v, uint16_t* i) const;                          // all the chunks
+    uint32_t chunk(const Level& l) const { uint32_t k = 0; while (k + 1 < chunks.size() && uint32_t(l.vertex) >= chunks[k].vertex + chunks[k].vertices) ++k; return k; }
 
     // How a thing stands that has no skeleton: what shaders/models.vert does, for one place on it.
     struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians; of a ship the bearing from her bow, for all her turrets

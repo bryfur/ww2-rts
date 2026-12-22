@@ -1,0 +1,96 @@
+date	nation	what	kind	value	span	source	confidence	note
+# What the war was on its great days, to hold the campaign against: divisions, men, guns, tanks, aircraft, and what a campaign had cost by its end. Never a target the game steers to.
+# value: the figure we compare with; span: lowest and highest in the literature. tanks, field: with the troops; unit by unit in tanks_1940-05-10.tsv. Losses are sums since the campaign began, on the day it ended. divisions by kind are counted in units.tsv and units_<date>.tsv, so they follow those files.
+1939-09-01	Germany	divisions	against Poland	57	54-66	dewiki,enwiki	medium	And six brigades
+1939-09-01	Poland	divisions	all	39	37-39	dewiki,enwiki	high	With the reserve divisions that came late; and 16 brigades
+1939-09-01	Germany	men	against Poland	1600000		dewiki	high	
+1939-09-01	Germany	guns	against Poland	10000	9000-10000	dewiki,enwiki	medium	
+1939-09-01	Germany	tanks	field	2690		jentz	high	3,472 with those in depots and schools
+1939-09-01	Germany	aircraft	against Poland	1929	1929-2315	dewiki,enwiki	high	
+1939-09-01	Poland	men	field	1000000	950000-1000000	dewiki,enwiki	high	
+1939-09-01	Poland	guns	field	4300		dewiki,enwiki	high	
+1939-09-01	Poland	tanks	field	880	750-880	dewiki,enwiki	high	210 tanks and 670 tankettes
+1939-09-01	Poland	aircraft	field	400	400-900	plwiki,dewiki	medium	400 with the army and the brigades; 800 to 900 with schools
+1939-10-06	Germany	dead	campaign	16343	10572-16343	dewiki,enwiki	high	First count 10,572. The day the fighting ended; all sums since 1 September
+1939-10-06	Germany	wounded	campaign	30300		enwiki	high	
+1939-10-06	Germany	missing	campaign	3500	3404-3500	dewiki,enwiki	high	
+1939-10-06	Germany	tanks lost	campaign	236	217-300	enwiki,dewiki	high	Total losses; twice as many out of action for a time
+1939-10-06	Germany	aircraft lost	campaign	285	246-560	enwiki,dewiki	medium	560 with the damaged
+1939-10-06	Poland	dead	campaign	66000	66000-66300	enwiki,dewiki	high	
+1939-10-06	Poland	wounded	campaign	133700		enwiki,dewiki	high	
+1939-10-06	Poland	prisoners	of Germany	694000	400000-694000	dewiki	medium	
+1939-10-06	Poland	prisoners	of the Soviet Union	230000	180000-450000	meltyukhov,enwiki	medium	
+1939-10-06	Soviet Union	dead	campaign	1475	1475-3000	krivosheev,enwiki	high	
+1939-10-06	Soviet Union	wounded	campaign	2383	2383-10000	krivosheev,enwiki	high	
+1940-04-09	Germany	men	Denmark and Norway	100000	100000-120000	enwiki,dewiki	high	Seven divisions and a brigade in all; 8,850 men in the first landings in Norway
+1940-04-09	Germany	aircraft	combat	527		enwiki,ziemke	high	290 bombers, 40 dive bombers, 100 fighters, 70 reconnaissance and coastal
+1940-04-09	Germany	aircraft	transport	582	500-582	ziemke,niehorster	medium	
+1940-04-09	Norway	men	called up at the end	55000	55000-60000	enwiki,dewiki	high	Of 106,000 on the war plan
+1940-04-09	Denmark	men	field	14500		enwiki,finsted	high	
+1940-04-09	Denmark	dead	campaign	16	16-26	enwiki,finsted	high	
+1940-05-10	Belgium	divisions	cavalry	2		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Belgium	divisions	infantry	20		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	France	divisions	armoured	6		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	France	divisions	cavalry	6		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	France	divisions	infantry	77		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	France	divisions	motorised	7		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	France	divisions	mountain	9		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Germany	divisions	armoured	10		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Germany	divisions	infantry	138		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Germany	divisions	motorised	6		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Germany	divisions	mountain	3		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Netherlands	divisions	infantry	10		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Norway	divisions	infantry	1		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Poland	divisions	infantry	2		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	United Kingdom	divisions	armoured	1		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	United Kingdom	divisions	infantry	30		ours	high	Counted in units_1940-05-10.tsv, those on the march and in training too
+1940-05-10	Germany	divisions	west, with the reserve	135	135-141	enwiki,dewiki	high	157 in all
+1940-05-10	Germany	men	west	3300000	2900000-3350000	dewiki,enwiki	high	
+1940-05-10	Germany	guns	west	7378		dewiki,enwiki	high	
+1940-05-10	Germany	tanks	field	2614	2439-2614	jentz	high	3,465 with those behind the front
+1940-05-10	Germany	aircraft	all	5446		memory	medium	Frieser; 4,020 of them ready to fight
+1940-05-10	Germany	aircraft	west	3578		dewiki	high	
+1940-05-10	France	divisions	all	104	94-117	france1940,memory	medium	
+1940-05-10	France	men	field	2240000	2000000-2776000	memory	low	With 2.8 million at home in depots and works
+1940-05-10	France	guns	field	10700		memory	medium	Frieser
+1940-05-10	France	tanks	field	3650	3254-4071	niehorster,enwiki	medium	Without depots and overseas; with 370 armoured cars
+1940-05-10	France	aircraft	with the armies	2176		niehorster	high	Count of the general staff: 989 fighters, 421 bombers and transports, 766 reconnaissance; 1,368 in the first line; 5,026 in all with stores, schools and colonies
+1940-05-10	France	aircraft	ready to fight	879		memory	medium	Frieser: on the north-east front
+1940-05-10	United Kingdom	men	in France	394165		ellis	high	237,000 of them fighting troops
+1940-05-10	United Kingdom	divisions	in France	13	10-13	ellis	high	Three of them came to dig, without guns
+1940-05-10	United Kingdom	guns	in France	1280		memory	medium	Frieser
+1940-05-10	United Kingdom	tanks	field	308		ellis	high	The 1st Armoured Division came later with 257
+1940-05-10	United Kingdom	aircraft	in France	500	456-500	niehorster,memory	medium	
+1940-05-10	United Kingdom	aircraft	fighters at home	600	540-660	memory	low	Thirty-six squadrons ready on 10 May by most accounts; the number of aircraft is ours
+1940-05-10	Belgium	divisions	all	22		nlwiki	high	
+1940-05-10	Belgium	men	field	600000	600000-650000	nlwiki,frwiki	high	
+1940-05-10	Belgium	guns	field	1338		memory	medium	Frieser
+1940-05-10	Belgium	tanks	field	270	250-270	enwiki,memory	medium	
+1940-05-10	Belgium	aircraft	field	180	180-250	niehorster,france1940	high	
+1940-05-10	Netherlands	divisions	all	9	9-10	enwiki	high	
+1940-05-10	Netherlands	men	field	280000	280000-400000	enwiki,nlwiki	high	
+1940-05-10	Netherlands	guns	field	656		memory	medium	Frieser
+1940-05-10	Netherlands	aircraft	field	140	125-175	dewiki,enwiki	high	
+1940-05-15	Netherlands	dead	campaign	2300	2157-2890	enwiki,woh	high	
+1940-05-15	Germany	aircraft lost	Netherlands	330	225-350	woh,enwiki	medium	Some 220 of them transports
+1940-05-28	Belgium	dead	campaign	6500	6000-7500	france1940,18daagse	medium	
+1940-05-28	Belgium	wounded	campaign	15850		france1940	high	
+1940-06-04	United Kingdom	men	brought off at Dunkirk	338226		enwiki	high	With 123,000 French
+1940-06-04	United Kingdom	vehicles lost	to Dunkirk	63879		enwiki	high	
+1940-06-04	United Kingdom	guns lost	to Dunkirk	2472		enwiki	high	
+1940-06-10	Germany	dead	Norway	3692	3692-3800	enwiki,dewiki	high	1,317 on land and 2,375 lost at sea; with Denmark
+1940-06-10	Germany	wounded	Norway	1604		enwiki,dewiki	high	
+1940-06-10	Germany	aircraft lost	Norway	240	90-240	enwiki	medium	
+1940-06-10	Germany	destroyers lost	Norway	10		enwiki	high	And one heavy and two light cruisers
+1940-06-10	Norway	dead	campaign	860	853-1335	enwiki,dewiki	medium	
+1940-06-10	United Kingdom	dead	Norway, on land and at sea	4400	3500-4400	dewiki,enwiki	medium	1,869 losses of all kinds on land
+1940-06-25	Germany	dead	campaign in the west	27074	27074-49000	dewiki,enwiki	high	First count; about 49,000 with the missing and those who died later
+1940-06-25	Germany	wounded	campaign in the west	111034	110034-111034	dewiki,enwiki	high	
+1940-06-25	Germany	missing	campaign in the west	18384		dewiki,enwiki	high	
+1940-06-25	Germany	tanks lost	campaign in the west	795	714-822	dewiki,enwiki	high	
+1940-06-25	Germany	aircraft lost	campaign in the west	1428	1236-1559	enwiki,dewiki	high	
+1940-06-25	France	dead	campaign	85000	55000-92000	france1940	medium	Counts since then: 58,829 soldiers
+1940-06-25	France	wounded	campaign	120000	120000-200000	france1940	medium	
+1940-06-25	France	prisoners	campaign	1900000	1500000-1900000	dewiki,france1940	high	
+1940-06-25	United Kingdom	dead	campaign in the west	3457	3457-11000	france1940	medium	Army only and first count; 11,000 with those at sea
+1940-06-25	Allies	aircraft lost	campaign in the west	1921	1921-2233	dewiki,enwiki	medium	

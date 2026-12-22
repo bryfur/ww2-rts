@@ -193,7 +193,13 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
         if (n == recce) p = {f.task(at(5, 30), Mission::Scout, 50.963, 18.885, 3500 )}, p[0].end = at(7, 30);
         else if (p.empty()) p = {Task{at(5), Mission::Reserve, b.battalions[size_t(n)].rallyX, b.battalions[size_t(n)].rallyY, 0, 0, 1000, 0}};
     }
-    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) if (n != u12 && n != u19 && n != skiba) b.battalions[size_t(n)].triggers.clear();
+    // Its staff in command: everybody where he stood in the morning, and nothing written beforehand. That the 12th moves up to the
+    // railway, that the 19th goes back at noon and that Skiba rides against the crossing it must find for itself, or not.
+    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) {
+        Battalion& u = b.battalions[size_t(n)];
+        u.triggers.clear();
+        if (u.plan.size() > 1) u.plan.resize(1);
+    }
     // Patrols of the night before found the positions, and the gunners marked them on their maps.
     if (opt.scouting) for (auto& c : b.companies) if (c.side == P && c.type != typeByName("armoured train")) c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = c.type;
     return true;

@@ -353,6 +353,22 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
     return it->second;
 }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
+uint16_t named(const std::string& name, const std::string& nation, int day) {
+    static std::map<std::string, uint16_t> own;                 // models called by their own names stand behind those of looks.tsv in the table
+    static const render::Pack* of = nullptr;
+    if (!table.pack || table.looks.empty()) return 0;
+    if (of != table.pack) own.clear(), table.looks.resize(size_t(looks())), of = table.pack;
+    if (const auto it = own.find(name); it != own.end() && it->second) return it->second;
+    else if (it == own.end()) {
+        Known k;
+        find(*table.pack, name, k);
+        if (k.many && table.looks.size() < 65000) table.looks.push_back(k), own[name] = uint16_t(table.looks.size() - 1);
+        else own[name] = 0;
+        if (k.many) return own[name];
+    }
+    const uint16_t l = lookOf(name, nation, day);
+    return l && table.looks[l].many ? l : uint16_t(0);
+}
 float lengthOf(uint16_t look) {
     if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;
     const auto& m = table.pack->models[size_t(table.looks[look].id[0])];

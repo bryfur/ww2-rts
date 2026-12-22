@@ -17,6 +17,11 @@ const Dress folk[kFolk] = {
     {"prisoners", "", "", "prisoners", 100},
     {"guards", "rifles:6", "", "guards", 6},
     {"refugees", "", "horse wagon:7", "refugees", 36},
+    {"ground crew", "", "", "airfield", 16},
+    {"field hospital", "", "", "hospital", 24},
+    {"ammunition point", "", "", "dump", 20},
+    {"railhead", "", "", "railhead", 24},
+    {"headquarters", "rifles:8", "", "staff", 24},
 };
 
 namespace {
@@ -49,7 +54,7 @@ void Losses::hear(const Campaign& c) {
     }
 }
 
-Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known) {
+Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known, bool all) {
     Glimpse o;
     const Ground& g = *c.ground;
     const int here = g.cellAt(x, y);
@@ -83,6 +88,9 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
         names |= uint64_t(1) << u.nation;
         o.troops.push_back(std::move(t));
     }
+    auto open = [&](int cell, uint8_t nation) { return cell >= 0 && (all || !c.enemies(c.player, nation)) && std::hypot(g.mapX(cell) - x, g.mapY(cell) - y) < 24e3; };
+    for (size_t i = 0; i < c.wings.size(); ++i) if (const Wing& w = c.wings[i]; w.planes > 0 && open(w.cell, w.nation)) o.flocks.push_back({int(i), w.cell, w.planes, w.ready, w.plane, w.nation, w.role, w.sortie});
+    for (size_t i = 0; i < c.hqs.size(); ++i) if (const Hq& q = c.hqs[i]; open(q.cell, q.nation) && !c.nations[q.nation].fallen) o.staffs.push_back({int(i), q.cell, q.level, q.nation});
     for (int n = 1; n < kNations && size_t(n) < c.nations.size(); ++n) if (names >> n & 1 && c.war(uint8_t(n))) {
         Glimpse::Side s{uint8_t(n), flight(c.nations[size_t(n)].name), c.nations[size_t(n)].foes, c.nations[size_t(n)].friends, std::vector<uint8_t>(size_t(W * W), 0), std::vector<uint8_t>(size_t(W * W), 0)};
         row([&](size_t from, size_t to, size_t many) { for (size_t k = 0; k < many; ++k) s.threat[to + k] = uint8_t(std::min(255, c.hostileNear(int(from + k), uint8_t(n)))), s.harm[to + k] = uint8_t(std::clamp(c.harried(int(from + k), uint8_t(n)), 0, 100)); });

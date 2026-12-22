@@ -1,6 +1,7 @@
 // Life behind the front in September 1939: who is on the roads round some places, that nobody jumps, that people go away from
 // the enemy and columns come from a railway, and what it costs. Needs the map: WW2_DATA or ~/ww2-data.
 //   test_rear [--at LON:LAT:DAY:HOUR]
+//   test_rear --find prisoners|wounded|ambulances|refugees|supply      # where some can be seen on each day, for taking pictures: --advance and --shot
 #include "map/world.hpp"
 #include "rear.hpp"
 #include <algorithm>
@@ -40,6 +41,42 @@ int main(int argc, char** argv) {
     deploy::Losses losses;
     const uint64_t untouched = c.hash();
     { auto s = deploy::behind(deploy::glimpse(c, losses, 0, 0), layout, 20e3); check(c.hash() == untouched, "looking changes nothing", double(s.size())); }
+
+    if (argc > 2 && !std::strcmp(argv[1], "--find")) {
+        for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") c.player = uint8_t(i);        // as in the game
+        int kind = -1;
+        for (int k = 0; k < 5; ++k) if (std::strstr(names[k], argv[2])) kind = k;
+        while (c.since() < 40 * 24) {
+            c.step(), losses.hear(c);
+            if (c.hour % 24 != 10 && c.hour % 24 != 14) continue;
+            // Round those who have lost most, or laid down their arms last.
+            std::vector<std::pair<float, int>> best;
+            for (size_t i = 0; i < c.units.size(); ++i) {
+                const Unit& u = c.units[i];
+                const bool gone = u.gone_() && u.endCell >= 0 && c.hour - u.endHour < 24;
+                if (gone || (u.inField() && u.cell >= 0)) best.push_back({gone ? 1e6f - float(u.endHour) : losses.lately[i], int(i)});
+            }
+            std::sort(best.rbegin(), best.rend());
+            int told = 0;
+            for (size_t b = 0; b < best.size() && b < 30 && told < 2; ++b) {
+                const Unit& u = c.units[size_t(best[b].second)];
+                const int cell = u.gone_() ? u.endCell : u.cell;
+                const double x = c.ground->mapX(cell), y = c.ground->mapY(cell);
+                deploy::Rear r(chart, c.ground);
+                r.hear(deploy::behind(deploy::glimpse(c, losses, x, y), layout, 20e3), c.hour * 60), r.to(c.hour * 60), r.place(x, y, 20e3);
+                std::map<int, int> each;
+                for (auto& p : r.parties()) if (p.here && p.stream->kind == kind) ++each[p.stream->unit];
+                for (auto& p : r.parties()) if (p.here && p.moving && p.stream->kind == kind && p.folk != deploy::Guards) {
+                    double lon, lat;
+                    map::unproject(p.at.x, p.at.y, lon, lat);
+                    printf("%d September %02d:00  --no-battle --advance %d --shot FILE:%.4f:%.4f:150  %d groups on the way, %s\n", c.since() / 24 + 1, c.since() % 24, c.since() * 60 - 285, lon, lat, each[p.stream->unit],
+                           p.stream->unit < 0 ? "" : c.units[size_t(p.stream->unit)].name.c_str()), ++told;
+                    break;
+                }
+            }
+        }
+        return 0;
+    }
 
     double worst = 0, asked = 0, thought = 0, stepped = 0;
     int total[5] = {}, wrong = 0, late = 0, pairs = 0, through = 0;

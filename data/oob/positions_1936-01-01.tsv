@@ -667,6 +667,107 @@ sov_kosob	63rd Cavalry Regiment	regiment	scouts	3		Moscow	55.750	37.620			garris
 sov_k17	Armenian Cavalry Regiment	regiment	scouts	1		Vagarshapat	40.170	44.290			garrison				none	rkka35 (1 July 1935)	high	176	
 sov_k17	Georgian Cavalry Regiment	regiment	scouts	2		Tiflis	41.700	44.800			garrison				none	rkka35 (1 July 1935)	high	4	
 sov_k17	65th Caucasian Cavalry Regiment	regiment	scouts	3		Leninakan	40.790	43.850			garrison				none	rkka35 (1 July 1935)	high	131	
+ita_d1	91st Infantry Regiment	regiment	line	1		Torino	45.070	7.687			garrison				none	enwiki	medium	2	
+ita_d1	92nd Infantry Regiment	regiment	line	2		Torino	45.070	7.687			garrison				none	enwiki	medium	2	
+ita_d1	90th Infantry Regiment	regiment	line	3		Torino	45.070	7.687			garrison				none	enwiki	low	2	Town ours; at Genoa in 1939
+ita_d1	5th Artillery Regiment	regiment	guns	4		Venaria Reale	45.126	7.631			garrison				none	enwiki	medium	9	
+ita_d2	53rd Infantry Regiment	regiment	line	1		Biella	45.563	8.058			garrison				none	enwiki	medium	46	
+ita_d2	54th Infantry Regiment	regiment	line	2		Novara	45.447	8.621			garrison				none	enwiki	medium	0	
+ita_d2	68th Infantry Regiment	regiment	line	3		Legnano	45.598	8.915			garrison				none	enwiki	medium	28	
+ita_d2	17th Artillery Regiment	regiment	guns	4		Novara	45.447	8.621			garrison				none	enwiki	medium	0	
+ita_d3	37th Infantry Regiment	regiment	line	1		Alessandria	44.909	8.610			garrison				none	enwiki	medium	0	
+ita_d3	43rd Infantry Regiment	regiment	line	2		Alba	44.700	8.035			garrison				none	enwiki	medium	51	
+ita_d3	44th Infantry Regiment	regiment	line	3		Saluzzo	44.647	7.493			garrison				none	enwiki	low	93	
+ita_d3	11th Artillery Regiment	regiment	guns	4		Alessandria	44.909	8.610			garrison				none	enwiki	medium	0	
+ita_d4	33rd Infantry Regiment	regiment	line	1		Cuneo	44.391	7.548			garrison				none	enwiki	medium	0	
+ita_d4	34th Infantry Regiment	regiment	line	2		Fossano	44.551	7.719			garrison				none	enwiki	medium	22	On Leros until September 1936
+ita_d4	28th Artillery Regiment	regiment	guns	3		Fossano	44.551	7.719			garrison				none	enwiki	medium	22	
+ita_d6	7th Infantry Regiment	regiment	line	1		Milano	45.464	9.190			garrison				none	enwiki	medium	6	
+ita_d6	8th Infantry Regiment	regiment	line	2		Milano	45.464	9.190			garrison				none	enwiki	medium	6	
+ita_d6	67th Infantry Regiment	regiment	line	3		Como	45.808	9.083			garrison				none	enwiki	medium	42	
+ita_d6	27th Artillery Regiment	regiment	guns	4		Milano	45.464	9.190			garrison				none	enwiki	medium	6	
+ita_d7	77th Infantry Regiment	regiment	line	1		Brescia	45.536	10.215			garrison				none	enwiki	medium	0	
+ita_d7	78th Infantry Regiment	regiment	line	2		Bergamo	45.696	9.667			garrison				none	enwiki	medium	46	
+ita_d7	50th Infantry Regiment	regiment	line	3		Brescia	45.536	10.215			garrison				none	enwiki	low	0	Town ours; at Macerata in 1939
+ita_d7	30th Artillery Regiment	regiment	guns	4		Brescia	45.536	10.215			garrison				none	enwiki	medium	0	
+ita_m101	61st Infantry Regiment	regiment	line	1		Parma	44.799	10.326			garrison				none	enwiki	low	59	
+ita_m101	62nd Infantry Regiment	regiment	line	2		Parma	44.799	10.326			garrison				none	enwiki	low	59	At Trento in 1939 with the 61st
+ita_m101	65th Infantry Regiment	regiment	line	3		Piacenza	45.052	9.693			garrison				none	enwiki	medium	4	
+ita_m101	21st Artillery Regiment	regiment	guns	4		Piacenza	45.052	9.693			garrison				none	enwiki	medium	4	
+ita_d9	79th Infantry Regiment	regiment	line	1		Verona	45.439	10.994			garrison				none	enwiki	medium	5	
+ita_d9	57th Infantry Regiment	regiment	line	2		Vicenza	45.547	11.547			garrison				none	enwiki	medium	41	
+ita_d9	49th Infantry Regiment	regiment	line	3		Mantova	45.160	10.798			garrison				none	enwiki	low	35	Town ours
+ita_d9	8th Artillery Regiment	regiment	guns	4		Verona	45.439	10.994			garrison				none	enwiki	medium	5	
+ita_d10	58th Infantry Regiment	regiment	line	1		Padova	45.408	11.886			garrison				none	enwiki	medium	0	
+ita_d10	55th Infantry Regiment	regiment	line	2		Treviso	45.667	12.242			garrison				none	enwiki	medium	40	
+ita_d10	71st Infantry Regiment	regiment	line	3		Mestre	45.492	12.245			garrison				none	enwiki	low	30	At Sacile in 1939
+ita_d10	20th Artillery Regiment	regiment	guns	4		Padova	45.408	11.886			garrison				none	enwiki	medium	0	
+ita_d11	18th Infantry Regiment	regiment	line	1		Bressanone	46.715	11.656			garrison				none	enwiki	medium	33	
+ita_d11	231st Infantry Regiment	regiment	line	2		Merano	46.668	11.160			garrison				none	enwiki	medium	24	
+ita_d11	232nd Infantry Regiment	regiment	line	3		Bolzano	46.491	11.340			garrison				none	enwiki	medium	2	
+ita_d11	9th Artillery Regiment	regiment	guns	4		Bolzano	46.491	11.340			garrison				none	enwiki	medium	2	
+ita_d12	151st Infantry Regiment	regiment	line	1		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d12	152nd Infantry Regiment	regiment	line	2		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d12	12th Infantry Regiment	regiment	line	3		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d12	34th Artillery Regiment	regiment	guns	4		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d13	2nd Infantry Regiment	regiment	line	1		Udine	46.069	13.237			garrison				none	enwiki	medium	0	
+ita_d13	1st Infantry Regiment	regiment	line	2		Tolmin	46.183	13.733			garrison				none	enwiki	medium	40	
+ita_d13	56th Infantry Regiment	regiment	line	3		Udine	46.069	13.237			garrison				none	enwiki	low	0	Town ours; at Mestre in 1939
+ita_d13	15th Artillery Regiment	regiment	guns	4		Udine	46.069	13.237			garrison				none	enwiki	low	0	At Conegliano in 1939
+ita_d14	23rd Infantry Regiment	regiment	line	1		Gorizia	45.941	13.622			garrison				none	enwiki	medium	3	
+ita_d14	24th Infantry Regiment	regiment	line	2		Postojna	45.774	14.215			garrison				none	enwiki	medium	50	
+ita_d14	17th Infantry Regiment	regiment	line	3		Cormons	45.955	13.467			garrison				none	enwiki	high	11	
+ita_d14	6th Artillery Regiment	regiment	guns	4		Gorizia	45.941	13.622			garrison				none	enwiki	medium	3	
+ita_d15	26th Infantry Regiment	regiment	line	1		Rijeka	45.327	14.442			garrison				none	enwiki	medium	10	
+ita_d15	73rd Infantry Regiment	regiment	line	2		Rijeka	45.327	14.442			garrison				none	enwiki	medium	10	
+ita_d15	74th Infantry Regiment	regiment	line	3		Pula	44.868	13.848			garrison				none	enwiki	medium	64	
+ita_d15	4th Artillery Regiment	regiment	guns	4		Lovran	45.292	14.274			garrison				none	enwiki	medium	6	
+ita_d16	35th Infantry Regiment	regiment	line	1		Bologna	44.494	11.339			garrison				none	enwiki	medium	1	
+ita_d16	36th Infantry Regiment	regiment	line	2		Modena	44.648	10.925			garrison				none	enwiki	medium	36	
+ita_d16	66th Infantry Regiment	regiment	line	3		Reggio Emilia	44.698	10.631			garrison				none	enwiki	low	60	Left for the 8th Division in November 1936
+ita_d16	3rd Artillery Regiment	regiment	guns	4		Bologna	44.494	11.339			garrison				none	enwiki	medium	1	
+ita_d17	28th Infantry Regiment	regiment	line	1		Ravenna	44.413	12.201			garrison				none	enwiki	medium	2	
+ita_d17	27th Infantry Regiment	regiment	line	2		Cesena	44.139	12.243			garrison				none	enwiki	medium	31	
+ita_d17	11th Infantry Regiment	regiment	line	3		Forlì	44.222	12.041			garrison				none	enwiki	medium	26	
+ita_d17	26th Artillery Regiment	regiment	guns	4		Ferrara	44.838	11.621			garrison				none	enwiki	low	66	
+ita_d18	93rd Infantry Regiment	regiment	line	1		Ancona	43.607	13.510			garrison				none	enwiki	high	1	
+ita_d18	94th Infantry Regiment	regiment	line	2		Fano	43.841	13.017			garrison				none	enwiki	high	47	
+ita_d18	157th Infantry Regiment	regiment	line	3		Ancona	43.607	13.510			garrison				none	enwiki	low	1	Town ours; to Libya in October 1937
+ita_d18	2nd Artillery Regiment	regiment	guns	4		Pesaro	43.909	12.916			garrison				none	enwiki	high	58	
+ita_d20	88th Infantry Regiment	regiment	line	1		Livorno	43.544	10.326			garrison				none	enwiki	medium	2	
+ita_d20	22nd Infantry Regiment	regiment	line	2		Pisa	43.709	10.404			garrison				none	enwiki	medium	19	
+ita_d20	21st Infantry Regiment	regiment	line	3		La Spezia	44.103	9.824			garrison				none	enwiki	medium	72	
+ita_d20	7th Artillery Regiment	regiment	guns	4		Pisa	43.709	10.404			garrison				none	enwiki	medium	19	
+ita_d21	1st Grenadier Regiment	regiment	line	1		Roma	41.892	12.511			garrison				none	enwiki	high	4	
+ita_d21	2nd Grenadier Regiment	regiment	line	2		Roma	41.892	12.511			garrison				none	enwiki	high	4	
+ita_d21	3rd Grenadier Regiment	regiment	line	3		Viterbo	42.419	12.106			garrison				none	enwiki	high	64	
+ita_d21	13th Artillery Regiment	regiment	guns	4		Roma	41.892	12.511			garrison				none	enwiki	medium	4	
+ita_d22	51st Infantry Regiment	regiment	line	1		Perugia	43.112	12.389			garrison				none	enwiki	medium	0	
+ita_d22	52nd Infantry Regiment	regiment	line	2		Spoleto	42.741	12.739			garrison				none	enwiki	high	50	A recruits' and officers' school with one battalion of rifles since October 1934
+ita_d22	81st Infantry Regiment	regiment	line	3		Roma	41.892	12.511			garrison				none	enwiki	medium	136	
+ita_d22	1st Artillery Regiment	regiment	guns	4		Foligno	42.955	12.703			garrison				none	enwiki	medium	31	
+ita_d23	10th Infantry Regiment	regiment	line	1		Bari	41.121	16.870			garrison				none	enwiki	high	1	
+ita_d23	47th Infantry Regiment	regiment	line	2		Lecce	40.355	18.172			garrison				none	enwiki	medium	138	
+ita_d23	14th Artillery Regiment	regiment	guns	3		Bari	41.121	16.870			garrison				none	enwiki	low	1	
+ita_d25	31st Infantry Regiment	regiment	line	1		Napoli	40.852	14.268			garrison				none	enwiki	medium	4	
+ita_d25	40th Infantry Regiment	regiment	line	2		Napoli	40.852	14.268			garrison				none	enwiki	medium	4	
+ita_d25	15th Infantry Regiment	regiment	line	3		Caserta	41.073	14.332			garrison				none	enwiki	medium	28	
+ita_d25	10th Artillery Regiment	regiment	guns	4		Caserta	41.073	14.332			garrison				none	enwiki	medium	28	
+ita_d28	5th Infantry Regiment	regiment	line	1		Trapani	38.018	12.536			garrison				none	enwiki	medium	72	
+ita_d28	6th Infantry Regiment	regiment	line	2		Palermo	38.117	13.364			garrison				none	enwiki	medium	2	
+ita_d28	85th Infantry Regiment	regiment	line	3		Trapani	38.018	12.536			garrison				none	enwiki	low	72	To Libya in May 1937; town ours
+ita_d28	22nd Artillery Regiment	regiment	guns	4		Palermo	38.117	13.364			garrison				none	enwiki	medium	2	
+ita_d31	45th Infantry Regiment	regiment	line	1		Sassari	40.726	8.556			garrison				none	enwiki	medium	1	
+ita_d31	59th Infantry Regiment	regiment	line	2		Tempio Pausania	40.901	9.105			garrison				none	enwiki	medium	49	
+ita_d31	40th Artillery Regiment	regiment	guns	3		Sassari	40.726	8.556			garrison				none	enwiki	low	1	
+ita_al1	3rd Alpini Regiment	regiment	line	1		Pinerolo	44.885	7.331			garrison				none	enwiki	medium	31	
+ita_al1	4th Alpini Regiment	regiment	line	2		Aosta	45.738	7.317			garrison				none	enwiki	medium	75	
+ita_al2	5th Alpini Regiment	regiment	line	1		Merano	46.668	11.160			garrison				none	enwiki	medium	3	
+ita_al2	6th Alpini Regiment	regiment	line	2		Bressanone	46.715	11.656			garrison				none	enwiki	medium	38	
+ita_al3	8th Alpini Regiment	regiment	line	1		Udine	46.069	13.237			garrison				none	enwiki	medium	5	
+ita_al3	9th Alpini Regiment	regiment	line	2		Gorizia	45.941	13.622			garrison				none	enwiki	medium	31	
+ita_al4	1st Alpini Regiment	regiment	line	1		Mondovì	44.396	7.818			garrison				none	enwiki	medium	21	
+ita_al4	2nd Alpini Regiment	regiment	line	2		Cuneo	44.391	7.548			garrison				none	enwiki	medium	4	
 esp_o1	Infantry Regiment 1 Wad-Ras	regiment	line	1		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
 esp_o1	Infantry Regiment 2 León	regiment	line	2		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
 esp_o1	Infantry Regiment 3 Castilla	regiment	line	3		Badajoz	38.878	-6.971			garrison				none	eswiki	high	328	
@@ -714,6 +815,62 @@ esp_me	1st Tercio of the Foreign Legion	regiment	line	1		Chauen	35.171	-5.270			
 esp_me	Regulares 2 Melilla and 5 Alhucemas, light battalions, artillery, sappers	group	line	2		Melilla	35.294	-2.938			garrison				none	eswiki	high	0	
 esp_bal	Infantry Regiment 36 Palma, mixed artillery and engineer groups	group	line	1		Palma	39.569	2.650			garrison				none	eswiki	high	0	
 esp_bal	Infantry Regiment 37 Baleares, Coast Artillery Regiment 4	group	line	2		Mahón	39.889	4.265			garrison				none	eswiki	high	143	
+por_r0	1st Infantry Regiment	regiment	line	1		Lisbon	38.725	-9.150			garrison				none	niehorster_org	medium	3	
+por_r0	11th Infantry Regiment	regiment	line	2		Setúbal	38.524	-8.888			garrison				none	niehorster_org	medium	34	
+por_r0	2nd Cavalry Regiment	regiment	line	3		Lisbon	38.725	-9.150			garrison				none	niehorster_org	medium	3	
+por_r0	7th Cavalry Regiment	regiment	line	4		Lisbon	38.725	-9.150			garrison				none	niehorster_org	medium	3	
+por_r1	6th Infantry Regiment	regiment	line	1		Porto	41.148	-8.611			garrison				none	niehorster_org	medium	1	
+por_r1	8th Infantry Regiment	regiment	line	2		Braga	41.551	-8.423			garrison				none	niehorster_org	medium	47	
+por_r1	13th Infantry Regiment	regiment	line	3		Vila Real	41.300	-7.743			garrison				none	niehorster_org	medium	75	
+por_r1	9th Cavalry Regiment	regiment	line	4		Porto	41.148	-8.611			garrison				none	niehorster_org	medium	1	
+por_r1	6th Cavalry Regiment	regiment	line	5		Braga	41.551	-8.423			garrison				none	niehorster_org	medium	47	
+por_r2	12th Infantry Regiment	regiment	line	1		Coimbra	40.207	-8.420			garrison				none	niehorster_org	medium	1	
+por_r2	9th Infantry Regiment	regiment	line	2		Lamego	41.097	-7.810			garrison				none	niehorster_org	medium	112	
+por_r2	10th Infantry Regiment	regiment	line	3		Aveiro	40.646	-8.646			garrison				none	niehorster_org	medium	53	
+por_r2	14th Infantry Regiment	regiment	line	4		Viseu	40.662	-7.909			garrison				none	niehorster_org	medium	67	
+por_r3	15th Infantry Regiment	regiment	line	1		Tomar	39.602	-8.409			garrison				none	niehorster_org	medium	0	
+por_r3	7th Infantry Regiment	regiment	line	2		Leiria	39.744	-8.807			garrison				none	niehorster_org	medium	38	
+por_r3	5th Infantry Regiment	regiment	line	3		Caldas da Rainha	39.403	-9.138			garrison				none	niehorster_org	medium	66	
+por_r3	8th Cavalry Regiment	regiment	line	4		Castelo Branco	39.824	-7.491			garrison				none	niehorster_org	medium	82	
+por_r4	16th Infantry Regiment	regiment	line	1		Évora	38.566	-7.904			garrison				none	niehorster_org	low	1	Vila Viçosa in our source
+por_r4	3rd Infantry Regiment	regiment	line	2		Beja	38.015	-7.863			garrison				none	niehorster_org	medium	61	
+por_r4	4th Infantry Regiment	regiment	line	3		Lagos	37.102	-8.674			garrison				none	niehorster_org	medium	176	
+por_r4	1st Cavalry Regiment	regiment	line	4		Elvas	38.882	-7.163			garrison				none	niehorster_org	medium	74	
+por_r4	3rd Cavalry Regiment	regiment	line	5		Estremoz	38.844	-7.586			garrison				none	niehorster_org	medium	42	
+gre_d1	4th Infantry Regiment	regiment	line	1		Larisa	39.628	22.421			garrison				none	niehorster_org,enwiki	medium	2	
+gre_d1	2nd Infantry Regiment	regiment	line	2		Volos	39.369	22.948			garrison				none	niehorster_org,enwiki	medium	52	
+gre_d1	5th Infantry Regiment	regiment	line	3		Trikala	39.555	21.768			garrison				none	niehorster_org,enwiki	medium	58	
+gre_d1	42nd Evzone Regiment	regiment	line	4		Lamia	38.899	22.433			garrison				none	niehorster_org,enwiki	medium	80	
+gre_d2	1st Infantry Regiment	regiment	line	1		Athens	37.984	23.728			garrison				none	niehorster_org,enwiki	medium	3	
+gre_d2	34th Infantry Regiment	regiment	line	2		Athens	37.984	23.728			garrison				none	niehorster_org,enwiki	medium	3	
+gre_d2	3rd Infantry Regiment	regiment	line	3		Chalkida	38.464	23.603			garrison				none	niehorster_org,enwiki	medium	52	
+gre_d3	12th Infantry Regiment	regiment	line	1		Patra	38.246	21.735			garrison				none	niehorster_org,enwiki	medium	2	
+gre_d3	6th Infantry Regiment	regiment	line	2		Corinth	37.940	22.951			garrison				none	niehorster_org,enwiki	medium	112	
+gre_d3	39th Evzone Regiment	regiment	line	3		Mesolongi	38.371	21.432			garrison				none	niehorster_org,enwiki	medium	30	
+gre_d4	8th Infantry Regiment	regiment	line	1		Nafplio	37.569	22.807			garrison				none	niehorster_org,enwiki	medium	0	
+gre_d4	9th Infantry Regiment	regiment	line	2		Kalamata	37.039	22.113			garrison				none	niehorster_org,enwiki	medium	85	
+gre_d4	11th Infantry Regiment	regiment	line	3		Tripoli	37.510	22.379			garrison				none	niehorster_org,enwiki	medium	39	
+gre_d5	14th Infantry Regiment	regiment	line	1		Chania	35.511	24.029			garrison				none	niehorster_org,enwiki	high	1	
+gre_d5	43rd Infantry Regiment	regiment	line	2		Heraklion	35.328	25.143			garrison				none	niehorster_org,enwiki	high	104	
+gre_d5	44th Infantry Regiment	regiment	line	3		Rethymno	35.366	24.482			garrison				none	niehorster_org,enwiki	high	45	
+gre_d6	19th Infantry Regiment	regiment	line	1		Serres	41.085	23.548			garrison				none	niehorster_org,enwiki	medium	1	
+gre_d6	21st Infantry Regiment	regiment	line	2		Sidirokastro	41.235	23.389			garrison				none	niehorster_org,enwiki	medium	21	
+gre_d8	15th Infantry Regiment	regiment	line	1		Ioannina	39.663	20.852			garrison				none	niehorster_org,enwiki	high	1	
+gre_d8	10th Infantry Regiment	regiment	line	2		Corfu	39.624	19.920			garrison				none	niehorster_org,enwiki	high	80	
+gre_d8	24th Infantry Regiment	regiment	line	3		Preveza	38.956	20.750			garrison				none	niehorster_org,enwiki	high	80	
+gre_d8	40th Evzone Regiment	regiment	line	4		Arta	39.160	20.986			garrison				none	niehorster_org,enwiki	high	58	
+gre_d9	27th Infantry Regiment	regiment	line	1		Kozani	40.299	21.790			garrison				none	niehorster_org,enwiki	medium	0	
+gre_d9	33rd Infantry Regiment	regiment	line	2		Florina	40.782	21.410			garrison				none	niehorster_org,enwiki	medium	62	
+gre_d9	32nd Infantry Regiment	regiment	line	3		Kastoria	40.522	21.263			garrison				none	niehorster_org,enwiki	medium	51	
+gre_d10	16th Infantry Regiment	regiment	line	1		Veroia	40.524	22.202			garrison				none	niehorster_org,enwiki	medium	1	
+gre_d10	30th Infantry Regiment	regiment	line	2		Edessa	40.803	22.048			garrison				none	niehorster_org,enwiki	medium	34	
+gre_d10	65th Infantry Regiment	regiment	line	3		Giannitsa	40.792	22.407			garrison				none	niehorster_org,enwiki	medium	35	
+gre_d11	31st Infantry Regiment	regiment	line	1		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
+gre_d11	50th Infantry Regiment	regiment	line	2		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
+gre_d12	29th Infantry Regiment	regiment	line	1		Alexandroupolis	40.850	25.876			garrison				none	niehorster_org,enwiki	medium	49	
+gre_d12	81st Infantry Regiment	regiment	line	2		Komotini	41.118	25.406			garrison				none	niehorster_org,enwiki	medium	0	
+gre_k1	1st Cavalry Regiment	regiment	line	1		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
+gre_k1	3rd Cavalry Regiment	regiment	line	2		Serres	41.085	23.548			garrison				none	niehorster_org,enwiki	medium	71	
 fin_p1	Finnish White Guard	regiment	line	1		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Uusimaa Regiment	regiment	line	2		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Turku Regiment	regiment	line	3		Turku	60.451	22.269			garrison				none	enwiki,memory	medium	150	

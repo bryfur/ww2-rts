@@ -528,12 +528,12 @@ esp_k1	esp_hq	Spain	division	Spanish cavalry division, 1936	Cavalry Division		40
 esp_mw	esp_hq	Spain	division	Spanish Moroccan district, 1936	Western District of Morocco		35.880	-5.330	100	1936-01-01	eswiki,enwiki	medium
 esp_me	esp_hq	Spain	division	Spanish Moroccan district, 1936	Eastern District of Morocco		35.294	-2.938	95	1936-01-01	eswiki,enwiki	medium
 esp_bal	esp_hq	Spain	brigade	Spanish island command, 1936	Balearic Islands Command		39.569	2.650	70	1936-01-01	eswiki,enwiki	medium
-por_hq		Portugal	army		Portuguese Army		38.725	-9.147			enwiki,memory	medium
-por_r0	por_hq	Portugal	division	Portuguese military region, 1936	Lisbon Military Government		38.750	-9.160	42	1936-01-01	enwiki,memory	low
-por_r1	por_hq	Portugal	division	Portuguese military region, 1936	1st Military Region		41.152	-8.622	42	1936-01-01	enwiki,memory	low
-por_r2	por_hq	Portugal	division	Portuguese military region, 1936	2nd Military Region		40.200	-8.417	42	1936-01-01	enwiki,memory	low
-por_r3	por_hq	Portugal	division	Portuguese military region, 1936	3rd Military Region		39.602	-8.409	42	1936-01-01	enwiki,memory	low
-por_r4	por_hq	Portugal	division	Portuguese military region, 1936	4th Military Region		38.560	-7.906	42	1936-01-01	enwiki,memory	low
+por_hq		Portugal	army		Portuguese Army		38.725	-9.147			niehorster_org,enwiki,memory	medium
+por_r0	por_hq	Portugal	division	Portuguese military region, 1936	Lisbon Military Government		38.750	-9.160	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r1	por_hq	Portugal	division	Portuguese military region, 1936	1st Military Region		41.152	-8.622	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r2	por_hq	Portugal	division	Portuguese military region, 1936	2nd Military Region		40.200	-8.417	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r3	por_hq	Portugal	division	Portuguese military region, 1936	3rd Military Region		39.602	-8.409	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r4	por_hq	Portugal	division	Portuguese military region, 1936	4th Military Region		38.560	-7.906	42	1936-01-01	niehorster_org,enwiki,memory	medium
 bul_gs		Bulgaria	army_group		Army Headquarters		42.685	23.315			bgwiki,memory	medium
 bul_d1	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	1st Sofia Infantry Division	Konstantin Lukash	42.660	23.300	28	1936-01-01	bgwiki,memory	medium
 bul_d2	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	2nd Thracian Infantry Division		42.160	24.720	28	1936-01-01	bgwiki,memory	medium

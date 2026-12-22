@@ -45,7 +45,7 @@ def foot(p, x, y, z, r=.13, h=.10): p.tube((x, y, .02), (x, y, z), .035, 'steel'
 
 def flak30(name='Flak20', k=1., gun=None):
     """k: the 3.7 cm Flak 36 stands on the same kind of mount, a size larger."""
-    g = Model(name, mats.coats(mats.GREY, mats.BROWN, seed=6), crew=5)
+    g = Model(name, mats.coats(mats.GREY, mats.BROWN, size=1.2, seed=6), crew=5)
     Z, K = .98, Matrix.Diagonal((k, k, k, 1))
     def part(n, o=(0, 0, 0), up=None, **q): p = g.part(n, V(o) * k, up, **q); p.frame = K.copy(); return p
     h = part('hull', stow=[0, 0, .16 * k, 0, 0, 0])
@@ -65,7 +65,7 @@ def flak30(name='Flak20', k=1., gun=None):
         t.box(-.18, .18, s * .222, s * .228, .52, .74, 'bore')
     t.box(-.46, .42, -.22, .22, .40, .45, 'paint2')
     t.box(-.95, -.40, -.16, .22, .40, .43, 'paint2'); seat(t, (-.72, .05, .62), .17, 'leather', (-.45, .05, .44)); t.beam((-.90, .05, .66), (-1.0, .05, .98), .22, .03, 'leather')
-    t.handwheel((-.52, .30, .86), (-1, .15, 0), .11, 'steel', 3, 10); t.handwheel((-.40, .36, .72), (0, 1, 0), .11, 'steel', 3, 10); t.box(-.46, -.30, .23, .34, .66, .92, 'paint2', .015)
+    t.handwheel((-.42, .24, .92), (-1, .15, 0), .11, 'steel', 3, 10); t.handwheel((-.40, .36, .72), (0, 1, 0), .11, 'steel', 3, 10); t.box(-.46, -.30, .23, .34, .66, .92, 'paint2', .015)
     t.beam((-.50, -.22, .46), (-.35, -.24, .44), .16, .03, 'steel')                                              # pedals
     # shield, in three bent plates each side
     for s in (-1, 1):
@@ -93,7 +93,7 @@ def flak30(name='Flak20', k=1., gun=None):
         p.beam((-1.45, 0, .50), (-1.50, 0, .02), .03, .03, 'steel')
     trailer(g, (-3.4 * k, 1.6 * k, 18), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .17, rim=.62, holes=0, bolts=5, cap=.05), (-1.92, 0, .54))
     ammo(h, [(x * k, y * k, a) for x, y, a in ((-1.25, -.95, 20), (-1.55, -.60, 35), (-1.1, 1.15, -25))])
-    crew(g, *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.72, .05), (-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))])
+    crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))])
     return g.build('big')
 
 
@@ -187,7 +187,7 @@ def heavy(name, coat, Z, muzzle, length, prof, bore, half=2.85, side=2.55, base=
     bogie(g, homes[0], (-half + .15, 0, 0), R, .92, tow, hitch=(-tow - .06, 0, R + .01), name='trail_a')
     bogie(g, homes[1], (half - .15, 0, 0), R, .92, name='trail_b')
     ammo(h, ((-2.6, 1.5, 15), (-2.9, 1.0, 5), (-3.2, -1.6, -20)), 'wood', (.98, .34, .24)); shells(h, -2.45, -1.25, 4, bore * 1.15, bore * 21, 200)
-    crew(g, (-.62, -.95), (.42, -1.05, 175), (-1.35, .42), (-1.1, -.55), (-2.2, .9), (-2.6, -.6), (-3.2, 2.6, 0))
+    crew(g, (-.34, -1.08, 90, zt - .495), (.16, -1.08, 90, zt - .495), (k - .30, .52), (k - .75, -.45), (-2.2, .9), (-2.6, -.6), (-3.2, 2.6, 0))
     return g
 
 
@@ -217,7 +217,7 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     t.lathe([(0, .72), (.03, .72)], 18, 'paint2', at(0, 0, zc + .28, ry=-90)); t.box(-1.25, -.40, -.62, .62, zc + .28, zc + .305, 'paint2')
     for s in (-1, 1):
         t.prism([(-.42, zc + .30), (.42, zc + .30), (.30, Z - .06), (.10, Z + .08), (-.10, Z + .08), (-.36, Z - .10)], s * .20, s * .24, 'paint'); t.tube((0, s * .18, Z), (0, s * .28, Z), .07, 'steel', n=10)
-        seat(t, (-.42, s * .62, zc + .62), .16, 'leather', (-.20, s * .30, zc + .34)); t.handwheel((.12, s * .58, zc + .72), (.8, 0, .6), .15, 'steel'); t.tube((.12, s * .58, zc + .72), (.0, s * .30, zc + .56), .022, 'steel', n=6)
+        seat(t, (-.42, s * .62, zc + .62), .16, 'leather', (-.20, s * .30, zc + .34)); t.handwheel((-.06, s * .60, zc + .92), (.8, 0, .6), .15, 'steel'); t.tube((-.06, s * .60, zc + .92), (.0, s * .24, zc + .56), .022, 'steel', n=6)
         t.box(-.10, .30, s * .46, s * .72, zc + .30, zc + .33, 'steel')                                           # foot rests
         t.beam((-1.22, s * .60, zc + .30), (-1.22, s * .60, zc + 1.05), .025, .025, 'steel')
     t.beam((-1.22, -.60, zc + 1.05), (-1.22, .60, zc + 1.05), .025, .025, 'steel')
@@ -234,7 +234,7 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     for n, x in ((1, 1.62), (2, -1.62)):
         w = g.part(f'wheel_l{n}', (x, .80, R), 'hull'); tyre_wheel(w, R, .19, rim=.60, holes=6, cap=.05, four=True); g.copy(w, f'wheel_r{n}', (x, -.80, R), 180)
     ammo(h, ((-2.0, 1.45, 10), (-2.3, 1.1, 25), (-2.2, -1.4, -15)), 'paint2', (.48, .30, .34))
-    crew(g, (-.55, .62), (-.55, -.62), (-.95, .20), (-1.6, .8), (-2.3, -.6), (-2.7, .9), (-2.0, 2.4, 0))
+    crew(g, (-.42, .62, 0, zc + .62, 'seat'), (-.42, -.62, 0, zc + .62, 'seat'), (-.86, .40, -40, zc + .305), (-1.6, .8), (-2.3, -.6), (-2.7, .9), (-2.0, 2.4, 0))
     return g.build('big')
 
 
@@ -249,7 +249,7 @@ def hotchkiss25():
     t = g.part('turret', (0, 0, .48), 'hull')
     t.lathe([(0, .34), (.05, .34)], 14, 'paint2', at(0, 0, .48, ry=-90)); t.box(-1.05, -.25, -.16, .16, .50, .54, 'paint2')
     for s in (-1, 1): t.prism([(-.30, .52), (.28, .52), (.10, Z + .06), (-.12, Z + .06)], s * .13, s * .16, 'paint'); t.tube((0, s * .11, Z), (0, s * .19, Z), .05, 'steel', n=8)
-    for y in (.38, -.38): seat(t, (-.62, y, .66), .15, 'leather', (-.40, y * .4, .54)); t.handwheel((-.18, y * 1.05, .86), (0, 1 if y > 0 else -1, 0), .13, 'steel', 3, 10); t.tube((-.18, y * .4, .86), (-.18, y * 1.05, .86), .018, 'steel', n=5); t.box(-.12, .20, y - .10, y + .10, .50, .53, 'steel')
+    for y in (.38, -.38): seat(t, (-.62, y, .66), .15, 'leather', (-.40, y * .4, .54)); t.handwheel((-.25, y * 1.05, .97), (0, 1 if y > 0 else -1, 0), .13, 'steel', 3, 10); t.tube((-.20, y * .4, .88), (-.25, y * 1.05, .97), .018, 'steel', n=5); t.box(-.12, .20, y - .10, y + .10, .50, .53, 'steel')
     t.turned((.12, .0, .58), (.46, .0, Z - .10), [(0, .05), (1, .05)], 'paint', 7)
     e = g.part('gun', (0, 0, Z), 'turret', arc=[-5, 80])
     e.box(-.66, .34, -.07, .07, Z - .07, Z + .07, 'steel', .015); e.lathe([(.32, .055), (.62, .050), (.64, .036)], 10, 'steel', at(0, 0, Z)); e.lathe([(.36, .03), (.90, .03)], 7, 'steel', at(0, 0, Z - .085))
@@ -265,7 +265,7 @@ def hotchkiss25():
         p.tube((.35, -.42, .44), (.35, .42, .44), .03, 'paint', n=6); p.box(-1.62, -1.46, -.06, .06, .43, .53, 'paint', .012); p.ring((-1.69, 0, .48), (0, 0, 1), .05, .018, 'steel', 10, 4)
     trailer(g, (-3.3, -1.6, -20), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .16, rim=.62, holes=6, cap=.05), (-1.69, 0, .48))
     ammo(h, ((-1.5, -.9, 20), (-1.75, -.5, 35), (-1.2, 1.1, -25)))
-    crew(g, (-.62, .38), (-.62, -.38), (-1.15, .75), (-1.7, -.2), (-2.3, 1.2, 0))
+    crew(g, (-.62, .38, 0, .66, 'seat'), (-.62, -.38, 0, .66, 'seat'), (-1.15, .75), (-1.7, -.2), (-2.3, 1.2, 0))
     return g.build('big')
 
 

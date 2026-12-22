@@ -8,7 +8,8 @@ layout(location = 2) in vec3 vUv;
 layout(location = 4) flat in uvec4 vWhat;
 const uint TREE = 6u;
 void main() {
-    float a = texture(sampler2DArray(base, SLANTED), vUv).a;
+    float a = texture(sampler2DArray(base, SLANTED), vec3(vUv.xy, max(vUv.z, 0.0))).a;
+    if (vUv.z < 0.0) return;                                // no textures yet: whole
     if ((vWhat.x & 0xffu) == TREE) {
         vec4 s = texture(sampler2DArray(surface, SLANTED), vUv);
         float ahead = fract(float(vWhat.y & 0xffu) / 255.0 * 11.7) - 0.5;         // as in models_light.glsl

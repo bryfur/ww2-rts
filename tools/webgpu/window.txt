@@ -1,0 +1,25 @@
+wait 1
+canvas
+size 1000 620
+wait 1.5
+canvas
+shot win-1-smaller
+size 1600 900
+wait 1.5
+canvas
+shot win-2-larger
+click 409 369                       # a battalion; after a change of size the pointer must still hit
+wait 0.7
+key Control+1                       # makes it group 1
+key Escape
+wait 0.5
+key Shift+1                         # and calls it back
+wait 0.7
+shot win-3-group
+key F11
+wait 1.5
+canvas
+shot win-4-full
+key F11
+wait 1
+canvas

@@ -77,6 +77,9 @@ Swiss Panzerwagen	*	Pz38
 105 mm gun	France	Canon105
 105 mm gun	*	Gun105
 210 mm	*	Mortar210
+goods engine	*	Locomotive
+covered wagon	*	Boxcar
+flat wagon	*	Flatcar
 105 mm howitzer	France	Canon105C
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22

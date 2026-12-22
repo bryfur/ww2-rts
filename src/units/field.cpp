@@ -62,6 +62,21 @@ Clip posture(const Item& it, const Stance& s, uint32_t hash) {
     return s.dug > 250 ? (r < 0.35f ? Prone : r < 0.75f ? SitDown : r < 0.9f ? Kneel : Stand) : r < 0.5f ? SitDown : Stand;
 }
 
+// The hours and shares are ours: reveille about five, meals at six, noon and seven, asleep from nine on.
+Act pastime(const Item& it, uint32_t who, uint32_t squad, bool first, bool grooms, double minute) {
+    const auto spell = uint32_t(int64_t(minute / 40 + double(chance(who))));
+    const float r = chance(hashOf(who, spell, 21));
+    const float hour = float(std::fmod(minute / 60 + (double(chance(squad)) - 0.5) * 0.7 + 24, 24.0));       // no squad does everything on the stroke
+    const bool night = hour < 4.8f || hour > 21, meal = (hour > 6 && hour < 7) || (hour > 11.8f && hour < 13) || (hour > 18.6f && hour < 19.6f);
+    if (it.role == Item::Mount || it.role == Item::Team) return r < (night ? 0.15f : 0.5f) ? Grazes : NoAct;
+    if (it.role == Item::Prisoner || it.role == Item::Guard || it.role == Item::Crewman) return NoAct;
+    if (grooms) return night ? r < 0.3f ? Smokes : NoAct : Grooms;
+    if (it.role == Item::Rifleman && first) return Sentry;      // one of every squad keeps watch
+    if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.9f ? Talks : r < 0.93f ? Smokes : NoAct;
+    if (meal) return r < 0.6f ? Eats : r < 0.76f ? Talks : r < 0.81f ? Smokes : NoAct;
+    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : NoAct;
+}
+
 // `after`: when it is seen for the first time. Whoever moves in the next minute was moving already.
 void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance& o, const sim::Battle* after) {
     const sim::Company& c = b.companies[size_t(i)];
@@ -473,6 +488,18 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         }
         if (known) stand(i, p.x, p.y, s.dir, sheltered && (it.role == Item::Rifleman || it.role == Item::Leader || (it.role == Item::Weapon && it.direct)), false);
     }
+    // Every other of those who look after the horses stands at the flank of one, 0.55 m from it.
+    if (s.form == Rest && !s.moving && c.travel == Travel::Horse) {
+        size_t first = 0, n = 0;
+        while (first < c.items.size() && c.items[first].role != Item::Mount) ++first;
+        while (first + n < c.items.size() && c.items[first + n].role == Item::Mount) ++n;
+        if (n) for (size_t i = 0; i < c.items.size(); ++i) if (c.items[i].role == Item::Holder && c.items[i].seat != Drive && c.items[i].index % 2 == 0) {
+            Place& p = places_[i];
+            const Place& at = places_[first + size_t(c.items[i].index) * 3 % n];
+            const float side = at.h + (c.items[i].index % 4 ? kPi / 2 : -kPi / 2);
+            p.x = at.x, p.y = at.y, p.ox = at.ox + std::cos(side) * 0.83f, p.oy = at.oy + std::sin(side) * 0.83f, p.h = side + kPi, p.grooms = true, p.by = 0;
+        }
+    }
 }
 
 // How much longer than natural a move takes, so that a man never seems to run faster than about 3.7 m/s [invented].
@@ -599,7 +626,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         o.far = far * o.reach;
         o.hm = moving ? turn : q.h, o.h1 = moving && (b.moving || o.reach < 1) ? o.hm : q.h;
         if (!foot && !animal && (towed_ || c.travel == Travel::Rail)) o.h1 = o.hm = q.h;        // guns are dragged, trains back up
-        o.march0 = a.form == Column, o.march1 = b.form == Column;
+        o.march0 = a.form == Column, o.march1 = b.form == Column, o.grooms = q.grooms && !moving;
         const bool riding = o.march0 && o.march1 && foot, cycle = c.travel == Travel::Cycle;
         const float rate = moving ? o.far / (secs * o.dt) : 0;  // metres a second
         if (foot) {
@@ -726,7 +753,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         const uint32_t h = roll();
         const Item& it = cast.items[size_t(item)];
         o.most = drawnAs(t, size_t(item), f, 5.5f);
-        o.kind = kind, o.model = it.model, o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
+        o.kind = kind, o.model = it.model, o.look = it.look, o.who = whoIs(t.seed, size_t(item)), o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
         o.clip = kind == Fallen::Man ? uint8_t(FallBack_ + h % 3) : kind == Fallen::Beast ? uint8_t(HorseFall) : uint8_t(Still);
         o.born = (float(from_) + f * secs_) / 60, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
         if (kind == Fallen::Man) o.heading += (chance(hashOf(h, 6)) - 0.5f) * 2;
@@ -792,7 +819,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
             fall(v, Fallen::Man, when);
             Fallen& o = fallen.back();
             float a = chance(roll()) * 6.28f, r = 2.2f + 2 * chance(roll());
-            o.ox += std::cos(a) * r, o.oy += std::sin(a) * r, o.model = bareOf(cast.nation);
+            o.ox += std::cos(a) * r, o.oy += std::sin(a) * r, o.model = bareOf(cast.nation), o.look = 0, o.who = roll();
             continue;
         }
         int v = choose([](const Item& it) { return man(it.model); });
@@ -1034,7 +1061,7 @@ void Field::place(const sim::Battle& now, int i) {
         Vec3 at{0.8f, 0, 0.4f};                                 // lying
         if (!man(it.model)) {
             bool turns;
-            at = muzzleAt(it.model, r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : 0, turns);
+            at = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns);
             if (!turns && it.role == Item::Fighting) r.aim = h; // the whole vehicle points there
             else if (!turns) h = r.aim;
         } else if (h = r.aim; posture(it, b, hashOf(t.seed, uint32_t(r.item), 17)) == Kneel) at.z = 1.05f;
@@ -1115,7 +1142,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
                 Fallen o{};
                 const uint32_t h = hashOf(uint32_t(i), k, 72);
                 const float back = 60 + 500 * chance(h), side = (chance(hashOf(h, 1)) - 0.5f) * 260;
-                o.kind = kind, o.model = t.cast->items[v].model, o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = float(now.tick) - 20 - 60 * chance(hashOf(h, 2));
+                o.kind = kind, o.model = t.cast->items[v].model, o.look = t.cast->items[v].look, o.who = whoIs(t.seed, v), o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = float(now.tick) - 20 - 60 * chance(hashOf(h, 2));
                 o.x = t.s[2].x - std::cos(t.s[2].dir) * back - std::sin(t.s[2].dir) * side, o.y = t.s[2].y - std::sin(t.s[2].dir) * back + std::cos(t.s[2].dir) * side;
                 o.heading = o.aim = t.s[2].dir, o.known = c.seen >= 600;
                 fallen.push_back(o);

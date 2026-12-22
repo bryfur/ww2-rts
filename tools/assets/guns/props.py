@@ -39,7 +39,7 @@ def crates(name, seed, rgb):
     else:                                                       # sheet steel boxes, belts and a petrol can
         for x, y, z, a in ((0, 0, 0, 0), (.02, .19, 0, 4), (0, .38, 0, -3), (.0, .10, .24, 2), (.45, .1, 0, 70)): h.box(-.20, .20, -.085, .085, 0, .22, 'paint', .012, at(x, y, z, rz=a)); h.sweep([at(x, y, z, rz=a) @ V(q) for q in ((-.07, 0, .22), (-.06, 0, .26), (.06, 0, .26), (.07, 0, .22))], .008, 'steel', 4)
         h.box(-.17, .17, -.08, .08, 0, .44, 'paint2', .03, at(-.5, .3, 0, rz=20)); h.sweep([at(-.5, .3, .44, rz=20) @ V(q) for q in ((-.12, 0, 0), (-.10, 0, .04), (.10, 0, .04), (.12, 0, 0))], .010, 'paint2', 4)
-    return g.build('small' if seed != 1 else 'gun')
+    return g.build('gun')
 
 
 def cases():
@@ -51,6 +51,7 @@ def cases():
         h.lathe([(0, q * 1.05), (.010, q * 1.05), (.012, q), (l, q), (l, q * .92), (l * .5, q * .9)], 9, 'brass', at(x, y, z, rz=r.uniform(0, 360), ry=r.uniform(-12, 12)), caps=(1, 1))
     for x, y, a in ((.9, .3, 0), (1.05, -.05, 0)): basket(h, x, y, 0, a)
     basket(h, .75, -.5, .13, 40, lying=True)
+    with h.levels(3): h.box(-.42, .40, -.30, .30, 0, .11, 'brass'); h.box(.78, 1.18, -.18, .43, 0, .62, 'wicker'); h.box(.62, 1.2, -.62, -.10, 0, .26, 'wicker')
     return g.build('gun')
 
 
@@ -64,6 +65,7 @@ def baskets():
     g = Model('ShellBaskets', stuff()); h = g.part('hull')
     for i in range(3):
         for j in range(4): basket(h, i * .29 - .29 + (j % 2) * .03, j * .28 - .42, 0, 0)
+    with h.levels(3): h.box(-.42, .42, -.55, .55, 0, .62, 'wicker'); h.box(.55, 1.28, -.48, .34, 0, .26, 'wicker')
     for j in range(3): basket(h, .62 + .02 * j, -.35 + .28 * j, .13, 88 - 3 * j, True)
     return g.build('gun')
 

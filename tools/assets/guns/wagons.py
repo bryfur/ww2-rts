@@ -77,10 +77,10 @@ def tub(h, x0, x1, z0, z1, y0, y1, mat, t=.022, lean=.05, boards=2, posts=4, flo
         h.hexa(lo, hi, mat)
 
 
-def cloth(h, across, along, mat='canvas', closed=True):
+def cloth(h, across, along, mat='canvas', closed=True, far=((2, 5), (2, 4))):
     """A canvas hung over something. across(u, w, level): the point at w (0..1, left to right) of the section at u (0..1, back to front)."""
     def draw(level):
-        nx, ny = ((along * 2 - 1, 12), (along, 8), (2, 5), (2, 4))[level]
+        nx, ny = ((along * 2 - 1, 12), (along, 8), *far)[level]
         v = [across(i / (nx - 1), j / ny, level) for i in range(nx) for j in range(ny + 1)]
         n = ny + 1
         f = [(i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j, i * n + j) for i in range(nx - 1) for j in range(ny)]
@@ -148,7 +148,7 @@ def heap(h, x0, x1, y, z, high, mat, seed=5, rough=.05, ropes=0):
         i, j = round(u * 9), round(w * 12)
         n = rnd[i][j] if level < 2 and 0 < w < 1 else (0, 0)
         return (x0 + (x1 - x0) * u + (n[0] * rough * .5 if 0 < u < 1 else 0), a * y * (1 + .05 * n[1]), z + high * (1 - abs(a) ** 2.6) * (.55 + .45 * min(1, 5 * u, 5 * (1 - u))) + n[1] * rough)
-    cloth(h, across, 5, mat)
+    cloth(h, across, 5, mat, far=((4, 6), (4, 3)))
     for k in range(ropes):
         x = x0 + (x1 - x0) * (k + .7) / (ropes + .4)
         h.sweep([(x, y * a, z + high * (1 - abs(a) ** 2.6) + .02 + (.02 if abs(a) < 1 else -.12)) for a in (-1.06, -.85, -.4, 0, .4, .85, 1.06)], .010, 'rope', 4)

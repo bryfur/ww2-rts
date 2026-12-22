@@ -62,6 +62,13 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             auto at = [&](const char* k) { for (size_t i = 0; i < head.size() && i < v.size(); ++i) if (head[i] == k) return v[i]; return std::string(); };
             if (!std::strcmp(name, "company_layout.tsv")) out.rows.push_back({at("type"), at("company_type"), at("role"), std::atoi(at("count").c_str())});
             else out.kinds.push_back({at("company_type"), at("branch"), at("weapons"), at("vehicles"), std::atoi(at("men").c_str()), nation(at("nation")), at("status") == "in game"});
+            if (std::strcmp(name, "company_layout.tsv")) {
+                // Whoever has no horses and is quick rides, though the list of what it fights with does not say on what.
+                Kind& k = out.kinds.back();
+                k.march = std::atoi(at("march").c_str());
+                if (k.vehicles.empty() && k.march >= 230 && !std::atoi(at("horses").c_str()) && k.branch != "Train" && k.name.find("cycle") == std::string::npos)
+                    k.lorries = std::max((k.men + 12) / 14, std::atoi(at("vehicles_all").c_str())), k.vehicles = "lorry:" + std::to_string(k.lorries);
+            }
         }
     }
     for (size_t i = 0; i < out.rows.size(); ++i) out.rowsOf[out.rows[i].type].push_back(int(i));

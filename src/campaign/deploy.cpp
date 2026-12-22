@@ -155,6 +155,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             int men = ct.men;
             if (const auto k = l.kindOf.find(kind); kind != type && k != l.kindOf.end()) m.kind = k->second, men = l.kinds[size_t(m.kind)].men, m.fights = l.kinds[size_t(m.kind)].branch != "AntiAir";
             m.name = std::to_string(s.g.companies.size() + 1) + "./" + s.g.name + " " + u.name, m.group = int(r.groups.size()), m.length = lengthOf(ct, men), m.pace = ct.march;
+            if (m.kind >= 0) if (const Kind& q = l.kinds[size_t(m.kind)]; q.march > 0) if (m.pace = q.march; q.lorries) m.length = q.lorries * 19;
             s.g.companies.push_back(int(r.companies.size()));
             if (m.fights) {
                 r.men += ct.men;

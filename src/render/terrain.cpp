@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstring>
 #include "terrain_vert.h"
+#include "terrain_dug_vert.h"
+#include "terrain_dug_shadow.h"
 #include "terrain_frag.h"
 #include "things_vert.h"
 #include "things_frag.h"
@@ -15,6 +17,8 @@ using namespace map;
 
 namespace {
 constexpr int kGrid = 64;                       // squares along a tile
+constexpr uint32_t kMesh = uint32_t(kGrid + 2) * (kGrid + 2) * 6;        // indices of a tile with its skirt
+void square(std::vector<uint32_t>& idx, int x, int y, int W) { const auto a = uint32_t(y * W + x), w = uint32_t(W); for (uint32_t i : {a, a + 1, a + w, a + 1, a + w + 1, a + w}) idx.push_back(i); }
 }  // namespace
 
 void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
@@ -37,11 +41,15 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     std::vector<uint32_t> idx;
     const int W = kGrid + 3;
     for (int y = 0; y + 1 < W; ++y)
-        for (int x = 0; x + 1 < W; ++x) {
-            uint32_t a = uint32_t(y * W + x);
-            for (uint32_t i : {a, a + 1, a + W, a + 1, a + W + 1, a + W}) idx.push_back(i);
-        }
+        for (int x = 0; x + 1 < W; ++x) ::square(idx, x, y, W);
     indexCount_ = uint32_t(idx.size());
+    std::vector<uint32_t> pieces;
+    for (int k = 0; k < 4; ++k) {
+        pieceFirst_[k] = uint32_t(pieces.size());
+        for (int y = 0; y < kPieces[k] + 2; ++y) for (int x = 0; x < kPieces[k] + 2; ++x) ::square(pieces, x, y, kPieces[k] + 3);
+        pieceCount_[k] = uint32_t(pieces.size()) - pieceFirst_[k];
+    }
+    earth.init(gpu.small ? 512 : 1024);
     float pal[256][4] = {};
     for (auto& c : world.countries) pal[c.id][0] = c.r / 255.0f, pal[c.id][1] = c.g / 255.0f, pal[c.id][2] = c.b / 255.0f;
 
@@ -75,21 +83,31 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     meshes_ = gpu.buffer(vb), index_ = gpu.buffer(ib), countries_ = gpu.buffer(sizeof pal);
     gpu.write(meshes_, 0, shapes.data(), vb), gpu.write(index_, 0, idx.data(), ib), gpu.write(countries_, 0, pal, sizeof pal);
     auto fill = [&](const Image& i, const void* data, uint32_t mip = 0) { const uint32_t n = i.width >> mip; gpu.write(i, {.mip = mip, .width = n, .height = n}, data, uint64_t(n) * n * bytesOf(i.format)); };
+    pieceIndex_ = gpu.buffer(pieces.size() * 4), cutIndex_ = gpu.buffer(uint64_t(kCuts) * kMesh * 4);
+    gpu.write(pieceIndex_, 0, pieces.data(), pieces.size() * 4);
+    {
+        const auto n = uint32_t(earth.side());
+        digs_ = gpu.image({.width = n, .height = n, .layers = physics::Earth::kLevels, .format = Format::R16, .array = true}), soils_ = gpu.image({.width = n, .height = n, .layers = physics::Earth::kLevels, .format = Format::RGBA8, .array = true});
+    }
     fill(owners_, world.owner.data()), fill(lands_, land.data()), fill(skies_, std::vector<uint8_t>(4 * Weather::kSide * Weather::kSide).data());
     for (uint32_t m = 0; m < NM; ++m) fill(noise_, noise.data() + mipAt[m], m);
 
-    land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_});       // as in shaders/land.glsl
+    land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_, &digs_, &soils_});       // as in shaders/land.glsl
     PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_}, .colour = colour, .depth = depth, .samples = samples};
     ground_ = gpu.pipeline(p);
+    p.vert = terrain_dug_vert, p.buffers = 3;
+    dug_ = gpu.pipeline(p), p.buffers = 2;
     p.vert = things_vert, p.frag = things_frag;
     thing_ = gpu.pipeline(p);
     p.vert = full_vert, p.frag = sky_frag, p.buffers = 0, p.write = false, p.compare = Compare::Equal;   // only where nothing was drawn
     sky_ = gpu.pipeline(p);
     p.frag = rain_frag, p.blend = true, p.compare = Compare::Always;
     rain_ = gpu.pipeline(p);
-    sunless_ = gpu.textures({&heights_});
+    sunless_ = gpu.textures({&heights_, &digs_});
     PipelineInfo d{.vert = terrain_shadow, .buffers = 2, .textures = {sunless_}, .depth = Format::Depth, .compare = Compare::Less, .bias = 1.5f};
     groundShadow_ = gpu.pipeline(d);
+    d.vert = terrain_dug_shadow, d.buffers = 3;
+    dugShadow_ = gpu.pipeline(d), d.buffers = 2;
     d.vert = things_shadow, d.textures[0] = {};
     thingShadow_ = gpu.pipeline(d);
 
@@ -110,9 +128,9 @@ void Terrain::shutdown() {
     for (auto& t : workers_) t.join();
     workers_.clear();
     bridges_.shutdown();
-    for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
-    for (auto* b : {&things_, &meshes_, &countries_, &index_}) gpu_->destroy(*b);
-    for (auto* q : {&ground_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_}) gpu_->destroy(*q);
+    for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
+    for (auto* b : {&things_, &meshes_, &countries_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
+    for (auto* q : {&ground_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
     gpu_->destroy(land_), gpu_->destroy(sunless_);
     gpu_ = nullptr;
 }
@@ -278,7 +296,8 @@ bool Terrain::under(double x, double y, Under& u) const {
     return false;
 }
 
-float Terrain::groundAt(double x, double y) const {
+float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
+float Terrain::landAt(double x, double y) const {
     for (int l = kFinest; l >= 0; --l) {
         double u = (x - kX0) / tileSize(l), v = (y - kY0) / tileSize(l);
         if (u < 0 || v < 0 || u >= (1 << l) || v >= (1 << l)) return 0;
@@ -303,7 +322,7 @@ void Terrain::light(const Camera& cam, double dt) {
     const float s = 1 / std::sqrt(0.62f * 0.62f + 0.42f * 0.42f + 0.62f * 0.62f);
     frame.sun = {-0.62f * s, -0.42f * s, 0.62f * s};                                    // afternoon, from the south-west
     frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
-    frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season;
+    frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
     if (fair) return;
@@ -322,6 +341,7 @@ void Terrain::light(const Camera& cam, double dt) {
     Vec3 far_ = mix({0.030f, 0.042f, 0.070f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.86f, 0.62f, 0.42f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
+    frame.wind[0] = sky.windX, frame.wind[1] = sky.windY;
     frame.rain = (sky.snowing() ? -1.0f : 1.0f) * sky.rain * (1 - map_);
     frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
@@ -405,6 +425,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     }
     wake_.notify_all();
     std::sort(drawn_.begin(), drawn_.end(), [](const Drawn& a, const Drawn& b) { return a.level > b.level; });      // near ones first
+    dig(cam);
     stats.tiles = int(drawn_.size()), stats.resident = int(resident_.size()), stats.pending = pending_;
     gpu_->frameBlock(&frame, sizeof frame);
     bridges_.prepare(cam.x, cam.y, cam.dist);
@@ -441,15 +462,99 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
     models_->things({things_, land_, planes_, farthest, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
 }
 
-void Terrain::drawGround(const Pipeline& p, Textures land, int finerThan) {
+// Which squares of the mesh near the camera have holes, and in how many pieces each of them is drawn; and the sheets for the shaders.
+void Terrain::dig(const Camera& cam) {
+    // From higher up nobody sees any of it.
+    if (cam.dist > 9000) { for (auto& e : frame.earth) e[0] = e[1] = e[2] = 0, e[3] = 1; cut_.clear(); for (auto& s : squares_) s.clear(); return; }
+    earth.look(cam.x, cam.y);
+    earth.work(patient ? 1e9 : 1.0, patient ? 320 : 64);         // 6 KB each to the graphics card, and in a browser two calls through another process
+    const auto n = uint32_t(earth.side()), block = uint32_t(physics::Earth::kBlock);
+    std::vector<uint16_t> h(size_t(block) * block);
+    std::vector<uint32_t> c(size_t(block) * block);
+    for (const auto& f : earth.fresh()) {
+        for (uint32_t y = 0; y < block; ++y) {
+            const size_t row = (size_t(f.y) + y) * n + size_t(f.x);
+            std::memcpy(&h[size_t(y) * block], &earth.heights(f.level)[row], block * 2), std::memcpy(&c[size_t(y) * block], &earth.skin(f.level)[row], block * 4);
+        }
+        const Part p{.layer = uint32_t(f.level), .x = uint32_t(f.x), .y = uint32_t(f.y), .width = block, .height = block};
+        gpu_->write(digs_, p, h.data(), h.size() * 2), gpu_->write(soils_, p, c.data(), c.size() * 4);
+    }
+    for (int l = 0; l < physics::Earth::kLevels; ++l) {
+        float* e = frame.earth[l];
+        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
+    }
+    cut_.clear();
+    for (auto& s : squares_) s.clear();
+    const float far = gpu_->small ? 320 : 560;
+    if (cam.dist > double(far) * 1.6) return;
+    std::vector<int> which;
+    for (size_t i = 0; i < drawn_.size() && drawn_[i].level == uint32_t(kFinest); ++i) {
+        const Drawn& d = drawn_[i];
+        const uint64_t key = slots_[d.layer].key;
+        const auto* holes = earth.quads(uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff));
+        const float z0 = slots_[d.layer].lo * frame.exag - float(camZ_), z1 = slots_[d.layer].hi * frame.exag - float(camZ_);
+        if (!holes || distance(d.origin[0], d.origin[1], d.origin[0] + d.size, d.origin[1] + d.size, z0, z1) > far) continue;
+        // The place it had, or the one unused for longest.
+        int at = 0;
+        for (int k = 0; k < kCuts; ++k) { if (cuts_[k].key == key) { at = k; break; } if (cuts_[k].used < cuts_[at].used) at = k; }
+        Cut& t = cuts_[at];
+        if (t.key != key && t.used == tick_) break;             // more than there is room for: the rest stays flat
+        uint8_t pieces[64];
+        const float g = d.size / 8;
+        for (int k = 0; k < 64; ++k) {
+            const float x = d.origin[0] + g * float(k % 8), y = d.origin[1] + g * float(k / 8), q = distance(x, y, x + g, y + g, z0, z1);
+            pieces[k] = uint8_t(q < far * 0.125f ? 1 : q < far * 0.25f ? 2 : q < far * 0.5f ? 3 : q < far ? 4 : 0);
+        }
+        const bool same = t.key == key && t.changes == earth.changes() && std::equal(pieces, pieces + 64, t.pieces, [](uint8_t a, uint8_t b) { return !a == !b; });
+        std::copy(pieces, pieces + 64, t.pieces);
+        t.key = key, t.used = tick_;
+        if (!same) {
+            t.changes = earth.changes(), t.squares.clear();
+            std::vector<uint32_t> idx;
+            idx.reserve(kMesh);
+            for (int y = 0; y < kGrid + 2; ++y) for (int x = 0; x < kGrid + 2; ++x) {
+                const bool inside = x > 0 && y > 0 && x <= kGrid && y <= kGrid;
+                if (inside && pieces[(y - 1) / 8 * 8 + (x - 1) / 8] && (*holes)[size_t(y - 1) * kGrid + size_t(x - 1)]) t.squares.push_back(uint16_t((y - 1) * kGrid + x - 1));
+                else ::square(idx, x, y, kGrid + 3);
+            }
+            t.count = uint32_t(idx.size());
+            gpu_->write(cutIndex_, uint64_t(at) * kMesh * 4, idx.data(), idx.size() * 4);
+        }
+        if (!t.squares.empty()) which.push_back(int(i)), cut_.push_back(at);
+    }
+    // They come first among those drawn.
+    for (size_t k = 0; k < which.size(); ++k) {
+        std::swap(drawn_[k], drawn_[size_t(which[k])]);
+        const Cut& t = cuts_[cut_[k]];
+        for (const uint16_t q : t.squares) {
+            const uint32_t x = q % kGrid, y = q / kGrid;
+            const int sort = t.pieces[y / 8 * 8 + x / 8] - 1;
+            squares_[sort].push_back(uint32_t(k) | x << 12 | y << 18 | uint32_t(kPieces[sort]) << 24);
+        }
+    }
+}
+
+void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan) {
     uint32_t n = 0;                                                     // tiles are sorted, finest first
     while (n < drawn_.size() && int(drawn_[n].level) > finerThan) ++n;
     if (!n) return;
     auto s = gpu_->alloc<Drawn>(n);
     std::memcpy(s.map, drawn_.data(), n * sizeof(Drawn));
+    const auto cuts = uint32_t(cut_.size());
     gpu_->use(p, {&s.buffer, &countries_}, {land});
     gpu_->indices(index_);
-    gpu_->drawIndexed(indexCount_, n, 0, 0, s.first);
+    if (n > cuts) gpu_->drawIndexed(indexCount_, n - cuts, 0, 0, s.first + cuts);
+    if (!cuts) return;
+    gpu_->indices(cutIndex_);
+    for (uint32_t k = 0; k < cuts; ++k) if (const Cut& t = cuts_[cut_[k]]; t.count) gpu_->drawIndexed(t.count, 1, uint32_t(cut_[k]) * kMesh, 0, s.first + k);
+    for (int k = 0; k < 4; ++k) if (!squares_[k].empty()) {
+        auto q = gpu_->alloc<uint32_t>(squares_[k].size());
+        std::memcpy(q.map, squares_[k].data(), squares_[k].size() * 4);
+        gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land});
+        gpu_->constants(s.first);
+        gpu_->indices(pieceIndex_);
+        gpu_->drawIndexed(pieceCount_[k], uint32_t(squares_[k].size()), pieceFirst_[k], 0, q.first);
+    }
 }
 
 void Terrain::shadows(const std::function<void()>& more) {
@@ -458,7 +563,7 @@ void Terrain::shadows(const std::function<void()>& more) {
     gpu_->pass({.depth = &shadow_, .far = 1, .keepDepth = true});
     drawThings(thingShadow_, {}, frame.shadeTexel * kShadow);
     bridges_.draw(thingShadow_, {}, camX_, camY_, frame.shadeTexel * kShadow);
-    drawGround(groundShadow_, sunless_, 10);
+    drawGround(groundShadow_, dugShadow_, sunless_, 10);
     if (more) more();
     gpu_->endPass();
 }
@@ -467,7 +572,7 @@ void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, land_, frame.reach13);
     bridges_.draw(thing_, land_, camX_, camY_, 16000);
-    drawGround(ground_, land_, -1);
+    drawGround(ground_, dug_, land_, -1);
     gpu_->use(sky_, {}, {land_});
     gpu_->draw(3);
     if (more) more();                                                   // after the sky, so that smoke can stand against it

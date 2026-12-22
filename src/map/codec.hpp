@@ -19,7 +19,10 @@ constexpr float kHeightScale = 0.1f, kHeightBase = -500.0f;
 constexpr uint16_t kSea = 5000;
 
 // Land cover. A cell holds its two main classes and how much of it is the second (255 = half).
-enum Cover : uint8_t { Water, Tree, Shrub, Grass, Crop, Built, Bare, Snow, Wetland, Moss, kCovers };
+enum Cover : uint8_t { Water, Tree, Shrub, Grass, Crop, Built, Bare, Snow, Wetland, Moss,
+                       City,            // paved: streets, yards and squares of a city, and the quays of harbours. Never in the file: World::pave() makes it from the others
+                       kCovers };
+constexpr int plain(int cover) { return cover == City ? Built : cover; }           // for those who only ask what stands there
 
 struct Header {
     char magic[8];              // "WW2MAP1\0"

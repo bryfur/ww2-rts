@@ -190,7 +190,8 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     const Rect foot{r.x0 + 12 * s, r.y1 - 28 * s, r.x1 - 12 * s, r.y1 - 7 * s};
     if (const auto* f = battle(g)) {                            // who gives the orders; the battle goes on either way
         const bool mine = f->mine;
-        button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
+        if (!ownFight(g, *f) && g.war && !f->ours.empty()) p.sign(foot.x0, foot.y1 - 6 * s, "Fought by the " + g.war->nations[g.war->units[size_t(f->ours[0])].nation].name, 13, kFaint);       // friends: one may look on
+        else button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
     } else button(p, foot, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
     const float wide = (r.x1 - r.x0 - 14 * s) / kAcross;
     for (int at = forceTop_; at < int(rows.size()) && y + high(rows[size_t(at)]) <= bottom + 1; y += high(rows[size_t(at)]), ++at) {
@@ -480,14 +481,26 @@ void Ui::eventsPage(Paint& p, app::Game&) {
 // Why the clock was held: a slip under it, for a while.
 void Ui::telegram(Paint& p, app::Game& g) {
     if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9) || (wireOpens_ == Nothing && int(g.minutes()) > wireTick_ + (aloft_ ? 600 : 15))) return;
-    const float s = p.s, w = std::max(p.t.width(wire_, {14 * s, 0, 0, 0, Text::Typewriter}), p.t.width(wireSays_, {13 * s, 0, 0, 0.012f, Text::Sign})) + 44 * s, x = std::floor(p.v.w / 2 - w / 2);
-    const Rect r{x, 50 * s, x + w, (wireSays_.empty() ? 76 : 93) * s};
+    const float s = p.s, room = p.v.w - 2 * (army_.x1 + 60 * s) - 44 * s;           // between the papers at the sides
+    std::vector<std::string> head = p.wrap(wire_, 14, std::max(260 * s, room)), under;
+    for (std::string rest = wireSays_; !rest.empty();) {        // the smaller line below, broken at words
+        size_t n = rest.size();
+        while (n && p.t.width(rest.substr(0, n), {13 * s, 0, 0, 0.012f, Text::Sign}) > std::max(260 * s, room)) if (const size_t k = rest.rfind(' ', n - 1); k == std::string::npos || !k) break; else n = k;
+        under.push_back(rest.substr(0, n)), rest = n < rest.size() ? rest.substr(n + 1) : "";
+    }
+    float w = 0;
+    for (auto& q : head) w = std::max(w, p.t.width(q, {14 * s, 0, 0, 0, Text::Typewriter}));
+    for (auto& q : under) w = std::max(w, p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}));
+    w += 44 * s;
+    const float x = std::floor(p.v.w / 2 - w / 2);
+    const Rect r{x, 50 * s, x + w, (76 + 17 * float(head.size() + under.size() - 1)) * s};
     const Laid laid = lay(p, 11);
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
     if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
     p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kRed);
-    p.type(x + 14 * s, 68 * s, wire_, 14);
-    if (!wireSays_.empty()) p.sign(x + 14 * s, 85 * s, wireSays_, 13, kBlue);
+    float ty = 68 * s;
+    for (auto& q : head) p.type(x + 14 * s, ty, q, 14), ty += 17 * s;
+    for (auto& q : under) p.sign(x + 14 * s, ty, q, 13, kBlue), ty += 17 * s;
     const float ax = r.x1 - 20 * s, ay = 63 * s;
     p.t.line(ax, ay, ax + 7 * s, ay, 1.8f * s, kBlue), p.t.line(ax + 6 * s, ay, ax + 13 * s, ay, 8 * s, 0, {kBlue});
     hots_.push_back({r, [this, &g, far = aloft_ ? (p.v.camera.dist > 400e3 ? 250e3 : 0.0) : p.v.camera.dist > 9000 ? 6000.0 : 0.0] {

@@ -84,7 +84,7 @@ struct Pack {
     uint32_t chunk(const Level& l) const { uint32_t k = 0; while (k + 1 < chunks.size() && uint32_t(l.vertex) >= chunks[k].vertex + chunks[k].vertices) ++k; return k; }
 
     // How a thing stands that has no skeleton: what shaders/models.vert does, for one place on it.
-    struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians
+    struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians; of a ship the bearing from her bow, for all her turrets
     bool place(int model, std::string_view name, const Pose& p, float at[3], float ahead[3]) const;
     // What it stands on: the foremost and rearmost wheels that touch the ground, metres ahead of its middle, and how far out they
     // are; false if it has none.

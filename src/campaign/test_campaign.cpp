@@ -5,7 +5,10 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <functional>
+#include <map>
+#include <sstream>
 #include <thread>
 using namespace campaign;
 
@@ -230,6 +233,28 @@ int main(int, char** argv) {
         for (int i = 0; i < 40; ++i) a.step();
         check(a.units[0].cell != there || a.units[0].target != there, "and takes it back then", 1);
     }
+    {   // The enemy has fallen and another country is to be attacked in three weeks: the armies go to its border and wait there for the day.
+        Campaign a = war();
+        for (int i = 0; i < 6; ++i) a.step();
+        for (auto& u : a.units) if (u.nation == 2) u.men = 0, u.state = State::Destroyed;
+        a.nations[2].fallen = true;
+        for (int i = 0; i < 72; ++i) a.step();                  // until the last reports of him are old
+        Turn t;
+        t.hour = a.midnight() + 24 * 25, t.nation = 1, t.against = 3, t.what = Turn::Enter, t.text = "Invades North";
+        a.timeline.push_back(t);
+        const Assembly before = a.assembly(1ull << 3, t.hour, 1);
+        const uint64_t was = a.hash();
+        check(before.wanted > 3 && before.there < before.wanted && before.byThen > before.there && a.hash() == was, "a general staff knows how many divisions can be at a border by a day", before.byThen);
+        for (int i = 0; i < 24 * 18; ++i) a.step();
+        const Assembly after = a.assembly(1ull << 3, t.hour, 1);
+        int over = 0;
+        for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) over += a.ground->y(u.cell) >= 44;
+        check(after.there * 10 >= after.wanted * 8 && !over && !a.deployments.empty(), "they are there before it, and nobody has crossed: divisions", after.there);
+        Campaign b = war();
+        check(b.load(a.save()) && b.hash() == a.hash() && b.deployments.size() == a.deployments.size(), "saved and loaded on the way", 1);
+        for (int i = 0; i < 24 * 6; ++i) a.step();
+        check(a.enemies(1, 3) && a.hqs[0].stance == Stance::Attack && a.deployments.empty(), "then it is war, and the army is let go", 1);
+    }
     {   // On the eve of an attack a staff already weighs its courses, and what is approved then is what it does in the morning.
         Campaign a = war();
         const uint64_t before = a.hash();
@@ -393,6 +418,19 @@ int main(int, char** argv) {
         int cut_ = 0, obeyed = 0;
         for (int i = 0; i < 24 * 6; ++i) { a.step(); cut_ += a.track[size_t(easton)] < 100; if (a.hour % 24 == 6) obeyed += a.wings[0].sortie == Sortie::Rails && a.wings[0].zone == a.zoneOf(easton); }
         check(obeyed >= 5 && cut_ > 6, "and does nothing else; hours the junction is out of use", cut_);
+        const AirToll &one = a.wings[0].total, &now = a.wings[0].today;
+        const auto [can, fit] = a.reach(1, {Sortie::Rails, -1, easton});
+        check(one.flown > 300 && one.lost + now.lost > 0 && one.lost + now.lost <= a.wings[0].start - a.wings[0].planes, "what a group has done is written down: machines sent out", one.flown);
+        a.wings[1].reach = 100;
+        const auto less = a.reach(1, {Sortie::Rails, -1, 25 * 90 + 89});
+        check(fit == a.wings[0].ready + a.wings[1].ready && can == fit && less.first == a.wings[0].ready && less.second == fit, "and how many could fly somewhere now", less.first);
+        Campaign r = sky();                                     // before anybody has blown it up in leaving
+        r.fly(0, {Sortie::Rails, -1, easton});
+        for (int i = 0; i < 24 * 3; ++i) r.step();
+        int cuts = 0, told = 0;
+        for (auto& w : r.wings) cuts += w.total.cuts + w.today.cuts;
+        for (auto& e : r.events) told += e.what == Event::Raid && e.cell == easton;
+        check(cuts > 0 && told == cuts, "a junction put out of use is told, and counted for the group that did it", cuts);
         a.fly(1, {Sortie::Rest, -1, -1});
         for (int i = 0; i < 24 * 5; ++i) a.step();
         check(a.wings[0].sortie == Sortie::Rest && a.wings[0].ready > a.wings[0].planes * 3 / 4, "a division left on the ground gets its machines back: fit", a.wings[0].ready);
@@ -676,7 +714,7 @@ int main(int, char** argv) {
                 Campaign c = land(0);
                 add(c, 1, 30, 25, 0), add(c, 1, 30, 20, 0), add(c, 2, 60, 25, 0);
                 c.timeline[0].hour = day * 24;
-                c.home.files = files36, c.home.nation = 1;
+                c.home.files = files36, c.home.nation = 1, c.home.planHours = c.nations[1].planHours;
                 const auto& d = *files36->data;
                 c.home.kinds = {{int16_t(d.type("panzer"))}, {int16_t(d.type("infantry"))}, {}, {}}, c.home.regions.resize(d.regions.size());
                 c.begin();
@@ -685,6 +723,7 @@ int main(int, char** argv) {
             Campaign a = from(60), b = from(5000);
             run(a, 59), run(b, 59);
             check(a.home.economy.peace() && b.home.economy.peace(), "peace in January 1936, and the books are kept", a.home.economy.today());
+            check(a.nations[1].planHours > 6 && a.nations[1].planHours <= 9, "half the officers it needs: hours from an order to the troops, not 6", a.nations[1].planHours);
             const int64_t before = a.home.economy.trained(), listed = a.home.economy.reserve();
             const Campaign saved = a;
             run(a, 63), run(b, 63);
@@ -697,6 +736,30 @@ int main(int, char** argv) {
             run(b, 1200);
             check(b.home.economy.peace(), "nobody goes to war because it is April 1939", b.home.economy.today());
         }
+    }
+    // No start has a division twice: neither in its files of units nor among those the economy raises by its plan.
+    const Files from = findFiles(argv[0]);
+    for (auto& s : readStarts(from)) {
+        std::map<std::string, int> seen;
+        for (auto [part, usual] : {std::pair{"units", "units.tsv"}, {"later", "units_later.tsv"}}) {
+            const std::string name = s.file(part, usual);
+            std::ifstream in(from.oob + "/" + name);
+            std::vector<std::string> head;
+            for (std::string l; !name.empty() && std::getline(in, l);) {
+                if (l.empty() || l[0] == '#') continue;
+                std::vector<std::string> v;
+                std::istringstream row(l + "\t");
+                for (std::string x; std::getline(row, x, '\t');) v.push_back(x);
+                if (head.empty()) { head = v; continue; }
+                ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
+            }
+        }
+        nation::Files books;
+        if (!nation::load(nation::findData(argv[0]), books, why, s.id)) check(false, ("the economy of " + s.id + ": " + why).c_str(), 0);
+        for (auto& p : books.data->plan) if (!p.there && !p.turns) ++seen[p.id];
+        int twice = 0;
+        for (auto& [id, n] : seen) if (n > 1) ++twice, printf("      twice: %s\n", id.c_str());
+        check(seen.size() > 300 && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
     }
     printf("%d failures\n", failures);
     return failures != 0;

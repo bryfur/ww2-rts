@@ -1,4 +1,5 @@
-// Every sound in the game, computed at start-up: no files, no licences. Mono, 48 kHz, 16 bits.
+// Every sound in the game, computed at start-up: no files, no licences. Mono, 16 bits, computed at 48 kHz and kept at no
+// more than it needs.
 #pragma once
 #include <atomic>
 #include <cstdint>
@@ -27,20 +28,31 @@ enum Kind : uint8_t {
     kRainGrass, kRainLeaves, kRainRoof, kRainCanvas, kMud, kSnow,
     // What a shell does besides bursting: passing over, and what gives way under it; fires; tracks on what is left
     kRush, kRoof, kWall, kTree, kFence, kSplinters, kTiles, kBlaze, kRubble,
+    // Behind the front: feet that drag, people with prams and handcarts, a field kitchen, a dump, a railhead, an airfield
+    kFeet, kPeople, kCow, kKitchen, kCrates, kShunt, kAero,
+    // The sea: heavy guns over water, what they throw up, and ships
+    kShipGun, kShipGunFar, kColumn, kShip, kHull, kHarbour, kFoghorn, kGroan, kGull,
+    // A town that lives; the last of a tank; the desk
+    kCity, kTram, kTurret, kTelegram, kSlide,
     // Many men together, without words: only made if asked for. A single one shouting was tried and left out: too clean, a machine's voice
-    kCheer, kSong,
+    kMurmur, kCheer, kSong,
     kSounds
 };
 const char* name(Kind k);
+int kept(Kind k);                                               // samples a second it is kept at
 
 struct Sound {
     std::vector<int16_t> pcm;                                   // peak at 0.9 of full scale
+    double step = 1;                                            // samples kept for each of the 48,000 a second
     float rms = 0;                                              // of a loop: level against full scale
     bool loop = false;
 };
 class Bank {
 public:
-    void make(int threads = 3, bool voices = false);            // some seconds of work in all; may be called on any thread
+    // Some seconds of work in all; may be called on any thread. Small, for a browser: nothing above 11 kHz, and half as many
+    // of each kind. Whole, for tests: everything at 48 kHz.
+    enum Size : uint8_t { Small, Usual, Whole };
+    void make(int threads = 3, bool voices = false, Size size = Usual);
     void stop() { stop_ = true; }                               // from another thread: give up making
     bool ready() const { return ready_.load(std::memory_order_acquire); }
     const std::vector<Sound>& of(Kind k) const { return sounds_[k]; }

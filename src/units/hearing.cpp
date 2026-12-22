@@ -1,6 +1,7 @@
 // Tells src/sound who is about near the camera: every company of a stage where it is drawn, what it consists of, and how
 // much of that the player knows, by the same measures as the pictures.
 #include "figures.hpp"
+#include "physics/flight.hpp"
 #include "sound/troop.hpp"
 
 namespace units {
@@ -30,6 +31,34 @@ void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out) {
             else if (m == Pz1 || m == PzCommand || m == Tks || m == Tk3 || m == T37) ++a.light;
             else if (m >= Pz1 && m <= T37Turret) ++a.heavy;
         }
+    }
+}
+
+// Vehicles that were lost: heard to go in the second they are seen to go, and burning where they lie. As in Figures, one burnt
+// tank in four throws its turret.
+void wrecks(const Stage& s, sim::Side player, std::vector<sound::Break>& breaks, std::vector<sound::Fire>& fires) {
+    using sound::Break;
+    std::erase_if(breaks, [](const Break& b) { return b.kind == Break::Burnt || b.kind == Break::Knocked || b.kind == Break::Turret; });
+    fires.clear();
+    const double now = s.minutes();
+    int old = 0;
+    for (auto f = s.field.fallen.rbegin(); f != s.field.fallen.rend() && old < 600; ++f) {
+        const double age = now - f->born;                       // minutes; they are in the list some seconds before their time
+        if (age > 45) { ++old; continue; }
+        if ((f->kind != Fallen::Burnt && f->kind != Fallen::Broken) || !s.field.shows(*f, player)) continue;
+        const double at = f->born * 60;
+        if (age < 1.5) {
+            breaks.push_back({f->kind == Fallen::Burnt ? Break::Burnt : Break::Knocked, at, f->x, f->y, 6});
+            if (f->kind == Fallen::Burnt && f->hash % 4 == 0) {
+                float t = 0.8f;                                 // it turns as long as it is in the air
+                while (t < 3 && physics::tossOf(f->hash, t, 1.4f).yaw != physics::tossOf(f->hash, t + 0.02f, 1.4f).yaw) t += 0.02f;
+                const physics::Toss o = physics::tossOf(f->hash, t, 1.4f);
+                breaks.push_back({Break::Turret, at + (0.15 + double(t)) * (s.m.reel ? s.m.reel->stretch(at) : 1.0), f->x + o.x, f->y + o.y, 3});
+            }
+        }
+        const float lasts = 18 + float(f->hash % 23);
+        if (f->kind == Fallen::Burnt && age > 0 && age < double(lasts) && std::hypot(s.ox + double(f->x) - s.m.ex, s.oy + double(f->y) - s.m.ey) < 2500)
+            fires.push_back({uint64_t(f->hash) << 8 | 1, s.ox + double(f->x), s.oy + double(f->y), 5, std::clamp(float(lasts - float(age)) / 8, 0.15f, 1.0f)});
     }
 }
 }  // namespace units

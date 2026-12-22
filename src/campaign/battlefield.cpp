@@ -131,6 +131,90 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         for (auto& u : c.units) if (u.id == p.unit) p.cell = u.cell;
         if (p.cell >= 0) out.parts.push_back(std::move(p));
     }
+    // ---- Lines of concrete (data/map/forts.tsv), each half kilometre to the garrison nearest to it.
+    struct Garrison { const campaign::Unit* u; double x, y; };
+    std::vector<Garrison> all;
+    for (auto& u : c.units) if (u.cell >= 0 && (c.types[size_t(u.type)].kind == campaign::Type::Fortress || u.name.rfind("Frontier Guard", 0) == 0) && u.id.rfind("garrison:", 0) != 0) all.push_back({&u, c.ground->mapX(u.cell), c.ground->mapY(u.cell)});
+    // Who held which piece, as far as it is known (sectors_1939-09.tsv: straight from one end to the other, not the trace of the works); else who is nearest.
+    struct Piece { const Garrison* g; double ax, ay, bx, by; };
+    std::vector<Piece> pieces;
+    if (std::ifstream f(oob + "/sectors_1939-09.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 10) continue;
+        for (auto& g : all) if (g.u->id == v[0]) {
+            Piece p{&g, 0, 0, 0, 0};
+            map::project(std::atof(v[6].c_str()), std::atof(v[5].c_str()), p.ax, p.ay), map::project(std::atof(v[9].c_str()), std::atof(v[8].c_str()), p.bx, p.by);
+            pieces.push_back(p);
+        }
+    }
+    auto nearest = [&](uint8_t who, double x, double y) {
+        const Garrison* best = nullptr;
+        double far = 15e3;
+        for (auto& p : pieces) if (p.g->u->nation == who) {
+            const double dx = p.bx - p.ax, dy = p.by - p.ay, t = std::clamp(((x - p.ax) * dx + (y - p.ay) * dy) / std::max(1.0, dx * dx + dy * dy), 0.0, 1.0);
+            if (const double q = std::hypot(p.ax + dx * t - x, p.ay + dy * t - y); q < far) far = q, best = p.g;
+        }
+        if (best) return best;
+        far = 45e3;
+        for (auto& g : all) if (const double q = std::hypot(g.x - x, g.y - y); g.u->nation == who && q < far) far = q, best = &g;
+        return best;
+    };
+    // Towards the neighbour: whichever side of the line has another country within 25 km; else away from who holds it.
+    auto face = [&](Works::At& a, double nx, double ny, const Garrison& g) {
+        int side = 0;
+        for (int k = 1; k <= 5 && !side; ++k) for (const int s : {1, -1}) if (const int q = c.ground->cellAt(a.x + nx * s * k * 5000, a.y + ny * s * k * 5000); !side && q >= 0 && c.ground->home[size_t(q)] && c.ground->home[size_t(q)] != g.u->nation) side = s;
+        if (!side) side = (a.x - g.x) * nx + (a.y - g.y) * ny >= 0 ? 1 : -1;
+        a.faceX = nx * side, a.faceY = ny * side;
+    };
+    if (std::ifstream f(oob + "/../map/forts.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 8 || v[2] != "line" || v[5] == "old" || v[5] == "disarmed") continue;
+        const uint8_t who = nation(v[1]);
+        std::vector<std::pair<double, double>> p;
+        for (const char* s = v[7].c_str(); s && *s; s = std::strchr(s, ';') ? std::strchr(s, ';') + 1 : nullptr) if (double lon, lat, x, y; std::sscanf(s, "%lf %lf", &lon, &lat) == 2) map::project(lon, lat, x, y), p.push_back({x, y});
+        for (size_t i = 0; i + 1 < p.size(); ++i) {
+            const double dx = p[i + 1].first - p[i].first, dy = p[i + 1].second - p[i].second, len = std::max(1.0, std::hypot(dx, dy));
+            for (double s = 0; s < len; s += 500) {
+                Works::At a{p[i].first + dx * s / len, p[i].second + dy * s / len, 1, 0};
+                if (const Garrison* g = nearest(who, a.x, a.y)) face(a, -dy / len, dx / len, *g), out.works[g->u->id].line.push_back(a);
+            }
+        }
+        map::Fort fort;
+        fort.width = float(std::atof(v[3].c_str())), fort.strength = float(std::atof(v[4].c_str()));
+        for (auto& q : p) fort.xy.push_back(q.first), fort.xy.push_back(q.second);
+        if (fort.strength <= 0 || p.size() < 2) continue;
+        auto& each = out.concrete[who];
+        if (!each) each = std::make_shared<std::vector<Works::At>>();
+        for (auto& q : map::pillboxes(fort)) {
+            Works::At a{q.x, q.y, 1, 0};
+            size_t k = 0;                                       // it faces as the piece of line it belongs to
+            double far = 1e18;
+            for (size_t i = 0; i + 1 < p.size(); ++i) for (double t = 0; t <= 1; t += 0.05) if (const double e = std::hypot(p[i].first + (p[i + 1].first - p[i].first) * t - q.x, p[i].second + (p[i + 1].second - p[i].second) * t - q.y); e < far) far = e, k = i;
+            const double dx = p[k + 1].first - p[k].first, dy = p[k + 1].second - p[k].second, len = std::max(1.0, std::hypot(dx, dy));
+            campaign::Unit none;
+            none.nation = who;
+            const Garrison* g = nearest(who, a.x, a.y);
+            face(a, -dy / len, dx / len, g ? *g : Garrison{&none, a.x, a.y}), each->push_back(a);
+        }
+    }
+    // The French works by name; those of the Alps are all the line there is.
+    if (std::ifstream f(oob + "/positions_forts_1940-05-10.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 11 || (v[5] != "great" && v[5] != "small")) continue;
+        for (auto& g : all) if (g.u->id == v[1]) {
+            Works::At a{0, 0, 1, 0};
+            map::project(std::atof(v[3].c_str()), std::atof(v[2].c_str()), a.x, a.y);
+            Works& w = out.works[v[1]];
+            const Works::At* by = nullptr;
+            double far = 12e3;
+            for (auto& q : w.line) if (const double e = std::hypot(q.x - a.x, q.y - a.y); e < far) far = e, by = &q;
+            if (by) a.faceX = by->faceX, a.faceY = by->faceY;
+            else face(a, 1, 0, g);
+            if (v[5] == "great" && !v[10].empty()) w.great.push_back(a);
+            if (!by) w.line.push_back(a);
+        }
+    }
+    for (auto& g : all) if (auto it = out.works.find(g.u->id); it != out.works.end()) it->second.cell = g.u->cell;
     return true;
 }
 

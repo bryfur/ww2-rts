@@ -1,9 +1,11 @@
 // Life behind the front in September 1939: who is on the roads round some places, that nobody jumps, that people go away from
 // the enemy and columns come from a railway, and what it costs. Needs the map: WW2_DATA or ~/ww2-data.
 //   test_rear [--at LON:LAT:DAY:HOUR]
+//   test_rear --find airfields [COUNTRY]                                # on 5 September at 10:00
+//   test_rear --find camps                                              # hospitals, ammunition points, railheads, headquarters
 //   test_rear --find prisoners|wounded|ambulances|refugees|supply      # where some can be seen on each day, for taking pictures: --advance and --shot
 #include "map/world.hpp"
-#include "rear.hpp"
+#include "camp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -44,6 +46,44 @@ int main(int argc, char** argv) {
 
     if (argc > 2 && !std::strcmp(argv[1], "--find")) {
         for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") c.player = uint8_t(i);        // as in the game
+        if (!std::strcmp(argv[2], "airfields")) {
+            while (c.since() < 4 * 24 + 10) c.step(), losses.hear(c);
+            std::map<int, int> at;
+            for (auto& w : c.wings) if (w.planes > 0 && (argc < 4 || c.nations[w.nation].name == argv[3])) at[w.cell] += w.planes;
+            for (auto [cell, planes] : at) {
+                const double x = c.ground->mapX(cell), y = c.ground->mapY(cell);
+                const auto news = deploy::glimpse(c, losses, x, y);
+                const auto q = deploy::camps(chart, news, layout, {}, world.bases, 5000);
+                double mx = 0, my = 0, lon, lat;
+                int n = 0, away = 0, soon = 1 << 30;
+                deploy::Flown f;
+                for (auto& p : q.planes) if (c.ground->cellAt(p.stand.x, p.stand.y) == cell) mx += p.stand.x, my += p.stand.y, ++n, away += !deploy::where(p, c.hour * 3600.0, f) || f.z > 0;
+                for (auto& p : q.planes) for (auto& [out, back] : p.flights) if (out >= c.hour * 60 && c.ground->cellAt(p.stand.x, p.stand.y) == cell) soon = std::min(soon, out);
+                if (n) map::unproject(mx / n, my / n, lon, lat), printf("--advance %d --shot FILE:%.4f:%.4f:900  %d of %d aircraft, %d in the air:", c.since() * 60 - 285, lon, lat, n, planes, away);
+                for (auto& w : c.wings) if (n && w.cell == cell && w.planes > 0) printf(" %s %s %d;", w.name.c_str(), w.plane.c_str(), w.planes);
+                if (n && soon < 1 << 30) printf(" next take-off --advance %d", soon - (c.hour - c.since()) * 60 - 285);
+                if (n && soon < 1 << 30) for (auto& p : q.planes) if (deploy::where(p, soon * 60.0 + 200, f) && std::hypot(f.at.x - p.stand.x, f.at.y - p.stand.y) > 20) {       // where the first ones are three minutes later
+                    map::unproject(f.at.x, f.at.y, lon, lat), printf(", then at %.4f:%.4f, %.0f m up", lon, lat, f.z);
+                }
+                if (n) puts("");
+            }
+            return 0;
+        }
+        if (!std::strcmp(argv[2], "camps")) {                   // hospitals, ammunition points, railheads, headquarters
+            for (const int day : {2, 5, 8, 12}) {
+                while (c.since() < (day - 1) * 24 + 10) c.step(), losses.hear(c);
+                std::map<int, int> told;
+                for (size_t i = 0; i < c.units.size(); i += 3) if (const Unit& u = c.units[i]; u.inField() && u.cell >= 0 && c.hostileNear(u.cell, u.nation)) {
+                    const auto news = deploy::glimpse(c, losses, c.ground->mapX(u.cell), c.ground->mapY(u.cell));
+                    for (auto& q : deploy::camps(chart, news, layout, deploy::behind(news, layout, 25e3), world.bases, 20e3).crews) if (q.folk > deploy::Airmen && ++told[q.folk] <= 3) {
+                        double lon, lat;
+                        map::unproject(q.at.x, q.at.y, lon, lat);
+                        printf("%s: --advance %d --shot FILE:%.4f:%.4f:150\n", deploy::folk[q.folk].name, c.since() * 60 - 285, lon, lat);
+                    }
+                }
+            }
+            return 0;
+        }
         int kind = -1;
         for (int k = 0; k < 5; ++k) if (std::strstr(names[k], argv[2])) kind = k;
         while (c.since() < 40 * 24) {
@@ -127,6 +167,44 @@ int main(int argc, char** argv) {
         printf("  %s, %d September, %02d:00, within 12 km: %d people;", l.name, l.day, l.hour, men);
         for (int k = 0; k < 5; ++k) printf(" %d %s of %d streams;", parties[k], names[k], streams[k]);
         printf(" at most %d groups; %d group-minutes under aircraft\n", most, down);
+    }
+    // On the fields: nobody on top of another, nobody in a house, and everything that flies does so smoothly and comes home.
+    {
+        int planes = 0, close = 0, walls = 0, flown = 0, night = 0, low = 0, over = 0;
+        double jump = 0, turn = 0, high = 0;
+        std::map<int, int> at;
+        for (auto& w : c.wings) if (w.planes > 0 && w.sortie != Sortie::Rest) ++at[w.cell];
+        int look = 0;
+        for (auto [cell, n] : at) if (++look <= 40) {
+            const auto q = deploy::camps(chart, deploy::glimpse(c, losses, c.ground->mapX(cell), c.ground->mapY(cell)), layout, {}, world.bases, 3000);
+            for (size_t i = 0; i < q.planes.size(); ++i) {
+                const auto& p = q.planes[i];
+                ++planes;
+                for (size_t k = i + 1; k < q.planes.size(); ++k) close += std::hypot(q.planes[k].stand.x - p.stand.x, q.planes[k].stand.y - p.stand.y) < 14;
+                walls += chart.cover(p.stand.x, p.stand.y) == sim::Buildings || chart.cover(p.stand.x, p.stand.y) == sim::Water;
+                deploy::Flown f, was;
+                const double dawn = double(c.hour / 24) * 86400;
+                night += !deploy::where(p, dawn + 2 * 3600, f) || f.z > 0;
+                if (p.flights.empty() || i % 5) continue;
+                ++flown;
+                bool had = false;
+                for (double t = dawn + 5 * 3600; t < dawn + 21 * 3600; t += 1) {
+                    const bool here = deploy::where(p, t, f);
+                    if (here && had) jump = std::max(jump, std::hypot(f.at.x - was.at.x, f.at.y - was.at.y)), turn = std::max(turn, std::fabs(double(std::remainder(f.yaw - was.yaw, 6.2831853f)))), high = std::max(high, std::fabs(double(f.z - was.z)));
+                    // Below thirty metres over a house?
+                    if (here && had && f.pitch != 0 && f.z < 30) ++low, over += chart.cover(f.at.x, f.at.y) == sim::Buildings;
+                    had = here, was = f;
+                }
+            }
+        }
+        printf("  %d aircraft on their fields, %d of them watched for a day\n", planes, flown);
+        check(planes > 100, "aircraft are there", planes);
+        check(close * 100 <= planes, "standing on top of one another", close);
+        check(walls * 50 <= planes, "in houses or water", walls);
+        check(over * 100 <= low, "seconds low over houses", over);
+        check(!night, "in the air at two in the morning", night);
+        check(jump < 75 && high < 9, "metres an aircraft makes in a second at most", jump);
+        check(turn < 1.2, "radians it turns in a second at most", turn);
     }
     check(!wrong, "columns that set out where no railway is", wrong);
     check(!late, "refugees who go to the enemy", late);

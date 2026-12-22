@@ -3,6 +3,7 @@ and the 15 cm heavy infantry gun 33 with its wheels and trail (1940): 4.67 by 2.
 the insides are after photographs and partly free."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 from panzer1 import build, B, ROOF, FENDER
 up = (1, 0, 0)
@@ -84,4 +85,4 @@ def howitzer(v):
     with h.at(frame((.10, W - .02, 2.795), (0, 0, 1), (0, 1, 0))): h.box(-.60, .70, -.02, .02, 0, .012, 'steel', -1)
 
 
-KINDS = {'PzJager1': (lambda v: build(v.of('B'), B, top=hunter), 'german1940', (2, 2, 9)), 'SIG33': (lambda v: build(v.of('B'), B, top=howitzer, room=False), 'german1940', (4, 4, 9))}
+KINDS = {'PzJager1': (lambda v: build(v.of('B'), B, top=hunter), 'german1939', (2, 2, 9)), 'SIG33': (lambda v: build(v.of('B'), B, top=howitzer, room=False), 'german1939', (4, 4, 9))}

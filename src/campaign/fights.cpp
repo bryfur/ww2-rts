@@ -252,17 +252,17 @@ void Fights::part(Campaign& c) {
         // Where everybody is, battalion by battalion: near enough to say who is in touch with whom.
         struct Spot { double x, y; int side; };
         std::vector<Spot> spots;
-        std::vector<std::pair<int, size_t>> whose;              // share, spot
+        std::vector<std::pair<int, size_t>> whose;              // division, spot; not the share, for whoever leaves below takes his out of the list
         for (size_t k = 0; k < f.tie.shares.size(); ++k) for (size_t i = 0; i < f.tie.shares[k].companies.size(); i += 2) {
             const auto& q = f.battle->companies[size_t(f.tie.shares[k].companies[i])];
-            if (!q.gone()) whose.push_back({int(k), spots.size()}), spots.push_back({q.x / 10.0, q.y / 10.0, int(q.side)});
+            if (!q.gone()) whose.push_back({f.tie.shares[k].unit, spots.size()}), spots.push_back({q.x / 10.0, q.y / 10.0, int(q.side)});
         }
         bool sides[2] = {};
         for (auto& m : f.members) if (m.here) {
             const Unit& u = c.units[size_t(m.unit)];
             double near = 1e9;
             bool pressed = false;
-            for (auto& [k, i] : whose) if (f.tie.shares[size_t(k)].unit == m.unit) for (auto& o : spots) if (o.side != spots[i].side) near = std::min(near, std::hypot(o.x - spots[i].x, o.y - spots[i].y));
+            for (auto& [who, i] : whose) if (who == m.unit) for (auto& o : spots) if (o.side != spots[i].side) near = std::min(near, std::hypot(o.x - spots[i].x, o.y - spots[i].y));
             for (auto& s : f.tie.shares) if (s.unit == m.unit) for (int i : s.companies) pressed |= !f.battle->companies[size_t(i)].gone() && f.battle->companies[size_t(i)].suppression > 60;
             // An attack that has been ordered needs its hours of preparation, and one ordered in the evening waits for the morning:
             // so long both sides stay, he who is to attack and he who will be attacked.
@@ -617,6 +617,19 @@ void Fights::serve(Campaign& c, Fight& f) {
         // An attack ordered at night begins at first light.
         const int day = b.tick / 1440 * 1440, dawn = b.tick % 1440 < b.weather.dawn ? day + b.weather.dawn : b.tick % 1440 > b.weather.dusk ? day + 1440 + b.weather.dawn : b.tick + 60;
         b.direct(s->hq, want, x, y, {}, want == sim::Mission::Attack ? dawn : b.tick, b.tick + 24 * 60);
+    }
+    // Ships before the coast, as they have been told to fire in this hour (navy::Navy::falls): as guns outside this ground.
+    for (auto& s : c.sea.falls) {
+        const double x = s.at.x - f.scene.x, y = s.at.y - f.scene.y;
+        if (x < 0 || y < 0 || x >= b.ground.w * b.ground.cell || y >= b.ground.h * b.ground.cell || s.squadron < 0) continue;
+        int side = -1, guns = 0;
+        for (auto& m : f.members) if (m.here && side < 0) { const uint8_t n = c.units[size_t(m.unit)].nation; if (c.friends(n, s.nation)) side = int(m.side); else if (c.enemies(n, s.nation)) side = 1 - int(m.side); }
+        const int weapon = sim::shipGun(s.calibre);
+        if (side < 0 || weapon < 0) continue;
+        const auto& q = c.sea.squadrons[size_t(s.squadron)];
+        for (int i : q.ships) { const auto& k = c.sea.book->classes[size_t(c.sea.ships[size_t(i)].type)]; for (auto* g : {&k.guns, &k.second}) if (g->calibre == s.calibre) guns += g->number; }
+        const auto at = c.sea.lead(s.squadron, 1800);
+        b.outside.push_back({sim::kOutside + uint32_t(s.squadron) * 1000 + uint32_t(s.calibre), sim::Side(side), weapon, std::max(1, guns), int32_t(at.x - f.scene.x), int32_t(at.y - f.scene.y), s.shells, b.tick + s.from / 60, b.tick + std::max(s.from / 60 + 1, s.until / 60), int32_t(x), int32_t(y), 150});
     }
     // Aircraft over this part of the front: those that fly in support of the zones it lies in, as strikes on troops their side knows
     // of. Two or three flights a day for each machine, in nines, over fourteen hours of light.

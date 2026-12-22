@@ -85,6 +85,7 @@ Battle Battle::believed(Side side) const {
     b.tick = tick, b.begins = begins, b.seed = seed, b.without = without, b.beats = 1;                          // map games are played in whole minutes
     for (const FireTask& f : fires) if (f.side == side) b.fires.push_back(f);
     for (const Strike& s : strikes) if (s.side == side && s.tick >= tick) b.strikes.push_back(s);
+    for (const Outside& g : outside) if (g.side == side) b.outside.push_back(g);       // of the enemy's ships a staff knows nothing
     // The enemy's own list goes; what is known of him comes back in as strangers.
     Headquarters any;
     any.side = side;

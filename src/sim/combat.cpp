@@ -22,6 +22,12 @@ float reach(float d) { return std::exp(-(d - 500) / 480); }
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
 }  // namespace
 
+Mover moverOf(const Company& c) {
+    if (!armoured(c)) return Mover::Men;
+    float most = 0;
+    for (int k = 0; k < kKinds; ++k) if (const int v = types[c.type].vehicles[k].vehicle; v >= 0 && c.running[k] > 0) most = std::max(most, vehicles[v].tonnes);
+    return most > 10 ? Mover::Heavy : Mover::Light;
+}
 bool armoured(const Company& c) {
     Branch b = types[c.type].branch;
     return b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette || b == Branch::Train;
@@ -378,6 +384,7 @@ void Battle::shoot() {
     std::sort(w.shells.begin(), w.shells.end(), [](const Smoke& a, const Smoke& b) { return std::tie(a.x, a.y, a.radius) < std::tie(b.x, b.y, b.radius); });
     for (const Smoke& m : w.shells) smokes.push_back(m);
     if (!beat) for (const Strike& t : strikes) if (t.tick == tick) bomb(t);
+    if (!outside.empty()) offshore();
     grapple();
 
     // What is in the air comes down: this beat's part of it.
@@ -693,7 +700,7 @@ void Battle::order(int i, Order o, int32_t x, int32_t y, int delay) {
     c.order = o, c.wait = int16_t(delay), c.goalX = gx, c.goalY = gy;
     if (!same) {
         c.path.clear();
-        if (std::abs(gx - c.x) + std::abs(gy - c.y) >= 400) ground.path(c.x / 10, c.y / 10, x, y, armoured(c), c.path);
+        if (std::abs(gx - c.x) + std::abs(gy - c.y) >= 400) ground.path(c.x / 10, c.y / 10, x, y, moverOf(c), c.path);
         // As near as one can get, and we are there already.
         if (c.path.size() == 2 && std::abs(c.path[0] * 10 - c.x) + std::abs(c.path[1] * 10 - c.y) < 400) c.path.clear();
     }

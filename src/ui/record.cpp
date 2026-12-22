@@ -87,7 +87,7 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         if (r.text.empty()) continue;
         const app::Paper::Entry* k = r.entry >= 0 ? &q.entries[size_t(r.entry)] : nullptr;
         if (r.source) p.sign(x, y + 11 * s, r.text, 12, kFaint);
-        else p.type(x, y + 14 * s, r.text, 14, k ? kInk : kFaint);
+        else p.type(x, y + 14 * s, r.text, 14, k || q.kind != app::Paper::Record ? kInk : kFaint);
         const bool first = i == 0 || rows[i - 1].entry != r.entry;
         if (k && k->placed && first) {                          // where it was
             const Rect pin{x0 + 16 * s, y, x0 + 38 * s, y + 20 * s};
@@ -101,6 +101,8 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         const float room = bottom - top;
         p.t.box(x0 + w - 14 * s, top + room * above / all, x0 + w - 12 * s, top + room * std::min(1.0f, (above + room) / all), alpha(kInk, 0.35f));
     }
+    if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
+        button(p, {e - 226 * s, y0 + h - 44 * s, e - 118 * s, y0 + h - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
     button(p, {e - 110 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this, &g, id = q.id] {
         open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     }, kInk, "read:away");
@@ -119,8 +121,9 @@ void Ui::drawRecord(Paint& p, app::Game& g) {
         map::project(f.lon, f.lat, x, y);
         const Pixel q = p.at({x, y});
         if (!q.ok || q.x < 0 || q.y < 0 || q.x > p.v.w || q.y > p.v.h) continue;
-        p.t.disc(q.x, q.y, 4.5f * s, alpha(kHalo, 0.9f * a), 0), p.t.disc(q.x, q.y, 3 * s, alpha(kInk, a), 0);
-        if (std::hypot(q.x - mx_, q.y - my_) < 9 * s) remembered_ = int(i);
+        // A small stone, so that nobody takes it for a town.
+        p.t.box(q.x - 4 * s, q.y - 9.5f * s, q.x + 4 * s, q.y + 1.5f * s, alpha(kHalo, a)), p.t.box(q.x - 2.7f * s, q.y - 8.2f * s, q.x + 2.7f * s, q.y + 0.2f * s, alpha(kInk, a));
+        if (std::hypot(q.x - mx_, q.y - 4 * s - my_) < 10 * s) remembered_ = int(i);
     }
 }
 void Ui::recordTag(const app::Game& g, std::string& a, std::string& b) const {

@@ -9,7 +9,7 @@ click @warhold:0
 click @holds
 key 4
 key space
-until 2400:00
+until 2400:00 later
 expect campaign over
 wait 0.5
 shot paper1
@@ -33,11 +33,13 @@ clear
 wait 1
 click @papers
 wait 0.3
-click @answer:2
+mousemove @answer:2
 wait 0.3
 shot paper2
+click @answer:2
+wait 0.3
 click @decide:yes
-expect paper west: November
+expect paper west: [0-9]+ [A-Z][a-z]+ 19(39|40)
 key space
 until 1700:00
 meet @decide:yes

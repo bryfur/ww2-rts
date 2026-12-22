@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 
+static_assert(map::Stook == 46 && map::Hayrack == 48);           // shaders/models.glsl knows them by number
 namespace render {
 namespace {
 constexpr int kMany = 9;                                        // plants in a square of 60 m that make a wood
@@ -29,12 +30,15 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
     size_t found = 0;
     for (size_t r = 0; r < world.regions.size() && r < 64; ++r) for (int k = 0; k < map::kThingKinds; ++k) {
         const map::KindInfo& info = map::kindInfo(map::ThingKind(k));
-        if (info.plant || k == map::Monument) continue;
+        if (info.plant || k == map::Monument || k == map::Fixture) continue;
         for (auto& s : world.regions[r].stems) if (houses_[k][r].empty()) add(pack, std::string(info.name) + "_" + s, houses_[k][r]);
+        if (k >= map::Lot && k <= map::Villa && houses_[k][r].empty()) add(pack, std::string(info.name) + "_Polish", houses_[k][r]);      // until each region has its own
         found += houses_[k][r].size();
     }
     marks_.clear();
     for (auto& m : world.landmarks) marks_.push_back(m.bridge ? -1 : pack.find(m.model));
+    fixtures_.clear();
+    for (auto& m : world.fixtureModels) fixtures_.push_back(pack.find(m));
     std::ifstream in(plants);
     for (std::string line; std::getline(in, line);) {
         std::istringstream cells(line);
@@ -63,6 +67,7 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
 
 int Planting::modelOf(const map::Thing& t, int many, float& fit) const {
     fit = 1;
+    if (t.kind == map::Fixture) return t.region < fixtures_.size() ? fixtures_[t.region] : -1;
     if (t.kind == map::Monument) return t.variant < marks_.size() ? marks_[t.variant] : -1;
     const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many < 4 * kMany ? Small_ : many >= kMany ? Wood : Field];
     if (of.empty()) return -1;

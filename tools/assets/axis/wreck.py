@@ -1,5 +1,5 @@
 """Burnt-out vehicles, from the living ones: NAME_wreck. Cloth, wood, glass and tyres are gone, the paint is ash, soot and rust, the turret stands askew with its gun hanging,
-and what had tyres sits on its rims. Half the texture of the living.
+and what had tyres sits on its rims. A quarter of the texture of the living.
   tools/assets/blender tools/assets/axis/wreck.py Pz4 [more names]     (options as in vehicle.py; a script of its own, so that a change here bakes nothing else again)"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib, math, random
@@ -7,8 +7,9 @@ import bpy
 from mathutils import Matrix, Vector
 import kit, paint
 
-GONE = {'glass', 'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat'}
-TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'faded', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty'}
+GONE = {'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat', 'hoop'}
+TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'faded', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty', 'glass': 'gap',          # empty windows are black holes
+    **{k: 'scorched' for k in ('roof', 'second', 'maroon', 'warn', 'brass', 'blue', 'milkcan')}, **{k: 'char' for k in ('plank', 'oldplank', 'log', 'ply')}, **{k: 'rusty' for k in ('galvan', 'bridge')}}
 
 LOOK = {'faded': ((.340, .325, .305), .95, 0, .2), 'char': ((.150, .135, .125), .97, 0, .3), 'rusty': ((.370, .245, .175), .93, .2, .5), 'scorched': ((.330, .290, .260), .93, .15, .5)}
 
@@ -82,4 +83,4 @@ def wreck(build, seed):
 if __name__ == '__main__':
     import vehicle_names as V
     for n in V.asked():
-        b, scheme, seed, *kind = V.find(n); kit.make(n.split('.')[0] + '_wreck' + n[len(n.split('.')[0]):], wreck(b, n), scheme, seed, *kind, size=512)
+        b, scheme, seed, *kind = V.find(n); kit.make(n.split('.')[0] + '_wreck' + n[len(n.split('.')[0]):], wreck(b, n), scheme, seed, *kind, size=256)

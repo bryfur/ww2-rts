@@ -1,4 +1,5 @@
 #include "director.hpp"
+#include "levels.hpp"
 #include "physics/flight.hpp"
 #include <algorithm>
 #include <cmath>
@@ -7,8 +8,6 @@
 namespace sound {
 namespace {
 using namespace sim;
-float gain(float db) { return std::pow(10.0f, db / 20); }
-float smooth(float a, float b, float x) { float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); }
 float daylight(double minutes, const Weather& w) {              // as sim::Battle::light, for any minute
     float t = float(std::fmod(minutes, 1440.0));
     return std::clamp(std::min((t - float(w.dawn) + 20) / 50, (float(w.dusk) + 25 - t) / 50), 0.0f, 1.0f);
@@ -35,8 +34,6 @@ const Voicing voicing[] = {
 static_assert(sizeof voicing / sizeof *voicing == size_t(Arm::Count));
 
 constexpr float kLand = 5;                                      // decibels added to everything the land does
-// Names of loops: a kind of thing above, which one of them below.
-enum : uint64_t { kAmbientId = 1ull << 60, kRumbleId = 2ull << 60, kWingId = 3ull << 60, kFireId = 4ull << 60, kPlaneId = 5ull << 60, kTroopId = 6ull << 60, kTrainId = 7ull << 60, kSongId = 8ull << 60 };
 constexpr double kSquare = 3000;                                // metres
 constexpr float kApart = 9000;                                  // beyond this, fighting is one rumble from each side; below, one from each square
 constexpr float kDim = 1800;                                    // whoever is unseen is never heard as if he were nearer than this
@@ -48,6 +45,19 @@ float Director::u() {
     uint64_t v = dice_;
     v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 27, v *= 0x94d049bb133111ebull, v ^= v >> 31;
     return float(v >> 40) / 16777216.0f;
+}
+// The ear knows a recording again within some seconds: never one of the last three. Of the guns that fire bursts every fourth
+// is of the same length, and stays it.
+void Director::strike(Play p, Mixer& mix) {
+    const size_t n = bank_.of(p.kind).size(), step = (p.kind >= kMg34 && p.kind <= kGun20Far) ? 4 : 1;
+    if (n > step) {
+        uint8_t(&last)[3] = takes_[p.kind];
+        const size_t back = std::min<size_t>(3, n / step - 1);
+        size_t v = p.variant % n;
+        while (std::any_of(last, last + back, [&](uint8_t o) { return o == v + 1; })) v = (v + step) % n;
+        last[2] = last[1], last[1] = last[0], last[0] = uint8_t(v + 1), p.variant = uint8_t(v);
+    }
+    mix.play(p);
 }
 float Director::distance(const Play& p) const { float x = p.x - ear_.x, y = p.y - ear_.y, z = p.z - ear_.z; return std::sqrt(x * x + y * y + z * z); }
 float Director::level(const Play& p) const { return p.gain * std::pow(100 / std::max(distance(p), p.near), p.fall); }
@@ -81,13 +91,13 @@ void Director::update(const Moment& m, Mixer& mix) {
     sure_ = m.sky != nullptr, sky_ = sure_ ? *m.sky : map::Sky();
     day_ = sure_ ? smooth(-0.12f, 0.08f, sky_.sun) : daylight(m.minutes, weather_);
     if (screen_ = m.reel; !screen_) reel_.run(m.minutes * 60, double(times_)), screen_ = &reel_;
-    wanted_.clear(), stats = {};
+    wanted_.clear(), stats = {}, work_ = 0;
     if (!m.paused) fear_ *= std::exp(-dt_ / 20), rate_ *= std::exp(-dt_ / 0.5f), guns_ *= std::exp(-dt_ / 0.5f), rattle_ *= std::exp(-dt_ / 0.5f);
     for (Place& p : places_) p.seen = false;
     for (const Ground& g : m.grounds) if (g.now && g.before && g.now->companies.size() == g.before->companies.size()) listen(m, g, mix);
     std::erase_if(places_, [](const Place& p) { return !p.seen; });
     if (!m.paused) rumble(m), front(m, mix);
-    trains(m), aircraft(m), ambience(m, mix);
+    trains(m), aircraft(m), sea(m, mix), machines(m), burning(m.fires, true), ambience(m, mix);
 
     // Say every wanted loop again, the loudest first, and take leave of the others once.
     std::sort(wanted_.begin(), wanted_.end(), [](const Wanted& a, const Wanted& b) { return a.level != b.level ? a.level > b.level : a.id < b.id; });
@@ -99,7 +109,7 @@ void Director::update(const Moment& m, Mixer& mix) {
     }
     on_.clear();
     for (const Wanted& w : wanted_) mix.loop(w.id, w.play), on_.push_back(w.id);
-    stats.grounds = int(places_.size()), stats.rumbles = int(rumbles_.size()), stats.loops = int(wanted_.size());
+    stats.grounds = int(places_.size()), stats.rumbles = int(rumbles_.size()), stats.loops = int(wanted_.size()), stats.work = int(work_);
     minutes_ = m.minutes;
 }
 
@@ -133,7 +143,8 @@ void Director::shoot(const Scene& c, const Shot& s, float after, Mixer& mix) {
     if (dim) p.near = kDim;
     const float d = dim ? std::max(distance(p), kDim) : distance(p);
     if (small(s.arm)) {
-        if (d > 3200) return;
+        if (d > 4500) return;
+        p.gain *= 1 - smooth(2500, 4500, d);
         // Beyond a few hundred metres single shots run together: fewer of them, and the crackle below for the rest.
         float keep = std::min(1.0f, std::pow(650 / std::max(d, 1.0f), 1.4f)) * std::min(1.0f, 60 / std::max(rate_, 1.0f));
         if (u() > keep) return;
@@ -143,7 +154,7 @@ void Director::shoot(const Scene& c, const Shot& s, float after, Mixer& mix) {
         if (d > 5000 && u() > std::pow(5000 / d, 1.5f) * std::min(1.0f, 16 / std::max(guns_, 1.0f))) return;
         guns_ += 2;
     }
-    p.after = after, p.rate = v.rate * (0.96f + 0.08f * s.chance);
+    p.after = after, p.rate = v.rate * (s.arm == Arm::Rifle ? 0.92f + 0.16f * s.chance : 0.96f + 0.08f * s.chance);
     // Bursts are recorded by length: take the nearest.
     if (s.arm >= Arm::Mg34 && s.arm <= Arm::Hotchkiss) {
         static const int lengths[5][4] = {{5, 7, 9, 13}, {3, 4, 6, 8}, {6, 9, 12, 18}, {2, 3, 4, 6}, {4, 6, 8, 10}};
@@ -151,14 +162,15 @@ void Director::shoot(const Scene& c, const Shot& s, float after, Mixer& mix) {
         p.variant = 0;
         while (p.variant < 3 && l[p.variant] < s.rounds) ++p.variant;
         p.rate = 0.97f + 0.06f * s.chance;                      // a gun's rate of fire is its signature
-    } else if (s.arm == Arm::Gun20) p.variant = uint8_t(s.rounds - 1), p.rate = 1;
+        p.variant = uint8_t(p.variant + 4 * (++turn_ % 3));     // of each length there are several takes
+    } else if (s.arm == Arm::Gun20) p.variant = uint8_t(std::clamp(int(s.rounds), 1, 4) - 1 + 4 * (++turn_ % 3)), p.rate = 0.96f + 0.08f * s.chance;
     if (v.far != v.close) {
         float k = dim ? 1.0f : smooth(v.closeTo, v.farFrom, d), g = p.gain;
         Play f = p;
         f.kind = v.far, f.gain = g * std::sin(k * 1.5708f) * (small(s.arm) ? 1.6f : 0.85f), p.gain = g * std::cos(k * 1.5708f);
-        if (f.gain > g * 0.05f) mix.play(f);
+        if (f.gain > g * 0.05f) strike(f, mix);
     }
-    if (p.gain > gain(v.db) * 0.05f) mix.play(p);
+    if (p.gain > gain(v.db) * 0.05f) strike(p, mix);
     fear_ += level(p) * 0.5f;
 
     // Bullets passing the ear crack before the gun is heard; they were faster than their own sound. They would point back at
@@ -170,8 +182,8 @@ void Director::shoot(const Scene& c, const Shot& s, float after, Mixer& mix) {
         if (along > 60 && along < l + 60 && off < 160 && u() < 0.5f) {
             Play q = at(c.g, u() < 0.05f ? kRicochet : kSnap, s.x + dx / l * std::min(along, l), s.y + dy / l * std::min(along, l), -22);
             q.after = after + along / 700, q.rate = 0.85f + 0.3f * u();
-            mix.play(q);
-            for (int k = 1; k < std::min<int>(s.rounds, 6); ++k) q.after += 0.075f, q.variant++, mix.play(q);
+            strike(q, mix);
+            for (int k = 1; k < std::min<int>(s.rounds, 6); ++k) q.after += 0.075f, q.variant++, strike(q, mix);
         }
     }
 }
@@ -180,7 +192,7 @@ void Director::land(const Scene& c, const Shot& s, float after, Mixer& mix, floa
     const Voicing& v = voicing[size_t(s.arm)];
     if (s.smoke) {                                              // opens with a dull pop
         Play p = at(c.g, kMortar, s.tx, s.ty, -18);
-        p.after = after, mix.play(p);
+        p.after = after, strike(p, mix);
         return;
     }
     Play p = at(c.g, v.burst, s.tx, s.ty, v.burstDb + louder, 0.86f);
@@ -189,24 +201,24 @@ void Director::land(const Scene& c, const Shot& s, float after, Mixer& mix, floa
     if (d > 5000 && u() > std::pow(5000 / d, 1.5f) * std::min(1.0f, 16 / std::max(guns_, 1.0f))) return;
     guns_ += 2;
     if (s.armour) {
-        if (d < 1200 && u() < 0.35f) { Play q = p; q.kind = kClang, q.gain = gain(-14), q.fall = 1, mix.play(q); }
+        if (d < 1200 && u() < 0.35f) { Play q = p; q.kind = kClang, q.gain = gain(-14), q.fall = 1, strike(q, mix); }
         if (s.arm != Arm::Gun75 && s.arm != Arm::Gun75Short) return;        // solid shot does not burst
     }
     if (v.burstDb > -10) {
         float k = smooth(450, 1500, d);
         Play f = p;
         f.kind = kBurstFar, f.gain = p.gain * std::sin(k * 1.5708f), p.gain *= std::cos(k * 1.5708f);
-        if (k > 0.05f) mix.play(f);
+        if (k > 0.05f) strike(f, mix);
         // What it does to the place: twigs and tiles of its own. Whole trees and roofs are told by whoever breaks them.
         const Cover on = c.g.now->ground.coverAt(int32_t(s.tx), int32_t(s.ty));
         if (d < 1100 && (on == Wood || on == Buildings) && u() < 0.75f) {
             Play q = at(c.g, on == Wood ? kSplinters : kTiles, s.tx, s.ty, -13 + 0.5f * (v.burstDb + louder));
             q.after = after + 0.05f, q.rate = 0.88f + 0.24f * u();
-            mix.play(q);
+            strike(q, mix);
         }
         if (k > 0.95f) return;
     }
-    mix.play(p), fear_ += level(p);
+    strike(p, mix), fear_ += level(p);
 }
 
 // Does this shell pass over the listener? Then it is heard to, when it is nearest, where src/physics has it.
@@ -224,14 +236,14 @@ void Director::over(const Scene& c, const Shot& s, double when) {
 
 void Director::breaking(const Scene& s, Mixer& mix) {
     if (!s.g.breaks) return;
-    static const struct How { Kind kind; float db, metres; } how[] = {{kRoof, -4, 12}, {kWall, -3, 12}, {kTree, -7, 20}, {kFence, -14, 8}, {kWall, 0, 30}};
+    static const struct How { Kind kind; float db, metres; } how[] = {{kRoof, -4, 12}, {kWall, -3, 12}, {kTree, -7, 20}, {kFence, -14, 8}, {kWall, 0, 30}, {kWreck, 2, 6}, {kClang, -10, 6}, {kTurret, -9, 3}};
     for (const Break& b : *s.g.breaks) {
         if (b.at <= s.t0 || b.at > s.t1 || b.kind >= Break::kKinds) continue;
         const How& h = how[b.kind];
         const float big = std::clamp(b.size / h.metres, 0.3f, 3.0f);
         Play p = at(s.g, h.kind, b.x, b.y, h.db + 10 * std::log10(big), 0.95f);
         p.after = due(b.at, s.t0), p.rate = std::clamp(std::pow(big, -0.3f), 0.75f, 1.35f) * (0.94f + 0.12f * u()), p.near = 15;
-        if (level(p) > 0.0008f) mix.play(p);
+        if (level(p) > 0.0008f) strike(p, mix);
     }
 }
 
@@ -241,15 +253,14 @@ void Director::raiding(const Scene& s, Mixer& mix) {
     const double minute = s.t1 / 60;
     std::vector<Flown>& planes = s.p.planes;
     for (const Raid& r : s.g.raids ? *s.g.raids : s.p.raids) {
-        const Point c = r.aim(reel);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, reel);
             if (t < kComes || t > kGone) continue;
             auto it = std::find_if(planes.begin(), planes.end(), [&](const Flown& p) { return p.tick == r.tick && p.px == r.px && p.plane == k; });
             if (it == planes.end()) planes.push_back({r.tick, r.px, k, t > -6, t > 0.5f}), it = planes.end() - 1;
-            const Point g = r.target(k);
+            const Point g = r.over(k, reel);
             const Plane q = planeAt(t, r.state != Raid::Nothing), next = planeAt(t + 0.1f, r.state != Raid::Nothing);
-            const float cd = std::cos(r.dir), sd = std::sin(r.dir), x = c.x + g.x, y = c.y + g.y;
+            const float cd = std::cos(r.dir), sd = std::sin(r.dir), x = g.x, y = g.y;
             Play p = at(s.g, kBomber, x + cd * q.ahead, y + sd * q.ahead, -7, 1.1f);
             p.z += q.up, p.near = 90, p.variant = 0, p.gain *= r.there(k, reel);
             const float d = distance(p), dx = (p.x - ear_.x) / d, dy = (p.y - ear_.y) / d, dz = (p.z - ear_.z) / d;
@@ -260,7 +271,7 @@ void Director::raiding(const Scene& s, Mixer& mix) {
                 it->dive = true;
                 Play o = at(s.g, kDive, x + cd * -130, y + sd * -130, 0, 0.9f);
                 o.z += 380, o.near = 80, o.rate = 0.95f + 0.1f * u();
-                mix.play(o);
+                strike(o, mix);
             }
             if (r.state == Raid::Hits && !it->bombs && t >= 0) {
                 it->bombs = true;
@@ -307,22 +318,33 @@ void Director::beat(const Scene& s, Mixer& mix) {
         if (c.order == Order::Assault && c.moving && c.men > 50 && t.way != Troop::Own && c.suppression < 500 && c.target >= 0 && size_t(c.target) < s.troops.size() && std::hypot(s.troops[size_t(c.target)].x - t.x, s.troops[size_t(c.target)].y - t.y) < 170 && u() < 0.2f * span / 10) {
             Play q = at(g, kCheer, t.x, t.y, -13);
             q.bus = Bus::Voices, q.near = 40, q.after = span * u() / times_, q.rate = 0.96f + 0.08f * u();
-            if (level(q) > 0.0008f) mix.play(q);
+            if (level(q) > 0.0008f) strike(q, mix);
         }
         if (c.men == o.men && c.vehiclesRunning() == o.vehiclesRunning()) continue;
         int wrecked = 0, broken = 0;
         for (int k = 0; k < kKinds; ++k) wrecked += std::max(0, c.wrecked[k] - o.wrecked[k]), broken += std::max(0, c.broken[k] - o.broken[k]);
-        for (int k = 0; k < wrecked + broken; ++k) {
+        for (int k = 0; k < wrecked + broken && !g.breaks; ++k) {       // else src/units says which, where and in what second
             Play q = at(g, k < wrecked ? kWreck : kClang, float(c.x) / 10 + 260 * (u() - 0.5f), float(c.y) / 10 + 260 * (u() - 0.5f), k < wrecked ? 2 : -12, k < wrecked ? 0.88f : 1);
             q.after = span * u() / times_;
-            if (level(q) > 0.0008f) mix.play(q);
+            if (level(q) > 0.0008f) strike(q, mix);
         }
         if (const int lost = o.men - c.men; lost > 0 && t.way == Troop::Horse && u() < 0.12f * float(lost)) {
             Play q = at(g, kNeigh, float(c.x) / 10, float(c.y) / 10, -20);
             q.after = span * u() / times_, q.rate = 0.9f + 0.2f * u();
-            if (level(q) > 0.0008f) mix.play(q);
+            if (level(q) > 0.0008f) strike(q, mix);
         }
     }
+}
+
+void Director::pass(std::vector<Pass>& list, double t0, double t1, Mixer& mix) {
+    std::erase_if(list, [&](const Pass& o) {
+        const double lead = 1.5 * double(times_);               // the recording has it overhead after a second and a half
+        if (o.due - lead > t1) return false;
+        Play w;
+        w.hurry = std::max(1.0f, times_ / 3), w.kind = kRush, w.variant = uint8_t(u() * 251), w.x = o.x, w.y = o.y, w.z = o.z, w.gain = gain(-13), w.near = 60, w.after = due(o.due - lead, t0), w.rate = o.rate * (0.95f + 0.1f * u());
+        if (o.due - lead > t0 - 1 && level(w) > 0.001f) strike(w, mix);
+        return true;
+    });
 }
 
 void Director::battle(const Scene& s, Mixer& mix) {
@@ -331,11 +353,12 @@ void Director::battle(const Scene& s, Mixer& mix) {
     const double t0 = s.t0, t1 = s.t1;
     // Faster than real time only some of the shots are played, so that the ear is not buried; the rumble grows instead.
     const float keep = share(double(times_));
+    double late = 0;                                            // how long this beat has been kept waiting
     auto playUntil = [&](double t) {
         for (; p.next < p.plan.size() && p.from + double(p.plan[p.next].at) <= t; ++p.next) {
             const Shot& o = p.plan[p.next];
             const double when = p.from + double(o.at);
-            if (when < t0 - 1 || o.chance >= keep) continue;
+            if (when < t0 - 1 - late || (o.chance >= keep && !o.kill)) continue;
             shoot(s, o, due(when, t0), mix);
             if (small(o.arm)) continue;
             p.flying.push_back({when + double(o.flight), o, false, physics::flightOf(o.arm, std::hypot(o.tx - o.x, o.ty - o.y)).end}), over(s, o, when);
@@ -344,7 +367,12 @@ void Director::battle(const Scene& s, Mixer& mix) {
     // The list may come a frame later than the battle; until then the beat before goes on to its end.
     if (p.until != g.now->seconds()) {
         playUntil(p.until);
-        if (!g.shots || g.until == g.now->seconds()) beat(s, mix);
+        // Forty battles begin a new beat in the same picture. Only so many are looked through at once, the others some pictures
+        // later: this much is a millisecond.
+        const size_t work = g.shots ? g.shots->size() / 8 : g.now->companies.size();
+        const bool full = work_ && work_ + work > 400 && p.waited < 0.15f;
+        if (full) p.waited += dt_;
+        else if (!g.shots || g.until == g.now->seconds()) work_ += work, late = double(p.waited * times_), p.waited = 0, beat(s, mix);
     }
     if (!p.planned && p.until == g.now->seconds()) {            // in earshot? Far fire is only counted
         const sim::Ground& w = g.now->ground;
@@ -367,21 +395,14 @@ void Director::battle(const Scene& s, Mixer& mix) {
             // One that is faster than its own sound is not heard coming at all.
             if (distance(w) < 700 && times_ < 12 && f.shot.arm >= Arm::Gun75 && f.speed < 0.97f * kSpeed && f.due - t0 > lead * 0.8) {
                 w.near = 40, w.after = due(f.due - lead, t0), w.rate = std::clamp(f.speed / 290, 0.8f, 1.25f) * (0.95f + 0.1f * f.shot.chance);
-                mix.play(w);
+                strike(w, mix);
             }
         }
         if (f.due <= t1) { land(s, f.shot, due(f.due, t0), mix), p.flying[i] = p.flying.back(), p.flying.pop_back(); }
         else ++i;
     }
 
-    std::erase_if(p.passing, [&](const Pass& o) {
-        const double lead = 1.5 * double(times_);               // the recording has it overhead after a second and a half
-        if (o.due - lead > t1) return false;
-        Play w;
-        w.hurry = std::max(1.0f, times_ / 3), w.kind = kRush, w.variant = uint8_t(u() * 251), w.x = o.x, w.y = o.y, w.z = o.z, w.gain = gain(-13), w.near = 60, w.after = due(o.due - lead, t0), w.rate = o.rate * (0.95f + 0.1f * u());
-        if (o.due - lead > t0 - 1 && level(w) > 0.001f) mix.play(w);
-        return true;
-    });
+    pass(p.passing, t0, t1, mix);
 
     // The rattle of whole companies, from half a kilometre outwards, and nearer when time runs fast.
     for (size_t i = 0; i < g.now->companies.size() && i < s.troops.size(); ++i) {
@@ -391,9 +412,9 @@ void Director::battle(const Scene& s, Mixer& mix) {
         if (!chance(0.34f * (1 - 0.6f * float(c.suppression) / 1000) * std::min(1.0f, 8 / std::max(rattle_, 1.0f)))) continue;
         Play q = at(g, kCrackle, t.x, t.y, -7);
         float d = distance(q);
-        if (d > 4000) continue;
-        q.gain *= std::max(smooth(500, 1500, d), 0.7f * smooth(6, 40, times_)), q.rate = 0.88f + 0.24f * u(), q.near = 150;
-        if (level(q) > 0.0008f) mix.play(q), rattle_ += 2;
+        if (d > 7000) continue;
+        q.gain *= (1 - smooth(2800, 7000, d)) * std::max(smooth(500, 1500, d), 0.7f * smooth(6, 40, times_)), q.rate = 0.88f + 0.24f * u(), q.near = 150;
+        if (level(q) > 0.0008f) strike(q, mix), rattle_ += 2;
     }
 }
 
@@ -420,7 +441,8 @@ void Director::rumble(const Moment& m) {
         float db = -4 + 7 * std::log10(r.shown / 60) - 13 * (1 - smooth(0, 1.6f, std::log10(std::max(1.0f, times_))));
         // From very high up the fighting is still to be made out below, though nobody could hear it there.
         // But it must stay fainter than from lower down, also when little is fired: then it is the near guns that are missed first.
-        db += 16 * smooth(3.9f, 4.7f, high) - 30 * smooth(5.2f, 6.2f, high);
+        // From a kilometre up it grows by and by, as the single shots are lost: the whole must never get louder on the way out.
+        db += 16 * std::pow(std::clamp((high - 3.0f) / 1.7f, 0.0f, 1.0f), 1.6f) - 30 * smooth(5.2f, 6.2f, high);
         Play p;
         p.kind = kBarrage, p.variant = 0, p.x = r.x, p.y = r.y, p.z = ear_.z, p.near = 700, p.fall = 0.72f, p.rate = 0.94f + 0.03f * float(r.id % 5);
         // The far ones have been counted as if at kApart: the way beyond that must not make them fainter once more.
@@ -452,12 +474,13 @@ void Director::moving(const Scene& s, Mixer& mix) {
             p.variant = uint8_t(uint64_t(t.id) + size_t(slot)), p.rate = rate, p.near = close, p.gain *= heard, p.bus = Bus::Troops;
             want(id + uint64_t(slot), p);
         };
+        if (t.role != Troop::Fighting) { rear(s, t, heard, near, mix); continue; }
         const bool rolling = v > 5;
         auto ruined = [&](float x, float y) { return std::any_of(s.g.now->smokes.begin(), s.g.now->smokes.end(), [&](const Smoke& f) { return f.fixed && std::hypot(float(f.x) - x, float(f.y) - y) < float(f.radius) + 60; }); };
         const float many = 10 * std::log10(std::max(20.0f, float(t.men)) / 150);
         if (t.way == Troop::Rail) {
             say(0, rolling ? kSteam : kSteamIdle, 0, rolling ? -14 : -26, rolling ? std::clamp(v / 420, 0.65f, 1.3f) : 1.0f);
-            if (!s.m.paused && rolling && chance(0.012f)) { Play p = at(s.g, kSteamWhistle, t.x, t.y, -14); p.gain *= heard, p.bus = Bus::Troops, mix.play(p); }
+            if (!s.m.paused && rolling && chance(0.012f)) { Play p = at(s.g, kSteamWhistle, t.x, t.y, -14); p.gain *= heard, p.bus = Bus::Troops, strike(p, mix); }
             continue;
         }
         if (t.light || t.heavy || t.cars) {
@@ -494,18 +517,88 @@ void Director::moving(const Scene& s, Mixer& mix) {
         }
         if (!rolling && sky_.rain > 0.2f && !sky_.snowing() && t.men > 40) say(4, kRainCanvas, 20, -30 + 8 * std::log10(sky_.rain), 1, 25);
         if (!rolling && !t.firing && t.men > 40) say(3, kCamp, 0, -21 + 0.5f * many, 1, 40);
-        if (!s.m.paused && (t.way == Troop::Horse || t.carts) && chance(0.010f)) { Play p = at(s.g, kNeigh, t.x + lx * near, t.y + ly * near, -27); p.rate = 0.88f + 0.25f * u(), p.gain *= heard, p.bus = Bus::Troops; if (level(p) > 0.002f) mix.play(p); }
+        // The kitchen cooks for three meals, and is heard while it does.
+        if (const float hour = float(std::fmod(s.m.minutes, 1440.0)) / 60; !rolling && !t.running && !s.g.fought && t.men > 100 && ((hour > 5.3f && hour < 7.2f) || (hour > 11 && hour < 13.3f) || (hour > 17 && hour < 19.3f))) say(5, kKitchen, -30, -23, own, 25);
+        if (!s.m.paused && (t.way == Troop::Horse || t.carts) && chance(0.010f)) { Play p = at(s.g, kNeigh, t.x + lx * near, t.y + ly * near, -27); p.rate = 0.88f + 0.25f * u(), p.gain *= heard, p.bus = Bus::Troops; if (level(p) > 0.002f) strike(p, mix); }
     }
+}
+
+// The roads behind the front, and those who work there. People are heard softly and seldom: steps, wheels, low talk; nobody's
+// misery is made a sound of.
+void Director::rear(const Scene& s, const Troop& t, float heard, float near, Mixer& mix) {
+    const uint64_t id = kTroopId | (uint64_t(t.id) & 0xffffffffffffull) * 8;
+    const uint32_t lot = mixed(uint64_t(t.id));
+    const float own = 0.95f + 0.1f * float(lot & 255) / 255, many = 10 * std::log10(std::max(6.0f, float(t.men)) / 100), v = t.pace;
+    const bool rolling = v > 5;
+    auto say = [&](int slot, Kind k, float side, float db, float rate, float close = 40, Bus bus = Bus::Troops) {
+        side = t.length > 0 ? std::clamp(near + side, -t.length / 2, t.length / 2) : side;
+        Play p = at(s.g, k, t.x + t.dirX * side, t.y + t.dirY * side, db);
+        p.variant = uint8_t(lot + uint32_t(slot)), p.rate = rate, p.near = close, p.gain *= heard, p.bus = bus;
+        want(id + uint64_t(slot), p);
+    };
+    auto once = [&](Kind k, float db, float every) {
+        if (s.m.paused || !chance(1 / every)) return;
+        Play p = at(s.g, k, t.x + 40 * (u() - 0.5f), t.y + 40 * (u() - 0.5f), db);
+        p.gain *= heard, p.bus = Bus::Troops, p.near = 25, p.rate = 0.95f + 0.1f * u();
+        if (level(p) > 0.001f) strike(p, mix);
+    };
+    const float wheels = -28 + 5 * std::log10(std::max(1.0f, float(t.carts)) / 4), roll = std::clamp(0.8f + v / 500, 0.8f, 1.15f);
+    switch (t.role) {
+    case Troop::People:
+        if (rolling) say(0, kPeople, 0, -22 + many, own);
+        if (rolling && t.carts) say(2, kWagon, -10, wheels - 3, roll);
+        say(4, kMurmur, 5, -29 + many, own, 30, Bus::Voices);
+        if (lot % 3 == 0) once(kCow, -24, 150);
+        break;
+    case Troop::Captives: if (rolling) say(0, kFeet, 0, -20 + many, own); break;
+    case Troop::Wounded: if (rolling) say(0, kFeet, 0, -27 + many, 0.92f * own); break;
+    case Troop::Guards: if (rolling) say(0, kMarch, 0, -44, own); break;
+    case Troop::Medical: case Troop::Supply:
+        if (rolling && t.way == Troop::Truck) say(0, kLorries, 0, t.role == Troop::Medical ? -26.0f : -20.0f, (t.role == Troop::Medical ? 1.10f : 0.97f) * own);
+        else if (rolling) say(2, kWagon, 0, wheels, roll);
+        break;
+    case Troop::Dump: say(0, kCrates, 0, -18, own); break;
+    case Troop::Railhead: say(0, kCrates, 15, -21, own), say(1, kSteamIdle, -40, -26, own, 50), once(kShunt, -8, 45), once(kSteamWhistle, -22, 240); break;
+    case Troop::Staff: once(kTypewriter, -27, 14), once(kTelephone, -27, 170); break;
+    default: break;                                             // ground crews are heard by their aircraft; a hospital is quiet
+    }
+}
+
+// Fires: each by itself close by; further off all those of a square of 250 m together.
+void Director::burning(const std::vector<Fire>& fires, bool houses) {
+    struct Heap { int64_t key; double x, y, weight; };
+    std::vector<Heap> heaps;
+    auto blaze = [&](uint64_t id, double x, double y, float weight, float size) {
+        Play p;                                                 // weight: metres of front burning, about
+        p.kind = houses ? kBlaze : kFire, p.x = float(x), p.y = float(y), p.z = ear_.z * 0.3f, p.variant = uint8_t(id), p.near = houses ? 15 + size / 2 : 12, p.fall = houses ? 1.15f : 1;
+        p.gain = gain(houses ? -13 + 5 * std::log10(std::max(0.5f, weight) / 12) : -30 + 10 * std::log10(std::max(0.05f, weight) / 5)), p.rate = std::clamp(std::pow(std::max(1.0f, weight) / 12, -0.2f), 0.7f, 1.2f);
+        if (!houses) p.rate = 0.95f + 0.1f * float(id >> 8 & 255) / 255;
+        want(kFireId | (houses ? 1ull : 2ull) << 57 | (id & 0xffffffffffffull), p);
+    };
+    for (const Fire& f : fires) {
+        const double d = std::hypot(f.x - double(ear_.x), f.y - double(ear_.y));
+        if (f.strong <= 0.02f || d > 6000) continue;
+        if (d < 300) { blaze(f.id, f.x, f.y, f.size * f.strong, f.size); continue; }
+        const int64_t key = int64_t(std::floor(f.x / 250)) * 100003 + int64_t(std::floor(f.y / 250));
+        auto it = std::find_if(heaps.begin(), heaps.end(), [&](const Heap& h) { return h.key == key; });
+        if (it == heaps.end()) heaps.push_back({key, 0, 0, 0}), it = heaps.end() - 1;
+        const double w = double(f.size * f.strong);
+        it->x += f.x * w, it->y += f.y * w, it->weight += w;
+    }
+    for (const Heap& h : heaps) blaze(uint64_t(h.key) & 0xffffffffffull, h.x / h.weight, h.y / h.weight, float(h.weight), 120);
 }
 
 void Director::fires(const Scene& s) {
     for (const Smoke& f : s.g.now->smokes) {                    // a village: the more of it the deeper the roar
         if (!f.fixed || std::hypot(s.g.x + double(f.x) - double(ear_.x), s.g.y + double(f.y) - double(ear_.y)) > 3000) continue;
+        // Near the camera src/physics burns the houses one by one, and they are heard where they burn.
+        if (std::any_of(s.m.fires.begin(), s.m.fires.end(), [&](const Fire& o) { return std::hypot(o.x - s.g.x - f.x, o.y - s.g.y - f.y) < f.radius + 60; })) continue;
         const float big = std::clamp(float(f.radius) / 60, 0.4f, 6.0f);
         Play p = at(s.g, kBlaze, float(f.x), float(f.y), -21 + 9 * std::log10(big));
         p.near = 0.6f * float(f.radius) + 15, p.rate = std::clamp(std::pow(big, -0.22f), 0.7f, 1.2f), p.variant = uint8_t(f.x);
         want(kFireId | 1ull << 59 | uint64_t(uint32_t(s.g.key) & 0xffffff) << 34 | uint64_t(uint32_t(f.x) & 0x1ffff) << 17 | (uint32_t(f.y) & 0x1ffff), p);
     }
+    if (s.g.fires) { burning(*s.g.fires, false); return; }
     // A tank burns for half an hour or so.
     const auto& h = s.g.now->hulks;
     for (size_t i = h.size() > 200 ? h.size() - 200 : 0; i < h.size(); ++i) {
@@ -539,10 +632,19 @@ void Director::front(const Moment& m, Mixer& mix) {
     for (const Front& f : m.fronts) {
         const double dx = f.x - m.camera.x, dy = f.y - m.camera.y;
         const float d = float(std::hypot(dx, dy) / 1000);
-        if (d < 11 || d > 120) continue;                        // near: heard for itself; far: too far even for howitzers
+        if (d > 120) continue;                                  // too far even for howitzers
         bool heard = false;                                     // its battle is near enough to be on the list
         for (const Ground& g : m.grounds) if (g.fought && g.now) { const double w = g.now->ground.w * g.now->ground.cell, h = g.now->ground.h * g.now->ground.cell; heard |= f.x > g.x - 6000 && f.y > g.y - 6000 && f.x < g.x + w + 6000 && f.y < g.y + h + 6000; }
         if (heard) continue;
+        if (d < 11) {                                           // fought by the hour: nobody knows who fires where, but one hears it
+            if (!chance(std::min(1.0f, f.weight) * (0.3f + 0.7f * day_) * std::min(3.0f, std::pow(times_, 0.25f)) / 5)) continue;
+            Play p;
+            const float which = u();
+            p.kind = d < 4.5f && which < 0.3f ? kCrackle : which < 0.55f ? kGun75Far : which < 0.75f ? kGun105Far : kBurstFar, p.variant = uint8_t(u() * 251);
+            p.x = float(f.x + 5000 * double(u() - 0.5f)), p.y = float(f.y + 5000 * double(u() - 0.5f)), p.z = float(m.camera.ground), p.near = 2500, p.fall = 0.85f, p.gain = gain(p.kind == kCrackle ? -4.0f : 1.0f), p.rate = 0.9f + 0.2f * u(), p.hurry = std::max(1.0f, times_ / 3);
+            if (level(p) > 0.0008f) strike(p, mix);
+            continue;
+        }
         Side& s = sides[int(std::floor((std::atan2(dy, dx) / 6.283185307 + 1.0625) * 8)) % 8];
         const float l = f.weight * std::pow(15 / std::max(d, 12.0f), 1.7f);
         s.x += dx * double(l), s.y += dy * double(l), s.d += d * l, s.loud += l;
@@ -556,7 +658,7 @@ void Director::front(const Moment& m, Mixer& mix) {
         p.kind = kThunder, p.variant = uint8_t(u() * 251), p.placed = false, p.rate = 0.85f + 0.3f * u();
         p.x = std::clamp((dx * std::cos(ear_.yaw) - dy * std::sin(ear_.yaw)) / l * 0.8f + 0.2f * (u() - 0.5f), -1.0f, 1.0f);
         p.gain = gain(-21 - 17 * std::log10(std::max(d, 12.0f) / 15) + 5 * std::log10(std::max(1.0f, weight)) - 7 * u()) * high;
-        if (p.gain > 0.001f) mix.play(p);
+        if (p.gain > 0.001f) strike(p, mix);
     }
 }
 
@@ -595,7 +697,7 @@ void Director::call(Kind k, float db, float rate, Mixer& mix) {
     Play p;
     float away = u();
     p.kind = k, p.variant = uint8_t(u() * 251), p.bus = Bus::Ambience, p.placed = false, p.x = 2 * u() - 1, p.gain = gain(db + kLand - 16 * away), p.rate = 0.94f + 0.12f * u();
-    mix.play(p);
+    strike(p, mix);
 }
 void Director::ambience(const Moment& m, Mixer& mix) {
     const float dist = float(m.camera.dist), low = 1 / (1 + std::pow(dist / 1500, 1.5f)), day = day_, high = smooth(3.4f, 4.7f, std::log10(dist));
@@ -614,8 +716,9 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     ambient(2, kWindHigh, -45 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
     ambient(3, kGrasshoppers, -50, low * low * bugs * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
     ambient(4, kCrickets, -45, low * low * bugs * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);
-    ambient(5, kSea, -36, std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));
+    ambient(5, kSea, -43 + 7 * smooth(0, 0.25f, 1 - g.sea), std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));      // surf where there is a shore, a swell where there is none
     ambient(6, kWater, -47, low * low * std::min(1.0f, 3 * g.water) * (sky_.ice > 3 ? 0.0f : 1.0f));
+    if (!m.siege) ambient(10, kCity, -39, std::sqrt(low) * m.town * (0.12f + 0.88f * smooth(4.8f, 7, hour) * (1 - smooth(20, 23, hour))));
     if (rain > 0.05f) {
         const float wet = 9 * std::log10(std::min(rain, 12.0f));
         ambient(7, kRainGrass, -38 + wet, low * std::min(1.0f, g.field + g.sea + g.water)), ambient(8, kRainLeaves, -36 + wet, low * g.wood), ambient(9, kRainRoof, -36 + wet, low * std::min(1.0f, 2 * g.village));
@@ -628,14 +731,16 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     call(kRobin, -30 + k, awake * dawn * (0.06f * g.wood + 0.03f * g.village), mix), call(kTit, -31 + k, awake * dawn * (0.05f * g.wood + 0.02f * g.village), mix);
     call(kLark, -34 + k, awake * g.field * (0.012f + 0.05f * spring) * dawn * (1 - white), mix), call(kCrow, -30 + k, awake * (0.022f * g.field + 0.012f * g.wood), mix);
     call(kPigeon, -32 + k, awake * dawn * (0.018f * g.wood + 0.01f * g.village), mix), call(kOwl, -31 + k, (1 - awake) * 0.03f * (g.wood + 0.2f * g.village), mix);
+    call(kGull, -33 + k, awake * std::min(1.0f, 3 * g.sea) * std::min(1.0f, 4 * (1 - g.sea)) * 0.09f, mix);        // where there is land as well
+    if (!m.siege) call(kTram, -35 + k, m.town * smooth(5, 6, hour) * (1 - smooth(22.5f, 23.5f, hour)) * 0.035f, mix);
     call(kDog, -33 + k, std::min(1.0f, 3 * g.village) * 0.03f, mix), call(kHen, -34 + k, awake * std::min(1.0f, 3 * g.village) * 0.05f, mix);
     call(kRooster, -31 + k, std::min(1.0f, 3 * g.village) * (0.006f + 0.07f * smooth(3.8f, 4.5f, hour) * (1 - smooth(6.5f, 8, hour))), mix);
     // The Angelus at six, noon and six, if anybody is left to ring it.
-    if (g.village > 0.08f && minutes_ >= 0 && m.minutes > minutes_ && fear_ < 0.05f)
+    if (g.village > 0.08f && !m.siege && minutes_ >= 0 && m.minutes > minutes_ && fear_ < 0.05f)
         for (double at : {360.0, 720.0, 1080.0}) if (std::fmod(minutes_, 1440.0) < at && std::fmod(m.minutes, 1440.0) >= at) {
             Play p;
             p.kind = kBell, p.bus = Bus::Ambience, p.placed = false, p.x = 0.6f * u() - 0.3f, p.gain = gain(-32 + kLand + k);
-            mix.play(p);
+            strike(p, mix);
         }
 }
 }  // namespace sound

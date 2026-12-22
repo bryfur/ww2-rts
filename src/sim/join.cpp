@@ -53,6 +53,7 @@ bool Battle::move(Ground to, int32_t dx, int32_t dy) {
     bursts.clear();
     for (Event& e : events) if (e.x || e.y) e.x += dx, e.y += dy;
     for (Volley& v : volleys) if (v.spread) v.x += dx, v.y += dy;
+    for (Outside& g : outside) { g.x += dx, g.y += dy; if (g.aimX || g.aimY) g.aimX += dx, g.aimY += dy; }
     way(rail);
     changed();
     return true;
@@ -90,6 +91,7 @@ bool Battle::absorb(Battle&& o) {
     for (Volley& v : o.volleys) on(v.shooter, nc), on(v.target, nc), volleys.push_back(v);
     for (Hit& t : o.landing) t.shooter += nc, t.target += nc, landing.push_back(t);
     fires.insert(fires.end(), o.fires.begin(), o.fires.end());
+    outside.insert(outside.end(), o.outside.begin(), o.outside.end());
     strikes.insert(strikes.end(), o.strikes.begin(), o.strikes.end());
     bombed.insert(bombed.end(), o.bombed.begin(), o.bombed.end());
     smokes.insert(smokes.end(), o.smokes.begin(), o.smokes.end());

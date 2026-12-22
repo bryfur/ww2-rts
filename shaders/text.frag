@@ -59,7 +59,8 @@ void main() {
     if (vKind == 2u) d = 0.5 + (0.36 - length(vUv - 0.5)) ;
     else d = texture(sampler2D(atlas, SMOOTH), vUv).r;
     float ink = smoothstep(0.5 - vSoft * 0.6, 0.5 + vSoft * 0.6, d) * vColour.a;
-    float halo = smoothstep(0.5 - vSoft * 3.2, 0.5 - vSoft * 0.8, d) * vHalo.a;
+    float rim = max(0.5 - vSoft * 3.2, 0.03);                    // small letters: the field ends before the halo would, and a box would show
+    float halo = smoothstep(rim, max(0.5 - vSoft * 0.8, rim + 0.1), d) * vHalo.a;
     float a = ink + halo * (1.0 - ink);
     outColour = vec4(vColour.rgb * ink + vHalo.rgb * halo * (1.0 - ink), a);
 }

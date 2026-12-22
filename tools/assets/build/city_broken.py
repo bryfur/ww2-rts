@@ -1,10 +1,10 @@
-# The blocks of city.py after shells, bombs and fire: Lot_Polish_Ruin_1 has the number, ground and place of Lot_Polish_1, and so on. Holed: a shell through the front and its roof; Half: a bomb has taken the end towards +x, floors
+# The blocks of city.py and the works of mill.py after shells, bombs and fire: Lot_Polish_Ruin_1 has the number, ground and place of Lot_Polish_1, and so on. Holed: a shell through the front and its roof; Half: a bomb has taken the end towards +x, floors
 # hang in the air, rubble lies in the street; Burning: the roof has burnt off, rafters and floors char, soot over the windows; Ruin: burnt out, the street front stands with the sky in its windows, what was behind it has fallen in.
 # Sources: photographs of Warsaw after 25 September 1939 in general. Heights and shapes of what is left are ours. The rules of broken.py hold: the game draws both sides of a face.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from broken import *
-import kit, city
-BR = ('brick', (.72, .68, .64))
+import kit, city, mill
+BR = ('brick', (.55, .50, .47))
 class Blind:                                                            # windows without glass or frames: black holes
     def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: old(m, o, al, up, w, h, 'dark', .5)
     def __exit__(s, *a): kit.Mesh.cell = s.old
@@ -17,7 +17,7 @@ def pile(m, l, x0, x1, y0, y1, h, seed, n=60):                          # a hill
     R = lambda k, z, q: [(cx + a * k * math.cos(6.2832 * i / N) * q[i], cy + b * k * math.sin(6.2832 * i / N) * q[i], z * (.8 + .4 * q[-1 - i])) for i in range(N)]
     q = [[r.uniform(.82, 1.12) for _ in range(N)] for _ in range(3)]; A, B = R(1.15, .0, q[0]), R(.62, h * .62, q[1]); T = (cx + a * r.uniform(-.2, .2), cy + b * r.uniform(-.2, .2), h)
     A = [(x, y, -.05) for x, y, _ in A]
-    for i in range(N): j = (i + 1) % N; m.poly([A[i], A[j], B[j], B[i]], 'plaster' if i % 3 else 'brick', (.42, .36, .31) if i % 3 else (.52, .48, .45), plain=l > 2); m.poly([B[i], B[j], T], 'plaster' if i % 2 else 'brick', (.50, .44, .38) if i % 2 else (.58, .54, .51), plain=l > 2)
+    for i in range(N): j = (i + 1) % N; m.poly([A[i], A[j], B[j], B[i]], 'rubble', dim((.60, .51, .44), r.uniform(.84, 1.04)), plain=l > 2); m.poly([B[i], B[j], T], 'rubble', dim((.68, .59, .52), r.uniform(.88, 1.06)), plain=l > 2)
     if l > 1: return
     for i in range(n // (1, 3)[l]):
         x, y = cx + a * r.uniform(-1.1, 1.1), cy + b * r.uniform(-1.1, 1.1); e = max(0, 1 - max(abs(x - cx) / a, abs(y - cy) / b)); z = h * min(1, e * 1.6) * .8
@@ -44,10 +44,10 @@ def ruin(f, l, seed):
         z = 1e9
         for i, (x0, x1, y0, y1, h, _) in enumerate(B):
             if x0 - .5 < p[0] < x1 + .5 and y0 - .5 < p[1] < y1 + .5: z = min(z, h * (tops[i](p[0], p[1]) - (.12 if i == 0 else 0)))
-        return p[2] - (z if z < 1e9 else 1.0)
+        return p[2] - z if z < 1e9 else -9.0                         # what stands beside the houses stays: chimneys of works, walls of yards
     m.tri = [t for t in m.tri if not (abs(unit(cross(sub(t[1][0], t[0][0]), sub(t[2][0], t[0][0])))[2]) > .25 and max(v[0][2] for v in t) > 2.5)]      # floors, roofs, balconies are gone
-    cut(m, out, (1.3, 2.4, 5.0)[l], 1.4, .35)
-    m.tri = [tuple((p, no, uv, (*(c * (1.0 - .42 * min(1, max(0, p[2]) / H)) * .82 for c in q[:3]), q[3])) for p, no, uv, q in t) for t in m.tri]          # soot
+    cut(m, out, (1.3, 2.4, 5.0)[l], 1.4, .35); m.tri = [t for t in m.tri if max(math.dist(t[i][0], t[(i + 1) % 3][0]) for i in range(3)) > 2.8 or max(out(v[0]) for v in t) < -.05]       # no windows without a wall
+    m.tri = [tuple((p, no, uv, (*(c * (1.0 - .42 * min(1, max(0, p[2]) / H)) * .74 for c in q[:3]), q[3])) for p, no, uv, q in t) for t in m.tri]          # soot
     for x in (X0 + 5.2, X1 - 5.0):                                      # walls across
         h = H * r.uniform(.45, .85); m.poly([(x, Y0, 0), (x, Y1, 0), (x, Y1, h * .8), (x, (Y0 + Y1) / 2, h), (x, Y0, h * .9)], *BR)
     for i, (x0, x1, y0, y1, h, _) in enumerate(B): pile(m, l, x0 + .8, x1 - .8, y0 + .8, y1 - .8, h * (.30 if i == 0 else .24), seed + 7 + i, 50 if i == 0 else 22)
@@ -90,7 +90,7 @@ def burning(f, l, seed):
 STATES = {'Holed': holed, 'Half': half, 'Burning': burning, 'Ruin': ruin}
 def build(only=None):
     out = {}
-    for name, f in city.MODELS.items():
+    for name, f in (city.MODELS | mill.MODELS).items():
         if not hasattr(f, 'bodies'): continue
         kind, stem, n = name.split('_')
         for i, (state, g) in enumerate(STATES.items()):

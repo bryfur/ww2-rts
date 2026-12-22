@@ -31,6 +31,7 @@ struct Item {
     uint16_t look = 0;                                          // looks.hpp: its model from Blender, if that has a name of its own; `model` stands in for it and says how it behaves
     uint16_t walks = 0, waits = 0, hides = 0;                   // packed.hpp: movements of his own on the way, at a halt, and under aircraft; 0: those of a soldier
     float faces = 0;                                            // at a place of work: where he looks, from the direction of all of them to the left
+    int8_t ride = -1;                                           // in a lorry, on a tractor: his number there, the driver is 0. He is seen if its model has so many seats, else he is inside
     int8_t place = -1;                                          // the how manieth seat of its host, if the host's model says where these are
     uint8_t seat = kClips;                                      // how he sits in a column, if he rides; else kClips
     Spot at[kForms] = {};                                       // from the company or the host; in a column x runs along the way

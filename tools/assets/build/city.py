@@ -26,7 +26,7 @@ def wing(l, length, wide, n, st, wall, roof=(FE, .95), seed=1):         # its ro
     return m
 def paving(m, l, x0, y0, x1, y1, seed=1):
     if l > 2: return
-    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'dirt', .82 if seed % 2 else 1.05)
+    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'rubble', (.60, .575, .54) if seed % 2 else (.72, .68, .62))
     if l: return
     r = random.Random(seed); X, Y = lambda: r.uniform(x0 + 1.2, x1 - 1.2), lambda: r.uniform(y0 + 1.2, y1 - 1.2)
     x, y = X(), Y(); m.box(x - 1.1, y - .7, 0, x + 1.1, y + .7, 1.3, 'boards', .5)                       # the ash bin
@@ -171,6 +171,18 @@ MODELS |= {
  'Tenement_Hanse_3': old_(g_(5.4, 15.4, o4, P_(.88, .90, .86), 0), g_(5.0, 12.4, o3, ('brick', 1.0), 5), g_(5.4, 12.6, o3, P_(1.0, .92, .84))),
  'Tenement_Hanse_4': old_(g_(5.0, 9.4, 'D P/T T/w w', P_(1.02, .98, .88), 0), g_(5.6, 12.6, 'P D/T T/T T/w w', P_(.86, .62, .52), 6), g_(5.2, 9.6, 'P D/T T/w w', P_(.96, .86, .62), 0)),
 }
+def cornerold(w, H, front, side, wall, H2, front2, wall2, steps=0, pitch=50):
+    """A corner of an old town: a deep house with its gable towards -y and its long side towards -x, a narrower one beside it."""
+    q = dict(page=1, size=(W, w, H), pitch=pitch, over=(.12, .05), wall=(*wall, 0 if wall[0] == 'brick' else 1), roof=(PN, .95), left=front, right='w w' + '/w w' * front.count('/'), back=side, storey=3.05, sill=.9, plinth=('ashlar', .3), chimneys=((1.5, .1, .7), (-4.5, -.1, .7)), extra=((('firewall', .3, wall[0], wall[1], 'l', steps),) if steps else ()))
+    def f(l):
+        m = Mesh(1); m.coarse = l > 1
+        with Bare(): m.put(dwelling(l, **q), math.pi / 2, (-W / 2 + w / 2, 0, 0)); a = west.s(W - w, H2, front2, wall=wall2, roof=(PN, .92), pitch=38, st=3.0); m.put(west.side(W - w, 11.6, H2, **a[3])(l)[0], 0, (w / 2, -W / 2 + 5.8, 0))
+        m.shadow(rays=(22, 14, 8, 6)[l], reach=4.0); return m
+    f.bodies = [(-W / 2, -W / 2 + w, -W / 2, W / 2, H, 4), (-W / 2 + w, W / 2, -W / 2, -W / 2 + 11.6, H2, 4)]; return f
+MODELS |= {'Corner_Old_1': cornerold(8.0, 12.6, 'P D P/T T T/T T T/w w w', 'P T P T P/T T T T T/T T T T T/w w w w w', P_(1.0, .86, .62), 12.4, 'D P/T T/T T/w w', P_(.90, .74, .64)),
+           'Corner_Old_2': cornerold(7.4, 9.6, 'P D/T T/w w', 'T T D T T/T T T T T/w w w w w', P_(.90, .92, .86), 12.6, 'P D P/T T T/T T T/w w w', P_(1.03, .93, .74)),
+           'Corner_Hanse_1': cornerold(7.8, 12.4, 'P D P/T T T/T T T/w w w', 'T T D T T/T T T T T/T T T T T/w w w w w', ('brick', .95), 12.4, 'D P/T T/T T/w w', P_(1.02, .95, .80), 7, 54),
+           'Corner_Hanse_2': cornerold(8.0, 9.6, 'P D P/T T T/w w w', 'P T D T P/T T T T T/w w w w w', P_(.98, .84, .66), 12.4, 'P D/T T/T T/w w', ('brick', .88), 6, 56)}
 for _n, _h in (('Old_1', 13), ('Old_2', 14), ('Old_3', 13), ('Old_4', 12.4), ('Old_5', 11), ('Hanse_1', 12.4), ('Hanse_2', 12.5), ('Hanse_3', 13), ('Hanse_4', 11)): MODELS['Tenement_' + _n].bodies = [(-7.9, 7.9, -5.8, 5.8, _h, 4)]
 def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=1, kind='house' if n.startswith('Villa') else 'big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('city', build().values(), 'house')

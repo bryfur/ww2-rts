@@ -1,0 +1,42 @@
+# Governments on the desk, for ww2 --front --play with WW2_SAVES naming an empty folder: the crisis over Danzig as a sheet; called off, it ends and says so.
+wait 1
+click @menu:New_war
+wait 3
+expect paper: Danzig
+click @decide:no
+wait 0.5
+click @papers
+meet @crisis:force
+shot crisis1
+click @crisis:later
+expect crisis: later
+# Marching is asked twice; once is no war.
+click @crisis:force
+wait 0.3
+shot crisis2
+refuse crisis: force
+click @read:away
+no @crisis:force
+key Home
+wait 3
+key 4
+key space
+until 200:00
+expect crisis danzig: The claim rests
+no @papers
+# And as history went: who declares war on whom, and why, stands under the clock.
+key Escape
+wait 0.3
+click @menu:Begin_anew
+click @menu:New_war
+wait 3
+click @decide:yes
+key Home
+wait 3
+key 4
+clear
+key space
+until 100:00
+expect war held: France declares war on Germany
+meet @wire
+shot crisis3

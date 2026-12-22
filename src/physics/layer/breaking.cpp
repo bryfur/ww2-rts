@@ -353,6 +353,7 @@ private:
             return l;
         }
         l.holed = any(stem + "_Holed"), l.half = any(stem + "_Half"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
+        if (map::kindOf(b.thing) == map::Stook) l.flat = any("Stook_Crushed");
         if (l.ruin < 0) l.ruin = any(std::string(info.name) + "_Polish_Ruin");
         if (l.ruin < 0) {                                       // nobody has made one yet: another's, as long as this house was. Of timber on the farms, of brick in towns
             const auto k = map::kindOf(b.thing);

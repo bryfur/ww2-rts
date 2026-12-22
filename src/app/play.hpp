@@ -19,7 +19,7 @@ public:
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
     std::function<void(double dist)> zoom;                      // glide
-    std::function<void(const std::string& name, int pictures, int every)> film;
+    std::function<void(const std::string&, int, int, double, double)> film;
 
     // True if every expectation was met.
     bool play(const std::string& file, Game& g) {
@@ -65,6 +65,11 @@ public:
                     }
                     run(1 / 60.0);
                 }
+            } else if (what == "through") {                     // the same, but where the war stops for some news it is let go on, and at the end it stands still
+                int h = 0, m = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
+                if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
@@ -74,6 +79,21 @@ public:
                 run(0.2);
                 const bool there = std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); });
                 printf("%s %s\n", there ? "THERE  " : "ok      no", a[0].c_str()), good_ &= !there;
+            } else if (what == "still") {                       // nothing that has a name moves by itself: with the clock and the camera at rest
+                std::vector<std::pair<std::string, std::pair<float, float>>> was;
+                std::string worst;
+                float most = 0;
+                for (int i = 0; i < 40; ++i) {
+                    if (i) for (auto& o : was) {
+                        float near = 1e9f;                      // several may bear one name
+                        for (auto& t : g.targets) if (t.name == o.first) near = std::min(near, std::hypot(t.x - o.second.first, t.y - o.second.second));
+                        if (near < 1e9f && near > most) most = near, worst = o.first;
+                    }
+                    was.clear();
+                    for (auto& t : g.targets) if (t.name != "clock:now") was.push_back({t.name, {t.x, t.y}});
+                    run(i % 2 ? 0.5 : 1 / 60.0);                // slow pictures and fast ones
+                }
+                printf("%s still: %s by %.2f\n", most < 0.6f ? "ok     " : "MOVES  ", worst.c_str(), most), good_ &= most < 0.6f;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {
@@ -101,18 +121,33 @@ public:
                     continue;
                 }
                 const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
-                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
+                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
+                    int stand = 0, company = -1;                // whose place it is
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
                     if (who != "train") { for (auto& t : g.stands) if (!t.fought) for (size_t k = 0; k < t.now->companies.size(); ++k) {
                         const auto& c = t.now->companies[k];
                         const auto branch = sim::types[c.type].branch;
                         if (life && (c.gone() || k >= t.outfits.size() || t.outfits[k] < 0 || g.outfits[size_t(t.outfits[k])].service != who)) continue;
+                        if (who == "trench") {                  // whoever has dug for days, wherever that is within the view
+                            const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                            if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
+                            continue;
+                        }
+                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun or vehicle, or called so, by a part of the name in the lists: battery:150_mm, battery:motorcycle_company
+                            const bool own = k < t.outfits.size() && t.outfits[k] >= 0 && size_t(t.outfits[k]) < g.outfits.size();
+                            bool has = own && (g.outfits[size_t(t.outfits[k])].weapons + "\n" + g.outfits[size_t(t.outfits[k])].vehicles + "\n" + g.outfits[size_t(t.outfits[k])].name).find(who.substr(8)) != std::string::npos;
+                            has |= !own && std::string(sim::types[c.type].name).find(who.substr(8)) != std::string::npos;
+                            for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
+                            const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                            if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
+                            continue;
+                        }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
                         if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
                         const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
-                        if (d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name;
+                        if (d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {
                         double left = t.before + (t.now - t.before) * double(t.between) - 100;
                         const auto& l = *t.line;
@@ -123,6 +158,11 @@ public:
                     }
                     if (best > 1e17) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                     printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
+                    // From near by they keep to the road, which may be 300 m from where the war has them.
+                    for (int twice = 0; twice < 2 && company >= 0; ++twice) {
+                        run(0.3);
+                        for (auto& h : g.heard) if (h.key == stand && size_t(company) < h.troops.size() && h.troops[size_t(company)].id >= 0) look(h.x + double(h.troops[size_t(company)].x) + opt(4), h.y + double(h.troops[size_t(company)].y) + opt(5), opt(1), opt(2), opt(3));
+                    }
                     continue;
                 }
                 if (who == "kill") {                            // where the next vehicle is about to be hit; an hour of the game at most
@@ -224,7 +264,7 @@ public:
                 printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
                 if (wrong || !there || (!a.empty() && a[0] == "none" && shown)) good_ = false;       // none: while there is no war
             } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
-            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
+            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()), a.size() > 3 ? std::atof(a[3].c_str()) : 0, a.size() > 4 ? std::atof(a[4].c_str()) : 0);      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double" || what == "try") {               // try: a click, if the interface shows it
                 if (what == "try" && std::none_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); })) continue;

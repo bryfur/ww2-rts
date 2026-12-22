@@ -297,6 +297,13 @@ cart of a family	*	PeasantCart.2 PeasantCart
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
 37 mm anti-aircraft	Germany	Flak37
+# A gun's team: the pairs in front pull by long traces past those behind; the drivers ride the near, or left, horses. Without these models all are HorseDraught.
+near horse in front	*	HorseLeadNear
+horse in front	*	HorseLead
+near horse at the pole	*	HorseDraughtNear
+# Dress: soldiers of an army, a trade or a year for which src/units/cast.cpp, dressUp(), has no figure of its own.
+# The old German helmet: the new one was accepted on 25 June 1935 and more than a million were made in two years (Wikipedia, "Stahlhelm"); collectors see the old one
+# in many pictures of 1939 and 1940 (germanhelmetvault.com/heer). No order to hand it in was found: the dates and the shares (all, one in three, one in thirteen) are ours.
 wounded man	Germany	GermanWounded
 driver in uniform	Germany	GermanDriver
 bare engineer	Germany	GermanEngineerBare
@@ -334,7 +341,8 @@ winter rifleman	Austria	AustrianWinter
 winter rifleman	Czechoslovakia	CzechWinter
 rifleman	Germany	GermanEarlyRifle		1937-07-01
 rifleman	Germany	GermanEarlyRifle GermanRifle GermanRifle	1937-07-01	1938-10-01
-rifleman	Germany	GermanRifle	1938-10-01	
+rifleman	Germany	GermanRifle GermanRifle GermanRifle GermanEarlyRifle.2	1938-10-01	1941-01-01
+rifleman	Germany	GermanRifle	1941-01-01	
 rifleman	Austria	AustrianRifle
 rifleman	Czechoslovakia	CzechRifle
 rifleman	France	FrenchRifle
@@ -343,7 +351,8 @@ rifleman	Slovakia	SlovakRifle
 rifleman	Spain	NationalRifle
 light gunner	Germany	GermanEarlyLmg		1937-07-01
 light gunner	Germany	GermanEarlyLmg GermanLmg GermanLmg	1937-07-01	1938-10-01
-light gunner	Germany	GermanLmg	1938-10-01	
+light gunner	Germany	GermanLmg GermanLmg GermanLmg GermanEarlyLmg	1938-10-01	1941-01-01
+light gunner	Germany	GermanLmg	1941-01-01	
 light gunner	Austria	AustrianLmg
 light gunner	Czechoslovakia	CzechLmg
 light gunner	France	FrenchLmg
@@ -352,7 +361,8 @@ light gunner	Slovakia	SlovakLmg
 light gunner	Spain	NationalLmg
 unarmed soldier	Germany	GermanEarlyBare		1937-07-01
 unarmed soldier	Germany	GermanEarlyBare GermanBare GermanBare	1937-07-01	1938-10-01
-unarmed soldier	Germany	GermanBare	1938-10-01	
+unarmed soldier	Germany	GermanBare GermanBare GermanBare GermanEarlyBare	1938-10-01	1941-01-01
+unarmed soldier	Germany	GermanBare	1941-01-01	
 unarmed soldier	Austria	AustrianBare
 unarmed soldier	Czechoslovakia	CzechBare
 unarmed soldier	France	FrenchBare

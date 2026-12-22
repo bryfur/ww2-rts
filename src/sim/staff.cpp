@@ -40,7 +40,13 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
     std::vector<Spot> out;
     int plain = -1;                                             // an unidentified enemy is taken for his ordinary infantry
     for (const Guess& g : h.guesses) if (plain < 0 || !g.dropped) plain = plain < 0 ? g.type : plain;
-    if (plain < 0) plain = typeByName(h.side == Side::Germany ? "uhlan squadron" : "motorised rifle company");
+    // Of which country he is one knows from those already recognised.
+    const char* nation = h.side == Side::Germany ? "Poland" : "Germany";
+    uint32_t who = UINT32_MAX;
+    for (int j : work_.known) if (const Company& c = companies[size_t(j)]; c.side != h.side && c.knownTick >= 0 && c.knownAs >= 0 && c.id < who) who = c.id, nation = types[c.knownAs].nation;
+    if (who == UINT32_MAX && plain >= 0) nation = types[plain].nation;
+    auto usual = [&](Usual what, const char* other) { const int t = usualType(nation, what); return t >= 0 ? t : typeByName(other); };
+    if (plain < 0) plain = usual(Usual::Rifle, h.side == Side::Germany ? "uhlan squadron" : "motorised rifle company");
     for (int j : work_.known) {
         const Company& c = companies[size_t(j)];
         if (c.side == h.side || c.knownTick < 0) continue;
@@ -61,7 +67,7 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
         ex /= others, ey /= others;
         const float dx = ex - float(h.goalX), dy = ey - float(h.goalY), l = std::hypot(dx, dy) + 1, deep = h.mission == Mission::Hold ? 4000.0f : 1500.0f;
         const float side = h.mission == Mission::Hold ? 1.0f : -1.0f;       // away from the goal if he is the one coming
-        const int battery = typeByName(h.side == Side::Germany ? "horse artillery battery" : "105 mm battery");
+        const int battery = usual(Usual::Gun, h.side == Side::Germany ? "horse artillery battery" : "105 mm battery");
         for (int k = 0; k < int(others / 4 - guns + 0.5f); ++k) out.push_back({ex + side * dx / l * deep - dy / l * float(k * 400), ey + side * dy / l * deep + dx / l * float(k * 400), worthOf(battery, 1, 900), battery, 300, false});
         if (h.mission == Mission::Hold) for (int k = 0; k < int(others / 3); ++k) out.push_back({ex + dx / l * 1200 - dy / l * float(k * 350 - 500), ey + dy / l * 1200 + dx / l * float(k * 350 - 500), worthOf(plain, 1, 1000), plain, 0, false});
     }

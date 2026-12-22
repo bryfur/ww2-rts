@@ -243,7 +243,7 @@ void Battle::command() {
 // Batteries share the places out among themselves.
 const Battle::Fire* Battle::planned(const Company& a) const {
     const float range = float(weapons[types[a.type].group[0].weapon].range);
-    auto reach = [&](const Fire& f) { float dx = float(f.x - a.x / 10), dy = float(f.y - a.y / 10); return f.side == a.side && dx * dx + dy * dy < range * range; };
+    auto reach = [&](const Fire& f) { float dx = float(f.x - a.x / 10), dy = float(f.y - a.y / 10); return f.side == a.side && dx * dx + dy * dy < range * range && (!f.smoke || weapons[types[a.type].group[0].weapon].smoke); };
     for (int told = 1; told >= 0; --told) {
         const size_t from = told ? size_t(asked_) : 0, to = told ? wanted_.size() : size_t(asked_);
         uint32_t n = 0;

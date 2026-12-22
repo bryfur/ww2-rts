@@ -250,11 +250,11 @@ void Battle::aim(int i, float share, int only) {
                 if (m.d > float(wp.range)) continue;
                 if (m.hard && wp.pierce100 < 9 && !wp.indirect) continue;
                 // Hidden anti-tank guns wait until they cannot miss.
-                if (m.hard && ty.branch == Branch::AntiTank && m.d > 750 && a.dug > 300 && !a.fired) continue;
+                if (m.hard && (ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir) && m.d > 750 && a.dug > 300 && !a.fired) continue;
                 if (!m.asked) m.asked = true, m.sight = sight(i, m.j), m.indirect = m.sight <= 0;
                 float s = m.sight;
                 if (m.indirect) {
-                    if (!wp.indirect || t.seen < 600 || m.d < 700) continue;
+                    if (!wp.indirect || t.seen < 600 || m.d < float(wp.least)) continue;
                     // Not onto our own.
                     if (nearby(t.x, t.y, 2200, 2200, [&](int, const Quick& f) { return f.side == uint8_t(a.side) && !(f.flags & fGone); })) continue;
                     s = companies[size_t(m.j)].moving ? 0.25f : 0.6f;

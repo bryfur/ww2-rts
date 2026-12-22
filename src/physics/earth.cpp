@@ -19,7 +19,7 @@ float square_(float v) { return v * v; }
 
 void Earth::init(int side) {
     side_ = side, placed_ = false;
-    for (int l = 0; l < kLevels; ++l) height_[l].assign(size_t(side) * size_t(side), 32768), skin_[l].assign(size_t(side) * size_t(side), 0), holds_[l].assign(size_t(side / kBlock) * size_t(side / kBlock), -1), good_[l] = 0;
+    for (int l = 0; l < kLevels; ++l) height_[l].assign(size_t(side) * size_t(side), 32768), skin_[l].assign(size_t(side) * size_t(side), 0), holds_[l].assign(size_t(side / kBlock) * size_t(side / kBlock), -1), blank_[l].assign(holds_[l].size(), 0), good_[l] = 0;
 }
 
 void Earth::mark(const Dig& d, int by) {
@@ -134,7 +134,7 @@ bool Earth::work(double budget, int most) {
             const int64_t want = j << 32 | i;
             if (h == want) continue;
             if (late()) { if ((h & ~kOld) != want) sound = std::min(sound, r); all = false; continue; }
-            fill(l, int(i), int(j)), h = want, --most;
+            most -= fill(l, int(i), int(j)), h = want;
         }
         good_[l] = std::max(0.0f, float(sound) * kBlock * kCell[l] - 2 * kCell[l]);
     }
@@ -142,7 +142,7 @@ bool Earth::work(double budget, int most) {
 }
 
 // Where several overlap the deepest counts, and the highest rim: so it does not matter which was first.
-void Earth::fill(int l, int bi, int bj) {
+bool Earth::fill(int l, int bi, int bj) {
     const float cell = kCell[l];
     const double x0 = double(int64_t(bi) * kBlock) * double(cell) - kShift, y0 = double(int64_t(bj) * kBlock) * double(cell) - kShift, size = double(cell) * kBlock;
     static thread_local std::vector<const Dig*> near;
@@ -157,6 +157,9 @@ void Earth::fill(int l, int bi, int bj) {
         if (d.x + a > x0 && d.x - a < x0 + size && d.y + b > y0 && d.y - b < y0 + size) near.push_back(&d);
     }
     const int n = side_, px = int((int64_t(bi) * kBlock) % n), py = int((int64_t(bj) * kBlock) % n);
+    uint8_t& blank = blank_[l][size_t(py / kBlock) * size_t(n / kBlock) + size_t(px / kBlock)];
+    if (near.empty() && blank) return false;
+    blank = near.empty();
     static thread_local float low[kBlock * kBlock], high[kBlock * kBlock], bare[kBlock * kBlock], soot[kBlock * kBlock], rag[kBlock * kBlock];
     std::fill_n(low, kBlock * kBlock, 0.0f), std::fill_n(high, kBlock * kBlock, 0.0f), std::fill_n(bare, kBlock * kBlock, 0.0f), std::fill_n(soot, kBlock * kBlock, 0.0f);
     if (!near.empty() && l < 2) {                               // ragged edges: smooth noise with knots every metre and a half
@@ -201,6 +204,7 @@ void Earth::fill(int l, int bi, int bj) {
         skin_[l][to] = uint32_t(bare[at] * 255 + 0.5f) | uint32_t(soot[at] * 255 + 0.5f) << 8;
     }
     fresh_.push_back({l, px, py});
+    return true;
 }
 
 float Earth::at(double x, double y) const {

@@ -57,7 +57,7 @@ public:
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
-    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && earth.done(); }     // everything wanted is in
+    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 
     FrameData frame{};
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;

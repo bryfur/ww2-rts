@@ -441,6 +441,8 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
 
 // Which squares of the mesh near the camera have holes, and in how many pieces each of them is drawn; and the sheets for the shaders.
 void Terrain::dig(const Camera& cam) {
+    // From higher up nobody sees any of it.
+    if (cam.dist > 9000) { for (auto& e : frame.earth) e[0] = e[1] = e[2] = 0, e[3] = 1; cut_.clear(); for (auto& s : squares_) s.clear(); return; }
     earth.look(cam.x, cam.y);
     earth.work(patient ? 1e9 : 1.0, 320);          // 6 KB each to the graphics card
     const auto n = uint32_t(earth.side()), block = uint32_t(physics::Earth::kBlock);

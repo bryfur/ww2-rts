@@ -31,6 +31,7 @@ struct Reader {
     static constexpr bool reading = true;
     bool ok = true;
     template <class T> void number(T& v) { if (size_t(end - p) < sizeof v) { ok = false, v = T{}; return; } std::memcpy(&v, p, sizeof v), p += sizeof v; }
+    void number(bool& v) { uint8_t b = 0; number(b), v = b != 0; }          // a damaged file may have anything there
     void text(std::string& s) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } s.assign(reinterpret_cast<const char*>(p), n), p += n; }
     template <class T> void runs(std::vector<T>& v) {
         uint32_t n = 0;

@@ -1,0 +1,828 @@
+date	what	value	unit	source	confidence	note
+# What the United Kingdom had, made, bought and lost, for step A of docs/countries.md. A level (gold, stock, men_, reserve_, fleet., first_line) holds on that day. A flow stands with the first day of its period, and the unit names the period.
+# Rows rate.* are what the simulation starts with on 1 January 1936 and 1 September 1939, a month each; everything else is what history made of it.
+# Tons are long tons (1,016 kg), short tons 907 kg, as in the sources. confidence as in data/nation: high, medium, low.
+# Not found: monthly output before 1938; first-line strength of January 1936 to the day; rifles, tanks and guns in store at either start; the split of oil imports before the war; the trained reserve of August 1939 as a count of heads.
+# ==== The two starts: monthly rates for the simulation, derived from the tables below. source ours: we divided, or drew a line between two years
+1936-01-01	rate.steel	910	thousand tons a month	ours	medium	Between the monthly averages of 1935 (822) and 1936 (982), DIGEST table 92
+1939-09-01	rate.steel	1125	thousand tons a month	ours	medium	259 thousand tons a week in September 1939, DIGEST table 92
+1936-01-01	rate.coal	18800	thousand tons a month	ours	medium	Mean of 1935 and 1936, ABSTRACT table 229
+1939-09-01	rate.coal	19300	thousand tons a month	ours	medium	231,338 thousand tons in 1939, DIGEST table 73
+1936-01-01	rate.oil_imports	850	thousand tons a month	ours	low	About 10.3 million tons of refined oils available in 1937 (HC_OIL39), a little less in 1935-36; the imports themselves were not found by month
+1939-09-01	rate.oil_imports	570	thousand tons a month	ours	medium	131.4 thousand tons a week in September 1939, the first month of convoys; DIGEST table 83. In 1940 it was 950
+1936-01-01	rate.aircraft	105	aircraft a month	ours	medium	893 in 1935, 1,830 in 1936, DIGEST table 130; about half of them trainers
+1939-09-01	rate.aircraft	781	aircraft a month	ours	high	September 1939, of them 93 fighters, 186 bombers, 49 naval, 449 trainers and others. POSTAN appendix 4
+1936-01-01	rate.tanks	3.5	tanks a month	ours	medium	42 in the year from April 1936, DIGEST table 126
+1939-09-01	rate.tanks	58	tanks a month	ours	high	116 in July and August 1939, DIGEST table 126; most of them light
+1936-01-01	rate.carriers	2	vehicles a month	ours	medium	26 in the year from April 1936, DIGEST table 126
+1939-09-01	rate.carriers	184	vehicles a month	ours	high	367 in July and August 1939, DIGEST table 126
+1936-01-01	rate.field_guns	0	guns a month	ours	high	None before 1940: old guns were rebuilt. DIGEST table 118
+1939-09-01	rate.field_guns	0	guns a month	ours	high	No new ones in 1939; the 25-pounder came from old barrels. DIGEST table 118
+1936-01-01	rate.anti_aircraft_guns_heavy	0	guns a month	ours	high	None before 1938, DIGEST table 118
+1939-09-01	rate.anti_aircraft_guns_heavy	75	guns a month	ours	high	150 in July and August 1939, DIGEST table 118
+1936-01-01	rate.anti_tank_guns	2.4	guns a month	ours	medium	29 in the year from April 1936, tank guns included, DIGEST table 118
+1939-09-01	rate.anti_tank_guns	113	guns a month	ours	high	226 in July and August 1939, tank guns included, DIGEST table 118
+1936-01-01	rate.rifles	160	rifles a month	ours	medium	3,448 from April 1936 to December 1937, DIGEST table 122
+1939-09-01	rate.rifles	1933	rifles a month	ours	high	3,866 in July and August 1939, DIGEST table 122
+1936-01-01	rate.machine_guns	1	guns a month	ours	medium	12 of rifle calibre from April 1936 to December 1937; the Bren gun was not yet made. DIGEST table 122
+1939-09-01	rate.machine_guns	1364	guns a month	ours	high	2,727 in July and August 1939, DIGEST table 122
+1936-01-01	rate.shells_field	0	thousand rounds a month	ours	medium	None in the year from April 1936, DIGEST table 123
+1939-09-01	rate.shells_field	95	thousand rounds a month	ours	high	190 in July and August 1939, cases not yet filled, DIGEST table 123
+1936-01-01	rate.wheeled_vehicles	300	vehicles a month	ours	low	34,918 for the War Office from April 1936 to August 1939, 850 a month on average and few at first; the beginning is a guess
+1939-09-01	rate.wheeled_vehicles	4000	vehicles a month	ours	medium	From September to December 1939 about 12,500 lorries, trucks, cars and ambulances and 11,679 motor cycles for the War Office, DIGEST table 127. The factories could have made far more: 60,445 lorries of 1 to 3 tons in 1940
+1936-01-01	rate.budget_forces	11.4	million pounds a month	ours	high	137 millions in the year to March 1936, HANCOCK p. 68
+1939-09-01	rate.budget_forces	85	million pounds a month	ours	high	19.6 millions a week in September 1939, HANCOCK p. 76
+# ==== Steel, iron, coal. Long tons of 1,016 kg throughout
+1935-01-01	steel_ingots	9859	thousand tons a year	DIGEST table 92	high	
+1936-01-01	steel_ingots	11785	thousand tons a year	DIGEST table 92	high	SJB39 of data/nation has about two per cent more for 1936: metric tonnes and another count
+1937-01-01	steel_ingots	12984	thousand tons a year	DIGEST table 92	high	SJB39 of data/nation has about two per cent more for 1936: metric tonnes and another count
+1938-01-01	steel_ingots	10398	thousand tons a year	DIGEST table 92	high	SJB39 of data/nation has about two per cent more for 1936: metric tonnes and another count
+1939-01-01	steel_ingots	13221	thousand tons a year	DIGEST table 92	high	SJB39 of data/nation has about two per cent more for 1936: metric tonnes and another count
+1940-01-01	steel_ingots	12975	thousand tons a year	DIGEST table 92	high	SJB39 of data/nation has about two per cent more for 1936: metric tonnes and another count
+1941-01-01	steel_ingots	12312	thousand tons a year	DIGEST table 92	high	SJB39 of data/nation has about two per cent more for 1936: metric tonnes and another count
+1939-09-01	steel_ingots_weekly	259	thousand tons a week	DIGEST table 92	high	
+1939-10-01	steel_ingots_weekly	272	thousand tons a week	DIGEST table 92	high	
+1939-11-01	steel_ingots_weekly	270	thousand tons a week	DIGEST table 92	high	
+1939-12-01	steel_ingots_weekly	249	thousand tons a week	DIGEST table 92	high	
+1940-01-01	steel_ingots_weekly	238	thousand tons a week	DIGEST table 92	high	
+1940-02-01	steel_ingots_weekly	241	thousand tons a week	DIGEST table 92	high	
+1940-03-01	steel_ingots_weekly	262	thousand tons a week	DIGEST table 92	high	
+1940-04-01	steel_ingots_weekly	272	thousand tons a week	DIGEST table 92	high	
+1940-05-01	steel_ingots_weekly	275	thousand tons a week	DIGEST table 92	high	
+1940-06-01	steel_ingots_weekly	266	thousand tons a week	DIGEST table 92	high	
+1940-07-01	steel_ingots_weekly	253	thousand tons a week	DIGEST table 92	high	
+1940-08-01	steel_ingots_weekly	229	thousand tons a week	DIGEST table 92	high	
+1940-09-01	steel_ingots_weekly	225	thousand tons a week	DIGEST table 92	high	
+1940-10-01	steel_ingots_weekly	242	thousand tons a week	DIGEST table 92	high	
+1940-11-01	steel_ingots_weekly	247	thousand tons a week	DIGEST table 92	high	
+1940-12-01	steel_ingots_weekly	230	thousand tons a week	DIGEST table 92	high	
+1941-01-01	steel_ingots_weekly	227	thousand tons a week	DIGEST table 92	high	
+1941-02-01	steel_ingots_weekly	233	thousand tons a week	DIGEST table 92	high	
+1941-03-01	steel_ingots_weekly	237	thousand tons a week	DIGEST table 92	high	
+1941-04-01	steel_ingots_weekly	234	thousand tons a week	DIGEST table 92	high	
+1941-05-01	steel_ingots_weekly	242	thousand tons a week	DIGEST table 92	high	
+1941-06-01	steel_ingots_weekly	232	thousand tons a week	DIGEST table 92	high	
+1941-07-01	steel_ingots_weekly	226	thousand tons a week	DIGEST table 92	high	
+1941-08-01	steel_ingots_weekly	225	thousand tons a week	DIGEST table 92	high	
+1941-09-01	steel_ingots_weekly	241	thousand tons a week	DIGEST table 92	high	
+1941-10-01	steel_ingots_weekly	246	thousand tons a week	DIGEST table 92	high	
+1941-11-01	steel_ingots_weekly	252	thousand tons a week	DIGEST table 92	high	
+1941-12-01	steel_ingots_weekly	238	thousand tons a week	DIGEST table 92	high	
+1937-01-01	pig_iron	8493	thousand tons a year	DIGEST table 91	high	
+1938-01-01	pig_iron	6761	thousand tons a year	DIGEST table 91	high	
+1939-01-01	pig_iron	7980	thousand tons a year	DIGEST table 91	high	
+1940-01-01	pig_iron	8205	thousand tons a year	DIGEST table 91	high	
+1941-01-01	pig_iron	7393	thousand tons a year	DIGEST table 91	high	
+1939-09-03	steel_stock	1.0	million tons	HANCOCK pp. 81, 207	high	At the works and in public stockyards, not at the users
+1939-12-31	steel_stock	0.79	million tons	HANCOCK pp. 81, 207	high	At the works and in public stockyards, not at the users
+1940-06-30	steel_stock	0.78	million tons	HANCOCK pp. 81, 207	high	At the works and in public stockyards, not at the users
+1940-12-31	steel_stock	1.71	million tons	HANCOCK pp. 81, 207	high	At the works and in public stockyards, not at the users
+1941-06-30	steel_stock	2.2	million tons	HANCOCK pp. 81, 207	high	At the works and in public stockyards, not at the users
+1941-12-31	steel_stock	2.65	million tons	HANCOCK pp. 81, 207	high	At the works and in public stockyards, not at the users
+1939-09-03	iron_ore_stock	2.4	million tons	HANCOCK pp. 81, 207	medium	June 1940 stands with two values in the book: 2.26 on p. 81, 1.76 on p. 207
+1940-06-30	iron_ore_stock	2.26	million tons	HANCOCK pp. 81, 207	medium	June 1940 stands with two values in the book: 2.26 on p. 81, 1.76 on p. 207
+1940-12-31	iron_ore_stock	2.03	million tons	HANCOCK pp. 81, 207	medium	June 1940 stands with two values in the book: 2.26 on p. 81, 1.76 on p. 207
+1941-12-31	iron_ore_stock	2.12	million tons	HANCOCK pp. 81, 207	medium	June 1940 stands with two values in the book: 2.26 on p. 81, 1.76 on p. 207
+1935-01-01	coal	222253	thousand tons a year	ABSTRACT table 229	high	Read from a machine reading of the scan
+1936-01-01	coal	228453	thousand tons a year	ABSTRACT table 229	high	Read from a machine reading of the scan
+1937-01-01	coal	240410	thousand tons a year	ABSTRACT table 229	high	Read from a machine reading of the scan
+1938-01-01	coal	227015	thousand tons a year	ABSTRACT table 229	high	Read from a machine reading of the scan
+1939-01-01	coal	231338	thousand tons a year	DIGEST table 73	high	
+1940-01-01	coal	224299	thousand tons a year	DIGEST table 73	high	
+1941-01-01	coal	206344	thousand tons a year	DIGEST table 73	high	
+1939-01-01	coal_exports	46518	thousand tons a year	DIGEST table 73	high	Shipped abroad and as ships' fuel. The fall of France ended most of it
+1940-01-01	coal_exports	26635	thousand tons a year	DIGEST table 73	high	Shipped abroad and as ships' fuel. The fall of France ended most of it
+1941-01-01	coal_exports	9369	thousand tons a year	DIGEST table 73	high	Shipped abroad and as ships' fuel. The fall of France ended most of it
+1939-12-31	coal_stock	14550	thousand tons	DIGEST table 73	high	With the users and dealers
+1940-05-31	coal_stock	10679	thousand tons	DIGEST table 73	high	With the users and dealers
+1940-12-31	coal_stock	17259	thousand tons	DIGEST table 73	high	With the users and dealers
+1941-03-31	coal_stock	12975	thousand tons	DIGEST table 73	high	With the users and dealers
+1941-12-31	coal_stock	18679	thousand tons	DIGEST table 73	high	With the users and dealers
+1935-12-31	miners	769495	people	ABSTRACT table 230	medium	Machine reading of the scan
+1936-12-31	miners	767115	people	ABSTRACT table 230	medium	Machine reading of the scan
+1937-12-31	miners	791747	people	ABSTRACT table 230	medium	Machine reading of the scan
+1938-12-31	miners	790893	people	ABSTRACT table 230	medium	Machine reading of the scan
+# ==== Oil
+1937-01-01	oil_consumption	10.3	million tons a year	HC_OIL39	high	Refined oils available for use, 1.4 million tons of ships' fuel for foreign trade included
+1940-01-01	oil_arrivals	11381	thousand tons a year	DIGEST table 83	high	
+1941-01-01	oil_arrivals	13051	thousand tons a year	DIGEST table 83	high	
+1939-09-01	oil_arrivals_weekly	131.4	thousand tons a week	DIGEST table 83	high	
+1939-10-01	oil_arrivals_weekly	128.6	thousand tons a week	DIGEST table 83	high	
+1939-11-01	oil_arrivals_weekly	185.5	thousand tons a week	DIGEST table 83	high	
+1939-12-01	oil_arrivals_weekly	215.4	thousand tons a week	DIGEST table 83	high	
+1940-01-01	oil_arrivals_weekly	216.3	thousand tons a week	DIGEST table 83	high	
+1940-02-01	oil_arrivals_weekly	192.7	thousand tons a week	DIGEST table 83	high	
+1940-03-01	oil_arrivals_weekly	263.3	thousand tons a week	DIGEST table 83	high	
+1940-04-01	oil_arrivals_weekly	221.3	thousand tons a week	DIGEST table 83	high	
+1940-05-01	oil_arrivals_weekly	286.2	thousand tons a week	DIGEST table 83	high	
+1940-06-01	oil_arrivals_weekly	326.5	thousand tons a week	DIGEST table 83	high	
+1940-07-01	oil_arrivals_weekly	200.0	thousand tons a week	DIGEST table 83	high	
+1940-08-01	oil_arrivals_weekly	215.7	thousand tons a week	DIGEST table 83	high	
+1940-09-01	oil_arrivals_weekly	150.0	thousand tons a week	DIGEST table 83	high	
+1940-10-01	oil_arrivals_weekly	132.9	thousand tons a week	DIGEST table 83	high	
+1940-11-01	oil_arrivals_weekly	218.2	thousand tons a week	DIGEST table 83	high	
+1940-12-01	oil_arrivals_weekly	180.3	thousand tons a week	DIGEST table 83	high	
+1941-01-01	oil_arrivals_weekly	99.9	thousand tons a week	DIGEST table 83	high	
+1941-02-01	oil_arrivals_weekly	204.3	thousand tons a week	DIGEST table 83	high	
+1941-03-01	oil_arrivals_weekly	196.0	thousand tons a week	DIGEST table 83	high	
+1941-04-01	oil_arrivals_weekly	230.0	thousand tons a week	DIGEST table 83	high	
+1941-05-01	oil_arrivals_weekly	198.6	thousand tons a week	DIGEST table 83	high	
+1941-06-01	oil_arrivals_weekly	279.9	thousand tons a week	DIGEST table 83	high	
+1941-07-01	oil_arrivals_weekly	275.2	thousand tons a week	DIGEST table 83	high	
+1941-08-01	oil_arrivals_weekly	280.1	thousand tons a week	DIGEST table 83	high	
+1941-09-01	oil_arrivals_weekly	367.9	thousand tons a week	DIGEST table 83	high	
+1941-10-01	oil_arrivals_weekly	298.9	thousand tons a week	DIGEST table 83	high	
+1941-11-01	oil_arrivals_weekly	270.0	thousand tons a week	DIGEST table 83	high	
+1941-12-01	oil_arrivals_weekly	280.7	thousand tons a week	DIGEST table 83	high	
+1940-01-01	oil_arrivals_spirit	3592	thousand tons a year	DIGEST table 83	high	Aviation, motor and industrial spirit
+1941-01-01	oil_arrivals_spirit	4741	thousand tons a year	DIGEST table 83	high	Aviation, motor and industrial spirit
+1939-09-03	oil_stock	6.73	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1939-12-31	oil_stock	5.78	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1940-03-31	oil_stock	5.77	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1940-06-30	oil_stock	6.33	million tons	HANCOCK pp. 81, 207	high	All petroleum products. The danger line was put at about four and a half millions, the room for storage at seven (HANCOCK p. 257). March 1940 and June 1940 change places between p. 81 and p. 207; p. 81 is taken
+1940-12-31	oil_stock	5.36	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1941-03-31	oil_stock	4.6	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1941-06-30	oil_stock	4.7	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1941-09-30	oil_stock	6.0	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+1941-12-31	oil_stock	7.04	million tons	HANCOCK pp. 81, 207	high	All petroleum products
+# ==== Money. Gold of the Exchange Equalisation Account and the Bank together, at the end of the quarter, at the price of the day
+1935-03-31	gold	431	million pounds	BOE_EEA table A	high	
+1935-06-30	gold	460	million pounds	BOE_EEA table A	high	
+1935-09-30	gold	497	million pounds	BOE_EEA table A	high	
+1935-12-31	gold	493	million pounds	BOE_EEA table A	high	1 January 1936 starts with this
+1936-03-31	gold	531	million pounds	BOE_EEA table A	high	
+1936-06-30	gold	620	million pounds	BOE_EEA table A	high	
+1936-09-30	gold	656	million pounds	BOE_EEA table A	high	
+1936-12-31	gold	703	million pounds	BOE_EEA table A	high	
+1937-03-31	gold	715	million pounds	BOE_EEA table A	high	
+1937-06-30	gold	792	million pounds	BOE_EEA table A	high	
+1937-09-30	gold	821	million pounds	BOE_EEA table A	high	
+1937-12-31	gold	825	million pounds	BOE_EEA table A	high	
+1938-03-31	gold	836	million pounds	BOE_EEA table A	high	
+1938-06-30	gold	795	million pounds	BOE_EEA table A	high	
+1938-09-30	gold	710	million pounds	BOE_EEA table A	high	
+1938-12-31	gold	615	million pounds	BOE_EEA table A	high	
+1939-03-31	gold	594	million pounds	BOE_EEA table A	high	
+1939-06-30	gold	542	million pounds	BOE_EEA table A	high	
+1939-09-30	gold	463	million pounds	BOE_EEA table A	high	
+1939-12-31	gold	491	million pounds	BOE_EEA table A	high	
+1939-09-03	gold_and_dollars	492	million pounds	BOE_WW chapter IV	medium	Gold 479 and dollars 13. The number of dollars is hard to read in the scan; the sum is clear
+1941-03-31	gold_and_dollars	66	million pounds	BOE_WW chapter IV	high	What was left when Lend-Lease began; not counting 25 of gold borrowed from Belgium
+1942-09-30	gold_and_dollars	235	million pounds	BOE_WW chapter IV	high	
+1939-09-03	gold_and_securities	700	million pounds	HANCOCK p. 116	high	What the Chancellor told the War Cabinet it had in all, for a war of three years: no more than 150 a year to be spent
+1939-09-01	sold_abroad	58	million pounds in four months	DIGEST table 177	high	
+1939-09-01	new_debt_abroad	80	million pounds in four months	DIGEST table 177	high	
+1939-09-01	loss_of_gold_and_dollars	57	million pounds in four months	DIGEST table 177	high	
+1940-01-01	sold_abroad	164	million pounds a year	DIGEST table 177	high	
+1940-01-01	new_debt_abroad	179	million pounds a year	DIGEST table 177	high	
+1940-01-01	loss_of_gold_and_dollars	474	million pounds a year	DIGEST table 177	high	
+1941-01-01	sold_abroad	274	million pounds a year	DIGEST table 177	high	
+1941-01-01	new_debt_abroad	564	million pounds a year	DIGEST table 177	high	
+1941-01-01	loss_of_gold_and_dollars	-23	million pounds a year	DIGEST table 177	high	
+1941-03-11	lend_lease	1082	million dollars, March to December	DIGEST table 178	high	For the whole Empire; 86 of munitions and 576 of other goods, food above all, for the United Kingdom
+1939-09-01	dollar_rate	4.03	dollars a pound	DIGEST table 177	high	The fixed rate of the war
+1935-04-01	budget_forces	137	million pounds a year	HANCOCK p. 68	high	Year from April, loans included
+1936-04-01	budget_forces	186	million pounds a year	HANCOCK p. 68	high	Year from April, loans included
+1937-04-01	budget_forces	262	million pounds a year	HANCOCK p. 68	high	Year from April, loans included
+1938-04-01	budget_forces	400	million pounds a year	HANCOCK p. 68	high	Year from April, loans included
+1939-04-01	budget_forces	1118.2	million pounds a year	DIGEST table 173	high	Year from April. 626.4 from the votes and 491.8 under the Defence Loans Acts
+1940-04-01	budget_forces	3220.0	million pounds a year	DIGEST table 173	high	Year from April.
+1941-04-01	budget_forces	4085.0	million pounds a year	DIGEST table 173	high	Year from April.
+1935-04-01	arms_army	12.5	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1935-04-01	arms_navy	29.6	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1935-04-01	arms_air_force	18.6	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1936-04-01	arms_army	21.4	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1936-04-01	arms_navy	42.0	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1936-04-01	arms_air_force	39.3	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1937-04-01	arms_army	44.3	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1937-04-01	arms_navy	63.2	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1937-04-01	arms_air_force	66.0	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1938-04-01	arms_army	67.6	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1938-04-01	arms_navy	82.9	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1938-04-01	arms_air_force	109.9	million pounds a year	POSTAN table 2, p. 12	high	Equipment and stores only, year from April
+1939-09-01	war_expenditure_weekly	19.6	million pounds a week	HANCOCK pp. 76, 200	high	
+1939-12-01	war_expenditure_weekly	29.6	million pounds a week	HANCOCK pp. 76, 200	high	
+1940-03-01	war_expenditure_weekly	40.9	million pounds a week	HANCOCK pp. 76, 200	high	
+1940-06-01	war_expenditure_weekly	51.8	million pounds a week	HANCOCK pp. 76, 200	high	
+1940-12-01	war_expenditure_weekly	70.6	million pounds a week	HANCOCK pp. 76, 200	high	
+1941-06-01	war_expenditure_weekly	68.8	million pounds a week	HANCOCK pp. 76, 200	high	
+1941-12-01	war_expenditure_weekly	87.8	million pounds a week	HANCOCK pp. 76, 200	high	
+1938-01-01	national_income	4707	million pounds a year	HANCOCK pp. 75, 199	high	At factor cost
+1939-01-01	national_income	5075	million pounds a year	HANCOCK pp. 75, 199	high	At factor cost
+1940-01-01	national_income	6066	million pounds a year	HANCOCK pp. 75, 199	high	At factor cost
+1941-01-01	national_income	6978	million pounds a year	HANCOCK pp. 75, 199	high	At factor cost
+1939-06-30	unemployed	1270	thousand	HANCOCK pp. 78, 203	high	Insured and registered, Great Britain
+1940-06-30	unemployed	645	thousand	HANCOCK pp. 78, 203	high	Insured and registered, Great Britain
+1941-06-30	unemployed	198	thousand	HANCOCK pp. 78, 203	high	Insured and registered, Great Britain
+# ==== Imports without oil, million tons
+1936-01-01	imports_dry	13.75	million tons a quarter	HANCOCK p. 206	high	Average of 1934 to 1938
+1939-10-01	imports_dry	10.3	million tons a quarter	HANCOCK pp. 80, 206	high	
+1940-01-01	imports_dry	11.3	million tons a quarter	HANCOCK pp. 80, 206	high	
+1940-04-01	imports_dry	12.4	million tons a quarter	HANCOCK pp. 80, 206	high	
+1940-07-01	imports_dry	10.3	million tons a quarter	HANCOCK pp. 80, 206	high	
+1940-10-01	imports_dry	8.4	million tons a quarter	HANCOCK pp. 80, 206	high	
+1941-01-01	imports_dry	7.0	million tons a quarter	HANCOCK pp. 80, 206	high	
+1941-04-01	imports_dry	7.9	million tons a quarter	HANCOCK pp. 80, 206	high	
+1941-07-01	imports_dry	8.2	million tons a quarter	HANCOCK pp. 80, 206	high	
+1941-10-01	imports_dry	7.8	million tons a quarter	HANCOCK pp. 80, 206	high	
+1939-09-03	food_stock	10.53	million tons	HANCOCK p. 207	high	Food and fodder, on farms too
+1940-12-31	food_stock	10.63	million tons	HANCOCK p. 207	high	Food and fodder, on farms too
+1941-06-30	food_stock	5.2	million tons	HANCOCK p. 207	high	Food and fodder, on farms too
+1941-12-31	food_stock	13.39	million tons	HANCOCK p. 207	high	Food and fodder, on farms too
+# ==== Men
+1936-01-01	men_army	196137	men	ABSTRACT table 146	high	1 October 1935, all ranks, garrisons abroad included. Machine reading of the scan
+1936-01-01	men_navy	98201	men	ABSTRACT p. 170	high	31 March 1936, Marines included. Machine reading of the scan
+1936-01-01	men_air_force	45804	men	ABSTRACT table 148	high	31 March 1936. Machine reading of the scan
+1936-10-01	men_army	192325	men	ABSTRACT table 146	high	
+1937-10-01	men_army	190830	men	ABSTRACT table 146	high	
+1938-10-01	men_army	193342	men	ABSTRACT table 146	high	
+1937-03-31	men_navy	102776	men	ABSTRACT p. 170	high	
+1938-03-31	men_navy	112678	men	ABSTRACT p. 170	high	
+1939-03-31	men_navy	123396	men	ABSTRACT p. 170	high	
+1937-03-31	men_air_force	56163	men	ABSTRACT table 148	high	
+1935-10-01	men_territorial_army	131617	men	ABSTRACT table 147	high	Part-time soldiers; in April 1939 their number was to be doubled
+1936-10-01	men_territorial_army	141399	men	ABSTRACT table 147	high	Part-time soldiers; in April 1939 their number was to be doubled
+1937-10-01	men_territorial_army	156765	men	ABSTRACT table 147	high	Part-time soldiers; in April 1939 their number was to be doubled
+1938-10-01	men_territorial_army	186421	men	ABSTRACT table 147	high	Part-time soldiers; in April 1939 their number was to be doubled
+1936-01-01	reserve_army	113000	men	HC_ARMY36	medium	The establishment of the Army Reserve for 1935-36, not the count of heads
+1936-01-01	reserve_supplementary	24978	men	HC_ARMY36	medium	Establishment; mostly technicians
+1939-03-14	reserve_army	144000	men	HC_ROF39	medium	As a member read it from the Estimates
+1939-03-14	reserve_supplementary	64542	men	HC_ROF39	medium	Other ranks
+1936-03-31	reserve_navy	57868	men	ABSTRACT table 145	high	All classes, retired officers not counted
+1937-03-31	reserve_navy	58457	men	ABSTRACT table 145	high	All classes, retired officers not counted
+1938-03-31	reserve_navy	59848	men	ABSTRACT table 145	high	All classes, retired officers not counted
+1939-03-31	reserve_navy	62306	men	ABSTRACT table 145	high	All classes, retired officers not counted
+1936-03-31	reserve_air_force	11512	men	ABSTRACT table 148	medium	Reserve 9,927, special reserve and Auxiliary Air Force 1,559, their reserve 26; the columns are our reading
+1939-09-30	men_forces	1270000	men	DIGEST table 10	high	
+1939-09-30	men_navy	180000	men	DIGEST table 10	high	
+1939-09-30	men_army	897000	men	DIGEST table 10	high	
+1939-09-30	men_air_force	193000	men	DIGEST table 10	high	
+1939-12-31	men_forces	1557000	men	DIGEST table 10	high	
+1939-12-31	men_navy	214000	men	DIGEST table 10	high	
+1939-12-31	men_army	1128000	men	DIGEST table 10	high	
+1939-12-31	men_air_force	215000	men	DIGEST table 10	high	
+1940-03-31	men_forces	1842000	men	DIGEST table 10	high	
+1940-03-31	men_navy	241000	men	DIGEST table 10	high	
+1940-03-31	men_army	1361000	men	DIGEST table 10	high	
+1940-03-31	men_air_force	240000	men	DIGEST table 10	high	
+1940-06-30	men_forces	2212000	men	DIGEST table 10	high	
+1940-06-30	men_navy	271000	men	DIGEST table 10	high	
+1940-06-30	men_army	1650000	men	DIGEST table 10	high	
+1940-06-30	men_air_force	291000	men	DIGEST table 10	high	
+1940-09-30	men_forces	2615000	men	DIGEST table 10	high	
+1940-09-30	men_navy	307000	men	DIGEST table 10	high	
+1940-09-30	men_army	1888000	men	DIGEST table 10	high	
+1940-09-30	men_air_force	420000	men	DIGEST table 10	high	
+1940-12-31	men_forces	2899000	men	DIGEST table 10	high	
+1940-12-31	men_navy	333000	men	DIGEST table 10	high	
+1940-12-31	men_army	2075000	men	DIGEST table 10	high	
+1940-12-31	men_air_force	491000	men	DIGEST table 10	high	
+1941-03-31	men_forces	3090000	men	DIGEST table 10	high	
+1941-03-31	men_navy	365000	men	DIGEST table 10	high	
+1941-03-31	men_army	2166000	men	DIGEST table 10	high	
+1941-03-31	men_air_force	559000	men	DIGEST table 10	high	
+1941-06-30	men_forces	3278000	men	DIGEST table 10	high	
+1941-06-30	men_navy	395000	men	DIGEST table 10	high	
+1941-06-30	men_army	2221000	men	DIGEST table 10	high	
+1941-06-30	men_air_force	662000	men	DIGEST table 10	high	
+1941-09-30	men_forces	3483000	men	DIGEST table 10	high	
+1941-09-30	men_navy	424000	men	DIGEST table 10	high	
+1941-09-30	men_army	2292000	men	DIGEST table 10	high	
+1941-09-30	men_air_force	767000	men	DIGEST table 10	high	
+1941-12-31	men_forces	3602000	men	DIGEST table 10	high	
+1941-12-31	men_navy	449000	men	DIGEST table 10	high	
+1941-12-31	men_army	2340000	men	DIGEST table 10	high	
+1941-12-31	men_air_force	813000	men	DIGEST table 10	high	
+1939-12-31	women_forces	43100	women	DIGEST table 10	high	
+1940-12-31	women_forces	75100	women	DIGEST table 10	high	
+1941-12-31	women_forces	216000	women	DIGEST table 10	high	
+1940-04-30	men_in_france	394165	men	ELLIS p. 19	high	237,319 of them with the fighting divisions and headquarters
+# ==== Weapons
+1936-04-01	rifles	3448	rifles in 21 months	DIGEST table 122	high	April 1936 to December 1937
+1938-01-01	rifles	1510	rifles a quarter	DIGEST table 122	high	
+1938-04-01	rifles	1693	rifles a quarter	DIGEST table 122	high	
+1938-07-01	rifles	3974	rifles a quarter	DIGEST table 122	high	
+1938-10-01	rifles	4851	rifles a quarter	DIGEST table 122	high	
+1939-01-01	rifles	3766	rifles a quarter	DIGEST table 122	high	
+1939-04-01	rifles	8529	rifles a quarter	DIGEST table 122	high	
+1940-01-01	rifles	17349	rifles a quarter	DIGEST table 122	high	
+1940-04-01	rifles	21348	rifles a quarter	DIGEST table 122	high	
+1940-07-01	rifles	26317	rifles a quarter	DIGEST table 122	high	
+1940-10-01	rifles	15749	rifles a quarter	DIGEST table 122	high	
+1941-01-01	rifles	8454	rifles a quarter	DIGEST table 122	high	
+1941-04-01	rifles	11914	rifles a quarter	DIGEST table 122	high	
+1941-07-01	rifles	12586	rifles a quarter	DIGEST table 122	high	
+1941-10-01	rifles	45579	rifles a quarter	DIGEST table 122	high	
+1939-07-01	rifles	3866	rifles in two months	DIGEST table 122	high	July and August
+1939-09-01	rifles	18255	rifles in four months	DIGEST table 122	high	September to December
+1936-04-01	machine_guns	12	guns in 21 months	DIGEST table 122	high	Rifle calibre
+1938-01-01	machine_guns	308	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1938-04-01	machine_guns	442	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1938-07-01	machine_guns	1868	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1938-10-01	machine_guns	2860	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1939-01-01	machine_guns	3313	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1939-04-01	machine_guns	3378	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1940-01-01	machine_guns	5513	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1940-04-01	machine_guns	8546	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1940-07-01	machine_guns	9059	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1940-10-01	machine_guns	7061	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1941-01-01	machine_guns	8998	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1941-04-01	machine_guns	9467	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1941-07-01	machine_guns	10080	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1941-10-01	machine_guns	10795	guns a quarter	DIGEST table 122	high	Bren and others of rifle calibre
+1939-07-01	machine_guns	2727	guns in two months	DIGEST table 122	high	July and August
+1939-09-01	machine_guns	6987	guns in four months	DIGEST table 122	high	September to December
+1941-10-01	machine_carbines	6404	guns a quarter	DIGEST table 122	high	The first Stens
+1938-01-01	anti_tank_rifles	718	rifles a quarter	DIGEST table 122	high	
+1938-04-01	anti_tank_rifles	953	rifles a quarter	DIGEST table 122	high	
+1938-07-01	anti_tank_rifles	1768	rifles a quarter	DIGEST table 122	high	
+1938-10-01	anti_tank_rifles	1925	rifles a quarter	DIGEST table 122	high	
+1939-01-01	anti_tank_rifles	2078	rifles a quarter	DIGEST table 122	high	
+1939-04-01	anti_tank_rifles	2133	rifles a quarter	DIGEST table 122	high	
+1940-01-01	anti_tank_rifles	3539	rifles a quarter	DIGEST table 122	high	
+1940-04-01	anti_tank_rifles	5426	rifles a quarter	DIGEST table 122	high	
+1940-07-01	anti_tank_rifles	4214	rifles a quarter	DIGEST table 122	high	
+1940-10-01	anti_tank_rifles	848	rifles a quarter	DIGEST table 122	high	
+1941-01-01	anti_tank_rifles	0	rifles a quarter	DIGEST table 122	high	
+1941-04-01	anti_tank_rifles	1037	rifles a quarter	DIGEST table 122	high	
+1941-07-01	anti_tank_rifles	2537	rifles a quarter	DIGEST table 122	high	
+1941-10-01	anti_tank_rifles	3739	rifles a quarter	DIGEST table 122	high	
+1939-07-01	anti_tank_rifles	1290	rifles in two months	DIGEST table 122	high	July and August
+1939-09-01	anti_tank_rifles	4102	rifles in four months	DIGEST table 122	high	September to December
+1939-01-01	field_guns	0	guns a quarter	DIGEST table 118	high	
+1939-04-01	field_guns	0	guns a quarter	DIGEST table 118	high	
+1939-07-01	field_guns	0	guns a quarter	DIGEST table 118	high	
+1939-10-01	field_guns	0	guns a quarter	DIGEST table 118	high	
+1940-01-01	field_guns	20	guns a quarter	DIGEST table 118	high	
+1940-04-01	field_guns	196	guns a quarter	DIGEST table 118	high	
+1940-07-01	field_guns	525	guns a quarter	DIGEST table 118	high	
+1940-10-01	field_guns	618	guns a quarter	DIGEST table 118	high	
+1941-01-01	field_guns	653	guns a quarter	DIGEST table 118	high	
+1941-04-01	field_guns	792	guns a quarter	DIGEST table 118	high	
+1941-07-01	field_guns	892	guns a quarter	DIGEST table 118	high	
+1941-10-01	field_guns	836	guns a quarter	DIGEST table 118	high	
+1940-01-01	medium_and_heavy_guns	0	guns a quarter	DIGEST table 118	high	
+1940-04-01	medium_and_heavy_guns	23	guns a quarter	DIGEST table 118	high	
+1940-07-01	medium_and_heavy_guns	7	guns a quarter	DIGEST table 118	high	
+1940-10-01	medium_and_heavy_guns	5	guns a quarter	DIGEST table 118	high	
+1941-01-01	medium_and_heavy_guns	31	guns a quarter	DIGEST table 118	high	
+1941-04-01	medium_and_heavy_guns	38	guns a quarter	DIGEST table 118	high	
+1941-07-01	medium_and_heavy_guns	57	guns a quarter	DIGEST table 118	high	
+1941-10-01	medium_and_heavy_guns	92	guns a quarter	DIGEST table 118	high	
+1940-01-01	anti_aircraft_guns_light	100	guns a quarter	DIGEST table 118	high	
+1940-04-01	anti_aircraft_guns_light	261	guns a quarter	DIGEST table 118	high	
+1940-07-01	anti_aircraft_guns_light	364	guns a quarter	DIGEST table 118	high	
+1940-10-01	anti_aircraft_guns_light	357	guns a quarter	DIGEST table 118	high	
+1941-01-01	anti_aircraft_guns_light	492	guns a quarter	DIGEST table 118	high	
+1941-04-01	anti_aircraft_guns_light	642	guns a quarter	DIGEST table 118	high	
+1941-07-01	anti_aircraft_guns_light	713	guns a quarter	DIGEST table 118	high	
+1941-10-01	anti_aircraft_guns_light	833	guns a quarter	DIGEST table 118	high	
+1938-01-01	anti_aircraft_guns_heavy	3	guns a quarter	DIGEST table 118	high	
+1938-04-01	anti_aircraft_guns_heavy	37	guns a quarter	DIGEST table 118	high	
+1938-07-01	anti_aircraft_guns_heavy	63	guns a quarter	DIGEST table 118	high	
+1938-10-01	anti_aircraft_guns_heavy	100	guns a quarter	DIGEST table 118	high	
+1939-01-01	anti_aircraft_guns_heavy	111	guns a quarter	DIGEST table 118	high	
+1939-04-01	anti_aircraft_guns_heavy	176	guns a quarter	DIGEST table 118	high	
+1940-01-01	anti_aircraft_guns_heavy	223	guns a quarter	DIGEST table 118	high	
+1940-04-01	anti_aircraft_guns_heavy	309	guns a quarter	DIGEST table 118	high	
+1940-07-01	anti_aircraft_guns_heavy	302	guns a quarter	DIGEST table 118	high	
+1940-10-01	anti_aircraft_guns_heavy	256	guns a quarter	DIGEST table 118	high	
+1941-01-01	anti_aircraft_guns_heavy	270	guns a quarter	DIGEST table 118	high	
+1941-04-01	anti_aircraft_guns_heavy	329	guns a quarter	DIGEST table 118	high	
+1941-07-01	anti_aircraft_guns_heavy	427	guns a quarter	DIGEST table 118	high	
+1941-10-01	anti_aircraft_guns_heavy	529	guns a quarter	DIGEST table 118	high	
+1939-07-01	anti_aircraft_guns_heavy	150	guns in two months	DIGEST table 118	high	July and August
+1939-09-01	anti_aircraft_guns_heavy	339	guns in four months	DIGEST table 118	high	September to December
+1936-04-01	anti_tank_and_tank_guns	29	guns a year	DIGEST table 118	high	Year from April
+1938-01-01	anti_tank_and_tank_guns	51	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1938-04-01	anti_tank_and_tank_guns	76	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1938-07-01	anti_tank_and_tank_guns	98	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1938-10-01	anti_tank_and_tank_guns	135	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1939-01-01	anti_tank_and_tank_guns	114	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1939-04-01	anti_tank_and_tank_guns	248	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1940-01-01	anti_tank_and_tank_guns	297	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1940-04-01	anti_tank_and_tank_guns	395	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1940-07-01	anti_tank_and_tank_guns	498	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1940-10-01	anti_tank_and_tank_guns	583	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1941-01-01	anti_tank_and_tank_guns	887	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1941-04-01	anti_tank_and_tank_guns	1383	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1941-07-01	anti_tank_and_tank_guns	2539	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1941-10-01	anti_tank_and_tank_guns	4552	guns a quarter	DIGEST table 118	high	2-pounders and, from late 1941, 6-pounders
+1939-07-01	anti_tank_and_tank_guns	226	guns in two months	DIGEST table 118	high	July and August
+1939-09-01	anti_tank_and_tank_guns	412	guns in four months	DIGEST table 118	high	September to December
+1938-01-01	shells_field	190	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1938-04-01	shells_field	338	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1938-07-01	shells_field	291	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1938-10-01	shells_field	215	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1939-01-01	shells_field	316	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1939-04-01	shells_field	265	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1940-01-01	shells_field	1068	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1940-04-01	shells_field	1516	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1940-07-01	shells_field	1901	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1940-10-01	shells_field	1690	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1941-01-01	shells_field	2580	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1941-04-01	shells_field	2302	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1941-07-01	shells_field	3091	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1941-10-01	shells_field	3790	thousand rounds a quarter	DIGEST table 123	high	Before September 1939 cases not yet filled
+1939-07-01	shells_field	190	thousand rounds in two months	DIGEST table 123	high	July and August
+1939-09-01	shells_field	758	thousand rounds in four months	DIGEST table 123	high	September to December
+1938-01-01	shells_anti_aircraft_heavy	214	thousand rounds a quarter	DIGEST table 123	high	
+1938-04-01	shells_anti_aircraft_heavy	235	thousand rounds a quarter	DIGEST table 123	high	
+1938-07-01	shells_anti_aircraft_heavy	245	thousand rounds a quarter	DIGEST table 123	high	
+1938-10-01	shells_anti_aircraft_heavy	414	thousand rounds a quarter	DIGEST table 123	high	
+1939-01-01	shells_anti_aircraft_heavy	503	thousand rounds a quarter	DIGEST table 123	high	
+1939-04-01	shells_anti_aircraft_heavy	477	thousand rounds a quarter	DIGEST table 123	high	
+1940-01-01	shells_anti_aircraft_heavy	574	thousand rounds a quarter	DIGEST table 123	high	
+1940-04-01	shells_anti_aircraft_heavy	530	thousand rounds a quarter	DIGEST table 123	high	
+1940-07-01	shells_anti_aircraft_heavy	404	thousand rounds a quarter	DIGEST table 123	high	
+1940-10-01	shells_anti_aircraft_heavy	630	thousand rounds a quarter	DIGEST table 123	high	
+1941-01-01	shells_anti_aircraft_heavy	773	thousand rounds a quarter	DIGEST table 123	high	
+1941-04-01	shells_anti_aircraft_heavy	1079	thousand rounds a quarter	DIGEST table 123	high	
+1941-07-01	shells_anti_aircraft_heavy	1115	thousand rounds a quarter	DIGEST table 123	high	
+1941-10-01	shells_anti_aircraft_heavy	1446	thousand rounds a quarter	DIGEST table 123	high	
+1939-07-01	shells_anti_aircraft_heavy	353	thousand rounds in two months	DIGEST table 123	high	July and August
+1939-09-01	shells_anti_aircraft_heavy	677	thousand rounds in four months	DIGEST table 123	high	September to December
+1940-01-01	shells_medium	90	thousand rounds a quarter	DIGEST table 123	high	
+1940-04-01	shells_medium	189	thousand rounds a quarter	DIGEST table 123	high	
+1940-07-01	shells_medium	108	thousand rounds a quarter	DIGEST table 123	high	
+1940-10-01	shells_medium	239	thousand rounds a quarter	DIGEST table 123	high	
+1941-01-01	shells_medium	349	thousand rounds a quarter	DIGEST table 123	high	
+1941-04-01	shells_medium	466	thousand rounds a quarter	DIGEST table 123	high	
+1941-07-01	shells_medium	470	thousand rounds a quarter	DIGEST table 123	high	
+1941-10-01	shells_medium	459	thousand rounds a quarter	DIGEST table 123	high	
+1940-01-01	mortar_bombs	155	thousand rounds a quarter	DIGEST table 123	high	
+1940-04-01	mortar_bombs	278	thousand rounds a quarter	DIGEST table 123	high	
+1940-07-01	mortar_bombs	895	thousand rounds a quarter	DIGEST table 123	high	
+1940-10-01	mortar_bombs	799	thousand rounds a quarter	DIGEST table 123	high	
+1941-01-01	mortar_bombs	1291	thousand rounds a quarter	DIGEST table 123	high	
+1941-04-01	mortar_bombs	2446	thousand rounds a quarter	DIGEST table 123	high	
+1941-07-01	mortar_bombs	4335	thousand rounds a quarter	DIGEST table 123	high	
+1941-10-01	mortar_bombs	5712	thousand rounds a quarter	DIGEST table 123	high	
+1940-01-01	aircraft_bombs	5504	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1940-04-01	aircraft_bombs	11303	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1940-07-01	aircraft_bombs	13120	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1940-10-01	aircraft_bombs	21166	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1941-01-01	aircraft_bombs	26673	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1941-04-01	aircraft_bombs	45020	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1941-07-01	aircraft_bombs	37641	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1941-10-01	aircraft_bombs	38514	short tons a quarter	DIGEST table 124	high	Filled weight, fire bombs not counted
+1941-01-01	small_arms_ammunition	234.887	million rounds a quarter	DIGEST table 125	high	
+1941-04-01	small_arms_ammunition	312.678	million rounds a quarter	DIGEST table 125	high	
+1941-07-01	small_arms_ammunition	347.038	million rounds a quarter	DIGEST table 125	high	
+1941-10-01	small_arms_ammunition	371.91	million rounds a quarter	DIGEST table 125	high	
+1938-01-01	propellants	14479	short tons a year	DIGEST table 125	high	
+1939-01-01	propellants	23989	short tons a year	DIGEST table 125	high	
+1940-01-01	propellants	30513	short tons a year	DIGEST table 125	high	
+1941-01-01	propellants	58525	short tons a year	DIGEST table 125	high	
+1938-01-01	high_explosives	7593	short tons a year	DIGEST table 125	high	
+1939-01-01	high_explosives	41555	short tons a year	DIGEST table 125	high	
+1940-01-01	high_explosives	74206	short tons a year	DIGEST table 125	high	
+1941-01-01	high_explosives	112558	short tons a year	DIGEST table 125	high	
+1936-04-01	tanks	42	tanks a year	DIGEST table 126	high	Year from April
+1937-04-01	tanks	32	tanks in nine months	DIGEST table 126	high	
+1938-01-01	tanks	0	tanks a quarter	DIGEST table 126	high	
+1938-04-01	tanks	75	tanks a quarter	DIGEST table 126	high	
+1938-07-01	tanks	146	tanks a quarter	DIGEST table 126	high	
+1938-10-01	tanks	198	tanks a quarter	DIGEST table 126	high	
+1939-01-01	tanks	145	tanks a quarter	DIGEST table 126	high	
+1939-04-01	tanks	394	tanks a quarter	DIGEST table 126	high	
+1940-01-01	tanks	218	tanks a quarter	DIGEST table 126	high	
+1940-04-01	tanks	340	tanks a quarter	DIGEST table 126	high	
+1940-07-01	tanks	392	tanks a quarter	DIGEST table 126	high	
+1940-10-01	tanks	449	tanks a quarter	DIGEST table 126	high	
+1941-01-01	tanks	653	tanks a quarter	DIGEST table 126	high	
+1941-04-01	tanks	943	tanks a quarter	DIGEST table 126	high	
+1941-07-01	tanks	1368	tanks a quarter	DIGEST table 126	high	
+1941-10-01	tanks	1877	tanks a quarter	DIGEST table 126	high	
+1939-07-01	tanks	116	tanks in two months	DIGEST table 126	high	July and August
+1939-09-01	tanks	314	tanks in four months	DIGEST table 126	high	September to December
+1938-01-01	carriers_and_armoured_cars	14	vehicles a quarter	DIGEST table 126	high	
+1938-04-01	carriers_and_armoured_cars	46	vehicles a quarter	DIGEST table 126	high	
+1938-07-01	carriers_and_armoured_cars	258	vehicles a quarter	DIGEST table 126	high	
+1938-10-01	carriers_and_armoured_cars	363	vehicles a quarter	DIGEST table 126	high	
+1939-01-01	carriers_and_armoured_cars	406	vehicles a quarter	DIGEST table 126	high	
+1939-04-01	carriers_and_armoured_cars	514	vehicles a quarter	DIGEST table 126	high	
+1940-01-01	carriers_and_armoured_cars	618	vehicles a quarter	DIGEST table 126	high	
+1940-04-01	carriers_and_armoured_cars	1617	vehicles a quarter	DIGEST table 126	high	
+1940-07-01	carriers_and_armoured_cars	1985	vehicles a quarter	DIGEST table 126	high	
+1940-10-01	carriers_and_armoured_cars	1850	vehicles a quarter	DIGEST table 126	high	
+1941-01-01	carriers_and_armoured_cars	2338	vehicles a quarter	DIGEST table 126	high	
+1941-04-01	carriers_and_armoured_cars	2281	vehicles a quarter	DIGEST table 126	high	
+1941-07-01	carriers_and_armoured_cars	2764	vehicles a quarter	DIGEST table 126	high	
+1941-10-01	carriers_and_armoured_cars	3298	vehicles a quarter	DIGEST table 126	high	
+1939-07-01	carriers_and_armoured_cars	367	vehicles in two months	DIGEST table 126	high	July and August
+1939-09-01	carriers_and_armoured_cars	633	vehicles in four months	DIGEST table 126	high	September to December
+1941-01-01	tanks_from_abroad	300	tanks in six months	DIGEST table 126	high	
+1941-07-01	tanks_from_abroad	349	tanks a quarter	DIGEST table 126	high	
+1941-10-01	tanks_from_abroad	741	tanks a quarter	DIGEST table 126	high	
+1936-04-01	wheeled_vehicles	34918	vehicles in 41 months	DIGEST table 127	high	War Office, April 1936 to August 1939
+1939-09-01	lorries	3733	lorries in four months	DIGEST table 127	high	War Office only; 1 ton and over
+1939-09-01	trucks_15cwt	4635	trucks in four months	DIGEST table 127	high	
+1940-01-01	lorries	61461	lorries a year	DIGEST table 127	high	War Office and Air Ministry
+1941-01-01	lorries	54409	lorries a year	DIGEST table 127	high	All services
+1940-01-01	trucks_15cwt	28121	trucks a year	DIGEST table 127	high	
+1941-01-01	trucks_15cwt	33752	trucks a year	DIGEST table 127	high	
+1940-01-01	motor_cycles	68532	motor cycles a year	DIGEST table 127	high	
+1941-01-01	motor_cycles	70804	motor cycles a year	DIGEST table 127	high	
+# ==== Aircraft. Kinds after DIGEST table 130 and the monthly table of POSTAN, appendix 4
+1935-01-01	aircraft	893	aircraft a year	DIGEST table 130	high	
+1936-01-01	aircraft	1830	aircraft a year	DIGEST table 130	high	
+1937-01-01	aircraft	2218	aircraft a year	DIGEST table 130	high	
+1938-01-01	aircraft	2828	aircraft a year	DIGEST table 130	high	
+1939-01-01	aircraft	7940	aircraft a year	DIGEST table 130	high	
+1940-01-01	aircraft	15049	aircraft a year	DIGEST table 130	high	
+1941-01-01	aircraft	20094	aircraft a year	DIGEST table 130	high	
+1938-01-01	bombers	698	aircraft a year	POSTAN appendix 4	high	Heavy, medium and light together
+1938-01-01	fighters	371	aircraft a year	POSTAN appendix 4	high	
+1938-01-01	naval_aircraft	286	aircraft a year	POSTAN appendix 4	high	
+1938-01-01	trainers_and_others	1434	aircraft a year	POSTAN appendix 4	high	
+1939-01-01	bombers	1837	aircraft a year	POSTAN appendix 4	high	Heavy, medium and light together
+1939-01-01	fighters	1324	aircraft a year	POSTAN appendix 4	high	
+1939-01-01	naval_aircraft	509	aircraft a year	POSTAN appendix 4	high	
+1939-01-01	trainers_and_others	4209	aircraft a year	POSTAN appendix 4	high	
+1940-01-01	bombers	3488	aircraft a year	POSTAN appendix 4	high	Heavy, medium and light together
+1940-01-01	fighters	4283	aircraft a year	POSTAN appendix 4	high	
+1940-01-01	naval_aircraft	476	aircraft a year	POSTAN appendix 4	high	
+1940-01-01	trainers_and_others	6415	aircraft a year	POSTAN appendix 4	high	
+1941-01-01	bombers	4668	aircraft a year	POSTAN appendix 4	high	Heavy, medium and light together
+1941-01-01	fighters	7064	aircraft a year	POSTAN appendix 4	high	
+1941-01-01	naval_aircraft	1232	aircraft a year	POSTAN appendix 4	high	
+1941-01-01	trainers_and_others	6934	aircraft a year	POSTAN appendix 4	high	
+1935-01-01	light_bombers_and_fighters	214	aircraft a year	DIGEST table 130	high	
+1935-01-01	sea_reconnaissance	196	aircraft a year	DIGEST table 130	high	
+1935-01-01	naval_aircraft	89	aircraft a year	DIGEST table 130	high	
+1935-01-01	trainers_and_others	394	aircraft a year	DIGEST table 130	high	
+1936-01-01	light_bombers_and_fighters	468	aircraft a year	DIGEST table 130	high	
+1936-01-01	sea_reconnaissance	222	aircraft a year	DIGEST table 130	high	
+1936-01-01	naval_aircraft	181	aircraft a year	DIGEST table 130	high	
+1936-01-01	trainers_and_others	959	aircraft a year	DIGEST table 130	high	
+1937-01-01	light_bombers_and_fighters	799	aircraft a year	DIGEST table 130	high	
+1937-01-01	sea_reconnaissance	159	aircraft a year	DIGEST table 130	high	
+1937-01-01	naval_aircraft	302	aircraft a year	DIGEST table 130	high	
+1937-01-01	trainers_and_others	924	aircraft a year	DIGEST table 130	high	
+1938-01-01	aircraft_monthly	161	aircraft a month	POSTAN appendix 4	high	
+1938-02-01	aircraft_monthly	140	aircraft a month	POSTAN appendix 4	high	
+1938-03-01	aircraft_monthly	210	aircraft a month	POSTAN appendix 4	high	
+1938-04-01	aircraft_monthly	158	aircraft a month	POSTAN appendix 4	high	
+1938-05-01	aircraft_monthly	213	aircraft a month	POSTAN appendix 4	high	
+1938-06-01	aircraft_monthly	163	aircraft a month	POSTAN appendix 4	high	
+1938-07-01	aircraft_monthly	210	aircraft a month	POSTAN appendix 4	high	
+1938-08-01	aircraft_monthly	202	aircraft a month	POSTAN appendix 4	high	
+1938-09-01	aircraft_monthly	326	aircraft a month	POSTAN appendix 4	high	
+1938-10-01	aircraft_monthly	348	aircraft a month	POSTAN appendix 4	high	
+1938-11-01	aircraft_monthly	364	aircraft a month	POSTAN appendix 4	high	
+1938-12-01	aircraft_monthly	332	aircraft a month	POSTAN appendix 4	high	
+1939-01-01	aircraft_monthly	445	aircraft a month	POSTAN appendix 4	high	
+1939-02-01	aircraft_monthly	579	aircraft a month	POSTAN appendix 4	high	
+1939-03-01	aircraft_monthly	712	aircraft a month	POSTAN appendix 4	high	
+1939-04-01	aircraft_monthly	634	aircraft a month	POSTAN appendix 4	high	
+1939-05-01	aircraft_monthly	702	aircraft a month	POSTAN appendix 4	high	
+1939-06-01	aircraft_monthly	681	aircraft a month	POSTAN appendix 4	high	
+1939-07-01	aircraft_monthly	695	aircraft a month	POSTAN appendix 4	high	
+1939-08-01	aircraft_monthly	568	aircraft a month	POSTAN appendix 4	high	
+1939-09-01	aircraft_monthly	781	aircraft a month	POSTAN appendix 4	high	
+1939-10-01	aircraft_monthly	748	aircraft a month	POSTAN appendix 4	high	
+1939-11-01	aircraft_monthly	795	aircraft a month	POSTAN appendix 4	high	
+1939-12-01	aircraft_monthly	600	aircraft a month	POSTAN appendix 4	high	
+1940-01-01	aircraft_monthly	802	aircraft a month	POSTAN appendix 4	high	
+1940-02-01	aircraft_monthly	719	aircraft a month	POSTAN appendix 4	high	
+1940-03-01	aircraft_monthly	860	aircraft a month	POSTAN appendix 4	high	
+1940-04-01	aircraft_monthly	1081	aircraft a month	POSTAN appendix 4	high	
+1940-05-01	aircraft_monthly	1279	aircraft a month	POSTAN appendix 4	high	
+1940-06-01	aircraft_monthly	1591	aircraft a month	POSTAN appendix 4	high	
+1940-07-01	aircraft_monthly	1665	aircraft a month	POSTAN appendix 4	high	
+1940-08-01	aircraft_monthly	1601	aircraft a month	POSTAN appendix 4	high	
+1940-09-01	aircraft_monthly	1341	aircraft a month	POSTAN appendix 4	high	
+1940-10-01	aircraft_monthly	1419	aircraft a month	POSTAN appendix 4	high	
+1940-11-01	aircraft_monthly	1461	aircraft a month	POSTAN appendix 4	high	
+1940-12-01	aircraft_monthly	1230	aircraft a month	POSTAN appendix 4	high	
+1941-01-01	aircraft_monthly	1198	aircraft a month	POSTAN appendix 4	high	
+1941-02-01	aircraft_monthly	1587	aircraft a month	POSTAN appendix 4	high	
+1941-03-01	aircraft_monthly	1730	aircraft a month	POSTAN appendix 4	high	
+1941-04-01	aircraft_monthly	1529	aircraft a month	POSTAN appendix 4	high	
+1941-05-01	aircraft_monthly	1708	aircraft a month	POSTAN appendix 4	high	
+1941-06-01	aircraft_monthly	1628	aircraft a month	POSTAN appendix 4	high	
+1941-07-01	aircraft_monthly	1668	aircraft a month	POSTAN appendix 4	high	
+1941-08-01	aircraft_monthly	1793	aircraft a month	POSTAN appendix 4	high	
+1941-09-01	aircraft_monthly	1915	aircraft a month	POSTAN appendix 4	high	
+1941-10-01	aircraft_monthly	1847	aircraft a month	POSTAN appendix 4	high	
+1941-11-01	aircraft_monthly	1806	aircraft a month	POSTAN appendix 4	high	
+1941-12-01	aircraft_monthly	1685	aircraft a month	POSTAN appendix 4	high	
+1938-01-01	fighters_monthly	29	aircraft a month	POSTAN appendix 4	high	
+1938-02-01	fighters_monthly	15	aircraft a month	POSTAN appendix 4	high	
+1938-03-01	fighters_monthly	36	aircraft a month	POSTAN appendix 4	high	
+1938-04-01	fighters_monthly	3	aircraft a month	POSTAN appendix 4	high	
+1938-05-01	fighters_monthly	24	aircraft a month	POSTAN appendix 4	high	
+1938-06-01	fighters_monthly	11	aircraft a month	POSTAN appendix 4	high	
+1938-07-01	fighters_monthly	24	aircraft a month	POSTAN appendix 4	high	
+1938-08-01	fighters_monthly	47	aircraft a month	POSTAN appendix 4	high	
+1938-09-01	fighters_monthly	40	aircraft a month	POSTAN appendix 4	high	
+1938-10-01	fighters_monthly	43	aircraft a month	POSTAN appendix 4	high	
+1938-11-01	fighters_monthly	49	aircraft a month	POSTAN appendix 4	high	
+1938-12-01	fighters_monthly	50	aircraft a month	POSTAN appendix 4	high	
+1939-01-01	fighters_monthly	78	aircraft a month	POSTAN appendix 4	high	
+1939-02-01	fighters_monthly	107	aircraft a month	POSTAN appendix 4	high	
+1939-03-01	fighters_monthly	117	aircraft a month	POSTAN appendix 4	high	
+1939-04-01	fighters_monthly	111	aircraft a month	POSTAN appendix 4	high	
+1939-05-01	fighters_monthly	140	aircraft a month	POSTAN appendix 4	high	
+1939-06-01	fighters_monthly	127	aircraft a month	POSTAN appendix 4	high	
+1939-07-01	fighters_monthly	114	aircraft a month	POSTAN appendix 4	high	
+1939-08-01	fighters_monthly	83	aircraft a month	POSTAN appendix 4	high	
+1939-09-01	fighters_monthly	93	aircraft a month	POSTAN appendix 4	high	
+1939-10-01	fighters_monthly	106	aircraft a month	POSTAN appendix 4	high	
+1939-11-01	fighters_monthly	126	aircraft a month	POSTAN appendix 4	high	
+1939-12-01	fighters_monthly	122	aircraft a month	POSTAN appendix 4	high	
+1940-01-01	fighters_monthly	157	aircraft a month	POSTAN appendix 4	high	
+1940-02-01	fighters_monthly	143	aircraft a month	POSTAN appendix 4	high	
+1940-03-01	fighters_monthly	177	aircraft a month	POSTAN appendix 4	high	
+1940-04-01	fighters_monthly	256	aircraft a month	POSTAN appendix 4	high	
+1940-05-01	fighters_monthly	325	aircraft a month	POSTAN appendix 4	high	
+1940-06-01	fighters_monthly	446	aircraft a month	POSTAN appendix 4	high	
+1940-07-01	fighters_monthly	496	aircraft a month	POSTAN appendix 4	high	
+1940-08-01	fighters_monthly	476	aircraft a month	POSTAN appendix 4	high	
+1940-09-01	fighters_monthly	467	aircraft a month	POSTAN appendix 4	high	
+1940-10-01	fighters_monthly	469	aircraft a month	POSTAN appendix 4	high	
+1940-11-01	fighters_monthly	458	aircraft a month	POSTAN appendix 4	high	
+1940-12-01	fighters_monthly	413	aircraft a month	POSTAN appendix 4	high	
+1941-01-01	fighters_monthly	313	aircraft a month	POSTAN appendix 4	high	
+1941-02-01	fighters_monthly	535	aircraft a month	POSTAN appendix 4	high	
+1941-03-01	fighters_monthly	609	aircraft a month	POSTAN appendix 4	high	
+1941-04-01	fighters_monthly	534	aircraft a month	POSTAN appendix 4	high	
+1941-05-01	fighters_monthly	580	aircraft a month	POSTAN appendix 4	high	
+1941-06-01	fighters_monthly	556	aircraft a month	POSTAN appendix 4	high	
+1941-07-01	fighters_monthly	572	aircraft a month	POSTAN appendix 4	high	
+1941-08-01	fighters_monthly	645	aircraft a month	POSTAN appendix 4	high	
+1941-09-01	fighters_monthly	747	aircraft a month	POSTAN appendix 4	high	
+1941-10-01	fighters_monthly	676	aircraft a month	POSTAN appendix 4	high	
+1941-11-01	fighters_monthly	653	aircraft a month	POSTAN appendix 4	high	
+1941-12-01	fighters_monthly	644	aircraft a month	POSTAN appendix 4	high	
+1938-01-01	bombers_monthly	48	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-02-01	bombers_monthly	52	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-03-01	bombers_monthly	58	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-04-01	bombers_monthly	48	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-05-01	bombers_monthly	48	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-06-01	bombers_monthly	40	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-07-01	bombers_monthly	42	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-08-01	bombers_monthly	38	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-09-01	bombers_monthly	69	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-10-01	bombers_monthly	77	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-11-01	bombers_monthly	91	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1938-12-01	bombers_monthly	87	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-01-01	bombers_monthly	113	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-02-01	bombers_monthly	128	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-03-01	bombers_monthly	162	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-04-01	bombers_monthly	122	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-05-01	bombers_monthly	156	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-06-01	bombers_monthly	146	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-07-01	bombers_monthly	151	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-08-01	bombers_monthly	132	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-09-01	bombers_monthly	186	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-10-01	bombers_monthly	191	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-11-01	bombers_monthly	191	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1939-12-01	bombers_monthly	159	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-01-01	bombers_monthly	182	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-02-01	bombers_monthly	131	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-03-01	bombers_monthly	166	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-04-01	bombers_monthly	221	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-05-01	bombers_monthly	308	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-06-01	bombers_monthly	407	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-07-01	bombers_monthly	419	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-08-01	bombers_monthly	392	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-09-01	bombers_monthly	278	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-10-01	bombers_monthly	325	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-11-01	bombers_monthly	346	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-12-01	bombers_monthly	313	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-01-01	bombers_monthly	284	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-02-01	bombers_monthly	437	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-03-01	bombers_monthly	431	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-04-01	bombers_monthly	402	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-05-01	bombers_monthly	417	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-06-01	bombers_monthly	406	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-07-01	bombers_monthly	400	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-08-01	bombers_monthly	386	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-09-01	bombers_monthly	398	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-10-01	bombers_monthly	402	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-11-01	bombers_monthly	375	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1941-12-01	bombers_monthly	330	aircraft a month	POSTAN appendix 4	high	Heavy, medium and light added up
+1940-01-01	aircraft_from_america	13	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1940-04-01	aircraft_from_america	74	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1940-07-01	aircraft_from_america	596	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1940-10-01	aircraft_from_america	386	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1941-01-01	aircraft_from_america	330	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1941-04-01	aircraft_from_america	477	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1941-07-01	aircraft_from_america	541	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1941-10-01	aircraft_from_america	364	aircraft a quarter	DIGEST table 135	high	Only what reached the United Kingdom
+1936-10-01	first_line_home	696	aircraft	COLLIER p. 47	high	Autumn 1936
+1939-09-01	first_line_home	1476	aircraft	RICHARDS p. 18	high	564 when the expansion began
+1939-09-01	first_line_overseas	435	aircraft	RICHARDS p. 18	high	168 when the expansion began
+1938-09-26	fighter_squadrons	29	squadrons	COLLIER p. 65	high	Five of them with Hurricanes
+1939-09-01	fighter_squadrons	39	squadrons	COLLIER p. 74	high	16 Hurricane, 10 Spitfire, 7 Blenheim, 6 with old biplanes
+1936-01-01	anti_aircraft_heavy_ready	60	pieces	COLLIER p. 46	high	Fit for use at home in 1936
+1936-01-01	searchlights_ready	120	pieces	COLLIER p. 46	high	Fit for use at home in 1936
+1939-09-01	anti_aircraft_heavy_ready	695	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
+1939-09-01	anti_aircraft_light_ready	253	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
+1939-09-01	searchlights_ready	2700	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
+1939-09-01	balloons_ready	624	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
+# ==== Ships: those in service, then those finished in British yards
+1936-01-01	fleet.battleships	15	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
+1936-01-01	fleet.aircraft_carriers	5	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
+1936-01-01	fleet.cruisers	50	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
+1936-01-01	fleet.destroyer_flotillas	9	flotillas	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
+1936-01-01	fleet.submarines	50	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
+1936-01-01	fleet.escorts_and_minesweepers	51	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
+1939-09-03	fleet.battleships	12	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1939-09-03	fleet.aircraft_carriers	6	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1939-09-03	fleet.fleet_cruisers	35	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1939-09-03	fleet.trade_cruisers	23	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1939-09-03	fleet.fleet_destroyers	100	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1939-09-03	fleet.escort_destroyers_and_sloops	101	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1939-09-03	fleet.submarines	38	ships	ROSKILL table 2, p. 50	high	Fit for sea, the Dominions included
+1936-04-01	ordered.battleships	2	ships a year	POSTAN appendix 1	high	Programme of 1936
+1936-04-01	ordered.aircraft_carriers	2	ships a year	POSTAN appendix 1	high	Programme of 1936
+1936-04-01	ordered.cruisers	7	ships a year	POSTAN appendix 1	high	Programme of 1936
+1936-04-01	ordered.destroyers	17	ships a year	POSTAN appendix 1	high	Programme of 1936
+1936-04-01	ordered.submarines	7	ships a year	POSTAN appendix 1	high	Programme of 1936
+1937-04-01	ordered.battleships	3	ships a year	POSTAN appendix 1	high	Programme of 1937
+1937-04-01	ordered.aircraft_carriers	2	ships a year	POSTAN appendix 1	high	Programme of 1937
+1937-04-01	ordered.cruisers	7	ships a year	POSTAN appendix 1	high	Programme of 1937
+1937-04-01	ordered.destroyers	16	ships a year	POSTAN appendix 1	high	Programme of 1937
+1937-04-01	ordered.submarines	7	ships a year	POSTAN appendix 1	high	Programme of 1937
+1938-04-01	ordered.battleships	2	ships a year	POSTAN appendix 1	high	Programme of 1938, rationed by the Treasury
+1938-04-01	ordered.aircraft_carriers	1	ships a year	POSTAN appendix 1	high	Programme of 1938, rationed by the Treasury
+1938-04-01	ordered.cruisers	7	ships a year	POSTAN appendix 1	high	Programme of 1938, rationed by the Treasury
+1938-04-01	ordered.destroyers	0	ships a year	POSTAN appendix 1	high	Programme of 1938, rationed by the Treasury
+1938-04-01	ordered.submarines	3	ships a year	POSTAN appendix 1	high	Programme of 1938, rationed by the Treasury
+1939-04-01	ordered.battleships	2	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1939-04-01	ordered.aircraft_carriers	1	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1939-04-01	ordered.cruisers	4	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1939-04-01	ordered.destroyers	16	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1939-04-01	ordered.fast_escorts	20	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1939-04-01	ordered.submarines	4	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1939-04-01	ordered.patrol_vessels	56	ships	POSTAN appendix 1	high	Programme of 1939, up to the war
+1936-04-01	built.battleships	0	ships a year	DIGEST table 111 and 112	high	Year from April
+1936-04-01	built.aircraft_carriers	0	ships a year	DIGEST table 111 and 112	high	Year from April
+1936-04-01	built.cruisers	4	ships a year	DIGEST table 111 and 112	high	Year from April
+1936-04-01	built.destroyers	10	ships a year	DIGEST table 111 and 112	high	Year from April
+1936-04-01	built.submarines	3	ships a year	DIGEST table 111 and 112	high	Year from April
+1936-04-01	built.sloops_and_corvettes	8	ships a year	DIGEST table 111 and 112	high	Year from April
+1937-04-01	built.battleships	0	ships in nine months	DIGEST table 111 and 112	high	
+1937-04-01	built.aircraft_carriers	0	ships in nine months	DIGEST table 111 and 112	high	
+1937-04-01	built.cruisers	4	ships in nine months	DIGEST table 111 and 112	high	
+1937-04-01	built.destroyers	8	ships in nine months	DIGEST table 111 and 112	high	
+1937-04-01	built.submarines	1	ships in nine months	DIGEST table 111 and 112	high	
+1937-04-01	built.sloops_and_corvettes	2	ships in nine months	DIGEST table 111 and 112	high	
+1938-01-01	built.battleships	0	ships a year	DIGEST table 111 and 112	high	
+1938-01-01	built.aircraft_carriers	1	ships a year	DIGEST table 111 and 112	high	
+1938-01-01	built.cruisers	2	ships a year	DIGEST table 111 and 112	high	
+1938-01-01	built.destroyers	12	ships a year	DIGEST table 111 and 112	high	
+1938-01-01	built.submarines	6	ships a year	DIGEST table 111 and 112	high	
+1938-01-01	built.sloops_and_corvettes	4	ships a year	DIGEST table 111 and 112	high	
+1939-01-01	built.battleships	0	ships a year	DIGEST table 111 and 112	high	
+1939-01-01	built.aircraft_carriers	0	ships a year	DIGEST table 111 and 112	high	
+1939-01-01	built.cruisers	3	ships a year	DIGEST table 111 and 112	high	
+1939-01-01	built.destroyers	22	ships a year	DIGEST table 111 and 112	high	
+1939-01-01	built.submarines	7	ships a year	DIGEST table 111 and 112	high	
+1939-01-01	built.sloops_and_corvettes	5	ships a year	DIGEST table 111 and 112	high	
+1940-01-01	built.battleships	1	ships a year	DIGEST table 111 and 112	high	
+1940-01-01	built.aircraft_carriers	2	ships a year	DIGEST table 111 and 112	high	
+1940-01-01	built.cruisers	7	ships a year	DIGEST table 111 and 112	high	
+1940-01-01	built.destroyers	27	ships a year	DIGEST table 111 and 112	high	
+1940-01-01	built.submarines	15	ships a year	DIGEST table 111 and 112	high	
+1940-01-01	built.sloops_and_corvettes	49	ships a year	DIGEST table 111 and 112	high	
+1941-01-01	built.battleships	2	ships a year	DIGEST table 111 and 112	high	
+1941-01-01	built.aircraft_carriers	2	ships a year	DIGEST table 111 and 112	high	
+1941-01-01	built.cruisers	6	ships a year	DIGEST table 111 and 112	high	
+1941-01-01	built.destroyers	39	ships a year	DIGEST table 111 and 112	high	
+1941-01-01	built.submarines	20	ships a year	DIGEST table 111 and 112	high	
+1941-01-01	built.sloops_and_corvettes	74	ships a year	DIGEST table 111 and 112	high	
+# ==== Merchant ships of 1,600 gross tons and over
+1939-09-03	merchant_fleet	14352	thousand gross tons	DIGEST table 152	high	Dry cargo under British control, chartered ships included
+1939-09-03	tanker_fleet	3432	thousand gross tons	DIGEST table 152	high	
+1939-12-31	merchant_fleet	14264	thousand gross tons	DIGEST table 152	high	Dry cargo under British control, chartered ships included
+1939-12-31	tanker_fleet	3508	thousand gross tons	DIGEST table 152	high	
+1940-06-30	merchant_fleet	15926	thousand gross tons	DIGEST table 152	high	Dry cargo under British control, chartered ships included
+1940-06-30	tanker_fleet	4551	thousand gross tons	DIGEST table 152	high	
+1940-12-31	merchant_fleet	16507	thousand gross tons	DIGEST table 152	high	Dry cargo under British control, chartered ships included
+1940-12-31	tanker_fleet	4347	thousand gross tons	DIGEST table 152	high	
+1941-06-30	merchant_fleet	15780	thousand gross tons	DIGEST table 152	high	Dry cargo under British control, chartered ships included
+1941-06-30	tanker_fleet	4351	thousand gross tons	DIGEST table 152	high	In the table the lines of 1941 and 1942 have changed their labels; the order says which is which
+1941-12-31	merchant_fleet	16083	thousand gross tons	DIGEST table 152	high	Dry cargo under British control, chartered ships included
+1941-12-31	tanker_fleet	4610	thousand gross tons	DIGEST table 152	high	In the table the lines of 1941 and 1942 have changed their labels; the order says which is which
+1939-10-01	ships_gained	347	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1939-10-01	ships_lost	312	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1940-01-01	ships_gained	295	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1940-01-01	ships_lost	335	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1940-07-01	ships_gained	717	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1940-07-01	ships_lost	892	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1940-10-01	ships_gained	467	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1940-10-01	ships_lost	956	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1941-01-01	ships_gained	558	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1941-01-01	ships_lost	972	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1941-04-01	ships_gained	429	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1941-04-01	ships_lost	1227	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1941-07-01	ships_gained	606	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1941-07-01	ships_lost	505	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1941-10-01	ships_gained	503	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, new ships and foreign ones taken over, tankers included
+1941-10-01	ships_lost	375	thousand gross tons a quarter	HANCOCK pp. 80, 205	high	British flag, all causes, tankers included
+1940-01-01	merchant_ships_built	810	thousand gross tons a year	DIGEST table 113	high	
+1941-01-01	merchant_ships_built	1156	thousand gross tons a year	DIGEST table 113	high	

@@ -1,0 +1,152 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts.
+# Offices are written as they stand in the middle of a sentence. {n}: the number. Gaps of a day or more between two heads of government are days without a cabinet.
+# Sources: the days of the governments WP_GOUV; Vuillemin and La Chambre CHAPMAN; the air regions, corps and divisions KIRKLAND; Dautry WP_DAUTRY. The single ministers, the chiefs of the navy, the air armies of 1939 and the zones of 1940 are from memory and wait for a second reader.
+# The persons are those of history. A cabinet that falls earlier or later in a game needs a rule of its own: data/states/troubles.tsv.
+# ==== The state
+1936-01-01		state	France
+1936-01-01		state.sentence	France
+1936-01-01		state.short	France
+1936-01-01		state.full	the French Republic
+1936-01-01		empire	the French Empire
+1936-01-01		capital	Paris
+1936-01-01		ours	French
+1936-01-01		people	the French
+1936-01-01		person	a Frenchman
+1936-01-01		persons	Frenchmen
+1936-01-01		government	the Council of Ministers
+1936-01-01		government.seat	the Hôtel Matignon
+1936-01-01		parliament	the Chamber and the Senate
+1936-01-01		foreign	the Quai d'Orsay
+1936-01-01		foreign.full	the Ministry of Foreign Affairs
+1936-01-01		treasury	the Ministry of Finance
+1936-01-01	1936-06-03	warministry	the Ministry of War
+1936-06-04		warministry	the Ministry of National Defence and War
+1936-01-01		warministry.seat	the Rue Saint-Dominique
+1936-01-01		airministry	the Air Ministry
+1936-01-01		admiralty	the Ministry of the Navy
+1936-01-01		admiralty.seat	the Rue Royale
+1936-01-01		colonial	the Ministry of the Colonies
+1936-01-01	1939-09-19	supply	the Ministry of National Defence and War
+1939-09-20		supply	the Ministry of Armament
+1936-01-01		interior	the Ministry of the Interior
+# ==== The staffs
+1936-01-01	1938-01-20	highcommand	the Supreme War Council
+1938-01-21	1939-09-01	highcommand	the General Staff of National Defence
+1939-09-02		highcommand	the Grand Quartier Général
+1939-09-02		highcommand.short	the GQG
+1936-01-01		highcommand.committee	the Permanent Committee of National Defence
+1936-01-01		staff	the Army General Staff
+1936-01-01		airstaff	the Air Staff
+1936-01-01		navalstaff	the Naval Staff
+# ==== What large formations are called
+1936-01-01		army	army
+1936-01-01		armygroup	army group
+1936-01-01		corps	corps
+1936-01-01		division	division
+1936-01-01		expedition	the expeditionary corps
+1936-01-01	1936-12-31	airfleet	air region
+1937-01-01	1939-09-01	airfleet	air corps
+1939-09-02	1940-02-25	airfleet	air army
+1940-02-26		airfleet	zone of air operations
+1936-01-01		aircorps	air division
+1936-01-01		airgroup	groupe
+1936-01-01		airunit	escadrille
+1936-01-01		fortress	the Maginot line
+1936-01-01		fortress.troops	fortress troops
+1936-01-01		fleet.home	the Atlantic Squadron
+1936-01-01		fleet.south	the Mediterranean Squadron
+1936-01-01		reservists	the reserves
+1936-01-01		reservists.a	a division of series A
+1936-01-01		reservists.b	a division of series B
+1936-01-01		army.name	the French Army
+1936-01-01		navy.name	the French Navy
+1936-01-01		airforce.name	the French Air Force
+1936-01-01		colonialtroops	the colonial troops and the Army of Africa
+1936-01-01		tank	tank
+1936-01-01		conscript	conscript
+1939-09-02		worker.exempt	a worker on special assignment
+# ==== Money. A sum is written with the word behind it: 40 francs, 14 thousand million francs. No sign in front. 100 centimes to the franc
+1936-01-01		currency	franc
+1936-01-01		currency.plural	francs
+1936-01-01		currency.sign	F
+1936-01-01		currency.sum	{n} francs
+1936-01-01		currency.million	{n} million francs
+1936-01-01		currency.milliard	{n} thousand million francs
+1936-01-01	1939-09-01	currency.foreign	gold
+1939-09-02		currency.foreign	gold and dollars
+1936-01-01		centralbank	the Bank of France
+# ==== Persons, for headings and signatures
+1936-01-01		head.state.title	the President of the Republic
+1936-01-01	1940-07-10	head.state	Albert Lebrun
+1936-01-01		head.government.title	the President of the Council
+1936-01-01	1936-01-22	head.government	Pierre Laval
+1936-01-24	1936-06-04	head.government	Albert Sarraut
+1936-06-04	1937-06-21	head.government	Léon Blum
+1937-06-22	1938-03-10	head.government	Camille Chautemps
+1938-03-13	1938-04-08	head.government	Léon Blum
+1938-04-10	1940-03-20	head.government	Édouard Daladier
+1940-03-22	1940-06-16	head.government	Paul Reynaud
+1936-01-01	1936-01-22	minister.foreign	Pierre Laval
+1936-01-24	1936-06-04	minister.foreign	Pierre-Étienne Flandin
+1936-06-04	1938-03-10	minister.foreign	Yvon Delbos
+1938-03-13	1938-04-08	minister.foreign	Joseph Paul-Boncour
+1938-04-10	1939-09-13	minister.foreign	Georges Bonnet
+1939-09-13	1940-03-20	minister.foreign	Édouard Daladier
+1940-03-22	1940-05-18	minister.foreign	Paul Reynaud
+1940-05-18	1940-06-05	minister.foreign	Édouard Daladier
+1940-06-05	1940-06-16	minister.foreign	Paul Reynaud
+1936-01-01	1936-01-22	minister.war	Jean Fabry
+1936-01-24	1936-06-04	minister.war	General Louis Maurin
+1936-06-04	1940-05-18	minister.war	Édouard Daladier
+1940-05-18	1940-06-16	minister.war	Paul Reynaud
+1936-01-01	1936-01-22	minister.air	General Victor Denain
+1936-01-24	1936-06-04	minister.air	Marcel Déat
+1936-06-04	1938-01-18	minister.air	Pierre Cot
+1938-01-18	1940-03-20	minister.air	Guy La Chambre
+1940-03-22	1940-06-16	minister.air	André Laurent-Eynac
+1936-01-01	1936-06-04	minister.treasury	Marcel Régnier
+1936-06-04	1937-06-21	minister.treasury	Vincent Auriol
+1937-06-22	1938-01-14	minister.treasury	Georges Bonnet
+1938-01-18	1938-03-10	minister.treasury	Paul Marchandeau
+1938-03-13	1938-04-08	minister.treasury	Léon Blum
+1938-04-10	1938-10-31	minister.treasury	Paul Marchandeau
+1938-11-01	1940-03-20	minister.treasury	Paul Reynaud
+1940-03-22	1940-06-05	minister.treasury	Lucien Lamoureux
+1939-09-20	1940-06-16	minister.supply	Raoul Dautry
+1936-01-01	1940-05-19	chief.staff	General Maurice Gamelin
+1940-05-19		chief.staff	General Maxime Weygand
+1936-01-01	1936-12-31	chief.navy	Admiral Georges Durand-Viel
+1937-01-01		chief.navy	Admiral François Darlan
+1938-02-22	1940-07-10	chief.air	General Joseph Vuillemin
+# ==== Only when France has signed an armistice and its parliament has given up its powers. The days are those of history: 22 June and 10 July 1940. In a war that went another way this block must not be read, and the rows above go on
+1940-07-11		state.full	the French State
+1940-07-11		capital	Vichy
+1940-07-11		government	the Marshal's government
+1940-07-11		government.seat	Vichy
+1940-07-11		parliament	no parliament sits
+1940-07-11		warministry	the Secretariat of State for War
+1940-07-11		airministry	the Secretariat of State for Air
+1940-07-11		admiralty	the Secretariat of State for the Navy
+1940-07-11		highcommand	the staff of the armistice army
+1940-07-11		army.name	the armistice army
+1940-07-11		currency.foreign	the gold sent overseas
+1940-07-11		head.state.title	the Head of the French State
+1940-07-11		head.state	Marshal Philippe Pétain
+1940-07-11		head.government.title	the deputy head of the government
+1940-06-16	1940-07-10	head.government	Marshal Philippe Pétain
+1940-07-12	1940-12-13	head.government	Pierre Laval
+1940-12-14	1941-02-09	head.government	Pierre-Étienne Flandin
+1941-02-10		head.government	Admiral François Darlan
+1940-06-17	1940-10-27	minister.foreign	Paul Baudouin
+1940-10-28	1940-12-13	minister.foreign	Pierre Laval
+1940-12-14	1941-02-09	minister.foreign	Pierre-Étienne Flandin
+1941-02-10		minister.foreign	Admiral François Darlan
+1940-06-17	1940-09-05	minister.war	General Maxime Weygand
+1940-09-06	1941-11-12	minister.war	General Charles Huntziger
+1940-06-16		minister.treasury	Yves Bouthillier
+1940-06-18		free.name	Free France
+1940-06-18		free.head	General Charles de Gaulle
+1940-06-18	1941-09-23	free.seat	London
+1940-10-27	1941-09-23	free.government	the Empire Defence Council
+1941-09-24		free.government	the French National Committee

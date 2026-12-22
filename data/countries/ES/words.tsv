@@ -1,0 +1,154 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts. {n}: the number. Keys as in the other countries' words.tsv.
+# Two states stand here. To 31 March 1939 the rows are those of the Republic, from 1 April 1939 those of Franco's state. The dates are history's. If the Republic wins or the rising does not come, the rows of the Republic of peace go on; the program must then not switch on a date but on the fact.
+# Offices are written as they stand in the middle of a sentence. No title of praise is used for anybody: where the state called Franco "Caudillo" the word stands under own.title, for papers that quote the state itself.
+# Sources: heads of government and state and the seats of government WP_ESWAR; the ministries of 1939 WP_ESWW2 and GENERALSTAB; exchange INE43. From memory and waiting for a second reader: the days of the single ministers and of the chiefs of staff, and the names of air units before 1937.
+# ==== The Republic
+1936-01-01		state	Spain
+1936-01-01		state.short	Spain
+1936-01-01	1936-07-17	state.sentence	the Spanish Republic
+1936-07-18	1939-03-31	state.sentence	the government of the Republic
+1936-01-01	1939-03-31	state.full	the Spanish Republic
+1936-01-01	1936-11-06	capital	Madrid
+1936-11-06	1937-10-31	capital	Valencia
+1937-10-31	1939-01-26	capital	Barcelona
+1939-01-26	1939-03-31	capital	Madrid
+1936-01-01		ours	Spanish
+1936-07-18	1939-03-31	ours.army	Republican
+1936-07-18	1939-03-31	enemy.army	the rebels
+1936-01-01		people	the Spaniards
+1936-01-01		person	a Spaniard
+1936-01-01		persons	Spaniards
+1936-01-01	1939-03-31	government	the Council of Ministers
+1936-01-01	1936-11-06	government.seat	the Presidency in Madrid
+1936-11-06	1937-10-31	government.seat	Valencia
+1937-10-31	1939-01-26	government.seat	Barcelona
+1936-01-01	1939-03-31	parliament	the Cortes
+1936-01-01	1939-03-31	region.catalonia	the Generalitat
+1936-10-07	1937-08-26	region.basque	the Basque government
+1936-01-01	1939-03-31	foreign	the Ministry of State
+1936-01-01	1937-05-17	warministry	the Ministry of War
+1937-05-17	1939-03-31	warministry	the Ministry of National Defence
+1936-01-01	1936-09-04	admiralty	the Ministry of the Navy
+1936-09-04	1937-05-17	admiralty	the Ministry of the Navy and Air
+1937-05-17	1939-03-31	admiralty	the Under-Secretariat of the Navy
+1936-01-01	1936-09-04	airministry	the Directorate-General of Aeronautics
+1936-09-04	1937-05-17	airministry	the Ministry of the Navy and Air
+1937-05-17	1939-03-31	airministry	the Under-Secretariat of Aviation
+1936-01-01	1939-03-31	interior	the Ministry of the Interior
+1936-01-01		treasury	the Ministry of Finance
+1936-01-01	1937-05-17	supply	the Ministry of War
+1937-06-28	1939-03-31	supply	the Under-Secretariat of Armament
+1936-08-07	1938-08-11	supply.catalonia	the War Industries Commission in Barcelona
+1936-01-01	1936-07-17	colonial	the High Commission in Tetuán
+1936-01-01	1936-07-18	highcommand	the Ministry of War
+1936-10-16	1939-03-31	highcommand	the Supreme War Council
+1936-01-01		staff	the Central General Staff
+1936-01-01	1939-03-31	airstaff	the staff of the air forces
+1936-01-01		navalstaff	the Naval Staff
+1936-01-01		army	army
+1936-01-01	1936-07-17	army.peace	inspection of the army
+1936-01-01		armygroup	group of armies
+1938-04-16	1939-02-10	armygroup.east	the Group of Armies of the Eastern Region
+1938-04-16	1939-03-31	armygroup.centre	the Group of Armies of the Central Region
+1936-01-01		corps	army corps
+1936-01-01	1936-10-17	division	organic division
+1936-10-18		division	division
+1936-10-18	1939-03-31	brigade	mixed brigade
+1936-01-01	1936-07-18	army.name	the Spanish Army
+1936-07-19	1936-10-17	army.name	the militias and the loyal troops
+1936-10-18	1939-03-31	army.name	the People's Army
+1936-01-01	1939-03-31	navy.name	the Navy of the Republic
+1936-01-01	1939-03-31	airforce.name	the Air Forces of the Republic
+1936-01-01	1937-05-15	airfleet	air region
+1937-05-16	1939-03-31	airfleet	the air command of a front
+1936-01-01		aircorps	air wing
+1936-01-01		airgroup	group
+1936-01-01		airunit	squadron
+1936-01-01	1936-07-17	colonialtroops	the Army of Africa
+1936-10-14	1938-10-31	foreigntroops	the International Brigades
+1936-01-01		reservists	the reserve
+1936-01-01		conscript	conscript
+1936-01-01		tank	tank
+1936-01-01		currency	peseta
+1936-01-01		currency.plural	pesetas
+1936-01-01		currency.sign	Pta
+1936-01-01		currency.sum	{n} pesetas
+1936-01-01		currency.million	{n} million pesetas
+1936-01-01		currency.milliard	{n} thousand million pesetas
+1936-01-01	1939-03-31	currency.foreign	gold
+1936-01-01		centralbank	the Bank of Spain
+1936-01-01	1939-03-31	head.state.title	the President of the Republic
+1936-01-01	1936-04-07	head.state	Niceto Alcalá-Zamora
+1936-04-07	1936-05-10	head.state	Diego Martínez Barrio, acting
+1936-05-10	1939-02-27	head.state	Manuel Azaña
+1939-02-28	1939-03-31	head.state	nobody: Azaña has resigned
+1936-01-01	1939-03-31	head.government.title	the President of the Council
+1936-01-01	1936-02-19	head.government	Manuel Portela Valladares
+1936-02-19	1936-05-10	head.government	Manuel Azaña
+1936-05-10	1936-05-13	head.government	Augusto Barcía, acting
+1936-05-13	1936-07-18	head.government	Santiago Casares Quiroga
+1936-07-19	1936-07-19	head.government	Diego Martínez Barrio
+1936-07-19	1936-09-04	head.government	José Giral
+1936-09-04	1937-05-17	head.government	Francisco Largo Caballero
+1937-05-17	1939-03-05	head.government	Juan Negrín
+1939-03-05	1939-03-28	head.government	General José Miaja, for the National Defence Council in Madrid
+1936-02-19	1936-05-13	minister.war	General Carlos Masquelet
+1936-05-13	1936-07-18	minister.war	Santiago Casares Quiroga
+1936-09-04	1937-05-17	minister.war	Francisco Largo Caballero
+1937-05-17	1938-04-05	minister.war	Indalecio Prieto
+1938-04-05	1939-03-05	minister.war	Juan Negrín
+1936-09-04	1937-05-17	minister.navy	Indalecio Prieto
+1936-02-19	1936-09-04	minister.foreign	Augusto Barcía
+1936-09-04	1937-05-17	minister.foreign	Julio Álvarez del Vayo
+1937-05-17	1938-04-05	minister.foreign	José Giral
+1938-04-05	1939-03-05	minister.foreign	Julio Álvarez del Vayo
+1937-05-20	1939-02-28	chief.staff	General Vicente Rojo
+# ==== Franco's state
+1939-04-01		state.sentence	Franco's Spain
+1939-04-01		state.full	the Spanish State
+1939-04-01		capital	Madrid
+1939-04-01	1939-10-18	government.seat	Burgos
+1939-10-18		government.seat	the palace of El Pardo
+1939-04-01		government	Franco's cabinet
+1939-04-01		parliament	no parliament sits
+1939-04-01		party	the Falange
+1939-04-01		party.full	the Falange Española Tradicionalista y de las JONS, the only party allowed
+1939-04-01		foreign	the Ministry of Foreign Affairs
+1939-04-01	1939-08-08	warministry	the Ministry of National Defence
+1939-08-08		warministry	the Ministry of the Army
+1939-04-01	1939-08-08	admiralty	the Under-Secretariat of the Navy
+1939-08-08		admiralty	the Ministry of the Navy
+1939-08-08		airministry	the Air Ministry
+1939-04-01		interior	the Ministry of the Interior
+1939-04-01	1941-09-24	supply	the Ministry of Industry and Commerce
+1941-09-25		supply	the National Institute of Industry
+1939-04-01		colonial	the High Commission in Tetuán
+1939-04-01		highcommand	Franco's headquarters
+1939-08-30		highcommand.committee	the High General Staff
+1939-04-01		airstaff	the Air Staff
+1939-04-01		army.name	the Spanish Army
+1939-04-01		navy.name	the Spanish Navy
+1939-04-01	1939-10-06	airforce.name	the air force
+1939-10-07		airforce.name	the Ejército del Aire
+1939-04-01		airfleet	air region
+1939-04-01	1939-11-08	aircorps	wing
+1939-11-09		aircorps	air regiment
+1939-04-01		army.peace	military region
+1939-04-01		colonialtroops	the Army of Morocco
+1941-06-27		expedition	the Volunteer Division
+1939-04-01		currency.foreign	pounds and dollars
+1939-04-01		head.state.title	the Head of State
+1939-04-01		head.state	General Francisco Franco
+1939-04-01		head.government.title	the head of the government
+1939-04-01		head.government	General Francisco Franco
+1939-04-01		own.title	the Caudillo
+1939-08-09	1940-10-16	minister.foreign	Colonel Juan Beigbeder
+1940-10-17		minister.foreign	Ramón Serrano Suñer
+1939-04-01	1941-05-04	minister.interior	Ramón Serrano Suñer
+1941-05-05		minister.interior	Colonel Valentín Galarza
+1939-08-09		minister.war	General José Enrique Varela
+1939-08-09	1940-06-27	minister.air	General Juan Yagüe
+1940-06-27		minister.air	General Juan Vigón
+1939-08-09		minister.navy	Admiral Salvador Moreno
+1940-10-17		minister.supply	Demetrio Carceller

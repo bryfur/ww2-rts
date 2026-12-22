@@ -1,0 +1,242 @@
+date	what	value	unit	source	confidence	note
+# What Spain had, made, bought and lost, for step A of docs/countries.md. A level (gold, men., reserve, fleet., aircraft., tanks) holds on that day. A flow stands with the first day of its period, and the unit names the period.
+# Rows rate.* are what the simulation starts with, a month each: 1936-01-01 the Republic, 1939-09-01 Franco's state. Everything else is what history made of it. Metric tons.
+# Rows of the civil war carry the side in the note where they are not the whole country. INE43 gives the years 1936 to 1938 for the whole of Spain, both zones together.
+# Best sourced: steel, coal, ore, harvests, foreign trade, prices of the pound and the dollar, the prisons (record.tsv), the budgets of 1936, 1940 and 1941, aircraft of September 1939. Weak: everything the arms factories made. No source we could open has the yearly output of rifles, guns, shells and lorries in Spain for 1936 or for 1939 to 1941; those rates are marked ours and low.
+# Not found: oil stocks on any day except lubricants in March 1941; monthly oil imports (Caruana and Rockoff have them in an appendix we could not open); gold and currency held in September 1939; dollars earned; what each side in the war spent in all.
+# INE36, INE34, INE43: tables named in the note; numbers were read from the scans and from their text layer, which has errors; where a digit was doubtful the row says so.
+# ==== The two starts: monthly rates for the simulation. source ours: we divided a year, or guessed; the note says which
+1936-01-01	rate.steel	49.6	thousand tons a month	ours	high	594.7 thousand tons in 1935, INE43 table on iron and steel; SJB39 has 48.8
+1939-09-01	rate.steel	48.7	thousand tons a month	ours	high	584.3 thousand tons in 1939, INE43. In 1940 it was 54.6
+1936-01-01	rate.coal	606	thousand tons a month	ours	high	7,267,878 tons in 1935, anthracite, hard coal and lignite, INE43
+1939-09-01	rate.coal	640	thousand tons a month	ours	medium	Between 1939 (567) and 1940 (785), INE43; the course within the year was not found
+1936-01-01	rate.coal_imports	83	thousand tons a month	ours	high	997,788 tons of hard coal in 1935, nearly all British, INE43 imports. Anthracite, 76,764 tons, and coke, 80,182, come on top
+1939-09-01	rate.coal_imports	3	thousand tons a month	ours	medium	27,580 tons from April to December 1939, INE43 imports
+1936-01-01	rate.petrol_sales	30	thousand tons a month	ours	medium	41.1 million litres a month in 1933 (INE34), at 0.73 kg a litre; the sum of sales was a little higher in 1934 (INE36)
+1936-01-01	rate.oil_imports	78	thousand tons a month	ours	medium	965,672 tons of "monopoly goods" in 1935, INE43 imports. These are petroleum products and tobacco; we took off 25,000 tons for tobacco, a guess
+1939-09-01	rate.oil_imports	54	thousand tons a month	ours	medium	506,792 tons of the same goods from April to December 1939, less 2,000 a month for tobacco, a guess
+1936-01-01	rate.budget_forces	66	million pesetas a month	ours	high	First quarter of 1936: War 143.5, Navy 53.8 millions, GACETA36. The air force stands under other heads. The credit of the Navy fell to 39.3 in the third quarter
+1939-09-01	rate.budget_forces	163	million pesetas a month	ours	low	That of 1940, ordinary and extraordinary; for the last months of 1939 no budget was printed
+1936-01-01	rate.rifles	1500	rifles a month	ours	low	The works at Oviedo and La Coruña could make more; a guess after the pattern of a small arsenal
+1939-09-01	rate.rifles	4000	rifles a month	ours	low	Guess. The army had more captured rifles than men
+1936-01-01	rate.machine_guns	40	guns a month	ours	low	Guess; Hotchkiss guns were made at Oviedo
+1939-09-01	rate.machine_guns	100	guns a month	ours	low	Guess
+1936-01-01	rate.field_guns	4	guns a month	ours	low	Guess; Trubia, Seville, Placencia and Reinosa made guns in small series
+1939-09-01	rate.field_guns	8	guns a month	ours	low	Guess; captured Soviet guns were rebuilt
+1936-01-01	rate.shells	15	thousand rounds a month	ours	low	Guess. In July 1936 the depots had shells for days
+1939-09-01	rate.shells	60	thousand rounds a month	ours	low	Guess; the works of the war ran on, without copper and cotton
+1936-01-01	rate.tanks	0	tanks a month	ours	medium	None in series; a handful of trial tanks at Trubia
+1939-09-01	rate.tanks	0	tanks a month	WP_TANKS_ES	high	The Verdeja stayed a prototype until after 1941
+1936-01-01	rate.aircraft	4	aircraft a month	ours	low	CASA and Hispano-Suiza under licence; a guess for a poor year
+1939-09-01	rate.aircraft	2	aircraft a month	ours	medium	14 CR.32 in 1940 and 75 in 1941, GENERALSTAB; the I-15 and I-16 started from parts in 1940 and 1941
+1936-01-01	rate.lorries	0	lorries a month	ours	medium	Lorries were imported or put together from American parts; 26,482 tons of vehicles and parts came in 1935, INE43 imports
+1939-09-01	rate.lorries	0	lorries a month	ours	medium	The same; 5,508 tons from April to December 1939
+1936-01-01	rate.wheat_harvest	358	thousand tons a month	ours	high	A twelfth of 4,300 thousand tons in 1935, INE43 wheat. It feeds the country in a normal year
+1939-09-01	rate.wheat_harvest	239	thousand tons a month	ours	high	A twelfth of 2,870 thousand tons in 1939. Need, by the state's own claims of a gap: about 330
+# ==== Steel, pig iron, ore, coal: the whole of Spain
+1934-01-01	steel	647.0	thousand tons a year	INE43	high	INE36 has 648.9 with wrought iron
+1935-01-01	steel	594.7	thousand tons a year	INE43	high	
+1936-01-01	steel	372.7	thousand tons a year	INE43	high	SJB39 has 287
+1937-01-01	steel	166.5	thousand tons a year	INE43	medium	SJB39 has 98. The Basque works stood still from June
+1938-01-01	steel	573.5	thousand tons a year	INE43	medium	SJB39 has 470. Nearly all in Franco's hands
+1939-01-01	steel	584.3	thousand tons a year	INE43	high	
+1940-01-01	steel	655.0	thousand tons a year	INE43	high	
+1941-01-01	steel	681.3	thousand tons a year	INE43	high	
+1929-01-01	steel	1003.4	thousand tons a year	INE43	high	The highest before the war: what the works could do
+1935-01-01	pig_iron	341.1	thousand tons a year	INE43	high	
+1936-01-01	pig_iron	225.6	thousand tons a year	INE43	high	
+1937-01-01	pig_iron	132	thousand tons a year	INE43	high	
+1938-01-01	pig_iron	436.4	thousand tons a year	INE43	high	
+1939-01-01	pig_iron	473.4	thousand tons a year	INE43	high	
+1940-01-01	pig_iron	626	thousand tons a year	INE43	medium	Read from a broken line of the scan
+1941-01-01	pig_iron	537	thousand tons a year	INE43	medium	Read from a broken line of the scan
+1935-01-01	iron_ore	2815.1	thousand tons a year	INE43	high	
+1936-01-01	iron_ore	2266.3	thousand tons a year	INE43	high	
+1937-01-01	iron_ore	1269.7	thousand tons a year	INE43	high	
+1938-01-01	iron_ore	2544.9	thousand tons a year	INE43	high	
+1939-01-01	iron_ore	2442	thousand tons a year	INE43	high	
+1940-01-01	iron_ore	2236	thousand tons a year	INE43	high	
+1941-01-01	iron_ore	1719	thousand tons a year	INE43	high	
+1935-01-01	iron_pyrites	1445.7	thousand tons a year	INE43	high	Table on iron; the pyrites counted with copper come on top
+1938-01-01	iron_pyrites	2527.3	thousand tons a year	INE43	high	
+1939-01-01	iron_pyrites	1352	thousand tons a year	INE43	medium	
+1940-01-01	iron_pyrites	894	thousand tons a year	INE43	high	
+1941-01-01	iron_pyrites	217	thousand tons a year	INE43	high	
+1935-01-01	coal	7267.9	thousand tons a year	INE43	high	Anthracite 650, hard coal 6,297, lignite 321
+1936-01-01	coal	3471.4	thousand tons a year	INE43	high	
+1937-01-01	coal	2292.3	thousand tons a year	INE43	high	
+1938-01-01	coal	5814.5	thousand tons a year	INE43	high	
+1939-01-01	coal	6799.8	thousand tons a year	INE43	high	
+1940-01-01	coal	9430.8	thousand tons a year	INE43	medium	Sum of the three kinds; the printed total was read as 9,417
+1941-01-01	coal	9555.8	thousand tons a year	INE43	medium	Sum of the three kinds; the printed total was read as 9,599
+1935-01-01	coal_imports	997.8	thousand tons a year	INE43	high	Hard coal only
+1939-04-01	coal_imports	27.6	thousand tons in nine months	INE43	high	
+1940-01-01	coal_imports	103.2	thousand tons a year	INE43	high	
+1941-01-01	coal_imports	71.2	thousand tons a year	INE43	high	
+# ==== Oil. Spain has no crude oil. Campsa, a state monopoly since 1927, imports and sells
+1933-01-01	petrol_sales	493.1	million litres a year	INE34	high	41.1 a month, 49 in August and 34 in February
+1933-01-01	lubricant_sales	36.7	thousand tons a year	INE34	high	
+1934-01-01	petrol_sales_value	353.0	million pesetas a year	INE36	high	331.7 in 1933
+1934-01-01	oil_and_tobacco_imports	948.7	thousand tons a year	INE43	high	"Goods of official trade and monopolies"
+1935-01-01	oil_and_tobacco_imports	965.7	thousand tons a year	INE43	high	
+1939-04-01	oil_and_tobacco_imports	506.8	thousand tons in nine months	INE43	high	
+1940-01-01	oil_and_tobacco_imports	852.6	thousand tons a year	INE43	high	In spite of the embargo of the summer
+1941-01-01	oil_and_tobacco_imports	517.3	thousand tons a year	INE43	medium	One digit of the scan is doubtful
+1940-08-08	petrol_stock	1.5	months of war	AVALON_ES no. 1	medium	What the Foreign Minister told the German ambassador; he wanted petrol from him
+1940-09-07	oil_quota	80	per cent of the use before 1936	NBER_DIGEST	medium	What London and Washington let through after the first embargo; the day is that of the talks, not of the rule
+1941-03-31	lubricant_stock	9.0	thousand tons	FRUS41 d. 883	high	Less than that; three months. Quota for April to June 12
+1941-09-15	petrol_quota	75	thousand tons a quarter	FRUS41 d. 899	medium	What Campsa asked for from the United States
+1941-07-01	oil_quota	53	per cent of the use before 1936	ours	low	"One third less" in the second half of 1941, NBER_DIGEST, taken from 80
+# ==== Gold and currency
+1935-12-31	gold	2536.3	million gold pesetas	INE36	high	Bank of Spain, balance, gold abroad included. At 0.2903 g of fine gold a peseta 736 tonnes
+1936-07-17	gold	635	tonnes of fine gold	WP_GOLD	medium	In Madrid; 718 million dollars at the price of 1936. Viñas and Martín Aceña were not opened
+1936-10-25	gold_to_moscow	510	tonnes	WP_GOLD	medium	7,800 boxes from Cartagena; coins, gross weight. 72.6 per cent of the stock
+1937-03-31	gold_to_paris	174	tonnes of fine gold	WP_GOLD	medium	From July 1936; 196 million dollars
+1938-04-28	gold	0	tonnes	WP_GOLD	medium	The Republic's: the last order to sell in Moscow. How the last part was used is argued about
+1939-07-31	gold_from_france	40.2	tonnes	WP_GOLD	medium	Held at Mont-de-Marsan and given to Franco after the war; the day is ours
+1941-12-31	gold	542.1	million pesetas	INE43	medium	Balance of the Bank of Spain; at which price for gold it does not say. No balance was printed for 1936 to 1940
+1935-01-01	pound	36.0	pesetas	INE43	high	Mean of the year. Dollar 7.35, Reichsmark 2.95
+1939-01-01	pound	41.65	pesetas	INE43	high	Franco's official rate. Dollar 9.36, Reichsmark 3.56
+1941-01-01	pound	40.5	pesetas	INE43	high	Dollar 10.95, Reichsmark 4.24. The free price was far higher
+1939-04-01	debt_to_germany	212	million dollars	WP_ESWW2	low	For arms in the civil war. Berlin and Madrid had different sums
+1939-04-01	help_from_italy	400	million dollars	OOB	medium	Two thirds of it let off
+1940-03-18	loan_britain	2.0	million pounds	HANSARD_ES40	high	For goods; a further sum for old debts
+1941-04-07	loan_britain	2.5	million pounds	HANSARD_ES41	high	
+1939-07-15	credit_america	250	thousand bales of cotton	FRUS40 d. 931	high	Export-Import Bank; July 1939, the day is ours
+# ==== The budget of the forces
+1936-01-01	budget_war	143.5	million pesetas a quarter	GACETA36	high	Ministry of War, first quarter
+1936-04-01	budget_war	127.0	million pesetas a quarter	GACETA36	medium	The half-year less the first quarter
+1936-07-01	budget_war	124.4	million pesetas a quarter	GACETA36	high	As voted, before the rising
+1936-01-01	budget_navy	53.8	million pesetas a quarter	GACETA36	high	
+1936-07-01	budget_navy	39.3	million pesetas a quarter	GACETA36	high	
+1936-01-01	budget_morocco	42.0	million pesetas a quarter	GACETA36	high	"Action of Spain in Morocco"; part of it for troops
+1936-01-01	budget_state	4815.9	million pesetas a year	GACETA36	high	Credits foreseen for 1936
+1940-01-01	budget_army	1135.0	million pesetas a year	INE43	high	833.4 ordinary, 301.7 extraordinary
+1940-01-01	budget_navy	274.1	million pesetas a year	INE43	high	164.8 and 109.3
+1940-01-01	budget_air	544.6	million pesetas a year	INE43	medium	295.6 and 249.0; one digit of the scan is doubtful
+1940-01-01	budget_state	7161.2	million pesetas a year	INE43	high	5,960.2 and 1,201.0. Prisons, police and Falange on top of the forces
+1941-01-01	budget_army	1474.3	million pesetas a year	INE43	high	1,068.6 and 405.7
+1941-01-01	budget_navy	364.5	million pesetas a year	INE43	high	219.5 and 145.0
+1941-01-01	budget_air	400.3	million pesetas a year	INE43	high	314.3 and 86.0
+1941-01-01	budget_state	8318.8	million pesetas a year	INE43	high	6,840.2 and 1,478.6
+# ==== Men
+1934-12-31	men.army	129394	men	INE36	high	On paper, other ranks: 99,020 at home and on the islands, 21,649 Europeans and 8,725 Moroccans in Africa. 8,542 officers, 83 generals and 15,214 sergeants and the like come on top
+1936-01-01	men.army	120000	men	OOB	medium	Between 100,000 and 140,000; many conscripts are on leave
+1936-01-01	men.africa	30000	men	INE36	medium	End of 1934
+1934-12-31	men.navy	11937	men	INE36	high	Sailors; 1,378 marines
+1934-12-31	men.police	67615	men	INE36	high	Officers and men: Civil Guard 34,366, Security and Assault Guards 17,660, Carabineers 15,589; 460 men in customs boats and 3,777 detectives come on top
+1934-01-01	class	156412	men fit a year	INE36	high	Of 234,244 on the lists; 27,034 did not appear
+1936-01-01	reserve	400000	men	OOB	low	Trained men behind the army; between 300,000 and 500,000
+1936-07-20	men.army	45000	men	OOB	medium	Government side, soldiers: 33,000 to 57,000; and 34,000 to 52,000 police
+1936-07-20	men.rebels	74000	men	OOB	medium	48,000 to 100,000; and 24,000 to 41,000 police
+1936-12-31	men.army	285000	men	OOB	low	Government side, 250,000 to 320,000
+1936-12-31	men.rebels	220000	men	OOB	medium	190,000 to 250,000
+1937-04-30	men.army	350000	men	OOB	low	Government side
+1937-04-30	men.rebels	335000	men	OOB	low	
+1938-01-01	men.army	700000	men	OOB	medium	Government side
+1938-01-01	men.rebels	700000	men	OOB	medium	
+1938-07-20	men.army	800000	men	OOB	medium	Government side, its highest; boys of 17 called up
+1938-07-20	men.rebels	880000	men	OOB	medium	
+1939-02-10	men.army	450000	men	OOB	low	Government side, centre and south only
+1939-04-01	men.army	1020500	men	WP_ESWW2	medium	Franco's army at the end, 60 divisions
+1939-09-01	men.army	400000	men	ours	low	Between the end of the war and 250,000 at the beginning of 1940; the days of the discharges were not found
+1940-01-01	men.army	250000	men	WP_ESWW2	medium	The same article speaks elsewhere of more than half a million kept under arms; which months are meant it does not say
+1941-01-01	men.army	400000	men	ours	low	Classes were called back after June 1940; a guess between 250,000 and the half million of the literature
+1939-09-01	reserve	900000	men	ours	low	Men of Franco's army sent home; those of the Republic's army were as many and are not counted, for the state did not arm them
+1941-07-13	men.blue_division	18000	men	WP_BLUEDIV	high	In German uniform and pay, in Russia from October. About 45,000 served by 1944
+# ==== Aircraft
+1936-01-01	aircraft.all	325	aircraft	OOB	medium	Between 250 and 400, most of the Breguet 19 and Nieuport 52 of the twenties
+1936-07-20	aircraft.all	250	aircraft	OOB	medium	Government side, 200 to 300; the rebels 90 to 150
+1938-07-20	aircraft.all	250	aircraft	OOB	medium	Government side; the rebels 500 to 650
+1939-09-01	aircraft.all	1000	aircraft	GENERALSTAB	medium	"About a thousand", most of them worn
+1940-01-01	aircraft.fighter_cr32	193	aircraft	GENERALSTAB	high	119 fit to fly. The best sourced figure for fighters; September 1939 will have been near it
+1939-09-01	aircraft.fighter_bf109	41	aircraft	GENERALSTAB	high	27 of them E models
+1939-09-01	aircraft.fighter_he112	15	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.fighter_g50	11	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.fighter_i16	21	aircraft	GENERALSTAB	high	Captured
+1939-09-01	aircraft.bomber_sm79	84	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.bomber_he111	58	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.bomber_sm81	42	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.bomber_ju52	25	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.bomber_sb2	18	aircraft	GENERALSTAB	high	Captured
+1939-09-01	aircraft.bomber_br20	10	aircraft	GENERALSTAB	high	
+1939-09-01	aircraft.dive_hs123	14	aircraft	GENERALSTAB	high	
+1937-01-01	aircraft_made.i15	230	aircraft to January 1939	I15_EXTRACTS	low	Government side, at Sabadell and Reus from the middle of 1937. The sources we saw as extracts have from 230 to 287
+1940-01-01	aircraft_made.cr32	14	aircraft a year	GENERALSTAB	high	Hispano Aviación, Seville
+1941-01-01	aircraft_made.cr32	75	aircraft a year	GENERALSTAB	high	
+1941-01-01	aircraft_made.i15	60	aircraft since November 1940	GENERALSTAB	medium	Put together at Sabadell from what the war had left; more than 60
+1941-01-01	aircraft_made.i16	24	aircraft in 1940 to 1942	GENERALSTAB	medium	Jerez de la Frontera
+1941-12-31	aircraft_made.bombers	0	aircraft	GENERALSTAB	high	The first Heinkel 111 made in Spain flew in May 1945
+# ==== Tanks, guns, lorries
+1936-01-01	tanks	10	tanks	OOB	medium	Renault FT, five in each of two regiments, fit for use
+1936-01-01	lorries_army	1600	vehicles	OOB	medium	The whole army
+1936-07-20	guns	900	guns	OOB	medium	Both sides together, 800 to 1,000
+1939-09-01	tanks	283	tanks	WP_TANKS_ES	medium	139 T-26, and 144 Panzer I and CV-33 together. Four regiments, a fifth in Africa in 1941
+1939-09-01	guns	2700	guns	OOB	low	Franco's in March 1939, 2,500 to 3,000, of many kinds
+1934-01-01	vehicles_registered	22571	vehicles a year	INE43	high	New ones, all kinds of motor vehicles, by province
+1935-01-01	vehicles_registered	26064	vehicles a year	INE43	high	
+1936-01-01	vehicles_registered	13013	vehicles a year	INE43	high	
+1937-01-01	vehicles_registered	951	vehicles a year	INE43	medium	
+1938-01-01	vehicles_registered	1206	vehicles a year	INE43	medium	
+1939-01-01	vehicles_registered	5784	vehicles a year	INE43	medium	
+1940-01-01	vehicles_registered	9812	vehicles a year	INE43	high	
+1941-01-01	vehicles_registered	6744	vehicles a year	INE43	high	Corrected by the source
+1935-01-01	vehicle_imports	26482	tons a year	INE43	high	Motor vehicles and parts
+1939-04-01	vehicle_imports	5508	tons in nine months	INE43	high	
+1940-01-01	vehicle_imports	10494	tons a year	INE43	high	
+1941-01-01	vehicle_imports	2999	tons a year	INE43	high	
+1935-01-01	rubber_imports	24.7	thousand tons a year	INE43	high	
+1940-01-01	rubber_imports	3.6	thousand tons a year	INE43	high	
+1941-01-01	rubber_imports	3.7	thousand tons a year	INE43	high	
+# ==== What the Republic's factories made. Only single figures were found
+1937-10-01	workers_arms_catalonia	65000	people	WP_CIG	medium	50,000 to 80,000 in some 500 workshops
+1937-09-01	cartridge_cases_girona	20	million since August 1936	PAGES	medium	One works of 300 people, in Tarradellas' own report
+1937-10-01	cartridges_f7	9	million in one month	WP_CIG	medium	The best month of one works in Barcelona
+1937-10-31	hand_grenades_f9	2	million since August 1936	WP_CIG	medium	Two million empty ones lay in store
+1937-04-01	tnt_f3	56	tons a month	WP_CIG	medium	TNT and the like, one works
+# ==== What came from abroad in the civil war
+1936-10-04	from_ussr.aircraft	720	aircraft to January 1939	OOB	high	To the government; 634 to 806
+1936-10-04	from_ussr.tanks	347	tanks to January 1939	OOB	high	To the government; 331 to 362
+1936-10-04	from_ussr.guns	1465	guns to January 1939	OOB	medium	To the government; 1,034 to 1,895
+1936-08-15	from_mexico.rifles	20000	rifles to December 1937	OOB	high	To the government; and 20 million cartridges
+1936-08-01	from_france.aircraft	175	aircraft to February 1939	OOB	low	To the government; 100 to 250
+1936-07-27	from_germany.aircraft	670	aircraft to March 1939	OOB	high	To the rebels; 600 to 740, flown by Germans for the most part
+1936-10-07	from_germany.tanks	122	tanks to March 1939	WP_TANKS_ES	high	To the rebels; Panzer I
+1936-07-30	from_italy.aircraft	763	aircraft to March 1939	OOB	high	To the rebels
+1936-08-26	from_italy.tanks	157	tanks to March 1939	OOB	high	To the rebels; CV-33
+1936-12-23	from_italy.guns	1801	guns to March 1939	OOB	high	To the rebels, most of them left behind
+1936-07-20	from_america.lorries	12000	lorries to March 1939	OOB	high	To the rebels, on credit, with oil from Texaco
+# ==== The fleet
+1936-01-01	fleet.battleships	2	ships	OOB	high	Jaime I; España laid up
+1936-01-01	fleet.heavy_cruisers	0	ships	OOB	high	Canarias and Baleares building
+1936-01-01	fleet.light_cruisers	5	ships	OOB	high	República in reserve
+1936-01-01	fleet.destroyers	16	ships	OOB	high	Five more afloat and not ready. INE36 has 17 and 8 building
+1936-01-01	fleet.torpedo_boats	12	ships	INE36	medium	Old ones
+1936-01-01	fleet.submarines	12	boats	OOB	medium	Six of the B class and six of the C class. ships_1936-01-01.tsv has 14: it counts General Mola and General Sanjurjo, which were Italian boats until 1937 (from memory); INE36 has 14 with one building
+1936-01-01	fleet.gunboats	5	ships	INE36	high	
+1939-09-01	fleet.battleships	0	ships	OOB	high	Both lost in 1937
+1939-09-01	fleet.heavy_cruisers	1	ships	OOB	high	Canarias; Baleares sunk in March 1938
+1939-09-01	fleet.light_cruisers	5	ships	OOB	high	Two of them old and in reserve; two more were soon in the yard for years (WP_ESWW2)
+1939-09-01	fleet.destroyers	20	ships	OOB	high	Two in reserve. The eight that came back from Bizerta were in a bad state (RGM)
+1939-09-01	fleet.submarines	5	boats	OOB	low	
+1941-11-15	built.gunboats	1	ships	RGM	medium	Eolo, laid down in 1938. No larger ship was begun and finished by the end of 1941
+1937-07-01	merchant_fleet	1054.7	thousand gross tons	OOB	high	867 ships
+1938-07-01	merchant_fleet	959.0	thousand gross tons	OOB	high	839 ships
+1939-07-01	merchant_fleet	902.3	thousand gross tons	OOB	high	777 steamers and motor ships
+1940-11-17	merchant_ships_for_grain	350	thousand tons	FRUS40 d. 956	medium	Half of the tramp tonnage, held ready
+# ==== Food and trade
+1935-01-01	wheat_harvest	4299.7	thousand tons a year	INE43	high	Mean of 1931 to 1935: 4,363.7
+1939-01-01	wheat_harvest	2869.9	thousand tons a year	INE43	high	As reported; farmers reported too little
+1940-01-01	wheat_harvest	2161.3	thousand tons a year	INE43	high	
+1941-01-01	wheat_harvest	2813.2	thousand tons a year	INE43	high	
+1935-01-01	wheat_imports	0.8	thousand tons a year	INE43	high	
+1939-04-01	wheat_imports	361.1	thousand tons in nine months	INE43	high	
+1940-01-01	wheat_imports	674.0	thousand tons a year	INE43	high	
+1941-01-01	wheat_imports	448.5	thousand tons a year	INE43	high	And 256.4 of maize
+1940-12-07	wheat_gap	1000	thousand tons	AVALON_ES no. 11	medium	What Franco told Canaris. In September the Minister of Industry had spoken of 1,300, then of 800 (FRUS40 d. 933, 936)
+1935-01-01	imports	5076	thousand tons a year	INE43	high	Exports 6,364
+1940-01-01	imports	2980	thousand tons a year	INE43	high	Exports 2,845
+1941-01-01	imports	2572	thousand tons a year	INE43	high	Exports 2,224
+1935-01-01	imports_from_britain	1346.8	thousand tons a year	INE43	high	Germany 272.5, France 153.6
+1941-01-01	imports_from_britain	159.1	thousand tons a year	INE43	high	Germany 35.5, France 36.3, Argentina 696.8
+1941-01-01	ration_oil	151.1	thousand tons a year	INE43	high	Olive oil given out on ration to civilians: six kilograms a head. Sugar 77.6, pulses 79.4

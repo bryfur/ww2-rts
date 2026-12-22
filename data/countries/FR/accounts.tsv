@@ -1,0 +1,404 @@
+date	what	value	unit	source	confidence	note
+# What France had, made, bought and lost, for step A of docs/countries.md. A level (gold, stock, men, fleet., pieces) holds on that day. A flow stands with the first day of its period, and the unit names the period. Names follow the file of the United Kingdom where the thing is the same.
+# Rows rate.* are what the simulation starts with on 1 January 1936 and 1 September 1939; everything else is what history made of it. Tonnes are metric. confidence as in data/nation: high, medium, low.
+# SENAT_SECRET and SENAT_ARMY40 and SENAT_AIR40 are French parliamentary papers read as scans: digits that a scan garbled were set right only where the sense left no doubt, and then the note says so.
+# Not found: the outlay for the forces in francs by year; rifles, in store or made; field guns made; lorries in store; oil in store at either start for the whole country; a month-by-month table of aircraft and tanks (Truelle, Jacomet and Frankenstein have them, we could not open these); deliveries from America by month; most of industry after June 1940.
+# ==== The two starts: monthly rates for the simulation. source ours: we divided, or drew a line between two values of the tables below
+1936-01-01	rate.steel	561	thousand tonnes a month	NBER_STEEL	high	January 1936
+1939-09-01	rate.steel	640	thousand tonnes a month	ours	medium	The year 1939 (7908, BGS) less January to July (4705, NBER_STEEL), over five months: mobilisation and the border mines cost a sixth of the summer rate of 742 to 763
+1936-01-01	rate.coal	4172	thousand tonnes a month	NBER_COAL	high	January 1936, with lignite
+1939-09-01	rate.coal	4060	thousand tonnes a month	ours	medium	The year 1939 (50249, BGS) less January to July (29951, NBER_COAL), over five months
+1936-01-01	rate.coal_imports	1550	thousand tonnes a month	ours	medium	A twelfth of 18,637 in 1936, BGS
+1939-09-01	rate.coal_imports	1000	thousand tonnes a month	ours	low	Between a twelfth of 1939 (1,170) and of the first half of 1940; Britain has to deliver what came from Germany and Poland
+1936-01-01	rate.oil_imports	600	thousand tonnes a month	ours	medium	Crude and products, a twelfth of about 7,280 in 1936, BGS
+1939-09-01	rate.oil_imports	550	thousand tonnes a month	ours	low	A twelfth of about 7,150 in 1939 is 596; tankers were short from September on, SENAT_ARMY40
+1936-01-01	rate.aircraft	45	aircraft a month	ours	low	Military aircraft of all kinds; 422 combat aircraft were ordered in the whole of 1937, SENAT_SECRET. As in data/nation/powers.tsv
+1939-09-01	rate.aircraft	240	aircraft a month	ours	medium	Modern combat aircraft; 260 a month from September to December 1939, more than 200 before, SENAT_SECRET
+1936-01-01	rate.tanks	15	tanks a month	ours	low	Prototypes and first series; 41 light tanks in November 1936 and 14 in November 1937, SENAT_SECRET
+1939-09-01	rate.tanks	111	tanks a month	WP_FRAFV	medium	445 taken over from September to December 1939
+1939-09-01	rate.lorries	466	lorries a month	SENAT_SECRET	medium	Made in September 1939 for the army; the army lived on requisitioned ones
+1939-09-01	rate.guns	210	guns a month	ours	low	136 anti-tank and 74 anti-aircraft guns in October 1939, SENAT_SECRET; guns for tanks and field guns not counted
+1939-09-01	rate.shells_75	243	thousand shells a month	SENAT_SECRET	medium	October 1939
+# ==== Steel, monthly. Ingots and castings, metric tonnes. The series ends in July 1939
+1936-01-01	steel_monthly	561	thousand tonnes a month	NBER_STEEL	high	
+1936-02-01	steel_monthly	538	thousand tonnes a month	NBER_STEEL	high	
+1936-03-01	steel_monthly	575	thousand tonnes a month	NBER_STEEL	high	
+1936-04-01	steel_monthly	571	thousand tonnes a month	NBER_STEEL	high	
+1936-05-01	steel_monthly	609	thousand tonnes a month	NBER_STEEL	high	
+1936-06-01	steel_monthly	503	thousand tonnes a month	NBER_STEEL	high	
+1936-07-01	steel_monthly	542	thousand tonnes a month	NBER_STEEL	high	
+1936-08-01	steel_monthly	460	thousand tonnes a month	NBER_STEEL	high	
+1936-09-01	steel_monthly	545	thousand tonnes a month	NBER_STEEL	high	
+1936-10-01	steel_monthly	627	thousand tonnes a month	NBER_STEEL	high	
+1936-11-01	steel_monthly	579	thousand tonnes a month	NBER_STEEL	high	
+1936-12-01	steel_monthly	591	thousand tonnes a month	NBER_STEEL	high	
+1937-01-01	steel_monthly	608	thousand tonnes a month	NBER_STEEL	high	
+1937-02-01	steel_monthly	624	thousand tonnes a month	NBER_STEEL	high	
+1937-03-01	steel_monthly	679	thousand tonnes a month	NBER_STEEL	high	
+1937-04-01	steel_monthly	684	thousand tonnes a month	NBER_STEEL	high	
+1937-05-01	steel_monthly	651	thousand tonnes a month	NBER_STEEL	high	
+1937-06-01	steel_monthly	685	thousand tonnes a month	NBER_STEEL	high	
+1937-07-01	steel_monthly	685	thousand tonnes a month	NBER_STEEL	high	
+1937-08-01	steel_monthly	559	thousand tonnes a month	NBER_STEEL	high	
+1937-09-01	steel_monthly	672	thousand tonnes a month	NBER_STEEL	high	
+1937-10-01	steel_monthly	705	thousand tonnes a month	NBER_STEEL	high	
+1937-11-01	steel_monthly	673	thousand tonnes a month	NBER_STEEL	high	
+1937-12-01	steel_monthly	676	thousand tonnes a month	NBER_STEEL	high	
+1938-01-01	steel_monthly	623	thousand tonnes a month	NBER_STEEL	high	
+1938-02-01	steel_monthly	562	thousand tonnes a month	NBER_STEEL	high	
+1938-03-01	steel_monthly	564	thousand tonnes a month	NBER_STEEL	high	
+1938-04-01	steel_monthly	500	thousand tonnes a month	NBER_STEEL	high	
+1938-05-01	steel_monthly	501	thousand tonnes a month	NBER_STEEL	high	
+1938-06-01	steel_monthly	480	thousand tonnes a month	NBER_STEEL	high	
+1938-07-01	steel_monthly	436	thousand tonnes a month	NBER_STEEL	high	
+1938-08-01	steel_monthly	419	thousand tonnes a month	NBER_STEEL	high	
+1938-09-01	steel_monthly	470	thousand tonnes a month	NBER_STEEL	high	
+1938-10-01	steel_monthly	511	thousand tonnes a month	NBER_STEEL	high	
+1938-11-01	steel_monthly	534	thousand tonnes a month	NBER_STEEL	high	
+1938-12-01	steel_monthly	576	thousand tonnes a month	NBER_STEEL	high	
+1939-01-01	steel_monthly	593	thousand tonnes a month	NBER_STEEL	high	
+1939-02-01	steel_monthly	573	thousand tonnes a month	NBER_STEEL	high	
+1939-03-01	steel_monthly	666	thousand tonnes a month	NBER_STEEL	high	
+1939-04-01	steel_monthly	625	thousand tonnes a month	NBER_STEEL	high	
+1939-05-01	steel_monthly	743	thousand tonnes a month	NBER_STEEL	high	
+1939-06-01	steel_monthly	763	thousand tonnes a month	NBER_STEEL	high	
+1939-07-01	steel_monthly	742	thousand tonnes a month	NBER_STEEL	high	
+# ==== Coal, monthly, with lignite
+1936-01-01	coal_monthly	4172	thousand tonnes a month	NBER_COAL	high	
+1936-02-01	coal_monthly	3928	thousand tonnes a month	NBER_COAL	high	
+1936-03-01	coal_monthly	4033	thousand tonnes a month	NBER_COAL	high	
+1936-04-01	coal_monthly	4134	thousand tonnes a month	NBER_COAL	high	
+1936-05-01	coal_monthly	3921	thousand tonnes a month	NBER_COAL	high	
+1936-06-01	coal_monthly	3482	thousand tonnes a month	NBER_COAL	high	
+1936-07-01	coal_monthly	3972	thousand tonnes a month	NBER_COAL	high	
+1936-08-01	coal_monthly	3210	thousand tonnes a month	NBER_COAL	high	
+1936-09-01	coal_monthly	3567	thousand tonnes a month	NBER_COAL	high	
+1936-10-01	coal_monthly	4266	thousand tonnes a month	NBER_COAL	high	
+1936-11-01	coal_monthly	3537	thousand tonnes a month	NBER_COAL	high	
+1936-12-01	coal_monthly	3924	thousand tonnes a month	NBER_COAL	high	
+1937-01-01	coal_monthly	3725	thousand tonnes a month	NBER_COAL	high	
+1937-02-01	coal_monthly	3799	thousand tonnes a month	NBER_COAL	high	
+1937-03-01	coal_monthly	4180	thousand tonnes a month	NBER_COAL	high	
+1937-04-01	coal_monthly	3991	thousand tonnes a month	NBER_COAL	high	
+1937-05-01	coal_monthly	3473	thousand tonnes a month	NBER_COAL	high	
+1937-06-01	coal_monthly	3570	thousand tonnes a month	NBER_COAL	high	
+1937-07-01	coal_monthly	3589	thousand tonnes a month	NBER_COAL	high	
+1937-08-01	coal_monthly	2673	thousand tonnes a month	NBER_COAL	high	
+1937-09-01	coal_monthly	3767	thousand tonnes a month	NBER_COAL	high	
+1937-10-01	coal_monthly	4142	thousand tonnes a month	NBER_COAL	high	
+1937-11-01	coal_monthly	4165	thousand tonnes a month	NBER_COAL	high	
+1937-12-01	coal_monthly	4259	thousand tonnes a month	NBER_COAL	high	
+1938-01-01	coal_monthly	3705	thousand tonnes a month	NBER_COAL	high	
+1938-02-01	coal_monthly	3771	thousand tonnes a month	NBER_COAL	high	
+1938-03-01	coal_monthly	4379	thousand tonnes a month	NBER_COAL	high	
+1938-04-01	coal_monthly	4125	thousand tonnes a month	NBER_COAL	high	
+1938-05-01	coal_monthly	3818	thousand tonnes a month	NBER_COAL	high	
+1938-06-01	coal_monthly	3892	thousand tonnes a month	NBER_COAL	high	
+1938-07-01	coal_monthly	3798	thousand tonnes a month	NBER_COAL	high	
+1938-08-01	coal_monthly	2867	thousand tonnes a month	NBER_COAL	high	
+1938-09-01	coal_monthly	4044	thousand tonnes a month	NBER_COAL	high	
+1938-10-01	coal_monthly	4335	thousand tonnes a month	NBER_COAL	high	
+1938-11-01	coal_monthly	4291	thousand tonnes a month	NBER_COAL	high	
+1938-12-01	coal_monthly	4531	thousand tonnes a month	NBER_COAL	high	
+1939-01-01	coal_monthly	4311	thousand tonnes a month	NBER_COAL	high	
+1939-02-01	coal_monthly	4022	thousand tonnes a month	NBER_COAL	high	
+1939-03-01	coal_monthly	4476	thousand tonnes a month	NBER_COAL	high	
+1939-04-01	coal_monthly	4199	thousand tonnes a month	NBER_COAL	high	
+1939-05-01	coal_monthly	4389	thousand tonnes a month	NBER_COAL	high	
+1939-06-01	coal_monthly	4617	thousand tonnes a month	NBER_COAL	high	
+1939-07-01	coal_monthly	3937	thousand tonnes a month	NBER_COAL	high	
+# ==== By year. The British statistics give long tons; turned into metric tonnes by us
+1936-01-01	steel	6701	thousand tonnes a year	NBER_STEEL	high	Sum of the months
+1937-01-01	steel	7901	thousand tonnes a year	NBER_STEEL	high	Sum of the months
+1938-01-01	steel	6176	thousand tonnes a year	NBER_STEEL	high	Sum of the months
+1939-01-01	steel	7908	thousand tonnes a year	BGS	high	
+1940-01-01	steel	4413	thousand tonnes a year	BGS	high	
+1941-01-01	steel	4310	thousand tonnes a year	BGS	high	1941: all of France, most of it under German orders
+1936-01-01	coal	46171	thousand tonnes a year	BGS	high	Hard coal and lignite
+1937-01-01	coal	45334	thousand tonnes a year	BGS	high	Hard coal and lignite
+1938-01-01	coal	47563	thousand tonnes a year	BGS	high	Hard coal and lignite
+1939-01-01	coal	50249	thousand tonnes a year	BGS	high	Hard coal and lignite
+1940-01-01	coal	40984	thousand tonnes a year	BGS	high	Hard coal and lignite
+1941-01-01	coal	43857	thousand tonnes a year	BGS	high	Hard coal and lignite
+1936-01-01	coal_imports	18638	thousand tonnes a year	BGS	high	From Germany, Britain, Poland and Belgium before the war
+1937-01-01	coal_imports	24630	thousand tonnes a year	BGS	high	From Germany, Britain, Poland and Belgium before the war
+1938-01-01	coal_imports	18684	thousand tonnes a year	BGS	high	From Germany, Britain, Poland and Belgium before the war
+1939-01-01	coal_imports	13937	thousand tonnes a year	BGS	high	From Germany, Britain, Poland and Belgium before the war
+1940-01-01	coal_imports	6631	thousand tonnes a year	BGS	high	From Germany, Britain, Poland and Belgium before the war
+1941-01-01	coal_imports	1642	thousand tonnes a year	BGS	high	From Germany, Britain, Poland and Belgium before the war
+1936-01-01	coke_imports	2561	thousand tonnes a year	BGS	high	Most of it from the Ruhr: the furnaces of Lorraine need it
+1937-01-01	coke_imports	3860	thousand tonnes a year	BGS	high	Most of it from the Ruhr: the furnaces of Lorraine need it
+1938-01-01	coke_imports	2362	thousand tonnes a year	BGS	high	Most of it from the Ruhr: the furnaces of Lorraine need it
+1936-01-01	iron_ore	33302	thousand tonnes a year	BGS	high	
+1937-01-01	iron_ore	37850	thousand tonnes a year	BGS	high	
+1938-01-01	iron_ore	33176	thousand tonnes a year	BGS	high	
+1939-01-01	iron_ore	32993	thousand tonnes a year	BGS	high	
+1940-01-01	iron_ore	14423	thousand tonnes a year	BGS	medium	The detailed table for 1940 adds up to less
+1938-01-01	iron_ore_exports	15513	thousand tonnes a year	BGS	high	
+1939-01-01	iron_ore_exports	13623	thousand tonnes a year	BGS	high	
+1940-01-01	iron_ore_exports	3858	thousand tonnes a year	BGS	high	
+1941-01-01	iron_ore_exports	4419	thousand tonnes a year	BGS	high	
+1936-01-01	aluminium	29700	tonnes a year	BGS	high	
+1937-01-01	aluminium	34500	tonnes a year	BGS	high	
+1938-01-01	aluminium	45300	tonnes a year	BGS	high	
+1939-01-01	aluminium	52700	tonnes a year	BGS	high	
+1940-01-01	aluminium	61700	tonnes a year	BGS	high	
+1941-01-01	aluminium	63900	tonnes a year	BGS	high	
+1936-01-01	copper_imports	123300	tonnes a year	BGS	medium	Raw, refined and alloyed; France has next to none of its own
+1937-01-01	copper_imports	122700	tonnes a year	BGS	medium	Raw, refined and alloyed; France has next to none of its own
+1938-01-01	copper_imports	107600	tonnes a year	BGS	medium	Raw, refined and alloyed; France has next to none of its own
+1939-01-01	copper_imports	112300	tonnes a year	BGS	medium	Raw, refined and alloyed; France has next to none of its own
+1940-01-01	copper_imports	160500	tonnes a year	BGS	medium	Raw, refined and alloyed; France has next to none of its own
+1941-01-01	copper_imports	12900	tonnes a year	BGS	medium	Raw, refined and alloyed; France has next to none of its own
+# ==== Oil
+1936-01-01	crude_imports	6009	thousand tonnes a year	BGS	high	Own wells at Pechelbronn give some 70 a year
+1937-01-01	crude_imports	6152	thousand tonnes a year	BGS	high	Own wells at Pechelbronn give some 70 a year
+1938-01-01	crude_imports	6981	thousand tonnes a year	BGS	high	Own wells at Pechelbronn give some 70 a year
+1939-01-01	crude_imports	6148	thousand tonnes a year	BGS	high	Own wells at Pechelbronn give some 70 a year
+1940-01-01	crude_imports	3637	thousand tonnes a year	BGS	high	Own wells at Pechelbronn give some 70 a year
+1941-01-01	crude_imports	25	thousand tonnes a year	BGS	high	Own wells at Pechelbronn give some 70 a year
+1936-01-01	petrol_imports	584	thousand tonnes a year	BGS	high	
+1937-01-01	petrol_imports	616	thousand tonnes a year	BGS	high	
+1938-01-01	petrol_imports	542	thousand tonnes a year	BGS	high	
+1940-01-01	petrol_imports	276	thousand tonnes a year	BGS	high	
+1941-01-01	petrol_imports	171	thousand tonnes a year	BGS	medium	
+1938-01-01	petrol_refined	2390	thousand tonnes a year	BGS	high	Made in French refineries
+1939-01-01	petrol_refined	2644	thousand tonnes a year	BGS	high	Made in French refineries
+1940-01-01	petrol_refined	1420	thousand tonnes a year	BGS	high	Made in French refineries
+1941-01-01	petrol_refined	26	thousand tonnes a year	BGS	high	Made in French refineries
+1938-01-01	fuel_oil_refined	2189	thousand tonnes a year	BGS	high	
+1939-01-01	fuel_oil_refined	1794	thousand tonnes a year	BGS	high	
+1940-01-01	fuel_oil_refined	1121	thousand tonnes a year	BGS	high	
+1941-01-01	fuel_oil_refined	23	thousand tonnes a year	BGS	high	
+1939-09-30	aviation_fuel_stock	221	thousand tonnes	SENAT_AIR39	high	Held by the forces; 46 more in refineries and depots; together about five months of use as planned
+1939-10-01	aviation_fuel_need	650	thousand tonnes a year	SENAT_AIR39	medium	Planned
+1940-03-13	oil_stock	3000	thousand cubic metres	SENAT_ARMY40	medium	Crude, petrol and products in the depots on the lower Seine alone; the report calls them nearly the whole supply of the armies
+1940-02-01	oil_need	14000	thousand tonnes a year	SENAT_ARMY40	medium	For a war at full scale, 2,000 of it in North Africa; twice what came in peace
+# ==== Gold and money. A level holds on that day
+1935-12-27	gold	66296	million francs	BMS41	high	Bank of France, at the legal value of the franc of that day
+1936-01-31	gold	65223	million francs	BMS41	high	
+1936-02-28	gold	65789	million francs	BMS41	medium	The scan of the source reads 85,789; the neighbours say 65,789
+1936-03-27	gold	65587	million francs	BMS41	high	
+1936-04-24	gold	61937	million francs	BMS41	high	
+1936-05-29	gold	57022	million francs	BMS41	high	
+1936-06-26	gold	53999	million francs	BMS41	high	
+1936-07-31	gold	54942	million francs	BMS41	high	
+1936-08-28	gold	54511	million francs	BMS41	high	
+1936-09-25	gold	50111	million francs	BMS41	high	A week before the devaluation
+1936-10-30	gold	64359	million francs	BMS41	high	Revalued after the devaluation of 1 October
+1936-12-30	gold	60359	million francs	BMS41	high	
+1937-03-26	gold	57359	million francs	BMS41	high	
+1937-06-24	gold	54859	million francs	BMS41	medium	The scan of the source reads 64,859; the neighbours say 54,859
+1937-07-29	gold	55677	million francs	BMS41	high	Revalued in July
+1937-12-30	gold	58933	million francs	BMS41	high	
+1938-03-31	gold	55807	million francs	BMS41	high	
+1938-06-30	gold	55808	million francs	BMS41	high	
+1938-09-29	gold	55808	million francs	BMS41	high	
+1938-11-24	gold	87264	million francs	BMS41	high	Revalued in November: more francs for the same gold
+1939-04-27	gold	92266	million francs	BMS41	high	
+1939-08-31	gold	97266	million francs	BMS41	high	
+1939-12-28	gold	97267	million francs	BMS41	high	
+1940-03-28	gold	84614	million francs	BMS41	high	Revalued in March; 30,000 million went to the Exchange Stabilisation Fund
+1940-06-10	gold	84616	million francs	BMS41	high	
+1941-12-31	gold	84598	million francs	BMS41	high	Most of it in Dakar, Martinique and North America
+1939-04-13	gold_weight	2155	tonnes	PEYRET	high	Bank of France: 420 in Paris and 1,735 in the provinces; 87,000 million francs
+1939-11-14	gold_shipped	350	tonnes	PEYRET	high	To New York by warship, November 1939 to March 1940, to pay for arms; 40 lay there already
+1940-05-17	gold_shipped	831	tonnes	PEYRET	high	To Halifax and New York by 3 June 1940
+1940-06-11	gold_shipped	990	tonnes	PEYRET	high	254 on the cruiser Émile Bertin and 736 from Brest, the last to Africa
+1936-01-01	franc_in_us_cents	6.114	cents a franc	BMS41	high	Mean of the year; 6.34 in September, 4.67 in October
+1937-01-01	franc_in_us_cents	4.046	cents a franc	BMS41	high	Mean of the year
+1938-01-01	franc_in_us_cents	2.878	cents a franc	BMS41	high	Mean of the year
+1939-01-01	franc_in_us_cents	2.51	cents a franc	BMS41	high	Mean of the year; 2.27 in September
+1940-01-01	franc_in_us_cents	2.083	cents a franc	BMS41	high	Mean from January to 15 June
+# ==== Budget. The outlay by year in francs was not found in a source we could open; the share of national output stands in for it
+1935-01-01	budget_forces_share	3.54	per cent of GDP a year	OWID_MIL	medium	
+1936-01-01	budget_forces_share	3.7	per cent of GDP a year	OWID_MIL	medium	
+1937-01-01	budget_forces_share	3.47	per cent of GDP a year	OWID_MIL	medium	
+1938-01-01	budget_forces_share	3.94	per cent of GDP a year	OWID_MIL	medium	Other reckonings for 1938 and 1939 are higher
+1939-01-01	budget_forces_share	4.3	per cent of GDP a year	OWID_MIL	low	Other reckonings for 1938 and 1939 are higher
+1940-01-01	budget_forces_share	28.44	per cent of GDP a year	OWID_MIL	low	
+1941-01-01	budget_forces_share	4.13	per cent of GDP a year	OWID_MIL	low	
+1936-09-07	programme_army	14000	million francs over four years	CMF_REARM	high	The staff had asked for 9,000
+1937-03-12	defence_loan	8000	million francs	CMF_REARM	medium	Two parts of 5,000 and 3,000, taken up in a day each
+1937-01-01	budget_air	3900	million francs a year	CHAPMAN	high	Air Ministry, for aircraft
+1938-01-01	budget_air	6700	million francs a year	CHAPMAN	high	42 per cent of the defence budget, so that was about 16,000 as first voted (ours)
+1939-01-01	budget_air	11000	million francs a year	SENAT_SECRET	medium	Daladier: more than 11,000 for one year, 2,000 at first
+1938-04-01	programme_army	12000	million francs	CMF_REARM	medium	Second programme, anti-aircraft arms above all
+1939-03-01	programme_army	65000	million francs over four years	CMF_REARM	medium	Third programme, with a renewal of the fleet
+1937-01-01	equipment_spent	57000	million francs until September 1939	CMF_REARM	medium	Equipment of all three services
+1939-09-01	maginot_cost	7500	million francs from 1930	SENAT_SECRET	medium	6,200 for the great works, 900 for those of the army, 400 for improvements. WP_MAGINOT has 5,300
+1936-09-06	loan_poland	2600	million francs	IPN_LOAN	high	Agreed at Rambouillet, money and arms, over several years
+1940-01-01	budget_armament	160000	million francs a year	SENAT_SECRET	medium	Credits of the Armament Ministry; 13,000 were paid in the first quarter
+1940-06-25	occupation_cost	400	million francs a day	HANSARD41	medium	Asked by Germany under article 18 of the armistice
+1941-05-06	occupation_cost	300	million francs a day	HANSARD41	medium	Announced at Vichy
+# ==== Men
+1936-01-01	men_colours	512409	men	OOB	medium	123,229 of them colonial and African troops
+1938-07-01	men_colours	563419	men	OOB	medium	
+1938-09-24	men_colours	1000000	men	NZP_1938_S	low	More than a million after the partial call-up
+1939-09-20	men_mobilised	5000000	men	SENAT_SECRET	medium	More than five million by the word of the prime minister; some went back to the works
+1940-02-01	men_front	3300000	men	SENAT_ARMY40	medium	In the zone of the armies
+1940-04-16	officers	432000	men	SENAT_SECRET	medium	Regular and reserve
+1936-01-01	men_trained_reserve	4500000	men	OOB	low	Men who had served and could be called
+1936-01-01	men_class	120000	men a year	OOB	low	The hollow classes, born from 1915 to 1919; 230,000 to 250,000 in other years
+1940-06-25	men_killed	60000	men	WP_ARMISTICE_ARMY	medium	September 1939 to June 1940; older counts have 85,000 to 92,000
+1940-06-25	men_prisoners	1500000	men	WP_ARMISTICE_ARMY	medium	Up to 1,900,000 in other counts
+1940-07-10	men_colours	100000	men	WP_ARMISTICE_ARMY	high	Allowed in the homeland by the armistice
+1940-11-15	men_north_africa	127000	men	WP_ARMISTICE_ARMY	medium	Allowed by Germany; 60,000 more counted as police
+1941-06-01	men_indochina	90000	men	WP_ARMISTICE_ARMY	medium	The day is ours
+1937-01-01	workers_aircraft	38600	people	ours	medium	CHAPMAN: 58,265 in 1938 were 51 per cent more; SENAT_SECRET has 60,000 to 80,000 at the end of 1937, with engines and parts
+1938-06-01	workers_aircraft	58265	people	CHAPMAN	high	
+1939-01-01	workers_aircraft	82289	people	CHAPMAN	high	
+1940-06-01	workers_aircraft	250000	people	CHAPMAN	high	
+1940-03-01	workers_armament	1325000	people	SENAT_SECRET	medium	Armament Ministry, men and women, without aircraft and ships
+1940-04-01	workers_colonial	14150	people	SENAT_SECRET	medium	10,500 from Vietnam and 3,650 from Morocco, most of them drafted: record.tsv, 1939-12
+# ==== Weapons of the army: what there was. From the secret session of the Senate, April 1940; the speakers do not agree on every number
+1939-09-01	guns_all	34600	pieces	SENAT_SECRET	medium	All calibres, field, anti-tank and anti-aircraft
+1940-04-16	guns_all	39600	pieces	SENAT_SECRET	medium	Nearly 5,000 more
+1939-09-01	machine_guns	170000	pieces	SENAT_SECRET	medium	Automatic weapons of all kinds
+1940-04-16	machine_guns	182000	pieces	SENAT_SECRET	medium	
+1936-06-01	anti_tank_25mm	1200	pieces	SENAT_SECRET	medium	Daladier; the day is ours
+1939-09-01	anti_tank_25mm	3800	pieces	SENAT_SECRET	medium	3,400 by the word of Daladier
+1940-03-20	anti_tank_25mm	4826	pieces	SENAT_SECRET	medium	9,000 and more wanted
+1939-09-01	anti_tank_47mm	329	pieces	SENAT_SECRET	medium	
+1940-03-20	anti_tank_47mm	1006	pieces	SENAT_SECRET	medium	
+1939-09-01	anti_aircraft_25mm	78	pieces	SENAT_SECRET	medium	
+1940-03-01	anti_aircraft_25mm	480	pieces	SENAT_SECRET	medium	In service; SENAT_ARMY40 has 430
+1939-09-01	mortars_60mm	4070	pieces	SENAT_SECRET	medium	300 in 1936
+1939-09-01	mortars_81mm	3100	pieces	SENAT_SECRET	medium	150 in 1936
+1939-09-01	tanks_modern	2250	pieces	SENAT_SECRET	medium	1,846 light, 260 Somua, 166 B1 a month later, SENAT_ARMY40
+1940-04-16	tanks_modern	2900	pieces	SENAT_SECRET	medium	
+1939-09-01	tanks_heavy_b1	163	pieces	SENAT_SECRET	medium	17 in 1936
+1939-09-01	tanks_somua	261	pieces	SENAT_SECRET	medium	none in 1936
+1939-09-30	armoured_cars_178	202	pieces	SENAT_ARMY40	medium	Panhard
+1936-01-01	tanks_all	550	pieces	OOB	low	Most of them Renaults of 1917
+1940-05-10	tanks_all	3650	pieces	OOB	medium	With the armies in the field
+1939-09-01	shells_75_stock	13000	thousand shells	SENAT_SECRET	medium	
+1939-09-01	shells_heavy_stock	5600	thousand shells	SENAT_SECRET	low	2.6 million short heavy and more than 3 million other heavy; the scan is hard to read
+1940-03-20	shells_75_stock	16300	thousand shells	SENAT_SECRET	medium	3.3 million more than in September
+# ==== Weapons of the army: what was made
+1939-10-01	light_machine_guns	1050	pieces a month	SENAT_SECRET	medium	
+1940-01-01	light_machine_guns	2900	pieces a month	SENAT_SECRET	medium	
+1940-03-01	light_machine_guns	3500	pieces a month	SENAT_SECRET	medium	
+1939-10-01	infantry_machine_guns	889	pieces a month	SENAT_SECRET	medium	
+1940-03-01	infantry_machine_guns	915	pieces a month	SENAT_SECRET	medium	The effort went into guns for aircraft
+1939-10-01	anti_tank_25mm_made	58	pieces a month	SENAT_SECRET	medium	
+1940-01-01	anti_tank_25mm_made	177	pieces a month	SENAT_SECRET	medium	
+1940-03-01	anti_tank_25mm_made	281	pieces a month	SENAT_SECRET	medium	
+1939-10-01	anti_tank_47mm_made	78	pieces a month	SENAT_SECRET	medium	
+1940-01-01	anti_tank_47mm_made	88	pieces a month	SENAT_SECRET	medium	
+1940-03-01	anti_tank_47mm_made	151	pieces a month	SENAT_SECRET	medium	
+1939-10-01	tank_guns_37mm_made	23	pieces a month	SENAT_SECRET	medium	
+1940-01-01	tank_guns_37mm_made	74	pieces a month	SENAT_SECRET	medium	
+1940-03-01	tank_guns_37mm_made	195	pieces a month	SENAT_SECRET	medium	
+1939-10-01	anti_aircraft_25mm_made	55	pieces a month	SENAT_SECRET	medium	
+1940-03-01	anti_aircraft_25mm_made	236	pieces a month	SENAT_SECRET	medium	350 a month in another place of the same speech
+1939-10-01	anti_aircraft_75mm_made	19	pieces a month	SENAT_SECRET	medium	
+1940-03-01	anti_aircraft_75mm_made	28	pieces a month	SENAT_SECRET	medium	
+1940-03-01	cannon_all_made	1248	pieces a month	SENAT_SECRET	medium	All calibres, anti-tank and tank guns included
+1939-10-01	shells_75_made	243	thousand shells a month	SENAT_SECRET	medium	
+1940-01-01	shells_75_made	388	thousand shells a month	SENAT_SECRET	medium	360 in SENAT_ARMY40
+1940-02-01	shells_75_made	500	thousand shells a month	SENAT_SECRET	medium	450 in SENAT_ARMY40
+1940-03-01	shells_75_made	1237	thousand shells a month	SENAT_SECRET	medium	
+1940-04-01	shells_75_made	1600	thousand shells a month	SENAT_SECRET	medium	Forecast; the staff wanted 5,000, at first 7,000
+1939-12-01	shells_75_made	330	thousand shells a month	SENAT_ARMY40	high	
+1939-10-01	shells_155_made	41	thousand shells a month	SENAT_SECRET	medium	The scan reads 55 for 155
+1940-01-01	shells_155_made	125	thousand shells a month	SENAT_SECRET	medium	
+1940-03-01	shells_155_made	135	thousand shells a month	SENAT_SECRET	medium	
+1939-10-01	mortar_bombs_81mm_made	221	thousand bombs a month	SENAT_SECRET	medium	
+1940-01-01	mortar_bombs_81mm_made	318	thousand bombs a month	SENAT_SECRET	medium	
+1940-03-01	mortar_bombs_81mm_made	376	thousand bombs a month	SENAT_SECRET	medium	
+1939-10-01	grenades_made	569	thousand grenades a month	SENAT_SECRET	medium	
+1940-03-01	grenades_made	990	thousand grenades a month	SENAT_SECRET	medium	
+1939-10-01	cartridges_7_5mm_made	45	million rounds a month	SENAT_SECRET	medium	
+1940-03-01	cartridges_7_5mm_made	68	million rounds a month	SENAT_SECRET	medium	300 wanted
+1939-10-01	cartridges_8mm_made	30	million rounds a month	SENAT_SECRET	medium	
+1940-03-01	cartridges_8mm_made	58	million rounds a month	SENAT_SECRET	medium	
+1939-11-01	shells_25mm_aa_made	38	thousand shells a month	SENAT_ARMY40	high	A gun fires 400 in a minute by the report
+1939-12-01	shells_25mm_aa_made	83	thousand shells a month	SENAT_ARMY40	high	
+1939-10-01	bombs_made	1000	tonnes a month	SENAT_SECRET	medium	
+1940-03-01	bombs_made	2400	tonnes a month	SENAT_SECRET	medium	40,000 tonnes in store
+1936-11-01	tanks_r35_made	41	tanks a month	SENAT_SECRET	medium	
+1937-11-01	tanks_r35_made	14	tanks a month	SENAT_SECRET	medium	After the works were taken over
+1938-11-01	tanks_r35_made	24	tanks a month	SENAT_SECRET	medium	
+1939-11-01	tanks_r35_made	56	tanks a month	SENAT_SECRET	medium	
+1940-04-01	tanks_r35_made	60	tanks a month	SENAT_SECRET	medium	Forecast
+1939-06-01	tanks_b1_made	8	tanks a month	SENAT_SECRET	medium	Rate of peace; the day is ours
+1939-12-01	tanks_b1_made	15	tanks a month	SENAT_SECRET	medium	
+1940-01-01	tanks_b1_made	23	tanks a month	SENAT_SECRET	medium	Forecast
+1940-04-01	tanks_b1_made	35	tanks a month	SENAT_SECRET	medium	Forecast
+1939-11-01	tanks_h39_made	50	tanks a month	SENAT_SECRET	medium	30 of them without a turret
+1939-12-01	tanks_h39_made	44	tanks a month	SENAT_SECRET	medium	
+1940-01-01	tanks_h39_made	46	tanks a month	SENAT_SECRET	medium	
+1940-04-01	tanks_h39_made	85	tanks a month	SENAT_SECRET	medium	Forecast
+1940-01-01	tanks_s35_made	15	tanks a month	SENAT_SECRET	medium	
+1940-01-01	armoured_cars_178_made	30	cars a month	SENAT_SECRET	medium	
+1939-09-01	tanks_made	445	tanks from September to December 1939	WP_FRAFV	medium	
+1940-01-01	tanks_made	1245	tanks from January to June 1940	WP_FRAFV	medium	4,436 of all types ever delivered before September 1939, 1,580 of them old Renaults
+1939-09-01	lorries_made	466	lorries a month	SENAT_SECRET	medium	
+1940-03-01	lorries_made	5339	lorries a month	SENAT_SECRET	medium	
+1939-09-01	tractors_made	161	tractors a month	SENAT_SECRET	medium	
+1940-03-01	tractors_made	547	tractors a month	SENAT_SECRET	medium	
+# ==== Aircraft
+1936-01-01	first_line_aircraft	2162	aircraft	KIRKLAND	medium	1,368 for observation, 437 fighters, so about 357 bombers. OOB counts 1,300 with the squadrons
+1938-01-18	aircraft_combat	1387	aircraft	SENAT_AIR40	high	All of old types
+1938-09-16	aircraft_combat	1585	aircraft	SENAT_AIR40	high	All but a few of old types
+1939-01-15	aircraft_modern	117	aircraft	SENAT_AIR40	high	
+1939-05-01	aircraft_modern	442	aircraft	SENAT_AIR40	high	
+1939-09-01	aircraft_modern	1100	aircraft	ours	low	Between 442 in May and 2,099 in December, by the deliveries
+1939-12-20	aircraft_modern	2099	aircraft	SENAT_AIR40	high	1,693 fighters and 406 others; 722 ready with the armies or on call
+1940-01-20	aircraft_modern	2450	aircraft	SENAT_AIR40	high	
+1940-03-20	aircraft_modern	2765	aircraft	SENAT_SECRET	high	1,928 fighters, 249 bombers, 588 for reconnaissance; 430 not ready
+1940-05-10	aircraft_front_modern	1125	aircraft	KIRKLAND	medium	On the north-east front: 583 fighters, 84 bombers, 458 others
+1940-06-25	aircraft_lost	1274	aircraft	WP_BOF	medium	In the campaign
+1937-01-01	aircraft_combat_made	35	aircraft a month	SENAT_SECRET	high	422 ordered in the whole year
+1938-01-01	aircraft_combat_made	44	aircraft a month	SENAT_SECRET	high	Mean of the year of the change
+1938-11-01	aircraft_combat_made	41	aircraft a month	CHAPMAN	high	
+1939-02-01	aircraft_combat_made	100	aircraft a month	SENAT_AIR40	medium	Mean from January to May
+1939-05-01	aircraft_combat_made	176	aircraft a month	CHAPMAN	high	
+1939-09-01	aircraft_combat_made	260	aircraft a month	SENAT_SECRET	high	Mean of the last four months: 692 fighters, 289 for reconnaissance, 62 bombers
+1940-01-01	aircraft_combat_made	265	aircraft a month	SENAT_AIR40	medium	250 to 280, 360 had been planned
+1940-03-01	aircraft_combat_made	350	aircraft a month	SENAT_SECRET	medium	More than 300 in another speech
+1940-05-01	aircraft_combat_made	619	aircraft a month	KIRKLAND	medium	TRUELLE has about 800 of all kinds
+1938-01-01	aircraft_combat_made_total	3382	aircraft until 20 March 1940	SENAT_SECRET	high	Modern types; 1,700 trainers besides
+1939-01-01	aircraft_combat_made_year	2639	aircraft a year	SENAT_SECRET	high	WP_AIR has 3,163 of all kinds
+1941-07-28	aircraft_for_germany	2275	aircraft in two years	CHAPMAN	high	Agreed, mostly transports and trainers; 1,101 for France
+# ==== From America
+1938-05-13	aircraft_ordered_america	100	aircraft	CHAPMAN	high	Curtiss fighters; the day is from memory
+1938-12-15	aircraft_ordered_america	555	aircraft	CHAPMAN	high	The day is ours
+1940-02-22	aircraft_ordered_america	1361	aircraft	SENAT_AIR40	high	650 Curtiss, 341 Martin and 370 Douglas on order in all
+1940-05-01	aircraft_from_america	170	aircraft a month	KIRKLAND	medium	Rate at which they were added; many never reached the front
+1940-04-16	machine_tools_ordered_america	89	million dollars	SENAT_SECRET	medium	57 for aircraft and 32 for other arms
+# ==== Ships in service, by class. Counted from data/oob/ships_1936-01-01.tsv, ships.tsv and submarines.tsv
+1936-01-01	fleet.battleships	5	ships	OOB	medium	Two old hulks for training besides; Dunkerque building
+1936-01-01	fleet.aircraft_carriers	1	ships	OOB	medium	Béarn
+1936-01-01	fleet.heavy_cruisers	7	ships	OOB	medium	
+1936-01-01	fleet.light_cruisers	5	ships	OOB	medium	Four building
+1936-01-01	fleet.destroyers	67	ships	OOB	medium	Large ones of over 2,000 tons included; 11 in reserve
+1936-01-01	fleet.submarines	68	ships	OOB	medium	6 in reserve; 11 building
+1939-09-01	fleet.battleships	7	ships	OOB	medium	With Dunkerque and Strasbourg; two hulks besides
+1939-09-01	fleet.aircraft_carriers	1	ships	OOB	medium	
+1939-09-01	fleet.heavy_cruisers	7	ships	OOB	medium	
+1939-09-01	fleet.light_cruisers	10	ships	OOB	medium	One in refit
+1939-09-01	fleet.destroyers	58	ships	OOB	medium	7 in refit
+1939-09-01	fleet.torpedo_boats	12	ships	OOB	medium	Of 610 tons
+1939-09-01	fleet.submarines	77	ships	OOB	medium	22 in refit
+1936-01-01	built.light_cruisers	1	ships a year	OOB	medium	
+1936-01-01	built.submarines	5	ships a year	OOB	medium	
+1937-01-01	built.battleships	1	ships a year	OOB	medium	
+1937-01-01	built.light_cruisers	5	ships a year	OOB	medium	
+1937-01-01	built.submarines	6	ships a year	OOB	medium	
+1938-01-01	built.battleships	1	ships a year	OOB	medium	
+1939-01-01	built.destroyers	3	ships a year	OOB	medium	
+1939-01-01	built.submarines	4	ships a year	OOB	medium	
+1940-01-01	built.battleships	1	ships a year	OOB	medium	Richelieu, commissioned as the front broke
+1940-01-01	built.destroyers	6	ships a year	OOB	medium	
+1940-01-01	built.submarines	1	ships a year	OOB	medium	
+1941-01-01	built.destroyers	1	ships a year	OOB	medium	
+1940-01-01	lost.destroyers	11	ships a year	OOB	medium	
+1940-01-01	lost.submarines	11	ships a year	OOB	medium	
+1940-07-03	lost.battleships	2	ships	OOB	medium	At Mers-el-Kébir and by seizure in Britain
+1936-01-01	fleet_modern_tonnage	467	thousand tons	SENAT_SECRET	medium	1936
+1939-09-01	fleet_modern_tonnage	544	thousand tons	SENAT_SECRET	medium	151 more building
+1937-07-01	merchant_fleet	2870	thousand gross tons	OOB	high	Of it 325 tankers
+1938-07-01	merchant_fleet	2904	thousand gross tons	OOB	high	Of it 345 tankers
+1939-07-01	merchant_fleet	2934	thousand gross tons	OOB	high	Steam and motor ships of 100 tons and more

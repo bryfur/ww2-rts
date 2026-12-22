@@ -1,0 +1,99 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys are used in the other files of this folder; keys not found here (USHMM_SPAIN, DHM_CONDOR, RUIZ, TOLEDO, WP_BADAJOZ, WP_PARACUELLOS, WP_GUERNICA, SJB39, OOB, ours) are in data/nation/sources.tsv. All pages were opened in December 2026 unless the row says otherwise.
+# confidence: of the source as a whole. Rows of OOB rest on the files data/oob/spain_*.tsv, armies_1936.tsv, ships*.tsv and merchant_fleets.tsv and on the sources named there.
+# Not opened, though they would be the better source: Á. Viñas on the gold and on Franco's help from abroad; P. Martín Aceña, El oro de Moscú y el oro de Berlín; P. Preston, The Spanish Holocaust; F. Espinosa and J. L. Ledesma, Violencia roja y azul; A. Carreras and X. Tafunell, Estadísticas históricas de España; L. Caruana and H. Rockoff, An Elephant in the Garden, with its appendix on oil by month (the server refused us); R. Rodrigo Fernández, thesis on the army from 1939 to 1947 (UAM, refused); the Virtual Museum of the Spanish Civil War, vscw.ca (did not answer); W. N. Medlicott, The Economic Blockade.
+# ==== Official statistics, laws and papers of the time
+INE36	Instituto Nacional de Estadística, historical collection: Anuario Estadístico de España, edition of 1936. Tables read: coal; steel and metals; petrol sales; Bank of Spain; exchange; establishment of the army; recruits; navy; police forces	ine.es/inebaseweb, documents 194465, 194466, 194468, 194516, 194528, 194546, 194551, 194553, 194555	official publication, CC BY 4.0 by the site's note	high
+INE34	The same, Anuario of 1934: sales of petrol and lubricants by month, 1929 to 1933	ine.es/inebaseweb, document 102726	official publication, CC BY 4.0 by the site's note	high
+INE43	The same, Anuario of 1943. Tables read: coal; iron, steel and ore; imports of the main goods; trade by countries; quantities of trade; budgets; Bank of Spain; exchange; motor vehicles; wheat; births and deaths; infectious diseases; rations of 1941; population of the prisons; the scheme for shorter sentences by labour	ine.es/inebaseweb, documents 161127, 161129, 160927, 160929, 160917, 160800, 160729, 160797, 160989, 161291, 161372, 160431, 160641, 160603, 160604, 160613	official publication, CC BY 4.0 by the site's note	high
+GACETA36	Gaceta de Madrid, 16 January 1936 (no. 16) and 14 July 1936 (no. 196, p. 494): credits of the ministries for the first and the third quarter	boe.es/gazeta, GMD-1936-16 and GMD-1936-196	official publication	high
+BOE_1939_44	Boletín Oficial del Estado, 13 February 1939, no. 44: Law of Political Responsibilities, 9 February 1939	boe.es/gazeta, BOE-1939-44	official publication	high
+BOE_1941_101	Boletín Oficial del Estado, 11 April 1941, no. 101, pp. 2434 ff.: Law for the Security of the State, 29 March 1941	boe.es/gazeta, BOE-1941-101	official publication	high
+BOE_DESBANDA	Boletín Oficial del Estado, 7 February 2025, BOE-A-2025-2358: the road from Málaga to Almería as a place of democratic memory; also BOE-A-2024-2828 on Carchuna	boe.es	official publication	high
+FRUS40	Foreign Relations of the United States 1940, vol. II, documents 916 to 975: Spain. d.: number of the document	history.state.gov/historicaldocuments/frus1940v02	public domain (US government)	high
+FRUS41	Foreign Relations of the United States 1941, vol. II, documents 867 to 918: Spain	history.state.gov/historicaldocuments/frus1941v02	public domain (US government)	high
+AVALON_ES	The Spanish Government and the Axis, US Department of State publication 2483 (1946): German papers of 1940 to 1943, numbered 1 to 15. The record of Hendaye (no. 8) is incomplete	avalon.law.yale.edu/subject_menus/spmenu.asp	public domain (US government)	high
+HANSARD_ES40	House of Commons, 19 March and 6 November 1940: agreements and loan with Spain	api.parliament.uk/historic-hansard/commons/1940/mar/19/anglo-spanish-agreements	Open Parliament Licence	high
+HANSARD_ES41	House of Commons, 10 and 22 April 1941: loan agreement of 7 April; ore from Bilbao	api.parliament.uk/historic-hansard/written_answers/1941/apr/10/great-britain-and-spain-loan-agreement	Open Parliament Licence	high
+HANSARD_TANGIER	House of Commons, 19 June 1940: Tangier	api.parliament.uk/historic-hansard/commons/1940/jun/19/tangier-international-zone	Open Parliament Licence	high
+# ==== Museums, universities, studies
+RUIZ_JUSTICE	J. Ruiz: A Spanish Genocide? Reflections on the Francoist Repression after the Spanish Civil War, Contemporary European History 14/2 (2005)	pure.ed.ac.uk, author's copy	facts only	high
+ESPINOSA	F. Espinosa Maestre: tables of the killings behind both lines by province, with the historian of each, before the book Violencia roja y azul (Barcelona 2010). Counted so far: 129,472 by the insurgents and Franco's state, many provinces incomplete, and 38,563 in the zone of the Republic; J. L. Ledesma later had 49,272 for the second	todoslosnombres.org, documento254	facts only	high
+CALLEJA	E. González Calleja: La necro-lógica de la violencia sociopolítica en la primavera de 1936, Mélanges de la Casa de Velázquez 41/1 (2011), pp. 37-60	copy at asambleadigital.es; journal at journals.openedition.org/mcv	facts only	high
+BARRUSO	P. Barruso Barés: La represión en las zonas republicana y franquista del País Vasco durante la guerra civil, Historia Contemporánea (Universidad del País Vasco)	ojs.ehu.eus/index.php/HC, download 4115	facts only	high
+RODRIGO	J. Rodrigo: Exploitation, fascist violence and social cleansing. A Study of Franco's concentration camps from a comparative perspective, European Review of History 19/4 (2012), author's copy; after the papers of the inspectorate in Ávila	ddd.uab.cat/pub/artpub/2012/273552	facts only	high
+FUNES	Interview with the author of a doctoral thesis on the labour battalions of prisoners 1937 to 1945 (J. C. García Funes); the thesis itself was not opened	eldiario.es/navarra, article 1965729	facts only	medium
+DELARCO	J. M. Abril and M. Á. del Arco Blanco: La hambruna española en las zonas de latifundio, Historia Social 114 (2026), pp. 157-192	recyt.fecyt.es/index.php/HistoriaSocial, article 119327	facts only	high
+MARTINO	E. Martino: Clandestine Recruitment Networks in the Bight of Biafra: Fernando Pó's Answer to the Labour Question, 1926-1945, International Review of Social History 57 (2012), pp. 39-72	doi.org/10.1017/S0020859012000417	facts only	high
+ROTSPANIER	G. Gómez Bravo and D. Martínez López: Rotspanier, Spaniards in the camps of Mauthausen and Gusen, Government of Spain 2022	mpr.gob.es, RotspaniersMathausen.pdf	official publication, facts only	high
+MONTJUIC	City of Barcelona, Montjuïc Castle: the castle in the Second Republic and the Civil War	ajuntament.barcelona.cat/castelldemontjuic	facts only	high
+PAGES	P. Pagès i Blanch: La Comisión de la Industria de Guerra de Cataluña (1936-1938), Ebre 38, no. 3 (2008), pp. 43 ff.	dialnet.unirioja.es, article 4042601	facts only	high
+UNR_GERNIKA	University of Nevada, Reno, Center for Basque Studies: death toll of Gernika; holds to 1,654 registered dead and more	library.unr.edu, The Bombing of Gernika	facts only	medium
+MIRANDA_MED	Study on physicians in the camp of Miranda de Ebro after the files at Guadalajara	pmc.ncbi.nlm.nih.gov/articles/PMC9869087	open access, facts only	high
+RGM	Revista General de Marina, August 2012: the Spanish Navy after the civil war	armada.defensa.gob.es/archivo/rgm/2012/08/cap04.pdf	facts only	medium
+GENERALSTAB	The Spanish Air Force 1939-45, an essay after J. L. González Serrano, Las unidades y el material del Ejército del Aire durante la Segunda Guerra Mundial	generalstab.org/essays/the-spanish-air-force-1939-45	facts only	medium
+NBER_DIGEST	NBER Digest, October 2006: summary of L. Caruana and H. Rockoff, An Elephant in the Garden: The Allies, Spain and Oil in World War II	nber.org/digest/oct06	facts only	medium
+# ==== Seen only as an extract or summary: the page itself did not open
+LEITZ	C. Leitz: thesis on the economic relations of National Socialist Germany and Franco's Spain, Oxford; only the abstract was read	ora.ox.ac.uk, uuid 4b43eb26	facts only	low
+STATE98	US Department of State, June 1998: supplement on gold and the neutrals, Spain; seen as an extract: more than 1,100 tons of wolfram a year to Germany from 1941 to 1943	state.gov, rpt_9806_ng_spain	public domain	low
+WORKERS_ES	J. L. García Pérez and others on the agreement of 21 August 1941 and the workers sent to Germany (Revista de Historia Económica); seen as an extract: never more than 9,550 at one time	cambridge.org, article 7E84DDE69DC968CB	facts only	low
+RESPONS_ART	Article on the laws of repression of 1939 and 1940 and the Causa General of 26 April 1940; seen as an extract	redalyc.org/journal/3695/369569948013	facts only	low
+ESTE_MADRID	Press reports on the memorial at the Cementerio del Este: 2,934 or 2,936 people shot from 1939 to 1944, and the 56 of 5 August 1939; seen as extracts	bolsamania.com, 3131922; newtral.es	facts only	low
+I15_EXTRACTS	Several web pages on the Polikarpov I-15 in Spain, which differ: 231, 230 to 250, 287 built there; seen as extracts	historyofwar.org, weapons_polikarpov_I-15	facts only	low
+INI_LAW	Law of 25 September 1941 on the Instituto Nacional de Industria; not opened, from memory	boe.es/gazeta	official publication	low
+memory	General knowledge of the literature, not checked against a page we opened. Every sentence that leans on it waits for a second reader	-	-	low
+# ==== Encyclopaedia: where nothing better was opened, or for the order of events
+WP_ESWAR	Spanish Wikipedia: Guerra civil española	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ES_SUB	Spanish Wikipedia: Represión en la zona sublevada durante la guerra civil española (after Casanova, Preston, Solé i Sabaté, Villarroya, Espinosa)	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ES_REP	Spanish Wikipedia: Represión en la zona republicana durante la guerra civil española	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ASTURIAS34	Wikipedia: Asturian Revolution of 1934	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ELECTION36_ES	Wikipedia: 1936 Spanish general election	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_YESTE	Spanish Wikipedia: Sucesos de Yeste	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_WHITETERROR	Wikipedia: White Terror (Spain)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_REDTERROR	Wikipedia: Red Terror (Spain)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PERSEC	Spanish Wikipedia: Persecución religiosa durante la guerra civil española	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_LORCA	Wikipedia: Federico García Lorca	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MODELO	Spanish Wikipedia: Matanza de la cárcel Modelo de Madrid	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MADRID_REP	Wikipedia: Republican repression in Madrid (1936-1939)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MALAGA	Wikipedia: Málaga-Almería road massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DURANGO	Spanish Wikipedia: Bombardeo de Durango	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_JAEN	Spanish Wikipedia: Bombardeo de Jaén	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MAY37	Spanish Wikipedia: Jornadas de mayo de 1937	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ALMERIA	Spanish Wikipedia: Bombardeo de Almería	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_NIN	Spanish Wikipedia: Andrés Nin	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_NINOS_RUSIA	Spanish Wikipedia: Niños de Rusia	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SANTONA	Spanish Wikipedia: Pacto de Santoña	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SIM	Spanish Wikipedia: Servicio de Información Militar	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_LERIDA	Spanish Wikipedia: Bombardeo de Lérida	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BCN38	Spanish Wikipedia: Bombardeos aéreos de Barcelona en marzo de 1938	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ALICANTE	Spanish Wikipedia: Bombardeo del mercado central de Alicante	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_GRANOLLERS	Spanish Wikipedia: Bombardeo de Granollers	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SANCRISTOBAL	Spanish Wikipedia: Fuerte de San Cristóbal (Navarra)	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CABRA	Spanish Wikipedia: Bombardeo de Cabra	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CAMPOS	Spanish Wikipedia: Campos de concentración franquistas	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CASADO	Spanish Wikipedia: Golpe de Casado	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EBRO	Spanish Wikipedia: Batalla del Ebro	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ROJO	Spanish Wikipedia: Vicente Rojo Lluch	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_POLANCO	Spanish Wikipedia: Anselmo Polanco	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ALMENDROS	Spanish Wikipedia: Campo de concentración de Los Almendros	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ALBATERA	Spanish Wikipedia: Campo de concentración de Albatera	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RETIRADA	Wikipedia: La Retirada	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ARGELERS	Wikipedia: Argelers concentration camp	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RESPONS	Spanish Wikipedia: Ley de Responsabilidades Políticas	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_TRECE	Spanish Wikipedia: Las Trece Rosas	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CANAL	Spanish Wikipedia: Canal del Bajo Guadalquivir	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CUELGAMUROS	Spanish Wikipedia: Valle de Cuelgamuros	es.wikipedia.org	CC BY-SA text, facts only	low
+WP_BESTEIRO	Spanish Wikipedia: Julián Besteiro	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_COMPANYS	Spanish Wikipedia: Lluís Companys	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ZUGA	Spanish Wikipedia: Julián Zugazagoitia	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SANTANDER	Spanish Wikipedia: Incendio de Santander de 1941	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_JUDAICO	Spanish Wikipedia: Archivo Judaico	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_NINOS_ROB	Spanish Wikipedia: Niños robados por el franquismo	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CRISIS41	Spanish Wikipedia: Crisis de mayo de 1941	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_HENDAYA	Spanish Wikipedia: Encuentro de Hendaya	es.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ESWW2	Wikipedia: Spain during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BLUEDIV	Wikipedia: Blue Division	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_GOLD	Wikipedia: Moscow Gold (Spain), after Á. Viñas and P. Martín Aceña	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_NONINT	Wikipedia: Non-intervention in the Spanish Civil War	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CIG	Wikipedia: War Industries Commission	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_TANKS_ES	Wikipedia: Tanks in the Spanish Army	en.wikipedia.org	CC BY-SA text, facts only	medium

@@ -1,0 +1,502 @@
+date	what	value	unit	source	confidence	note
+# What Italy had, made, bought and lost, for step A of docs/countries.md. A level (gold, stock, men, fleet., aircraft_first_line) holds on that day. A flow stands with the first day of its period, and the unit names the period. Names follow the files of the United Kingdom and France where the thing is the same. Tonnes are metric. confidence as in data/nation.
+# Rows rate.* are what the simulation starts with on 1 January 1936 and 1 September 1939, a month each; everything else is what history made of it.
+# Best sourced: steel, ores, coal, goods bought abroad, vehicles, gold, the budget of each ministry. IT_ISTAT55 was read from page images.
+# Not found in a source we could open: output of rifles, machine guns, guns, shells and tankettes by year; aircraft by year before 1939; men with the colours in September 1939 and the trained reserve; stocks of coal and petrol of the army and the air force; oil stock in January 1936 and September 1939; what the monthly deliveries of coal from Germany were; prices of weapons.
+# Three counts of aircraft made in 1940 lie between 2,142 and 3,257; we could not settle it.
+# ==== The two starts: monthly rates for the simulation. source ours: we divided a year by twelve, or drew a line between two years
+1936-01-01	rate.steel	176	thousand tonnes a month	ours	medium	Between a twelfth of 1935 (184.1) and of 1936 (168.7), IT_ISTAT55
+1939-09-01	rate.steel	190	thousand tonnes a month	ours	high	A twelfth of 1939 (2,283.4), IT_ISTAT55
+1936-01-01	rate.coal	107	thousand tonnes a month	ours	medium	All solid fuels without peat, half of it lignite; between a twelfth of 1935 and of 1936, IT_ISTAT55
+1939-09-01	rate.coal	285	thousand tonnes a month	ours	medium	All solid fuels without peat; 3.1 million tonnes in 1939 and 4.4 in 1940, IT_ISTAT55. In worth much less than the same weight of hard coal
+1936-01-01	rate.coal_imports	770	thousand tonnes a month	ours	medium	A twelfth of 1936 (9,264), the year of the sanctions, IT_ISTAT55
+1939-09-01	rate.coal_imports	940	thousand tonnes a month	ours	medium	A twelfth of 1939 (11,276), IT_ISTAT55
+1936-01-01	rate.oil_imports	165	thousand tonnes a month	ours	low	About 2.0 million tonnes in 1936 by licences (finished goods 1.7 million and crude 0.3), IT_MASCIA; the customs saw far less
+1939-09-01	rate.oil_imports	169	thousand tonnes a month	ours	medium	A twelfth of 1939 (2,031), customs figure, IT_ISTAT55; what the navy brought in itself may be missing
+1936-01-01	rate.oil_crude	1.3	thousand tonnes a month	ours	high	16.1 in 1936, IT_ISTAT55
+1939-09-01	rate.oil_crude	13	thousand tonnes a month	ours	medium	Italy 1.0, and about 12 of Albanian crude, IT_ISTAT55 and IT_MASCIA table 24
+1936-01-01	rate.aircraft	110	aircraft a month	ours	low	7,573 military aircraft from 1935 to 1939, IT_NOVELLO: 126 a month over the five years; the course between the years was not found
+1939-09-01	rate.aircraft	141	aircraft a month	ours	low	A twelfth of 1,692 in 1939, WP_AIR
+1936-01-01	rate.tanks	20	tankettes a month	ours	low	A guess: no yearly number was found for the CV 33 and CV 35
+1939-09-01	rate.tanks	7	medium tanks a month	ours	low	40 medium tanks in 1939, IT_WW2W, all of them M11/39, made in the second half
+1936-01-01	rate.guns	25	guns a month	ours	low	A guess from what followed: guns of 1914 to 1918 were rebuilt, few new ones made
+1939-09-01	rate.guns	90	guns a month	ours	low	Under 100 a month in 1940, all kinds, IT_MHV
+1936-01-01	rate.lorries	1100	commercial vehicles a month	ours	medium	Between a twelfth of 1935 (791) and of 1936 (1,412); civil and military together, IT_ISTAT55
+1939-09-01	rate.lorries	1110	commercial vehicles a month	ours	high	A twelfth of 1939 (13,301), civil and military together, IT_ISTAT55
+1936-01-01	rate.budget_forces	1061	million lire a month	ours	high	War, Navy and Air in the year to June 1936 (12,740), IT_ASI37; the Ministry of the Colonies spent 4,145 more
+1939-09-01	rate.budget_forces	2322	million lire a month	ours	high	The year to June 1940 (27,868), IT_ASI41; the first months were below it
+# ==== Steel, iron, metals. Tonnes a year
+1935-01-01	steel	2209.2	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1936-01-01	steel	2024.6	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1937-01-01	steel	2086.9	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1938-01-01	steel	2322.9	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1939-01-01	steel	2283.4	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1940-01-01	steel	2257.8	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1941-01-01	steel	2062.6	thousand tonnes in the year	IT_ISTAT55	high	Raw steel, table 67
+1935-01-01	pig_iron	633.4	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1936-01-01	pig_iron	761.6	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1937-01-01	pig_iron	801.2	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1938-01-01	pig_iron	863.5	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1939-01-01	pig_iron	1005.1	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1940-01-01	pig_iron	1061.9	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1941-01-01	pig_iron	1037.5	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1935-01-01	iron_ore	551.5	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1936-01-01	iron_ore	838.8	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1937-01-01	iron_ore	997.7	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1938-01-01	iron_ore	990.0	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1939-01-01	iron_ore	948.0	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1940-01-01	iron_ore	1179.4	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1941-01-01	iron_ore	1340.4	thousand tonnes in the year	IT_ISTAT55	high	Without the ore with manganese; table 62
+1935-01-01	aluminium	13.8	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1936-01-01	aluminium	15.9	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1937-01-01	aluminium	22.9	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1938-01-01	aluminium	25.8	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1939-01-01	aluminium	34.2	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1940-01-01	aluminium	38.8	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1941-01-01	aluminium	48.2	thousand tonnes in the year	IT_ISTAT55	high	From bauxite of Istria and Dalmatia; table 67
+1935-01-01	bauxite	170.1	thousand tonnes in the year	IT_ISTAT55	high	Table 62; 1940 (571.3 by our reading of the scan) left out as unsure
+1936-01-01	bauxite	262.2	thousand tonnes in the year	IT_ISTAT55	high	Table 62; 1940 (571.3 by our reading of the scan) left out as unsure
+1937-01-01	bauxite	386.5	thousand tonnes in the year	IT_ISTAT55	high	Table 62; 1940 (571.3 by our reading of the scan) left out as unsure
+1938-01-01	bauxite	360.8	thousand tonnes in the year	IT_ISTAT55	high	Table 62; 1940 (571.3 by our reading of the scan) left out as unsure
+1939-01-01	bauxite	484.0	thousand tonnes in the year	IT_ISTAT55	high	Table 62; 1940 (571.3 by our reading of the scan) left out as unsure
+1941-01-01	bauxite	536.9	thousand tonnes in the year	IT_ISTAT55	high	Table 62; 1940 (571.3 by our reading of the scan) left out as unsure
+1935-01-01	copper	0.36	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1936-01-01	copper	0.47	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1937-01-01	copper	1.47	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1938-01-01	copper	2.96	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1939-01-01	copper	2.58	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1940-01-01	copper	2.44	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1941-01-01	copper	2.92	thousand tonnes in the year	IT_ISTAT55	high	From ore; the rest is scrap and imports. Table 67
+1935-01-01	lead	36.2	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1936-01-01	lead	36.8	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1937-01-01	lead	39.5	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1938-01-01	lead	44.0	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1939-01-01	lead	38.8	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1940-01-01	lead	36.9	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1941-01-01	lead	37.0	thousand tonnes in the year	IT_ISTAT55	high	Table 67
+1935-01-01	mercury	912	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+1936-01-01	mercury	1473	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+1937-01-01	mercury	2303	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+1938-01-01	mercury	2301	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+1939-01-01	mercury	2315	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+1940-01-01	mercury	3195	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+1941-01-01	mercury	3246	tonnes in the year	IT_ISTAT55	high	One of the few metals that Italy sells abroad; table 67
+# ==== Coal. Tonnes a year
+1935-01-01	coal	989.1	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1936-01-01	coal	1575.6	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1937-01-01	coal	2024.1	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1938-01-01	coal	2353.5	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1939-01-01	coal	3123.6	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1940-01-01	coal	4396.9	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1941-01-01	coal	4439.8	thousand tonnes in the year	IT_ISTAT55	high	All solid fuels without peat; table 63
+1935-01-01	coal_hard	442.5	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1936-01-01	coal_hard	806.1	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1937-01-01	coal_hard	964.4	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1938-01-01	coal_hard	1014.5	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1939-01-01	coal_hard	1112.7	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1940-01-01	coal_hard	986.4	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1941-01-01	coal_hard	1191.8	thousand tonnes in the year	IT_ISTAT55	high	Anthracite and hard coal, most of it from Arsa in Istria; table 63
+1935-01-01	coal_sulcis	77.6	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1936-01-01	coal_sulcis	161.0	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1937-01-01	coal_sulcis	307.2	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1938-01-01	coal_sulcis	465.8	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1939-01-01	coal_sulcis	911.3	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1940-01-01	coal_sulcis	1295.8	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1941-01-01	coal_sulcis	1200.9	thousand tonnes in the year	IT_ISTAT55	high	The poor coal of Sardinia; table 63
+1935-01-01	lignite	467.9	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1936-01-01	lignite	607.6	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1937-01-01	lignite	752.0	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1938-01-01	lignite	873.0	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1939-01-01	lignite	1099.0	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1940-01-01	lignite	2109.0	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1941-01-01	lignite	2030.0	thousand tonnes in the year	ours	high	Both kinds added by us, IT_ISTAT55 table 63
+1935-01-01	coal_imports	14589.6	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1936-01-01	coal_imports	9263.6	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1937-01-01	coal_imports	12926.7	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1938-01-01	coal_imports	12139.7	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1939-01-01	coal_imports	11275.7	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1940-01-01	coal_imports	12529.5	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1941-01-01	coal_imports	11581.6	thousand tonnes in the year	IT_ISTAT55	high	With coke; table 86, the same in IT_ASI41 p. 173
+1940-02-24	coal_imports_agreed	12000	thousand tonnes a year	IT_CATALANO	high	What Germany promised: the whole need. The railways were thought able to bring about 6,000
+1941-02-26	coal_imports_agreed	12600	thousand tonnes a year	IT_CARAMEL	medium	A million a month and 50,000 more, against 204,000 workers; not kept from the next month on
+1939-09-01	need.coal	16500	thousand tonnes for a year of war	IT_FENIZIO	medium	Favagrossa: made at home 2,200 in 1939; brought in 11,600 a year from 1940 to 1943 on average. In worth of good coal. Scan hard to read
+1940-03-10	coal_stock	1	months of use at most	IT_RMARINA	low	Less than one month
+1935-01-01	coke	998.4	thousand tonnes in the year	IT_ISTAT55	medium	Coke for smelting; table 70. 1936 not read
+1937-01-01	coke	1703.2	thousand tonnes in the year	IT_ISTAT55	medium	Coke for smelting; table 70. 1936 not read
+1938-01-01	coke	1739.4	thousand tonnes in the year	IT_ISTAT55	medium	Coke for smelting; table 70. 1936 not read
+1939-01-01	coke	1985.5	thousand tonnes in the year	IT_ISTAT55	medium	Coke for smelting; table 70. 1936 not read
+1940-01-01	coke	1987.9	thousand tonnes in the year	IT_ISTAT55	medium	Coke for smelting; table 70. 1936 not read
+1941-01-01	coke	1833.4	thousand tonnes in the year	IT_ISTAT55	medium	Coke for smelting; table 70. 1936 not read
+# ==== Oil. Tonnes a year
+1935-01-01	oil_crude	16.0	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1936-01-01	oil_crude	16.1	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1937-01-01	oil_crude	14.4	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1938-01-01	oil_crude	13.2	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1939-01-01	oil_crude	12.0	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1940-01-01	oil_crude	11.2	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1941-01-01	oil_crude	11.7	thousand tonnes in the year	IT_ISTAT55	high	Crude pumped in Italy, table 64; 1941 from IT_MASCIA
+1938-01-01	oil_albania	58.8	thousand tonnes in the year	IT_MASCIA	high	Albanian crude that reached the works of Bari and Leghorn; table 24
+1939-01-01	oil_albania	145.5	thousand tonnes in the year	IT_MASCIA	high	With 5.1 at sea at the end of the year; table 24
+1940-06-10	oil_albania	200	thousand tonnes a year	IT_RMARINA	low	Of poor quality; went to the air force by this source
+1935-01-01	oil_imports	842.0	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1936-01-01	oil_imports	692.3	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1937-01-01	oil_imports	1375.9	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1938-01-01	oil_imports	1682.1	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1939-01-01	oil_imports	2030.9	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1940-01-01	oil_imports	1262.3	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1941-01-01	oil_imports	348.2	thousand tonnes in the year	IT_ISTAT55	medium	Mineral oils, benzol, toluol and xylol through the customs; table 86. Until 1937 fuel oil and residues, and what the ships took, are largely missing: compare the next rows
+1935-01-01	oil_imports_all	2200	thousand tonnes in the year	IT_MASCIA	medium	Without the needs of the navy and the merchant fleet; with them about 2,450. Raised on purpose for the war in Africa
+1938-01-01	oil_imports_all	2625	thousand tonnes in the year	IT_MASCIA	high	Of it 1,474 crude and 955 residues; table 20
+1941-01-01	oil_imports_all	600	thousand tonnes in the year	IT_RMARINA	medium	Of it 163 for the navy. The customs figure of the same year is 348
+1935-01-01	oil_products_refined	487.3	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1935-01-01	oil_products_imports	1747.2	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1936-01-01	oil_products_refined	555.1	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1936-01-01	oil_products_imports	1705.1	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1937-01-01	oil_products_refined	963.1	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1937-01-01	oil_products_imports	1284.9	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1938-01-01	oil_products_refined	1170.8	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1938-01-01	oil_products_imports	880.5	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1939-01-01	oil_products_refined	1530.0	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1939-01-01	oil_products_imports	949.2	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22
+1940-01-01	oil_products_refined	1415.7	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22; the budget year 1940-41
+1940-01-01	oil_products_imports	971.7	thousand tonnes in the year	IT_MASCIA	medium	Licences and not deliveries; tables 21 and 22; the budget year 1940-41
+1935-01-01	petrol_refined	174.0	thousand tonnes in the year	IT_MASCIA	medium	Motor petrol made in Italy; tables 21 and 22
+1936-01-01	petrol_refined	182.0	thousand tonnes in the year	IT_MASCIA	medium	Motor petrol made in Italy; tables 21 and 22
+1937-01-01	petrol_refined	277.3	thousand tonnes in the year	IT_MASCIA	medium	Motor petrol made in Italy; tables 21 and 22
+1938-01-01	petrol_refined	401.8	thousand tonnes in the year	IT_MASCIA	medium	Motor petrol made in Italy; tables 21 and 22
+1939-01-01	petrol_refined	418.3	thousand tonnes in the year	IT_MASCIA	medium	Motor petrol made in Italy; tables 21 and 22
+1940-01-01	petrol_refined	467.3	thousand tonnes in the year	IT_MASCIA	medium	Motor petrol made in Italy; tables 21 and 22; the budget year 1940-41
+1938-01-01	petrol_aviation_made	10	thousand tonnes in the year	IT_MASCIA	medium	Table 22
+1939-01-01	petrol_aviation_made	53.7	thousand tonnes in the year	IT_MASCIA	high	Bari and Leghorn, table 25; table 22 has 72
+1939-02-01	petrol_aviation_monthly	2112	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-03-01	petrol_aviation_monthly	1968	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-04-01	petrol_aviation_monthly	3145	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-05-01	petrol_aviation_monthly	3612	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-06-01	petrol_aviation_monthly	2920	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-07-01	petrol_aviation_monthly	3566	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-08-01	petrol_aviation_monthly	3624	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-09-01	petrol_aviation_monthly	5008	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-10-01	petrol_aviation_monthly	8902	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-11-01	petrol_aviation_monthly	10741	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1939-12-01	petrol_aviation_monthly	8102	tonnes in the month	IT_MASCIA	high	Bari and Leghorn, table 25
+1940-01-01	need.petrol_aviation	156	thousand tonnes in the year	IT_MASCIA	high	What the air force asked for
+1939-09-01	need.oil	8500	thousand tonnes for a year of war	IT_FENIZIO	medium	Fuels and lubricants; made at home 120; brought in 1,100 a year from 1940 to 1943 on average. Scan hard to read
+1940-06-10	oil_stock	1700	thousand tonnes	IT_PLAYFAIR	high	Nearly one and three quarter million tonnes; nearly all of it the navy's
+1940-06-01	oil_stock_navy	2000	thousand tonnes	IT_RMARINA	medium	About; 250 given to industry and the air force in the first week of June, with 50 of petrol
+1941-02-01	oil_stock_navy	1000	thousand tonnes	IT_RMARINA	medium	Over a million; the Germans were told 610
+1941-12-31	oil_stock_navy	200	thousand tonnes	IT_RMARINA	medium	About; of it 130 were set aside for industry. The Germans were told 90 on 10 January 1942
+1941-01-31	oil_use_navy	671.6	thousand tonnes since June 1940	IT_RMARINA	medium	About 90 a month
+1941-07-01	oil_use_navy_monthly	60	thousand tonnes a month	IT_RMARINA	medium	The limit of 1941
+1941-12-01	oil_from_germany_navy	80	thousand tonnes	IT_RMARINA	medium	A special delivery at the end of the year, for the convoys
+# ==== Other goods bought abroad. Tonnes a year
+1935-01-01	scrap_imports	990.0	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1936-01-01	scrap_imports	400.4	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1937-01-01	scrap_imports	545.3	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1938-01-01	scrap_imports	632.8	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1939-01-01	scrap_imports	606.0	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1940-01-01	scrap_imports	321.1	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1941-01-01	scrap_imports	190.7	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1935-01-01	steel_imports	275.9	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1936-01-01	steel_imports	135.2	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1937-01-01	steel_imports	211.2	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1938-01-01	steel_imports	190.0	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1939-01-01	steel_imports	200.8	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1940-01-01	steel_imports	313.8	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1941-01-01	steel_imports	33.3	thousand tonnes in the year	IT_ISTAT55	high	Worked iron and steel, table 86. The figure of 1941 is low; goods for the forces may be missing
+1935-01-01	copper_imports	93.8	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1936-01-01	copper_imports	86.5	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1937-01-01	copper_imports	81.2	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1938-01-01	copper_imports	80.9	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1939-01-01	copper_imports	77.8	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1940-01-01	copper_imports	70.1	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1941-01-01	copper_imports	15.0	thousand tonnes in the year	IT_ISTAT55	high	With brass and bronze; table 86
+1935-01-01	rubber_imports	29.9	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1936-01-01	rubber_imports	18.0	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1937-01-01	rubber_imports	30.4	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1938-01-01	rubber_imports	41.3	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1939-01-01	rubber_imports	23.2	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1940-01-01	rubber_imports	26.1	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1941-01-01	rubber_imports	14.2	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1935-01-01	wheat_imports	549.7	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1936-01-01	wheat_imports	535.0	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1937-01-01	wheat_imports	1658.4	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1938-01-01	wheat_imports	290.5	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1939-01-01	wheat_imports	648.1	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1940-01-01	wheat_imports	690.5	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1941-01-01	wheat_imports	85.8	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1935-01-01	cotton_imports	148.7	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1936-01-01	cotton_imports	101.4	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1937-01-01	cotton_imports	166.4	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1938-01-01	cotton_imports	158.5	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1939-01-01	cotton_imports	110.7	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1940-01-01	cotton_imports	107.5	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1941-01-01	cotton_imports	4.5	thousand tonnes in the year	IT_ISTAT55	high	Table 86
+1939-08-26	asked_of_germany.coal	6000	thousand tonnes	IT_WP_LISTA	high	Mussolini's letter of 26 August 1939. Germany could send the coal and steel, it said, and little else
+1939-08-26	asked_of_germany.steel	2000	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.oil	7000	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.timber	1000	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.copper	150	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.sodium_nitrate	220	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.potash	70	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.rosin	25	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.rubber	22	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.toluol	18	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.turpentine	6	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.lead	10	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.tin	7	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.nickel	5	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.molybdenum	0.6	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.tungsten	0.6	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.zirconium	0.02	thousand tonnes	IT_WP_LISTA	high	The same letter
+1939-08-26	asked_of_germany.titanium	0.4	thousand tonnes	IT_WP_LISTA	high	The same letter
+1940-05-29	nickel_stock	0.1	thousand tonnes	IT_PLAYFAIR	high	Ciano's diary, quoted p. 84 note 3
+# ==== Gold and currency. A level holds on that day. Lire of the day: the lira lost two fifths of its gold value on 5 October 1936
+1933-12-31	gold_and_currency	7400	million lire	IT_CATALANO	high	Gold and foreign currency together
+1934-12-31	gold_and_currency	5900	million lire	IT_CATALANO	high	Gold and foreign currency together
+1935-12-31	gold_and_currency	3400	million lire	IT_ISTAT55	high	Gold 3,027 and foreign currency 368, IT_ISTAT55 table 88
+1936-12-31	gold_and_currency	4022	million lire	IT_ISTAT55	high	Gold 3,959, currency 63; the gold is counted at the new, lower lira
+1937-12-31	gold_and_currency	4028	million lire	IT_ISTAT55	high	Gold 3,996, currency 32
+1938-12-31	gold_and_currency	3826	million lire	IT_ISTAT55	high	Gold 3,674, currency 152
+1939-12-31	gold_and_currency	3132	million lire	IT_ISTAT55	high	Gold 2,738, currency 394
+1940-12-31	gold_and_currency	2282	million lire	IT_ISTAT55	high	Gold only
+1941-12-31	gold_and_currency	2348	million lire	IT_ISTAT55	high	Gold only
+1936-01-01	gold_and_currency	3400	million lire	IT_CATALANO	high	End of 1935
+1939-09-01	gold_and_currency	3600	million lire	ours	low	Between the end of 1938 and of 1939, less 620 of gold sold in the first half of the year (IT_CATALANO)
+1937-09-30	currency_office	1187	million lire	IT_CATALANO	high	What the exchange institute could dispose of; Guarneri
+1938-12-31	currency_office	955	million lire	IT_CATALANO	high	What the exchange institute could dispose of; Guarneri
+1939-06-30	currency_office	603	million lire	IT_CATALANO	high	What the exchange institute could dispose of; Guarneri
+1940-02-10	gold_and_currency_free	1400	million lire	IT_CATALANO	high	Ciano on what Riccardi told the Defence Commission
+1936-10-05	lira_value	59	per cent of the gold value of the day before	IT_CATALANO	high	Lowered by 41 per cent
+1935-12-31	notes_in_circulation	16297	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1936-12-31	notes_in_circulation	16525	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1937-12-31	notes_in_circulation	17468	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1938-12-31	notes_in_circulation	18955	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1939-12-31	notes_in_circulation	24432	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1940-12-31	notes_in_circulation	31306	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1941-12-31	notes_in_circulation	49609	million lire	IT_ISTAT55	high	Notes of the Bank of Italy; table 88
+1937-01-01	balance_of_payments_deficit	1992	million lire in the year	IT_CATALANO	medium	
+1938-01-01	balance_of_payments_deficit	547	million lire in the year	IT_CATALANO	medium	The table of dates in the same book has 574 for 1938
+1939-01-01	balance_of_payments_deficit	9	million lire in the year	IT_CATALANO	medium	
+1938-01-01	cost_of_living	100	1938 = 100	IT_CATALANO	medium	Official prices; the black market is not in it
+1940-01-01	cost_of_living	121	1938 = 100	IT_CATALANO	medium	Official prices; the black market is not in it
+1942-01-01	cost_of_living	160	1938 = 100	IT_CATALANO	medium	Official prices; the black market is not in it
+# ==== Budget. Years from 1 July to 30 June; the date is the first day
+1935-07-01	budget_army	7473.0	million lire in the year	IT_ASI37	high	Ministry of War, all outlay, with the Carabinieri
+1935-07-01	budget_navy	2927.3	million lire in the year	IT_ASI37	high	Ministry of the Navy
+1935-07-01	budget_air	2339.7	million lire in the year	IT_ASI37	high	Air Ministry, civil flying included
+1935-07-01	budget_forces	12740.0	million lire in the year	ours	high	The three added by us
+1936-07-01	budget_army	9460.4	million lire in the year	IT_ASI38	high	Ministry of War, all outlay, with the Carabinieri
+1936-07-01	budget_navy	3490.8	million lire in the year	IT_ASI38	high	Ministry of the Navy
+1936-07-01	budget_air	3728.4	million lire in the year	IT_ASI38	high	Air Ministry, civil flying included
+1936-07-01	budget_forces	16679.6	million lire in the year	ours	high	The three added by us
+1937-07-01	budget_army	6251.1	million lire in the year	IT_ASI39	high	Ministry of War, all outlay, with the Carabinieri
+1937-07-01	budget_navy	3040.5	million lire in the year	IT_ASI39	high	Ministry of the Navy
+1937-07-01	budget_air	4086.2	million lire in the year	IT_ASI39	high	Air Ministry, civil flying included
+1937-07-01	budget_forces	13377.8	million lire in the year	ours	high	The three added by us
+1938-07-01	budget_army	7146.1	million lire in the year	IT_ASI41	high	Ministry of War, all outlay, with the Carabinieri
+1938-07-01	budget_navy	3505.6	million lire in the year	IT_ASI41	high	Ministry of the Navy
+1938-07-01	budget_air	4487.8	million lire in the year	IT_ASI41	high	Air Ministry, civil flying included
+1938-07-01	budget_forces	15139.5	million lire in the year	ours	high	The three added by us
+1939-07-01	budget_army	15349.7	million lire in the year	IT_ASI41	high	Ministry of War, all outlay, with the Carabinieri
+1939-07-01	budget_navy	5290.6	million lire in the year	IT_ASI41	high	Ministry of the Navy
+1939-07-01	budget_air	7227.6	million lire in the year	IT_ASI41	high	Air Ministry, civil flying included
+1939-07-01	budget_forces	27867.9	million lire in the year	ours	high	The three added by us
+1935-07-01	budget_africa	4145.0	million lire in the year	IT_ASI37	high	Ministry of the Colonies, later of Italian Africa; much of it for troops and roads
+1936-07-01	budget_africa	7199.8	million lire in the year	IT_ASI38	high	Ministry of the Colonies, later of Italian Africa; much of it for troops and roads
+1938-07-01	budget_africa	2958.1	million lire in the year	IT_ASI41	high	Ministry of the Colonies, later of Italian Africa; much of it for troops and roads
+1939-07-01	budget_africa	7357.0	million lire in the year	IT_ASI41	high	Ministry of the Colonies, later of Italian Africa; much of it for troops and roads
+1934-07-01	cost_ethiopia	811	million lire in the year	IT_CATALANO	high	Payments of the Treasury for the war and the occupation
+1935-07-01	cost_ethiopia	10500	million lire in the year	IT_CATALANO	high	Payments of the Treasury for the war and the occupation
+1936-07-01	cost_ethiopia	13144	million lire in the year	IT_CATALANO	high	Payments of the Treasury for the war and the occupation
+1939-03-31	cost_spain	5716.2	million lire in all	IT_CATALANO	medium	Loans and goods for Franco, without the pay of the corps and the old guns
+1935-07-01	budget_deficit	12686	million lire in the year	IT_CATALANO	high	The whole State
+1936-07-01	budget_deficit	16230	million lire in the year	IT_CATALANO	high	The whole State
+1937-07-01	budget_deficit	11200	million lire in the year	IT_CATALANO	high	The whole State
+1938-07-01	budget_deficit	12750	million lire in the year	IT_CATALANO	high	The whole State
+1939-07-01	budget_deficit	28000	million lire in the year	IT_CATALANO	high	The whole State
+1940-07-01	budget_deficit	63989	million lire in the year	IT_CATALANO	high	The whole State
+1941-07-01	budget_deficit	77346	million lire in the year	IT_CATALANO	high	The whole State
+# ==== Men
+1936-01-01	men_army	1000	thousand	OOB	low	900 to 1,100, with those in Africa; data/oob/armies_1936.tsv
+1936-01-01	men_trained_reserve	3000	thousand	OOB	low	Men who have served and can be called; data/oob/armies_1936.tsv
+1936-01-01	men_class	240	thousand called up in a year	OOB	low	200 to 280; 18 months of service
+1936-01-01	men_east_africa	250	thousand	OOB	medium	Eritrea and northern Ethiopia 180 to 220, Somalia 50 to 60; data/oob/overseas_1936.tsv
+1936-01-01	men_libya	50	thousand	OOB	medium	40 to 60
+1939-09-01	men_army	900	thousand	ours	low	A guess between a newspaper of November 1939 (868, seen as a headline) and what was called up in September. No good count was found
+1939-09-01	men_trained_reserve	3500	thousand	ours	low	The reserve of 1936 with the classes that have served since; no source
+1940-06-10	men_army	1688	thousand	IT_MHV	high	1,687,950 after Schreiber
+1940-10-01	men_libya	280	thousand	IT_PLAYFAIR	medium	British estimate, most of them Italians
+1940-08-01	men_east_africa	255	thousand	IT_PLAYFAIR	high	95 white and 160 African
+1941-07-10	men_russia	62	thousand	IT_WP_CSIR	high	3,000 officers and 59,000 men
+1943-09-08	men_mobilised	4500	thousand since June 1940	IT_CARRIER	high	All services
+1939-09-01	divisions	67	divisions	IT_MHV	high	Without East Africa: 43 infantry, 3 armoured, 2 motorised, 3 fast, 5 Alpine, 11 others. data/oob has 73 with other rules of counting
+1939-09-01	divisions_complete	16	divisions	IT_MHV	high	Finished with the change to two regiments; other accounts say 19
+1940-06-10	divisions	73	divisions	IT_MHV	high	
+1940-06-10	divisions_complete	19	divisions	IT_MHV	high	34 more lacked a quarter of their men and lorries, 20 more than half of both
+1940-10-28	men_greece_front	87	thousand	IT_WP_GREECE	medium	At the start; 565 thousand in the spring of 1941
+1936-05-31	men_killed_ethiopia	4.35	thousand Italians to the end of 1936	WP_ETHIOPIA	medium	Del Boca: 3,731 soldiers and 619 civilians; the official number is far lower. The dead of Ethiopia are in no Italian count
+1941-04-30	men_killed_greece	23.7	thousand	IT_CARRIER	high	Rossi; another count has 13,755 dead and 25,067 missing
+1941-02-09	men_prisoners_libya	130	thousand	IT_PLAYFAIR	high	December 1940 to February 1941, Libyan soldiers included
+1938-01-01	workers_to_germany	37095	went in the year	IT_CARAMEL	high	Farm and industry, German labour front and others added by the source
+1939-01-01	workers_to_germany	46411	went in the year	IT_CARAMEL	high	Farm and industry, German labour front and others added by the source
+1940-01-01	workers_to_germany	98719	went in the year	IT_CARAMEL	high	Farm and industry, German labour front and others added by the source
+1941-01-01	workers_to_germany	228563	went in the year	IT_CARAMEL	high	Farm and industry, German labour front and others added by the source
+# ==== Weapons of the army: what there was
+1936-01-01	tanks	1050	tankettes and light tanks	OOB	low	700 to 1,400; two men, machine guns
+1939-09-01	tanks_medium	70	tanks	IT_FENIZIO	medium	Favagrossa: 70 medium tanks and about 1,400 light ones
+1939-09-01	tanks_light	1400	tankettes	IT_FENIZIO	medium	About
+1939-09-01	anti_aircraft_batteries	225	batteries of old type at home	IT_FENIZIO	medium	With few shells; 30 more overseas, almost without shells
+1939-09-01	need.guns_modern	15000	guns wanting	IT_MHV	medium	After Schreiber
+1941-02-09	tanks_lost_libya	380	tanks	IT_PLAYFAIR	high	180 medium and more than 200 light, since 9 December 1940
+1941-02-09	guns_lost_libya	845	guns	IT_PLAYFAIR	high	Field guns and above
+1940-06-10	ammunition_stock	1	months of battle	IT_FENIZIO	medium	A little more than a month
+# ==== Weapons of the army: what was made. No table by kind and year could be opened; these are the pieces we found
+1939-01-01	tanks_medium_made	40	medium tanks and self-propelled guns in the year	IT_WW2W	low	Without tankettes and light tanks
+1940-01-01	tanks_medium_made	250	medium tanks and self-propelled guns in the year	IT_WW2W	low	Without tankettes and light tanks
+1941-01-01	tanks_medium_made	595	medium tanks and self-propelled guns in the year	IT_WW2W	low	Without tankettes and light tanks
+1940-01-01	guns_made	100	guns a month at most	IT_MHV	medium	All kinds, less than that
+1939-01-01	guns_made_total	7200	guns from 1939 to 1943	IT_WW2W	low	With guns against tanks and aircraft
+1939-01-01	lorries_military_total	83000	lorries from 1939 to 1943	IT_WW2W	low	Larger than the output of commercial vehicles in IT_ISTAT55 (104,864 for the five years) would lead one to expect
+# ==== What industry could make in 1939, in per cent of the need of a year of war. Favagrossa from the relation to the Defence Commission
+1939-09-01	capacity.guns	6	per cent of the need	IT_FENIZIO	medium	
+1939-09-01	capacity.shells_light	25	per cent of the need	IT_FENIZIO	medium	
+1939-09-01	capacity.shells_medium	7	per cent of the need	IT_FENIZIO	medium	
+1939-09-01	capacity.shells_heavy	10	per cent of the need	IT_FENIZIO	medium	
+1939-09-01	capacity.rifles	35	per cent of the need	IT_MHV	medium	A half only from 1942 on
+1939-09-01	capacity.mortars_81mm	70	per cent of the need	IT_MHV	medium	
+1939-09-01	capacity.mortar_bombs_81mm	10	per cent of the need	IT_MHV	medium	
+1939-09-01	capacity.machine_guns	10	per cent of the need	IT_MHV	medium	
+1939-09-01	capacity.anti_aircraft_machine_guns_20mm	75	per cent of the need	IT_FENIZIO	medium	
+1939-09-01	capacity.anti_tank_guns	25	per cent of the need	IT_FENIZIO	medium	
+1939-09-01	capacity.aircraft	42	per cent of the need	IT_MHV	medium	
+1939-09-01	capacity.aircraft_engines	40	per cent of the need	IT_MHV	medium	
+1939-09-01	capacity.bombs	40	per cent of the need	IT_MHV	medium	
+# ==== Vehicles
+1935-01-01	lorries	9493	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1936-01-01	lorries	16948	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1937-01-01	lorries	16342	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1938-01-01	lorries	11777	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1939-01-01	lorries	13301	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1940-01-01	lorries	25604	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1941-01-01	lorries	27777	commercial vehicles made in the year	IT_ISTAT55	high	Lorries, buses and special vehicles, civil and military; table 68
+1935-01-01	cars	41000	cars made in the year	IT_ISTAT55	high	Table 68
+1936-01-01	cars	36196	cars made in the year	IT_ISTAT55	high	Table 68
+1937-01-01	cars	61366	cars made in the year	IT_ISTAT55	high	Table 68
+1938-01-01	cars	59000	cars made in the year	IT_ISTAT55	high	Table 68
+1939-01-01	cars	55533	cars made in the year	IT_ISTAT55	high	Table 68
+1940-01-01	cars	22252	cars made in the year	IT_ISTAT55	high	Table 68
+1941-01-01	cars	11021	cars made in the year	IT_ISTAT55	high	Table 68
+# ==== Aircraft
+1936-01-01	aircraft_first_line	1700	aircraft	OOB	low	1,500 to 1,900 of all kinds; data/oob/armies_1936.tsv
+1939-09-01	aircraft_first_line	2586	aircraft	IT_MHV	high	After Schreiber
+1939-09-01	aircraft_ready	1190	aircraft	IT_MHV	high	Less than half
+1939-11-10	aircraft_ready_modern	838	aircraft	IT_DEROIT	medium	191 fighters and 647 bombers, what General Pricolo found; the lists said 8,528, of them 3,184 not yet built
+1940-06-10	aircraft_first_line	2350	aircraft	IT_MHV	high	
+1940-06-10	aircraft_ready	1796	aircraft	IT_MHV	high	
+1940-06-10	aircraft_libya_aegean	313	aircraft	IT_PLAYFAIR	high	140 bombers, 101 fighters, 72 others
+1940-06-10	aircraft_east_africa	325	aircraft	IT_PLAYFAIR	high	142 of them in reserve
+1935-01-01	aircraft_made_total	7573	military aircraft from 1935 to 1939	IT_NOVELLO	medium	
+1939-01-01	aircraft	1692	made in the year	WP_AIR	low	
+1940-01-01	aircraft	2142	made in the year	WP_AIR	low	Other counts have 2,943 (IT_WW2W, kinds added) and 3,257 (memory)
+1941-01-01	aircraft	3503	made in the year	WP_AIR	low	IT_WW2W has 3,260, kinds added
+1940-01-01	fighters	1155	made in the year	IT_WW2W	low	
+1941-01-01	fighters	1339	made in the year	IT_WW2W	low	
+1940-01-01	bombers	640	made in the year	IT_WW2W	low	
+1941-01-01	bombers	754	made in the year	IT_WW2W	low	
+1940-01-01	reconnaissance	351	made in the year	IT_WW2W	low	
+1941-01-01	reconnaissance	355	made in the year	IT_WW2W	low	
+1940-01-01	transports	0	made in the year	IT_WW2W	low	None listed
+1941-01-01	transports	102	made in the year	IT_WW2W	low	
+1940-01-01	trainers_and_others	797	made in the year	IT_WW2W	low	
+1941-01-01	trainers_and_others	710	made in the year	IT_WW2W	low	
+1938-12-31	aircraft_sent_to_spain	700	aircraft from 1936 to 1939	IT_GRASSIA	high	About; 5,699 men served in the Legionary Air Force. data/oob/spain_aid.tsv has 763
+# ==== Ships in service, by class. Counted from data/oob/ships.tsv, ships_1936-01-01.tsv and submarines.tsv. The old armoured cruiser San Giorgio is counted with the heavy cruisers
+1936-01-01	fleet.battleships	4	ships	OOB	medium	Two ready; Cavour and Cesare in the yard since 1933
+1936-01-01	fleet.heavy_cruisers	8	ships	OOB	medium	
+1936-01-01	fleet.light_cruisers	11	ships	OOB	medium	
+1936-01-01	fleet.destroyers	43	ships	OOB	medium	Torpedo boats not counted
+1936-01-01	fleet.submarines	55	ships	OOB	medium	
+1937-01-01	fleet.battleships	4	ships	OOB	medium	Two ready
+1937-01-01	fleet.heavy_cruisers	8	ships	OOB	medium	
+1937-01-01	fleet.light_cruisers	12	ships	OOB	medium	
+1937-01-01	fleet.destroyers	43	ships	OOB	medium	Torpedo boats not counted
+1937-01-01	fleet.submarines	69	ships	OOB	medium	
+1938-01-01	fleet.battleships	4	ships	OOB	medium	Two ready: Cavour and Cesare back, Doria and Duilio in the yard
+1938-01-01	fleet.heavy_cruisers	8	ships	OOB	medium	
+1938-01-01	fleet.light_cruisers	14	ships	OOB	medium	
+1938-01-01	fleet.destroyers	47	ships	OOB	medium	Torpedo boats not counted
+1938-01-01	fleet.submarines	79	ships	OOB	medium	
+1939-01-01	fleet.battleships	4	ships	OOB	medium	Two ready
+1939-01-01	fleet.heavy_cruisers	8	ships	OOB	medium	
+1939-01-01	fleet.light_cruisers	14	ships	OOB	medium	
+1939-01-01	fleet.destroyers	52	ships	OOB	medium	Torpedo boats not counted
+1939-01-01	fleet.submarines	99	ships	OOB	medium	
+1939-09-01	fleet.battleships	4	ships	OOB	medium	Two ready; Doria and Duilio in the yard, two of the Littorio class near the end
+1939-09-01	fleet.heavy_cruisers	8	ships	OOB	medium	
+1939-09-01	fleet.light_cruisers	14	ships	OOB	medium	
+1939-09-01	fleet.destroyers	59	ships	OOB	medium	Torpedo boats not counted
+1939-09-01	fleet.submarines	103	ships	OOB	medium	
+1940-06-10	fleet.battleships	6	ships	OOB	medium	Two ready; the two new ones join in August
+1940-06-10	fleet.heavy_cruisers	8	ships	OOB	medium	
+1940-06-10	fleet.light_cruisers	14	ships	OOB	medium	
+1940-06-10	fleet.destroyers	59	ships	OOB	medium	Torpedo boats not counted
+1940-06-10	fleet.submarines	112	ships	OOB	medium	
+1941-01-01	fleet.battleships	5	ships	OOB	medium	Cavour lost at Taranto and never back; Littorio and Duilio under repair until spring
+1941-01-01	fleet.heavy_cruisers	8	ships	OOB	medium	
+1941-01-01	fleet.light_cruisers	13	ships	OOB	medium	
+1941-01-01	fleet.destroyers	51	ships	OOB	medium	Torpedo boats not counted
+1941-01-01	fleet.submarines	95	ships	OOB	medium	
+1942-01-01	fleet.battleships	5	ships	OOB	medium	
+1942-01-01	fleet.heavy_cruisers	5	ships	OOB	medium	
+1942-01-01	fleet.light_cruisers	10	ships	OOB	medium	
+1942-01-01	fleet.destroyers	37	ships	OOB	medium	Torpedo boats not counted
+1942-01-01	fleet.submarines	91	ships	OOB	medium	
+1936-01-01	built.battleships	0	joined the fleet in the year	OOB	medium	
+1936-01-01	built.light_cruisers	1	joined the fleet in the year	OOB	medium	
+1936-01-01	built.destroyers	0	joined the fleet in the year	OOB	medium	
+1936-01-01	built.submarines	15	joined the fleet in the year	OOB	medium	
+1937-01-01	built.battleships	0	joined the fleet in the year	OOB	medium	
+1937-01-01	built.light_cruisers	2	joined the fleet in the year	OOB	medium	
+1937-01-01	built.destroyers	4	joined the fleet in the year	OOB	medium	
+1937-01-01	built.submarines	10	joined the fleet in the year	OOB	medium	
+1938-01-01	built.battleships	0	joined the fleet in the year	OOB	medium	
+1938-01-01	built.light_cruisers	0	joined the fleet in the year	OOB	medium	
+1938-01-01	built.destroyers	5	joined the fleet in the year	OOB	medium	
+1938-01-01	built.submarines	20	joined the fleet in the year	OOB	medium	
+1939-01-01	built.battleships	0	joined the fleet in the year	OOB	medium	
+1939-01-01	built.light_cruisers	0	joined the fleet in the year	OOB	medium	
+1939-01-01	built.destroyers	7	joined the fleet in the year	OOB	medium	
+1939-01-01	built.submarines	8	joined the fleet in the year	OOB	medium	
+1940-01-01	built.battleships	2	joined the fleet in the year	OOB	medium	
+1940-01-01	built.light_cruisers	0	joined the fleet in the year	OOB	medium	
+1940-01-01	built.destroyers	0	joined the fleet in the year	OOB	medium	
+1940-01-01	built.submarines	7	joined the fleet in the year	OOB	medium	
+1941-01-01	built.battleships	0	joined the fleet in the year	OOB	medium	
+1941-01-01	built.light_cruisers	0	joined the fleet in the year	OOB	medium	
+1941-01-01	built.destroyers	0	joined the fleet in the year	OOB	medium	
+1941-01-01	built.submarines	14	joined the fleet in the year	OOB	medium	
+1940-01-01	lost.battleships	1	ships in the year	OOB	medium	Cavour, raised but never repaired
+1940-01-01	lost.heavy_cruisers	0	ships in the year	OOB	medium	
+1940-01-01	lost.light_cruisers	1	ships in the year	OOB	medium	
+1940-01-01	lost.destroyers	8	ships in the year	OOB	medium	
+1940-01-01	lost.submarines	19	ships in the year	OOB	medium	
+1941-01-01	lost.battleships	0	ships in the year	OOB	medium	
+1941-01-01	lost.heavy_cruisers	3	ships in the year	OOB	medium	
+1941-01-01	lost.light_cruisers	3	ships in the year	OOB	medium	
+1941-01-01	lost.destroyers	14	ships in the year	OOB	medium	
+1941-01-01	lost.submarines	18	ships in the year	OOB	medium	
+1937-07-01	merchant_fleet	3213	thousand gross tons	OOB	high	data/oob/merchant_fleets.tsv; 1939 steamers and motor ships only
+1938-07-01	merchant_fleet	3290	thousand gross tons	OOB	high	data/oob/merchant_fleets.tsv; 1939 steamers and motor ships only
+1939-07-01	merchant_fleet	3425	thousand gross tons	OOB	high	data/oob/merchant_fleets.tsv; 1939 steamers and motor ships only
+1935-01-01	merchant_ships_built	32.2	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+1936-01-01	merchant_ships_built	13.9	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+1937-01-01	merchant_ships_built	42.2	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+1938-01-01	merchant_ships_built	106.2	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+1939-01-01	merchant_ships_built	135.9	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+1940-01-01	merchant_ships_built	101.6	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+1941-01-01	merchant_ships_built	108.8	thousand gross tons launched in the year	IT_ISTAT55	medium	Table 68
+# ==== What came from abroad for the forces. Only single pieces were found
+1940-08-01	aircraft_from_germany	100	Ju 87 dive bombers	memory	low	Asked for by General Pricolo in the summer of 1940; about 50 more in 1941. Seen as a search extract at comandosupremo.com
+# ==== Food
+1941-01-01	ration.bread	150	grams a day	IT_MUSEOTO	medium	The card of a normal consumer in Turin in 1941; 200 to 250 at other times
+1941-01-01	ration.calories	819	a day on the card	IT_MUSEOTO	medium	Need about 3,000

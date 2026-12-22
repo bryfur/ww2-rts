@@ -1,0 +1,97 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys not found here are in data/nation/sources.tsv (ours, OOB, SJB39, WP_ETHIOPIA, WP_YEKATIT, WP_GUERNICA, WP_AIR, USHMM_SPAIN, DHM_CONDOR, USHMM_JASENOVAC).
+# confidence: of the source as a whole. All rows but memory were opened in December 2026.
+# Not opened, though they would be the better source. By book: R. De Felice; G. Rochat, Le guerre italiane 1935-1943; A. Del Boca; MacGregor Knox, Mussolini Unleashed; A. Raspin, The Italian War Economy; L. Ceva and A. Curami; F. Minniti; the volumes of the historical offices of the Italian army, navy and air force; K. Voigt, Il rifugio precario; Ciano's diary (used only as quoted by others).
+# Not reachable: the conference volume Italia in guerra, il primo anno 1940 (difesa.it did not answer); V. Ilari, Storia del servizio militare in Italia III; the SIPRI paper on gas in Ethiopia; the camp encyclopedia of the USHMM on Project MUSE (asks for a check by hand); D. Rodogno, Fascism's European Empire; the memorandum of the United Nations War Crimes Commission on Dalmatia.
+# ==== Statistics and official histories, opened
+IT_ISTAT55	Istituto centrale di statistica: Sommario di statistiche storiche italiane 1861-1955 (Rome, 1958); tables 62, 63, 64, 67, 68, 86 and 88. Read as page images	ebiblio.istat.it, Sommario Statistiche Storiche, SBL0493192	official publication, facts only	high
+IT_ASI37	Annuario statistico italiano 1937: outlay of the State by ministries, budget year 1935-36	ebiblio.istat.it, Annuario Statistico Italiano, RAV0040597ASI1937	official publication, facts only	high
+IT_ASI38	Annuario statistico italiano 1938: outlay of the State by ministries, budget year 1936-37	ebiblio.istat.it, RAV0040597ASI1938	official publication, facts only	high
+IT_ASI39	Annuario statistico italiano 1939: outlay of the State by ministries, budget year 1937-38	ebiblio.istat.it, RAV0040597ASI1939	official publication, facts only	high
+IT_ASI41	Annuario statistico italiano 1941: outlay of the State by ministries, 1938-39 and 1939-40 (p. 239); coal, oil and rubber bought abroad by year (p. 173)	ebiblio.istat.it, RAV0040597ASI1941	official publication, facts only	high
+IT_PLAYFAIR	I. S. O. Playfair and others: The Mediterranean and Middle East I (HMSO, 1954), the British official history; chapters 1, 2, 5, 6, 9, 11 to 15, 18, 19, 22 and 23	ibiblio.org/hyperwar/UN/UK/UK-Med-I	Crown copyright, facts only	high
+IT_FRUS40	Foreign Relations of the United States 1940, volume II, documents 812, 818 and 825: Mussolini to Roosevelt, 2 May; Roosevelt to Mussolini, 14 May; the Allied offer, 26 May 1940	history.state.gov/historicaldocuments/frus1940v02/ch13subch1	public domain	high
+IT_NCA1871	Nazi Conspiracy and Aggression IV, document 1871-PS: talk of Hitler and Ciano, 12 August 1939	avalon.law.yale.edu/imt/1871-ps.asp	public domain	high
+IT_NCA1822	Nazi Conspiracy and Aggression IV, document 1822-PS: Mussolini on 25 August 1939, as the German ambassador reported it	avalon.law.yale.edu/imt/1822-ps.asp	public domain	high
+IT_NCA1866	Nazi Conspiracy and Aggression IV, document 1866-PS: talk of Ribbentrop and Mussolini, 13 May 1941	avalon.law.yale.edu/imt/1866-ps.asp	public domain	high
+IT_NSR58	Nazi-Soviet Relations 1939-1941: letter of Mussolini to Hitler, 25 August 1939	avalon.law.yale.edu/20th_Century/ns058.asp	public domain	high
+IT_MUNICH	The Munich Agreement, 29 September 1938, text	avalon.law.yale.edu/imt/munich1.asp	public domain	high
+IT_HANSARD40	House of Commons, 11 March 1940, columns 809-810: German coal exports, Anglo-Italian agreement	api.parliament.uk/historic-hansard/commons/1940/mar/11	Open Parliament Licence	high
+IT_DDI11	I documenti diplomatici italiani, series VIII, volume XI (1 January to 22 May 1939): preface and list	esteri.it/mae/doc/Vol_XI_serieVIII.pdf	official publication, facts only	high
+IT_SLOCOM	Slovene-Italian Relations 1880-1956: report of the Slovene-Italian historical and cultural commission (2000), English text	efrec.gei.de, Slo-it-odnosi-1880-1956-ebook.pdf	report of two governments, facts only	high
+# ==== Studies, opened
+IT_ROCHAT75	G. Rochat: L'attentato a Graziani e la repressione italiana in Etiopia nel 1936-37, Italia contemporanea 118 (1975); from Graziani's own papers	reteparri.it/wp-content/uploads/ic/RAV0053532_1975_118-121_01.pdf	facts only	high
+IT_DOMINIONI	M. Dominioni: Etiopia 11 aprile 1939. La strage segreta di Zeret, Italia contemporanea 243 (2006)	reteparri.it/wp-content/uploads/ic/IC_243_20006_7_r.pdf	facts only	high
+IT_CARNEVALE	Carnevale: Proteste inascoltate, Nuova Antologia Militare 4 (2023) 16: the use of gas in Ethiopia and the protests	iris.uniroma1.it/handle/11573/1691456	open access, facts only	high
+IT_MATTIOLI	A. Mattioli: review of I. Campbell, The Massacre of Debre Libanos (2014), Aethiopica 20 (2017), pp. 320-323	journals.sub.uni-hamburg.de/aethiopica/article/view/1090	open access, facts only	high
+IT_ICRC	International Committee of the Red Cross, Cross-Files: the cross in the crosshairs, the bombing of field hospitals in Ethiopia, from the archives of the Committee	blogs.icrc.org/cross-files	facts only	high
+IT_CAPOGRECO	C. S. Capogreco: aspects of the Fascist system of camps, Lettera del Centro Studi Isola di Ustica 40/41 (2012), from Lager, totalitarismo, modernità (2002)	centrostudiustica.it, L40-41_Conf_CampiIntern_Capogreco.pdf	facts only	high
+IT_SARFATTI	M. Sarfatti: La normativa 1938-1943, a list of the rules against Jews on work, firms and property, written for the state commission on Jewish assets (2001, corrected 2010)	michelesarfatti.it/documenti/La_normativa_1938-1943.doc	facts only	high
+IT_SARFATTI12	M. Sarfatti: La legislazione antiebraica fascista nel contesto continentale (2012)	michelesarfatti.it/documenti/LegislazAntiebr-2012.pdf	facts only	high
+IT_PIZZUTI	A. Pizzuti: Ebrei stranieri internati in Italia durante il periodo bellico; with the introduction to her database	annapizzuti.it/interventi/Pizzuti.pdf	facts only	high
+IT_DEPORTATI	Triangolo Rosso, February 1998, pp. 56-58: Fascism and the persecution of the Roma in Italy	deportati.it/static/pdf/TR/1998/febbraio/56.pdf	facts only	medium
+IT_GALLEGO	L. Gallego Vila: Los bombardeos de Barcelona durante la guerra civil, Índice Histórico Español 130 (2017)	revistes.ub.edu/index.php/IHE/article/view/21386	open access, facts only	high
+IT_GRASSIA	E. Grassia: the bombing of Barcelona by the Legionary Air Force, chapter 3, from the archive of the Italian air force	iris.uniroma1.it, GRASSIA Edoardo Cap. 3.pdf	facts only	high
+IT_BEGONJA	Z. Begonja: Vincenzo Serrentino, Časopis za suvremenu povijest 40 (2008) 3: the Extraordinary Court for Dalmatia (Croatian)	hrcak.srce.hr/file/62386	open access, facts only	high
+IT_VILLARI	G. Villari: Repressione e resistenze in Albania, Qualestoria 43 (2015) 2	openstarts.units.it	facts only	high
+IT_ARIELLI	N. Arielli: 'Haifa is still Burning': Italian, German and French Air Raids on Palestine during the Second World War, Middle Eastern Studies 46 (2010) 3	jwmww2.org/userfiles/file/2024/Haifa_is_still_Burning_Italian_German_an.pdf	facts only	high
+IT_CDEC	Fondazione CDEC: The Pentcho castaways, in Jews of Rhodes	ebreidirodi1944.cdec.it	facts only	high
+IT_DALLEMULLE	E. Dalle Mulle and A. Ambrosino: The 1939 Option Agreement and the 'Consistent Ambivalence' of Fascist Policies towards Minorities, The Historical Journal	cambridge.org/core/product/0E24575ADE3EAAC6B001EC2D40F1B2B8	open access, facts only	high
+IT_HDGOE	Haus der Geschichte Österreich: 1939, resettlement in South Tyrol; and Hitler-Mussolini Pact	hdgoe.at/south_tyrol_resettlement	facts only	high
+IT_LIBYALAW	A 'catastrophic consequence': Fascism's debate on the legal status of Libyans and the issue of mixed marriages (1938-1939), 2022	pmc.ncbi.nlm.nih.gov/articles/PMC9707729	open access, facts only	high
+IT_SANTACREU	J. M. Santacreu Soler: La huida imposible, Ebre 38 (2011): the harbour of Alicante in March 1939	revistes.ub.edu/index.php/ebre38/article/view/18021	open access, facts only	high
+IT_CAMERA	Italian parliament, commission on the hidden files on Nazi crimes, Doc. XXIII n. 18-bis (2006): the Italians accused by Ethiopia and Yugoslavia	documenti.camera.it, leg14, 023/018bis/pdf008.pdf	parliamentary paper, facts only	high
+IT_CARRIER	R. Carrier: The Regio Esercito's Fatalities, 1940-1943, British Journal for Military History 11 (2025) 2	bjmh.gold.ac.uk/index.php/bjmh/article/view/1893	CC BY-NC-ND, facts only	high
+IT_CATALANO	F. Catalano: L'economia italiana di guerra 1935-1943 (Istituto nazionale per la storia del movimento di liberazione, 1969); quotes Guarneri, Ciano, Riccardi and Favagrossa; with a table of dates	reteparri.it/wp-content/uploads/volumi/Ecomonia italiana di guerra 1935_1943.pdf	facts only	high
+IT_FENIZIO	F. di Fenizio: the memoirs of Favagrossa (about 1946), with two tables from the book Perché perdemmo la guerra: what industry could make in 1939, and what it needed	ase.sie.univpm.it/repo/368413c20f384e57f.pdf	facts only; a scan that is hard to read	medium
+IT_MASCIA	G. Mascia: La nascita e lo sviluppo dell'Agip fra le due guerre (dissertation, Cagliari 2014), tables 20 to 27	iris.unica.it, PhD_Thesis_Mascia.pdf	open access, facts only	high
+IT_CARAMEL	N. Caramel: Braccia italiane al servizio del Reich, on Italian workers in Germany 1937-1943, after Mantelli, De Felice, Bermani and Raspin	cris.fbk.eu	open access, facts only	high
+IT_MELCHIONNI	M. G. Melchionni: Mussolini's telegram of 17 October 1935 on his terms, Rivista di studi politici internazionali 302 (2009)	rosa.uniroma1.it	facts only	high
+IT_DEROIT	D. De Roit: thesis on the Italian fighter pilots (Padua), pp. 27-28: what General Pricolo found in November 1939; the memorandum of 31 March 1940	thesis.unipd.it/bitstream/20.500.12608/41320/1/De_Roit_Daniel.pdf	facts only	medium
+IT_NOVELLO	Novello: thesis on the Italian aircraft industry to 1943 (Padua), pp. 95 and 114	thesis.unipd.it	facts only	medium
+IT_MUSEOTO	Storia di Torino, pp. 722-724: ration cards and rations in Turin	museotorino.it/resources/pdf/books/149	facts only	medium
+IT_EXIL	Deutsche Nationalbibliothek, Deutsches Exilarchiv: Italy as a country of exile	exilarchiv.dnb.de	facts only	high
+IT_USHMM	United States Holocaust Memorial Museum, Holocaust Encyclopedia: Italy	encyclopedia.ushmm.org/content/en/article/italy	facts only	high
+IT_BOLOGNA	Storia e Memoria di Bologna: the Special Tribunal for the Defence of the State	storiaememoriadibologna.it	facts only	medium
+# ==== Only a web page or a summary of a better book, opened
+IT_MHV	Military History Visualized: Italian forces and industry 1939-1940. A summary of G. Schreiber in Das Deutsche Reich und der Zweite Weltkrieg 3, pp. 54-78, which we did not open	militaryhistoryvisualized.com/tag/1940	facts only	medium
+IT_RMARINA	Regia Marina Italiana: The Oil Fuel Issue; after the Italian official naval history, no notes	regiamarina.net/the-oil-fuel-issue	facts only	medium
+IT_WW2W	Military production of the Axis minors: a compilation, sources not named by line	ww2-weapons.com/military-production-of-axis-minors	facts only	low
+IT_ILPOST	Il Post, 9 June 2017: the murder of Carlo and Nello Rosselli	ilpost.it/2017/06/09	facts only	medium
+IT_LIVESICILIA	LiveSicilia: the 45 men of Catania sent to San Domino, after the archive work of L. Rigolli	livesicilia.it/?p=881051	facts only	medium
+# ==== Encyclopaedia pages. They were all we could open for these points; CC BY-SA text, facts only
+IT_WP_SPAIN	Wikipedia: Corpo Truppe Volontarie (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_LEGAIR	Wikipedia: Aviazione Legionaria (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_MAJORCA	Wikipedia: Arconovaldo Bonaccorsi; Italian occupation of Majorca	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_DURANGO	Wikipedia: Bombing of Durango	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_GRANOLLERS	Wikipedia: Bombing of Granollers	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ALICANTE	Wikipedia: Bombing of Alicante	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_SANTONA	Wikipedia: Santoña Agreement	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_NYON	Wikipedia: Nyon Conference	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ARBEGNOCH	Wikipedia: Arbegnoch	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_MADAMATO	Wikipedia: Madamato (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_RACELAW	Wikipedia: Leggi razziali fasciste (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_COMINTERN	Wikipedia: Anti-Comintern Pact	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ALBANIA	Wikipedia: Italian invasion of Albania; Battle of Durrës	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_LISTA	Wikipedia: Lista del molibdeno: the letter of 26 August 1939 with the quantities	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ALPS	Wikipedia: Battaglia delle Alpi Occidentali (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_GREECE	Wikipedia: Greco-Italian War	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_TARANTO	Wikipedia: Notte di Taranto (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_CAI	Wikipedia: Corpo Aereo Italiano	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_LACI	Wikipedia: Vasil Laçi	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_LUBIANA	Wikipedia: Provincia italiana di Lubiana (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_MONTENEGRO	Wikipedia: Uprising in Montenegro (1941)	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_CRIMES	Wikipedia: Italian war crimes	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_CSIR	Wikipedia: Italian Expeditionary Corps in Russia	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_FAMINE	Wikipedia: Great Famine (Greece)	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_LIBYAJEWS	Wikipedia: The Holocaust in Libya	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_LIBYA	Wikipedia: Italian Libya	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_DUISBURG	Wikipedia: Battle of the Duisburg Convoy	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ARMY	Wikipedia: Royal Italian Army during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_MALAGA	Wikipedia: Málaga-Almería road massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_HERZEGOVINA	Wikipedia: June 1941 uprising in eastern Herzegovina	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_USTASHA	Wikipedia: Ustaše	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_DANANE	Wikipedia: Danane concentration camp	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_GUERRA	Wikipedia: Guerra d'Etiopia (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_REGIAAER	Wikipedia: Regia Aeronautica (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+memory	Known to the writer and not looked up. Waits for a second reader			low

@@ -44,6 +44,7 @@ int main(int argc, char** argv) {
             for (auto& q : it->second) if (seen.insert({int(q.x), int(q.y)}).second) {
                 const auto y = chart.yard(q.x, q.y, q.place);
                 map::unproject(y.at.x, y.at.y, lon, lat), printf(" %.4f:%.4f:420", lon, lat);
+                if (q.job == "line" && q.number % 3 == 0) { const auto t = chart.camp(y); map::unproject(t.at.x, t.at.y, lon, lat), printf(" (camp %.4f:%.4f%s)", lon, lat, battlefield::Layout::inCamp(layout.restsOf(who), q, calendar::dayOf(1936, 7, 7)) ? ", there on 7 July" : ""); }
                 for (auto& t : camps(y.at.x, y.at.y).things) ++models[t.name];
             }
             puts("");
@@ -96,6 +97,31 @@ int main(int argc, char** argv) {
     check(crowded * 30 <= yards, "pairs of yards that lie in one another", crowded);
     check(steep / std::max(1, yards) < 6, "metres from the lowest to the highest corner of a yard, the mean", steep / std::max(1, yards));
 
+    // Who has the day off: a Sunday is a day like any other in the Soviet Union of 1936, and the 1st of May one in Italy.
+    {
+        using L = battlefield::Layout;
+        auto off = [&](const char* who, int y, int m, int d) { return L::dayOff(layout.restsOf(who), calendar::dayOf(y, m, d)); };
+        check(off("Germany", 1936, 3, 1) == L::Off && off("Germany", 1936, 2, 29) == L::Short && off("Germany", 1936, 3, 2) == L::Work && off("Germany", 1936, 5, 1) == L::Off, "Germany: Sunday, Saturday, Monday, 1 May");
+        check(off("Soviet Union", 1936, 3, 1) == L::Work && off("Soviet Union", 1936, 3, 6) == L::Off && off("Soviet Union", 1936, 3, 30) == L::Off && off("Soviet Union", 1936, 11, 7) == L::Off, "Soviet Union: no Sunday, but the 6th and the 30th");
+        check(off("Soviet Union", 1940, 7, 6) == L::Short && off("Soviet Union", 1940, 7, 7) == L::Off, "and Sundays again from the end of June 1940");
+        check(off("Italy", 1936, 4, 21) == L::Off && off("Italy", 1936, 5, 1) == L::Work && off("France", 1936, 7, 14) == L::Off && off("United Kingdom", 1936, 1, 1) == L::Work && off("Spain", 1936, 4, 14) == L::Off && off("Spain", 1939, 4, 14) == L::Work, "Italy, France, Britain, Spain");
+    }
+    // In summer regiments lie under canvas: in July the Red Army's all, of a French division one in three, and nobody in January.
+    {
+        int lie[2][2] = {}, near = 0, all = 0, wet_ = 0;
+        for (auto& u : c.units) if (u.home && !u.gone_()) if (const auto it = layout.quarters.find(u.id); it != layout.quarters.end()) for (auto& q : it->second) if (q.job == "line") {
+            const auto& who = c.nations[u.nation].name;
+            if (who != "Soviet Union" && who != "France") continue;
+            ++lie[who == "France"][0], lie[who == "France"][1] += battlefield::Layout::inCamp(layout.restsOf(who), q, calendar::dayOf(1936, 7, 10));
+            near += battlefield::Layout::inCamp(layout.restsOf(who), q, 0);
+            if (q.number % 3) continue;
+            const auto y = chart.yard(q.x, q.y, q.place), t = chart.camp(y);
+            ++all, wet_ += chart.cover(t.at.x, t.at.y) != sim::Open || std::hypot(t.at.x - y.at.x, t.at.y - y.at.y) < 300;
+        }
+        check(lie[0][1] == lie[0][0] && lie[1][1] * 2 < lie[1][0] && lie[1][1] * 5 > lie[1][0], "battalions of " + std::to_string(lie[0][0]) + " Soviet and " + std::to_string(lie[1][0]) + " French ones in camp in July", lie[0][1] + lie[1][1]);
+        check(!near, "and in January", near);
+        check(wet_ * 20 <= all, "camps of " + std::to_string(all) + " on bad ground, or in the barracks", wet_);
+    }
     // Works of concrete by the year: what the troops find is what the map draws.
     {
         int apart = 0, days = 0, west[3] = {}, k = 0;
@@ -147,7 +173,7 @@ int main(int argc, char** argv) {
         double far = 0, off = 0;
         std::vector<deploy::Division::Body> was;
         std::vector<deploy::Point> home_;
-        const int monday = 5 * 1440;                            // 6 January 1936
+        const int monday = 12 * 1440;                           // 13 January 1936: the 6th is a day off in Poland
         for (int m = monday; m < monday + 7 * 1440; ++m) {
             d.to(m);
             const auto& now = d.bodies();

@@ -336,10 +336,9 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     }
 
     // ---- Barracks. The houses stand whoever has left them; what is done there goes by the hour and the day: barracks.cpp has the companies that march out.
-    const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24, week = (day + 2) % 7;
+    const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24;
     const calendar::Date date = calendar::dateOf(day);
-    const bool rests = week == 6 || (date.month == 1 && date.day == 1) || (date.month == 5 && date.day == 1) || (date.month == 12 && date.day >= 24 && date.day <= 27), young = date.month >= 11 || date.month <= 2;
-    const bool morning = hour >= 8 && hour < 12, work = !rests && (morning || (hour >= 14 && hour < 17 && week != 5));
+    const bool young = date.month >= 11 || date.month <= 2;
     auto yard = [&](const std::string& id, const battlefield::Quarter& w) {
         if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) return;
         const Chart::Yard y = chart.yard(w.x, w.y, w.place);
@@ -352,6 +351,10 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const battlefield::Layout::Look& look = l.look(land);
         const std::string& style = unit(seed) * 100 < look.share ? look.fresh : look.old;
         const bool motors = w.job == "tanks" || w.job == "anti_tank" || (home != c.homes.end() && home->motor), horse = !motors && (w.job == "guns" || w.job == "scouts" || (home != c.homes.end() && home->horse));
+        const auto& rests = l.restsOf(home != c.homes.end() && home->nation < c.names.size() ? c.names[home->nation] : land);
+        const bool away = home != c.homes.end() && battlefield::Layout::inCamp(rests, w, day);
+        const auto off_ = battlefield::Layout::dayOff(rests, day);
+        const bool morning = hour >= 8 && hour < 12, work = off_ != battlefield::Layout::Off && (morning || (hour >= 14 && hour < 17 && off_ == battlefield::Layout::Work));
         Layer q{out, chart, seed, nation, y.at, y.ahead, 0};
         auto lay = [&](Layer& at, const char* plan, auto each) {
             const auto it = l.plans.find(plan);
@@ -391,7 +394,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         }
         if (!lives) return;                                     // empty, or nobody may look
         q.men(Gate, horse || motors ? 160 : 142, 0);
-        if (!work) return;
+        if (!work || away) return;
         // Recruits by squads, three to six on the square; from March on one or two, the others are in the field.
         const uint32_t today = mix(seed, uint32_t(day), uint32_t(hour / 6));
         for (int k = 0; k < (young ? 3 + int(today % 3) : 1 + int(today % 2)); ++k) q.men(Squad, 40 - (k / 2) * 34.0, k % 2 ? -11 : 11);
@@ -399,6 +402,30 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     };
     for (auto& [id, list] : l.quarters) for (auto& w : list) yard(id, w);
     for (auto& h : c.homes) for (auto& w : h.own) yard(h.id, w);
+
+    // ---- Summer camps: a regiment under canvas, each battalion a block of four rows, the kitchens behind them. The lay-out is ours.
+    auto camp = [&](const Glimpse::Home& h, const std::vector<battlefield::Quarter>& all) {
+        const std::string country = h.nation < c.names.size() ? c.names[h.nation] : "";
+        const auto& rests = l.restsOf(country);
+        for (auto& w : all) if (battlefield::Layout::inCamp(rests, w, day)) {
+            if (std::fabs(w.x - asked.x) > reach + 9000 || std::fabs(w.y - asked.y) > reach + 9000) continue;
+            const Chart::Yard y = campOf(chart, all, w);
+            if (off(y.at, asked) > reach) continue;
+            const int b = w.number % 3;
+            Layer q{out, chart, mix(uint32_t(int(y.at.x)), uint32_t(int(y.at.y)), 97 + uint32_t(b)), h.nation, y.at, y.ahead, 0};
+            const std::string& tent = l.look(country).tent;
+            const double left = (b - 1) * 68.0;
+            for (int row = 0; row < 4; ++row) for (int k = 0; k < 8; ++k) q.put(tent.c_str(), 45 - row * 30.0, left + (k - 3.5) * 7, 0, 0.03);
+            q.put("field kitchen", -78, left - 8, kPi / 2), q.put("Crates", -82, left + 4), q.put(h.motor ? "lorry" : "horse wagon", -90, left + 14, kPi / 2);
+            if (hour == 6 || hour == 11 || hour == 12 || hour == 17 || hour == 18) q.men(Labour, -70, left);          // cooks, and those who carry
+            if (b) continue;
+            q.put("Flagpole_1", 78, 0);
+            for (int k = 0; k < 3; ++k) q.put(tent.c_str(), 92, (k - 1) * 12.0);           // the staff
+            q.men(Gate, 104, 22);
+            out.plots.push_back({map::Plot::Field, y.at.x, y.at.y, yawOf(y.ahead), 112, 112});
+        }
+    };
+    for (auto& h : c.homes) if (h.own.empty()) { if (const auto it = l.quarters.find(h.id); it != l.quarters.end()) camp(h, it->second); } else camp(h, h.own);
 
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them
     for (auto& s : c.staffs) {

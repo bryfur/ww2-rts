@@ -60,15 +60,58 @@ Point before(const Chart::Yard& y, int n) {                     // data/map/barr
     return {y.at.x + y.ahead.x * forward - y.ahead.y * left, y.at.y + y.ahead.y * forward + y.ahead.x * left};
 }
 
-// The day: up at six, out from a quarter past seven, back for dinner or by half past four, on Saturdays by noon; nobody on Sundays and holidays. From November to February most of a class of recruits
+Chart::Yard Chart::camp(const Yard& y) {
+    const std::pair<int, int> key{int(y.at.x / 10), int(y.at.y / 10)};
+    {
+        std::lock_guard lock(mutex_);
+        if (auto it = camps_.find(key); it != camps_.end()) return it->second;
+    }
+    double least = 1e18;
+    Yard best{y.at, y.ahead};
+    for (int k = 0; k < 260; ++k) {
+        const double a = k * 2.399963, d = 2400 * std::sqrt(k / 260.0);
+        const Point p{y.at.x - y.ahead.x * 1900 + std::cos(a) * d, y.at.y - y.ahead.y * 1900 + std::sin(a) * d};
+        if (std::hypot(p.x - y.at.x, p.y - y.at.y) < 420) continue;
+        double sum = d / 60 + (cover(p.x, p.y) == sim::Open ? 0 : 200);
+        const double z = height(p.x, p.y);
+        for (int i = -4; i <= 4 && sum < least; ++i) for (int j = -4; j <= 4; ++j) {
+            const double px = p.x + y.ahead.x * i * 27 - y.ahead.y * j * 27, py = p.y + y.ahead.y * i * 27 + y.ahead.x * j * 27;
+            const auto c = cover(px, py);
+            sum += (c == sim::Open ? 0 : c == sim::Water ? 40 : 8) + (road(px, py) || barred(px, py) ? 30 : 0) + std::fabs(height(px, py) - z) * 0.6;
+        }
+        if (sum < least) least = sum, best.at = p;
+    }
+    std::lock_guard lock(mutex_);
+    return camps_.emplace(key, best).first->second;
+}
+Point tented(const Chart::Yard& y, int battalion, int company) {
+    const double forward = 124 + company / 2 * 30.0, left = (battalion - 1) * 68.0 + (company % 2 ? 17 : -17);       // on the open side: there is no room for lorries and guns between the tents
+    return {y.at.x + y.ahead.x * forward - y.ahead.y * left, y.at.y + y.ahead.y * forward + y.ahead.x * left};
+}
+Chart::Yard campOf(Chart& chart, const std::vector<battlefield::Quarter>& all, const battlefield::Quarter& q) {
+    const battlefield::Quarter* first = &q;
+    for (auto& o : all) if (o.job == q.job && o.number / 3 == q.number / 3 && o.number < first->number) first = &o;
+    return chart.camp(chart.yard(first->x, first->y, first->place));
+}
+
+// The day: up at six, out from a quarter past seven, back for dinner or by half past four, on Saturdays by noon; nobody on Sundays and holidays, or whatever its country has instead (data/oob/days_off.tsv). From November to February most of a class of recruits
 // that came in autumn is on the square and learns to stand and shoot, a quarter of the companies marches out; from March on, half of them. Out there they practise the attack.
 void Division::routine(int minute) {
     const int day = minute >= 0 ? minute / 1440 : -((1439 - minute) / 1440), m = minute - day * 1440;
     if (outDay_ != day) {
         outDay_ = day, outings_.assign(now_.size(), {});
         const calendar::Date d = calendar::dateOf(day);
-        const int week = ((day + 2) % 7 + 7) % 7;               // Monday is 0: 1 January 1936 was a Wednesday
-        const bool rests = week == 6 || (d.month == 1 && d.day == 1) || (d.month == 5 && d.day == 1) || (d.month == 12 && d.day >= 24 && d.day <= 27), young = d.month >= 11 || d.month <= 2;
+        const auto off = battlefield::Layout::dayOff(roll_.rests, day);
+        const bool rests = off == battlefield::Layout::Off, young = d.month >= 11 || d.month <= 2;
+        today_ = home_, front_ = faces_;
+        for (size_t i = 0; i < now_.size(); ++i) {
+            const auto& g = roll_.groups[size_t(roll_.companies[i].group)];
+            const int q = roll_.lodges[size_t(roll_.companies[i].group)];
+            if (q < 0 || !battlefield::Layout::inCamp(roll_.rests, roll_.quarters[size_t(q)], day)) continue;
+            const Chart::Yard y = campOf(chart_, roll_.quarters, roll_.quarters[size_t(q)]);
+            const int n = int(std::find(g.companies.begin(), g.companies.end(), int(i)) - g.companies.begin());
+            today_[i] = tented(y, roll_.quarters[size_t(q)].number % 3, n % 4), front_[i] = y.ahead;
+        }
         uint32_t who = 2166136261u;
         for (unsigned char k : unit_.id) who = (who ^ k) * 16777619u;
         for (size_t i = 0; i < now_.size() && !rests; ++i) {
@@ -77,13 +120,13 @@ void Division::routine(int minute) {
             const uint32_t h = mix(who, uint32_t(i), 17);
             if (q < 0 || !roll_.companies[i].fights || int(mix(h, uint32_t(day)) % 100) >= (young ? 25 : 50)) continue;
             const auto& w = roll_.quarters[size_t(q)];
-            const Chart::Yard y = chart_.yard(w.x, w.y, w.place);
+            const Chart::Yard y = battlefield::Layout::inCamp(roll_.rests, w, day) ? campOf(chart_, roll_.quarters, w) : chart_.yard(w.x, w.y, w.place);
             const double a = std::atan2(-y.ahead.y, -y.ahead.x) + (chance(mix(h, uint32_t(day % 3), 5)) - 0.5) * 2, r = (job == Group::Tanks || job == Group::Guns ? 2600 : 1700) + 900 * chance(mix(h, uint32_t(day % 3), 6));
             const Point to = chart_.dry(y.at.x + std::cos(a) * r, y.at.y + std::sin(a) * r, 900, true);
             Outing& o = outings_[i];
-            o.way = chart_.way(home_[i], to), o.leave = 435 + int(h % 10) * 9;
+            o.way = chart_.way(today_[i], to), o.leave = 435 + int(h % 10) * 9;
             const int walk = int(o.way->length() / roll_.companies[i].pace) + 1;
-            o.back = std::max(week == 5 ? 720 - walk : mix(h, uint32_t(day), 3) & 1 ? 720 - walk : 990 - walk, o.leave + walk + 40);
+            o.back = std::max(off == battlefield::Layout::Short ? 720 - walk : mix(h, uint32_t(day), 3) & 1 ? 720 - walk : 990 - walk, o.leave + walk + 40);
         }
     }
     minute_ = minute;
@@ -93,8 +136,8 @@ void Division::routine(int minute) {
         b = {b.at, b.face, q >= 0 && roll_.companies[i].fights, false, true, false, 0, false, -1};
         if (q < 0) continue;
         const Outing& o = outings_[i];
-        const Point home = home_[i];
-        b.at = home, b.face = faces_[i], walk_[i] = {};
+        const Point home = today_[i];
+        b.at = home, b.face = front_[i], walk_[i] = {};
         if (o.leave < 0 || m < o.leave - 12) continue;
         const double pace = roll_.companies[i].pace, long_ = o.way->length();
         const double gone = (m - o.leave) * pace, left = (m - o.back) * pace;

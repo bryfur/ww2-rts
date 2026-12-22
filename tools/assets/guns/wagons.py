@@ -55,6 +55,7 @@ def running_gear(g, h, xf, xr, rf, rr, track, wheel, iron='steel', wood='woodpai
 def tub(h, x0, x1, z0, z1, y0, y1, mat, t=.022, lean=.05, boards=2, posts=4, floor=True, tail=0, inner='oldwood'):
     """An open box with sides that lean out: y0 half width below, y1 above; boards with gaps between, posts outside."""
     if floor: h.box(x0, x1, -y0, y0, z0, z0 + t, inner)
+    with h.levels(3): h.hexa([(x0, -y0, z0), (x1, -y0, z0), (x1, y0, z0), (x0, y0, z0)], [(x0 - lean, -y1, z1), (x1 + lean, -y1, z1), (x1 + lean, y1, z1), (x0 - lean, y1, z1)], mat)
     for s in (-1, 1):
         def plank(a, c):
             ya, yc, za, zc = y0 + (y1 - y0) * a, y0 + (y1 - y0) * c, z0 + (z1 - z0) * a, z0 + (z1 - z0) * c
@@ -64,7 +65,7 @@ def tub(h, x0, x1, z0, z1, y0, y1, mat, t=.022, lean=.05, boards=2, posts=4, flo
             h.hexa(lo, hi, mat)
         with h.levels(0, 1):
             for b in range(boards): plank(b / boards, (b + .94) / boards)
-        with h.levels(2, 3): plank(0, 1)
+        with h.levels(2): plank(0, 1)
         for k in range(posts):
             x = x0 + .10 + (x1 - x0 - .20) * k / max(1, posts - 1)
             h.beam((x, s * (y0 + t + .018), z0 - .06), (x, s * (y1 + t + .018), z1 + .01), .045, .03, mat, up=(1, 0, 0))
@@ -202,6 +203,7 @@ def hf7():
     for x, q in ((x0, -1), (x1, 1)):
         h.prism([(-.50, .74), (.50, .74), (.52, 1.0), (.80, 1.08), (.83, 1.42), (-.83, 1.42), (-.80, 1.08), (-.52, 1.0)], x, x + .018 * q, 'paint', 'x')
         for y in (-.4, 0, .4): h.box(x + .018 * q, x + .035 * q, y - .025, y + .025, .78, 1.40, 'paint')
+    with h.levels(3): h.hexa([(x0, -.55, .72), (x1, -.55, .72), (x1, .55, .72), (x0, .55, .72)], [(x0, -.83, 1.42), (x1, -.83, 1.42), (x1, .83, 1.42), (x0, .83, 1.42)], 'paint')
     tilt(h, x0 + .02, .98, .82, 1.42, 1.92, bows=5, skirt=.08, square=3.4)
     bench(h, 1.32, 1.30, .60)
     h.box(1.57, 1.78, -.50, .50, .90, .915, 'paint2'); h.box(1.70, 1.715, -.50, .50, .90, 1.10, 'paint2')

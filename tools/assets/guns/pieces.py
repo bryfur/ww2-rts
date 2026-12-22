@@ -101,14 +101,14 @@ def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, fell
 
 
 @near_only
-def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=24, holes=6, dish=.03, cap=.05, bolts=0):
+def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=20, holes=6, dish=.03, cap=.05, bolts=0):
     """A pneumatic (or foam-filled) tyre on a pressed disc. rim: its radius as a part of the whole."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
     h, q = w / 2, r * rim
-    p.lathe([(-h * .72, q), (-h, r - (r - q) * .55), (-h * .82, r - .018), (-h * .45, r), (h * .45, r), (h * .82, r - .018), (h, r - (r - q) * .55), (h * .72, q)], n, 'rubber', M, closed=True)
-    p.lathe([(-h * .45, 0), (-h * .45, q * .55), (-h * .1, q * .72), (-h * .7, q * .93), (-h * .78, q + .012), (h * .78, q + .012), (h * .7, q * .93), (h * .3 - dish, q * .8), (h * .45 + dish, q * .45),
-             (h * .5 + dish, q * .32), (h * .5 + cap, q * .26), (h * .5 + cap, 0)], max(12, n - 8), mat, M)
+    p.lathe([(-h * .72, q), (-h, r - (r - q) * .55), (-h * .62, r - .008), (h * .62, r - .008), (h, r - (r - q) * .55), (h * .72, q)], n, 'rubber', M, caps=(0, 0))
+    p.lathe([(-h * .4, 0), (-h * .4, q * .8), (-h * .74, q + .01)], 14, mat, M, caps=(0, 0))
+    p.lathe([(h * .74, q + .01), (h * .7, q * .92), (h * .3 - dish, q * .8), (h * .45 + dish, q * .45), (h * .5 + dish, q * .32), (h * .5 + cap, q * .26), (h * .5 + cap, 0)], 14, mat, M, caps=(0, 0))
     for k in range(holes):                                      # dark, just proud of the disc: holes would cost far more
         a = tau * k / holes
         o = V((h * .3 - dish + .5 * (.15 * h + 2 * dish) + .006, cos(a) * q * .62, sin(a) * q * .62))
@@ -139,3 +139,45 @@ def stow(fired, road, move=(0, 0, 0)):
     """The property `stow` for a part modelled with rotation `fired` that lies with rotation `road` on the march."""
     e = (road @ fired.inverted()).to_euler('XYZ')
     return [*move, *(math.degrees(a) for a in e)]
+
+
+def split_trail(g, hinge, length, splay, leg, spade=None, foot=.10, close=None, level=0., pivot=None, swing=-172, eye=None, eye_on='l'):
+    """Two trail legs that open for firing and close for the road, in frames whose x runs forward along the leg from the hinge (so a leg lies on -x).
+    leg(p, s): draws one, s is +1 left, -1 right; spade(p, s): draws its spade about `pivot` (in the leg's frame), which swings by `swing` degrees onto the leg.
+    foot: height of the leg's end when firing; close: degrees the leg turns in past straight, by itself such that the ends meet; level: degrees the closed leg slopes up;
+    eye: the towing eye in the leg's frame."""
+    hinge = V(hinge)
+    down = math.degrees(math.asin((hinge.z - foot) / length))
+    if close is None: close = math.degrees(math.asin(max(0, hinge.y - .07) / length))
+    for s, n in ((1, 'l'), (-1, 'r')):
+        o = V((hinge.x, s * hinge.y, hinge.z))
+        fired = Matrix.Rotation(radians(-s * splay), 3, 'Z') @ Matrix.Rotation(radians(-down), 3, 'Y')
+        road = Matrix.Rotation(radians(s * close), 3, 'Z') @ Matrix.Rotation(radians(level), 3, 'Y')
+        T = Matrix.Translation(o) @ fired.to_4x4()
+        t = g.part('trail_' + n, o, 'hull', stow=stow(fired, road))
+        with t.at(T): leg(t, s)
+        if spade:
+            p = g.part('spade_' + n, T @ V(pivot), 'trail_' + n, stow=stow(Matrix.Identity(3), fired @ Matrix.Rotation(radians(swing), 3, 'Y') @ fired.inverted()))
+            with p.at(T): spade(p, s)
+        if eye and n == eye_on: g.place('hitch', T @ V(eye), T.to_3x3() @ V((-1, 0, 0)), 'trail_' + n)
+
+
+def dished(p, x, z, w, h, mat='paint', back=.18, t=.012):
+    """A spade blade: from (x, z) it goes back and down by h, bulging backwards. w: half width."""
+    v = [(x - back * a, y * w * b, z - h * c) for a, b, c in ((0, 1, 0), (.75, 1, .24), (1, 1, .62), (.8, .92, 1)) for y in (-1, 1)]
+    p.sheet(v, [(1, 0, 2, 3), (3, 2, 4, 5), (5, 4, 6, 7)], t, mat)
+
+
+def crew(g, *spots):
+    """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech."""
+    for i, q in enumerate(spots):
+        a = radians(q[2]) if len(q) > 2 else math.atan2(-q[1], -.35 - q[0])
+        g.place(f'crew_{i + 1}', (q[0], q[1], 0), (cos(a), sin(a), 0))
+
+
+def wheels(g, draw, track, r, turn=True):
+    w = g.part('wheel_l1', (0, track, r), 'hull'); draw(w); return g.copy(w, 'wheel_r1', (0, -track, r), 180)
+
+
+def boltline(p, a, b, n, axis, r, mat='paint'):
+    p.rivets([mix(a, b, (k + .5) / n) for k in range(n)], axis, r, mat)

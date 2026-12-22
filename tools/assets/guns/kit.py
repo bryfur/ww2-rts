@@ -357,8 +357,8 @@ class Model:
         for i in levels: s.coarse(i, LIMITS[kind][i])
         return s
 
-    def coarse(s, level, limit):
-        """A level of its own: of all shells, in their simple form, those that fill most of the outline for their triangles."""
+    def choose(s, level, limit):
+        """For a level: of all shells, in their simple form, those that fill most of the outline for their triangles. {part: numbers of shells}"""
         pool = []
         for p in s.parts:
             if p.same: continue
@@ -386,6 +386,10 @@ class Model:
             pool = [q for q in pool if q is not best]
             for part, i in best[0]: keep.setdefault(part.name, set()).add(i)
             have |= best[-1]; left -= best[3]
+        return keep
+
+    def coarse(s, level, limit):
+        keep = s.choose(level, limit)
         col = bpy.data.collections.new(f'{s.name}_{level}'); s.collection.children.link(col)
         col.hide_render = True
         mesh = {}

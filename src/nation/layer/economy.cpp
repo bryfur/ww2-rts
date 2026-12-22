@@ -108,12 +108,15 @@ public:
     void update(app::View&, app::Game& g) override {
         g.sheet = open_;
         if (!history_) return;
+        campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
+        // Whoever leads another country knows nothing of these books: Germany's staff keeps them by itself, by its plan, and signs its own papers.
+        others_ = war && g.nation != war->home.nation ? war->nations[g.nation].name : "";
         auto lay = [&](int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); };
         const int now = dateOf(eco().today()).year;
-        if (!closed_ && over()) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
+        if (!others_.empty()) {}
+        else if (!closed_ && over()) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
         else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
         lived_ = now;
-        campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
         if (war != war_) war_ = war, asked_.clear(), paperDay_ = -1, draft_ = seen_ = eco().policy, stale_ = true;
         if (!war_ && !alone_) {
             const int day = int(g.minutes() / 1440);
@@ -165,6 +168,7 @@ public:
                 return e.key.key != SDLK_F11;
             }
             if (e.key.key == SDLK_ESCAPE) { open_ = false; return true; }
+            if (!others_.empty()) return e.key.key != SDLK_F11 && e.key.key != SDLK_SPACE;
             if (e.key.key == SDLK_RETURN) { sign(); return true; }
             if (e.key.key == SDLK_TAB || e.key.key == SDLK_RIGHT) { do tab_ = (tab_ + 1) % tabs_.size(); while (hidden(tab_)); return true; }
             if (e.key.key == SDLK_LEFT) { do tab_ = (tab_ + tabs_.size() - 1) % tabs_.size(); while (hidden(tab_)); return true; }
@@ -203,6 +207,13 @@ public:
         p.t.box(0, 0, v.w, v.h, rgb(0x000000, 90));
         Rect r{v.w / 2 - 760 * s, v.h / 2 - 460 * s, v.w / 2 + 760 * s, v.h / 2 + 460 * s};
         p.sheet(r, 7);
+        if (!others_.empty()) {
+            p.type(r.x0 + 34 * s, r.y0 + 42 * s, "The war economy of " + the(others_), 24);
+            float y = r.y0 + 90 * s;
+            for (auto& l : p.wrap("Its books are not kept yet. Until they are, its divisions get men back at a fixed rate a day when they are at rest and supplied, and no new tanks, guns or aircraft; shells and fuel reach them as far as the roads and railways carry.", 15, 700 * s)) p.type(r.x0 + 34 * s, y += 22 * s, l, 15);
+            button(p, {r.x1 - 234 * s, r.y1 - 60 * s, r.x1 - 34 * s, r.y1 - 28 * s}, "Close", true, kInk, [this](float) { open_ = false; });
+            return;
+        }
         if (leaf_ >= 0) { year_ ? yearPage(p, r) : closing(p, r); return; }
         head(p, r);
         const float top = r.y0 + 92 * s;
@@ -215,6 +226,8 @@ public:
 
 private:
     std::vector<Question> asked_;                               // on the desk, with their prices
+    std::string others_;                                        // the player's country, if it is not the one these books are of
+    static std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
     int paperDay_ = -1;
     void toggle() { open_ = !open_, mine_ = false, grip_.clear(), stale_ = true; }   // a draft stays on the table until it is signed or torn up
     Economy& eco() { return war_ ? war_->home.economy : own_; }

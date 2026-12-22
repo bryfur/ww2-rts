@@ -14,6 +14,7 @@
 #include "field.cpp"
 #include "land.cpp"
 #include "models.cpp"
+#include "relics.hpp"
 #include "roads.cpp"
 #include <chrono>
 #include <fstream>
@@ -360,6 +361,37 @@ int main() {
         }
         printf("dead of a train: %zu, %zu seen, %zu of those further than 760 m from its middle; they lie up to %.0f m from it\n", dead, seen, middle, double(longest));
         if (wrong || !seen || seen == dead) fail("the dead of a train are seen by the wrong people, " + std::to_string(wrong));
+    }
+    {   // A battle grows: other ground, somebody new before the others in the list. What lay there lies there, and no wreck twice.
+        sim::Battle a;
+        scenario::mokra(world, a, scene, {});
+        units::Field f;
+        f.sync(a, a, false);
+        for (int k = 0; k < 400; ++k) { const sim::Battle was = a; a.step(), f.show(was, a); }
+        const size_t lay = f.fallen.size(), torn = f.holes.size(), n = a.companies.size();
+        std::vector<std::pair<double, double>> at;
+        for (auto& o : f.fallen) at.push_back({scene.x + o.x + o.ox, scene.y + o.y + o.oy});
+        std::vector<int32_t> ids(n), later(n);
+        for (size_t i = 0; i < n; ++i) ids[i] = 5000 + int32_t(i), later[i] = 5000 + int32_t(n - 1 - i);
+        sim::Battle b = a;                                      // the same companies, the last first, and everything 1600 m further in
+        for (size_t i = 0; i < n; ++i) b.companies[i] = a.companies[n - 1 - i], b.companies[i].x += 16000, b.companies[i].y += 16000;
+        b.battalions.clear(), b.volleys.clear(), b.landing.clear();
+        for (auto& c : b.companies) c.battalion = -1, c.target = -1;
+        units::Relics relics;
+        relics.bury(f, 1, scene.x, scene.y, ids);
+        units::Field g;
+        relics.adopt(g, 2, scene.x - 1600, scene.y - 1600, 60000, 60000, later, n);
+        g.show(b, b);
+        size_t moved = 0, wrong = 0;
+        for (size_t k = 0; k < std::min(lay, g.fallen.size()); ++k) moved += std::hypot(scene.x - 1600 + g.fallen[k].x + g.fallen[k].ox - at[k].first, scene.y - 1600 + g.fallen[k].y + g.fallen[k].oy - at[k].second) > 0.1;
+        for (size_t i = 0; i < n; ++i) {
+            int lie = 0, should = 0;
+            for (auto& o : g.fallen) lie += o.company == int(i) && o.kind == units::Fallen::Burnt;
+            for (int k = 0; k < sim::kKinds; ++k) should += b.companies[i].wrecked[k];
+            wrong += lie != should;
+        }
+        printf("a battle on new ground: %zu dead and wrecks, %zu craters; %zu lie elsewhere\n", g.fallen.size(), g.holes.size(), moved);
+        if (!lay || g.fallen.size() != lay || g.holes.size() != torn || moved || wrong || !relics.empty()) fail("a battle that grows loses its field: " + std::to_string(lay) + " lay there, " + std::to_string(wrong) + " companies have the wrong number of wrecks");
     }
     {   // Whoever is in no battle is shown only if his division is reported and somebody of ours has him before his eyes.
         auto fight = std::make_shared<sim::Battle>(), away = std::make_shared<sim::Battle>();

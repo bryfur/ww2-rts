@@ -2,6 +2,7 @@
 #include "counters.hpp"
 #include "eyes.hpp"
 #include "fire.hpp"
+#include "relics.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -38,17 +39,22 @@ public:
             fire(v, *s);
         }
         mist(v);
-        // What is heard is the open battle's fire.
-        g.drawn.clear();
-        if (!stages_.empty() && stages_[0]->open) {
-            const units::Stage& s = *stages_[0];
-            g.drawn = s.drawn, g.raids = s.field.raids;
-            if (!s.field.volleys.empty() && (news_ || g.shotsUntil != s.now->seconds())) {
-                g.shots.clear(), g.shotsUntil = s.field.volleys.back().until;
-                for (const units::Round& r : s.field.volleys.back().shots) g.shots.push_back(r.s), g.shots.back().x += r.ox, g.shots.back().y += r.oy;
+        // What is heard: everybody near the camera, and the fire of those who fight.
+        std::vector<Game::Heard> had = std::move(g.heard);
+        g.heard.clear(), g.drawn.clear();
+        for (auto& s : stages_) {
+            auto& own = static_cast<Ground&>(*s);
+            auto it = std::find_if(had.begin(), had.end(), [&](auto& h) { return h.key == s->key && h.x == s->ox && h.y == s->oy; });
+            Game::Heard h = it != had.end() ? std::move(*it) : Game::Heard{s->key, s->ox, s->oy, 0, 0, {}, {}};
+            if (const units::Volley* last = s->fought && !s->field.volleys.empty() ? &s->field.volleys.back() : nullptr; !last) h.shots.clear(), h.from = h.until = 0;
+            else if (h.until != last->until || own.news) {
+                h.shots.clear(), h.from = last->from, h.until = last->until;
+                for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
+                if (s->open) g.shots = h.shots, g.shotsUntil = h.until;
             }
+            own.news = false, h.raids = s->field.raids, g.heard.push_back(std::move(h));
         }
-        news_ = false;
+        if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn, g.raids = stages_[0]->field.raids;
         figures_.begin(v, base), fire_.begin(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
         figures_.end(v), fire_.end(v, figures_.marks);
@@ -61,7 +67,8 @@ private:
     // A stage, and what belongs to its ground.
     struct Ground : units::Stage {
         std::future<std::shared_ptr<units::Roads>> reading;
-        bool asked = false, level = false;
+        bool asked = false, level = false, news = false;        // news: shots have found their muzzles
+        std::vector<int32_t> ids;                               // who its companies are
         float floor = 0;                                        // where mist lies
     };
     // Whoever is on the ground near the camera. A stand keeps its stage as long as it is there and in reach, whether it is
@@ -69,21 +76,35 @@ private:
     void gather(View& v, Game& g) {
         std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
         stages_.clear();
+        if (g.minutes() < last_ - 1) relics_.clear();           // another war, or an earlier day of this one
+        last_ = g.minutes();
+        bool anew = false;
+        // Others on this ground than before, by number or by name: it begins anew.
+        auto same = [](const units::Stage& s, const Stand& t) { return s.key == t.key && s.ox == t.scene.x && s.oy == t.scene.y && s.now->companies.size() == t.now->companies.size() && static_cast<const Ground&>(s).ids == t.ids; };
         for (const Stand& t : g.stands) {
             if (!t.before || !t.now || t.before->companies.size() != t.now->companies.size()) continue;
             const bool open = g.now() && t.now.get() == g.now();
-            auto it = std::find_if(had.begin(), had.end(), [&](auto& s) { return s && s->key == t.key && s->ox == t.scene.x && s->oy == t.scene.y; });
+            auto it = std::find_if(had.begin(), had.end(), [&](auto& s) { return s && same(*s, t); });
             const double w = t.now->ground.w * t.now->ground.cell, h = t.now->ground.h * t.now->ground.cell;
             const double off = std::hypot(std::max({t.scene.x - v.camera.x, v.camera.x - t.scene.x - w, 0.0}), std::max({t.scene.y - v.camera.y, v.camera.y - t.scene.y - h, 0.0}));
             const double reach = std::max(12000.0, v.camera.dist * 1.2) * (it != had.end() ? 1.3 : 1.0);
             if (!open && (off > reach || v.camera.dist > Game::kHandOverFar)) continue;
             std::unique_ptr<units::Stage> s;
             if (it != had.end()) s = std::move(*it);
-            else s = std::make_unique<Ground>(), s->key = t.key, s->ox = t.scene.x, s->oy = t.scene.y, dress(v, g, t, s->field);
+            else {
+                auto n = std::make_unique<Ground>();
+                n->ids = t.ids, n->key = t.key, n->ox = t.scene.x, n->oy = t.scene.y, dress(v, g, t, n->field), s = std::move(n), anew = true;
+            }
             s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
             stages_.push_back(std::move(s));
         }
         std::stable_partition(stages_.begin(), stages_.end(), [](auto& s) { return s->open; });
+        // What lay on the ground of those that are gone stays where it is on the map; first whoever fights there has it.
+        for (auto& s : had) if (s) relics_.bury(s->field, s->key, s->ox, s->oy, static_cast<Ground&>(*s).ids), anew = true;
+        if (anew && !relics_.empty()) for (bool fought : {true, false}) for (auto& s : stages_) if (s->fought == fought) {
+            const auto& b = *s->now;
+            relics_.adopt(s->field, s->key, s->ox, s->oy, double(b.ground.w) * b.ground.cell, double(b.ground.h) * b.ground.cell, static_cast<Ground&>(*s).ids, b.companies.size());
+        }
         // What we see of those who are in no battle: anew every ten seconds of the game, or when somebody comes near.
         const int beat = int(g.minutes() * 6);
         const bool look = beat != looked_ || g.stands.size() != watched_;
@@ -130,6 +151,8 @@ private:
         }
     }
     units::Eyes eyes_;
+    units::Relics relics_;
+    double last_ = 0;                                           // minutes, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
     std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by nation
@@ -183,11 +206,10 @@ private:
         if (s.field.volleys.empty() || v.camera.dist > units::kFigureReach) return;
         const units::Volley& a = s.field.volleys.back();
         for (size_t i = 0; i < s.field.tracks.size(); ++i)
-            if (!a.placed[i] && a.first[i] != a.first[i + 1] && std::hypot(s.drawn[i].x - s.m.ex, s.drawn[i].y - s.m.ey) < units::kFigureReach) s.field.place(*s.now, int(i)), news_ |= s.open;
+            if (!a.placed[i] && a.first[i] != a.first[i + 1] && std::hypot(s.drawn[i].x - s.m.ex, s.drawn[i].y - s.m.ey) < units::kFigureReach) s.field.place(*s.now, int(i)), static_cast<Ground&>(s).news = true;
     }
 
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
-    bool news_ = false;
     units::Figures figures_;
     units::Fire fire_;
     units::Counters counters_;

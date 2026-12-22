@@ -1,12 +1,11 @@
 #!/bin/bash
-# Run a Blender script without a window on bryan-ld (the only machine that has Blender), in the current directory:
+# Run a Blender script without a window on fpga, in the current directory (all machines share it):
 #   tools/assets/blender tools/assets/axis/panzer4.py [ARGS...]
-# bryan-ld is somebody's desktop: lowest priority, four threads each, two of its cores left alone, and never more than four at once (others wait).
+# On the processor only: Cycles, no Eevee. Four threads each, two at once for the whole team (others wait their turn), below everything else there.
 # (Opening every script first makes the shared disk ask for its latest state.)
 set -e
-# Closed while its owner uses it himself (ww2-trees/BRIEF.md). Blender is going to run on fpga instead; until then it does not run.
-echo "bryan-ld is closed (ww2-trees/BRIEF.md, 21 December, 21:35): no Blender until main says where it runs" >&2; exit 75
 s=$1; shift
-in="set -e; mkdir -p /mnt/games/ww2-data/tmp; for ((;;)); do for i in 1 2 3 4; do exec 9> /mnt/games/ww2-data/tmp/blender.\$i; if flock -n 9; then
-cd $(printf %q "$PWD"); find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 19 taskset -c 2-7,10-15 /snap/bin/blender --background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- $(printf '%q ' "$@"); fi; done; sleep 1; done"
-if [ "$(hostname)" = bryan-ld ]; then exec bash -c "$in"; else exec ssh -o ControlMaster=no -o ControlPath=none bryan-ld "$in"; fi
+D=/home/bryan/ww2-data/blender
+in="set -e; for ((;;)); do for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then
+cd $(printf %q "$PWD"); find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 10 $D/blender-5.3.1-linux-x64/blender --background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- $(printf '%q ' "$@"); fi; done; sleep 1; done"
+if [ "$(hostname)" = fpga ]; then exec bash -c "$in"; else exec ssh -o ControlMaster=no -o ControlPath=none fpga "$in"; fi

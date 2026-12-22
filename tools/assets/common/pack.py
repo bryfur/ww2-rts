@@ -1,8 +1,13 @@
-# All .wm files of out/assets into one file for the game: tools/assets/blender tools/assets/common/pack.py OUT [FILES...]
-# (Blender only lends its numpy and zstd.) The format is written down in src/render/pack.hpp; both must change together.
+# All .wm files into one file for the game: tools/dev/run python3 tools/assets/common/pack.py OUT [FILES...]
+# Needs numpy and zstd, not Blender. The format is written down in src/render/pack.hpp; both must change together.
 import sys, os, json, struct, math
 import numpy as np
-import zstandard
+try:
+    from compression import zstd                                # Python 3.14
+    def pack(b): return zstd.compress(b, options={zstd.CompressionParameter.compression_level: 9, zstd.CompressionParameter.checksum_flag: 1})
+except ImportError:
+    import zstandard
+    def pack(b): return zstandard.ZstdCompressor(level=9, write_checksum=True).compress(b)
 
 VERSION = 1
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
@@ -103,8 +108,7 @@ def main(out, files):
                 (CLIPS, 0, bytes(clips)), (VERTICES, 0, b''.join(v.tobytes() for v in vertices)), (INDICES, 0, b''.join(i.tobytes() for i in indices)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
                 (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS))]
     for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
-    z = zstandard.ZstdCompressor(level=9, write_checksum=True, threads=4)
-    body = [z.compress(s) if s else b'' for _, _, s in sections]
+    body = [pack(s) if s else b'' for _, _, s in sections]
     where = 32 + 32 * len(sections)
     table = b''
     for (kind, index, s), b in zip(sections, body): table += struct.pack('<2I3Q', kind, index, where, len(b), len(s)); where += len(b)
@@ -114,6 +118,6 @@ def main(out, files):
           (out, where / 1e6, len(models), nv, ni // 3, nclips, pages, 100 * at / max(1, pages * 64), pages * 2 * sum((PAGE >> m) ** 2 for m in range(MIPS)) / 1e6))
 
 if __name__ == '__main__':
-    a = sys.argv[sys.argv.index('--') + 1:]
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     root = os.path.join(os.getcwd(), 'out', 'assets')
     main(a[0], a[1:] or [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith('.wm') and not d.endswith('/common')])

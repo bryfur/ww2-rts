@@ -22,7 +22,9 @@ enum Stands : uint8_t { Paving, Ground, Afloat };       // 2.2 m over the water;
 struct Size { const char* stem; float x, y; Stands on; };
 constexpr Size kSizes[] = {{"QuayTimber", 24, 8, Paving}, {"QuayEnd", 10, 10, Paving}, {"Quay", 24, 10, Paving}, {"Jetty", 24, 8, Paving}, {"MoleHead", 16, 16, Paving}, {"MoleLight", 3, 3, Paving}, {"Mole", 24, 12, Paving}, {"Breakwater", 24, 18, Paving},
                            {"CraneQuay", 10, 11, Paving}, {"CraneCoal", 14, 70, Paving}, {"CraneHammer", 14, 14, Paving}, {"CraneFloat", 30, 18, Afloat}, {"HarbourShed", 60, 26, Ground}, {"Warehouse", 28, 22, Ground}, {"Wharf", 22, 18, Ground}, {"GrainSilo", 66, 21, Ground}, {"Heap", 40, 40, Ground},
-                           {"FloatingDock", 150, 34, Afloat}, {"Slip", 150, 26, Paving}, {"DryDock", 180, 34, Paving}, {"Lock", 110, 24, Paving}, {"LandingStage", 30, 8, Afloat}, {"FerryRamp", 14, 8, Paving}, {"Buoy", 2, 2, Afloat}, {"Lighthouse", 9, 9, Ground}, {"Boathouse", 8, 5, Ground}};
+                           {"FloatingDock", 150, 34, Afloat}, {"Slip", 150, 26, Paving}, {"DryDock", 180, 34, Paving}, {"Lock", 110, 24, Paving}, {"LandingStage", 30, 8, Afloat}, {"FerryRamp", 14, 8, Paving}, {"Buoy", 2, 2, Afloat}, {"Lighthouse", 9, 9, Ground}, {"Boathouse", 8, 5, Ground},
+                           {"MaginotTurretGun", 16, 16, Ground}, {"MaginotTurretMg", 12, 12, Ground}, {"MaginotCasemateGun", 30, 18, Ground}, {"MaginotCasemate", 24, 14, Ground}, {"MaginotCupola", 4, 4, Ground},      // data/map/ouvrages.tsv
+                           {"MaginotEntranceMen", 18, 14, Ground}, {"MaginotEntranceStores", 24, 30, Ground}, {"MaginotRails", 24, 12, Ground}, {"MaginotWire", 24, 14, Ground}};
 const Size& sizeOf(const std::string& model) {
     for (auto& s : kSizes) if (model.starts_with(s.stem)) return s;
     static constexpr Size other{"", 10, 10, Ground};

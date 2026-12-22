@@ -122,7 +122,7 @@ def quad(M):
     pipe(m, [(.6, -.40, .56), (-1.9, -.46, .58)], .035, 6)
     m.mark('fittings')
     wheels(M, lambda q: tyre(q, R, .27, .50, 18, disc='deep'), [(1, XF, R), (2, XR, R)], .86)
-    M.place('hitch', (-2.2, 0, .76), turn=math.pi); M.place('seat_driver', (.35, -.4, 1.15)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.46, .58), turn=math.pi); M.place('hatch_commander', (.1, 0, 2.2))
+    M.place('hitch', (-2.2, 0, .76), turn=math.pi); M.place('seat_driver', (.35, -.4, 1.15)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.46, .58), turn=math.pi)
 
 
 def make(kind='BedfordOY'):

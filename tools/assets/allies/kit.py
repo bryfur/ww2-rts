@@ -358,7 +358,7 @@ class Model:
         self.parts, self.parent, self.copies, self.places, self.props = {}, {}, [], [], {}
 
     def part(self, name, origin=(0, 0, 0), parent=None, **props):
-        self.parts[name] = m = Mesh(name, origin); self.parent[name] = parent; self.props[name] = props
+        self.parts[name] = m = Mesh(name, origin); m.model = self; self.parent[name] = parent; self.props[name] = props
         return m
 
     def same(self, name, of, origin, turn=0, parent='hull', mirror=False):
@@ -404,7 +404,7 @@ class Model:
                     s = self.far_track(n, most['track'], 1 if n == 'track_l' else -1); me = s.data(self.materials)
                 elif n.startswith(('wheel_', 'spare_')) and level > 1 and n not in self.free: continue
                 elif any(d >= level for d in m.deep):
-                    q = most.get(n)
+                    q = most.get(n) if not n.startswith('hatch_') else {1: 16, 2: 4}.get(level)
                     if n == 'hull' and level == 3 and not self.slab:    # wheels take their share
                         q = min(q, 130 - 15 * (len([1 for c in self.copies if c[0].startswith('wheel_')]) + len([1 for k in self.parts if k.startswith('wheel_')])) - (32 if 'turret' in self.parts else 0))
                     me = m.data(self.materials, level, self.most.get((n, level), q))

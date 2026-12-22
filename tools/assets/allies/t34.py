@@ -110,14 +110,15 @@ def turret(M):
                 with t.of('dark'), t.drawn(): t.box(-.07, .07, -.01, .025, .07, .088)
             with t.frame((.10, .80 * s, .20), (1, 0, 0), n): t.disc(.035, .03, 8)
         with t.at((0, 0, .575)):                                    # roof: one great hatch, sights, ventilator
-            t.prism_flat([(-.60, -.33), (.02, -.48), (.24, -.45), (.24, .45), (.02, .48), (-.60, .33)], .035)
+            o = [(-.60, -.33), (.02, -.48), (.24, -.45), (.24, .45), (.02, .48), (-.60, .33)]; opening(t, [(x * .92 - .015, y * .90) for x, y in o])
             for y in (.34, -.34): t.hinge(.26, y, .14, .02, 90)
-            t.handle(-.45, .0, .14, rz=90)
-            with t.at((-.14, .19, .035)): t.disc(.18, .025, 14); t.disc(.09, .06, 10); 
-            with t.at((-.14, .19, .10)): t.cyl(.09, 0, .06, 8)
+            def fittings(h):
+                h.handle(-.45, .0, .14, rz=90)
+                with h.at((-.14, .19, 0)): h.disc(.18, .025, 14); h.disc(.09, .06, 10); h.cyl(.09, .065, .125, 8)
+                with h.at((.02, -.33, 0)): h.disc(.075, .03, 10)
+            lid(t, o, .25, 100, .035, more=fittings)
             with t.at((.47, .33, -.01)): t.cyl(.075, 0, .10, 10); t.lathe([(.055, .10), (.045, .22), (.03, .235)], 8)
             with t.at((.47, -.05, -.01)): vent(t, .11, .05)
-            with t.at((.02, -.33, .035)): t.disc(.075, .03, 10)
             for x, y in ((-.78, 0), (.66, .22), (.66, -.22)):
                 with t.at((x, y, -.02), rz=90 if x < 0 else 0): eye(t, .032)
     tx, tz = cx + .80, 1.80
@@ -135,7 +136,7 @@ def turret(M):
         with g.at((.27, -.25, .12)): mg(g, .14, .016)
     b = M.part('barrel', (tx, 0, tz), 'gun', recoil=.32)
     with b.at((tx, 0, tz)): barrel(b, [(.50, .062), (.95, .056), (1.52, .052), (1.525, .058), (1.58, .058)], .038)
-    M.place('muzzle', (tx + 1.58, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .4, -.25, tz + .12), 'gun'); M.place('hatch_commander', (cx - .14, .19, zb + .6), 'turret')
+    M.place('muzzle', (tx + 1.58, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .4, -.25, tz + .12), 'gun'); M.place('hatch_commander', (cx - .18, .20, zb + .58), 'turret')
 
 
 def make():

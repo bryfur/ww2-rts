@@ -28,7 +28,8 @@ def t20(M):
         with m.at((-.28, .02, 0)): m.lathe([(.17, 0), (.17, .05), (.13, .10), (.09, .11)], 12, caps=False); m.dome(.10, .08, 10, 2, .08)
     with m.at((.96, -.28, 1.26)): mg(m, .38, .014, .024)
     with m.at((.25, 0, 1.432)):
-        for s in (1, -1): m.panel(-.28, .30, *sorted((s * .02, s * .52)), .02); m.handle(.1, s * .27); m.hinge(-.29, s * .15, .09, .014, 90); m.hinge(-.29, s * .4, .09, .014, 90)
+        m.panel(-.28, .30, .02, .52, .02); m.handle(.1, .27); opening(m, [(-.24, -.48), (.26, -.48), (.26, -.06), (-.24, -.06)]); lid(m, [(-.28, -.52), (.30, -.52), (.30, -.02), (-.28, -.02)], -.29, -100, .02, more=lambda h: h.handle(.1, -.27))
+        for s in (1, -1): m.hinge(-.29, s * .15, .09, .014, 90); m.hinge(-.29, s * .4, .09, .014, 90)
     with m.both():
         with m.frame((.36, .665, 1.17), (1, .0, 0), (0, .52, .15)): m.box(-.13, .13, -.10, .10, 0, .025, False, .01); m.hinge(-.05, -.11, .08); m.hinge(.08, -.11, .08)
     with m.frame((1.32, 0, .85), (-.68, 0, .22), (.22, 0, .68)):
@@ -69,7 +70,7 @@ def t20(M):
     tracks(M, path, .80, .20, .087, thick=.028, horn=.05)
     wheels(M, road, [(i + 1, x, .225) for i, x in enumerate(W)], .80); wheels(M, lambda m: road_wheel(m, .07, .12, .015, dish=.01, hub=.4, hub_out=.02, n=8), [(5, .55, .74), (6, -.55, .73)], .80)
     wheels(M, lambda m: (idler_or_sprocket(m, .24, .14, .05, .07, .03, 6, 14, tooth=14, tooth_out=.035, plate=True), holes(m, .15, .04, 6, .072)), [(7, 1.30, .57)], .80); wheels(M, lambda m: idler_or_sprocket(m, .19, .14, .035, .05, .03, 6, 12, spoke=(.05, .04)), [(8, -1.40, .46)], .80)
-    M.place('hitch', (-1.8, 0, .70), turn=math.pi); M.place('hatch_commander', (.25, -.27, 1.45)); M.place('exhaust', (-1.74, .52, .56), turn=math.pi); M.place('smoke', (-1.0, 0, 1.25)); M.place('muzzle_mg', (1.36, -.28, 1.26)); k = 2
+    M.place('hitch', (-1.8, 0, .70), turn=math.pi); M.place('hatch_commander', (.26, -.27, 1.436)); M.place('exhaust', (-1.74, .52, .56), turn=math.pi); M.place('smoke', (-1.0, 0, 1.25)); M.place('muzzle_mg', (1.36, -.28, 1.26)); k = 2
     for s in (1, -1):
         for i in range(3): M.place(f'seat_{k}', (-.42 - .43 * i, s * .53, 1.24), turn=s * math.pi / 2); k += 1
 

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Writes shots/listen.html: the clips of tools/sound/clips with their pictures, to be judged by somebody with ears.
-Opens from the folder as it is; the page needs the clip_*.wav and clip_*.png beside it and nothing else."""
-import html, os
-os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../shots"))
+Opens from the folder as it is; the page needs the clip_*.wav and clip_*.png beside it and nothing else.
+    tools/sound/listen [FOLDER]        only the clips that are in the folder are on the page"""
+import html, os, sys
+os.chdir(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../shots"))
 C = [  # file, title, when and where, what one hears, what is unsure
  ("battle", "An attack", "1 September 1939, 10:25, near Mokra, 420 m away", "Rifles and machine guns in bursts, mortars and field guns behind them, shells coming in, the far rumble of the rest.", "Do single rifles sound like shots or like knocks? Are there too many of them?"),
  ("rumble", "The same battle from further off", "10:50, 1.5 km from the ground", "Wind and birds in front, the battle as rumble and crackle on the horizon.", "Is it guns, or could it be thunder? Is it too faint?"),
  ("guns", "A battleship fires", "1 September, 4:46, Danzig, the Schleswig-Holstein", "Two salvoes of 28 cm across the water, after 4 and 11 seconds, each with its echo and its bursts. The loudest of all clips: turn down first.", "Is it heavy enough, or only loud?"),
- ("siege", "Warsaw besieged", "20 September, 22:05", "Heavy guns near and far, a low rumble without end, fires. No traffic, no trams, no people.", "Does the fire crackle or does it rustle?"),
+ ("siege", "Warsaw besieged", "20 September, 22:05", "Heavy guns near and far, a low rumble without end. No traffic, no trams, no people.", "A town under fire, or a thunderstorm?"),
+ ("fire", "Burning farms", "17 September, 6:04, a village west of Warsaw", "Three farms and a barn in flames, close by; the front behind them.", "Does it burn, or does it rustle?"),
  ("march", "A regiment on the march", "2 September, 9:00, a village south of Wieluń", "Boots out of step, horses, iron tyres on the road.", "Boots are the hardest to make: men walking, or somebody shaking gravel?"),
  ("voices", "The same, with voices", "as before; the game has them switched off", "The same column singing, without words.", "Do they sound like men or like a machine? They stay off until you say so."),
  ("refugees", "Refugees", "2 September, 10:00, on a country road", "Handcarts, prams and feet that drag. Kept soft on purpose.", "Can one tell what it is without the picture?"),

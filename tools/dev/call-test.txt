@@ -1,0 +1,32 @@
+# Calls and running on: G to the place, Z back, N to the next thing worth a look. For ww2 --play.
+wait 2
+key space
+key 4
+until 06:20
+meet @wire
+expect slip: .* attacks / It is to take .* by
+wait 0.4
+shot call1
+key g
+wait 3
+shot call2
+key z
+wait 3
+clear
+key n
+expect on to the next
+wait 6
+expect next: .*
+shot call3
+clear
+key n
+wait 6
+expect next: .*
+shot call4
+key Home
+wait 3
+clear
+key n
+wait 12
+expect next: .*
+shot call5

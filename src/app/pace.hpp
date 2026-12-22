@@ -17,7 +17,7 @@ public:
 
     static double brake(double dist) { return dist <= kField ? std::max(3.0, dist / 120) : kField / 120 * std::pow(dist / kField, 2.5); }
     double wish() const { return kWish[map][notch[map]]; }
-    void set(int n) { notch[map] = std::clamp(n, 0, 3), held_ = 0; }                      // the player knows best: a call lets go
+    void set(int n) { notch[map] = std::clamp(n, 0, 3), held_ = 0, run = 0; }                      // the player knows best: a call lets go
     // Something happened: no faster than this for some real seconds, then on as before. Not again for twenty: false.
     bool hold(double most, double seconds = 5) {
         if (rest_ > 0) return false;
@@ -36,14 +36,16 @@ public:
     }
     void snap(double dist) { choose(dist), times_ = target(dist), braked_ = brake(dist) < wish(); }        // for a picture out of the blue
     double times() const { return times_; }
+    double run = 0;                                             // on to the next event at this pace, wherever one looks from; 0: not running on. The interface ends it
     double test = 0;                                            // for films: exactly this, whatever else
-    enum Why { Own, Close, Call, Locked };                      // what sets it now
-    Why why() const { return locked ? Locked : held_ > 0 ? Call : braked_ ? Close : Own; }
+    enum Why { Own, Close, Call, Locked, On };                      // what sets it now
+    Why why() const { return run > 0 ? On : locked ? Locked : held_ > 0 ? Call : braked_ ? Close : Own; }
 
 private:
     void choose(double dist) { if (!locked) map = dist > kMap || (map && dist > kField); }
     double target(double dist) const {
         if (test > 0) return test;
+        if (run > 0) return run;
         const double t = locked ? wish() : std::min(wish(), brake(dist));
         return held_ > 0 && !locked ? std::min(t, most_) : t;
     }

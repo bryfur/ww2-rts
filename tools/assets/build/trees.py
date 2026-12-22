@@ -10,10 +10,10 @@ from tree import *
 def pine_lumps(h, wide, seed=0, deep=.62, flat=.62):                    # an umbrella of a few clumps high on a bare stem
     return lambda r: [(0, 0, h - 1.7 * flat / .62, wide * .24, 1.5 * flat / .62)] + [(math.cos(a) * d, math.sin(a) * d, h - z, q, q * flat) for i in range(6) for a, d, z, q in ((i * 2.4 + r.uniform(-.5, .5) + seed, wide * r.uniform(.18, .36), 1.3 + i * deep + r.uniform(0, .5), wide * r.uniform(.13, .22)),)]
 def low(*q): return lambda r: list(q)                                   # lumps set by hand
-def shrub(seed, h, wide, n=5, count=(230, 80, 22), kind='thorn', top='top', card=.95): return Crown(seed, kind, h, .15, wide, .045, .35, N=260, card=card, limb=.022, n=n, egg=.42, part=.55, wild=1.0, up=.25, step=.38, dark=.36, skirt=.12, count=count, top=top)
+def shrub(seed, h, wide, n=5, count=(230, 80, 22), kind='thorn', top='top', card=.95): return Crown(seed, kind, h, .15, wide, .045, .35, N=260, card=card, limb=.022, n=n, egg=.42, part=.55, wild=1.0, up=.25, step=.38, dark=.56, skirt=.12, count=count, top=top)
 def row(seed, long, h, thick, count, kind='thorn'):                     # a piece of hedge along x
     f = lambda r: [(x, r.uniform(-.12, .12) * thick, h * .5 * r.uniform(.9, 1.1), thick * .5 * r.uniform(.9, 1.15), h * .5 * r.uniform(.86, 1.08)) for x in np.linspace(-long / 2 + thick * .3, long / 2 - thick * .3, max(3, round(long / thick * 1.5)))]
-    return Crown(seed, kind, h, .1, long, .06, .3, lum=f, N=420, card=.95, limb=.03, up=.2, step=.42, dark=.34, skirt=.05, count=count, top='top1')
+    return Crown(seed, kind, h, .1, long, .06, .3, lum=f, N=420, card=.95, limb=.03, up=.2, step=.42, dark=.54, skirt=.05, count=count, top='top1')
 O, B = dict(limb=.07, card=1.5), dict(droop=1.0, up=.5, limb=.028, sway=1.3, card=1.35)
 P, W = dict(droop=.05, limb=.03, face=.5, card=1.25), dict(limb=.05, card=1.35)
 TREES = {

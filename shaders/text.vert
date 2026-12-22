@@ -2,8 +2,8 @@
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
 struct Quad { vec4 box; vec4 uv; uint colour; uint halo; float soft; uint kind; };
-layout(buffer_reference, scalar) readonly buffer Quads { Quad q[]; };
-layout(push_constant, scalar) uniform Push { Quads quads; vec2 screen; };
+layout(set = 1, binding = 0, std430) readonly buffer Quads { Quad q[]; } quads;
+CONSTANTS { vec2 screen; };
 layout(location = 0) out vec2 vUv;
 layout(location = 1) flat out vec4 vColour;
 layout(location = 2) flat out vec4 vHalo;

@@ -25,7 +25,6 @@ private:
     std::unordered_map<int64_t, Memory> memory_;
     std::unordered_map<int, std::vector<uint8_t>> merged;       // by stage, by battalion
     std::vector<Node> nodes_;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline pipeline_ = VK_NULL_HANDLE;
+    Pipeline pipeline_;
 };
 }  // namespace units

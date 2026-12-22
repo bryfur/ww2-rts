@@ -2,10 +2,10 @@
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
 struct Thing { uint xy; float z; uint look, more; };        // look: scale, turn, tint, kind; more: region, variant, state, style
-struct Vertex { vec3 p; vec3 n; vec3 c; float sway; };      // sway < 0: a building, and c is material, along, up
-layout(buffer_reference, scalar) readonly buffer Things { Thing t[]; };
-layout(buffer_reference, scalar) readonly buffer Mesh { Vertex v[]; };
-layout(push_constant, scalar) uniform Push { Frame frame; Things things; Mesh mesh; vec2 origin; float size; float fade; };
+struct Vertex { V3 p, n, c; float sway; };                  // sway < 0: a building, and c is material, along, up
+layout(set = 1, binding = 0, std430) readonly buffer Things { Thing t[]; } things;
+layout(set = 1, binding = 1, std430) readonly buffer Mesh { Vertex v[]; } mesh;
+CONSTANTS { vec2 origin; float size; float fade; };
 layout(location = 0) out vec3 vColour;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out vec3 vNormal;
@@ -28,7 +28,8 @@ const int COTTAGE = 8, BARN = 9, TOWNHOUSE = 10, TENEMENT = 11, CHURCH = 12, EAS
 
 void main() {
     Thing t = things.t[gl_InstanceIndex];
-    Vertex v = mesh.v[gl_VertexIndex];
+    Vertex w = mesh.v[gl_VertexIndex];
+    struct { vec3 p, n, c; float sway; } v = { v3(w.p), v3(w.n), v3(w.c), w.sway };
     vec3 at = vec3(origin + vec2(t.xy & 0xffffu, t.xy >> 16) / 65535.0 * size, t.z * frame.exag - frame.camZ);
     float scale = float(t.look & 0xffu) / 128.0, turn = float((t.look >> 8) & 0xffu) * (6.28318 / 256.0);
     uint tint = (t.look >> 16) & 0xffu;

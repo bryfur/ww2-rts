@@ -8,7 +8,7 @@ from common import mat
 GREY, BROWN = (.375, .392, .400), (.375, .325, .285)
 POLISH_SAND, POLISH, POLISH_BROWN, SOVIET, FRENCH, BRITISH = (.625, .575, .440), (.375, .400, .265), (.345, .270, .210), (.31, .36, .22), (.36, .39, .29), (.40, .39, .27)
 
-def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.45, dust=.45, mud=.5):
+def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.35, dust=.28, mud=.5):
     dark = tuple(v * .84 for v in rgb)
     return dict(
         paint=lambda: mat.paint(rgb, 'paint', wear, dust, mud=mud, patches=spots if isinstance(spots, list) else [(spots, share, size)] if spots else None, seed=seed),
@@ -18,10 +18,10 @@ def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.45, dust=.45, mud=
         bright=lambda: mat.steel((.55, .55, .55), 'bright', .32, .05, .15),
         bore=lambda: mat.steel((.05, .05, .055), 'bore', .8, 0, 0),
         rubber=lambda: mat.rubber(),
-        wood=lambda: mat.wood((.46, .33, .21)), oldwood=lambda: mat.wood((.42, .36, .29), 'oldwood'),
-        woody=lambda: mat.wood((.46, .33, .21), 'woody', 'y'), woodz=lambda: mat.wood((.46, .33, .21), 'woodz', 'z'),
+        wood=lambda: mat.wood((.48, .385, .275)), oldwood=lambda: mat.wood((.43, .38, .31), 'oldwood'), oldwoody=lambda: mat.wood((.43, .38, .31), 'oldwoody', 'y'),
+        woody=lambda: mat.wood((.48, .385, .275), 'woody', 'y'), woodz=lambda: mat.wood((.48, .385, .275), 'woodz', 'z'),
         leather=lambda: mat.leather((.27, .19, .13)),
-        canvas=lambda: mat.canvas(), rope=lambda: mat.rope(),
+        canvas=lambda: mat.canvas((.50, .49, .40)), shade=lambda: mat.cloth((.17, .16, .13), 'shade', dirt=.1), rope=lambda: mat.rope(),
         brass=lambda: mat.steel((.68, .55, .30), 'brass', .38, 0, .15),
         white=lambda: mat.marking(), red=lambda: mat.marking((.58, .16, .12), 'red'),
         glass=lambda: mat.glass(), straw=lambda: mat.cloth((.66, .57, .36), 'straw', folds=1.6))

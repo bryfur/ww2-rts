@@ -138,7 +138,7 @@ def felt(h, w, seed=95):                                                # tarred
     y, x = grid(h, w); n = round(h / (1.0 * PPM)); b = h / n; g = np.minimum(y / b % 1, 1 - y / b % 1) * b
     c = lerp((.20, .20, .20), (.36, .355, .34), noise(h, w, seed, 150, (.7, 1), 1.7))
     return shade(c, 1 - .3 * np.exp(-(g / 1.8) ** 2)), np.full((h, w), .85)
-def dirt(h, w, seed=97): return lerp((.33, .285, .22), (.50, .445, .35), noise(h, w, seed, 80, (1, 1), 1.3)), np.full((h, w), .97)
+def dirt(h, w, seed=97): return lerp((.33, .285, .22), (.50, .445, .35), noise(h, w, seed, 30, (1, 1), .9) * .6 + noise(h, w, seed + 1, 8, (1, 1), .8) * .4), np.full((h, w), .97)
 
 PAN = ((.37, .215, .165), (.585, .37, .28))
 FIELD = ('fieldstone', 1.0, lambda h, w: rubble(h, w, 66, ((.40, .37, .34), (.68, .62, .56)), .30, .85))
@@ -161,9 +161,9 @@ def timbered(h, w, seed=101):                                           # one st
 STRIPS = [[('thatch', 3.24, thatch), ('ridge', 0.72, ridge), ('logs', 1.62, logs), ('limed', 1.62, lambda h, w: logs(h, w, 24, .9)), ('boards', 1.8, boards),
            ('tarred', 1.2, lambda h, w: boards(h, w, 35, .18, (.155, .14, .125), (.29, .26, .235))), ('plaster', 1.6, plaster), FIELD,
            ('shingle', 1.2, lambda h, w: tiles(h, w, 86, 'shingle', ((.285, .265, .24), (.47, .445, .405)), .3)),
-           ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 0.4, dirt), ('wattle', 1.0, wattle), ('ends', 0.8, ends)],
+           ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 1.0, dirt), ('wattle', 0.84, wattle), ('ends', 0.7, ends)],
           [('plaster', 1.8, lambda h, w: plaster(h, w, 40, (.80, .785, .745), .28)), ('brick', 1.54, brick), ('rubble', 1.7, rubble), ('ashlar', 1.98, ashlar), FIELD, ('plain', 1.86, tiles), ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)),
-           ('slate', 1.7, lambda h, w: tiles(h, w, 84, 'slate', ((.225, .24, .265), (.375, .39, .415)), .2)), ('sheet', 1.2, sheet), ('felt', 1.0, felt), ('boards', 1.2, boards), ('dirt', 0.4, dirt), ('timbered', 2.7, timbered)]]
+           ('slate', 1.7, lambda h, w: tiles(h, w, 84, 'slate', ((.225, .24, .265), (.375, .39, .415)), .2)), ('sheet', 1.2, sheet), ('felt', 1.0, felt), ('boards', 1.2, boards), ('dirt', 0.5, dirt), ('timbered', 2.7, timbered)]]
 
 # ---- cells: windows, doors, gates, painted at DPM texels a metre
 def box(c, x0, y0, x1, y1, col, k=1.0):                                 # in metres; k: how much it covers

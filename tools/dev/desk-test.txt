@@ -49,6 +49,17 @@ click @save:1
 expect loaded, (3[1-9]|[4-9][0-9])[0-9]
 wait 2
 shot desk6
+# Down to the fighting: the paper that says what it is for lies on the table, and comes back with a click on the name.
+click @fights
+wait 0.3
+click @fight:here
+meet @brief:goal
+click @brief:away
+click @brief
+meet @brief:goal
+shot desk10
+key Home
+wait 3
 key Escape
 wait 0.3
 # Called off: no war, and the countries are asked one by one.

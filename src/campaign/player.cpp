@@ -63,7 +63,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     }
     if (m == Mission::Attack && war(u.nation)) {
         float with = 0, there = worth(u.nation, cell) + 0.4f * std::max(0.0f, expected(u.nation, cell, 1) - float(fear_[u.nation][size_t(cell)]) / 10);
-        for (auto& o : units) if (friends(u.nation, o.nation) && o.inField() && o.state == State::Ready && (&o == &u || (o.mission == Mission::Attack && ground->apart(o.cell, cell) <= 2))) with += power(o, true);
+        for (auto& o : units) if (friends(u.nation, o.nation) && o.inField() && (o.state == State::Ready || (companies && o.state == State::Away)) && (&o == &u || (o.mission == Mission::Attack && ground->apart(o.cell, cell) <= 2))) with += power(o, true);
         if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
     }
     return r;

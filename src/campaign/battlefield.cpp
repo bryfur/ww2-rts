@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <sstream>
 
@@ -63,16 +64,64 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             else out.kinds.push_back({at("company_type"), at("branch"), at("weapons"), at("vehicles"), std::atoi(at("men").c_str()), nation(at("nation")), at("status") == "in game"});
         }
     }
+    // What does not fight: found by taking each division type apart down to its last part.
+    std::map<std::string, std::vector<std::map<std::string, std::string>>> table;
+    for (auto* name : {"structure", "support_units"}) {
+        std::ifstream f(oob + "/" + name + ".tsv");
+        std::vector<std::string> head;
+        for (std::string l; std::getline(f, l);) {
+            if (l.empty() || l[0] == '#') continue;
+            auto v = cut(l);
+            if (head.empty()) { head = v; continue; }
+            std::map<std::string, std::string> r;
+            for (size_t i = 0; i < head.size() && i < v.size(); ++i) r[head[i]] = v[i];
+            table[name].push_back(std::move(r));
+        }
+    }
+    struct Cut { int kind, count; };
+    std::map<std::string, Cut> made;                            // [support unit]: companies of about 150 men
+    for (auto& r : table["support_units"]) {
+        const int men = std::atoi(r["men"].c_str()), horses = std::atoi(r["horses"].c_str()), lorries = std::atoi(r["vehicles"].c_str()), cycles = std::atoi(r["motorcycles"].c_str()), n = std::max(1, (men + 75) / 150);
+        Kind k;
+        k.name = r["name"], k.branch = "Rifle", k.men = men / n, k.nation = nation(r["nation"]), k.service = r["kind"], k.horses = horses / n;
+        k.weapons = "rifles:" + std::to_string(k.men * 2 / 3);
+        auto add = [&](const char* what, int count) { if (count > 0) k.vehicles += (k.vehicles.empty() ? "" : ",") + std::string(what) + ":" + std::to_string(count); };
+        // Of a unit's horses some are ridden; the rest draw wagons, two and four to one. Invented, as the numbers in the file say they are.
+        add("horse wagon", horses * 3 / 10 / n), add(k.service == "medical" ? "ambulance" : k.service == "staff" ? "staff car" : "lorry", lorries / n), add("motorcycle", cycles / n);
+        if (k.men >= 90) add("field kitchen", 1);
+        made[r["id"]] = {int(out.kinds.size()), n}, out.kinds.push_back(std::move(k));
+    }
+    std::map<std::string, std::vector<const std::map<std::string, std::string>*>> parts;
+    for (auto& r : table["structure"]) parts[r["owner"]].push_back(&r);
+    std::function<void(const std::string&, const std::string&, int, int)> take = [&](const std::string& type, const std::string& owner, int count, int depth) {
+        for (auto* r : parts[owner]) {
+            const int n = count * std::atoi(r->at("count").c_str());
+            if (r->at("part_kind") == "formation" && depth < 9) take(type, r->at("part"), n, depth + 1);
+            else if (auto m = made.find(r->at("part")); r->at("part_kind") == "support" && m != made.end() && r->at("part").find("repl") == std::string::npos) {
+                const int all = n * m->second.count;
+                auto same = std::find_if(out.services.begin(), out.services.end(), [&](const Support& s) { return s.type == type && s.kind == m->second.kind; });
+                if (same != out.services.end()) same->count += all;
+                else out.services.push_back({type, m->second.kind, all});
+            }
+        }
+    };
+    for (auto& t : c.types) if (parts.count(t.id)) take(t.id, t.id, 1, 0);
     return true;
 }
 
 bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at) {
     if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
-    int tiles;
-    if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) != 3 || tiles < 1 || tiles > 8) return false;
+    int tiles, tx, ty, wide, high;
     scenario::Field f(world, b, at);
-    f.cut(lat, lon, tiles, tiles);
+    if (std::sscanf(scene.c_str(), "tiles:%d:%d:%d:%d", &tx, &ty, &wide, &high) == 4) {       // so many whole tiles of the map: Fights
+        if (wide < 1 || high < 1 || wide > 16 || high > 16 || tx < 0 || ty < 0) return false;
+        const double tile = map::tileSize(10);
+        map::unproject(map::kX0 + (tx + wide / 2.0) * tile, map::kY0 + (ty + high / 2.0) * tile, lon, lat);
+        f.cut(lat, lon, wide, high);
+        if (std::abs(at.x - (map::kX0 + tx * tile)) > 1 || std::abs(at.y - (map::kY0 + ty * tile)) > 1) return false;
+    } else if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) == 3 && tiles >= 1 && tiles <= 8) f.cut(lat, lon, tiles, tiles);
+    else return false;
     // Railways and roads cross water on bridges. The map does not say which bridges stood, so every railway crossing has one, and
     // where there is none for 5 km one is put in at the narrowest place: engineers had the time.
     auto& g = b.ground;
@@ -114,7 +163,9 @@ struct Spot { double x, y; };                                   // map metres
 Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campaign& c, const Clash& k, std::string& error) {
     Field f;
     const Ground& g = *c.ground;
-    if (k.attackers.empty() || k.defenders.empty()) return error = "nobody to fight", std::move(f);
+    // A division may have gone into another battle since the clash was looked up: then there may be nobody left on one side.
+    auto free = [&](const std::vector<int>& l) { return std::any_of(l.begin(), l.end(), [&](int i) { return c.units[size_t(i)].inField() && c.units[size_t(i)].state != State::Away; }); };
+    if (!free(k.attackers) || !free(k.defenders)) return error = "nobody to fight", std::move(f);
     // The ground: around the line between them, with a square of depth on each side.
     Spot from{0, 0}, to{g.mapX(k.cell), g.mapY(k.cell)};
     for (int i : k.attackers) from.x += g.mapX(c.units[size_t(i)].cell) / double(k.attackers.size()), from.y += g.mapY(c.units[size_t(i)].cell) / double(k.attackers.size());
@@ -143,6 +194,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
         const deploy::Aim aim{attacks, foe.x, foe.y, u.nation == first || c.friends(u.nation, first) ? sim::Side::Germany : sim::Side::Poland};
         for (auto& sh : deploy::put(chart, *b, f.scene, c, layout, q.unit, aim, f.notes)) f.tie.shares.push_back(std::move(sh));
     }
+    for (auto& s : f.tie.shares) for (int i : s.companies) s.shells += b->companies[size_t(i)].reserve;
     b->changed();
     f.battle = std::move(b);
     return f;
@@ -163,7 +215,7 @@ Tie joinMokra(Campaign& c, const sim::Battle& b, const scenario::Scene& scene) {
             const auto& m = b.companies[i];
             if (int(m.side) != side) continue;
             const auto br = sim::types[m.type].branch;
-            h.companies.push_back(int(i)), h.men += m.men;
+            h.companies.push_back(int(i)), h.men += m.men, h.shells += m.reserve;
             if (br == sim::Branch::Tank || br == sim::Branch::Tankette) h.tanks += m.vehiclesRunning();
             if (br == sim::Branch::Artillery) h.guns += m.arms[0];
         }
@@ -205,11 +257,12 @@ Outcome settle(const Campaign& c, const Tie& t, const sim::Battle& b) {
         }
         Outcome::Line l;
         l.unit = s.unit, l.men = std::max(0, q->men - lost), l.prisoners = std::min(taken, lost);
-        l.broken = std::min(broken, q->tanks), l.tanks = std::max(0, q->tanks - broken - wrecked);
+        const Unit& u = c.units[size_t(s.unit)];                // away, so nothing but this has touched it
+        l.broken = u.broken + std::min(broken, q->tanks), l.tanks = std::max(0, q->tanks - broken - wrecked);
         l.guns = std::max(0, q->guns - std::max(0, s.guns - guns));
         // Men behind the line steady the rest a little: a tenth of the way back to what it was.
         l.cohesion = weight > 0 ? int(cohesion / weight * 0.9 + q->cohesion * 0.1) : q->cohesion, l.fatigue = weight > 0 ? int(fatigue / weight) : q->fatigue;
-        l.ammo = std::clamp(int(q->ammo * (full > 0 ? 0.35 + 0.65 * std::min(1.0, shells / full) : 1.0)), 0, 1000), l.supply = std::max(0, q->supply - o.hours * 6), l.fuel = std::max(0, q->fuel - o.hours * 10);
+        l.ammo = std::clamp(q->ammo - (full > 0 ? int((s.shells - shells) * 1000 / full) : 0), 0, 1000), l.supply = std::max(0, q->supply - o.hours * 6), l.fuel = std::max(0, q->fuel - o.hours * 10);
         l.cell = on > 0 ? c.ground->cellAt(t.x + x / on, t.y + y / on) : q->cell;
         o.lines.push_back(l);
     }
@@ -234,8 +287,8 @@ Outcome settle(const Campaign& c, const Tie& t, const sim::Battle& b) {
 std::vector<uint8_t> Tie::save() const {
     std::ostringstream o;
     o.precision(17);
-    o << "tie4 " << sector << ' ' << hour << ' ' << start << ' ' << scene << ' ' << x << ' ' << y << ' ' << shares.size() << ' ' << forces.size() << '\n';
-    for (auto& s : shares) { o << s.unit << ' ' << s.troop << ' ' << s.hq << ' ' << s.men << ' ' << s.tanks << ' ' << s.guns << ' ' << s.companies.size(); for (int i : s.companies) o << ' ' << i; o << ' ' << s.numbers.size(); for (int i : s.numbers) o << ' ' << i; o << '\n'; }
+    o << "tie5 " << sector << ' ' << hour << ' ' << start << ' ' << scene << ' ' << x << ' ' << y << ' ' << shares.size() << ' ' << forces.size() << '\n';
+    for (auto& s : shares) { o << s.unit << ' ' << s.troop << ' ' << s.hq << ' ' << s.men << ' ' << s.tanks << ' ' << s.guns << ' ' << s.shells << ' ' << s.companies.size(); for (int i : s.companies) o << ' ' << i; o << ' ' << s.numbers.size(); for (int i : s.numbers) o << ' ' << i; o << '\n'; }
     for (auto& f : forces) o << f.unit << ' ' << f.men << ' ' << f.tanks << ' ' << f.guns << ' ' << f.cohesion << ' ' << f.supply << ' ' << f.fatigue << ' ' << f.dug << ' ' << f.experience << ' ' << f.facing << ' ' << int(f.mission) << ' ' << f.cell << ' ' << f.assault << ' ' << f.target << ' ' << f.ammo << ' ' << f.fuel << '\n';
     std::string s = o.str();
     return {s.begin(), s.end()};
@@ -245,11 +298,11 @@ bool Tie::load(const std::vector<uint8_t>& b) {
     Tie t;
     std::string magic;
     size_t n = 0, m = 0;
-    if (!(i >> magic >> t.sector >> t.hour >> t.start >> t.scene >> t.x >> t.y >> n >> m) || magic != "tie4" || n > 1000 || m > 1000) return false;
+    if (!(i >> magic >> t.sector >> t.hour >> t.start >> t.scene >> t.x >> t.y >> n >> m) || magic != "tie5" || n > 1000 || m > 1000) return false;
     for (size_t k = 0; k < n; ++k) {
         Share s;
         size_t c = 0;
-        if (!(i >> s.unit >> s.troop >> s.hq >> s.men >> s.tanks >> s.guns >> c) || c > 100000) return false;
+        if (!(i >> s.unit >> s.troop >> s.hq >> s.men >> s.tanks >> s.guns >> s.shells >> c) || c > 100000) return false;
         for (int v; c && i >> v; --c) s.companies.push_back(v);
         if (!(i >> c) || c > 100000) return false;
         for (int v; c && i >> v; --c) s.numbers.push_back(int16_t(v));

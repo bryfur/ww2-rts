@@ -2,6 +2,7 @@
 #include "campaign.hpp"
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 
 namespace campaign {
 
@@ -13,6 +14,12 @@ std::string low(std::string s) {
 bool contains(const std::string& s, std::initializer_list<const char*> w) {
     for (auto* q : w) if (s.find(q) != std::string::npos) return true;
     return false;
+}
+// "Declares war on Germany at 17:00": the hour the text names, else the usual one.
+int hourIn(const std::string& s, int usual) {
+    const size_t p = s.find(" at ");
+    int h = 0, m = 0;
+    return p != std::string::npos && std::sscanf(s.c_str() + p, " at %d:%d", &h, &m) == 2 && h >= 0 && h < 24 ? h : usual;
 }
 constexpr int kLeave = 10 * 24;                                 // hours Germany has to clear the land beyond the line. Invented
 }  // namespace
@@ -42,10 +49,10 @@ void Campaign::happen(size_t index) {
     timeline[index].done = 1;
     Nation& a = nations[t.nation];
     // What the notes tell of a country at war (a capital that falls, an army that gives up) is for this war to decide.
-    if (t.what == Turn::Note && a.foes) return;
+    if (t.what == Turn::Note && a.foes && t.choice <= 0) return;
     const bool war_ = (t.what == Turn::War || t.what == Turn::Enter) && t.against;
     if (war_ && enemies(t.nation, t.against)) return;           // already so
-    say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? 3 : 1, a.name + ": " + t.text).other = t.against;
+    say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? 3 : 1, a.name + ": " + t.text, contains(low(t.text), {"hidden", "secret", "without announcement"})).other = t.against;
     if (!war_) return;
     Nation& b = nations[t.against];
     for (Nation* n : {&a, &b}) if (!n->foes) {
@@ -69,9 +76,20 @@ void Campaign::happen(size_t index) {
         bool planned = false;                                   // history has its own line for this
         for (auto& o : timeline) planned |= !o.done && o.nation == g.nation && o.against == t.nation && (o.what == Turn::War || o.what == Turn::Enter) && o.hour <= hour + 15 * 24;
         if (planned) continue;
+        // Its word is given against the one who leads the attack; a small partner of his is not declared war on for himself.
+        // And whoever is at war already with an enemy as strong as himself does not take on a second great power for a third country: he protests.
+        bool partner = false, busy = false;
+        const Nation& me = nations[g.nation];
+        for (int n : at_war_) {
+            partner |= friends(t.nation, uint8_t(n)) && n != t.nation && enemies(uint8_t(n), t.against) && nations[size_t(n)].start > a.start;
+            busy |= enemies(g.nation, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].start >= me.start;
+        }
+        if (partner) continue;
+        const bool fights = g.war && !(busy && a.start >= me.start);
         Turn r;
-        r.hour = hour + g.days * 24 - (g.war ? 11 : 4), r.nation = g.nation, r.against = t.nation, r.what = g.war ? Turn::War : Turn::Note;
-        r.text = g.text.empty() ? "Declares war on " + a.name : g.text;
+        if (!fights) r.choice = 1;                               // its own words: to be heard also when it is at war
+        r.hour = hour + g.days * 24 - (fights ? 11 : 4), r.nation = g.nation, r.against = t.nation, r.what = fights ? Turn::War : Turn::Note;
+        r.text = !fights && g.war ? "Protests against the attack on " + b.name + ", and has no troops to spare for a second war" : g.text.empty() ? "Declares war on " + a.name : g.text;
         timeline.push_back(r);
     }
 }
@@ -81,7 +99,7 @@ void Campaign::history() {
         Turn& t = timeline[i];
         if (t.done) continue;
         // The war begins before dawn; notes were delivered later in the day.
-        int due = t.hour + (t.what == Turn::War ? 11 : 4);
+        int due = t.hour + (t.what == Turn::War ? hourIn(t.text, 11) : 4);
         bool early = false;
         if (hour < due && t.what == Turn::Enter && t.against && contains(low(t.fallback), {"at once", "early", "collapse", "falls"}) && t.hour - hour < 40 * 24) {
             int64_t left = 0;                                   // the victim is already beaten

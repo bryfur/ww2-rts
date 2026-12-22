@@ -18,11 +18,11 @@ LEAF = {   # outline, length, how many on a card, twig length share, colours dar
     'lime': dict(shape=oval(.6, .46, .5), size=.095, n=480, col=((.215, .285, .105), (.41, .47, .20)), twig=(.32, .28, .23)),
     'birch': dict(shape=oval(1.2, .40, .55), size=.062, n=620, col=((.235, .30, .105), (.46, .50, .21)), twig=(.30, .22, .19), hang=1),
     'poplar': dict(shape=oval(1.1, .46, .5), size=.085, n=520, col=((.20, .27, .095), (.40, .46, .175)), twig=(.40, .37, .31), up=1),
-    'willow': dict(shape=oval(1, .10, .9), size=.13, n=620, col=((.27, .32, .185), (.505, .54, .36)), twig=(.42, .37, .24), up=1),
+    'willow': dict(shape=oval(1, .10, .9), size=.13, n=620, col=((.22, .275, .14), (.42, .465, .27)), twig=(.42, .37, .24), up=1),
     'apple': dict(shape=oval(.8, .30, .8), size=.085, n=460, col=((.205, .265, .11), (.385, .435, .20)), twig=(.31, .275, .24)),
     'alder': dict(shape=oval(.7, .42, .9), size=.09, n=500, col=((.145, .21, .085), (.295, .36, .145)), twig=(.27, .24, .215)),
     'thorn': dict(shape=OAK, size=.07, n=560, col=((.185, .245, .095), (.37, .42, .175)), twig=(.32, .28, .235)),
-    'olive': dict(shape=oval(1, .11, .9), size=.09, n=620, col=((.30, .325, .235), (.56, .57, .46)), twig=(.42, .39, .34))}
+    'olive': dict(shape=oval(1, .11, .9), size=.09, n=620, col=((.225, .255, .165), (.44, .465, .34)), twig=(.42, .39, .34))}
 
 def scene():
     s = bpy.context.scene
@@ -57,9 +57,9 @@ def bleed(rgb, a):                                                      # spread
 def page(kind, part, base, surf, B, S):
     """Puts one picture (base RGBA, surface RGBA) into its place, with a clear border."""
     x, y, w, h = cellof(kind, part); a = base[..., 3].copy(); wa = surf[..., 3].copy()
-    if part != 'bark':
+    if part not in ('bark', 'split'):
         for q in (a, wa): q[:3] = q[-3:] = 0; q[:, :3] = q[:, -3:] = 0
-    B[y:y + h, x:x + w, :3] = base[..., :3] if part == 'bark' else bleed(base[..., :3], a); B[y:y + h, x:x + w, 3] = a; f = surf if part == 'bark' else np.concatenate([bleed(surf[..., :3], a), surf[..., 3:]], -1); S[y:y + h, x:x + w, :3] = f[..., :3]; S[y:y + h, x:x + w, 3] = wa
+    B[y:y + h, x:x + w, :3] = base[..., :3] if part in ('bark', 'split') else bleed(base[..., :3], a); B[y:y + h, x:x + w, 3] = a; f = surf if part in ('bark', 'split') else np.concatenate([bleed(surf[..., :3], a), surf[..., 3:]], -1); S[y:y + h, x:x + w, :3] = f[..., :3]; S[y:y + h, x:x + w, 3] = wa
 
 # ---- a twig, leaf by leaf; it lies in the plane z = 0 of a square 1 x 1, stem at the bottom middle, size `card` metres
 class Twig:
@@ -184,20 +184,28 @@ def main(only=None):
     def cb(N, L): t = image(N, L, fb); return mul(N, L, t.outputs[0], attr(N, 'col').outputs[0]), t.outputs[1]
     def co(N, L): t = image(N, L, fs); return mul(N, L, t.outputs[0], attr(N, 'col').outputs[0]), image(N, L, fb).outputs[1]
     def cw(N, L): t = image(N, L, fs); return t.outputs[0], t.outputs[1]
-    kinds = [k for k in KINDS if (not only or k in only) and (trees.of(k) or k in ('reed',))]
+    kinds = [k for k in KINDS if (not only or k in only) and trees.of(k)]
     def shot(kind, part, objs, mats, cx, cy, wide):
         _, _, w, h = cellof(kind, part); wide = wide * w / (w - 2 * INSET); b, o, n = photo(objs, mats, w * 2, h * 2, cx, cy, wide); half = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
         def flat(a): a = a.copy(); a[..., :3] *= a[..., 3:]; a = half(a); a[..., :3] /= np.maximum(a[..., 3:], 1e-4); return a
         b, o, n = flat(b), flat(o), half(n); srf = np.stack([np.full(b.shape[:2], .85, np.float32), o[..., 1], o[..., 2], n[..., 3]], -1); page(kind, part, b, srf, B, S)
     for k in kinds:
-        q = LEAF.get(k); names = trees.of(k); card = trees.TREES[names[0]]().card if names else 1.6
+        q = LEAF.get(k); names = trees.of(k); c0 = trees.TREES[names[0]]() if names else None; card = getattr(c0, 'card', 1.6)
         for i in (0, 1):
             t = leafy(k, 50 + i, card) if q else needles(k, 60 + i, card); o = t.object(); shot(k, f'spray{i}', [o], twigm, .5, .5, 1.0); bpy.data.objects.remove(o)
-        c = bark(k); x, y, w, h = cellof(k, 'bark'); page(k, 'bark', np.concatenate([np.clip(c, 0, 1), np.ones((h, w, 1))], -1), np.stack([np.full((h, w), .92), np.zeros((h, w)), np.ones((h, w)), np.ones((h, w))], -1), B, S); print(k, 'twigs', flush=True)
+        t = Twig(); r = random.Random(80); tw = q['twig'] if q else (.36, .28, .21)                           # a bare, broken bough
+        for p, a, b in twigs(r, 0, 0, 7, 1.1):
+            for i in range(len(p) - 1): t.stick(p[i], p[i + 1], a * 1.3, a * 1.1, tw, .001 * i)
+        o = t.object(); shot(k, 'dead', [o], twigm, .5, .55, .86); bpy.data.objects.remove(o)
+        c = bark(k); x, y, w, h = cellof(k, 'bark'); x, y, w2, h2 = cellof(k, 'split'); q = tex.lerp((.60, .47, .33), (.80, .68, .50), tex.noise(h2, w2, 8, 6, (.06, 1), 1.0))
+        page(k, 'split', np.concatenate([q, np.ones((h2, w2, 1))], -1), np.stack([np.full((h2, w2), .9), np.zeros((h2, w2)), np.ones((h2, w2)), np.ones((h2, w2))], -1), B, S)
+        page(k, 'bark', np.concatenate([np.clip(c, 0, 1), np.ones((h, w, 1))], -1), np.stack([np.full((h, w), .92), np.zeros((h, w)), np.ones((h, w)), np.ones((h, w))], -1), B, S); print(k, 'twigs', flush=True)
     save(); cards = [glow('card base', cb), glow('card order', co), glow('card bare', cw)]; col = bpy.context.scene.collection
     for k in kinds:
         for i in (0, 1): o = bough(k, 70 + i, 1, None).object('bough', col, 'trees'); shot(k, f'bough{i}', [o], cards, .5, .5, 1.0); bpy.data.objects.remove(o)
         for i, n in enumerate(trees.of(k)[:2]):
-            c = trees.TREES[n](); m = tree.Card(); c.wood(m, c.limb, 6, .1); c.cards(m, c.count[0], c.card, ('spray0', 'spray1')); o = m.object('top', col, 'trees'); shot(k, c.top, [o], cards, 0, 0, 2 * c.reach()); bpy.data.objects.remove(o); print(n, 'from above', flush=True)
+            c = trees.TREES[n]()
+            if not isinstance(c, tree.Crown): continue
+            m = tree.Card(); c.wood(m, c.limb, 6, .1); c.cards(m, c.count[0], c.card, ('spray0', 'spray1')); o = m.object('top', col, 'trees'); shot(k, c.top, [o], cards, 0, 0, 2 * c.reach()); bpy.data.objects.remove(o); print(n, 'from above', flush=True)
     save(); print('page of trees painted')
-if __name__ == '__main__': a = sys.argv[sys.argv.index('--') + 1:]; main(a[0].split(',') if a else None); start(); export_atlas('trees', True)
+if __name__ == '__main__': a = [q for q in sys.argv[sys.argv.index("--") + 1:] if q]; main(a[0].split(',') if a else None); start(); export_atlas('trees', True)

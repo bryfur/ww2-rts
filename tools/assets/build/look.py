@@ -45,10 +45,19 @@ def views(c, man_=True):
 def levels(c):
     d, top = size(c); r = max(math.hypot(d[0], d[1]), top * 1.2)
     for l in range(4): show(c, l); shoot(f'{c.name}_l{l}', (0, 0, top * .4), r * 1.6, -35, 35, 480, 320); clear()
+def parade(M, name, gap, across, tilt=30, yaw=-20, w=1900, h=1100, level=0, dist=None):
+    """All models side by side, `across` in a row, with their names (written by paste.py from the .txt beside the picture)."""
+    from bpy_extras.object_utils import world_to_camera_view; rows = math.ceil(len(M) / across); at = [(((i % across) - (across - 1) / 2) * gap, (-(i // across) + (rows - 1) / 2) * gap * 1.15, 0) for i in range(len(M))]
+    for c, q in zip(M, at): show(c, level, q); 
+    man(at[0][0] - gap * .45, at[0][1] - gap * .4); shoot(name, (0, 0, 2), dist or gap * across * .93, yaw, tilt, w, h, .70); cam = bpy.context.scene.camera; bpy.context.view_layer.update()
+    with open(f'{OUT}/{name}.txt', 'w') as f:
+        for c, q in zip(M, at): v = world_to_camera_view(bpy.context.scene, cam, Vector((q[0], q[1] - gap * .42, 0))); f.write(f'{v.x:.4f} {1 - v.y:.4f} {c.name} {len(bpy.data.objects[c.name + "_0"].data.polygons)}\n')
+    clear()
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(a[0]).build(a[1].split(',') if a[1] != 'all' else None)
     for c in M.values():
         for o in c.all_objects: o.hide_render = True
+    if 'parade' in a[2]: g = a[2].split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
     for c in M.values():
         if 'views' in a[2]: views(c)
         if 'levels' in a[2]: levels(c)

@@ -117,8 +117,13 @@ void Ui::land(app::Game& g) {
         if (x.size() > 2) break;
     }
     if (x.empty()) return;
-    std::nth_element(x.begin(), x.begin() + long(x.size() / 2), x.end()), std::nth_element(y.begin(), y.begin() + long(y.size() / 2), y.end());       // the one in the middle: a straggler does not pull it away
-    pickedAt_ = {x[x.size() / 2], y[y.size() / 2]};
+    size_t best = 0, most = 0;                                  // where most of them stand together: between five divisions the middle is empty
+    for (size_t i = 0; i < x.size(); ++i) {
+        size_t n = 0;
+        for (size_t k = 0; k < x.size(); ++k) n += std::hypot(x[i] - x[k], y[i] - y[k]) < 4000;
+        if (n > most) most = n, best = i;
+    }
+    pickedAt_ = {x[best], y[best]};
     g.lookAt(pickedAt_.x, pickedAt_.y, 14000);
 }
 // Papers and orders are for the battle one is at: the nearest, but not a new one for every step along the boundary.

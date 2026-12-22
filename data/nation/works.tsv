@@ -166,3 +166,52 @@ southampton_supermarine	Supermarine, Southampton	floor	fighters		United Kingdom	
 clyde	Yards of the Clyde	floor	ships		United Kingdom	-4.380	55.890	70	ours	low		
 belfast_harland	Harland & Wolff and Short, Belfast	floor	ships, aircraft		United Kingdom	-5.900	54.610	40	ours	low		
 woolwich	Royal Arsenal, Woolwich	floor	guns, shells		United Kingdom	0.080	51.495	40	ours	low		
+# Italy and Spain (map, 22 December 2026). Shares of mines, ore, steel and refineries follow the censuses of data/countries/IT and ES by region, split between works by us; shares of the floor are ours. Places are from memory, to a kilometre or two.
+sesto_falck	Falck and Breda, Sesto San Giovanni	steelworks	steel		Italy	9.245	45.535	230	ours	low	Lombardy made 31 per cent of the raw steel of 1937 (IT_CENS37); the split is ours	
+torino_ferriere	Ferriere Fiat, Torino	steelworks	steel		Italy	7.665	45.088	150	ours	low	Piedmont 20 per cent of 1937	
+genova_cornigliano	SIAC, Genova-Cornigliano	steelworks	steel, armour plate		Italy	8.880	44.415	130	ours	low	Liguria 16 per cent of 1937	
+piombino	ILVA, Piombino	steelworks	steel		Italy	10.535	42.935	110	ours	low	Tuscany 14 per cent of 1937	
+terni_acciaierie	Acciaierie di Terni	steelworks	steel, armour plate		Italy	12.675	42.570	79	ours	low	Umbria 8 per cent of 1937	
+bagnoli	ILVA, Bagnoli	steelworks	steel		Italy	14.175	40.810	87	ours	low	Campania 9 per cent of 1937	
+arsa	Pits of Arsa, Istria	mines	coal		Italy	14.060	45.055	419	ours	low	871 of 2,078 thousand tonnes in 1937 (IT_CENS37)	
+valdarno	Lignite of Castelnuovo dei Sabbioni	mines	lignite		Italy	11.460	43.555	262	ours	low	Tuscany 545 thousand tonnes in 1937	
+carbonia	Pits of Carbonia, Sulcis	mines	coal		Italy	8.520	39.170	148	ours	low	South 15 per cent in 1937, 29 by 1940	1936 1939
+cogne	Iron ore of Cogne	oremines	iron ore		Italy	7.355	45.600	380	ours	low	318 of 837 thousand tonnes in 1937	
+elba	Iron ore of Elba	oremines	iron ore		Italy	10.420	42.815	400	ours	low	Elba and Tuscany 371 thousand tonnes in 1937	
+nurra	Iron ore of the Nurra	oremines	iron ore		Italy	8.250	40.730	118	ours	low	99 thousand tonnes in 1937	
+marghera	Refineries of Porto Marghera	refinery	oil		Italy	12.235	45.455	165	ours	low	375 of 2,270 thousand tonnes a year in 1940	
+trieste_aquila	Aquila, Trieste	refinery	oil		Italy	13.790	45.605	172	ours	low	390 thousand tonnes a year in 1940	1934 1937
+livorno_anic	ANIC, Livorno	refinery	oil		Italy	10.345	43.585	159	ours	low	360 thousand tonnes a year in 1940	1936 1938
+bari_anic	ANIC, Bari	refinery	oil		Italy	16.835	41.125	132	ours	low	300 thousand tonnes a year in 1940	1936 1938
+spezia_refinery	Refinery of La Spezia	refinery	oil		Italy	9.865	44.115	132	ours	low	300 thousand tonnes a year in 1940	
+napoli_refinery	Refinery of Napoli	refinery	oil		Italy	14.305	40.840	97	ours	low	220 thousand tonnes a year in 1940	1936 1937
+monfalcone	Cantieri Riuniti, Monfalcone	floor	ships, aircraft		Italy	13.545	45.795	50	ours	low		
+livorno_oto	Odero-Terni-Orlando, Livorno	floor	ships		Italy	10.295	43.548	30	ours	low		
+pozzuoli	Naval guns, Pozzuoli	floor	guns		Italy	14.105	40.825	25	ours	low		
+brescia	Breda arms, OM and Beretta, Brescia	floor	machine guns, lorries		Italy	10.195	45.545	50	ours	low		
+varese_macchi	Macchi, Varese	floor	aircraft		Italy	8.790	45.830	20	ours	low		
+sesto_calende	SIAI-Marchetti, Sesto Calende	floor	aircraft		Italy	8.640	45.725	25	ours	low		
+reggio_caproni	Reggiane, Reggio nell'Emilia	floor	aircraft		Italy	10.645	44.708	25	ours	low		
+pontedera	Piaggio, Pontedera	floor	aircraft engines		Italy	10.630	43.665	20	ours	low		
+sestao	Altos Hornos de Vizcaya, Baracaldo and Sestao	steelworks	steel		Spain	-2.995	43.310	597	ours	low	Vizcaya 354.9 of 594.7 thousand tonnes in 1935 (EMM35)	
+felguera	Duro-Felguera and Mieres, Asturias	steelworks	steel		Spain	-5.690	43.305	145	ours	low	Asturias 86.1 thousand tonnes in 1935	
+nueva_montana	Nueva Montaña, Santander	steelworks	steel		Spain	-3.845	43.435	50	ours	low	Santander 29.6 thousand tonnes in 1935	
+sagunto	Altos Hornos, Puerto de Sagunto	steelworks	steel		Spain	-0.225	39.660	110	ours	low	65.4 thousand tonnes in 1935; cold in 1941	
+barcelona_steel	Torras, Barcelona	steelworks	steel		Spain	2.205	41.400	72	ours	low	43.0 thousand tonnes in 1935	
+asturias_pits	Pits of Langreo and Mieres	mines	coal		Spain	-5.720	43.270	636	ours	low	4,620.5 of 7,267.9 thousand tonnes in 1935 (EMM35)	
+ponferrada_pits	Pits of León: Ponferrada and Villablino	mines	coal		Spain	-6.500	42.690	202	ours	low	1,468.6 thousand tonnes in 1935	
+puertollano	Pits of Puertollano	mines	coal		Spain	-4.090	38.670	49	ours	low	359.2 thousand tonnes in 1935	
+penarroya	Pits and smelters of Peñarroya	mines	coal, lead		Spain	-5.270	38.300	44	ours	low	316.3 thousand tonnes in 1935	
+gallarta	Iron ore of Gallarta and Somorrostro	oremines	iron ore		Spain	-3.070	43.300	566	ours	low	Vizcaya 1,593.9 of 2,815.2 thousand tonnes in 1935	
+alquife	Iron ore of Alquife by Guadix	oremines	iron ore		Spain	-3.115	37.190	178	ours	low	Granada 501.0 thousand tonnes in 1935; stood still from July 1936 to 1939	
+rio_tinto	Pyrites and copper of Río Tinto	oremines	copper, pyrites		Spain	-6.590	37.700	0	ours	low	not iron ore: no share	
+reinosa	Constructora Naval, Reinosa	floor	guns, steel castings		Spain	-4.130	43.000	30	ours	low		
+trubia	Gun works of Trubia	floor	guns		Spain	-5.975	43.345	25	ours	low		
+eibar	Arms works of Eibar	floor	pistols, small arms		Spain	-2.470	43.185	30	ours	low		
+oviedo_vega	Arms works of La Vega, Oviedo	floor	rifles, machine guns		Spain	-5.835	43.370	25	ours	low		
+toledo	Arms and cartridge works of Toledo	floor	cartridges		Spain	-4.045	39.870	20	ours	low		
+sevilla_arms	Artillery works and Hispano Aviación, Sevilla	floor	shells, aircraft		Spain	-5.970	37.370	30	ours	low		
+getafe_casa	CASA, Getafe	floor	aircraft		Spain	-3.735	40.300	15	ours	low		
+barcelona_hispano	Hispano-Suiza, Elizalde and La Maquinista, Barcelona	floor	lorries, engines, locomotives		Spain	2.190	41.425	110	ours	low	arms were made here for the Republic from 1936 to 1939	
+ferrol	Naval yard of El Ferrol	floor	ships		Spain	-8.232	43.478	40	ours	low		
+cartagena	Naval yard of Cartagena	floor	ships, submarines		Spain	-0.990	37.600	30	ours	low		

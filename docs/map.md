@@ -251,7 +251,7 @@ Looked at on 22 December 2026, on map43 and on map44 with map43's roads. Worst f
 | 5 | Maginot line | All 108 works of the two lines have their place and their blocks one by one (`data/map/ouvrages.tsv`, 628 blocks, 1,655 pieces of rails and wire; which block stands where is a rule of ours). They are seen as soon as the pack has the ten models of MODELS5.md; until then the bunkers between them are all there is. No casemates of the Rhine by name | a-build |
 | 6 | Alpine line and Alpine Wall, Mareth, Bizerta | The Alps are two lines with one to two works to the kilometre; Africa is not on the map | Places of the great works |
 | 7 | British coast | No forts, batteries, radar masts (Chain Home 1937 to 1939), no stop lines of 1940; Dover's castle and harbour forts missing | Table and one model for the masts |
-| 8 | Works | France 10, Britain 9, the Soviet Union 15, Italy 4, Spain none, Germany 92 | nation's `works.tsv` |
+| 8 | Works | France 10, Britain 9, the Soviet Union 15, Italy 30, Spain 22, Germany 92. Britain has no pits, ore or steel but Sheffield, France no pits of Lorraine and Saint-Étienne, the Soviet Union no Moscow aircraft works, Magnitogorsk lies off the map | nation's `works.tsv`, from the shares by region in data/countries |
 | 9 | Spain | No bridges, forts or trenches of the civil war, no Iron Ring of Bilbao, no front of 1936 | With campaign: only if the war there is fought by companies |
 | 10 | Canals and lakes made by dams | Not looked at: the Moscow canal (1937), the White Sea canal (1933), the Dnieper dam at Zaporozhye, French and Spanish dams, each against both starts | Looking |
 

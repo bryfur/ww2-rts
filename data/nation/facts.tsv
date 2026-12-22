@@ -1,15 +1,24 @@
 # What the monthly report says about blockade, plunder, forced labour and persecution where they touch the figures. Statements of history, in plain words. The rules never read this file, and nothing the player does changes the numbers of foreign workers (docs/economy.md).
 month	text	source
 1939-09	Britain and France are at war with Germany since 3 September. The Royal Navy stops overseas trade, which before the war brought most of the oil, copper and rubber.	USSBS_OIL; USSBS_EFF; SCHERNER
-1939-09	Behind the front in Poland SS, police and army units are shooting thousands of civilians, many of them nobles, priests and teachers.	USHMM_POLES
+1939-09	From the first days of the war soldiers, SS and police murder civilians in Poland. On 4 September the army shoots between 227 and 500 people at Częstochowa; at Bydgoszcz hostages are shot in the Old Market Square. About 16,000 people were shot in Poland this month, 11,000 of them in Pomerania.	JEDYNAK; IPN_POMERANIA
+1939-09	Behind the armies come the Einsatzgruppen of the SS and police, with lists of names. Heydrich wants the nobility, the clergy and the Jews of Poland killed without a trial. A militia of local Germans, the Selbstschutz, murders with them.	IPN_POMERANIA; IPN_TANNENBERG; YV_EG
+1939-09	From 16 September an Einsatzgruppe shoots Jews at Przemyśl, first the leaders of the community. A Polish inquiry counted about 900 dead.	YAHAD
+1939-09	On 22 September SS men take the first 88 patients from the psychiatric hospital of Kocborowo in Pomerania and shoot them in the forest of Szpęgawsk. About 1,700 patients of this hospital were murdered in the end.	KUBICKI; NOTES_PATIENTS
 1939-09	Close to 300,000 Polish prisoners of war are being put to work, most of them on farms.	HERBERT p. 194
 1939-10	Part of the rise in coal comes from the pits of Polish Upper Silesia, annexed and taken over with everything in them.	USSBS_EFF
 1939-10	On 8 October the Germans set up the first ghetto in occupied Poland, at Piotrków Trybunalski, and shut the Jews of the town in it.	USHMM_DATES
+1939-10	In the forests and gravel pits of Pomerania SS and Selbstschutz shoot Poles day after day, teachers and priests, farmers and workers, Jews and the sick: at Piaśnica, Szpęgawsk, Karolewo, Mniszek, Fordon and hundreds of other places. This autumn between 20,000 and 50,000 people were murdered in Pomerania, about 10,000 in the Wartheland, 5,000 in the General Government, 1,500 in Silesia, 1,000 around Ciechanów.	IPN_POMERANIA
+1939-10	Hitler signs a letter that allows doctors to murder patients they call incurable. It is dated back to 1 September.	NOTES_PATIENTS; USHMM_T4
+1939-11	On 11 November police shoot the Jews still in Ostrów Mazowiecka: 156 men and 208 women and children by the German count, other accounts have up to 600.	YAHAD; NIEWIADOMSKI
+1939-11	In Fort VII at Poznań an SS unit under Herbert Lange murders patients of the hospital of Owińska with gas, the first of these murders with gas. In the forest of Piaśnica up to 1,400 patients from Pomerania are shot.	T4_DENKMAL
+1940-01	The SS shoots almost all patients of the hospital of Chełm near Lublin, 440 people, 17 of them children.	NOTES_PATIENTS
 1940-01	In six institutions in Germany and Austria people with disabilities are being murdered with carbon monoxide gas. By August 1941 the murderers counted 70,273 dead. About 250,000 people with disabilities, at least 10,000 children among them, had been murdered by the end of the war.	USHMM_T4
 1940-01	In the occupied Polish lands people are rounded up in raids and by quotas laid on towns and villages, and deported to Germany to work.	HERBERT p. 194
 1940-03	Polish workers must wear a badge, live in barracks, earn less than Germans and may be executed for a love affair with a German.	HERBERT p. 194
 1940-04	This spring the Germans murder those they count as the leaders of Poland: thousands of teachers, priests and other educated people are shot, thousands more sent to Auschwitz, Stutthof and other camps.	USHMM_POLES
 1940-05	More than one million Poles have been taken to the Reich to work, most of them by force. They are counted in the labour force of this report.	HERBERT p. 194
+1940-05	With gas vans the unit of Herbert Lange goes from hospital to hospital in annexed Poland: Dziekanka, Kościan, Kochanówka, Warta, and patients brought to Soldau. It murdered more than 6,200 people.	T4_DENKMAL
 1940-06	754,000 tonnes of aviation spirit, petrol and diesel were taken from the stores of the Netherlands, Belgium and France: about a sixth of all that Germany had of them that year. It is in the stock figures of this report.	USSBS_OIL table 14
 1940-08	Slightly more than one million French prisoners of war are being taken to Germany to work.	HERBERT p. 194
 1940-10	Metals are being carried off from the occupied countries. By our reckoning from the source about 600,000 tonnes of copper came from them during the war. Collections inside Germany gave another 210,000 tonnes by August 1944.	SCHERNER

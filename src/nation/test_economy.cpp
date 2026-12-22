@@ -333,7 +333,13 @@ int main(int, char** argv) {
     {
         std::string all;
         for (auto& m : base.months()) for (auto& l : base.report(m)) all += l + "\n";
-        for (const char* w : {"Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
+        for (const char* w : {"Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "Einsatzgruppen", "Selbstschutz", "Piaśnica", "Przemyśl", "Kocborowo", "Owińska", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
+        // They began with the war: every month of its first autumn says so.
+        for (int m = 0; m < 3; ++m) {
+            std::string month;
+            for (auto& l : base.report(base.months()[size_t(m)])) month += l;
+            check(month.find("murder") != std::string::npos || month.find("shoot") != std::string::npos, "the killings of " + monthName(m) + " are in its report");
+        }
         for (auto& k : list(f.start, D)) for (const char* w : {"jew", "camp", "deport", "ghetto", "hunger", "plunder"}) check(k.first.find(w) == std::string::npos, "no such decision: " + k.first);
     }
 

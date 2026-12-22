@@ -27,7 +27,13 @@ Now: the map, and the Battle of Mokra on it.
 | O, Tab | The other battalions' plans: faint, full, none; the papers around the map: on or off |
 | P, F1, F11 | Country colours, timings, full screen |
 | Ctrl+M | Sound off and on |
-| Esc | Step back: the tool in hand, a changed plan, the selection, the battle |
+| Esc | Step back: the tool in hand, a changed plan, the selection, the battle; then the menu, where Q leaves |
+
+From above, the same keys command divisions, corps, armies and army groups: M and T with a click, H, L back to the
+staff above, Return signs a changed directive. The flag beside "Germany" lists the other countries.
+
+Wars are saved in the system's place for such files (`~/.local/share/ww2/saves`), or where `WW2_SAVES` says: by hand
+from the menu, by itself every morning at 05:00 and on leaving.
 
 Above about 100 km, or away from the battle, the papers are the war's: the armies, the war diary, losses, the morning report.
 There a click takes a division or a headquarters, a second click the next of a stack, a double click all of it, and a right click
@@ -54,8 +60,10 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/maptest ~/ww2-data/europe.map ~/ww2-data/europe.vec     # the map against itself and known places
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
+    out/ww2 --size 1280x720 --play tools/dev/battle-test.txt    # Mokra inside the war, and another fight led in person
     out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear

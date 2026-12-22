@@ -3,6 +3,7 @@
 //
 // The economy runs here by itself, on history's losses, up to the date of the game. When the campaign drives it, give
 // this layer that Economy instead and drop follow().
+#include "campaign/savefile.hpp"
 #include "nation/compare.hpp"
 #include "ui/paint.hpp"
 #include <SDL3/SDL.h>
@@ -54,7 +55,7 @@ class EconomyLayer : public app::Layer {
 
 public:
     void init(app::View&, app::Game&) override {
-        if (!load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_)) { SDL_Log("war economy: %s", error_.c_str()); return; }
+        if (!nation::load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_)) { SDL_Log("war economy: %s", error_.c_str()); return; }
         economy_.policy = files_.start;
         economy_.begin(files_.data);
         history_ = std::make_unique<Replay>(files_);
@@ -68,6 +69,22 @@ public:
             if (readDate(s.substr(0, colon), day)) while (economy_.today() < day) step();
             open_ = true, draft_ = economy_.policy, stale_ = true;
         }
+    }
+
+    void begin(app::Game&) override {                           // a new war, or an old one opened: from the first day again
+        if (!history_) return;
+        economy_ = Economy{}, economy_.policy = files_.start, economy_.begin(files_.data);
+        history_ = std::make_unique<Replay>(files_), last_ = {}, open_ = false, following_ = stale_ = true, draft_ = economy_.policy;
+    }
+    void save(app::Game&, savefile::File& f) override {
+        auto keep = [&](const auto& e) { if constexpr (requires { e.save(); }) f.parts.push_back({"economy", e.save()}); };
+        if (history_) keep(economy_);
+    }
+    bool load(app::Game& g, const savefile::File& f) override {
+        begin(g);                                               // without a part of its own it goes through history again, up to the day
+        auto open = [&](auto& e) { if constexpr (requires { e.load(f.find("economy")->bytes, files_.data); }) if (f.find("economy") && e.load(f.find("economy")->bytes, files_.data)) draft_ = e.policy; };
+        if (history_) open(economy_);
+        return true;
     }
 
     void update(app::View&, app::Game& g) override {

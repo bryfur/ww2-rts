@@ -2,12 +2,16 @@
 #pragma once
 #include "paint.hpp"
 #include "words.hpp"
+#include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include <unordered_map>
 #include <functional>
 #include <map>
 
 namespace ui {
+std::string odds(int percent);                                  // of our strength against his, in words
+std::string hours(int h);
+std::string thousands(int64_t n);                               // 12,345
 
 class Ui : public app::Layer {
 public:
@@ -16,11 +20,14 @@ public:
     void update(app::View&, app::Game&) override;
     void under(app::View&, app::Game&) override;
     void overlay(app::View&, app::Game&) override;
+    void begin(app::Game&) override;
+    void save(app::Game&, savefile::File&) override;
+    bool load(app::Game&, const savefile::File&) override;
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke };
-    enum Grip { NoGrip, Objective, Start, Width, Watch, Fire };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine };
+    enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
     bool down(float x, float y, int button, app::View&, app::Game&);
@@ -95,6 +102,7 @@ private:
     void armySheet(Paint&, app::Game&);
     void warDiary(Paint&, app::Game&);
     void lossesPage(Paint&, app::Game&);
+    void fightsPage(Paint&, app::Game&);
     void warEventsPage(Paint&, app::Game&);
     void formationSheet(Paint&, app::Game&);
     void morningSheet(Paint&, app::Game&);
@@ -104,14 +112,48 @@ private:
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
     std::unordered_map<int, campaign::Sighting> seen_;
     int seenHour_ = -2;
-    int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock
+    // command.cpp: orders to divisions, corps, armies and army groups; the same hands as a battalion's plan
+    using Directive = campaign::Directive;
+    int openHq(const app::Game&) const;                        // the one headquarters of ours that is selected, or -1
+    Directive directive(const app::Game&, int hq) const;       // the player's pencil copy, else his order, else what its staff is about
+    Directive& pencil(const app::Game&, int hq);
+    struct Base { Spot at; double wide = 0; int divisions = 0; };
+    Base base(const app::Game&, int hq) const;                 // the middle of its troops, and how widely they stand
+    Spot spot(const app::Game&, int cell) const;
+    int square(const app::Game&, Spot) const;                  // land only, else -1
+    void bounds(const app::Game&, int hq, Directive&, double width) const;      // boundaries that far apart; 0 takes them away
+    double width(const app::Game&, const Directive&) const;
+    void setStance(app::Game&, campaign::Stance);
+    std::string sentence(const app::Game&, const Directive&) const;
+    const std::vector<campaign::Hq::Option>& options(const app::Game&, int hq);
+    bool sign(app::Game&);                                     // send the pencilled directive, or approve the option looked at
+    Grip warGripAt(app::View&, const app::Game&, float x, float y);
+    void warDrag(app::Game&, Spot);
+    void sendDivisions(app::Game&, campaign::Mission, Spot, bool rail);
+    void haltDivisions(app::Game&);
+    void drawWar(Paint&, app::Game&);
+    void drawDirective(Paint&, app::Game&, int hq, const Directive&, int weight, bool running);
+    void drawDivisions(Paint&, app::Game&);
+    void drawWarGrips(Paint&, app::Game&);
+    void orderSheet(Paint&, app::Game&);
+    const battlefield::Clash* fight(const app::Game&, int unit) const;     // the one it is in, or will be within hours
+    std::vector<battlefield::Clash> clashes_;
+    std::map<int, Directive> pencils_;
+    int course_ = -1, courseOf_ = -1;                          // the staff's option being looked at, and whose
+    campaign::Hq::Option courseCopy_;                          // as the player has changed it
+    std::vector<campaign::Hq::Option> weighed_;
+    int weighedFor_ = -1, weighedAt_ = -1, arrowEnd_ = -1;
+    int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
+    int previewCell_ = -1, previewUnit_ = -1;
+    campaign::Reply preview_;
+    int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock, 3 the fights
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;
     size_t warHeard_ = 0;
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
@@ -145,7 +187,6 @@ private:
     void fireSheet(Paint&, app::Game&);
     void staffSheet(Paint&, app::Game&);                       // what the staff proposes, if it does
     void daySheet(Paint&, app::Game&);
-    void leaveSheet(Paint&, app::Game&);
     void tag(Paint&, app::Game&);
     bool button(Paint&, Rect r, const char* word, char key, bool on, std::function<void()> click, uint32_t colour = kInk, const std::string& name = {});
     bool over(Rect r) const { return r.has(mx_, my_) && !busy(); }
@@ -188,7 +229,36 @@ private:
     std::string refusal_;                                       // a word at the pointer, for a moment
     double refusedAt_ = -10;
     int lastTick_ = -1;
-    bool day_ = false, dayShown_ = false, leave_ = false, crossed_ = false;
+    bool fought_ = false;
+    // desk.cpp: the front page, saving and opening, settings, and decisions of state
+    enum Page { NoPage, Menu, Saves, Settings };
+    void modals(Paint&, app::Game&);                           // whatever waits for an answer, on top of everything
+    void menuSheet(Paint&, app::Game&);
+    void savesPage(Paint&, app::Game&, Rect);
+    void settingsPage(Paint&, app::Game&, Rect);
+    bool menuKey(int key, app::Game&);
+    bool modal() const { return menu_ || day_ || morning_ || end_ || decision_ >= 0 || attack_ > 0; }
+    std::string summary(const app::Game&) const;               // of this moment, for the list of saves
+    void autosave(app::Game&, const std::string& name);
+    void readSettings(app::Game&);
+    void writeSettings(const app::Game&) const;
+    void decisions(app::Game&);                                // puts the next one on the table when its day comes near
+    void decisionSheet(Paint&, app::Game&);
+    void countriesPage(Paint&, app::Game&, Rect);
+    void attackSheet(Paint&, app::Game&);
+    int menu_ = NoPage;
+    bool begun_ = true, countries_ = false;                    // a war is under way behind the menu; the left paper shows countries
+    int decision_ = -1, attack_ = 0;                           // a turn of the timeline; the country asked about
+    std::vector<int> decided_;
+    std::vector<app::Game::Saved> saved_;
+    std::string saidSaved_;
+    int savesTop_ = 0, countryTop_ = 0;
+    int arrived_ = -1;                                         // the battle that came with an opened file: the view is the file's
+    double lookX_ = 0, lookY_ = 0, lookDist_ = 1e6;            // where the camera is
+    int battle_ = 0;                                            // Game::battles, of the one these papers are about
+    int forceTop_ = 0;                                          // first line of the order of battle that is shown
+    scenario::Result result_{};                                 // of the day at Mokra
+    bool day_ = false, dayShown_ = false, crossed_ = false;
     Rect force_{}, unit_{}, diary_{}, slip_{};
     std::vector<Rect> taken_;                                   // by labels on the map
 };

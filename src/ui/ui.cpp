@@ -13,21 +13,23 @@ using namespace sim;
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
     warBegin(g);
+    readSettings(g);
+    if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
 }
 
 void Ui::reset(app::View& v, app::Game& g) {
     notes_.clear(), drafts_.clear(), g.selected.clear();
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = dayShown_ = crossed_ = false, scroll_ = 0;
-    wire_.clear(), idle_.clear();
+    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra", scroll_ = forceTop_ = 0;
+    wire_.clear(), idle_.clear(), battle_ = g.battles;
     if (!g.now()) return;
     words_.init(v.world, g);
     known_.assign(g.now()->companies.size(), 0);
-    lastTick_ = g.now()->tick, g.stopAt = scenario::kEnd;
+    lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
-    if (n > 0) g.lookAt(x / n, y / n, 14000);
+    if (n > 0 && begun_ && arrived_ != g.battles && !(g.front && g.war && g.war->hour <= 4)) g.lookAt(x / n, y / n, 14000);       // a new war begins above Poland, not at Mokra
 }
 
 // ---- What is under the pointer ----------------------------------------------------------------------------------
@@ -420,7 +422,9 @@ void Ui::watch(app::Game& g) {
         const Spot at = middle(n);
         auto has = [&](const char* w) { return e.text.find(w, n.name.size()) != std::string::npos; };
         const bool bad = has("back") || has("off"), good = has("takes");
-        note(e.tick, e.text, bad ? 2 : good ? 1 : 0, at);
+        std::string text = e.text;                              // "2. Tanks, 1st Panzer Division attacks"
+        if (n.hq >= 0) if (const std::string& h = b.headquarters[size_t(n.hq)].name; n.name.size() > h.size() + 1 && n.name.compare(n.name.size() - h.size(), h.size(), h) == 0) text.insert(n.name.size() - h.size() - 1, ",");
+        note(e.tick, text, bad ? 2 : good ? 1 : 0, at);
         if (has("attacks")) happens(g, AttackBegins, e.text, at);
         if (bad) happens(g, ThrownBack, e.text, at);
         if (good) happens(g, ObjectiveTaken, e.text, at);
@@ -446,14 +450,17 @@ void Ui::watch(app::Game& g) {
 }
 
 void Ui::update(app::View& v, app::Game& g) {
-    time_ = v.time;
+    time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     const bool was = aloft_;
     aloft_ = g.war && !g.atBattle(v.camera);
+    if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     warUpdate(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
+    if (!g.now() && fought_ && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
+    fought_ = g.now() != nullptr;
     if (!g.now()) return;
-    if (g.now()->tick < lastTick_) reset(v, g);
+    if (g.battles != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     std::erase_if(g.selected, [&](int i) { return g.now()->companies[size_t(i)].gone(); });
@@ -466,10 +473,10 @@ void Ui::update(app::View& v, app::Game& g) {
     int t;
     auto under = inside_ && !busy() && !hot(mx_, my_) && !gripAt(v, g, mx_, my_, t) ? unitsAt(v, g, mx_, my_) : std::vector<int>{};
     g.hovered = under.empty() ? -1 : under[0];
-    for (auto& c : g.now()->companies)
+    if (g.place == "Mokra") for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.minutes() >= scenario::kEnd) {
-        dayShown_ = true;
+        dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
         if (aloft_) wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
@@ -488,7 +495,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (std::hypot(mx_ - pressX_, my_ - pressY_) > 5 * v.scale) moved_ = true;
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
-        if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) drag(g, at);
+        if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
         if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
         return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
     }
@@ -499,7 +506,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
             if (auto f = h->wheel) f(e.wheel.y > 0 ? 1 : -1);
             return true;
         }
-        return leave_ || day_ || morning_ || end_;
+        return modal();
     // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
     case SDL_EVENT_KEY_UP: mod_ = e.key.mod; return false;
     case SDL_EVENT_KEY_DOWN: mod_ = e.key.mod; return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
@@ -516,7 +523,7 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
         if (auto f = h->click; f && button == SDL_BUTTON_LEFT) f();         // a copy: what it does may redraw the papers
         return true;
     }
-    if (leave_ || day_ || morning_ || end_) return true;
+    if (modal()) return true;
     if (aloft_) return warDown(x, y, button, v, g);
     if (!g.now()) return false;
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
@@ -599,11 +606,8 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
-    if (leave_) {
-        if (k == SDLK_RETURN) g.quit = true;
-        if (k == SDLK_ESCAPE) leave_ = false;
-        return k != SDLK_F11;
-    }
+    if (menu_) return menuKey(k, g);
+    if (decision_ >= 0 || attack_ > 0) { if (k == SDLK_ESCAPE) attack_ = 0; return k != SDLK_F11; }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -626,7 +630,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
         else if (int b = openBattalion(g); b >= 0 && drafts_.count(b)) drafts_.erase(b);
         else if (!g.selected.empty()) g.selected.clear();
-        else leave_ = true;
+        else menu_ = Menu;
         return true;
     // Keys that find nothing to do are left for the others.
     case SDLK_M: if (have) tool_ = Tool::Move; return have;
@@ -652,8 +656,13 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 
 void Ui::under(app::View& v, app::Game& g) {
     taken_.clear();
-    if (!g.now() || aloft_) return;
     Paint p(v);
+    if (aloft_) {
+        for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
+        drawWar(p, g);
+        return;
+    }
+    if (!g.now()) return;
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
     if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g);
     drawOrders(p, g);
@@ -663,6 +672,11 @@ void Ui::overlay(app::View& v, app::Game& g) {
     hots_.clear();
     scaleBar(p);
     layout(v, g);
+    if (!begun_) {                                              // the front page: only the map behind it
+        menuSheet(p, g);
+        if (g.trace) publish(v, g);
+        return;
+    }
     if (aloft_) {
         warOverlay(p, g);
         if (g.trace) publish(v, g);
@@ -681,8 +695,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
         tag(p, g);
-        if (day_) daySheet(p, g);
-        if (leave_) leaveSheet(p, g);
+        modals(p, g);
     }
     if (g.trace) publish(v, g);
 }
@@ -704,6 +717,14 @@ void Ui::publish(app::View& v, app::Game& g) {
     Paint p(v);
     if (aloft_) for (auto& k : g.war->ground->cities) if (k.people >= 100)
         if (Pixel q = p.at({g.war->ground->mapX(k.cell), g.war->ground->mapY(k.cell)}); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put("city:" + k.name, q.x, q.y);
+    if (aloft_) for (size_t i = 0; i < clashes_.size(); ++i) if (Pixel q = p.at(spot(g, clashes_[i].cell)); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put(say("fight:%zu", i + 1), q.x, q.y);
+    if (const int h = aloft_ ? openHq(g) : -1; h >= 0) {
+        const Directive d = directive(g, h);
+        auto grip = [&](const char* name, Spot s) { if (Pixel q = p.at(s); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put(name, q.x, q.y); };
+        if (d.objective >= 0) grip("grip:objective", spot(g, d.objective)), d.axis.empty() ? void() : grip("grip:via", spot(g, d.axis[0]));
+        if (d.line.size() > 1) grip("grip:line", spot(g, d.line.front()));
+        if (course_ >= 0) for (size_t i = 0; i < courseCopy_.arrows.size(); ++i) if (courseCopy_.arrows[i].to >= 0) grip(say("grip:arrow%zu", i + 1).c_str(), spot(g, courseCopy_.arrows[i].to));
+    }
     if (!g.now() || aloft_) return;
     auto free = [&](float x, float y) { return x > 0 && y > 0 && x < v.w && y < v.h && !hot(x, y); };
     for (size_t i = 0; i < g.now()->companies.size(); ++i) {

@@ -209,6 +209,8 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
     }
     // Where history had them on the first morning.
     static const std::pair<const char*, Group::Job> jobs[] = {{"line", Group::Line}, {"tanks", Group::Tanks}, {"guns", Group::Guns}, {"scouts", Group::Scouts}, {"anti_tank", Group::AntiTank}, {"engineers", Group::Engineers}};
+    const auto own = l.works.find(u.id);
+    const bool lined = own != l.works.end() && own->second.line.size() >= 4;       // the regiments that man it lie along it, see below
     for (auto& [job, is] : jobs) {
         std::vector<size_t> mine;
         for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == is) mine.push_back(i);
@@ -216,7 +218,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         if (!n) continue;
         // Battalions to a regiment: three on foot, two in a motorised or tank regiment; a regiment of cavalry is one group.
         const size_t to = is == Group::Tanks ? 2 : is != Group::Line || t.kind == Type::Cavalry ? 1 : n >= 9 ? 3 : n >= 4 ? 2 : 1;
-        for (int exact = 0; exact < 2; ++exact) for (auto& q : l.parts) if (q.unit == u.id && q.job == job && (q.battalion > 0) == (exact > 0)) {
+        for (int exact = 0; exact < 2; ++exact) for (auto& q : l.parts) if (q.unit == u.id && q.job == job && (q.battalion > 0) == (exact > 0) && !(lined && q.works)) {
             const size_t first = q.regiment ? size_t(q.regiment - 1) * to : 0;
             const Point face{q.faceX, q.faceY};
             if (r.stations.empty()) r.stations.resize(r.groups.size()), r.origin = q.cell;
@@ -265,15 +267,24 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         r.rings = std::move(some);
     }
     // A garrison lies along its line, a battalion beside the other, with the guns in the great works and behind.
-    if (auto it = l.works.find(u.id); it != l.works.end() && it->second.line.size() >= 4 && r.stations.empty()) {
-        const auto& w = it->second;
+    if (lined && r.stations.empty()) {
+        const auto& w = own->second;
+        // Its first regiment at the end where history had it.
+        const battlefield::Part *low = nullptr, *high = nullptr;
+        for (auto& q : l.parts) if (q.unit == u.id && q.works && q.job == "line") {
+            const auto rank = [](const battlefield::Part& v) { return std::pair(v.regiment, v.battalion); };
+            if (!low || rank(q) < rank(*low)) low = &q;
+            if (!high || rank(*high) < rank(q)) high = &q;
+        }
+        const auto apart = [](const battlefield::Part* q, const At& a) { return std::hypot(q->x - a.x, q->y - a.y); };
+        const bool turned = low && low != high && apart(low, w.line.back()) + apart(high, w.line.front()) < apart(low, w.line.front()) + apart(high, w.line.back());
         r.stations.resize(r.groups.size()), r.origin = w.cell, r.garrison = true;
         for (const Group::Job is : {Group::Line, Group::Guns, Group::AntiTank}) {
             std::vector<size_t> mine;
             for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == is) mine.push_back(i);
             for (size_t k = 0; k < mine.size(); ++k) {
                 const bool inside = is == Group::Guns && k < w.great.size();
-                const auto& a = inside ? w.great[k] : w.line[(2 * k + 1) * w.line.size() / (2 * mine.size())];
+                const auto& a = inside ? w.great[k] : w.line[(2 * (turned && is == Group::Line ? mine.size() - 1 - k : k) + 1) * w.line.size() / (2 * mine.size())];
                 const double back = inside ? 0 : is == Group::Guns ? 2600 : is == Group::AntiTank ? 600 : 0;
                 r.stations[mine[k]] = {{a.x - a.faceX * back, a.y - a.faceY * back}, {a.faceX, a.faceY}, is == Group::Line ? std::clamp(double(w.line.size()) * 500 / double(mine.size()), 900.0, 4000.0) : 1200, true};
             }
@@ -920,16 +931,24 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     hq.name = u.name, hq.side = aim.side, hq.battalions = mine, hq.mission = aim.attacks ? sim::Mission::Attack : sim::Mission::Hold;
     in(aim.attacks ? Point{aim.x + rx * shift, aim.y + ry * shift} : own, hq.goalX, hq.goalY);
     hq.start = b.tick + (aim.attacks ? 90 : 0), hq.end = b.tick + 24 * 60, hq.delay = std::clamp<int>(c.nations[u.nation].planHours * 5, 25, 90), hq.look = b.tick;
-    if (!aim.attacks) for (double deep : {2500.0, -200.0}) {
+    auto across = [&](double deep) {
         sim::Line line{};
         in({own.x + fx * deep - rx * width * 0.46 + rx * shift, own.y + fy * deep - ry * width * 0.46 + ry * shift}, line.x0, line.y0);
         in({own.x + fx * deep + rx * width * 0.46 + rx * shift, own.y + fy * deep + ry * width * 0.46 + ry * shift}, line.x1, line.y1);
-        hq.lines.push_back(line);
-    }
+        return line;
+    };
+    if (!aim.attacks) hq.lines = {across(2500), across(-200)};
     sh.hq = int(b.headquarters.size());
     for (int n : mine) b.battalions[size_t(n)].hq = sh.hq;
     b.headquarters.push_back(hq);
     b.changed(), b.garrison(true);
+    // A garrison in works has one line, the one they are in, and none behind it to fall back to: whoever is sent out of concrete into a field does not come back to it.
+    if (!aim.attacks && (t.kind == Type::Fortress || (r.garrison && r.origin == u.cell))) {
+        double sum = 0;
+        int n = 0;
+        for (auto& q : b.bunkers) if (q.holder >= 0 && std::find(sh.companies.begin(), sh.companies.end(), q.holder) != sh.companies.end()) sum += (scene.x + q.x - own.x) * fx + (scene.y + q.y - own.y) * fy, ++n;
+        if (n) b.headquarters[size_t(sh.hq)].lines = {across(sum / n)};
+    }
     std::vector<battlefield::Share> out;
     std::erase_if(extra, [](const battlefield::Share& x) { return x.companies.empty(); });
     for (auto& x : extra) x.hq = sh.hq;

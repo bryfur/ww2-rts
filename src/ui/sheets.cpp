@@ -92,9 +92,10 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     if (g.paused) p.t.line(cx - 6 * s, cy, cx + 8 * s, cy, 18 * s, 0, {kRed});
     else p.t.box(cx - 6 * s, cy - 8 * s, cx - 2 * s, cy + 8 * s, kInk), p.t.box(cx + 2 * s, cy - 8 * s, cx + 6 * s, cy + 8 * s, kInk);
     hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
-    p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);
+    if (!run_.on) p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);        // while the days go by the calendar below has it: quiet.cpp
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
-    p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
+    if (run_.on) p.type(x + 50 * s, 29 * s, "The days go by", 17, kInk);
+    else p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
     if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
     // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.
     using app::Pace;
@@ -122,10 +123,12 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     p.t.box(lx - 6 * s, ly - 1 * s, lx + 6 * s, ly + 8 * s, ink);
     p.t.line(lx - 4 * s, ly - 1 * s, lx - 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx - 4 * s, ly - 6 * s - up, lx + 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx + 4 * s, ly - 6 * s - up, lx + 4 * s, ly - (on ? 1 : 4) * s - up, 1.8f * s, ink);
     hots_.push_back({lock, [this, &g] { lock_(g); }, {}, "lock"});
+    daysTab(p, g);
 }
 // In words that need no sum: so many times as fast as life, or how long an hour or a day takes.
 std::string Ui::paceWords(double times) {
     if (times < 100) return say("%.0f\u00d7", times);
+    if (times > 86400 * 1.05) return say("%.0f days/s", times / 86400);
     const double t = (times < 700 ? 3600 : 86400) / times;
     return std::string(times < 700 ? "hour in " : "day in ") + (t >= 95 ? say("%.0f min", t / 60) : say("%.0f s", t));
 }
@@ -192,7 +195,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         const bool mine = f->mine;
         if (!ownFight(g, *f) && g.war && !f->ours.empty()) p.sign(foot.x0, foot.y1 - 6 * s, "Fought by the " + g.war->nations[g.war->units[size_t(f->ours[0])].nation].name, 13, kFaint);       // friends: one may look on
         else button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
-    } else button(p, foot, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
+    } else button(p, foot, "Give the battle back to its staff", 0, false, [this, &g] { g.handOver = lead_.handed = true; }, kInk, "handover");
     const float wide = (r.x1 - r.x0 - 14 * s) / kAcross;
     for (int at = forceTop_; at < int(rows.size()) && y + high(rows[size_t(at)]) <= bottom + 1; y += high(rows[size_t(at)]), ++at) {
         const Row& w = rows[size_t(at)];
@@ -484,6 +487,7 @@ void Ui::eventsPage(Paint& p, app::Game&) {
 }
 // Why the clock was held: a slip under it, for a while.
 void Ui::telegram(Paint& p, app::Game& g) {
+    if (daysSlip(p, g)) return;
     if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9) || (wireOpens_ == Nothing && int(g.minutes()) > wireTick_ + (aloft_ ? 600 : 15))) return;
     const float s = p.s, room = p.v.w - 2 * (army_.x1 + 60 * s) - 44 * s;           // between the papers at the sides
     std::vector<std::string> head = p.wrap(wire_, 14, std::max(260 * s, room)), under;

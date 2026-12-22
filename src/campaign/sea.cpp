@@ -27,6 +27,17 @@ struct View : navy::Shore {
         const int p = square(a), q = square(b);
         return p >= 0 && q >= 0 && isle[size_t(p)] && isle[size_t(p)] == isle[size_t(q)];
     }
+    Coast coast(uint8_t nation, navy::Point p, bool there) const override {
+        const int cell = square(p);
+        if (cell < 0) return Closed;
+        const uint8_t holds = c.owner[size_t(cell)];
+        if (c.passes(nation, holds)) return Free;
+        if (!c.enemies(nation, holds)) return Closed;
+        if (there) { for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? cell : c.ground->step(cell, d); q >= 0) for (int j : c.at(q)) if (c.enemies(nation, c.units[size_t(j)].nation)) return Held; }
+        // From afar only what has been reported in the last days, or stood there in peace.
+        else if (const auto& files = c.known[nation]; !files.empty()) for (size_t j = 0; j < files.size() && j < c.units.size(); ++j) if (const Report& r = files[j]; r.cell >= 0 && c.enemies(nation, c.units[j].nation) && !c.units[j].gone_() && ((r.flags & Report::Peace) || c.hour - r.hour <= 72) && c.ground->apart(r.cell, cell) <= 1) return Held;
+        return Free;
+    }
     void bombers(std::vector<navy::Planes>& out) const override {
         for (size_t i = 0; i < c.wings.size(); ++i) if (const Wing& w = c.wings[i]; (w.role == Role::Dive || w.role == Role::Bomber) && foes[w.nation] && w.ready >= 8 && w.cell >= 0)
             out.push_back({int32_t(i), w.nation, {int32_t(c.ground->mapX(w.cell)), int32_t(c.ground->mapY(w.cell))}, w.role == Role::Bomber ? w.reach * 2 : w.reach, int16_t(w.ready / 2), w.quality, w.role == Role::Dive, false});
@@ -172,9 +183,7 @@ bool Campaign::lift(int i, int cell, navy::Lift& l, std::string& no) const {
     l.nation = u.nation, l.cargo = i, l.name = u.name, l.men = u.men, l.tanks = u.tanks, l.from = {int32_t(ground->mapX(u.cell)), int32_t(ground->mapY(u.cell))}, l.to = {int32_t(ground->mapX(cell)), int32_t(ground->mapY(cell))};
     if (passes(u.nation, there)) return true;
     if (!enemies(u.nation, there)) return say("that is neutral ground");
-    // An enemy's shore: only where nobody stands on it or beside it. For a held one there is no rule yet.
-    l.shore = true;
-    for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? cell : ground->step(cell, d); q >= 0) for (int j : at(q)) if (enemies(u.nation, units[size_t(j)].nation)) return say("the shore is held");
+    l.shore = true;                                             // whether somebody holds it he asks when the navies are asked: by what is known of it
     return true;
 }
 namespace {
@@ -183,13 +192,20 @@ int toQuay(const Ground& g, int from, navy::Point quay) {       // hours to the 
     return km < 24 ? 0 : km < 60 ? int(km / 2.5) : 36 + int(km * 1.3 / 25);
 }
 }  // namespace
-navy::Navy::Passage_ Campaign::considerVoyage(int i, int cell) const {
+navy::Navy::Passage_ Campaign::askVoyage(int i, int cell, navy::Shore& v, const navy::Navy::Passage_* like) const {
     navy::Navy::Passage_ r;
     navy::Lift l;
-    if (!sea) return r.no = "there are no ships", r;
     if (!lift(i, cell, l, r.no)) return r;
-    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { r = sea.considerVoyage(l, v); });
+    // Not where an enemy is known to stand; for a held shore there is no rule yet. Whoever stands there unseen is met there.
+    if (l.shore && v.coast(l.nation, l.to, false) == navy::Shore::Held) return r.no = "the shore is held", r;
+    r = sea.considerVoyage(l, v, like);
     if (r.ok) { const int more = toQuay(*ground, units[size_t(i)].cell, sea.book->ports[size_t(r.from)].at); r.sails += more, r.lands += more; }
+    return r;
+}
+navy::Navy::Passage_ Campaign::considerVoyage(int i, int cell) const {
+    navy::Navy::Passage_ r;
+    if (!sea) return r.no = "there are no ships", r;
+    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { r = askVoyage(i, cell, v, nullptr); });
     return r;
 }
 navy::Navy::Passage_ Campaign::orderVoyage(int i, int cell) {
@@ -201,21 +217,98 @@ navy::Navy::Passage_ Campaign::orderVoyage(int i, int cell) {
     navy::Navy::Passage_ done;
     ashore([&](navy::Shore& v) { done = sea.orderVoyage(l, v); });
     if (!done.ok) return done;
+    std::erase_if(voyageTo_, [&](auto& p) { return p.first == i; }), std::erase_if(waits_, [&](auto& p) { return p.first == i; });
     voyageTo_.push_back({i, cell});
+    if (std::find(crossed_.begin(), crossed_.end(), i) == crossed_.end()) crossed_.push_back(i);
     return r;
 }
-bool Campaign::stopVoyage(int i) {
-    const bool over = sea.stopVoyage(i);
-    if (over && (i < 0 || size_t(i) >= units.size() || units[size_t(i)].state != State::OnShip)) std::erase_if(voyageTo_, [&](auto& p) { return p.first == i; });
-    return over;
+namespace {
+const char* const kNoShips = "the ships are on other voyages";      // as src/navy/troops.cpp says it: the one reason that passes
+}
+Campaign::Convoyage Campaign::considerVoyages(const std::vector<int>& list, int cell) const {
+    Convoyage all;
+    if (!sea) return all.no = "there are no ships", all.refused = int(list.size()), all;
+    double lost = 0, dead = 0, men = 0;
+    navy::Navy::Passage_ last;
+    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) {
+    int tons = 0, round = 0;
+    for (int i : list) if (i >= 0 && size_t(i) < units.size()) {
+        const navy::Navy::Passage_ r = askVoyage(i, cell, v, last.way.empty() ? nullptr : &last);
+        if (r.ok) last = r;
+        const bool later = !r.ok && r.no == kNoShips;
+        if (!r.ok && !later) { ++all.refused, all.no = r.no; continue; }
+        const uint8_t n = units[size_t(i)].nation;
+        int used = 0;
+        for (auto& o : sea.voyages) if (o.what.nation == n) used += o.ships * 3500;
+        if (later || used + tons + r.tons > sea.book->lift[n]) {
+            // The next round begins when the first ships are home: there and back again, once more for each round.
+            if (!all.go && !all.wait) round = 1;
+            if (tons + r.tons > sea.book->lift[n] || !round) ++round, tons = 0;
+            ++all.wait;
+        } else ++all.go;
+        tons += r.tons, all.ships += r.ships;
+        const int lands = r.lands + round * (2 * std::max(24, r.lands - 36));
+        all.first = all.first ? std::min(all.first, lands) : lands, all.last = std::max(all.last, lands);
+        lost += double(r.risk) * r.ships, dead += double(r.men) * units[size_t(i)].men, men += units[size_t(i)].men;
+        all.from = r.from, all.to = r.to;
+    }
+    });
+    if (all.ships) all.risk = int(std::lround(lost / all.ships));
+    if (men > 0) all.men = int(std::lround(dead / men));
+    return all;
+}
+Campaign::Convoyage Campaign::orderVoyages(const std::vector<int>& list, int cell) {
+    Convoyage all = considerVoyages(list, cell);
+    all.go = all.wait = 0;
+    for (int i : list) if (i >= 0 && size_t(i) < units.size()) {
+        const navy::Navy::Passage_ r = orderVoyage(i, cell);
+        if (r.ok) { ++all.go; continue; }
+        if (r.no != kNoShips) continue;
+        std::erase_if(waits_, [&](auto& p) { return p.first == i; }), waits_.push_back({i, cell}), ++all.wait;
+    }
+    return all;
+}
+navy::Navy::Halt Campaign::stopVoyage(int i) {
+    const bool waited = std::erase_if(waits_, [&](auto& p) { return p.first == i; }) > 0;
+    navy::Navy::Halt h = sea.stopVoyage(i);
+    if (h == navy::Navy::Halt::Ended && (i < 0 || size_t(i) >= units.size() || units[size_t(i)].state != State::OnShip)) std::erase_if(voyageTo_, [&](auto& p) { return p.first == i; });
+    return h == navy::Navy::Halt::None && waited ? navy::Navy::Halt::Ended : h;
+}
+// The nearest square to a quay that can be walked to from there through friends' land and has room for one more. -1: none, or the quay itself is not theirs.
+int Campaign::offQuay(int quay, uint8_t nation) const {
+    if (quay < 0 || !ground->land[size_t(quay)] || !passes(nation, owner[size_t(quay)])) return -1;
+    std::vector<int> queue{quay};
+    for (size_t k = 0; k < queue.size() && k < 400; ++k) {
+        if (at(queue[k]).size() < 3 && std::none_of(at(queue[k]).begin(), at(queue[k]).end(), [&](int j) { return enemies(nation, units[size_t(j)].nation); })) return queue[k];
+        for (int d = 0; d < 8; ++d) if (const int q = ground->step(queue[k], d); q >= 0 && ground->land[size_t(q)] && passes(nation, owner[size_t(q)]) && std::find(queue.begin(), queue.end(), q) == queue.end()) queue.push_back(q);
+    }
+    return quay;
+}
+// The end of a division whose ships are gone, or that finds the enemy on the beach. What stands behind it, corps troops and services, never went on board. Whoever was picked up comes home, to other divisions or to his village.
+void Campaign::lostAtSea(int i, int dead, int taken) {
+    Unit& u = units[size_t(i)];
+    Nation& n = nations[u.nation];
+    dead = std::min(dead, u.men), taken = std::min(taken, u.men - dead);
+    const int saved = u.men - dead - taken, on = rally(u, saved);
+    n.dead += dead, n.prisoners += taken, n.scattered += saved - on, n.tanksLost += u.tanks + u.broken;
+    say(Event::Lost, u.nation, -1, types[size_t(u.type)].men >= 9000 ? 2 : 1, u.name + " no longer exists: " + std::to_string(dead) + " men drowned or killed, " + std::to_string(taken) + " taken, " + std::to_string(saved) + " picked up").unit = i;
+    u.toll += u.lost + u.men;
+    u.lost = u.men, u.men = 0, u.tanks = u.broken = u.guns = 0, u.endCell = u.cell, u.endHour = hour;
+    put(i, -1), u.state = State::Destroyed, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;
 }
 void Campaign::shipping() {
     if (!sea) return;
+    // Who waits for ships asks for them twice a day.
+    if (hour % 12 == 5) for (auto& [i, cell] : std::vector<std::pair<int32_t, int32_t>>(waits_)) {
+        const navy::Navy::Passage_ r = units[size_t(i)].gone_() ? navy::Navy::Passage_{} : orderVoyage(i, cell);
+        if (r.ok || (r.no != kNoShips && r.no != "it is on a train" && r.no != "it is in a battle")) std::erase_if(waits_, [&](auto& p) { return p.first == i; });
+        if (!r.ok && r.no != kNoShips && units[size_t(i)].nation == player && !units[size_t(i)].gone_()) if (waitsFor(i) < 0) say(Event::Sea, player, units[size_t(i)].cell, 1, units[size_t(i)].name + " stays: " + r.no, true);
+    }
     // To the harbour.
     for (auto& v : std::vector<navy::Voyage>(sea.voyages)) if (v.leg == navy::Voyage::Gathering) {
         const int i = v.what.cargo;
         Unit& u = units[size_t(i)];
-        if (u.gone_()) { stopVoyage(i); continue; }
+        if (u.gone_() || u.state == State::Mobilising) { stopVoyage(i); continue; }
         if (u.train != Rail::None || u.state == State::Away || u.assault >= 0) continue;
         const navy::Point quay = sea.book->ports[size_t(v.from)].at;
         const int c = ground->cellAt(quay.x, quay.y), port = c >= 0 && ground->land[size_t(c)] ? c : c >= 0 && !coast_.empty() ? coast_[size_t(c)] : -1;
@@ -223,6 +316,8 @@ void Campaign::shipping() {
         if (ground->apart(u.cell, port) <= 3) { put(i, -1), u.state = State::OnShip, u.next = -1, u.path.clear(), u.target = u.cell = port, u.mission = Mission::Reserve, sea.aboard(i); continue; }
         if (hour % 6 == 0 && (ground->apart(u.cell, port) <= 7 || !entrain(i, port)) && u.target != port) send(u, Mission::Withdraw, port, 0);
     }
+    // Whose voyage the navy has given up is not bound for anywhere any more.
+    std::erase_if(voyageTo_, [&](auto& p) { return !sea.voyage(p.first) && units[size_t(p.first)].state != State::OnShip; });
     // Ashore.
     for (auto& l : sea.landed) {
         const int i = l.cargo;
@@ -232,15 +327,19 @@ void Campaign::shipping() {
         for (auto& p : voyageTo_) if (p.first == i) cell = p.second;
         std::erase_if(voyageTo_, [&](auto& p) { return p.first == i; });
         if (u.state != State::OnShip) continue;
-        const int men = std::min(l.lostMen, u.men), tanks = std::min<int>(l.lostTanks, u.tanks);
-        u.men -= men, u.lost += men, u.tanks = int16_t(u.tanks - tanks), nations[u.nation].dead += men, nations[u.nation].tanksLost += tanks;
-        const int c = ground->cellAt(l.at.x, l.at.y), shore = c >= 0 && ground->land[size_t(c)] ? c : c >= 0 && !coast_.empty() ? coast_[size_t(c)] : -1;
-        if (l.all || shore < 0 || u.men < u.start / 20) { u.state = State::Destroyed; continue; }
-        u.state = State::Ready, u.train = Rail::None, u.dug = 0, u.next = -1, u.path.clear();
+        const int dead = std::min(l.lostMen, u.men), taken = std::min(l.taken, u.men - dead), tanks = std::min<int>(l.lostTanks, u.tanks), men = dead + taken;
+        const int c = ground->cellAt(l.at.x, l.at.y), quay = c >= 0 && ground->land[size_t(c)] ? c : c >= 0 && !coast_.empty() ? coast_[size_t(c)] : -1;
+        // On a beach on that square or, if somebody has come there in this very hour, on one beside it that is free; else nowhere.
+        int spot = l.shore ? -1 : offQuay(quay, u.nation);
+        if (l.shore) for (int d = -1; d < 8 && spot < 0; ++d) if (const int q = d < 0 ? quay : quay < 0 ? -1 : ground->step(quay, d); q >= 0 && ground->land[size_t(q)] && (passes(u.nation, owner[size_t(q)]) || enemies(u.nation, owner[size_t(q)])) && std::none_of(at(q).begin(), at(q).end(), [&](int j) { return enemies(u.nation, units[size_t(j)].nation); }) && at(q).size() < 3) spot = q;
+        if (l.all || u.men - men < u.start / 20) { lostAtSea(i, dead, taken); continue; }
+        if (spot < 0) { lostAtSea(i, dead, u.men - dead); continue; }     // into the enemy's hands with all they have
+        u.men -= men, u.lost += men, u.tanks = int16_t(u.tanks - tanks), nations[u.nation].dead += dead, nations[u.nation].prisoners += taken, nations[u.nation].tanksLost += tanks;
+        u.state = State::Ready, u.train = Rail::None, u.dug = 0, u.next = -1, u.path.clear(), u.cut = 0;
         u.cohesion = int16_t(std::max(200, u.cohesion - 60 - 700 * men / std::max(1, u.men + men)));
-        if (l.shore) { put(i, shore), u.mission = Mission::Hold, u.target = shore; continue; }       // the square is his by the rule for whoever stands there alone
-        const int spot = room(shore, u.nation);
-        put(i, spot >= 0 ? spot : shore), u.mission = Mission::Reserve, u.target = u.cell;
+        put(i, spot), u.target = spot;
+        if (l.shore) { u.mission = Mission::Hold; continue; }   // the square is his by the rule for whoever stands there alone
+        u.mission = Mission::Reserve;
         if (!l.home && cell >= 0 && ground->apart(u.cell, cell) > 3 && !entrain(i, cell)) send(u, Mission::Withdraw, cell, 0);
     }
     sea.landed.clear();

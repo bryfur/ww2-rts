@@ -230,7 +230,7 @@ void Navy::think(const Shore& s, int k) {
         // Submarines before his own coast, and mines.
         if (q.kind == Kind::Escort || q.kind == Kind::Minesweeper || q.kind == Kind::TorpedoBoat || q.kind == Kind::Destroyer) {
             for (size_t o = 0; o < files.size(); ++o) if (const Sight& f = files[o]; f.hour >= 0 && f.kind == uint8_t(Kind::Submarine) && s.enemies(me, squadrons[o].nation) && hour - f.hour < 24 && !(f.flags & Sight::Port)) if (const double d = apart(here, f.at) / 1852; d < 150) idea(Order::Hunt, f.at, 15000, Why::Enemy, 52 - d * (major(q.kind) ? 0.12 : 0.35) - (hour - f.hour) * 0.6 - danger(f.at));
-            if (q.kind == Kind::Minesweeper) for (auto& m : mines) if (m.left > 0 && (m.known >> me & 1) && s.enemies(me, m.nation)) if (const double d = apart(here, m.a) / 1852; d < 200) idea(Order::Sweep, {(m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2}, 8000, Why::Mines, 58 - d * 0.08);
+            if (q.kind == Kind::Minesweeper) for (auto& m : mines) if (m.left > 0 && (m.known >> me & 1) && s.enemies(me, m.nation) && (!m.magnetic || sweepable())) if (const double d = apart(here, m.a) / 1852; d < 200) idea(Order::Sweep, {(m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2}, 8000, Why::Mines, 58 - d * 0.08);
         }
         if (q.kind == Kind::Submarine && q.sea() && q.task.order != Order::Stay) {       // stays out while it can
             // Where nothing comes by a captain does not stay for ever: he goes and looks for the way they take.

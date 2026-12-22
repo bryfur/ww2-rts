@@ -799,11 +799,12 @@ int Navy::away(const Squadron& q, int to) const {
     // Under way: back to where it came from and on from there, or on to where it is bound for and on from there.
     const bool out = q.task.order != Order::Move;               // it left the map for its station; else it goes from there to its task's port
     const Port& p = book->ports[size_t(to)];
-    const int whole = out ? book->ports[size_t(q.station)].miles : beyond(q.station, q.task.port), left = std::clamp((q.back - hour) * std::max(8, knots(q, false)), 0, whole), made = whole - left;
+    const int whole = out ? book->ports[size_t(q.station)].miles : beyond(q.station, q.task.port), left = std::max(0, (q.back - hour) * std::max(8, knots(q, false)));
     const int edge = p.station ? p.miles : 0;
     auto from = [&](int port) { return port == to ? 0 : beyond(port, to); };
-    if (out) return std::min(made + edge, left + from(q.station));
-    return std::min(made + from(q.station), left + (book->ports[size_t(q.task.port)].station ? from(q.task.port) : edge));
+    const int on = left + (out ? from(q.station) : book->ports[size_t(q.task.port)].station ? from(q.task.port) : edge);
+    if (left > whole) return on;                                // its course was changed before: how far it is from where it once set out nobody has kept
+    return std::min(whole - left + (out ? edge : from(q.station)), on);
 }
 Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
     Reply r;
@@ -812,6 +813,7 @@ Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
     if (q.station >= 0) {                                       // beyond the map: it can be called home, or to another station
         if (t.order != Order::Move || t.port < 0) return r.no = "it is beyond our waters and can only be called away", r;
         if (t.port == q.station && (q.back < 0 || q.task.order != Order::Move)) return r.no = q.back < 0 ? "it is there" : "it is on its way there", r;
+        if (q.back >= 0 && q.task.order == Order::Move && t.port == q.task.port) return r.no = "it is on its way there", r;
         if (!friendly(s, q.nation, t.port)) return r.no = "that port is not open to us", r;
         const Port& p = book->ports[size_t(t.port)];
         r.ok = true, r.arrives = 1, r.hours = int((away(q, t.port) + (p.station ? 0 : apart(book->ports[size_t(q.station)].at, p.at) / kMile * 1.2)) / std::max(8, knots(q, false)));

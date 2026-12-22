@@ -269,6 +269,7 @@ bool Theatre::run(Game& g, int to) {
     if (eve_) if (auto b = g.laid()) while (b->seconds() < to) { *g.laid(true) = *b; if (!b->beat && to - b->seconds() >= 60) b->step(); else b->pulse(); }
     fights_->reach(to, hands_);
     hours(g, to / 3600);                                        // a full hour at once, though the next minute may have to wait for the fields
+    if (g.front && g.pace.run > 0 && !fights_->busy()) chancellery(g);         // days between two pictures: what his government asks lies there in its hour
     lay(g);
     return true;
 }

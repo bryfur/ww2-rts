@@ -17,6 +17,7 @@ void Ui::init(app::View& v, app::Game& g) {
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
+    g.onRun.push_back([this, &g] { everyHour(g); });
 }
 
 bool Ui::own(const app::Game& g, int i) {
@@ -678,6 +679,7 @@ void Ui::update(app::View& v, app::Game& g) {
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
 bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     view_ = &v;
+    if (stayHand(g, e)) return true;
     SDL_Window* w = SDL_GetWindowFromEvent(&e);
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
     switch (e.type) {
@@ -814,6 +816,8 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
     if (end_) return k != SDLK_F11;                             // nothing goes on under the account: a war that began there would change it
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
+    if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
+    if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
     if (k == SDLK_F8 && g.war && !modal() && begun_) { tonight_ = true, sound::play(sound::Cue::Paper); return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -894,7 +898,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     if (aloft_) {
-        warOverlay(p, g), lessonSlip(p, g), leaving(p);
+        warOverlay(p, g), lessonSlip(p, g), leadSlip(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
@@ -912,7 +916,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        lessonSlip(p, g), tag(p, g);
+        lessonSlip(p, g), leadSlip(p, g), tag(p, g);
         modals(p, g);
     }
     leaving(p);

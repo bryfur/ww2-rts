@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is broken and cannot attack before it has rested", "it has not the supplies to attack"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -46,6 +46,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     if (player && !friends(player, u.nation)) return no(Answer::Foreign);
     if (u.state == State::Away) return no(Answer::InBattle);
     if (u.train != Rail::None && u.train != Rail::Marching) return no(Answer::OnTrain);
+    if (u.state == State::OnShip) return no(Answer::OnShip);
     if (u.state == State::Mobilising) return no(Answer::Mobilising);
     if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     if (types[size_t(u.type)].kind == Type::Fortress && cell != u.cell) return no(Answer::Fortress);

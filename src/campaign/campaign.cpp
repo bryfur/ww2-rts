@@ -279,9 +279,9 @@ void Campaign::hold() {
         }
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
-        if (nations[who].warSince < 0) continue;
+        if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
         const bool back = friends(who, law[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
-        if (!(offensive >> who & 1) && n < 6 && !back) continue;          // the defender does not send police into the enemy's rear
+        if (!(offensive >> who & 1) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
         bool army = n >= 5 || nations[o].fallen || back;
         for (int y = -6; y <= 6 && !army; ++y) for (int x = -6; x <= 6 && !army; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
@@ -331,12 +331,12 @@ void Campaign::rest() {
         }
         const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
         // With its last enemy gone an army lives as in peace.
-        const bool at_war = war(u.nation) && !quiet_[u.nation], moving = (u.next >= 0 && (must || !night())) || u.state == State::OnTrain, fighting = u.lost > 0;
+        const bool at_war = war(u.nation) && !quiet_[u.nation], moving = (u.next >= 0 && (must || !night())) || u.state == State::OnTrain, carried = u.state == State::OnTrain || u.state == State::OnShip, fighting = u.lost > 0;
         const Type& t = types[size_t(u.type)];
         const bool touched = at_war && hostileNear(u.cell, u.nation) > 0 && u.inField();
         if (at_war && u.state != State::Mobilising) {
             // What the columns carry lasts a week of bread and oats, three days of fighting, 300 km for lorries. Invented.
-            u.supply = int16_t(std::max(0, u.supply - (u.state == State::OnTrain ? 3 : moving && !t.motorised ? 15 : 6)));
+            u.supply = int16_t(std::max(0, u.supply - (carried ? 3 : moving && !t.motorised ? 15 : 6)));
             if (moving && u.inField()) u.fuel = int16_t(std::max(0, u.fuel - (t.motorised ? 22 : 10)));
             if (fighting) u.ammo = int16_t(std::max(0, u.ammo - 15));
         }

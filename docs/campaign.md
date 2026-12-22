@@ -110,8 +110,9 @@ against the Volhynian brigade at Mokra a hundred times with this area's rules an
 change so that those marks move, change `hurtD`, `hurtA` and `hit` in `combat.cpp` to follow.
 
 The company battle has since become bloodier: about 700 Polish and 800 German men and 100 tanks at Mokra, near the top of the marks,
-where the theatre gives 380, 250 and 40, near the bottom. In twelve hours of four clashes between 1 and 3 September (`--sectors 4`)
-attackers lost several times as many men in the battles as by the theatre's rules, defenders about as many. A player who fights his
+where the theatre gives 380, 250 and 40, near the bottom. In twelve hours of six clashes in the first days (`--sectors 6`)
+attackers lost fourteen times as many men in the battles as by the theatre's rules (7,800 against 560), defenders almost twice as many, and the defence gave way in all six, by
+the theatre's rules in four. A player who fights his
 sectors himself pays more for them than a staff would. The two need one more fit, when the battle's rules stand still.
 
 ## Sectors

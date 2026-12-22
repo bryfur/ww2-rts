@@ -169,22 +169,22 @@ int main(int, char** argv) {
         while (b.since() < 40 * 24) b.step();
         check(b.enemies(fr, de) && (b.enemies(su, pl) || b.nations[pl].fallen) && b.hash() != a.hash(), "with the leaning at 0 the same powers come in: day of the Soviet entry", b.pactHour < 0 ? -1 : (b.pactHour - b.midnight()) / 24 + 1);
     }
-    {   // France played: its own books beside Germany's, which go on by themselves. Its divisions are the ones the books man and arm.
+    for (const char* who : {"France", "United Kingdom"}) {   // played: its own books beside Germany's, which go on by themselves. Its divisions are the ones the books man and arm.
         auto land = readGround(world, error);
         Campaign f;
-        if (!land || !readStart(findFiles(argv[0]), world, land, f, error, notes, "", "France")) return printf("FAIL  %s\n", error.c_str()), 1;
-        const Country* own = f.books(fr);
-        check(own && f.home.nation == de && f.books(de) == &f.home && !f.books(gb) && start.lands.empty(), "France keeps books when it is played, Germany always, Britain not yet", double(f.lands.size()));
+        if (!land || !readStart(findFiles(argv[0]), world, land, f, error, notes, "", who)) return printf("FAIL  %s\n", error.c_str()), 1;
+        const uint8_t me = id(who), other = me == fr ? gb : fr;
+        const Country* own = f.books(me);
+        check(own && f.home.nation == de && f.books(de) == &f.home && !f.books(other) && start.lands.empty(), (std::string(who) + " keeps books when it is played, Germany always, the other ally not").c_str(), double(f.lands.size()));
         if (own) {
             int linked = 0, all = 0;
-            for (auto& u : f.units) if (u.nation == fr && !u.gone_()) ++all, linked += u.formation >= 0;
-            check(linked == all && all > 80, "every French division is one of the books'", linked);
+            for (auto& u : f.units) if (u.nation == me && !u.gone_()) ++all, linked += u.formation >= 0;
+            check(linked == all && all > (me == fr ? 80 : 20), "every division of it is one of the books'", linked);
             const int64_t before = own->economy.shells(nation::LightGun);
             const int first = own->economy.now().divisions;
-            Unit& u = *std::find_if(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == fr && x.men > 12000; });
+            Unit& u = *std::find_if(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == me && x.men > 8000; });
             u.men -= 3000, u.toll += 3000, u.guns = int16_t(u.guns - 10);
             const int hurt = int(&u - f.units.data()), men = u.men;
-            f.declare(fr, de);                                  // what he signs; nobody else declares his war
             const Campaign saved = f;
             while (f.since() < 45 * 24) f.step();
             check(f.units[size_t(hurt)].men > men + 1000, "a division that lost men gets them out of the depots", f.units[size_t(hurt)].men - men);

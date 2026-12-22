@@ -27,36 +27,9 @@ std::string office(const app::Game& g, const char* key, const char* other) {
     return s.empty() ? other : s;
 }
 
-// A source as a reader wants it: who and what. How we came by it, which chapters and what is disputed stands in the file and on the page of sources.
-static std::string brief(std::string s) {
-    size_t end = s.size();
-    for (const char* stop : {"; ", " (", ". "}) if (const size_t at = s.find(stop, 24); at != std::string::npos) end = std::min(end, at);
-    s.resize(end);
-    if (s.size() > 96) { s.resize(s.find_last_of(' ', 92)); while (!s.empty() && (s.back() == ',' || s.back() == ':')) s.pop_back(); s += " ..."; }
-    return s;
-}
-// "HERBERT p. 194; YAHAD" with the titles of a country's own sources.tsv, and of data/nation's, in the places of the keys.
 static std::string titles(const std::string& keys, const std::string& id) {
-    static std::map<std::string, std::map<std::string, std::string>> books;
-    auto book = [](const std::string& file) -> const std::map<std::string, std::string>& {
-        auto [it, fresh] = books.try_emplace(file);
-        if (fresh) {
-            std::ifstream in(file);
-            for (std::string line; std::getline(in, line);) if (!line.empty() && line[0] != '#') if (const size_t a = line.find('\t'); a != std::string::npos) it->second[line.substr(0, a)] = line.substr(a + 1, line.find('\t', a + 1) - a - 1);
-        }
-        return it->second;
-    };
-    const auto &own = book(countries() + "/" + id + "/sources.tsv"), &all = book(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/sources.tsv");
-    std::string out, one;
-    for (std::istringstream in(keys); std::getline(in, one, ';');) {
-        one.erase(0, one.find_first_not_of(' '));
-        const size_t end = std::min(one.find(' '), one.size());
-        const std::string key = one.substr(0, end);
-        if (key.empty() || key == "ours" || key == "memory") continue;          // whoever reads has nothing of that
-        const auto mine = own.find(key), it = mine != own.end() ? mine : all.find(key);
-        out += (out.empty() ? "" : "; ") + (mine == own.end() && it == all.end() ? one : (mine != own.end() ? brief(it->second) : it->second) + one.substr(end));
-    }
-    return out;
+    static const std::string all = nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2");
+    return nation::titles(keys, countries() + "/" + id, all);
 }
 // The rows of one of a country's files whose first column is this, split at the tabs.
 static std::vector<std::vector<std::string>> rows(const std::string& file, const std::string& first) {

@@ -346,16 +346,20 @@ float World::share(int from, int to) const {
     return day_ >= to ? 1 : day_ < from ? 0 : float(day_ - from + 1) / float(std::max(1, to - from));
 }
 
+uint8_t World::quarter(int day) const {
+    if (day == kShown) return quarter_;
+    const calendar::Date d = calendar::dateOf(std::clamp(day, -3000, 5000));
+    const int last = (1939 - 1933) * 4 + 3, q = std::clamp((d.year - 1933) * 4 + (d.month - 1) / 3 + 1, 0, last);      // later ones are not on the map
+    return q == last ? uint8_t(255) : uint8_t(q);
+}
+
 void World::setDay(int day) {
     if (day == day_) return;
     std::vector<int> before;
     for (auto& f : forts) before.push_back(int(built(f) * 12));
-    const int quarter = quarter_;
-    const calendar::Date d = calendar::dateOf(std::clamp(day, -3000, 5000));
-    const int last = (1939 - 1933) * 4 + 3;                     // later ones are not on the map
-    const int now = std::clamp((d.year - 1933) * 4 + (d.month - 1) / 3 + 1, 0, last);
-    day_ = day, quarter_ = uint8_t(now == last ? 255 : now);
-    bool other = quarter_ != quarter;                           // bridges are made anew
+    const uint8_t was = quarter_;
+    day_ = day, quarter_ = quarter(day);
+    bool other = quarter_ != was;                               // bridges are made anew
     for (auto& w : works) if (const bool was = w.built > 0; was != (w.from <= day)) for (auto& y : plainYards(w)) renew(w.x + y.x - 2100, w.y + y.y - 2100, w.x + y.x + 2100, w.y + y.y + 2100);        // begun
     for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
     if (other) ++bridgeChanges_;
@@ -479,9 +483,10 @@ bool touches(const Line& l, double x0, double y0, double x1, double y1) {
     return false;
 }
 }  // namespace
-std::vector<Line> World::roads(double x0, double y0, double x1, double y1, RoadClass least) const {
+std::vector<Line> World::roads(double x0, double y0, double x1, double y1, RoadClass least, int day) const {
+    const uint8_t open = quarter(day);
     std::vector<Line> out;
-    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Road && l.cls <= uint8_t(least) && stands(l.opened) && touches(l, x0, y0, x1, y1)) out.push_back(l); });
+    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Road && l.cls <= uint8_t(least) && l.opened <= open && touches(l, x0, y0, x1, y1)) out.push_back(l); });
     return out;
 }
 std::vector<Line> World::rivers(double x0, double y0, double x1, double y1, float narrowest) const {

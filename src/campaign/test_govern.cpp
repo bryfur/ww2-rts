@@ -81,6 +81,8 @@ int main(int, char** argv) {
         check(g.load(bytes), "and out of a file", 1);
         for (int h = 0; h < 72; ++h) g.step();
         check(g.hash() == f.hash() && !f.enemies(fr, de), "it stays so", 1);
+        b.declare(de, id("Belgium"));                          // arms are laid down before an enemy
+        for (int h = 0; h < 6; ++h) b.step();
         b.stops(id("Belgium"), false, false, "Belgium lays down its arms");
         for (int h = 0; h < 2; ++h) b.step();
         left = 0;

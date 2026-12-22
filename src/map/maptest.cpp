@@ -155,6 +155,12 @@ int main(int argc, char** argv) {
             for (auto& q : want) { const double l = length(q); check(l > q.least && l < q.most, q.n, l); }
             w.setDay(calendar::dayOf(1939, 3, 1));
             check(length(want[0]) == 0 && length(want[1]) > 0, "    not yet at Swidry in March 1939", length(want[0]));
+            double u, v;
+            project(want[0].lon, want[0].lat, u, v);
+            const auto on = [&](int day) { return w.bridges(u - 250, v - 250, u + 250, v + 250, 50, day).size() * 1000 + w.roads(u - 4000, v - 4000, u + 4000, v + 4000, RoadClass::Track, day).size(); };
+            const size_t early = on(calendar::dayOf(1939, 3, 1)), late = on(calendar::dayOf(1939, 9, 1));
+            w.setDay(calendar::dayOf(1936, 1, 1));
+            check(early != late && on(calendar::dayOf(1939, 3, 1)) == early && on(calendar::dayOf(1939, 9, 1)) == late, "    whoever names the day gets the roads of that day, whatever the map shows", double(late) - double(early));
             w.setDay(calendar::dayOf(1939, 9, 1));
         }
         project(20.9905, 52.2465, x, y);

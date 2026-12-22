@@ -85,3 +85,24 @@ wreck.py B1bis
 wreck.py Matilda2
 wreck.py Carrier
 pz39.py Pz39
+
+# Horse carts of France, on the carts of guns/
+horse_fr.py limber
+horse_fr.py wagon
+horse_fr.py wagon_1
+horse_fr.py kitchen
+horse_su.py wagon
+horse_su.py wagon_1
+horse_su.py wagon_2
+horse_su.py kitchen
+gaz_m1.py
+
+# Aircraft of 1936, on the shapes of guns/air.py
+planes36.py bloch200
+planes36.py potez25
+planes36.py ms225
+planes36.py hart
+planes36.py audax
+planes36.py demon
+planes36.py fury
+planes36.py gauntlet

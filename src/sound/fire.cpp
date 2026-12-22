@@ -10,21 +10,22 @@ using namespace sim;
 // Bursts or single rounds a minute from one weapon that has a target, averaged over a company in action. Ours: about a
 // quarter of what a trained man can do, since most of a company is not shooting at any moment. The upper limits and the
 // muzzle velocities they are set against are in data/sound/README.md.
-struct Habit { float rate; int least, most; };                  // how long they fly: src/physics/flight.cpp
+// `close`: the same with the enemy within 600 m, where everybody shoots who can: half of what a man can do.
+struct Habit { float rate; int least, most; float close; };      // how long they fly: src/physics/flight.cpp
 const Habit habits[] = {
-    /* Rifle      */ {2.2f, 1, 1},
-    /* Mg34       */ {6, 5, 13},
-    /* Mg13       */ {5, 3, 8},
-    /* Wz30       */ {6, 6, 18},
-    /* Wz28       */ {6, 2, 6},
-    /* Hotchkiss  */ {4, 4, 10},
-    /* AtRifle    */ {3, 1, 1},
-    /* Mortar     */ {5, 1, 1},
-    /* Gun20      */ {5, 1, 4},
-    /* Gun37      */ {5, 1, 1},
-    /* Gun75Short */ {3, 1, 1},
-    /* Gun75      */ {4, 1, 1},
-    /* Gun105     */ {3, 1, 1},
+    /* Rifle      */ {2.2f, 1, 1, 5},
+    /* Mg34       */ {6, 5, 13, 11},
+    /* Mg13       */ {5, 3, 8, 8},
+    /* Wz30       */ {6, 6, 18, 13},
+    /* Wz28       */ {6, 2, 6, 11},
+    /* Hotchkiss  */ {4, 4, 10, 8},
+    /* AtRifle    */ {3, 1, 1, 3},
+    /* Mortar     */ {5, 1, 1, 5},
+    /* Gun20      */ {5, 1, 4, 5},
+    /* Gun37      */ {5, 1, 1, 5},
+    /* Gun75Short */ {3, 1, 1, 3},
+    /* Gun75      */ {4, 1, 1, 4},
+    /* Gun105     */ {3, 1, 1, 3},
 };
 static_assert(sizeof habits / sizeof *habits == size_t(Arm::Count));
 
@@ -86,12 +87,14 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
 
     // Every gun has a timetable for each minute of the clock that depends on nothing else; how hard pressed the company is only
     // decides which of its rounds are fired. So a minute asked for beat by beat has the shots of the minute asked for as a whole.
-    auto volley = [&](Arm a, int guns, int slot, float range, float spread, bool vehicle, int group) {
+    const bool near = !blind && reach < 600;
+    auto volley = [&](Arm a, int guns, int slot, float range, float spread, bool vehicle, int group, bool tripod = false) {
         if (guns <= 0) return;
         const Habit& h = habits[size_t(a)];
-        const float calm = (1 - 0.75f * float(c.suppression) / 1000) * (c.moving ? 0.6f : 1.0f);
+        // Lying low takes away half of it at most: whoever is in a fire fight shoots back.
+        const float calm = (1 - 0.5f * float(c.suppression) / 1000) * (c.moving ? near ? 0.75f : 0.6f : 1.0f), rate = near ? h.close + (tripod ? 2.0f : 0.0f) : h.rate;
         const bool battery = a == Arm::Gun105 || (a == Arm::Gun75 && ty.branch == Branch::Artillery) || a == Arm::Mortar;
-        const int turns = int(std::ceil(h.rate));
+        const int turns = int(std::ceil(h.close)) + 2 * tripod;             // the timetable is the same at any distance; the distance says how much of it is used
         for (int minute = from / 60; minute * 60 < to; ++minute) {
             const uint64_t key = now.seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(minute) << 32) ^ (uint64_t(index) << 8) ^ uint64_t(slot);
             Dice all{key};
@@ -104,10 +107,10 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
                 // A battery fires one after the other from the flank, then all load again. Other fire comes in waves: one starts, others join in.
                 float t = battery ? salvo[k] + float(gun) * (a == Arm::Mortar ? 0.9f : 0.55f) + 0.25f * u : 60 * (u + 0.045f * std::sin(6.283f * 3 * u + phase));
                 t = std::fmod(t + 60, 60.0f) + float(minute * 60 - from);
-                if (t < 0 || t >= float(to - from) || due * float(turns) >= h.rate * calm) continue;
+                if (t < 0 || t >= float(to - from) || due * float(turns) >= rate * calm) continue;
                 Shot s;
                 s.at = t;
-                const int rounds = h.least + int(d.u() * d.u() * float(h.most - h.least + 1));
+                const int rounds = h.least + int(d.u() * d.u() * float(h.most - h.least + 1) * (tripod ? 1.35f : 1.0f));
                 // Every gun has its place in the line, the same from minute to minute.
                 Dice place{uint64_t(index) * 7919 + uint64_t(slot) * 104729 + uint64_t(gun) * 1299709};
                 float side = (place.u() - 0.5f) * spread, back = (place.u() - 0.5f) * 60, k1 = s.at / float(to - from);
@@ -138,7 +141,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
     for (int g = 0; g < kGroups; ++g, ++slot) {
         int w = ty.group[g].weapon;
         if (w < 0 || old.arms[g] <= 0 || (!fires(w, g) && !(g == 0 && c.aimed && c.aimSmoke))) continue;        // smoke is laid, not aimed
-        volley(armOf(weapons[w], c.side, nullptr), old.arms[g], slot, float(weapons[w].range), 240, false, g);
+        volley(armOf(weapons[w], c.side, nullptr), old.arms[g], slot, float(weapons[w].range), 240, false, g, std::strstr(weapons[w].name, "heavy machine") != nullptr);
     }
     for (int k = 0; k < kKinds; ++k, slot += 2) {
         int v = ty.vehicles[k].vehicle;

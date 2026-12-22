@@ -26,14 +26,40 @@ struct Ground {                                                 // one ground wi
     const std::vector<Raid>* raids = nullptr;                   // likewise
     const std::vector<Troop>* troops = nullptr;                 // likewise: one for each company
     const std::vector<Break>* breaks = nullptr;                 // what gives way, if anybody tells
+    const std::vector<Fire>* fires = nullptr;                   // vehicles burning, if anybody tells
 };
 struct Front { double x, y; float weight; };                    // fighting beyond the troops near the camera: map metres; 1 is a division's attack
 struct Train { int64_t id; double x, y; float pace; };          // of the railways, near the camera and known to the player
+
+struct Ship {                                                   // near the camera, and known to the player
+    int64_t id;
+    double x, y;                                                // map metres, her middle
+    float length, speed;                                        // metres; metres a second
+    float fire = 0, sunk = 0;                                   // how much of her burns; 0 afloat, 1 on the bottom
+    bool moored = false;
+};
+struct Salvo {                                                  // of ships, or at them
+    enum What : uint8_t { Gun, Torpedo, Bomb, Charge } what = Gun;
+    uint64_t id;
+    double at;                                                  // seconds of the calendar: fired, or let go
+    double x, y, tx, ty;                                        // map metres
+    float flight;                                               // seconds
+    int calibre, shots, hits;                                   // millimetres
+    bool seen, land;                                            // seen: whoever fires is known to the player; land: it falls ashore
+};
+struct Machine { uint64_t id; double x, y; float z; int engines; };     // an aircraft that stands, rolls or flies near the camera: map metres, metres above the ground
+bool warming(uint64_t machine, double minutes);                 // does this parked aircraft run its engine now, to warm it? For whoever draws the airscrew
 
 struct Moment {                                                 // what is shown in one frame
     std::vector<Ground> grounds;                                // the battle on the table first
     std::vector<Front> fronts;
     std::vector<Train> trains;
+    std::vector<Ship> ships;
+    std::vector<Salvo> salvos;                                  // of the hour, or as many as one likes: they are played in their seconds
+    std::vector<Machine> machines;
+    std::vector<Fire> fires;                                    // houses, by src/physics
+    float town = 0;                                             // 0 no town, 1 a great city around the place looked at
+    bool siege = false;                                         // with the front at its edge: nothing drives, nobody works
     sim::Side player = sim::Side::Germany;
     double speed = 1.0 / 60;                                    // game minutes a real second
     bool paused = true;
@@ -91,6 +117,11 @@ private:
     void ambience(const Moment& m, Mixer& mix);
     void front(const Moment& m, Mixer& mix);
     void trains(const Moment& m);
+    void rear(const Scene& s, const Troop& t, float heard, float near, Mixer& mix);        // those who do not fight
+    void burning(const std::vector<Fire>& fires, bool houses);
+    void sea(const Moment& m, Mixer& mix);                      // sea.cpp
+    void machines(const Moment& m);
+    void pass(std::vector<Pass>& list, double t0, double t1, Mixer& mix);
     void aircraft(const Moment& m);
     void want(uint64_t id, const Play& p);
     Play at(const Ground& g, Kind k, float x, float y, float db, float fall = 1);
@@ -106,6 +137,12 @@ private:
     Listener ear_;
     std::vector<Place> places_;
     std::vector<Rumble> rumbles_;
+    struct Fallen { double due; Salvo s; };
+    std::vector<Fallen> falling_;
+    std::vector<Pass> over_;                                    // of ships' shells
+    double sea_ = -1;                                           // seconds shown up to
+    struct Flight { uint64_t id; double x, y; float z, v; bool seen; };
+    std::vector<Flight> flights_;
     app::Reel reel_;
     const app::Reel* screen_ = nullptr;
     std::vector<Wanted> wanted_;

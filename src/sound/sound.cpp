@@ -8,6 +8,7 @@
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <mutex>
 #include <thread>
@@ -23,14 +24,14 @@ namespace sound {
 void play(Cue c, float gain) {
     if (!playing) return;
     // One pencil stroke for a dozen companies; and the telephone does not ring for every report of a bad morning.
-    const uint64_t now = SDL_GetTicks(), apart = c == Cue::Telephone ? 40000 : c == Cue::Typewriter ? 8000 : 120;
+    const uint64_t now = SDL_GetTicks(), apart = c == Cue::Telephone ? 40000 : c == Cue::Typewriter ? 8000 : c == Cue::Telegram ? 15000 : 120;
     if (last[size_t(c)] && now - last[size_t(c)] < apart) return;
     last[size_t(c)] = now;
-    const Kind kinds[] = {kPaper, kPencil, kStamp, kTelephone, kTypewriter};
-    const float db[] = {-24, -28, -20, -27, -31};
+    const Kind kinds[] = {kPaper, kPencil, kStamp, kTelephone, kTypewriter, kTelegram, kSlide};
+    const float db[] = {-24, -28, -20, -27, -31, -29, -30};
     Play p;
-    p.kind = kinds[size_t(c)], p.variant = ++turn, p.bus = Bus::Interface, p.placed = false, p.x = c == Cue::Telephone ? 0.35f : 0;
-    p.gain = gain * 2 * std::pow(10.0f, db[size_t(c)] / 20), p.rate = c == Cue::Telephone ? 1.0f : 0.95f + 0.02f * float(turn % 6);
+    p.kind = kinds[size_t(c)], p.variant = ++turn, p.bus = Bus::Interface, p.placed = false, p.x = c == Cue::Telephone ? 0.35f : c == Cue::Telegram ? -0.4f : 0;
+    p.gain = gain * 2 * std::pow(10.0f, db[size_t(c)] / 20), p.rate = c == Cue::Telephone || c == Cue::Telegram ? 1.0f : 0.95f + 0.02f * float(turn % 6);
     playing->play(p);
 }
 void volume(Bus b, float v) { volumes[size_t(b)] = v; if (playing) playing->volume(b, v); }
@@ -87,14 +88,19 @@ public:
         m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.begins = g.begins, m.camera = v.camera, m.dt = v.dt, m.sky = v.terrain.fair ? nullptr : &v.terrain.sky;
         // Who is near and what he fires, as src/units draws it. Whoever it does not draw is not heard.
         for (Game::Heard& h : g.heard) for (const Stand& s : g.stands) if (s.key == h.key && s.scene.x == h.x && s.scene.y == h.y && s.now && s.before) {
+            for (size_t i = 0; i < h.troops.size() && i < s.outfits.size(); ++i) if (const int o = s.outfits[i]; o >= 0 && size_t(o) < g.outfits.size()) h.troops[i].role = sound::roleOf(g.outfits[size_t(o)].service.c_str());
             for (size_t i = 0; i < h.troops.size() && i < s.ids.size(); ++i) if (s.ids[i] >= 0) h.troops[i].id = s.ids[i] | int64_t(1) << 40;        // the same in any battle
             sound::Ground a;
             a.key = h.key, a.before = s.before.get(), a.now = s.now.get(), a.between = g.now() == a.now ? g.between() : s.between, a.x = h.x, a.y = h.y, a.fought = s.fought;
-            a.shots = &h.shots, a.from = h.from, a.until = h.until, a.raids = &h.raids, a.troops = &h.troops, a.breaks = &h.breaks;
+            a.shots = &h.shots, a.from = h.from, a.until = h.until, a.raids = &h.raids, a.troops = &h.troops, a.breaks = &h.breaks, a.fires = &h.fires;
             m.grounds.push_back(a);
             break;
         }
         fronts(v, g), m.fronts = fronts_;
+        for (const Game::Ember& e : g.embers) if (e.kind == Game::Ember::House) m.fires.push_back({e.id, e.x, e.y, e.size, e.strong});
+        town(v), m.town = town_;
+        for (const sound::Front& f : fronts_) m.siege |= std::hypot(f.x - v.camera.x, f.y - v.camera.y) < 14000;
+        ships(g, m), machines(g, m);
         for (const Transport& t : g.transports) if (t.line && t.line->size() > 1) {
             const double along = t.before + (t.now - t.before) * double(t.between);
             double left = along;
@@ -135,6 +141,42 @@ private:
             const double x = g.war->ground->mapX(u.cell), y = g.war->ground->mapY(u.cell);
             if (std::hypot(x - v.camera.x, y - v.camera.y) < 130e3) fronts_.push_back({x, y, (u.assault >= 0 ? 0.6f : 0.0f) + std::min(0.6f, float(u.lost) / 150)});
         }
+    }
+    // How much of a town there is around: from the people who lived there.
+    void town(View& v) {
+        if (std::hypot(v.camera.x - townX_, v.camera.y - townY_) < 400) return;
+        townX_ = v.camera.x, townY_ = v.camera.y;
+        double people = 0;
+        for (const map::Place& p : v.world.places) if (const double d = std::hypot(double(p.x) - townX_, double(p.y) - townY_) / 1000; d < 15) people += p.people / (1 + std::pow(d / (1.5 + std::sqrt(p.people / 1e5)), 4));
+        town_ = std::clamp((float(std::log10(people + 1)) - 4.4f) / 1.5f, 0.0f, 1.0f);
+    }
+    // Ships and aircraft on the ground come from areas that may not be there yet: these compile either way.
+    template <class G> static void ships(const G& g, sound::Moment& m) {
+        if constexpr (requires { g.vessels; g.war->sea.salvoes; }) {
+            for (const auto& o : g.vessels) m.ships.push_back({o.key, o.x, o.y, o.length, o.speed, o.fire, o.sunk, o.moored});
+            if (!g.war || !g.war->sea) return;
+            const auto& n = g.war->sea;
+            const double now = g.minutes() * 60, hour = n.hour * 3600.0;
+            for (size_t i = 0; i < n.salvoes.size(); ++i) {
+                const auto& s = n.salvoes[i];
+                const double at = hour + s.second;
+                if (at < now - 120 || at > now + 60) continue;
+                sound::Salvo o{sound::Salvo::What(int(s.what)), uint64_t(n.hour) << 20 | i, at, s.x.x, s.x.y, s.x.x, s.x.y, float(s.flight) / 10, s.calibre, s.shots, s.hits, true, s.at == -1 && s.what != 1};
+                if (s.by >= 0) { const auto p = n.at(s.by, s.second); o.x = p.x, o.y = p.y, o.seen = std::any_of(m.ships.begin(), m.ships.end(), [&](const sound::Ship& q) { return q.id == s.by; }); }
+                else if (s.by <= -2 && size_t(-2 - s.by) < n.batteries.size()) o.x = n.batteries[size_t(-2 - s.by)].at.x, o.y = n.batteries[size_t(-2 - s.by)].at.y;
+                m.salvos.push_back(o);
+            }
+        }
+    }
+    static int engines(const std::string& name) {               // 0: it is no aircraft
+        static const std::pair<const char*, int> kinds[] = {{"Ju 52", 3}, {"He 111", 2}, {"Do 17", 2}, {"Ju 88", 2}, {"Ju 86", 2}, {"Bf 110", 2}, {"PZL.37", 2}, {"P.37", 2}, {"Hampden", 2}, {"Wellington", 2}, {"Blenheim", 2}, {"Anson", 2}, {"Potez 6", 2}, {"Potez 540", 2}, {"Bloch 13", 2},
+            {"Bloch 21", 2}, {"LeO", 2}, {"Amiot", 2}, {"DB-3", 2}, {"SB", 2}, {"TB-3", 4}, {"Bf 1", 1}, {"Ju 87", 1}, {"Hs 1", 1}, {"He 4", 1}, {"He 5", 1}, {"He 6", 1}, {"Ar ", 1}, {"Fi 156", 1}, {"PZL", 1}, {"P.", 1}, {"Lublin", 1}, {"RWD", 1}, {"M.S.", 1}, {"MS", 1}, {"Curtiss", 1}, {"H-75", 1},
+            {"Dewoitine", 1}, {"D.5", 1}, {"Mureaux", 1}, {"Breguet", 1}, {"Hurricane", 1}, {"Spitfire", 1}, {"Battle", 1}, {"Lysander", 1}, {"Hind", 1}, {"I-1", 1}, {"Potez", 1}};
+        for (auto& [n, k] : kinds) if (name.compare(0, std::strlen(n), n) == 0) return k;
+        return 0;
+    }
+    template <class G> static void machines(const G& g, sound::Moment& m) {
+        if constexpr (requires { g.things; }) for (const auto& t : g.things) if (const int k = engines(t.name)) m.machines.push_back({t.id, t.x, t.y, t.z, k});
     }
     static void SDLCALL feed(void* self, SDL_AudioStream* s, int more, int) {
         float out[1024];                                        // no lock and no allocation of ours on this thread
@@ -191,7 +233,8 @@ private:
     std::vector<int16_t> tape_;
     double due_ = 0, spent_ = 0, worst_ = 0;
     int pictures_ = 0, grounds_ = 0, fought_ = 0, singing_ = 0, loops_ = 0;
-    double frontX_ = 1e30, frontY_ = 0;
+    double frontX_ = 1e30, frontY_ = 0, townX_ = 1e30, townY_ = 0;
+    float town_ = 0;
 };
 }  // namespace
 std::unique_ptr<Layer> makeSound() { return std::make_unique<Sound>(); }

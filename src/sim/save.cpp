@@ -73,6 +73,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);
+        if (a.version >= 2) all(h.study.due);
         auto game = [&](auto& p) {
             bool there = p != nullptr;
             a.number(there);

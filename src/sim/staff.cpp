@@ -8,8 +8,8 @@
 
 namespace sim {
 namespace {
-constexpr int kGames = 3, kKept = 5;
-constexpr int kThink = 25;                                     // minutes a staff takes to make up its mind, about
+constexpr int kKept = 6;
+constexpr int kThink = 25, kPrepare = 60;                      // minutes a staff takes to make up its mind; for its first plan
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
 Branch branchOf(const Battle& b, const Battalion& n) {          // of most of its companies
@@ -167,11 +167,14 @@ void Battle::weigh(int index) {
     for (int work = kWork / std::max(1, sitting); work > 0;) {
         if (!s.map) {
             s.option = -1;
-            // Every plan once; then the two that did best again, to see that it was not luck.
-            for (size_t k = 0; k < h.options.size(); ++k) if (!h.options[k].games && s.option < 0) s.option = int(k);
-            if (s.option < 0) {
-                std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score - a.price > b.score - b.price; });
-                for (size_t k = 0; k < std::min<size_t>(2, h.options.size()); ++k) if (h.options[k].games < kGames && s.option < 0) s.option = int(k);
+            // Every plan once; and as long as there is time all twice, the best three four times, the best two eight times:
+            // one game says little, and the plan that was only lucky must not win.
+            std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score - a.price > b.score - b.price; });
+            static constexpr std::pair<size_t, int> rounds[] = {{99, 1}, {99, 2}, {3, 4}, {2, 8}};
+            for (auto [best, games] : rounds) {
+                if (games > 1 && tick >= s.due) break;
+                for (size_t k = 0; k < std::min(best, h.options.size()); ++k) if (h.options[k].games < games && s.option < 0) s.option = int(k);
+                if (s.option >= 0) break;
             }
             if (s.option < 0) { h.study = {}; return; }
             s.map = std::make_shared<Battle>(*s.base);
@@ -182,7 +185,7 @@ void Battle::weigh(int index) {
         // The first time through a plan every view and way is new, and costs more.
         int played = 0;
         for (const Option& o : h.options) played += o.games;
-        const int dear = h.options[size_t(s.option)].games ? 1 : played ? 3 : 8;
+        const int dear = h.options[size_t(s.option)].games ? 1 : played ? 2 : 5;
         while (work > 0 && s.map->tick < s.until) s.map->step(), work -= s.map->toil() * dear;
         if (s.map->tick < s.until) return;
         Option& o = h.options[size_t(s.option)];
@@ -343,7 +346,7 @@ void Battle::attackOptions(int index) {
         // Time to think, to tell, to pass on, and to come up.
         float way = 0;
         for (const Place& p : stand) way = std::max(way, std::hypot(p.x - axes[a].fromX, p.y - axes[a].fromY) / p.pace);
-        const int T = (tick + kThink + h.delay + 25 + int(way) + 4) / 5 * 5;
+        const int T = (tick + (h.rounds ? kThink : kPrepare) + h.delay + 25 + int(way) + 4) / 5 * 5;
         if (T > h.end - 30) continue;
         if (second >= 0 && (size_t(second) == a || m == MenAlone || able < 4)) continue;
         if ((m != MenAlone && tanks.empty()) || (m != TanksAlone && men.empty())) continue;
@@ -566,7 +569,7 @@ void Battle::staff(int index) {
 
     h.look = tick + 5;
     if (h.mission == Mission::Attack) {
-        if (const int sit = h.start - h.delay - kThink - 45; tick < sit) { h.look = sit; return; }
+        if (const int sit = h.start - h.delay - kPrepare - 45; tick < sit) { h.look = sit; return; }
         // As long as somebody of ours is forming up or attacking, let him.
         bool taken = !known(h.side, h.goalX, h.goalY, 700);
         int there = 0;
@@ -590,7 +593,7 @@ void Battle::staff(int index) {
         holdOptions(index);
     }
     if (h.options.empty() || (h.options.size() == 1 && h.options[0].tasks.empty())) { h.look = tick + 20; return; }
-    h.study.base = std::make_shared<Battle>(believed(h.side));
+    h.study.base = std::make_shared<Battle>(believed(h.side)), h.study.due = tick + (h.rounds || h.mission != Mission::Attack ? kThink : kPrepare);
     h.step = Headquarters::Weighing, h.look = tick + 1;
 }
 }  // namespace sim

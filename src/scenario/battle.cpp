@@ -10,6 +10,7 @@
 #include <thread>
 using namespace scenario;
 
+static int median(std::vector<int> v);
 static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr) {
     sim::Battle b = start;
     b.seed = seed;
@@ -88,6 +89,31 @@ static void picture(const sim::Battle& b) {
         puts(row.c_str());
     }
 }
+// Does a staff judge right? Its first plans, what it expected of each, and what came of each in 20 real battles.
+static void options(const sim::Battle& start, uint64_t seed, int hq) {
+    sim::Battle b = start;
+    b.seed = seed;
+    while (b.tick < kEnd && b.headquarters[size_t(hq)].step != sim::Headquarters::Telling) b.step();
+    if (b.tick >= kEnd) { puts("the staff never made up its mind"); return; }
+    printf("%s at %02d:%02d\n", b.headquarters[size_t(hq)].name.c_str(), b.tick / 60, b.tick % 60);
+    const auto all = b.headquarters[size_t(hq)].options;
+    for (auto& o : all) {
+        double sum = 0;
+        int held = 0, bridge = 0;
+        std::vector<int> pl, ge, tk;
+        for (int k = 0; k < 20; ++k) {
+            sim::Battle f = b;
+            f.seed = seed + 1000 + uint64_t(k), f.headquarters[size_t(hq)].options = {o};
+            Result r{};
+            const int until = std::min(kEnd, std::max(o.start, b.tick) + 190);
+            while (f.tick < until) f.step();
+            sum += double(f.worth(f.headquarters[size_t(hq)], b));
+            while (f.tick < kEnd) f.step();
+            finish(f, r), held += r.held, bridge += r.across >= 3, pl.push_back(r.polishLost), ge.push_back(r.germanLost), tk.push_back(r.tanksOut);
+        }
+        printf("  expected %6.0f (%d games, quick %4.0f)  came to %6.0f  held %3d %%  bridgehead %3d %%  Polish %4d  German %4d  tanks %3d   %s\n", double(o.score), o.games, double(o.quick), sum / 20, held * 5, bridge * 5, median(pl), median(ge), median(tk), o.name.c_str());
+    }
+}
 static int median(std::vector<int> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 
 int main(int argc, char** argv) {
@@ -96,7 +122,7 @@ int main(int argc, char** argv) {
     int runs = 200;
     uint64_t seed = 1;
     unsigned threads = std::thread::hardware_concurrency();
-    bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false;
+    bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false, weighed = false;
     uint32_t without = 0;
     int look = 0, beats = 6;
     Options logged;
@@ -117,6 +143,7 @@ int main(int argc, char** argv) {
         }
         else if (a == "--at" && i + 1 < argc) { int h = 0, m = 0; sscanf(argv[++i], "%d:%d", &h, &m), look = h * 60 + m, log = true; }
         else if (a == "--beats" && i + 1 < argc) beats = std::clamp(atoi(argv[++i]), 1, 60);
+        else if (a == "--options") weighed = true;
         else if (a == "--ticks") ticks = true;
         else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
@@ -166,6 +193,11 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    if (weighed) {
+        sim::Battle b;
+        prepare(logged, b), options(b, seed, logged.germanStaff ? 0 : 1);
+        return 0;
+    }
     if (ticks) {                                                // how long a minute of battle takes to work out
         sim::Battle b;
         prepare(logged, b);

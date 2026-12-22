@@ -161,7 +161,7 @@ class Battle;
 struct Study {                                                  // a plan being played through on the staff's map
     std::shared_ptr<const Battle> base, before;                 // what was believed when the staff sat down; as the game began
     std::shared_ptr<Battle> map;
-    int option = -1, until = 0;
+    int option = -1, until = 0, due = 0;                        // due: the tick at which it has to decide
 };
 struct Headquarters {                                           // of a regiment, brigade or division
     std::string name;
@@ -317,6 +317,7 @@ public:
     Battle believed(Side side) const;
     // Plays a plan through on that map a few times. For the staffs, and for anyone who wants to know what they would say.
     float judge(int headquarters, const Option& plan, int games) const;
+    float worth(const Headquarters& h, const Battle& before) const;      // how much better that side stands now, by its headquarters' lights
     void changed() { work_ = Work(); }                              // call after writing to companies from outside
     int capacity(const Company& c, int store) const;            // what ammo[store] is when full
     int inContact() const { return int(work_.active.size()); }  // companies looked after this minute
@@ -404,7 +405,6 @@ private:
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index);
     void holdOptions(int index);
-    float worth(const Headquarters& h, const Battle& before) const;
     int lay(const Headquarters& h, int index, const Option& plan, int game);    // puts a plan on this map; when to stop playing
     void weigh(int index);
     void carryOut(int index, const Option& o);

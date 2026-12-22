@@ -4,6 +4,7 @@
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -165,6 +166,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (size_t i = 0; i < g->cities.size(); ++i) {
         auto& q = g->cities[i];
         for (auto& r : k.rows) if (plain(k.text(r, "name")) == plain(q.name)) q.people = int(k.number(r, "people", q.people)), c.stock[i] = int16_t(k.number(r, "stores", 0) * 24), q.garrison = int(k.number(r, "garrison", 0));
+        q.strong = q.capital || q.garrison || c.stock[i] >= 15 * 24;
         if (!c.stock[i]) c.stock[i] = int16_t(std::min(2400, q.people * 24 / 60));
     }
 
@@ -281,6 +283,39 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             if (int q = place(ships.number(r, "lon", 0), ships.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)]) c.passages.push_back({int(i), hourOf(ships.text(r, "date"), -1), q});
     if (c.units.empty()) { error = "no divisions in " + f.oob + "/units.tsv"; return false; }
     if (unplaced) notes.push_back(std::to_string(unplaced) + " divisions have no position and were left out");
+
+    // Troops of corps and armies.
+    Table ct, cu;
+    if (ct.read(f.oob + "/corps_troop_types.tsv") && cu.read(f.oob + "/corps_troops.tsv")) {
+        std::map<std::string, int> kind;
+        for (auto& r : ct.rows) {
+            TroopType y;
+            const std::string arm = ct.text(r, "arm"), moves = ct.text(r, "moves"), gun = ct.text(r, "gun");
+            y.id = ct.text(r, "type");
+            y.arm = arm == "infantry" ? TroopType::Infantry : arm == "antitank" ? TroopType::AntiTank : arm == "engineer" ? TroopType::Engineer : arm == "reconnaissance" ? TroopType::Scouts : arm == "armour" ? TroopType::Tank : arm == "armoured_train" ? TroopType::Train : TroopType::Artillery;
+            y.moves = moves == "horse" ? TroopType::Horse : moves == "rail" ? TroopType::Rail : moves == "static" ? TroopType::Fixed : TroopType::Motor;
+            y.men = int(ct.number(r, "men", 0)), y.guns = int(ct.number(r, "guns", 0)), y.tanks = int(ct.number(r, "tanks", 0));
+            // "8x 15 cm sFH 18, 4x 10 cm K 18": the first calibre named is that of most of its guns.
+            for (size_t i = 0; i < gun.size() && !y.calibre; ++i) if (std::isdigit(static_cast<unsigned char>(gun[i])) && (!i || !std::isalnum(static_cast<unsigned char>(gun[i - 1])))) {
+                char* end;
+                const double v = std::strtod(gun.c_str() + i, &end);
+                while (*end == ' ') ++end;
+                if (!std::strncmp(end, "cm", 2)) y.calibre = int(v * 10); else if (!std::strncmp(end, "mm", 2)) y.calibre = int(v); else while (i < gun.size() && gun[i] != ' ') ++i;
+            }
+            kind[plain(y.id)] = int(c.troopTypes.size()), c.troopTypes.push_back(y);
+        }
+        int lost = 0;
+        for (auto& r : cu.rows) {
+            Troop q;
+            auto k = kind.find(plain(cu.text(r, "type")));
+            q.id = cu.text(r, "id"), q.name = cu.text(r, "name"), q.nation = nation(cu.text(r, "nation")), q.hq = int16_t(above(cu.text(r, "parent"))), q.ready = hourOf(cu.text(r, "available"), 0);
+            q.cell = place(cu.number(r, "lon", 0), cu.number(r, "lat", 0));
+            if (k == kind.end() || !q.nation || q.hq < 0 || q.cell < 0) { ++lost; continue; }
+            const TroopType& y = c.troopTypes[size_t(k->second)];
+            q.type = int16_t(k->second), q.men = y.men, q.guns = int16_t(y.guns), q.tanks = int16_t(y.tanks), c.troops.push_back(q);
+        }
+        if (lost) notes.push_back(std::to_string(lost) + " corps troops have no headquarters or type and were left out");
+    }
 
     // Intentions. A corps without one follows its army; an army without one stands.
     Table p;

@@ -3,8 +3,8 @@
 #include "common.glsl"
 // Counters: cardboard pieces on the screen, sized in pixels, each on a pin that stands where the unit is.
 struct Chit { vec2 at; vec2 foot; float size; float alpha; uint fill; uint look; float strength; float heading; float alarm; float pad; };
-layout(buffer_reference, scalar) readonly buffer Chits { Chit c[]; };
-layout(push_constant, scalar) uniform Push { Chits chits; vec2 screen; };
+layout(set = 1, binding = 0, std430) readonly buffer Chits { Chit c[]; } chits;
+CONSTANTS { vec2 screen; };
 layout(location = 0) out vec2 vUv;
 layout(location = 1) flat out uint vChit;
 layout(location = 2) flat out float vPin;       // length of the pin in pixels, 0 for a counter

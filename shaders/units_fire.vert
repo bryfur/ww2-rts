@@ -3,8 +3,7 @@
 #include "common.glsl"
 // Smoke, dust, flashes and tracers: flat pieces turned to the camera.
 struct Sprite { vec3 at; float size; vec3 axis; float glow; uint colour; uint kind; float seed; float spin; };
-layout(buffer_reference, scalar) readonly buffer Sprites { Sprite s[]; };
-layout(push_constant, scalar) uniform Push { Frame frame; Sprites sprites; };
+layout(set = 1, binding = 0, std430) readonly buffer Sprites { Sprite s[]; } sprites;
 layout(location = 0) out vec2 vUv;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) flat out vec4 vColour;
@@ -26,6 +25,8 @@ void main() {
         vec3 lift = normalize(mix(vec3(0, 0, 1), up, 0.35));
         p += (right * c.x * 0.8 + lift * (c.y + 0.9)) * s.size;
         pull = s.size * 0.7;
+    } else if (s.kind == 5u) {                  // a patch of ground
+        p += vec3(c * s.size, 0.0), pull = 0.6;
     } else {
         float a = cos(s.spin), b = sin(s.spin);
         if (s.kind != 0u) c = mat2(a, b, -b, a) * c;

@@ -1,8 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
-layout(push_constant, scalar) uniform Push { Frame frame; };
-layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
+#include "land.glsl"
 layout(location = 0) in vec3 vColour;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in vec3 vNormal;
@@ -24,7 +23,7 @@ void main() {
         float thick = smoothstep(0.05, 0.75, rim) * (1.0 - smoothstep(0.55, 1.0, age)) * (0.55 + 0.9 * lumps(vWall.yzw * 0.22)) * (1.0 + 1.6 * smoothstep(0.35, 0.0, age));
         if (thick < 0.12 + 0.88 * unit(hash(ivec2(gl_FragCoord.xy), 5u))) discard;
         float side = 0.62 + 0.38 * dot(n, frame.sun);
-        outColour = vec4(haze(base * (frame.skylit * 1.2 + frame.sunlit * 0.6 * side), vPos, frame), 1.0);
+        outColour = vec4(haze(base * (frame.skylit * 1.2 + frame.sunlit * 0.6 * side), vPos), 1.0);
         return;
     }
     int m = int(floor(vWall.x + 0.5));
@@ -65,10 +64,10 @@ void main() {
         float lies = smoothstep(m == 0 ? 0.25 : 0.35, m == 0 ? 0.95 : 0.6, n.z + (m == 0 && foot < 0.5 ? 0.5 * (lumps(vWall.yzw * 2.3) - 0.5) : 0.0));
         base = mix(base, vec3(0.80, 0.83, 0.88), lies * smoothstep(0.3, m == 0 ? 9.0 : 3.0, frame.snow) * (m == 0 ? 0.75 : 0.95));
     }
-    float lit = max(dot(n, frame.sun) * 0.8 + 0.2, 0.0) * cloudShade(frame, vPos);
-    lit *= sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * 0.85);
+    float lit = max(dot(n, frame.sun) * 0.8 + 0.2, 0.0) * cloudShade(vPos);
+    lit *= sunlight(vPos, n, frame.shadeTexel, frame.shade * 0.85);
     vec3 c = base * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z));
     if (m <= 0) c += base * vec3(0.40, 0.42, 0.12) * pow(max(dot(normalize(vPos), frame.sun), 0.0), 3.0) * lit;                // sun through leaves
-    if (shine > 0.0) c += 0.25 * shine * skyColour(reflect(normalize(vPos), n), frame) * 0.4;
-    outColour = vec4(haze(c, vPos, frame), 1.0);
+    if (shine > 0.0) c += 0.25 * shine * skyColour(reflect(normalize(vPos), n)) * 0.4;
+    outColour = vec4(haze(c, vPos), 1.0);
 }

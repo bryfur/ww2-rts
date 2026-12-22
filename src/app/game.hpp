@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
@@ -21,15 +22,15 @@ namespace app {
 
 struct View {                               // valid during one frame
     Gpu& gpu;
-    Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
     Text& text;
     Camera& camera;
     map::World& world;
     float w, h, scale;                      // pixels; scale is 1 at 1080 lines
     double time;                            // real seconds since start
     float dt;
-    VkFormat colour, depth;                 // of the main pass, for making pipelines
-    VkSampleCountFlagBits samples;
+    Format colour, depth;                   // of the main pass, for making pipelines
+    int samples;
     // Map metres to screen pixels. False if behind the camera. z is height above sea in metres, before exaggeration.
     bool project(double x, double y, double z, float& sx, float& sy) const;
     // Screen pixels to map metres, on the ground. False above the horizon.
@@ -40,7 +41,7 @@ class Layer;
 
 // A kind of company as history had it: a line of data/oob/company_types.tsv. The battle's rules know fewer kinds than the
 // armies had, so a company fights as the nearest one they know (sim::Company::type) and is drawn as what it was.
-struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids
+struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; std::string service; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids; service: "staff", "supply", "medical" and so on, empty for those who fight
 
 // Troops to be seen on the ground, company by company: a battle that is being fought, led by the player or not, or one division
 // that is in no battle, where it lines up, rests or marches. All are drawn by the same code. Divisions in no battle are never
@@ -57,12 +58,23 @@ struct Stand {
     // Each may be empty, else one entry for every company.
     // Who it is, whatever stand it is in: division * kIds + its number there; -1 unknown. When divisions come together in a battle, or
     // come out of one, their companies are in another stand under the same number, on the same spot of the map.
-    static constexpr int kIds = 1024;
+    static constexpr int kIds = 1024, kTroops = 1 << 20;       // troops of corps and armies: (kTroops + troop) * kIds + number
     std::vector<int32_t> ids;
     // What it is drawn as: an index into Game::outfits, or -1 for what its type in the battle says. With an outfit, `men` and `running`
     // count the outfit's men and vehicles, in its order; when fewer run than it should have, the others are not there.
     std::vector<int16_t> outfits;
     std::vector<uint8_t> nations;                               // whose uniform, by the map's ids. Empty: Germany's and Poland's, by side
+};
+
+// A train with troops, standing or under way: an engine and what it draws behind it along a line.
+struct Transport {
+    int key = -1;                                               // the division * 64 + the how manieth of its trains
+    std::string name;                                           // the division
+    std::shared_ptr<const std::vector<std::pair<double, double>>> line;        // map metres
+    double before = 0, now = 0;                                 // metres along it: the engine's front, a minute apart
+    float between = 1;
+    uint8_t nation = 0;
+    enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
 class Game {
@@ -133,6 +145,22 @@ public:
     void leave();                                               // the clock runs on
     std::string place;                                          // where it is fought: "Mokra"
     int battles = 0;                                            // so far; layers notice a new one by it
+    // Many battles at once. The one on the table is only the one that papers and orders act on: now(), before(), scene, place,
+    // order(), plan(), guns(). Which one that is opens, closes and changes nothing. Keys are Stand::key's, kBattle + the battle's
+    // number, which it keeps as long as it is open, and in saves.
+    struct Fight {                                              // the campaign layer lists every open battle here, hourly, the greatest first
+        int key = -1;
+        std::string name;                                       // "Mokra"
+        int cell = -1, hour = 0;                                // the war's square, and the hour it was opened
+        std::vector<int> ours, theirs;                          // Campaign::units. Theirs are the truth: show sightings() instead
+        struct Side { int men = 0, tanks = 0, menNow = 0, tanksNow = 0; } us, them;       // when each division came in, those that left included; as last booked
+        bool mine = false;                                      // the player commands: our headquarters there do not plan
+    };
+    std::vector<Fight> fights;
+    int focus = -1;                                             // the interface asks for this battle on the table; -1: none. The campaign layer clears it when that battle has closed
+    struct Command { int key; bool mine; };                     // our headquarters there give no orders of their own, or do again; given back, what the player held is released
+    std::vector<Command> commands;                              // asked by the interface, done by the campaign layer between two minutes
+    // Before that: one battle at a time. These two go when every fight is a battle.
     int takeOver = -1;                                          // a campaign division
     bool handOver = false;
     scenario::Scene scene;                                      // where the battle's ground lies on the map
@@ -145,7 +173,11 @@ public:
     // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
+    std::vector<Transport> transports;                          // near the camera; filled as the stands are
+    bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
+    std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
+    std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
@@ -167,7 +199,7 @@ public:
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
-    struct Shown { int stand; Mark mark; };                     // the same for companies that are not fought; stand: its key, not its index
+    struct Shown { int stand; Mark mark; double x, y; };                   // the same for companies that are not fought; stand: its key, not its index
     std::vector<Shown> others;
 
 private:

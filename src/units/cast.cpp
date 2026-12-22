@@ -64,8 +64,40 @@ Kit kitOf(int type, sim::Side side) {
     return k;
 }
 
+Kit kitOf(const std::string& name, Branch branch, Nation nation, int men, const std::string& weapons, const std::string& vehicles) {
+    Kit k;
+    k.name = name, k.branch = branch, k.nation = nation, k.men = men;
+    k.march = branch == Branch::MotorRifle ? 350 : branch == Branch::Artillery ? 180 : 75;
+    auto parts = [](const std::string& s, std::vector<Kit::Part>& out) {
+        for (size_t at = 0; at < s.size();) {
+            const size_t end = std::min(s.find(',', at), s.size()), c = s.rfind(':', end - 1);
+            if (c != std::string::npos && c > at) out.push_back({s.substr(at, c - at), std::atoi(s.c_str() + c + 1), int(out.size())});
+            at = end + 1;
+        }
+    };
+    parts(weapons, k.weapons), parts(vehicles, k.vehicles);
+    // What only carries is not what it fights in.
+    auto carries = [](const std::string& n) { return has(n, "horse wagon") || has(n, "lorry") || has(n, "staff car") || has(n, "ambulance") || has(n, "field kitchen") || n == "motorcycle" || n == "motorcycles" || n == "horse wagons"; };
+    for (auto& v : k.vehicles) if (carries(v.name)) k.train.push_back(v);
+    std::erase_if(k.vehicles, [&](const Kit::Part& v) { return carries(v.name); });
+    for (size_t i = 0; i < k.vehicles.size(); ++i) k.vehicles[i].group = int(i);
+    int lorries = 0;
+    for (auto& v : k.train) if (has(v.name, "lorry") || has(v.name, "car") || has(v.name, "ambulance")) lorries += v.count;
+    if (!k.train.empty() && k.vehicles.empty()) k.march = lorries * 14 > men / 2 ? 350 : 75;      // enough of them to sit in
+    return k;
+}
+bool Cast::serves(const Item& it, int g, const char* weapon) const {
+    if (arms.empty()) return it.group == g;
+    auto sort = [](const std::string& n) {                      // what it is used like
+        return has(n, "anti-air") ? 6 : has(n, "mortar") ? 1 : has(n, "machine") ? 2 : has(n, "anti-tank") || has(n, "37 mm") || has(n, "45 mm") || has(n, "47 mm") ? 3 : has(n, "howitzer") || has(n, "gun") || has(n, "mm") ? 4 : 5;
+    };
+    return it.group >= 0 && size_t(it.group) < arms.size() && sort(arms[size_t(it.group)]) == sort(weapon);
+}
+
 Cast make(const Kit& t, uint32_t seed) {
     Cast c;
+    c.men = t.men;
+    c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
     Maker k{c, seed};
     c.nation = t.nation;
     const bool german = t.nation == German, armour = !t.vehicles.empty();
@@ -129,7 +161,9 @@ Cast make(const Kit& t, uint32_t seed) {
     int towing = 0;                                             // the first trucks pull the guns
     for (auto& w : t.weapons) { Heavy h; bool own; if (weaponModel(w.name, t.nation, h, own) && h.reach > 0) towing += w.count; }
     if (trucks || cycles) {
-        const int n = trucks ? std::max(2, (men + 12) / 14) : (men + 2) / 3, row = trucks ? 7 : 15;
+        int given = 0;
+        for (auto& v : t.train) if (!has(v.name, "motorcycle") && !has(v.name, "kitchen") && !has(v.name, "wagon")) given += v.count;
+        const int n = trucks && given ? given : trucks ? std::max(2, (men + 12) / 14) : (men + 2) / 3, row = trucks ? 7 : 15;
         for (int i = 0; i < n; ++i) {
             const Model lorry = german ? (guns && i < towing ? HalfTrack : GermanTruck) : t.nation == Polish ? PolishTruck : SovietTruck;
             Item it{Item::Transport, trucks ? lorry : Motorcycle, trucks ? lorry : Motorcycle};
@@ -197,13 +231,20 @@ Cast make(const Kit& t, uint32_t seed) {
     // The rest of the men: squads of riflemen, a few leaders, and those who stay with the horses and trucks.
     int arms = 0, light = 0;
     for (auto& w : t.weapons) { if (has(w.name, "rifles") && !arms) arms = w.count; if (has(w.name, "light machine")) light = w.count; }
-    const int carts = trucks || cycles || bikes || men < 45 ? 0 : t.men > 120 ? 3 : 2;       // the last one is the kitchen
+    int kitchens = 1, carts = trucks || cycles || bikes || men < 45 ? 0 : t.men > 120 ? 3 : 2;         // the last ones are kitchens
+    if (!t.train.empty() && !trucks) {
+        kitchens = carts = 0;
+        for (auto& v : t.train) if (has(v.name, "kitchen")) kitchens += v.count, carts += v.count; else if (has(v.name, "wagon")) carts += v.count;
+        carts = std::min(carts, std::max(0, men - 8)), kitchens = std::min(kitchens, carts);
+    }
     int behind = horses ? men / 4 : trucks || cycles ? men / 12 : 0;
     std::vector<int> wagons;
     for (int i = 0; i < carts; ++i, --men) {                    // two horses and a driver each
-        const Model m = i == carts - 1 ? Kitchen : Wagon;
+        const Model m = i >= carts - kitchens ? Kitchen : Wagon;
         Item v{Item::Transport, m, m};
-        v.at[Line] = {-250 + k.r(5), (float(i) - float(carts - 1) / 2) * 16 + k.r(3)}, v.at[Rest] = {-46 + k.r(1), (float(i) - float(carts - 1) / 2) * 9};
+        const int wide = std::min(carts, 8);
+        v.at[Line] = {-250 - float(i / wide) * 14 + k.r(5), (float(i % wide) - float(wide - 1) / 2) * 16 + k.r(3)}, v.at[Rest] = {-46 - float(i / wide) * 9 + k.r(1), (float(i % wide) - float(wide - 1) / 2) * 9};
+        v.index = int16_t(i);
         const int wagon = k.add(v);
         wagons.push_back(wagon);
         for (int q = 0; q < 2; ++q) {

@@ -15,7 +15,11 @@ namespace units {
 
 // Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
 // A man is some 23 pixels tall from 200 m, 13 from 600 and 7 from 2 km, on a screen of 1080 lines.
-inline float drawnSize(float d) { return std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f); }
+// WW2_SIZE=a, b or c, to compare: a as it is; b less, with lighter ground under everything; c in between, with it under men only.
+inline float drawnSize(float d) {
+    static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
+    return way == 'a' ? std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f) : way == 'b' ? std::clamp(std::pow(std::max(d, 1.0f) / 110, 0.42f), 1.0f, 3.2f) : std::clamp(std::pow(std::max(d, 1.0f) / 85, 0.48f), 1.0f, 4.2f);
+}
 constexpr float kFigureReach = 7200;
 // Beyond this much hurry a man at an attack's pace seems to run faster than any man can, and is a counter instead. With the
 // brake on that never happens below 2.4 km, where the pace reaches twenty. [invented]
@@ -41,6 +45,8 @@ struct Stance {
     Way road;
     float was = 0;                              // where along it the middle was when the minute began
     float off = 0;                              // 1: they halt, and have left the road to others
+    Way street;                                 // of a company at rest near one: its vehicles stand along it, from `kerb` on
+    float kerb = 0;
 };
 // One figure during the minute between two stances.
 struct Body {
@@ -81,8 +87,9 @@ struct Track {
     std::vector<float> routes;
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this minute
     float late = 0;                             // of somebody who sets out in the middle of a minute: when
+    uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int cached = -1, tiles = -1;                // the minute the bodies are for, and how much of the land was known
-    struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; };
+    struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; uint8_t by = 0; };
     std::vector<Kept> kept[3];                  // places found for each item in the last minutes, so as not to look again
     // Has this item gone for good, f of the way through the minute?
     bool left(size_t item, float f) const {
@@ -133,8 +140,14 @@ struct Hole { float x, y, size, born; float z = 0; int placed = -100; };
 class Field {
 public:
     void sync(const sim::Battle& before, const sim::Battle& now, bool restart);      // make sure it fits these two
+    // The minute between these two, wherever in the battle that is. If it is not the one after the last, everybody is put in
+    // his place anew, on the move if he is, and only the dead, wrecks and craters seen so far remain.
+    void show(const sim::Battle& before, const sim::Battle& now);
+    // What each company is dressed as, if not as its type in the battle; set before the first minute. May be empty, or hold nulls.
+    std::vector<const Cast*> dress;
+    bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
     void minute(const sim::Battle& before, const sim::Battle& now);
-    const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], uint32_t(company)); }
+    const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
     std::vector<Body>& bodies(Track& t, uint32_t seed);
     // Game seconds in one on screen, over how much larger than life things are drawn there: how much too fast the natural
     // speed of a man would look. A rush takes more of the minute then, up to nearly all of it. The way and the minute's
@@ -154,7 +167,7 @@ public:
     bool shows(const Fallen& f, sim::Side to) const;            // does this side know of it?
     // Who fights in the open has room to be drawn large. On the road, at rest and among the parked trucks there is less,
     // and wagons are coupled.
-    static constexpr float kClose = 3.2f, kCoupled = 1.5f;
+    static constexpr float kClose = 3.2f, kParked = 2.1f, kCoupled = 1.5f;
     static float drawnAs(const Track& t, size_t item, float f, float size);
     static float drawnAs(const Fallen& f, float size) { return std::min(size, f.most); }
 
@@ -176,15 +189,21 @@ private:
     void captives(const sim::Battle& b, int company, const std::vector<int>& items);
     int recall(int company, const std::function<bool(const Item&)>& fits);           // a lent item is wanted back
     void release(Party& p);
-    void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out);
+    void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out, const sim::Battle* after = nullptr);
+    void begin(const sim::Battle& b, const sim::Battle* after, bool keep);
     void spread(const sim::Battle& b);
+    void lodge(const sim::Battle& b, int company, Stance& o, const Stance* p);
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
-    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; };
+public:
+    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; uint8_t by = 0; };      // by: what shelters him, Land::Shelter
+    const std::vector<Place>& places() const { return places_; }        // of the company laid out last, at the end of its minute
+private:
     std::vector<Place> places_, p0_, p1_;
+    std::vector<std::pair<float, float>> taken_;
     size_t check_ = 0;
     uint32_t serial_ = 0;
 };

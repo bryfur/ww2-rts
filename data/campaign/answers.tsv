@@ -1,8 +1,8 @@
 # Who answers when a country is attacked, and history has no line of its own for it: treaties, guarantees and spheres of interest in force in autumn 1939.
 # attacker: empty for anybody. days: from the attack to the answer. answer: war, or note (told, nothing happens). "ours": our judgement, not a treaty.
 nation	victim	attacker	days	answer	text	source
-United Kingdom	Poland		2	war		Treaty of mutual assistance, 25 August 1939
-France	Poland		2	war		Alliance of 1921 and the protocol of 19 May 1939
+United Kingdom	Poland	Germany	2	war		Treaty of mutual assistance, 25 August 1939; its secret protocol: only against Germany
+France	Poland	Germany	2	war		Alliance of 1921 and the protocol of 19 May 1939
 Poland	France	Germany	1	war		Franco-Polish alliance
 United Kingdom	France	Germany	1	war		Entente; staff talks of 1939
 France	United Kingdom	Germany	1	war		the same

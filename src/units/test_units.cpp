@@ -28,8 +28,15 @@ int main() {
     scenario::Scene scene;
     if (!scenario::mokra(world, b, scene, {})) return 1;
 
-    int bad = 0;
-    auto fail = [&](const std::string& what) { if (++bad < 20) printf("%s\n", what.c_str()); };
+    int bad = 0, lacking = 0;
+    // Twenty of each kind, going by how the text ends or begins: the first words, or what is left without names and numbers.
+    std::map<std::string, int> kinds;
+    auto fail = [&](const std::string& what) {
+        std::string kind;
+        for (size_t k = 0; k < what.size() && what[k] != ':' && what.compare(k, 8, ", minute"); ++k) if (std::islower(uint8_t(what[k])) || what[k] == ' ') kind += what[k];
+        if (kind.size() > 24) kind = kind.substr(kind.size() - 24);
+        if (++bad; ++kinds[kind] <= 8) printf("FAULT %s\n", what.c_str());
+    };
     for (const auto& c : b.companies) {
         int men = 0;
         int machines[sim::kKinds] = {};
@@ -83,9 +90,13 @@ int main() {
             for (auto& v : k.vehicles) { bool yes; units::vehicleModel(v.name, k.nation, yes); own += yes; if (!yes) missing.push_back(v.name); if (count(units::Item::Fighting, v.group) != v.count) fail(k.name + " has the wrong number of " + v.name); }
             for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
         }
-        for (auto& m : missing) fail("no model of its own: " + m);
+        lacking = int(missing.size());
+        bad += lacking;                                         // on a line of their own, or they would hide everything else
+        printf("no model of their own:");
+        for (size_t k = 0; k < missing.size(); ++k) printf("%s %s", k ? "," : "", missing[k].c_str());
+        puts("");
         if (kits < 40) fail("data/oob/company_types.tsv is not there, or has shrunk");
-        printf("%d company types to come, %d weapons and vehicles in them, all with models of their own\n", kits, own);
+        printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without\n", kits, own, missing.size());
         // Names without a model get something of the same side and sort.
         bool yes;
         units::Heavy h;
@@ -192,7 +203,14 @@ int main() {
             const auto& c = b.companies[size_t(f.company)];
             bool near = c.seen >= 600 && (f.born > float(b.tick - 1) || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
             for (auto& q : b.companies) near |= q.side == other && !q.gone() && std::hypot(float(q.x) / 10 - f.x, float(q.y) / 10 - f.y) < 760;
-            if (!near) fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick));
+            if (!near) {
+                float x, y, e = 1e9f;
+                one.lies(f, 1, x, y);
+                for (auto& q : b.companies) if (q.side == other && !q.gone()) e = std::min(e, std::hypot(float(q.x) / 10 - x, float(q.y) / 10 - y));
+                char more[160];
+                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", float(b.tick) - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
+                fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick) + more);
+            }
         }
         for (size_t i = 0; i < b.companies.size(); ++i) {
             const sim::Company& c = b.companies[i];
@@ -300,6 +318,35 @@ int main() {
         }
         if (led != 115 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of 115 led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
     }
+    {   // A company nobody has located: whoever stands near one of its dead sees him, and nobody sees the others.
+        sim::Battle was;
+        scenario::mokra(world, was, scene, {});
+        size_t train = 0, foe = 0;
+        while (train < was.companies.size() && sim::types[was.companies[train].type].branch != sim::Branch::Train) ++train;
+        while (foe < was.companies.size() && was.companies[foe].side == was.companies[train].side) ++foe;
+        for (size_t i = 0; i < was.companies.size(); ++i) if (i != train) was.companies[i].x = was.companies[i].y = 1000;         // everybody else is far off
+        size_t dead = 0, seen = 0, wrong = 0, middle = 0;
+        float longest = 0;
+        for (int k = 0; k < 36; ++k) {
+            units::Field f;
+            auto& t = was.companies[train];
+            t.seen = 0, t.fired = false, t.target = -1;
+            const float a = float(k) * 0.5236f, d = 690 + float(k / 12) * 50;
+            was.companies[foe].x = t.x + int32_t(std::cos(a) * d * 10), was.companies[foe].y = t.y + int32_t(std::sin(a) * d * 10);
+            f.sync(was, was, false);
+            sim::Battle is = was;
+            ++is.tick, is.companies[train].men = int16_t(is.companies[train].men - 40);
+            f.minute(was, is);
+            for (auto& o : f.fallen) if (o.company == int(train)) {
+                float x, y;
+                f.lies(o, 1, x, y);
+                const bool near = std::hypot(float(is.companies[foe].x) / 10 - x, float(is.companies[foe].y) / 10 - y) < 700, shown = f.shows(o, is.companies[foe].side);
+                longest = std::max(longest, std::hypot(o.ox, o.oy)), ++dead, seen += shown, wrong += near != shown, middle += shown && std::hypot(float(is.companies[foe].x) / 10 - o.x, float(is.companies[foe].y) / 10 - o.y) >= 760;
+            }
+        }
+        printf("dead of a train: %zu, %zu seen, %zu of those further than 760 m from its middle; they lie up to %.0f m from it\n", dead, seen, middle, double(longest));
+        if (wrong || !seen || seen == dead) fail("the dead of a train are seen by the wrong people, " + std::to_string(wrong));
+    }
     if (std::vector<int> two_{3, 7}; units::speaker(two_, [](int i) { return i == 3; }) != 7 || units::speaker(two_, [](int) { return true; }) != 3) fail("the wrong battalion gives its name");
 
     // The morning again among trees, houses and water: nobody stands in any of them, and few brush past one.
@@ -307,6 +354,9 @@ int main() {
     scenario::mokra(world, w, scene, {});
     units::Field f;
     f.land.ox = scene.x, f.land.oy = scene.y;
+    auto roads = std::make_shared<units::Roads>();
+    roads->read(world, scene.x, scene.y, float(w.ground.w * w.ground.cell), float(w.ground.h * w.ground.cell)), f.roads = roads;
+    size_t hidden[4] = {}, wrongly = 0;
     f.sync(w, w, false);
     size_t places = 0, stuck = 0, wet = 0, passes = 0, brushed = 0, jumps = 0, moved = 0, edges = 0;
     std::vector<std::vector<std::pair<float, float>>> ends(w.companies.size());
@@ -321,6 +371,13 @@ int main() {
             if (w.companies[i].gone() || f.tracks[i].cast->travel == units::Travel::Rail) { ends[i].clear(); continue; }
             const units::Track& t = f.tracks[i];
             const auto& bodies = f.bodies(int(i));
+            for (size_t k = 0; k < bodies.size() && minute % 20 == 0; ++k) if (const auto& p = f.places()[k]; p.by) {       // what he hides behind is between him and the enemy
+                const float c = std::cos(t.s[2].dir), s = std::sin(t.s[2].dir);
+                ++hidden[p.by];
+                units::Spot on;
+                if (p.by == units::Land::Ditch) wrongly += !roads->near({p.x, p.y}, 20, on) || (on.x - p.x) * c + (on.y - p.y) * s < 0.3f;
+                else { bool any = false; for (float a = 0.4f; a < 26; a += 0.3f) for (float b : {-0.8f, 0.0f, 0.8f}) any |= f.land.clearance(p.x + c * a - s * b, p.y + s * a + c * b, 0.3f) < 0.05f; wrongly += !any; }
+            }
             std::vector<std::pair<float, float>> now(bodies.size());
             for (size_t k = 0; k < bodies.size(); ++k) {
                 const auto& it = t.cast->items[k];
@@ -341,6 +398,8 @@ int main() {
         }
     }
     printf("%zu places among %d tiles: %zu in a trunk or a wall, %zu in water; %zu moves, %.2f %% of the way too close; %zu men at a wood's edge\n", places, f.land.tiles(), stuck, wet, moved, 100.0 * double(brushed) / double(passes), edges);
+    printf("in cover: %zu behind houses, %zu behind walls, %zu in ditches\n", hidden[1], hidden[2], hidden[3]);
+    if (!hidden[1] || !hidden[3] || wrongly * 20 > hidden[1] + hidden[2] + hidden[3]) fail(std::to_string(wrongly) + " take cover on the wrong side");
     if (jumps) fail(std::to_string(jumps) + " figures jump among the trees");
     if (stuck * 1000 > places) fail("too many stand in trees or houses");
     if (wet * 1000 > places) fail("too many stand in water");
@@ -349,7 +408,6 @@ int main() {
     // Columns keep to the roads: every figure of one, all along its bends, and none jumps from one minute to the next. They
     // stay near where the battle has them, cross water on bridges, and make room when they halt.
     {
-        auto roads = std::make_shared<units::Roads>();
         sim::Battle r;
         scenario::mokra(world, r, scene, {});
         auto clock = std::chrono::steady_clock::now();
@@ -362,8 +420,8 @@ int main() {
         for (size_t i = 0; i < r.companies.size(); ++i) g.attend(r, r, int(i), true);
         std::vector<std::vector<std::array<float, 2>>> ends(r.companies.size());
         size_t marching = 0, onRoad = 0, jumped = 0, wet = 0, halted = 0, clear = 0, minutes = 0;
-        double astray = 0, most = 0, slowest = 0, spent = 0;
-        std::string whoMost;
+        double astray = 0, most = 0, farthest = 0, slowest = 0, spent = 0;
+        std::string whoMost, whoFar;
         for (int minute = 0; minute < 480; ++minute) {
             const sim::Battle was = r;
             r.step(), ms(), g.minute(was, r);
@@ -378,7 +436,9 @@ int main() {
                 if (on && !t.s[2].led) fail(r.companies[i].name + " does not look for a road");
                 if (on) {
                     const units::Spot m = g.middle(int(i), 1);
-                    const double d = std::hypot(m.x - float(r.companies[i].x) / 10, m.y - float(r.companies[i].y) / 10) - double(t.lag);
+                    // Queueing for the road is not straying. Whoever turns about while he queues has his place behind him: a lag below nothing.
+                    const double away = std::hypot(m.x - float(r.companies[i].x) / 10, m.y - float(r.companies[i].y) / 10), d = away - std::fabs(double(t.lag));
+                    if (away > farthest) farthest = away, whoFar = r.companies[i].name + ", minute " + std::to_string(r.tick);
                     ++minutes, astray += std::max(0.0, d);
                     if (d > most) most = d, whoMost = r.companies[i].name + ", minute " + std::to_string(r.tick);
                 }
@@ -402,10 +462,126 @@ int main() {
         }
         printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a minute takes %.1f ms, at most %.0f\n",
             100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / 480, slowest);
+        printf("with the queues, nobody is drawn more than %.0f m from there (%s)\n", farthest, whoFar.c_str());
+        if (farthest > 600) fail("a company is drawn too far from where it is");
         if (onRoad * 100 < marching * 80) fail("columns march across country");
         if (most > 420 || astray / double(minutes) > 130) fail("columns stray too far for the sake of a road");
         if (wet * 500 > marching) fail(std::to_string(wet) + " march through water");
         if (jumped) fail(std::to_string(jumped) + " figures jump on the road");
+    }
+
+    // Somebody looks for the first time in the middle of the battle, or again after a while: everybody is where he should be,
+    // on the move if he is, and goes on without a jump. The same company looks the same whatever battle or place in it it has.
+    {
+        sim::Battle r;
+        scenario::mokra(world, r, scene, {});
+        units::Field all;
+        all.sync(r, r, false);
+        size_t companies = 0, formed = 0, moving = 0, right = 0, jumped = 0, wrong = 0;
+        for (int minute = 0; minute < 700; ++minute) {
+            sim::Battle was = r;
+            r.step(), all.show(was, r);
+            if (minute % 45 != 44) continue;
+            units::Field late;
+            late.show(was, r);
+            for (size_t i = 0; i < r.companies.size(); ++i) {
+                const auto& c = r.companies[i];
+                if (c.gone() || was.companies[i].gone()) continue;
+                const units::Track &t = late.tracks[i], &u = all.tracks[i];
+                ++companies, formed += t.s[2].form == u.s[2].form && t.s[1].form == u.s[1].form;
+                if (u.s[2].moving) ++moving, right += t.s[2].moving && t.s[1].moving;
+                int men = 0, machines = 0;
+                for (size_t k = 0; k < t.out.size(); ++k) if (!t.out[k] || t.out[k] == units::Track::Away) men += units::man(t.cast->items[k].model), machines += t.cast->items[k].role == units::Item::Fighting;
+                const bool armour = t.cast->travel == units::Travel::Own || t.cast->travel == units::Travel::Rail;
+                wrong += armour ? machines != c.vehiclesRunning() : men != c.men;
+            }
+            const sim::Battle then = r;
+            sim::Battle next = r;
+            next.step();
+            std::vector<std::vector<units::Body>> ends;
+            for (size_t i = 0; i < r.companies.size(); ++i) ends.push_back(late.bodies(int(i)));
+            late.show(then, next);
+            for (size_t i = 0; i < r.companies.size(); ++i) if (!next.companies[i].gone() && !then.companies[i].gone()) {
+                const auto& n = late.bodies(int(i));
+                for (size_t k = 0; k < n.size(); ++k) if (!late.tracks[i].out[k]) jumped += std::hypot(ends[i][k].x1 + ends[i][k].ox1 - n[k].x0 - n[k].ox0, ends[i][k].y1 + ends[i][k].oy1 - n[k].y0 - n[k].oy0) > 0.06f;
+            }
+            // Away for twenty minutes, and back: what lay there still lies there.
+            const size_t lay = late.fallen.size();
+            for (int k = 0; k < 20; ++k) next.step();
+            const sim::Battle much = next;
+            next.step(), late.show(much, next);
+            if (late.fallen.size() < lay) fail("the dead are gone when one comes back");
+            for (size_t i = 0; i < next.companies.size(); ++i) for (int kind = 0; kind < 2; ++kind) {
+                const auto& c = next.companies[i];
+                int lie = 0, should = 0;
+                for (auto& f : late.fallen) lie += f.company == int(i) && f.kind == (kind ? units::Fallen::Broken : units::Fallen::Burnt);
+                for (int k = 0; k < sim::kKinds; ++k) should += kind ? c.broken[k] : c.wrecked[k];
+                if (!kind && lie != should) fail(c.name + ": " + std::to_string(lie) + " wrecks lie there after a gap, " + std::to_string(should) + " were lost");
+            }
+        }
+        printf("seen for the first time in the middle: %.0f %% stand as if one had always looked, %zu of %zu that move are moving\n", 100.0 * double(formed) / double(companies), right, moving);
+        if (formed * 100 < companies * 90 || right * 100 < moving * 95) fail("whoever is seen for the first time stands wrong");
+        if (wrong) fail(std::to_string(wrong) + " companies have the wrong strength when first seen");
+        if (jumped) fail(std::to_string(jumped) + " figures jump in the minute after they are first seen");
+        // Those behind the line: as many carts, lorries and men as the table says, and nobody in armour.
+        {
+            const units::Cast carts = units::make(units::kitOf("supply column", sim::Branch::Rifle, units::German, 120, "rifles:120", "horse wagon:30,field kitchen:1"), 1), staff = units::make(units::kitOf("division staff", sim::Branch::MotorRifle, units::German, 90, "rifles:90", "staff car:12,lorry:14"), 1);
+            auto count = [](const units::Cast& c, auto&& f) { return int(std::count_if(c.items.begin(), c.items.end(), f)); };
+            auto carries = [](const units::Item& it) { return it.role == units::Item::Transport; };
+            auto men = [](const units::Item& it) { return units::man(it.model); };
+            if (!carts.service || !staff.service || count(carts, carries) != 31 || count(staff, carries) != 26 || count(carts, men) != 120 || count(staff, men) != 90 || carts.travel != units::Travel::Foot || staff.travel != units::Travel::Truck) fail("a supply column or a staff is dressed wrong");
+            if (count(carts, [](auto& it) { return it.role == units::Item::Fighting; }) + count(staff, [](auto& it) { return it.role == units::Item::Fighting; })) fail("lorries fight");
+        }
+        // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
+        units::Field f;
+        const units::Cast ranger = units::make(units::kitOf("Polish machine-gun company of 1939", sim::Branch::MachineGun, units::Polish, 200, "rifles:120,heavy machine guns:12,81 mm mortars:2", ""), 1);
+        sim::Battle g;
+        scenario::mokra(world, g, scene, {});
+        for (auto& c : g.companies) f.dress.push_back(sim::types[c.type].branch == sim::Branch::MachineGun ? &ranger : nullptr);
+        size_t shots = 0, from = 0;
+        for (int minute = 0; minute < 400; ++minute) {
+            const sim::Battle was = g;
+            g.step(), f.show(was, g);
+            for (size_t i = 0; i < g.companies.size(); ++i) if (f.dress[i]) {
+                f.place(g, int(i));
+                for (uint32_t q = f.volleys.back().first[i]; q < f.volleys.back().first[i + 1]; ++q) ++shots, from += f.volleys.back().shots[q].item >= 0;
+            }
+        }
+        if (!shots || from * 100 < shots * 95) fail("only " + std::to_string(from) + " of " + std::to_string(shots) + " shots of a company in other dress come from its weapons");
+    }
+
+    // At rest in a hamlet of one, two or three yards nobody heaps a whole company into them.
+    {
+        sim::Battle r;
+        scenario::mokra(world, r, scene, {});
+        size_t foot = 0;
+        while (foot < r.companies.size() && units::castOf(r.companies[foot].type, r.companies[foot].side).travel != units::Travel::Foot) ++foot;
+        if (foot == r.companies.size()) foot = 0;               // riders then: men and horses
+        int hamlets = 0;
+        size_t thickest = 0;
+        units::Land ground;
+        ground.ox = scene.x, ground.oy = scene.y;
+        for (int y = 2000; y < r.ground.h * r.ground.cell - 2000 && hamlets < 12; y += 700) for (int x = 2000; x < r.ground.w * r.ground.cell - 2000 && hamlets < 12; x += 700) {
+            for (int q = 0; q < 9; ++q) ground.load(world, scene.x + x + (q % 3 - 1) * 200, scene.y + y + (q / 3 - 1) * 200);
+            const size_t yards = ground.yards(float(x), float(y), 130, 24).size();
+            if (!yards || yards > 3) continue;
+            ++hamlets;
+            auto& c = r.companies[foot];
+            c.x = x * 10, c.y = y * 10, c.path.clear(), c.dug = 0, c.moving = c.fired = false, c.target = -1, c.suppression = 0;
+            units::Field f;
+            f.land.ox = scene.x, f.land.oy = scene.y;
+            for (int q = 0; q < 9; ++q) f.land.load(world, scene.x + x + (q % 3 - 1) * 200, scene.y + y + (q / 3 - 1) * 200);
+            f.show(r, r);
+            const auto& bodies = f.bodies(int(foot));
+            if (f.tracks[foot].s[2].form != units::Rest) { fail("a company left alone does not rest"); break; }
+            for (size_t i = 0; i < bodies.size(); ++i) {
+                size_t near = 0;
+                for (size_t k = 0; k < bodies.size(); ++k) near += std::hypot(bodies[i].x1 - bodies[k].x1, bodies[i].y1 - bodies[k].y1) < 4.5f;
+                thickest = std::max(thickest, near);
+            }
+        }
+        printf("quarters in %d hamlets: at most %zu men and horses within 4.5 m of one\n", hamlets, thickest);
+        if (hamlets < 5 || thickest > 26) fail("a company at rest stands in a heap");
     }
 
     // Nobody skates: whoever is drawn at a pace between life and twenty times that seems to move as fast as such a thing can,
@@ -421,7 +597,7 @@ int main() {
             now.step();
             if (keep) days.push_back(now);
         }
-        struct Speeds { std::vector<float> men, tanks; } seen;
+        struct Speeds { std::vector<float> men, tanks, march, drive; } seen;
         auto film = [&](std::function<std::pair<double, double>(double)> view, bool steady) {       // times, metres of distance, by seconds
             double backwards = 0;
             size_t late = 0, off = 0, rounds = 0;
@@ -444,14 +620,23 @@ int main() {
                         size = units::drawnSize(float(dist)), f.hurry = float(times) / size;
                         for (size_t i = 0; i < is.companies.size(); ++i) {
                             const units::Track& c = f.tracks[i];
-                            if (was.companies[i].gone() || !c.s[2].assault || !c.s[2].moving || c.s[1].form != units::Line || c.s[2].form != units::Line) continue;
+                            const bool marches = c.s[1].form == units::Column && c.s[2].form == units::Column && c.cast->travel != units::Travel::Rail;
+                            if (was.companies[i].gone() || !c.s[2].moving || (!marches && (!c.s[2].assault || c.s[1].form != units::Line || c.s[2].form != units::Line))) continue;
                             f.bodies(int(i));
                             if (f.retime(f.tracks[i], float(share))) f.volleys.back().placed[i] = 0;
                             f.place(is, int(i));
                             for (size_t m = 0; m < c.bodies.size(); ++m) {
                                 const auto& it = c.cast->items[m];
                                 const units::Body& o = c.bodies[m];
-                                if (c.out[m] || o.host >= 0 || (it.role != units::Item::Rifleman && it.role != units::Item::Fighting)) continue;
+                                if (marches && steady && !c.out[m] && o.host < 0 && m % 5 == 0) {
+                                    float x, y, h;
+                                    bool go;
+                                    f.at(int(i), m, float(share), size, x, y, h, go);
+                                    auto [q, fresh] = last.try_emplace({i, m}, std::array<float, 3>{x, y, 0});
+                                    if (!fresh) (units::man(it.model) && it.seat == units::kClips ? seen.march : seen.drive).push_back(std::hypot(x - q->second[0], y - q->second[1]) / f.drawnAs(c, m, float(share), size) * 30), q->second = {x, y, 0};
+                                    continue;
+                                }
+                                if (marches || c.out[m] || o.host >= 0 || (it.role != units::Item::Rifleman && it.role != units::Item::Fighting)) continue;
                                 float x, y, h;
                                 bool go;
                                 f.at(int(i), m, float(share), size, x, y, h, go);
@@ -488,6 +673,9 @@ int main() {
             film([&](double) { return std::pair{times, dist}; }, true);
             const float men = at(seen.men, 0.99), half = at(seen.men, 0.5), tanks = at(seen.tanks, 0.99), slow = at(seen.tanks, 0.5);
             printf("%3.0f times from %4.0f m: men run at %.1f, at most %.1f m/s; tanks drive at %.0f, at most %.0f km/h\n", times, dist, half, men, slow * 3.6f, tanks * 3.6f);
+            if (!seen.march.empty()) printf("                      on the march: men %.1f, at most %.1f m/s", at(seen.march, 0.5), at(seen.march, 0.99));
+            if (!seen.drive.empty()) printf("%s; riders and vehicles %.0f, at most %.0f km/h", seen.march.empty() ? "                      on the march" : "", at(seen.drive, 0.5) * 3.6f, at(seen.drive, 0.99) * 3.6f);
+            puts("");
             if (seen.men.empty() || men > 7.5f || tanks * 3.6f > 75) fail("they skate");
         }
         film([](double t) { const double d = 1000 * std::exp(1.6 * std::sin(t * 0.7)); return std::pair{std::min(10.0, std::max(3.0, d / 120)), d}; }, false);
@@ -495,6 +683,8 @@ int main() {
     }
     printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
     printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
-    printf(bad ? "units FAILED, %d faults\n" : "units passed\n", bad);
+    for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
+    if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);
+    else puts("units passed");
     return bad != 0;
 }

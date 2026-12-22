@@ -35,6 +35,8 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "account") { Account a; int due = 0; if (w >> a.open >> a.end >> a.foes >> a.paper >> a.from >> a.until >> a.before.dead >> a.before.prisoners >> a.before.tanks >> a.before.planes >> due && a.end >= 0 && a.end <= Account::Won) account_ = a, accountDue_ = due; }
             if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
             if (what == "west") w >> westFrom_;
+            if (what == "aim" && g.war) book_.load(line, *g.war);
+            if (what == "aimseen") for (std::string id; w >> id;) aimsSeen_.insert(id);
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
         }
@@ -49,6 +51,8 @@ void Ui::save(app::Game& g, savefile::File& f) {
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
     if (westFrom_ >= 0) o << "west " << westFrom_ << "\n";
     for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
+    o << book_.save();                                          // his own aims: here and not with the war, which must not know of them
+    if (!aimsSeen_.empty()) { o << "aimseen"; for (auto& id : aimsSeen_) o << ' ' << id; o << "\n"; }
     const std::string s = o.str();
     f.parts.push_back({"desk", {s.begin(), s.end()}});
 }
@@ -508,7 +512,7 @@ void Ui::desk(app::Game& g) {
         if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (!put_.count(q.id)) {
             put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);
-            call(g, q.from + ": " + q.title, q.kind == app::Paper::Question ? "Answer by " + dateOf(q.due / 24) + "." : "", {}, DeskPaper), wirePaper_ = q.id;
+            call(g, q.id.starts_with("aim:") ? q.title : q.from + ": " + q.title, q.kind == app::Paper::Question ? "Answer by " + dateOf(q.due / 24) + "." : "", {}, DeskPaper), wirePaper_ = q.id;
         } else if (q.kind == app::Paper::Question && put_[q.id] == 1 && q.due - g.war->hour <= 24 && q.due - q.hour > 48) {
             put_[q.id] = 2;
             if (!g.paused && open_ != q.id) {

@@ -17,6 +17,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `air.cpp` | Missions by zones of 128 km |
 | `intel.cpp` | What each nation knows of the others |
 | `player.cpp` | What a player can ask and order |
+| `aims.hpp`, `aims.cpp` | Aims he sets himself: they read the war and change nothing; [aims.md](aims.md) |
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
 | `changes.cpp` | Formations that change, end and come on their dates |
 | `troops.cpp` | Troops of corps and armies, lent to divisions |

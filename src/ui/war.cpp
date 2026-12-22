@@ -129,6 +129,7 @@ void Ui::warBegin(app::Game& g) {
     if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
+    aimsBegin(g);
     warOld_ = g.war ? g.war->events.size() : 0;
 }
 
@@ -263,6 +264,7 @@ void Ui::warUpdate(app::Game& g) {
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
     decisions(g);
+    if (aimsAt_ != c.hour && g.front) aimsHour(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
@@ -442,6 +444,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
         else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();
+        else if (aims_) aims_ = aimsCame_ = false;
         else if (skies_ || waters_) skies_ = waters_ = false;
         else openMenu();
         return true;
@@ -502,6 +505,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         if (openHq(g) >= 0) orderSheet(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
+        if (aims_) aimsSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;
     // What an order would do, while it waits for its place.
@@ -554,9 +558,10 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         rows.clear(), child(-1, 2, 0, child);
     }
     const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 22 * s;
-    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - 46 * s) / step));
+    const float line = !countries_ && !skies_ && !waters_ && aimsLine(g) ? step + 2 * s : 0;      // his aims, above the first army
+    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - 46 * s - line) / step));
     if (rows.size() > most) rows.resize(most);
-    float tall = float(rows.size()) * step;
+    float tall = float(rows.size()) * step + line;
     if (countries_) {                                           // as long as the list, as far as there is room
         int n = 0;
         for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
@@ -578,7 +583,8 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     if (countries_) return countriesPage(p, g, army_);
     if (skies_) return airList(p, g, army_);
     if (waters_) return seaRowsPage(p, g, army_);
-    float y = army_.y0 + 38 * s;
+    if (line > 0) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 37 * s, army_.x1 - 5 * s, army_.y0 + 37 * s + step});
+    float y = army_.y0 + 38 * s + line;
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];
         const Rect r{army_.x0 + 5 * s, y, army_.x1 - 5 * s, y + step};
@@ -985,13 +991,14 @@ void Ui::overSheet(Paint& p, app::Game& g) {
     for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != g.nation && (account_.foes >> i & 1)) foes.push_back(int(i));
     std::stable_sort(foes.begin(), foes.end(), [&](int a, int b) { return c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
     if (foes.size() > 5) foes.resize(5);
+    const auto mine = aimsAccount(g);
     int land = 0, held = 0, given = 0;                          // of the land it began with: where others' troops stand, and what is another's by treaty
     for (int k : c.ground->landCells) if (c.ground->home[size_t(k)] == g.nation) {
         ++land;
         if (!c.law.empty() && c.law[size_t(k)] != g.nation) ++given;
         else if (c.owner[size_t(k)] != g.nation && !c.friends(g.nation, c.owner[size_t(k)])) ++held;
     }
-    const float s = p.s, l = std::max(1.0f, s), w = 560 * s, h = (388 + float(foes.size()) * 29 + (given ? 29 : 0)) * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
+    const float s = p.s, l = std::max(1.0f, s), w = 560 * s, h = (388 + float(foes.size() + mine.size()) * 29 + (given ? 29 : 0) + (mine.empty() ? 0 : 12)) * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 13);
@@ -1015,6 +1022,8 @@ void Ui::overSheet(Paint& p, app::Game& g) {
         const std::string with = account_.end == Account::Armistice ? "an armistice with us" : "at peace with us";
         row(f.name, f.fallen ? "has laid down its arms" : foe ? busy ? "fights on" : "has won" : with + (busy ? ", and fights others" : ""), f.fallen ? kBlue : foe ? kRed : kInk);
     }
+    if (!mine.empty()) y += 12 * s;
+    for (auto& [title, what] : mine) row(title, what);
     p.t.box(x, y, e, y + l, kRule);
     if (lost) p.sign(x, y0 + h - 58 * s, Account::fighting(c.nations) ? "The war of the others goes on, and can be watched." : "Nobody fights any more.", 12.5f, kFaint);
     button(p, {x, y0 + h - 46 * s, x + 150 * s, y0 + h - 20 * s}, "Begin anew", 0, false, [this, &g] { end_ = false, toStarts(g); }, kInk, "over:anew");
@@ -1027,7 +1036,8 @@ void Ui::endSheet(Paint& p, app::Game& g) {
     for (auto& n : c.nations) if (n.name == "Poland") foe = &n;
     if (!foe) { end_ = false; return; }
     const Nation& us = c.nations[g.nation];
-    const float s = p.s, l = std::max(1.0f, s), w = 560 * s, h = 470 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
+    const auto mine = aimsAccount(g);
+    const float s = p.s, l = std::max(1.0f, s), w = 560 * s, h = (470 + (mine.empty() ? 0 : 12) + float(mine.size()) * 29) * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 13);
@@ -1047,6 +1057,8 @@ void Ui::endSheet(Paint& p, app::Game& g) {
     row("First Germans before Warsaw", day(reached_), "8 September"), row("Warsaw falls", day(fell_), "28 September"), row("The last resistance ends", day(c.hour), "6 October");
     row("Our killed, wounded and missing", thousands(us.dead), "about 45,000"), row("Our tanks lost for good", thousands(us.tanksLost), "217 to 236"), row("Our aircraft lost", thousands(us.planesLost), "285");
     row("Polish killed and wounded", about(foe->dead), "about 200,000"), row("Polish prisoners, all sides", about(foe->prisoners), "about 660,000"), row("Polish troops interned", about(foe->interned), "about 85,000");
+    if (!mine.empty()) y += 12 * s;
+    for (auto& [title, what] : mine) p.t.box(x, y, e, y + l, kRule), y += 22 * s, p.sign(x, y, title, 14), p.type(e, y, what, 13.5f, kInk, Right), y += 7 * s;
     p.t.box(x, y, e, y + l, kRule);
     button(p, {e - 150 * s, y0 + h - 46 * s, e, y0 + h - 20 * s}, "Carry on", 0, false, [this] { end_ = false; }, kBlue);
 }

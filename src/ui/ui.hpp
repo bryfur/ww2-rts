@@ -1,5 +1,6 @@
 // The player's table: the map with orders and plans drawn on it, and the papers around it.
 #pragma once
+#include "campaign/aims.hpp"
 #include "paint.hpp"
 #include "words.hpp"
 #include "account.hpp"
@@ -200,6 +201,20 @@ private:
     double choseAt_ = -10, leftX_ = 0, leftY_ = 0, leftDist_ = 1e6;        // where one looked before beginning anew
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
+
+    // aims.cpp: the aims he has set himself, I. The war does not know of them
+    void aimsBegin(app::Game&);
+    void aimsHour(app::Game&);
+    bool aimsLine(const app::Game&) const;                     // there is something to say on the paper of his armies
+    void drawAimsLine(Paint&, app::Game&, Rect);
+    void aimsSheet(Paint&, app::Game&);
+    std::vector<std::pair<std::string, std::string>> aimsAccount(const app::Game&) const;
+    aims::Book book_;
+    std::vector<aims::Offer> aimOffers_;                       // of this hour
+    std::set<std::string> aimsSeen_;                           // those he has had before him
+    bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
+    int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with
+
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
 

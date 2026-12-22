@@ -176,7 +176,7 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 226 * s, y0 + h - 44 * s, e - 118 * s, y0 + h - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
     button(p, {e - 110 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this, &g, id = q.id] {
-        if (id.starts_with("opening:")) tonight_ = true;      // and then how things stand
+        if (id.starts_with("opening:")) tonight_ = true, aims_ = aimsCame_ = !aimOffers_.empty();      // and then how things stand, and what he is after
         sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     }, kInk, "read:away");
 }

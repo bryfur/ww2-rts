@@ -251,8 +251,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             o.z = ground(v, m, x, y), o.placed = !moving;
             if (!foot) slope(v, m, x, y, 1.0f, o.nx, o.ny);
         }
-        // Who sits in it, or on it, leans with it.
-        const bool aboard = foot && it.host >= 0 && o.march0 && o.march1 && it.seat != kClips && !horse(cast.items[size_t(it.host)].model) && !man(cast.items[size_t(it.host)].model) && !rail;
+        // Who sits in it, or on it, leans with it; not a gunner who rides a horse of his own far behind his gun.
+        const bool aboard = foot && it.host >= 0 && it.hosted >> Column & 1 && o.march0 && o.march1 && it.seat != kClips && !horse(cast.items[size_t(it.host)].model) && !man(cast.items[size_t(it.host)].model) && !rail;
         if (aboard) {
             const Body& w = t.bodies[size_t(it.host)];
             const physics::Pose q = poseOf(t, size_t(it.host), m.f, size);

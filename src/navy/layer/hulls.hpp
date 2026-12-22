@@ -9,6 +9,8 @@
 #include "navy/navy.hpp"
 #include "units/fire.hpp"
 #include <unordered_map>
+#include <unordered_set>
+#include <utility>
 
 namespace navy {
 class Hulls {
@@ -44,12 +46,16 @@ private:
     Laid lay(const Navy& n, const std::vector<int>& salvoes, int calibre, int range, double x0, double y0, float heading, double t) const;
     Pose pit(const Navy& n, const Battery& b, int gun) const;   // where a gun of a battery on the shore stands
     void batteries(app::View& v, const Navy& n);
+    void fell(app::View& v, const Navy& n);
+    void mist(app::View& v, const Navy& n);
     void water(const Seen& q);
     void smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash);
     void funnels(const Seen& q);
     void fires(const Seen& q);
     void salvo(app::View& v, app::Game& g, const Salvo& s, int number, bool past);      // past: of the hour before
-    void stars(const Navy& n);
+    void lights(const Navy& n);                                 // who is lit up in the dark, and by whom
+    void stars();
+    uint32_t thrown(const Seen& q) const;
     void night(app::Game& g, const Seen& q);                    // searchlights; ships that hide nothing carry lights
     void signals(app::Game& g, const Seen& q);
     static Pose then(const Navy& n, int ship, double second);   // also before the hour that is laid out
@@ -64,11 +70,17 @@ private:
     std::unordered_map<int, Look> looks_;
     std::vector<Seen> seen_;
     struct Torn { Vec3 at; float age; uint32_t hash; float length, c, s; };
+    struct Beam_ { int by, at; Vec3 from, to; };                // from: from her towards the searchlight; to: where she is, from the eye
+    struct Star { Vec3 at; float on; uint32_t hash; };
+    std::vector<Beam_> beams_;
+    std::vector<Star> stars_;
     std::vector<Torn> torn_;                                    // ships that broke in two a moment ago
     std::vector<Hull> hulls_;
     std::vector<Way> ways_;
     std::vector<Splash> splashes_;
     std::vector<std::vector<int>> by_;                          // [ship, then battery]: the salvoes, in order; those of the hour before as ~number
+    std::unordered_map<uint64_t, std::vector<Pose>> felled_;    // [tile of houses and trees]: the guns that no tree may stand before
+    size_t shore_ = 0; bool fells_ = false;                     // how many batteries that was worked out for; the land asks us
     int hour_ = -1; size_t many_ = 0, past_ = 0;
     units::Fire fire_;
     units::Moment m_;

@@ -6,10 +6,17 @@ layout(location = 0) in vec3 vPos;
 layout(location = 1) in vec3 vNormal;
 layout(location = 2) in vec3 vUv;
 layout(location = 3) in vec4 vTone;
-layout(location = 4) flat in uvec4 vWhat;                   // kind | burnt << 8, tint, paint
+layout(location = 4) flat in uvec4 vWhat;                   // kind | burnt << 8, tint, paint; of a ship two lights thrown on her
 layout(location = 0) out vec4 outColour;
 
-const uint HOUSE = 5u, TREE = 6u;
+const uint HOUSE = 5u, TREE = 6u, SHIP = 9u;
+// A light from far, a searchlight or a star shell: 6 bits each for where it comes from, folded as normals are, and 4 for how strong. As src/navy/layer/hulls.cpp packs it.
+vec4 thrown(uint w) {
+    vec2 o = vec2(w & 63u, w >> 6 & 63u) / 31.5 - 1.0;
+    vec3 d = vec3(o, 1.0 - abs(o.x) - abs(o.y));
+    if (d.z < 0.0) d.xy = (1.0 - abs(d.yx)) * vec2(d.x >= 0.0 ? 1.0 : -1.0, d.y >= 0.0 ? 1.0 : -1.0);
+    return vec4(normalize(d), float(w >> 12 & 15u) / 15.0);
+}
 #ifdef CUT
 // Twigs are thinner than a point of the picture from some distance on. Close by they are cut out; farther off the texture says what share of a point they cover, and
 // that share is drawn: of the four samples of a point, and over neighbouring points, so that a bare crown becomes a grey haze through which the ground shows.
@@ -109,6 +116,12 @@ void main() {
     float reached = cloudShade(vPos) * sunlight(vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
     float nl = dot(n, frame.sun), lit = max(nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
     vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
+    // vWhat.w of a ship: Instance::pose2, the lights thrown on her in the dark; 0 by day, and then nothing is done here.
+    if (kind == SHIP && vWhat.w != 0u) for (int i = 0; i < 2; ++i) {
+        vec4 t = thrown(i == 0 ? vWhat.w & 0xffffu : vWhat.w >> 16);
+        float falls = max(dot(n, t.xyz), 0.0) * corner * t.w;
+        col += (c * (1.0 - metal) + 0.04 * pow(max(dot(n, normalize(v + t.xyz)), 0.0), 24.0)) * (i == 0 ? vec3(1.75, 1.85, 1.90) : vec3(0.95, 0.86, 0.66)) * falls;
+    }
     vec3 h = normalize(v + frame.sun), f0 = mix(vec3(0.035), c, metal);
     float nh = max(dot(n, h), 0.0), nv = max(dot(n, v), 0.05), a2 = pow(rough, 4.0), d = nh * nh * (a2 - 1.0) + 1.0, l = max(nl, 0.0);
     vec3 f = f0 + (1.0 - f0) * pow(max(1.0 - max(dot(h, v), 0.0), 0.0), 5.0);

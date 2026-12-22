@@ -1,4 +1,4 @@
-// Fights for the Westerplatte over and over and compares with history.   westerplatte [--runs N] [--seed S] [--threads N] [--log] [--where]
+// Fights for the Westerplatte over and over and compares with history.   westerplatte [--runs N] [--seed S] [--threads N] [--log] [--where] [--no-ship] [--without RULE]
 #include "westerplatte.hpp"
 #include <algorithm>
 #include <atomic>
@@ -13,14 +13,17 @@ int main(int argc, char** argv) {
     int runs = 40;
     uint64_t seed = 1;
     unsigned threads = 4;
-    bool log = false, where = false;
+    bool log = false, where = false, ship = true;
+    uint32_t without = 0;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--runs") && i + 1 < argc) runs = std::max(1, std::atoi(argv[++i]));
         else if (!std::strcmp(argv[i], "--seed") && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
         else if (!std::strcmp(argv[i], "--threads") && i + 1 < argc) threads = unsigned(std::max(1, std::atoi(argv[++i])));
         else if (!std::strcmp(argv[i], "--log")) log = true;
         else if (!std::strcmp(argv[i], "--where")) where = true;
-        else return std::fprintf(stderr, "westerplatte [--runs N] [--seed S] [--threads N] [--log] [--where]\n"), 2;
+        else if (!std::strcmp(argv[i], "--no-ship")) ship = false;
+        else if (!std::strcmp(argv[i], "--without") && i + 1 < argc) without |= sim::Battle::rule(argv[++i]);
+        else return std::fprintf(stderr, "westerplatte [--runs N] [--seed S] [--threads N] [--log] [--where] [--no-ship] [--without RULE]\n"), 2;
     }
     const char *d = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
     const std::string data = d ? d : std::string(home ? home : ".") + "/ww2-data";
@@ -30,6 +33,8 @@ int main(int argc, char** argv) {
     sim::Battle first;
     Scene s;
     if (!westerplatte(world, first, s, {})) return 1;
+    if (ship) battleship(world, first, s);
+    first.without = without;
     const int begin = first.tick / 1440 * 1440, end = begin + 6 * 1440 + 10 * 60 + 15;       // the 7th, 10:15
     auto day = [&](int tick) { return (tick - begin) / 1440 + 1; };
     if (where) {

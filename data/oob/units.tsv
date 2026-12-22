@@ -8,10 +8,10 @@ ger_d61	ger_c1	Germany	division	German infantry division, 2nd wave	61st Infantry
 ger_pzkempf	ger_c1	Germany	division	German Panzer Division Kempf	Panzer Division Kempf	Werner Kempf	53.360	20.600	100	1939-09-01	niehorster,niehorster_org	medium
 ger_rdeutschland	ger_pzkempf	Germany	regiment	German motorised regiment	SS Regiment Deutschland (motorised)	Felix Steiner	53.360	20.610	100	1939-09-01	dewiki,niehorster,memory	medium
 ger_rssart	ger_pzkempf	Germany	regiment	German SS artillery regiment	SS Artillery Regiment	Peter Hansen	53.360	20.590	100	1939-09-01	dewiki,niehorster,memory	medium
-ger_cwodrig	ger_a3	Germany	corps		Corps Wodrig	Albert Wodrig	53.550	20.980			niehorster	low
+ger_cwodrig	ger_a3	Germany	corps		Corps Wodrig	Albert Wodrig	53.550	20.980			niehorster,dap20255 (map 7)	medium
 ger_d1	ger_cwodrig	Germany	division	German infantry division, 1st wave	1st Infantry Division	Joachim von Kortzfleisch	53.355	20.720	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d12	ger_cwodrig	Germany	division	German infantry division, 1st wave	12th Infantry Division	Ludwig von der Leyen	53.400	20.900	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_c21	ger_a3	Germany	corps		XXI Corps	Nikolaus von Falkenhorst	53.596	19.568			niehorster	low
+ger_c21	ger_a3	Germany	corps		XXI Corps	Nikolaus von Falkenhorst	53.756	19.204			niehorster,dap20255 (map 7)	medium
 ger_d21	ger_c21	Germany	division	German infantry division, 1st wave	21st Infantry Division	Kuno-Hans von Both	53.600	19.270	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d228	ger_c21	Germany	division	German infantry division, 3rd wave	228th Infantry Division	Hans Suttner	53.535	19.310	100	1939-09-01	niehorster,ldw	medium
 ger_cbrand	ger_a3	Germany	corps		Group Brand	Albrecht Brand	54.030	21.770			niehorster	medium
@@ -19,20 +19,20 @@ ger_bloetzen	ger_cbrand	Germany	brigade	German Landwehr brigade	Lötzen Brigade	
 ger_bgoldap	ger_cbrand	Germany	brigade	German Landwehr brigade	Goldap Brigade		54.310	22.310	80	1939-09-01	niehorster	medium
 ger_bkoenigsberg	ger_cbrand	Germany	brigade	German fortress garrison	Königsberg Fortress	Albrecht Brand	54.700	20.497	100	1939-09-01	niehorster	high
 ger_g15	ger_a3	Germany	brigade	German frontier guard brigade	Frontier Guard Command 15	Wilhelm Schede	53.630	21.810	100	1939-09-01	niehorster	low
-ger_d217	ger_a3	Germany	division	German infantry division, 3rd wave	217th Infantry Division	Richard Baltzer	53.420	20.030	100	1939-09-01	niehorster,ldw,plwiki,tessin	medium
+ger_d217	ger_a3	Germany	division	German infantry division, 3rd wave	217th Infantry Division	Richard Baltzer	53.580	20.270	100	1939-09-01	niehorster,ldw,plwiki,tessin,dap20255 (map 7)	medium
 ger_bcav1	ger_a3	Germany	brigade	German cavalry brigade	1st Cavalry Brigade	Kurt Feldt	53.500	21.340	100	1939-09-01	niehorster	medium
 ger_gmedem	ger_a3	Germany	brigade	German frontier guard brigade	Group Medem	Walther von Medem	54.036	19.027	100	1939-09-01	niehorster	medium
 ger_geberhardt	ger_a3	Germany	brigade	German frontier guard brigade	Group Eberhardt	Friedrich-Georg Eberhardt	54.360	18.640	85	1939-09-01	niehorster,enwiki	high
 ger_ssdanzig	ger_geberhardt	Germany	battalion	German SS battalion	SS Home Guard Danzig	Hans-Friedemann Goetze	54.360	18.650	100	1939-09-01	dewiki,enwiki	medium
 ger_mstosstrupp	ger_geberhardt	Germany	battalion	German naval assault company	Naval Assault Company	Wilhelm Henningsen	54.401	18.668	100	1939-09-01	plwiki,1939pl	medium
 ger_a4	ger_ag_n	Germany	army		4th Army	Günther von Kluge	53.420	16.818			niehorster	high
-ger_c2	ger_a4	Germany	corps		II Corps	Adolf Strauß	53.400	16.950			niehorster	low
+ger_c2	ger_a4	Germany	corps		II Corps	Adolf Strauß	53.400	16.950			niehorster,dap20255 (map 7)	medium
 ger_d3	ger_c2	Germany	division	German infantry division, 1st wave	3rd Infantry Division	Walter Lichel	53.410	17.150	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d32	ger_c2	Germany	division	German infantry division, 1st wave	32nd Infantry Division	Franz Böhme	53.490	17.260	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_c3	ger_a4	Germany	corps		III Corps	Curt Haase	53.290	16.970			niehorster	low
+ger_c3	ger_a4	Germany	corps		III Corps	Curt Haase	53.290	16.970			niehorster,dap20255 (map 7)	medium
 ger_d50	ger_c3	Germany	division	German infantry division, 50th	50th Infantry Division	Konrad Sorsche	53.355	17.050	100	1939-09-01	niehorster,ldw,tessin	high
 ger_bnetze	ger_c3	Germany	brigade	German frontier guard brigade	Netze Brigade	Eccard von Gablenz	53.130	16.780	100	1939-09-01	niehorster	medium
-ger_c19	ger_a4	Germany	corps		XIX Corps (motorised)	Heinz Guderian	53.630	17.160			niehorster	low
+ger_c19	ger_a4	Germany	corps		XIX Corps (motorised)	Heinz Guderian	53.630	17.160			niehorster,dap20255 (map 7)	medium
 ger_d2m	ger_c19	Germany	division	German motorised infantry division	2nd Infantry Division (motorised)	Paul Bader	53.630	17.380	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d20m	ger_c19	Germany	division	German motorised infantry division	20th Infantry Division (motorised)	Mauritz von Wiktorin	53.700	17.360	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_pz3	ger_c19	Germany	division	German panzer division, 3rd	3rd Panzer Division	Leo Geyr von Schweppenburg	53.560	17.320	100	1939-09-01	niehorster,ldw,tessin	medium
@@ -42,17 +42,17 @@ ger_g1b	ger_g1	Germany	brigade	German frontier guard brigade	Frontier Guard Regi
 ger_g2	ger_a4	Germany	brigade	German frontier guard brigade	Frontier Guard Command 2	Friedrich Büchs	53.020	16.450	130	1939-09-01	niehorster	medium
 ger_g12	ger_a4	Germany	brigade	German frontier guard brigade	Frontier Guard Command 12	Hermann Metz	52.445	15.580	150	1939-09-01	niehorster	medium
 ger_d23	ger_a4	Germany	division	German infantry division, 1st wave	23rd Infantry Division	Walter von Brockdorff-Ahlefeldt	53.680	17.000	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_d218	ger_a4	Germany	division	German infantry division, 3rd wave	218th Infantry Division	Woldemar von Grote	53.708	16.699	100	1939-09-01	niehorster,ldw,tessin	low
-ger_d73	ger_ag_n	Germany	division	German infantry division, 2nd wave	73rd Infantry Division	Friedrich von Rabenau	53.265	16.470	100	1939-09-01	niehorster,ldw,tessin	medium
+ger_d218	ger_a4	Germany	division	German infantry division, 3rd wave	218th Infantry Division	Woldemar von Grote	53.897	16.835	100	1939-09-01	niehorster,ldw,tessin,dap20255 (map 7)	medium
+ger_d73	ger_ag_n	Germany	division	German infantry division, 2nd wave	73rd Infantry Division	Friedrich von Rabenau	53.350	16.090	100	1939-09-01	niehorster,ldw,tessin,dap20255 (map 7)	medium
 ger_d206	ger_ag_n	Germany	division	German infantry division, 3rd wave	206th Infantry Division	Hugo Höfl	54.632	21.811	100	1939-09-01	niehorster,ldw	medium
 ger_d208	ger_ag_n	Germany	division	German infantry division, 3rd wave	208th Infantry Division	Moritz von Andreas	53.089	16.121	100	1939-09-02	ldw,niehorster,tessin	medium
-ger_pz10	ger_ag_n	Germany	division	German panzer division, 10th	10th Panzer Division	Ferdinand Schaal	54.030	17.000	100	1939-09-01	niehorster,dewiki,tessin	low
+ger_pz10	ger_ag_n	Germany	division	German panzer division, 10th	10th Panzer Division	Ferdinand Schaal	53.700	16.640	100	1939-09-01	niehorster,dewiki,tessin,dap20255 (map 7)	medium
 ger_ag_s		Germany	army_group		Army Group South	Gerd von Rundstedt	50.474	17.334			niehorster	high
 ger_a8	ger_ag_s	Germany	army		8th Army	Johannes Blaskowitz	51.110	17.030			niehorster	high
-ger_c10	ger_a8	Germany	corps		X Corps	Wilhelm Ulex	51.300	17.700			niehorster	low
+ger_c10	ger_a8	Germany	corps		X Corps	Wilhelm Ulex	51.470	17.020			niehorster,dap20255 (map 7)	medium
 ger_d24	ger_c10	Germany	division	German infantry division, 1st wave	24th Infantry Division	Friedrich Olbricht	51.400	17.660	100	1939-09-01	niehorster,ldw,tessin	high
 ger_d30	ger_a8	Germany	division	German infantry division, 1st wave	30th Infantry Division	Kurt von Briesen	51.370	17.470	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_c13	ger_a8	Germany	corps		XIII Corps	Maximilian von Weichs	51.070	17.720			dewiki	low
+ger_c13	ger_a8	Germany	corps		XIII Corps	Maximilian von Weichs	51.210	17.380			dewiki,dap20255 (map 7)	medium
 ger_d10	ger_c13	Germany	division	German infantry division, 1st wave	10th Infantry Division	Conrad von Cochenhausen	51.060	17.930	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d17	ger_c13	Germany	division	German infantry division, 1st wave	17th Infantry Division	Herbert Loch	51.110	18.200	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_lssah	ger_c13	Germany	brigade	German motorised regiment	SS Regiment Leibstandarte (motorised)	Josef Dietrich	51.090	18.290	100	1939-09-01	niehorster,enwiki,dewiki,plwiki	medium
@@ -62,12 +62,12 @@ ger_a10	ger_ag_s	Germany	army		10th Army	Walter von Reichenau	50.685	17.931			ni
 ger_c4	ger_a10	Germany	corps		IV Corps	Viktor von Schwedler	50.730	18.530			niehorster	high
 ger_d4	ger_c4	Germany	division	German infantry division, 1st wave	4th Infantry Division	Erik Hansen	50.680	18.500	100	1939-09-01	niehorster,ldw,plwiki,tessin	medium
 ger_d46	ger_c4	Germany	division	German infantry division, 1st wave	46th Infantry Division	Paul von Hase	50.790	18.550	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_c11	ger_a10	Germany	corps		XI Corps	Emil Leeb	50.970	18.200			dewiki	low
+ger_c11	ger_a10	Germany	corps		XI Corps	Emil Leeb	50.970	18.200			dewiki,dap20255 (map 7)	medium
 ger_d18	ger_c11	Germany	division	German infantry division, 1st wave	18th Infantry Division	Friedrich-Carl Cranz	51.030	18.380	100	1939-09-01	dewiki,plwiki,tessin	high
 ger_d19	ger_c11	Germany	division	German infantry division, 1st wave	19th Infantry Division	Günther Schwantes	50.970	18.500	100	1939-09-01	dewiki,ldw,plwiki,tessin	high
 ger_c14	ger_a10	Germany	corps		XIV Corps (motorised)	Gustav von Wietersheim	50.930	18.220			niehorster	high
 ger_d13m	ger_c14	Germany	division	German motorised infantry division	13th Infantry Division (motorised)	Paul Otto	50.890	17.610	100	1939-09-01	ldw,dewiki,tessin	medium
-ger_d29m	ger_c14	Germany	division	German motorised infantry division	29th Infantry Division (motorised)	Joachim Lemelsen	50.890	17.830	100	1939-09-01	dewiki,tessin	low
+ger_d29m	ger_c14	Germany	division	German motorised infantry division	29th Infantry Division (motorised)	Joachim Lemelsen	50.700	17.400	100	1939-09-01	dewiki,tessin,dap20255 (map 7),okhit	medium
 ger_c15	ger_a10	Germany	corps		XV Corps (motorised)	Hermann Hoth	50.450	18.520			niehorster	high
 ger_le2	ger_c15	Germany	division	German light division, 2nd	2nd Light Division	Georg Stumme	50.540	18.700	100	1939-09-01	niehorster,dewiki,plwiki,tessin	medium
 ger_le3	ger_c15	Germany	division	German light division, 3rd	3rd Light Division	Adolf-Friedrich Kuntzen	50.530	18.330	100	1939-09-01	dewiki,tessin	low
@@ -76,30 +76,30 @@ ger_pz1	ger_c16	Germany	division	German panzer division, 1st	1st Panzer Division
 ger_pz4	ger_c16	Germany	division	German panzer division, 4th	4th Panzer Division	Georg-Hans Reinhardt	50.925	18.590	100	1939-09-01	dewiki,plwiki,tessin	high
 ger_d14	ger_c16	Germany	division	German infantry division, 1st wave	14th Infantry Division	Peter Weyer	50.900	18.400	100	1939-09-01	niehorster,ldw,tessin	high
 ger_d31	ger_c16	Germany	division	German infantry division, 1st wave	31st Infantry Division	Rudolf Kaempfe	50.760	18.100	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_le1	ger_a10	Germany	division	German light division, 1st	1st Light Division	Friedrich-Wilhelm von Loeper	51.120	18.100	100	1939-09-01	niehorster,niehorster_org,tessin	low
+ger_le1	ger_a10	Germany	division	German light division, 1st	1st Light Division	Friedrich-Wilhelm von Loeper	51.120	18.100	100	1939-09-01	niehorster,niehorster_org,tessin,dap20255 (map 7)	medium
 ger_a14	ger_ag_s	Germany	army		14th Army	Wilhelm List	49.590	18.010			niehorster	high
-ger_c8	ger_a14	Germany	corps		VIII Corps	Ernst Busch	50.120	18.170			niehorster	low
+ger_c8	ger_a14	Germany	corps		VIII Corps	Ernst Busch	50.120	18.170			niehorster,dap20255 (map 7)	medium
 ger_d8	ger_c8	Germany	division	German infantry division, 1st wave	8th Infantry Division	Rudolf Koch-Erpach	50.240	18.650	100	1939-09-01	niehorster,plwiki,tessin	medium
 ger_d28	ger_c8	Germany	division	German infantry division, 1st wave	28th Infantry Division	Hans von Obstfelder	50.190	18.460	100	1939-09-01	niehorster,ldw,plwiki,tessin	medium
 ger_pz5	ger_c8	Germany	division	German panzer division, 5th	5th Panzer Division	Heinrich von Vietinghoff	50.090	18.260	100	1939-09-01	niehorster,ldw,plwiki,tessin	high
 ger_d239	ger_c8	Germany	division	German infantry division, 3rd wave	239th Infantry Division	Ferdinand Neuling	50.270	18.500	100	1939-09-01	niehorster,ldw,tessin	medium
-ger_rgermania	ger_c8	Germany	brigade	German motorised regiment	SS Regiment Germania (motorised)	Karl-Maria Demelhuber	50.330	18.150	100	1939-09-01	niehorster	low
+ger_rgermania	ger_c8	Germany	brigade	German motorised regiment	SS Regiment Germania (motorised)	Karl-Maria Demelhuber	50.330	18.150	100	1939-09-01	niehorster,dap20255 (map 7)	medium
 ger_g3	ger_c8	Germany	brigade	German frontier guard brigade	Frontier Guard Command 3	Georg Brandt	50.360	18.880	100	1939-09-01	niehorster	medium
-ger_c17	ger_a14	Germany	corps		XVII Corps	Werner Kienitz	49.820	18.240			niehorster	low
+ger_c17	ger_a14	Germany	corps		XVII Corps	Werner Kienitz	49.685	18.348			niehorster,dap20255 (map 7),ldw	medium
 ger_d44	ger_c17	Germany	division	German infantry division, 1st wave	44th Infantry Division	Albrecht Schubert	49.790	18.330	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d45	ger_c17	Germany	division	German infantry division, 1st wave	45th Infantry Division	Friedrich Materna	49.680	18.360	100	1939-09-01	niehorster,ldw,tessin	high
 ger_d7	ger_c17	Germany	division	German infantry division, 1st wave	7th Infantry Division	Eugen Ott	49.430	18.790	100	1939-09-01	niehorster,ldw,tessin	high
-ger_c18	ger_a14	Germany	corps		XVIII Corps	Eugen Beyer	49.210	19.300			niehorster	low
+ger_c18	ger_a14	Germany	corps		XVIII Corps	Eugen Beyer	49.210	19.300			niehorster,dap20255 (map 7),ldw	medium
 ger_pz2	ger_c18	Germany	division	German panzer division, 2nd	2nd Panzer Division	Rudolf Veiel	49.420	19.490	100	1939-09-01	niehorster,ldw,dewiki,tessin	high
 ger_le4	ger_c18	Germany	division	German light division, 4th	4th Light Division	Alfred von Hubicki	49.360	19.660	100	1939-09-01	niehorster,dewiki,tessin	medium
 ger_gb3	ger_c18	Germany	division	German mountain division, 3rd	3rd Mountain Division	Eduard Dietl	49.255	19.600	100	1939-09-01	niehorster,ldw,dewiki,tessin	medium
 ger_g30	ger_a14	Germany	brigade	German frontier guard brigade	Frontier Guard Command 30	Erwin Engelbrecht	49.200	16.610	45	1939-09-01	niehorster	medium
-ger_c7	ger_ag_s	Germany	corps		VII Corps	Eugen von Schobert	50.660	17.600			niehorster	low
+ger_c7	ger_ag_s	Germany	corps		VII Corps	Eugen von Schobert	50.420	17.530			niehorster,dap20255 (map 7)	medium
 ger_d27	ger_c7	Germany	division	German infantry division, 1st wave	27th Infantry Division	Friedrich Bergmann	50.640	17.880	100	1939-09-01	niehorster,ldw,tessin	high
-ger_d68	ger_c7	Germany	division	German infantry division, 2nd wave	68th Infantry Division	Georg Braun	50.475	17.970	100	1939-09-01	niehorster,tessin	low
+ger_d68	ger_c7	Germany	division	German infantry division, 2nd wave	68th Infantry Division	Georg Braun	50.430	18.210	100	1939-09-01	niehorster,tessin,dap20255 (map 7)	medium
 ger_c22	ger_ag_s	Germany	corps		XXII Corps	Ewald von Kleist	50.860	17.470			niehorster	low
-ger_d62	ger_c22	Germany	division	German infantry division, 2nd wave	62nd Infantry Division	Walter Keiner	51.030	16.770	100	1939-09-02	niehorster,ldw,tessin	medium
-ger_d213	ger_c22	Germany	division	German infantry division, 3rd wave	213th Infantry Division	René de l'Homme de Courbière	51.310	17.060	100	1939-09-02	niehorster,ldw,tessin	medium
+ger_d62	ger_c22	Germany	division	German infantry division, 2nd wave	62nd Infantry Division	Walter Keiner	50.650	17.610	100	1939-09-02	niehorster,ldw,tessin,dap20255 (map 7)	medium
+ger_d213	ger_c22	Germany	division	German infantry division, 3rd wave	213th Infantry Division	René de l'Homme de Courbière	50.950	17.290	100	1939-09-02	niehorster,ldw,tessin,dap20255 (map 7)	medium
 ger_d221	ger_c22	Germany	division	German infantry division, 3rd wave	221st Infantry Division	Johann Pflugbeil	51.210	17.380	100	1939-09-02	niehorster,ldw,tessin	medium
 ger_d252	ger_ag_s	Germany	division	German infantry division, 4th wave	252nd Infantry Division	Diether von Boehm-Bezing	51.530	17.270	100	1939-09-03	niehorster,ldw	high
 ger_d257	ger_ag_s	Germany	division	German infantry division, 4th wave	257th Infantry Division	Max von Viebahn	52.480	13.530	100	1939-09-08	niehorster,ldw,tessin	medium
@@ -150,7 +150,7 @@ ger_d26	ger_ceifel	Germany	division	German infantry division, 1st wave	26th Infa
 ger_d86	ger_ceifel	Germany	division	German infantry division, 2nd wave	86th Infantry Division	Joachim Witthöft	50.200	6.830	100	1939-09-03	niehorster,ldw	low
 ger_d227	ger_ceifel	Germany	division	German infantry division, 3rd wave	227th Infantry Division	Friedrich Zickwolff	50.440	6.650	100	1939-09-04	niehorster,ldw	low
 ger_d58	ger_a5	Germany	division	German infantry division, 2nd wave	58th Infantry Division	Iwan Heunert	49.610	6.560	100	1939-09-03	niehorster,ldw,tessin	high
-ger_d87	ger_a5	Germany	division	German infantry division, 2nd wave	87th Infantry Division	Bogislav von Studnitz	50.040	6.600	100	1939-09-03	niehorster,ldw,tessin	low
+ger_d87	ger_a5	Germany	division	German infantry division, 2nd wave	87th Infantry Division	Bogislav von Studnitz	50.040	6.600	100	1939-09-03	niehorster,ldw,tessin	medium
 ger_a7	ger_ag_c	Germany	army		7th Army	Friedrich Dollmann	48.710	8.740			niehorster	high
 ger_coberrh	ger_a7	Germany	corps		Frontier Guard Command Oberrhein	Alfred Wäger	48.450	8.400			niehorster	low
 ger_d5	ger_coberrh	Germany	division	German infantry division, 1st wave	5th Infantry Division	Wilhelm Fahrmbacher	48.474	7.945	100	1939-09-01	niehorster,ldw	medium
@@ -159,7 +159,7 @@ ger_d14lw	ger_coberrh	Germany	division	German Landwehr division	14th Landwehr Di
 ger_rderfuehrer	ger_coberrh	Germany	brigade	German motorised regiment	SS Regiment Der Führer (motorised)	Georg Keppler	48.000	7.870	100	1939-09-01	niehorster	low
 ger_d78	ger_a7	Germany	division	German infantry division, 2nd wave	78th Infantry Division	Fritz Brand	48.630	8.070	100	1939-09-03	niehorster,ldw,tessin	high
 ger_d212	ger_a7	Germany	division	German infantry division, 3rd wave	212th Infantry Division	Walter Friedrichs	48.470	8.500	100	1939-09-05	niehorster,ldw,tessin	high
-ger_d215	ger_a7	Germany	division	German infantry division, 3rd wave	215th Infantry Division	Baptist Knieß	48.884	8.699	100	1939-09-04	niehorster,ldw	low
+ger_d215	ger_a7	Germany	division	German infantry division, 3rd wave	215th Infantry Division	Baptist Knieß	48.858	8.204	100	1939-09-04	niehorster,ldw	medium
 ger_d76	ger_ag_c	Germany	division	German infantry division, 2nd wave	76th Infantry Division	Maximilian de Angelis	50.800	7.210	100	1939-09-04	niehorster,ldw,tessin	high
 ger_d251	ger_ag_c	Germany	division	German infantry division, 4th wave	251st Infantry Division	Hans Kratzert	50.870	9.710	100	1939-09-05	niehorster,ldw,tessin	medium
 ger_d253	ger_ag_c	Germany	division	German infantry division, 4th wave	253rd Infantry Division	Fritz Kühne	51.080	6.310	100	1939-09-05	niehorster,ldw	medium
@@ -174,7 +174,7 @@ ger_d268	ger_ag_c	Germany	division	German infantry division, 4th wave	268th Infa
 ger_d269	ger_ag_c	Germany	division	German infantry division, 4th wave	269th Infantry Division	Ernst-Eberhard Hell	53.552	9.998	100	1939-09-08	niehorster,ldw	medium
 pol_nw		Poland	army_group		Supreme Command	Edward Śmigły-Rydz	52.231	21.005			niehorster	high
 pol_a_pom	pol_nw	Poland	army		Army Pomorze	Władysław Bortnowski	53.014	18.598			niehorster,plwiki	high
-pol_go_wschod	pol_a_pom	Poland	corps		Operational Group East	Mikołaj Bołtuć	53.390	19.160			niehorster	low
+pol_go_wschod	pol_a_pom	Poland	corps		Operational Group East	Mikołaj Bołtuć	53.390	19.160			niehorster,plwiki	medium
 pol_d4	pol_go_wschod	Poland	division	Polish infantry division	4th Infantry Division	Mieczysław Rawicz-Mysłowski	53.310	19.280	100	1939-09-01	plwiki	high
 pol_d16	pol_go_wschod	Poland	division	Polish infantry division	16th Infantry Division	Stanisław Świtalski	53.430	18.980	100	1939-09-01	plwiki	high
 pol_go_czersk	pol_a_pom	Poland	corps		Operational Group Czersk	Stanisław Grzmot-Skotnicki	53.800	17.970			niehorster	medium
@@ -183,7 +183,7 @@ pol_ow_chojnice	pol_go_czersk	Poland	brigade	Polish national defence brigade	Det
 pol_ow_koscierz	pol_go_czersk	Poland	brigade	Polish national defence brigade	Detachment Kościerzyna	Józef Staniszewski	54.122	17.981	40	1939-09-01	niehorster	medium
 pol_d9	pol_a_pom	Poland	division	Polish infantry division	9th Infantry Division	Józef Werobej	53.560	17.720	100	1939-09-01	niehorster,plwiki	medium
 pol_d15	pol_a_pom	Poland	division	Polish infantry division	15th Infantry Division	Zdzisław Przyjałkowski	53.140	17.920	100	1939-09-01	niehorster,plwiki	high
-pol_d27	pol_a_pom	Poland	division	Polish infantry division	27th Infantry Division	Juliusz Drapella	53.600	18.350	100	1939-09-01	niehorster,plwiki	low
+pol_d27	pol_a_pom	Poland	division	Polish infantry division	27th Infantry Division	Juliusz Drapella	53.860	18.400	100	1939-09-01	niehorster,plwiki	high
 pol_lowyb	pol_nw	Poland	brigade	Polish coastal defence	Land Coast Defence	Stanisław Dąbek	54.520	18.530	100	1939-09-01	niehorster,plwiki	high
 pol_westerplatte	pol_lowyb	Poland	battalion	Polish garrison of Westerplatte	Westerplatte Garrison	Henryk Sucharski	54.407	18.672	100	1939-09-01	plwiki,1939pl	high
 pol_hel	pol_lowyb	Poland	regiment	Polish garrison of Hel	Hel Fortified Region	Włodzimierz Steyer	54.635	18.760	100	1939-09-01	plwiki	high
@@ -196,7 +196,7 @@ pol_bk_wlkp	pol_a_poz	Poland	brigade	Polish cavalry brigade, 3 regiments	Greater
 pol_bk_podol	pol_a_poz	Poland	brigade	Polish cavalry brigade, 3 regiments	Podolian Cavalry Brigade	Leon Strzelecki	52.330	17.570	100	1939-09-02	niehorster,plwiki	medium
 pol_on_kal	pol_a_poz	Poland	brigade	Polish national defence brigade	Kalisz National Defence Brigade	Fryderyk Mally	51.761	18.091	100	1939-09-01	niehorster	medium
 pol_a_lodz	pol_nw	Poland	army		Army Łódź	Juliusz Rómmel	51.768	19.458			niehorster,plwiki	high
-pol_go_piotr	pol_a_lodz	Poland	corps		Operational Group Piotrków	Wiktor Thommée	51.067	19.445			niehorster	low
+pol_go_piotr	pol_a_lodz	Poland	corps		Operational Group Piotrków	Wiktor Thommée	51.067	19.445			niehorster,plwiki	medium
 pol_d30	pol_go_piotr	Poland	division	Polish infantry division	30th Infantry Division	Leopold Cehak	51.120	18.880	100	1939-09-01	niehorster,plwiki	high
 pol_bk_wol	pol_go_piotr	Poland	brigade	Polish cavalry brigade, 4 regiments	Volhynian Cavalry Brigade	Julian Filipowicz	50.975	18.915	100	1939-09-01	niehorster,plwiki	high
 pol_d28	pol_a_lodz	Poland	division	Polish infantry division	28th Infantry Division	Władysław Bończa-Uzdowski	51.290	18.790	100	1939-09-01	niehorster,plwiki	medium
@@ -205,7 +205,7 @@ pol_d2	pol_a_lodz	Poland	division	Polish infantry division	2nd Legions Infantry 
 pol_bk_kres	pol_a_lodz	Poland	brigade	Polish cavalry brigade, 3 regiments	Borderland Cavalry Brigade	Stefan Hanka-Kulesza	51.690	18.980	100	1939-09-03	niehorster,plwiki	high
 pol_on_sier	pol_a_lodz	Poland	brigade	Polish national defence brigade	Sieradz National Defence Brigade	Jerzy Grobicki	51.375	18.440	100	1939-09-01	niehorster,plwiki	medium
 pol_a_krak	pol_nw	Poland	army		Army Kraków	Antoni Szylling	50.062	19.958			niehorster	high
-pol_go_slask	pol_a_krak	Poland	corps		Operational Group Silesia	Jan Jagmin-Sadowski	50.230	19.140			niehorster	low
+pol_go_slask	pol_a_krak	Poland	corps		Operational Group Silesia	Jan Jagmin-Sadowski	50.259	19.022			niehorster,plwiki	high
 pol_d23	pol_go_slask	Poland	division	Polish infantry division	23rd Infantry Division	Władysław Powierza	50.260	19.020	100	1939-09-01	niehorster,plwiki	high
 pol_d55	pol_go_slask	Poland	division	Polish reserve division	55th Infantry Division (reserve)	Stanisław Kalabiński	50.130	18.900	100	1939-09-01	niehorster,plwiki	high
 pol_ow_slask	pol_go_slask	Poland	brigade	Polish fortress brigade	Silesia Fortified Zone	Wacław Klaczyński	50.310	18.950	100	1939-09-01	niehorster	high
@@ -244,13 +244,13 @@ pol_d1	pol_go_wysz	Poland	division	Polish infantry division	1st Legions Infantry
 pol_d41	pol_go_wysz	Poland	division	Polish reserve division	41st Infantry Division (reserve)	Wacław Piekarski	52.885	21.390	100	1939-09-04	niehorster,plwiki	high
 pol_d35	pol_go_wysz	Poland	division	Polish reserve division	35th Infantry Division (reserve)	Jarosław Szafran	54.683	25.317	100	1939-09-07	niehorster,plwiki	high
 pol_a_prusy	pol_nw	Poland	army		Army Prusy	Stefan Dąb-Biernacki	51.970	20.120			plwiki	medium
-pol_prusy_n	pol_a_prusy	Poland	corps		Northern Group	Jan Kruszewski	51.765	20.250			niehorster	low
+pol_prusy_n	pol_a_prusy	Poland	corps		Northern Group	Jan Kruszewski	51.765	20.250			niehorster,plwiki	medium
 pol_d13	pol_prusy_n	Poland	division	Polish infantry division	13th Infantry Division	Władysław Zubosz-Kaliński	53.080	18.220	100	1939-09-05	plwiki	medium
 pol_d19	pol_prusy_n	Poland	division	Polish infantry division	19th Infantry Division	Józef Kwaciszewski	52.107	19.945	100	1939-09-02	plwiki	high
 pol_d29	pol_prusy_n	Poland	division	Polish infantry division	29th Infantry Division	Ignacy Oziewicz	52.000	20.270	80	1939-09-02	plwiki	high
 pol_d44	pol_prusy_n	Poland	division	Polish reserve division	44th Infantry Division (reserve)	Eugeniusz Żongołłowicz	51.550	19.390	50	1939-09-07	niehorster,plwiki	medium
 pol_bk_wil	pol_prusy_n	Poland	brigade	Polish cavalry brigade, 3 regiments	Wilno Cavalry Brigade	Konstanty Drucki-Lubecki	51.739	19.820	100	1939-09-01	niehorster,plwiki	high
-pol_prusy_s	pol_a_prusy	Poland	corps		Southern Group	Stanisław Skwarczyński	51.403	21.147			niehorster	low
+pol_prusy_s	pol_a_prusy	Poland	corps		Southern Group	Stanisław Skwarczyński	51.403	21.147			niehorster,plwiki	medium
 pol_d3	pol_prusy_s	Poland	division	Polish infantry division	3rd Legions Infantry Division	Marian Turkowski	50.723	23.252	100	1939-09-04	plwiki	high
 pol_d12	pol_prusy_s	Poland	division	Polish infantry division	12th Infantry Division	Gustaw Paszkiewicz	49.536	25.582	100	1939-09-05	plwiki	high
 pol_d36	pol_prusy_s	Poland	division	Polish reserve division	36th Infantry Division (reserve)	Michał Ostrowski	51.230	20.860	100	1939-09-04	plwiki	medium
@@ -258,9 +258,9 @@ pol_d5	pol_nw	Poland	division	Polish infantry division	5th Infantry Division	Jul
 pol_d39	pol_nw	Poland	division	Polish reserve division	39th Infantry Division (reserve)	Bruno Olbrycht	51.560	21.850	60	1939-09-07	niehorster,plwiki	medium
 pol_wbpm	pol_nw	Poland	brigade	Polish motorised brigade, Warsaw	Warsaw Armoured Motorised Brigade	Stefan Rowecki	51.897	21.615	100	1939-09-01	plwiki	high
 pol_grodno	pol_nw	Poland	brigade	Polish fortress brigade	Grodno Fortified Zone	Bohdan Hulewicz	53.678	23.834	100	1939-09-01	niehorster	high
-pol_d50	pol_nw	Poland	division	Polish improvised division	50th Infantry Division "Brzoza"	Ottokar Brzoza-Brzezina	52.100	23.700	100	1939-09-15	niehorster,plwiki	low
-pol_d60	pol_nw	Poland	division	Polish improvised division	60th Infantry Division "Kobryń"	Adam Epler	52.212	24.356	100	1939-09-14	niehorster,plwiki	low
-pol_kop	pol_nw	Poland	corps		Border Protection Corps	Wilhelm Orlik-Rückemann	52.128	26.094			niehorster	low
+pol_d50	pol_nw	Poland	division	Polish improvised division	50th Infantry Division "Brzoza"	Ottokar Brzoza-Brzezina	51.790	24.080	100	1939-09-26	niehorster,plwiki	medium
+pol_d60	pol_nw	Poland	division	Polish improvised division	60th Infantry Division "Kobryń"	Adam Epler	52.212	24.356	100	1939-09-14	niehorster,plwiki	medium
+pol_kop	pol_nw	Poland	corps		Border Protection Corps	Wilhelm Orlik-Rückemann	52.128	26.094			niehorster,plwiki	medium
 pol_kop_wilno	pol_kop	Poland	brigade	Polish border regiment	Wilno Border Regiment		54.640	24.930	100	1939-09-01	niehorster	medium
 pol_kop_gleb	pol_kop	Poland	brigade	Polish border regiment	Głębokie Border Regiment		55.140	27.690	100	1939-09-01	niehorster	high
 pol_kop_wil	pol_kop	Poland	brigade	Polish border regiment	Wilejka Border Regiment		54.490	26.910	100	1939-09-01	niehorster	high
@@ -280,16 +280,16 @@ sov_tb22	sov_a3	Soviet Union	brigade	Soviet tank brigade, T-26	22nd Light Tank B
 sov_sd5	sov_a3	Soviet Union	division	Soviet rifle division	5th Rifle Division	Mikhail Grishin	55.410	28.420	100	1939-09-17	ruwiki,rkka,niehorster	high
 sov_tb25	sov_a3	Soviet Union	brigade	Soviet tank brigade, T-26	25th Light Tank Brigade	Arseny Borzikov	55.360	28.500	99	1939-09-17	ruwiki,niehorster	medium
 sov_sd10	sov_a3	Soviet Union	division	Soviet rifle division	10th Rifle Division	I. I. Fadeyev	55.580	28.620	100	1939-09-18	ruwiki,rkka,niehorster	medium
-sov_sk10	sov_a3	Soviet Union	corps		10th Rifle Corps	Yegorov	55.189	30.185			niehorster	low
-sov_sd115	sov_sk10	Soviet Union	division	Soviet rifle division	115th Rifle Division	M. A. Romanov	55.170	30.150	43	1939-09-22	niehorster,rkka	low
+sov_sk10	sov_a3	Soviet Union	corps		10th Rifle Corps	Yevgeny Yegorov	55.189	30.185			niehorster	low
+sov_sd115	sov_sk10	Soviet Union	division	Soviet rifle division	115th Rifle Division	Mikhail Afanasyevich Romanov	55.170	30.150	43	1939-09-22	niehorster,rkka	low
 sov_sd126	sov_sk10	Soviet Union	division	Soviet rifle division	126th Rifle Division	Nikolai Sokolov	55.450	28.880	43	1939-09-22	niehorster,rkka	low
 sov_a11	sov_bf	Soviet Union	army		11th Army (Minsk Group)	Nikifor Medvedev	53.880	27.480			ruwiki,niehorster	high
 sov_sk16	sov_a11	Soviet Union	corps		16th Rifle Corps	Alexander Korobkov	53.980	27.350			ruwiki,niehorster	medium
-sov_sd2	sov_sk16	Soviet Union	division	Soviet rifle division	2nd Rifle Division	S. I. Yeryomin	54.030	27.240	100	1939-09-17	ruwiki,rkka,niehorster	high
-sov_sd100	sov_sk16	Soviet Union	division	Soviet rifle division	100th Rifle Division	A. N. Yermakov	53.950	27.220	100	1939-09-17	ruwiki,rkka,niehorster	medium
+sov_sd2	sov_sk16	Soviet Union	division	Soviet rifle division	2nd Rifle Division	Stepan Yeryomin	54.030	27.240	100	1939-09-17	ruwiki,rkka,niehorster	high
+sov_sd100	sov_sk16	Soviet Union	division	Soviet rifle division	100th Rifle Division	Arkady Yermakov	53.950	27.220	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_kk3	sov_a11	Soviet Union	corps		3rd Cavalry Corps	Yakov Cherevichenko	54.130	27.550			ruwiki	medium
-sov_kd7	sov_kk3	Soviet Union	division	Soviet cavalry division	7th Cavalry Division		54.220	27.550	100	1939-09-17	ruwiki,rkka	medium
-sov_kd36	sov_kk3	Soviet Union	division	Soviet cavalry division	36th Cavalry Division		54.100	27.380	100	1939-09-17	ruwiki,rkka	medium
+sov_kd7	sov_kk3	Soviet Union	division	Soviet cavalry division	7th Cavalry Division	Fyodor Kamkov	54.220	27.550	100	1939-09-17	ruwiki,rkka	medium
+sov_kd36	sov_kk3	Soviet Union	division	Soviet cavalry division	36th Cavalry Division	Yefim Zybin	54.100	27.380	100	1939-09-17	ruwiki,rkka	medium
 sov_tb6	sov_a11	Soviet Union	brigade	Soviet tank brigade, BT	6th Light Tank Brigade	Nikolai Bolotnikov	54.050	27.290	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_kmg	sov_bf	Soviet Union	army		Dzerzhinsk Cavalry-Mechanised Group	Ivan Boldin	53.690	27.170			ruwiki,niehorster	high
 sov_tk15	sov_kmg	Soviet Union	corps		15th Tank Corps	Mikhail Petrov	53.660	27.100			ruwiki,niehorster	high
@@ -300,53 +300,53 @@ sov_kk6	sov_kmg	Soviet Union	corps		6th Cavalry Corps	Andrei Yeremenko	53.470	27
 sov_kd4	sov_kk6	Soviet Union	division	Soviet cavalry division	4th Cavalry Division	Ivan Muzychenko	53.500	27.070	100	1939-09-17	ruwiki,niehorster	medium
 sov_kd6	sov_kk6	Soviet Union	division	Soviet cavalry division	6th Cavalry Division		53.450	27.100	100	1939-09-17	ruwiki,niehorster	medium
 sov_kd11	sov_kk6	Soviet Union	division	Soviet cavalry division	11th Cavalry Division		53.420	27.180	100	1939-09-17	ruwiki,niehorster	medium
-sov_sk5	sov_kmg	Soviet Union	corps		5th Rifle Corps	Andrei Garnov	53.750	27.330			ruwiki,niehorster	medium
+sov_sk5	sov_kmg	Soviet Union	corps		5th Rifle Corps	Alexander Garnov	53.750	27.330			ruwiki,niehorster	medium
 sov_sd13	sov_sk5	Soviet Union	division	Soviet rifle division	13th Rifle Division	Andrei Naumov	53.740	27.250	100	1939-09-17	ruwiki,rkka,niehorster	medium
-sov_sd4	sov_sk5	Soviet Union	division	Soviet rifle division	4th Rifle Division	N. F. Klyuchnikov	53.600	27.230	100	1939-09-17	ruwiki,rkka,niehorster	medium
+sov_sd4	sov_sk5	Soviet Union	division	Soviet rifle division	4th Rifle Division	Nikolai Klyuchnikov	53.600	27.230	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_tb21	sov_bf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	21st Heavy Tank Brigade	Andrei Potaturchev	53.840	27.450	100	1939-09-17	ruwiki,niehorster	high
 sov_a4	sov_bf	Soviet Union	army		4th Army (Slutsk Group)	Vasily Chuikov	53.030	27.550			ruwiki,niehorster	high
-sov_sd8	sov_a4	Soviet Union	division	Soviet rifle division	8th Rifle Division		53.080	27.000	100	1939-09-17	ruwiki,rkka	high
+sov_sd8	sov_a4	Soviet Union	division	Soviet rifle division	8th Rifle Division	Ivan Fursin	53.080	27.000	100	1939-09-17	ruwiki,rkka	high
 sov_tb29	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	29th Light Tank Brigade	Semyon Krivoshein	53.170	27.200	74	1939-09-17	ruwiki,niehorster	high
-sov_tb32	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	32nd Light Tank Brigade	I. I. Gryzunov	53.170	27.460	87	1939-09-17	ruwiki,niehorster	medium
+sov_tb32	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	32nd Light Tank Brigade	Sergei Kalikhovich	53.170	27.460	87	1939-09-17	ruwiki,niehorster	medium
 sov_sk23	sov_a4	Soviet Union	corps		23rd Rifle Corps	Stepan Akimov	52.046	29.272			ruwiki,niehorster	medium
 sov_sd52	sov_sk23	Soviet Union	division	Soviet rifle division	52nd Rifle Division	Ivan Russiyanov	52.220	27.860	100	1939-09-18	ruwiki,rkka,niehorster	medium
 sov_sd143	sov_sk23	Soviet Union	division	Soviet rifle division	143rd Rifle Division	S. V. Orlov	53.040	28.270	43	1939-09-18	ruwiki,rkka,niehorster	low
-sov_sd55	sov_a4	Soviet Union	division	Soviet rifle division	55th Rifle Division		53.127	29.193	100	1939-09-23	niehorster,rkka	low
+sov_sd55	sov_a4	Soviet Union	division	Soviet rifle division	55th Rifle Division	Karp Stepanov	53.127	29.193	100	1939-09-23	niehorster,rkka	low
 sov_sd122	sov_a4	Soviet Union	division	Soviet rifle division	122nd Rifle Division	Pyotr Shevchenko	53.300	28.640	43	1939-09-23	niehorster,rkka	low
 sov_a10	sov_bf	Soviet Union	army		10th Army	Ivan Zakharkin	53.860	27.680			ruwiki,niehorster	high
 sov_sk11	sov_a10	Soviet Union	corps		11th Rifle Corps	Mikhail Shumilov	53.250	27.420			ruwiki,niehorster	medium
-sov_sd6	sov_sk11	Soviet Union	division	Soviet rifle division	6th Rifle Division	Nikolai Zolotukhin	53.380	27.360	100	1939-09-19	ruwiki,rkka,niehorster	low
-sov_sd33	sov_sk11	Soviet Union	division	Soviet rifle division	33rd Rifle Division		53.420	27.690	100	1939-09-19	ruwiki,rkka	low
-sov_sd121	sov_sk11	Soviet Union	division	Soviet rifle division	121st Rifle Division	A. I. Mavrichev	53.170	29.100	43	1939-09-20	ruwiki,rkka,niehorster	low
+sov_sd6	sov_sk11	Soviet Union	division	Soviet rifle division	6th Rifle Division	Nikolai Zolotukhin	53.380	27.360	100	1939-09-19	ruwiki,rkka,niehorster	medium
+sov_sd33	sov_sk11	Soviet Union	division	Soviet rifle division	33rd Rifle Division	Karp Zheleznikov	53.420	27.690	100	1939-09-19	ruwiki,rkka	low
+sov_sd121	sov_sk11	Soviet Union	division	Soviet rifle division	121st Rifle Division	Alexander Mavrichev	53.170	29.100	43	1939-09-20	ruwiki,rkka,niehorster	low
 sov_sk3	sov_a10	Soviet Union	corps		3rd Rifle Corps	Pavel Batov	54.030	28.090			niehorster	low
 sov_sd29	sov_sk3	Soviet Union	division	Soviet rifle division	29th Rifle Division		54.200	28.420	100	1939-09-23	niehorster,rkka	low
-sov_sd113	sov_sk3	Soviet Union	division	Soviet rifle division	113th Rifle Division		54.100	28.330	43	1939-09-24	niehorster,rkka	low
-sov_sd150	sov_sk3	Soviet Union	division	Soviet rifle division	150th Rifle Division	S. A. Knyazkov	54.515	30.422	43	1939-09-24	niehorster,rkka	low
+sov_sd113	sov_sk3	Soviet Union	division	Soviet rifle division	113th Rifle Division	Alexander Nechaev	54.100	28.330	43	1939-09-24	niehorster,rkka	low
+sov_sd150	sov_sk3	Soviet Union	division	Soviet rifle division	150th Rifle Division	Sergei Knyazkov	54.515	30.422	43	1939-09-24	niehorster,rkka	low
 sov_sk24	sov_bf	Soviet Union	corps		24th Rifle Corps		53.899	30.325			niehorster	low
 sov_sd139	sov_sk24	Soviet Union	division	Soviet rifle division	139th Rifle Division	Nikolai Belyaev	54.750	32.000	43	1939-09-26	niehorster,rkka	low
 sov_sd145	sov_sk24	Soviet Union	division	Soviet rifle division	145th Rifle Division	Alexander Volkhin	53.900	30.380	43	1939-09-26	niehorster,rkka	low
-sov_sd64	sov_bf	Soviet Union	division	Soviet rifle division	64th Rifle Division		54.783	32.047	43	1939-09-26	niehorster,rkka	low
-sov_sd164	sov_bf	Soviet Union	division	Soviet rifle division	164th Rifle Division	S. I. Denisov	54.560	30.500	43	1939-09-26	niehorster,rkka	low
+sov_sd64	sov_bf	Soviet Union	division	Soviet rifle division	64th Rifle Division	Alexander Volkov	54.783	32.047	43	1939-09-26	niehorster,rkka	low
+sov_sd164	sov_bf	Soviet Union	division	Soviet rifle division	164th Rifle Division	Sergei Denisov	54.560	30.500	43	1939-09-26	ruwiki,niehorster,rkka	medium
 sov_uf		Soviet Union	front		Ukrainian Front	Semyon Timoshenko	49.420	26.990			ruwiki,niehorster	medium
 sov_a5	sov_uf	Soviet Union	army		5th Army (Shepetovka Group)	Ivan Sovetnikov	50.180	27.060			ruwiki,niehorster	high
-sov_sk15	sov_a5	Soviet Union	corps		15th Rifle Corps		51.110	28.050			ruwiki	medium
+sov_sk15	sov_a5	Soviet Union	corps		15th Rifle Corps	Vasily Repin	51.110	28.050			ruwiki	medium
 sov_sd60	sov_sk15	Soviet Union	division	Soviet rifle division	60th Rifle Division	Markis Salikhov	51.220	27.580	100	1939-09-17	ruwiki,rkka,niehorster	high
-sov_sd87	sov_sk15	Soviet Union	division	Soviet rifle division	87th Rifle Division	F. N. Matykin	50.800	27.350	100	1939-09-17	ruwiki,rkka,niehorster	high
+sov_sd87	sov_sk15	Soviet Union	division	Soviet rifle division	87th Rifle Division	Filipp Matykin	50.800	27.350	100	1939-09-17	ruwiki,rkka,niehorster	high
 sov_sk8	sov_a5	Soviet Union	corps		8th Rifle Corps	Rubin	50.320	26.950			ruwiki,niehorster	medium
 sov_sd45	sov_sk8	Soviet Union	division	Soviet rifle division	45th Rifle Division	Ivan Kornilov	50.600	27.400	100	1939-09-17	ruwiki,rkka,niehorster	high
 sov_sd81	sov_sk8	Soviet Union	division	Soviet rifle division	81st Rifle Division	Semyon Kondrusev	50.300	26.870	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_sd44	sov_sk8	Soviet Union	division	Soviet rifle division	44th Rifle Division	Alexei Vinogradov	50.130	26.800	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_tb36	sov_a5	Soviet Union	brigade	Soviet tank brigade, T-26	36th Light Tank Brigade	Mikhail Bogomolov	50.240	26.800	119	1939-09-17	ruwiki,niehorster	medium
 sov_a6	sov_uf	Soviet Union	army		6th Army (Volochisk Group)	Filipp Golikov	49.560	26.280			ruwiki,niehorster	high
-sov_sk17	sov_a6	Soviet Union	corps		17th Rifle Corps		49.520	26.350			ruwiki	medium
+sov_sk17	sov_a6	Soviet Union	corps		17th Rifle Corps	Konstantin Kolganov	49.520	26.350			ruwiki	medium
 sov_sd96	sov_sk17	Soviet Union	division	Soviet rifle division	96th Rifle Division	Grigory Khalyuzin	49.530	26.220	100	1939-09-17	ruwiki,rkka,niehorster	high
-sov_sd97	sov_sk17	Soviet Union	division	Soviet rifle division	97th Rifle Division	Gavriil Sherstyuk	49.270	26.290	100	1939-09-17	ruwiki,rkka,niehorster	low
+sov_sd97	sov_sk17	Soviet Union	division	Soviet rifle division	97th Rifle Division	Gavriil Sherstyuk	49.600	26.220	100	1939-09-17	ruwiki,rkka,niehorster,meltyukhov	medium
 sov_tb38	sov_a6	Soviet Union	brigade	Soviet tank brigade, T-26	38th Light Tank Brigade	Pyotr Volokh	49.460	26.400	57	1939-09-17	ruwiki,niehorster	medium
 sov_tb10	sov_a6	Soviet Union	brigade	Soviet heavy tank brigade, T-28	10th Heavy Tank Brigade	G. I. Ivanov	49.510	26.760	57	1939-09-17	ruwiki,niehorster	high
 sov_kk2	sov_a6	Soviet Union	corps		2nd Cavalry Corps	Fyodor Kostenko	49.700	26.550			ruwiki,niehorster	medium
-sov_kd3	sov_kk2	Soviet Union	division	Soviet cavalry division	3rd Cavalry Division		49.700	26.350	100	1939-09-17	ruwiki,rkka	low
-sov_kd5	sov_kk2	Soviet Union	division	Soviet cavalry division	5th Cavalry Division		49.630	26.320	100	1939-09-17	ruwiki,rkka	low
-sov_kd14	sov_kk2	Soviet Union	division	Soviet cavalry division	14th Cavalry Division		49.800	26.420	100	1939-09-17	ruwiki,rkka	low
+sov_kd3	sov_kk2	Soviet Union	division	Soviet cavalry division	3rd Cavalry Division	Mikhail Maleyev	49.700	26.350	100	1939-09-17	ruwiki,rkka,meltyukhov	medium
+sov_kd5	sov_kk2	Soviet Union	division	Soviet cavalry division	5th Cavalry Division		49.630	26.320	100	1939-09-17	ruwiki,rkka,meltyukhov	medium
+sov_kd14	sov_kk2	Soviet Union	division	Soviet cavalry division	14th Cavalry Division	Vasily Kryuchenkin	49.800	26.420	100	1939-09-17	ruwiki,rkka,meltyukhov	medium
 sov_tb24	sov_a6	Soviet Union	brigade	Soviet tank brigade, BT	24th Light Tank Brigade	Pavel Fotchenkov	49.580	26.330	94	1939-09-17	ruwiki,niehorster	high
 sov_a12	sov_uf	Soviet Union	army		12th Army (Kamenets-Podolsky Group)	Ivan Tyulenev	48.680	26.580			ruwiki,niehorster	high
 sov_sk13	sov_a12	Soviet Union	corps		13th Rifle Corps	Nikolai Kirillov	48.720	26.500			ruwiki,niehorster	medium
@@ -354,9 +354,9 @@ sov_sd72	sov_sk13	Soviet Union	division	Soviet rifle division	72nd Rifle Divisio
 sov_sd99	sov_sk13	Soviet Union	division	Soviet rifle division	99th Rifle Division	Ivan Turunov	48.560	26.480	100	1939-09-17	ruwiki,rkka,niehorster	low
 sov_kk4	sov_a12	Soviet Union	corps		4th Cavalry Corps	Dmitry Ryabyshev	48.960	26.450			ruwiki,niehorster	low
 sov_kd32	sov_kk4	Soviet Union	division	Soviet cavalry division	32nd Cavalry Division		49.000	26.350	100	1939-09-17	ruwiki,rkka	low
-sov_kd34	sov_kk4	Soviet Union	division	Soviet cavalry division	34th Cavalry Division		48.780	26.380	100	1939-09-17	ruwiki,rkka	low
+sov_kd34	sov_kk4	Soviet Union	division	Soviet cavalry division	34th Cavalry Division	Vladimir Tsetlin	48.780	26.380	100	1939-09-17	ruwiki,rkka	low
 sov_kk5	sov_a12	Soviet Union	corps		5th Cavalry Corps		49.190	26.830			ruwiki	low
-sov_kd9	sov_kk5	Soviet Union	division	Soviet cavalry division	9th Cavalry Division		49.170	26.570	100	1939-09-17	ruwiki,rkka	low
+sov_kd9	sov_kk5	Soviet Union	division	Soviet cavalry division	9th Cavalry Division	Nikolai Belov	49.170	26.570	100	1939-09-17	ruwiki,rkka	low
 sov_kd16	sov_kk5	Soviet Union	division	Soviet cavalry division	16th Cavalry Division		49.120	26.700	100	1939-09-17	ruwiki,rkka	low
 sov_tk25	sov_a12	Soviet Union	corps		25th Tank Corps	Ivan Yarkin	49.080	26.400			ruwiki,niehorster	medium
 sov_tb4	sov_tk25	Soviet Union	brigade	Soviet tank brigade, BT	4th Light Tank Brigade	Polikarpov	49.070	26.250	103	1939-09-17	ruwiki,niehorster	medium
@@ -364,15 +364,15 @@ sov_tb5	sov_tk25	Soviet Union	brigade	Soviet tank brigade, BT	5th Light Tank Bri
 sov_mb1	sov_tk25	Soviet Union	brigade	Soviet motorised rifle brigade	1st Motorised Rifle and Machine-gun Brigade		49.040	26.320	100	1939-09-17	ruwiki,niehorster	medium
 sov_tb23	sov_a12	Soviet Union	brigade	Soviet tank brigade, BT	23rd Light Tank Brigade	Timofei Mishanin	48.650	26.380	100	1939-09-17	ruwiki,rkka,niehorster	medium
 sov_tb26	sov_a12	Soviet Union	brigade	Soviet tank brigade, T-26	26th Light Tank Brigade	Kuzma Semenchenko	48.940	26.360	100	1939-09-17	ruwiki,rkka,niehorster	low
-sov_tb14	sov_uf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	14th Heavy Tank Brigade	Nikolai Feklenko	50.450	30.350	100	1939-09-22	niehorster,rkka	low
+sov_tb14	sov_uf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	14th Heavy Tank Brigade		50.450	30.350	100	1939-09-22	niehorster,rkka	low
 sov_a13	sov_uf	Soviet Union	army		13th Army		48.450	27.800			niehorster	low
 sov_sk27	sov_uf	Soviet Union	corps		27th Rifle Corps	Pavel Artemenko	50.250	28.620			niehorster	low
-sov_sd7	sov_sk27	Soviet Union	division	Soviet rifle division	7th Rifle Division	S. V. Berzin	50.950	28.650	43	1939-09-24	niehorster,rkka	low
+sov_sd7	sov_sk27	Soviet Union	division	Soviet rifle division	7th Rifle Division	Sergei Verzin	50.950	28.650	43	1939-09-24	niehorster,rkka	low
 sov_sd131	sov_sk27	Soviet Union	division	Soviet rifle division	131st Rifle Division	Andrei Astanin	50.580	27.650	43	1939-09-24	niehorster,rkka	low
 sov_sd41	sov_sk27	Soviet Union	division	Soviet rifle division	41st Rifle Division	Georgy Mikushev	50.100	27.100	100	1939-09-22	rkka,niehorster	low
 sov_sk36	sov_uf	Soviet Union	corps		36th Rifle Corps		49.894	28.582			niehorster	low
-sov_sd140	sov_sk36	Soviet Union	division	Soviet rifle division	140th Rifle Division	L. G. Bazanets	49.920	28.500	43	1939-09-25	niehorster,rkka	low
-sov_sd169	sov_sk36	Soviet Union	division	Soviet rifle division	169th Rifle Division	N. L. Nikitin	49.230	28.400	43	1939-09-25	niehorster,rkka	low
+sov_sd140	sov_sk36	Soviet Union	division	Soviet rifle division	140th Rifle Division	Luka Basanets	49.920	28.500	43	1939-09-25	niehorster,rkka	low
+sov_sd169	sov_sk36	Soviet Union	division	Soviet rifle division	169th Rifle Division	Golovatsky	49.230	28.400	43	1939-09-25	niehorster,rkka	low
 sov_sd141	sov_sk36	Soviet Union	division	Soviet rifle division	141st Rifle Division	Yakov Tonkonogov	49.710	28.830	43	1939-09-26	rkka,niehorster	low
 sov_sk49	sov_uf	Soviet Union	corps		49th Rifle Corps		49.450	27.100			niehorster	low
 sov_sd23	sov_sk49	Soviet Union	division	Soviet rifle division	23rd Rifle Division	Vasily Pavlov	49.380	27.620	43	1939-09-24	niehorster,rkka	low
@@ -382,111 +382,111 @@ sov_sk37	sov_uf	Soviet Union	corps		37th Rifle Corps	Semyon Zybin	49.035	28.114	
 sov_sd58	sov_sk37	Soviet Union	division	Soviet rifle division	58th Rifle Division	Ivan Nikitin	48.890	26.850	100	1939-09-22	niehorster,rkka	low
 sov_sd130	sov_sk37	Soviet Union	division	Soviet rifle division	130th Rifle Division		49.070	27.680	43	1939-09-25	niehorster,rkka	low
 sov_sd146	sov_sk37	Soviet Union	division	Soviet rifle division	146th Rifle Division	Ivan Gerasimov	49.050	28.120	43	1939-09-25	niehorster,rkka	low
-sov_sd25	sov_uf	Soviet Union	division	Soviet rifle division	25th Rifle Division	D. I. Kislitsyn	50.420	30.600	43	1939-09-26	rkka,niehorster	low
-sov_sd15	sov_a13	Soviet Union	division	Soviet rifle division	15th Rifle Division	Mikhail Solomatin	46.970	31.990	43	1939-09-24	niehorster,rkka	medium
-sov_sd51	sov_a13	Soviet Union	division	Soviet rifle division	51st Rifle Division	Pyotr Tsirulnikov	46.860	29.680	60	1939-09-17	niehorster,rkka	medium
+sov_sd25	sov_uf	Soviet Union	division	Soviet rifle division	25th Rifle Division	Dmitry Kislitsyn	50.420	30.600	43	1939-09-26	rkka,niehorster	low
+sov_sd15	sov_a13	Soviet Union	division	Soviet rifle division	15th Rifle Division	Pyotr Sorokin	46.970	31.990	43	1939-09-24	niehorster,rkka	medium
+sov_sd51	sov_a13	Soviet Union	division	Soviet rifle division	51st Rifle Division		46.860	29.680	60	1939-09-17	niehorster,rkka	medium
 sov_sd95	sov_a13	Soviet Union	division	Soviet rifle division	95th Rifle Division	Daniil Yegorov	47.750	29.520	80	1939-09-17	niehorster,rkka	medium
-sov_sd124	sov_a13	Soviet Union	division	Soviet rifle division	124th Rifle Division	F. G. Sushchy	48.480	27.850	43	1939-09-25	niehorster,rkka	low
+sov_sd124	sov_a13	Soviet Union	division	Soviet rifle division	124th Rifle Division	Filipp Sushchy	48.480	27.850	43	1939-09-25	niehorster,rkka	low
 sov_sd135	sov_a13	Soviet Union	division	Soviet rifle division	135th Rifle Division	Fyodor Smekhotvorov	48.800	29.380	43	1939-09-25	niehorster,rkka	low
 sov_sd187	sov_a13	Soviet Union	division	Soviet rifle division	187th Rifle Division	Pavel Abramidze	48.280	28.320	43	1939-09-25	niehorster,rkka	low
 sov_lvo		Soviet Union	front		Leningrad Military District	Kirill Meretskov	59.940	30.310			rkka	medium
-sov_sd11	sov_lvo	Soviet Union	division	Soviet rifle division	11th Rifle Division		59.370	28.610	62	1939-09-01	rkka	medium
-sov_sd16	sov_lvo	Soviet Union	division	Soviet rifle division	16th Rifle Division		58.520	31.270	62	1939-09-01	rkka	medium
+sov_sd11	sov_lvo	Soviet Union	division	Soviet rifle division	11th Rifle Division	Pyotr Borisov	59.370	28.610	62	1939-09-01	rkka	medium
+sov_sd16	sov_lvo	Soviet Union	division	Soviet rifle division	16th Rifle Division	Ilya Lyubovtsev	58.520	31.270	62	1939-09-01	rkka	medium
 sov_sd18	sov_lvo	Soviet Union	division	Soviet rifle division	18th Rifle Division		61.790	34.350	62	1939-09-01	rkka	medium
-sov_sd14	sov_lvo	Soviet Union	division	Soviet rifle division	14th Rifle Division		59.220	39.880	42	1939-09-01	rkka	low
-sov_sd24	sov_lvo	Soviet Union	division	Soviet rifle division	24th Rifle Division		59.860	30.200	62	1939-09-01	rkka	low
-sov_sd43	sov_lvo	Soviet Union	division	Soviet rifle division	43rd Rifle Division		56.340	30.530	62	1939-09-01	rkka	medium
-sov_sd49	sov_lvo	Soviet Union	division	Soviet rifle division	49th Rifle Division		57.990	31.360	42	1939-09-01	rkka	low
-sov_sd56	sov_lvo	Soviet Union	division	Soviet rifle division	56th Rifle Division		57.820	28.330	62	1939-09-01	rkka	medium
-sov_sd70	sov_lvo	Soviet Union	division	Soviet rifle division	70th Rifle Division		60.140	30.210	62	1939-09-01	rkka	medium
+sov_sd14	sov_lvo	Soviet Union	division	Soviet rifle division	14th Rifle Division	Filipp Alyabushev	59.220	39.880	42	1939-09-01	rkka	low
+sov_sd24	sov_lvo	Soviet Union	division	Soviet rifle division	24th Rifle Division	Pyotr Veshchev	59.860	30.200	62	1939-09-01	rkka	low
+sov_sd43	sov_lvo	Soviet Union	division	Soviet rifle division	43rd Rifle Division	Vladimir Kirpichnikov	56.340	30.530	62	1939-09-01	rkka	medium
+sov_sd49	sov_lvo	Soviet Union	division	Soviet rifle division	49th Rifle Division	Pavel Vorobyov	57.990	31.360	42	1939-09-01	ruwiki,rkka	medium
+sov_sd56	sov_lvo	Soviet Union	division	Soviet rifle division	56th Rifle Division	Mikhail Yevstigneyev	57.820	28.330	62	1939-09-01	rkka	medium
+sov_sd70	sov_lvo	Soviet Union	division	Soviet rifle division	70th Rifle Division	Fyodor Prokhorov	60.140	30.210	62	1939-09-01	rkka	medium
 sov_sd75	sov_lvo	Soviet Union	division	Soviet rifle division	75th Rifle Division		58.740	29.850	62	1939-09-01	rkka	low
-sov_sd88	sov_lvo	Soviet Union	division	Soviet rifle division	88th Rifle Division		64.540	40.550	42	1939-09-01	rkka	low
-sov_sd90	sov_lvo	Soviet Union	division	Soviet rifle division	90th Rifle Division		60.160	30.400	62	1939-09-01	rkka	medium
+sov_sd88	sov_lvo	Soviet Union	division	Soviet rifle division	88th Rifle Division	Pavel Yegorov	64.540	40.550	42	1939-09-01	ruwiki,rkka	medium
+sov_sd90	sov_lvo	Soviet Union	division	Soviet rifle division	90th Rifle Division	Panteleimon Zaitsev	60.160	30.400	62	1939-09-01	rkka	medium
 sov_sd123	sov_lvo	Soviet Union	division	Soviet rifle division	123rd Rifle Division		59.990	30.450	42	1939-09-01	rkka	low
-sov_sd142	sov_lvo	Soviet Union	division	Soviet rifle division	142nd Rifle Division		59.750	30.600	42	1939-09-01	rkka	low
-sov_sd168	sov_lvo	Soviet Union	division	Soviet rifle division	168th Rifle Division		60.980	32.970	42	1939-09-01	rkka	low
+sov_sd142	sov_lvo	Soviet Union	division	Soviet rifle division	142nd Rifle Division	Pyotr Pshennikov	58.390	33.910	42	1939-09-01	ruwiki,rkka	medium
+sov_sd168	sov_lvo	Soviet Union	division	Soviet rifle division	168th Rifle Division	Andrei Bondarev	59.130	37.900	42	1939-09-01	ruwiki,rkka	medium
 sov_gsd54	sov_lvo	Soviet Union	division	Soviet mountain rifle division	54th Mountain Rifle Division		67.150	32.410	44	1939-09-01	rkka	medium
-sov_gsd104	sov_lvo	Soviet Union	division	Soviet mountain rifle division	104th Mountain Rifle Division		68.950	33.080	44	1939-09-01	rkka	medium
+sov_gsd104	sov_lvo	Soviet Union	division	Soviet mountain rifle division	104th Mountain Rifle Division	Vladimir Shcherbakov	68.950	33.080	44	1939-09-01	rkka	medium
 sov_tk10	sov_lvo	Soviet Union	corps		10th Tank Corps	Prokofy Romanenko	59.720	30.420			niehorster	medium
 sov_tb1	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	1st Light Tank Brigade	V. I. Ivanov	59.680	30.350	80	1939-09-01	niehorster	low
 sov_tb13	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	13th Light Tank Brigade	Viktor Baranov	59.650	30.450	80	1939-09-01	niehorster	low
 sov_mb15	sov_tk10	Soviet Union	brigade	Soviet motorised rifle brigade	15th Motorised Rifle and Machine-gun Brigade		59.730	30.300	80	1939-09-01	niehorster	low
-sov_tb20	sov_lvo	Soviet Union	brigade	Soviet heavy tank brigade, T-28	20th Heavy Tank Brigade	Semyon Borzilov	59.720	30.100	80	1939-09-01	niehorster	low
-sov_tb35	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	35th Light Tank Brigade		59.800	30.050	80	1939-09-01	niehorster	low
+sov_tb20	sov_lvo	Soviet Union	brigade	Soviet heavy tank brigade, T-28	20th Heavy Tank Brigade		59.720	30.100	80	1939-09-01	niehorster	low
+sov_tb35	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	35th Light Tank Brigade	Vladimir Kashuba	59.800	30.050	80	1939-09-01	niehorster	low
 sov_tb40	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	40th Light Tank Brigade		60.080	30.480	80	1939-09-01	niehorster	low
-sov_kd25	sov_lvo	Soviet Union	division	Soviet cavalry division	25th Cavalry Division		57.780	28.450	70	1939-09-01	ours	low
+sov_kd25	sov_lvo	Soviet Union	division	Soviet cavalry division	25th Cavalry Division	Fyodor Zakharov	57.780	28.450	70	1939-09-01	ours	low
 sov_mvo		Soviet Union	front		Moscow Military District	Semyon Budyonny	55.750	37.620			rkka	medium
 sov_sd1	sov_mvo	Soviet Union	division	Soviet rifle division	1st Moscow Proletarian Rifle Division		55.800	37.500	42	1939-09-01	rkka	medium
-sov_sd17	sov_mvo	Soviet Union	division	Soviet rifle division	17th Rifle Division		56.300	43.950	42	1939-09-01	rkka	medium
-sov_sd84	sov_mvo	Soviet Union	division	Soviet rifle division	84th Rifle Division		54.200	37.620	42	1939-09-01	rkka	medium
-sov_sd136	sov_mvo	Soviet Union	division	Soviet rifle division	136th Rifle Division		56.250	43.800	42	1939-09-01	rkka	medium
+sov_sd17	sov_mvo	Soviet Union	division	Soviet rifle division	17th Rifle Division	Terenty Batsanov	56.300	43.950	42	1939-09-01	rkka	medium
+sov_sd84	sov_mvo	Soviet Union	division	Soviet rifle division	84th Rifle Division	Vasily Konkov	54.200	37.620	42	1939-09-01	rkka	medium
+sov_sd136	sov_mvo	Soviet Union	division	Soviet rifle division	136th Rifle Division	Stepan Chernyak	56.250	43.800	42	1939-09-01	rkka	medium
 sov_sd137	sov_mvo	Soviet Union	division	Soviet rifle division	137th Rifle Division		55.390	43.830	21	1939-09-01	rkka	medium
-sov_sd144	sov_mvo	Soviet Union	division	Soviet rifle division	144th Rifle Division		57.000	41.000	42	1939-09-01	rkka	low
-sov_sd163	sov_mvo	Soviet Union	division	Soviet rifle division	163rd Rifle Division		54.150	37.750	42	1939-09-01	rkka	medium
-sov_sd172	sov_mvo	Soviet Union	division	Soviet rifle division	172nd Rifle Division		54.010	38.220	21	1939-09-01	rkka	medium
-sov_sd182	sov_mvo	Soviet Union	division	Soviet rifle division	182nd Rifle Division		57.770	40.930	21	1939-09-01	rkka	medium
+sov_sd144	sov_mvo	Soviet Union	division	Soviet rifle division	144th Rifle Division	Mikhail Pronin	57.000	41.000	42	1939-09-01	ruwiki,rkka	medium
+sov_sd163	sov_mvo	Soviet Union	division	Soviet rifle division	163rd Rifle Division	Andrei Zelentsov	54.150	37.750	42	1939-09-01	rkka	medium
+sov_sd172	sov_mvo	Soviet Union	division	Soviet rifle division	172nd Rifle Division	Yakov Kreizer	54.010	38.220	21	1939-09-01	rkka	medium
+sov_sd182	sov_mvo	Soviet Union	division	Soviet rifle division	182nd Rifle Division	Mikhail Gavrilov	57.770	40.930	21	1939-09-01	rkka	medium
 sov_kalvo		Soviet Union	front		Kalinin Military District		56.860	35.910			rkka	medium
-sov_sd48	sov_kalvo	Soviet Union	division	Soviet rifle division	48th Rifle Division		56.830	35.850	42	1939-09-01	rkka	medium
-sov_sd67	sov_kalvo	Soviet Union	division	Soviet rifle division	67th Rifle Division		56.900	35.980	62	1939-09-01	rkka	medium
-sov_sd138	sov_kalvo	Soviet Union	division	Soviet rifle division	138th Rifle Division		56.260	34.330	42	1939-09-01	rkka	low
-sov_sd155	sov_kalvo	Soviet Union	division	Soviet rifle division	155th Rifle Division		56.710	28.660	42	1939-09-01	rkka	low
+sov_sd48	sov_kalvo	Soviet Union	division	Soviet rifle division	48th Rifle Division	Pavel Bogdanov	56.830	35.850	42	1939-09-01	rkka	medium
+sov_sd67	sov_kalvo	Soviet Union	division	Soviet rifle division	67th Rifle Division	Konstantin Komissarov	56.900	35.980	62	1939-09-01	rkka	medium
+sov_sd138	sov_kalvo	Soviet Union	division	Soviet rifle division	138th Rifle Division	Alexander Pastrevich	56.260	34.330	42	1939-09-01	rkka	low
+sov_sd155	sov_kalvo	Soviet Union	division	Soviet rifle division	155th Rifle Division	Pyotr Alexandrov	56.710	28.660	42	1939-09-01	ruwiki,rkka	medium
 sov_orvo		Soviet Union	front		Orel Military District	Mikhail Yefremov	52.970	36.070			rkka	medium
-sov_sd19	sov_orvo	Soviet Union	division	Soviet rifle division	19th Rifle Division		51.670	39.200	42	1939-09-01	rkka	medium
+sov_sd19	sov_orvo	Soviet Union	division	Soviet rifle division	19th Rifle Division	Mikhail Ovchinnikov	51.670	39.200	42	1939-09-01	rkka	medium
 sov_sd120	sov_orvo	Soviet Union	division	Soviet rifle division	120th Rifle Division		51.100	40.030	21	1939-09-01	rkka	medium
 sov_sd149	sov_orvo	Soviet Union	division	Soviet rifle division	149th Rifle Division		50.860	39.070	21	1939-09-01	rkka	medium
 sov_sd180	sov_orvo	Soviet Union	division	Soviet rifle division	180th Rifle Division		52.620	38.500	21	1939-09-01	rkka	medium
-sov_sd185	sov_orvo	Soviet Union	division	Soviet rifle division	185th Rifle Division		50.600	36.590	21	1939-09-01	rkka	medium
+sov_sd185	sov_orvo	Soviet Union	division	Soviet rifle division	185th Rifle Division	Mikhail Romanov	50.600	36.590	21	1939-09-01	rkka	medium
 sov_hvo		Soviet Union	front		Kharkov Military District	Ivan Smirnov	50.000	36.250			rkka	medium
-sov_sd30	sov_hvo	Soviet Union	division	Soviet rifle division	30th Rifle Division	S. G. Galaktionov	48.460	35.050	42	1939-09-01	rkka,niehorster	medium
-sov_sd116	sov_hvo	Soviet Union	division	Soviet rifle division	116th Rifle Division		49.070	33.420	21	1939-09-01	rkka	medium
-sov_sd132	sov_hvo	Soviet Union	division	Soviet rifle division	132nd Rifle Division		47.840	35.140	21	1939-09-01	rkka	medium
-sov_sd134	sov_hvo	Soviet Union	division	Soviet rifle division	134th Rifle Division		47.100	37.550	62	1939-09-01	rkka	medium
-sov_sd147	sov_hvo	Soviet Union	division	Soviet rifle division	147th Rifle Division		50.010	32.990	21	1939-09-01	rkka	medium
-sov_sd151	sov_hvo	Soviet Union	division	Soviet rifle division	151st Rifle Division		48.510	32.260	21	1939-09-01	rkka	medium
-sov_sd156	sov_hvo	Soviet Union	division	Soviet rifle division	156th Rifle Division		44.950	34.100	21	1939-09-01	rkka	medium
+sov_sd30	sov_hvo	Soviet Union	division	Soviet rifle division	30th Rifle Division	Sergei Galaktionov	48.460	35.050	42	1939-09-01	rkka,niehorster	medium
+sov_sd116	sov_hvo	Soviet Union	division	Soviet rifle division	116th Rifle Division	Tikhon Klishev	49.070	33.420	21	1939-09-01	rkka	medium
+sov_sd132	sov_hvo	Soviet Union	division	Soviet rifle division	132nd Rifle Division	Sergei Biryuzov	47.840	35.140	21	1939-09-01	rkka	medium
+sov_sd134	sov_hvo	Soviet Union	division	Soviet rifle division	134th Rifle Division	Vladimir Bazarov	47.100	37.550	62	1939-09-01	rkka	medium
+sov_sd147	sov_hvo	Soviet Union	division	Soviet rifle division	147th Rifle Division	Aksel Anttila	50.010	32.990	21	1939-09-01	rkka	medium
+sov_sd151	sov_hvo	Soviet Union	division	Soviet rifle division	151st Rifle Division	Vasily Neretin	48.510	32.260	21	1939-09-01	rkka	medium
+sov_sd156	sov_hvo	Soviet Union	division	Soviet rifle division	156th Rifle Division	Platon Chernyaev	44.950	34.100	21	1939-09-01	rkka	medium
 sov_sd162	sov_hvo	Soviet Union	division	Soviet rifle division	162nd Rifle Division		50.310	34.900	21	1939-09-01	rkka	medium
 sov_sd192	sov_hvo	Soviet Union	division	Soviet rifle division	192nd Rifle Division		48.570	39.300	21	1939-09-01	rkka	medium
 sov_skvo		Soviet Union	front		North Caucasus Military District		47.230	39.720			rkka	medium
-sov_gsd28	sov_skvo	Soviet Union	division	Soviet mountain rifle division	28th Mountain Rifle Division		43.020	44.680	44	1939-09-01	rkka	medium
+sov_gsd28	sov_skvo	Soviet Union	division	Soviet mountain rifle division	28th Mountain Rifle Division	Viktor Kosyakin	43.020	44.680	44	1939-09-01	rkka	medium
 sov_sd31	sov_skvo	Soviet Union	division	Soviet rifle division	31st Rifle Division		48.720	44.500	42	1939-09-01	rkka	medium
-sov_sd38	sov_skvo	Soviet Union	division	Soviet rifle division	38th Rifle Division		47.270	39.600	42	1939-09-01	rkka	medium
+sov_sd38	sov_skvo	Soviet Union	division	Soviet rifle division	38th Rifle Division	Maxim Kirillov	47.270	39.600	42	1939-09-01	rkka	medium
 sov_sd74	sov_skvo	Soviet Union	division	Soviet rifle division	74th Rifle Division		45.040	38.980	42	1939-09-01	rkka	medium
 sov_sd103	sov_skvo	Soviet Union	division	Soviet rifle division	103rd Rifle Division		45.040	41.970	21	1939-09-01	rkka	medium
 sov_sd118	sov_skvo	Soviet Union	division	Soviet rifle division	118th Rifle Division		50.790	42.010	21	1939-09-01	rkka	medium
 sov_sd157	sov_skvo	Soviet Union	division	Soviet rifle division	157th Rifle Division		44.750	37.770	21	1939-09-01	rkka	medium
-sov_sd158	sov_skvo	Soviet Union	division	Soviet rifle division	158th Rifle Division		46.710	38.280	21	1939-09-01	rkka	medium
-sov_sd171	sov_skvo	Soviet Union	division	Soviet rifle division	171st Rifle Division		48.320	40.260	21	1939-09-01	rkka	medium
+sov_sd158	sov_skvo	Soviet Union	division	Soviet rifle division	158th Rifle Division	Vitaly Novozhilov	46.710	38.280	21	1939-09-01	rkka	medium
+sov_sd171	sov_skvo	Soviet Union	division	Soviet rifle division	171st Rifle Division	Alexander Budykho	48.320	40.260	21	1939-09-01	rkka	medium
 sov_kd10	sov_skvo	Soviet Union	division	Soviet cavalry division	10th Cavalry Division		44.050	43.060	60	1939-09-01	ours	low
 sov_kd12	sov_skvo	Soviet Union	division	Soviet cavalry division	12th Cavalry Division		44.990	41.120	60	1939-09-01	ours	low
 sov_zakvo		Soviet Union	front		Transcaucasus Military District		41.710	44.790			rkka	medium
-sov_gsd9	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	9th Mountain Rifle Division		41.640	41.660	44	1939-09-01	rkka	medium
+sov_gsd9	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	9th Mountain Rifle Division	Vasily Maslov	41.640	41.660	44	1939-09-01	rkka	medium
 sov_gsd20	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	20th Mountain Rifle Division		40.790	43.850	44	1939-09-01	rkka	medium
-sov_gsd47	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	47th Mountain Rifle Division		42.270	42.700	44	1939-09-01	rkka	medium
+sov_gsd47	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	47th Mountain Rifle Division	Timofei Grinchenko	42.270	42.700	44	1939-09-01	rkka	medium
 sov_gsd63	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	63rd Mountain Rifle Division		41.660	44.900	44	1939-09-01	rkka	medium
 sov_gsd76	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	76th Mountain Rifle Division		40.180	44.510	44	1939-09-01	rkka	medium
 sov_gsd77	sov_zakvo	Soviet Union	division	Soviet mountain rifle division	77th Mountain Rifle Division		40.400	49.830	44	1939-09-01	rkka	medium
 sov_kd17	sov_zakvo	Soviet Union	division	Soviet cavalry division	17th Mountain Cavalry Division		40.750	43.980	50	1939-09-01	ours	low
 sov_privo		Soviet Union	front		Volga Military District		53.200	50.150			rkka	medium
-sov_sd53	sov_privo	Soviet Union	division	Soviet rifle division	53rd Rifle Division		51.480	46.120	21	1939-09-01	rkka	medium
-sov_sd61	sov_privo	Soviet Union	division	Soviet rifle division	61st Rifle Division		51.550	43.170	21	1939-09-01	rkka	medium
-sov_sd86	sov_privo	Soviet Union	division	Soviet rifle division	86th Rifle Division		55.790	49.120	42	1939-09-01	rkka	medium
+sov_sd53	sov_privo	Soviet Union	division	Soviet rifle division	53rd Rifle Division	Konstantin Baronov	51.480	46.120	21	1939-09-01	rkka	medium
+sov_sd61	sov_privo	Soviet Union	division	Soviet rifle division	61st Rifle Division	Nikolai Prishchepa	51.550	43.170	21	1939-09-01	rkka	medium
+sov_sd86	sov_privo	Soviet Union	division	Soviet rifle division	86th Rifle Division	Yuri Novoselsky	55.790	49.120	42	1939-09-01	rkka	medium
 sov_sd111	sov_privo	Soviet Union	division	Soviet rifle division	111th Rifle Division		54.320	48.380	21	1939-09-01	rkka	medium
-sov_sd117	sov_privo	Soviet Union	division	Soviet rifle division	117th Rifle Division		53.250	50.250	21	1939-09-01	rkka	medium
+sov_sd117	sov_privo	Soviet Union	division	Soviet rifle division	117th Rifle Division	Spiridon Chernyugov	53.250	50.250	21	1939-09-01	rkka	medium
 sov_sd129	sov_privo	Soviet Union	division	Soviet rifle division	129th Rifle Division		53.160	48.470	42	1939-09-01	rkka	medium
 sov_sd148	sov_privo	Soviet Union	division	Soviet rifle division	148th Rifle Division		51.550	45.980	21	1939-09-01	rkka	medium
 sov_sd173	sov_privo	Soviet Union	division	Soviet rifle division	173rd Rifle Division		53.200	45.000	42	1939-09-01	rkka	medium
 sov_urvo		Soviet Union	front		Ural Military District		58.010	56.240			rkka	medium
-sov_sd98	sov_urvo	Soviet Union	division	Soviet rifle division	98th Rifle Division		54.740	55.970	21	1939-09-01	rkka	medium
-sov_sd112	sov_urvo	Soviet Union	division	Soviet rifle division	112th Rifle Division		57.950	56.350	42	1939-09-01	rkka	medium
-sov_sd125	sov_urvo	Soviet Union	division	Soviet rifle division	125th Rifle Division		58.600	49.660	21	1939-09-01	rkka	medium
+sov_sd98	sov_urvo	Soviet Union	division	Soviet rifle division	98th Rifle Division	Alexander Zotov	54.740	55.970	21	1939-09-01	rkka	medium
+sov_sd112	sov_urvo	Soviet Union	division	Soviet rifle division	112th Rifle Division	Fyodor Rubtsov	57.950	56.350	42	1939-09-01	rkka	medium
+sov_sd125	sov_urvo	Soviet Union	division	Soviet rifle division	125th Rifle Division	Pavel Bogaichuk	58.600	49.660	21	1939-09-01	rkka	medium
 sov_sd159	sov_urvo	Soviet Union	division	Soviet rifle division	159th Rifle Division		55.170	59.650	21	1939-09-01	rkka	medium
-sov_sd170	sov_urvo	Soviet Union	division	Soviet rifle division	170th Rifle Division		53.630	55.950	21	1939-09-01	rkka	medium
-sov_sd186	sov_urvo	Soviet Union	division	Soviet rifle division	186th Rifle Division		54.800	56.050	42	1939-09-01	rkka	medium
+sov_sd170	sov_urvo	Soviet Union	division	Soviet rifle division	170th Rifle Division	Tikhon Silkin	53.630	55.950	21	1939-09-01	rkka	medium
+sov_sd186	sov_urvo	Soviet Union	division	Soviet rifle division	186th Rifle Division	Nikolai Biryukov	54.800	56.050	42	1939-09-01	rkka	medium
 svk_a		Slovakia	army		Field Army Bernolák	Ferdinand Čatloš	48.945	20.562			enwiki	high
 svk_d1	svk_a	Slovakia	division	Slovak infantry division	1st Infantry Division Jánošík	Anton Pulanich	49.230	20.360	100	1939-09-01	enwiki	high
 svk_d2	svk_a	Slovakia	division	Slovak infantry division	2nd Infantry Division Škultéty	Alexander Čunderlík	49.020	20.240	100	1939-09-02	enwiki	high
 svk_d3	svk_a	Slovakia	division	Slovak infantry division	3rd Infantry Division Rázus	Augustín Malár	49.290	21.270	100	1939-09-01	enwiki	high
-svk_bmob	svk_a	Slovakia	brigade	Slovak mobile group	Mobile Group Kalinčiak	Ján Imro	49.000	21.239	100	1939-09-05	enwiki,memory	medium
+svk_bmob	svk_a	Slovakia	brigade	Slovak mobile group	Mobile Group Kalinčiak	Ján Imro	49.000	21.239	100	1939-09-05	enwiki	medium
 gbr_wo		United Kingdom	army_group		War Office	Edmund Ironside	51.505	-0.120			niehorster	high
 gbr_ald	gbr_wo	United Kingdom	army		Aldershot Command	John Dill	51.250	-0.760			niehorster	high
 gbr_d1	gbr_ald	United Kingdom	division	British infantry division	1st Infantry Division	Harold Alexander	51.270	-0.740	100	1939-09-09	niehorster,memory	high

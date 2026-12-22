@@ -47,6 +47,8 @@ ready on 1 September; outline: later).
 | `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 220 rows on 55 battles |
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
+| `corps_troop_types.tsv`, `corps_troop_types_1940.tsv`: column `companies` | What a battalion or regiment of corps troops is made of in the battle: names of `company_types.tsv` with their number, separated by semicolons. The names of vehicles are those of `vehicles.tsv` everywhere |
+| `sectors_1939-09.tsv` | Who held which piece of the west in September 1939, from the sea to Basle: the Maginot line by sub-sectors with the fortress regiment of each, the Westwall by divisions and frontier commands, with the two ends of each piece, since when and until when. The straight line between the ends is not the trace of the works (that is `data/map/forts.tsv`); German rows overlap, a division stands behind a frontier command; the note says where a limit is ours |
 | `positions_1939-11-30.tsv`, `positions_forts_1939-11-30.tsv` | The same for Finland and the four Soviet armies on 30 November 1939; the Mannerheim line sector by sector |
 | `battles_1939-11-30.tsv` | The Winter War to 13 March 1940, columns and words as in `battles.tsv`; 92 rows |
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
@@ -56,6 +58,7 @@ ready on 1 September; outline: later).
 | `air_units_1936-01-01.tsv`, `corps_troops_1936-01-01.tsv`, `corps_troop_types_1936.tsv` | Air units and corps troops of that day for Germany, France, Britain, the Soviet Union, Czechoslovakia and Poland; columns as in the files of 1939 |
 | `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
 | `spain_1936-07.tsv` | The garrisons of Spain in July 1936 by regiment, the brigade or division above each (`parent`), and the side each ended on |
+| `corps_troops_1940-05-10.tsv`, `corps_troop_types_1940.tsv` | Army artillery, observation, engineer, machine-gun, anti-tank and flak battalions of the Germans in the west on 10 May 1940 under corps, army and army group; 401 rows of 44 kinds, with the two flak corps |
 | `spain_divisions.tsv` | Both armies of the civil war division by division on 31 December 1936, 1937 and 1938, with corps, army, place, commander and brigades; 270 rows. The rebels at the end of 1936 and 1937 are partly from memory (`low`) |
 | `spain_brigades.tsv` | The 254 mixed and international brigades of the government and 13 of the rebels: when, where and out of what they were set up, the division at each turn of the year, the end. All wait for `rising` |
 | `spain_armies.tsv`, `spain_aid.tsv`, `spain_contingents.tsv` | The two armies of the civil war at nine moments; foreign help, giver by giver; the 45 foreign units one by one (Legion Condor, Italian corps, Soviet airmen and tanks, International Brigades). Each waits for its act in `needs` |
@@ -141,7 +144,7 @@ ready on 1 September; outline: later).
   charts are from 1940 or 1941, not 1939.
 
 **Guessed**, look here first when better books are at hand:
-- **10 May 1940**: German corps artillery, engineers and anti-aircraft battalions are not there; the observation squadrons with the German armies are one row; Dutch reconnaissance groups and most Norwegian and Danish air strengths are from memory; French tanks are establishments, German ones a count. Divisions at home in Britain: that they were there is sure, strength and place are ours.
+- **10 May 1940**: of the German corps troops the kinds and calibres are from charts, guns per battery and men mostly ours, and of the 1st Army's artillery only the numbers are known; the observation squadrons with the German armies are one row; Dutch reconnaissance groups and most Norwegian and Danish air strengths are from memory; French tanks are establishments, German ones a count. Divisions at home in Britain: that they were there is sure, strength and place are ours.
 - **Navies**: Italian bases and submarine squadrons are those of June 1940; bases of the Soviet, Spanish, Swedish, Turkish and other small navies are ours.
 - **Later formations** outside Germany and the Soviet mechanised corps: the British, Polish, Greek, Hungarian and Romanian ones, the Finnish divisions of
   June 1941 and the French light divisions of June 1940 are from memory. Dates of readiness are ours everywhere, except where a unit was
@@ -227,7 +230,7 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
 
 ## Works
 
-`positions_forts.tsv` goes further than `data/map/forts.tsv`, which draws the lines. `class` is `field` (light works for one or two machine guns, proof against 105 to 155 mm), `heavy` (permanent works with
+In `positions_forts.tsv` a row of class `coast` has one point for each gun, in the order of the pits, and `facing` is where they were built to look, in degrees of the compass (empty: not known). `positions_forts.tsv` goes further than `data/map/forts.tsv`, which draws the lines. `class` is `field` (light works for one or two machine guns, proof against 105 to 155 mm), `heavy` (permanent works with
 steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts works whose concrete stood, `begun` foundations, `dummies` walls of concrete that looked like a work. `state` says what the finished ones were worth:
 `ready` with little in them but a table for the gun, `manned` and fought from or waiting, `armed`, `unfitted` without ventilation or domes, `raw` with wet concrete, `partly`, `begun`, `trenches`, `stripped`.
 

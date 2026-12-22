@@ -1,0 +1,65 @@
+# Single buildings known by name, and bridges with parts of their own. Written by tools/assets/build/landmarks_table.py; models: tools/assets/build/landmarks.py.
+# turn: degrees counter-clockwise from east to the model's x axis. clear: metres kept free round it. length, depth, height: metres.
+kind	name	model	lon	lat	turn	clear	length	depth	height	spans	source
+building	Modlin, barracks 1	Landmark_ModlinBarracks_1	20.674684	52.435057	103.1	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 2	Landmark_ModlinBarracks_1	20.674543	52.435426	103.1	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 3	Landmark_ModlinBarracks_1	20.674776	52.435854	52.9	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 4	Landmark_ModlinBarracks_1	20.675348	52.436254	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 5	Landmark_ModlinBarracks_1	20.675888	52.436565	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 6	Landmark_ModlinBarracks_1	20.676427	52.436877	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 7	Landmark_ModlinBarracks_1	20.676967	52.437188	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 8	Landmark_ModlinBarracks_1	20.677507	52.437500	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 9	Landmark_ModlinBarracks_1	20.678047	52.437811	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 10	Landmark_ModlinBarracks_1	20.678587	52.438123	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 11	Landmark_ModlinBarracks_1	20.679127	52.438434	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 12	Landmark_ModlinBarracks_1	20.679666	52.438746	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 13	Landmark_ModlinBarracks_1	20.680206	52.439057	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 14	Landmark_ModlinBarracks_1	20.680746	52.439369	43.4	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 15	Landmark_ModlinBarracks_1	20.681394	52.439570	11.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 16	Landmark_ModlinBarracks_1	20.682150	52.439663	11.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 17	Landmark_ModlinGate_1	20.682905	52.439755	11.3	30	50	20	11		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 18	Landmark_ModlinBarracks_1	20.683661	52.439847	11.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 19	Landmark_ModlinBarracks_1	20.684417	52.439939	11.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 20	Landmark_ModlinBarracks_1	20.685097	52.439841	321.8	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 21	Landmark_ModlinBarracks_1	20.685555	52.439498	295.6	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 22	Landmark_ModlinBarracks_1	20.685866	52.439103	295.6	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 23	Landmark_ModlinGate_1	20.686177	52.438707	295.6	30	50	20	11		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 24	Landmark_ModlinBarracks_1	20.686488	52.438312	295.6	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 25	Landmark_ModlinBarracks_1	20.686799	52.437917	295.6	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 26	Landmark_ModlinBarracks_2	20.686720	52.437262	202.8	30	50	20	14		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 27	Landmark_ModlinBarracks_2	20.686036	52.437086	202.8	30	50	20	14		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 28	Landmark_ModlinBarracks_2	20.685353	52.436911	202.8	30	50	20	14		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 29	Landmark_ModlinBarracks_2	20.684669	52.436735	202.8	30	50	20	14		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 30	Landmark_ModlinBarracks_1	20.683985	52.436559	202.8	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 31	Landmark_ModlinBarracks_1	20.683301	52.436384	202.8	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 32	Landmark_ModlinBarracks_1	20.682587	52.436234	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 33	Landmark_ModlinBarracks_1	20.681844	52.436109	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 34	Landmark_ModlinBarracks_1	20.681100	52.435985	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 35	Landmark_ModlinBarracks_1	20.680356	52.435860	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 36	Landmark_ModlinBarracks_1	20.679612	52.435736	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 37	Landmark_ModlinBarracks_1	20.678869	52.435611	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 38	Landmark_ModlinBarracks_1	20.678125	52.435487	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 39	Landmark_ModlinGate_1	20.677381	52.435362	195.3	30	50	20	11		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, barracks 40	Landmark_ModlinBarracks_1	20.676637	52.435238	195.3	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, Tartar Tower	Landmark_ModlinTower_1	20.674560	52.435373	20.0	15	18	18	27		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, Red Tower	Landmark_ModlinTower_1	20.685097	52.439854	20.0	15	18	18	27		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Modlin, White Tower	Landmark_ModlinTower_1	20.687019	52.437508	20.0	15	18	18	27		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
+building	Jasna Góra	Landmark_JasnaGora_1	19.097222	50.8125	0	110	163	155	106		Wikidata Q573920; fortress 130 x 104 m, tower 106 m: pl.wikipedia; turn: estimate
+building	Royal Castle, Warsaw	Landmark_RoyalCastle_1	21.014167	52.247778	285	75	108	108	60		Wikidata Q756098; front 90 m, tower 60 m: en.wikipedia; turn: estimate
+building	Prudential, Warsaw	Landmark_Prudential_1	21.01278	52.23556	70	32	34	55	67		en.wikipedia; size: S. Bryła 1934; turn: estimate
+building	Great Synagogue, Warsaw	Landmark_SynagogueWarsaw_1	21.002398	52.244585	0	38	30	64	37		Wikidata Q1548454; size: pl.wikipedia; turn: estimate
+building	Polish post office, Danzig	Landmark_DanzigPost_1	18.656861	54.355083	20	38	62	16	22		Wikidata Q30609098; size and turn: estimate from photographs of 1939
+building	Westerplatte, new barracks	Landmark_WesterplatteBarracks_1	18.671389	54.407	90	28	42	26	10		size: measured drawings of Kowalski and Samól 2024; place: estimate, near Wikidata Q517081
+building	Westerplatte, guardhouse 1	Landmark_WesterplatteGuardhouse_1	18.675985	54.406035	30	10	9	8	7		Wikidata Q9371286, where it stands since it was moved in 1967; size and turn: estimate
+building	Wawel, castle	Landmark_WawelCastle_1	19.9372	50.0541	0	52	90	80	46		from Wikidata Q18820; size and turn: estimate
+building	Wawel, cathedral	Landmark_WawelCathedral_1	19.935417	50.054639	0	34	63	45	67		Wikidata Q638519; size and turn: estimate
+building	Modlin, granary	Landmark_ModlinGranary_1	20.6895	52.4335	30	80	150	34	28		estimate: on the point between Narew and Vistula
+building	New Synagogue, Częstochowa	Landmark_SynagogueCzestochowa_1	19.122238	50.814062	0	22	21	36	28		Wikidata Q1446599; size and turn: estimate
+building	Great Synagogue, Łódź	Landmark_SynagogueLodz_1	19.454	51.77	270	26	28	38	42		Wikidata Q1548447; west front: pl.wikipedia; size: estimate
+building	Synagogue, Zabłudów	Landmark_SynagogueZabludow_1	23.3345	53.0159	0	14	21	19	18		Wikidata Q9350212; height 18 m: pl.wikipedia; turn: estimate
+building	Synagogue, Wołpa	Landmark_SynagogueWolpa_1	24.367	53.366	0	16	25	20	17		size: pl.wikipedia; place: the town, estimate
+building	St Michael, Wieluń	Landmark_WielunChurch_1	18.570981	51.2199	0	26	42	20	41		Wikidata Q11747240; size: estimate
+building	Poniatowski bridge, north turret	Landmark_PoniatowskiTurret_1	21.037828	52.235402	199.0	8	14	8	18		computed from two Wikidata points of the bridge and its length
+building	Poniatowski bridge, south turret	Landmark_PoniatowskiTurret_1	21.037976	52.235139	19.0	8	14	8	18		computed from two Wikidata points of the bridge and its length
+bridge	Poniatowski bridge, Warsaw	SpanPoniatowski	21.04141	52.23601			506			8	Wikidata Q2340139; piers PierPoniatowski; in truth 32, 55, 68, 80, 68, 58, 58 and 38 m
+bridge	Kierbedź bridge, Warsaw	SpanKierbedz	21.022	52.24925			474			6	Wikidata Q317211; piers PierKierbedz; spans 3 and 4 are SpanKierbedzMid, rebuilt taller in 1916

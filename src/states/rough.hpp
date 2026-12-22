@@ -95,7 +95,7 @@ struct Rough {
         if (odds < 1050) return;
         const int days = std::clamp<int>(int(60000 / odds) + 12 + luck(a * 64 + b + 7) / 50, 3, 400);
         Side& s = view.side[b];
-        s.lost = int16_t(std::min(1000, s.lost + 1000 / days));
+        s.lost = int16_t(std::min(1000, s.lost + 1000 / days)), s.land = s.lost;
         if (s.lost >= 550) s.capital = false;
         if (s.lost >= 990) {                                    // and it is over for everybody who fought it
             s.beaten = true, s.foes = 0;
@@ -119,8 +119,13 @@ struct Rough {
             if (a.about >= 0 && data->questions[size_t(a.question)].form == Question::Attack) view.side[a.about].beaten = true;
             break;
         }
+        case What::Truce: case What::LayDown:
+            view.side[a.by].beaten = true, view.side[a.by].foes = 0;
+            for (auto& o : view.side) o.foes &= ~(Bits(1) << a.by);
+            break;
         default: break;
         }
+        if (a.what == What::Settle && a.about >= 0 && states.crisis(a.question).fought && data->questions[size_t(a.question)].limited == 1) view.side[a.by].foes &= ~(Bits(1) << a.about), view.side[a.about].foes &= ~(Bits(1) << a.by);
     }
 };
 }  // namespace states

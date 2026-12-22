@@ -567,6 +567,36 @@ int main(int, char** argv) {
         }
         check(put > 8, say("papers put: %.0f", put) + say(", not put for want of a difference: %.0f", silent));
         check(e.month(monthOf(dayOf({1937, 1, 1})))->idle > e.month(monthOf(dayOf({1936, 9, 1})))->idle, "frost puts builders out of work");
+        // A call-up in part, in the summer of 1937: men leave their work for the army and go back to it; with a war on top of it nobody is counted twice.
+        const int summer = dayOf({1937, 7, 1});
+        auto hands = [](const Economy& x) { const Month m = x.now(); return std::accumulate(std::begin(m.men), std::end(m.men), int64_t(0)); };
+        const Economy quiet = run(p, summer + 40);
+        Economy up = run(p, summer);
+        const int64_t reserve = up.reserve(), army = up.strength(Army);
+        up.recall(200000);
+        check(up.recalled() == 200000 && up.reserve() == reserve - 200000 && up.strength(Army) == army + 200000, say("called up for exercises: %.0f", double(up.recalled())));
+        for (int i = 0; i < 40; ++i) up.recall(200000), up.day({});
+        check(hands(up) < hands(quiet) - 150000, say("and missing at work: %.0f thousand", double(hands(quiet) - hands(up)) / 1000));
+        Economy at_war = up, home = up;
+        home.recall(0), home.day({});
+        check(home.recalled() == 0 && std::llabs(home.reserve() - quiet.reserve()) < 20000, "sent home they are the reserve again");
+        Economy other_war = quiet;
+        check(std::llabs(at_war.mobilise() - other_war.mobilise()) < 60000 && at_war.recalled() == 0, "and a war after it calls up as many as without it");
+        // What the navies say of the trade: half the ore ships come, and overseas a twentieth through the blockade, whatever the calendar has.
+        const int oil = D.route("overseas_oil"), narvik = D.route("narvik");
+        const auto yearOf = [&](Economy x, int half, int through) { for (int i = 0; i < 365; ++i) { if (half >= 0) x.flow(narvik, half), x.flow(oil, through); x.day({}); } return x; };
+        const Economy all = yearOf(quiet, -1, -1), same = yearOf(quiet, 1000, 1000), hunted = yearOf(quiet, 500, 50);
+        check(same.months().back().stock[Ore] == all.months().back().stock[Ore], "ships that all arrive change nothing");
+        check(hunted.months().back().imported[Petrol] < all.months().back().imported[Petrol] * 7 / 10 && hunted.months().back().imported[Ore] < all.months().back().imported[Ore], "ships that are sunk or held up are missing");
+        Economy shut = quiet;
+        shut.route(oil, false);
+        check(!shut.running(oil), "shut by an event"), shut.flow(oil, 50);
+        check(shut.running(oil) && shut.sailed(oil) && D.routes[size_t(oil)].blockade && !D.routes[size_t(narvik)].blockade, "but the navies know better");
+        // The page of a year.
+        const auto page = yearly(base, p, 1937), none37 = yearly(base, p, 1940);
+        for (auto& r : page) if (r.name == "Raw steel") check(std::fabs(r.now - sum(base, "steel", 1937) / 1000) < .01 && std::fabs(r.before - sum(base, "steel", 1936) / 1000) < .01 && std::fabs(r.history - 19.356) < .01, say("steel of 1937 on the year's page: %.1f, in history %.1f", r.now, r.history));
+        check(page.size() == 18 && std::all_of(page.begin(), page.end(), [](auto& r) { return r.now >= 0; }) && std::all_of(none37.begin(), none37.end(), [](auto& r) { return r.now < 0; }), "every line has a figure, and a year to come has none");
+        check(recordOf(D, 1937).size() >= 12, "and it has its record");
         // Every month has its record, and the reckoning of a war that began here knows them.
         std::set<int> told;
         for (auto& x : D.facts) if (x.by.empty()) told.insert(x.month);

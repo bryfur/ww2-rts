@@ -85,6 +85,8 @@ struct Route {                                  // one good from one country, by
     int free = 0;                               // thousandths of it that must be paid in free currency
     int pay = 0;                                // thousandths that fail when exports of steel and coal fall short
     bool open = true;
+    std::string sea;                            // its ships' route in data/oob/sea_routes.tsv
+    bool blockade = false;                      // nothing but the blockade shuts it
 };
 struct Type {                                   // establishment of a division
     std::string id, name;
@@ -126,6 +128,7 @@ struct Planned {
     int called = 0;                                             // days from general mobilisation until it stands, for one that is only a list of names in peace
     int history = 0;                                            // the day on which it stood then: a measure, no rule reads it
     std::vector<int> parents;                                   // rows of the plan that give it its cadre
+    std::vector<std::string> made;                              // ids of brigades and regiments that become it and are no more
 };
 struct Data {
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
@@ -293,6 +296,9 @@ public:
 
     // What the war does to the economy. The campaign calls these; the stand-alone run takes them from events_history.tsv.
     void route(int id, bool open) { route_[size_t(id)] = open; }
+    // How much of what is to come by this route the ships bring, thousandths, as the navies have it: once they have spoken, a blockade is theirs and no event's.
+    void flow(int id, int thousandths) { flow_[size_t(id)] = std::clamp(thousandths, 0, 1000); }
+    bool sailed(int id) const { return flow_[size_t(id)] >= 0; }
     void hold(int region, int thousandths) { held_[size_t(region)] = thousandths; }
     int held(int region) const { return held_[size_t(region)]; }
     void bomb(Plant p, int thousandths);        // of its plants out of action; they are repaired over the next months
@@ -305,6 +311,10 @@ public:
     int daysLeft(int formation) const;          // of drill before it can be ready, if men and weapons come in time; 0: it is in the field
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     void disband(int formation);                // its men and weapons go back to the depots
+    void recall(int64_t men);                   // a call-up in part, in peace: so many of the reserve are with the colours from today, and away from their work; 0: all home again
+    void draft(int64_t men);                    // of those just called up, so many are with divisions that this economy did not raise
+    int currency() const;                       // months until gold and free currency are gone, at what is wanted abroad and what is earned; 99: they grow, or it is war
+    int64_t recalled() const { int64_t n = 0; for (int64_t x : peace_.back) n += x; return n; }
     int64_t mobilise();                         // the reserve is called up and peace is over; returns the men
     bool peace() const { return peace_.on != 0; }
     int64_t idle() const { return peace_.idle; }
@@ -349,7 +359,7 @@ public:
     int raised(int type) const { return raised_[type]; }
     int64_t capacity(Plant p) const;            // a month, as it can work today
     int64_t appetite(Shop s) const;             // finished steel a month the shop could work, with the floor it has and what is coming, kilograms
-    bool running(int route) const { auto& r = data->routes[size_t(route)]; return route_[size_t(route)] && day_ >= r.from && day_ < r.until; }
+    bool running(int route) const { auto& r = data->routes[size_t(route)]; return (route_[size_t(route)] || (r.blockade && flow_[size_t(route)] > 0)) && day_ >= r.from && day_ < r.until; }
     int64_t builders() const { return workers(Build); }
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
     int64_t moving() const;                     // floor being converted: earning nothing
@@ -392,6 +402,7 @@ private:
     int32_t bombed_[kPlants] = {}, bombedShop_[kShops] = {};
     std::vector<int32_t> held_, work_;
     std::vector<uint8_t> route_;
+    std::vector<int32_t> flow_;                 // [route]: -1 while nobody has said anything
     int64_t men_[kPools] = {}, women_[kPools] = {}, foreign_[kPools] = {};
     int64_t green_ = 0;                         // workers new to arms works, worth half
     std::vector<int64_t> cohort_;
@@ -421,6 +432,7 @@ private:
         int64_t fit = 0;                        // stays in a war, as the officers do
         int64_t got[kAbroad][kPurses] = {}, want[kAbroad][kPurses] = {}, spent[kAbroad][kPurses] = {};          // got: thousandths of what was wanted
         int64_t term[48] = {};                  // recruits by the months they have served
+        int64_t back[kReserves] = {}, from[kPools + 1] = {};       // recalled men by the sort they were, and where they are missing: the pools, and those without work
     } peace_;
     void peaceBegins();
     void peaceMonth(int64_t called);
@@ -509,7 +521,12 @@ bool happen(const Change& c, Economy& e);
 std::vector<const Fact*> record(const Data& d, int month);      // what was done in a month
 // The closing reckoning, for the end of the war: what was done in all, as history has it, and what this economy took. Lines that begin
 // with '#' are headings. others: what was done by others than Germany.
+// Before the war it is the record of these years, to the day on which history's war began.
 std::vector<std::string> reckoning(const Economy& e, bool others);
+std::vector<const Fact*> recordOf(const Data& d, int year);     // what was done in a year, by whomever
+// A year of the economy in figures, beside the year before and the same one as history had it. -1: not known.
+struct Figure { std::string name, unit; double now = -1, before = -1, history = -1; int digits = 0; bool cost = false; };
+std::vector<Figure> yearly(const Economy& e, const Files& f, int year);
 // The army asks for the weapons it is short of: a fifteenth a day, each front by its weight.
 void ask(const Economy& e, Demand& d, const int64_t (&weight)[kFronts]);
 

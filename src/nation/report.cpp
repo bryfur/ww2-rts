@@ -1,6 +1,7 @@
 // The monthly report in plain words: what was made, what held it back, what it cost, and whose work and property it
 // rested on.
 #include "nation/nation.hpp"
+#include "nation/compare.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -156,14 +157,19 @@ std::vector<std::string> reckoning(const Economy& e, bool others) {
     std::vector<std::string> out;
     auto told = [&](const Fact& f) { return f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f.source + "]"; };
     if (others) {
-        out.push_back("#What others did in the lands of this war");
+        out.push_back(e.peace() ? "#What others did in these years" : "#What others did in the lands of this war");
         std::string whose;
-        for (auto& f : D.facts) if (!f.by.empty()) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ", " + f.by + ". " + told(f));
+        for (auto& f : D.facts) if (!f.by.empty() && (!e.peace() || f.month < kBase)) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ", " + f.by + ". " + told(f));
         return out;
     }
     int end = 0;
     for (auto& f : D.facts) end = std::max(end, f.month);
     out.push_back("#What Germany and its helpers did");
+    if (e.peace()) {
+        for (auto& f : D.facts) if (f.by.empty() && f.month < kBase) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ". " + told(f));
+        out.push_back("It is not complete. In history a war followed that Germany began on 1 September 1939, and in it the murder of millions of people. That record is on the page Report.");
+        return out;
+    }
     for (auto* f : record(D, end)) if (f->by.empty()) out.push_back(told(*f));
     out.push_back("It is written month by month on the page Report. It is not complete.");
     // What this economy took, whoever led it.
@@ -183,6 +189,46 @@ std::vector<std::string> reckoning(const Economy& e, bool others) {
     int64_t food = 0, eaten = 0;
     for (auto& m : e.months()) food += total(m.food, kLands), eaten += m.used[Grain];
     if (food) out.push_back("It took food worth " + number(food / 1000000000) + " million tonnes of grain from Poland, from the west and north of Europe and from the Soviet Union: " + std::to_string(100 * food / std::max<int64_t>(1, eaten)) + " of every hundred parts of all that Germany and its forces ate. There people went hungry for it, and in the east the Germans starved hundreds of thousands to death.");
+    return out;
+}
+
+std::vector<const Fact*> recordOf(const Data& d, int year) {
+    std::vector<const Fact*> out;
+    for (auto& f : d.facts) if (dateOfMonth(f.month).year == year) out.push_back(&f);
+    return out;
+}
+
+std::vector<Figure> yearly(const Economy& e, const Files& f, int year) {
+    struct Line { const char *series, *name, *unit; double scale; int digits; bool sum, cost; };      // sum: over the year; else as it stood at the end
+    static const Line lines[] = {
+        {"steel", "Raw steel", "million t", 1e-3, 1, true, false}, {"made.oil", "Fuel made in Germany", "1,000 t", 1, 0, true, false}, {"ammo", "Shells", "1,000 t", 1, 0, true, false}, {"tanks", "Tanks", "", 1, 0, true, false},
+        {"aircraft", "Aircraft", "", 1, 0, true, false}, {"begun.submarine", "Submarines laid down", "", 1, 0, true, false}, {"divisions", "Divisions", "", 1, 0, false, false}, {"power", "as strong as so many full ones", "", 1, 0, false, false},
+        {"service.army", "Men in the army", "1,000", 1e3, 0, false, false}, {"officers", "Officers", "1,000", 1, 1, false, false}, {"reserve", "Trained men at home", "1,000", 1e3, 0, false, false},
+        {"outlay", "Spent on the forces", "1,000 million RM", 1e-3, 1, true, true}, {"debt", "Owed for them by now", "1,000 million RM", 1, 1, false, true}, {"exchange", "Gold and currency left", "million RM", 1, 0, false, true}, {"imports", "Bought abroad", "million RM", 1, 0, true, true},
+        {"exports", "Sold abroad", "million RM", 1, 0, true, true}, {"idle", "Without work", "1,000", 1e3, 0, false, true}, {"comfort", "Civilian life", "% of 1938", .1, 0, false, true}};
+    const int first = monthOf(dayOf({year, 1, 1}));
+    auto own = [&](const Line& l, int from) {
+        double v = 0;
+        int n = 0;
+        for (auto& m : e.months()) if (m.month >= from && m.month < from + 12 && (l.sum || m.month == from + 11)) {
+            double x = 0;
+            if (std::string_view(l.series) == "made.oil") { for (Mat k : {Petrol, Diesel, Avgas, FuelOil}) x += double(m.made[k]) / 1e6; } else value(e, m, l.series, x);
+            v += x, ++n;
+        }
+        return n == (l.sum ? 12 : 1) ? v * l.scale : -1;
+    };
+    auto history = [&](const Line& l) {                         // the narrowest line of the table for each month
+        double v = 0;
+        for (int m = l.sum ? first : first + 11; m < first + 12; ++m) {
+            const Series* best = nullptr;
+            for (auto& s : f.history) if (s.id == l.series && s.from <= m && s.to >= m && (l.sum || s.to - s.from < 3) && (!best || s.to - s.from < best->to - best->from)) best = &s;
+            if (!best) return -1.0;
+            v += best->value;
+        }
+        return v * l.scale;
+    };
+    std::vector<Figure> out;
+    for (auto& l : lines) out.push_back({l.name, l.unit, own(l, first), own(l, first - 12), history(l), l.digits, l.cost});
     return out;
 }
 

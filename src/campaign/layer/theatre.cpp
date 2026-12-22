@@ -7,11 +7,13 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/fights.hpp"
 #include "campaign/campaign.hpp"
+#include "campaign/chancellery.hpp"
 #include "campaign/savefile.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <unordered_map>
 #include <utility>
 #include "campaign_counter_frag.h"
@@ -66,6 +68,7 @@ private:
     std::vector<std::pair<uint64_t, map::BridgeState>> spans_;
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
     void obey(Game& g);                                         // commands taken and given back
+    void chancellery(Game& g);                                  // what the player's own government wants, on the desk
     void list(Game& g);
     void afresh(Game& g);                                       // another war: forget what was drawn of the last
     void sighted();
@@ -85,7 +88,8 @@ private:
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
     std::unordered_map<int, Memory> memory_;
-    int version_ = -1;
+    int version_ = -1, desk_ = -1;                              // desk_: the day the papers of state were last written
+    std::set<std::string> told_;
     uint8_t player_ = 0;
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
     int seenHour_ = -1;
@@ -105,6 +109,7 @@ void Theatre::init(View& v, Game& g) {
     counter_ = v.gpu.pipeline(p);
     p.vert = campaign_line_vert, p.frag = campaign_line_frag;
     line_ = v.gpu.pipeline(p);
+    if (std::getenv("WW2_GOVERNED")) Campaign::playerDecides = false;       // for tests of the other way
     all_ = std::getenv("WW2_SEE_ALL") != nullptr, supply_ = std::getenv("WW2_SUPPLY") != nullptr;
 
     std::string error;
@@ -159,6 +164,7 @@ void Theatre::update(View& v, Game& g) {
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
     lay(g), near(v, g), spans(g);
+    if (g.front && !(fights_ && fights_->busy())) chancellery(g);
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
@@ -171,9 +177,37 @@ void Theatre::update(View& v, Game& g) {
     borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0), version_ = war_->version;
 }
 
+// Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
+void Theatre::chancellery(Game& g) {
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:"); };
+    for (size_t k = 0; k < g.answers.size();) {
+        const app::PaperAnswer a = g.answers[k];
+        if (!his(a.id)) { ++k; continue; }
+        g.answers.erase(g.answers.begin() + long(k)), desk_ = -1;
+        if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
+    }
+    if (desk_ == war_->hour / 24) return;
+    desk_ = war_->hour / 24;
+    const auto open = memos(*war_);
+    std::erase_if(g.papers, [&](auto& q) { return his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; }); });
+    for (auto& m : open) {
+        app::Paper p;
+        p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
+        p.id = m.id, p.from = "Reich Chancellery", p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true;
+        for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
+        const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
+        if (old == g.papers.end()) {                            // what he has read and put away stays away
+            const bool fresh = told_.insert(p.id).second;
+            if (fresh) g.report("chancellery: " + p.title);
+            if (fresh || p.kind == app::Paper::Question) g.papers.push_back(std::move(p));
+        }
+        else p.hour = old->hour, *old = std::move(p);
+    }
+}
+
 // ---- On disk ---------------------------------------------------------------------------------------------------
 void Theatre::afresh(Game& g) {
-    version_ = -1, borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
+    version_ = desk_ = -1, told_.clear(), borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
     g.fights.clear(), g.commands.clear(), g.focus = -1, asked_ = false;
 }
 void Theatre::begin(Game& g) {

@@ -159,7 +159,7 @@ struct Fallen {
     float most = 1e9f;                          // it is drawn no larger than this
     float x, y, ox, oy;                         // lies at x + ox * drawn size: beside its gun, or along its train
     float heading, aim;
-    float born;                                 // minutes since midnight, 1 September
+    double born;                                // minutes on the calendar
     uint32_t hash;
     uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
     uint32_t who = 0;
@@ -176,7 +176,7 @@ struct Round {
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
-struct Hole { float x, y, size, born; float z = 0; int placed = -100; };
+struct Hole { float x, y, size; double born; float z = 0; int placed = -100; };
 
 class Field {
 public:
@@ -220,8 +220,9 @@ public:
     std::deque<Volley> volleys;                 // the last beats', newest last
     std::vector<Hole> holes;
     std::vector<Party> parties;
+    std::vector<size_t> driven;                 // companies whose vehicles' ways have been worked out anew: whoever wants them takes them and clears this
     std::vector<sound::Raid> raids;
-    int clock = -1;                             // the end of the beat being shown, seconds since midnight, 1 September
+    int clock = -1;                             // the end of the beat being shown, seconds of the calendar
     Land land;
     std::shared_ptr<const Roads> roads;         // none: straight across country
 

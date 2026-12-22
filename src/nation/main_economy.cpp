@@ -1,4 +1,4 @@
-// The economy alone, from September 1939 to May 1945.
+// The economy alone, from the day its files describe to May 1945.
 //   out/economy                     run with the historical decisions and compare with the sourced figures
 //   out/economy --report            print the report of every month;  --month 1940-05  only that one
 //   out/economy --table             the main figures by month, tab-separated

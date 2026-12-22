@@ -1,10 +1,11 @@
-// The war above the battlefield: every division in Europe from 1 September 1939. One tick is one hour. Rules, sources
+// The war above the battlefield: every division in Europe from the day a war begins (data/starts.tsv). One tick is one hour. Rules, sources
 // and what the numbers mean are in docs/campaign.md.
 //
 // campaign.cpp, move.cpp, combat.cpp, supply.cpp, command.cpp, air.cpp and save.cpp are the simulation: no graphics,
 // files or clocks, stored state is integers, and the same start and seed always give the same war. ground.cpp and
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
+#include "calendar.hpp"
 #include "nation/nation.hpp"
 #include <algorithm>
 #include <cstdint>
@@ -33,7 +34,7 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> land, wood;                            // class; per cent under trees
     std::vector<uint8_t> river, great;                          // bit d: a river, a large one, lies between here and the neighbour d
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
-    std::vector<uint8_t> home;                                  // country when the war's file was written; 0 is sea. Whose it is by right now: Campaign::law
+    std::vector<uint8_t> home;                                  // country at the start; 0 is sea. Whose it is by right now: Campaign::law
     std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works built before the war, 0..100
     std::vector<uint8_t> road;                                  // how good the roads are, per cent of western Europe's
@@ -89,7 +90,7 @@ struct Nation {
     int16_t replace = 0;                                        // men a day a division gets back, supplied and at rest
     uint64_t foes = 0, friends = 0;                             // by country id
     uint64_t opens = 0;                                         // whose troops may cross its land and stand on it, though it is no friend
-    int32_t warSince = -1;                                      // hour
+    int32_t warSince = -1;                                      // hour; -1: at peace since the start
     int32_t dead = 0, prisoners = 0, interned = 0, tanksLost = 0, planesLost = 0;      // dead: killed and wounded
     int32_t scattered = 0;                                      // men of broken units who went home or hid
     int32_t start = 0;                                          // men under arms at the start or since, for shares
@@ -256,7 +257,7 @@ struct Zone { int16_t support[kSides] = {}, harm[kSides] = {}, planes[kSides] = 
 
 // ---- The rest of the world ------------------------------------------------------------------------------------
 struct Turn {                                                   // one line of data/oob/timeline.tsv
-    int32_t hour = 0;
+    int32_t hour = 0;                                           // midnight of its day, on the calendar
     uint8_t nation = 0;
     enum What : uint8_t { Note, War, Mobilise, Enter, Peace } what = Note;
     int8_t choice = 0;                                          // the player's: 1 do it, -1 do not. 0: as history had it
@@ -366,7 +367,7 @@ public:
     std::vector<Change> changes;                                // what became of formations, in order of date
     std::vector<uint8_t> changed, joined;                       // [changes], [later]: 0 to come, 1 done, 2 not any more
     std::map<std::string, int32_t> left;                        // strength of units at the end of their life, thousandths, for those raised from them
-    std::vector<Unit> later;                                    // divisions raised after 1 September; they join `units` when ready
+    std::vector<Unit> later;                                    // divisions raised after the start; they join `units` when ready
     std::vector<TroopType> troopTypes;                          // nor these
     std::vector<Troop> troops;                                  // of corps and armies, lent to divisions
     std::vector<Nation> nations;                                // by country id
@@ -394,17 +395,23 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
-    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them.
+    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them, and for as
+    // many hours after that (counted below zero) nobody takes it by standing beside it.
     struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
     static constexpr int kClaim = 3;
     std::vector<Claim> claims;
-    int32_t hour = 0;                                           // since midnight, 1 September 1939
+    int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
+    int32_t start = 0;                                          // the hour this war's files begin at. Chance and rhythms count from midnight of that day
     int32_t version = 0;                                        // counts changes of ownership, for drawing
     uint64_t seed = 1;
     uint8_t player = 0;                                         // his country: it keeps files on everybody, also in peace
 
     void begin();                                               // once, when everything above is filled in
     void step();
+    int midnight() const { return start / 24 * 24; }            // of the first day
+    int since() const { return hour - midnight(); }             // hours since then
+    // Hours since midnight of the day somebody first went to war; 0 in peace. What armies do in their first days hangs on that, not on the start.
+    int warAge() const { int first = -1; for (auto& n : nations) if (n.foes) { const int h = std::max(n.warSince, start); if (first < 0 || h < first) first = h; } return first < 0 ? 0 : hour - first / 24 * 24; }
     uint64_t hash() const;                                      // of everything that is saved
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);               // onto the same ground, types and start
@@ -584,7 +591,7 @@ private:
     std::vector<std::vector<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
     std::vector<std::vector<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
     std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
-    std::vector<std::pair<int, int>> edge_;                     // squares along the borders of 1939, and the square beyond
+    std::vector<std::pair<int, int>> edge_;                     // squares along the borders of the start, and the square beyond
     std::vector<int> at_war_;                                   // countries at war
     std::vector<std::vector<int>> under_;                       // units below each headquarters, at any depth
     std::vector<uint8_t> front_;                                // [cell]: the economy's front it belongs to
@@ -601,13 +608,22 @@ private:
     bool sound() const;                                         // every index in range
 };
 
-std::string dateOf(int day);                                    // 0 is 1 September 1939: "1 September 1939"
+inline std::string dateOf(int day) { return calendar::words(day); }      // "1 September 1939", from a day of the calendar
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false);       // afresh: not from europe.squares
 bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign
-bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes);
+struct Start {                                                  // one line of data/starts.tsv
+    std::string id, title;                                      // "1939-09-01"
+    int day = 0, hour = 0;                                      // of the calendar; the first hour of that day
+    std::map<std::string, std::string> files;                   // the file that plays a part here, where it is another than usual
+    // "" where this start has none
+    std::string file(const std::string& part, const std::string& usual) const { auto i = files.find(part); return i == files.end() ? usual : i->second == "-" ? "" : i->second; }
+};
+std::vector<Start> readStarts(const Files& f);                  // the first is the usual one; there is always one
+// start: Start::id, or "" for the usual one.
+bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "");
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder
 
 }  // namespace campaign

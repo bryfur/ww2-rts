@@ -28,6 +28,16 @@ are remembered by the picture today, and by the battle once B2 is there.
 | 4 | Going: engine power and ground pressure against slope, mud, snow | none; a table by vehicle |
 | 5 | Fires that drive men out | heat in the smokes that are there already |
 
+State on 22 December 2026: A1, A2 and A3 are in the game; A4 to A6 are not begun. B4 is written and tested (`going.*`) and waits for combat.
+How it is built: `flight` (paths, tosses), `ride` and `drive` (standing, springs, hooks, ways), `harm` (what breaks), `layer/` (the only part that draws),
+`src/units/rides.*` (what it needs of a model) and `src/units/verdict.cpp` (which shot hit which machine). To look at it:
+`--view Pz2/circle=9/drive=3,GermanTruck/circle=11/tow=Pak36`; `WW2_SHELL=LON:LAT:RADIUS:SHELLS:KILOGRAMS` shells a place once somebody looks closely; `WW2_WHOLE=1`
+leaves everything whole; in scripts `look kill` goes where the next machine is about to be hit. Ruins are saved with the war, by their places on the map; what
+another map no longer has there is forgotten.
+
+Known gaps: men, houses and roads do not know of ruins yet (a ruin is still a house to walk round, a felled tree still a trunk at its foot); only fights near the
+camera break anything, so a village shelled while nobody looks is whole; fires do not spread by themselves; bridges do not fall to shells.
+
 Order: B4, B2, B3, B1, B5, each only when combat has agreed, with its cost for a battle and what it does to the marks of Mokra.
 
 ## Budget for a frame

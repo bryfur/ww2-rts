@@ -51,7 +51,7 @@ public:
 
     // Each frame: begin, add whatever stands about, end; then the shadows inside the shadow pass and draw inside the main one.
     void begin(float pixel);                            // radians per pixel
-    void add(const Instance& i, float dist);
+    void add(const Instance& i, float dist, bool broken = false);      // broken: of a house, with holes in it, as many as the low four bits of `use` say
     void end();
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
@@ -64,7 +64,7 @@ public:
     struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0; } stats;
 
 private:
-    struct Batch { uint32_t model, level, first, count; };
+    struct Batch { uint32_t model, level, first, count; bool broken; };
     Pack pack_;
     Gpu* gpu_ = nullptr;
     // Pages of textures on their way: loaders take the one most wanted.
@@ -102,12 +102,12 @@ private:
     Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
     Image base_, surface_;
     Textures set_;                                      // the two above
-    Pipeline solid_, cut_, solidShadow_, cutShadow_, contact_;
+    Pipeline broken_, solid_, cut_, solidShadow_, cutShadow_, contact_;
     Pipeline thing_[2][2];                              // [sun][with holes]
     struct Run { uint32_t tile, model, level, first, count; float fit; };
     std::vector<Run> runs_;
     std::vector<Instance> list_;
-    std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
+    std::vector<uint32_t> key_, count_;                 // model * 8 + broken * 4 + level of each; how many of each key
     std::vector<Batch> batches_;
     Buffer instances_;                                  // of this frame
     void use(const Pipeline& p, const Buffer& instances, Textures land) const;

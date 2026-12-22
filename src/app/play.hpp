@@ -52,7 +52,7 @@ public:
             else if (what == "until") {                         // run until the clock shows this minute, or it stops
                 int h = 0, m = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
-                for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
+                for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
@@ -99,6 +99,18 @@ public:
                     printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "kill") {                            // where the next vehicle is about to be hit; an hour of the game at most
+                    const double until = g.minutes() + 60;
+                    double hx = 0, hy = 0;
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        for (auto& h : g.heard) for (auto& q : h.shots) if (const double in = h.from + double(q.at) + double(q.flight) - g.minutes() * 60; !found && q.kill && in > 1) found = true, printf("a hit in %.1f s\n", in), hx = h.x + double(q.tx), hy = h.y + double(q.ty);
+                        if (!found) run(1 / 60.0);
+                    }
+                    if (found) look(hx, hy, opt(1), opt(2), opt(3));
+                    else printf("NOBODY kill\n"), good_ = false;
+                    continue;
+                }
                 if (who == "shot" || who == "burst" || who == "tank" || who == "hmg" || who == "mortar") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
                     const double pace = g.pace.test;
@@ -139,7 +151,7 @@ public:
                         if (c.gone() || c.order != sim::Order::Assault || tanks != (who == "tanks") || far < 100 || g.now()->ground.coverAt(c.x / 10, c.y / 10) != sim::Open) continue;
                         if (c.suppression > best) best = c.suppression, i = k;
                     }
-                    if (best >= 0) printf("%s, %02d:%02d, suppression %d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60, g.now()->companies[i].suppression);
+                    if (best >= 0) printf("%s, %02d:%02d, suppression %d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60 % 24, g.now()->tick % 60, g.now()->companies[i].suppression);
                 }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));

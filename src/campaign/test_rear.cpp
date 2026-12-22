@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") c.player = uint8_t(i);        // as in the game
         int kind = -1;
         for (int k = 0; k < 5; ++k) if (std::strstr(names[k], argv[2])) kind = k;
-        while (c.hour < 40 * 24) {
+        while (c.since() < 40 * 24) {
             c.step(), losses.hear(c);
             if (c.hour % 24 != 10 && c.hour % 24 != 14) continue;
             // Round those who have lost most, or laid down their arms last.
@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
                 for (auto& p : r.parties()) if (p.here && p.moving && p.stream->kind == kind && p.folk != deploy::Guards) {
                     double lon, lat;
                     map::unproject(p.at.x, p.at.y, lon, lat);
-                    printf("%d September %02d:00  --no-battle --advance %d --shot FILE:%.4f:%.4f:150  %d groups on the way, %s\n", c.hour / 24 + 1, c.hour % 24, c.hour * 60 - 285, lon, lat, each[p.stream->unit],
+                    printf("%d September %02d:00  --no-battle --advance %d --shot FILE:%.4f:%.4f:150  %d groups on the way, %s\n", c.since() / 24 + 1, c.since() % 24, c.since() * 60 - 285, lon, lat, each[p.stream->unit],
                            p.stream->unit < 0 ? "" : c.units[size_t(p.stream->unit)].name.c_str()), ++told;
                     break;
                 }
@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
     double worst = 0, asked = 0, thought = 0, stepped = 0;
     int total[5] = {}, wrong = 0, late = 0, pairs = 0, through = 0;
     for (auto& l : looks) {
-        while (c.hour < (l.day - 1) * 24 + l.hour) c.step(), losses.hear(c);
+        while (c.since() < (l.day - 1) * 24 + l.hour) c.step(), losses.hear(c);
         double x, y;
         map::project(l.lon, l.lat, x, y);
         deploy::Rear r(chart, c.ground);

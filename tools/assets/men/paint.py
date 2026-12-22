@@ -441,8 +441,8 @@ def _(ch):                                      # the gas mask's fluted tin; u r
 def _(ch):                                      # the pack's flap of calf skin, hair on
     out = stuff(ch, 69, 7, 0.25, 0.10, (2, 0.7))
     n = noise((ch.h, ch.w), 3, 70, 3)
-    k = smooth(0.12, 0.2, n)[..., None] * 0.8
-    out[..., :3] = out[..., :3] * (1 - k) + out[..., :3] * np.array([1.6, 1.7, 1.8]) * k
+    k = smooth(0.12, 0.2, n)[..., None] * 0.7
+    out[..., :3] = out[..., :3] * (1 - k) + out[..., :3] * np.array([1.25, 1.42, 1.65]) * k     # paler, not redder
     rim(out, 0.05, 0.6)
     return np.clip(out, 0, 1)
 
@@ -674,6 +674,30 @@ def dots(c):
 @chart('long_skirt', 768, 512)
 def _(ch):                                      # wool, falling in folds from the waist
     return lower(ch, 127, 0.34, closed=False, fall=2.4).finish(1.15)
+
+
+@chart('mono_upper', 768, 512)
+def _(ch):                                      # an overall: buttoned from top to bottom, two breast pockets, loose
+    c = upper(ch, 131, (0.115, 1.190, 1.310, 0.0, False), 'row', 6, '#5a564c', 1.4)
+    c.seam(-0.6, 1.045, 0.6, 1.045, 2.0)
+    return c.finish(1.15)
+
+
+@chart('sailor_upper', 768, 512)
+def _(ch):                                      # a blouse to pull over the head: open at the neck, the broad collar with its pale lines lying over shoulders and back
+    c = upper(ch, 132, None, 'placket', 0, '#8a8478', 0.9)
+    a = np.abs(c.x)
+    vee = 0.075 * np.clip((c.z - 1.30) / 0.17, 0, 1)
+    front = a - vee - 0.050 * np.clip((c.z - 1.28) / 0.10, 0, 1)        # how far outside the collar's edge, before
+    collar = np.where(a < 0.235, np.maximum(front, 1.30 - c.z), np.maximum(1.285 - c.z, 0.265 - a))      # and behind: a square down to the shoulder blades
+    c.dark *= 1 - 0.35 * np.exp(-(collar / 0.004) ** 2)
+    c.stain(smooth(0.001, -0.001, collar) * 0.9, srgb('#2c3340'))
+    for d in (0.012, 0.020):
+        c.stain(np.exp(-((collar + d) / 0.0026) ** 2) * 0.9, srgb('#b9b8b0'))
+    c.stain(smooth(0.002, -0.002, a - vee) * (c.z > 1.30), srgb('#c4c1b6'))
+    knot = np.hypot(c.x / 0.022, (c.z - 1.285) / 0.030)
+    c.stain(knot < 1, srgb('#23252a')), c.stain((a < 0.016) & (c.z < 1.285) & (c.z > 1.17), srgb('#23252a'))
+    return c.finish(0.95, 0.04, usual=0.05)
 
 
 @chart('hair', 256, 256)

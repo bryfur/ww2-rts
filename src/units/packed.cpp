@@ -151,7 +151,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const int id = ruined ? k.wreck : markOf(k, who);
     const auto& what = pack.models[size_t(id)];
     render::Models::Instance i{};
-    i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale, i.model = uint32_t(id), i.roll = f.travel;
+    i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale * pack.sizes[size_t(id)], i.model = uint32_t(id), i.roll = f.travel;
     const bool body = man(m) || horse(m);
     i.tint = 0x00808080, i.paint = horse(m) && k.many > 1 ? 0x00808080 : f.tint;                      // the shade that sets one apart from the next colours cloth, coat and paint
     if (p.burnt && !ruined) i.burnt = uint8_t(std::min(255u, (f.tint >> 24) * 146 / 100)), i.paint = 0x00808080;

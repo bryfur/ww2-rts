@@ -6,7 +6,7 @@ from kit import make
 
 WHERE = {
     'panzer1': 'Pz1 Pz1.1 Pz1.2 PzCommand', 'panzer2': 'Pz2 Pz2.1 Pz2.2', 'panzer3': 'Pz3 Pz3.1 PzCommand.1 Pz3F Pz3G Pz3H Pz3J', 'panzer4': 'Pz4 Pz4.1 Pz4.2 Pz4D Pz4D.1 Pz4E Pz4F', 'panzer_t': 'Pz35 Pz38 Pz38B Pz38E', 'stug': 'StuG3 StuG3.1', 'open_guns': 'PzJager1 SIG33',
-    'armoured_cars': 'Car222 Car222.1 Car231 Car231.1', 'halftracks': 'HalfTrack SdKfz10 SdKfz7 SdKfz251 SdKfz251.1 SdKfz251.2 SdKfz251.3 SdKfz250 SdKfz250.1 SdKfz250.2',
+    'armoured_cars': 'Car222 Car222.1 Car231 Car231.1', 'halftracks': 'HalfTrack SdKfz10 SdKfz7 SdKfz251 SdKfz251_10 SdKfz251_3 SdKfz251_1940 SdKfz250 SdKfz250.1 SdKfz250.2',
     'lorries': 'GermanTruck GermanTruck.1 GermanTruck.2 GermanTruck.3 GermanTruck.4 GermanTruck.5 GermanTruck.6 GermanTruck.7 GermanTruck.8 GermanTruck.9',
     'ambulances': 'Ambulance AmbulancePolish',
     'small_cars': 'Motorcycle MotorcycleSolo Bicycle Kubelwagen Kubelwagen82 Kubelwagen82.1 Kfz15 StaffCar Sokol1000 Fiat508',

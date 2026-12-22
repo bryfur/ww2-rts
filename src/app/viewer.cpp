@@ -2,7 +2,8 @@
 //   out/ww2 --view Pz4,T26 --shot a.png:60 --shot b.png:250:30     (pictures: file, distance, turn, tilt)
 //   out/ww2 --view 'Pz4/aim=40/pitch=10/drive=5,Howitzer105/stow=1,GermanRifle/clip=March/count=100'     (a window)
 // Names may end in *; "all" is everything. After a name: yaw, aim, pitch (degrees), stow, recoil, burnt, dirt, hatch (0..1), roll (metres),
-// drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, gap (metres), count (a block of so many).
+// drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, gap (metres), count (a block of so many),
+// with (what he holds: PolishTownMan/clip=PushCart/with=Prop_Handcart).
 // circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
@@ -13,7 +14,7 @@
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -54,6 +55,7 @@ public:
                 else if (k == "gap") i.gap = f;
                 else if (k == "count") i.count = std::max(1, int(f));
                 else if (k == "clip") clip = a;
+                else if (k == "with") { for (size_t m = 0; m < p.models.size(); ++m) if (a == p.text(p.models[m].name)) i.held = int(m); }
                 else fprintf(stderr, "--view: what is %s?\n", k.c_str());
             }
             bool any = false;
@@ -61,6 +63,7 @@ public:
                 const std::string n = p.text(p.models[m].name);
                 if (name != "all" && name != n && !(name.back() == '*' && n.rfind(name.substr(0, name.size() - 1), 0) == 0)) continue;
                 Item q = i;
+                q.scale *= p.sizes[m];
                 q.model = int(m), any = true;
                 const render::Pack::Model& s = p.models[m];
                 if (!yaw && (s.kind == render::Pack::House || s.kind == render::Pack::Tree)) q.yaw = 0;
@@ -114,7 +117,9 @@ public:
                 }
                 if (!i.lost.empty()) o.lost = p.under(i.model, p.part(i.model, i.lost));
                 if (i.clip >= 0 && i.fade > 0) o.pose2 = v.models.step(int(p.skeletons[p.models[size_t(i.model)].skeleton].clip), 0), o.recoil = uint8_t(i.fade * 255);        // half way to its first movement
-                v.models.add(o, std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z));
+                const float far = std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z);
+                v.models.add(o, far);
+                if (i.held >= 0) o.model = uint32_t(i.held), v.models.add(o, far);
             }
         }
     }

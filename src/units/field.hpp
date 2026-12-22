@@ -243,6 +243,7 @@ private:
     std::vector<Verdict> verdicts_;
     void judge(const sim::Battle& before, const sim::Battle& now);
     Round* sentence(int company, int kind, bool wrecked, float& f);
+    void giveWay(Track& t);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
 public:

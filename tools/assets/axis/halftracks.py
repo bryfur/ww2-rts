@@ -242,6 +242,6 @@ def room(p, rim, floor_z):
 
 
 KINDS = {'HalfTrack': (lambda v: tractor(v, KZ11), 'german1939', (3.2, 5.5, .4)), 'SdKfz10': (lambda v: tractor(v, KZ10), 'german1939', (7.4, 2.8, .1)), 'SdKfz7': (lambda v: tractor(v, KZ7), 'german1939', (1.1, 9.3, .7)),
-    'SdKfz251.1': (lambda v: spw(v.of('A'), '10'), 'german1940', (3.3, 6.1, .8)), 'SdKfz251.2': (lambda v: spw(v.of('A'), '3'), 'german1940', (8.1, 3.4, .6)), 'SdKfz251.3': (lambda v: spw(v.of('A')), 'german1940', (2.7, 9.9, .3)),
+    'SdKfz251_10': (lambda v: spw(v.of('A'), '10'), 'german1940', (3.3, 6.1, .8)), 'SdKfz251_3': (lambda v: spw(v.of('A'), '3'), 'german1940', (8.1, 3.4, .6)), 'SdKfz251_1940': (lambda v: spw(v.of('A')), 'german1940', (2.7, 9.9, .3)),
     'SdKfz250': (lambda v: light(v.of('A')), 'german1940', (4.2, 7.3, .5)), 'SdKfz250.1': (lambda v: light(v.of('A'), '3'), 'german1940', (6.6, 1.2, .9)), 'SdKfz250.2': (lambda v: light(v.of('A'), '10'), 'german1940', (9.2, 8.3, .1)),
     'SdKfz251': (spw, 'german1939', (5.9, 6.4, .2))}

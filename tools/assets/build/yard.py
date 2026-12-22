@@ -14,7 +14,9 @@ def well_sweep(l):                                                      # studni
         for x in (-w, w):
             for y in (-w, w): m.box(x - .07, y - .07, -.4, x + .07, y + .07, .95, 'boards', .7, grain=True)
         m.pole((.75, -.45, 0), (.75, -.45, .28), .13, .17, 7, 'boards', .9, cap=False); m.poly([(.75 + .15 * math.cos(a), -.45 + .15 * math.sin(a), .22) for a in np.linspace(0, 6.283, 7)[:-1]], 'flat', (.05, .06, .07))
-    n = 6 if l == 0 else 3; px = -2.9; m.pole((px, 0, -.8), (px, 0, 4.2), .13, .09, n, 'boards', .8, cap=False)
+    n = 6 if l == 0 else 3; px = -2.9
+    if l > 2: m.shadow(rays=8); return m
+    m.pole((px, 0, -.8), (px, 0, 4.2), .13, .09, n, 'boards', .8, cap=False)
     a, b = (px - 2.6, .05, 2.75), (px + 3.0, .05, 5.65); m.pole(a, b, .11, .05, n, 'boards', .85, cap=False)
     if l < 3: m.box(px - 2.9, -.22, 2.35, px - 2.3, .32, 2.8, 'ends', .8)                                                      # its counterweight, a stump
     if l < 2: m.pole(b, (.05, .0, .9), .025, .025, 3, 'boards', .7, cap=False)
@@ -47,7 +49,7 @@ def fence(l, kind):
 
 def mound(m, l, prof, n, mat, tint, seed=1, rough=.05, stretch=1.0):
     """A turned heap: prof = [(radius, height) ...] from the ground up."""
-    r = random.Random(seed); n = max(5, round(n * (1, .7, .55, .45)[l])); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
+    r = random.Random(seed); n = max(5, round(n * (1, .7, .5, .4)[l])); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
     ring = [[(q * (1 + rough * r.uniform(-1, 1)) * math.cos(6.283 * k / n) * stretch, q * (1 + rough * r.uniform(-1, 1)) * math.sin(6.283 * k / n), z + rough * r.uniform(-.5, .5) * (z > .1)) for k in range(n)] for q, z in prof]
     for a, b, (q0, z0), (q1, z1) in zip(ring, ring[1:], prof, prof[1:]):
         for k in range(n):
@@ -60,13 +62,13 @@ def haystack(l, v=0):                                                   # hay ro
     elif v == 1: mound(m, l, [(1.15, -.2), (1.25, .4), (1.05, 1.2), (.6, 1.9), (.02, 2.3)], 10, 'thatch', (1.05, 1.0, .75), 5, .07)
     else:
         L, D = 9.0, 4.2
-        r = random.Random(8); X = max(3, round(9 / (1, 2.2, 4.5, 9)[l])); prof = [(2.0, -.3), (2.2, 1.2), (2.25, 2.3), (1.5, 3.5), (.7, 4.2), (0, 4.45)]; prof = prof if l < 2 else [prof[0], prof[2], prof[-1]]
+        r = random.Random(8); X = max(3 - (l == 3), round(9 / (1, 2.2, 4.5, 9)[l])); prof = [(2.0, -.3), (2.2, 1.2), (2.25, 2.3), (1.5, 3.5), (.7, 4.2), (0, 4.45)]; prof = prof if l < 2 else [prof[0], prof[2], prof[-1]]
         def at(i, s, k): x = -4.5 + 9.0 * i / X; y, z = prof[k]; e = 1 - .18 * (abs(x) / 4.5) ** 6; j = random.Random(i * 31 + k * 7 + (s > 0)); return (x * (1 - .05 * z / 4.4) + j.uniform(-.08, .08), s * y * e * (1 + j.uniform(-.04, .04)), z * e + j.uniform(-.05, .05) * (k > 0))
         for s in (-1, 1):
             for i in range(X):
                 for k in range(len(prof) - 1): f = [at(i, s, k), at(i + 1, s, k), at(i + 1, s, k + 1), at(i, s, k + 1)]; f = f if s < 0 else f[::-1]; [m.poly([f[0], *t], 'thatch', (1.12, 1.06, .80), .3, (1, 0, 0), plain=l > 2) for t in ((f[1], f[2]), (f[2], f[3])) if len({tuple(round(c, 3) for c in p) for p in (f[0], *t)}) == 3]
         for e, i in ((-1, 0), (1, X)):
-            P = [at(i, -1, k) for k in range(len(prof))] + [at(i, 1, k) for k in range(len(prof) - 2, -1, -1)]; P = P if e > 0 else P[::-1]; m.poly(P, 'thatch', (1.05, 1.0, .76), .3, (0, e, 0), n=(e, 0, .1), plain=l > 2)
+            P = [at(i, -1, k) for k in range(len(prof))] + [at(i, 1, k) for k in range(len(prof) - 2, -1, -1)]; P = P if e > 0 else P[::-1]; m.poly(P, 'thatch', (1.05, 1.0, .76), .3, (0, e, 0), plain=l > 2)
     if l == 0 and v < 2: m.pole((0, 0, 2), (0, 0, (4.1, 2.8)[v]), .05, .04, 4, 'boards', .8)
     m.shadow(rays=24, dirt=0); return m
 def brog(l):                                                            # hay under a roof that slides on four poles
@@ -89,7 +91,7 @@ def dung(l):                                                            # straw 
     if l == 0: r = random.Random(5); [mound(m, 1, [(.55, .2), (.35, 1.0 + .3 * i), (.02, 1.15 + .3 * i)], 7, 'thatch', (.62, .54, .38), 30 + i, .10) for i in range(1)]
     m.shadow(rays=16, dirt=0); return m
 def cellar(l):                                                          # a root cellar under turf, its front of logs
-    m = Mesh(0); mound(m, l, [(2.5, -.3), (2.35, .4), (1.7, 1.25), (.7, 1.75), (.02, 1.85)], 13, 'dirt', (.62, .74, .38), 23, .05, 1.0); m.box(-1.05, -2.65, -.3, 1.05, -1.6, 1.75, 'logs', .95, top='boards', plain=l > 2)
+    m = Mesh(0); mound(m, l, [(2.5, -.3), (2.35, .4), (1.7, 1.25), (.7, 1.75), (.02, 1.85)], 12, 'dirt', (.62, .74, .38), 23, .05, 1.0); m.box(-1.05, -2.65, -.3, 1.05, -1.6, 1.75, 'logs', .95, top='boards', plain=l > 2)
     if l < 2: m.cell((-.45, -2.70, .02), (1, 0, 0), (0, 0, 1), .9, 1.45, 'door')
     m.shadow(rays=24); return m
 def cross(l, v=0):                                                      # wooden cross by the road, or a limed pillar with a niche
@@ -110,11 +112,11 @@ def yard(l, v=0):
     """What lies about a farm, as one piece of some 7 x 6 m: to be put between house and barn."""
     m = Mesh(0); r = random.Random(40 + v)
     if v == 0:
-        m.put(dung(l), .2, (1.2, .8, 0), .9); m.put(woodpile(l, 1), 0, (-2.4, 1.4, 0), .9)
+        m.put(dung(l), .2, (1.2, .8, 0), .9); m.put(woodpile(l, 1), 0, (-2.4, 1.4, 0), .9) if l < 3 else None
         if l < 2: m.box(-1.6, -2.4, -.1, .2, -1.8, .45, 'boards', .9, top=False); m.poly([(-1.55, -2.35, .36), (.15, -2.35, .36), (.15, -1.85, .36), (-1.55, -1.85, .36)], 'flat', (.05, .06, .07))                             # trough
         if l == 0: ladder(m, (-3.2, -.6, 0)); m.box(1.7, -2.4, 0, 2.5, -1.6, .5, 'boards', .95); m.poly([(1.6, -2.5, .5), (2.1, -2.5, .85), (2.1, -1.5, .85), (1.6, -1.5, .5)], 'boards', .8, 0, (0, 1, 0)); m.poly([(2.1, -2.5, .85), (2.6, -2.5, .5), (2.6, -1.5, .5), (2.1, -1.5, .85)], 'boards', .9, 0, (0, 1, 0))      # kennel
     else:
-        m.put(woodpile(l, 0), 1.57, (2.4, .3, 0)); m.put(haystack(l, 1), 0, (-1.6, .9, 0), .85)
+        m.put(woodpile(l, 0), 1.57, (2.4, .3, 0)) if l < 3 else None; m.put(haystack(l, 1), 0, (-1.6, .9, 0), .85)
         if l < 2:
             for i, (x, y) in enumerate(((-.2, -1.9), (.35, -2.2), (-.9, -2.3))): m.pole((x, y, -.05), (x, y, (.75, .55, .8)[i]), .24, .29, 7 if l == 0 else 5, 'boards', .9)                                                  # barrels
             m.box(1.0, -2.6, .02, 3.2, -1.7, .18, 'boards', .85)
@@ -146,5 +148,5 @@ def shed(l, v=0):
 MODELS = [('Stable_Polish_1', stable, 0), ('Stable_Polish_2', stable, 1), ('Stable_Polish_3', stable, 2), ('Shed_Polish_1', shed, 0), ('Shed_Polish_2', shed, 1), ('Well_sweep_1', well_sweep, None), ('Well_roof_1', well_roof, None),
           ('Fence_wattle_1', fence, 'wattle'), ('Fence_picket_1', fence, 'picket'), ('Fence_board_1', fence, 'board'), ('Fence_rail_1', fence, 'rail'), ('Haystack_1', haystack, 0), ('Haystack_2', haystack, 1), ('Rick_1', haystack, 2), ('Hayroof_1', brog, None),
           ('Woodpile_1', woodpile, 0), ('Woodpile_2', woodpile, 1), ('Dungheap_1', dung, None), ('Cellar_1', cellar, None), ('Cross_1', cross, 0), ('Shrine_1', cross, 1), ('Yard_1', yard, 0), ('Yard_2', yard, 1)]
-def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], kind='house' if n[:2] in ('St', 'Sh') and n[:3] != 'Shr' else 'small') for n, f, v in MODELS if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], kind='house' if n.split('_')[0] in ('Stable', 'Shed', 'Rick', 'Hayroof', 'Cellar', 'Yard') else 'small') for n, f, v in MODELS if not only or n in only}
 if __name__ == '__main__': start(); export('yard', build().values(), 'small')

@@ -82,7 +82,7 @@ class Roof:
                 R = s.rim()
                 for i in range(len(R)): (x, y), (u, v) = R[i], R[(i + 1) % len(R)]; p, q = s.under(x, y), s.under(u, v); m.poly([(x, y, p), (u, v, q), (u, v, q + T), (x, y, p + T)], mat, .62, 0, unit((u - x, v - y, q - p)))
             return
-        step = (.62, .60); nx = max(4, round((s.x1 - s.x0) / step[0])); ny = max(2, round((s.y1 - s.y0) / 2 / step[1]))
+        step = (.62, .60) if s.x1 - s.x0 < 15.5 else (.72, .70); nx = max(4, round((s.x1 - s.x0) / step[0])); ny = max(2, round((s.y1 - s.y0) / 2 / step[1]))
         ph = [rng.random() * 6.283 for _ in range(8)]
         def lump(x, y): return .035 * (math.sin(x * 1.3 + ph[0]) + math.sin(x * 2.9 + y * 1.1 + ph[1]) * .6 + math.sin(y * 2.3 - x * .7 + ph[2]) * .7)
         def top(x, y):                                                  # the lowest slope, with soft corners, sagging a little between the ends
@@ -110,7 +110,7 @@ class Roof:
         for i, p in enumerate(E): dx, dy = p[0] - s.cx, p[1] - s.cy; low.append((p[0] - .10 * (1 if dx > 0 else -1) * (abs(p[0] - s.x0) < .01 or abs(p[0] - s.x1) < .01), p[1] - .10 * (1 if dy > 0 else -1) * (abs(p[1] - s.y0) < .01 or abs(p[1] - s.y1) < .01), p[2] - T * 1.05 - (rng.random() * .07 if l == 0 else 0)))
         for i in range(N): j = (i + 1) % N; m.poly([low[i], low[j], E[j], E[i]], mat, dim(tint, .70), .3, unit(sub(low[j], low[i])), low[i]) if l == 1 else [m.poly(t, mat, dim(tint, .70), .3, unit(sub(low[j], low[i])), low[i]) for t in ([low[i], low[j], E[j]], [low[i], E[j], E[i]])]
         for k, f in s.faces():                                          # the dark underside
-            m.poly([(x, y, z - .06) for x, y, z in f][::-1], 'boards', .4, 0, SIDES[k][0])
+            q = [(min(max(x, s.x0 + .12), s.x1 - .12), min(max(y, s.y0 + .12), s.y1 - .12)) for x, y, _ in f]; m.poly([(x, y, s.under(x, y) - .05) for x, y in q][::-1], 'boards', .4, 0, SIDES[k][0])
         x0, x1 = s.ridgeline()
         if x1 - x0 > .6:                                                # a last layer of straw bent over the ridge, held down by crossed sticks
             n = nx if l == 0 else 4; w = .42; hz = lambda x: top(x, s.yr) + .07; rows = [(x0 - .15 + (x1 - x0 + .3) * i / n) for i in range(n + 1)]

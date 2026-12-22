@@ -52,3 +52,7 @@ French tank battalion, FCM 36	armour	tracks	570	0	80	0		45	FCM 36	French FCM 36 
 French tank battalion, FT-17	armour	tracks	600	0	80	0		63	Renault FT	French FT-17 company:3	ours	medium	
 German SS engineer battalion	engineer	motor	650	0	150	0		0		German engineer company:3	ours	low	
 German SS Totenkopf regiment	infantry	motor	2000	0	250	0		0		motorised rifle company:9	ours	low	guards of the concentration camps, armed and used as police behind the front
+British medium artillery regiment	artillery	motor	640	0	140	16	8x 152 mm 6-inch howitzers, 8x 127 mm 60-pounders	0		British 6-inch howitzer troop:2;British 60-pounder troop:2	nafziger,britart,ours	medium	Two batteries of eight guns (britart); which half had which gun is ours
+British field regiment of the army	artillery	motor	580	0	130	24	24x 88 mm 18-pounders and 18/25-pounders	0		British field troop:6	nafziger,britart,ours	medium	Two batteries of twelve guns and 580 men (britart)
+British machine-gun battalion	infantry	motor	740	0	140	0		0		British machine-gun company:4	nafziger,britart,ours	medium	48 Vickers guns; one to a division in France
+British armoured car regiment	reconnaissance	motor	480	0	90	0		38	Morris CS9 armoured car	British armoured car squadron:3	nafziger,enwiki,ours	medium	

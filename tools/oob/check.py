@@ -528,7 +528,7 @@ def check_attached(m, units, day=""):
                 errors.append(f"{w}: companies {x!r}")
                 continue
             q = COMPANIES[n]
-            if not r["type"].startswith({"Germany": "German", "Poland": "Polish", "France": "French", "Soviet Union": "Soviet"}.get(q["nation"], "?")):
+            if not r["type"].startswith({"Germany": "German", "Poland": "Polish", "France": "French", "Soviet Union": "Soviet", "United Kingdom": "British", "Italy": "Italian", "Spain": "Spanish"}.get(q["nation"], "?")):
                 errors.append(f"{w}: {n} is of {q['nation']}")
             for arm, text in (("tanks", q["vehicles"] if q["branch"] in ("Tank", "Tankette", "ArmouredCar") else ""), ("guns", ",".join(g for g in q["weapons"].split(",") if g[:1].isdigit() and "mm mortars" not in g))):
                 made[arm] = made.get(arm, 0) + int(c) * sum(int(g.rsplit(":", 1)[1]) for g in text.split(",") if g)

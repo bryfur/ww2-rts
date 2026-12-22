@@ -302,3 +302,61 @@ fra_c21_t1	fra_c21	France	French heavy artillery regiment, horse-drawn, four bat
 fra_cac_t1	fra_cac	France	French heavy artillery regiment, horse-drawn, three battalions	11th Colonial Horse-drawn Heavy Artillery Regiment	49.250	5.940	1939-09-10	nafziger	medium	
 fra_a2_t8	fra_a2	France	French tank battalion, FCM 36	4th Light Tank Battalion	49.350	4.830	1939-09-03	enwiki	medium	503rd tank group, the armour in reserve of the 2nd Army
 fra_a2_t9	fra_a2	France	French tank battalion, FCM 36	7th Light Tank Battalion	49.350	4.830	1939-09-03	enwiki	medium	503rd tank group, the armour in reserve of the 2nd Army
+gbr_ald_t1	gbr_ald	United Kingdom	British medium artillery regiment	2nd Medium Regiment	51.072	-0.874	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_south_t1	gbr_south	United Kingdom	British medium artillery regiment	1st Medium Regiment	50.799	-1.091	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_south_t2	gbr_south	United Kingdom	British medium artillery regiment	3rd Medium Regiment	51.200	-1.817	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_south_t3	gbr_south	United Kingdom	British medium artillery regiment	4th Medium Regiment	50.795	-1.129	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_east_t1	gbr_east	United Kingdom	British medium artillery regiment	5th Medium Regiment	51.534	0.781	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_west_t1	gbr_west	United Kingdom	British medium artillery regiment	51st (Midland) Medium Regiment	53.004	-2.185	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_lon_t1	gbr_lon	United Kingdom	British medium artillery regiment	53rd (London) Medium Regiment	51.540	-0.115	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_scot_t1	gbr_scot	United Kingdom	British medium artillery regiment	56th (Highland) Medium Regiment	57.144	-2.098	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_scot_t2	gbr_scot	United Kingdom	British medium artillery regiment	57th (Lowland) Medium Regiment	55.952	-3.196	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_east_t2	gbr_east	United Kingdom	British medium artillery regiment	58th (Suffolk) Medium Regiment	52.059	1.155	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_west_t2	gbr_west	United Kingdom	British medium artillery regiment	59th (4th West Lancashire) Medium Regiment	53.411	-2.978	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_west_t3	gbr_west	United Kingdom	British medium artillery regiment	63rd Medium Regiment	53.004	-2.185	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_lon_t2	gbr_lon	United Kingdom	British medium artillery regiment	64th Medium Regiment	51.540	-0.115	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_scot_t3	gbr_scot	United Kingdom	British medium artillery regiment	65th Medium Regiment	57.687	-2.018	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_scot_t4	gbr_scot	United Kingdom	British medium artillery regiment	66th Medium Regiment	55.959	-2.980	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_east_t3	gbr_east	United Kingdom	British medium artillery regiment	67th Medium Regiment	52.246	0.711	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_west_t4	gbr_west	United Kingdom	British medium artillery regiment	68th Medium Regiment	53.411	-2.978	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_west_t5	gbr_west	United Kingdom	British medium artillery regiment	69th Medium Regiment	53.228	-4.129	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_south_t4	gbr_south	United Kingdom	British field regiment of the army	9th Field Regiment	51.189	-1.760	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_east_t4	gbr_east	United Kingdom	British field regiment of the army	27th Field Regiment	51.889	0.904	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_east_t5	gbr_east	United Kingdom	British field regiment of the army	32nd Field Regiment	50.828	-0.139	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_scot_t5	gbr_scot	United Kingdom	British field regiment of the army	12th Field Regiment	56.001	-2.514	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_north_t1	gbr_north	United Kingdom	British field regiment of the army	60th (North Midland) Field Regiment	53.227	-0.538	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_west_t6	gbr_west	United Kingdom	British field regiment of the army	88th (2nd West Lancashire) Field Regiment	53.763	-2.705	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_lon_t3	gbr_lon	United Kingdom	British field regiment of the army	91st (4th London) Field Regiment	51.459	-0.012	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_lon_t4	gbr_lon	United Kingdom	British field regiment of the army	92nd (5th London) Field Regiment	51.459	-0.012	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_east_t6	gbr_east	United Kingdom	British field regiment of the army	97th (Kent Yeomanry) Army Field Regiment	51.267	0.517	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_east_t7	gbr_east	United Kingdom	British field regiment of the army	98th (Surrey and Sussex Yeomanry) Army Field Regiment	51.462	-0.138	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_north_t2	gbr_north	United Kingdom	British field regiment of the army	115th Field Regiment	52.639	-1.132	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_west_t7	gbr_west	United Kingdom	British field regiment of the army	137th Field Regiment	53.817	-3.050	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_lon_t5	gbr_lon	United Kingdom	British field regiment of the army	139th Field Regiment	51.459	-0.012	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_lon_t6	gbr_lon	United Kingdom	British field regiment of the army	140th Field Regiment	51.462	-0.138	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_east_t8	gbr_east	United Kingdom	British field regiment of the army	143rd Field Regiment	51.146	0.874	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_east_t9	gbr_east	United Kingdom	British field regiment of the army	144th Field Regiment	50.837	-0.780	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_ald_t2	gbr_ald	United Kingdom	British machine-gun battalion	2nd Battalion, The Cheshire Regiment	51.114	-0.862	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_ald_t3	gbr_ald	United Kingdom	British machine-gun battalion	2nd Battalion, The Manchester Regiment	51.248	-0.764	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_east_t10	gbr_east	United Kingdom	British machine-gun battalion	2nd Battalion, The Royal Northumberland Fusiliers	51.126	1.313	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_south_t5	gbr_south	United Kingdom	British machine-gun battalion	2nd Battalion, The Middlesex Regiment	50.795	-1.129	1939-09-20	nafziger,ours (day)	medium	Regular
+gbr_east_t11	gbr_east	United Kingdom	British machine-gun battalion	1st/7th Battalion, The Middlesex Regiment	51.587	-0.118	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_east_t12	gbr_east	United Kingdom	British machine-gun battalion	1st/8th Battalion, The Middlesex Regiment	51.468	-0.361	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_lon_t7	gbr_lon	United Kingdom	British machine-gun battalion	1st Battalion, Princess Louise's Kensington Regiment	51.496	-0.217	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_north_t3	gbr_north	United Kingdom	British machine-gun battalion	4th Battalion, The Royal Northumberland Fusiliers	54.988	-1.744	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_scot_t6	gbr_scot	United Kingdom	British machine-gun battalion	4th (City of Aberdeen) Battalion, The Gordon Highlanders	57.144	-2.098	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_scot_t7	gbr_scot	United Kingdom	British machine-gun battalion	5th (Renfrewshire) Battalion, The Argyll and Sutherland Highlanders	55.832	-4.433	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_south_t6	gbr_south	United Kingdom	British machine-gun battalion	5th Battalion, The Devonshire Regiment	50.372	-4.143	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_west_t8	gbr_west	United Kingdom	British machine-gun battalion	4th Battalion, The Cheshire Regiment	53.191	-2.892	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_west_t9	gbr_west	United Kingdom	British machine-gun battalion	6th Battalion, The Cheshire Regiment	53.410	-2.158	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_west_t10	gbr_west	United Kingdom	British machine-gun battalion	1st/9th Battalion, The Manchester Regiment	53.489	-2.099	1940-01-15	nafziger,ours (day)	medium	Territorial, first line
+gbr_east_t13	gbr_east	United Kingdom	British machine-gun battalion	2nd/7th Battalion, The Middlesex Regiment	51.632	-0.128	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_east_t14	gbr_east	United Kingdom	British machine-gun battalion	2nd/8th Battalion, The Middlesex Regiment	51.576	-0.421	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_lon_t8	gbr_lon	United Kingdom	British machine-gun battalion	2nd Battalion, Princess Louise's Kensington Regiment	51.496	-0.217	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_scot_t8	gbr_scot	United Kingdom	British machine-gun battalion	8th (City of Aberdeen) Battalion, The Gordon Highlanders	57.144	-2.098	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_scot_t9	gbr_scot	United Kingdom	British machine-gun battalion	6th (Renfrewshire) Battalion, The Argyll and Sutherland Highlanders	55.832	-4.433	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_south_t7	gbr_south	United Kingdom	British machine-gun battalion	7th (Haytor) Battalion, The Devonshire Regiment	50.462	-3.525	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_west_t11	gbr_west	United Kingdom	British machine-gun battalion	5th (Earl of Chester's) Battalion, The Cheshire Regiment	53.303	-2.375	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_west_t12	gbr_west	United Kingdom	British machine-gun battalion	7th Battalion, The Cheshire Regiment	53.260	-2.126	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_west_t13	gbr_west	United Kingdom	British machine-gun battalion	2nd/9th Battalion, The Manchester Regiment	53.472	-2.124	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
+gbr_ald_t4	gbr_ald	United Kingdom	British armoured car regiment	12th Royal Lancers	51.248	-0.764	1939-09-20	nafziger,ours (day)	medium	Regular

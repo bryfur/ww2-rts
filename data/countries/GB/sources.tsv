@@ -44,6 +44,7 @@ HC_JAMAICA_JUN	House of Commons: Jamaica (situation), 1 June 1938	api.parliament
 HC_KENYA	House of Commons: Kenya (cattle seizure), 30 November 1938	api.parliament.uk/historic-hansard/commons/1938/nov/30/kenya-cattle-seizure	Open Parliament Licence	high
 HC_MINORITIES	House of Commons: Racial, religious and political minorities, 21 November 1938	api.parliament.uk/historic-hansard/commons/1938/nov/21/racial-religious-and-political-minorities	Open Parliament Licence	high
 HC_GUIANA	House of Commons: British Guiana (disturbances), written answer, 22 February 1939	api.parliament.uk/historic-hansard/written-answers/1939/feb/22/british-guiana-disturbances	Open Parliament Licence	high
+HC_DIGBOI	House of Commons: Assam (shooting incident), 12 June 1939; also Assam Oil Company (dispute), 22 May 1939	api.parliament.uk/historic-hansard/commons/1939/jun/12/assam-shooting-incident	Open Parliament Licence	high
 HC_ALIENS39	House of Commons: Aliens, 4 September 1939	api.parliament.uk/historic-hansard/commons/1939/sep/04/aliens	Open Parliament Licence	high
 HC_ROADS	House of Commons: Road accidents, 23 January 1940	api.parliament.uk/historic-hansard/commons/1940/jan/23/road-accidents	Open Parliament Licence	high
 HC_RHODESIA	House of Commons: Northern Rhodesia (industrial dispute), 10 April 1940; the number of dead stands in a question	api.parliament.uk/historic-hansard/commons/1940/apr/10/northern-rhodesia-industrial-dispute	Open Parliament Licence	high
@@ -54,6 +55,7 @@ HC_FOOD40	House of Commons: War situation, 20 August 1940	api.parliament.uk/hist
 HC_WAR5SEP	House of Commons: War situation, 5 September 1940	api.parliament.uk/historic-hansard/commons/1940/sep/05/war-situation	Open Parliament Licence	high
 HC_INDMIN41	House of Commons: India (ex-ministers' arrests), 6 March 1941	api.parliament.uk/historic-hansard/commons/1941/mar/06/india-ex-ministers-arrests	Open Parliament Licence	high
 HC_CIVILDIS	House of Commons: Civil disobedience prisoners, 11 September 1941	api.parliament.uk/historic-hansard/commons/1941/sep/11/civil-disobedience-prisoners	Open Parliament Licence	high
+HC_KLANG	House of Commons: Malaya (rubber estate workers), 28 May 1941	api.parliament.uk/historic-hansard/commons/1941/may/28/malaya-rubber-estate-workers	Open Parliament Licence	high
 HC_POLPRIS	House of Commons: Political prisoners, 27 November 1941	api.parliament.uk/historic-hansard/commons/1941/nov/27/political-prisoners	Open Parliament Licence	high
 HC_GREECE_AUG41	House of Commons: Greece (food), 5 August 1941	api.parliament.uk/historic-hansard/commons/1941/aug/05/greece-food	Open Parliament Licence	high
 HC_CHARTER	House of Commons: War situation, 9 September 1941	api.parliament.uk/historic-hansard/commons/1941/sep/09/war-situation	Open Parliament Licence	high
@@ -75,6 +77,8 @@ NVD_KAMBA	Swarthmore College, Global Nonviolent Action Database: Kamba, 1938	nvd
 TT_BUTLER	National Trust of Trinidad and Tobago: Butler, man of the people	nationaltrust.tt/butler-man-of-the-people	facts only	medium
 PP_BHAVE	Evening Post (Wellington), 18 October 1940: Bhave arrested	paperspast.natlib.govt.nz/newspapers/EP19401018.2.90.6	facts only	medium
 GKT_SATYAGRAHA	GK Today: Individual Satyagraha 1940-41. A study aid, no history; used for the number of arrests, which other such pages give as 20,000 by January and 25,000 by May 1941	gktoday.in/individual-satyagraha-1940-41	facts only	low
+IRISHNEWS	The Irish News, 29 December 2020: file on republicans interned before the Second World War, from the records of Northern Ireland	irishnews.com	facts only	medium
+KLANG_S	A chronology of the Klang strikes with the names of the five dead: two on 9 May, three on 15 May 1941, shot by Indian troops; another chronology has six (seen as an extract). The scholarly book is H. E. Wilson, The Klang Strikes of 1941, not opened	malaya-ganapathy.com	facts only	low
 # ==== English Wikipedia, where nothing better was open. Read for facts; the works it cites were not opened
 WP_ELECTION35	English Wikipedia: 1935 United Kingdom general election	en.wikipedia.org/wiki/1935_United_Kingdom_general_election	CC BY-SA text, facts only	medium
 WP_INDIA35	English Wikipedia: Government of India Act 1935	en.wikipedia.org/wiki/Government_of_India_Act_1935	CC BY-SA text, facts only	medium
@@ -82,6 +86,8 @@ WP_COPPERBELT35	English Wikipedia: 1935 Copperbelt strike; also the dead of 1940
 WP_JARROW	English Wikipedia: Jarrow March	en.wikipedia.org/wiki/Jarrow_March	CC BY-SA text, facts only	medium
 WP_ETHIOPIAWAR	English Wikipedia: Second Italo-Ethiopian War	en.wikipedia.org/wiki/Second_Italo-Ethiopian_War	CC BY-SA text, facts only	medium
 WP_REVOLT	English Wikipedia: 1936-1939 Arab revolt in Palestine (citing Hughes, Khalidi, Swedenburg, Morris and others)	en.wikipedia.org/wiki/1936%E2%80%931939_Arab_revolt_in_Palestine	CC BY-SA text, facts only	medium
+WP_JENIN	English Wikipedia: Jenin	en.wikipedia.org/wiki/Jenin	CC BY-SA text, facts only	medium
+WP_KAFRYASIF	English Wikipedia: Kafr Yasif	en.wikipedia.org/wiki/Kafr_Yasif	CC BY-SA text, facts only	medium
 WP_WALLACE	English Wikipedia: I. T. A. Wallace-Johnson	en.wikipedia.org/wiki/I._T._A._Wallace-Johnson	CC BY-SA text, facts only	medium
 WP_NONINT	English Wikipedia: Non-intervention in the Spanish Civil War	en.wikipedia.org/wiki/Non-intervention_in_the_Spanish_Civil_War	CC BY-SA text, facts only	medium
 WP_CABLE	English Wikipedia: Battle of Cable Street	en.wikipedia.org/wiki/Battle_of_Cable_Street	CC BY-SA text, facts only	medium
@@ -116,6 +122,7 @@ WP_DUNERA	English Wikipedia: HMT Dunera	en.wikipedia.org/wiki/HMT_Dunera	CC BY-S
 WP_HUYTON	English Wikipedia: Huyton	en.wikipedia.org/wiki/Huyton	CC BY-SA text, facts only	medium
 WP_BENARES	English Wikipedia: SS City of Benares	en.wikipedia.org/wiki/SS_City_of_Benares	CC BY-SA text, facts only	medium
 WP_COVBLITZ	English Wikipedia: Coventry Blitz	en.wikipedia.org/wiki/Coventry_Blitz	CC BY-SA text, facts only	medium
+WP_BANK	English Wikipedia: Bank tube station	en.wikipedia.org/wiki/Bank_tube_station	CC BY-SA text, facts only	medium
 WP_PATRIA	English Wikipedia: Patria disaster	en.wikipedia.org/wiki/Patria_disaster	CC BY-SA text, facts only	medium
 WP_MAURITIUS	English Wikipedia: History of the Jews in Mauritius; gives 128 dead, and 127 graves	en.wikipedia.org/wiki/History_of_the_Jews_in_Mauritius	CC BY-SA text, facts only	medium
 WP_MANNHEIM	English Wikipedia: Bombing of Mannheim in World War II	en.wikipedia.org/wiki/Bombing_of_Mannheim_in_World_War_II	CC BY-SA text, facts only	medium

@@ -4,6 +4,7 @@ date	what	value	unit	source	confidence	note
 # Best sourced: steel, ores, coal, goods bought abroad, vehicles, gold, the budget of each ministry. IT_ISTAT55 was read from page images.
 # Not found in a source we could open: output of rifles, machine guns, guns, shells and tankettes by year; aircraft by year before 1939; men with the colours in September 1939 and the trained reserve; stocks of coal and petrol of the army and the air force; oil stock in January 1936 and September 1939; what the monthly deliveries of coal from Germany were; prices of weapons.
 # Three counts of aircraft made in 1940 lie between 2,142 and 3,257; we could not settle it.
+# Second reading, 22 December 2026: coal, oil and rubber bought abroad and the budget of the ministries for 1939-40 compared with the text of the yearbook of 1941; divisions, aircraft and shares of the need with IT_MHV; gold and currency with IT_CATALANO; oil of the navy with IT_RMARINA. They agree. Steel could not be compared with a second table: it rests on our reading of the page images.
 # ==== The two starts: monthly rates for the simulation. source ours: we divided a year by twelve, or drew a line between two years
 1936-01-01	rate.steel	176	thousand tonnes a month	ours	medium	Between a twelfth of 1935 (184.1) and of 1936 (168.7), IT_ISTAT55
 1939-09-01	rate.steel	190	thousand tonnes a month	ours	high	A twelfth of 1939 (2,283.4), IT_ISTAT55

@@ -265,12 +265,13 @@ date	what	value	unit	source	confidence	note
 1940-03-01	anti_aircraft_25mm	480	pieces	SENAT_SECRET	medium	In service; SENAT_ARMY40 has 430
 1939-09-01	mortars_60mm	4070	pieces	SENAT_SECRET	medium	300 in 1936
 1939-09-01	mortars_81mm	3100	pieces	SENAT_SECRET	medium	150 in 1936
-1939-09-01	tanks_modern	2250	pieces	SENAT_SECRET	medium	1,846 light, 260 Somua, 166 B1 a month later, SENAT_ARMY40
+1939-09-01	tanks_modern	2250	pieces	SENAT_SECRET	medium	The word of Daladier. 1,846 light, 260 Somua, 166 B1 a month later, SENAT_ARMY40
 1940-04-16	tanks_modern	2900	pieces	SENAT_SECRET	medium	
 1939-09-01	tanks_heavy_b1	163	pieces	SENAT_SECRET	medium	17 in 1936
 1939-09-01	tanks_somua	261	pieces	SENAT_SECRET	medium	none in 1936
 1939-09-30	armoured_cars_178	202	pieces	SENAT_ARMY40	medium	Panhard
-1936-01-01	tanks_all	550	pieces	OOB	low	Most of them Renaults of 1917
+1936-01-01	tanks_all	550	pieces	OOB	low	Those with the regiments, most of them Renaults of 1917. The stores held far more of these: see tanks_old_stock
+1939-09-01	tanks_old_stock	1580	pieces	WP_FRAFV	medium	Renault FT of 1917, delivered long before and still on the books; so there in 1936 too, few of them fit for a battle. Besides them 160 D1 and 36 NC27
 1940-05-10	tanks_all	3650	pieces	OOB	medium	With the armies in the field
 1939-09-01	shells_75_stock	13000	thousand shells	SENAT_SECRET	medium	
 1939-09-01	shells_heavy_stock	5600	thousand shells	SENAT_SECRET	low	2.6 million short heavy and more than 3 million other heavy; the scan is hard to read

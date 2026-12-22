@@ -3,16 +3,22 @@ key	title	where	licence	confidence
 # All were opened on 22 December 2026 unless the row says "seen as an extract": then only a search engine showed a passage of it, and nothing rests on it alone.
 # Wikipedia pages were used to find the way and for single days and numbers. Whoever has the books behind them should replace them first: Suvenirov, Polian, Jansen and Petrov, Krivosheev, Khlevniuk, Parrish.
 # ours: decided or worked out by us.
+# Second reading, 22 December 2026: opened again by the second reader were the sources of the first block (GREB_GOLD excepted), HARRISON_D, HARRISON_DFC, NARKHOZ_*, TRADE_66 in part, MELT, MELT_POL2, KRIVOSHEEV in part, VERSHININ, HOWARD36, NSR and FINWAR. GREB_GOLD, SOKOLOV, KOWALSKY and UMD_40 did not open that day: what rests on them alone was not checked.
 # ==== What the Soviet state did to people
 WERTH_MASS	N. Werth, Sciences Po, Mass Violence and Resistance: Mass Crimes under Stalin (1930-1953), a chronology. It dates the deportation of the Koreans to September and October 1936; its own text and all others have 1937	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
 WERTH_UKR	N. Werth, Sciences Po, Mass Violence and Resistance: The Great Ukrainian Famine of 1932-33	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
 WERTH_447	N. Werth, Sciences Po, Mass Violence and Resistance: The NKVD Mass Secret Operation no. 00447 (the same text as WERTH in data/nation/sources.tsv, opened again)	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
 MEMO_POL	N. Petrov and A. Roginskii, Memorial: The Polish operation of the NKVD 1937-1938 (Russian), with the totals of all national operations; the site of Memorial did not answer, read in a web archive	web.archive.org copy of old.memo.ru/history/polacy/00485art.htm	facts only	high
 ZEMSKOV	V. Zemskov: Demography of prisoners, special settlers and exiles, 1930s to 1950s (Russian), table 1 from the files of the Gulag, GARF f. 9414	mirros.hse.ru/article/download/5406/5789	facts only	high
-GETTY93	J. A. Getty, G. Rittersporn and V. Zemskov: Victims of the Soviet Penal System in the Pre-war Years, American Historical Review 98 (1993); read in a copy on a blog without its figures and appendices	permanentred.blogspot.com (copy)	facts only	medium
+GETTY93	J. A. Getty, G. Rittersporn and V. Zemskov: Victims of the Soviet Penal System in the Pre-war Years, American Historical Review 98 (1993); read in a copy on a blog without its figures and appendices	permanentred.blogspot.com (copy; found by its title in the search of the page)	facts only	medium
 HOOVER_SOK	A. Sokolov: Forced Labor in Soviet Industry, in P. Gregory and V. Lazarev (eds.): The Economics of Forced Labor (Hoover, 2003), table 2.1 after Zemskov	hoover.org/sites/default/files/uploads/documents/0817939423_23.pdf	facts only	high
 HOOVER_KHL	O. Khlevnyuk: The Economy of the OGPU, NKVD and MVD of the USSR, 1930-1953, in the same book	hoover.org/sites/default/files/uploads/documents/0817939423_43.pdf	facts only	high
 GREB_GOLD	P. Grebenyuk: The gold factor and Soviet gold industry during the Stalin epoch (2019), table 1 on gold by year, and the text on reserves	cyberleninka.ru/article/n/the-gold-factor-and-soviet-gold-industry-during-the-stalin-epoch	facts only	high
+NKVD_OCT41	S. Milshtein, NKVD, to Beria, October 1941: soldiers stopped, arrested and shot behind the front since 22 June (English translation, Bukovsky Archive). The text has 10,321 shot, other prints 10,201	bukovsky-archive.com/2017/06/03/31-october-1941-no-number	official document	high
+STALIN39	Stalin: Report to the Eighteenth Congress of the Party, 10 March 1939	marxists.org/reference/archive/stalin/works/1939/03/10.htm	facts only	high
+MSU_KATYN	Seventeen Moments in Soviet History: Order for the Katyn Massacre, Beria's letter of March 1940 with the names of those who signed	seventeenmoments.web.illinois.edu/1943-2/katyn-forest-massacre	official document in translation	high
+FRUS_POL43	Foreign Relations of the United States 1943, vol. III, document 238, on the Soviet note of 1 December 1941 about the citizenship of people from eastern Poland	history.state.gov/historicaldocuments/frus1943v03/d238	public domain (US government)	high
+KORNILOV	G. Kornilov: Food crisis and famine in the Ural countryside in the late 1936 to early 1937, Humanitarian Sciences in Siberia 26 (2019), no. 3, pp. 42-49 (Russian)	sibran.ru/upload/iblock/a32/a32f079322ad4b6145811bfdd74c78f5.pdf	facts only	high
 MSU_ABORT	L. Siegelbaum, Seventeen Moments in Soviet History (Michigan State University): Abolition of Legal Abortion	soviethistory.msu.edu/1936/abolition-of-legal-abortion	CC BY-SA text, facts only	high
 MSU_EVAC	K. Edwards, Seventeen Moments in Soviet History: Wartime Evacuation of Soviet Civilians, 1941-1943	soviethistory.msu.edu/1943/wartime-evacuation	CC BY-SA text, facts only	high
 IPN_36	Institute of National Remembrance: Deported for being Polish (2026)	eng.ipn.gov.pl/en/news/12478	facts only	medium
@@ -40,6 +46,8 @@ WP_KOREANS	Wikipedia: Deportation of Koreans in the Soviet Union (English and Ru
 WP_SANDARMOKH	Wikipedia: Sandarmokh	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_BUTOVO	Wikipedia: Butovo firing range	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_KURAPATY	Wikipedia: Kurapaty	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BYKIVNIA	Wikipedia: Bykivnia graves	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CANAL	Wikipedia: Moscow Canal	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_VINNYTSIA	Wikipedia: Vinnytsia massacre, and List of mass graves from Soviet mass executions	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_MONGOLIA	Wikipedia: Stalinist repressions in Mongolia	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_NIN	Wikipedia: Andreu Nin	en.wikipedia.org	CC BY-SA text, facts only	medium
@@ -53,6 +61,10 @@ WP_POWFIN	Wikipedia: Soviet prisoners of war in Finland	en.wikipedia.org	CC BY-S
 WP_FANTANA	Wikipedia: Fantana Alba massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_LUNCA	Wikipedia: Lunca massacre	en.wikipedia.org	CC BY-SA text, facts only	low
 WP_TRIAL59	Wikipedia: Trial of the 59 (Ukrainian)	uk.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BALTTIME	Wikipedia: Timeline of the occupation of the Baltic states	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RAINIAI	Wikipedia: Rainiai massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BRONIKI	Wikipedia: Broniki massacre; it rests on the inquiry of the Wehrmacht, after A. de Zayas	en.wikipedia.org	CC BY-SA text, facts only	low
+WP_PAVLOV	Wikipedia: Dmitry Pavlov (general)	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_JUNE41	Wikipedia: June deportation; Soviet deportations from Lithuania, the latter seen as an extract	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_ARMY41	Wikipedia: 1940-1942 Red Army purges, after M. Parrish	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_MEDVEDEV	Wikipedia: Medvedev Forest massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
@@ -101,6 +113,8 @@ WP_ZET	Wikipedia: Soviet Volunteer Group; Sino-Soviet Non-Aggression Pact	en.wik
 WP_KHASAN	Wikipedia: Battle of Lake Khasan	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_KHALKHIN	Wikipedia: Battles of Khalkhin Gol	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_GOLD	Wikipedia: Moscow Gold (Spain)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PLPACT	Wikipedia: Soviet-Polish Non-Aggression Pact	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SHIPS37	Wikipedia: List of shipwrecks in 1937	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_NYON	Wikipedia: Nyon Conference	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_BATTLESHIP	Wikipedia: Sovetsky Soyuz-class battleship	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_T34	Wikipedia: T-34	en.wikipedia.org	CC BY-SA text, facts only	medium

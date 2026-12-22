@@ -53,6 +53,10 @@ IT_MUSEOTO	Storia di Torino, pp. 722-724: ration cards and rations in Turin	muse
 IT_EXIL	Deutsche Nationalbibliothek, Deutsches Exilarchiv: Italy as a country of exile	exilarchiv.dnb.de	facts only	high
 IT_USHMM	United States Holocaust Memorial Museum, Holocaust Encyclopedia: Italy	encyclopedia.ushmm.org/content/en/article/italy	facts only	high
 IT_BOLOGNA	Storia e Memoria di Bologna: the Special Tribunal for the Defence of the State	storiaememoriadibologna.it	facts only	medium
+IT_ESPINOSA	F. Espinosa Maestre: report on the repression by Franco's side, tables by province; the same document as ESPINOSA in the folder of Spain	todoslosnombres.org, documento254_0.pdf	facts only	high
+IT_BOE_MALAGA	Boletín Oficial del Estado, BOE-A-2025-2358: the road from Málaga to Almería as a place of democratic memory; the same as BOE_DESBANDA in the folder of Spain	boe.es	official publication	high
+IT_SAVOIA	Two articles on the shelling of Barcelona on 13 February 1937: betevé (city television) and Barcelona Metropolitan	beteve.cat/societat/bombardeig-barcelona-savoia-elizalde-1937; barcelona-metropolitan.com	facts only	medium
+IT_PAPERS	New Zealand newspapers of 1 to 30 November 1940 with cables from Athens (Papers Past); seen as search extracts, the pages themselves refused us	paperspast.natlib.govt.nz, among them NEM19401130.2.93	facts only	low
 # ==== Only a web page or a summary of a better book, opened
 IT_MHV	Military History Visualized: Italian forces and industry 1939-1940. A summary of G. Schreiber in Das Deutsche Reich und der Zweite Weltkrieg 3, pp. 54-78, which we did not open	militaryhistoryvisualized.com/tag/1940	facts only	medium
 IT_RMARINA	Regia Marina Italiana: The Oil Fuel Issue; after the Italian official naval history, no notes	regiamarina.net/the-oil-fuel-issue	facts only	medium
@@ -63,10 +67,10 @@ IT_LIVESICILIA	LiveSicilia: the 45 men of Catania sent to San Domino, after the 
 IT_WP_SPAIN	Wikipedia: Corpo Truppe Volontarie (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_LEGAIR	Wikipedia: Aviazione Legionaria (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_MAJORCA	Wikipedia: Arconovaldo Bonaccorsi; Italian occupation of Majorca	en.wikipedia.org	CC BY-SA text, facts only	medium
-IT_WP_DURANGO	Wikipedia: Bombing of Durango	en.wikipedia.org	CC BY-SA text, facts only	medium
-IT_WP_GRANOLLERS	Wikipedia: Bombing of Granollers	en.wikipedia.org	CC BY-SA text, facts only	medium
-IT_WP_ALICANTE	Wikipedia: Bombing of Alicante	en.wikipedia.org	CC BY-SA text, facts only	medium
-IT_WP_SANTONA	Wikipedia: Santoña Agreement	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_DURANGO	Wikipedia: Bombing of Durango; Bombardeo de Durango (Spanish)	en.wikipedia.org; es.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_GRANOLLERS	Wikipedia: Bombing of Granollers; the Spanish page too	en.wikipedia.org; es.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ALICANTE	Wikipedia: Bombing of Alicante; the Spanish page too	en.wikipedia.org; es.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_SANTONA	Wikipedia: Santoña Agreement; Pacto de Santoña (Spanish)	en.wikipedia.org; es.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_NYON	Wikipedia: Nyon Conference	en.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_ARBEGNOCH	Wikipedia: Arbegnoch	en.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_MADAMATO	Wikipedia: Madamato (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
@@ -94,4 +98,11 @@ IT_WP_USTASHA	Wikipedia: Ustaše	en.wikipedia.org	CC BY-SA text, facts only	medi
 IT_WP_DANANE	Wikipedia: Danane concentration camp	en.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_GUERRA	Wikipedia: Guerra d'Etiopia (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
 IT_WP_REGIAAER	Wikipedia: Regia Aeronautica (Italian)	it.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_DOLO	Wikipedia: Dolo hospital airstrike	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_NERI	Wikipedia: Plaza de San Felipe Neri, Barcelona (Spanish)	es.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ALCANIZ	Wikipedia: Bombardeo de Alcañiz (Spanish)	es.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_ELLI	Wikipedia: Greek cruiser Elli (1912)	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_KOSOVO	Wikipedia: Vullnetari; Kosovo during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_GOSPIC	Wikipedia: Gospić concentration camp	en.wikipedia.org	CC BY-SA text, facts only	medium
+IT_WP_GRAMSCI	Wikipedia: Antonio Gramsci	en.wikipedia.org	CC BY-SA text, facts only	medium
 memory	Known to the writer and not looked up. Waits for a second reader			low

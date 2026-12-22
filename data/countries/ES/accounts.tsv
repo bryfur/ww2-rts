@@ -5,6 +5,7 @@ date	what	value	unit	source	confidence	note
 # Best sourced: steel, coal, ore, harvests, foreign trade, prices of the pound and the dollar, the prisons (record.tsv), the budgets of 1936, 1940 and 1941, aircraft of September 1939. Weak: everything the arms factories made. No source we could open has the yearly output of rifles, guns, shells and lorries in Spain for 1936 or for 1939 to 1941; those rates are marked ours and low.
 # Not found: oil stocks on any day except lubricants in March 1941; monthly oil imports (Caruana and Rockoff have them in an appendix we could not open); gold and currency held in September 1939; dollars earned; what each side in the war spent in all.
 # INE36, INE34, INE43: tables named in the note; numbers were read from the scans and from their text layer, which has errors; where a digit was doubtful the row says so.
+# Second reading, 22 December 2026: steel, iron, ore, coal, the prisons and typhus compared with the pages of INE43; aircraft with GENERALSTAB; petrol and grain with AVALON_ES and FRUS40. They agree.
 # ==== The two starts: monthly rates for the simulation. source ours: we divided a year, or guessed; the note says which
 1936-01-01	rate.steel	49.6	thousand tons a month	ours	high	594.7 thousand tons in 1935, INE43 table on iron and steel; SJB39 has 48.8
 1939-09-01	rate.steel	48.7	thousand tons a month	ours	high	584.3 thousand tons in 1939, INE43. In 1940 it was 54.6

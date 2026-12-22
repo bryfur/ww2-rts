@@ -174,7 +174,7 @@ date	what	value	unit	source	confidence	note
 1938-01-01	men_army_and_air	1582057	men	MELT	high	Table 31, without the navy
 1939-01-06	men_forces	2118777	men	MELT	high	Census
 1939-02-24	men_army_and_air	1931962	men	MELT	high	Table 31, without the navy
-1939-09-01	men_forces	2300000	men	ours	low	Between the 1.9 million of February and the call-up from 7 September, with the navy
+1939-09-01	men_forces	2300000	men	ours	medium	The census of January (2.12 million, navy included) and 173,000 reservists called up for Khalkhin Gol, MELT ch. 9. His tables 4 and 40 have 2,485,000 for 1939; that seems to count the frontier and internal troops of the NKVD too
 1939-09-07	called_up	2610136	men	MELT	high	Reservists called to the "great training exercise", table 32
 1939-09-20	men_army_and_air	5289400	men	MELT	high	Table 33
 1939-12-01	men_army_and_air	3273400	men	MELT	high	Table 33
@@ -183,7 +183,7 @@ date	what	value	unit	source	confidence	note
 1940-06-01	men_army_and_air	4055479	men	MELT	high	Table 33
 1940-09-01	men_army_and_air	3423499	men	MELT	high	Table 33
 1941-05-20	called_up	805200	men	MELT	high	Reservists called to exercises in May and June, a quarter of what the plan of mobilisation wanted. The day is ours
-1941-06-22	men_forces	4826907	men	KRIVOSHEEV	high	Army and navy on the lists. MELT table 40 has 5,774,000 with frontier and internal troops and those called up
+1941-06-22	men_forces	4826907	men	KRIVOSHEEV	high	Army and navy on the lists. MELT ch. 12 has 5,774,211: army 4,605,321, air force 475,656, navy 353,752, frontier troops 167,582, internal troops 171,900
 1939-07-01	reserve_trained	7892552	men	MELT	high	Liable men born 1899 to 1918 who had been trained
 1939-07-01	reserve_untrained	4010321	men	MELT	high	The same years, not trained
 1936-01-01	reserve_trained		men			GAP. Most had only the short training of the territorial army
@@ -195,7 +195,7 @@ date	what	value	unit	source	confidence	note
 1939-05-11	wounded.khalkhin_gol	15952	men	KRIVOSHEEV	high	
 1939-09-17	losses.poland	1475	men	KRIVOSHEEV	high	Table 94
 1939-09-17	wounded.poland	2383	men	KRIVOSHEEV	high	
-1939-11-30	losses.finland	126875	men	KRIVOSHEEV	high	By the lists of names; the troops had reported 95,348. Others have between 85,000 and 139,000
+1939-11-30	losses.finland	126875	men	KRIVOSHEEV	high	By the lists of names; the troops had reported 95,348. Others have between 85,000 and 139,000; MELT ch. 4 has 131,476
 1939-11-30	wounded.finland	264908	men	KRIVOSHEEV	high	
 1941-06-22	losses.1941	3137673	men	KRIVOSHEEV	medium	22 June to 31 December; 2,335,482 of them missing or captured
 1941-06-22	wounded.1941	1336147	men	KRIVOSHEEV	medium	
@@ -261,7 +261,7 @@ date	what	value	unit	source	confidence	note
 1940-01-01	cartridges	2820	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
 # ==== Tanks, lorries, aircraft
 1935-01-01	tanks	3055	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
-1936-01-01	tanks	4804	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
+1936-01-01	tanks	4804	tanks a year	HARRISON_D	medium	Taken over by the army, table A-5; the planning office counted 3,935 made (table A-3), which the rows by weight below follow
 1937-01-01	tanks	1559	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
 1938-01-01	tanks	2271	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
 1939-01-01	tanks	2986	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
@@ -377,6 +377,8 @@ date	what	value	unit	source	confidence	note
 # ==== What the army had
 1936-01-01	tanks_held	8000	tanks	OOB	low	As in data/nation/nations.tsv. Added up from 1930 the works had delivered some 14,000, small tankettes and worn-out ones with them (HARRISON_D)
 1937-01-01	aircraft_held	10742	aircraft	MELT	high	With schools and navy, table 28. 4,688 on 1 January 1934
+1936-01-01	aircraft_held		aircraft			GAP. Between the 4,688 of 1934 and the 10,742 of 1937; no level of the day found
+1936-01-01	guns_and_mortars_held		guns and mortars			GAP. Also open for 1936: shells in store, lorries of the army, radios
 1939-01-01	tanks_held	21100	tanks	MELT	high	Table 40
 1939-01-01	aircraft_held	7714	combat aircraft	MELT	high	Without schools and navy, table 28
 1939-01-01	guns_and_mortars_held	55800	guns and mortars	MELT	high	Table 40

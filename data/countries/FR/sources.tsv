@@ -45,6 +45,12 @@ USHMM_DRANCY	USHMM, Holocaust Encyclopedia: Drancy	encyclopedia.ushmm.org	facts 
 USHMM_NAFRICA	USHMM, Holocaust Encyclopedia: Labor and Internment Camps in North Africa	encyclopedia.ushmm.org	facts only	high
 USHMM_FRANCE	USHMM, Holocaust Encyclopedia: France	encyclopedia.ushmm.org	facts only	high
 USHMM_EVIAN	USHMM, Holocaust Encyclopedia: The Evian Conference	encyclopedia.ushmm.org	facts only	high
+PESCHANSKI05	D. Peschanski: Morbidité et mortalité dans la France des camps, in I. von Bueltzingsloewen (ed.), Morts d'inanition (Presses universitaires de Rennes, 2005), pp. 201-212	books.openedition.org/pur/20099	all rights reserved, facts only	high
+COQUERY	C. Coquery-Vidrovitch on forced labour in the French colonies, in a brochure of the CGT on the law of 1946. One sentence on the Second World War, without a number	mobile.paris.demosphere.net/files/docs/f-487b779e06-empty-fname.pdf	all rights reserved, facts only	medium
+TIRAILLEURS	E. de Fleurian: a history of the regiments of Algerian and Tunisian riflemen, with one sentence on the mutiny of January 1941	les-tirailleurs.fr, document e42a0dab	all rights reserved, facts only	medium
+FREITAG	Der Freitag, a reader's article on African soldiers in the French army; gives Scheck's estimate of 1,500 to 3,000	www.freitag.de/autoren/wwalkie	all rights reserved, facts only	low
+LE360	Le360: on the water of the Boufekrane, September 1937, and what followed	fr.le360.ma	all rights reserved, facts only	medium
+HERODOTE	Hérodote.net: 21 August 1941 and the special courts	www.herodote.net	all rights reserved, facts only	medium
 # ==== Wikipedia, opened; used to find the way and, where nothing better could be opened, as the source itself. A better one is wanted for each
 WP_GOUV	French Wikipedia: Liste des gouvernements de la France	fr.wikipedia.org	CC BY-SA text, facts only	medium
 WP_DAUTRY	French Wikipedia: Raoul Dautry	fr.wikipedia.org	CC BY-SA text, facts only	medium
@@ -107,26 +113,25 @@ WP_HOTZ	French Wikipedia: Karl Hotz	fr.wikipedia.org	CC BY-SA text, facts only	m
 WP_MOQUET	English Wikipedia: Guy Môquet	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_MONTREUIL	French Wikipedia: Camp de Montreuil-Bellay	fr.wikipedia.org	CC BY-SA text, facts only	medium
 WP_NOTABLES	French Wikipedia: Rafle des notables	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DRANCY	French Wikipedia: Camp de Drancy	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EVIAN	English Wikipedia: Évian Conference	en.wikipedia.org	CC BY-SA text, facts only	medium
 # ==== Not opened by us: known only from the extract a search gave. A second reader has to open each before it stands
 ASH_S	C. Bogosian Ash: Free to Coerce: Forced Labor during and after the Vichy Years in French West Africa; and the chapter on the second portion of the contingent in a Springer volume of 2019: more than 10,000 men a year, 1926 to 1950 (seen as an extract)	link.springer.com/chapter/10.1007/978-3-030-27801-4_4	all rights reserved, facts only	low
 ECHENBERG_S	M. Echenberg and J. Filipovich: African Military Labour and the Building of the Office du Niger Installations, 1925-1950, Journal of African History 27 (1986): more than 50,000 men in 25 years (seen as an extract)	www.cambridge.org	all rights reserved, facts only	low
-UCA_SYRIA_S	University of Central Arkansas, Dynamic Analysis of Dispute Management: French Syria, a chronology (seen as an extract)	uca.edu/politicalscience/dadm-project	all rights reserved, facts only	low
-UCA_TUNISIA_S	University of Central Arkansas, Dynamic Analysis of Dispute Management: French Tunisia, a chronology. It has 120 dead for April 1938, far more than others (seen as an extract)	uca.edu/politicalscience/dadm-project	all rights reserved, facts only	low
-METLAOUI_S	A chronology of the Neo-Destour with 17 dead at Métlaoui in March 1937; a wire report of 6 March 1937 has four dead before that day (seen as an extract)	search result; paperspast.natlib.govt.nz	all rights reserved, facts only	low
+UCA_SYRIA	University of Central Arkansas, Dynamic Analysis of Dispute Management: French Syria (1919-1946), a chronology. Opened by the second reader	web.archive.org copy of uca.edu/politicalscience/dadm-project	all rights reserved, facts only	medium
+UCA_TUNISIA	University of Central Arkansas, Dynamic Analysis of Dispute Management: French Tunisia (1920-1956), a chronology. It has 122 dead for April 1938 and dates them to the 10th, far from all others. Opened by the second reader	web.archive.org copy of uca.edu/politicalscience/dadm-project	all rights reserved, facts only	low
+METLAOUI_S	Three counts for Métlaoui in March 1937, each seen as an extract: a chronology of Tunisian history, 17 dead; an abstract of the Middle East Studies Association, 18 dead by the fire of colonial soldiers; wire reports in New Zealand newspapers of 8 March 1937, four dead	docs.google.com; my-mesa.org; paperspast.natlib.govt.nz	all rights reserved, facts only	low
 MEKNES_S	"Not a drop for the settlers": reimagining popular protest and anti-colonial nationalism in the Moroccan Protectorate, Journal of North African Studies 2014, a note on the count of the dead (seen as an extract)	doi.org/10.1080/13629387.2014.917586	all rights reserved, facts only	low
 NZP_1937_S	New Zealand newspapers, wire reports of October and November 1937 on Fez and Tunis (seen as an extract)	paperspast.natlib.govt.nz	all rights reserved, facts only	low
 NZP_1938_S	New Zealand newspapers, wire reports of 24 to 26 September 1938: reservists called by poster; more than a million men under arms (seen as an extract)	paperspast.natlib.govt.nz	all rights reserved, facts only	low
 THIES_S	S. Diédhiou on the railway works of Thiès: six dead, 42 wounded (seen as an extract)	fr.allafrica.com	all rights reserved, facts only	low
-HATAY_S	Papers on the Sanjak of Alexandretta and Musa Dagh (Yerevan State University; Middle East Studies Association): the treaty of 23 June 1939; 30,000 Armenians and 20,000 others leave (seen as an extract)	journals.ysu.am; my-mesa.org	all rights reserved, facts only	low
-STLOUIS_S	USHMM: where the passengers of the St. Louis went and died: 224 to France, 86 of them murdered (seen as an extract)	encyclopedia.ushmm.org	all rights reserved, facts only	low
+LINHTHO_S	Colonial labour in French policy: a case study of the linh tho sent from Vietnam to France, 1939-1950s, Journal of Southeast Asian Studies: 19,272 men shipped from September 1939 to May 1940 (seen as an extract)	www.cambridge.org	all rights reserved, facts only	low
+HATAY	E. Hovhannisyan: on the emigration of the Armenians from the Sanjak of Alexandretta, Armenian Folia Anglistika, special issue 1, 2025. Its figures of 1939 are taken from Demir (2017). Opened by the second reader	journals.ysu.am	CC BY-NC, facts only	medium
 ENEMYALIENS_S	Counts of the German and Austrian refugees interned in 1939; after D. Peschanski, La France des camps (Gallimard 2002), which we could not open (seen as an extract)	wikimonde.com; encyclopedia.ushmm.org	all rights reserved, facts only	low
 TIME_1940_S	Time, 8 April 1940: the trial of 44 Communist ex-deputies in Paris (seen as an extract)	content.time.com	all rights reserved, facts only	low
-ASILES_S	I. von Bueltzingsloewen: L'hécatombe des fous (Aubier 2007), about 45,000; A. Ajzenberg, 76,000; M. Lafont, 40,000 (seen as an extract)	books.openedition.org/pur; www.cambridge.org	all rights reserved, facts only	low
-CM_RAFLES_S	Ministère des Armées, Chemins de mémoire: Les grandes rafles de Juifs en France: 4,232 men on 20 August 1941 and the days after (seen as an extract)	www.defense.gouv.fr/chemins-memoire	all rights reserved, facts only	low
 SECTIONS_S	Musée de la Résistance en ligne: André Bréchet; Portail universitaire du droit: Vichy et la justice (seen as an extract)	www.museedelaresistanceenligne.org; univ-droit.fr	all rights reserved, facts only	low
-NOMADES_S	Ministère des Armées, Chemins de mémoire: L'internement des Tsiganes en France: more than 6,500 people from 1940 to 1946 (seen as an extract)	www.defense.gouv.fr/chemins-memoire	all rights reserved, facts only	low
-SANCHEZ_S	J.-L. Sanchez on the relegated convicts of Guiana: over 32 per cent dead a year on the mean of 1941 to 1943, near 48 per cent in 1942 (seen as an extract)	halshs.archives-ouvertes.fr/halshs-01409114	all rights reserved, facts only	low
-FRANCHINI_S	P. Franchini: Les guerres d'Indochine (Pygmalion 1988), vol. 1, pp. 158-159, as quoted in a file on the rising of 1940, with newspaper reports of the executions (seen as an extract)	www.entreprises-coloniales.fr/inde-indochine/Insurrection_Cochinchine_1940.pdf	all rights reserved, facts only	low
+SANCHEZ_S	J.-L. Sanchez on the relegated convicts of Guiana: over 32 per cent dead a year on the mean of 1941 to 1943, near 48 per cent in 1942; about 4 per cent at Saint-Laurent-du-Maroni; no epidemic explains it. The server refused us the paper itself (seen as an extract)	halshs.archives-ouvertes.fr/halshs-01409114	all rights reserved, facts only	low
+FRANCHINI	P. Franchini: Les guerres d'Indochine (Pygmalion 1988), vol. 1, pp. 158-159, as quoted in a file on the rising of 1940, with notes after P. Brocheux and newspaper reports of the executions. The file was opened by the second reader, the book not	www.entreprises-coloniales.fr/inde-indochine/Insurrection_Cochinchine_1940.pdf	all rights reserved, facts only	medium
 # ==== Words of our own
 TREATIES	The treaties of alliance and guarantee of France as they stand, with their days, in data/states/promises.tsv: Belgium, Poland, Czechoslovakia, Romania, Yugoslavia, the Soviet Union (2 May 1935), Locarno	data/states/promises.tsv	ours	medium
 memory	From memory: widely known, not looked up for this file. Waits for a second reader		ours	low

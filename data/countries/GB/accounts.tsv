@@ -716,13 +716,13 @@ date	what	value	unit	source	confidence	note
 1939-09-01	first_line_home	1476	aircraft	RICHARDS p. 18	high	564 when the expansion began
 1939-09-01	first_line_overseas	435	aircraft	RICHARDS p. 18	high	168 when the expansion began
 1938-09-26	fighter_squadrons	29	squadrons	COLLIER p. 65	high	Five of them with Hurricanes
-1939-09-01	fighter_squadrons	39	squadrons	COLLIER p. 74	high	16 Hurricane, 10 Spitfire, 7 Blenheim, 6 with old biplanes
+1939-09-01	fighter_squadrons	39	squadrons	COLLIER p. 74	high	16 Hurricane, 10 Spitfire, 7 Blenheim, 6 with old biplanes. Four go to France with the army, so the table of the same page has 35
 1936-01-01	anti_aircraft_heavy_ready	60	pieces	COLLIER p. 46	high	Fit for use at home in 1936
 1936-01-01	searchlights_ready	120	pieces	COLLIER p. 46	high	Fit for use at home in 1936
-1939-09-01	anti_aircraft_heavy_ready	695	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
-1939-09-01	anti_aircraft_light_ready	253	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
-1939-09-01	searchlights_ready	2700	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
-1939-09-01	balloons_ready	624	pieces	COLLIER p. 74	high	Of 2,232, 1,860, 4,128 and 1,450 that the plan asked for
+1939-09-01	anti_aircraft_heavy_ready	695	pieces	COLLIER p. 74	high	The plan asked for 2,232; 425 of them modern
+1939-09-01	anti_aircraft_light_ready	253	pieces	COLLIER p. 74	high	The plan asked for 1,860, counted in barrels
+1939-09-01	searchlights_ready	2700	pieces	COLLIER p. 74	high	The plan asked for 4,128
+1939-09-01	balloons_ready	624	pieces	COLLIER p. 74	high	The plan asked for 1,450
 # ==== Ships: those in service, then those finished in British yards
 1936-01-01	fleet.battleships	15	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv
 1936-01-01	fleet.aircraft_carriers	5	ships	POSTAN table 4, p. 25	medium	The strength of 1934; nearly the same in January 1936. Single ships: data/oob/ships_1936-01-01.tsv

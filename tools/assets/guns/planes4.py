@@ -187,6 +187,123 @@ def london():
     return exact(g, 17.22, 24.38).build('aircraft')
 
 
-ALL = dict(do18=do18, he59=he59, he60=he60, ar68=ar68, he46=he46, d510=d510, potez39=potez39, hind=hind, potez540=potez540, london=london)
+def di6():
+    """Kochyerigin DI-6: length 6.87, span 9.94; a short fat two-seat fighter, one broad strut between the wings on each side, wheels that fold into the lower wing."""
+    g = Model('DI6', paints(SOVGREEN, SOVBLUE, line=1.35, size=2.4)); h = g.part('hull'); Z = 1.62
+    secs = [(-4.0, Z + .26, .05, .12, .14), (-2.9, Z + .20, .22, .32, .34), (-1.4, Z + .08, .42, .52, .52), (.0, Z, .50, .58, .60), (1.0, Z, .52, .54, .58), (1.7, Z, .52, .52, .54)]; loft(h, secs, 'paint', 16); hw = half_width(secs); radial(h, 2.55, 0, Z, .60, .95, 'paint')
+    windscreen(h, .10, Z + .54, .21, .28); can = [(-2.1, Z + .42, .16, .05, .1), (-1.6, Z + .46, .32, .32, .1), (-1.0, Z + .50, .34, .34, .1), (-.75, Z + .50, .24, .05, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (-1.6, -1.3, -1.0), .016); h.tube((-1.9, 0, Z + .70), (-2.6, 0, Z + .84), .02, 'steel', n=5)
+    up = Wing([(.0, 1.10, 1.65, Z + 1.05, .11), (.7, 1.10, 1.65, Z + 1.05, .11), (3.8, .95, 1.55, Z + 1.10, .11), (4.6, .65, 1.05, Z + 1.12, .10), (4.97, .20, .40, Z + 1.13, .08)]); lo = Wing([(.15, .95, 1.55, Z - .48, .13), (2.4, .75, 1.35, Z - .38, .12), (3.2, .45, .90, Z - .34, .10), (3.5, .10, .34, Z - .32, .08)]); up.both(h, 'paint'); lo.both(h, 'paint'); biplane(h, up, lo, 2.75, (.45, -.15), (.75, .60, Z + .46), single=True)
+    red_stars(h, lo, hw, .05, 2.6, .34, -2.6, Z + .20, .26, -3.95, Z + .70, .20)
+    for s in (-1, 1): star(h, on_wing(up, 1), (.12, s * 3.8), .40); gear(g, s * .95, (.55, Z - .47), (.40, -.83), .32, .13, out=93)
+    fin(h, [(-2.9, Z + .42), (-3.4, Z + .95), (-3.75, Z + 1.10), (-4.1, Z + 1.0), (-4.35, Z + .65), (-4.35, Z + .1), (-4.1, Z - .05), (-3.2, Z + .2)], .09, 'paint'); tailplane(h, 1.55, -2.9, 1.15, .85, Z + .34); tailwheel(h, -3.5, Z, Z - .46, .11)
+    propeller(g, (2.65, 0, Z), 1.40, blades=2, spin=(.24, .15), chord=.24, hub='paint2'); stands(h, .95, 13); g.place('seat_1', (-.3, 0, Z)); g.place('muzzle_mg', (.9, 1.2, Z - .3))
+    return exact(g, 6.87, 9.94).build('aircraft')
+
+
+def nid62():
+    """Nieuport-Delage NiD 622, a fighter of the twenties with the regional squadrons of France: length 7.64, span 12.00; one large wing on slanting struts and a very small one low down."""
+    g = Model('NiD62', french(1.35, 2.4)); h = g.part('hull'); Z = 1.60
+    secs = [(-4.7, Z + .16, .05, .12, .14), (-3.4, Z + .12, .20, .32, .36), (-1.6, Z + .04, .40, .50, .54), (.0, Z, .45, .56, .60), (1.4, Z, .40, .46, .56), (2.2, Z, .28, .32, .40), (2.6, Z, .18, .20, .26)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    headrest(h, -1.05, Z + .44, .19, .22, 1.7); windscreen(h, -.30, Z + .52, .19, .26); exhausts(h, [.9 + .24 * k for k in range(6)], .38, Z + .16); h.lathe([(-.30, .24), (0, .30), (.02, .26)], 12, 'paint2', at(1.0, 0, Z - .74))
+    up = Wing([(.0, 1.05, 1.95, Z + .92, .12), (4.6, 1.00, 1.95, Z + .96, .12), (5.6, .70, 1.45, Z + .98, .10), (6.0, .20, .55, Z + .98, .08)]); lo = Wing([(.12, .80, 1.05, Z - .50, .11), (1.9, .75, 1.00, Z - .44, .11), (2.3, .55, .60, Z - .43, .09)]); up.both(h, 'paint'); lo.both(h, 'paint'); rounds(h, up, hw, .05, 4.9, FR(.55), FR(.55))
+    for s in (-1, 1):
+        with h.levels(3): h.beam((.35, s * 1.5, Z - .42), (.20, s * 3.1, Z + .86), .55, .14, 'paint2')
+        for q in (0, 1): h.beam((.55 - q * .5, s * 1.5, Z - .42), (.65 - q * .9, s * 3.1, Z + .88), .12, .045, 'paint2'); h.beam((.70 - q * .8, s * .30, Z + .40), (.75 - q * .9, s * .50, Z + .86), .07, .03, 'paint2')
+        leg(h, 1.05, s * .92, .36, .14, (1.25, .32, Z - .50), (.30, .34, Z - .50))
+    h.tube((1.05, -.88, .36), (1.05, .88, .36), .04, 'paint2', n=6)
+    fin(h, [(-3.5, Z + .36), (-4.0, Z + 1.0), (-4.4, Z + 1.16), (-4.85, Z + 1.0), (-5.05, Z + .6), (-5.05, Z + .1), (-4.8, Z - .08), (-3.8, Z + .1)], .09, 'paint'); stripes(h, (-5.02, -4.82, -4.62, -4.42), Z + .18, Z + .95); tailplane(h, 1.65, -3.55, 1.20, .85, Z + .28, struts=-.34); h.beam((-4.3, 0, Z - .1), (-4.55, 0, Z - .50), .05, .06, 'steel')
+    propeller(g, (2.65, 0, Z), 1.35, blades=2, spin=(.32, .18), chord=.24, mat='wood', hub='paint'); stands(h, 1.05, 13); g.place('seat_1', (-.7, 0, Z)); g.place('muzzle_mg', (1.4, .2, Z + .4))
+    return exact(g, 7.64, 12.00).build('aircraft')
+
+
+def farman222():
+    """Farman F.222, France's heavy night bomber: length and span from the table (22.57, 35.65). A plank of a wing on top of a box of a body, four engines back to back in two pods on stub wings."""
+    g = Model('Farman222', french(3.4, 6.5)); h = g.part('hull'); Z = 3.35; e = 5
+    secs = [(-13.0, Z + .75, .14, .30, .34, e), (-8.6, Z + .52, .52, .62, .80, e), (-3.5, Z + .18, .84, .96, 1.14, e), (2.0, Z, .90, 1.08, 1.16, e), (6.4, Z + .02, .86, .98, 1.08, e), (8.6, Z + .06, .62, .72, .86, 4)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    glazed(h, [(8.55, Z + .06, .615, .715, .85), (9.3, Z + .06, .48, .56, .66), (9.7, Z + .06, .18, .20, .24)], (8.6, 9.2), 12); h.lathe([(0, .54), (.30, .52), (.50, .36), (.60, 0)], 12, 'canopy', at(7.3, 0, Z + .82, ry=-90)); h.tube((7.6, 0, Z + 1.15), (8.5, 0, Z + 1.2), .026, 'steel', n=5)
+    can = [(4.3, Z + .98, .40, .05, .1), (4.7, Z + 1.0, .66, .44, .1, 3), (5.7, Z + .96, .66, .42, .1, 3), (6.2, Z + .88, .46, .05, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (4.7, 5.2, 5.7), .024); turret(h, -4.0, Z + 1.02, .50, .44); h.lathe([(0, .50), (.45, .46), (.58, .24), (.59, 0)], 10, 'paint2', at(-2.8, 0, Z - 1.08, ry=90))
+    for s in (-1, 1):
+        for x in (3.4, 2.4, .4, -.6): h.box(x - .28, x + .28, s * (hw(x, Z + .2) - .02), s * (hw(x, Z + .2) + .014), Z + .05, Z + .45, 'canopy')
+    W = Z + 1.22; w = Wing([(.0, 3.05, 6.20, W, .16), (7.5, 3.05, 6.20, W + .18, .15), (13.0, 2.15, 4.90, W + .36, .13), (17.0, 1.45, 3.90, W + .50, .11), (17.82, 1.05, 3.10, W + .53, .09)]); w.draw(h, 'paint'); rounds(h, w, hw, .0, 14.0, FR(1.1), FR(1.1))
+    for s in (-1, 1):
+        y = s * 3.5; N = Z - .30; T = Matrix.Translation((0, y, 0)); loft(h, [(-1.7, N, .55, .55, .55), (-.9, N, .62, .62, .66), (2.2, N, .62, .62, .66), (3.1, N, .58, .58, .58)], 'paint', 14, T); radial(h, 3.95, y, N, .70, .95, 'paint'); h.lathe([(0, .66), (.9, .70), (.92, .52), (.60, .30)], 14, 'paint', at(-1.6, y, N, rz=180))
+        propeller(g, (4.05, y, N), 1.60, blades=3, spin=(.24, .16), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 35); propeller(g, (-2.62, y, N), 1.60, blades=3, spin=(.10, .16), name=f'screw_{3 if s > 0 else 4}', chord=.24, phase=20 if s > 0 else 65)
+        h.beam((1.1, s * .7, Z - .75), (1.1, y, N), 2.4, .30, 'paint')
+        for x0, x1 in ((2.0, 1.7), (-.3, -.9)): h.beam((x0, s * 4.0, N + .2), (x1, s * 7.6, W + .0), .26, .09, 'paint2'); h.beam((x0, y, N + .5), (x0 - .1, s * 2.7, W - .2), .16, .06, 'paint2')
+        gear(g, y, (1.4, N - .62), (.10, -1.62), .78, .38, back=95, fork=.36)
+    fin(h, [(-10.0, Z + 1.05), (-10.7, Z + 3.4), (-10.95, Z + 3.65), (-13.1, Z + 3.65), (-13.3, Z + 3.45), (-13.3, Z + .7), (-12.8, Z + .5), (-10.5, Z + .8)], .20, 'paint'); stripes(h, (-13.27, -12.85, -12.43, -12.01), Z + 1.0, Z + 3.5, t=.10); tailplane(h, 5.0, -10.0, 2.9, 2.3, Z + 1.05, struts=-.60); tailwheel(h, -11.6, Z + .3, Z - .85, .30); stands(h, 1.5, 8)
+    g.place('seat_1', (5.0, 0, Z + .3)); g.place('muzzle_mg', (8.5, 0, Z + 1.2)); g.place('muzzle_mg_2', (-5.0, 0, Z + 1.3), (-1, 0, .2)); g.place('bomb', (0, 0, Z - 1.3))
+    return exact(g, 22.57, 35.65).build('aircraft')
+
+
+def sunderland():
+    """Short Sunderland, the convoys' guard: length 26.01, span 34.38 (85 ft 4 in, 112 ft 9.5 in); a deep boat with two storeys, four engines on the wing, turrets in the bow and behind the tail."""
+    g = Model('Sunderland', british(3.2, 6.0, SKY)); h = g.part('hull'); Z = 2.9; e = 2.8
+    secs = [(-13.4, Z + 1.10, .46, .55, .60), (-10.0, Z + .80, .72, .85, 1.00, e), (-5.0, Z + .35, 1.22, 1.50, 1.85, e), (-.6, Z + .10, 1.55, 2.05, 2.55, e), (-.5, Z + .10, 1.56, 2.05, 2.98, e), (4.5, Z + .10, 1.56, 2.05, 2.98, e), (7.4, Z + .15, 1.35, 1.75, 2.70, e), (9.4, Z + .15, .90, 1.15, 1.85), (9.9, Z + .10, .66, .75, 1.20)]; loft(h, secs, 'paint', 18); hw = half_width(secs)
+    for x, r, s in ((9.8, .68, 1), (-13.3, .56, -1)): h.lathe([(0, r), (.45, r * .92), (.85, r * .55), (1.0, 0)], 12, 'canopy', at(x, 0, Z + (.35 if s > 0 else 1.10), rz=0 if s > 0 else 180)); h.ring((x + s * .45, 0, Z + (.35 if s > 0 else 1.10)), (1, 0, 0), r * .93, .03, 'paint', 12, 4)
+    for y in (-.2, .2): h.tube((10.4, y, Z + .35), (11.3, y, Z + .38), .022, 'steel', n=4); h.tube((-13.9, y, Z + 1.10), (-14.8, y, Z + 1.13), .022, 'steel', n=4)
+    can = [(3.8, Z + 1.92, .50, .05, .1), (4.4, Z + 1.95, .92, .60, .1, 3), (6.0, Z + 1.88, .90, .58, .1, 3), (6.9, Z + 1.68, .66, .05, .1)]; loft(h, can, 'canopy', 12, smooth=False); hoops(h, can, (4.4, 4.9, 5.5, 6.0), .028)
+    for s in (-1, 1):
+        for x, z in ((6.4, .4), (5.2, .4), (4.0, .4), (2.8, .4), (-.6, .5), (-2.0, .5), (-3.4, .55), (5.8, -.75), (4.4, -.75), (2.6, -.75)): disc(h, on_body(hw, s, .02), (x, Z + z), [(.20, 'canopy')])
+    W = Z + 1.55; w = Wing([(.3, 3.05, 6.10, W - .02, .18), (4.2, 2.85, 5.55, W + .12, .17), (10.0, 1.95, 4.05, W + .42, .14), (15.4, 1.05, 2.60, W + .72, .11), (17.19, .15, .95, W + .82, .08)]); w.draw(h, 'paint'); rounds(h, w, hw, .05, 13.2, RB(1.05), RWB(.9), -6.2, Z + .75, RWB(.60))
+    for i, (s, y, x) in enumerate(((1, 3.75, 4.55), (-1, 3.75, 4.55), (1, 7.7, 4.05), (-1, 7.7, 4.05))):
+        z = W + .06 + (y - 3.75) * .05; y *= s; T = Matrix.Translation((0, y, 0)); loft(h, [(x - 4.2, z, .06, .06, .08), (x - 2.6, z, .50, .48, .55), (x - 1.2, z, .66, .66, .66)], 'paint', 12, T); radial(h, x, y, z, .74, 1.25, 'paint'); propeller(g, (x + .1, y, z), 1.90, blades=3, spin=(.26, .16), name=f'screw_{i + 1}', chord=.26, phase=20 + 40 * i)
+    for s in (-1, 1):
+        T = Matrix.Translation((0, s * 12.2, 0)); loft(h, [(-1.9, W - 2.05, .06, .08, .08), (-.6, W - 2.15, .44, .32, .46), (1.3, W - 2.15, .50, .34, .54), (2.7, W - 2.05, .12, .14, .16)], 'paint', 10, T)
+        for x in (1.1, -.5): h.beam((x, s * 12.2, W - 1.9), (x, s * 12.2, w.top(x, 12.2, -1) + .05), .14, .06, 'paint2')
+    fin(h, [(-9.7, Z + 1.55), (-11.0, Z + 5.0), (-11.6, Z + 5.75), (-12.5, Z + 5.75), (-13.2, Z + 5.0), (-13.3, Z + 1.9), (-12.9, Z + 1.55)], .26, 'paint'); tailplane(h, 5.4, -10.0, 3.1, 2.2, Z + 1.70)
+    g.place('seat_1', (5.4, .4, Z + 1.3)); g.place('muzzle_mg', (11.3, 0, Z + .38)); g.place('muzzle_mg_2', (-14.8, 0, Z + 1.13), (-1, 0, 0)); g.place('bomb', (1.0, 2.6, W - .8))
+    return exact(g, 26.01, 34.38).build('aircraft')
+
+
+def hudson():
+    """Lockheed Hudson I: length 13.51, span 19.96 (44 ft 4 in, 65 ft 6 in); an airliner with a turret, a fat body, two fins, engines far forward."""
+    g = Model('Hudson', british(2.0, 3.8)); h = g.part('hull'); Z = 2.25
+    secs = [(-7.6, Z + .55, .06, .14, .18), (-5.8, Z + .42, .34, .46, .52), (-3.2, Z + .18, .66, .80, .84), (-.6, Z, .82, 1.02, .98), (2.0, Z - .02, .82, 1.00, .96), (3.8, Z - .10, .66, .70, .80), (4.6, Z - .16, .52, .52, .62)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    glazed(h, [(4.58, Z - .16, .515, .515, .615), (5.2, Z - .20, .38, .38, .46), (5.6, Z - .24, .14, .14, .16)], (4.65, 5.15), 12); can = [(1.7, Z + .90, .36, .05, .1), (2.2, Z + .88, .60, .40, .1, 3), (3.1, Z + .66, .58, .44, .1, 3), (3.8, Z + .50, .44, .05, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (2.2, 2.65, 3.1), .02); turret(h, -4.0, Z + .74, .46, .62, guns=2)
+    for s in (-1, 1):
+        for x in (1.2, .2, -.8, -1.8, -2.7): h.box(x - .26, x + .26, s * (hw(x, Z + .30) - .025), s * (hw(x, Z + .30) + .012), Z + .12, Z + .48, 'canopy')
+    w = Wing([(.60, 2.30, 4.30, Z - .55, .17), (3.0, 2.00, 3.60, Z - .36, .16), (7.4, .80, 2.05, Z + .02, .13), (9.4, .20, 1.25, Z + .20, .10), (9.98, -.25, .50, Z + .25, .08)]); w.draw(h, 'paint'); rounds(h, w, hw, -.30, 7.7, RB(.75), None, -4.9, Z + .38, RB(.34))
+    for s in (-1, 1):
+        nacelle(g, h, s, s * 2.75, 3.95, Z - .28, .68, 1.20, 5.2, 1.60, spin=(.30, .18), gear_=(((1.55, Z - .72), (.12, -1.03), .48, .26), dict(back=100, fork=.22)), depth=1.15)
+        with h.at(Matrix.Translation((0, s * 2.85, 0))): fin(h, [(-5.9, Z + .85), (-6.2, Z + 1.75), (-6.6, Z + 2.10), (-7.1, Z + 2.0), (-7.5, Z + 1.45), (-7.5, Z + .45), (-7.1, Z - .05), (-6.6, Z - .10), (-6.1, Z + .30)], .11, 'paint')
+    tailplane(h, 3.9, -5.9, 1.70, 1.30, Z + .72); tailwheel(h, -6.6, Z + .2, Z - .45, .18); stands(h, 1.7, 10); g.place('seat_1', (2.7, .3, Z + .3)); g.place('muzzle_mg', (4.6, .2, Z + .4)); g.place('muzzle_mg_2', (-5.1, 0, Z + 1.1), (-1, 0, .2)); g.place('bomb', (.4, 0, Z - 1.0))
+    return exact(g, 13.51, 19.96).build('aircraft')
+
+
+def ju88():
+    """Junkers Ju 88 A-1, the first few in September 1939: length 14.36, span 18.37 (both remembered; the table has the A-4 with 14.4 and 20.0); round radiators before in-line engines, a beetle's eye of a nose."""
+    g = Model('Ju88', seagreen(2.0, 3.6)); h = g.part('hull'); Z = 2.30
+    secs = [(-8.0, Z + .42, .06, .14, .16), (-6.0, Z + .36, .28, .40, .42), (-3.2, Z + .18, .44, .60, .62), (-.6, Z + .04, .52, .70, .74), (2.0, Z, .54, .68, .76), (3.4, Z - .02, .54, .62, .74)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    glazed(h, [(3.38, Z - .02, .535, .61, .73), (4.2, Z - .06, .50, .50, .64), (4.8, Z - .10, .36, .36, .46), (5.1, Z - .12, .10, .10, .12)], (3.45, 4.1, 4.7), 14, ribs=10); can = [(.9, Z + .58, .24, .05, .1), (1.3, Z + .62, .46, .44, .1, 3), (2.6, Z + .58, .48, .46, .1, 3), (3.6, Z + .42, .34, .10, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (1.3, 1.95, 2.6), .02); h.tube((1.1, 0, Z + .86), (.2, 0, Z + .98), .022, 'steel', n=5)
+    loft(h, [(.8, Z - .72, .16, .1, .04), (1.6, Z - .72, .30, .1, .32, 3), (3.2, Z - .70, .30, .1, .30, 3), (4.0, Z - .60, .16, .1, .12)], 'paint', 10, Matrix.Translation((0, .14, 0)))
+    w = Wing([(.45, 2.05, 3.75, Z - .30, .17), (2.6, 1.95, 3.30, Z - .20, .16), (6.4, 1.05, 2.15, Z + .20, .13), (8.5, .45, 1.30, Z + .42, .10), (9.18, -.05, .50, Z + .49, .08)]); w.draw(h, 'paint'); german_marks(-.05, 7.0, .60, -4.6, Z + .32, .40)(h, w, hw)
+    for s in (-1, 1): nacelle(g, h, s, s * 2.55, 4.25, Z - .18, .56, 1.10, 6.6, 1.60, spin=(.36, .20), gear_=(((1.75, Z - .66), (.10, -1.14), .50, .28), dict(back=98, fork=.24)), depth=1.35); exhausts_at_(h, s * 2.55, Z - .02)
+    fin(h, [(-6.0, Z + .74), (-6.7, Z + 1.85), (-7.2, Z + 2.2), (-7.9, Z + 2.2), (-8.45, Z + 1.7), (-8.55, Z + .5), (-8.1, Z + .25), (-6.8, Z + .5)], .15, 'paint'); tailplane(h, 3.9, -6.2, 2.0, 1.25, Z + .52); tailwheel(h, -6.9, Z + .1, Z - .55, .20); stands(h, 1.85, 9)
+    g.place('seat_1', (2.3, .2, Z + .2)); g.place('muzzle_mg', (3.7, .2, Z + .5)); g.place('muzzle_mg_2', (.2, 0, Z + .98), (-1, 0, .2)); g.place('bomb', (.9, 1.3, Z - .8))
+    return exact(g, 14.36, 18.37).build('aircraft')
+
+
+def exhausts_at_(h, y, z):
+    for s in (-1, 1):
+        for k in range(6): x = 1.6 + .26 * k; h.beam((x, y + s * .50, z), (x - .10, y + s * .60, z - .02), .07, .06, 'soot')
+
+
+def he115():
+    """Heinkel He 115 B, the elegant one among the seaplanes: length 17.30, span 22.28; long glazed nose, two radials, two big floats."""
+    g = Model('He115', seagreen(2.9, 4.0)); h = g.part('hull'); Z = 3.10
+    secs = [(-9.4, Z + .42, .06, .14, .16), (-7.0, Z + .34, .30, .42, .46), (-3.6, Z + .16, .52, .68, .70), (-.6, Z + .02, .60, .80, .82), (2.4, Z, .58, .74, .80), (4.2, Z - .02, .50, .58, .68)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    glazed(h, [(4.18, Z - .02, .495, .57, .67), (5.4, Z - .06, .44, .48, .56), (6.3, Z - .10, .30, .32, .38), (6.7, Z - .12, .10, .10, .12)], (4.25, 4.9, 5.5, 6.1), 14); h.tube((6.5, 0, Z - .05), (7.2, 0, Z - .02), .024, 'steel', n=5)
+    can = [(-1.6, Z + .70, .24, .05, .1), (-1.0, Z + .74, .40, .36, .1), (1.6, Z + .74, .42, .38, .1), (2.8, Z + .68, .40, .34, .1), (3.4, Z + .58, .28, .05, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (-1.0, -.4, .3, 1.0, 1.6, 2.2, 2.8), .02); h.tube((-1.3, 0, Z + .98), (-2.2, 0, Z + 1.12), .022, 'steel', n=5)
+    w = Wing([(.50, 2.15, 4.90, Z - .10, .17), (2.9, 2.10, 4.80, Z - .04, .16), (7.6, 1.05, 3.05, Z + .28, .13), (10.2, .35, 1.75, Z + .46, .10), (11.14, -.30, .65, Z + .52, .08)]); w.draw(h, 'paint'); german_marks(-.35, 8.4, .78, -5.4, Z + .26, .42)(h, w, hw)
+    for s in (-1, 1):
+        nacelle(g, h, s, s * 2.65, 4.05, Z + .02, .66, 1.15, 4.6, 1.65, spin=(.26, .16)); pontoon(h, s * 2.65, -3.9, 6.0, 1.35, .62)
+        for x in (2.5, -.3): h.beam((x, s * 2.65, 1.20), (x - .2, s * 2.65, Z - .15), .24, .07, 'paint2'); h.beam((x, s * 2.60, 1.22), (x - .2, s * .50, Z - .55), .12, .05, 'paint2')
+    fin(h, [(-7.0, Z + .74), (-7.9, Z + 2.0), (-8.5, Z + 2.35), (-9.2, Z + 2.3), (-9.75, Z + 1.7), (-9.8, Z + .4), (-9.3, Z + .2), (-7.8, Z + .5)], .15, 'paint'); tailplane(h, 3.6, -7.1, 2.1, 1.4, Z + .72, struts=-.55)
+    g.place('seat_1', (2.2, 0, Z + .3)); g.place('muzzle_mg', (7.2, 0, Z - .02)); g.place('muzzle_mg_2', (-2.2, 0, Z + 1.12), (-1, 0, .2)); g.place('bomb', (.6, 0, Z - 1.0))
+    return exact(g, 17.30, 22.28).build('aircraft')
+
+
+ALL = dict(do18=do18, he59=he59, he60=he60, ar68=ar68, he46=he46, d510=d510, potez39=potez39, hind=hind, potez540=potez540, london=london, di6=di6, nid62=nid62, farman222=farman222, sunderland=sunderland, hudson=hudson, ju88=ju88, he115=he115)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='aircraft')

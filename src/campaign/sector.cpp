@@ -77,6 +77,6 @@ void Campaign::book(const Outcome& o, bool home_) {
         t.men = men, t.tanks = int16_t(tanks), t.guns = int16_t(std::clamp<int>(l.guns, 0, t.guns));
     }
     rebuild();
-    for (int i : back) if (Unit& u = units[size_t(i)]; u.inField() && enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
+    if (home_ && !companies) for (int i : back) if (Unit& u = units[size_t(i)]; u.inField() && enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);        // else hold() sees to it
 }
 }  // namespace campaign

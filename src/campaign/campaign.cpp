@@ -207,11 +207,32 @@ void Campaign::garrisons() {
 }
 
 void Campaign::hold() {
+    // Under a battle of companies both sides may have men on a square, and its middle wanders. It changes hands when one side has been
+    // alone there for some hours, and not each time somebody looks.
+    std::vector<Claim> now;
+    if (companies) for (size_t k = 0; k < used_.size(); ++k) {
+        int who = -1;
+        bool alone = true;
+        for (int i : piles_[k]) if (const Unit& u = units[size_t(i)]; u.state == State::Away) {
+            alone &= who < 0 || !enemies(u.nation, units[size_t(who)].nation);
+            if (who < 0 && enemies(u.nation, owner[size_t(u.cell)])) who = i;
+        }
+        for (int i : piles_[k]) alone &= who < 0 || !enemies(units[size_t(i)].nation, units[size_t(who)].nation);
+        if (who < 0 || !alone) continue;
+        Claim c{units[size_t(who)].cell, units[size_t(who)].nation, 1};
+        for (auto& o : claims) if (o.cell == c.cell && friends(o.nation, c.nation)) c.hours = int16_t(o.hours + 1);
+        if (c.hours >= kClaim) take(c.cell, c.nation); else now.push_back(c);
+    }
+    claims = std::move(now);
     // Where a division stands is its own, and the squares around it unless an enemy is as near.
     for (size_t k = 0; k < used_.size(); ++k) for (int i : piles_[k]) {
         const Unit& u = units[size_t(i)];
         if (!u.inField() || !war(u.nation) || u.state == State::Mobilising) continue;
-        if (enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
+        if (enemies(u.nation, owner[size_t(u.cell)]) && !(companies && u.state == State::Away)) {
+            bool foe = false;
+            for (int j : piles_[k]) foe |= enemies(u.nation, units[size_t(j)].nation);
+            if (!foe) take(u.cell, u.nation);
+        }
         if (hour % 3) continue;
         if (types[size_t(u.type)].kind == Type::Fortress || (u.hq >= 0 && hqs[size_t(u.hq)].stance == Stance::Demonstrate)) continue;
         if (!firm(u)) continue;                                 // shut in or on the run, it holds the ground under its feet and no more

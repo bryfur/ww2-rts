@@ -73,8 +73,10 @@ area(nation)                                    # an economy: depends on nothing
 target_link_libraries(nation PUBLIC maths)
 area(campaign)                                  # the whole theatre
 target_link_libraries(campaign PUBLIC scenario sim nation worldmap)
+area(physics)                                   # what follows from a battle to be seen: docs/physics.md
+target_link_libraries(physics PUBLIC sim worldmap maths)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
-target_link_libraries(sound PUBLIC sim worldmap)
+target_link_libraries(sound PUBLIC physics sim worldmap)
 
 # Programs without a window: src/<area>/main_<program>.cpp, and tests: src/<area>/test_<program>.cpp
 set(PROGRAMS battle maptest)
@@ -99,7 +101,7 @@ target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURC
 target_link_libraries(ww2 PRIVATE sound campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
 target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
 
-foreach(t worldmap sim scenario nation campaign sound ww2 ${PROGRAMS})
+foreach(t worldmap sim scenario nation campaign physics sound ww2 ${PROGRAMS})
   target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
 endforeach()
 install(TARGETS ww2 ${PROGRAMS} DESTINATION .)

@@ -62,6 +62,7 @@ bool Ui::goBack(app::Game& g) {
 // N: as fast as it can be followed, until something happens; an hour at most in the field, on the map a day.
 void Ui::runOn(app::Game& g) {
     if (onFrom_ >= 0) { stopRun(g, ""); return; }
+    ++ran_;
     onFrom_ = g.minutes(), onNotes_ = notes_.size(), onNews_ = news_.size(), onPapers_ = g.papers.size(), onLosses_ = 0;
     onOrders_ = 0;
     if (g.now()) for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) onOrders_ += g.before()->companies[i].told.at >= 0, onLosses_ += g.before()->companies[i].men;

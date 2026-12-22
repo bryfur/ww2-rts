@@ -14,7 +14,7 @@
 using namespace map;
 
 namespace {
-constexpr int kGrid = 64;
+constexpr int kGrid = 64;                       // squares along a tile
 }  // namespace
 
 void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
@@ -215,8 +215,8 @@ void Terrain::upload(double time) {
         if (t.things >= 0) thingOwner_[t.things] = -1;
         t = Slot{};
         t.key = g.key, t.used = tick_, t.born = time, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
-        for (int y = 0; y <= 32; ++y) for (int x = 0; x <= 32; ++x)
-            t.coarse[y * 33 + x] = g.tile->height[(y * 8 + 1) * kHeightN + x * 8 + 1] * kHeightScale + kHeightBase;
+        for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
+            t.ground[y * kSide + x] = g.tile->height[(y * 4 + 1) * kHeightN + x * 4 + 1] * kHeightScale + kHeightBase;
         resident_[g.key] = s;
         auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
         copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
@@ -254,11 +254,13 @@ float Terrain::groundAt(double x, double y) const {
         if (u < 0 || v < 0 || u >= (1 << l) || v >= (1 << l)) return 0;
         auto it = resident_.find(key(l, uint32_t(u), uint32_t(v)));
         if (it == resident_.end()) continue;
-        const float* c = slots_[size_t(it->second)].coarse;
-        double fx = (u - std::floor(u)) * 32, fy = (v - std::floor(v)) * 32;
-        int i = std::min(31, int(fx)), j = std::min(31, int(fy));
-        fx -= i, fy -= j;
-        return float((c[j * 33 + i] * (1 - fx) + c[j * 33 + i + 1] * fx) * (1 - fy) + (c[(j + 1) * 33 + i] * (1 - fx) + c[(j + 1) * 33 + i + 1] * fx) * fy);
+        // On the triangle that is drawn there: each square is cut from its south-east to its north-west corner.
+        const float* c = slots_[size_t(it->second)].ground;
+        const double fx = (u - std::floor(u)) * kGrid, fy = (v - std::floor(v)) * kGrid;
+        const int i = std::min(kGrid - 1, int(fx)), j = std::min(kGrid - 1, int(fy));
+        const auto p = float(fx - i), q = float(fy - j);
+        const float a = c[j * kSide + i], e = c[j * kSide + i + 1], n = c[(j + 1) * kSide + i], z = c[(j + 1) * kSide + i + 1];
+        return p + q <= 1 ? a + (e - a) * p + (n - a) * q : z + (n - z) * (1 - p) + (e - z) * (1 - q);
     }
     return 0;
 }

@@ -212,6 +212,8 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         bool suburb = false;                                    // part of a much larger city by now, a village then
         for (int d = 0; d < 8; ++d) if (int o = g->step(c, d); o >= 0 && g->city[size_t(o)] >= 0) suburb |= g->cities[size_t(g->city[size_t(o)])].people > 4 * int(p.people / 1000);
         if (suburb) continue;
+        // A square on a border goes to the country of the town in it, not to whoever has more of its fields: Beuthen would be Polish.
+        if (p.owner && g->home[size_t(c)] != p.owner) for (int d = 0; d < 8; ++d) if (int o = g->step(c, d); o >= 0 && g->home[size_t(o)] == p.owner) { g->home[size_t(c)] = p.owner; break; }
         g->city[size_t(c)] = int16_t(g->cities.size());
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
     }

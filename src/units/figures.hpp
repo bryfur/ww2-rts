@@ -69,8 +69,6 @@ private:
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
     // other models for it takes over there.
     static constexpr float kNoShot = 1e9f;
-    // What a man did last, kept by whoever keeps the man, so that one movement can fade into the next.
-    struct Memory { int16_t clip = -1, was = -1; float phase = 0, wasPhase = 0; double since = -1; };
     struct Pose {
         uint8_t clip = Still;
         float phase = 0;                        // of the movement, 0..1 and round again
@@ -83,6 +81,8 @@ private:
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()
+        bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
@@ -107,6 +107,10 @@ private:
     float pixel_ = 0.001f;
     int frame_ = 0;
     bool review_ = false;
+    // How a vehicle, gun or cart stands on the ground at this moment, and those who sit on it with it. `kick`: seconds since it fired.
+    void ride(const app::View& v, const Track& t, size_t item, const Moment& m, float size, float kick, float aim, bool fine, Body& o, Figure& f) const;
+    physics::Pose poseOf(const Track& t, size_t item, float f, float size) const;
+    std::vector<sound::Arm> arm_;               // of kick_
     std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };
 }  // namespace units

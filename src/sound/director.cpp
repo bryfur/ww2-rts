@@ -78,7 +78,7 @@ void Director::update(const Moment& m, Mixer& mix) {
     sure_ = m.sky != nullptr, sky_ = sure_ ? *m.sky : map::Sky();
     day_ = sure_ ? smooth(-0.12f, 0.08f, sky_.sun) : daylight(m.minutes, weather_);
     if (screen_ = m.reel; !screen_) reel_.run(m.minutes * 60, double(times_)), screen_ = &reel_;
-    wanted_.clear(), stats = {};
+    wanted_.clear(), stats = {}, work_ = 0;
     if (!m.paused) fear_ *= std::exp(-dt_ / 20), rate_ *= std::exp(-dt_ / 0.5f), guns_ *= std::exp(-dt_ / 0.5f), rattle_ *= std::exp(-dt_ / 0.5f);
     for (Place& p : places_) p.seen = false;
     for (const Ground& g : m.grounds) if (g.now && g.before && g.now->companies.size() == g.before->companies.size()) listen(m, g, mix);
@@ -338,11 +338,12 @@ void Director::battle(const Scene& s, Mixer& mix) {
     const double t0 = s.t0, t1 = s.t1;
     // Faster than real time only some of the shots are played, so that the ear is not buried; the rumble grows instead.
     const float keep = share(double(times_));
+    double late = 0;                                            // how long this beat has been kept waiting
     auto playUntil = [&](double t) {
         for (; p.next < p.plan.size() && p.from + double(p.plan[p.next].at) <= t; ++p.next) {
             const Shot& o = p.plan[p.next];
             const double when = p.from + double(o.at);
-            if (when < t0 - 1 || (o.chance >= keep && !o.kill)) continue;
+            if (when < t0 - 1 - late || (o.chance >= keep && !o.kill)) continue;
             shoot(s, o, due(when, t0), mix);
             if (small(o.arm)) continue;
             p.flying.push_back({when + double(o.flight), o, false, physics::flightOf(o.arm, std::hypot(o.tx - o.x, o.ty - o.y)).end}), over(s, o, when);
@@ -351,7 +352,12 @@ void Director::battle(const Scene& s, Mixer& mix) {
     // The list may come a frame later than the battle; until then the beat before goes on to its end.
     if (p.until != g.now->seconds()) {
         playUntil(p.until);
-        if (!g.shots || g.until == g.now->seconds()) beat(s, mix);
+        // Forty battles begin a new beat in the same picture. Only so many are looked through at once, the others some pictures
+        // later: this much is a millisecond.
+        const size_t work = g.shots ? g.shots->size() / 8 : g.now->companies.size();
+        const bool full = work_ && work_ + work > 400 && p.waited < 0.15f;
+        if (full) p.waited += dt_;
+        else if (!g.shots || g.until == g.now->seconds()) work_ += work, late = double(p.waited * times_), p.waited = 0, beat(s, mix);
     }
     if (!p.planned && p.until == g.now->seconds()) {            // in earshot? Far fire is only counted
         const sim::Ground& w = g.now->ground;

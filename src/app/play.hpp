@@ -88,9 +88,16 @@ public:
                 }
                 if (who == "friends") {                         // the greatest battle that our friends fight without us: DISTANCE
                     bool found = false;
+                    int key = -1;
                     if (g.war) for (auto& f : g.fights) if (!found && !f.ours.empty() && std::none_of(f.ours.begin(), f.ours.end(), [&](int k) { return g.war->units[size_t(k)].nation == g.nation; }))
-                        found = true, at_[0] = g.war->ground->mapX(f.cell), at_[1] = g.war->ground->mapY(f.cell), look(at_[0], at_[1], opt(1), opt(2), opt(3)), printf("friends fight: %s\n", f.name.c_str());
+                        found = true, key = f.key, at_[0] = g.war->ground->mapX(f.cell), at_[1] = g.war->ground->mapY(f.cell), look(at_[0], at_[1], opt(1), opt(2), opt(3)), printf("friends fight: %s\n", f.name.c_str());
                     if (!found) printf("NOWHERE a battle of our friends\n"), good_ = false;
+                    for (int tries = 0; found && tries < 900; ++tries) {               // and to where its companies are, once they are there
+                        run(1 / 60.0);
+                        double x_ = 0, y_ = 0, best = 1e18;
+                        for (auto& t : g.stands) if (t.key == key) for (auto& q : t.now->companies) if (q.side == g.player && !q.gone()) if (const double x1 = t.scene.x + q.x / 10.0, y1 = t.scene.y + q.y / 10.0, d = std::hypot(x1 - at_[0], y1 - at_[1]); d < best) best = d, x_ = x1, y_ = y1;
+                        if (best < 1e18) { printf("a company of theirs %.1f km from the middle of it\n", best / 1000), look(at_[0] = x_, at_[1] = y_, opt(1), opt(2), opt(3)); break; }
+                    }
                     continue;
                 }
                 const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest

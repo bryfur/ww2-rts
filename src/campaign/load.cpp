@@ -10,6 +10,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <set>
 #include <sstream>
 
 namespace campaign {
@@ -260,10 +261,13 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto [q, n] : foothold) if (!g->land[size_t(q)]) g->land[size_t(q)] = uint8_t(Land::Plain), g->landCells.insert(std::lower_bound(g->landCells.begin(), g->landCells.end(), q), q);
     std::vector<int> crowd(g->size());                        // divisions placed on each square so far
     int unplaced = 0;
+    std::set<std::string> known;                                // a division that is there already does not come a second time
+    int twice = 0;
     auto divisions = [&](const Table& u, std::vector<Unit>& into, bool now) { for (auto& r : u.rows) {
         std::string lv = plain(u.text(r, "level"));
         if (levelOf(r) || (lv != "division" && lv != "brigade" && lv != "regiment" && !(lv == "battalion" && alone(u, r)))) continue;
         if (auto p = rowAt.find(u.text(r, "parent")); p != rowAt.end() && plain(u.text(*p->second, "level")) == "division") continue;      // counted in its division
+        if (!u.text(r, "id").empty() && !known.insert(u.text(r, "id")).second) { ++twice; continue; }
         Unit v;
         v.id = u.text(r, "id"), v.name = u.text(r, "name"), v.nation = nation(u.text(r, "nation")), v.hq = int16_t(above(u.text(r, "parent")));
         if (!v.nation) { notes.push_back(v.name + ": no country " + u.text(r, "nation")); continue; }
@@ -319,6 +323,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))
             if (int q = place(ships.number(r, "lon", 0), ships.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)]) c.passages.push_back({int(i), hourOf(ships.text(r, "date"), -1), q});
     if (c.units.empty()) { error = "no divisions in " + oob("units", "units.tsv"); return false; }
+    if (twice) notes.push_back(std::to_string(twice) + " divisions stand in two files of this start and were taken once");
     if (unplaced) notes.push_back(std::to_string(unplaced) + " divisions have no position and were left out");
 
     // Troops of corps and armies.

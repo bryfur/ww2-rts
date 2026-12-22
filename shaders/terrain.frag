@@ -256,15 +256,21 @@ void main() {
             if (l < 2) {
                 float e = 1.0 / float(textureSize(digs, 0).x);
                 #define H(o) textureLod(sampler2DArray(digs, REPEAT), vec3(uv + (o) * e, l), 0.0).r
-                vec2 rise = vec2(H(vec2(1, 0)) - H(vec2(-1, 0)), H(vec2(0, 1)) - H(vec2(0, -1))) * 15.99976 / (2.0 * e * frame.earth[l].w);
-                g += rise * share;
-                deep_ = (H(vec2(0)) * 15.99976 - 8.0) * share;
+                vec4 h = vec4(H(vec2(1, 0)), H(vec2(-1, 0)), H(vec2(0, 1)), H(vec2(0, -1)));
+                g += (h.xz - h.yw) * 15.99976 / (2.0 * e * frame.earth[l].w) * share;
+                deep_ = (dot(h, vec4(0.25)) * 15.99976 - 8.0) * share;
             }
             bare_ = soil.r;
             vec3 below = style == RUSSIAN ? mix(vec3(0.23, 0.18, 0.14), vec3(0.31, 0.25, 0.19), n3) : style == SOUTH ? mix(vec3(0.50, 0.36, 0.24), vec3(0.58, 0.45, 0.32), n3) : mix(vec3(0.33, 0.26, 0.18), vec3(0.45, 0.36, 0.26), n3);
-            float clods = noise(w, f, 1, 51u, foot);
+            float clods = 0.5;
+            if (foot < 0.4) {                                       // four knots of the noise in one reading, and their slope with it
+                vec2 at = vec2(w & 255) + f;
+                vec4 k = textureGather(sampler2D(noises, REPEAT), at / 256.0 + vec2(0.37, 0.11), 0);
+                float fine = 1.0 - smoothstep(0.1, 0.4, foot);
+                clods = mix(0.5, dot(k, vec4(0.25)), fine);
+                crumbs = vec2(k.x + k.w - k.y - k.z, k.z + k.w - k.x - k.y) * 1.1 * min(1.0, bare_ * 2.0) * fine;
+            }
             below *= 0.80 + 0.4 * clods;
-            crumbs = vec2(clods - noise(w, f + vec2(0.18, 0), 1, 51u, foot), clods - noise(w, f + vec2(0, 0.18), 1, 51u, foot)) * 1.6 * min(1.0, bare_ * 2.0) * (1.0 - smoothstep(0.1, 0.4, foot));
             ground = mix(ground, srgb(below), smoothstep(0.10, 0.60, bare_ + (0.8 * (clods - 0.5) + 0.3 * (n3 - 0.5)) * step(0.02, bare_)) * (1.0 - 0.6 * step(0.5, a.x)));
             ground *= 1.0 - 0.75 * soil.g;
             furrow *= 1.0 - bare_;

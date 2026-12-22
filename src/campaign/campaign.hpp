@@ -367,6 +367,14 @@ struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; st
 // Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
 struct Deployment { int32_t hour = -1; uint8_t nation = 0; uint64_t against = 0; std::vector<int32_t> hqs, place; };       // hour of the attack, -1: none; each army, and the square at the border it goes to
 struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
+// A division that does not stand on the first day of a start in peace (growth.cpp). wave < 0: it is raised for good when `needs` hold; else it comes with that wave of the call-up.
+struct Growth {
+    Unit unit;
+    std::string from;                                           // id of the one that gives it its cadre
+    states::Facts needs;
+    int16_t after = 0, takes = 0;                               // days: from the last of them until the order, in history; from the order until it stands
+    int16_t wave = -1, days = 0, arms = 100;                    // days from the call-up until it can march; per cent of its weapons then
+};
 struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
 struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
 
@@ -389,6 +397,8 @@ public:
     std::vector<Change> changes;                                // what became of formations, in order of date
     std::vector<uint8_t> changed, joined;                       // [changes], [later]: 0 to come, 1 done, 2 not any more
     std::map<std::string, int32_t> left;                        // strength of units at the end of their life, thousandths, for those raised from them
+    std::vector<Growth> growth;                                 // nor this
+    std::vector<int32_t> grown;                                 // [growth]: -1 to come, then the day it stands; -2 it is there
     std::vector<Unit> later;                                    // divisions raised after the start; they join `units` when ready
     std::vector<TroopType> troopTypes;                          // nor these
     std::vector<Troop> troops;                                  // of corps and armies, lent to divisions
@@ -484,6 +494,11 @@ public:
     // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
     void callUp(uint8_t nation, int upTo);
     void standDown(uint8_t nation);                             // everybody home again in two weeks, with the men he has in peace
+    void grow();                                                // once a day: what the others raise
+    bool join(Growth& g, bool called);
+    void muster(uint8_t nation, int upTo);
+    void disperse(Unit& u);
+    int64_t listed(uint8_t nation, int days) const;             // men of divisions that are only lists of names, and could stand so soon after an order
     int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
     void assignWaves(uint8_t nation, bool mobilised);           // for whoever makes a start: the best trained divisions are in the first waves

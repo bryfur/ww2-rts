@@ -1,19 +1,25 @@
 // A start before the war on the real map, run without a window: what the files say that the program cannot use, how the army and the economy go on
 // month by month, who goes to war, how long a day takes, and whether a saved peace goes on the same. Germany's staff decides; nobody plays.
-//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units]
+//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies]
+// --papers shows what the own government lays on the player's desk; --answer gives the same answer to all of it (1 the first), otherwise nobody
+// answers; --told: he is told and not asked. --armies: every quarter who has how many
+// divisions, and what he could have thirty days after an order.
 #include "campaign.hpp"
+#include "chancellery.hpp"
 #include "map/world.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <set>
 using namespace campaign;
 
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01";
     int until = calendar::dayOf(1936, 7, 1), notes = 12;
     uint64_t seed = 1;
-    bool events = false, list = false;
+    bool events = false, list = false, papers = false, armies = false;
+    int reply = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto value = [&] { return std::string(i + 1 < argc ? argv[++i] : ""); };
@@ -23,7 +29,11 @@ int main(int argc, char** argv) {
         else if (a == "--notes") notes = std::atoi(value().c_str());
         else if (a == "--events") events = true;
         else if (a == "--units") list = true;
-        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units]\n"), 2;
+        else if (a == "--papers") papers = true;
+        else if (a == "--armies") armies = true;
+        else if (a == "--answer") reply = std::atoi(value().c_str());
+        else if (a == "--told") Campaign::playerDecides = false;
+        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies]\n"), 2;
     }
     map::World world;
     std::string error;
@@ -50,26 +60,53 @@ int main(int argc, char** argv) {
         static const char* const name[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on a train", "destroyed", "captured", "interned", "disbanded"};
         for (auto& [s, n] : state) printf(" %s %d", name[s], n);
         printf("; at war %d countries; %s\n", wars, x.home ? e.peace() ? "peace" : "MOBILISED" : "");
+        if (!armies || calendar::dateOf(x.hour / 24).month % 3 != 1) return;
+        std::map<int, std::pair<int, int>> most;                // on the map now, and thirty days after an order as the governments reckon it
+        for (auto& u : x.units) if (!u.gone_()) ++most[u.nation].first;
+        const auto v = x.view();
+        for (size_t p = 0; p < x.cabinets.nation.size(); ++p) if (x.cabinets.nation[p]) most[x.cabinets.nation[p]].second = v.side[p].day30;
+        printf("   ");
+        for (auto& [n, k] : most) if (k.second >= 50) printf(" %s %d/%d", x.nations[size_t(n)].name.c_str(), k.first, k.second / 10);
+        printf("\n");
     };
     one(c);
     if (list) for (auto& u : c.units) if (u.nation == c.player) printf("  %-10s %-45s %6d/%d men %3d tanks, formation %d, %s\n", u.id.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.formation, c.types[size_t(u.type)].id.c_str());
+    std::set<std::string> seen;
+    double longest = 0;
+    auto desk = [&](Campaign& x, bool aloud) {
+        if (x.hour % 24 != 7 || (!papers && !reply)) return;
+        const auto t = std::chrono::steady_clock::now();
+        const auto lie = memos(x);
+        longest = std::max(longest, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count());
+        for (auto& m : lie) {
+            if (aloud && papers && seen.insert(m.id).second) {
+                printf("  ---- %s, until %s: %s\n", m.id.c_str(), dateOf(m.due / 24).c_str(), m.title.c_str());
+                std::string text = "\n" + m.text;
+                for (size_t k = 0; (k = text.find('\n', k)) != std::string::npos; k += 8) text.replace(k, 1, "\n       ");
+                printf("%s\n", text.c_str() + 1);
+                for (size_t k = 0; k < m.answers.size(); ++k) printf("       %c %s: %s\n", int(k) == m.standing ? '*' : ' ', m.answers[k].word.c_str(), m.answers[k].price.c_str());
+            }
+            if (reply && !m.answers.empty()) sign(x, m.id, std::min(reply, int(m.answers.size())) - 1);
+        }
+    };
     size_t told = 0;
     Campaign half;
     const int mid = (c.start / 24 + until) / 2;
     auto begun = std::chrono::steady_clock::now();
     int days = 0;
     while (c.hour < until * 24) {
-        c.step();
+        c.step(), desk(c, true);
         if (c.hour == mid * 24) { if (!half.ground) half = c; }
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; events || e.weight >= 3 || e.what == Event::War) printf("  %s %02d:00  %s: %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
         if (c.hour % 24 == 0) if (++days; calendar::dateOf(c.hour / 24).day == 1) one(c);
     }
     const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count();
     printf("%d days in %.1f s: %.0f ms a day\n", days, took, took * 1000 / std::max(1, days));
+    if (papers) printf("%zu papers; the longest took %.1f ms to write\n", seen.size(), longest);
     // The same from the middle on, out of a file.
     Campaign again = half;
     const bool read = again.load(half.save());
-    while (read && again.hour < until * 24) again.step();
+    while (read && again.hour < until * 24) again.step(), desk(again, false);
     const bool same = read && again.hash() == c.hash();
     printf("%s\n", same ? "ok    saved in the middle it goes on the same" : read ? "FAIL  saved in the middle it goes another way" : "FAIL  a saved peace is not read");
     return !same;

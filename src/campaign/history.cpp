@@ -129,7 +129,7 @@ void Campaign::history() {
         }
         happen(i);
     }
-    if (cabinets && hour % 24 == 6) govern();
+    if (cabinets && hour % 24 == 6) grow(), govern();
     pact();
 }
 

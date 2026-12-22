@@ -134,11 +134,12 @@ void Campaign::callUp(uint8_t nation, int upTo) {
         // One after another between the first day and the last: trains and weapons do not reach all of them at once.
         for (size_t j = 0; j < who.size(); ++j) units[size_t(who[j])].ready = hour + 12 * (mine[size_t(k)]->first + (mine[size_t(k)]->last - mine[size_t(k)]->first) * int(j) / std::max(1, int(who.size()) - 1));
     }
+    muster(nation, std::min(upTo, int(mine.size()) - 1));
 }
 
 void Campaign::standDown(uint8_t nation) {
     for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.wave >= 0 && u.state != State::Away) {
-        if (u.state == State::Mobilising) { u.ready = kNever, u.home = true, u.men = std::min(u.men, u.peace); continue; }
+        if (u.state == State::Mobilising) { if (!u.peace) disperse(u); else u.ready = kNever, u.home = true, u.men = std::min(u.men, u.peace); continue; }
         // It marches back to its garrison town; on the way its reservists go home.
         u.dismissed = hour + 24 * 14;
         if (u.inField() && u.camp >= 0 && u.cell != u.camp && !entrain(int(&u - units.data()), u.camp)) u.mission = Mission::Withdraw, u.target = u.camp, u.assault = -1, u.path.clear(), u.nextTarget = -1;
@@ -153,6 +154,7 @@ void Campaign::barracks() {
             if (u.target != u.camp) u.mission = Mission::Withdraw, u.target = u.camp, u.path.clear();
             continue;
         }
+        if (!u.peace) { disperse(u); continue; }
         u.dismissed = 0, u.ready = kNever, u.state = State::Mobilising, u.home = true, u.men = std::min(u.men, u.peace), u.dug = 0, u.mission = Mission::Stand, u.path.clear();
     }
 }

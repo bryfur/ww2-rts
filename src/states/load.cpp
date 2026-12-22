@@ -144,6 +144,19 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (r.about.empty() != (r.what == Row::Mark || r.what == Row::Choose)) return fail(i, "about whom or what?");
         d.acts.push_back(r);
     }
+    // What governments resolve about their own armies, and what the raising of divisions waits for. Only before the war: later it has all happened, or never will.
+    // How much each wants it is not known: 35 points, so that by itself it comes about once in three years, and within some months when the world and the season are as they were. Ours. Germany's are the player's.
+    Table armies;
+    const size_t own = d.acts.size();
+    if (start < "1939") {
+        if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
+        for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
+            Row r;
+            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35;
+            if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
+            d.acts.push_back(r);
+        }
+    }
     for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
         Offer o;
         o.id = offers.at(i, "id"), o.text = offers.at(i, "text"), o.points = offers.number(i, "points"), o.row = d.row(offers.at(i, "act"));
@@ -151,6 +164,11 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         d.offers.push_back(o);
     }
     for (size_t i = 0; i < t.rows.size(); ++i) if (!facts(i, t.at(i, "needs"), d.acts[i].needs) || !facts(i, t.at(i, "like"), d.acts[i].like)) return false;
+    for (size_t i = 0, k = own; i < armies.rows.size(); ++i) if (d.power(armies.at(i, "power")) >= 0) {
+        std::string why;
+        if (!parse(d, armies.at(i, "needs"), d.acts[k].needs, why) || !parse(d, armies.at(i, "like"), d.acts[k].like, why)) { error = armies.where(i) + why; return false; }
+        ++k;
+    }
     for (size_t i = 0; i < offers.rows.size(); ++i) if (!offers.at(i, "if").empty()) {
         Facts f;
         std::string why;

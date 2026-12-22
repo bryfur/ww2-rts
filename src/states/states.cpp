@@ -614,6 +614,7 @@ std::vector<States::Choice> States::choices() const {
 void States::order(int q, Choice::Kind kind, bool force) {
     for (auto& x : choices()) if (x.question == q && x.kind == kind) crises_[size_t(q)].order = uint8_t(1 + 2 * kind + !force);
 }
+int32_t States::daySet(int q, int32_t from) const { return campaigning(from, data->questions[size_t(q)].days); }
 bool States::claim(int q) {
     if (player < 0 || data->questions[size_t(q)].claimant != player) return false;
     for (auto& a : data->acts) if (a.what == Row::Claim && a.about[0] == q && !holds(a.needs, last_)) return false;

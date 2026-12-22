@@ -29,7 +29,7 @@ states::View Campaign::view() const {
         states::Side& s = v.side[p];
         if (!n) { s.beaten = true; continue; }                  // no such country on this map today
         const Nation& a = nations[n];
-        s.day30 = int32_t(soon[n] * 10 / kDivision);
+        s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::Bits(1) << q;
         s.beaten = a.fallen;
         // What is gone of all who were ever under arms.

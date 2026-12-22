@@ -394,7 +394,7 @@ bool Campaign::recruit(int formation, int quality) {
     nations[u.nation].start += u.start;
     // The brigades it is made of are no more: the cavalry of 1936 becomes the light divisions.
     if (known) for (auto& id : known->made) for (size_t i = 0; i < units.size(); ++i) if (Unit& o = units[i]; o.id == id && !o.gone_() && o.nation == u.nation && o.formation < 0) {
-        say(Event::Done, o.nation, o.cell, 1, o.name + " becomes part of the " + u.name, true).unit = int(i);
+        say(Event::Done, o.nation, o.cell, 1, "The " + u.name + " is formed out of: " + o.name, true).unit = int(i);
         nations[o.nation].start -= o.start, o.men = 0, o.tanks = o.broken = o.guns = 0, o.endCell = o.cell, o.endHour = hour;
         put(int(i), -1);
         o.state = State::Disbanded, o.next = o.assault = -1, o.path.clear(), o.train = Rail::None;

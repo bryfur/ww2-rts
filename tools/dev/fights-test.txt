@@ -1,0 +1,31 @@
+# Many battles inside the war, for ww2 --play and tools/dev/drive. Every fight is one, whether anybody looks or not. Needs the war by companies (branch campaign).
+wait 2
+key Home
+wait 4
+# Mokra becomes one of them when the war is declared, and ends when nobody has anything left to do there.
+key 4
+key space
+until 5:10
+expect battle Mokra joined
+until 32:05
+key space
+expect over: .*company-hours
+clear
+# Another fight, led in person down to its companies and given back; it goes on without the player.
+click @fights
+wait 0.3
+shot war9
+click @battle:1
+wait 5
+click @takeover
+expect command taken
+wait 1
+shot war10
+key 3
+key space
+wait 5
+key space
+click @handover
+expect command given back
+wait 1
+shot war11

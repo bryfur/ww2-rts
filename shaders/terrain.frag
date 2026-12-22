@@ -257,7 +257,7 @@ void main() {
             }
         }
         vec3 r = reflect(view, wn);
-        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(-view, wn), 0.0), 5.0);
+        float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
         vec3 deep = sea ? srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)) : srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1));      // rivers carry silt
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
@@ -298,7 +298,7 @@ void main() {
             if (foot < 0.6) {
                 float fine = 1.0 - smoothstep(0.2, 0.6, foot);
                 if (surface == DIRT || surface == MACADAM) {        // wheel tracks, and grass between them
-                    float rut = exp(-pow((out_ - 0.75) / 0.28, 2.0));
+                    float rut = exp(-square((out_ - 0.75) / 0.28));
                     c *= 1.0 - (0.28 + 0.3 * mud) * rut * fine;
                     if (surface == DIRT && mud > 0.2) c = mix(c, skyColour(reflect(normalize(vPos), vec3(0, 0, 1))) * 0.5, rut * fine * smoothstep(0.62 - 0.3 * mud, 0.70 - 0.3 * mud, n3) * 0.7);        // water stands in the ruts
                     if (kind == TRACK) c = mix(c, ground, fine * (1.0 - smoothstep(0.2, 0.45, out_)) * 0.75);
@@ -306,7 +306,7 @@ void main() {
                 if (surface == SETTS) c *= 1.0 - 0.18 * fine * step(0.5, noise(w, f, 1, 31u, foot));
                 if (kind == HIGHWAY) c = mix(c, ground, fine * (1.0 - smoothstep(1.9, 2.3, out_)));      // the green strip
             }
-            c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-pow((out_ - 0.75) / 0.35, 2.0))));      // trodden snow, with tracks
+            c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-square((out_ - 0.75) / 0.35))));      // trodden snow, with tracks
             vec3 chart = srgb(kind <= MAIN ? vec3(0.86, 0.80, 0.64) : kind == SECONDARY ? vec3(0.78, 0.73, 0.60) : vec3(0.66, 0.61, 0.49));
             c = mix(c * light, chart * (0.55 + 0.45 * light), smoothstep(1.5, 9.0, foot));
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.

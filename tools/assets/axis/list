@@ -53,3 +53,24 @@ vehicle.py Pz4.1
 vehicle.py Pz4.2
 vehicle.py Tks.1
 vehicle.py Tp7.1
+# Burnt out
+wreck.py Pz1
+wreck.py Pz2
+wreck.py Pz3
+wreck.py Pz4
+wreck.py Pz35
+wreck.py Pz38
+wreck.py PzCommand
+wreck.py Car222
+wreck.py Car231
+wreck.py HalfTrack
+wreck.py GermanTruck
+wreck.py GermanTruck.1
+wreck.py GermanTruck.2
+wreck.py Tks
+wreck.py Tk3
+wreck.py Tp7
+wreck.py VickersTwin
+wreck.py Vickers47
+wreck.py Wz34
+wreck.py PolishTruck

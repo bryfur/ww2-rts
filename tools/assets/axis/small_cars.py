@@ -35,7 +35,7 @@ def folded_top(p, x, z, hw, l=.45, mat='canvas'):
 
 
 def car(v, k):
-    h = v.part('hull'); L = v.level; fx, rx, y, r = k['fx'], k['rx'], k['y'], k['r']
+    v.stretch = k.get('stretch'); h = v.part('hull'); L = v.level; fx, rx, y, r = k['fx'], k['rx'], k['y'], k['r']
     wheels(v, [(fx, y, 0), (rx, y, 0)], r, k.get('w', .15), sides=16, holes=k.get('holes', 5), rim=.64)
     for q in (1, -1): h.box(fx + .2, k['nose'] - .05, q * .30 - .02, q * .30 + .02, r + .02, r + .08, 'dark', 1)
     h.box(rx - .3, fx + .35, -.36, .36, k['z0'] - .08, k['z0'] + .02, 'dark', 1); h.tube([(fx, -y, r), (fx, y, r)], .035, 4, 'dark', 0, caps=False); h.tube([(rx, -y, r), (rx, y, r)], .04, 4, 'dark', 0, caps=False)
@@ -59,7 +59,7 @@ def car(v, k):
         tub(h, k['tub'], floor=k['z0'] + .04)
         windscreen(h, xc - .04, zc - .02, k.get('screenw', hw - .10), k['screen'], .12)
         if L < 2:
-            steering(h, (xc - .42, .32, zc + .04), .19, 42)
+            sx, sy, _ = k['seats'][0]; steering(h, (sx + .42, sy, k['z0'] + .73), .19, 42)
             for x, yy, w in k['seats']: seat(h, x, yy, k['z0'] + .40, w, .46, .44, k.get('seat', 'canvas'))
         folded_top(h, *k['top'])
         if L == 0:
@@ -78,18 +78,18 @@ def car(v, k):
     for i, (x, yy, w) in enumerate(k.get('seats', [(.3, .35, 0), (.3, -.35, 0), (-.6, .35, 0), (-.6, -.35, 0)])): v.place('seat_driver' if i == 0 else f'seat_{i}', (x, yy, k['z0'] + .40))
 
 
-# Mercedes-Benz 170 VK, Kfz. 1/2: 4.0 by 1.60 m, wheelbase 2.845 m, tyres 5.25-17 or 6.00-18. Figures of the 170 V (Wikipedia); body after photographs: canvas instead of doors.
+# Mercedes-Benz 170 VK, Kfz. 1/2: about 4.05 by 1.58 m, a guess: the saloon 170 V has 4.27 by 1.57, wheelbase 2.845 m (Wikipedia); body after photographs: canvas instead of doors.
 K170 = dict(fx=1.36, rx=-1.485, y=.66, r=.36, z0=.42, hw=.74, bonnet=[(.62, .60, .40, .60, .98, 1.14), (1.2, 1.18, .30, .60, .96, 1.10), (1.74, 1.66, .23, .52, .92, 1.06)], grille=(1.745, 1.675, .19, .18, .56, .98), bar='paint',
     wing=[(.92, .60), (.70, .40)], lamp=(1.62, .42, .86), nose=1.98, tub=[(-1.92, .52, .52, .96), (-1.72, .66, .46, 1.02), (.30, .74, .42, 1.02), (.60, .62, .44, 1.06), (.64, .46, .46, 1.08)], screen=.44, screenw=.62,
     seats=[(.08, .34, .46), (.08, -.34, .46), (-.88, .33, .50), (-.88, -.33, .50)], top=(-1.42, 1.06, .62, .50), doors=[(-.36, .34), (-1.22, -.52)], cut=True, spare=[(-2.0, 0, .84, '-x')], louvres=16)
-# Medium car (Horch 901 / Wanderer 901), Kfz. 15: 4.70 by 1.86 by 2.07 m, wheelbase 3.10 m, spare wheels at the sides that roll over humps. Measured on a side view (truck-encyclopedia.com) and photographs.
-K15 = dict(fx=1.68, rx=-1.40, y=.76, r=.43, w=.19, z0=.52, hw=.86, bonnet=[(.72, .70, .48, .72, 1.24, 1.42), (1.4, 1.38, .36, .72, 1.18, 1.36), (2.10, 1.98, .26, .60, 1.10, 1.30)], grille=(2.105, 1.99, .22, .20, .66, 1.18), bar='paint',
+# Medium car (Horch 901 / Wanderer 901), Kfz. 15: 4.75 by 1.93 by 2.00 m (truck-encyclopedia.com), wheelbase 3.10 m, spare wheels at the sides that roll over humps. Measured on a side view (truck-encyclopedia.com) and photographs.
+K15 = dict(stretch=(1.055, 1.037, 1.03), fx=1.68, rx=-1.40, y=.76, r=.43, w=.19, z0=.52, hw=.86, bonnet=[(.72, .70, .48, .72, 1.24, 1.42), (1.4, 1.38, .36, .72, 1.18, 1.36), (2.10, 1.98, .26, .60, 1.10, 1.30)], grille=(2.105, 1.99, .22, .20, .66, 1.18), bar='paint',
     wing=[(1.14, .72), (.90, .50)], lamp=(1.98, .47, 1.12), nose=2.33, tub=[(-2.14, .62, .62, 1.30), (-1.9, .80, .56, 1.31), (.40, .86, .50, 1.31), (.70, .74, .52, 1.36), (.74, .54, .54, 1.38)], screen=.54, screenw=.72,
-    seats=[(.12, .40, .50), (.12, -.40, .50), (-.95, .42, .54), (-.95, -.42, .54)], top=(-1.55, 1.36, .74, .62), doors=[(.02, .62), (-1.05, -.42)], spare=[(-.12, .86, .80, 'y'), (-.12, -.86, .80, '-y')], louvres=16, holes=0, seat='leather')
+    seats=[(.12, .40, .50), (.12, -.40, .50), (-.95, .42, .54), (-.95, -.42, .54)], top=(-1.55, 1.325, .74, .62), doors=[(.02, .62), (-1.05, -.42)], spare=[(-.12, .86, .80, 'y'), (-.12, -.86, .80, '-y')], louvres=16, holes=0, seat='leather')
 # A staff saloon of the size of a Mercedes 230/320 or Opel Admiral: about 4.7 by 1.75 by 1.6 m. A free composition, no single type.
 KSTAFF = dict(fx=1.55, rx=-1.40, y=.72, r=.36, w=.16, z0=.40, hw=.80, bonnet=[(.80, .76, .46, .58, 1.02, 1.18), (1.4, 1.36, .33, .58, .98, 1.13), (2.0, 1.90, .24, .50, .92, 1.08)], grille=(2.005, 1.91, .20, .19, .54, 1.0), shell='chrome', lampcol='chrome',
     wing=[(1.12, .66), (.86, .42)], lamp=(1.86, .43, .90), nose=2.30, closed=[(-2.06, .84, .74, .40), (-1.96, .84, .78, 1.06), (-1.42, .52, .66, 1.44), (-1.24, .38, .58, 1.54), (-.95, .12, .40, 1.58)], spare=[(-2.10, 0, .80, '-x')], louvres=16)
-# Polski Fiat 508 III W 'Lazik': about 3.45 by 1.40 m, wheelbase 2.30 m (Wikipedia, Polski Fiat 508); body after photographs: a plain open box with canvas.
+# Polski Fiat 508 III W 'Lazik': about 3.45 by 1.40 m, a guess: the 508 saloon has 3.14 by 1.40 by 1.53 (Wikipedia); body after photographs: a plain open box with canvas.
 K508 = dict(fx=1.16, rx=-1.14, y=.60, r=.335, w=.13, z0=.42, hw=.66, bonnet=[(.50, .48, .38, .58, .94, 1.08), (1.0, .98, .28, .58, .92, 1.05), (1.50, 1.45, .21, .50, .90, 1.02)], grille=(1.505, 1.46, .18, .17, .54, .95), bar='paint',
     wing=[(.80, .56), (.62, .40)], lamp=(1.42, .38, .82), nose=1.74, tub=[(-1.62, .60, .50, 1.02), (-1.5, .64, .46, 1.03), (.20, .66, .42, 1.03), (.50, .56, .44, 1.02), (.54, .42, .46, 1.02)], screen=.42, screenw=.56,
     seats=[(.02, .30, .42), (.02, -.30, .42), (-.86, .29, .46), (-.86, -.29, .46)], top=(-1.22, 1.06, .58, .46), doors=[(-.42, .22), (-1.24, -.58)], cut=True, spare=[(-1.70, 0, .82, '-x')], louvres=12)
@@ -118,8 +118,8 @@ def spoked_wheel(v, name, at, r, w, spokes=10, rim_mat='paint', hub=.07):
 
 def motorcycle(v, sidecar=True, polish=False):
     """BMW R 12: 2.10 m long, 0.94 high, wheelbase 1.38 m, wheels 3.50-19 (0.66 m); pressed steel frame, flat twin of 745 cc (Wikipedia, BMW R 12).
-    Sokol 1000 (CWS M 111): a V twin of 995 cc in a tubular frame, wheels 4.00-19, 2.25 by 0.80 m (Wikipedia). Seats at x 0 and -0.62, sidecar at y -0.72: where the game puts the men."""
-    h = v.part('hull'); L = v.level; f, r = .69, .33; w = .10
+    Sokol 1000 (CWS M 111): a V twin of 995 cc in a tubular frame, 2.27 by 0.80 by 1.135 m, wheelbase 1.464 m (Wikipedia), wheels 4.00-19. Seats at x 0 and -0.62, sidecar at y -0.72: where the game puts the men."""
+    h = v.part('hull'); L = v.level; f, r = (.73, .345) if polish else (.69, .33); w = .10
     if sidecar: v.props['aside'] = 1                             # its middle is the machine's, not the whole's
     spoked_wheel(v, 'wheel_l1', (f, 0, r), r, w); v.copy('wheel_l2', 'wheel_l1', (-f, 0, r))
     if L >= 2:

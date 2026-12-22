@@ -9,4 +9,4 @@ def find(name):
     m = next((m for m, k in where().items() if name in k.split()), None)
     if not m: raise SystemExit(f'no vehicle {name}')
     return importlib.import_module(m).KINDS[name]
-def asked(): return [a for a in sys.argv[sys.argv.index('--') + 1:] if a[0] != '-' and a not in ('look', 'check') and '=' not in a]
+def asked(): return [a for a in sys.argv[sys.argv.index('--') + 1:] if a[0] != '-' and a not in ('look', 'check', 'open') and '=' not in a]

@@ -17,7 +17,7 @@ def guard(p, path, y0, y1, lod=2, keep=None, t=.016):
         for x, z in pts[1:-1]: p.box(x - .01, x + .01, y0, y1 + .004, z - .004, z + .008, lod=-1)
 
 
-# Sd.Kfz. 222: 4.80 by 1.95 by 2.00 m, Sd.Kfz. 221: 4.80 (4.56) by 1.95 by 1.70 m, wheelbase 2.80 m, tyres 210-18 (0.88 m)  (Spielberger; Wikipedia, Leichter Panzerspaehwagen).
+# Sd.Kfz. 222: 4.80 by 1.95 by 2.00 m, Sd.Kfz. 221: 4.80 (4.56) by 1.95 by 1.70 m, wheelbase 2.80 m, tyres 210-18 (0.88 m)  (Wikipedia, Leichter Panzerspaehwagen: 4.80 by 1.95 by 1.70 for the family; the 222's height, wheelbase and tyres from memory).
 # Outline of the plates: measured on a side view (tank-afv.com) scaled to 4.80 m; widths of roof and belly: guessed from photographs.
 def light(v, kind):
     h = v.part('hull'); L = v.level; ax = [(1.66, .80, 0), (-1.16, .80, 0)]
@@ -66,7 +66,13 @@ def light(v, kind):
     with t.at(frame((0, 0, Z + hh + .001), (0, 0, 1), (0, 1, 0))):
         pts = [(x, y) for x, y in ring_]
         if big:
-            net(t, [(x, y) for x, y in pts]); t.box(TX - r1, TX + r1, -.015, .015, .0, .02, lod=0, skip='z-')
+            if L: net(t, pts)
+            else:                                                # two leaves of wire mesh that fall open to the sides
+                for i, s in enumerate((1, -1)):
+                    half = sorted([q for q in pts if q[1] * s > -.001] + [(TX + r1 * .985, 0), (TX - r1 * .985, 0)], key=lambda q: math.atan2(q[1] - s * .1, q[0] - TX)); zz = Z + hh + .012
+                    d = v.part(f'hatch_{i + 1}', (TX, s * r1 * .95, zz), 'turret', stow=[0.0, 0.0, 0.0, -105.0 * s, 0.0, 0.0])
+                    with d.at(T(0, 0, zz)): net(d, half); d.poly([(x, y, -.004) for x, y in half[::-1]], 'dark', 0)
+                t.poly([(x, y, -.004) for x, y in pts], 'dark', 0)
         else: t.poly([(x, y, 0) for x, y in pts], 'dark', 3)
     if L < 2:
         for s in t.mirror():
@@ -130,18 +136,19 @@ def heavy_turret(v, TX, Z, plan, gz_):
     if L < 2:
         g.box(x - .02, x + .05, -.42, .34, Z + .05, Z + .28, lod=1, skip='x-'); g.tube([(x + .04, -.09, gz), (x + .32, -.09, gz)], .046, v.seg(7), 'steel', 1, r2=.036); g.tube([(x + .04, -.30, gz), (x + .42, -.30, gz)], .020, 5 if L == 0 else 3, 'steel', 1); g.tube([(x + .42, -.30, gz), (x + .52, -.30, gz)], .012, 4, 'steel', 0)
     b.lathe([(.25, .028), (.86, .022), (.87, .032), (.98, .034), (.98, 0)] if L == 0 else [(.05, .034), (.98, .028)], v.seg(6), (x, -.09, gz), 'x', 'steel', 3)
-    v.place('muzzle', (x + 1.0, -.09, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (x + .54, -.30, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', (TX - .28, 0, Z + .55), (1, 0, 0), 'turret')
+    v.place('muzzle', (x + 1.0, -.09, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (x + .54, -.30, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', (TX - .21, 0, Z + plan[1][2] + .01), (1, 0, 0), 'turret')
     if L > 1: return
     (a, ya, za, ra), (c, yc, zc, rc), (d, yd, zd, rd), (e, ye, ze, re) = plan
     for s in t.mirror():
         with on(t, (TX + c, yc, Z), (TX + d, yd, Z), (TX + c, rc, Z + zc), (.45, .55)): t.lathe([(0, .11), (.02, .105), (.02, 0)], v.seg(10), lod=0); visor(t, .14, .07, .035)
         with on(t, (TX + a, ya, Z), (TX + c, yc, Z), (TX + a, ra, Z + za), (.62, .6)): t.lathe([(0, .035), (.02, .03), (.02, 0)], 8, lod=-1)
     with on(t, (TX + e, ye, Z), (TX + e, -ye, Z), (TX + e + .34, re, Z + ze), (.5, .5)): hatch(t, .58, .40, .016, .04, 'left', handle=False); t.line([(0, -.2), (0, .2)], z=.018, closed=False); [(t.box(k * .15 - .06, k * .15 + .06, -.02, .02, .016, .03, lod=-1)) for k in (1, -1)]
-    with t.at(frame((TX - .21, 0, Z + zc), (0, 0, 1), up)): t.slab(.66, .50, .018, .03, lod=1); t.line([(-.33, 0), (.33, 0)], z=.020, closed=False); t.rect(.68, .52)
+    with t.at(frame((TX - .21, 0, Z + zc), (0, 0, 1), up)): t.rect(.70, .54)
+    for s, hg in ((1, 'front'), (-1, 'back')): box_lid(t, TX - .21 + s * .128, 0, .66, .25, Z + zc, hg)
     with t.at(plate((TX + a, -ra, Z + za), (TX + a, ra, Z + za), (TX + c, -rc, Z + zc), (.5, .5))): t.row((-.48, -.22), (.48, -.22), 9, r=.008)
 
 
-# Sd.Kfz. 231 (8-Rad): 5.85 by 2.20 by 2.35 m, eight wheels of 0.86 m (Wikipedia, Schwerer Panzerspaehwagen). Outline measured on a side view scaled to 5.85 m; widths guessed.
+# Sd.Kfz. 231 (8-Rad): 5.85 by 2.20 by 2.35 m (Wikipedia: 5.9 by 2.2; height without the frame aerial and the wheels, 0.86 m, from memory). Outline measured on a side view scaled to 5.85 m; widths guessed.
 def eight(v):
     h = v.part('hull'); L = v.level; ax = [(2.06, .87, 0), (.713, .87, 0), (-.684, .87, 0), (-2.04, .87, 0)]
     wheels(v, ax, .43, .22, holes=6, rim=.60)

@@ -78,8 +78,8 @@ def covers(tri, lo, size):
 
 def wider(g):
     o = g.copy()
-    o[:, 1:] |= g[:, :-1]; o[:, :-1] |= g[:, 1:]; q = o.copy()
-    o[:, :, 1:] |= q[:, :, :-1]; o[:, :, :-1] |= q[:, :, 1:]
+    o[:, 1:] |= g[:, :-1]; o[:, :-1] |= g[:, 1:]                # a cross, no corners: as in common/finish.py
+    o[:, :, 1:] |= g[:, :, :-1]; o[:, :, :-1] |= g[:, :, 1:]
     return o
 
 

@@ -6,7 +6,7 @@ from cars import *
 up = (1, 0, 0)
 
 # Sd.Kfz. 10: 4.75 by 1.93 by 1.62 m (hood down 2.00 with it), tracks 240 mm. Sd.Kfz. 11: 5.55 by 2.00 by 2.15 m, tracks 280 mm. Sd.Kfz. 7: 6.85 by 2.35 by 2.62 m, tracks 360 mm.
-# Sd.Kfz. 251: 5.80 by 2.10 by 1.75 m, tracks 280 mm. (Spielberger, Halbkettenfahrzeuge; Wikipedia.) Places of wheels, bonnets and seats: measured on side views
+# Sd.Kfz. 251: 5.80 by 2.10 by 1.75 m, tracks 280 mm. (Lengths, widths, heights: Wikipedia; tracks from memory.) Places of wheels, bonnets and seats: measured on side views
 # (truck-encyclopedia.com, tank-afv.com) scaled to these lengths; the Sd.Kfz. 11 has the running gear of the 251 and a body after photographs.
 
 
@@ -67,7 +67,7 @@ def tractor(v, k):
     bumper(h, k['nose'], k['front'][1] + .02, k['front'][2] + .12, .10, bend=.02)
     with h.at(frame((k['nose'] + .002, 0, k['front'][2] + .12), (1, 0, 0))): number_plate(h, .40, .09)
     windscreen(h, xc - .08, b0[5] + .02, b0[2] + .12, k['screen'], .16)
-    if L < 2: steering(h, (xc - .42, .36, b0[5] + .02), .20, 40)
+    if L < 2: sx = k['seats'][0][0] + .05; steering(h, (sx + .42, hw * .375, z + .67), .20, 40)
     # Rows of seats with their side plates, then the lockers for tools and ammunition
     for j, (x, back) in enumerate(k['seats']):
         h.box(x - .22, x + .24, -hw + .10, hw - .10, z, z + .34, 'leather', 2, 'z-'); h.box(x - .30, x - .22, -hw + .06, hw - .06, z, z + back, 'paint', 2, 'z-', top=(x - .38, x - .30, -hw + .08, hw - .08))

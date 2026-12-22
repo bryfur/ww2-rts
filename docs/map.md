@@ -161,7 +161,7 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
 | 1939 borders, railways, motorways | OpenHistoricalMap | CC0; 287 of 4,893 border lines CC BY 4.0; railways mixed, see the files above |
 | Dams and reservoirs | Global Dam Watch 1.0 (Lehner et al. 2024) | CC BY 4.0 |
 | Land use 1939 and 2019, kinds of forest | HILDA+ 1.0 (Winkler et al. 2020) | CC BY 4.0 |
-| Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | CC BY 4.0 |
+| Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | Reuse with the source named (European Commission) |
 | Weather 1939–1945 | Twentieth Century Reanalysis 3 (NOAA, CIRES, DOE) | Public domain; rain cut to 65 % by us, as the model rains too much |
 | Peat | PEATMAP (Xu et al. 2018, University of Leeds) | CC BY 4.0 |
 | People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |

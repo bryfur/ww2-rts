@@ -34,12 +34,14 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     }
     return m;
 }
-float known(const Stage& s, sim::Side player, int company) {
-    const sim::Company &a = s.before->companies[size_t(company)], &b = s.now->companies[size_t(company)];
-    const float f = s.f;
-    if (seeAll() || b.side == player) return 1;
-    return std::clamp((float(a.seen) + float(b.seen - a.seen) * f - 300) / 300, 0.0f, 1.0f);
+float knows(const Stage& s, sim::Side player, int company) {
+    const auto i = size_t(company);
+    const sim::Company &a = s.before->companies[i], &b = s.now->companies[i];
+    if (seeAll() || b.side == player) return 1000;
+    if (s.fought) return float(a.seen) + float(b.seen - a.seen) * s.f;
+    return i < s.eyes[0].size() && i < s.eyes[1].size() ? float(s.eyes[0][i]) + float(s.eyes[1][i] - s.eyes[0][i]) * s.f : 0;
 }
+float known(const Stage& s, sim::Side player, int company) { return std::clamp((knows(s, player, company) - 300) / 300, 0.0f, 1.0f); }
 
 void Figures::init(app::View& v) {
     Gpu& gpu = v.gpu;
@@ -134,7 +136,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
         if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
         // At an attack's pace on screen men run; a brisk walk would look like skating.
-        const bool runs = moving && o.clipMove == Advance && o.far / (o.dt * 60) * m.hurry > 2.3f;
+        const bool runs = moving && o.clipMove == Advance && o.far / (o.dt * m.secs) * m.hurry > 2.3f;
         const uint8_t clip = runs ? uint8_t(Run) : moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
         float phase = chance(h);
         // Legs and wheels go by the way made on the screen since the last picture.
@@ -224,7 +226,11 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
         auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
         for (size_t i = 0; i < field.tracks.size(); ++i)
             if (!stage.before->companies[i].gone()) draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i)));
-        for (Party& p : field.parties) draw(v, field, m, p.t, p.id, 1);
+        for (Party& p : field.parties) {                        // of the enemy's, those who pass near somebody of ours
+            const Spot at = Field::middle(p.t, m.f);
+            const auto near = [&](const sim::Company& c) { return c.side == g.player && !c.gone() && hypotf(float(c.x) / 10 - at.x, float(c.y) / 10 - at.y) < 700; };
+            if (p.side == g.player || seeAll() || std::any_of(stage.now->companies.begin(), stage.now->companies.end(), near)) draw(v, field, m, p.t, p.id, 1);
+        }
 
         // The dead, the wrecks and the holes in the ground.
         const float minute = float(stage.minutes());

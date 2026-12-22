@@ -45,7 +45,10 @@ void main() {
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
-    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : 0.62);        // the game's picture is brighter than the light they are painted in
+    // The game's picture is brighter than the light they are painted in. Men and things are lifted out of the ground a little as they
+    // grow small, or they would be dark specks from 250 m on; near by they have the colours of their cloth and paint.
+    float small_ = smoothstep(50.0, 320.0, length(vPos));
+    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : kind < 2u ? mix(0.78, 1.55, small_) : mix(0.62, 0.95, small_));
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
     float dirt = float(vWhat.x >> 16 & 0xfu) / 15.0;
     if (dirt > 0.0 && (kind == 2u || kind == 3u)) {         // dust and mud of the road: from below, on what faces up, and in the corners
@@ -71,12 +74,12 @@ void main() {
     vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
     vec3 h = normalize(v + frame.sun), f0 = mix(vec3(0.035), c, metal);
     float nh = max(dot(n, h), 0.0), nv = max(dot(n, v), 0.05), a2 = pow(rough, 4.0), d = nh * nh * (a2 - 1.0) + 1.0, l = max(nl, 0.0);
-    vec3 f = f0 + (1.0 - f0) * pow(1.0 - max(dot(h, v), 0.0), 5.0);
+    vec3 f = f0 + (1.0 - f0) * pow(max(1.0 - max(dot(h, v), 0.0), 0.0), 5.0);
     float g = 0.25 / (mix(l, 1.0, a2 * 0.5 + 0.25) * mix(nv, 1.0, a2 * 0.5 + 0.25));
     col += frame.sunlit * reached * l * f * min(a2 / (d * d) * g, 4.0);
     vec3 mirror = reflect(-v, n);
     vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
-    if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0)) * corner * 0.8;
+    if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(max(1.0 - nv, 0.0), 5.0)) * corner * 0.8;
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.40, 0.42, 0.12) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif

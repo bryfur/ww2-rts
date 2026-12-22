@@ -21,8 +21,9 @@ struct Paint {
     app::View& v;
     Text& t;
     float s;                                                    // pixels per unit of layout
+    float dark = 0;                                             // 0 by day, 1 at night: the pencil needs a paler ground under it then
     float drawn = 1;                                            // how much of every stroke the pencil has done yet
-    explicit Paint(app::View& view) : v(view), t(view.text), s(view.scale) {}
+    explicit Paint(app::View& view);
 
     float type(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // typewriter
     float sign(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // drawing office

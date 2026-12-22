@@ -384,7 +384,7 @@ int main(int, char** argv) {
     if (!nation::load(nation::findData(argv[0]), files, why)) check(false, ("the war economy's files: " + why).c_str(), 0);
     else {
         auto backed = [&](std::shared_ptr<const nation::Files> f, bool strong = false) {
-            Campaign c = war();
+            Campaign c = war(f->data->begins);                  // the economy begins on the same morning
             for (int y = 14; strong && y < 38; y += 3) c.units[size_t(add(c, 2, 48, y, 350))].hq = 1;
             c.types[0].trucks = 1400, c.types[1].trucks = 600;
             c.home.files = std::move(f), c.home.nation = 1;
@@ -397,7 +397,7 @@ int main(int, char** argv) {
             return c;
         };
         auto shared = std::make_shared<const nation::Files>(files);
-        auto run = [](Campaign& c, int days) { while (c.hour < days * 24) c.step(); };
+        auto run = [](Campaign& c, int days) { while (c.since() < days * 24) c.step(); };
         Campaign a = backed(shared);
         run(a, 35);
         const auto& m = a.home.economy.months();
@@ -443,8 +443,8 @@ int main(int, char** argv) {
             b.timeline.clear();
             b.units[0].id = "goes", b.units[1].id = "leave";
             Change go, leave;
-            go.hour = 24 * 10, go.what = Change::Disband, go.id = "goes";
-            leave.hour = 24 * 10, leave.what = Change::Furlough, leave.id = "leave", leave.ready = 24 * 80;
+            go.hour = b.midnight() + 24 * 10, go.what = Change::Disband, go.id = "goes";
+            leave.hour = b.midnight() + 24 * 10, leave.what = Change::Furlough, leave.id = "leave", leave.ready = b.midnight() + 24 * 80;
             b.changes = {go, leave};
             run(b, 9);
             const int64_t field = b.home.economy.field();

@@ -436,11 +436,11 @@ Rect Ui::diaryPaper(Paint& p) {
     p.sheet(r, 5);
     return r;
 }
-// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries, 4 an aircraft.
+// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries, 4 an aircraft, 5 an anchor.
 bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
     const float s = p.s;
     const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
-    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : name == "skies" ? "The air force" : "Other countries";
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : name == "skies" ? "The air force" : name == "waters" ? "The navy" : "Other countries";
     const uint32_t ground = on ? kBlue : kPaper, ink = on ? kPaper : kInk;
     if (icon == 1) {
         p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
@@ -448,6 +448,10 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
     } else if (icon == 3) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.t.box(x - 5 * s, y - 7 * s, x - 3.4f * s, y + 7 * s, ink), p.t.box(x - 3.4f * s, y - 6.5f * s, x + 6 * s, y + 0.5f * s, alpha(ink, 0.8f));
+    } else if (icon == 5) {                                     // an anchor
+        if (on) p.t.disc(x, y, 9 * s, ground, 0);
+        p.t.line(x, y - 4 * s, x, y + 6.5f * s, 1.8f * s, ink), p.t.box(x - 3.5f * s, y - 3 * s, x + 3.5f * s, y - 1.4f * s, ink), p.t.disc(x, y - 5.5f * s, 2.2f * s, ground, ink);
+        p.t.line(x, y + 6.5f * s, x - 5 * s, y + 3 * s, 1.8f * s, ink), p.t.line(x, y + 6.5f * s, x + 5 * s, y + 3 * s, 1.8f * s, ink), p.t.line(x - 5 * s, y + 3 * s, x - 5.2f * s, y + 0.5f * s, 1.6f * s, ink), p.t.line(x + 5 * s, y + 3 * s, x + 5.2f * s, y + 0.5f * s, 1.6f * s, ink);
     } else if (icon == 4) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.t.line(x, y - 7 * s, x, y + 7 * s, 2.6f * s, ink), p.t.box(x - 7.5f * s, y - 3 * s, x + 7.5f * s, y - 0.4f * s, ink), p.t.box(x - 3 * s, y + 4.6f * s, x + 3 * s, y + 6.4f * s, ink);

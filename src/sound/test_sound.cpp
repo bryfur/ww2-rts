@@ -31,6 +31,11 @@ static std::atomic<int> taken{0};
 
 namespace {
 int failures = 0;
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_THREAD__)
+constexpr double kPatience = 30;                                // a watched program is that much slower: tools/dev/asan
+#else
+constexpr double kPatience = 1;
+#endif
 void check(bool ok, const char* what, double got, const char* unit = "") {
     printf("%s  %-66s %10.3f %s\n", ok ? "ok  " : "FAIL", what, got, unit);
     failures += !ok;
@@ -210,7 +215,7 @@ void mixerAlone(const Bank& bank) {
     auto t = std::chrono::steady_clock::now();
     renderOnly(full, 5);
     double load = seconds(t) / 5 * 100;
-    check(full.stats().voices == Mixer::kVoices && load < 60, "all 256 voices at once take, of one processor", load, "%");
+    check(full.stats().voices == Mixer::kVoices && load < 60 * kPatience, "all 256 voices at once take, of one processor", load, "%");
     // Two threads, as in the game, and an eye on the heap.
     {
         Mixer two(bank);
@@ -307,6 +312,35 @@ void bankAlone(const Bank& bank) {
     check(worst < 0.01, (std::string("no constant part; most: ") + which).c_str(), worst);
     check(seam <= 1, (std::string("loops close: step at the seam against the largest inside; most: ") + whose).c_str(), seam);
     check(start < 0.002, (std::string("single sounds end in silence; loudest end: ") + who).c_str(), start);
+}
+// A raid that has picked its mark is flown at it from the start: nobody slides sideways when the bombs fall.
+template <class S> void raidHoldsCourse(const sim::Battle& any, S s) {
+    if constexpr (requires { s.picked; }) {
+        sim::Battle a = any;
+        a.strikes.clear(), a.bombed.clear();
+        s = S{sim::Side::Germany, a.tick + 12, 5000, 5000, 6}, a.strikes = {s};
+        std::vector<Raid> raids;
+        app::Reel reel;
+        float most = 0;
+        Point was{};
+        for (int minute = 0; minute < 14; ++minute) {
+            sim::Battle b = a;
+            ++b.tick, b.bombed.clear();
+            if (b.tick == s.tick - 10) s.picked = true, s.sentX = s.x, s.sentY = s.y, s.x += 900, b.strikes = {s};
+            if (b.tick == s.tick + 1) b.strikes.clear(), b.bombed = {s};
+            follow(raids, a, b);
+            for (int k = 0; k < 3600; ++k) {
+                reel.run((a.tick + k / 3600.0) * 60, 1);
+                if (raids.size() != 1) continue;
+                const Point p = raids[0].over(0, reel);
+                if (raids[0].since(0, reel) > -30 && (was.x != 0 || was.y != 0)) most = std::max(most, std::hypot(p.x - was.x, p.y - was.y));
+                was = p;
+            }
+            a = b;
+        }
+        check(raids.size() == 1 && raids[0].state == Raid::Hits, "a raid that picks its mark is one raid", double(raids.size()));
+        check(most < 0.5f && std::hypot(was.x - 5900, was.y - 5000) < 400, "   and comes straight at it: sideways in one picture at most", double(most), "m");
+    }
 }
 template <class B> void roundsTold(B b) {
     if constexpr (requires { b.rounds(0, 0); }) {
@@ -437,6 +471,7 @@ int main(int argc, char** argv) {
 
     // As many rounds as the battle says, over ten minutes.
     roundsTold(a);
+    raidHoldsCourse(a, sim::Strike{});
 
     puts("-- a minute of Mokra, 10:55");
     // Where most of it happens in that minute: the rules of battle move it about.
@@ -454,8 +489,8 @@ int main(int argc, char** argv) {
     check(db(m.all) > -40 && db(m.all) < -12, "level", db(m.all), "dBFS");
     check(st.most > 10, "most voices", st.most);
     check(hash(minute) == hash(play(60, 1, 900)), "the same input gives the same sound, to the last bit", 1);
-    check(heavy < 25, "mixing takes, of one processor", heavy, "%");
-    check(thinking < 2, "deciding takes, a frame", thinking, "ms");
+    check(heavy < 25 * kPatience, "mixing takes, of one processor", heavy, "%");
+    check(thinking < 2 * kPatience, "deciding takes, a frame", thinking, "ms");
     // The limiter saves the ear from a peak; if it had to work all the time one would hear it breathe.
     {
         int held = 0, hard = 0, frames = 0;

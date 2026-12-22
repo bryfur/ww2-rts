@@ -50,8 +50,6 @@ double worked() {                                               // milliseconds 
 #endif
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
-// Of this thread alone: on a machine that others fill, the clock on the wall measures them.
-double worked() { timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return double(t.tv_sec) + double(t.tv_nsec) * 1e-9; }
 double seconds(std::chrono::steady_clock::time_point t) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
 
 using Pcm = std::vector<float>;                                 // stereo

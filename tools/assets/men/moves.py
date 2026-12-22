@@ -1333,8 +1333,26 @@ for end in (0, 1):                              # a stretcher: the man in front,
             g = 1 - 2 * s
             p.hand[s] = (V(-0.06 if end == 0 else 0.12, 0.27 * g, 0.855), V(-0.08 if end == 0 else 0.15, 0, -1), V(1, 0, 0))
             p.elbow[s] = V(-1, 0.3 * g, 0)
+        p.prop = V(-1.12 if end == 0 else 1.14, 0, 0.855)       # the middle of the stretcher
         sling(p, 1)
     add('StretcherCarry', a, 1.15, 1.30)
+
+def on_stretcher(t):
+    """The man on it: played at the same place and phase as the man in front."""
+    p = Pose()
+    z = 0.855 + 0.008 * K(2 * t)
+    p.hips, p.hipr, p.spine = V(-1.22, 0, z + 0.115), rot(180, -90), V(0, 3, 0)
+    p.headr = rot(180, -84) @ rot(18 + 2 * S(t), 0, 0)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        lay_leg(p, s, V(-1, -0.10 * g, 0), 0.03 + 0.03 * s, toes=V(-0.4, -0.7 * g, 0.6), sole=V(-1, 0, -0.2), z=z + 0.055, knee=V(0, -0.4 * g, 1))
+    p.hand = [(V(-1.10, -0.02, z + 0.26), V(-0.5, 0.8, -0.1), V(0.3, 0, 1)), (V(-1.18, 0.20, z + 0.05), V(-1, 0.1, 0), V(0, 0, 1))]
+    p.elbow = [V(0.2, -1, -0.3), V(0.2, 1, -0.3)]
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+MOVES['OnStretcher'] = [Move([on_stretcher(i / N) for i in range(N)], 1.15, 1.30)]
 
 a = marching(lean=12, crouch=0.035, duty=0.63, ahead=0.37, metres=1.40, sway=0.022, chest=3)
 for i, p in enumerate(a):                       # a machine gun, a tube or a base plate on the right shoulder (`weapon` lies along x there), the left arm out for balance
@@ -1369,3 +1387,29 @@ def pointing():
 
 
 pointing()
+
+
+def emplacing():
+    """Brings a light machine gun into action: out of a run down on the knees, the gun set on its legs, then flat behind it."""
+    run = MOVES['Run'][0].poses[2]
+    a = kneeling(26)
+    a.hips = V(0.02, 0, 0.44)
+    c, r = chest_point(a, V(0.28, -0.10, 1.02))
+    hold(a, c, 20, -12, 4)
+    a.elbow = [V(-0.2, 0.8, -1), V(-0.4, -1, -0.5)]
+    a.head = V(0, 8, 0)
+    d = MOVES['FireLmg'][0].poses[12].copy()
+    b = d.copy()                                # on hands and knees over the gun
+    b.hips, b.hipr = V(-0.40, 0, 0.36), rot(-4, 62)
+    b.spine = V(0, 4, 0)
+    b.headr = rot(0, 6, 4)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        b.footm[s] = None
+        plant(b, s, -0.98, 0.15 * g, pitch=78, yaw=8 * g, on='ball')
+        b.knee[s] = V(1, 0.1 * g, -0.8)
+    b.bipod = 1.0
+    keyed('Emplace', 3.4, [(0, run), (0.22, a, 'fall'), (0.42, a), (0.60, b), (0.68, b), (0.88, d), (1, d)])
+
+
+emplacing()

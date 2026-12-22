@@ -36,7 +36,7 @@ def shell(m, q, tint, top, rim, step=None, crown=0.62, n=None, inside=True, cent
         rg[:, 2] = base[:, 2] + (top - base[:, 2]) * t
         rings.append(rg), vs.append(0.34 + 0.62 * t)
     if len(rings) == 1:                         # from afar a cone, a little higher so that it looks as big as the dome
-        rings, tip = [(rings[0] - V(centre, 0, 0)) * V(0.92, 0.92, 1) + V(centre, 0, 0.0)], tip + V(0, 0, 0.012)
+        rings, tip = [(rings[0] - V(centre, 0, 0)) * V(1.0, 1.0, 1) + V(centre, 0, 0.0)], tip + V(0, 0, 0.012)
     ch = C[chart] if q <= 1 else C['plain']
     loft(m, rings, ch, tint if q <= 1 else tint * 0.85, ON, (False, True), vs=vs, crease=48, close=False, tips=(None, tip))
     p, f = np.concatenate(m.p), m.f[-1]         # not a closed thing: make sure that the dome faces up
@@ -406,7 +406,7 @@ def cross_strap(m, q, tint, side=1, wide=0.030):
     if q > 0:
         return
     m.kind = 'leather'
-    line = [surf(-side * a, z, 0.008) for a, z in ((62, 1.02), (38, 1.13), (5, 1.27), (-28, 1.40))] + [(V(0.012, side * 0.092, 1.487), V(0, 0.1 * side, 1))] + [surf(side * a, z, 0.008) for a, z in ((155, 1.40), (188, 1.24), (235, 1.05))]
+    line = [surf(-side * a, z, 0.013) for a, z in ((62, 1.02), (38, 1.13), (22, 1.20), (5, 1.27), (-12, 1.34), (-28, 1.40))] + [(V(0.012, side * 0.092, 1.487), V(0, 0.1 * side, 1))] + [surf(side * a, z, 0.013) for a, z in ((155, 1.40), (172, 1.32), (188, 1.24), (212, 1.14), (235, 1.05))]
     since = len(m.b0)
     ribbon(m, [p for p, _ in line], [n for _, n in line], wide, C['strap'], tint, B, 0.004, sides=False)
     by_cloth(m, since)
@@ -444,3 +444,129 @@ def armband(m, q, tint, side=0):
         a, b = (np.interp(t, SLEEVE[:-1, 0], SLEEVE[:-1, k]) + 0.005 for k in (1, 2))
         r.append(ring(o + d * t, -X, out * sign, a, b, 8 if q == 0 else 5))
     loft(m, r, C['cloth'], tint, (UPPER + ARM[side], UPPER + ARM[side], 1))
+
+
+# ---- Things in the hands ----  on the bone `prop` (or `weapon`), drawn by the game as a second figure in the same pose
+def held(q, bone):
+    m = Mesh()
+    return m, (bone, bone, 1)
+
+
+def tip_only(m, w, tint, a, b, r=0.02):
+    """From afar one triangle."""
+    m.kind = 'gear'
+    d = Z if abs((b - a)[2]) < 0.5 * np.linalg.norm(b - a) else Y
+    m.add([a + d * r, a - d * r, b], C['plain'].at([0.5] * 3, [0.5] * 3), [(0, 1, 2)], tint, w, close=False)
+    return m
+
+
+def prop_spade(q):
+    """A long shovel of the pioneers: 1.05 m; the right hand at the origin, the blade along x."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#7d6a4c'), V(-0.12, 0, 0), V(0.95, 0, 0), 0.03)
+    m.kind = 'wood'
+    tube(m, V(-0.14, 0, 0), V(0.68, 0, 0), 0.017, 0.017, 6 if q == 0 else 3, C['wood'], srgb('#8a6a45') / 0.75, w)
+    m.kind = 'steel'
+    path(m, [V(0.60, 0, 0), V(0.72, 0, 0.004), V(0.84, 0, 0.016), V(0.94, 0, 0.004)] if q == 0 else [V(0.66, 0, 0), V(0.92, 0, 0.008)], [(0.022, 0.020), (0.095, 0.010), (0.100, 0.007), (0.030, 0.004)] if q == 0 else [(0.095, 0.010), (0.06, 0.006)], 6 if q == 0 else 4, C['steel'], srgb('#6a6760'), w)
+    return m
+
+
+def prop_shell(q):
+    """A shell of 105 mm, 45 cm long, its middle at the origin."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#5f6350'), V(-0.2, 0, 0), V(0.25, 0, 0), 0.05)
+    n = 10 if q == 0 else 5
+    m.kind = 'helmet'
+    rows = [(-0.21, 0.046), (-0.17, 0.0525), (0.05, 0.0525), (0.16, 0.038), (0.235, 0.014)] if q == 0 else [(-0.21, 0.050), (0.05, 0.0525), (0.235, 0.014)]
+    loft(m, [ring(V(x, 0, 0), Z, Y, r, r, n) for x, r in rows], C['steel'], srgb('#666b56') / 0.72, w, (True, True))
+    return m
+
+
+def prop_tin(q):
+    """A mess tin with a spoon standing in it, its middle at the origin."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#5d6250'), V(0, -0.07, 0), V(0, 0.07, 0.02), 0.05)
+    m.kind = 'helmet'
+    n = 8 if q == 0 else 5
+    loft(m, [ring(V(0, 0, z), X, Y, a, b, n, power=2.6) for z, a, b in ((-0.055, 0.040, 0.072), (0.055, 0.044, 0.078), (0.052, 0.038, 0.071), (0.020, 0.036, 0.068))], C['steel'], srgb('#5d6250') / 0.72, w, (True, True), crease=40, close=False)
+    return m
+
+
+def prop_bottle(q):
+    """A canteen, its mouth along z from the origin."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#5b4634'), V(0, 0, -0.12), V(0, 0, 0.06), 0.04)
+    m.join(canteen(q, srgb('#5b4634') / 0.8), t=(-0.036, 0, 0.06), weight=w)
+    return m
+
+
+def prop_grenade(q):
+    """The stick grenade 24: 365 mm; the hand near the end of the stick, the head along x."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#6d6a52'), V(-0.05, 0, 0), V(0.27, 0, 0), 0.03)
+    m.kind = 'wood'
+    tube(m, V(-0.075, 0, 0), V(0.215, 0, 0), 0.0155, 0.0135, 6 if q == 0 else 3, C['wood'], srgb('#94724a') / 0.75, w)
+    m.kind = 'helmet'
+    tube(m, V(0.205, 0, 0), V(0.290, 0, 0), 0.035, 0.035, 8 if q == 0 else 4, C['steel'], srgb('#5d6250') / 0.72, w, crease=40)
+    return m
+
+
+def prop_glasses(q):
+    """Field glasses 6 x 30, looking along x."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#22211f'), V(0, 0.06, 0), V(0, -0.06, 0), 0.03)
+    m.kind = 'leather'
+    for s in (1, -1):
+        tube(m, V(-0.055, s * 0.032, 0), V(0.055, s * 0.042, 0), 0.017, 0.026, 6 if q == 0 else 4, C['leather'], srgb('#242220') / 0.72, w)
+    if q == 0:
+        box(m, V(-0.01, -0.035, -0.008), V(0.03, 0.035, 0.008), C['leather'], srgb('#242220') / 0.72, w)
+    return m
+
+
+def prop_rope(q):
+    """A drag rope from the shoulder back to the gun, 2.4 m along x."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#8a7a55'), V(0, 0, 0), V(2.4, 0, -0.02), 0.012)
+    m.kind = 'gear'
+    path(m, [V(0, -0.05, 0.01), V(0.8, -0.06, -0.03), V(1.6, -0.06, -0.03), V(2.4, -0.05, 0.0)] if q == 0 else [V(0, -0.05, 0), V(2.4, -0.05, 0)], [0.012] * (4 if q == 0 else 2), 4 if q == 0 else 3, C['canvas'], srgb('#8a7a55') / 0.8, w)
+    return m
+
+
+def prop_tube(q):
+    """The barrel of an 81 mm mortar on the shoulder: 1.14 m along x, on the bone `weapon`."""
+    m, w = held(q, WEAPON)
+    if q >= 2:
+        return tip_only(m, w, srgb('#55584c'), V(-0.6, 0, 0), V(0.54, 0, 0), 0.05)
+    m.kind = 'helmet'
+    n = 8 if q == 0 else 4
+    loft(m, [ring(V(x, 0, 0), Z, Y, r, r, n) for x, r in ((-0.62, 0.030), (-0.57, 0.047), (0.52, 0.045), (0.50, 0.040))], C['steel'], srgb('#585c4e') / 0.72, w, (True, True), crease=35)
+    return m
+
+
+def prop_stretcher(q):
+    """A stretcher 2.2 m long, its middle at the origin."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        box(m, V(-0.95, -0.27, -0.01), V(0.95, 0.27, 0.01), C['plain'], srgb('#8b8060') * 0.8, w, skip='fblrd')
+        return m
+    m.kind = 'wood'
+    for s in (1, -1):
+        tube(m, V(-1.18, s * 0.28, 0.0), V(1.18, s * 0.28, 0.0), 0.018, 0.018, 5 if q == 0 else 3, C['wood'], srgb('#8a6a45') / 0.75, w)
+    m.kind = 'gear'
+    ys = (-0.27, -0.10, 0.10, 0.27) if q == 0 else (-0.27, 0.27)
+    P = [V(x, y, 0.012 - (0.05 if abs(y) < 0.2 else 0)) for y in ys for x in (-0.92, 0.92)]
+    F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(ys) - 1)]
+    uv = C['canvas'].at([p[0] / 1.84 + 0.5 for p in P], [p[1] / 0.54 + 0.5 for p in P])
+    m.add(P, uv, F, srgb('#8b8060') / 0.8, w, 60, close=False)
+    m.add([p - V(0, 0, 0.004) for p in P], uv, [f[::-1] for f in F], srgb('#8b8060') / 0.9, w, 60, close=False)
+    return m
+
+
+PROPS = dict(Prop_Spade=prop_spade, Prop_Shell=prop_shell, Prop_Tin=prop_tin, Prop_Bottle=prop_bottle, Prop_Grenade=prop_grenade, Prop_Glasses=prop_glasses, Prop_Rope=prop_rope, Prop_Tube=prop_tube, Prop_Stretcher=prop_stretcher)

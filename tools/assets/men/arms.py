@@ -144,7 +144,7 @@ def _(m, q):
     bolt_rifle(m, q, -0.330, 1.430, 0.450, wood=srgb('#6d4a30'), handguard=(0.27, 0.30), bolt=(0.045, 'down'), magazine=(0.070, 0.150, -0.070), bands=(0.36,), hood=False, barrel_r=(0.017, 0.011), nose=0.004, straps=None)
     if q <= 1:
         pipe(m, V(1.36, 0, 0.040), V(1.43, 0, 0.040), 0.017, 0.017, 6 if q == 0 else 3, caps=(True, True))
-    bipod(m, q, 0.30)
+    bipod(m, q, 0.30, 0.12)
 
 
 # ---- Machine guns ----
@@ -197,7 +197,7 @@ def _(m, q):
         block(m, V(0.70, -0.004, b + 0.02), V(0.715, 0.004, b + 0.060), skip='d'), block(m, V(0.23, -0.006, b + 0.02), V(0.27, 0.006, b + 0.050), skip='d')
     m.kind = 'helmet'                           # the drum of 50 rounds on the left
     tube(m, V(0.10, 0.028, b - 0.035), V(0.10, 0.125, b - 0.045), 0.072, 0.066, 9 if q == 0 else 4, C['helmet'], srgb('#4c5346'), W)
-    bipod(m, q, 0.315, 0.16)
+    bipod(m, q, 0.315, 0.12)
 
 
 @gun('Wz28', 1.110, 0.611, 'rkm wz. 28: overall 1110 mm, barrel 611 mm (Wikipedia, Browning wz. 1928)', right=PISTOL)
@@ -216,7 +216,7 @@ def _(m, q):
         guard(m, q, 0.012, 0.075, b - 0.058, b - 0.098)
         block(m, V(0.715, -0.004, b + 0.008), V(0.730, 0.004, b + 0.030), skip='d')
         sling(m, [(-0.24, 0.024, -0.03), (0.0, 0.032, -0.03), (0.30, 0.026, 0.02)])
-    bipod(m, q, 0.31, 0.16)
+    bipod(m, q, 0.31, 0.12)
 
 
 @gun('DP', 1.270, 0.604, 'DP-27: overall 1270 mm, barrel 604 mm (imfdb); the pan about 290 mm across (a guess)', right=(V(-0.02, 0, 0), unit(V(0.5, 0, 0.87)), unit(V(0, 1, 0.15))))
@@ -239,7 +239,7 @@ def _(m, q):
         guard(m, q, 0.010, 0.080, b - 0.048, b - 0.085)
         block(m, V(0.765, -0.004, b + 0.008), V(0.780, 0.004, b + 0.040), skip='d')
         sling(m, [(-0.27, 0.024, -0.06), (0.0, 0.030, -0.02), (0.30, 0.030, 0.03)], srgb('#6d6a4c'))
-    bipod(m, q, 0.32, 0.17)
+    bipod(m, q, 0.32, 0.12)
 
 
 def top_fed(m, q, butt, muzzle, wood, barrel):
@@ -257,7 +257,7 @@ def top_fed(m, q, butt, muzzle, wood, barrel):
         pipe(m, V(0.25, 0, b - 0.030), V(0.55, 0, b - 0.030), 0.011, 0.011, 5)
         guard(m, q, 0.012, 0.075, b - 0.050, b - 0.090)
         sling(m, [(butt + 0.12, 0.024, -0.02), (0.0, 0.030, -0.03), (0.34, 0.026, 0.02)])
-    bipod(m, q, 0.31, 0.15)
+    bipod(m, q, 0.31, 0.12)
 
 
 @gun('Fm2429', 1.082, 0.500, 'FM 24/29: overall 1080 mm, barrel 500 mm (usual tables)', right=PISTOL)

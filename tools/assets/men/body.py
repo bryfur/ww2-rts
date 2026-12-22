@@ -35,7 +35,7 @@ def surf(angle, z, off=0.0):
     f, b, w = girth(z)
     p = ring(V(0, 0, z), X, Y, f, w, back=b, power=POWER, phis=[a - 0.01, a, a + 0.01])
     n = unit(np.cross(p[2] - p[0], Z))
-    return p[1] + n * off, n
+    return p[1] + n * (off + THICK), n
 
 
 def torso_w(p):
@@ -84,7 +84,7 @@ def jacket(m, q, coat, upper, skirt, hem=0.735, z0=None, flare=0.0, thick=0.0):
         ph = around(6 if q == 2 else 4)
         hem = (1.0 if q == 2 else 0.80) if skirt is None else hem
         zs = [hem] + ([1.04] if hem < 0.95 else []) + [1.40] if q == 2 else [hem + 0.03, 1.42]
-        r = [rg(z, ph, 0.012 if q == 2 else 0.02) for z in zs]
+        r = [rg(z, ph, 0.020 if q == 2 else 0.026) for z in zs]
         if q == 3:
             r[-1][:, 1] *= 1.35
         loft(m, r, C['plain'], coat * 0.92, torso_w, (False, True), tips=(None, V(0, 0, 1.47 if q == 2 else 1.60)))
@@ -162,9 +162,9 @@ def sleeves(m, q, coat, chart='sleeve', grow=1.0, end=None):
             loft(m, rings[::-1], C[chart], coat, [arm_w(t, s) for t in ts][::-1], (False, True), vs=[1 - (t + 0.062) / 0.60 for t in ts][::-1])
         elif q == 2:
             ts = [-0.03, 0.29, 0.52]
-            loft(m, [rg(t, 3, 0.5) for t in ts], C['plain'], coat * 0.92, [arm_w(t, s) for t in (0, 0.29, 0.52)])
+            loft(m, [o + d * t + (rg(t, 3, 0.5) - o - d * t) * 1.2 for t in ts], C['plain'], coat * 0.92, [arm_w(t, s) for t in (0, 0.29, 0.52)])
         else:
-            loft(m, [rg(0.0, 3, 0.5)], C['plain'], coat * 0.92, lambda p: (UPPER + ARM[s], UPPER + ARM[s], 1) if p[2] > 1.2 else (HAND + ARM[s], HAND + ARM[s], 1), (False, True), tips=(None, WRIST * mir + d * 0.10))
+            loft(m, [rg(0.0, 3, 0.5) * 1.15 - (o) * 0.15], C['plain'], coat * 0.92, lambda p: (UPPER + ARM[s], UPPER + ARM[s], 1) if p[2] > 1.2 else (HAND + ARM[s], HAND + ARM[s], 1), (False, True), tips=(None, WRIST * mir + d * 0.10))
 
 
 def hands(m, q, tint, kind='skin'):
@@ -243,6 +243,8 @@ def head(m, q, skin, covered=1.0, hair=None):
 
 
 LEGS = np.array([(0.935, 0.095, 0.088), (0.86, 0.093, 0.087), (0.78, 0.088, 0.083), (0.68, 0.081, 0.077), (0.59, 0.073, 0.070), (0.54, 0.070, 0.067), (0.505, 0.070, 0.066), (0.47, 0.067, 0.064), (0.445, 0.075, 0.072), (0.410, 0.079, 0.076), (0.388, 0.066, 0.063)])
+LONG = np.array([*LEGS[:7], (0.44, 0.072, 0.068), (0.30, 0.069, 0.064), (0.17, 0.066, 0.061), (0.105, 0.070, 0.064), (0.085, 0.060, 0.055)])       # trousers that hang over the boot
+THICK = 0.0                                     # how far the coat of the man being dressed stands off the usual jacket
 
 
 def leg_w(z, s):
@@ -250,27 +252,28 @@ def leg_w(z, s):
 
 
 def trousers(m, q, cloth, low=0.388, grow=1.0, chart='trouser', shins=None, flare=0.0):
-    """flare: how far the thighs of breeches stand out."""
+    """flare: how far the thighs of breeches stand out. low below 0.3: long trousers instead of those stuck into boots or puttees."""
+    table = LONG if low < 0.3 else LEGS
     m.kind = 'cloth'
     for s in (0, 1):
         o = V(-0.004, HIP[1] * (1 - 2 * s), 0)
         out = lambda z: flare * math.exp(-((z - 0.76) / 0.13) ** 2)
-        rg = lambda z, n, turn=0.0: V(0, (1 - 2 * s) * out(z) * 0.8, 0) + ring(o + V(-0.006 * float(smooth(0.5, 0.2, z)), 0, z), -X, Y, *(np.interp(-z, -LEGS[:, 0], LEGS[:, k]) * grow + out(z) * (0.5 if k == 1 else 1) for k in (1, 2)), n, start=turn)
+        rg = lambda z, n, turn=0.0: V(0, (1 - 2 * s) * out(z) * 0.8, 0) + ring(o + V(-0.006 * float(smooth(0.5, 0.2, z)), 0, z), -X, Y, *(np.interp(-z, -table[:, 0], table[:, k]) * grow + out(z) * (0.5 if k == 1 else 1) for k in (1, 2)), n, start=turn)
         if q <= 1:
-            zs = [z for z in ([0.935, 0.75, 0.565, 0.505, 0.45, 0.410, 0.388] if q == 0 else [0.90, 0.56, 0.43, 0.388]) if z > low - 0.001]
+            zs = ([0.935, 0.75, 0.565, 0.505, 0.44, 0.17, 0.105, 0.085] if q == 0 else [0.90, 0.56, 0.44, 0.09]) if low < 0.3 else [0.935, 0.75, 0.565, 0.505, 0.45, 0.410, 0.388] if q == 0 else [0.90, 0.56, 0.43, 0.388]
             r = [rg(z, 8 if q == 0 else 5) for z in zs]
             if q == 0:
                 k = np.random.default_rng(15 + s)
                 for i in range(2, len(r) - 1):
                     c = r[i].mean(0)
                     r[i] = c + (r[i] - c) * (1 + k.uniform(-0.035, 0.035, (8, 1)))
-            loft(m, r[::-1], C[chart], cloth, [leg_w(z, s) for z in zs][::-1], (False, False), vs=[(z - low) / 0.60 for z in zs][::-1])
+            loft(m, r[::-1], C[chart], cloth, [leg_w(z, s) for z in zs][::-1], (False, False), vs=[(z - low) / (0.945 - low) for z in zs][::-1])
         elif q == 2:
             zs = [0.90, 0.505, 0.36]
             loft(m, [rg(z, 3, math.pi) for z in zs[:2]], C['plain'], cloth * 0.88, [leg_w(z, s) for z in zs[:2]])
             loft(m, [rg(0.505, 3, math.pi), ring(o + V(-0.01, 0, 0.09), -X, Y, 0.062, 0.056, 3, start=math.pi)], C['plain'], (cloth if shins is None else shins) * 0.8, [leg_w(0.505, s), (SHIN + LEG[s], SHIN + LEG[s], 1)])
         else:
-            loft(m, [rg(0.90, 3, math.pi), ring(o + V(0.0, 0, 0.02), -X, Y, 0.09, 0.05, 3, start=math.pi)], C['plain'], (cloth * 0.5 + (cloth if shins is None else shins) * 0.4), [(THIGH + LEG[s], THIGH + LEG[s], 1), (SHIN + LEG[s], SHIN + LEG[s], 1)])
+            loft(m, [rg(0.90, 3, math.pi), ring(o + V(0.045, 0, 0.02), -X, Y, 0.13, 0.062, 3, start=math.pi)], C['plain'], (cloth * 0.5 + (cloth if shins is None else shins) * 0.4), [(THIGH + LEG[s], THIGH + LEG[s], 1), (SHIN + LEG[s], SHIN + LEG[s], 1)])
 
 
 BOOT = np.array([(0.402, 0.056, 0.054), (0.405, 0.064, 0.061), (0.34, 0.066, 0.061), (0.25, 0.060, 0.055), (0.165, 0.050, 0.045), (0.115, 0.050, 0.042), (0.07, 0.048, 0.036)])
@@ -311,7 +314,8 @@ def belt(m, q, leather, z=1.045, high=0.046, buckle='#8e8f88'):
         return
     m.kind = 'leather'
     ph = around(14 if q == 0 else 8)
-    r = [torso_ring(z - high / 2, ph, 0.009), torso_ring(z + high / 2, ph, 0.009), torso_ring(z + high / 2, ph, 0.002)]
+    t = THICK
+    r = [torso_ring(z - high / 2, ph, 0.009 + t), torso_ring(z + high / 2, ph, 0.009 + t), torso_ring(z + high / 2, ph, 0.002 + t)]
     r = r if q == 0 else r[:2]
     loft(m, r, C['strap'].part(0, 1, 0, 0.3), leather, torso_w, crease=30)
     if q == 0 and buckle:

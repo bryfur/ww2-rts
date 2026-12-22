@@ -72,7 +72,11 @@ std::string Ui::doing(const app::Game& g, int hq) const {
     const Campaign& c = *g.war;
     const Hq& q = c.hqs[size_t(hq)];
     const std::string goal = q.objective >= 0 ? to(near(g, c.ground->mapX(q.objective), c.ground->mapY(q.objective))) : "";
-    if (!c.war(q.nation)) return "At peace.";
+    if (!c.war(q.nation)) {                                     // the order may have been signed, and the clock not have run yet
+        for (auto& t : c.timeline) if (!t.done && t.choice >= 0 && t.nation == q.nation && t.against && t.hour <= c.hour + 24 && t.what != Turn::Note && q.stance == Stance::Attack)
+            return "Ready to attack" + (q.legs.empty() ? std::string() : " towards " + c.place(q.legs[0].cell)) + ".";
+        return "At peace.";
+    }
     switch (q.plan) {
     case Hq::Drive: return goal.empty() ? "Advancing." : "Driving on " + goal + ".";
     case Hq::Trap: return goal.empty() ? "Closing a pocket." : "Closing a pocket behind " + goal + ".";

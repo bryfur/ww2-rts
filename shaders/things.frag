@@ -19,6 +19,14 @@ float lumps(vec3 p) {                                                   // smoot
 void main() {
     vec3 n = normalize(vNormal), base = srgb(vColour);
     float foot = length(vPos) * frame.pixel, shine = 0.0;
+    if (vWall.x > 99.5) {                                               // smoke: thinner towards its rim and with age, by dropping pixels
+        float age = vWall.x - 100.0, rim = abs(dot(n, normalize(vPos)));
+        float thick = smoothstep(0.05, 0.75, rim) * (1.0 - smoothstep(0.55, 1.0, age)) * (0.55 + 0.9 * lumps(vWall.yzw * 0.22)) * (1.0 + 1.6 * smoothstep(0.35, 0.0, age));
+        if (thick < 0.12 + 0.88 * unit(hash(ivec2(gl_FragCoord.xy), 5u))) discard;
+        float side = 0.62 + 0.38 * dot(n, frame.sun);
+        outColour = vec4(haze(base * (0.55 + 0.75 * side), vPos, frame.fog, frame.sun), 1.0);
+        return;
+    }
     int m = int(floor(vWall.x + 0.5));
     if (m == 0 && foot < 0.5) {                                         // leaves: clumps light and dark, and a ragged outline
         float k = 1.0 - smoothstep(0.2, 0.5, foot), a = lumps(vWall.yzw * 1.5), b = lumps(vWall.yzw * 4.1);

@@ -1247,6 +1247,13 @@ void write(const std::string& path) {
     std::vector<map::NetEntry> index;
     std::unordered_map<uint64_t, std::vector<map::Site>> sites;
     for (auto& s : spots) {
+        if (s.cls == osm::Mosque) {                             // those of western and central Europe were built after the war
+            const int i = std::clamp(int((s.x - map::kX0) / 1000), 0, int(world.ownerSide) - 1), j = std::clamp(int((s.y - map::kY0) / 1000), 0, int(world.ownerSide) - 1);
+            const uint8_t reg = region[world.owner[size_t(j) * world.ownerSide + size_t(i)]];
+            double lon, lat;
+            map::unproject(s.x, s.y, lon, lat);
+            if (reg == West || reg == North || (lon < 15.5 && lat > 36.5)) continue;
+        }
         map::SiteKind k;
         switch (s.cls) {
             case osm::City: case osm::Town: k = map::SiteKind::Town; break;

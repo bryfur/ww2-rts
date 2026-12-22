@@ -40,6 +40,14 @@ void Bridges::prepare(double x, double y, double dist) {
             b.items.push_back({r.x, r.y, r.length, first, uint32_t(b.vertices.size()) - first});
             b.things.push_back({0, 0, r.deck, 128, 0, uint8_t(r.id * 2654435761u >> 24), kBridgeKind});
         }
+        // The great works, from further off than anything else: their smoke is seen across the country.
+        for (auto& w : world->works) {
+            if (std::hypot(w.x - x, w.y - y) > reach * 1.2) continue;
+            const auto first = uint32_t(b.vertices.size());
+            makeWork(w, [&](float u, float v) { return world->height(w.x + u, w.y + v); }, b.vertices);
+            b.items.push_back({w.x, w.y, 420, first, uint32_t(b.vertices.size()) - first});
+            b.things.push_back({0, 0, 0, 128, 0, uint8_t(map::mix32(int32_t(w.x), int32_t(w.y), 97) >> 24), kBridgeKind});
+        }
         return b;
     });
 }

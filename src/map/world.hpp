@@ -82,6 +82,15 @@ struct Bridge {
     float carries() const { return state <= BridgeState::Prepared ? tonnes : state == BridgeState::Damaged ? 2.0f : state == BridgeState::Military ? 16.0f : 0.0f; }
 };
 
+// Real works and coalfields of 1939 (data/nation/works.tsv; its columns are explained there).
+struct Work {
+    enum Kind : uint8_t { Mines, OreMines, Steelworks, Synthetic, Refinery, Buna, Smelters, Powder, Floor, kKinds } kind = Floor;     // the columns of data/nation/regions.tsv
+    std::string id, name, makes, region, nation;
+    double x = 0, y = 0;                // map metres
+    int share = 0;                      // thousandths of what its region (or, without one, its nation) has of this kind
+    uint8_t output = 100, damage = 0;   // per cent; set by whoever runs the economy, drawn as smoke and ruins
+};
+
 class World {
 public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
@@ -105,6 +114,7 @@ public:
     std::vector<std::pair<uint64_t, BridgeState>> bridgeStates() const;                    // all that are not whole, by id
     void setBridgeStates(const std::vector<std::pair<uint64_t, BridgeState>>& all);         // replaces every state
     uint32_t bridgeChanges() const { return bridgeChanges_; }                               // goes up with every change
+    void setWork(size_t index, int output, int damage);                                     // of works[index]; bridgeChanges() goes up too
     std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
     float height(double x, double y) const;                                    // metres, from the stored heights
     Cover cover(double x, double y) const;                                     // the main class there, from the stored cover
@@ -118,6 +128,7 @@ public:
     std::vector<uint8_t> owner;                 // country id per kilometre
     uint32_t ownerSide = 0;
     std::vector<Fort> forts;
+    std::vector<Work> works;                    // change them only through setWork()
     std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer
     uint32_t landSide = 0;
 
@@ -144,6 +155,7 @@ private:
     void openNet(const std::string& path);
     void openLand(const std::string& path);
     void openForts(const std::string& path);
+    void openWorks(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 

@@ -1,4 +1,4 @@
-// Draws the bridges near the camera. Each is built for its own length, height and state, in the background.
+// Draws the bridges and the great works near the camera. Each is built for its own size and state, in the background.
 #pragma once
 #include "gpu.hpp"
 #include "shapes.hpp"

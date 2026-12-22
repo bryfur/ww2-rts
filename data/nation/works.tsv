@@ -1,0 +1,166 @@
+# Where industry stands: real works and coalfields of 1939, for the map, for bombers and for whoever takes the town.
+# kind: the column of regions.tsv the works belongs to. share: thousandths of what its region has of that kind; for works of other countries (no
+#   region) thousandths of what the country has. What the shares leave out stands somewhere unnamed: it is held with the greater part of its region.
+# nation: who holds the place on 1 September 1939, by its name on the map. makes: what came out of it.
+# Position to about 2 km, put down by us. That the works stood there and what they made is general knowledge, found in any history of the firms and in the
+#   reports named in sources.tsv; every share is our estimate from the size usually given, none is a statistic.
+id	name	kind	makes	region	nation	lon	lat	share	source	confidence	note
+essen_krupp	Krupp, Essen	steelworks	steel, guns, tanks	ruhr	Germany	6.985	51.458	90	ours	low	
+dortmund_hoesch	Hoesch and Dortmund Union	steelworks	steel	ruhr	Germany	7.480	51.522	170	ours	low	
+duisburg_thyssen	August Thyssen, Hamborn	steelworks	steel	ruhr	Germany	6.735	51.490	210	ours	low	
+rheinhausen	Krupp, Rheinhausen	steelworks	steel	ruhr	Germany	6.710	51.410	90	ours	low	
+oberhausen_ghh	Gutehoffnungshütte, Oberhausen	steelworks	steel	ruhr	Germany	6.870	51.490	100	ours	low	
+bochum	Bochumer Verein	steelworks	steel, guns	ruhr	Germany	7.200	51.485	60	ours	low	
+gelsenkirchen	Schalke and Gelsenkirchen	steelworks	steel	ruhr	Germany	7.070	51.520	60	ours	low	
+hattingen	Henrichshütte, Hattingen	steelworks	steel, armour plate	ruhr	Germany	7.185	51.407	30	ours	low	
+gelsenkirchen_pits	Pits round Gelsenkirchen	mines	coal	ruhr	Germany	7.090	51.550	190	ours	low	
+dortmund_pits	Pits round Dortmund	mines	coal	ruhr	Germany	7.420	51.550	210	ours	low	
+essen_pits	Pits round Essen	mines	coal	ruhr	Germany	7.030	51.490	170	ours	low	
+hamborn_pits	Pits round Hamborn	mines	coal	ruhr	Germany	6.760	51.510	130	ours	low	
+recklinghausen_pits	Pits round Recklinghausen	mines	coal	ruhr	Germany	7.200	51.610	140	ours	low	
+aachen_pits	Pits of Aachen	mines	coal	ruhr	Germany	6.150	50.870	50	ours	low	
+gelsenberg	Gelsenberg, Gelsenkirchen-Horst	synthetic	aviation spirit	ruhr	Germany	7.030	51.545	260	USSBS_OIL	medium	
+scholven	Hydrierwerke Scholven, Gelsenkirchen-Buer	synthetic	aviation spirit	ruhr	Germany	7.010	51.600	240	USSBS_OIL	medium	
+wanne_eickel	Krupp Treibstoff, Wanne-Eickel	synthetic	petrol, diesel	ruhr	Germany	7.150	51.530	110	USSBS_OIL	medium	
+holten	Ruhrchemie, Oberhausen-Holten	synthetic	petrol	ruhr	Germany	6.790	51.530	110	USSBS_OIL	medium	
+castrop	Gewerkschaft Victor, Castrop-Rauxel	synthetic	petrol	ruhr	Germany	7.300	51.550	90	USSBS_OIL	medium	
+homberg	Rheinpreussen, Moers-Meerbeck	synthetic	petrol	ruhr	Germany	6.660	51.470	110	USSBS_OIL	medium	
+huels	Chemische Werke Hüls, Marl	buna	rubber	ruhr	Germany	7.100	51.680	1000	ours	low	
+wesseling	Union Kraftstoff, Wesseling	synthetic	petrol	rhine	Germany	6.990	50.830	850	USSBS_OIL	medium	
+ludwigshafen	IG Farben, Ludwigshafen and Oppau	buna	nitrogen, rubber	rhine	Germany	8.430	49.505	700	ours	low	
+mannheim	Daimler-Benz and Lanz, Mannheim	floor	lorries, engines	rhine	Germany	8.470	49.510	120	ours	low	
+koeln_ford	Ford and Humboldt-Deutz, Köln	floor	lorries, engines	rhine	Germany	6.980	51.000	140	ours	low	
+frankfurt	Frankfurt and Rüsselsheim (Opel, VDM)	floor	lorries, propellers	rhine	Germany	8.420	49.990	220	ours	low	
+stuttgart	Daimler-Benz and Bosch, Stuttgart	floor	engines, magnetos	rhine	Germany	9.250	48.790	260	ours	low	
+erftwerk	Erftwerk, Grevenbroich	smelters	aluminium	rhine	Germany	6.590	51.090	250	ours	low	
+voelklingen	Röchling, Völklingen	steelworks	steel	saar	Germany	6.850	49.250	280	ours	low	
+neunkirchen	Neunkirchen	steelworks	steel	saar	Germany	7.170	49.350	220	ours	low	
+dillingen	Dillinger Hütte	steelworks	armour plate	saar	Germany	6.740	49.355	220	ours	low	
+saar_pits	Pits of the Saar	mines	coal	saar	Germany	7.050	49.320	900	ours	low	
+leuna	Leuna	synthetic	petrol, nitrogen	middle	Germany	12.010	51.320	330	USSBS_OIL	medium	
+boehlen	Brabag Böhlen	synthetic	petrol	middle	Germany	12.390	51.200	130	USSBS_OIL	medium	
+magdeburg_brabag	Brabag Magdeburg-Rothensee	synthetic	petrol	middle	Germany	11.660	52.190	120	USSBS_OIL	medium	
+schwarzheide	Brabag Schwarzheide-Ruhland	synthetic	petrol	middle	Germany	13.880	51.470	100	USSBS_OIL	medium	
+luetzkendorf	Wintershall, Lützkendorf	synthetic	petrol, oil	middle	Germany	11.860	51.290	60	USSBS_OIL	medium	
+zeitz	Brabag Zeitz-Tröglitz	synthetic	petrol, diesel	middle	Germany	12.190	51.060	130	USSBS_OIL	medium	
+schkopau	Buna works, Schkopau	buna	rubber	middle	Germany	11.980	51.395	1000	ours	low	
+salzgitter	Hermann Göring works, Salzgitter	steelworks	steel	middle	Germany	10.400	52.155	350	ours	low	
+riesa	Mitteldeutsche Stahlwerke, Riesa and Gröditz	steelworks	steel, guns	middle	Germany	13.290	51.310	250	ours	low	
+salzgitter_ore	Ore of Salzgitter and Peine	oremines	iron ore	middle	Germany	10.350	52.080	700	ours	low	
+bitterfeld_pits	Brown coal round Bitterfeld and Halle	mines	brown coal	middle	Germany	12.330	51.640	350	ours	low	
+lausitz_pits	Brown coal of Lusatia	mines	brown coal	middle	Germany	14.000	51.520	330	ours	low	
+bitterfeld	IG Farben, Bitterfeld	smelters	aluminium, magnesium	middle	Germany	12.290	51.630	400	ours	low	
+lauta	Lautawerk	smelters	aluminium	middle	Germany	14.100	51.450	350	ours	low	
+mansfeld	Mansfeld copper, Eisleben	smelters	copper	middle	Germany	11.540	51.530	150	ours	low	
+piesteritz	Wasag and nitrogen works, Piesteritz	powder	nitrogen, explosives	middle	Germany	12.590	51.870	220	USSBS_PE	medium	
+schoenebeck	Lignose, Schönebeck	powder	powder	middle	Germany	11.740	52.020	100	USSBS_PE	medium	
+berlin	Berlin: Siemens, AEG, Alkett, Daimler-Benz	floor	electrical gear, tanks, guns	middle	Germany	13.270	52.535	330	ours	low	
+magdeburg_grusonwerk	Krupp-Gruson, Magdeburg	floor	tanks	middle	Germany	11.615	52.100	60	ours	low	
+dessau_junkers	Junkers, Dessau	floor	bombers, engines	middle	Germany	12.190	51.830	90	ours	low	
+brandenburg	Opel and Arado, Brandenburg	floor	lorries, aircraft	middle	Germany	12.520	52.410	50	ours	low	
+leipzig	Leipzig: Erla, Hasag	floor	fighters, ammunition	middle	Germany	12.450	51.370	90	ours	low	
+chemnitz	Auto Union, Chemnitz and Zwickau	floor	cars, engines	middle	Germany	12.900	50.830	70	ours	low	
+braunschweig	Büssing and MIAG, Braunschweig	floor	lorries, tanks	middle	Germany	10.540	52.250	60	ours	low	
+erfurt	Erfurt and Suhl: rifles, machine guns	floor	small arms	middle	Germany	10.750	50.700	50	ours	low	
+wolfsburg	Volkswagen works, Fallersleben	floor	repairs, parts	middle	Germany	10.790	52.435	20	ours	low	
+hamburg	Blohm & Voss, Hamburg	floor	submarines, ships	north	Germany	9.955	53.541	230	ours	low	
+bremen_focke	Focke-Wulf and Weser yards, Bremen	floor	aircraft, submarines	north	Germany	8.760	53.110	180	ours	low	
+kiel	Germania and Deutsche Werke, Kiel	floor	submarines, ships	north	Germany	10.165	54.325	170	ours	low	
+rostock_heinkel	Heinkel and Arado, Rostock	floor	bombers	north	Germany	12.090	54.150	110	ours	low	
+hannover_hanomag	Hanomag, Hannover	floor	tractors, half-tracks, guns	north	Germany	9.710	52.360	120	ours	low	
+hamburg_oil	Refineries of Hamburg-Harburg	refinery	petrol, oil	north	Germany	9.970	53.480	600	USSBS_OIL	medium	
+bremen_oil	Refinery of Bremen-Oslebshausen	refinery	petrol, oil	north	Germany	8.710	53.140	150	USSBS_OIL	medium	
+poelitz	Pölitz	synthetic	aviation spirit	north	Germany	14.560	53.560	1000	USSBS_OIL	medium	
+schweinfurt	Ball bearings, Schweinfurt (VKF and Kugelfischer)	floor	bearings	south	Germany	10.215	50.040	140	ours	low	
+nuernberg_man	MAN and Siemens, Nürnberg	floor	tanks, lorries, electrical gear	south	Germany	11.085	49.425	150	ours	low	
+augsburg	Messerschmitt and MAN, Augsburg	floor	aircraft, submarine engines	south	Germany	10.890	48.340	120	ours	low	
+muenchen_bmw	BMW, München	floor	aircraft engines	south	Germany	11.560	48.180	110	ours	low	
+regensburg	Messerschmitt, Regensburg	floor	fighters	south	Germany	12.070	49.000	60	ours	low	
+steyr	Steyr works	floor	small arms, lorries	south	Germany	14.430	48.050	70	ours	low	
+wien	Wien: Saurer, Simmering, Floridsdorf	floor	locomotives, tanks, guns	south	Germany	16.420	48.190	120	ours	low	
+friedrichshafen	Maybach, Dornier, Zahnradfabrik, Friedrichshafen	floor	tank engines, gears	south	Germany	9.480	47.660	60	ours	low	
+erzberg	Erzberg, Styria	oremines	iron ore	south	Germany	14.910	47.525	700	ours	low	
+donawitz	Alpine Montan, Donawitz	steelworks	steel	south	Germany	15.070	47.370	500	ours	low	
+kapfenberg	Böhler, Kapfenberg	steelworks	fine steel	south	Germany	15.290	47.445	150	ours	low	
+toeging	Innwerk, Töging	smelters	aluminium	south	Germany	12.580	48.260	350	ours	low	
+hindenburg_pits	Pits of Hindenburg and Beuthen	mines	coal	silesia	Germany	18.800	50.320	720	ours	low	
+waldenburg_pits	Pits of Waldenburg	mines	coal	silesia	Germany	16.280	50.780	200	ours	low	
+gleiwitz_works	Gleiwitz and Hindenburg	steelworks	steel	silesia	Germany	18.680	50.300	700	ours	low	
+blechhammer	Blechhammer and Heydebreck	synthetic	petrol	silesia	Germany	18.300	50.360	0	USSBS_OIL	medium	
+deschowitz	Schaffgotsch, Deschowitz	synthetic	petrol	silesia	Germany	18.150	50.430	900	USSBS_OIL	medium	
+breslau_famo	FAMO and Linke-Hofmann, Breslau	floor	tractors, railway wagons	silesia	Germany	17.000	51.115	550	ours	low	
+witkowitz	Witkowitz, Mährisch Ostrau	steelworks	steel, armour plate	bohemia	Germany	18.270	49.815	560	ours	low	
+trinec	Trzynietz (Třinec)	steelworks	steel	bohemia	Germany	18.660	49.680	0	ours	low	
+ostrau_pits	Pits of Mährisch Ostrau	mines	coal	bohemia	Germany	18.290	49.850	600	ours	low	
+bruex_pits	Brown coal of Brüx	mines	brown coal	bohemia	Germany	13.640	50.510	350	ours	low	
+pilsen	Škoda, Pilsen	floor	guns, tanks	bohemia	Germany	13.350	49.740	380	ours	low	
+prag_ckd	ČKD, Prag	floor	tanks	bohemia	Germany	14.490	50.105	200	ours	low	
+bruenn	Zbrojovka, Brünn	floor	machine guns	bohemia	Germany	16.650	49.200	230	ours	low	
+bruex_oil	Sudetenländische Treibstoffwerke, Brüx	synthetic	petrol	bohemia	Germany	13.600	50.560	0	USSBS_OIL	medium	
+kattowitz_pits	Pits round Katowice	mines	coal	kattowitz	Poland	19.020	50.260	480	ours	low	
+rybnik_pits	Pits of Rybnik	mines	coal	kattowitz	Poland	18.540	50.100	180	ours	low	
+dabrowa_pits	Pits of Dąbrowa and Sosnowiec	mines	coal	kattowitz	Poland	19.170	50.310	200	ours	low	
+koenigshuette	Huta Piłsudski, Chorzów	steelworks	steel, rails	kattowitz	Poland	18.960	50.300	340	ours	low	
+huta_pokoj	Huta Pokój, Nowy Bytom	steelworks	steel	kattowitz	Poland	18.880	50.280	230	ours	low	
+huta_bankowa	Huta Bankowa, Dąbrowa	steelworks	steel	kattowitz	Poland	19.190	50.325	130	ours	low	
+drohobycz	Polmin, Drohobycz	refinery	petrol, oil	galicia	Poland	23.520	49.350	450	ours	low	
+boryslaw	Oilfield of Borysław	refinery	crude oil	galicia	Poland	23.430	49.290	0	ours	low	
+stalowa_wola	Zakłady Południowe, Stalowa Wola	floor	guns, steel		Poland	22.055	50.555	60	ours	low	
+starachowice	Starachowice works	floor	guns, shells, steel		Poland	21.080	51.045	100	ours	low	
+radom	Fabryka Broni, Radom	floor	rifles, pistols		Poland	21.150	51.395	60	ours	low	
+skarzysko	Ammunition works, Skarżysko-Kamienna	floor	ammunition		Poland	20.870	51.110	90	ours	low	
+warsaw_pzinz	PZInż and Państwowa Fabryka Karabinów, Warszawa	floor	tanks, lorries, machine guns		Poland	20.970	52.230	140	ours	low	
+warsaw_pzl	PZL, Warszawa-Okęcie	floor	aircraft		Poland	20.975	52.180	70	ours	low	
+mielec	PZL, Mielec	floor	aircraft		Poland	21.460	50.310	20	ours	low	
+rzeszow	PZL and Cegielski, Rzeszów	floor	aircraft engines, guns		Poland	22.000	50.030	50	ours	low	
+poznan_cegielski	Cegielski, Poznań	floor	locomotives, machines		Poland	16.920	52.390	80	ours	low	
+ostrowiec	Ostrowiec works	floor	steel, shells		Poland	21.400	50.940	50	ours	low	
+pionki	Powder works, Pionki	powder	powder		Poland	21.450	51.480	450	ours	low	
+briey	Ore basin of Briey	oremines	iron ore	luxemburg	France	5.950	49.250	450	ours	low	
+longwy_ore	Ore of Longwy and Thionville	oremines	iron ore	luxemburg	France	5.800	49.500	350	ours	low	
+esch	ARBED, Esch-Belval	steelworks	steel	luxemburg	Luxembourg	5.950	49.500	330	ours	low	
+differdingen	HADIR, Differdange	steelworks	steel	luxemburg	Luxembourg	5.890	49.520	130	ours	low	
+hayange	De Wendel, Hayange and Thionville	steelworks	steel	luxemburg	France	6.060	49.330	330	ours	low	
+seraing	Cockerill and Ougrée-Marihaye, Liège	steelworks	steel, guns	belgium	Belgium	5.500	50.610	380	ours	low	
+charleroi	Charleroi	steelworks	steel	belgium	Belgium	4.440	50.410	260	ours	low	
+denain	Denain-Anzin and Valenciennes	steelworks	steel	belgium	France	3.400	50.330	180	ours	low	
+lens_pits	Pits of Lens and Béthune	mines	coal		France	2.780	50.440	600	ours	low	
+creusot	Schneider, Le Creusot	floor	guns, tanks, armour		France	4.430	46.800	100	ours	low	
+renault	Renault, Boulogne-Billancourt	floor	tanks, lorries		France	2.230	48.825	110	ours	low	
+citroen	Citroën, Paris-Javel	floor	lorries		France	2.277	48.843	60	ours	low	
+toulouse	Dewoitine and Latécoère, Toulouse	floor	aircraft		France	1.370	43.620	50	ours	low	
+saint_etienne	Arms works, Saint-Étienne	floor	small arms		France	4.390	45.450	60	ours	low	
+krivoi_rog	Ore of Krivoi Rog	oremines	iron ore	krivoirog	Soviet Union	33.390	47.910	1000	ours	low	
+nikopol	Manganese of Nikopol	oremines	manganese ore, for hard steel	krivoirog	Soviet Union	34.400	47.570	0	ours	low	
+zaporozhye	Zaporizhstal and the Dnieper dam	steelworks	steel, power	krivoirog	Soviet Union	35.160	47.865	330	ours	low	
+dnepropetrovsk	Petrovsky works, Dnepropetrovsk	steelworks	steel	krivoirog	Soviet Union	34.980	48.480	250	ours	low	
+kharkov	Works No. 183, Kharkov	floor	tanks, tractors		Soviet Union	36.310	49.985	50	ours	low	
+leningrad_kirov	Kirov works, Leningrad	floor	heavy tanks, guns		Soviet Union	30.260	59.880	70	ours	low	
+stalingrad_tractor	Tractor works, Stalingrad	floor	tanks, tractors		Soviet Union	44.560	48.800	40	ours	low	
+gorky_gaz	GAZ, Gorky	floor	lorries, light tanks		Soviet Union	43.880	56.250	60	ours	low	
+moscow_zis	ZIS, Moscow	floor	lorries		Soviet Union	37.650	55.705	60	ours	low	
+tula	Arms works, Tula	floor	small arms		Soviet Union	37.610	54.205	40	ours	low	
+stalino	Stalino and Makeyevka	steelworks	steel		Soviet Union	37.850	48.030	170	ours	low	
+mariupol	Azovstal and Ilyich works, Mariupol	steelworks	steel, armour plate		Soviet Union	37.590	47.100	100	ours	low	
+baku	Oilfields and refineries of Baku	refinery	crude oil, petrol		Soviet Union	49.950	40.390	720	ours	low	
+grozny	Grozny	refinery	crude oil, petrol		Soviet Union	45.690	43.310	80	ours	low	
+maikop	Oilfield of Maikop	refinery	crude oil		Soviet Union	39.850	44.420	70	ours	low	
+ploesti	Ploiești: Astra Română, Concordia Vega, Româno-Americană	refinery	petrol, oil		Romania	26.030	44.930	850	ours	low	
+kiruna	Kiirunavaara	oremines	iron ore		Sweden	20.200	67.840	550	ours	low	
+gaellivare	Malmberget, Gällivare	oremines	iron ore		Sweden	20.660	67.180	250	ours	low	
+goeteborg_skf	SKF, Göteborg	floor	bearings		Sweden	12.000	57.730	200	ours	low	
+diosgyoer	Diósgyőr	steelworks	steel, guns		Hungary	20.690	48.100	400	ours	low	
+csepel	Manfréd Weiss, Csepel	floor	vehicles, ammunition, aircraft		Hungary	19.070	47.430	300	ours	low	
+torino_fiat	Fiat, Torino	floor	lorries, tanks, aircraft		Italy	7.640	45.030	200	ours	low	
+milano	Breda and Alfa Romeo, Milano	floor	guns, aircraft		Italy	9.220	45.530	160	ours	low	
+genova_ansaldo	Ansaldo, Genova	floor	guns, tanks, ships		Italy	8.870	44.420	130	ours	low	
+terni	Terni	floor	steel, armour plate		Italy	12.660	42.570	60	ours	low	
+coventry	Coventry: Alvis, Daimler, Rolls-Royce engines	floor	engines, armoured cars		United Kingdom	-1.510	52.410	60	ours	low	
+birmingham	Birmingham: BSA, Austin, Castle Bromwich	floor	small arms, lorries, aircraft		United Kingdom	-1.830	52.480	100	ours	low	
+derby	Rolls-Royce, Derby	floor	aircraft engines		United Kingdom	-1.470	52.900	40	ours	low	
+sheffield	Vickers and English Steel, Sheffield	floor	steel, armour, guns		United Kingdom	-1.430	53.400	50	ours	low	
+newcastle_vickers	Vickers-Armstrongs, Elswick	floor	guns, tanks		United Kingdom	-1.640	54.965	50	ours	low	
+southampton_supermarine	Supermarine, Southampton	floor	fighters		United Kingdom	-1.380	50.900	15	ours	low	
+clyde	Yards of the Clyde	floor	ships		United Kingdom	-4.380	55.890	70	ours	low	
+belfast_harland	Harland & Wolff and Short, Belfast	floor	ships, aircraft		United Kingdom	-5.900	54.610	40	ours	low	
+woolwich	Royal Arsenal, Woolwich	floor	guns, shells		United Kingdom	0.080	51.495	40	ours	low	

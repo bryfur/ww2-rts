@@ -128,6 +128,13 @@ void World::setBridge(uint64_t id, BridgeState s) {
     if (s == BridgeState::Whole ? !bridgeStates_.erase(id) : !(std::exchange(bridgeStates_[id], s) != s)) return;
     ++bridgeChanges_;
 }
+void World::setWork(size_t i, int output, int damage) {
+    std::lock_guard lock(bridgeMutex_);
+    if (i >= works.size()) return;
+    const auto o = uint8_t(std::clamp(output, 0, 100)), d = uint8_t(std::clamp(damage, 0, 100));
+    if (works[i].output / 10 != o / 10 || works[i].damage / 10 != d / 10) ++bridgeChanges_;     // the picture only shows tenths
+    works[i].output = o, works[i].damage = d;
+}
 std::vector<std::pair<uint64_t, BridgeState>> World::bridgeStates() const {
     std::lock_guard lock(bridgeMutex_);
     return {bridgeStates_.begin(), bridgeStates_.end()};

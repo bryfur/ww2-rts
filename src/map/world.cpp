@@ -103,7 +103,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv");
     return true;
 }
 
@@ -135,12 +135,34 @@ void World::openLand(const std::string& path) {
     if (landSide > 8192 || ZSTD_decompress(land.data(), land.size(), b.data() + 16, b.size() - 16) != land.size()) land.clear(), landSide = 0;
 }
 
+namespace {
+std::vector<std::string> columns(const std::string& line) {
+    std::vector<std::string> c(1);
+    for (char k : line) if (k == '\t') c.emplace_back(); else c.back() += k;
+    return c;
+}
+}  // namespace
+
+void World::openWorks(const std::string& path) {
+    static const char* kinds[] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        const auto k = c.size() < 9 ? std::end(kinds) : std::find(std::begin(kinds), std::end(kinds), c[2]);
+        if (l[0] == '#' || k == std::end(kinds)) continue;
+        Work w;
+        w.id = c[0], w.name = c[1], w.kind = Work::Kind(k - kinds), w.makes = c[3], w.region = c[4], w.nation = c[5], w.share = std::atoi(c[8].c_str());
+        project(std::strtod(c[6].c_str(), nullptr), std::strtod(c[7].c_str(), nullptr), w.x, w.y);
+        if (!w.share) w.output = 0;                             // not built yet, or worked out
+        works.push_back(std::move(w));
+    }
+}
+
 void World::openForts(const std::string& path) {
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
         if (l.empty() || l[0] == '#' || l.starts_with("name\t")) continue;
-        std::vector<std::string> c(1);
-        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        const auto c = columns(l);
         if (c.size() < 8) continue;
         Fort o;
         o.name = c[0], o.nation = c[1];

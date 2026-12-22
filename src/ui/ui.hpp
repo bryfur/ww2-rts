@@ -230,12 +230,28 @@ private:
     size_t heard_ = 0;
     std::vector<int16_t> known_;
     int scroll_ = 0;
+    // The ground of a battle: it may be cut anew, larger and with another corner, while the battle goes on.
+    struct Extent { double x = 0, y = 0, w = 0, h = 0; bool operator==(const Extent&) const = default; };       // map metres
     // What lay on the table for the battles one is not looking at now, by key: many go on at once.
-    struct Desk { std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; };
+    struct Desk { int key = -1, into = -1; std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::map<int, int> first; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; Extent extent{}; std::vector<int32_t> ids; int heardTick = -1; };
     std::map<int, Desk> desks_;
     bool late_ = false;                                         // what is being read out happened a while ago
     bool briefed_ = false;                                      // this one has shown its paper
     static int table(const app::Game& g) { return g.now() && !g.stands.empty() && g.stands[0].now.get() == g.now() ? g.stands[0].key : -1; }       // the one that lies there, not the one asked for
+    static Extent extent(const app::Game&);
+    static bool atTable(const app::Game&, const Camera&);      // the camera is down at the battle on the table
+    void moved(app::View&, app::Game&);                        // the same battle on other ground, or with others in it
+    void adopt(app::Game&, Desk&);                             // its battle has become part of the one on the table: the papers go over
+    void gather(app::Game&);
+    static void shift(std::map<int, Plan>&, double x, double y);
+    std::map<int, int> first_;                                  // one company of every battalion with a draft, to find it again among others
+    Extent extent_{};
+    std::vector<int32_t> ids_;                                  // Stand::ids of the battle these papers are about
+    int heardTick_ = -1;                                        // of the last event read out
+    int picked_ = -1;                                           // the battle he went to by hand, and where the camera was then
+    Spot pickedAt_{};
+    int landing_ = -1;                                          // on its way there: once it is on the table, to where its troops are
+    void land(app::Game&);
     std::vector<int> selection_;                                // as it was when the papers were last looked after
     size_t tableSize_ = 0;                                      // companies of the battle these papers are about
     std::string tableName_;

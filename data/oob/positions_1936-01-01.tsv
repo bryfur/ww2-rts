@@ -1,0 +1,450 @@
+unit	part	level	job	regiment	battalion	place	lat	lon	facing	width_km	mission	target	target_lat	target_lon	prepared	source	confidence	km_from_unit	note
+# Garrisons of regiments on 1 January 1936. The place is the staff's; battalions elsewhere are in the note. Columns as in positions.tsv.
+ger_d1	Infantry Regiment 1	regiment	line	1		Königsberg	54.706	20.511			garrison				none	ldw,dewiki	high	0	I, II and III there. II of men of the Landespolizei in October 1935
+ger_d1	Infantry Regiment 22	regiment	line	2		Gumbinnen	54.592	22.200			garrison				none	ldw,dewiki	high	109	I and III there, II at Goldap
+ger_d1	Infantry Regiment 43	regiment	line	3		Insterburg	54.633	21.816			garrison				none	ldw,dewiki	high	84	I and II there, III at Tilsit. Raised in October 1935 out of training battalions of the 1st and 22nd
+ger_d11	Infantry Regiment 2	regiment	line	1		Allenstein	53.784	20.493			garrison				none	ldw,dewiki	high	0	I at Ortelsburg and Allenstein, II at Allenstein, III at Bischofsburg
+ger_d11	Infantry Regiment 23	regiment	line	2		Rastenburg	54.077	21.375			garrison				none	ldw,dewiki	high	66	I and II there, III at Lötzen
+ger_d11	Infantry Regiment 44	regiment	line	3		Bartenstein	54.254	20.808			garrison				none	ldw,dewiki	high	56	I at Sensburg, II at Heilsberg, III there. New: one battalion of Landespolizei, two training battalions
+ger_d21	Infantry Regiment 3	regiment	line	1		Deutsch Eylau	53.590	19.360			garrison				none	ldw,dewiki	high	63	I at Mohrungen, II there, III at Osterode
+ger_d21	Infantry Regiment 24	regiment	line	2		Braunsberg	54.380	19.820			garrison				none	ldw,dewiki	high	37	I there, of Landespolizei, II at Preußisch Eylau, III there
+ger_d21	Infantry Regiment 45	regiment	line	3		Marienburg	54.036	19.027			garrison				none	ldw,dewiki	high	28	I there, II at Marienwerder, III at Elbing
+ger_k_e	Cavalry Regiment 1	regiment	scouts	1		Insterburg	54.633	21.816			garrison				none	dewiki,ours	medium	159	Tilsit and Insterburg
+ger_k_e	Cavalry Regiment 2	regiment	scouts	2		Osterode	53.697	19.965			garrison				none	dewiki,ours	medium	0	Osterode and Allenstein
+ger_d2	Infantry Regiment 4	regiment	line	1		Kolberg	54.176	15.583			garrison				none	ldw,dewiki	high	107	I at Neustettin, II and III there, IV at Treptow of Landespolizei Regiment 23. Four battalions, to be split in October
+ger_d2	Infantry Regiment 5	regiment	line	2		Stettin	53.429	14.553			garrison				none	ldw,dewiki	high	0	I, II and IV there, IV of Landespolizei Regiment 23; III at Greifswald
+ger_d2	Infantry Regiment 25	regiment	line	3		Stargard	53.337	15.050			garrison				none	ldw,dewiki	high	35	I there, II at Deutsch Krone, III at Schneidemühl, IV at Köslin of Landespolizei
+ger_d12	Infantry Regiment 6	regiment	line	1		Lübeck	53.869	10.687			garrison				none	ldw,dewiki	high	55	II there, III at Ratzeburg; the I went to another regiment and is not replaced yet
+ger_d12	Infantry Regiment 27	regiment	line	2		Rostock	54.089	12.140			garrison				none	ldw,dewiki	high	70	I at Wismar, II and III there
+ger_d12	Infantry Regiment 48	regiment	line	3		Neustrelitz	53.360	13.073			garrison				none	ldw,dewiki	high	114	I and II there, III at Döberitz until barracks at Güstrow are ready in April
+ger_d3	Infantry Regiment 8	regiment	line	1		Frankfurt (Oder)	52.347	14.551			garrison				none	ldw,dewiki	high	0	I, II and III there
+ger_d3	Infantry Regiment 29	regiment	line	2		Crossen	52.045	15.090			garrison				none	ldw,dewiki	high	50	I at Cottbus, II there, III at Guben
+ger_d3	Infantry Regiment 50	regiment	line	3		Küstrin	52.585	14.630			garrison				none	ldw,dewiki	high	27	I at Landsberg an der Warthe, II and III there; no regimental staff yet
+ger_d23	Infantry Regiment 9	regiment	line	1		Potsdam	52.399	13.066			garrison				none	ldw,dewiki,memory	high	0	I, II and III there, III of Landespolizei
+ger_d23	Infantry Regiment 67	regiment	line	2		Berlin-Spandau	52.535	13.200			garrison				none	ldw,dewiki,memory	high	18	I, II and III there
+ger_d23	Infantry Regiment 68	regiment	line	3		Brandenburg an der Havel	52.417	12.550			garrison				none	ldw,dewiki,memory	high	35	I and II there, of Landespolizei and the 8th Regiment; no III
+ger_pz3	Tank Regiment 5	regiment	tanks	1		Wünsdorf	52.170	13.470			garrison				none	ldw,dewiki	high	0	Out of the instruction command at Zossen
+ger_pz3	Tank Regiment 6	regiment	tanks	2		Neuruppin	52.928	12.803			garrison				none	ldw,dewiki	medium	96	From four squadrons of the 4th Cavalry and the instruction command; at Zossen first
+ger_pz3	Rifle Regiment 3	regiment	line	1		Eberswalde	52.835	13.820			garrison				none	ldw,dewiki	medium	78	
+ger_k_m	Cavalry Regiment 5	regiment	scouts	1		Stolp	54.464	17.029			garrison				none	dewiki,ours	medium	306	Stolp and Belgard
+ger_k_m	Cavalry Regiment 6	regiment	scouts	2		Schwedt	53.060	14.282			garrison				none	dewiki,ours	medium	79	Pasewalk, Schwedt and Demmin
+ger_k_m	Cavalry Regiment 9	regiment	scouts	3		Fürstenwalde	52.361	14.062			garrison				none	dewiki,ours	medium	0	Fürstenwalde and Beeskow
+ger_k_m	Cavalry Regiment 3	regiment	scouts	4		Rathenow	52.607	12.337			garrison				none	dewiki,ours	medium	120	Rathenow and Stendal
+ger_d4	Infantry Regiment 10	regiment	line	1		Dresden	51.051	13.738			garrison				none	ldw,dewiki	high	0	I there, II at Königsbrück of Landespolizei, III at Dresden or Meissen
+ger_d4	Infantry Regiment 52	regiment	line	2		Bautzen	51.180	14.435			garrison				none	ldw,dewiki	high	51	II there, III at Löbau; no I
+ger_d4	Infantry Regiment 101	regiment	line	3		Freiberg	50.918	13.340			garrison				none	ldw,dewiki	high	32	I at Döbeln, II at Freiberg, III at Dresden for the time; the staff's place is ours
+ger_d14	Infantry Regiment 11	regiment	line	1		Leipzig	51.340	12.371			garrison				none	ldw,dewiki	high	0	I, II and III there, I of Landespolizei
+ger_d14	Infantry Regiment 32	regiment	line	2		Grimma	51.234	12.720			garrison				none	ldw,dewiki	high	27	I there, II at Eilenburg of Landespolizei; no III
+ger_d14	Infantry Regiment 53	regiment	line	3		Naumburg	51.152	11.810			garrison				none	ldw,dewiki	high	44	I at Weißenfels of Landespolizei, III there; no II
+ger_d13	Infantry Regiment 12	regiment	line	1		Halberstadt	51.896	11.056			garrison				none	ldw,dewiki	high	47	I at Blankenburg of Landespolizei, II at Quedlinburg, III there
+ger_d13	Infantry Regiment 33	regiment	line	2		Dessau	51.839	12.246			garrison				none	ldw,dewiki	high	53	I there, II at Bernburg of Landespolizei, III at Zerbst
+ger_d13	Infantry Regiment 66	regiment	line	3		Magdeburg	52.131	11.632			garrison				none	ldw,dewiki	high	0	I and II there, of Landespolizei and the 12th; no III
+ger_d24	Infantry Regiment 31	regiment	line	1		Plauen	50.497	12.138			garrison				none	ldw,dewiki	high	67	I and III there, II at Zwickau of Landespolizei
+ger_d24	Infantry Regiment 102	regiment	line	2		Chemnitz	50.836	12.929			garrison				none	ldw,dewiki	high	0	I there of Landespolizei, II at Altenburg, III at Glauchau
+ger_d24	Infantry Regiment 103	regiment	line	3		Ohrdruf	50.828	10.730			garrison				none	ldw,dewiki	high	154	I there of Landespolizei, II at Erfurt; no III; barracks at Saalfeld and Jena not ready
+ger_pz1	Tank Regiment 1	regiment	tanks	1		Erfurt	50.977	11.035			garrison				none	ldw,dewiki	high	21	
+ger_pz1	Tank Regiment 2	regiment	tanks	2		Eisenach	50.981	10.315			garrison				none	ldw,dewiki	high	71	Moved in on 20 October 1935; one battalion from the instruction command at Ohrdruf, one from the 7th Cavalry
+ger_pz1	Rifle Regiment 1	regiment	line	1		Weimar	50.980	11.329			garrison				none	ldw,dewiki	high	0	The 11th Cavalry with a battalion of the 14th Infantry
+ger_d5	Infantry Regiment 14	regiment	line	1		Konstanz	47.660	9.176			garrison				none	ldw,dewiki,memory	high	102	I and III there; II and the training battalion went to the 75th
+ger_d5	Infantry Regiment 35	regiment	line	2		Tübingen	48.523	9.052			garrison				none	ldw,dewiki,memory	high	71	I, II and III there, III of Landespolizei, later at Reutlingen
+ger_d5	Infantry Regiment 56	regiment	line	3		Ulm	48.398	9.992			garrison				none	ldw,dewiki,memory	high	0	I, II and III there
+ger_d5	Infantry Regiment 75	regiment	line	4		Donaueschingen	47.955	8.497			garrison				none	ldw,dewiki,memory	high	121	I at Villingen, II there
+ger_d15	Infantry Regiment 13	regiment	line	1		Ludwigsburg	48.897	9.192			garrison				none	ldw,dewiki	high	114	I at Ulm, II at Stuttgart-Bad Cannstatt, III at Stuttgart, IV at Schwäbisch Gmünd
+ger_d15	Infantry Regiment 34	regiment	line	2		Heilbronn	49.140	9.221			garrison				none	ldw,dewiki	high	90	I and II there, III at Ludwigsburg of Landespolizei
+ger_d15	Infantry Regiment 55	regiment	line	3		Würzburg	49.794	9.951			garrison				none	ldw,dewiki	high	0	I and II there, III at Bad Mergentheim
+ger_pz2	Tank Regiment 3	regiment	tanks	1		Kamenz	51.270	14.090			garrison				none	ldw,dewiki	medium	333	Of the 12th Cavalry; from memory
+ger_pz2	Tank Regiment 4	regiment	tanks	2		Ohrdruf	50.828	10.730			garrison				none	ldw,dewiki	medium	126	From memory
+ger_pz2	Rifle Regiment 2	regiment	line	1		Meiningen	50.568	10.415			garrison				none	ldw,dewiki	medium	91	
+ger_d6	Infantry Regiment 18	regiment	line	1		Paderborn	51.719	8.754			garrison				none	ldw,dewiki	high	38	I and II there or at Detmold, III at Bielefeld of Landespolizei
+ger_d6	Infantry Regiment 37	regiment	line	2		Osnabrück	52.274	8.051			garrison				none	ldw,dewiki	high	42	I at Lingen, II and III there
+ger_d6	Infantry Regiment 58	regiment	line	3		Herford	52.115	8.673			garrison				none	ldw,dewiki	high	13	I there, II at Minden of Landespolizei, III at Bückeburg
+ger_d16	Infantry Regiment 39	regiment	line	1		Münster	51.962	7.626			garrison				none	ldw,dewiki	high	0	I and II there, III at Rheine of Landespolizei
+ger_d16	Infantry Regiment 60	regiment	line	2		Iserlohn	51.375	7.703			garrison				none	ldw,dewiki	high	65	I at Hamm of Landespolizei Regiment 64, II and III there
+ger_d16	Infantry Regiment 64	regiment	line	3		Soest	51.576	8.106			garrison				none	ldw,dewiki	high	54	I at Hamm, II at Arnsberg, III there
+ger_d7	Infantry Regiment 19	regiment	line	1		München	48.137	11.575			garrison				none	ldw,dewiki	high	0	I and II there, II of Landespolizei, III at Freising
+ger_d7	Infantry Regiment 40	regiment	line	2		Augsburg	48.372	10.899			garrison				none	ldw,dewiki	high	56	I there of Landespolizei, II there, III at Erlangen
+ger_d7	Infantry Regiment 61	regiment	line	3		München	48.137	11.575			garrison				none	ldw,dewiki	high	0	I, II and III there; III of Landespolizei
+ger_d10	Infantry Regiment 20	regiment	line	1		Regensburg	49.015	12.102			garrison				none	ldw,dewiki,memory	high	0	I and II there, III at Deggendorf
+ger_d10	Infantry Regiment 41	regiment	line	2		Amberg	49.443	11.863			garrison				none	ldw,dewiki,memory	high	51	I and II there, III at Weiden of Landespolizei
+ger_d10	Infantry Regiment 62	regiment	line	3		Landshut	48.530	12.162			garrison				none	ldw,dewiki,memory	high	54	I and II there, some companies at Passau, III at Passau
+ger_d17	Infantry Regiment 21	regiment	line	1		Nürnberg	49.454	11.078			garrison				none	ldw,dewiki	high	0	I and II there, III at Fürth of Landespolizei
+ger_d17	Infantry Regiment 42	regiment	line	2		Bayreuth	49.948	11.579			garrison				none	ldw,dewiki	high	66	I and III there, II at Coburg
+ger_d17	Infantry Regiment 63	regiment	line	3		Ingolstadt	48.765	11.424			garrison				none	ldw,dewiki	high	81	I and II there, III at Neuburg an der Donau
+ger_gbb	Mountain Regiment 99	regiment	line	1		Füssen	47.571	10.702			garrison				none	ldw,dewiki,ours	medium	31	Of battalions of the 19th and 40th Infantry in October 1935
+ger_gbb	Mountain Regiment 100	regiment	line	2		Bad Reichenhall	47.729	12.878			garrison				none	ldw,dewiki,ours	medium	136	III of the training battalion of the 19th Infantry
+ger_d8	Infantry Regiment 7	regiment	line	1		Schweidnitz	50.844	16.489			garrison				none	ldw,dewiki	high	103	I at Breslau of Landespolizei, II at Glatz, III there
+ger_d8	Infantry Regiment 28	regiment	line	2		Oppeln	50.671	17.926			garrison				none	ldw,dewiki	high	0	I at Neisse, II there, III at Neustadt in Oberschlesien
+ger_d8	Infantry Regiment 84	regiment	line	3		Gleiwitz	50.298	18.677			garrison				none	ldw,dewiki	high	67	I there, II at Cosel; no III
+ger_d8	Infantry Regiment 49	regiment	line	4		Breslau	51.103	17.030			garrison				none	ldw,dewiki	high	79	I at Oels, II, III and IV there, IV of Landespolizei. The core of the 28th Division of October
+ger_d18	Infantry Regiment 30	regiment	line	1		Görlitz	51.155	14.989			garrison				none	ldw,dewiki	high	82	I and II there, III at Hirschberg, IV not named by its page
+ger_d18	Infantry Regiment 51	regiment	line	2		Liegnitz	51.210	16.162			garrison				none	ldw,dewiki	high	0	I at Jauer, II there, III at Striegau of Landespolizei; no staff yet
+ger_d18	Infantry Regiment 54	regiment	line	3		Glogau	51.664	16.084			garrison				none	ldw,dewiki	high	51	I and II there, III at Freystadt
+ger_k_s	Cavalry Regiment 8	regiment	scouts	1		Brieg	50.861	17.467			garrison				none	dewiki,ours	medium	0	Brieg, Oels and Namslau
+ger_k_s	Cavalry Regiment 10	regiment	scouts	2		Züllichau	52.080	15.620			garrison				none	dewiki,ours	medium	186	Züllichau and Torgau
+ger_d9	Infantry Regiment 15	regiment	line	1		Kassel	51.317	9.500			garrison				none	ldw,dewiki	high	100	I, II and III there, I of Landespolizei
+ger_d9	Infantry Regiment 36	regiment	line	2		Gießen	50.587	8.676			garrison				none	ldw,dewiki	high	0	I and II there, III at Wetzlar of Landespolizei
+ger_d9	Infantry Regiment 57	regiment	line	3		Siegen	50.875	8.024			garrison				none	ldw,dewiki	high	56	I at Hammelburg of Landespolizei, II at Marburg, III there
+ger_d19	Infantry Regiment 17	regiment	line	1		Braunschweig	52.266	10.527			garrison				none	ldw,dewiki	high	55	I there, II at Celle, III at Goslar
+ger_d19	Infantry Regiment 38	regiment	line	2		Göttingen	51.534	9.932			garrison				none	ldw,dewiki	high	94	I at Northeim, II there, III at Hameln. Sent to Wiesbaden in the spring
+ger_d19	Infantry Regiment 59	regiment	line	3		Hildesheim	52.151	9.951			garrison				none	ldw,dewiki	high	29	I there, II and III at Hannover, III of Landespolizei
+ger_d20	Infantry Regiment 26	regiment	line	1		Flensburg	54.788	9.437			garrison				none	ldw,dewiki	high	142	I at Rendsburg, II at Schleswig, III there. The core of the 30th Division of October
+ger_d20	Infantry Regiment 46	regiment	line	2		Neumünster	54.074	9.985			garrison				none	ldw,dewiki	high	58	I and III there, II at Eutin
+ger_d20	Infantry Regiment 47	regiment	line	3		Hamburg	53.551	9.993			garrison				none	ldw,dewiki	high	0	I, II and III there, all with Landespolizei
+ger_d20	Infantry Regiment 69	regiment	line	4		Hamburg	53.551	9.993			garrison				none	ldw,dewiki	high	0	I there, II at Wandsbek, III at Harburg, II and III with Landespolizei
+ger_d22	Infantry Regiment 16	regiment	line	1		Oldenburg	53.140	8.215			garrison				none	ldw,dewiki	high	40	I there of Landespolizei, III there; no II
+ger_d22	Infantry Regiment 65	regiment	line	2		Bremen	53.076	8.807			garrison				none	ldw,dewiki	high	0	I at Delmenhorst, II and III there
+ger_k_w	Cavalry Regiment 13	regiment	scouts	1		Hannover	52.371	9.733			garrison				none	dewiki,ours	medium	5	Hannover and Lüneburg
+ger_k_w	Cavalry Regiment 14	regiment	scouts	2		Ludwigslust	53.325	11.497			garrison				none	dewiki,ours	medium	154	Ludwigslust, Parchim and Schleswig
+ger_k_w	Cavalry Regiment 15	regiment	scouts	3		Paderborn	51.719	8.754			garrison				none	dewiki,ours	medium	103	Paderborn, Neuhaus and Münster
+ger_k_g	Cavalry Regiment 17	regiment	scouts	1		Bamberg	49.899	10.901			garrison				none	dewiki,ours	medium	0	Bamberg, Ansbach and Straubing
+ger_k_g	Cavalry Regiment 18	regiment	scouts	2		Stuttgart	48.782	9.177			garrison				none	dewiki,ours	medium	176	Bad Cannstatt and Ludwigsburg
+ger_lp1	Landespolizei at Köln	regiment	line	1		Köln	50.933	6.950			garrison				none	ldw,ours	medium	34	Three battalions became the first Regiment 78 in 1936
+ger_lp1	Landespolizei at Düsseldorf, Essen and Mülheim	group	line	2		Essen	51.457	7.012			garrison				none	ldw,ours	medium	31	Three battalions became the first Regiment 77
+ger_lp1	Landespolizei at Duisburg, Bochum and Wesel	group	line	3		Duisburg	51.432	6.765			garrison				none	ldw,ours	medium	23	Three battalions became Regiment 79
+ger_lp2	Landespolizei at Koblenz	regiment	line	1		Koblenz	50.354	7.579			garrison				none	ldw,ours	medium	83	Became I battalion of Regiment 80
+ger_lp3	Landespolizei at Freiburg	regiment	line	1		Freiburg im Breisgau	47.996	7.852			garrison				none	ldw,ours	medium	120	Became III battalion of Regiment 75
+pol_d8	13th Infantry Regiment	regiment	line	1		Pułtusk	52.703	21.083			garrison				none	plwiki	high	40	
+pol_d8	21st Infantry Regiment	regiment	line	2		Warszawa	52.230	21.012			garrison				none	plwiki	high	32	
+pol_d8	32nd Infantry Regiment	regiment	line	3		Modlin	52.440	20.680			garrison				none	plwiki	high	0	A battalion at Działdowo
+pol_d18	33rd Infantry Regiment	regiment	line	1		Łomża	53.178	22.059			garrison				none	plwiki	high	0	
+pol_d18	42nd Infantry Regiment	regiment	line	2		Białystok	53.133	23.164			garrison				none	plwiki	high	74	
+pol_d18	71st Infantry Regiment	regiment	line	3		Zambrów	52.986	22.243			garrison				none	plwiki	high	25	
+pol_d28	15th Infantry Regiment	regiment	line	1		Dęblin	51.559	21.848			garrison				none	plwiki	high	94	
+pol_d28	36th Infantry Regiment	regiment	line	2		Warszawa	52.230	21.012			garrison				none	plwiki	high	0	
+pol_d28	72nd Infantry Regiment	regiment	line	3		Radom	51.403	21.147			garrison				none	plwiki	high	92	
+pol_d3	7th Legions Infantry Regiment	regiment	line	1		Chełm	51.143	23.470			garrison				none	plwiki	high	49	
+pol_d3	8th Legions Infantry Regiment	regiment	line	2		Lublin	51.251	22.570			garrison				none	plwiki	high	76	
+pol_d3	9th Legions Infantry Regiment	regiment	line	3		Zamość	50.723	23.252			garrison				none	plwiki	high	0	
+pol_d13	43rd Infantry Regiment	regiment	line	1		Dubno	50.408	25.762			garrison				none	plwiki	high	42	
+pol_d13	44th Infantry Regiment	regiment	line	2		Równe	50.620	26.250			garrison				none	plwiki	high	0	
+pol_d13	45th Infantry Regiment	regiment	line	3		Równe	50.620	26.250			garrison				none	plwiki	high	0	
+pol_d27	23rd Infantry Regiment	regiment	line	1		Włodzimierz	50.850	24.320			garrison				none	plwiki	high	49	
+pol_d27	24th Infantry Regiment	regiment	line	2		Łuck	50.750	25.330			garrison				none	plwiki	high	68	
+pol_d27	50th Infantry Regiment	regiment	line	3		Kowel	51.215	24.701			garrison				none	plwiki	high	0	
+pol_d1	1st Legions Infantry Regiment	regiment	line	1		Wilno	54.689	25.280			garrison				none	plwiki	high	0	
+pol_d1	5th Legions Infantry Regiment	regiment	line	2		Wilno	54.689	25.280			garrison				none	plwiki	high	0	
+pol_d1	6th Legions Infantry Regiment	regiment	line	3		Wilno	54.689	25.280			garrison				none	plwiki	high	0	
+pol_d19	77th Infantry Regiment	regiment	line	1		Lida	53.883	25.300			garrison				none	plwiki	high	90	
+pol_d19	85th Infantry Regiment	regiment	line	2		Nowa Wilejka	54.690	25.410			garrison				none	plwiki	high	5	
+pol_d19	86th Infantry Regiment	regiment	line	3		Mołodeczno	54.310	26.850			garrison				none	plwiki	high	107	
+pol_d29	41st Infantry Regiment	regiment	line	1		Suwałki	54.112	22.931			garrison				none	plwiki	high	76	
+pol_d29	76th Infantry Regiment	regiment	line	2		Grodno	53.676	23.829			garrison				none	plwiki	high	0	
+pol_d29	81st Infantry Regiment	regiment	line	3		Grodno	53.676	23.829			garrison				none	plwiki	high	0	
+pol_d7	25th Infantry Regiment	regiment	line	1		Piotrków Trybunalski	51.405	19.703			garrison				none	plwiki	high	79	
+pol_d7	27th Infantry Regiment	regiment	line	2		Częstochowa	50.796	19.124			garrison				none	plwiki	high	0	
+pol_d7	74th Infantry Regiment	regiment	line	3		Lubliniec	50.669	18.684			garrison				none	plwiki	high	34	
+pol_d10	28th Infantry Regiment	regiment	line	1		Łódź	51.771	19.474			garrison				none	plwiki	high	0	
+pol_d10	30th Infantry Regiment	regiment	line	2		Warszawa	52.230	21.012			garrison				none	plwiki	high	117	In the citadel
+pol_d10	31st Infantry Regiment	regiment	line	3		Łódź	51.771	19.474			garrison				none	plwiki	high	0	A battalion at Sieradz
+pol_d26	10th Infantry Regiment	regiment	line	1		Łowicz	52.107	19.945			garrison				none	plwiki	high	22	
+pol_d26	18th Infantry Regiment	regiment	line	2		Skierniewice	51.955	20.158			garrison				none	plwiki	high	0	
+pol_d26	37th Infantry Regiment	regiment	line	3		Kutno	52.231	19.364			garrison				none	plwiki	high	62	
+pol_d6	12th Infantry Regiment	regiment	line	1		Wadowice	49.883	19.493			garrison				none	plwiki	high	37	
+pol_d6	16th Infantry Regiment	regiment	line	2		Tarnów	50.014	20.987			garrison				none	plwiki	high	75	
+pol_d6	20th Infantry Regiment	regiment	line	3		Kraków	50.061	19.937			garrison				none	plwiki	high	0	
+pol_d21	1st Podhale Rifles	regiment	line	1		Nowy Sącz	49.622	20.697			garrison				none	plwiki	high	120	
+pol_d21	3rd Podhale Rifles	regiment	line	2		Bielsko	49.820	19.050			garrison				none	plwiki	high	0	
+pol_d21	4th Podhale Rifles	regiment	line	3		Cieszyn	49.751	18.632			garrison				none	plwiki	high	31	
+pol_d23	11th Infantry Regiment	regiment	line	1		Tarnowskie Góry	50.445	18.861			garrison				none	plwiki	high	24	
+pol_d23	73rd Infantry Regiment	regiment	line	2		Katowice	50.260	19.022			garrison				none	plwiki	high	0	
+pol_d23	75th Infantry Regiment	regiment	line	3		Chorzów	50.306	18.974			garrison				none	plwiki	high	6	
+pol_d5	19th Infantry Regiment	regiment	line	1		Lwów	49.838	24.023			garrison				none	plwiki	high	0	
+pol_d5	26th Infantry Regiment	regiment	line	2		Gródek Jagielloński	49.780	23.650			garrison				none	plwiki	high	28	
+pol_d5	40th Infantry Regiment	regiment	line	3		Lwów	49.838	24.023			garrison				none	plwiki	high	0	
+pol_d11	48th Infantry Regiment	regiment	line	1		Stanisławów	48.923	24.712			garrison				none	plwiki	high	0	
+pol_d11	49th Infantry Regiment	regiment	line	2		Kołomyja	48.525	25.037			garrison				none	plwiki	high	50	
+pol_d11	53rd Infantry Regiment	regiment	line	3		Stryj	49.261	23.848			garrison				none	plwiki	high	73	
+pol_d12	51st Infantry Regiment	regiment	line	1		Brzeżany	49.440	24.940			garrison				none	plwiki	high	49	
+pol_d12	52nd Infantry Regiment	regiment	line	2		Złoczów	49.810	24.900			garrison				none	plwiki	high	57	
+pol_d12	54th Infantry Regiment	regiment	line	3		Tarnopol	49.554	25.591			garrison				none	plwiki	high	0	
+pol_d14	55th Infantry Regiment	regiment	line	1		Leszno	51.840	16.575			garrison				none	plwiki	high	68	
+pol_d14	57th Infantry Regiment	regiment	line	2		Poznań	52.407	16.930			garrison				none	plwiki	high	0	
+pol_d14	58th Infantry Regiment	regiment	line	3		Poznań	52.407	16.930			garrison				none	plwiki	high	0	
+pol_d17	68th Infantry Regiment	regiment	line	1		Września	52.325	17.565			garrison				none	plwiki	high	23	
+pol_d17	69th Infantry Regiment	regiment	line	2		Gniezno	52.535	17.583			garrison				none	plwiki	high	0	
+pol_d17	70th Infantry Regiment	regiment	line	3		Pleszew	51.896	17.785			garrison				none	plwiki	high	72	
+pol_d25	29th Infantry Regiment	regiment	line	1		Kalisz	51.761	18.091			garrison				none	plwiki	high	0	
+pol_d25	56th Infantry Regiment	regiment	line	2		Krotoszyn	51.699	17.437			garrison				none	plwiki	high	46	
+pol_d25	60th Infantry Regiment	regiment	line	3		Ostrów Wielkopolski	51.655	17.807			garrison				none	plwiki	high	23	
+pol_d4	14th Infantry Regiment	regiment	line	1		Włocławek	52.648	19.068			garrison				none	plwiki	high	51	
+pol_d4	63rd Infantry Regiment	regiment	line	2		Toruń	53.014	18.598			garrison				none	plwiki	high	0	
+pol_d4	67th Infantry Regiment	regiment	line	3		Brodnica	53.260	19.397			garrison				none	plwiki	high	60	
+pol_d15	59th Infantry Regiment	regiment	line	1		Inowrocław	52.799	18.264			garrison				none	plwiki	high	40	
+pol_d15	61st Infantry Regiment	regiment	line	2		Bydgoszcz	53.123	18.008			garrison				none	plwiki	high	0	
+pol_d15	62nd Infantry Regiment	regiment	line	3		Bydgoszcz	53.123	18.008			garrison				none	plwiki	high	0	
+pol_d16	64th Infantry Regiment	regiment	line	1		Grudziądz	53.484	18.754			garrison				none	plwiki	high	0	
+pol_d16	65th Infantry Regiment	regiment	line	2		Grudziądz	53.484	18.754			garrison				none	plwiki	high	0	A battalion at Gniew
+pol_d16	66th Infantry Regiment	regiment	line	3		Chełmno	53.349	18.425			garrison				none	plwiki	high	26	
+pol_d9	22nd Infantry Regiment	regiment	line	1		Siedlce	52.168	22.290			garrison				none	plwiki	high	0	
+pol_d9	34th Infantry Regiment	regiment	line	2		Biała Podlaska	52.032	23.117			garrison				none	plwiki	high	58	
+pol_d9	35th Infantry Regiment	regiment	line	3		Brześć	52.090	23.690			garrison				none	plwiki	high	96	
+pol_d20	78th Infantry Regiment	regiment	line	1		Baranowicze	53.133	26.008			garrison				none	plwiki	high	0	
+pol_d20	79th Infantry Regiment	regiment	line	2		Słonim	53.088	25.317			garrison				none	plwiki	high	46	
+pol_d20	80th Infantry Regiment	regiment	line	3		Słonim	53.088	25.317			garrison				none	plwiki	high	46	
+pol_d30	82nd Infantry Regiment	regiment	line	1		Brześć	52.090	23.690			garrison				none	plwiki	high	47	
+pol_d30	83rd Infantry Regiment	regiment	line	2		Kobryń	52.212	24.356			garrison				none	plwiki	high	0	
+pol_d30	84th Infantry Regiment	regiment	line	3		Pińsk	52.122	26.067			garrison				none	plwiki	high	117	
+pol_d2	2nd Legions Infantry Regiment	regiment	line	1		Sandomierz	50.683	21.749			garrison				none	plwiki	high	82	
+pol_d2	3rd Legions Infantry Regiment	regiment	line	2		Jarosław	50.016	22.678			garrison				none	plwiki	high	173	
+pol_d2	4th Legions Infantry Regiment	regiment	line	3		Kielce	50.870	20.628			garrison				none	plwiki	high	0	
+pol_d22	2nd Podhale Rifles	regiment	line	1		Sanok	49.556	22.206			garrison				none	plwiki	high	48	
+pol_d22	5th Podhale Rifles	regiment	line	2		Przemyśl	49.785	22.767			garrison				none	plwiki	high	0	
+pol_d22	6th Podhale Rifles	regiment	line	3		Sambor	49.516	23.201			garrison				none	plwiki	high	43	
+pol_d24	17th Infantry Regiment	regiment	line	1		Rzeszów	50.041	21.999			garrison				none	plwiki	high	49	
+pol_d24	38th Infantry Regiment	regiment	line	2		Przemyśl	49.785	22.767			garrison				none	plwiki	high	27	
+pol_d24	39th Infantry Regiment	regiment	line	3		Jarosław	50.016	22.678			garrison				none	plwiki	high	0	
+pol_bk_i	1st Light Horse	regiment	scouts	1		Warszawa	52.230	21.012			garrison				none	plwiki,memory (which regiments)	high	3	
+pol_bk_i	1st Mounted Rifles	regiment	scouts	2		Garwolin	51.897	21.615			garrison				none	plwiki,memory (which regiments)	medium	53	
+pol_bk_xii	5th Uhlans	regiment	scouts	1		Ostrołęka	53.086	21.576			garrison				none	plwiki,memory (which regiments)	high	0	
+pol_bk_xii	11th Uhlans	regiment	scouts	2		Ciechanów	52.881	20.620			garrison				none	plwiki,memory (which regiments)	high	68	
+pol_bk_xiii	7th Uhlans	regiment	scouts	1		Mińsk Mazowiecki	52.179	21.573			garrison				none	plwiki,memory (which regiments)	high	133	
+pol_bk_xiii	4th Mounted Rifles	regiment	scouts	2		Płock	52.547	19.706			garrison				none	plwiki,memory (which regiments)	high	0	
+pol_bk_kres	12th Uhlans	regiment	scouts	1		Krzemieniec	50.100	25.730			garrison				none	plwiki	high	42	
+pol_bk_kres	22nd Uhlans	regiment	scouts	2		Brody	50.089	25.146			garrison				none	plwiki	high	0	
+pol_bk_kres	6th Mounted Rifles	regiment	scouts	3		Żółkiew	50.060	23.970			garrison				none	plwiki	high	84	
+pol_bk_wil	4th Uhlans	regiment	scouts	1		Wilno	54.689	25.280			garrison				none	plwiki	high	6	
+pol_bk_wil	13th Uhlans	regiment	scouts	2		Nowa Wilejka	54.690	25.410			garrison				none	plwiki	high	3	
+pol_bk_wil	23rd Uhlans	regiment	scouts	3		Postawy	55.110	26.840			garrison				none	plwiki	high	105	
+pol_bk_krak	3rd Uhlans	regiment	scouts	1		Tarnowskie Góry	50.445	18.861			garrison				none	plwiki	high	90	
+pol_bk_krak	8th Uhlans	regiment	scouts	2		Kraków	50.061	19.937			garrison				none	plwiki	high	3	
+pol_bk_krak	5th Mounted Rifles	regiment	scouts	3		Dębica	50.051	21.411			garrison				none	plwiki	high	102	
+pol_bk_podol	6th Uhlans	regiment	scouts	1		Stanisławów	48.923	24.712			garrison				none	plwiki	high	3	
+pol_bk_podol	9th Uhlans	regiment	scouts	2		Trembowla	49.300	25.700			garrison				none	plwiki	high	80	
+pol_bk_podol	14th Uhlans	regiment	scouts	3		Lwów	49.838	24.023			garrison				none	plwiki	high	115	
+pol_bk10	20th Uhlans	regiment	scouts	1		Rzeszów	50.041	21.999			garrison				none	plwiki,memory (which regiments)	high	0	
+pol_bk10	10th Mounted Rifles	regiment	scouts	2		Łańcut	50.069	22.229			garrison				none	plwiki,memory (which regiments)	high	17	
+pol_bk17	2nd Mounted Rifles	regiment	scouts	1		Hrubieszów	50.805	23.893			garrison				none	plwiki,memory (which regiments)	high	0	
+pol_bk17	24th Uhlans	regiment	scouts	2		Kraśnik	50.924	22.227			garrison				none	plwiki,memory (which regiments)	high	118	
+pol_bk_podl	1st Uhlans	regiment	scouts	1		Augustów	53.843	22.980			garrison				none	plwiki	high	80	Goes to the brigade at Suwałki in 1937
+pol_bk_podl	10th Uhlans	regiment	scouts	2		Białystok	53.133	23.164			garrison				none	plwiki	high	0	
+pol_bk_podl	9th Mounted Rifles	regiment	scouts	3		Grajewo	53.647	22.455			garrison				none	plwiki	high	74	
+pol_bk_suw	3rd Light Horse	regiment	scouts	1		Suwałki	54.112	22.931			garrison				none	plwiki	high	0	
+pol_bk_suw	2nd Uhlans	regiment	scouts	2		Suwałki	54.112	22.931			garrison				none	plwiki	high	0	
+pol_bk_now	25th Uhlans	regiment	scouts	1		Prużana	52.556	24.460			garrison				none	plwiki	high	125	
+pol_bk_now	26th Uhlans	regiment	scouts	2		Baranowicze	53.133	26.008			garrison				none	plwiki	high	3	
+pol_bk_now	27th Uhlans	regiment	scouts	3		Nieśwież	53.220	26.680			garrison				none	plwiki	high	43	
+pol_bk_now	3rd Mounted Rifles	regiment	scouts	4		Wołkowysk	53.156	24.451			garrison				none	plwiki	high	107	
+pol_bk_wlkp	15th Uhlans	regiment	scouts	1		Poznań	52.407	16.930			garrison				none	plwiki	high	3	
+pol_bk_wlkp	17th Uhlans	regiment	scouts	2		Leszno	51.840	16.575			garrison				none	plwiki	high	69	
+pol_bk_wlkp	7th Mounted Rifles	regiment	scouts	3		Biedrusko	52.540	16.950			garrison				none	plwiki	high	15	
+pol_bk_pom	2nd Light Horse	regiment	scouts	1		Starogard Gdański	53.964	18.526			garrison				none	plwiki	high	99	
+pol_bk_pom	16th Uhlans	regiment	scouts	2		Bydgoszcz	53.123	18.008			garrison				none	plwiki	high	3	
+pol_bk_pom	18th Uhlans	regiment	scouts	3		Grudziądz	53.484	18.754			garrison				none	plwiki	high	61	
+pol_bk_pom	8th Mounted Rifles	regiment	scouts	4		Chełmno	53.349	18.425			garrison				none	plwiki	high	35	
+pol_bk_wol	19th Uhlans	regiment	scouts	1		Ostróg	50.329	26.521			garrison				none	plwiki	high	36	
+pol_bk_wol	21st Uhlans	regiment	scouts	2		Równe	50.620	26.250			garrison				none	plwiki	high	3	
+pol_kop_wilno	Border Regiment "Głębokie"	regiment	line	1		Głębokie	55.140	27.690			garrison				none	plwiki	medium	154	
+pol_kop_snow	Border Regiment "Wołożyn"	regiment	line	1		Wołożyn	54.090	26.530			garrison				none	plwiki	medium	110	
+pol_kop_snow	Border Regiment "Wilejka"	regiment	line	2		Wilejka	54.490	26.910			garrison				none	plwiki	medium	160	
+pol_kop_pol	Border Regiment "Sarny"	regiment	line	1		Sarny	51.339	26.607			garrison				none	plwiki	medium	104	
+pol_kop_czort	Border Regiment "Czortków"	regiment	line	1		Czortków	49.020	25.800			garrison				none	plwiki	medium	0	
+cze_d1	Infantry Regiment 5	regiment	line	1		Praha	50.088	14.421			garrison				none	cswiki,memory	medium	0	Of T. G. Masaryk
+cze_d1	Infantry Regiment 28	regiment	line	2		Praha	50.088	14.421			garrison				none	cswiki,memory	medium	0	
+cze_d2	Infantry Regiment 18	regiment	line	1		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
+cze_d2	Infantry Regiment 35	regiment	line	2		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
+cze_d2	Infantry Regiment 38	regiment	line	3		Beroun	49.964	14.072			garrison				none	cswiki,memory	low	55	
+cze_d3	Infantry Regiment 2	regiment	line	1		Litoměřice	50.533	14.132			garrison				none	cswiki,memory	medium	0	
+cze_d3	Infantry Regiment 9	regiment	line	2		Most	50.503	13.636			garrison				none	cswiki,memory	low	35	
+cze_d3	Infantry Regiment 46	regiment	line	3		Chomutov	50.460	13.418			garrison				none	cswiki,memory	low	51	
+cze_d3	Infantry Regiment 47	regiment	line	4		Mladá Boleslav	50.411	14.903			garrison				none	cswiki,memory	low	56	
+cze_d4	Infantry Regiment 4	regiment	line	1		Hradec Králové	50.209	15.833			garrison				none	cswiki,memory	medium	0	
+cze_d4	Infantry Regiment 22	regiment	line	2		Jičín	50.437	15.352			garrison				none	cswiki,memory	medium	43	
+cze_d4	Infantry Regiment 30	regiment	line	3		Vysoké Mýto	49.953	16.162			garrison				none	cswiki,memory	medium	37	
+cze_d4	Infantry Regiment 44	regiment	line	4		Liberec	50.767	15.056			garrison				none	cswiki,memory	low	83	
+cze_d5	Infantry Regiment 1	regiment	line	1		České Budějovice	48.974	14.474			garrison				none	cswiki,memory	medium	0	Of Jan Hus
+cze_d5	Infantry Regiment 11	regiment	line	2		Písek	49.309	14.148			garrison				none	cswiki,memory	medium	44	
+cze_d5	Infantry Regiment 29	regiment	line	3		Jindřichův Hradec	49.144	15.003			garrison				none	cswiki,memory	medium	43	
+cze_d6	Infantry Regiment 10	regiment	line	1		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
+cze_d6	Infantry Regiment 43	regiment	line	2		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
+cze_d6	Infantry Regiment 24	regiment	line	3		Znojmo	48.855	16.049			garrison				none	cswiki,memory	high	56	
+cze_d6	Infantry Regiment 31	regiment	line	4		Jihlava	49.396	15.591			garrison				none	cswiki,memory	medium	77	III at Znojmo from September 1935
+cze_d7	Infantry Regiment 6	regiment	line	1		Olomouc	49.596	17.252			garrison				none	cswiki,memory	medium	0	
+cze_d7	Infantry Regiment 13	regiment	line	2		Šumperk	49.965	16.971			garrison				none	cswiki,memory	high	46	
+cze_d7	Infantry Regiment 3	regiment	line	3		Kroměříž	49.298	17.393			garrison				none	cswiki,memory	medium	35	
+cze_d7	Infantry Regiment 27	regiment	line	4		Uherské Hradiště	49.070	17.460			garrison				none	cswiki,memory	medium	60	
+cze_d8	Infantry Regiment 34	regiment	line	1		Hranice	49.548	17.735			garrison				none	cswiki,memory	medium	0	
+cze_d8	Infantry Regiment 8	regiment	line	2		Místek	49.680	18.350			garrison				none	cswiki,memory	medium	47	
+cze_d8	Infantry Regiment 15	regiment	line	3		Opava	49.939	17.903			garrison				none	cswiki,memory	medium	45	
+cze_d8	Infantry Regiment 40	regiment	line	4		Valašské Meziříčí	49.472	17.971			garrison				none	cswiki,memory	medium	19	
+cze_d9	Infantry Regiment 39	regiment	line	1		Bratislava	48.148	17.107			garrison				none	cswiki,memory	medium	0	
+cze_d9	Infantry Regiment 17	regiment	line	2		Trenčín	48.895	18.044			garrison				none	cswiki,memory	medium	108	
+cze_d9	Infantry Regiment 12	regiment	line	3		Komárno	48.117	18.317			garrison				none	cswiki,memory	low	90	
+cze_d10	Infantry Regiment 26	regiment	line	1		Banská Bystrica	48.739	19.149			garrison				none	cswiki,memory	medium	0	
+cze_d10	Infantry Regiment 25	regiment	line	2		Lučenec	48.332	19.667			garrison				none	cswiki,memory	medium	59	
+cze_d10	Infantry Regiment 41	regiment	line	3		Žilina	49.223	18.739			garrison				none	cswiki,memory	medium	62	
+cze_d11	Infantry Regiment 14	regiment	line	1		Košice	48.714	21.258			garrison				none	cswiki,memory	medium	0	
+cze_d11	Infantry Regiment 37	regiment	line	2		Levoča	49.022	20.592			garrison				none	cswiki,memory	low	60	
+cze_d12	Infantry Regiment 36	regiment	line	1		Užhorod	48.620	22.290			garrison				none	cswiki,memory	low	0	
+cze_d12	Infantry Regiment 45	regiment	line	2		Chust	48.180	23.290			garrison				none	cswiki,memory	low	89	
+cze_m1	Mountain Regiment 1	regiment	line	1		Ružomberok	49.075	19.308			garrison				none	cswiki,memory	low	0	
+cze_k1	Dragoon Regiment 1	regiment	scouts	1		Terezín	50.511	14.151			garrison				none	cswiki,fidler,memory	medium	52	
+cze_k2	Dragoon Regiment 8	regiment	scouts	1		Pardubice	50.041	15.777			garrison				none	cswiki,fidler,memory	medium	0	
+cze_k3	Dragoon Regiment 6	regiment	scouts	1		Brno	49.195	16.608			garrison				none	cswiki,fidler,memory	medium	3	
+cze_k3	Dragoon Regiment 2	regiment	scouts	2		Olomouc	49.596	17.252			garrison				none	cswiki,fidler,memory	medium	62	
+cze_k4	Dragoon Regiment 3	regiment	scouts	1		Nové Zámky	47.985	18.162			garrison				none	cswiki,fidler,memory	medium	77	
+cze_t	Assault Vehicle Regiment 1	regiment	tanks	1		Milovice	50.226	14.890			garrison				none	fidler	high	0	
+cze_t	Assault Vehicle Regiment 2	regiment	tanks	2		Vyškov	49.277	16.999			garrison				none	fidler	high	185	
+cze_t	Assault Vehicle Regiment 3	regiment	tanks	3		Martin	49.067	18.924			garrison				none	fidler	medium	318	Turčiansky Svätý Martin
+aut_d1	Infantry Regiment 1	regiment	line	1		Wiener Neustadt	47.805	16.232			garrison				none	dewiki	high	46	Also Wöllersdorf and Felixdorf
+aut_d1	Infantry Regiment 2	regiment	line	2		Wien	48.208	16.372			garrison				none	dewiki	high	0	
+aut_d1	Infantry Regiment 13	regiment	line	3		Eisenstadt	47.846	16.523			garrison				none	dewiki	high	42	Also Hainburg
+aut_d1	Field Rifle Battalion 2	battalion	line	4		Pinkafeld	47.371	16.124			garrison				none	dewiki	high	95	Also Oberwart
+aut_d2	Infantry Regiment 3	regiment	line	1		Wien	48.208	16.372			garrison				none	dewiki	high	3	Also Mistelbach
+aut_d2	Infantry Regiment 4	regiment	line	2		Wien	48.208	16.372			garrison				none	dewiki	high	3	Hoch- und Deutschmeister
+aut_d2	Infantry Regiment 15	regiment	line	3		Wien	48.208	16.372			garrison				none	dewiki	high	3	
+aut_d3	Infantry Regiment 5	regiment	line	1		Sankt Pölten	48.208	15.637			garrison				none	dewiki	high	0	
+aut_d3	Infantry Regiment 6	regiment	line	2		Krems an der Donau	48.409	15.614			garrison				none	dewiki	high	22	II and III at Sankt Pölten
+aut_d4	Alpine Rifle Regiment 8	regiment	line	1		Wels	48.167	14.033			garrison				none	dewiki	high	24	
+aut_d4	Infantry Regiment 14	regiment	line	2		Linz	48.306	14.286			garrison				none	dewiki	high	0	
+aut_d5	Alpine Rifle Regiment 9	regiment	line	1		Graz	47.067	15.442			garrison				none	dewiki	high	0	Also Straß
+aut_d5	Alpine Rifle Regiment 10	regiment	line	2		Graz	47.067	15.442			garrison				none	dewiki	high	0	Also Radkersburg
+aut_d5	Infantry Regiment 11	regiment	line	3		Leoben	47.379	15.094			garrison				none	dewiki	high	43	Also Bruck and Judenburg
+aut_d6	Tyrolean Rifle Regiment	regiment	line	1		Innsbruck	47.263	11.395			garrison				none	dewiki	high	0	
+aut_d6	Tyrolean Provincial Rifle Regiment	regiment	line	2		Hall in Tirol	47.283	11.517			garrison				none	dewiki	high	9	Also Kufstein
+aut_d6	Vorarlberg Alpine Rifle Battalion 4	battalion	line	3		Bregenz	47.503	9.747			garrison				none	dewiki	high	127	Also Bludenz
+aut_d7	Infantry Regiment 7	regiment	line	1		Klagenfurt	46.625	14.305			garrison				none	dewiki	high	0	Also Wolfsberg and Völkermarkt
+aut_d7	Alpine Rifle Battalions 1, 3 and 5	group	line	2		Villach	46.610	13.856			garrison				none	dewiki	high	34	Spittal, Lienz and Villach
+aut_b8	Infantry Regiment 12	regiment	line	1		Salzburg	47.799	13.044			garrison				none	dewiki	high	0	
+aut_fast	Dragoon Regiment 1	regiment	scouts	1		Stockerau	48.383	16.217			garrison				none	dewiki	high	27	Also Neusiedl am See
+aut_fast	Dragoon Regiment 2	regiment	scouts	2		Enns	48.213	14.476			garrison				none	dewiki	high	147	Also Graz
+aut_fast	Tank Battalion	battalion	tanks	3		Bruckneudorf	48.020	16.778			garrison				none	dewiki	high	31	One company of armoured cars, four of small Italian carriers
+aut_fast	Motorised Rifle Battalions 1 to 4	battalion	line	4		Wien	48.208	16.372			garrison				none	dewiki	high	7	The 1st at Neusiedl am See
+fra_d1m	1st Infantry Regiment	regiment	line	1		Cambrai	50.176	3.235			garrison				none	frwiki	high	52	
+fra_d1m	43rd Infantry Regiment	regiment	line	2		Lille	50.634	3.055			garrison				none	frwiki	high	0	
+fra_d1m	110th Infantry Regiment	regiment	line	3		Dunkerque	51.034	2.377			garrison				none	frwiki	high	65	
+fra_d3m	51st Infantry Regiment	regiment	line	1		Amiens	49.900	2.300			garrison				none	frwiki	high	0	Also Beauvais
+fra_d3m	67th Infantry Regiment	regiment	line	2		Soissons	49.382	3.324			garrison				none	frwiki	high	94	Also Compiègne
+fra_d3m	91st Infantry Regiment	regiment	line	3		Charleville-Mézières	49.769	4.725			garrison				none	frwiki	high	175	Also Givet
+fra_d5m	8th Infantry Regiment	regiment	line	1		Cherbourg	49.640	-1.616			garrison				none	frwiki,memory	medium	104	
+fra_d5m	39th Infantry Regiment	regiment	line	2		Rouen	49.443	1.099			garrison				none	frwiki,memory	medium	110	
+fra_d5m	129th Infantry Regiment	regiment	line	3		Le Havre	49.493	0.108			garrison				none	frwiki,memory	medium	48	
+fra_d9m	13th Infantry Regiment	regiment	line	1		Nevers	46.990	3.159			garrison				none	frwiki,memory	medium	58	
+fra_d9m	95th Infantry Regiment	regiment	line	2		Bourges	47.083	2.400			garrison				none	frwiki	high	0	
+fra_d9m	131st Infantry Regiment	regiment	line	3		Orléans	47.902	1.904			garrison				none	frwiki,memory	medium	98	
+fra_d12m	8th Zouaves	regiment	line	1		Mourmelon-le-Grand	49.133	4.364			garrison				none	frwiki,memory	medium	20	
+fra_d12m	106th Infantry Regiment	regiment	line	2		Reims	49.265	4.029			garrison				none	frwiki,memory	medium	43	
+fra_d12m	150th Infantry Regiment	regiment	line	3		Verdun	49.160	5.383			garrison				none	frwiki,memory	medium	77	
+fra_d15m	4th Infantry Regiment	regiment	line	1		Auxerre	47.800	3.570			garrison				none	frwiki	high	121	Also Sens
+fra_d15m	27th Infantry Regiment	regiment	line	2		Dijon	47.313	5.014			garrison				none	frwiki	high	0	
+fra_d15m	134th Infantry Regiment	regiment	line	3		Chalon-sur-Saône	46.781	4.854			garrison				none	frwiki	high	60	Also Mâcon and Autun
+fra_d25m	38th Infantry Regiment	regiment	line	1		Saint-Étienne	45.434	4.390			garrison				none	frwiki	high	108	
+fra_d25m	92nd Infantry Regiment	regiment	line	2		Clermont-Ferrand	45.780	3.087			garrison				none	frwiki	high	0	
+fra_d25m	121st Infantry Regiment	regiment	line	3		Montluçon	46.340	2.603			garrison				none	frwiki	high	73	
+fra_d10	5th Infantry Regiment	regiment	line	1		Courbevoie	48.897	2.257			garrison				none	frwiki,memory	medium	8	
+fra_d10	24th Infantry Regiment	regiment	line	2		Paris	48.853	2.349			garrison				none	frwiki,memory	medium	0	
+fra_d10	46th Infantry Regiment	regiment	line	3		Paris	48.853	2.349			garrison				none	frwiki,memory	medium	0	
+fra_d11	26th Infantry Regiment	regiment	line	1		Nancy	48.684	6.185			garrison				none	frwiki,memory	medium	0	
+fra_d11	170th Infantry Regiment	regiment	line	2		Épinal	48.183	6.453			garrison				none	frwiki,memory	medium	59	
+fra_d11	5th Half-Brigade of Chasseurs	regiment	line	3		Lunéville	48.593	6.494			garrison				none	memory	low	25	
+fra_d13	21st Infantry Regiment	regiment	line	1		Chaumont	48.111	5.141			garrison				none	frwiki	high	116	Also Langres
+fra_d13	60th Infantry Regiment	regiment	line	2		Besançon	47.249	6.018			garrison				none	frwiki	high	0	Also Lons-le-Saunier
+fra_d13	8th Moroccan Rifles	regiment	line	3		Belfort	47.642	6.854			garrison				none	frwiki	high	77	
+fra_d14	35th Infantry Regiment	regiment	line	1		Belfort	47.642	6.854			garrison				none	frwiki	high	38	Also Giromagny
+fra_d14	152nd Infantry Regiment	regiment	line	2		Colmar	48.081	7.356			garrison				none	frwiki	high	37	Also Neuf-Brisach
+fra_d14	2nd, 4th and 31st Battalions of Chasseurs	group	line	3		Mulhouse	47.752	7.329			garrison				none	frwiki	high	0	The 4th at Colmar
+fra_d19	41st Infantry Regiment	regiment	line	1		Rennes	48.111	-1.674			garrison				none	frwiki	high	0	
+fra_d19	71st Infantry Regiment	regiment	line	2		Mamers	48.350	0.369			garrison				none	frwiki	high	154	
+fra_d19	117th Infantry Regiment	regiment	line	3		Le Mans	48.002	0.203			garrison				none	frwiki	high	140	
+fra_d21	48th Infantry Regiment	regiment	line	1		Fontenay-le-Comte	46.467	-0.806			garrison				none	frwiki	medium	101	
+fra_d21	65th Infantry Regiment	regiment	line	2		Nantes	47.217	-1.553			garrison				none	frwiki	high	0	
+fra_d21	137th Infantry Regiment	regiment	line	3		Lorient	47.748	-3.372			garrison				none	frwiki	high	149	
+fra_d23	32nd Infantry Regiment	regiment	line	1		Tours	47.395	0.704			garrison				none	memory	medium	0	
+fra_d23	107th Infantry Regiment	regiment	line	2		Angoulême	45.650	0.153			garrison				none	memory	medium	199	
+fra_d23	126th Infantry Regiment	regiment	line	3		Brive-la-Gaillarde	45.159	1.533			garrison				none	memory	medium	257	
+fra_d36	14th Infantry Regiment	regiment	line	1		Toulouse	43.604	1.444			garrison				none	frwiki	high	235	
+fra_d36	18th Infantry Regiment	regiment	line	2		Bayonne	43.493	-1.473			garrison				none	frwiki	high	0	
+fra_d36	57th Infantry Regiment	regiment	line	3		Bordeaux	44.841	-0.580			garrison				none	frwiki	high	166	
+fra_d42	80th Infantry Regiment	regiment	line	1		Metz	49.119	6.173			garrison				none	frwiki	high	0	
+fra_d42	94th Infantry Regiment	regiment	line	2		Bar-le-Duc	48.773	5.161			garrison				none	frwiki	high	83	
+fra_d42	151st Infantry Regiment	regiment	line	3		Commercy	48.761	5.591			garrison				none	frwiki	high	58	
+fra_d43	158th Infantry Regiment	regiment	line	1		Strasbourg	48.584	7.746			garrison				none	frwiki,memory	medium	0	
+fra_d43	10th, 12th and 29th Battalions of Chasseurs	group	line	2		Saverne	48.742	7.362			garrison				none	memory	low	33	In several towns of Alsace
+fra_d43	3rd Moroccan Rifles	regiment	line	3		Saint-Dié	48.284	6.949			garrison				none	frwiki	high	68	There since October 1935
+fra_d27a	140th Alpine Infantry Regiment	regiment	line	1		Grenoble	45.179	5.715			garrison				none	memory	medium	0	
+fra_d27a	159th Alpine Infantry Regiment	regiment	line	2		Briançon	44.900	6.642			garrison				none	memory	medium	79	
+fra_d27a	7th Half-Brigade of Alpine Chasseurs	regiment	line	3		Chambéry	45.566	5.921			garrison				none	memory	low	46	
+fra_d29a	3rd Alpine Infantry Regiment	regiment	line	1		Hyères	43.120	6.129			garrison				none	memory	medium	112	
+fra_d29a	141st Alpine Infantry Regiment	regiment	line	2		Marseille	43.297	5.381			garrison				none	memory	medium	159	
+fra_d29a	6th Half-Brigade of Alpine Chasseurs	regiment	line	3		Nice	43.703	7.266			garrison				none	memory	low	0	
+fra_d31a	15th Alpine Infantry Regiment	regiment	line	1		Albi	43.930	2.148			garrison				none	memory	medium	143	
+fra_d31a	81st Alpine Infantry Regiment	regiment	line	2		Montpellier	43.611	3.876			garrison				none	memory	medium	0	
+fra_d31a	96th Alpine Infantry Regiment	regiment	line	3		Béziers	43.341	3.214			garrison				none	memory	medium	61	
+fra_d1na	5th Moroccan Rifles	regiment	line	1		Bourg-en-Bresse	46.206	5.226			garrison				none	frwiki	high	59	III at Valence
+fra_d1na	28th Tunisian Rifles	regiment	line	2		Sathonay-Camp	45.825	4.875			garrison				none	frwiki	high	9	Also Chambéry
+fra_d1na	27th Algerian Rifles	regiment	line	3		Avignon	43.948	4.809			garrison				none	frwiki	high	200	Also Arles and Tarascon
+fra_d2na	21st Algerian Rifles	regiment	line	1		Épinal	48.183	6.453			garrison				none	frwiki	high	69	Also Saint-Dié. Leaves the division in May 1936, as the 23rd and 25th do
+fra_d2na	22nd Algerian Rifles	regiment	line	2		Toul	48.681	5.891			garrison				none	frwiki	high	0	
+fra_d2na	23rd Algerian Rifles	regiment	line	3		Morhange	48.924	6.642			garrison				none	frwiki	high	61	
+fra_d2na	25th Algerian Rifles	regiment	line	4		Sarrebourg	48.736	7.057			garrison				none	frwiki	high	86	
+fra_d3na	14th Algerian Rifles	regiment	line	1		Châteauroux	46.812	1.694			garrison				none	frwiki	medium	106	As in 1939
+fra_d3na	15th Algerian Rifles	regiment	line	2		Périgueux	45.187	0.714			garrison				none	frwiki	medium	158	As in 1939
+fra_d3na	24th Tunisian Rifles	regiment	line	3		La Roche-sur-Yon	46.670	-1.428			garrison				none	frwiki	medium	136	As in 1939
+fra_d1c	3rd Colonial Infantry Regiment	regiment	line	1		Rochefort	45.943	-0.968			garrison				none	memory	low	126	
+fra_d1c	12th Senegalese Rifles	regiment	line	2		Saintes	45.747	-0.635			garrison				none	memory	low	101	
+fra_d2c	4th Senegalese Rifles	regiment	line	1		Toulon	43.124	5.928			garrison				none	memory	medium	0	
+fra_d2c	8th Senegalese Rifles	regiment	line	2		Toulon	43.124	5.928			garrison				none	memory	medium	0	
+fra_d3c	2nd Colonial Infantry Regiment	regiment	line	1		Brest	48.390	-4.486			garrison				none	frwiki	high	508	
+fra_d3c	21st Colonial Infantry Regiment	regiment	line	2		Paris	48.853	2.349			garrison				none	frwiki	high	3	
+fra_d3c	23rd Colonial Infantry Regiment	regiment	line	3		Paris	48.853	2.349			garrison				none	frwiki	high	3	
+fra_dc1	1st Cavalry Brigade	regiment	scouts	1		Rambouillet	48.644	1.830			garrison				none	frwiki	high	50	4th Hussars there, 6th Dragoons at Vincennes
+fra_dc1	2nd Cavalry Brigade	regiment	scouts	2		Angers	47.472	-0.552			garrison				none	frwiki	high	270	1st Hussars there, 8th Chasseurs at Orléans
+fra_dc1	1st Battalion of Motorised Dragoons	battalion	line	3		Saint-Germain-en-Laye	48.896	2.090			garrison				none	frwiki	high	26	
+fra_dc2	3rd Cavalry Brigade	regiment	scouts	1		Lyon	45.749	4.848			garrison				none	frwiki	high	340	9th Cuirassiers there, 18th Chasseurs at Saint-Avold
+fra_dc2	4th Cavalry Brigade	regiment	scouts	2		Lunéville	48.593	6.494			garrison				none	frwiki	high	0	8th and 31st Dragoons
+fra_dc2	3rd Battalion of Motorised Dragoons	battalion	line	3		Lunéville	48.593	6.494			garrison				none	frwiki	high	0	
+fra_dora	1st Foreign Infantry Regiment	regiment	line	1		Sidi Bel Abbès	35.190	-0.631			garrison				none	memory	high	57	Depot of the Foreign Legion
+bel_d1	2nd Line Regiment	regiment	line	1		Gent	51.050	3.717			garrison				none	enwiki,memory	medium	0	
+bel_d1	3rd Line Regiment	regiment	line	2		Oostende	51.216	2.927			garrison				none	enwiki,memory	medium	58	
+bel_d1	4th Line Regiment	regiment	line	3		Brugge	51.209	3.224			garrison				none	enwiki,memory	medium	39	
+bel_d2	5th Line Regiment	regiment	line	1		Antwerp	51.220	4.400			garrison				none	enwiki,memory	medium	0	
+bel_d2	6th Line Regiment	regiment	line	2		Antwerp	51.220	4.400			garrison				none	enwiki,memory	medium	0	
+bel_d3	1st Line Regiment	regiment	line	1		Liège	50.634	5.567			garrison				none	enwiki,memory	low	0	
+bel_d3	12th Line Regiment	regiment	line	2		Liège	50.634	5.567			garrison				none	enwiki,memory	medium	0	
+bel_d3	14th Line Regiment	regiment	line	3		Liège	50.634	5.567			garrison				none	enwiki,memory	medium	0	
+bel_d4	11th Line Regiment	regiment	line	1		Hasselt	50.931	5.338			garrison				none	enwiki,memory	medium	0	
+bel_d5	1st Foot Chasseurs	regiment	line	1		Charleroi	50.411	4.444			garrison				none	enwiki,memory	medium	35	
+bel_d5	2nd Foot Chasseurs	regiment	line	2		Mons	50.454	3.952			garrison				none	enwiki,memory	medium	0	
+bel_d6	1st Grenadiers	regiment	line	1		Brussels	50.850	4.349			garrison				none	enwiki,memory	medium	0	
+bel_d6	1st Carabiniers	regiment	line	2		Brussels	50.850	4.349			garrison				none	enwiki,memory	medium	0	
+bel_k1	1st Guides	regiment	scouts	1		Brussels	50.850	4.349			garrison				none	enwiki,memory	medium	3	
+bel_k2	1st Lancers	regiment	scouts	1		Spa	50.484	5.867			garrison				none	enwiki,memory	low	23	
+bel_k2	2nd Lancers	regiment	scouts	2		Liège	50.634	5.567			garrison				none	enwiki,memory	medium	4	
+gbr_d1	1st Guards Brigade	regiment	line	1		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	0	
+gbr_d1	2nd Infantry Brigade	regiment	line	2		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	0	
+gbr_d1	3rd Infantry Brigade	regiment	line	3		Bordon	51.114	-0.862			garrison				none	enwiki,memory	medium	16	
+gbr_d2	5th Infantry Brigade	regiment	line	1		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	3	
+gbr_d2	6th Infantry Brigade	regiment	line	2		Frimley	51.317	-0.745			garrison				none	enwiki,memory	medium	8	Blackdown camp
+gbr_d3	7th Infantry Brigade	regiment	line	1		Tidworth	51.231	-1.663			garrison				none	enwiki,memory	medium	8	
+gbr_d3	8th Infantry Brigade	regiment	line	2		Plymouth	50.372	-4.143			garrison				none	enwiki,memory	medium	191	
+gbr_d3	9th Infantry Brigade	regiment	line	3		Portsmouth	50.799	-1.091			garrison				none	enwiki,memory	medium	64	
+gbr_d4	10th Infantry Brigade	regiment	line	1		Shorncliffe	51.080	1.130			garrison				none	enwiki,memory	medium	91	
+gbr_d4	11th Infantry Brigade	regiment	line	2		Colchester	51.889	0.904			garrison				none	enwiki,memory	medium	0	
+gbr_d4	12th Infantry Brigade	regiment	line	3		Dover	51.126	1.313			garrison				none	enwiki,memory	medium	89	
+gbr_d5	13th Infantry Brigade	regiment	line	1		Catterick Garrison	54.377	-1.722			garrison				none	enwiki,memory	medium	0	
+gbr_d5	15th Infantry Brigade	regiment	line	2		York	53.958	-1.083			garrison				none	enwiki,memory	low	63	
+gbr_dc	1st Cavalry Brigade	regiment	scouts	1		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	63	
+gbr_dc	2nd Cavalry Brigade	regiment	scouts	2		Tidworth	51.231	-1.663			garrison				none	enwiki,memory	medium	0	
+fin_p1	Finnish White Guard	regiment	line	1		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
+fin_p1	Uusimaa Regiment	regiment	line	2		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
+fin_p1	Turku Regiment	regiment	line	3		Turku	60.451	22.269			garrison				none	enwiki,memory	medium	150	
+fin_p2	Karelian Guard	regiment	line	1		Viipuri	60.710	28.750			garrison				none	enwiki,memory	medium	0	
+fin_p2	Viipuri Regiment	regiment	line	2		Viipuri	60.710	28.750			garrison				none	enwiki,memory	medium	0	
+fin_p3	Savo Rifle Regiment	regiment	line	1		Mikkeli	61.689	27.272			garrison				none	enwiki,memory	medium	0	
+fin_p3	Northern Savo Regiment	regiment	line	2		Kuopio	62.892	27.677			garrison				none	enwiki,memory	medium	135	
+fin_kv	Uusimaa Dragoons	regiment	scouts	1		Lappeenranta	61.059	28.189			garrison				none	enwiki,memory	medium	0	
+fin_kv	Häme Cavalry Regiment	regiment	scouts	2		Lappeenranta	61.059	28.189			garrison				none	enwiki,memory	medium	0	
+est_d2	7th Infantry Regiment	regiment	line	1		Võru	57.834	27.019			garrison				none	etwiki,memory	high	64	Also at Petseri, cover of the border
+est_d3	6th Single Infantry Battalion	battalion	line	1		Pärnu	58.386	24.497			garrison				none	etwiki,memory	high	113	
+est_d3	Sakala Single Infantry Battalion	battalion	line	2		Viljandi	58.363	25.592			garrison				none	etwiki,memory	high	127	
+lat_d1	1st Liepāja Infantry Regiment	regiment	line	1		Liepāja	56.505	21.011			garrison				none	lvwiki,memory	low	1	The regiments of the division are certain, their towns are from memory
+lat_d1	2nd Ventspils Infantry Regiment	regiment	line	2		Ventspils	57.395	21.561			garrison				none	lvwiki,memory	low	104	The regiments of the division are certain, their towns are from memory
+lat_d1	3rd Jelgava Infantry Regiment	regiment	line	3		Jelgava	56.650	23.713			garrison				none	lvwiki,memory	low	166	The regiments of the division are certain, their towns are from memory
+lat_d2	4th Valmiera Infantry Regiment	regiment	line	1		Valmiera	57.541	25.428			garrison				none	lvwiki,memory	low	95	The regiments of the division are certain, their towns are from memory
+lat_d2	5th Cēsis Infantry Regiment	regiment	line	2		Cēsis	57.312	25.275			garrison				none	lvwiki,memory	low	74	The regiments of the division are certain, their towns are from memory
+lat_d2	6th Riga Infantry Regiment	regiment	line	3		Riga	56.946	24.106			garrison				none	lvwiki,memory	low	8	The regiments of the division are certain, their towns are from memory
+lat_d3	7th Sigulda Infantry Regiment	regiment	line	1		Alūksne	57.422	27.047			garrison				none	lvwiki,memory	low	104	The regiments of the division are certain, their towns are from memory
+lat_d3	8th Daugavpils Infantry Regiment	regiment	line	2		Cekule	56.860	24.450			garrison				none	lvwiki,memory	low	180	The regiments of the division are certain, their towns are from memory
+lat_d3	9th Rēzekne Infantry Regiment	regiment	line	3		Rēzekne	56.510	27.340			garrison				none	lvwiki,memory	low	2	The regiments of the division are certain, their towns are from memory
+lat_d4	10th Aizpute Infantry Regiment	regiment	line	1		Daugavpils	55.883	26.533			garrison				none	lvwiki,memory	low	2	The regiments of the division are certain, their towns are from memory
+lat_d4	11th Dobele Infantry Regiment	regiment	line	2		Krustpils	56.510	25.870			garrison				none	lvwiki,memory	low	80	The regiments of the division are certain, their towns are from memory
+lat_d4	12th Bauska Infantry Regiment	regiment	line	3		Krustpils	56.510	25.870			garrison				none	lvwiki,memory	low	80	The regiments of the division are certain, their towns are from memory

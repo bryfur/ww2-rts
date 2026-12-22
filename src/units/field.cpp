@@ -1,4 +1,5 @@
 #include "field.hpp"
+#include "packed.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -65,18 +66,16 @@ Clip posture(const Item& it, const Stance& s, uint32_t hash) {
 // The hours and shares are ours: reveille about five, meals at six, noon and seven, asleep from nine on.
 Act pastime(const Item& it, uint32_t who, uint32_t squad, bool first, bool grooms, double minute) {
     const auto spell = uint32_t(int64_t(minute / 40 + double(chance(who))));
-    const float r = chance(hashOf(who, spell, 21)), q = chance(hashOf(who, spell, 22));
+    const float r = chance(hashOf(who, spell, 21));
     const float hour = float(std::fmod(minute / 60 + (double(chance(squad)) - 0.5) * 0.7 + 24, 24.0));       // no squad does everything on the stroke
     const bool night = hour < 4.8f || hour > 21, meal = (hour > 6 && hour < 7) || (hour > 11.8f && hour < 13) || (hour > 18.6f && hour < 19.6f);
     if (it.role == Item::Mount || it.role == Item::Team) return r < (night ? 0.15f : 0.5f) ? Grazes : NoAct;
     if (it.role == Item::Prisoner || it.role == Item::Guard || it.role == Item::Crewman) return NoAct;
     if (grooms) return night ? r < 0.3f ? Smokes : NoAct : Grooms;
     if (it.role == Item::Rifleman && first) return Sentry;      // one of every squad keeps watch
-    auto lies = [&] { return q < 0.4f ? LiesOnBack : q < 0.75f ? LiesAsleep : LiesOnBelly; };
-    auto talks = [&] { return q < 0.35f ? Speaks : q < 0.7f ? Listens : Smokes; };
-    if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.92f ? talks() : NoAct;
-    if (meal) return r < 0.6f ? q < 0.5f ? EatSitting : q < 0.75f ? EatStanding : Drinks : r < 0.8f ? talks() : NoAct;
-    return r < 0.26f ? talks() : r < 0.46f ? lies() : r < 0.53f ? Sleeps : r < 0.6f ? Drinks : NoAct;
+    if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.9f ? Talks : r < 0.93f ? Smokes : NoAct;
+    if (meal) return r < 0.6f ? Eats : r < 0.76f ? Talks : r < 0.81f ? Smokes : NoAct;
+    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : NoAct;
 }
 
 // `after`: when it is seen for the first time. Whoever moves in the next minute was moving already.
@@ -397,8 +396,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
     int parked = 0;
     // Two squads to a yard. In a hamlet the others find themselves a place outside, apart from one another and under trees if there are any.
     std::vector<std::pair<int, Spot>> camps;
-    auto camp = [&](int squad) {
-        for (auto& [who, at] : camps) if (who == squad) return at;
+    std::vector<int> there;                                     // how many are in each already
+    auto camp = [&](int squad, int& number) {
+        for (size_t k = 0; k < camps.size(); ++k) if (camps[k].first == squad) { number = there[k]++; return camps[k].second; }
+        number = 0, there.push_back(1);
         Spot at;
         if (camps.size() < yards.size() * 2) {
             const Land::Yard& y = yards[(camps.size() + size_t(seed % 5)) % yards.size()];
@@ -429,10 +430,17 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
                 p.x = u.x, p.y = u.y, p.ox = v.x - u.x, p.oy = v.y - u.y;
                 continue;
             }
+            // The crew stands where the gun has its wheels, breech and trail, if its model says so.
+            float turned = 0;
+            bool post = false;
+            if (it.role == Item::Crew && s.form != Column) if (const auto& posts = crewPosts(c.items[size_t(it.host)].model, c.items[size_t(it.host)].look); size_t(it.index) < posts.size()) {
+                const Post& to = posts[size_t(it.index)];
+                a = {to.x, to.y}, turned = to.yaw, post = true;
+            }
             const float ch = std::cos(q.h), sh = std::sin(q.h);
             p.x = q.x, p.y = q.y, p.ox = q.ox + ch * a.x - sh * a.y, p.oy = q.oy + sh * a.x + ch * a.y;
-            p.h = q.h + (it.role == Item::Crew && it.index > 2 && s.form != Column ? wobble * 1.2f : 0);
-            if (known && s.form != Column && it.role == Item::Crew) {
+            p.h = q.h + turned + (it.role == Item::Crew && it.index > 2 && !post && s.form != Column ? wobble * 1.2f : 0);
+            if (known && !post && s.form != Column && it.role == Item::Crew) {
                 float x = p.x + p.ox, y = p.y + p.oy;
                 stand(i, x, y, 0, false, false);
                 p.ox = x - p.x, p.oy = y - p.y;
@@ -473,8 +481,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             // A squad to a yard; without houses, spread out and in among the trees.
             const int squad = it.role == Item::Mount ? 40 + it.index / 10 : it.role == Item::Rifleman ? it.index : it.role == Item::Leader ? 30 : it.role == Item::Holder ? 31 + it.index / 6 : it.role == Item::Weapon ? 34 : -1;
             if (squad >= 0) {
-                const float turn = chance(hashOf(h, 11)) * 6.2832f, out = (it.role == Item::Mount ? 1.8f : 1.5f) + 3.9f * std::sqrt(chance(hashOf(h, 12)));
-                const Spot at = camp(squad);
+                // Round the middle like the seeds of a sunflower: nobody sits on another. Horses need twice the room.
+                int number;
+                const Spot at = camp(squad, number);
+                const float turn = chance(hashOf(seed, uint32_t(squad), 11)) * 6.2832f + float(number) * 2.39996f + wobble * 0.15f, out = it.role == Item::Mount ? 1.8f + 1.75f * std::sqrt(float(number)) : 1.3f + 0.95f * std::sqrt(float(number));
                 p.x = at.x + std::cos(turn) * out, p.y = at.y + std::sin(turn) * out, p.h = it.role == Item::Mount ? turn : turn + kPi;
                 stand(i, p.x, p.y, 0, false, false);
                 continue;

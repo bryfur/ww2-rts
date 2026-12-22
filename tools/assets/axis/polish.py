@@ -10,7 +10,7 @@ from halftracks import windscreen, tow_hook, link_pad
 up = (1, 0, 0)
 
 
-# ---- Tankettes: TK-3 2.58 by 1.78 by 1.32 m (Wikipedia), TKS 2.56 by 1.76 by 1.33 m (from memory); tracks 170 mm; four small wheels a side in a frame; machine gun wz. 25 7.92 mm.
+# ---- Tankettes: TK-3 2.58 by 1.78 by 1.32 m (Wikipedia), TKS 2.56 by 1.76 by 1.33 m (pl.wikipedia, TKS); tracks 170 mm; four small wheels a side in a frame; machine gun wz. 25 7.92 mm.
 def tankette(v, tks):
     L = v.level; h = v.part('hull'); Y = .72
     running_gear(v, Y, ([-.557, -.18, .25, .62], .150, lambda a, at: road_wheel(v, a, at, .115, .13, rubber=.22, dish=.012, hub=.36, sides=10, holes=0, bolts=0, hub_out=.008)),
@@ -77,7 +77,7 @@ def tankette(v, tks):
     with h.at(frame((.50, .82, .76), (0, 0, 1), (0, 1, 0))): bar(h, .6)
 
 
-# ---- Vickers Mk E and its child 7TP: 4.56 (4.60) by 2.41 (2.40) by 2.16 (2.27) m, eight small double wheels a side in two trucks, tracks 258 (267) mm. 7TP: Wikipedia; the Vickers' length from memory, Wikipedia says 4.88.
+# ---- Vickers Mk E and its child 7TP: 4.56 (4.60) by 2.41 (2.40) by 2.16 (2.27) m, eight small double wheels a side in two trucks, tracks 258 (267) mm. 7TP: Wikipedia; the Vickers: pl.wikipedia, 4.56 the hull, 4.88 with mudguards and silencer; with two turrets 2.08 high.
 # Widths of the upper hull and the turrets: from photographs.
 def vickers(v, kind):
     L = v.level; h = v.part('hull'); Y = 1.02; tp = kind.startswith('7')

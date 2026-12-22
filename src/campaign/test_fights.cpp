@@ -75,6 +75,29 @@ int main(int, char** argv) {
         f.hour(a);
         check(before > 0 && shells() > before * 3 / 2, "shells that come up by road reach the companies: per cent of before", double(shells() * 100 / std::max(1L, before)));
     }
+    {   // By the theatre's rules, with one battle led in person: saved in the middle of an hour, opened, and both go on alike.
+        Campaign a = c;
+        battlefield::Fights f(world, layout);
+        int who = -1;
+        for (auto& k : battlefield::clashes(a, germany)) if (who < 0) who = k.attackers[0];
+        const int id = who >= 0 ? f.lead(a, who, a.hour * 60) : 0;
+        check(id > 0 && f.lead(a, who, a.hour * 60) == id, "a battle opened for the player, and the same one when he asks again", id);
+        const int start = a.hour * 3600;
+        f.reach(start + 1990, 2);                               // 33 minutes and a beat
+        savefile::File s;
+        s.parts = {{"theatre", a.save()}}, f.save(s);
+        Campaign b = c;
+        battlefield::Fights g(world, layout);
+        check(b.load(s.find("theatre")->bytes) && g.load(s) && g.find(id) && g.hash(b) == f.hash(a), "saved between two beats it comes back as it was", id);
+        size_t most = 0;
+        for (int h = 0; h < 7; ++h) {
+            for (auto [w, q] : {std::pair<Campaign*, battlefield::Fights*>{&a, &f}, {&b, &g}}) q->until(w->hour * 60 + 60, 2), w->step(), q->hour(*w);
+            most = std::max(most, f.list.size());
+        }
+        check(g.hash(b) == f.hash(a) && most == 1, "and goes on the same for seven hours, the only one of the war", double(most));
+        f.give(a, id);
+        check(f.list.empty() && std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.state == State::Away; }), "given back, nobody is away any more", 1);
+    }
     // Two days of the war, looked at every hour.
     Campaign a = c;
     a.companies = true;

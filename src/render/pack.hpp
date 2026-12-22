@@ -15,7 +15,7 @@ namespace render {
 
 struct Pack {
     static constexpr uint32_t kVersion = 2;
-    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big };
+    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big, Ship };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
         uint32_t name; uint8_t kind, levels; uint16_t skeleton;         // name: a place in `names`; skeleton 0xffff: none
@@ -47,6 +47,13 @@ struct Pack {
     std::vector<Place> places;
     std::vector<Skeleton> skeletons;
     std::vector<Clip> clips;
+    std::vector<uint32_t> tasks;                                        // for each place the name of what a man does there (Serve, LoadHigh ...), or an empty one
+    struct Joint { float at[3]; uint32_t group; };                      // of each bone, all skeletons one after the other; group: 0 legs, 1 what turns with the chest, 2 the head
+    std::vector<Joint> joints;
+    struct Chain { uint32_t from, to; };                                // for each movement the names of those it begins and ends in, or empty ones
+    std::vector<Chain> chain;
+    std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
+    std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
 
     Pack() = default;
@@ -58,6 +65,9 @@ struct Pack {
     int find(std::string_view name) const;                              // -1: not here
     const char* text(uint32_t name) const { return names.data() + name; }
     int clip(int skeleton, std::string_view name) const;                // counted from 0 in `clips`; -1: none
+    // One bit for a part and each that hangs on it (bit 31: all from the 32nd on); for Models::Instance::lost.
+    uint32_t under(int model, int part) const;
+    int part(int model, std::string_view name) const;                   // counted in its model; -1: none
     // Large things, unpacked where they are wanted. Vertices, indices and poses have a size(); pages are pageBytes() long. May be called from several threads.
     enum Large : uint32_t { Vertices = 8, Indices = 9, Poses = 10, Base = 12, Surface = 13 };
     uint64_t size(Large l) const;

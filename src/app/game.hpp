@@ -155,7 +155,7 @@ public:
     bool startMokra(map::World& world);
     // One battle of companies at a time lies on the table. The campaign layer opens it out of the war and books its
     // result; the interface only asks: for the fight a division of ours is in, or to give a battle back to the staffs.
-    void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);
+    void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);        // as the first battle of a war, which is its number from then on
     void leave();                                               // the clock runs on
     // Another battle on the table, or the same as it stands now: nothing is copied, stepped or stopped by it. Both must stay as they are
     // until this is called again. Null: an empty table.

@@ -14,7 +14,7 @@
 
 namespace render {
 namespace {
-struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot[6]; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
+struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot[6]; uint32_t joints, spine, head; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
 const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 }  // namespace
 
@@ -40,9 +40,23 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
 
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
-        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {m.foot[0], m.foot[1], m.foot[2], m.foot[3], m.foot[4], m.foot[5]}};
+        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {m.foot[0], m.foot[1], m.foot[2], m.foot[3], m.foot[4], m.foot[5]}, 0, 0, 0};
         if (m.skeleton != 0xffff) s.bones = pack_.skeletons[m.skeleton].bones, s.pose = pack_.skeletons[m.skeleton].pose;
+        if (m.skeleton != 0xffff) {                                     // the joints lie behind the poses
+            uint32_t first = 0;
+            for (uint32_t k = 0; k < m.skeleton; ++k) first += pack_.skeletons[k].bones;
+            s.joints = uint32_t(raw_[2].size() / 16) + first;
+            for (uint32_t k = s.bones; k-- > 0;) {
+                const uint32_t g = pack_.joints[first + k].group;
+                if (g == 1) s.spine = k;
+                if (g == 2) s.head = k;
+            }
+        }
         shapes.push_back(s);
+    }
+    for (auto& j : pack_.joints) {
+        const float v[4] = {j.at[0], j.at[1], j.at[2], float(j.group)};
+        raw_[2].insert(raw_[2].end(), reinterpret_cast<const uint8_t*>(v), reinterpret_cast<const uint8_t*>(v) + 16);
     }
     auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
     vertices_ = table(raw_[0].data(), raw_[0].size()), indices_ = table(raw_[1].data(), raw_[1].size()), poses_ = table(raw_[2].data(), raw_[2].size());
@@ -188,7 +202,7 @@ void Models::draw(Textures land, bool sun) {
         gpu_->constants(push);
         for (const Batch& b : batches_) {
             const auto kind = pack_.models[b.model].kind;
-            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree) gpu_->draw(6, b.count, 0, b.first);
+            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree && kind != Pack::Ship) gpu_->draw(6, b.count, 0, b.first);
         }
     }
     for (int holes = 0; holes < 2; ++holes) {
@@ -220,27 +234,36 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
         // Beyond the last change of level a tile is one draw for each of its models; nearer it goes by squares.
         const bool whole = apart(t.x, t.y, t.size) * far_ > kHouse[2];
         float d[Planted::kSquares];
-        if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
+        // How far a square is, or -1: out of sight, with things in it that reach `by` metres beyond it.
+        auto visible = [&](uint32_t q, float by) {
             uint32_t i, j;
             Planting::corner(q, i, j);
             const float x = t.x + float(i) * cell, y = t.y + float(j) * cell;
-            d[q] = apart(x, y, cell);
-            if (d[q] > v.farthest) { d[q] = -1; continue; }
-            auto beyond = [&](const float* a, float by) { return a[0] * (a[0] > 0 ? x + cell + by : x - by) + a[1] * (a[1] > 0 ? y + cell + by : y - by) + a[2] * (a[2] > 0 ? t.z1 : t.z0) + a[3] < 0; };
-            for (int p = 0; p < 5 && d[q] >= 0; ++p) if (beyond(v.planes[p], v.sun ? v.shadow : 15)) d[q] = -1;       // out of sight, and its shadow too
-            for (int p = 0; v.sun && p < 4 && d[q] >= 0; ++p) if (beyond(v.light[p], 15)) d[q] = -1;
-        }
+            const float far = std::max(0.0f, apart(x, y, cell) - by + 15);
+            if (far > v.farthest) return -1.0f;
+            const float high = std::max(0.0f, by - 15);
+            auto beyond = [&](const float* a, float by) { return a[0] * (a[0] > 0 ? x + cell + by : x - by) + a[1] * (a[1] > 0 ? y + cell + by : y - by) + a[2] * (a[2] > 0 ? t.z1 + high : t.z0) + a[3] < 0; };
+            for (int p = 0; p < 5; ++p) if (beyond(v.planes[p], v.sun ? std::max(by, v.shadow) : by)) return -1.0f;       // and its shadow too
+            for (int p = 0; v.sun && p < 4; ++p) if (beyond(v.light[p], by)) return -1.0f;
+            return far;
+        };
+        if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) d[q] = visible(q, 15);
         for (const Planted::Group& g : t.plan->groups) {
             const Pack::Model& m = pack_.models[g.model];
+            if (whole && m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f) continue;
             if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit}); continue; }
             const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
+            // A landmark reaches far beyond its square; fern and reeds end where nobody can tell them any more.
+            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f ? 560.0f : 1e9f;
             int open = -1;                                              // the level of the run being gathered
             uint32_t from = 0;
             auto close = [&](uint32_t to) { if (open >= 0 && g.at[to] > g.at[from]) runs_.push_back({uint32_t(k), g.model, uint32_t(open), g.first + g.at[from], uint32_t(g.at[to] - g.at[from]), g.fit}); };
             for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
                 if (g.at[q + 1] == g.at[q]) continue;                   // nothing of it here: the run goes on
                 int level = -1;
-                if (d[q] >= 0) { const float e = d[q] * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
+                float near = d[q];
+                if (wide > 15) near = visible(q, wide);
+                if (near >= 0 && near * far_ < last) { const float e = near * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
                 if (level != open) close(q), open = level, from = q;
             }
             close(Planted::kSquares);

@@ -34,6 +34,59 @@ bool Ui::ownStaff(const app::Game& g, int h) {
 bool Ui::ownFight(const app::Game& g, const app::Game::Fight& f) {
     return std::any_of(f.ours.begin(), f.ours.end(), [&](int u) { return g.war && size_t(u) < g.war->units.size() && g.war->units[size_t(u)].nation == g.nation; });
 }
+Ui::Extent Ui::extent(const app::Game& g) {
+    if (!g.now()) return {};
+    const auto& r = g.now()->ground;
+    return {g.scene.x, g.scene.y, double(r.w) * r.cell, double(r.h) * r.cell};
+}
+bool Ui::atTable(const app::Game& g, const Camera& c) {
+    if (!g.now() || c.dist > 100000) return false;
+    const Extent e = extent(g);
+    const double out = 30000;                                   // so far beside it one still looks at it
+    return c.x > e.x - out && c.y > e.y - out && c.x < e.x + e.w + out && c.y < e.y + e.h + out;
+}
+void Ui::shift(std::map<int, Plan>& all, double x, double y) {
+    const auto dx = int32_t(std::lround(x)), dy = int32_t(std::lround(y));
+    for (auto& [b, p] : all) for (Line& t : p) t.x += dx, t.y += dy, t.fromX += dx, t.fromY += dy, t.cue.x += dx, t.cue.y += dy, t.cue.then.x += dx, t.cue.then.y += dy, t.cue.then.fromX += dx, t.cue.then.fromY += dy;
+}
+void Ui::moved(app::View& v, app::Game& g) {
+    const Extent now = extent(g);
+    if (extent_.w > 0) shift(drafts_, extent_.x - now.x, extent_.y - now.y);                    // plans count from the corner of the ground
+    if (now != extent_) extent_ = now, words_.init(v.world, g);
+    if (!g.stands.empty()) ids_ = g.stands[0].ids;
+    // Events of all that have come together are one list by time: read on from the time, not from the number.
+    const auto& e = g.before()->events;
+    if (heardTick_ >= 0) for (heard_ = 0; heard_ < e.size() && e[heard_].tick <= heardTick_;) ++heard_;
+    gather(g);
+}
+// Battles that are over leave no papers. One that has gone into an older battle brings them along: seen at the moment its number
+// disappears, for later the same divisions may fight again somewhere else, and that is another story.
+void Ui::gather(app::Game& g) {
+    auto open = [&](int key) { return std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == key; }); };
+    for (auto it = desks_.begin(); it != desks_.end();) {
+        Desk& d = it->second;
+        if (int& at = d.into < 0 ? d.key : d.into; !open(at)) {
+            const app::Game::Fight* heir = nullptr;
+            for (int32_t id : d.ids) if (id >= 0 && !heir) for (auto& f : g.fights) if (f.hour < g.war->hour - 1 && std::find(f.ours.begin(), f.ours.end(), id / app::Stand::kIds) != f.ours.end()) { heir = &f; break; }
+            if (!heir) { it = desks_.erase(it); continue; }
+            d.into = heir->key;
+        }
+        if (d.into >= 0 && d.into == table(g) && d.into == battle_) adopt(g, d), it = desks_.erase(it); else ++it;
+    }
+}
+void Ui::adopt(app::Game& g, Desk& d) {
+    const auto& all = g.stands[0].ids;
+    std::map<int, int> to;                                      // his number there, and here
+    for (size_t i = 0; i < d.ids.size(); ++i) if (auto it = std::find(all.begin(), all.end(), d.ids[i]); d.ids[i] >= 0 && it != all.end()) to[int(i)] = int(it - all.begin());
+    for (int k = 0; k < 10; ++k) for (int i : d.groups[k]) if (auto it = to.find(i); it != to.end() && std::find(groups_[k].begin(), groups_[k].end(), it->second) == groups_[k].end()) groups_[k].push_back(it->second);
+    const Extent now = extent(g);
+    if (d.extent.w > 0) shift(d.drafts, d.extent.x - now.x, d.extent.y - now.y);
+    // Battalions have no number of their own: one is where its companies are.
+    for (auto& [b, p] : d.drafts) if (auto it = d.first.find(b); it != d.first.end()) if (auto c = to.find(it->second); c != to.end()) if (const int n = g.now()->companies[size_t(c->second)].battalion; n >= 0 && !drafts_.count(n)) drafts_[n] = std::move(p);
+    notes_.insert(notes_.end(), std::make_move_iterator(d.notes.begin()), std::make_move_iterator(d.notes.end()));
+    std::stable_sort(notes_.begin(), notes_.end(), [](const Note& a, const Note& b) { return a.tick < b.tick; });
+    briefed_ |= d.briefed;
+}
 const app::Game::Fight* Ui::battle(const app::Game& g, int unit) const {
     for (auto& f : g.fights) if (std::find(f.ours.begin(), f.ours.end(), unit) != f.ours.end()) return &f;
     return nullptr;
@@ -44,11 +97,37 @@ const app::Game::Fight* Ui::battle(const app::Game& g) const {
 }
 void Ui::goTo(app::Game& g, const app::Game::Fight& f) {
     const Spot at = spot(g, f.cell);
-    g.focus = f.key, g.lookAt(at.x, at.y, 14000);
+    g.focus = picked_ = landing_ = f.key, pickedAt_ = at, g.lookAt(at.x, at.y, 14000);
+}
+// The war knows a battle by one square of 8 km; its companies may stand a good way from the middle of that. Land where ours
+// fire, else in the middle of those who fight on foot and in tanks.
+void Ui::land(app::Game& g) {
+    if (landing_ < 0 || table(g) != landing_) return;
+    landing_ = -1;
+    std::vector<double> x, y;
+    for (bool firing : {true, false}) {
+        for (size_t i = 0; i < g.before()->companies.size(); ++i) {
+            const Company& c = g.before()->companies[i];
+            const Branch b = types[c.type].branch;
+            if (!own(g, int(i)) || c.gone() || b == Branch::Artillery || b == Branch::Train || (firing && !c.fired)) continue;
+            Spot s;
+            g.toMap(c, s.x, s.y), x.push_back(s.x), y.push_back(s.y);
+        }
+        if (x.size() > 2) break;
+    }
+    if (x.empty()) return;
+    std::nth_element(x.begin(), x.begin() + long(x.size() / 2), x.end()), std::nth_element(y.begin(), y.begin() + long(y.size() / 2), y.end());       // the one in the middle: a straggler does not pull it away
+    pickedAt_ = {x[x.size() / 2], y[y.size() / 2]};
+    g.lookAt(pickedAt_.x, pickedAt_.y, 14000);
 }
 // Papers and orders are for the battle one is at: the nearest, but not a new one for every step along the boundary.
 void Ui::focus(app::View& v, app::Game& g) {
     if (g.fights.empty() || !g.war || v.camera.dist > 100000 || g.look.wanted) return;
+    if (picked_ >= 0) {                                         // chosen by hand: that one, until he has moved on or it is over
+        const bool there = std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == picked_; });
+        if (there && std::hypot(pickedAt_.x - v.camera.x, pickedAt_.y - v.camera.y) < std::max(6000.0, 0.6 * v.camera.dist)) { g.focus = picked_; return; }
+        picked_ = -1;
+    }
     const app::Game::Fight* best = nullptr;
     double least = 1e18, here = 1e18;
     for (auto& f : g.fights) {
@@ -66,16 +145,16 @@ void Ui::reset(app::View& v, app::Game& g) {
     // Mokra gets its number when the war is declared. The same battle under another key keeps its papers, and what was chosen.
     const bool open = std::any_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == battle_; });
     if (g.now() && battle_ >= 0 && battle_ != key && !open && !desks_.count(key) && tableName_ == g.place && tableSize_ == g.now()->companies.size() && g.now()->tick >= lastTick_ && g.now()->tick <= lastTick_ + 2) {
-        battle_ = key, g.selected = selection_;
+            battle_ = key, g.selected = selection_;
         return;
     }
-    if (battle_ != key && battle_ >= 0 && open) {    // put the other one's papers aside
+    if (battle_ != key && battle_ >= 0) {                       // put the other one's papers aside
         Desk& d = desks_[battle_];
-        d.notes = std::move(notes_), d.heard = heard_, d.known = std::move(known_), d.idle = std::move(idle_), d.drafts = std::move(drafts_), d.dayShown = dayShown_, d.crossed = crossed_, d.briefed = briefed_;
+        d.key = battle_, d.into = -1;
+        d.notes = std::move(notes_), d.heard = heard_, d.known = std::move(known_), d.idle = std::move(idle_), d.drafts = std::move(drafts_), d.first = std::move(first_), d.dayShown = dayShown_, d.crossed = crossed_, d.briefed = briefed_, d.extent = extent_, d.ids = std::move(ids_), d.heardTick = heardTick_;
         for (int i = 0; i < 10; ++i) d.groups[i] = std::move(groups_[i]);
     }
-    if (!g.fights.empty()) std::erase_if(desks_, [&](auto& d) { return std::none_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == d.first; }); });
-    notes_.clear(), drafts_.clear(), g.selected.clear(), known_.clear(), briefed_ = false;
+    notes_.clear(), drafts_.clear(), first_.clear(), g.selected.clear(), known_.clear(), briefed_ = false;
     for (auto& s : groups_) s.clear();
     heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra", scroll_ = forceTop_ = 0;
     wire_.clear(), idle_.clear(), battle_ = key, briefing_ = false;
@@ -85,10 +164,12 @@ void Ui::reset(app::View& v, app::Game& g) {
     known_.assign(g.now()->companies.size(), 0);
     if (auto it = desks_.find(key); it != desks_.end()) {
         Desk& d = it->second;
-        notes_ = std::move(d.notes), heard_ = std::min(d.heard, g.before()->events.size()), known_ = std::move(d.known), idle_ = std::move(d.idle), drafts_ = std::move(d.drafts), dayShown_ = d.dayShown, crossed_ = d.crossed, briefed_ = d.briefed;
+        notes_ = std::move(d.notes), heard_ = std::min(d.heard, g.before()->events.size()), known_ = std::move(d.known), idle_ = std::move(d.idle), drafts_ = std::move(d.drafts), first_ = std::move(d.first), dayShown_ = d.dayShown, crossed_ = d.crossed, briefed_ = d.briefed, extent_ = d.extent, ids_ = std::move(d.ids), heardTick_ = d.heardTick;
         for (int i = 0; i < 10; ++i) groups_[i] = std::move(d.groups[i]);
         desks_.erase(it);
-    }
+        moved(v, g);                                            // what has happened to it since
+    } else extent_ = extent(g), ids_ = g.stands.empty() ? std::vector<int32_t>{} : g.stands[0].ids, heardTick_ = -1;
+    gather(g);
     lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
@@ -473,6 +554,7 @@ void Ui::watch(app::Game& g) {
     };
     for (; heard_ < b.events.size(); ++heard_) {
         const Event& e = b.events[heard_];
+        heardTick_ = e.tick;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
@@ -522,8 +604,8 @@ void Ui::watch(app::Game& g) {
 void Ui::update(app::View& v, app::Game& g) {
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     const bool was = aloft_;
-    if (!g.atBattle(v.camera) || g.formations.empty()) apart_ = false;
-    aloft_ = g.war && (apart_ || !g.atBattle(v.camera));
+    if (!atTable(g, v.camera) || g.formations.empty()) apart_ = false;
+    aloft_ = g.war && (apart_ || !atTable(g, v.camera));
     over_ = inside_ && !busy() && !hot(mx_, my_) ? otherAt(v, g, mx_, my_) : Other{};
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
@@ -535,13 +617,15 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
-    wanted(g);
+    gather(g), land(g), wanted(g);
     if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
+    if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
     tableSize_ = g.now()->companies.size();                     // it grows when somebody joins
     known_.resize(tableSize_, 0);
     std::erase_if(g.selected, [&](int i) { return size_t(i) >= tableSize_ || g.before()->companies[size_t(i)].gone(); });
     selection_ = g.selected;
+    for (auto& [b, p] : drafts_) if (const auto& c = g.now()->battalions[size_t(b)].companies; !c.empty()) first_[b] = c[0];
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing
         if (b >= 0) sound::play(sound::Cue::Paper);
         planOf_ = b, task_ = b < 0 ? -1 : std::min(std::max(0, g.now()->battalions[size_t(b)].task), int(plan(g, b).size()) - 1);

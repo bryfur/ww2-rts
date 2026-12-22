@@ -6,6 +6,7 @@
 //   out/economy --shops             factory floor by branch, its plan and what held each branch back, by month
 //   out/economy --set KEY=VALUE     hold a decision at a value from the first day (repeatable);  --from YYYY-MM-DD  from that day
 //   out/economy --conference        the steel conference of every quarter: what each office asks, gets and cannot do
+//   out/economy --start 1936-01-01  begin there, with the files of data/nation/1936-01-01
 //   out/economy --until YYYY-MM-DD  stop early;  --keys  list what can be decided;  --data DIR
 //   out/economy --fit               look for the shares of steel and floor that follow history, and write them to choices_history.tsv
 #include "nation/compare.hpp"
@@ -39,7 +40,7 @@ void shopTable(const Economy& e) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    std::string folder = findData(argv[0]), only, series;
+    std::string folder = findData(argv[0]), only, series, start;
     bool report = false, rows = false, look = false, keys = false, shops = false, steel = false;
     int until = dayOf({1945, 5, 8}), from = 0;
     std::vector<std::pair<std::string, int64_t>> held;
@@ -55,6 +56,7 @@ int main(int argc, char** argv) {
         else if (a == "--conference") steel = true;
         else if (a == "--keys") keys = true;
         else if (a == "--data") folder = next();
+        else if (a == "--start") start = next();
         else if (a == "--until") { if (!readDate(next(), until)) { std::fprintf(stderr, "bad date\n"); return 2; } }
         else if (a == "--from") { if (!readDate(next(), from)) { std::fprintf(stderr, "bad date\n"); return 2; } }
         else if (a == "--set") {
@@ -66,7 +68,7 @@ int main(int argc, char** argv) {
     }
     Files f;
     std::string error;
-    if (!load(folder, f, error)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    if (!load(folder, f, error, start)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
     for (auto& h : held) { Policy p; if (!set(p, *f.data, h.first, h.second)) { std::fprintf(stderr, "unknown decision %s; --keys lists them\n", h.first.c_str()); return 2; } }
     if (keys) { for (auto& k : list(f.start, *f.data)) std::printf("%s\t%lld\n", k.first.c_str(), static_cast<long long>(k.second)); return 0; }
     if (look) return fit(folder, f) ? 0 : 1;

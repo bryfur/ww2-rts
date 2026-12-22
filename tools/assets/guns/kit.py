@@ -287,6 +287,7 @@ class Part:
         return s.lathe(pr, n, mat, M, closed=True)
 
     def handwheel(s, c, axis, r, mat, spokes=4, n=12, handle=True, rod=.012):
+        if handle: s.model.hubs.append(s.frame @ V(c))           # what a man's hands look for
         s.ring(c, axis, r, rod, mat, n, 4)
         M = look(c, V(c) + V(axis))
         s.lathe([(-.03, .025), (.03, .025)], 6, mat, M)
@@ -331,7 +332,7 @@ class Part:
 class Model:
     """One Blender collection; parts and places in it. materials: name -> function that makes it."""
     def __init__(s, name, materials, **props):
-        s.name, s.parts, s.places, s.made, s.materials, s.props = name, [], [], {}, materials, props
+        s.hubs = []; s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
 
     def material(s, name):
         if name not in s.made: s.made[name] = s.materials[name]()
@@ -344,7 +345,9 @@ class Model:
         """The same mesh again somewhere else (the other wheel)."""
         p = Part(s, name, origin, part.parent, turn, **props); p.same = part; s.parts.append(p); return p
 
-    def place(s, name, p, d=(1, 0, 0), parent=None): s.places.append((name, V(p), V(d), parent)); return s
+    def place(s, name, p, d=(1, 0, 0), parent=None, clip=''):
+        """clip: the movement of the man who stands or sits there."""
+        s.places.append((name, V(p), V(d), parent)); s.clips[name] = clip; return s
 
     def build(s, kind='gun', levels=(1, 2, 3)):
         top = bpy.data.collections.new(s.name)
@@ -366,6 +369,7 @@ class Model:
             o = bpy.data.objects.new(name, None)
             col.objects.link(o)
             o.empty_display_size = .2
+            if s.clips.get(name): o['clip'] = s.clips[name]
             o.matrix_world = look(at_, at_ + d)
             if parent: s.under(o, obj[parent])
         bpy.context.view_layer.update()

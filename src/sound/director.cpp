@@ -417,7 +417,8 @@ void Director::rumble(const Moment& m) {
         // One loop stands for about sixty rounds a minute; the ear hears ten times as much as twice as loud.
         float db = -4 + 7 * std::log10(r.shown / 60) - 13 * (1 - smooth(0, 1.6f, std::log10(std::max(1.0f, times_))));
         // From very high up the fighting is still to be made out below, though nobody could hear it there.
-        db += 20 * smooth(3.9f, 4.7f, high) - 30 * smooth(5.2f, 6.2f, high);
+        // But it must stay fainter than from lower down, also when little is fired: then it is the near guns that are missed first.
+        db += 16 * smooth(3.9f, 4.7f, high) - 30 * smooth(5.2f, 6.2f, high);
         Play p;
         p.kind = kBarrage, p.variant = 0, p.x = r.x, p.y = r.y, p.z = ear_.z, p.near = 700, p.fall = 0.72f, p.rate = 0.94f + 0.03f * float(r.id % 5);
         // The far ones have been counted as if at kApart: the way beyond that must not make them fainter once more.

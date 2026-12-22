@@ -53,8 +53,8 @@ fin_d5	fin_c2	Finland	division	Finnish infantry division	5th Infantry Division	S
 fin_d11	fin_c2	Finland	division	Finnish infantry division	11th Infantry Division	Eino Koskimies	60.620	29.100	95	1939-10-17	niehorster,memory	high
 fin_d1	fin_c2	Finland	division	Finnish infantry division	1st Division	Taavetti Laatikainen	60.700	29.050	95	1939-10-20	niehorster,memory	medium
 fin_pr4	fin_c2	Finland	brigade	Finnish brigade	4th Brigade		60.580	28.800	90	1939-10-20	niehorster,ours	low
-fin_kv	fin_c2	Finland	brigade	Finnish brigade	Cavalry Brigade	Hans Kaustell	60.600	29.450	60	1939-09-01	niehorster,ours	low
-fin_gu	fin_c2	Finland	brigade	Finnish brigade	Uusikirkko Group		60.300	29.450	110	1939-10-12	niehorster,ours	medium
+fin_kv	fin_c2	Finland	brigade	Finnish brigade	Cavalry Brigade	Hans Kaustell	60.280	29.400	60	1939-09-01	wwar,niehorster,ours	medium
+fin_gu	fin_c2	Finland	brigade	Finnish brigade	Uusikirkko Group		60.300	29.450	50	1939-10-12	niehorster,ours	medium
 fin_gm	fin_c2	Finland	brigade	Finnish brigade	Muolaa Group		60.420	29.620	110	1939-10-12	niehorster,ours	medium
 fin_gl	fin_c2	Finland	brigade	Finnish brigade	Lipola Group		60.400	29.850	90	1939-10-12	niehorster,ours	medium
 fin_c3	fin_ka	Finland	corps		III Corps	Erik Heinrichs	61.030	29.600			niehorster,memory	high

@@ -6,6 +6,7 @@ layout(location = 1) in vec3 vPos;
 layout(location = 2) flat in vec4 vMisc;
 layout(location = 3) flat in uint vKind;
 layout(location = 4) flat in vec3 vRight;
+layout(location = 5) flat in vec3 vTint;
 layout(location = 0) out vec4 outColour;
 float knot(ivec2 p, uint s) { return unit(hash(p, s)); }
 float noise(vec2 p, uint s) {
@@ -28,6 +29,12 @@ void main() {
         float lump = clamp((n - 0.35) * 1.8, 0.0, 1.0), side = clamp(vUv.x / max(wide, 0.1), -1.0, 1.0);
         vec3 lit = frame.sunlit * (0.42 + 0.34 * side * dot(vRight, frame.sun) + 0.22 * lump) + frame.skylit * (0.65 + 0.35 * lump);
         outColour = vec4(haze(mix(vec3(0.58, 0.66, 0.70), vec3(0.88, 0.91, 0.93), lump) * lit, vPos) * a, a);
+    } else if (vKind == 3u) {                   // light in the haze: strongest near the lamp
+        float t = vUv.y * 0.5 + 0.5, a = square(1.0 - vUv.x * vUv.x) * mix(1.0, 0.22, sqrt(t)) * smoothstep(1.0, 0.8, t) * (1.0 + 2.0 * min(frame.mist, 1.0) + 0.6 * max(frame.rain, 0.0));
+        outColour = vec4(vec3(0.95, 0.96, 0.90) * a * vMisc.z * 0.30, 0.0);
+    } else if (vKind == 4u) {
+        float r = length(vUv), a = exp(-r * r * 26.0) * 5.0 + exp(-r * 5.0) * smoothstep(1.0, 0.7, r) * 0.55, d = length(vPos);
+        outColour = vec4(vTint * a * vMisc.z * exp(-d / frame.fog), 0.0);
     } else {
         float n, a;
         vec2 w = mod(frame.eye + vPos.xy, 65536.0);

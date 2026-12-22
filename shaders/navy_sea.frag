@@ -111,7 +111,7 @@ void main() {
             if (sb > 0.0) {
                 float reach = churned * (0.82 + 0.20 * n16 + 0.22 * n);
                 float in_ = smoothstep(reach, reach * 0.72, abs(y)) * vEnds, thick = exp(-age / 38.0) * runs, rim = smoothstep(reach * 0.55, reach * 0.85, abs(y));
-                over(o, srgb(vec3(0.34, 0.45, 0.46)) * light, in_ * runs * 0.45 * exp(-age / 110.0) * (0.75 + 0.5 * (n16 - 0.5)));
+                over(o, srgb(vec3(0.34, 0.45, 0.46)) * light, smoothstep(0.02, 0.22, light.g) * in_ * runs * 0.45 * exp(-age / 110.0) * (0.75 + 0.5 * (n16 - 0.5)));
                 float churn = exp(-sb / (1.6 * B + 0.6 * U)), t = mix(1.05, 0.10, thick * (0.55 + 0.45 * churn));       // boiling at the screws, then a lace that comes apart
                 float lace = smoothstep(t, t + 0.22, n * 0.62 + web * 0.38 + 0.12 * rim * (1.0 - churn));
                 foam = max(foam, in_ * lace * mix(0.55, 0.95, max(churn, 0.5 * thick)));

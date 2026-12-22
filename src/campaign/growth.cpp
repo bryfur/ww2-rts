@@ -51,10 +51,17 @@ void Campaign::grow() {
     }
 }
 
+// Until its economy has reserve divisions on its lists, the player's army has what its districts could make in 1936; each new list takes the place of one of those.
+int Campaign::lists(uint8_t nation) const {
+    int n = 0;
+    if (home && home.nation == nation) for (auto& f : home.economy.formations()) n += f.stage != nation::Formation::Gone && home.files->data->types[size_t(f.type)].wave != 0;
+    return n;
+}
 // The divisions that only exist when the nation is called up.
 void Campaign::muster(uint8_t nation, int upTo) {
     grown.resize(growth.size(), -1);
-    for (size_t i = 0; i < growth.size(); ++i) if (Growth& g = growth[i]; g.unit.nation == nation && g.wave >= 0 && g.wave <= upTo && grown[i] == -1)
+    int skip = lists(nation);
+    for (size_t i = 0; i < growth.size(); ++i) if (Growth& g = growth[i]; g.unit.nation == nation && g.wave >= 0 && g.wave <= upTo && grown[i] == -1 && skip-- <= 0)
         if (std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.id == g.unit.id && !u.gone_(); }) && join(g, true)) grown[i] = -2;
 }
 // Home again, and nothing is left but the list.
@@ -68,12 +75,13 @@ void Campaign::disperse(Unit& u) {
 // division is worth is its men. Ours. The player's own come out of the economy's lists, as far as there is a reserve to fill them.
 int64_t Campaign::listed(uint8_t nation, int days) const {
     int64_t men = 0;
-    for (size_t i = 0; i < growth.size(); ++i) if (const Growth& g = growth[i]; g.unit.nation == nation && g.wave >= 0 && g.days <= days && (i >= grown.size() || grown[i] == -1)) men += int64_t(g.unit.start) * 9 / 10 * (50 + g.arms / 2) / 100;
+    int skip = lists(nation);
+    for (size_t i = 0; i < growth.size(); ++i) if (const Growth& g = growth[i]; g.unit.nation == nation && g.wave >= 0 && g.days <= days && (i >= grown.size() || grown[i] == -1) && skip-- <= 0) men += int64_t(g.unit.start) * 9 / 10 * (50 + g.arms / 2) / 100;
     if (home && home.nation == nation && home.economy.peace()) {
         const auto& d = *home.files->data;
-        int64_t lists = 0;
-        for (auto& f : home.economy.formations()) if (f.stage == nation::Formation::Forming && f.plan >= 0 && d.types[size_t(f.type)].wave && d.plan[size_t(f.plan)].called <= days) lists += d.patterns[size_t(f.pattern)].men;
-        men += std::min(lists * 9 / 10, home.economy.reserve()) * 7 / 8;
+        int64_t named = 0;
+        for (auto& f : home.economy.formations()) if (f.stage == nation::Formation::Forming && f.plan >= 0 && d.types[size_t(f.type)].wave && d.plan[size_t(f.plan)].called <= days) named += d.patterns[size_t(f.pattern)].men;
+        men += std::min(named * 9 / 10, home.economy.reserve()) * 7 / 8;
     }
     return men;
 }

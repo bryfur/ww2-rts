@@ -505,6 +505,7 @@ public:
     bool join(Growth& g, bool called);
     void muster(uint8_t nation, int upTo);
     void disperse(Unit& u);
+    int lists(uint8_t nation) const;
     int64_t listed(uint8_t nation, int days) const;             // men of divisions that are only lists of names, and could stand so soon after an order
     int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes

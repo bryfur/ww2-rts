@@ -307,6 +307,8 @@ public:
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     void disband(int formation);                // its men and weapons go back to the depots
     void recall(int64_t men);                   // a call-up in part, in peace: so many of the reserve are with the colours from today, and away from their work; 0: all home again
+    void draft(int64_t men);                    // of those just called up, so many are with divisions that this economy did not raise
+    int currency() const;                       // months until gold and free currency are gone, at what is wanted abroad and what is earned; 99: they grow, or it is war
     int64_t recalled() const { int64_t n = 0; for (int64_t x : peace_.back) n += x; return n; }
     int64_t mobilise();                         // the reserve is called up and peace is over; returns the men
     bool peace() const { return peace_.on != 0; }

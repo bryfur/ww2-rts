@@ -1,9 +1,10 @@
 // A start before the war on the real map, run without a window: what the files say that the program cannot use, how the army and the economy go on
 // month by month, who goes to war, how long a day takes, and whether a saved peace goes on the same. Germany's staff decides; nobody plays.
-//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies]
+//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why]
 // --papers shows what the own government lays on the player's desk; --answer gives the same answer to all of it (1 the first), otherwise nobody
 // answers; --told: he is told and not asked. --armies: every quarter who has how many
-// divisions, and what he could have thirty days after an order.
+// divisions, and what he could have thirty days after an order;
+// --why: how much the own government wants what.
 #include "campaign.hpp"
 #include "chancellery.hpp"
 #include "map/world.hpp"
@@ -11,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <numeric>
 #include <set>
 using namespace campaign;
 
@@ -18,7 +20,7 @@ int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01";
     int until = calendar::dayOf(1936, 7, 1), notes = 12;
     uint64_t seed = 1;
-    bool events = false, list = false, papers = false, armies = false;
+    bool events = false, list = false, papers = false, armies = false, why = false;
     int reply = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -31,9 +33,10 @@ int main(int argc, char** argv) {
         else if (a == "--units") list = true;
         else if (a == "--papers") papers = true;
         else if (a == "--armies") armies = true;
+        else if (a == "--why") why = true;
         else if (a == "--answer") reply = std::atoi(value().c_str());
         else if (a == "--told") Campaign::playerDecides = false;
-        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies]\n"), 2;
+        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why]\n"), 2;
     }
     map::World world;
     std::string error;
@@ -68,6 +71,12 @@ int main(int argc, char** argv) {
         printf("   ");
         for (auto& [n, k] : most) if (k.second >= 50) printf(" %s %d/%d", x.nations[size_t(n)].name.c_str(), k.first, k.second / 10);
         printf("\n");
+        if (why) {
+            const auto& m = e.months().empty() ? e.now() : e.months().back();
+            printf("    exchange %lld, free wanted %lld spent %lld, purse %d\n", static_cast<long long>(m.exchange), static_cast<long long>(std::accumulate(m.freeWanted, m.freeWanted + nation::kAbroad, int64_t(0))), static_cast<long long>(std::accumulate(m.freeSpent, m.freeSpent + nation::kAbroad, int64_t(0))), v.side[x.cabinets.power[x.player]].purse);
+            const auto& d = *x.cabinets.data;
+            for (size_t r = 0; r < d.acts.size(); ++r) if (d.acts[r].power == x.cabinets.power[x.player] && d.acts[r].what == states::Row::Claim && x.cabinets.states.holds(d.acts[r].needs)) printf("    %s\n", x.cabinets.states.whyRow(int(r)).c_str());
+        }
     };
     one(c);
     if (list) for (auto& u : c.units) if (u.nation == c.player) printf("  %-10s %-45s %6d/%d men %3d tanks, formation %d, %s\n", u.id.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.formation, c.types[size_t(u.type)].id.c_str());

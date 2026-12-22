@@ -103,7 +103,13 @@ void Campaign::account() {
             const int r = data.region(c.needs), since = home.since[size_t(r)];
             now = since >= 0 && e.held(r) >= 700 && e.today() - since >= c.day - first[size_t(r)];
         }
+        const bool calm = e.peace();
         if (now) nation::happen(c, e), home.taken[i] = 1;
+        if (calm && !e.peace()) {                               // the districts' own divisions have their men out of the same reserve
+            int64_t men = 0;
+            for (auto& u : units) if (u.nation == home.nation && !u.gone_() && u.formation < 0 && !u.peace && u.wave >= 0) men += u.start;
+            e.draft(men);
+        }
     }
 
     // What the army's plan waits for: what the governments know to be so; without governments, what is held.

@@ -165,6 +165,8 @@ void Economy::recall(int64_t men) {
     }
 }
 
+void Economy::draft(int64_t men) { men = std::clamp<int64_t>(men, 0, ready_), ready_ -= men, field_ += men; }
+
 int64_t Economy::mobilise() {
     if (!peace_.on) return 0;
     recall(0);                                                  // they are counted with all the others

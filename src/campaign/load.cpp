@@ -587,7 +587,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             if (v.cell < 0 || !g->land[size_t(v.cell)]) v.cell = near_ ? near_->cell : -1;
             return v.nation && v.cell >= 0;
         };
-        if (!lists.empty() && list.read(lists)) for (auto& r : list.rows) if (list.text(r, "nation") != "Germany") {
+        if (!lists.empty() && list.read(lists)) for (auto& r : list.rows) {
             Growth q;
             int a = 0, b = 0;
             if (!unitOf(list, r, list.text(r, "type"), list.text(r, "from"), q)) { notes.push_back("reserves: " + list.text(r, "id") + " has no kind or no place"); continue; }

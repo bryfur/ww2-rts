@@ -26,9 +26,11 @@ void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) 
         for (auto& [n, b] : names) if (k.branch == n) o.branch = b;
         g.outfits.push_back(std::move(o));
     }
+    behind_.init(*chart_, layout, g);
     thread_ = std::thread([this] { work(); });
 }
 void Stage::stop() {
+    behind_.stop();
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
@@ -51,6 +53,7 @@ void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign&
     }
 }
 void Stage::clear(Game& g) {
+    behind_.clear();
     std::lock_guard lock(mutex_);
     for (auto& s : shows_) s->over = true;
     shows_.clear(), rails_.clear(), fought_.clear(), hour_ = -1;
@@ -207,6 +210,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         }
     }
     wake_.notify_one();
+    behind_.update(v, g, c, known);
     // WW2_STANDS: who can be seen where, for taking pictures.
     static const bool tell = std::getenv("WW2_STANDS");
     static int told = -1;
@@ -220,6 +224,10 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             if (now * 2 < n) printf("%02d:%02d MISSING %s: %d companies, a frame ago %d\n", tick / 60, tick % 60, u.name.c_str(), now, n);
             else if (now > n * 3 / 2 && n > 20) printf("%02d:%02d TWICE %s: %d companies, a frame ago %d\n", tick / 60, tick % 60, u.name.c_str(), now, n);
         }
+        static std::string was;                                 // the stands with fighting going on
+        std::string is;
+        for (const Stand& s : g.stands) if (s.fought) is += " " + std::to_string(s.key - Stand::kBattle) + ":" + s.name + "(" + std::to_string(s.now->companies.size()) + ")" + (s.now.get() == g.now() ? " on the table" : "");
+        if (is != was) printf("%02d:%02d battles in sight:%s\n", tick / 60, tick % 60, is.c_str()), was = is;
         seen.clear();
         for (auto& q : near) seen.insert(q.unit);
         had = std::move(have);

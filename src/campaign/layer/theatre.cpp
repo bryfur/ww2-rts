@@ -257,7 +257,8 @@ void Theatre::lay(Game& g) {
 }
 
 void Theatre::near(const View& v, Game& g) {
-    std::erase_if(g.stands, [&](const Stand& s) { return s.fought && s.key != g.tableKey(); });
+    // The one on the table stands first and is Game's; it may still be there a second time, from when it was one among the others.
+    g.stands.erase(std::remove_if(g.stands.begin() + (g.now() ? 1 : 0), g.stands.end(), [](const Stand& s) { return s.fought; }), g.stands.end());
     if (!fights_ || eve_) return;
     size_t place = g.now() ? 1 : 0;
     for (auto& f : fights_->list) {

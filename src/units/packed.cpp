@@ -153,14 +153,15 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
             for (some = &own[what.skeleton * 4u], n = 0; n < 4 && some[n] >= 0;) ++n;
         int clip = some[hash % uint32_t(n)];
         float phase = falls ? p.phase * 1.45f : p.phase;        // they used to lie still after two thirds
-        // Whoever fires does it at the moment of his shot, which is seen and heard. The movements fire at these shares of their
-        // time (tools/assets/men/moves.py, kick()); the machine gun's has two bursts, of which only the first is wanted.
+        // Whoever fires does it at the moment of his shot, which is seen and heard. The file says at what share of its time a
+        // movement fires; these are for files that do not. The machine gun's has two bursts, of which only the first is wanted.
         if (!p.act && p.shot < 5 && man(m) && m != bareAs(m) && (p.clip == Kneel || p.clip == Prone)) {
             static constexpr float kMoment[3][2] = {{0.30f, 0.18f}, {0.30f, 0.15f}, {0.05f, 0.05f}};
             const int kind = p.clip == Kneel ? 0 : lmg(m) ? 2 : 1;
             const int* fire = &table.fires[kind][what.skeleton * 4u];
             if (const int one = fire[1] >= 0 ? int(hash >> 8 & 1) : 0; fire[0] >= 0) {
-                const float u = kMoment[kind][one] + p.shot / std::max(0.5f, pack.clips[size_t(fire[one])].seconds);
+                const float kick = pack.kicks[size_t(fire[one])];
+                const float u = (kick >= 0 ? kick : kMoment[kind][one]) + p.shot / std::max(0.5f, pack.clips[size_t(fire[one])].seconds);
                 if (u >= 0 && u < (kind == 2 ? 0.5f : 1.0f)) clip = fire[one], phase = u;
             }
         }

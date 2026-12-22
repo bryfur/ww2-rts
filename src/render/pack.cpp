@@ -6,7 +6,7 @@
 
 namespace render {
 namespace {
-enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15 };
+enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16 };
 struct V3 { float x, y, z; };
 V3 turned(V3 v, const float a[3], float angle) {                    // about an axis of length 1
     const float c = std::cos(angle), s = std::sin(angle), d = (v.x * a[0] + v.y * a[1] + v.z * a[2]) * (1 - c);
@@ -16,7 +16,7 @@ V3 turned(V3 v, const float a[3], float angle) {                    // about an 
 
 void Pack::close() {
     file_.reset();
-    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), sections_.clear(), byName_.clear();
+    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), sections_.clear(), byName_.clear();
     pages = side = mips = 0;
 }
 
@@ -69,7 +69,8 @@ bool Pack::open(const std::string& file, std::string& error) {
     pages = p[0], side = p[1], mips = p[2];
     if (!section(kTasks, 0) || !table(kTasks, tasks)) tasks.clear();    // older files have neither
     if (!section(kDepths, 0) || !table(kDepths, depths)) depths.clear();
-    tasks.resize(places.size(), 0), depths.resize(models.size(), 0);
+    if (!section(kKicks, 0) || !table(kKicks, kicks)) kicks.clear();
+    kicks.resize(clips.size(), -1), tasks.resize(places.size(), 0), depths.resize(models.size(), 0);
 
     // Whatever points somewhere must point inside.
     const uint64_t nv = size(Vertices) / sizeof(Vertex), ni = size(Indices) / 2, np = size(Poses) / 48;

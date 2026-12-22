@@ -141,6 +141,17 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < before.size(); ++i) off += before[i] != w.owner[i];
         check(!off, "owners of 1 September 1939 come back, square km that do not", double(off));
     } else printf("      no europe.areas: owners before 1939 not tested\n");
+    {   // Harbours and depths.
+        check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));
+        size_t dry = 0;
+        for (auto& b : w.berths) {          // a ship with 20 m of beam lies in water from bow to stern
+            const double ux = std::cos(b.heading), uy = std::sin(b.heading), off = b.side == Berth::Buoy ? 0 : b.side == Berth::QuayLeft ? -12 : 12;
+            for (double k : {-0.45, 0.0, 0.45}) if (!w.floats(b.x + ux * b.length * k - uy * off, b.y + uy * b.length * k + ux * off, b.depth - 1)) { ++dry; double lo, la; unproject(b.x, b.y, lo, la); printf("      dry: %s %.4f %.4f at %.2f of her length: %.1f m of water\n", b.harbour.c_str(), lo, la, k, w.depth(b.x + ux * b.length * k - uy * off, b.y + uy * b.length * k + ux * off)); break; }
+        }
+        check(dry == 0, "berths too shallow for their ships", double(dry));
+        struct { const char* n; double lon, lat, lo, hi; } deep[] = {{"off Gdynia, metres of water", 18.70, 54.52, 15, 60}, {"Gulf of Danzig", 19.2, 54.75, 50, 115}, {"German Bight", 7.2, 54.4, 20, 50}, {"Strait of Dover", 1.5, 51.0, 20, 60}, {"Norwegian Sea", 3, 66, 500, 3000}, {"Vistula at Warsaw", 21.0256, 52.2463, 1, 6}, {"Mokra, dry land", 18.905, 50.975, 0, 0}};
+        for (auto& q : deep) { double x, y; project(q.lon, q.lat, x, y); const double d = w.depth(x, y); check(d >= q.lo && d <= q.hi, q.n, d); }
+    }
     {   // Bridges, works and airfields in parts: spans fill the bridge from end to end, whatever its state, and every size is sane.
         double wx, wy, gap = 0;
         project(21.02, 52.25, wx, wy);

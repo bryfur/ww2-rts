@@ -1,10 +1,12 @@
 #include "app/game.hpp"
+#include "physics/layer/record.hpp"
 #include "counters.hpp"
 #include "eyes.hpp"
 #include "fire.hpp"
 #include "looks.hpp"
 #include "relics.hpp"
 #include "packed.hpp"
+#include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
 #include <chrono>
@@ -56,12 +58,12 @@ public:
                 h.shots.clear(), h.from = last->from, h.until = last->until;
                 for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
             }
-            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
+            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), units::wrecks(*s, g.player, h.breaks, h.fires), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
-        trains_.draw(v, g, base, figures_, fire_);
+        trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {
                 const units::Track& t = s->field.tracks[i];
@@ -77,7 +79,7 @@ public:
                     for (int q = 0; q <= n; ++q, x0 = x, y0 = y) {
                         const float f = b.t0 + b.dt * float(q) / float(n);
                         units::Field::at(t, k, f, 1, x, y, h, go);
-                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes});
+                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes, c.half, c.tracks, b.led});
                     }
                 }
             }
@@ -119,7 +121,7 @@ private:
             if (it != had.end()) s = std::move(*it);
             else {
                 auto n = std::make_unique<Ground>();
-                n->ids = t.ids, n->key = t.key, n->ox = t.scene.x, n->oy = t.scene.y, dress(v, g, t, n->field), s = std::move(n), anew = true;
+                n->ids = t.ids, n->key = t.key, n->ox = n->field.ox = t.scene.x, n->oy = n->field.oy = t.scene.y, n->field.lain = [&g](int32_t cx, int32_t cy, int kind) { return physics::shelledAt(g.war, cx, cy)[size_t(kind)]; }, dress(v, g, t, n->field), s = std::move(n), anew = true;
             }
             s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
             stages_.push_back(std::move(s));
@@ -248,6 +250,7 @@ private:
     units::Figures figures_;
     units::Fire fire_;
     units::Trains trains_;
+    units::Things things_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

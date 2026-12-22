@@ -23,10 +23,14 @@ struct Item {
     int16_t host = -1;                                          // an earlier item it keeps to, in the formations of hosted
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
+    bool trench = false;                                        // his place is in the trench, once there is one: works.hpp
+    float front = 0;                                            // and that lies so many metres ahead of the company's middle
+    bool leads = false;                                         // of his group: first up, a few steps ahead
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit
     uint16_t look = 0;                                          // looks.hpp: its model from Blender, if that has a name of its own; `model` stands in for it and says how it behaves
     uint16_t walks = 0, waits = 0, hides = 0;                   // packed.hpp: movements of his own on the way, at a halt, and under aircraft; 0: those of a soldier
+    float faces = 0;                                            // at a place of work: where he looks, from the direction of all of them to the left
     int8_t place = -1;                                          // the how manieth seat of its host, if the host's model says where these are
     uint8_t seat = kClips;                                      // how he sits in a column, if he rides; else kClips
     Spot at[kForms] = {};                                       // from the company or the host; in a column x runs along the way
@@ -39,6 +43,7 @@ struct Cast {
     float column = 0;                                           // length
     bool service = false;                                       // staff, supply, workshops: not there to fight
     bool unarmed = false;                                       // wounded, prisoners, refugees
+    bool works = false;                                         // on an airfield, in a hospital, at a station: they stay where they are put, Item::at[Rest]
     bool escort = false;                                        // guards beside prisoners
     bool nameless = false;                                      // nobody's troops: no counter
     int men = 0;                                                // at full strength, those inside vehicles too

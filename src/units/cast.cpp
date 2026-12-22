@@ -174,11 +174,64 @@ static void onFoot(Cast& c, Maker& k, const std::string& service, const std::str
     }
 }
 
+// Those who work behind the front, each at something. Small groups in a ring of some ten metres; what stands about is Game::things.
+static void atWork(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, int men, Model body, Model armed) {
+    constexpr float kPi = 3.14159265f;
+    const uint16_t hand = service == "airfield" ? lookOf("groundman", country, day) : service == "railhead" ? lookOf("railwayman", country, day) : uint16_t(0), nurse = lookOf("nurse", country, day);
+    c.travel = Travel::Foot, c.room = 18, c.column = 20;
+    auto put = [&](Model m, uint16_t look, float x, float y, float faces, const char* does) {
+        if (men <= 0) return;
+        Item n{Item::Rifleman, m, m};
+        n.look = look, n.waits = actOf(does), n.walks = actOf("Walk"), n.hides = actOf("Hug"), n.faces = faces, n.index = int16_t(c.items.size() / 8);
+        for (Spot& p : n.at) p = {x, y};
+        k.add(n), --men;
+    };
+    int spot = 0;
+    auto next = [&](float& x, float& y) {                       // round the middle, two or three metres and more from the last
+        const float a = float(spot) * 2.39996f + k.r(0.2f), r = 2.2f + 2.6f * std::sqrt(float(spot));
+        ++spot, x = std::cos(a) * r, y = std::sin(a) * r;
+    };
+    auto pair = [&](Model m, uint16_t look) {                   // two who talk
+        float x, y;
+        next(x, y);
+        const float a = k.r(kPi), cx = std::cos(a) * 0.55f, cy = std::sin(a) * 0.55f;
+        put(m, look, x + cx, y + cy, a + kPi, "Talk"), put(m, look, x - cx, y - cy, a, k.r(1) < 0 ? "Talk" : "StandEasy");
+    };
+    auto one = [&](Model m, uint16_t look, const char* does) { float x, y; next(x, y), put(m, look, x, y, k.r(kPi), does); };
+    if (service == "hospital") {                                // the lightly wounded wait before the tents, some are seen to
+        for (int i = 0; i < 3; ++i) {
+            const float x = float(i) * 2.6f - 2.6f, y = -3;
+            put(body, 0, x, y, kPi / 2, "Wounded");
+            // Bandage belongs to Wounded: 0.75 m to his left, facing him.
+            put(body, nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
+        }
+        pair(body, nurse), pair(body, 0);
+        for (int i = 0; men > 0; ++i) one(body, i % 5 == 4 ? nurse : uint16_t(0), i % 5 == 4 ? "StandEasy" : i % 3 ? "SitDown" : "Queue");
+        return;
+    }
+    if (service == "staff") {
+        const uint16_t officer = lookOf("officer", country, day);
+        for (int i = 0; i < 4; ++i) put(armed, 0, i / 2 ? 13.0f : -13.0f, i % 2 ? 9.0f : -9.0f, i / 2 ? 0 : kPi, "Sentry");
+        pair(body, officer), one(body, officer, "Observe"), pair(body, officer);
+        for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, 0, i % 3 == 1 ? "Write" : "StandEasy");
+        return;
+    }
+    if (service == "dump") for (int i = 0; i < 2; ++i) put(armed, 0, i ? 14.0f : -14.0f, 0, i ? 0 : kPi, "Sentry");
+    for (int i = 0; men > 0; ++i) switch (i % 6) {
+        case 0: pair(body, hand); break;
+        case 1: case 3: one(body, hand, "LoadLow"); break;
+        case 2: one(body, hand, service == "airfield" ? "CleanRifle" : "LoadUp"); break;
+        case 4: one(body, hand, "StandEasy"); break;
+        default: one(body, hand, service == "airfield" ? "LoadUp" : "SitDown");
+    }
+}
+
 Cast make(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
-    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.nameless = c.escort || (c.unarmed && t.service != "wounded");
+    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
+    c.nameless = c.escort || c.works || (c.unarmed && t.service != "wounded");
     Maker k{c, seed};
     c.nation = t.nation;
     const std::string country = !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";
@@ -188,6 +241,10 @@ Cast make(const Kit& t, uint32_t seed) {
     const Model rifle = german ? GermanRifle : t.nation == Polish ? (rides ? UhlanRifle : PolishRifle) : rides ? SovietRiderRifle : SovietRifle, bare = Model(rifle + 2), carries = c.unarmed ? bare : rifle, lmgun = c.unarmed ? bare : Model(rifle + 1);
     const std::string army = t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";       // whose cloth they wear
     const uint16_t rests = c.unarmed ? uint16_t(0) : lookOf("man at rest", army, t.day);
+    if (c.works) {
+        atWork(c, k, t.service, country, t.day, t.men, bare, rifle);
+        return c;
+    }
     if (c.unarmed || c.escort) {
         onFoot(c, k, t.service, country, t.day, t.men, c.escort ? rifle : bare, t.train);
         return c;
@@ -367,8 +424,9 @@ Cast make(const Kit& t, uint32_t seed) {
         const float u = pu + (float(inP) - float(squadsHere - 1) / 2) * 39 + (float(p) - float(per - 1) / 2) * 2.5f;
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
-        n.index = int16_t(s), n.rests = rests;
-        n.at[Line] = {pv + (p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
+        n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
+        if (n.leads && !rides && !c.unarmed) n.look = lookOf("leader", army, t.day);
+        n.at[Line] = {pv + (n.leads ? 5.5f : p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads
         n.at[Rest] = {8 - float(s / 3) * 15 + std::cos(a) * rr + k.r(0.4f), (float(s % 3) - 1) * 17 + std::sin(a) * rr + k.r(0.4f)};
         k.add(n);

@@ -82,6 +82,15 @@ struct Transport {
     enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
+// Something that only stands there, or moves by itself without being anybody's company: a parked aircraft or one that takes off, tents, crates.
+struct Thing {
+    uint64_t id = 0;                                            // the same as long as it is the same thing
+    double x = 0, y = 0;                                        // map metres
+    float yaw = 0, z = 0, pitch = 0, roll = 0;                  // yaw from east to the left, radians; z: metres above the ground; nose up; left wing up. All three 0: on the slope of the ground
+    std::string name;                                           // a model of the pack, or what data/units/looks.tsv calls it
+    uint8_t nation = 0;                                         // by the map's ids
+};
+
 class Game {
 public:
     // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
@@ -135,6 +144,7 @@ public:
     struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
+    bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
     struct Target { std::string name; float x, y; };
@@ -144,6 +154,7 @@ public:
     // Whole games: saves.cpp
     std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
     map::World* world = nullptr;
+    const map::Weather* weather = nullptr;                      // of the whole war; its hours count from 1 January 1936
     struct Saved { std::string path, line; int64_t minutes, written; };
     std::string folder() const;
     std::vector<Saved> saved() const;                           // the newest first
@@ -206,6 +217,7 @@ public:
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
+    std::vector<Thing> things;                                  // within some kilometres of the camera; filled anew every frame by the campaign layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
@@ -218,6 +230,8 @@ public:
     static constexpr int kStaffKey = 1 << 20;
     struct Counter { int key; std::vector<int> units; float x0, y0, x1, y1; };
     std::vector<Counter> counters;
+    struct Box { float x0, y0, x1, y1; };
+    std::vector<Box> names;                                     // where the map has written the names of its towns in this picture
     std::vector<int> formations;                                // selected, by key
     int pointed = -1;                                           // key of the counter under the pointer
     // Whether the camera is down at the battle, or looks at the war.
@@ -227,13 +241,13 @@ public:
     // counted from `from`; both ends in seconds of the calendar. A new `until` is a new beat; within a beat the
     // muzzles may move once more, when somebody comes near enough to see them, but no shot comes or goes.
     // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
-    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; };       // troops: one for each company
+    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; std::vector<sound::Fire> fires; };       // troops: one for each company; fires: vehicles
     std::vector<Heard> heard;
     // Fires and clouds of dust that belong to houses and trees: src/physics says where, the units layer draws them with the rest of its smoke.
     struct Ember { double x, y; float up, size, strong, age; uint32_t id; enum Kind : uint8_t { House, Dust, Burst } kind; };      // map metres; metres over the ground and across; 0 to 1; seconds on the screen
     std::vector<Ember> embers;
     // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
-    struct Track { double at, x0, y0, x1, y1; float half, tonnes; };        // seconds of the calendar; map metres
+    struct Track { double at, x0, y0, x1, y1; float half, tonnes, apart = 0.8f; bool chains = false, road = false; };        // seconds of the calendar; map metres; apart: from the middle to a wheel or chain
     std::vector<Track> tracks;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;

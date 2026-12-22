@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'e'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'h'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -94,13 +94,14 @@ template <class A> void Campaign::visit(A& a) {
     a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
     a.list(airHqs, [&](AirHq& q) { a.text(q.id), a.text(q.name), a.text(q.commander), all(q.nation, q.parent, q.held, q.order.what, q.order.hq, q.order.cell); });
     a.list(airMoves, [&](AirMove& m) { all(m.hour, m.wing, m.cell, m.done); });
-    a.list(wings, [&](Wing& w) { a.text(w.name), a.text(w.plane), all(w.nation, w.role, w.planes, w.ready, w.air, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
+    a.list(wings, [&](Wing& w) { a.text(w.name), a.text(w.plane), all(w.nation, w.role, w.planes, w.ready, w.air, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); for (AirToll* t : {&w.today, &w.total}) all(t->flown, t->lost, t->hurt, t->shot, t->cuts, t->tons); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
     a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
     a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
     a.runs2(holders);
     a.list(handovers, [&](Handover& h) { all(h.hour, h.area, h.from, h.to, h.army); });
     a.list(guests, [&](Guest& g) { all(g.until, g.a, g.b); });
+    a.list(deployments, [&](Deployment& d) { all(d.hour, d.nation, d.against), a.list(d.hqs, [&](int32_t& h) { a.number(h); }), a.list(d.place, [&](int32_t& c) { a.number(c); }); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
     a.list(shelled, [&](Shelled& t) {                           // packed: most cells saw a few shells of one kind
         std::vector<Shelled::Spot> spots;
@@ -172,6 +173,11 @@ bool Campaign::sound() const {
     for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
     for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
+    for (auto& d : deployments) {
+        ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();
+        for (int32_t h : d.hqs) ok &= h >= 0 && size_t(h) < hqs.size();
+        for (int32_t c : d.place) ok &= on(c);
+    }
     for (auto& k : claims) ok &= cell(k.cell) && k.nation < kNations;
     for (size_t i = 0; i < shelled.size(); ++i) {
         const auto& t = *shelled[i].spots;

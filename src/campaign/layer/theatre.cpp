@@ -210,6 +210,7 @@ bool Theatre::hours(Game& g, int hour) {
     for (;;) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
+        if (g.hashes) printf("hash %d %016llx\n", c.hour, static_cast<unsigned long long>(fights_->hash(c)));
         c.step(), stage_.heard(c);
         if (c.hour <= c.start) continue;                        // war is declared in the first hour
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
@@ -609,6 +610,32 @@ void Theatre::counters(View& v, Game& g) {
         if (!war) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
         shown_.push_back(std::move(s));
     };
+    // Where the sign of a headquarters stands: on ground its own side holds and not at the very front, beside its troops. Those of
+    // army groups where they are, as long as that is near; a supreme command in its capital.
+    auto ours = [&](uint8_t n, int cell) { return cell >= 0 && gr.land[size_t(cell)] && c.friends(n, c.owner[size_t(cell)]); };
+    auto seat = [&](const Hq& q, bool told, double& x, double& y, double ax, double ay) {
+        const double clearOf = 25 * S * pixel;                  // above the town it is in: the name is to be read
+        if (q.level >= 3 && q.cell >= 0) for (auto& t : gr.cities) if (t.capital && t.country == q.nation && gr.apart(t.cell, q.cell) <= 2 && ours(q.nation, t.cell)) { x = gr.mapX(t.cell), y = gr.mapY(t.cell) + clearOf; return; }       // everybody knows that
+        if (q.level >= 3 && !told && ours(q.nation, q.cell) && std::hypot(gr.mapX(q.cell) - ax, gr.mapY(q.cell) - ay) < 200e3) { x = gr.mapX(q.cell), y = gr.mapY(q.cell) + clearOf; return; }
+        auto behind = [&](int cell) {
+            if (!ours(q.nation, cell)) return false;
+            for (int dy = -1; dy <= 1; ++dy) for (int dx = -1; dx <= 1; ++dx) if (const int k = cell + dy * gr.w + dx; k >= 0 && size_t(k) < gr.size() && gr.land[size_t(k)] && c.against(q.nation, c.owner[size_t(k)])) return false;
+            return true;
+        };
+        if (behind(gr.cellAt(x, y))) return;
+        const int from = gr.cellAt(ax, ay);                     // from its nearest division outwards, until there is a place
+        for (int r = 0; from >= 0 && r <= 20; ++r) {
+            double best = 1e18, bx = 0, by = 0;
+            for (int dy = -r; dy <= r; ++dy) for (int dx = -r; dx <= r; dx += std::abs(dy) == r ? 1 : std::max(1, 2 * r)) {
+                const int cx = gr.x(from) + dx, cy = gr.y(from) + dy;
+                if (cx < 0 || cy < 0 || cx >= gr.w || cy >= gr.h || !behind(cy * gr.w + cx)) continue;
+                const double px = gr.mapX(cy * gr.w + cx), py = gr.mapY(cy * gr.w + cx);
+                if (const double d = std::hypot(px - x, py - y); d < best) best = d, bx = px, by = py;
+            }
+            if (best < 1e17) { x = bx, y = by; return; }
+        }
+        x = ax, y = ay;                                         // shut in: among its troops
+    };
     // A headquarters by all of its troops, or by those it holds itself while its parts stand beside them.
     auto staff = [&](int h, std::vector<int> units, float alpha) {
         const Hq& q = c.hqs[size_t(h)];
@@ -624,6 +651,7 @@ void Theatre::counters(View& v, Game& g) {
         double best = 1e18, bx = s.x, by = s.y;                 // rather on a division's ground than in the empty middle
         for (int i : units) if (double d = std::hypot(place[size_t(i)].x - s.x, place[size_t(i)].y - s.y); d < best) best = d, bx = place[size_t(i)].x, by = place[size_t(i)].y;
         s.x = s.x * 0.5 + bx * 0.5, s.y = s.y * 0.5 + by * 0.5;
+        seat(q, place[size_t(units[0])].told, s.x, s.y, bx, by);
         int kind = int(std::max_element(votes, votes + 6) - votes);
         if ((votes[4] + votes[3]) * 2 >= int(units.size())) kind = votes[4] ? 4 : 3;
         if (place[size_t(units[0])].told) { men = 0, start = float(units.size()), sup = coh = float(w) * 1000; for (int i : units) men += place[size_t(i)].size; }
@@ -667,9 +695,7 @@ void Theatre::counters(View& v, Game& g) {
         else if (!held[size_t(h)].empty()) at.push_back(middle(held[size_t(h)]));
         // One part only: as if its like stood a usual way off. Countries at peace open later: they are only the background.
         const double room = at.size() > 1 ? apart(at) : leaf ? 14e3 : 70e3, need = (leaf ? 42 : 60) * S * (c.war(q.nation) ? 1 : 1.5) * (opened_[size_t(h)] ? 0.84 : 1);
-        bool open = room > need * pixel && (!leaf || dist < 900e3f);
-        if (q.level >= 4) open = true;                          // a supreme command is no counter for all of a country as long as its armies can be told apart
-        if (q.level >= 4 && room <= need * pixel) open = false;
+        const bool open = room > need * pixel && (!leaf || dist < 900e3f);
         opened_[size_t(h)] = open;
         if (!open) { staff(h, all[size_t(h)], 1); return; }
         if (leaf) { for (int i : held[size_t(h)]) division(i, 1); return; }
@@ -677,6 +703,7 @@ void Theatre::counters(View& v, Game& g) {
         // Those it holds itself open by the same measure as a corps.
         std::vector<Spot> own;
         for (int i : held[size_t(h)]) own.push_back({place[size_t(i)].x, place[size_t(i)].y});
+        if (own.size() == 1 && dist > 900e3f) return;           // one that strayed is no army: from high up it is left out
         if (own.size() <= 2 || (dist < 900e3f && apart(own) > 42 * S * pixel)) for (int i : held[size_t(h)]) division(i, 1); else staff(h, held[size_t(h)], 1);
     };
     for (size_t h = 0; h < nh; ++h) if (!all[h].empty() && (c.hqs[h].parent < 0 || all[size_t(c.hqs[h].parent)].empty())) show(int(h), show);
@@ -798,6 +825,7 @@ void Theatre::counters(View& v, Game& g) {
     // Names where there is room for them: not across a counter, not across another name. Ours and the greater first.
     struct Box { float x0, y0, x1, y1; };
     std::vector<Box> taken;
+    for (auto& t : g.names) taken.push_back({t.x0, t.y0, t.x1, t.y1});                  // the towns were there first
     for (const Shown& s : shown_) if (s.alpha > 0.3f) taken.push_back({s.px - s.piece.size * 0.72f, s.py - s.piece.size * 0.5f, s.px + s.piece.size * 0.72f, s.py + s.piece.size * 0.5f});
     auto clear = [&](const Box& b) { return std::none_of(taken.begin(), taken.end(), [&](const Box& o) { return b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0; }); };
     std::vector<const Shown*> order;

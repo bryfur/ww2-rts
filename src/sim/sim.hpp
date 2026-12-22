@@ -196,7 +196,7 @@ struct Headquarters {                                           // of a regiment
     bool asks = false;                                          // thinks, but leaves the choice to the player: see options
     bool plays = false;                                         // plays its plans through on the map, as one that asks always does; else
                                                                 // it decides by rule of thumb, no worse and at no cost. Never set by who is watching
-    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it. Withdraw: go there
+    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it. Withdraw: hold until `start`, then go there
     int32_t goalX = 0, goalY = 0;
     int start = 0, end = 0;                                     // when it may begin, when it must be done
     int delay = 45;                                             // minutes from a decision to the battalions' orders
@@ -210,6 +210,10 @@ struct Headquarters {                                           // of a regiment
     int line = 0, look = 0, decided = -1, rounds = 0;
     int failed = 0;                                             // attacks in a row that took nothing
     int rest = 0;                                               // no new attack before this minute
+    // The day of whoever holds. In the evening he judges it, and if it was a bad one asks the war above for leave to break off in
+    // the night; he moves nobody without an answer, which is a Mission::Withdraw. Whoever answers, or says no, sets it to -1.
+    int wish = -1;                                              // the minute he asked; -1: he will stay
+    int counted = -1, morning = 0, judged = -1;                 // the day of the count, his men that morning, the day last judged
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -474,6 +478,7 @@ private:
     void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index, int32_t x, int32_t y);
+    void evening(int index);                                    // how was the day?
     bool follow(int index);                                     // nobody in the way: on, marching
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?

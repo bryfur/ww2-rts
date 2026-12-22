@@ -22,15 +22,15 @@ namespace app {
 
 struct View {                               // valid during one frame
     Gpu& gpu;
-    Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
     Text& text;
     Camera& camera;
     map::World& world;
     float w, h, scale;                      // pixels; scale is 1 at 1080 lines
     double time;                            // real seconds since start
     float dt;
-    VkFormat colour, depth;                 // of the main pass, for making pipelines
-    VkSampleCountFlagBits samples;
+    Format colour, depth;                   // of the main pass, for making pipelines
+    int samples;
     // Map metres to screen pixels. False if behind the camera. z is height above sea in metres, before exaggeration.
     bool project(double x, double y, double z, float& sx, float& sy) const;
     // Screen pixels to map metres, on the ground. False above the horizon.
@@ -95,6 +95,8 @@ public:
     // Brings the whole war to this minute, one after the last: the campaign layer sets it. False: its divisions are still being
     // placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
     std::function<bool(int tick)> runner;
+    std::function<void()> settle;                               // the fields being made are finished first: an order must not go to a battle that is about to be replaced
+    bool companies = false;                                     // a new war is fought by companies everywhere (ww2 --companies); else by the theatre's rules, with one battle led in person
     bool patient = false;                                       // for scripts and pictures: no frame to be kept, and the same war every time
     int tick() const { return tick_; }                          // the minute the war has been brought to; what is shown lies in the minute before it
     // Called after every minute with before() and now(), for layers that remember what happened. That minute is only about

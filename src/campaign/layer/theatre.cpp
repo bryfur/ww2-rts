@@ -57,6 +57,7 @@ private:
     // The war fought by companies: campaign/fights.hpp
     bool run(Game& g, int tick);                                // brings everything to this minute; false: come back, fields are being made
     bool hours(Game& g, int hour);
+    void told(Game& g);                                         // what Fights has to say
     void still(Game& g);                                        // waits for those
     void lay(Game& g);                                          // the table: which battle the interface wants on it
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
@@ -93,14 +94,11 @@ private:
     struct Names { size_t companies = 0; std::vector<int32_t> ids; std::vector<int16_t> outfits; std::vector<uint8_t> nations; };
     std::unordered_map<int, Names> names_;                      // [Fight::id]: who its companies are
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline counter_ = VK_NULL_HANDLE, line_ = VK_NULL_HANDLE;
+    Pipeline counter_, line_;
 };
 
 void Theatre::init(View& v, Game& g) {
-    layout_ = v.gpu.layout(16);
-    PipelineInfo p{campaign_counter_vert, campaign_counter_frag, layout_, v.gpu.target.format};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = campaign_counter_vert, .frag = campaign_counter_frag, .buffers = 1, .colour = v.gpu.target.format, .write = false, .blend = true};
     counter_ = v.gpu.pipeline(p);
     p.vert = campaign_line_vert, p.frag = campaign_line_frag;
     line_ = v.gpu.pipeline(p);
@@ -115,22 +113,21 @@ void Theatre::init(View& v, Game& g) {
     for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
     if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
     else stage_.init(v.world, unfold_, g);
-    war->companies = true;                                      // every fight is a battle; the ratio of campaign/combat.cpp is the staffs' estimate
+    war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
     start_ = war->save();
     war_ = std::move(war);
     fights_ = std::make_unique<battlefield::Fights>(v.world, unfold_);
     hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8), fights_->threads = hands_;
     eve_ = g.now() != nullptr;
     g.runner = [this, &g](int tick) { return run(g, tick); };
+    g.settle = [this, &g] { still(g), lay(g); };
     drawn_ = ground_->home;
     g.war = war_.get(), g.nation = player_;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
     stage_.stop();
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, counter_, nullptr), vkDestroyPipeline(gpu.device, line_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
+    gpu.destroy(counter_), gpu.destroy(line_);
 }
 
 bool Theatre::event(const SDL_Event& e, View&, Game&) {
@@ -145,6 +142,7 @@ void Theatre::update(View& v, Game& g) {
     if (!war_) return;
     if ((g.tick() - 1) / 60 < war_->hour - 1) begin(g);         // the clock was put back: begin again
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
+    if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
     lay(g), near(v, g);
     sighted();
@@ -152,6 +150,9 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
         return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+    }, [&](int i) {                                             // Mokra stands on the table before the war has begun and its two divisions are told
+        const Unit& u = war_->units[size_t(i)];
+        return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }
@@ -222,11 +223,13 @@ bool Theatre::run(Game& g, int tick) {
 }
 void Theatre::still(Game& g) {
     if (!fights_ || !fights_->busy()) return;
-    fights_->finish(*war_);
+    fights_->finish(*war_), names_.clear();
+    told(g);
+}
+void Theatre::told(Game& g) {
     for (auto& w : fights_->journal) g.report("over: " + w);
     for (auto& w : fights_->notes) g.report(w);
-    fights_->journal.clear(), fights_->notes.clear();
-    names_.clear(), list(g);
+    fights_->journal.clear(), fights_->notes.clear(), list(g);
 }
 
 void Theatre::lay(Game& g) {
@@ -284,11 +287,26 @@ void Theatre::near(const View& v, Game& g) {
 
 void Theatre::obey(Game& g) {
     if (g.takeOver >= 0) {                                      // the older way to ask: the fight this division is in
-        const int id = fights_->of(std::exchange(g.takeOver, -1));
+        const int who = std::exchange(g.takeOver, -1);
+        int id = fights_->of(who);
+        if (!war_->companies && !id) {                          // one at a time: the one on the table goes back to the theatre
+            if (g.now()) fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave();
+            if ((id = fights_->lead(*war_, who, g.tick()))) {
+                auto* f = fights_->find(id);
+                f->watched = true, f->before = std::make_shared<sim::Battle>(*f->battle);
+                g.table(Stand::kBattle + id, f->before, f->battle, f->scene, f->name);
+                g.report("battle " + f->name + ": " + std::to_string(f->battle->companies.size()) + " companies");
+            }
+            names_.clear(), told(g);
+            if (id) return;
+        }
         if (id) g.focus = Stand::kBattle + id, g.commands.push_back({g.focus, true});
         else g.report("no battle: that division is in no fight");
     }
-    if (std::exchange(g.handOver, false) && g.now()) g.commands.push_back({g.tableKey(), false});
+    if (std::exchange(g.handOver, false) && g.now()) {
+        if (war_->companies) g.commands.push_back({g.tableKey(), false});
+        else g.report("battle " + g.place + " over, handed over"), fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave(), told(g);
+    }
     for (auto& k : std::exchange(g.commands, {})) {
         auto* f = fights_->find(k.key - Stand::kBattle);
         if (!f) continue;                                       // it is over
@@ -299,7 +317,7 @@ void Theatre::obey(Game& g) {
             b.release(held);
             for (auto& n : b.battalions) if (n.side == g.player) n.held = false;
         }
-        for (size_t i = 0; i < b.headquarters.size(); ++i) if (b.headquarters[i].side == g.player) b.take(int(i), k.mine);
+        fights_->command(f->id, int(g.player), k.mine);
         g.report((k.mine ? "command taken: " : "command given back: ") + f->name);
         list(g);
     }
@@ -307,6 +325,7 @@ void Theatre::obey(Game& g) {
 
 void Theatre::list(Game& g) {
     g.fights.clear();
+    if (!war_->companies) return;                               // one battle at a time: the interface asks for it by the older way, takeOver and handOver
     for (auto& f : fights_->list) {
         Game::Fight q;
         q.key = Stand::kBattle + f.id, q.name = f.name, q.cell = f.cell, q.hour = f.hour;
@@ -316,7 +335,7 @@ void Theatre::list(Game& g) {
             auto& s = ours ? q.us : q.them;
             s.men += m.men, s.tanks += m.tanks, s.menNow += m.menNow, s.tanksNow += m.tanksNow;
         }
-        for (auto& h : f.battle->headquarters) q.mine |= h.side == g.player && !h.automatic;
+        q.mine = f.led == int(g.player);
         g.fights.push_back(std::move(q));
     }
     std::stable_sort(g.fights.begin(), g.fights.end(), [](const Game::Fight& a, const Game::Fight& b) { return a.us.menNow + a.them.menNow > b.us.menNow + b.them.menNow; });
@@ -493,12 +512,12 @@ void Theatre::ribbon(const std::vector<std::pair<float, float>>& p, float half, 
 }
 void Theatre::flush(View& v) {
     if (corners_.empty()) return;
-    Slice s = v.gpu.alloc(corners_.size() * sizeof(Corner));
+    auto s = v.gpu.alloc<Corner>(corners_.size());
     std::memcpy(s.map, corners_.data(), corners_.size() * sizeof(Corner));
-    struct { VkDeviceAddress at; float w, h; } push{s.address, v.w, v.h};
-    vkCmdBindPipeline(v.gpu.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, line_);
-    vkCmdPushConstants(v.gpu.cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-    vkCmdDraw(v.gpu.cmd, uint32_t(corners_.size()), 1, 0, 0);
+    const struct { float w, h; } push{v.w, v.h};
+    v.gpu.use(line_, {&s.buffer});
+    v.gpu.constants(push);
+    v.gpu.draw(uint32_t(corners_.size()), 1, s.first);
     corners_.clear();
 }
 
@@ -721,12 +740,12 @@ void Theatre::counters(View& v, Game& g) {
         pieces.push_back(p);
     }
     if (!pieces.empty()) {
-        Slice s = v.gpu.alloc(pieces.size() * sizeof(Piece));
+        auto s = v.gpu.alloc<Piece>(pieces.size());
         std::memcpy(s.map, pieces.data(), pieces.size() * sizeof(Piece));
-        struct { VkDeviceAddress at; float w, h; } push{s.address, v.w, v.h};
-        vkCmdBindPipeline(v.gpu.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, counter_);
-        vkCmdPushConstants(v.gpu.cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-        vkCmdDraw(v.gpu.cmd, 6, uint32_t(pieces.size()) * 2, 0, 0);
+        const struct { float w, h; } push{v.w, v.h};
+        v.gpu.use(counter_, {&s.buffer});
+        v.gpu.constants(push);
+        v.gpu.draw(6, uint32_t(pieces.size()) * 2, 0, s.first * 2);
     }
     for (const Shown& s : shown_) if (!s.label.empty()) {
         Text::Style st{11.5f * S, fade(0xff14110eu, s.alpha), fade(0xd8ecf2f5u, s.alpha)};

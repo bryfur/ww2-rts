@@ -174,8 +174,10 @@ the next hour leads. When something changes, companies walk over at their own pa
 **Where.**
 - *In line* (an enemy or his border next to it, or an attack going on): as in a battle, front line 2.5 km before the middle of the square, for an attack 2 km from the enemy's; guns behind, columns in
   the villages behind the guns. Up to so many divisions as stand on a square share its width.
+- *On the first morning*: where history had them. `data/oob/positions.tsv` gives regiments and battalions a place, front and width; they keep it until the division leaves its square,
+  and the rest lines up behind them. Parts more than 12 km from their division are left out.
 - *At rest*: in and around the villages of the square, along their streets.
-- *Marching*: on one, two or three roads by its size, scouts first, guns between the battalions, columns last. A first-wave infantry division takes about 7 km of each of three roads. The
+- *Marching*: on one, two or three roads by its size, scouts first, guns between the battalions, columns last. A first-wave infantry division takes 12 to 15 km of each of three roads, 39 km in all, columns included. The
   theatre's place is where a third of the fighting troops has passed. Ways are found over cells of 31 or 62 m, roads far cheaper than fields; near the camera `src/units` follows the bends.
 - *By rail*: companies walk to the station as the loading goes on; then `trains()` has a train every half hour, following one another along the line the division has come.
 

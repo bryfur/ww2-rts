@@ -33,15 +33,18 @@ struct Fight {
         bool here = true;
         int came = 0, quiet = 0;                    // hour; hours without an enemy near
         int men = 0, tanks = 0, menNow = 0, tanksNow = 0;       // when it came in; as last booked
-        int ammo = 0;                               // Unit::ammo as last booked: what is above it has come up since
+        int ammo = -1;                              // Unit::ammo when last looked at: what is above it has come up since
+        int up = 0;                                 // that, on its way to the companies this hour
+        bool beaten = false;                        // it has lost its square
     };
     std::vector<Member> members;
     // For drawing: with `watched` the battle as it was a minute ago is kept as well. Changes no result.
     bool watched = false;
     std::shared_ptr<sim::Battle> before;
-    struct Count { int men = 0, tanks = 0, broken = 0, wrecked = 0, guns = 0, taken = 0, shells = 0; };
+    struct Count { int men = 0, tanks = 0, broken = 0, wrecked = 0, guns = 0, taken = 0; std::vector<int16_t> shells; };        // shells: with each company's column, -1 when it is gone
     std::vector<Count> counts;                      // of each share, as last booked
     int64_t contact = 0, firing = 0;                // company-minutes in touch with an enemy, and with weapons going: for measuring, not saved
+    int led = -1;                                   // the side a player commands: its staffs give no orders of their own, nor do those of divisions that come later
     int attacks = 0;                                // battalion-hours under orders to attack
 };
 
@@ -49,6 +52,7 @@ class Fights {
 public:
     Fights(map::World& world, const Layout& layout) : world_(world), layout_(layout), chart_(world) {}
     std::vector<Fight> list;                        // in order of id
+    void command(int id, int side, bool yes);       // Fight::led
     void hour(campaign::Campaign& c);               // all battles stand at c.hour * 60
     // The same in two steps, for a program that draws meanwhile: begin() books and decides, at once; the fields are then made
     // by threads of their own, on copies; when ready(), or by waiting for it, finish() puts them in place. In between nobody
@@ -63,6 +67,10 @@ public:
     int minute(int threads);                        // one minute of all; the tick they are at then
     Fight* find(int id) { for (auto& f : list) if (f.id == id) return &f; return nullptr; }
     int of(int unit) const { for (auto& f : list) for (auto& m : f.members) if (m.here && m.unit == unit) return f.id; return 0; }
+    // For a war that is decided by the theatre's rules (Campaign::companies false): only battles somebody asks for. lead() opens the fight
+    // this division is in or is about to begin, at this minute, and returns its number, 0 if there is none; give() ends it.
+    int lead(campaign::Campaign& c, int unit, int tick);
+    void give(campaign::Campaign& c, int id);
     // The hand-made battle of Mokra, if the war comes to it as history had it. False if its divisions are elsewhere.
     bool join(campaign::Campaign& c, std::shared_ptr<sim::Battle> mokra, const scenario::Scene& at);
     void save(savefile::File& f) const;             // a part for each battle
@@ -80,6 +88,7 @@ private:
     void serve(campaign::Campaign& c, Fight& f);    // orders, shells and aircraft for the next hour
     void recount(const campaign::Campaign& c, Fight& f);
     bool roomy(const Fight& f) const;
+    std::string over(campaign::Campaign& c, Fight& f);          // tells both sides, and in one line what it was
     bool stage(const campaign::Campaign& c, Fight& f, const std::vector<int>& cells);        // the ground under it, or a larger one
     struct Job {                                    // a field to be made or enlarged this hour
         Fight f;                                    // as it will be

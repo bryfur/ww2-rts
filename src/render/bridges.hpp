@@ -10,8 +10,8 @@ public:
     void init(Gpu& gpu, map::World& world) { gpu_ = &gpu, world_ = &world; }
     void shutdown();
     void prepare(double x, double y, double dist);          // what the camera looks at, map metres, and from how far
-    // Inside a pass, with a pipeline for things bound. `eye` is the camera on the map.
-    void draw(VkPipelineLayout layout, VkDeviceAddress frame, double eyeX, double eyeY, float farthest) const;
+    // Inside a pass, with a pipeline for things. `eye` is the camera on the map.
+    void draw(const Pipeline& p, Textures land, double eyeX, double eyeY, float farthest) const;
     bool settled() const { return !busy_.valid(); }
 
 private:
@@ -21,7 +21,5 @@ private:
     map::World* world_ = nullptr;
     std::future<Built> busy_;
     Built now_;                                             // its vectors of vertices and things are on the GPU only
-    Buffer buffer_;
-    VkDeviceSize vertexAt_ = 0;
-    std::vector<std::pair<uint64_t, Buffer>> old_;          // let go once no frame can still be using them
+    Buffer things_, vertices_;
 };

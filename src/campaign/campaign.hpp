@@ -390,6 +390,9 @@ public:
     void close(const Outcome& o);
     // How it stands in the middle: losses, spirit and places are booked, and the divisions stay in their battle.
     void book(const Outcome& o, bool back = false);
+    void giveWay(int unit);                                     // beaten, and out of its battle: back to the best square behind it, or it lays down its arms
+    bool behindWalls(const Unit& u) const;
+    int heart(const Unit& u) const;                             // the most cohesion it can have: less in a country being overrun, and shut in
     Event& tell(Event::What what, uint8_t nation, int cell, int weight, std::string text, bool secret) { return say(what, nation, cell, weight, std::move(text), secret); }        // news from its battles
     // Every fight is a battle of companies (battlefield::Fights): fight() leaves the assaults to it, and staffs go on giving
     // orders to divisions that are in one.

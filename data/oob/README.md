@@ -31,6 +31,8 @@ ready on 1 September; outline: later).
 | `division_types.tsv` | Establishments. Columns in `docs/areas.md` |
 | `company_layout.tsv` | Which companies a division type has: `type company_type count role source` |
 | `company_types.tsv` | Those companies: `in game` (in `src/sim/data.cpp`) or `proposed`, with men, weapons and vehicles for the battle; then what they had on paper: `establishment`, `horses`, `vehicles_all`, `motorcycles`, `equipment` by name, native name and source |
+| `weapons.tsv` | What the battle knows of each weapon: range, effect on men, hits, plate pierced, ammunition; what is sourced and what invented is said in `basis` |
+| `vehicles.tsv` | Tanks and cars for the battle: plate, speed, crew, weapons |
 | `structure.tsv` | What each division type consists of, as a tree: `owner part_kind part count role note source confidence` |
 | `formations.tsv` | The regiments and battalions in that tree, as patterns with English and native names |
 | `support_units.tsv` | Staffs, signals, supply columns, workshops, medical units: men, horses, vehicles, weapons |
@@ -137,10 +139,19 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
   exactly those of `company_layout.tsv`, or if men, guns, anti-tank guns or tanks are far from `division_types.tsv` (men 13 %, or 26 % where that number is ours).
 - Sourced: which companies and battalions a division had (organisation charts), and the men and weapons of the companies marked KStN (the German tables of
   organisation). Ours: the men, horses and vehicles of most staffs, columns and services, chosen so that the sum meets the published strength.
-- Soviet, and the lesser French, British and Polish types, are mostly memory and our own (`low`). The Soviet structures of 1941 are the paper ones; hardly any
-  tank division had its KV and T-34.
-- Two simplifications: in a motorised division a company's horses are left out and a vehicle counts for eight of them; pistols are not counted. An infantry gun
-  company is always shown with 6 light and 2 heavy guns, though the 2nd to 4th waves had 8 light ones.
+- Soviet: the rifle division of 1939 has the guns of establishment 04/20 (13 September 1939, 18,906 men) and companies at the strength of the 14,000 to 15,000 men it had in
+  the field. The rifle division of 1941 is 04/400 of 5 April 1941 part by part; the tank division follows the establishments of 1940 to 1941, the motorised one that of May 1940.
+  They are paper: hardly any tank division had its KV and T-34. Cavalry, mountain, motorised rifle and airborne troops are still ours.
+- The lesser French, British and Polish types are mostly memory and our own (`low`).
+- How a company moves is part of its type: `German machine-gun company, on foot`, `75 mm field battery, motorised`. The names without an addition are the ones the first
+  battles were fitted with. Where the lines give a company horses in a motorised division all the same, a vehicle counts for eight of them. Pistols are not counted.
+- The infantry gun companies of the 1st, 11th and 12th waves had 6 light and 2 heavy guns, the others 8 light ones; the motorised ones of 1941 4 and 2.
+
+## Weapons for the battle
+
+`weapons.tsv`, `vehicles.tsv` and the columns `weapons vehicles march assault typical` of `company_types.tsv` are what the battle reads. Armour pierced, weights and speeds of shells
+come mostly from "Guns vs Armour" and Wikipedia. Effect on men, noise, rate of aimed fire and the chance to hit are ours, by the rules in the head of the file, so that new
+weapons agree with the ones the battle at Mokra was fitted with. The first rows of the first two files keep their place.
 
 ## Where the sources disagree
 
@@ -157,8 +168,8 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
 - Torpedo boats, escorts, minesweepers and smaller craft of the navies; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
 - Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
-- Company layouts and structures for Slovakia, Hungary, Romania, Italy and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
-  with some weapons it does not have (mortars of 50 mm, infantry guns, howitzers of 122 to 155 mm, anti-aircraft guns).
+- Every division type has its companies and structure now. Those of Turkey, Spain, Sweden, Switzerland, Ireland and the Baltic states are ours, after the usual pattern of three
+  regiments; so are the companies' men, horses and vehicles of most smaller nations. The Hungarian, Romanian, Bulgarian and Yugoslav ones are those of 1941.
 - Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
   was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.
 - Soviet districts other than Leningrad on 30 November 1939, and the divisions at home in Britain on 10 May 1940.

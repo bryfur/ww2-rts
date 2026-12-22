@@ -1,0 +1,25 @@
+#!/bin/bash
+# Take the same pictures with any build of the game, to compare them bit by bit:  tools/webgpu/views PROGRAM FOLDER
+# On bryan-cc: flock /tmp/ww2-gpu tools/webgpu/views ...  Then: tools/dev/run python3 tools/webgpu/compare.py FOLDER FOLDER2
+g=$1; to=$2; shift 2; mkdir -p "$to"
+s() { local n=$1 v=$2; shift 2; ARGS+=(--shot "$to/$n.png:$v"); }
+run() { env WW2_SEE_ALL=1 "${ENV[@]}" "$g" --size "${SIZE:-960x540}" --still "$@" "${ARGS[@]}" "${EXTRA[@]}" || exit 1; ARGS=(); }
+EXTRA=("$@"); ENV=(A=1)
+s europe 20:52:5200000; s poland 19:51.5:900000; s silesia 18.9:50.9:120000; s army 18.9:50.9:45000
+s mokra9 18.905:50.975:9000; s mokra3 18.905:50.975:3000:30; s mokra1 18.905:50.975:1100:60; s mokra04 18.905:50.975:400:200:-0.2
+run --fair --advance 390
+s men 18.922:50.972:170; s men2 18.921:50.973:60:40; s fight 18.93:50.98:2600:0:-20; s fight2 18.90:50.99:2600:90:-20
+run --fair --advance 390 --bare
+s alps 11.4:47.2:15000:180:-10; s coast 18.6:54.4:6000:0:-12
+run --hour 400 --no-battle
+s rain 10.5:54:1200
+run --hour 1500 --no-battle --bare
+s night 18.905:50.975:700:20
+run --hour 1.5 --advance 390 --bare
+s snow 21:52.2:1500:45
+run --hour 2900 --no-battle
+s one 18.905:50.975:800:300
+run --hour 13 --advance 390 --samples 1
+ENV=(WW2_PARADE=1)
+s parade 18.905:50.975:45
+run --fair --bare

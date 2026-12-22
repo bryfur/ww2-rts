@@ -70,7 +70,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             a.text(o.name), all(o.quick, o.score, o.games, o.start, o.price), shells(o.fires);
             a.list(o.tasks, [&](std::pair<int, Task>& t) { a.number(t.first), task(t.second); });
         });
-        if (a.version >= 2) a.number(h.plays);
+        if (a.version >= 2) all(h.plays, h.failed);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);
@@ -84,6 +84,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             if constexpr (std::is_same_v<A, Writer>) b = *p;
             b.visit(a, false);
             if (a.version < 2) b.beats = 1;
+            for (Battalion& n : b.battalions) n.hq = -1;        // on the staff's map nobody stands above them
             a.ok &= b.sound();
             p = std::make_shared<Battle>(std::move(b));
         };
@@ -117,7 +118,7 @@ bool Battle::sound() const {
     for (const Company& c : companies) {
         ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Left) && uint8_t(c.order) <= uint8_t(Order::FallBack);
         ok &= uint8_t(c.word) <= uint8_t(Word::Back) && uint8_t(c.call.word) <= uint8_t(Word::Back) && uint8_t(c.resume.order) <= uint8_t(Order::FallBack) && in(c.wordAt, -1, nc);
-        ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= tick - 200 && c.updated <= tick + 1));
+        ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= 0 && c.updated <= tick + 1));
     }
     for (const Battalion& b : battalions) {
         ok &= side(b.side) && in(b.hq, -1, nh) && in(b.task, -1, std::max(0, int(b.plan.size()))) && in(b.phase, 0, 5);

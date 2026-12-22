@@ -383,6 +383,42 @@ int main(int argc, char** argv) {
         Rough w = world(d39, 1, calendar::dayOf(1939, 9, 1));
         check(w.states.pledged(p("FR"), p("PL"), p("DE")) >= 20 && w.states.pledged(p("GB"), p("PL"), p("DE")) >= 20 && !w.states.pledged(p("FR"), p("PL"), p("SU")) && !w.states.pledged(p("GB"), p("PL"), p("SU")), "the word to Poland holds against Germany, not against the Soviet Union", w.states.pledged(p("GB"), p("PL"), p("SU")));
     }
+    {   // Acts only a player takes up: no government comes to them by itself, each makes another world, and there is something to take up in a quiet year.
+        int all = 0, dead = 0, alone = 0, quarters = 0, bare = 0;
+        for (uint64_t s = 1; s <= 40; ++s) { Rough w = world(d, s); while (w.view.day < calendar::dayOf(1940, 1, 1)) for (auto& a : w.day()) alone += a.row >= 0 && d->acts[size_t(a.row)].own; }
+        for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].own) {
+            const int who = d->acts[r].power;
+            bool differs = false;
+            for (uint64_t s = 1; s <= 12 && !differs; ++s) {
+                Rough w = world(d, s, 0, 100, who), o = w;
+                bool begun = false, dial = false;
+                for (int left = -1; w.view.day < calendar::dayOf(1939, 9, 1) && left != 0; left -= left > 0) {
+                    w.states.books = o.states.books = true;
+                    const auto l = w.states.may();
+                    if (!begun && std::find(l.begin(), l.end(), int(r)) != l.end()) begun = w.states.undertake(int(r)), left = w.states.leadOf(int(r)) + 30;
+                    for (auto& x : w.day()) dial |= x.what == What::Decree;
+                    o.day();
+                }
+                differs = dial;
+                for (int x = 0; x < int(d->powers.size()); ++x) {
+                    differs |= w.states.pace(x) != o.states.pace(x);
+                    for (int y = 0; y < int(d->powers.size()); ++y) differs |= w.states.alarm(x, y) != o.states.alarm(x, y) || w.states.pledged(x, y, p("DE")) != o.states.pledged(x, y, p("DE"));
+                }
+                differs &= begun;
+            }
+            ++all, dead += !differs;
+            if (!differs) printf("      %s changes nothing\n", d->acts[r].id.c_str());
+        }
+        for (uint64_t s = 1; s <= 20; ++s) {
+            Rough w = world(d, s, 0, 100, p("FR"));
+            while (w.view.day < calendar::dayOf(1938, 1, 1)) {
+                w.states.books = true, w.day();
+                const auto t = calendar::dateOf(w.view.day);
+                if (t.year == 1937 && t.day == 15 && t.month % 3 == 2) ++quarters, bare += w.states.may().empty();
+            }
+        }
+        check(all > 0 && !dead && !alone && !bare, "acts only a player takes up: " + std::to_string(all) + "; without effect, done by a government, quarters of 1937 in which France has none (of " + std::to_string(quarters) + ")", dead + alone + bare);
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

@@ -167,7 +167,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
             if (const int64_t men = k.callable(1); q.days > 10 && men > 1000) yes += " Before that day reservists are called up, " + thousands(men / 1000 * 1000) + " men at first.";
         } else if (q.form == states::Question::March) yes = "The troops march on " + calendar::words(a.due) + "." + (q.target >= 0 ? " If " + k.the(q.target) + " fights, it is war." : "") + (Campaign::playerDecides ? " If somebody names a day by which they have to go back, you will be asked." : "");
         m.text += "\n" + k.army(who);
-    } else yes = "It begins on " + calendar::words(a.due) + ".";
+    } else yes = "It begins on " + calendar::words(a.due) + "." + k.does(r.effects);
     yes += k.trust(r.id);
     if (r.what == states::Row::Choose) {                    // several ways, and the one that would be taken without him
         const int first = k.s.would(a.row);

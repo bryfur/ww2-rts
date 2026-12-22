@@ -72,6 +72,9 @@ struct Row {                                                    // an act a powe
     bool told = false;                                          // a crime of the state ("deed"): it happens and is told. Nobody is asked, no player can order, hasten or prevent it
     int desk = 0;                                               // days a player who leads this state is asked, if it needs no lead
     std::vector<Effect> middle;                                 // what the answer between yes and no does; empty: it is put off by three months
+    bool needsBooks = false;                                    // it turns a dial of the economy
+    bool own = false;                                           // nobody comes to it by himself: only a player who leads this state can take it up (undertake)
+    std::vector<Effect> effects;                                // what it does beside being a fact: of the player's state only
     int dice = 0;                                               // which throw is its own
     int lead = 0;                                               // days from the decision to the deed: so long it lies on the player's desk, if it is his state
 };

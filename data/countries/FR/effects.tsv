@@ -8,6 +8,7 @@
 #          alarm X N        X trusts us less by N points, or more                             will N     our own firmness                   offer O N an offer when Moscow chooses gains N points
 #          fact ID          that act of ours is done                                          call N     calls up: 1 the cover, 2 a part, 3 everybody
 #          dial KEY N%      a dial of our economy (nation::set) at so many per cent of what it is; =N: at N. Asked only while France keeps books
+# act, ID, 1   what an act of the kind `own` does
 # act, ID, 2   the answer between yes and no to one of our acts (papers.tsv, `later`): another course, or `wait DAYS`. `instead`: this in place of the act. Without a row it is "Not yet", and comes back in three months
 quarter	topic	choice	needs	effects	note
 1936Q2	The strikes	1	from:1936-05-04,!war:FR		
@@ -50,3 +51,7 @@ act	frenchprogramme	2		pace FR -10 for 16	Nine thousand million instead of fourt
 act	guaranteefr	2		wait 60	
 act	polishconvention	2		instead;pace PL 8 for 4;pace FR -4 for 4	
 act	nopeacealone	2		wait 60	
+act	moscowstaffs	1		offer alliance 7;alarm PL 5;alarm GB 2	
+act	littleentente	1		word RO 22 DE;word YU 15 DE;alarm DE 3;alarm IT 2	
+act	warsawtalks	1		word PL 26 DE;alarm DE 2	
+act	fastarmy	1		pace FR 12 for 6;dial steel.civil 85% for 6	

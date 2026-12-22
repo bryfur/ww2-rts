@@ -97,6 +97,7 @@ int main(int argc, char** argv) {
                 }
             }
             if (papers) printf("%d papers in %d days, the longest time without one %d days; %zu things he could do on the last day\n", count, days, std::max(gap, days - lastPaper), could(c).size());
+            if (papers) for (auto& x : could(c)) { printf("could do: %s, %d days\n", x.title.c_str(), x.days); if (log) printf("      %s\n      -> %s\n", x.text.c_str(), x.price.c_str()); }
             std::lock_guard l(mutex);
             for (auto& [k, h] : mine) when[k].push_back(h);
             toll[0] += c.nations[c.player].dead, toll[1] += c.nations[poland].dead, toll[2] += c.nations[poland].prisoners;

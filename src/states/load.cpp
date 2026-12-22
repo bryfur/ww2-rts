@@ -137,8 +137,8 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
         Row r;
         const std::string what = t.at(i, "do");
-        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
-        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.desk = t.number(i, "desk"), r.told = what == "deed";
+        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"own", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
+        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.desk = t.number(i, "desk"), r.told = what == "deed", r.own = what == "own";
         if (r.told && r.lead) return fail(i, "a deed has no lead: nobody is asked about it");
         if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");
         r.what = does.at(what);
@@ -299,9 +299,13 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             auto bad = [&](const std::string& what) { error = act.where(i) + what; return false; };
             if (act.at(i, "quarter") == "act") {                // the middle answer to one of its acts
                 const int row = d.row(act.at(i, "topic"));
-                bool books = false;
                 std::string why;
-                if (row < 0 || d.acts[size_t(row)].power != int(p) || !effects(act.at(i, "effects"), d.acts[size_t(row)].middle, books, why)) return bad("the middle answer: " + why);
+                if (row < 0 || d.acts[size_t(row)].power != int(p)) return bad("no such act of this state");
+                Row& a = d.acts[size_t(row)];
+                const int n = act.number(i, "choice");
+                bool books = false;
+                if ((n != 1 && n != 2) || (n == 1 && !a.own) || !effects(act.at(i, "effects"), n == 1 ? a.effects : a.middle, books, why)) return bad(n == 1 && !a.own ? "what a government did by itself is in the world already" : "an answer to an act: " + why);
+                a.needsBooks |= n == 1 && books;
                 continue;
             }
             const std::string quarter = act.at(i, "quarter"), topic = act.at(i, "topic");
@@ -338,6 +342,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             m.answers.push_back(a);
         }
     }
+    for (auto& a : d.acts) if (a.own && a.effects.empty() && a.power != d.power("DE")) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
     for (auto& m : d.matters) {
         int real = 0;
         for (auto& a : m.answers) real += !a.effects.empty();

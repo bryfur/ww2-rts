@@ -11,7 +11,7 @@ const char* names[] = {
     "gun20", "gun20_far", "gun37", "gun37_far", "gun75", "gun75_far", "gun105", "gun105_far", "mortar",
     "burst_small", "burst75", "burst105", "burst_far", "whistle", "dive", "snap", "ricochet", "clang", "wreck",
     "crackle", "thunder", "barrage",
-    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "steam", "steam_idle", "bomber", "fire",
+    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "wagon", "camp", "steam", "steam_idle", "bomber", "fire",
     "neigh", "steam_whistle",
     "wind_field", "wind_trees", "wind_high", "grasshoppers", "crickets", "sea", "water",
     "robin", "tit", "lark", "crow", "pigeon", "owl", "dog", "hen", "rooster", "bell",
@@ -168,6 +168,36 @@ Buf march(Rng& r) {                                             // a platoon wal
         }
     }
     for (int k = 0; k < 50; ++k) ring(b, r.in(0, s), r.in(1800, 4200), r.in(0.006f, 0.03f), 0.04f, r, true);
+    return b;
+}
+// Two or three horse-drawn carts on a country road: iron tyres on sand and stones, loose boards, trace chains, eight horses at a walk.
+Buf wagon(Rng& r) {
+    const float s = 8;
+    Buf b = hiss(r, samples(s), 60, 700, true), grit = hiss(r, b.size(), 900, 5200, true);
+    toLevel(b, 0.10f), times(b, sway(r, b.size(), 26, 0.45f)), toLevel(grit, 0.030f), times(grit, sway(r, grit.size(), 44, 0.7f)), add(b, 0, grit, 1);
+    for (int k = 0; k < 46; ++k) {                              // a stone under the wheel: the boards answer
+        const float t = r.in(0, s), g = r.u();
+        ring(b, t, r.in(140, 330), 0.018f, 0.10f + 0.35f * g * g, r, true), puff(b, t, 0.035f, r.in(700, 1900), 0.8f, 0.05f + 0.16f * g * g, r, true);
+    }
+    for (int k = 0; k < 60; ++k) ring(b, r.in(0, s), r.in(2300, 5200), r.in(0.01f, 0.04f), 0.035f, r, true);       // chains
+    for (int h = 0; h < 8; ++h) {                               // four beats to a walking horse's stride, a little under a stride a second
+        const int beats = int(r.in(3.3f, 3.9f) * s);
+        const float off = r.u(), g = r.in(0.4f, 1.0f);
+        for (int k = 0; k < beats; ++k) {
+            const float t = std::fmod((float(k) + off + r.in(-0.05f, 0.05f) + 1) / float(beats), 1.0f) * s;
+            ring(b, t, r.in(85, 190), 0.012f, 0.20f * g, r, true), puff(b, t, 0.045f, r.in(400, 1300), 0.6f, 0.13f * g, r, true);
+        }
+    }
+    return b;
+}
+// Soldiers at rest, from a little way off: mess tins, an axe, a pump handle, somebody walking about. No voices: we have none.
+Buf camp(Rng& r) {
+    const float s = 17;
+    Buf b(samples(s), 0);
+    for (int k = 0; k < 26; ++k) { const float t = r.in(0, s); for (int j = 0, n = int(r.in(1, 4)); j < n; ++j) ring(b, t + 0.09f * float(j), r.in(1500, 4200), r.in(0.02f, 0.07f), r.in(0.04f, 0.16f), r, true); }
+    for (float t = r.in(1, 3), end = t + 5.2f; t < end; t += r.in(0.95f, 1.2f)) ring(b, t, r.in(300, 380), 0.02f, 0.45f, r, true), puff(b, t, 0.03f, r.in(900, 1500), 0.8f, 0.35f, r, true, 0.02f);      // the axe
+    for (int m = 0; m < 5; ++m) for (float t = r.in(0, s), end = t + r.in(2, 5); t < end; t += r.in(0.5f, 0.6f)) puff(b, t, 0.07f, r.in(500, 1300), 0.7f, 0.07f, r, true, 0.2f);
+    for (int k = 0; k < 3; ++k) puff(b, r.in(0, s), 0.5f, 600, 0.7f, 0.07f, r, true, 0.3f);
     return b;
 }
 // A goods engine working: four beats of exhaust to a turn of the wheels, the first a little harder, wagons behind.
@@ -590,6 +620,9 @@ void Bank::make(int threads) {
     many(kRobin, 6, robin), many(kTit, 3, tit), many(kLark, 2, lark), many(kCrow, 4, crow), many(kPigeon, 2, pigeon), many(kOwl, 2, owl);
     many(kDog, 4, dog), many(kHen, 3, hen), many(kRooster, 3, rooster), many(kBell, 1, bell);
     many(kPaper, 4, paper), many(kPencil, 5, pencil), many(kStamp, 2, stamp), many(kTelephone, 1, telephone);
+
+    // Later additions go here, at the end, so that the others keep their seeds and stay as they were.
+    many(kWagon, 2, wagon, true), many(kCamp, 2, camp, true);
 
     std::atomic<size_t> next{0};
     auto work = [&] {

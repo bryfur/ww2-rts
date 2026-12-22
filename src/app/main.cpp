@@ -20,7 +20,7 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
-    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
@@ -288,7 +288,8 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !terrain_.settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(1 / 60.0f, true);
+        for (; n < 6000 && (n < 40 || !terrain_.settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
+        if (opt_.still) { time_ = 1000; for (int i = 0; i < 90; ++i) time_ += 1 / 60.0, render(1 / 60.0f, true); }     // the same moment however long the land took to come in
         save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
@@ -430,6 +431,7 @@ int main(int argc, char** argv) {
         else if (a == "--fair") o.hour = -2;
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--no-battle") o.battle = false;
+        else if (a == "--still") o.still = true;                       // pictures that can be compared bit by bit
         else if (a == "--windowed") o.windowed = true;
         else if (a == "--shot") {
             Shot s;
@@ -437,7 +439,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

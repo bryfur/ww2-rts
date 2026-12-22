@@ -34,7 +34,7 @@ void Campaign::muster() {
     // Each square of Germany belongs to the front of the nearest neighbour.
     front_.assign(g.size(), 255);
     std::deque<int> next;
-    for (int c : g.landCells) if (uint8_t h = g.home[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
+    for (int c : g.landCells) if (uint8_t h = law[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
     while (!next.empty()) {
         const int c = next.front();
         next.pop_front();
@@ -57,7 +57,7 @@ void Campaign::muster() {
         for (int c = 0; c < kShells; ++c) d.shells[c] += shells * kParts[c] / 1000;
         d.fuel += fuelLoad(t) / 2, d.dayShells += shells / kDays, d.dayFuel += fuelLoad(t) / 2 / kDays;
     }
-    for (auto& w : wings) if (w.nation == home.nation) {
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) {
         const int64_t day = w.planes * home.files->data->get("avgas_per_sortie");
         home.depot[frontOf(w.cell)].avgas += day * kDays, home.depot[frontOf(w.cell)].dayAvgas += day;
         home.countedPlanes[int(w.role)] += w.planes;
@@ -139,7 +139,7 @@ void Campaign::account() {
     }
     e.furlough(away - home.onLeave), home.onLeave = away;
     int32_t squadrons[4] = {}, short_ = 0;
-    for (auto& w : wings) if (w.nation == home.nation) squadrons[int(w.role)] += w.planes, short_ += w.role == Role::Recon ? w.start - w.planes : 0;
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) squadrons[int(w.role)] += w.planes, short_ += w.role == Role::Recon ? w.start - w.planes : 0;
     // Tanks, guns, then aircraft by Role.
     int64_t have[6] = {}, gone[6] = {k.tanksLost - home.countedTanks, std::max(0, home.countedGuns - guns)};
     for (int r = 0; r < 4; ++r) gone[2 + r] = std::max(0, home.countedPlanes[r] - squadrons[r]);
@@ -232,14 +232,14 @@ void Campaign::account() {
         u.tanks = int16_t(u.tanks + newTanks), u.guns = int16_t(u.guns + newGuns);
         home.tanks -= newTanks * 1000, home.guns -= newGuns * 1000;
     }
-    for (auto& w : wings) if (w.nation == home.nation && w.planes < w.start) {
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation && w.planes < w.start) {
         int64_t& pool = home.planes[int(w.role)];
         const int n = int(std::min<int64_t>({pool / 1000, w.start - w.planes, w.start / 10 + 1}));
-        w.planes = int16_t(w.planes + n), pool -= n * 1000;
+        w.planes = int16_t(w.planes + n), w.ready = int16_t(w.ready + n), pool -= n * 1000;
     }
     home.countedGuns = 0;
     std::fill(std::begin(home.countedPlanes), std::end(home.countedPlanes), 0);
-    for (auto& w : wings) if (w.nation == home.nation) home.countedPlanes[int(w.role)] += w.planes;
+    for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) home.countedPlanes[int(w.role)] += w.planes;
     // The steel conference of the quarter: who comes away with least of what he asked, and what that means.
     if (nation::quarterBegins(e.today())) {
         const nation::Conference c = nation::conference(e, e.policy);

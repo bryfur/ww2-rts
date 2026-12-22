@@ -1,6 +1,7 @@
 """Cars and motorcycles: the open cross-country car Kfz. 1 on a Mercedes 170 V (the 'Kuebelwagen' of 1939; the Volkswagen came in 1940), the medium car Kfz. 15,
 a staff saloon, the BMW R 12 with and without sidecar; for Poland the Polski Fiat 508 III 'Lazik' and the Sokol 1000; the bicycle of both."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import colours
 from kit import *
 from parts import *
 from cars import *
@@ -62,7 +63,7 @@ def car(v, k):
         windscreen(h, xc - .04, zc - .02, k.get('screenw', hw - .10), k['screen'], .12)
         if L < 2:
             sx, sy, _ = k['seats'][0]; steering(h, (sx + .42, sy, k['z0'] + .73), .19, 42)
-            for x, yy, w in k['seats']: seat(h, x, yy, k['z0'] + .40, w, .46, .44, k.get('seat', 'canvas'))
+            for x, yy, w in k['seats']: seat(h, x, yy, k['z0'] + .40, w, .46, .44, k.get('seat', 'seat'))
         folded_top(h, *k['top'])
         if L == 0:
             for s in h.mirror():
@@ -116,7 +117,7 @@ def vw82(v, top=False):
         h.box(rx + a, .62, .60, .78, .33, .36, 'paint', 1)
     if L < 2:
         steering(h, (.42, .32, z0 + .70), .19, 45)
-        for x, yy, w in ((.02, .32, .44), (.02, -.32, .44), (-.86, .31, .50), (-.86, -.31, .50)): seat(h, x, yy, z0 + .36, w, .44, .44, 'canvas')
+        for x, yy, w in ((.02, .32, .44), (.02, -.32, .44), (-.86, .31, .50), (-.86, -.31, .50)): seat(h, x, yy, z0 + .36, w, .44, .44, 'seat')
     if top: h.prism([(-1.40, 1.08), (-1.36, 1.44), (-1.05, 1.60), (-.2, 1.65), (.42, 1.60), (.56, 1.54), (.42, 1.57), (-.2, 1.62), (-1.0, 1.57), (-1.30, 1.42), (-1.34, 1.08)] if L < 2 else [(-1.40, 1.08), (-1.36, 1.44), (-1.05, 1.60), (.0, 1.65), (.56, 1.54), (.0, 1.58), (-1.0, 1.54), (-1.30, 1.08)], -.60, .60, 'y', 'canvas', 3)
     else: folded_top(h, -1.22, 1.10, .60, .52)
     # Spare wheel on the hood, lamps on the fenders, the Notek lamp, the silencers under the stern
@@ -261,6 +262,6 @@ KINDS = {'Kubelwagen82': (vw82, 'german1940', (1, 7, 2)), 'Kubelwagen82.1': (lam
     
     'Motorcycle': (lambda v: motorcycle(v), 'german1940', (1, 2, 3)), 'MotorcycleSolo': (lambda v: motorcycle(v, False), 'german1940', (3, 2, 1)),
     'Sokol1000': (lambda v: motorcycle(v, True, True), 'polish_green', (2, 2, 2)), 'Bicycle': (bicycle, 'german1940', (0, 0, 0)),
-    'Kubelwagen': (lambda v: car(v, K170), 'german1939', (4.2, 8.8, .3)), 'Kfz15': (lambda v: car(v, K15), 'german1939', (9.6, 1.4, .8)), 'StaffCar': (lambda v: car(v, KSTAFF), 'field', (5.1, 3.6, .9)),
+    'Kubelwagen': (lambda v: car(v, K170), 'german1939', (4.2, 8.8, .3)), 'Kfz15': (lambda v: car(v, K15), 'german1939', (9.6, 1.4, .8)), 'StaffCar': (lambda v: car(v, KSTAFF), 'german1939', (5.1, 3.6, .9)),
     'Fiat508': (lambda v: car(v, K508), 'polish_green', (2.7, 4.6, .4)),
 }

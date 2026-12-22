@@ -306,6 +306,8 @@ private:
     std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."
     bool goToCall(app::View&, app::Game&);
     bool goBack(app::Game&);
+    bool toFront(app::Game&);
+    int fightTop_ = 0;                                          // of the list of fights: the first that is shown
     void runOn(app::Game&);
     void stopRun(app::Game&, const std::string& why);
     void watchRun(app::Game&);

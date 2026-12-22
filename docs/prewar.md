@@ -1,6 +1,6 @@
 # 1936: the years before the war
 
-Status, 22 December 2026: a design. None of it is built except data for 1936 in the oob area and a first start day in nation's economy. It adds a second start,
+Status, 22 December 2026: a design. Built so far: step 0, one calendar (section 4.1); data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
 1 January 1936, beside 1 September 1939. Read [design.md](design.md), [depth.md](depth.md), [campaign.md](campaign.md) and [economy.md](economy.md) first.
 
 Marks: **[decided]** the user's word. **[S]** a source was seen for it; links are at the end. **[M]** from memory or at third hand: check before it goes into a file.
@@ -122,7 +122,9 @@ Sheets open one at a time over the first year. All use `src/ui/paint.*` and `she
 
 - **Day 0 is 1 January 1936 for both starts.** 1 September 1939 is day 1,339, hour 32,136. No day is ever negative. This matters now: since a9c16fe nation's economy can begin on day −1,339, and `nation.cpp` then
   indexes `transit_[f][day_ % 16]` below zero. It also spares the many fields where −1 means "never".
-- `Campaign::start` and `nation::Data::begins` hold the first hour and day of this war. **No global start:** a copied war and a test with both starts must be able to live side by side.
+- `Campaign::start` and `nation::Data::begins` hold the first hour and day of this war; `since()` is the time since midnight of that day. **No global start:** a copied war and a test with both starts must be able to live side by side.
+- **Built.** `out/same` prints a sum of all that happened by day, with hours counted from the first day: 30 seeds over 60 days, two over 300, Mokra 30 times and three days by companies came out line for line as before. What armies do in
+  the first days *of a war* (`hour > 48`, `hour < 24 * 12`) counts from `warAge()`, the day somebody first went to war, not from the start: from 1936 the two are years apart. `Battle::begins` does for a battle what `Campaign::start` does for the war.
 - **Chance and rhythms count from the start**, not from day 0: `Campaign::unit`, `Battle::unit`, and every rhythm that does not divide 1,339 days: `hour % 72` in `air.cpp`, `day_ % 3`, `% 5` and `% 16` in `nation.cpp`,
   `unit(cell, 30, hour / 24)` in `combat.cpp`. Then today's 1939 wars come out as before.
 - `src/calendar.hpp` (header only) has `dayOf`, `dateOf`, `monthOf`. It replaces the sums with 1939 in `nation.cpp`, `campaign.cpp`, `campaign/load.cpp`, `campaign/economy.cpp`, `app/labels.cpp`, `map/weather.cpp` and

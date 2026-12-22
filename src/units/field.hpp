@@ -218,8 +218,9 @@ public:
     std::deque<Volley> volleys;                 // the last beats', newest last
     std::vector<Hole> holes;
     std::vector<Party> parties;
+    std::vector<size_t> driven;                 // companies whose vehicles' ways have been worked out anew: whoever wants them takes them and clears this
     std::vector<sound::Raid> raids;
-    int clock = -1;                             // the end of the beat being shown, seconds since midnight, 1 September
+    int clock = -1;                             // the end of the beat being shown, seconds of the calendar
     Land land;
     std::shared_ptr<const Roads> roads;         // none: straight across country
 

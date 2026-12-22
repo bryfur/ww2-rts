@@ -145,6 +145,16 @@ Point pointOf(Arm a, float metres, float u) {
     return {mixed(m.along, n.along, s), mixed(m.up, n.up, s) * high};
 }
 
+Toss tossOf(uint32_t hash, float t, float ring) {
+    const float way = 6.2832f * chance(hash, 81), out = 1.6f + 1.8f * chance(hash, 82), lift = 6 + 4.5f * chance(hash, 83), spin = (chance(hash, 84) - 0.5f) * 5;
+    const float down = (lift + std::sqrt(lift * lift + 2 * kPull * ring)) / kPull, rest = 0.22f + 0.28f * chance(hash, 85);
+    const float u = std::clamp(t / down, 0.0f, 1.0f), a = std::max(0.0f, t - down), hop = std::clamp(a / 0.45f, 0.0f, 1.0f);
+    const float gone = out * (std::min(t, down) + 0.3f * hop * (2 - hop)), over = u < 1 ? 0.95f * std::sin(3.1416f * u) + rest * u * u : rest + 0.25f * std::sin(3.1416f * hop) * (1 - hop);
+    const float up = u < 1 ? ring + lift * t - kPull * t * t / 2 : 0.35f * 4 * hop * (1 - hop);
+    const float lean = way + 1.2f * (chance(hash, 86) - 0.5f);
+    return {std::cos(way) * gone, std::sin(way) * gone, std::max(up, 0.0f) + 0.9f * std::sin(over) * u, spin * std::min(t, down), std::cos(lean) * std::sin(over), std::sin(lean) * std::sin(over)};
+}
+
 // Shallow and fast ones glance off; most of what misses digs itself in. Shares are ours.
 bool glances(Arm a, float metres, uint32_t hash) {
     if (a == Arm::Mortar || a >= Arm::Gun75Short) return false; // these burst

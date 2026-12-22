@@ -26,11 +26,17 @@ struct Town { const char* name; int day; };                  // when it was take
 constexpr Town kTowns[] = {{"Częstochowa", 3}, {"Katowice", 4}, {"Kielce", 5}, {"Bydgoszcz", 5}, {"Kraków", 6}, {"Toruń", 7}, {"Radom", 8}, {"Łódź", 9}, {"Poznań", 10}, {"Rzeszów", 9},
     {"Gdynia", 14}, {"Białystok", 15}, {"Lublin", 18}, {"Wilno", 19}, {"Grodno", 22}, {"Lwów", 22}, {"Warszawa", 28}, {"Modlin", 29}};
 constexpr int kTownCount = int(sizeof kTowns / sizeof *kTowns);
+// Watched as well, but in no mark: small places with a battle to their name (data/oob/battles.tsv).
+struct Spot { const char* name; int day; double lon, lat; };
+constexpr Spot kSpots[] = {{"Tomaszów Mazowiecki", 6, 20.009, 51.531}, {"Tomaszów Lubelski", 20, 23.417, 50.448}};
+constexpr int kSeen = kTownCount + int(sizeof kSpots / sizeof *kSpots);
+constexpr const char* nameOf(int i) { return i < kTownCount ? kTowns[i].name : kSpots[i - kTownCount].name; }
+constexpr int dayOfTown(int i) { return i < kTownCount ? kTowns[i].day : kSpots[i - kTownCount].day; }
 
 struct Marks {                                                  // what one run came to; hours, -1 for never
     std::string first;                                          // the first German division before Warsaw
     int reached = -1, ended = -1, soviets = -1;
-    int town[kTownCount];                                       // taken for good; the last time it changed hands
+    int town[kSeen];                                            // taken for good; the last time it changed hands
     int retaken = 0;                                            // towns won back by Poland
     int west = 0;                                               // per cent of the Polish army lost west of Vistula and San by 22 September, Warsaw and Modlin apart
     int bzura = 0, radom = 0;                                   // men of the divisions lost there in time, thousands
@@ -39,10 +45,10 @@ struct Marks {                                                  // what one run 
     int saar = 0, alsace = 0, westLost = 0;                     // most German squares France held at a time, French squares Germany did; French and British losses, prisoners too
     int crowdHour = 0, crowdCell = -1;
     int crowd = 0;                                              // most divisions of one side on a square, after the first day
-    Marks() { std::fill(town, town + kTownCount, -1); }
+    Marks() { std::fill(town, town + kSeen, -1); }
     int fell() const { return town[kTownCount - 2]; }
 };
-struct Places { int warsaw = -1, modlin = -1, bzura = -1, radom = -1; int town[kTownCount]; uint8_t germany = 0, poland = 0, france = 0, britain = 0, soviet = 0; std::vector<std::pair<double, double>> river; };
+struct Places { int warsaw = -1, modlin = -1, bzura = -1, radom = -1; int town[kSeen]; uint8_t germany = 0, poland = 0, france = 0, britain = 0, soviet = 0; std::vector<std::pair<double, double>> river; };
 
 // West of the lower and middle Vistula and the San, at this northing? Warsaw, on both banks, counts as west.
 bool west(const Campaign& c, const Places& p, int cell) {
@@ -66,6 +72,7 @@ Places find(const Campaign& c) {
     }
     auto at = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return c.ground->cellAt(x, y); };
     for (int i = 0; i < kTownCount; ++i) { p.town[i] = -1; for (auto& t : c.ground->cities) if (t.name == kTowns[i].name) p.town[i] = t.cell; }
+    for (int i = kTownCount; i < kSeen; ++i) p.town[i] = at(kSpots[i - kTownCount].lon, kSpots[i - kTownCount].lat);
     p.warsaw = p.town[kTownCount - 2], p.modlin = p.town[kTownCount - 1], p.bzura = at(19.75, 52.25), p.radom = at(21.05, 51.25);
     for (auto [lon, lat] : {std::pair{18.9, 54.3}, {18.8, 53.6}, {18.6, 53.0}, {19.4, 52.6}, {20.6, 52.45}, {21.05, 52.2}, {21.7, 51.6}, {21.8, 51.1}, {21.75, 50.6}, {22.3, 50.2}, {22.8, 49.8}, {22.4, 49.3}}) {
         double x, y;
@@ -75,9 +82,9 @@ Places find(const Campaign& c) {
 }
 void watch(const Campaign& c, const Places& p, Marks& m) {
     if (m.reached < 0) for (auto& u : c.units) if (u.nation == p.germany && u.inField() && c.ground->apart(u.cell, p.warsaw) <= 2) { m.reached = c.since(), m.first = u.name; break; }
-    for (int i = 0; i < kTownCount; ++i) if (p.town[i] >= 0) {
+    for (int i = 0; i < kSeen; ++i) if (p.town[i] >= 0) {
         const bool polish = c.owner[size_t(p.town[i])] == p.poland;
-        if (polish && m.town[i] >= 0) m.town[i] = -1, ++m.retaken;
+        if (polish && m.town[i] >= 0) m.town[i] = -1, m.retaken += i < kTownCount;
         else if (!polish && m.town[i] < 0) m.town[i] = c.since();
     }
     if (m.ended < 0) m.germanPlanes = c.nations[p.germany].planesLost;                   // until the end in Poland, as the 285 are counted
@@ -295,7 +302,7 @@ int main(int argc, char** argv) {
                     const std::string name = std::to_string(f.id) + ".battle";
                     const auto bytes = f.battle->save();
                     std::ofstream(keepAt + "/" + name, std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
-                    list << name << '\t' << f.name << '\t' << f.hour;
+                    list << name << '\t' << f.name << '\t' << f.hour - c.midnight();
                     for (int side = 0; side < 2; ++side) {
                         list << '\t';
                         for (auto& m : f.members) if (m.here && int(m.side) == side) list << c.units[size_t(m.unit)].name << ' ' << c.units[size_t(m.unit)].men << (c.units[size_t(m.unit)].assault >= 0 ? " attacks" : "") << "; ";
@@ -431,7 +438,7 @@ int main(int argc, char** argv) {
         for (size_t k = 0; k < c.later.size(); ++k) { const uint8_t w = k < c.joined.size() ? c.joined[k] : 0; came += w == 1, never += w == 2; if (list && w != 1 && c.later[k].ready < c.hour) printf("  %s: %s\n", w ? "not raised" : "no place yet", c.later[k].name.c_str()); }
         printf("%d changes made, %d overdue, %d formations twice; %d new divisions, %d not raised\n", done, waiting, twice, came, never);
         printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d (%s, day %d); towns taken for good:", m.bzura, m.radom, m.crowd, c.place(m.crowdCell).c_str(), day(m.crowdHour));
-        for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)", kTowns[i].name, day(m.town[i]), kTowns[i].day);
+        for (int i = 0; i < kSeen; ++i) printf(" %s %d (%d)", nameOf(i), day(m.town[i]), dayOfTown(i));
         puts("");
         if (c.home) for (auto& q : c.home.economy.months()) {   // what the front and the works told each other
             auto kt = [](const int64_t* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return double(s) / 1e6; };
@@ -495,7 +502,7 @@ int main(int argc, char** argv) {
     line("men lost by France and Britain, thousands", all([](Marks& m) { return m.westLost / 1000; }), "", 0, 4, 2, "prisoners too");
     line("most divisions of one side on a square of 8 km", all([](Marks& m) { return m.crowd; }), "", 0, 6, 4, "ours");
     printf("  towns, day taken for good, median (history):");
-    for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)%s", kTowns[i].name, median(when(i)), kTowns[i].day, i + 1 < kTownCount ? "," : "\n");
+    for (int i = 0; i < kSeen; ++i) printf(" %s %d (%d)%s", nameOf(i), median(when(i)), dayOfTown(i), i + 1 < kSeen ? "," : "\n");
     // The same seed must give the same war, whatever else the machine is doing.
     Marks a, b;
     uint64_t h1 = 0, h2 = 1;

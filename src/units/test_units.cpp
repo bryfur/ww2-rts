@@ -365,7 +365,7 @@ int main() {
         if (led != 115 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of 115 led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
     }
     {   // Looks go by the day: every date is one, none runs backwards, and whoever has a look in one year has one in every other.
-        if (units::dayOf("1939-09-01") != 0 || units::dayOf("1940-05-10") != 252 || units::dayOf("1936-03-07") != -1273 || units::dayOf("1940-03-01") - units::dayOf("1940-02-28") != 2) fail("the calendar of looks.tsv is wrong");
+        if (units::dayOf("1939-09-01") != units::kWarDay || units::dayOf("1940-05-10") != units::kWarDay + 252 || units::dayOf("1936-03-07") != 66 || units::dayOf("1940-03-01") - units::dayOf("1940-02-28") != 2) fail("the calendar of looks.tsv is wrong");
         const auto& t = units::table();
         std::vector<int> days{units::dayOf("1936-01-01"), units::dayOf("1936-07-01")};
         days.insert(days.end(), t.days.begin(), t.days.end());

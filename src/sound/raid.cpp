@@ -14,6 +14,10 @@ Point Raid::target(int plane) const {
     const float a = chance(uint32_t(tick), uint32_t(plane), 1) * 6.28318f, r = 105 * std::sqrt(-2 * std::log(std::max(0.03f, chance(uint32_t(tick), uint32_t(plane), 2))));
     return {std::cos(a) * r, std::sin(a) * r};
 }
+Point Raid::small(int plane, uint32_t which) const {
+    const float a = 6.28318f * chance(uint32_t(tick), uint32_t(plane), 90 + which), w = 14 + 16 * chance(uint32_t(tick), uint32_t(plane), 95 + which);
+    return {std::cos(a) * w, std::sin(a) * w};
+}
 Point Raid::aim(const app::Reel& reel) const {
     const float k = state == Hits ? std::clamp(float(reel.since(tick * 60.0)) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
     return {px + (x - px) * s, py + (y - py) * s};

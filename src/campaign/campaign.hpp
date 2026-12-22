@@ -108,9 +108,10 @@ struct Post {
     enum Kind : uint8_t { Rest, Line, Assault, March, Loading, Riding, Unloading, Battle, Gone } kind = Rest;
     int8_t facing = 0;
     uint8_t slot = 0, slots = 1;                                // several of one side share a square's width: the how manieth of how many
+    uint8_t shut = 0;                                           // the land behind it is not its own: staffs and columns stay close
     int32_t hour = 0, cell = -1, next = -1;                     // from this hour on
     int32_t gone = 0;                                           // thousandths of the way to `next`; hours to load or unload a train
-    bool same(const Post& o) const { return kind == o.kind && facing == o.facing && slot == o.slot && slots == o.slots && cell == o.cell && next == o.next && gone == o.gone; }
+    bool same(const Post& o) const { return kind == o.kind && facing == o.facing && slot == o.slot && slots == o.slots && shut == o.shut && cell == o.cell && next == o.next && gone == o.gone; }
 };
 // Where a battle left a company. `number`: in its division, as deploy::unfold() counts them; or in the battalion `troop` lent to it. Map metres; a unit vector in thousandths.
 struct Place { int16_t number = 0; int32_t x = 0, y = 0; int16_t men = 0, faceX = 1000, faceY = 0; int32_t troop = -1; };

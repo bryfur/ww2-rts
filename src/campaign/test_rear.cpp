@@ -58,6 +58,7 @@ int main(int argc, char** argv) {
             asked = std::max(asked, since(t0));
             for (auto& q : s) {
                 if (!h) ++streams[q.kind];
+                if (!h && argc > 2 && q.kind != deploy::Stream::Refugees) printf("       %s for %s: %zu squares, one every %.0f minutes\n", deploy::folk[q.folk].name, q.unit < 0 ? "" : c.units[size_t(q.unit)].name.c_str(), q.cells.size(), q.every);
                 if (q.kind == deploy::Stream::Supply) wrong += c.haul[size_t(q.cells[0])] != 0;
                 if (q.kind == deploy::Stream::Refugees && c.owner[size_t(q.cells[0])] == q.nation) late += c.hostileNear(q.cells.back(), q.nation) > 0;       // into the enemy's arms
             }

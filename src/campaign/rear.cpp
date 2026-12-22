@@ -91,7 +91,14 @@ std::vector<Stream> behind(const Campaign& c, const battlefield::Layout& l, cons
         if (!u.inField() || u.cell < 0 || !c.war(u.nation) || u.cut || c.haul[size_t(u.cell)] < 0 || std::hypot(g.mapX(u.cell) - x, g.mapY(u.cell) - y) > 160e3) continue;
         std::vector<int32_t> way = home(u.cell, u.nation, 26);
         const bool line = !u.been.empty() && (u.been.back().kind == Post::Line || u.been.back().kind == Post::Assault || u.been.back().kind == Post::Battle);
-        const int km = c.haul[size_t(u.cell)];
+        // Trains are not unloaded in the line, even where one runs: railheads lay 10 to 50 miles behind it, usually 25 (TM-E 30-451, below).
+        while (line && way.size() < 4 && c.haul[size_t(way.back())] == 0) {
+            int best = -1;
+            for (const int turn : {0, 1, 7}) if (const int q = g.step(way.back(), (u.facing + 4 + turn) & 7); best < 0 && q >= 0 && g.land[size_t(q)] && c.haul[size_t(q)] == 0 && c.friends(u.nation, c.owner[size_t(q)]) && !c.hostileNear(q, u.nation)) best = q;
+            if (best < 0) break;
+            way.push_back(best);
+        }
+        const int km = std::max<int>(c.haul[size_t(u.cell)], int(way.size() - 1) * 9);
         if (way.size() >= 2 && c.haul[size_t(way.back())] == 0) {
             // In a quiet day five kilograms a man: an infantry division needs 80 tonnes even when it does nothing, and as much as 1,100 in heavy
             // fighting (US War Department, TM-E 30-451, Handbook on German Military Forces, 1945, chapter VI). Besides, what the war says it lacks.
@@ -303,7 +310,7 @@ void Rear::to(int minute) {
 }
 
 std::shared_ptr<const Way> Rear::way(const Stream& s, size_t i) {
-    auto place = [&](size_t k) { const Point p{ground_->mapX(s.cells[k]), ground_->mapY(s.cells[k])}; return s.rail && !k ? chart_.station(p.x, p.y) : chart_.crossroads(p.x, p.y); };
+    auto place = [&](size_t k) { const Point p{ground_->mapX(s.cells[k]), ground_->mapY(s.cells[k])}; if (!s.rail || k) return chart_.crossroads(p.x, p.y); const Point q = chart_.station(p.x, p.y); return chart_.street(q.x, q.y, 2500); };      // loaded on the road next to the line
     return chart_.way(place(i), place(i + 1));
 }
 

@@ -238,7 +238,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         printf("%02d:%02d %zu stands, %d companies, %d men; %d men within 7 km\n", tick / 60, tick % 60, g.stands.size(), companies, men, close);
     }
     if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
-        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : 9) {
+        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife ? 1 : 9) {
             const sim::Company& m = s.now->companies[i];
             double lon, lat;
             double x = s.scene.x + m.x / 10.0, y = s.scene.y + m.y / 10.0;

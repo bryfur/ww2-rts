@@ -92,6 +92,7 @@ struct Data {
     struct Begun { std::string fact; int day; };
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
+    std::string countries;                                      // the folder data/countries, where each state's own words lie
     size_t table = 0;                                           // questions of the table; behind them one for each power, an open attack on it
     int on(int power) const { return int(table) + power; }
     int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const;

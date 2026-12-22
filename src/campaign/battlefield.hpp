@@ -31,13 +31,16 @@ struct Piece { std::string model; double forward = 0, left = 0, turn = 0; };    
 struct Quarter { std::string job; int number = 0; double x = 0, y = 0; int place = 0; };        // job as in Part; number: of its kind in the division; map metres
 // The fortified line a garrison holds, from one end to the other, in steps of half a kilometre, and its great works with guns. A frontier guard or a
 // fortress sector keeps thirty kilometres and more, though the war has it on one square.
-struct Works { struct At { double x, y, faceX, faceY; int stands = 0; };       // stands: sim::Company::works, 0 for a place without concrete
+// When something was built, by data/map/forts.tsv: day of the calendar it was begun and finished; what stands in between is drawn by lot, each work's own (map::things.cpp has the same).
+struct Built { int from = -(1 << 28), to = -(1 << 28); float lot = 0; bool by(int day) const { return day >= to || (day >= from && lot < float(day - from + 1) / float(std::max(1, to - from))); } };
+struct Works { struct At { double x, y, faceX, faceY; int stands = 0; Built when = {}; };       // stands: sim::Company::works, 0 for a place without concrete
     int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
     std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
-    struct Ring { double x, y, reach; int stands, posts; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
+    struct Ring { double x, y, reach; int stands, posts; Built when = {}; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
     std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
-    std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty
+    std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty; for all: quartersOf()
+    std::map<std::pair<int, int>, int> yards;                   // [town, to three kilometres]: how many barracks those have there
     std::map<std::string, std::vector<Piece>> plans;            // foot, horse, motor, range, ammunition
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
@@ -45,6 +48,8 @@ struct Layout { std::map<std::string, Works> works;
     std::map<std::string, int> kindOf;
     std::vector<int> known;
 };
+// Where a division lives in peace, also one that was raised or called up later: in its town, in the next yards that are free. The same whenever one asks.
+std::vector<Quarter> quartersOf(const Layout& l, const campaign::Campaign& c, int unit);
 bool readLayout(const std::string& oob, const campaign::Campaign& c, Layout& out, std::string& error);
 
 struct Share {                                      // how a division is represented in the battle

@@ -45,13 +45,12 @@ public:
         };
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
-    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), ruts_.clear(), rutted_.clear(), dugX_ = 1e18, emptied_ = true, another_ = true; }
-    void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
-    bool load(Game& g, const savefile::File& f) override {
-        begin(g), last_ = g.minutes() * 60, heardTo_ = last_;
-        if (const savefile::Part* p = f.find("broken")) harm_.load(p->bytes);          // a war can go on without its ruins
-        return true;
+    void take(Game& g, const Opening& o) override {
+        clear(), last_ = g.minutes() * 60, heardTo_ = last_;
+        if (const savefile::Part* p = o.file ? o.file->find("broken") : nullptr) harm_.load(p->bytes);      // a war can go on without its ruins
     }
+    void clear() { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), ruts_.clear(), rutted_.clear(), dugX_ = 1e18, emptied_ = true, another_ = true; }
+    void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
     void update(View& v, Game& g) override {
         g.embers.clear(), chunks_.begin(v);
         if (on_) hear(v, g), record(v, g), work(v, g), leave(v, g), bridges(v, g), dig(v, g), things(v, g);
@@ -73,7 +72,6 @@ private:
 
     void hear(View& v, Game& g) {
         const double now = g.minutes() * 60;
-        if (now < last_ - 60) begin(g);                         // another war, or an earlier day of this one
         last_ = now;
         auto burst = [&](double at, double x, double y, float kilos) { harm_.burst({at, x, y, kilos}), blows_.push_back({at, x, y, kilos}); };
         // One of the record comes down in the picture.

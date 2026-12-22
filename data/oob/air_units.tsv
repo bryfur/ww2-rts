@@ -1,6 +1,8 @@
 id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
 # Air forces in September 1939. level: command or unit. strength: aircraft on hand; serviceable: ready to fly; empty = not known.
 # as_of: the day the list speaks of. supports: the army formation (units.tsv) it works for. Soviet stations are those of 20 October 1939.
+# Italy: groups by their wings; numbers from the counts of aircraft with the units on 30 June and 1 November 1939 (curami), put halfway and shared out evenly, six in ten ready. Not in the file, because the map ends before them: 2nd Fighter, 14th and 15th Bomber and 50th Attack Wing and four observation squadrons in Libya, all of East Africa.
+# Spain: groups of the summer of 1939; a thousand aircraft in all, those in schools and depots are not here.
 ger_air		Germany	command	command	High Command of the Luftwaffe	Hermann Göring	Berlin	52.520	13.400				1939-09-01		ww2dk	high	
 ger_l_agrobdl	ger_air	Germany	unit	staff	A.Gr. ObdL		Berlin-Werder	52.390	12.900				1939-09-01		ww2dk	high	
 ger_l_8flg2	ger_air	Germany	unit	reconnaissance	8.(F)/LG2	Keienburg	Berlin-Werder	52.390	12.900	Do 17P	12	11	1939-09-01		ww2dk	high	
@@ -677,3 +679,164 @@ svk_l_37	svk_air	Slovakia	unit	fighter	37th Fighter Squadron		Piešťany	48.625	
 svk_l_38	svk_air	Slovakia	unit	fighter	38th Fighter Squadron		Piešťany	48.625	17.828	Avia B-534	10		1939-09-01		skwiki,cswiki,ours	low	the squadrons and their fields are those of spring 1939, before the reorganisation of October; ten machines to a squadron is ours
 svk_l_10	svk_air	Slovakia	unit	observation	10th Observation Squadron		Nitra	48.279	18.133	Letov Š-328	10		1939-09-01		skwiki,cswiki,ours	low	the squadrons and their fields are those of spring 1939, before the reorganisation of October; ten machines to a squadron is ours
 svk_l_15	svk_air	Slovakia	unit	observation	15th Observation Squadron		Nitra	48.279	18.133	Letov Š-328 and older types	10		1939-09-01		skwiki,cswiki,ours	low	the squadrons and their fields are those of spring 1939, before the reorganisation of October; ten machines to a squadron is ours
+ita_air		Italy	command	command	Royal Air Force of Italy	Giuseppe Valle	Rome	41.905	12.515				1939-09-01	ita_cs	itwiki	medium	Under-secretary and chief of staff until 10 November 1939
+ita_air_1	ita_air	Italy	command	command	1st Air Zone		Milan	45.470	9.190				1939-09-01		itwiki	medium	
+ita_air_2	ita_air	Italy	command	command	2nd Air Zone	Francesco Pricolo	Padova	45.408	11.885				1939-09-01		itwiki	medium	
+ita_air_3	ita_air	Italy	command	command	3rd Air Zone	Rino Corso Fougier	Rome	41.900	12.500				1939-09-01		itwiki	medium	From 1 September 1939
+ita_air_4	ita_air	Italy	command	command	4th Air Zone		Bari	41.125	16.860				1939-09-01		itwiki	medium	
+ita_air_sic	ita_air	Italy	command	command	Air Force of Sicily		Palermo	38.115	13.360				1939-09-01		itwiki	medium	
+ita_air_sar	ita_air	Italy	command	command	Air Force of Sardinia		Cagliari	39.225	9.115				1939-09-01		itwiki	medium	
+ita_air_alb	ita_air	Italy	command	command	Air Force of Albania		Tirana	41.330	19.820				1939-09-01	ita_alb	itwiki	medium	Set up on 19 April 1939
+ita_air_aeg	ita_air	Italy	command	command	Air Force of the Aegean		Rhodes	36.440	28.220				1939-09-01		itwiki	medium	
+ita_air_es	ita_air	Italy	command	command	Air Force for the Army		Rome	41.905	12.480				1939-09-01		itwiki	medium	
+ita_air_ma	ita_air	Italy	command	command	Air Force for the Navy		Rome	41.910	12.470				1939-09-01		itwiki	medium	
+ita_l_g6	ita_air_2	Italy	unit	fighter	6th Fighter Group, 1st Wing		Udine-Campoformido	46.032	13.187	CR.32	26	16	1939-09-01		itwiki,curami	medium	
+ita_l_g17	ita_air_2	Italy	unit	fighter	17th Fighter Group, 1st Wing		Udine-Campoformido	46.032	13.187	CR.32	26	16	1939-09-01		itwiki,curami	medium	
+ita_l_g9	ita_air_2	Italy	unit	fighter	9th Fighter Group, 4th Wing		Gorizia	45.906	13.599	CR.32	26	16	1939-09-01		itwiki,curami	high	From September on CR.42
+ita_l_g10	ita_air_2	Italy	unit	fighter	10th Fighter Group, 4th Wing		Gorizia	45.906	13.599	CR.32	26	16	1939-09-01		itwiki,curami	high	From September on CR.42
+ita_l_g18	ita_air_1	Italy	unit	fighter	18th Fighter Group, 3rd Wing		Mondovì	44.390	7.830	CR.32	26	16	1939-09-01		itwiki,curami	high	There from September 1938 to early 1940
+ita_l_g23	ita_air_1	Italy	unit	fighter	23rd Fighter Group, 3rd Wing		Torino-Mirafiori	45.011	7.615	CR.32	26	16	1939-09-01		itwiki,curami	medium	
+ita_l_g2	ita_air_2	Italy	unit	fighter	2nd Fighter Group, 6th Wing		Ravenna	44.364	12.225	CR.32	26	16	1939-09-01		itwiki,curami	low	Its wing stood at Ravenna in August; that this group did too is ours
+ita_l_g3	ita_air_2	Italy	unit	fighter	3rd Fighter Group, 6th Wing		Ravenna	44.364	12.225	CR.32	18	11	1939-09-01		itwiki,curami	high	One squadron went to East Africa in August
+ita_l_g22	ita_air_3	Italy	unit	fighter	22nd Fighter Group, 52nd Wing		Pontedera	43.673	10.680	CR.32	26	16	1939-09-01		itwiki,curami	medium	
+ita_l_g24	ita_air_3	Italy	unit	fighter	24th Fighter Group, 52nd Wing		Pontedera	43.673	10.680	CR.32	26	16	1939-09-01		itwiki,curami	medium	
+ita_l_g20	ita_air_3	Italy	unit	fighter	20th Fighter Group, 52nd Wing		Ciampino, Rome	41.799	12.595	CR.32, G.50	22	13	1939-09-01		itwiki,curami	medium	The first G.50 of the country, ten or a dozen; into the new 51st Wing on 1 October
+ita_l_g150	ita_air_1	Italy	unit	fighter	150th Fighter Group, 53rd Wing		Torino-Caselle	45.201	7.650	CR.42	26	16	1939-09-01		itwiki,curami	medium	New aircraft since March; how many had come by 1 September is worked out from the counts of 30 June and 1 November
+ita_l_g151	ita_air_1	Italy	unit	fighter	151st Fighter Group, 53rd Wing		Torino-Caselle	45.201	7.650	CR.42	26	16	1939-09-01		itwiki,curami	medium	New aircraft since March; how many had come by 1 September is worked out from the counts of 30 June and 1 November
+ita_l_g152	ita_air_2	Italy	unit	fighter	152nd Fighter Group, 54th Wing		Treviso	45.648	12.194	CR.42	12	7	1939-09-01		itwiki,curami	medium	Wing set up on 15 July 1939 and filling up; MC.200 before the end of the year
+ita_l_g153	ita_air_2	Italy	unit	fighter	153rd Fighter Group, 54th Wing		Treviso	45.648	12.194	CR.42	12	7	1939-09-01		itwiki,curami	medium	Wing set up on 15 July 1939 and filling up; MC.200 before the end of the year
+ita_l_g7	ita_air_1	Italy	unit	ground attack	7th Attack Group, 5th Wing		Lonate Pozzolo	45.583	8.740	Ba.65, Ba.88	26	16	1939-09-01		itwiki,curami	medium	The 76th Squadron has had the Ba.88 since May
+ita_l_g19	ita_air_1	Italy	unit	ground attack	19th Attack Group, 5th Wing		Lonate Pozzolo	45.583	8.740	Ba.65	22	13	1939-09-01		itwiki,curami	medium	
+ita_l_g27	ita_air_sar	Italy	unit	bomber	27th Bomber Group, 8th Wing		Alghero-Fertilia	40.632	8.291	SM.79	14	8	1939-09-01		itwiki,curami	high	Set up anew on 1 July 1939
+ita_l_g28	ita_air_sar	Italy	unit	bomber	28th Bomber Group, 8th Wing		Alghero-Fertilia	40.632	8.291	SM.79	14	8	1939-09-01		itwiki,curami	high	Set up anew on 1 July 1939
+ita_l_g26	ita_air_3	Italy	unit	bomber	26th Bomber Group, 9th Wing		Viterbo	42.430	12.064	SM.79	14	8	1939-09-01		itwiki,curami	high	
+ita_l_g29	ita_air_3	Italy	unit	bomber	29th Bomber Group, 9th Wing		Viterbo	42.430	12.064	SM.79	14	8	1939-09-01		itwiki,curami	high	
+ita_l_g30	ita_air_3	Italy	unit	bomber	30th Bomber Group, 10th Wing		Viterbo	42.430	12.064	SM.79	14	8	1939-09-01		itwiki,curami	low	In Libya in June 1940; its station of September 1939 is not found, Viterbo is ours
+ita_l_g32	ita_air_3	Italy	unit	bomber	32nd Bomber Group, 10th Wing		Viterbo	42.430	12.064	SM.79	14	8	1939-09-01		itwiki,curami	low	In Libya in June 1940; its station of September 1939 is not found, Viterbo is ours
+ita_l_g33	ita_air_4	Italy	unit	bomber	33rd Bomber Group, 11th Wing		Foggia	41.433	15.535	SM.79	14	8	1939-09-01		itwiki,curami	high	There since 8 April 1939
+ita_l_g34	ita_air_4	Italy	unit	bomber	34th Bomber Group, 11th Wing		Foggia	41.433	15.535	SM.79	14	8	1939-09-01		itwiki,curami	high	There since 8 April 1939
+ita_l_g41	ita_air_3	Italy	unit	bomber	41st Bomber Group, 12th Wing		Guidonia	41.990	12.741	SM.79	14	8	1939-09-01		itwiki,curami	medium	
+ita_l_g42	ita_air_3	Italy	unit	bomber	42nd Bomber Group, 12th Wing		Guidonia	41.990	12.741	SM.79	14	8	1939-09-01		itwiki,curami	medium	
+ita_l_g87	ita_air_2	Italy	unit	bomber	87th Bomber Group, 30th Wing		Forlì	44.195	12.070	SM.79	14	8	1939-09-01		itwiki,curami	medium	In Sicily by June 1940
+ita_l_g90	ita_air_2	Italy	unit	bomber	90th Bomber Group, 30th Wing		Forlì	44.195	12.070	SM.79	14	8	1939-09-01		itwiki,curami	medium	In Sicily by June 1940
+ita_l_g38	ita_air_sar	Italy	unit	bomber	38th Bomber Group, 32nd Wing		Cagliari-Elmas	39.251	9.054	SM.79	14	8	1939-09-01		itwiki,curami	high	
+ita_l_g89	ita_air_sar	Italy	unit	bomber	89th Bomber Group, 32nd Wing		Cagliari-Elmas	39.251	9.054	SM.79	14	8	1939-09-01		itwiki,curami	high	
+ita_l_g35	ita_air_4	Italy	unit	bomber	35th Bomber Group, 33rd Wing		Napoli-Capodichino	40.884	14.291	SM.79	14	8	1939-09-01		itwiki,curami	low	In Libya in June 1940; its station of September 1939 is not found, Naples is ours. The 37th is called 36th in some pages
+ita_l_g336	ita_air_4	Italy	unit	bomber	336th Bomber Group, 33rd Wing		Napoli-Capodichino	40.884	14.291	SM.79	14	8	1939-09-01		itwiki,curami	low	In Libya in June 1940; its station of September 1939 is not found, Naples is ours. The 37th is called 36th in some pages
+ita_l_g52	ita_air_sic	Italy	unit	bomber	52nd Bomber Group, 34th Wing		Catania-Fontanarossa	37.467	15.064	SM.79	14	8	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_g53	ita_air_sic	Italy	unit	bomber	53rd Bomber Group, 34th Wing		Catania-Fontanarossa	37.467	15.064	SM.79	14	8	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_g108	ita_air_2	Italy	unit	bomber	108th Bomber Group, 36th Wing		Bologna-Borgo Panigale	44.531	11.297	SM.79	14	8	1939-09-01		itwiki,curami	medium	In Sicily by June 1940
+ita_l_g109	ita_air_2	Italy	unit	bomber	109th Bomber Group, 36th Wing		Bologna-Borgo Panigale	44.531	11.297	SM.79	14	8	1939-09-01		itwiki,curami	medium	In Sicily by June 1940
+ita_l_g54	ita_air_4	Italy	unit	bomber	54th Bomber Group, 37th Wing		Lecce	40.239	18.133	SM.81	18	11	1939-09-01		itwiki,curami	high	Set up on 1 April 1939
+ita_l_g55	ita_air_4	Italy	unit	bomber	55th Bomber Group, 37th Wing		Lecce	40.239	18.133	SM.81	18	11	1939-09-01		itwiki,curami	high	Set up on 1 April 1939
+ita_l_g39	ita_air_alb	Italy	unit	bomber	39th Bomber Group, 38th Wing		Tirana	41.337	19.790	SM.81	18	11	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_g40	ita_air_alb	Italy	unit	bomber	40th Bomber Group, 38th Wing		Tirana	41.337	19.790	SM.81	18	11	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_g56	ita_air_aeg	Italy	unit	bomber	56th Bomber Group, 39th Wing		Rhodes-Maritsa	36.383	28.109	SM.81	18	11	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_g92	ita_air_aeg	Italy	unit	bomber	92nd Bomber Group, 39th Wing		Rhodes-Gadurrà	36.180	28.030	SM.81	18	11	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_g4	ita_air_1	Italy	unit	bomber	4th Bomber Group, 7th Wing		Lonate Pozzolo	45.583	8.740	BR.20	12	7	1939-09-01		itwiki,curami	medium	
+ita_l_g25	ita_air_1	Italy	unit	bomber	25th Bomber Group, 7th Wing		Lonate Pozzolo	45.583	8.740	BR.20	12	7	1939-09-01		itwiki,curami	medium	
+ita_l_g11	ita_air_1	Italy	unit	bomber	11th Bomber Group, 13th Wing		Piacenza-San Damiano	44.913	9.723	BR.20	12	7	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_g43	ita_air_1	Italy	unit	bomber	43rd Bomber Group, 13th Wing		Piacenza-San Damiano	44.913	9.723	BR.20	12	7	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_g31	ita_air_2	Italy	unit	bomber	31st Bomber Group, 18th Wing		Aviano	46.032	12.597	BR.20	12	7	1939-09-01		itwiki,curami	high	
+ita_l_g37	ita_air_2	Italy	unit	bomber	37th Bomber Group, 18th Wing		Aviano	46.032	12.597	BR.20	12	7	1939-09-01		itwiki,curami	high	
+ita_l_g59	ita_air_2	Italy	unit	bomber	59th Bomber Group, 41st Wing		Reggio Emilia	44.698	10.662	BR.20	12	7	1939-09-01		itwiki,curami	high	Set up on 1 July 1939; SM.79 and Sicily from 11 September on
+ita_l_g60	ita_air_2	Italy	unit	bomber	60th Bomber Group, 41st Wing		Jesi	43.513	13.330	BR.20	12	7	1939-09-01		itwiki,curami	high	Set up on 1 July 1939; SM.79 and Sicily from 11 September on
+ita_l_g50	ita_air_2	Italy	unit	bomber	50th Bomber Group, 16th Wing		Vicenza	45.573	11.530	Z.1007	10	6	1939-09-01		itwiki,curami	medium	The first series of the type, eleven with the units on 30 June and 32 on 1 November
+ita_l_g51	ita_air_2	Italy	unit	bomber	51st Bomber Group, 16th Wing		Vicenza	45.573	11.530	Z.1007	10	6	1939-09-01		itwiki,curami	medium	The first series of the type, eleven with the units on 30 June and 32 on 1 November
+ita_l_g93	ita_air_3	Italy	unit	maritime reconnaissance	93rd Sea Bomber Group, 31st Wing		Orbetello	42.433	11.217	Z.506	13	8	1939-09-01		itwiki,curami	medium	The role of these seaplane bombers is reconnaissance here, so that they do not bomb towns; at Cagliari by June 1940
+ita_l_g94	ita_air_3	Italy	unit	maritime reconnaissance	94th Sea Bomber Group, 31st Wing		Orbetello	42.433	11.217	Z.506	13	8	1939-09-01		itwiki,curami	medium	The role of these seaplane bombers is reconnaissance here, so that they do not bomb towns; at Cagliari by June 1940
+ita_l_g86	ita_air_4	Italy	unit	maritime reconnaissance	86th Sea Bomber Group, 35th Wing		Brindisi	40.658	17.947	Z.506	13	8	1939-09-01		itwiki,curami	medium	The last S.55 were with the wing; which group had them is ours
+ita_l_g95	ita_air_4	Italy	unit	maritime reconnaissance	95th Sea Bomber Group, 35th Wing		Brindisi	40.658	17.947	S.55, Z.506	22	13	1939-09-01		itwiki,curami	medium	The last S.55 were with the wing; which group had them is ours
+ita_l_31	ita_air_es	Italy	unit	observation	31st Observation Squadron		Venaria Reale, Turin	45.150	7.610	Ro.37	8	6	1939-09-01		itwiki,curami	medium	
+ita_l_39	ita_air_es	Italy	unit	observation	39th Observation Squadron		Venaria Reale, Turin	45.150	7.610	Ro.37	8	6	1939-09-01		itwiki,curami	medium	
+ita_l_40	ita_air_es	Italy	unit	observation	40th Observation Squadron		Venaria Reale, Turin	45.150	7.610	Ro.37	8	6	1939-09-01		itwiki,curami	medium	
+ita_l_33	ita_air_es	Italy	unit	observation	33rd Observation Squadron		Bresso, Milan	45.541	9.202	Ro.37	8	6	1939-09-01		itwiki,curami	medium	There in 1938, at Mondovì in 1940
+ita_l_118	ita_air_es	Italy	unit	observation	118th Observation Squadron		Cuneo-Levaldigi	44.547	7.623	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_132	ita_air_es	Italy	unit	observation	132nd Observation Squadron		Cuneo-Levaldigi	44.547	7.623	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_114	ita_air_es	Italy	unit	observation	114th Observation Squadron		Torino-Mirafiori	45.011	7.615	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_119	ita_air_es	Italy	unit	observation	119th Observation Squadron		Novi Ligure	44.780	8.786	Ro.37	8	6	1939-09-01		itwiki,curami	low	Albenga and Novi in June 1940
+ita_l_123	ita_air_es	Italy	unit	observation	123rd Observation Squadron		Novi Ligure	44.780	8.786	Ro.37	8	6	1939-09-01		itwiki,curami	low	Albenga and Novi in June 1940
+ita_l_27	ita_air_es	Italy	unit	observation	27th Observation Squadron		Roma-Centocelle	41.878	12.563	Ro.37	8	6	1939-09-01		itwiki,curami	medium	The 27th was there in 1936
+ita_l_121	ita_air_es	Italy	unit	observation	121st Observation Squadron		Roma-Centocelle	41.878	12.563	Ro.37	8	6	1939-09-01		itwiki,curami	medium	The 27th was there in 1936
+ita_l_42	ita_air_es	Italy	unit	observation	42nd Observation Squadron		Bari-Palese	41.138	16.765	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_131	ita_air_es	Italy	unit	observation	131st Observation Squadron		Napoli-Capodichino	40.884	14.291	Ro.37	8	6	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_24	ita_air_es	Italy	unit	observation	24th Observation Squadron		Verona-Boscomantico	45.472	10.927	Ro.37	8	6	1939-09-01		itwiki,curami	high	21st Wing
+ita_l_35	ita_air_es	Italy	unit	observation	35th Observation Squadron		Verona-Boscomantico	45.472	10.927	Ro.37	8	6	1939-09-01		itwiki,curami	high	21st Wing
+ita_l_36	ita_air_es	Italy	unit	observation	36th Observation Squadron		Padova	45.396	11.848	Ro.37	8	6	1939-09-01		itwiki,curami	high	21st Wing
+ita_l_87	ita_air_es	Italy	unit	observation	87th Observation Squadron		Padova	45.396	11.848	Ro.37	8	6	1939-09-01		itwiki,curami	high	21st Wing
+ita_l_25	ita_air_es	Italy	unit	observation	25th Observation Squadron		Jesi	43.513	13.330	Ro.37	8	6	1939-09-01		itwiki,curami	high	21st Wing
+ita_l_34	ita_air_es	Italy	unit	observation	34th Observation Squadron		Parma	44.824	10.296	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_128	ita_air_es	Italy	unit	observation	128th Observation Squadron		Parma	44.824	10.296	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_28	ita_air_es	Italy	unit	observation	28th Observation Squadron		Lucca-Tassignano	43.826	10.578	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_29	ita_air_es	Italy	unit	observation	29th Observation Squadron		Arezzo	43.456	11.847	Ro.37	8	6	1939-09-01		itwiki,curami	low	base of June 1940, for September 1939 not found
+ita_l_115	ita_air_es	Italy	unit	observation	115th Observation Squadron		Bologna-Borgo Panigale	44.531	11.297	Ro.37	8	6	1939-09-01		itwiki,curami	medium	
+ita_l_41	ita_air_es	Italy	unit	observation	41st Observation Squadron		Udine-Campoformido	46.032	13.187	Ro.37	8	6	1939-09-01		itwiki,curami	medium	22nd Wing from 15 September
+ita_l_113	ita_air_es	Italy	unit	observation	113th Observation Squadron		Udine-Campoformido	46.032	13.187	Ro.37	8	6	1939-09-01		itwiki,curami	medium	22nd Wing from 15 September
+ita_l_38	ita_air_es	Italy	unit	observation	38th Observation Squadron		Gorizia	45.906	13.599	Ro.37	8	6	1939-09-01		itwiki,curami	high	22nd Wing from 15 September
+ita_l_116	ita_air_es	Italy	unit	observation	116th Observation Squadron		Gorizia	45.906	13.599	Ro.37	8	6	1939-09-01		itwiki,curami	high	22nd Wing from 15 September
+ita_l_32	ita_air_es	Italy	unit	observation	32nd Observation Squadron		Udine-Campoformido	46.032	13.187	Ro.37	8	6	1939-09-01		itwiki,curami	medium	22nd Wing from 15 September
+ita_l_125	ita_air_es	Italy	unit	observation	125th Observation Squadron		Udine-Campoformido	46.032	13.187	Ro.37	8	6	1939-09-01		itwiki,curami	medium	22nd Wing from 15 September
+ita_l_30	ita_air_sic	Italy	unit	observation	30th Observation Squadron		Palermo-Boccadifalco	38.111	13.313	Ro.37	8	6	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_124	ita_air_sar	Italy	unit	observation	124th Observation Squadron		Cagliari-Elmas	39.251	9.054	Ro.37	8	6	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_120	ita_air_alb	Italy	unit	observation	120th Observation Squadron		Tirana	41.337	19.790	Ro.37	8	6	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_141	ita_air_ma	Italy	unit	maritime reconnaissance	141st Sea Reconnaissance Squadron		La Spezia-Cadimare	44.085	9.835	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_187	ita_air_ma	Italy	unit	maritime reconnaissance	187th Sea Reconnaissance Squadron		La Spezia-Cadimare	44.085	9.835	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_142	ita_air_ma	Italy	unit	maritime reconnaissance	142nd Sea Reconnaissance Squadron		Taranto	40.460	17.230	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_145	ita_air_ma	Italy	unit	maritime reconnaissance	145th Sea Reconnaissance Squadron		Brindisi	40.658	17.947	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_171	ita_air_ma	Italy	unit	maritime reconnaissance	171st Sea Reconnaissance Squadron		Brindisi	40.658	17.947	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_182	ita_air_ma	Italy	unit	maritime reconnaissance	182nd Sea Reconnaissance Squadron		Nisida, Naples	40.800	14.170	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_148	ita_air_ma	Italy	unit	maritime reconnaissance	148th Sea Reconnaissance Squadron		Vigna di Valle	42.086	12.218	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_143	ita_air_ma	Italy	unit	maritime reconnaissance	143rd Sea Reconnaissance Squadron		Cagliari-Elmas	39.251	9.054	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_183	ita_air_ma	Italy	unit	maritime reconnaissance	183rd Sea Reconnaissance Squadron		Cagliari-Elmas	39.251	9.054	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_188	ita_air_ma	Italy	unit	maritime reconnaissance	188th Sea Reconnaissance Squadron		Cagliari-Elmas	39.251	9.054	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_184	ita_air_ma	Italy	unit	maritime reconnaissance	184th Sea Reconnaissance Squadron		Augusta	37.240	15.210	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_186	ita_air_ma	Italy	unit	maritime reconnaissance	186th Sea Reconnaissance Squadron		Augusta	37.240	15.210	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_189	ita_air_ma	Italy	unit	maritime reconnaissance	189th Sea Reconnaissance Squadron		Siracusa	37.060	15.270	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_144	ita_air_ma	Italy	unit	maritime reconnaissance	144th Sea Reconnaissance Squadron		Stagnone, Marsala	37.850	12.470	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_147	ita_air_ma	Italy	unit	maritime reconnaissance	147th Sea Reconnaissance Squadron		Leros	37.130	26.850	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_185	ita_air_ma	Italy	unit	maritime reconnaissance	185th Sea Reconnaissance Squadron		Leros	37.130	26.850	Z.501	8	5	1939-09-01		itwiki,curami	medium	base of June 1940, for September 1939 not found
+ita_l_ro43t	ita_air_ma	Italy	unit	naval	Ship aircraft of the 1st Squadron		Taranto	40.440	17.200	Ro.43	30	18	1939-09-01		itwiki,curami	low	59 to 70 with the ships and their stations in the summer of 1939; the halves are ours
+ita_l_ro43s	ita_air_ma	Italy	unit	naval	Ship aircraft of the 2nd Squadron		La Spezia	44.100	9.830	Ro.43	30	18	1939-09-01		itwiki,curami	low	as at Taranto
+esp_air		Spain	command	command	Air Ministry	Juan Yagüe	Madrid	40.450	-3.690				1939-09-01	esp_hq	bellu,eswiki	high	Set up on 8 August 1939, the Air Force by name on 7 October
+esp_air_ce	esp_air	Spain	command	command	Central Air Region		Madrid	40.420	-3.700				1939-09-01		eswiki	medium	
+esp_air_es	esp_air	Spain	command	command	Air Region of the Straits		Seville	37.380	-5.980				1939-09-01		eswiki	medium	
+esp_air_le	esp_air	Spain	command	command	Air Region of the Levant		Valencia	39.470	-0.380				1939-09-01		eswiki	medium	
+esp_air_pi	esp_air	Spain	command	command	Air Region of the Pyrenees		Zaragoza	41.650	-0.880				1939-09-01		eswiki	medium	
+esp_air_at	esp_air	Spain	command	command	Cantabrian Air Region		Valladolid	41.650	-4.720				1939-09-01		eswiki	medium	
+esp_air_ba	esp_air	Spain	command	command	Air Forces of the Balearics		Palma	39.570	2.650				1939-09-01		eswiki	medium	
+esp_air_ma	esp_air	Spain	command	command	Air Forces of Morocco		Tetuán	35.580	-5.360				1939-09-01		eswiki	medium	
+esp_l_21	esp_air_ce	Spain	unit	fighter	21st Fighter Group		Getafe, Madrid	40.294	-3.724	CR.32	45	28	1939-09-01		bellu,eswiki	medium	193 CR.32 in January 1940, 119 of them fit; shared out among the groups by us; all are worn out by the war
+esp_l_22	esp_air_ce	Spain	unit	fighter	22nd Fighter Group		Getafe, Madrid	40.294	-3.724	CR.32	45	28	1939-09-01		bellu,eswiki	medium	193 CR.32 in January 1940, 119 of them fit; shared out among the groups by us; all are worn out by the war
+esp_l_23	esp_air_es	Spain	unit	fighter	23rd Fighter Group		Tablada, Seville	37.355	-6.007	CR.32	40	25	1939-09-01		bellu,eswiki	medium	193 CR.32 in January 1940, 119 of them fit; shared out among the groups by us; all are worn out by the war. Two squadrons
+esp_l_26	esp_air_at	Spain	unit	fighter	26th Fighter Group		León	42.589	-5.656	CR.32	63	38	1939-09-01		bellu,eswiki	medium	193 CR.32 in January 1940, 119 of them fit; shared out among the groups by us; all are worn out by the war. Four squadrons
+esp_l_24	esp_air_le	Spain	unit	fighter	24th Fighter Group		Manises, Valencia	39.489	-0.482	I-15bis	20	12	1939-09-01		bellu,eswiki	medium	Taken from the Republic. Number of 31 December 1939
+esp_l_25	esp_air_pi	Spain	unit	fighter	25th Fighter Group		Logroño-Agoncillo	42.461	-2.322	Bf 109	41	29	1939-09-01		bellu,eswiki	high	Type total of September 1939, 14 of A and B, 27 of E; four squadrons
+esp_l_27	esp_air_ma	Spain	unit	fighter	27th Fighter Group		Tauima, Melilla	35.160	-2.930	He 112, G.50	26	18	1939-09-01		bellu,eswiki	high	Type total of September 1939: 15 He 112 and 11 G.50
+esp_l_28	esp_air_ba	Spain	unit	fighter	28th Fighter Group		Son San Juan, Mallorca	39.552	2.739	I-16	21	5	1939-09-01		bellu,eswiki	medium	Type total of September 1939, taken from the Republic. The group was not yet formed; ready ones by the count of December, two of eleven
+esp_l_31	esp_air_ce	Spain	unit	ground attack	31st Attack Group		Getafe, Madrid	40.294	-3.724	He 51	22	10	1939-09-01		bellu,eswiki	medium	44 on 31 December 1939, 20 fit; shared out among the groups by us; all are worn out by the war
+esp_l_32	esp_air_ce	Spain	unit	ground attack	32nd Attack Group		Getafe, Madrid	40.294	-3.724	He 51	22	10	1939-09-01		bellu,eswiki	medium	44 on 31 December 1939, 20 fit; shared out among the groups by us; all are worn out by the war
+esp_l_33	esp_air_le	Spain	unit	ground attack	33rd Attack Group		Rabasa, Alicante	38.370	-0.500	I-15	14	7	1939-09-01		bellu,eswiki	low	14 fit on 31 December 1939 in two groups, the whole number is not known; taken from the Republic
+esp_l_34	esp_air_le	Spain	unit	ground attack	34th Attack Group		Rabasa, Alicante	38.370	-0.500	I-15	14	7	1939-09-01		bellu,eswiki	low	as the 33rd
+esp_l_11	esp_air_ce	Spain	unit	bomber	11th Bomber Group		Barajas, Madrid	40.472	-3.561	BR.20	10	8	1939-09-01		bellu,eswiki	high	Type total of September 1939
+esp_l_12	esp_air_es	Spain	unit	bomber	12th Bomber Group		Tablada, Seville	37.355	-6.007	SM.79	21	15	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 84; shared out among the groups by us; all are worn out by the war
+esp_l_13	esp_air_es	Spain	unit	bomber	13th Bomber Group		Tablada, Seville	37.355	-6.007	SM.79	21	15	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 84; shared out among the groups by us; all are worn out by the war
+esp_l_14	esp_air_es	Spain	unit	bomber	14th Bomber Group		Armilla, Granada	37.133	-3.636	SM.79	21	15	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 84; shared out among the groups by us; all are worn out by the war
+esp_l_15	esp_air_es	Spain	unit	bomber	15th Bomber Group		Armilla, Granada	37.133	-3.636	SM.79	21	15	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 84; shared out among the groups by us; all are worn out by the war
+esp_l_16	esp_air_le	Spain	unit	bomber	16th Bomber Group		Los Llanos, Albacete	38.949	-1.864	SB	9	3	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 18, taken from the Republic; shared out among the groups by us; all are worn out by the war
+esp_l_17	esp_air_le	Spain	unit	bomber	17th Bomber Group		Los Llanos, Albacete	38.949	-1.864	SB	9	3	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 18, taken from the Republic; shared out among the groups by us; all are worn out by the war
+esp_l_18	esp_air_pi	Spain	unit	bomber	18th Bomber Group		Zaragoza	41.666	-1.042	He 111	15	11	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 58, 22 of the B and 36 of the E; shared out among the groups by us; all are worn out by the war
+esp_l_19	esp_air_pi	Spain	unit	bomber	19th Bomber Group		Zaragoza	41.666	-1.042	He 111	15	11	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 58, 22 of the B and 36 of the E; shared out among the groups by us; all are worn out by the war
+esp_l_110	esp_air_pi	Spain	unit	bomber	110th Bomber Group		Logroño-Agoncillo	42.461	-2.322	He 111	14	11	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 58, 22 of the B and 36 of the E; shared out among the groups by us; all are worn out by the war
+esp_l_111	esp_air_pi	Spain	unit	bomber	111th Bomber Group		Logroño-Agoncillo	42.461	-2.322	He 111	14	11	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 58, 22 of the B and 36 of the E; shared out among the groups by us; all are worn out by the war
+esp_l_112	esp_air_at	Spain	unit	bomber	112th Bomber Group		León	42.589	-5.656	SM.81	21	10	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 42, many of them in schools; shared out among the groups by us; all are worn out by the war
+esp_l_113	esp_air_at	Spain	unit	bomber	113th Bomber Group		León	42.589	-5.656	SM.81	21	10	1939-09-01		bellu,eswiki	medium	Type total of September 1939: 42, many of them in schools; shared out among the groups by us; all are worn out by the war
+esp_l_114	esp_air_at	Spain	unit	transport	114th Bomber Group		Matacán, Salamanca	40.952	-5.502	Ju 52	25	15	1939-09-01		bellu,eswiki	high	Type total of September 1939. Bombers in name, used to carry
+esp_l_61	esp_air_es	Spain	unit	dive bomber	61st Squadron		Tablada, Seville	37.355	-6.007	Hs 123	14	10	1939-09-01		bellu,eswiki	high	Type total of September 1939
+esp_l_41	esp_air_pi	Spain	unit	observation	41st Reconnaissance Group		Vitoria	42.870	-2.690	He 45	18	18	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939
+esp_l_42	esp_air_at	Spain	unit	reconnaissance	42nd Reconnaissance Group		Villafría, Burgos	42.358	-3.620	Ca.310	13	4	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939
+esp_l_43	esp_air_ma	Spain	unit	observation	43rd Reconnaissance Group		Tetuán	35.594	-5.330	R-Z	34	16	1939-09-01		bellu,eswiki	medium	Taken from the Republic. Number of 31 December 1939
+esp_l_44	esp_air_ce	Spain	unit	reconnaissance	Do 17 Squadron		Alcalá de Henares	40.480	-3.360	Do 17	8	6	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939
+esp_l_45	esp_air_ma	Spain	unit	observation	Hs 126 Flight		Tetuán	35.594	-5.330	Hs 126	5	5	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939; three in September by another account
+esp_l_51	esp_air_ma	Spain	unit	maritime reconnaissance	51st Seaplane Squadron		Ceuta	35.890	-5.310	Do J Wal	10	7	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939
+esp_l_52	esp_air_ba	Spain	unit	maritime reconnaissance	52nd Seaplane Squadron		Pollensa, Mallorca	39.905	3.090	He 59, He 60	5	1	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939
+esp_l_53	esp_air_ba	Spain	unit	maritime reconnaissance	53rd Seaplane Squadron		Pollensa, Mallorca	39.905	3.090	Z.501, Z.506	5	2	1939-09-01		bellu,eswiki	medium	Number of 31 December 1939

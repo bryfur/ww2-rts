@@ -34,7 +34,7 @@ public:
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
             s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
-            s->field.show(*s->before, *s->now);
+            s->field.picture(g.patient ? 1e9 : 4), s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();
             for (size_t i = 0; i < s->field.tracks.size(); ++i) {
@@ -96,7 +96,7 @@ public:
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
     void draw(View& v, Game&) override { figures_.draw(v), fire_.draw(v); }
-    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); if (units::Figures::trial('o')) figures_.outline(v, stages_); }
+    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); figures_.outline(v, g, stages_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
     // A stage, and what belongs to its ground.
@@ -111,8 +111,7 @@ private:
     void gather(View& v, Game& g) {
         std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
         stages_.clear();
-        if (g.minutes() < last_ - 1) relics_.clear();           // another war, or an earlier day of this one
-        last_ = g.minutes();
+        if (wars_ != g.wars) had.clear(), relics_.clear(), casts_.clear(), v.terrain.trodden.clear(), looked_ = -1, wars_ = g.wars;       // another war: nobody who lay there, and no track, belongs to this one
         bool anew = false;
         // Others on this ground than before, by number or by name: it begins anew.
         auto same = [](const units::Stage& s, const Stand& t) { return s.key == t.key && s.ox == t.scene.x && s.oy == t.scene.y && s.now->companies.size() == t.now->companies.size() && static_cast<const Ground&>(s).ids == t.ids; };
@@ -196,7 +195,7 @@ private:
     }
     units::Eyes eyes_;
     units::Relics relics_;
-    double last_ = 0;                                           // minutes, when it was looked at last
+    int wars_ = 0;                                              // Game::wars, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
     std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears, whose army it is, and the age of looks.tsv

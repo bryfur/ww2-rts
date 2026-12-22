@@ -1,4 +1,5 @@
 #include "chancellery.hpp"
+#include "nation/speech.hpp"
 #include "calendar.hpp"
 #include <algorithm>
 #include <cmath>
@@ -83,8 +84,12 @@ const states::Data::Text* text(const states::Data& d, int me, const std::string&
     for (auto& t : d.papers) if (t.id == id) { if (t.power == me) return &t; if (id.starts_with("order.")) any = any ? any : &t; }
     return any;
 }
-// Who asks him.
-std::string office(const states::Data& d, int me) { return d.powers[size_t(me)].id == "DE" ? "the Chancellery" : "the government"; }
+// Who asks him, as his country calls it that day (data/countries/<ID>/words.tsv).
+std::string office(const states::Data& d, int me, int day) {
+    if (d.powers[size_t(me)].id == "DE") return "the Chancellery";
+    const std::string& s = nation::Speech::of(d.countries, d.powers[size_t(me)].id)(day, "government");
+    return s.empty() ? "the government" : s;
+}
 }  // namespace
 
 // The middle of the land it is about, on land of it; else the capital of whoever it is asked of.
@@ -117,7 +122,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     Memo m;
     m.id = "act:" + r.id + ":" + std::to_string(a.due), m.due = a.due * 24;
     m.title = t ? t->title : claims ? upper(k.d.questions[size_t(r.about[0])].title) : r.text;
-    m.text = t ? t->text : upper(office(k.d, k.me)) + " wants this: " + r.text + ".";
+    m.text = t ? t->text : upper(office(k.d, k.me, k.v.day)) + " wants this: " + r.text + ".";
     std::vector<int> who;
     std::string yes = "On " + calendar::words(a.due) + ".", no = claims ? "The claim rests. It is raised again after four to nine months." : "It is asked for again after four to nine months.";
     if (claims) {
@@ -136,7 +141,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
         int n = 0;
         for (int o : k.s.offers(a.row)) { m.answers.push_back({k.d.offers[size_t(o)].text, "On " + calendar::words(a.due) + "."}); if (o == first) m.standing = n; ++n; }
         m.answers.push_back({"Not yet", "It comes back in three months, if there is still something to choose."});
-        if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
+        if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
         return m;
     }
     if (Campaign::playerDecides) m.answers = {{t && !t->yes.empty() ? t->yes : "Let it go ahead", yes}, {t && !t->later.empty() ? t->later : "Not yet", "It comes back in three months. " + waits()}, {t && !t->no.empty() ? t->no : "No", no}};
@@ -169,11 +174,11 @@ std::vector<Memo> memos(const Campaign& c) {
             m.text = victim.empty() ? upper(him) + " stays where it has marched, in spite of the day that was named." : upper(him) + " has attacked " + victim + (crisis.moved < k.v.day ? " on " + calendar::words(crisis.moved) : " today") + ".";
             m.text += (word ? " We have promised " + victim + " to stand by it." : " We have promised nobody anything here.") + std::string(t ? " " + t->text : "");
             m.text += "\n" + k.missions(a.question, true, who) + "\n" + k.army(who);
-            m.text += "\n" + upper(office(k.d, k.me)) + " will declare war on " + calendar::words(a.due) + " if nothing else is ordered.";
+            m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " will declare war on " + calendar::words(a.due) + " if nothing else is ordered.";
             m.answers = {{word ? "Stand by our word" : "Declare war", "We are at war with " + him + " from " + calendar::words(a.due) + "."}};
             if (!k.s.waited(a.question)) m.answers.push_back({"Wait three days", word ? upper(victim) + " fights without us until then, and for half a year our word counts for less everywhere." : "They may still go back. " + (victim.empty() ? std::string("The others see that we hesitate.") : upper(victim) + " fights without us until then.")});
             m.answers.push_back({"Stay out", word ? "No war for us. Our word is broken: for half a year nobody will rely on another, and " + victim + " never again." : "No war for us."});
-            if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me)) + " has decided: " + m.answers[0].word + ".", m.answers.clear();
+            if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " has decided: " + m.answers[0].word + ".", m.answers.clear();
             out.push_back(std::move(m));
             continue;
         }
@@ -198,7 +203,7 @@ std::vector<Memo> memos(const Campaign& c) {
                 m.answers = {{t && !t->yes.empty() ? t->yes : "Call them up", (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work, most of them within two weeks. " : std::string()) + upper(him) + " will see it, and so will " + (victim.empty() ? "the others" : victim) + "."},
                              {t && !t->no.empty() ? t->no : "Do not", std::string(all ? "Whoever is under arms stays there; nobody else is called." : "We man the border and call nobody.") + " Everybody will see that we go no further" + (word ? ", " + victim + " first." : ".")}};
             }
-            m.text += "\n" + upper(office(k.d, k.me)) + (host ? " will send the invitation" : all ? " will mobilise" : " will call them up") + " on " + calendar::words(a.due) + " if nothing else is ordered.";
+            m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + (host ? " will send the invitation" : all ? " will mobilise" : " will call them up") + " on " + calendar::words(a.due) + " if nothing else is ordered.";
             if (!Campaign::playerDecides) m.answers.clear();
             out.push_back(std::move(m));
             continue;
@@ -214,7 +219,7 @@ std::vector<Memo> memos(const Campaign& c) {
             m.id = "order:" + q.id + ":sue:" + std::to_string(a.due), m.due = a.due * 24, m.standing = 0;
             m.title = t ? t->title : "Ask " + him + " for terms?";
             m.text = "Of every hundred men who were called up " + std::to_string(side.lost / 10) + " are dead, taken or gone" + (side.capital ? "" : ", and the capital is lost") + ". " + std::to_string(side.land / 10) + " parts in a hundred of the country are in the enemy's hands." + (word ? " We have given our word not to make peace alone." : "") + (t ? " " + t->text : "");
-            m.text += "\n" + upper(office(k.d, k.me)) + " will ask on " + calendar::words(a.due) + " if nothing else is ordered.";
+            m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " will ask on " + calendar::words(a.due) + " if nothing else is ordered.";
             m.answers = {{"Ask for terms", ending == states::Data::Ending::Title ? "Peace, and " + him + " gets what it asked for: " + low(q.title) + "." : ending == states::Data::Ending::Truce ? "The shooting stops. Each stays where he stands, our army goes home, and the war is over for us." : "Our army lays down its arms and goes into captivity, and the country is occupied. The war is over for us."},
                          {"Fight on", "The army fights with what it has. The question comes back in two weeks."}};
             if (!Campaign::playerDecides) m.answers.clear();
@@ -239,7 +244,7 @@ std::vector<Memo> memos(const Campaign& c) {
                          {"Grant them", ending == states::Data::Ending::Title ? "Peace, for this: " + low(q.title) + ". The rest of the country is left alone."
                                         : ending == states::Data::Ending::Arms ? "Its army lays down its arms and goes into captivity, and we occupy the country. Its government may go on abroad."
                                                                                : "An armistice. Each stays where he stands, and its army goes home."}};
-            if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
+            if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
             out.push_back(std::move(m));
             continue;
         }
@@ -259,7 +264,7 @@ std::vector<Memo> memos(const Campaign& c) {
             m.text = (t ? t->text : upper(with) + " has mobilised and gives us until " + calendar::words(a.due) + " to withdraw our troops.") + "\n" + says + "\n" + k.army(who);
             m.answers = {{"Stay", "If they mean it, it is war within a week."}, {"Go back", "The troops march back. " + rests}};
         }
-        if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
+        if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
         out.push_back(std::move(m));
     }
     return out;

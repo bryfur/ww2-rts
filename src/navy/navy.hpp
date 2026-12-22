@@ -123,7 +123,7 @@ struct Battery {                                                // guns on the s
     std::vector<Point> pits;                                    // where each gun stands, if that is known; from the start, not out of a save
     float facing = -1;                                          // compass degrees; -1: not known
 };
-struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
+struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; int16_t sunk = 0; };       // a line of so many; known: by nation
 
 // ---- An hour of it --------------------------------------------------------------------------------------------
 struct Salvo {                                                  // one round of all guns of a size that bear, or one stick of bombs, or a spread of torpedoes
@@ -205,7 +205,11 @@ struct Route {                                                  // data/oob/sea_
     std::vector<Point> way;
     std::vector<double> along;                                  // metres at each point
     double length = 0;
-    Point lo, hi;                                               // the box round it
+    Point lo, hi;                                               // the box round it, with the room
+    // Ships do not follow each other on a string: at each point, how far they spread to the left and right of the way, in metres, and which way is left.
+    struct Room { double left = 0, right = 0, x = 0, y = 0; };
+    std::vector<Room> room;
+    std::pair<double, double> beside(size_t i, double u) const { const Room& r = room[i]; const double o = u > 0 ? u * r.left : u * r.right; return {way[i].x + r.x * o, way[i].y + r.y * o}; }       // u: -1 right, 1 left
     int ships = 0;                                              // a month, each way
     uint16_t months = 0xfff;                                    // bit 0: January; ice lets ships through
     std::vector<uint8_t> flags;                                 // under which they sail
@@ -217,6 +221,7 @@ struct Route {                                                  // data/oob/sea_
     int16_t convoys = -1, gap = 48, columns = 2;
     bool home = false;                                          // at the end of the way, not its beginning
     double escorted = 0;                                        // metres from there
+    double leaves = 0;                                          // outward bound, from home, they part after so many metres and go on alone; 0: they do not
     int many() const { return std::clamp(ships * gap / 730, 8, 40); }      // ships in a convoy
 };
 constexpr double kColumns = 900, kAstern = 350;                 // metres between columns, and between ships in one
@@ -238,7 +243,7 @@ struct Plan {                                                   // data/navy/pla
     std::string port;
 };
 
-enum class Conduct : uint8_t { Unseen, ShipMines, AirMines, AirTrade, Magnetic, kConduct };        // data/navy/conduct.tsv: ways to make war on trade, each from a day of the war on
+enum class Conduct : uint8_t { Unseen, ShipMines, AirMines, AirTrade, Magnetic, Unwarned, kConduct };        // data/navy/conduct.tsv: ways to make war on trade, each from a day of the war on
 struct Flight {                                                 // aircraft that belong to a navy and lay mines: data/oob/air_units*.tsv
     std::string name;
     uint8_t nation = 0;
@@ -306,6 +311,9 @@ public:
     std::vector<Point> ahead(int squadron) const;               // the way it still has to go
     // Merchant ships within so many metres of a place, at a second of the hour laid out.
     void merchants(Point at, double reach, double second, std::vector<Merchant>& out) const;
+    // What comes through on a route of data/oob/sea_routes.tsv, thousandths of peace: ships that sail, less those sunk. Not less for ice, which whoever asks
+    // knows by the month. -1: there is no such route.
+    int flow(const std::string& route) const;
     // The player's orders. It arrives after some hours: by radio at sea at once, in port when steam is up.
     struct Reply { bool ok = false; std::string no; int arrives = 0, hours = 0; std::vector<Point> way; };
     Reply consider(int squadron, const Task& t, const Shore& s) const;
@@ -371,11 +379,13 @@ private:
     void bombard(const Shore& s);
     void minefields(const Shore& s);
     void raids(const Shore& s);
+    void submarines(const Shore& s);                            // against merchant ships
     void prowl(const Shore& s);                                 // aircraft against merchant ships, and with mines by night
+    Point hunting(const Shore& s, uint8_t nation, Point from) const;        // the nearest place on a way of the enemy's trade, within 250 km; {0, 0}: none
     Point fairway(int port, int who) const;     // a place on the ways that lead to a harbour, where mines pay; {0, 0} if there is none
     // trade.cpp
     void trade(const Shore& s);                                 // what sails today, and who is sunk in this hour
-    void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who);
+    void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who, int squadron = -1);
     bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
     Merchant merchant(int route, int64_t number, bool back, double hours) const;
 public:

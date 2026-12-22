@@ -31,7 +31,7 @@ static void onward(sim::Battle& b) { if (b.beat || b.tick / 60 % 2) b.pulse(); e
 int main() {
     const char *d = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
     std::string data = d ? d : std::string(home ? home : ".") + "/ww2-data", error;
-    if (!std::filesystem::exists(data + "/europe.map") && std::filesystem::exists(data + "/out/europe.map")) data += "/out";
+    if (!std::filesystem::exists(data + "/europe.map")) { printf("FAIL  no map in %s: WW2_DATA names the set of tools/dev/map\n", data.c_str()); return 1; }       // never another set by itself
     map::World world;
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) { printf("%s\n", error.c_str()); return 1; }
     sim::Battle b;
@@ -205,7 +205,9 @@ int main() {
             for (auto& q : b.bursts) fell += q.shooter >= 0 && q.when >= before.seconds();
             for (auto& r : one.volleys.back().shots) if (r.s.mark) {
                 ++seen;
-                if (physics::cellOf(one.ox + double(r.s.tx), false) != r.s.mark.cx || physics::cellOf(one.oy + double(r.s.ty), true) != r.s.mark.cy) fail("a shell goes elsewhere than the battle says, minute " + std::to_string(b.tick));
+                // To a centimetre: a place a tenth of a millimetre before the edge of its cell is the edge itself once it is a float.
+                auto in = [](double v, bool north, int32_t cell) { return physics::cellOf(v - 0.01, north) == cell || physics::cellOf(v + 0.01, north) == cell; };
+                if (!in(one.ox + double(r.s.tx), false, r.s.mark.cx) || !in(one.oy + double(r.s.ty), true, r.s.mark.cy)) fail("a shell goes elsewhere than the battle says, minute " + std::to_string(b.tick));
             }
             if (fell != seen) fail("shells fired and shells that fall are not the same number, minute " + std::to_string(b.tick));
             shells += seen;

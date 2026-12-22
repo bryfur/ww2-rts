@@ -1,0 +1,64 @@
+# From one war to another and back: what was drawn and known of the last one is gone, and what a war had is there again. ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+key 4
+key space
+until 47:00 later
+look 18.6:50.9 1300000
+wait 1
+shot wars1
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+clear
+# The land as it was in 1936, and nobody in Poland.
+click @menu:Begin_anew
+wait 0.3
+click @menu:Before_the_war
+click @choose:begin
+expect new war
+wait 3
+meet @read:away
+click @read:away
+meet @tonight:away
+click @tonight:away
+look 18.6:50.9 1300000
+wait 1
+shot wars2
+clear
+key 4
+key space
+until 20:00 later
+key Escape
+wait 0.3
+click @menu:Open
+wait 0.3
+# The newest is the one that was left; it is the war of 1939.
+click @save:1
+expect loaded, 3[01][0-9][0-9]
+wait 1
+look 18.6:50.9 1300000
+wait 1
+shot wars3
+clear
+# The same start anew: Poland is whole, and Mokra lies ready.
+key Escape
+wait 0.3
+click @menu:Begin_anew
+wait 0.3
+click @menu:New_war
+click @choose:begin
+expect new war
+wait 3
+look 18.6:50.9 1300000
+wait 1
+shot wars4
+click @decide:yes
+key 4
+key space
+until 06:30
+expect battle Mokra joined

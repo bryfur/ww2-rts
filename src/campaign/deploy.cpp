@@ -198,6 +198,13 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             m.length = lengthOf(sim::types[m.type], sim::types[m.type].men), m.pace = sim::types[m.type].march;
             g.companies.push_back(int(r.companies.size())), r.companies.push_back(std::move(m));
         }
+        if (y.arm == TroopType::Tank) {                         // what it has left, shared out evenly
+            int full = 0, before = 0, given = 0;
+            auto all = [](const Company& m) { int n = 0; for (auto& v : sim::types[m.type].vehicles) if (v.vehicle >= 0) n += v.count; return n; };
+            for (int k : g.companies) full += all(r.companies[size_t(k)]);
+            const double part = std::clamp(double(tr.tanks) / std::max(1, full), 0.0, 1.0);
+            for (int k : g.companies) before += all(r.companies[size_t(k)]), r.companies[size_t(k)].tanks = int(std::lround(before * part)) - given, given += r.companies[size_t(k)].tanks;
+        }
         r.groups.push_back(std::move(g));
     }
     // Where history had them on the first morning.
@@ -223,8 +230,8 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         }
     }
     // Its barracks: each battalion the next of its kind, whoever has none of his own with the guns or, failing that, with the first. In peace there are no columns and staffs to be seen.
-    if (auto it = l.quarters.find(u.id); it != l.quarters.end() && !it->second.empty()) {
-        r.quarters = it->second;
+    r.quarters = battlefield::quartersOf(l, c, unit);
+    if (!r.quarters.empty()) {
         auto of = [&](const char* job) { std::vector<int> v; for (size_t i = 0; i < r.quarters.size(); ++i) if (r.quarters[i].job == job) v.push_back(int(i)); return v; };
         std::map<int, int> count;
         for (auto& g : r.groups) {
@@ -235,8 +242,15 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             r.lodges.push_back(g.job == Group::Services || g.troop >= 0 ? -1 : mine[size_t(count[g.job]++) % mine.size()]);
         }
     }
-    if (auto it = l.concrete.find(u.nation); it != l.concrete.end()) r.concrete = it->second;
-    if (auto it = l.rings.find(u.nation); it != l.rings.end()) r.rings = it->second;
+    // Of its country's works those that stand by now.
+    auto standing = [day = c.hour / 24](const auto& all) {
+        if (std::all_of(all->begin(), all->end(), [&](auto& w) { return w.when.by(day); })) return std::decay_t<decltype(all)>(all);
+        auto some = std::make_shared<std::decay_t<decltype(*all)>>();
+        for (auto& w : *all) if (w.when.by(day)) some->push_back(w);
+        return std::decay_t<decltype(all)>(std::move(some));
+    };
+    if (auto it = l.concrete.find(u.nation); it != l.concrete.end()) r.concrete = standing(it->second);
+    if (auto it = l.rings.find(u.nation); it != l.rings.end()) r.rings = standing(it->second);
     // A garrison lies along its line, a battalion beside the other, with the guns in the great works and behind.
     if (auto it = l.works.find(u.id); it != l.works.end() && it->second.line.size() >= 4 && r.stations.empty()) {
         const auto& w = it->second;
@@ -758,6 +772,13 @@ void behindWalls(sim::Company& m, const Roll& r, bool fortress, const Group& o, 
     if (stands) sim::shelter(m, stands, posts), m.wire = 1000;     // laid in peace
 }
 
+void running(const Company& e, int16_t (&n)[sim::kKinds]) {
+    if (e.tanks < 0) return;
+    int full = 0, before = 0, given = 0;
+    for (int16_t v : n) full += v;
+    for (int16_t& v : n) before += v, v = int16_t(full ? int64_t(before) * std::min(e.tanks, full) / full - given : 0), given += v;
+}
+
 // ---- Into a battle --------------------------------------------------------------------------------------------
 Division muster(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute, std::vector<std::string>& notes) {
     Unit now = c.units[size_t(unit)];                           // about to fight: from where they are
@@ -847,6 +868,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             if (was != left.end()) m.men = m.start = int16_t(std::clamp(was->second, 8, std::max(8, ct.men)));
             for (auto& w_ : m.arms) if (w_ > 0) w_ = int16_t(std::max(1L, std::lround(float(w_) * (e.troop >= 0 ? (ct.branch == sim::Branch::Artillery ? 1.0f : e.strength) : have) * (ct.branch == sim::Branch::Artillery ? e.guns : 1.0f))));
             if (tanks(ct) && e.troop < 0) for (auto& v : m.running) v = int16_t(std::lround(float(v) * armour));
+            running(e, m.running);
             m.cohesion = int16_t(std::clamp<int>(u.cohesion, 250, 1000)), m.fatigue = u.fatigue;
             m.faceX = int32_t(at.face.x * 1000), m.faceY = int32_t(at.face.y * 1000);
             if (dug && !aim.attacks && e.troop < 0) behindWalls(m, r, t.kind == Type::Fortress, o, at.at);

@@ -18,11 +18,7 @@ namespace units {
 
 // Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
 // A man is some 23 pixels tall from 200 m, 13 from 600 and 7 from 2 km, on a screen of 1080 lines.
-// WW2_SIZE=a, b or c, to compare: a as it is; b less, with lighter ground under everything; c in between, with it under men only.
-inline float drawnSize(float d) {
-    static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
-    return way == 'a' ? std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f) : way == 'b' ? std::clamp(std::pow(std::max(d, 1.0f) / 110, 0.42f), 1.0f, 3.2f) : std::clamp(std::pow(std::max(d, 1.0f) / 85, 0.48f), 1.0f, 4.2f);
-}
+inline float drawnSize(float d) { return std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f); }
 constexpr float kFigureReach = 7200;
 // Beyond this much hurry a man at an attack's pace seems to run faster than any man can, and is a counter instead. With the
 // brake on that never happens below 2.4 km, where the pace reaches twenty. [invented]
@@ -63,6 +59,7 @@ struct Body {
     bool grooms = false;                        // stands at a horse's flank
     float z = 0, nx = 0, ny = 0;
     bool placed = false;
+    float dark = -1;                            // how much darker his cloth is drawn from afar, for he stands on stubble; -1: not looked yet
     uint32_t rides = 0;                         // render::Models::Instance::pose, of a vehicle
     int16_t host = -1;                          // moves with this item both at the start and at the end
     int32_t route = -1, steps = 0;              // offsets to the left in Track::routes, when something stands in the way
@@ -136,6 +133,7 @@ struct Track {
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known
+    bool held = false;                          // the bodies are still those of the beat before, at its end
     int land = -1;                              // Land::seen then
     bool anew = true;                           // they were put in their places then, and did not come from where they were left
     int turn = 0;                               // of `kept`
@@ -203,8 +201,9 @@ public:
     bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
     std::string lands[2] = {"Germany", "Poland"};              // whose aircraft come for either side, as the map calls them
     void beat(const sim::Battle& before, const sim::Battle& now);
-    const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
-    std::vector<Body>& bodies(Track& t, uint32_t seed);
+    const std::vector<Body>& bodies(int company, bool now = false) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed, now); }
+    void picture(double most) { spent_ = 0, most_ = most; }     // another one begins; milliseconds for bodies() in it
+    std::vector<Body>& bodies(Track& t, uint32_t seed, bool now = false);        // now: whatever it costs; else a company may have to wait for some pictures, see Track::held
     // Game seconds in one on screen, over how much larger than life things are drawn there: how much too fast the natural
     // speed of a man would look. A rush takes more of the beat then, up to nearly all of it. The way and the beat's
     // end stay what the battle says. When this changes, whoever is under way goes on from where he is.
@@ -281,6 +280,7 @@ private:
     uint32_t serial_ = 0;
     int from_ = 0;                              // when the beat began
     float queue(const sim::Battle& b, int company);
+    double spent_ = 0, most_ = 1e9;             // milliseconds in this picture, for bodies(), and how many it may have
     bool arrives_ = false, anew_ = false;       // attend() is at work; somebody has come to his road since queued()
     int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes

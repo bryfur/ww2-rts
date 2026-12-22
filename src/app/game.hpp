@@ -108,6 +108,9 @@ struct Thing {
     uint8_t nation = 0;                                         // by the map's ids
 };
 
+// A war that is to be opened: the one that begins with `start`, led as `country`, or the one in a file, which says itself which that is.
+struct Opening { std::string start, country; const savefile::File* file = nullptr; };
+
 class Game {
 public:
     // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
@@ -164,6 +167,7 @@ public:
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
+    std::string word;                                           // of another layer to the player, a sentence: the interface shows it once and empties it
     struct Target { std::string name; float x, y; };
     std::vector<Target> targets;
     bool quit = false;                                          // the player wants to leave
@@ -177,8 +181,9 @@ public:
     std::vector<Saved> saved() const;                           // the newest first
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
+    int wars = 0;                                               // goes up with every war that is begun or opened: whoever keeps something of the war from frame to frame looks here, and not at the clock
     std::string start;                                          // which one: an id of data/starts.tsv; empty: the first
-    void newWar();                                              // back to the eve of it
+    bool newWar(std::string* error = nullptr);                  // that of `start` and `country`, on its eve. False: it cannot be begun; the war before goes on, and both name that one again
     void eve(int startHour) { begins = startHour / 24 * 1440, clock((startHour * 60 + 45) * 60); }      // of a war that begins at this hour of the calendar
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
@@ -227,6 +232,7 @@ public:
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;
+    float pointX = -1, pointY = -1;                             // the pointer, pixels of the picture; below 0 while it is elsewhere or on a part of the interface
     // Where the units layer draws each company this frame, map metres; empty when it draws none. Formations and road
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
@@ -244,6 +250,7 @@ public:
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
+    bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
@@ -286,6 +293,8 @@ public:
     bool everything = false;                                    // F7: whatever is there is shown, known or not; for looking at the war, not for playing it
 
 private:
+    bool open(const Opening& o, std::string& error);            // the one way from a war to another: saves.cpp
+    void wipe();                                                // everything here that belonged to the last war
     void present();                                             // puts the battle on the table first among `stands`
     bool table_ = false;                                        // it is there
     std::shared_ptr<sim::Battle> now_, before_;
@@ -304,9 +313,12 @@ public:
     virtual void draw(View&, Game&) {}                          // inside the main pass
     virtual void under(View&, Game&) {}                         // adds to view.text what lies on the map, below every counter
     virtual void overlay(View&, Game&) {}                       // adds to view.text; drawn last
-    virtual void begin(Game&) {}                                // a new war
+    // Another war is opened in two steps. read() makes whatever this layer needs of it aside; if one layer refuses, all drop() what they have, and nothing has
+    // changed. Else take() puts it in the place of the last war in every layer, between two frames, the campaign's before the interface's; it cannot fail.
+    virtual bool read(Game&, const Opening&, std::string&) { return true; }
+    virtual void drop(Game&) {}
+    virtual void take(Game&, const Opening&) {}
     virtual void save(Game&, savefile::File&) {}                // adds its parts
-    virtual bool load(Game&, const savefile::File&) { return true; }         // false: refused, and nothing is changed
     virtual void shutdown(Gpu&) {}
 };
 

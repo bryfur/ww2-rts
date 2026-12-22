@@ -91,7 +91,7 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
 
 bool read(const std::string& folder, const std::string& start, Data& d, std::string& error) {
     d = {};
-    d.start = start;
+    d.start = start, d.countries = folder + "/../countries";
     Table t;
     auto open = [&](const char* name) { return t.read(folder + "/" + name, error); };
     auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };

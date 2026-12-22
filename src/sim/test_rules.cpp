@@ -820,6 +820,23 @@ static void staffs() {
         check(!early && b.bridges[0].state == Bridge::Prepared, "after a time the charges are laid");
         for (int k = 0; k < 60; ++k) b.step();
         check(b.bridges[0].state == Bridge::Prepared && !b.fire(0, Side::Germany), "it waits for his word, and not for the enemy's");
+        {   // Another bridge as far from where they stand, and before theirs in the list: the charges go to the one he named.
+            Battle two = field(512);
+            river(two, 8000, 6000), two.ground.prepare();
+            Bridge p, q;
+            p.id = 7, p.x = 8000, p.y = 5600, p.length = 11, q.id = 9, q.x = 8000, q.y = 6000, q.length = 11;
+            two.add({p, q}), two.span();
+            two.add("Polish engineer company", "e", 1, 8170, 5800, 500, 0);
+            const size_t named = two.bridges[0].id == 9 ? 0 : 1;
+            const int sent = two.charge(named, Side::Poland);
+            Battle c;
+            c.ground = two.ground;
+            for (int k = 0; k < 30; ++k) two.step();
+            const bool saved = c.load(two.save());
+            for (int k = 0; k < 500; ++k) two.step(), c.step();
+            check(sent == 0 && two.bridges[named].state == Bridge::Prepared && two.bridges[1 - named].state == Bridge::Whole, "of two bridges side by side the one he named gets the charges");
+            check(saved && c.bridges[named].state == Bridge::Prepared, "    also in a battle that was saved while they were on their way");
+        }
         // What it would come to, said beforehand; and a bridge that is to stand, with the enemy before it.
         b.add("Polish rifle company", "far bank", 1, 5000, 6000, 500, 0), b.add("light tank company", "tanks", 0, 7600, 6000, 500, 0);
         for (Company& c : b.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0, c.seen = 1000; }

@@ -323,6 +323,7 @@ struct Company {
     int16_t wire = 0, mines = 0;                                // before it, thousandths of what was laid
     int8_t knownSize = 0;                                       // how many the enemy took it for when he saw it clearly: tenths of a full company; 0: he has not
     int16_t knownWorks = 0;                                     // what the enemy has seen of them
+    uint64_t bridge = 0;                                        // of engineers: the bridge at which the player has sent them to lay charges, by Bridge::id; 0: none
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state >= State::Gone; }           // it takes no more part, lost or not

@@ -25,7 +25,7 @@ vec3 roofs(ivec2 w, vec2 f, float foot, float n1, float n2, float n0, int style)
     float relief = 1.0 - smoothstep(3.0, 9.0, foot);
     c *= 1.0 + 0.10 * relief * sign(in_.x) * slope * float(from < 13.0);
     vec2 yard = vec2(from - 21.0, (fract(in_.y / 16.0) - (fract(r * 3.7) < 0.5 ? 0.36 : 0.64)) * 16.0);
-    c *= 1.0 - 0.34 * ends(abs(yard.x), 8.0, foot) * ends(abs(yard.y), 4.6, foot) * (1.0 - smoothstep(6.0, 20.0, foot)) - 0.12 * smoothstep(6.0, 20.0, foot);      // the wells of the yards lie in shade
+    c *= 1.0 - 0.34 * ends(abs(yard.x), 8.0, foot) * ends(abs(yard.y), 4.6, foot) * (1.0 - smoothstep(3.5, 9.0, foot)) - 0.10 * smoothstep(3.5, 9.0, foot);      // the wells of the yards lie in shade
     float street = max(1.0 - ends(abs(in_.x), 40.0, foot), 1.0 - ends(abs(in_.y), 81.0, foot)) * (1.0 - smoothstep(16.0, 34.0, foot));
     c = mix(c, vec3(0.47, 0.455, 0.43), street * 0.55);
     if (many < 0.07) c = mix(c, vec3(0.37, 0.41, 0.24), 0.7 * (1.0 - street));      // a square with trees

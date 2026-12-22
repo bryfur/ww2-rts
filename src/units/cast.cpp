@@ -466,8 +466,8 @@ static Cast put(const Kit& t, uint32_t seed) {
     }
 
     // The rest of the men: squads of riflemen, a few leaders, and those who stay with the horses and trucks.
-    int arms = 0, light = 0;
-    for (auto& w : t.weapons) { if (has(w.name, "rifles") && !arms) arms = w.count; if (has(w.name, "light machine")) light = w.count; }
+    int arms = 0, light = 0, pierce = 0;
+    for (auto& w : t.weapons) { if (has(w.name, "rifles") && !arms) arms = w.count; if (has(w.name, "light machine")) light = w.count; if (has(w.name, "anti-tank rifle")) pierce = w.count; }
     int kitchens = 1, carts = trucks || cycles || bikes || men < 45 ? 0 : t.men > 120 ? 3 : 2;         // the last ones are kitchens
     if (!t.train.empty() && !trucks) {
         kitchens = carts = 0;
@@ -514,6 +514,8 @@ static Cast put(const Kit& t, uint32_t seed) {
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
         n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
         if (n.leads && !rides && !c.unarmed) n.look = lookOf(t.special + "leader", cloth, t.day);
+        n.pierces = !gunner && !c.unarmed && per > 3 && p == per - 1 && s < pierce;        // one man in as many squads as there are such rifles
+        if (n.pierces && !rides) n.look = lookOf("man with an anti-tank rifle", country, t.day);
         n.at[Line] = {pv + (n.leads ? 5.5f : p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads
         n.at[Rest] = {8 - float(s / 3) * 15 + std::cos(a) * rr + k.r(0.4f), (float(s % 3) - 1) * 17 + std::sin(a) * rr + k.r(0.4f)};

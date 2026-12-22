@@ -397,6 +397,9 @@ bare engineer	United Kingdom	BritishEngineerBare
 armed engineer	United Kingdom	BritishEngineer
 signaller	United Kingdom	BritishSignaller BritishWireless
 medic	United Kingdom	BritishMedic
+man with an anti-tank rifle	Germany	GermanAtRifle
+man with an anti-tank rifle	Poland	PolishAtRifle
+man with an anti-tank rifle	United Kingdom	BritishAtRifle
 winter rifleman	Germany	GermanWinter
 winter rifleman	Poland	PolishWinter
 winter rifleman	Soviet Union	SovietWinter

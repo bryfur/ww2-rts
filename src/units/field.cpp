@@ -1411,9 +1411,12 @@ void Field::place(const sim::Battle& now, int i) {
         else if (it.role == Item::Weapon) { for (int g = 0; g < sim::kGroups; ++g) if (ty.group[g].weapon >= 0 && cast.serves(it, g, sim::weapons[ty.group[g].weapon].name)) who[0][g].push_back(int(k)); }
         else if (it.role == Item::Rifleman) for (int g = 0; g < sim::kGroups; ++g) if (ty.group[g].weapon >= 0) {
             const char* n = sim::weapons[ty.group[g].weapon].name;
-            if (std::strstr(n, "light machine") ? lmg(it.model) : std::strstr(n, "rifles") && !lmg(it.model)) who[0][g].push_back(int(k));
+            if (std::strstr(n, "light machine") ? lmg(it.model) : std::strstr(n, "anti-tank rifle") ? it.pierces : std::strstr(n, "rifles") && !lmg(it.model) && !it.pierces) who[0][g].push_back(int(k));
         }
     }
+    // Who had the anti-tank rifles, if none of them is left or the company has other men than the battle thinks.
+    for (int g = 0; g < sim::kGroups; ++g) if (who[0][g].empty() && ty.group[g].weapon >= 0 && std::strstr(sim::weapons[ty.group[g].weapon].name, "anti-tank rifle"))
+        for (size_t k = 0; k < cast.items.size(); ++k) if (cast.items[k].role == Item::Rifleman && !lmg(cast.items[k].model)) who[0][g].push_back(int(k));
     for (uint32_t q = v.first[size_t(i)]; q < v.first[size_t(i) + 1]; ++q) {
         Round& r = v.shots[q];
         const float f = r.s.at / t.secs;

@@ -25,6 +25,7 @@ struct Item {
     bool inside = false;                                        // out of sight in a column
     bool trench = false;                                        // his place is in the trench, once there is one: works.hpp
     float front = 0;                                            // and that lies so many metres ahead of the company's middle
+    bool pierces = false;                                       // his is an anti-tank rifle
     bool leads = false;                                         // of his group: first up, a few steps ahead
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit

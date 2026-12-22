@@ -3,6 +3,7 @@
 #include "looks.hpp"
 #include "packed.hpp"
 #include "rides.hpp"
+#include "physics/flight.hpp"
 #include "render/models.hpp"
 #include <cstring>
 #include <map>
@@ -137,6 +138,7 @@ void Figures::usePack(app::View& v) {
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
 }
 
+static uint32_t snorm(float v) { return uint32_t(uint16_t(int16_t(std::clamp(v, -1.0f, 1.0f) * 32767))); }
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& own = known(m);
     const Known& k = m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : kindOf(m, p.look);
@@ -191,6 +193,23 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
+    if (const int ring = p.thrown && p.flung > 0 ? pack.part(id, "turret") : -1; ring >= 0) {
+        // The turret by itself: the same model, and nothing of it but the turret.
+        const auto& q = pack.parts[what.part + uint32_t(ring)];
+        const physics::Toss o = physics::tossOf(hash, p.flung, q.pivot[2]);
+        render::Models::Instance u = i;
+        u.lost = ~pack.under(id, ring), i.lost = pack.under(id, ring);
+        u.yaw += o.yaw, u.up = snorm(o.leanX) | snorm(o.leanY) << 16;
+        // The ring is where it is thrown to; the model's own middle hangs from there.
+        const float nz = std::sqrt(std::max(0.05f, 1 - o.leanX * o.leanX - o.leanY * o.leanY)), c = std::cos(u.yaw), s = std::sin(u.yaw);
+        float lx = -nz * s, ly = nz * c, lz = o.leanX * s - o.leanY * c;      // to the left: up x ahead
+        const float l = 1 / std::sqrt(lx * lx + ly * ly + lz * lz);
+        lx *= l, ly *= l, lz *= l;
+        const float ax = ly * nz - lz * o.leanY, ay = lz * o.leanX - lx * nz, az = lx * o.leanY - ly * o.leanX;
+        const float cw = std::cos(f.yaw), sw = std::sin(f.yaw), x0 = q.pivot[0] * cw - q.pivot[1] * sw, y0 = q.pivot[0] * sw + q.pivot[1] * cw;
+        u.at = {f.x + (x0 + o.x - ax * q.pivot[0] - lx * q.pivot[1] - o.leanX * q.pivot[2]) * f.scale, f.y + (y0 + o.y - ay * q.pivot[0] - ly * q.pivot[1] - o.leanY * q.pivot[2]) * f.scale, f.z + (o.up - az * q.pivot[0] - lz * q.pivot[1] - nz * q.pivot[2]) * f.scale};
+        pack_->add(u, dist);
+    }
     pack_->add(i, dist);
     if (hands >= 0) {
         render::Models::Instance held = i;

@@ -82,6 +82,8 @@ private:
         }
         for (const Stand& s : g.stands) if (s.fought && s.now) for (const sim::Smoke& o : s.now->smokes)
             if (o.fixed) harm_.burn({now, double(o.until) * 60, s.scene.x + o.x, s.scene.y + o.y, float(o.radius)});
+        for (const auto& t : g.tracks) harm_.press({t.at, t.x0, t.y0, t.x1, t.y1, t.half, t.tonnes});
+        g.tracks.clear();
         // To look at it: WW2_SHELL=LONGITUDE:LATITUDE:RADIUS:SHELLS:KILOGRAMS lets so many fall there over half a minute.
         static const char* const trial = std::getenv("WW2_SHELL");
         if (trial && !shelled_ && v.camera.dist < 1000) {        // once somebody looks closely

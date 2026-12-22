@@ -62,7 +62,7 @@ Harm::Block Harm::sorted(std::vector<map::Thing>&& things) {
 }
 Harm::Block* Harm::block(uint64_t k) {
     auto it = blocks_.find(k);
-    if (it != blocks_.end()) return &it->second;
+    if (it != blocks_.end()) return it->second.used = turn_, &it->second;
     if (std::find(wanted_.begin(), wanted_.end(), k) == wanted_.end()) wanted_.push_back(k);
     return nullptr;
 }
@@ -184,20 +184,23 @@ void Harm::burn(const Fire& f) {
 
 void Harm::step(double now, const Load& load, bool wait) {
     for (;;) {
-        if (busy_.valid() && (wait || busy_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) blocks_[coming_] = busy_.get();
+        if (busy_.valid() && (wait || busy_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) blocks_[coming_] = busy_.get(), blocks_[coming_].used = turn_;
         // In the order in which they happen, so that it does not matter when the houses came to be known.
-        while (true) {
-            Due due{now, -1, 0};
-            auto look = [&](auto& list, int kind) { for (size_t i = 0; i < list.size(); ++i) if (list[i].at < due.at || (list[i].at == due.at && due.kind < 0)) due = {list[i].at, kind, i}; };
-            look(bursts_, 0), look(presses_, 1);
-            for (size_t i = 0; i < fires_.size(); ++i) if (fires_[i].reach > 0 && fires_[i].at <= due.at) due = {fires_[i].at, 2, i};
-            if (due.kind < 0) break;
-            const bool done = due.kind == 0 ? doBurst(bursts_[due.which]) : due.kind == 1 ? doPress(presses_[due.which]) : doFire(fires_[due.which]);
-            if (!done) break;
-            if (due.kind == 0) bursts_.erase(bursts_.begin() + long(due.which));
-            else if (due.kind == 1) presses_.erase(presses_.begin() + long(due.which));
-            else fires_[due.which].reach = 0;                   // stays in the list, so that nobody lights it again
+        due_.clear();
+        for (size_t i = 0; i < bursts_.size(); ++i) if (bursts_[i].at <= now) due_.push_back({bursts_[i].at, 0, i});
+        for (size_t i = 0; i < presses_.size(); ++i) if (presses_[i].at <= now) due_.push_back({presses_[i].at, 1, i});
+        for (size_t i = 0; i < fires_.size(); ++i) if (fires_[i].reach > 0 && fires_[i].at <= now) due_.push_back({fires_[i].at, 2, i});
+        std::stable_sort(due_.begin(), due_.end(), [](const Due& a, const Due& b) { return a.at < b.at; });
+        for (const Due& d : due_) {
+            if (d.kind == 0 ? !doBurst(bursts_[d.which]) : d.kind == 1 ? !doPress(presses_[d.which]) : !doFire(fires_[d.which])) break;
+            if (d.kind == 0) bursts_[d.which].kilos = -1;
+            else if (d.kind == 1) presses_[d.which].half = -1;
+            else fires_[d.which].reach = 0;                     // stays in the list, so that nobody lights it again
         }
+        std::erase_if(bursts_, [](const Burst& b) { return b.kilos < 0; }), std::erase_if(presses_, [](const Press& p) { return p.half < 0; });
+        // What nobody asked for in a while is read again when it is wanted.
+        ++turn_;
+        if (blocks_.size() > 80) std::erase_if(blocks_, [&](const auto& b) { return b.second.used + 600 < turn_; });
         if (busy_.valid() || wanted_.empty()) break;
         coming_ = wanted_.back(), wanted_.pop_back();
         busy_ = std::async(std::launch::async, [load, k = coming_] { return sorted(load(uint32_t(k), uint32_t(k >> 32))); });

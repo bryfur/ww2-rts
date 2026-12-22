@@ -230,6 +230,9 @@ public:
     // Fires and clouds of dust that belong to houses and trees: src/physics says where, the units layer draws them with the rest of its smoke.
     struct Ember { double x, y; float up, size, strong, age; uint32_t id; enum Kind : uint8_t { House, Dust, Burst } kind; };      // map metres; metres over the ground and across; 0 to 1; seconds on the screen
     std::vector<Ember> embers;
+    // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
+    struct Track { double at, x0, y0, x1, y1; float half, tonnes; };        // seconds since midnight, 1 September; map metres
+    std::vector<Track> tracks;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.

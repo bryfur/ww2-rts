@@ -62,7 +62,7 @@ public:
     const std::deque<Fall>& falls() const { return falls_; }
 
 private:
-    struct Block { std::vector<map::Thing> things; std::vector<uint32_t> first, list; };    // by squares of 32 m
+    struct Block { std::vector<map::Thing> things; std::vector<uint32_t> first, list; uint64_t used = 0; };    // by squares of 32 m
     Block* block(uint64_t key);
     static Block sorted(std::vector<map::Thing>&& things);
     Broken& hold(double x, double y, const map::Thing& t);
@@ -72,6 +72,8 @@ private:
     bool doPress(const Press& p);
     bool doFire(const Fire& f);
     struct Due { double at; int kind; size_t which; };
+    std::vector<Due> due_;
+    uint64_t turn_ = 1;
     std::vector<Burst> bursts_;
     std::vector<Press> presses_;
     std::vector<Fire> fires_;

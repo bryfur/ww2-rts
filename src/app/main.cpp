@@ -589,7 +589,33 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--share PERCENT] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--hashes] [--companies] [--no-battle] [--no-hud] [--bare] [--owners DATE] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 "
+                "[--data DIR] "
+                "[--size WxH] "
+                "[--samples 1|2|4] "
+                "[--share PERCENT] "
+                "[--windowed] "
+                "[--bench] "
+                "[--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... "
+                "[--look LON:LAT:DISTANCE[:YAW[:TILT]]] "
+                "[--tell SECONDS] "
+                "[--seconds N] "
+                "[--advance MINUTES] "
+                "[--hashes] "
+                "[--companies] "
+                "[--no-battle] "
+                "[--no-hud] "
+                "[--bare] "
+                "[--owners DATE] "
+                "[--hour N | --fair] "
+                "[--still "
+                "[--after FRAMES]] "
+                "[--validate] "
+                "[--trace] "
+                "[--staff] "
+                "[--front] "
+                "[--play SCRIPT] "
+                "[--targets FILE]\n");
             return 2;
         }
     }

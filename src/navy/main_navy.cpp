@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <map>
 #include <thread>
+#include <tuple>
 using namespace navy;
 
 constexpr int kFirst = calendar::dayOf(1939, 9, 1), kHour = kFirst * 24;
@@ -85,6 +86,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     std::vector<std::map<std::string, std::string>> fates(static_cast<size_t>(runs));
     std::vector<double> spent(size_t(runs), 0.0);
     std::vector<std::map<int, std::map<std::string, double>>> means(static_cast<size_t>(runs));       // by month: what was done, beside what came of it
+    std::vector<std::vector<std::pair<int, int>>> fields(static_cast<size_t>(runs));       // German ones: mines, and merchant ships sunk by them
     std::atomic<int> next{0};
     std::atomic<bool> back{true};                                // the first war, saved and opened
     auto one = [&](int r) {
@@ -92,14 +94,24 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         c.seed = seed + uint64_t(r);
         const auto t = std::chrono::steady_clock::now();
         size_t told = 0, heard = 0;
+        std::map<std::array<int, 3>, std::pair<int, int>> seen;  // German minefields: when and where laid; mines, merchant ships sunk
         while (c.hour < end) {
             c.step();
+            for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == campaign::Event::Sea && c.nations[c.events[k].nation].name == "Germany" && c.events[k].text.find(" sights a convoy") != std::string::npos) means[size_t(r)][calendar::monthOf(c.events[k].hour / 24)]["convoys met by ocean submarines"] += 1;
+            for (size_t k = heard; k < c.events.size(); ++k) if (const auto& e = c.events[k]; e.what == campaign::Event::Sea && e.text.find(" ship of ") != std::string::npos && e.text.find(" sunk by U-") != std::string::npos && e.text.find("A German") != 0) {
+                auto& m = means[size_t(r)][calendar::monthOf(e.hour / 24)];
+                m[e.text.find("in convoy") != std::string::npos ? "sunk by U-boats in convoy" : "sunk by U-boats alone"] += 1;
+                if (e.squadron >= 0) m[c.sea.book->classes[size_t(c.sea.ships[size_t(c.sea.squadrons[size_t(e.squadron)].ships.empty() ? 0 : c.sea.squadrons[size_t(e.squadron)].ships[0])].type)].torpedoes > 8 ? "sunk by ocean submarines" : "sunk by small submarines"] += 1;
+            }
             for (; heard < c.events.size(); ++heard) if (const auto& e = c.events[heard]; e.what == campaign::Event::Sea) if (const size_t at_ = e.text.find(" mines laid"); at_ != std::string::npos) {
                 const size_t from = e.text.rfind(' ', at_ - 1);
                 const char* by = e.squadron < 0 ? "aircraft" : c.sea.squadrons[size_t(e.squadron)].kind == Kind::Submarine ? "submarines" : "ships";
                 auto& m = means[size_t(r)][calendar::monthOf(e.hour / 24)];
                 m[c.nations[e.nation].name + ": mines laid by " + by] += std::atoi(e.text.c_str() + (from == std::string::npos ? 0 : from + 1)), m[c.nations[e.nation].name + ": fields laid by " + by] += 1;
             }
+            // Measures that are not the number of losses: ships in convoy, those of them sunk, and what submarines used.
+            if (c.hour % 24 == 0) for (size_t k = 0; k < c.sea.traffic.size(); ++k) if (const auto& t = c.sea.traffic[k]; t.convoys >= 0 && t.convoys <= c.hour) means[size_t(r)][calendar::monthOf(c.hour / 24)]["ships sailed in convoy"] += c.sea.book->routes[k].ships * 2 * t.open / 1000 * 24 / 730.0;
+            for (auto& m : c.sea.mines) if (c.nations[m.nation].name == "Germany" && m.hour > c.start) seen[{m.hour, m.a.x, m.a.y}] = {m.number, m.sunk};
             if (c.hour % 24 == 12) for (auto& q : c.sea.squadrons) if (q.kind == Kind::Submarine && q.sea() && !q.ships.empty() && c.nations[q.nation].name == "Germany") {
                 const auto month = calendar::dateOf(c.hour / 24);
                 means[size_t(r)][calendar::monthOf(c.hour / 24)][c.sea.book->classes[size_t(c.sea.ships[size_t(q.ships[0])].type)].range > 5000 ? "Germany: ocean submarines at sea" : "Germany: small submarines at sea"] += 1.0 / calendar::daysIn(month.year, month.month);
@@ -109,6 +121,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
             if (!watch.empty()) for (size_t k = 0; k < n.squadrons.size(); ++k) if (const Squadron& q = n.squadrons[k]; (watch == "all" || q.name.rfind(watch, 0) == 0) && !q.ships.empty()) { const Pose p = n.lead(int(k), 0); double lon, lat; map::unproject(p.x, p.y, lon, lat); const Ship& s = n.ships[size_t(q.ships[0])]; printf("  %s %02d:00 %s: %.3f %.3f, %s%s, %d knots, %d ships, hull %d, engine %d, fuel %d, %s\n", calendar::words(n.hour / 24).c_str(), n.hour % 24, q.name.c_str(), lon, lat, words(q.task.order), p.moored ? " moored" : "", q.knots, n.fit(q), s.hull, s.engine, s.miles, words(Why(q.why)));
                 for (auto& f : n.falls) if (f.squadron == int(k)) { double x, y; map::unproject(f.at.x, f.at.y, x, y); printf("      %d shells of %d mm on %.4f %.4f, minute %d to %d\n", f.shells, f.calibre, x, y, f.from / 60, f.until / 60); } }
         }
+        for (auto& [key, f] : seen) fields[size_t(r)].push_back(f);
         spent[size_t(r)] = std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
         all[size_t(r)] = books(c.sea, end);
         for (auto& s : c.sea.ships) if (c.nations[s.nation].name == "Poland" || (runs == 1 && s.gone())) fates[size_t(r)][s.name] = s.gone() ? s.fate.substr(0, s.fate.find(',')) + (runs == 1 ? ", " + calendar::words(s.endHour / 24) : "") : s.squadron >= 0 && c.sea.squadrons[size_t(s.squadron)].port >= 0 ? "at " + c.sea.book->ports[size_t(c.sea.squadrons[size_t(s.squadron)].port)].name : "afloat";
@@ -120,6 +133,15 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     double sum = 0;
     for (double s : spent) sum += s;
     printf("%d wars of %d days from %s: %.1f ms an hour\n", runs, days, calendar::words(start.hour / 24).c_str(), sum * 1000 / runs / (days * 24));
+    // What each field sank, beside what is told of those of 1939: a measure of the mine itself, apart from how many are laid.
+    for (auto [name, few, much] : {std::tuple{"fields of up to 12 mines (history: 34 fields, mean 1.1, none 11 times, most 4)", 0, 12}, std::tuple{"fields of 13 to 40, and of seaplanes", 13, 40}, std::tuple{"fields of 60 and more (history: 5 fields, 2 to 13, mean 8)", 60, 100000}}) {
+        std::map<int, int> count;
+        double sunk = 0, all_ = 0;
+        for (auto& f : fields) for (auto [n, k] : f) if (n >= few && n <= much) ++count[k], sunk += k, ++all_;
+        printf("%s: %.0f in all the wars, mean %.2f; sunk x fields:", name, all_, sunk / std::max(1.0, all_));
+        for (auto [k, n] : count) printf(" %dx%d", k, n);
+        printf("\n");
+    }
     // History beside it.
     Books past;
     if (Table t; t.read(findFiles().oob + "/sea_losses.tsv")) for (auto& r : t.rows) {
@@ -139,7 +161,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         printf("%s %d\n", calendar::monthName(d.month), d.year);
         std::map<std::string, double> done;
         for (auto& o : means) for (auto& [k, v] : o[m]) done[k] += v / runs;
-        for (auto& [k, v] : done) printf("  %-34s %6.1f\n", k.c_str(), v);
+        for (auto& [k, v] : done) printf("  %-34s %7.1f\n", k.c_str(), v);
         std::map<std::string, int> keys;
         for (auto& b : all) if (b.count(m)) for (auto& [k, v] : b.at(m)) keys[k] = 1;
         for (auto& [k, v] : past[m]) keys[k] = 1;

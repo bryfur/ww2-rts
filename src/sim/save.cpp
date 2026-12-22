@@ -1,17 +1,19 @@
 // A battle to bytes and back. One list of fields serves for writing and reading, so they cannot drift apart. The ground is
 // not in it, only `scene`, the name of what it is cut out for: whoever loads puts the same ground back first.
 #include "sim.hpp"
+#include <algorithm>
+#include <map>
 #include <cmath>
 #include <cstring>
 #include <type_traits>
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 10;
+    int version = 11;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -161,23 +163,45 @@ bool Battle::sound() const {
     return ok;
 }
 
+// Types and weapons are written as rows of their tables, and tables grow: with the names beside them a row that has moved is found again.
+template <class T, class W> void Battle::rows(T type, W weapon) {
+    for (Company& c : companies) { type(c.type); if (c.knownAs >= 0) type(c.knownAs); }
+    for (Volley& v : volleys) weapon(v.weapon);
+    for (Hit& t : landing) weapon(t.weapon);
+    for (Outside& g : outside) weapon(g.weapon);
+    for (Headquarters& h : headquarters) {
+        for (Guess& g : h.guesses) type(g.type);
+        // Two of the three maps may be one and the same.
+        std::vector<Battle*> maps;
+        for (Battle* p : {const_cast<Battle*>(h.study.base.get()), const_cast<Battle*>(h.study.before.get()), h.study.map.get()}) if (p && std::find(maps.begin(), maps.end(), p) == maps.end()) maps.push_back(p), p->rows(type, weapon);
+    }
+}
+
 std::vector<uint8_t> Battle::save() const {
     Writer w;
     w.out.insert(w.out.end(), kMagic, kMagic + 7), w.out.push_back(uint8_t('0' + w.version));
     const_cast<Battle*>(this)->visit(w, true);                  // a Writer changes nothing
+    std::map<int, std::string> named[2];
+    const_cast<Battle*>(this)->rows([&](int& t) { named[0].try_emplace(t, types[t].name); }, [&](int& t) { named[1].try_emplace(t, weapons[t].name); });
+    for (size_t k = 0; k < tally.size(); ++k) if (const Tally& t = tally[k]; t.men[0] || t.men[1] || t.machines[0] || t.machines[1]) named[1].try_emplace(int(k), weapons[k].name);
+    for (auto& m : named) {
+        int n = int(m.size());
+        w.number(n);
+        for (auto& [row, name] : m) { int k = row; std::string s = name; w.number(k), w.text(s); }
+    }
     uint64_t check = sum(w.out.data(), w.out.size());
     w.number(check);
     return std::move(w.out);
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '0' + 10) return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '0' + 11) return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '0' + 10) return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '0' + 11) return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;
@@ -185,6 +209,32 @@ bool Battle::load(const std::vector<uint8_t>& b) {
     n.ground = ground;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     n.visit(r, true);
+    if (r.version >= 11 && r.ok) {
+        std::map<int, int> now[2];
+        bool moved = false;
+        for (int k : {0, 1}) {
+            int count = 0;
+            r.number(count);
+            for (int i = 0; i < count && r.ok; ++i) {
+                int row = 0;
+                std::string name;
+                r.number(row), r.text(name);
+                int found = k ? -1 : typeByName(name.c_str());
+                if (k) for (int j = 0; j < weaponCount() && found < 0; ++j) if (name == weapons[j].name) found = j;
+                if (found < 0) return false;                    // a kind that is not in the tables any more
+                now[k][row] = found, moved |= found != row;
+            }
+        }
+        if (moved) {
+            bool all = true;
+            auto to = [&](int k) { return [&all, &m = now[k]](int& row) { if (auto i = m.find(row); i != m.end()) row = i->second; else all = false; }; };
+            n.rows(to(0), to(1));
+            auto was = n.tally;
+            n.tally.assign(size_t(weaponCount()), {});
+            for (auto [row, k] : now[1]) if (size_t(row) < was.size()) n.tally[size_t(k)] = was[size_t(row)];
+            if (!all) return false;
+        }
+    }
     if (!r.ok || r.p != r.end || !n.sound() || (!scene.empty() && n.scene != scene)) return false;
     *this = std::move(n);
     span();

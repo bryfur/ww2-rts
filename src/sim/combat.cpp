@@ -14,9 +14,6 @@ namespace {
 uint64_t mix(uint64_t v) { v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 27, v *= 0x94d049bb133111ebull; return v ^ v >> 31; }
 enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen, pPatrol, pRounds, pFallX, pFallY, pLight };
 // How far a weapon's hits on tanks fall off with distance.
-// Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
-// that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
-constexpr float kBlood = 0.5f;
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
 float reach(float d) { return std::exp(-(d - 500) / 480); }
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
@@ -186,7 +183,7 @@ void Battle::look() {
         });
         if (near > 2500 || unit(t.id, pPatrol, 0) > std::clamp(0.5f - 0.35f * (near - 1000) / 1500, 0.15f, 0.5f)) continue;
         if (t.knownTick < 0) w.known.push_back(i);
-        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));
+        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(since() / 30));
         t.knownTick = tick, t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
     }
 }
@@ -748,7 +745,8 @@ void Battle::move(int i, bool contact) {
     c.moving = false;
     if (c.gone() || c.path.empty()) return;
     if (c.wait > 0) { c.wait = int16_t(c.wait - (beat == beats - 1)); return; }
-    if (c.state == State::Stalled) return;
+    // Pinned down. With nobody near he recovers here, for nothing else looks after a company that has somewhere to go: then he goes on.
+    if (c.state == State::Stalled) { if (!contact) rest(c, tick - c.updated); return; }
     if ((c.under(Word::Halt, tick) || c.under(Word::Down, tick)) && c.state == State::Ready) return;
     const CompanyType& ty = types[c.type];
     // Who only marches does not walk into an enemy: he goes to ground at rifle range, machine guns and guns where they can work

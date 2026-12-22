@@ -51,7 +51,10 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
     if (who == UINT32_MAX && plain >= 0) nation = types[plain].nation;
     auto usual = [&](Usual what, const char* other) { const int t = usualType(nation, what); return t >= 0 ? t : typeByName(other); };
     if (plain < 0) plain = usual(Usual::Rifle, h.side == Side::Germany ? "uhlan squadron" : "motorised rifle company");
-    for (int j : work_.known) {
+    // By number and not as they were found: sums of floats depend on the order, and a battle that was loaded finds them in another.
+    std::vector<int> all = work_.known;
+    std::sort(all.begin(), all.end(), [&](int a, int b) { return companies[size_t(a)].id < companies[size_t(b)].id; });
+    for (int j : all) {
         const Company& c = companies[size_t(j)];
         if (c.side == h.side || c.knownTick < 0) continue;
         const int type = c.knownAs >= 0 ? c.knownAs : plain;
@@ -692,8 +695,7 @@ void Battle::evening(int index) {
     if (!judge) return;
     h.judged = day, h.wish = -1;
     if (h.mission != Mission::Hold || !near || ((h.morning - men) * 10 < h.morning && worn * 20 < std::max(1, front) * 9)) return;
-    h.wish = tick;
-    events.push_back({tick, h.name + " asks to break off in the night", -1, -1, int(h.side), h.goalX, h.goalY});
+    h.wish = tick;                                              // whoever runs the war reads it, answers, and says so: nothing is told here that may come to nothing
 }
 
 // Everybody leaves, the reserves and the guns first, the men in front twenty minutes behind them, and every third battalion of

@@ -105,6 +105,7 @@ void Campaign::giveBack(const std::vector<sim::Bridge>& from, double x, double y
     for (const sim::Bridge& s : from) {
         Bridge* b = bridgeAt(s.id);
         if (b) b->battle = !over;
+        if (b && s.state == sim::Bridge::Whole && b->state == Bridge::Prepared && s.since > b->since) b->state = Bridge::Spent, b->since = s.since, b->fuse = -1;      // its charges failed there: they must be laid anew
         if (s.state == sim::Bridge::Whole || (b && (b->state == Bridge::Blown || s.since <= b->since))) continue;
         if (!b) {
             Bridge n;

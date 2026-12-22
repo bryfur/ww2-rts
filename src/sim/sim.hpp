@@ -32,6 +32,10 @@ struct Weapon {
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; };      // km/h; -1 for no gun; tonnes 0: not known
 
+// Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
+// that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
+constexpr float kBlood = 0.5f;
+
 constexpr int kGroups = 4, kKinds = 3;
 enum class Usual : uint8_t { No, Rifle, Gun, Tank };              // the common one of its nation, for guesses about an unknown enemy
 struct CompanyType {
@@ -439,6 +443,7 @@ public:
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);
+    template <class T, class W> void rows(T type, W weapon);    // calls them for every row of the tables of types and weapons this battle names, those of the staffs' maps too
     static std::string sceneOf(const std::vector<uint8_t>& bytes);      // which ground to put there first; empty if it is no battle
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
     // The player's orders: player.cpp

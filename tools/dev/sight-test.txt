@@ -5,6 +5,7 @@ unseen none
 shot sight-eve
 look 1./AA_7 20000 0 0 0 0
 unseen none
+key space
 pace 60
 until 05:40
 pace 0

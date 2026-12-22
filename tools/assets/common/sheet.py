@@ -51,7 +51,7 @@ def render(objs, cam, size, samples=48):
     for o in s.collection.all_objects: o.hide_render = not (o in objs or o.name.startswith(('sun', 'ground')))
     s.camera = cam
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = size[0], size[1], 100
-    s.cycles.samples, s.cycles.use_denoising = samples, True
+    s.cycles.samples, s.cycles.use_denoising = min(samples, 14) if scene.slow() else samples, True
     s.render.image_settings.file_format = 'PNG'
     f = os.path.join(bpy.app.tempdir, 'cell.png'); s.render.filepath = f
     bpy.ops.render.render(write_still=True)

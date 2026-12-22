@@ -55,7 +55,7 @@ public:
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == n; }); };
-                for (int i = 0; i < 60 * 600 && !there() && !g.paused; ++i) run(1 / 60.0);
+                for (int i = 0; i < 60 * (g.paused ? 10 : 600) && !there(); ++i) run(1 / 60.0);
                 if (!there()) printf("NEVER %s\n", a[0].c_str()), good_ = false;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.

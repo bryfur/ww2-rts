@@ -52,7 +52,19 @@ public:
             else if (what == "until") {                         // run until the clock shows this minute, or it stops
                 int h = 0, m = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
-                for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
+                // "until H:M later": papers of state that stop the clock are put off or refused, whichever come: what governments ask for, and when, is not for a script to know.
+                const bool later = a.size() > 1 && a[1] == "later";
+                for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m; ++i) {
+                    if (g.paused) {
+                        auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "decide:later" || t.name == "decide:no"; }); };
+                        for (int k = 0; later && k < 120 && shown() == g.targets.end(); ++k) run(1 / 60.0);        // it is laid on the table in the next pictures
+                        const auto put = shown();
+                        if (!later || put == g.targets.end()) break;
+                        const float px = put->x, py = put->y;
+                        move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3), tap("space", held_, true), tap("space", held_, false), run(0.1);
+                    }
+                    run(1 / 60.0);
+                }
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };

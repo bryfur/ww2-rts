@@ -38,7 +38,7 @@ std::string beside(const Economy& a, const Economy& b, const std::string& when) 
     if (!more.empty()) s = "More: " + more + ". ";
     if (!less.empty()) s += "Less: " + less + ". ";
     if (!life.empty()) s += life + ". ";
-    return s.empty() ? s : when + ": " + char(std::tolower(s[0])) + s.substr(1, s.size() - 2);
+    return s.empty() ? s : when + " " + char(std::tolower(s[0])) + s.substr(1, s.size() - 2);
 }
 Economy after(const Economy& e, const Question::Answer& a, int days, const Demand& daily) {
     Policy p = e.policy;

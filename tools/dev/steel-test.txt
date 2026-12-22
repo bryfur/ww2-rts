@@ -9,18 +9,20 @@ click @warhold:0
 click @holds
 key 4
 key space
-until 2400:00
+until 2400:00 later
 expect campaign over
 wait 0.5
 key Return
 expect paper: The army after Poland
 wait 0.5
+click @papers
+wait 0.3
 click @answer:1
 wait 0.3
 click @decide:yes
 expect paper west: spring
 key space
-until 2650:00
+until 2650:00 later
 expect paper: Steel for the first quarter
 wait 0.5
 click @papers

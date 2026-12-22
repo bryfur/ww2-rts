@@ -354,16 +354,16 @@ void Fire::air(Stage& stage) {
     [[maybe_unused]] Field& field = stage.field;
     const Moment& m = stage.m;
     const sim::Battle &a = *stage.before, &b = *stage.now;
-    const float minute = float(stage.minutes());
+    const double minute = stage.minutes();
     const double clock = m.reel->now();
     // The battle moves smoke once a minute, by all of it, in the first beat; here it drifts there until the minute ends.
     const int moved = b.beat ? b.tick + 1 : b.tick;
-    const float togo = std::clamp(float(moved) - float(stage.minutes()), 0.0f, 1.0f);
+    const float togo = float(std::clamp(moved - minute, 0.0, 1.0));
     for (const sim::Smoke& o : b.smokes) {
         const float drift = o.fixed ? 0.0f : 1.0f, wx = drift * float(b.weather.windX), wy = drift * float(b.weather.windY);
         const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { auto at = [&](float k) { return std::fabs(float(s.x) - float(o.x) + k * wx) < 2 && std::fabs(float(s.y) - float(o.y) + k * wy) < 2; }; return s.until == o.until && s.radius == o.radius && (at(0) || at(1)); });
         const float x = float(o.x) - wx * togo, y = float(o.y) - wy * togo;
-        const float in = old ? 1 : m.f, left = float(o.until) - minute, r = float(o.radius);
+        const float in = old ? 1 : m.f, left = float(o.until - minute), r = float(o.radius);
         const Vec3 c = from(m, x, y, 0);
         const float d = length(c);
         if (d > kReach || !m.sees(c.x, c.y, c.z, r * 3 + 150)) continue;
@@ -392,12 +392,12 @@ void Fire::air(Stage& stage) {
 void Fire::wrecks(const app::Game& g, Stage& stage) {
     [[maybe_unused]] Field& field = stage.field;
     const Moment& m = stage.m;
-    const float minute = float(stage.minutes());
+    const double minute = stage.minutes();
     const double clock = m.reel->now();
     for (const Fallen& o : field.fallen) {
         if ((o.kind != Fallen::Burnt && o.kind != Fallen::Broken) || o.born > minute) continue;
         if (!field.shows(o, g.player)) continue;
-        const float old = minute - o.born, age = m.since(double(o.born)), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
+        const float old = float(minute - o.born), age = m.since(o.born), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
         if (old > burns) continue;
         float x, y;
         const float s = Field::drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));

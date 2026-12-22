@@ -135,10 +135,10 @@ int main(int, char** argv) {
             int64_t less = 0;
             for (size_t i = 0; i < men.size(); ++i) if (a.units[i].nation == n) less += men[i] - a.units[i].men;
             for (size_t i = 0; i < troops.size(); ++i) if (a.troops[i].nation == n) less += troops[i] - a.troops[i].men;
-            if (std::getenv("WW2_FIGHTS") && less != written(n) - gone[n]) printf("      hour %d %s: missing %lld, written %lld\n", a.hour, a.nations[n].name.c_str(), (long long)less, (long long)(written(n) - gone[n]));
+            if (std::getenv("WW2_FIGHTS") && less != written(n) - gone[n]) printf("      hour %d %s: missing %lld, written %lld\n", a.since(), a.nations[n].name.c_str(), (long long)less, (long long)(written(n) - gone[n]));
             balance = std::max(balance, double(std::abs(less - (written(n) - gone[n]))));
         }
-        for (int q : ground->landCells) if (a.owner[size_t(q)] != owned[size_t(q)]) falls[q].push_back(a.hour);
+        for (int q : ground->landCells) if (a.owner[size_t(q)] != owned[size_t(q)]) falls[q].push_back(a.since());
         owned = a.owner;
         std::vector<int> in(a.units.size());
         for (auto& f : fights->list) {

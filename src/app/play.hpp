@@ -52,7 +52,7 @@ public:
             else if (what == "until") {                         // run until the clock shows this minute, or it stops
                 int h = 0, m = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
-                for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
+                for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };

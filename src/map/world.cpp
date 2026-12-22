@@ -1,7 +1,7 @@
 #include "world.hpp"
+#include "calendar.hpp"
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cmath>
 #include <fstream>
 
@@ -214,7 +214,7 @@ void World::openAreas(const std::string& path, const std::string& table) {
         const auto c = columns(l);
         if (l.empty() || l[0] == '#' || c.size() < 3) continue;
         if (c[0] == "area") {
-            for (size_t i = 2; i < c.size(); ++i) { int y = 0, m = 0, d = 0; std::sscanf(c[i].c_str(), "%d-%d-%d", &y, &m, &d); areaDays.push_back(int((std::chrono::sys_days(std::chrono::year(y) / m / d) - std::chrono::sys_days(std::chrono::year(1939) / 9 / 1)).count())); }
+            for (size_t i = 2; i < c.size(); ++i) { int y = 0, m = 0, d = 0; std::sscanf(c[i].c_str(), "%d-%d-%d", &y, &m, &d); areaDays.push_back(calendar::dayOf(y, m, d)); }
             continue;
         }
         Area a{c[1], {}};
@@ -240,7 +240,7 @@ void World::openAreas(const std::string& path, const std::string& table) {
         for (size_t i = 0; i < area_.size(); i += 7) if (const uint8_t a = area_[i]; a && a != 255 && areas[a].owners[0] == c.id) sx += double(i % side), sy += double(i / side), ++n;
         if (n > 0) c.x = float(kX0 + (sx / n + 0.5) * 1000), c.y = float(kY0 + (sy / n + 0.5) * 1000), c.reach = float(std::sqrt(n * 7) * 300);
     }
-    setOwners(ownersOn(0));
+    setOwners(ownersOn(calendar::dayOf(1939, 9, 1)));                // the day europe.vec describes
     ownerChanges_ = 0;
 }
 

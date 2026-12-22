@@ -871,7 +871,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         o.most = drawnAs(t, size_t(item), f, 5.5f);
         o.kind = kind, o.model = it.model, o.look = it.look, o.who = whoIs(t.seed, size_t(item)), o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
         o.clip = kind == Fallen::Man ? uint8_t(FallBack_ + h % 3) : kind == Fallen::Beast ? uint8_t(HorseFall) : uint8_t(Still);
-        o.born = (float(from_) + f * secs_) / 60, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
+        o.born = (from_ + double(f) * secs_) / 60, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
         if (kind == Fallen::Man) o.heading += (chance(hashOf(h, 6)) - 0.5f) * 2;
         fallen.push_back(o);
     };
@@ -1208,7 +1208,7 @@ void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     for (size_t i = 0; i < tracks.size(); ++i) casualties(before, now, int(i));
     walk(now), sound::follow(raids, before, now);
     if (!before.beat) for (const sound::Raid& r : raids) if (r.state == sound::Raid::Hits && std::any_of(now.bombed.begin(), now.bombed.end(), [&](auto& s) { return float(s.x) == r.x && float(s.y) == r.y; }))
-        for (int k = 0; k < r.aircraft; ++k) holes.push_back({r.x + r.target(k).x, r.y + r.target(k).y, 3.4f, float(before.tick) + 0.9f});
+        for (int k = 0; k < r.aircraft; ++k) holes.push_back({r.x + r.target(k).x, r.y + r.target(k).y, 3.4f, before.tick + 0.9});
     if (holes.size() > 6000) holes.erase(holes.begin(), holes.begin() + 1000);
     // The other side finds the dead when it comes near them, or when it can see the company they belong to beside them.
     for (size_t k = 0, looked = 0; k < fallen.size() && looked < size_t(400 * std::clamp(span_, 0.25f, 1.0f)); ++k) {
@@ -1264,7 +1264,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
                 Fallen o{};
                 const uint32_t h = hashOf(uint32_t(i), k, 72);
                 const float back = 60 + 500 * chance(h), side = (chance(hashOf(h, 1)) - 0.5f) * 260;
-                o.kind = kind, o.model = t.cast->items[v].model, o.look = t.cast->items[v].look, o.who = whoIs(t.seed, v), o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = float(now.tick) - 20 - 60 * chance(hashOf(h, 2));
+                o.kind = kind, o.model = t.cast->items[v].model, o.look = t.cast->items[v].look, o.who = whoIs(t.seed, v), o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = now.tick - 20 - 60.0 * chance(hashOf(h, 2));
                 o.x = t.s[2].x - std::cos(t.s[2].dir) * back - std::sin(t.s[2].dir) * side, o.y = t.s[2].y - std::sin(t.s[2].dir) * back + std::cos(t.s[2].dir) * side;
                 o.heading = o.aim = t.s[2].dir, o.known = c.seen >= 600;
                 fallen.push_back(o);

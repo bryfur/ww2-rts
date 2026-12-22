@@ -71,6 +71,7 @@ bool Campaign::besieged(const Unit& u) const {
 
 void Campaign::supplies() {
     const Ground& g = *ground;
+    const int age = warAge();
     static thread_local std::vector<int> queue, area;
     static thread_local std::vector<std::vector<int>> bucket;
     area.assign(g.size(), 0);
@@ -164,7 +165,7 @@ void Campaign::supplies() {
             int f = flow[size_t(u.cell)];
             if (!t.motorised) f = std::max(0, f - std::max(0, int(haul[size_t(u.cell)]) - 60) / 4);
             feed(u, float(f) * 1.3f, share);
-            if (hour > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
+            if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
         } else {
             u.cut = int16_t(std::min(9999, u.cut + 6));
             if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60, share), eaten[size_t(a)] += 6;

@@ -2,6 +2,7 @@
 //   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]
 // --bank writes every sound as a WAV file, --wav a stretch of the battle; TIMES is speed against real time;
 // --share also says how loud each kind of sound is in it by itself.
+#include "calendar.hpp"
 #include "director.hpp"
 #include "ground.hpp"
 #include "scenario/mokra.hpp"
@@ -521,8 +522,9 @@ int main(int argc, char** argv) {
     }
 
     puts("-- the hour and the land");
+    const double kWar = calendar::dayOf(1939, 9, 1) * 1440;     // it is September: crickets know the month
     const Land field{0.1f, 0.9f, 0, 0, 0}, wood{1, 0, 0, 0, 0}, coast{0, 0.2f, 0, 0, 0.8f};
-    auto listen = [&](Land l, double shift) { return st.run(20, 1, true, mx, my, 300, 0, l, nothing, shift); };
+    auto listen = [&](Land l, double shift) { return st.run(20, 1, true, mx, my, 300, 0, l, nothing, kWar + shift); };
     Pcm noon = listen(field, 65), night = listen(field, 12 * 60 + 30), trees = listen(wood, 65), shore = listen(coast, 65);
     check(db(at(night, 4600)) > db(at(noon, 4600)) + 6, "crickets at night: 4.6 kHz against noon", db(at(night, 4600)) - db(at(noon, 4600)), "dB");
     check(db(at(trees, 2500)) > db(at(noon, 2500)) + 6, "leaves in a wood: 2.5 kHz against a field", db(at(trees, 2500)) - db(at(noon, 2500)), "dB");
@@ -530,7 +532,7 @@ int main(int argc, char** argv) {
     auto under = [&](float rain, float celsius, float snow, double minutes, float sun) {
         map::Sky k;
         k.rain = rain, k.celsius = celsius, k.snow = snow, k.sun = sun;
-        return st.run(12, 1, true, mx, my, 300, 0, field, [&](int, Moment& m, Mixer&) { m.sky = &k, m.minutes = minutes; });
+        return st.run(12, 1, true, mx, my, 300, 0, field, [&](int, Moment& m, Mixer&) { m.sky = &k, m.minutes = kWar + minutes; });
     };
     const double january = 131 * 1440;                          // from 1 September
     Pcm dry = under(0, 18, 0, 700, 0.6f), rain = under(4, 14, 0, 700, 0.4f), warm = under(0, 18, 0, 1380, -0.5f), cold = under(0, -8, 20, january + 1380, -0.8f);

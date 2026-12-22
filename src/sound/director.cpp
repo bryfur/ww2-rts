@@ -560,7 +560,7 @@ void Director::front(const Moment& m, Mixer& mix) {
 
 // Bombers going over, high up and never drawn, on their way elsewhere. When and how often is ours.
 void Director::aircraft(const Moment& m) {
-    const bool war = m.minutes > 285 && m.minutes < 20 * 1440.0 && m.camera.dist < 9000 && day_ > 0.5f && !m.grounds.empty() && weather_.flying;
+    const bool war = m.minutes - m.begins > 285 && m.minutes - m.begins < 20 * 1440.0 && m.camera.dist < 9000 && day_ > 0.5f && !m.grounds.empty() && weather_.flying;
     if (!wingUp_) {
         if (real_ < wing_ || !war) return;
         float a = 1.2f + 0.8f * u();                            // eastwards, more or less

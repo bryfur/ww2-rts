@@ -722,7 +722,7 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 8);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s, c1 = x0 + 352 * s;
     float y = y0 + 44 * s;
-    p.type(x, y, "Report of the day", 22), p.type(e, y, "1 September 1939", 13, kFaint, Right);
+    p.type(x, y, "Report of the day", 22), p.type(e, y, campaign::dateOf(g.begins / 1440), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f));
     y += 32 * s;
     std::string line = r.held ? crossed_ ? "We crossed the railway, and could not stay." : "The railway is in Polish hands." : "The railway is ours.";

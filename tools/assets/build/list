@@ -21,6 +21,7 @@ garrison.py
 nations.py
 quarters.py
 castles.py
+maginot.py
 sites.py
 broken.py
 west.py

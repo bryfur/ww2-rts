@@ -125,7 +125,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     const float s = p.s, l = std::max(1.0f, s);
     const Rect r = force_;
     p.sheet(r, 2);
-    hots_.push_back({r, {}, {}});
+    hots_.push_back({r, {}, [this](int d) { forceTop_ -= d * 2; }});
     const float x = r.x0 + 12 * s;
     std::vector<int> staffs;                                    // of ours: a heading each when there are several
     for (size_t h = 0; h < g.now()->headquarters.size(); ++h) if (g.now()->headquarters[h].side == g.player) staffs.push_back(int(h));
@@ -159,7 +159,6 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (g.now()->battalions[size_t(b)].side == g.player && std::find(lines.begin(), lines.end(), b) == lines.end()) lines.push_back(b);
     const int room = int((r.y1 - y - 30 * s) / (24 * s) + 0.5f);
     forceTop_ = std::clamp(forceTop_, 0, std::max(0, int(lines.size()) - room));
-    hots_.push_back({r, {}, [this](int d) { forceTop_ -= d * 2; }});
     if (int(lines.size()) > room) {                             // how much there is above and below
         const float h = (r.y1 - y - 34 * s), top = y + h * float(forceTop_) / float(lines.size());
         p.t.box(r.x1 - 4 * s, top, r.x1 - 2 * s, top + h * float(room) / float(lines.size()), alpha(kInk, 0.35f));

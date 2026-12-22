@@ -1,0 +1,60 @@
+# Which model made in Blender a weapon or vehicle has, by its name in the orders of battle (data/oob). The first line that fits is taken: `part` is a piece of the
+# name, `nation` the army it serves in, by the map's name, or * for any. Without a line, or while the pack lacks the model, src/units/cast.cpp picks a shape by itself.
+# Several models, with a space between them: one of them by chance for each vehicle, since a row of the orders of battle often stands for a mixture (its note in vehicles.tsv says of what).
+part	nation	model
+T-34	*	T34
+KV-1	*	KV1
+flame tank	Soviet Union	Ot130
+T-26	*	T26 T26_1933
+BT-5	*	Bt5
+BT-7	*	Bt7 Bt5
+T-28	*	T28
+T-35	*	T35
+T-38	*	T38
+T-37	*	T37 T38
+BA-10	*	Ba10
+BA-20	*	Ba20
+Char B1	*	B1bis
+Somua	*	S35
+Hotchkiss H35	*	H35
+Hotchkiss H	*	H39 H35
+Renault R35	*	R35
+Renault FT	*	FT
+FCM	*	FCM36
+AMC 35	*	AMC35
+AMR	*	AMR35
+Panhard	*	P178
+light tank Mk VI	*	Mk6
+cruiser	*	A13 A9 A10
+Matilda II	*	Matilda2
+Matilda I	*	Matilda1
+Bren carrier	*	Carrier
+Morris armoured	*	CS9
+L3 tankette	*	L3
+M11/39	*	M11
+M13/40	*	M13
+lorry	Soviet Union	SovietTruck ZIS5
+lorry	France	Citroen23
+lorry	United Kingdom	BedfordOY BedfordMW
+gun tractor	Soviet Union	STZ5 Komsomolets
+gun tractor	France	LafflyS15
+gun tractor	United Kingdom	MorrisC8
+infantry carrier	France	P19
+supply carrier	France	UE
+LT vz. 35	*	Pz35
+R-2 tank	*	Pz35
+Swiss Panzerwagen	*	Pz38
+50 mm Pak 38	*	Pak38
+25 mm anti-tank	*	AntiTank25
+47 mm anti-tank	France	AntiTank47
+40 mm anti-tank	*	AntiTank2pdr
+25-pounder	*	Gun25pdr
+120 mm mortar	*	Mortar120
+75 mm field	France	Canon75
+75 mm field	Germany	German75
+75 mm field	*	Field75
+76 mm anti-aircraft	*	Flak76
+75 mm anti-aircraft	Poland	Flak75
+105 mm gun	Poland	Gun105Polish
+105 mm gun	*	Gun105
+210 mm	*	Mortar210

@@ -43,6 +43,19 @@ def lumps(rng, h, base, wide, n=7, flat=1.0, egg=.45, part=.52, wild=.35):
         d = max(0, wide / 2 * (1 + rng.uniform(-.22, .16) * wild) - r); z = mid + e * (h - base) * .5 * (1 - part * .75) + rng.gauss(0, .5) * wild; x, y = d * c * math.cos(a), d * c * math.sin(a) * oval
         out.append((x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn), min(z, h - r * .8 * flat), r, r * .85 * flat))
     return out
+def forked(h, base, wide, n=6, split=.5, flat=1.1):                      # two leaders, each with a crown of its own, one higher
+    def f(r):
+        a = r.random() * 6.28; out = []
+        for sg, top, w in ((1, h, .62), (-1, h * r.uniform(.80, .90), .55)): out += [(x + sg * math.cos(a) * wide * .27, y + sg * math.sin(a) * wide * .27, z, rx, rz) for x, y, z, rx, rz in lumps(r, top, base + (h - base) * r.uniform(0, .15), wide * w, n, flat, .48, .55, .8)]
+        return out
+    return f
+def onesided(h, base, wide, n=7, flat=1.0, lean=.30):                    # crowded by a neighbour: all of the crown to one side
+    def f(r): a = r.random() * 6.28; return [(x + math.cos(a) * wide * lean * (z - base) / (h - base), y + math.sin(a) * wide * lean * (z - base) / (h - base), z, rx, rz) for x, y, z, rx, rz in lumps(r, h, base, wide, n, flat, .5, .5, 1.1) if x * math.cos(a) + y * math.sin(a) > -wide * .16]
+    return f
+def umbrella(h, base, wide, n=9, deep=.42):                              # a flat, spreading head
+    return lambda r: [(0, 0, h - 1.5, wide * .22, 1.3)] + [(math.cos(a) * d, math.sin(a) * d, h - 1.0 - deep * (d / wide * 2) ** 2 * (h - base) - r.uniform(0, .6), q, q * .62) for i in range(n) for a, d, q in ((i * 2.4 + r.uniform(-.3, .3), wide * (.16 + .26 * ((i * 5) % n) / n), wide * r.uniform(.13, .19)),)]
+def ragged(h, base, wide, n=8):                                          # an old tree that has lost its top and half its limbs: tufts with sky between
+    return lambda r: [(math.cos(a) * d, math.sin(a) * d, z, q, q * r.uniform(.7, .95)) for i in range(n) for a, d, z, q in ((i * 2.4 + r.uniform(-.6, .6), wide * r.uniform(.12, .40), base + (h - base) * r.uniform(.08, .92), wide * r.uniform(.10, .20)),)]
 def grow(rng, L, trunk, lean=(0, 0), N=700, step=.55, reach=3.6, kill=.9, up=.12, shell=.35):
     """Skeleton: nodes and their parents. The trunk goes straight to height `trunk`; from there it seeks points spread through the lumps."""
     V = np.array([l[3] ** 2 * l[4] for l in L]); V = V / V.sum(); r_ = np.random.default_rng(rng.randrange(1 << 30)); pts = []
@@ -164,8 +177,8 @@ class Crown:
         if s.torn: return s.wrecked()
         a, b, c, d = Card(), Card(), Card(), Card()
         s.wood(a, s.limb, 6, .16); s.cards(a, near, s.card, ('spray0', 'spray1'))
-        s.wood(b, min(max(.09, s.limb * 2), s.r[1] * .7), 4, .30); s.cards(b, mid, s.card * 1.75, ('bough0', 'bough1'), 6, clump=s.clump)
-        s.wood(c, min(max(.17, s.limb * 3), s.r[1] * .7), 3, .8); s.cards(c, far, s.card * 3.0, ('bough0', 'bough1'), 7, .5, .4, clump=s.clump)
+        s.wood(b, min(max(.09, s.limb * 2), s.r[1] * .7), 4, .30); s.cards(b, mid, s.card * 1.55, ('bough0', 'bough1'), 6, clump=s.clump)
+        s.wood(c, min(max(.17, s.limb * 3), s.r[1] * .7), 3, .8); s.cards(c, far, s.card * (2.25 if s.clump else 2.8), ('bough0', 'bough1'), 7, .5, .4, clump=s.clump)
         s.dome(d); return [a, b, c, d]
 
     def wrecked(s):
@@ -224,7 +237,27 @@ def patch(seed, kind, w, d, h, count):
         for i in range(n):
             a = rng.random() * 3.1416 if l < 3 else i * 1.047; x, y = (rng.uniform(-w / 2, w / 2), rng.uniform(-d / 2, d / 2)) if l < 3 else (0, 0); z = h * rng.uniform(.8, 1.1) * (1 if l == 0 else 1.05); s = z * (1, 1.5, 2.4, 2.4)[l]; c, q = math.cos(a) * s / 2, math.sin(a) * s / 2; t = rng.uniform(.82, 1.0); part = 'spray%d' % (i % 2) if l == 0 else 'bough%d' % (i % 2)
             N = [unit((-q * .4, c * .4, 1)), unit((-q * .4, c * .4, 1)), unit((c * .5, q * .5, 1.5)), unit((-c * .5, -q * .5, 1.5))]
-            m.quad([(x - c, y - q, -.1), (x + c, y + q, -.1), (x + c, y + q, z), (x - c, y - q, z)], N, kind, part, [(t * .55,) * 3] * 2 + [(t,) * 3] * 2, [0, 0, .9, .9])
+            m.quad([(x - c, y - q, -.1), (x + c, y + q, -.1), (x + c, y + q, z), (x - c, y - q, z)], N, kind, part, [(t * .72,) * 3] * 2 + [(t,) * 3] * 2, [0, 0, .9, .9])
+        out.append(m)
+    return out
+def litter(seed, things, wide, deep, size, near, mid, turn=.75):
+    """Plants of the forest floor: a few cards rooted in the ground, leaning outwards. things: (kind, picture, share, height / width)."""
+    out = []
+    for l, n in enumerate((near, mid, 4, 2)):
+        rng = random.Random(seed); m = Card()
+        for i in range(n):
+            u = rng.random(); k = next((t for t in things if (u := u - t[2]) <= 0), things[0]); a = rng.random() * 6.283; r = math.sqrt(rng.random()); x, y = (math.cos(a) * r * wide / 2, math.sin(a) * r * deep / 2) if l < 3 else ((i - .5) * wide * .3, 0); b = rng.random() * 6.283 if l < 3 else i * 1.57; s = size * rng.uniform(.75, 1.2) * (1, 1.25, 1.9, 2.2)[l]; h = s * k[3] * (1, 1, .8, .7)[l]; lean = turn * rng.uniform(.5, 1.2) * (1, 1, 1.3, 1.3)[l]
+            c, q = math.cos(b), math.sin(b); o = (-q, c); P = [(x - c * s / 2, y - q * s / 2, -.06), (x + c * s / 2, y + q * s / 2, -.06), (x + c * s / 2 + o[0] * h * math.sin(lean), y + q * s / 2 + o[1] * h * math.sin(lean), h * math.cos(lean)), (x - c * s / 2 + o[0] * h * math.sin(lean), y - q * s / 2 + o[1] * h * math.sin(lean), h * math.cos(lean))]
+            t = rng.uniform(.80, 1.0); N = [unit((-o[0] * .35, -o[1] * .35, 1))] * 4; g = (1 + rng.uniform(-.10, .10), 1, 1 + rng.uniform(-.1, .1)); m.quad(P, N, k[0], k[1], [tuple(min(1, t * .60 * v) for v in g)] * 2 + [tuple(min(1, t * v) for v in g)] * 2, [0, 0, .5, .5])
+        out.append(m)
+    return out
+def deadwood(seed, kind, long, r0, boughs=2):
+    """A fallen stem with a few bare boughs, cheap: under 60 triangles."""
+    out = []; rng = random.Random(seed); bend = rng.uniform(-.3, .3)
+    for l, n in enumerate((6, 4, 3, 3)):
+        m = Card(); P = [(-long / 2, 0, r0 * .7), (long * .05, bend, r0 * .8), (long / 2, bend * .3, r0 * .45)]; P = P if l < 2 else P[::2]; m.tube(P, [r0, r0 * .8, r0 * .45] if l < 2 else [r0, r0 * .45], n, kind)
+        if l < 2: m.fan([((-long / 2, -r0 * math.cos(6.283 * k / n), r0 * .7 + r0 * math.sin(6.283 * k / n)), (-1, 0, .2), tuv(kind, 'split', .5 + .45 * math.cos(6.283 * k / n), .5 + .2 * math.sin(6.283 * k / n)), (.75, .7, .62, 0)) for k in range(n)])
+        for k in range(boughs if l < 3 else 0): x = long * (.02 + .26 * k); a = .9 * (-1) ** k; q = long * .34; c = (math.sin(a), math.cos(a)); m.quad([(x - .35 * q, bend * .5, r0 * .5), (x + .35 * q, bend * .5, r0 * .5), (x + .6 * q, c[0] * q, .1 + c[1] * q * .55), (x - .1 * q, c[0] * q, .1 + c[1] * q * .55)], [(0, 0, 1)] * 4, kind, 'dead', [(.85,) * 3] * 4, [0, 0, .2, .2])
         out.append(m)
     return out
 def felled(seed, kind, long, r0, twigs=0):

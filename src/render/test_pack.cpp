@@ -6,6 +6,17 @@
 
 int main(int argc, char** argv) {
     using render::Pack;
+    if (argc == 3 && std::string(argv[1]) == "--names") {       // for tools/assets/state
+        Pack p;
+        std::string error;
+        if (!p.open(argv[2], error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+        for (auto& m : p.models) {
+            printf("%s", p.text(m.name));
+            for (uint32_t l = 0; l < m.levels; ++l) printf("\t%u", p.levels[m.level + l].indices / 3);
+            printf("\n");
+        }
+        return 0;
+    }
     int bad = 0;
     auto fail = [&](const std::string& s) { printf("FAIL %s\n", s.c_str()), ++bad; };
     std::string error;

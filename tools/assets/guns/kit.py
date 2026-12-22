@@ -425,6 +425,14 @@ class Model:
                 c2, h2 = fill([c for c in chosen if c is not q], [q])
                 if worth(h2) > good + .002: chosen, have, good, better = c2, h2, worth(h2), True
             if not better: break
+        if level > 1 and min(fit(have, want)) < (.92, .82)[level - 2]:  # luck helps where greed gets stuck
+            import random
+            r = random.Random(level)
+            for _ in range(24):
+                some = [q for q in chosen if q[5] or r.random() < .7]
+                gone = [q for q in chosen if not any(q is c for c in some)]
+                c2, h2 = fill(some, gone, r.choice((0, .01, .05)))
+                if worth(h2) > good + .002: chosen, have, good = c2, h2, worth(h2)
         s.fits = getattr(s, 'fits', {}); s.fits[level] = [round(float(v), 2) for v in fit(have, want)]
         keep = {}
         for q in chosen:

@@ -100,6 +100,7 @@ struct Nation {
     int32_t start = 0;                                          // men under arms at the start or since, for shares
     int32_t rear = 0, rearLeft = 0;                             // army troops, depots, airmen: no division has them, and they share the army's fate
     bool fallen = false;                                        // no army left in the field
+    bool plans = false;                                         // its staffs begin with intentions out of plans.tsv and go by those; the others by the rule in assemble.cpp. Of the start, not saved
 };
 
 enum class Mission : uint8_t { Stand, Hold, Attack, Reserve, Withdraw, Refuge };        // Refuge: to a neutral border, and be interned
@@ -491,6 +492,7 @@ public:
     Reply entrain(int unit, int cell);                          // by rail
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
     // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
+    void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
     void halt(uint64_t against, uint8_t nation = 0);
@@ -604,6 +606,7 @@ private:
     std::vector<int> borderWith(uint8_t n, uint64_t whom, std::vector<int16_t>& behind) const;
     std::vector<int32_t> spare(uint8_t n, uint64_t whom, const std::vector<int>& border) const;
     void assemblies();
+    void outbreak(uint8_t by, uint8_t against, bool attacks);   // a war begins between them: who holds, who attacks
     void deploy(Deployment& d);
     void happen(size_t turn);
     void rest();

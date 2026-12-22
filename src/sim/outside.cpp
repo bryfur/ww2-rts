@@ -58,7 +58,7 @@ void Battle::offshore() {
                 if (c.works) shellAt(j, w, std::sqrt(dx * dx + dy * dy), g.id, k);
                 Harm& h = harm(j);
                 h.noise += int32_t(near * one * 3.8f * dulled(c, w) * kPart);
-                if (!(q.flags & fHard)) h.men += int32_t(in * kPart), g.heavy += int(in * 1000), tally[size_t(g.weapon)].men[int(c.side)] += double(in);
+                if (!(q.flags & fHard)) h.men += int32_t(in * kPart), g.heavy += int(in * kBlood * 1000), tally[size_t(g.weapon)].men[int(c.side)] += double(in * kBlood);
                 else if (unit(c.id, pPart, int(g.id % 4096) * 256 + k) < near * 0.02f * std::min(4.0f, w.shell / 45)) h.broken[0]++;
                 return false;
             });

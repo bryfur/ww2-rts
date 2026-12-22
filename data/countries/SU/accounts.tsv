@@ -1,0 +1,444 @@
+date	what	value	unit	source	confidence	note
+# What the Soviet Union had, made, bought and lost, for step A of docs/countries.md. A level (gold, men_, reserve_, _held, fleet.) holds on that day. A flow stands with the first day of its period, and the unit names the period.
+# Rows rate.* are what the simulation starts with on 1 January 1936 and 1 September 1939, a month each; everything else is what history made of it.
+# Tonnes are metric. confidence as in data/nation: high, medium, low. An empty value is a gap that is named.
+# Soviet figures of output are the state's own. For arms they come from closed files and are good; for steel, coal and lorries they were published and count quantity, not quality.
+# Not found: stocks of oil, coal and metals at any date; gold after 1935; the trained reserve of 1936; the budget and the crude oil of 1941; the army's own lorries before 1941; machine guns of 1940. Prisoners' work is in many of these figures: timber, gold, nickel, railways. No share is given, and it is never a source of growth the player can use.
+# ==== The two starts: monthly rates for the simulation, worked out from the tables below. source ours: we divided a year by twelve, or drew a line between two years
+1936-01-01	rate.steel	1200	thousand tonnes a month	ours	medium	Between the monthly averages of 1935 (1,049) and 1936 (1,367), NARKHOZ_STEEL
+1939-09-01	rate.steel	1440	thousand tonnes a month	ours	medium	The average of 1939 is 1,464; the call-up of September took workers
+1936-01-01	rate.coal	9900	thousand tonnes a month	ours	medium	Between 1935 (9,136) and 1936 (10,569), NARKHOZ_FUEL
+1939-09-01	rate.coal	12200	thousand tonnes a month	ours	medium	Average of 1939, NARKHOZ_FUEL
+1936-01-01	rate.oil	2190	thousand tonnes a month	ours	medium	Crude, between 1935 (2,102) and 1936 (2,286), NARKHOZ_FUEL
+1939-09-01	rate.oil	2520	thousand tonnes a month	ours	medium	Average of 1939: 2,522
+1936-01-01	rate.oil_exports	220	thousand tonnes a month	ours	low	Oil and products. 1933 had 4.9 million tonnes, 1938 1.4; the line between is ours
+1939-09-01	rate.oil_exports	40	thousand tonnes a month	ours	low	Average of 1939 (0.5 million tonnes), TRADE_66
+1936-01-01	rate.rifles	25000	rifles a month	ours	medium	Between 1935 (221,000 a year) and 1936 (403,000), HARRISON_D table A-1
+1939-09-01	rate.rifles	125000	rifles a month	ours	medium	1,497,000 in 1939
+1936-01-01	rate.machine_guns	2600	guns a month	ours	medium	31,800 in 1935, 31,100 in 1936
+1939-09-01	rate.machine_guns	8000	guns a month	ours	medium	96,400 in 1939
+1936-01-01	rate.guns	400	guns a month	ours	medium	Artillery of all kinds, 4,383 in 1935 and 5,235 in 1936, table A-5
+1939-09-01	rate.guns	1370	guns a month	ours	medium	16,459 in 1939
+1936-01-01	rate.mortars	0	mortars a month	ours	medium	None were bought before 1937
+1939-09-01	rate.mortars	370	mortars a month	ours	medium	4,457 in 1939, most of them late in the year
+1936-01-01	rate.shells	250	thousand rounds a month	ours	medium	1.6 million in 1935, 5.2 million in 1936, table A-2
+1939-09-01	rate.shells	1500	thousand rounds a month	ours	medium	18.1 million in 1939
+1936-01-01	rate.tanks	320	tanks a month	ours	medium	3,055 in 1935, 4,804 in 1936, table A-5
+1939-09-01	rate.tanks	245	tanks a month	ours	medium	2,986 in 1939
+1936-01-01	rate.lorries	8500	lorries and buses a month	ours	medium	For the whole country, not for the army: 77,747 in 1935, 132,809 in 1936, NARKHOZ_ENG
+1939-09-01	rate.lorries	15200	lorries and buses a month	ours	medium	182,040 in 1939
+1936-01-01	rate.fighters	70	aircraft a month	ours	medium	776 in 1935, 938 in 1936, table A-4
+1939-09-01	rate.fighters	350	aircraft a month	ours	medium	4,150 in 1939
+1936-01-01	rate.bombers	15	aircraft a month	ours	medium	59 in 1935, 341 in 1936
+1939-09-01	rate.bombers	230	aircraft a month	ours	medium	2,744 in 1939
+1936-01-01	rate.aircraft	180	aircraft a month	ours	medium	Taken over by the army; the works made more. 1,612 in 1935, 2,688 in 1936, table A-6
+1939-09-01	rate.aircraft	890	aircraft a month	ours	medium	10,758 in 1939
+1936-01-01	rate.gold	8	tonnes a month	ours	medium	State trusts, 82 tonnes in 1935 and 119 in 1936. A growing part is dug by prisoners of the NKVD, GREB_GOLD
+1939-09-01	rate.gold	11	tonnes a month	ours	medium	130 tonnes in 1939, 66 of them by prisoners
+1936-01-01	rate.budget_forces	1230	million roubles a month	ours	high	14,816 approved for 1936, HARRISON_D table 14
+1939-09-01	rate.budget_forces	3270	million roubles a month	ours	high	39,200 spent in 1939, table 1
+# ==== Iron, steel, fuel. A year stands with its first day
+1935-01-01	steel	12588	thousand tonnes a year	NARKHOZ_STEEL	high	Raw steel, all processes
+1936-01-01	steel	16400	thousand tonnes a year	NARKHOZ_STEEL	high	
+1937-01-01	steel	17730	thousand tonnes a year	NARKHOZ_STEEL	high	
+1938-01-01	steel	18057	thousand tonnes a year	NARKHOZ_STEEL	high	
+1939-01-01	steel	17564	thousand tonnes a year	NARKHOZ_STEEL	high	
+1940-01-01	steel	18317	thousand tonnes a year	NARKHOZ_STEEL	high	
+1941-01-01	steel	17900	thousand tonnes a year	WW2W_ELLIS	low	After Ellis. HARRISON_BARB: in the second half of 1941 iron, steel and rolled steel fell by as much as half
+1935-01-01	pig_iron	12489	thousand tonnes a year	NARKHOZ_STEEL	high	
+1936-01-01	pig_iron	14400	thousand tonnes a year	NARKHOZ_STEEL	high	
+1937-01-01	pig_iron	14487	thousand tonnes a year	NARKHOZ_STEEL	high	
+1938-01-01	pig_iron	14652	thousand tonnes a year	NARKHOZ_STEEL	high	
+1939-01-01	pig_iron	14520	thousand tonnes a year	NARKHOZ_STEEL	high	
+1940-01-01	pig_iron	14902	thousand tonnes a year	NARKHOZ_STEEL	high	
+1935-01-01	rolled_steel	9446	thousand tonnes a year	NARKHOZ_STEEL	high	1939 cannot be read in the scan
+1936-01-01	rolled_steel	12454	thousand tonnes a year	NARKHOZ_STEEL	high	1939 cannot be read in the scan
+1937-01-01	rolled_steel	12967	thousand tonnes a year	NARKHOZ_STEEL	high	1939 cannot be read in the scan
+1938-01-01	rolled_steel	13258	thousand tonnes a year	NARKHOZ_STEEL	high	1939 cannot be read in the scan
+1940-01-01	rolled_steel	13113	thousand tonnes a year	NARKHOZ_STEEL	high	1939 cannot be read in the scan
+1935-01-01	coal	109634	thousand tonnes a year	NARKHOZ_FUEL	high	
+1936-01-01	coal	126826	thousand tonnes a year	NARKHOZ_FUEL	high	
+1937-01-01	coal	127968	thousand tonnes a year	NARKHOZ_FUEL	high	
+1938-01-01	coal	133263	thousand tonnes a year	NARKHOZ_FUEL	high	
+1939-01-01	coal	146208	thousand tonnes a year	NARKHOZ_FUEL	high	
+1940-01-01	coal	165923	thousand tonnes a year	NARKHOZ_FUEL	high	
+1941-01-01	coal	151400	thousand tonnes a year	WW2W_ELLIS	low	After Ellis. HARRISON_BARB: supplies of coal and power fell by a third between the halves of 1941
+1940-01-01	coal.donets	94319	thousand tonnes a year	NARKHOZ_FUEL	high	57 per cent of all; the Germans were there by November 1941
+1935-01-01	oil	25218	thousand tonnes a year	NARKHOZ_FUEL	high	Crude oil without gas
+1936-01-01	oil	27427	thousand tonnes a year	NARKHOZ_FUEL	high	Crude oil without gas
+1937-01-01	oil	28501	thousand tonnes a year	NARKHOZ_FUEL	high	Crude oil without gas
+1938-01-01	oil	30186	thousand tonnes a year	NARKHOZ_FUEL	high	Crude oil without gas
+1939-01-01	oil	30259	thousand tonnes a year	NARKHOZ_FUEL	high	Crude oil without gas
+1940-01-01	oil	31121	thousand tonnes a year	NARKHOZ_FUEL	high	Crude oil without gas
+1941-01-01	oil		thousand tonnes a year			Not found in a source we could open
+# ==== Foreign trade. Million roubles at the rate of 1961; it cannot be compared with the budget, which is in roubles of the time
+1935-01-01	exports	288.1	million roubles of 1961 a year	TRADE_66	high	
+1936-01-01	exports	243.3	million roubles of 1961 a year	TRADE_66	high	
+1937-01-01	exports	295.1	million roubles of 1961 a year	TRADE_66	high	
+1938-01-01	exports	229.8	million roubles of 1961 a year	TRADE_66	high	
+1939-01-01	exports	103.9	million roubles of 1961 a year	TRADE_66	high	
+1940-01-01	exports	239.7	million roubles of 1961 a year	TRADE_66	high	
+1935-01-01	imports	189.3	million roubles of 1961 a year	TRADE_66	high	
+1936-01-01	imports	242.1	million roubles of 1961 a year	TRADE_66	high	
+1937-01-01	imports	228.6	million roubles of 1961 a year	TRADE_66	high	
+1938-01-01	imports	245.3	million roubles of 1961 a year	TRADE_66	high	
+1939-01-01	imports	167.5	million roubles of 1961 a year	TRADE_66	high	
+1940-01-01	imports	245.5	million roubles of 1961 a year	TRADE_66	high	
+1935-01-01	trade_with_germany	68.8	million roubles of 1961 a year	TRADE_66	high	Both ways together
+1936-01-01	trade_with_germany	76.1	million roubles of 1961 a year	TRADE_66	high	Both ways together
+1937-01-01	trade_with_germany	52.2	million roubles of 1961 a year	TRADE_66	high	Both ways together
+1938-01-01	trade_with_germany	26.0	million roubles of 1961 a year	TRADE_66	high	Both ways together
+1939-01-01	trade_with_germany	20.0	million roubles of 1961 a year	TRADE_66	high	Both ways together
+1940-01-01	trade_with_germany	196.3	million roubles of 1961 a year	TRADE_66	high	Both ways together
+1938-01-01	imports.machinery	84.7	million roubles of 1961 a year	TRADE_66	high	Machines and equipment. 1938 most from Britain and America, 1940 from America and Germany
+1939-01-01	imports.machinery	64.9	million roubles of 1961 a year	TRADE_66	high	Machines and equipment. 1938 most from Britain and America, 1940 from America and Germany
+1940-01-01	imports.machinery	79.6	million roubles of 1961 a year	TRADE_66	high	Machines and equipment. 1938 most from Britain and America, 1940 from America and Germany
+1938-01-01	imports.copper	82.2	thousand tonnes a year	TRADE_66	high	
+1939-01-01	imports.copper	35.7	thousand tonnes a year	TRADE_66	high	
+1940-01-01	imports.copper	70.0	thousand tonnes a year	TRADE_66	high	
+1938-01-01	imports.lead	41.8	thousand tonnes a year	TRADE_66	high	
+1939-01-01	imports.lead	15.0	thousand tonnes a year	TRADE_66	high	
+1940-01-01	imports.lead	10.3	thousand tonnes a year	TRADE_66	high	
+1938-01-01	imports.tin	11.1	thousand tonnes a year	TRADE_66	high	
+1939-01-01	imports.tin	8.2	thousand tonnes a year	TRADE_66	high	
+1940-01-01	imports.tin	6.6	thousand tonnes a year	TRADE_66	high	
+1938-01-01	imports.rubber	27.3	thousand tonnes a year	TRADE_66	high	Natural rubber; the country also makes its own
+1939-01-01	imports.rubber	30.7	thousand tonnes a year	TRADE_66	high	Natural rubber; the country also makes its own
+1940-01-01	imports.rubber	18.2	thousand tonnes a year	TRADE_66	high	Natural rubber; the country also makes its own
+1938-01-01	imports.rolled_steel	88.5	thousand tonnes a year	TRADE_66	high	
+1939-01-01	imports.rolled_steel	45.8	thousand tonnes a year	TRADE_66	high	
+1940-01-01	imports.rolled_steel	42.3	thousand tonnes a year	TRADE_66	high	
+1938-01-01	imports.oil_products	141.5	thousand tonnes a year	TRADE_66	high	Almost all from the United States: petrol and oils for aircraft that are not made at home
+1939-01-01	imports.oil_products	76.3	thousand tonnes a year	TRADE_66	high	Almost all from the United States: petrol and oils for aircraft that are not made at home
+1940-01-01	imports.oil_products	68.5	thousand tonnes a year	TRADE_66	high	Almost all from the United States: petrol and oils for aircraft that are not made at home
+1938-01-01	exports.oil	1400	thousand tonnes a year	TRADE_66	high	Oil and products, rounded in the source
+1939-01-01	exports.oil	500	thousand tonnes a year	TRADE_66	high	Oil and products, rounded in the source
+1940-01-01	exports.oil	900	thousand tonnes a year	TRADE_66	high	Oil and products, rounded in the source
+1938-01-01	exports.oil_to_germany	26.4	thousand tonnes a year	TRADE_66	high	Oil products
+1939-01-01	exports.oil_to_germany	3.2	thousand tonnes a year	TRADE_66	high	Oil products
+1940-01-01	exports.oil_to_germany	657.4	thousand tonnes a year	TRADE_66	high	Oil products
+1938-01-01	exports.grain	2100	thousand tonnes a year	TRADE_66	medium	Without cereals for groats, rounded in the source; read from a poor scan
+1939-01-01	exports.grain	300	thousand tonnes a year	TRADE_66	medium	Without cereals for groats, rounded in the source; read from a poor scan
+1940-01-01	exports.grain	1200	thousand tonnes a year	TRADE_66	medium	Without cereals for groats, rounded in the source; read from a poor scan
+1938-01-01	exports.manganese_ore	446	thousand tonnes a year	TRADE_66	high	
+1939-01-01	exports.manganese_ore	447	thousand tonnes a year	TRADE_66	high	
+1940-01-01	exports.manganese_ore	263	thousand tonnes a year	TRADE_66	high	
+1940-02-11	agreement.germany.deliver	650	million marks in a year	WP_ECON40	medium	One million tonnes of grain, 900,000 of oil, more than 500,000 of ores; the same worth of machines in return, with six months more to deliver them. The six months from memory
+1941-01-10	agreement.germany.grain	2500	thousand tonnes, promised	WP_ECON41	medium	And one million tonnes of oil.
+# ==== Oil in store: no level found that a sold game could cite. Aviation spirit of high quality was the narrowest point; it was bought in America (imports.oil_products)
+1936-01-01	oil_stock		thousand tonnes			GAP. Unknown to us at both starts
+1939-09-01	oil_stock		thousand tonnes			GAP
+# ==== Gold and money. The size of the reserve was a state secret
+1935-01-01	gold	626	tonnes	GREB_GOLD	medium	State Bank, after T. Green (1999). From 1936 on the books of the bank no longer show all of it
+1936-01-01	gold	626	tonnes	ours	low	The figure of 1935 carried on; purchases from the people and mining go in, machines bought abroad go out
+1936-11-05	gold.from_spain	510	tonnes	WP_GOLD	medium	For safe keeping and in payment of arms; used up by early 1938 by the Soviet account (KOWALSKY). The day from memory
+1939-09-01	gold		tonnes			GAP. Nothing between 1936 and 1948 is published; 1,471.7 tonnes on 1 February 1948 (GREB_GOLD)
+1935-01-01	gold_mined.glavzoloto	67.8	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1936-01-01	gold_mined.glavzoloto	85.5	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1937-01-01	gold_mined.glavzoloto	82.9	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1938-01-01	gold_mined.glavzoloto	69	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1939-01-01	gold_mined.glavzoloto	63.9	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1940-01-01	gold_mined.glavzoloto	79.3	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1941-01-01	gold_mined.glavzoloto	83.3	tonnes a year	GREB_GOLD	high	State trust of the People's Commissariat of Heavy Industry
+1935-01-01	gold_mined.dalstroi	14.5	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1936-01-01	gold_mined.dalstroi	33.3	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1937-01-01	gold_mined.dalstroi	51.4	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1938-01-01	gold_mined.dalstroi	61.9	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1939-01-01	gold_mined.dalstroi	66.3	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1940-01-01	gold_mined.dalstroi	80	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1941-01-01	gold_mined.dalstroi	75.8	tonnes a year	GREB_GOLD	high	Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+# ==== Money for the forces
+1935-01-01	budget_forces	8174	million roubles a year	HARRISON_D	high	Spent. Table 1. In 1935 prices rose when bread came off the ration
+1936-01-01	budget_forces	14858	million roubles a year	HARRISON_D	high	
+1937-01-01	budget_forces	17481	million roubles a year	HARRISON_D	high	
+1938-01-01	budget_forces	23200	million roubles a year	HARRISON_D	high	
+1939-01-01	budget_forces	39200	million roubles a year	HARRISON_D	high	
+1940-01-01	budget_forces	56752	million roubles a year	HARRISON_D	high	
+1935-01-01	budget_total	73572	million roubles a year	HARRISON_D	high	Table 1
+1936-01-01	budget_total	92480	million roubles a year	HARRISON_D	high	Table 1
+1937-01-01	budget_total	106238	million roubles a year	HARRISON_D	high	Table 1
+1938-01-01	budget_total	124039	million roubles a year	HARRISON_D	high	Table 1
+1939-01-01	budget_total	153299	million roubles a year	HARRISON_D	high	Table 1
+1940-01-01	budget_total	174350	million roubles a year	HARRISON_D	high	Table 1
+1936-01-01	budget_forces.asked	18006	million roubles a year	HARRISON_D	high	What the People's Commissariat of Defence asked for; 14,816 were approved. Table 14
+1936-01-01	budget_forces.arms	4558	million roubles a year	HARRISON_D	high	Of the money of 1936: arms and equipment, spent. Table 7
+1937-01-01	budget_forces.arms	5658	million roubles a year	HARRISON_D	high	Table 7
+1940-03-12	war_cost.finland	7500	million roubles	MELT	medium	More than; the whole war
+1941-01-01	budget_forces		million roubles a year			GAP. The plan is known in the literature; no source opened here has it
+# ==== Men
+1936-01-01	men_forces	1219325	men	MELT	high	Table 30, with 137,912 outside the establishment
+1936-01-01	men_army	868493	men	MELT	high	Table 30
+1936-01-01	men_air_force	111157	men	MELT	high	Table 30
+1936-01-01	men_navy	101763	men	MELT	high	Table 30
+1937-01-01	men_forces	1645983	men	MELT	high	Table 30; army 1,145,563, air force 159,603, navy 127,893
+1938-01-01	men_army_and_air	1582057	men	MELT	high	Table 31, without the navy
+1939-01-06	men_forces	2118777	men	MELT	high	Census
+1939-02-24	men_army_and_air	1931962	men	MELT	high	Table 31, without the navy
+1939-09-01	men_forces	2300000	men	ours	medium	The census of January (2.12 million, navy included) and 173,000 reservists called up for Khalkhin Gol, MELT ch. 9. His tables 4 and 40 have 2,485,000 for 1939; that seems to count the frontier and internal troops of the NKVD too
+1939-09-07	called_up	2610136	men	MELT	high	Reservists called to the "great training exercise", table 32
+1939-09-20	men_army_and_air	5289400	men	MELT	high	Table 33
+1939-12-01	men_army_and_air	3273400	men	MELT	high	Table 33
+1940-01-01	men_army_and_air	3851700	men	MELT	high	Table 33
+1940-03-01	men_army_and_air	4416000	men	MELT	high	Table 33; the highest of the Finnish war
+1940-06-01	men_army_and_air	4055479	men	MELT	high	Table 33
+1940-09-01	men_army_and_air	3423499	men	MELT	high	Table 33
+1941-05-20	called_up	805200	men	MELT	high	Reservists called to exercises in May and June, a quarter of what the plan of mobilisation wanted. The day is ours
+1941-06-22	men_forces	4826907	men	KRIVOSHEEV	high	Army and navy on the lists. MELT ch. 12 has 5,774,211: army 4,605,321, air force 475,656, navy 353,752, frontier troops 167,582, internal troops 171,900
+1939-07-01	reserve_trained	7892552	men	MELT	high	Liable men born 1899 to 1918 who had been trained
+1939-07-01	reserve_untrained	4010321	men	MELT	high	The same years, not trained
+1936-01-01	reserve_trained		men			GAP. Most had only the short training of the territorial army
+1941-06-22	called_up.war	29574900	men	KRIVOSHEEV	high	Called up in the whole war beside those already serving
+# ==== What was lost, by the official count: dead, missing and captured, then wounded and sick
+1938-07-29	losses.khasan	960	men	KRIVOSHEEV	high	Outside the map
+1938-07-29	wounded.khasan	3279	men	KRIVOSHEEV	high	
+1939-05-11	losses.khalkhin_gol	9703	men	KRIVOSHEEV	high	Outside the map
+1939-05-11	wounded.khalkhin_gol	15952	men	KRIVOSHEEV	high	
+1939-09-17	losses.poland	1475	men	KRIVOSHEEV	high	Table 94
+1939-09-17	wounded.poland	2383	men	KRIVOSHEEV	high	
+1939-11-30	losses.finland	126875	men	KRIVOSHEEV	high	By the lists of names; the troops had reported 95,348. Others have between 85,000 and 139,000; MELT ch. 4 has 131,476
+1939-11-30	wounded.finland	264908	men	KRIVOSHEEV	high	
+1941-06-22	losses.1941	3137673	men	KRIVOSHEEV	medium	22 June to 31 December; 2,335,482 of them missing or captured
+1941-06-22	wounded.1941	1336147	men	KRIVOSHEEV	medium	
+# ==== Small arms, guns, shells: taken over by the army, a year (HARRISON_D tables A-1, A-2, A-5; the same figures in SOKOLOV table 2)
+1935-01-01	rifles	221	thousand a year	HARRISON_D	high	
+1936-01-01	rifles	403	thousand a year	HARRISON_D	high	
+1937-01-01	rifles	567	thousand a year	HARRISON_D	high	
+1938-01-01	rifles	1171	thousand a year	HARRISON_D	high	
+1939-01-01	rifles	1497	thousand a year	HARRISON_D	high	
+1940-01-01	rifles	1461	thousand a year	HARRISON_D	high	
+1935-01-01	machine_guns	31.8	thousand a year	HARRISON_D	high	
+1936-01-01	machine_guns	31.1	thousand a year	HARRISON_D	high	
+1937-01-01	machine_guns	74.6	thousand a year	HARRISON_D	high	
+1938-01-01	machine_guns	112	thousand a year	HARRISON_D	high	
+1939-01-01	machine_guns	96.4	thousand a year	HARRISON_D	high	
+1935-01-01	guns	4383	guns a year	HARRISON_D	high	Artillery of all calibres with tank guns, table A-5
+1936-01-01	guns	5235	guns a year	HARRISON_D	high	Artillery of all calibres with tank guns, table A-5
+1937-01-01	guns	5443	guns a year	HARRISON_D	high	Artillery of all calibres with tank guns, table A-5
+1938-01-01	guns	12687	guns a year	HARRISON_D	high	Artillery of all calibres with tank guns, table A-5
+1939-01-01	guns	16459	guns a year	HARRISON_D	high	Artillery of all calibres with tank guns, table A-5
+1940-01-01	guns	13724	guns a year	HARRISON_D	high	Artillery of all calibres with tank guns, table A-5
+1935-01-01	guns_small	3395	guns a year	HARRISON_D	high	Below 76 mm
+1936-01-01	guns_small	3695	guns a year	HARRISON_D	high	Below 76 mm
+1937-01-01	guns_small	3738	guns a year	HARRISON_D	high	Below 76 mm
+1938-01-01	guns_small	7300	guns a year	HARRISON_D	high	Below 76 mm
+1939-01-01	guns_small	8965	guns a year	HARRISON_D	high	Below 76 mm
+1940-01-01	guns_small	7063	guns a year	HARRISON_D	high	Below 76 mm
+1935-01-01	guns_medium	974	guns a year	HARRISON_D	high	76 to 152 mm, the borders of the groups are ours
+1936-01-01	guns_medium	1513	guns a year	HARRISON_D	high	76 to 152 mm, the borders of the groups are ours
+1937-01-01	guns_medium	1656	guns a year	HARRISON_D	high	76 to 152 mm, the borders of the groups are ours
+1938-01-01	guns_medium	5262	guns a year	HARRISON_D	high	76 to 152 mm, the borders of the groups are ours
+1939-01-01	guns_medium	7224	guns a year	HARRISON_D	high	76 to 152 mm, the borders of the groups are ours
+1940-01-01	guns_medium	6437	guns a year	HARRISON_D	high	76 to 152 mm, the borders of the groups are ours
+1935-01-01	guns_large	14	guns a year	HARRISON_D	high	
+1936-01-01	guns_large	27	guns a year	HARRISON_D	high	
+1937-01-01	guns_large	49	guns a year	HARRISON_D	high	
+1938-01-01	guns_large	125	guns a year	HARRISON_D	high	
+1939-01-01	guns_large	270	guns a year	HARRISON_D	high	
+1940-01-01	guns_large	224	guns a year	HARRISON_D	high	
+1937-01-01	mortars	1587	mortars a year	HARRISON_D	high	
+1938-01-01	mortars	377	mortars a year	HARRISON_D	high	
+1939-01-01	mortars	4457	mortars a year	HARRISON_D	high	
+1940-01-01	mortars	38349	mortars a year	HARRISON_D	high	
+1935-01-01	shells	1578	thousand rounds a year	HARRISON_D	high	
+1936-01-01	shells	5200	thousand rounds a year	HARRISON_D	high	
+1937-01-01	shells	4924	thousand rounds a year	HARRISON_D	high	
+1938-01-01	shells	12426	thousand rounds a year	HARRISON_D	high	
+1939-01-01	shells	18099	thousand rounds a year	HARRISON_D	high	
+1940-01-01	shells	14921	thousand rounds a year	HARRISON_D	high	
+1938-01-01	mortar_bombs	603	thousand rounds a year	HARRISON_D	high	
+1939-01-01	mortar_bombs	2741	thousand rounds a year	HARRISON_D	high	
+1940-01-01	mortar_bombs	18285	thousand rounds a year	HARRISON_D	high	
+1935-01-01	bombs	154	thousand a year	HARRISON_D	high	
+1937-01-01	bombs	795	thousand a year	HARRISON_D	high	
+1938-01-01	bombs	1728	thousand a year	HARRISON_D	high	
+1939-01-01	bombs	2834	thousand a year	HARRISON_D	high	
+1940-01-01	bombs	7691	thousand a year	HARRISON_D	high	
+1935-01-01	cartridges	612	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1936-01-01	cartridges	722	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1937-01-01	cartridges	1015	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1938-01-01	cartridges	1848	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1939-01-01	cartridges	2194	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1940-01-01	cartridges	2820	million a year	HARRISON_D	high	The source prints thousands; SOKOLOV table 2 has the same figures in millions
+# ==== Tanks, lorries, aircraft
+1935-01-01	tanks	3055	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
+1936-01-01	tanks	4804	tanks a year	HARRISON_D	medium	Taken over by the army, table A-5; the planning office counted 3,935 made (table A-3), which the rows by weight below follow
+1937-01-01	tanks	1559	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
+1938-01-01	tanks	2271	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
+1939-01-01	tanks	2986	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
+1940-01-01	tanks	2790	tanks a year	HARRISON_D	high	Taken over by the army, table A-5
+1935-01-01	tanks.heavy	7	tanks a year	HARRISON_D	high	Made, table A-3; from 1940 the KV
+1936-01-01	tanks.heavy	15	tanks a year	HARRISON_D	high	Made, table A-3; from 1940 the KV
+1937-01-01	tanks.heavy	10	tanks a year	HARRISON_D	high	Made, table A-3; from 1940 the KV
+1938-01-01	tanks.heavy	11	tanks a year	HARRISON_D	high	Made, table A-3; from 1940 the KV
+1939-01-01	tanks.heavy	6	tanks a year	HARRISON_D	high	Made, table A-3; from 1940 the KV
+1940-01-01	tanks.heavy	243	tanks a year	HARRISON_D	high	Made, table A-3; from 1940 the KV
+1935-01-01	tanks.medium	532	tanks a year	HARRISON_D	high	Made, table A-3. The source counts the BT as medium, our reading
+1936-01-01	tanks.medium	1150	tanks a year	HARRISON_D	high	Made, table A-3. The source counts the BT as medium, our reading
+1937-01-01	tanks.medium	816	tanks a year	HARRISON_D	high	Made, table A-3. The source counts the BT as medium, our reading
+1938-01-01	tanks.medium	1198	tanks a year	HARRISON_D	high	Made, table A-3. The source counts the BT as medium, our reading
+1939-01-01	tanks.medium	1472	tanks a year	HARRISON_D	high	Made, table A-3. The source counts the BT as medium, our reading
+1940-01-01	tanks.medium	833	tanks a year	HARRISON_D	high	Made, table A-3. The source counts the BT as medium, our reading
+1935-01-01	tanks.light	2455	tanks a year	HARRISON_D	high	Made, table A-3
+1936-01-01	tanks.light	2770	tanks a year	HARRISON_D	high	Made, table A-3
+1937-01-01	tanks.light	732	tanks a year	HARRISON_D	high	Made, table A-3
+1938-01-01	tanks.light	1061	tanks a year	HARRISON_D	high	Made, table A-3
+1939-01-01	tanks.light	1508	tanks a year	HARRISON_D	high	Made, table A-3
+1940-01-01	tanks.light	1620	tanks a year	HARRISON_D	high	Made, table A-3
+1935-01-01	lorries	77747	lorries and buses a year	NARKHOZ_ENG	high	The whole country; the army got a part
+1936-01-01	lorries	132809	lorries and buses a year	NARKHOZ_ENG	high	The whole country; the army got a part
+1937-01-01	lorries	181607	lorries and buses a year	NARKHOZ_ENG	high	The whole country; the army got a part
+1938-01-01	lorries	184128	lorries and buses a year	NARKHOZ_ENG	high	The whole country; the army got a part
+1939-01-01	lorries	182040	lorries and buses a year	NARKHOZ_ENG	high	The whole country; the army got a part
+1940-01-01	lorries	139879	lorries and buses a year	NARKHOZ_ENG	high	The whole country; the army got a part
+1935-01-01	cars	18969	cars a year	NARKHOZ_ENG	high	
+1936-01-01	cars	3679	cars a year	NARKHOZ_ENG	high	
+1937-01-01	cars	18250	cars a year	NARKHOZ_ENG	high	
+1938-01-01	cars	26986	cars a year	NARKHOZ_ENG	high	
+1939-01-01	cars	19647	cars a year	NARKHOZ_ENG	high	
+1940-01-01	cars	5511	cars a year	NARKHOZ_ENG	high	
+1935-01-01	fighters	776	aircraft a year	HARRISON_D	high	Table A-4
+1936-01-01	fighters	938	aircraft a year	HARRISON_D	high	Table A-4
+1937-01-01	fighters	2129	aircraft a year	HARRISON_D	high	Table A-4
+1938-01-01	fighters	2016	aircraft a year	HARRISON_D	high	Table A-4
+1939-01-01	fighters	4150	aircraft a year	HARRISON_D	high	Table A-4
+1940-01-01	fighters	4657	aircraft a year	HARRISON_D	high	Table A-4
+1935-01-01	bombers	59	aircraft a year	HARRISON_D	high	Table A-4
+1936-01-01	bombers	341	aircraft a year	HARRISON_D	high	Table A-4
+1937-01-01	bombers	1303	aircraft a year	HARRISON_D	high	Table A-4
+1938-01-01	bombers	2017	aircraft a year	HARRISON_D	high	Table A-4
+1939-01-01	bombers	2744	aircraft a year	HARRISON_D	high	Table A-4
+1940-01-01	bombers	3674	aircraft a year	HARRISON_D	high	Table A-4
+1935-01-01	reconnaissance	416	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1936-01-01	reconnaissance	553	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1937-01-01	reconnaissance	277	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1938-01-01	reconnaissance	197	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1939-01-01	reconnaissance	586	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1940-01-01	reconnaissance	122	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1935-01-01	trainers	163	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1936-01-01	trainers	470	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1937-01-01	trainers	655	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1938-01-01	trainers	1111	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1939-01-01	trainers	2997	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1940-01-01	trainers	1891	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1935-01-01	transports_and_others	198	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1936-01-01	transports_and_others	386	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1937-01-01	transports_and_others	71	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1938-01-01	transports_and_others	128	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1939-01-01	transports_and_others	281	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1940-01-01	transports_and_others	221	aircraft a year	HARRISON_D	medium	Table A-4, share estimated in the source
+1935-01-01	aircraft	1612	aircraft a year	HARRISON_D	high	Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1936-01-01	aircraft	2688	aircraft a year	HARRISON_D	high	Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1937-01-01	aircraft	4435	aircraft a year	HARRISON_D	high	Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1938-01-01	aircraft	5469	aircraft a year	HARRISON_D	high	Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1939-01-01	aircraft	10758	aircraft a year	HARRISON_D	high	Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1940-01-01	aircraft	10565	aircraft a year	HARRISON_D	high	Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+# ==== 1941 by quarter, a monthly average each, made in all (HARRISON_DFC table 3). The first two quarters of aircraft are one average for the half year
+1941-01-01	aircraft_monthly	993	aircraft a month	HARRISON_DFC	high	
+1941-04-01	aircraft_monthly	993	aircraft a month	HARRISON_DFC	high	
+1941-07-01	aircraft_monthly	2200	aircraft a month	HARRISON_DFC	high	
+1941-10-01	aircraft_monthly	1059	aircraft a month	HARRISON_DFC	high	
+1941-01-01	tanks_monthly	349	tanks and assault guns a month	HARRISON_DFC	high	
+1941-04-01	tanks_monthly	455	tanks and assault guns a month	HARRISON_DFC	high	
+1941-07-01	tanks_monthly	660	tanks and assault guns a month	HARRISON_DFC	high	
+1941-10-01	tanks_monthly	732	tanks and assault guns a month	HARRISON_DFC	high	
+1941-01-01	tanks_monthly.heavy_and_medium	265	tanks a month	HARRISON_DFC	high	
+1941-04-01	tanks_monthly.heavy_and_medium	365	tanks a month	HARRISON_DFC	high	
+1941-07-01	tanks_monthly.heavy_and_medium	477	tanks a month	HARRISON_DFC	high	
+1941-10-01	tanks_monthly.heavy_and_medium	384	tanks a month	HARRISON_DFC	high	
+1941-01-01	tanks_monthly.light	83	tanks a month	HARRISON_DFC	high	
+1941-04-01	tanks_monthly.light	90	tanks a month	HARRISON_DFC	high	
+1941-07-01	tanks_monthly.light	184	tanks a month	HARRISON_DFC	high	
+1941-10-01	tanks_monthly.light	348	tanks a month	HARRISON_DFC	high	
+1941-01-01	small_arms_monthly	162	thousand a month	HARRISON_DFC	high	Rifles, carbines, automatic weapons, pistols
+1941-04-01	small_arms_monthly	179	thousand a month	HARRISON_DFC	high	Rifles, carbines, automatic weapons, pistols
+1941-07-01	small_arms_monthly	347	thousand a month	HARRISON_DFC	high	Rifles, carbines, automatic weapons, pistols
+1941-10-01	small_arms_monthly	291	thousand a month	HARRISON_DFC	high	Rifles, carbines, automatic weapons, pistols
+1941-01-01	cartridges_monthly	305	million a month	HARRISON_DFC	high	
+1941-04-01	cartridges_monthly	346	million a month	HARRISON_DFC	high	
+1941-07-01	cartridges_monthly	510	million a month	HARRISON_DFC	high	
+1941-10-01	cartridges_monthly	284	million a month	HARRISON_DFC	high	
+1941-01-01	guns_monthly	1247	guns a month	HARRISON_DFC	high	
+1941-04-01	guns_monthly	2020	guns a month	HARRISON_DFC	high	
+1941-07-01	guns_monthly	4605	guns a month	HARRISON_DFC	high	
+1941-10-01	guns_monthly	5644	guns a month	HARRISON_DFC	high	
+1941-01-01	guns_monthly.tank	320	guns a month	HARRISON_DFC	high	
+1941-04-01	guns_monthly.tank	693	guns a month	HARRISON_DFC	high	
+1941-07-01	guns_monthly.tank	753	guns a month	HARRISON_DFC	high	
+1941-10-01	guns_monthly.tank	538	guns a month	HARRISON_DFC	high	
+1941-01-01	guns_monthly.anti_aircraft	385	guns a month	HARRISON_DFC	high	
+1941-04-01	guns_monthly.anti_aircraft	532	guns a month	HARRISON_DFC	high	
+1941-07-01	guns_monthly.anti_aircraft	911	guns a month	HARRISON_DFC	high	
+1941-10-01	guns_monthly.anti_aircraft	201	guns a month	HARRISON_DFC	high	
+1941-01-01	shells_bombs_mortar_bombs_monthly	3.8	million a month	HARRISON_DFC	high	
+1941-04-01	shells_bombs_mortar_bombs_monthly	5.3	million a month	HARRISON_DFC	high	
+1941-07-01	shells_bombs_mortar_bombs_monthly	9.9	million a month	HARRISON_DFC	high	
+1941-10-01	shells_bombs_mortar_bombs_monthly	8.7	million a month	HARRISON_DFC	high	
+1941-10-01	works_moved	1523	large works	MSU_EVAC	high	July to the winter, more than a tenth of all industry; most arms works among them (HARRISON_HWJ)
+# ==== What the army had
+1936-01-01	tanks_held	8000	tanks	OOB	low	As in data/nation/nations.tsv. Added up from 1930 the works had delivered some 14,000, small tankettes and worn-out ones with them (HARRISON_D)
+1937-01-01	aircraft_held	10742	aircraft	MELT	high	With schools and navy, table 28. 4,688 on 1 January 1934
+1936-01-01	aircraft_held		aircraft			GAP. Between the 4,688 of 1934 and the 10,742 of 1937; no level of the day found
+1936-01-01	guns_and_mortars_held		guns and mortars			GAP. Also open for 1936: shells in store, lorries of the army, radios
+1939-01-01	tanks_held	21100	tanks	MELT	high	Table 40
+1939-01-01	aircraft_held	7714	combat aircraft	MELT	high	Without schools and navy, table 28
+1939-01-01	guns_and_mortars_held	55800	guns and mortars	MELT	high	Table 40
+1939-07-01	aircraft_held	11167	aircraft	MELT	high	Table 28
+1939-09-01	tanks_held	21110	tanks	MELT	high	Summer 1939, table 4
+1939-09-01	guns_and_mortars_held	55790	guns and mortars	MELT	high	Summer 1939, table 4
+1941-06-22	rifles_held	7740	thousand	KRIVOSHEEV	high	Table 186. 5,550,000 lost by the end of the year, 1,570,000 came in
+1941-06-22	machine_guns_held	248.9	thousand	KRIVOSHEEV	high	Light 170.4, heavy 76.3, large calibre 2.2; 190,800 lost in the year
+1941-06-22	guns_and_mortars_held	112.8	thousand	KRIVOSHEEV	high	101,100 lost in the year
+1941-06-22	tanks_held	22600	tanks	KRIVOSHEEV	high	500 heavy, 900 medium, 21,200 light. 20,500 lost in the year. MELT table 40 has 25,700 in all
+1941-06-22	aircraft_held	20000	combat aircraft	KRIVOSHEEV	high	And 12,100 others. 17,900 combat aircraft lost in the year, 10,300 of them in the air
+1941-06-22	vehicles_held	272600	lorries and cars	KRIVOSHEEV	high	159,000 lost in the year, 204,900 came in, most from farms and works
+1941-06-22	radios_held	37400	sets	KRIVOSHEEV	high	
+1941-12-31	rifles_held	3760	thousand	KRIVOSHEEV	high	
+1941-12-31	tanks_held	7700	tanks	KRIVOSHEEV	high	6,300 of them light
+1941-12-31	guns_and_mortars_held	70.1	thousand	KRIVOSHEEV	high	
+1941-12-31	aircraft_held	12000	combat aircraft	KRIVOSHEEV	high	
+1941-04-01	shells_held.76mm_division	1509	rounds a gun	SOKOLOV	high	1,410 were wanted for three months. Table 5
+1941-04-01	shells_held.76mm_anti_aircraft	1086	rounds a gun	SOKOLOV	high	1,450 were wanted
+1941-04-01	shells_held.45mm	740	rounds a gun	SOKOLOV	high	1,650 were wanted
+1941-04-01	shells_held.122mm_howitzer_1938	285	rounds a gun	SOKOLOV	high	1,170 were wanted
+# ==== Ships
+1936-01-01	fleet.battleships	3	ships	data/oob/ships_1936-01-01.tsv	high	From before 1917, one of them being rebuilt
+1936-01-01	fleet.cruisers	6	ships	data/oob/ships_1936-01-01.tsv	medium	Old, two of them school ships
+1936-01-01	fleet.destroyers	17	ships	data/oob/ships_1936-01-01.tsv	medium	Five more building
+1936-01-01	fleet.submarines	80	ships	ours	low	126 a year later (data/oob/ships_1936-01-01.tsv) less the 46 that entered service in 1936 (HARRISON_D table 4)
+1939-09-01	fleet.battleships	3	ships	MELT	high	Table 4
+1939-09-01	fleet.light_cruisers	6	ships	MELT	high	Table 4
+1939-09-01	fleet.destroyers	34	ships	MELT	high	Table 4
+1939-09-01	fleet.submarines	168	ships	MELT	high	Table 4
+1941-06-22	fleet.submarines	212	ships	KRIVOSHEEV	high	36 lost and 20 added in the year
+1941-06-22	fleet.surface_ships	235	ships	KRIVOSHEEV	high	Without boats; 121 lost in the year
+1941-06-22	fleet.boats	466	ships	KRIVOSHEEV	high	Torpedo boats and others
+1935-01-01	built.surface_ships	3	ships a year	HARRISON_D	high	Entered service, table 4
+1936-01-01	built.surface_ships	13	ships a year	HARRISON_D	high	Entered service, table 4
+1937-01-01	built.surface_ships	6	ships a year	HARRISON_D	high	Entered service, table 4
+1938-01-01	built.surface_ships	16	ships a year	HARRISON_D	high	Entered service, table 4
+1939-01-01	built.surface_ships	14	ships a year	HARRISON_D	high	Entered service, table 4
+1940-01-01	built.surface_ships	8	ships a year	HARRISON_D	high	Entered service, table 4
+1935-01-01	built.surface_tonnage	1463	tons a year	HARRISON_D	high	Table 4
+1936-01-01	built.surface_tonnage	7360	tons a year	HARRISON_D	high	Table 4
+1937-01-01	built.surface_tonnage	2156	tons a year	HARRISON_D	high	Table 4
+1938-01-01	built.surface_tonnage	40474	tons a year	HARRISON_D	high	Table 4
+1939-01-01	built.surface_tonnage	32048	tons a year	HARRISON_D	high	Table 4
+1940-01-01	built.surface_tonnage	45058	tons a year	HARRISON_D	high	Table 4
+1935-01-01	built.submarines	32	ships a year	HARRISON_D	high	Table 4
+1936-01-01	built.submarines	46	ships a year	HARRISON_D	high	Table 4
+1937-01-01	built.submarines	9	ships a year	HARRISON_D	high	Table 4
+1938-01-01	built.submarines	14	ships a year	HARRISON_D	high	Table 4
+1939-01-01	built.submarines	14	ships a year	HARRISON_D	high	Table 4
+1940-01-01	built.submarines	24	ships a year	HARRISON_D	high	Table 4
+1935-01-01	built.submarine_tonnage	13777	tons a year	HARRISON_D	high	Table 4
+1936-01-01	built.submarine_tonnage	25110	tons a year	HARRISON_D	high	Table 4
+1937-01-01	built.submarine_tonnage	4869	tons a year	HARRISON_D	high	Table 4
+1938-01-01	built.submarine_tonnage	8800	tons a year	HARRISON_D	high	Table 4
+1939-01-01	built.submarine_tonnage	8845	tons a year	HARRISON_D	high	Table 4
+1940-01-01	built.submarine_tonnage	16390	tons a year	HARRISON_D	high	Table 4
+1941-01-01	built.surface_ships	2	ships in half a year	HARRISON_D	high	January to June, 23,230 tons
+1941-01-01	built.submarines	7	ships in half a year	HARRISON_D	high	January to June, 3,980 tons
+# ==== What went abroad and what came. Shipments to Spain in data/oob/spain_aid.tsv; losses in the war there: 189 dead and missing (KRIVOSHEEV)
+1937-09-14	sent.aircraft_to_china	225	aircraft	WP_ZET	medium	The first order: 62 I-15, 93 I-16, 62 bombers, 8 trainers. The day from memory
+1938-01-01	credit.china	250	million dollars	WP_ZET	medium	Three loans, 1938 and 1939, paid in tea, wool, leather and metals
+1941-10-01	from_abroad.tanks_and_aircraft		a month			GAP here: British deliveries by quarter stand in data/countries/GB/accounts.tsv and in POSTAN (1,800 aircraft and 2,250 tanks promised to June 1942)

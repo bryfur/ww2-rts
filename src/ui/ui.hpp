@@ -13,6 +13,10 @@ namespace ui {
 std::string odds(int percent);                                  // of our strength against his, in words
 std::string hours(int h);
 Spot midway(Spot a, Spot b, int seed);                          // of an arrow that is bent a little
+// data/countries/<ID> of a country, for what it says of itself; WW2_COUNTRIES names another folder than data/countries.
+std::string countries();
+std::string idOf(const campaign::Campaign&, uint8_t nation);          // "FR"; empty if it has no government here
+std::string office(const app::Game&, const char* key, const char* other);          // who writes to him: "Quai d'Orsay"; `other` if his country has no such word
 std::string the(const std::string& name);                       // "the Netherlands"
 std::string thousands(int64_t n);                               // 12,345
 
@@ -23,9 +27,8 @@ public:
     void update(app::View&, app::Game&) override;
     void under(app::View&, app::Game&) override;
     void overlay(app::View&, app::Game&) override;
-    void begin(app::Game&) override;
+    void take(app::Game&, const app::Opening&) override;
     void save(app::Game&, savefile::File&) override;
-    bool load(app::Game&, const savefile::File&) override;
 
 private:
     // ui.cpp: input and state
@@ -118,6 +121,7 @@ private:
     void formationSheet(Paint&, app::Game&);
     void morningSheet(Paint&, app::Game&);
     void endSheet(Paint&, app::Game&);
+    void overSheet(Paint&, app::Game&);
     void warTag(Paint&, app::Game&);
     void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
@@ -166,6 +170,7 @@ private:
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
     enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
+    bool overShown_ = false, over_all_ = false;                // his own war is at an end, by his fall or his enemies'; over_all_: that is what the end sheet speaks of
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
 
@@ -178,6 +183,14 @@ private:
     std::map<int, int> turns_;                                  // [question]: the stage and the day it was last told of
     int forcing_ = -1;                                         // asked once whether to march now
 
+    // choose.cpp: the front page: when one begins, and as whom
+    void choosePage(Paint&, app::Game&);
+    bool chooseKey(int key, app::Game&);
+    void beginAs(app::Game&);
+    void overOwn(app::Game&) const;
+    bool fronts() const { return !begun_ ? menu_ == Menu || menu_ == Starts : menu_ == Starts; }        // it lies there now
+    int year_ = 1, who_ = 0;
+    double choseAt_ = -10, leftX_ = 0, leftY_ = 0, leftDist_ = 1e6;        // where one looked before beginning anew
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
@@ -397,12 +410,12 @@ private:
     void savesPage(Paint&, app::Game&, Rect);
     void settingsPage(Paint&, app::Game&, Rect);
     void keysPage(Paint&, app::Game&, Rect);
-    void startsPage(Paint&, app::Game&, Rect);
     int asks_ = -1;                                            // the key that waits for a new place
     bool fresh_ = false;                                       // a setting that needs a new start has been changed
     void creditsPage(Paint&, Rect);                            // data/CREDITS.md: whoever's licence asks to be named
     std::vector<std::string> credits_;
     int creditsTop_ = 0;
+    void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
     bool modal() const { return menu_ || tonight_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
@@ -414,6 +427,7 @@ private:
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
     app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
     app::Paper westPaper(app::Game&);
+    int westFrom_ = -1;                                        // the hour the paper first lay there; saved
     int westAt_ = -1, west_[2] = {}, westThere_[2] = {}, westAll_ = 0;       // the days it offers, and how many divisions are there by then
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
     void traySheet(Paint&, app::Game&);

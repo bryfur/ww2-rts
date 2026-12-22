@@ -16,7 +16,6 @@ public:
     void update(View& v, Game& g) override { gather(v, g), hulls_.update(v, g); }
     void draw(View& v, Game& g) override { hulls_.draw(v, g); }
     void under(View& v, Game& g) override { counters(v, g); }
-    void begin(Game& g) override { g.squadron = -1; }
     void shutdown(Gpu& gpu) override { hulls_.shutdown(gpu); }
 private:
     // The second of the hour that is laid out in the war's state.
@@ -75,7 +74,7 @@ private:
     // One counter for whatever would lie on one spot of the screen: a flotilla from near, a harbour full, a fleet from far.
     void counters(View& v, Game& g) {
         g.seaCounters.clear();
-        if (!g.war || !g.war->sea) return;
+        if (!g.war || !g.war->sea || g.veiled) return;
         const Navy& n = g.war->sea;
         const float dist = float(v.camera.dist), S = v.scale, near = ramp(30e3f, 46e3f, dist);
         if (near <= 0.01f && g.squadron < 0) return;

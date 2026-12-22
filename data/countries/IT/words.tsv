@@ -1,0 +1,137 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts.
+# Offices are written as they stand in the middle of a sentence. {n}: the number. Titles are given as they were used; that is not a judgement.
+# Sources: Favagrossa and Dallolio IT_FENIZIO; Guarneri, Riccardi and the ministry of November 1937 IT_CATALANO; Pricolo IT_DEROIT. The other persons and days are from memory and wait for a second reader. The day on which Ciano took office is given as 9 or 11 June 1936.
+# The persons are those of history. Mussolini held the ministries of War, Navy and Air himself; the work was done by the under-secretaries, who were mostly the chiefs of staff as well.
+# ==== The state
+1936-01-01		state	Italy
+1936-01-01		state.sentence	Italy
+1936-01-01		state.short	Italy
+1936-01-01		state.full	the Kingdom of Italy
+1936-01-01	1936-05-08	empire	the Italian colonies
+1936-05-09		empire	the Italian Empire
+1936-01-01		capital	Rome
+1936-01-01		ours	Italian
+1936-01-01		people	the Italians
+1936-01-01		person	an Italian
+1936-01-01		persons	Italians
+1936-01-01		government	the Council of Ministers
+1936-01-01		government.seat	Palazzo Venezia
+1936-01-01	1939-03-22	parliament	the Chamber of Deputies and the Senate
+1939-03-23		parliament	the Chamber of Fasci and Corporations and the Senate
+1936-01-01		party	the National Fascist Party
+1936-01-01		party.council	the Grand Council of Fascism
+1936-01-01		foreign	Palazzo Chigi
+1936-01-01		foreign.full	the Ministry of Foreign Affairs
+1936-01-01		treasury	the Ministry of Finance
+1936-01-01	1937-11-19	exchange	the Under-Secretariat for Trade and Currency
+1937-11-20		exchange	the Ministry for Trade and Currency
+1936-01-01		warministry	the Ministry of War
+1936-01-01		airministry	the Air Ministry
+1936-01-01		admiralty	the Ministry of the Navy
+1936-01-01	1937-04-07	colonial	the Ministry of the Colonies
+1937-04-08		colonial	the Ministry of Italian Africa
+1936-01-01	1940-05-22	supply	the General Commissariat for War Production
+1940-05-23		supply	the Under-Secretariat for War Production
+1936-01-01		interior	the Ministry of the Interior
+1936-01-01		corporations	the Ministry of Corporations
+# ==== The staffs
+1936-01-01	1940-06-10	highcommand	the General Staff
+1940-06-11		highcommand	the Comando Supremo
+1936-01-01		highcommand.committee	the Supreme Commission of Defence
+1936-01-01		staff	the Army Staff
+1936-01-01		staff.short	the Army Staff
+1936-01-01	1940-06-09	airstaff	the Air Staff
+1940-06-10		airstaff	Superaereo
+1936-01-01	1940-05-31	navalstaff	the Naval Staff
+1940-06-01		navalstaff	Supermarina
+# ==== What large formations are called
+1936-01-01		army	army
+1936-01-01		armygroup	army group
+1936-01-01		corps	corps
+1936-01-01		division	division
+1936-01-01	1938-10-31	division.note	a division of three regiments
+1938-11-01		division.note	a division of two regiments
+1936-01-01		airfleet	Squadra Aerea
+1936-01-01		airfleet.plain	air fleet
+1936-01-01		aircorps	air division
+1936-01-01		airbrigade	brigade
+1936-01-01		airwing	stormo
+1936-01-01		airgroup	gruppo
+1936-01-01		airunit	squadriglia
+1936-01-01		fleet.home	the 1st Squadron
+1936-01-01		fleet.south	the 2nd Squadron
+1936-01-01		fortress	the Vallo Alpino
+1936-01-01	1937-04-27	fortress.troops	the garrisons of the frontier works
+1937-04-28		fortress.troops	the Frontier Guard
+1936-01-01		militia	the Blackshirt Militia
+1936-01-01		militia.person	a Blackshirt
+1936-01-01		mountain	Alpini
+1936-01-01		rifles	Bersaglieri
+1936-01-01		police.military	the Carabinieri
+1936-01-01		colonialtroops	the colonial troops
+1936-01-01		colonialsoldier	an Askari
+1937-02-17	1939-05-31	expedition	the Corps of Volunteer Troops
+1941-07-10		expedition	the Expeditionary Corps in Russia
+1936-01-01		reservists	the men on leave
+1936-01-01		army.name	the Royal Army
+1936-01-01		navy.name	the Royal Navy
+1936-01-01		airforce.name	the Royal Air Force of Italy
+1936-01-01		tank	tank
+1936-01-01		conscript	conscript
+# ==== Money. A sum is written with the L. in front and points between the thousands: L. 1.250.000. In an English text we write 1,250,000 lire. 100 centesimi to the lira. Large sums in milliards: a thousand million
+1936-01-01		currency	lira
+1936-01-01		currency.plural	lire
+1936-01-01		currency.sign	L.
+1936-01-01		currency.sum	{n} lire
+1936-01-01		currency.million	{n} million lire
+1936-01-01		currency.milliard	{n} thousand million lire
+1936-01-01		currency.foreign	gold and foreign currency
+1936-01-01		centralbank	the Bank of Italy
+# ==== Persons, for headings and signatures
+1936-01-01	1936-05-08	head.state.title	the King
+1936-05-09	1939-04-15	head.state.title	the King and Emperor
+1939-04-16		head.state.title	the King and Emperor, King of Albania
+1936-01-01		head.state	Victor Emmanuel III
+1936-01-01		head.government.title	the Head of the Government
+1936-01-01		head.government.duce	the Duce
+1936-01-01		head.government	Benito Mussolini
+1936-01-01	1936-06-08	minister.foreign	Benito Mussolini
+1936-06-09		minister.foreign	Galeazzo Ciano
+1936-01-01		minister.war	Benito Mussolini
+1936-01-01		minister.air	Benito Mussolini
+1936-01-01		minister.navy	Benito Mussolini
+1936-01-01	1936-10-06	undersecretary.war	General Federico Baistrocchi
+1936-10-07	1939-10-31	undersecretary.war	General Alberto Pariani
+1939-10-31	1940-11-30	undersecretary.war	General Ubaldo Soddu
+1940-11-30	1941-05-24	undersecretary.war	General Alfredo Guzzoni
+1941-05-24		undersecretary.war	General Antonio Scuero
+1936-01-01		minister.treasury	Paolo Thaon di Revel
+1936-01-01	1939-10-30	minister.exchange	Felice Guarneri
+1939-10-31		minister.exchange	Raffaello Riccardi
+1936-01-01	1939-08-31	minister.supply	General Alfredo Dallolio
+1939-09-01		minister.supply	General Carlo Favagrossa
+1936-01-01	1936-06-08	minister.colonies	Benito Mussolini
+1936-06-09	1937-11-19	minister.colonies	Alessandro Lessona
+1937-11-20	1939-10-30	minister.colonies	Benito Mussolini
+1939-10-31		minister.colonies	Attilio Teruzzi
+1936-01-01	1939-10-30	party.secretary	Achille Starace
+1939-10-31	1940-10-29	party.secretary	Ettore Muti
+1940-10-30	1941-12-25	party.secretary	Adelchi Serena
+1941-12-26		party.secretary	Aldo Vidussoni
+1936-01-01	1940-12-05	chief.highcommand	Marshal Pietro Badoglio
+1940-12-06		chief.highcommand	General Ugo Cavallero
+1936-01-01	1936-10-06	chief.staff	General Federico Baistrocchi
+1936-10-07	1939-11-02	chief.staff	General Alberto Pariani
+1939-11-03	1941-03-23	chief.staff	Marshal Rodolfo Graziani
+1941-03-24		chief.staff	General Mario Roatta
+1936-01-01	1940-12-07	chief.navy	Admiral Domenico Cavagnari
+1940-12-08		chief.navy	Admiral Arturo Riccardi
+1936-01-01	1939-11-09	chief.air	General Giuseppe Valle
+1939-11-10	1941-11-14	chief.air	General Francesco Pricolo
+1941-11-15		chief.air	General Rino Corso Fougier
+1936-05-09	1936-06-10	viceroy	Marshal Pietro Badoglio
+1936-06-11	1937-12-20	viceroy	Marshal Rodolfo Graziani
+1937-12-21	1941-05-19	viceroy	Amedeo, Duke of Aosta
+1936-01-01	1940-06-28	governor.libya	Italo Balbo
+1940-07-01	1941-02-10	governor.libya	Marshal Rodolfo Graziani

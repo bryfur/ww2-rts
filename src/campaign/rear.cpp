@@ -59,7 +59,7 @@ void Losses::hear(const Campaign& c) {
     }
 }
 
-Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known, bool all) {
+Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known, bool all, const battlefield::Layout* l) {
     Glimpse o;
     const Ground& g = *c.ground;
     const int here = g.cellAt(x, y);
@@ -97,7 +97,7 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
     auto open = [&](int cell, uint8_t nation) { return cell >= 0 && (all || !c.enemies(c.player, nation)) && std::hypot(g.mapX(cell) - x, g.mapY(cell) - y) < 24e3; };
     for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; !u.gone_() && !u.been.empty() && u.been.back().kind == Post::Garrison && std::hypot(g.mapX(u.cell) - x, g.mapY(u.cell) - y) < 220e3 && (all || !known || known(int(i)) >= 600)) {
         const Type& t = c.types[size_t(u.type)];
-        o.homes.push_back({u.id, int(i), u.nation, u.men, std::max(1, t.men), u.experience, u.tanks, t.kind == Type::Cavalry, t.motorised || t.armoured});
+        o.homes.push_back({u.id, int(i), u.nation, u.men, std::max(1, t.men), u.experience, u.tanks, t.kind == Type::Cavalry, t.motorised || t.armoured, l && !l->quarters.count(u.id) ? battlefield::quartersOf(*l, c, int(i)) : std::vector<battlefield::Quarter>()});
     }
     for (size_t i = 0; i < c.wings.size(); ++i) if (const Wing& w = c.wings[i]; w.planes > 0 && open(w.cell, w.nation)) o.flocks.push_back({int(i), w.cell, w.planes, w.ready, w.plane, w.nation, w.role, w.sortie});
     for (size_t i = 0; i < c.hqs.size(); ++i) if (const Hq& q = c.hqs[i]; open(q.cell, q.nation) && !c.nations[q.nation].fallen) o.staffs.push_back({int(i), q.cell, q.level, q.nation});

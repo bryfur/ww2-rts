@@ -61,7 +61,7 @@ struct Glimpse {
     struct Staff { int hq, cell, level; uint8_t nation; };
     struct Heavy { int troop, cell, guns, calibre, facing; uint8_t nation; };
     std::vector<Heavy> heavies;                                 // artillery of corps and armies that no division has at the moment
-    struct Home { std::string id; int unit; uint8_t nation; int men, paper, experience, tanks; bool horse, motor; };
+    struct Home { std::string id; int unit; uint8_t nation; int men, paper, experience, tanks; bool horse, motor; std::vector<battlefield::Quarter> own; };       // own: the barracks of one that was not there at the start
     std::vector<std::string> names;                             // [nation]
     std::vector<Home> homes;                                    // divisions in their barracks, as far as one may look into them
     std::vector<Flock> flocks;                                  // groups of aircraft on their fields
@@ -73,7 +73,7 @@ struct Glimpse {
     bool friends(uint8_t a, uint8_t b) const { const Side* s = side(a); return a == b || (s && (s->friends >> b & 1)); }
 };
 // `known`: how well the player knows of a division, 0 to 1000; null: everybody is looked at.
-Glimpse glimpse(const campaign::Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known = {}, bool all = true);        // all: also the enemy's airfields and staffs
+Glimpse glimpse(const campaign::Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known = {}, bool all = true, const battlefield::Layout* l = nullptr);        // l: for the barracks of divisions raised later. all: also the enemy's airfields and staffs
 std::vector<Stream> behind(const Glimpse& c, const battlefield::Layout& l, double reach);
 
 class Rear {

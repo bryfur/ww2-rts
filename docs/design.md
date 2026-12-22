@@ -289,6 +289,22 @@ Companies out of contact skip all this and update about hourly.
 **Where it was tried:** `out/battle` (Mokra, no works: the same to the last bit, before bombs were made to hit a platoon less than a company; since then 421 and 274 lost for 424 and 278), `out/westerplatte`, `out/wgorka` (four works of class D at Węgierska Górka, 2 and 3 September), `out/test_garrison`, and `test_rules`. One number was set by one of these places:
 the four hours of a platoon of engineers, by Węgierska Górka. `--without works` and `--without wire` take the rules away in `battle` and `wgorka`.
 
+### Rules that came out of whole wars (21 and 22 December 2026)
+
+Compared seed by seed, eight wars of fourteen days each, unless said otherwise.
+
+- **Patrols.** Without them staffs lost the enemy overnight and attacked empty squares. Kept because it is right; it was not shown to make the front faster.
+- **Going on at once after a success** cost 3,700 ± 2,000 more Germans and took no more ground. Withdrawn: a division on foot rests three hours after a success, longer after a failure.
+- **Who only marches stops before an enemy he sees**, who breaks runs away from the enemy (he used to run to where the battle had opened), who has no task under fire goes into cover. Two of these were faults that had cost more men than all attacks.
+- **From the march**: whoever runs into the enemy without time to prepare attacks at once with a regiment. It saves the half day lost at the start of every battle. Weakly shown: one town more of eleven.
+- **An evening's judgement**: after a day with a tenth lost or 45 % of the front worn out a staff asks to break off, and the war above answers. Not measured yet: the plan for that is in `~/ww2-data/scratch/combat/tonight.txt`.
+- **A forward detachment** goes before a march; **bridges** are blown by engineers when the enemy comes and our own are over.
+- **What a loss costs in heart** halves for every 250 points of experience, and **a staff counts what it saw**: a post of twelve is not a company, three vague reports from one place are not three. Both found at the Westerplatte.
+
+Known to be wrong: the free battle at Mokra is held in 58 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
+batteries do not come forward with an attack (written, branch `combat-guns`, kept back by a square that changes hands twice in test_fights); a staff does not take works
+one by one with engineers in front; `kBlood` is fitted to Mokra and not sourced.
+
 ### What the men on screen are
 
 The company's state fixes how many men and vehicles exist and how many fall each minute. The renderer

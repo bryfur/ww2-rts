@@ -168,7 +168,7 @@ void App::render(float dt, bool text) {
     gpu_.constants(hdr_.height < gpu_.target.height ? 1.0f : 0.0f);           // fewer pixels than the screen has: draw them out finely
     gpu_.draw(3);
     if (text) {
-        labels_.follow(game_.war);
+        labels_.follow(game_.war, game_.wars);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
         game_.names.clear();
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
@@ -498,6 +498,11 @@ int App::run(const Options& o) {
     {
         const auto all = campaign::readStarts(campaign::findFiles("."));
         campaign::Start s = all[0];
+        if (!o.start.empty() && std::none_of(all.begin(), all.end(), [&](auto& x) { return x.id == o.start; })) {      // never another war than the one asked for
+            fprintf(stderr, "no such start: %s. There are:", o.start.c_str());
+            for (auto& x : all) fprintf(stderr, " %s", x.id.c_str());
+            return fprintf(stderr, "\n"), 2;
+        }
         for (auto& x : all) if (x.id == o.start) s = x;
         game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
     }

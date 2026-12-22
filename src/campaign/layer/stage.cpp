@@ -36,6 +36,7 @@ void Stage::stop() {
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
+    chart_.reset(), layout_ = nullptr;
 }
 void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const {
     const size_t n = s.now->companies.size();
@@ -110,7 +111,6 @@ std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit, 
 
 void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights) {
     if (!chart_) return;
-    if (c.hour < hour_) clear(g);
     const double minutes = g.minutes();
     const int tick = int(std::floor(minutes));
     const auto& gr = *c.ground;
@@ -193,6 +193,8 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
                 s->news = {u, c.hour, seen, std::max(1, c.types[size_t(u.type)].men), u.assault >= 0 || u.lost > 0 || (c.war(u.nation) && c.hostileNear(u.cell, u.nation) > 0), c.types[size_t(u.type)].kind == campaign::Type::Fortress}, s->fresh = true;
             }
             s->wanted = tick, s->lookX = v.camera.x, s->lookY = v.camera.y;
+            if (std::hypot(s->lookX - s->sawX, s->lookY - s->sawY) > 4000) s->leapt = !s->ready.empty() && !u.been.empty() && u.been.back().kind == campaign::Post::Garrison, s->sawX = s->lookX, s->sawY = s->lookY;
+            if (s->leapt) g.loading = true;
             // The pair around this moment; what was before it is not wanted any more.
             size_t at = s->ready.size();
             for (size_t k = 0; k + 1 < s->ready.size(); ++k) if (s->ready[k].battle->tick == tick && s->ready[k + 1].battle->tick == tick + 1 && s->ready[k].scene.x == s->ready[k + 1].scene.x && s->ready[k].scene.y == s->ready[k + 1].scene.y) at = k;
@@ -220,6 +222,8 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
     // WW2_STANDS: who can be seen where, for taking pictures.
     static const bool tell = std::getenv("WW2_STANDS");
     static int told = -1;
+    static double toldX = 0, toldY = 0;
+    if (std::hypot(v.camera.x - toldX, v.camera.y - toldY) > 4000) told = -1, toldX = v.camera.x, toldY = v.camera.y;
     if (tell) {                                                 // nobody who was here a frame ago may be missing now, unless the camera has left him or he is no more
         static std::unordered_map<int, int> had;                // [division]: fighting companies in sight
         static std::unordered_set<int> seen;
@@ -280,14 +284,27 @@ void Stage::work() {
         for (auto& o : shows_) {
             const int have = o->ready.empty() ? o->wanted - 1000 : o->ready.back().battle->tick, lack = o->wanted + kAhead - have;
             const int end = o->ready.empty() ? 1 << 30 : 0;
-            if (lack > most && (end || !o->division || have < o->division->until(o->news.hour))) most = lack, s = o;
+            if (o->leapt && most < 2000) most = 2000, s = o;
+            else if (lack > most && (end || !o->division || have < o->division->until(o->news.hour))) most = lack, s = o;
         }
         if (!s) { if (!late) wake_.wait(lock); continue; }
         if (s->fresh) s->now = s->news, s->fresh = false;
         s->atX = s->lookX, s->atY = s->lookY;
-        const int wanted = s->wanted, last = s->ready.empty() ? -1 : s->ready.back().battle->tick;
+        const bool leapt = s->leapt;
+        const int wanted = s->wanted;
+        int last = s->ready.empty() ? -1 : s->ready.back().battle->tick;
         lock.unlock();
         std::vector<Frame> made;
+        // Looking at another of its towns: the minutes worked out in advance show the first one. A day in the barracks is the same whoever comes when, so it may begin again.
+        bool again = false;
+        if (leapt && s->division) {
+            double least = 1e18, x = 0, y = 0;
+            for (auto& q : s->division->bodies()) if (const double e = std::hypot(q.at.x - s->atX, q.at.y - s->atY); q.here && e < least) least = e, x = q.at.x, y = q.at.y;
+            const double side = s->battle.ground.w * s->battle.ground.cell;
+            again = least < 1e18 && s->placed && (std::fabs(x - s->scene.x - side / 2) > 8000 || std::fabs(y - s->scene.y - side / 2) > 8000);
+            if (again) s->division = std::make_unique<deploy::Division>(*chart_, s->ground, deploy::Roll(s->division->roll()), s->now.unit), s->last = {}, last = -1;
+        }
+        if (leapt && !again) { lock.lock(), s->leapt = false; continue; }
         if (!s->division) s->division = std::make_unique<deploy::Division>(*chart_, s->ground, std::move(s->roll), s->now.unit);
         s->division->hear(s->now.unit);
         auto keep = [&] { made.push_back({std::make_shared<const sim::Battle>(s->battle), s->scene}), s->last = made.back(); };
@@ -305,8 +322,9 @@ void Stage::work() {
             keep();
         }
         lock.lock();
+        if (leapt) s->leapt = std::hypot(s->lookX - s->atX, s->lookY - s->atY) > 4000;
         if (!s->over) {
-            if (made.empty() || made.front().battle->tick != last + 1) s->ready.clear();
+            if (again || made.empty() || made.front().battle->tick != last + 1) s->ready.clear();
             for (auto& f : made) s->ready.push_back(std::move(f));
             if (made.empty()) wake_.wait(lock);
         }
@@ -406,6 +424,7 @@ void Stage::minute(Show& s, int tick) {
             } else for (int k = 0; k < sim::kKinds; ++k) kinds[k] = t.vehicles[k].vehicle >= 0 ? t.vehicles[k].count : 0;
             const float share = t.branch == sim::Branch::Tank || t.branch == sim::Branch::Tankette ? c.troop >= 0 ? 1 : armour : 1;
             for (int k = 0; k < sim::kKinds; ++k) m.running[k] = int16_t(std::lround(float(kinds[k]) * share));
+            deploy::running(c, m.running);
         }
         // Indoors nobody can see them; src/units shows of a company without men only its sign.
         if (peace && q.out <= 0) m.men = 0, std::fill(std::begin(m.running), std::end(m.running), int16_t(0));

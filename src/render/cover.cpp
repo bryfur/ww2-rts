@@ -144,7 +144,7 @@ public:
             auto it = where_.find(key);
             Place* p = it == where_.end() ? nullptr : &places_[size_t(it->second)];
             const render::Trodden::Square* under = v.terrain.trodden.at(n.i, n.j);
-            const bool pressed = p && under && p->changes != under->changes && turn_ - p->grown > 12;       // not in every frame while a column passes
+            const bool pressed = p && p->changes != (under ? under->changes : 0) && turn_ - p->grown > 12;       // not in every frame while a column passes
             if (!p || p->month != month || p->fine != tile.size || pressed) {
                 const bool late = std::chrono::steady_clock::now() - t0 > std::chrono::microseconds(1500);
                 if (late && !p) continue;

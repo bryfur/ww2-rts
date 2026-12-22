@@ -1,13 +1,18 @@
-// What a fight breaks, on the screen: takes every burst that is shown (Game::heard), lets physics::Harm work out what it hit, and
-// draws holed and ruined houses, falling and fallen trees, pieces that fly, and houses on fire. Nothing here reaches a battle.
+// What a fight breaks, on the screen. The battles and the war remember how many shells fell in each cell of 64 m and when houses there
+// caught fire (sim::Battle::torn, Campaign::shelled); physics::strikesOf says where exactly, and physics::Harm what they hit. A shell that
+// is seen on its way (Game::heard) does its harm when it lands; all others at once and in silence, so that the land looks the same for
+// whoever comes. Draws holed and ruined houses, falling and fallen trees, pieces that fly, and houses on fire. Nothing here reaches a battle.
 #include "app/game.hpp"
 #include "campaign/savefile.hpp"
 #include "chunks.hpp"
+#include "record.hpp"
 #include "physics/harm.hpp"
 #include "render/planting.hpp"
 #include <cstring>
 #include <map>
 #include <set>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace app {
 namespace {
@@ -20,19 +25,6 @@ uint32_t lean(float nx, float ny) {
     return q(nx) | q(ny) << 16;
 }
 uint32_t tone(float r, float g, float b) { auto q = [](float v) { return uint32_t(std::clamp(v * 127.5f, 0.0f, 255.0f)); }; return q(r) | q(g) << 8 | q(b) << 16; }
-// Explosive in a shell, kilograms; 0: nothing that breaks a house. From memory of the usual shells.
-float kilosOf(const sound::Shot& s) {
-    using sound::Arm;
-    if (s.smoke) return 0;
-    switch (s.arm) {
-    case Arm::Gun105: return 1.4f;
-    case Arm::Gun75: return 0.65f;
-    case Arm::Gun75Short: return 0.45f;
-    case Arm::Mortar: return 0.5f;
-    case Arm::Gun37: return s.armour ? 0 : 0.03f;
-    default: return 0;
-    }
-}
 // As in shaders/models.glsl.
 constexpr float kDyes[16][3] = {{1, 1, 1}, {1.02f, 1.0f, .94f}, {1.03f, .97f, .84f}, {.94f, .93f, .90f}, {1, 1, 1}, {.90f, .87f, .80f}, {1.04f, .95f, .78f}, {.88f, .95f, 1.03f},
     {1, 1, 1}, {.96f, .94f, .86f}, {1.04f, .90f, .80f}, {.86f, .85f, .83f}, {1.0f, .99f, .95f}, {.84f, .82f, .76f}, {1.0f, .96f, .87f}, {.92f, .96f, .90f}};
@@ -44,7 +36,7 @@ public:
         on_ = v.terrain.planting() && !v.models.pack().models.empty() && !std::getenv("WW2_WHOLE");
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
-    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), dropped_.clear(), blows_.clear(), told_ = 0; }
+    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}; }
     void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
     bool load(Game& g, const savefile::File& f) override {
         begin(g), last_ = g.minutes() * 60, heardTo_ = last_;
@@ -53,7 +45,7 @@ public:
     }
     void update(View& v, Game& g) override {
         g.embers.clear(), chunks_.begin(v);
-        if (on_) hear(v, g), work(v, g), things(v, g);
+        if (on_) hear(v, g), record(v, g), work(v, g), things(v, g);
         chunks_.end(v);
     }
     void shadow(View& v, Game&) override { chunks_.draw(v, true); }
@@ -66,10 +58,8 @@ private:
     bool on_ = false;
     double last_ = 0;                                           // seconds of the game
     std::set<std::pair<int, int>> done_;                        // beats whose shots are in: key of the stand, its end
-    std::set<std::tuple<int, int, int>> dropped_;               // bombs: tick, place, aircraft
     struct Blow { double at, x, y; float kilos; };
     std::deque<Blow> blows_;                                    // the last bursts, for the earth they throw up
-    size_t told_ = 0;
     bool shelled_ = false;
 
     void hear(View& v, Game& g) {
@@ -77,18 +67,21 @@ private:
         if (now < last_ - 60) begin(g);                         // another war, or an earlier day of this one
         last_ = now;
         auto burst = [&](double at, double x, double y, float kilos) { harm_.burst({at, x, y, kilos}), blows_.push_back({at, x, y, kilos}); };
+        // One of the record comes down in the picture.
+        auto lands = [&](const Mark& m, double at) {
+            if (!coming_.erase(m.key())) return;                // too far off to matter, or it has been done with
+            Strike to[5];
+            const int n = strikesOf(m, to);
+            for (int k = 0; k < n; ++k) {
+                harm_.burst({at, to[k].x, to[k].y, to[k].kilos, idOf(m) + uint32_t(k) * 7919}), blows_.push_back({at, to[k].x, to[k].y, to[k].kilos});
+            }
+            pit(g, m, at), landing_[m.key()] = at;
+        };
         for (const auto& h : g.heard) {
             if (h.until && done_.insert({h.key, h.until}).second)
-                for (const sound::Shot& s : h.shots) if (const float k = kilosOf(s); k > 0) burst(h.from + double(s.at) + double(s.flight), h.x + double(s.tx), h.y + double(s.ty), k);
-            for (const sound::Raid& r : h.raids) if (r.state == sound::Raid::Hits) for (int k = 0; k < r.aircraft; ++k) {
-                if (r.since(k, g.reel) < 0 || !dropped_.insert({r.tick, int(r.x * 7 + r.y), k}).second) continue;
-                const sound::Point t = r.target(k);
-                burst(now, h.x + double(r.x + t.x), h.y + double(r.y + t.y), 120);
-                for (uint32_t q = 0; q < 4; ++q) { sound::Point o = r.small(k, q); burst(now, h.x + double(r.x + t.x + o.x), h.y + double(r.y + t.y + o.y), 23); }
-            }
+                for (const sound::Shot& s : h.shots) if (s.mark) lands(s.mark, h.from + double(s.at) + double(s.flight));
+            for (const sound::Raid& r : h.raids) for (size_t k = 0; k < r.marks.size(); ++k) if (r.since(int(k), g.reel) >= 0) lands(r.marks[k], now);
         }
-        for (const Stand& s : g.stands) if (s.fought && s.now) for (const sim::Smoke& o : s.now->smokes)
-            if (o.fixed) harm_.burn({now, double(o.until) * 60, s.scene.x + o.x, s.scene.y + o.y, float(o.radius)});
         for (const auto& t : g.tracks) harm_.press({t.at, t.x0, t.y0, t.x1, t.y1, t.half, t.tonnes});
         g.tracks.clear();
         // To look at it: WW2_SHELL=LONGITUDE:LATITUDE:RADIUS:SHELLS:KILOGRAMS lets so many fall there over half a minute.
@@ -103,6 +96,109 @@ private:
         }
         while (!blows_.empty() && (blows_.size() > 3000 || blows_.front().at < now - 90 * 60)) blows_.pop_front();
         while (done_.size() > 4000) done_.erase(done_.begin());
+    }
+    // ---- The record ----------------------------------------------------------------------------------------------
+    // How many shells of each kind have been dealt with in a cell: done to its houses, or on their way in the picture.
+    struct Cell { int done[4] = {}; int32_t lit = -1; };
+    std::unordered_map<uint64_t, Cell> cells_;                  // cy << 32 | cx
+    std::unordered_map<uint64_t, double> coming_;               // Mark::key of those fired in this minute: if no picture lets them land by then, they have
+    std::unordered_map<uint64_t, double> landing_;              // and those it did: when
+    struct Seen { double x = 1e18, y = 0; int hour = -1; uint64_t beats = 0; } seen_;       // when the record was last read
+    struct Sum { int n[4] = {}, base[4] = {}; int32_t lit = -1; };
+    std::unordered_map<uint64_t, Sum> sums_;
+    static constexpr double kNear = 5600;                        // metres round the eye
+    static Mark markOf(uint64_t cell, int kind, int n) { Mark m; m.cx = int32_t(uint32_t(cell)), m.cy = int32_t(cell >> 32), m.kind = uint8_t(kind), m.n = uint16_t(std::min(n, 65535)); return m; }
+    static uint64_t unkey(uint64_t k, int& kind, int& n) { kind = int(k >> 16 & 15), n = int(k & 0xffff); return (k >> 20 & 0xfffff) << 32 | k >> 40; }
+
+    // Is this battle still one of its own? When it is over its cells are the war's, and its stand may be there a moment longer.
+    static bool open(const Game& g, const Stand& s) {
+        const int id = s.key - Stand::kBattle;
+        if (!g.war || id > g.war->sectors) return true;
+        return std::any_of(g.war->units.begin(), g.war->units.end(), [&](const campaign::Unit& u) { return u.state == campaign::State::Away && u.sector == id; });
+    }
+    void quietly(const Mark& m) {
+        Strike to[5];
+        const int n = strikesOf(m, to);
+        for (int k = 0; k < n; ++k) harm_.past({last_ - 1000, to[k].x, to[k].y, to[k].kilos, idOf(m) + uint32_t(k) * 7919});
+    }
+    static void pit(Game& g, const Mark& m, double born) {
+        Strike to[5];
+        for (int q = 0, all = strikesOf(m, to); q < all; ++q) if (const float r = craterOf(m, q, to[q].kilos); r > 0) g.craters.push_back({to[q].x, to[q].y, born, r});
+    }
+    void pits(Game& g, uint64_t cell, const Cell& c, const int (&from)[4], double ex, double ey) {
+        const double x = cornerOf(int32_t(uint32_t(cell)), false) + 32 - ex, y = cornerOf(int32_t(cell >> 32), true) + 32 - ey, d = std::hypot(x, y) - 45;
+        // Nobody sees a small one from far away.
+        for (int k = 0; k < 4; ++k) if (d < double(Game::Crater::reach(k == 0 ? 0.76f : k == 1 ? 1.4f : 5))) for (int n = from[k]; n < c.done[k]; ++n) {
+            const Mark m = markOf(cell, k, n);
+            if (coming_.count(m.key())) continue;               // it brings its own when it lands
+            const auto at = landing_.find(m.key());
+            pit(g, m, at == landing_.end() ? -1e18 : at->second);
+        }
+    }
+    void record(View& v, Game& g) {
+        double ex, ey, ez;
+        v.camera.eye(ex, ey, ez);
+        for (auto it = coming_.begin(); it != coming_.end();) {
+            if (it->second > last_) { ++it; continue; }
+            int kind, n;
+            const uint64_t cell = unkey(it->first, kind, n);
+            quietly(markOf(cell, kind, n)), pit(g, markOf(cell, kind, n), -1e18), it = coming_.erase(it);
+        }
+        std::erase_if(landing_, [&](auto& l) { return l.second < last_ - 60; });
+        if (v.camera.dist > 14000) { g.craters.clear(), seen_ = {}; return; }
+        uint64_t beats = 0;
+        for (const Stand& s : g.stands) if (s.fought && s.now) beats = beats * 1000003 + uint64_t(s.now->seconds()) * 31 + uint64_t(s.key);
+        const int hour = g.war ? g.war->hour : 0;
+        const bool moved = std::hypot(ex - seen_.x, ey - seen_.y) > 200;
+        if (!moved && hour == seen_.hour && beats == seen_.beats) return;
+        seen_ = {moved ? ex : seen_.x, moved ? ey : seen_.y, hour, beats};
+        ex = seen_.x, ey = seen_.y;
+
+        // What fell round here, all together.
+        sums_.clear();
+        const int32_t x0 = cellOf(ex - kNear, false), x1 = cellOf(ex + kNear, false), y0 = cellOf(ey - kNear, true), y1 = cellOf(ey + kNear, true);
+        auto in = [&](int32_t cx, int32_t cy) { return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1; };
+        auto name = [](int32_t cx, int32_t cy) { return uint64_t(uint32_t(cy)) << 32 | uint32_t(cx); };
+        auto fire = [](Sum& s, int32_t lit) { if (lit >= 0) s.lit = s.lit < 0 ? lit : std::min(s.lit, lit); };
+        if (g.war) {
+            const campaign::Campaign& c = *g.war;
+            constexpr int side = campaign::Campaign::Shelled::kSide;
+            std::set<int> squares;
+            for (const int32_t y : {y0, (y0 + y1) / 2, y1}) for (const int32_t x : {x0, (x0 + x1) / 2, x1}) { int at; if (const int s = squareOf(c, x, y, at); s >= 0) squares.insert(s); }
+            const auto ox = int32_t(std::lround((c.ground->x0 - map::kX0) / kMarkCell)), oy = int32_t(std::lround((c.ground->y0 - map::kY0) / kMarkCell));
+            for (const int s : squares) if (const auto* all = c.shelledAt(s)) for (const auto& p : *all) {
+                const int32_t cx = ox + s % c.ground->w * side + p.at % side, cy = oy + s / c.ground->w * side + p.at / side;
+                if (!in(cx, cy)) continue;
+                Sum& t = sums_[name(cx, cy)];
+                for (int k = 0; k < 4; ++k) t.n[k] = t.base[k] = p.count[k];
+                fire(t, p.lit);
+            }
+        }
+        for (const Stand& s : g.stands) if (s.fought && s.now && !s.now->torn.empty() && open(g, s)) {
+            const auto ox = int32_t(std::lround((s.scene.x - map::kX0) / kMarkCell)), oy = int32_t(std::lround((s.scene.y - map::kY0) / kMarkCell));
+            const auto& torn = s.now->torn;
+            for (auto t = std::lower_bound(torn.begin(), torn.end(), y0 - oy, [](const sim::Torn& a, int32_t y) { return a.y < y; }); t != torn.end() && t->y + oy <= y1; ++t) {
+                if (!in(ox + t->x, oy + t->y)) continue;
+                Sum& q = sums_[name(ox + t->x, oy + t->y)];
+                for (int k = 0; k < 4; ++k) q.n[k] += t->count[k];
+                fire(q, t->lit);
+            }
+            // Those of this minute come down in the picture, if somebody draws one.
+            for (const sim::Burst& b : s.now->bursts) if (in(ox + b.x, oy + b.y)) {
+                const uint64_t cell = name(ox + b.x, oy + b.y);
+                const int n = b.number + sums_[cell].base[b.kind];
+                if (const auto c = cells_.find(cell); b.when + 100 > last_ && (c == cells_.end() || c->second.done[b.kind] <= n)) coming_[markOf(cell, b.kind, n).key()] = b.when + 100;
+            }
+        }
+        if (moved) g.craters.clear();
+        for (const auto& [cell, t] : sums_) {
+            Cell& c = cells_[cell];
+            int from[4];                                        // craters of the new ones only, unless all are drawn up anew
+            for (int k = 0; k < 4; ++k) from[k] = moved ? 0 : c.done[k];
+            for (int k = 0; k < 4; ++k) for (; c.done[k] < std::min(t.n[k], 65536); ++c.done[k]) if (const Mark m = markOf(cell, k, c.done[k]); !coming_.count(m.key())) quietly(m);
+            if (t.lit >= 0 && (c.lit < 0 || t.lit < c.lit)) c.lit = t.lit, harm_.burn({t.lit * 60.0, cornerOf(int32_t(uint32_t(cell)), false) + 32, cornerOf(int32_t(cell >> 32), true) + 32, 32});
+            pits(g, cell, c, from, ex, ey);
+        }
     }
     void work(View& v, Game& g) {
         map::World& w = v.world;

@@ -232,6 +232,9 @@ public:
     // Fires and clouds of dust that belong to houses and trees: src/physics says where, the units layer draws them with the rest of its smoke.
     struct Ember { double x, y; float up, size, strong, age; uint32_t id; enum Kind : uint8_t { House, Dust, Burst } kind; };      // map metres; metres over the ground and across; 0 to 1; seconds on the screen
     std::vector<Ember> embers;
+    // What shells have left in the ground near the camera, from the record of the battles and the war: src/physics too.
+    struct Crater { double x, y, born; float radius, z = 0; int placed = -100; static float reach(float radius) { return std::min(3200.0f, 1100 * radius); } };     // map metres; seconds; z, placed: the units layer's
+    std::vector<Crater> craters;
     // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
     struct Track { double at, x0, y0, x1, y1; float half, tonnes; };        // seconds of the calendar; map metres
     std::vector<Track> tracks;

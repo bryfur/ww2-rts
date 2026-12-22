@@ -3,9 +3,12 @@
 #include "flight.hpp"
 #include "going.hpp"
 #include "harm.hpp"
+#include "mark.hpp"
 #include "ride.hpp"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -233,9 +236,30 @@ void breaking() {
     int want = 0;
     for (auto& o : a.all()) want += o.state != 0;
     check(gone == want && holed >= 1, "the map gives up what is drawn as broken", gone);
+    {   // The same shells backwards, in silence, by somebody who comes a day later.
+        std::vector<Burst> fell;
+        for (int k = 0; k < 400; ++k) fell.push_back({double(k), ox + 180 + (k * 71) % 640, oy + 180 + (k * 97) % 560, k % 5 ? 0.65f : 1.4f, uint32_t(k + 1)});
+        Harm seen, late;
+        for (auto& p : fell) seen.burst(p);
+        for (int t = 0; t < 400; ++t) seen.step(t, load, true);
+        for (size_t k = fell.size(); k-- > 0;) late.past(fell[k]);
+        late.step(90000, load, true);
+        auto of = [](const Harm& h) { std::vector<std::tuple<double, double, int, float, int32_t>> v; for (auto& o : h.all()) v.push_back({o.x, o.y, o.state, o.state & (Torn | Flat) ? o.turn : 0, o.sum}); std::sort(v.begin(), v.end()); return v; };
+        const auto x = of(seen), y = of(late);
+        check(x == y && x.size() > 30 && late.idle(), "who comes later finds the same ruins as he who watched: things broken", double(x.size()));
+        check(late.falls().empty() && !seen.falls().empty(), "    and hears nothing of it");
+        Harm slow;                                              // a little at a time
+        for (auto& p : fell) slow.past(p);
+        int steps = 0;
+        while (!slow.idle() && ++steps < 200000) slow.step(90000, load, false, 0.01);
+        check(of(slow) == x, "    also if it is worked out bit by bit, steps", steps);
+    }
+    a.clear();
+    for (int i = 0; i < 9; ++i) a.press({10, ox + 201 + i * 25, oy + 280, ox + 201 + i * 25, oy + 299, 1.2f, 9});
+    a.step(20, load, true);
     Harm back;
     const std::vector<uint8_t> file = a.save();
-    check(back.load(file) && back.all().size() == a.all().size(), "a saved war has its ruins again", double(back.all().size()));
+    check(back.load(file) && back.all().size() == a.all().size() && a.all().size() == 9, "a saved war has its flattened fences again", double(back.all().size()));
     for (int k = 0; k < 9; ++k) back.step(500, load, true);
     bool alike = back.save() == file;
     for (auto& o : back.all()) alike &= o.sure;
@@ -249,17 +273,36 @@ void breaking() {
     for (auto& o : moved.all()) still += o.state != 0;
     check(still == 0, "    and what the map has no more is forgotten", still);
     Harm f;
-    f.burn({50, 4000, ox + 300, oy + 300, 110}), f.step(60, load, true);
+    f.burn({50, ox + 325, oy + 300, 120}), f.step(60, load, true);
     int lit = 0, ash = 0;
     for (auto& o : f.all()) lit += o.lit > 0;
     f.step(60000, load, true);
     for (auto& o : f.all()) ash += (o.state & Burnt) != 0;
     check(lit > 2 && ash == lit, "a village that burns is burnt when it is out, houses", ash);
 }
+void record() {
+    using namespace physics;
+    bool inside = true, alike = true;
+    int one[8] = {}, pits[4] = {};
+    for (int k = 0; k < 4; ++k) for (int n = 0; n < 4000; ++n) {
+        Mark m;
+        m.cx = 64123, m.cy = 57001 + n % 7, m.kind = uint8_t(k), m.n = uint16_t(n);
+        Strike a[5], b[5];
+        const int c = strikesOf(m, a);
+        strikesOf(m, b);
+        const double x = a[0].x - cornerOf(m.cx, false), y = a[0].y - cornerOf(m.cy, true);
+        inside &= x >= 0 && y >= 0 && x < 64 && y < 64 && cellOf(a[0].x, false) == m.cx && cellOf(a[0].y, true) == m.cy && c == (k == 3 ? 5 : 1);
+        for (int q = 0; q < c; ++q) alike &= a[q].x == b[q].x && a[q].kilos == b[q].kilos;
+        ++one[int(x / 8)], pits[k] += craterOf(m, 0, a[0].kilos) > 0;
+    }
+    check(inside && alike, "a shell of the record falls in its cell, and always at the same place");
+    check(*std::min_element(one, one + 8) > 1800 && *std::max_element(one, one + 8) < 2200, "    all over it alike", *std::min_element(one, one + 8));
+    check(pits[0] > 1200 && pits[0] < 2000 && pits[1] == 4000 && pits[3] == 4000, "    light ones often only scratch the turf", pits[0]);
+}
 }  // namespace
 
 int main() {
-    flights(), riding(), driving(), ground(), breaking();
+    flights(), riding(), driving(), ground(), record(), breaking();
     printf(failures ? "%d FAILED\n" : "all well\n", failures);
     return failures != 0;
 }

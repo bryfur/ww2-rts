@@ -174,7 +174,6 @@ struct Round {
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
-struct Hole { float x, y, size; double born; float z = 0; int placed = -100; };
 
 class Field {
 public:
@@ -184,7 +183,7 @@ public:
     void show(const sim::Battle& before, const sim::Battle& now);
     // What each company is dressed as, if not as its type in the battle; set before the first minute. May be empty, or hold nulls.
     std::vector<const Cast*> dress;
-    bool heir = false;                          // `fallen` and `holes` come from whoever drew this ground before: beginning anew leaves them
+    bool heir = false;                          // `fallen` come from whoever drew this ground before: beginning anew leaves them
     bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
     void beat(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
@@ -216,10 +215,12 @@ public:
     // Where a led figure was `back` metres before it set out in this beat, for what trails behind it.
     static Spot behind(const Track& t, const Body& b, float back, float size);
     std::deque<Volley> volleys;                 // the last beats', newest last
-    std::vector<Hole> holes;
     std::vector<Party> parties;
     std::vector<size_t> driven;                 // companies whose vehicles' ways have been worked out anew: whoever wants them takes them and clears this
     std::vector<sound::Raid> raids;
+    double ox = 0, oy = 0;                      // map metres of the ground's south-west corner
+    // How many shells of this kind lay in that cell before the battle: the war's record. None: none.
+    std::function<int(int32_t cx, int32_t cy, int kind)> lain;
     int clock = -1;                             // the end of the beat being shown, seconds of the calendar
     Land land;
     std::shared_ptr<const Roads> roads;         // none: straight across country
@@ -239,6 +240,8 @@ private:
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
+    physics::Mark markOf(const sim::Burst& b) const;
+    void mark(const sim::Battle& now, int company, std::vector<sound::Shot>& list);        // the shells among them go where the record has them
     // Whose shot put which vehicle out of action, and when: verdict.cpp.
     struct Verdict { int target, kind; bool wrecked; float f; size_t volley; uint32_t shot; };
     std::vector<Verdict> verdicts_;

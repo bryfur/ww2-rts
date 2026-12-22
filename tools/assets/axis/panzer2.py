@@ -132,4 +132,9 @@ def turret(v):
     v.place('seat_commander', (TX - .08, TY, z(.48)), (1, 0, 0), 'turret')
 
 
-KINDS = {'Pz2': (build, 'german1939', (1.4, 6.1, .2))}
+def loaded(v, extra):
+    build(v); h = v.part('hull'); m = plate((-2.14, .76, 1.265), (-2.14, -.76, 1.265), (-.80, .76, ROOF - .005), (.5, .5)) @ R('Z', 90)
+    stowage(h, m, 1.3, 1.1, extra)
+
+
+KINDS = {'Pz2': (build, 'german1939', (1.4, 6.1, .2)), 'Pz2.1': (lambda v: loaded(v, 3), 'german1939', (6.3, 9.7, .5)), 'Pz2.2': (lambda v: loaded(v, 7), 'german1939', (11.8, 3.2, .9))}

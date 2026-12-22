@@ -62,3 +62,16 @@ props.py cases
 props.py baskets
 props.py tents
 props.py net
+planes.py ju87
+planes.py he111
+planes.py do17
+planes.py bf109
+planes.py bf110
+planes.py hs123
+planes.py hs126
+planes.py fi156
+planes.py ju52
+planes.py pzl11
+planes.py pzl23
+planes.py pzl37
+planes.py rwd14

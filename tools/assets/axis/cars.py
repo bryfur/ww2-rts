@@ -106,7 +106,10 @@ def cab(p, rings, windows=True, corner=.16, front=(.42, .30), doors=True, back=T
 
 def mudguard(p, path, y0, y1, drop=.05, mat='paint', lod=2, t=.012, keep=None):
     """A mudguard along a path (x, z), from y0 (inside) to y1 (outside), its outer edge rounded down by `drop`. y may be negative with a mirror."""
-    L = p.v.level; pts = path if L == 0 or keep is None else [path[i] for i in keep]; m = len(pts); rings = []
+    L = p.v.level
+    if L == 3 and lod >= 2:                                      # only its shape from above
+        xs = sorted(x for x, _ in path); z = max(q for _, q in path) - .03; a, b = xs[0] + .12, xs[-1] - .12; return p.poly([(a, y0, z), (b, y0, z), (b, y1, z), (a, y1, z)], mat, 3)
+    pts = path if L == 0 or keep is None else [path[i] for i in keep]; m = len(pts); rings = []
     for i in range(m):
         a, b = pts[max(0, i - 1)], pts[min(m - 1, i + 1)]; dx, dz = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dz); nx, nz = dz / l, -dx / l
         if nz < 0 and abs(nz) > .3: nx, nz = -nx, -nz
@@ -117,7 +120,7 @@ def mudguard(p, path, y0, y1, drop=.05, mat='paint', lod=2, t=.012, keep=None):
     p.loft(rings, mat, lod, 'both' if L == 0 else '', True, closed=L == 0)
 
 
-def chassis(p, x0, x1, z=.74, w=.42, h=.17, mat='dark', lod=1):
+def chassis(p, x0, x1, z=.74, w=.42, h=.17, mat='dark', lod=2):
     for s in (1, -1): p.box(x0, x1, s * w - .035, s * w + .035, z - h / 2, z + h / 2, mat, lod)
     for i in range(4): x = x0 + (x1 - x0) * (i + .5) / 4; p.box(x - .04, x + .04, -w, w, z - .06, z + .06, mat, 0)
 def axle(p, x, r, half, mat='dark', ball=True):
@@ -190,9 +193,9 @@ def seat(p, x, y, z, w=.46, d=.44, h=.48, mat='leather', lod=0):
     p.box(x - d / 2, x + d / 2, y - w / 2, y + w / 2, z - .12, z, mat, lod, 'z-'); p.box(x - d / 2 - .10, x - d / 2, y - w / 2, y + w / 2, z - .10, z + h, mat, lod, 'z-', top=(x - d / 2 - .18, x - d / 2 - .10, y - w / 2, y + w / 2))
 def bumper(p, x, hw, z, h=.11, t=.045, bend=.10, mat='paint'):
     p.prism([(x, -hw * .75), (x, hw * .75), (x - bend, hw), (x - bend - t, hw), (x - t, hw * .75), (x - t, -hw * .75), (x - bend - t, -hw), (x - bend, -hw)] if p.v.level == 0 else [(x, -hw), (x, hw), (x - t, hw), (x - t, -hw)], z - h / 2, z + h / 2, 'z', mat, 1)
-def crate(p, x, y, z, l=.6, w=.36, h=.28, mat='crate', turn=0):
+def crate(p, x, y, z, l=.6, w=.36, h=.28, mat='crate', turn=0, lod=1):
     with p.at(T(x, y, z), R('Z', turn)):
-        p.box(-l / 2, l / 2, -w / 2, w / 2, 0, h, mat, 0, 'z-')
+        p.box(-l / 2, l / 2, -w / 2, w / 2, 0, h, mat, lod, 'z-')
         for a in (-l * .36, l * .36): p.box(a - .03, a + .03, -w / 2 - .004, w / 2 + .004, 0, h + .004, 'boards', -1)
 def barrel_(p, x, y, z, r=.29, h=.88, mat='paint'):
     """A 200 l fuel drum, standing."""

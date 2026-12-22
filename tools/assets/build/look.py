@@ -57,7 +57,7 @@ def job(module, names, what):
     stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(module).build(names.split(',') if names != 'all' else None)
     for c in M.values():
         for o in c.all_objects: o.hide_render = True
-    if 'parade' in what: g = what.split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
+    if 'parade' in what: g = what.split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]), level=int(g[6]) if len(g) > 6 else 0)
     for c in M.values():
         if 'views' in what: views(c)
         if 'levels' in what: levels(c)
@@ -66,6 +66,6 @@ if __name__ == '__main__':                                              # severa
     for q in a.split('+'):
         w = q.split()
         if w[0] == 'paint': import tex; tex.paint(os.getcwd() + '/out/assets/build'); [bpy.data.images.remove(i) for i in list(bpy.data.images) if i.name.startswith('build')]
-        elif w[0] == 'run': sys.argv[sys.argv.index('--') + 1:] = w[2:]; exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/' + w[1]).read(), w[1], 'exec'), {'__file__': os.path.abspath(__file__), '__name__': '__main__'})
+        elif w[0] == 'run': bpy.ops.wm.read_factory_settings(use_empty=True); sys.argv[sys.argv.index('--') + 1:] = w[2:]; exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/' + w[1]).read(), w[1], 'exec'), {'__file__': os.path.abspath(__file__), '__name__': '__main__'})
         else: bpy.ops.wm.read_factory_settings(use_empty=True); job(*w)
         print('done', q, flush=True)

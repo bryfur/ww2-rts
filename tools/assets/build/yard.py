@@ -14,8 +14,7 @@ def well_sweep(l):                                                      # studni
         for x in (-w, w):
             for y in (-w, w): m.box(x - .07, y - .07, -.4, x + .07, y + .07, .95, 'boards', .7, grain=True)
         m.pole((.75, -.45, 0), (.75, -.45, .28), .13, .17, 7, 'boards', .9, cap=False); m.poly([(.75 + .15 * math.cos(a), -.45 + .15 * math.sin(a), .22) for a in np.linspace(0, 6.283, 7)[:-1]], 'flat', (.05, .06, .07))
-    n = 6 if l == 0 else 3; px = -2.9
-    if l > 2: m.shadow(rays=8); return m
+    n = 6 if l == 0 else 3; px = -2.9; m.coarse = l > 1
     m.pole((px, 0, -.8), (px, 0, 4.2), .13, .09, n, 'boards', .8, cap=False)
     a, b = (px - 2.6, .05, 2.75), (px + 3.0, .05, 5.65); m.pole(a, b, .11, .05, n, 'boards', .85, cap=False)
     if l < 3: m.box(px - 2.9, -.22, 2.35, px - 2.3, .32, 2.8, 'ends', .8)                                                      # its counterweight, a stump
@@ -48,9 +47,9 @@ def fence(l, kind):
     m.shadow(rays=12); return m
 
 def mound(m, l, prof, n, mat, tint, seed=1, rough=.05, stretch=1.0):
-    """A turned heap: prof = [(radius, height) ...] from the ground up."""
-    m.coarse = l > 1; r = random.Random(seed); n = max(5, round(n * (1, .7, .5, .4)[l])); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
-    ring = [[(q * (1 + rough * r.uniform(-1, 1)) * math.cos(6.283 * k / n) * stretch, q * (1 + rough * r.uniform(-1, 1)) * math.sin(6.283 * k / n), z + rough * r.uniform(-.5, .5) * (z > .1)) for k in range(n)] for q, z in prof]
+    """A turned heap; with fewer sides it still covers the same ground: prof = [(radius, height) ...] from the ground up."""
+    m.coarse = l > 1; r = random.Random(seed); n0 = n; n = max(5, round(n * (1, .7, .5, .4)[l])); fat = math.sqrt(n0 * math.sin(6.2832 / n0) / (n * math.sin(6.2832 / n))); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
+    ring = [[(q * fat * (1 + rough * r.uniform(-1, 1)) * math.cos(6.283 * k / n) * stretch, q * fat * (1 + rough * r.uniform(-1, 1)) * math.sin(6.283 * k / n), z + rough * r.uniform(-.5, .5) * (z > .1)) for k in range(n)] for q, z in prof]
     for a, b, (q0, z0), (q1, z1) in zip(ring, ring[1:], prof, prof[1:]):
         for k in range(n):
             j = (k + 1) % n; s = lambda p: unit((p[0] / stretch / max(.1, math.hypot(p[0], p[1])), p[1] / max(.1, math.hypot(p[0], p[1])), max(.05, (q0 - q1) / max(.1, z1 - z0))))
@@ -79,9 +78,11 @@ def brog(l):                                                            # hay un
     R = Roof(4.4, 4.4, 3.5, 40, (('hip', 40), ('hip', 40)), .35, .35, .22); R.soft(m, .95, l, random.Random(9), .04, riders=False); m.shadow(rays=24, dirt=.1); return m
 def woodpile(l, v=0):
     m = Mesh(0); L, D, H = ((3.4, .9, 1.3), (2.2, 1.0, 1.0))[v]
-    if v == 0 or l > 1:
+    if v == 1 and l > 1: m.pole((0, 0, -.1), (0, 0, 2.9), 1.2, .12, (0, 0, 6, 4)[l], 'boards', .8, cap=False, plain=l > 2)
+    elif v == 0:
         m.box(-L / 2, -D / 2, -.1, L / 2, D / 2, H, 'ends', 1.0, sides='fb', top='boards', plain=l > 2); m.box(-L / 2, -D / 2, -.1, L / 2, D / 2, H, 'boards', .8, sides='lr', top=False, plain=l > 2)
-        if l == 0: m.poly([(-L / 2 - .1, -D / 2 - .15, H + .02), (L / 2 + .1, -D / 2 - .15, H + .02), (L / 2 + .1, D / 2 + .1, H + .28), (-L / 2 - .1, D / 2 + .1, H + .28)], 'boards', .75, 0, (1, 0, 0)); [m.box(x - .05, -D / 2 - .1, -.2, x + .05, -D / 2, H, 'boards', .7, grain=True) for x in (-L / 2 + .05, L / 2 - .05)]
+        if l < 3: m.poly([(-L / 2 - .1, -D / 2 - .15, H + .02), (L / 2 + .1, -D / 2 - .15, H + .02), (L / 2 + .1, D / 2 + .1, H + .28), (-L / 2 - .1, D / 2 + .1, H + .28)], 'boards', .75, 0, (1, 0, 0))
+        if l == 0: [m.box(x - .05, -D / 2 - .1, -.2, x + .05, -D / 2, H, 'boards', .7, grain=True) for x in (-L / 2 + .05, L / 2 - .05)]
     else:                                                               # a stack of poles leaning together
         r = random.Random(12)
         for i in range((14, 7)[l]): a = 6.283 * i / (14, 7)[l]; m.pole((1.15 * math.cos(a), 1.15 * math.sin(a), -.1), (r.uniform(-.12, .12), r.uniform(-.12, .12), r.uniform(2.6, 3.4)), .07, .035, 4 if l == 0 else 3, 'boards', r.uniform(.75, 1.05), cap=False)
@@ -120,7 +121,7 @@ def yard(l, v=0):
         if l < 2:
             for i, (x, y) in enumerate(((-.2, -1.9), (.35, -2.2), (-.9, -2.3))): m.pole((x, y, -.05), (x, y, (.75, .55, .8)[i]), .24, .29, 7 if l == 0 else 5, 'boards', .9)                                                  # barrels
             m.box(1.0, -2.6, .02, 3.2, -1.7, .18, 'boards', .85)
-    if l == 0: m.poly([(2.9 * math.cos(a) * 1.25, 2.6 * math.sin(a), .012) for a in np.linspace(0, 6.283, 12)[:-1]], 'dirt', .9)
+    m.poly([(2.9 * math.cos(a) * 1.25, 2.6 * math.sin(a), .012) for a in np.linspace(0, 6.283, (12, 9, 7, 6)[l])[:-1]], 'dirt', .9, plain=l > 2)
     m.shadow(rays=16, dirt=.1); return m
 def ladder(m, at):
     for x in (-.22, .22): m.beam((at[0] + x, at[1], 0), (at[0] + x, at[1] + 1.0, 3.6), .06, .05, 'boards', .95, ends=False)
@@ -135,7 +136,8 @@ def stable(l, v=0):
     for u in ([-1.6, 2.6], [-.6, .7], [.6])[v]: h.cell('f', u, 1.35, .75, .42, 'stable', 1)
     for u in ([-3, 0, 3], [-2, 2], [0])[v]: h.cell('b', u, 1.35, .75, .42, 'stable', 1)
     if v == 2: h.corners()
-    if l == 0: h.joists(R, 1.4, .36); m.poly([(-L / 2, -D / 2 - 1.6, .012), (L / 2 - .5, -D / 2 - 1.9, .012), (L / 2, -D / 2, .05), (-L / 2, -D / 2, .05)], 'dirt', .8)
+    if l == 0: h.joists(R, 1.4, .36)
+    if l < 3: m.poly([(-L / 2, -D / 2 - 1.6, .012), (L / 2 - .5, -D / 2 - 1.9, .012), (L / 2, -D / 2, .05), (-L / 2, -D / 2, .05)], 'dirt', .8)
     R.soft(m, [.86, .92, .84][v], l, r); m.shadow(rays=36 if l < 2 else 20); return m
 def shed(l, v=0):
     m = Mesh(0); L, D = [(5.2, 3.8), (3.4, 2.8)][v]; plate = [2.3, 2.0][v]
@@ -148,5 +150,5 @@ def shed(l, v=0):
 MODELS = [('Stable_Polish_1', stable, 0), ('Stable_Polish_2', stable, 1), ('Stable_Polish_3', stable, 2), ('Shed_Polish_1', shed, 0), ('Shed_Polish_2', shed, 1), ('Well_sweep_1', well_sweep, None), ('Well_roof_1', well_roof, None),
           ('Fence_wattle_1', fence, 'wattle'), ('Fence_picket_1', fence, 'picket'), ('Fence_board_1', fence, 'board'), ('Fence_rail_1', fence, 'rail'), ('Haystack_1', haystack, 0), ('Haystack_2', haystack, 1), ('Rick_1', haystack, 2), ('Hayroof_1', brog, None),
           ('Woodpile_1', woodpile, 0), ('Woodpile_2', woodpile, 1), ('Dungheap_1', dung, None), ('Cellar_1', cellar, None), ('Cross_1', cross, 0), ('Shrine_1', cross, 1), ('Yard_1', yard, 0), ('Yard_2', yard, 1)]
-def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], kind='house' if n.split('_')[0] in ('Stable', 'Shed', 'Rick', 'Hayroof', 'Cellar', 'Yard') else 'small') for n, f, v in MODELS if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], thin=int(n.split('_')[0] in ('Fence', 'Cross', 'Well', 'Woodpile')), kind='house' if n.split('_')[0] in ('Stable', 'Shed', 'Rick', 'Hayroof', 'Cellar', 'Yard') else 'small') for n, f, v in MODELS if not only or n in only}
 if __name__ == '__main__': start(); export('yard', build().values(), 'small')

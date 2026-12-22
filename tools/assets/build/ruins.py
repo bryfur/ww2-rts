@@ -52,5 +52,5 @@ MODELS = {
  'TownHouse_Silesian_Ruin_1': gutted(12.3, 10, 8.8, 2.95, 'w w D w w/w w w w w/w w w w w', 21, 'brick', .72, .5), 'TownHouse_German_Ruin_1': gutted(12.2, 9.8, 7.0, 3.2, 'P D w w/w w w w/w w w w', 22, 'plaster', .66, .4, 1, ((-3.6, 11.0),)),
  'Tenement_Polish_Ruin_1': gutted(15.8, 12.6, 14.6, 3.6, 'P D P P/w w w w w w/w w w w w w/w w w w w w', 23, 'plaster', .62, .6, 1, ((-6.8, 16.5),)), 'Tenement_Polish_Ruin_2': gutted(15.8, 12.8, 13.0, 3.6, 'P A P P/w w w w w/w w w w w/w w w w w', 24, 'plaster', (.62, .55, .42), .3), 'Tenement_German_Ruin_1': gutted(15.8, 12.6, 14.0, 3.5, 'P D P P/w w w w w/w w w w w/w w w w w', 25, 'brick', .7, .5),
 }
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], kind='big') for n, f in MODELS.items() if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(f.__qualname__.startswith('burnt')), kind='big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('ruins', build().values(), 'big')

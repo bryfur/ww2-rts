@@ -1,0 +1,32 @@
+# The war as Britain: its own books, its own words, and nothing of Germany's. For ww2 --front --country Britain --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 3
+try @read:away
+try @decide:no
+key 4
+key space
+until 730:00 later
+wait 0.3
+key e
+wait 0.8
+expect books of United Kingdom
+shot britain1
+key Left
+wait 0.4
+shot britain2
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+key e
+wait 0.6
+shot britain3

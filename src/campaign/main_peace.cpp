@@ -66,6 +66,12 @@ int main(int argc, char** argv) {
         static const char* const name[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on a train", "destroyed", "captured", "interned", "disbanded"};
         for (auto& [s, n] : state) printf(" %s %d", name[s], n);
         printf("; at war %d countries; %s\n", wars, x.home ? e.peace() ? "peace" : "MOBILISED" : "");
+        if (books) for (auto& n : x.nations) if (n.foes || x.books(uint8_t(&n - x.nations.data()))) {      // the armies in the field, and what they shoot with
+            int64_t men = 0, full = 0, guns = 0, tanks = 0, fed = 0;
+            int div = 0;
+            for (auto& u : x.units) if (u.nation == &n - x.nations.data() && !u.gone_()) ++div, men += u.men, full += u.start, guns += u.guns, tanks += u.tanks, fed += u.ammo;
+            if (div) printf("army %s %s: %d, men %lld of %lld, guns %lld, tanks %lld, shells %lld, dead %d\n", n.name.c_str(), dateOf(x.hour / 24).c_str(), div, static_cast<long long>(men), static_cast<long long>(full), static_cast<long long>(guns), static_cast<long long>(tanks), static_cast<long long>(fed / div), n.dead);
+        }
         if (!armies || calendar::dateOf(x.hour / 24).month % 3 != 1) return;
         std::map<int, std::pair<int, int>> most;                // on the map now, and thirty days after an order as the governments reckon it
         for (auto& u : x.units) if (!u.gone_()) ++most[u.nation].first;
@@ -112,11 +118,14 @@ int main(int argc, char** argv) {
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; events || e.weight >= 3 || e.what == Event::War) printf("  %s %02d:00  %s: %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
         if (c.hour % 24 == 0) if (++days; calendar::dateOf(c.hour / 24).day == 1) one(c);
     }
-    if (books) for (auto& m : c.home.economy.months()) {
-        printf("books %s", nation::monthName(m.month).c_str());
-        for (const char* k : {"steel", "ammo", "tanks", "aircraft", "kind.submarine", "stock.petrol", "service.army", "divisions"}) { double v = 0; nation::value(c.home.economy, m, k, v); printf("  %s %.1f", k, v); }
-        printf("\n");
-    }
+    auto ledger = [&](const Country& k) {
+        for (auto& m : k.economy.months()) {
+            printf("books %s %s", c.nations[k.nation].name.c_str(), nation::monthName(m.month).c_str());
+            for (const char* w : {"steel", "ammo", "tanks", "aircraft", "kind.submarine", "stock.petrol", "service.army", "divisions"}) { double v = 0; nation::value(k.economy, m, w, v); printf("  %s %.1f", w, v); }
+            printf("\n");
+        }
+    };
+    if (books) { ledger(c.home); for (auto& k : c.lands) ledger(k); }
     const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count();
     printf("%d days in %.1f s: %.0f ms a day\n", days, took, took * 1000 / std::max(1, days));
     if (papers) printf("%zu papers; the longest took %.1f ms to write\n", seen.size(), longest);

@@ -19,6 +19,9 @@ ready on 1 September; outline: later).
 | `units_1939-11-30.tsv` | Finland and the four Soviet armies on its border, the first day of the Winter War |
 | `units_1940-04-09.tsv` | Norway and Denmark, before dawn |
 | `ships_1940-04-09.tsv` | The ships of those landings, group by group, with where they were that morning and what became of them |
+| `ships.tsv` | Every warship of destroyer size and up in service on 1 September 1939 or commissioned by the end of 1941: base, state that day, dates of launch, commissioning and loss; about 870 rows |
+| `submarine_flotillas.tsv` | Submarines by flotilla: base, commander, number and classes of boats |
+| `submarines.tsv` | The boats themselves, with the same dates |
 | `units_1940-05-10.tsv` | The west before dawn, with every German division wherever it was |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
@@ -52,6 +55,8 @@ ready on 1 September; outline: later).
 - **The three days** use the ids of `units.tsv` and `units_later.tsv`, with the name and type of the day. Parents may be of another nation
   (the 51st Highland under the French Colonial Corps). check.py wants every division of the armies concerned in the file.
 
+- **Navies**: `group` and `base` say where a ship belonged and lay at the outbreak of war, not where it was at sea. Names of nations are those of
+  the map: Canada's, Australia's and New Zealand's ships are under the United Kingdom, with a note. American destroyers of 1940 have state `foreign`.
 - **Corps troops** stand at the headquarters of their parent, because no source says where each battalion was. A few battalions that the
   charts lend to a division are listed under the corps.
 - **SS units** of September 1939 stand in the lists like any other unit that was there. A `regiment` or `battalion` in `units.tsv` is part of
@@ -84,6 +89,8 @@ ready on 1 September; outline: later).
 - Later formations: every German division but a few marked low (Tessin, German Wikipedia); the Soviet mechanised corps, their divisions,
   commanders and tanks; in which month a Soviet rifle division first appears in a western district (archive tables).
 
+- Navies: which British, French, German and Polish ship lay where (Kindell's lists), and the dates of launch, commissioning and loss (Wikipedia's ship pages).
+
 **Inferred**: 
 - On the three days, the spot of a German division within its corps' strip, and of a French, British or Dutch division within its corps' sector: set
   by hand from the map of the corps. The spots of the Soviet divisions of 30 November follow the road each of them attacked on.
@@ -93,6 +100,7 @@ ready on 1 September; outline: later).
   charts are from 1940 or 1941, not 1939.
 
 **Guessed**, look here first when better books are at hand:
+- **Navies**: Italian bases and submarine squadrons are those of June 1940; bases of the Soviet, Spanish, Swedish, Turkish and other small navies are ours.
 - **Later formations** outside Germany and the Soviet mechanised corps: the British, Polish, Greek, Hungarian and Romanian ones, the Finnish divisions of
   June 1941 and the French light divisions of June 1940 are from memory. Dates of readiness are ours everywhere, except where a unit was
   only renamed. Towns of the Soviet rifle divisions raised in spring 1941 are from memory.
@@ -122,7 +130,7 @@ ready on 1 September; outline: later).
 
 ## Missing
 
-- Navies, but for the ships of 9 April 1940; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
+- Torpedo boats, escorts, minesweepers and smaller craft of the navies; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
 - Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
 - Company layouts for France, Britain, Slovakia and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,

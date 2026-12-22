@@ -62,6 +62,9 @@ COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "units": "id parent nation level type name commander lat lon strength_pct available source confidence",
     "unit_changes": "id date change into name type ready source confidence note",
+    "ships": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
+    "submarines": "id nation name class tons launched commissioned flotilla state note lost fate source confidence",
+    "submarine_flotillas": "id nation name commander base lat lon boats classes source confidence note",
     "ships_1940-04-09": "group target ship class commander troops lat lon position fate source confidence",
     **{"units_" + d: "id parent nation level type name commander lat lon strength_pct available source confidence" for d in DAYS},
     "units_later": "id parent nation level type name commander lat lon strength_pct available source confidence",
@@ -602,6 +605,58 @@ def check_ships(m):
             errors.append(f"{w}: no water within 6 km")
 
 
+# In service or refitting on 1 September 1939: nation, kinds, lowest and highest accepted, where the number comes from.
+NAVIES = [
+    ("Germany", ("submarine",), 57, 57, "57 in all histories"), ("Germany", ("destroyer",), 21, 22, "21, with the last just ready"),
+    ("United Kingdom", ("battleship", "battlecruiser"), 15, 15, "15"), ("United Kingdom", ("aircraft carrier",), 7, 7, "7"),
+    ("United Kingdom", ("destroyer",), 175, 190, "about 184, dominions included"), ("United Kingdom", ("submarine",), 56, 60, "57 to 58"),
+    ("France", ("battleship",), 7, 7, "7"), ("France", ("destroyer",), 58, 60, "58 without the torpedo boats"), ("France", ("submarine",), 75, 79, "77"),
+    ("Italy", ("battleship",), 4, 4, "4, two of them rebuilding"), ("Italy", ("destroyer",), 57, 61, "59"), ("Italy", ("submarine",), 100, 110, "105"),
+    ("Poland", ("destroyer",), 4, 4, "4"), ("Poland", ("submarine",), 5, 5, "5"),
+]
+
+
+def check_navy(m):
+    keys = {r["key"] for r in table("sources")}
+    flotillas = {r["id"]: r for r in table("submarine_flotillas", True)}
+    ships, boats, seen, count = table("ships", True), table("submarines", True), set(), {}
+    when = re.compile(r"(\d{4}(-\d\d(-\d\d)?)?)?$")
+    for r in ships + boats + list(flotillas.values()):
+        w = f"navy, {r['id']}"
+        if r["id"] in seen:
+            errors.append(f"{w}: twice")
+        seen.add(r["id"])
+        sources_known(r, keys, w)
+        if r["nation"] not in m.name.values():
+            errors.append(f"{w}: nation {r['nation']!r} is not on the map")
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        if r.get("lat") and r["base"] not in ("Hamburg", "Bremen") and "sea" not in m.near(*FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72)), reach=9):
+            errors.append(f"{w}: no water within 9 km of {r['base']}")
+    for r in ships + boats:
+        w = f"navy, {r['id']}"
+        for k in ("launched", "commissioned", "lost"):
+            if not when.match(r[k]):
+                errors.append(f"{w}: {k} is {r[k]!r}")
+        if r["launched"] and r["commissioned"] and r["commissioned"] < r["launched"][:len(r["commissioned"])]:
+            errors.append(f"{w}: in service before it was launched")
+        if r["state"] not in ("ready", "refit", "reserve", "school", "building", "planned", "later", "foreign"):
+            errors.append(f"{w}: state {r['state']!r}")
+        if r["state"] in ("ready", "refit", "reserve") and r["commissioned"] > "1939-09-03":
+            errors.append(f"{w}: {r['state']}, but in service only on {r['commissioned']}")
+        if r.get("flotilla") and r["flotilla"] not in flotillas:
+            errors.append(f"{w}: no flotilla {r['flotilla']}")
+        if r["state"] in ("ready", "refit", "reserve"):
+            k = r["nation"], r.get("kind", "submarine")
+            count[k] = count.get(k, 0) + 1
+    for nation, kinds, lo, hi, where in NAVIES if ships else ():
+        n = sum(count.get((nation, k), 0) for k in kinds)
+        print(f"{nation}: {n} {' and '.join(k + 's' for k in kinds)} (published: {where})")
+        if not lo <= n <= hi:
+            errors.append(f"{nation}: {n} {kinds[0]}s, expected {lo} to {hi}")
+    print(f"{len(ships)} ships, {len(boats)} submarines in {len(flotillas)} flotillas")
+
+
 def draw(m, units, path, at, nation, air=(), day="1939-09-01"):
     from PIL import Image, ImageDraw, ImageFont
     W, H = 2400, 1600
@@ -674,6 +729,7 @@ def main():
     over = check_changes(units)
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
     check_ships(m)
+    check_navy(m)
     for n in notes:
         print("note:", n)
     for e in errors:

@@ -83,5 +83,7 @@ What the occupier did to people in villages belongs to the record (docs/economy.
   Each entry has: number, group number, model, movement, place, bearing, from and until in minutes; for whoever walks a second place with the two times he leaves and arrives. Those who belong together (the man, his plough and his horse;
   a mower and his binders; a child led by the hand) are one entry or carry the number of the first, so that they come and go together.
 - `units`: draws them as it draws refugees; what the hands hold follows from the movement, the size from the pack, steps from the way made; fades by `until`, or when an entry goes.
-- a-men: cow and calf, plough, flail, rake, fork, sheaf, prayer and greeting are made (22 December). Still wanted: geese, hens and a dog, a harrow, a flat-bottomed hay cart being loaded.
-- a-build or a-guns: market stalls, a bench, sacks and baskets, a heap of potatoes.
+- a-men: cow and calf, dog, geese and hens, plough, flail, rake, fork, sheaf, prayer and greeting are made (22 December). Dog: DogStand, DogTrot, DogLie. Goose and Hen have a skeleton of their own, `Bird`:
+  BirdStand, BirdWalk (0.46 m a round, times the size), BirdPeck, BirdFlap; geese in a line of 6 to 12 with a child, hens by 4 to 8 in every yard.
+- a-guns: `Harrow` (hook at (0.8, 0, 0.15)), `HayCart_half`, `HayCart_full`, `MarketStall_1` (cloth), `_2` (vegetables), `_3` (crockery), `PotatoHeap`, `SacksAndBaskets`, `VillageBench`; not begun yet. Behind a stall stand
+  `crew_seller` (Trade) and `crew_seller_2` (StandEasy), on the bench `seat_1` to `seat_3` (SitWait).

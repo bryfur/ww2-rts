@@ -8,7 +8,7 @@
 #include "campaign/fights.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
-#include "campaign/savefile.hpp"
+#include "campaign/war.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdlib>
@@ -36,9 +36,10 @@ public:
     bool event(const SDL_Event& e, View& v, Game& g) override;
     void update(View& v, Game& g) override;
     void overlay(View& v, Game& g) override;
-    void begin(Game& g) override;
+    bool read(Game& g, const Opening& o, std::string& error) override;
+    void drop(Game& g) override;
+    void take(Game& g, const Opening& o) override;
     void save(Game& g, savefile::File& f) override;
-    bool load(Game& g, const savefile::File& f) override;
     void shutdown(Gpu& gpu) override;
 
 private:
@@ -70,7 +71,7 @@ private:
     void obey(Game& g);                                         // commands taken and given back
     void chancellery(Game& g);                                  // what the player's own government wants, on the desk
     void list(Game& g);
-    void afresh(Game& g);                                       // another war: forget what was drawn of the last
+    void enter(Game& g, std::unique_ptr<battlefield::War> w);   // this war instead of the one there was, and everything drawn of that one forgotten
     void sighted();
     void counters(View& v, Game& g);
     void ribbon(const std::vector<std::pair<float, float>>& p, float half, uint32_t a, uint32_t b, uint32_t kind, bool taper = false);
@@ -79,11 +80,10 @@ private:
     bool project(View& v, double x, double y, float& sx, float& sy) const { return v.project(x, y, v.terrain.groundAt(x, y), sx, sy); }
     std::string shortName(const std::string& n) const;
 
-    std::unique_ptr<Campaign> war_;
-    std::shared_ptr<Ground> ground_, base_;                     // base_: as the map has it; a start puts its own owners on a copy
-    std::string which_ = "?";                                   // Game::start this war was read for
-    bool prepare(map::World& world, Game& g);
-    std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, as at the start
+    std::unique_ptr<battlefield::War> all_of_it_, next_;        // the war, and one that is about to take its place
+    Campaign* war_ = nullptr;                                   // of it
+    battlefield::Fights* fights_ = nullptr;
+    std::shared_ptr<Ground> base_;                              // as the map has it; a start puts its own owners on a copy
     Borders borders_;                                           // owners on the map, and the front
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
@@ -91,17 +91,13 @@ private:
     int version_ = -1, desk_ = -1;                              // desk_: the day the papers of state were last written
     std::set<std::string> told_;
     uint8_t player_ = 0;
-    std::string whose_;                                         // as whose player this war was begun: Game::country
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
     int seenHour_ = -1;
     bool all_ = false, supply_ = false;
-    battlefield::Layout unfold_;                                // how divisions unfold into companies
     Stage stage_;                                               // the divisions near the camera, company by company
-    std::unique_ptr<battlefield::Fights> fights_;
     bool eve_ = false, asked_ = false;                          // Mokra stands ready and is not joined to the war yet; the interface says by Game::focus what it wants
     int hands_ = 4;                                             // threads for the battles
     std::unordered_map<int, Stand> names_;                      // [Fight::id]: who its companies are; no more of it is filled in
-    std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
     Pipeline counter_, line_;
 };
 
@@ -113,36 +109,14 @@ void Theatre::init(View& v, Game& g) {
     if (std::getenv("WW2_GOVERNED")) Campaign::playerDecides = false;       // for tests of the other way
     all_ = std::getenv("WW2_SEE_ALL") != nullptr, supply_ = std::getenv("WW2_SUPPLY") != nullptr;
 
+    hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8);
     std::string error;
     base_ = readGround(v.world, error);
-    if (!base_) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
-    if (!prepare(v.world, g)) return;
-    eve_ = g.now() != nullptr;
+    if (!base_ || !read(g, {g.start, g.country, nullptr}, error)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
+    ++g.wars, enter(g, std::move(next_));
+    eve_ = g.now() != nullptr;                                  // main.cpp has laid Mokra on the table, or was told not to
     g.runner = [this, &g](int to) { return run(g, to); };
     g.settle = [this, &g] { still(g), lay(g); };
-}
-
-// The war of the start that Game::start names, as its files have it. False: they cannot be read, and the war before stays.
-bool Theatre::prepare(map::World& world, Game& g) {
-    std::string error;
-    auto ground = std::make_shared<Ground>(*base_);
-    auto war = std::make_unique<Campaign>();
-    std::vector<std::string> notes;
-    if (!readStart(findFiles("."), world, ground, *war, error, notes, g.start, g.country)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return false; }
-    if (war_) still(g), fights_.reset(), stage_.clear(g), stage_.stop(), unfold_ = {};
-    ground_ = std::move(ground), which_ = g.start, whose_ = g.country;
-    if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
-    player_ = war->player;
-    if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
-    else stage_.init(world, unfold_, g);
-    war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
-    start_ = war->save();
-    war_ = std::move(war);
-    fights_ = std::make_unique<battlefield::Fights>(world, unfold_);
-    hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8), fights_->threads = hands_;
-    version_ = -1, borders_.forget();
-    g.war = war_.get(), g.nation = player_, g.begins = war_->midnight() * 60;
-    return true;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
@@ -158,9 +132,7 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 }
 
 void Theatre::update(View& v, Game& g) {
-    g.war = war_.get();
     if (!war_) return;
-    if ((g.seconds() - 1) / 3600 < war_->hour - 1) begin(g);         // the clock was put back: begin again
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
@@ -209,58 +181,44 @@ void Theatre::chancellery(Game& g) {
 }
 
 // ---- On disk ---------------------------------------------------------------------------------------------------
-void Theatre::afresh(Game& g) {
-    version_ = desk_ = -1, told_.clear(), borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
-    g.fights.clear(), g.commands.clear(), g.focus = -1, asked_ = false;
+bool Theatre::read(Game& g, const Opening& o, std::string& error) {
+    if (!base_ || !g.world) return !o.file;                     // a map without a campaign: there is nothing to begin, and nothing a save could be opened on
+    const char* seed = std::getenv("WW2_SEED");
+    next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)
+                   : battlefield::begin(*g.world, findFiles("."), *base_, {o.start, o.country, seed ? strtoull(seed, nullptr, 10) : 0, g.companies}, all_of_it_.get(), error);
+    if (next_) for (auto& n : next_->notes) fprintf(stderr, "%s\n", n.c_str());
+    return next_ != nullptr;
 }
-void Theatre::begin(Game& g) {
-    if (!war_) return;
-    still(g);
-    if ((g.start != which_ || g.country != whose_) && g.world && !prepare(*g.world, g)) g.start = which_, g.country = whose_;
-    war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
-    g.eve(war_->start), afresh(g), eve_ = !war_->timeline.empty();       // Mokra is laid on the table after this, where the war begins with it
-    g.begins = war_->midnight() * 60;
+void Theatre::drop(Game& g) {
+    next_.reset();
+    if (all_of_it_) g.start = all_of_it_->start, g.country = all_of_it_->country;
+}
+// Everything that is drawn of a war, or known of it from frame to frame, begins anew here and nowhere else.
+void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
+    const bool unfolds = !all_of_it_ || w->layout != all_of_it_->layout;
+    stage_.clear(g);
+    if (unfolds) stage_.stop();                                 // its thread reads the layout of the last war
+    all_of_it_ = std::move(w), war_ = all_of_it_->campaign.get(), fights_ = all_of_it_->fights.get();
+    if (fights_) fights_->threads = hands_;
+    if (unfolds && all_of_it_->layout) stage_.init(*g.world, *all_of_it_->layout, g);
+    g.war = war_, g.nation = player_ = war_->player, g.start = all_of_it_->start, g.country = all_of_it_->country, g.begins = war_->midnight() * 60;
+    g.player = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany;
+    version_ = desk_ = seenHour_ = -1, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
+    if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
+}
+void Theatre::take(Game& g, const Opening&) {
+    if (!next_) return;
+    enter(g, std::move(next_));
+    g.clock(all_of_it_->seconds);
+    eve_ = all_of_it_->eve && g.startMokra(*g.world);
+    list(g);
+    if (auto* f = fights_ ? fights_->find(all_of_it_->table) : nullptr) put(g, *f), g.report("on the table: " + f->name);      // that lay there when it was saved
 }
 void Theatre::save(Game& g, savefile::File& f) {
     if (!war_) return;
     still(g);
-    const int now = g.seconds();
-    f.parts.push_back({"theatre", war_->save()}), fights_->save(f);
-    if (!which_.empty()) f.parts.push_back({"start", {which_.begin(), which_.end()}});
-    if (!whose_.empty()) f.parts.push_back({"country", {whose_.begin(), whose_.end()}});
-    f.parts.push_back({"clock", {uint8_t(now), uint8_t(now >> 8), uint8_t(now >> 16), uint8_t(now >> 24)}});
-    if (!eve_ && g.now()) if (const int id = g.tableKey() - Stand::kBattle; id > 0) f.parts.push_back({"table", {uint8_t(id), uint8_t(id >> 8), uint8_t(id >> 16), uint8_t(id >> 24)}});
-    if (eve_ && g.now()) f.parts.push_back({"eve", {1}});       // Mokra stands ready, and the war has not begun
-}
-bool Theatre::load(Game& g, const savefile::File& f) {
-    const savefile::Part *p = f.find("theatre"), *clock = f.find("clock");
-    if (!war_ || !p) return !war_;
-    if (!clock || clock->bytes.size() != 4 || !g.world) return false;
-    {
-        const savefile::Part* of = f.find("start");
-        const savefile::Part* as = f.find("country");
-        const std::string was = g.start, who = g.country;
-        g.start = of ? std::string(of->bytes.begin(), of->bytes.end()) : "", g.country = as ? std::string(as->bytes.begin(), as->bytes.end()) : "";
-        if ((g.start != which_ || g.country != whose_) && !prepare(*g.world, g)) { g.start = was, g.country = who; return false; }
-    }
-    auto fights = std::make_unique<battlefield::Fights>(*g.world, unfold_);
-    if (!fights->load(f)) return false;
-    still(g);
-    if (!war_->load(p->bytes)) return false;
-    fights_ = std::move(fights), fights_->threads = hands_;
-    g.leave();                                                  // whatever was being fought belongs to the war that was on the table
-    const auto& b = clock->bytes;
-    g.begins = war_->midnight() * 60;
-    g.clock(b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24);
-    afresh(g), eve_ = f.find("eve") != nullptr;
-    if (eve_) g.startMokra(*g.world);
-    list(g);
-    // The battle that lay on the table lies there again.
-    if (const savefile::Part* t = f.find("table"); t && t->bytes.size() == 4) if (auto* q = fights_->find(t->bytes[0] | t->bytes[1] << 8 | t->bytes[2] << 16 | t->bytes[3] << 24)) {
-        put(g, *q);
-        g.report("on the table: " + q->name);
-    }
-    return true;
+    all_of_it_->seconds = g.seconds(), all_of_it_->eve = eve_ && g.now(), all_of_it_->table = !eve_ && g.now() ? std::max(0, g.tableKey() - Stand::kBattle) : 0;
+    battlefield::save(*all_of_it_, f);
 }
 
 // ---- Battles of companies ------------------------------------------------------------------------------------
@@ -484,7 +442,7 @@ std::string Theatre::shortName(const std::string& n) const {
 // it opens into them: army groups into armies, armies into corps, corps into divisions. What still coincides is a stack.
 void Theatre::counters(View& v, Game& g) {
     const Campaign& c = *war_;
-    const Ground& gr = *ground_;
+    const Ground& gr = *war_->ground;
     const float dist = float(v.camera.dist), S = v.scale;
     const double pixel = v.camera.dist * v.terrain.frame.pixel;                 // metres on the land
     shown_.clear();
@@ -795,9 +753,9 @@ void Theatre::overlay(View& v, Game& g) {
     const Campaign& c = *war_;
     const float dist = float(v.camera.dist), S = v.scale;
     if (supply_) {                                              // how much supply reaches the ground our side holds, and the working railways
-        for (int q : ground_->landCells) {
+        for (int q : war_->ground->landCells) {
             if (!c.friends(player_, c.owner[size_t(q)]) || !c.war(c.owner[size_t(q)])) continue;
-            double x = ground_->mapX(q), y = ground_->mapY(q);
+            double x = war_->ground->mapX(q), y = war_->ground->mapY(q);
             if (std::hypot(x - v.camera.x, y - v.camera.y) > dist * 1.6) continue;
             float px[4], py[4];
             bool ok = true;
@@ -805,7 +763,7 @@ void Theatre::overlay(View& v, Game& g) {
             for (int k = 0; k < 4 && ok; ++k) ok = project(v, x + dx[k] * kCell / 2, y + dy[k] * kCell / 2, px[k], py[k]);
             if (!ok || px[0] > v.w || px[3] < 0 || py[3] > v.h || py[0] < 0) continue;
             float f = float(c.flow[size_t(q)]) / 100;
-            const bool rail = ground_->rail[size_t(q)] && c.track[size_t(q)] >= 100 && c.haul[size_t(q)] == 0;
+            const bool rail = war_->ground->rail[size_t(q)] && c.track[size_t(q)] >= 100 && c.haul[size_t(q)] == 0;
             uint32_t r = uint32_t(200 * (1 - f) + 60 * f), gr = uint32_t(60 * (1 - f) + 165 * f);
             uint32_t col = (rail ? 0x66000000u : 0x40000000u) | 0x00300000u | gr << 8 | r;
             for (int k : {0, 1, 2, 2, 1, 3}) corners_.push_back({px[k], py[k], 0, 0, col, col, 1, 3});

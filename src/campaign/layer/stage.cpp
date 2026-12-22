@@ -36,6 +36,7 @@ void Stage::stop() {
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
+    chart_.reset(), layout_ = nullptr;
 }
 void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const {
     const size_t n = s.now->companies.size();
@@ -110,7 +111,6 @@ std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit, 
 
 void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights) {
     if (!chart_) return;
-    if (c.hour < hour_) clear(g);
     const double minutes = g.minutes();
     const int tick = int(std::floor(minutes));
     const auto& gr = *c.ground;

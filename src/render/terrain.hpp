@@ -92,7 +92,8 @@ private:
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
     static constexpr uint32_t kShadow = 4096;
-    static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = int(map::kThingMost);
+    static constexpr int kSlots = 640,     // for tiles, or as many as the card has layers
+         kThingSlots = 112, kThingMax = int(map::kThingMost);
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
     Bridges bridges_;

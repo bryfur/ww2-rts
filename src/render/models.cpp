@@ -19,7 +19,9 @@ const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 }  // namespace
 
 bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error) {
+    if (!gpu.bc7) return error = "this graphics card cannot read the textures of the models (BC7): the simple shapes stay", false;
     if (!pack_.open(file, error)) return false;
+    if (pack_.pages > gpu.mostLayers) return error = "this graphics card cannot take that many pages of textures: the simple shapes stay", pack_.close(), false;
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);

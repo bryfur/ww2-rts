@@ -92,14 +92,14 @@ ships	Italy	Turbine		Turbine	93.2	9.2	3	own
 ships	Italy	Zara		Zara	182.7	20.6	6.8	own
 ships	Italy	ex-		Danae	144	14.2	5	near
 ships	Italy	ex-Città di Messina		Passenger	130	15.5	5.2	near
-ships	Netherlands		De Ruyter	Leander	169.1	17.1	5.8	near
+ships	Netherlands		De Ruyter	DeRuyter	170.9	15.7	5.1	own
 ships	Netherlands		Jacob van Heemskerck	NielsJuel	90	16.3	5	near
 ships	Netherlands		Soerabaja	NielsJuel	90	16.3	5	near
 ships	Netherlands	Admiralen		ClassAI	98.5	10.1	3.8	near
 ships	Netherlands	Gerard Callenburgh		ClassAI	98.5	10.1	3.8	near
-ships	Netherlands	Java		Danae	144	14.2	5	near
+ships	Netherlands	Java		Java	155.3	16	5.5	own
 ships	Netherlands	Koningin Regentes		NielsJuel	90	16.3	5	near
-ships	Netherlands	Tromp		Arethusa	154.2	15.5	5	near
+ships	Netherlands	Tromp		Tromp	131.95	12.4	4.3	own
 ships	Norway	Draug		Draug	69.2	7.3	2.9	own
 ships	Norway	Eidsvold		Eidsvold	94.6	15.7	5.4	own
 ships	Norway	Sleipner		Sleipner	74.3	7.8	2.1	own
@@ -116,8 +116,9 @@ ships	Romania	Bistrița		BoatT24	92.6	8.65	3.52	near
 ships	Romania	Regele Ferdinand		ClassVW	95.1	9	3.3	near
 ships	Romania	Vifor		Navigatori	107.3	10.2	3.6	near
 ships	Soviet Union	Admiral Hipper		Hipper	205.9	21.3	7.7	near
-ships	Soviet Union	Admiral Nakhimov		Danae	144	14.2	5	near
-ships	Soviet Union	Bogatyr		Danae	144	14.2	5	near
+ships	Soviet Union	Admiral Nakhimov		KrasnyKrym	158.4	15.35	5.6	own
+ships	Soviet Union	Admiral Nakhimov	Krasny Kavkaz	KrasnyKavkaz	169.5	15.7	6.2	own
+ships	Soviet Union	Bogatyr		KrasnyKrym	158.4	15.35	5.6	near
 ships	Soviet Union	Derzky		Novik	98	9.3	3.2	near
 ships	Soviet Union	Fidonisy		Novik	98	9.3	3.2	near
 ships	Soviet Union	Gangut		Gangut	184.8	26.9	9.2	own
@@ -129,10 +130,10 @@ ships	Soviet Union	Kirov (Project 26bis)		Kirov	191.3	17.7	6.15	own
 ships	Soviet Union	Leningrad		Leningrad	127.5	11.7	4.1	own
 ships	Soviet Union	Novik		Novik	98	9.3	3.2	near
 ships	Soviet Union	Orfey		Novik	98	9.3	3.2	own
-ships	Soviet Union	Pallada		Danae	144	14.2	5	near
+ships	Soviet Union	Pallada		KrasnyKrym	158.4	15.35	5.6	near
 ships	Soviet Union	Sovetsky Soyuz		Littorio	237.8	32.8	9.6	near
 ships	Soviet Union	Storozhevoy		Gnevny	112.8	10.2	3.8	near
-ships	Soviet Union	Svetlana		Danae	144	14.2	5	near
+ships	Soviet Union	Svetlana		KrasnyKrym	158.4	15.35	5.6	own
 ships	Soviet Union	Tashkent		Leningrad	127.5	11.7	4.1	near
 ships	Soviet Union	prototype		Gnevny	112.8	10.2	3.8	near
 ships	Spain		Navarra	Danae	144	14.2	5	near

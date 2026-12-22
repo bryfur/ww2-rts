@@ -59,10 +59,18 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
         Unit t = u;                                             // a copy marches ahead
         t.held = true;
         if (!route(t, cell, types[size_t(u.type)].motorised || m != Mission::Attack) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
+        // By the clock: as march() has it, faster than on average while it is light and not at all at night, unless it goes back.
+        const bool must = m == Mission::Withdraw || m == Mission::Refuge || u.cut > 0;
+        const float slow = 1 + float(std::max(0, u.fatigue - 400)) / 1500;
+        auto clock = [&](float work) {
+            int n = 0;
+            for (float left = work * slow; left > 0.01f && n < 24 * 60; ++n) { const int h = (hour + r.arrives + n) % 24; const bool dark = h < 5 || h >= 20; if (must) left -= 1 / (dark ? 1.3f : 0.8f); else if (!dark) left -= 1 / 0.65f; }
+            return n;
+        };
         float h = 0;
         int at_ = u.cell;
-        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); if (!k) r.contact = int(std::lround(h)); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
-        r.march = int(std::lround(h));
+        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); if (!k) r.contact = clock(h); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
+        r.march = clock(h);
     }
     if (m == Mission::Attack && war(u.nation)) {
         float with = 0, there = worth(u.nation, cell) + 0.4f * std::max(0.0f, expected(u.nation, cell, 1) - float(fear_[u.nation][size_t(cell)]) / 10);

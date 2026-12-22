@@ -112,7 +112,7 @@ int main(int, char** argv) {
             }
             int began = -1, fought = 0;
             for (int h = 0; h < 5 * 24; ++h) { p.step(); if (std::getenv("WW2_FIGHTS") && h % 6 == 5) for (int i : sent) { const Progress g = p.progress(i); const Unit& u = p.units[size_t(i)]; printf("      %5.2f %-28s %.0f km, %s %s, %d h; mission %d state %d heart %d men %d tired %d stores %d assault %d target %s\n", p.since() / 24.0 + 1, u.name.c_str(), p.ground->metres(u.cell, mark) / 1000, words(g.doing), words(g.reason), g.hours, int(u.mission), int(u.state), u.cohesion, u.men, u.fatigue, std::min(u.supply, u.ammo), u.assault >= 0, p.place(u.target).c_str()); } for (int i : sent) if (p.units[size_t(i)].assault >= 0) { if (began < 0) began = p.since(); fought |= 1 << (std::find(sent.begin(), sent.end(), i) - sent.begin()); } }
-            check(began >= 0 && began - from <= promised + 12 && began < 5 * 24, "and they attack at the hour that was named, half a day later at the most: day of September", began / 24 + 1);
+            check(began >= 0 && began - from <= promised + 6 && began < 5 * 24, "and they attack at the hour that was named, six hours later at the most: day of September", began / 24 + 1);
             check(fought == 7, "all three of them", fought);
             int said = 0, silent = 0;
             for (auto& e : p.events) said += e.what == Event::Stuck && e.nation == me && e.unit >= 0 && std::count(sent.begin(), sent.end(), e.unit);

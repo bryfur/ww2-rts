@@ -549,7 +549,7 @@ void Campaign::defend(int index) {
     for (int n : at_war_) if (enemies(me, uint8_t(n)) && side(uint8_t(n)) >= 0) sides |= 1ull << side(uint8_t(n));
     for (; sides; sides &= sides - 1) ++fronts;
     int64_t left = 0;
-    for (auto& u : units) if (u.nation == me && !u.gone_()) left += u.men;
+    for (auto& u : units) if (u.nation == me && !u.gone_()) left += u.state == State::Mobilising ? std::max(u.men, u.start) : u.men;      // whoever has not been called up yet is not lost
     if (fronts > 1 && left * 100 < int64_t(nation.start) * 90) {
         if (q.plan != Hq::Flee) q.plan = Hq::Flee, q.hold = hour;
         for (int i : mine) {

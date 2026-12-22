@@ -472,16 +472,19 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto has = [&](std::initializer_list<const char*> w) { for (auto* z : w) if (s.find(z) != std::string::npos) return true; return false; };
         // timeline_actions.tsv says exactly what a line does; without it, the words have to do.
         bool told = false;
+        std::vector<Turn> more;                                 // against each of several countries one: Belgium, the Netherlands and Luxembourg in May 1940
         for (auto& y : acts.rows) if (acts.text(y, "date") == e.text(r, "date") && nation(acts.text(y, "nation")) == q.nation) {
             std::string what = acts.text(y, "action"), target = acts.text(y, "target");
             uint8_t to = nation(target);
             if ((what != "war" && what != "mobilise" && what != "enter") || (to && s.find(plain(target)) == std::string::npos)) continue;
             if (acts.text(y, "note").find("player's choice") != std::string::npos) q.condition = "Player's choice";
-            told = true, q.against = to;
-            q.what = what == "mobilise" ? Turn::Mobilise : what == "enter" ? Turn::Note : has({"declares war"}) ? Turn::War : Turn::Enter;
-            break;
+            Turn& one = told ? more.emplace_back(q) : q;
+            one.against = to;
+            one.what = what == "mobilise" ? Turn::Mobilise : what == "enter" ? Turn::Note : has({"declares war"}) ? Turn::War : Turn::Enter;
+            if (told && one.what != Turn::War && one.what != Turn::Enter) more.pop_back();
+            told = true;
         }
-        if (told || !acts.rows.empty()) { c.timeline.push_back(q); continue; }
+        if (told || !acts.rows.empty()) { c.timeline.push_back(q), c.timeline.insert(c.timeline.end(), more.begin(), more.end()); continue; }
         size_t at = std::string::npos;
         for (auto& [name, id] : byName) if (id != q.nation && name.size() > 3) if (size_t w = s.find(name); w < at) at = w, q.against = id;
         if (q.against && has({"declares war", "war on", "at war with"}) && !has({"not declare", "does not"})) q.what = Turn::War;
@@ -497,6 +500,26 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.nation = nation(h.text(r, "nation")), w.victim = nation(h.text(r, "victim")), w.by = nation(h.text(r, "attacker")), w.days = int(h.number(r, "days", 2)), w.war = h.text(r, "answer") == "war", w.text = h.text(r, "text");
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
+    }
+    // Governments, and what they need of this map. Then the timeline keeps only what happens on the first day, and what comes with a date from
+    // outside the map; all else is for them to decide.
+    auto states_ = std::make_shared<states::Data>();
+    if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
+    else if (!states::read(f.own + "/../states", at.id, *states_, bad)) notes.push_back("no governments: " + bad);
+    else {
+        Cabinets& k = c.cabinets;
+        for (auto& p : states_->powers) k.nation.push_back(nation(p.name));
+        for (size_t p = 0; p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = int8_t(p);
+        for (auto& q : states_->questions) {
+            k.gives.emplace_back();
+            for (auto& name : q.gives) {
+                size_t i = 0;
+                while (i < world.areas.size() && world.areas[i].name != name) ++i;
+                if (i < world.areas.size()) k.gives.back().push_back(uint8_t(i)); else if (!world.areas.empty()) notes.push_back("questions.tsv: the map has no area " + name);
+            }
+        }
+        k.data = states_;
+        std::erase_if(c.timeline, [&](const Turn& t) { return t.hour >= at.day * 24 + 24 && t.condition.rfind("Date", 0) != 0; });
     }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
@@ -541,6 +564,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         c.home.files = std::move(files);
     } else if (!why.empty()) notes.push_back("no war economy: " + why);
     c.player = nation("Germany");
+    if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
     return true;
 }

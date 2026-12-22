@@ -5,7 +5,8 @@
 namespace physics {
 namespace {
 constexpr float kPi = 3.14159265f, kStep = 0.5f;
-float wrap(float a) { return std::remainder(a, 2 * kPi); }
+float wrap(float a) { return std::fabs(a) <= kPi ? a : std::remainder(a, 2 * kPi); }
+float len(float x, float y) { return std::sqrt(x * x + y * y); }
 }  // namespace
 
 Pose Drive::pose(float s) const {
@@ -22,7 +23,7 @@ Pose Drive::pose(float s) const {
 // close to a wall he looks less far ahead.
 static float follow(const Driver& d, Pose p, const std::vector<Point2>& g, const std::vector<float>& at, float look, float bend, const Room& room, Drive& out) {
     out.steps.assign(1, {p.x, p.y, p.yaw, 0}), out.length = out.reverse = 0;
-    const float whole = at.back();
+    const float whole = at.back(), step = whole > 40 ? 2 * kStep : kStep;       // a long way in longer steps: nobody sees them
     float s = 0, worst = 1e9f;
     size_t piece = 0;
     auto point = [&](float where) {
@@ -38,27 +39,27 @@ static float follow(const Driver& d, Pose p, const std::vector<Point2>& g, const
         for (size_t i = piece; i + 1 < g.size() && at[i] < s + 12; ++i) {
             const float dx = g[i + 1].x - g[i].x, dy = g[i + 1].y - g[i].y, l2 = dx * dx + dy * dy;
             const float k = l2 > 1e-6f ? std::clamp(((p.x - g[i].x) * dx + (p.y - g[i].y) * dy) / l2, 0.0f, 1.0f) : 0, a = at[i] + k * (at[i + 1] - at[i]);
-            const float q = std::hypot(g[i].x + dx * k - p.x, g[i].y + dy * k - p.y);
+            const float q = len(g[i].x + dx * k - p.x, g[i].y + dy * k - p.y);
             if (a >= s && q < best) best = q, where = a, piece = i;
         }
         s = where;
         const Point2 to = point(std::min(whole, s + look)), end = g.back();
-        const float left = std::hypot(end.x - p.x, end.y - p.y), off = wrap(std::atan2(to.y - p.y, to.x - p.x) - p.yaw);
-        if (left < kStep || (whole - s < 0.2f && std::fabs(off) > 1.5f)) break;
+        const float left = len(end.x - p.x, end.y - p.y), off = wrap(std::atan2(to.y - p.y, to.x - p.x) - p.yaw);
+        if (left < step || (whole - s < 0.2f && std::fabs(off) > 1.5f)) break;
         if (d.spins && std::fabs(off) > 0.6f) {                 // on the spot
             const float turn = std::clamp(off, -0.2f, 0.2f);
             p.yaw += turn, out.length += std::fabs(turn) * kTurn;
             out.steps.push_back({p.x, p.y, p.yaw, out.length});
             continue;
         }
-        const float ahead = std::max(std::hypot(to.x - p.x, to.y - p.y), kStep), curve = std::clamp(2 * std::sin(std::clamp(off, -1.57f, 1.57f)) / ahead, -1 / bend, 1 / bend);
-        p.yaw += curve * kStep / 2, p.x += std::cos(p.yaw) * kStep, p.y += std::sin(p.yaw) * kStep, p.yaw += curve * kStep / 2;
-        out.length += kStep, out.steps.push_back({p.x, p.y, p.yaw, out.length});
-        if (n % 2 == 0) worst = std::min(worst, room(p.x, p.y, d.half + 0.5f));
+        const float ahead = std::max(len(to.x - p.x, to.y - p.y), step), curve = std::clamp(2 * std::sin(std::clamp(off, -1.57f, 1.57f)) / ahead, -1 / bend, 1 / bend);
+        p.yaw += curve * step / 2, p.x += std::cos(p.yaw) * step, p.y += std::sin(p.yaw) * step, p.yaw += curve * step / 2;
+        out.length += step, out.steps.push_back({p.x, p.y, p.yaw, out.length});
+        if (step > kStep || n % 2 == 0) worst = std::min(worst, room(p.x, p.y, d.half + 0.5f));
     }
     // The last steps are bent so that it ends where it should.
     const Point2 end = g.back();
-    const float ex = end.x - p.x, ey = end.y - p.y, miss = std::hypot(ex, ey), over = std::min(out.length, std::max(6.0f, miss * 8));
+    const float ex = end.x - p.x, ey = end.y - p.y, miss = len(ex, ey), over = std::min(out.length, std::max(6.0f, miss * 8));
     if (miss > 1e-4f) {
         if (out.steps.size() < 2) out.steps.push_back({end.x, end.y, p.yaw, out.length = std::max(miss, 0.01f)});
         else for (Drive::Step& q : out.steps) {
@@ -69,7 +70,7 @@ static float follow(const Driver& d, Pose p, const std::vector<Point2>& g, const
         for (size_t i = 1; i < out.steps.size(); ++i) {
             const Drive::Step& a = out.steps[i - 1];
             Drive::Step& b = out.steps[i];
-            const float way = std::hypot(b.x - a.x, b.y - a.y);
+            const float way = len(b.x - a.x, b.y - a.y);
             l += way > 0.02f ? way : std::fabs(wrap(b.yaw - a.yaw)) * kTurn;
             b.at = l;
         }
@@ -97,7 +98,7 @@ static bool around(Point2 from, Point2 to, float half, const Room& room, std::ve
     using Open = std::pair<float, int>;
     std::vector<Open> open;
     const int start = cell(from), goal = cell(to);
-    auto far = [&](int c) { return kCell * std::hypot(float(c % w - goal % w), float(c / w - goal / w)); };
+    auto far = [&](int c) { return kCell * len(float(c % w - goal % w), float(c / w - goal / w)); };
     cost[size_t(start)] = 0, open.push_back({far(start), start});
     while (!open.empty()) {
         std::pop_heap(open.begin(), open.end(), std::greater<>());
@@ -122,7 +123,7 @@ static bool around(Point2 from, Point2 to, float half, const Room& room, std::ve
     for (size_t i = 0; i + 1 < out.size();) {
         size_t j = out.size() - 1;
         for (; j > i + 1; --j) {
-            const float dx = out[j].x - out[i].x, dy = out[j].y - out[i].y, l = std::hypot(dx, dy);
+            const float dx = out[j].x - out[i].x, dy = out[j].y - out[i].y, l = len(dx, dy);
             bool clear = true;
             for (float s = 1; s < l && clear; s += 1.5f) clear = room(out[i].x + dx / l * s, out[i].y + dy / l * s, half + 0.3f) >= half;
             if (clear) break;
@@ -142,7 +143,7 @@ void plan(const Driver& d, Pose from, const std::vector<Point2>& guide, bool fac
     if (g.size() < 2) g.push_back(g[0]);
     g[0] = {from.x, from.y};
     const Point2 end = g.back();
-    const float straight = std::hypot(end.x - from.x, end.y - from.y);
+    const float straight = len(end.x - from.x, end.y - from.y);
     // A short way to a place behind it is made in reverse.
     const bool backwards = straight < 4 * d.bend + 4 && std::cos(std::atan2(end.y - from.y, end.x - from.x) - from.yaw) < -0.25f;
     if (backwards) from.yaw = wrap(from.yaw + kPi), facing += kPi;
@@ -150,12 +151,12 @@ void plan(const Driver& d, Pose from, const std::vector<Point2>& guide, bool fac
     if (faced && !d.spins && straight > 3 * d.bend) {
         const Point2 b{end.x - std::cos(facing) * d.bend * 1.5f, end.y - std::sin(facing) * d.bend * 1.5f};
         if (room(b.x, b.y, d.half) >= d.half) {
-            while (g.size() > 2 && std::hypot(g[g.size() - 2].x - end.x, g[g.size() - 2].y - end.y) < d.bend * 2) g.erase(g.end() - 2);
+            while (g.size() > 2 && len(g[g.size() - 2].x - end.x, g[g.size() - 2].y - end.y) < d.bend * 2) g.erase(g.end() - 2);
             g.insert(g.end() - 1, b);
         }
     }
     at.assign(1, 0);
-    for (size_t i = 1; i < g.size(); ++i) at.push_back(at.back() + std::hypot(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y));
+    for (size_t i = 1; i < g.size(); ++i) at.push_back(at.back() + len(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y));
     float best = -1e9f;
     for (const float look : {std::max(5.0f, d.bend), 3.5f, 2.2f}) {
         const float w = follow(d, from, g, at, look, d.bend, room, other);
@@ -164,7 +165,7 @@ void plan(const Driver& d, Pose from, const std::vector<Point2>& guide, bool fac
     }
     if (best < 0.2f && room(end.x, end.y, 1) > 0.2f && around({from.x, from.y}, end, d.half, room, g)) {
         at.assign(1, 0);
-        for (size_t i = 1; i < g.size(); ++i) at.push_back(at.back() + std::hypot(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y));
+        for (size_t i = 1; i < g.size(); ++i) at.push_back(at.back() + len(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y));
         for (const float look : {4.0f, 2.2f}) if (const float w = follow(d, from, g, at, look, d.bend, room, other); w > best) best = w, std::swap(out, other);
     }
     if (faced && d.spins && !out.steps.empty()) {               // and turns to where it should face
@@ -190,7 +191,7 @@ void plan(const Driver& d, Pose from, const std::vector<Point2>& guide, bool fac
             g.assign(1, {p.x, p.y});
             if (!around({p.x, p.y}, end, d.half, room, g)) continue;
             at.assign(1, 0);
-            for (size_t i = 1; i < g.size(); ++i) at.push_back(at.back() + std::hypot(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y));
+            for (size_t i = 1; i < g.size(); ++i) at.push_back(at.back() + len(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y));
             for (const float look : {4.0f, 2.2f}) if (const float w = std::min(least, follow(d, p, g, at, look, d.bend, room, on)); w > best) {
                 best = w, out.steps = whole.steps, out.reverse = whole.steps.back().at;
                 for (size_t i = 1; i < on.steps.size(); ++i) out.steps.push_back(on.steps[i]), out.steps.back().at += out.reverse;

@@ -99,6 +99,16 @@ std::shared_ptr<const std::vector<Bridge>> World::chunkBridges(int64_t x, int64_
     auto c = chunk(kNetLevels[0], x, y);
     auto out = std::make_shared<std::vector<Bridge>>();
     for (auto& o : c->crossings) if (isBridge(o.kind)) out->push_back(shape(*c, o));
+    // A bridge drawn as several pieces of road gives several crossings, and each then reaches from bank to bank: the longest stands for all.
+    std::vector<Bridge>& all = *out;
+    std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.length > b.length; });
+    for (size_t i = 0; i < all.size() && all[i].length > 40; ++i) {
+        const double ux = std::cos(all[i].turn), uy = std::sin(all[i].turn);
+        for (size_t j = all.size(); --j > i;) if (all[j].kind == all[i].kind) {
+            const double dx = all[j].x - all[i].x, dy = all[j].y - all[i].y, turn = std::fabs(std::remainder(double(all[j].turn) - all[i].turn, 3.14159265358979));
+            if (std::fabs(dx * uy - dy * ux) < 14 + 0.15 * all[j].length && std::fabs(dx * ux + dy * uy) < (all[i].length + all[j].length) * 0.4 && turn < 0.4) all.erase(all.begin() + ptrdiff_t(j));
+        }
+    }
     std::lock_guard lock(bridgeMutex_);
     if (bridgeCache_.size() > 4000) bridgeCache_.clear();
     bridgeCache_[k] = out;

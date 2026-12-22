@@ -77,6 +77,12 @@ void unproject(double x, double y, double& lon, double& lat) {
     lat = t / DEG;
 }
 
+// A table inside a file. It follows data of any length and may begin at an odd place; then it is copied to an even one.
+template <class T> static const T* table(const Source& f, uint64_t at, size_t n, std::vector<uint8_t>& room) {
+    const uint8_t* p = f.read(at, n * sizeof(T), room);
+    if (p && reinterpret_cast<uintptr_t>(p) % alignof(T)) room.assign(p, p + n * sizeof(T)), p = room.data();
+    return reinterpret_cast<const T*>(p);
+}
 bool World::open(const std::string& terrain, const std::string& vectors, std::string& error) {
     file_ = openSource(terrain);
     std::vector<uint8_t> room;
@@ -85,8 +91,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!p) { error = "cannot read " + terrain; return false; }
     Header h;
     std::memcpy(&h, p, sizeof h);
-    // The index follows data of any length, so it may be unaligned; every supported CPU reads it fine.
-    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : reinterpret_cast<const Entry*>(file_->read(h.index, h.count * sizeof(Entry), index_));
+    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : table<Entry>(*file_, h.index, h.count, index_);
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
@@ -94,7 +99,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openHarbours("data/map/harbours.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -106,9 +111,9 @@ void World::openNet(const std::string& path) {
     if (!p) return;
     NetHeader h;
     std::memcpy(&h, p, sizeof h);
-    const uint8_t* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : f->read(h.index, h.count * sizeof(NetEntry), net_.index);
+    const NetEntry* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : table<NetEntry>(*f, h.index, h.count, net_.index);
     if (!e) { fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str()); return; }
-    net_.entries = reinterpret_cast<const NetEntry*>(e), net_.count = h.count, net_.file = std::move(f);
+    net_.entries = e, net_.count = h.count, net_.file = std::move(f);
     add(e, h.count * sizeof(NetEntry));
 }
 void World::add(const void* data, size_t bytes) {
@@ -190,7 +195,6 @@ void World::openLandmarks(const std::string& path) {
 }
 
 void World::openAreas(const std::string& path, const std::string& table) {
-    asOf1939_ = owner;
     std::ifstream f(path, std::ios::binary), t(table);
     std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
     if (b.size() < 20 || std::memcmp(b.data(), "WW2AREA1", 8) || !t) return;
@@ -254,7 +258,26 @@ void World::setOwners(const std::vector<uint8_t>& byArea) {
     if (areas.empty() || byArea.size() != areas.size()) return;
     { std::lock_guard lock(areaMutex_); holders_ = std::make_shared<const std::vector<uint8_t>>(byArea); }
     for (size_t i = 0; i < owner.size(); ++i) if (const uint8_t a = area_[i]; a && a != 255) owner[i] = byArea[a];
+    for (auto& e : earlier_) places[e.place].name = byArea[e.area] == areas[e.area].owners[0] ? e.then : e.now;
     ++ownerChanges_;
+}
+
+void World::openEarlier(const std::string& path) {
+    std::ifstream f(path);
+    std::vector<uint32_t> at(places.size());                    // they were sorted since
+    for (uint32_t i = 0; i < places.size(); ++i) at[places[i].row] = i;
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l.empty() || l[0] == '#' || c.size() < 3) continue;
+        const auto row = size_t(std::atoi(c[0].c_str())), i = row < at.size() ? size_t(at[row]) : places.size();
+        if (i >= places.size() || places[i].name != c[1]) { fprintf(stderr, "%s belongs to other vectors\n", path.c_str()); earlier_.clear(); return; }
+        if (const uint8_t a = areaAt(double(places[i].x), double(places[i].y)); a && a < areas.size()) earlier_.push_back({uint32_t(i), a, c[2], c[1]});
+    }
+}
+
+bool World::holdsLand(uint8_t country) const {
+    std::lock_guard lock(areaMutex_);
+    return !holders_ || std::find(holders_->begin() + 1, holders_->end(), country) != holders_->end();
 }
 
 uint8_t World::areaAt(double x, double y) const {
@@ -270,7 +293,10 @@ uint8_t World::region(double x, double y) const {
     for (int ring = 0; ring < 7 && !whose && ownerSide; ++ring) for (int j = -ring; j <= ring && !whose; ++j) for (int i = -ring; i <= ring && !whose; ++i) {
         if (std::max(std::abs(i), std::abs(j)) != ring) continue;
         const double u = (x - kX0) / 1000 + i, v = (y - kY0) / 1000 + j;
-        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) if (uint8_t o = asOf1939_[size_t(v) * ownerSide + size_t(u)]; o != 255) whose = o;
+        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) {
+            const size_t at = size_t(v) * ownerSide + size_t(u);          // as of 1 September 1939, whoever has it now: houses do not change hands
+            if (const uint8_t o = area_.empty() || !area_[at] || area_[at] == 255 ? owner[at] : areas[area_[at]].owners.back(); o != 255) whose = o;
+        }
     }
     float mean = -1e9f;                                         // height of the country around, only if asked for
     for (size_t k = 0; k < regions.size(); ++k) {
@@ -461,6 +487,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
         Place p;
         p.x = r.get<float>(), p.y = r.get<float>(), p.people = r.get<uint32_t>();
         p.rank = r.get<uint8_t>(), p.capital = r.get<uint8_t>(), p.owner = r.get<uint8_t>(), p.name = r.str();
+        p.row = uint32_t(places.size());
         places.push_back(std::move(p));
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) {
@@ -815,6 +842,9 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                         if (spanned(wx, wy, ux, uy)) o[0] = Water | Water << 4, o[1] = 0;
                     });
                 }
+    // A brook that runs on into a wide river is not dug into its bed there.
+    std::vector<uint8_t> wet;
+    if (fine && !water.empty()) { wet.resize(size_t(kCoverN) * kCoverN); for (size_t i = 0; i < wet.size(); ++i) wet[i] = (t.cover[2 * i] & 15) == Water && t.cover[2 * i + 1] < 128; }
     for (auto* p : water) {
         const Line& l = *p;
         const float half = float(l.width / 2 / c);
@@ -825,6 +855,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (!fine || l.width >= 25) continue;               // the heights already have the wide ones
             if (cut.empty()) cut.assign(size_t(kHeightN) * kHeightN, 0.0f);
             around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + bank, [&](int x, int y, float e) {    // height samples sit on cell corners
+                if (wet[size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))]) return;
                 float k = std::clamp(1 - (e - half) / bank, 0.0f, 1.0f);
                 float& o = cut[size_t(y) * kHeightN + size_t(x)];
                 o = std::max(o, deep * k * k * (3 - 2 * k));
@@ -853,6 +884,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (fine && l0 == kNetLevels[0])
         approaches(X, Y, c, hold, int64_t(std::floor((X - reach - kX0) / side)), int64_t(std::floor((Y - reach - kY0) / side)), int64_t(std::floor((X + size + reach - kX0) / side)), int64_t(std::floor((Y + size + reach - kY0) / side)), t);
     for (size_t i = 0; i < cut.size(); ++i) if (cut[i] > 0) t.height[i] = uint16_t(std::max(0.0f, float(t.height[i]) - cut[i] / kHeightScale));
+    shapeHarbours(level, X, Y, t);
 }
 
 void World::bare(int level, uint32_t x, uint32_t y, Tile& t) {

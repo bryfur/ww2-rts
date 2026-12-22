@@ -22,10 +22,14 @@ const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // Its seats, those on top of what it is laden with after its own; worked out once.
 const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who);
+// The how manieth of those that a look or a model stands for he is: PolishWounded.1 is 1.
+int variantOf(Model m, uint16_t look, uint32_t who);
 // By how much the file has somebody smaller or larger than its skeleton.
 float sizeOf(Model m, uint16_t look, uint32_t who);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
+// A look for a name out of the war's lists or for a model by its own name, found once; 0: the file has neither.
+uint16_t named(const std::string& name, const std::string& nation, int day);
 // How long the thing is that a look stands for, metres; 0 if the file has none.
 float lengthOf(uint16_t look);
 }  // namespace units

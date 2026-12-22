@@ -79,12 +79,12 @@ render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded 
 const Known& kindOf(Model m, uint16_t look) { return look && look < table.looks.size() && table.looks[look].many ? table.looks[look] : known(m); }
 uint32_t whichOf(const Known& k, uint32_t who) { return (hashOf(who) >> 16) % uint32_t(k.many); }
 int markOf(const Known& k, uint32_t who) { return k.id[whichOf(k, who)]; }
-bool muzzle(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns) {
+bool muzzle(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns, float lift) {
     const Known& k = kindOf(hull, look);
     if (!k.many) return false;
     const int id = markOf(k, who);
     float at[3], ahead[3], still[3], other[3];
-    auto place = [&](const char* name, float a, float* p, float* way) { return table.pack->place(id, name, standing(a, false), p, way); };
+    auto place = [&](const char* name, float a, float* p, float* way) { render::Pack::Pose q = standing(a, false); q.pitch = lift; return table.pack->place(id, name, q, p, way); };
     const char* name = nullptr;
     if (hull == TrainGuns) name = weapon && place("muzzle_2", 0, at, still) ? "muzzle_2" : "muzzle";
     else if (!weapon) { for (const char* n : {"muzzle_mg", "muzzle_hull", "muzzle"}) if (!name && place(n, 0, at, still)) name = n; }
@@ -128,7 +128,8 @@ void Figures::usePack(app::View& v) {
     }
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
-        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"CarryBundle", "Prop_Bundle"}, {"CarryChild", "Prop_Child"}, {"SitWait.1", "Prop_Child"}, {"PullCart", "Prop_Handcart"},
+        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"MapTable", "Prop_Map"}, {"MapRead", "Prop_Map"}, {"Phone", "Prop_Phone"}, {"LayMine", "Prop_Mine"}, {"CutWire", "Prop_Cutter"},
+        {"CarryBeam.0", "Prop_Beam"}, {"Hammer", "Prop_Hammer"}, {"Paddle", "Prop_Paddle"}, {"CarryBundle", "Prop_Bundle"}, {"CarryChild", "Prop_Child"}, {"SitWait.1", "Prop_Child"}, {"PullCart", "Prop_Handcart"},
         {"PushCart", "Prop_Handcart"}, {"OldWalk", "Prop_Stick"}, {"OldStand", "Prop_Stick"}, {"Drove", "Prop_Stick"}, {"HmgSetMount", "Prop_Tripod"}, {"HmgSetGun", "Prop_Gun"}};
     table.prop.assign(p.clips.size(), -1);
     for (size_t c = 0; c < p.clips.size(); ++c) for (auto& h : kHeld) {
@@ -206,7 +207,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         if (hands >= 0 && table.pram >= 0 && hash >> 5 & 1 && !std::strncmp(pack.text(pack.clips[size_t(clip)].name), "PushCart", 8)) hands = table.pram;
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
-    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.pitch = int16_t(p.lift / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     if (const int ring = p.thrown && p.flung > 0 ? pack.part(id, "turret") : -1; ring >= 0) {
@@ -352,7 +353,24 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
     }
     return it->second;
 }
+int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
+uint16_t named(const std::string& name, const std::string& nation, int day) {
+    static std::map<std::string, uint16_t> own;                 // models called by their own names stand behind those of looks.tsv in the table
+    static const render::Pack* of = nullptr;
+    if (!table.pack || table.looks.empty()) return 0;
+    if (of != table.pack) own.clear(), table.looks.resize(size_t(looks())), of = table.pack;
+    if (const auto it = own.find(name); it != own.end() && it->second) return it->second;
+    else if (it == own.end()) {
+        Known k;
+        find(*table.pack, name, k);
+        if (k.many && table.looks.size() < 65000) table.looks.push_back(k), own[name] = uint16_t(table.looks.size() - 1);
+        else own[name] = 0;
+        if (k.many) return own[name];
+    }
+    const uint16_t l = lookOf(name, nation, day);
+    return l && table.looks[l].many ? l : uint16_t(0);
+}
 float lengthOf(uint16_t look) {
     if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;
     const auto& m = table.pack->models[size_t(table.looks[look].id[0])];

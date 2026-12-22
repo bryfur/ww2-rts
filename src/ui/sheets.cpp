@@ -190,7 +190,8 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     const Rect foot{r.x0 + 12 * s, r.y1 - 28 * s, r.x1 - 12 * s, r.y1 - 7 * s};
     if (const auto* f = battle(g)) {                            // who gives the orders; the battle goes on either way
         const bool mine = f->mine;
-        button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
+        if (!ownFight(g, *f) && g.war && !f->ours.empty()) p.sign(foot.x0, foot.y1 - 6 * s, "Fought by the " + g.war->nations[g.war->units[size_t(f->ours[0])].nation].name, 13, kFaint);       // friends: one may look on
+        else button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
     } else button(p, foot, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
     const float wide = (r.x1 - r.x0 - 14 * s) / kAcross;
     for (int at = forceTop_; at < int(rows.size()) && y + high(rows[size_t(at)]) <= bottom + 1; y += high(rows[size_t(at)]), ++at) {
@@ -234,8 +235,10 @@ void Ui::tile(Paint& p, app::Game& g, int b, Rect t, bool on) {
     const bool weak = share < 0.55f || (alive && fine / float(alive) < 0.5f);
     p.gauge({x, y + 21 * s, t.x1 - 5 * s, y + 27 * s}, share, weak ? kRed : alpha(kInk, 0.75f));
     std::string name = tiny(Words::bare(g, n));
-    while (name.size() > 3 && p.t.width(name, {12 * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 3 * s) chop(name);
-    p.sign(x, y + 39 * s, name, 12, ink);
+    float size = 12;                                            // a long name in a smaller hand, before anything is cut off
+    while (size > 10 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 1 * s) size -= 0.5f;
+    while (name.size() > 3 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 1 * s) chop(name);
+    p.sign(x, y + 39 * s, name, size, ink);
     if (drafts_.count(b)) p.t.box(t.x0, t.y0 + 3 * s, t.x0 + 3 * s, t.y1 - 3 * s, kRed);          // changed and not approved
     hots_.push_back({t, [this, &g, b] {
         const bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
@@ -433,11 +436,11 @@ Rect Ui::diaryPaper(Paint& p) {
     p.sheet(r, 5);
     return r;
 }
-// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries.
+// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries, 4 an aircraft.
 bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
     const float s = p.s;
     const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
-    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : "Other countries";
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : name == "skies" ? "The air force" : "Other countries";
     const uint32_t ground = on ? kBlue : kPaper, ink = on ? kPaper : kInk;
     if (icon == 1) {
         p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
@@ -445,6 +448,9 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
     } else if (icon == 3) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.t.box(x - 5 * s, y - 7 * s, x - 3.4f * s, y + 7 * s, ink), p.t.box(x - 3.4f * s, y - 6.5f * s, x + 6 * s, y + 0.5f * s, alpha(ink, 0.8f));
+    } else if (icon == 4) {
+        if (on) p.t.disc(x, y, 9 * s, ground, 0);
+        p.t.line(x, y - 7 * s, x, y + 7 * s, 2.6f * s, ink), p.t.box(x - 7.5f * s, y - 3 * s, x + 7.5f * s, y - 0.4f * s, ink), p.t.box(x - 3 * s, y + 4.6f * s, x + 3 * s, y + 6.4f * s, ink);
     } else if (icon == 2) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.cross(x, y, 6 * s, 2.2f * s, on ? ink : kRed);

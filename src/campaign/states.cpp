@@ -1,0 +1,127 @@
+// The governments and this war (src/states decides, this carries out). Every morning at six they are shown what their staffs know of it, and
+// what they resolve is done: a declaration of war becomes a line of the timeline for a certain hour, land goes over by settle(), reservists
+// are called by callUp(). Nothing here has a date of its own.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cctype>
+
+namespace campaign {
+namespace {
+constexpr int kDivision = 15000;                                // men that count as one, so that brigades and thin divisions do not count as much
+}
+
+states::View Campaign::view() const {
+    const Cabinets& k = cabinets;
+    states::View v;
+    v.day = hour / 24;
+    std::vector<int64_t> soon(kNations), all(kNations);
+    for (auto& u : units) if (!u.gone_()) {
+        const int64_t m = u.state == State::Mobilising ? std::max(u.men, u.start * 9 / 10) : u.men;
+        // Who has not been called could still be there in thirty days, if his wave can.
+        bool can = u.ready <= hour + 30 * 24;
+        if (u.ready >= kNever && u.wave >= 0) { int w = 0; for (auto& q : waves) if (q.nation == u.nation && w++ == u.wave) can = q.last <= 60; }
+        const int64_t worth = types[size_t(u.type)].kind == Type::Fortress ? m / 2 : m;
+        all[u.nation] += m;
+        if (can) soon[u.nation] += worth;
+    }
+    for (size_t p = 0; p < k.nation.size(); ++p) {
+        const uint8_t n = k.nation[p];
+        states::Side& s = v.side[p];
+        if (!n) { s.beaten = true; continue; }                  // no such country on this map today
+        const Nation& a = nations[n];
+        s.day30 = int32_t(soon[n] * 10 / kDivision);
+        for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::Bits(1) << q;
+        s.beaten = a.fallen;
+        // What is gone of all who were ever under arms.
+        const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
+        s.lost = a.foes ? int16_t(std::clamp<int64_t>(gone * 1000 / std::max<int64_t>(1, a.start), 0, 1000)) : int16_t(0);
+        for (auto& q : ground->cities) if (q.capital && country(q) == n) s.capital = friends(n, owner[size_t(q.cell)]);
+        const int wave = called(n);
+        int most = -1;
+        for (auto& w : waves) most += w.nation == n;
+        s.level = a.foes || (wave >= 0 && wave >= most) ? states::Level::General : wave >= 1 ? states::Level::Partial : wave == 0 ? states::Level::Cover : states::Level::Peace;
+    }
+    // Limited wars: one asked for so much land and has it.
+    for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
+        const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);
+        const bool line = him == soviet_ && k.gives[q].empty();             // until the map has that land as an area: what lies beyond the line of the pact
+        int have = 0, whole = 0;
+        for (int c : ground->landCells) if (line ? ground->pact[size_t(c)] && ground->home[size_t(c)] == from : !ground->area.empty() && std::find(k.gives[q].begin(), k.gives[q].end(), ground->area[size_t(c)]) != k.gives[q].end()) ++whole, have += owner[size_t(c)] == him;
+        if (whole && have * 10 >= whole * 8) v.held |= uint64_t(1) << q;
+    }
+    return v;
+}
+
+std::vector<uint8_t> Campaign::wouldFight(uint8_t by, uint8_t against) const {
+    std::vector<uint8_t> out;
+    if (!cabinets || cabinets.power[by] < 0 || cabinets.power[against] < 0) return out;
+    states::States s = cabinets.states;                         // asking changes nothing
+    s.show(view());
+    for (int p : s.wouldFight(cabinets.power[by], cabinets.power[against])) out.push_back(cabinets.nation[size_t(p)]);
+    return out;
+}
+
+void Campaign::propose(uint8_t by, uint8_t against, int32_t day, std::string text) {
+    Turn t;
+    t.hour = day * 24, t.nation = by, t.against = against, t.what = Turn::Enter, t.text = std::move(text), t.condition = "Player's choice";
+    timeline.push_back(std::move(t));
+}
+
+void Campaign::govern() {
+    Cabinets& k = cabinets;
+    const auto& d = *k.data;
+    k.states.player = player ? k.power[player] : -1;
+    std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
+    for (const states::Act& a : k.states.morning(view())) {
+        acts.push_back(a);
+        const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);
+        if (!by) continue;
+        const states::Question* q = a.question >= 0 ? &d.questions[size_t(a.question)] : nullptr;
+        int waves_ = 0;
+        for (auto& w : waves) waves_ += w.nation == by;
+        // What touches the player's country is worth stopping for, a war more than a protest.
+        const bool ours = by == player || about == player;
+        auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
+        switch (a.what) {
+        case states::What::Told: case states::What::Vouch: case states::What::Confer: note(2); break;
+        case states::What::Demand: case states::What::March: case states::What::Refuse: case states::What::Yield: case states::What::CallOff: note(ours ? 3 : 2); break;
+        case states::What::Protest: note(ours ? 1 : 0); break;
+        case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;
+        case states::What::Partial: callUp(by, 1), note(ours ? 2 : 1); break;
+        case states::What::General: callUp(by, std::max(0, waves_ - 1)), note(ours ? 3 : 1); break;
+        case states::What::StandDown: standDown(by), note(0); break;
+        case states::What::War: {
+            Turn t;
+            t.nation = by, t.against = about, t.choice = 1, t.text = a.text;
+            if (const std::string& me = nations[by].name; t.text.rfind(me + " ", 0) == 0) t.text.erase(0, me.size() + 1), t.text[0] = char(std::toupper(static_cast<unsigned char>(t.text[0])));       // the event says whose it is
+            // An attack begins before the next dawn; a declaration is handed over in the course of the day.
+            if (q && a.by == k.states.crisis(a.question).claimant) t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24;
+            else t.what = Turn::War, t.hour = hour / 24 * 24 + int(unit(by, 90) * 9) - 2;          // 9 to 17 o'clock: history() adds eleven
+            timeline.push_back(std::move(t));
+            break;
+        }
+        case states::What::Settle: {
+            note(ours ? 3 : 2);
+            const auto& c = k.states.crisis(a.question);
+            if (!about || k.gives[size_t(a.question)].empty() || (c.fought && q->limited != 1)) break;        // conquered land is held by arms, not by right
+            Terms t;
+            t.areas = k.gives[size_t(a.question)], t.from = about, t.to = by, t.days = q->zones;
+            // Only what is still the other's: somebody may have been quicker.
+            std::erase_if(t.areas, [&](uint8_t x) { for (int s : ground->landCells) if (ground->area[size_t(s)] == x) return law[size_t(s)] != about; return true; });
+            if (!t.areas.empty()) settle(t);
+            break;
+        }
+        case states::What::Ask: {                               // the staff of the player's own state wants this: it lies on his desk
+            const auto& row = d.acts[size_t(a.row)];
+            bool attack = row.what == states::Row::Claim;
+            for (int x : row.about) attack &= row.what == states::Row::Claim && d.questions[size_t(x)].form == states::Question::Attack;
+            if (!attack) { note(2); break; }
+            for (int x : row.about) if (const uint8_t n = k.nation[size_t(d.questions[size_t(x)].target)]; n && !enemies(by, n)) propose(by, n, a.due, row.text);
+            k.states.answer(a.row, states::Reply::No);          // asked again after some months, if he does not; the paper is a turn of the timeline
+            break;
+        }
+        default: break;
+        }
+    }
+}
+}  // namespace campaign

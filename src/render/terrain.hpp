@@ -6,6 +6,7 @@
 #include "shapes.hpp"
 #include "view.hpp"
 #include "map/weather.hpp"
+#include "physics/earth.hpp"
 #include "map/world.hpp"
 #include <condition_variable>
 #include <deque>
@@ -28,6 +29,8 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float eye[2], drift[2];
     float season;                       // the month and how far it has gone: 8.5 is the middle of August
     float mist, mistZ, mistDeep;
+    float earth[physics::Earth::kLevels][4];
+    float wind[2], pad2[2];
 };
 
 class Terrain {
@@ -40,6 +43,9 @@ public:
     // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
     std::function<void(uint32_t x, uint32_t y, std::vector<map::Thing>&)> worn;
     void reworn(uint64_t tile);
+    // What is dug and blown out of the ground: whoever knows of craters and trenches puts them in, and may ask after them. The rest is done here.
+    physics::Earth earth;
+    bool patient = false;                           // the sheets are finished before the picture is
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
@@ -50,12 +56,13 @@ public:
     // New owners for a rectangle of the kilometre grid, rows from the south. Call between frames' passes, as in Layer::update.
     void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
-    Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: binding 0 only, the heights
-    float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there
+    Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
+    float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
+    float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
     bool under(double x, double y, Under& u) const;
-    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
+    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 
     FrameData frame{};
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
@@ -78,13 +85,14 @@ private:
         float lo = 0, hi = 0;
         bool sea = false;
         uint32_t count[map::kThingKinds] = {};
+        uint32_t owners = 0;            // World::ownerChanges() when its borders were drawn
         int things = -1;                // slot in the thing buffer
         bool bare = false;              // it has houses and trees, and there was no slot for them
         std::vector<map::Thing> kept, shown;        // as the map has them, and as the buffer does, if anything may wear them
         render::Planted planted;        // those of them drawn as models from Blender
         float ground[kSide * kSide];    // the heights of its mesh, for the CPU
     };
-    struct Gone { uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
+    struct Gone { uint32_t owners; uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
     struct Drawn {                      // matches Tile in shaders/common.glsl
         float origin[2]; float size, reach;
         int32_t world[2];
@@ -98,7 +106,8 @@ private:
     void light(const Camera& cam, double dt);
     void work();
     void drawThings(const Pipeline& p, Textures land, float farthest);
-    void drawGround(const Pipeline& p, Textures land, int finerThan);
+    void drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan);
+    void dig(const Camera& cam);
     bool outside(float x0, float y0, float x1, float y1, float z0, float z1) const;
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
@@ -111,6 +120,16 @@ private:
     render::Models* models_ = nullptr;
     const render::Planting* planting_ = nullptr;
     std::vector<render::Models::ThingTile> plots_;
+    Image digs_, soils_;
+    // Tiles of the finest level with holes near the camera: their squares with holes are left out of the mesh and drawn in many pieces.
+    static constexpr int kCuts = 24, kPieces[4] = {32, 16, 8, 4};
+    struct Cut { uint64_t key = ~0ull; uint32_t count = 0, changes = 0; uint64_t used = 0; uint8_t pieces[64] = {}; std::vector<uint16_t> squares; };       // pieces: by 8 x 8 squares; squares: row * 64 + column
+    Cut cuts_[kCuts];
+    std::vector<int> cut_;                          // the first of drawn_ are cut: by which
+    std::vector<uint32_t> squares_[4];              // as in shaders/terrain_dug.vert, by pieces
+    Buffer cutIndex_, pieceIndex_;
+    uint32_t pieceCount_[4] = {}, pieceFirst_[4] = {};
+    Pipeline dug_, dugShadow_;
     Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
     ShapeRange mesh_[map::kThingKinds][2];
@@ -125,6 +144,7 @@ private:
     float reach_[map::kFinest + 2];
     float planes_[5][4];
     uint64_t tick_ = 0;
+    uint32_t owners_seen_ = 0;          // World::ownerChanges() the picture stands at
     int pending_ = 0, fading_ = 0;
     int64_t skyHour_ = INT64_MIN;
     double drift_[2] = {};

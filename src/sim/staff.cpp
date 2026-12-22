@@ -10,6 +10,7 @@ namespace sim {
 namespace {
 constexpr int kKept = 6;
 constexpr int kThink = 25, kPrepare = 60;                      // minutes a staff takes to make up its mind; for its first plan
+constexpr int kRear = 30;                                       // minutes a rearguard stays when a line is given up. Ours
 constexpr int kDear = 5;                                        // a battalion of foot breaks its attack off after so many of a hundred. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
@@ -528,10 +529,15 @@ void Battle::holdOptions(int index) {
             order.push_back({s / float(std::max(1, c)), f});
         }
         std::sort(order.begin(), order.end());
+        // The half that has him in front of it stays half an hour longer, as a rearguard.
+        std::vector<std::pair<float, int>> facing;
+        for (auto& [s, f] : order) facing.push_back({away(f), f});
+        std::sort(facing.begin(), facing.end());
+        auto later = [&](int f) { for (size_t k = 0; k < facing.size() / 2; ++k) if (facing[k].second == f) return kRear; return 0; };
         for (size_t k = 0; k < order.size(); ++k) {
             const float u = (float(k) + 0.5f) / float(order.size());
             const float width = std::hypot(float(n.x1 - n.x0), float(n.y1 - n.y0)) / float(order.size());
-            o.tasks.push_back({order[k].second, Task{tick + kThink + h.delay / 2, Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
+            o.tasks.push_back({order[k].second, Task{tick + kThink + h.delay / 2 + later(order[k].second), Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
         }
         h.options.push_back(o);
     }
@@ -604,10 +610,38 @@ bool Battle::follow(int index) {
     return true;
 }
 
-// Everybody leaves, the reserves and the guns first, the men in front twenty minutes behind them.
+// Ninety minutes before dusk, while an answer can still come in time. A tenth of the men lost in one day, or nearly half of the
+// companies in front no longer fit to fight: another day in the same place would finish them. The two limits are ours.
+void Battle::evening(int index) {
+    Headquarters& h = headquarters[size_t(index)];
+    const int day = tick / 1440, hour = tick % 1440;
+    const bool count = h.counted != day && hour >= weather.dawn - 60, judge = h.judged != day && hour >= weather.dusk - 90 && hour <= weather.dusk;
+    if (!count && !judge) return;
+    int men = 0, front = 0, worn = 0;
+    bool near = false;
+    for (int n : h.battalions) {
+        const Battalion& b = battalions[size_t(n)];
+        const bool first = b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission == Mission::Hold;
+        for (int i : b.companies) {
+            const Company& c = companies[size_t(i)];
+            if (c.state == State::Left) continue;
+            if (!c.gone()) men += c.men, near = near || (judge && effective(c) && known(h.side, c.x / 10, c.y / 10, 1500));
+            if (first && types[c.type].branch != Branch::Artillery) ++front, worn += !effective(c) || c.cohesion < 560;
+        }
+    }
+    if (count) h.counted = day, h.morning = men, h.wish = -1;
+    if (!judge) return;
+    h.judged = day, h.wish = -1;
+    if (h.mission != Mission::Hold || !near || ((h.morning - men) * 10 < h.morning && worn * 20 < std::max(1, front) * 9)) return;
+    h.wish = tick;
+    events.push_back({tick, h.name + " asks to break off in the night", -1, -1, int(h.side), h.goalX, h.goalY});
+}
+
+// Everybody leaves, the reserves and the guns first, the men in front twenty minutes behind them, and every third battalion of
+// those an hour later still: the rearguard.
 void Battle::retire(int index, int32_t x, int32_t y) {
     Headquarters& h = headquarters[size_t(index)];
-    int k = 0;
+    int k = 0, ahead = 0;
     for (int n : h.battalions) {
         Battalion& b = battalions[size_t(n)];
         if (b.held || b.companies.empty() || branchOf(*this, b) == Branch::Train) continue;
@@ -616,9 +650,9 @@ void Battle::retire(int index, int32_t x, int32_t y) {
         const float wx = float(x) - float(companies[size_t(b.companies[0])].x) / 10, wy = float(y) - float(companies[size_t(b.companies[0])].y) / 10, l = std::hypot(wx, wy) + 1, dx = wx / l, dy = wy / l;
         b.plan.resize(size_t(b.task + 1));
         b.triggers.clear();
-        b.plan.push_back({tick + (front ? 20 : 0), Mission::Withdraw, x + int32_t(-dy * float(k % 5 - 2) * 900), y + int32_t(dx * float(k % 5 - 2) * 900), 0, 0, 900, 0, false, index}), b.wake = tick, ++k;
+        b.plan.push_back({tick + (!front ? 0 : ++ahead % 3 ? 20 : 80), Mission::Withdraw, x + int32_t(-dy * float(k % 5 - 2) * 900), y + int32_t(dx * float(k % 5 - 2) * 900), 0, 0, 900, 0, false, index}), b.wake = tick, ++k;
     }
-    events.push_back({tick, h.name + " breaks away", -1, -1, int(h.side), h.awayX, h.awayY});
+    events.push_back({tick, h.name + " breaks away", -1, -1, int(h.side), x, y});
 }
 
 void Battle::staff(int index) {
@@ -640,13 +674,11 @@ void Battle::staff(int index) {
         g.dropped = g.dropped || ours(g.x, g.y, 400);
     }
 
+    evening(index);
     if (h.step == Headquarters::Leaving) { h.look = tick + 60; return; }
     if (h.end && tick >= h.end && (h.awayX || h.awayY) && !h.asks) { retire(index, h.awayX, h.awayY), h.step = Headquarters::Leaving, h.options.clear(); return; }
-    if (h.mission == Mission::Withdraw) {                       // ordered back by the war above: no two opinions
-        if (h.decided < 0) retire(index, h.goalX, h.goalY), h.decided = tick;
-        h.look = tick + 30;
-        return;
-    }
+    // Ordered back by the war above: no two opinions. Until the hour it holds as before.
+    if (h.mission == Mission::Withdraw && tick >= h.start) { retire(index, h.goalX, h.goalY), h.step = Headquarters::Leaving, h.study = {}, h.options.clear(), h.look = tick + 30; return; }
     if (h.step == Headquarters::Weighing) {
         if (h.study.base) weigh(index);
         h.look = tick + 1;

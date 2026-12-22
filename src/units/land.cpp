@@ -28,25 +28,73 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
     for (const map::Thing& h : t->things) {
         const float x = float(h.x) / 65535 * side, y = float(h.y) / 65535 * side;
         auto cell = [&](int n) { return size_t(std::min(n - 1, int(y / side * float(n)))) * size_t(n) + size_t(std::min(n - 1, int(x / side * float(n)))); };
-        const map::Footprint f = map::footprint(map::kindOf(h));
-        if (f.x <= 0) { trees[cell(kGrid)].push_back({x, y}); continue; }
+        map::Footprint f = map::footprint(map::kindOf(h));
+        if (map::kindOf(h) == map::Monument && h.variant < world.landmarks.size()) f = {world.landmarks[h.variant].length, world.landmarks[h.variant].depth};
+        if (const map::ThingKind k = map::kindOf(h); f.x <= 0) {       // what has a trunk to stand behind; not fern, reeds, stooks that are carted off
+            if (map::kindInfo(k).plant && k != map::Fern && k != map::Reed) trees[cell(kGrid)].push_back({x, y});
+            continue;
+        }
         const float s = float(h.scale) / 128, a = float(h.turn) * (6.28318f / 256);                   // as in shaders/things.vert
         houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a), map::kindOf(h) == map::Wall});
     }
     for (auto& c : trees) out->first.push_back(uint32_t(out->trees.size())), out->trees.insert(out->trees.end(), c.begin(), c.end());
     for (auto& c : houses) out->block.push_back(uint32_t(out->houses.size())), out->houses.insert(out->houses.end(), c.begin(), c.end());
     out->first.push_back(uint32_t(out->trees.size())), out->block.push_back(uint32_t(out->houses.size()));
+
+    // The chart: whatever stands there writes itself into the metres around it.
+    const int n = int(side) + 1 + 2 * kRim;
+    out->space.assign(size_t(n) * size_t(n), int8_t(kFar * 16));
+    auto stamp = [&](float x, float y, float reach, auto&& gap) {
+        const int x0 = std::max(0, int(std::ceil(x - reach)) + kRim), x1 = std::min(n - 1, int(std::floor(x + reach)) + kRim), y0 = std::max(0, int(std::ceil(y - reach)) + kRim), y1 = std::min(n - 1, int(std::floor(y + reach)) + kRim);
+        for (int j = y0; j <= y1; ++j) for (int i = x0; i <= x1; ++i) {
+            int8_t& v = out->space[size_t(j) * size_t(n) + size_t(i)];
+            v = std::min(v, int8_t(std::clamp(gap(float(i - kRim) - x, float(j - kRim) - y), -7.9f, kFar) * 16));
+        }
+    };
+    for (const auto& [x, y] : out->trees) stamp(x, y, kFar + kTrunk, [](float dx, float dy) { return std::sqrt(dx * dx + dy * dy) - kTrunk; });
+    for (const House& h : out->houses) stamp(h.x, h.y, kFar + h.l + h.w, [&](float dx, float dy) {
+        const float a = std::fabs(dx * h.c + dy * h.s) - h.l, b = std::fabs(dy * h.c - dx * h.s) - h.w, p = std::max(a, 0.0f), q = std::max(b, 0.0f);
+        return std::sqrt(p * p + q * q) + std::min(std::max(a, b), 0.0f);
+    });
     return out;
 }
 
+float Land::space(float x, float y, float cap) const {
+    const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
+    const auto tx = int64_t(std::floor(wx / kSide)), ty = int64_t(std::floor(wy / kSide));
+    const int n = int(kSide) + 1 + 2 * kRim;
+    float best = std::min(cap, kFar);
+    auto ask = [&](int64_t i, int64_t j) {
+        if (i < 0 || j < 0) return;
+        if (const int64_t k = i << 32 | j; k != near_) { const auto it = tiles_.find(k); near_ = k, nearest_ = it == tiles_.end() ? nullptr : it->second.get(); }
+        if (!nearest_) return;
+        const float u = float(wx - double(i) * kSide) + kRim, v = float(wy - double(j) * kSide) + kRim;
+        if (u < 0 || v < 0 || u >= float(n - 1) || v >= float(n - 1)) return;
+        const int a = int(u), b = int(v);
+        const int8_t* p = &nearest_->space[size_t(b) * size_t(n) + size_t(a)];
+        const float s = u - float(a), t = v - float(b), low = float(p[0]) + (float(p[1]) - float(p[0])) * s, high = float(p[n]) + (float(p[n + 1]) - float(p[n])) * s;
+        best = std::min(best, (low + (high - low) * t) / 16);
+    };
+    // What stands beyond a tile's edge is in the neighbour's chart.
+    const float u = float(wx - double(tx) * kSide), v = float(wy - double(ty) * kSide), side = float(kSide);
+    const int left = u < kRim ? -1 : 0, right = u > side - kRim ? 1 : 0, down = v < kRim ? -1 : 0, up = v > side - kRim ? 1 : 0;
+    for (int j = down; j <= up; ++j) for (int i = left; i <= right; ++i) if (i || j) ask(tx + i, ty + j);
+    ask(tx, ty);
+    return best;
+}
+
+void Land::taken(const std::shared_ptr<Tile>& t) {
+    near_ = -1;
+    for (const House& h : t->houses) widest_ = std::max(widest_, std::sqrt(h.l * h.l + h.w * h.w));
+}
 void Land::load(map::World& world, double x, double y) {
     const int64_t k = key(x, y);
-    if (!tiles_.count(k)) asked_[k] = true, tiles_[k] = read(world, k >> 32, k & 0xffffffff);
+    if (!tiles_.count(k)) asked_[k] = true, taken(tiles_[k] = read(world, k >> 32, k & 0xffffffff));
 }
 void Land::want(map::World& world, double x, double y) {
     if (busy_.valid()) {
         if (busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-        tiles_[coming_] = busy_.get();
+        taken(tiles_[coming_] = busy_.get());
     }
     for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
         const double wx = x + i * 400, wy = y + j * 400;                // whatever a company spreads over
@@ -71,27 +119,26 @@ int Land::cover(float x, float y) const {
 float Land::clearance(float x, float y, float cap) const {
     const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
     float best = cap;
-    // Cells are counted over the whole map, so that a tile's edge is nothing special.
+    // Cells are counted over the whole map, so that a tile's edge is nothing special. Asked some ten thousand times for a company in a wood.
     auto cells = [&](int n, float reach, auto&& f) {
-        const double cell = kSide / n;
-        const auto x0 = int64_t(std::floor((wx - reach) / cell)), x1 = int64_t(std::floor((wx + reach) / cell)), y0 = int64_t(std::floor((wy - reach) / cell)), y1 = int64_t(std::floor((wy + reach) / cell));
-        const Tile* t = nullptr;
-        int64_t held = -1;
-        for (int64_t j = y0; j <= y1; ++j) for (int64_t i = x0; i <= x1; ++i) {
-            const int64_t tx = i >= 0 ? i / n : -1, ty = j >= 0 ? j / n : -1, k = tx << 32 | ty;
-            if (tx < 0 || ty < 0) continue;
-            if (k != held) { auto it = tiles_.find(k); held = k, t = it == tiles_.end() ? nullptr : it->second.get(); }
-            if (t) f(*t, size_t(j % n) * size_t(n) + size_t(i % n), float(wx - double(tx) * kSide), float(wy - double(ty) * kSide));
+        const double per = n / kSide;
+        const auto x0 = int64_t(std::floor((wx - reach) * per)), x1 = int64_t(std::floor((wx + reach) * per)), y0 = int64_t(std::floor((wy - reach) * per)), y1 = int64_t(std::floor((wy + reach) * per));
+        for (int64_t j = std::max<int64_t>(y0, 0); j <= y1; ++j) for (int64_t i = std::max<int64_t>(x0, 0); i <= x1; ++i) {
+            const int64_t tx = i / n, ty = j / n, k = tx << 32 | ty;
+            if (k != near_) { const auto it = tiles_.find(k); near_ = k, nearest_ = it == tiles_.end() ? nullptr : it->second.get(); }
+            if (nearest_) f(*nearest_, size_t(j - ty * n) * size_t(n) + size_t(i - tx * n), float(wx - double(tx) * kSide), float(wy - double(ty) * kSide));
         }
     };
+    float least = (cap + kTrunk) * (cap + kTrunk);
     cells(kGrid, cap + kTrunk, [&](const Tile& t, size_t c, float u, float v) {
-        for (uint32_t k = t.first[c]; k < t.first[c + 1]; ++k) best = std::min(best, std::hypot(u - t.trees[k].first, v - t.trees[k].second) - kTrunk);
+        for (uint32_t k = t.first[c]; k < t.first[c + 1]; ++k) { const float dx = u - t.trees[k].first, dy = v - t.trees[k].second; least = std::min(least, dx * dx + dy * dy); }
     });
-    cells(kBlocks, cap + 11, [&](const Tile& t, size_t c, float u, float v) {
+    best = std::min(best, std::sqrt(least) - kTrunk);
+    cells(kBlocks, cap + widest_, [&](const Tile& t, size_t c, float u, float v) {
         for (uint32_t k = t.block[c]; k < t.block[c + 1]; ++k) {
             const House& h = t.houses[k];
-            const float dx = u - h.x, dy = v - h.y, a = std::fabs(dx * h.c + dy * h.s) - h.l, b = std::fabs(dy * h.c - dx * h.s) - h.w;
-            best = std::min(best, std::hypot(std::max(a, 0.0f), std::max(b, 0.0f)) + std::min(std::max(a, b), 0.0f));
+            const float dx = u - h.x, dy = v - h.y, a = std::fabs(dx * h.c + dy * h.s) - h.l, b = std::fabs(dy * h.c - dx * h.s) - h.w, p = std::max(a, 0.0f), q = std::max(b, 0.0f);
+            best = std::min(best, std::sqrt(p * p + q * q) + std::min(std::max(a, b), 0.0f));
         }
     });
     return best;
@@ -193,11 +240,13 @@ std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) 
 bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector<float>& out) const {
     const float dx = x1 - x0, dy = y1 - y0, len = std::hypot(dx, dy);
     if (len < 1 || !has(x0, y0)) return false;
+    const bool wide = room > 1;                                 // men slip through where the chart is too coarse
+    auto gap = [&](float x, float y) { return wide ? space(x, y, room) : clearance(x, y, room); };
     const float step = std::max(1.0f, room * 0.9f), nx = -dy / len, ny = dx / len;
     const int n = std::clamp(int(len / step), 2, 400);
     bool clear = true, house = false;
     for (int i = 1; i < n && !(house && !clear); ++i) {
-        const float u = float(i) / float(n), c = clearance(x0 + dx * u, y0 + dy * u, room);
+        const float u = float(i) / float(n), c = gap(x0 + dx * u, y0 + dy * u);
         clear &= c >= room, house |= c < -0.2f;                 // only a house has an inside worth the name
     }
     if (clear) return false;
@@ -212,7 +261,7 @@ bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector
         const float u = float(i) / float(n);
         for (int k = 0; k < m; ++k) {
             if (i == n && k != half) continue;
-            const float off = float(k - half) * apart, c = i == n ? room : clearance(x0 + dx * u + nx * off, y0 + dy * u + ny * off, room);
+            const float off = float(k - half) * apart, c = i == n ? room : gap(x0 + dx * u + nx * off, y0 + dy * u + ny * off);
             const float here = std::fabs(off) * 0.04f + std::max(0.0f, room - c) * 9;
             for (int d = -2; d <= 2; ++d) {
                 const int q = k + d;

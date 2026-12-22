@@ -2,13 +2,14 @@
 // clock: whoever steps the battle decides when, how far and how many at a time.
 //
 //   Clash k = clashes(war, nation)[0];                 // where divisions fight now, or will in the next hours
-//   Field f = raise(world, layout, war, k, error);     // opens the sector, builds the battle, starting at the theatre's hour
+//   Field f = raise(world, chart, layout, war, k, error);     // opens the sector, builds the battle, starting at the theatre's hour
 //   ... f.battle->step() as often as wanted, for hours or days ...
 //   war.close(settle(war, f, *f.battle));              // losses, spirit, supply and places go back to the divisions
 #pragma once
 #include "campaign.hpp"
 #include "scenario/field.hpp"
 
+namespace deploy { class Chart; }
 namespace battlefield {
 
 struct Clash {
@@ -19,7 +20,7 @@ struct Clash {
 std::vector<Clash> clashes(const campaign::Campaign& c, uint8_t nation);        // those this nation takes part in, the greatest first
 
 struct Row { std::string type, company, role; int count = 0; };                 // data/oob/company_layout.tsv
-struct Kind { std::string name, branch, weapons; int men = 0; uint8_t nation = 0; bool inGame = false; };       // company_types.tsv
+struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; };       // company_types.tsv
 struct Layout { std::vector<Row> rows; std::vector<Kind> kinds; };
 bool readLayout(const std::string& oob, const campaign::Campaign& c, Layout& out, std::string& error);
 
@@ -27,6 +28,7 @@ struct Share {                                      // how a division is represe
     int unit = -1;                                  // of the campaign
     int troop = -1;                                 // or these: corps troops lent to that division, in companies of their own
     std::vector<int> companies;                     // of the battle
+    std::vector<int16_t> numbers;                   // of each in its division: deploy::Roll::companies. Empty in a battle made by hand
     int hq = -1;                                    // of the battle: the division's staff
     int men = 0, tanks = 0, guns = 0;               // in those companies at the start; the rest of the division is behind the line
 };
@@ -42,7 +44,7 @@ struct Tie {                                        // all it takes to settle, s
 struct Field { Tie tie; scenario::Scene scene; std::unique_ptr<sim::Battle> battle; std::vector<std::string> notes; };
 
 // Null battle and an error when it cannot be done. `c` is changed only when it can: its divisions are Away from then on.
-Field raise(map::World& world, const Layout& layout, campaign::Campaign& c, const Clash& k, std::string& error);
+Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campaign::Campaign& c, const Clash& k, std::string& error);
 // The hand-made battle of Mokra as a sector of the war: 4th Panzer Division and the Volhynian brigade.
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.

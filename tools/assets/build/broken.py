@@ -5,6 +5,7 @@
 # Sources: photographs of damaged villages and towns of 1939 in general; sizes and shapes of the holes are ours.
 import sys, os, importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from works import *
+import ruins
 CHAR, SOOT, PLANK = (.022, .019, .017), .30, (1.0, .9, .72)
 STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement')
 def living(names=None):
@@ -86,6 +87,14 @@ def burning(m, l, s, name, seed):
     z0 = s.eave * .5; m.tri = [tuple((p, n, uv, (*(x * (max(.22, 1 - .75 * max(0, (p[2] - z0) / (s.top - z0)))) for x in q[:3]), q[3])) for p, n, uv, q in t) for t in m.tri]
     if l < 3: rafters(m, l, s, list(np.arange(c - w - .6, c + w + .7, (.95, 1.3, 2.6)[l])), CHAR, lath=False); sheet(m, -s.a * .96, s.a * .96, s.b * .95, s.eave - .05, 'flat', (.03, .025, .022)); m.beam((c - w - 1, 0, s.roof(0) - .2), (c + w + 1, 0, s.roof(0) - .2), .16, .2, 'flat', CHAR, ends=False)
     return m
+def ruined(m, l, s, name, seed):
+    """What is left in the end: masonry stands with broken tops, of timber hardly more than the lowest logs, and the chimney."""
+    r = random.Random(seed); j = jag(seed + 13); wood = mats(m, name)[0] == 'logs'; lo, var = (.10, .10) if wood else (.55, .30); near = lambda x, y: math.exp(-min(math.hypot(abs(x) - s.a, abs(y) - s.b), 9) / 1.6)
+    top = lambda x, y: s.eave * min(1.0, max(.05, lo + var * j(x, y, 0) + (.05 if wood else .35) * near(x, y))); cut(m, lambda p: p[2] - (top(p[0], p[1]) if l < 3 else s.eave * lo), (1.1, 2.4, 4.5, 30)[l] * s.big, 2.2, .22)
+    m.poly([(-s.a * .97, -s.b * .97, .06), (s.a * .97, -s.b * .97, .06), (s.a * .97, s.b * .97, .06), (-s.a * .97, s.b * .97, .06)], 'flat', (.05, .045, .042))
+    if l < 3: mess(m, l, s, name, -s.a * .85, s.a * .85, -s.b * .8, s.b * .8, .5 if wood else 1.1 + s.eave * .06, seed + 3, 44); mess(m, l, s, name, r.uniform(-.5, 0) * s.a, r.uniform(.2, .8) * s.a, -s.b - 1.8, -s.b, .5, seed + 4, 16)
+    if name.startswith(('Cottage', 'TownHouse')): x = r.uniform(-.3, .3) * s.a; m.box(x - .34, -.34, 0, x + .34, .34, s.top - .4, 'plaster' if wood else 'brick', .6, top='felt', plain=l > 2)
+    return m
 def flat(l, kind):                                                       # 5 m of fence driven to the ground, or a wall fallen towards -y
     from yard import fence
     if kind == 'wall': m = Mesh(1); m.coarse = l > 1; m.box(-2.6, -.3, -.6, 2.6, .3, .35, 'fieldstone', .9, plain=l > 2); s = Mesh(1); rubble(s, l, 2.5, .8, .5, 3, 'fieldstone', .95, (30, 40, 24, 9)[l]); m.put(s, 0, (0, -.9, 0)); m.shadow(rays=10); return m
@@ -102,7 +111,7 @@ def piece(l, kind):
     if l > 1 and kind in ('straw', 'stone'): m.tri = m.tri[::2] if l == 2 else m.tri[:20]
     if l > 1 and kind == 'branch': m.tri = m.tri[:22]
     return m
-STATES = {'Holed': holed, 'Half': half, 'Burning': burning}
+STATES = {'Holed': holed, 'Half': half, 'Burning': burning, 'Ruin': ruined}
 SMALL = {f'Fence_{k}_Flat_1': (lambda l, k=k: flat(l, k)) for k in ('board', 'picket', 'rail', 'wattle')} | {'Wall_Flat_1': lambda l: flat(l, 'wall')} | {f'Debris_{k}_1': (lambda l, k=k: piece(l, k)) for k in ('beam', 'board', 'straw', 'tile', 'brick', 'stone', 'branch')}
 def build(only=None):
     out = {}; want = {n.rsplit('_', 2)[0] + '_' + n.rsplit('_', 1)[1] for n in only or () if n.split('_')[-2] in STATES} if only else None
@@ -111,7 +120,7 @@ def build(only=None):
         s = Shape(L[0]); burns = L[0].page == 0; seed = sum(map(ord, n))
         for k, f in STATES.items():
             q = n.rsplit('_', 1); w = f'{q[0]}_{k}_{q[1]}'
-            if only and w not in only or k == 'Burning' and not burns: continue
+            if only and w not in only or k == 'Burning' and not burns or w in ruins.MODELS: continue           # ruins.py has its own for the commonest
             M = []
             for l in range(4):
                 big = s.big

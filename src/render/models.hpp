@@ -42,7 +42,7 @@ public:
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
     struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
-    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; };
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};

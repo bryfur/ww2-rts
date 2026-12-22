@@ -390,7 +390,14 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
     plots_.clear();
     for (auto& d : thingDraws_) if (const Slot& t = slots_[size_t(d.slot)]; d.dist <= farthest)
         plots_.push_back({uint32_t(t.things) * uint32_t(kThingMax), &t.planted, d.x, d.y, d.size, d.fade, d.z0, d.z1});
-    models_->things({things_, land_, planes_, farthest, p.handle == thingShadow_.handle}, plots_);
+    float light[4][4];
+    const float* m = frame.sunView.m;
+    for (int i = 0; i < 4; ++i) {
+        const float w = i == 3 ? 1.0f : 0.0f, x = m[i * 4], y = m[i * 4 + 1];
+        light[0][i] = w + x, light[1][i] = w - x, light[2][i] = w + y, light[3][i] = w - y;
+    }
+    const float slope = std::sqrt(frame.sun.x * frame.sun.x + frame.sun.y * frame.sun.y) / std::max(frame.sun.z, 0.05f);
+    models_->things({things_, land_, planes_, farthest, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
 }
 
 void Terrain::drawGround(const Pipeline& p, Textures land, int finerThan) {

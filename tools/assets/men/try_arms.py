@@ -12,7 +12,7 @@ for i, (n, f) in enumerate(arms.GUNS.items()):
     m = kit.Mesh()
     f(m, q)
     p = np.concatenate(m.p)
-    b = np.array(m.b0) == skel.PROP
+    b = np.array(m.b0) >= skel.BILEG
     lo, hi = p[~b, 0].min(), p[~b, 0].max()
     p[b] += skel.BIPOD
     m.p = [p]

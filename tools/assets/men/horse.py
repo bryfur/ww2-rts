@@ -374,7 +374,7 @@ def solve(p, warn=None):
         way = r[root] @ V(1 if front else -1, 0, 0.05)
         a, e, lack = limb(at[b + 1], fet, l1, l2, way)
         if lack > 0:                            # shoulder blade and hip give a little towards a hoof far away
-            give = unit(fet - at[b + 1]) * min(lack + 0.004, 0.13 if front else 0.06)
+            give = unit(fet - at[b + 1]) * min(lack + 0.004, 0.19 if front else 0.06)
             at[b], at[b + 1] = at[b] + give, at[b + 1] + give
             a, e, lack = limb(at[b + 1], fet, l1, l2, way)
         if warn is not None and lack > 0.015:

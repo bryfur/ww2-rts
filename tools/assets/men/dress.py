@@ -25,8 +25,9 @@ SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c')]
 def settle(m):
     """Sets the head a little deeper between the shoulders, and what the hands hold where its bone rests."""
     p = np.concatenate(m.p)
-    for k in (WEAPON, PROP):
-        p[np.array(m.b0) == k] += JOINT[k]
+    bone = np.array(m.b0)
+    for k in (WEAPON, PROP, STRAP, STRAP + 1, STRAP + 2, BILEG, BILEG + 1):
+        p[bone == k] += JOINT[WEAPON] if STRAP <= k < BILEG else JOINT[k]
     on = np.array(m.b0) == HEAD
     p[on, 2] -= 0.014 * np.array(m.w)[on]
     m.p = [p]
@@ -213,13 +214,29 @@ armed('Polish', POLISH, 'Kb29', 'Wz28', [P_FIGHT, P_MARCH, P_FIGHT + (bottle,)],
 armed('Uhlan', UHLAN, 'Kbk29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
 armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP])
 armed('SovietRider', S_RIDER, 'Mosin', 'DP', [(twin, webbing(-1), bandolier(1)), (twin, webbing(-1), bandolier(1))], (tools, webbing(-1), s_pans), None, [None, S_CAP])
-armed('French', FRENCH, 'Mas36', 'Fm2429', [F_KIT, F_KIT], F_KIT[1:])
+armed('French', FRENCH, 'Lebel86', 'Fm2429', [F_KIT] * 4, F_KIT[1:])
+for i, rifle in enumerate(('Lebel86', 'Berthier07', 'Berthier07', 'Mas36')):         # old rifles for most, the new one for some
+    LOOKS['FrenchRifle'][i] = look(FRENCH, rifle, F_KIT, None, i % 3, i)
+LOOKS['FrenchBare'] = LOOKS['FrenchBare'][:3]
 armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_KIT], B_KIT)
 armed('Slovak', SLOVAK, 'Kar98k', 'Wz28', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Romanian', ROMANIAN, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Hungarian', HUNGARIAN, 'Mannlicher35', 'Solothurn31', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Italian', ITALIAN, 'Carcano91', 'Breda30', [P_FIGHT, P_MARCH], P_GUNNER)
+
+def winter(d, colour, hem=0.36):
+    """The same man in his greatcoat."""
+    return dict(d, coat=tone(colour), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=hem, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(colour), 'patches'))
+
+
+for name, d, rifle, colour, kit in (('Slovak', SLOVAK, 'Kar98k', '#6c6a4d', P_FIGHT), ('Romanian', ROMANIAN, 'Vz24', '#716548', P_FIGHT), ('Hungarian', HUNGARIAN, 'Mannlicher35', '#766748', P_FIGHT), ('Italian', ITALIAN, 'Carcano91', '#676c5f', P_FIGHT),
+                                    ('British', BRITISH, 'LeeEnfield', '#6f6349', (three, b_mask, s_bottle)), ('French', dict(FRENCH, roll=tone('#6e6348')), 'Berthier07', '#6f6449', F_KIT[:-1] + (rolled_coat,))):
+    LOOKS[name + 'Winter'] = [look(winter(d, colour), rifle, kit, None, i, i) for i in (0, 1)]
 LOOKS.update(
+    GermanAtRifle=[look(GERMAN, 'PzB39', G_GUNNER)],
+    GermanLeader=[look(G_OFFICER, 'P08', (pistol_l, glasses, maps), ('stahlhelm', tone('#4b5044')), i, i) for i in (0, 1)],          # officers in the fight, pistol in hand
+    PolishLeader=[look(UHLAN, 'Vis35', (pistol_r, glasses, maps, bandolier(1)), ('wz31', tone('#626044')), i, i) for i in (0, 1)],
+    SovietLeader=[look(S_RIDER, 'Nagant95', (pistol_r, glasses, maps, bandolier(1)), S_CAP if i else None, i, i) for i in (0, 1)],
     GermanOfficer=[look(G_OFFICER, None, (pistol_l, glasses, maps, bandolier(-1))), look(G_OFFICER, None, (pistol_l, maps), ('stahlhelm', tone('#4b5044')), 1)],
     GermanNco=[look(GERMAN, 'MP38', (tools, glasses, maps, bread, tin, ystraps), None, 1)],
     GermanMedic=[look(GERMAN, None, (tools, glasses, bread, bottle, tin, armband('#cfcabd')), None, 2)],        # a plain white band; the red cross itself is protected and left off

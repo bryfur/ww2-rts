@@ -50,7 +50,7 @@ def hull(M):
     m.rivets((-1.9, w, 1.10 - .13), (2.05, w, .97), (0, 1, 0)); m.rivets((-1.9, -w, .97), (2.05, -w, .97), (0, -1, 0))
     for s in (1, -1):
         # the final drive and the idler's bearing carry the wheels out to the track
-        with m.at((1.89, 0, .80)): m.cyl(.17, .76 * s, .98 * s, 12, 'y') if s > 0 else m.cyl(.17, -.98, -.76, 12, 'y')
+        with m.at((1.89, 0, .80)): m.cyl(.17, .76 * s, .98 * s, 9, 'y') if s > 0 else m.cyl(.17, -.98, -.76, 9, 'y')
         with m.at((-1.91, 0, .555)): m.cyl(.07, *sorted((.74 * s, 1.02 * s)), 8, 'y')
         for x in (1.33, .51, -.30, -1.12):
             with m.at((x, 0, .90)): m.cyl(.04, *sorted((.76 * s, 1.03 * s)), 6, 'y')
@@ -63,7 +63,7 @@ def hull(M):
         with m.of(rivet=.07): m.panel(.18, .80, -.62, -.16)
         m.handle(.42, -.40, rz=90); m.hinge(.18, -.50, rz=90); m.hinge(.18, -.28, rz=90)
         for y in (-.55, -.25): m.bolt(.72, y)
-        with m.at((.74, -.02, 0)): m.dome(.15, .13, 12, 3); m.disc(.18, .012, 12)
+        with m.at((.74, -.02, 0)): m.dome(.15, .13, 10, 3); m.disc(.18, .012, 10)
         m.panel(.95, 1.14, -.62, .10, .02)
         m.rivets((.04, -.7, 0), (.04, .7, 0), (0, 0, 1), .07)
     for s in (1, -1):                                               # towing eyes
@@ -191,7 +191,7 @@ def turret(M):
             for x, y in ((.30, .27), (.30, -.24)):
                 with t.at((x, y, 0)): t.cyl(.05, 0, .10, 8); t.cyl(.035, .10, .15, 6) 
         # rear machine gun ball
-        with t.frame((-1.015, 0, .27), (0, -1, 0), (-1, 0, .28)): t.disc(.13, .025, 12); t.dome(.085, .06, 10, 2, .02)
+        with t.frame((-1.015, 0, .27), (0, -1, 0), (-1, 0, .28)): t.disc(.13, .025, 10); t.dome(.085, .06, 8, 2, .02)
         with t.of('steel'): t.tube([(-1.08, 0, .30), (-1.30, 0, .33)], .016, 6)
     # the gun in its rounded shield
     tx, tz = cx + .42, 1.915

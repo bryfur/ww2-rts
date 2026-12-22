@@ -139,6 +139,11 @@ def _(m, q):
     bolt_rifle(m, q, -0.330, 0.800, 0.775, wood=srgb('#754c2e'), handguard=(0.22, 0.70), bolt=(0.0, 'down'), magazine=(0.050, 0.140, -0.095), bands=(0.45, 0.74), hood=False, nose=0.004)
 
 
+@gun('Mousqueton', 0.945, 0.450, 'mousqueton 1892, Berthier: overall 945 mm, barrel 450 mm (usual tables, from memory)')
+def _(m, q):
+    bolt_rifle(m, q, -0.330, 0.615, 0.560, wood=srgb('#6f4a2e'), handguard=(0.24, 0.50), bolt=(0.0, 'down'), magazine=(0.055, 0.130, -0.075), bands=(0.40, 0.55), hood=False)
+
+
 @gun('Mas36', 1.020, 0.575, 'MAS-36: overall 1020 mm, barrel 575 mm (usual tables)')
 def _(m, q):
     bolt_rifle(m, q, -0.330, 0.690, 0.560, wood=srgb('#6c4a30'), handguard=(0.28, 0.50), bolt=(0.0, 'down'), bands=(0.40, 0.54), steel=PARK, receiver=0.24)

@@ -1,7 +1,7 @@
 """All men, for the game: one file with every model, one skeleton with all movements, and the shared atlas `men`.
     tools/assets/blender tools/assets/men/men.py                 # everything
     tools/assets/blender tools/assets/men/men.py --only German   # only models whose names begin so (more with a comma between), to try
-    tools/assets/blender tools/assets/men/men.py --part people   # one of three parts: soldiers, people, beasts (with the atlas)"""
+    tools/assets/blender tools/assets/men/men.py --part people   # one of four parts: soldiers, five (Italy, Britain of 1936, Spain, special dress), people, beasts (with the atlas)"""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -13,8 +13,8 @@ import kit, skel, moves, paint, dress, horse
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 only = args[args.index('--only') + 1] if '--only' in args else ''
-part = args[args.index('--part') + 1] if '--part' in args else ''        # soldiers, people or beasts: three runs, since one of all takes too long
-PEOPLE = {**dress.civil.LOOKS, **dress.services.LOOKS, **dress.g.PROPS}
+part = args[args.index('--part') + 1] if '--part' in args else ''        # soldiers, five, people or beasts: four runs, since one of all takes too long
+PEOPLE, LANDS5 = {**dress.civil.LOOKS, **dress.services.LOOKS, **dress.g.PROPS}, dress.LANDS5
 scene.clean()
 arm = skel.armature()
 for name, variants in moves.MOVES.items() if part != 'beasts' else ():
@@ -44,9 +44,11 @@ def export(kind, looks, arm, bones, file=''):
 
 
 if part in ('', 'soldiers'):
-    export('man', {k: v for k, v in dress.LOOKS.items() if k not in PEOPLE}, arm, skel.BONES)
+    export('man', {k: v for k, v in dress.LOOKS.items() if k not in PEOPLE and k not in LANDS5}, arm, skel.BONES)
 if part in ('', 'people'):
     export('man', {k: v for k, v in dress.LOOKS.items() if k in PEOPLE}, arm, skel.BONES, 'people')
+if part in ('', 'five'):
+    export('man', LANDS5, arm, skel.BONES, 'five')
 if part in ('', 'beasts'):                      # and the picture all of them share
     stable = skel.armature('Horse', horse.BONES, horse.PARENT, horse.JOINT, horse.TAILS)
     for name, variants in horse.MOVES.items():

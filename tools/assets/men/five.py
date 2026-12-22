@@ -14,7 +14,12 @@ Loaded by dress.py.
             puttees; web gear of 1908 (Wikipedia, "British Battledress", "Service Dress"; a dealer's note on the tunic "of 1922"). Two sets of five small pouches, haversack at the left, bottle at the
             right, the brass, the stiff cap: general knowledge. Lewis guns until the Bren came: its making began in September 1937, the regular infantry had all theirs by June 1939 (Hansard,
             27 June 1939).
-  Spanish crews    NO SOURCE FOUND for either side. A guess: blue overalls with a black beret, a leather jacket, and for those who drove Soviet tanks the padded Soviet helmet.
+  Spanish crews    Franco's wore the service dress with a black beret (balagan.info, painting guide after Bueno). For the Republic's only this was found: jackets of brown or black leather and black
+            berets were worn in its army (the same); that its crews wore them, and the blue overalls with the padded Soviet helmet, are guesses.
+  Spain     the painting guides on balagan.info after Bueno (1971, 1983): Franco's officers greenish khaki, shirt light khaki, riding breeches, black boots, peaked cap; the Republic's army browner, belts
+            brown, leather jackets for some, helmets dark greenish gray, or brown ones from France. The medical troops' yellow and the engineers' red piping are too fine to draw. Engineers' tools, the
+            leaders' pistols: general knowledge.
+  French riders    NO SOURCE FOUND for their dress: helmet, tunic, breeches and leather leggings, bandolier, the Berthier carbine (Wikipedia names it for the cavalry) from general knowledge.
 """
 from kit import V, ring
 import body as b
@@ -26,8 +31,8 @@ from skel import CHEST, HEAD
 import corps
 from corps import crafts, coat
 from dress import (tone, look, on, bandolier, pistol_l, pistol_r, glasses, maps, bread, twin, tools, neck_strap, webbing, i_mask, i_bottle, ITALIAN, I_BELT, I_FIGHT, I_SHOE, BLACK_CLOTH, BLACK_BOOT, P_BOOT, S_BOOT,
-                   F_BOOT, FRENCH, BRITISH, SOVIET, S_TANK, b_mask, s_bottle, ystraps, gas_bag, hip, pack)
-from early import SPANISH, MONO
+                   F_BOOT, FRENCH, BRITISH, SOVIET, S_TANK, b_mask, s_bottle, ystraps, gas_bag, hip, pack, bottle)
+from early import SPANISH, MONO, S_HELMET, ADRIAN, RED
 
 LOOKS = {}
 LEATHER = tone('#2b2826')
@@ -79,7 +84,7 @@ LOOKS.update(
     BritishTanker=[look(BRITISH, None, (pistol_l,), B_BERET, 0, 1), look(overalls('#8a7d5c', **B_WEB), None, (pistol_l,), B_BERET, 1, 0), look(dict(BRITISH, belt=None), None, (scarf('#6f6a55'),), B_BERET, 2, 2)],
     BritishEarlyTanker=[look(overalls('#333436', **B_WEB), None, (pistol_l,), B_BERET, 0, 0), look(overalls('#333436'), None, (), B_BERET, 2, 1)],
     SovietTanker=[look(S_TANK, None, (pistol_r,), S_PADDED), look(S_TANK, None, (eyes,), S_PADDED, 1)],
-    SpanishTanker=[look(overalls('#474d5e', boots=('low', P_BOOT, None), belt=SPANISH['belt'], leather=SPANISH['leather']), None, (pistol_r,), B_BERET, 1, 0),
+    SpanishTanker=[look(dict(SPANISH, boots=('wrapped', BLACK_BOOT, tone('#726e4c'))), None, (pistol_r,), B_BERET, 0, 3),
                    look(dict(SPANISH, coat=tone('#3f3129'), upper='capote_upper', skirt='suit_skirt', cut=dict(hem=0.76, thick=0.010), stuff='leather', collar=(tone('#3f3129'), 'cloth')), None, (pistol_r,), B_BERET, 2, 1),
                    look(overalls('#474d5e', boots=('low', P_BOOT, None)), None, (eyes,), S_PADDED, 1, 2)])
 
@@ -111,3 +116,26 @@ LOOKS.update(
     BritishEarlyRest=[look(dict(SERVICE, belt=None), None, (), STIFF, 0, 1), look(SERVICE, None, (haversack,), STIFF, 1, 2)],
     BritishEarlyDriver=[look(coat(SERVICE, '#6f6349'), None, (), STIFF, 1, 1), look(dict(SERVICE, belt=None), None, (), STIFF, 2, 0)])
 LOOKS.update(crafts('BritishEarly', SERVICE, STIFF, 'LeeEnfield', (ten, ystraps, haversack)))
+
+# ---- French riders ----
+RIDER = dict(corps.F_TUNIC, boots=('tall', F_BOOT, None), flare=0.034)
+R_KIT = (bandolier(1), gas_bag(98), bread)
+LOOKS.update(
+    FrenchRiderRifle=[look(RIDER, 'Mousqueton', R_KIT, None, 0, 0), look(RIDER, 'Mousqueton', (bandolier(1), gas_bag(98), bottle), None, 1, 1), look(dict(RIDER, coat=tone('#7e7356')), 'Mousqueton', R_KIT, None, 2, 2)],
+    FrenchRiderLmg=[look(RIDER, 'Fm2429', (tools, gas_bag(98), bandolier(1)), None, 1, 1)],
+    FrenchRiderBare=[look(RIDER, None, R_KIT, None, 0, 2), look(RIDER, None, (bandolier(1),), corps.F_CAP, 1, 0)])
+
+# ---- Spain, both sides ----
+KHAKI, BROWN = tone('#77734f'), tone('#7a6a4c')
+PISTOL = 'Vis35'                                # stands for the Spanish pistols
+S_BAG = (twin, bread)
+for land, cloth, cap, helmet, legs in (('National', KHAKI, ('tassel_cap', KHAKI, RED), S_HELMET, '#726e4c'), ('Republic', BROWN, ('beret', tone('#4b4238'), False), ADRIAN, '#6e6148')):
+    d = dict(SPANISH, coat=cloth, legs=tone(legs), collar=(cloth, 'cloth'), hat=helmet)
+    LOOKS.update(crafts(land, d, cap, 'Mauser93' if land == 'National' else 'Mosin', S_BAG))
+    peak = ('peaked_cap', cloth, cloth, tone('#2a2420'))
+    o = dict(d, upper='officer_upper', skirt='polish_skirt', collar=(corps.SHIRT, 'cloth'), lapels=cloth, straps=None, flare=0.032, boots=('tall', BLACK_BOOT if land == 'National' else P_BOOT, None))
+    jacket = dict(o, coat=tone('#43332a'), upper='capote_upper', skirt='suit_skirt', cut=dict(hem=0.76, thick=0.010), stuff='leather', collar=(tone('#43332a'), 'cloth'), lapels=None)
+    LOOKS.update({land + 'Officer': [look(o, None, (pistol_r, glasses, bandolier(1)), peak, 1, 1), look(o if land == 'National' else jacket, None, (pistol_r, maps), cap if land == 'National' else peak, 0, 0)],
+                  land + 'Leader': [look(o, PISTOL, (pistol_r, glasses, maps, bandolier(1)), None, i, i) for i in (0, 1)],
+                  land + 'Rest': [look(dict(d, belt=None), None, (), cap, 1, 1), look(d, None, (bread,), cap, 0, 2)],
+                  land + 'Driver': [look(dict(d, belt=None), None, (), cap, 2, 0), look(overalls('#5a6070', boots=('low', P_BOOT, None)), None, (), cap, 1, 1)]})

@@ -300,7 +300,7 @@ def chin_strap(m, q, tint):
     ribbon(m, pts, nrm, 0.015, C['strap'], tint, ON, 0.002, sides=False)
 
 
-HELMETS = ('stahlhelm', 'wz31', 'adrian', 'ssh36', 'mk1', 'm27', 'm33', 'vz32', 'm18', 'm26')
+HELMETS = ('m33_plume', 'm33_feather', 'stahlhelm', 'wz31', 'adrian', 'ssh36', 'mk1', 'm27', 'm33', 'vz32', 'm18', 'm26')
 
 
 # ---- Caps of services ----
@@ -468,7 +468,7 @@ def beret(m, q, tint, stiff=True):
         return dome(m, q, tint, [(1.695, 0.102, 0.107, 0.082), (1.715, 0.106, 0.110, 0.086), (1.760, 0.132, 0.146, 0.128), (1.792, 0.096, 0.113, 0.098)], 1.816)
     m.kind = 'cloth'
     n = (12, 7, 5, 4)[q]
-    rows = [(1.694, 0.102, 0.108, 0.083, 0.0, 0.0), (1.716, 0.104, 0.110, 0.085, 0.0, 0.0), (1.752, 0.124, 0.128, 0.112, -0.016, 0.24), (1.776, 0.110, 0.116, 0.100, -0.012, 0.22)]       # height, front, back, half width, how far to the right, how much lower there
+    rows = [(1.689, 0.096, 0.102, 0.078, 0.0, 0.0), (1.716, 0.104, 0.110, 0.085, 0.0, 0.0), (1.752, 0.124, 0.128, 0.112, -0.016, 0.24), (1.776, 0.110, 0.116, 0.100, -0.012, 0.22)]       # height, front, back, half width, how far to the right, how much lower there
     rows = rows if q <= 1 else [rows[0], rows[3]] if q == 2 else rows[2:3]
     r = []
     for z, f, bk, w, y, k in rows:
@@ -494,9 +494,9 @@ def goggles(m, q, glass=srgb('#5d6468') / 0.8, x=0.104, z=1.735):
             tube(m, V(x, s * 0.034, z), V(x + 0.022, s * 0.036, z + 0.005), 0.027, 0.024, 7, C['plain'], glass, ON)
 
 
-def padded_ring(m, q, tint, z, out, r, a0=0.0, a1=360.0, f=0.112, bk=0.118, w=0.093):
+def padded_ring(m, q, tint, z, out, r, a0=0.0, a1=360.0, f=0.112, bk=0.118, w=0.093, kind='leather'):
     """A roll of leather round the head, or a part of it."""
-    m.kind = 'leather'
+    m.kind = kind
     whole = a1 - a0 >= 360
     n = (12 if q == 0 else 7) if whole else (7 if q == 0 else 4)
     a = np.radians(np.linspace(a0, a1, n, endpoint=not whole))
@@ -505,7 +505,7 @@ def padded_ring(m, q, tint, z, out, r, a0=0.0, a1=360.0, f=0.112, bk=0.118, w=0.
     for c, t in zip(pts, a):
         o = V(math.cos(t), math.sin(t), 0)
         rows.append(ring(c, o, Z, r, r * 1.15, k, start=0.3))
-    loft(m, rows + rows[:1] if whole else rows, C['leather'], tint, ON, (not whole, not whole), crease=70)
+    loft(m, rows + rows[:1] if whole else rows, C[kind], tint, ON, (not whole, not whole), crease=70)
 
 
 def tank_helmet(m, q, tint, seams=0):
@@ -539,7 +539,155 @@ def f35(m, q, tint, pad):
         padded_ring(m, q, pad, 1.712, 0.004, 0.016, -66, 66)
 
 
-HATS = dict(tank_helmet=(tank_helmet, 1.70), f35=(f35, 1.70), stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), vz32=(vz32, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
+def feather(m, q, tint, at, to, wide=0.012):
+    """One long feather, seen from both sides."""
+    if q > 1:
+        return
+    m.kind = 'cloth'
+    a, b = np.asarray(at, float), np.asarray(to, float)
+    mid = (a + b) / 2 + V(0.012, 0, 0.012)
+    s = unit(np.cross(b - a, V(0, 1, 0))) * wide
+    P = [a, mid + s, mid - s, b]
+    m.add(P, C['cloth'].at(np.array([0.5, 0.7, 0.3, 0.5]), np.array([0, 0.5, 0.5, 1.0])), [(0, 1, 3), (0, 3, 2), (0, 3, 1), (0, 2, 3)], tint, ON, 60, close=False)
+
+
+def alpine_hat(m, q, tint, tuft):
+    """The hat of the Alpini: gray-green felt, its brim turned up behind and flattened down before; a black feather at the left, set in a small tuft of wool (Wikipedia, "Cappello alpino")."""
+    n = (12, 7, 5, 4)[q]
+    m.kind = 'cloth'
+    a = around(n)
+    def rim(o, z):
+        c = np.cos(a)
+        r = ring(V(0.008, 0, 0), X, Y, 0.106 + o, 0.085 + o * 0.85, back=0.110 + o * 0.75, phis=a)
+        r[:, 2] = z - o * 0.55 * np.clip(c, 0, 1) + o * 1.15 * np.clip(-c, 0, 1) ** 1.5
+        return r
+    crown = [ring(V(0.006, 0, z), X, Y, f, w, back=bk, phis=a) for z, f, bk, w in ((1.722, 0.104, 0.108, 0.084), (1.778, 0.094, 0.096, 0.076), (1.816, 0.066, 0.066, 0.052))]
+    crown = crown if q == 0 else crown[::2]
+    rows = [rim(0.050, 1.706), rim(0.0, 1.708)] + crown if q <= 1 else [rim(0.045, 1.70), crown[-1]] if q == 2 else [rim(0.035, 1.70)]
+    loft(m, rows, C['cloth'] if q <= 1 else C['plain'], tint if q <= 1 else tint * 0.88, ON, (False, True), tips=(None, V(0.004, 0, 1.812)), crease=55, close=False)
+    upward(m)
+    if q == 0:                                  # the brim from below, and the band
+        dome(m, q, tint * 0.72, [(1.708, 0.108, 0.112, 0.087), (1.728, 0.107, 0.111, 0.086)], 1.728)
+    if q == 0:
+        box(m, V(-0.010, -0.007, -0.016), V(0.010, 0.007, 0.016), C['cloth'], tuft, ON, t=V(0.020, 0.092, 1.735))
+    feather(m, q, srgb('#26262a') / 0.8, V(0.016, 0.097, 1.735), V(-0.105, 0.122, 1.930), 0.012)
+
+
+def plume(m, q, at=V(-0.008, -0.090, 1.755)):
+    """The black cock feathers of the Bersaglieri, hanging from the right side of whatever they wear."""
+    dark = srgb('#1f2326') / 0.8
+    m.kind = 'cloth'
+    if q in (1, 2):
+        return box(m, V(-0.060, -0.026, -0.135), V(0.035, 0.014, 0.022), C['hair'] if q == 1 else C['plain'], dark, ON, t=at, taper=(0.7, 0.8), skip='dlb' if q == 1 else 'dlbr')
+    if q > 2:
+        return
+    r = np.random.default_rng(5)
+    n = 11
+    for i in range(n):
+        k = i / (n - 1)
+        out, back, low = 0.010 + 0.030 * r.uniform(), 0.055 - 0.150 * k, -0.125 - 0.055 * r.uniform()
+        p0, p1, p2 = at + V(0.010 - 0.025 * k, 0, 0.012), at + V(back * 0.6, -out, 0.018 - 0.01 * k), at + V(back, -0.010 - out * 0.8, low)
+        w = V(0.024, 0, 0.004)
+        P = [p0, p1 + w, p1 - w, p2 + w * 0.8, p2 - w * 0.8, p2 + V(-0.01, 0, -0.022)]
+        F = [(0, 1, 2), (1, 3, 4, 2), (3, 5, 4)]
+        m.add(P, C['hair'].at(np.array([0.5, 0.7, 0.3, 0.7, 0.3, 0.5]), np.array([1, 0.7, 0.7, 0.2, 0.2, 0])), F + [f[::-1] for f in F], dark * (0.9 + 0.35 * r.uniform()), ON, 60, close=False)
+
+
+def m33_plume(m, q, tint):
+    m33(m, q, tint)
+    plume(m, q)
+
+
+def m33_feather(m, q, tint):
+    """The Alpini wore the feather at the left of the helmet too."""
+    m33(m, q, tint)
+    feather(m, q, srgb('#26262a') / 0.8, V(0.010, 0.106, 1.735), V(-0.115, 0.128, 1.925), 0.012)
+
+
+def wide_hat(m, q, tint):
+    """The round hat of the Bersaglieri with its broad brim, worn to the right, and its plume."""
+    dome(m, q, tint, [(1.700, 0.104, 0.109, 0.085), (1.752, 0.100, 0.104, 0.082), (1.786, 0.080, 0.082, 0.066)], 1.796, chart='leather', kind='leather')
+    if q <= 2:
+        n = (12, 8, 5)[q]
+        a = around(n)
+        r = [ring(V(0.008, 0, 0), X, Y, 0.104 + o, 0.085 + o, back=0.109 + o, phis=a) for o in (0.055, 0.0)]
+        for k, o in zip(r, (0.055, 0.0)):
+            k[:, 2] = 1.708 + 0.10 * k[:, 1] * (o > 0)
+        m.kind = 'leather'
+        loft(m, r, C['leather'], tint, ON, crease=50, close=False)
+        upward(m)
+        if q == 0:
+            loft(m, [r[1], r[0]], C['leather'], tint * 0.7, ON, crease=50, close=False)
+    plume(m, q, V(0.0, -0.106, 1.735))
+
+
+def fez(m, q, tint, tassel, high=0.105, soft=False):
+    """Fez, tarbush, chechia: a cap of felt without a brim; the tassel falls behind."""
+    t = 1.700 + high
+    dome(m, q, tint, [(1.690, 0.096, 0.102, 0.078), (t - 0.010, 0.086, 0.090, 0.072), (t, 0.076, 0.080, 0.063)] if not soft else [(1.690, 0.096, 0.102, 0.078), (t - 0.030, 0.098, 0.104, 0.080), (t, 0.066, 0.080, 0.056)], t + 0.002)
+    if q <= 1 and tassel is not None:
+        m.kind = 'cloth'
+        path(m, [V(0.0, 0, t + 0.004), V(-0.070, 0.010, t + 0.004), V(-0.104, 0.012, t - 0.035), V(-0.112, 0.012, t - 0.095)], [0.004, 0.005, 0.008, 0.012], 4 if q == 0 else 3, C['hair'], tassel, ON)
+
+
+def turban(m, q, tint, cap=None):
+    """Cloth wound round the head, over a cap whose top looks out."""
+    if q >= 2:
+        return dome(m, q, tint, [(1.690, 0.122, 0.128, 0.108)], 1.800)
+    if cap is not None:
+        fez(m, q, cap, None, 0.110)
+    else:
+        dome(m, q, tint * 0.92, [(1.745, 0.104, 0.110, 0.088), (1.785, 0.070, 0.074, 0.060)], 1.800)
+    for z, o, r, lean in (((1.712, 0.003, 0.018, 0.05), (1.738, 0.007, 0.020, -0.12), (1.764, -0.002, 0.018, 0.10)) if cap is None else ((1.714, 0.004, 0.021, 0.08), (1.746, 0.004, 0.020, -0.10))) if q == 0 else ((1.728, 0.004, 0.030, 0.0),):
+        since = len(m.p)
+        padded_ring(m, q, tint, z, o, r, f=0.100, bk=0.106, w=0.083, kind='cloth')
+        for k in range(since, len(m.p)):        # each turn lies a little aslant
+            m.p[k] = m.p[k] + np.outer(m.p[k][:, 1] * lean, Z)
+
+
+def tricorne(m, q, tint):
+    """The Civil Guard's hat of patent leather: a low round crown, the brim folded up straight behind (shape from memory)."""
+    dome(m, q, tint, [(1.698, 0.103, 0.108, 0.084), (1.755, 0.099, 0.104, 0.081), (1.780, 0.076, 0.080, 0.062)], 1.786, chart='leather', kind='leather')
+    if q <= 1:
+        m.kind = 'leather'
+        n = (9, 6)[q]
+        a = np.radians(np.linspace(100, 260, n))
+        lo = ring(V(0.004, 0, 1.700), X, Y, 0.1, 0.092, back=0.115, phis=a)
+        hi = ring(V(0.004, 0, 1.0), X, Y, 0.1, 0.128, back=0.124, phis=a)
+        hi[:, 2] = 1.775 + 0.030 * np.clip(-np.cos(a), 0, 1) - 0.020 * np.abs(np.sin(a))
+        P = np.concatenate([lo, hi])
+        F = [(j, j + 1, n + j + 1, n + j) for j in range(n - 1)]
+        m.add(P, C['leather'].at(np.tile(np.linspace(0, 1, n), 2), np.repeat((0.0, 1.0), n)), F + [f[::-1] for f in F], tint, ON, 60, close=False)
+        if q == 0:                              # the narrow brim before
+            peak(m, q, tint, 1.702, 0.030, 0.006)
+
+
+def hood(m, q, tint):
+    """The hood of a cloak, lying on the back."""
+    if q > 1:
+        return
+    m.kind = 'cloth'
+    a = around(8 if q == 0 else 5)
+    rows = [V(-0.112 + x, 0, z) + np.stack([d * np.cos(a), w * np.sin(a), 0.25 * d * np.cos(a)], 1) for x, z, d, w in ((0.030, 1.492, 0.046, 0.088), (0.0, 1.440, 0.052, 0.100), (-0.012, 1.370, 0.040, 0.070), (-0.006, 1.310, 0.012, 0.020))]
+    loft(m, rows, C['cloth'], tint, (CHEST, CHEST, 1), (True, True), crease=70)
+
+
+def wide_beret(m, q, tint):
+    """The very large beret of the French mountain troops, falling to the left."""
+    m.kind = 'cloth'
+    n = (12, 8, 5, 4)[q]
+    rows = [(1.689, 0.096, 0.102, 0.078, 0.0, 0.0), (1.718, 0.104, 0.110, 0.085, 0.0, 0.0), (1.752, 0.150, 0.150, 0.142, 0.030, -0.30), (1.772, 0.140, 0.140, 0.130, 0.028, -0.30)]
+    rows = rows if q <= 1 else [rows[0], rows[3]] if q == 2 else rows[2:3]
+    r = []
+    for z, f, bk, w, y, k in rows:
+        o = ring(V(0.004, y, z), X, Y, f, w, n, back=bk, start=math.pi)
+        o[:, 2] += k * (o[:, 1] - y)
+        r.append(o)
+    loft(m, r, C['cloth'] if q <= 1 else C['plain'], tint if q <= 1 else tint * 0.88, ON, (False, True), tips=(None, V(0.004, 0.020, 1.786)), crease=60, close=False)
+    upward(m)
+
+
+HATS = dict(wide_beret=(wide_beret, 1.74), alpine_hat=(alpine_hat, 1.74), m33_plume=(m33_plume, 1.70), m33_feather=(m33_feather, 1.70), wide_hat=(wide_hat, 1.74), fez=(fez, 1.74), turban=(turban, 1.74), tricorne=(tricorne, 1.74), tank_helmet=(tank_helmet, 1.70), f35=(f35, 1.70), stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), vz32=(vz32, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
             budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74), m18=(m18, 1.70), m26=(m26, 1.70), stiff_cap=(stiff_cap, 1.74), sailor_cap=(sailor_cap, 1.74),
             pompom_cap=(pompom_cap, 1.74), tassel_cap=(tassel_cap, 1.74), flying_helmet=(flying_helmet, 1.73), fire_helmet=(fire_helmet, 1.71), coif=(coif, 1.74))
 

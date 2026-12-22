@@ -408,6 +408,18 @@ bare engineer	Italy	ItalianEngineerBare
 armed engineer	Italy	ItalianEngineer
 signaller	Italy	ItalianSignaller ItalianWireless
 medic	Italy	ItalianMedic
+wounded man	Spain	RepublicWounded		1939-04-01
+wounded man	Spain	NationalWounded	1939-04-01	
+driver in uniform	Spain	RepublicDriver		1939-04-01
+driver in uniform	Spain	NationalDriver	1939-04-01	
+bare engineer	Spain	RepublicEngineerBare		1939-04-01
+bare engineer	Spain	NationalEngineerBare	1939-04-01	
+armed engineer	Spain	RepublicEngineer		1939-04-01
+armed engineer	Spain	NationalEngineer	1939-04-01	
+signaller	Spain	RepublicSignaller RepublicWireless		1939-04-01
+signaller	Spain	NationalSignaller NationalWireless	1939-04-01	
+medic	Spain	RepublicMedic		1939-04-01
+medic	Spain	NationalMedic	1939-04-01	
 tank crew	Germany	GermanTanker
 tank crew	Poland	PolishTanker
 tank crew	Soviet Union	SovietTanker
@@ -415,7 +427,62 @@ tank crew	France	FrenchTanker
 tank crew	United Kingdom	BritishEarlyTanker		1939-09-01
 tank crew	United Kingdom	BritishTanker
 tank crew	Italy	ItalianTanker
-tank crew	Spain	SpanishTanker
+# Spain's crews: Franco's in the service dress with a black beret (balagan.info after Bueno). For the Republic's NO SOURCE was found: leather jacket, overalls and padded Soviet helmet are a guess.
+tank crew	Spain	SpanishTanker.1 SpanishTanker.2		1939-04-01
+tank crew	Spain	SpanishTanker	1939-04-01	
+# Troops with a dress of their own (tools/assets/men/special.py names the sources): the first word is the kind, asked for by the name of the company. Which company asks for which stands in src/units/cast.cpp.
+alpine rifleman	Italy	ItalianAlpineRifle
+alpine rifleman	France	FrenchAlpineRifle
+alpine light gunner	Italy	ItalianAlpineLmg
+alpine light gunner	France	FrenchAlpineLmg
+alpine unarmed soldier	Italy	ItalianAlpineBare
+alpine unarmed soldier	France	FrenchAlpineBare
+alpine officer	Italy	ItalianAlpineOfficer
+alpine officer	France	FrenchAlpineOfficer
+alpine leader	Italy	ItalianAlpineLeader
+alpine leader	France	FrenchAlpineLeader
+bersaglieri rifleman	Italy	ItalianBersagliereRifle
+bersaglieri light gunner	Italy	ItalianBersagliereLmg
+bersaglieri unarmed soldier	Italy	ItalianBersagliereBare
+bersaglieri officer	Italy	ItalianBersagliereOfficer
+bersaglieri leader	Italy	ItalianBersagliereLeader
+blackshirt rifleman	Italy	ItalianBlackshirtRifle
+blackshirt light gunner	Italy	ItalianBlackshirtLmg
+blackshirt unarmed soldier	Italy	ItalianBlackshirtBare
+blackshirt officer	Italy	ItalianBlackshirtOfficer
+blackshirt leader	Italy	ItalianBlackshirtLeader
+african rifleman	Italy	ItalianColonialRifle
+african rifleman	France	FrenchAfricanRifle
+african light gunner	Italy	ItalianColonialLmg
+african light gunner	France	FrenchAfricanLmg
+african unarmed soldier	Italy	ItalianColonialBare
+african unarmed soldier	France	FrenchAfricanBare
+african officer	Italy	ItalianColonialOfficer
+african leader	Italy	ItalianColonialLeader
+fortress rifleman	France	FrenchFortressRifle
+fortress light gunner	France	FrenchFortressLmg
+fortress unarmed soldier	France	FrenchFortressBare
+fortress officer	France	FrenchFortressOfficer
+fortress leader	France	FrenchFortressLeader
+moroccan rifleman	Spain	MoroccanRifle
+moroccan light gunner	Spain	MoroccanLmg
+moroccan unarmed soldier	Spain	MoroccanBare
+moroccan officer	Spain	MoroccanOfficer
+moroccan leader	Spain	MoroccanLeader
+requete rifleman	Spain	RequeteRifle
+requete light gunner	Spain	RequeteLmg
+requete unarmed soldier	Spain	RequeteBare
+requete officer	Spain	RequeteOfficer
+civil guard rifleman	Spain	CivilGuardRifle
+civil guard unarmed soldier	Spain	CivilGuardBare
+civil guard officer	Spain	CivilGuardOfficer
+assault guard rifleman	Spain	AssaultGuardRifle
+assault guard unarmed soldier	Spain	AssaultGuardBare
+assault guard officer	Spain	AssaultGuardOfficer
+riding rifleman	France	FrenchRiderRifle
+riding light gunner	France	FrenchRiderLmg
+riding unarmed soldier	France	FrenchRiderBare
+riding horse	France	HorseFrench
 winter rifleman	Germany	GermanWinter
 winter rifleman	Poland	PolishWinter
 winter rifleman	Soviet Union	SovietWinter
@@ -475,6 +542,10 @@ leader	United Kingdom	BritishLeader
 man at rest	United Kingdom	BritishEarlyRest		1939-04-01
 man at rest	United Kingdom	BritishRest
 leader	Italy	ItalianLeader
+leader	Spain	RepublicLeader		1939-04-01
+leader	Spain	NationalLeader	1939-04-01	
+man at rest	Spain	RepublicRest		1939-04-01
+man at rest	Spain	NationalRest	1939-04-01	
 man at rest	Italy	ItalianRest
 leader	Slovakia	SlovakLeader
 man at rest	Slovakia	SlovakRest

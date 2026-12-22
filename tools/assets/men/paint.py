@@ -668,6 +668,11 @@ def _(ch):                                      # the Italian tunic: open, shirt
     return open_jacket(ch, 141, tie='#565c4f', shirt_is='#7d8272', pockets=(0.105, 1.150, 1.275), metal='#77735f').finish()
 
 
+@chart('blackshirt_upper', 640, 256)
+def _(ch):                                      # the same tunic over a black shirt
+    return open_jacket(ch, 143, tie='#1c1b1b', shirt_is='#292828', pockets=(0.105, 1.150, 1.275), metal='#77735f').finish()
+
+
 @chart('officer_upper', 768, 320)
 def _(ch):                                      # the officers' open tunic of the west: khaki shirt and tie, two breast pockets
     return open_jacket(ch, 142, tie='#5d5138', shirt_is='#998d6b', pockets=(0.110, 1.150, 1.290), metal='#8a7747').finish()

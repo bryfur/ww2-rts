@@ -27,7 +27,7 @@ import gear as g
 import arms
 
 tone = lambda h: srgb(h) / 0.80                 # the picture's cloth is 0.8 light on average
-SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c')]
+SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c'), tone('#a87c5e'), tone('#63483a')]          # the last two: men of North and of West and East Africa
 
 
 def settle(m):
@@ -77,6 +77,10 @@ def soldier(q, d, weapon=None, hat=None, gear=(), skin=0, build=0):
     put(m, q, *tints)
     if name in g.HELMETS:
         g.chin_strap(m, q, tone('#8a8262') if name in ('mk1', 'ssh36') else d['leather'])
+    if d.get('sash') is not None:               # a broad woollen sash under the belt
+        at = len(m.kinds)
+        b.belt(m, q, d['sash'], z=1.060, high=0.115, buckle=None)
+        m.kinds[at:] = ['cloth'] * (len(m.kinds) - at)
     if d.get('belt') is not None:
         b.belt(m, q, d['belt'][0], buckle=d['belt'][1])
     for f in gear:
@@ -297,6 +301,7 @@ LOOKS.update(
     SovietRest=[look(SOVIET, None, (), S_CAP), look(SOVIET, None, (s_bottle,), S_CAP, 1), look(dict(SOVIET, belt=None), None, (), S_CAP, 2)],
     SovietWinter=[look(S_WINTER, 'Mosin', S_BELT), look(S_QUILT, 'Mosin', S_BELT, None, 1)])
 LOOKS.update({name: [lambda q, f=f: settle(f(q))] for name, f in g.PROPS.items()})
-import civil, services, early, corps, five      # noqa: E402  people without uniform; services; dress of 1936; special troops and all who are not riflemen; Italy, Spain and the crews of tanks
-LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS, **five.LOOKS})
+import civil, services, early, corps, five, special      # noqa: E402  people without uniform; services; dress of 1936; special troops and all who are not riflemen; Italy, Spain and the crews of tanks
+LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS, **five.LOOKS, **special.LOOKS})
+LANDS5 = {**five.LOOKS, **special.LOOKS}           # a job of their own in men.py
 SIZE = {**civil.SIZE, **services.SIZE}                             # how large the game draws a model, where it is not 1

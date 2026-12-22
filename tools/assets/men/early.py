@@ -69,7 +69,6 @@ LOOKS.update(
                    look(CARLIST, 'Mauser93', blanket, None, 1, 1)],
     NationalLmg=[look(SPANISH, 'Breda30', (tools, bread, ystraps), S_HELMET, 1, 1)],
     NationalBare=[look(SPANISH, None, (twin, bread), None, 0, 2), look(LEGION, None, (twin,), None, 1, 0)],
-    NationalOfficer=[look(dict(SPANISH, boots=('tall', BLACK_BOOT, None), upper='polish_upper', skirt='polish_skirt'), None, (pistol_r, glasses, bandolier(1)), ('peaked_cap', tone('#77734f'), tone('#77734f'), tone('#2a2420')), 1, 1)],
     # those who stood by the Republic: first the militia, from the autumn on an army
     MilitiaRifle=[look(MONO, 'Mauser93', blanket, None, 1, 0), look(CIVIL, 'Mauser93', (twin, bread), ('beret', tone('#313336'), False), 0, 1), look(mono('#6d6a5c'), 'Mauser93', (twin,), black_red, 1, 2), look(mono('#677280'), 'Mauser93', blanket, S_HELMET, 2, 3),
                   look(dict(mono('#585e70'), shape=civil.WOMAN, sleeve=0.9), 'Mauser93', (twin,), None, 2, 0)],

@@ -1,0 +1,37 @@
+# Which model made in Blender a weapon or vehicle has, by its name in the orders of battle (data/oob). The first line that fits is taken: `part` is a piece of the
+# name, `nation` the army it serves in, by the map's name, or * for any. Without a line, or while the pack lacks the model, src/units/cast.cpp picks a shape by itself.
+part	nation	model
+T-34	*	T34
+KV-1	*	KV1
+flame tank	Soviet Union	Ot130
+T-26	*	T26
+BT-7	*	BT7
+T-28	*	T28
+T-37	*	T37
+BA-10	*	BA10
+Char B1	*	B1bis
+Somua	*	S35
+Hotchkiss H	*	H39
+Renault R35	*	R35
+AMR	*	AMR35
+Panhard	*	P178
+light tank Mk VI	*	Mk6
+cruiser	*	A13
+Matilda II	*	Matilda2
+Matilda I	*	Matilda1
+Bren carrier	*	Carrier
+LT vz. 35	*	Pz35
+50 mm Pak 38	*	Pak38
+25 mm anti-tank	*	AntiTank25
+47 mm anti-tank	France	AntiTank47
+40 mm anti-tank	*	AntiTank2pdr
+25-pounder	*	Gun25pdr
+120 mm mortar	*	Mortar120
+75 mm field	France	Canon75
+75 mm field	Germany	German75
+75 mm field	*	Field75
+76 mm anti-aircraft	*	Flak76
+75 mm anti-aircraft	Poland	Flak75
+105 mm gun	Poland	Gun105Polish
+105 mm gun	*	Gun105
+210 mm	*	Mortar210

@@ -36,18 +36,9 @@ int Battle::draw(float e, uint32_t id, int purpose, int k) const {      // Poiss
     return n;
 }
 float Battle::sight(int a, int b) {
-    // Views are worked out from cell to cell and remembered, by this thread, for every battle on the same ground: a staff
-    // plays the same attack many times over. A small table; a clash only costs the work again.
-    struct Seen { uint32_t ground = 0; int32_t a = 0, b = 0; float share = 0; };
-    static thread_local std::vector<Seen> table(1 << 16);
     const Quick &p = work_.quick[size_t(a)], &q = work_.quick[size_t(b)];
-    const int cell = ground.cell, i = std::clamp(p.x / 10 / cell, 0, ground.w - 1), j = std::clamp(p.y / 10 / cell, 0, ground.h - 1);
-    const int u = std::clamp(q.x / 10 / cell, 0, ground.w - 1), v = std::clamp(q.y / 10 / cell, 0, ground.h - 1);
-    const int32_t from = j * ground.w + i, to = v * ground.w + u;
-    Seen& s = table[mix(uint64_t(uint32_t(from)) << 32 | uint32_t(to)) & (table.size() - 1)];
-    if (s.ground != ground.stamp() || s.a != from || s.b != to)
-        s = {ground.stamp(), from, to, ground.sight(i * cell + cell / 2, j * cell + cell / 2, u * cell + cell / 2, v * cell + cell / 2)};
-    return smokes.empty() ? s.share : s.share * clear(p.x / 10, p.y / 10, q.x / 10, q.y / 10);
+    const float share = ground.view(p.x / 10, p.y / 10, q.x / 10, q.y / 10);
+    return smokes.empty() ? share : share * clear(p.x / 10, p.y / 10, q.x / 10, q.y / 10);
 }
 
 // ---- Who has to be looked after ------------------------------------------------------------------------------

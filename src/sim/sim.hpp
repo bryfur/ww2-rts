@@ -70,6 +70,7 @@ struct Ground {
     Cover coverAt(int32_t x, int32_t y) const;                  // metres
     // Share (0..1) of a company 240 m wide at b that can be seen from a.
     float sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
+    float view(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;       // the same from cell to cell, remembered
     // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
     bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const;
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
@@ -82,10 +83,12 @@ private:
     std::vector<std::pair<int32_t, int32_t>> ways_;
     static constexpr int S = 2;                                 // ways are looked for over squares of S x S cells
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
+    bool search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const;
     int squareCost(int x, int y, bool vehicle) const;
     void regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const;
     Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
     Shared<int32_t> walkRegion_, driveRegion_;                  // squares with the same number can reach each other
+    Shared<int32_t> walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -291,6 +294,7 @@ public:
     void changed() { work_ = Work(); }                              // call after writing to companies from outside
     int capacity(const Company& c, int store) const;            // what ammo[store] is when full
     int inContact() const { return int(work_.active.size()); }  // companies looked after this minute
+    int toil() const;                                           // roughly what this minute cost to work out, the same on every machine
 
 private:
     // Harm is summed in whole numbers, so that it does not matter who shoots first.
@@ -365,7 +369,6 @@ private:
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index);
     void holdOptions(int index);
-    float quickly(const Headquarters& h, const Option& o, const std::vector<Spot>& enemy) const;
     float worth(const Headquarters& h, const Battle& before) const;
     int lay(const Headquarters& h, int index, const Option& plan, int game);    // puts a plan on this map; when to stop playing
     void weigh(int index);

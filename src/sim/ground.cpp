@@ -110,6 +110,12 @@ void Ground::prepare() {
     }
     for (size_t k = 0; k < ways_.size(); ++k) ways_[k].first /= count[k], ways_[k].second /= count[k];
     regions(walk_, walkRegion_, false), regions(drive_, driveRegion_, true);
+    // The same with every crossing shut.
+    Shared<uint8_t> foot = walk_, wheels = drive_;
+    uint8_t *f = &foot[0], *r = &wheels[0];
+    for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) for (int j = 0; j < S; ++j) for (int i = 0; i < S; ++i)
+        if (std::as_const(edge)[at(x * S + i, y * S + j)] == Crossing) f[y * W + x] = r[y * W + x] = 255;
+    regions(foot, walkSide_, false), regions(wheels, driveSide_, true);
 }
 
 bool Ground::gap(int32_t x, int32_t y) const {
@@ -150,24 +156,59 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, 
     }
     if (sx == gx && sy == gy) { out = {x1, y1}; return whole; }
 
+    // Ways are remembered by square, by this thread: battalions, and staffs playing one attack many times, ask again and again.
+    struct Known { uint32_t ground = 0; int32_t from = -1, to = -1; bool vehicle = false, found = false; std::vector<int32_t> way; };
+    static thread_local std::vector<Known> table(1 << 12);
+    const int start = sy * W + sx, goal = gy * W + gx;
+    uint64_t key = (uint64_t(uint32_t(start)) << 32 | uint32_t(goal)) * 0x9e3779b97f4a7c15ull + vehicle;
+    Known& k = table[(key ^ key >> 29) * 0xbf58476d1ce4e5b9ull >> 52];
+    if (k.ground != stamp_ || k.from != start || k.to != goal || k.vehicle != vehicle) {
+        k.ground = stamp_, k.from = start, k.to = goal, k.vehicle = vehicle, k.way.clear();
+        k.found = search(start, goal, vehicle, k.way);
+    }
+    if (!k.found) return false;
+    out.reserve(k.way.size() + 2), out = {x1, y1}, out.insert(out.end(), k.way.begin(), k.way.end());
+    return whole;
+}
+
+// The squares between two, the last first.
+bool Ground::search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const {
+    const int W = w / S, H = h / S, size = cell * S, gx = goal % W, gy = goal / W, sx = start % W, sy = start / W;
+    const Shared<uint8_t>& cost = vehicle ? drive_ : walk_;
     // The search keeps its arrays between calls; a square belongs to this search if it carries its number.
-    struct Node { uint32_t search; int32_t best, from; };
+    struct Node { uint32_t search; int32_t best, from; bool done; };
     static thread_local std::vector<Node> nodes;
     static thread_local std::vector<std::pair<int32_t, int32_t>> open;
     static thread_local uint32_t search = 0;
-    if (nodes.size() < size_t(W) * size_t(H)) nodes.assign(size_t(W) * size_t(H), {0, 0, 0}), search = 0;
+    if (nodes.size() < size_t(W) * size_t(H)) nodes.assign(size_t(W) * size_t(H), {0, 0, 0, false}), search = 0;
     if (!++search) { for (Node& n : nodes) n.search = 0; search = 1; }
     open.clear();
     const auto later = std::greater<>();
-    const int start = sy * W + sx, goal = gy * W + gx;
-    auto guess = [&](int x, int y) { int a = std::abs(x - gx), b = std::abs(y - gy); return 10 * std::max(a, b) + 4 * std::min(a, b); };
-    nodes[size_t(start)] = {search, 0, -1}, open.push_back({guess(sx, sy), start});
+    // A little more than the least it can cost: not always the very best way, but found sooner. If the goal lies across a
+    // bank or river, the way leads over one of the crossings, and the guess knows it.
+    auto far = [](int x, int y, int u, int v) { int a = std::abs(x - u), b = std::abs(y - v); return 12 * std::max(a, b) + 5 * std::min(a, b); };
+    const Shared<int32_t>& side = vehicle ? driveSide_ : walkSide_;
+    const int32_t over = side[size_t(goal)];
+    struct Way { int x, y, rest; };
+    static thread_local std::vector<Way> ways;
+    ways.clear();
+    if (over && side[size_t(start)] && side[size_t(start)] != over)
+        for (auto [x, y] : ways_) ways.push_back({x / size, y / size, far(x / size, y / size, gx, gy)});
+    auto guess = [&](int x, int y) {
+        const int32_t here = side[size_t(y * W + x)];
+        if (ways.empty() || !here || here == over) return far(x, y, gx, gy);
+        int best = INT32_MAX;
+        for (const Way& w : ways) best = std::min(best, far(x, y, w.x, w.y) + w.rest);
+        return best;
+    };
+    nodes[size_t(start)] = {search, 0, -1, false}, open.push_back({guess(sx, sy), start});
     while (!open.empty()) {
-        auto [f, n] = open.front();
+        const int n = open.front().second;
         std::pop_heap(open.begin(), open.end(), later), open.pop_back();
         if (n == goal) break;
         const int x = n % W, y = n / W, g = nodes[size_t(n)].best;
-        if (f > g + guess(x, y)) continue;
+        if (nodes[size_t(n)].done) continue;                    // a square is settled once
+        nodes[size_t(n)].done = true;
         for (int k = 0; k < 8; ++k) {
             const int u = x + kDx[k], v = y + kDy[k];
             if (u < 0 || v < 0 || u >= W || v >= H) continue;
@@ -179,13 +220,26 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, 
                 c = c * 14 / 10;
             }
             Node& q = nodes[size_t(m)];
-            if (q.search != search || g + c < q.best) q = {search, g + c, n}, open.push_back({g + c + guess(u, v), m}), std::push_heap(open.begin(), open.end(), later);
+            if (q.search != search || (!q.done && g + c < q.best)) q = {search, g + c, n, false}, open.push_back({g + c + guess(u, v), m}), std::push_heap(open.begin(), open.end(), later);
         }
     }
-    out = {x1, y1};
-    if (nodes[size_t(goal)].search != search) { out.clear(); return false; }
+    if (nodes[size_t(goal)].search != search) return false;
     for (int n = nodes[size_t(goal)].from; n != start && n >= 0; n = nodes[size_t(n)].from) out.push_back((n % W) * size + size / 2), out.push_back((n / W) * size + size / 2);
-    return whole;
+    return true;
+}
+
+// Views are worked out from cell to cell and remembered, by this thread, for every battle on the same ground. A small
+// table; a clash only costs the work again.
+float Ground::view(int32_t ax, int32_t ay, int32_t bx, int32_t by) const {
+    struct Seen { uint32_t ground = 0; int32_t a = 0, b = 0; float share = 0; };
+    static thread_local std::vector<Seen> table(1 << 18);
+    const int i = std::clamp(ax / cell, 0, w - 1), j = std::clamp(ay / cell, 0, h - 1), u = std::clamp(bx / cell, 0, w - 1), v = std::clamp(by / cell, 0, h - 1);
+    const int32_t from = j * w + i, to = v * w + u;
+    const uint64_t key = (uint64_t(uint32_t(from)) << 32 | uint32_t(to)) * 0x9e3779b97f4a7c15ull;
+    Seen& s = table[(key ^ key >> 31) * 0xbf58476d1ce4e5b9ull >> 46];
+    if (s.ground != stamp_ || s.a != from || s.b != to)
+        s = {stamp_, from, to, sight(i * cell + cell / 2, j * cell + cell / 2, u * cell + cell / 2, v * cell + cell / 2)};
+    return s.share;
 }
 
 }  // namespace sim

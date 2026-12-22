@@ -169,6 +169,7 @@ int main(int argc, char** argv) {
         sim::Battle b;
         prepare(logged, b);
         std::vector<double> ms;
+        std::vector<std::pair<double, int>> worst;
         for (int k = 0; k < std::min(runs, 10); ++k) {
             sim::Battle f = b;
             f.seed = seed + uint64_t(k);
@@ -176,11 +177,14 @@ int main(int argc, char** argv) {
                 const auto t0 = std::chrono::steady_clock::now();
                 f.step();
                 ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+                worst.push_back({ms.back(), f.tick});
             }
         }
-        std::sort(ms.begin(), ms.end());
+        std::sort(ms.begin(), ms.end()), std::sort(worst.rbegin(), worst.rend());
         auto at = [&](double q) { return ms[size_t(q * double(ms.size() - 1))]; };
         printf("%zu minutes of battle: median %.3f ms, 95 %% %.2f, 99 %% %.2f, longest %.2f ms\n", ms.size(), at(0.5), at(0.95), at(0.99), ms.back());
+        for (size_t k = 0; k < std::min<size_t>(8, worst.size()); ++k) printf("  %.1f ms at %02d:%02d", worst[k].first, worst[k].second / 60, worst[k].second % 60);
+        puts("");
         return 0;
     }
     if (byHour) {

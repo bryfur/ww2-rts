@@ -182,7 +182,7 @@ void Battle::train(Company& c) {
             for (const Foe& f : foes) {
                 const float d = std::hypot(f.x - x, f.y - y);
                 if (d > 4500) continue;
-                value += f.weight * (ground.sight(int32_t(x), int32_t(y), int32_t(f.x), int32_t(f.y)) + 0.05f) * (f.gun && d < 500 ? -1.0f : 1000 / (600 + d));
+                value += f.weight * (ground.view(int32_t(x), int32_t(y), int32_t(f.x), int32_t(f.y)) + 0.05f) * (f.gun && d < 500 ? -1.0f : 1000 / (600 + d));
             }
             value *= 1 - 0.02f * float(std::abs(k));            // rather here than far away
             if (value > best) best = value, want = y;

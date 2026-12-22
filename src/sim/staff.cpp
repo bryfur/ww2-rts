@@ -8,9 +8,9 @@
 
 namespace sim {
 namespace {
-constexpr int kGames = 2, kKept = 5;
+constexpr int kGames = 3, kKept = 5;
 constexpr int kThink = 25;                                     // minutes a staff takes to make up its mind, about
-constexpr int kWork = 2500;                                     // companies looked after on the staffs' maps in one minute
+constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
 Branch branchOf(const Battle& b, const Battalion& n) {          // of most of its companies
     int count[16] = {}, best = 0;
@@ -137,6 +137,12 @@ int Battle::lay(const Headquarters& h, int index, const Option& plan, int game) 
     return std::min(until, tick + 240);
 }
 
+int Battle::toil() const {
+    int shots = 0;
+    for (int8_t f : work_.fired) shots += f;
+    return 5 + inContact() / 5 + 2 * shots;
+}
+
 float Battle::judge(int index, const Option& plan, int games) const {
     const Headquarters& h = headquarters[size_t(index)];
     const Battle base = believed(h.side);
@@ -161,14 +167,23 @@ void Battle::weigh(int index) {
     for (int work = kWork / std::max(1, sitting); work > 0;) {
         if (!s.map) {
             s.option = -1;
-            for (size_t k = 0; k < h.options.size(); ++k) if (h.options[k].games < kGames && (s.option < 0 || h.options[k].games < h.options[size_t(s.option)].games)) s.option = int(k);
-            if (s.option < 0) return;
+            // Every plan once; then the two that did best again, to see that it was not luck.
+            for (size_t k = 0; k < h.options.size(); ++k) if (!h.options[k].games && s.option < 0) s.option = int(k);
+            if (s.option < 0) {
+                std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score - a.price > b.score - b.price; });
+                for (size_t k = 0; k < std::min<size_t>(2, h.options.size()); ++k) if (h.options[k].games < kGames && s.option < 0) s.option = int(k);
+            }
+            if (s.option < 0) { h.study = {}; return; }
             s.map = std::make_shared<Battle>(*s.base);
             s.until = s.map->lay(h, index, h.options[size_t(s.option)], h.options[size_t(s.option)].games);
             s.before = std::make_shared<Battle>(*s.map), work -= 300;
         }
         if (s.map.use_count() > 1) s.map = std::make_shared<Battle>(*s.map);    // a copy of this battle looks at the same map
-        while (work > 0 && s.map->tick < s.until) s.map->step(), work -= 15 + s.map->inContact();
+        // The first time through a plan every view and way is new, and costs more.
+        int played = 0;
+        for (const Option& o : h.options) played += o.games;
+        const int dear = h.options[size_t(s.option)].games ? 1 : played ? 3 : 8;
+        while (work > 0 && s.map->tick < s.until) s.map->step(), work -= s.map->toil() * dear;
         if (s.map->tick < s.until) return;
         Option& o = h.options[size_t(s.option)];
         o.score = (o.score * float(o.games) + s.map->worth(h, *s.before)) / float(o.games + 1), ++o.games;
@@ -210,37 +225,6 @@ float Battle::worth(const Headquarters& h, const Battle& before) const {
 }
 
 // ---- Drawing up plans -------------------------------------------------------------------------------------------
-// The rule of thumb: strength against strength at each place, three to one being enough, armour and infantry together
-// being worth more than either, and the goal drawing everybody on.
-float Battle::quickly(const Headquarters& h, const Option& o, const std::vector<Spot>& enemy) const {
-    float score = 0, all = 0;
-    struct Place { float x, y, tanks, men; };
-    std::vector<Place> places;
-    for (auto& [n, t] : o.tasks) {
-        if (t.mission != Mission::Attack) continue;
-        float w = 0;
-        for (int i : battalions[size_t(n)].companies) if (effective(companies[size_t(i)])) w += worthOf(companies[size_t(i)].type, share(companies[size_t(i)]), companies[size_t(i)].cohesion);
-        const bool tanks = branchOf(*this, battalions[size_t(n)]) == Branch::Tank;
-        Place* p = nullptr;
-        for (Place& q : places) if (std::hypot(q.x - float(t.x), q.y - float(t.y)) < 900) p = &q;
-        if (!p) places.push_back({float(t.x), float(t.y), 0, 0}), p = &places.back();
-        (tanks ? p->tanks : p->men) += w, all += w;
-    }
-    if (places.empty()) return 0;
-    for (const Place& p : places) {
-        float d = 0.3f;
-        for (const Spot& e : enemy) {
-            const float r = std::hypot(e.x - p.x, e.y - p.y);
-            const Cover c = ground.coverAt(int32_t(e.x), int32_t(e.y));
-            d += e.weight * (r < 900 ? 1.0f : r < 1900 ? 0.4f : 0) * (1 + float(e.dug) / 700) * (c == Open ? 1.0f : 1.4f);
-        }
-        const float both = std::min(p.tanks, p.men), a = p.tanks + p.men + 0.5f * both;
-        const float far = std::hypot(p.x - float(h.goalX), p.y - float(h.goalY));
-        score += (std::min(3.0f, a / d) - 1) * 300 * (p.tanks + p.men) / all - far * 0.03f;
-    }
-    return score;
-}
-
 void Battle::attackOptions(int index) {
     Headquarters& h = headquarters[size_t(index)];
     h.options.clear();
@@ -277,7 +261,7 @@ void Battle::attackOptions(int index) {
         for (float back = 1300; ; back += 400) {
             x.fromX = x.x - dx / l * back, x.fromY = x.y - dy / l * back;
             bool seen = false;
-            for (const Spot& e : enemy) seen = seen || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.sight(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
+            for (const Spot& e : enemy) seen = seen || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.view(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
             if (!seen || back > 3000) break;
         }
     };
@@ -311,7 +295,46 @@ void Battle::attackOptions(int index) {
     const int lead = 20;
     enum Manner { Together, TanksAlone, MenFirst, MenAlone, kManners };
     const char* manners[] = {"tanks and infantry together", "tanks ahead", "infantry first, tanks through them", "infantry alone"};
-    std::vector<Option> all;
+    // The rule of thumb: strength against strength at each place, three to one being enough, armour and infantry together
+    // being worth more than either, and the goal drawing everybody on.
+    auto against = [&](float x, float y) {
+        float d = 0.3f;
+        for (const Spot& e : enemy) {
+            const float r = std::hypot(e.x - x, e.y - y);
+            if (r < 1900) d += e.weight * (r < 900 ? 1.0f : 0.4f) * (1 + float(e.dug) / 700) * (ground.coverAt(int32_t(e.x), int32_t(e.y)) == Open ? 1.0f : 1.4f);
+        }
+        return d;
+    };
+    std::vector<float> strong(battalions.size(), 0), defence;
+    for (const Place& p : stand) for (int i : battalions[size_t(p.battalion)].companies) {
+        const Company& c = companies[size_t(i)];
+        if (effective(c)) strong[size_t(p.battalion)] += worthOf(c.type, share(c), c.cohesion);
+    }
+    for (const Axis& x : axes) defence.push_back(against(x.x, x.y));
+    const float atGoal = against(float(h.goalX), float(h.goalY));
+    auto promise = [&](size_t a, int m, int second, bool on, bool keep) {
+        float at[3][2] = {}, all = 0;                           // first place, second place, goal; tanks, men
+        for (int foot = 0; foot < 2; ++foot) {
+            const std::vector<int>& who = foot ? men : tanks;
+            for (size_t k = 0; k < who.size(); ++k) {
+                const float w = strong[size_t(who[k])];
+                const bool spare = !foot && (m == MenAlone || (keep && k + 1 == who.size()));
+                if (!spare) at[second >= 0 && k % 2][foot] += w, all += w;
+                if (on) at[2][foot] += w, all += w;
+            }
+        }
+        float score = 0;
+        for (int k = 0; k < 3; ++k) {
+            const float tanks = at[k][0], foot = at[k][1], w = tanks + foot;
+            if (w <= 0) continue;
+            const size_t x = k == 1 ? size_t(second) : a;
+            const float far = k == 2 ? 0 : std::hypot(axes[x].x - float(h.goalX), axes[x].y - float(h.goalY));
+            score += (std::min(3.0f, (w + 0.5f * std::min(tanks, foot)) / (k == 2 ? atGoal : defence[x])) - 1) * 300 * w / all - far * 0.03f;
+        }
+        return score;
+    };
+    struct Idea { size_t a; int m, second, on, T; float quick; };
+    std::vector<Idea> all;
     for (size_t a = 0; a < axes.size(); ++a) for (int m = 0; m < kManners; ++m) for (int second = -1; second < int(axes.size()); ++second) for (int on = 0; on < 2; ++on) {
         // On: when the first place is taken, straight on to the goal without waiting for new orders.
         const bool there = std::hypot(axes[a].x - float(h.goalX), axes[a].y - float(h.goalY)) < 700;
@@ -324,6 +347,15 @@ void Battle::attackOptions(int index) {
         if (T > h.end - 30) continue;
         if (second >= 0 && (size_t(second) == a || m == MenAlone || able < 4)) continue;
         if ((m != MenAlone && tanks.empty()) || (m != TanksAlone && men.empty())) continue;
+        all.push_back({a, m, second, on, T, promise(a, m, second, on, second < 0 && tanks.size() > 2)});
+    }
+    std::stable_sort(all.begin(), all.end(), [](const Idea& a, const Idea& b) { return a.quick > b.quick; });
+    // The best few in full, but not five times the same.
+    for (const auto& [a, m, second, on, T, quick] : all) {
+        if (h.options.size() >= size_t(kKept)) break;
+        int alike = 0;
+        for (const Option& p : h.options) alike += p.tasks[0].second.x == int32_t(axes[a].x) && p.tasks[0].second.y == int32_t(axes[a].y);
+        if (alike >= 2) continue;
         Option o;
         o.name = std::string(manners[m]) + " " + axes[a].name + (on ? ", then on to the goal" : "") + (second >= 0 ? std::string(", a second blow ") + axes[size_t(second)].name : "");
         const bool keep = second < 0 && tanks.size() > 2;       // the last tank battalion stays in hand
@@ -348,21 +380,15 @@ void Battle::attackOptions(int index) {
         if (on) for (size_t k = 0, n = o.tasks.size(); k < n; ++k) {
             Task t = o.tasks[k].second;
             const bool spare = t.mission != Mission::Attack, foot = std::find(men.begin(), men.end(), o.tasks[k].first) != men.end();
-            if (t.mission == Mission::Attack) t.fromX = t.x - int32_t(ux * 200), t.fromY = t.y - int32_t(uy * 200);     // from where the first blow ended
+            // From where the first blow ended, or from where the reserve stands.
+            const float back = spare ? 0.0f : 200.0f;
+            t.fromX = t.x - int32_t(ux * back), t.fromY = t.y - int32_t(uy * back);
             t.mission = Mission::Attack, t.x = h.goalX, t.y = h.goalY;
             t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200;
             if (t.start < h.end - 20) o.tasks.push_back({o.tasks[k].first, t});
         }
-        o.quick = quickly(h, o, enemy);
-        all.push_back(std::move(o));
-    }
-    std::stable_sort(all.begin(), all.end(), [](const Option& a, const Option& b) { return a.quick > b.quick; });
-    // The best few, but not five times the same idea.
-    for (Option& o : all) {
-        int alike = 0;
-        for (const Option& p : h.options) alike += p.tasks[0].second.x == o.tasks[0].second.x && p.tasks[0].second.y == o.tasks[0].second.y;
-        if (alike < 2) h.options.push_back(std::move(o));
-        if (h.options.size() >= size_t(kKept)) break;
+        o.quick = quick;
+        h.options.push_back(std::move(o));
     }
 }
 
@@ -512,7 +538,7 @@ void Battle::staff(int index) {
     if (h.step == Headquarters::Weighing) {
         weigh(index);
         h.look = tick + 1;
-        for (const Option& o : h.options) if (o.games < kGames) return;
+        if (h.study.base) return;
         std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score - a.price > b.score - b.price; });
         h.study = {};
         const Option& best = h.options[0];

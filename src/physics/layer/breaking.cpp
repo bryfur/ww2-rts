@@ -224,6 +224,7 @@ private:
     // Which models stand for a broken thing: as it was, and what it can become. -1: there is none.
     struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
     std::vector<Look> looks_;
+    std::unordered_map<std::string, std::vector<int>> kin_;     // models by name: a pack is long
     Look find(View& v, const Broken& b) {
         const render::Pack& p = v.models.pack();
         Look l;
@@ -233,10 +234,12 @@ private:
         const size_t cut = name.rfind('_');
         const std::string stem = name.substr(0, cut), number = cut == std::string::npos ? "" : name.substr(cut);
         auto any = [&](const std::string& s) {                  // of the same number if there is one, else any
-            if (const int m = p.find(s + number); m >= 0) return m;
-            int found[12], n = 0;
-            for (int i = 1; i < 12; ++i) if (const int m = p.find(s + "_" + std::to_string(i)); m >= 0) found[n++] = m;
-            return n ? found[b.id % uint32_t(n)] : -1;
+            auto [it, fresh] = kin_.try_emplace(s + number);
+            if (fresh) {
+                if (const int m = p.find(s + number); m >= 0) it->second = {m};
+                else for (int i = 1; i < 12; ++i) if (const int o = p.find(s + "_" + std::to_string(i)); o >= 0) it->second.push_back(o);
+            }
+            return it->second.empty() ? -1 : it->second[b.id % it->second.size()];
         };
         const map::KindInfo& info = map::kindInfo(map::kindOf(b.thing));
         if (info.plant) {

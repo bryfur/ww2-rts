@@ -1,0 +1,257 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# Air forces of six countries on 1 January 1936, columns as in air_units.tsv; ids as there where the squadron is the same. strength: what the unit should have by its kind (a German group 36, a Polish squadron 10, a French squadron 10, a British one 12), not a count of that day.
+# The Soviet brigades: how many there were of each kind is known (rkka37), most numbers, places and aircraft are ours. Squadrons outside the map: overseas_1936.tsv. README.md, "1936".
+ger_l36_air		Germany	command	command	High Command of the Air Force (Reich Air Ministry)	Hermann Göring	Berlin	52.510	13.380				1936-01-01		ww2dk2	high	
+ger_l36_k1	ger_l36_air	Germany	command	command	Air District Command I	Karl-Friedrich Schweickhardt	Königsberg	54.710	20.510				1936-01-01		ww2dk2	high	
+ger_l36_k2	ger_l36_air	Germany	command	command	Air District Command II	Leonhard Kaupisch	Berlin	52.500	13.360				1936-01-01		ww2dk2	high	Which units stand under which district is ours, by the map, here and in the other five
+ger_l36_k3	ger_l36_air	Germany	command	command	Air District Command III	Edmund Wachenfeld	Dresden	51.050	13.740				1936-01-01		ww2dk2	high	
+ger_l36_k4	ger_l36_air	Germany	command	command	Air District Command IV	Karl-Albrecht Mensching	Münster	51.960	7.630				1936-01-01		ww2dk2	high	
+ger_l36_k5	ger_l36_air	Germany	command	command	Air District Command V	Hugo Sperrle	München	48.140	11.580				1936-01-01		ww2dk2	high	
+ger_l36_k6	ger_l36_air	Germany	command	command	Air District Command VI (Sea)	Konrad Zander	Kiel	54.320	10.140				1936-01-01		ww2dk2	high	
+ger_l36_j132_1	ger_l36_k2	Germany	unit	fighter	Fliegergruppe Döberitz (I./JG 132 from 1 April 1936)	Kurt-Bertram von Döring	Döberitz	52.530	13.040	Ar 65, He 51	36		1936-01-01		ww2dk2,ours (number)	high	The first fighter group, bearer of the name Richthofen since 14 March 1935
+ger_l36_j132_2	ger_l36_k2	Germany	unit	fighter	Fliegergruppe Damm (II./JG 132 from 1 April 1936)	Johann Raithel	Jüterbog-Damm	52.000	13.030	He 51	36		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_j134_3	ger_l36_k2	Germany	unit	fighter	III./JG 134	Oskar Dinort	Döberitz	52.550	13.000	He 51, Ar 65	9		1936-01-01		ww2dk2,ours (number)	medium	Formed on 4 January 1936; flies to the Rhineland in March
+ger_l36_s162	ger_l36_k2	Germany	unit	dive bomber	Fliegergruppe Schwerin (I./StG 162 from 1 April 1936)	Hans-Hugo Witt	Schwerin	53.640	11.390	He 50, He 51	36		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_k152_1	ger_l36_k2	Germany	unit	bomber	I./KG 152 (Fliegergruppe Tutow)		Neubrandenburg	53.600	13.310	Do 23	36		1936-01-01		ww2dk2,ours (number)	high	Moved from Tutow on this very day
+ger_l36_k152_2	ger_l36_k2	Germany	unit	bomber	Fliegergruppe Greifswald (II./KG 152 from 1 April 1936)	Hans Jeschonnek	Greifswald	54.090	13.400	Do 23	36		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_k153_1	ger_l36_k3	Germany	unit	bomber	Fliegergruppe Merseburg (I./KG 153 from 1 April 1936)	Walter Schwabedissen	Merseburg	51.360	11.940	Ju 52, Do 11	36		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_k153_2	ger_l36_k3	Germany	unit	bomber	Fliegergruppe Finsterwalde (II./KG 153 from 1 April 1936)	Günther Ziegler	Finsterwalde	51.610	13.740	Ju 52, Do 23	36		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_k253_1	ger_l36_k3	Germany	unit	bomber	Fliegergruppe Gotha (I./KG 253 from 1 April 1936)		Gotha	50.970	10.730	Do 23, Ju 52	36		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l36_k154_1	ger_l36_k4	Germany	unit	bomber	Fliegergruppe Fassberg (I./KG 154 from 1 April 1936)	Johannes Fink	Fassberg	52.920	10.190	Ju 52, Do 23	36		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_k155_1	ger_l36_k5	Germany	unit	bomber	Fliegergruppe Giebelstadt (I./KG 155 from 1 April 1936)		Giebelstadt	49.650	9.970	Do 23, Ju 52	36		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l36_a121_1	ger_l36_k1	Germany	unit	reconnaissance	1.(F)/121 (Fliegerstaffel Neuhausen)		Neuhausen	54.790	20.630	He 45, He 70	12		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l36_a121_2	ger_l36_k1	Germany	unit	reconnaissance	2.(F)/121 (Fliegerstaffel 2 Neuhausen)		Neuhausen	54.790	20.630	He 45	12		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l_1f122	ger_l36_k2	Germany	unit	reconnaissance	1.(F)/122		Prenzlau	53.320	13.870	He 45, He 70	12		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l36_a212_1	ger_l36_k2	Germany	unit	observation	1.(H)/212		Cottbus	51.770	14.300	He 45, He 46	12		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_a212_2	ger_l36_k2	Germany	unit	observation	2.(H)/212		Cottbus	51.770	14.300	He 45, He 46	12		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_a123_1	ger_l36_k3	Germany	unit	reconnaissance	1./Reconnaissance Group 323 (1.(F)/123 from 1 April 1936)		Großenhain	51.310	13.560	He 45	12		1936-01-01		ww2dk2,ours (number, aircraft)	medium	
+ger_l36_a114_1	ger_l36_k4	Germany	unit	observation	1.(H)/114		Münster	51.940	7.590	He 45, He 46	12		1936-01-01		ww2dk2,ours (number)	high	Formed on this day
+ger_l36_a114_2	ger_l36_k4	Germany	unit	observation	2.(H)/114		Münster	51.940	7.590	He 45, He 46	12		1936-01-01		ww2dk2,ours (number)	high	Formed on this day
+ger_l_1f124	ger_l36_k4	Germany	unit	reconnaissance	1.(F)/124		Kassel	51.330	9.500	He 45, He 70	12		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l36_a115_1	ger_l36_k5	Germany	unit	observation	1.(H)/115		Göppingen	48.740	9.680	He 45, He 46	12		1936-01-01		ww2dk2,ours (number)	high	Formed on this day
+ger_l36_a115_2	ger_l36_k5	Germany	unit	observation	2.(H)/115		Göppingen	48.740	9.680	He 45, He 46	12		1936-01-01		ww2dk2,ours (number)	high	Formed on this day
+ger_l36_a125_1	ger_l36_k5	Germany	unit	reconnaissance	1./Reconnaissance Group 525 (1.(F)/125)		Würzburg	49.810	9.900	He 45	12		1936-01-01		ww2dk2,ours (number, aircraft)	high	
+ger_l36_n136_1	ger_l36_k6	Germany	unit	naval	1./JG 136 (Coastal Fighter Squadron)		Kiel-Holtenau	54.380	10.140	He 51, Ar 65	12		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_n136_2	ger_l36_k6	Germany	unit	naval	2./JG 136 (Coastal Fighter Squadron)		Kiel-Holtenau	54.380	10.140	He 51, Ar 65	12		1936-01-01		ww2dk2,ours (number)	high	
+ger_l36_n106_1	ger_l36_k6	Germany	unit	maritime reconnaissance	1.(M)/Fliegergruppe (See) 106		List	55.020	8.430	He 60	12		1936-01-01		ww2dk2,ours (place, number)	medium	
+ger_l36_n106_2	ger_l36_k6	Germany	unit	maritime reconnaissance	2.(F)/Fliegergruppe (See) 106		List	55.020	8.430	Do Wal	9		1936-01-01		ww2dk2,ours (place, number, aircraft)	medium	
+ger_l36_n106_3	ger_l36_k6	Germany	unit	maritime reconnaissance	3.(Mz)/Fliegergruppe (See) 106		List	55.020	8.430	He 59	9		1936-01-01		ww2dk2,ours (place, number)	medium	
+ger_l36_n116_2	ger_l36_k6	Germany	unit	maritime reconnaissance	2.(M)/Fliegergruppe (See) 116		Norderney	53.710	7.220	He 60	12		1936-01-01		ww2dk2,ours (place, number)	medium	
+pol_l36_air		Poland	command	command	Department of Aeronautics	Ludomił Rayski	Warszawa	52.210	20.980				1936-01-01		plwiki,memory	medium	The land regiments are peace stations; the squadrons go to the armies in war
+pol_l36_r1	pol_l36_air	Poland	command	command	1st Air Regiment	Władysław Heller	Warszawa-Okęcie	52.170	20.970				1936-01-01		plwiki	high	
+pol_l36_r2	pol_l36_air	Poland	command	command	2nd Air Regiment		Kraków-Rakowice	50.080	19.990				1936-01-01		plwiki	high	
+pol_l36_r3	pol_l36_air	Poland	command	command	3rd Air Regiment		Poznań-Ławica	52.420	16.830				1936-01-01		plwiki	high	
+pol_l36_r4	pol_l36_air	Poland	command	command	4th Air Regiment	Stanisław Kuźmiński	Toruń	53.030	18.550				1936-01-01		plwiki	high	
+pol_l36_r5	pol_l36_air	Poland	command	command	5th Air Regiment	Wacław Iwaszkiewicz	Lida	53.880	25.300				1936-01-01		plwiki	high	
+pol_l36_r6	pol_l36_air	Poland	command	command	6th Air Regiment	Tadeusz Prauss	Lwów-Skniłów	49.810	23.960				1936-01-01		plwiki	high	
+pol_l36_mdl	pol_l36_air	Poland	command	command	Naval Air Wing		Puck	54.720	18.410				1936-01-01		plwiki	high	Under the navy
+pol_l36_11	pol_l36_r1	Poland	unit	light bomber	11th Line Squadron		Warszawa-Okęcie	52.170	20.970	Breguet XIX, PZL.23 from 1936	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_12	pol_l36_r1	Poland	unit	light bomber	12th Line Squadron		Warszawa-Okęcie	52.170	20.970	Breguet XIX	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_111	pol_l36_r1	Poland	unit	fighter	111th Fighter Squadron		Warszawa-Okęcie	52.170	20.970	PZL P.11, P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_112	pol_l36_r1	Poland	unit	fighter	112th Fighter Squadron		Warszawa-Okęcie	52.170	20.970	PZL P.11, P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_113	pol_l36_r1	Poland	unit	fighter	113th Fighter Squadron		Warszawa-Okęcie	52.170	20.970	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_114	pol_l36_r1	Poland	unit	fighter	114th Fighter Squadron		Warszawa-Okęcie	52.170	20.970	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_211	pol_l36_r1	Poland	unit	bomber	211th Bomber Squadron		Warszawa-Okęcie	52.170	20.970	Fokker F.VII	6		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_212	pol_l36_r1	Poland	unit	bomber	212th Bomber Squadron		Warszawa-Okęcie	52.170	20.970	Fokker F.VII	6		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_213	pol_l36_r1	Poland	unit	bomber	213th Bomber Squadron		Warszawa-Okęcie	52.170	20.970	Fokker F.VII	6		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_13	pol_l36_r1	Poland	unit	observation	13th Accompanying Squadron		Warszawa-Okęcie	52.170	20.970	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_21	pol_l36_r2	Poland	unit	light bomber	21st Line Squadron		Kraków-Rakowice	50.080	19.990	Breguet XIX, Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_22	pol_l36_r2	Poland	unit	light bomber	22nd Line Squadron		Kraków-Rakowice	50.080	19.990	Breguet XIX, Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_24	pol_l36_r2	Poland	unit	light bomber	24th Line Squadron		Kraków-Rakowice	50.080	19.990	Breguet XIX	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_121	pol_l36_r2	Poland	unit	fighter	121st Fighter Squadron		Kraków-Rakowice	50.080	19.990	PZL P.11, P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_122	pol_l36_r2	Poland	unit	fighter	122nd Fighter Squadron		Kraków-Rakowice	50.080	19.990	PZL P.11, P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_123	pol_l36_r2	Poland	unit	fighter	123rd Fighter Squadron		Kraków-Rakowice	50.080	19.990	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_23	pol_l36_r2	Poland	unit	observation	23rd Accompanying Squadron		Kraków-Rakowice	50.080	19.990	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_31	pol_l36_r3	Poland	unit	light bomber	31st Line Squadron		Poznań-Ławica	52.420	16.830	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_32	pol_l36_r3	Poland	unit	light bomber	32nd Line Squadron		Poznań-Ławica	52.420	16.830	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_34	pol_l36_r3	Poland	unit	light bomber	34th Line Squadron		Poznań-Ławica	52.420	16.830	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_35	pol_l36_r3	Poland	unit	light bomber	35th Line Squadron		Poznań-Ławica	52.420	16.830	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_131	pol_l36_r3	Poland	unit	fighter	131st Fighter Squadron		Poznań-Ławica	52.420	16.830	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_132	pol_l36_r3	Poland	unit	fighter	132nd Fighter Squadron		Poznań-Ławica	52.420	16.830	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_133	pol_l36_r3	Poland	unit	fighter	133rd Fighter Squadron		Poznań-Ławica	52.420	16.830	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_33	pol_l36_r3	Poland	unit	observation	33rd Accompanying Squadron		Poznań-Ławica	52.420	16.830	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_41	pol_l36_r4	Poland	unit	light bomber	41st Line Squadron		Toruń	53.030	18.550	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_42	pol_l36_r4	Poland	unit	light bomber	42nd Line Squadron		Toruń	53.030	18.550	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_141	pol_l36_r4	Poland	unit	fighter	141st Fighter Squadron		Toruń	53.030	18.550	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_142	pol_l36_r4	Poland	unit	fighter	142nd Fighter Squadron		Toruń	53.030	18.550	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_143	pol_l36_r4	Poland	unit	fighter	143rd Fighter Squadron		Toruń	53.030	18.550	PZL P.7	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_43	pol_l36_r4	Poland	unit	observation	43rd Accompanying Squadron		Toruń	53.030	18.550	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_51	pol_l36_r5	Poland	unit	light bomber	51st Line Squadron		Lida	53.880	25.300	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_55	pol_l36_r5	Poland	unit	light bomber	55th Line Squadron		Lida	53.880	25.300	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_53	pol_l36_r5	Poland	unit	observation	53rd Accompanying Squadron		Wilno-Porubanek	54.640	25.290	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	medium	One of the regiment's squadrons lay at Wilno; which one on this day is our guess
+pol_l36_56	pol_l36_r5	Poland	unit	observation	56th Accompanying Squadron		Lida	53.880	25.300	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_61	pol_l36_r6	Poland	unit	light bomber	61st Line Squadron		Lwów-Skniłów	49.810	23.960	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_62	pol_l36_r6	Poland	unit	light bomber	62nd Line Squadron		Lwów-Skniłów	49.810	23.960	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_64	pol_l36_r6	Poland	unit	light bomber	64th Line Squadron		Lwów-Skniłów	49.810	23.960	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_65	pol_l36_r6	Poland	unit	light bomber	65th Line Squadron		Lwów-Skniłów	49.810	23.960	Potez XXV	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_63	pol_l36_r6	Poland	unit	observation	63rd Accompanying Squadron		Lwów-Skniłów	49.810	23.960	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_66	pol_l36_r6	Poland	unit	observation	66th Accompanying Squadron		Lwów-Skniłów	49.810	23.960	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	high	
+pol_l36_m1	pol_l36_mdl	Poland	unit	naval	I Line Squadron of the Naval Air Wing		Puck	54.720	18.410	Lublin R.VIII, R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	medium	
+pol_l36_m2	pol_l36_mdl	Poland	unit	naval	II Line Squadron of the Naval Air Wing		Puck	54.720	18.410	Lublin R.XIII	10		1936-01-01		plwiki,ours (number, aircraft)	medium	
+fra_l36_air		France	command	command	Air Army	Bertrand Pujo	Paris	48.830	2.290				1936-01-01		frwiki,memory	medium	Chief of the general staff of the Air Army since the last days of December 1935, from memory
+fra_l36_e1	fra_l36_air	France	command	command	1st Fighter Wing		Villacoublay	48.770	2.200				1936-01-01		frwiki	high	
+fra_l36_e2	fra_l36_air	France	command	command	2nd Fighter Wing		Tours	47.430	0.730				1936-01-01		frwiki	high	At Tours from 1933 until 25 December 1936
+fra_l36_e3	fra_l36_air	France	command	command	3rd Fighter Wing		Châteauroux	46.860	1.730				1936-01-01		frwiki	high	
+fra_l36_e42	fra_l36_air	France	command	command	42nd Mixed Fighter Wing		Reims	49.310	4.050				1936-01-01		frwiki	high	Became the 4th on 15 October 1936
+fra_l36_e5	fra_l36_air	France	command	command	5th Fighter Wing		Lyon-Bron	45.730	4.940				1936-01-01		frwiki	high	To Reims in 1936 and 1937
+fra_l36_e6	fra_l36_air	France	command	command	6th Fighter Wing		Chartres	48.460	1.520				1936-01-01		frwiki	high	
+fra_l36_e7	fra_l36_air	France	command	command	7th Fighter Wing	René Weiser	Dijon-Longvic	47.270	5.090				1936-01-01		frwiki	medium	
+fra_l36_e8	fra_l36_air	France	command	command	8th Fighter Wing		Marignane	43.440	5.210				1936-01-01		frwiki	high	Formed on this day out of a squadron of the navy
+fra_l36_b	fra_l36_air	France	command	command	Heavy defence wings (bombers)		Paris	48.830	2.290				1936-01-01		frwiki,ours	low	A command made by us to hold the bomber wings
+fra_l36_r	fra_l36_air	France	command	command	Reconnaissance and observation wings		Paris	48.830	2.290				1936-01-01		frwiki,ours	low	A command made by us to hold them
+fra_l36_af	fra_l36_air	France	command	command	Air forces in North Africa		Algiers	36.750	3.060				1936-01-01		frwiki,ours	low	
+fra_l36_c1_1	fra_l36_e1	France	unit	fighter	Fighter Group I/1		Villacoublay	48.770	2.200	Dewoitine D.500, NiD 622	20		1936-01-01		frwiki,ours (number)	medium	One of the four squadrons of the wing still on the NiD 622; the aircraft of the others are ours
+fra_l36_c1_2	fra_l36_e1	France	unit	fighter	Fighter Group II/1		Villacoublay	48.770	2.200	Dewoitine D.500	20		1936-01-01		frwiki,ours (number)	medium	
+fra_l36_c2_1	fra_l36_e2	France	unit	fighter	Fighter Group I/2		Tours	47.430	0.730	NiD 62, NiD 622	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c2_2	fra_l36_e2	France	unit	fighter	Fighter Group II/2		Tours	47.430	0.730	NiD 62, NiD 622	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c3_1	fra_l36_e3	France	unit	fighter	Fighter Group I/3		Châteauroux	46.860	1.730	Dewoitine D.500	20		1936-01-01		frwiki,ours (number)	high	First group with the D.500, March 1935
+fra_l36_c3_2	fra_l36_e3	France	unit	fighter	Fighter Group II/3		Châteauroux	46.860	1.730	Dewoitine D.500	20		1936-01-01		frwiki,ours (number)	medium	
+fra_l36_c42_1	fra_l36_e42	France	unit	fighter	Fighter Group I/42		Reims	49.310	4.050	Morane-Saulnier MS.225, Dewoitine D.501	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c42_2	fra_l36_e42	France	unit	night fighter	Fighter Group II/42		Reims	49.310	4.050	Morane-Saulnier MS.225, Dewoitine D.501	20		1936-01-01		frwiki,ours (number)	medium	The wing was trained for the night
+fra_l36_c5_1	fra_l36_e5	France	unit	fighter	Fighter Group I/5		Lyon-Bron	45.730	4.940	NiD 622, Dewoitine D.500	20		1936-01-01		frwiki,ours (number)	medium	Two of the four squadrons of the wing on the NiD 622
+fra_l36_c5_2	fra_l36_e5	France	unit	fighter	Fighter Group II/5		Lyon-Bron	45.730	4.940	NiD 622, Dewoitine D.500	20		1936-01-01		frwiki,ours (number)	medium	
+fra_l36_c6_1	fra_l36_e6	France	unit	fighter	Fighter Group I/6		Chartres	48.460	1.520	NiD 629	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c6_2	fra_l36_e6	France	unit	fighter	Fighter Group II/6		Chartres	48.460	1.520	NiD 629	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c7_1	fra_l36_e7	France	unit	fighter	Fighter Group I/7		Dijon-Longvic	47.270	5.090	Morane-Saulnier MS.225, NiD 622	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c7_2	fra_l36_e7	France	unit	fighter	Fighter Group II/7		Dijon-Longvic	47.270	5.090	Morane-Saulnier MS.225, NiD 622	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c8_1	fra_l36_e8	France	unit	fighter	Fighter Group I/8		Marignane	43.440	5.210	Dewoitine D.500	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_c8_2	fra_l36_e8	France	unit	fighter	Fighter Group II/8		Marignane	43.440	5.210	Morane-Saulnier MS.225	20		1936-01-01		frwiki,ours (number)	high	Squadron 3C1 of the navy until this day
+fra_l36_b11_1	fra_l36_b	France	unit	bomber	Bomber Group I/11		Metz-Frescaty	49.070	6.130	Bloch MB.200	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b11_2	fra_l36_b	France	unit	bomber	Bomber Group II/11		Metz-Frescaty	49.070	6.130	Bloch MB.200	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b12_1	fra_l36_b	France	unit	bomber	Bomber Group I/12		Reims	49.310	4.050	Bloch MB.200	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b12_2	fra_l36_b	France	unit	bomber	Bomber Group II/12		Reims	49.310	4.050	Bloch MB.200	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b12_3	fra_l36_b	France	unit	bomber	Bomber Group III/12		Reims	49.310	4.050	Lioré et Olivier LeO 206	12		1936-01-01		frwiki,ours (number)	low	Amiot 143 in the course of 1936
+fra_l36_b15_1	fra_l36_b	France	unit	heavy bomber	Bomber Group I/15		Avord	47.050	2.630	Bloch MB.200, Farman F.221	10		1936-01-01		frwiki,ours (number)	medium	The former II/22 of Chartres, 24 April 1935
+fra_l36_b15_2	fra_l36_b	France	unit	heavy bomber	Bomber Group II/15		Avord	47.050	2.630	Farman F.221	10		1936-01-01		frwiki,ours (number)	medium	
+fra_l36_b21_1	fra_l36_b	France	unit	bomber	Bomber Group I/21		Nancy	48.690	6.230	Lioré et Olivier LeO 20	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b21_2	fra_l36_b	France	unit	bomber	Bomber Group II/21		Nancy	48.690	6.230	Lioré et Olivier LeO 206	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b22_1	fra_l36_b	France	unit	bomber	Bomber Group I/22		Chartres	48.460	1.520	Lioré et Olivier LeO 206, Amiot 143	12		1936-01-01		frwiki,ours (number)	high	Changes to the Amiot 143 this month
+fra_l36_b22_3	fra_l36_b	France	unit	bomber	Bomber Group III/22		Chartres	48.460	1.520	Amiot 143	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_b101_1	fra_l36_b	France	unit	bomber	Bomber Group I/101		Toulouse-Francazal	43.550	1.370	Bloch MB.200	12		1936-01-01		frwiki,ours (number)	medium	Formed on 1 July 1935 by one page, in April 1936 by another
+fra_l36_b101_2	fra_l36_b	France	unit	bomber	Bomber Group II/101		Toulouse-Francazal	43.550	1.370	Bloch MB.200	12		1936-01-01		frwiki,ours (number)	medium	Formed on 1 July 1935 by one page, in April 1936 by another
+fra_l36_r33_1	fra_l36_r	France	unit	reconnaissance	Reconnaissance Group I/33		Nancy	48.690	6.230	Potez 540	15		1936-01-01		frwiki,ours (number)	high	
+fra_l36_r33_2	fra_l36_r	France	unit	reconnaissance	Reconnaissance Group II/33		Nancy	48.690	6.230	Potez 25	15		1936-01-01		frwiki,ours (number)	high	
+fra_l36_r54_1	fra_l36_r	France	unit	reconnaissance	Reconnaissance Group I/54		Le Bourget	48.960	2.440	Potez 540	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_r55_1	fra_l36_r	France	unit	reconnaissance	Reconnaissance Group I/55		Lyon-Bron	45.730	4.940	Potez 540	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_r52_1	fra_l36_r	France	unit	reconnaissance	52nd Reconnaissance Wing		Dijon-Longvic	47.270	5.090	Potez 25, Breguet 19, LeO 20	24		1936-01-01		frwiki,ours (number)	high	
+fra_l36_rcaz	fra_l36_r	France	unit	reconnaissance	Independent Reconnaissance Group, Cazaux		Cazaux	44.530	-1.120	Potez 540	12		1936-01-01		frwiki,ours (number)	high	
+fra_l36_o31	fra_l36_r	France	unit	observation	31st Observation Wing		Tours	47.430	0.730	Breguet 19, Breguet 27	45		1936-01-01		frwiki,ours (number)	medium	Six squadrons; a bomber wing from 1 January 1937
+fra_l36_o32	fra_l36_r	France	unit	observation	32nd Observation Wing		Dijon-Longvic	47.270	5.090	Breguet 19	40		1936-01-01		frwiki,ours (number)	medium	
+fra_l36_a25	fra_l36_af	France	unit	mixed	Bomber Group I/25		Bizerta-Sidi Ahmed	37.240	9.790	CAMS 55, Potez 25	12		1936-01-01		frwiki,ours (number)	medium	Formed on this day out of squadron 4B3 of the navy; its aircraft is our guess
+fra_l36_atu	fra_l36_af	France	unit	fighter	Fighter Group of Tunisia		Bizerta-Sidi Ahmed	37.240	9.790	NiD 622	20		1936-01-01		frwiki,ours (number)	high	
+fra_l36_a36	fra_l36_af	France	unit	mixed	Squadrons of Algeria		Algiers-Maison Blanche	36.690	3.210	Potez 25 TOE	45		1936-01-01		frwiki,ours	low	How many squadrons is not in our sources
+fra_l36_a37	fra_l36_af	France	unit	mixed	37th Wing, Morocco		Rabat	34.050	-6.750	Potez 25 TOE	60		1936-01-01		frwiki,ours	low	How many squadrons is not in our sources
+gbr_l36_air		United Kingdom	command	command	Royal Air Force, Air Ministry	Edward Ellington	London	51.510	-0.120				1936-01-01		raf39,enwiki	high	
+gbr_l36_adgb	gbr_l36_air	United Kingdom	command	command	Air Defence of Great Britain	John Steel	Uxbridge	51.540	-0.470				1936-01-01		enwiki	high	Divided into Bomber and Fighter Command on 14 July 1936
+gbr_l36_fa	gbr_l36_adgb	United Kingdom	command	command	Fighting Area	Philip Joubert de la Ferté	Uxbridge	51.540	-0.470				1936-01-01		enwiki,memory	medium	
+gbr_l36_bo	gbr_l36_adgb	United Kingdom	command	command	Bombing Areas (Western, Central) and night bombers		Abingdon	51.690	-1.320				1936-01-01		enwiki,ours	medium	
+gbr_l36_aux	gbr_l36_adgb	United Kingdom	command	command	Special Reserve and Auxiliary Air Force		London	51.510	-0.120				1936-01-01		enwiki,ours	medium	A command made by us (No. 1 Air Defence Group); week-end airmen
+gbr_l36_co	gbr_l36_air	United Kingdom	command	command	Coastal Area	Arthur Longmore	Lee-on-Solent	50.810	-1.200				1936-01-01		raf39,memory	medium	Coastal Command from 14 July 1936
+gbr_l36_me	gbr_l36_air	United Kingdom	command	command	Royal Air Force in the Mediterranean		Malta	35.880	14.520				1936-01-01		raf39,ours	medium	
+gbr_l36_ac	gbr_l36_air	United Kingdom	command	command	No. 22 (Army Co-operation) Group		Farnborough	51.280	-0.760				1936-01-01		enwiki,memory	medium	
+gbr_l_1	gbr_l36_fa	United Kingdom	unit	fighter	No. 1 Squadron		Tangmere	50.846	-0.706	Hawker Fury	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_43	gbr_l36_fa	United Kingdom	unit	fighter	No. 43 Squadron		Tangmere	50.846	-0.706	Hawker Fury	12		1936-01-01		enwiki,ours (number),memory (station)	medium	
+gbr_l_17	gbr_l36_fa	United Kingdom	unit	fighter	No. 17 Squadron		Kenley	51.304	-0.094	Hawker Hart, Bristol Bulldog	12		1936-01-01		enwiki,ours (number),memory (station)	medium	Gave most of its Bulldogs to the squadrons sent to the Middle East
+gbr_l_19	gbr_l36_fa	United Kingdom	unit	fighter	No. 19 Squadron		Duxford	52.090	0.131	Gloster Gauntlet	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_23	gbr_l36_fa	United Kingdom	unit	fighter	No. 23 Squadron		Biggin Hill	51.330	0.033	Hawker Demon	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_25	gbr_l36_fa	United Kingdom	unit	fighter	No. 25 Squadron		Hawkinge	51.110	1.155	Hawker Fury	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_32	gbr_l36_fa	United Kingdom	unit	fighter	No. 32 Squadron		Biggin Hill	51.330	0.033	Bristol Bulldog	12		1936-01-01		enwiki,ours (number),memory (station)	medium	
+gbr_l_54	gbr_l36_fa	United Kingdom	unit	fighter	No. 54 Squadron		Hornchurch	51.539	0.204	Bristol Bulldog	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_56	gbr_l36_fa	United Kingdom	unit	fighter	No. 56 Squadron		North Weald	51.722	0.154	Bristol Bulldog	12		1936-01-01		enwiki,ours (number),memory (station)	medium	
+gbr_l_65	gbr_l36_fa	United Kingdom	unit	fighter	No. 65 Squadron		Hornchurch	51.539	0.204	Hawker Demon	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_111	gbr_l36_fa	United Kingdom	unit	fighter	No. 111 Squadron		Northolt	51.553	-0.418	Bristol Bulldog	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_15	gbr_l36_bo	United Kingdom	unit	light bomber	No. 15 Squadron		Abingdon	51.690	-1.316	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_40	gbr_l36_bo	United Kingdom	unit	light bomber	No. 40 Squadron		Abingdon	51.690	-1.316	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	A flight of it becomes No. 104 Squadron on 7 January
+gbr_l_18	gbr_l36_bo	United Kingdom	unit	light bomber	No. 18 Squadron		Upper Heyford	51.937	-1.253	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	To Bircham Newton later this month
+gbr_l_57	gbr_l36_bo	United Kingdom	unit	light bomber	No. 57 Squadron		Upper Heyford	51.937	-1.253	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l36_34	gbr_l36_bo	United Kingdom	unit	light bomber	No. 34 Squadron		Bircham Newton	52.875	0.655	Hawker Hind	12		1936-01-01		enwiki,ours (number)	medium	Reformed on 3 December 1935
+gbr_l_101	gbr_l36_bo	United Kingdom	unit	bomber	No. 101 Squadron		Bicester	51.917	-1.137	Boulton Paul Sidestrand, Overstrand	12		1936-01-01		enwiki,ours (number),memory (station)	medium	The only squadron of twin-engined day bombers
+gbr_l_7	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 7 Squadron		Worthy Down	51.108	-1.320	Handley Page Heyford	10		1936-01-01		enwiki,ours (number)	high	
+gbr_l_9	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 9 Squadron		Boscombe Down	51.152	-1.747	Vickers Virginia	10		1936-01-01		enwiki,ours (number),memory (station)	low	
+gbr_l_10	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 10 Squadron		Boscombe Down	51.152	-1.747	Handley Page Heyford	10		1936-01-01		enwiki,ours (number)	high	
+gbr_l_58	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 58 Squadron		Worthy Down	51.108	-1.320	Vickers Virginia	10		1936-01-01		enwiki,ours (number),memory (station)	medium	To Upper Heyford on 13 January
+gbr_l_38	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 38 Squadron		Mildenhall	52.362	0.486	Handley Page Heyford	10		1936-01-01		enwiki,ours (number)	high	
+gbr_l_97	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 97 Squadron		Boscombe Down	51.152	-1.747	Handley Page Heyford	10		1936-01-01		enwiki,ours (number),memory (station)	low	Reformed on 16 September 1935 out of No. 10
+gbr_l_99	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 99 Squadron		Mildenhall	52.362	0.486	Handley Page Heyford	10		1936-01-01		enwiki,ours (number)	high	
+gbr_l_102	gbr_l36_bo	United Kingdom	unit	heavy bomber	No. 102 Squadron		Worthy Down	51.108	-1.320	Handley Page Heyford	10		1936-01-01		enwiki,ours (number)	high	
+gbr_l_500	gbr_l36_aux	United Kingdom	unit	heavy bomber	No. 500 Squadron		Manston	51.342	1.346	Vickers Virginia	10		1936-01-01		enwiki,ours (number)	high	
+gbr_l_501	gbr_l36_aux	United Kingdom	unit	light bomber	No. 501 Squadron		Filton	51.519	-2.590	Westland Wallace	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_502	gbr_l36_aux	United Kingdom	unit	light bomber	No. 502 Squadron		Aldergrove	54.657	-6.216	Westland Wallace	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l36_503	gbr_l36_aux	United Kingdom	unit	light bomber	No. 503 Squadron		Waddington	53.166	-0.524	Westland Wallace	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_504	gbr_l36_aux	United Kingdom	unit	light bomber	No. 504 Squadron		Hucknall	53.013	-1.217	Westland Wallace	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_600	gbr_l36_aux	United Kingdom	unit	fighter	No. 600 Squadron		Hendon	51.599	-0.241	Hawker Hart, Demon	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_601	gbr_l36_aux	United Kingdom	unit	fighter	No. 601 Squadron		Hendon	51.599	-0.241	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_604	gbr_l36_aux	United Kingdom	unit	fighter	No. 604 Squadron		Hendon	51.599	-0.241	Hawker Demon	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_602	gbr_l36_aux	United Kingdom	unit	light bomber	No. 602 Squadron		Abbotsinch	55.872	-4.433	Hawker Hart	12		1936-01-01		enwiki,ours (number)	medium	
+gbr_l_603	gbr_l36_aux	United Kingdom	unit	light bomber	No. 603 Squadron		Turnhouse	55.950	-3.363	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_605	gbr_l36_aux	United Kingdom	unit	light bomber	No. 605 Squadron		Castle Bromwich	52.517	-1.787	Hawker Hart	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_607	gbr_l36_aux	United Kingdom	unit	light bomber	No. 607 Squadron		Usworth	54.918	-1.473	Westland Wapiti	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_608	gbr_l36_aux	United Kingdom	unit	light bomber	No. 608 Squadron		Thornaby	54.535	-1.301	Westland Wapiti	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_2	gbr_l36_ac	United Kingdom	unit	observation	No. 2 Squadron		Manston	51.342	1.346	Hawker Audax	12		1936-01-01		enwiki,ours (number),memory (station)	medium	
+gbr_l_4	gbr_l36_ac	United Kingdom	unit	observation	No. 4 Squadron		Farnborough	51.280	-0.760	Hawker Audax	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_13	gbr_l36_ac	United Kingdom	unit	observation	No. 13 Squadron		Old Sarum	51.099	-1.784	Hawker Audax	12		1936-01-01		enwiki,ours (number),memory (station)	medium	
+gbr_l_16	gbr_l36_ac	United Kingdom	unit	observation	No. 16 Squadron		Old Sarum	51.099	-1.784	Hawker Audax	12		1936-01-01		enwiki,ours (number),memory (station)	medium	
+gbr_l_26	gbr_l36_ac	United Kingdom	unit	observation	No. 26 Squadron		Catterick	54.366	-1.619	Hawker Audax	12		1936-01-01		enwiki,ours (number)	high	
+gbr_l_48	gbr_l36_co	United Kingdom	unit	maritime reconnaissance	No. 48 Squadron		Manston	51.342	1.346	Saro Cloud	12		1936-01-01		enwiki,ours (number),memory (station)	low	Reformed at Bicester on 25 November 1935; Avro Anson from March 1936
+gbr_l_201	gbr_l36_co	United Kingdom	unit	flying boat	No. 201 Squadron		Calshot	50.819	-1.308	Supermarine Southampton	4		1936-01-01		enwiki,ours (number)	high	
+gbr_l_209	gbr_l36_co	United Kingdom	unit	flying boat	No. 209 Squadron		Felixstowe	51.949	1.321	Blackburn Perth	4		1936-01-01		enwiki,ours (number)	high	
+gbr_l_202	gbr_l36_me	United Kingdom	unit	flying boat	No. 202 Squadron		Kalafrana	35.820	14.545	Supermarine Scapa	5		1936-01-01		enwiki,ours (number)	high	
+gbr_l_22	gbr_l36_me	United Kingdom	unit	torpedo bomber	No. 22 Squadron		Hal Far	35.814	14.510	Vickers Vildebeest	12		1936-01-01		enwiki,ours (number)	high	Sent from Donibristle in October 1935 against Italy, back in August 1936
+gbr_l_210	gbr_l36_me	United Kingdom	unit	flying boat	No. 210 Squadron		Gibraltar	36.150	-5.350	Short Rangoon	4		1936-01-01		enwiki,ours (number)	high	From Pembroke Dock, October 1935 to August 1936
+cze_l36_air		Czechoslovakia	command	command	Air Force, III Department of the Ministry of National Defence	Jaroslav Fajfr	Praha	50.100	14.400				1936-01-01		cswiki,memory	medium	
+cze_l36_r1	cze_l36_air	Czechoslovakia	command	command	1st Air Regiment T. G. Masaryk		Hradec Králové	50.250	15.840				1936-01-01		memory	low	
+cze_l36_r2	cze_l36_air	Czechoslovakia	command	command	2nd Air Regiment Dr. Edvard Beneš		Olomouc	49.590	17.210				1936-01-01		memory	medium	
+cze_l36_r3	cze_l36_air	Czechoslovakia	command	command	3rd Air Regiment General Štefánik		Piešťany	48.630	17.830				1936-01-01		memory	medium	
+cze_l36_r4	cze_l36_air	Czechoslovakia	command	command	4th Air Regiment		Praha-Kbely	50.120	14.540				1936-01-01		memory	medium	
+cze_l36_r5	cze_l36_air	Czechoslovakia	command	command	5th Air Regiment		Brno	49.190	16.620				1936-01-01		memory	low	
+cze_l36_r6	cze_l36_air	Czechoslovakia	command	command	6th Air Regiment		Praha-Kbely	50.120	14.540				1936-01-01		memory	medium	
+cze_l36_o1	cze_l36_r1	Czechoslovakia	unit	observation	Observation squadrons of the 1st Air Regiment		Hradec Králové	50.250	15.840	Aero Ap-32, Letov Š-328	60		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	Six squadrons of ten; the numbers 1 to 16 are spread over the regiments by the mobilisation of 1938
+cze_l36_o2	cze_l36_r2	Czechoslovakia	unit	observation	Observation squadrons of the 2nd Air Regiment		Olomouc	49.590	17.210	Aero Ap-32, Letov Š-328	50		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	
+cze_l36_o3	cze_l36_r3	Czechoslovakia	unit	observation	Observation squadrons of the 3rd Air Regiment		Piešťany	48.630	17.830	Aero Ap-32, Letov Š-328	50		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	
+cze_l36_f2	cze_l36_r2	Czechoslovakia	unit	fighter	Fighter wing of the 2nd Air Regiment		Olomouc	49.590	17.210	Avia B-534	36		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	33rd, 35th and 36th Squadrons by the numbers of 1938
+cze_l36_f3	cze_l36_r3	Czechoslovakia	unit	fighter	Fighter wing of the 3rd Air Regiment		Piešťany	48.630	17.830	Avia B-534	36		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	
+cze_l36_f4_1	cze_l36_r4	Czechoslovakia	unit	fighter	Fighter Wing I/4		Praha-Kbely	50.120	14.540	Avia B-534	36		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	medium	40th, 41st, 42nd Squadrons
+cze_l36_f4_2	cze_l36_r4	Czechoslovakia	unit	fighter	Fighter Wing II/4		Praha-Kbely	50.120	14.540	Avia B-534, Avia BH-33	36		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	medium	43rd, 44th Squadrons
+cze_l36_b5	cze_l36_r5	Czechoslovakia	unit	bomber	Bomber squadrons of the 5th Air Regiment		Brno	49.190	16.620	Aero A-100, Fokker F.IX	50		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	The Bloch MB.200 built under licence come in 1937
+cze_l36_b6	cze_l36_r6	Czechoslovakia	unit	bomber	Bomber squadrons of the 6th Air Regiment		Praha-Kbely	50.120	14.540	Aero A-101, Avia Fokker F.VII, F.IX	60		1936-01-01		cswiki (numbers and wings of 1938),memory,ours	low	
+sov_l36_air		Soviet Union	command	command	Air Forces of the Red Army	Yakov Alksnis	Moscow	55.750	37.620				1936-01-01		ruwiki	high	63 air brigades on 1 January 1937: 20 heavy, 7 light and 9 fast bomber, 9 assault, 10 fighter, 3 airborne, 5 mixed (rkka37). About a third of them in the Far East and Transbaikalia, off this map
+sov_l36_aon	sov_l36_air	Soviet Union	command	command	Special Purpose Army 1	Vasily Khripin	Monino	55.830	38.180				1936-01-01		ruwiki	high	Formed on 8 January 1936 of the heavy bomber brigades in the European part
+sov_l36_lvo	sov_l36_air	Soviet Union	command	command	Air Force of the Leningrad Military District		Leningrad	59.930	30.330				1936-01-01		ruwiki,rkka37	medium	
+sov_l36_bvo	sov_l36_air	Soviet Union	command	command	Air Force of the Belorussian Military District		Smolensk	54.780	32.050				1936-01-01		ruwiki,rkka37	medium	
+sov_l36_kvo	sov_l36_air	Soviet Union	command	command	Air Force of the Kiev Military District		Kiev	50.450	30.520				1936-01-01		ruwiki,rkka37	medium	
+sov_l36_hvo	sov_l36_air	Soviet Union	command	command	Air Force of the Kharkov Military District		Kharkov	49.990	36.230				1936-01-01		ruwiki,rkka37	medium	
+sov_l36_mvo	sov_l36_air	Soviet Union	command	command	Air Force of the Moscow Military District		Moscow	55.750	37.620				1936-01-01		ruwiki,rkka37	medium	
+sov_l36_zkvo	sov_l36_air	Soviet Union	command	command	Air Force of the Transcaucasus Military District		Tiflis	41.700	44.800				1936-01-01		ruwiki,rkka37	medium	
+sov_l36_nav	sov_l36_air	Soviet Union	command	command	Naval air forces		Moscow	55.750	37.620				1936-01-01		ruwiki,ours	medium	A command made by us to hold the brigades of the Baltic and the Black Sea
+sov_l36_23	sov_l36_aon	Soviet Union	unit	heavy bomber	23rd Heavy Bomber Brigade		Monino	55.830	38.180	TB-3	48		1936-01-01		ruwiki,ours (number)	medium	With the 89th Squadron
+sov_l36_aon2	sov_l36_aon	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Shchyolkovo		Shchyolkovo	55.910	38.050	TB-3	36		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_aon3	sov_l36_aon	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Voronezh		Voronezh	51.650	39.250	TB-3, TB-1	36		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_aon4	sov_l36_aon	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Ivanovo		Ivanovo	56.940	40.940	TB-3	36		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_57	sov_l36_mvo	Soviet Union	unit	fighter	57th Fighter Brigade	Pyotr Pumpur	Lyubertsy	55.690	37.950	I-15, I-16	93		1936-01-01		ruwiki,ours (number)	high	
+sov_l36_mvo2	sov_l36_mvo	Soviet Union	unit	light bomber	Light bomber brigade of the Moscow district		Tula	54.240	37.600	R-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_3osn	sov_l36_lvo	Soviet Union	unit	transport	3rd Special Purpose (Airborne) Brigade S. M. Kirov		Detskoye Selo	59.690	30.340	TB-3, R-5	36		1936-01-01		ruwiki,ours (number, aircraft)	high	Bombers that carry its own parachutists
+sov_l36_100	sov_l36_lvo	Soviet Union	unit	ground attack	100th Assault Brigade		Detskoye Selo	59.690	30.340	SSS, R-5	78		1936-01-01		ruwiki	high	78 aircraft arrived in 1935
+sov_l36_lvo_f	sov_l36_lvo	Soviet Union	unit	fighter	Fighter brigade at Leningrad		Pushkin	59.720	30.400	I-5, I-15, I-16	93		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_lvo_h	sov_l36_lvo	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Krechevitsy		Krechevitsy	58.620	31.390	TB-3	36		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_lvo_b	sov_l36_lvo	Soviet Union	unit	light bomber	Light bomber brigade at Pskov		Pskov	57.790	28.390	R-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_h1	sov_l36_bvo	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Bobruisk		Bobruisk	53.100	29.200	TB-3	48		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_h2	sov_l36_bvo	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Smolensk		Smolensk	54.820	32.020	TB-3, TB-1	48		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_f1	sov_l36_bvo	Soviet Union	unit	fighter	Fighter brigade at Smolensk		Smolensk	54.820	32.020	I-5, I-16	93		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_f2	sov_l36_bvo	Soviet Union	unit	fighter	Fighter brigade at Bobruisk		Bobruisk	53.100	29.200	I-5, I-16	62		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_a	sov_l36_bvo	Soviet Union	unit	ground attack	Assault brigade at Gomel		Gomel	52.430	31.020	R-5Sh, I-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_l1	sov_l36_bvo	Soviet Union	unit	light bomber	Light bomber brigade at Vitebsk		Vitebsk	55.130	30.350	R-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_bvo_l2	sov_l36_bvo	Soviet Union	unit	light bomber	Light bomber brigade at Minsk		Minsk	53.890	27.550	R-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_h1	sov_l36_kvo	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Zhitomir		Zhitomir	50.270	28.740	TB-3	48		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_h2	sov_l36_kvo	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Borispol		Borispol	50.350	30.890	TB-3	48		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_f1	sov_l36_kvo	Soviet Union	unit	fighter	Fighter brigade at Kiev		Kiev	50.480	30.520	I-5, I-15, I-16	93		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_f2	sov_l36_kvo	Soviet Union	unit	fighter	Fighter brigade at Vinnitsa		Vinnitsa	49.240	28.610	I-5, I-15	93		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_a	sov_l36_kvo	Soviet Union	unit	ground attack	Assault brigade at Kiev		Vasilkov	50.230	30.300	R-5Sh, I-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_l1	sov_l36_kvo	Soviet Union	unit	light bomber	Light bomber brigade at Belaya Tserkov		Belaya Tserkov	49.790	30.030	R-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_l2	sov_l36_kvo	Soviet Union	unit	light bomber	Light bomber brigade at Proskurov		Proskurov	49.360	26.930	R-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_kvo_o	sov_l36_kvo	Soviet Union	unit	light bomber	Light bomber brigade at Odessa		Odessa	46.430	30.680	R-5	62		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_hvo_a	sov_l36_hvo	Soviet Union	unit	ground attack	Assault brigade at Kharkov		Kharkov	49.920	36.290	R-5Sh, I-5	90		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_hvo_h	sov_l36_hvo	Soviet Union	unit	heavy bomber	Heavy bomber brigade at Zaporozhye		Zaporozhye	47.870	35.300	TB-3, TB-1	36		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_zkvo_m	sov_l36_zkvo	Soviet Union	unit	mixed	Mixed brigade at Tiflis		Tiflis	41.670	44.950	R-5, I-5	62		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_zkvo_m2	sov_l36_zkvo	Soviet Union	unit	mixed	Mixed brigade at Baku		Baku	40.420	49.980	R-5, I-5	62		1936-01-01		rkka37 (number of brigades of each kind),rkka (airfields of 1939),ours (number, place, aircraft)	low	
+sov_l36_105	sov_l36_nav	Soviet Union	unit	naval	105th Mine and Torpedo Brigade, Baltic		Oranienbaum	59.910	29.770	TB-1, R-6, MBR-2	60		1936-01-01		ruwiki,ours (place, number, aircraft)	medium	
+sov_l36_106	sov_l36_nav	Soviet Union	unit	naval	106th Heavy Naval Brigade, Black Sea		Sevastopol	44.600	33.450	TB-1, MBR-2	60		1936-01-01		ruwiki,ours (place, number, aircraft)	medium	

@@ -86,6 +86,12 @@ COLUMNS = {
     "corps_troops": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
+    "corps_troops_1936-01-01": "id parent nation type name lat lon available source confidence note",
+    "corps_troop_types_1936": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "air_units_1936-01-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
+    "corps_troops_1938-10-01": "id parent nation type name lat lon available source confidence note",
+    "corps_troop_types_1938": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "air_units_1938-10-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
     "air_moves": "id date lat lon place condition source",
     "battles": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
     "positions": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
@@ -436,34 +442,51 @@ AIR_TOTALS = [
 ]
 
 
-def in_own_land(m, r, w):
+AIR_TOTALS_1936 = [
+    ("Germany", set(), 450, 700, "no count of that day; thirteen groups and sixteen squadrons by their establishment"),
+    ("Poland", set(), 380, 460, "squadrons of ten by their establishment"),
+    ("France", set(), 650, 1000, "35 fighter squadrons of ten and the bombers; two thirds of 1,300 with the units"),
+    ("United Kingdom", set(), 450, 620, "Royal Air Force 1939-45, I: 564 at home in 1934, some squadrons since sent to Egypt"),
+    ("Czechoslovakia", set(), 350, 520, "from memory: about 500"),
+    ("Soviet Union", set(), 1800, 3000, "two thirds of 63 brigades"),
+]
+AIR_TOTALS_1938 = [
+    ("Germany", {"maritime reconnaissance"}, 2500, 3200, "3,194 aircraft in the autumn of 1938"),
+    ("Czechoslovakia", {"transport"}, 520, 600, "253 fighters, 150 observation, 78 light and 48 heavy bombers, 47 reconnaissance on 25 September 1938"),
+]
+
+
+def in_own_land(m, r, w, before_war=False):
     """Position of a row of the files below: inside its nation or on the coast."""
     lon, lat = number(r, "lon", w, -25, 60), number(r, "lat", w, 33.5, 72)
     x, y = FWD.transform(lon, lat)
     ok = {r["nation"]} | SAME_LAND.get(r["nation"], set())
+    if before_war:
+        ok |= {a for a, w0, s0, e0, n0 in LAND_1936.get(r["nation"], ()) if w0 <= lon <= e0 and s0 <= lat <= n0}
     if not m.near(x, y, 4) & ok and (r["nation"], m.at(x, y)) not in ABROAD:
         errors.append(f"{w}: {lon} {lat} lies in {m.at(x, y)}")
 
 
-def check_attached(m, units):
-    """Corps troops and air forces."""
+def check_attached(m, units, day=""):
+    """Corps troops and air forces: of 1939, or of the day before the war that is given."""
+    year, day = day and "_" + day[:4], day and "_" + day
     keys = {r["key"] for r in table("sources")}
     by = {r["id"]: r for r in units}
     types, used = {}, set()
-    for r in table("corps_troop_types", True):
+    for r in table("corps_troop_types" + year, True):
         w = f"corps troop type {r['type']}"
         if r["type"] in types:
             errors.append(f"{w}: twice")
         types[r["type"]] = r
         if r["arm"] not in ARMS or r["moves"] not in MOVES or r["confidence"] not in CONFIDENCE:
             errors.append(f"{w}: arm {r['arm']!r}, moves {r['moves']!r}, confidence {r['confidence']!r}")
-        for k, hi in (("men", 4000), ("horses", 3000), ("lorries", 600), ("guns", 60), ("tanks", 90)):
+        for k, hi in (("men", 4000), ("horses", 3000), ("lorries", 600), ("guns", 60), ("tanks", 100)):
             number(r, k, w, 0, hi)
         if (r["guns"] != "0") != bool(r["gun"]) or (r["tanks"] != "0") != bool(r["tank"]):
             errors.append(f"{w}: guns or tanks without a name, or a name without a number")
         sources_known(r, keys, w)
     seen, sums = set(), {}
-    for r in table("corps_troops", True):
+    for r in table("corps_troops" + day, True):
         w = f"corps troops {r['id']} ({r['name']})"
         p, t = by.get(r["parent"]), types.get(r["type"])
         if r["id"] in seen or r["id"] in by:
@@ -472,7 +495,7 @@ def check_attached(m, units):
         used.add(r["type"])
         if not p or p["nation"] != r["nation"] or p["level"] in ("division", "brigade"):
             errors.append(f"{w}: parent {r['parent']!r} is no corps, army or front of {r['nation']}")
-        elif (r["lat"], r["lon"]) != (p["lat"], p["lon"]):
+        elif not day and (r["lat"], r["lon"]) != (p["lat"], p["lon"]):
             notes.append(f"{w}: not at its parent's headquarters")
         if not t:
             errors.append(f"{w}: type {r['type']!r} is not in corps_troop_types.tsv")
@@ -484,13 +507,13 @@ def check_attached(m, units):
             errors.append(f"{w}: confidence {r['confidence']!r}")
         date(r, "available", w)
         sources_known(r, keys, w)
-        in_own_land(m, r, w)
+        in_own_land(m, r, w, bool(day))
     for t in sorted(set(types) - used):
         errors.append(f"corps troop type {t}: nothing uses it")
     for n, v in sums.items():
-        print("corps troops of %-13s %4d units %7.0f men %5.0f guns %4.0f tanks" % (n, *v))
+        print((day[1:] + " " if day else "") + "corps troops of %-13s %4d units %7.0f men %5.0f guns %4.0f tanks" % (n, *v))
 
-    air = table("air_units", True)
+    air = table("air_units" + day, True)
     byair = {}
     for r in air:
         w = f"air unit {r['id']} ({r['name']})"
@@ -505,7 +528,7 @@ def check_attached(m, units):
         if r["level"] not in ("command", "unit") or r["role"] not in ROLES or r["confidence"] not in CONFIDENCE:
             errors.append(f"{w}: level {r['level']!r}, role {r['role']!r}, confidence {r['confidence']!r}")
         if r["level"] == "unit" and r["role"] != "staff":
-            n = number(r, "strength", w, 3, 90)
+            n = number(r, "strength", w, 3, 100)
             if r["serviceable"] and number(r, "serviceable", w, 0, 90) > n:
                 errors.append(f"{w}: more aircraft ready than there are")
             if not r["aircraft"]:
@@ -514,8 +537,8 @@ def check_attached(m, units):
             errors.append(f"{w}: supports {r['supports']!r}")
         date(r, "as_of", w)
         sources_known(r, keys, w)
-        in_own_land(m, r, w)
-    for r in table("air_moves", True):
+        in_own_land(m, r, w, bool(day))
+    for r in () if day else table("air_moves", True):
         w = f"air_moves.tsv, {r['id']} on {r['date']}"
         if r["id"] not in byair:
             errors.append(f"{w}: no such unit")
@@ -523,10 +546,10 @@ def check_attached(m, units):
         if not m.near(*FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72))) - {"sea"}:
             errors.append(f"{w}: in the sea")
         sources_known(r, keys, w)
-    for nation, out, low, high, why in AIR_TOTALS if air else ():
+    for nation, out, low, high, why in AIR_TOTALS_1936 if year == "_1936" else AIR_TOTALS_1938 if year else AIR_TOTALS if air else ():
         l = [r for r in air if r["nation"] == nation and r["level"] == "unit" and r["role"] not in out and r["strength"]]
         n = sum(int(r["strength"]) for r in l)
-        print(f"{nation}: {n} aircraft in {len(l)} units (published: {why})")
+        print(f"{day[1:]} {nation}: {n} aircraft in {len(l)} units (published: {why})")
         if not low <= n <= high:
             errors.append(f"{nation}: {n} aircraft, expected {low} to {high}")
     return air
@@ -1364,8 +1387,10 @@ def main():
     over = check_changes(units)
     check_rebuilt(units)
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
-    check_growth(units, check_peace(m))
-    check_peace(m, "1938-10-01")
+    before = check_peace(m)
+    check_growth(units, before)
+    check_attached(m, before, "1936-01-01")
+    check_attached(m, check_peace(m, "1938-10-01"), "1938-10-01")
     check_companies_1938()
     check_ships(m)
     check_navy(m)

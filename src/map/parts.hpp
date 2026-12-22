@@ -32,6 +32,9 @@ struct Part {
     float x = 0, y = 0, z = 0;          // metres from the middle of the thing: east, north, up (bridges: up from the deck; others: above sea level)
     float turn = 0;                     // radians from east
     float sx = 1, sy = 1, sz = 1;       // stretch against the nominal size
+    float along = 0, across = 0, high = 0;              // the size it is to have, metres. For `known`, whose nominal size only the model knows
+    const Landmark* known = nullptr;    // spans and piers of a bridge with models of its own
+    std::string name() const;           // of the model, without state and number: SpanTruss, or SpanKierbedz
 };
 
 std::vector<Part> parts(const Bridge& b);

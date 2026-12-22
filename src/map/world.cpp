@@ -90,7 +90,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openRegions("data/map/regions.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -162,6 +162,20 @@ void World::openRegions(const std::string& path) {
         if (c[2] != "*") for (auto& n : list(c[2])) for (auto& k : countries) if (k.name == n) r.countries.push_back(k.id);
         r.west = std::strtod(c[3].c_str(), nullptr), r.south = std::strtod(c[4].c_str(), nullptr), r.east = std::strtod(c[5].c_str(), nullptr), r.north = std::strtod(c[6].c_str(), nullptr), r.above = std::strtof(c[7].c_str(), nullptr);
         if (c[2] == "*" || !r.countries.empty()) regions.push_back(std::move(r));
+    }
+}
+
+void World::openLandmarks(const std::string& path) {
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge") || landmarks.size() > 255) continue;
+        auto num = [&](size_t i) { return std::strtof(c[i].c_str(), nullptr); };
+        Landmark o;
+        o.bridge = c[0] == "bridge", o.name = c[1], o.model = c[2];
+        project(std::strtod(c[3].c_str(), nullptr), std::strtod(c[4].c_str(), nullptr), o.x, o.y);
+        o.turn = num(5) * 3.14159265f / 180, o.clear = num(6), o.length = num(7), o.depth = num(8), o.height = num(9), o.spans = std::atoi(c[10].c_str());
+        landmarks.push_back(std::move(o));
     }
 }
 
@@ -643,6 +657,16 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             const double x = X + (u - 0.5) * c, y = Y + (v - 0.5) * c, d = std::hypot((x - b.x) * 0.9, y - b.y) / r;
             uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
             if (d + 0.12 * noise((x - kX0) / 160, (y - kY0) / 160, 47) < 0.86 && (o[0] & 15) != Water) o[0] = Grass | Grass << 4, o[1] = 0;
+        }
+    }
+    // Round a famous building there is a square or a lawn, not the wood of today's park.
+    if (level >= 11) for (auto& b : landmarks) {
+        const double r = b.clear * 0.95;
+        if (b.bridge || b.x + r < X || b.y + r < Y || b.x - r > X + size || b.y - r > Y + size) continue;
+        const int u0 = std::max(0, int((b.x - r - X) / c)), u1 = std::min(kCoverN - 1, int((b.x + r - X) / c) + 1), v0 = std::max(0, int((b.y - r - Y) / c)), v1 = std::min(kCoverN - 1, int((b.y + r - Y) / c) + 1);
+        for (int v = v0; v <= v1; ++v) for (int u = u0; u <= u1; ++u) {
+            uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+            if (std::hypot(X + (u - 0.5) * c - b.x, Y + (v - 0.5) * c - b.y) < r && (o[0] & 15) != Water && (o[0] & 15) != Built) o[0] = Grass | Grass << 4, o[1] = 0;
         }
     }
     std::vector<float> cut;                                                                 // metres to dig, per height sample

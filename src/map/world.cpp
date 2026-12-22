@@ -267,6 +267,11 @@ void World::setOwners(const std::vector<uint8_t>& byArea) {
     ++ownerChanges_;
 }
 
+bool World::holdsLand(uint8_t country) const {
+    std::lock_guard lock(areaMutex_);
+    return !holders_ || std::find(holders_->begin() + 1, holders_->end(), country) != holders_->end();
+}
+
 uint8_t World::areaAt(double x, double y) const {
     const double u = (x - kX0) / 1000, v = (y - kY0) / 1000;
     return area_.empty() || u < 0 || v < 0 || u >= ownerSide || v >= ownerSide ? 0 : area_[size_t(v) * ownerSide + size_t(u)];

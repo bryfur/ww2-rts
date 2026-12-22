@@ -117,10 +117,11 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
 
 void Labels::peace() {
     fading_.clear(), lands_.clear();
-    for (auto& c : world_->countries) lands_.push_back({c.name, "", c.x, c.y, c.reach});
+    for (auto& c : world_->countries) if (world_->holdsLand(c.id)) lands_.push_back({c.name, "", c.x, c.y, c.reach});
 }
 
 void Labels::follow(const campaign::Campaign* war) {
+    if (const uint32_t now = world_->ownerChanges(); now != owners_) { owners_ = now, war_ = nullptr; if (!war) peace(); }
     if (!war) { if (war_) war_ = nullptr, peace(); return; }
     const int day = war->hour / 24;
     if (war == war_ && war->version == version_ && day == day_) return;

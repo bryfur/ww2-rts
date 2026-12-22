@@ -23,6 +23,7 @@ private:
     std::vector<Land> lands_, fading_;
     const campaign::Campaign* war_ = nullptr;
     int version_ = -1, day_ = -1;
+    uint32_t owners_ = 0;               // World::ownerChanges() the names stand at
     std::vector<uint32_t> live_;
     std::vector<Rect> taken_;
 };

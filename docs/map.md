@@ -17,6 +17,7 @@ terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail
 | `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
+| `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
 | `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
 | `europe.sky` | The weather of every day from 1939 to 1945, by squares of 256 km | `weather.py` | Public domain |
 | `font.bin` | The letters the names need | `font.py` | |
@@ -26,7 +27,8 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 
 `data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
 
-`data/map/regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too.
+`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, and bridges with parts of their own),
+`regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too; `plants.tsv` says which models stand for trees and for buildings that are alike everywhere.
 
 Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
@@ -49,6 +51,8 @@ Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.
 | `setBridge(id, state)`, `bridgeStates()`, `setBridgeStates(all)` | Blow one, lay charges, build a bridge of boats; save and restore |
 | `works`, `setWork(index, output, damage)` | Great works and coalfields, their smoke and their ruins |
 | `bases` | Airfields and ports of 1939; an airfield is a meadow with its sheds on the map too |
+| `areaAt(x, y)`, `areas`, `ownersOn(day)`, `setOwners(byArea)`, `holdsLand(country)` | Whose land it is, before the war too |
+| `landmarks` | Jasna Góra, the Royal Castle, Modlin, ... |
 | `region(x, y)`, `regions` | How people build there: 31 regions, each with the names of its models |
 
 A long line comes in pieces, cut at 8 km squares; pieces of one line share an `id`, and `start` says how far along it a piece begins.
@@ -61,6 +65,12 @@ midnight before 1 September 1939 by German time. `start(seed)`: two weeks as the
 as long as the same `europe.net` is used. `Prepared` has charges on it, `Damaged` lets men and carts over, `Blown` nobody, `Military` is a blown bridge with a
 bridge of boats beside it (16 t). `carries()` gives tonnes for the state. Type and load are rules by length, class and region, not records.
 Over the Vistula below Kraków and the Rhine below Basel only road bridges of 1939 stand (`data/map/bridges_1939.tsv`); elsewhere later ones may.
+A bridge named in `landmarks.tsv` has its real length, spans and parts of its own.
+
+**Owners.** Land is cut into 59 areas that always had one owner each; eleven of them changed hands between 1936 and 1939 (Austria, the Sudetenland,
+Teschen, southern Slovakia, Ruthenia, Bohemia and Moravia, Memel ...). `ownersOn(day)` gives history's owners for a start, the day counted from
+1 September 1939; afterwards only `setOwners` changes them, called by whoever runs the peace or the war. Borders, names of countries and tints follow.
+`out/ww2 --owners -1339 --shot ...` shows January 1936. Names of towns stay those of 1939.
 
 **Models.** Each `Thing` in a tile carries its kind, region, variant and state, enough to pick a model: `<Kind>_<stem>_<n>`, the stems from
 `regions.tsv`, best first. Bridges, works and airfields come as lists of parts (`src/map/parts.hpp`), each with a model name, a nominal size
@@ -86,6 +96,9 @@ The lines between two such names are not known to the map: each name simply stan
   two must stay alike.
 - Heights in the source include treetops and roofs. `build.py` estimates how high those stand, locally, and removes them.
 
+- What stands by a farm, a brook, a wood's edge or a railway is placed by rules in `things.cpp` too: stables, yards, wells, ricks, fences, a school or inn
+  here and there, a town hall for each town, a station where the railway passes a place, crosses by the roads, willows, thickets, reeds. All invented.
+
 ## How today becomes 1939
 
 **Roads** (`net.cpp`; numbers for all of Europe). Out go: motorways and slip roads; main roads dated later than 1939;
@@ -106,6 +119,9 @@ stops and today's rails or an old bed lead on to another dated line within 3 km,
 only raised stay. The shape of each drowned valley is an estimate: a floor falling from the head of the lake to the river below
 the dam. 1,033 have no year in the database and are taken as later (of those with a year in this part of the world, 93 %
 are), except in Britain, Ireland and Germany, where they stay.
+
+The rivers in them are as wide as the river of the same name is within the nearest 40 km that can be seen; their course is the middle line
+OpenStreetMap draws through the lake, not the old bed.
 
 **Open-cast mines** (`data/map/mines.tsv`): the great lignite pits and heaps are filled in or levelled.
 
@@ -139,10 +155,12 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
     python3 tools/map/check_names.py --vec O/europe.vec --src S
     python3 tools/map/font.py O/europe.vec O/font.bin
     python3 tools/map/land.py --src S --vec O/europe.vec --out O/europe.land
+    python3 tools/map/areas.py --src S --vec O/europe.vec --out O/europe.areas       # 4 minutes
+    python3 tools/map/drained.py N/res N/drained.bin              # where net may not look for a river's width
     tools/map/tools.sh N                                          # compiles osm, net and netview
     python3 tools/map/motorways.py S N/motorways.txt
     N/osm N/eu 5 S/osm-europe/*.osm.pbf                           # 5 minutes; then the .pbf files can go
-    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 5 N/towns39.tsv data/map/bridges_1939.tsv       # 15 minutes, 20 GB of memory
+    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 4 N/towns39.tsv data/map/bridges_1939.tsv N/drained.bin    # 45 minutes on a busy machine, 17 GB of memory for a moment, 13 GB of files
     python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
 

@@ -169,6 +169,7 @@ private:
     Rect army_{};
 
     // crisis.cpp: governments: what the Chancellery asks, and a crisis while it lasts
+    static bool decides();                                     // whether war and peace are the player's to decide: Campaign::playerDecides
     void governments(app::Game&);
     std::vector<std::string> reported(const campaign::Campaign&, int question) const;
     void crisisSheet(Paint&, app::Game&, const app::Paper&);

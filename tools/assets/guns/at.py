@@ -1,7 +1,7 @@
 """Anti-tank guns of 1939.
-3.7 cm Pak 36: barrel 1.66 m (45 calibres), length 3.40, width 1.65, height 1.17, 327 kg in action, -5 to +25 degrees, traverse 60 (wikipedia, 3.7 cm Pak 36). Seen: Fermont, Arkhangelskoye, Seville.
+3.7 cm Pak 36: barrel 1.66 m (45 calibres), width 1.65, height 1.17, 327 kg in action, -5 to +25 degrees, traverse 60 (wikipedia, 3.7 cm Pak 36); length 3.40 (remembered). Seen: Fermont, Arkhangelskoye, Seville.
 37 mm Bofors wz. 36: barrel 1.665 m (45 calibres), 370 kg, -10 to +25, traverse 50 (wikipedia, Bofors 37 mm anti-tank gun). Seen: the pictures of that category on Commons.
-5 cm Pak 38 (from late 1940): barrel 3.187 m with its brake (60 calibres), length 4.75, width 1.85, height 1.05, 930 kg (some say 1000), -8 to +27, traverse 65 (wikipedia).
+5 cm Pak 38 (from late 1940): barrel 3.187 m with its brake (60 calibres), length 4.75, width 1.85, height 1.05, 1000 kg, -8 to +27, traverse 65 (wikipedia; the 3.187 m remembered, the page gives 2.975 for the bore).
 Guessed from photographs: wheels 0.74 m (Pak 36), 0.74 m (Bofors), 0.80 m (Pak 38), bore heights, thicknesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *

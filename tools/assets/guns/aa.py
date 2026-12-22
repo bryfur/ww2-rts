@@ -1,7 +1,7 @@
 """Anti-aircraft guns of 1939. In position they stand on jacks or feet and their road wheels wait behind them; on the road (stow) the trailer comes under the mount.
-  2 cm Flak 30: barrel 1.30 m (65 calibres), whole gun 2.30, 450 kg, -12 to +90 (wikipedia, 2 cm Flak 30).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
-  8.8 cm Flak 18: 4.938 m (56 calibres), 5150 kg in action, 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18).
-  40 mm Bofors wz. 36, L/60: barrel 2.25 m, 6.25 long and 1.91 wide on the road, 1981 kg, -5 to +90 (wikipedia, Bofors 40 mm L/60).
+  2 cm Flak 30: barrel 1.30 m (65 calibres), 450 kg, -12 to +90, 1.81 wide, 1.60 high (wikipedia, 2 cm Flak 30; the model is 1.41 high to the top of its sight); whole gun 2.30 (remembered).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
+  8.8 cm Flak 18: 4.938 m (56 calibres), 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18/36/37/41, whose table is of the Flak 36).
+  40 mm Bofors wz. 36, L/60: barrel 2.25 m, -5 to +90 (wikipedia, Bofors 40 mm L/60); 6.25 long and 1.91 wide on the road, 1981 kg (remembered).
   75 mm wz. 36/37 (Starachowice): 50 calibres, 3600 to 3700 kg, -5 to +85 (Polish wikipedia).   76 mm M1931 (3-K): 4.1 m (55 calibres), 3650 kg, -3 to +82 (wikipedia).
 Seen on Commons: Flak 38 in Vienna, Gatow, Fermont (the 30 has the same mount), Flak 18 at Montecarmelo, La Coruna and with the Finns. the Bofors at Malta and with the British army. Heights of trunnions, trailers and platforms are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

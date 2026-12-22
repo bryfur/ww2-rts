@@ -186,6 +186,8 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
 | Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
 | Places and their names in other languages | GeoNames | CC BY 4.0 |
 | Seas, coarse rivers, cities | Natural Earth | Public domain |
+| Depths of the sea | GEBCO_2020 grid, through NOAA CoastWatch's ERDDAP server | Public domain; asks to be named |
+| Warsaw's streets that are gone (`tools/map/plans/warsaw.txt`) | Pharus-Plan Warschau, about 1914, Bibliothèque nationale de France btv1b53032725j | Public domain; `streets_1939.tsv` made from it is ODbL, because it was fitted to OpenStreetMap |
 
 The notices and credits must appear in the game before anyone else gets a copy. Not done yet.
 

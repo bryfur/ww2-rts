@@ -33,7 +33,7 @@ Land Survey::around(double x, double y, double radius) {
             const float q = w * (s ? second : 1 - second);
             all += q;
             if (kind == Water) (t->tile->sea || h <= kSea + 5 ? l.sea : l.water) += q;
-            else (kind == Tree ? l.wood : kind == Built ? l.village : l.field) += q;
+            else (kind == Tree ? l.wood : plain(kind) == Built ? l.village : l.field) += q;
         }
     }
     if (all > 0) for (float* f : {&l.wood, &l.field, &l.village, &l.water, &l.sea}) *f /= all;

@@ -22,7 +22,7 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
     const float side = float(kSide);
     out->cover.resize(size_t(map::kCells) * map::kCells);
     for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
-        out->cover[size_t(y) * map::kCells + size_t(x)] = t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15;
+        out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));
     std::vector<std::vector<std::pair<float, float>>> trees(size_t(kGrid) * kGrid);
     std::vector<std::vector<House>> houses(size_t(kBlocks) * kBlocks);
     for (const map::Thing& h : t->things) {

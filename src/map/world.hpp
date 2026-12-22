@@ -5,6 +5,7 @@
 #include "net.hpp"
 #include "source.hpp"
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <list>
 #include <map>
@@ -31,6 +32,7 @@ enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, 
                            Willow, Alder, Lime, Hedge, Thicket, Fern, Reed,
                            Stook, Haycock, Hayrack,       // stand for some weeks after the harvest: see Thing::region and Thing::style
                            Fixture,        // of a harbour: the model World::fixtureModels[region], always the size it was made
+                           Lot, Lotshort, Corner, Villa,       // of closed blocks: the street is towards -y, of a corner towards -x too
                            kThingKinds };
 constexpr size_t kThingMost = 26000;    // per tile
 
@@ -65,7 +67,8 @@ inline constexpr KindInfo kKindInfos[kThingKinds] = {
         {"Firestation", {10, 7}, false, 0, Barn}, {"Townhall", {22, 16}, false, 0, Tenement}, {"Manor", {28, 13}, false, 0, TownHouse}, {"Cross", {1, 1}, false, 0, kNoShape},
         {"Station", {24, 10}, false, 0, TownHouse}, {"Goodsshed", {20, 9}, false, 0, Barn}, {"Watertower", {8, 8}, false, 0, kNoShape}, {"Signalbox", {6, 4}, false, 0, kNoShape}, {"Monument", {}, false, 0, kNoShape},
         {"Willow", {}, true, 0, Broadleaf}, {"Alder", {}, true, 0, Broadleaf}, {"Lime", {}, true, 13, Broadleaf}, {"Hedge", {}, true, 0, Bush}, {"Thicket", {}, true, 0, Bush}, {"Fern", {}, true, 0, kNoShape}, {"Reed", {}, true, 0, kNoShape},
-        {"Stook", {}, false, 0, kNoShape}, {"Haycock", {}, false, 0, kNoShape}, {"Hayrack", {}, false, 0, kNoShape}, {"Fixture", {}, false, 0, kNoShape}};
+        {"Stook", {}, false, 0, kNoShape}, {"Haycock", {}, false, 0, kNoShape}, {"Hayrack", {}, false, 0, kNoShape}, {"Fixture", {}, false, 0, kNoShape},
+        {"Lot", {15.8f, 40}, false, 0, Tenement}, {"Lotshort", {15.8f, 26}, false, 0, Tenement}, {"Corner", {15.8f, 15.8f}, false, 0, Tenement}, {"Villa", {14, 12}, false, 0, TownHouse}};
 constexpr const KindInfo& kindInfo(ThingKind k) { return kKindInfos[k]; }
 constexpr Footprint footprint(ThingKind k) { return kindInfo(k).foot; }
 
@@ -175,6 +178,7 @@ public:
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
     uint64_t sum() const { return sum_; }                       // of the tables of all files that shape the land: another map, another number
+    std::string streetsFrom = "data/map/streets_1939.tsv";      // set it before open(), for tools that want the net as it is
     std::string folder;                                         // where its files lie, with the slash
 
     // What the battle and the campaign may ask about the ground. Any thread. All in map metres; whole lines come cut at
@@ -245,6 +249,7 @@ private:
     std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y) const;
     void stored(const Entry* e, int level, uint32_t x, uint32_t y, Tile& out);
     void generated(int level, uint32_t x, uint32_t y, Tile& out);
+    uint16_t bankOf(const Line& l, size_t i) const;
     void drawLines(int level, uint32_t x, uint32_t y, Tile& out) const;
     void shapeLand(int level, uint32_t x, uint32_t y, Tile& out) const;
     // Calls f(line, width of its square's overlap) for every line of europe.net that may come within `reach` of the box.
@@ -261,11 +266,27 @@ private:
     void openRegions(const std::string& path);
     void openAreas(const std::string& path, const std::string& table);
     void openEarlier(const std::string& path);
+    // How a quarter of a city was built (data/map/cores.tsv): an ellipse; the last that holds a place counts.
+    struct Core { enum Kind : uint8_t { Old, Inner, Rows, Works, Villas, Square } kind = Inner; double x = 0, y = 0; float length = 0, width = 0, turn = 0, grid = NAN; int region = -1; };     // half its length and width; grid: of the streets, where the map has none; region: whose houses, -1 those of the place
+    struct Front { float x, y, turn, wide, room; Core::Kind kind; bool corner; uint32_t dice; };       // middle of a house front, the house to its left (of a corner house: its own middle); metres of street, and to the street behind
+    std::vector<Core> cores_;
+    void openCores(const std::string& path);
+    std::vector<const Core*> coresIn(double x0, double y0, double x1, double y1) const;
+    static const Core* coreAt(const std::vector<const Core*>& near, double x, double y);
+    void pave(int level, double x0, double y0, Tile& t, Cover as) const;
+    std::vector<Front> fronts(double x0, double y0, double size, const std::vector<const Core*>& near) const;
     void openHarbours(const std::string& path);
+    void openStreets(const std::string& path);
+    void mend(int level, double x0, double y0, Chunk& c) const;             // puts mends_ into a square of europe.net
+    // Clear: `line` is a polygon. Gone: its width is to either side. Span: a road and its bridge. Rails: a railway bridge that stands already; its rails are brought up to `deck`
+    struct Mend { enum What : uint8_t { Clear, Gone, New, Span, Rails } what = New; Line line; float deck = 0; double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; };
+    std::vector<Mend> mends_;
+    std::vector<Landmark> spans_;                                           // the bridges among them; `clear` is the deck's height, `depth` 1 for a railway's
     void openDepth(const std::string& path);
     void shapeHarbours(int level, double X, double Y, Tile& t) const;
     double fromQuay(double x, double y, double far) const;                  // metres inland of the nearest quay, below 0 in the water before it; `far` if there is none nearer
     bool inHarbour(double x, double y) const;                               // in the water along a quay or a mole of the table
+    float seaDepth(double x, double y) const;
     static float riverDepth(float width);
     static float distance(const Line& l, double x, double y);
     struct Shore { std::vector<double> xy; bool quay; double x0, y0, x1, y1; };             // a line of quay, the land on its left; or a mole

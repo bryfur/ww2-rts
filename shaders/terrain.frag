@@ -12,10 +12,11 @@ layout(location = 0) out vec4 outColour;
 
 // Shares of water, wood, crop, town / grass, bare, snow, marsh for each cover class.
 const vec4 SHARE_A[16] = vec4[16](vec4(1,0,0,0), vec4(0,1,0,0), vec4(0,.35,0,0), vec4(0), vec4(0,0,1,0), vec4(0,0,0,1),
-    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));
+    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));      // 10, City, counts as town; `city` has its share too
 const vec4 SHARE_B[16] = vec4[16](vec4(0), vec4(0), vec4(.65,0,0,0), vec4(1,0,0,0), vec4(0), vec4(0),
     vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1), vec4(0,.5,0,.5), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));
 
+float city = 0.0;              // how much of the ground is a city's paved inside: class 10 of map::Cover
 void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     vec2 c = p * 256.0 + 0.5;
     ivec2 i = ivec2(floor(c));
@@ -28,6 +29,7 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
         uint c0 = v.x & 15u, c1 = v.x >> 4;
         a += s * mix(SHARE_A[c0], SHARE_A[c1], second);
         b += s * mix(SHARE_B[c0], SHARE_B[c1], second);
+        city += s * mix(float(c0 == 10u), float(c1 == 10u), second);
     }
 }
 // Smooth noise 0..1 with knots `cell` metres apart, anywhere on the map: whole metres plus a fraction.
@@ -214,6 +216,11 @@ void main() {
     if (a.w > 0.0) {
         float yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3) : 0.45;
         town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3), yard);
+        if (city > 0.0) {                                           // setts and trodden yards; from afar mostly roofs of sheet and felt
+            vec3 paved = mix(srgb(vec3(0.46, 0.44, 0.41)) * (0.85 + 0.3 * n3), srgb(vec3(0.52, 0.47, 0.39)) * (0.88 + 0.2 * n3), smoothstep(0.42, 0.62, n2));
+            vec3 roofs = srgb(mix(vec3(0.40, 0.39, 0.38), vec3(0.49, 0.42, 0.37), smoothstep(0.35, 0.65, n2 * 0.5 + n1 * 0.5))) * (0.8 + 0.4 * n2);
+            town = mix(town, mix(paved, roofs, smoothstep(2.0, 5.0, foot)), min(1.0, city / a.w));
+        }
     }
     if (b.y > 0.0) {
         bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
@@ -249,7 +256,7 @@ void main() {
     float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot);
     float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
-    float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
+    float mud = sky.g;                                                 // it reckons with the frost in the ground already
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
     float puddle = 0.0;
     if (mud > 0.15 && foot < 1.5) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);
@@ -290,7 +297,7 @@ void main() {
         vec3 r = reflect(view, wn);
         float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
         // Rivers carry silt; where one meets the sea it thins out over some hundred metres.
-        float silt = abs(high_) > 0.6 ? 1.0 : 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1);
+        float silt = max(smoothstep(0.1, 0.65, abs(high_)), 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1));
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));

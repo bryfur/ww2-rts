@@ -1,0 +1,10 @@
+# Tczew (Dirschau): the road bridge of 1857 and the railway bridge of 1891 beside it, 40 m upstream of each other. Both were blown up in the morning of 1 September 1939.
+# From end to end 1,030 m since both were lengthened over the flood plain in 1912; six old spans of 130.9 m. The position is that of Wikidata Q17680244
+# (its middle) and of the railway on today's map; the ends fall on the bank in the west and the dyke in the east. How many spans the lengthened part had
+# we do not know exactly: ten in all is our guess from the length. The height of the deck is ours, from the ground at its ends.
+# No control points, so the points are longitude,latitude.
+source	Wikidata Q17680244; pl.wikipedia, Mosty tczewskie
+bridge	Tczew road bridge	2	2	6.5	0	18.8037,54.09268 18.8202,54.09254	10	13
+railbridge	Tczew railway bridge	0	0	4.5	0	18.8037,54.09303 18.8202,54.09303	10	13.4
+road	Tczew, to the bridge	2	2	7	2	18.8037,54.09268 18.8025,54.09245 18.8008,54.0920 18.7993,54.0918 18.7982,54.0919
+road	Lisewo, to the bridge	2	2	7	0	18.8202,54.09254 18.8213,54.0925

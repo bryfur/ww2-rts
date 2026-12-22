@@ -39,15 +39,17 @@ And its thresholds should stand once in src/map/land.hpp beside `fieldAt()`, for
 
 | Place | People | Movement |
 |---|---|---|
-| Field `u` 0.64-0.86 (potatoes), mid September on | 4 to 10 in a row across the field, 1.5 m apart: FarmWoman, Boy, Girl, one FarmMan with Hoe | Gather + Prop_Basket, Hoe + Prop_Hoe |
+| Field `u` 0.64-0.86 (potatoes), mid September on | a FarmMan ahead who lifts, behind him 4 to 10 in a row across the field, 1.5 m apart: FarmWoman, Boy, Girl | LiftPotatoes + Prop_Fork (Hoe + Prop_Hoe on small plots), Gather + Prop_Basket |
 | Field `u` below 0.44, just ploughed | one FarmMan walking along the furrows | Sow + Prop_Basket |
-| Stubble to be ploughed | one FarmMan behind plough and horse | **missing**, see below |
-| Meadow (June), headland | 2 to 4 FarmMan in echelon, 3 m apart | Scythe + Prop_Scythe |
+| Stubble to be ploughed | one FarmMan, a horse before him: HorseDraught with its origin 3.4 m ahead of his | Plough + Prop_Plough (1.30 m a round, 1.25 s); HorsePull at the same speed |
+| Meadow (June), headland | 2 to 4 FarmMan in echelon, 3 m apart; women behind them | Scythe + Prop_Scythe, Rake + Prop_Rake |
+| Corn at harvest | men who mow, women 5 m behind, two to a man | Scythe, BindSheaf + Prop_Sheaf |
+| Barn floor or yard, August to winter | two or three round a heap, out of step | Flail + Prop_Flail |
 | Well | one woman, now and then one waiting 1.5 m off | DrawWater, StandEasy.1 |
 | Yard, before Stable and Barn | one or two | MilkCow, Sweep + Prop_Broom, LoadUp at a cart, OldStand + Prop_Stick on the bench side |
 | Village street | 2 to 6, more at noon and evening | Walk, Talk, CarryChild, Play, OldWalk + Prop_Stick |
-| Pasture, stubble | a Boy or OldMan, cattle | Drove + Prop_Stick |
-| Church on Sunday, market | TownMan, TownWoman, FarmMan, FarmWoman, all ages | Talk, StandEasy, Trade, Walk |
+| Pasture, stubble | a Boy or OldMan; 3 to 8 Cow, a Calf now and then, 4 to 10 m apart, heads one way | Drove + Prop_Stick; CowGraze, CowStand, CowLie, CowWalk (1.40 m a round, times the size 0.87) |
+| Church on Sunday, market | TownMan, TownWoman, FarmMan, FarmWoman, all ages | Talk, StandEasy, Trade, Walk, Greet; before a cross or the church door Pray, KneelPray |
 
 A quiet village of 60 houses has some 15 to 25 people in sight, its fields within 1.5 km another 10 to 30 in season, most of them in three or four groups. At most 250 people in sight, the nearest
 first. Seen from below 600 m only; each has his place by the place's own number, so that he is there again when one comes back, and changes with the hour, not before one's eyes. Dress by region: Polish, German, French, Eastern; `...Winter` from November to March.
@@ -78,5 +80,5 @@ What the occupier did to people in villages belongs to the record (docs/economy.
 - `ground`: a list of people near the camera from place, hour, weekday, season, weather and stage: name of the model, place, bearing, movement, prop, home, and a number of its own that stays the same, by which `units` fades.
   Made in the thread of `rear.cpp`, each hour and when the camera has moved a few kilometres.
 - `units`: draws them as it draws refugees; size of the model, step by size, fades when the hour changes.
-- a-men: **cow, calf and geese with walking and grazing; plough and harrow behind the farm horse with the man who leads them; rake and flail, binding sheaves, threshing, lifting potatoes with the fork, praying and greeting with the hat.** None of these exists yet.
+- a-men: cow and calf, plough, flail, rake, fork, sheaf, prayer and greeting are made (22 December). Still wanted: geese, hens and a dog, a harrow, a flat-bottomed hay cart being loaded.
 - a-build or a-guns: market stalls, a bench, sacks and baskets, a heap of potatoes.

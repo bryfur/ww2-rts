@@ -1,6 +1,6 @@
 id	nation	name	class	tons	launched	commissioned	flotilla	state	note	lost	fate	source	confidence
 # Every submarine of the European navies found in service on 1 September 1939 or commissioned by the end of 1941 (tons: submerged). flotilla: submarine_flotillas.tsv, on 1 September 1939 (Italy: June 1940).
-# state on that day: ready, refit, building (launched), later (not launched, or its launch is not known), foreign. Soviet boats of the Shchuka and Malyutka classes are listed only where a chart names them, without dates.
+# state on that day: ready, refit, building (launched), later (not launched, or its launch is not known), foreign. Soviet boats: dates from the class tables of the Russian Wikipedia; those of the Pacific and Black Sea fleets by number of their name.
 ger_b_u1	Germany	U-1	Type IIA	298		1935-06-29	ger_us	ready		1940-04-06	sunk	enwiki,navhist	medium
 ger_b_u7	Germany	U-7	Type IIB	323		1935-07-18	ger_us	ready		1944-02-18	sunk	enwiki,navhist	medium
 ger_b_u2	Germany	U-2	Type IIA	298		1935-07-25	ger_us	ready		1944-04-08	sunk	enwiki,navhist	medium
@@ -638,7 +638,7 @@ ita_b_platino	Italy	Platino	Acciaio	864		1941-10-02		later				enwiki	medium
 ita_b_acciaio	Italy	Acciaio	Acciaio	864	1941-01-22	1941-10-30		later		1943-07-13	sunk	enwiki	high
 ita_b_asteria	Italy	Asteria	Acciaio	864		1941-11-08		later		1943-02-17	scuttled	enwiki	medium
 ita_b_giada	Italy	Giada	Acciaio	864		1941-12-06		later				enwiki	medium
-sov_b_komissar	Soviet Union	Komissar	Bars	1354		1916	sov_bs1	ready	old, training			enwiki	medium
+sov_b_komissar	Soviet Union	Komissar	Bars	785	1916-04-16	1916-07-23	sov_bs1	ready	old, training			enwiki,ruwiki	medium
 sov_b_dekabrist	Soviet Union	Dekabrist	Dekabrist	1354		1928-11-03	sov_ns	ready	also D-1	1940-11-13	lost in training accident	enwiki	medium
 sov_b_revolutsioner	Soviet Union	Revolutsioner	Dekabrist	1354		1929-03-12	sov_cs	ready	also D-4	1943-12-01	missing after	enwiki	medium
 sov_b_narodovolets	Soviet Union	Narodovolets	Dekabrist	1354		1929-05-19	sov_ns	ready	also D-2			enwiki	medium
@@ -669,46 +669,210 @@ sov_b_s55	Soviet Union	S-55	Srednyaya (IX-bis series)	1050	1939-11-27	1941-07-25
 sov_b_s13	Soviet Union	S-13	Srednyaya (IX-bis series)	1050	1939-04-25	1941-07-31		building				enwiki	high
 sov_b_s56	Soviet Union	S-56	Srednyaya (IX-bis series)	1050	1939-12-25	1941-10-20		later				enwiki	high
 sov_b_s51	Soviet Union	S-51	Srednyaya (IX-bis series)	1050		1941-11-30		later				enwiki	medium
-sov_b_l1	Soviet Union	L-1	Leninets				sov_bs1	ready				niehorster	low
-sov_b_m171	Soviet Union	M-171	Malyutka				sov_ns	ready				niehorster	low
-sov_b_m172	Soviet Union	M-172	Malyutka				sov_ns	ready				niehorster	low
-sov_b_m173	Soviet Union	M-173	Malyutka				sov_ns	ready				niehorster	low
-sov_b_m174	Soviet Union	M-174	Malyutka				sov_ns	ready				niehorster	low
-sov_b_m175	Soviet Union	M-175	Malyutka				sov_ns	ready				niehorster	low
-sov_b_m176	Soviet Union	M-176	Malyutka				sov_ns	ready				niehorster	low
-sov_b_m71	Soviet Union	M-71	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m72	Soviet Union	M-72	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m73	Soviet Union	M-73	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m74	Soviet Union	M-74	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m75	Soviet Union	M-75	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m76	Soviet Union	M-76	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m77	Soviet Union	M-77	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m78	Soviet Union	M-78	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m79	Soviet Union	M-79	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m80	Soviet Union	M-80	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m81	Soviet Union	M-81	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m90	Soviet Union	M-90	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m94	Soviet Union	M-94	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m95	Soviet Union	M-95	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m96	Soviet Union	M-96	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_m97	Soviet Union	M-97	Malyutka				sov_bs3	ready				niehorster	low
-sov_b_shch309	Soviet Union	Shch-309	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch310	Soviet Union	Shch-310	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch311	Soviet Union	Shch-311	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch317	Soviet Union	Shch-317	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch318	Soviet Union	Shch-318	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch319	Soviet Union	Shch-319	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch320	Soviet Union	Shch-320	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch322	Soviet Union	Shch-322	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch323	Soviet Union	Shch-323	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch324	Soviet Union	Shch-324	Shchuka				sov_bs2	ready				niehorster	low
-sov_b_shch401	Soviet Union	Shch-401	Shchuka				sov_ns	ready				niehorster	low
-sov_b_shch402	Soviet Union	Shch-402	Shchuka				sov_ns	ready				niehorster	low
-sov_b_shch403	Soviet Union	Shch-403	Shchuka				sov_ns	ready				niehorster	low
-sov_b_shch404	Soviet Union	Shch-404	Shchuka				sov_ns	ready				niehorster	low
-sov_b_shch421	Soviet Union	Shch-421	Shchuka				sov_ns	ready				niehorster	low
-sov_b_shch422	Soviet Union	Shch-422	Shchuka				sov_ns	ready				niehorster	low
-sov_b_shch423	Soviet Union	Shch-423	Shchuka				sov_ns	ready				niehorster	low
+sov_b_l1	Soviet Union	L-1	Leninets	1327	1931-02-28	1933-10-22	sov_bs1	ready				niehorster,ruwiki	medium
+sov_b_m171	Soviet Union	M-171	Malyutka	258	1937-07-10	1937-12-11	sov_ns	ready				niehorster,ruwiki	medium
+sov_b_m172	Soviet Union	M-172	Malyutka	258	1937-07-23	1937-12-11	sov_ns	ready		1943	lost	niehorster,ruwiki	medium
+sov_b_m173	Soviet Union	M-173	Malyutka	258	1937-10-09	1938-06-22	sov_ns	ready		1942	lost	niehorster,ruwiki	medium
+sov_b_m174	Soviet Union	M-174	Malyutka	258	1937-10-12	1938-10-24	sov_ns	ready		1943	lost	niehorster,ruwiki	medium
+sov_b_m175	Soviet Union	M-175	Malyutka	258			sov_ns	ready		1942-01-10	sunk	niehorster,enwiki	low
+sov_b_m176	Soviet Union	M-176	Malyutka	258	1937-10-12	1938-10-11	sov_ns	ready		1942	lost	niehorster,ruwiki	medium
+sov_b_m71	Soviet Union	M-71	Malyutka	202	1934-12-31	1935-08-24	sov_bs3	ready		1941	lost	niehorster,ruwiki	medium
+sov_b_m72	Soviet Union	M-72	Malyutka	202	1934-12-23	1935-08-24	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m73	Soviet Union	M-73	Malyutka	202	1935-01-05	1935-08-24	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m74	Soviet Union	M-74	Malyutka	202	1934-12-31	1935-08-24	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m75	Soviet Union	M-75	Malyutka	202	1935-02-05	1935-08-24	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m76	Soviet Union	M-76	Malyutka	202	1935-02-08	1935-08-24	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m77	Soviet Union	M-77	Malyutka	202	1936-03-21	1936-06-19	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m78	Soviet Union	M-78	Malyutka	202	1936-03-21	1936-06-19	sov_bs3	ready		1941	lost	niehorster,ruwiki	medium
+sov_b_m79	Soviet Union	M-79	Malyutka	202	1935-09-15	1936-07-15	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m80	Soviet Union	M-80	Malyutka	202	1935-09-15	1936-07-15	sov_bs3	ready		1941	lost	niehorster,ruwiki	medium
+sov_b_m81	Soviet Union	M-81	Malyutka	202	1935-09-15	1936-07-15	sov_bs3	ready		1941	lost	niehorster,ruwiki	medium
+sov_b_m90	Soviet Union	M-90	Malyutka	258	1937-11-28	1938-06-21	sov_bs3	ready				niehorster,ruwiki	medium
+sov_b_m94	Soviet Union	M-94	Malyutka	258	1939-09-11	1939-11-20	sov_bs3	later	in service on 1939-11-20	1941	lost	niehorster,ruwiki	medium
+sov_b_m95	Soviet Union	M-95	Malyutka	258	1939-09-11	1939-11-20	sov_bs3	later	in service on 1939-11-20	1942	lost	niehorster,ruwiki	medium
+sov_b_m96	Soviet Union	M-96	Malyutka	258	1938-07-20	1939-10-16	sov_bs3	building	in service on 1939-10-16	1944	lost	niehorster,ruwiki	medium
+sov_b_m97	Soviet Union	M-97	Malyutka	258	1938-07-20	1939-10-10	sov_bs3	building	in service on 1939-10-10	1942	lost	niehorster,ruwiki	medium
+sov_b_shch309	Soviet Union	Shch-309	Shchuka	715	1935-04-10	1935-11-14	sov_bs2	ready				niehorster,ruwiki	medium
+sov_b_shch310	Soviet Union	Shch-310	Shchuka	715	1935-04-10	1936-08-20	sov_bs2	ready				niehorster,ruwiki	medium
+sov_b_shch311	Soviet Union	Shch-311	Shchuka	715	1935-04-10	1936-08-21	sov_bs2	ready		1942-10-12	lost	niehorster,ruwiki	medium
+sov_b_shch317	Soviet Union	Shch-317	Shchuka	708	1935-09-24	1936-11-01	sov_bs2	ready		1942-07	lost	niehorster,ruwiki	medium
+sov_b_shch318	Soviet Union	Shch-318	Shchuka	708	1935-08-11	1936-08-30	sov_bs2	ready				niehorster,ruwiki	medium
+sov_b_shch319	Soviet Union	Shch-319	Shchuka	708	1935-02-15	1936-12-11	sov_bs2	ready		1941-09	lost	niehorster,ruwiki	medium
+sov_b_shch320	Soviet Union	Shch-320	Shchuka	708	1935-02-12	1936-12-11	sov_bs2	ready		1942-10-03	lost	niehorster,ruwiki	medium
+sov_b_shch322	Soviet Union	Shch-322	Shchuka	708	1935-04-10	1936-11-04	sov_bs2	ready		1941-10-12	lost	niehorster,ruwiki	medium
+sov_b_shch323	Soviet Union	Shch-323	Shchuka	708	1935-04-10	1936-11-03	sov_bs2	ready		1943-05-01	lost	niehorster,ruwiki	medium
+sov_b_shch324	Soviet Union	Shch-324	Shchuka	708	1935-04-10	1936-10-31	sov_bs2	ready		1941-11	lost	niehorster,ruwiki	medium
+sov_b_shch401	Soviet Union	Shch-401	Shchuka	708	1935-06-28	1936-09-29	sov_ns	ready		1942-04	lost	niehorster,ruwiki	medium
+sov_b_shch402	Soviet Union	Shch-402	Shchuka	708	1935-06-28	1936-09-29	sov_ns	ready		1944-09-21	lost	niehorster,ruwiki	medium
+sov_b_shch403	Soviet Union	Shch-403	Shchuka	708	1935-12-31	1936-09-26	sov_ns	ready		1943-10	lost	niehorster,ruwiki	medium
+sov_b_shch404	Soviet Union	Shch-404	Shchuka	708	1935-12-27	1936-09-26	sov_ns	ready				niehorster,ruwiki	medium
+sov_b_shch421	Soviet Union	Shch-421	Shchuka	708	1935-05-12	1937-12-05	sov_ns	ready		1943-04-09	lost	niehorster,ruwiki	medium
+sov_b_shch422	Soviet Union	Shch-422	Shchuka	708	1935-04-12	1937-12-05	sov_ns	ready		1943-07	lost	niehorster,ruwiki	medium
+sov_b_shch423	Soviet Union	Shch-423	Shchuka	708	1935-04-27	1937-12-05	sov_ns	ready				niehorster,ruwiki	medium
+sov_b_a1	Soviet Union	A-1	AG (Holland 602)	440	1920-06-01	1920-09-18	sov_cs	ready		1942-06-26	scuttled	ruwiki	medium
+sov_b_a2	Soviet Union	A-2	AG (Holland 602)	440	1921-04-02	1921-07-22	sov_cs	refit	Rebuilt from February 1939 to August 1941			ruwiki	medium
+sov_b_a3	Soviet Union	A-3	AG (Holland 602)	440	1922-04-05	1922-05-24	sov_cs	ready		1943-10-28	missing after	ruwiki	medium
+sov_b_a4	Soviet Union	A-4	AG (Holland 602)	440	1923-02-24	1923-07-04	sov_cs	ready				ruwiki	medium
+sov_b_a5	Soviet Union	A-5	AG (Holland 602)	440		1930-12-30	sov_cs	ready	AG-21, sunk in 1919, raised in 1928			ruwiki	medium
+sov_b_l55	Soviet Union	L-55	British L	1150	1918-09-29	1931	sov_bst	school	British boat sunk in 1919, raised in 1928. Used for training			ruwiki,ours (state)	low
+sov_b_k1	Soviet Union	K-1	K (XIV series)	2104	1938-04-28	1939-12-16		building	in service on 1939-12-16	1943-09	missing	ruwiki	medium
+sov_b_k2	Soviet Union	K-2	K (XIV series)	2104	1938-04-28	1939-12-16		building	in service on 1939-12-16	1942-09	missing	ruwiki	medium
+sov_b_k3	Soviet Union	K-3	K (XIV series)	2104	1938-07-31	1940-11-27		building	in service on 1940-11-27	1943-03	missing	ruwiki	medium
+sov_b_k21	Soviet Union	K-21	K (XIV series)	2104	1939-08-16	1940-11-30		building	in service on 1940-11-30			ruwiki	medium
+sov_b_k22	Soviet Union	K-22	K (XIV series)	2104	1938-11-04	1940-07-15		building	in service on 1940-07-15	1943-02	missing	ruwiki	medium
+sov_b_k23	Soviet Union	K-23	K (XIV series)	2104	1939-04-28	1940-09-25		building	in service on 1940-09-25	1942-05-12	sunk	ruwiki	medium
+sov_b_l2	Soviet Union	L-2	Leninets	1327	1931-05-21	1933-10-24	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1941-11-15	lost	ruwiki,ours (state)	low
+sov_b_l3	Soviet Union	L-3	Leninets	1327	1931-08-08	1933-11-05	sov_bst	refit	In none of the brigades of November 1939; refit is our reading			ruwiki,ours (state)	low
+sov_b_l4	Soviet Union	L-4	Leninets	1327	1931-08-31	1933-10-08	sov_cs	ready				ruwiki	medium
+sov_b_l5	Soviet Union	L-5	Leninets	1327	1932-06-05	1933-10-30	sov_cs	ready				ruwiki	medium
+sov_b_l6	Soviet Union	L-6	Leninets	1327	1932-11-03	1933-05-09	sov_cs	ready		1944-06-05	lost	ruwiki	medium
+sov_b_l7	Soviet Union	L-7	Leninets	1327	1935-05-15	1936-12-10	sov_ps	ready				ruwiki	medium
+sov_b_l8	Soviet Union	L-8	Leninets	1327	1935-09-10	1936-12-29	sov_ps	ready				ruwiki	medium
+sov_b_l9	Soviet Union	L-9	Leninets	1327	1935-08-25	1936-12-29	sov_ps	ready				ruwiki	medium
+sov_b_l10	Soviet Union	L-10	Leninets	1327	1936-12-18	1937-12-12	sov_ps	ready				ruwiki	medium
+sov_b_l11	Soviet Union	L-11	Leninets	1327	1936-12-04	1938-11-05	sov_ps	ready				ruwiki	medium
+sov_b_l12	Soviet Union	L-12	Leninets	1327	1936-11-07	1938-12-10	sov_ps	ready				ruwiki	medium
+sov_b_l13	Soviet Union	L-13	Leninets	1416	1936-08-02	1938-10-02	sov_ps	ready				ruwiki	medium
+sov_b_l14	Soviet Union	L-14	Leninets	1416	1936-12-20	1938-10-10	sov_ps	ready				ruwiki	medium
+sov_b_l15	Soviet Union	L-15	Leninets	1416	1936-12-26	1938-11-06	sov_ps	ready				ruwiki	medium
+sov_b_l16	Soviet Union	L-16	Leninets	1416	1937-07-09	1938-12-09	sov_ps	ready		1942-10-11	lost	ruwiki	medium
+sov_b_l17	Soviet Union	L-17	Leninets	1416	1937-11-05	1939-06-05	sov_ps	ready				ruwiki	medium
+sov_b_l18	Soviet Union	L-18	Leninets	1416	1938-05-12	1939-09-24	sov_ps	building	in service on 1939-09-24			ruwiki	medium
+sov_b_l19	Soviet Union	L-19	Leninets	1416	1938-05-25	1939-11-04	sov_ps	building	in service on 1939-11-04			ruwiki	medium
+sov_b_l23	Soviet Union	L-23	Leninets	1416	1941-06-22	1941-10-31	sov_cs	later	in service on 1941-10-31	1944-01	lost	ruwiki	medium
+sov_b_m1	Soviet Union	M-1	Malyutka	198	1933-04-09	1934-04-26	sov_ps	ready				ruwiki	medium
+sov_b_m2	Soviet Union	M-2	Malyutka	198	1933-04-08	1934-04-28	sov_ps	ready				ruwiki	medium
+sov_b_m3	Soviet Union	M-3	Malyutka	198	1933-06-08	1934-05-22	sov_ps	ready				ruwiki	medium
+sov_b_m4	Soviet Union	M-4	Malyutka	198	1933-06-16	1934-06-02	sov_ps	ready				ruwiki	medium
+sov_b_m5	Soviet Union	M-5	Malyutka	198	1933-10-29	1934-06-06	sov_ps	ready				ruwiki	medium
+sov_b_m6	Soviet Union	M-6	Malyutka	198	1933-10-29	1934-06-06	sov_ps	ready				ruwiki	medium
+sov_b_m7	Soviet Union	M-7	Malyutka	198	1933-08-05	1934-06-06	sov_ps	ready				ruwiki	medium
+sov_b_m8	Soviet Union	M-8	Malyutka	198	1933-08-11	1934-07-05	sov_ps	ready				ruwiki	medium
+sov_b_m9	Soviet Union	M-9	Malyutka	198	1933-09-27	1934-07-05	sov_ps	ready				ruwiki	medium
+sov_b_m10	Soviet Union	M-10	Malyutka	198	1933-08-24	1934-07-05	sov_ps	ready				ruwiki	medium
+sov_b_m11	Soviet Union	M-11	Malyutka	198	1933-11-29	1934-07-05	sov_ps	ready				ruwiki	medium
+sov_b_m12	Soviet Union	M-12	Malyutka	198	1933-12-02	1934-07-05	sov_ps	ready				ruwiki	medium
+sov_b_m13	Soviet Union	M-13	Malyutka	198	1933-12-21	1934-07-14	sov_ps	ready				ruwiki	medium
+sov_b_m14	Soviet Union	M-14	Malyutka	198	1933-12-26	1934-07-10	sov_ps	ready				ruwiki	medium
+sov_b_m15	Soviet Union	M-15	Malyutka	198	1933-12-26	1934-07-14	sov_ps	ready				ruwiki	medium
+sov_b_m16	Soviet Union	M-16	Malyutka	198	1933-12-28	1934-07-22	sov_ps	ready				ruwiki	medium
+sov_b_m17	Soviet Union	M-17	Malyutka	198	1933-12-27	1934-07-21	sov_ps	ready				ruwiki	medium
+sov_b_m18	Soviet Union	M-18	Malyutka	198	1933-12-24	1934-07-22	sov_ps	ready				ruwiki	medium
+sov_b_m19	Soviet Union	M-19	Malyutka	198	1934-05-14	1934-08-29	sov_ps	ready				ruwiki	medium
+sov_b_m20	Soviet Union	M-20	Malyutka	198	1934-03-17	1934-09-23	sov_ps	ready				ruwiki	medium
+sov_b_m21	Soviet Union	M-21	Malyutka	198	1934-03-20	1934-09-23	sov_ps	ready				ruwiki	medium
+sov_b_m22	Soviet Union	M-22	Malyutka	198	1934-05-15	1934-10-10	sov_ps	ready				ruwiki	medium
+sov_b_m23	Soviet Union	M-23	Malyutka	198	1934-05-16	1934-10-10	sov_ps	ready				ruwiki	medium
+sov_b_m24	Soviet Union	M-24	Malyutka	198	1934-06-01	1934-10-10	sov_ps	ready				ruwiki	medium
+sov_b_m25	Soviet Union	M-25	Malyutka	198	1934-06-16	1934-11-18	sov_ps	ready				ruwiki	medium
+sov_b_m26	Soviet Union	M-26	Malyutka	198	1934-04-14	1934-10-10	sov_ps	ready				ruwiki	medium
+sov_b_m27	Soviet Union	M-27	Malyutka	198	1934-07-23	1934-12-31	sov_ps	ready				ruwiki	medium
+sov_b_m28	Soviet Union	M-28	Malyutka	198	1934-06-21	1935-07-16	sov_ps	ready				ruwiki	medium
+sov_b_m30	Soviet Union	M-30	Malyutka	258	1939-10-05	1940-07-31	sov_cs	later	in service on 1940-07-31			ruwiki	medium
+sov_b_m31	Soviet Union	M-31	Malyutka	258	1940-02-25	1940-10-31	sov_cs	later	in service on 1940-10-31	1942	lost	ruwiki	medium
+sov_b_m32	Soviet Union	M-32	Malyutka	258	1940-02-26	1940-10-31	sov_cs	later	in service on 1940-10-31			ruwiki	medium
+sov_b_m33	Soviet Union	M-33	Malyutka	258	1940-06-23	1940-12-18	sov_cs	later	in service on 1940-12-18	1942	lost	ruwiki	medium
+sov_b_m34	Soviet Union	M-34	Malyutka	258	1940-06-23	1940-12-31	sov_cs	later	in service on 1940-12-31	1941	lost	ruwiki	medium
+sov_b_m35	Soviet Union	M-35	Malyutka	258	1940-08-20	1941-01-31	sov_cs	later	in service on 1941-01-31			ruwiki	medium
+sov_b_m36	Soviet Union	M-36	Malyutka	258	1940-08-20	1941-02-23	sov_cs	later	in service on 1941-02-23	1944	lost	ruwiki	medium
+sov_b_m43	Soviet Union	M-43	Malyutka	202	1935-06-10	1935-11-06	sov_ps	ready	Moved to the Pacific at a day not found			ruwiki	low
+sov_b_m44	Soviet Union	M-44	Malyutka	202	1935-07-15	1935-11-27	sov_ps	ready	Moved to the Pacific at a day not found			ruwiki	low
+sov_b_m45	Soviet Union	M-45	Malyutka	202	1935-04-29	1935-11-04	sov_ps	ready	Moved to the Pacific at a day not found			ruwiki	low
+sov_b_m46	Soviet Union	M-46	Malyutka	202	1935-05-25	1935-11-04	sov_ps	ready	Moved to the Pacific at a day not found			ruwiki	low
+sov_b_m47	Soviet Union	M-47	Malyutka	202	1934-12-23	1935-06-10	sov_ps	ready	Moved to the Pacific at a day not found			ruwiki	low
+sov_b_m48	Soviet Union	M-48	Malyutka	202	1935-11-20	1936-10-19	sov_ps	ready	Moved to the Pacific at a day not found			ruwiki	low
+sov_b_m49	Soviet Union	M-49	Malyutka	258	1939-01-25	1939-07-27	sov_ps	ready		1941-08-16	lost	ruwiki	medium
+sov_b_m51	Soviet Union	M-51	Malyutka	198	1933-05-22	1934-09-09	sov_cs	ready				ruwiki	medium
+sov_b_m52	Soviet Union	M-52	Malyutka	198	1933-12-13	1934-09-09	sov_cs	ready				ruwiki	medium
+sov_b_m54	Soviet Union	M-54	Malyutka	202	1935-09-15	1936-10-14	sov_cs	ready				ruwiki	medium
+sov_b_m55	Soviet Union	M-55	Malyutka	202	1935-11-20	1936-10-17	sov_cs	ready				ruwiki	medium
+sov_b_m58	Soviet Union	M-58	Malyutka	258	1939-04-28	1939-09-27	sov_cs	building	in service on 1939-09-27	1941	lost	ruwiki	medium
+sov_b_m59	Soviet Union	M-59	Malyutka	258	1939-06-13	1940-06-03	sov_cs	building	in service on 1940-06-03	1941	lost	ruwiki	medium
+sov_b_m60	Soviet Union	M-60	Malyutka	258	1939-08-28	1940-05-31	sov_cs	building	in service on 1940-05-31	1941	lost	ruwiki	medium
+sov_b_m62	Soviet Union	M-62	Malyutka	258	1939-10-05	1940-07-31	sov_cs	later	in service on 1940-07-31			ruwiki	medium
+sov_b_m63	Soviet Union	M-63	Malyutka	258	1939-10-05	1940-07-31	sov_ps	later	in service on 1940-07-31	1941	lost	ruwiki	medium
+sov_b_m83	Soviet Union	M-83	Malyutka	202	1935-06-01	1935-11-08	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1941	lost	ruwiki,ours (state)	low
+sov_b_m98	Soviet Union	M-98	Malyutka	258	1940-04-15	1940-07-10		later	in service on 1940-07-10	1941	lost	ruwiki	medium
+sov_b_m99	Soviet Union	M-99	Malyutka	258	1940-04-15	1940-07-03		later	in service on 1940-07-03	1941	lost	ruwiki	medium
+sov_b_m102	Soviet Union	M-102	Malyutka	258	1940-10-12	1940-12-05		later	in service on 1940-12-05			ruwiki	medium
+sov_b_m103	Soviet Union	M-103	Malyutka	258	1940-10-12	1940-12-05		later	in service on 1940-12-05	1941	lost	ruwiki	medium
+sov_b_m111	Soviet Union	M-111	Malyutka	258	1940-12-31	1941-07-03	sov_cs	later	in service on 1941-07-03			ruwiki	medium
+sov_b_m112	Soviet Union	M-112	Malyutka	258	1940-12-31	1941-06-30	sov_cs	later	in service on 1941-06-30			ruwiki	medium
+sov_b_m113	Soviet Union	M-113	Malyutka	258	1940-12-31	1941-07-02	sov_cs	later	in service on 1941-07-02			ruwiki	medium
+sov_b_m114	Soviet Union	M-114	Malyutka	258	1941-05-07	1941-10-25	sov_ps	later	in service on 1941-10-25			ruwiki	medium
+sov_b_m115	Soviet Union	M-115	Malyutka	258	1941-05-07	1941-09-20	sov_ps	later	in service on 1941-09-20			ruwiki	medium
+sov_b_m116	Soviet Union	M-116	Malyutka	258	1940-12-31	1941-10-15	sov_ps	later	in service on 1941-10-15			ruwiki	medium
+sov_b_m117	Soviet Union	M-117	Malyutka	258	1941-02-12	1941-10-28	sov_cs	later	in service on 1941-10-28			ruwiki	medium
+sov_b_m118	Soviet Union	M-118	Malyutka	258	1941-02-12	1941-10-28	sov_cs	later	in service on 1941-10-28	1942	lost	ruwiki	medium
+sov_b_p1	Soviet Union	P-1	Pravda	1870	1934-01-30	1936-06-09	sov_bst	school	Used for training			ruwiki,ours (state)	low
+sov_b_p2	Soviet Union	P-2	Pravda	1870	1935-02-15	1936-06-09	sov_bst	school	Used for training			ruwiki,ours (state)	low
+sov_b_p3	Soviet Union	P-3	Pravda	1870	1934-12-04	1936-07-09	sov_bst	school	Used for training			ruwiki,ours (state)	low
+sov_b_shch101	Soviet Union	Shch-101	Shchuka	715	1932-12-25	1933-09-22	sov_ps	ready				ruwiki	medium
+sov_b_shch102	Soviet Union	Shch-102	Shchuka	715	1933-04-19	1933-09-22	sov_ps	ready				ruwiki	medium
+sov_b_shch104	Soviet Union	Shch-104	Shchuka	715	1933-05	1933-11-05	sov_ps	ready				ruwiki	medium
+sov_b_shch105	Soviet Union	Shch-105	Shchuka	715	1933-08	1933-11-05	sov_ps	ready				ruwiki	medium
+sov_b_shch106	Soviet Union	Shch-106	Shchuka	715	1933-05	1933-11-26	sov_ps	ready				ruwiki	medium
+sov_b_shch107	Soviet Union	Shch-107	Shchuka	715	1933-05	1933-11-27	sov_ps	ready				ruwiki	medium
+sov_b_shch108	Soviet Union	Shch-108	Shchuka	715	1933-07	1933-12-21	sov_ps	ready				ruwiki	medium
+sov_b_shch109	Soviet Union	Shch-109	Shchuka	715	1933-08	1934-04-18	sov_ps	ready				ruwiki	medium
+sov_b_shch110	Soviet Union	Shch-110	Shchuka	715	1933-10	1934-05-18	sov_ps	ready				ruwiki	medium
+sov_b_shch111	Soviet Union	Shch-111	Shchuka	715	1933-07	1934-09-11	sov_ps	ready				ruwiki	medium
+sov_b_shch112	Soviet Union	Shch-112	Shchuka	715	1933-04	1934-09-11	sov_ps	ready				ruwiki	medium
+sov_b_shch113	Soviet Union	Shch-113	Shchuka	715	1933-12-12	1934-09-11	sov_ps	ready				ruwiki	medium
+sov_b_shch114	Soviet Union	Shch-114	Shchuka	715	1934	1934-09-11	sov_ps	ready				ruwiki	medium
+sov_b_shch115	Soviet Union	Shch-115	Shchuka	715	1934-04-04	1934-10-10	sov_ps	ready				ruwiki	medium
+sov_b_shch116	Soviet Union	Shch-116	Shchuka	715	1934	1935-01-11	sov_ps	ready				ruwiki	medium
+sov_b_shch117	Soviet Union	Shch-117	Shchuka	715	1934-04-15	1934-12-18	sov_ps	ready				ruwiki	medium
+sov_b_shch118	Soviet Union	Shch-118	Shchuka	715	1934	1934-12-18	sov_ps	ready				ruwiki	medium
+sov_b_shch119	Soviet Union	Shch-119	Shchuka	715	1934-05-07	1935-02-02	sov_ps	ready				ruwiki	medium
+sov_b_shch120	Soviet Union	Shch-120	Shchuka	715	1934-06	1935-01-30	sov_ps	ready				ruwiki	medium
+sov_b_shch121	Soviet Union	Shch-121	Shchuka	715	1934-08-26	1935-04-30	sov_ps	ready				ruwiki	medium
+sov_b_shch122	Soviet Union	Shch-122	Shchuka	715	1934-08-29	1935-04-30	sov_ps	ready				ruwiki	medium
+sov_b_shch123	Soviet Union	Shch-123	Shchuka	715	1934-08-26	1935-04-30	sov_ps	ready				ruwiki	medium
+sov_b_shch124	Soviet Union	Shch-124	Shchuka	715	1934-12-29	1935-09-29	sov_ps	ready				ruwiki	medium
+sov_b_shch125	Soviet Union	Shch-125	Shchuka	715	1934-08-26	1936-05-15	sov_ps	ready				ruwiki	medium
+sov_b_shch126	Soviet Union	Shch-126	Shchuka	708	1935-04-20	1936-10-03	sov_ps	ready				ruwiki	medium
+sov_b_shch127	Soviet Union	Shch-127	Shchuka	708	1935-06-13	1936-10-03	sov_ps	ready				ruwiki	medium
+sov_b_shch128	Soviet Union	Shch-128	Shchuka	708	1935-06-09	1936-10-03	sov_ps	ready				ruwiki	medium
+sov_b_shch129	Soviet Union	Shch-129	Shchuka	708	1935-10-10	1936-10-03	sov_ps	ready				ruwiki	medium
+sov_b_shch130	Soviet Union	Shch-130	Shchuka	708	1935-06-08	1936-12-11	sov_ps	ready				ruwiki	medium
+sov_b_shch131	Soviet Union	Shch-131	Shchuka	708	1935-07-04	1936-12-11	sov_ps	ready				ruwiki	medium
+sov_b_shch132	Soviet Union	Shch-132	Shchuka	708	1935-07-04	1936-12-11	sov_ps	ready				ruwiki	medium
+sov_b_shch133	Soviet Union	Shch-133	Shchuka	708	1935-07-04	1936-11-19	sov_ps	ready				ruwiki	medium
+sov_b_shch134	Soviet Union	Shch-134	Shchuka	708	1935-09-04	1936-12-27	sov_ps	ready				ruwiki	medium
+sov_b_shch135	Soviet Union	Shch-135	Shchuka	708	1940-04-21	1941-09-01	sov_ps	later	in service on 1941-09-01			ruwiki	medium
+sov_b_shch136	Soviet Union	Shch-136	Shchuka	708	1940-04-27	1941-09-05	sov_ps	later	in service on 1941-09-05			ruwiki	medium
+sov_b_shch137	Soviet Union	Shch-137	Shchuka	708	1940-07-01	1941-11-18	sov_ps	later	in service on 1941-11-18			ruwiki	medium
+sov_b_shch138	Soviet Union	Shch-138	Shchuka	708	1940-07-22	1941-12-30	sov_ps	later	in service on 1941-12-30	1942-07-18	lost	ruwiki	medium
+sov_b_shch201	Soviet Union	Shch-201	Shchuka	715	1934-04-03	1935-08-05	sov_cs	ready				ruwiki	medium
+sov_b_shch202	Soviet Union	Shch-202	Shchuka	715	1934-05-25	1935-09-03	sov_cs	ready				ruwiki	medium
+sov_b_shch203	Soviet Union	Shch-203	Shchuka	715	1934-05-29	1935-09-04	sov_cs	ready		1943-08-26	lost	ruwiki	medium
+sov_b_shch204	Soviet Union	Shch-204	Shchuka	715	1934-12-31	1935-12-30	sov_cs	ready		1941-12-06	lost	ruwiki	medium
+sov_b_shch205	Soviet Union	Shch-205	Shchuka	715	1934-11-06	1936-11-17	sov_cs	ready				ruwiki	medium
+sov_b_shch206	Soviet Union	Shch-206	Shchuka	715	1935-02-01	1936-08-14	sov_cs	ready		1941-07-09	lost	ruwiki	medium
+sov_b_shch207	Soviet Union	Shch-207	Shchuka	715	1935-03-23	1936-11-17	sov_cs	ready				ruwiki	medium
+sov_b_shch208	Soviet Union	Shch-208	Shchuka	708	1935-10-07	1937-03-09	sov_cs	ready		1942-07	lost	ruwiki	medium
+sov_b_shch209	Soviet Union	Shch-209	Shchuka	708	1936-03-02	1937-03-09	sov_cs	ready				ruwiki	medium
+sov_b_shch210	Soviet Union	Shch-210	Shchuka	708	1936-03-13	1937-03-09	sov_cs	ready		1942-03	lost	ruwiki	medium
+sov_b_shch211	Soviet Union	Shch-211	Shchuka	708	1935-09-03	1938-05-05	sov_cs	ready		1941-11	lost	ruwiki	medium
+sov_b_shch212	Soviet Union	Shch-212	Shchuka	708	1936-12-29	1938-12-15	sov_cs	ready		1942-12-19	lost	ruwiki	medium
+sov_b_shch213	Soviet Union	Shch-213	Shchuka	708	1937-04-13	1938-12-15	sov_cs	ready		1942-10	lost	ruwiki	medium
+sov_b_shch214	Soviet Union	Shch-214	Shchuka	708	1937-04-23	1939-04-10	sov_cs	ready		1942-06	lost	ruwiki	medium
+sov_b_shch215	Soviet Union	Shch-215	Shchuka	708	1937-01-11	1939-04-10	sov_cs	ready				ruwiki	medium
+sov_b_shch216	Soviet Union	Shch-216	Shchuka	708	1940-05-30	1941-08-17	sov_cs	later	in service on 1941-08-17			ruwiki	medium
+sov_b_shch301	Soviet Union	Shch-301	Shchuka	704	1930-12-01	1933-10-11	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1941-08-28	lost	ruwiki,ours (state)	low
+sov_b_shch302	Soviet Union	Shch-302	Shchuka	704	1931-11-06	1933-10-11	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1942-11-11	lost	ruwiki,ours (state)	low
+sov_b_shch303	Soviet Union	Shch-303	Shchuka	704	1931-11-06	1933-11-15	sov_bst	refit	In none of the brigades of November 1939; refit is our reading			ruwiki,ours (state)	low
+sov_b_shch304	Soviet Union	Shch-304	Shchuka	704	1931-05-02	1934-08-15	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1942-10-29	lost	ruwiki,ours (state)	low
+sov_b_shch305	Soviet Union	Shch-305	Shchuka	715	1933-12-31	1934-12-03	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1942-11-05	lost	ruwiki,ours (state)	low
+sov_b_shch306	Soviet Union	Shch-306	Shchuka	715	1934-08-01	1935-08-04	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1942-11-13	lost	ruwiki,ours (state)	low
+sov_b_shch307	Soviet Union	Shch-307	Shchuka	715	1934-08-01	1935-08-04	sov_bst	refit	In none of the brigades of November 1939; refit is our reading			ruwiki,ours (state)	low
+sov_b_shch308	Soviet Union	Shch-308	Shchuka	715	1933-04-28	1935-11-14	sov_bst	refit	In none of the brigades of November 1939; refit is our reading	1942-10-20	lost	ruwiki,ours (state)	low
+sov_b_shch405	Soviet Union	Shch-405	Shchuka	708	1939-12-16	1941-06-07		later	in service on 1941-06-07	1942-06-13	lost	ruwiki	medium
+sov_b_shch406	Soviet Union	Shch-406	Shchuka	708	1939-12-17	1941-06-07		later	in service on 1941-06-07	1943-06-01	lost	ruwiki	medium
+sov_b_shch407	Soviet Union	Shch-407	Shchuka	708	1940-06-04	1941-09-10		later	in service on 1941-09-10			ruwiki	medium
+sov_b_shch408	Soviet Union	Shch-408	Shchuka	708	1940-06-04	1941-09-10		later	in service on 1941-09-10	1943-05-24	lost	ruwiki	medium
+sov_b_shch424	Soviet Union	Shch-424	Shchuka	708	1935-04-27	1936-07-17	sov_ns	ready		1939-10-20	rammed by a trawler	ruwiki	medium
 den_b_bellona	Denmark	Bellona					den_ss	ready				niehorster	low
 den_b_daphne	Denmark	Daphne					den_ss	ready				niehorster	low
 den_b_dryaden	Denmark	Dryaden					den_ss	ready				niehorster	low

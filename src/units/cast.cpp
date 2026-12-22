@@ -33,7 +33,7 @@ Model vehicleModel(const std::string& name, Nation nation, bool& own) {
 bool weaponModel(const std::string& name, Nation nation, Heavy& out, bool& own) {
     static const struct { const char* part; int nation; Heavy heavy; } known[] = {      // nation -1: any
         {"heavy machine", German, {GermanHmg, 4, 0, true}}, {"heavy machine", Polish, {PolishHmg, 4, 0, true}}, {"heavy machine", Soviet, {SovietHmg, 4, 0, true}},
-        {"50 mm mortar", -1, {Mortar50, 2, 0, true}}, {"mortar", -1, {Mortar, 4, 0, false}},
+        {"50 mm mortar", -1, {Mortar50, 2, 0, true}}, {"81 mm mortar", -1, {Mortar, 4, 0, false}},
         {"20 mm anti-aircraft", -1, {Flak20, 5, 1.9f, false}}, {"40 mm anti-aircraft", -1, {Flak40, 7, 3.3f, false}}, {"76 mm anti-aircraft", -1, {Flak76, 7, 3.0f, false}},
         {"37 mm Bofors", -1, {Bofors37, 5, 2.1f, true}}, {"37 mm Pak", -1, {Pak36, 5, 2.1f, true}}, {"45 mm", -1, {At45, 5, 2.1f, true}},
         {"75 mm infantry gun", -1, {InfGun75, 5, 1.6f, true}}, {"150 mm infantry gun", -1, {InfGun150, 7, 2.6f, false}}, {"75 mm mountain", -1, {Mountain75, 7, 1.9f, false}},
@@ -45,6 +45,7 @@ bool weaponModel(const std::string& name, Nation nation, Heavy& out, bool& own) 
     for (auto& k : known) if (has(name, k.part) && (k.nation < 0 || k.nation == nation)) { out = k.heavy; return true; }
     if (has(name, "rifle") || has(name, "light machine") || has(name, "sub-machine") || has(name, "carbine")) return false;
     own = false;
+    if (has(name, "mortar")) { out = {Mortar, 4, 0, false}; return true; }
     if (has(name, "machine gun")) { out = {nation == German ? GermanHmg : nation == Polish ? PolishHmg : SovietHmg, 4, 0, true}; return true; }
     if (has(name, "anti-tank gun") || has(name, "37 mm") || has(name, "47 mm")) { out = {nation == German ? Pak36 : nation == Polish ? Bofors37 : At45, 5, 2.1f, true}; return true; }
     if (has(name, "howitzer") || has(name, "gun") || has(name, "mm")) { out = nation == German ? Heavy{Howitzer105, 7, 3.3f, false} : nation == Polish ? Heavy{Field75, 7, 2.7f, false} : Heavy{Field76, 7, 3.1f, false}; return true; }

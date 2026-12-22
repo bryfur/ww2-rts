@@ -169,8 +169,10 @@ void Terrain::work() {
         }
         if (!t) t = std::make_unique<Tile>();
         world_->load(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
+        render::Planted planted;
+        if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);
-        done_.push_back({key, std::move(t)});
+        done_.push_back({key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
     }
 }
@@ -201,7 +203,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     const float dist = distance(x0, y0, x1, y1, z0, z1);
     const float fade = std::clamp(float((now_ - t.born) / 0.35), 0.0f, 1.0f);
     if (fade < 1) ++fading_;
-    if (level == kThings && t.things >= 0) thingDraws_.push_back({s, x0, y0, float(size), fade, dist});
+    if (level == kThings && t.things >= 0) thingDraws_.push_back({s, x0, y0, float(size), fade, dist, z0, z1});
 
     if (level < kFinest && dist < reach_[level + 1] && !t.sea) {
         bool ready = true, need[4];
@@ -280,6 +282,7 @@ void Terrain::upload(double time) {
                 VkBufferCopy r{m.offset, VkDeviceSize(f) * kThingMax * sizeof(Thing), bytes};
                 vkCmdCopyBuffer(gpu_->cmd, m.buffer, things_.handle, 1, &r);
                 std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
+                t.planted = std::move(g.planted);
             }
         }
     }
@@ -445,6 +448,11 @@ void Terrain::drawThings(VkPipeline p, float farthest) {
         }
         stats.things += int(first);
     }
+    if (!planting_) return;
+    plots_.clear();
+    for (auto& d : thingDraws_) if (const Slot& t = slots_[size_t(d.slot)]; d.dist <= farthest)
+        plots_.push_back({things_.address + VkDeviceSize(t.things) * kThingMax * sizeof(Thing), &t.planted, d.x, d.y, d.size, d.fade, d.z0, d.z1});
+    models_->things({frameAddress, set_, planes_, farthest, p == thingShadow_}, plots_);
 }
 
 void Terrain::drawGround(VkPipeline p, int finerThan) {

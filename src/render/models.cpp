@@ -9,6 +9,7 @@
 #include "models_cut_frag.h"
 #include "models_shade_frag.h"
 #include "models_contact_vert.h"
+#include "models_things_vert.h"
 #include "models_contact_frag.h"
 
 namespace render {
@@ -105,6 +106,11 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
     solidShadow_ = gpu.pipeline(d);
     d.frag = models_shade_frag;
     cutShadow_ = gpu.pipeline(d);
+    thingLayout_ = gpu.layout(56, land, setLayout_);
+    p.vert = d.vert = models_things_vert, p.layout = d.layout = thingLayout_;
+    thing_[0][1] = gpu.pipeline(p), thing_[1][1] = gpu.pipeline(d);
+    p.frag = models_frag, d.frag = {};
+    thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
     count_.resize(pack_.models.size() * 4);
     return true;
 }
@@ -114,9 +120,9 @@ void Models::shutdown() {
     gpu_->waitIdle();
     for (auto* b : {&vertices_, &indices_, &tables_}) gpu_->destroy(*b);
     for (auto* i : {&base_, &surface_}) gpu_->destroy(*i);
-    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_}) vkDestroyPipeline(gpu_->device, *p, nullptr), *p = VK_NULL_HANDLE;
-    vkDestroyPipelineLayout(gpu_->device, layout_, nullptr), vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
-    layout_ = VK_NULL_HANDLE, setLayout_ = VK_NULL_HANDLE, gpu_ = nullptr;
+    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) vkDestroyPipeline(gpu_->device, *p, nullptr), *p = VK_NULL_HANDLE;
+    vkDestroyPipelineLayout(gpu_->device, layout_, nullptr), vkDestroyPipelineLayout(gpu_->device, thingLayout_, nullptr), vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
+    layout_ = thingLayout_ = VK_NULL_HANDLE, setLayout_ = VK_NULL_HANDLE, gpu_ = nullptr;
     list_.clear(), key_.clear(), count_.clear(), batches_.clear(), pack_.close();
 }
 
@@ -183,6 +189,69 @@ void Models::draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun) {
             if (!bound) vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, sun ? holes ? cutShadow_ : solidShadow_ : holes ? cut_ : solid_), bound = true;
             vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
             vkCmdDrawIndexed(c, count, b.count, l.index + (holes ? l.solid : 0), l.vertex, b.first);
+        }
+    }
+}
+
+void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
+    // Trees are many and thin, so they change sooner than houses.
+    static constexpr float kTree[3] = {70, 220, 700}, kHouse[3] = {110, 350, 1200};
+    constexpr int N = Planted::kSide;
+    runs_.clear();
+    for (size_t k = 0; k < tiles.size(); ++k) {
+        const ThingTile& t = tiles[k];
+        if (!t.plan || t.plan->groups.empty()) continue;
+        const float cell = t.size / N, dz = std::max({t.z0, -t.z1, 0.0f});
+        auto apart = [&](float x0, float y0, float s) { const float dx = std::max({x0, -x0 - s, 0.0f}), dy = std::max({y0, -y0 - s, 0.0f}); return std::sqrt(dx * dx + dy * dy + dz * dz); };
+        // Beyond the last change of level a tile is one draw for each of its models; nearer it goes by squares.
+        const bool whole = apart(t.x, t.y, t.size) * far_ > kHouse[2];
+        float d[Planted::kSquares];
+        if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
+            uint32_t i, j;
+            Planting::corner(q, i, j);
+            const float x = t.x + float(i) * cell, y = t.y + float(j) * cell;
+            d[q] = apart(x, y, cell);
+            if (d[q] > v.farthest) { d[q] = -1; continue; }
+            if (!v.sun) for (int p = 0; p < 5; ++p) {
+                const float* a = v.planes[p];
+                if (a[0] * (a[0] > 0 ? x + cell + 15 : x - 15) + a[1] * (a[1] > 0 ? y + cell + 15 : y - 15) + a[2] * (a[2] > 0 ? t.z1 : t.z0) + a[3] < 0) { d[q] = -1; break; }
+            }
+        }
+        for (const Planted::Group& g : t.plan->groups) {
+            const Pack::Model& m = pack_.models[g.model];
+            if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit}); continue; }
+            const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
+            int open = -1;                                              // the level of the run being gathered
+            uint32_t from = 0;
+            auto close = [&](uint32_t to) { if (open >= 0 && g.at[to] > g.at[from]) runs_.push_back({uint32_t(k), g.model, uint32_t(open), g.first + g.at[from], uint32_t(g.at[to] - g.at[from]), g.fit}); };
+            for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
+                if (g.at[q + 1] == g.at[q]) continue;                   // nothing of it here: the run goes on
+                int level = -1;
+                if (d[q] >= 0) { const float e = d[q] * far_; level = std::min(int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]) + int(v.sun), int(m.levels) - 1); }
+                if (level != open) close(q), open = level, from = q;
+            }
+            close(Planted::kSquares);
+        }
+    }
+    if (runs_.empty()) return;
+    VkCommandBuffer c = gpu_->cmd;
+    const VkDescriptorSet sets[2] = {v.land, set_};
+    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, thingLayout_, 0, 2, sets, 0, nullptr);
+    vkCmdBindIndexBuffer(c, indices_.handle, 0, VK_INDEX_TYPE_UINT16);
+    struct { VkDeviceAddress frame, things, tables; uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; } push{v.frame, 0, tables_.address, 0, v.sun, 0, 0, 0, 0, 1, 0};
+    static_assert(sizeof push == 56);
+    for (int holes = 0; holes < 2; ++holes) {
+        bool bound = false;
+        for (const Run& r : runs_) {
+            const Pack::Level& l = pack_.levels[pack_.models[r.model].level + r.level];
+            const uint32_t count = holes ? l.indices - l.solid : l.solid;
+            if (!count) continue;
+            if (!bound) vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, thing_[v.sun][holes]), bound = true;
+            const ThingTile& t = tiles[r.tile];
+            push.things = t.things, push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = pack_.models[r.model].level + r.level, push.model = r.model, push.fit = r.fit;
+            vkCmdPushConstants(c, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+            vkCmdDrawIndexed(c, count, r.count, l.index + (holes ? l.solid : 0), l.vertex, r.first);
+            stats.mapTriangles += int(count / 3 * r.count), ++stats.mapDraws;
         }
     }
 }

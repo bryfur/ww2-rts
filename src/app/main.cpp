@@ -54,6 +54,7 @@ private:
     Gpu gpu_;
     Terrain terrain_;
     render::Models models_;
+    render::Planting planting_;
     Text text_;
     Labels labels_;
     Camera cam_;
@@ -169,6 +170,7 @@ void App::hud(float w, float h) {
     snprintf(b, sizeof b, "tiles %d of %d, waiting for %d", st.tiles, st.resident, st.pending), line(b);
     snprintf(b, sizeof b, "trees and houses %d", st.things), line(b);
     snprintf(b, sizeof b, "models %d in %d draws, %.2f million triangles", models_.stats.things, models_.stats.draws, models_.stats.triangles / 1e6), line(b);
+    snprintf(b, sizeof b, "map: %d draws, %.2f million triangles", models_.stats.mapDraws, models_.stats.mapTriangles / 1e6), line(b);
 }
 
 void App::zoom(double factor, double sx, double sy) {
@@ -298,7 +300,7 @@ int App::shots() {
         save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
-        printf(") cpu %.2f ms, %d tiles, %d things\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things);
+        printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
         fflush(stdout);
     }
     return 0;
@@ -368,6 +370,7 @@ int App::run(const Options& o) {
             printf("%zu models of our own, %u texture pages, in %.0f ms\n", models_.pack().models.size(), models_.pack().pages, seconds(Clock::now() - t) * 1000);
         else fprintf(stderr, "%s: drawn with the simple shapes\n", error.c_str());
         if (gpu_.small) models_.fine = 0.6f;
+        if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
     game_.staff = o.staff;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();

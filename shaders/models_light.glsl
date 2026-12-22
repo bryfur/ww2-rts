@@ -7,32 +7,35 @@ layout(location = 0) in vec3 vPos;
 layout(location = 1) in vec3 vNormal;
 layout(location = 2) in vec3 vUv;
 layout(location = 3) in vec4 vTone;
-layout(location = 4) flat in uint vWho;
+layout(location = 4) flat in uvec4 vWhat;                   // kind | burnt << 8, tint, paint
 layout(location = 0) out vec4 outColour;
 
 vec3 dyed(vec3 c, vec4 t) { return mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))), t.a) * pow(t.rgb * (255.0 / 128.0), vec3(2.2)); }
 
 void main() {
-    Instance i = instances.i[vWho];
-    uint kind = tables.shapes.s[i.model].kind;
+    uint kind = vWhat.x & 0xffu;
     vec4 b = texture(base, vUv), s = texture(surface, vUv);
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
 #ifdef CUT
     if (kind == TREE) {                                     // leaves fall in their order; what is left are twigs
-        float bare = 1.0 - leaves(frame.season + 0.25 * (float(i.tint & 0xffu) / 255.0 - 0.5));
+        float bare = 1.0 - leaves(frame.season + 0.25 * (float(vWhat.y & 0xffu) / 255.0 - 0.5));
         if (s.g > 0.004 && s.g < bare * 1.02) b = vec4(vec3(0.13, 0.105, 0.085) * (0.7 + b.g), s.a);
+        else if (s.g > 0.004) {                             // and turn before they fall
+            float k = float(vWhat.y & 0xffu) / 255.0, pale = dot(b.rgb, vec3(0.3, 0.6, 0.1));
+            b.rgb = mix(b.rgb, mix(vec3(0.62, 0.44, 0.06), vec3(0.42, 0.15, 0.03), fract(k * 5.1)) * (0.25 + 3.0 * pale), 0.85 * turned(frame.season + 0.5 * (k - 0.5) + 0.3 * (s.g - 0.5)));
+        }
         s.a = 1.0, s.g = 0.0;
     }
     if (b.a < 0.5) discard;
 #endif
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
-    c = mix(c, dyed(c, unpackUnorm4x8(i.paint)), mask);
-    c = dyed(c, unpackUnorm4x8(i.tint)) * (kind >= HOUSE && kind <= TREE ? 0.80 : 0.62);        // the game's picture is brighter than the light they are painted in
+    c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
+    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind >= HOUSE && kind <= TREE ? 0.80 : 0.62);        // the game's picture is brighter than the light they are painted in
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
-    float burnt = float(i.state >> 16 & 0xffu) / 255.0;
+    float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
         float k = smoothstep(0.35, 0.75, corner * 0.6 + rough * 0.4);
         c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);

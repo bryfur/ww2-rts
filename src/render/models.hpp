@@ -4,7 +4,9 @@
 #pragma once
 #include "gpu.hpp"
 #include "pack.hpp"
+#include "planting.hpp"
 #include "view.hpp"
+#include <span>
 #include <vector>
 
 namespace render {
@@ -38,10 +40,14 @@ public:
     void add(const Instance& i, float dist);
     void end();
     void draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun = false);
+    // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
+    struct ThingTile { VkDeviceAddress things; const Planted* plan; float x, y, size, fade, z0, z1; };      // corner and heights from the eye
+    struct ThingView { VkDeviceAddress frame; VkDescriptorSet land; const float (*planes)[4]; float farthest; bool sun; };
+    void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};
     float fine = 1;
-    struct Stats { int things = 0, triangles = 0, draws = 0; } stats;
+    struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0; } stats;
 
 private:
     struct Batch { uint32_t model, level, first, count; };
@@ -53,6 +59,10 @@ private:
     VkDescriptorSet set_ = VK_NULL_HANDLE;
     VkPipelineLayout layout_ = VK_NULL_HANDLE;
     VkPipeline solid_ = VK_NULL_HANDLE, cut_ = VK_NULL_HANDLE, solidShadow_ = VK_NULL_HANDLE, cutShadow_ = VK_NULL_HANDLE, contact_ = VK_NULL_HANDLE;
+    VkPipeline thing_[2][2] = {};                       // [sun][with holes]
+    VkPipelineLayout thingLayout_ = VK_NULL_HANDLE;
+    struct Run { uint32_t tile, model, level, first, count; float fit; };
+    std::vector<Run> runs_;
     std::vector<Instance> list_;
     std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
     std::vector<Batch> batches_;

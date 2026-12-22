@@ -28,6 +28,9 @@ def done(M, length, extra=()):
     """what every script ends with: --draft: only my own pictures; else unwrap, bake, reduce, check and export with common/"""
     M.build(); n = {k: m.triangles() for k, m in M.parts.items()}
     print('TRIANGLES', M.name, M.triangles(), n, {of: 1 + sum(c[1] == of for c in M.copies) for of in {c[1] for c in M.copies}})
+    if '--look' in sys.argv:
+        for k in (1, 2, 3):
+            for o in M.levels[k].objects: o.hide_render = True
     if '--look' in sys.argv: sheet(M.name, M.materials, length, extra=extra); return
     here = os.path.dirname(os.path.abspath(__file__)); own = os.path.join(here, '..')
     sys.path.insert(0, own if os.path.isdir(os.path.join(own, 'common')) else os.path.join(here, '../../../../assets/tools/assets'))
@@ -65,7 +68,7 @@ def shoot(path, target, direction, width, ortho=False, res=(900, 640), lens=70):
 def sheet(name, materials, length=5, out='shots/assets', mid=0.9, extra=()):
     """views into out/name_*.png and all together into out/name.png"""
     os.makedirs(out, exist_ok=True); stage(); L = length
-    m = man((L * .05, L * .5 + .4, 0)).build(materials, bpy.context.scene.collection)
+    m = bpy.data.objects.new('man', man((L * .05, L * .5 + .4, 0)).data(materials)); bpy.context.scene.collection.objects.link(m)
     views = [('a', (0, 0, mid * .7), (1, .75, .75), L * 1.25, False), ('b', (0, 0, mid * .7), (-1, -.75, .80), L * 1.25, False),
              ('side', (0, 0, mid), (0, 1, 0.0001), L * 1.12, True), ('front', (0, 0, mid * 1.15), (1, 0, 0.0001), L * .95, True),
              ('top', (0, 0, 0), (0, .001, 1), L * 1.12, True), ('rear', (0, 0, mid * 1.2), (-1, 0, .0001), L * .95, True)] + list(extra)

@@ -242,9 +242,12 @@ lorry	Italy	ItalianTruck
 lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
+gun tractor	Italy	Pavesi Pavesi TL37	1938-01-01	
+gun tractor	Italy	Pavesi		1938-01-01
 gun tractor	United Kingdom	MorrisC8
 supply carrier	France	UE
 motorcycle	France	ReneGillet
+motorcycle	Italy	Guzzi
 motorcycle	United Kingdom	NortonBig4
 staff car	France	Traction
 staff car	Italy	ItalianCar
@@ -676,6 +679,8 @@ G.50	Spain	G50_National
 Z.501	Spain	Z501_National
 Z.506	Spain	Z506_National
 Ro.37	Spain	Ro37_National
+Do J Wal	Spain	DoWalSpanish
+Do J Wal	*	DoWal
 Breguet 19	*	Breguet19
 NiD 52	*	NiD52
 # Italy's aircraft (tools/assets/guns/planes7.py, planes8.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.

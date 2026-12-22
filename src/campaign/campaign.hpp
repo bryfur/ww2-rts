@@ -5,6 +5,8 @@
 // files or clocks, stored state is integers, and the same start and seed always give the same war. ground.cpp and
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
+#include "nation/nation.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -71,7 +73,7 @@ struct Nation {
 };
 
 enum class Mission : uint8_t { Stand, Hold, Attack, Reserve, Withdraw, Refuge };        // Refuge: to a neutral border, and be interned
-enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned };   // Away: in a sector opened as a company battle
+enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned, Disbanded };   // Away: in a sector opened as a company battle
 enum class Rail : uint8_t { None, Marching, Loading, Riding, Unloading };
 
 struct Unit {                                                   // a division, or a brigade that fights by itself
@@ -96,6 +98,9 @@ struct Unit {                                                   // a division, o
     int8_t front = 0;                                           // squares of front it holds
     int16_t cut = 0;                                            // hours without a way home
     int32_t lost = 0;                                           // men, in the last hour
+    int16_t ammo = 1000, fuel = 1000;                           // as `supply`, which is food and fodder: 1000 is all its columns carry
+    int16_t formation = -1;                                     // in the economy that raised it
+    int32_t toll = 0;                                           // men lost since the economy last counted
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
     std::vector<int32_t> path;                                  // squares, next last
     bool gone_() const { return state >= State::Destroyed; }
@@ -151,9 +156,36 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event { int32_t hour; int32_t cell; std::string text; };
 
 // ---- A sector handed to the company battle, and what comes back -----------------------------------------------
-struct Force { int unit; int men, tanks, guns, cohesion, supply, fatigue, dug, experience, facing; Mission mission; int cell, assault; };
+struct Force { int unit; int men, tanks, guns, cohesion, supply, fatigue, dug, experience, facing; Mission mission; int cell, assault, ammo, fuel; };
 struct Sector { int cell, reach, hour; std::vector<Force> forces; };
-struct Outcome { struct Line { int unit, men, tanks, broken, guns, cohesion, supply, fatigue, cell; }; std::vector<Line> lines; int hours = 0; };
+struct Outcome { struct Line { int unit, men, tanks, broken, guns, cohesion, supply, fatigue, cell, ammo = -1, fuel = -1; }; std::vector<Line> lines;      // -1: as before
+    int hours = 0; };
+
+// ---- The country behind an army: Germany's war economy, src/nation ---------------------------------------------
+// Once a day the campaign tells it what the fronts used and lost and which regions are held; it answers with shells, fuel,
+// men, weapons and new divisions. Without `files` there is none: transport alone limits supply, and men come as Nation::replace says.
+int64_t shellLoad(const Type& t);                              // kilograms its columns carry when full
+int64_t fuelLoad(const Type& t);
+constexpr int kParts[nation::kShells] = {180, 330, 300, 50, 50, 90};     // how an army's shells divide; the same as in data/nation/events_history.tsv
+struct Country {
+    std::shared_ptr<const nation::Files> files;                 // these three never change
+    std::vector<std::vector<int32_t>> regions;                  // [region]: squares that decide who holds it
+    std::vector<std::vector<int16_t>> kinds;                    // [Type]: divisions of the economy it stands for
+    uint8_t nation = 0;
+    nation::Economy economy;
+    uint8_t following = 1;                                      // history's decisions, until the player signs his own
+    std::vector<uint8_t> taken;                                 // [event of the economy's file]: done
+    struct Depot {                                              // at the railheads of a front, kilograms and men
+        int64_t shells[nation::kShells] = {}, fuel = 0, avgas = 0, men = 0;
+        int64_t usedShells = 0, usedFuel = 0, usedAvgas = 0;    // today
+        int64_t dayShells = 0, dayFuel = 0, dayAvgas = 0;       // a usual day
+    } depot[nation::kFronts];
+    int64_t tanks = 0, guns = 0, planes[4] = {};                // arrived and not yet handed out, thousandths; planes by Role
+    int32_t countedTanks = 0, countedPlanes = 0, countedGuns = 0;       // written off so far; guns with the troops yesterday
+    int32_t metres = 0;                                         // of track the railway troops can relay in a day
+    nation::Demand asked;                                       // on a usual day lately; for forecasts, not saved
+    explicit operator bool() const { return files != nullptr; }
+};
 
 class Campaign {
 public:
@@ -174,6 +206,7 @@ public:
     std::vector<uint8_t> flow;                                  // supply that reaches a square, 0..100
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
+    Country home;
     int32_t hour = 0;                                           // since midnight, 1 September 1939
     int32_t version = 0;                                        // counts changes of ownership, for drawing
     uint64_t seed = 1;
@@ -196,6 +229,8 @@ public:
     bool enemies(uint8_t a, uint8_t b) const { return nations[a].foes >> b & 1; }
     bool friends(uint8_t a, uint8_t b) const { return a == b || (nations[a].friends >> b & 1); }
     float power(const Unit& u, bool attacking) const;           // before ground; a full German infantry division is about 28
+    int stores(const Unit& u) const { const int s = std::min(u.supply, u.ammo); return types[size_t(u.type)].motorised ? std::min<int>(s, u.fuel) : s; }      // the shortest of what it needs
+    nation::Front frontOf(int cell) const { return nation::Front(front_.empty() ? 0 : front_[size_t(cell)]); }
     float shield(const Unit& u) const;                          // what the ground and digging multiply a defender by
     const std::vector<int>& at(int cell) const { static const std::vector<int> none; return slot_[size_t(cell)] < 0 ? none : piles_[size_t(slot_[size_t(cell)])]; }     // units holding ground there
     int hostileNear(int cell, uint8_t nation) const { return threat_[nation].empty() ? 0 : threat_[nation][size_t(cell)]; }
@@ -237,6 +272,12 @@ private:
     void retreat(int index, int from);
     // supply.cpp
     void supplies();
+    void feed(Unit& u, float points, const float (&share)[nation::kFronts][2]);
+    void rations(float (&share)[nation::kFronts][2]) const;
+    // economy.cpp
+    void muster();                                              // ties the divisions of the first morning to the economy's
+    void account();                                             // once a day
+    void recruit(const nation::Supply::Arrival& a);
     // command.cpp
     void look();
     void command();
@@ -265,6 +306,7 @@ private:
     std::vector<std::pair<int, int>> edge_;                     // squares along the borders of 1939, and the square beyond
     std::vector<int> at_war_;                                   // countries at war
     std::vector<std::vector<int>> under_;                       // units below each headquarters, at any depth
+    std::vector<uint8_t> front_;                                // [cell]: the economy's front it belongs to
     std::vector<Zone> zones_;
     int zonesWide_ = 0, zonesHigh_ = 0;
     uint8_t soviet_ = 0;

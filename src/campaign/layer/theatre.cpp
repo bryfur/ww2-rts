@@ -125,6 +125,7 @@ bool Theatre::event(const SDL_Event& e, View& v, Game&) {
 }
 
 void Theatre::update(View& v, Game& g) {
+    g.war = war_.get();
     if (!war_) return;
     // Catch up with the clock: at once when far behind (a screenshot, a long jump), a slice of a frame at a time otherwise.
     const int due = int(g.minutes() / 60);
@@ -388,7 +389,7 @@ void Theatre::counters(View& v, Game& g) {
             if (moving) { float ax, ay, bx, by; if (project(v, gr.mapX(u.cell), gr.mapY(u.cell), ax, ay) && project(v, gr.mapX(to), gr.mapY(to), bx, by)) hx = std::atan2(by - ay, bx - ax); }
             const bool big = t.men >= 9000 || t.name.find("ivision") != std::string::npos;
             s.piece.look = kindOf(u) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!c.war(u.nation)) << 21 | uint32_t(std::min<size_t>(2, s.units.size() - 1)) << 24;
-            s.piece.strength = float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = float(u.supply) / 1000, s.piece.heading = hx;
+            s.piece.strength = float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = float(c.stores(u)) / 1000, s.piece.heading = hx;
             s.piece.size = 25 * S * (0.72f + 0.28f * (1 - ramp(220e3f, 480e3f, dist)));
             if (dist < 380e3f || !c.war(u.nation)) s.label = shortName(u.name);
             if (!c.war(u.nation)) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
@@ -415,7 +416,7 @@ void Theatre::counters(View& v, Game& g) {
                 const Unit& u = c.units[size_t(i)];
                 double m = std::max(1.0f, c.power(u, false));
                 s.x += place[size_t(i)].x * m, s.y += place[size_t(i)].y * m, w += m;
-                men += float(u.men), start += float(u.start), sup += float(u.supply) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(u)], vague += place[size_t(i)].vague, moving += u.next >= 0;
+                men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(u)], vague += place[size_t(i)].vague, moving += u.next >= 0;
             }
             s.x /= w, s.y /= w;
             // On its strongest division's ground rather than in the empty middle.
@@ -593,7 +594,8 @@ void Theatre::card(View& v, const Shown& s) {
         if (!ours) { l.push_back(c.nations[u.nation].name + ", as last reported"); continue; }
         l.push_back(std::to_string(u.men) + " men, " + (u.tanks ? std::to_string(u.tanks) + " tanks, " : "") + std::to_string(u.guns) + " guns");
         if (!c.war(u.nation)) { l.push_back(u.state == State::Mobilising ? "mobilising" : c.nations[u.nation].name + ", neutral"); continue; }
-        snprintf(b, sizeof b, "cohesion %d %%, supply %d %%, fatigue %d %%", u.cohesion / 10, u.supply / 10, u.fatigue / 10), add();
+        snprintf(b, sizeof b, "cohesion %d %%, fatigue %d %%", u.cohesion / 10, u.fatigue / 10), add();
+        snprintf(b, sizeof b, "food %d %%, shells %d %%, fuel %d %%", u.supply / 10, u.ammo / 10, u.fuel / 10), add();
         l.push_back(u.state == State::Mobilising ? "mobilising" : u.train != Rail::None ? "moving by rail" : u.state == State::Routed ? "in flight" : u.state == State::Withdrawing ? "giving way" : mission[int(u.mission)]);
         if (u.cut >= 24) l.back() += ", surrounded for " + std::to_string(u.cut / 24) + (u.cut >= 48 ? " days" : " day");
         if (u.held) l.back() += ", under your orders";

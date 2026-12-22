@@ -13,7 +13,8 @@ float Campaign::power(const Unit& u, bool attacking) const {
     f *= 0.5f + float(u.experience) / 1000;
     f *= 1 + float(nations[u.nation].skill) / 100;
     f *= 0.25f + 0.75f * float(u.cohesion) / 1000;
-    f *= u.supply >= 300 ? 1.0f : 0.45f + 0.55f * float(u.supply) / 300;
+    const int have = std::min(u.supply, u.ammo);
+    f *= have >= 300 ? 1.0f : 0.45f + 0.55f * float(have) / 300;
     f *= 1 - 0.35f * float(u.fatigue) / 1000;
     if (u.state == State::Mobilising) f *= 0.5f;
     if (t.kind == Type::Fortress && attacking) f *= 0.3f;
@@ -182,7 +183,7 @@ void Campaign::retreat(int i, int from) {
     // Fortress troops and garrisons do not leave; nor does a unit whose only way out leads past the enemy, until it must.
     const bool caught = to >= 0 && hostileNear(to, u.nation) > 1 && hostileNear(from, u.nation) > 2;
     if (to < 0 || t.kind == Type::Fortress || (city && u.cut > 24)) {
-        if (u.cohesion < 130 || (u.supply == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
+        if (u.cohesion < 130 || (std::min(u.supply, u.ammo) == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
         return;
     }
     if (u.cohesion < 60) { leave(u, State::Destroyed, 60); return; }

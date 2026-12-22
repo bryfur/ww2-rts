@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace nation {
@@ -187,11 +188,13 @@ struct Month {                                  // the books of one month, the s
     int32_t manned = 0, armed = 0, supplied = 0, drilled = 0, power = 0;
     int32_t planes = 0;                         // fighters and bombers with the squadrons, by the fuel they get
     int32_t machines = 0, stores = 0;           // what industry and the forces need from the civilian shops, thousandths met
+    int32_t spare = 0;                          // no gaps between fields: a saved month is the same bytes every time
     int64_t hands[2] = {};                      // workers the metal industries need; mines, steel and chemicals
     int64_t weak = 0;                           // called up too young or too old for the front
     Limit tightest(Shop s) const;
     Limit tightestPlant(Plant p) const;
 };
+static_assert(std::has_unique_object_representations_v<Month>);
 struct Formation {
     int16_t type = 0, number = 0;
     enum Stage : uint8_t { Forming, Field, Refit, Gone } stage = Forming;
@@ -214,6 +217,7 @@ public:
     // What the war does to the economy. The campaign calls these; the stand-alone run takes them from events_history.tsv.
     void route(int id, bool open) { route_[size_t(id)] = open; }
     void hold(int region, int thousandths) { held_[size_t(region)] = thousandths; }
+    int held(int region) const { return held_[size_t(region)]; }
     void bomb(Plant p, int thousandths);        // of its plants out of action; they are repaired over the next months
     void bomb(Shop s, int thousandths);
     void seize(Mat m, int64_t kilograms) { stock_[m] += kilograms, now_.imported[m] += kilograms; }
@@ -236,6 +240,8 @@ public:
     int64_t strength(Service s) const { return service_[s]; }
     int64_t field() const { return field_; }    // men with the divisions of the field army
     int64_t establishment(int64_t* kinds = nullptr) const;      // their full number, and their weapons in thousandths of a piece
+    // Shells, fuel, men and weapons that have left the depots and not yet arrived, as if asked for.
+    Demand onTheWay() const;
     int raised(int type) const { return raised_[type]; }
     int64_t capacity(Plant p) const;            // a month, as it can work today
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
@@ -312,7 +318,8 @@ struct Schedule {                               // data/nation/nations.tsv
 };
 
 // ---- Reading the files (load.cpp) -----------------------------------------------------------------------------
-struct Change { int day; std::string key; int64_t value; std::string source; };
+struct Change { int day; std::string key; int64_t value; std::string source, needs; };
+// One line of events_history.tsv. `needs` names a region: what is taken with a country is only taken once it is held.
 struct Series { std::string id; int from, to; double value; std::string unit, source, confidence, note; };       // months from..to, value a month
 struct Files {
     std::shared_ptr<Data> data = std::make_shared<Data>();
@@ -323,6 +330,12 @@ struct Files {
 };
 bool load(const std::string& folder, Files& f, std::string& error);
 std::string findData(const std::string& program);               // data/nation beside the program or above the current folder
+
+// History's decisions of today, and one event. The campaign uses these; what the fronts do and which regions are held it knows itself.
+void decide(const Files& f, Economy& e);
+bool happen(const Change& c, Economy& e);
+// The army asks for the weapons it is short of: a fifteenth a day, each front by its weight.
+void ask(const Economy& e, Demand& d, const int64_t (&weight)[kFronts]);
 
 // The war as it went, for running the economy alone: applies the decisions and events of a day and makes up the demand.
 struct Replay {

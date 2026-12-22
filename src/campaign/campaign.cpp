@@ -42,6 +42,7 @@ void Campaign::begin() {
     }
     for (auto& w : wings) w.zone = -1;
     index();
+    if (home) muster();
 }
 
 // Everything that can be worked out from the saved state.
@@ -135,6 +136,7 @@ void Campaign::step() {
     move();
     hold();
     rest();
+    if (home && hour % 24 == 23) account();
     ++hour;
 }
 
@@ -268,6 +270,7 @@ void Campaign::enlist(Unit u) {
 void Campaign::arrivals() {
     if (hour % 24 != 6) return;
     for (auto& u : later) {
+        if (home && u.nation == home.nation && !home.kinds[size_t(u.type)].empty()) continue;       // its country forms it, when it can
         if (hour / 24 != u.ready / 24 || nations[u.nation].fallen || !friends(u.nation, owner[size_t(u.cell)])) continue;
         nations[u.nation].start += u.men;
         enlist(u);
@@ -358,8 +361,10 @@ void Campaign::rest() {
         const Type& t = types[size_t(u.type)];
         const bool touched = at_war && hostileNear(u.cell, u.nation) > 0 && u.inField();
         if (at_war && u.state != State::Mobilising) {
-            int use = u.state == State::OnTrain ? 2 : 4 + (moving ? (t.motorised ? 9 : 5) : 0) + (fighting ? 10 : 0);
-            u.supply = int16_t(std::max(0, u.supply - use));
+            // What the columns carry lasts three days of bread and oats, a night and two days of fighting, 250 km for lorries. Invented.
+            u.supply = int16_t(std::max(0, u.supply - (u.state == State::OnTrain ? 7 : moving && !t.motorised ? 30 : 13)));
+            if (moving && u.inField()) u.fuel = int16_t(std::max(0, u.fuel - (t.motorised ? 30 : 10)));
+            if (fighting) u.ammo = int16_t(std::max(0, u.ammo - 25));
         }
         if (moving && u.inField()) u.fatigue = int16_t(std::min(1000, u.fatigue + (t.motorised ? 6 : 10) + (night() ? 5 : 0)));
         else u.fatigue = int16_t(std::max(0, u.fatigue - (fighting ? 0 : touched ? 12 : 22)));
@@ -368,22 +373,29 @@ void Campaign::rest() {
         const int most = at_war ? spirit_[u.nation] - (u.cut > 48 ? 150 : 0) : 1000;
         if (u.cohesion > most && hour % 2) --u.cohesion;
         if (!fighting && u.cohesion < most) {
-            float back = (touched ? 4.0f : moving ? 7.0f : 15.0f) * (0.6f + float(u.experience) / 1300) * std::min(1.0f, float(u.supply) / 350);
+            float back = (touched ? 4.0f : moving ? 7.0f : 15.0f) * (0.6f + float(u.experience) / 1300) * std::min(1.0f, float(stores(u)) / 350);
             if (u.cut > 24) back *= 0.5f;
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
-        if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
+        if ((u.supply == 0 || (u.ammo == 0 && touched)) && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
         if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (touched ? 10 : 6)));
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
-        if (hour % 24 == 23 && at_war && !touched && u.cut == 0 && u.supply > 400 && u.men < u.start) u.men = std::min(u.start, u.men + nations[u.nation].replace);
+        if (hour % 24 == 23 && at_war && !touched && u.cut == 0 && u.supply > 400 && u.men < u.start) {
+            int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
+            if (home && u.nation == home.nation) {              // those the depots of his front have sent
+                auto& d = home.depot[frontOf(u.cell)];
+                n = int(std::min<int64_t>(n, d.men)), d.men -= n;
+            }
+            u.men += n;
+        }
         if (u.state == State::Withdrawing || u.state == State::Routed) if (u.cohesion > 520 && !touched) u.state = State::Ready;
-        u.lost = 0;
+        u.toll += u.lost, u.lost = 0;
         // Stragglers: on forced retreats by night and through broken country a division melts a little every day.
         if (at_war && must && moving && spirit_[u.nation] < 900) {
             int n = draw(float(u.men) * float(1000 - spirit_[u.nation]) / 1000 * 0.0016f, int(i), 8);
-            u.men -= n, nations[u.nation].prisoners += n;
+            u.men -= n, u.toll += n, nations[u.nation].prisoners += n;
         }
         // Face the nearest enemy it knows of.
         if (touched) {
@@ -406,7 +418,7 @@ void Campaign::rest() {
         int lost = k.dead + k.prisoners + k.interned;
         if (men * 100 < int64_t(k.start) * 5 && lost * 2 > k.start) k.fallen = true, say(-1, k.name + ": the last organised resistance ends");
     }
-    for (auto& u : units) if (!u.gone_() && u.inField() && nations[u.nation].fallen) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, nations[u.nation].prisoners += u.men, u.men = 0;
+    for (auto& u : units) if (!u.gone_() && u.inField() && nations[u.nation].fallen) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;
 }
 
 void Campaign::leave(Unit& u, State end, int percent) {
@@ -416,7 +428,7 @@ void Campaign::leave(Unit& u, State end, int percent) {
     else n.prisoners += taken, n.dead += (u.men - taken) / 5;                           // the others scatter and go home
     n.tanksLost += u.tanks + u.broken;
     say(u.cell, u.name + (end == State::Interned ? " crosses the border and is interned" : end == State::Captured ? " lays down its arms" : " is destroyed"));
-    u.lost = u.men, u.men = 0, u.tanks = u.broken = u.guns = 0;
+    u.lost = u.men, u.toll += u.men, u.men = 0, u.tanks = u.broken = u.guns = 0;
     u.endCell = u.cell, u.endHour = hour;
     put(int(&u - units.data()), -1);
     u.state = end, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;
@@ -438,7 +450,7 @@ Sector Campaign::open(int cell, int reach) {
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (!u.inField() || ground->apart(u.cell, cell) > reach) continue;
-        s.forces.push_back({int(i), u.men, u.tanks, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.facing, u.mission, u.cell, u.assault});
+        s.forces.push_back({int(i), u.men, u.tanks, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.facing, u.mission, u.cell, u.assault, u.ammo, u.fuel});
         u.state = State::Away, u.next = -1, u.gone = 0;
     }
     index();
@@ -454,9 +466,11 @@ void Campaign::close(const Outcome& o) {
         u.lost = std::max(0, u.men - l.men);
         u.men = l.men, u.tanks = int16_t(l.tanks), u.broken = int16_t(l.broken), u.guns = int16_t(l.guns);
         u.cohesion = int16_t(l.cohesion), u.supply = int16_t(l.supply), u.fatigue = int16_t(l.fatigue);
+        if (l.ammo >= 0) u.ammo = int16_t(l.ammo);
+        if (l.fuel >= 0) u.fuel = int16_t(l.fuel);
         if (l.cell >= 0 && ground->land[size_t(l.cell)] && l.cell != u.cell) u.cell = l.cell, u.path.clear(), u.assault = -1;
         u.state = u.men <= 0 ? State::Destroyed : u.cohesion < 200 ? State::Routed : u.cohesion < 400 ? State::Withdrawing : State::Ready;
-        if (u.gone_()) u.endCell = u.cell, u.endHour = hour;
+        if (u.gone_()) u.endCell = u.cell, u.endHour = hour, u.toll += u.lost;
     }
     for (auto& u : units) if (u.state == State::Away) u.state = State::Ready;              // not mentioned: nothing happened to it
     index();

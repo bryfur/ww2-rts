@@ -138,7 +138,7 @@ void Campaign::attack(int index) {
         float p = power(u, true);
         strength += p, sx += g.x(u.cell) * double(p), sy += g.y(u.cell) * double(p);
         if (types[size_t(u.type)].motorised) fast += p;
-        supply += float(u.supply), cohesion += float(u.cohesion);
+        supply += float(stores(u)), cohesion += float(u.cohesion);
     }
     q.until = hour + 9 + int(unit(index, 60) * 4);
     if (mine.empty()) return;
@@ -432,14 +432,14 @@ void Campaign::defend(int index) {
         if (enemies(me, g.home[size_t(s.first)]) || g.fort[size_t(s.first)] > 30) continue;             // not into the enemy's own land
         float gather = 0;
         int count = 0;
-        for (int i : mine) if (const Unit& u = units[size_t(i)]; types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && u.supply > 250 && g.apart(u.cell, s.first) <= 5) gather += power(u, true), ++count;
+        for (int i : mine) if (const Unit& u = units[size_t(i)]; types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && stores(u) > 250 && g.apart(u.cell, s.first) <= 5) gather += power(u, true), ++count;
         float there = expected(me, s.first, 1) * 1.35f + 0.35f * (expected(me, s.first, 4) - expected(me, s.first, 1));
         if (count >= 2 && gather > bold * there && gather - bold * there > best) best = gather - bold * there, at_ = s.first;
     }
     if (at_ >= 0) {
         const bool fresh = q.plan != Hq::Strike || q.objective < 0 || g.apart(q.objective, at_) > 4;
         q.plan = Hq::Strike, q.objective = at_, q.hold = hour;
-        for (int i : mine) if (Unit& u = units[size_t(i)]; types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && u.supply > 250 && g.apart(u.cell, at_) <= 5) send(u, Mission::Attack, at_, nation.planHours / 2);
+        for (int i : mine) if (Unit& u = units[size_t(i)]; types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && stores(u) > 250 && g.apart(u.cell, at_) <= 5) send(u, Mission::Attack, at_, nation.planHours / 2);
         if (fresh) say(at_, q.name + " strikes back");
         return;
     }
@@ -505,7 +505,7 @@ void Campaign::drill(int i) {
     const bool attacking = u.mission == Mission::Attack, leaving = u.mission == Mission::Withdraw || u.mission == Mission::Refuge;
     if (attacking || leaving || (u.mission == Mission::Hold && hostileNear(u.cell, u.nation))) {
         // Too worn out: rest where it stands. It takes up the order again above 720.
-        const bool spent = u.cohesion < 560 || u.fatigue > 880 || (u.supply < 90 && !u.cut);
+        const bool spent = u.cohesion < 560 || u.fatigue > 880 || (stores(u) < 90 && !u.cut);
         const bool resting = u.assault < 0 && u.path.empty() && u.next < 0 && (u.cohesion < 700 || u.fatigue > 650);
         if (!leaving && (spent || resting)) { u.assault = -1, u.path.clear(); return; }
         // Enemies next to it: attack one if the odds are right, counting every neighbour under the same orders.

@@ -11,6 +11,8 @@
 
 union SDL_Event;
 
+namespace campaign { class Campaign; }
+
 namespace app {
 
 struct View {                               // valid during one frame
@@ -83,6 +85,7 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
+    campaign::Campaign* war = nullptr;                          // the war above the battle, once the theatre layer has it
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The theatre layer's claim on the mouse: a division under the pointer, a division selected.
     bool campaignHover = false, campaignSelected = false;

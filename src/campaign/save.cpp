@@ -5,7 +5,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '1'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '2'};
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -41,6 +41,19 @@ template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(hour, version, seed);
     a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.warSince, n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.start, n.fallen); });
+    bool backed = bool(home);
+    a.number(backed);
+    if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
+    if (home && a.ok) {
+        std::vector<uint8_t> bytes;
+        if (!A::reading) bytes = home.economy.save();
+        a.list(bytes, [&](uint8_t& b) { a.number(b); });
+        if (A::reading && !home.economy.load(bytes, home.files->data)) a.ok = false;
+        a.runs(home.taken);
+        for (auto& d : home.depot) { for (auto& s : d.shells) a.number(s); all(d.fuel, d.avgas, d.men, d.usedShells, d.usedFuel, d.usedAvgas, d.dayShells, d.dayFuel, d.dayAvgas); }
+        for (auto& p : home.planes) a.number(p);
+        all(home.following, home.tanks, home.guns, home.countedTanks, home.countedPlanes, home.countedGuns, home.metres);
+    }
     a.list(hqs, [&](Hq& h) {
         a.text(h.id), a.text(h.name), a.text(h.commander), all(h.nation, h.level, h.parent, h.stance, h.leg, h.cell, h.plan, h.objective, h.until, h.hold, h.score);
         a.list(h.legs, [&](Leg& l) { a.text(l.name), all(l.cell, l.end); });
@@ -48,7 +61,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
-        all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.lost, u.endCell, u.endHour);
+        all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
     });
     a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });

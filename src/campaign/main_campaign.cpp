@@ -203,7 +203,7 @@ int main(int argc, char** argv) {
         double secs = since(t0);
         for (auto& e : c.events) printf("%-18s %02d:00  %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
         if (list) for (auto& u : c.units) if (c.war(u.nation)) {
-            const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned"};
+            const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned", "broken up"};
             const char* mi[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};
             double lon, lat;
             map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
@@ -212,6 +212,12 @@ int main(int argc, char** argv) {
         printf("%.1f s for %d days. Warsaw reached %d (%s), fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San\n", secs, days, day(m.reached), m.first.c_str(), day(m.fell), day(m.ended), day(m.soviets), m.trapped);
         printf("Poland: %d killed and wounded, %d prisoners, %d interned. Germany: %d killed and wounded, %d tanks and %d aircraft lost. West: %d squares changed hands, %d men lost by France and Britain\n",
                m.polishDead, m.polishTaken, m.polishOut, m.germanDead, m.germanTanks, m.germanPlanes, m.westChanged, m.westDead);
+        if (c.home) for (auto& q : c.home.economy.months()) {   // what the front and the works told each other
+            auto kt = [](const int64_t* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return double(s) / 1e6; };
+            printf("month %2d: shells asked %5.1f sent %5.1f made %5.1f kt; petrol and diesel asked %5.0f sent %5.0f, left %4.0f %4.0f; spirit asked %4.0f sent %4.0f; %6lld dead, %6lld hurt, %6lld replaced; %d divisions, %d forming; men %d weapons %d supplied %d, worth %d\n", q.month, kt(q.shellsAsked, nation::kShells), kt(q.fired, nation::kShells), kt(q.shells, nation::kShells),
+                   double(q.fuelAsked[1][0] + q.fuelAsked[2][0]) / 1e6, double(q.fuel[1][0] + q.fuel[2][0]) / 1e6, double(q.stock[nation::Petrol]) / 1e6, double(q.stock[nation::Diesel]) / 1e6, double(q.fuelAsked[0][1]) / 1e6, double(q.fuel[0][1]) / 1e6,
+                   (long long)q.dead, (long long)q.hurt, (long long)q.replaced, q.divisions, q.forming, q.manned, q.armed, q.supplied, q.power);
+        }
         if (!save.empty()) { auto b = c.save(); std::ofstream(save, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size())); printf("saved %zu bytes, hash %016llx\n", b.size(), (unsigned long long)c.hash()); }
         return 0;
     }

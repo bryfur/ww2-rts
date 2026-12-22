@@ -786,6 +786,17 @@ void Economy::fill(Month& m) const {
     m.planes = int32_t(part(planes, air));
 }
 
+Demand Economy::onTheWay() const {
+    Demand d;
+    for (int f = 0; f < kFronts; ++f) for (auto& t : transit_[f]) {
+        for (int c = 0; c < kShells; ++c) d.front[f].shells[c] += t[c];
+        for (int k = 0; k < 3; ++k) d.front[f].fuel[k] += t[kShells + k];
+        d.front[f].men += t[kShells + 3];
+    }
+    for (auto& p : shipments_) d.front[p.front].want[data->designs[size_t(p.design)].kind] += p.amount;
+    return d;
+}
+
 Economy project(const Economy& e, const Policy& p, int days, const Demand& daily) {
     Economy c = e;
     c.policy = p;

@@ -237,7 +237,8 @@ bool load(const std::string& folder, Files& f, std::string& error) {
         if (!open(which ? "events_history.tsv" : "choices_history.tsv")) return false;
         auto& list = which ? f.events : f.choices;
         for (size_t i = 0; i < t.rows.size(); ++i) {
-            Change c{0, t.at(i, "key"), t.scaled(i), t.at(i, "source")};
+            Change c{0, t.at(i, "key"), t.scaled(i), t.at(i, "source"), which ? t.at(i, "needs") : ""};
+            if (!c.needs.empty() && d.region(c.needs) < 0) return fail(t, i, "unknown region " + c.needs);
             if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
             Policy probe;
             if (which ? !event(nullptr, nullptr, d, c.key, 0) : !set(probe, d, c.key, 0)) return fail(t, i, "unknown key " + c.key);
@@ -292,6 +293,21 @@ std::string findData(const std::string& program) {
 }
 
 // ---- The war as it went ---------------------------------------------------------------------------------------
+void decide(const Files& f, Economy& e) {
+    for (auto& c : f.choices) if (c.day == e.today()) set(e.policy, *e.data, c.key, c.value);
+}
+bool happen(const Change& c, Economy& e) { return event(&e, nullptr, *e.data, c.key, c.value); }
+void ask(const Economy& e, Demand& q, const int64_t (&weight)[kFronts]) {
+    const Data& d = *e.data;
+    int64_t need[kKinds] = {}, have[kKinds] = {}, all = 0;
+    e.establishment(need);
+    for (size_t i = 0; i < d.designs.size(); ++i) have[d.designs[i].kind] += e.fielded(int(i));
+    need[Fighter] = d.get("squadrons_fighters") * 1000, need[Heavyfighter] = d.get("squadrons_heavy_fighters") * 1000, need[Bomber] = d.get("squadrons_bombers") * 1000;
+    need[DiveBomber] = d.get("squadrons_dive_bombers") * 1000, need[TransportPlane] = d.get("squadrons_transports") * 1000;
+    for (int64_t w : weight) all += w;
+    for (int f = 0; f < kFronts; ++f) for (int k = 0; k < kKinds; ++k) if (need[k] > have[k]) q.front[f].want[k] = (need[k] - have[k]) / 15 * weight[f] / std::max<int64_t>(1, all);
+}
+
 Demand Replay::day(Economy& e) {
     const Data& d = *e.data;
     const int today = e.today();
@@ -302,9 +318,8 @@ Demand Replay::day(Economy& e) {
     Demand q;
     const Date t = dateOf(today);
     const int dim = daysIn(t.year, t.month);
-    int64_t need[kKinds] = {}, have[kKinds] = {}, active = 0;
-    const int64_t men = e.establishment(need), lacking = std::max<int64_t>(0, men - e.field());
-    for (size_t i = 0; i < d.designs.size(); ++i) have[d.designs[i].kind] += e.fielded(int(i));
+    int64_t mine[kFronts], active = 0;
+    const int64_t lacking = std::max<int64_t>(0, e.establishment() - e.field());
     // History's losses are those of history's army. A smaller one loses fewer; one that is badly armed, supplied or trained loses
     // more for the same work. The measure is last month's, and the weights are ours.
     int64_t toll = 1000;
@@ -312,9 +327,10 @@ Demand Replay::day(Economy& e) {
         const Month& m = e.months().back();
         toll = m.manned * (1000 + std::max<int64_t>(0, d.get("armed_enough") - m.armed) + std::max<int64_t>(0, d.get("supplied_enough") - m.supplied) + 2 * (1000 - m.drilled)) / 1000;
     }
-    need[Fighter] = d.get("squadrons_fighters") * 1000, need[Heavyfighter] = d.get("squadrons_heavy_fighters") * 1000, need[Bomber] = d.get("squadrons_bombers") * 1000;
-    need[DiveBomber] = d.get("squadrons_dive_bombers") * 1000, need[TransportPlane] = d.get("squadrons_transports") * 1000;
+    // Each front asks in proportion to what it goes through, the rest is for the troops at home.
     for (int f = 0; f < kFronts; ++f) active += rate[f][NDead] + rate[f][NShells];
+    for (int f = 0; f < kFronts; ++f) mine[f] = active ? rate[f][NDead] + rate[f][NShells] : f == Home;
+    ask(e, q, mine);
     for (int f = 0; f < kFronts; ++f) {
         auto& r = rate[f];
         auto& o = q.front[f];
@@ -330,10 +346,7 @@ Demand Replay::day(Economy& e) {
             o.lost[i] = e.fielded(int(i)) * per / 1000 / dim;
             if (g.kind >= LightTank && g.kind <= TankHunter) o.broken[i] = o.lost[i] / 2;
         }
-        // The army asks for what it lacks: each front in proportion to what it goes through, the rest to the troops at home.
-        int64_t mine = active ? rate[f][NDead] + rate[f][NShells] : f == Home;
-        for (int k = 0; k < kKinds; ++k) if (need[k] > have[k]) o.want[k] = (need[k] - have[k]) / 15 * mine / std::max<int64_t>(1, active);
-        o.men = lacking / 15 * mine / std::max<int64_t>(1, active);
+        o.men = lacking / 15 * mine[f] / std::max<int64_t>(1, active);
     }
     return q;
 }

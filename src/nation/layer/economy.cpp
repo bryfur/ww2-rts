@@ -1,8 +1,9 @@
 // The war economy on paper: what was made and what held it back, the shares the player sets, and what a change would
 // do six and twelve months on, before it is signed. Key E, tapped; held down it still turns the map.
 //
-// The economy runs here by itself, on history's losses, up to the date of the game. When the campaign drives it, give
-// this layer that Economy instead and drop follow().
+// The economy shown is the campaign's: what is signed here reaches its fronts, and what they lose shows here. Without a
+// campaign (no map data, or WW2_ECONOMY for pictures) it runs here by itself, on history's losses.
+#include "campaign/campaign.hpp"
 #include "nation/compare.hpp"
 #include "ui/paint.hpp"
 #include <SDL3/SDL.h>
@@ -39,13 +40,15 @@ std::string figure(const Line& l, double v) { return std::string_view(l.form) ==
 class EconomyLayer : public app::Layer {
     Files files_;
     std::string error_;
-    Economy economy_;
+    Economy own_;                               // run on history's losses, when there is no campaign
     std::unique_ptr<Replay> history_;
-    Demand last_;                               // what the fronts asked for yesterday
-    bool open_ = false, following_ = true;      // following: history's decisions are taken as they come
+    Demand last_;                               // what its fronts asked for yesterday
+    campaign::Campaign* war_ = nullptr;
+    bool open_ = false, alone_ = false;
     std::vector<Tab> tabs_;
     size_t tab_ = 0;
-    Policy draft_;
+    Policy draft_, seen_;                       // on the table; in force when last looked at
+    int month_ = -1;
     std::string grip_;                          // the dial held by the pointer
     struct Hot { Rect r; std::function<void(float)> press; std::string dial; };
     std::vector<Hot> hots_;
@@ -58,26 +61,31 @@ class EconomyLayer : public app::Layer {
 public:
     void init(app::View&, app::Game&) override {
         if (!load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_)) { SDL_Log("war economy: %s", error_.c_str()); return; }
-        economy_.policy = files_.start;
-        economy_.begin(files_.data);
+        own_.policy = files_.start;
+        own_.begin(files_.data);
         history_ = std::make_unique<Replay>(files_);
         build();
-        // For pictures and tests: WW2_ECONOMY=1940-05 opens the sheet at that month, =1940-05:3 on the fourth page.
+        // For pictures and tests: WW2_ECONOMY=1940-05 opens the sheet at that month, =1940-05:3 on the fourth page; without a month, =:3, the campaign's own.
         if (const char* at = SDL_getenv("WW2_ECONOMY")) {
             std::string s = at;
             size_t colon = s.find(':');
             if (colon != std::string::npos) tab_ = size_t(std::atoi(s.c_str() + colon + 1)) % tabs_.size();
             int day = 0;
-            if (readDate(s.substr(0, colon), day)) while (economy_.today() < day) step();
-            open_ = true, draft_ = economy_.policy, stale_ = true;
+            if (readDate(s.substr(0, colon), day)) for (alone_ = true; eco().today() < day;) step();
+            open_ = true, draft_ = seen_ = eco().policy, stale_ = true;
         }
     }
 
     void update(app::View&, app::Game& g) override {
         g.sheet = open_;
         if (!history_) return;
-        const int day = int(g.minutes() / 1440);
-        for (int i = 0; i < 40 && economy_.today() < day; ++i) step();
+        campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
+        if (war != war_) war_ = war, draft_ = seen_ = eco().policy, stale_ = true;
+        if (!war_) {
+            const int day = int(g.minutes() / 1440);
+            for (int i = 0; i < 40 && own_.today() < day; ++i) step();
+        }
+        keepUp();
     }
 
     bool event(const SDL_Event& e, app::View&, app::Game&) override {
@@ -139,29 +147,34 @@ public:
 
 private:
     void toggle() { open_ = !open_, mine_ = false, grip_.clear(), stale_ = true; }   // a draft stays on the table until it is signed or torn up
+    Economy& eco() { return war_ ? war_->home.economy : own_; }
+    const Economy& eco() const { return war_ ? war_->home.economy : own_; }
+    bool following() const { return war_ ? war_->home.following != 0 : history_->choices; }      // history's decisions are taken as they come
+    void follow(bool on) { if (war_) war_->home.following = on; else history_->choices = on; }
     void step() {
-        const Policy before = economy_.policy;
-        Demand d = history_->day(economy_);
-        const auto was = list(before, *files_.data), drafted = list(draft_, *files_.data);
-        economy_.day(d);
+        Demand d = history_->day(own_);
+        own_.day(d);
         last_ = d;
-        // What the player has not touched on the sheet goes on following the plan in force: history's new decisions come
-        // in, and divisions already ordered are struck off.
-        const auto is = list(economy_.policy, *files_.data);
-        for (size_t i = 0; i < is.size(); ++i) if (drafted[i].second == was[i].second && drafted[i].second != is[i].second) set(draft_, *files_.data, is[i].first, is[i].second);
-        if (dateOf(economy_.today()).day == 1 || !open_) stale_ = true;
     }
-    bool changed() const { return list(draft_, *files_.data) != list(economy_.policy, *files_.data); }
+    // What the player has not touched on the sheet goes on following the plan in force: history's new decisions come in, and
+    // divisions already ordered are struck off.
+    void keepUp() {
+        const auto was = list(seen_, *files_.data), is = list(eco().policy, *files_.data), drafted = list(draft_, *files_.data);
+        for (size_t i = 0; i < is.size(); ++i) if (drafted[i].second == was[i].second && drafted[i].second != is[i].second) set(draft_, *files_.data, is[i].first, is[i].second), stale_ = true;
+        seen_ = eco().policy;
+        if (const int m = int(eco().months().size()); m != month_) month_ = m, stale_ = true;
+    }
+    bool changed() const { return list(draft_, *files_.data) != list(eco().policy, *files_.data); }
     void sign() {
         if (!changed()) return;
-        economy_.policy = draft_;
-        following_ = history_->choices = false, stale_ = true;              // from here on the player decides
+        eco().policy = seen_ = draft_;
+        follow(false), stale_ = true;                           // from here on the player decides
     }
     void followAgain() {                                        // back to what Germany did, as of today
         Policy p = files_.start;                                // but divisions once raised are not raised again
         std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0);
-        for (auto& c : files_.choices) if (c.day <= economy_.today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0) set(p, *files_.data, c.key, c.value);
-        economy_.policy = draft_ = p, following_ = history_->choices = true, stale_ = true;
+        for (auto& c : files_.choices) if (c.day <= eco().today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0) set(p, *files_.data, c.key, c.value);
+        eco().policy = draft_ = seen_ = p, follow(true), stale_ = true;
     }
     int64_t get(const Policy& p, const std::string& key) const { for (auto& x : list(p, *files_.data)) if (x.first == key) return x.second; return 0; }
 
@@ -169,14 +182,15 @@ private:
         stale_ = false;
         auto read = [&](const Economy& e, double* to) { const Month m = e.months().empty() ? e.now() : e.months().back(); for (int i = 0; i < kCount; ++i) value(e, m, kLines[i].series, to[i]); };
         std::fill(std::begin(now_), std::end(now_), 0.0);
-        read(economy_, now_);
+        read(eco(), now_);
         const bool other = changed();
-        Economy a = economy_, b = economy_;
+        const Demand daily = war_ ? war_->home.asked : last_;
+        Economy a = eco(), b = eco();
         b.policy = draft_;
         for (int half = 0; half < 2; ++half) {
-            for (int i = 0; i < 182; ++i) a.day(last_);
+            for (int i = 0; i < 182; ++i) a.day(daily);
             read(a, plan_[half]);
-            if (other) for (int i = 0; i < 182; ++i) b.day(last_);
+            if (other) for (int i = 0; i < 182; ++i) b.day(daily);
             read(other ? b : a, change_[half]);
         }
     }
@@ -228,18 +242,18 @@ private:
         tabs_.push_back({"Building", "Steel for building, by what is built. New works take nine to eighteen months.", {all("New works", "invest.", plant, kPlantName, kPlants)}});
         tabs_.back().groups[0].dials.push_back({"Factory floor", "invest.floor"});
         tabs_.push_back({"Report", "", {}});
-        draft_ = economy_.policy;
+        draft_ = seen_ = eco().policy;
     }
 
     bool available(const std::string& key) const {
         if (key.rfind("mix.", 0) != 0) return true;
         int i = files_.data->design(key.substr(4));
-        return i >= 0 && files_.data->designs[size_t(i)].from <= economy_.today() && (get(draft_, key) > 0 || files_.data->designs[size_t(i)].from > -365 * 3 || files_.data->designs[size_t(i)].shop != TankShop);
+        return i >= 0 && files_.data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || files_.data->designs[size_t(i)].from > -365 * 3 || files_.data->designs[size_t(i)].shop != TankShop);
     }
 
     // The ends of a dial. Nobody is called up before his seventeenth year is over.
     static int64_t floorOf(const Dial& x) { return x.unit[0] == 'y' || x.unit[0] == 'Y' ? 1890 : 0; }
-    int64_t topOf(const Dial& x) const { return x.unit[0] == 'y' || x.unit[0] == 'Y' ? std::min<int64_t>(x.most, dateOf(economy_.today()).year - 17) : x.most; }
+    int64_t topOf(const Dial& x) const { return x.unit[0] == 'y' || x.unit[0] == 'Y' ? std::min<int64_t>(x.most, dateOf(eco().today()).year - 17) : x.most; }
 
     // Move one share; the others give or take in proportion.
     void move(const Group& g, const std::string& key, double to) {
@@ -271,11 +285,11 @@ private:
 
     void head(ui::Paint& p, Rect r) {
         const float s = p.s, x = r.x0 + 34 * s, y = r.y0 + 42 * s;
-        const Date t = dateOf(economy_.today());
+        const Date t = dateOf(eco().today());
         p.type(x, y, "War economy of the Reich", 24);
         p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
-        p.sign(x, y + 22 * s, following_ ? "Following the decisions Germany took" : "By your own plan", 13, following_ ? kFaint : kBlue);
-        const auto* m = economy_.months().empty() ? nullptr : &economy_.months().back();
+        p.sign(x, y + 22 * s, following() ? "Following the decisions Germany took" : "By your own plan", 13, following() ? kFaint : kBlue);
+        const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
         if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[(m->month + 8) % 12], 1939 + (m->month + 8) / 12), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
     }
@@ -286,9 +300,9 @@ private:
         p.type(r.x0, y, "Made last month", 17);
         p.sign(r.x0 + 262 * s, y, "a year ago", 12, kFaint, Right), p.sign(r.x1, y, "held back by", 12, kFaint, Right);
         y += 8 * s;
-        const auto& ms = economy_.months();
+        const auto& ms = eco().months();
         const bool first = ms.empty();                          // nothing made yet, but there are stocks, and an army
-        const Month m = first ? economy_.now() : ms.back();
+        const Month m = first ? eco().now() : ms.back();
         const Month* old = ms.size() > 12 ? &ms[ms.size() - 13] : nullptr;
         struct Item { const char* name; const char* series; Limit by; };
         const Item items[] = {{"Coal, 1,000 t", "made.coal", m.tightestPlant(Mines)}, {"Steel, 1,000 t", "steel", m.tightestPlant(Steelworks)}, {"Ammunition, 1,000 t", "ammo", m.tightest(AmmoShop)}, {"Tanks, assault guns", "tanks", m.tightest(TankShop)},
@@ -296,22 +310,22 @@ private:
             {"U-boats", "kind.submarine", m.tightest(Shipyard)}, {"Locomotives", "kind.locomotive", m.tightest(RailShop)}, {"Goods wagons", "kind.wagon", m.tightest(RailShop)}};
         for (auto& i : items) {
             double v = 0, was = 0;
-            value(economy_, m, i.series, v);
+            value(eco(), m, i.series, v);
             y += 20 * s;
             p.sign(r.x0, y, i.name, 14);
             p.type(r.x0 + 200 * s, y, first ? "-" : thousands(v), 15, first ? kFaint : kInk, Right);
             if (first) { p.t.line(r.x0, y + 5 * s, r.x1, y + 5 * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f)); continue; }
-            if (old && value(economy_, *old, i.series, was)) p.type(r.x0 + 262 * s, y, thousands(was), 13, kFaint, Right);
+            if (old && value(eco(), *old, i.series, was)) p.type(r.x0 + 262 * s, y, thousands(was), 13, kFaint, Right);
             const bool pinch = i.by != ByFloor && i.by != ByOrders;
             p.sign(r.x1, y, kLimitName[i.by], 13, pinch ? kRed : kFaint, Right);
             p.t.line(r.x0, y + 5 * s, r.x1, y + 5 * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
         }
         y += 34 * s;
-        p.type(r.x0, y, "In store", 17), p.sign(r.x1, y, "lasts, at last month's use", 12, kFaint, Right);
+        p.type(r.x0, y, "In store", 17), p.sign(r.x1, y, first ? "lasts, at this month's use" : "lasts, at last month's use", 12, kFaint, Right);
         y += 6 * s;
         for (Mat k : {Ore, Copper, Rubber, Aluminium, Petrol, Diesel, Avgas, FuelOil}) {
             y += 18.5f * s;
-            const double days = m.used[k] ? double(m.stock[k]) * m.days / double(m.used[k]) : first ? -1 : 999;
+            const double days = m.used[k] ? double(m.stock[k]) * (first ? eco().today() : m.days) / double(m.used[k]) : first ? -1 : 999;
             p.sign(r.x0, y, kMatName[k], 14);
             p.type(r.x0 + 236 * s, y, double(m.stock[k]) < 1e8 ? say("%.1f", double(m.stock[k]) / 1e6) : thousands(double(m.stock[k]) / 1e6), 14, kInk, Right), p.sign(r.x0 + 242 * s, y, "1,000 t", 11, kFaint);
             if (days < 0) { p.type(r.x1, y, "-", 13, kFaint, Right); continue; }
@@ -321,7 +335,7 @@ private:
         y += 32 * s;
         p.type(r.x0, y, "From the monthly report", 17);
         y += 4 * s;
-        auto lines = economy_.report(m);
+        auto lines = eco().report(m);
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
@@ -339,9 +353,9 @@ private:
     // The whole monthly report, in two columns.
     void words(ui::Paint& p, Rect a, Rect b, float y) {
         const float s = p.s, size = 12, top = y;
-        const Month m = economy_.months().empty() ? economy_.now() : economy_.months().back();
+        const Month m = eco().months().empty() ? eco().now() : eco().months().back();
         Rect r = a;
-        for (auto& l : economy_.report(m)) {
+        for (auto& l : eco().report(m)) {
             auto wrapped = p.wrap(l, size, r.x1 - r.x0);
             if (y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 40 * s && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
             for (auto& q : wrapped) p.type(r.x0, y += (size + 3.5f) * s, q, size, kInk);
@@ -370,7 +384,7 @@ private:
         size_t rows = 0;
         for (auto& g : tab.groups) { rows += 2; for (auto& d : g.dials) rows += available(d.key); }
         const float step = std::min(33.0f, float(r.y1 - 60 * s - y) / s / float(std::max<size_t>(1, rows))) * s;
-        const auto drafted = list(draft_, *files_.data), signedNow = list(economy_.policy, *files_.data);
+        const auto drafted = list(draft_, *files_.data), signedNow = list(eco().policy, *files_.data);
         auto look = [](auto& l, const std::string& k) { for (auto& q : l) if (q.first == k) return double(q.second); return 0.0; };
         for (auto& g : tab.groups) {
             double all = 0, before = 0;
@@ -395,12 +409,12 @@ private:
                 if (g.shares && d.key.rfind("floor.", 0) == 0) {            // where that branch stands today: the plan is only what it works towards
                     int i = int(&d - g.dials.data());
                     double floor = 0;
-                    for (int k = 0; k < kShops; ++k) floor += double(economy_.shopFloor(Shop(k)));
-                    const double here = double(economy_.shopFloor(Shop(i))) / std::max(1.0, floor);
+                    for (int k = 0; k < kShops; ++k) floor += double(eco().shopFloor(Shop(k)));
+                    const double here = double(eco().shopFloor(Shop(i))) / std::max(1.0, floor);
                     p.sign(r.x1 - 46 * s, y, say("now %.0f", here * 100), 10.5f, kFaint, Right);
                 }
                 p.t.box(at - 2.5f * s, bar.y0 - 3 * s, at + 2.5f * s, bar.y1 + 3 * s, grip_ == d.key ? kRed : moved ? kBlue : kInk);
-                std::string t = g.shares ? say(a < 0.0995 ? "%.1f %%" : "%.0f %%", a * 100) : low > 0 ? say("%.0f, aged %.0f", v, dateOf(economy_.today()).year - v) : d.most == 1 ? (v > 0 ? "yes" : "no") : std::string_view(d.unit) == "‰" ? say("%.0f %%", v / 10) : thousands(v);
+                std::string t = g.shares ? say(a < 0.0995 ? "%.1f %%" : "%.0f %%", a * 100) : low > 0 ? say("%.0f, aged %.0f", v, dateOf(eco().today()).year - v) : d.most == 1 ? (v > 0 ? "yes" : "no") : std::string_view(d.unit) == "‰" ? say("%.0f %%", v / 10) : thousands(v);
                 p.type(r.x1, y, t, 14, moved ? kBlue : kInk, Right);
                 const Group* gp = &g;
                 hots_.push_back({{bar.x0 - 6 * s, y - step * 0.5f, bar.x1 + 6 * s, y + step * 0.4f}, [this, gp, bar, full, key = d.key](float mx) { move(*gp, key, std::clamp(double((mx - bar.x0) / (bar.x1 - bar.x0)), 0.0, 1.0) * full); }, d.key});
@@ -410,8 +424,8 @@ private:
         const float by = r.y1 - 30 * s;
         const bool can = changed();
         button(p, {r.x0, by, r.x0 + 150 * s, by + 32 * s}, "Sign the plan", can, kRed, [this](float) { sign(); });
-        button(p, {r.x0 + 162 * s, by, r.x0 + 290 * s, by + 32 * s}, "Tear it up", can, kInk, [this](float) { draft_ = economy_.policy, stale_ = true; });
-        button(p, {r.x0 + 302 * s, by, r.x1, by + 32 * s}, "As history had it", !following_, kInk, [this](float) { followAgain(); });
+        button(p, {r.x0 + 162 * s, by, r.x0 + 290 * s, by + 32 * s}, "Tear it up", can, kInk, [this](float) { draft_ = eco().policy, stale_ = true; });
+        button(p, {r.x0 + 302 * s, by, r.x1, by + 32 * s}, "As history had it", !following(), kInk, [this](float) { followAgain(); });
     }
 
     void ahead(ui::Paint& p, Rect r, bool covered) {
@@ -423,12 +437,12 @@ private:
         y += 20 * s;
         for (auto& q : p.wrap(!grip_.empty() ? "..." : other ? "The draft beside the plan now signed, if the fronts go on asking for what they ask for today." : "The plan now signed, if the fronts go on asking for what they ask for today. Move a dial to see what changes.", 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y = r.y0 + 82 * s;
-        p.sign(c0, y, economy_.months().empty() ? "now" : "last month", 12, kFaint, Right), p.sign(c1, y, "in 6 months", 12, kFaint, Right), p.sign(c2, y, "in 12 months", 12, kFaint, Right);
+        p.sign(c0, y, eco().months().empty() ? "now" : "last month", 12, kFaint, Right), p.sign(c1, y, "in 6 months", 12, kFaint, Right), p.sign(c2, y, "in 12 months", 12, kFaint, Right);
         y += 6 * s;
         for (int i = 0; i < kCount; ++i) {
             y += (other ? 36 : 27) * s;
             p.sign(r.x0, y, kLines[i].name, 13.5f);
-            p.type(c0, y, i < kFlows && economy_.months().empty() ? "-" : figure(kLines[i], now_[i]), 14, kInk, Right);
+            p.type(c0, y, i < kFlows && eco().months().empty() ? "-" : figure(kLines[i], now_[i]), 14, kInk, Right);
             for (int h = 0; h < 2; ++h) {
                 const double a = plan_[h][i], b = change_[h][i], d = b - a;
                 p.type(h ? c2 : c1, y, figure(kLines[i], b), 14, kInk, Right);
@@ -443,7 +457,7 @@ private:
     }
     void buttons(ui::Paint& p, Rect r) {
         const float s = p.s;
-        button(p, {r.x1 - 160 * s, r.y1 - 30 * s, r.x1, r.y1 + 2 * s}, "A month on", true, kInk, [this](float) { const int m = monthOf(economy_.today()); while (monthOf(economy_.today()) == m) step(); });
+        if (!war_) button(p, {r.x1 - 160 * s, r.y1 - 30 * s, r.x1, r.y1 + 2 * s}, "A month on", true, kInk, [this](float) { const int m = monthOf(own_.today()); while (monthOf(own_.today()) == m) step(); keepUp(); });
         button(p, {r.x0, r.y1 - 30 * s, r.x0 + 110 * s, r.y1 + 2 * s}, "Close", true, kInk, [this](float) { open_ = false; });
     }
 };

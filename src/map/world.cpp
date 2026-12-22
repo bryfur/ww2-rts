@@ -103,7 +103,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openRegions("data/map/regions.tsv");
     return true;
 }
 
@@ -168,6 +168,44 @@ void World::openBases(const std::string& path) {
         project(std::strtod(c[3].c_str(), nullptr), std::strtod(c[4].c_str(), nullptr), b.x, b.y);
         bases.push_back(std::move(b));
     }
+}
+
+void World::openRegions(const std::string& path) {
+    std::ifstream f(path);
+    auto list = [](const std::string& s) { std::vector<std::string> v(1); for (char k : s) if (k == ',') v.emplace_back(); else v.back() += k; return v; };
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l[0] == '#' || c.size() < 8 || c[0] == "name") continue;
+        Region r;
+        r.name = c[0], r.stems = list(c[1]);
+        if (c[2] != "*") for (auto& n : list(c[2])) for (auto& k : countries) if (k.name == n) r.countries.push_back(k.id);
+        r.west = std::strtod(c[3].c_str(), nullptr), r.south = std::strtod(c[4].c_str(), nullptr), r.east = std::strtod(c[5].c_str(), nullptr), r.north = std::strtod(c[6].c_str(), nullptr), r.above = std::strtof(c[7].c_str(), nullptr);
+        if (c[2] == "*" || !r.countries.empty()) regions.push_back(std::move(r));
+    }
+}
+
+uint8_t World::region(double x, double y) const {
+    double lon, lat;
+    unproject(x, y, lon, lat);
+    // Whose land it is; on a coast and on small islands, of the nearest that is somebody's.
+    uint8_t whose = 0;
+    for (int ring = 0; ring < 7 && !whose && ownerSide; ++ring) for (int j = -ring; j <= ring && !whose; ++j) for (int i = -ring; i <= ring && !whose; ++i) {
+        if (std::max(std::abs(i), std::abs(j)) != ring) continue;
+        const double u = (x - kX0) / 1000 + i, v = (y - kY0) / 1000 + j;
+        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) if (uint8_t o = owner[size_t(v) * ownerSide + size_t(u)]; o != 255) whose = o;
+    }
+    float mean = -1e9f;                                         // height of the country around, only if asked for
+    for (size_t k = 0; k < regions.size(); ++k) {
+        const Region& r = regions[k];
+        if (lon < r.west || lon >= r.east || lat < r.south || lat >= r.north) continue;
+        if (!r.countries.empty() && std::find(r.countries.begin(), r.countries.end(), whose) == r.countries.end()) continue;
+        if (r.above > -500) {
+            if (mean < -1e8f) { mean = 0; for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) mean += height(x + i * 3000, y + j * 3000) / 9; }
+            if (mean < r.above) continue;
+        }
+        return uint8_t(k);
+    }
+    return 0;
 }
 
 void World::openForts(const std::string& path) {
@@ -342,7 +380,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
     readLines(r);
     // Railways whose licence asks for sharing alike are kept in files of their own.
     const auto slash = path.rfind('/');
-    for (const char* name : {"rail-odbl.lin", "rail-bysa.lin"}) {
+    for (const char* name : {"rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}) {
         std::ifstream g((slash == std::string::npos ? "" : path.substr(0, slash + 1)) + name, std::ios::binary);
         std::vector<uint8_t> more((std::istreambuf_iterator<char>(g)), {});
         if (more.size() < 12 || std::memcmp(more.data(), "WW2LIN1", 8)) continue;

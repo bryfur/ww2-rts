@@ -49,6 +49,15 @@ void main() {
         shine = glass * fine;
     } else if (m == 2) base *= 1.0 - 0.14 * (1.0 - smoothstep(0.08, 0.3, foot)) * step(0.55, fract(vWall.z / 0.34));        // rows of tiles
     else if (m == 4) base *= 1.0 - 0.22 * (1.0 - smoothstep(0.05, 0.2, foot)) * step(0.82, fract(vWall.y / 0.3));             // boards
+    if (m >= 12) {                                                      // track: across in y, along in z; 13 is laid in planks, at a level crossing
+        float wide = max(foot, 0.01), side = abs(vWall.y), far = smoothstep(0.12, 0.35, foot);
+        float tie = smoothstep(-wide, wide, 0.13 - abs(fract(vWall.z / 0.65) - 0.5) * 0.65) * smoothstep(-wide, wide, 1.27 - side);
+        if (m == 13) base = srgb(vec3(.40, .34, .27)) * (1.0 - 0.2 * step(0.85, fract(vWall.y / 0.25)));
+        else base = mix(base * (0.9 + 0.2 * lumps(vec3(vWall.yz * 6.0, 0.0)) * (1.0 - far)), srgb(vec3(.21, .17, .14)), mix(tie, 0.4 * step(side, 1.27), far) * 0.9);
+        float iron = smoothstep(-wide, wide, 0.045 - abs(side - 0.75));
+        base = mix(base, srgb(vec3(.47, .45, .43)), min(iron, 1.0) * min(1.0, 0.09 / wide));
+        shine = iron * 0.25;
+    }
     if (m == 6 && foot < 0.2) base *= 0.90 + 0.16 * lumps(vec3(vWall.y * 1.7, vWall.z * 3.1, 0.5)) * (1.0 - foot / 0.2) + 0.08 * foot / 0.2;      // courses of stone
     // Snow lies on roofs and boughs, and what is wet is darker.
     base *= 1.0 - 0.28 * frame.wet;

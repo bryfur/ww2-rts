@@ -263,7 +263,7 @@ void main() {
     float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
     white *= 1.0 - 0.9 * smoothstep(0.2, 0.7, bare_);
-    float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
+    float mud = sky.g;                                               // frost in the ground is reckoned with already; sky.b is the ice on lakes, which lies long into the thaw
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
     float puddle = 0.0;
     if (mud > 0.15 && foot < 1.5) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);

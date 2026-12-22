@@ -110,7 +110,7 @@ public:
         auto lay = [&](int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); };
         const int now = dateOf(eco().today()).year;
         if (!closed_ && over()) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
-        else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1);       // on New Year's morning, once
+        else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
         lived_ = now;
         campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
         if (war != war_) war_ = war, asked_.clear(), paperDay_ = -1, draft_ = seen_ = eco().policy, stale_ = true;
@@ -497,16 +497,17 @@ private:
             const auto rows = yearly(eco(), book(), year_);
             auto number = [&](const Figure& f, double v) { return v < 0 ? std::string("-") : f.digits ? say("%.1f", v) : thousands(v); };
             const float a = x + wide - 210 * s, b = x + wide - 105 * s, c = x + wide;
+            const bool old = std::any_of(rows.begin(), rows.end(), [](auto& f) { return f.before >= 0; });        // before the first year nobody kept these books
             y = top + 20 * s;
             for (int cost = 0; cost < 2; ++cost) {
                 p.type(x, y, cost ? "What it cost" : "What it brought", 18);
-                p.sign(a, y, say("%d", year_), 13, kInk, Right), p.sign(b, y, say("%d", year_ - 1), 13, kFaint, Right), p.sign(c, y, "In history", 13, kFaint, Right);
+                p.sign(a, y, say("%d", year_), 13, kInk, Right), p.sign(b, y, old ? say("%d", year_ - 1) : "", 13, kFaint, Right), p.sign(c, y, "In history", 13, kFaint, Right);
                 y += 8 * s, p.t.box(x, y, x + wide, y + l, alpha(kInk, 0.6f));
                 for (auto& f : rows) if (f.cost == (cost == 1)) {
-                    y += 25 * s;
+                    y += 30 * s;
                     p.sign(x, y, f.name, 15);
                     p.sign(x + 300 * s, y, f.unit, 12, kFaint);
-                    p.type(a, y, number(f, f.now), 15, kInk, Right), p.type(b, y, number(f, f.before), 14, kFaint, Right), p.type(c, y, number(f, f.history), 14, kFaint, Right);
+                    p.type(a, y, number(f, f.now), 15, kInk, Right), p.type(b, y, old ? number(f, f.before) : "", 14, kFaint, Right), p.type(c, y, number(f, f.history), 14, kFaint, Right);
                 }
                 y += 48 * s;
             }
@@ -526,17 +527,18 @@ private:
         const auto v = war_->view();
         const int me = war_->cabinets.power[war_->home.nation], month = monthOf(eco().today());
         std::vector<int> all;
-        for (int i = 0; i < int(d.powers.size()); ++i) if (war_->cabinets.nation[size_t(i)] && v.side[i].day30 >= 50) all.push_back(i);
+        for (int i = 0; i < int(d.powers.size()); ++i) if (war_->cabinets.nation[size_t(i)] && (v.side[i].day30 >= 50 || (v.side[i].day30 > 0 && book().powers.at(d.powers[size_t(i)].name, "steel", month) >= 500))) all.push_back(i);      // Britain has few divisions and is no small power
         std::stable_sort(all.begin(), all.end(), [&](int a, int b) { return (a == me ? 1 << 30 : v.side[a].day30) > (b == me ? 1 << 30 : v.side[b].day30); });
         if (all.size() > 14) all.resize(14);
         const float a = r.x0 + 330 * s, b = r.x0 + 440 * s, c = r.x1;
         p.sign(a, y, "Divisions", 13, kFaint, Right), p.sign(b, y, "Tanks", 13, kFaint, Right), p.sign(c, y, "Steel, 1,000 t a month", 13, kFaint, Right);
         y += 8 * s, p.t.box(r.x0, y, r.x1, y + std::max(1.0f, s), alpha(kInk, 0.6f));
         for (int i : all) {
-            y += 25 * s;
+            y += 30 * s;
             const uint8_t n = war_->cabinets.nation[size_t(i)];
             int64_t tanks = 0;
             for (auto& u : war_->units) if (u.nation == n && !u.gone_()) tanks += u.tanks;
+            for (auto& t : war_->troops) if (t.nation == n) tanks += t.tanks;
             const double steel = i == me ? double(nation::might(eco()).steel) / 1e6 : book().powers.at(d.powers[size_t(i)].name, "steel", month);
             const int eyes = i == me ? 100 : d.powers[size_t(me)].sees;
             p.sign(r.x0, y, d.powers[size_t(i)].name, 15, i == me ? kBlue : kInk);

@@ -107,6 +107,7 @@ void Theatre::init(View& v, Game& g) {
     counter_ = v.gpu.pipeline(p);
     p.vert = campaign_line_vert, p.frag = campaign_line_frag;
     line_ = v.gpu.pipeline(p);
+    if (std::getenv("WW2_GOVERNED")) Campaign::playerDecides = false;       // for tests of the other way
     all_ = std::getenv("WW2_SEE_ALL") != nullptr, supply_ = std::getenv("WW2_SUPPLY") != nullptr;
 
     std::string error;
@@ -193,7 +194,11 @@ void Theatre::chancellery(Game& g) {
         p.id = m.id, p.from = "Reich Chancellery", p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true;
         for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
-        if (old == g.papers.end()) { if (p.kind == app::Paper::Question || told_.insert(p.id).second) g.papers.push_back(std::move(p)); }       // what he has read and put away stays away
+        if (old == g.papers.end()) {                            // what he has read and put away stays away
+            const bool fresh = told_.insert(p.id).second;
+            if (fresh) g.report("chancellery: " + p.title);
+            if (fresh || p.kind == app::Paper::Question) g.papers.push_back(std::move(p));
+        }
         else p.hour = old->hour, *old = std::move(p);
     }
 }

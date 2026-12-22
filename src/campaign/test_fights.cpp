@@ -160,7 +160,7 @@ int main(int, char** argv) {
     check(!zero && ids.size() > 3, "every battle has a number of its own", double(ids.size()));
     check(balance == 0, "what is written down as lost is what is missing: men, at worst in an hour", balance);
     int flips = 0;
-    for (auto& [q, at] : falls) for (size_t k = 1; k < at.size(); ++k) flips += at[k] - at[k - 1] < Campaign::kClaim;
+    for (auto& [q, at] : falls) for (size_t k = 1; k < at.size(); ++k) if (at[k] - at[k - 1] < Campaign::kClaim) { ++flips; if (std::getenv("WW2_FIGHTS")) printf("      %s: hours %d and %d\n", a.place(q).c_str(), at[k - 1], at[k]); }
     check(!falls.empty() && !flips, "no square goes to and fro within three hours", flips);
     check(!apart, "enemies on one square are in one battle: pairs that are not", apart);
     check(a.nations[germany].dead > 500, "Germans dead and wounded", a.nations[germany].dead);

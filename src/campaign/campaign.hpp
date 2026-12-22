@@ -394,7 +394,8 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
-    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them.
+    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them, and for as
+    // many hours after that (counted below zero) nobody takes it by standing beside it.
     struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
     static constexpr int kClaim = 3;
     std::vector<Claim> claims;

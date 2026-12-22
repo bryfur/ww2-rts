@@ -225,10 +225,13 @@ void Campaign::hold() {
         for (int i : piles_[k]) alone &= who < 0 || !enemies(units[size_t(i)].nation, units[size_t(who)].nation);
         if (who < 0 || !alone) continue;
         Claim c{units[size_t(who)].cell, units[size_t(who)].nation, 1};
-        for (auto& o : claims) if (o.cell == c.cell && friends(o.nation, c.nation)) c.hours = int16_t(o.hours + 1);
-        if (c.hours >= kClaim) take(c.cell, c.nation); else now.push_back(c);
+        for (auto& o : claims) if (o.cell == c.cell && friends(o.nation, c.nation) && o.hours > 0) c.hours = int16_t(o.hours + 1);
+        if (c.hours >= kClaim) take(c.cell, c.nation), c.hours = -kClaim;
+        now.push_back(c);
     }
+    for (auto& o : claims) if (o.hours < -1 && std::none_of(now.begin(), now.end(), [&](const Claim& c) { return c.cell == o.cell; })) now.push_back({o.cell, o.nation, int16_t(o.hours + 1)});
     claims = std::move(now);
+    auto fresh = [&](int c) { return std::any_of(claims.begin(), claims.end(), [&](const Claim& k) { return k.cell == c && k.hours < 0; }); };
     // Where a division stands is its own, and the squares around it unless an enemy is as near.
     for (size_t k = 0; k < used_.size(); ++k) for (int i : piles_[k]) {
         const Unit& u = units[size_t(i)];
@@ -249,7 +252,7 @@ void Campaign::hold() {
             if (u.mission != Mission::Attack && enemies(u.nation, law[size_t(c)]) && !enemies(u.nation, law[size_t(u.cell)])) continue;       // on guard at its own border
             bool contested = false;
             for (int e = 0; e < 8 && !contested; ++e) if (int q = ground->step(c, e); q >= 0) for (int j : at(q)) contested |= enemies(u.nation, units[size_t(j)].nation);
-            if (!contested) take(c, u.nation);
+            if (!contested && !fresh(c)) take(c, u.nation);
         }
     }
     // Land nobody defends goes to the side that is moving in: border troops and police follow the army at a walk.
@@ -263,6 +266,7 @@ void Campaign::hold() {
         if (!o || !war(o) || threat_[o].empty()) continue;
         int sides[8], n = 0;
         for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0 && enemies(o, owner[size_t(q)]) && (over || !(ground->great[size_t(c)] >> d & 1))) sides[n++] = q;
+        if (n && fresh(c)) continue;
         if (!n || (ground->fort[size_t(c)] > 20 && !over && n < 6)) continue;            // works stop police and border guards, until they are left behind
         // Any defender within 24 km keeps it; the taker must have troops within 50 km, unless it is a corner left behind.
         bool kept = false;

@@ -6,6 +6,7 @@
 // with (what he holds: PolishTownMan/clip=PushCart/with=Prop_Handcart).
 // crew=NAME (GermanBare): that man at each of its places crew_* and seat_*, in the movement the place names; on the ground those he stands on, not on the mount, as in the game.
 // bank (degrees to its left) and high (metres above the ground): an aircraft in a turn, to see it from below.
+// dx, dy (metres): where the middle of the circle lies, dx=-R: it starts where the camera looks.
 // circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
@@ -16,7 +17,7 @@
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0, dx = 0, dy = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -51,6 +52,8 @@ public:
                 else if (k == "nose") i.nose = r;
                 else if (k == "lean") i.lean = r;
                 else if (k == "circle") i.circle = f;
+                else if (k == "dx") i.dx = f;
+                else if (k == "dy") i.dy = f;
                 else if (k == "bank") i.bank = r;
                 else if (k == "high") i.high = f;
                 else if (k == "tow") i.tow = p.find(a);
@@ -166,7 +169,7 @@ private:
         const render::Pack& p = v.models.pack();
         double ex, ey, ez;
         v.camera.eye(ex, ey, ez);
-        const double cx = x_ + i.x, cy = y_ + i.y;
+        const double cx = x_ + i.x + double(i.dx), cy = y_ + i.y + double(i.dy);
         const float speed = std::max(i.drive, 1.0f), size = i.scale;
         auto gone = [&](double t) {                             // metres after t seconds
             const double turn = std::floor(t / 10), u = t - turn * 10;

@@ -14,6 +14,7 @@ void main() {
     vec3 low = v3(m.low), high = v3(m.high), at = v3(i.at);
     vec2 half_ = 0.5 * (high.xy - low.xy), mid = 0.5 * (high.xy + low.xy);
     if (m.bones > 0u) half_ = m.kind == 0u ? vec2(0.27) : vec2(0.85, 0.28), mid = vec2(0.0);        // feet, not outstretched arms
+    if (m.bones == 0u && high.z > 0.0 && unpackUnorm4x8(i.state).y > 0.5) half_.y = min(half_.y, high.z), mid.y = 0.0;     // a gun on the road
     vMuch = m.bones > 0u ? 1.0 : v3(m.low).z;                // how much of the box is really covered
     float soft = m.bones > 0u ? 0.28 : 0.45;
     vec3 up = vec3(unpackSnorm2x16(i.up), 0.0);

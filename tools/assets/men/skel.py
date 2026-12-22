@@ -7,9 +7,11 @@ import numpy as np
 from kit import V, unit, smooth, TAU
 
 BONES = ['hips', 'spine', 'chest', 'head', 'clavicle.L', 'upper_arm.L', 'forearm.L', 'hand.L', 'clavicle.R', 'upper_arm.R', 'forearm.R', 'hand.R',
-         'thigh.L', 'shin.L', 'foot.L', 'thigh.R', 'shin.R', 'foot.R', 'weapon', 'prop']
-PARENT = [-1, 0, 1, 2, 2, 4, 5, 6, 2, 8, 9, 10, 0, 12, 13, 0, 15, 16, -1, -1]
-HIPS, SPINE, CHEST, HEAD, CLAV, UPPER, FORE, HAND, THIGH, SHIN, FOOT, WEAPON, PROP = 0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 18, 19
+         'thigh.L', 'shin.L', 'foot.L', 'thigh.R', 'shin.R', 'foot.R', 'weapon', 'prop',
+         'toes.L', 'toes.R', 'fingers.L', 'fingers.R', 'strap.a', 'strap.b', 'strap.c', 'leg.L', 'leg.R']          # the last two: a machine gun's bipod
+PARENT = [-1, 0, 1, 2, 2, 4, 5, 6, 2, 8, 9, 10, 0, 12, 13, 0, 15, 16, -1, -1, 14, 17, 7, 11, -1, -1, -1, -1, -1]
+HIPS, SPINE, CHEST, HEAD, CLAV, UPPER, FORE, HAND, THIGH, SHIN, FOOT, WEAPON, PROP, TOES, FINGERS, STRAP, BILEG = 0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 18, 19, 20, 22, 24, 27
+NB = len(BONES)
 ARM, LEG = (0, 4), (0, 3)                       # what to add for the right side
 
 OUT = math.radians(35)
@@ -22,12 +24,14 @@ HIP = V(0.0, 0.092, 0.945)
 KNEE = V(0.0, 0.092, 0.505)
 ANKLE = V(0.0, 0.092, 0.090)
 GRIP, CURL = 0.084, 0.028                      # from the wrist to the middle of the fist: along the hand, out of the palm
+SPLAY = math.degrees(math.atan2(0.12, 0.31))    # a standing bipod's legs stand out so far, each
 BIPOD = V(0.70, 0, 0.060)                      # where the legs of a bipod are fastened, from the grip
 SOLE = V(0.0, 0.0, -0.090)                      # from the ankle to the sole under it
 HEEL, BALL, TOE = -0.070, 0.120, 0.198          # along the sole from there
 MIR = V(1, -1, 1)
 
-JOINT = np.zeros((20, 3))
+JOINT = np.zeros((NB, 3))
+STRAP_AT = (V(-0.03, 0.027, -0.034), V(0.08, 0.028, -0.036), V(0.20, 0.028, -0.034))      # the three places of the strap that can leave the weapon, from the grip
 JOINT[HIPS], JOINT[SPINE], JOINT[CHEST], JOINT[HEAD] = V(0, 0, 0.975), V(-0.005, 0, 1.075), V(-0.012, 0, 1.225), V(-0.002, 0, 1.530)
 JOINT[CLAV], JOINT[UPPER], JOINT[FORE], JOINT[HAND] = V(0.0, 0.025, 1.425), SHOULDER, ELBOW, WRIST
 JOINT[THIGH], JOINT[SHIN], JOINT[FOOT] = HIP, KNEE, ANKLE
@@ -36,6 +40,13 @@ for k in range(4):
     JOINT[CLAV + 4 + k] = JOINT[CLAV + k] * MIR
 for k in range(3):
     JOINT[THIGH + 3 + k] = JOINT[THIGH + k] * MIR
+for k in (0, 1):
+    g = V(1, 1 - 2 * k, 1)
+    JOINT[TOES + k] = (ANKLE + SOLE + V(BALL, 0, 0.022)) * g
+    JOINT[FINGERS + k] = (WRIST + ARM_DIR * 0.080) * g
+    JOINT[BILEG + k] = JOINT[WEAPON] + BIPOD
+for k in range(3):
+    JOINT[STRAP + k] = JOINT[WEAPON] + STRAP_AT[k]
 
 
 def rot(yaw=0.0, pitch=0.0, roll=0.0):
@@ -90,6 +101,10 @@ class Pose:
         self.headr = None                       # or the whole turn of the head
         self.foot = [V(0, 0.10, 0), V(0, -0.10, 0)]             # the sole under the ankle
         self.footr = [V(8, 0, 0), V(-8, 0, 0)]                  # yaw, pitch (toes down), roll
+        self.toe = [0.0, 0.0]                   # how far the toes are bent up against the foot, degrees
+        self.open = [0.35, 0.35]                # the hands: 1 flat, 0 closed about something, below that a fist; a hand on a grip is closed by itself
+        self.strap = None                       # where the strap runs when the weapon hangs: three places on the resting chest
+        self.strapfix = None
         self.footm = [None, None]               # or the whole turn of the foot
         self.knee = [V(1, 0.12, 0), V(1, -0.12, 0)]
         self.hand = [(V(0.03, 0.25, 0.90), None, V(1, 0, 0)), (V(0.03, -0.25, 0.90), None, V(1, 0, 0))]
@@ -117,6 +132,7 @@ def mix(a, b, t):
     lerp = lambda x, y: x * (1 - t) + y * t
     for k in ('hips', 'spine', 'head', 'heading'):
         setattr(p, k, lerp(getattr(a, k), getattr(b, k)))
+    p.toe, p.open = [lerp(a.toe[s], b.toe[s]) for s in (0, 1)], [lerp(0.0 if a.hold[s] is not None else a.open[s], 0.0 if b.hold[s] is not None else b.open[s]) for s in (0, 1)]
     p.hipr, p.bipod = slerp(a.hipr, b.hipr, t), lerp(a.bipod, b.bipod)
     (ra, pa), (rb, pb) = solve(a), solve(b)
     if a.headr is not None or b.headr is not None:
@@ -131,6 +147,8 @@ def mix(a, b, t):
         if not same:
             p.hold[s], p.fixed[s] = None, (lerp(pa[h], pb[h]), slerp(ra[h], rb[h], t))
     p.weapon, p.weaponr, p.weapon_on = lerp(pa[WEAPON], pb[WEAPON]), slerp(ra[WEAPON], rb[WEAPON], t), -1
+    if a.strap is not None or b.strap is not None or a.strapfix is not None or b.strapfix is not None:
+        p.strapfix = [(lerp(pa[STRAP + s], pb[STRAP + s]), slerp(ra[STRAP + s], rb[STRAP + s], t)) for s in range(3)]
     if a.prop is not None or b.prop is not None:
         p.prop, p.propr, p.prop_on = lerp(pa[PROP], pb[PROP]), slerp(ra[PROP], rb[PROP], t), -1
     return p
@@ -143,7 +161,7 @@ def about(yaw, pitch=0.0, roll=0.0):
 
 def solve(p, warn=None):
     """The turn and the place of every bone: r[20,3,3], at[20,3] (where its joint is)."""
-    r, at = np.zeros((20, 3, 3)), np.zeros((20, 3))
+    r, at = np.zeros((NB, 3, 3)), np.zeros((NB, 3))
     r[:] = np.eye(3)
     r[HIPS], at[HIPS] = p.hipr, p.hips
     child = lambda b, of: at[of] + r[of] @ (JOINT[b] - JOINT[of])
@@ -156,9 +174,22 @@ def solve(p, warn=None):
     place = lambda pos, turn, on: (pos, turn) if on < 0 else (at[on] + r[on] @ (pos - JOINT[on]), r[on] @ turn)
     at[WEAPON], r[WEAPON] = place(p.weapon, p.weaponr, p.weapon_on)
     if p.prop is None:
-        r[PROP], at[PROP] = r[WEAPON] @ rot(0, 82 * (1 - p.bipod)), at[WEAPON] + r[WEAPON] @ BIPOD
+        r[PROP], at[PROP] = r[WEAPON], at[WEAPON] + r[WEAPON] @ BIPOD
     elif p.prop_on < HAND:
         at[PROP], r[PROP] = place(p.prop, p.propr, p.prop_on)
+    for s in (0, 1):                            # the bipod, folded back or standing; the strap, on the weapon or round the man
+        g = 1 - 2 * s
+        close = 1 - p.bipod
+        r[BILEG + s] = r[WEAPON] @ rot(0, 84 * close) @ rot(roll=-g * SPLAY * close)
+        at[BILEG + s] = at[WEAPON] + r[WEAPON] @ BIPOD
+    for s in range(3):
+        if p.strapfix is not None:
+            at[STRAP + s], r[STRAP + s] = p.strapfix[s]
+        elif p.strap is None:
+            at[STRAP + s], r[STRAP + s] = at[WEAPON] + r[WEAPON] @ STRAP_AT[s], r[WEAPON]
+        else:
+            at[STRAP + s] = at[CHEST] + r[CHEST] @ (p.strap[s] - JOINT[CHEST])
+            r[STRAP + s] = r[CHEST] @ np.stack([V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)], 1)
     for s in (0, 1):
         k, sign = ARM[s], 1 - 2 * s
         c, u, f, h = CLAV + k, UPPER + k, FORE + k, HAND + k
@@ -194,6 +225,8 @@ def solve(p, warn=None):
             r[h] = p.fixed[s][1]
         else:
             r[h] = frame(unit(b - a) if fingers is None else fingers, thumb) @ frame(d0, V(1, 0, 0)).T
+        wide = 0.0 if p.hold[s] is not None else p.open[s]
+        at[FINGERS + s], r[FINGERS + s] = child(FINGERS + s, h), r[h] @ fromvec(V(math.radians(72 * wide) * sign, 0, 0))
         k = LEG[s]
         t, sh, fo = THIGH + k, SHIN + k, FOOT + k
         at[t] = child(t, HIPS)
@@ -207,6 +240,7 @@ def solve(p, warn=None):
         pole = 2 * a - at[t] - b if bent else p.knee[s]
         r[t], r[sh] = frame(a - at[t], pole) @ frame(d0, V(1, 0, 0)).T, frame(b - a, pole) @ frame(d0, V(1, 0, 0)).T
         at[sh], at[fo] = a, b
+        at[TOES + s], r[TOES + s] = child(TOES + s, fo), r[fo] @ rot(0, -p.toe[s])
     if p.prop is not None and p.prop_on >= HAND:
         at[PROP], r[PROP] = place(p.prop, p.propr, p.prop_on)
     return r, at
@@ -225,12 +259,13 @@ def limb(a, b, l1, l2, pole):
 
 
 def matrices(r, at):
-    """From the place in the rest pose to the place now: 20 times three rows of four."""
+    """From the place in the rest pose to the place now: for every bone three rows of four."""
     return np.concatenate([r, (at - np.einsum('bij,bj->bi', r, JOINT))[..., None]], 2)
 
 
 # ---- The same skeleton in Blender ----
-TAILS = {HIPS: V(0, 0, 0.1), SPINE: V(0, 0, 0.15), CHEST: V(0, 0, 0.28), HEAD: V(0, 0, 0.22), WEAPON: V(0.2, 0, 0), PROP: V(0.1, 0, 0)}
+TAILS = {HIPS: V(0, 0, 0.1), SPINE: V(0, 0, 0.15), CHEST: V(0, 0, 0.28), HEAD: V(0, 0, 0.22), WEAPON: V(0.2, 0, 0), PROP: V(0.1, 0, 0), TOES: V(0.07, 0, 0), TOES + 1: V(0.07, 0, 0), FINGERS: V(0, 0, -0.08), FINGERS + 1: V(0, 0, -0.08),
+         STRAP: V(0.05, 0, 0), STRAP + 1: V(0.05, 0, 0), STRAP + 2: V(0.05, 0, 0), BILEG: V(0, 0, -0.3), BILEG + 1: V(0, 0, -0.3)}
 
 
 def armature(name='Man', bones=BONES, parent=PARENT, joint=JOINT, tails=None):

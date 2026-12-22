@@ -42,7 +42,8 @@ def hull(M):
         with m.core(2):
             m.poly([(x, 1.29, z) for x, z in sk], flip=True)
         m.poly([(x, 1.255, z) for x, z in sk])                             # one looks behind it past the bow
-        for (x0, z0), (x1, z1) in zip(sk, sk[1:] + sk[:1]): m.quad((x0, 1.255, z0), (x0, 1.29, z0), (x1, 1.29, z1), (x1, 1.255, z1))
+        for (x0, z0), (x1, z1) in zip(sk, sk[1:] + sk[:1]):
+            if min(z0, z1) < 1.1: m.quad((x0, 1.255, z0), (x0, 1.29, z0), (x1, 1.29, z1), (x1, 1.255, z1))
         with m.frame((0, 1.29, 0), (1, 0, 0), (0, 1, 0)):                 # y runs down
             with m.of('dark'), m.drawn():
                 for x in (1.42, .84, .26, -.32, -.90, -1.48): m.poly([(x - .20, -1.18, .006), (x + .20, -1.18, .006), (x + .20, -.94, .006), (x - .20, -.94, .006)])

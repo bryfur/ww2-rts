@@ -9,8 +9,8 @@ constexpr float kEdge = 12;
 
 int Ui::briefed(const app::Game& g) const {
     const auto& all = g.now()->headquarters;
-    if (brief_ >= 0 && size_t(brief_) < all.size() && all[size_t(brief_)].side == g.player) return brief_;
-    for (size_t i = 0; i < all.size(); ++i) if (all[i].side == g.player) return int(i);
+    if (brief_ >= 0 && size_t(brief_) < all.size() && ownStaff(g, brief_)) return brief_;
+    for (size_t i = 0; i < all.size(); ++i) if (ownStaff(g, int(i))) return int(i);
     return -1;
 }
 
@@ -115,7 +115,7 @@ void Ui::briefSheet(Paint& p, app::Game& g) {
     for (auto& [t, ink] : body) { if (!t.empty()) p.type(x, y, t, 13.5f, ink); y += (t.empty() ? 7 : 16) * s; }
     y = box.y1 - 36 * s;
     std::vector<int> ours;
-    for (size_t i = 0; i < g.now()->headquarters.size(); ++i) if (g.now()->headquarters[i].side == g.player) ours.push_back(int(i));
+    for (size_t i = 0; i < g.now()->headquarters.size(); ++i) if (ownStaff(g, int(i))) ours.push_back(int(i));
     button(p, {x, y, x + 100 * s, y + 24 * s}, "The ground", 0, false, [&g, a = Spot{g.scene.x + h.goalX, g.scene.y + h.goalY}] { g.lookAt(a.x, a.y, 6000); }, kBlue, "brief:goal");
     if (ours.size() > 1) button(p, {x + 108 * s, y, x + 228 * s, y + 24 * s}, "The next division", 0, false, [this, ours, at] {
         const auto k = std::find(ours.begin(), ours.end(), at);
@@ -128,7 +128,7 @@ void Ui::briefSheet(Paint& p, app::Game& g) {
 void Ui::drawGoals(Paint& p, app::Game& g) {
     for (size_t i = 0; i < g.now()->headquarters.size(); ++i) {
         const Headquarters& h = g.now()->headquarters[i];
-        if (h.side != g.player || (!h.goalX && !h.goalY) || h.end <= g.now()->tick) continue;
+        if (!ownStaff(g, int(i)) || (!h.goalX && !h.goalY) || h.end <= g.now()->tick) continue;
         const Pixel q = p.at({g.scene.x + h.goalX, g.scene.y + h.goalY});
         if (!q.ok) continue;
         const bool on = briefing_ && briefed(g) == int(i);

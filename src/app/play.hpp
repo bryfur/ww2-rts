@@ -58,6 +58,10 @@ public:
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
                 for (int i = 0; i < 60 * (g.paused ? 10 : 600) && !there(); ++i) run(1 / 60.0);
                 if (!there()) printf("NEVER %s\n", a[0].c_str()), good_ = false;
+            } else if (what == "no") {                          // the interface shows nothing of that name
+                run(0.2);
+                const bool there = std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); });
+                printf("%s %s\n", there ? "THERE  " : "ok      no", a[0].c_str()), good_ &= !there;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {

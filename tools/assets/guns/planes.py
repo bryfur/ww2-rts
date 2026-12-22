@@ -338,6 +338,7 @@ def pzl37():
         with h.at(Matrix.Translation((0, s * 2.3, 0))):
             fin(h, [(-6.5, Z + .05), (-6.7, Z + .95), (-7.0, Z + 1.28), (-7.45, Z + 1.28), (-7.7, Z + .95), (-7.75, Z + .1), (-7.55, Z - .38), (-7.1, Z - .45), (-6.65, Z - .25)], .11, 'paint')
             with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.062 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-7.12, Z + .55), .20)
+    with h.levels(3): h.box(-7.5, -6.05, -2.3, 2.3, Z + .24, Z + .31, 'paint')
     Wing([(.03, -5.95, 1.55, Z + .28, .10), (2.3, -6.15, 1.35, Z + .28, .09)]).draw(h, 'paint'); h.beam((-6.3, 0, Z), (-6.5, 0, Z - .45), .06, .06, 'paint2'); wheel_of(h, (-6.52, 0, Z - .5), .19, .11); stands(h, 1.15, 10)
     g.place('muzzle_mg', (5.8, 0, Z - .24)); g.place('bomb', (0, 0, Z - .8)); g.place('seat_1', (2.0, 0, Z + .2))
     return g.build('aircraft')

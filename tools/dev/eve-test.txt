@@ -1,0 +1,13 @@
+# What is prepared at Mokra before the clock runs is still there when the war begins. For ww2 --play.
+wait 2
+click @row:I./Panzer_35
+key ctrl+1
+meet @group:1
+key space
+until 05:20
+expect battle Mokra joined
+key space
+meet @group:1
+key shift+1
+key h
+expect Pz 35

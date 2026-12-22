@@ -31,6 +31,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `fights.hpp` | The war fought by companies: all battles at once |
 | `rear.hpp`, `rear.cpp`, `layer/behind.cpp` | Life behind the front: who is on the roads there |
 | `patrols.cpp` | What a front costs where nobody attacks |
+| `works.cpp` | Works that are broken, worn or without their wire, from one battle to the next |
 | `camp.hpp`, `camp.cpp` | What stands there: airfields, railheads, hospitals, headquarters |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |

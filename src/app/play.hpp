@@ -108,6 +108,16 @@ public:
                     else printf("NOBODY kill\n"), good_ = false;
                     continue;
                 }
+                if (who == "raid") {                            // where dive bombers are about to drop, two seconds before they do; three hours of the game at most
+                    const double until = g.minutes() + 180;
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        for (auto& h : g.heard) for (auto& r : h.raids) if (!found && r.state == sound::Raid::Hits && r.since(0, g.reel) < 0) found = true, look(h.x + double(r.x), h.y + double(r.y), opt(1), opt(2), opt(3));
+                        if (!found) run(1 / 60.0);
+                    }
+                    if (!found) printf("NOBODY raid\n"), good_ = false;
+                    continue;
+                }
                 if (who == "shot" || who == "burst" || who == "tank") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
                     for (int tries = 0; tries < 600 && !next; ++tries) {

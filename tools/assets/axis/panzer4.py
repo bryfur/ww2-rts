@@ -188,7 +188,6 @@ def turret(v):
 def build(v, extra=0):
     gear_4(v, 11 if extra else 12); hull(v); turret(v); h = v.part('hull')
     if extra: stowage(h, T(-1.72, 0, ROOF), 1.9, .95, extra)
-    if extra == 2: branches(h, T(-.2, 1.28, FENDER + .12), .3, 3.6, 5, 8); branches(h, T(-.2, -1.28, FENDER + .12), .3, 3.6, 6, 8)
 
 
 KINDS = {'Pz4': (build, 'german1939', (3.1, .7, 0)), 'Pz4.1': (lambda v: build(v, 1), 'german1939', (7.2, 4.1, .4)), 'Pz4.2': (lambda v: build(v, 2), 'german1939', (12.4, 1.8, .7))}

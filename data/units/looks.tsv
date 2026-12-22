@@ -215,6 +215,23 @@ fleeing boy	*	PolishBoy
 fleeing girl	Germany	GermanGirl
 fleeing girl	*	PolishGirl
 cart of a family	*	PeasantCart.2 PeasantCart
+# Those who work behind the front: src/units/cast.cpp, atWork().
+groundman	Poland	PolishGroundman
+groundman	France	FrenchGroundman
+groundman	Belgium	FrenchGroundman
+groundman	Netherlands	FrenchGroundman
+groundman	United Kingdom	BritishGroundman
+groundman	Soviet Union	SovietGroundman
+groundman	*	GermanGroundman
+nurse	Poland	PolishNurse
+nurse	France	FrenchNurse
+nurse	Belgium	FrenchNurse
+nurse	Netherlands	FrenchNurse
+nurse	United Kingdom	BritishNurse
+nurse	Soviet Union	SovietNurse
+nurse	*	GermanNurse
+railwayman	Poland	PolishRailwayman
+railwayman	*	GermanRailwayman
 # Aircraft on their fields, by the types of data/oob/air_units.tsv. A type without a model of its own stands there as the nearest one there is (ours): the Mureaux as
 # another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
 PZL.23	*	P23

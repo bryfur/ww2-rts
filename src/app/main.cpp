@@ -286,7 +286,7 @@ int App::play() {                                       // sixty frames to the s
         for (int i = 0; i < n * every; ++i) {
             frame(true);
             char at[160];
-            snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now());
+            snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f, cpu %.2f gpu %.2f ms", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now(), cpuMs_, gpu_.gpuMs);
             puts(at);
             if (i % every == 0) snprintf(at, sizeof at, "shots/film/%s.%03d.png", name.c_str(), i / every), save(at);
         }

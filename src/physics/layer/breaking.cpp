@@ -220,7 +220,10 @@ private:
         if (b.state & Ruin) {
             // Roof and walls go down in a cloud, and what is left stands.
             const float lasts = 1.5f, a = std::min(age / lasts, 1.0f), tall = v.models.pack().models[size_t(l.whole)].foot[5] * o.scale;
+            const float black = burnt;
+            burnt = std::min(burnt, 0.22f);
             if (l.ruin >= 0) put(l.ruin, false, 0);
+            burnt = black;
             if (a < 1 || l.ruin < 0) { o.at.z -= tall * (l.ruin < 0 ? 0.55f : 0.9f) * a * a; put(l.whole, true, 0.75f + 0.25f * a); }
             return;
         }

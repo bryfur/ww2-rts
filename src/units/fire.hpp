@@ -18,7 +18,7 @@ public:
     void draw(app::View& v);
     int count = 0;
 private:
-    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray, Ground };
+    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray, Ground, Tongue };
     struct Sprite { Vec3 at; float size; Vec3 axis; float glow; uint32_t colour, kind; float seed, spin; };
     void add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis = {0, 0, 0});
     void puff(Vec3 at, float size, float r, float g, float b, float a, uint32_t hash, float glow = 0);
@@ -34,12 +34,13 @@ private:
     void plume(Vec3 at, float size, float age, float left, bool black, uint32_t hash, double clock);
     void flames(Vec3 at, float size, float wide, int many, uint32_t hash, double clock);
     void raids(Field& field, const Moment& m);
-    void air(Stage& s);
+    void air(const app::Game& g, Stage& s);
     void wrecks(const app::Game& g, Stage& s);
     float ground(const Moment& m, float x, float y) const { return land_->groundAt(m.ox + x, m.oy + y) * exag_ - float(m.ez); }
     Vec3 from(const Moment& m, float x, float y, float up) const { return {float(m.ox + x - m.ex), float(m.oy + y - m.ey), ground(m, x, y) + up}; }
     const Terrain* land_ = nullptr;
     float exag_ = 1;
+    bool small_ = false;                                // a graphics card to be spared: fewer puffs
     // What the sky does to all this: how dry the ground is, how much snow there is to throw up, how dark it is; 0 to 1.
     float dry_ = 1, powder_ = 0, dark_ = 0, chill_ = 0;
     Vec3 wind_{0.9f, 0.3f, 0};

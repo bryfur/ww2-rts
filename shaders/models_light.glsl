@@ -86,7 +86,8 @@ void main() {
     float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
         float k = smoothstep(0.35, 0.75, corner * 0.6 + rough * 0.4);
-        c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
+        if (kind == HOUSE) c = mix(c, c * 0.16 + vec3(0.004), burnt * (0.65 + 0.35 * k));       // walls keep their colour under the soot
+        else c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
         rough = mix(rough, 0.95, burnt), metal *= 1.0 - burnt;
     }
     // What is wet is darker and shines; snow lies on what faces up.

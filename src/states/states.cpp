@@ -365,21 +365,31 @@ void States::strike(int q, int deed) {                          // force, with o
     else act(What::Yield, t, by, q, -1, The(t) + " does not resist" + because(t, q)), c.stage = Marched, c.due = last_.day + 12;
     look(q);
 }
+// It is over: everybody who called his men up for it sends them home, unless he is at war.
+void States::home(int q) {
+    const Question& k = data->questions[size_t(q)];
+    const Crisis& c = crises_[size_t(q)];
+    for (int p = 0; p < int(data->powers.size()); ++p) if (c.did[p] >= Covers && !last_.side[p].foes && !(p == k.target && c.stage == Taken)) act(What::StandDown, p, c.claimant, q, -1, The(p) + " sends its reservists home");
+    if (!last_.side[c.claimant].foes && (c.called || k.form != Question::Demand)) act(What::StandDown, c.claimant, k.target, q, -1, The(c.claimant) + " sends its reservists home");
+}
+// The one way in which a claim is let go, whether the staff thinks better of it or the player does. The alarm stays, and grows a little; the claim comes back after some months.
+void States::callOff(int q) {
+    const Question& k = data->questions[size_t(q)];
+    Crisis& c = crises_[size_t(q)];
+    const int by = c.claimant;
+    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && stake(p, q) > 0) alarm_[p][by] = int16_t(alarm_[p][by] + 20);
+    act(What::CallOff, by, k.target, q, -1, The(by) + (k.form == Question::March ? " takes its troops back: " : " lets its claim rest: ") + low(k.title));
+    home(q);
+    c.stage = Dropped, c.moved = last_.day, c.from = last_.day + 120 + int(roll(by, 9, q * 4096 + (c.opened & 4095)) % 150);
+}
 void States::go(int q) {
     const Question& k = data->questions[size_t(q)];
     Crisis& c = crises_[size_t(q)];
     const int by = c.claimant, t = k.target, today = last_.day, n = int(data->powers.size());
     auto name = [&](int p) { return The(p); };
-    auto home = [&] {                                           // everybody sends his men home
-        for (int p = 0; p < n; ++p) if (c.did[p] >= Covers && !last_.side[p].foes && !(p == t && c.stage == Taken)) act(What::StandDown, p, by, q, -1, name(p) + " sends its reservists home");
-        if (!last_.side[by].foes && (c.called || k.form != Question::Demand)) act(What::StandDown, by, t, q, -1, name(by) + " sends its reservists home");
-    };
+    auto home = [&] { this->home(q); };
     auto rest = [&](int days) { home(), c.stage = Dropped, c.moved = today, c.from = today + days; };
-    auto callOff = [&] {                                        // the alarm stays, and grows a little; the claim comes back after some months
-        for (int p = 0; p < n; ++p) if (p != by && stake(p, q) > 0) alarm_[p][by] = int16_t(alarm_[p][by] + 20);
-        act(What::CallOff, by, t, q, -1, name(by) + (k.form == Question::March ? " takes its troops back: " : " lets its claim rest: ") + low(k.title));
-        rest(120 + int(roll(by, 9, q * 4096 + (c.opened & 4095)) % 150));
-    };
+    auto callOff = [&] { this->callOff(q); };
     auto look = [&] { this->look(q); };
     auto fights = [&](int deed) { return this->fights(q, deed); };
     auto strike = [&](int deed) { this->strike(q, deed); };
@@ -575,12 +585,7 @@ std::vector<States::Paper> States::asks() const {
     return out;
 }
 void States::set(int q, int32_t day) { if (Crisis& c = crises_[size_t(q)]; c.stage == Talks) c.due = std::max(day, last_.day + 3); }
-void States::drop(int q) {
-    Crisis& c = crises_[size_t(q)];
-    if (c.stage < Talks || c.stage >= Settled || c.stage == Fighting) return;
-    act(What::CallOff, c.claimant, data->questions[size_t(q)].target, q, -1, data->powers[size_t(c.claimant)].name + " lets its claim rest: " + data->questions[size_t(q)].title);
-    c.stage = Dropped, c.moved = last_.day, c.from = last_.day + 9999;       // his own staff does not begin it again; he may
-}
+void States::drop(int q) { if (const Crisis& c = crises_[size_t(q)]; c.stage >= Talks && c.stage < Settled && c.stage != Fighting) callOff(q); }
 void States::force(int q) {
     Crisis& c = crises_[size_t(q)];
     if (c.stage < Talks || c.stage > Agreed) return;
@@ -696,7 +701,7 @@ void States::conclude(int by, int to, const Data::Ending& e) {
     using E = Data::Ending;
     const std::string why = ": " + plight(by, to);
     auto over = [&](int a, int b) { last_.side[a].foes &= ~bit(b), last_.side[b].foes &= ~bit(a); };
-    if (e.kind == E::Title) { act(What::Yield, by, to, e.question, -1, The(by) + " makes peace on the terms of " + the(to) + why), over(by, to), settle(e.question); return; }
+    if (e.kind == E::Title) { act(What::Yield, by, to, e.question, -1, The(by) + " makes peace on the terms of " + the(to) + why), over(by, to), settle(e.question), home(e.question); return; }
     if (e.kind == E::Truce) {
         act(What::Truce, by, to, data->on(by), -1, The(by) + " signs an armistice with " + the(to) + why);
         for (int o = 0; o < int(data->powers.size()); ++o) if (last_.side[by].foes & bit(o)) over(by, o);
@@ -714,7 +719,7 @@ void States::ends() {
         if (x.order == 1) pled_[x.by] = today + 14, act(What::Refuse, x.to, x.by, data->on(x.by), -1, The(x.to) + " grants no terms. " + The(x.by) + " fights on"); else conclude(x.by, x.to, data->endings[x.ending]);
     }
     pleas_ = std::move(left);
-    for (int p = 0; p < n; ++p) if (const Side& me = last_.side[p]; p != player && atWar_[p] >= 0 && today >= pled_[p]) {
+    for (int p = 0; p < n; ++p) if (const Side& me = last_.side[p]; p != player && !me.beaten && atWar_[p] >= 0 && today >= pled_[p]) {
         if (std::any_of(pleas_.begin(), pleas_.end(), [&](const Plea& x) { return x.by == p; })) continue;
         int him = -1;                                           // the strongest of its enemies: with him it has to come to terms
         for (int o = 0; o < n; ++o) if ((me.foes & bit(o)) && !last_.side[o].beaten && (him < 0 || last_.side[o].day30 > last_.side[him].day30)) him = o;

@@ -233,6 +233,8 @@ private:
     bool fights(int question, int deed);
     void strike(int question, int deed);
     void settle(int question);
+    void home(int question);
+    void callOff(int question);
     void taken(int question);
     void war(int by, int against, int question, const std::string& text);
     bool chosen(int question, Choice::Kind kind, bool force);

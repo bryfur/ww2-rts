@@ -160,6 +160,36 @@ int main(int argc, char** argv) {
         while (w.view.day < calendar::dayOf(1938, 4, 1)) w.day();
         for (const char* x : {"CZ", "FR", "GB", "SU"}) for (const bool force : {false, true}) printf("      %s\n", w.states.forecast(p(x), q("sudetenland"), force).text.c_str());
     }
+    {   // Letting a claim rest is one thing, by whichever door: the reservists go home, the others remember it, and it comes back after some months.
+        int let = 0, home = 0, wrong = 0;
+        for (uint64_t s = 1; s <= 80; ++s) {
+            Rough w = world(d, s, 0, 100, p("DE"));
+            const int k = q("sudetenland");
+            while (w.view.day < calendar::dayOf(1940, 1, 1) && !(w.states.crisis(k).stage == States::Talks && w.states.crisis(k).called)) w.day();
+            if (w.view.day >= calendar::dayOf(1940, 1, 1)) continue;
+            const int before = w.states.alarm(p("FR"), p("DE"));
+            uint32_t up = 1u << p("DE"), down = 0;
+            for (int i = 0; i < int(d->powers.size()); ++i) if (w.states.crisis(k).did[i] >= 2) up |= 1u << i;
+            w.states.drop(k), ++let;
+            wrong += w.states.alarm(p("FR"), p("DE")) != before + 20 || w.states.crisis(k).stage != States::Dropped || w.states.crisis(k).from < w.view.day + 118 || w.states.crisis(k).from > w.view.day + 270;
+            for (auto& a : w.day()) if (a.what == What::StandDown) down |= 1u << a.by;
+            home += down == up;
+        }
+        check(let > 30 && home == let && !wrong, "a claim let go by the player with reservists called up, everybody sends them home: worlds of " + std::to_string(let), home);
+    }
+    {   // Whoever has laid down his arms asks for nothing more, and a peace over a province ends that war.
+        int late = 0, peaces = 0, on = 0;
+        for (uint64_t s = 1; s <= 60; ++s) {
+            Rough w = world(d39, s, calendar::dayOf(1939, 9, 1), 100, p("DE"));
+            uint32_t gone = 0;
+            while (w.view.day < calendar::dayOf(1941, 6, 1)) for (auto& a : w.day()) {
+                if (a.what == What::LayDown || a.what == What::Truce) gone |= 1u << a.by;
+                if (a.what == What::Plea) late += gone >> a.by & 1;
+                if (a.what == What::Settle && a.about >= 0 && w.states.crisis(a.question).fought && w.states.crisis(a.question).stage == States::Settled) ++peaces, on += w.view.side[a.by].foes >> a.about & 1;
+            }
+        }
+        check(peaces > 3 && !on && !late, "peaces over a province " + std::to_string(peaces) + ", after which they fight on or the beaten ask again", on + late);
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

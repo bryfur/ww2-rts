@@ -100,60 +100,6 @@ Amsterdam	4.890	52.374	794000	estimate for 1939
 Rotterdam	4.478	51.923	612000	estimate for 1939
 Bruxelles	4.352	50.847	910000	estimate for 1939, with the suburbs
 København	12.568	55.676	843000	estimate for 1939
-Hannover	9.73322	52.37052	470950	German census of 17 May 1939
-Kiel	10.13489	54.32133	273735	German census of 17 May 1939
-Magdeburg	11.63189	52.13129	336838	German census of 17 May 1939
-Braunschweig	10.52673	52.26594	196068	German census of 17 May 1939
-Halle (Saale)	11.97947	51.48158	220092	German census of 17 May 1939
-Chemnitz	12.92922	50.8357	337657	German census of 17 May 1939
-Bochum	7.21648	51.48165	305485	German census of 17 May 1939
-Wuppertal	7.14816	51.25627	401672	German census of 17 May 1939
-Bielefeld	8.53333	52.03333	129466	German census of 17 May 1939
-Bonn	7.09549	50.73438	100788	German census of 17 May 1939
-Münster	7.62571	51.96236	141059	German census of 17 May 1939
-Mannheim	8.46694	49.4891	284957	German census of 17 May 1939
-Karlsruhe	8.40444	49.00937	190081	German census of 17 May 1939
-Mönchengladbach	6.44172	51.18539	128418	German census of 17 May 1939
-Krefeld	6.55381	51.33645	170968	German census of 17 May 1939
-Freiburg	7.85222	47.9959	110110	German census of 17 May 1939
-Mainz	8.28008	49.98185	158533	German census of 17 May 1939
-Hagen	7.47168	51.36081	151760	German census of 17 May 1939
-Stuttgart	9.17702	48.78232	458429	German census of 17 May 1939
-Wilhelmshaven	8.10395	53.5476	113686	German census of 17 May 1939
-Potsdam	13.06566	52.39886	136062	German census of 17 May 1939
-Saarbrücken	7.00982	49.23262	133398	German census of 17 May 1939
-Hamm	7.82089	51.68033	59035	German census of 17 May 1939
-Mülheim	6.87967	51.43218	137540	German census of 17 May 1939
-Herne	7.22572	51.5388	94649	German census of 17 May 1939
-Solingen	7.0845	51.17343	140466	German census of 17 May 1939
-Ludwigshafen am Rhein	8.44641	49.48121	144425	German census of 17 May 1939
-Heidelberg	8.69079	49.40768	84641	German census of 17 May 1939
-Remscheid	7.1925	51.17983	103437	German census of 17 May 1939
-Gliwice	18.67658	50.29761	117250	German census of 17 May 1939
-Zabrze	18.78576	50.32492	126220	German census of 17 May 1939
-Bytom	18.93282	50.34802	101084	German census of 17 May 1939
-Ulm	9.99155	48.39841	68585	German census of 17 May 1939
-Pforzheim	8.69892	48.88436	79011	German census of 17 May 1939
-Offenbach	8.76647	50.10061	85140	German census of 17 May 1939
-Koblenz	7.57883	50.35357	91098	German census of 17 May 1939
-Rostock	12.14049	54.0887	121192	German census of 17 May 1939
-Legnica	16.1619	51.21006	83681	German census of 17 May 1939
-Wałbrzych	16.28432	50.77141	64136	German census of 17 May 1939
-Gera	12.08187	50.88029	83436	German census of 17 May 1939
-Jena	11.5899	50.92878	70632	German census of 17 May 1939
-Plauen	12.13782	50.4973	111862	German census of 17 May 1939
-Trier	6.63935	49.75565	88150	German census of 17 May 1939
-Kaiserslautern	7.77161	49.443	70713	German census of 17 May 1939
-Worms	8.35916	49.63278	50608	German census of 17 May 1939
-Hildesheim	9.95112	52.15077	72101	German census of 17 May 1939
-Flensburg	9.43722	54.78805	70871	German census of 17 May 1939
-Schwerin	11.41316	53.62937	64614	German census of 17 May 1939
-Słupsk	17.02872	54.46405	50377	German census of 17 May 1939
-Koszalin	16.17222	54.19438	33479	German census of 17 May 1939
-Gorzów Wielkopolski	15.22505	52.73371	48043	German census of 17 May 1939
-Zielona Góra	15.50643	51.93548	26076	German census of 17 May 1939
-Opole	17.92604	50.67119	52977	German census of 17 May 1939
-Erlangen	11.00783	49.59099	35964	German census of 17 May 1939
 Ostrava	18.28204	49.83465	125304	Czechoslovak census of 1930
 Brno	16.60796	49.19522	264925	Czechoslovak census of 1930
 České Budějovice	14.47434	48.97447	43788	Czechoslovak census of 1930
@@ -166,3 +112,486 @@ Linköping	15.62157	58.41086	38000	Swedish figures for 1939, rounded
 Valencia	-0.37966	39.47391	450756	Spanish census of 1940
 Basel	7.57327	47.55839	162105	Swiss census of 1941
 Luzern	8.30635	47.05048	54716	Swiss census of 1941
+Hannover	9.73322	52.37052	470950	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Erfurt	11.03536	50.97734	165615	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Krefeld	6.55381	51.33645	170968	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Oldenburg	8.21479	53.14039	78967	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Merseburg	11.98923	51.35478	37996	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Naumburg	11.80979	51.14987	36929	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Wattenscheid	7.14251	51.48057	61449	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Saarbrücken	7.00982	49.23262	133345	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Regensburg	12.10161	49.01513	95631	general knowledge: census of 1939; lost in the scan or places made later
+Esslingen	9.30473	48.73961	47000	general knowledge: census of 1939; lost in the scan or places made later
+Wolfsburg	10.77597	52.4236	1200	general knowledge: census of 1939; lost in the scan or places made later
+Salzgitter	10.4154	52.15705	20000	general knowledge: census of 1939; lost in the scan or places made later
+Norderstedt	9.99328	53.70177	6000	general knowledge: census of 1939; lost in the scan or places made later
+Bergisch Gladbach	7.13298	50.9856	20600	general knowledge: census of 1939; lost in the scan or places made later
+Villingen-Schwenningen	8.49358	48.06226	37000	general knowledge: census of 1939; lost in the scan or places made later
+Troisdorf	7.14968	50.80901	13000	general knowledge: census of 1939; lost in the scan or places made later
+Amberg	11.86267	49.44287	31775	general knowledge: census of 1939; lost in the scan or places made later
+Weiden	12.15613	49.67682	28000	general knowledge: census of 1939; lost in the scan or places made later
+Herzogenrath	6.09317	50.86874	12000	general knowledge: census of 1939; lost in the scan or places made later
+Wiener Neustadt	16.23196	47.80485	39344	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Krems an der Donau	15.61415	48.40921	27917	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Olsztyn	20.49272	53.78376	50396	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Zielona Góra	15.50643	51.93548	26076	census of 17 May 1939 (Wirtschaft und Statistik 1940, Sonderbeilage 17)
+Pilsen	13.37759	49.74747	114704	general knowledge: Czechoslovak census of 1930
+Olomouc	17.25175	49.59552	66440	general knowledge: Czechoslovak census of 1930
+Prostějov	17.11184	49.47188	33481	general knowledge: Czechoslovak census of 1930
+Jihlava	15.59124	49.3961	31028	general knowledge: Czechoslovak census of 1930
+Zlín	17.67065	49.22645	21582	general knowledge: Czechoslovak census of 1930
+Bratislava	17.10674	48.14816	123852	general knowledge: Czechoslovak census of 1930
+Košice	21.25802	48.71441	70117	general knowledge: Czechoslovak census of 1930
+Petržalka	17.12866	48.12331	14164	general knowledge: Czechoslovak census of 1930
+Nitra	18.08453	48.30763	21283	general knowledge: Czechoslovak census of 1930
+Žilina	18.73941	49.22315	17490	general knowledge: Czechoslovak census of 1930
+Rzeszów	21.99901	50.04132	40000	general knowledge: Polish census of 1931 and estimates for 1939
+Bielsko-Biala	19.04686	49.82245	53000	general knowledge: Polish census of 1931 and estimates for 1939
+Ruda Śląska	18.85632	50.2584	60000	general knowledge: Polish census of 1931 and estimates for 1939
+Rybnik	18.54179	50.09713	27000	general knowledge: Polish census of 1931 and estimates for 1939
+Tychy	18.96641	50.13717	11000	general knowledge: Polish census of 1931 and estimates for 1939
+Płock	19.70638	52.54682	33000	general knowledge: Polish census of 1931 and estimates for 1939
+Włocławek	19.0678	52.64817	67000	general knowledge: Polish census of 1931 and estimates for 1939
+Jaworzno	19.27498	50.20528	18000	general knowledge: Polish census of 1931 and estimates for 1939
+Jastrzębie Zdrój	18.57479	49.95542	4000	general knowledge: Polish census of 1931 and estimates for 1939
+Nowy Sącz	20.69705	49.62177	34000	general knowledge: Polish census of 1931 and estimates for 1939
+Konin	18.25121	52.22338	12000	general knowledge: Polish census of 1931 and estimates for 1939
+Inowrocław	18.26387	52.79886	40000	general knowledge: Polish census of 1931 and estimates for 1939
+Lubin	16.20149	51.40089	3000	general knowledge: Polish census of 1931 and estimates for 1939
+Siedlce	22.29006	52.16772	41000	general knowledge: Polish census of 1931 and estimates for 1939
+Ostrowiec Świętokrzyski	21.38525	50.92936	30000	general knowledge: Polish census of 1931 and estimates for 1939
+Siemianowice Śląskie	19.02901	50.32738	38000	general knowledge: Polish census of 1931 and estimates for 1939
+Ostrów Wielkopolski	17.80686	51.65501	31000	general knowledge: Polish census of 1931 and estimates for 1939
+Mysłowice	19.16668	50.20745	23000	general knowledge: Polish census of 1931 and estimates for 1939
+Pabianice	19.35473	51.66446	52000	general knowledge: Polish census of 1931 and estimates for 1939
+Gniezno	17.58259	52.53481	33000	general knowledge: Polish census of 1931 and estimates for 1939
+Suwałki	22.93087	54.11175	24000	general knowledge: Polish census of 1931 and estimates for 1939
+Tomaszów Mazowiecki	20.00855	51.53131	43000	general knowledge: Polish census of 1931 and estimates for 1939
+Przemyśl	22.76728	49.78498	54000	general knowledge: Polish census of 1931 and estimates for 1939
+Tarnów	20.98698	50.01381	56000	general knowledge: Polish census of 1931 and estimates for 1939
+Dąbrowa Górnicza	19.20479	50.33394	42000	general knowledge: Polish census of 1931 and estimates for 1939
+Stalowa Wola	22.05334	50.58286	10000	general knowledge: Polish census of 1931 and estimates for 1939
+Chernihiv	31.28656	51.50541	69000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Poltava	34.55367	49.58925	130487	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Cherkasy	32.05738	49.44452	52000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Chernivtsi	25.93241	48.29045	112427	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Sumy	34.79906	50.91741	64000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Mariupol	37.54131	47.09514	222427	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Kamyanske	34.60617	48.51716	147829	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Khmelnytskyi	26.97936	49.41835	37481	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Ternopil	25.59067	49.55404	40000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Kerch	36.47542	45.35675	104443	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Uzhhorod	22.2947	48.6242	26675	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Simferopol	34.11079	44.95719	142634	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Mykolayiv	31.99296	46.97625	169000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Alchevsk	38.79744	48.46906	54794	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Nikopol	34.39126	47.56826	57841	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Uman	30.21944	48.7501	44000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Brovary	30.79106	50.51097	8000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Cheremushky	30.71151	46.43251	2000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Siverskodonetsk	38.48754	48.94414	5000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Toretsk	37.8478	48.39477	36000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Dovzhansk	39.64744	48.07615	25000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Samar	35.2589	48.62893	37000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Khrustalnyi	38.92369	48.14241	58000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Shakhtarsk	38.43826	48.05657	30000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Bila Tserkva	30.1165	49.7994	47000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Smila	31.88427	49.23295	33700	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Donetsk	37.80224	48.023	466268	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Zaporizhzhya	35.11714	47.85167	282000	general knowledge: Soviet census of January 1939, Polish of 1931, Romanian of 1930
+Viciebsk	30.2049	55.1904	167299	general knowledge: Soviet census of January 1939, Polish of 1931
+Bobruysk	29.20548	53.14676	84078	general knowledge: Soviet census of January 1939, Polish of 1931
+Barysaw	28.505	54.2279	49108	general knowledge: Soviet census of January 1939, Polish of 1931
+Orsha	30.40365	54.51362	37600	general knowledge: Soviet census of January 1939, Polish of 1931
+Mazyr	29.21631	52.04162	17500	general knowledge: Soviet census of January 1939, Polish of 1931
+Lida	25.29972	53.88333	19300	general knowledge: Soviet census of January 1939, Polish of 1931
+Pinsk	26.06726	52.12153	31900	general knowledge: Soviet census of January 1939, Polish of 1931
+Brest	23.71749	52.10894	48385	general knowledge: Soviet census of January 1939, Polish of 1931
+Polotsk	28.7856	55.4879	29700	general knowledge: Soviet census of January 1939, Polish of 1931
+Zhlobin	30.024	52.8926	19300	general knowledge: Soviet census of January 1939, Polish of 1931
+Rechytsa	30.3916	52.3617	29800	general knowledge: Soviet census of January 1939, Polish of 1931
+Slutsk	27.54159	53.01522	22000	general knowledge: Soviet census of January 1939, Polish of 1931
+Rahachow	30.04862	53.09255	15200	general knowledge: Soviet census of January 1939, Polish of 1931
+Soligorsk	27.53583	52.78981	500	general knowledge: Soviet census of January 1939, Polish of 1931
+Novopolotsk	28.59308	55.52618	300	general knowledge: Soviet census of January 1939, Polish of 1931
+Maladziečna	26.854	54.3167	5900	general knowledge: Soviet census of January 1939, Polish of 1931
+Klaipėda	21.13912	55.7068	47000	general knowledge: 1939
+Šiauliai	23.31667	55.93333	32000	general knowledge: 1939
+Stavropol	41.9642	45.03442	85100	general knowledge: Soviet census of January 1939
+Tolyatti	49.3461	53.5303	6000	general knowledge: Soviet census of January 1939
+Volzhsky	44.77973	48.78583	2000	general knowledge: Soviet census of January 1939
+Novocheboksarsk	47.47755	56.11095	1000	general knowledge: Soviet census of January 1939
+Volgodonsk	42.15269	47.51141	500	general knowledge: Soviet census of January 1939
+Nazran	44.77323	43.22597	6000	general knowledge: Soviet census of January 1939
+Obninsk	36.61238	55.10993	500	general knowledge: Soviet census of January 1939
+Zelenograd	37.18139	55.9825	2000	general knowledge: Soviet census of January 1939
+Sergiyev Posad	38.13869	56.31204	44900	general knowledge: Soviet census of January 1939
+Zheleznogorsk	35.35917	52.34198	500	general knowledge: Soviet census of January 1939
+Gubkin	37.5351	51.28375	2000	general knowledge: Soviet census of January 1939
+Novokuybyshevsk	49.94001	53.09709	5000	general knowledge: Soviet census of January 1939
+Nevinnomyssk	41.9444	44.6333	23600	general knowledge: Soviet census of January 1939
+Novo-Peredelkino	37.33583	55.64528	2000	general knowledge: Soviet census of January 1939
+Vostochnoe Degunino	37.55758	55.8801	2000	general knowledge: Soviet census of January 1939
+Cherëmushki	37.56135	55.66473	2000	general knowledge: Soviet census of January 1939
+Obruchevo	37.52291	55.6591	1000	general knowledge: Soviet census of January 1939
+Adler	39.92391	43.42896	8000	general knowledge: Soviet census of January 1939
+Galaţi	28.05028	45.43687	100611	general knowledge: Romanian census of 1930
+Sibiu	24.15	45.8	49345	general knowledge: Romanian census of 1930
+Oradea	21.91833	47.0458	82687	general knowledge: Romanian census of 1930
+Cluj-Napoca	23.6	46.76667	100844	general knowledge: Romanian census of 1930
+Craiova	23.8	44.31667	63215	general knowledge: Romanian census of 1930
+Braşov	25.60613	45.64861	59232	general knowledge: Romanian census of 1930
+Târgu Jiu	23.28333	45.05	13030	general knowledge: Romanian census of 1930
+Bistriţa	24.50011	47.13316	14128	general knowledge: Romanian census of 1930
+Szeged	20.14824	46.253	136752	general knowledge: Hungarian census of 1941
+Debrecen	21.62444	47.53167	125933	general knowledge: Hungarian census of 1941
+Miskolc	20.77806	48.10327	77362	general knowledge: Hungarian census of 1941
+Pécs	18.22814	46.07617	73000	general knowledge: Hungarian census of 1941
+Győr	17.63512	47.68333	57190	general knowledge: Hungarian census of 1941
+Nyíregyháza	21.71671	47.95539	59156	general knowledge: Hungarian census of 1941
+Kecskemét	19.69128	46.90618	87269	general knowledge: Hungarian census of 1941
+Székesfehérvár	18.41034	47.18995	47968	general knowledge: Hungarian census of 1941
+Szombathely	16.62155	47.23088	42870	general knowledge: Hungarian census of 1941
+Szolnok	20.19835	47.18066	42011	general knowledge: Hungarian census of 1941
+Tatabánya	18.38099	47.59247	35000	general knowledge: Hungarian census of 1941
+Kaposvár	17.8	46.36667	33211	general knowledge: Hungarian census of 1941
+Érd	18.91361	47.39489	6000	general knowledge: Hungarian census of 1941
+Sopron	16.59049	47.68501	42255	general knowledge: Hungarian census of 1941
+Zalaegerszeg	16.84401	46.83695	15967	general knowledge: Hungarian census of 1941
+Békéscsaba	21.1	46.68333	52404	general knowledge: Hungarian census of 1941
+Veszprém	17.91149	47.09327	21848	general knowledge: Hungarian census of 1941
+Eger	20.37329	47.90265	32482	general knowledge: Hungarian census of 1941
+Dunaújváros	18.93974	46.96479	4000	general knowledge: Hungarian census of 1941
+Nagykanizsa	16.99104	46.45347	30792	general knowledge: Hungarian census of 1941
+Hódmezővásárhely	20.33333	46.41667	61776	general knowledge: Hungarian census of 1941
+Baja	18.95307	46.18299	32309	general knowledge: Hungarian census of 1941
+Cegléd	19.79952	47.17266	37900	general knowledge: Hungarian census of 1941
+Szekszárd	18.71189	46.34723	14700	general knowledge: Hungarian census of 1941
+Vác	19.13612	47.77591	22000	general knowledge: Hungarian census of 1941
+Salgótarján	19.80303	48.09872	20000	general knowledge: Hungarian census of 1941
+Gyöngyös	19.928	47.78257	24000	general knowledge: Hungarian census of 1941
+Novi Sad	19.83694	45.25167	63985	general knowledge: Yugoslav census of 1931
+Subotica	19.66667	46.1	100058	general knowledge: Yugoslav census of 1931
+Zemun	20.40116	44.8458	28074	general knowledge: Yugoslav census of 1931
+Kragujevac	20.91667	44.01667	27208	general knowledge: Yugoslav census of 1931
+Niš	21.90333	43.32472	35465	general knowledge: Yugoslav census of 1931
+Zrenjanin	20.38194	45.38361	32831	general knowledge: Yugoslav census of 1931
+Pančevo	20.64167	44.87177	22089	general knowledge: Yugoslav census of 1931
+Novi Beograd	20.42417	44.80556	1000	general knowledge: Yugoslav census of 1931
+Čačak	20.34972	43.89139	12000	general knowledge: Yugoslav census of 1931
+Kraljevo	20.68944	43.72583	7000	general knowledge: Yugoslav census of 1931
+Kruševac	21.33389	43.58	10000	general knowledge: Yugoslav census of 1931
+Novi Pazar	20.51222	43.13667	10000	general knowledge: Yugoslav census of 1931
+Leskovac	21.94611	42.99806	17000	general knowledge: Yugoslav census of 1931
+Zagreb	15.97798	45.81444	185581	general knowledge: Yugoslav census of 1931, Italian of 1936
+Split	16.43915	43.50891	43711	general knowledge: Yugoslav census of 1931, Italian of 1936
+Osijek	18.6942	45.55066	40337	general knowledge: Yugoslav census of 1931, Italian of 1936
+Rijeka	14.44241	45.32673	53896	general knowledge: Yugoslav census of 1931, Italian of 1936
+Sarajevo	18.35644	43.84864	78173	general knowledge: Yugoslav census of 1931
+Banja Luka	17.20629	44.77879	22165	general knowledge: Yugoslav census of 1931
+Zenica	17.90397	44.20169	9000	general knowledge: Yugoslav census of 1931
+Tuzla	18.66709	44.53842	16708	general knowledge: Yugoslav census of 1931
+Bihać	15.87083	44.81694	8000	general knowledge: Yugoslav census of 1931
+Ljubljana	14.50513	46.05108	79056	general knowledge: Yugoslav census of 1931
+Maribor	15.64593	46.55583	33131	general knowledge: Yugoslav census of 1931
+Piraeus	23.64619	37.94203	205404	general knowledge: Greek census of 1940
+Pátra	21.73508	38.2462	62275	general knowledge: Greek census of 1940
+Volos	22.94769	39.36923	54919	general knowledge: Greek census of 1940
+Lárisa	22.42112	39.62847	32686	general knowledge: Greek census of 1940
+Irákleion	25.14341	35.32787	39550	general knowledge: Greek census of 1940
+Kallithéa	23.7	37.95	34000	general knowledge: Greek census of 1940
+Níkaia	23.65	37.96667	57000	general knowledge: Greek census of 1940
+Peristéri	23.69187	38.01539	30000	general knowledge: Greek census of 1940
+Kalamariá	22.95028	40.5825	20000	general knowledge: Greek census of 1940
+Acharnés	23.73333	38.08333	7000	general knowledge: Greek census of 1940
+Glyfáda	23.75802	37.86289	5000	general knowledge: Greek census of 1940
+Antwerp	4.40026	51.22047	273317	general knowledge: Belgian figures for 1938
+Gent	3.71667	51.05	162858	general knowledge: Belgian figures for 1938
+Charleroi	4.44448	50.41136	100000	general knowledge: Belgian figures for 1938
+Liège	5.56749	50.63373	162229	general knowledge: Belgian figures for 1938
+Brugge	3.22424	51.20892	51987	general knowledge: Belgian figures for 1938
+Namur	4.86746	50.4669	32000	general knowledge: Belgian figures for 1938
+Leuven	4.70093	50.87959	38000	general knowledge: Belgian figures for 1938
+Mons	3.95229	50.45413	27000	general knowledge: Belgian figures for 1938
+Hasselt	5.33781	50.93106	23000	general knowledge: Belgian figures for 1938
+Aalst	4.0355	50.93604	41000	general knowledge: Belgian figures for 1938
+Mechelen	4.47762	51.02574	60740	general knowledge: Belgian figures for 1938
+La Louvière	4.18785	50.48657	24000	general knowledge: Belgian figures for 1938
+Kortrijk	3.26487	50.82803	40000	general knowledge: Belgian figures for 1938
+Tournai	3.38932	50.60715	35900	general knowledge: Belgian figures for 1938
+Ostend	2.927	51.21551	49000	general knowledge: Belgian figures for 1938
+Sint-Niklaas	4.1437	51.16509	42000	general knowledge: Belgian figures for 1938
+Genk	5.50082	50.965	28000	general knowledge: Belgian figures for 1938
+Seraing	5.50115	50.58362	43000	general knowledge: Belgian figures for 1938
+Roeselare	3.12269	50.94653	30000	general knowledge: Belgian figures for 1938
+Verviers	5.86241	50.58907	42000	general knowledge: Belgian figures for 1938
+Mouscron	3.20639	50.74497	36000	general knowledge: Belgian figures for 1938
+Turnhout	4.94471	51.32254	29000	general knowledge: Belgian figures for 1938
+Dendermonde	4.10106	51.02869	10000	general knowledge: Belgian figures for 1938
+Beveren	4.25633	51.21187	12000	general knowledge: Belgian figures for 1938
+Beringen	5.22606	51.04954	8000	general knowledge: Belgian figures for 1938
+Dilbeek	4.25972	50.84799	7000	general knowledge: Belgian figures for 1938
+Braine-l'Alleud	4.36784	50.68363	11000	general knowledge: Belgian figures for 1938
+Sint-Truiden	5.18647	50.81679	17000	general knowledge: Belgian figures for 1938
+Lokeren	3.99339	51.10364	25000	general knowledge: Belgian figures for 1938
+Heist-op-den-Berg	4.72827	51.07537	11000	general knowledge: Belgian figures for 1938
+Almere Stad	5.21413	52.37025	0	general knowledge: laid out after the war
+Lelystad	5.475	52.50833	0	general knowledge: laid out after the war
+Zoetermeer	4.49306	52.0575	5000	general knowledge: laid out after the war
+Spijkenisse	4.32917	51.845	2500	general knowledge: laid out after the war
+Bergen	5.32415	60.39299	107000	general knowledge: Norwegian census of 1930 and growth to 1939
+Trondheim	10.39506	63.43049	57000	general knowledge: Norwegian census of 1930 and growth to 1939
+Stavanger	5.73332	58.97005	48000	general knowledge: Norwegian census of 1930 and growth to 1939
+Kristiansand	7.9956	58.14671	21000	general knowledge: Norwegian census of 1930 and growth to 1939
+Drammen	10.20449	59.74389	27000	general knowledge: Norwegian census of 1930 and growth to 1939
+Fredrikstad	10.9298	59.2181	14500	general knowledge: Norwegian census of 1930 and growth to 1939
+Lillestrøm	11.04918	59.95597	8000	general knowledge: Norwegian census of 1930 and growth to 1939
+Sandnes	5.73521	58.85244	6000	general knowledge: Norwegian census of 1930 and growth to 1939
+Århus	10.21076	56.15674	107393	general knowledge: Danish census of 1940
+Odense	10.38831	55.39594	87521	general knowledge: Danish census of 1940
+Aalborg	9.9187	57.048	59091	general knowledge: Danish census of 1940
+Esbjerg	8.45187	55.47028	33155	general knowledge: Danish census of 1940
+Randers	10.03639	56.4607	30254	general knowledge: Danish census of 1940
+Kolding	9.47216	55.4904	20000	general knowledge: Danish census of 1940
+Horsens	9.85034	55.86066	29000	general knowledge: Danish census of 1940
+Vejle	9.5357	55.70927	24000	general knowledge: Danish census of 1940
+Frederiksberg	12.53463	55.67938	113208	general knowledge: Danish census of 1940
+Norrköping	16.1826	58.59419	70000	general knowledge: Swedish figures for 1939, rounded
+Helsingborg	12.69437	56.04673	63000	general knowledge: Swedish figures for 1939, rounded
+Västerås	16.55276	59.61617	37000	general knowledge: Swedish figures for 1939, rounded
+Gävle	17.14174	60.67452	41000	general knowledge: Swedish figures for 1939, rounded
+Borås	12.9401	57.72101	50000	general knowledge: Swedish figures for 1939, rounded
+Jönköping	14.15618	57.78145	35000	general knowledge: Swedish figures for 1939, rounded
+Lund	13.19321	55.70584	28000	general knowledge: Swedish figures for 1939, rounded
+Halmstad	12.85676	56.67446	26000	general knowledge: Swedish figures for 1939, rounded
+Södertälje	17.62525	59.19554	19000	general knowledge: Swedish figures for 1939, rounded
+Umeå	20.25972	63.82842	14000	general knowledge: Swedish figures for 1939, rounded
+Växjö	14.80906	56.87767	15000	general knowledge: Swedish figures for 1939, rounded
+Luleå	22.15465	65.58415	14500	general knowledge: Swedish figures for 1939, rounded
+Huddinge	17.98192	59.23705	12000	general knowledge: Swedish figures for 1939, rounded
+Haninge	18.14478	59.16775	5000	general knowledge: Swedish figures for 1939, rounded
+Tampere	23.78712	61.49911	78000	general knowledge: Finnish figures for 1939, rounded
+Turku	22.26869	60.45148	74000	general knowledge: Finnish figures for 1939, rounded
+Lahti	25.66151	60.98267	27000	general knowledge: Finnish figures for 1939, rounded
+Kuopio	27.67703	62.89238	26000	general knowledge: Finnish figures for 1939, rounded
+Oulu	25.46816	65.01236	28000	general knowledge: Finnish figures for 1939, rounded
+Pori	21.78518	61.48072	21000	general knowledge: Finnish figures for 1939, rounded
+Jyväskylä	25.72088	62.24147	8000	general knowledge: Finnish figures for 1939, rounded
+Joensuu	29.76316	62.60118	5000	general knowledge: Finnish figures for 1939, rounded
+Lappeenranta	28.18871	61.05871	13000	general knowledge: Finnish figures for 1939, rounded
+Kouvola	26.7	60.86667	6000	general knowledge: Finnish figures for 1939, rounded
+Espoo	24.6522	60.2052	11000	general knowledge: Finnish figures for 1939, rounded
+Vantaa	25.04099	60.29414	15000	general knowledge: Finnish figures for 1939, rounded
+Geneva	6.14569	46.20222	124431	general knowledge: Swiss census of 1941
+Lausanne	6.63282	46.516	92541	general knowledge: Swiss census of 1941
+Winterthur	8.72413	47.50564	58883	general knowledge: Swiss census of 1941
+Sankt Gallen	9.37477	47.42391	62530	general knowledge: Swiss census of 1941
+Köniz	7.41457	46.92436	13000	general knowledge: Swiss census of 1941
+Bern	7.44744	46.94809	130331	general knowledge: Swiss census of 1941
+Zaragoza	-0.87734	41.65606	238601	general knowledge: Spanish census of 1940
+Málaga	-4.42034	36.72016	238085	general knowledge: Spanish census of 1940
+Bilbao	-2.92528	43.26271	195186	general knowledge: Spanish census of 1940
+Murcia	-1.13004	37.98704	193731	general knowledge: Spanish census of 1940
+Granada	-3.60667	37.18817	155405	general knowledge: Spanish census of 1940
+Córdoba	-4.77275	37.89155	143296	general knowledge: Spanish census of 1940
+Valladolid	-4.72353	41.65541	116024	general knowledge: Spanish census of 1940
+Alicante	-0.48149	38.34517	96729	general knowledge: Spanish census of 1940
+Santander	-3.80493	43.46589	101793	general knowledge: Spanish census of 1940
+A Coruña	-8.396	43.37135	104220	general knowledge: Spanish census of 1940
+Vigo	-8.72264	42.23282	85272	general knowledge: Spanish census of 1940
+Gijón	-5.66152	43.53573	101341	general knowledge: Spanish census of 1940
+Oviedo	-5.84476	43.36029	82548	general knowledge: Spanish census of 1940
+Salamanca	-5.66388	40.96882	71872	general knowledge: Spanish census of 1940
+Pamplona	-1.64323	42.81687	61188	general knowledge: Spanish census of 1940
+Cartagena	-0.98397	37.60197	113468	general knowledge: Spanish census of 1940
+Burgos	-3.70184	42.34106	60425	general knowledge: Spanish census of 1940
+Albacete	-1.85643	38.99424	64777	general knowledge: Spanish census of 1940
+Cadiz	-6.2891	36.52672	87564	general knowledge: Spanish census of 1940
+Le Mans	0.20251	48.0021	84525	general knowledge: French census of 1936
+Amiens	2.3	49.9	93773	general knowledge: French census of 1936
+Caen	-0.35912	49.18585	61334	general knowledge: French census of 1936
+Lille	3.05512	50.63391	200575	general knowledge: French census of 1936
+Nancy	6.18496	48.68439	121301	general knowledge: French census of 1936
+Metz	6.17269	49.11911	83119	general knowledge: French census of 1936
+Mulhouse	7.32866	47.75205	96697	general knowledge: French census of 1936
+Dijon	5.01391	47.31344	96257	general knowledge: French census of 1936
+Rouen	1.09932	49.44313	122832	general knowledge: French census of 1936
+Tours	0.70398	47.39484	83753	general knowledge: French census of 1936
+Orléans	1.90407	47.90248	73155	general knowledge: French census of 1936
+Rennes	-1.67431	48.11109	98538	general knowledge: French census of 1936
+Nantes	-1.55336	47.21725	195185	general knowledge: French census of 1936
+Bordeaux	-0.58046	44.84124	258348	general knowledge: French census of 1936
+Toulouse	1.44367	43.60426	213220	general knowledge: French census of 1936
+Nice	7.26608	43.70313	241916	general knowledge: French census of 1936
+Le Havre	0.10785	49.49346	164083	general knowledge: French census of 1936
+Saint-Étienne	4.39	45.43389	190236	general knowledge: French census of 1936
+Toulon	5.92836	43.12442	150310	general knowledge: French census of 1936
+Grenoble	5.71479	45.17869	95806	general knowledge: French census of 1936
+Clermont-Ferrand	3.08682	45.77969	101128	general knowledge: French census of 1936
+Limoges	1.24759	45.83362	95217	general knowledge: French census of 1936
+Montpellier	3.87635	43.61093	90787	general knowledge: French census of 1936
+Nîmes	4.35788	43.83665	93758	general knowledge: French census of 1936
+Besançon	6.01815	47.24878	65022	general knowledge: French census of 1936
+Tourcoing	3.16117	50.72391	78393	general knowledge: French census of 1936
+Roubaix	3.17456	50.69421	107105	general knowledge: French census of 1936
+Calais	1.85635	50.95194	67568	general knowledge: French census of 1936
+Troyes	4.08524	48.30073	57961	general knowledge: French census of 1936
+Perpignan	2.89541	42.69764	72207	general knowledge: French census of 1936
+Avignon	4.80892	43.94834	59172	general knowledge: French census of 1936
+Versailles	2.13424	48.80359	73839	general knowledge: French census of 1936
+Colmar	7.35584	48.08078	49448	general knowledge: French census of 1936
+Belfort	6.85385	47.64218	45638	general knowledge: French census of 1936
+Saint-Quentin	3.28757	49.84889	49028	general knowledge: French census of 1936
+Lorient	-3.37177	47.74817	45817	general knowledge: French census of 1936
+Saint-Nazaire	-2.2179	47.27506	43281	general knowledge: French census of 1936
+Boulogne-sur-Mer	1.61373	50.72485	52371	general knowledge: French census of 1936
+Arras	2.78186	50.29301	31488	general knowledge: French census of 1936
+Douai	3.07922	50.37069	42021	general knowledge: French census of 1936
+Valenciennes	3.52506	50.35909	42564	general knowledge: French census of 1936
+Cambrai	3.23472	50.17596	29655	general knowledge: French census of 1936
+Manchester	-2.23743	53.48095	727900	general knowledge: census of 1931 and estimates for 1939
+Sheffield	-1.4659	53.38297	522000	general knowledge: census of 1931 and estimates for 1939
+Leeds	-1.54785	53.79648	497000	general knowledge: census of 1931 and estimates for 1939
+Edinburgh	-3.19648	55.95206	472000	general knowledge: census of 1931 and estimates for 1939
+Liverpool	-2.97794	53.41058	822400	general knowledge: census of 1931 and estimates for 1939
+Cardiff	-3.18	51.48	226900	general knowledge: census of 1931 and estimates for 1939
+Leicester	-1.13169	52.6386	262900	general knowledge: census of 1931 and estimates for 1939
+Bradford	-1.75206	53.79391	288700	general knowledge: census of 1931 and estimates for 1939
+Belfast	-5.92541	54.59682	438000	general knowledge: census of 1931 and estimates for 1939
+Birkenhead	-3.01479	53.39337	143000	general knowledge: census of 1931 and estimates for 1939
+Nottingham	-1.15047	52.9536	278800	general knowledge: census of 1931 and estimates for 1939
+Reading	-0.97113	51.45625	100000	general knowledge: census of 1931 and estimates for 1939
+Kingston upon Hull	-0.33525	53.7446	318700	general knowledge: census of 1931 and estimates for 1939
+Preston	-2.70452	53.76282	113000	general knowledge: census of 1931 and estimates for 1939
+Swansea	-3.94323	51.62079	161000	general knowledge: census of 1931 and estimates for 1939
+Southend-on-Sea	0.71433	51.53782	137000	general knowledge: census of 1931 and estimates for 1939
+Brighton	-0.13947	50.82838	153000	general knowledge: census of 1931 and estimates for 1939
+Derby	-1.47663	52.92277	136000	general knowledge: census of 1931 and estimates for 1939
+Southampton	-1.40428	50.90395	180100	general knowledge: census of 1931 and estimates for 1939
+Wolverhampton	-2.12296	52.58547	143000	general knowledge: census of 1931 and estimates for 1939
+Plymouth	-4.14305	50.37153	210500	general knowledge: census of 1931 and estimates for 1939
+Stoke-on-Trent	-2.18538	53.00415	272800	general knowledge: census of 1931 and estimates for 1939
+Milton Keynes	-0.75583	52.04172	1000	general knowledge: census of 1931 and estimates for 1939
+Northampton	-0.88333	52.25	97000	general knowledge: census of 1931 and estimates for 1939
+Oldham	-2.1183	53.54051	124000	general knowledge: census of 1931 and estimates for 1939
+Luton	-0.41748	51.87967	97000	general knowledge: census of 1931 and estimates for 1939
+Portsmouth	-1.09125	50.79899	260300	general knowledge: census of 1931 and estimates for 1939
+Swindon	-1.78116	51.55797	61000	general knowledge: census of 1931 and estimates for 1939
+Dudley	-2.08333	52.5	61000	general knowledge: census of 1931 and estimates for 1939
+St Helens	-2.73333	53.45	109000	general knowledge: census of 1931 and estimates for 1939
+Ipswich	1.15545	52.05917	95000	general knowledge: census of 1931 and estimates for 1939
+Wigan	-2.63706	53.54296	83000	general knowledge: census of 1931 and estimates for 1939
+Croydon	-0.1	51.38333	243400	general knowledge: census of 1931 and estimates for 1939
+Warrington	-2.58024	53.39254	79000	general knowledge: census of 1931 and estimates for 1939
+Walsall	-1.98396	52.58528	105000	general knowledge: census of 1931 and estimates for 1939
+Mansfield	-1.2	53.13333	46000	general knowledge: census of 1931 and estimates for 1939
+Sunderland	-1.38222	54.90465	181000	general knowledge: census of 1931 and estimates for 1939
+Slough	-0.59541	51.50949	50000	general knowledge: census of 1931 and estimates for 1939
+Bournemouth	-1.8795	50.72048	117000	general knowledge: census of 1931 and estimates for 1939
+Peterborough	-0.24777	52.57364	49000	general knowledge: census of 1931 and estimates for 1939
+Oxford	-1.25596	51.75222	96000	general knowledge: census of 1931 and estimates for 1939
+Newport	-2.99835	51.58774	96000	general knowledge: census of 1931 and estimates for 1939
+York	-1.08271	53.95763	94000	general knowledge: census of 1931 and estimates for 1939
+Telford	-2.44926	52.67659	20000	general knowledge: census of 1931 and estimates for 1939
+Poole	-1.98458	50.71429	71000	general knowledge: census of 1931 and estimates for 1939
+Burnley	-2.23333	53.8	87000	general knowledge: census of 1931 and estimates for 1939
+Huddersfield	-1.78416	53.64904	123000	general knowledge: census of 1931 and estimates for 1939
+Dundee	-2.97489	56.46913	177000	general knowledge: census of 1931 and estimates for 1939
+Blackburn	-2.48333	53.75	113000	general knowledge: census of 1931 and estimates for 1939
+Blackpool	-3.05	53.81667	128000	general knowledge: census of 1931 and estimates for 1939
+Basildon	0.45782	51.56844	25000	general knowledge: census of 1931 and estimates for 1939
+Norwich	1.29834	52.62783	118000	general knowledge: census of 1931 and estimates for 1939
+Middlesbrough	-1.23483	54.57623	139000	general knowledge: census of 1931 and estimates for 1939
+Bolton	-2.43333	53.58333	167000	general knowledge: census of 1931 and estimates for 1939
+Stockport	-2.15761	53.40979	139000	general knowledge: census of 1931 and estimates for 1939
+Gloucester	-2.2431	51.86568	57000	general knowledge: census of 1931 and estimates for 1939
+Exeter	-3.52751	50.7236	69000	general knowledge: census of 1931 and estimates for 1939
+Colchester	0.90421	51.88921	50000	general knowledge: census of 1931 and estimates for 1939
+Salford	-2.29042	53.48771	201000	general knowledge: census of 1931 and estimates for 1939
+Crawley	-0.18312	51.11303	7000	general knowledge: census of 1931 and estimates for 1939
+Rotherham	-1.35678	53.43012	76000	general knowledge: census of 1931 and estimates for 1939
+Doncaster	-1.13116	53.52285	71000	general knowledge: census of 1931 and estimates for 1939
+Coventry	-1.51217	52.40656	229500	general knowledge: census of 1931 and estimates for 1939
+Bristol	-2.59665	51.45523	415100	general knowledge: census of 1931 and estimates for 1939
+Newcastle upon Tyne	-1.61396	54.97328	291300	general knowledge: census of 1931 and estimates for 1939
+Gateshead	-1.60168	54.96209	118000	general knowledge: census of 1931 and estimates for 1939
+South Shields	-1.4323	54.99859	109000	general knowledge: census of 1931 and estimates for 1939
+Hartlepool	-1.21028	54.68554	68000	general knowledge: census of 1931 and estimates for 1939
+Halifax	-1.85	53.71667	96000	general knowledge: census of 1931 and estimates for 1939
+Rochdale	-2.1552	53.61766	90000	general knowledge: census of 1931 and estimates for 1939
+West Bromwich	-1.9945	52.51868	81000	general knowledge: census of 1931 and estimates for 1939
+Grimsby	-0.07553	53.56539	92000	general knowledge: census of 1931 and estimates for 1939
+Lincoln	-0.53792	53.22683	65000	general knowledge: census of 1931 and estimates for 1939
+Bath	-2.36172	51.3751	68000	general knowledge: census of 1931 and estimates for 1939
+Stevenage	-0.20256	51.90224	6000	general knowledge: census of 1931 and estimates for 1939
+Harlow	0.11158	51.77655	3000	general knowledge: census of 1931 and estimates for 1939
+Hemel Hempstead	-0.44975	51.75368	19000	general knowledge: census of 1931 and estimates for 1939
+Basingstoke	-1.08708	51.26249	14000	general knowledge: census of 1931 and estimates for 1939
+Bracknell	-0.75054	51.41363	5000	general knowledge: census of 1931 and estimates for 1939
+Redditch	-1.94569	52.3065	19000	general knowledge: census of 1931 and estimates for 1939
+Corby	-0.68939	52.49637	12000	general knowledge: census of 1931 and estimates for 1939
+Cumbernauld	-3.99051	55.94685	3000	general knowledge: census of 1931 and estimates for 1939
+East Kilbride	-4.17669	55.76412	2500	general knowledge: census of 1931 and estimates for 1939
+Livingston	-3.52261	55.90288	1000	general knowledge: census of 1931 and estimates for 1939
+Craigavon	-6.387	54.44709	1000	general knowledge: census of 1931 and estimates for 1939
+Runcorn	-2.73124	53.34174	23000	general knowledge: census of 1931 and estimates for 1939
+Barnsley	-1.48333	53.55	71000	general knowledge: census of 1931 and estimates for 1939
+Paisley	-4.43254	55.83173	91000	general knowledge: census of 1931 and estimates for 1939
+Derry	-7.30934	54.9981	48000	general knowledge: census of 1931 and estimates for 1939
+Newry	-6.33739	54.17841	13000	general knowledge: census of 1931 and estimates for 1939
+Ursynów	21.05041	52.15051	1000	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Białołeka	20.97204	52.32127	3000	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Bemowo	20.90844	52.2546	5000	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Targówek	21.04845	52.29185	20000	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Bielany	20.93531	52.29242	20000	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Wawer	21.17752	52.19656	12000	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Fordon	18.17036	53.14821	3500	general knowledge: outskirts of Warsaw and Bromberg in 1939, a guess
+Palermo	13.3636	38.1166	411879	general knowledge: Italian census of 1936
+Genoa	8.94439	44.40478	634646	general knowledge: Italian census of 1936
+Bologna	11.33875	44.49381	281162	general knowledge: Italian census of 1936
+Florence	11.24626	43.77925	322535	general knowledge: Italian census of 1936
+Bari	16.86982	41.12066	197918	general knowledge: Italian census of 1936
+Catania	15.07041	37.49223	244972	general knowledge: Italian census of 1936
+Messina	15.55256	38.19394	192051	general knowledge: Italian census of 1936
+Trieste	13.77678	45.64953	248307	general knowledge: Italian census of 1936
+Padua	11.88586	45.40797	138709	general knowledge: Italian census of 1936
+Brescia	10.21472	45.53558	123332	general knowledge: Italian census of 1936
+Taranto	17.24707	40.46438	117722	general knowledge: Italian census of 1936
+Parma	10.32618	44.79935	71858	general knowledge: Italian census of 1936
+Modena	10.92539	44.64783	95000	general knowledge: Italian census of 1936
+Reggio Calabria	15.66129	38.11047	119804	general knowledge: Italian census of 1936
+Livorno	10.32615	43.54427	124963	general knowledge: Italian census of 1936
+Cagliari	9.11917	39.23054	106000	general knowledge: Italian census of 1936
+Rimini	12.56528	44.05755	57000	general knowledge: Italian census of 1936
+Ferrara	11.62057	44.83804	119265	general knowledge: Italian census of 1936
+La Spezia	9.82375	44.103	110000	general knowledge: Italian census of 1936
+Pisa	10.4036	43.70853	72468	general knowledge: Italian census of 1936
+Ancona	13.5103	43.60717	89198	general knowledge: Italian census of 1936
+Bolzano	11.33982	46.49067	45505	general knowledge: Italian census of 1936
+Trento	11.12108	46.06787	56017	general knowledge: Italian census of 1936
+Udine	13.23715	46.0693	63098	general knowledge: Italian census of 1936
+Vicenza	11.5475	45.54672	62000	general knowledge: Italian census of 1936
+Novara	8.62118	45.44694	62000	general knowledge: Italian census of 1936
+Latina	12.9043	41.46614	20000	general knowledge: Italian census of 1936
+Catanzaro	16.60086	38.88247	45000	general knowledge: Italian census of 1936
+Prato	11.09699	43.8805	60000	general knowledge: Italian census of 1936
+Tirana	19.81866	41.32744	35000	general knowledge: 1938
+Durrës	19.45469	41.32355	10000	general knowledge: 1938
+Pristina	21.16688	42.67272	16000	general knowledge: Yugoslav census of 1931
+Prizren	20.73972	42.21389	19000	general knowledge: Yugoslav census of 1931
+Mitrovicë	20.86667	42.88333	11000	general knowledge: Yugoslav census of 1931
+Gjakovë	20.43083	42.38028	14000	general knowledge: Yugoslav census of 1931
+Izmayil	28.83751	45.35058	25000	general knowledge: Soviet census of January 1939
+Kovel	24.70077	51.21548	27677	general knowledge: Soviet census of January 1939
+Kherson	32.61458	46.63695	96987	general knowledge: Soviet census of January 1939
+Kostyantynivka	37.70594	48.52728	95000	general knowledge: Soviet census of January 1939
+Nizhyn	31.88844	51.04772	39000	general knowledge: Soviet census of January 1939
+Stryi	23.84845	49.26103	30500	general knowledge: Soviet census of January 1939
+Irpin	30.24037	50.52201	10000	general knowledge: Soviet census of January 1939
+Boryspil	30.95263	50.35051	10000	general knowledge: Soviet census of January 1939
+Chornomors’k	30.65529	46.29914	500	general knowledge: Soviet census of January 1939
+Inhulets	33.25189	47.7301	5000	general knowledge: Soviet census of January 1939
+Dunkirk	2.37681	51.0344	31017	general knowledge: French census of 1936
+Strasbourg	7.74553	48.58392	193119	general knowledge: French census of 1936
+Marne La Vallée	2.64241	48.83584	8000	general knowledge: French census of 1936
+Saint-Quentin-en-Yvelines	2.01891	48.77186	5000	general knowledge: French census of 1936

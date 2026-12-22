@@ -141,7 +141,7 @@ void App::render(float dt, bool text) {
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
-    const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
+    const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.pace.light(game_.minutes() / 60, dt);
     world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);

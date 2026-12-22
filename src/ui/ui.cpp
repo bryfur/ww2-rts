@@ -17,6 +17,7 @@ void Ui::init(app::View& v, app::Game& g) {
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
+    g.onRun.push_back([this, &g] { everyHour(g); });
 }
 
 bool Ui::own(const app::Game& g, int i) {
@@ -678,6 +679,7 @@ void Ui::update(app::View& v, app::Game& g) {
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
 bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     view_ = &v;
+    if (stayHand(g, e)) return true;
     SDL_Window* w = SDL_GetWindowFromEvent(&e);
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
     switch (e.type) {

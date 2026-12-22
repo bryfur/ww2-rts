@@ -1,0 +1,38 @@
+# start: --front
+# N on the map: days and weeks go by until something needs him, and a line says what. As France in the peace of 1936. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key n
+expect on to the next
+wait 0.8
+meet @days
+shot quiet1
+wait 0.7
+shot quiet2
+# Any key stops it at once.
+key g
+expect next: Stopped
+no @days
+wait 0.5
+shot quiet3
+# And so does a click, which does nothing else.
+clear
+key n
+wait 0.5
+click 640 500
+expect next: Stopped
+clear
+key n
+expect next: .*, after
+wait 0.5
+shot quiet4
+# Three quarters of a year, whatever is asked: nothing may be decided while he is not asked.
+days 6600:00
+shot quiet5

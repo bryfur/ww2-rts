@@ -1,0 +1,129 @@
+// N on the map: the days go by until something needs him, a month at most, and a line says why they stopped. What stops them is asked after every
+// hour of the war (Game::onRun), not after every picture, so that no decision of his is passed however fast it goes. Any key and any click ends it.
+#include "ui.hpp"
+#include "calendar.hpp"
+#include "sound/cue.hpp"
+
+namespace ui {
+using namespace campaign;
+
+static std::string days(int hours) { return hours < 24 ? hours < 2 ? "An hour has gone by." : say("%d hours have gone by.", hours) : hours < 48 ? "A day has gone by." : say("%d days have gone by.", hours / 24); }
+
+void Ui::runDays(app::Game& g) {
+    const Campaign& c = *g.war;
+    // What must be answered within the hour comes first. Everything else that lies open he knows of, and it stops the clock a day before its time and once more in the last hour.
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question && q.due - c.hour <= 1) {
+        call(g, q.from + ": " + q.title, "It waits for your answer before the clock can run on.", {}, DeskPaper), wirePaper_ = q.id;
+        g.paused = true, sound::play(sound::Cue::Telephone), g.report("next: first " + q.title);
+        return;
+    }
+    morning_ = day_ = end_ = tonight_ = briefing_ = false;       // what he was reading is read
+    run_ = {}, run_.on = true, run_.from = run_.seen = c.hour, run_.news = news_.size(), run_.shown = g.minutes() / 1440;
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question) run_.asked.insert(q.id);
+    if (quiet_.war() != &c || quiet_.at() != c.hour) quiet_.begin(c, g.nation);
+    run_.byDay = quiet_.moving(c), run_.until = c.hour + (run_.byDay ? 1 : 31) * 24;
+    wire_.clear();
+    g.paused = false, g.pace.run = app::Pace::kDays[g.pace.peace];
+    g.report("on to the next");
+}
+
+// Stops it now. said: a slip already says why.
+void Ui::endDays(app::Game& g, const std::string& why, int cell, bool said) {
+    if (!run_.on) return;
+    run_.on = false, g.pace.halt(), g.paused = true;
+    const int gone = g.war->hour - run_.from;
+    if (!said && !why.empty()) {
+        const Spot at = cell >= 0 ? Spot{g.war->ground->mapX(cell), g.war->ground->mapY(cell)} : Spot{};
+        call(g, why, (gone >= 24 * 28 || (run_.byDay && gone >= 24) ? "" : days(gone)) + (run_.byDay && gone >= 24 ? "While a front of ours moves, N goes a day at a time." : ""), at);
+    }
+    g.report("next: " + (why.empty() ? wire_ : why) + say(" (%s, %02d:00, after %d hours)", dateOf(g.war->hour / 24).c_str(), g.war->hour % 24, gone));
+}
+
+void Ui::everyHour(app::Game& g) {
+    if (!run_.on || !g.war || g.war->hour == run_.seen) return;
+    const Campaign& c = *g.war;
+    const int was = run_.seen, rang = rings_, held = g.pace.calls;
+    run_.seen = c.hour;
+    const size_t heard = news_.size();
+    warUpdate(g);                                               // the news, and the desk
+    const Quiet::Why why = quiet_.hour(c);
+    int weight = 0;
+    const News* great = nullptr;
+    for (size_t i = heard; i < news_.size(); ++i) if (news_[i].weight > weight) great = &news_[i], weight = great->weight;
+    if (weight) run_.marks[c.hour / 24] = std::max(run_.marks[c.hour / 24], weight);
+    if (menu_ || end_ || day_ || morning_) return endDays(g, "A report");
+    // Papers that ask him: a new one, one that is due tomorrow, one that holds without him after this hour.
+    const app::Paper* asks = nullptr;
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question) {
+        for (auto& a : q.answers) signed_.insert(q.title + ": " + a.word);
+        const int left = q.due - c.hour, before = q.due - was;
+        if (!run_.asked.count(q.id) || (left <= 24 && before > 24) || left <= 1) if (!asks || q.due < asks->due) asks = &q;
+    }
+    if (asks && open_ == asks->id) return endDays(g, asks->from + ": " + asks->title, -1, true);         // it lies on the table already
+    if (asks) {
+        call(g, asks->from + ": " + asks->title, "Answer by " + clock((asks->due % 24) * 60) + " on " + dateOf(asks->due / 24) + ", or it is: " + asks->answers[size_t(asks->standing)].word + ".", {}, DeskPaper), wirePaper_ = asks->id;
+        return endDays(g, "", -1, true);
+    }
+    if (!open_.empty()) return endDays(g, "A paper", -1, true);
+    // Two slips stop nothing: the page of the record, and a morning's report that he has not asked to be stopped for (the page Calls).
+    const bool record = (wireOpens_ == MorningPaper && g.pace.calls == held) || (wireOpens_ == DeskPaper && std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == wirePaper_ && q.kind == app::Paper::Record; }));
+    if (g.paused || g.pace.calls != held || (rings_ != rang && !record)) return rings_ != rang ? endDays(g, "", -1, true) : endDays(g, why ? why.text : great ? great->text : "Something has happened", why.cell);
+    if (!g.word.empty()) return endDays(g, g.word, -1, true);
+    if (why) return endDays(g, why.text, why.cell);
+    // What he has signed himself comes back as news when it is done: that needs him no more.
+    if (great && weight >= 2 && quiet_.great() && !signed_.count(great->text)) return call(g, great->text, days(c.hour - run_.from), great->placed ? great->at : Spot{}), endDays(g, "", -1, true);
+    if (!run_.byDay && quiet_.moving(c)) run_.byDay = true, run_.until = std::min(run_.until, c.hour + 24);
+    if (c.hour >= run_.until) return endDays(g, run_.byDay ? "A day, and nothing that needed you" : "A month, and nothing that needed you");
+}
+
+// His hand stops it: whatever he does then, he does with the clock standing. A click does nothing else, for it was not aimed.
+bool Ui::stayHand(app::Game& g, const SDL_Event& e) {
+    if (!run_.on) return false;
+    const bool click = e.type == SDL_EVENT_MOUSE_BUTTON_DOWN, key = e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat;
+    if (!click && !key) return false;
+    endDays(g, "Stopped"), wire_.clear();
+    if (click) return moved_ = boxing_ = rightDown_ = false, onPaper_ = mine_ = true;
+    mod_ = e.key.mod;
+    return e.key.key == SDLK_SPACE || e.key.key == SDLK_N || e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN;
+}
+
+// The calendar under the clock while the days go by: the day in great figures, a stroke for each day until it stops at the latest, and the last lines of the diary.
+bool Ui::daysSlip(Paint& p, app::Game& g) {
+    if (!run_.on) return false;
+    const double now = g.minutes() / 1440;
+    run_.shown += (now - run_.shown) * (1 - std::exp(-9.0 * std::max(double(p.v.dt), 1e-3)));
+    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s;
+    std::vector<const News*> last;                              // the newest below
+    for (size_t i = news_.size(); i-- > run_.news && last.size() < 3;) if (news_[i].weight > 0) last.insert(last.begin(), &news_[i]);
+    run_.lines = std::max(run_.lines, last.size());
+    const Rect r{x, y, x + w, y + (92 + 18 * float(run_.lines)) * s};
+    const Laid laid = lay(p, 11);
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
+    const int day = int(run_.shown);
+    const auto d = calendar::dateOf(day);
+    static const char* const week[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    p.type(x + 58 * s, y + 52 * s, say("%d", d.day), 46, day % 7 == 4 ? kRed : kInk, Centre);         // 1 January 1936 was a Wednesday
+    p.type(x + 104 * s, y + 32 * s, std::string(calendar::monthName(d.month)) + say(" %d", d.year), 20, kInk);
+    p.sign(x + 105 * s, y + 51 * s, week[(day + 2) % 7], 14, kFaint);
+    p.sign(r.x1 - 14 * s, y + 51 * s, "any key stops it", 12, kFaint, Right);
+    const int first = run_.from / 24, n = std::max(1, (run_.until + 23) / 24 - first);
+    const float x0 = x + 16 * s, step = (w - 32 * s) / float(n);
+    for (int i = 0; i < n; ++i) {
+        const float done = float(std::clamp(run_.shown - (first + i), 0.0, 1.0)), a = x0 + step * float(i), b = a + std::max(step - 3 * s, 1.0f);
+        p.t.box(a, y + 64 * s, b, y + 72 * s, alpha(kInk, 0.13f));
+        const auto m = run_.marks.find(first + i);
+        if (done > 0) p.t.box(a, y + 64 * s, a + (b - a) * done, y + 72 * s, m != run_.marks.end() && m->second > 1 ? kRed : kBlue);
+        if (calendar::dateOf(first + i).day == 1) p.sign(a, y + 84 * s, calendar::monthName(calendar::dateOf(first + i).month), 10.5f, kFaint);
+    }
+    float ty = y + 101 * s;
+    for (auto* e : last) {
+        const std::string when = say("%d %.3s", calendar::dateOf(e->hour / 24).day, calendar::monthName(calendar::dateOf(e->hour / 24).month));
+        std::string t = e->text;
+        const float room = w - 86 * s;
+        if (p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > room) { while (t.size() > 4 && p.t.width(t + "\u2026", {13 * s, 0, 0, 0.012f, Text::Sign}) > room) { do t.pop_back(); while (!t.empty() && (t.back() & 0xc0) == 0x80); } t += "\u2026"; }
+        p.sign(x + 16 * s, ty, when, 13, kFaint), p.sign(x + 70 * s, ty, t, 13, e->mark == 2 ? kRed : e->mark == 1 ? kBlue : kInk), ty += 17 * s;
+    }
+    hots_.push_back({r, [] {}, {}, "days"});
+    return true;
+}
+}  // namespace ui

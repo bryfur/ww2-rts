@@ -69,13 +69,18 @@ class EconomyLayer : public app::Layer {
     bool mine_ = false;                         // the button now held went down on the sheet
 
 public:
-    void init(app::View&, app::Game&) override {
+    void init(app::View&, app::Game& g) override {
         if (!nation::load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_, SDL_getenv("WW2_START") ? SDL_getenv("WW2_START") : "1939-09-01")) { SDL_Log("war economy: %s", error_.c_str()); return; }
         if (SDL_getenv("WW2_PEACE")) for (auto* l : {&files_.events, &files_.choices}) std::erase_if(*l, [](auto& c) { return c.day >= dayOf({1939, 8, 1}); });       // for pictures of an economy to which no war comes
         own_.policy = files_.start;
         own_.begin(files_.data);
         history_ = std::make_unique<Replay>(files_);
         build();
+        g.onRun.push_back([this, &g] {
+            if (!war_ || war_ != g.war || !g.front || !others_.empty()) return;
+            newYear(g);
+            if (book().data->names.german) papers(g);
+        });
         // For pictures and tests: WW2_ECONOMY=1940-05 opens the sheet at that month, =1940-05:3 on the fourth page; without a month, =:3, the campaign's own.
         if (const char* at = SDL_getenv("WW2_ECONOMY")) {
             std::string s = at;
@@ -111,12 +116,8 @@ public:
         // Whoever leads another country has his own books, if they are kept yet; of Germany's he knows nothing: its staff keeps them by itself, by its plan, and signs its own papers.
         nation_ = war ? g.nation : uint8_t(0);
         others_ = war && !war->books(nation_) ? war->nations[nation_].name : "";
-        auto lay = [&](int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); };
-        const int now = dateOf(eco().today()).year;
-        if (!others_.empty()) {}
-        else if (!closed_ && over() && (g.reckoned || !fell())) closed_ = true, lay(0), g.report("the long account");         // and again when a war that is over is opened from a file
-        else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
-        lived_ = now;
+        if (others_.empty() && !closed_ && over() && (g.reckoned || !fell())) closed_ = true, lay(g, 0), g.report("the long account");         // and again when a war that is over is opened from a file
+        else newYear(g);
         if (war != war_ || whose_ != nation_) war_ = war, whose_ = nation_, asked_.clear(), paperDay_ = -1, kind_ = 0, draft_ = seen_ = eco().policy, stale_ = true, build();
         if (!war_ && !alone_) {
             const int day = int(g.minutes() / 1440);
@@ -126,6 +127,12 @@ public:
         keepUp();
     }
 
+    void lay(app::Game& g, int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); }
+    void newYear(app::Game& g) {
+        const int now = dateOf(eco().today()).year;
+        if (others_.empty() && lived_ && now > lived_ && eco().peace() && g.front) lay(g, now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
+        lived_ = now;
+    }
     // What the economy asks of him goes to the desk. Which questions lie open follows from the economy itself; their prices are reckoned once, when they come.
     void papers(app::Game& g) {
         for (size_t k = 0; k < g.answers.size();) {

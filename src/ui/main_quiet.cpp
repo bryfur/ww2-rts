@@ -5,7 +5,6 @@
 #include "map/world.hpp"
 #include "quiet.hpp"
 #include <chrono>
-#include <ctime>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -44,14 +43,9 @@ int main(int argc, char** argv) {
     double month = 0, worst = 0;
     int stops = 0, last = 0, longest = 0, quiet = 0, n = 0;
     std::map<int, int> by;
-    const int first = c.hour;
     for (int h = 0; h < (from + days) * 24; ++h) {
         const auto t = Clock::now();
         c.step();
-        const double mine = std::chrono::duration<double, std::milli>(Clock::now() - t).count();
-        static double war = 0; static std::clock_t cpu = 0, cpu0 = 0;
-        if (h % 720 == 0) { if (h) fprintf(stderr, "   of it the theatre %.1f ms a day; processor %.1f\n", war / 30, 1000.0 * double(std::clock() - cpu0) / CLOCKS_PER_SEC / 30); war = 0, cpu0 = std::clock(); }
-        war += mine; (void)cpu;
         if (w->fights) w->fights->until(c.hour * 60, 4), w->fights->hour(c);
         const double ms = std::chrono::duration<double, std::milli>(Clock::now() - t).count();
         const auto t2 = Clock::now();
@@ -60,6 +54,8 @@ int main(int argc, char** argv) {
         own += std::chrono::duration<double, std::milli>(Clock::now() - t2).count();
         if (h < from * 24) { last = h; continue; }
         month += ms, worst = std::max(worst, ms), ++n, quiet += !q.moving(c);
+        if (all && std::getenv("WHO") && c.hour % 240 == 0) { int n = 0; for (int q : c.ground->landCells) n += c.nations[c.owner[size_t(q)]].name == std::getenv("WHO"); printf("     %d squares\n", n); }
+        if (all && std::getenv("WHO") && c.hour % 240 == 0) for (auto& u : c.units) if (c.nations[u.nation].name == std::getenv("WHO") && !u.gone_()) printf("      %s: state %d men %d at %s cut %d\n", u.name.c_str(), int(u.state), u.men, c.place(u.cell).c_str(), u.cut);
         if (why) {
             if (all) printf("  %s %02d:00  [%s] %s\n", calendar::words(c.hour / 24).c_str(), c.hour % 24, kinds[why.kind], why.text.c_str());
             ++by[why.kind], ++stops, longest = std::max(longest, h - last), last = h;
@@ -71,5 +67,4 @@ int main(int argc, char** argv) {
             month = worst = own = 0, n = stops = longest = quiet = 0, by.clear();
         }
     }
-    (void)first;
 }

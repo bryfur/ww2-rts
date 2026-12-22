@@ -94,7 +94,7 @@ def heavy_hull(M, kind):
     wheels(M, lambda q: (idler_or_sprocket(q, .285, .20, .05, .12, .03, 6, 14, tooth=14, tooth_out=.04, plate=True), holes(q, .20, .014, 8, .102)), [(11, -2.50, .70)], 1.07)
     cruiser_turret(M, 0, 0, 'flat')
     M.place('exhaust', (-2.52, -1.02, 1.26), turn=math.pi); M.place('hitch', (-2.75, 0, .7), turn=math.pi); M.place('smoke', (-1.2, 0, 1.6))
-    if a9: M.most = {('turret_2', 1): 80, ('turret_3', 1): 80, ('turret_2', 2): 30, ('turret_3', 2): 30, ('turret_2', 3): 10, ('turret_3', 3): 10, ('hull', 3): 46, ('hull', 1): 780}
+    if a9: M.most = {('turret_2', 1): 80, ('turret_3', 1): 80, ('turret_2', 2): 30, ('turret_3', 2): 30, ('turret_2', 3): 10, ('turret_3', 3): 10, ('hull', 3): 43, ('hull', 1): 780}
 
 
 def small_turret(M, n, cx, cy):

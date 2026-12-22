@@ -4,6 +4,7 @@ import numpy as np
 from kit import Mesh, V, unit, smooth, ring, loft, path, tube, box, ribbon, srgb, TAU
 from paint import C
 from skel import *
+import body as body_
 from body import X, Y, Z, surf, torso_w, hang, torso_ring, around
 
 ON = (HEAD, HEAD, 1)
@@ -157,9 +158,9 @@ def y_straps(m, q, leather, wide=0.026):
     for s in (1, -1):
         line = [(28, 1.075), (30, 1.18), (31, 1.28), (30, 1.37), (31, 1.425)]
         pts = [surf(s * a, z, 0.006) for a, z in line]
-        over = [(V(0.03, s * 0.098, 1.480), V(0.2, 0, 1)), (V(-0.03, s * 0.094, 1.4865), V(-0.1, 0, 1)), (V(-0.090, s * 0.076, 1.462), V(-0.6, 0, 0.8))]
+        over = [(V(0.083, s * 0.090, 1.452), V(0.7, s * 0.2, 0.7)), (V(0.03, s * 0.098, 1.484), V(0.2, 0, 1)), (V(-0.03, s * 0.094, 1.4865), V(-0.1, 0, 1)), (V(-0.090, s * 0.076, 1.462), V(-0.6, 0, 0.8))]
         back = [surf(s * a, z, 0.006) for a, z in ((158, 1.40), (166, 1.33), (175, 1.26))]
-        pts = pts + over + back
+        pts = pts + [(p + unit(n) * body_.THICK, n) for p, n in over] + back
         ribbon(m, [p for p, _ in pts], [n for _, n in pts], wide, C['strap'], leather, (0, 0, 1), 0.004, sides=False)
         k = len(pts) * 2                        # each point moves with the cloth under it
         for i in range(k):
@@ -227,6 +228,26 @@ def mk1(m, q, tint):
     def step(a):
         return (0.108, 0.101, 1.736)
     shell(m, q, tint, 1.812, rim, step, 0.62)
+
+
+def m27(m, q, tint):
+    """The Dutch-made helmet of the Romanians: a high bowl whose rim flares out all round, deepest over the nape (from memory)."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.150 if f else 0.156, 0.126, 1.660 + 0.040 * f ** 1.4 - 0.014 * b)
+    def step(a):
+        return (0.122 if math.cos(a) > 0 else 0.126, 0.101, 1.706)
+    shell(m, q, tint, 1.816, rim, step, 0.62)
+
+
+def m33(m, q, tint):
+    """The Italian helmet of 1933: smooth and round, a small peak, a little flare behind (from memory)."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.142 if f else 0.143, 0.114, 1.672 + 0.028 * f ** 1.5 - 0.010 * b)
+    def step(a):
+        return (0.121 if math.cos(a) > 0 else 0.126, 0.101, 1.708)
+    shell(m, q, tint, 1.806, rim, step, 0.62)
 
 
 def upward(m):
@@ -316,7 +337,7 @@ def ushanka(m, q, tint, fur):
 
 
 # hat -> (function, height above which the head need not be built)
-HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
+HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
             budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74))
 
 
@@ -406,7 +427,7 @@ def cross_strap(m, q, tint, side=1, wide=0.030):
     if q > 0:
         return
     m.kind = 'leather'
-    line = [surf(-side * a, z, 0.013) for a, z in ((62, 1.02), (38, 1.13), (22, 1.20), (5, 1.27), (-12, 1.34), (-28, 1.40))] + [(V(0.012, side * 0.092, 1.487), V(0, 0.1 * side, 1))] + [surf(side * a, z, 0.013) for a, z in ((155, 1.40), (172, 1.32), (188, 1.24), (212, 1.14), (235, 1.05))]
+    line = [surf(-side * a, z, 0.013) for a, z in ((62, 1.02), (38, 1.13), (22, 1.20), (5, 1.27), (-12, 1.34), (-28, 1.40))] + [(V(0.012, side * 0.092, 1.487 + body_.THICK), V(0, 0.1 * side, 1))] + [surf(side * a, z, 0.013) for a, z in ((155, 1.40), (172, 1.32), (188, 1.24), (212, 1.14), (235, 1.05))]
     since = len(m.b0)
     ribbon(m, [p for p, _ in line], [n for _, n in line], wide, C['strap'], tint, B, 0.004, sides=False)
     by_cloth(m, since)

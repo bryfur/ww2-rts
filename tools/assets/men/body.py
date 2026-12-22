@@ -125,6 +125,7 @@ def shoulder_straps(m, q, tint, chart='straps'):
     m.kind = 'cloth'
     for s in (1, -1):
         pts = [V(-0.006, s * 0.086, 1.490), V(-0.010, s * 0.130, 1.471), V(-0.012, s * 0.168, 1.4585), V(-0.012, s * 0.200, 1.4445)]
+        pts = [p + V(0, 0, max(0.0, THICK)) for p in pts]
         ribbon(m, pts, [V(0, s * 0.45, 1), V(0, s * 0.4, 1), V(0, s * 0.35, 1), V(0, s * 0.5, 1)], 0.044, C[chart], tint, (CLAV + ARM[s < 0], CHEST, 0.7), 0.005, sides=False)
 
 
@@ -179,7 +180,7 @@ def hands(m, q, tint, kind='skin'):
         at = lambda a, b, c: o + d * a + th * b + pm * c
         w = (h, h, 1)
         if q == 2:
-            loft(m, [ring(o + d * 0.005, pm, th, 0.036, 0.040, 3)] , C['plain'], tint * 0.9, w, (False, False)) if False else m.add([o + th * 0.036, o - th * 0.036, o - pm * 0.03, o + d * 0.12 + pm * 0.02], C['plain'].at([0.5] * 4, [0.5] * 4), [(0, 1, 3), (1, 2, 3), (2, 0, 3)], tint * 0.9, w)
+            m.add([o + th * 0.036, o - th * 0.036, o - pm * 0.03, o + d * 0.12 + pm * 0.02], C['plain'].at([0.5] * 4, [0.5] * 4), [(0, 1, 3), (1, 2, 3), (2, 0, 3)], tint * 0.9, w)
             continue
         line = [(-0.045, 0, 0, 0.026, 0.021), (0.035, 0.002, 0, 0.036, 0.016), (0.080, 0, 0.0, 0.041, 0.014), (0.110, -0.002, 0.016, 0.038, 0.011), (0.088, -0.005, 0.054, 0.029, 0.009)]
         if q == 1:
@@ -191,7 +192,8 @@ def hands(m, q, tint, kind='skin'):
         for i, c in enumerate(pts):
             t = unit(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)])
             rings.append(ring(c, unit(np.cross(th, t)) * (1 - 2 * s) * -1, th, line[i][4], line[i][3], 6 if q == 0 else 4))
-        ws = [(FORE + ARM[s], h, 0.5)] + [w] * (len(pts) - 1)
+        fi = FINGERS + s
+        ws = [(FORE + ARM[s], h, 0.5), (h, fi, 0.7)] + [(fi, fi, 1)] * (len(pts) - 2)
         loft(m, rings[::-1], C['hand'], tint, ws[::-1], (True, False), vs=np.linspace(0, 1, len(rings)))
         if q == 0:
             path(m, [at(0.022, 0.024, 0.004), at(0.055, 0.047, 0.016), at(0.088, 0.036, 0.034)], [0.014, 0.012, 0.008], 4, C['hand'].part(0.3, 0.7, 0.65, 0.95), tint, w)
@@ -201,6 +203,11 @@ def hands(m, q, tint, kind='skin'):
 HEAD_R = np.array([(1.552, 0.058, 0.064, 0.050), (1.564, 0.078, 0.074, 0.053), (1.585, 0.080, 0.084, 0.059), (1.602, 0.086, 0.088, 0.063), (1.618, 0.088, 0.091, 0.068), (1.640, 0.088, 0.094, 0.071),
                    (1.668, 0.083, 0.097, 0.0735), (1.690, 0.092, 0.099, 0.076), (1.720, 0.090, 0.099, 0.077), (1.750, 0.072, 0.085, 0.066), (1.768, 0.044, 0.056, 0.042), (1.776, 0.012, 0.015, 0.012)])
 NOSE = {1.602: 0.004, 1.618: 0.019, 1.640: 0.014, 1.668: 0.006}
+
+
+# What sets one man's face off from another's: width of jaw, length of nose, depth of chin
+FACES = [(1.0, 1.0, 0.0), (1.07, 0.80, -0.003), (0.93, 1.25, 0.004), (1.03, 1.10, 0.002)]
+FACE = FACES[0]
 
 
 def head(m, q, skin, covered=1.0, hair=None):
@@ -223,10 +230,12 @@ def head(m, q, skin, covered=1.0, hair=None):
         rings.append(ring(V(x, 0, z), X, Y, r, r, phis=ph))
         zs.append(z), ws.append((HEAD, CHEST, 0.1 if z < 1.5 else 0.6))
     front = np.cos(ph)
+    jaw, nose, chin = FACE
     for z, f, b, w in rows:
-        r = ring(V(0.012, 0, z), X, Y, f, w, back=b, power=2.15, phis=ph)
+        k = 1 + (jaw - 1) * float(smooth(1.66, 1.58, z))
+        r = ring(V(0.012, 0, z), X, Y, f + chin * float(smooth(1.60, 1.575, z)), w * k, back=b, power=2.15, phis=ph)
         if q == 0:
-            r[6, 0] += NOSE.get(z, 0)
+            r[6, 0] += NOSE.get(z, 0) * nose
             for k in (5, 7):
                 r[k, 0] += NOSE.get(z, 0) * 0.15 - (0.006 if z == 1.668 else 0)
         r[:, 2] += 0.010 * (front < -0.3) * (z < 1.6) - 0.012 * np.clip(front, 0, 1) * (z == 1.552)
@@ -305,7 +314,8 @@ def boots(m, q, leather, shaft=0.405, chart='boot', shin=None, shin_kind='leathe
             k = ring(V(x, o[1], lift + t * 0.40), Z, Y, t * 0.60, w, n, back=t * 0.40, power=2.8, start=math.pi if n > 3 else 0)
             k[:, 1] += (1 - 2 * s) * 0.010 * float(smooth(0.05, 0.2, x))        # the toes point out a little
             r.append(k)
-        loft(m, r, C['foot'] if q < 2 else C['plain'], leather * (1 if q < 2 else 0.8), (fo, fo, 1), (q < 2, q < 2), vs=[(x + 0.075) / 0.276 for x, *_ in foot])
+        tw = [(fo, TOES + s, float(1 - smooth(BALL - 0.012, BALL + 0.022, x - ANKLE[0]))) for x, *_ in foot] if q < 2 else (fo, fo, 1)
+        loft(m, r, C['foot'] if q < 2 else C['plain'], leather * (1 if q < 2 else 0.8), tw, (q < 2, q < 2), vs=[(x + 0.075) / 0.276 for x, *_ in foot])
 
 
 # ---- Things on the belt and back ----

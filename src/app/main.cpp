@@ -346,7 +346,7 @@ int App::run(const Options& o) {
         if (models_.init(gpu_, file ? file : o.data + "/models.pack", terrain_.land(), Format::Hdr, Format::Depth, o.samples, gpu_.small, error))
             printf("%zu models of our own, %u texture pages, in %.0f ms\n", models_.pack().models.size(), models_.pack().pages, seconds(Clock::now() - t) * 1000);
         else fprintf(stderr, "%s: drawn with the simple shapes\n", error.c_str());
-        if (gpu_.small) models_.fine = 0.6f;
+        models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
         if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
     game_.staff = o.staff;

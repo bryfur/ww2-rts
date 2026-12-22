@@ -39,8 +39,18 @@ lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
-infantry carrier	France	P19
+light gun tractor	France	P17
 supply carrier	France	UE
+armoured car	Germany	Car222 Car222 Car231
+lorry	Germany	GermanTruck
+gun tractor	Germany	HalfTrack SdKfz10 SdKfz7
+infantry carrier	Germany	SdKfz251
+staff car	Germany	Kfz15 Kubelwagen StaffCar
+motorcycle	Germany	Motorcycle MotorcycleSolo
+lorry	Poland	PolishTruck
+gun tractor	Poland	C4P C2P
+staff car	Poland	Fiat508
+motorcycle	Poland	Sokol1000
 LT vz. 35	*	Pz35
 R-2 tank	*	Pz35
 Swiss Panzerwagen	*	Pz38

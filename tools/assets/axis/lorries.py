@@ -76,7 +76,7 @@ def loads(v, h, load, bed, top, bows=4, mat='tilt'):
         if L == 2: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 2, 'z-')
     if load == 'sheet':                                          # a load under a lashed sheet
         pts = [(x0 + .10, hw - .08, zs - .05), (x1 - .08, hw - .08, zs - .05), (x0 + .35, hw * .72, zs + .52), (x1 - .30, hw * .70, zs + .62), (x0 + l * .45, hw * .55, zs + .78), (x0 + .5, hw * .2, zs + .66)]
-        if L == 3: pts = [pts[i] for i in (0, 1, 2, 3)]
+        if L == 3: pts = pts[:5]
         h.convex([(x, s * y, q) for x, y, q in pts for s in (1, -1)], 'canvas', 3, skip=lambda q, c: q.z < -.9)
         for i in range(4):
             x = x0 + .5 + (l - .9) * i / 3
@@ -139,7 +139,7 @@ def old(v, load='sheet'):
     h = v.part('hull'); L = v.level; ax = 2.0; k = dict(axles=[(ax, .78, 0), (-1.60, .80, .24)], r=.46, bed=(-2.95, .34), nose=2.92)
     wheels(v, k['axles'], .46, .19, holes=5, rim=.66); underside(h, k)
     bonnet(h, [(1.36, 1.36, .50, .80, 1.42, 1.60), (2.42, 2.42, .36, .80, 1.36, 1.52)], louvres=14)
-    h.box(2.42, 2.50, -.38, .38, .74, 1.56, 'chrome', 1); grille(h, 2.502, 2.502, .32, .32, .80, 1.48, 9, bar='steel', frame_='chrome')
+    h.box(2.42, 2.50, -.38, .38, .74, 1.56, 'chrome', 3); grille(h, 2.502, 2.502, .32, .32, .80, 1.48, 9, bar='steel', frame_='chrome')
     cab(h, [(.42, 1.38, .82, .82), (.42, 1.38, .82, 1.60), (.42, 1.36, .80, 2.10), (.44, 1.36, .78, 2.18), (.58, 1.2, .5, 2.24)], corner=.07)
     for s in h.mirror():
         mudguard(h, [(2.62, .74), (2.52, .98), (2.22, 1.06), (1.80, 1.05), (1.48, .86), (1.30, .58)], .44, 1.0, .025, keep=(0, 1, 3, 5) if L else None); h.box(.40, 1.32, .82, 1.02, .52, .57, 'boards', 1)

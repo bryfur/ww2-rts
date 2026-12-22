@@ -181,7 +181,7 @@ class Part:
 
 class Vehicle:
     def __init__(s, name, level):
-        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch = name, level, {}, [], [], [], None
+        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch, s.props = name, level, {}, [], [], [], None, {}
 
     def seg(s, n):
         """Sides of a round thing that has n at level 0."""
@@ -363,6 +363,7 @@ def make(name, build, scheme, seed=(0, 0, 0), kind='vehicle', out='out/assets/ax
     """Everything for one vehicle: four levels, places, the counts, then maps, export and sheet by common/."""
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(out, exist_ok=True); new_scene(); paint.scheme(scheme, seed); top = collection(name); levels = [raise_level(build, name, L, top) for L in range(4)]
+    for k, x in levels[0][0].props.items(): top[k] = x
     for n, at, fwd, parent in levels[0][0].places:
         e = bpy.data.objects.new(n, None); top.objects.link(e); e['part'] = n; e.empty_display_size = .2; e.rotation_euler = fwd.to_track_quat('X', 'Z').to_euler()
         ps = levels[0][0].parts; e.location = at - (ps[parent].pivot if parent in ps else Vector())

@@ -57,18 +57,19 @@ K = lambda t: math.cos(TAU * t)
 
 
 # ---- Feet ----
+BEND = 55.0                                     # the toes stay flat on the ground until the heel has risen so far
+
+
 def rolled(pitch):
-    """How far the sole under the ankle has moved ahead and up when the heel rises by so many degrees: the foot rolls from the ball on to the
-    toes without sliding (there is no bone for the toes, so the boot stays stiff)."""
-    x, z, n = 0.0, 0.0, 30
+    """How far the sole under the ankle has moved ahead and up when the heel rises by so many degrees, and how far the toes are bent then: the foot
+    turns about the ball while the toes stay flat, and only then tips over them."""
     if pitch <= 0:
-        return 0.0, 0.0
-    for i in range(n):
-        a = math.radians(pitch) * (i + 0.5) / n
-        q = BALL + (TOE - 0.008 - BALL) * min(1.0, a / math.radians(40))
-        d = math.radians(pitch) / n
-        x, z = x + q * math.sin(a) * d, z + q * math.cos(a) * d
-    return x, z
+        return 0.0, 0.0, 0.0
+    bend = min(pitch, BEND)
+    a, t = math.radians(pitch), math.radians(pitch - bend)
+    long = TOE - BALL - 0.006
+    ball = V(BALL + long * (1 - math.cos(t)), 0, long * math.sin(t))
+    return ball[0] - BALL * math.cos(a), ball[2] + BALL * math.sin(a), bend
 
 
 def plant(p, s, x, y, pitch=0.0, yaw=None, on='flat', z=0.0, roll=0.0):
@@ -79,7 +80,7 @@ def plant(p, s, x, y, pitch=0.0, yaw=None, on='flat', z=0.0, roll=0.0):
     p.footr[s] = V(yaw, pitch, roll)
     p.foot[s] = c - rot(yaw, pitch, roll) @ q
     if on == 'ball' and pitch > 0:
-        dx, dz = rolled(pitch)
+        dx, dz, p.toe[s] = rolled(pitch)
         p.foot[s] = V(x, y, z) + rot(yaw) @ V(dx, 0, 0) + V(0, 0, dz)
 
 
@@ -94,21 +95,21 @@ def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=
             pitch, q = 0.0, 0.0
         else:
             pitch = push * ((k - rise) / (1 - rise)) ** 1.6
-            dx, dz = rolled(pitch)
-            return x + dx, dz, pitch
+            dx, dz, bend = rolled(pitch)
+            return x + dx, dz, pitch, bend
         a = math.radians(pitch)
-        return x + q - q * math.cos(a), q * math.sin(a), pitch
+        return x + q - q * math.cos(a), q * math.sin(a), pitch, 0.0
     if t < duty:
         return down(t)
     w = (t - duty) / (1 - duty)
-    (x0, z0, p0), (x1, z1, p1) = down(duty - 1e-9), down(0.0)
+    (x0, z0, p0, b0), (x1, z1, p1, _b) = down(duty - 1e-9), down(0.0)
     d = 1 - duty
     v0, v1 = (x0 - down(duty - 0.01)[0]) / 0.01 * d, (down(0.01)[0] - x1) / 0.01 * d
     h = lambda a, b, va, vb, w: (2 * w**3 - 3 * w**2 + 1) * a + (w**3 - 2 * w**2 + w) * va + (3 * w**2 - 2 * w**3) * b + (w**3 - w**2) * vb
     z = z0 + (z1 - z0) * float(smooth(0, 1, w)) + lift * math.sin(math.pi * min(1, w * 1.15)) ** 1.0 * (1 - 0.35 * w)
     pitch = p0 * (1 - float(smooth(0.05, 0.75, w))) + p1 * float(smooth(0.25, 1.0, w)) + 12 * math.sin(math.pi * w) * (1 - w)
     toe = (TOE - 0.02) * math.sin(math.radians(max(0.0, pitch)))        # the toes clear the ground by two fingers
-    return h(x0, x1, v0, v1, w), max(z, toe + 0.018 * math.sin(math.pi * w)), pitch
+    return h(x0, x1, v0, v1, w), max(z, toe + 0.018 * math.sin(math.pi * w)), pitch, b0 * (1 - float(smooth(0.0, 0.35, w)))
 
 
 def gait(poses, metres, duty, ahead, apart=0.085, crouch=0.0, slack=0.996, yaws=6, chest=6, sway=0.016, tip=2.5, lean=4, hop=None, **foot):
@@ -119,7 +120,7 @@ def gait(poses, metres, duty, ahead, apart=0.085, crouch=0.0, slack=0.996, yaws=
         t = i / n
         for s in (0, 1):
             u = (t + 0.5 * s) % 1
-            x, z, pitch = step(u, metres, duty, ahead, **foot)
+            x, z, pitch, p.toe[s] = step(u, metres, duty, ahead, **foot)
             y = (1 - 2 * s) * apart
             p.foot[s], p.footr[s] = V(x, y, z), V((1 - 2 * s) * 7, pitch, 0)
             p.knee[s] = V(1, 0.10 * (1 - 2 * s), 0)
@@ -146,6 +147,13 @@ def gait(poses, metres, duty, ahead, apart=0.085, crouch=0.0, slack=0.996, yaws=
         z -= max(0, (z - top).max() - 0.004)
         for p, q in zip(poses, z):
             p.hips[2] = q - crouch
+        for i, p in enumerate(poses):           # a foot in the air comes no farther than the leg allows
+            for s in (0, 1):
+                hip = p.hips + p.hipr @ (JOINT[THIGH + LEG[s]] - JOINT[HIPS])
+                ankle = p.foot[s] - rot(*p.footr[s]) @ SOLE
+                over = np.linalg.norm(ankle - hip) - (THIGH_L + SHIN_L) * 0.997
+                if (i / n + 0.5 * s) % 1 >= duty and over > 0:
+                    p.foot[s] = p.foot[s] + unit(hip - ankle) * over
     return poses
 
 
@@ -186,10 +194,12 @@ def sling(p, way=0):
         x = unit(V(0.10, 0.10, 1))
         p.weaponr = frame(x, V(1, -0.25, 0))
         p.weapon = V(-0.205, -0.225, 1.03)
+        p.strap = (V(0.128, -0.168, 1.235), V(0.122, -0.148, 1.395), V(-0.012, -0.136, 1.494))       # from the butt round the front of the shoulder and over it
     else:
         x = unit(V(-0.02, 0.62, 0.80))
         p.weaponr = frame(x, V(1, 0, 0))
         p.weapon = V(-0.27, -0.12, 1.15)
+        p.strap = (V(0.170, -0.080, 1.160), V(0.160, 0.066, 1.385), V(0.030, 0.112, 1.506))         # under the right arm, across the breast, over the left shoulder
 
 
 def on_strap(p):
@@ -431,7 +441,7 @@ def _(t):                                       # one knee drawn up, head raised
 
 @move('Prone', 6.5)
 def _(t):                                       # nearly straight behind the rifle, legs wide
-    p = lying(3, 22, 1.9)
+    p = lying(9, 22, 1.9)
     prone_aim(p, 2 + 2.5 * S(t), 0.4 * S(2 * t))
     p.headr = rot(-8, 8, 11)
     return p
@@ -1125,7 +1135,7 @@ def digging(t):
     p.prop = V(k(0.20, 0.32, 0.28, 0.30, 0.22, 0.24, 0.20), k(-0.20, -0.14, -0.14, -0.12, 0.08, 0.10, -0.20), k(0.86, 0.66, 0.60, 0.70, 0.92, 0.95, 0.86))
     p.propr = about(k(12, 6, 6, 10, 70, 78, 12), k(-46, -56, -40, -14, 6, 18, -46))
     p.onprop = [True, True]
-    p.hold = [(V(0.33, 0, 0), V(1, 0, 0), unit(V(0, -0.5, 0.85))), (V(0, 0, 0), V(1, 0, 0), unit(V(0, 0.5, -0.85)))]
+    p.hold = [(V(0.25, 0, 0), V(1, 0, 0), unit(V(0, -0.5, 0.85))), (V(0, 0, 0), V(1, 0, 0), unit(V(0, 0.5, -0.85)))]
     p.elbow = [V(-0.4, 1, -0.6), V(-0.5, -1, 0.0)]
     sling(p, 1)
     return p
@@ -1257,6 +1267,7 @@ def falls():
     b.weapon, b.weaponr = V(0.10, -0.55, 0.25), about(20, -5, 60)
     for hands, legs, look in (((V(-0.72, 0.62, 0.055), V(-0.55, -0.52, 0.055)), 0, 24), ((V(-1.30, 0.47, 0.055), V(-0.60, -0.16, 0.235)), 1, -40)):
         c = Pose()
+        c.open = [0.85, 0.75]
         c.hips, c.hipr, c.spine = V(-0.42, 0.02, 0.115), rot(6, -90), V(0, 3, 0)
         c.headr = rot(6, -84) @ rot(look, 0, 0)
         c.hand = [(hands[0], None, V(0.3, 0, 1)), (hands[1], None, V(0.6, 0.2, 0.2))]
@@ -1278,13 +1289,14 @@ def falls():
         a.head = V(0, 30, 0)
         a.weapon = a.weapon + V(0.10, 0, -0.30)
         c = Pose()
+        c.open = [0.85, 0.75]
         g = 1 - 2 * v
         c.hips, c.hipr, c.spine = V(-0.10, 0, 0.115), rot(-6 * g, 89), V(0, -1, 0)
         c.headr = rot(-6 * g) @ rot(42 * g, 84, 0)
         if v == 0:
             c.hand = [(V(0.86, 0.34, 0.05), None, V(0, -0.5, 1)), (V(0.05, -0.38, 0.05), None, V(0, 1, 0.3))]
         else:
-            c.hand = [(V(0.34, 0.12, 0.05), V(0.6, -0.6, 0), V(0.5, 0, 0.8)), (V(0.98, -0.30, 0.05), None, V(0, 0.5, 1))]
+            c.hand = [(V(0.34, 0.12, 0.05), V(0.6, -0.6, 0), V(0.5, 0, 0.8)), (V(0.92, -0.29, 0.05), None, V(0, 0.5, 1))]
         c.elbow = [V(0.2, 1, 0), V(0, -1, 0.2)]
         lay_leg(c, 0, V(-1, 0.20 + 0.1 * v, 0), 0.02 + 0.12 * v, toes=V(-0.4, 1, -0.1))
         lay_leg(c, 1, V(-1, -0.12, 0), 0.10 - 0.08 * v, toes=V(-0.5, -1, -0.1))
@@ -1300,6 +1312,7 @@ def falls():
         plant(a, 0, 0.10, 0.13, pitch=10, on='ball'), plant(a, 1, -0.12, -0.14, pitch=30, on='ball')
         a.head = V(-10 * g, 24, -20 * g)
         c = Pose()
+        c.open = [0.85, 0.75]
         c.hips, c.hipr, c.spine = V(-0.10, 0.10 * g, 0.165), lie_frame(V(0.35, g, 0), V(1, -0.35 * g, -0.25)), V(0, 22, 0)
         c.headr = lie_frame(V(0.7, g, -0.10), V(1, -0.6 * g, -0.45))
         up, lo = (0, 1) if v == 0 else (1, 0)
@@ -1420,7 +1433,7 @@ def emplacing():
     a.head = V(0, 8, 0)
     d = MOVES['FireLmg'][0].poses[12].copy()
     b = d.copy()                                # on hands and knees over the gun
-    b.hips, b.hipr = V(-0.40, 0, 0.36), rot(-4, 62)
+    b.hips, b.hipr = V(-0.35, 0, 0.35), rot(-8, 62)
     b.spine = V(0, 4, 0)
     b.headr = rot(0, 6, 4)
     for s in (0, 1):
@@ -1429,7 +1442,202 @@ def emplacing():
         plant(b, s, -0.98, 0.15 * g, pitch=78, yaw=8 * g, on='ball')
         b.knee[s] = V(1, 0.1 * g, -0.8)
     b.bipod = 1.0
+    b.hold[0] = LEFT_AIM
     keyed('Emplace', 3.4, [(0, run), (0.22, a, 'fall'), (0.42, a), (0.60, b), (0.68, b), (0.88, d), (1, d)])
 
 
 emplacing()
+
+
+# ---- Crews in their places ----  the origin is the PLACE, x the way it points: the middle of a hatch at the height of its rim, or the middle of a seat on its top
+def seated(y=0.0, lean=-6, slump=14):
+    p = Pose()
+    p.hips, p.hipr, p.spine = V(0.02, y, 0.105), rot(0, lean), V(0, slump, 0)
+    sling(p, 1)
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+@move('Hatch', 9.0)
+def _(t):                                       # the commander stands in his hatch to the belt, hands on the rim, looks from side to side
+    p = Pose()
+    y = 38 * S(t)
+    p.hips, p.hipr, p.spine = V(-0.02, 0, -0.06), rot(y * 0.2), V(y * 0.35, 5 + 0.8 * S(3 * t), 0)
+    p.head = V(y, 1, 0)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s] = V(0, 0.09 * g, -1.015)
+        p.hand[s] = (V(0.20, 0.27 * g, 0.075), V(0.7, 0.35 * g, -0.45), V(0.5, -0.8 * g, 0.2))
+        p.elbow[s] = V(-0.6, 0.9 * g, 0.1)
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+@move('Hatch', 8.0)
+def _(t):                                       # with glasses at the eyes
+    p = Pose()
+    y = 20 * S(t)
+    p.hips, p.spine, p.head = V(-0.02, 0, -0.06), V(y * 0.6, 3, 0), V(y, 0, 0)
+    r = rot(y)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s] = V(0, 0.09 * g, -1.015)
+        c, _r = chest_point(p, V(0.02, 0, 1.585))
+        p.hand[s] = (c + r @ V(0.115, 0.085 * g, -0.01), r @ unit(V(0.45, -0.28 * g, 0.85)), r @ V(-0.9, -0.2 * g, 0.4))
+        p.elbow[s] = r @ V(0.1, 0.55 * g, -1)
+    p.prop, p.propr = c + r @ V(0.185, 0, 0.07), r
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+@move('DriveCar', 5.0)
+def _(t):                                       # a lorry or car: feet ahead and down, both hands on the wheel (its middle at 0.42, 0, 0.33)
+    p = seated()
+    a = 9 * S(t) + 4 * S(3 * t)                 # small turns of the wheel
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s], p.footr[s], p.knee[s] = V(0.62, 0.14 * g, -0.33), V(6 * g, -24, 0), V(0.5, 0.25 * g, 1)
+        q = math.radians(90 * g + a)
+        p.hand[s] = (V(0.33 + 0.05 * math.cos(q), 0.19 * math.sin(q), 0.335 + 0.10 * math.cos(q)), V(0.85, -0.1 * g, 0.2), V(0.25, -0.45 * g, 0.85))
+        p.elbow[s] = V(-0.5, 0.8 * g, -0.8)
+    p.head = V(9 * S(t + 0.2), 3, 0)
+    return p
+
+
+@move('SitSeat', 7.0)
+def _(t):                                       # beside the driver, in a sidecar, on a gun or limber: hands on the knees
+    p = seated(slump=17 + S(2 * t))
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s], p.knee[s] = V(0.43, 0.13 * g, -0.42), V(0.6, 0.2 * g, 1)
+        p.hand[s] = (V(0.30, 0.15 * g, 0.115), V(0.85, -0.1 * g, -0.45), V(0.2, -0.75 * g, 0.6))
+        p.elbow[s] = V(-0.4, 1.0 * g, -0.4)
+    p.head = V(-12 + 24 * S(t), 5, 0)
+    return p
+
+
+@move('LaySeat', 4.0)
+def _(t):                                       # the layer on the seat of a gun: eye at the sight, a hand on each wheel
+    p = seated(lean=2, slump=20)
+    a = TAU * t
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s], p.knee[s] = V(0.40, 0.17 * g, -0.42), V(0.6, 0.35 * g, 1)
+    p.hand[0] = (V(0.36 + 0.06 * math.cos(a), 0.17, 0.33 + 0.06 * math.sin(a)), V(0.9, -0.1, 0.0), V(0, -0.5, 1))
+    p.hand[1] = (V(0.36, -0.17, 0.33 + 0.02 * S(2 * t)), V(0.9, 0.1, 0.0), V(0, 0.5, 1))
+    p.elbow = [V(-0.3, 1, -0.7), V(-0.3, -1, -0.7)]
+    p.head = V(0, 6, 5)
+    return p
+
+
+# ---- The machine gunner's own ----  what differs from the rifleman's because of the gun; its strap goes with it
+def on_shoulder(p, t):
+    """The gun lies on the right shoulder, the barrel ahead and a little down, the hand on the jacket of the barrel."""
+    c, r = chest_point(p, V(-0.005, -0.172, 1.545))
+    p.weaponr, p.weapon_on = r @ about(5, -9 + 1.5 * S(2 * t), 0), -1
+    p.weapon = c - p.weaponr @ V(0.10, 0, 0.025)
+    p.hold[1] = (V(0.43, 0, 0.085), unit(V(0.9, 0.0, -0.3)), unit(V(-0.15, 0.25, -1)))
+    p.elbow[1] = V(0.35, -0.7, -1)
+
+
+a = marching(lean=8, sway=0.020)
+for i, p in enumerate(a):
+    t = i / N
+    on_shoulder(p, t)
+    p.head = V(6, 5, -6)
+arms(a, (0,), 21)
+p = None
+add('MarchLmg', a, 1.10, 1.55)
+a = marching(lean=7, chest=4)
+for i, p in enumerate(a):                       # the gun before the body on its strap over the left shoulder, both hands resting on it
+    t = i / N
+    c, r = chest_point(p, V(0.215, -0.14, 1.055))
+    p.weapon, p.weaponr, p.weapon_on = c, r @ about(38, 8 + 1.5 * S(2 * t), 0), -1
+    p.hold = [LEFT_AIM, RIGHT_GRIP]
+    p.strap = (V(-0.165, -0.080, 1.180), V(-0.158, 0.062, 1.375), V(0.020, 0.112, 1.506))
+    p.head = V(5 * S(t), 7, 0)
+    p.elbow = [V(-0.4, 0.8, -0.8), V(-1, -0.6, -0.4)]
+add('MarchLmg', a, 1.10, 1.55)
+
+
+@move('StandLmg', 8.0)
+def _(t):                                       # the gun on its strap, a hand on the grip
+    p = stand(-0.4 + 0.3 * S(t))
+    p.spine += V(3 * S(t), 0.8 * S(2 * t), 0)
+    p.head = V(-10 + 26 * S(t), 3, 0)
+    c, r = chest_point(p, V(0.205, -0.15, 1.03))
+    p.weapon, p.weaponr = c, r @ about(34, 2)
+    p.hold = [LEFT_AIM, RIGHT_GRIP]
+    p.strap = (V(-0.165, -0.080, 1.180), V(-0.158, 0.062, 1.375), V(0.020, 0.112, 1.506))
+    p.elbow = [V(-0.4, 0.8, -0.8), V(-1, -0.6, -0.4)]
+    return p
+
+
+@move('StandLmg', 9.0)
+def _(t):                                       # on the shoulder, waiting
+    p = stand(0.5 + 0.2 * S(t))
+    p.spine += V(2 * S(t), 1, 0)
+    on_shoulder(p, t)
+    p.head = V(14 + 14 * S(t), 3, -4)
+    swing(p, 0, 4 + 2 * S(t), 14)
+    return p
+
+
+a = advancing(lean=18)
+for i, p in enumerate(a):                       # goes forward with the gun at the hip, ready to throw himself down
+    t = i / N
+    p.head = V(8 * S(t), 3, 0)
+    c, r = chest_point(p, V(0.205, -0.15, 1.03))
+    p.weapon, p.weaponr = c + V(0, 0, 0.008 * K(2 * t)), about(16 + 2 * S(t), 2)
+    p.hold = [LEFT_AIM, RIGHT_GRIP]
+    p.strap = (V(-0.165, -0.080, 1.180), V(-0.158, 0.062, 1.375), V(0.020, 0.112, 1.506))
+    p.elbow = [V(-0.4, 0.7, -0.9), V(-1, -0.6, -0.3)]
+add('AdvanceLmg', a, 1.05, 1.55)
+
+
+# ---- Open and closed hands ----  where a movement does not say it itself; hands on a grip are closed anyway
+for names, much in ((('HandsUp', 'Captive', 'Hug', 'LieDown', 'Warm', 'Groom', 'Carried', 'OnStretcher'), 0.9), (('Talk', 'SitDown', 'SitSeat', 'ClimbOut', 'Hatch', 'Sleep'), 0.65),
+                    (('Ride', 'RideTrot', 'RideGallop', 'Drive', 'Pedal', 'DriveCar', 'Serve', 'LaySeat', 'StretcherCarry', 'Observe', 'PullGun', 'LeadHorse', 'Eat', 'Throw', 'CarryHeavy'), 0.0)):
+    for name in names:
+        for m in MOVES[name]:
+            for p in m.poses:
+                p.open = [much, much]
+for name in ('Point', 'RaiseArm'):
+    for m in MOVES[name]:
+        for p in m.poses:
+            p.open = [0.9, 0.5]
+for name, k in (('March', 0), ('Stand', 1), ('Sentry', 0)):     # the hand closed about the strap
+    for p in MOVES[name][k].poses:
+        p.open = [0.35, -0.2]
+
+
+# ---- With a pistol ----
+def pistol_pose(p, reach, yaw=0.0, lift=0.0):
+    """The pistol in the right hand, the arm out ahead."""
+    c, r = chest_point(p, SHOULDER * V(1, -1, 1))
+    d = rot(yaw) @ unit(V(1, 0.14, lift))
+    p.weapon, p.weaponr, p.weapon_on = c + d * reach, about(yaw, math.degrees(math.asin(lift / math.sqrt(1.02 + lift * lift)))), -1
+    p.hold = [None, RIGHT_GRIP]
+    p.elbow[1] = V(-0.2, -0.8, -1)
+
+
+a = advancing(lean=14)
+for i, p in enumerate(a):                       # an officer goes ahead, pistol in hand, looks back and waves his men on
+    t = i / N
+    pistol_pose(p, 0.36, -8, -0.55)
+    p.head = V(10 * S(t), 2, 0)
+arms(a, (0,), 24)
+add('AdvancePistol', a, 1.05, 1.55)
+
+
+@move('FirePistol', 2.4)
+def _(t):                                       # standing sideways, two shots
+    p = Pose()
+    plant(p, 1, 0.16, -0.10, yaw=8), plant(p, 0, -0.16, 0.12, yaw=62)
+    k = kick(t, 0.20, 0.05) + kick(t, 0.62, 0.05)
+    p.hips, p.hipr, p.spine = V(0, 0, 0.935), rot(38, 1), V(6, 2 - 2 * k, 0)
+    p.head = V(-2, 2, 4)
+    pistol_pose(p, 0.545 - 0.02 * k, 0.6 * S(t), 0.02 + 0.12 * k)
+    p.hand[0] = (V(-0.14, 0.17, 1.0), V(-0.5, -0.6, -0.5), V(-0.2, 0.2, 0.9))
+    p.elbow[0] = V(-0.6, 1, -0.1)
+    return p

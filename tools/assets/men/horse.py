@@ -21,7 +21,7 @@ FORE_J = [V(0.56, 0.155, 1.13), V(0.40, 0.165, 0.89), V(0.435, 0.155, 0.475), V(
 HIND_J = [V(-0.52, 0.150, 1.16), V(-0.36, 0.180, 0.86), V(-0.66, 0.155, 0.555), V(-0.615, 0.155, 0.165)]
 HOOF = V(0.055, 0, -0.165)                      # from the fetlock to the middle of the hoof's sole
 JOINT = np.zeros((23, 3))
-JOINT[:7] = [V(-0.20, 0, 1.25), V(0.25, 0, 1.22), V(0.58, 0, 1.28), V(0.82, 0, 1.58), V(1.07, 0, 1.90), V(-0.80, 0, 1.42), V(-0.88, 0, 1.10)]
+JOINT[:7] = [V(-0.20, 0, 1.25), V(0.25, 0, 1.22), V(0.58, 0, 1.28), V(0.845, 0, 1.605), V(1.125, 0, 1.95), V(-0.80, 0, 1.42), V(-0.88, 0, 1.10)]
 for k in range(4):
     JOINT[FRONT + k], JOINT[FRONT + 4 + k] = FORE_J[k], FORE_J[k] * V(1, -1, 1)
     JOINT[HIND + k], JOINT[HIND + 4 + k] = HIND_J[k], HIND_J[k] * V(1, -1, 1)
@@ -34,8 +34,10 @@ BODY = np.array([                               # x, top, bottom, half the width
     (0.42, 1.545, 0.825, 0.218), (0.58, 1.500, 0.880, 0.205), (0.70, 1.400, 0.965, 0.165), (0.765, 1.290, 1.070, 0.080)])
 # The neck between its crest and its throat: (crest), (throat), half the width
 NECK_L = [(V(0.34, 0, 1.500), V(0.77, 0, 1.170), 0.150), (V(0.54, 0, 1.660), V(0.865, 0, 1.360), 0.108), (V(0.725, 0, 1.810), V(0.935, 0, 1.535), 0.084), (V(0.885, 0, 1.925), V(1.000, 0, 1.690), 0.072), (V(1.005, 0, 1.985), V(1.075, 0, 1.800), 0.066)]
+LONGER = V(0.055, 0, 0.050)                     # how far the poll was moved out, so that a riding horse's neck is long enough
+NECK_L = [(a + LONGER * k, b + LONGER * k, w) for (a, b, w), k in zip(NECK_L, (0, 0.22, 0.48, 0.75, 1.0))]
 HEAD_R = [(-0.045, 0.070, 0.060, 0.02), (0.04, 0.112, 0.082, 0.0), (0.15, 0.122, 0.090, -0.012), (0.28, 0.094, 0.072, 0.004), (0.42, 0.066, 0.052, 0.012), (0.52, 0.058, 0.054, 0.008), (0.575, 0.040, 0.042, 0.004)]
-HEAD_AT, HEAD_DIR = V(1.085, 0, 1.900), unit(V(0.60, 0, -0.80))
+HEAD_AT, HEAD_DIR = V(1.085, 0, 1.900) + LONGER, unit(V(0.60, 0, -0.80))
 LEG_F = [(1.10, 0.52, 0.100, 0.050), (0.98, 0.435, 0.105, 0.068), (0.86, 0.405, 0.082, 0.060), (0.72, 0.415, 0.060, 0.049), (0.565, 0.430, 0.044, 0.039), (0.475, 0.437, 0.050, 0.043), (0.41, 0.430, 0.036, 0.032), (0.28, 0.425, 0.030, 0.026), (0.165, 0.420, 0.040, 0.034), (0.10, 0.450, 0.034, 0.031), (0.068, 0.462, 0.045, 0.042), (0.0, 0.478, 0.062, 0.056)]
 LEG_H = [(1.30, -0.58, 0.170, 0.060), (1.14, -0.545, 0.205, 0.098), (0.98, -0.475, 0.170, 0.096), (0.86, -0.460, 0.125, 0.075), (0.73, -0.545, 0.080, 0.056), (0.625, -0.625, 0.054, 0.041), (0.555, -0.655, 0.054, 0.042), (0.46, -0.640, 0.040, 0.034), (0.30, -0.625, 0.032, 0.028), (0.165, -0.615, 0.041, 0.035), (0.10, -0.585, 0.035, 0.032), (0.068, -0.573, 0.045, 0.042), (0.0, -0.557, 0.062, 0.056)]
 
@@ -83,9 +85,10 @@ def coat(m, q, body, points, mane, heavy=0.0):
         hu = np.cross(HEAD_DIR, Y) * -1
         if hu[2] < 0:
             hu = -hu
-        rows = [HEAD_R[k] for k in {0: range(7), 1: [0, 2, 4, 6], 2: [1, 5]}[q]]
+        size = 0.92 + 0.08 * heavy
+        rows = [tuple(v * size for v in HEAD_R[k]) for k in {0: range(7), 1: [0, 2, 4, 6], 2: [1, 5]}[q]]
         r = [ring(HEAD_AT + HEAD_DIR * x + hu * off, hu, Y, a * (1 + 0.08 * heavy), b * (1 + 0.12 * heavy), n, power=2.3, start=math.pi) for x, a, b, off in rows]
-        loft(m, r, ch('horsehead'), body * far, (HEAD, HEAD, 1), (True, True), vs=[(x + 0.05) / 0.63 for x, *_ in rows])
+        loft(m, r, ch('horsehead'), body * far, (HEAD, HEAD, 1), (True, True), vs=[(x / size + 0.05) / 0.63 for x, *_ in rows])
         if q <= 1:
             for s in (1, -1):
                 e = HEAD_AT + V(-0.015, s * 0.048, 0.045)
@@ -241,7 +244,7 @@ def bridle(m, q, leather, reins=True, hands=V(0.34, 0, 1.845)):
     hu = V(0.80, 0, 0.60)
     w = (HEAD, HEAD, 1)
     def loop(x, k=1.03):
-        a, b, off = (float(np.interp(x, [r[0] for r in HEAD_R], [r[i] for r in HEAD_R])) for i in (1, 2, 3))
+        a, b, off = (0.94 * float(np.interp(x / 0.94, [r[0] for r in HEAD_R], [r[i] for r in HEAD_R])) for i in (1, 2, 3))
         c = HEAD_AT + HEAD_DIR * x + hu * off
         r = ring(c, hu, Y, a * k + 0.004, b * k + 0.004, 8, power=2.3)
         return np.vstack([r, r[:1]]), np.vstack([r - c, (r - c)[:1]])
@@ -290,8 +293,8 @@ def harness(m, q, leather, heavy=1.0):
 
 
 # ---- Colours ----  body, legs below the knee, mane and tail
-COATS = {'bay': (srgb('#6a5039'), srgb('#2e2520'), srgb('#241d19')), 'chestnut': (srgb('#795c40'), srgb('#6e4e38'), srgb('#83684d')), 'black': (srgb('#3b322c'), srgb('#2a2421'), srgb('#221d1b')),
-         'grey': (srgb('#8d8980'), srgb('#6d6863'), srgb('#a19d93')), 'dun': (srgb('#94795a'), srgb('#4a3a2a'), srgb('#372b20'))}
+COATS = {'bay': (srgb('#6a5039'), srgb('#2b231e'), srgb('#231c18')), 'brown': (srgb('#54402f'), srgb('#28211c'), srgb('#211b17')), 'dark': (srgb('#43352a'), srgb('#241e1a'), srgb('#1f1a17')), 'black': (srgb('#332c27'), srgb('#25201d'), srgb('#1e1a18')),
+         'light bay': (srgb('#7a5b3e'), srgb('#2f2620'), srgb('#261e19')), 'chestnut': (srgb('#6f5138'), srgb('#54402f'), srgb('#5a432f')), 'dun': (srgb('#85704f'), srgb('#40342a'), srgb('#33291f')), 'grey': (srgb('#8d8980'), srgb('#5a5651'), srgb('#8b877e'))}
 LEATHER, WOOL_G, WOOL_P, WOOL_S = srgb('#5d4331'), srgb('#6e6f69'), srgb('#7a7050'), srgb('#6b6a55')
 
 
@@ -312,6 +315,10 @@ def draught(q, colour='chestnut', tack=True):
     m = Mesh()
     coat(m, q, *[c / 0.8 for c in COATS[colour]], heavy=1.0)
     if tack:
+        for k in range(len(m.p)):               # sweat darkens the coat under collar, girth and traces
+            p = m.p[k]
+            wet = np.exp(-((p[:, 0] - 0.16) / 0.10) ** 2) + np.exp(-((p[:, 2] - 1.03) / 0.10) ** 2) * (p[:, 0] > -0.7) * (p[:, 2] > 0.85) + smooth(0.45, 0.70, p[:, 0]) * (p[:, 2] < 1.35) * (p[:, 2] > 0.95)
+            m.tint[k] = np.array(m.tint[k]) * (1 - 0.30 * np.clip(wet, 0, 1))[:, None]
         harness(m, q, srgb('#4c382b') / 0.72)
         bridle(m, q, srgb('#4c382b') / 0.72, hands=V(-0.55, 0, 1.62))
     return m
@@ -321,8 +328,10 @@ def look(f, *a, **k):
     return lambda q: f(q, *a, **k)
 
 
-ORDER = ('bay', 'chestnut', 'black', 'dun', 'grey')
-LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in ('chestnut', 'bay', 'black', 'dun', 'grey')], 'HorseBare': [look(riding, c, tack=False) for c in ORDER],
+# Army horses were mostly bays, browns and blacks: of the coats a dozen riding horses have, one is grey.
+ORDER = ('bay', 'brown', 'black', 'dark', 'light bay', 'chestnut', 'brown', 'bay', 'dark', 'grey')
+HEAVY = ('brown', 'bay', 'black', 'chestnut', 'dark', 'light bay', 'bay', 'dun')
+LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in HEAVY], 'HorseBare': [look(riding, c, tack=False) for c in ORDER[:6]],
          'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER]}
 
 
@@ -365,7 +374,7 @@ def solve(p, warn=None):
         way = r[root] @ V(1 if front else -1, 0, 0.05)
         a, e, lack = limb(at[b + 1], fet, l1, l2, way)
         if lack > 0:                            # shoulder blade and hip give a little towards a hoof far away
-            give = unit(fet - at[b + 1]) * min(lack + 0.004, 0.13 if front else 0.06)
+            give = unit(fet - at[b + 1]) * min(lack + 0.004, 0.19 if front else 0.06)
             at[b], at[b + 1] = at[b] + give, at[b + 1] + give
             a, e, lack = limb(at[b + 1], fet, l1, l2, way)
         if warn is not None and lack > 0.015:

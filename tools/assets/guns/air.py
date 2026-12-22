@@ -75,8 +75,9 @@ class Wing:
                 n, v, f = len(loop), [], []
                 for y, le, c, z, t in st: v += [(le - u * c, sd * y, z + h * t * c * .62) for u, h in loop]
                 if n == 2:                                      # two sides of a sheet
-                    for i in range(len(st) - 1): q = (i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1); f += [q, q[::-1]]
-                    return v, f
+                    k = len(v)                                  # each side has its own points: Blender throws away a face that has the same points as another
+                    for i in range(len(st) - 1): q = (i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1); f += [q, tuple(k + j for j in q[::-1])]
+                    return v + v, f
                 for i in range(len(st) - 1):
                     for k in range(n): j = (k + 1) % n; q = (i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k); f.append(q[::-1] if sd > 0 else q)
                 e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e[::-1] if sd > 0 else e)
@@ -103,7 +104,7 @@ def fin(p, pts, t, mat, M=None):
         if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o.reverse()
         m = len(o)
         inner = [(cx + (x - cx) * .62, cz + (z - cz) * .80) for x, z in o]
-        if level > 1: return [(x, 0, z) for x, z in o] * 1, [list(range(m)), list(range(m))[::-1]]
+        if level > 1: return [(x, 0, z) for x, z in o] * 2, [list(range(m)), list(range(m, 2 * m))[::-1]]
         v = [(x, 0, z) for x, z in o] + [(x, t / 2, z) for x, z in inner] + [(x, -t / 2, z) for x, z in inner]
         f = [list(range(m, 2 * m))[::-1], list(range(2 * m, 3 * m))]
         for i in range(m): j = (i + 1) % m; f += [(i, m + i, m + j, j), (i, j, 2 * m + j, 2 * m + i)]
@@ -191,7 +192,7 @@ def skin(rgb, under, spots=None, name='skin', line=None, size=3.2, share=.46, we
         f = n.math('GREATER_THAN', n.cells(1.0, v, out='Color'), 1 - share)
         c = n.mix(c, n.tone(spots, n.add(.92, n.mul(n.noise(.8, 4), .16))), f)
     below = n.step(n.nz, -.12, -.30)
-    if line is not None: below = n.most(below, n.step(n.z, line + .04, line - .04))
+    if line is not None: below = n.most(below, n.mul(n.step(n.z, line + .04, line - .04), n.step(n.nz, .50, .30)))       # sides, not the upper side of a low wing
     c = n.mix(c, n.tone(under, n.add(.90, n.mul(n.noise(1.3, 4), .18))), below)
     c = n.tone(c, n.sub(1.0, n.mul(n.most(n.rows(n.x, .92, .018), n.rows(n.y, 1.15, .014)), .22)))            # joints of the sheets
     c = n.mix(c, n.tone(c, .72), n.mul(n.step(n.noise(2.2, 5, .6, n.at((.25, 1.6, 1.6))), .58, .80), .30))      # oil and smoke drawn out along the body

@@ -60,11 +60,12 @@ def turned_in(m):
     bad = []
     for p in m.parts:
         for i, (draw, mat, F, smooth, shown) in enumerate(p.items):
-            for level in (0, 1):
+            for level in range(4):
                 if level not in shown: continue
                 v, f = draw(level)
                 if not f: continue
                 w = [F @ V(x) for x in v]; mid = sum(w, V((0, 0, 0))) / len(w); flip = -1 if F.determinant() < 0 else 1
+                if len({frozenset(g) for g in f}) < len(f): bad.append(f'{p.name}[{i}] {mat} level {level}: two faces on the same points')
                 edges = {(g[k - 1], g[k]) for g in f for k in range(len(g))}
                 if any((b, a) not in edges for a, b in edges): continue
                 vol, area, open_ = 0, 0, V((0, 0, 0))

@@ -46,6 +46,14 @@ ready on 1 September; outline: later).
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
 | `positions_1940-05-10.tsv`, `positions_forts_1940-05-10.tsv` | The same for the west on 10 May 1940, from the Dutch coast to the Swiss border; Dutch and Belgian lines and forts, the works of the Maginot line and of the Alps one by one |
 | `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
+| `units_1936-01-01.tsv`, `positions_1936-01-01.tsv`, `division_types_1936.tsv` | The armies of Europe in peace on 1 January 1936, their garrisons and their war establishments; 621 rows, 448 garrisons. See "1936" |
+| `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
+| `spain_1936-07.tsv` | The garrisons of Spain in July 1936 and the side each ended on |
+| `raising.tsv` | Every German division and infantry regiment to September 1939: when raised, where, and which formations gave the cadre |
+| `growth_1936_1939.tsv` | What the armies took to grow, step by step: men, officers, arms, months, law |
+| `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
+| `officers.tsv`, `purge_1937.tsv` | Officers and sergeants of the armies and what the schools gave; the Soviet purge by rank |
+| `forts_years.tsv` | The fortified lines by date: planned, finished, begun |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |
@@ -225,6 +233,20 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
   15th Infantry Division by Behschnitt.
 - German divisions against Poland: histories count 54 to 60. We have 61, with Panzer Division Kempf, the 7th Air Division and
   the 252nd, 257th and 258th, which took no part in the first days.
+
+## 1936
+
+Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
+
+- **Ids** are those of `units.tsv` where the formation is the same, so a division keeps its id through the years; formations of peace that vanished have new ones (`ger_g1`, `pol_ok1`, `hun_v1`, `fin_p1`). A motorised German division of 1939 (`ger_d2m`)
+  is `ger_d2` in 1936. `raising.tsv` uses the ids of 1939 and gives parents in those of 1936.
+- **strength_pct** is what the division has with the colours, of its war establishment in `division_types_1936.tsv`. For the British Territorials it is the men on the roll, for the Swiss next to nothing. The sum of divisions stays under
+  `peace_men`: the rest are corps troops, schools, air force and overseas.
+- **How sure.** Germany: garrisons and cadres of every regiment from the Lexikon der Wehrmacht. Soviet rifle divisions: district and establishment from the archive's table for that very day, towns of July 1935. Poland, Austria: Wikipedia's pages of the units, good.
+  France: the peace lists of about half the divisions, the rest from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
+  Romania, Bulgaria, Greece, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
+- **Dates in `raising.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand.
+- **Not there:** air units and ships of 1936, corps troops, the Czechoslovak army of 1938 below the division, the armies of the civil war in Spain, company tables of 1936.
 
 ## Missing
 

@@ -96,6 +96,12 @@ COLUMNS = {
     "units_1936-01-01": "id parent nation level type name commander lat lon strength_pct available source confidence",
     "positions_1936-01-01": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
     "division_types_1936": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
+    "raising": "id level name raised cover_name garrison lat lon parents police made_of source confidence note",
+    "growth_1936_1939": "nation step ordered ready months adds men officers ncos weapons out_of law source confidence note",
+    "forts_years": "nation line section lat lon lat2 lon2 date class planned finished begun workers note source confidence",
+    "officers": "nation date kind officers ncos men schools_a_year source confidence note",
+    "mobilise": "nation start wave days divisions men_from source confidence note",
+    "purge_1937": "rank in_1936 shot died_in_prison suicides came_back victims source confidence note",
     "spain_1936-07": "place lat lon unit kind side how day source confidence",
     "overseas_1936": "nation where men what source confidence note",
     "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
@@ -718,6 +724,74 @@ def check_1936(m):
     return rows
 
 
+def check_growth(units, units36):
+    """How the armies grew from 1936 to 1939."""
+    keys = {r["key"] for r in table("sources")}
+    lands = {r["nation"] for r in units36}
+    rows = table("raising")
+    known = {r["id"] for r in rows} | {r["id"] for r in units} | {r["id"] for r in units36} | {f"ger_rw{i}" for i in range(1, 8)} | {f"ger_rwc{i}" for i in range(1, 4)}
+    day = {r["id"]: r["raised"] for r in rows}
+    want = {r["id"] for r in units if r["nation"] == "Germany" and r["level"] == "division" and "later" not in r and r["id"] != "ger_pzkempf"}
+    for r in rows:
+        w = f"raising {r['id']}"
+        date(r, "raised", w)
+        words(r, w, level="division brigade regiment", police="0 1", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        if r["lat"] or r["lon"]:
+            number(r, "lat", w, 46, 56), number(r, "lon", w, 5, 23)
+        for p in filter(None, r["parents"].split(",")):
+            if p not in known:
+                errors.append(f"{w}: parent {p!r} is not known")
+            elif day.get(p, "") > r["raised"]:
+                errors.append(f"{w}: raised before its parent {p}")
+    if want - set(day):
+        errors.append(f"raising: no row for {', '.join(sorted(want - set(day)))}")
+    grow = table("growth_1936_1939")
+    for r in grow:
+        w = f"growth, {r['nation']}: {r['step']}"
+        a, b, m = date(r, "ordered", w), date(r, "ready", w), span(r, "months", w, 150)
+        if a and b and m and abs((b - a).days / 30.4 - m[0]) > 1.2:
+            errors.append(f"{w}: {(b - a).days / 30.4:.1f} months between its dates, the file says {r['months']}")
+        for k in ("men", "officers", "ncos"):
+            span(r, k, w, 5e6) if re.match(r"[\d-]*$", r[k]) else None
+        if r["nation"] not in lands:
+            errors.append(f"{w}: no such nation in 1936")
+        words(r, w, confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+    works, last = table("forts_years"), {}
+    for r in works:
+        w = f"works by year, {r['line']}, {r['section']} {r['date']}"
+        date(r, "date", w)
+        words(r, w, **{"class": "field heavy coast great small light oldfort"}, confidence=" ".join(CONFIDENCE))
+        v = {k: span(r, k, w, 1e6) for k in ("planned", "finished", "begun", "workers")}
+        if v["planned"] and v["finished"] and v["finished"][0] > v["planned"][1]:
+            errors.append(f"{w}: more finished than planned")
+        for k in ("lat", "lat2"):
+            number(r, k, w, 40, 62)
+        for k in ("lon", "lon2"):
+            number(r, k, w, 0, 32)
+        sources_known(r, keys, w)
+        k = r["line"], r["section"], r["class"]
+        if v["finished"]:
+            if k in last and last[k][0] < r["date"] and last[k][1] > v["finished"][1]:
+                errors.append(f"{w}: fewer finished than on {last[k][0]}")
+            last[k] = r["date"], v["finished"][0]
+    for name, spans in (("officers", (("officers", 5e5), ("ncos", 5e5), ("men", 6e6), ("schools_a_year", 1.2e5))), ("mobilise", (("days", 250), ("divisions", 130)))):
+        for r in table(name):
+            w = f"{name}, {r['nation']} {r.get('date', r.get('start'))}"
+            date(r, "date" if name == "officers" else "start", w)
+            for k, high in spans:
+                span(r, k, w, high)
+            if r["nation"] not in lands:
+                errors.append(f"{w}: no such nation in 1936")
+            words(r, w, confidence=" ".join(CONFIDENCE))
+            sources_known(r, keys, w)
+    for r in table("purge_1937"):
+        if sum(float(r[k]) for k in ("shot", "died_in_prison", "suicides", "came_back")) != float(r["victims"]):
+            errors.append(f"purge, {r['rank']}: {r['victims']} victims are not the sum")
+    print(f"growth: {len(rows)} rows of raising, {len(grow)} steps, {len(works)} of works by year")
+
+
 def check_ships(m):
     keys = {r["key"] for r in table("sources")}
     for r in table("ships_1940-04-09", True):
@@ -1235,7 +1309,7 @@ def main():
     over = check_changes(units)
     check_rebuilt(units)
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
-    check_1936(m)
+    check_growth(units, check_1936(m))
     check_ships(m)
     check_navy(m)
     keys = {r["key"] for r in table("sources")}

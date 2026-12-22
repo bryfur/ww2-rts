@@ -109,8 +109,8 @@ fell, which weapons are gone and what the depots of each front lack, and gets ba
   divisions of 1939 become the 6th to 9th Panzer Divisions from October. One destroyed is struck off, and its men are lost to the economy.
 - *A worn division* can be sent to rest (`rest()`): by a railway of ours, 50 km from the enemy. It comes back after weeks, full, built after the pattern of the day, and less experienced.
 - *Railway troops* set how fast lines are repaired.
-- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. Trade and bombing still
-  follow the calendar.
+- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. A blockade begins with the war it belongs to, and bombs
+  fall on their day in history only while that war is fought (`war` in the same file). The rest of trade follows the calendar.
 - *The diary* says each quarter how the steel was divided and who comes away worst, and each month that the record of what was done behind the fronts is on the page Report.
 
 Until the player signs a plan of his own on the sheet (key E), history's decisions are taken day by day. `out/campaign --log` ends with the

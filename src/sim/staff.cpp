@@ -10,6 +10,7 @@ namespace sim {
 namespace {
 constexpr int kKept = 6;
 constexpr int kThink = 25, kPrepare = 60;                      // minutes a staff takes to make up its mind; for its first plan
+constexpr int kRear = 30;                                       // minutes a rearguard stays when a line is given up. Ours
 constexpr int kDear = 5;                                        // a battalion of foot breaks its attack off after so many of a hundred. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
@@ -528,10 +529,15 @@ void Battle::holdOptions(int index) {
             order.push_back({s / float(std::max(1, c)), f});
         }
         std::sort(order.begin(), order.end());
+        // The half that has him in front of it stays half an hour longer, as a rearguard.
+        std::vector<std::pair<float, int>> facing;
+        for (auto& [s, f] : order) facing.push_back({away(f), f});
+        std::sort(facing.begin(), facing.end());
+        auto later = [&](int f) { for (size_t k = 0; k < facing.size() / 2; ++k) if (facing[k].second == f) return kRear; return 0; };
         for (size_t k = 0; k < order.size(); ++k) {
             const float u = (float(k) + 0.5f) / float(order.size());
             const float width = std::hypot(float(n.x1 - n.x0), float(n.y1 - n.y0)) / float(order.size());
-            o.tasks.push_back({order[k].second, Task{tick + kThink + h.delay / 2, Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
+            o.tasks.push_back({order[k].second, Task{tick + kThink + h.delay / 2 + later(order[k].second), Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
         }
         h.options.push_back(o);
     }
@@ -558,6 +564,50 @@ void Battle::carryOut(int index, const Option& o) {
     fires.insert(fires.end(), o.fires.begin(), o.fires.end());
     h.decided = tick, ++h.rounds;
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
+}
+
+// If nobody we know of or expect stands between us and the goal there is nothing to attack: the division marches for it, two battalions
+// ahead and the rest behind them, and whoever meets the enemy goes to ground and reports him. Then there will be a plan again.
+bool Battle::follow(int index) {
+    Headquarters& h = headquarters[size_t(index)];
+    struct Man { int n; float x, y, ahead; };
+    std::vector<Man> all;
+    float cx = 0, cy = 0;
+    for (int n : h.battalions) {
+        const Battalion& b = battalions[size_t(n)];
+        const Branch k = branchOf(*this, b);
+        if (b.held || !(k == Branch::Tank || foot(k))) continue;
+        float x = 0, y = 0;
+        int fit = 0;
+        for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c) && c.cohesion > 640 && c.fatigue < 600) x += float(c.x) / 10, y += float(c.y) / 10, ++fit;
+        if (fit < 2) continue;
+        all.push_back({n, x / float(fit), y / float(fit), 0}), cx += all.back().x, cy += all.back().y;
+    }
+    if (all.empty()) return false;
+    cx /= float(all.size()), cy /= float(all.size());
+    const float gx = float(h.goalX), gy = float(h.goalY), len = std::hypot(gx - cx, gy - cy), ux = (gx - cx) / (len + 1), uy = (gy - cy) / (len + 1);
+    if (len < 1500 || tick + h.delay / 2 < h.start - 60) return false;             // there, or before the hour
+    auto between = [&](float x, float y) { x -= cx, y -= cy; const float along = x * ux + y * uy; return along > -500 && along < len + 1000 && std::fabs(x * uy - y * ux) < 2500; };
+    for (int j : work_.known) {
+        const Company& e = companies[size_t(j)];
+        if (e.side != h.side && effective(e) && e.knownTick >= 0 && tick - e.knownTick <= 120 && between(float(e.knownX) / 10, float(e.knownY) / 10)) return false;
+    }
+    for (const Guess& g : h.guesses) if (!g.dropped && between(float(g.x), float(g.y))) return false;      // expected there, and nobody has looked yet
+    // Under way already: let them.
+    for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; if (b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].go && b.plan[size_t(b.task)].by == index) for (int i : b.companies) if (companies[size_t(i)].moving) { h.look = tick + 10; return true; } }
+    for (Man& m : all) m.ahead = (m.x - cx) * ux + (m.y - cy) * uy;
+    std::stable_sort(all.begin(), all.end(), [](const Man& a, const Man& b) { return a.ahead > b.ahead; });
+    for (size_t k = 0; k < all.size(); ++k) {
+        Battalion& b = battalions[size_t(all[k].n)];
+        const float side = k % 2 ? 450.0f : -450.0f, back = 900.0f * float(k / 2);
+        // The second pair starts when the first is half an hour ahead.
+        const Task t{tick + h.delay / 2 + int(k / 2) * 15, Mission::Reserve, int32_t(gx - ux * back + uy * side), int32_t(gy - uy * back - ux * side), 0, 0, 800, 0, true, index};
+        for (size_t q = b.plan.size(); q-- > size_t(b.task + 1);) if (b.plan[q].by == index || b.plan[q].start >= t.start) b.plan.erase(b.plan.begin() + long(q));
+        b.plan.push_back(t), b.wake = tick;
+    }
+    h.look = tick + h.delay / 2 + 30;
+    events.push_back({tick, h.name + " follows, nobody in the way", -1, -1, int(h.side), h.goalX, h.goalY});
+    return true;
 }
 
 // Everybody leaves, the reserves and the guns first, the men in front twenty minutes behind them.
@@ -682,14 +732,16 @@ void Battle::staff(int index) {
         if (h.decided >= 0) {
             bool gained = false;
             for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; gained |= b.tries && b.heart && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].by == index; }
-            // A division on foot makes one great attack a day, two at the most: afterwards it digs in, feeds its guns and brings up the
-            // next regiment for some hours. Tanks go again as soon as they are filled up.
+            // Who has taken what he wanted goes on at once. Who was thrown back digs in, feeds his guns and brings up the next regiment:
+            // hours for a division on foot; tanks go again as soon as they are filled up.
             bool wheels = false;
             for (int n : h.battalions) wheels |= branchOf(*this, battalions[size_t(n)]) == Branch::Tank;
             h.failed = gained ? 0 : h.failed + 1, h.decided = -1;
-            const int pause = wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 180;
-            if (pause) { h.look = tick + pause; return; }
+            h.rest = tick + (wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 0);
         }
+        // By day, if the way is free, on at once; and as long as that march meets nobody, let it go on.
+        if (const int hour = tick % 1440; !next && hour > weather.dawn - 30 && hour < weather.dusk - 30 && follow(index)) return;
+        if (tick < h.rest) return;
         const int32_t gx = h.goalX, gy = h.goalY;
         if (next) h.goalX = int32_t(next->x), h.goalY = int32_t(next->y);
         attackOptions(index, stay);

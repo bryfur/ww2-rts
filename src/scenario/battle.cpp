@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
         else if (a == "--what-if") whatIf = true;
         else if (a == "--threads" && i + 1 < argc) threads = unsigned(atoi(argv[++i]));
         else if (a == "--hours") byHour = true;
-        else if (a == "--without" && i + 1 < argc) without |= sim::Battle::rule(argv[++i]);
+        else if (a == "--without" && i + 1 < argc) { const uint32_t r = sim::Battle::rule(argv[++i]); if (!r) return fprintf(stderr, "no rule called %s\n", argv[i]), 2; without |= r; }
         else if (a == "--at" && i + 1 < argc) { int h = 0, m = 0; sscanf(argv[++i], "%d:%d", &h, &m), look = h * 60 + m, log = true; }
         else if (a == "--beats" && i + 1 < argc) beats = std::clamp(atoi(argv[++i]), 1, 60);
         else if (a == "--options") weighed = true;

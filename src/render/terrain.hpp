@@ -52,6 +52,9 @@ public:
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: binding 0 only, the heights
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there
+    // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
+    struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
+    bool under(double x, double y, Under& u) const;
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
 
     FrameData frame{};
@@ -75,13 +78,14 @@ private:
         float lo = 0, hi = 0;
         bool sea = false;
         uint32_t count[map::kThingKinds] = {};
+        uint32_t owners = 0;            // World::ownerChanges() when its borders were drawn
         int things = -1;                // slot in the thing buffer
         bool bare = false;              // it has houses and trees, and there was no slot for them
         std::vector<map::Thing> kept, shown;        // as the map has them, and as the buffer does, if anything may wear them
         render::Planted planted;        // those of them drawn as models from Blender
         float ground[kSide * kSide];    // the heights of its mesh, for the CPU
     };
-    struct Gone { uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
+    struct Gone { uint32_t owners; uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
     struct Drawn {                      // matches Tile in shaders/common.glsl
         float origin[2]; float size, reach;
         int32_t world[2];
@@ -122,6 +126,7 @@ private:
     float reach_[map::kFinest + 2];
     float planes_[5][4];
     uint64_t tick_ = 0;
+    uint32_t owners_seen_ = 0;          // World::ownerChanges() the picture stands at
     int pending_ = 0, fading_ = 0;
     int64_t skyHour_ = INT64_MIN;
     double drift_[2] = {};

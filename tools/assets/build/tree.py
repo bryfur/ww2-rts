@@ -260,6 +260,18 @@ def deadwood(seed, kind, long, r0, boughs=2):
         for k in range(boughs if l < 3 else 0): x = long * (.02 + .26 * k); a = .9 * (-1) ** k; q = long * .34; c = (math.sin(a), math.cos(a)); m.quad([(x - .35 * q, bend * .5, r0 * .5), (x + .35 * q, bend * .5, r0 * .5), (x + .6 * q, c[0] * q, .1 + c[1] * q * .55), (x - .1 * q, c[0] * q, .1 + c[1] * q * .55)], [(0, 0, 1)] * 4, kind, 'dead', [(.85,) * 3] * 4, [0, 0, .2, .2])
         out.append(m)
     return out
+def thrown(c):
+    """A living tree blown over: its foot at the origin with the torn-up roots, the crown towards +x, crushed underneath."""
+    out = []; rng = random.Random(5); r0 = float(c.r[0]); up = r0 + .35; R = max(.8, r0 * 4.2)
+    low = lambda q: q * .62 + up if q > 0 else up * math.exp(q / (c.wide * .5 + .1) * 1.6) + .02                                     # what was at -x lies under the stem
+    for l, t in enumerate(c.levels()):
+        m = Card(); m.solid = set(t.solid); m.tri = [tuple(((p[2] + .1, p[1] * 1.08, low(-p[0])), unit((n[2], n[1], -n[0] + .35)), uv, (*q[:3], 0.0)) for p, n, uv, q in v)[::1] for v in t.tri]
+        if l < 3:
+            n = (11, 8, 5)[l]; P = [(rng.uniform(-.25, .1), R * rng.uniform(.75, 1.15) * math.cos(6.283 * k / n), max(-.1, up * .6 + R * rng.uniform(.75, 1.15) * math.sin(6.283 * k / n))) for k in range(n)]
+            for sg, tone in ((-1, .42), (1, .34)):
+                for k in range(n): a, b = P[k], P[(k + 1) % n]; q = [a, b, (-.45 * (sg < 0) + .15, 0, up * .8)]; q = q if sg > 0 else q[::-1]; m.fan([(p, (sg, 0, .15), tuv(c.kind, 'bark', .5 + p[1] / R * .45, .5 + (p[2] - up) / R * .2), (tone * 1.1, tone * .9, tone * .7, 0)) for p in q])
+        out.append(m)
+    return out
 def felled(seed, kind, long, r0, twigs=0):
     """A stem lying on the ground, and the stump it came from."""
     out = []; rng = random.Random(seed)

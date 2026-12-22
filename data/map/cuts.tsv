@@ -1,0 +1,18 @@
+# Land that never changed hands before the war but might have, or did later: cut out as areas of its own (tools/map/areas.py), so that a government or a
+# peace can give it away. ohm: relations of OpenHistoricalMap (CC0) whose outline is used; `states DATE`: whatever the states of that day have beside those of
+# 1 September 1939; `rhine 50`: Germany left of the Rhine and 50 km beyond it. of: only the part of this country of 1939, * for any.
+# name: * = "<country>, to <the later owner>", unless areas.tsv has a better one, by hand.
+name	of	ohm
+Demilitarised Rhineland	Germany	rhine 50
+Wilno	Poland	2696109
+Polish Upper Silesia	Poland	2741471
+Corridor and Pomerelia	Poland	2741477
+Posen	Poland	2741476
+South Tyrol and Trentino	Italy	2879991
+Istria and Zara	Italy	2805375
+*	*	states 1939-11-25
+*	*	states 1940-03-20
+*	*	states 1940-06-15
+*	*	states 1940-06-30
+*	*	states 1940-08-05
+*	*	states 1940-09-10

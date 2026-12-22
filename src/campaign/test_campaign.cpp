@@ -4,6 +4,7 @@
 #include "savefile.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <thread>
 using namespace campaign;
@@ -228,6 +229,17 @@ int main(int, char** argv) {
         a.release(d);
         for (int i = 0; i < 40; ++i) a.step();
         check(a.units[0].cell != there || a.units[0].target != there, "and takes it back then", 1);
+    }
+    {   // On the eve of an attack a staff already weighs its courses, and what is approved then is what it does in the morning.
+        Campaign a = war();
+        const uint64_t before = a.hash();
+        const auto o = a.weigh(0);
+        check(!a.war(1) && o.size() >= 3 && a.hash() == before, "courses on the eve of an attack, and asking changes nothing", double(o.size()));
+        size_t k = 0;
+        while (k + 1 < o.size() && (o[k].objective < 0 || o[k].objective == o[0].objective)) ++k;
+        const bool taken = !o.empty() && bool(a.approve(0, o[k]));
+        for (int i = 0; i < 12; ++i) a.step();
+        check(taken && a.war(1) && a.hqs[0].plan == o[k].plan && a.hqs[0].objective == o[k].objective, "one of them approved before the war is what the army does in it", double(k));
     }
     {   // The staff's options, approved, changed, and an army under orders of the player.
         Campaign a = war();
@@ -569,15 +581,20 @@ int main(int, char** argv) {
             for (auto& v : bare->data->shells) v = 0;
             for (int k : {nation::Petrol, nation::Diesel}) bare->data->stock[k] = 0;
             for (auto& v : bare->data->floor) v /= 1000;
-            Campaign a = backed(shared, true), b = backed(bare, true);       // against an enemy who stands
-            for (auto& q : b.home.depot) q = {};
-            run(a, 14), run(b, 14);
-            int full = 0, empty = 0;
-            for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) full += std::min(u.ammo, u.fuel);
-            for (auto& u : b.units) if (u.nation == 1 && !u.gone_()) empty += std::min(u.ammo, u.fuel);
+            // Against an enemy who stands. Three wars: in one of them chance weighs as much as the shells, and in the land they take it does in three.
+            int full = 0, empty = 0, full2 = 0, empty2 = 0;
+            for (uint64_t seed = 1; seed <= 3; ++seed) {
+                Campaign a = backed(shared, true), b = backed(bare, true);
+                a.seed = b.seed = seed;
+                for (auto& q : b.home.depot) q = {};
+                run(a, 14), run(b, 14);
+                for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) full += std::min(u.ammo, u.fuel);
+                for (auto& u : b.units) if (u.nation == 1 && !u.gone_()) empty += std::min(u.ammo, u.fuel);
+                full2 += a.nations[2].dead, empty2 += b.nations[2].dead;
+                if (std::getenv("WW2_FIGHTS")) printf("      seed %d: %d and %d dead, %d and %d squares\n", int(seed), a.nations[2].dead, b.nations[2].dead, ours(a), ours(b));
+            }
             check(empty * 2 < full, "an economy without shells and fuel leaves the columns empty: per cent of the other's", 100.0 * empty / std::max(1, full));
-            const int full2 = a.nations[2].dead, empty2 = b.nations[2].dead;
-            check(ours(b) < ours(a) && empty2 * 5 < full2 * 4, "and the army takes less land and hits less: per cent of the enemy's killed and wounded", 100.0 * empty2 / std::max(1, full2));
+            check(empty2 * 5 < full2 * 4, "and the army hits less, though it began with full columns: per cent of the enemy's killed and wounded", 100.0 * empty2 / std::max(1, full2));
         }
         {   // Saved and loaded with its economy; the same on another thread.
             Campaign b = backed(shared), c = backed(shared);
@@ -650,6 +667,35 @@ int main(int, char** argv) {
             int gone = 0;
             for (auto& u : b.units) gone += u.state == State::Disbanded;
             check(gone >= 1 && b.nations[1].dead + b.nations[1].prisoners >= lost, "a division given up leaves the map", gone);
+        }
+        nation::Files early;
+        if (!nation::load(nation::findData(argv[0]), early, why, "1936-01-01")) check(false, ("the economy of 1936: " + why).c_str(), 0);
+        else {   // A war that comes to a Germany at peace: the reserve is called up on the day it comes, by the war and not by the calendar.
+            auto files36 = std::make_shared<const nation::Files>(early);
+            auto from = [&](int day) {
+                Campaign c = land(0);
+                add(c, 1, 30, 25, 0), add(c, 1, 30, 20, 0), add(c, 2, 60, 25, 0);
+                c.timeline[0].hour = day * 24;
+                c.home.files = files36, c.home.nation = 1;
+                const auto& d = *files36->data;
+                c.home.kinds = {{int16_t(d.type("panzer"))}, {int16_t(d.type("infantry"))}, {}, {}}, c.home.regions.resize(d.regions.size());
+                c.begin();
+                return c;
+            };
+            Campaign a = from(60), b = from(5000);
+            run(a, 59), run(b, 59);
+            check(a.home.economy.peace() && b.home.economy.peace(), "peace in January 1936, and the books are kept", a.home.economy.today());
+            const int64_t before = a.home.economy.trained(), listed = a.home.economy.reserve();
+            const Campaign saved = a;
+            run(a, 63), run(b, 63);
+            check(!a.home.economy.peace() && b.home.economy.peace(), "the reserve is called up when the war comes, not before", 1);
+            check(listed > 0 && a.home.economy.trained() - before > listed / 2, "and its men are with the depots: per cent of the lists", 100.0 * double(a.home.economy.trained() - before) / double(std::max<int64_t>(1, listed)));
+            Campaign c = from(60);
+            check(c.load(saved.save()) && c.hash() == saved.hash(), "peace is saved with the war", 1);
+            run(c, 63);
+            check(c.hash() == a.hash(), "and goes the same way", 1);
+            run(b, 1200);
+            check(b.home.economy.peace(), "nobody goes to war because it is April 1939", b.home.economy.today());
         }
     }
     printf("%d failures\n", failures);

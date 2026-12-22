@@ -54,6 +54,8 @@ struct W {
 };
 enum Hint : uint8_t { Separated = 1, ByName = 2, Dual = 4, Fast = 8,         // signs of a road built after the war
                       Later = 16 };                                             // surely later: out from the start, but may mend a gap
+// Gives the memory back. (`v = {}` does not: it empties a vector and keeps its room.)
+template <class... V> void let(V&... v) { ((void)V().swap(v), ...); }
 std::string scratch = ".";
 // A great array that is filled, changed a little, and from then on only read. freeze() puts it into a nameless file, so that a build host short
 // of memory can let go of the parts nobody looks at. (Not before: every change in a mapped file is written to the disk again and again.)
@@ -72,12 +74,12 @@ public:
         const int fd = ::open(scratch.c_str(), O_TMPFILE | O_RDWR, 0600);
         const size_t bytes = n_ * sizeof(T);
         for (size_t at = 0; at < bytes;) { const auto k = fd < 0 ? -1 : ::write(fd, reinterpret_cast<const char*>(p_) + at, std::min<size_t>(bytes - at, 64u << 20)); if (k <= 0) { perror(scratch.c_str()); exit(1); } at += size_t(k); }
-        own_ = {};
+        let(own_);
         p_ = static_cast<T*>(mmap(nullptr, bytes, PROT_READ, MAP_SHARED, fd, 0));
         if (p_ == MAP_FAILED) { perror(scratch.c_str()); exit(1); }
         ::close(fd), frozen_ = true;
     }
-    void drop() { if (frozen_) munmap(p_, n_ * sizeof(T)); own_ = {}, p_ = nullptr, n_ = 0, frozen_ = false; }
+    void drop() { if (frozen_) munmap(p_, n_ * sizeof(T)); let(own_), p_ = nullptr, n_ = 0, frozen_ = false; }
 };
 Held<Pt> pos;
 Held<uint32_t> refs;
@@ -375,7 +377,7 @@ uint32_t vertices = 0;
 constexpr uint32_t kJoin = ~0u;                                 // Edge::way of a join
 
 void graph(uint8_t kind) {
-    edges.clear();
+    let(edges, adj, first, nodeOf);
     std::vector<uint8_t> count(pos.size(), 0);
     auto want = [&](const W& w) { return w.kind == kind && w.state == Kept; };
     for (auto& w : ways) if (want(w)) for (uint32_t i = 0; i < w.n; ++i) { uint8_t& c = count[refs[w.ref + i]]; c = uint8_t(std::min(2, c + (i == 0 || i + 1 == w.n ? 2 : 1))); }
@@ -860,6 +862,7 @@ void bridges(const std::string& path) {
     if (rivers.empty()) { printf("no rivers in %s\n", path.c_str()); exit(1); }
     auto which = [&](const W& w) { for (size_t i = 0; i < rivers.size(); ++i) if (std::find(rivers[i].names.begin(), rivers[i].names.end(), w.name) != rivers[i].names.end()) return int(i); return -1; };
     Grid g(200, [&](const W& w) { return w.kind == osm::Water && w.cls == osm::River && w.name && which(w) >= 0; });
+    std::vector<uint32_t> fallen;
     for (size_t e = 0; e < edges.size(); ++e) {
         if (off[e] || edges[e].way == kJoin) continue;
         for (uint32_t i = edges[e].from; i < edges[e].to && !off[e]; ++i) {
@@ -880,10 +883,22 @@ void bridges(const std::string& path) {
                 if (at == rivers.end()) return;                 // a river may have several rows, each with a box of its own
                 River& r = *at;
                 for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { r.found[b].push_back({lon, lat}); return; }
-                off[e] = 1, edges[e].len += 1e6f, r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
+                off[e] = 1, edges[e].len += 1e6f, fallen.push_back(uint32_t(e)), r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
             });
         }
     }
+    // The rest of each such bridge goes with it, when it was drawn as several ways: whatever hangs on it and is itself on a bridge, up to one that stood.
+    size_t rest = 0;
+    for (size_t i = 0; i < fallen.size(); ++i) for (uint32_t v : {edges[fallen[i]].a, edges[fallen[i]].b}) for (uint32_t k = first[v]; k < first[v + 1]; ++k) {
+        const uint32_t e = adj[k];
+        if (off[e] || edges[e].way == kJoin || !(ways[edges[e].way].flags & osm::Bridge)) continue;
+        const Pt p = P(edges[e].way, (edges[e].from + edges[e].to) / 2);
+        bool stands = false;
+        for (auto& r : rivers) for (auto& b : r.stood) stands |= std::hypot(b[0] - p.x / 10.0, b[1] - p.y / 10.0) < b[2];
+        if (stands) continue;
+        off[e] = 1, edges[e].len += 1e6f, fallen.push_back(e), ++rest;
+    }
+    say("%zu more stretches of those bridges removed", rest);
     for (auto& r : rivers) {
         say("a great river: %zu road crossings later than 1939 removed", r.gone.size());
         // Every bridge of the list with the crossings taken for it: more than one is worth a look, none is a gap.
@@ -1291,7 +1306,7 @@ void rivers(const char* drainedSquares) {
             if (low[v] == seen[v]) { uint32_t u; do u = stack.back(), stack.pop_back(), ring[u] = rings; while (u != v); ++rings; }
         }
     }
-    seen = {}, low = {}, next = {}, stack = {};
+    let(seen, low, next, stack, path);
     std::vector<double> flow(rings, 0);
     std::vector<uint32_t> out(rings, 0), order(edges.size());
     for (auto& e : edges) if (ring[e.a] != ring[e.b]) ++out[ring[e.a]]; else flow[ring[e.a]] += e.len / 1000;
@@ -1306,7 +1321,7 @@ void rivers(const char* drainedSquares) {
         const double f = flow[from] / out[from] + e.len / 1000;
         above[i] = float(f), flow[to] += f;
     }
-    ring = {};
+    let(ring);
     size_t n0 = lines.size();
     double wide = 0, km = 0;
     // Neighbours one after the other, so the land cover is read once and not a hundred times.
@@ -1315,7 +1330,7 @@ void rivers(const char* drainedSquares) {
     std::vector<uint64_t> where(edges.size());
     parallel(edges.size(), 65536, [&](size_t i, int) { where[i] = square(uint32_t(i)); });
     std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) { return where[a] != where[b] ? where[a] < where[b] : a < b; });
-    where = {};
+    let(where);
     const size_t batch = 1 << 20;
     for (size_t b = 0; b < edges.size(); b += batch) {
     std::vector<Line> got(std::min(batch, edges.size() - b));
@@ -1485,7 +1500,7 @@ void crossings(map::Chunk& c, double x0, double y0, double side, const std::vect
         const double ex = (l.xy[2 * l.size() - 2] - l.xy[0]) / full, ey = (l.xy.back() - l.xy[1]) / full;
         auto wet = [&](double d) { return world.cover(x - ey * d, y + ex * d) == map::Water; };
         if (full < 60 || full > 4000 || !(wet(0) || (wet(60) && wet(-60)))) continue;           // the land cover may see the deck
-        if (std::any_of(all.begin(), all.end(), [&](auto& o) { return o.kind == map::CrossingKind::RoadBridge && std::hypot(o.x - x, o.y - y) < full / 2 + 30; })) continue;
+        if (std::any_of(all.begin(), all.end(), [&](auto& o) { return o.kind == map::CrossingKind::RoadBridge && std::hypot(o.x - x, o.y - y) < (full + double(o.length)) / 2 + 30; })) continue;
         map::Crossing o{};
         o.x = x, o.y = y, o.cls = l.cls, o.width = l.width + 1, o.kind = map::CrossingKind::RoadBridge, o.length = float(full);
         o.turn = float(std::atan2(l.xy.back() - l.xy[1], l.xy[2 * l.size() - 2] - l.xy[0]));
@@ -1497,6 +1512,52 @@ void crossings(map::Chunk& c, double x0, double y0, double side, const std::vect
         for (size_t i = c.crossings.size(); i-- && c.crossings[i].x > o.x - 14;) seen |= c.crossings[i].kind == o.kind && std::hypot(c.crossings[i].x - o.x, c.crossings[i].y - o.y) < 14;
         if (!seen) c.crossings.push_back(o);
     }
+}
+
+// The lines of a coarse level: main roads and wide rivers, their pieces joined end to end before they are thinned. Drawn from far away a road is
+// one line, not the hundreds of ways OpenStreetMap makes of it.
+Lines longer(int level) {
+    std::vector<uint32_t> of;
+    for (size_t i = 0; i < lines.size(); ++i)
+        if (lines.kind(i) == map::Road ? lines.cls(i) <= uint8_t(level == 7 ? map::RoadClass::Secondary : map::RoadClass::Main) : lines.kind(i) == map::River && lines.width(i) >= (level == 7 ? 12 : 60)) of.push_back(uint32_t(i));
+    // Every end: where, and of which line; bit 0 is its last point.
+    struct End { uint64_t at; uint32_t k; };
+    std::vector<End> ends;
+    auto place = [](double x, double y) { return uint64_t(uint32_t(int32_t(std::lround(x * 2)))) << 32 | uint32_t(int32_t(std::lround(y * 2))); };
+    for (uint32_t k = 0; k < of.size(); ++k) { const size_t i = of[k], n = lines.points(i) - 1; ends.push_back({place(lines.x(i, 0), lines.y(i, 0)), 2 * k}), ends.push_back({place(lines.x(i, n), lines.y(i, n)), 2 * k + 1}); }
+    std::sort(ends.begin(), ends.end(), [](auto& a, auto& b) { return a.at != b.at ? a.at < b.at : a.k < b.k; });
+    std::vector<uint32_t> next(of.size() * 2, ~0u);             // the end that goes on from this one
+    auto alike = [&](size_t a, size_t b) { return lines.kind(a) == lines.kind(b) && lines.cls(a) == lines.cls(b) && std::fabs(lines.width(a) - lines.width(b)) <= 0.3f * std::max(lines.width(a), lines.width(b)); };
+    for (size_t a = 0, b; a < ends.size(); a = b) {
+        for (b = a + 1; b < ends.size() && ends[b].at == ends[a].at;) ++b;
+        for (size_t i = a; i < b; ++i) if (next[ends[i].k] == ~0u) for (size_t j = i + 1; j < b; ++j)          // at a fork the first two that match go on, the others end there
+            if (next[ends[j].k] == ~0u && ends[i].k / 2 != ends[j].k / 2 && alike(of[ends[i].k / 2], of[ends[j].k / 2])) { next[ends[i].k] = ends[j].k, next[ends[j].k] = ends[i].k; break; }
+    }
+    Lines out;
+    std::vector<uint8_t> used(of.size(), 0);
+    size_t before = 0;
+    for (int ring : {0, 1}) for (uint32_t k = 0; k < of.size(); ++k) {      // first from the open ends, then what is left: rings
+        if (used[k]) continue;
+        if (!ring && next[2 * k] != ~0u && next[2 * k + 1] != ~0u) continue;
+        uint32_t in = next[2 * k] == ~0u || ring ? 2 * k : 2 * k + 1;       // the end we come in by
+        Line l;
+        double wide = 0, metres = 0;
+        for (; in != ~0u && !used[in / 2]; in = next[in ^ 1]) {
+            used[in / 2] = 1, ++before;
+            const Line q = lines[of[in / 2]];
+            const size_t n = q.size();
+            if (!l.size()) l.kind = q.kind, l.cls = q.cls, l.surface = q.surface, l.town = q.town, l.flags = q.flags & uint8_t(~(map::kBridge | map::kTunnel));
+            double len = 0;
+            for (size_t i = 1; i < n; ++i) len += std::hypot(q.xy[2 * i] - q.xy[2 * i - 2], q.xy[2 * i + 1] - q.xy[2 * i - 1]);
+            wide += q.width * (len + 0.01), metres += len + 0.01;
+            for (size_t i = l.size() ? 1 : 0; i < n; ++i) { const size_t j = in & 1 ? n - 1 - i : i; l.xy.push_back(q.xy[2 * j]), l.xy.push_back(q.xy[2 * j + 1]); }
+        }
+        if (l.size() < 2 || metres < (level == 7 ? 60 : 600)) continue;     // too short to be seen at this level
+        l.width = float(wide / metres);
+        thin(l, level == 7 ? 25 : 200), out.add(l);
+    }
+    say("level %d: %zu pieces joined into %zu lines", level, before, out.size());
+    return out;
 }
 
 void write(const std::string& path) {
@@ -1530,15 +1591,7 @@ void write(const std::string& path) {
     }
     size_t kinds[int(map::CrossingKind::Count)] = {};
     for (int level : map::kNetLevels) {
-        Lines coarse;
-        if (level != 10) {
-            for (size_t i = 0; i < lines.size(); ++i) {
-                bool keep = lines.kind(i) == map::Road ? lines.cls(i) <= uint8_t(level == 7 ? map::RoadClass::Secondary : map::RoadClass::Main) : lines.kind(i) == map::River && lines.width(i) >= (level == 7 ? 12 : 60);
-                if (!keep) continue;
-                Line q = lines[i];
-                thin(q, level == 7 ? 25 : 200), coarse.add(q);
-            }
-        }
+        const Lines coarse = level == 10 ? Lines{} : longer(level);
         auto& from = level == 10 ? lines : coarse;
         auto sq = squares(level, from);
         if (level == 10) for (auto& [k, _] : sites) sq[k];
@@ -1646,15 +1699,11 @@ int main(int argc, char** argv) {
             for (int k = 0; k <= n; ++k) (ways[w].flags & osm::Bridge ? railBridges : railTunnels).push_back({(a.x + (double(b.x) - a.x) * k / n) / 10, (a.y + (double(b.y) - a.y) * k / n) / 10});
         }
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
-    for (auto* v : {&adj, &first}) *v = {};
-    vert = {};
-    edges = {}, joins = {}, roundabout = {};
+    let(adj, first, vert.bits, vert.before, edges, joins, roundabout);
     const std::string net = argv[5];
     railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
     rivers(argv[9]);
-    edges = {}, ways = {}, refs.drop(), pos.drop();
-    for (auto* v : {&adj, &first, &nodeOf}) *v = {};
-    vert = {};
+    let(edges, ways, adj, first, nodeOf, vert.bits, vert.before), refs.drop(), pos.drop();
     railBeds();
     write(argv[5]);
 }

@@ -14,7 +14,7 @@ ger_d2	ger_c2	Germany	division	German infantry division, 1936	2nd Infantry Divis
 ger_d12	ger_c2	Germany	division	German infantry division, 1936	12th Infantry Division	Wilhelm Ulex	53.629	11.413	58	1936-01-01	ldw,dewiki	high
 ger_c3	ger_g1	Germany	corps		III Corps, Corps District III	Erwin von Witzleben	52.524	13.411			ldw,dewiki	high
 ger_d3	ger_c3	Germany	division	German infantry division, 1936	3rd Infantry Division	Curt Haase	52.347	14.551	65	1936-01-01	ldw,dewiki	high
-ger_d23	ger_c3	Germany	division	German infantry division, 1936	23rd Infantry Division	Ernst Busch	52.399	13.066	62	1936-01-01	ldw,dewiki,memory	high
+ger_d23	ger_c3	Germany	division	German infantry division, 1936	23rd Infantry Division	Ernst Busch	52.399	13.066	62	1936-01-01	ldw,dewiki	high
 ger_pz3	ger_c3	Germany	division	German panzer division, 1936	3rd Panzer Division	Ernst Feßmann	52.170	13.470	60	1936-01-01	ldw,dewiki	high
 ger_lssah	ger_c3	Germany	regiment	German motorised regiment, 1936	Leibstandarte Adolf Hitler	Josef Dietrich	52.440	13.310	95	1936-01-01	dewiki,memory	medium
 ger_rgg	ger_c3	Germany	regiment	German motorised regiment, 1936	Regiment General Göring		52.560	13.290	80	1936-01-01	dewiki	medium
@@ -26,7 +26,7 @@ ger_d13	ger_c4	Germany	division	German infantry division, 1936	13th Infantry Div
 ger_d24	ger_c4	Germany	division	German infantry division, 1936	24th Infantry Division	Werner Kienitz	50.836	12.929	62	1936-01-01	ldw,dewiki	high
 ger_pz1	ger_g2	Germany	division	German panzer division, 1936	1st Panzer Division	Maximilian von Weichs	50.980	11.329	65	1936-01-01	ldw,dewiki	high
 ger_c5	ger_g2	Germany	corps		V Corps, Corps District V	Hermann Geyer	48.782	9.177			ldw,dewiki	high
-ger_d5	ger_c5	Germany	division	German infantry division, 1936	5th Infantry Division	Eugen Hahn	48.398	9.992	72	1936-01-01	ldw,dewiki,memory	high
+ger_d5	ger_c5	Germany	division	German infantry division, 1936	5th Infantry Division	Eugen Hahn	48.398	9.992	72	1936-01-01	ldw,dewiki,memory	medium
 ger_d15	ger_c5	Germany	division	German infantry division, 1936	15th Infantry Division	Friedrich Brandt	49.794	9.951	72	1936-01-01	ldw,dewiki	high
 ger_pz2	ger_g2	Germany	division	German panzer division, 1936	2nd Panzer Division	Heinz Guderian	49.794	9.996	55	1936-01-01	ldw,dewiki	high
 ger_c6	ger_g2	Germany	corps		VI Corps, Corps District VI	Günther von Kluge	51.962	7.626			ldw,dewiki	high
@@ -34,7 +34,7 @@ ger_d6	ger_c6	Germany	division	German infantry division, 1936	6th Infantry Divis
 ger_d16	ger_c6	Germany	division	German infantry division, 1936	16th Infantry Division	Gerhard Glokke	51.962	7.626	66	1936-01-01	ldw,dewiki	high
 ger_c7	ger_g3	Germany	corps		VII Corps, Corps District VII	Walter von Reichenau	48.137	11.575			ldw,dewiki	high
 ger_d7	ger_c7	Germany	division	German infantry division, 1936	7th Infantry Division	Franz Halder	48.137	11.575	66	1936-01-01	ldw,dewiki	high
-ger_d10	ger_c7	Germany	division	German infantry division, 1936	10th Infantry Division	Alfred Wäger	49.015	12.102	66	1936-01-01	ldw,dewiki,memory	high
+ger_d10	ger_c7	Germany	division	German infantry division, 1936	10th Infantry Division	Alfred Wäger	49.015	12.102	66	1936-01-01	ldw,dewiki,memory	medium
 ger_d17	ger_c7	Germany	division	German infantry division, 1936	17th Infantry Division	Eugen von Schobert	49.454	11.078	66	1936-01-01	ldw,dewiki	high
 ger_gbb	ger_c7	Germany	brigade	German mountain brigade, 1936	Mountain Brigade	Ludwig Kübler	47.492	11.096	60	1936-01-01	ldw,dewiki,ours	medium
 ger_c8	ger_g1	Germany	corps		VIII Corps, Corps District VIII	Ewald von Kleist	51.103	17.030			ldw,dewiki	high
@@ -116,8 +116,8 @@ pol_kop_pol	pol_kop	Poland	brigade	Polish border guard brigade, 1936	Border Brig
 pol_kop_zdol	pol_kop	Poland	brigade	Polish border guard brigade, 1936	Border Brigade "Wołyń"		50.510	26.250	95	1936-01-01	plwiki	medium
 pol_kop_czort	pol_kop	Poland	brigade	Polish border guard brigade, 1936	Border Brigade "Podole"		49.020	25.800	95	1936-01-01	plwiki	medium
 cze_zp		Czechoslovakia	army		Provincial Command Praha	Sergej Vojcechovský	50.088	14.421			cswiki,memory	medium
-cze_zb		Czechoslovakia	army		Provincial Command Brno		49.195	16.608			cswiki,memory	high
-cze_zs		Czechoslovakia	army		Provincial Command Bratislava		48.148	17.107			cswiki,memory	high
+cze_zb		Czechoslovakia	army		Provincial Command Brno		49.195	16.608			cswiki,memory	medium
+cze_zs		Czechoslovakia	army		Provincial Command Bratislava		48.148	17.107			cswiki,memory	medium
 cze_zk		Czechoslovakia	army		Provincial Command Košice		48.714	21.258			cswiki,memory	medium
 cze_d1	cze_zp	Czechoslovakia	division	Czechoslovak infantry division, 1936	1st Division		50.088	14.421	50	1936-01-01	cswiki,memory	medium
 cze_d2	cze_zp	Czechoslovakia	division	Czechoslovak infantry division, 1936	2nd Division		49.747	13.378	50	1936-01-01	cswiki,memory	medium
@@ -148,7 +148,7 @@ aut_d6	aut_gen	Austria	division	Austrian infantry division, 1936	6th Division	Eu
 aut_d7	aut_gen	Austria	division	Austrian infantry division, 1936	7th Division	Albert Oberweger	46.625	14.305	23	1936-02-01	dewiki	high
 aut_b8	aut_gen	Austria	brigade	Austrian brigade, 1936	8th Brigade	Adalbert Szente	47.799	13.044	47	1936-01-01	dewiki	high
 aut_fast	aut_gen	Austria	division	Austrian fast division, 1936	Fast Division	Johann Kubena	48.208	16.462	43	1936-01-01	dewiki	high
-fra_mil		France	army		Superior Council of War	Maurice Gamelin	48.853	2.349			memory	high
+fra_mil		France	army		Superior Council of War	Maurice Gamelin	48.853	2.349			memory	medium
 fra_r1	fra_mil	France	corps		1st Military Region		50.634	3.055			frwiki	medium
 fra_r2	fra_mil	France	corps		2nd Military Region		49.900	2.300			frwiki	medium
 fra_r3	fra_mil	France	corps		3rd Military Region		49.443	1.099			frwiki	medium
@@ -238,34 +238,34 @@ sui_d5	sui_ak3	Switzerland	division	Swiss division, 1936	5th Division		47.367	8.
 sui_d6	sui_ak3	Switzerland	division	Swiss division, 1936	6th Division		47.424	9.375	1	1936-01-01	dewiki,memory	medium
 sui_fsm	sui_ak1	Switzerland	brigade	Swiss fortress garrison, 1936	Fortress Saint-Maurice		46.218	7.003	6	1936-01-01	dewiki,memory	medium
 sui_fgo	sui_ak2	Switzerland	brigade	Swiss fortress garrison, 1936	Fortress Gotthard		46.636	8.594	6	1936-01-01	dewiki,memory	medium
-gbr_hq		United Kingdom	army		War Office		51.509	-0.126			enwiki,memory	high
-gbr_cald	gbr_hq	United Kingdom	corps		Aldershot Command		51.248	-0.764			enwiki,memory	high
-gbr_csou	gbr_hq	United Kingdom	corps		Southern Command		51.069	-1.796			enwiki,memory	high
+gbr_hq		United Kingdom	army		War Office		51.509	-0.126			enwiki,memory	medium
+gbr_cald	gbr_hq	United Kingdom	corps		Aldershot Command		51.248	-0.764			enwiki,memory	medium
+gbr_csou	gbr_hq	United Kingdom	corps		Southern Command		51.069	-1.796			enwiki,memory	medium
 gbr_ceas	gbr_hq	United Kingdom	corps		Eastern Command		51.490	-0.210			enwiki,memory	medium
-gbr_cnor	gbr_hq	United Kingdom	corps		Northern Command		53.958	-1.083			enwiki,memory	high
-gbr_cwes	gbr_hq	United Kingdom	corps		Western Command		53.191	-2.892			enwiki,memory	high
-gbr_csco	gbr_hq	United Kingdom	corps		Scottish Command		55.952	-3.196			enwiki,memory	high
-gbr_clon	gbr_hq	United Kingdom	corps		London District		51.509	-0.126			enwiki,memory	high
-gbr_d1	gbr_cald	United Kingdom	division	British infantry division, 1936	1st Infantry Division		51.248	-0.764	65	1936-01-01	enwiki,memory	high
-gbr_d2	gbr_cald	United Kingdom	division	British infantry division, 1936	2nd Infantry Division	Archibald Wavell	51.248	-0.719	65	1936-01-01	enwiki,memory	high
+gbr_cnor	gbr_hq	United Kingdom	corps		Northern Command		53.958	-1.083			enwiki,memory	medium
+gbr_cwes	gbr_hq	United Kingdom	corps		Western Command		53.191	-2.892			enwiki,memory	medium
+gbr_csco	gbr_hq	United Kingdom	corps		Scottish Command		55.952	-3.196			enwiki,memory	medium
+gbr_clon	gbr_hq	United Kingdom	corps		London District		51.509	-0.126			enwiki,memory	medium
+gbr_d1	gbr_cald	United Kingdom	division	British infantry division, 1936	1st Infantry Division		51.248	-0.764	65	1936-01-01	enwiki,memory	medium
+gbr_d2	gbr_cald	United Kingdom	division	British infantry division, 1936	2nd Infantry Division	Archibald Wavell	51.248	-0.719	65	1936-01-01	enwiki,memory	medium
 gbr_d3	gbr_csou	United Kingdom	division	British infantry division, 1936	3rd Infantry Division		51.189	-1.760	60	1936-01-01	enwiki,memory	medium
 gbr_d4	gbr_ceas	United Kingdom	division	British infantry division, 1936	4th Infantry Division		51.889	0.904	60	1936-01-01	enwiki,memory	medium
 gbr_d5	gbr_cnor	United Kingdom	division	British infantry division, 1936	5th Infantry Division		54.377	-1.722	60	1936-01-01	enwiki,memory	medium
 gbr_dc	gbr_csou	United Kingdom	division	British cavalry division, 1936	Cavalry Division		51.231	-1.663	70	1936-01-01	enwiki,memory	medium
 gbr_at1	gbr_csou	United Kingdom	brigade	British tank brigade, 1936	1st Tank Brigade	Percy Hobart	51.256	-1.622	80	1936-01-01	enwiki,memory	medium
-gbr_d42	gbr_cwes	United Kingdom	division	British territorial division, 1936	42nd (East Lancashire) Division	Kenneth Buchanan	53.481	-2.237	55	1936-01-01	enwiki,memory	high
-gbr_d43	gbr_csou	United Kingdom	division	British territorial division, 1936	43rd (Wessex) Division	Baptist Crozier	51.069	-1.796	55	1936-01-01	enwiki,memory	medium
-gbr_d44	gbr_ceas	United Kingdom	division	British territorial division, 1936	44th (Home Counties) Division	John Minshull-Ford	51.491	0.065	55	1936-01-01	enwiki,memory	medium
+gbr_d42	gbr_cwes	United Kingdom	division	British territorial division, 1936	42nd (East Lancashire) Division	Kenneth Buchanan	53.481	-2.237	55	1936-01-01	enwiki	high
+gbr_d43	gbr_csou	United Kingdom	division	British territorial division, 1936	43rd (Wessex) Division	Baptist Crozier	51.069	-1.796	55	1936-01-01	enwiki	medium
+gbr_d44	gbr_ceas	United Kingdom	division	British territorial division, 1936	44th (Home Counties) Division	John Minshull-Ford	51.491	0.065	55	1936-01-01	enwiki	medium
 gbr_d46	gbr_cnor	United Kingdom	division	British territorial division, 1936	46th (North Midland) Division		52.923	-1.477	50	1936-01-01	enwiki,memory	medium
-gbr_d48	gbr_csou	United Kingdom	division	British territorial division, 1936	48th (South Midland) Division	Stephen Butler	51.752	-1.256	55	1936-01-01	enwiki,memory	medium
-gbr_d49	gbr_cnor	United Kingdom	division	British territorial division, 1936	49th (West Riding) Division	George Kelly	53.958	-1.083	55	1936-01-01	enwiki,memory	medium
-gbr_d50	gbr_cnor	United Kingdom	division	British territorial division, 1936	50th (Northumbrian) Division	William Herbert	54.524	-1.550	55	1936-01-01	enwiki,memory	medium
-gbr_d51	gbr_csco	United Kingdom	division	British territorial division, 1936	51st (Highland) Division	Douglas Brownrigg	56.395	-3.431	55	1936-01-01	enwiki,memory	high
-gbr_d52	gbr_csco	United Kingdom	division	British territorial division, 1936	52nd (Lowland) Division	Victor Fortune	55.865	-4.258	55	1936-01-01	enwiki,memory	high
-gbr_d53	gbr_cwes	United Kingdom	division	British territorial division, 1936	53rd (Welsh) Division	Gervase Thorpe	52.710	-2.752	55	1936-01-01	enwiki,memory	medium
-gbr_d54	gbr_ceas	United Kingdom	division	British territorial division, 1936	54th (East Anglian) Division	Russell Luckock	51.796	-0.079	55	1936-01-01	enwiki,memory	medium
-gbr_d55	gbr_cwes	United Kingdom	division	British territorial division, 1936	55th (West Lancashire) Division		53.411	-2.978	55	1936-01-01	enwiki,memory	high
-gbr_d56	gbr_clon	United Kingdom	division	British territorial division, 1936	The London Division	Percy Commings	51.509	-0.126	60	1936-01-01	enwiki,memory	high
+gbr_d48	gbr_csou	United Kingdom	division	British territorial division, 1936	48th (South Midland) Division	Stephen Butler	51.752	-1.256	55	1936-01-01	enwiki	medium
+gbr_d49	gbr_cnor	United Kingdom	division	British territorial division, 1936	49th (West Riding) Division	George Kelly	53.958	-1.083	55	1936-01-01	enwiki	medium
+gbr_d50	gbr_cnor	United Kingdom	division	British territorial division, 1936	50th (Northumbrian) Division	William Herbert	54.524	-1.550	55	1936-01-01	enwiki	medium
+gbr_d51	gbr_csco	United Kingdom	division	British territorial division, 1936	51st (Highland) Division	Douglas Brownrigg	56.395	-3.431	55	1936-01-01	enwiki	high
+gbr_d52	gbr_csco	United Kingdom	division	British territorial division, 1936	52nd (Lowland) Division	Victor Fortune	55.865	-4.258	55	1936-01-01	enwiki	high
+gbr_d53	gbr_cwes	United Kingdom	division	British territorial division, 1936	53rd (Welsh) Division	Gervase Thorpe	52.710	-2.752	55	1936-01-01	enwiki	medium
+gbr_d54	gbr_ceas	United Kingdom	division	British territorial division, 1936	54th (East Anglian) Division	Russell Luckock	51.796	-0.079	55	1936-01-01	enwiki	medium
+gbr_d55	gbr_cwes	United Kingdom	division	British territorial division, 1936	55th (West Lancashire) Division		53.411	-2.978	55	1936-01-01	enwiki	high
+gbr_d56	gbr_clon	United Kingdom	division	British territorial division, 1936	The London Division	Percy Commings	51.509	-0.126	60	1936-01-01	enwiki	high
 gbr_aa1	gbr_clon	United Kingdom	division	British anti-aircraft division, 1936	1st Anti-Aircraft Division		51.549	-0.482	50	1936-01-01	enwiki (made of the 47th Division on 15 December 1935)	high
 gbr_malta	gbr_hq	United Kingdom	brigade	British garrison brigade, 1936	Garrison of Malta		35.900	14.515	120	1936-01-01	memory,ours	medium
 gbr_gib	gbr_hq	United Kingdom	brigade	British garrison brigade, 1936	Garrison of Gibraltar		36.145	-5.353	70	1936-01-01	memory,ours	medium
@@ -279,96 +279,115 @@ sov_zkvo		Soviet Union	army		Transcaucasus Military District	Mikhail Levandovsky
 sov_pvo		Soviet Union	army		Volga Military District	Pavel Dybenko	53.200	50.150			rkka,ruwiki	medium
 sov_urvo		Soviet Union	army		Ural Military District		58.010	56.250			rkka,ruwiki	high
 sov_svk		Soviet Union	army		Northern Commissariat		59.220	39.890			rkka,ruwiki	high
-sov_d1	sov_mvo	Soviet Union	division	Soviet rifle division, 1936	1st Rifle Division		55.750	37.620	44	1936-01-01	rkka (district and establishment of 5,662 men on 1 January 1936, town of 1 July 1935)	high
-sov_d2	sov_bvo	Soviet Union	division	Soviet rifle division, 1936	2nd Rifle Division		53.900	27.560	46	1936-01-01	rkka (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935)	high
-sov_d3	sov_hvo	Soviet Union	division	Soviet rifle division, mixed, 1936	3rd Rifle Division		44.950	34.100	23	1936-01-01	rkka (district and establishment of 3,005 men on 1 January 1936, town of 1 July 1935)	high
-sov_d4	sov_bvo	Soviet Union	division	Soviet rifle division, 1936	4th Rifle Division		53.020	27.550	46	1936-01-01	rkka (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935)	high
-sov_d5	sov_bvo	Soviet Union	division	Soviet rifle division, 1936	5th Rifle Division		55.490	28.770	46	1936-01-01	rkka (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935)	high
-sov_d6	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	6th Rifle Division		52.970	36.070	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d7	sov_kvo	Soviet Union	division	Soviet rifle division, territorial, 1936	7th Rifle Division		51.490	31.290	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d8	sov_bvo	Soviet Union	division	Soviet rifle division, mixed, 1936	8th Rifle Division		53.140	29.220	19	1936-01-01	rkka (district and establishment of 2,462 men on 1 January 1936, town of 1 July 1935)	high
-sov_g9	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	9th Mountain Rifle Division		41.640	41.640	42	1936-01-01	rkka (district and establishment of 3,599 men on 1 January 1936, town of 1 July 1935)	high
-sov_d10	sov_svk	Soviet Union	division	Soviet rifle division, territorial, 1936	10th Rifle Division		59.220	39.890	14	1936-01-01	rkka (district and establishment of 1,865 men on 1 January 1936, town of 1 July 1935)	high
-sov_d13	sov_skvo	Soviet Union	division	Soviet rifle division, territorial, 1936	13th Rifle Division		48.320	40.260	14	1936-01-01	rkka (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935)	high
-sov_d14	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	14th Rifle Division		56.130	40.410	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d15	sov_kvo	Soviet Union	division	Soviet rifle division, territorial, 1936	15th Rifle Division		46.970	32.000	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d16	sov_lvo	Soviet Union	division	Soviet rifle division, mixed, 1936	16th Rifle Division		58.520	31.270	21	1936-01-01	rkka (district and establishment of 2,682 men on 1 January 1936, town of 1 July 1935)	high
-sov_d17	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	17th Rifle Division		56.330	44.000	38	1936-01-01	rkka (district and establishment of 4,883 men on 1 January 1936, town of 1 July 1935)	high
-sov_d18	sov_lvo	Soviet Union	division	Soviet rifle division, 1936	18th Rifle Division		61.790	34.350	46	1936-01-01	rkka (district and establishment of 6,000 men on 1 January 1936, town of 1 July 1935)	high
-sov_d19	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	19th Rifle Division		51.670	39.200	38	1936-01-01	rkka (district and establishment of 4,883 men on 1 January 1936, town of 1 July 1935)	high
-sov_g20	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	20th Mountain Rifle Division		40.790	43.850	42	1936-01-01	rkka (district and establishment of 3,582 men on 1 January 1936, town of 1 July 1935)	high
-sov_d22	sov_skvo	Soviet Union	division	Soviet rifle division, territorial, 1936	22nd Rifle Division		45.040	41.970	14	1936-01-01	rkka (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935)	high
-sov_d23	sov_hvo	Soviet Union	division	Soviet rifle division, territorial, 1936	23rd Rifle Division		49.990	36.230	37	1936-01-01	rkka (district and establishment of 4,833 men on 1 January 1936, town of 1 July 1935)	high
-sov_d24	sov_kvo	Soviet Union	division	Soviet rifle division, 1936	24th Rifle Division		49.230	28.470	46	1936-01-01	rkka (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935)	high
-sov_d25	sov_hvo	Soviet Union	division	Soviet rifle division, territorial, 1936	25th Rifle Division		49.590	34.550	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d27	sov_bvo	Soviet Union	division	Soviet rifle division, mixed, 1936	27th Rifle Division		55.190	30.200	27	1936-01-01	rkka (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935)	high
-sov_g28	sov_skvo	Soviet Union	division	Soviet mountain division, 1936	28th Mountain Rifle Division		43.020	44.680	42	1936-01-01	rkka (district and establishment of 3,585 men on 1 January 1936, town of 1 July 1935)	high
-sov_d29	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	29th Rifle Division		55.210	34.290	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d30	sov_hvo	Soviet Union	division	Soviet rifle division, territorial, 1936	30th Rifle Division		48.460	35.040	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d31	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	31st Rifle Division		48.710	44.510	14	1936-01-01	rkka (district and establishment of 1,864 men on 1 January 1936, town of 1 July 1935)	high
-sov_d33	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	33rd Rifle Division		53.900	30.340	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d37	sov_bvo	Soviet Union	division	Soviet rifle division, mixed, 1936	37th Rifle Division		52.360	30.390	27	1936-01-01	rkka (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935)	high
-sov_d38	sov_skvo	Soviet Union	division	Soviet rifle division, territorial, 1936	38th Rifle Division		47.230	39.720	14	1936-01-01	rkka (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935)	high
-sov_d41	sov_hvo	Soviet Union	division	Soviet rifle division, territorial, 1936	41st Rifle Division		47.910	33.390	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d43	sov_bvo	Soviet Union	division	Soviet rifle division, mixed, 1936	43rd Rifle Division		56.340	30.520	27	1936-01-01	rkka (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935)	high
-sov_d44	sov_kvo	Soviet Union	division	Soviet rifle division, 1936	44th Rifle Division		50.250	28.660	46	1936-01-01	rkka (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935)	high
-sov_d46	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	46th Rifle Division		50.950	28.640	32	1936-01-01	rkka (district and establishment of 4,101 men on 1 January 1936, town of 1 July 1935)	high
-sov_g47	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	47th Mountain Rifle Division		42.250	42.700	28	1936-01-01	rkka (district and establishment of 2,388 men on 1 January 1936, town of 1 July 1935)	high
-sov_d48	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	48th Rifle Division		56.860	35.900	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d49	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	49th Rifle Division		57.770	40.930	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d51	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	51st Rifle Division		46.480	30.730	34	1936-01-01	rkka (district and establishment of 4,416 men on 1 January 1936, town of 1 July 1935)	high
-sov_d52	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	52nd Rifle Division		57.630	39.870	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935) (its town is not known to us: Yaroslavl is a guess)	low
-sov_d53	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	53rd Rifle Division		51.490	46.120	15	1936-01-01	rkka (district and establishment of 2,007 men on 1 January 1936, town of 1 July 1935)	high
-sov_d55	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	55th Rifle Division		51.730	36.190	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d56	sov_lvo	Soviet Union	division	Soviet rifle division, mixed, 1936	56th Rifle Division		57.820	28.330	27	1936-01-01	rkka (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935)	high
-sov_d58	sov_kvo	Soviet Union	division	Soviet rifle division, territorial, 1936	58th Rifle Division		49.440	32.060	14	1936-01-01	rkka (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935)	high
-sov_d60	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	60th Rifle Division		51.320	28.800	34	1936-01-01	rkka (district and establishment of 4,416 men on 1 January 1936, town of 1 July 1935)	high
-sov_d61	sov_kvo	Soviet Union	division	Soviet rifle division, territorial, 1936	61st Rifle Division		51.550	43.170	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d62	sov_kvo	Soviet Union	division	Soviet rifle division, territorial, 1936	62nd Rifle Division		49.800	30.120	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_g63	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	63rd Mountain Rifle Division		41.700	44.800	22	1936-01-01	rkka (district and establishment of 1,865 men on 1 January 1936, town of 1 July 1935)	high
-sov_d64	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	64th Rifle Division		54.780	32.050	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d67	sov_lvo	Soviet Union	division	Soviet rifle division, mixed, 1936	67th Rifle Division		59.930	30.330	27	1936-01-01	rkka (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935)	high
-sov_d70	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	70th Rifle Division		53.200	45.000	14	1936-01-01	rkka (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935)	high
-sov_d72	sov_lvo	Soviet Union	division	Soviet rifle division, mixed, 1936	72nd Rifle Division		59.930	30.375	33	1936-01-01	rkka (district and establishment of 4,320 men on 1 January 1936, town of 1 July 1935)	high
-sov_d74	sov_skvo	Soviet Union	division	Soviet rifle division, territorial, 1936	74th Rifle Division		45.040	38.980	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d75	sov_hvo	Soviet Union	division	Soviet rifle division, territorial, 1936	75th Rifle Division		50.020	32.990	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_g76	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	76th Mountain Rifle Division		40.180	44.510	28	1936-01-01	rkka (district and establishment of 2,404 men on 1 January 1936, town of 1 July 1935)	high
-sov_g77	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	77th Mountain Rifle Division		40.380	49.850	28	1936-01-01	rkka (district and establishment of 2,405 men on 1 January 1936, town of 1 July 1935)	high
-sov_d80	sov_hvo	Soviet Union	division	Soviet rifle division, territorial, 1936	80th Rifle Division		48.590	38.000	15	1936-01-01	rkka (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935)	high
-sov_d81	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	81st Rifle Division		53.940	27.780	15	1936-01-01	rkka (district and establishment of 2,007 men on 1 January 1936, town of 1 July 1935)	high
+sov_rc1	sov_lvo	Soviet Union	corps		1st Rifle Corps		58.520	31.270			rkka35 (1 July 1935)	high
+sov_rc19	sov_lvo	Soviet Union	corps		19th Rifle Corps		59.940	30.310			rkka35 (1 July 1935)	high
+sov_rc4	sov_bvo	Soviet Union	corps		4th Rifle Corps		55.190	30.200			rkka35 (1 July 1935)	high
+sov_rc5	sov_bvo	Soviet Union	corps		5th Rifle Corps		53.150	29.210			rkka35 (1 July 1935)	high
+sov_rc11	sov_bvo	Soviet Union	corps		11th Rifle Corps		54.780	32.050			rkka35 (1 July 1935)	high
+sov_rc16	sov_bvo	Soviet Union	corps		16th Rifle Corps		53.910	30.340			rkka35 (1 July 1935)	high
+sov_rc6	sov_kvo	Soviet Union	corps		6th Rifle Corps		46.490	30.740			rkka35 (1 July 1935)	high
+sov_rc8	sov_kvo	Soviet Union	corps		8th Rifle Corps		50.260	28.680			rkka35 (1 July 1935)	high
+sov_rc15	sov_kvo	Soviet Union	corps		15th Rifle Corps		51.510	31.290			rkka35 (1 July 1935)	high
+sov_rc17	sov_kvo	Soviet Union	corps		17th Rifle Corps		49.230	28.470			rkka35 (1 July 1935)	high
+sov_rc7	sov_hvo	Soviet Union	corps		7th Rifle Corps		48.470	35.040			rkka35 (1 July 1935)	high
+sov_rc14	sov_hvo	Soviet Union	corps		14th Rifle Corps		49.980	36.250			rkka35 (1 July 1935)	high
+sov_rc2	sov_mvo	Soviet Union	corps		2nd Rifle Corps		55.750	37.620			rkka35 (1 July 1935)	high
+sov_rc3	sov_mvo	Soviet Union	corps		3rd Rifle Corps		57.000	40.970			rkka35 (1 July 1935)	high
+sov_rc10	sov_mvo	Soviet Union	corps		10th Rifle Corps		51.670	39.190			rkka35 (1 July 1935)	high
+sov_rc12	sov_pvo	Soviet Union	corps		12th Rifle Corps		51.540	45.990			rkka35 (1 July 1935)	high
+sov_rc9	sov_skvo	Soviet Union	corps		9th Rifle Corps		45.050	38.980			rkka35 (1 July 1935)	high
+sov_d1	sov_mvo	Soviet Union	division	Soviet rifle division, 1936	1st Rifle Division		55.750	37.620	44	1936-01-01	rkka,rkka35 (district and establishment of 5,662 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d2	sov_rc16	Soviet Union	division	Soviet rifle division, 1936	2nd Rifle Division		53.900	27.560	46	1936-01-01	rkka,rkka35 (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d3	sov_hvo	Soviet Union	division	Soviet rifle division, mixed, 1936	3rd Rifle Division		44.950	34.100	23	1936-01-01	rkka,rkka35 (district and establishment of 3,005 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d4	sov_rc5	Soviet Union	division	Soviet rifle division, 1936	4th Rifle Division		53.020	27.550	46	1936-01-01	rkka,rkka35 (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d5	sov_rc4	Soviet Union	division	Soviet rifle division, 1936	5th Rifle Division		55.490	28.770	46	1936-01-01	rkka,rkka35 (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d6	sov_rc10	Soviet Union	division	Soviet rifle division, territorial, 1936	6th Rifle Division		52.970	36.070	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d7	sov_rc15	Soviet Union	division	Soviet rifle division, territorial, 1936	7th Rifle Division		51.490	31.290	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d8	sov_rc5	Soviet Union	division	Soviet rifle division, mixed, 1936	8th Rifle Division		53.140	29.220	19	1936-01-01	rkka,rkka35 (district and establishment of 2,462 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g9	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	9th Mountain Rifle Division		41.640	41.640	42	1936-01-01	rkka,rkka35 (district and establishment of 3,599 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d10	sov_svk	Soviet Union	division	Soviet rifle division, territorial, 1936	10th Rifle Division		59.220	39.890	14	1936-01-01	rkka,rkka35 (district and establishment of 1,865 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d13	sov_skvo	Soviet Union	division	Soviet rifle division, territorial, 1936	13th Rifle Division		48.320	40.260	14	1936-01-01	rkka,rkka35 (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d14	sov_rc3	Soviet Union	division	Soviet rifle division, territorial, 1936	14th Rifle Division		56.130	40.410	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d15	sov_rc6	Soviet Union	division	Soviet rifle division, territorial, 1936	15th Rifle Division		46.970	32.000	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d16	sov_rc1	Soviet Union	division	Soviet rifle division, mixed, 1936	16th Rifle Division		58.520	31.270	21	1936-01-01	rkka,rkka35 (district and establishment of 2,682 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d17	sov_rc3	Soviet Union	division	Soviet rifle division, territorial, 1936	17th Rifle Division		56.330	44.000	38	1936-01-01	rkka,rkka35 (district and establishment of 4,883 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d18	sov_lvo	Soviet Union	division	Soviet rifle division, 1936	18th Rifle Division		61.790	34.350	46	1936-01-01	rkka (district and establishment of 6,000 men on 1 January 1936, moved from Yaroslavl after July 1935)	high
+sov_d19	sov_rc10	Soviet Union	division	Soviet rifle division, territorial, 1936	19th Rifle Division		51.670	39.200	38	1936-01-01	rkka,rkka35 (district and establishment of 4,883 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g20	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	20th Mountain Rifle Division		40.790	43.850	42	1936-01-01	rkka,rkka35 (district and establishment of 3,582 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d22	sov_rc9	Soviet Union	division	Soviet rifle division, territorial, 1936	22nd Rifle Division		45.040	41.970	14	1936-01-01	rkka,rkka35 (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d23	sov_rc14	Soviet Union	division	Soviet rifle division, territorial, 1936	23rd Rifle Division		49.990	36.230	37	1936-01-01	rkka,rkka35 (district and establishment of 4,833 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d24	sov_rc17	Soviet Union	division	Soviet rifle division, 1936	24th Rifle Division		49.230	28.470	46	1936-01-01	rkka,rkka35 (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d25	sov_rc14	Soviet Union	division	Soviet rifle division, territorial, 1936	25th Rifle Division		49.590	34.550	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d27	sov_rc4	Soviet Union	division	Soviet rifle division, mixed, 1936	27th Rifle Division		55.190	30.200	27	1936-01-01	rkka,rkka35 (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g28	sov_skvo	Soviet Union	division	Soviet mountain division, 1936	28th Mountain Rifle Division		43.020	44.680	42	1936-01-01	rkka,rkka35 (district and establishment of 3,585 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d29	sov_rc11	Soviet Union	division	Soviet rifle division, territorial, 1936	29th Rifle Division		55.210	34.290	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d30	sov_rc7	Soviet Union	division	Soviet rifle division, territorial, 1936	30th Rifle Division		48.460	35.040	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d31	sov_rc12	Soviet Union	division	Soviet rifle division, territorial, 1936	31st Rifle Division		48.710	44.510	14	1936-01-01	rkka,rkka35 (district and establishment of 1,864 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d33	sov_rc16	Soviet Union	division	Soviet rifle division, territorial, 1936	33rd Rifle Division		53.900	30.340	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d37	sov_bvo	Soviet Union	division	Soviet rifle division, mixed, 1936	37th Rifle Division		52.360	30.390	27	1936-01-01	rkka,rkka35 (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d38	sov_skvo	Soviet Union	division	Soviet rifle division, territorial, 1936	38th Rifle Division		47.230	39.720	14	1936-01-01	rkka,rkka35 (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d41	sov_rc7	Soviet Union	division	Soviet rifle division, territorial, 1936	41st Rifle Division		47.910	33.390	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d43	sov_rc4	Soviet Union	division	Soviet rifle division, mixed, 1936	43rd Rifle Division		56.340	30.520	27	1936-01-01	rkka,rkka35 (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d44	sov_rc8	Soviet Union	division	Soviet rifle division, 1936	44th Rifle Division		50.250	28.660	46	1936-01-01	rkka,rkka35 (district and establishment of 5,970 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d46	sov_rc15	Soviet Union	division	Soviet rifle division, mixed, 1936	46th Rifle Division		50.950	28.640	32	1936-01-01	rkka,rkka35 (district and establishment of 4,101 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g47	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	47th Mountain Rifle Division		42.250	42.700	28	1936-01-01	rkka,rkka35 (district and establishment of 2,388 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d48	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	48th Rifle Division		56.860	35.900	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d49	sov_rc3	Soviet Union	division	Soviet rifle division, territorial, 1936	49th Rifle Division		57.770	40.930	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d51	sov_rc6	Soviet Union	division	Soviet rifle division, mixed, 1936	51st Rifle Division		46.480	30.730	34	1936-01-01	rkka,rkka35 (district and establishment of 4,416 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d52	sov_rc3	Soviet Union	division	Soviet rifle division, territorial, 1936	52nd Rifle Division		57.630	39.870	14	1936-01-01	rkka (raised after 1 July 1935, establishment of 1,862 men in the Moscow district on 1 January 1936),rkka35 (Yaroslavl was left by the 18th Division: its place is our conclusion)	medium
+sov_d53	sov_rc12	Soviet Union	division	Soviet rifle division, territorial, 1936	53rd Rifle Division		51.490	46.120	15	1936-01-01	rkka,rkka35 (district and establishment of 2,007 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d55	sov_rc10	Soviet Union	division	Soviet rifle division, territorial, 1936	55th Rifle Division		51.730	36.190	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d56	sov_rc1	Soviet Union	division	Soviet rifle division, mixed, 1936	56th Rifle Division		57.820	28.330	27	1936-01-01	rkka,rkka35 (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d58	sov_rc17	Soviet Union	division	Soviet rifle division, territorial, 1936	58th Rifle Division		49.440	32.060	14	1936-01-01	rkka,rkka35 (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d60	sov_rc15	Soviet Union	division	Soviet rifle division, mixed, 1936	60th Rifle Division		51.320	28.800	34	1936-01-01	rkka,rkka35 (district and establishment of 4,416 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d61	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	61st Rifle Division		51.550	43.170	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons) (the archive's list of 1 January 1936 has it in the Kiev district, its neighbours before and after in the Volga district: taken as a slip)	high
+sov_d62	sov_rc8	Soviet Union	division	Soviet rifle division, territorial, 1936	62nd Rifle Division		49.800	30.120	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g63	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	63rd Mountain Rifle Division		41.700	44.800	22	1936-01-01	rkka,rkka35 (district and establishment of 1,865 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d64	sov_rc11	Soviet Union	division	Soviet rifle division, territorial, 1936	64th Rifle Division		54.780	32.050	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d67	sov_rc19	Soviet Union	division	Soviet rifle division, mixed, 1936	67th Rifle Division		59.930	30.330	27	1936-01-01	rkka,rkka35 (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d70	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	70th Rifle Division		53.200	45.000	14	1936-01-01	rkka,rkka35 (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d72	sov_rc19	Soviet Union	division	Soviet rifle division, mixed, 1936	72nd Rifle Division		59.930	30.375	33	1936-01-01	rkka,rkka35 (district and establishment of 4,320 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d74	sov_rc9	Soviet Union	division	Soviet rifle division, territorial, 1936	74th Rifle Division		45.040	38.980	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d75	sov_rc14	Soviet Union	division	Soviet rifle division, territorial, 1936	75th Rifle Division		50.020	32.990	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g76	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	76th Mountain Rifle Division		40.180	44.510	28	1936-01-01	rkka,rkka35 (district and establishment of 2,404 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_g77	sov_zkvo	Soviet Union	division	Soviet mountain division, 1936	77th Mountain Rifle Division		40.380	49.850	28	1936-01-01	rkka,rkka35 (district and establishment of 2,405 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d80	sov_rc7	Soviet Union	division	Soviet rifle division, territorial, 1936	80th Rifle Division		48.590	38.000	15	1936-01-01	rkka,rkka35 (district and establishment of 1,992 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d81	sov_bvo	Soviet Union	division	Soviet rifle division, territorial, 1936	81st Rifle Division		53.940	27.780	15	1936-01-01	rkka,rkka35 (district and establishment of 2,007 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
 sov_d82	sov_urvo	Soviet Union	division	Soviet rifle division, territorial, 1936	82nd Rifle Division		58.010	56.250	14	1936-01-01	rkka (district and establishment of 1,877 men on 1 January 1936, town of 1 July 1935)	high
-sov_d84	sov_mvo	Soviet Union	division	Soviet rifle division, territorial, 1936	84th Rifle Division		54.200	37.620	14	1936-01-01	rkka (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935)	high
-sov_d86	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	86th Rifle Division		55.790	49.120	15	1936-01-01	rkka (district and establishment of 1,997 men on 1 January 1936, town of 1 July 1935)	high
-sov_d95	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	95th Rifle Division		47.740	29.530	30	1936-01-01	rkka (district and establishment of 3,884 men on 1 January 1936, town of 1 July 1935)	high
-sov_d96	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	96th Rifle Division		49.040	28.110	30	1936-01-01	rkka (district and establishment of 3,884 men on 1 January 1936, town of 1 July 1935)	high
-sov_d99	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	99th Rifle Division		48.750	30.220	32	1936-01-01	rkka (district and establishment of 4,199 men on 1 January 1936, town of 1 July 1935)	high
-sov_d100	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	100th Rifle Division		49.900	28.600	27	1936-01-01	rkka (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935)	high
+sov_d84	sov_rc2	Soviet Union	division	Soviet rifle division, territorial, 1936	84th Rifle Division		54.200	37.620	14	1936-01-01	rkka,rkka35 (district and establishment of 1,862 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d86	sov_pvo	Soviet Union	division	Soviet rifle division, territorial, 1936	86th Rifle Division		55.790	49.120	15	1936-01-01	rkka,rkka35 (district and establishment of 1,997 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d95	sov_rc6	Soviet Union	division	Soviet rifle division, mixed, 1936	95th Rifle Division		47.740	29.530	30	1936-01-01	rkka,rkka35 (district and establishment of 3,884 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d96	sov_rc17	Soviet Union	division	Soviet rifle division, mixed, 1936	96th Rifle Division		49.040	28.110	30	1936-01-01	rkka,rkka35 (district and establishment of 3,884 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d99	sov_kvo	Soviet Union	division	Soviet rifle division, mixed, 1936	99th Rifle Division		48.750	30.220	32	1936-01-01	rkka,rkka35 (district and establishment of 4,199 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_d100	sov_rc8	Soviet Union	division	Soviet rifle division, mixed, 1936	100th Rifle Division		49.900	28.600	27	1936-01-01	rkka,rkka35 (district and establishment of 3,490 men on 1 January 1936, town of 1 July 1935 in the archive's list and in the book of garrisons)	high
+sov_kk4	sov_skvo	Soviet Union	corps		4th Cavalry Corps		45.000	41.130			rkka35 (1 July 1935)	medium
 sov_kk1	sov_kvo	Soviet Union	corps		1st Cavalry Corps	Arkady Borisov	49.420	26.990			ruwiki	high
-sov_k1	sov_kk1	Soviet Union	division	Soviet cavalry division, 1936	1st Cavalry Division		49.420	26.990	80	1936-01-01	ruwiki,ours (men in peace)	medium
-sov_k2	sov_kk1	Soviet Union	division	Soviet cavalry division, 1936	2nd Cavalry Division		49.760	27.200	80	1936-01-01	ruwiki,ours (men in peace)	high
-sov_k9	sov_kk1	Soviet Union	division	Soviet cavalry division, 1936	9th Cavalry Division		48.810	29.390	80	1936-01-01	ruwiki,ours (men in peace)	high
+sov_k1	sov_kk1	Soviet Union	division	Soviet cavalry division, 1936	1st Cavalry Division		49.420	26.990	80	1936-01-01	ruwiki,rkka35 (1 July 1935),ours (men in peace)	high
+sov_k2	sov_kk1	Soviet Union	division	Soviet cavalry division, 1936	2nd Cavalry Division		49.760	27.200	80	1936-01-01	ruwiki,rkka35 (1 July 1935),ours (men in peace)	high
+sov_k9	sov_kk1	Soviet Union	division	Soviet cavalry division, 1936	9th Cavalry Division		48.810	29.390	80	1936-01-01	ruwiki,rkka35 (1 July 1935),ours (men in peace)	high
 sov_kk2	sov_kvo	Soviet Union	corps		2nd Cavalry Corps	Alexander Sheideman	50.250	28.660			ruwiki	high
-sov_k3	sov_kk2	Soviet Union	division	Soviet cavalry division, 1936	3rd Cavalry Division		49.900	28.645	80	1936-01-01	ruwiki,memory	medium
-sov_k5	sov_kk2	Soviet Union	division	Soviet cavalry division, 1936	5th Cavalry Division		50.250	28.705	80	1936-01-01	ruwiki,memory	low
-sov_k14	sov_kk2	Soviet Union	division	Soviet cavalry division, 1936	14th Cavalry Division		50.590	27.620	80	1936-01-01	ruwiki,memory	medium
+sov_k3	sov_kk2	Soviet Union	division	Soviet cavalry division, 1936	3rd Cavalry Division		49.900	28.645	80	1936-01-01	rkka35 (1 July 1935),ours (men in peace)	high
+sov_k5	sov_kk2	Soviet Union	division	Soviet cavalry division, 1936	5th Cavalry Division		50.250	28.705	80	1936-01-01	rkka35 (1 July 1935),ours (men in peace)	high
+sov_k14	sov_kk2	Soviet Union	division	Soviet cavalry division, 1936	14th Cavalry Division		50.590	27.620	80	1936-01-01	rkka35 (1 July 1935),ours (men in peace)	high
 sov_kk7	sov_kvo	Soviet Union	corps		7th Cavalry Corps		50.180	27.060			ruwiki	high
 sov_k23	sov_kk7	Soviet Union	division	Soviet cavalry division, 1936	23rd Cavalry Division	I. G. Kirichenko	50.120	26.830	75	1936-01-01	ruwiki (raised in 1935),ours (men in peace)	high
 sov_k26	sov_kk7	Soviet Union	division	Soviet cavalry division, 1936	26th Cavalry Division	Nikolai Shestopalov	50.300	26.870	75	1936-01-01	ruwiki (raised in 1935),ours (men in peace)	high
 sov_k28	sov_kk7	Soviet Union	division	Soviet cavalry division, 1936	28th Cavalry Division	N. F. Fyodorov	48.680	26.580	75	1936-01-01	ruwiki (raised in 1935),ours (men in peace)	high
-sov_kk3	sov_bvo	Soviet Union	corps		3rd Cavalry Corps	Danilo Serdić	53.900	27.560			ruwiki	high
-sov_k7	sov_kk3	Soviet Union	division	Soviet cavalry division, 1936	7th Cavalry Division	Pavel Belov	53.900	27.605	80	1936-01-01	ruwiki,ours (men in peace)	high
+sov_kk3	sov_bvo	Soviet Union	corps		3rd Cavalry Corps	Danilo Serdić	53.900	27.560			ruwiki,rkka35	high
+sov_k7	sov_kk3	Soviet Union	division	Soviet cavalry division, 1936	7th Cavalry Division	Pavel Belov	53.900	27.605	80	1936-01-01	ruwiki,rkka35 (1 July 1935),ours (men in peace)	high
 sov_k11	sov_kk3	Soviet Union	division	Soviet cavalry division, 1936	11th Cavalry Division		53.530	28.250	70	1936-01-01	ruwiki (on its way from Orenburg since November 1935),ours (men in peace)	high
 sov_k24	sov_kk3	Soviet Union	division	Soviet cavalry division, 1936	24th Cavalry Division		54.880	28.690	75	1936-01-01	ruwiki (raised in September 1935),ours (men in peace)	high
 sov_k27	sov_kk3	Soviet Union	division	Soviet cavalry division, 1936	27th Cavalry Division		54.230	28.500	75	1936-01-01	ruwiki (in the corps from 1935),ours (town)	low
-sov_k4	sov_bvo	Soviet Union	division	Soviet cavalry division, 1936	4th Cavalry Division	Georgy Zhukov	53.020	27.595	80	1936-01-01	ruwiki,ours (men in peace)	high
-sov_k6	sov_bvo	Soviet Union	division	Soviet cavalry division, 1936	6th Cavalry Division		52.440	30.990	80	1936-01-01	ruwiki,ours (town)	low
+sov_k4	sov_bvo	Soviet Union	division	Soviet cavalry division, 1936	4th Cavalry Division	Georgy Zhukov	53.020	27.595	80	1936-01-01	ruwiki,rkka35 (1 July 1935),ours (men in peace)	high
+sov_k6	sov_bvo	Soviet Union	division	Soviet cavalry division, 1936	6th Cavalry Division		52.440	30.990	80	1936-01-01	ruwiki,rkka35 (1 July 1935),ours (men in peace)	high
 sov_kk5	sov_lvo	Soviet Union	corps		5th Cavalry Corps		57.820	28.330			ruwiki (being formed; Rokossovsky takes it on 7 February 1936)	high
 sov_k16	sov_kk5	Soviet Union	division	Soviet cavalry division, 1936	16th Cavalry Division	Vasily Gonin	57.820	28.375	70	1936-01-01	ruwiki (raised on 14 November 1935),ours (men in peace)	high
 sov_k25	sov_kk5	Soviet Union	division	Soviet cavalry division, 1936	25th Cavalry Division		57.800	28.100	50	1936-01-01	ruwiki (in the corps from February 1936),ours (town, men)	low
 sov_k30	sov_kk5	Soviet Union	division	Soviet cavalry division, 1936	30th Cavalry Division		59.900	30.450	50	1936-01-01	ruwiki (in the corps from February 1936),ours (town, men)	low
-sov_k10	sov_skvo	Soviet Union	division	Soviet cavalry division, 1936	10th Cavalry Division		44.050	43.060	60	1936-01-01	ruwiki (Cossack division of the Terek and Stavropol from April 1936),memory	medium
-sov_k12	sov_skvo	Soviet Union	division	Soviet cavalry division, 1936	12th Cavalry Division		45.000	41.130	30	1936-01-01	ruwiki (territorial, of the Kuban),memory	medium
-sov_kosob	sov_mvo	Soviet Union	division	Soviet cavalry division, 1936	Special Cavalry Division	Pavel Kurochkin	55.750	37.665	85	1936-01-01	ruwiki (raised on 14 November 1935 out of the Special Brigade),ours (men in peace)	high
+sov_k10	sov_kk4	Soviet Union	division	Soviet cavalry division, 1936	10th Cavalry Division		44.050	43.060	60	1936-01-01	rkka35 (1 July 1935),ruwiki (Cossack division from April 1936),ours (men in peace)	high
+sov_k12	sov_kk4	Soviet Union	division	Soviet cavalry division, 1936	12th Cavalry Division		45.000	41.130	30	1936-01-01	rkka35 (1 July 1935) (territorial),ours (men in peace)	high
+sov_kosob	sov_mvo	Soviet Union	division	Soviet cavalry division, 1936	Special Cavalry Division	Pavel Kurochkin	55.750	37.665	85	1936-01-01	rkka35,ruwiki (raised on 14 November 1935 out of the Special Brigade),ours (men in peace)	high
+sov_k17	sov_zkvo	Soviet Union	division	Soviet cavalry division, 1936	17th Mountain Cavalry Division		41.700	44.845	45	1936-01-01	rkka35 (1 July 1935) (as 2nd Caucasian),ours (men in peace)	high
 sov_mk5	sov_mvo	Soviet Union	division	Soviet mechanised corps, 1936	5th Mechanised Corps		55.390	36.730	85	1936-01-01	ruwiki,memory (town)	medium
 sov_mk7	sov_lvo	Soviet Union	division	Soviet mechanised corps, 1936	7th Mechanised Corps		59.930	30.420	85	1936-01-01	ruwiki	medium
 sov_mk45	sov_kvo	Soviet Union	division	Soviet mechanised corps, 1936	45th Mechanised Corps	Anton Borisenko	50.450	30.520	85	1936-01-01	ruwiki	high
@@ -443,13 +462,13 @@ yug_d30	yug_a2	Yugoslavia	division	Yugoslav infantry division, 1936	Osijek Divis
 yug_d15	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Zeta Division		42.390	18.920	22	1936-01-01	enwiki,memory	low
 yug_d25	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Vardar Division		41.030	21.340	22	1936-01-01	enwiki,memory	low
 yug_d31	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Kosovo Division		42.660	20.300	22	1936-01-01	enwiki,memory	low
-yug_d27	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Sava Division		45.830	15.970	22	1936-01-01	enwiki,memory	low
+yug_d27	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Sava Division		45.830	15.970	22	1936-01-01	enwiki,memory	medium
 yug_d9	yug_a5	Yugoslavia	division	Yugoslav infantry division, 1936	Timok Division		43.904	22.264	22	1936-01-01	enwiki,memory	low
 yug_dsum	yug_a1	Yugoslavia	division	Yugoslav infantry division, 1936	Šumadija Division		44.017	20.917	22	1936-01-01	enwiki,memory	low
 yug_djad	yug_a2	Yugoslavia	division	Yugoslav infantry division, 1936	Adriatic Division		43.734	15.894	22	1936-01-01	enwiki,memory	low
 yug_dbre	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Bregalnica Division		41.746	22.196	22	1936-01-01	enwiki,memory	low
 yug_dmor	yug_a5	Yugoslavia	division	Yugoslav infantry division, 1936	Morava Division		43.325	21.903	22	1936-01-01	enwiki,memory	low
-yug_ddra	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Drava Division		46.051	14.505	22	1936-01-01	enwiki,memory	low
+yug_ddra	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Drava Division		46.051	14.505	22	1936-01-01	enwiki,memory	medium
 yug_gar	yug_gs	Yugoslavia	division	Yugoslav guards division, 1936	Royal Guard Division		44.790	20.450	80	1936-01-01	enwiki,memory	medium
 yug_mt1	yug_a4	Yugoslavia	brigade	Yugoslav mountain brigade, 1936	Triglav Mountain Detachment		46.166	14.306	50	1936-01-01	enwiki,memory	low
 yug_mt2	yug_a4	Yugoslavia	brigade	Yugoslav mountain brigade, 1936	Risnjak Mountain Detachment		45.401	14.800	50	1936-01-01	enwiki,memory	low
@@ -516,34 +535,33 @@ por_r2	por_hq	Portugal	division	Portuguese military region, 1936	2nd Military Re
 por_r3	por_hq	Portugal	division	Portuguese military region, 1936	3rd Military Region		39.602	-8.409	42	1936-01-01	enwiki,memory	low
 por_r4	por_hq	Portugal	division	Portuguese military region, 1936	4th Military Region		38.560	-7.906	42	1936-01-01	enwiki,memory	low
 bul_gs		Bulgaria	army_group		Army Headquarters		42.685	23.315			bgwiki,memory	medium
-bul_d1	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	1st Sofia Infantry Division	Konstantin Lukash	42.660	23.300	28	1936-01-01	bgwiki,memory	low
-bul_d2	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	2nd Thracian Infantry Division		42.160	24.720	28	1936-01-01	bgwiki,memory	low
-bul_d3	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	3rd Balkan Infantry Division		42.679	26.330	28	1936-01-01	bgwiki,memory	low
-bul_d4	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	4th Preslav Infantry Division		43.270	26.929	28	1936-01-01	bgwiki,memory	low
-bul_d5	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	5th Danube Infantry Division		43.854	25.973	28	1936-01-01	bgwiki,memory	low
-bul_d6	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	6th Bdin Infantry Division		43.210	23.563	28	1936-01-01	bgwiki,memory	low
-bul_d7	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	7th Rila Infantry Division		42.265	23.117	28	1936-01-01	bgwiki,memory	low
-bul_d8	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	8th Tundzha Infantry Division		42.423	25.623	28	1936-01-01	bgwiki,memory	low
+bul_d1	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	1st Sofia Infantry Division	Konstantin Lukash	42.660	23.300	28	1936-01-01	bgwiki,memory	medium
+bul_d2	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	2nd Thracian Infantry Division		42.160	24.720	28	1936-01-01	bgwiki,memory	medium
+bul_d3	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	3rd Balkan Infantry Division		42.679	26.330	28	1936-01-01	bgwiki,memory	medium
+bul_d4	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	4th Preslav Infantry Division		43.270	26.929	28	1936-01-01	bgwiki,memory	medium
+bul_d5	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	5th Danube Infantry Division		43.854	25.973	28	1936-01-01	bgwiki,memory	medium
+bul_d6	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	6th Bdin Infantry Division		43.210	23.563	28	1936-01-01	bgwiki,memory	medium
+bul_d7	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	7th Rila Infantry Division		42.265	23.117	28	1936-01-01	bgwiki,memory	medium
+bul_d8	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	8th Tundzha Infantry Division		42.423	25.623	28	1936-01-01	bgwiki,memory	medium
 bul_k1	bul_gs	Bulgaria	division	Bulgarian cavalry division, 1936	1st Cavalry Division		42.680	23.400	50	1936-01-01	bgwiki,memory	low
-gre_gs		Greece	army_group		General Staff		37.985	23.731			niehorster_org,memory	medium
-gre_ca	gre_gs	Greece	corps		A Corps		37.950	23.750			niehorster_org,memory	high
-gre_cb	gre_gs	Greece	corps		B Corps		39.640	22.420			niehorster_org,memory	high
-gre_cc	gre_gs	Greece	corps		C Corps		40.698	22.883			niehorster_org,memory	high
-gre_cd	gre_gs	Greece	corps		D Corps		40.941	24.402			niehorster_org,memory	high
-gre_d1	gre_cb	Greece	division	Greek infantry division, 1936	I Infantry Division		39.620	22.440	30	1936-01-01	niehorster_org,memory	low
-gre_d2	gre_ca	Greece	division	Greek infantry division, 1936	II Infantry Division		38.000	23.700	30	1936-01-01	niehorster_org,memory	low
-gre_d3	gre_ca	Greece	division	Greek infantry division, 1936	III Infantry Division		38.230	21.730	30	1936-01-01	niehorster_org,memory	low
-gre_d4	gre_ca	Greece	division	Greek infantry division, 1936	IV Infantry Division		37.570	22.810	30	1936-01-01	niehorster_org,memory	low
-gre_d5	gre_gs	Greece	division	Greek infantry division, 1936	V Infantry Division Crete		35.510	24.020	30	1936-01-01	niehorster_org,memory	low
-gre_d6	gre_cd	Greece	division	Greek infantry division, 1936	VI Infantry Division		41.090	23.550	30	1936-01-01	niehorster_org,memory	low
-gre_d8	gre_gs	Greece	division	Greek infantry division, 1936	VIII Infantry Division		39.670	20.850	30	1936-01-01	niehorster_org,memory	low
-gre_d9	gre_cb	Greece	division	Greek infantry division, 1936	IX Infantry Division		40.300	21.790	30	1936-01-01	niehorster_org,memory	low
-gre_d10	gre_cc	Greece	division	Greek infantry division, 1936	X Infantry Division		40.520	22.200	30	1936-01-01	niehorster_org,memory	low
-gre_d11	gre_cc	Greece	division	Greek infantry division, 1936	XI Infantry Division		40.670	22.980	30	1936-01-01	niehorster_org,memory	low
-gre_d12	gre_cd	Greece	division	Greek infantry division, 1936	XII Infantry Division		41.120	25.410	30	1936-01-01	niehorster_org,memory	low
-gre_d13	gre_cd	Greece	division	Greek infantry division, 1936	XIII Infantry Division		41.350	26.490	30	1936-01-01	niehorster_org,memory	low
-gre_k1	gre_gs	Greece	division	Greek cavalry division, 1936	Cavalry Division		40.680	22.900	50	1936-01-01	niehorster_org,memory	low
-tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			niehorster_org,memory	high
+gre_gs		Greece	army_group		General Staff		37.985	23.731			niehorster_org,enwiki,memory	medium
+gre_ca	gre_gs	Greece	corps		A Corps		37.950	23.750			niehorster_org,enwiki,memory	medium
+gre_cb	gre_gs	Greece	corps		B Corps		39.640	22.420			niehorster_org,enwiki,memory	medium
+gre_cc	gre_gs	Greece	corps		C Corps		40.698	22.883			niehorster_org,enwiki,memory	medium
+gre_cd	gre_gs	Greece	corps		D Corps		40.941	24.402			niehorster_org,enwiki,memory	medium
+gre_d1	gre_cb	Greece	division	Greek infantry division, 1936	I Infantry Division		39.620	22.440	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d2	gre_ca	Greece	division	Greek infantry division, 1936	II Infantry Division		38.000	23.700	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d3	gre_ca	Greece	division	Greek infantry division, 1936	III Infantry Division		38.230	21.730	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d4	gre_ca	Greece	division	Greek infantry division, 1936	IV Infantry Division		37.570	22.810	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d5	gre_gs	Greece	division	Greek infantry division, 1936	V Infantry Division Crete		35.510	24.020	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d6	gre_cd	Greece	division	Greek infantry division, 1936	VI Infantry Division		41.090	23.550	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d8	gre_gs	Greece	division	Greek infantry division, 1936	VIII Infantry Division		39.670	20.850	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d9	gre_cb	Greece	division	Greek infantry division, 1936	IX Infantry Division		40.300	21.790	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d10	gre_cc	Greece	division	Greek infantry division, 1936	X Infantry Division		40.520	22.200	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d11	gre_cc	Greece	division	Greek infantry division, 1936	XI Infantry Division		40.670	22.980	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d12	gre_cd	Greece	division	Greek infantry division, 1936	XII Infantry Division		41.120	25.410	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_k1	gre_gs	Greece	division	Greek cavalry division, 1936	Cavalry Division		40.680	22.900	50	1936-01-01	niehorster_org,enwiki,memory	medium
+tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			niehorster_org,memory	medium
 tur_a1	tur_gs	Turkey	army		1st Army		41.030	28.980			niehorster_org,memory	low
 tur_a2	tur_gs	Turkey	army		2nd Army		39.650	27.890			niehorster_org,memory	low
 tur_a3	tur_gs	Turkey	army		3rd Army		39.753	39.493			niehorster_org,memory	low
@@ -581,11 +599,11 @@ tur_d48	tur_c18	Turkey	division	Turkish infantry division, 1936	48th Infantry Di
 tur_k1	tur_c9	Turkey	division	Turkish cavalry division, 1936	1st Cavalry Division		39.750	43.200	65	1936-01-01	niehorster_org,memory	low
 tur_k2	tur_a1	Turkey	division	Turkish cavalry division, 1936	2nd Cavalry Division		41.743	27.226	65	1936-01-01	niehorster_org,memory	low
 tur_k14	tur_c17	Turkey	division	Turkish cavalry division, 1936	14th Cavalry Division		37.170	38.795	65	1936-01-01	niehorster_org,memory	low
-alb_hq		Albania	army		Royal Albanian Army		41.327	19.819			memory	high
+alb_hq		Albania	army		Royal Albanian Army		41.327	19.819			memory	medium
 alb_g1	alb_hq	Albania	brigade	Albanian group, 1936	Tirana Group		41.327	19.819	60	1936-01-01	memory	low
 alb_g2	alb_hq	Albania	brigade	Albanian group, 1936	Northern Group		42.068	19.513	45	1936-01-01	memory	low
 alb_g3	alb_hq	Albania	brigade	Albanian group, 1936	Southern Group		40.619	20.781	45	1936-01-01	memory	low
-nor_hq		Norway	army		Norwegian Army	Kristian Laake	59.920	10.730			enwiki,memory	high
+nor_hq		Norway	army		Norwegian Army	Kristian Laake	59.920	10.730			enwiki,memory	medium
 nor_d1	nor_hq	Norway	division	Norwegian division, 1936	1st Division		59.125	11.388	14	1936-01-01	enwiki,memory	medium
 nor_d2	nor_hq	Norway	division	Norwegian division, 1936	2nd Division		60.820	11.069	14	1936-01-01	enwiki,memory	medium
 nor_d3	nor_hq	Norway	division	Norwegian division, 1936	3rd Division		58.146	7.975	14	1936-01-01	enwiki,memory	medium
@@ -599,7 +617,7 @@ swe_d3	swe_hq	Sweden	division	Swedish infantry division, 1936	Western Army Divis
 swe_d4	swe_hq	Sweden	division	Swedish infantry division, 1936	Eastern Army Division	Gösta Lilliehöök	59.320	18.000	33	1936-01-01	svwiki	high
 swe_d5	swe_hq	Sweden	division	Swedish infantry division, 1936	Upper Norrland Troops	Pontus Reuterswärd	65.825	21.689	28	1936-01-01	svwiki	high
 swe_go	swe_hq	Sweden	brigade	Swedish garrison, 1936	Gotland Troops		57.634	18.300	35	1936-01-01	svwiki	medium
-fin_hq		Finland	army		General Headquarters	Hugo Österman	60.170	24.935			enwiki,memory	high
+fin_hq		Finland	army		General Headquarters	Hugo Österman	60.170	24.935			enwiki,memory	medium
 fin_p1	fin_hq	Finland	division	Finnish infantry division, 1936	1st Division (peace)		60.170	24.935	45	1936-01-01	enwiki,memory	medium
 fin_p2	fin_hq	Finland	division	Finnish infantry division, 1936	2nd Division (peace)		60.710	28.750	45	1936-01-01	enwiki,memory	medium
 fin_p3	fin_hq	Finland	division	Finnish infantry division, 1936	3rd Division (peace)		61.689	27.272	45	1936-01-01	enwiki,memory	medium
@@ -607,17 +625,17 @@ fin_kv	fin_hq	Finland	brigade	Finnish brigade, 1936	Cavalry Brigade		61.059	28.1
 den_hq		Denmark	army		Danish Army		55.680	12.550			enwiki,memory	medium
 den_ds	den_hq	Denmark	division	Danish division, 1936	Zealand Division		55.750	12.400	38	1936-01-01	enwiki,memory	medium
 den_dj	den_hq	Denmark	division	Danish division, 1936	Jutland Division		56.433	9.400	34	1936-01-01	enwiki,memory	medium
-est_hq		Estonia	army		Estonian Army	Johan Laidoner	59.440	24.750			etwiki,memory	high
-est_d1	est_hq	Estonia	division	Estonian infantry division, 1936	1st Division	Jaan Kruus	59.348	26.358	28	1936-01-01	etwiki,memory	high
+est_hq		Estonia	army		Estonian Army	Johan Laidoner	59.440	24.750			etwiki,memory	medium
+est_d1	est_hq	Estonia	division	Estonian infantry division, 1936	1st Division	Jaan Kruus	59.348	26.358	28	1936-01-01	etwiki	high
 est_d2	est_hq	Estonia	division	Estonian infantry division, 1936	2nd Division		58.384	26.710	28	1936-01-01	etwiki,memory	medium
-est_d3	est_hq	Estonia	division	Estonian infantry division, 1936	3rd Division	Herbert Brede	59.400	24.680	28	1936-01-01	etwiki,memory	high
-lat_hq		Latvia	army		Latvian Army	Krišjānis Berķis	56.950	24.100			lvwiki,memory	high
-lat_d1	lat_hq	Latvia	division	Latvian infantry division, 1936	1st Kurzeme Division	Oskars Dankers	56.510	21.020	33	1936-01-01	lvwiki,memory	high
-lat_d2	lat_hq	Latvia	division	Latvian infantry division, 1936	2nd Vidzeme Division	Fricis Virsaitis	57.000	24.200	33	1936-01-01	lvwiki,memory	high
-lat_d3	lat_hq	Latvia	division	Latvian infantry division, 1936	3rd Latgale Division	Andrejs Krustiņš	56.500	27.317	33	1936-01-01	lvwiki,memory	high
-lat_d4	lat_hq	Latvia	division	Latvian infantry division, 1936	4th Zemgale Division	Rūdolfs Bangerskis	55.880	26.510	33	1936-01-01	lvwiki,memory	high
+est_d3	est_hq	Estonia	division	Estonian infantry division, 1936	3rd Division	Herbert Brede	59.400	24.680	28	1936-01-01	etwiki	high
+lat_hq		Latvia	army		Latvian Army	Krišjānis Berķis	56.950	24.100			lvwiki,memory	medium
+lat_d1	lat_hq	Latvia	division	Latvian infantry division, 1936	1st Kurzeme Division	Oskars Dankers	56.510	21.020	33	1936-01-01	lvwiki	high
+lat_d2	lat_hq	Latvia	division	Latvian infantry division, 1936	2nd Vidzeme Division	Fricis Virsaitis	57.000	24.200	33	1936-01-01	lvwiki	high
+lat_d3	lat_hq	Latvia	division	Latvian infantry division, 1936	3rd Latgale Division	Andrejs Krustiņš	56.500	27.317	33	1936-01-01	lvwiki	high
+lat_d4	lat_hq	Latvia	division	Latvian infantry division, 1936	4th Zemgale Division	Rūdolfs Bangerskis	55.880	26.510	33	1936-01-01	lvwiki	high
 lat_bt	lat_hq	Latvia	brigade	Latvian technical division, 1936	Technical Division		56.930	24.050	60	1936-01-01	lvwiki,memory	medium
-lit_hq		Lithuania	army		Lithuanian Army	Stasys Raštikis	54.950	23.880			enwiki,memory	high
+lit_hq		Lithuania	army		Lithuanian Army	Stasys Raštikis	54.950	23.880			enwiki,memory	medium
 lit_d1	lit_hq	Lithuania	division	Lithuanian infantry division, 1936	1st Division		55.730	24.360	33	1936-01-01	enwiki,memory	medium
 lit_d2	lit_hq	Lithuania	division	Lithuanian infantry division, 1936	2nd Division		54.880	23.950	33	1936-01-01	enwiki,memory	medium
 lit_d3	lit_hq	Lithuania	division	Lithuanian infantry division, 1936	3rd Division		54.558	23.350	33	1936-01-01	enwiki,memory	medium

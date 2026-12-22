@@ -11,6 +11,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `move.cpp` | Marching, finding the way, trains |
 | `combat.cpp` | Division against division |
 | `supply.cpp` | Railheads, roads, pockets, repairing lines |
+| `war.cpp` | A whole war in one piece (`battlefield::War`): begun from the files of a start or opened from a save, aside and checked, then put in the place of the last one at once |
 | `command.cpp` | Plans of armies, orders of corps, drills of divisions, national reserves |
 | `economy.cpp` | Germany's war economy behind the front: what goes there and what comes back |
 | `air.cpp` | Missions by zones of 128 km |

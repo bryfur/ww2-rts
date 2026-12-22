@@ -63,7 +63,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     int tanks = 0, broken = 0, fit = 0, planes = 0;
     for (auto& u : c.units) if (u.nation == g.nation && !u.gone_()) { const Type& t = c.types[size_t(u.type)]; men += u.men, full += std::max(u.start, u.men), tanks += u.tanks, broken += u.broken, load += shellLoad(t), petrol += fuelLoad(t); }
     for (auto& a : c.wings) if (a.nation == g.nation) fit += a.ready, planes += a.planes;
-    if (full > men) lacks.push_back({"Men", thousands((full - men) / 100 * 100) + " are missing from the ranks of " + thousands(full / 100 * 100)});
+    if (full >= men + 100) lacks.push_back({"Men", thousands((full - men) / 100 * 100) + " are missing from the ranks of " + thousands(full / 100 * 100)});
     if (tanks + broken) lacks.push_back({"Tanks", thousands(tanks) + " run" + (broken ? ", " + thousands(broken) + " are under repair" : "")});
     if (planes) lacks.push_back({"Aircraft", thousands(fit) + " of " + thousands(planes) + " are fit to fly"});
     if (c.home.files && c.home.nation == g.nation && load > 0) {

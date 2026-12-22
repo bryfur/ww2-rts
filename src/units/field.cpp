@@ -333,10 +333,12 @@ void Field::spread(const sim::Battle& b) {
                 int ahead = 0;                                  // two abreast, the next two behind them
                 float wait = 0;
                 if (s.led) {                                    // there is room for one on a road: all behind one another, whoever they belong to
-                    for (int v = 0; v < i; ++v) {
-                        const Track& q = tracks[size_t(v)];
-                        if (t.cast->escort || q.cast->escort) continue;
-                        if (q.s[2].form == Column && q.s[2].led && b.companies[size_t(v)].side == bn.side && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && std::cos(q.s[2].face - s.face) > 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
+                    for (size_t v = 0; v < tracks.size(); ++v) {
+                        const Track& q = tracks[v];
+                        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != bn.side || std::cos(q.s[2].face - s.face) <= 0) continue;
+                        // Whoever is in front by the war's count stays there; of two in one place the first in the list. As far behind him as both are long.
+                        const float dx = q.s[2].x - s.x, dy = q.s[2].y - s.y, on = dx * std::cos(s.face) + dy * std::sin(s.face), apart = hyp(dx, dy), need = (q.cast->column + t.cast->column) / 2 + 25;
+                        if (apart < need && (apart < 1 ? int(v) < i : on > 0 || (on == 0 && int(v) < i))) wait = std::max(wait, need - apart + q.lag);
                     }
                     t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -ahead_, first ? 1000.0f : ahead_);
                     if (t.cast->escort) {                       // they go beside those they guard, who come before them in the list

@@ -33,7 +33,10 @@ void main() {
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
-    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : 0.62);        // the game's picture is brighter than the light they are painted in
+    // The game's picture is brighter than the light they are painted in. Men and things are lifted out of the ground a little as they
+    // grow small, or they would be dark specks from 250 m on; near by they have the colours of their cloth and paint.
+    float small_ = smoothstep(50.0, 320.0, length(vPos));
+    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : kind < 2u ? mix(0.78, 1.55, small_) : mix(0.62, 0.95, small_));
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
     float dirt = float(vWhat.x >> 16 & 0xfu) / 15.0;
     if (dirt > 0.0 && (kind == 2u || kind == 3u)) {         // dust and mud of the road: from below, on what faces up, and in the corners

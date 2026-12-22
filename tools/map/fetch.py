@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the map's source data. Safe to stop and run again: finished files are kept.
 
-    fetch.py DEST [dem30|dem90|cover|vectors|geonames|rail|motorways|osm ...]
+    fetch.py DEST [dem30|dem90|cover|vectors|geonames|rail|motorways|osm|history|weather ...]
 
 Only the standard library is used, so this runs on a bare machine.
 """
@@ -157,12 +157,57 @@ def osm(dest):
     return many("osm", [(f"https://download.geofabrik.de/{f}.osm.pbf", f"{dest}/osm-europe/{os.path.basename(f)[:-7]}.osm.pbf") for f in GEOFABRIK], 1)
 
 
+def history(dest):
+    """What tells 1939 from today: dams with their years, land use then and now, built-up ground in 1975, peat, all places, people of the time."""
+    d = dest + "/history"
+    os.makedirs(d, exist_ok=True)
+    ghs = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100/V1-0/GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.zip"
+    ok = many("history", [("https://ndownloader.figshare.com/files/47913754", d + "/gdw.zip"), (ghs, d + "/ghs1975.zip"),
+                          ("https://archive.researchdata.leeds.ac.uk/251/6/Europe.zip", d + "/peat_europe.zip"),
+                          ("https://download.geonames.org/export/dump/allCountries.zip", d + "/allCountries.zip"),
+                          ("https://download.pangaea.de/dataset/921846/files/hildap_vGLOB-1.0-f_netcdf.zip", d + "/hilda.zip")], 3)
+    import zipfile
+    with zipfile.ZipFile(d + "/ghs1975.zip") as z:
+        z.extract(next(n for n in z.namelist() if n.endswith(".tif")), d)
+    print("now in the container: tools/map/hilda.sh", d)
+    # People 1925-1950, country by country: the service gives up on larger questions.
+    c = dict(pl=36, de=183, fr=142, gb=145, it=38, es=29, pt=45, nl=55, be=31, lu=32, ch=39, at=40, cz=213, sk=214, hu=28, ro=218, bg=219, rs=403, hr=224, si=215, ba=225, mk=221, al=222,
+             gr=41, tr=43, ua=212, by=184, ru=159, lt=37, lv=211, ee=191, fi=33, se=34, no=20, dk=35, ie=27, md=217, ge=230, am=399, az=227, me=236, xk=1246)
+    f = d + "/wikidata_people.tsv"
+    if not os.path.exists(f):
+        with open(f + ".part", "w") as o:
+            for k, q in c.items():
+                ask = (f"SELECT ?i ?n ?y ?c WHERE {{ ?i wdt:P17 wd:Q{q}; p:P1082 ?s. ?s pq:P585 ?d; ps:P1082 ?n. BIND(YEAR(?d) AS ?y) "
+                       "FILTER(?y >= 1925 && ?y <= 1950) ?i wdt:P625 ?c. }")
+                for turn in range(5):
+                    try:
+                        r = urllib.request.Request("https://query.wikidata.org/sparql", data=urllib.parse.urlencode({"query": ask}).encode(),
+                                                   headers={"User-Agent": "map-fetch/1", "Accept": "text/tab-separated-values"})
+                        rows = urllib.request.urlopen(r, timeout=75).read().decode().split("\n")[1:]
+                        o.writelines(f"{k}\t{l}\n" for l in rows if l)
+                        break
+                    except Exception as e:
+                        print("wikidata", k, e, flush=True)
+                        time.sleep(20 * (turn + 1))
+                time.sleep(2)
+        os.replace(f + ".part", f)
+    return ok
+
+
+def weather(dest):
+    """Daily means of the Twentieth Century Reanalysis, version 3, 1939-1945 (public domain). One file at a time."""
+    os.makedirs(dest + "/weather", exist_ok=True)
+    base = "https://downloads.psl.noaa.gov/Datasets/20thC_ReanV3/Dailies/"
+    names = ["accumsSI/apcp", "2mSI/air.2m", "2mSI/tmin.2m", "cldLyrSI/tcdc.lowcld", "accumsSI/snod", "subsfcSI/soilw", "10mSI/uwnd.10m", "10mSI/vwnd.10m"]
+    return many("weather", [(f"{base}{n}.{y}.nc", f"{dest}/weather/{n.split('/')[1]}.{y}.nc") for y in range(1939, 1946) for n in names], 1)
+
+
 if __name__ == "__main__":
-    dest, what = sys.argv[1], sys.argv[2:] or ["vectors", "geonames", "rail", "motorways", "osm", "dem90", "cover", "dem30"]
+    dest, what = sys.argv[1], sys.argv[2:] or ["vectors", "geonames", "rail", "motorways", "osm", "history", "weather", "dem90", "cover", "dem30"]
     ok = True
     for w in what:
         ok &= {"dem30": lambda: dem(dest, 30), "dem90": lambda: dem(dest, 90),
                "cover": lambda: cover(dest), "vectors": lambda: vectors(dest),
-               "motorways": lambda: motorways(dest), "osm": lambda: osm(dest),
+               "motorways": lambda: motorways(dest), "osm": lambda: osm(dest), "history": lambda: history(dest), "weather": lambda: weather(dest),
                "geonames": lambda: geonames(dest), "rail": lambda: rail(dest)}[w]()
     sys.exit(not ok)

@@ -1,6 +1,7 @@
 // Checks the map file against itself: neighbours agree along their edges, generated tiles sit on stored ones,
 // known places are at the right height, and the projection inverts. Prints the cost of loading a tile.
 #include "world.hpp"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -80,6 +81,30 @@ int main(int argc, char** argv) {
         check(kinds[int(CrossingKind::RoadBridge)] > 60, "road bridges within 20 km of Mokra", double(kinds[int(CrossingKind::RoadBridge)]));
         check(kinds[int(CrossingKind::Level)] > 20, "level crossings within 20 km of Mokra", double(kinds[int(CrossingKind::Level)]));
         check(kinds[int(CrossingKind::RailBridge)] > 3, "rail bridges within 20 km of Mokra", double(kinds[int(CrossingKind::RailBridge)]));
+        // Bridges: their numbers are their own, lead back to them, and carry their state.
+        {
+            auto all = at(21.02, 52.24, 9000, [&](double a0, double b0, double a1, double b1) { return w.bridges(a0, b0, a1, b1); });
+            std::vector<uint64_t> ids;
+            size_t lost = 0, low = 0, great = 0;
+            for (auto& b : all) {
+                Bridge c;
+                ids.push_back(b.id), lost += !w.bridge(b.id, c) || c.length != b.length, low += b.deck < b.below + 0.5f, great += b.length > 200 && b.kind == CrossingKind::RoadBridge;
+            }
+            std::sort(ids.begin(), ids.end());
+            check(all.size() > 40, "bridges round Warsaw", double(all.size()));
+            check(std::unique(ids.begin(), ids.end()) == ids.end() && !lost, "every bridge is found again by its number", double(lost));
+            check(!low, "decks lower than what they cross", double(low));
+            check(great >= 2 && great <= 4, "great road bridges at Warsaw (Poniatowski, Kierbedz, Citadel)", double(great));
+            Bridge c;
+            const uint32_t before = w.bridgeChanges();
+            w.setBridge(all[0].id, BridgeState::Blown), w.setBridge(all[0].id, BridgeState::Blown);
+            const auto saved = w.bridgeStates();
+            bool ok = w.bridge(all[0].id, c) && c.state == BridgeState::Blown && c.carries() == 0 && w.bridgeChanges() == before + 1 && saved.size() == 1;
+            w.setBridge(all[0].id, BridgeState::Whole), ok &= w.bridgeStates().empty();
+            w.setBridgeStates(saved), ok &= w.bridge(all[0].id, c) && c.state == BridgeState::Blown;
+            w.setBridgeStates({});
+            check(ok, "a blown bridge stays blown, is saved, and can be whole again", ok);
+        }
         // Pieces of one line meet at the edges of their squares, and every bed lies within reach of the ground.
         double off = 0, bed = 0;
         size_t pieces = 0;

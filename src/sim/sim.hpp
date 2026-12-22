@@ -25,6 +25,7 @@ struct Weapon {
     int minutes;                    // ammunition, in minutes of full fire
     int least;                      // nearer than this it cannot fire over a hill
     bool smoke;                     // has smoke shells
+    float shell = 0;                // kilograms of what it throws; 0: bullets, or not known
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; };      // km/h; -1 for no gun
 
@@ -279,6 +280,20 @@ struct Event {
 struct Volley { int shooter, target, weapon; int32_t men, noise, flank; int left; int32_t x = 0, y = 0; int spread = 0; };      // left: beats
 struct Hit { int shooter, target, weapon, kind; bool wrecked; int crew, in; };  // a vehicle about to be put out of action, in so many beats
 
+// Shelled ground, by cells of 64 m from the ground's corner; only those that were hit. It is remembered for whoever draws the
+// field and has no effect on the fighting. Where in its cell the n-th shell of a kind fell follows from the cell and n
+// (src/physics), so whoever comes later sees the same craters and ruins as whoever watched.
+struct Torn {
+    static constexpr int kCell = 64;
+    enum Kind : uint8_t { Light, Heavy, Load, kKinds };         // up to ten kilograms, and over; what one dive bomber carries
+    int32_t x = 0, y = 0;                                       // may lie outside of the ground, when that was made anew elsewhere
+    uint16_t count[kKinds] = {};                                // stops at its greatest number
+    int32_t lit = -1;                                           // the tick in which houses here caught fire
+};
+// Adds the shelled cells of one list to another, moved by so many cells: for battles that come together, and for whoever keeps the war's.
+void addTorn(std::vector<Torn>& to, const std::vector<Torn>& from, int dx, int dy);
+struct Burst { int shooter, weapon; Torn::Kind kind; int32_t x, y; uint16_t number; int when; };       // for drawing: a shell on its way to that cell, there the how manieth; -1 -1: a load of bombs; seconds
+
 class Battle {
 public:
     Ground ground;
@@ -291,6 +306,8 @@ public:
     Weather weather;
     std::vector<Smoke> smokes;
     std::vector<Hulk> hulks;
+    std::vector<Torn> torn;                                     // by y, then x: torn.cpp
+    std::vector<Burst> bursts;                                  // for drawing, neither saved nor hashed: the shells of this minute as far as it has gone
     std::vector<Event> events;
     struct Tally { double men[2] = {}; int machines[2] = {}; };         // by the side that lost them; for tuning only
     std::vector<Tally> tally;                                   // by weapon
@@ -313,7 +330,7 @@ public:
     void step();                                                // to the end of the minute
     void pulse();                                               // one beat
     int seconds() const { return tick * 60 + beat * 60 / beats; }
-    uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
+    uint64_t hash(bool shelled = true) const;                   // of everything that matters, whatever the order of companies. shelled: `torn` too, which changes nothing
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);
@@ -427,6 +444,10 @@ private:
     void salvage();
     void forget(int company);
     void burn(int32_t x, int32_t y);
+    void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
+    void tear(const Volley& v);                                 // this beat's shells of a volley
+    void kindle(int32_t x, int32_t y);
+    Torn& cell(int32_t x, int32_t y);
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; };          // an enemy as the staff's map has it, metres
     void staff(int index);

@@ -122,7 +122,7 @@ class Ship:
     def tubes(s, x, n=3, L=7.4, z=None, bearing=0, y=0.0, moves=True):
         """torpedo tubes on their ring"""
         z = s.top(x) if z is None else z
-        if moves: s.guns += 1; t = s.M.part(f'turret_{s.guns}' if s.guns > 1 else 'turret', (x, y, z), 'hull', arc=[-150, 150])
+        if moves: s.guns += 1; t = s.M.part(f'turret_{s.guns}' if s.guns > 1 else 'turret', (x, y, z), 'hull', arc=[-150, 150], turn=math.radians(bearing))
         else: t = s.m
         with t.at((x, y, z), rz=bearing):
             t.lathe([(1.1, 0), (1.1, .5)], 10, caps=False)

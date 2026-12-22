@@ -88,10 +88,10 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 for (int j = -5; j <= 5; ++j) for (int i = -5; i <= 5; ++i) {      // inside its square: the next one may have a field too
                     const Point p{q.at.x + i * 550, q.at.y + j * 550};
                     double w = -std::hypot(i, j);
-                    for (int k = 0; k < 40; ++k) {
-                        const double a = k * 2.399963, d = 330 * std::sqrt(k / 40.0);
+                    for (int k = 0; k < 80; ++k) {
+                        const double a = k * 2.399963, d = 420 * std::sqrt(k / 80.0);
                         const Point s{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
-                        w -= (chart.cover(s.x, s.y) == sim::Open ? 0 : 6) + (chart.road(s.x, s.y) ? 9 : 0);
+                        w -= (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) ? 9 : 0);
                     }
                     if (w > best) best = w, to = p;
                 }
@@ -107,7 +107,17 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         if (!f.sheds) f.half = 330 + std::clamp(most - 30, 0, 80) * 2.5;       // a meadow is as large as it has to be
         // Into the wind, which is another one every day; the sheds stand in the north, so nobody flies that way.
         const uint32_t day = uint32_t(c.hour / 24);
-        const double wind = (unit(mix(f.seed, day)) - 0.5) * 1.1 + (mix(f.seed, day, 3) & 1 ? kPi : 0);
+        double wind = (unit(mix(f.seed, day)) - 0.5) * 1.1 + (mix(f.seed, day, 3) & 1 ? kPi : 0);
+        if (!f.sheds) {                                         // from a meadow wherever no wood or house stands in the way, more or less into the wind
+            double least = 1e18, best = wind;
+            for (int i = -4; i <= 4; ++i) {
+                const double a = wind + i * 0.17;
+                double cost = std::abs(i) * 0.7;
+                for (double d = -0.85; d < 1.7; d += 0.05) for (const int side : {-14, 14}) cost += chart.cover(f.at.x + std::cos(a) * d * f.half - std::sin(a) * side, f.at.y + std::sin(a) * d * f.half + std::cos(a) * side) == sim::Open ? 0 : 1;
+                if (cost < least) least = cost, best = a;
+            }
+            wind = best;
+        }
         const Point run{std::cos(wind), std::sin(wind)};
         // Parked round the edge, away from one another so that a bomb hits only one, from the east by the south to the west, in rows
         // if there are many; not where the others take off and land.
@@ -223,6 +233,27 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
             for (int k = 0; k < 10; ++k) q.put("Tent", (k / 5) * -16.0, (k % 5 - 2) * 11);
             for (int k = 0; k < 3; ++k) q.put("ambulance", 16, (k - 1) * 7.0);
             q.men(Nurses, 8, 0);
+        }
+    }
+
+    // ---- Heavy batteries that wait for a task, near the staff that has them, in position and with their shells
+    for (auto& s : c.heavies) {
+        const Point m = middle(s.cell);
+        if (off(m, asked) > reach + 5000) continue;
+        const uint32_t seed = mix(uint32_t(s.troop), 81);
+        const std::string mm = std::to_string(s.calibre) + " mm";
+        int kind = -1;
+        for (size_t i = 0; i < l.kinds.size(); ++i) if (const auto& q = l.kinds[i]; q.branch == "Artillery" && q.nation == s.nation && q.service.empty() && (kind < 0 || (q.weapons.find(mm) != std::string::npos && l.kinds[size_t(kind)].weapons.find(mm) == std::string::npos))) kind = int(i);
+        if (kind < 0) continue;
+        const double a = unit(seed) * 2 * kPi, len = s.facing & 1 ? 1.41421356 : 1;
+        const Point ahead{kDx[s.facing] / len, kDy[s.facing] / len}, at = roomy(chart, {m.x + std::cos(a) * 1500, m.y + std::sin(a) * 1500}, 1400, 300, 120);
+        const int n = std::clamp((s.guns + 2) / 4, 1, 9);
+        for (int i = 0; i < n; ++i) {
+            Layer q{out, chart, mix(seed, uint32_t(i)), s.nation, at, ahead, 0};
+            const Point p = turned({-(i / 3) * 330.0, (i % 3 - 1) * 260.0}, ahead);
+            q.at = roomy(chart, {at.x + p.x, at.y + p.y}, 120, 110, 40);
+            q.men(Airmen, 0, 0, kind);
+            for (int g = 0; g < 4; ++g) q.put("ShellBaskets", -14, (g - 1.5) * 32), q.put("ShellCases", -17, (g - 1.5) * 32 + 3);
         }
     }
 

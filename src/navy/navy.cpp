@@ -1,0 +1,760 @@
+// The hour at sea: who sails where, who comes home, what is told. Fights are in fight.cpp, decisions in staff.cpp.
+#include "map/weather.hpp"
+#include "map/world.hpp"
+#include "navy.hpp"
+#include <cmath>
+
+namespace navy {
+namespace {
+constexpr double kMile = 1852, kPi = 3.14159265358979;
+constexpr int kLaneKnots = 9;                                   // in harbours and their channels
+double turn(double a) { while (a > kPi) a -= 2 * kPi; while (a < -kPi) a += 2 * kPi; return a; }
+}  // namespace
+
+const char* words(Kind k) {
+    static const char* w[] = {"battleship", "aircraft carrier", "cruiser", "destroyer", "torpedo boat", "submarine", "motor torpedo boat", "escort", "minesweeper", "minelayer", "gunboat", "coast defence ship", "auxiliary", "merchant ship"};
+    return w[std::min(int(k), int(Kind::kKinds) - 1)];
+}
+const char* words(Order o) {
+    static const char* w[] = {"in port", "exercises", "on patrol", "hunting submarines", "watching a harbour", "firing on the shore", "against ships in harbour", "laying mines", "sweeping mines", "escorting", "changing port", "breaking out", "raiding trade"};
+    return w[std::min(int(o), int(Order::kOrders) - 1)];
+}
+const char* words(Why k) {
+    static const char* w[] = {"", "peace", "as the command had planned", "the army wants its guns", "enemy ships were reported", "for the minefields", "for the trade", "to guard its own waters", "short of fuel", "damaged", "its port is lost", "the enemy is too strong there", "by order"};
+    return w[std::min(int(k), int(Why::kWhys) - 1)];
+}
+const char* words(Cause c) {
+    static const char* w[] = {"by gunfire", "by torpedo", "by a mine", "by bombs", "by depth charges", "scuttled", "interned", "taken"};
+    return w[int(c)];
+}
+
+float Navy::chance(int who, int purpose, int k) const {
+    uint64_t h = seed_ * 0x9e3779b97f4a7c15ull ^ (uint64_t(uint32_t(hour)) << 32 | uint32_t(who)) * 0xbf58476d1ce4e5b9ull ^ (uint64_t(uint32_t(purpose + 7000)) << 32 | uint32_t(k)) * 0x94d049bb133111ebull;
+    h ^= h >> 30, h *= 0xbf58476d1ce4e5b9ull, h ^= h >> 27, h *= 0x94d049bb133111ebull, h ^= h >> 31;
+    return float(h >> 40) / 16777216.0f;
+}
+
+// ---- Small questions ------------------------------------------------------------------------------------------
+int Navy::fit(const Squadron& q) const { int n = 0; for (int i : q.ships) n += ships[size_t(i)].fit(); return n; }
+int Navy::knots(const Squadron& q, bool full) const {
+    double least = 99;
+    for (int i : q.ships) if (const Ship& s = ships[size_t(i)]; s.fit()) {
+        const Class& c = book->classes[size_t(s.type)];
+        const double most = c.knots * (0.25 + 0.75 * s.engine / 1000) * (1 - 0.4 * s.flood / 1000);
+        least = std::min(least, full ? most : std::min<double>(most, std::max(c.cruise, s.kind == Kind::Submarine ? 8 : 11)));
+    }
+    return least > 90 ? 0 : std::max(2, int(least));
+}
+int Navy::length(const Squadron& q) const { return std::max(0, fit(q) - 1) * gap(q.kind); }
+int Navy::miles(const Squadron& q) const { int m = 1 << 30; for (int i : q.ships) if (ships[size_t(i)].fit()) m = std::min(m, ships[size_t(i)].miles); return m; }
+double Navy::worth(const Ship& s) const {
+    if (!s.fit()) return 0;
+    const Class& c = book->classes[size_t(s.type)];
+    // Shell weight goes with the third power of the calibre, what armour keeps out with its thickness. A destroyer with five 12.7 cm guns is about 10.
+    auto value = [](const Guns& g) { const double k = g.calibre / 127.0; return g.number * k * k * std::sqrt(k); };
+    return (value(c.guns) + 0.5 * value(c.second) + 0.5 * (s.kind == Kind::Submarine ? 0 : c.tubes)) * (1 + c.belt / 150.0) * s.guns / 1000 * (0.3 + 0.7 * s.hull / 1000);
+}
+double Navy::strength(const Squadron& q) const { double all = 0; for (int i : q.ships) all += worth(ships[size_t(i)]); return all; }
+std::string Navy::place(Point p) const {
+    int best = -1;
+    double far = 1e18;
+    for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station) if (const double d = apart(book->ports[i].at, p) * (book->ports[i].size < 3 ? 1.3 : 1); d < far) far = d, best = int(i);
+    if (best < 0) return "at sea";
+    const Port& o = book->ports[size_t(best)];
+    const double d = apart(o.at, p);
+    if (d < 4000) return "at " + o.name;
+    if (d < 25000) return "off " + o.name;
+    static const char* way[] = {"east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"};
+    const double a = std::atan2(double(p.y) - o.at.y, double(p.x) - o.at.x);
+    const int miles = int(d / kMile);
+    return std::to_string(miles < 50 ? (miles + 2) / 5 * 5 : (miles + 5) / 10 * 10) + " miles " + way[int(std::lround(a / (kPi / 4))) & 7] + " of " + o.name;
+}
+bool Navy::friendly(const Shore& s, uint8_t nation, int port) const {
+    const Port& p = book->ports[size_t(port)];
+    if (p.station) return true;
+    return s.lets(nation, holder(s, p.at));
+}
+int Navy::sight(Point p, int h) const {
+    // Twelve sea miles from a destroyer's bridge in clear weather; haze and fog by region and half day, commonest from April to July. The shares are ours.
+    double m = 24000;
+    const int area = (p.x / 300000 + 100) * 1000 + p.y / 300000 + 100;
+    const float luck = [&] { Navy k; k.seed_ = seed_, k.hour = h / 12 * 12; return k.chance(area, 1); }();
+    if (book->weather) {
+        const map::Sky k = book->weather->at(h + 0.5, p.x, p.y);
+        if (k.snowing()) m = 3000;
+        else if (k.rain > 1.5f) m = 5000;
+        else if (k.rain > 0.3f) m = 10000;
+        else if (k.cloud > 0.8f) m = 18000;
+    }
+    return int(luck < 0.04f ? std::min(m, 1500.0) : luck < 0.16f ? std::min(m, 9000.0) : m);
+}
+bool Navy::dark(Point p, double second) const {
+    double lon, lat;
+    map::unproject(p.x, p.y, lon, lat);
+    float height, way;
+    map::Weather::sunAt(hour + second / 3600, lon, lat, height, way);
+    return height < -0.10f;
+}
+void Navy::tell(int second, Point at, uint8_t nation, uint8_t other, int weight, std::string text, int squadron, int ship, bool secret) {
+    coming.push_back({hour, int16_t(second), at, nation, other, int8_t(weight), secret, squadron, ship, std::move(text)});
+}
+Ship& Navy::will(int i) {
+    for (auto& [k, s] : after_) if (k == i) return s;
+    after_.push_back({i, ships[size_t(i)]});
+    return after_.back().second;
+}
+Battery& Navy::stays(int i) {
+    for (auto& [k, s] : works_) if (k == i) return s;
+    works_.push_back({i, batteries[size_t(i)]});
+    return works_.back().second;
+}
+void Navy::give(int i, State end, Cause cause, uint8_t by, Point at, int second, const std::string& fate) {
+    Ship& s = will(i);
+    if (s.gone()) return;
+    s.state = end, s.endHour = hour, s.endSecond = int16_t(second), s.end = at, s.fate = fate, s.hull = end <= State::Sunk ? int16_t(0) : s.hull;
+    s.shallow = book->water.nearest(at, 1) < 0 || s.berth >= 0;
+    losses.push_back({hour, s.nation, by, s.kind, s.tons, i, uint8_t(cause)});
+}
+
+// ---- Along a path ---------------------------------------------------------------------------------------------
+double Navy::span(const Squadron& q) const { double l = 0; for (size_t i = 0; i + 1 < q.path.size(); ++i) l += apart(q.path[i], q.path[i + 1]); return l; }
+Point Navy::along(const Squadron& q, double way) const {
+    if (q.path.empty()) return q.port >= 0 ? book->ports[size_t(q.port)].at : q.station >= 0 ? book->ports[size_t(q.station)].at : Point{};
+    for (size_t i = 0; i + 1 < q.path.size(); ++i) {
+        const double l = apart(q.path[i], q.path[i + 1]);
+        if (way <= l && l > 0) { const double k = std::max(0.0, way) / l; return {int32_t(std::lround(q.path[i].x + (double(q.path[i + 1].x) - q.path[i].x) * k)), int32_t(std::lround(q.path[i].y + (double(q.path[i + 1].y) - q.path[i].y) * k))}; }
+        way -= l;
+    }
+    return q.path.back();
+}
+int Navy::tail(const Squadron& q) const {
+    double most = 0;
+    int k = 0;
+    for (int i : q.ships) if (const Ship& s = ships[size_t(i)]; s.fit()) {
+        double d = k++ * gap(q.kind);
+        if (s.berth >= 0 && q.task.port >= 0 && size_t(s.berth) < book->ports[size_t(q.task.port)].berths.size() && !q.path.empty()) d += apart(q.path.back(), book->ports[size_t(q.task.port)].berths[size_t(s.berth)].at);
+        most = std::max(most, d);
+    }
+    return int(most);
+}
+
+static Pose moored(const Class& c, const Berth& b) {
+    const double off = b.side * (c.beam / 2.0 + 0.6);          // beside a quay the ship lies half her beam off its edge
+    return {b.at.x + std::sin(b.heading) * off, b.at.y - std::cos(b.heading) * off, b.heading, 0, true};
+}
+
+Pose Navy::lead(int q, double second) const { const Squadron& k = squadrons[size_t(q)]; for (int i : k.ships) if (ships[size_t(i)].fit()) return at(i, second); const Point p = along(k, k.gone); return {double(p.x), double(p.y)}; }
+
+bool Navy::there(int i) const {
+    const Ship& s = ships[size_t(i)];
+    if (s.gone()) return s.shallow || (s.endHour >= hour - 1 && s.state == State::Sunk);
+    if (s.state == State::Building) return false;
+    if (s.squadron >= 0) return squadrons[size_t(s.squadron)].station < 0;
+    return s.home >= 0 && !book->ports[size_t(s.home)].station;
+}
+
+Pose Navy::astern(int i, double second, double metres) const {
+    const Ship& s = ships[size_t(i)];
+    const Class& c = book->classes[size_t(s.type)];
+    auto berth = [&](int port) {
+        const Port& p = book->ports[size_t(port)];
+        if (s.berth >= 0 && size_t(s.berth) < p.berths.size()) return moored(c, p.berths[size_t(s.berth)]);
+        return Pose{double(p.at.x + (i * 37 % 9 - 4) * 90), double(p.at.y + (i * 53 % 7 - 3) * 90), float(i % 6), 0, true};
+    };
+    if (s.gone()) return {double(s.end.x), double(s.end.y), float(i % 31) * 0.2f, 0, false};
+    if (s.squadron < 0) return berth(s.home);
+    const Squadron& q = squadrons[size_t(s.squadron)];
+    if (q.port >= 0 || q.path.empty()) return berth(q.port >= 0 ? q.port : std::max(0, q.home));
+    double way = q.gone, speed = 0;
+    for (size_t k = 0; k + 1 < q.run.size(); ++k) if (second <= q.run[k + 1].second || k + 2 == q.run.size()) {
+        const Knot &a = q.run[k], &b = q.run[k + 1];
+        const double t = b.second > a.second ? std::clamp((second - a.second) / double(b.second - a.second), 0.0, 1.0) : 1;
+        way = a.way + (b.way - a.way) * t, speed = b.second > a.second && second < b.second ? double(b.way - a.way) / (b.second - a.second) : 0;
+        break;
+    }
+    int place = 0;
+    for (int o : q.ships) { if (o == i) break; place += ships[size_t(o)].fit(); }
+    way -= double(place) * gap(q.kind) + metres;
+    const double all = span(q);
+    auto between = [&](const Pose& b, Point p, double share, bool in) {       // from the berth to the lane, or from the lane to the berth
+        const double e = share * share * (3 - 2 * share), dx = in ? b.x - p.x : p.x - b.x, dy = in ? b.y - p.y : p.y - b.y;
+        Pose r{p.x + (b.x - p.x) * e, p.y + (b.y - p.y) * e, float(std::atan2(dy, dx)), float(speed), false};
+        r.heading = b.heading + float(turn(r.heading - b.heading) * std::min(1.0, (1 - share) * 4));
+        return r;
+    };
+    if (way < 0 && s.berth >= 0 && q.sailed >= 0) {
+        // It has not cast off, or is on its way to the lane.
+        int from = -1;
+        for (size_t p = 0; p < book->ports.size() && from < 0; ++p) if (!book->ports[p].station && size_t(s.berth) < book->ports[p].berths.size() && apart(book->ports[p].at, q.path.front()) < 60000 && int(p) == s.home) from = int(p);
+        if (from >= 0) { const Pose b = berth(from); const double d = std::max(1.0, std::hypot(b.x - q.path.front().x, b.y - q.path.front().y)); return way <= -d ? b : between(b, q.path.front(), -way / d, false); }
+    }
+    if (way > all && q.task.port >= 0 && s.berth >= 0) {
+        const Pose b = berth(q.task.port);
+        const double d = std::max(1.0, std::hypot(b.x - q.path.back().x, b.y - q.path.back().y));
+        return way >= all + d ? b : between(b, q.path.back(), (way - all) / d, true);
+    }
+    // A mean over three ship's lengths rounds the corners of the path.
+    const double w = std::min(400.0, c.length * 1.5);
+    double x = 0, y = 0;
+    for (int k = -2; k <= 2; ++k) { const Point p = along(q, std::clamp(way + k * w / 2, 0.0, all)); x += p.x / 5.0, y += p.y / 5.0; }
+    const Point a = along(q, std::clamp(way - w, 0.0, all)), b = along(q, std::clamp(way + w, 0.0, all));
+    const float heading = a == b ? 0 : std::atan2(float(b.y - a.y), float(b.x - a.x));
+    return {x, y, heading, float(speed), false};
+}
+std::vector<Point> Navy::ahead(int k) const {
+    const Squadron& q = squadrons[size_t(k)];
+    if (!q.sea() || q.path.empty()) return {};
+    std::vector<Point> out{along(q, q.gone)};
+    double l = 0;
+    for (size_t i = 0; i < q.path.size(); ++i) { if (i) l += apart(q.path[i - 1], q.path[i]); if (l > q.gone) out.push_back(q.path[i]); }
+    return out;
+}
+
+// ---- Sailing --------------------------------------------------------------------------------------------------
+void Navy::moor(int i, int port) {
+    Ship& s = ships[size_t(i)];
+    s.berth = -1, s.home = int16_t(port);
+    const Port& p = book->ports[size_t(port)];
+    const int length = book->classes[size_t(s.type)].length;
+    std::vector<uint8_t> taken(p.berths.size(), 0);
+    for (auto& o : ships) if (&o != &s && o.home == port && o.berth >= 0 && size_t(o.berth) < taken.size() && (!o.gone() || o.shallow)) taken[size_t(o.berth)] = 1;
+    int best = -1, waste = 1 << 30;
+    for (size_t k = 0; k < p.berths.size(); ++k) {
+        const Berth& b = p.berths[k];
+        if (taken[k] || b.length < length || (!b.keeps.empty() && b.keeps != s.name)) continue;
+        // Quays for destroyers and larger; boats go together wherever there is room.
+        const int w = b.keeps == s.name ? -1 : b.length - length + (b.side ? 0 : 100 + int(k) * 3) + (s.kind == Kind::Submarine || s.tons < 300 ? 60 : 0);
+        if (w < waste) waste = w, best = int(k);
+    }
+    s.berth = int16_t(best);
+}
+
+void Navy::bend(Squadron& q, Point to, uint8_t limit) const {
+    const size_t n = q.path.size();
+    if (n >= 2 && book->water.open(q.path.back())) {
+        const Point p = q.path[n - 1], o = q.path[n - 2];
+        const double r = q.kind == Kind::Battleship || q.kind == Kind::Carrier ? 900 : q.kind == Kind::Cruiser ? 700 : q.kind == Kind::FastBoat ? 250 : 450;
+        double way = std::atan2(double(p.y) - o.y, double(p.x) - o.x);
+        double off = turn(std::atan2(double(to.y) - p.y, double(to.x) - p.x) - way);
+        if (std::fabs(off) > 0.5 && apart(p, to) > 3 * r) {
+            const double side = off > 0 ? 1 : -1;
+            double x = p.x, y = p.y;
+            for (int k = 0; k < 20 && std::fabs(off) > 0.3; ++k) {
+                way += side * 0.3, x += std::cos(way) * r * 0.3, y += std::sin(way) * r * 0.3;
+                off = turn(std::atan2(to.y - y, to.x - x) - way);
+                q.path.push_back({int32_t(x), int32_t(y)}), q.limit.push_back(limit);
+            }
+        }
+    }
+    if (q.path.empty() || !(q.path.back() == to)) q.path.push_back(to), q.limit.push_back(limit);
+}
+
+uint64_t Navy::shut(const Shore& s, uint8_t nation) const {
+    uint64_t out = 0;
+    for (size_t i = 0; i < book->water.passages.size() && i < 64; ++i) {
+        const Passage& p = book->water.passages[i];
+        for (auto& o : p.owners) for (int n = 1; n < kNations; ++n) if (book->nations[size_t(n)] == o) {
+            const bool gate = s.enemies(uint8_t(n), nation) || (o == "Germany" && nation != n && !s.allied(uint8_t(n), nation) && s.war(uint8_t(n)));
+            const bool turks = o == "Turkey" && n != nation && s.war(nation) && !s.allied(uint8_t(n), nation);
+            if ((gate || turks) && !s.fallen[size_t(n)]) out |= 1ull << i;
+        }
+    }
+    return out;
+}
+std::vector<std::pair<Point, int>> Navy::shun(const Shore& s, uint8_t nation, int draught) const {
+    std::vector<std::pair<Point, int>> out;
+    if (draught > 10) for (auto& m : mines) if (m.left > 0 && (s.allied(nation, m.nation) || (m.known >> nation & 1))) { const double l = apart(m.a, m.b); for (double k = 0; k <= l; k += 4000) out.push_back({{int32_t(m.a.x + (double(m.b.x) - m.a.x) * k / std::max(1.0, l)), int32_t(m.a.y + (double(m.b.y) - m.a.y) * k / std::max(1.0, l))}, 3000}); }
+    for (auto& b : batteries) if (!b.given && b.left > 200 && s.enemies(nation, b.nation)) out.push_back({b.at, std::min(b.guns.range, 20000)});
+    return out;
+}
+
+bool Navy::head(const Shore& s, int k, Point to, int port) {
+    Squadron& q = squadrons[size_t(k)];
+    const Port* out = q.port >= 0 ? &book->ports[size_t(q.port)] : nullptr;
+    const Port* in = port >= 0 ? &book->ports[size_t(port)] : nullptr;
+    std::vector<Point> path;
+    std::vector<uint8_t> limit;
+    double gone = 0;
+    if (out) {
+        Point berth = out->lane.empty() ? out->at : out->lane.back();
+        for (int i : q.ships) if (const Ship& a = ships[size_t(i)]; a.fit() && a.berth >= 0 && size_t(a.berth) < out->berths.size()) { berth = out->berths[size_t(a.berth)].at; break; }
+        size_t near = 0;
+        for (size_t i = 0; i < out->lane.size(); ++i) if (apart(out->lane[i], berth) < apart(out->lane[near], berth)) near = i;
+        for (size_t i = near + 1; i-- > 0;) path.push_back(out->lane[i]), limit.push_back(kLaneKnots);
+        if (path.empty()) path.push_back(out->at), limit.push_back(0);
+    } else {                                                    // what lies behind it stays, as far as its line reaches
+        const double keep = length(q) + 80000;                 // and all it has made in this hour
+        double l = 0;
+        for (size_t i = 0; i < q.path.size(); ++i) {
+            if (i) l += apart(q.path[i - 1], q.path[i]);
+            if (l >= q.gone) break;
+            if (q.gone - l < keep || (i + 1 < q.path.size() && l + apart(q.path[i], q.path[i + 1]) > q.gone - keep)) path.push_back(q.path[i]), limit.push_back(q.limit[i]);
+        }
+        const Point here = along(q, q.gone);
+        if (path.empty() || !(path.back() == here)) path.push_back(here), limit.push_back(0);
+        for (size_t i = 0; i + 1 < path.size(); ++i) gone += apart(path[i], path[i + 1]);
+    }
+    Water::Ship a;
+    a.length = 0, a.draught = 0;
+    for (int i : q.ships) if (const Ship& o = ships[size_t(i)]; o.fit()) { const Class& c = book->classes[size_t(o.type)]; a.length = std::max(a.length, c.length), a.draught = std::max(a.draught, c.draught); }
+    a.shut = shut(s, q.nation);
+    const auto avoid = shun(s, q.nation, a.draught);
+    a.avoid = &avoid;
+    std::vector<int> used;
+    // Close in and out of one harbour there is no sea to cross.
+    const Point goal = in && !in->lane.empty() ? in->lane.front() : to;
+    std::vector<Point> way;
+    // Inside a harbour the lane is the only way out: a squadron that is in one at sea goes back to its mouth first.
+    way = book->water.way(path.back(), goal, a, &used);
+    if (way.empty()) return false;
+    Squadron n = q;
+    n.path = std::move(path), n.limit = std::move(limit), n.gone = int32_t(gone);
+    for (size_t i = 1; i < way.size(); ++i) {
+        uint8_t slow = 0;
+        for (int p : used) { const Passage& g = book->water.passages[size_t(p)]; if (g.knots && std::find(g.way.begin(), g.way.end(), way[i]) != g.way.end() && !(g.way.front() == way[i] && i && std::find(g.way.begin(), g.way.end(), way[i - 1]) == g.way.end())) slow = uint8_t(g.knots); }
+        if (slow) n.path.push_back(way[i]), n.limit.push_back(slow);
+        else bend(n, way[i], 0);
+    }
+    if (in) for (size_t i = 0; i < in->lane.size(); ++i) if (!(in->lane[i] == n.path.back())) n.path.push_back(in->lane[i]), n.limit.push_back(kLaneKnots);
+    q = std::move(n);
+    if (out) q.port = -1, q.sailed = hour;
+    return true;
+}
+
+// Where its guns, its mines or its eyes are wanted. Called when it has no way left, or has a new task.
+void Navy::sail(const Shore& s, int k) {
+    Squadron& q = squadrons[size_t(k)];
+    const Task& t = q.task;
+    if (q.station >= 0 || !fit(q)) return;
+    auto home = [&] {
+        const int p = q.home >= 0 && (friendly(s, q.nation, q.home)) ? q.home : haven(s, k, false);
+        if (p < 0) return false;
+        if (q.port == p) return true;
+        q.task.port = p;
+        return head(s, k, book->ports[size_t(p)].at, p);
+    };
+    switch (t.order) {
+    case Order::Stay:
+        if (q.port < 0 || q.port != q.home) home();
+        return;
+    case Order::Move: case Order::Escape:
+        if (t.port >= 0 && q.port != t.port) { if (!head(s, k, book->ports[size_t(t.port)].at, t.port)) q.task = {}, q.why = int16_t(Why::None); }
+        return;
+    case Order::Support: {
+        int range = 0;
+        for (int i : q.ships) if (ships[size_t(i)].fit()) { const Class& c = book->classes[size_t(ships[size_t(i)].type)]; range = std::max(range, std::max(c.guns.range, c.second.range)); }
+        const Point here = q.port >= 0 ? [&] { const Pose p = lead(k, 0); return Point{int32_t(p.x), int32_t(p.y)}; }() : along(q, q.gone);
+        if (apart(here, t.at) < range * 0.8) { if (q.port < 0) q.path = {here}, q.limit = {0}, q.gone = 0; return; }
+        // The nearest water from which the guns reach, out of the way of guns on the shore if there is such.
+        double best = 1e18;
+        Point to{};
+        for (int ring = 3; ring <= 7; ++ring) for (int a = 0; a < 24; ++a) {
+            const Point p{int32_t(t.at.x + std::cos(a * kPi / 12) * range * ring / 10), int32_t(t.at.y + std::sin(a * kPi / 12) * range * ring / 10)};
+            if (!book->water.open(p)) continue;
+            double v = apart(p, here) + std::fabs(ring - 6) * 1500;
+            for (auto& b : batteries) if (!b.given && b.left > 100 && s.enemies(q.nation, b.nation) && apart(b.at, p) < b.guns.range) v += 25000;
+            if (v < best) best = v, to = p;
+        }
+        if (best > 1e17 || !head(s, k, to, -1)) q.task = {}, q.why = 0;
+        return;
+    }
+    case Order::Strike: {
+        const Point p = t.port >= 0 ? book->ports[size_t(t.port)].at : t.at;
+        const int sea = book->water.nearest(p);
+        if (sea < 0) return;
+        Point to = book->water.middle(sea);                     // some ten kilometres off, on open water
+        double best = 1e18;
+        for (int a = 0; a < 24; ++a) { const Point o{int32_t(p.x + std::cos(a * kPi / 12) * 11000), int32_t(p.y + std::sin(a * kPi / 12) * 11000)}; if (book->water.open(o)) if (const double d = apart(o, along(q, q.gone)); d < best) best = d, to = o; }
+        head(s, k, to, -1);
+        return;
+    }
+    case Order::Escort:
+        if (t.squadron >= 0 && size_t(t.squadron) < squadrons.size()) {
+            const Squadron& o = squadrons[size_t(t.squadron)];
+            if (o.port >= 0) { if (q.port < 0 && q.port != o.port) { q.task.port = o.port; head(s, k, book->ports[size_t(o.port)].at, o.port); } return; }
+            if (o.path.empty() || o.station >= 0) return;
+            const Point to = o.path.back();
+            head(s, k, to, o.task.port >= 0 && (o.task.order == Order::Move || o.task.order == Order::Stay || o.task.order == Order::Escape) ? o.task.port : -1);
+        }
+        return;
+    case Order::Lay:
+        head(s, k, t.at, -1);
+        return;
+    default: {                                                  // up and down about the place
+        const double a = chance(k, 2) * 2 * kPi, r = t.reach * (0.45 + 0.5 * chance(k, 3));
+        const Point here = along(q, q.gone);
+        bool hot = false;
+        for (int n = 0; n < 8; ++n) {
+            const double b = a + n * kPi / 4;
+            const Point p{int32_t(t.at.x + std::cos(b) * r), int32_t(t.at.y + std::sin(b) * r)};
+            if (!book->water.open(p) || (q.sea() && apart(p, here) < t.reach * 0.4)) continue;
+            bool fire = false;                                  // not under guns on the shore
+            for (auto& o : batteries) fire |= !o.given && o.left > 100 && s.enemies(q.nation, o.nation) && apart(o.at, p) < std::min(o.guns.range * 0.8, 17000.0) + 1500;
+            hot |= fire;
+            if (fire) continue;
+            if (head(s, k, p, -1)) return;
+        }
+        if (hot && !q.held) { q.task = {}, q.why = int16_t(Why::TooStrong), q.rest = hour + 12; if (q.sea()) home(); return; }          // nothing to be done there but be shot at
+        if (const int near = book->water.nearest(t.at); near >= 0) head(s, k, book->water.middle(near), -1);
+        return;
+    }
+    }
+}
+
+void Navy::lay(const Shore& s, int k) {
+    Squadron& q = squadrons[size_t(k)];
+    q.run.clear(), q.knots = 0;
+    if (!q.sea() || q.path.empty()) return;
+    const bool in = q.task.port >= 0 && !book->ports[size_t(q.task.port)].station && apart(q.path.back(), book->ports[size_t(q.task.port)].lane.empty() ? q.path.back() : book->ports[size_t(q.task.port)].lane.back()) < 10;
+    const int full = knots(q, true), easy = knots(q, false);
+    int speed = q.task.order == Order::Escape || q.task.order == Order::Strike ? full * 4 / 5 : q.task.order == Order::Move || q.task.order == Order::Lay ? std::max(easy, full * 3 / 5) : q.task.order == Order::Support ? std::min(full, 12) : easy;
+    if (q.kind == Kind::Submarine && s.war(q.nation)) speed = std::min(speed, 7);      // under water by day: the mean of both
+    if (q.task.order == Order::Escort && q.task.squadron >= 0) speed = std::min(full, std::max(speed, int(squadrons[size_t(q.task.squadron)].knots)));
+    // Whoever leaves port does so within the first half hour.
+    int second = q.sailed == hour ? int(chance(k, 4) * 1500) : 0;
+    double way = q.gone;
+    q.run.push_back({0, q.gone});
+    if (second) q.run.push_back({second, q.gone});
+    for (int legs = 0; legs < 40 && second < 3600; ++legs) {
+        double l = 0;
+        size_t i = 1;
+        while (i < q.path.size() && l + apart(q.path[i - 1], q.path[i]) <= way + 0.5) l += apart(q.path[i - 1], q.path[i]), ++i;
+        const double all = l;
+        if (i >= q.path.size()) {                               // at the end of the way
+            if (in) {
+                for (int o : q.ships) if (ships[size_t(o)].fit() && (ships[size_t(o)].berth < 0 || ships[size_t(o)].home != q.task.port)) moor(o, q.task.port);
+                const double end = all + tail(q), v = kLaneKnots * kMile / 3600;
+                const int left = 3600 - second;
+                const int need = int((end - way) / v) + 1;
+                way = std::min(end, way + v * left), second += std::min(left, need);
+                q.run.push_back({second, int32_t(way)});
+                if (second < 3600) q.run.push_back({3600, int32_t(way)});
+                break;
+            }
+            const bool goes = q.task.order == Order::Patrol || q.task.order == Order::Hunt || q.task.order == Order::Block || q.task.order == Order::Sweep || q.task.order == Order::Raid || q.task.order == Order::Train;
+            if (!goes) { q.run.push_back({3600, int32_t(way)}); break; }
+            // The next leg is bent on from here.
+            const auto run = q.run;
+            const int32_t was = q.gone;
+            q.gone = int32_t(all);
+            const size_t before = q.path.size();
+            sail(s, k);
+            // head() has dropped what lay far behind: the hour's marks move with it.
+            const int32_t shift = q.gone - int32_t(all);
+            q.run = run;
+            for (auto& n : q.run) n.way += shift;
+            q.gone = was + shift, way = all + shift;
+            if (q.path.size() == before && shift == 0 && span(q) <= way + 1) { q.run.push_back({3600, int32_t(way)}); break; }
+            continue;
+        }
+        const double end = l + apart(q.path[i - 1], q.path[i]);
+        const int v = q.limit[i] ? std::min<int>(speed, q.limit[i]) : speed;
+        const double fast = std::max(1, v) * kMile / 3600;
+        const int need = std::max(1, int((end - way) / fast));
+        if (second + need >= 3600) way += fast * (3600 - second), second = 3600;
+        else way = end, second += need;
+        q.knots = int16_t(std::max<int>(q.knots, v));
+        q.run.push_back({second, int32_t(way)});
+    }
+    if (q.run.back().second < 3600) q.run.push_back({3600, q.run.back().way});
+}
+
+void Navy::pack(int k) {
+    Squadron& q = squadrons[size_t(k)];
+    const double keep = length(q) + 6000;
+    double l = 0;
+    size_t drop = 0;
+    for (size_t i = 0; i + 1 < q.path.size(); ++i) { l += apart(q.path[i], q.path[i + 1]); if (q.gone - l > keep) drop = i + 1; else break; }
+    if (!drop) return;
+    double cut = 0;
+    for (size_t i = 0; i < drop; ++i) cut += apart(q.path[i], q.path[i + 1]);
+    q.path.erase(q.path.begin(), q.path.begin() + long(drop)), q.limit.erase(q.limit.begin(), q.limit.begin() + long(drop));
+    q.gone -= int32_t(cut);
+}
+
+int Navy::haven(const Shore& s, int k, bool neutral) const {
+    const Squadron& q = squadrons[size_t(k)];
+    const Point here = q.port >= 0 ? book->ports[size_t(q.port)].at : along(q, q.gone);
+    int best = -1;
+    double far = 1e18;
+    for (size_t i = 0; i < book->ports.size(); ++i) {
+        const Port& p = book->ports[i];
+        if (p.station || int(i) == q.port) continue;
+        const uint8_t o = holder(s, p.at);
+        if (!o || s.enemies(q.nation, o)) continue;
+        const bool ours = o == q.nation, friends = s.lets(q.nation, o);
+        if (neutral ? friends || s.war(o) : !friends) continue;
+        // To a friend's port only when there is none of one's own near by.
+        if (const double d = apart(p.at, here) * (ours ? 1 : 1.6) * (neutral ? 0.6 + 0.8 * chance(k, 9, int(i)) : 1) + (p.size < 2 ? 60000 : 0); d < far) far = d, best = int(i);
+    }
+    return best;
+}
+
+// ---- The hour -------------------------------------------------------------------------------------------------
+void Navy::begin(const Shore& s) {
+    seed_ = s.seed, hour = s.hour;
+    known.assign(kNations, {});
+    for (size_t i = 0; i < ships.size(); ++i) {
+        Ship& a = ships[i];
+        if (a.state == State::Building || a.home < 0 || book->ports[size_t(a.home)].station) continue;
+        if (a.squadron < 0 || squadrons[size_t(a.squadron)].port >= 0) moor(int(i), a.home);
+    }
+    for (auto& q : squadrons) if (q.sea() && !q.path.empty()) if (q.task.port < 0) q.task.until = 0;
+    look(s);
+}
+
+void Navy::join(const Shore& s) {
+    if (hour % 24 != 5 && hour > 5) return;
+    for (size_t i = 0; i < ships.size(); ++i) {
+        Ship& a = ships[i];
+        if ((a.state != State::Building && a.state != State::Refit) || a.due < 0 || a.due > hour) continue;
+        const bool fresh = a.state == State::Building;
+        const uint8_t holds = book->ports[size_t(a.home)].station ? a.nation : holder(s, book->ports[size_t(a.home)].at);
+        if (!s.lets(a.nation, holds)) { if (s.enemies(a.nation, holds)) a.state = State::Taken, a.endHour = hour, a.fate = "taken in the yard"; else a.due = hour + 24 * 30; continue; }
+        a.state = State::Ready;
+        if (a.berth < 0 && !book->ports[size_t(a.home)].station) moor(int(i), a.home);
+        // To others of its kind in that port, else a squadron of its own.
+        int to = -1;
+        if (a.kind != Kind::Submarine && a.kind != Kind::Battleship && a.kind != Kind::Carrier) for (size_t k = 0; k < squadrons.size() && to < 0; ++k) if (const Squadron& q = squadrons[k]; q.nation == a.nation && q.kind == a.kind && q.port == a.home && fit(q) > 0 && fit(q) < 5) to = int(k);
+        if (to < 0) {
+            Squadron q;
+            q.name = a.name, q.nation = a.nation, q.kind = a.kind, q.home = a.home;
+            if (book->ports[size_t(a.home)].station) q.station = a.home; else q.port = a.home;
+            squadrons.push_back(std::move(q)), to = int(squadrons.size()) - 1;
+        }
+        squadrons[size_t(to)].ships.push_back(int32_t(i)), a.squadron = to;
+        const Point p = book->ports[size_t(a.home)].at;
+        tell(0, p, a.nation, 0, a.kind <= Kind::Cruiser ? 1 : 0, a.name + (fresh ? " joins the fleet" : " is out of the yard"), to, int(i), true);
+    }
+    // Ports that have changed hands: whoever lies there and cannot sail is lost with them.
+    for (size_t i = 0; i < ships.size(); ++i) {
+        Ship& a = ships[i];
+        if (a.gone() || a.home < 0 || a.state == State::Building || book->ports[size_t(a.home)].station || (a.squadron >= 0 && squadrons[size_t(a.squadron)].port < 0)) continue;
+        const Point p = book->ports[size_t(a.home)].at;
+        const uint8_t o = holder(s, p);
+        if (!o || !s.enemies(a.nation, o)) continue;
+        const bool sunk = chance(int(i), 5) < 0.7f;             // most crews had the time for it: Hel, Gdynia, later Cherbourg and Toulon
+        give(int(i), sunk ? State::Scuttled : State::Taken, sunk ? Cause::Scuttled : Cause::Taken, o, p, 0, sunk ? "scuttled at " + book->ports[size_t(a.home)].name : "taken at " + book->ports[size_t(a.home)].name);
+        tell(0, p, a.nation, o, a.kind <= Kind::Destroyer ? 2 : 1, a.name + (sunk ? " is scuttled at " : " is taken at ") + book->ports[size_t(a.home)].name, a.squadron, int(i));
+    }
+}
+
+
+void Navy::plan(const Shore& s) {
+    if (!*this) return;
+    hour = s.hour, seed_ = s.seed;
+    salvoes.clear(), blows.clear(), clashes.clear(), falls.clear(), coming.clear(), after_.clear(), works_.clear(), shot.clear();
+    join(s);
+    for (size_t i = 0; i < batteries.size(); ++i) if (Battery& b = batteries[i]; !b.given && !s.stands(b.unit, b.nation, b.at)) b.given = true;
+    staffs(s);
+    for (size_t k = 0; k < squadrons.size(); ++k) {
+        Squadron& q = squadrons[k];
+        if (q.ships.empty()) continue;
+        if (q.nextIn >= 0 && q.nextIn-- <= 0) {
+            q.nextIn = -1, q.task = q.next;
+            if (q.sea()) pack(int(k)), sail(s, int(k));
+        }
+        if (q.station >= 0) {                                   // beyond the map
+            if (q.back >= 0 && hour >= q.back) {
+                q.back = -1;
+                if (q.task.order == Order::Move && q.task.port >= 0 && q.task.port != q.station && !book->ports[size_t(q.task.port)].station) {
+                    q.path = {book->ports[size_t(q.station)].at}, q.limit = {0}, q.gone = 0, q.station = -1, q.sailed = hour;
+                    head(s, int(k), book->ports[size_t(q.task.port)].at, q.task.port);
+                }
+            } else if (q.back < 0 && q.task.order == Order::Move && q.task.port >= 0 && q.task.port != q.station) q.back = hour + book->ports[size_t(q.station)].miles / std::max(8, knots(q, false));
+        }
+        if (q.port >= 0 && q.task.order != Order::Stay && hour >= q.rest && hour >= q.task.from) sail(s, int(k));
+        else if (q.sea() && q.path.size() < 2) sail(s, int(k));
+        lay(s, int(k));
+    }
+    minefields(s);
+    meetings(s);
+    bombard(s);
+    raids(s);
+    std::stable_sort(salvoes.begin(), salvoes.end(), [](const Salvo& a, const Salvo& b) { return a.second < b.second; });
+    std::stable_sort(blows.begin(), blows.end(), [](const Blow& a, const Blow& b) { return a.second < b.second; });
+    std::stable_sort(coming.begin(), coming.end(), [](const News& a, const News& b) { return a.second < b.second; });
+    look(s);
+}
+
+void Navy::settle(const Shore& s) {
+    if (!*this) return;
+    for (auto& [i, a] : after_) { const int16_t berth = ships[size_t(i)].berth, home = ships[size_t(i)].home; ships[size_t(i)] = a, ships[size_t(i)].berth = berth, ships[size_t(i)].home = home; }
+    for (auto& [i, b] : works_) batteries[size_t(i)] = b;
+    after_.clear(), works_.clear();
+    for (size_t k = 0; k < squadrons.size(); ++k) {
+        Squadron& q = squadrons[k];
+        std::erase_if(q.ships, [&](int i) { return ships[size_t(i)].gone(); });
+        if (q.ships.empty()) { q.path.clear(), q.limit.clear(), q.run.clear(), q.held = false; continue; }
+        if (!q.sea() || q.run.empty()) continue;
+        const double made = q.run.back().way - q.run.front().way;
+        q.gone = q.run.back().way;
+        int place = 0;
+        for (int i : q.ships) if (Ship& a = ships[size_t(i)]; a.fit()) {
+            const Class& c = book->classes[size_t(a.type)];
+            const double fast = std::max(1.0, double(q.knots) / c.cruise);        // fuel for a mile rises with the square of the speed
+            a.miles = std::max(0, a.miles - int(made / kMile * (0.4 + 0.6 * fast * fast)) - (chance(i, 6) < 0.5f));
+            if (q.gone - place * gap(q.kind) > 0 && q.gone < span(q) && a.berth >= 0 && a.home != q.task.port) a.berth = -1;
+            if (q.gone - place * gap(q.kind) > 0 && hour - q.sailed < 2 && q.gone < span(q) - 1) a.berth = -1;
+            ++place;
+        }
+        const double all = span(q);
+        if (q.task.port >= 0 && q.gone + 1 >= all + (book->ports[size_t(q.task.port)].station ? 0 : tail(q)) && apart(q.path.back(), book->ports[size_t(q.task.port)].lane.empty() ? book->ports[size_t(q.task.port)].at : book->ports[size_t(q.task.port)].lane.back()) < 9000) arrive(s, int(k));
+        else if (q.task.order == Order::Lay && q.gone + 1 >= all) {
+            // Along the line; the harbour's side of it is known to its own navy.
+            int n = 0;
+            for (int i : q.ships) n += ships[size_t(i)].mines, ships[size_t(i)].mines = 0;
+            Point to = q.task.at;
+            for (auto& p : book->plans) if (p.nation == q.nation && p.task.order == Order::Lay && p.task.at == q.task.at) to = p.to;
+            if (n > 0) {
+                uint64_t told = 1ull << q.nation;               // neutrals are warned of it, and friends
+                for (int o = 1; o < kNations; ++o) if (!s.enemies(q.nation, uint8_t(o))) told |= 1ull << o;
+                mines.push_back({q.nation, q.task.at, to, int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, told, false});
+                coming.push_back({hour, 3000, q.task.at, q.nation, 0, 1, true, int32_t(k), -1, q.name + ": " + std::to_string(n) + " mines laid " + this->place(q.task.at)});
+            }
+            q.task = {}, q.why = int16_t(Why::Home), sail(s, int(k));
+        }
+        pack(int(k));
+    }
+    news.insert(news.end(), coming.begin(), coming.end());
+    coming.clear(), salvoes.clear(), blows.clear(), clashes.clear(), falls.clear(), shot.clear();
+}
+
+void Navy::arrive(const Shore& s, int k) {
+    Squadron& q = squadrons[size_t(k)];
+    const int p = q.task.port;
+    const Port& port = book->ports[size_t(p)];
+    const Order was = q.task.order;
+    q.path.clear(), q.limit.clear(), q.run.clear(), q.gone = 0, q.sailed = -1, q.knots = 0;
+    if (port.station) { q.station = p, q.back = hour + port.miles / std::max(8, knots(q, false)), q.home = p, q.task = {}; return; }
+    q.port = p;
+    const uint8_t holds = holder(s, port.at);
+    if (s.war(q.nation) && holds && !s.lets(q.nation, holds) && !s.enemies(q.nation, holds)) {       // more than a day in a neutral's port, and he keeps the ship
+        for (int i : q.ships) {
+            Ship& a = ships[size_t(i)];
+            if (a.gone()) continue;
+            a.state = State::Interned, a.endHour = hour, a.fate = "interned at " + port.name, a.squadron = -1;
+            losses.push_back({hour, a.nation, holds, a.kind, a.tons, i, uint8_t(Cause::Interned)});
+            tell(3500, port.at, a.nation, holds, a.kind <= Kind::Destroyer || a.kind == Kind::Submarine ? 2 : 1, a.name + " is interned at " + port.name, k, i);
+            const Pose b = at(i, 0);
+            a.end = {int32_t(b.x), int32_t(b.y)}, a.shallow = true;
+        }
+        q.ships.clear();
+        return;
+    }
+    if (was == Order::Move || was == Order::Escape) q.home = p;
+    if (was != Order::Escort) q.task = {};
+    // Fuel, shells and small repairs. A destroyer coals in some ten hours, a battleship in a day; large harbours are quicker. Invented.
+    int worst = 1000, empty = 0;
+    for (int i : q.ships) if (const Ship& a = ships[size_t(i)]; a.fit()) worst = std::min({worst, int(a.hull), int(a.engine), int(a.guns)}), empty = std::max(empty, 1000 - a.miles * 1000 / std::max(1, book->classes[size_t(a.type)].range));
+    q.rest = hour + 4 + empty / 60 + (worst < 900 ? (1000 - worst) / 3 : 0);
+    if (was == Order::Move || was == Order::Escape) tell(3500, port.at, q.nation, 0, s.war(q.nation) && q.kind <= Kind::Destroyer ? 1 : 0, q.name + " has come to " + port.name, k, -1, true);
+}
+
+// In port: fuel, shells, and hands on what is broken.
+static void mend(Ship& a, const Class& c, int size) {
+    a.miles = std::min(c.range, a.miles + c.range / 14), a.shells = int16_t(std::min(1000, a.shells + 60)), a.small = int16_t(std::min(1000, a.small + 80)), a.charges = int16_t(std::min(1000, a.charges + 100));
+    if (a.torpedoes < c.torpedoes) ++a.torpedoes;
+    a.flood = int16_t(std::max(0, a.flood - 60));
+    // A shipyard gives a wrecked destroyer back in some four months, a battleship in a year. Invented; Leberecht Maass was a week in hand for one hit.
+    const int step = size >= 3 ? 2 : size == 2 ? 1 : 0;
+    a.hull = int16_t(std::min(1000, a.hull + (a.tons > 8000 ? step - 1 : step))), a.engine = int16_t(std::min(1000, a.engine + step)), a.guns = int16_t(std::min(1000, a.guns + step));
+}
+
+// ---- Who knows what -------------------------------------------------------------------------------------------
+void Navy::look(const Shore& s) {
+    // Harbours at work, once an hour as well.
+    for (auto& q : squadrons) if (q.port >= 0) for (int i : q.ships) if (ships[size_t(i)].fit()) mend(ships[size_t(i)], book->classes[size_t(ships[size_t(i)].type)], friendly(s, q.nation, q.port) ? book->ports[size_t(q.port)].size : 1);
+    std::vector<Point> where(squadrons.size());
+    std::vector<uint8_t> here(squadrons.size(), 0);
+    for (size_t k = 0; k < squadrons.size(); ++k) if (const Squadron& q = squadrons[k]; !q.ships.empty() && q.station < 0 && fit(q)) { const Pose p = lead(int(k), 1800); where[k] = {int32_t(p.x), int32_t(p.y)}, here[k] = 1; }
+    for (int n = 1; n < kNations; ++n) {
+        if (!s.war(uint8_t(n)) && n != s.player) continue;
+        auto& files = known[size_t(n)];
+        std::vector<int> eyes;                                  // who looks for it
+        for (size_t o = 0; o < squadrons.size(); ++o) if (here[o] && s.allied(uint8_t(n), squadrons[o].nation) && s.war(uint8_t(n))) eyes.push_back(int(o));
+        std::vector<Point> ours;
+        for (auto& p : book->ports) if (!p.station && s.allied(uint8_t(n), holder(s, p.at))) ours.push_back(p.at);
+        const bool first = files.empty();
+        files.resize(squadrons.size());
+        for (size_t k = 0; k < squadrons.size(); ++k) {
+            const Squadron& q = squadrons[k];
+            Sight& f = files[k];
+            if (q.ships.empty()) { f.hour = -1; continue; }
+            if (s.allied(uint8_t(n), q.nation) || !here[k]) continue;
+            auto note = [&](uint8_t flags) {
+                const Pose p = lead(int(k), 1800);
+                f.hour = hour, f.at = where[k], f.heading = p.speed > 1 ? int16_t((int(std::lround(p.heading * 57.29578)) + 360) % 360) : int16_t(-1), f.ships = uint8_t(std::min(200, fit(q))), f.kind = uint8_t(q.kind), f.flags = uint8_t(flags | (q.port >= 0 ? Sight::Port : 0));
+            };
+            // In peace the attachés count masts; who has just come under the files of a war keeps what they said.
+            if (first || !s.war(uint8_t(n))) { if (q.port >= 0 && (first || hour % 24 == 12)) note(Sight::Peace | Sight::Named); if (!s.war(uint8_t(n))) continue; }
+            if (!s.enemies(uint8_t(n), q.nation)) continue;
+            const bool night = dark(where[k], 1800);
+            const int clear = sight(where[k], hour);
+            const bool low = q.kind == Kind::Submarine;
+            bool seen = false, close = false;
+            const double eye = low ? (night ? 2000 : 1500) : std::min<double>(clear, q.kind == Kind::FastBoat ? 9000 : 24000) * (night ? 0.22 : 1);
+            for (int o : eyes) if (std::abs(where[size_t(o)].x - where[k].x) < 25000) if (const double d = apart(where[size_t(o)], where[k]); d < eye) { seen = true, close = d < 9000; if (close) break; }
+            for (auto& b : batteries) if (!b.given && s.allied(uint8_t(n), b.nation) && apart(b.at, where[k]) < eye) seen = true;
+            if (!seen && !low) for (Point p : ours) if (apart(p, where[k]) < std::min(eye, 15000.0)) { seen = true; break; }
+            if (!seen && !night && clear > 6000) for (auto& p : s.planes) if (s.allied(uint8_t(n), p.nation)) if (const double d = apart(p.at, where[k]) / 1000; d < p.reach) {
+                // A group that looks for ships near its field finds one in port on most days; far out at sea in one of ten. Ours.
+                const double c = (low ? 0.01 : q.port >= 0 ? 0.10 : 0.05) * std::sqrt(p.planes / 20.0) * (1.2 - d / p.reach);
+                if (chance(int(k) * 64 + n, 8, p.group) < c) { seen = true; break; }
+            }
+            if (seen) note(uint8_t(close || (f.flags & Sight::Named) ? Sight::Named : 0));
+        }
+    }
+}
+bool Navy::sees(uint8_t nation, int k, const Shore& s, Sight& out) const {
+    const Squadron& q = squadrons[size_t(k)];
+    if (q.ships.empty()) return false;
+    if (s.allied(nation, q.nation)) {
+        if (q.station >= 0) return false;
+        const Pose p = lead(k, 0);
+        out = {hour, {int32_t(p.x), int32_t(p.y)}, int16_t(-1), uint8_t(fit(q)), uint8_t(q.kind), uint8_t(Sight::Named | (q.port >= 0 ? Sight::Port : 0))};
+        return true;
+    }
+    if (nation >= known.size() || size_t(k) >= known[nation].size()) return false;
+    out = known[nation][size_t(k)];
+    return out.hour >= 0 && (hour - out.hour < 72 || (out.flags & (Sight::Peace | Sight::Port)));
+}
+
+// ---- The player's hand ----------------------------------------------------------------------------------------
+Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
+    Reply r;
+    const Squadron& q = squadrons[size_t(k)];
+    if (!fit(q)) return r.no = "no ship of it can sail", r;
+    if (q.station >= 0) return r.no = "it is beyond our waters", r;
+    Point to = t.at;
+    if (t.order == Order::Move || t.order == Order::Strike || t.order == Order::Escape) { if (t.port < 0) return r.no = "no port there", r; to = book->ports[size_t(t.port)].lane.empty() ? book->ports[size_t(t.port)].at : book->ports[size_t(t.port)].lane.front(); }
+    if (t.order == Order::Stay) to = book->ports[size_t(std::max(0, q.home))].lane.empty() ? to : book->ports[size_t(q.home)].lane.front();
+    if (t.order == Order::Escort && t.squadron >= 0) to = along(squadrons[size_t(t.squadron)], squadrons[size_t(t.squadron)].gone);
+    if (t.order == Order::Lay && [&] { int n = 0; for (int i : q.ships) n += ships[size_t(i)].mines; return n == 0; }()) return r.no = "it has no mines", r;
+    if (t.order == Order::Move && !friendly(s, q.nation, t.port)) return r.no = "that port is not open to us", r;
+    Water::Ship a;
+    for (int i : q.ships) if (const Ship& o = ships[size_t(i)]; o.fit()) { const Class& c = book->classes[size_t(o.type)]; a.length = std::max(a.length, c.length), a.draught = std::max(a.draught, c.draught); }
+    a.shut = shut(s, q.nation);
+    const auto avoid = shun(s, q.nation, a.draught);
+    a.avoid = &avoid;
+    const Point from = q.port >= 0 ? (book->ports[size_t(q.port)].lane.empty() ? book->ports[size_t(q.port)].at : book->ports[size_t(q.port)].lane.front()) : along(q, q.gone);
+    r.way = book->water.way(from, to, a);
+    if (r.way.empty()) return r.no = "there is no way there by sea", r;
+    double l = 0;
+    for (size_t i = 0; i + 1 < r.way.size(); ++i) l += apart(r.way[i], r.way[i + 1]);
+    if (l / kMile > miles(q) * 0.45) return r.no = "it is too far for its fuel", r;
+    r.ok = true;
+    // By radio at once; in port with cold boilers steam takes a few hours: two for boats, six for the large ones. Ours.
+    r.arrives = q.port < 0 ? 1 : std::max(q.kind <= Kind::Cruiser ? 6 : q.kind == Kind::FastBoat ? 1 : 3, q.rest - hour);
+    r.hours = int(l / kMile / std::max(1, knots(q, false)));
+    return r;
+}
+Navy::Reply Navy::order(int k, const Task& t, const Shore& s) {
+    Reply r = consider(k, t, s);
+    if (!r.ok) return r;
+    Squadron& q = squadrons[size_t(k)];
+    q.held = true, q.next = t, q.nextIn = int16_t(r.arrives), q.why = int16_t(Why::Player), q.rest = std::min(q.rest, hour + r.arrives);
+    return r;
+}
+void Navy::release(int k) { squadrons[size_t(k)].held = false, squadrons[size_t(k)].nextIn = -1; }
+}  // namespace navy

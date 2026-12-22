@@ -6,6 +6,7 @@
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
 #include "nation/nation.hpp"
+#include "navy/navy.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <map>
@@ -256,11 +257,12 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Sea } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
     bool secret = false;                                        // only its own side knows
+    int8_t minute = 0;                                          // of the hour, where that is known
 };
 // Losses of a day, for graphs. Totals are in Nation.
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
@@ -353,6 +355,7 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
+    navy::Navy sea;                                             // every warship: sea.cpp joins it to the rest. Empty when there is no data/navy
     // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them.
     struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
     static constexpr int kClaim = 3;
@@ -510,6 +513,15 @@ private:
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
     void air();
+    // sea.cpp
+    template <class F> void ashore(F f);
+    void sail(bool first = false);
+    void broadside();
+    Aid fromSea(int cell, uint8_t nation) const;
+    struct Broadside { int cell; uint8_t nation; int32_t kilograms; int16_t calibre; };
+    std::vector<Broadside> fromSea_;                            // of the hour just gone
+    std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
+    std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
 
     // All of this is worked out again from the state above, so it is not saved.
     std::vector<int16_t> slot_;                                 // [cell]: index into piles_, or -1

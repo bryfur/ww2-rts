@@ -1,0 +1,31 @@
+# What a naval command means to do with a squadron: its first inclination, which it leaves when the war looks different (src/navy/staff.cpp weighs it against what else there is to do). Never what will happen.
+# when: war with `against`, or threat: `against` is about to attack or stands ready. hours: from that moment. order, at (lon lat), to (Lay: the other end of the line), reach km, port. weight: 50 is an idea like others, 100 is firmly meant.
+nation	squadron	when	against	from	until	order	at	to	reach	port	weight	source	note
+Germany	Schleswig-Holstein	war	Poland	0	900	Support	18.670 54.408		0		100	enwiki	fires on Westerplatte while it holds; after that wherever the army on the coast wants it, by the rule of Support
+Germany	Schlesien	war	Poland	360	900	Support	18.75 54.63		0		60	enwiki	from 21 September before Hel and Jastarnia: when it is still needed there
+Germany	Destroyer Flotilla 1	war	Poland	0	72	Block	18.95 54.88		25		80	navhist	the bay of Danzig, until the west calls
+Germany	Destroyer Flotilla 2	war	Poland	0	72	Block	19.05 54.75		20		80	navhist	
+Germany	Destroyer Flotilla 4	war	Poland	0	72	Block	19.20 54.68		15		80	navhist	
+Germany	Reconnaissance Forces	war	Poland	0	14	Patrol	17.6 55.35		40		60	navhist	
+Germany	Motor Torpedo Boat Flotilla 1	war	Poland	0	120	Patrol	18.95 54.60		12		70	navhist	
+Germany	Minesweeping Flotilla 1	war	Poland	0	800	Hunt	18.95 54.80		18		80	navhist	submarines off Hel, and mines in the bay
+Germany	Escort Flotilla	war	Poland	0	800	Hunt	18.60 54.92		18		70	navhist	
+Germany	Minesweeping School	war	Poland	120	900	Sweep	18.80 54.75		10		70	navhist	
+Germany	Motor Minesweeper Flotilla 3	war	Poland	0	900	Sweep	18.75 54.50		10		60	navhist	
+Germany	Experimental Barrage Command	war	Poland	24	900	Sweep	18.90 54.45		12		50	navhist	
+Germany	Preussen	war	United Kingdom	0	96	Lay	12.70 55.33	12.95 55.30	0		80	navhist	the southern entrance of the Sound, field Undine
+Germany	Cobra	war	United Kingdom	0	400	Lay	6.30 54.60	6.30 55.30	0		90	navhist	the "West Wall" in the North Sea, fields Martha
+Poland	Destroyer Division	threat	Germany	0	2000	Escape			0	Leith	95	enwiki	Operation Peking: out of the Baltic before it is shut, to fight beside the British
+Poland	Gryf	war	Germany	13	40	Lay	18.70 54.595	18.60 54.500	0		95	enwiki,plwiki	Operation Rurka: some 300 mines between Hel and the coast at Gdynia, in the first night
+Poland	Minesweeper Wing	war	Germany	13	40	Escort			0		90	enwiki,plwiki	goes with Gryf
+Poland	Gunboats at Gdynia	war	Germany	13	40	Escort			0		80	enwiki	goes with Gryf
+Poland	Destroyer Wicher	war	Germany	13	34	Patrol	19.10 54.60		10		90	plwiki	covers Rurka from the side of Pillau
+Poland	Orzeł	war	Germany	0	2000	Patrol	18.95 54.50		14		90	enwiki	Plan Worek, the sack: five submarines each in a sector before Hel against a landing
+Poland	Wilk	war	Germany	0	2000	Patrol	18.85 54.55		10		90	enwiki	
+Poland	Sęp	war	Germany	0	2000	Patrol	18.70 54.85		12		90	enwiki	
+Poland	Ryś	war	Germany	0	2000	Patrol	18.95 54.68		10		90	enwiki	
+Poland	Żbik	war	Germany	0	2000	Patrol	18.45 54.90		12		90	enwiki	
+Poland	Gryf	war	Germany	40	2000	Move			0	Hel	70	plwiki	Hel is the war harbour; Gdynia cannot be held against the land
+Poland	Minesweeper Wing	war	Germany	40	2000	Move			0	Hel	70	plwiki	they lay at Jastarnia, on the peninsula, from the first days
+Poland	Gunboats at Gdynia	war	Germany	40	2000	Move			0	Hel	70	plwiki	
+Poland	Destroyer Wicher	war	Germany	34	2000	Move			0	Hel	70	plwiki	

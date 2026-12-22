@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '9'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'A'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -71,6 +71,15 @@ template <class A> void Campaign::visit(A& a) {
             all(f.men, f.dead, f.hurt, f.trains);
         }
     }
+    bool ships = bool(sea);
+    a.number(ships);
+    if (ships != bool(sea)) a.ok = false;                       // begun with navies, or without
+    if (sea && a.ok) {
+        std::vector<uint8_t> bytes;
+        if (!A::reading) bytes = sea.save();
+        a.list(bytes, [&](uint8_t& b) { a.number(b); });
+        if (A::reading && !sea.load(bytes)) a.ok = false;
+    }
     a.list(hqs, [&](Hq& h) {
         a.text(h.id), a.text(h.name), a.text(h.commander), all(h.nation, h.level, h.parent, h.stance, h.leg, h.cell, h.plan, h.objective, h.until, h.hold, h.score);
         auto leg = [&](Leg& l) { a.text(l.name), all(l.cell, l.end); };
@@ -94,7 +103,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
     a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
-    a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
+    a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret, e.minute), a.text(e.text); });
     a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);

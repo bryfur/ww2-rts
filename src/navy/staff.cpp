@@ -109,6 +109,7 @@ void Navy::think(const Shore& s, int k) {
         const double back = apart(here, book->ports[size_t(q.home)].at) / 1852 * 1.5;
         if (hull < 700 || engine < 650) return set(k, {}, Why::Harm, 0);
         if (miles(q) < back + c.range * 12 / 100) return set(k, {}, Why::Fuel, 0);
+        if (q.kind == Kind::Submarine && ships[size_t(q.ships[0])].torpedoes <= 0 && c.torpedoes > 0 && q.task.order != Order::Lay) return set(k, {}, Why::Fuel, 0);
         if (shells < 200 && q.kind != Kind::Submarine) return set(k, {}, Why::Fuel, 0);
         // No two submarines come home on the same day: two to four weeks, by the captain and his luck [ours].
         const int stay = q.kind == Kind::Submarine ? 24 * (14 + int(14 * lot(q.ships[0], 132, q.sailed / 24))) : patience(q.kind);
@@ -202,7 +203,15 @@ void Navy::think(const Shore& s, int k) {
             for (size_t o = 0; o < files.size(); ++o) if (const Sight& f = files[o]; f.hour >= 0 && f.kind == uint8_t(Kind::Submarine) && s.enemies(me, squadrons[o].nation) && hour - f.hour < 24 && !(f.flags & Sight::Port)) if (const double d = apart(here, f.at) / 1852; d < 150) idea(Order::Hunt, f.at, 15000, Why::Enemy, 52 - d * (major(q.kind) ? 0.12 : 0.35) - (hour - f.hour) * 0.6 - danger(f.at));
             if (q.kind == Kind::Minesweeper) for (auto& m : mines) if (m.left > 0 && (m.known >> me & 1) && s.enemies(me, m.nation)) if (const double d = apart(here, m.a) / 1852; d < 200) idea(Order::Sweep, {(m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2}, 8000, Why::Mines, 58 - d * 0.08);
         }
-        if (q.kind == Kind::Submarine && q.sea() && q.task.order != Order::Stay) ideas.push_back({q.task, Why(q.why), 50});       // stays out while it can
+        if (q.kind == Kind::Submarine && q.sea() && q.task.order != Order::Stay) {       // stays out while it can
+            // Where nothing comes by a captain does not stay for ever: he goes and looks for the way they take.
+            if (q.task.order == Order::Raid && hour % 24 / 3 == k % 8 && lot(k, 144, hour / 24) < 0.3f) if (const Point p = hunting(s, me, q.task.at); (p.x || p.y) && apart(p, q.task.at) > 20000) {
+                Task t = q.task;
+                t.at = p, t.reach = 25000;
+                ideas.push_back({t, Why::Trade, 70});
+            }
+            ideas.push_back({q.task, Why(q.why), 50});
+        }
         else if (q.sea() && q.task.order == Order::Lay && mined) ideas.push_back({q.task, Why(q.why), 66 + open * 0.8});            // mines on deck are laid, or brought home when somebody is in the way
         // Submarines go where the enemy's harbours are.
         if (q.kind == Kind::Submarine && !(q.sea() && q.task.order != Order::Stay)) {

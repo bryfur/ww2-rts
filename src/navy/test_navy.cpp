@@ -111,6 +111,7 @@ int main() {
     std::vector<Merchant> all;
     c.sea.merchants({0, 0}, 5e6, 0, all);
     check(all.size() > 200 && all.size() < 6000, "merchant ships under way", double(all.size()));
+    check(c.sea.flow("ore_narvik") > 800 && c.sea.flow("ger_usa") < 400 && c.sea.flow("nowhere") == -1, "ore comes from Narvik, and little from America: thousandths", c.sea.flow("ger_usa"));
     std::set<int> kinds;
     for (auto& m : all) kinds.insert(m.look);
     check(kinds.size() >= 4 && !kinds.count(-1), "kinds of merchant ships to be seen", double(kinds.size()));

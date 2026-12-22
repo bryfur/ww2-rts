@@ -123,7 +123,7 @@ struct Battery {                                                // guns on the s
     std::vector<Point> pits;                                    // where each gun stands, if that is known; from the start, not out of a save
     float facing = -1;                                          // compass degrees; -1: not known
 };
-struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
+struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; int16_t sunk = 0; };       // a line of so many; known: by nation
 
 // ---- An hour of it --------------------------------------------------------------------------------------------
 struct Salvo {                                                  // one round of all guns of a size that bear, or one stick of bombs, or a spread of torpedoes
@@ -306,6 +306,9 @@ public:
     std::vector<Point> ahead(int squadron) const;               // the way it still has to go
     // Merchant ships within so many metres of a place, at a second of the hour laid out.
     void merchants(Point at, double reach, double second, std::vector<Merchant>& out) const;
+    // What comes through on a route of data/oob/sea_routes.tsv, thousandths of peace: ships that sail, less those sunk. Not less for ice, which whoever asks
+    // knows by the month. -1: there is no such route.
+    int flow(const std::string& route) const;
     // The player's orders. It arrives after some hours: by radio at sea at once, in port when steam is up.
     struct Reply { bool ok = false; std::string no; int arrives = 0, hours = 0; std::vector<Point> way; };
     Reply consider(int squadron, const Task& t, const Shore& s) const;
@@ -371,7 +374,9 @@ private:
     void bombard(const Shore& s);
     void minefields(const Shore& s);
     void raids(const Shore& s);
+    void submarines(const Shore& s);                            // against merchant ships
     void prowl(const Shore& s);                                 // aircraft against merchant ships, and with mines by night
+    Point hunting(const Shore& s, uint8_t nation, Point from) const;        // the nearest place on a way of the enemy's trade, within 250 km; {0, 0}: none
     Point fairway(int port, int who) const;     // a place on the ways that lead to a harbour, where mines pay; {0, 0} if there is none
     // trade.cpp
     void trade(const Shore& s);                                 // what sails today, and who is sunk in this hour

@@ -152,6 +152,7 @@ private:
             render::Models::Instance o{};
             const float c = std::cos(gun.yaw), s = std::sin(gun.yaw), k = gun.scale;
             o.at = {gun.at.x + (at[0] * c - at[1] * s) * k, gun.at.y + (at[0] * s + at[1] * c) * k, gun.at.z + at[2] * k};
+            if (seat) o.at.z -= (does.rfind("SitWait", 0) == 0 ? 0.38f : 0.0f) * k;       // the place is the seat; this movement counts from the ground (as in units/figures.cpp)
             o.yaw = gun.yaw + std::atan2(ahead[1], ahead[0]), o.scale = k * p.sizes[size_t(i.crew)], o.tint = o.paint = 0x00808080, o.model = uint32_t(i.crew);
             int clip = p.clip(bones, does.empty() ? "Kneel" : does.c_str());
             if (clip < 0) fprintf(stderr, "--view: %s: no movement %s\n", name.c_str(), does.c_str()), clip = int(p.skeletons[bones].clip);

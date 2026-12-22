@@ -53,6 +53,18 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
         const Branch b = types[g.type].branch;
         out.push_back({float(g.x), float(g.y), worthOf(g.type, 1, 1000), g.type, g.dug, b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette});
     }
+    // What has been reported is never all of it. Behind every four companies stands a battery, out of sight, and where he
+    // attacks another company is coming up behind every three. Shares from our own division; the places are guesses.
+    float ex = 0, ey = 0, guns = 0, others = 0;
+    for (const Spot& s : out) if (types[s.type].branch == Branch::Artillery) ++guns; else ex += s.x, ey += s.y, ++others;
+    if (others >= 3) {
+        ex /= others, ey /= others;
+        const float dx = ex - float(h.goalX), dy = ey - float(h.goalY), l = std::hypot(dx, dy) + 1, deep = h.mission == Mission::Hold ? 4000.0f : 1500.0f;
+        const float side = h.mission == Mission::Hold ? 1.0f : -1.0f;       // away from the goal if he is the one coming
+        const int battery = typeByName(h.side == Side::Germany ? "horse artillery battery" : "105 mm battery");
+        for (int k = 0; k < int(others / 4 - guns + 0.5f); ++k) out.push_back({ex + side * dx / l * deep - dy / l * float(k * 400), ey + side * dy / l * deep + dx / l * float(k * 400), worthOf(battery, 1, 900), battery, 300, false});
+        if (h.mission == Mission::Hold) for (int k = 0; k < int(others / 3); ++k) out.push_back({ex + dx / l * 1200 - dy / l * float(k * 350 - 500), ey + dy / l * 1200 + dx / l * float(k * 350 - 500), worthOf(plain, 1, 1000), plain, 0, false});
+    }
     // In an order that does not depend on the list of companies.
     std::sort(out.begin(), out.end(), [](const Spot& a, const Spot& b) { return a.x != b.x ? a.x < b.x : a.y != b.y ? a.y < b.y : a.type < b.type; });
     return out;
@@ -257,8 +269,18 @@ void Battle::attackOptions(int index) {
     ux /= len, uy /= len;
 
     // Where the way to the goal meets the enemy, straight on and to both sides.
-    struct Axis { float x, y, fromX, fromY; const char* name; };
+    struct Axis { float x, y, fromX, fromY; const char* name; bool round; };
     std::vector<Axis> axes;
+    auto form = [&](Axis& x, float dx, float dy) {
+        // Form up as near as one can without being seen from what we know of.
+        const float l = std::hypot(dx, dy) + 1;
+        for (float back = 1300; ; back += 400) {
+            x.fromX = x.x - dx / l * back, x.fromY = x.y - dy / l * back;
+            bool seen = false;
+            for (const Spot& e : enemy) seen = seen || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.sight(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
+            if (!seen || back > 3000) break;
+        }
+    };
     const float sides[] = {0, -1300, 1300, -2600, 2600};
     const char* names[] = {"straight on", "on the right", "on the left", "wide right", "wide left"};
     for (int k = 0; k < 5; ++k) {
@@ -271,16 +293,16 @@ void Battle::attackOptions(int index) {
         along = std::min(best + 150, len);
         const float bend = s * std::clamp((len - along) / 1500, 0.0f, 1.0f);
         if (k && std::fabs(bend) < 600) continue;               // so near the goal that it is the same place
-        Axis x{cx + ux * along - uy * bend, cy + uy * along + ux * bend, 0, 0, names[k]};
-        // Form up as near as one can without being seen from what we know of.
-        float dx = x.x - cx + uy * bend * 0.5f, dy = x.y - cy - ux * bend * 0.5f, l = std::hypot(dx, dy) + 1;
-        dx /= l, dy /= l;
-        for (float back = 1300; ; back += 400) {
-            x.fromX = x.x - dx * back, x.fromY = x.y - dy * back;
-            bool seen = false;
-            for (const Spot& e : enemy) seen = seen || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.sight(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
-            if (!seen || back > 3000) break;
-        }
+        Axis x{cx + ux * along - uy * bend, cy + uy * along + ux * bend, 0, 0, names[k], false};
+        form(x, x.x - cx + uy * bend * 0.5f, x.y - cy - ux * bend * 0.5f);
+        axes.push_back(x);
+    }
+    // And round about: over another bridge or crossing first, and from there to the goal.
+    for (auto [wx, wy] : ground.ways()) {
+        const float r = std::hypot(float(wx) - float(h.goalX), float(wy) - float(h.goalY)), ex = float(wx) - cx, ey = float(wy) - cy;
+        if (r < 1200 || r > 6000 || ex * ux + ey * uy < 500) continue;
+        Axis x{float(wx) + ux * 400, float(wy) + uy * 400, 0, 0, -ex * uy + ey * ux > 0 ? "round by the crossing on the left" : "round by the crossing on the right", true};
+        form(x, ux, uy);
         axes.push_back(x);
     }
     auto attack = [&](const Axis& a, int start, int width) { return Task{start, Mission::Attack, int32_t(a.x), int32_t(a.y), int32_t(a.fromX), int32_t(a.fromY), width, std::min(h.end, start + 150), false, index}; };
@@ -293,7 +315,8 @@ void Battle::attackOptions(int index) {
     for (size_t a = 0; a < axes.size(); ++a) for (int m = 0; m < kManners; ++m) for (int second = -1; second < int(axes.size()); ++second) for (int on = 0; on < 2; ++on) {
         // On: when the first place is taken, straight on to the goal without waiting for new orders.
         const bool there = std::hypot(axes[a].x - float(h.goalX), axes[a].y - float(h.goalY)) < 700;
-        if (on && (second >= 0 || there || m == MenAlone)) continue;
+        const bool round = axes[a].round || (second >= 0 && axes[size_t(second)].round);
+        if (on != int(round) && (round || second >= 0 || there || m == MenAlone)) continue;
         // Time to think, to tell, to pass on, and to come up.
         float way = 0;
         for (const Place& p : stand) way = std::max(way, std::hypot(p.x - axes[a].fromX, p.y - axes[a].fromY) / p.pace);
@@ -325,7 +348,8 @@ void Battle::attackOptions(int index) {
         if (on) for (size_t k = 0, n = o.tasks.size(); k < n; ++k) {
             Task t = o.tasks[k].second;
             const bool spare = t.mission != Mission::Attack, foot = std::find(men.begin(), men.end(), o.tasks[k].first) != men.end();
-            t.mission = Mission::Attack, t.fromX = int32_t(axes[a].x - ux * 300), t.fromY = int32_t(axes[a].y - uy * 300), t.x = h.goalX, t.y = h.goalY;
+            if (t.mission == Mission::Attack) t.fromX = t.x - int32_t(ux * 200), t.fromY = t.y - int32_t(uy * 200);     // from where the first blow ended
+            t.mission = Mission::Attack, t.x = h.goalX, t.y = h.goalY;
             t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200;
             if (t.start < h.end - 20) o.tasks.push_back({o.tasks[k].first, t});
         }
@@ -386,19 +410,21 @@ void Battle::holdOptions(int index) {
     auto price = [&](size_t spent) { return (last ? 40.0f : 110.0f) * float(spent) * (spent == back.size() ? 2.0f : 1.0f); };
     const Task block{T, Mission::Hold, int32_t(px + gx / gl * 250), int32_t(py + gy / gl * 250), 0, 0, 1300, 0, false, index};
     const Task blow{T + 15, Mission::Attack, int32_t(bx), int32_t(by), int32_t(px + gx / gl * 700), int32_t(py + gy / gl * 700), 900, T + 100, false, index};
+    // A counter-attack is not there to stay in the open where it ends: an hour later it is back behind the line.
+    const Task home{T + 80, Mission::Withdraw, block.x, block.y, 0, 0, 1300, 0, false, index};
     // Nearest first.
     auto away = [&](int n) { const Company& c = companies[size_t(battalions[size_t(n)].companies[0])]; return std::hypot(float(c.x) / 10 - bx, float(c.y) / 10 - by); };
     std::stable_sort(back.begin(), back.end(), [&](int a, int b) { return away(a) < away(b); });
     for (size_t k = 0; k < back.size() && k < 2; ++k) {
         const std::string& name = battalions[size_t(back[k])].name;
         h.options.push_back({name + " closes the threatened place", {{back[k], block}}, {}, 0, 0, 0, 0, price(1)});
-        if (gap < 600) h.options.push_back({name + " counter-attacks", {{back[k], blow}}, {}, 0, 0, 0, 0, price(1)});
+        if (gap < 600) h.options.push_back({name + " counter-attacks", {{back[k], blow}, {back[k], home}}, {}, 0, 0, 0, 0, price(1)});
     }
     if (back.size() > 1 && gap < 600) {
-        h.options.push_back({battalions[size_t(back[0])].name + " and " + battalions[size_t(back[1])].name + " counter-attack together", {{back[0], blow}, {back[1], blow}}, {}, 0, 0, 0, 0, price(2)});
+        h.options.push_back({battalions[size_t(back[0])].name + " and " + battalions[size_t(back[1])].name + " counter-attack together", {{back[0], blow}, {back[0], home}, {back[1], blow}, {back[1], home}}, {}, 0, 0, 0, 0, price(2)});
         Option all;
         all.name = "every reserve counter-attacks", all.price = price(back.size());
-        for (int n : back) all.tasks.push_back({n, blow});
+        for (int n : back) all.tasks.push_back({n, blow}), all.tasks.push_back({n, home});
         if (back.size() > 2) h.options.push_back(all);
     }
     if (size_t(h.line) + 1 < h.lines.size() && !front.empty()) {

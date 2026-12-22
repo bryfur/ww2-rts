@@ -205,10 +205,10 @@ int main(int argc, char** argv) {
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         std::vector<int> pl, ge, tk, wr, gu, pw;
-        int held = 0, crossed = 0, north = 0;
-        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
+        int held = 0, crossed = 0, north = 0, bridge = 0;
+        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, bridge += q.across >= 3, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
         if (brief) {
-            printf("%-31s held %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, crossed * 100 / runs, north * 100 / runs,
+            printf("%-31s held %3d %%  bridgehead %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, bridge * 100 / runs, crossed * 100 / runs, north * 100 / runs,
                    median(pl), median(pw), median(gu), median(ge), median(tk), secs);
             continue;
         }

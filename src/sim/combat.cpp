@@ -228,11 +228,13 @@ void Battle::shoot() {
         });
         float bestOverall = 0;
         bool busy = false;
-        const float left = ty.branch == Branch::Artillery ? float(a.ammo[0]) / float(sim::capacity(ty, 0)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
+        const int shells = ty.branch == Branch::Artillery ? 0 : ty.branch == Branch::Train ? 1 : -1;       // their store
+        const float left = shells >= 0 ? float(a.ammo[shells]) / float(sim::capacity(ty, shells)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
         const bool serving = ty.branch == Branch::Artillery && serves(a);
         uint8_t spent = 0;                                      // stores fired from this minute
         for (int g = 0; g < n; ++g) {
             const Weapon& wp = weapons[arms[g].weapon];
+            const bool big = wp.indirect && shells >= 0;
             const Aim* best = nullptr;
             float bestValue = 0;
             for (Aim& m : aims) {
@@ -251,12 +253,12 @@ void Battle::shoot() {
                 }
                 // Guns fire for an attack as fast as they can. Otherwise they answer calls against whoever moves or shoots, a few
                 // salvoes and a look at what they did: one minute in three.
-                if (ty.branch == Branch::Artillery && m.d > 1500 && !(serving && wanted(a.side, t.x, t.y)) && ((!(t.flags & fFired) && !companies[size_t(m.j)].moving) || (uint32_t(tick) + a.id) % 3)) continue;
+                if (big && m.d > 1500 && !(serving && wanted(a.side, t.x, t.y)) && ((!(t.flags & fFired) && !companies[size_t(m.j)].moving) || (uint32_t(tick) + a.id) % 3)) continue;
                 const float dug = float(companies[size_t(m.j)].dug) / 1000;
                 const float onArmour = arms[g].n * wp.shots * wp.hit500 * reach(m.d) * s * (m.indirect ? 0.15f : 1.0f), onMen = arms[g].n * wp.soft * s;
                 // Batteries save their shells for shots worth taking, the more so the fewer they have.
-                if (ty.branch == Branch::Artillery && (m.hard ? onArmour : onMen * (1.0f - 0.7f * dug)) < (m.hard ? 0.30f : m.indirect ? 0.35f : 0.15f) * thrift) continue;
-                float value = m.hard ? onArmour * (ty.branch == Branch::Artillery ? 9 : 5) : onMen * std::clamp(1.25f - 1.1f * m.d / float(wp.range), 0.12f, 1.2f);
+                if (big && (m.hard ? onArmour : onMen * (1.0f - 0.7f * dug)) < (m.hard ? 0.30f : m.indirect ? 0.35f : 0.15f) * thrift) continue;
+                float value = m.hard ? onArmour * (big ? 9 : 5) : onMen * std::clamp(1.25f - 1.1f * m.d / float(wp.range), 0.12f, 1.2f);
                 value *= 1 + 500 / (m.d + 200);
                 if (value > bestValue || (value == bestValue && best && companies[size_t(m.j)].id < companies[size_t(best->j)].id)) bestValue = value, best = &m;
             }
@@ -392,8 +394,18 @@ void Battle::shoot() {
 // Can the carts and lorries come up to it? Not under fire, on the move, or in front of the enemy.
 bool Battle::supplied(int i) const {
     const Company& c = companies[size_t(i)];
-    if (c.moving || (c.fired && types[c.type].branch != Branch::Artillery) || c.suppression > 100 || full(c)) return false;      // a battery is fed while it fires
+    if (c.cut || c.moving || (c.fired && types[c.type].branch != Branch::Artillery) || c.suppression > 100 || full(c)) return false;      // a battery is fed while it fires
     return !nearby(c.x, c.y, 9000, 9000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; });
+}
+
+// Does an enemy who can still shoot stand across the way from a company to where its battalion gathers?
+bool Battle::cutOff(const Company& c) const {
+    if (c.battalion < 0) return false;
+    const Battalion& b = battalions[size_t(c.battalion)];
+    const float dx = float(b.rallyX) * 10 - float(c.x), dy = float(b.rallyY) * 10 - float(c.y), l = std::sqrt(dx * dx + dy * dy);
+    for (float d = 10000; d < std::min(l, 60000.0f); d += 8000)
+        if (nearby(c.x + int32_t(dx / l * d), c.y + int32_t(dy / l * d), 5000, 5000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && q.suppression < 500; })) return true;
+    return false;
 }
 
 // ---- Suffering -----------------------------------------------------------------------------------------------
@@ -442,6 +454,9 @@ void Battle::suffer(int i, const Harm& h) {
     if (without & Fear) drop = 0;
     float strength = had || armoured(c) ? float(c.vehiclesRunning()) / float(all) : float(c.men) / float(std::max<int>(c.start, 1));
     int cap = int(300 + 700 * strength), gain = !lost && !machines && c.suppression < 120 ? (c.moving ? 3 : 7 - 4 * c.fatigue / 1000) : 0;
+    // Cut off, nobody recovers, and every hour of it costs more heart: they look over their shoulders.
+    if ((uint32_t(tick) + c.id) % 5 == 0) c.cut = types[c.type].branch != Branch::Train && nearby(c.x, c.y, 40000, 40000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && !(q.flags & fGone); }) && cutOff(c);
+    if (c.cut) gain = 0, drop += 2.5f;
     c.cohesion = int16_t(std::clamp(int(float(c.cohesion) - drop) + (c.cohesion < cap ? gain : 0), 0, 1000));
     if (without & Digging) c.dug = 0;
     if (without & Recovery && !had) c.cohesion = std::min<int16_t>(c.cohesion, int16_t(was0));
@@ -613,7 +628,7 @@ uint64_t Battle::hash() const {
     for (const Company& c : companies) {
         uint64_t h = c.id + 1;
         auto in = [&](int64_t v) { h = mix(h ^ uint64_t(v)) + 0x9e3779b97f4a7c15ull; };
-        in(c.x), in(c.y), in(c.men), in(c.suppression), in(c.cohesion), in(c.seen), in(int(c.state)), in(int(c.order)), in(c.dug), in(c.fatigue), in(c.reserve), in(c.captured), in(int64_t(c.path.size()));
+        in(c.x), in(c.y), in(c.men), in(c.suppression), in(c.cohesion), in(c.seen), in(int(c.state)), in(int(c.order)), in(c.dug), in(c.fatigue), in(c.reserve), in(c.captured), in(c.cut), in(int64_t(c.path.size()));
         for (int k = 0; k < kKinds; ++k) in(c.running[k]), in(c.broken[k]), in(c.wrecked[k]);
         for (int g = 0; g < kGroups; ++g) in(c.arms[g]), in(c.ammo[g]);
         sum += h;

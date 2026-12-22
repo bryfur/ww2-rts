@@ -15,6 +15,7 @@ struct Result {
     bool held;                              // no German company still fighting east of the railway at the end
     bool crossed;                           // one got across at some time, at the viaduct or near it
     int polishLost, germanLost, tanksOut, tanksWrecked, polishGuns, prisoners;
+    int across;                             // German companies fit to fight east of the railway at the end; three make a bridgehead
     bool north;                             // one got across further up the line, by Izbiska
 };
 constexpr int kStart = 5 * 60, kEnd = 18 * 60 + 45;

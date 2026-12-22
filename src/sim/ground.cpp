@@ -97,6 +97,18 @@ void Ground::prepare() {
     for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x)
         if (std::as_const(edge)[at(x, y)] == Crossing)
             for (int j = std::max(0, y / S - 1); j <= std::min(H - 1, y / S + 1); ++j) for (int i = std::max(0, x / S - 1); i <= std::min(W - 1, x / S + 1); ++i) g[j * W + i] = 1;
+    // Crossings: cells of one lie within a few of each other.
+    ways_.clear();
+    std::vector<int> count;
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+        if (std::as_const(edge)[at(x, y)] != Crossing) continue;
+        const int32_t px = x * cell + cell / 2, py = y * cell + cell / 2;
+        size_t k = 0;
+        while (k < ways_.size() && std::abs(ways_[k].first / count[k] - px) + std::abs(ways_[k].second / count[k] - py) > 10 * cell) ++k;
+        if (k == ways_.size()) ways_.push_back({0, 0}), count.push_back(0);
+        ways_[k].first += px, ways_[k].second += py, ++count[k];
+    }
+    for (size_t k = 0; k < ways_.size(); ++k) ways_[k].first /= count[k], ways_[k].second /= count[k];
     regions(walk_, walkRegion_, false), regions(drive_, driveRegion_, true);
 }
 

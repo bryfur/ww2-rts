@@ -3,7 +3,7 @@
 // Known from published accounts: the units, the railway and its viaduct, the times and directions of the attacks, the
 // sectors of the Polish squadrons and batteries, when the reserves and the train came up. Estimated: each company's exact
 // place, the make-up of companies, and which German battalion made which attack. Left out: the detachment at Dankow
-// (cyclists and a platoon of tankettes), machine-gun battalion 7, and the second train, Pilsudczyk. A proper history
+// (cyclists and a platoon of tankettes) and machine-gun battalion 7. A proper history
 // (Wilczkowski, "Anatomia boju"; Bielski and Wroblewski on the brigade) should replace the encyclopaedias used here.
 #include "field.hpp"
 #include <algorithm>
@@ -162,6 +162,12 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
         int c = b.add("armoured train", "Smialy", tr, railAt(b, y), y, 750, 0);
         b.companies[size_t(c)].wait = int16_t(at(9, 15) - kStart);
         f.plan(tr, {f.task(at(5), Mission::Support, 50.99, 18.938, 0)});
+        // No. 52 came over from the neighbouring sector in the afternoon and covered it (same page); the hour is ours.
+        tr = f.unit("Armoured train 52", P, 51.050, 18.941, 5);
+        f.place(51.050, 18.941, x, y);
+        c = b.add("armoured train", "Pilsudczyk", tr, railAt(b, y), y, 700, 0);
+        b.companies[size_t(c)].wait = int16_t(at(15) - kStart);
+        f.plan(tr, {f.task(at(5), Mission::Support, 50.99, 18.938, 0)});
     }
 
     // ---- Headquarters ----
@@ -197,7 +203,7 @@ void finish(const Battle& b, Result& r) {
         if (c.side == Side::Germany) {
             r.germanLost += lost;
             if (types[c.type].branch == Branch::Tank) for (int k = 0; k < kKinds; ++k) r.tanksOut += c.broken[k] + c.wrecked[k], r.tanksWrecked += c.wrecked[k];
-            if (!c.gone() && (c.state == State::Ready || c.state == State::Stalled) && c.x / 10 > railAt(b, c.y / 10) + 120) r.held = false;
+            if (!c.gone() && (c.state == State::Ready || c.state == State::Stalled) && c.x / 10 > railAt(b, c.y / 10) + 120) r.held = false, ++r.across;
         } else {
             r.polishLost += lost;
             const CompanyType& t = types[c.type];

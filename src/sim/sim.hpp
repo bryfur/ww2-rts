@@ -73,11 +73,13 @@ struct Ground {
     // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
     bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const;
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
+    const std::vector<std::pair<int32_t, int32_t>>& ways() const { return ways_; }     // the middle of every crossing, metres
     void prepare();                                             // after the cells were changed; the battle does it once by itself
     bool prepared() const { return !walk_.empty(); }
     uint32_t stamp() const { return stamp_; }                   // the same number, the same ground
 private:
     uint32_t stamp_ = 0;
+    std::vector<std::pair<int32_t, int32_t>> ways_;
     static constexpr int S = 2;                                 // ways are looked for over squares of S x S cells
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     int squareCost(int x, int y, bool vehicle) const;
@@ -212,6 +214,7 @@ struct Company {
     // What the enemy believes: where it was last seen, when (-1: never), and as what type (-1: only that it is there).
     int32_t knownX = 0, knownY = 0;
     int knownTick = -1, knownAs = -1;
+    bool cut = false;                                           // the enemy stands across its way back
     State state = State::Ready;
     Order order = Order::Hold;
     int32_t goalX = 0, goalY = 0;
@@ -350,6 +353,7 @@ private:
     float sight(int a, int b);
     float clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;      // what smoke leaves of a view
     bool supplied(int company) const;
+    bool cutOff(const Company& c) const;
     void bomb(const Strike& s);
     void sky();
     void salvage();

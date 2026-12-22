@@ -48,7 +48,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     a.list(companies, [&](Company& c) {
         a.text(c.name);
         all(c.id, c.type, c.battalion, c.side, c.x, c.y, c.faceX, c.faceY, c.men, c.start, c.reserve, c.captured, c.kills, c.suppression, c.cohesion, c.fatigue, c.experience, c.dug, c.seen);
-        all(c.knownX, c.knownY, c.knownTick, c.knownAs, c.state, c.order, c.goalX, c.goalY, c.wait, c.updated, c.moving, c.fired, c.target, c.aimX, c.aimY, c.aimed, c.aimSmoke, c.lost, c.held);
+        all(c.knownX, c.knownY, c.knownTick, c.knownAs, c.state, c.order, c.goalX, c.goalY, c.wait, c.updated, c.moving, c.fired, c.target, c.aimX, c.aimY, c.aimed, c.aimSmoke, c.lost, c.held, c.cut);
         for (int g = 0; g < kGroups; ++g) all(c.arms[g], c.ammo[g]);
         for (int k = 0; k < kKinds; ++k) all(c.running[k], c.broken[k], c.wrecked[k]);
         all(c.told.order, c.told.x, c.told.y, c.told.at), way(c.told.path), way(c.path);

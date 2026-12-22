@@ -229,7 +229,7 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     for q in range(4): e.lathe([(0, .024), (.18, .023)], 6, 'brass', at(-.52, 0, Z + .47 + .0 * q + .0, rz=0) @ Matrix.Translation((0, (q - 1.5) * .036, .02)))
     for s in (-1, 1): e.beam((.12, s * .16, Z + .02), (.16, s * .42, Z + .26), .025, .025, 'steel'); ring_sight(e, .30, s * .42, Z + .40, .11); e.beam((-.20, s * .42, Z + .30), (.34, s * .42, Z + .28), .02, .02, 'steel')
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=.20)
-    barrel(b, 0, Z, [(.30, .055), (.95, .052), (.97, .072), (1.30, .072), (1.32, .046), (2.34, .032), (2.36, .034), (2.62, .066), (2.64, .062)], 'steel', .030, 12)
+    barrel(b, 0, Z, [(.30, .055), (.95, .052), (.97, .072), (1.30, .072), (1.32, .046), (2.34, .032), (2.36, .034), (2.62, .066), (2.64, .062)], 'paint2', .030, 12)
     g.place('muzzle', (2.64, 0, Z), parent='barrel'); g.place('hitch', (-3.02, 0, R + .10), (-1, 0, 0), 'hull')
     for n, x in ((1, 1.62), (2, -1.62)):
         w = g.part(f'wheel_l{n}', (x, .80, R), 'hull'); tyre_wheel(w, R, .19, rim=.60, holes=6, cap=.05, four=True); g.copy(w, f'wheel_r{n}', (x, -.80, R), 180)

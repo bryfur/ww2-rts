@@ -206,9 +206,14 @@ def maxim():
     return g.build()
 
 
+def light_(rgb):
+    """For the smallest pieces, a quarter lighter and with worn edges: in the true shade nobody finds them on a field."""
+    c = stuffs(tuple(v * 1.25 for v in rgb), wear=.75, dust=.10); c['steel'] = lambda: mats.mat.steel((.40, .41, .415), 'steel', .40, .08, .15, .3); return c
+
+
 def tube_mortar(name, rgb, length, tilt=62):
     """Stokes-Brandt pattern, 81 mm: base plate, smooth barrel, two legs with the traversing screw between them."""
-    g = Model(name, stuffs(rgb), crew=4)
+    g = Model(name, light_(rgb), crew=4)
     h = g.part('hull')
     f = V((-.22, 0, .06)); d = V((cos(radians(tilt)), 0, sin(radians(tilt))))
     T = at(-.24, 0, .035, ry=-6)
@@ -247,7 +252,7 @@ def brandt(): return tube_mortar('MortarPolish', mats.POLISH, 1.267, 60)
 
 
 def legrw36():
-    g = Model('Mortar50', stuffs(mats.GREY), crew=2)
+    g = Model('Mortar50', light_(mats.GREY), crew=2)
     h = g.part('hull')
     h.box(-.16, .18, -.13, .13, 0, .030, 'paint', .01); h.box(-.12, .10, -.09, .09, .03, .075, 'paint2', .01)
     f, d = V((-.07, 0, .10)), V((cos(radians(58)), 0, sin(radians(58))))
@@ -264,7 +269,7 @@ def legrw36():
 
 
 def wz36():
-    g = Model('Mortar46', stuffs(mats.POLISH), crew=2)
+    g = Model('Mortar46', light_(mats.POLISH), crew=2)
     h = g.part('hull')
     h.lathe([(0, .11), (.018, .11), (.03, .06)], 12, 'paint', at(-.20, 0, .0, ry=-90)); h.box(-.32, -.08, -.03, .03, .018, .035, 'paint')
     f, d = V((-.20, 0, .07)), V((.7071, 0, .7071))

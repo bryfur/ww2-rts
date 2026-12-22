@@ -15,7 +15,7 @@ def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.30, dust=.12, mud=
         paint2=lambda: mat.paint(dark, 'paint2', wear, dust, mud=mud),
         wheel=lambda: mat.paint(rgb, 'wheel', wear * .7, dust * .8, mud=mud),                                   # one colour: patches on a rim look like rust
         steel=lambda: mat.steel((.27, .275, .285), 'steel', .42, .12, .25, mud),
-        bright=lambda: mat.steel((.55, .55, .55), 'bright', .32, .05, .15),
+        bright=lambda: mat.steel((.66, .665, .67), 'bright', .30, .05, .10),
         bore=lambda: mat.steel((.05, .05, .055), 'bore', .8, 0, 0),
         rubber=lambda: mat.rubber(),
         wood=lambda: mat.wood((.48, .385, .275)), oldwood=lambda: mat.wood((.43, .38, .31), 'oldwood'), oldwoody=lambda: mat.wood((.43, .38, .31), 'oldwoody', 'y'),

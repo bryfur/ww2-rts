@@ -46,6 +46,14 @@ void Campaign::close(const Outcome& o) {
         u.state = u.men <= 0 ? State::Destroyed : u.cohesion < 200 ? State::Routed : u.cohesion < 400 ? State::Withdrawing : State::Ready;
         if (u.gone_()) u.endCell = u.cell, u.endHour = hour;
     }
+    for (auto& l : o.troops) {                                  // what corps and armies had lent them
+        if (l.troop < 0 || size_t(l.troop) >= troops.size()) continue;
+        Troop& t = troops[size_t(l.troop)];
+        Nation& n = nations[t.nation];
+        const int men = std::clamp(l.men, 0, t.men), lost = t.men - men, taken = std::clamp(l.prisoners, 0, lost), tanks = std::clamp<int>(l.tanks, 0, t.tanks);
+        n.dead += lost - taken, n.prisoners += taken, n.tanksLost += t.tanks - tanks;
+        t.men = men, t.tanks = int16_t(tanks), t.guns = int16_t(std::clamp<int>(l.guns, 0, t.guns));
+    }
     for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it
     rebuild();
     for (int i : back) if (Unit& u = units[size_t(i)]; u.inField() && enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);

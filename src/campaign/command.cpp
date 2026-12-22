@@ -663,12 +663,12 @@ void Campaign::drill(int i) {
             if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
             if (u.cut) need *= 0.6f;
             if (int k = g.city[size_t(c)]; k >= 0 && (g.cities[size_t(k)].capital || g.cities[size_t(k)].garrison)) {
-                // A town with a garrison of its own is starved before it is stormed: the besieger wants twice the usual odds on the first day, and a
+                // A town with a garrison of its own is starved before it is stormed: the besieger wants nearly three times the usual odds on the first day, and a
                 // tenth less than usual once it has been shut in for twelve days, as Warsaw had been when it was stormed, or its stores are gone.
                 int shut = 0;
                 bool empty = true;
                 for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) shut = std::max<int>(shut, units[size_t(j)].cut), empty &= units[size_t(j)].supply < 150;
-                need *= empty ? 0.9f : 2.0f - 1.1f * std::min(1.0f, float(shut) / 300);
+                need *= empty ? 0.9f : 2.8f - 1.9f * std::min(1.0f, float(shut) / 300);
             }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             if (odds < need) { if (c == ahead || ahead < 0) u.reason = Reason::TooStrong; continue; }

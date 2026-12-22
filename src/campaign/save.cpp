@@ -66,6 +66,7 @@ template <class A> void Campaign::visit(A& a) {
     });
     a.runs2(changed), a.runs2(joined);
     a.words(left);
+    a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
     a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
     a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
@@ -105,6 +106,7 @@ bool Campaign::sound() const {
         for (auto& o : h.options) ok &= option(o);
     }
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }
+    for (auto& t : troops) ok &= t.type >= 0 && size_t(t.type) < troopTypes.size() && staff(t.hq) && t.nation < kNations && t.with >= -1 && t.with < int(units.size()) && cell(t.cell) && t.men >= 0 && t.guns >= 0 && t.tanks >= 0;
     for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0;
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;

@@ -103,6 +103,7 @@ void Campaign::rebuild() {
         if (!friends(h, owner[size_t(c.cell)])) gone[h] += v;
     }
     for (int i : at_war_) if (all[size_t(i)] > 0) spirit_[size_t(i)] = int16_t(1000 - 450 * gone[size_t(i)] / all[size_t(i)]);
+    lend();
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));
@@ -142,6 +143,7 @@ void Campaign::step() {
     if (hour % 6 == 0 || hour == 4) supplies();
     if (hour % 3 == 0 || hour == 4) look();
     else believe();
+    if (hour % 24 == 4) allot();
     command();
     fight();
     move();
@@ -348,6 +350,7 @@ void Campaign::rearGoes(uint8_t who, int men, bool interned) {
 
 void Campaign::leave(Unit& u, State end, int percent) {
     Nation& n = nations[u.nation];
+    if (end != State::Interned) shareLoss(int(&u - units.data()), float(percent) / 100, true);
     rearGoes(u.nation, int(int64_t(n.rear) * u.start / std::max(1, n.start)), end == State::Interned);
     int taken = u.men * percent / 100;
     if (end == State::Interned) n.interned += u.men;

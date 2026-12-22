@@ -3062,3 +3062,53 @@ sov36_mbr	company	Soviet motorised rifle company	3	motor rifle battalion		ruwiki
 sov36_rbr	support	sov_tbde	1	motor rifle battalions		ruwiki; ours	medium
 sov36_rbr	formation	sov_mbn	3	motor rifle battalions		ruwiki; ours	medium
 sov36_rbr	company	76 mm field battery, motorised	5	artillery		ruwiki; ours	medium
+Italian infantry division, 1936	support	ita_div	1	staff		treccani; ours	low
+Italian infantry division, 1936	formation	ita36_r	3			treccani; ours	low
+Italian infantry division, 1936	formation	ita_art	1	artillery		treccani; ours	low
+Italian infantry division, 1936	company	Italian engineer company	1	engineers		treccani; ours	low
+Italian infantry division, 1936	support	ita_sig	1	signals		treccani; ours	low
+Italian infantry division, 1936	support	ita_sup	1	services		treccani; ours	low
+Italian infantry division, 1936	support	ita_med	1	services		treccani; ours	low
+Italian infantry division, 1936	support	ita_oth	1	services		treccani; ours	low
+Italian alpine division, 1936	support	ita_div	1	staff		enwiki; ours	low
+Italian alpine division, 1936	formation	ita36_a	2			enwiki; ours	low
+Italian alpine division, 1936	formation	ita_arta	1	artillery		enwiki; ours	low
+Italian alpine division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
+Italian alpine division, 1936	support	ita_sig	1	signals		enwiki; ours	low
+Italian alpine division, 1936	support	ita_sup	2	services		enwiki; ours	low
+Italian alpine division, 1936	support	ita_med	2	services		enwiki; ours	low
+Italian alpine division, 1936	support	ita_oth	1	services		enwiki; ours	low
+Italian fast division, 1936	support	ita_div	1	staff		enwiki; ours	low
+Italian fast division, 1936	formation	ita36_cav	2	cavalry regiments		enwiki; ours	low
+Italian fast division, 1936	formation	ita36_brs	1	Bersaglieri regiment		enwiki; ours	low
+Italian fast division, 1936	support	ita_mbn	1	tank battalion		enwiki; ours	low
+Italian fast division, 1936	company	Italian tankette company	2	tank battalion		enwiki; ours	low
+Italian fast division, 1936	support	ita_mstaff	1	artillery		enwiki; ours	low
+Italian fast division, 1936	company	Italian field battery	4	artillery		enwiki; ours	low
+Italian fast division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
+Italian fast division, 1936	support	ita_msup	1	services		enwiki; ours	low
+Italian motorised division, 1936	support	ita_mstaff	1	staff		ours	low
+Italian motorised division, 1936	formation	ita_mb	6	rifle battalions		ours	low
+Italian motorised division, 1936	support	ita_mstaff	2	rifle battalions		ours	low
+Italian motorised division, 1936	company	Italian tankette company	3	tank battalion		ours	low
+Italian motorised division, 1936	formation	ita_arm	1	artillery		ours	low
+Italian motorised division, 1936	company	Italian engineer company	1	engineers		ours	low
+Italian motorised division, 1936	support	ita_msup	2	services		ours	low
+ita36_b	support	ita_bn	1			treccani; ours	low
+ita36_b	company	Italian rifle company, 1936	3			treccani; ours	low
+ita36_b	company	Italian machine-gun company, 1936	1			treccani; ours	low
+ita36_r	support	ita_rgt	1	regiments		treccani; ours	low
+ita36_r	formation	ita36_b	3	rifle battalions		treccani; ours	low
+ita36_r	company	Italian infantry gun battery	1	regiments		treccani; ours	low
+ita36_ab	support	ita_bn	1			ours	low
+ita36_ab	company	Italian Alpine company, 1936	3			ours	low
+ita36_a	support	ita_rgt	1	regiments		ours	low
+ita36_a	formation	ita36_ab	3	Alpine battalions		ours	low
+ita36_cav	support	ita_bn	1			ours	low
+ita36_cav	company	Italian cavalry squadron	4			ours	low
+ita36_cav	company	Italian cavalry machine-gun squadron, 1936	1			ours	low
+ita36_bb	support	ita_mbn	1			ours	low
+ita36_bb	company	Italian Bersaglieri bicycle company	3			ours	low
+ita36_bb	company	Italian Bersaglieri machine-gun company, 1936	1			ours	low
+ita36_brs	support	ita_mstaff	1			ours	low
+ita36_brs	formation	ita36_bb	3			ours	low

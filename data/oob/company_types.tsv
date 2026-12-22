@@ -487,3 +487,8 @@ Soviet machine-gun company, 1936	Soviet Union	proposed	MachineGun	112	rifles:40,
 Soviet anti-tank battery, 1936	Soviet Union	proposed	AntiTank	54	rifles:24,45 mm anti-tank guns:6		ruwiki; ours	60	42	2	0	m9130:50 k19:6	Батарея 45-мм пушек	ruwiki; ours	75	30	
 Soviet mountain rifle company, 1936	Soviet Union	proposed	Rifle	145	rifles:115,light machine guns:9,heavy machine guns:2		ours	165	45	0	0	m9130:140 dp27:9 maxim:2	Горнострелковая рота	ours	75	50	
 Soviet armoured car company, 1936	Soviet Union	proposed	ArmouredCar	70		BA-10:12	ruwiki; ours	90	0	8	3	m9130:40 ba3:12	Автоброневая рота	ruwiki; ours	450	150	
+Italian rifle company, 1936	Italy	proposed	Rifle	150	rifles:115,light machine guns:9		treccani; enwiki; ours	170	8	0	0	ita_rifle:135 ita_lmg:9	Compagnia fucilieri	ours	75	50	
+Italian machine-gun company, 1936	Italy	proposed	MachineGun	130	rifles:80,heavy machine guns:8		treccani; enwiki; ours	155	42	0	0	ita_rifle:110 ita_fiat14:8	Compagnia mitraglieri	ours	75	40	
+Italian Alpine company, 1936	Italy	proposed	Rifle	200	rifles:150,light machine guns:9,heavy machine guns:2		ours	235	55	0	0	ita_rifle:180 ita_lmg:9 ita_fiat14:2	Compagnia alpini	ours	75	50	
+Italian Bersaglieri machine-gun company, 1936	Italy	proposed	MachineGun	110	rifles:75,heavy machine guns:8		ours	125	0	10	20	ita_rifle:90 ita_fiat14:8	Compagnia mitraglieri bersaglieri	ours	200	45	
+Italian cavalry machine-gun squadron, 1936	Italy	proposed	Cavalry	120	rifles:75,heavy machine guns:8		ours	140	155	0	0	ita_rifle:100 ita_fiat14:8	Squadrone mitraglieri	ours	180	45	

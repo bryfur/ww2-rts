@@ -287,6 +287,8 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
     50 mm mortar yet: from memory. Four companies of 17 Panzer I in a battalion are ours, chosen to come near the 290 tanks of the type. The army's own charts of 1935 and October 1936 are on wwii.germandocsinrussia.org (nodes 825 and 912); that site forbids programs to fetch its pictures, so somebody has to look at them by hand.
   - Soviet Union: the rifle division is the establishment 04/620 of 31 December 1935, one day before the start, as ruwiki prints it: 13,060 men, regiments of 2,485, 44 guns beside the 18 of the regiments. Peace-time divisions held a fraction of it. Left out: its 84 tankettes, its 18 mortars of 82 mm and its twelve 37 mm anti-aircraft guns, which by our
     memory had not reached the troops (76 mm guns stand for the last). Mixed and territorial divisions get no tank battalion and no reconnaissance battalion: ours. Mechanised corps and brigades: numbers of tanks by the establishment, companies ours. Mountain division: ours.
+  - Italy: three battalions of three rifle companies and a machine-gun company, and a battery of 65/17 guns to a regiment (treccani, 1938). Nine light machine guns in a company come to enwiki's 27 in a battalion; eight heavy ones in a machine-gun company are ours, and so is that no Brixia mortars had come yet. The motorised type is built of the
+    companies of 1939; no division has it on that day.
 
 Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
 

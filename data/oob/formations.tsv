@@ -492,3 +492,10 @@ sov36_aa	Soviet Union	battalion	Anti-aircraft battalion, 1936	Отдельный
 sov36_mrgt	Soviet Union	regiment	Mountain rifle regiment, 1936	Горнострелковый полк		ours	medium
 sov36_mbr	Soviet Union	brigade	Mechanised brigade, 1936	Механизированная бригада		ruwiki; ours	medium
 sov36_rbr	Soviet Union	brigade	Rifle and machine-gun brigade, 1936	Стрелково-пулемётная бригада		ruwiki; ours	medium
+ita36_b	Italy	battalion	Infantry battalion, 1936	Battaglione di fanteria		treccani; ours	low
+ita36_r	Italy	regiment	Infantry regiment, 1936	Reggimento di fanteria		treccani; ours	low
+ita36_ab	Italy	battalion	Alpine battalion, 1936	Battaglione alpini		ours	low
+ita36_a	Italy	regiment	Alpine regiment, 1936	Reggimento alpini		ours	low
+ita36_cav	Italy	regiment	Cavalry regiment, 1936	Reggimento di cavalleria		ours	low
+ita36_bb	Italy	battalion	Bersaglieri bicycle battalion, 1936	Battaglione bersaglieri ciclisti		ours	low
+ita36_brs	Italy	regiment	Bersaglieri bicycle regiment, 1936	Reggimento bersaglieri ciclisti		ours	low

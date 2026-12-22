@@ -17,6 +17,7 @@ field.py
 landmarks.py
 harbour.py
 barracks.py
+garrison.py
 sites.py
 broken.py
 west.py

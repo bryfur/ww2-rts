@@ -799,12 +799,13 @@ void Battle::staff(int index) {
         if (h.decided >= 0) {
             bool gained = false;
             for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; gained |= b.tries && b.heart && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].by == index; }
-            // Who has taken what he wanted goes on at once. Who was thrown back digs in, feeds his guns and brings up the next regiment:
-            // hours for a division on foot; tanks go again as soon as they are filled up.
+            // After an attack, won or lost, a division on foot digs in, feeds its guns and brings up the next regiment: some hours, more
+            // if it was thrown back. Tanks go again as soon as they are filled up. Going on at once after a success was tried in eight wars
+            // of fourteen days, seed by seed: 3,700 more Germans and 5,500 more Poles lost, and the front no further on.
             bool wheels = false;
             for (int n : h.battalions) wheels |= branchOf(*this, battalions[size_t(n)]) == Branch::Tank;
             h.failed = gained ? 0 : h.failed + 1, h.decided = -1;
-            h.rest = tick + (wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 0);
+            h.rest = tick + (wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 180);
         }
         // By day, if the way is free, on at once; and as long as that march meets nobody, let it go on.
         if (const int hour = tick % 1440; !next && hour > weather.dawn - 30 && hour < weather.dusk - 30 && follow(index)) return;

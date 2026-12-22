@@ -184,10 +184,9 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             const float x = t.x + float(i) * cell, y = t.y + float(j) * cell;
             d[q] = apart(x, y, cell);
             if (d[q] > v.farthest) { d[q] = -1; continue; }
-            if (!v.sun) for (int p = 0; p < 5; ++p) {
-                const float* a = v.planes[p];
-                if (a[0] * (a[0] > 0 ? x + cell + 15 : x - 15) + a[1] * (a[1] > 0 ? y + cell + 15 : y - 15) + a[2] * (a[2] > 0 ? t.z1 : t.z0) + a[3] < 0) { d[q] = -1; break; }
-            }
+            auto beyond = [&](const float* a, float by) { return a[0] * (a[0] > 0 ? x + cell + by : x - by) + a[1] * (a[1] > 0 ? y + cell + by : y - by) + a[2] * (a[2] > 0 ? t.z1 : t.z0) + a[3] < 0; };
+            for (int p = 0; p < 5 && d[q] >= 0; ++p) if (beyond(v.planes[p], v.sun ? v.shadow : 15)) d[q] = -1;       // out of sight, and its shadow too
+            for (int p = 0; v.sun && p < 4 && d[q] >= 0; ++p) if (beyond(v.light[p], 15)) d[q] = -1;
         }
         for (const Planted::Group& g : t.plan->groups) {
             const Pack::Model& m = pack_.models[g.model];
@@ -199,7 +198,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
                 if (g.at[q + 1] == g.at[q]) continue;                   // nothing of it here: the run goes on
                 int level = -1;
-                if (d[q] >= 0) { const float e = d[q] * far_; level = std::min(int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]) + int(v.sun), int(m.levels) - 1); }
+                if (d[q] >= 0) { const float e = d[q] * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
                 if (level != open) close(q), open = level, from = q;
             }
             close(Planted::kSquares);

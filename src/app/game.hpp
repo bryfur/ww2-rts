@@ -65,6 +65,17 @@ struct Stand {
     std::vector<uint8_t> nations;                               // whose uniform, by the map's ids. Empty: Germany's and Poland's, by side
 };
 
+// A train with troops, standing or under way: an engine and what it draws behind it along a line.
+struct Transport {
+    int key = -1;                                               // the division * 64 + the how manieth of its trains
+    std::string name;                                           // the division
+    std::shared_ptr<const std::vector<std::pair<double, double>>> line;        // map metres
+    double before = 0, now = 0;                                 // metres along it: the engine's front, a minute apart
+    float between = 1;
+    uint8_t nation = 0;
+    enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
+};
+
 class Game {
 public:
     // The battle now, and as it was a minute ago; draw positions between() them. Null when no battle is loaded.
@@ -145,6 +156,7 @@ public:
     // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
+    std::vector<Transport> transports;                          // near the camera; filled as the stands are
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     bool sheet = false;                                         // a paper covers the map: the keys do not move it

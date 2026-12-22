@@ -539,6 +539,54 @@ void Division::ahead(int i, double metres, std::vector<Point>& out) const {
     for (size_t k = 0; k < l.legs.size(); ++k) if (l.at[k + 1] > a && l.at[k] < b) cut(*l.legs[k], std::max(0.0, a - l.at[k]), std::min(l.legs[k]->length(), b - l.at[k]));
 }
 
+// ---- By rail -------------------------------------------------------------------------------------------------
+std::vector<Train> trains(Chart& chart, const Ground& g, const Unit& u, int minute) {
+    std::vector<Train> out;
+    auto centre = [&](int cell) { return chart.station(g.mapX(cell), g.mapY(cell)); };
+    std::vector<std::pair<double, int>> at;                     // minute, square: the first train's way
+    for (auto& p : u.been) {
+        if (p.kind == Post::Loading) at.clear(), at.push_back({p.hour * 60.0 + p.gone * 60.0, p.cell});
+        else if (p.kind == Post::Riding || p.kind == Post::Unloading) at.push_back({p.hour * 60.0, p.cell});
+        else at.clear();
+    }
+    if (at.empty()) return out;
+    const Post& last = u.been.back();
+    const double now = minute - kLate - 6 - int(scramble(u.id) % 14);
+    if (last.kind == Post::Loading) {                           // in the station: some way of the line on either side of it
+        const Point s = centre(last.cell);
+        for (int d = 0; d < 8; ++d) if (const int c = g.step(last.cell, d); c >= 0 && g.rail[size_t(last.cell)] >> d & 1) {
+            auto l = chart.line(centre(c), s);
+            out.push_back({0, l, l->length(), l->length()});
+            break;
+        }
+        return out;
+    }
+    auto way = std::make_shared<Way>();
+    std::vector<double> mark{0};
+    way->add(centre(at[0].second));
+    for (size_t i = 1; i < at.size(); ++i) {
+        if (at[i].second != at[i - 1].second) for (const Point q : chart.line(way->p.back(), centre(at[i].second))->p) way->add(q);
+        mark.push_back(way->length());
+    }
+    auto along = [&](double t) {
+        size_t i = 1;
+        while (i < at.size() && at[i].first < t) ++i;
+        if (i >= at.size()) return mark.back();
+        return mark[i - 1] + (mark[i] - mark[i - 1]) * std::clamp((t - at[i - 1].first) / std::max(1.0, at[i].first - at[i - 1].first), 0.0, 1.0);
+    };
+    double ahead = 1e18;
+    for (int k = 0; k < 60; ++k) {
+        const double t = now - k * 30;
+        if (t < at[0].first) break;
+        // They arrive, stand for half an hour, and make room for the next.
+        if (at.size() > 1 && last.kind == Post::Unloading && along(t) >= mark.back() - 1 && t - 30 > at.back().first) continue;
+        const double s = std::min(along(t), ahead - 900);       // a signal keeps them apart
+        if (s <= 0) break;
+        out.push_back({k, way, s, std::min(along(t + 1), ahead - 900)}), ahead = s;
+    }
+    return out;
+}
+
 // ---- Into a battle --------------------------------------------------------------------------------------------
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& scene, const Campaign& c, const Layout& l, int index, const Aim& aim, std::vector<std::string>& notes) {
     const Unit& u = c.units[size_t(index)];

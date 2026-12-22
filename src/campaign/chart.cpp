@@ -221,8 +221,10 @@ std::vector<int32_t> Chart::trainLine(const sim::Ground& g, const scenario::Scen
 // ---- Ways -----------------------------------------------------------------------------------------------------
 // The cheapest line over cells of 31 m, roads far cheaper than fields; then every cell on a road becomes a point of that road.
 // Roads over water are bridges and fords. src/units leads whoever one can see along the very bends of the road.
-std::shared_ptr<const Way> Chart::way(Point a, Point b) {
-    const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y)};
+std::shared_ptr<const Way> Chart::way(Point a, Point b) { return find(a, b, false); }
+std::shared_ptr<const Way> Chart::line(Point a, Point b) { return find(a, b, true); }
+std::shared_ptr<const Way> Chart::find(Point a, Point b, bool rails) {
+    const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y), rails};
     {
         std::lock_guard lock(mutex_);
         if (auto it = ways_.find(key); it != ways_.end()) return it->second.used = ++clock_, it->second.way;
@@ -240,6 +242,19 @@ std::shared_ptr<const Way> Chart::way(Point a, Point b) {
         static thread_local std::vector<std::pair<int32_t, int32_t>> open;
         const size_t n = size_t(W) * size_t(H);
         cost.resize(n), sum.assign(n, INT32_MAX), from.assign(n, -1), open.clear();
+        // A railway: its pieces are marked on the same cells, and nothing else will do.
+        std::vector<double> track;
+        std::vector<int32_t> laid;
+        if (rails) {
+            track = world_.rail(map::kX0 + double(gx0) * kCell, map::kY0 + double(gy0) * kCell, map::kX0 + double(gx0 + W) * kCell, map::kY0 + double(gy0 + H) * kCell), laid.assign(n, -1);
+            for (size_t i = 0; i + 3 < track.size(); i += 4) {
+                const int m = int(std::hypot(track[i + 2] - track[i], track[i + 3] - track[i + 1]) / 12) + 1;
+                for (int q = 0; q <= m; ++q) {
+                    const auto u = int64_t(std::floor((track[i] + (track[i + 2] - track[i]) * q / m - map::kX0) / kCell)) - gx0, v = int64_t(std::floor((track[i + 1] + (track[i + 3] - track[i + 1]) * q / m - map::kY0) / kCell)) - gy0;
+                    if (u >= 0 && v >= 0 && u < W && v < H) laid[size_t(v) * size_t(W) + size_t(u)] = int32_t(i);
+                }
+            }
+        }
         std::unordered_map<uint64_t, std::shared_ptr<const Sheet>> mine;
         auto floorDiv = [](int64_t v) { return int(v >= 0 ? v / N : -((-v + N - 1) / N)); };
         for (int sy = floorDiv(gy0); sy <= floorDiv(gy0 + H - 1); ++sy) for (int sx = floorDiv(gx0); sx <= floorDiv(gx0 + W - 1); ++sx) {
@@ -252,6 +267,7 @@ std::shared_ptr<const Way> Chart::way(Point a, Point b) {
                 cost[size_t(y) * size_t(W) + size_t(x)] = s->piece[k] >= 0 ? road[std::min<int>(5, s->pieces[size_t(s->piece[k])].cls)] : off[std::min<int>(3, s->cover[k])];
             }
         }
+        if (rails) for (size_t i = 0; i < n; ++i) cost[i] = laid[i] >= 0 ? 10 : 400;
         auto cell = [&](Point q) { return int32_t(std::floor((q.y - map::kY0) / kCell) - double(gy0)) * W + int32_t(std::floor((q.x - map::kX0) / kCell) - double(gx0)); };
         const int32_t start = cell(a), goal = cell(b);
         const int bx = goal % W, by = goal / W;
@@ -282,8 +298,9 @@ std::shared_ptr<const Way> Chart::way(Point a, Point b) {
             const int sx = floorDiv(cx), sy = floorDiv(cy);
             Point q{map::kX0 + (double(cx) + 0.5) * kCell, map::kY0 + (double(cy) + 0.5) * kCell};
             const Sheet& s = *mine[uint64_t(uint32_t(sy)) << 32 | uint32_t(sx)];
-            const int32_t k = s.piece[size_t(cy - int64_t(sy) * N) * N + size_t(cx - int64_t(sx) * N)];
-            if (k >= 0) {
+            const int32_t k = rails ? laid[size_t(steps[i])] : s.piece[size_t(cy - int64_t(sy) * N) * N + size_t(cx - int64_t(sx) * N)];
+            if (rails && k >= 0) q = onto(q, {track[size_t(k)], track[size_t(k) + 1]}, {track[size_t(k) + 2], track[size_t(k) + 3]});
+            else if (k >= 0) {
                 const Piece& p = s.pieces[size_t(k)];
                 const double ox = map::kX0 + sx * kSheet, oy = map::kY0 + sy * kSheet;
                 q = onto(q, {ox + p.x0, oy + p.y0}, {ox + p.x1, oy + p.y1});

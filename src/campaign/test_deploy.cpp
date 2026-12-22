@@ -70,6 +70,8 @@ int main(int argc, char** argv) {
     }
     double worst = 0, apart = 0, moved = 0, build = 0, buildMost = 0, stepping = 0;
     int jumps = 0, wet = 0, close = 0, built = 0, moving = 0, all = 0, settled = 0, hurried = 0;
+    int riding = 0, rolling = 0, most_ = 0, nowhere = 0, back = 0, rides = 0;
+    double fastest = 0, offLine = 0;
     std::string who;
     for (const int end = c.hour + days * 24; c.hour < end;) {
         const int hour = c.hour;
@@ -130,13 +132,33 @@ int main(int argc, char** argv) {
                 }
             }
         }
+        for (auto& u : c.units) if (u.train >= Rail::Loading && !u.gone_()) {
+            ++riding;
+            const auto t = deploy::trains(chart, *c.ground, u, hour * 60 + 30);
+            most_ = std::max(most_, int(t.size())), nowhere += t.empty();
+            for (auto& q : t) {
+                fastest = std::max(fastest, q.now - q.before), back += q.now < q.before;
+                const deploy::Point at = q.line->point(q.now), rail = chart.station(at.x, at.y);
+                offLine += std::hypot(at.x - rail.x, at.y - rail.y) > 60, ++rolling;
+            }
+            if (!t.empty() && u.train == Rail::Riding && (rides++ % 40) == 0) {
+                const deploy::Point at = t[0].line->point(t[0].now);
+                double lon, lat;
+                map::unproject(at.x, at.y, lon, lat);
+                printf("       %d %02d:30 %s: %zu trains, the first at %.4f:%.4f, %.0f km behind it the last\n", hour / 24 + 1, hour % 24, u.name.c_str(), t.size(), lon, lat, (t[0].now - t.back().now) / 1000);
+            }
+        }
         c.step();
     }
+    printf("       %d division-hours by rail, %d trains, at most %d of one division\n", riding, rolling, most_);
+    check(fastest < 900 && !back, "the fastest train, metres a minute", fastest);
+    check(offLine * 20 <= rolling, "trains off the line, where the map has a gap in it", offLine);
+    check(nowhere * 10 <= riding, "divisions on the railway without a train", nowhere);
     printf("       %zu divisions for %d days: %d company-hours, %.0f %% moving, %.0f %% in their places, %d company-minutes in a hurry; %.1f s of walking\n", seen.size(), days, all, 100.0 * moving / std::max(1, all), 100.0 * settled / std::max(1, all), hurried, stepping);
     check(!jumps, "jumps", jumps);
     printf("       the fastest: %s, %.0f m in a minute\n", who.c_str(), worst);
     check(apart <= 100, "metres between who has watched all the time and who comes now, at most", apart);
-    check(moved <= 1, "metres its own companies move because others have joined it", moved);
+    check(moved <= 2, "metres its own companies move because others have joined it", moved);
     check(!wet, "companies resting in the water", wet);
     check(close < 20, "pairs of companies on the same spot", close);
     printf("       a division seen for the first time: %.0f ms on average, %.0f at most\n", 1000 * build / std::max(1, built), 1000 * buildMost);

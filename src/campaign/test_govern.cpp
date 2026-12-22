@@ -61,6 +61,32 @@ int main(int, char** argv) {
         while (b.since() < 27 * 24) b.step();
         check(b.enemies(de, no) && b.enemies(de, gb) && !b.enemies(de, be), "and has Britain against him, not Belgium", 1);
     }
+    {   // How a country leaves the war. Denmark does not take up arms; an armistice leaves everybody where he stands; whoever lays down his arms is gone from the field.
+        Campaign b = start;
+        const uint8_t dk = id("Denmark");
+        while (b.since() < 5 * 24) b.step();
+        b.declare(de, dk);
+        for (int h = 0; h < 48; ++h) b.step();
+        check(b.nations[dk].fallen && b.enemies(de, dk) && b.nations[dk].dead == 0, "Denmark gives way within hours, and nobody there is shot: its dead", b.nations[dk].dead);
+        Campaign f = b;
+        int mine = 0, his = 0, left = 0;
+        for (size_t c = 0; c < f.owner.size(); ++c) mine += f.owner[c] == de, his += f.owner[c] == fr;
+        f.stops(fr, true, true, "France signs an armistice");
+        for (size_t c = 0; c < f.owner.size(); ++c) mine -= f.owner[c] == de, his -= f.owner[c] == fr;
+        for (auto& u : f.units) left += u.nation == fr && !u.gone_();
+        check(!f.enemies(fr, de) && f.nations[fr].fallen && !left && !mine && !his && f.enemies(gb, de), "an armistice with France: at peace, no army, no square changes hands, Britain fights on: divisions left", left);
+        const auto bytes = f.save();
+        Campaign g = start;
+        for (int h = 0; h < 72; ++h) f.step();
+        check(g.load(bytes), "and out of a file", 1);
+        for (int h = 0; h < 72; ++h) g.step();
+        check(g.hash() == f.hash() && !f.enemies(fr, de), "it stays so", 1);
+        b.stops(id("Belgium"), false, false, "Belgium lays down its arms");
+        for (int h = 0; h < 2; ++h) b.step();
+        left = 0;
+        for (auto& u : b.units) left += u.nation == be && !u.gone_();
+        check(!left && b.nations[be].prisoners > 100000, "whoever lays down his arms is taken prisoner: men", b.nations[be].prisoners);
+    }
     {   // The leaning towards history is one number, and the game runs without it.
         Campaign b = start;
         b.cabinets.states.leaning = 0;

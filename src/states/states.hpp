@@ -77,6 +77,13 @@ struct Data {
     std::vector<Trouble> troubles;
     struct Text { std::string id, title, text; };               // papers.tsv: what lies on the player's desk, by the act, or "order.day", "order.offer", "order.back"
     std::vector<Text> papers;
+    // How a war can end before the last man, terms.tsv: what the stronger one is content with, and how low the other's firmness has to be for it.
+    struct Ending {
+        int victor = -1, loser = -1;                            // -1: anybody
+        enum Kind : uint8_t { Title, Truce, Arms, Nothing } kind = Nothing;     // peace for the land that was asked for; an armistice, each stays where he stands; the army lays down its arms; there is nothing to be had
+        int question = -1, after = 0, price = 0;                // Title: over which; days of war before he is content with it; points
+    };
+    std::vector<Ending> endings;                                // the first that fits counts
     struct Begun { std::string fact; int day; };
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
@@ -94,6 +101,7 @@ struct Side {                                                   // of one power,
     Level level = Level::Peace;
     Bits foes = 0;                                              // at war with
     int16_t lost = 0;                                           // thousandths of its army lost in the war it is in
+    int16_t land = 0;                                           // thousandths of its country in enemy hands
     bool capital = true;                                        // still holds it
     bool beaten = false;                                        // no army in the field
     int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
@@ -107,8 +115,10 @@ struct View {
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
-enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again };
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown };
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
+// Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
+// LayDown: the army of `by` goes into captivity; its government has gone abroad or gives way.
 // Ask: the player's own state wants to do this row in Act::due days; answer() says yes, not yet or no, and silence is yes.
 struct Act { int32_t day = 0; int8_t by = -1, about = -1; What what = What::Told; int16_t question = -1, row = -1; int32_t due = 0; std::string text; };
 enum class Reply : uint8_t { None, Go, Later, No };
@@ -137,7 +147,7 @@ public:
     // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
     struct Choice {
         int question = -1;
-        enum Kind : uint8_t { Day, Offer, Back } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go
+        enum Kind : uint8_t { Day, Offer, Back, Terms } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept
         int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
         int32_t due = 0;
         bool force = false;
@@ -150,6 +160,11 @@ public:
     void refused(int by, int target);                           // the player does not want what was planned against this one: whatever is open between them rests
     void show(const View& v) { last_ = v; }                     // for questions between two mornings
     std::vector<int> wouldFight(int by, int target) const;      // who would, for the target, if it were attacked now: nobody's temper is known
+    // Would it take up arms if it were attacked now, or give way within hours as Denmark did?
+    bool resists(int p, int against) const;
+    // How firmly it goes on fighting him, tenths: as firm as it was when it was attacked, and what the war has done to it since, to be taken off.
+    Sum endures(int p, int against) const;
+    int worn(int p) const;
     bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
     // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
     bool claim(int question);
@@ -225,6 +240,10 @@ private:
     int heeds(int claimant, int risk) const;
     int unready(int claimant, int question) const;
     int calm(int by, int of) const;
+    struct Plea { int32_t due = 0; int8_t by = -1, to = -1; uint8_t ending = 0, order = 0; };
+    void ends();                                                // who can fight no longer asks for terms
+    void conclude(int by, int to, const Data::Ending& e);
+    std::string plight(int p, int against) const;
     void row(int r);
     void carry(int r);
 
@@ -242,6 +261,8 @@ private:
     Bits released_[kPowers] = {};                               // those whose old alliance with it is worth nothing any more
     uint8_t broken_[kPowers] = {};                              // signatures broken
     int32_t signed_[kPowers] = {};              // the day of the last agreement it signed over a claim of its own, until it breaks it
+    int32_t atWar_[kPowers] = {}, pled_[kPowers] = {};          // the day its war began, -1; it does not ask again before this day
+    std::vector<Plea> pleas_;                                   // what lies before the player
     std::vector<Act> out_;
 };
 }  // namespace states

@@ -120,8 +120,8 @@ int main(int argc, char** argv) {
             Rough w = world(d, s, 0, 100, p("DE"));
             std::vector<std::pair<States::Choice, uint8_t>> given;     // and the stage it was given at
             while (w.view.day < calendar::dayOf(1940, 1, 1)) {
-                for (auto& c : w.states.choices()) w.states.order(c.question, c.kind, force), ++seen[c.kind], given.push_back({c, w.states.crisis(c.question).stage});
-                wrong += !w.states.choices().empty();           // answered, and off his desk
+                for (auto& c : w.states.choices()) if (c.kind != States::Choice::Terms) w.states.order(c.question, c.kind, force), ++seen[c.kind], given.push_back({c, w.states.crisis(c.question).stage});
+                for (auto& c : w.states.choices()) wrong += c.kind != States::Choice::Terms;    // answered, and off his desk
                 w.day();
                 std::erase_if(given, [&](auto& g) {             // carried out on its day, not before
                     const auto now = w.states.crisis(g.first.question).stage;

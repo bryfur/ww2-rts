@@ -484,6 +484,9 @@ public:
     bool resting(int unit) const;                               // at that, or being turned into another kind
     Progress progress(int unit) const;
     // Treaties (terms.cpp). settle() ends a war between the two if there is one, and hands the areas over; it asks nobody.
+    // This country fights no more: its men go home (`home`) or into captivity, and what each side holds it keeps.
+    // truce: its enemies are at peace with it from now on. Without it the enemy goes on taking the country, which nobody defends.
+    void stops(uint8_t nation, bool home, bool truce, const std::string& text);
     void settle(const Terms& t);
     void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is

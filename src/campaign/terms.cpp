@@ -39,6 +39,24 @@ void Campaign::peace(uint8_t a, uint8_t b) {
     rebuild();
 }
 
+void Campaign::stops(uint8_t nation, bool home, bool truce, const std::string& text) {
+    Nation& a = nations[nation];
+    if (a.fallen) return;
+    if (home) for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.state != State::Away) {
+        u.men = 0, u.tanks = u.broken = u.guns = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;
+        u.train = Rail::None, u.state = State::Disbanded;
+    }
+    if (home) for (Wing& w : wings) if (w.nation == nation) w.planes = w.ready = 0;
+    a.fallen = true;                                            // whoever has not gone home is taken prisoner within the hour
+    if (home) a.rearLeft = 0; else rearGoes(nation, a.rearLeft, false);
+    if (truce) {
+        for (Nation& o : nations) if (o.foes >> nation & 1) o.foes &= ~(1ull << nation);
+        a.foes = 0, a.warSince = -1;
+    }
+    say(Event::Fallen, nation, -1, 3, text);
+    rebuild();
+}
+
 // To the nearest square of its own country with room for it.
 void Campaign::goHome(Unit& u) {
     const Ground& g = *ground;

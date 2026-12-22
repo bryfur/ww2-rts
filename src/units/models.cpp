@@ -965,7 +965,9 @@ bool turretOf(Model hull, int k, Mount& out) {
     default: return false;
     }
 }
+bool (*packedMuzzle)(Model, float, int, Vec3&, bool&) = nullptr;
 Vec3 muzzleAt(Model hull, float aim, int turret, bool& turns) {
+    if (Vec3 own; packedMuzzle && packedMuzzle(hull, aim, turret, own, turns)) return own;
     Mount on;
     if (turns = turretOf(hull, turret, on); !turns) return muzzleOf(hull);
     const Vec3 m = muzzleOf(on.turret);

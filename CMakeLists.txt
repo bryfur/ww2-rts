@@ -31,13 +31,14 @@ FetchContent_MakeAvailable(SDL3 VulkanHeaders volk vma stb)
 find_program(GLSLANG glslangValidator REQUIRED)
 # Sources are found by folder, so adding a file never touches this one.
 file(GLOB SHADERS RELATIVE ${CMAKE_SOURCE_DIR}/shaders CONFIGURE_DEPENDS shaders/*.vert shaders/*.frag shaders/*.comp)
+file(GLOB SHARED CONFIGURE_DEPENDS shaders/*.glsl)
 set(SPV ${CMAKE_BINARY_DIR}/spv)
 file(MAKE_DIRECTORY ${SPV})
 foreach(s ${SHADERS})
   string(REPLACE "." "_" n ${s})
   add_custom_command(OUTPUT ${SPV}/${n}.h
     COMMAND ${GLSLANG} -V --target-env vulkan1.3 -I${CMAKE_SOURCE_DIR}/shaders --vn ${n} -o ${SPV}/${n}.h ${CMAKE_SOURCE_DIR}/shaders/${s}
-    DEPENDS shaders/${s} shaders/common.glsl shaders/fields.glsl VERBATIM)
+    DEPENDS shaders/${s} ${SHARED} VERBATIM)
   list(APPEND SPV_H ${SPV}/${n}.h)
 endforeach()
 

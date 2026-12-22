@@ -43,6 +43,7 @@ float known(const Stage& s, sim::Side player, int company) {
 
 void Figures::init(app::View& v) {
     Gpu& gpu = v.gpu;
+    usePack(v);
     const size_t vb = models_.vertices.size() * sizeof(Vertex), bb = models_.bones.size() * sizeof(Bone);
     mesh_ = gpu.buffer(vb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     bones_ = gpu.buffer(bb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
@@ -74,6 +75,7 @@ void Figures::add(Model m, float dist, const Figure& f) {
 
 // A thing with all that belongs to it. `up` leans the parts with the whole, to first order.
 void Figures::show(Model m, float dist, Figure f, const Pose& p) {
+    if (packed(m, dist, f, p)) return;
     f.pose = frameOf(p.clip, p.phase);
     add(m, dist, f);
     if (man(m) || m == Horse) return;

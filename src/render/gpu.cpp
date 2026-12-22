@@ -70,7 +70,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
         }
     }
     if (!physical_) { fprintf(stderr, "no Vulkan 1.3 device\n"); std::exit(1); }
-    name = props.deviceName;
+    name = props.deviceName, small = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU;
     tick_ = props.limits.timestampPeriod;
 
     float prio = 1;
@@ -81,7 +81,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     VkPhysicalDeviceVulkan12Features f12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, &f13};
     f12.bufferDeviceAddress = f12.scalarBlockLayout = f12.timelineSemaphore = f12.hostQueryReset = VK_TRUE;
     VkPhysicalDeviceFeatures2 f{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f12};
-    f.features.samplerAnisotropy = VK_TRUE;
+    f.features.samplerAnisotropy = f.features.textureCompressionBC = VK_TRUE;
     VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &f};
     const char* swap = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
     dci.queueCreateInfoCount = 1, dci.pQueueCreateInfos = &qci;
@@ -130,6 +130,9 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     vkCheck(vkCreateSampler(device, &sm, nullptr, &linear_), "sampler");
     sm.addressModeU = sm.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT, sm.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
     vkCheck(vkCreateSampler(device, &sm, nullptr, &repeat_), "sampler");
+    sm.anisotropyEnable = VK_TRUE, sm.maxAnisotropy = small ? 2.0f : 8.0f;
+    vkCheck(vkCreateSampler(device, &sm, nullptr, &slanted_), "sampler");
+    sm.anisotropyEnable = VK_FALSE;
     sm.addressModeU = sm.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, sm.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
     sm.compareEnable = VK_TRUE, sm.compareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
     vkCheck(vkCreateSampler(device, &sm, nullptr, &compare_), "sampler");
@@ -150,7 +153,7 @@ Gpu::~Gpu() {
     for (auto s : rendered_) vkDestroySemaphore(device, s, nullptr);
     if (swapchain_) vkDestroySwapchainKHR(device, swapchain_, nullptr);
     vkDestroyDescriptorPool(device, sets_, nullptr);
-    vkDestroySampler(device, linear_, nullptr), vkDestroySampler(device, nearest_, nullptr), vkDestroySampler(device, repeat_, nullptr), vkDestroySampler(device, compare_, nullptr);
+    vkDestroySampler(device, linear_, nullptr), vkDestroySampler(device, nearest_, nullptr), vkDestroySampler(device, repeat_, nullptr), vkDestroySampler(device, compare_, nullptr), vkDestroySampler(device, slanted_, nullptr);
     vkDestroySemaphore(device, timeline_, nullptr);
     vmaDestroyAllocator(vma_);
     vkDestroyDevice(device, nullptr);
@@ -338,10 +341,11 @@ void Gpu::destroy(Image& i) {
     i = {};
 }
 
-VkPipelineLayout Gpu::layout(uint32_t pushBytes, VkDescriptorSetLayout set) {
+VkPipelineLayout Gpu::layout(uint32_t pushBytes, VkDescriptorSetLayout set, VkDescriptorSetLayout second) {
+    const VkDescriptorSetLayout both[2] = {set, second};
     VkPushConstantRange r{VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, pushBytes};
     VkPipelineLayoutCreateInfo c{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
-    c.setLayoutCount = set ? 1 : 0, c.pSetLayouts = &set;
+    c.setLayoutCount = second ? 2 : set ? 1 : 0, c.pSetLayouts = both;
     c.pushConstantRangeCount = pushBytes ? 1 : 0, c.pPushConstantRanges = &r;
     VkPipelineLayout l;
     vkCheck(vkCreatePipelineLayout(device, &c, nullptr, &l), "pipeline layout");
@@ -360,7 +364,7 @@ VkPipeline Gpu::pipeline(const PipelineInfo& p) {
         st[i].stage = i ? VK_SHADER_STAGE_FRAGMENT_BIT : VK_SHADER_STAGE_VERTEX_BIT, st[i].module = m[i], st[i].pName = "main";
     }
     VkPipelineRenderingCreateInfo r{VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
-    r.colorAttachmentCount = stages - 1, r.pColorAttachmentFormats = &p.colour, r.depthAttachmentFormat = p.depth;
+    r.colorAttachmentCount = p.colour != VK_FORMAT_UNDEFINED, r.pColorAttachmentFormats = &p.colour, r.depthAttachmentFormat = p.depth;
     VkPipelineVertexInputStateCreateInfo vi{VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
     VkPipelineInputAssemblyStateCreateInfo ia{VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};
     ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
@@ -378,7 +382,7 @@ VkPipeline Gpu::pipeline(const PipelineInfo& p) {
     ba.srcColorBlendFactor = ba.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
     ba.dstColorBlendFactor = ba.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
     VkPipelineColorBlendStateCreateInfo cb{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
-    cb.attachmentCount = stages - 1, cb.pAttachments = &ba;
+    cb.attachmentCount = r.colorAttachmentCount, cb.pAttachments = &ba;
     VkDynamicState dy[2] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
     VkPipelineDynamicStateCreateInfo dn{VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO};
     dn.dynamicStateCount = 2, dn.pDynamicStates = dy;
@@ -409,7 +413,7 @@ VkDescriptorSet Gpu::set(VkDescriptorSetLayout l) {
     return s;
 }
 void Gpu::write(VkDescriptorSet s, uint32_t binding, const Image& i, Sampling how) {
-    VkDescriptorImageInfo d{how == Nearest ? nearest_ : how == Linear ? linear_ : how == Repeat ? repeat_ : compare_, i.view, VK_IMAGE_LAYOUT_GENERAL};
+    VkDescriptorImageInfo d{how == Nearest ? nearest_ : how == Linear ? linear_ : how == Repeat ? repeat_ : how == Slanted ? slanted_ : compare_, i.view, VK_IMAGE_LAYOUT_GENERAL};
     VkWriteDescriptorSet w{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
     w.dstSet = s, w.dstBinding = binding, w.descriptorCount = 1, w.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, w.pImageInfo = &d;
     vkUpdateDescriptorSets(device, 1, &w, 0, nullptr);

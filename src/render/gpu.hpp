@@ -39,7 +39,7 @@ struct PipelineInfo {
     bool write = true, blend = false;
     VkCompareOp compare = VK_COMPARE_OP_GREATER_OR_EQUAL;
     VkCullModeFlags cull = VK_CULL_MODE_NONE;
-    float bias = 0;                     // depth bias; with no fragment shader the pipeline writes depth only
+    float bias = 0;                     // depth bias; with no colour format the pipeline writes depth only
 };
 
 class Gpu {
@@ -62,11 +62,11 @@ public:
                 VkSampleCountFlagBits samples = VK_SAMPLE_COUNT_1_BIT, bool array = false, uint32_t mips = 1);
     void destroy(Buffer& b);
     void destroy(Image& i);
-    VkPipelineLayout layout(uint32_t pushBytes, VkDescriptorSetLayout set = VK_NULL_HANDLE);
+    VkPipelineLayout layout(uint32_t pushBytes, VkDescriptorSetLayout set = VK_NULL_HANDLE, VkDescriptorSetLayout second = VK_NULL_HANDLE);
     VkPipeline pipeline(const PipelineInfo& p);
     VkDescriptorSetLayout setLayout(uint32_t textures);
     VkDescriptorSet set(VkDescriptorSetLayout l);
-    enum Sampling { Nearest, Linear, Repeat, Compare };
+    enum Sampling { Nearest, Linear, Repeat, Compare, Slanted };      // Slanted: repeats, with mip levels, sharp at low angles
     void write(VkDescriptorSet s, uint32_t binding, const Image& i, Sampling how);
     // Everything uses the general layout, so one memory barrier covers all of it.
     void barrier(VkPipelineStageFlags2 from, VkAccessFlags2 fromAccess, VkPipelineStageFlags2 to, VkAccessFlags2 toAccess);
@@ -81,6 +81,7 @@ public:
     uint64_t frame = 0;
     static constexpr int kFrames = 2;
     std::string name;
+    bool small = false;                                 // no graphics card of its own: spare it
 
 private:
     void swapchain();
@@ -111,7 +112,7 @@ private:
     bool stale_ = false;
     VkSemaphore timeline_ = VK_NULL_HANDLE;
     VkDescriptorPool sets_ = VK_NULL_HANDLE;
-    VkSampler linear_ = VK_NULL_HANDLE, nearest_ = VK_NULL_HANDLE, repeat_ = VK_NULL_HANDLE, compare_ = VK_NULL_HANDLE;
+    VkSampler linear_ = VK_NULL_HANDLE, nearest_ = VK_NULL_HANDLE, repeat_ = VK_NULL_HANDLE, compare_ = VK_NULL_HANDLE, slanted_ = VK_NULL_HANDLE;
     float tick_ = 1;
 };
 

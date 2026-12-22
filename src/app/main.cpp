@@ -16,6 +16,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 double seconds(Clock::duration d) { return std::chrono::duration<double>(d).count(); }
 
+constexpr double kField[2] = {18.9203, 50.9699};        // open fields south of Mokra, where --view shows models
 struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
@@ -25,6 +26,7 @@ struct Options {
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots;
+    std::string view;                                   // show these models instead of the war; see src/app/viewer.cpp
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
 };
 
@@ -51,6 +53,7 @@ private:
     map::Weather weather_;
     Gpu gpu_;
     Terrain terrain_;
+    render::Models models_;
     Text text_;
     Labels labels_;
     Camera cam_;
@@ -58,7 +61,7 @@ private:
     std::vector<std::unique_ptr<app::Layer>> layers_;
     app::View view(float dt) {
         float w = float(gpu_.target.width), h = float(gpu_.target.height);
-        return {gpu_, terrain_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080) * game_.paper, time_, dt, kHdr, kDepth, VkSampleCountFlagBits(opt_.samples)};
+        return {gpu_, terrain_, models_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080) * game_.paper, time_, dt, kHdr, kDepth, VkSampleCountFlagBits(opt_.samples)};
     }
     Image colour_, depth_, hdr_;
     VkDescriptorSetLayout postSetLayout_ = VK_NULL_HANDLE;
@@ -104,8 +107,10 @@ void App::render(float dt, bool text) {
     terrain_.prepare(cam_, w / h, h, time_, dt);
     gpu_.stamp("stream");
     app::View v = view(dt);
+    models_.begin(terrain_.frame.pixel);
     for (auto& l : layers_) l->update(v, game_);
-    terrain_.shadows([&] { for (auto& l : layers_) l->shadow(v, game_); });
+    models_.end();
+    terrain_.shadows([&] { models_.draw(terrain_.frameAddress, terrain_.set(), true); for (auto& l : layers_) l->shadow(v, game_); });
     gpu_.stamp("shadows");
 
     VkCommandBuffer c = gpu_.cmd;
@@ -122,7 +127,7 @@ void App::render(float dt, bool text) {
     VkViewport vp{0, 0, w, h, 0, 1};
     vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
     vkCmdBeginRendering(c, &ri);
-    terrain_.draw([&] { for (auto& l : layers_) l->draw(v, game_); });
+    terrain_.draw([&] { models_.draw(terrain_.frameAddress, terrain_.set()); for (auto& l : layers_) l->draw(v, game_); });
     vkCmdEndRendering(c);
     gpu_.stamp("land");
 
@@ -163,6 +168,7 @@ void App::hud(float w, float h) {
     auto& st = terrain_.stats;
     snprintf(b, sizeof b, "tiles %d of %d, waiting for %d", st.tiles, st.resident, st.pending), line(b);
     snprintf(b, sizeof b, "trees and houses %d", st.things), line(b);
+    snprintf(b, sizeof b, "models %d in %d draws, %.2f million triangles", models_.stats.things, models_.stats.draws, models_.stats.triangles / 1e6), line(b);
 }
 
 void App::zoom(double factor, double sx, double sy) {
@@ -355,20 +361,29 @@ int App::run(const Options& o) {
     PipelineInfo p{full_vert, post_frag, postLayout_, gpu_.target.format};
     post_ = gpu_.pipeline(p);
     terrain_.init(gpu_, world_, kHdr, kDepth, VkSampleCountFlagBits(o.samples));
+    {
+        const char* file = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
+        const auto t = Clock::now();
+        if (models_.init(gpu_, file ? file : o.data + "/models.pack", terrain_.setLayout(), kHdr, kDepth, VkSampleCountFlagBits(o.samples), gpu_.small, error))
+            printf("%zu models of our own, %u texture pages, in %.0f ms\n", models_.pack().models.size(), models_.pack().pages, seconds(Clock::now() - t) * 1000);
+        else fprintf(stderr, "%s: drawn with the simple shapes\n", error.c_str());
+        if (gpu_.small) models_.fine = 0.6f;
+    }
     game_.staff = o.staff;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
     targets();
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
-    layers_.push_back(app::makeEconomy());
-    layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
+    if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
+    else layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
+    if (!o.view.empty()) map::project(kField[0], kField[1], cam_.x, cam_.y), cam_.dist = goal_ = 120;
 
     int result = 0;
     if (!o.shots.empty()) result = shots();
@@ -398,7 +413,7 @@ int App::run(const Options& o) {
     gpu_.waitIdle();
     for (auto& l : layers_) l->shutdown(gpu_);
     layers_.clear();
-    terrain_.shutdown(), text_.shutdown();
+    models_.shutdown(), terrain_.shutdown(), text_.shutdown();
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
     vkDestroyPipeline(gpu_.device, post_, nullptr), vkDestroyPipelineLayout(gpu_.device, postLayout_, nullptr), vkDestroyDescriptorSetLayout(gpu_.device, postSetLayout_, nullptr);
     return result;
@@ -430,13 +445,17 @@ int main(int argc, char** argv) {
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--no-battle") o.battle = false;
         else if (a == "--windowed") o.windowed = true;
+        else if (a == "--view") { o.view = value(), o.battle = false; if (o.hour == -1) o.hour = -2; }
         else if (a == "--shot") {
             Shot s;
             char file[256] = "";
-            if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+            if (!o.view.empty()) {                      // --view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]
+                if (sscanf(value(), "%255[^:]:%lf:%lf:%lf", file, &s.dist, &s.yaw, &s.tilt) < 2) { fprintf(stderr, "--view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+                s.lon = kField[0], s.lat = kField[1];
+            } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE] [--view MODELS]\n");
             return 2;
         }
     }

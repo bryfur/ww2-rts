@@ -878,7 +878,7 @@ def _(t):                                       # the crank at 0.05, 0.29 with 1
         g = 1 - 2 * s
         a = -TAU * t + math.pi * s
         p.foot[s], p.footr[s], p.knee[s] = V(0.05 + 0.17 * math.cos(a) - 0.09, 0.105 * g, 0.29 + 0.17 * math.sin(a) + 0.01), V(0, 8 + 10 * math.cos(a), 0), V(1, 0.05 * g, 0.2)
-        p.hand[s] = (V(0.33, 0.24 * g, 1.05), V(0.9, 0, -0.35), V(0.0, -1 * g, 0.0))
+        p.hand[s] = (V(0.105, 0.272 * g, 1.063), V(0.35, 0.36 * g, -0.86), V(0.9, 0, 0.36))           # on the grips, which run back from the bar: 0.09 to 0.18, 0.275, 0.98
         p.elbow[s] = V(-0.6, 0.6 * g, -0.8)
     p.head = V(4 * S(t), 2, 0)
     sling(p, 1)

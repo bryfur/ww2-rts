@@ -1,4 +1,5 @@
 #include "stage.hpp"
+#include "map/world.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -111,6 +112,18 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         }
     }
     wake_.notify_one();
+    // WW2_STANDS: who can be seen where, for taking pictures.
+    static const bool tell = std::getenv("WW2_STANDS");
+    static int told = -1;
+    if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
+        told = tick;
+        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : 9) {
+            const sim::Company& m = s.now->companies[i];
+            double lon, lat;
+            map::unproject(s.scene.x + m.x / 10.0, s.scene.y + m.y / 10.0, lon, lat);
+            printf("%02d:%02d %.4f:%.4f %s, %d men, %s%s\n", tick / 60, tick % 60, lon, lat, m.name.c_str(), m.men, m.gone() ? "gone" : m.moving ? "marching" : m.path.empty() ? "standing" : "halted", s.contact ? ", in contact" : "");
+        }
+    }
 }
 
 // ---- The thread ------------------------------------------------------------------------------------------------

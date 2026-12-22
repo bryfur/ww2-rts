@@ -1,0 +1,53 @@
+// The life behind the front near the camera, out of src/campaign/rear.*, as one more stand: its companies are groups on the road.
+// A thread of its own works some minutes ahead of the clock, as Stage does for the divisions.
+#pragma once
+#include "app/game.hpp"
+#include "campaign/rear.hpp"
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <thread>
+
+namespace app {
+
+class Behind {
+public:
+    ~Behind() { stop(); }
+    void init(deploy::Chart& chart, const battlefield::Layout& layout, Game& g);        // adds its outfits to Game::outfits
+    // Once a frame, after the divisions have been put among Game::stands. `known`: as for Stage.
+    void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known);
+    void clear();
+    void stop();
+private:
+    static constexpr int kSlots = 240, kAhead = 5;              // groups at a time; minutes worked out in advance
+    struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; int made; std::vector<int32_t> ids; std::vector<int16_t> outfits; std::vector<uint8_t> nations; };
+    void work();
+    void minute(int tick, double x, double y);
+    deploy::Chart* chart_ = nullptr;
+    const battlefield::Layout* layout_ = nullptr;
+    int outfit_ = 0;                                            // the first of ours in Game::outfits
+    deploy::Losses losses_;
+    int hour_ = -1;
+    double x_ = 1e18, y_ = 0;                                   // for where the war was asked last
+    Stand stand_;
+    // Under the lock:
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    std::shared_ptr<const deploy::Glimpse> news_;               // what the war says round the camera
+    std::shared_ptr<const campaign::Ground> ground_;
+    uint8_t player_ = 0;
+    uint64_t friends_ = 0;
+    bool fresh_ = false, anew_ = false, quit_ = false;
+    int wanted_ = -1, heard_ = 0;                               // the minute on the clock; the last for which the war has spoken
+    double atX_ = 0, atY_ = 0;
+    std::deque<Frame> ready_;
+    // The worker's own:
+    std::unique_ptr<deploy::Rear> rear_;
+    sim::Battle battle_;
+    scenario::Scene scene_;
+    struct Slot { uint64_t id = 0; int look = -1, free = 0; };  // look: folk and nation; free: the minute from which another may have it
+    std::vector<Slot> slots_;
+    int made_ = 0;                                              // how often the slots have been dealt out anew
+    std::thread thread_;
+};
+}  // namespace app

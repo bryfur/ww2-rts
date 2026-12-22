@@ -359,7 +359,15 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         for (std::istringstream s(ch.text(r, "into")); s >> one;) q.into.push_back(one);
         if (auto t = typeAt.find(plain(ch.text(r, "type"))); t != typeAt.end()) q.type = t->second;
         else if (!ch.text(r, "type").empty()) notes.push_back("unit_changes.tsv: " + q.id + ": unknown type " + ch.text(r, "type"));
+        q.needs = ch.text(r, "needs");
         if (q.hour >= 0) c.changes.push_back(q);
+    }
+    if (Table rb; rb.read(f.oob + "/rebuilt.tsv")) for (auto& r : rb.rows) if (rb.text(r, "becomes").empty()) {
+        Rebuilt q;
+        q.id = rb.text(r, "id"), q.invaded = rb.text(r, "when") == "invaded";
+        std::string one;
+        for (std::istringstream s(rb.text(r, "made_of")); s >> one;) q.from.push_back(one);
+        c.rebuilt.push_back(std::move(q));
     }
     std::stable_sort(c.changes.begin(), c.changes.end(), [](const Change& a, const Change& b) { return a.hour < b.hour; });
 
@@ -381,10 +389,18 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.cell = place(a.number(r, "lon", 0), a.number(r, "lat", 0));
         if (w.nation && w.cell >= 0) c.wings.push_back(w);
     }
-    // With the real squadrons in data/oob, those replace the groups above: squadrons of one kind within 100 km of each other fly
-    // as one here. Quality and reach still come from air.tsv, by nation and kind.
+    for (auto& w : c.wings) w.ready = w.planes;
+    // With the real groups and squadrons in data/oob, those replace the ones above. Quality and reach still come from air.tsv, by nation and kind.
     Table sq;
     if (sq.read(f.oob + "/air_units.tsv")) {
+        std::map<std::string, int> commands, flying;
+        for (auto& r : sq.rows) if (sq.text(r, "level") == "command") {
+            AirHq q;
+            q.id = sq.text(r, "id"), q.name = sq.text(r, "name"), q.commander = sq.text(r, "commander"), q.nation = nation(sq.text(r, "nation"));
+            commands[q.id] = int(c.airHqs.size()), c.airHqs.push_back(std::move(q));
+        }
+        auto above = [&](const std::string& id) { auto it = commands.find(id); return int16_t(it == commands.end() ? -1 : it->second); };
+        for (auto& r : sq.rows) if (sq.text(r, "level") == "command") c.airHqs[size_t(commands[sq.text(r, "id")])].parent = above(sq.text(r, "parent"));
         std::vector<Wing> made;
         for (auto& r : sq.rows) {
             if (sq.text(r, "level") != "unit") continue;
@@ -395,21 +411,26 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             else if (is({"bomber", "light bomber", "heavy bomber", "long-range bomber", "torpedo bomber"})) w.role = Role::Bomber;
             else if (is({"dive bomber", "ground attack"})) w.role = Role::Dive;
             else if (is({"reconnaissance", "observation"})) w.role = Role::Recon;
-            else continue;                                      // transport, naval and weather flights
+            else if (is({"transport"})) w.role = Role::Transport;
+            else continue;                                      // naval and weather flights, staffs
             w.nation = nation(sq.text(r, "nation")), w.cell = place(sq.number(r, "lon", 0), sq.number(r, "lat", 0));
-            w.planes = int16_t(sq.number(r, "serviceable", sq.number(r, "strength", 0)));
-            if (!w.nation || w.cell < 0 || w.planes <= 0) continue;
-            bool found = false;
-            for (auto& o : made) if (!found && o.nation == w.nation && o.role == w.role && g->metres(o.cell, w.cell) < 100000) o.planes = o.start = int16_t(o.planes + w.planes), found = true;
-            if (found) continue;
-            static const char* kind[] = {"Fighters", "Bombers", "Dive bombers", "Reconnaissance"};
-            w.start = w.planes, w.quality = 70, w.reach = 350, w.name = std::string(kind[int(w.role)]) + " around " + sq.text(r, "base");
+            const double fit = sq.number(r, "serviceable", -1), all = sq.number(r, "strength", -1);
+            w.planes = int16_t(all > 0 ? all : fit > 0 ? fit * 1.15 : 0), w.ready = int16_t(fit >= 0 ? std::min<double>(fit, w.planes) : w.planes * 0.85);        // the usual state of a force in peace
+            if (!w.nation || w.cell < 0 || !g->land[size_t(w.cell)] || w.planes <= 0) continue;
+            w.start = w.planes, w.quality = 70, w.reach = w.role == Role::Transport ? 600 : 350, w.name = sq.text(r, "name"), w.plane = sq.text(r, "aircraft"), w.air = above(sq.text(r, "parent"));
             for (auto& o : c.wings) if (o.nation == w.nation && o.role == w.role) { w.quality = o.quality, w.reach = o.reach; break; }
-            made.push_back(w);
+            flying[sq.text(r, "id")] = int(made.size()), made.push_back(std::move(w));
         }
         if (!made.empty()) {
             std::erase_if(c.wings, [&](const Wing& o) { return std::any_of(made.begin(), made.end(), [&](const Wing& w) { return w.nation == o.nation; }); });
+            const int before = int(c.wings.size());
             c.wings.insert(c.wings.end(), made.begin(), made.end());
+            if (Table m; m.read(f.oob + "/air_moves.tsv")) for (auto& r : m.rows) {
+                auto it = flying.find(m.text(r, "id"));
+                const int cell = place(m.number(r, "lon", 0), m.number(r, "lat", 0));
+                if (it == flying.end() || cell < 0) { notes.push_back("air_moves.tsv: no squadron " + m.text(r, "id")); continue; }
+                c.airMoves.push_back({hourOf(m.text(r, "date"), 0), before + it->second, cell});
+            }
         }
     }
 
@@ -454,6 +475,20 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
+
+    // How each army mobilises. The start of 1939 finds them called up already, with days of its own in units.tsv.
+    if (Table m; m.read(f.oob + "/mobilise.tsv")) for (auto& r : m.rows) if (m.text(r, "start") == "1939-09-01") {
+        Wave w;
+        double a = 0, b = 0;
+        const std::string days = m.text(r, "days"), many = m.text(r, "divisions");
+        const int n = std::sscanf(days.c_str(), "%lf-%lf", &a, &b);
+        int least = 0, most = 0;
+        if (std::sscanf(many.c_str(), "%d-%d", &least, &most) < 2) most = least;
+        if (!(w.nation = nation(m.text(r, "nation"))) || n < 1) { notes.push_back("mobilise.tsv: " + m.text(r, "nation") + ", " + m.text(r, "wave")); continue; }
+        w.first = int16_t(std::lround(a * 2)), w.last = int16_t(std::lround((n > 1 ? b : a) * 2)), w.divisions = int16_t(most), w.name = m.text(r, "wave");
+        c.waves.push_back(std::move(w));
+    }
+    for (size_t n = 1; n < c.nations.size(); ++n) c.assignWaves(uint8_t(n), true);
 
     // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
     auto files = std::make_shared<nation::Files>();

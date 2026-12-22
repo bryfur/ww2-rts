@@ -1,0 +1,102 @@
+// Life behind the front in September 1939: who is on the roads round some places, that nobody jumps, that people go away from
+// the enemy and columns come from a railway, and what it costs. Needs the map: WW2_DATA or ~/ww2-data.
+//   test_rear [--at LON:LAT:DAY:HOUR]
+#include "map/world.hpp"
+#include "rear.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+using namespace campaign;
+
+namespace {
+int faults = 0;
+void check(bool ok, const char* what, double got = 0) { printf("  %-4s %s (%g)\n", ok ? "ok" : "OFF", what, got), faults += !ok; }
+using Clock = std::chrono::steady_clock;
+double since(Clock::time_point t) { return std::chrono::duration<double, std::milli>(Clock::now() - t).count(); }
+const char* const names[] = {"supply columns", "ambulances", "walking wounded", "prisoners", "refugees"};
+struct Look { const char* name; double lon, lat; int day, hour; };
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::vector<Look> looks = {{"Czestochowa", 19.12, 50.81, 2, 11}, {"Lodz", 19.46, 51.77, 5, 10}, {"Garwolin", 21.62, 51.90, 7, 11}, {"Tarnow", 20.98, 50.01, 6, 15}, {"Siedlce", 22.27, 52.17, 8, 23}, {"Radom", 21.15, 51.40, 13, 9}, {"Lowicz", 19.94, 52.11, 19, 10}};
+    Look own{"there", 0, 0, 1, 12};
+    if (argc > 2 && !std::strcmp(argv[1], "--at") && std::sscanf(argv[2], "%lf:%lf:%d:%d", &own.lon, &own.lat, &own.day, &own.hour) == 4) looks = {own};
+    const char *data = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
+    const std::string dir = data ? data : std::string(home ? home : ".") + "/ww2-data";
+    map::World world;
+    std::string error;
+    if (!world.open(dir + "/europe.map", dir + "/europe.vec", error)) return printf("no map, nothing tested: %s\n", error.c_str()), 0;
+    auto ground = readGround(world, error);
+    Campaign c;
+    std::vector<std::string> notes;
+    const Files files = findFiles(argv[0]);
+    battlefield::Layout layout;
+    if (!ground || !readStart(files, world, ground, c, error, notes) || !battlefield::readLayout(files.oob, c, layout, error)) return printf("%s\n", error.c_str()), 1;
+    deploy::Chart chart(world);
+    deploy::Losses losses;
+    const uint64_t untouched = c.hash();
+    { auto s = deploy::behind(deploy::glimpse(c, losses, 0, 0), layout, 20e3); check(c.hash() == untouched, "looking changes nothing", double(s.size())); }
+
+    double worst = 0, asked = 0, thought = 0, stepped = 0;
+    int total[5] = {}, wrong = 0, late = 0, pairs = 0, through = 0;
+    for (auto& l : looks) {
+        while (c.hour < (l.day - 1) * 24 + l.hour) c.step(), losses.hear(c);
+        double x, y;
+        map::project(l.lon, l.lat, x, y);
+        deploy::Rear r(chart, c.ground);
+        std::map<uint64_t, deploy::Point> was;
+        int streams[5] = {}, parties[5] = {}, men = 0, down = 0, most = 0;
+        if (argc > 2) for (auto& u : c.units) if (!u.gone_() && u.cell >= 0 && std::hypot(c.ground->mapX(u.cell) - x, c.ground->mapY(u.cell) - y) < 40e3)
+            printf("       [%d] %s (%s), %.0f km off: railhead %d km, supply %d, shells %d, fuel %d, lost %.1f an hour, cut off %d h\n", u.been.empty() ? -1 : int(u.been.back().kind), u.name.c_str(), c.nations[u.nation].name.c_str(), std::hypot(c.ground->mapX(u.cell) - x, c.ground->mapY(u.cell) - y) / 1000, c.haul[size_t(u.cell)], u.supply, u.ammo, u.fuel, double(losses.lately[size_t(&u - c.units.data())]), u.cut);
+        for (int h = 0; h < 3; ++h) {
+            auto t0 = Clock::now();
+            const auto news = deploy::glimpse(c, losses, x, y);
+            asked = std::max(asked, since(t0)), t0 = Clock::now();
+            auto s = deploy::behind(news, layout, 14e3);
+            thought = std::max(thought, since(t0));
+            for (auto& q : s) {
+                if (!h) ++streams[q.kind];
+                if (!h && argc > 2 && q.kind != deploy::Stream::Refugees) printf("       %s for %s: %zu squares, one every %.0f minutes\n", deploy::folk[q.folk].name, q.unit < 0 ? "" : c.units[size_t(q.unit)].name.c_str(), q.cells.size(), q.every);
+                if (q.kind == deploy::Stream::Supply) wrong += c.haul[size_t(q.cells[0])] != 0;
+                if (q.kind == deploy::Stream::Refugees && c.owner[size_t(q.cells[0])] == q.nation) late += c.hostileNear(q.cells.back(), q.nation) > 0;       // into the enemy's arms
+            }
+            r.hear(std::move(s), c.hour * 60);
+            for (int m = c.hour * 60; m < c.hour * 60 + 60; ++m) {
+                t0 = Clock::now();
+                r.to(m), r.place(x, y, 12e3);
+                stepped = std::max(stepped, since(t0));
+                std::map<uint64_t, deploy::Point> now;
+                int here = 0;
+                for (auto& p : r.parties()) if (p.here) {
+                    now[p.id] = p.at, ++here, down += p.down;
+                    if (auto it = was.find(p.id); it != was.end()) if (const double d = std::hypot(p.at.x - it->second.x, p.at.y - it->second.y) / p.stream->pace; d > worst) worst = d;
+                    if (m == c.hour * 60 && !h) {
+                        ++parties[p.stream->kind], ++total[p.stream->kind];
+                        men += deploy::folk[p.folk].men;
+                    }
+                }
+                // Nobody walks through somebody of the same kind.
+                if (m % 20 == 0) for (auto& p : r.parties()) if (p.here && p.moving) for (auto& q : r.parties()) if (&p < &q && q.here && q.moving && p.stream->kind == q.stream->kind && p.back == q.back && p.folk != deploy::Guards && q.folk != deploy::Guards) {
+                    ++pairs, through += std::hypot(p.at.x - q.at.x, p.at.y - q.at.y) < p.stream->length / 3;
+                }
+                most = std::max(most, here), was = std::move(now);
+            }
+            c.step(), losses.hear(c);
+        }
+        printf("  %s, %d September, %02d:00, within 12 km: %d people;", l.name, l.day, l.hour, men);
+        for (int k = 0; k < 5; ++k) printf(" %d %s of %d streams;", parties[k], names[k], streams[k]);
+        printf(" at most %d groups; %d group-minutes under aircraft\n", most, down);
+    }
+    check(!wrong, "columns that set out where no railway is", wrong);
+    check(!late, "refugees who go to the enemy", late);
+    check(worst < 6, "longest way in a minute, in times of a group's pace", worst);
+    check(through * 100 <= pairs, "of all pairs, those in one another's place", through);
+    check(argc > 1 || (total[0] && total[2] && total[4]), "there are columns, wounded and refugees", total[0] + total[2] + total[4]);
+    printf("  dearest: %.2f ms to ask the war, in the frame; %.1f ms to see who goes where and %.0f ms for a minute, in a thread\n", asked, thought, stepped);
+    printf("%d failures\n", faults);
+    return faults > 0;
+}

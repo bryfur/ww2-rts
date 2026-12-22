@@ -55,22 +55,38 @@ def simple(p, tol, closed=False):
     return [p[i] for i in r] if len(r) > 2 else p
 
 
-VIEWS = [np.array(v, 'f4') for v in (((0, 1, 0), (0, 0, 1)), ((1, 0, 0), (0, 0, 1)), ((1, 0, 0), (0, 1, 0)), ((.707, .707, 0), (-.35, .35, .87)), ((.707, -.707, 0), (.35, .35, .87)))]
-
-def covers(tri, lo, size, n):
-    """The cells that triangles cover, looked at from the front, the side, above and two corners."""
-    out = np.zeros((len(VIEWS), n, n), bool)
-    for g, ax in zip(out, VIEWS):
-        q = ((tri - lo) @ ax.T) / size * n * .6 + n * (.02 if ax[1][0] == 0 and ax[0][0] != .707 else .35)
-        for t in q:
-            a, b = np.maximum(np.floor(t.min(0)), 0).astype(int), np.minimum(np.ceil(t.max(0)) + 1, n).astype(int)
+def covers(tri, lo, size):
+    """The cells that triangles cover: from the front, the side and above on the grid of the check in common/finish.py, then from two corners."""
+    n = 96
+    out = np.zeros((5, n, n), bool)
+    p = tri.reshape(-1, 3)
+    flat = [(p[:, q] - lo[q]) / size * (n - 4) + 2 for q in ([1, 2], [0, 2], [0, 1])]
+    for s in (1, -1):
+        c = (p - lo) / size - .5
+        flat.append(np.stack([(c[:, 0] + s * c[:, 1]) * .5 + .5, (-c[:, 0] * s * .3 + c[:, 1] * .3 + c[:, 2] * .8) * .5 + .7], 1) * n)
+    for g, q in zip(out, flat):
+        for t in q.reshape(-1, 3, 2):
+            a, b = np.clip(np.floor(t.min(0)), 0, n).astype(int), np.clip(np.ceil(t.max(0)) + 1, 0, n).astype(int)
             if (b <= a).any(): continue
             ys, xs = np.mgrid[a[1]:b[1], a[0]:b[0]]
             x, y = xs + .5, ys + .5
             d = lambda i, j: (t[j, 0] - t[i, 0]) * (y - t[i, 1]) - (t[j, 1] - t[i, 1]) * (x - t[i, 0])
             e = np.stack([d(0, 1), d(1, 2), d(2, 0)])
-            g[a[1]:b[1], a[0]:b[0]] |= (e >= -.3).all(0) | (e <= .3).all(0)
+            g[a[1]:b[1], a[0]:b[0]] |= (e >= -.6).all(0) | (e <= .6).all(0)
     return out
+
+
+def wider(g):
+    o = g.copy()
+    o[:, 1:] |= g[:, :-1]; o[:, :-1] |= g[:, 1:]; q = o.copy()
+    o[:, :, 1:] |= q[:, :, :-1]; o[:, :, :-1] |= q[:, :, 1:]
+    return o
+
+
+def fit(got, want):
+    """How alike two outlines are, from the front, the side and above, with one cell of play."""
+    a, b = wider(got), wider(want)
+    return [min((want[i] & a[i]).sum() / max(1, want[i].sum()), (got[i] & b[i]).sum() / max(1, got[i].sum())) for i in range(3)]
 
 
 def paired(pool):
@@ -132,9 +148,8 @@ class Part:
         """Eight corners: the lower four counter-clockwise from above, then the upper four."""
         p = [V(q) for q in list(lo) + list(hi)]
         f = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-        if not ch: return s.shell(p, f, mat, M, False)
-        fine = s.chamfered(p, f, ch)
-        return s.item(lambda level: (p, f) if level else fine, mat, M, False)
+        fine = s.chamfered(p, f, ch) if ch else (p, f)
+        return s.item(lambda level: (p, f[1:] if level > 2 else f) if level else fine, mat, M, False)         # nobody sees the underside from two kilometres
 
     @staticmethod
     def chamfered(p, f, ch):
@@ -357,35 +372,67 @@ class Model:
         for i in levels: s.coarse(i, LIMITS[kind][i])
         return s
 
+    def choose(s, level, limit):
+        """For a level: of all shells, in their simple form, those that fill most of the outline for their triangles. {part: numbers of shells}"""
+        def shells(level):
+            pool = []
+            for p in s.parts:
+                if p.same: continue
+                twins = [q for q in s.parts if q.same is p]
+                for i, (draw, mat, T, smooth, shown) in enumerate(p.items):
+                    if level not in shown: continue
+                    v, f = draw(level)
+                    if not f: continue
+                    w = np.array([T @ V(x) for x in v], 'f4')
+                    t = np.array([(q[0], q[k], q[k + 1]) for q in f for k in range(1, len(q) - 1)])
+                    tri = w[t]
+                    area = float(np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1).sum()) / 2
+                    put = [tri] + [((tri - np.array(p.origin)) * ([-1, -1, 1] if abs(q.turn) == 180 else 1)) + np.array(q.origin) for q in twins]
+                    pool.append([[(p, i)], 0, np.concatenate(put), len(t) * len(put), area * len(put), len(shown) < 4 and level > 1])
+            return pool
+        near = shells(0)
+        allp = np.concatenate([q[2] for q in near])
+        lo = allp.reshape(-1, 3).min(0); size = float((allp.reshape(-1, 3).max(0) - lo).max())
+        if not hasattr(s, 'outline'): s.outline = covers(allp, lo, size)
+        want, room = s.outline, wider(s.outline)
+        pool = paired(shells(level))
+        for q in pool: q.append(covers(q[2], lo, size))
+        limit = int(limit * .985)
+        cell = (size / 92) ** 2
+        def fill(chosen, ban=(), area=.01):
+            chosen = list(chosen)
+            have, left = np.zeros_like(want), limit - sum(q[3] for q in chosen)
+            for q in chosen: have |= q[-1]
+            rest = [q for q in pool if not any(q is c for c in chosen) and not any(q is c for c in ban)]
+            while True:
+                seen = wider(have)                              # what is next to something shown counts half
+                best, most = None, 0
+                for q in rest:
+                    if q[3] > left: continue
+                    new = q[-1] & ~have
+                    g = ((new & want & ~seen).sum() + .5 * (new & want & seen).sum() - .7 * (new & ~room).sum() + q[4] / cell * area + (1e6 if q[5] and not ban else 0)) / q[3]
+                    if g > most: best, most = q, g
+                if best is None: return chosen, have
+                chosen.append(best); have |= best[-1]; left -= best[3]
+                rest = [q for q in rest if q is not best]
+        def worth(have): f = fit(have, want); return min(f) + .15 * sum(f)
+        chosen, have = max((fill([], area=a) for a in ((.01,) if level < 2 else (.0, .01, .04))), key=lambda c: worth(c[1]))
+        good, tries = worth(have), 0
+        while level > 1 and tries < 3:                          # would it be better without one of them?
+            tries += 1; better = False
+            for q in sorted(chosen, key=lambda q: -q[3]):
+                if not any(c is q for c in chosen): continue
+                c2, h2 = fill([c for c in chosen if c is not q], [q])
+                if worth(h2) > good + .002: chosen, have, good, better = c2, h2, worth(h2), True
+            if not better: break
+        s.fits = getattr(s, 'fits', {}); s.fits[level] = [round(float(v), 2) for v in fit(have, want)]
+        keep = {}
+        for q in chosen:
+            for part, i in q[0]: keep.setdefault(part.name, set()).add(i)
+        return keep
+
     def coarse(s, level, limit):
-        """A level of its own: of all shells, in their simple form, those that fill most of the outline for their triangles."""
-        pool = []
-        for p in s.parts:
-            if p.same: continue
-            twins = [q for q in s.parts if q.same is p]
-            for i, (draw, mat, T, smooth, shown) in enumerate(p.items):
-                if level not in shown: continue
-                v, f = draw(level)
-                if not f: continue
-                w = np.array([T @ V(x) for x in v], 'f4')
-                t = np.array([(q[0], q[k], q[k + 1]) for q in f for k in range(1, len(q) - 1)])
-                tri = w[t]
-                area = float(np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1).sum()) / 2
-                put = [tri] + [((tri - np.array(p.origin)) * ([-1, -1, 1] if abs(q.turn) == 180 else 1)) + np.array(q.origin) for q in twins]
-                pool.append([[(p, i)], 0, np.concatenate(put), len(t) * len(put), area * len(put), level < 2 or len(shown) == 4])
-        pool = paired(pool)
-        allp = np.concatenate([q[2].reshape(-1, 3) for q in pool])
-        lo, size = allp.min(0), float((allp.max(0) - allp.min(0)).max())
-        n = (0, 128, 96, 64)[level]
-        for q in pool: q.append(covers(q[2], lo, size, n))
-        have, left, keep = np.zeros_like(pool[0][-1]), limit * .985, {}
-        cell = (size / n) ** 2 * .06                            # surface that adds nothing to the outline still counts a little
-        while True:
-            best = max((q for q in pool if q[3] <= left), key=lambda q: ((q[-1] & ~have).sum() + q[4] / cell * .02 + (0 if q[5] else 1e6)) / q[3], default=None)
-            if best is None: break
-            pool = [q for q in pool if q is not best]
-            for part, i in best[0]: keep.setdefault(part.name, set()).add(i)
-            have |= best[-1]; left -= best[3]
+        keep = s.choose(level, limit)
         col = bpy.data.collections.new(f'{s.name}_{level}'); s.collection.children.link(col)
         col.hide_render = True
         mesh = {}

@@ -348,6 +348,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             int n = 0, mm = 0;
             if (std::sscanf(t.text(r, "guns").c_str(), "%d of %d", &n, &mm) != 2) continue;
             b.name = t.text(r, "name"), b.unit = t.text(r, "units"), b.at = at(t.number(r, "lon"), t.number(r, "lat")), b.guns = guns(std::to_string(n) + "x" + std::to_string(mm));
+            b.pits = all(t.text(r, "points")), b.facing = float(t.number(r, "facing", -1));
             if (mm == 152) b.guns.range = 26600;                // Bofors 1930, on Hel (Polish Wikipedia)
             for (auto& u : units.rows) if (units.text(u, "id") == b.unit) b.nation = nation(units.text(u, "nation"));
             if (b.nation) out.batteries.push_back(b);

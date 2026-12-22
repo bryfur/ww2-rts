@@ -171,6 +171,7 @@ struct Spot { double x, y; };                                   // map metres
 }  // namespace
 
 bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at) {
+    if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
     int tiles;
     if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) != 3 || tiles < 1 || tiles > 8) return false;

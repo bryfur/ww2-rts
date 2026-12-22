@@ -27,7 +27,7 @@ def strip_chest(h, x, y, a, mat='paint2', l=.40, w=.20, t=.17, full=4):
     for q in (-l * .3, l * .3): h.box(q - .010, q + .010, -w / 2 - .005, -w / 2, .01, t - .01, 'steel', 0, M)
 
 
-def hotchkiss(name='FrenchHmg', rgb=mats.FRENCH, spain=False):
+def hotchkiss(name='FrenchHmg', rgb=mats.FRENCH):
     """Hotchkiss Mle 1914 on the tripod Mle 1916, 8 mm: gun 1.27 m, barrel 0.77 m, 23.6 kg, 50 kg with its tripod (English Wikipedia; the parts measured on the plates of the German handbook D 50/2, No. 257 (f), 336 pixels a metre).
     The sign of it: five thick rings of brass or steel round the breech end of the barrel. Rounds in stiff strips of 24, in from the left, out on the right. Drawn with its legs spread, the bore 0.56 m up; it could stand 0.2 m higher."""
     g = Model(name, stuffs(rgb), crew=4); Z = .56; h = g.part('hull'); K = V((.02, 0, Z - .285))
@@ -42,7 +42,7 @@ def hotchkiss(name='FrenchHmg', rgb=mats.FRENCH, spain=False):
     h.lathe([(-.09, .016), (.05, .016), (.06, .026), (.09, .026)], 8, 'steel', at(-.255, 0, Z - .185, ry=-90)); h.beam((-.10, -.060, Z - .20), (.07, -.060, Z - .17), .012, .022, 'steel')           # the elevating screw, a clamp
     e = g.part('gun', (0, 0, Z), 'hull', arc=[-12, 20])
     e.box(-.51, .025, -.026, .026, Z - .105, Z + .018, 'steel', .006); e.box(-.36, -.07, -.031, .031, Z - .080, Z - .030, 'steel', .004); e.box(-.10, .025, -.034, .034, Z - .050, Z + .030, 'steel', .008)
-    for q in range(5): e.lathe([(0, .030), (.004, .047), (.018, .047), (.022, .030)], 14, 'brass' if spain else 'steel', at(.030 + q * .031, 0, Z), caps=(0, 0))
+    for q in range(5): e.lathe([(0, .030), (.004, .047), (.018, .047), (.022, .030)], 14, 'steel', at(.030 + q * .031, 0, Z), caps=(0, 0))
     e.lathe([(.02, .029), (.19, .029), (.20, .022), (.335, .021), (.336, .031), (.385, .031), (.386, .017), (.65, .0145), (.675, .0145), (.676, .019), (.715, .019)], 12, 'steel', at(0, 0, Z))
     e.lathe([(.02, .016), (.32, .016), (.33, .021), (.43, .021), (.44, .015), (.47, .015), (.475, .021), (.50, .018)], 9, 'steel', at(0, 0, Z - .058)); e.box(.34, .38, -.013, .013, Z - .06, Z, 'steel')                     # gas cylinder under it
     e.beam((-.375, 0, Z - .10), (-.405, 0, Z - .195), .034, .030, 'wood', .034, .038, ch=.006); e.sweep([(-.345, 0, Z - .105), (-.335, 0, Z - .145), (-.375, 0, Z - .150)], .0045, 'steel', 4)
@@ -138,6 +138,7 @@ def breda37():
     return g.build()
 
 
-ALL = dict(hotchkiss=hotchkiss, vickers=vickers, breda37=breda37)
+ALL = dict(hotchkiss=hotchkiss, vickers=vickers, breda37=breda37,
+           spain=lambda: hotchkiss('SpanishHmg', (.335, .350, .295)))         # the same gun for 7 mm Mauser, made at Oviedo; the shade is by eye
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

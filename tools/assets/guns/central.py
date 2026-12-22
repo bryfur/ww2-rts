@@ -96,7 +96,7 @@ def water_gun(e, l, jacket, x0, z, r=.052, grips=True, mat='paint'):
     return a + jacket + .06
 
 
-def belt_box(h, y, turn=6, mat='paint2'): h.box(-.15, .15, y, y + .12, 0, .20, mat, .006, at(-.06, 0, 0, rz=turn)); h.sweep([(-.04, .05, .44), (-.05, y * .72, .40), (-.07, y + .04, .28), (-.07, y + .06, .20)], .014, 'canvas', 4)
+# Both are fed from the right: "from the right side only" says modernfirearms.net of the MG 08, "a belt guide at the lower right side of the feed", the belt coming up from below, the American Rifleman of the Schwarzlose.
 def schwarzlose():
     """Stout and short, a fat jacket with a cone against the flash; the tripod: two straight legs under a great knuckle, one long leg behind with a toothed arc from it up to the gun."""
     g = Model('SlovakHmg', stuffs(CZECH[0]), crew=4); Z = .44; h = g.part('hull'); K = V((-.02, 0, Z - .15))
@@ -106,8 +106,8 @@ def schwarzlose():
     h.box(-.33, -.24, -.045, .045, .165, .235, 'paint', .012); h.sweep([(-.285, .0, .21), (-.35, .0, .27), (-.385, .0, .34), (-.39, .0, Z - .06)], .013, 'steel', 5); h.handwheel((-.28, .06, .20), (0, 1, 0), .035, 'steel', 2, 8, rod=.007)
     e = g.part('gun', (0, 0, Z), 'hull', arc=[-12, 22]); m = water_gun(e, .87, .43, -.44, Z, .056, mat='steel'); e.lathe([(m - .02, .020), (m + .09, .036), (m + .09, .030), (m + .02, .012)], 10, 'steel', at(0, 0, Z)); e.box(-.40, .0, -.056, -.046, Z - .02, Z + .02, 'paint2'); e.lathe([(0, .024), (.05, .024)], 8, 'steel', look((-.42, -.05, Z), (-.42, -1, Z)))
     e.box(-.20, -.02, -.050, .050, Z - .12, Z - .085, 'steel', .006); e.lathe([(0, .022), (.028, .022)], 8, 'steel', at(-.14, 0, Z + .055, ry=-90))
-    g.place('muzzle', (m + .09, 0, Z), parent='gun'); belt_box(h, .28, 8, 'wood'); h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.42, -.30, 0, ry=-90)); h.sweep([(.34, .0, Z - .05), (.36, -.16, .26), (.42, -.28, .22)], .011, 'rubber', 4)
-    crew(g, (-1.00, .0), (-.30, .66, -80), (-1.7, -.75, 0), (-2.6, .9, 0)); return g.build()
+    g.place('muzzle', (m + .09, 0, Z), parent='gun'); belt_chest(h, -.12, -.40, 172, 'wood'); belt(h, [(-.12, -.050, Z - .015), (-.12, -.11, Z - .055), (-.12, -.20, Z - .10), (-.12, -.32, .29), (-.12, -.385, .19)]); h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.42, -.30, 0, ry=-90)); h.sweep([(.34, .0, Z - .05), (.36, -.16, .26), (.42, -.28, .22)], .011, 'rubber', 4)
+    crew(g, (-.92, .0, 0), (-.05, -.74, 80), (-1.7, .75, 0), (-2.6, -.9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe')); return g.build()
 
 
 def mg08():
@@ -123,8 +123,8 @@ def mg08():
     h.box(-.50, -.26, -.055, .055, .19, .28, 'paint2', .012); h.beam((-.36, 0, .27), (-.33, 0, Z - .10), .028, .028, 'steel'); h.handwheel((-.40, .075, .24), (0, 1, 0), .05, 'steel', 3, 9, rod=.007); h.sweep([(-.05, 0, .52), (-.20, 0, .515), (-.33, 0, Z - .10)], .014, 'steel', 5)
     e = g.part('gun', (-.02, 0, Z), 'hull', arc=[-15, 20]); m = water_gun(e, 1.11, .61, -.42, Z, .054, mat='steel'); e.lathe([(m - .02, .020), (m + .04, .022), (m + .05, .014), (m + .10, .032), (m + .105, .032), (m + .105, .010)], 9, 'steel', at(0, 0, Z)); e.lathe([(0, .055), (.006, .055)], 12, 'steel', at(m + .02, 0, Z))
     e.box(-.36, -.05, -.058, -.050, Z - .05, Z - .02, 'paint2'); e.beam((-.30, -.05, Z + .01), (-.14, -.075, Z + .01), .02, .03, 'steel'); e.box(-.36, -.31, .052, .085, Z + .06, Z + .22, 'steel', .008); e.lathe([(-.05, .022), (.05, .022)], 8, 'steel', at(-.335, .068, Z + .235)); e.lathe([(-.05, .018), (.02, .018)], 8, 'steel', at(-.37, .068, Z + .08))     # the telescope
-    g.place('muzzle', (m + .105, 0, Z), parent='gun'); belt_box(h, .36); h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.52, -.52, 0, ry=-90)); h.sweep([(.52, .0, Z - .05), (.50, -.16, .30), (.40, -.34, .06), (.48, -.48, .20)], .011, 'rubber', 4)
-    crew(g, (-1.22, .0), (-.30, .72, -80), (-1.9, -.75, 0), (-2.8, .9, 0)); return g.build()
+    g.place('muzzle', (m + .105, 0, Z), parent='gun'); belt_chest(h, -.08, -.44, 174); belt(h, [(-.08, -.052, Z + .012), (-.08, -.15, Z + .012), (-.08, -.25, Z - .05), (-.08, -.36, .40), (-.08, -.42, .19)]); h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.52, -.52, 0, ry=-90)); h.sweep([(.52, .0, Z - .05), (.50, -.16, .30), (.40, -.34, .06), (.48, -.48, .20)], .011, 'rubber', 4)
+    crew(g, (-.94, .0, 0), (-.01, -.78, 80), (-1.9, .75, 0), (-2.8, -.9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe')); return g.build()
 
 
 def oerlikon():

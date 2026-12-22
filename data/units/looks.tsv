@@ -90,7 +90,7 @@ machine-gun wagon	Germany	WagonMg	1937-07-12
 machine-gun wagon	Germany	WagonMg_1936		1937-07-12
 LT vz. 35	*	Pz35_1937
 R-2 tank	*	Pz35_1937
-Swiss Panzerwagen	*	Pz38_1937
+Swiss Panzerwagen	*	Pz39
 rubber boat, small	*	BoatSmall
 rubber boat	*	BoatLarge
 assault boat	*	AssaultBoat
@@ -158,13 +158,6 @@ lorry	Poland	PolishTruck
 gun tractor	Poland	C4P C2P
 staff car	Poland	Fiat508
 motorcycle	Poland	Sokol1000
-<<<<<<< HEAD
-LT vz. 35	*	Pz35
-R-2 tank	*	Pz35
-Swiss Panzerwagen	*	Pz39
-Panzer III (5 cm)	*	Pz3G Pz3H Pz3J
-=======
->>>>>>> assets
 50 mm Pak 38	*	Pak38
 25 mm anti-tank	*	AntiTank25
 47 mm anti-tank	France	AntiTank47

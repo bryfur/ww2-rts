@@ -1,0 +1,117 @@
+// The models made in Blender (render/models.hpp) in place of those built in C++ (models.cpp), wherever the file has them.
+#include "figures.hpp"
+#include "render/models.hpp"
+#include <cstring>
+
+namespace units {
+namespace {
+// As in enum Model and enum Clip, in the same order. A gun on the road is the same model, folded up.
+const char* const kNames[kModels] = {
+    "GermanRifle", "GermanLmg", "GermanBare", "PolishRifle", "PolishLmg", "PolishBare", "UhlanRifle", "UhlanLmg", "UhlanBare", "SovietRifle", "SovietLmg", "SovietBare",
+    "SovietRiderRifle", "SovietRiderLmg", "SovietRiderBare", "Horse", "Pz1", "Pz1Turret", "Pz2", "Pz2Turret", "Pz3", "Pz3Turret", "Pz4", "Pz4Turret", "Pz35",
+    "Pz35Turret", "Pz38", "Pz38Turret", "PzCommand", "Car222", "Car222Turret", "Tks", "Tk3", "Wz34", "Wz34Turret", "Tp7", "Tp7Turret", "VickersTwin",
+    "VickersTwinTurret", "Vickers47", "Vickers47Turret", "T26", "T26Turret", "Bt7", "Bt7Turret", "T28", "T28Turret", "T28Small", "T37", "T37Turret", "Ba10",
+    "Ba10Turret", "GermanTruck", "HalfTrack", "PolishTruck", "SovietTruck", "Motorcycle", "Bicycle", "PolishCart", "Limber", "Wagon", "Kitchen", "Pak36", "Pak36Tow",
+    "Bofors37", "Bofors37Tow", "At45", "At45Tow", "Field75", "Field75Tow", "German75", "German75Tow", "InfGun75", "InfGun75Tow", "InfGun150", "InfGun150Tow",
+    "Mountain75", "Mountain75Tow", "Howitzer105", "Howitzer105Tow", "Gun105", "Gun105Tow", "Howitzer150", "Howitzer150Tow", "Howitzer100", "Howitzer100Tow",
+    "Howitzer155", "Howitzer155Tow", "Regimental76", "Regimental76Tow", "Field76", "Field76Tow", "Howitzer122", "Howitzer122Tow", "Howitzer152", "Howitzer152Tow",
+    "Flak20", "Flak20Tow", "Flak40", "Flak40Tow", "Flak76", "Flak76Tow", "GermanHmg", "PolishHmg", "SovietHmg", "Mortar", "Mortar50", "TrainGuns", "TrainTurret",
+    "TrainAssault", "TrainEngine", "TrainFlat", "Foxhole", "GunPit", "Crater", "Crates", "ArmsStack", "Ju87", "Bomb", "HorseDraught"};
+const char* const kClipNames[kClips] = {
+    "Still", "Stand", "March", "Advance", "Run", "Kneel", "Prone", "Hug", "SitDown", "Ride", "Drive", "Pedal", "Serve", "Load", "Observe", "FallBack_", "FallFront",
+    "FallSide", "HandsUp", "Captive", "HorseStand", "HorseWalk", "HorseTrot", "HorseGallop", "HorseFall"};
+static_assert(sizeof kNames / sizeof *kNames == kModels && sizeof kClipNames / sizeof *kClipNames == kClips);
+
+struct Known { int id[16] = {}, many = 0; bool folded = false; };       // Pz4, Pz4.1, Pz4.2 ...: one of them by chance
+struct Table {
+    const render::Pack* pack = nullptr;
+    Known model[kModels];
+    std::vector<int> clips[kClips];                     // by skeleton: up to four of a kind, -1 for none
+} table;
+
+const Known& known(Model m) { return table.model[m]; }
+void find(const render::Pack& p, const std::string& name, Known& k) {
+    for (int i = 0; i < 16; ++i) if (const int id = p.find(i ? name + "." + std::to_string(i) : name); id >= 0) k.id[k.many++] = id;
+}
+
+render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded ? 1.0f : 0.0f}; }
+bool muzzle(Model hull, float aim, int turret, Vec3& out, bool& turns) {
+    const Known& k = known(hull);
+    if (!k.many) return false;
+    const int id = k.id[0];                                     // variants have their muzzles in the same place
+    float at[3];
+    if (!table.pack->place(id, turret ? "muzzle_2" : "muzzle", standing(aim, k.folded), at, nullptr) && !table.pack->place(id, "muzzle", standing(aim, k.folded), at, nullptr) &&
+        !table.pack->place(id, "muzzle_mg", standing(aim, k.folded), at, nullptr)) return false;
+    const auto& m = table.pack->models[size_t(id)];
+    turns = false;
+    for (uint32_t i = 0; i < m.parts; ++i) turns |= table.pack->parts[m.part + i].moves == render::Pack::Turret;
+    out = {at[0], at[1], at[2]};
+    return true;
+}
+}  // namespace
+
+void Figures::usePack(app::View& v) {
+    pack_ = &v.models;
+    const render::Pack& p = v.models.pack();
+    table = {};
+    table.pack = &p;
+    if (p.models.empty()) return;
+    int found = 0;
+    for (int m = 0; m < kModels; ++m) {
+        const std::string n = kNames[m];
+        Known& k = table.model[m];
+        find(p, n, k);
+        if (!k.many && towed(Model(m))) find(p, n.substr(0, n.size() - 3), k), k.folded = true;
+        if (!k.many && horse(m)Draught) find(p, "Horse", k);
+        found += k.many > 0;
+    }
+    for (int c = 0; c < kClips; ++c) for (size_t s = 0; s < p.skeletons.size(); ++s) {
+        const std::string n = kClipNames[c];
+        int some[4] = {p.clip(int(s), n + ".1"), p.clip(int(s), n + ".2"), p.clip(int(s), n + ".3"), p.clip(int(s), n + ".4")};
+        if (some[0] < 0) some[0] = p.clip(int(s), n);
+        for (int q : some) table.clips[c].push_back(q);
+    }
+    packedMuzzle = muzzle;
+    printf("%d of %d things on the field have models of our own\n", found, int(kModels));
+}
+
+bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
+    const Known& k = known(m);
+    if (!k.many) return false;
+    const render::Pack& pack = pack_->pack();
+    const uint32_t hash = hashOf(f.tint & 0xffffff);            // the same for a man all his life
+    const int id = k.id[(hash >> 16) % uint32_t(k.many)];
+    const auto& what = pack.models[size_t(id)];
+    render::Models::Instance i{};
+    i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale, i.model = uint32_t(id), i.roll = f.travel;
+    const bool body = man(m) || horse(m);
+    i.tint = 0x00808080, i.paint = horse(m) && k.many > 1 ? 0x00808080 : f.tint;                      // the shade that sets one apart from the next colours cloth, coat and paint
+    if (p.burnt) i.burnt = uint8_t(std::min(255u, (f.tint >> 24) * 146 / 100)), i.paint = 0x00808080;
+    if (what.skeleton != 0xffff) {
+        const int* some = &table.clips[p.clip][what.skeleton * 4u];
+        int n = 0;
+        while (n < 4 && some[n] >= 0) ++n;
+        if (!n) some = &table.clips[horse(m) ? HorseStand : Stand][what.skeleton * 4u], n = 1;
+        const bool falls = p.clip == FallBack_ || p.clip == FallFront || p.clip == FallSide || p.clip == HorseFall;
+        i.pose = pack_->step(some[hash % uint32_t(n)], falls ? p.phase * 1.45f : p.phase);       // they used to lie still after two thirds
+    }
+    const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t(std::clamp(p.recoil, 0.0f, 1.0f) * 255), i.stow = k.folded ? 255 : 0;
+    pack_->add(i, dist);
+    if (body || p.outside < 0) return true;
+
+    // The commander looks out of his hatch.
+    float at[3];
+    const render::Pack::Pose pose = standing(aim, k.folded);
+    if (!pack.place(id, "hatch_commander", pose, at, nullptr)) return true;
+    const float c = std::cos(f.yaw), s = std::sin(f.yaw), up = at[2] - 1.22f, side = at[0] * c - at[1] * s, along = at[0] * s + at[1] * c;
+    const float nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
+    Figure u = f;
+    u.x += (side + nx * up) * f.scale, u.y += (along + ny * up) * f.scale, u.z += (up - nx * side - ny * along) * f.scale;
+    u.yaw = f.yaw + aim, u.up = 0, u.tint = 0x59787373u, u.travel = 0;
+    Pose q;
+    q.clip = Observe, q.phase = 0.2f;
+    show(bareOf(p.nation), dist, u, q);
+    return true;
+}
+}  // namespace units

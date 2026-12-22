@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <future>
+#include <map>
 
 namespace app {
 namespace {
@@ -12,94 +13,165 @@ class Units : public Layer {
 public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
-        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { field_.minute(a, b); });
-        if (g.now()) field_.sync(*g.before(), *g.now(), false);
+        // The open battle tells of every minute; the others are looked at when somebody looks.
+        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.show(a, b); });
     }
     void update(View& v, Game& g) override {
-        field_.land.ox = g.scene.x, field_.land.oy = g.scene.y;
-        if (g.now()) field_.sync(*g.before(), *g.now(), false), roads(v, g);
-        g.drawn.clear();
-        if (g.now()) for (size_t i = 0; i < field_.tracks.size(); ++i) {
-            const auto& c = g.now()->companies[i];
-            Game::Spot p{g.scene.x + c.x / 10.0, g.scene.y + c.y / 10.0};
-            if (!g.before()->companies[i].gone()) { units::Spot s = field_.middle(int(i), g.between()); p = {g.scene.x + s.x, g.scene.y + s.y}; }
-            g.drawn.push_back(p);
-        }
-        mist(v, g);
-        moment_ = units::momentOf(v, g);
+        gather(v, g);
+        const units::Moment base = units::momentOf(v, g);
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
-        shown_ = g.paused || moment_.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
-        moment_.people = people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
-        field_.hurry = moment_.hurry;
-        if (g.now() && v.camera.dist < units::kFigureReach * 1.6) for (size_t i = 0; i < field_.tracks.size(); ++i)
-            if (field_.retime(field_.tracks[i], moment_.f) && !field_.volleys.empty()) field_.volleys.back().placed[i] = 0;       // the guns are elsewhere now
-        // Shots start at the muzzles one can see, and are heard from there: src/sound takes them from the game.
-        if (g.now() && !field_.volleys.empty()) {
-            bool news = g.shotsTick != g.now()->tick;
-            for (size_t i = 0; i < field_.tracks.size() && v.camera.dist < units::kFigureReach; ++i) {
-                units::Volley& a = field_.volleys.back();
-                if (a.placed[i] || a.first[i] == a.first[i + 1] || std::hypot(g.drawn[i].x - moment_.ex, g.drawn[i].y - moment_.ey) > units::kFigureReach) continue;
-                field_.place(*g.now(), int(i)), news = true;
+        shown_ = g.paused || base.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
+        people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
+        for (auto& s : stages_) {
+            s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60;
+            s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.hurry = base.hurry;
+            s->field.show(*s->before, *s->now);
+            roads(v, *s);
+            s->drawn.clear();
+            for (size_t i = 0; i < s->field.tracks.size(); ++i) {
+                const auto& c = s->now->companies[i];
+                Game::Spot p{s->ox + c.x / 10.0, s->oy + c.y / 10.0};
+                if (!s->before->companies[i].gone()) { const units::Spot q = s->field.middle(int(i), s->f); p = {s->ox + q.x, s->oy + q.y}; }
+                s->drawn.push_back(p);
             }
-            if (news) {
-                g.shots.clear(), g.shotsTick = field_.volleys.back().tick;
-                for (const units::Round& r : field_.volleys.back().shots) g.shots.push_back(r.s), g.shots.back().x += r.ox, g.shots.back().y += r.oy;
-            }
-            g.raids = field_.raids;
+            fire(v, *s);
         }
-        figures_.update(v, g, field_, moment_), fire_.update(v, g, field_, moment_);
+        mist(v);
+        // What is heard is the open battle's fire.
+        g.drawn.clear();
+        if (!stages_.empty() && stages_[0]->open) {
+            const units::Stage& s = *stages_[0];
+            g.drawn = s.drawn, g.raids = s.field.raids;
+            if (!s.field.volleys.empty() && (news_ || g.shotsTick != s.now->tick)) {
+                g.shots.clear(), g.shotsTick = s.field.volleys.back().tick;
+                for (const units::Round& r : s.field.volleys.back().shots) g.shots.push_back(r.s), g.shots.back().x += r.ox, g.shots.back().y += r.oy;
+            }
+        }
+        news_ = false;
+        figures_.begin(v, base), fire_.begin(v);
+        for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
+        figures_.end(v), fire_.end(v);
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
     void draw(View& v, Game&) override { figures_.draw(v), fire_.draw(v); }
-    void overlay(View& v, Game& g) override { counters_.draw(v, g, field_, moment_); }
+    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
-    // Morning mist, as thick as the battle says one can see; it lies on the lower third of the ground. The land draws it.
-    void mist(View& v, const Game& g) {
+    // A stage, and what belongs to its ground.
+    struct Ground : units::Stage {
+        std::future<std::shared_ptr<units::Roads>> reading;
+        bool asked = false, level = false;
+        float floor = 0;                                        // where mist lies
+    };
+    // Whoever is on the ground near the camera. A stand keeps its stage as long as it is there and in reach, whether it is
+    // the battle on the table or not.
+    void gather(View& v, Game& g) {
+        std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
+        stages_.clear();
+        for (const Stand& t : g.stands) {
+            if (!t.before || !t.now || t.before->companies.size() != t.now->companies.size()) continue;
+            const bool open = g.now() && t.now.get() == g.now();
+            auto it = std::find_if(had.begin(), had.end(), [&](auto& s) { return s && s->key == t.key && s->ox == t.scene.x && s->oy == t.scene.y; });
+            const double w = t.now->ground.w * t.now->ground.cell, h = t.now->ground.h * t.now->ground.cell;
+            const double off = std::hypot(std::max({t.scene.x - v.camera.x, v.camera.x - t.scene.x - w, 0.0}), std::max({t.scene.y - v.camera.y, v.camera.y - t.scene.y - h, 0.0}));
+            const double reach = std::max(12000.0, v.camera.dist * 1.2) * (it != had.end() ? 1.3 : 1.0);
+            if (!open && (off > reach || v.camera.dist > Game::kHandOverFar)) continue;
+            std::unique_ptr<units::Stage> s;
+            if (it != had.end()) s = std::move(*it);
+            else s = std::make_unique<Ground>(), s->key = t.key, s->ox = t.scene.x, s->oy = t.scene.y, dress(v, g, t, s->field);
+            s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
+            stages_.push_back(std::move(s));
+        }
+        std::stable_partition(stages_.begin(), stages_.end(), [](auto& s) { return s->open; });
+    }
+    // What the companies of a stand wear and carry, if that is not what the battle's rules call them.
+    void dress(View& v, const Game& g, const Stand& t, units::Field& f) {
+        auto army = [&](size_t i) {
+            const uint8_t id = i < t.nations.size() ? t.nations[i] : 0;
+            std::string name;
+            for (auto& c : v.world.countries) if (id && c.id == id) name = c.name;
+            // Armies without figures of their own yet wear what is nearest. [ours]
+            if (name == "Germany" || name == "Slovakia" || name == "Hungary" || name == "Finland" || name == "Austria") return units::German;
+            if (name == "Soviet Union") return units::Soviet;
+            return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
+        };
+        f.dress.assign(t.now->companies.size(), nullptr);
+        for (size_t i = 0; i < f.dress.size(); ++i) {
+            const int look = i < t.outfits.size() ? t.outfits[i] : -1;
+            const bool own = look >= 0 && size_t(look) < g.outfits.size();
+            const auto& c = t.now->companies[i];
+            if (!own && t.nations.empty()) continue;
+            const units::Nation n = army(i);
+            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n)});
+            if (fresh) {
+                units::Kit k = units::kitOf(c.type, c.side);
+                if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles); }
+                k.nation = n;
+                it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));
+                if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
+            }
+            f.dress[i] = &it->second;
+        }
+    }
+    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by nation
+
+    // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
+    void mist(View& v) {
         auto& m = v.terrain.mist;
         m.much = 0;
-        if (!g.now()) return;
-        if (g.battles != foggy_) {
-            foggy_ = g.battles;
-            const auto& h = g.now()->ground.height;
+        units::Stage* at = nullptr;                             // of the ground one looks at
+        for (auto& s : stages_) if (!at && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        if (!at) return;
+        auto& s = static_cast<Ground&>(*at);
+        if (!s.level) {
+            s.level = true;
+            const auto& h = s.now->ground.height;
             std::vector<int16_t> some;
             for (size_t i = 0; i < h.size(); i += 97) some.push_back(h[i]);
             if (some.empty()) return;
             std::nth_element(some.begin(), some.begin() + long(some.size() / 5), some.end());
-            m.floor = float(some[some.size() / 5]) / 10;
+            s.floor = float(some[some.size() / 5]) / 10;
         }
-        const float sight = float(g.before()->visibility()) + float(g.now()->visibility() - g.before()->visibility()) * g.between();
+        m.floor = s.floor;
+        const float sight = float(s.before->visibility()) + float(s.now->visibility() - s.before->visibility()) * s.f;
         m.much = 0.50f * std::clamp((4200 - sight) / 3300, 0.0f, 1.0f);
     }
-    int foggy_ = -1;
-    // The roads of the battle's ground are read in the background; whoever may be looked at keeps to them.
-    void roads(View& v, Game& g) {
-        const auto& b = *g.now();
-        if (g.battles != of_ || g.scene.x != atX_ || g.scene.y != atY_) {
-            of_ = g.battles, atX_ = g.scene.x, atY_ = g.scene.y, field_.roads = nullptr;
+
+    // The roads of a ground are read in the background; whoever may be looked at keeps to them.
+    void roads(View& v, units::Stage& stage) {
+        auto& s = static_cast<Ground&>(stage);
+        const auto& b = *s.now;
+        if (!s.asked) {
+            s.asked = true;
             const float w = float(b.ground.w * b.ground.cell), h = float(b.ground.h * b.ground.cell);
-            if (reading_.valid()) reading_.wait();
-            reading_ = std::async(std::launch::async, [&world = v.world, x = atX_, y = atY_, w, h] { auto r = std::make_shared<units::Roads>(); r->read(world, x, y, w, h); return r; });
+            s.reading = std::async(std::launch::async, [&world = v.world, x = s.ox, y = s.oy, w, h] { auto r = std::make_shared<units::Roads>(); r->read(world, x, y, w, h); return r; });
         }
-        if (reading_.valid() && reading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            field_.roads = reading_.get();
-            for (auto& t : field_.tracks) t.near = false;
+        if (s.reading.valid() && s.reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            s.field.roads = s.reading.get();
+            for (auto& t : s.field.tracks) t.near = false;
         }
-        if (!field_.roads) return;
-        for (size_t i = 0; i < field_.tracks.size(); ++i) {     // out of sight sooner than into it, so that nobody waits at the edge
+        if (!s.field.roads) return;
+        for (size_t i = 0; i < s.field.tracks.size(); ++i) {    // out of sight later than into it, so that nobody changes at the edge
             const auto& c = b.companies[i];
-            const double d = std::max(v.camera.dist, std::hypot(g.scene.x + c.x / 10.0 - v.camera.x, g.scene.y + c.y / 10.0 - v.camera.y));
-            field_.attend(*g.before(), b, int(i), d < (field_.tracks[i].near ? 16000 : 12000));
+            const double d = std::max(v.camera.dist, std::hypot(s.ox + c.x / 10.0 - v.camera.x, s.oy + c.y / 10.0 - v.camera.y));
+            s.field.attend(*s.before, b, int(i), d < (s.field.tracks[i].near ? 16000 : 12000));
         }
     }
-    std::future<std::shared_ptr<units::Roads>> reading_;
-    int of_ = -1;
-    double atX_ = 0, atY_ = 0;
-    units::Field field_;
+    // Shots start at the muzzles one can see.
+    void fire(View& v, units::Stage& s) {
+        if (v.camera.dist < units::kFigureReach * 1.6) for (size_t i = 0; i < s.field.tracks.size(); ++i)
+            if (s.field.retime(s.field.tracks[i], s.f) && !s.field.volleys.empty()) s.field.volleys.back().placed[i] = 0;       // the guns are elsewhere now
+        if (s.field.volleys.empty() || v.camera.dist > units::kFigureReach) return;
+        const units::Volley& a = s.field.volleys.back();
+        for (size_t i = 0; i < s.field.tracks.size(); ++i)
+            if (!a.placed[i] && a.first[i] != a.first[i + 1] && std::hypot(s.drawn[i].x - s.m.ex, s.drawn[i].y - s.m.ey) < units::kFigureReach) s.field.place(*s.now, int(i)), news_ |= s.open;
+    }
+
+    std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
+    bool news_ = false;
     units::Figures figures_;
     units::Fire fire_;
     units::Counters counters_;
-    units::Moment moment_{};
     bool shown_ = true;
     float people_ = 1;
 };

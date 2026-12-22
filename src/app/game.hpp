@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "render/models.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
@@ -22,6 +23,7 @@ namespace app {
 struct View {                               // valid during one frame
     Gpu& gpu;
     Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    render::Models& models;                 // made in Blender; add() to it in Layer::update, it draws by itself
     Text& text;
     Camera& camera;
     map::World& world;
@@ -57,7 +59,7 @@ struct Stand {
     // Each may be empty, else one entry for every company.
     // Who it is, whatever stand it is in: division * kIds + its number there; -1 unknown. When divisions come together in a battle, or
     // come out of one, their companies are in another stand under the same number, on the same spot of the map.
-    static constexpr int kIds = 1024;
+    static constexpr int kIds = 1024, kTroops = 1 << 20;       // troops of corps and armies: (kTroops + troop) * kIds + number
     std::vector<int32_t> ids;
     // What it is drawn as: an index into Game::outfits, or -1 for what its type in the battle says. With an outfit, `men` and `running`
     // count the outfit's men and vehicles, in its order; when fewer run than it should have, the others are not there.
@@ -145,6 +147,7 @@ public:
     // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
+    bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
@@ -167,7 +170,7 @@ public:
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
-    struct Shown { int stand; Mark mark; };                     // the same for companies that are not fought; stand: its key, not its index
+    struct Shown { int stand; Mark mark; double x, y; };                   // the same for companies that are not fought; stand: its key, not its index
     std::vector<Shown> others;
 
 private:
@@ -198,6 +201,7 @@ public:
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
+std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/
 std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others

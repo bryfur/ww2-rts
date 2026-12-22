@@ -1,0 +1,5 @@
+#!/bin/bash
+# tools/assets/axis/sheet NAME: joins the single pictures of a vehicle into out/assets/axis/look/NAME.png (runs where ffmpeg is)
+cd "$(dirname "$0")/../../../out/assets/axis/look"; n=$1
+ffmpeg -loglevel error -y -i ${n}_side.png -i ${n}_front.png -i ${n}_top.png -i ${n}_rear.png -i ${n}_q1.png -i ${n}_q2.png -i ${n}_levels.png -filter_complex \
+"[0][1]hstack[a];[2][3]hstack[b];[4][5]hstack,scale=1800:-1[c];[6]scale=1800:-1[d];[a][b][c][d]vstack=inputs=4" $n.png && echo "$PWD/$n.png"

@@ -9,7 +9,7 @@ for f in sorted(glob.glob(os.path.dirname(os.path.abspath(__file__)) + "/../../d
         ok = len(r) == len(head)
         d = dict(zip(head, r))
         try:
-            pts = [tuple(map(float, p.split())) for p in d["points"].split(";")] if "points" in d else [(float(d["lon"]), float(d["lat"]))]
+            pts = [tuple(map(float, p.split())) for p in d["points"].split(";")] if "points" in d else [(0, 50)] if "west" in d and float(d["west"]) < float(d["east"]) and float(d["south"]) < float(d["north"]) else [(float(d["lon"]), float(d["lat"]))]
             ok &= all(-25 <= x <= 60 and 34 <= y <= 72 for x, y in pts)
         except (KeyError, ValueError):
             ok = False

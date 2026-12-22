@@ -1,6 +1,10 @@
-// Seeing, shooting, suffering and moving, once a minute. Every phase reads the state as the minute began or as the
-// phase before left it, and gathers its results in whole numbers before applying them, so neither the order of the
-// companies nor, later, the number of threads matters. Only companies near an enemy go through all of it.
+// Seeing, shooting, suffering and moving, in beats of ten seconds. Every beat companies move, fire lands, and men and
+// units give way. Once a minute, at beat id mod 6, a company takes stock of the minute behind it, looks and aims; its fire
+// then lands bit by bit over the next six beats. A staff's map game plays whole minutes: the same code with one beat a minute.
+//
+// Every phase reads the state as the phase before left it, and gathers its results in whole numbers before applying them,
+// so neither the order of the companies nor, later, the number of threads matters. Only companies near an enemy go
+// through all of it.
 #include "sim.hpp"
 #include <cmath>
 #include <tuple>
@@ -8,8 +12,11 @@
 namespace sim {
 namespace {
 uint64_t mix(uint64_t v) { v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 27, v *= 0x94d049bb133111ebull; return v ^ v >> 31; }
-enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm };
+enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen };
 // How far a weapon's hits on tanks fall off with distance.
+// Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
+// that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
+constexpr float kBlood = 0.5f;
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
 float reach(float d) { return std::exp(-(d - 500) / 480); }
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
@@ -21,8 +28,14 @@ bool armoured(const Company& c) {
 }
 bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank; }
 
+uint32_t Battle::rule(const std::string& n) {
+    static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
+    for (auto& [name, bit] : names) if (n == name) return bit;
+    return 0;
+}
+
 float Battle::unit(uint32_t id, int purpose, int k) const {
-    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(tick)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
+    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(tick) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
 }
 float Battle::chance(uint32_t id, int purpose, int k) const {
     return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + 77) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
@@ -49,6 +62,7 @@ void Battle::sync(size_t i) {
     q.flags = uint8_t((c.gone() ? fGone : 0) | (effective(c) ? fEffective : 0) | (armoured(c) ? fHard : 0) | (crewed(c) ? fGuns : 0) | (c.fired ? fFired : 0) |
                       (c.path.empty() ? 0 : fMoving) | (c.state == State::Routed ? fRouted : 0));
     q.reach = types[c.type].branch == Branch::Artillery || types[c.type].branch == Branch::Train ? 2 : 1;
+    q.heed = uint8_t((c.held || c.told.at >= 0 || c.call.at >= 0 || c.word != Word::None ? 1 : 0) | (c.order == Order::Assault && effective(c) ? 2 : 0));
 }
 
 void Battle::sort() {
@@ -61,7 +75,7 @@ void Battle::sort() {
         w.zw = std::max(1, ground.w * ground.cell * 10 / kSector + 1), w.zh = std::max(1, ground.h * ground.cell * 10 / kSector + 1);
         w.slot.assign(n, -1), w.active.clear(), w.known.clear();
         for (size_t i = 0; i < n; ++i) if (companies[i].knownTick >= 0) w.known.push_back(int(i));
-        for (size_t i = 0; i < n; ++i) if (companies[i].fired || companies[i].target >= 0) w.active.push_back(int(i));      // see below
+        for (size_t i = 0; i < n; ++i) if (companies[i].fired || companies[i].target >= 0 || companies[i].lost) w.active.push_back(int(i));      // see below
     }
     // Companies by square, those of one square in the order of the list.
     w.start.assign(size_t(w.sw) * size_t(w.sh) + 1, 0), w.list.resize(n);
@@ -102,7 +116,7 @@ void Battle::sort() {
     }
     for (int i : w.active) {
         Company& c = companies[size_t(i)];
-        if (c.updated < tick) rest(c, tick - c.updated), sync(size_t(i));
+        if (c.updated < tick - 1) rest(c, tick - 1 - c.updated), sync(size_t(i));      // the last minute it settles at its own beat
     }
 }
 
@@ -110,15 +124,17 @@ void Battle::sort() {
 void Battle::look() {
     Work& w = work_;
     const float day = 0.12f + 0.88f * light(), far = float(visibility());
-    w.spotted.assign(w.active.size(), 0);
-    for (size_t k = 0; k < w.active.size(); ++k) {
-        const int i = w.active[k];
+    w.spotted.assign(w.turn.size(), 0);
+    for (size_t k = 0; k < w.turn.size(); ++k) {
+        const int i = w.turn[k];
         const Company& t = companies[size_t(i)];
+        if (t.gone()) continue;
         Cover c = ground.coverAt(t.x / 10, t.y / 10);
         float hide = t.moving ? 1.0f : 0.45f;                   // standing still, a company is hard to see
         if (c == Wood) hide *= 0.45f;
         if (c == Buildings) hide *= 0.55f;
         if (!t.moving) hide *= 1.0f - 0.45f * float(t.dug) / 1000;
+        if (t.under(Word::Down, tick)) hide *= 0.7f;
         if (without & Stealth) hide = 1;
         const float reach = std::min(far, (armoured(t) ? 2600.0f : 1700.0f) * hide * (t.fired ? 1.9f : 1.0f) * day);
         float best = 0;
@@ -132,8 +148,9 @@ void Battle::look() {
         });
         w.spotted[k] = int16_t(best);
     }
-    for (size_t k = 0; k < w.active.size(); ++k) {
-        Company& t = companies[size_t(w.active[k])];
+    for (size_t k = 0; k < w.turn.size(); ++k) {
+        Company& t = companies[size_t(w.turn[k])];
+        if (t.gone()) continue;
         int seen = int(t.seen) - 45 + int(w.spotted[k]);
         // Those it shoots at can tell roughly where from, whatever they see.
         if (t.fired && t.target >= 0 && seen < 450) {
@@ -141,9 +158,9 @@ void Battle::look() {
             if (std::abs(q.x - t.x) < 15000 && std::abs(q.y - t.y) < 15000) seen = std::min(450, int(t.seen) + 100), w.spotted[k] = std::max<int16_t>(w.spotted[k], 1);
         }
         t.seen = int16_t(std::clamp(seen, 0, 1000));
-        w.quick[size_t(w.active[k])].seen = t.seen;
+        w.quick[size_t(w.turn[k])].seen = t.seen;
         if (t.seen < 300 || !w.spotted[k]) continue;            // what the enemy remembers of it
-        if (t.knownTick < 0) w.known.push_back(w.active[k]);
+        if (t.knownTick < 0) w.known.push_back(w.turn[k]);
         t.knownTick = tick;
         if (t.seen >= 600) { t.knownX = t.x, t.knownY = t.y, t.knownAs = t.type; continue; }
         const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));     // suspected: within a few hundred metres
@@ -173,30 +190,29 @@ Battle::Harm& Battle::harm(int j) {                            // a stray shell 
     Work& w = work_;
     int& s = w.slot[size_t(j)];
     if (s < 0) {
-        rest(companies[size_t(j)], tick - companies[size_t(j)].updated);
-        s = int(w.active.size()), w.active.push_back(j), w.harm.push_back({}), w.fired.push_back(0), w.targets.push_back(-1);
+        rest(companies[size_t(j)], tick - 1 - companies[size_t(j)].updated);
+        s = int(w.active.size()), w.active.push_back(j), w.harm.push_back({});
     }
     return w.harm[size_t(s)];
 }
 
-void Battle::shoot() {
+// One company aims and fires for a minute, or for the rest of one if its target is gone: then `only` with that weapon, and
+// the ammunition is spent already.
+void Battle::aim(int i, float share, int only) {
     Work& w = work_;
-    w.harm.assign(w.active.size(), {}), w.shells.clear();
-    w.fired.assign(w.active.size(), 0), w.targets.assign(w.active.size(), -1);
-    const float day = 0.25f + 0.75f * light();
-
-    struct Aim { int j; float d, sight; bool hard, indirect, asked, danger; };
+    struct Aim { int j; float d, sight; bool hard, indirect, asked; };
     static thread_local std::vector<Aim> aims;
-    const size_t shooters = w.active.size();
-    for (int i : w.active) companies[size_t(i)].aimed = companies[size_t(i)].aimSmoke = false;
-    for (size_t k = 0; k < shooters; ++k) {
-        const int i = w.active[k];
-        Company& a = companies[size_t(i)];
-        if (a.gone() || a.state == State::Routed) continue;
+    const float day = 0.25f + 0.75f * light();
+    Company& a = companies[size_t(i)];
+    if (only < 0) a.aimed = a.aimSmoke = false, a.fired = false, a.target = -1;
+    if (a.gone() || a.state == State::Routed) return;
+    auto shot = [&](int target, int weapon, float men, float noise, float flank) { volleys.push_back({i, target, weapon, part(men * share), part(noise * share), part(flank * share), std::max(1, int(share * float(beats) + 0.5f))}); };
+    {
         const CompanyType& ty = types[a.type];
         float skill = (0.6f + 0.8f * float(a.experience) / 1000) * (1 - 0.85f * float(a.suppression) / 1000);
         if (a.moving) skill *= a.order == Order::Assault ? 0.55f : 0.2f;
         if (a.state == State::Withdrawing) skill *= 0.4f;
+        if (a.under(Word::Down, tick)) skill *= 0.6f;
         skill *= 1 - 0.25f * float(a.fatigue) / 1000;
 
         struct Arm { int weapon; float n; int ammo; };          // ammo: which store
@@ -208,13 +224,14 @@ void Battle::shoot() {
             if (a.ammo[0] > 0) arms[n++] = {v.weapon, float(a.running[g]) * (ty.branch == Branch::Train ? 4.5f : 1.0f), 0};    // 19 machine guns
             if (v.gun >= 0 && a.ammo[1] > 0) arms[n++] = {v.gun, float(a.running[g]), 1};
         }
+        if (only >= 0) n = int(std::remove_if(arms, arms + n, [&](const Arm& m) { return m.weapon != only; }) - arms);
         for (int g = 0; g < n; ++g) range = std::max(range, weapons[arms[g].weapon].range);
 
         aims.clear();
         nearby(a.x, a.y, range * 10, range * 10, [&](int j, const Quick& t) {
             if (t.side == uint8_t(a.side) || t.flags & fGone || t.seen < 300) return false;
             float dx = float(t.x - a.x) / 10, dy = float(t.y - a.y) / 10, d = std::sqrt(dx * dx + dy * dy);
-            if (d <= float(range)) aims.push_back({j, d, 0, (t.flags & fHard) != 0, false, false, false});
+            if (d <= float(range)) aims.push_back({j, d, 0, (t.flags & fHard) != 0, false, false});
             return false;
         });
         float bestOverall = 0;
@@ -251,11 +268,11 @@ void Battle::shoot() {
                 if (big && (m.hard ? onArmour : onMen * (1.0f - 0.7f * dug)) < (m.hard ? 0.30f : m.indirect ? 0.35f : 0.15f) * thrift) continue;
                 float value = m.hard ? onArmour * (big ? 9 : 5) : onMen * std::clamp(1.25f - 1.1f * m.d / float(wp.range), 0.12f, 1.2f);
                 value *= 1 + 500 / (m.d + 200);
+                if (a.wordAt == m.j && a.under(Word::FireAt, tick)) value *= 50;
                 if (value > bestValue || (value == bestValue && best && companies[size_t(m.j)].id < companies[size_t(best->j)].id)) bestValue = value, best = &m;
             }
             if (!best) continue;
             const Company& t = companies[size_t(best->j)];
-            Harm& h = harm(best->j);
             const float d = best->d, seen = best->indirect ? (t.moving ? 0.25f : 0.6f) : best->sight, force = arms[g].n * skill * day * seen;
             Cover c = ground.coverAt(t.x / 10, t.y / 10);
             // From the flank if the shot comes more than about 50 degrees off its front.
@@ -265,7 +282,7 @@ void Battle::shoot() {
                 float hit = std::min(0.85f, wp.hit500 * reach(d)) * (best->indirect ? 0.15f : 1.0f);
                 float noise = force * wp.soft * (wp.indirect ? 4.0f : 0.5f);    // shells bursting around make drivers stop
                 float open = c == Wood || c == Buildings ? 0.25f : t.moving ? 0.55f : 0.50f;     // folds in the ground hide the rest
-                int hits = draw(force * wp.shots * hit * open, a.id, pHits, g);
+                int hits = draw(force * wp.shots * hit * open * share, a.id, pHits, g);
                 float p = d < 100 ? wp.pierce100 : d < 500 ? wp.pierce100 + (wp.pierce500 - wp.pierce100) * (d - 100) / 400
                                                            : std::max(0.0f, wp.pierce500 + (wp.pierce1000 - wp.pierce500) * (d - 500) / 500);
                 int total = t.vehiclesRunning();
@@ -280,52 +297,110 @@ void Battle::shoot() {
                     float r = unit(a.id, pResult, g * 64 + q);
                     if (r < 0.62f) continue;                    // through, and still going
                     if (v.crew >= 20 && unit(a.id, pCrew, 32 + g * 64 + q) > 0.2f) continue;         // a wagon takes a lot of holes
-                    (r < 0.89f ? h.broken : h.wrecked)[kind]++;
-                    ++tally[arms[g].weapon].machines[int(t.side)], ++a.kills;
-                    h.crew = int16_t(h.crew + (r < 0.89f ? unit(a.id, pCrew, g * 64 + q) < 0.5f : 2));
+                    // Whole, in one of the beats this minute's fire takes.
+                    landing.push_back({i, best->j, arms[g].weapon, kind, r >= 0.89f, r < 0.89f ? unit(a.id, pCrew, g * 64 + q) < 0.5f : 2, int(unit(a.id, pWhen, g * 64 + q) * std::max(1.0f, share * float(beats)))});
                 }
-                h.noise += part(noise);
+                shot(best->j, arms[g].weapon, 0, share > 0 ? noise / share : 0, 0);
             } else {
                 float fall = std::clamp(1.25f - 1.1f * d / float(wp.range), 0.12f, 1.2f) * (d < 120 ? 1.5f : 1.0f);
-                float open = t.state == State::Routed ? 0.6f : t.moving ? 1.25f : 0.85f - (wp.indirect ? 0.78f : 0.68f) * float(t.dug) / 1000;     // those who run scatter
+                float open = t.state == State::Routed ? 0.6f : t.moving ? 1.25f : 0.5f - (wp.indirect ? 0.43f : 0.35f) * float(t.dug) / 1000;     // those who run scatter, those who lie find a fold in the ground
                 if (c == Wood && !(without & Woods)) open *= 0.6f;
                 if (c == Buildings) open *= 0.5f;
                 float crowd = std::min(1.0f, float(t.men) / 120);
                 float fire = force * wp.soft * fall;
-                h.men += part(fire * open * crowd), tally[arms[g].weapon].men[int(t.side)] += double(fire * open * crowd);
-                h.noise += part(fire * wp.noise * (0.35f + 0.65f * std::min(1.0f, open)));
-                if (flank && !best->indirect) h.flank += part(fire * wp.noise);
+                if (t.under(Word::Down, tick)) open *= 0.6f;
+                shot(best->j, arms[g].weapon, fire * open * crowd, fire * wp.noise * (0.35f + 0.65f * std::min(1.0f, open)), flank && !best->indirect ? fire * wp.noise : 0);
             }
-            if (!(spent & 1 << arms[g].ammo)) spent |= uint8_t(1 << arms[g].ammo), a.ammo[arms[g].ammo] = int16_t(std::max(0, a.ammo[arms[g].ammo] - (a.moving && armoured(a) ? 5 : 10)));       // short bursts on the move
-            w.fired[k] = 1, busy = true;
-            if (bestValue > bestOverall) bestOverall = bestValue, w.targets[k] = best->j;
+            if (only < 0 && !(spent & 1 << arms[g].ammo)) spent |= uint8_t(1 << arms[g].ammo), a.ammo[arms[g].ammo] = int16_t(std::max(0, a.ammo[arms[g].ammo] - (a.moving && armoured(a) ? 5 : 10)));       // short bursts on the move
+            a.fired = true, busy = true;
+            if (bestValue > bestOverall) bestOverall = bestValue, a.target = best->j;
         }
         // Nothing worth a shell? Then the fire plan.
-        if (busy || !serving || a.ammo[0] <= 0 || a.moving || a.suppression >= 500) continue;
-        const Work::Fire* f = planned(a);
-        if (!f) continue;
-        a.ammo[0] = int16_t(std::max(0, a.ammo[0] - 10)), w.fired[k] = 1;
+        const Fire* f = busy || only >= 0 || !serving || a.ammo[0] <= 0 || a.moving || a.suppression >= 500 ? nullptr : planned(a);
+        if (f) {
+        a.ammo[0] = int16_t(std::max(0, a.ammo[0] - 10)), a.fired = true;
         a.aimed = true, a.aimSmoke = f->smoke, a.aimX = f->x, a.aimY = f->y;
-        if (f->smoke) { w.shells.push_back({f->x, f->y, 90 + 25 * a.arms[0], tick + 7}); continue; }
-        // Ten rounds a minute into a square of 440 m, each dangerous to men lying on some 130 square metres: about one man of a
-        // company in the open every minute. Over the larger square of an unknown position less than half of that.
-        const Weapon& wp = weapons[ty.group[0].weapon];
-        const float fire = float(a.arms[0]) * wp.soft * (f->spread > 250 ? 0.25f : 0.6f) * skill;
-        nearby(f->x * 10, f->y * 10, f->spread * 10, f->spread * 10, [&](int j, const Quick& q) {
-            if (q.flags & (fGone | fHard)) return false;
-            const Company& t = companies[size_t(j)];
-            float open = t.moving ? 1.1f : 0.85f - 0.78f * float(t.dug) / 1000;      // a hole in the ground is made for this
-            Harm& h = harm(j);
-            h.men += part(fire * open), h.noise += part(fire * wp.noise * 2);
-            tally[ty.group[0].weapon].men[int(t.side)] += double(fire * open);
-            return false;
-        });
+        if (f->smoke) w.shells.push_back({f->x, f->y, 90 + 25 * a.arms[0], tick + 7});
+        else {
+            // Ten rounds a minute into a square of 440 m, each dangerous to men lying on some 130 square metres: about one man of
+            // a company in the open every minute. Over the larger square of an unknown position less than half of that.
+            const Weapon& wp = weapons[ty.group[0].weapon];
+            const float fire = float(a.arms[0]) * wp.soft * (f->spread > 250 ? 0.25f : 0.6f) * skill;
+            shot(-1, ty.group[0].weapon, fire, fire * wp.noise * 2, 0);
+            volleys.back().x = f->x, volleys.back().y = f->y, volleys.back().spread = f->spread;
+        }
+        }
     }
+    if (a.target >= 0 && !a.moving) {
+        const Quick& t = w.quick[size_t(a.target)];
+        float dx = float(t.x - a.x), dy = float(t.y - a.y), l = std::sqrt(dx * dx + dy * dy) + 1;
+        a.faceX = int32_t(dx / l * 1000), a.faceY = int32_t(dy / l * 1000);
+    }
+}
+
+void Battle::shoot() {
+    Work& w = work_;
+    w.harm.assign(w.active.size(), {}), w.shells.clear();
+    // Whose target is gone aims anew for the rest of his minute.
+    static thread_local std::vector<Volley> again;
+    again.clear();
+    std::erase_if(volleys, [&](const Volley& v) {
+        if (v.spread || v.target >= 0) return false;
+        again.push_back(v);
+        return true;
+    });
+    // A company with three kinds of tanks has the same machine guns three times: once is enough.
+    std::sort(again.begin(), again.end(), [](const Volley& a, const Volley& b) { return std::tie(a.shooter, a.weapon, b.left) < std::tie(b.shooter, b.weapon, a.left); });
+    again.erase(std::unique(again.begin(), again.end(), [](const Volley& a, const Volley& b) { return a.shooter == b.shooter && a.weapon == b.weapon; }), again.end());
+    for (int i : w.turn) aim(i, 1, -1);
+    for (const Volley& v : again) if (companies[size_t(v.shooter)].fired) aim(v.shooter, float(v.left) / float(beats), v.weapon);
     // Smoke shells, now that nobody is looking for a target any more.
     std::sort(w.shells.begin(), w.shells.end(), [](const Smoke& a, const Smoke& b) { return std::tie(a.x, a.y, a.radius) < std::tie(b.x, b.y, b.radius); });
     for (const Smoke& m : w.shells) smokes.push_back(m);
-    for (const Strike& t : strikes) if (t.tick == tick) bomb(t);
+    if (!beat) for (const Strike& t : strikes) if (t.tick == tick) bomb(t);
+    grapple();
 
+    // What is in the air comes down: this beat's part of it.
+    auto silent = [&](int i) { const Company& c = companies[size_t(i)]; return c.gone() || c.state == State::Routed; };
+    std::erase_if(volleys, [&](const Volley& v) { return silent(v.shooter); });
+    std::erase_if(landing, [&](const Hit& t) { return silent(t.shooter); });
+    for (Volley& v : volleys) {
+        const int32_t men = v.men / v.left, noise = v.noise / v.left, flank = v.flank / v.left;
+        v.men -= men, v.noise -= noise, v.flank -= flank, --v.left;
+        if (v.spread) {                                         // on whoever is there now
+            nearby(v.x * 10, v.y * 10, v.spread * 10, v.spread * 10, [&](int j, const Quick& q) {
+                if (q.flags & (fGone | fHard)) return false;
+                const Company& t = companies[size_t(j)];
+                const float open = (t.moving ? 1.1f : 0.5f - 0.43f * float(t.dug) / 1000) * (t.under(Word::Down, tick) ? 0.6f : 1.0f);     // a hole in the ground is made for this
+                Harm& h = harm(j);
+                h.men += int32_t(float(men) * open + 0.5f), h.noise += noise;
+                tally[v.weapon].men[int(t.side)] += double(float(men) * open / kPart * kBlood);
+                return false;
+            });
+            continue;
+        }
+        if (companies[size_t(v.target)].gone()) { v.target = -1; continue; }
+        Harm& h = harm(v.target);
+        h.men += men, h.noise += noise, h.flank += flank;
+        tally[v.weapon].men[int(companies[size_t(v.target)].side)] += double(men) / kPart * kBlood;
+    }
+    std::erase_if(volleys, [](const Volley& v) { return v.left <= 0; });
+    std::erase_if(landing, [&](Hit& t) {
+        if (t.in-- > 0) return false;
+        const Company& c = companies[size_t(t.target)];
+        if (c.gone()) return true;
+        Harm& h = harm(t.target);
+        (t.wrecked ? h.wrecked : h.broken)[t.kind]++, h.crew = int16_t(h.crew + t.crew);
+        ++tally[t.weapon].machines[int(c.side)], ++companies[size_t(t.shooter)].kills;
+        return true;
+    });
+}
+
+void Battle::grapple() {
+    Work& w = work_;
+    const float bit = 1 / float(beats);                         // rates here are for a minute
+    auto odds = [&](float p) { return beats == 1 ? p : 1 - std::pow(1 - std::min(p, 0.99f), bit); };
+    const size_t shooters = w.active.size();
     // At arm's length: tanks run over men and guns in the open; men in cover climb onto tanks.
     for (size_t k = 0; k < shooters; ++k) {
         const int i = w.active[k];
@@ -341,11 +416,11 @@ void Battle::shoot() {
             float tanks = float(a.vehiclesRunning()) / 20, close = c == Open ? 0.25f : 1.0f;
             if (c == Open || crewed(t)) {
                 Harm& h = harm(j);
-                const float crushed = 2 * tanks * (1 - 0.5f * float(t.dug) / 1000);
-                h.men += part(crushed), tally[byTracks].men[int(t.side)] += double(crushed), h.noise += part(6 * tanks);
-                if (unit(a.id, pOverrun, int(t.id)) < 0.30f * tanks) h.overrun = true;
+                const float crushed = 2 * tanks * (1 - 0.5f * float(t.dug) / 1000) * bit;
+                h.men += part(crushed), tally[byTracks].men[int(t.side)] += double(crushed * kBlood), h.noise += part(6 * tanks * bit);
+                if (unit(a.id, pOverrun, int(t.id)) < odds(0.30f * tanks)) h.overrun = true;
             }
-            int lost = draw(0.45f * close * float(t.men) / 130 * (1 - float(t.suppression) / 1200), t.id, pAssault, int(a.id));
+            int lost = draw(0.45f * bit * close * float(t.men) / 130 * (1 - float(t.suppression) / 1200), t.id, pAssault, int(a.id));
             for (int m = 0; m < lost; ++m) {
                 int kind = 0, pick = int(unit(t.id, pKind, 900 + m) * float(std::max(1, a.vehiclesRunning())));
                 while (kind < kKinds - 1 && pick >= a.running[kind]) pick -= a.running[kind++];
@@ -362,23 +437,19 @@ void Battle::shoot() {
         nearby(a.x, a.y, 1500, 1500, [&](int j, const Quick& q) {
             if (q.side == uint8_t(a.side) || q.flags & (fGone | fHard)) return false;
             const Company& t = companies[size_t(j)];
-            const float men = float(a.men) / 130, heads = 1 - std::min(1.0f, float(t.suppression) / 800);      // how many still shoot back
+            const float men = float(a.men) / 130 * bit, heads = 1 - std::min(1.0f, float(t.suppression) / 800);      // how many still shoot back
             Harm& h = harm(j);
-            h.men += part(2 * men * (1 - 0.6f * heads)), tally[byStorm].men[int(t.side)] += double(2 * men * (1 - 0.6f * heads)), h.noise += part(4 * men);
-            if (heads < 0.4f && unit(t.id, pStorm, int(a.id)) < 0.25f * men) h.overrun = true;
+            // There is room for two companies in front of one; the others wait behind them.
+            int crowd = 0;
+            nearby(t.x, t.y, 1500, 1500, [&](int, const Quick& o) { crowd += o.side == uint8_t(a.side) && o.flags & fEffective && !(o.flags & (fHard | fGuns)); return false; });
+            const float hurt = 2 * men * (1 - 0.6f * heads) * std::min(1.0f, 2 / float(std::max(1, crowd)));
+            h.men += part(hurt), tally[byStorm].men[int(t.side)] += double(hurt * kBlood), h.noise += part(4 * men);
+            if (heads < 0.4f && unit(t.id, pStorm, int(a.id)) < odds(0.25f * float(a.men) / 130)) h.overrun = true;
             Harm& o = harm(i);
-            o.men += part(5 * heads * float(t.men) / 130), tally[byStorm].men[int(a.side)] += double(5 * heads * float(t.men) / 130), o.noise += part(5 * heads * float(t.men) / 130);
+            const float back = 5 * heads * float(t.men) / 130 * bit;
+            o.men += part(back), tally[byStorm].men[int(a.side)] += double(back * kBlood), o.noise += part(back);
             return false;
         });
-    }
-    for (size_t k = 0; k < w.active.size(); ++k) {
-        Company& c = companies[size_t(w.active[k])];
-        c.fired = w.fired[k], c.target = w.targets[k];
-        if (c.target >= 0 && !c.moving) {
-            const Quick& t = w.quick[size_t(c.target)];
-            float dx = float(t.x - c.x), dy = float(t.y - c.y), l = std::sqrt(dx * dx + dy * dy) + 1;
-            c.faceX = int32_t(dx / l * 1000), c.faceY = int32_t(dy / l * 1000);
-        }
     }
 }
 
@@ -402,14 +473,22 @@ bool Battle::cutOff(const Company& c) const {
 // ---- Suffering -----------------------------------------------------------------------------------------------
 void Battle::suffer() {
     Work& w = work_;
-    for (size_t k = 0; k < w.active.size(); ++k) if (!companies[size_t(w.active[k])].gone()) suffer(w.active[k], w.harm[k]);
+    w.hush = true;                                              // nobody sees his neighbour break before the beat is over
+    for (size_t k = 0; k < w.active.size(); ++k) {
+        const Harm& h = w.harm[k];
+        const int i = w.active[k];
+        if (!companies[size_t(i)].gone() && (h.men || h.noise || h.crew || h.overrun || h.broken[0] || h.broken[1] || h.broken[2] || h.wrecked[0] || h.wrecked[1] || h.wrecked[2])) strike(i, h);
+    }
+    w.hush = false;
+    for (int i : w.active) sync(size_t(i));
 }
 
-void Battle::suffer(int i, const Harm& h) {
+// What came down on a company in this beat.
+void Battle::strike(int i, const Harm& h) {
     Company& c = companies[size_t(i)];
     const CompanyType& ty = types[c.type];
-    int lost = h.men || h.crew ? std::min<int>(c.men, draw(float(h.men) / kPart, c.id, pMen, 0) + h.crew) : 0, machines = 0, had = c.vehiclesRunning();
-    c.men = int16_t(c.men - lost), c.lost = lost;
+    int lost = h.men || h.crew ? std::min<int>(c.men, draw(float(h.men) / kPart * kBlood, c.id, pMen, 0) + h.crew) : 0, machines = 0, had = c.vehiclesRunning();
+    c.men = int16_t(c.men - lost), c.since.lost = int16_t(c.since.lost + lost);
     for (int k = 0; k < kKinds; ++k) {
         int w = std::min<int>(c.running[k], h.wrecked[k]);
         c.running[k] = int16_t(c.running[k] - w), c.wrecked[k] = int16_t(c.wrecked[k] + w);
@@ -421,42 +500,79 @@ void Battle::suffer(int i, const Harm& h) {
             hulks.push_back({c.x + int32_t(unit(c.id, pYield, number * 8 + k) * 3000) - 1500, c.y + int32_t(unit(c.id, pYield, number * 8 + k + 4) * 3000) - 1500, i, k, number, tick, q < w});
         }
     }
+    c.since.machines = int16_t(c.since.machines + machines);
     // Weapons need crews. A company keeps its machine guns going longer than its rifles.
     if (lost) for (int g = 0; g < kGroups; ++g) if (ty.group[g].weapon >= 0) {
         int can = (ty.group[g].count * c.men * 5 / 4 + ty.men - 1) / ty.men;
         c.arms[g] = std::min(c.arms[g], int16_t(can));
     }
-    if (h.overrun && !crewed(c)) c.cohesion = int16_t(std::max(0, c.cohesion - 250));
-    if (h.overrun && crewed(c)) { c.arms[ty.branch == Branch::Artillery ? 0 : 1] /= 2; c.cohesion = int16_t(std::max(0, c.cohesion - 250)); }
+    if (h.overrun && crewed(c)) c.arms[ty.branch == Branch::Artillery ? 0 : 1] /= 2;
 
-    float s = std::max(0.0f, float(c.suppression) * 0.74f - 8);
-    if (h.noise) s += (1000 - s) * (1 - std::exp(-float(h.noise) / kPart / std::max(2.0f, float(armoured(c) ? 400 : c.men) / 26)));
-    c.suppression = int16_t(std::clamp(s, 0.0f, 1000.0f));
-
+    if (h.noise) {                                              // it rises with every beat, and fades once a minute
+        float s = float(c.suppression) + float(c.press) / 16;
+        s += (1000 - s) * (1 - std::exp(-float(h.noise) / kPart / std::max(2.0f, float(armoured(c) ? 400 : c.men) / 26)));
+        press(c, s);
+        c.since.noise += h.noise, c.since.flank += h.flank;
+    }
     const int all = machinesOf(ty);
-    const int was0 = c.cohesion;
-    float drop = 2200.0f * float(lost) / float(std::max<int>(c.start, 1));       // a fifth lost stops an attack, a third breaks a company
+    float drop = 2200.0f / kBlood * float(lost) / float(std::max<int>(c.start, 1));      // a tenth lost stops an attack, a sixth breaks a company
     if (had) drop += 3000.0f * float(machines) / float(all);     // three burning tanks of twenty stop an attack, four or five end it
+    drop *= 1.35f - 0.7f * float(c.experience) / 1000;
+    if (without & Fear) drop = 0;
+    c.cohesion = int16_t(std::clamp(c.cohesion - int(drop + 0.5f) - (h.overrun ? 250 : 0), 0, 1000));
+    waver(i);
+}
+
+void Battle::press(Company& c, float s) {
+    const int v = int(std::clamp(s, 0.0f, 1000.0f) * 16 + 0.5f);
+    c.suppression = int16_t(v / 16), c.press = int8_t(v % 16);
+}
+
+// The minute that lies behind a company: what fear, rest, digging, marching and the ammunition column did to it. `tick` is
+// that minute.
+void Battle::settle(int i, bool alone) {
+    Company& c = companies[size_t(i)];
+    const CompanyType& ty = types[c.type];
+    const int all = machinesOf(ty), had = c.vehiclesRunning() + c.since.machines;
+    c.lost = c.since.lost;
     // Men pinned to the ground lose heart even if few are hit: half an hour of it finishes most companies.
-    drop += c.suppression > 850 ? 24 : c.suppression > 650 ? 11 : c.suppression > 400 ? 3 : 0;
-    if (h.flank * 3 > h.noise && c.suppression > 200) drop += 4;     // fire from the side frightens more than it hurts
-    if (h.noise && nearby(c.x, c.y, 4000, 4000, [&](int j, const Quick& q) { return j != i && q.side == uint8_t(c.side) && q.flags & fRouted; })) drop += 4;
+    float drop = c.suppression > 850 ? 24 : c.suppression > 650 ? 11 : c.suppression > 400 ? 3 : 0;
+    if (c.since.flank * 3 > c.since.noise && c.suppression > 200) drop += 4;     // fire from the side frightens more than it hurts
+    if (c.since.noise && nearby(c.x, c.y, 4000, 4000, [&](int j, const Quick& q) { return j != i && q.side == uint8_t(c.side) && q.flags & fRouted; })) drop += 4;
     drop *= 1.35f - 0.7f * float(c.experience) / 1000;
     if (without & Fear) drop = 0;
     float strength = had || armoured(c) ? float(c.vehiclesRunning()) / float(all) : float(c.men) / float(std::max<int>(c.start, 1));
-    int cap = int(300 + 700 * strength), gain = !lost && !machines && c.suppression < 120 ? (c.moving ? 3 : 7 - 4 * c.fatigue / 1000) : 0;
+    int cap = int(300 + 700 * strength), gain = !c.since.lost && !c.since.machines && c.suppression < 120 ? (c.moving ? 3 : 7 - 4 * c.fatigue / 1000) : 0;
     // Cut off, nobody recovers, and every hour of it costs more heart: they look over their shoulders.
     if ((uint32_t(tick) + c.id) % 5 == 0) c.cut = types[c.type].branch != Branch::Train && nearby(c.x, c.y, 40000, 40000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && !(q.flags & fGone); }) && cutOff(c);
     if (c.cut) gain = 0, drop += 2.5f;
+    if (without & Recovery && !had) gain = 0;
     c.cohesion = int16_t(std::clamp(int(float(c.cohesion) - drop) + (c.cohesion < cap ? gain : 0), 0, 1000));
     if (without & Digging) c.dug = 0;
-    if (without & Recovery && !had) c.cohesion = std::min<int16_t>(c.cohesion, int16_t(was0));
     if (c.moving) c.dug = int16_t(std::max(0, c.dug - 200));
     else if (c.suppression < 300 && !armoured(c) && c.order == Order::Hold) c.dug = std::max(c.dug, int16_t(std::min(850, c.dug + 3)));      // a rifle pit in two or three hours
 
     // Tired by marching, more by fighting; an hour's rest takes away what twenty minutes of attack put there.
-    const int toil = c.moving ? (c.order == Order::Assault ? 3 : 1) : c.suppression > 200 || c.fired ? 1 : -1;
+    const int toil = c.moving ? (c.order == Order::Assault ? 3 : 1) + (c.under(Word::Push, tick) ? 3 : 0) : c.suppression > 200 || c.fired ? 1 : -1;
     if (without & Weariness) c.fatigue = 0; else c.fatigue = int16_t(std::clamp(int(c.fatigue) + toil, 0, 1000));
+    if (alone) feed(i);
+    // Men who run with attacking riflemen among them give up. Tanks have nobody to lead them away, and who only beat an attack
+    // off stays in his hole.
+    if (c.state == State::Routed && !had && c.men > 0 && nearby(c.x, c.y, 1500, 1500, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.heed & 2 && !(q.flags & fHard); })) {
+        const int yield = std::min<int>(c.men, draw(float(c.men) * 0.05f, c.id, pYield, 9));
+        c.men = int16_t(c.men - yield), c.captured = int16_t(c.captured + yield), c.lost += yield;
+    }
+    c.since = {};
+    waver(i);
+    press(c, std::max(0.0f, (float(c.suppression) + float(c.press) / 16) * 0.74f - 8));
+}
+
+// Ammunition comes up, once it is known whether the company fires this minute.
+void Battle::feed(int i) {
+    Company& c = companies[size_t(i)];
+    if (c.gone()) return;
+    const CompanyType& ty = types[c.type];
+    const int had = c.vehiclesRunning();
     if (without & Ammunition || (without & Shells && ty.branch == Branch::Artillery) || (without & Racks && had)) for (int g = 0; g < kGroups; ++g) c.ammo[g] = int16_t(sim::capacity(ty, g));
     if (c.fired && ty.branch == Branch::Artillery) {            // fed while it fires, never quite as fast
         if (c.reserve > 0 && supplied(i)) c.ammo[0] = int16_t(c.ammo[0] + 9), c.reserve = int16_t(std::max(0, c.reserve - 10));
@@ -468,42 +584,43 @@ void Battle::suffer(int i, const Harm& h) {
         }
         if (some) c.reserve = int16_t(std::max(0, c.reserve - 83));
     }
+}
 
+// Does it go on, stop, fall back or run?
+void Battle::waver(int i) {
+    Company& c = companies[size_t(i)];
     const int slack = (500 - c.experience) / 5;                 // good troops bear more
-    const int stall = 600 + slack, leave = 400 + slack, rout = 190 + slack / 2;
-    State was = c.state;
-    // Men who run with enemy riflemen among them give up. Tanks have nobody to lead them away.
-    if (c.state == State::Routed && !had && c.men > 0 && nearby(c.x, c.y, 2000, 2000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && !(q.flags & fHard); })) {
-        const int yield = std::min<int>(c.men, draw(float(c.men) * 0.05f, c.id, pYield, 9));
-        c.men = int16_t(c.men - yield), c.captured = int16_t(c.captured + yield), c.lost += yield;
-    }
+    const int spur = c.under(Word::Push, tick) ? 80 : 0;         // and men who are shouted at, for a while
+    const int stall = 600 + slack - spur, leave = 400 + slack - spur / 2, rout = 190 + slack / 2;
+    const State was = c.state;
     if (c.men < c.start / 8 || (armoured(c) && !c.vehiclesRunning())) c.state = State::Gone;
     else if (c.cohesion < rout) c.state = State::Routed;
     else if (c.state == State::Routed) { if (c.cohesion > leave + 80) c.state = State::Withdrawing; }
     else if (c.cohesion < (c.order == Order::Hold && c.dug > 400 ? leave - 90 : leave)) c.state = State::Withdrawing;
     else if (c.state == State::Withdrawing) { if (c.cohesion > stall + 20 && c.path.empty()) c.state = State::Ready; }
-    else if (c.order == Order::Assault && (c.cohesion < stall || c.suppression > 700)) c.state = State::Stalled;
-    else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350) c.state = State::Ready; }
+    else if (c.order == Order::Assault && (c.cohesion < stall || c.suppression > 700 + spur)) c.state = State::Stalled;
+    else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350 + spur) c.state = State::Ready; }
     else c.state = State::Ready;
-    c.updated = tick + 1;
+    if (c.state == was) return;
     if (c.state == State::Gone) forget(i);
-    if (c.state != was && (c.state == State::Routed || c.state == State::Gone))
-        say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"), c.battalion, i);
-    if (c.state != was && (c.state == State::Withdrawing || c.state == State::Routed) && was != State::Routed && c.battalion >= 0) {
-        Battalion& b = battalions[size_t(c.battalion)];
+    if (c.state == State::Routed || c.state == State::Gone) say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"), c.battalion, i);
+    if ((c.state == State::Withdrawing || c.state == State::Routed) && was != State::Routed && c.battalion >= 0) {
+        const Battalion& b = battalions[size_t(c.battalion)];
+        c.word = Word::None;
         order(i, Order::FallBack, b.rallyX, b.rallyY, 0);
     }
 }
 
-// Minutes far from any enemy, all at once. Must come to the same as living through them one by one.
-void Battle::rest(Company& c, int minutes) {
-    if (c.gone() || minutes <= 0) { c.updated = std::max(c.updated, tick); return; }
+// Minutes behind a company, one of them if it stands near the enemy, up to an hour elsewhere.
+void Battle::rest(Company& c, int minutes, bool alone) {
+    if (c.gone()) c.updated = tick;
+    if (c.gone() || minutes <= 0) return;
     const int now = tick, i = int(&c - companies.data());
     const int last = c.updated + minutes;
-    for (int k = 0; k < minutes; ++k) {
+    for (int k = 0; k < minutes && !c.gone(); ++k) {
         const int before[6] = {c.suppression, c.cohesion, c.dug, int(c.state), c.fatigue, c.reserve};
-        c.seen = int16_t(std::max(0, c.seen - 45));
-        tick = last - minutes + k, suffer(i, {});
+        if (alone) c.seen = int16_t(std::max(0, c.seen - 45));
+        tick = last - minutes + k, settle(i, alone);
         if (!c.seen && k > 5 && before[4] == c.fatigue && before[5] == c.reserve && before[0] == c.suppression && before[1] == c.cohesion && before[2] == c.dug && before[3] == int(c.state) && full(c)) break;     // settled
     }
     tick = now, c.updated = last;
@@ -517,7 +634,7 @@ void Battle::order(int i, Order o, int32_t x, int32_t y, int delay) {
     const int32_t gx = x * 10, gy = y * 10;
     if (!ground.prepared()) ground.prepare();
     const bool ready = size_t(i) < work_.quick.size();
-    if (ready && c.updated < tick) rest(c, tick - c.updated);
+    if (ready && c.updated < tick - 1) rest(c, tick - 1 - c.updated);
     const bool same = c.goalX == gx && c.goalY == gy && !c.path.empty();
     c.order = o, c.wait = int16_t(delay), c.goalX = gx, c.goalY = gy;
     if (!same) {
@@ -526,7 +643,7 @@ void Battle::order(int i, Order o, int32_t x, int32_t y, int delay) {
         // As near as one can get, and we are there already.
         if (c.path.size() == 2 && std::abs(c.path[0] * 10 - c.x) + std::abs(c.path[1] * 10 - c.y) < 400) c.path.clear();
     }
-    if (ready) sync(size_t(i));
+    if (ready && !work_.hush) sync(size_t(i));
 }
 
 // A gap in a railway bank is one vehicle wide. Nobody drives through while guns bear on it or men with grenades lie beside
@@ -553,8 +670,9 @@ void Battle::move(int i, bool contact) {
     const bool was = c.moving;
     c.moving = false;
     if (c.gone() || c.path.empty()) return;
-    if (c.wait > 0) { --c.wait; return; }
+    if (c.wait > 0) { c.wait = int16_t(c.wait - (beat == beats - 1)); return; }
     if (c.state == State::Stalled) return;
+    if ((c.under(Word::Halt, tick) || c.under(Word::Down, tick)) && c.state == State::Ready) return;
     if (!contact && !was) rest(c, tick - c.updated);            // it stood still until now
     const CompanyType& ty = types[c.type];
     // Near a known enemy, everybody goes carefully.
@@ -566,13 +684,14 @@ void Battle::move(int i, bool contact) {
     if (k == Wood) v *= armoured(c) ? 0.4f : 0.7f;
     if (k == Buildings) v *= 0.8f;
     v *= (0.5f + 0.5f * light()) * (1 - 0.3f * float(c.fatigue) / 1000);
-    float left = v * 10;
+    if (c.under(Word::Push, tick)) v *= 1.15f;
+    float left = v * 10 / float(beats);
     while (left > 0 && !c.path.empty()) {
         size_t n = c.path.size();
         float dx = float(c.path[n - 2] * 10 - c.x), dy = float(c.path[n - 1] * 10 - c.y), d = std::sqrt(dx * dx + dy * dy);
         if (contact && armoured(c) && contested(c, c.path[n - 2], c.path[n - 1])) break;
         if (d <= left) { c.x = c.path[n - 2] * 10, c.y = c.path[n - 1] * 10, left -= d, c.path.resize(n - 2); }
-        else c.x += int32_t(dx / d * left), c.y += int32_t(dy / d * left), left = 0;
+        else c.x += int32_t(std::lround(dx / d * left)), c.y += int32_t(std::lround(dy / d * left)), left = 0;
         if (d > 1) c.faceX = int32_t(dx / d * 1000), c.faceY = int32_t(dy / d * 1000);
     }
     c.moving = v > 3;
@@ -598,20 +717,32 @@ int Battle::add(const char* type, std::string name, int battalion, int32_t x, in
     return int(companies.size()) - 1;
 }
 
-void Battle::step() {
+void Battle::step() { do pulse(); while (beat); }
+
+void Battle::pulse() {
+    Work& w = work_;
     if (!ground.prepared()) ground.prepare();
     sort();
-    sky();
+    if (!beat) sky();
+    w.turn.clear();
+    for (int i : w.active) if (int(companies[size_t(i)].id % uint32_t(beats)) == beat) w.turn.push_back(i);
+    w.hush = true;
+    for (int i : w.turn) rest(companies[size_t(i)], tick - companies[size_t(i)].updated, false);
+    w.hush = false;
+    for (int i : w.turn) sync(size_t(i));
     look();
-    command();
+    hear();
+    if (!beat) command();
     shoot();
+    for (int i : w.turn) feed(i);
     suffer();
     move();
     // The rest of the army, a sixtieth of it every minute.
-    for (size_t i = size_t(tick % 60); i < companies.size(); i += 60)
-        if (work_.slot[i] < 0 && !(work_.quick[i].flags & (fGone | fMoving))) rest(companies[i], tick + 1 - companies[i].updated), sync(i);
+    if (!beat) for (size_t i = size_t(tick % 60); i < companies.size(); i += 60)
+        if (w.slot[i] < 0 && !(w.quick[i].flags & (fGone | fMoving))) rest(companies[i], tick - companies[i].updated), sync(i);
+    if (++beat < beats) return;
     if (tick % 60 == 59) salvage();
-    ++tick;
+    beat = 0, ++tick;
 }
 
 uint64_t Battle::hash() const {
@@ -622,8 +753,20 @@ uint64_t Battle::hash() const {
         in(c.x), in(c.y), in(c.men), in(c.suppression), in(c.cohesion), in(c.seen), in(int(c.state)), in(int(c.order)), in(c.dug), in(c.fatigue), in(c.reserve), in(c.captured), in(c.cut), in(int64_t(c.path.size()));
         for (int k = 0; k < kKinds; ++k) in(c.running[k]), in(c.broken[k]), in(c.wrecked[k]);
         for (int g = 0; g < kGroups; ++g) in(c.arms[g]), in(c.ammo[g]);
+        in(c.press), in(c.since.lost), in(c.since.machines), in(c.since.noise), in(c.since.flank), in(int(c.word)), in(c.wordUntil), in(c.wordAt), in(c.candles), in(c.call.at), in(int(c.call.word));
         sum += h;
     }
-    return mix(sum);
+    auto id = [&](int i) { return i < 0 ? 0u : companies[size_t(i)].id + 1; };
+    for (const Volley& v : volleys) {
+        uint64_t h = 1;
+        for (int64_t x : {int64_t(id(v.shooter)), int64_t(id(v.target)), int64_t(v.weapon), int64_t(v.men), int64_t(v.noise), int64_t(v.flank), int64_t(v.left), int64_t(v.x), int64_t(v.y)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        sum += h;
+    }
+    for (const Hit& t : landing) {
+        uint64_t h = 2;
+        for (int64_t x : {int64_t(id(t.shooter)), int64_t(id(t.target)), int64_t(t.weapon), int64_t(t.kind), int64_t(t.wrecked), int64_t(t.crew), int64_t(t.in)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        sum += h;
+    }
+    return mix(sum + uint64_t(beat));
 }
 }  // namespace sim

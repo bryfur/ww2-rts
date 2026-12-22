@@ -34,14 +34,16 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     }
     return m;
 }
-float known(const app::Game& g, int company, float f) {
-    const sim::Company &a = g.before()->companies[size_t(company)], &b = g.now()->companies[size_t(company)];
-    if (seeAll() || b.side == g.player) return 1;
+float known(const Stage& s, sim::Side player, int company) {
+    const sim::Company &a = s.before->companies[size_t(company)], &b = s.now->companies[size_t(company)];
+    const float f = s.f;
+    if (seeAll() || b.side == player) return 1;
     return std::clamp((float(a.seen) + float(b.seen - a.seen) * f - 300) / 300, 0.0f, 1.0f);
 }
 
 void Figures::init(app::View& v) {
     Gpu& gpu = v.gpu;
+    usePack(v);
     const size_t vb = models_.vertices.size() * sizeof(Vertex), bb = models_.bones.size() * sizeof(Bone);
     mesh_ = gpu.buffer(vb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     bones_ = gpu.buffer(bb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
@@ -67,8 +69,36 @@ void Figures::shutdown(Gpu& gpu) {
 }
 
 void Figures::add(Model m, float dist, const Figure& f) {
-    const float tall = (man(m) ? 1.8f : m == Horse ? 2.2f : 3.5f) * f.scale / (dist * pixel_);         // pixels
-    list_[m][tall < (man(m) || m == Horse ? 13.0f : 20.0f)].push_back(f);
+    const float tall = (man(m) ? 1.8f : horse(m) ? 2.2f : 3.5f) * f.scale / (dist * pixel_);         // pixels
+    list_[m][tall < (man(m) || horse(m) ? 13.0f : 20.0f)].push_back(f);
+}
+
+// A thing with all that belongs to it. `up` leans the parts with the whole, to first order.
+void Figures::show(Model m, float dist, Figure f, const Pose& p) {
+    if (packed(m, dist, f, p)) return;
+    f.pose = frameOf(p.clip, p.phase);
+    add(m, dist, f);
+    if (man(m) || horse(m)) return;
+    const float yaw = towed(m) ? f.yaw + kPi : f.yaw, c = std::cos(yaw), s = std::sin(yaw), nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
+    auto part = [&](Vec3 at) {                                  // a place on it
+        const float side = at.x * c - at.y * s, up = at.x * s + at.y * c;
+        Figure u = f;
+        u.x += (side + nx * at.z) * f.scale, u.y += (up + ny * at.z) * f.scale, u.z += (at.z - nx * side - ny * up) * f.scale;
+        return u;
+    };
+    Mount on;
+    for (int q = 0; turretOf(m, q, on); ++q) {
+        Figure u = part(on.at);
+        u.yaw = p.aims ? p.aim : yaw + (m == TrainGuns && q ? kPi : 0);
+        if (p.thrown) u.up = snorm2(0.35f, 0.15f);
+        add(on.turret, dist, u);
+    }
+    if (p.outside < 0 || m == PzCommand || m == Car222 || m == Wz34 || m == Ba10) return;
+    const bool open = m != Tks && m != Tk3;
+    const float up = !open ? 0.12f : turretOf(m, 0, on) ? on.at.z - (m == Pz4 ? 0.05f : 0.45f) : 0.35f;
+    Figure u = part({m == Pz4 ? -0.52f : !open ? -0.3f : on.at.x - 0.15f, !open ? 0.25f : m == Pz4 ? 0 : on.at.y, up + (p.outside ? 0.1f : 0.0f)});
+    u.pose = frameOf(p.outside ? Drive : Observe, 0.2f), u.up = 0, u.tint = tintOf(0.45f, 0.45f, 0.48f, 0.4f);
+    add(bareOf(p.nation), dist, u);
 }
 
 void Figures::slope(const app::View& v, const Moment& m, float x, float y, float r, float& nx, float& ny) const {
@@ -109,7 +139,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
         if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
             o.z = ground(v, m, x, y), o.placed = !moving;
-            if (!man(it.model)) slope(v, m, x, y, it.model == Horse ? 1.0f : 2.4f, o.nx, o.ny);
+            if (!man(it.model)) slope(v, m, x, y, horse(it.model) ? 1.0f : 2.4f, o.nx, o.ny);
         }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez), yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
@@ -137,48 +167,23 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             f.travel = o.roll * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
         }
         if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
-        f.pose = frameOf(clip, phase), f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
-        add(model, dist, f);
-
-        // Turrets follow the target.
-        const float aim = turnBy(a.aim, b.aim, m.f);
-        Mount on;
-        for (int q = 0; !foot && turretOf(it.model, q, on); ++q) {
-            Figure u = f;
-            const float cy_ = std::cos(yaw), sy = std::sin(yaw), side = on.at.x * cy_ - on.at.y * sy, up = on.at.x * sy + on.at.y * cy_;
-            // Lean with the hull, to first order.
-            const float zx = o.nx * exag, zy = o.ny * exag;
-            u.x += (side + zx * on.at.z) * f.scale, u.y += (up + zy * on.at.z) * f.scale, u.z += (on.at.z - zx * side - zy * up) * f.scale;
-            u.yaw = b.alert || a.alert ? aim + (chance(hashOf(h, 3)) - 0.5f) * 0.12f : yaw + (rail && q ? kPi : 0);
-            if (rail && q == 1 && !(b.alert || a.alert)) u.yaw = yaw + kPi;
-            add(on.turret, dist, u);
-        }
-        // The commander looks out unless somebody shoots at him.
-        if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) {
-            const bool open = it.model != Tks && it.model != Tk3;
-            Mount on2;
-            float up = turretOf(it.model, 0, on2) ? on2.at.z - (it.model == Pz4 ? 0.05f : 0.45f) : 0.35f;
-            if (!open) up = 0.12f;
-            Figure u = f;
-            const float bx = it.model == Pz4 ? -0.52f : !open ? -0.3f : on2.at.x - 0.15f, by = !open ? 0.25f : it.model == Pz4 ? 0 : on2.at.y;
-            const float sx = bx * std::cos(yaw) - by * std::sin(yaw), sy = bx * std::sin(yaw) + by * std::cos(yaw);
-            u.x += (sx + o.nx * up) * f.scale, u.y += (sy + o.ny * up) * f.scale, u.z += (up - o.nx * sx - o.ny * sy) * f.scale;
-            u.pose = frameOf(chance(h) < 0.5f ? Observe : Drive, 0.2f), u.up = 0;
-            if (chance(h) >= 0.5f) u.z += 0.1f * f.scale;
-            u.tint = tintOf(0.45f, 0.45f, 0.48f, 0.4f);
-            if (it.model != PzCommand && it.model != Car222 && it.model != Wz34 && it.model != Ba10) add(bareOf(t.cast->nation), dist, u);
-        }
+        f.tint = horse(it.model) ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
+        // Turrets follow the target; the commander looks out unless somebody shoots at him.
+        Pose p{clip, phase};
+        p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;
+        if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
+        show(model, dist, f, p);
         // Earthworks: a scrape for every man, a pit for every gun.
         const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
         if (dug > 0 && still && b.form == Line && (it.role == Item::Rifleman || it.role == Item::Leader || it.role == Item::Weapon) && dist < 2600) {
             const bool pit = it.role == Item::Weapon && it.model != Mortar && !it.inside;
             Figure u = f;
-            u.yaw = b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.5f, u.scale *= std::min(1.0f, 0.55f + dug * 0.45f), u.pose = frameOf(Still, 0), u.tint = shade(h, 0.2f), u.up = 0;
-            add(pit ? GunPit : Foxhole, dist, u);
+            u.yaw = b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.5f, u.scale *= std::min(1.0f, 0.55f + dug * 0.45f), u.tint = shade(h, 0.2f), u.up = 0;
+            show(pit ? GunPit : Foxhole, dist, u, {});
             if (pit) {
                 Figure q = f;
                 q.x += (std::cos(yaw) * -3.6f - std::sin(yaw) * 1.9f) * f.scale, q.y += (std::sin(yaw) * -3.6f + std::cos(yaw) * 1.9f) * f.scale, q.tint = shade(h, 0.2f);
-                add(Crates, dist, q);
+                show(Crates, dist, q, {});
             }
         }
     }
@@ -200,32 +205,37 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
             f.scale = r.there(k, *m.reel) * std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t - sound::kComes) / 2, 0.0f, 1.0f) * std::clamp((sound::kGone - t) / 3, 0.0f, 1.0f);
             const float su = std::sin(p.pitch) * std::cos(roll), sr = std::sin(roll);
             f.up = snorm2(cy * su - sy * sr, sy * su + cy * sr);
-            add(Ju87, d, f);
+            show(Ju87, d, f, {});
             if (r.state != sound::Raid::Hits || t < -1.4f || t > 0) continue;          // the bomb, from the aircraft to the ground
             const sound::Plane from = sound::planeAt(-1.4f, true);
             const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
             Figure b = f;
             b.x = float(m.ox + c.x + at.x + cy * ahead - m.ex), b.y = float(m.oy + c.y + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
-            add(Bomb, d, b);
+            show(Bomb, d, b, {});
         }
     }
 }
 
-void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
+void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), count = 0, ++frame_;
     pixel_ = v.terrain.frame.pixel;
     static const bool review = std::getenv("WW2_PARADE");
-    if (review) parade(v, m);
-    if (g.now() && !review && v.camera.dist < kFigureReach * 1.6) {
+    if (review_ = review; review) parade(v, m);
+}
+void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
+    if (review_) return;
+    Field& field = stage.field;
+    const Moment& m = stage.m;
+    if (v.camera.dist < kFigureReach * 1.6) {
         const float exag = v.terrain.frame.exag;
         auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
         for (size_t i = 0; i < field.tracks.size(); ++i)
-            if (!g.before()->companies[i].gone()) draw(v, field, m, field.tracks[i], uint32_t(i), known(g, int(i), m.f));
+            if (!stage.before->companies[i].gone()) draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i)));
         for (Party& p : field.parties) draw(v, field, m, p.t, p.id, 1);
 
         // The dead, the wrecks and the holes in the ground.
-        const float minute = float(g.minutes());
+        const float minute = float(stage.minutes());
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};
@@ -247,20 +257,13 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
             f.scale = size * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
             const float age = m.since(o.born);               // seconds on screen
-            f.pose = frameOf(o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f));
             const bool burnt = o.kind == Fallen::Burnt;
             const float hot = burnt ? std::clamp(age / 3, 0.0f, 1.0f) : 0;
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);
             if (o.kind == Fallen::Gun) f.tint = tintOf(0.6f, 0.58f, 0.55f, 0.3f), f.up = snorm2(o.nx + 0.28f * (chance(o.hash) - 0.5f), o.ny + 0.4f);
-            add(o.model, d, f);
-            Mount on;
-            for (int q = 0; !man(o.model) && turretOf(o.model, q, on); ++q) {
-                Figure u = f;
-                const float cy_ = std::cos(o.heading), sy = std::sin(o.heading), side = on.at.x * cy_ - on.at.y * sy, up = on.at.x * sy + on.at.y * cy_;
-                u.x += (side + o.nx * on.at.z) * f.scale, u.y += (up + o.ny * on.at.z) * f.scale, u.z += (on.at.z - o.nx * side - o.ny * up) * f.scale, u.yaw = o.aim;
-                if (burnt && o.hash % 4 == 0) u.up = snorm2(0.35f, 0.15f);      // knocked off its ring
-                add(on.turret, d, u);
-            }
+            Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
+            p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
+            show(o.model, d, f, p);
         }
         for (Hole& o : field.holes) {
             if (o.born > minute) continue;
@@ -272,12 +275,14 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             if (!m.sees(f.x, f.y, f.z, 10)) continue;
             f.scale *= 1 + 0.5f * (drawnSize(d) - 1), f.scale *= std::clamp((3200 - d) / 800, 0.0f, 1.0f);
             f.z += 0.01f * d / 100;
-            add(Crater, d, f);
+            show(Crater, d, f, {});
         }
     }
 
-    if (g.now() && !review) aircraft(v, field, m);
+    aircraft(v, field, m);
+}
 
+void Figures::end(app::View& v) {
     size_t n = 0;
     for (auto& l : list_) n += l[0].size() + l[1].size();
     count = int(n);
@@ -310,13 +315,9 @@ void Figures::parade(app::View& v, const Moment& m) {
         double wx = v.camera.x + x, wy = v.camera.y + y;
         Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez) + up, yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1), float(v.time)};
         const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
-        add(k, d, f);
-        Mount on;
-        for (int q = 0; !man(k) && turretOf(k, q, on); ++q) {
-            Figure u = f;
-            u.x += on.at.x * std::cos(yaw) - on.at.y * std::sin(yaw), u.y += on.at.x * std::sin(yaw) + on.at.y * std::cos(yaw), u.z += on.at.z, u.yaw = yaw + 0.4f;
-            add(on.turret, d, u);
-        }
+        Pose p{clip, phase};
+        p.aims = true, p.aim = yaw + 0.4f;
+        show(k, d, f, p);
     };
     const float a = -2.2f;
     static const bool more = std::string(std::getenv("WW2_PARADE")) == "2";

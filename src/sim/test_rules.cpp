@@ -97,7 +97,7 @@ static void suffering() {
     b.add("uhlan squadron", "men", 1, 6000, 4000, 600, 0), b.add("motorised rifle company", "keeps it in contact", 0, 200, 4000, 500, 0);
     Company& m = b.companies[0];
     m.suppression = 900;
-    b.step();
+    b.step(), b.step();                                         // the first minute has nothing behind it yet
     check(m.suppression < 700 && m.suppression > 500, "a third of the fright goes in a minute");
     for (int k = 0; k < 15; ++k) b.step();
     check(b.companies[0].suppression == 0, "and all of it in a quarter of an hour");
@@ -118,7 +118,7 @@ static void suffering() {
         int i = b.add("motorised rifle company", "men", 0, 4000, 4000, 500, 0);
         b.add("uhlan squadron", "far away", 1, 7900, 7900, 500, 0);
         b.companies[size_t(i)].cohesion = int16_t(cohesion), b.companies[size_t(i)].order = o;
-        b.step();
+        b.step(), b.step();
         return b.companies[size_t(i)].state;
     };
     check(at(700, Order::Assault) == State::Ready && at(560, Order::Assault) == State::Stalled && at(560, Order::Hold) == State::Ready, "an attack stalls below 600");
@@ -180,7 +180,7 @@ static void sky() {
         int t = b.add("light tank company", "tanks", 0, 3000, 4000, 500, 0);
         b.add("cavalry anti-tank platoon", "guns", 1, 3600, 4000, 600, 800);
         if (smoke) b.smokes.push_back({3300, 4000, 250, b.tick + 30, true});
-        for (int k = 0; k < 6; ++k) b.step();
+        for (int k = 0; k < 10; ++k) b.step();
         (smoke ? seen -= tanksLost(b, t) * 100 : seen += tanksLost(b, t));
     }
     check(seen > 0, "smoke saves tanks");
@@ -287,13 +287,104 @@ static void promises() {
     check(x.cohesion == y.cohesion && x.dug == y.dug && x.fatigue == y.fatigue && x.ammo[0] == y.ammo[0] && x.state == y.state && x.x == y.x, "an hour of rest at once is an hour of rest");
 }
 
+static void beats() {
+    // Six short steps make a minute, and a minute of six beats comes to much the same as a minute at once.
+    double men[2] = {}, tanks[2] = {}, scared[2] = {};
+    for (uint64_t s = 1; s <= 24; ++s) for (int six = 0; six < 2; ++six) {
+        Battle b = brawl(s);
+        b.beats = six ? 6 : 1;
+        for (int k = 0; k < 200; ++k) {
+            b.step();
+            for (const Company& c : b.companies) scared[six] += c.suppression;
+        }
+        for (const Company& c : b.companies) { men[six] += c.start - c.men; for (int k = 0; k < kKinds; ++k) tanks[six] += c.broken[k] + c.wrecked[k]; }
+    }
+    printf("     24 fights in minutes and in beats: men lost %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", men[0] / 24, men[1] / 24, tanks[0] / 24, tanks[1] / 24, scared[0] / 1e5, scared[1] / 1e5);
+    check(std::fabs(men[1] / men[0] - 1) < 0.2 && std::fabs(tanks[1] / tanks[0] - 1) < 0.2, "beats change little of what a fight costs");
+
+    Battle b = field();
+    b.add("motorised rifle company", "men", 0, 2000, 4000, 500, 0), b.add("uhlan squadron", "far", 1, 7000, 7000, 500, 0);
+    b.order(0, Order::Move, 6000, 4000, 0);
+    int32_t last = b.companies[0].x, steps = 0;
+    for (int k = 0; k < 6; ++k) b.pulse(), steps += b.companies[0].x > last + 20, last = b.companies[0].x;
+    check(steps == 6 && b.beat == 0 && b.tick == 12 * 60 + 1, "it moves with every beat, and six make a minute");
+    b.tell(0, Order::Hold, 2000, 4000, 0);
+
+    // Fire lands bit by bit, and stops when who fires breaks.
+    b = field();
+    int g = b.add("German machine-gun company", "guns", 0, 3000, 4000, 500, 0), m = b.add("uhlan squadron", "men", 1, 3500, 4000, 600, 0);
+    b.companies[size_t(m)].arms[0] = b.companies[size_t(m)].arms[1] = b.companies[size_t(m)].arms[2] = 0;
+    int rises = 0, was = 0;
+    for (int k = 0; k < 120; ++k) { b.pulse(); const int now = b.companies[size_t(m)].suppression; rises += now > was, was = now; }
+    check(rises > 60, "suppression rises beat by beat");
+    b.pulse(), b.pulse();
+    bool shows = false;
+    for (const Volley& v : b.volleys) shows |= v.shooter == g && v.target == m && v.left > 0;
+    check(shows, "who fires at whom can be seen in the air");
+    b.companies[size_t(g)].state = State::Gone, b.changed();
+    b.pulse();
+    check(b.volleys.empty(), "a company that is gone fires no more");
+}
+
+static void words() {
+    auto near = [](Order o) {                                   // riflemen in the open, 700 m from a dug-in squadron; a wood 200 m behind them
+        Battle b = field();
+        paint(b, 2700, 2900, Wood);
+        int i = b.add("motorised rifle company", "men", 0, 3100, 4000, 500, 0);
+        b.add("uhlan squadron", "foe", 1, 3800, 4000, 600, 800);
+        b.companies[1].seen = 700;
+        b.order(i, o, 6000, 4000, 0);
+        return b;
+    };
+    auto east = [](const Battle& b) { return b.companies[0].x; };
+    Battle b = near(Order::Move);
+    check(b.callDelay(0) == 20, "a runner needs twenty seconds");
+    b.call(0, Word::Halt);
+    b.pulse(), b.pulse(), b.pulse();
+    int32_t x = east(b);
+    for (int k = 0; k < 40; ++k) b.pulse();
+    check(x > 31000 && std::abs(east(b) - x) < 100, "halt: it stops after two beats and stays");
+    for (int k = 0; k < 60; ++k) b.pulse();
+    check(east(b) > x + 500, "ten minutes later it goes on by itself");
+
+    int up = 0, down = 0;
+    for (uint64_t s = 1; s <= 12; ++s) for (Word w : {Word::Halt, Word::Down}) {
+        b = near(Order::Move), b.seed = s;
+        b.add("cavalry machine-gun squadron", "guns", 1, 3850, 4100, 600, 800);
+        b.call(0, w);
+        for (int k = 0; k < 9; ++k) b.step();
+        (w == Word::Down ? down : up) += b.companies[0].start - b.companies[0].men;
+    }
+    check(down * 4 < up * 3, "men who lie down lose fewer");
+
+    b = near(Order::Move);
+    b.call(0, Word::Back);
+    for (int k = 0; k < 8; ++k) b.step();
+    check(b.ground.coverAt(b.companies[0].x / 10, b.companies[0].y / 10) == Wood && b.companies[0].x < 31000, "back: they find the wood behind them");
+    for (int k = 0; k < 25; ++k) b.step();
+    check(b.companies[0].order == Order::Move || b.companies[0].x > 31000 || b.companies[0].state != State::Ready, "and take up their old order again");
+
+    b = near(Order::Hold);
+    b.companies[0].faceX = 1000, b.companies[0].faceY = 0;
+    b.call(0, Word::Smoke);
+    for (int k = 0; k < 4; ++k) b.pulse();
+    check(b.smokes.size() == 1 && b.smokes[0].x > 3150 && b.companies[0].candles == 1, "smoke goes up in front of them");
+
+    b = near(Order::Hold);
+    int other = b.add("uhlan squadron", "other", 1, 3700, 4300, 600, 0);
+    b.companies[1].dug = 0, b.companies[1].seen = b.companies[2].seen = 900, b.changed();
+    b.call(0, Word::FireAt, other);
+    for (int k = 0; k < 14; ++k) b.companies[1].seen = b.companies[2].seen = 900, b.changed(), b.pulse();
+    check(b.companies[0].target == other, "they fire at whom they are told to");
+}
+
 static void saving() {
     // In the middle of a fight, with a staff in the middle of its games.
     Battle b = brawl(11);
     b.scene = "brawl";
     for (Side side : {Side::Germany, Side::Poland}) {
         Headquarters h;
-        h.name = "staff", h.side = side, h.mission = side == Side::Germany ? Mission::Attack : Mission::Hold, h.goalX = 9500, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 600, h.delay = 15;
+        h.name = "staff", h.side = side, h.mission = side == Side::Germany ? Mission::Attack : Mission::Hold, h.goalX = 9500, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 600, h.delay = 15, h.plays = true;
         h.lines = {{6500, 2000, 6500, 10000}};
         for (int k = 2; k < 10; ++k) if (b.battalions[size_t(k)].side == side) h.battalions.push_back(k);
         b.headquarters.push_back(h);
@@ -301,13 +392,15 @@ static void saving() {
     bool weighing = false;
     for (int k = 0; k < 400 && !weighing; ++k) b.step(), weighing = b.headquarters[0].study.map || b.headquarters[1].study.map;
     check(weighing, "a staff plays plans through");
-    for (int k = 0; k < 2; ++k) {
+    for (int k = 0; k < 3; ++k) {
+        for (int q = 0; q < k * 2 + 1; ++q) b.pulse();             // in the middle of a minute, with fire in the air
+        b.call(k, Word::Down);
         const std::vector<uint8_t> bytes = b.save();
         check(Battle::sceneOf(bytes) == "brawl", "a saved battle says where it was fought");
         Battle c;
         c.ground = b.ground;
         check(c.load(bytes) && c.hash() == b.hash() && c.save() == bytes, "loading gives back what was saved");
-        for (int q = 0; q < 100; ++q) b.step(), c.step();
+        for (int q = 0; q < 600; ++q) b.pulse(), c.pulse();
         check(c.hash() == b.hash() && c.save() == b.save(), "and it goes on the same");
         const uint64_t was = c.hash();
         int taken = 0;
@@ -341,6 +434,36 @@ static void staffs() {
     int there = 0;
     for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 900;
     check(b.headquarters[0].decided >= 0 && there >= 3, "it plans an attack and takes the place");
+    // By rule of thumb it plans at once, and takes the same place.
+    b = field(384);
+    for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);
+    b.add("uhlan squadron", "hidden", 1, 8000, 6000, 500, 500);
+    h.battalions = {0}, h.plays = false, h.start = b.tick, h.end = b.tick + 400;
+    b.headquarters.push_back(h);
+    int slowest = 0;
+    for (int k = 0; k < 300; ++k) b.step(), slowest = std::max(slowest, b.headquarters[0].study.base ? 1 : 0);
+    there = 0;
+    for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 1200;
+    check(there >= 2 && !slowest, "by rule of thumb too, without playing anything");
+    // The war above gives it another goal; the same goal again changes nothing; some of its companies are called away.
+    const int decided = b.headquarters[0].decided;
+    b.direct(0, Mission::Attack, 8000, 6000, {}, 0, b.tick + 500);
+    check(b.headquarters[0].decided == decided && b.headquarters[0].end == b.tick + 500, "the same task given again changes nothing but the hour");
+    b.direct(0, Mission::Attack, 8000, 2000, {}, b.tick, b.tick + 500);
+    check(b.headquarters[0].decided == -1 && b.headquarters[0].goalY == 2000, "a new one makes it think again");
+    b.take(0, true);
+    const size_t lines = b.battalions[0].plan.size();
+    for (int k = 0; k < 90; ++k) b.step();
+    b.direct(0, Mission::Attack, 8000, 2500, {}, b.tick, b.tick + 500);
+    check(b.battalions[0].plan.size() == lines && b.headquarters[0].goalY == 2500, "taken over by the player it plans nothing, but hears what is wanted of it");
+    b.take(0, false);
+    for (int k = 0; k < 60; ++k) b.step();
+    check(b.battalions[0].plan.size() > lines, "given back it plans again");
+    b.leave({0, 1});
+    const int men = b.companies[0].men, x = b.companies[0].x;
+    for (int k = 0; k < 60; ++k) b.step();
+    check(b.companies[0].state == State::Left && b.companies[0].gone() && b.companies[0].men == men && b.companies[0].x == x, "who has left is neither lost nor in the way");
+    h.plays = true;
     // A battalion the player holds is left alone.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);
@@ -351,7 +474,7 @@ static void staffs() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), saving(), staffs();
+    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), saving(), staffs();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Make every model whose script (or anything it uses) has changed, then pack them all for the game:
-#   tools/assets/build                  # all families; the result is out/assets/models.pack
-#   tools/assets/build axis men         # only these
-#   tools/assets/build --install        # and put the file with the map data on bryan-cc, bryan-ld and fpga
-#   tools/assets/build --force axis     # again, changed or not
-#   tools/assets/build --pack           # only pack what is there
+#   tools/assets/make                  # all families; the result is out/assets/models.pack
+#   tools/assets/make axis men         # only these
+#   tools/assets/make --install        # and put the file with the map data on bryan-cc, bryan-ld and fpga
+#   tools/assets/make --force axis     # again, changed or not
+#   tools/assets/make --pack           # only pack what is there
 # What a family makes stands in tools/assets/<family>/list: a script and its arguments on each line, # for comments.
 # To look at the result: WW2_MODELS=out/assets/models.pack out/ww2 --view Pz4 --shot a.png:60
 import concurrent.futures, hashlib, json, os, subprocess, sys

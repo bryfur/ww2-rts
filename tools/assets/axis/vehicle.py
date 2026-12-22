@@ -11,7 +11,7 @@ WHERE = {
     'small_cars': 'Motorcycle MotorcycleSolo Bicycle Kubelwagen Kfz15 StaffCar Sokol1000 Fiat508',
     'polish': 'Tks Tk3 Tp7 VickersTwin Vickers47 Wz34 Wz29 C2P C4P PolishTruck PolishTruck.1 PolishTruck.2'}
 
-names = [a for a in sys.argv[sys.argv.index('--') + 1:] if a[0] != '-' and a != 'look' and '=' not in a]
+names = [a for a in sys.argv[sys.argv.index('--') + 1:] if a[0] != '-' and a not in ('look', 'check') and '=' not in a]
 for n in names:
     m = next((m for m, k in WHERE.items() if n in k.split()), None)
     if not m: raise SystemExit(f'no vehicle {n}')

@@ -59,7 +59,7 @@ public:
                 h.shots.clear(), h.from = last->from, h.until = last->until;
                 for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
             }
-            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
+            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), units::wrecks(*s, g.player, h.breaks, h.fires), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
@@ -85,7 +85,7 @@ public:
                     for (int q = 0; q <= n; ++q, x0 = x, y0 = y) {
                         const float f = b.t0 + b.dt * float(q) / float(n);
                         units::Field::at(t, k, f, 1, x, y, h, go);
-                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes});
+                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes, c.half, c.tracks, b.led});
                     }
                 }
             }

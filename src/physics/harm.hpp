@@ -48,6 +48,9 @@ public:
     bool idle() const { return past_.empty() && bursts_.empty() && fires_.empty() && presses_.empty(); }
     void press(const Press& p);
     void burn(const Fire& f);
+    // The wind (metres a second, where it blows to), rain (mm an hour) and snow (cm) at a time and place: fire goes from house to house by it. None: still and dry.
+    struct Air { float windX = 0, windY = 0, rain = 0, snow = 0; };
+    std::function<Air(double at, double x, double y)> air;
     // Once a frame: works out everything up to `now`, as far as the houses and trees there are known. `load` reads a tile's
     // things and may be called from another thread; it comes some frames later. With `wait` it is all done before it returns.
     using Load = std::function<std::vector<map::Thing>(uint32_t x, uint32_t y)>;       // a tile of level map::kThings
@@ -82,6 +85,9 @@ private:
     bool doBurst(const Burst& b, bool quiet);
     bool doPress(const Press& p);
     bool doFire(const Fire& f);
+    void light(Broken& b, double at);
+    bool spread(double now);                                    // one house's fire to its neighbours; false: nothing left to do, or not possible yet
+    std::vector<uint32_t> hot_;                                 // burning, and not passed on yet
     struct Due { double at; int kind; size_t which; };
     std::vector<Due> due_;
     uint64_t turn_ = 1;

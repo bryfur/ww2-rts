@@ -280,7 +280,31 @@ void breaking() {
     for (auto& o : f.all()) lit += o.lit > 0;
     f.step(60000, load, true);
     for (auto& o : f.all()) ash += (o.state & Burnt) != 0;
+    for (int k = 0; k < 40; ++k) f.step(60000 + 9000 * k, load, true);
+    lit = ash = 0;
+    for (auto& o : f.all()) lit += o.lit > 0, ash += (o.state & Burnt) != 0;
     check(lit > 2 && ash == lit, "a village that burns is burnt when it is out, houses", ash);
+    {   // A street of thatch, and a yard with three barns: how far it goes, and that nobody need watch.
+        auto village = [&](uint32_t x, uint32_t y) {
+            std::vector<map::Thing> v;
+            if (x == tx && y == ty) for (int i = 0; i < 40; ++i) put(v, map::Cottage, 60 + i * 16, 300, 64), put(v, map::Barn, 60 + i * 16, 330), put(v, map::Tenement, 60 + i * 16, 700);
+            return v;
+        };
+        auto burnt = [&](float wind, float rain, int steps, double row) {
+            Harm h;
+            h.air = [=](double, double, double) { return Harm::Air{wind, 0, rain, 0}; };
+            h.burn({100, ox + 100, oy + row, 20});
+            for (int k = 1; k <= steps; ++k) for (int q = 0; q < 2; ++q) h.step(100 + 86400.0 * k / steps, village, true);
+            std::vector<std::pair<double, double>> at;
+            for (auto& o : h.all()) if (o.lit > 0) at.push_back({o.x, o.lit});
+            std::sort(at.begin(), at.end());
+            return at;
+        };
+        const auto still = burnt(0, 0, 1, 315), storm = burnt(14, 0, 1, 315), wet = burnt(14, 3, 1, 315), town = burnt(6, 0, 1, 700);
+        printf("      houses burnt: calm %zu, storm %zu, storm with rain %zu; in a town of brick %zu\n", still.size(), storm.size(), wet.size(), town.size());
+        check(storm.size() > still.size() && wet.size() < storm.size() && still.size() < 30 && storm.size() >= 8, "fire goes with the wind and hates the rain", double(storm.size()));
+        check(storm == burnt(14, 0, 700, 315), "    the same whether anybody watched or not");
+    }
 }
 void record() {
     using namespace physics;

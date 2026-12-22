@@ -44,7 +44,7 @@ template <class A> void Navy::visit(A& a) {
         a.list(q.ships, index), a.list(q.path, point), a.list(q.limit, [&](uint8_t& v) { a.number(v); }), a.list(q.run, [&](Knot& k) { all(k.second, k.way); });
     });
     a.list(batteries, battery);
-    a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.magnetic, m.number, m.left, m.hour, m.known, m.drawn, m.sunk); });
+    a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.magnetic, m.number, m.left, m.hour, m.known, m.drawn, m.sunk, m.found); });
     a.list(shy, [&](uint64_t& v) { a.number(v); });
     a.list(flights, [&](Flight& f) { a.text(f.name), all(f.nation), point(f.at), all(f.planes, f.reach, f.load); });
     a.list(known, [&](std::vector<Sight>& k) { a.list(k, [&](Sight& f) { all(f.hour), point(f.at), all(f.heading, f.ships, f.kind, f.flags); }); });

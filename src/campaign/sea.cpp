@@ -204,13 +204,63 @@ navy::Navy::Passage_ Campaign::orderVoyage(int i, int cell) {
     voyageTo_.push_back({i, cell});
     return r;
 }
+namespace {
+const char* const kNoShips = "the ships are on other voyages";      // as src/navy/troops.cpp says it: the one reason that passes
+}
+Campaign::Convoyage Campaign::considerVoyages(const std::vector<int>& list, int cell) const {
+    Convoyage all;
+    if (!sea) return all.no = "there are no ships", all.refused = int(list.size()), all;
+    double lost = 0, dead = 0, men = 0;
+    std::vector<double> back;                                   // of the ships that go in one round: when they are home again
+    int tons = 0, round = 0;
+    for (int i : list) if (i >= 0 && size_t(i) < units.size()) {
+        const navy::Navy::Passage_ r = considerVoyage(i, cell);
+        const bool later = !r.ok && r.no == kNoShips;
+        if (!r.ok && !later) { ++all.refused, all.no = r.no; continue; }
+        const uint8_t n = units[size_t(i)].nation;
+        int used = 0;
+        for (auto& v : sea.voyages) if (v.what.nation == n) used += v.ships * 3500;
+        if (later || used + tons + r.tons > sea.book->lift[n]) {
+            // The next round begins when the first ships are home: there and back again, once more for each round.
+            if (!all.go && !all.wait) round = 1;
+            if (tons + r.tons > sea.book->lift[n] || !round) ++round, tons = 0;
+            ++all.wait;
+        } else ++all.go;
+        tons += r.tons, all.ships += r.ships;
+        const int lands = r.lands + round * (2 * std::max(24, r.lands - 36));
+        all.first = all.first ? std::min(all.first, lands) : lands, all.last = std::max(all.last, lands);
+        lost += double(r.risk) * r.ships, dead += double(r.men) * units[size_t(i)].men, men += units[size_t(i)].men;
+        all.from = r.from, all.to = r.to;
+    }
+    if (all.ships) all.risk = int(std::lround(lost / all.ships));
+    if (men > 0) all.men = int(std::lround(dead / men));
+    return all;
+}
+Campaign::Convoyage Campaign::orderVoyages(const std::vector<int>& list, int cell) {
+    Convoyage all = considerVoyages(list, cell);
+    all.go = all.wait = 0;
+    for (int i : list) if (i >= 0 && size_t(i) < units.size()) {
+        const navy::Navy::Passage_ r = orderVoyage(i, cell);
+        if (r.ok) { ++all.go; continue; }
+        if (r.no != kNoShips) continue;
+        std::erase_if(waits_, [&](auto& p) { return p.first == i; }), waits_.push_back({i, cell}), ++all.wait;
+    }
+    return all;
+}
 bool Campaign::stopVoyage(int i) {
+    std::erase_if(waits_, [&](auto& p) { return p.first == i; });
     const bool over = sea.stopVoyage(i);
     if (over && (i < 0 || size_t(i) >= units.size() || units[size_t(i)].state != State::OnShip)) std::erase_if(voyageTo_, [&](auto& p) { return p.first == i; });
     return over;
 }
 void Campaign::shipping() {
     if (!sea) return;
+    // Who waits for ships asks for them twice a day.
+    if (hour % 12 == 5) for (auto& [i, cell] : std::vector<std::pair<int32_t, int32_t>>(waits_)) {
+        const navy::Navy::Passage_ r = units[size_t(i)].gone_() ? navy::Navy::Passage_{} : orderVoyage(i, cell);
+        if (r.ok || (r.no != kNoShips && r.no != "it is on a train" && r.no != "it is in a battle")) std::erase_if(waits_, [&](auto& p) { return p.first == i; });
+        if (!r.ok && r.no != kNoShips && units[size_t(i)].nation == player && !units[size_t(i)].gone_()) if (waitsFor(i) < 0) say(Event::Sea, player, units[size_t(i)].cell, 1, units[size_t(i)].name + " stays: " + r.no, true);
+    }
     // To the harbour.
     for (auto& v : std::vector<navy::Voyage>(sea.voyages)) if (v.leg == navy::Voyage::Gathering) {
         const int i = v.what.cargo;

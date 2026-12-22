@@ -36,9 +36,9 @@ struct SeaConvoy { std::string name; double x = 0, y = 0; float heading = 0; int
 struct SeaLoss { int month = 0; const char* cause = ""; int ships = 0; int64_t tons = 0; bool ours = false; };        // merchant ships: month as calendar::monthOf; ours: under our flag, else sunk by us
 
 // Troops over the sea, where no way leads by land. title: "By sea to Le Havre"; words: ships, hours, what may be lost; no: why not, for the player.
-struct Crossing { bool ok = false; std::string title, words, no; int lands = 0; };
-Crossing crossing(const Game& g, int unit, int cell);
-Crossing giveCrossing(Game& g, int unit, int cell);             // orders it
+struct Crossing { bool ok = false; std::string title, words, no; int lands = 0, go = 0, wait = 0, refused = 0; };       // lands: hours until the last of them is ashore; wait: for ships that come back
+Crossing crossing(const Game& g, const std::vector<int>& units, int cell);        // as many as he likes, about a third of a millisecond each
+Crossing giveCrossing(Game& g, const std::vector<int>& units, int cell);             // orders it
 bool aboard(const Game& g, int unit, double& x, double& y);      // where its ships are, if it is on board
 std::string crossingNow(const Game& g, int unit);               // of a division that is on its way by sea: "At sea to Le Havre, ashore in 12 hours."; else empty
 

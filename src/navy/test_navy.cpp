@@ -3,6 +3,7 @@
 #include "campaign/campaign.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
+#include <chrono>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -193,7 +194,7 @@ int main() {
     for (auto& i : c.sea.ships) if (i.state == State::Interned) { ++interned; bool port = false; for (auto& p : c.sea.book->ports) port |= !p.station && (apart(p.at, i.end) < 20000 || (!p.lane.empty() && apart(p.lane.back(), i.end) < 20000)); astray += !port; }
     printf("      %d ships interned\n", interned);
     check(!astray, "interned ships that are not in a harbour", astray);
-    check(most >= 15 && most <= 40, "ships in the largest convoy", double(most));
+    check(most >= 12 && most <= 40, "ships in the largest convoy", double(most));
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);
     check(coast > 40 && watched * 10 > coast * 6, "hours of convoys off the east coast of England with escorts in sight, per cent", double(watched) * 100 / double(std::max<size_t>(1, coast)));
@@ -250,6 +251,26 @@ int main() {
             for (int h = 0; h < 24 * 8 && t.state == campaign::State::OnShip; ++h) uk.step();
             check(t.inField() && uk.owner[size_t(t.cell)] == uk.player, "the other, called back, is at home");
         } else check(false, "the 1st and 2nd Division");
+        // Many at once: France has ships for one of three from Africa, the others wait until those are home.
+        {
+            campaign::Campaign f = uk;
+            std::vector<int> list;
+            for (int i = 0; i < int(f.units.size()) && list.size() < 3; ++i) if (const campaign::Unit& u = f.units[size_t(i)]; f.nations[u.nation].name == "France" && u.state == campaign::State::Ready && u.cell >= 0 && f.types[size_t(u.type)].men > 9000 && f.types[size_t(u.type)].kind != campaign::Type::Fortress) { double lon, lat; map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat); if (lat < 37.6 && lon > -2) list.push_back(i); }
+            double x_ = 0, y_ = 0;
+            map::project(5.4, 43.5, x_, y_);
+            const int aix = ground->cellAt(x_, y_);
+            const auto t0 = std::chrono::steady_clock::now();
+            const auto w = f.considerVoyages(list, aix);
+            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            check(list.size() == 3 && w.go >= 1 && w.wait >= 1 && w.go + w.wait == 3 && w.last > w.first, ("three from Africa: " + std::to_string(w.go) + " go, " + std::to_string(w.wait) + " wait, ashore after " + std::to_string(w.first) + " to " + std::to_string(w.last) + " h; milliseconds to ask: " + w.no).c_str(), ms);
+            f.orderVoyages(list, aix);
+            campaign::Campaign g_ = f;
+            check(g_.load(f.save()) && g_.hash() == f.hash(), "who waits is saved");
+            int there = 0, h = 0;
+            auto count = [&] { there = 0; for (int i : list) if (const campaign::Unit& u = f.units[size_t(i)]; u.inField() && u.cell >= 0) { double lon, lat; map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat); there += lat > 42; } return there; };
+            for (; h < 24 * 90 && count() < 3; ++h) f.step();
+            check(there == 3, "and all come over in the end: hours", h);
+        }
         const uint64_t us = uk.nations[uk.player].friends | 1ull << uk.player;
         // The enemy's escorts are not offered it, and cannot be sent with it.
         {

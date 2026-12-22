@@ -103,6 +103,7 @@ template <class A> void Campaign::visit(A& a) {
     if (sea && a.ok) {
         std::vector<uint8_t> bytes;
         a.list(voyageTo_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
+        a.list(waits_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
         if (!A::reading) bytes = sea.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !sea.load(bytes)) a.ok = false;

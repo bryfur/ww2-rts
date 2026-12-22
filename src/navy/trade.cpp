@@ -611,12 +611,12 @@ void Navy::trade(const Shore& s) {
             const double over = 0.7 * std::min(1.0, l / 7000);
             // A contact mine is struck by a hull of 16 m and what drags at it; a magnetic one on the bottom goes off some ten metres to either side as well. Ours, from the size of ships.
             const double strikes = 1 - std::pow(1 - std::min(0.5, (f.magnetic ? 36 : 20) / l), int(f.left));
-            // A danger that is known is marked and gone round. The few that stray into it are ours, by the fields of autumn 1939 of which it is told what each of them sank:
+            // A danger that is known is marked and gone round; what cannot be swept for months has buoys and a channel of its own after some days. The few that stray into it are ours, by the fields of autumn 1939 of which it is told what each of them sank:
             // submarines' fields of about nine mines one ship in the mean, none to four; destroyers' of 60 to 290 between two and thirteen (naval-history.net). See out/navy, which prints them.
-            if (chance(m.number, 127, int(i)) > over * strikes * (!known ? 1 : f.magnetic ? 0.04 : 0.02)) continue;
+            if (chance(m.number, 127, int(i)) > over * strikes * (!known ? 1 : !f.magnetic ? 0.02 : hour - f.found < 72 ? 0.04 : 0.004)) continue;
             f.left = int16_t(f.left - 1), ++f.sunk;
             if (f.magnetic && magnetic_ < 0) magnetic_ = hour;
-            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n;       // then they know, or think of a torpedo
+            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n, f.found = f.found < 0 ? hour : f.found;       // then they know, or think of a torpedo
             sink(m, f.nation, Cause::Mine, int(chance(m.number, 129, int(i)) * 3500), "");
         }
     }

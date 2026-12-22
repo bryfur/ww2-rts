@@ -509,7 +509,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         Spot at;
         for (int k : g.formations) if (k < kStaff && commanded(g, k) && previewUnit_ < 0) previewUnit_ = k;
         const int cell = previewUnit_ >= 0 && p.v.pick(mx_, my_, at.x, at.y) ? g.war->ground->cellAt(at.x, at.y) : -1;
-        if (cell != previewCell_) previewCell_ = cell, preview_ = g.war->consider(previewUnit_, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, cell), oversea_ = !preview_ && preview_.answer == Answer::NoWay && cell >= 0 ? app::crossing(g, previewUnit_, cell) : app::Crossing{};
+        if (cell != previewCell_) previewCell_ = cell, preview_ = g.war->consider(previewUnit_, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, cell), oversea_ = !preview_ && preview_.answer == Answer::NoWay && cell >= 0 ? app::crossing(g, g.formations, cell) : app::Crossing{};
     } else previewCell_ = -1;
     warTag(p, g);
     modals(p, g);

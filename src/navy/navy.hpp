@@ -125,7 +125,7 @@ struct Battery {                                                // guns on the s
     std::vector<Point> pits;                                    // where each gun stands, if that is known; from the start, not out of a save
     float facing = -1;                                          // compass degrees; -1: not known
 };
-struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; int16_t sunk = 0; };       // a line of so many; known: by nation
+struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; int16_t sunk = 0; int32_t found = -1; };       // a line of so many; known: by nation; found: the hour in which one of the other side first knew
 
 // ---- An hour of it --------------------------------------------------------------------------------------------
 struct Salvo {                                                  // one round of all guns of a size that bear, or one stick of bombs, or a spread of torpedoes

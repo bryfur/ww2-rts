@@ -7,3 +7,16 @@ inner	Toulon	5.928952	43.125761	1150	520	0			general knowledge: the town of the 
 old	Toulon	5.932176	43.122780	330	200	0			general knowledge: the old town behind the Darse Vieille, rough	
 works	Toulon	5.921580	43.118789	700	480	0			general knowledge: arsenal, rough	
 works	Toulon	5.886092	43.101491	420	190	0			general knowledge: yard of La Seyne, rough	
+inner	Brest	-4.487738	48.385857	620	420	0			general knowledge: the walled town between Penfeld and commercial harbour, rough	
+works	Brest	-4.503093	48.378578	480	260	15			general knowledge: naval yard at Laninon, rough	
+works	Brest	-4.496885	48.388944	900	230	95			general knowledge: naval yard along the Penfeld, rough	
+inner	Taranto	17.243362	40.470158	800	420	-20			general knowledge: the new town, rough	
+old	Taranto	17.230488	40.475907	520	200	-38			general knowledge: the old town on its island	
+works	Taranto	17.246118	40.474309	800	170	0			general knowledge: arsenal, rough	
+inner	La Spezia	9.826697	44.109248	720	430	15			general knowledge: the town of the 19th century, rough	
+works	La Spezia	9.814763	44.098531	700	420	115			general knowledge: arsenal within its wall, rough	
+works	La Spezia	9.861854	44.097501	320	230	0			general knowledge: Muggiano yard, rough	
+inner	Kronstadt	29.760939	59.992472	850	480	10			general knowledge: the town, rough	
+works	Kronstadt	29.779881	59.986156	900	400	-15			general knowledge: naval works, rough	
+inner	Sevastopol	33.524563	44.609565	850	330	90			general knowledge: the hill between Artillery Bay and South Bay, rough	
+works	Sevastopol	33.537949	44.611921	480	330	-20			general knowledge: naval yard, rough	

@@ -103,6 +103,7 @@ private:
     uint32_t room_ = 0, used_ = 0, spare_ = 0;          // places; those taken or promised; those that could be given away
     std::vector<uint32_t> layer_;                       // of each page here
     std::vector<uint32_t> free_;                        // places not taken
+    std::vector<bool> hay_;                             // of each model: a stook or hay, which ends at 700 m
     std::vector<double> seen_;                          // when each page was last wanted
     double now_ = 0, last_ = 0;
     std::vector<State> state_;

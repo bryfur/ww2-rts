@@ -102,6 +102,8 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     p.frag = models_frag, d.frag = {};
     thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
     count_.resize(pack_.models.size() * 8);
+    hay_.clear();
+    for (auto& m : pack_.models) { const std::string_view n = pack_.names.data() + m.name; hay_.push_back(n.starts_with("Stook_") || n.starts_with("Haycock_") || n.starts_with("Hayrack_")); }
     skip_ = skip, missing_ = 0, stop_ = false;
     state_.assign(pack_.pages, State::Away), wish_.assign(pack_.pages, 0), asked_.assign(pack_.pages, 0);
     layer_.assign(pack_.pages, kNoPage), seen_.assign(pack_.pages, -1e9), free_.clear(), used_ = spare_ = 0, now_ = last_ = 0;
@@ -416,11 +418,12 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
         if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) d[q] = visible(q, 15);
         for (const Planted::Group& g : t.plan->groups) {
             const Pack::Model& m = pack_.models[g.model];
-            if (whole && m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f) continue;
+            const bool low = m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f, hay = g.model < hay_.size() && hay_[g.model];        // fern and reeds; stooks: terrain.frag goes on with spots where they end
+            if (whole && (low || hay)) continue;
             if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit}); continue; }
             const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
             // A landmark reaches far beyond its square; fern and reeds end where nobody can tell them any more.
-            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f ? 560.0f : 1e9f;
+            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = low ? 560.0f : hay ? 700.0f : 1e9f;
             int open = -1;                                              // the level of the run being gathered
             uint32_t from = 0;
             auto close = [&](uint32_t to) { if (open >= 0 && g.at[to] > g.at[from]) runs_.push_back({uint32_t(k), g.model, uint32_t(open), g.first + g.at[from], uint32_t(g.at[to] - g.at[from]), g.fit}); };

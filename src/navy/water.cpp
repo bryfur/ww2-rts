@@ -145,12 +145,12 @@ void Water::join(std::vector<Passage> all) {
     // Which waters hang together, so that nobody looks for a way from the Caspian to the Baltic.
     part_.assign(links_.size(), 0);
     int next = 1;
-    std::vector<int> all;
+    std::vector<int> found;
     for (int s = 0; s < int(links_.size()) && next < 255; ++s) if (links_[size_t(s)] && !part_[size_t(s)]) {
-        all.assign(1, s), part_[size_t(s)] = uint8_t(next);
-        auto reach = [&](int o) { if (o >= 0 && !part_[size_t(o)]) part_[size_t(o)] = uint8_t(next), all.push_back(o); };
-        for (size_t k = 0; k < all.size(); ++k) {
-            const int q = all[k];
+        found.assign(1, s), part_[size_t(s)] = uint8_t(next);
+        auto reach = [&](int o) { if (o >= 0 && !part_[size_t(o)]) part_[size_t(o)] = uint8_t(next), found.push_back(o); };
+        for (size_t k = 0; k < found.size(); ++k) {
+            const int q = found[k];
             for (int d = 0; d < 8; ++d) if (links_[size_t(q)] >> d & 1) reach(q + kDy[d] * kSide + kDx[d]);
             if (door_[size_t(q)] >= 0) for (auto& [p, e] : doors_[size_t(door_[size_t(q)])]) reach(passages[size_t(p)].ends[!e]);
         }

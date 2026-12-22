@@ -340,7 +340,7 @@ def nape(m, q, tint, rows, chart, kind, gap, inside=False):
         F = [f[::-1] for f in F]
     m.add(P, U, F, tint, ON, 60, close=False)
     if inside:
-        m.add(P, U, [f[::-1] for f in F], tint * 0.8, ON, 60, close=False)
+        m.add([p + V(0.004, 0, 0) + (V(0.010, 0, p[2]) - p) * 0.05 for p in P], U, [f[::-1] for f in F], tint * 0.8, ON, 60, close=False)
 
 
 def flying_helmet(m, q, tint, glass=srgb('#5d6468') / 0.8):

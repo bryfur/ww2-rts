@@ -9,7 +9,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sacred import *
 from garrison import *
 from public import manor, clock
-from broken import Shape, Blind, ruined, cut, jag
+from broken import Shape, Blind, ruined, cut, jag, mats, trim
 RUB, ASH, BRK = ('rubble', 1.02), ('ashlar', 1.0), ('brick', .98)
 WHT, CRM, OCR, SIE, YLW, GRN = [('plaster', c) for c in ((1.07, 1.06, 1.02), (1.03, .98, .86), (1.06, .84, .52), (1.02, .72, .50), (1.08, .90, .50), (.82, .92, .74))]
 SLT, PLN, PNT, GSH, RSH = ('slate', .97), ('plain', .92), ('pan', 1.0), ('sheet', (.55, .78, .60)), ('sheet', (.86, .56, .48))
@@ -209,8 +209,10 @@ def fallen(f, name):
             if m.count() <= (4500, 1500, 300, 60)[l]: break
             s.big *= 1.4
         s.big = big; most = (4500, 1500, 300, 60)[l]
-        if m.count() > most: size = lambda t: -dot(*(cross(sub(t[1][0], t[0][0]), sub(t[2][0], t[0][0])),) * 2); m.tri = sorted(m.tri, key=size)[:most]          # the smallest pieces go
-        return m
+        if l == 3:                                                      # from very far four sooty walls about a dark floor
+            w = mats(f(0), name)[0]; m.tri = list(up) if T else []; h = .5 if w == 'logs' else s.eave * .55; G = sorted(memo[name + 'g'], key=lambda q: q[0] - q[1])[:3] or [(-s.a, s.a, -s.b, s.b)]
+            for a, b, y0, y1 in G: m.box(a, y0, -.4, b, y1, h, w, .5, top=False, plain=True); m.poly([(a, y0, .06), (b, y0, .06), (b, y1, .06), (a, y1, .06)], 'flat', (.05, .045, .042))
+        return trim(m, most)
     return g
 from public import MODELS as PUB
 OLD = {n: (lambda l, f=f, v=v: f(l) if v is None else f(l, v)) for n, (f, v) in PUB.items() if n.split('_')[0] in ('Station', 'Townhall', 'School', 'Inn', 'Manor', 'Goodsshed', 'Firestation', 'Watermill')}

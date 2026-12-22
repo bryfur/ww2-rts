@@ -56,7 +56,8 @@ def wreck(build, seed):
         for t in [n for n in v.parts if n.startswith('turret')]:
             g, b = 'gun' + t[6:], 'barrel' + t[6:]; at = v.parts[t].pivot
             if g in v.parts: c = v.parts[g].pivot; move([g, b], Matrix.Translation(c) @ Matrix.Rotation(math.radians(rnd.uniform(5, 9)), 4, 'Y') @ Matrix.Translation(-c))
-            yaw = rnd.choice((-1, 1)) * rnd.uniform(18, 75); lean = Matrix.Rotation(math.radians(rnd.uniform(-2.5, 2.5)), 4, 'X') @ Matrix.Rotation(math.radians(rnd.uniform(-2, 2)), 4, 'Y')
+            yaw = rnd.choice((-1, 1)) * rnd.uniform(18, 75); arc = v.parts[t].props.get('arc'); yaw = max(arc[0], min(arc[1], yaw)) if arc else yaw                    # a gun in a hull swings only as far as it can
+            lean = Matrix.Rotation(math.radians(rnd.uniform(-2.5, 2.5)), 4, 'X') @ Matrix.Rotation(math.radians(rnd.uniform(-2, 2)), 4, 'Y')
             move([t, g, b] + [n for n in lids if mine[n] == t], Matrix.Translation(at + Vector((0, 0, .015))) @ lean @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Translation(-at))
         if sink:
             down = Matrix.Translation((0, 0, -sink)); move(list(v.parts), down); v.copies = [(n, of, at - Vector((0, 0, sink)), t, q) for n, of, at, t, q in v.copies]

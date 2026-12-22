@@ -80,6 +80,7 @@ def t35(v):
 # ---- 38(t) Ausf. A: 4.61 by 2.14 by 2.25 m, four wheels of 775 mm, two rollers, tracks 293 mm; 3.7 cm KwK 38(t) L/47.8, two MG 37(t) (Wikipedia, Panzer 38(t); wheels and tracks from memory).
 # Places measured on a side view (tank-afv.com) scaled to 4.61 m.
 def t38(v):
+    # B to D (1940) differ from the A in small things only; E (1941): a straight front plate and 25 mm more there
     L = v.level; h = v.part('hull'); Y = .90
     road = [-1.346, -.445, .455, 1.327]
     running_gear(v, Y, (road, .4275, lambda a, at: road_wheel(v, a, at, .3875, .12, rubber=.13, dish=.03, hub=.16, sides=18, holes=0, bolts=14, hub_out=-.012)),
@@ -90,7 +91,7 @@ def t38(v):
     tub = [(-2.02, .60), (-1.75, .42), (1.55, .42), (1.98, .62), (2.06, .90), (1.40, 1.10), (1.40, 1.14), (-2.02, .98)]
     h.prism(tub if L < 2 else [tub[i] for i in (0, 1, 2, 4, 5, 7)], -.72, .72, 'y', lod=3)
     # Upper hull: the driver's plate stands forward on the right half, the rest a little back; engine deck with sloping sides
-    h.box(-.60, 1.22, -.86, .86, 1.0, 1.44, 'paint', 3, 'z-', top=(-.60, 1.14, -.84, .84)); h.box(1.10, 1.46, -.74, .10, 1.06, 1.42, 'paint', 2, 'z- x-', top=(1.10, 1.38, -.72, .08))
+    h.box(-.60, 1.22, -.86, .86, 1.0, 1.44, 'paint', 3, 'z-', top=(-.60, 1.14, -.84, .84)); h.box(1.10, 1.46, -.74, .10 if v.mark != 'E' else .80, 1.06, 1.42, 'paint', 2, 'z- x-', top=(1.10, 1.38, -.72, .08 if v.mark != 'E' else .78))              # one flat plate from the E on
     h.convex([(-.59, s * .84, 1.0) for s in (1, -1)] + [(-.59, s * .66, 1.43) for s in (1, -1)] + [(-1.72, s * .62, 1.39) for s in (1, -1)] + [(-2.02, s * .66, 1.14) for s in (1, -1)] + [(-2.04, s * .80, .98) for s in (1, -1)], lod=3, skip=lambda q, c: q.z < -.9)
     f = [(2.30, .82), (2.20, 1.0), (1.95, 1.09), (1.5, fz(1.5)), (-1.9, fz(-1.9)), (-2.31, .90)]
     if L >= 1: f = [f[i] for i in (0, 2, 4, 5)]
@@ -103,7 +104,7 @@ def t38(v):
         riveted(h, (1.46, -.74, 1.08), (1.46, .10, 1.08), (1.38, -.72, 1.42)); riveted(h, (2.06, -.72, .90), (2.06, .72, .90), (1.40, -.72, 1.10)); riveted(h, (1.98, -.72, .64), (1.98, .72, .64), (2.06, -.72, .90))
         for s in h.mirror(): riveted(h, (1.22, .86, 1.10), (-.60, .86, 1.03), (1.14, .84, 1.44), rows=(.33, .66))
         with on(h, (1.46, -.74, 1.08), (1.46, .10, 1.08), (1.38, -.72, 1.42), (.5, .5)): h.slab(.40, .19, .02, .02, lod=0); visor(h, .26, .08, .035)
-        with on(h, (1.22, .10, 1.08), (1.22, .86, 1.08), (1.14, .10, 1.44), (.5, .5)): h.lathe([(0, .12), (.04, .115), (.09, .08), (.10, 0)], v.seg(12), lod=0); h.tube([(0, 0, .08), (0, 0, .40)], .022, 6, 'steel', 0)
+        with on(h, *(((1.22, .10, 1.08), (1.22, .86, 1.08), (1.14, .10, 1.44)) if v.mark != 'E' else ((1.46, .06, 1.08), (1.46, .80, 1.08), (1.38, .06, 1.42))), (.5, .5)): h.lathe([(0, .12), (.04, .115), (.09, .08), (.10, 0)], v.seg(12), lod=0); h.tube([(0, 0, .08), (0, 0, .40)], .022, 6, 'steel', 0)
         with on(h, (2.06, -.72, .90), (2.06, .72, .90), (1.40, -.72, 1.10), (.5, .5)): hatch(h, .52, .40, .014, .03, 'up'); h.cross(.22, z=.018)
         for s in h.mirror():
             with h.at(frame((2.07, .46, .78), (1, 0, 0))): tow_shackle(h)
@@ -171,4 +172,4 @@ def t_turret(v, TX, Z, base, roof, H, cup, cr, ch, gz_, reach, make_):
     with t.at(frame((TX - .45, -.22, Z + H), (0, 0, 1), up)): t.row((-.12, 0), (.12, 0), 4); t.rect(.34, .30)
 
 
-KINDS = {'Pz35': (t35, 'german1939', (3.9, 1.6, .5)), 'Pz38': (t38, 'german1939', (7.2, 5.9, .4))}
+KINDS = {'Pz38B': (lambda v: t38(v.of('B')), 'german1940', (3, 6, 2)), 'Pz38E': (lambda v: t38(v.of('E')), 'german1940', (8, 1, 5)), 'Pz35': (t35, 'german1939', (3.9, 1.6, .5)), 'Pz38': (t38, 'german1939', (7.2, 5.9, .4))}

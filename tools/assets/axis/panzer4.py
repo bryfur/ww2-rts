@@ -1,4 +1,5 @@
-"""Panzerkampfwagen IV Ausf. C (Sd.Kfz. 161), as in Poland, September 1939."""
+"""Panzerkampfwagen IV (Sd.Kfz. 161): Ausf. C as in Poland, September 1939; Ausf. D of 1940 (stepped front plate, machine gun in a ball, shield outside the turret), E and F of 1941
+(bin behind the turret; F: one flat front plate again, tracks 400 mm, two silencers). 5.92 by 2.84 by 2.68 m for D to F too (historyofwar.org)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from parts import *
@@ -19,7 +20,7 @@ def gear_4(v, sides=12):
         (WHEELS, AXLE, lambda n, at: road_wheel(v, n, at, R_ROAD, .245, gap=.085, rubber=.20, dish=.022, hub=.27, sides=sides, holes=8, hole_at=.56, hole_r=.085)),
         (*SPROCKET, .372, lambda n, at: sprocket(v, n, at, .405, .30, 20, windows=6, hub=.42, sides=12, face=.03)),
         (*IDLER, .33, lambda n, at: spoked_idler(v, n, at, .33, .24)),
-        ([(x, .96) for x in ROLLERS], .125, lambda n, at: roller(v, n, at, .125, .20, 9)), (TRACK_W, PITCH, THICK))
+        ([(x, .96) for x in ROLLERS], .125, lambda n, at: roller(v, n, at, .125, .20, 9)), (.40 if v.mark == 'F' else TRACK_W, PITCH, THICK))
     h = v.part('hull')
     for s in h.mirror():
         for i in range(4):                                       # leaf springs in their brackets, two wheels each
@@ -35,9 +36,10 @@ def hull(v):
     side = [(-2.20, .40), (2.02, .40), (2.60, .66), (2.76, 1.15), (1.70, 1.42), (1.70, 1.50), (-2.30, 1.50), (-2.42, 1.20), (-2.42, .72)]
     if L < 3: h.prism(side, -.93, .93, 'y', lod=2, skip='4 5')
     # The box above it, as wide as the fenders nearly; its front corners cut; further back the sides fall in under a lip, for the air
-    front = [(1.76, -.96), (1.76, .96), (.98, 1.20), (-.92, 1.20), (-.92, -1.20), (.98, -1.20)]
+    M = v.mark; step = M in ('D', 'E'); xr = 1.50 if step else 1.76           # D and E: the operator's half of the plate stands back
+    front = [(xr, -.98 if step else -.96), *([(xr, -.16), (1.76, -.16)] if step else []), (1.76, .96), (.98, 1.20), (-.92, 1.20), (-.92, -1.20), (.98, -1.20)]
     if L < 3:
-        h.prism(front, FENDER, ROOF, 'z', lod=2, skip='lo 3' if L else 'lo')
+        h.prism(front, FENDER, ROOF, 'z', lod=2, skip=('lo 5' if step else 'lo 3') if L else 'lo')
         half = [(1.20, ROOF), (1.20, 1.67), (1.07, 1.60), (1.07, 1.43), (1.17, 1.36), (1.17, FENDER)] if L == 0 else [(1.20, ROOF), (1.20, 1.66), (1.08, 1.50), (1.17, FENDER)] if L == 1 else [(1.20, ROOF), (1.17, FENDER)]
         sec = half + [(-y, z) for y, z in reversed(half)]
         h.prism(sec, -2.30, -.92, 'x', lod=2, skip='hi')
@@ -64,13 +66,17 @@ def hull(v):
             h.box(-.27, .27, .045, .085, 0, .06, lod=0, skip='z-'); h.box(-.27, .27, -.085, -.045, 0, .06, lod=0, skip='z-'); h.box(-.24, .24, -.04, .04, 0, .012, 'gap', -1)
             for x in (-.25, .25): h.box(x - .025, x + .025, -.10, .10, 0, .05, lod=0, skip='z-')
         with h.at(T(.60, .155, 0)): ring(h, 2, .06, .012, 'gap')
-        with h.at(T(-.56, .02, 0)): visor(h, .26, .13, .04)
-        with h.at(T(-.82, .0, 0)): h.lathe([(0, .055), (.03, .05), (.035, 0)], 10, lod=-1)
-        with h.at(T(-.05, .0, 0)): h.cross(.34)
-        h.row((-.90, -.21), (.90, -.21), 19); h.row((-.90, .21), (.90, .21), 19)
+        if M:
+            with h.at(T(-.56, .0, xr - 1.76)): h.box(-.15, .15, -.13, .13, 0, .03, lod=0, skip='z-'); h.lathe([(.03, .115), (.07, .10), (.11, .055), (.11, 0)], v.seg(10), lod=0); h.tube([(0, 0, .08), (0, 0, .40)], .017, 5, 'steel', 0); h.row((-.13, .11), (.13, .11), 4); h.row((-.13, -.11), (.13, -.11), 4)
+        else:
+            with h.at(T(-.56, .02, 0)): visor(h, .26, .13, .04)
+            with h.at(T(-.82, .0, 0)): h.lathe([(0, .055), (.03, .05), (.035, 0)], 10, lod=-1)
+            with h.at(T(-.05, .0, 0)): h.cross(.34)
+        h.row((-.90 if not step else -.12, -.21), (.90, -.21), 19); h.row((-.90 if not step else -.12, .21), (.90, .21), 19)
+        if step: h.row((-.92, -.21, -.26), (-.24, -.21, -.26), 8); h.row((-.92, .21, -.26), (-.24, .21, -.26), 8)
     # Slanted corners: a vision port in each; sides: another for driver and operator, the cross
     for s in h.mirror():
-        with h.at(plate((1.76, .96, FENDER), (.98, 1.20, FENDER), (1.76, .96, ROOF), (.50, .60))): visor(h, .24, .12, .04)
+        with h.at(plate((1.76 if s > 0 else xr, .96, FENDER), (.98, 1.20, FENDER), (1.76 if s > 0 else xr, .96, ROOF), (.50, .60))): visor(h, .24, .12, .04)
         with h.at(frame((-.10, 1.201, 1.50), (0, 1, 0))):
             h.cross(.36); h.line([(.82, -.25), (.82, .25)], .010, closed=False); h.row((-1.0, .22), (.80, .22), 22, r=.009)
         with h.at(frame((-1.58, 1.172, 1.52), (0, 1, 0))):
@@ -90,7 +96,7 @@ def hull(v):
     # Roof: the doors of driver and operator in front of the turret, each with a round port
     up = (1, 0, 0)
     for s in (1, -1):
-        with h.at(frame((1.30, s * .70, ROOF), (0, 0, 1), up)): hatch(h, .50, .44, .018, .04, 'left' if s > 0 else 'right', port=True)
+        with h.at(frame((1.30 if s > 0 or not step else 1.18, s * .70, ROOF), (0, 0, 1), up)): hatch(h, .50, .44, .018, .04, 'left' if s > 0 else 'right', port=True)
     with h.at(frame((.0, 0, ROOF), (0, 0, 1), up)): h.line([(math.cos(a / 24 * 6.2832) * .99, math.sin(a / 24 * 6.2832) * .99 + .04) for a in range(24)], .012); h.line([(-1.2, -.92), (1.2, -.92)], .012, closed=False); h.row((-1.14, -.90), (-1.14, .92), 16, r=.009); h.row((1.14, -.90), (1.14, .92), 16, r=.009)
     # Engine deck: louvred doors on both sides, the long door over the engine, caps of radiator and tanks
     with h.at(frame((-1.60, 0, ROOF), (0, 0, 1), up)):
@@ -102,8 +108,8 @@ def hull(v):
         with h.at(T(.36, .46, 0)): h.lathe([(0, .045), (.02, .04), (.02, 0)], 10, lod=-1)
         h.row((-1.15, -.66), (1.15, -.66), 20, r=.009)
     # Stern: silencer across, small silencer of the turret's motor, tow lugs, cross, starter cover, smoke candles
-    muffler(h, (-2.60, -.72, 1.06), (-2.60, .62, 1.06), .145, 4, lod=1, n=10)
-    muffler(h, (-2.56, .74, 1.10), (-2.56, 1.02, 1.10), .075, 1, lod=0, n=7)
+    muffler(h, (-2.60, -.72, 1.06), (-2.60, .62 if M != 'F' else .22, 1.06), .145, 4 if M != 'F' else 3, lod=1, n=10)
+    muffler(h, (-2.56, .74 if M != 'F' else .40, 1.10), (-2.56, 1.02 if M != 'F' else .86, 1.10), .075 if M != 'F' else .11, 1, lod=0, n=7)
     h.tube([(-2.60, -.20, 1.19), (-2.62, -.20, 1.33), (-2.70, -.20, 1.38)], .035, 6, 'rust', 0)
     with h.at(frame((-2.302, 0, 1.55), (-1, 0, 0))):
         with h.at(T(.62, .02, 0)): h.cross(.30)
@@ -159,6 +165,12 @@ def turret(v):
     if L < 2:
         n = 5 if L == 0 else 3; arc = [(.56 + math.cos(math.radians(a)) * .33, gz + math.sin(math.radians(a)) * .215) for a in ([-78, -40, 0, 40, 78] if L == 0 else [-70, 0, 70])]
         g.prism([(.56, gz - .20)] + arc + [(.56, gz + .20)], -.40, .40, 'y', lod=1, smooth=False, skip=f'{len(arc) + 1}')
+    if v.mark:                                                   # the shield outside, a thick plate curved round the opening, with the machine gun in it
+        g.prism([(.80, gz - .20), (.90, gz - .21), (.955, gz - .10), (.955, gz + .10), (.86, gz + .22), (.72, gz + .22)] if L < 2 else [(.78, gz - .2), (.94, gz - .15), (.90, gz + .2), (.72, gz + .2)], -.44, .40, 'y', lod=2)
+        if L == 0:
+            with g.at(frame((.957, 0, gz), (1, 0, 0))): g.row((-.36, -.08), (-.36, .08), 3); g.row((.40, -.08), (.40, .08), 3)
+        if v.mark in ('E', 'F'):                                # the crew's things ride in a bin behind the turret
+            t.convex([(-.88, s * .52, z(h)) for s in (1, -1) for h in (.10, .50)] + [(-1.42, s * .50, z(h)) for s in (1, -1) for h in (.12, .50)] + [(-1.52, s * .30, z(h)) for s in (1, -1) for h in (.12, .50)], lod=2)
     b = v.part('barrel', (.80, 0, gz), 'gun', recoil=.35)
     b.lathe([(.26, .115), (.50, .105), (.52, .078), (1.20, .074), (1.21, .062), (1.46, .058), (1.46, .040), (1.40, .036), (1.40, 0)] if L == 0 else [(.26, .11), (.50, .10), (.51, .075), (1.46, .062), (1.46, 0)] if L == 1 else [(.2, .10), (1.46, .062)] if L == 2 else [(.2, .10), (1.46, .07)], v.seg(10), (.56, 0, gz), 'x', ['steel'] * 5 + ['steel', 'gap', 'gap'] if L == 0 else 'steel', 3)
     if L < 2:
@@ -194,8 +206,9 @@ def turret(v):
 
 
 def build(v, extra=0):
-    gear_4(v, 11 if extra else 12); hull(v); turret(v); h = v.part('hull')
+    gear_4(v, 11 if extra or v.mark else 12); hull(v); turret(v); h = v.part('hull')
     if extra: stowage(h, T(-1.72, 0, ROOF), 1.9, .95, extra)
 
 
-KINDS = {'Pz4': (build, 'german1939', (3.1, .7, 0)), 'Pz4.1': (lambda v: build(v, 1), 'german1939', (7.2, 4.1, .4)), 'Pz4.2': (lambda v: build(v, 2), 'german1939', (12.4, 1.8, .7))}
+KINDS = {'Pz4D': (lambda v: build(v.of('D')), 'german1940', (1, 1, 1)), 'Pz4D.1': (lambda v: build(v.of('D'), 2), 'german1940', (4, 1, 1)), 'Pz4E': (lambda v: build(v.of('E')), 'german1940', (2, 5, 1)), 'Pz4F': (lambda v: build(v.of('F')), 'german1940', (3, 2, 4)),
+    'Pz4': (build, 'german1939', (3.1, .7, 0)), 'Pz4.1': (lambda v: build(v, 1), 'german1939', (7.2, 4.1, .4)), 'Pz4.2': (lambda v: build(v, 2), 'german1939', (12.4, 1.8, .7))}

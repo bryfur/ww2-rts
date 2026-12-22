@@ -449,6 +449,9 @@ public:
     bool blow(size_t bridge, Side by);                          // false while troops of its own are on it or near it: ask again
     bool clear(const Bridge& b, Side of) const;                 // none of theirs on it, nor within 150 m
     int wayOf(const Bridge& b) const;                           // which of ground.ways() it is; -1: none
+    // For the player: engineers go to a bridge and lay charges there; he has them fired. A bridge made ready goes by itself too when the enemy is there, as with a staff.
+    int charge(size_t bridge, Side by, int company = -1);       // which company goes, -1: none can. company: this one and no other
+    bool fire(size_t bridge, Side by);                          // now, or as soon as nobody of ours is on it
     std::vector<Bridge> bridgesAs(Side side) const;             // as that side knows them
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
@@ -542,6 +545,7 @@ private:
     void burn(int32_t x, int32_t y);
     void notice();                                              // who sees that a bridge is gone
     void demolitions();                                         // whoever holds or goes back has them blown: demolition.cpp
+    void lay(int company, size_t bridge);
     std::pair<float, float> post(const Headquarters& h, const Bridge& b) const;
     void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
     void tear(const Volley& v);                                 // this beat's shells of a volley

@@ -724,6 +724,27 @@ static void staffs() {
         printf("     over the crossing 6.5 km ahead: cars after %d minutes, motorised battalion %d, engineers %d, tanks %d\n", over[3], over[0], over[4], over[2]);
         check(over[3] && over[0] && over[2] && over[3] < over[2] && over[0] < over[2] && over[0] < over[6], "the forward detachment is over the crossing before the tanks");
     }
+    // The player does it himself: nobody but engineers can, it takes them time, and it goes when he says.
+    {
+        b = field(512);
+        bank(b, 8000, 6000), b.ground.prepare();
+        Bridge br;
+        br.id = 7, br.x = 8000, br.y = 6000, br.length = 40;
+        b.add({br}), b.span();
+        b.add("Polish rifle company", "p", 1, 9000, 6000, 500, 0);
+        check(b.charge(0, Side::Poland) == -1, "riflemen lay no charges");
+        b.add("Polish engineer company", "e", 1, 9500, 6300, 500, 0);
+        check(b.charge(0, Side::Poland) == 1 && b.bridges[0].state == Bridge::Whole && !b.fire(0, Side::Poland), "engineers are sent, and nothing is ready yet");
+        for (int k = 0; k < 20; ++k) b.step();
+        const bool early = b.bridges[0].state != Bridge::Whole;
+        for (int k = 0; k < 400 && b.bridges[0].state == Bridge::Whole; ++k) b.step();
+        check(!early && b.bridges[0].state == Bridge::Prepared, "after a time the charges are laid");
+        for (int k = 0; k < 60; ++k) b.step();
+        check(b.bridges[0].state == Bridge::Prepared && !b.fire(0, Side::Germany), "it waits for his word, and not for the enemy's");
+        const bool lit = b.fire(0, Side::Poland);
+        b.step(), b.step();
+        check(lit && b.bridges[0].state == Bridge::Blown, "and goes when he says so");
+    }
     // A division goes back over a bridge with tanks behind it. With engineers the bridge goes when they come, and not under our own feet; without them it stays, and an
     // attacker leaves his bridges alone.
     for (int kind = 0; kind < 3; ++kind) {

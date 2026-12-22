@@ -22,6 +22,42 @@ std::pair<float, float> Battle::post(const Headquarters& h, const Bridge& b) con
     return {float(b.x) + bx / m * off, float(b.y) + by / m * off};
 }
 
+// The player's word for it. The engineers who can be there first go, or the company he names; they lay the charges when they are there, like those a staff sends. -1: nobody can.
+int Battle::charge(size_t bridge, Side by, int company) {
+    if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return -1;
+    const Bridge& b = bridges[bridge];
+    float best = 1e9f;
+    int who = -1;
+    for (size_t i = 0; i < companies.size(); ++i) {
+        const Company& c = companies[i];
+        if (c.side != by || !effective(c) || types[c.type].branch != Branch::Engineer || (company >= 0 && int(i) != company)) continue;
+        if (const float d = std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)); d < best) best = d, who = int(i);
+    }
+    if (who < 0) return -1;
+    // On his own side of it: where the company comes from, unless it stands there already.
+    const Company& c = companies[size_t(who)];
+    const float dx = float(c.x) / 10 - float(b.x), dy = float(c.y) / 10 - float(b.y), l = std::hypot(dx, dy) + 1, stand = kStand + float(b.length) / 2;
+    tell(who, Order::Move, int32_t(float(b.x) + dx / l * stand), int32_t(float(b.y) + dy / l * stand), 5);
+    return who;
+}
+// Fire it, now or as soon as nobody of ours is on it. False: there are no charges of his, or nobody near enough to fire them.
+bool Battle::fire(size_t bridge, Side by) {
+    if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Prepared || bridges[bridge].by != by) return false;
+    Bridge& b = bridges[bridge];
+    if (std::none_of(companies.begin(), companies.end(), [&](const Company& c) { return c.side == by && effective(c) && types[c.type].branch == Branch::Engineer && std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)) < kLight + float(b.length) / 2; })) return false;
+    b.fuse = tick;
+    return true;
+}
+
+// Three quarters of an hour for a small bridge and a full company, longer for a long one; not under fire, and only on the spot.
+void Battle::lay(int i, size_t k) {
+    const Company& c = companies[size_t(i)];
+    const Bridge& b = bridges[k];
+    if (b.state != Bridge::Whole || std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)) >= kStand + float(b.length) / 2 + 200 || c.moving || c.suppression >= 250) return;
+    if (unit(c.id, pLay, int(k & 0xffff)) >= float(c.men) / 170 / (45 + float(b.length) / 3)) return;
+    prepare(k, c.side), events.push_back({tick, "Charges are laid at a bridge", c.battalion, i, int(c.side), b.x, b.y});
+}
+
 void Battle::demolitions() {
     if (bridges.empty() || beat) return;
     auto off = [](const Company& c, float x, float y) { return std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y); };
@@ -74,14 +110,12 @@ void Battle::demolitions() {
             }
             const int i = *who;
             sappers.erase(who);
-            const Company& c = companies[size_t(i)];
-            const Bridge& b = bridges[k];
-            // Three quarters of an hour for a small bridge and a full company, longer for a long one; not under fire, and only on the spot.
-            if (b.state == Bridge::Whole && off(c, float(b.x), float(b.y)) < kStand + float(b.length) / 2 + 200 && !c.moving && c.suppression < 250 && unit(c.id, pLay, int(k & 0xffff)) < float(c.men) / 170 / (45 + float(b.length) / 3)) {
-                prepare(k, h.side), events.push_back({tick, "Charges are laid at a bridge", c.battalion, i, int(h.side), b.x, b.y});
-            }
+            lay(i, k);
         }
     }
+    // Those the player has sent, each at the bridge he was sent to.
+    for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.held && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty())
+        for (size_t k = 0; k < bridges.size(); ++k) if (std::abs(off(c, float(bridges[k].x), float(bridges[k].y)) - kStand - float(bridges[k].length) / 2) < 100) { lay(int(i), k); break; }
     // Fire. Not while our own are on it; and as long as some are still to come over, not before he is upon it.
     for (size_t k = 0; k < bridges.size(); ++k) {
         const Bridge& b = bridges[k];

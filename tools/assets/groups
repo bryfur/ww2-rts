@@ -19,7 +19,7 @@ airitaly	.*/(SM|CR[34]|Z1007|G50|BR20|MC|Ca1|Ro3|Z50|Ba65|Italian).*:aircraft
 airsoviet	.*/(I[0-9]|SB|TB|R[56]|DB|DI6|MBR|Soviet).*:aircraft
 airwest	.*/(MS|Potez|Bloch|LeO|D5|Mureaux|Breguet|Amiot|NiD|Farman|Latecoere|Latécoère|Martin|Vought|H75|Hurricane|Spitfire|Blenheim|Battle|Wellington|Whitley|Hampden|Anson|Lysander|Gladiator|Hudson|Hart|Audax|Demon|Hind|Fury|Bulldog|Gauntlet|Heyford|Virginia|Wallace|Vildebeest|Harrow|Overstrand|London|Sunderland|Swordfish|Skua|Fokker).*:aircraft
 spain	(axis|guns|men)/(.*Spanish|Breguet19|NiD52)
-italy	(axis|guns|allies)/(.*Italian|Gun65|Brixia|Breda|Guzzi|Pavesi|TL37|L3|M11|M13|Canon75It|Mule)
+italy	(axis|guns|allies)/(Flak20Breda|.*Italian|Gun65|Brixia|Breda|Guzzi|Pavesi|TL37|L3|M11|M13|Canon75It|Mule)
 soviet	guns/(Field76|Gun76|Flak76|At45|Howitzer122|Howitzer152|Regimental76|Mortar120|Flak37Soviet|.*Soviet)
 west	guns/(Canon|AntiTank|Gun25pdr|Field18|Howitzer114|Flak25|Flak40British|Flak75|Howitzer155|Mortar60|Frc47|.*French|.*British|Boys)
 rail	guns/(Loco|Coach|Wagon(Coal|Guard|Open|Stock|Tank)|Boxcar|Flatcar|Train|Panzerzug|Danuta|Smialy|ArmourEngine|Draisine)

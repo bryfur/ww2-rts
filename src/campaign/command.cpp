@@ -614,8 +614,8 @@ void Campaign::drill(int i) {
             float need = float(nation.boldness) / 100;
             if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
             if (u.cut) need *= 0.6f;
-            if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 400) {
-                // A great city is starved before it is stormed: the besieger wants twice the usual odds on the first day, and a
+            if (int k = g.city[size_t(c)]; k >= 0 && (g.cities[size_t(k)].capital || g.cities[size_t(k)].garrison)) {
+                // A town with a garrison of its own is starved before it is stormed: the besieger wants twice the usual odds on the first day, and a
                 // tenth less than usual once it has been shut in for ten days or its stores are gone.
                 int shut = 0;
                 bool empty = true;

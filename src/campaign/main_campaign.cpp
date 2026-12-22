@@ -31,6 +31,7 @@ struct Marks {                                                  // what one run 
     int taken22 = 0;                                            // prisoners by the end of 22 September
     int polishDead = 0, polishTaken = 0, polishOut = 0, scattered = 0, germanDead = 0, germanTanks = 0, germanPlanes = 0;
     int saar = 0, alsace = 0, westLost = 0;                     // most German squares France held at a time, French squares Germany did; French and British losses, prisoners too
+    int crowdHour = 0, crowdCell = -1;
     int crowd = 0;                                              // most divisions of one side on a square, after the first day
     Marks() { std::fill(town, town + kTownCount, -1); }
     int fell() const { return town[kTownCount - 2]; }
@@ -84,7 +85,9 @@ void watch(const Campaign& c, const Places& p, Marks& m) {
             saar += h == p.germany && (o == p.france || o == p.britain), alsace += h == p.france && o == p.germany;
             int most[2] = {};
             for (int j : c.at(q)) ++most[c.units[size_t(j)].nation == p.poland];
-            m.crowd = std::max({m.crowd, most[0], most[1]});
+            if (int k = std::max(most[0], most[1]); k > m.crowd) {
+                m.crowd = k, m.crowdHour = c.hour, m.crowdCell = q;
+            }
         }
         m.saar = std::max(m.saar, saar), m.alsace = std::max(m.alsace, alsace);
     }
@@ -247,7 +250,7 @@ int main(int argc, char** argv) {
         printf("%.1f s for %d days. Warsaw reached %d (%s), fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San by the 22nd\n", secs, days, day(m.reached), m.first.c_str(), day(m.fell()), day(m.ended), day(m.soviets), m.west);
         printf("Poland: %d killed and wounded, %d prisoners, %d interned, %d scattered. Germany: %d killed and wounded, %d tanks and %d aircraft lost. France and Britain: %d men; held %d German squares, lost %d\n",
                m.polishDead, m.polishTaken, m.polishOut, m.scattered, m.germanDead, m.germanTanks, m.germanPlanes, m.westLost, m.saar, m.alsace);
-        printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d; towns taken for good:", m.bzura, m.radom, m.crowd);
+        printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d (%s, day %d); towns taken for good:", m.bzura, m.radom, m.crowd, c.place(m.crowdCell).c_str(), day(m.crowdHour));
         for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)", kTowns[i].name, day(m.town[i]), kTowns[i].day);
         puts("");
         if (c.home) for (auto& q : c.home.economy.months()) {   // what the front and the works told each other

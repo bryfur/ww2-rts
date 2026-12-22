@@ -242,6 +242,7 @@ void Campaign::hold() {
             if (c < 0 || !ground->land[size_t(c)] || !enemies(u.nation, owner[size_t(c)]) || !at(c).empty()) continue;
             if (ground->great[size_t(u.cell)] >> d & 1) continue;                       // not over a great river
             if (ground->fort[size_t(c)] > 20) continue;
+            if (u.mission != Mission::Attack && enemies(u.nation, ground->home[size_t(c)]) && !enemies(u.nation, ground->home[size_t(u.cell)])) continue;       // on guard at its own border
             bool contested = false;
             for (int e = 0; e < 8 && !contested; ++e) if (int q = ground->step(c, e); q >= 0) for (int j : at(q)) contested |= enemies(u.nation, units[size_t(j)].nation);
             if (!contested) take(c, u.nation);
@@ -299,6 +300,12 @@ void Campaign::rest() {
         Unit& u = units[i];
         if (u.gone_() || u.state == State::Away) continue;
         if (u.state == State::Mobilising && hour >= u.ready) u.state = State::Ready;
+        // The date in the data is when it can fight, at the front: it leaves its garrison by rail some days before.
+        if (u.state == State::Mobilising && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {
+            int army = -1;
+            for (int h = u.hq; h >= 0 && army < 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2 && hqs[size_t(h)].cell >= 0) army = h;
+            if (army >= 0 && ground->apart(hqs[size_t(army)].cell, u.cell) > 10) { u.state = State::Ready; if (!entrain(int(i), hqs[size_t(army)].cell)) u.state = State::Mobilising; }
+        }
         const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
         // With its last enemy gone an army lives as in peace.
         const bool at_war = war(u.nation) && !quiet_[u.nation], moving = (u.next >= 0 && (must || !night())) || u.state == State::OnTrain, fighting = u.lost > 0;

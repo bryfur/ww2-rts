@@ -50,7 +50,7 @@ LOOKS.update(
     CzechOfficer=[look(dict(CZECH, boots=('tall', P_BOOT, None), flare=0.030), None, (pistol_r, glasses, maps, bandolier(1)), ('peaked_cap', tone('#726c4c'), tone('#726c4c'), tone('#3a2c22')), 2, 1)])
 
 # ---- Spain ----
-SHOE, RED = tone('#b9b2a0'), tone('#8e3a33')
+SHOE, RED = tone('#a49d8b'), tone('#8e3a33')
 SPANISH = dict(POLISH, hat=('tassel_cap', tone('#77734f'), RED), coat=tone('#77734f'), upper='soviet_upper', skirt='soviet_skirt', collar=(tone('#77734f'), 'cloth'), straps=None, legs=tone('#726e4c'), flare=0.022, boots=('wrapped', P_BOOT, tone('#726e4c')), belt=(tone('#64452f'), '#8a7a55'),
                leather=tone('#64452f'), canvas=tone('#8b8060'), roll=tone('#7b5f45'))
 S_HELMET = ('m26', tone('#5c615a'))
@@ -69,7 +69,6 @@ LOOKS.update(
                    look(CARLIST, 'Mauser93', blanket, None, 1, 1)],
     NationalLmg=[look(SPANISH, 'Breda30', (tools, bread, ystraps), S_HELMET, 1, 1)],
     NationalBare=[look(SPANISH, None, (twin, bread), None, 0, 2), look(LEGION, None, (twin,), None, 1, 0)],
-    NationalOfficer=[look(dict(SPANISH, boots=('tall', BLACK_BOOT, None), upper='polish_upper', skirt='polish_skirt'), None, (pistol_r, glasses, bandolier(1)), ('peaked_cap', tone('#77734f'), tone('#77734f'), tone('#2a2420')), 1, 1)],
     # those who stood by the Republic: first the militia, from the autumn on an army
     MilitiaRifle=[look(MONO, 'Mauser93', blanket, None, 1, 0), look(CIVIL, 'Mauser93', (twin, bread), ('beret', tone('#313336'), False), 0, 1), look(mono('#6d6a5c'), 'Mauser93', (twin,), black_red, 1, 2), look(mono('#677280'), 'Mauser93', blanket, S_HELMET, 2, 3),
                   look(dict(mono('#585e70'), shape=civil.WOMAN, sleeve=0.9), 'Mauser93', (twin,), None, 2, 0)],

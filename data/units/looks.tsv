@@ -157,8 +157,23 @@ heavy machine	Germany	GermanHmg08 GermanHmg GermanHmg	1938-07-01	1939-03-01
 88 mm anti-aircraft	Germany	Flak88_1936 Flak88	1937-07-12	1939-01-01
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
+# The Breda 37 was adopted in 1937, fought in Albania in April 1939 and never drove out Fiat's guns of 1914 and 1914/35 (oob); the shares, and 1938, are assumed.
+heavy machine	France	FrenchHmg
+heavy machine	United Kingdom	BritishHmg
+heavy machine	Italy	ItalianHmg ItalianHmgFiat ItalianHmgFiat14	1938-01-01	
+heavy machine	Italy	ItalianHmgFiat14 ItalianHmgFiat14 ItalianHmgFiat		1938-01-01
+heavy machine	Spain	SpanishHmg
+# Who else had the Schwarzlose, the Hotchkiss or the Vickers for his chief heavy machine gun: from memory.
+heavy machine	Austria	SlovakHmg
+heavy machine	Czechoslovakia	SlovakHmg
+heavy machine	Hungary	SlovakHmg
+heavy machine	Netherlands	SlovakHmg
+heavy machine	Greece	FrenchHmg
+heavy machine	Norway	FrenchHmg
+heavy machine	Ireland	BritishHmg
 lorry	Slovakia	SlovakTruck
 20 mm anti-aircraft	Slovakia	Flak20Oerlikon
+20 mm anti-aircraft	Italy	Flak20Breda
 75 mm mountain	Germany	Mountain75Gebg36	1938-06-01	
 75 mm mountain	Germany	Mountain75		1938-06-01
 old heavy MG 08	Germany	GermanHmg08
@@ -205,6 +220,8 @@ AMC 35	*	AMC35
 AMR	*	AMR35
 Panhard	*	P178
 light tank Mk VI	*	Mk6
+cruiser	United Kingdom	VickersMedium		1938-10-01
+cruiser	United Kingdom	VickersMedium VickersMedium A9	1938-10-01	1939-06-01
 cruiser	*	A13 A9 A10
 Matilda II	*	Matilda2
 Matilda I	*	Matilda1
@@ -222,17 +239,28 @@ R-1 tankette	*	R1
 OA vz. 30	*	OA30
 lorry	Soviet Union	SovietTruck ZIS5
 lorry	France	Citroen23
+# Italy's lorries are of 1938 and 1939 (Lancia 3 Ro, Fiat 626); before that they stand in for the older ones (Lancia Ro, Fiat 18 BL, SPA 25, OM Autocarretta), of which there is no model yet
+lorry	Italy	ItalianTruck
 lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
+gun tractor	Italy	Pavesi Pavesi TL37	1938-01-01	
+gun tractor	Italy	Pavesi		1938-01-01
 gun tractor	United Kingdom	MorrisC8
 supply carrier	France	UE
 motorcycle	France	ReneGillet
+motorcycle	Italy	Guzzi
 motorcycle	United Kingdom	NortonBig4
+motorcycle	Soviet Union	PMZ750
 staff car	France	Traction
+staff car	Italy	ItalianCar
 staff car	United Kingdom	Snipe
+staff car	Soviet Union	GAZ-M1
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
+ambulance	France	AmbulanceFrench
+ambulance	United Kingdom	AmbulanceBritish
+ambulance	Soviet Union	AmbulanceSoviet
 motorcycle	Germany	Motorcycle MotorcycleSolo
 lorry	Poland	PolishTruck
 gun tractor	Poland	C4P C2P
@@ -242,10 +270,18 @@ motorcycle	Poland	Sokol1000
 25 mm anti-tank	*	AntiTank25
 47 mm anti-tank	France	AntiTank47
 40 mm anti-tank	*	AntiTank2pdr
+# Britain's field batteries, which the orders of battle all give 25-pounders. The gun on its own carriage was in no regiment before the summer of 1940 (oob: 78 barrels and not one carriage by 1 September 1939, tankarchives.com); in
+# September 1939 many still had 18-pounders and 4.5-inch howitzers (53rd, 86th, 90th Field Regiments), others the new barrel on the 18-pounder's carriage; that grew. The shares, and 1938 for the rubber tyres, are assumed.
+25-pounder	United Kingdom	Field1825pdr Field18pdrTyres Howitzer114Tyres	1939-01-01	1940-04-01
+25-pounder	United Kingdom	Field18pdr Field18pdrTyres Howitzer114		1938-01-01
+25-pounder	United Kingdom	Field18pdrTyres Field18pdrTyres Howitzer114Tyres	1938-01-01	1939-01-01
+25-pounder	United Kingdom	Field1825pdr Field1825pdr Field1825pdr Field18pdrTyres	1940-04-01	1940-07-01
 25-pounder	*	Gun25pdr
 120 mm mortar	*	Mortar120
 75 mm field	France	Canon75 Canon75Tyres
 75 mm field	Poland	Field75 Field75Putilov
+75 mm field	Italy	Field75Italian
+75 mm field	Ireland	Field18pdr
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
 75 mm anti-aircraft	Poland	Flak75Platform Flak75Platform Flak75
@@ -278,11 +314,26 @@ passenger coach	*	CoachCompartment CoachCompartment CoachPlatform
 express coach	*	CoachExpress
 hospital coach	Poland	CoachHospitalPolish
 hospital coach	*	CoachHospital
+field kitchen	France	KitchenFrench
+field kitchen	Soviet Union	KitchenSoviet
+horse wagon	France	WagonFrench
+horse wagon	Soviet Union	WagonSoviet
+limber	Poland	LimberPolish
+limber	Soviet Union	LimberSoviet
+limber	France	LimberFrench
 105 mm howitzer	France	Canon105C
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22
 50 mm mortar	Poland	Mortar46
 81 mm mortar	Poland	MortarPolish
+81 mm mortar	France	MortarFrench
+81 mm mortar	United Kingdom	MortarBritish
+81 mm mortar	Italy	MortarItalian
+# Spain made a mortar of Brandt's kind of its own (Valero): its model is the French one.
+81 mm mortar	Spain	MortarFrench
+50 mm mortar	Italy	Mortar45Italian
+50 mm mortar	United Kingdom	Mortar50British
+50 mm mortar	Soviet Union	Mortar50Soviet
 25 mm anti-aircraft	*	Flak25
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
@@ -290,6 +341,7 @@ field kitchen	Poland	KitchenPolish
 horse wagon	Poland	WagonPolish
 staff officer	Germany	GermanStaffOfficer
 staff officer	Poland	PolishStaffOfficer
+staff officer	Italy	ItalianStaffOfficer
 officer	Germany	GermanOfficer
 leader	Germany	GermanLeader GermanNco
 leader	Poland	PolishLeader
@@ -332,7 +384,10 @@ fleeing girl	Germany	GermanGirl
 fleeing girl	*	PolishGirl
 cart of a family	*	PeasantCart.2 PeasantCart
 75 mm mountain	Slovakia	Mountain75Slovak
+75 mm mountain	France	Mountain75French
+75 mm mountain	Italy	Mountain75Italian
 100 mm howitzer	Slovakia	Howitzer100Slovak
+100 mm howitzer	Italy	Howitzer100Italian
 100 mm howitzer	Germany	Howitzer100German
 81 mm mortar	Slovakia	MortarSlovak
 60 mm mortar	Romania	Mortar60Romanian
@@ -350,7 +405,6 @@ cart of a family	*	PeasantCart.2 PeasantCart
 120 mm howitzer	*	Howitzer120
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
-37 mm anti-aircraft	Germany	Flak37
 # A gun's team: the pairs in front pull by long traces past those behind; the drivers ride the near, or left, horses. Without these models all are HorseDraught.
 near horse in front	*	HorseLeadNear
 horse in front	*	HorseLead
@@ -382,12 +436,101 @@ bare engineer	France	FrenchEngineerBare
 armed engineer	France	FrenchEngineer
 signaller	France	FrenchSignaller FrenchWireless
 medic	France	FrenchMedic
+# The service dress of the British went out with the battledress from 1939 on; some went to France in it (Wikipedia, "British Battledress"). The day, and that one in four still wore it until June 1940, are assumed; Bren for Lewis: made from September 1937, all of the
+# regular infantry had it in June 1939 (Hansard, 27 June 1939), the time between is assumed. Black overalls of the tanks: since the review of July 1935, given up in the war.
+wounded man	United Kingdom	BritishEarlyWounded		1939-04-01
 wounded man	United Kingdom	BritishWounded
+driver in uniform	United Kingdom	BritishEarlyDriver		1939-04-01
 driver in uniform	United Kingdom	BritishDriver
+bare engineer	United Kingdom	BritishEarlyEngineerBare		1939-04-01
 bare engineer	United Kingdom	BritishEngineerBare
+armed engineer	United Kingdom	BritishEarlyEngineer		1939-04-01
 armed engineer	United Kingdom	BritishEngineer
+signaller	United Kingdom	BritishEarlySignaller BritishEarlyWireless		1939-04-01
 signaller	United Kingdom	BritishSignaller BritishWireless
+medic	United Kingdom	BritishEarlyMedic		1939-04-01
 medic	United Kingdom	BritishMedic
+wounded man	Italy	ItalianWounded
+driver in uniform	Italy	ItalianDriver
+bare engineer	Italy	ItalianEngineerBare
+armed engineer	Italy	ItalianEngineer
+signaller	Italy	ItalianSignaller ItalianWireless
+medic	Italy	ItalianMedic
+wounded man	Spain	RepublicWounded		1939-04-01
+wounded man	Spain	NationalWounded	1939-04-01	
+driver in uniform	Spain	RepublicDriver		1939-04-01
+driver in uniform	Spain	NationalDriver	1939-04-01	
+bare engineer	Spain	RepublicEngineerBare		1939-04-01
+bare engineer	Spain	NationalEngineerBare	1939-04-01	
+armed engineer	Spain	RepublicEngineer		1939-04-01
+armed engineer	Spain	NationalEngineer	1939-04-01	
+signaller	Spain	RepublicSignaller RepublicWireless		1939-04-01
+signaller	Spain	NationalSignaller NationalWireless	1939-04-01	
+medic	Spain	RepublicMedic		1939-04-01
+medic	Spain	NationalMedic	1939-04-01	
+tank crew	Germany	GermanTanker
+tank crew	Poland	PolishTanker
+tank crew	Soviet Union	SovietTanker
+tank crew	France	FrenchTanker
+tank crew	United Kingdom	BritishEarlyTanker		1939-09-01
+tank crew	United Kingdom	BritishTanker
+tank crew	Italy	ItalianTanker
+# Spain's crews: Franco's in the service dress with a black beret (balagan.info after Bueno). For the Republic's NO SOURCE was found: leather jacket, overalls and padded Soviet helmet are a guess.
+tank crew	Spain	SpanishTanker.1 SpanishTanker.2		1939-04-01
+tank crew	Spain	SpanishTanker	1939-04-01	
+# Troops with a dress of their own (tools/assets/men/special.py names the sources): the first word is the kind, asked for by the name of the company. Which company asks for which stands in src/units/cast.cpp.
+alpine rifleman	Italy	ItalianAlpineRifle
+alpine rifleman	France	FrenchAlpineRifle
+alpine light gunner	Italy	ItalianAlpineLmg
+alpine light gunner	France	FrenchAlpineLmg
+alpine unarmed soldier	Italy	ItalianAlpineBare
+alpine unarmed soldier	France	FrenchAlpineBare
+alpine officer	Italy	ItalianAlpineOfficer
+alpine officer	France	FrenchAlpineOfficer
+alpine leader	Italy	ItalianAlpineLeader
+alpine leader	France	FrenchAlpineLeader
+bersaglieri rifleman	Italy	ItalianBersagliereRifle
+bersaglieri light gunner	Italy	ItalianBersagliereLmg
+bersaglieri unarmed soldier	Italy	ItalianBersagliereBare
+bersaglieri officer	Italy	ItalianBersagliereOfficer
+bersaglieri leader	Italy	ItalianBersagliereLeader
+blackshirt rifleman	Italy	ItalianBlackshirtRifle
+blackshirt light gunner	Italy	ItalianBlackshirtLmg
+blackshirt unarmed soldier	Italy	ItalianBlackshirtBare
+blackshirt officer	Italy	ItalianBlackshirtOfficer
+blackshirt leader	Italy	ItalianBlackshirtLeader
+african rifleman	Italy	ItalianColonialRifle
+african rifleman	France	FrenchAfricanRifle
+african light gunner	Italy	ItalianColonialLmg
+african light gunner	France	FrenchAfricanLmg
+african unarmed soldier	Italy	ItalianColonialBare
+african unarmed soldier	France	FrenchAfricanBare
+african officer	Italy	ItalianColonialOfficer
+african leader	Italy	ItalianColonialLeader
+fortress rifleman	France	FrenchFortressRifle
+fortress light gunner	France	FrenchFortressLmg
+fortress unarmed soldier	France	FrenchFortressBare
+fortress officer	France	FrenchFortressOfficer
+fortress leader	France	FrenchFortressLeader
+moroccan rifleman	Spain	MoroccanRifle
+moroccan light gunner	Spain	MoroccanLmg
+moroccan unarmed soldier	Spain	MoroccanBare
+moroccan officer	Spain	MoroccanOfficer
+moroccan leader	Spain	MoroccanLeader
+requete rifleman	Spain	RequeteRifle
+requete light gunner	Spain	RequeteLmg
+requete unarmed soldier	Spain	RequeteBare
+requete officer	Spain	RequeteOfficer
+civil guard rifleman	Spain	CivilGuardRifle
+civil guard unarmed soldier	Spain	CivilGuardBare
+civil guard officer	Spain	CivilGuardOfficer
+assault guard rifleman	Spain	AssaultGuardRifle
+assault guard unarmed soldier	Spain	AssaultGuardBare
+assault guard officer	Spain	AssaultGuardOfficer
+riding rifleman	France	FrenchRiderRifle
+riding light gunner	France	FrenchRiderLmg
+riding unarmed soldier	France	FrenchRiderBare
+riding horse	France	HorseFrench
 winter rifleman	Germany	GermanWinter
 winter rifleman	Poland	PolishWinter
 winter rifleman	Soviet Union	SovietWinter
@@ -400,6 +543,8 @@ rifleman	Germany	GermanRifle	1941-01-01
 rifleman	Austria	AustrianRifle
 rifleman	Czechoslovakia	CzechRifle
 rifleman	France	FrenchRifle
+rifleman	United Kingdom	BritishEarlyRifle		1939-04-01
+rifleman	United Kingdom	BritishRifle BritishRifle BritishRifle BritishEarlyRifle	1939-04-01	1940-06-01
 rifleman	United Kingdom	BritishRifle
 rifleman	Slovakia	SlovakRifle
 rifleman	Spain	NationalRifle
@@ -410,6 +555,9 @@ light gunner	Germany	GermanLmg	1941-01-01
 light gunner	Austria	AustrianLmg
 light gunner	Czechoslovakia	CzechLmg
 light gunner	France	FrenchLmg
+light gunner	United Kingdom	BritishEarlyLmg		1938-01-01
+light gunner	United Kingdom	BritishEarlyLmg BritishEarlyBren BritishEarlyBren	1938-01-01	1939-04-01
+light gunner	United Kingdom	BritishLmg BritishLmg BritishLmg BritishEarlyBren	1939-04-01	1940-06-01
 light gunner	United Kingdom	BritishLmg
 light gunner	Slovakia	SlovakLmg
 light gunner	Spain	NationalLmg
@@ -420,12 +568,16 @@ unarmed soldier	Germany	GermanBare	1941-01-01
 unarmed soldier	Austria	AustrianBare
 unarmed soldier	Czechoslovakia	CzechBare
 unarmed soldier	France	FrenchBare
+unarmed soldier	United Kingdom	BritishEarlyBare		1939-04-01
+unarmed soldier	United Kingdom	BritishBare BritishBare BritishBare BritishEarlyBare	1939-04-01	1940-06-01
 unarmed soldier	United Kingdom	BritishBare
 unarmed soldier	Slovakia	SlovakBare
 unarmed soldier	Spain	NationalBare
 officer	Austria	AustrianOfficer
 officer	Czechoslovakia	CzechOfficer
+officer	Italy	ItalianOfficer
 officer	France	FrenchOfficer
+officer	United Kingdom	BritishEarlyOfficer		1939-04-01
 officer	United Kingdom	BritishOfficer
 officer	Slovakia	SlovakOfficer
 officer	Spain	NationalOfficer
@@ -433,8 +585,16 @@ officer	Poland	PolishOfficer
 officer	Soviet Union	SovietOfficer
 leader	France	FrenchLeader
 man at rest	France	FrenchRest
+leader	United Kingdom	BritishEarlyLeader		1939-04-01
 leader	United Kingdom	BritishLeader
+man at rest	United Kingdom	BritishEarlyRest		1939-04-01
 man at rest	United Kingdom	BritishRest
+leader	Italy	ItalianLeader
+leader	Spain	RepublicLeader		1939-04-01
+leader	Spain	NationalLeader	1939-04-01	
+man at rest	Spain	RepublicRest		1939-04-01
+man at rest	Spain	NationalRest	1939-04-01	
+man at rest	Italy	ItalianRest
 leader	Slovakia	SlovakLeader
 man at rest	Slovakia	SlovakRest
 # Those who work behind the front: src/units/cast.cpp, atWork().
@@ -526,11 +686,61 @@ Fi 156	*	Fi156		1939-12-01
 Fi 156	*	Fi156Wide	1939-12-01	
 He 51	*	He51		1939-12-01
 He 51	*	He51Wide	1939-12-01	
+# Spain (tools/assets/guns/planes9.py): the Breguet and the Nieuport in the Republic's marks, with which both sides began; Italian types in those of Franco's side.
+SM.81	Spain	SM81_National
+SM.79	Spain	SM79_National
+BR.20	Spain	BR20_National
+G.50	Spain	G50_National
+Z.501	Spain	Z501_National
+Z.506	Spain	Z506_National
+Ro.37	Spain	Ro37_National
+Do J Wal	Spain	DoWalSpanish
+Do J Wal	*	DoWal
+Potez 25, Breguet 19, LeO 20	*	Potez25 Potez25 LeO20
+Breguet 19	*	Breguet19
+NiD 52	*	NiD52
+# Italy's aircraft (tools/assets/guns/planes7.py, planes8.py, planes11.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
+CR.32, G.50	Italy	CR32Italian CR32Italian G50		1940-06-11
+CR.32, G.50	Italy	CR32Italian_1940 CR32Italian_1940 G50_1940	1940-06-11	
+CR.32	Italy	CR32Italian		1940-06-11
+CR.32	Italy	CR32Italian_1940	1940-06-11	
 CR.32	*	CR32
+SM.79	*	SM79		1940-06-11
+SM.79	*	SM79_1940	1940-06-11	
+CR.42	*	CR42		1940-06-11
+CR.42	*	CR42_1940	1940-06-11	
+G.50	*	G50		1940-06-11
+G.50	*	G50_1940	1940-06-11	
+BR.20	*	BR20		1940-06-11
+BR.20	*	BR20_1940	1940-06-11	
+SM.81	*	SM81		1940-06-11
+SM.81	*	SM81_1940	1940-06-11	
+Ro.37	*	Ro37		1940-06-11
+Ro.37	*	Ro37_1940	1940-06-11	
+Z.501	*	Z501		1940-06-11
+Z.501	*	Z501_1940	1940-06-11	
+Ba.65	*	Ba65		1940-06-11
+Ba.65	*	Ba65_1940	1940-06-11	
+Z.506	*	Z506		1940-06-11
+Z.506	*	Z506_1940	1940-06-11	
+Ca.133	*	Ca133		1940-06-11
+Ca.133	*	Ca133_1940	1940-06-11	
+Z.1007	*	Z1007		1940-06-11
+Z.1007	*	Z1007_1940	1940-06-11	
+CR.30	*	CR30
+Ca.111	*	Ca111
+MC.200	*	MC200		1940-06-11
+MC.200	*	MC200_1940	1940-06-11	
 Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
 Ar 68	*	Ar68		1939-12-01
 Ar 68	*	Ar68Wide	1939-12-01	
+I-5, I-15, I-16	*	I5 I15 I16
+I-5, I-15	*	I5 I5 I15
+I-5, I-16	*	I5 I5 I16
+R-5, I-5	*	R5 R5 I5
+R-5Sh, I-5	*	R5 R5 I5
+TB-3, TB-1	*	TB3 TB3 TB1
 I-15bis and	*	I15bis R5
 SB and I-15	*	SB SB I15bis
 SB and R-5	*	SB SB R5
@@ -540,9 +750,75 @@ I-15	*	I15
 DI-6	*	DI6
 DB-3	*	DB3
 TB-3	*	TB3
+TB-1, R-6, MBR-2	*	TB1 R6 MBR2
+TB-1, MBR-2	*	TB1 MBR2
+TB-1	*	TB1
+MBR-2	*	MBR2
 R-10	*	R5
 R-5	*	R5
 SB	*	SB
+# France of 1940 (tools/assets/allies/planes40.py). The Bréguet 691 is the 693 with other engines, the LeO H-258 the 257 with others, the Loire-Nieuports dived beside the Voughts
+Potez 633 (9), Bréguet 691	*	Potez63 Potez63 Breguet693
+Bréguet 691	*	Breguet693
+Potez 63.11 (6), Bréguet 27	*	Potez63 Breguet27
+Potez 63.11 (4), Bréguet 27	*	Potez63 Breguet27
+Potez 63.11 (12), Bréguet 27	*	Potez63 Breguet27
+Bréguet 27 (3), Potez 631	*	Breguet27 Potez63
+Bréguet 27	*	Breguet27
+Bréguet 693	*	Breguet693
+Amiot 143 (	*	Amiot143
+Mureaux 113/11	*	Potez63 Mureaux115
+Mureaux 115 (	*	Potez63 Mureaux115
+Mureaux 117 (	*	Potez63 Mureaux115
+Potez 27 (5), Potez 39	*	Potez25 Potez39
+Potez 27 (	*	Potez63 Potez25
+Potez 25 (	*	Potez63 Potez25
+Potez 63.11 (7), Potez 39	*	Potez63 Potez39
+Potez 63.11 (4), Potez 39	*	Potez63 Potez39
+LeO 451 (	*	Bloch210 Bloch210 LeO451
+Farman F 222	*	Farman222
+Bréguet 521	*	Breguet521
+Martin 167	*	Martin167
+Vought 156	*	Vought156
+Loire-Nieuport 4	*	Vought156
+Latécoère 298	*	Late298
+LeO H.25	*	LeO257
+LeO 257	*	LeO257
+# France and Britain of 1936 (tools/assets/allies/planes36.py). The Sidestrand looks as its younger sister, the Wapiti as the Wallace that came of it (ours).
+MB.200, Farman	*	Bloch200 Bloch200 Farman222
+MB.200	*	Bloch200
+Bloch 200	*	Bloch200
+Farman F.22	*	Farman222
+MS.225, NiD	*	MS225 NiD62
+MS.225, Dewoitine	*	MS225 D510
+MS.225	*	MS225
+NiD 622, Dewoitine	*	NiD62 D510
+Dewoitine D.500, NiD	*	D510 NiD62
+Dewoitine D.50	*	D510
+NiD	*	NiD62
+Breguet 27, Potez 25	*	Breguet27 Potez25
+Potez 25 & 39	*	Potez25 Potez39 Potez39
+Potez 25	*	Potez25
+LeO 206, Amiot	*	LeO206 Amiot143
+LeO 206	*	LeO206
+LeO 20	*	LeO20
+Hart, Demon	*	Hart Demon
+Hart, Bristol Bulldog	*	Hart Bulldog
+Hart	*	Hart
+Audax	*	Audax
+Demon	*	Demon
+Fury	*	Fury
+Virginia	*	Virginia
+Sidestrand	*	Overstrand
+Blackburn Perth	*	London
+Short Rangoon	*	London
+Supermarine Scapa	*	London
+Supermarine Southampton	*	London
+Battle I and Gaunt	*	Battle Gauntlet
+Gauntlet	*	Gauntlet
+Bulldog	*	Bulldog
+Wallace	*	Wallace
+Wapiti	*	Wallace
 Morane	*	MS406
 Curtiss	*	H75
 Bloch 15	*	Bloch152
@@ -551,26 +827,24 @@ Nieuport 62	*	NiD62
 Potez 63	*	Potez63
 Mureaux	*	Mureaux115
 Breguet 27	*	Breguet27
-Potez 25 & 39	*	Potez39
-Potez 25	*	R5
 Potez 39	*	Potez39
 Potez 540	*	Potez540
 Amiot 143	*	Amiot143
 Bloch 131	*	Bloch131
 Bloch 210	*	Bloch210
-Bloch 2	*	LeO451
 Farman 22	*	Farman222
 LeO 45	*	LeO451
-LeO 25	*	LeO451
 Anson I and Battle	*	Battle Battle Anson
 Anson I and Hampden	*	Hampden Hampden Anson
 Anson I and Wellington	*	Wellington Wellington Anson
 Anson I and Whitley	*	Whitley Whitley Anson
-Heyford	*	Whitley
-Harrow	*	Wellington
+Heyford III and Whitley	*	Heyford Whitley
+Heyford	*	Heyford
+Harrow I and Wellington	*	HarrowBomber Wellington
+Harrow II and Wellington	*	HarrowBomber Wellington
+Harrow	*	HarrowBomber
 Hind and Spitfire	*	Spitfire
 Gladiator II and	*	Gladiator Hurricane
-Battle I and Gaunt	*	Battle Gladiator
 Hurricane	*	Hurricane
 Spitfire	*	Spitfire
 Blenheim IV	*	Blenheim
@@ -596,4 +870,4 @@ London	*	London
 Stranraer	*	London
 Hector	*	Hind
 Hind	*	Hind
-Vildebeest	*	Gladiator
+Vildebeest	*	Vildebeest

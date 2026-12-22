@@ -27,7 +27,7 @@ import gear as g
 import arms
 
 tone = lambda h: srgb(h) / 0.80                 # the picture's cloth is 0.8 light on average
-SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c')]
+SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c'), tone('#a87c5e'), tone('#63483a')]          # the last two: men of North and of West and East Africa
 
 
 def settle(m):
@@ -62,14 +62,25 @@ def soldier(q, d, weapon=None, hat=None, gear=(), skin=0, build=0):
     else:
         b.boots(m, q, leather, shaft=0.17)
     b.pelvis(m, q, d['legs'], full=d['skirt'] is None)
+    if d.get('stripe') is not None:
+        g.stripes(m, q, d['stripe'], d.get('flare', 0.0), 1 + stout * 7)
+    since = len(m.kinds)
     b.jacket(m, q, d['coat'], d['upper'], d['skirt'], **dict(d.get('cut', {}), thick=b.THICK))
     b.sleeves(m, q, d['coat'], grow=d.get('sleeve', 1.0) + stout * 7)
     b.collar(m, q, d['collar'][0], d['collar'][1])
+    if d.get('lapels') is not None:             # the collar of an open tunic, lying round the neck
+        g.lying_collar(m, q, d['lapels'])
+    if d.get('stuff'):                          # a coat of leather
+        m.kinds[since:] = [d['stuff']] * (len(m.kinds) - since)
     if d.get('straps') is not None:
         b.shoulder_straps(m, q, d['straps'][0], d['straps'][1])
     put(m, q, *tints)
     if name in g.HELMETS:
         g.chin_strap(m, q, tone('#8a8262') if name in ('mk1', 'ssh36') else d['leather'])
+    if d.get('sash') is not None:               # a broad woollen sash under the belt
+        at = len(m.kinds)
+        b.belt(m, q, d['sash'], z=1.060, high=0.115, buckle=None)
+        m.kinds[at:] = ['cloth'] * (len(m.kinds) - at)
     if d.get('belt') is not None:
         b.belt(m, q, d['belt'][0], buckle=d['belt'][1])
     for f in gear:
@@ -217,8 +228,20 @@ SLOVAK = dict(POLISH, hat=('vz32', tone('#545a41')), coat=tone('#6f6e50'), legs=
 # all the rest from general knowledge, not checked against a source
 ROMANIAN = dict(POLISH, hat=('m27', tone('#5a5c42')), coat=tone('#75694a'), legs=tone('#6f6446'), collar=(tone('#75694a'), 'patches'), straps=(tone('#75694a'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6b6045')), roll=tone('#6e6349'))
 HUNGARIAN = dict(POLISH, hat=('stahlhelm', tone('#625a43')), coat=tone('#7a6b4b'), legs=tone('#75674a'), collar=(tone('#7a6b4b'), 'patches'), straps=(tone('#7a6b4b'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6e6247')), roll=tone('#6e6249'))
-ITALIAN = dict(POLISH, hat=('m33', tone('#5b6054')), coat=tone('#6b7062'), legs=tone('#696e61'), flare=0.025, collar=(tone('#6b7062'), 'patches'), straps=(tone('#6b7062'), 'cloth'), belt=(tone('#6f7460'), '#85806a'), leather=tone('#6f7460'),
-               boots=('wrapped', P_BOOT, tone('#666b5e')), canvas=tone('#7c7d68'), roll=tone('#6a6f62'))
+# Italy, by the US Army's handbook TM-E 30-420 of 1943, paragraphs 181 to 193: gray-green; until June 1940 (and until the stocks were worn out) a black collar on the open coat; gray-green shirt and tie,
+# wrapped leggings, black shoes; officers a cap with a black leather peak, a lighter and greyer cloth, broad black stripes on the breeches, black boots; since then the same coat for all. The gas mask T.35 in
+# its round canvas bag at the hip, the haversack on a strap (found by search: the masks' wiki, a museum of Lombardy). Leather painted gray-green, the pouches' strap round the neck: general knowledge.
+# Badges of the arms, the stars on the collar and the emblems of the regime's own militia are left off.
+I_SHOE, BLACK_CLOTH = tone('#2f2b28'), tone('#2c2c2c')
+ITALIAN = dict(POLISH, hat=('m33', tone('#5b6054')), coat=tone('#6b7062'), upper='italian_upper', legs=tone('#696e61'), flare=0.025, collar=(tone('#747969'), 'cloth'), lapels=BLACK_CLOTH, straps=(tone('#6b7062'), 'cloth'), belt=(tone('#6f7460'), '#85806a'),
+               leather=tone('#6f7460'), boots=('wrapped', I_SHOE, tone('#666b5e')), canvas=tone('#7c7d68'), roll=tone('#6a6f62'), felt=tone('#6b6f5f'), tin=tone('#686c5c'))
+neck_strap = lambda m, q, d: g.neck_strap(m, q, d['leather'])
+i_mask = on(lambda q, d: g.gas_tin(q, d['canvas']), 104, 1.030, 0.045, lean=6, weight=hip(0))
+i_bottle = on(lambda q, d: g.canteen(q, d['felt']), -104, 1.030, 0.012)
+I_BELT = (twin, neck_strap, bread, i_mask)
+I_FIGHT = I_BELT + (i_bottle, rolled_coat)          # the pack left behind, the blanket and tent over the shoulder
+I_MARCH = I_BELT + (i_bottle, pack('#74775f', '#6a6f62', wide=0.31, high=0.32))
+I_GUNNER = (tools, pistol_l, neck_strap, bread, i_mask)
 
 
 def look(d, weapon=None, gear=(), hat=None, skin=0, build=None):
@@ -247,14 +270,14 @@ armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_CAPE, B_MARCH], B_KIT)
 armed('Slovak', SLOVAK, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Romanian', ROMANIAN, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Hungarian', HUNGARIAN, 'Mannlicher35', 'Solothurn31', [P_FIGHT, P_MARCH], P_GUNNER)
-armed('Italian', ITALIAN, 'Carcano91', 'Breda30', [P_FIGHT, P_MARCH], P_GUNNER)
+armed('Italian', ITALIAN, 'Carcano91', 'Breda30', [I_FIGHT, I_MARCH, I_BELT + (i_bottle,)], I_GUNNER, [(twin, neck_strap, bread), (twin, i_mask), (bread,)])
 
 def winter(d, colour, hem=0.36):
     """The same man in his greatcoat."""
-    return dict(d, coat=tone(colour), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=hem, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(colour), 'patches'))
+    return dict(d, coat=tone(colour), lapels=None, upper='coat_upper', skirt='coat_skirt', cut=dict(hem=hem, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(colour), 'patches'))
 
 
-for name, d, rifle, colour, kit in (('Slovak', SLOVAK, 'Vz24', '#6c6a4d', P_FIGHT), ('Romanian', ROMANIAN, 'Vz24', '#716548', P_FIGHT), ('Hungarian', HUNGARIAN, 'Mannlicher35', '#766748', P_FIGHT), ('Italian', ITALIAN, 'Carcano91', '#676c5f', P_FIGHT),
+for name, d, rifle, colour, kit in (('Slovak', SLOVAK, 'Vz24', '#6c6a4d', P_FIGHT), ('Romanian', ROMANIAN, 'Vz24', '#716548', P_FIGHT), ('Hungarian', HUNGARIAN, 'Mannlicher35', '#766748', P_FIGHT), ('Italian', ITALIAN, 'Carcano91', '#676c5f', I_BELT),
                                     ('British', BRITISH, 'LeeEnfield', '#6f6349', (three, b_mask, s_bottle)), ('French', dict(FRENCH, roll=tone('#6e6348')), 'Berthier07', '#6f6449', F_KIT[:-1] + (rolled_coat,))):
     LOOKS[name + 'Winter'] = [look(winter(d, colour), rifle, kit, None, i, i) for i in (0, 1)]
 LOOKS.update(
@@ -278,6 +301,7 @@ LOOKS.update(
     SovietRest=[look(SOVIET, None, (), S_CAP), look(SOVIET, None, (s_bottle,), S_CAP, 1), look(dict(SOVIET, belt=None), None, (), S_CAP, 2)],
     SovietWinter=[look(S_WINTER, 'Mosin', S_BELT), look(S_QUILT, 'Mosin', S_BELT, None, 1)])
 LOOKS.update({name: [lambda q, f=f: settle(f(q))] for name, f in g.PROPS.items()})
-import civil, services, early, corps            # noqa: E402  people without uniform; services; dress of 1936; special troops and all who are not riflemen
-LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS})
+import civil, services, early, corps, five, special      # noqa: E402  people without uniform; services; dress of 1936; special troops and all who are not riflemen; Italy, Spain and the crews of tanks
+LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS, **five.LOOKS, **special.LOOKS})
+LANDS5 = {**five.LOOKS, **special.LOOKS}           # a job of their own in men.py
 SIZE = {**civil.SIZE, **services.SIZE}                             # how large the game draws a model, where it is not 1

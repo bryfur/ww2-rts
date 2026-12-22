@@ -373,3 +373,18 @@ wreck.py FireEngine_1938
 wreck.py FireEnginePolish
 wreck.py Tractor
 wreck.py TractorPolish
+italy.py ItalianTruck
+italy.py ItalianTruck.1
+italy.py ItalianTruck.2
+italy.py ItalianTruck.3
+italy.py ItalianCar
+italy.py ItalianCar.1
+italy.py wreck ItalianTruck
+italy.py wreck ItalianTruck.2
+italy.py wreck ItalianCar
+italy2.py Pavesi
+italy2.py TL37
+italy2.py Guzzi
+italy2.py wreck Pavesi
+italy2.py wreck TL37
+italy2.py wreck Guzzi

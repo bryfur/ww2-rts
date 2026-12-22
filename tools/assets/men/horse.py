@@ -298,6 +298,7 @@ def harness(m, q, leather, heavy=1.0, long=False):
 # ---- Colours ----  body, legs below the knee, mane and tail
 COATS = {'bay': (srgb('#6a5039'), srgb('#2b231e'), srgb('#231c18')), 'brown': (srgb('#54402f'), srgb('#28211c'), srgb('#211b17')), 'dark': (srgb('#43352a'), srgb('#241e1a'), srgb('#1f1a17')), 'black': (srgb('#332c27'), srgb('#25201d'), srgb('#1e1a18')),
          'light bay': (srgb('#7a5b3e'), srgb('#2f2620'), srgb('#261e19')), 'chestnut': (srgb('#6f5138'), srgb('#54402f'), srgb('#5a432f')), 'dun': (srgb('#85704f'), srgb('#40342a'), srgb('#33291f')), 'grey': (srgb('#8d8980'), srgb('#5a5651'), srgb('#8b877e'))}
+WOOL_F = srgb('#5f656b')
 LEATHER, WOOL_G, WOOL_P, WOOL_S = srgb('#5d4331'), srgb('#6e6f69'), srgb('#7a7050'), srgb('#6b6a55')
 
 
@@ -341,7 +342,8 @@ HEAVY = ('brown', 'bay', 'black', 'chestnut', 'dark', 'light bay', 'bay', 'dun')
 # Of a team: HorseLead for the pairs in front, HorseDraught at the pole; ...Near are the left horses, on which the drivers sit.
 LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in HEAVY], 'HorseDraughtNear': [look(draught, c, ridden=True) for c in HEAVY[:6]],
          'HorseLead': [look(draught, c, long=True) for c in HEAVY[1:7]], 'HorseLeadNear': [look(draught, c, long=True, ridden=True) for c in HEAVY[:6]], 'HorseBare': [look(riding, c, tack=False) for c in ORDER[:6]],
-         'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER]}
+         'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER],
+         'HorseFrench': [look(riding, c, WOOL_F, srgb('#6e6348'), blade=True) for c in ORDER]}      # French saddles were not found described: the same with a blanket of blue gray and the rolled coat, sabre at the saddle: a guess
 
 
 # ---- Movements ----

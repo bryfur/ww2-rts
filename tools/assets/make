@@ -52,7 +52,6 @@ order = [l.strip() for l in open('tools/assets/order') if l.strip() and l[0] != 
 def rank(job):
     name = ' '.join([job[0][len('tools/assets/'):]] + job[1:])
     if 'wreck' in name: return len(order) + 1               # after everything living
-    if re.match('ships/(royal_navy|french_big|other_big)', name): return len(order) + 2     # still being corrected
     return next((i for i, p in enumerate(order) if re.search('^' + p, name)), len(order))
 jobs.sort(key=rank)                                             # keeps the order of the lists within a rank
 todo = [] if '--pack' in flags else [j for j in jobs if '--force' in flags or not fresh(j)]

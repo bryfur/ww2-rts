@@ -260,7 +260,7 @@ void Fights::enter(Campaign& c, Fight& f, const std::vector<int>& units) {
     const Sector s = c.open(units);
     for (auto& q : s.forces) {
         Unit& u = c.units[size_t(q.unit)];
-        u.sector = int16_t(f.id);
+        u.sector = f.id;
         // The foe: whom it attacks, or who comes at it, or the nearest.
         int foe = q.assault;
         double far = 1e18;
@@ -350,7 +350,7 @@ void Fights::meet(Campaign& c) {
                 const int nc = int(f->battle->companies.size()), nh = int(f->battle->headquarters.size());
                 f->battle->absorb(std::move(*o.battle));
                 for (auto s : o.tie.shares) { for (int& i : s.companies) i += nc; if (s.hq >= 0) s.hq += nh; f->tie.shares.push_back(std::move(s)); }
-                for (auto& m : o.members) { if (m.here) c.units[size_t(m.unit)].sector = int16_t(f->id); f->members.push_back(m); }
+                for (auto& m : o.members) { if (m.here) c.units[size_t(m.unit)].sector = f->id; f->members.push_back(m); }
                 f->shot = std::max(f->shot, o.shot);
                 o.members.clear(), ++tally.merged;
             }

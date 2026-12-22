@@ -134,7 +134,7 @@ struct Unit {                                                   // a division, o
     int16_t nextIn = 0;                                         // hours until it does
     Reason reason = Reason::None;
     State was = State::Ready;                                   // before its sector was opened
-    int16_t sector = 0;                                         // Sector::id it is fighting in
+    int32_t sector = 0;                                         // Sector::id it is fighting in
     int8_t facing = 0;                                          // towards the enemy
     int8_t front = 0;                                           // squares of front it holds
     int16_t cut = 0;                                            // hours without a way home
@@ -338,7 +338,7 @@ public:
     std::vector<Turn> timeline;
     std::vector<Answers> answers;                               // never changes: who comes to whose help
     int32_t pactHour = -1;                                      // when the Soviet Union marched up to the agreed line
-    int16_t sectors = 0;                                        // opened so far
+    int32_t sectors = 0;                                        // opened so far
     std::vector<Event> events;
     std::vector<Toll> tolls;                                    // by day and nation at war, in order
     std::vector<uint8_t> owner;                                 // country that holds each square

@@ -14,7 +14,7 @@ Sector Campaign::open(const std::vector<int>& who) {
         if (!u.inField() || u.state == State::Away) continue;
         if (s.forces.empty()) s.cell = u.cell;
         s.forces.push_back({i, u.men, u.tanks, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.facing, u.mission, u.cell, u.assault, u.target, u.ammo, u.fuel});
-        u.was = u.state, u.sector = int16_t(s.id), u.state = State::Away, u.next = -1, u.gone = 0;
+        u.was = u.state, u.sector = s.id, u.state = State::Away, u.next = -1, u.gone = 0;
     }
     rebuild();
     return s;

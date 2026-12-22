@@ -192,7 +192,8 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
             const float mid = a.angle + angle / 2, oa = a.half + 3, ob = b.half + 3, u = meet(oa, ob, angle);
             const float x = n.x + std::cos(a.angle) * u - std::sin(a.angle) * oa + std::cos(mid) * kHouse * 0.7071f, y = n.y + std::sin(a.angle) * u + std::cos(a.angle) * oa + std::sin(mid) * kHouse * 0.7071f;
             const Core* c = kindAt(x, y);
-            if (!c || c->kind != Core::Inner) continue;
+            if (!c || c->kind > Core::Inner) continue;
+            if (c->kind == Core::Old) { house[i][k] = 2; continue; }       // no corner house: one of the two rows goes on to the corner
             house[i][k] = 1;
             if (x > -40 && y > -40 && x < size + 40 && y < size + 40) out.push_back({x, y, mid - kPi / 4, kHouse, 100, c->kind, true, mix32(int32_t(X + x), int32_t(Y + y), 83)});
         }
@@ -243,8 +244,8 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         for (size_t s = 1; s < line.size(); ++s) run.push_back(run.back() + std::hypot(line[s].x - line[s - 1].x, line[s].y - line[s - 1].y));
         auto& other = nodes[size_t(way.back())].arms;
         float from = first > 2.5f ? 0 : meet(half[0] + set, mine[(k + 1) % mine.size()].half + set, first), to = run.back() - (last > 2.5f ? 0 : meet(half.back() + set, other[next].half + set, last));
-        if (house[size_t(i)][k]) from += kHouse + 0.8f;
-        if (last < 2.5f && house[size_t(way.back())][next]) to -= kHouse + 0.8f;
+        if (house[size_t(i)][k] == 1) from += kHouse + 0.8f;
+        if (last < 2.5f && house[size_t(way.back())][next]) to -= house[size_t(way.back())][next] == 1 ? kHouse + 0.8f : 13.6f;
         const float unit = c->kind <= Core::Inner ? kHouse : c->kind == Core::Rows ? 12.3f : c->kind == Core::Villas ? 25.0f : 56.0f;
         const int n = int((to - from) / unit + 0.42f);
         if (n < 1) continue;

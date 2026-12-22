@@ -69,7 +69,7 @@ def join(files, cols, out):
     o.pixels.foreach_set(s.ravel()); o.filepath_raw = out; o.file_format = 'PNG'; o.save()
     for f in files: os.remove(f)
 
-def sheet(M, elev=25, size=None, out=None, man=(-1.3, 1.7), views=None):
+def sheet(M, elev=20, size=None, out=None, man=(-1.3, 1.7), views=None):
     """Six pictures: left side, front, above; three quarters from the front, from behind, and on the road."""
     out = out or os.path.join(os.getcwd(), 'shots', M.name + '.png'); os.makedirs(os.path.dirname(out), exist_ok=True)
     cam = studio(1000, 720)

@@ -127,6 +127,9 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         if (role == "regiments" || role == "brigade" || role == "division") { for (auto* r : rows) loose.push_back({r->company, r->count}); continue; }
         const bool guns = has(role, "artillery"), many = has(role, "battalions") || has(role, "regiment") || has(role, "brigade");
         int n = guns ? (total + 2) / 3 : many ? least >= 2 ? least : std::max(1, total / 4) : 1;
+        // As many battalions as the rarest company says, when every battalion has one; not where a row only counts companies
+        // of one kind, like the eighteen squadrons of a British armoured division: those go by three.
+        if (many && total < n * 2) n = std::max(1, (total + 1) / 3);
         const size_t first = out.size();
         for (int i = 0; i < n; ++i) {
             Set s;

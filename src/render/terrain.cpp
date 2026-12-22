@@ -1,4 +1,5 @@
 #include "terrain.hpp"
+#include "shapes.hpp"
 #include <algorithm>
 #include <cstring>
 #include "terrain_vert.h"
@@ -7,98 +8,33 @@
 #include "things_frag.h"
 #include "full_vert.h"
 #include "sky_frag.h"
+#include "rain_frag.h"
 #include "terrain_shadow.h"
 #include "things_shadow.h"
 using namespace map;
 
 namespace {
 constexpr int kGrid = 64;
-struct Vertex { Vec3 p, n, c; float sway; };
-
-// Low-poly shapes, built here so there are no model files yet. z is up, metres.
-struct Builder {
-    std::vector<Vertex> v;
-    void tri(Vec3 a, Vec3 b, Vec3 c, Vec3 col, Vec3 centre, float round, float swayFrom, float height) {
-        Vec3 u{b.x - a.x, b.y - a.y, b.z - a.z}, w{c.x - a.x, c.y - a.y, c.z - a.z};
-        Vec3 n{u.y * w.z - u.z * w.y, u.z * w.x - u.x * w.z, u.x * w.y - u.y * w.x};
-        float l = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z) + 1e-9f;
-        Vec3 mid{(a.x + b.x + c.x) / 3 - centre.x, (a.y + b.y + c.y) / 3 - centre.y, (a.z + b.z + c.z) / 3 - centre.z};
-        float s = (n.x * mid.x + n.y * mid.y + n.z * mid.z) < 0 ? -1.0f : 1.0f;
-        for (Vec3 p : {a, b, c}) {
-            Vec3 o{p.x - centre.x, p.y - centre.y, p.z - centre.z};
-            float m = std::sqrt(o.x * o.x + o.y * o.y + o.z * o.z) + 1e-9f;
-            Vec3 q{s * n.x / l * (1 - round) + o.x / m * round, s * n.y / l * (1 - round) + o.y / m * round, s * n.z / l * (1 - round) + o.z / m * round};
-            float shade = 0.62f + 0.38f * std::clamp(p.z / height, 0.0f, 1.0f);       // darker towards the ground
-            v.push_back({p, q, {col.x * shade, col.y * shade, col.z * shade}, std::max(0.0f, p.z - swayFrom)});
-        }
-    }
-    void cone(float r, float z0, float z1, int n, Vec3 c, float height) {
-        for (int i = 0; i < n; ++i) {
-            float a = 6.28318f * float(i) / float(n), b = 6.28318f * float(i + 1) / float(n);
-            tri({r * std::cos(a), r * std::sin(a), z0}, {r * std::cos(b), r * std::sin(b), z0}, {0, 0, z1}, c, {0, 0, z0 + (z1 - z0) * 0.2f}, 0.35f, 3, height);
-        }
-    }
-    void post(float r, float z1, int n, Vec3 c) {
-        for (int i = 0; i < n; ++i) {
-            float a = 6.28318f * float(i) / float(n), b = 6.28318f * float(i + 1) / float(n);
-            Vec3 p{r * std::cos(a), r * std::sin(a), -0.6f}, q{r * std::cos(b), r * std::sin(b), -0.6f}, s{p.x, p.y, z1}, t{q.x, q.y, z1};
-            tri(p, q, s, c, {0, 0, z1 / 2}, 0, 99, 1), tri(q, t, s, c, {0, 0, z1 / 2}, 0, 99, 1);
-        }
-    }
-    void crown(Vec3 at, float rx, float rz, int n, Vec3 c, float height) {        // two rings and two tips
-        auto ring = [&](float k, float z, int i, float o) {
-            float a = 6.28318f * (float(i) + o) / float(n);
-            return Vec3{at.x + rx * k * std::cos(a), at.y + rx * k * std::sin(a), at.z + rz * z};
-        };
-        for (int i = 0; i < n; ++i) {
-            Vec3 a = ring(0.95f, -0.35f, i, 0), b = ring(0.95f, -0.35f, i + 1, 0), d = ring(0.72f, 0.5f, i, 0.5f), e = ring(0.72f, 0.5f, i + 1, 0.5f);
-            Vec3 top{at.x, at.y, at.z + rz}, low{at.x, at.y, at.z - rz * 0.8f};
-            tri(a, b, d, c, at, 0.6f, 3, height), tri(b, e, d, c, at, 0.6f, 3, height);
-            tri(d, e, top, c, at, 0.6f, 3, height);
-            if (n > 4) tri(a, b, low, c, at, 0.6f, 3, height);
-        }
-    }
-    void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 col, Vec3 centre) { tri(a, b, c, col, centre, 0, 99, 0.01f), tri(a, c, d, col, centre, 0, 99, 0.01f); }
-    void house() {
-        const float w = 3.9f, l = 6.2f, h = 3.1f, r = 6.6f, o = 0.45f;
-        Vec3 wall{0.78f, 0.73f, 0.64f}, roof{0.50f, 0.27f, 0.20f}, mid{0, 0, 2};
-        for (float s : {-1.0f, 1.0f}) {
-            quad({-l, s * w, -1}, {l, s * w, -1}, {l, s * w, h}, {-l, s * w, h}, wall, mid);
-            quad({s * l, -w, -1}, {s * l, w, -1}, {s * l, w, h}, {s * l, -w, h}, wall, mid);
-            tri({s * l, -w, h}, {s * l, w, h}, {s * l, 0, r - 0.1f}, wall, mid, 0, 99, 0.01f);
-            quad({-l - o, s * (w + o), h - 0.35f}, {l + o, s * (w + o), h - 0.35f}, {l + o, 0, r}, {-l - o, 0, r}, roof, mid);
-        }
-        quad({1.6f, -0.45f, 5}, {2.4f, -0.45f, 5}, {2.4f, -0.45f, 7.6f}, {1.6f, -0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-        quad({1.6f, 0.45f, 5}, {2.4f, 0.45f, 5}, {2.4f, 0.45f, 7.6f}, {1.6f, 0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-        quad({1.6f, -0.45f, 5}, {1.6f, 0.45f, 5}, {1.6f, 0.45f, 7.6f}, {1.6f, -0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-        quad({2.4f, -0.45f, 5}, {2.4f, 0.45f, 5}, {2.4f, 0.45f, 7.6f}, {2.4f, -0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-    }
-};
 }  // namespace
 
 void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples) {
     gpu_ = &gpu, world_ = &world;
+    bridges_.init(gpu, world);
     constexpr auto usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     heights_ = gpu.image(kHeightN, kHeightN, kSlots, VK_FORMAT_R16_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
     covers_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
     lines_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8B8A8_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
+    marks_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
     owners_ = gpu.image(world.ownerSide, world.ownerSide, 1, VK_FORMAT_R8_UINT, usage);
+    const uint32_t landSide = std::max(1u, world.landSide);
+    skies_ = gpu.image(Weather::kSide, Weather::kSide, 1, VK_FORMAT_R8G8B8A8_UNORM, usage);
+    lands_ = gpu.image(landSide, landSide, 1, VK_FORMAT_R8G8_UINT, usage);
+    std::vector<uint8_t> land(size_t(landSide) * landSide * 2, 0);
+    for (size_t i = 0, n = world.land.size() / 2; i < n; ++i) land[2 * i] = world.land[i], land[2 * i + 1] = world.land[i + n];
     things_ = gpu.buffer(VkDeviceSize(kThingSlots) * kThingMax * sizeof(Thing), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
 
-    // Shapes: each kind near, then a simpler one for further away.
-    Builder b;
-    const Vec3 pine{0.22f, 0.32f, 0.17f}, leaf{0.31f, 0.40f, 0.17f}, bark{0.36f, 0.28f, 0.21f};
-    auto shape = [&](ThingKind k, int lod, auto&& make) {
-        auto first = uint32_t(b.v.size());
-        make();
-        mesh_[k][lod] = {first, uint32_t(b.v.size()) - first};
-    };
-    shape(Conifer, 0, [&] { b.post(0.22f, 5, 3, bark), b.cone(2.7f, 3.2f, 9.5f, 7, pine, 15), b.cone(2.0f, 6.8f, 12.6f, 7, pine, 15), b.cone(1.25f, 10.2f, 15.5f, 6, pine, 15); });
-    shape(Conifer, 1, [&] { b.cone(2.7f, 2.6f, 15, 4, pine, 15); });
-    shape(Broadleaf, 0, [&] { b.post(0.32f, 5, 4, bark), b.crown({0, 0, 8}, 4.1f, 4.4f, 6, leaf, 13), b.crown({1.7f, 1.1f, 6.6f}, 2.7f, 2.7f, 5, leaf, 13); });
-    shape(Broadleaf, 1, [&] { b.crown({0, 0, 7.4f}, 4.3f, 4.8f, 4, leaf, 13); });
-    shape(House, 0, [&] { b.house(); });
-    mesh_[House][1] = mesh_[House][0];
+    std::vector<ShapeVertex> shapes;
+    makeShapes(shapes, mesh_);
 
     std::vector<uint32_t> idx;
     const int W = kGrid + 3;
@@ -138,20 +74,26 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     shadow_ = gpu.image(kShadow, kShadow, 1, VK_FORMAT_D32_SFLOAT, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
 
     // One staging buffer for everything that never changes.
-    size_t vb = b.v.size() * sizeof(Vertex), ib = idx.size() * 4, ob = world.owner.size();
+    size_t vb = shapes.size() * sizeof(ShapeVertex), ib = idx.size() * 4, ob = world.owner.size();
     meshes_ = gpu.buffer(vb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     index_ = gpu.buffer(ib, VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     countries_ = gpu.buffer(sizeof pal, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
-    Buffer s = gpu.buffer(vb + ib + sizeof pal + ob + noise.size() + 64, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-    size_t oi = vb, op = oi + ib, oo = (op + sizeof pal + 15) / 16 * 16, on = oo + ob;
-    std::memcpy(s.map, b.v.data(), vb), std::memcpy(s.map + oi, idx.data(), ib), std::memcpy(s.map + op, pal, sizeof pal), std::memcpy(s.map + oo, world.owner.data(), ob), std::memcpy(s.map + on, noise.data(), noise.size());
+    Buffer s = gpu.buffer(vb + ib + sizeof pal + ob + noise.size() + land.size() + 64 + 4 * Weather::kSide * Weather::kSide, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
+    size_t oi = vb, op = oi + ib, oo = (op + sizeof pal + 15) / 16 * 16, on = oo + ob, ol = (on + noise.size() + 15) / 16 * 16;
+    std::memcpy(s.map, shapes.data(), vb), std::memcpy(s.map + oi, idx.data(), ib), std::memcpy(s.map + op, pal, sizeof pal), std::memcpy(s.map + oo, world.owner.data(), ob), std::memcpy(s.map + on, noise.data(), noise.size()), std::memcpy(s.map + ol, land.data(), land.size());
+    const size_t os = (ol + land.size() + 15) / 16 * 16;
+    std::memset(s.map + os, 0, 4 * Weather::kSide * Weather::kSide);
     gpu.now([&](VkCommandBuffer c) {
-        for (auto* i : {&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_}) gpu.toGeneral(*i);
+        for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_}) gpu.toGeneral(*i);
         VkBufferCopy r1{0, 0, vb}, r2{oi, 0, ib}, r3{op, 0, sizeof pal};
         vkCmdCopyBuffer(c, s.handle, meshes_.handle, 1, &r1), vkCmdCopyBuffer(c, s.handle, index_.handle, 1, &r2), vkCmdCopyBuffer(c, s.handle, countries_.handle, 1, &r3);
         VkBufferImageCopy r{};
         r.bufferOffset = oo, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, r.imageExtent = {world.ownerSide, world.ownerSide, 1};
         vkCmdCopyBufferToImage(c, s.handle, owners_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+        r.bufferOffset = ol, r.imageExtent = {landSide, landSide, 1};
+        vkCmdCopyBufferToImage(c, s.handle, lands_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+        r.bufferOffset = os, r.imageExtent = {uint32_t(Weather::kSide), uint32_t(Weather::kSide), 1};
+        vkCmdCopyBufferToImage(c, s.handle, skies_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
         for (int m = 0; m < NM; ++m) {
             r.bufferOffset = on + mipAt[size_t(m)], r.imageSubresource.mipLevel = uint32_t(m), r.imageExtent = {uint32_t(NS >> m), uint32_t(NS >> m), 1};
             vkCmdCopyBufferToImage(c, s.handle, noise_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
@@ -159,10 +101,10 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     });
     gpu.destroy(s);
 
-    setLayout_ = gpu.setLayout(7);
+    setLayout_ = gpu.setLayout(10);
     set_ = gpu.set(setLayout_);
     gpu.write(set_, 0, heights_, Gpu::Nearest), gpu.write(set_, 1, heights_, Gpu::Linear), gpu.write(set_, 2, covers_, Gpu::Nearest);
-    gpu.write(set_, 3, lines_, Gpu::Linear), gpu.write(set_, 4, owners_, Gpu::Nearest), gpu.write(set_, 5, noise_, Gpu::Repeat), gpu.write(set_, 6, shadow_, Gpu::Compare);
+    gpu.write(set_, 3, lines_, Gpu::Linear), gpu.write(set_, 4, owners_, Gpu::Nearest), gpu.write(set_, 5, noise_, Gpu::Repeat), gpu.write(set_, 6, shadow_, Gpu::Compare), gpu.write(set_, 7, marks_, Gpu::Nearest), gpu.write(set_, 8, lands_, Gpu::Nearest), gpu.write(set_, 9, skies_, Gpu::Linear);
     groundLayout_ = gpu.layout(16, setLayout_);
     thingLayout_ = gpu.layout(40, setLayout_);
     PipelineInfo p{terrain_vert, terrain_frag, groundLayout_, colour, depth, samples};
@@ -171,6 +113,8 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     thing_ = gpu.pipeline(p);
     p.vert = full_vert, p.frag = sky_frag, p.write = false, p.compare = VK_COMPARE_OP_EQUAL;   // only where nothing was drawn
     sky_ = gpu.pipeline(p);
+    p.frag = rain_frag, p.blend = true, p.compare = VK_COMPARE_OP_ALWAYS;
+    rain_ = gpu.pipeline(p);
     PipelineInfo d{terrain_shadow, {}, groundLayout_, VK_FORMAT_UNDEFINED, VK_FORMAT_D32_SFLOAT};
     d.compare = VK_COMPARE_OP_LESS_OR_EQUAL, d.bias = 1.5f;
     groundShadow_ = gpu.pipeline(d);
@@ -202,9 +146,10 @@ void Terrain::shutdown() {
     for (auto& t : workers_) t.join();
     workers_.clear();
     gpu_->waitIdle();
-    for (auto* i : {&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
+    bridges_.shutdown();
+    for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_}) gpu_->destroy(*b);
-    for (auto p : {ground_, thing_, sky_, groundShadow_, thingShadow_}) vkDestroyPipeline(gpu_->device, p, nullptr);
+    for (auto p : {ground_, thing_, sky_, rain_, groundShadow_, thingShadow_}) vkDestroyPipeline(gpu_->device, p, nullptr);
     for (auto l : {groundLayout_, thingLayout_}) vkDestroyPipelineLayout(gpu_->device, l, nullptr);
     vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
     gpu_ = nullptr;
@@ -318,6 +263,7 @@ void Terrain::upload(double time) {
         copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
         copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
         copy(lines_, g.tile->lines, sizeof g.tile->lines, kCoverN);
+        copy(marks_, g.tile->marks, sizeof g.tile->marks, kCoverN);
         if (!g.tile->things.empty()) {
             int f = -1;
             for (int i = 0; i < kThingSlots; ++i) {
@@ -358,8 +304,59 @@ float Terrain::groundAt(double x, double y) const {
     return 0;
 }
 
+// The light of the hour. Close up, night is night, if a bright one: it has to be played in. From high up it is always day.
+void Terrain::light(const Camera& cam, double dt) {
+    auto mix = [](Vec3 a, Vec3 b, float k) { return Vec3{a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k}; };
+    auto step = [](float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return x * x * (3 - 2 * x); };
+    auto times = [](Vec3 a, float k) { return Vec3{a.x * k, a.y * k, a.z * k}; };
+    const float s = 1 / std::sqrt(0.62f * 0.62f + 0.42f * 0.42f + 0.62f * 0.62f);
+    frame.sun = {-0.62f * s, -0.42f * s, 0.62f * s};                                    // afternoon, from the south-west
+    frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
+    frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season;
+    frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
+    if (fair) return;
+    const float map_ = step(40000, 300000, float(cam.dist));                            // 1: a map, lit like one
+    const float up = sky.sun, day = step(-0.14f, 0.06f, up), low = 1 - step(0.02f, 0.45f, up), cloud = sky.cloud * (1 - map_);
+    // The sun from where it stands, but no lower than 7 degrees, or shadows would run off the map. At night the moon, in the south.
+    const float h = std::max(up, 0.12f), night = 1 - step(-0.16f, -0.08f, up);
+    Vec3 sun{std::cos(h) * std::sin(sky.sunTurn), std::cos(h) * std::cos(sky.sunTurn), std::sin(h)};
+    if (night > 0.5f) sun = {0.35f, -0.55f, 0.76f};
+    frame.sun = map_ > 0.5f ? frame.sun : sun;
+    const Vec3 warm = mix({1.35f, 1.22f, 1.0f}, {1.35f, 0.80f, 0.42f}, low), moon{0.075f, 0.095f, 0.14f};
+    Vec3 direct = mix(times(moon, 1 - 0.7f * cloud), times(warm, day * (1 - 0.88f * cloud * cloud)), day);
+    Vec3 ambient = mix({0.050f, 0.066f, 0.105f}, mix({0.32f, 0.38f, 0.46f}, {0.36f, 0.38f, 0.41f}, cloud), day);
+    ambient = times(ambient, 1 - 0.22f * cloud * day);
+    Vec3 over = mix({0.012f, 0.018f, 0.040f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
+    Vec3 far_ = mix({0.030f, 0.042f, 0.070f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.86f, 0.62f, 0.42f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
+    frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
+    frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
+    frame.rain = (sky.snowing() ? -1.0f : 1.0f) * sky.rain * (1 - map_);
+    frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
+    frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
+    // Clouds go with the wind, faster than on the ground, and faster still than real so that one sees it.
+    for (int i = 0; i < 2; ++i) drift_[i] = std::fmod(drift_[i] + (i ? sky.windY : sky.windX) * dt * 6 + 65536, 65536), frame.drift[i] = float(drift_[i]);
+}
+
+void Terrain::skies(const Weather& w, double hours) {
+    const auto hour = int64_t(std::floor(hours));
+    if (!w.ready() || hour == skyHour_) return;
+    skyHour_ = hour;
+    constexpr int N = Weather::kSide;
+    Slice m = gpu_->alloc(size_t(N) * N * 4);
+    auto byte = [](float v) { return uint8_t(std::clamp(v * 255, 0.0f, 255.0f)); };
+    for (int y = 0; y < N; ++y) for (int x = 0; x < N; ++x) {
+        const Sky s = w.at(double(hour), kX0 + (x + 0.5) * kRoot / N, kY0 + (y + 0.5) * kRoot / N);
+        uint8_t* o = m.map + (y * N + x) * 4;
+        o[0] = byte(s.snow / 60), o[1] = byte(s.mud), o[2] = byte(s.ice / 40), o[3] = byte(s.rain / 4);
+    }
+    VkBufferImageCopy r{};
+    r.bufferOffset = m.offset, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, r.imageExtent = {uint32_t(N), uint32_t(N), 1};
+    gpu_->barrier(VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_MEMORY_READ_BIT, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+    vkCmdCopyBufferToImage(gpu_->cmd, m.buffer, skies_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+    gpu_->barrier(VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_MEMORY_READ_BIT);
+}
+
 void Terrain::prepare(const Camera& cam, float aspect, float height, double time, double dt) {
-    (void)dt;
     ++tick_, now_ = time;
     cam.eye(camX_, camY_, camZ_);
     cam.matrices(aspect, frame.viewProj, frame.invViewProj);
@@ -367,17 +364,14 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
     frame.exag = float(ex), frame.camZ = float(camZ_), frame.time = float(std::fmod(time, 3600.0));
     frame.screen[0] = height * aspect, frame.screen[1] = height;
     frame.pixel = float(2 * std::tan(Camera::kFov / 2) / height), frame.dist = float(cam.dist);
-    frame.fog = float(32000 + cam.dist * 28);
-    frame.tint = tint;
-    const float s = 1 / std::sqrt(0.62f * 0.62f + 0.42f * 0.42f + 0.62f * 0.62f);
-    frame.sun = {-0.62f * s, -0.42f * s, 0.62f * s};                                    // afternoon, from the south-west
+    light(cam, dt);
     frame.countries = countries_.address;
     // A level is good until its cells grow past about 1.4 pixels.
     for (int l = 0; l <= kFinest + 1; ++l) reach_[l] = float(tileSize(l) / kCells / (1.4 * frame.pixel));
     frame.reach13 = reach_[kThings];
 
     // The shadow map: a square around what the camera looks at, in steps of whole texels so shadows don't crawl.
-    frame.shade = std::clamp(float((9000 - cam.dist) / 3000), 0.0f, 1.0f);
+    frame.shade = std::clamp(float((9000 - cam.dist) / 3000), 0.0f, 1.0f) * (1 - 0.9f * frame.cloud);
     {
         const Vec3 u = frame.sun;                                                       // towards the sun
         const float l = std::sqrt(u.x * u.x + u.y * u.y);
@@ -424,6 +418,7 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
     Slice f = gpu_->alloc(sizeof frame);
     std::memcpy(f.map, &frame, sizeof frame);
     frameAddress = f.address;
+    bridges_.prepare(cam.x, cam.y, cam.dist);
 }
 
 void Terrain::bind(VkPipeline p, VkPipelineLayout l) {
@@ -479,6 +474,7 @@ void Terrain::shadows(const std::function<void()>& more) {
     vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
     vkCmdBeginRendering(c, &ri);
     drawThings(thingShadow_, frame.shadeTexel * kShadow);
+    bind(thingShadow_, thingLayout_), bridges_.draw(thingLayout_, frameAddress, camX_, camY_, frame.shadeTexel * kShadow);
     drawGround(groundShadow_, 10);
     if (more) more();
     vkCmdEndRendering(c);
@@ -488,9 +484,20 @@ void Terrain::shadows(const std::function<void()>& more) {
 void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, frame.reach13);
+    bind(thing_, thingLayout_), bridges_.draw(thingLayout_, frameAddress, camX_, camY_, 16000);
     drawGround(ground_, -1);
     bind(sky_, thingLayout_);
     vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 8, &frameAddress);
     vkCmdDraw(gpu_->cmd, 3, 1, 0, 0);
     if (more) more();                                                   // after the sky, so that smoke can stand against it
+    const float heavy = std::min(1.0f, std::fabs(frame.rain) / 2.0f) * std::clamp(2 - frame.dist / 2500, 0.0f, 1.0f);
+    if (heavy > 0.02f) {
+        // How the wind leans it, seen from where the camera looks.
+        const float* m = frame.viewProj.m;
+        const float right = m[0] * sky.windX + m[4] * sky.windY, l = std::sqrt(m[0] * m[0] + m[4] * m[4]) + 1e-9f;
+        struct { VkDeviceAddress frame; float strength, lean; } push{frameAddress, heavy, std::clamp(right / l / (sky.snowing() ? 3.0f : 14.0f), -0.8f, 0.8f)};
+        bind(rain_, thingLayout_);
+        vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+        vkCmdDraw(gpu_->cmd, 3, 1, 0, 0);
+    }
 }

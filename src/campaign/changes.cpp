@@ -1,0 +1,127 @@
+// Formations come and go: new divisions, those that become others, troops sent home or across the sea. data/oob gives the
+// dates as history had them; here they happen when the war allows: a division in contact, on a train or in the player's
+// hand changes later, one that was lost does not change at all, and what it was to become lacks its men.
+#include "campaign.hpp"
+#include <algorithm>
+
+namespace campaign {
+
+void Campaign::enlist(Unit u) {
+    units.push_back(std::move(u));
+    for (auto& k : known) if (!k.empty()) k.resize(units.size());
+    rebuild();
+}
+
+namespace {
+// Its establishment, filled as far as it was.
+void refit(Unit& u, const Type& t, int type, float full, float machines) {
+    u.type = int16_t(type), u.start = t.men, u.men = int32_t(float(t.men) * full);
+    u.tanks = int16_t(float(t.tanks) * machines), u.broken = 0, u.guns = int16_t(float(t.guns) * full);
+    u.next = u.assault = -1, u.gone = 0, u.path.clear();
+}
+}  // namespace
+
+void Campaign::arrivals() {
+    if (hour % 24 != 6) return;
+    joined.resize(later.size()), changed.resize(changes.size());
+    auto find = [&](const std::string& id) { for (size_t i = 0; i < units.size(); ++i) if (units[i].id == id) return int(i); return -1; };
+    auto staff = [&](const std::string& id) { for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].id == id) return int(i); return -1; };
+    // A unit can be taken apart when nobody shoots at it.
+    // Where the front has slept for two weeks it can be relieved too.
+    auto calm = [&](const Unit& u, int late) { return u.inField() && u.state != State::Away && !u.held && u.train == Rail::None && u.assault < 0 && u.cut == 0 && (!war(u.nation) || !hostileNear(u.cell, u.nation) || (late > 14 * 24 && u.cohesion > 850)); };
+
+    for (size_t i = 0; i < changes.size(); ++i) {
+        const Change& c = changes[i];
+        if (changed[i] || hour < c.hour) continue;
+        if (int h = staff(c.id); h >= 0) {
+            Hq& q = hqs[size_t(h)];
+            if (c.what == Change::Rename) say(Event::Note, q.nation, q.cell, 0, q.name + " is now " + c.name, true).hq = h, q.name = c.name;
+            else if (c.what == Change::Into && !c.into.empty()) if (int n = staff(c.into[0]); n >= 0 && n != h) {
+                // The new staff takes over the old one's troops, place and orders.
+                Hq& to = hqs[size_t(n)];
+                if (to.parent < 0 && q.parent != n) to.parent = q.parent;
+                to.stance = q.stance, to.legs = q.legs, to.leg = q.leg, to.cell = q.cell, to.plan = q.plan, to.objective = q.objective;
+                to.held = q.held, to.asks = q.asks, to.order = q.order, to.orderIn = q.orderIn, to.ownStance = q.ownStance, to.ownLegs = q.ownLegs;
+                for (Unit& u : units) if (u.hq == h) u.hq = int16_t(n);
+                for (Hq& o : hqs) if (o.parent == h && &o != &to) o.parent = int16_t(n);
+                q.held = false;
+            }
+            changed[i] = 1;
+            continue;
+        }
+        const int n = find(c.id);
+        if (n < 0) {                                            // still to come itself, or never raised
+            bool coming = false;
+            for (size_t k = 0; k < later.size(); ++k) coming |= later[k].id == c.id && !joined[k];
+            if (!coming || hour > c.hour + 24 * 200) changed[i] = 2;
+            continue;
+        }
+        Unit& u = units[size_t(n)];
+        if (u.gone_()) { changed[i] = 2; continue; }
+        if (c.what == Change::Rename) { u.name = c.name, changed[i] = 1; continue; }
+        if (!calm(u, hour - c.hour) && u.state != State::Mobilising) continue;                          // tomorrow, then
+        if (c.what == Change::Convert) {
+            const float full = float(u.men) / float(std::max(1, u.start)), machines = types[size_t(u.type)].tanks ? std::min(1.0f, float(u.tanks + u.broken) / float(types[size_t(u.type)].tanks)) : full;
+            const int men = u.men, start = u.start;
+            if (c.type >= 0) refit(u, types[size_t(c.type)], c.type, full, machines);
+            nations[u.nation].start += u.start - start;
+            (void)men;
+            if (!c.name.empty()) u.name = c.name;
+            if (c.ready > hour) u.state = State::Mobilising, u.ready = c.ready;
+        } else if (c.what == Change::Furlough) {
+            u.men = u.start / 10, u.state = State::Mobilising, u.ready = c.ready > hour ? c.ready : hour + 24 * 365, u.home = true;       // a cadre stays with the weapons
+            u.next = u.assault = -1, u.path.clear(), u.nextTarget = -1;
+        } else {                                                // Into, Disband: it ends. What it becomes comes below
+            left[u.id] = u.men * 1000 / std::max(1, u.start);
+            nations[u.nation].start -= u.start;
+            u.endCell = u.cell, u.endHour = hour, put(n, -1), u.state = State::Disbanded, u.men = 0, u.tanks = u.broken = u.guns = 0, u.next = u.assault = -1, u.path.clear(), u.nextTarget = -1;
+        }
+        changed[i] = 1;
+    }
+    rebuild();
+
+    for (size_t k = 0; k < later.size(); ++k) {
+        if (joined[k] || raised(later[k])) continue;            // its country's economy forms it, when it can
+        Unit u = later[k];
+        // Raised from others: when the last of them has ended, though it may still be training. Otherwise on its day.
+        int from = 0, open = 0, have = 0;
+        for (size_t i = 0; i < changes.size(); ++i) if (changes[i].what == Change::Into && std::find(changes[i].into.begin(), changes[i].into.end(), u.id) != changes[i].into.end() && staff(changes[i].id) < 0) {
+            ++from, open += changed[i] == 0;
+            if (auto it = left.find(changes[i].id); it != left.end()) have += it->second;
+        }
+        if (from ? open > 0 || (hour < u.ready && have == 0) : hour < u.ready) continue;                 // with nothing left of them, on its day and at half strength
+        // An army in exile is raised on a friend's land, never at home.
+        if (nations[u.nation].fallen && (!owner[size_t(u.cell)] || owner[size_t(u.cell)] == u.nation || !friends(u.nation, owner[size_t(u.cell)]))) { joined[k] = 2; continue; }
+        // On land its side holds on that day. An occupied depot moves: to the nearest place with room, or to the capital.
+        int cell = room(u.cell, u.nation);
+        if (cell < 0 || !friends(u.nation, owner[size_t(cell)])) {
+            cell = -1;
+            for (auto& q : ground->cities) if (q.capital && q.country == u.nation && friends(u.nation, owner[size_t(q.cell)])) cell = room(q.cell, u.nation);
+        }
+        if (cell < 0 || !friends(u.nation, owner[size_t(cell)])) continue;
+        u.cell = u.target = cell;
+        if (from) { float f = 0.5f + 0.5f * float(have) / float(from) / 1000; u.men = int32_t(float(u.men) * f), u.tanks = int16_t(float(u.tanks) * f); }
+        u.state = hour < u.ready ? State::Mobilising : State::Ready;
+        joined[k] = 1, nations[u.nation].start += u.start;
+        const bool now = u.state == State::Ready;
+        enlist(u);
+        if (war(u.nation) && now) say(Event::Arrives, u.nation, u.cell, 1, u.name + " is ready for the field", true).unit = int(units.size()) - 1;
+    }
+
+    for (auto& p : passages) {
+        Unit& u = units[size_t(p.unit)];
+        const uint8_t there = owner[size_t(p.cell)];
+        const bool sea = u.nation != there;                     // at home it goes by rail, two days ahead
+        if (hour / 24 != p.hour / 24 - (sea ? 0 : 2)) continue;
+        if (!u.inField() || u.state == State::Away || u.held || !war(u.nation) || !friends(u.nation, there) || nations[there].fallen || (!sea && hostileNear(u.cell, u.nation))) continue;
+        if (!sea) {
+            if (u.state == State::Mobilising) { if (int c = room(p.cell, u.nation); c >= 0) put(p.unit, c), u.target = c; }         // it forms up where it is needed
+            else if (ground->apart(u.cell, p.cell) > 3 && !entrain(p.unit, p.cell)) send(u, Mission::Withdraw, p.cell, 0);
+            continue;
+        }
+        put(p.unit, p.cell);
+        u.target = p.cell, u.next = -1, u.path.clear(), u.mission = Mission::Hold, u.state = State::Ready, u.dug = 0;
+        say(Event::Arrives, u.nation, p.cell, 1, u.name + " has crossed to " + nations[there].name, true).unit = p.unit;
+    }
+}
+}  // namespace campaign

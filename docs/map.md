@@ -1,39 +1,138 @@
 # The map
 
-All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projection (Lambert, centred on 52°N 20°E).
+All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projection (Lambert, centred on 52°N 20°E), as it was on
+1 September 1939, as far as open data and a program can put it back. What is still wrong is listed at the end.
+
+Status, 22 December 2026: roads, rivers, crossings, railway beds, names, villages and towns along their streets are done for all of
+Europe. The land itself (reservoirs, mines, peat, town sizes, woods) is being rebuilt; until that `europe.map` is in place the
+terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail, and `europe.net` has to be made once more after it.
 
 ## Files the game reads
 
-| File | Holds | Made by |
-|---|---|---|
-| `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `tools/map/build.py` |
-| `europe.vec` | 1939 borders and ownership, railways, rivers, 65,801 places, country labels | `tools/map/vectors.py` |
-| `font.bin` | The letters those names need | `tools/map/font.py` |
+| File | Holds | Made by | Terms |
+|---|---|---|---|
+| `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
+| `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
+| `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
+| `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
+| `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
+| `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
+| `europe.sky` | The weather of every day from 1939 to 1945, by squares of 256 km | `weather.py` | Public domain |
+| `font.bin` | The letters the names need | `font.py` | |
 
-`europe8.map` is a draft at 128 m. The game uses it only when `europe.map` is missing.
+All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only when `europe.map` is missing. Without
+`europe.net`, `europe.land` or `forts.tsv` the game runs and simply lacks what is in them.
+
+`data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
+
+Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
+
+## Asking the map
+
+`src/map/world.hpp`. Everything is in map metres (`map::project` turns longitude and latitude into them), and safe from any thread.
+
+| Call | Gives |
+|---|---|
+| `roads(x0, y0, x1, y1, least)` | Pieces of road that touch the box: class, surface, width, bridge or tunnel, what kind of place they run through |
+| `crossings(box)` | Road and rail bridges over water, fords, level crossings, roads over and under railways |
+| `rivers(box, narrowest)` | Rivers, canals and brooks with their widths |
+| `railBeds(box)` | Railways with the height of their bed. Above `height()` the line is on a bank, below it in a cutting |
+| `rail(box)`, `rails()` | Railways as plain lines, by box or all of them whole |
+| `sites(box)` | Churches, mosques, synagogues, mills, castles; villages and towns with their people in 1939 |
+| `height(x, y)`, `cover(x, y)` | The stored ground at a point |
+| `look(x, y)` | Building style, field layout, hedges, conifers |
+| `forts` | The fortifications |
+| `bridges(box, shortest)`, `bridge(id, out)` | Bridges: type, spans, deck and clearance, the load they carry, their state |
+| `setBridge(id, state)`, `bridgeStates()`, `setBridgeStates(all)` | Blow one, lay charges, build a bridge of boats; save and restore |
+| `works`, `setWork(index, output, damage)` | Great works and coalfields, their smoke and their ruins |
+| `bases` | Airfields and ports of 1939; an airfield is a meadow with its sheds on the map too |
+
+A long line comes in pieces, cut at 8 km squares; pieces of one line share an `id`, and `start` says how far along it a piece begins.
+
+`src/map/weather.hpp`: `Weather::at(hours, x, y)` gives a `Sky`: rain, low cloud, wind, temperature, mud, frost, snow, ice, and where the sun
+stands; `forecast()` what the weather men say; `Weather::going(sky, surface, mover)` how fast lorries, horses, tracks and men get on. Hours count from
+midnight before 1 September 1939 by German time. `start(seed)`: two weeks as they were, then weeks of the same season drawn from 1939–45.
+
+**Bridges.** A bridge's `id` comes from its place, so the battle and the campaign can keep states by id without knowing the map; it holds
+as long as the same `europe.net` is used. `Prepared` has charges on it, `Damaged` lets men and carts over, `Blown` nobody, `Military` is a blown bridge with a
+bridge of boats beside it (16 t). `carries()` gives tonnes for the state. Type and load are rules by length, class and region, not records.
+Over the Vistula below Kraków and the Rhine below Basel only road bridges of 1939 stand (`data/map/bridges_1939.tsv`); elsewhere later ones may.
 
 ## How it works
 
 - The land is a tree of square tiles, 256 cells a side. Level 0 is 8,192 km across; level 10, the finest stored, is 8 km.
 - Levels 11 to 14 (down to 2 m cells) are made while the game runs: smooth interpolation, small relief, wandering edges
   between land types. They always come out the same for the same place.
-- Lines are stored as lines, and drawn into each tile as distances when it loads. So they follow the ground and stay
-  sharp at any height. Front lines can use the same method.
-- Trees and houses come with level 13 tiles. Fields are drawn by the shader. **Fields, single trees and house positions
-  are invented**; woods, towns, water and farmland are where the land cover says.
+- `World::shapeLand` then cuts in what the lines say: brooks and small rivers get a bed, railways their banks and cuttings
+  (sides of 1 in 1.5), and the traces of later motorways in the land cover are wiped away.
+- Lines are drawn into each tile as distances to their edge when it loads, so they follow the ground, have their real
+  width close up, and stay sharp at any height. A second small texture holds the class, surface and width of the nearest road.
+- `things.cpp` puts up trees, hedges, walls, buildings and bunkers with level 13 tiles (1 km). Woods, roads, rivers,
+  churches, mills and castles are where they are; houses stand along the streets where the land cover sees houses.
+  **Each single house, tree, field and hedge is invented**, by rules that depend on region and size of place.
+- Fields are drawn by the shader (`shaders/fields.glsl`), and hedges stand along the same edges (`src/map/land.hpp`): the
+  two must stay alike.
 - Heights in the source include treetops and roofs. `build.py` estimates how high those stand, locally, and removes them.
+
+## How today becomes 1939
+
+**Roads** (`net.cpp`; numbers for all of Europe). Out go: motorways and slip roads; main roads dated later than 1939;
+the second carriageway of dual roads; roundabouts, made plain junctions. Then by-passes: where a main road runs round a
+place and an older road runs through it at little extra length, the program counts signs of a modern road (it crosses other
+roads by bridge, ends in roundabouts, has no street name, is fast, is called a by-pass, and does not carry straight on at the
+fork), and with enough of them the main road goes back through the place. Streets outside the extent of the place in
+1939 go, except long ones, which are old village streets. Last, each town is joined to its neighbours along the shortest good
+road: those roads become main or secondary roads, and express roads no such route needs go. The 3,107 km of
+Autobahn and autostrade open on the day come from OpenHistoricalMap. Surfaces are a guess by country and class.
+
+**Reservoirs** (`reservoirs.py`): 3,004 of them, 50,000 km², drained. The dam database gives the year; natural lakes a dam
+only raised stay. The shape of each drowned valley is an estimate: a floor falling from the head of the lake to the river below
+the dam. 1,033 have no year in the database and are taken as later (of those with a year in this part of the world, 93 %
+are), except in Britain, Ireland and Germany, where they stay.
+
+**Open-cast mines** (`data/map/mines.tsv`): the great lignite pits and heaps are filled in or levelled.
+
+**Towns** (`towns.py`, `history` in `build.py`): cut back to a circle sized by their people in 1939, beyond which only
+ground already built up in 1975 stays, and less of it the further out. 9,650 towns have a figure of their own; the rest get
+the usual ratio for towns of their size in that country, or a guess.
+
+**Woods and fields** (`history`): the HILDA+ reconstruction says for each square kilometre what the land was used for in 1939 and
+2019. Where forest is new, it goes; loose trees and rough grass on what was ploughland go too, mostly in the east, where strip fields were
+given up after the war. Round Warsaw and Częstochowa this takes 15 % of the land out of the woods. HILDA+ rests on statistics from 1960
+on; earlier years are its own extrapolation, so shares by region are fair and single woods are not to be trusted. Where we
+know better, `keep_woods.tsv` holds the program off (now: Mokra).
+
+**Peat** drained since the war east of 21°E is marsh and wet meadow again: the Pripet marshes most of all.
+
+**Water**: the Dutch polders drained from 1942 are back under it.
 
 ## Build it
 
-On the build host, about 90 GB of downloads. Each step continues where it stopped.
+On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can go once `osm` has run. Each step continues where it stopped.
+`N` below is `~/ww2-data/network`, `S` is `~/ww2-data/src`, `O` is `~/ww2-data/out`; prefix each line but the first with `tools/dev/run`.
 
-    tools/map/fetch.py ~/ww2-data/src
-    tools/dev/run python3 tools/map/corrections.py ~/ww2-data/src
-    tools/dev/run python3 tools/map/build.py --src ~/ww2-data/src --work ~/ww2-data/work10 --out ~/ww2-data/out/europe.map
-    tools/dev/run python3 tools/map/vectors.py --src ~/ww2-data/src --out ~/ww2-data/out/europe.vec
-    tools/dev/run python3 tools/map/font.py ~/ww2-data/out/europe.vec ~/ww2-data/out/font.bin
+    tools/map/fetch.py S                                          # plain python, no container
+    tools/map/hilda.sh S/history
+    python3 tools/map/corrections.py S
+    python3 tools/map/towns.py --src S --out N
+    python3 tools/map/peat.py --src S --out N/peat.tif
+    python3 tools/map/reservoirs.py --src S --out N/res           # 25 minutes
+    python3 tools/map/build.py --src S --work WORK --hist N --out O/europe.map       # an hour on 12 threads
+    python3 tools/map/vectors.py --src S --towns N/towns39.tsv --out O/europe.vec
+    python3 tools/map/check_names.py --vec O/europe.vec --src S
+    python3 tools/map/font.py O/europe.vec O/font.bin
+    python3 tools/map/land.py --src S --vec O/europe.vec --out O/europe.land
+    tools/map/tools.sh N                                          # compiles osm, net and netview
+    python3 tools/map/motorways.py S N/motorways.txt
+    N/osm N/eu 5 S/osm-europe/*.osm.pbf                           # 5 minutes; then the .pbf files can go
+    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 5 N/towns39.tsv data/map/bridges_1939.tsv       # 15 minutes, 20 GB of memory
+    python3 tools/map/weather.py --src S --out O/europe.sky
+    cp data/map/forts.tsv O/
 
-`tools/map/preview.py` draws `europe.vec` as a picture for checking.
+`net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
+`netview` draws a piece of the network as a picture, `preview.py` the borders and names, and `check_data.py` checks `data/map/`.
+Check the result with `out/maptest O/europe.map O/europe.vec` and `out/test_weather`.
+Pictures of any hour: `out/ww2 --hour N --shot ...`; `--fair` gives a clear afternoon at the end of August.
 
 ## Sources
 
@@ -41,25 +140,33 @@ On the build host, about 90 GB of downloads. Each step continues where it stoppe
 |---|---|---|
 | Heights | Copernicus GLO-30, with GLO-90 where it has gaps (Armenia, Azerbaijan) | Free, with a set notice |
 | Land cover | ESA WorldCover 2021 | CC BY 4.0 |
-| 1939 borders | OpenHistoricalMap | CC0; 287 of 4,893 lines are CC BY 4.0 |
-| 1939 railways | OpenHistoricalMap | Mixed, see below |
-| Rivers, seas, cities | Natural Earth | Public domain |
-| Towns and their names in other languages | GeoNames | CC BY 4.0 |
+| Roads, rivers, bridges, churches, mills | OpenStreetMap, through Geofabrik, 20 December 2026 | ODbL |
+| 1939 borders, railways, motorways | OpenHistoricalMap | CC0; 287 of 4,893 border lines CC BY 4.0; railways mixed, see the files above |
+| Dams and reservoirs | Global Dam Watch 1.0 (Lehner et al. 2024) | CC BY 4.0 |
+| Land use 1939 and 2019, kinds of forest | HILDA+ 1.0 (Winkler et al. 2020) | CC BY 4.0 |
+| Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | CC BY 4.0 |
+| Weather 1939–1945 | Twentieth Century Reanalysis 3 (NOAA, CIRES, DOE) | Public domain; rain cut to 65 % by us, as the model rains too much |
+| Peat | PEATMAP (Xu et al. 2018, University of Leeds) | CC BY 4.0 |
+| People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |
+| Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
+| Places and their names in other languages | GeoNames | CC BY 4.0 |
+| Seas, coarse rivers, cities | Natural Earth | Public domain |
 
 The notices and credits must appear in the game before anyone else gets a copy. Not done yet.
 
-**Railway licences.** Of about 116,000 rail lines downloaded (all dates), some 80 % have no tag, which means CC0. Others:
-15,946 are ODbL, about 3,800 need only a credit, and about 320 are CC BY-SA. All of these allow a game that is sold, but ODbL and
-CC BY-SA have share-alike terms: we would have to offer the rail data itself under the same licence. That is easier if
-rail is a file of its own, so split it out of `europe.vec` before any release.
+**Sharing alike.** ODbL asks that a database made from OpenStreetMap be offered under the ODbL. So everything that comes from it is
+in `europe.net` alone, and nothing from it goes into the other files: the size of towns in `europe.map`, for one, comes from GeoNames, not
+from OpenStreetMap's places. Railways with share-alike terms have their own two files for the same reason.
 
-## Not 1939 yet
+## Still not 1939, or not sure
 
-- **Towns** are as big as in 2021.
-- **Reservoirs** built later are still water: the Volga chain, Kakhovka, Kremenchuk, Tsimlyansk and many smaller ones.
-  Only the Dutch polders drained from 1942 have been put back under water.
-- **Woods** are today's. Poland in particular had less forest in 1939.
-- **Roads** are missing.
-- **Names** follow the country that held the place, with a list of fixes in `tools/map/names_1939.json`. Small towns
-  have not been checked one by one.
-- **Populations**, used only to decide which names show first, are modern.
+- **Roads** that are later but show no sign of it stay; a few old ones go with their by-pass. Nobody has checked them against
+  period maps road by road. Bridges over other rivers than the Vistula and the Rhine are today's, less those of the roads that went.
+- **Surfaces, widths, avenues** are rules, not records.
+- **Woods** by region follow a reconstruction that is weakest before 1960. Clearings and single woods may be wrong anywhere.
+- **Towns** are circles filled with today's streets. Quarters destroyed in the war and rebuilt have their new streets.
+- **Fortifications** are drawn from general knowledge to the accuracy given in the file; the bunkers along them are placed by a rule.
+- **Airfields**: the hand-written ones are to about 1 km. Those from Wikidata may have been small in 1939, and carry today's names.
+- **Names** follow the country that held the place, unless `tools/map/names_1939.tsv` has the name of 1939 (4,759 places by GeoNames id,
+  each with its source and how sure it is) or `names_1939.json` does. `check_names.py` lists places that still show a modern name.
+- **Canals and canalised rivers** (the Rhine side canal, the Volga–Don canal) are today's.

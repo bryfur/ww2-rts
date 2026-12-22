@@ -54,7 +54,7 @@ int add(Campaign& c, int type, int x, int y, int dug, const char* name = "unit")
 int median(std::vector<int> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 }  // namespace
 
-int main() {
+int main(int, char** argv) {
     {   // One day of Mokra: 4th Panzer Division against the Volhynian Cavalry Brigade in the woods by the railway.
         std::vector<int> men, tanks, lost;
         int held = 0;
@@ -263,6 +263,38 @@ int main() {
         }
         check(!own && !exact, "sightings are of others, dated, and in round numbers", double(a.sightings(1).size()));
     }
+    {   // Formations change: one becomes another, one goes home, one is lost before its day.
+        Campaign a = war();
+        a.units[0].id = "light", a.units[1].id = "guards", a.units[2].id = "gone";
+        Unit u;
+        u.id = "panzer", u.name = "6th Panzer Division", u.nation = 1, u.men = u.start = 11800, u.tanks = 200, u.cell = 25 * 90 + 20, u.ready = 24 * 4;
+        a.later = {u};
+        u.id = "abroad", u.name = "raised in the east", u.cell = 25 * 90 + 85;            // an address the enemy holds
+        a.later.push_back(u);
+        Change c;
+        c.hour = 24 * 2, c.id = "light", c.what = Change::Into, c.into = {"panzer"}, a.changes.push_back(c);
+        c = {}, c.hour = 24 * 2, c.id = "guards", c.what = Change::Furlough, c.ready = 24 * 60, a.changes.push_back(c);
+        c = {}, c.hour = 24 * 2, c.id = "gone", c.what = Change::Rename, c.name = "Nobody", a.changes.push_back(c);
+        for (size_t i = 0; i < 3; ++i) a.units[i].cell = a.units[i].target = int(20 + i) * 90 + 5, a.units[i].hq = -1;                // in the rear
+        a.step();
+        a.units[2].state = State::Destroyed, a.units[2].men = 0;
+        bool both = false;
+        for (int i = 0; i < 24 * 8; ++i) {
+            a.step();
+            bool fresh = false;
+            for (auto& k : a.units) fresh |= k.id == "panzer" && !k.gone_();
+            both |= fresh && !a.units[0].gone_();
+        }
+        int found = 0;
+        for (auto& k : a.units) if (k.id == "panzer" || k.id == "abroad") found += a.friends(1, a.owner[size_t(k.cell)]);
+        check(!both && a.units[0].state == State::Disbanded, "a division that becomes another is never there twice", 1);
+        check(found == 2, "new divisions stand on their own side's land, wherever their depot was", found);
+        check(a.units[1].state == State::Mobilising && a.units[1].men * 5 < a.units[1].start, "one on furlough leaves a cadre: men", a.units[1].men);
+        check(a.units[2].name != "Nobody", "one that was lost does not change", 1);
+        Campaign b = war();
+        b.changes = a.changes, b.later = a.later;
+        check(b.load(a.save()) && b.hash() == a.hash(), "and all this survives saving", 1);
+    }
     {   // Leaving history: a war called off, a war declared, and who comes to help.
         Campaign a = war();
         a.player = 1;
@@ -296,6 +328,84 @@ int main() {
         check(a.units[size_t(s.forces[0].unit)].men == men - 400 && a.units[size_t(s.forces[0].unit)].cohesion == 500, "and come back as the battle left them", men - 400);
         for (int i = 0; i < 48; ++i) a.step();
         check(true, "the war goes on: hour", a.hour);
+    }
+    // ---- With a war economy behind the West: src/campaign/economy.cpp --------------------------------------------
+    nation::Files files;
+    std::string why;
+    if (!nation::load(nation::findData(argv[0]), files, why)) check(false, ("the war economy's files: " + why).c_str(), 0);
+    else {
+        auto backed = [&](std::shared_ptr<const nation::Files> f, bool strong = false) {
+            Campaign c = war();
+            for (int y = 14; strong && y < 38; y += 3) c.units[size_t(add(c, 2, 48, y, 350))].hq = 1;
+            c.types[0].trucks = 1400, c.types[1].trucks = 600;
+            c.home.files = std::move(f), c.home.nation = 1;
+            const auto& d = *c.home.files->data;
+            c.home.kinds = {{int16_t(d.type("panzer"))}, {int16_t(d.type("infantry"))}, {}, {}};
+            c.home.regions.resize(d.regions.size());
+            c.home.regions[size_t(d.region("kattowitz"))] = {25 * 90 + 52};              // Eastfield stands for the pits of Upper Silesia
+            c.home.regions[size_t(d.region("ruhr"))] = {25 * 90 + 10};
+            c.begin();
+            return c;
+        };
+        auto shared = std::make_shared<const nation::Files>(files);
+        auto run = [](Campaign& c, int days) { while (c.hour < days * 24) c.step(); };
+        Campaign a = backed(shared);
+        run(a, 35);
+        const auto& m = a.home.economy.months();
+        check(m.size() == 1 && m[0].dead + m[0].hurt > 2000, "what the front loses is in the economy's books: men", m.empty() ? 0 : double(m[0].dead + m[0].hurt));
+        check(m.size() == 1 && m[0].replaced > 1000, "and is made good from the depots: men", m.empty() ? 0 : double(m[0].replaced));
+        int64_t fired = 0;
+        for (int64_t v : m[0].fired) fired += v;
+        check(fired > 1000000, "shells sent, tonnes", double(fired) / 1000);
+        const int pits = files.data->region("kattowitz");
+        check((a.home.economy.held(pits) == 1000) == (a.owner[25 * 90 + 52] == 1), "a region belongs to who holds its towns", a.home.economy.held(pits));
+        auto ours = [](const Campaign& c) { int n = 0; for (int q : c.ground->landCells) n += c.owner[size_t(q)] == 1; return n; };
+        {   // Nothing in store: the columns are not refilled, and the offensive dies.
+            auto bare = std::make_shared<nation::Files>(files);
+            bare->data = std::make_shared<nation::Data>(*files.data);
+            for (auto& v : bare->data->shells) v = 0;
+            for (int k : {nation::Petrol, nation::Diesel}) bare->data->stock[k] = 0;
+            for (auto& v : bare->data->floor) v /= 1000;
+            Campaign a = backed(shared, true), b = backed(bare, true);       // against an enemy who stands
+            for (auto& q : b.home.depot) q = {};
+            run(a, 14), run(b, 14);
+            int full = 0, empty = 0;
+            for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) full += std::min(u.ammo, u.fuel);
+            for (auto& u : b.units) if (u.nation == 1 && !u.gone_()) empty += std::min(u.ammo, u.fuel);
+            check(empty * 2 < full, "an economy without shells and fuel leaves the columns empty: per cent of the other's", 100.0 * empty / std::max(1, full));
+            const int full2 = a.nations[2].dead, empty2 = b.nations[2].dead;
+            check(ours(b) < ours(a) && empty2 * 5 < full2 * 4, "and the army takes less land and hits less: per cent of the enemy's killed and wounded", 100.0 * empty2 / std::max(1, full2));
+        }
+        {   // Saved and loaded with its economy; the same on another thread.
+            Campaign b = backed(shared), c = backed(shared);
+            b.seed = 9;
+            check(b.load(a.save()) && b.hash() == a.hash(), "a war is saved with its economy: kilobytes", double(a.save().size()) / 1024);
+            Campaign x = a;
+            for (int i = 0; i < 60; ++i) b.step(), x.step();
+            check(b.hash() == x.hash(), "and goes on the same", 1);
+            std::thread t2([&] { run(c, 35); });
+            t2.join();
+            check(c.hash() == a.hash(), "and is the same on another thread", 1);
+            Campaign plain = war();
+            check(!plain.load(a.save()), "a war without an economy does not take it", 1);
+        }
+        {   // Divisions raised arrive; one given up leaves, and is not counted as lost.
+            Campaign b = backed(shared);
+            b.home.following = 0;
+            const int kind = files.data->type("infantry");
+            b.home.economy.policy.raise[kind] = 2;
+            const size_t before = b.units.size();
+            run(b, 100);
+            check(b.units.size() == before, "divisions are not there a hundred days after the order", double(b.units.size() - before));
+            run(b, 200);
+            check(b.units.size() == before + 2 && b.units.back().men > 10000, "but in time: men of the last", b.units.back().men);
+            b.home.economy.policy.disband[kind] = 1;
+            const int64_t lost = b.nations[1].dead + b.nations[1].prisoners;
+            run(b, 280);
+            int gone = 0;
+            for (auto& u : b.units) gone += u.state == State::Disbanded;
+            check(gone >= 1 && b.nations[1].dead + b.nations[1].prisoners >= lost, "a division given up leaves the map", gone);
+        }
     }
     printf("%d failures\n", failures);
     return failures != 0;

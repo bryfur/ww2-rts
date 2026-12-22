@@ -146,7 +146,7 @@ void Campaign::move() {
         const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
         if (night() && !must) continue;
         h *= (night() ? 1.3f : must ? 0.8f : 0.65f) * (1 + float(std::max(0, u.fatigue - 400)) / 1500);
-        if (u.supply < 200) h *= t.motorised ? 2.6f - float(u.supply) * 0.008f : 1.25f;                      // out of fuel; horses can graze
+        if (const int go = t.motorised ? u.fuel : u.supply; go < 200) h *= t.motorised ? 2.6f - float(go) * 0.008f : 1.25f;                      // out of fuel; horses can graze
         h *= 1 + float(harried(u.cell, u.nation)) / 100;        // columns scatter when aircraft come over
         if (u.state == State::Withdrawing) h *= 0.8f;
         u.gone += int32_t(1000.0f / std::max(0.2f, h));         // thousandths of the step

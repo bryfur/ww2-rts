@@ -3,7 +3,7 @@
 id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	pay	open	source	note
 lulea	Swedish ore through Luleå	ore			0	0	0	0	460	640	680	680	610	520	420	110	500	1	LONG_STEEL	Iron content; Germany got 5.3 Mt of iron in Swedish ore in 1940. The Gulf of Bothnia is frozen from December to April. The port shipped 592, 579, 514 and 186 kt of ore from September to December 1939
 narvik	Swedish ore through Narvik	ore			190	170	190	150	120	120	120	120	85	115	125	150	500	1	LONG_STEEL	Iron content. Shipments September 1939 to April 1940: 165, 227, 249, 294, 511, 290, 376, 168 kt of ore, not all to Germany
-oxelosund	Swedish ore through Oxelösund	ore			30	15	30	110	120	120	120	120	110	120	120	110	500	1	LONG_STEEL	519 kt of ore from September to December 1939; ice from January to March
+oxelosund	Swedish ore through Oxelösund	ore			30	15	30	110	120	120	120	120	110	120	120	110	500	1	LONG_STEEL	519 kt of ore from September to December 1939, to all buyers; ice from January to March
 norway_ore	Norwegian ore	ore	1940-06		15	15	15	15	15	15	15	15	15	15	15	15	0	0	LONG_STEEL	
 spain	Spanish ore	ore	1940-08		12	12	12	12	12	12	12	12	12	12	12	12	700	0	USSBS_EFF	3 kt in 1940, 170 in 1941, 728 in 1942 of ore; needs the railway through France
 romania_petrol	Romanian petrol	petrol			30	30	50	60	60	60	60	60	60	60	60	45	600	1	USSBS_OIL	Imports of petrol from everywhere: 683 kt in 1940, 1,124 in 1941. The Danube freezes in winter

@@ -344,6 +344,91 @@ int main() {
     if (wet * 1000 > places) fail("too many stand in water");
     if (brushed * 200 > passes) fail("too many go through trees or houses");
     if (edges < 60000) fail("nobody uses the edge of a wood");
+    // Nobody skates: whoever is drawn at a pace between life and twenty times that seems to move as fast as such a thing can,
+    // from any height. And while the pace and the height change nobody jumps, turns back or is late.
+    {
+        std::vector<sim::Battle> days;
+        sim::Battle now;
+        scenario::mokra(world, now, scene, {});
+        std::vector<size_t> from;
+        for (int minute = 0; minute < 345; ++minute) {
+            const bool keep = (minute >= 240 && minute < 248) || (minute >= 330 && minute < 338);
+            if (keep && (minute == 240 || minute == 330)) from.push_back(days.size()), days.push_back(now);
+            now.step();
+            if (keep) days.push_back(now);
+        }
+        struct Speeds { std::vector<float> men, tanks; } seen;
+        auto film = [&](std::function<std::pair<double, double>(double)> view, bool steady) {       // times, metres of distance, by seconds
+            double backwards = 0;
+            size_t late = 0, off = 0, rounds = 0;
+            for (size_t w = 0; w < from.size(); ++w) {
+                const size_t end = w + 1 < from.size() ? from[w + 1] : days.size();
+                units::Field f;
+                f.sync(days[from[w]], days[from[w]], false);
+                double t = 0;
+                for (size_t k = from[w] + 1; k < end; ++k) {
+                    const sim::Battle &was = days[k - 1], &is = days[k];
+                    auto [times, dist] = view(t);
+                    f.hurry = float(times) / units::drawnSize(float(dist));
+                    f.minute(was, is);
+                    std::map<std::pair<size_t, size_t>, std::array<float, 3>> last;
+                    double share = 0;
+                    float size = units::drawnSize(float(dist));
+                    for (double step = 0; share < 1; share = std::min(1.0, share + step)) {
+                        std::tie(times, dist) = view(t);
+                        step = times / 60 / 30, t += 1 / 30.0;
+                        size = units::drawnSize(float(dist)), f.hurry = float(times) / size;
+                        for (size_t i = 0; i < is.companies.size(); ++i) {
+                            const units::Track& c = f.tracks[i];
+                            if (was.companies[i].gone() || !c.s[2].assault || !c.s[2].moving || c.s[1].form != units::Line || c.s[2].form != units::Line) continue;
+                            f.bodies(int(i));
+                            if (f.retime(f.tracks[i], float(share))) f.volleys.back().placed[i] = 0;
+                            f.place(is, int(i));
+                            for (size_t m = 0; m < c.bodies.size(); ++m) {
+                                const auto& it = c.cast->items[m];
+                                const units::Body& o = c.bodies[m];
+                                if (c.out[m] || o.host >= 0 || (it.role != units::Item::Rifleman && it.role != units::Item::Fighting)) continue;
+                                float x, y, h;
+                                bool go;
+                                f.at(int(i), m, float(share), size, x, y, h, go);
+                                const float u = std::clamp((float(share) - o.t0) / o.dt, 0.0f, 1.0f);
+                                auto [q, fresh] = last.try_emplace({i, m}, std::array<float, 3>{x, y, u});
+                                if (!fresh) {
+                                    backwards = std::max(backwards, double(q->second[2] - u));
+                                    if (steady && u > 0 && u < 1 && go) (it.role == units::Item::Fighting ? seen.tanks : seen.men).push_back(std::hypot(x - q->second[0], y - q->second[1]) / size * 30);
+                                    if (share + step >= 1 && o.t0 + o.dt > 1.001f) ++late;
+                                    q->second = {x, y, u};
+                                }
+                            }
+                        }
+                    }
+                    if (!steady) for (size_t i = 0; i < is.companies.size(); ++i) if (f.volleys.back().placed[i])
+                        for (uint32_t q = f.volleys.back().first[i]; q < f.volleys.back().first[i + 1]; ++q) {
+                            const units::Round& r = f.volleys.back().shots[q];
+                            if (r.item < 0 || r.s.at / 60 < f.tracks[i].retimed || f.tracks[i].cast->travel == units::Travel::Rail) continue;
+                            float x, y, h;
+                            bool go;
+                            f.at(int(i), size_t(r.item), r.s.at / 60, 1, x, y, h, go), ++rounds;
+                            off += std::hypot(r.s.x + r.ox - x, r.s.y + r.oy - y) > 6;
+                        }
+                }
+            }
+            if (backwards > 1e-4) fail("somebody turns back when the pace changes: " + std::to_string(backwards));
+            if (late) fail(std::to_string(late) + " men are not there when the minute ends");
+            if (!steady && (off || !rounds)) fail(std::to_string(off) + " of " + std::to_string(rounds) + " shots come from where the man was before the pace changed");
+        };
+        auto at = [](std::vector<float>& v, double q) { std::sort(v.begin(), v.end()); return v.empty() ? 0.0f : v[size_t(q * double(v.size() - 1))]; };
+        for (double times : {1.0, 3.0, 10.0, 20.0}) for (double dist : {150.0, 600.0, 2000.0}) {
+            if (times / units::drawnSize(float(dist)) > units::kTooFast) { printf("%3.0f times from %4.0f m: counters\n", times, dist); continue; }
+            seen = {};
+            film([&](double) { return std::pair{times, dist}; }, true);
+            const float men = at(seen.men, 0.99), half = at(seen.men, 0.5), tanks = at(seen.tanks, 0.99), slow = at(seen.tanks, 0.5);
+            printf("%3.0f times from %4.0f m: men run at %.1f, at most %.1f m/s; tanks drive at %.0f, at most %.0f km/h\n", times, dist, half, men, slow * 3.6f, tanks * 3.6f);
+            if (seen.men.empty() || men > 7.5f || tanks * 3.6f > 75) fail("they skate");
+        }
+        film([](double t) { const double d = 1000 * std::exp(1.6 * std::sin(t * 0.7)); return std::pair{std::min(10.0, std::max(3.0, d / 120)), d}; }, false);
+        film([](double t) { return std::pair{std::exp(1.5 * (1 + std::sin(t * 0.9))), 700.0}; }, false);
+    }
     printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
     printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
     printf(bad ? "units FAILED, %d faults\n" : "units passed\n", bad);

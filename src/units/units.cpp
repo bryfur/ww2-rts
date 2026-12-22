@@ -1,6 +1,7 @@
 #include "app/game.hpp"
 #include "counters.hpp"
 #include "fire.hpp"
+#include <cmath>
 
 namespace app {
 namespace {
@@ -22,6 +23,12 @@ public:
             g.drawn.push_back(p);
         }
         moment_ = units::momentOf(v, g);
+        // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
+        shown_ = g.paused || moment_.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
+        moment_.people = people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
+        field_.hurry = moment_.hurry;
+        if (g.now() && v.camera.dist < units::kFigureReach * 1.6) for (size_t i = 0; i < field_.tracks.size(); ++i)
+            if (field_.retime(field_.tracks[i], moment_.f) && !field_.volleys.empty()) field_.volleys.back().placed[i] = 0;       // the guns are elsewhere now
         // Shots start at the muzzles one can see, and are heard from there: src/sound takes them from the game.
         if (g.now() && !field_.volleys.empty()) {
             bool news = g.shotsTick != g.now()->tick;
@@ -48,6 +55,8 @@ private:
     units::Fire fire_;
     units::Counters counters_;
     units::Moment moment_{};
+    bool shown_ = true;
+    float people_ = 1;
 };
 }
 std::unique_ptr<Layer> makeUnits() { return std::make_unique<Units>(); }

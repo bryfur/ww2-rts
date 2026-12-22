@@ -12,6 +12,7 @@ struct Rect { float x0, y0, x1, y1; bool has(float x, float y) const { return x 
 struct Spot { double x, y; };                                   // map metres
 struct Pixel { float x, y; bool ok; };
 std::string say(const char* format, ...) __attribute__((format(printf, 1, 2)));
+void chop(std::string& s);                                      // the last letter off, however many bytes it has
 std::string clock(double minutes);                              // since midnight, as 08:05
 
 enum Align { Left, Centre, Right };

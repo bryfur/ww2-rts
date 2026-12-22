@@ -94,7 +94,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : table<Entry>(*file_, h.index, h.count, index_);
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
-    add(entries_, count_ * sizeof(Entry));
+    add(entries_, count_ * sizeof(Entry)), terrain_ = sum_;
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);

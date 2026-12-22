@@ -1,0 +1,77 @@
+unit	sector	holder	level	from	from_lat	from_lon	to	to_lat	to_lon	km	since	until	source	confidence	note
+ger_g9	Lower Rhine	Frontier Guard Command 9 (Army Office 9)	group	Kranenburg	51.783	6.017	Erkelenz	51.079	6.315	81	1939-08-26		niehorster,dewiki	low	Under XXX Corps, before the Dutch border; the limits are ours. In October it became the 526th Division
+ger_d253	Erkelenz	253rd Infantry Division	division	Erkelenz	51.079	6.315	Geilenkirchen	50.967	6.118	19	1939-09-05		ldw	low	ldw has only the town; the limits are ours
+ger_gaachen	Aachen	Frontier Guard Command Aachen	group	Geilenkirchen	50.967	6.118	Roetgen	50.650	6.200	36	1939-08-26		niehorster	low	Under Frontier Guard Command Eifel; the limits are ours
+ger_d225	Aachen	225th Infantry Division	division	Geilenkirchen	50.967	6.118	Aachen	50.777	6.083	21	1939-09-04	1939-09-08	ldw	medium	Under V Corps; the limits are ours
+ger_d269	Aachen	269th Infantry Division	division	Geilenkirchen	50.967	6.118	Aachen	50.777	6.083	21	1939-09-08		ldw	medium	The limits are ours
+ger_d251	North of Monschau	251st Infantry Division	division	Roetgen	50.650	6.200	Monschau	50.555	6.240	11	1939-09-05		ldw	medium	The limits are ours
+ger_d22	Monschau to Prüm	22nd Infantry Division	division	Monschau	50.555	6.240	Prüm	50.208	6.420	41	1939-08-26		ldw,tessin	high	V Corps. Its 16th Infantry Regiment was taken to Poland by rail in September
+ger_d263	Hellenthal	263rd Infantry Division	division	Hellenthal	50.483	6.433	Schleiden	50.529	6.477	6	1939-09-08		ldw,tessin	medium	From Münstereifel to Hellenthal, in depth
+ger_d211	Arzfeld	211th Infantry Division	division	Dasburg	50.049	6.133	Neuerburg	50.012	6.297	12	1939-09-04		ldw	low	ldw has only Arzfeld; the limits are ours
+ger_d16	Bitburg	16th Infantry Division	division	Vianden	49.935	6.209	Bollendorf	49.853	6.358	14	1939-08-26		ldw,tessin	medium	Staff at Bitburg; the limits are ours
+ger_d26	East of Echternach	26th Infantry Division	division	Bollendorf	49.853	6.358	Wasserbillig	49.715	6.499	18	1939-08-26		ldw,tessin	high	The sector east of Echternach; the limits are ours
+ger_gtrier	Trier	Frontier Guard Command Trier	group	Wasserbillig	49.715	6.499	Nennig	49.530	6.383	22	1939-08-26		niehorster,ldw	medium	124th Frontier Infantry Regiment and three machine-gun battalions (1st, 2nd, 3rd). On 19 September it became the 72nd Division; the limits are ours
+ger_d58	Trier to Saarburg	58th Infantry Division	division	Trier	49.756	6.639	Saarburg	49.606	6.544	18	1939-09-03		ldw,tessin	medium	Behind the frontier guard
+ger_d79	Merzig	79th Infantry Division	division	Orscholz	49.505	6.524	Merzig	49.443	6.639	11	1939-09-03		ldw,tessin	medium	Between Merzig and St. Wendel, in depth
+ger_gwendel	Merzig to Saarbrücken	Frontier Guard Command St. Wendel	group	Merzig	49.443	6.639	Saarbrücken	49.250	6.970	32	1939-08-26		niehorster,ldw	medium	125th and 132nd Frontier Infantry Regiments; battalions of the 125th belonged at Lebach and Merzig, its staff at Saarbrücken
+ger_d34	Saarlouis	34th Infantry Division	division	Beckingen	49.400	6.700	Bous	49.276	6.798	16	1939-08-26		ldw,tessin	high	On both sides of Saarlautern, as Saarlouis was then called. XII Corps
+ger_d15	Völklingen and Saarbrücken	15th Infantry Division	division	Bous	49.276	6.798	Saarbrücken	49.250	6.970	13	1939-08-26		ldw,tessin	high	Bous, Völklingen, Saarbrücken. XII Corps
+ger_d6	The Blies	6th Infantry Division	division	Saarbrücken	49.250	6.970	Webenheim	49.242	7.273	22	1939-08-26		ldw,tessin	high	On both sides of the valley of the Blies; the French reached it on 9 September. The limits are ours
+ger_d36	Zweibrücken	36th Infantry Division	division	Webenheim	49.242	7.273	Hornbach	49.188	7.369	9	1939-08-26		ldw,tessin	high	The limits are ours
+ger_d9	Pirmasens	9th Infantry Division	division	Hornbach	49.188	7.369	Eppenbrunn	49.116	7.562	16	1939-08-26		ldw	medium	ldw has only the Palatinate; the place follows from its neighbours
+ger_d268	Zweibrücken to Pirmasens	268th Infantry Division	division	Zweibrücken	49.247	7.370	Pirmasens	49.201	7.605	18	1939-09-10		ldw,tessin	medium	Came up behind the 36th and the 9th
+ger_d25	Dahn	25th Infantry Division	division	Eppenbrunn	49.116	7.562	Schweigen	49.053	7.956	30	1939-08-26		ldw,tessin	low	IX Corps. ldw has only the Palatinate; the place follows from its neighbours
+ger_d33	Bienwald to the Rhine	33rd Infantry Division	division	Schweigen	49.053	7.956	Neuburg am Rhein	48.988	8.250	23	1939-08-26		ldw,tessin	medium	IX Corps; the Palatinate to Karlsruhe
+ger_d215	Karlsruhe to Baden-Baden	215th Infantry Division	division	Karlsruhe	49.000	8.400	Iffezheim	48.822	8.143	27	1939-09-04		ldw	high	Works of the Westwall on the Rhine
+ger_d35	West of Baden-Baden	35th Infantry Division	division	Iffezheim	48.822	8.143	Greffern	48.753	8.006	13	1939-08-26		ldw	high	Frontier Guard Command Oberrhein; relieved in October. The limits are ours
+ger_d78	Greffern to Kehl	78th Infantry Division	division	Greffern	48.753	8.006	Kehl	48.571	7.809	25	1939-09-03		ldw,tessin	high	
+ger_d5	Kehl to Lahr	5th Infantry Division	division	Kehl	48.571	7.809	Kappel	48.292	7.744	31	1939-08-26		ldw	medium	ldw has only the Upper Rhine; the limits are ours
+ger_d14lw	Kaiserstuhl	14th Landwehr Division	division	Kappel	48.292	7.744	Breisach	48.029	7.580	32	1939-08-26		niehorster	low	With the 4th Machine-gun Battalion and the 15th Fortress Engineers; the limits are ours
+ger_rderfuehrer	Breisach to Neuenburg	SS Regiment Der Führer and the frontier battalions IV./33, IV. and V./40	group	Breisach	48.029	7.580	Neuenburg am Rhein	47.814	7.560	24	1939-08-26		niehorster	low	The limits are ours
+ger_d260	South of Freiburg	260th Infantry Division	division	Breisach	48.029	7.580	Weil am Rhein	47.593	7.612	48	1939-09-09		ldw,tessin	medium	The limits are ours
+fra_sffl	Flanders	Flanders Defence Sector	garrison	Bray-Dunes	51.078	2.517	Nieppe	50.704	2.835	47	1939-08-21		frwiki	high	Staff at Dunkirk, from 8 September at Hazebrouck. Sixteen casemates, six blockhouses for guns and about 200 light ones by 1940, most of them not yet built
+fra_sfl	Lille	Lille Defence Sector	garrison	Armentières	50.686	2.882	Maulde	50.495	3.430	44	1939-08-21		frwiki	high	65 light blockhouses, most of them built after September; the British took it over in October
+fra_sfe	Escaut	Escaut Fortified Sector	garrison	Maulde	50.495	3.430	Wargnies-le-Petit	50.295	3.672	28	1939-08-24		frwiki	high	Light works on both sides of the Escaut
+fra_sfm	Hainaut	87th Fortress Regiment	regiment	Le Quesnoy	50.248	3.637	Maubeuge	50.279	3.973	24	1939-08-24		frwiki	medium	The limit between the two regiments is ours
+fra_sfm	Thiérache	84th Fortress Regiment	regiment	Maubeuge	50.279	3.973	Trélon	50.058	4.102	26	1939-08-24		frwiki	medium	The limit between the two regiments is ours
+fra_sfard	Sécheval	42nd Half-brigade of Colonial Machine-gunners	regiment	Laifour	49.913	4.694	Nouzonville	49.814	4.747	12	1939-08-24		frwiki	medium	The limits inside the sector are ours. 27 blockhouses by 1940
+fra_sfard	Étion	52nd Half-brigade of Colonial Machine-gunners	regiment	Nouzonville	49.814	4.747	Charleville-Mézières	49.768	4.725	5	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfard	Boulzicourt	148th Fortress Regiment	regiment	Charleville-Mézières	49.768	4.725	Dom-le-Mesnil	49.690	4.808	10	1939-08-24		frwiki	medium	To the Bar near Sedan
+fra_sfmo	Sedan	147th Fortress Regiment	regiment	Dom-le-Mesnil	49.690	4.808	Pouru-Saint-Remy	49.683	5.083	20	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfmo	Mouzon	136th Fortress Regiment	regiment	Pouru-Saint-Remy	49.683	5.083	La Ferté-sur-Chiers	49.576	5.231	16	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfmo	Montmédy bridgehead	155th Fortress Regiment	regiment	La Ferté-sur-Chiers	49.576	5.231	Velosnes	49.507	5.456	18	1939-08-24		frwiki	high	La Ferté and Le Chesnois, Thonnelle, Velosnes
+fra_sfmo	Marville	132nd Fortress Regiment	regiment	Velosnes	49.507	5.456	Petit-Xivry	49.441	5.537	9	1939-08-24		frwiki	medium	A gap with light works
+fra_sfcr	Arrancy	149th Fortress Regiment	regiment	Petit-Xivry	49.441	5.537	Fermont	49.453	5.661	9	1939-08-24		frwiki	high	Ferme-Chappy, Fermont
+fra_sfcr	Morfontaine	139th Fortress Regiment	regiment	Fermont	49.453	5.661	Bréhain-la-Ville	49.438	5.882	16	1939-08-24		frwiki	high	Latiremont, Mauvais-Bois, Bois-du-Four, Bréhain
+fra_sfcr	Aumetz	128th Fortress Regiment	regiment	Bréhain-la-Ville	49.438	5.882	Rochonvillers	49.415	6.029	11	1939-08-24		frwiki	high	Aumetz
+fra_sfth	Angevillers	169th Fortress Regiment	regiment	Rochonvillers	49.415	6.029	Escherange	49.417	6.071	3	1939-08-24		frwiki	high	Rochonvillers, Molvange
+fra_sfth	Hettange-Grande	168th Fortress Regiment	regiment	Escherange	49.417	6.071	Boust	49.435	6.189	9	1939-08-24		frwiki	high	Immerhof, Soetrich, Bois-Karre, Kobenbusch
+fra_sfth	Elzange	167th Fortress Regiment	regiment	Boust	49.435	6.189	Hunting	49.416	6.334	11	1939-08-24		frwiki	high	Oberheid, Galgenberg, Sentzich, Métrich, Billig
+fra_sfbo	Hombourg-Budange	164th Fortress Regiment	regiment	Budling	49.347	6.356	Dalstein	49.309	6.411	6	1939-08-24		frwiki	high	Hackenberg, Coucou, Mont des Welches, Michelsberg
+fra_sfbo	Burtoncourt	162nd Fortress Regiment	regiment	Dalstein	49.309	6.411	Rémelfang	49.271	6.511	8	1939-08-24		frwiki	high	Hobling, Bousse, Anzeling, Berenbach
+fra_sfbo	Tromborn	161st Fortress Regiment	regiment	Rémelfang	49.271	6.511	Coume	49.199	6.573	9	1939-08-24		frwiki	high	Bovenberg, Denting, Village de Coume
+fra_sffa	Narbéfontaine	160th Fortress Regiment	regiment	Coume	49.199	6.573	Niedervisse	49.168	6.569	3	1939-08-24	1939-09-25	frwiki	high	Annexes of Coume, Mottenberg. On 25 September it went to the Boulay sector and the 3rd Army
+fra_sffa	Steinbesch	156th Fortress Regiment	regiment	Niedervisse	49.168	6.569	Bambiderstroff	49.104	6.594	7	1939-08-24		frwiki	high	Kerfent, Bambesch
+fra_sffa	Bois-des-Chênes	146th Fortress Regiment	regiment	Bambiderstroff	49.104	6.594	Téting-sur-Nied	49.058	6.664	7	1939-08-24		frwiki	high	Einseling, Laudrefang, Téting
+fra_sfsa	Lixing	69th Fortress Machine-gun Regiment	regiment	Lelling	49.042	6.709	Hoste	49.070	6.885	13	1939-08-24		frwiki	medium	The Saar gap: water and light works. The limits inside the sector are ours
+fra_sfsa	Leyviller	82nd Fortress Machine-gun Regiment	regiment	Hoste	49.070	6.885	Puttelange-aux-Lacs	49.053	6.932	4	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfsa	Saint-Jean	174th Fortress Machine-gun Regiment	regiment	Puttelange-aux-Lacs	49.053	6.932	Holving	49.012	6.966	5	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfsa	Kappelkinger	41st Colonial Machine-gun Regiment	regiment	Holving	49.012	6.966	Sarralbe	48.999	7.031	5	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfro	Bining	166th Fortress Regiment	regiment	Achen	49.044	7.184	Rohrbach-lès-Bitche	49.044	7.268	6	1939-08-24		frwiki	high	Singling, Welschhof, Rohrbach. Until 4 October the sector also had Sarralbe and Kalhausen
+fra_sfro	Légeret	153rd Fortress Regiment	regiment	Rohrbach-lès-Bitche	49.044	7.268	Siersthal	49.044	7.349	6	1939-08-24		frwiki	high	Simserhof, Schiesseck
+fra_sfro	Bitche	37th Fortress Regiment	regiment	Siersthal	49.044	7.349	Sturzelbronn	49.057	7.587	17	1939-08-24		frwiki	high	Otterbiel, Grand Hohékirkel
+fra_sfvo	Philippsbourg	154th Fortress Regiment	regiment	Sturzelbronn	49.057	7.587	Obersteinbach	49.036	7.687	8	1939-08-24		frwiki	high	Casemates in the woods
+fra_sfvo	Langensoultzbach	165th Fortress Regiment	regiment	Obersteinbach	49.036	7.687	Lembach	49.004	7.790	8	1939-08-24		frwiki	high	Lembach, Four-à-Chaux
+fra_sfha	Pechelbronn	22nd Fortress Regiment	regiment	Lembach	49.004	7.790	Drachenbronn-Birlenbach	48.987	7.871	6	1939-08-24		frwiki	high	Hochwald
+fra_sfha	Hoffen	79th Fortress Regiment	regiment	Drachenbronn-Birlenbach	48.987	7.871	Hatten	48.901	7.980	12	1939-08-24		frwiki	high	Schoenenbourg, casemates of the plain
+fra_sfha	Soufflenheim	23rd Fortress Regiment	regiment	Hatten	48.901	7.980	Roeschwoog	48.827	8.037	9	1939-08-24		frwiki	medium	Casemates; the limits inside the plain are ours
+fra_sfha	Sessenheim	68th Fortress Regiment	regiment	Roeschwoog	48.827	8.037	Stattmatten	48.797	8.003	4	1939-08-24		frwiki	medium	Casemates to the Rhine; the limits inside the plain are ours
+fra_sfbr	Herrlisheim	70th Fortress Regiment	regiment	Drusenheim	48.762	7.953	Gambsheim	48.692	7.883	9	1939-08-24		frwiki	medium	Casemates on the Rhine; the limits inside the sector are ours
+fra_sfbr	Strasbourg	172nd Fortress Regiment	regiment	Gambsheim	48.692	7.883	Plobsheim	48.470	7.724	27	1939-08-24		frwiki	high	The bridge of Kehl barred, its western pier blown on 12 October
+fra_sfbr	Erstein	34th Fortress Regiment	regiment	Plobsheim	48.470	7.724	Diebolsheim	48.292	7.664	20	1939-08-24		frwiki	high	Few works to Erstein, more from Gerstheim on
+fra_sfco	Elsenheim	42nd Fortress Regiment	regiment	Sundhouse	48.251	7.604	Biesheim	48.041	7.545	24	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfco	Dessenheim	28th Fortress Regiment	regiment	Biesheim	48.041	7.545	Blodelsheim	47.885	7.536	17	1939-08-24		frwiki	medium	The limits inside the sector are ours
+fra_sfmu	Le Puits	371st Infantry Regiment and 8th Machine-gun Battalion	group	Rumersheim-le-Haut	47.851	7.521	Ottmarsheim	47.788	7.508	7	1939-09	1939-10	frwiki	medium	Reinforcement of September and October; the limits inside the sector are ours
+fra_sfmu	Schlierbach	10th Fortress Regiment	regiment	Ottmarsheim	47.788	7.508	Kembs	47.689	7.503	11	1939-08-24		frwiki	medium	No heavy casemates south of Hombourg
+fra_sfal	Franken	171st Fortress Regiment	regiment	Sierentz	47.658	7.454	Folgensbourg	47.551	7.446	12	1939-08-24		frwiki	medium	The line leaves the Rhine to pass Basle; the limits inside the sector are ours
+fra_sfal	The Ill	12th Fortress Regiment	regiment	Folgensbourg	47.551	7.446	Oberlarg	47.458	7.234	19	1939-08-24		frwiki	medium	To the Swiss border

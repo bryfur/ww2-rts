@@ -31,7 +31,7 @@ bool Ui::flies(const app::Game& g, const Wing& w, int hq) const {               
     for (int k = w.air, n = 0; k >= 0 && n < 8; k = g.war->airHqs[size_t(k)].parent, ++n) if (k == hq) return true;
     return false;
 }
-int Ui::openAir(const app::Game& g) const { return g.war && aloft_ && skies_ && g.formations.empty() && airHq_ >= 0 && size_t(airHq_) < g.war->airHqs.size() ? airHq_ : -1; }
+int Ui::openAir(const app::Game& g) const { return g.war && aloft_ && skies_ && g.formations.empty() && g.squadron < 0 && airHq_ >= 0 && size_t(airHq_) < g.war->airHqs.size() ? airHq_ : -1; }
 AirOrder Ui::flight(const app::Game& g, int hq) const {
     if (auto it = flights_.find(hq); it != flights_.end()) return it->second;
     return g.war->airHqs[size_t(hq)].order;
@@ -189,7 +189,7 @@ void Ui::airList(Paint& p, app::Game& g, Rect sheet) {
                 for (auto& k : g.war->wings) if (k.planes > 0 && flies(g, k, h)) { const Spot f = spot(g, k.cell); fx += f.x * k.planes, fy += f.y * k.planes, n += k.planes; }
                 if (n > 0) g.lookAt(fx / n, fy / n, view > 1.6e6 ? 1.1e6 : 0);
             }
-            airHq_ = h, g.formations.clear(), tool_ = Tool::None;
+            airHq_ = h, g.formations.clear(), g.squadron = -1, offers_.clear(), tool_ = Tool::None;
             sound::play(sound::Cue::Paper);
         }, {}, "air:" + q.name});
         y += step;

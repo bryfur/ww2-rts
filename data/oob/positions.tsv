@@ -59,9 +59,9 @@ pol_d15	62nd Infantry Regiment	regiment	line	3		Wtelno	53.241	17.900	315	8	hold	
 pol_d15	II battalion, 62nd	battalion	line	3	2	Szczutki	53.204	17.897	315	4	hold	Szczutki, Tryszczyn	53.225	17.923	obstacles	plwiki	high	7	
 pol_d15	59th Infantry Regiment	regiment	line	1		Smukała	53.202	17.977	300	3	reserve				none	plwiki	high	8	Without its III battalion
 pol_d15	III battalion, 59th	battalion	line	1	3	Paterek	53.117	17.598	0	10	screen	Nakło, Paterek, Gorzeń	53.142	17.602	field	plwiki	high	22	Detachment Tur, south of the Noteć
-pol_d27	23rd Infantry Regiment	regiment	line	1		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	26	Waits in vain for trains to Chełmno
-pol_d27	24th Infantry Regiment	regiment	line	2		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	26	Marches south in the night to 2 September
-pol_d27	50th Infantry Regiment	regiment	line	3		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	26	Ordered back at 07:00
+pol_d27	23rd Infantry Regiment	regiment	line	1		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	14	Waits in vain for trains to Chełmno
+pol_d27	24th Infantry Regiment	regiment	line	2		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	14	Marches south in the night to 2 September
+pol_d27	50th Infantry Regiment	regiment	line	3		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	14	Ordered back at 07:00
 pol_bk_pom	18th Uhlans	regiment	line	3		Pawłowo	53.683	17.640	270	12	hold	Chojnice south, Kamień	53.534	17.520	field	plwiki	high	13	Pawłowo and the hill Racławki after 10:00; charges at Krojanty at 19:00
 pol_bk_pom	16th Uhlans	regiment	line	2		Wiele	53.923	17.861	315	8	reserve				none	plwiki	high	20	Squadrons ahead at Łubnia and Leśno
 pol_bk_pom	2nd Chevau-légers	regiment	line	1		Starogard Gdański	53.964	18.526	0	15	screen	Swarożyn, Godziszewo	54.038	18.661	none	plwiki	high	53	70 km from the brigade, against Danzig
@@ -187,7 +187,7 @@ ger_d12	Infantry Regiment 27	regiment	line	1		Jedwabno	53.400	20.930	180	4	attac
 ger_d12	Infantry Regiment 48	regiment	line	2		Chorzele	53.400	20.870	180	4	attack	Chorzele	53.261	20.897	none	ldw	low	2	Set beside the others at the division's own place; the source, or our reading of it, has only Chorzele behind
 ger_d12	Infantry Regiment 89	regiment	line	3		Wielbark	53.399	20.946	180	3	reserve	Przasnysz			none	ldw	low	3	
 ger_bcav1	Cavalry Regiments 1 and 2	group	line	1		Rozogi	53.485	21.362	180	12	attack	Myszyniec	53.381	21.350	none	wizna_pop,plwiki	medium	2	2nd regiment at Myszyniec, Hill west of it
-ger_d217	Infantry Regiments 311, 346, 389	group	line	1		Dąbrówno	53.434	20.035	180	12	reserve				none	ldw	medium	2	Held back as reserve of the 3rd Army; the place is ours
+ger_d217	Infantry Regiments 311, 346, 389	group	line	1		Hohenstein	53.580	20.270	180	12	reserve				none	ldw,dap20255 (map 7)	medium	0	Reserve; place of the division on the OKH situation map of 1 September
 ger_d21	Infantry Regiment 3	regiment	line	1		Kisielice	53.609	19.264	190	4	attack	Grudziądz	53.484	18.754	none	ldw	medium	1	From west of Freystadt; stopped on the Osa, drawn out in the night
 ger_d21	Infantry Regiment 24	regiment	line	2		Łasin	53.603	19.240	190	4	attack	Mełno	53.436	18.941	none	ldw	medium	2	Set beside the others at the division's own place; the source, or our reading of it, has only Łasin behind
 ger_d21	Infantry Regiment 45	regiment	line	3		Kisielice	53.609	19.264	190	3	reserve	Mełno			none	ldw	low	1	
@@ -221,9 +221,9 @@ ger_d3	Infantry Regiment 50	regiment	line	3		Złotów	53.363	17.041	80	3	reserve
 ger_d50	Infantry Regiments 121, 122, 123	group	line	1		Łobżenica	53.393	17.073	110	9	attack	Bydgoszcz	53.123	18.008	none	ldw	medium	4	Made ready between Rudna, Kiełpin and Flatow; two heavy machine guns a company only. Set beside the others at the division's own place; the source, or our reading of it, has only Łobżenica behind
 ger_bnetze	Netze brigade	division	line	1		Piła	53.151	16.738	90	30	attack	Nakło nad Notecią	53.142	17.602	none	dewiki	medium	4	
 ger_g2	Frontier Guard Command 2	division	line	1		Trzcianka	53.041	16.456	130	50	screen	Czarnków	52.902	16.564	none	niehorster	low	2	
-ger_d218	Infantry Regiments 323, 386, 397	group	line	1		Szczecinek	53.708	16.699		10	reserve				none	ldw	low	0	Reserve of the 4th Army; the place is ours
-ger_pz10	Panzer Regiment 8	regiment	tanks	1		Bytów	54.171	17.492		4	reserve				none	ldw	medium	36	Goes to East Prussia; no fight before 7 September
-ger_d73	Infantry Regiments 170, 186, 213	group	line	1		Wałcz	53.278	16.471		10	reserve				none	ldw	low	1	
+ger_d218	Infantry Regiments 323, 386, 397	group	line	1		Baldenburg	53.897	16.835		10	reserve				none	ldw,dap20255 (map 7)	medium	0	Reserve; place of the division on the OKH situation map of 1 September
+ger_pz10	Panzer Regiment 8	regiment	tanks	1		Bytów	54.171	17.492		4	reserve				none	ldw	medium	77	Goes to East Prussia; no fight before 7 September
+ger_d73	Infantry Regiments 170, 186, 213	group	line	1		Märkisch Friedland	53.350	16.090		10	reserve				none	ldw,dap20255 (map 7)	medium	0	Reserve; place of the division on the OKH situation map of 1 September
 ger_d208	Infantry Regiments 309, 337, 338	group	line	1		Człopa	53.089	16.121		10	march				none	ldw	high	0	Towards Nakło; crosses the frontier on 2 September
 ger_d206	Infantry Regiments 301, 312, 413	group	line	1		Insterburg	54.632	21.811		10	reserve				none	ldw	low	0	
 ger_d24	Infantry Regiment 31	regiment	line	1		Międzybórz	51.396	17.666	60	4	attack	Antonin	51.512	17.844	none	ldw	medium	1	In quarters round Militsch in August; the starting village is ours
@@ -264,9 +264,9 @@ ger_le2	Cavalry Rifle Regiments 6 and 7	group	line	1		Krupski Młyn	50.573	18.62
 ger_le3	Cavalry Rifle Regiments 8 and 9	group	line	1		Strzelce Opolskie	50.511	18.301	90	6	reserve				none	plwiki	medium	3	With the 67th tank battalion of Czech 38(t) tanks
 ger_le1	Cavalry Rifle Regiment 4 and Panzer Regiment 11	regiment	line	1		Kluczbork	51.104	18.057	60	6	reserve	Wieluń			none	plwiki,dewiki	medium	4	Czech 35(t) tanks; reaches the Warta on 3 September. Set beside the others at the division's own place; the source, or our reading of it, has only Kluczbork behind
 ger_d13m	Infantry Regiments 33, 66, 93	group	line	1		Brzeg	50.861	17.467	60	8	reserve				none	ldw	high	11	Still round Karlsmarkt and Brieg; ordered up on 3 September
-ger_d29m	Infantry Regiments 15, 71, 86	group	line	1		Pokój	50.903	17.838	60	8	reserve				none	okhit	low	2	The one source found has the division come from the area of Brieg; the village is ours
+ger_d29m	Infantry Regiments 15, 71, 86	group	line	1		Grottkau	50.700	17.400	60	8	reserve				none	okhit,dap20255 (map 7)	medium	0	Reserve; place of the division on the OKH situation map of 1 September
 ger_d27	Infantry Regiments 40, 63, 91	group	line	1		Opole	50.671	17.926	90	8	reserve				none	ldw	high	5	Over the frontier on 3 September
-ger_d68	Infantry Regiments 169, 188, 196	group	line	1		Krapkowice	50.475	17.965	90	8	reserve				none	ldw	low	0	Army reserve; the place is ours
+ger_d68	Infantry Regiments 169, 188, 196	group	line	1		Leschnitz	50.430	18.210	90	8	reserve				none	ldw,dap20255 (map 7)	medium	0	Reserve; place of the division on the OKH situation map of 1 September
 ger_d8	Infantry Regiment 84	regiment	line	3		Gliwice	50.298	18.677	110	4	attack	Knurów	50.220	18.651	none	ldw	high	7	I battalion held up at Knurów, then Ornontowice and Orzesze
 ger_d8	Infantry Regiments 28 and 38	group	line	1		Gliwice	50.298	18.677	110	5	attack	Mikołów	50.171	18.904	none	ldw	medium	7	In quarters round Gleiwitz since August
 ger_d28	Infantry Regiment 7	regiment	line	1		Pilchowice	50.217	18.561	100	4	attack	Orzesze	50.156	18.779	none	ldw	high	8	Over the frontier at Nieder Wilcza

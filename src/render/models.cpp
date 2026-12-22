@@ -71,8 +71,9 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
         shapes.push_back(s);
     }
     auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
-    capacity_ = std::max<uint64_t>(pack_.chunks[0].vertices, std::min<uint64_t>(pack_.size(Pack::Vertices) / sizeof(Pack::Vertex), kVertices * room_ / std::min(pack_.pages, kRoom)));
-    capacity_ = std::min<uint64_t>(capacity_, gpu.mostBytes / sizeof(Pack::Vertex));
+    // A card of its own takes all shapes: a full view wants more pieces than the small room has, and what is few, as stooks, stayed coarse for ever.
+    const uint64_t most = std::min<uint64_t>(gpu.small || few ? kVertices * room_ / std::min(pack_.pages, kRoom) : kVertices * 4, gpu.mostBytes / sizeof(Pack::Vertex));
+    capacity_ = std::max<uint64_t>(pack_.chunks[0].vertices, std::min<uint64_t>(pack_.size(Pack::Vertices) / sizeof(Pack::Vertex), most));
     for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>(l == Pack::Vertices ? capacity_ * sizeof(Pack::Vertex) : (pack_.size(l) + 3) / 4 * 4 + (l == Pack::Poses ? pack_.joints.size() * 16 : 0), 16));
     shaped_ = false, frames_ = 0, near_.clear();
     const size_t n = pack_.chunks.size();
@@ -323,6 +324,14 @@ void Models::begin(float pixel) {
     std::fill(count_.begin(), count_.end(), 0u);
     far_ = pixel / kPixel1080 / fine;
     if (gpu_) arrive();
+}
+uint32_t Models::Instance::thrown(Vec3 d, float strength) {       // as shaders/models_light.glsl reads it
+    const auto much = uint32_t(std::clamp(strength, 0.0f, 1.0f) * 15 + 0.5f);
+    const float l = std::fabs(d.x) + std::fabs(d.y) + std::fabs(d.z);
+    if (!much || l <= 0) return 0;
+    float x = d.x / l, y = d.y / l;
+    if (d.z < 0) { const float w = x; x = (1 - std::fabs(y)) * (x >= 0 ? 1.0f : -1.0f), y = (1 - std::fabs(w)) * (y >= 0 ? 1.0f : -1.0f); }
+    return uint32_t((x + 1) * 31.5f + 0.5f) | uint32_t((y + 1) * 31.5f + 0.5f) << 6 | much << 12;
 }
 void Models::add(const Instance& i, float dist, bool broken) {
     const Pack::Model& m = pack_.models[i.model];

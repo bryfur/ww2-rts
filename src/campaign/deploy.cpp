@@ -223,6 +223,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         }
     }
     if (auto it = l.concrete.find(u.nation); it != l.concrete.end()) r.concrete = it->second;
+    if (auto it = l.rings.find(u.nation); it != l.rings.end()) r.rings = it->second;
     // A garrison lies along its line, a battalion beside the other, with the guns in the great works and behind.
     if (auto it = l.works.find(u.id); it != l.works.end() && it->second.line.size() >= 4 && r.stations.empty()) {
         const auto& w = it->second;
@@ -550,7 +551,7 @@ void Division::plan(int hour) {
         return;
     }
     const bool standing = b.kind == Post::Rest || b.kind == Post::Line || b.kind == Post::Assault;
-    if (standing && post_.kind == b.kind && post_.cell == b.cell && post_.facing == b.facing && post_.slot == b.slot && (b.kind == Post::Rest || post_.slots == b.slots)) return;
+    if (standing && post_.kind == b.kind && post_.cell == b.cell && post_.facing == b.facing && post_.slot == b.slot && (b.kind == Post::Rest || (post_.slots == b.slots && post_.shut == b.shut))) return;       // shut: staffs and columns come closer
     if (!standing && post_.kind == b.kind && (b.kind != Post::Battle || post_.cell == b.cell)) return;
     std::vector<Point> at, centres;
     const int n = int(walk_.size());
@@ -699,6 +700,19 @@ std::vector<Train> trains(Chart& chart, const Ground& g, const Unit& u, int minu
     return out;
 }
 
+// The works he has where he has settled to stay: those of concrete at which he stands, with those within a few hundred metres that stand as much; the rest of him lies in the trenches between them.
+// Among old forts a garrison fights on the ramparts and has casemates to go to, four for a company, ours; in an area with new works a company or battery has one. The war knows only on which square
+// they are, so half of one more.
+void behindWalls(sim::Company& m, const Roll& r, bool fortress, const Group& o, Point at) {
+    const bool crew = fortress && o.job != Group::Tanks && o.job != Group::Services;
+    if (o.job != Group::Line && !crew) return;
+    int stands = 0, posts = 0;
+    if (r.concrete && o.job == Group::Line) for (auto& q : *r.concrete) if (std::fabs(q.x - at.x) < 60 && std::fabs(q.y - at.y) < 60) stands = std::max(stands, q.stands);
+    if (stands) for (auto& q : *r.concrete) posts += q.stands >= stands && std::fabs(q.x - at.x) < 350 && std::fabs(q.y - at.y) < 350;
+    if (!stands && crew && r.rings) for (auto& q : *r.rings) if (std::hypot(q.x - at.x, q.y - at.y) < q.reach + kCell / 2.0) stands = q.stands, posts = q.posts;
+    if (stands) sim::shelter(m, stands, posts), m.wire = 1000;     // laid in peace
+}
+
 // ---- Into a battle --------------------------------------------------------------------------------------------
 Division muster(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute, std::vector<std::string>& notes) {
     Unit now = c.units[size_t(unit)];                           // about to fight: from where they are
@@ -790,6 +804,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             if (tanks(ct) && e.troop < 0) for (auto& v : m.running) v = int16_t(std::lround(float(v) * armour));
             m.cohesion = int16_t(std::clamp<int>(u.cohesion, 250, 1000)), m.fatigue = u.fatigue;
             m.faceX = int32_t(at.face.x * 1000), m.faceY = int32_t(at.face.y * 1000);
+            if (dug && !aim.attacks && e.troop < 0) behindWalls(m, r, t.kind == Type::Fortress, o, at.at);
             for (auto& a : m.ammo) a = int16_t(int(a) * std::clamp(u.ammo + 200, 200, 1000) / 1000);
             m.reserve = int16_t(int(m.reserve) * std::clamp<int>(u.ammo, 0, 1000) / 1000);
             share.companies.push_back(id), share.numbers.push_back(int16_t(e.troop >= 0 ? e.number : k)), share.men += m.men;

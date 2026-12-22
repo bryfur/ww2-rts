@@ -40,7 +40,7 @@ bool Water::read(map::World& world, const std::vector<std::string>& files) {
         if (b.size() >= sizeof h) {
             std::memcpy(&h, b.data(), sizeof h);
             std::vector<uint8_t> all(n * 2);
-            if (!std::memcmp(h.magic, "WW2SEA01", 8) && h.version == kSurvey && h.map == world.sum() && h.packed == b.size() - sizeof h && ZSTD_decompress(all.data(), all.size(), b.data() + sizeof h, h.packed) == all.size()) {
+            if (!std::memcmp(h.magic, "WW2SEA01", 8) && h.version == kSurvey && h.map == world.terrain() && h.packed == b.size() - sizeof h && ZSTD_decompress(all.data(), all.size(), b.data() + sizeof h, h.packed) == all.size()) {
                 std::copy_n(all.begin(), n, links_.begin()), std::copy_n(all.begin() + long(n), n, place_.begin());
                 return true;
             }
@@ -104,7 +104,7 @@ bool Water::store(const map::World& world, const std::string& path) const {
     std::vector<uint8_t> all = links_, z;
     all.insert(all.end(), place_.begin(), place_.end());
     z.resize(ZSTD_compressBound(all.size())), z.resize(ZSTD_compress(z.data(), z.size(), all.data(), all.size(), 19));
-    const Head h{{'W', 'W', '2', 'S', 'E', 'A', '0', '1'}, kSurvey, uint32_t(z.size()), world.sum()};
+    const Head h{{'W', 'W', '2', 'S', 'E', 'A', '0', '1'}, kSurvey, uint32_t(z.size()), world.terrain()};
     std::ofstream f(path + ".new", std::ios::binary);
     f.write(reinterpret_cast<const char*>(&h), sizeof h), f.write(reinterpret_cast<const char*>(z.data()), long(z.size())), f.close();
     return f && !std::rename((path + ".new").c_str(), path.c_str());

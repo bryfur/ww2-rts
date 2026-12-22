@@ -242,7 +242,7 @@ cze_d1	Infantry Regiment 5	regiment	line	1		Praha	50.088	14.421			garrison				no
 cze_d1	Infantry Regiment 28	regiment	line	2		Praha	50.088	14.421			garrison				none	cswiki	high	0	
 cze_d2	Infantry Regiment 18	regiment	line	1		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
 cze_d2	Infantry Regiment 35	regiment	line	2		Plzeň	49.747	13.378			garrison				none	cswiki	high	0	
-cze_d2	Infantry Regiment 38	regiment	line	3		Beroun	49.964	14.072			garrison				none	cswiki,memory	low	55	
+cze_d2	Infantry Regiment 38	regiment	line	3		Beroun	49.964	14.072			garrison				none	cswiki	high	55	
 cze_d3	Infantry Regiment 2	regiment	line	1		Litoměřice	50.533	14.132			garrison				none	cswiki,memory	medium	0	
 cze_d3	Infantry Regiment 9	regiment	line	2		Most	50.503	13.636			garrison				none	cswiki,memory	low	35	
 cze_d3	Infantry Regiment 46	regiment	line	3		Chomutov	50.460	13.418			garrison				none	cswiki,memory	low	51	

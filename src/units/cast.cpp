@@ -394,7 +394,7 @@ static Cast put(const Kit& t, uint32_t seed) {
                 limber = k.add(l);
                 for (int h = 0; h < 6; ++h) {
                     Item e{Item::Team, HorseDraught, HorseDraught};
-                    e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h);
+                    e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h), e.look = h > 1 ? lookOf(h % 2 ? "horse in front" : "near horse in front", "", t.day) : h ? uint16_t(0) : lookOf("near horse at the pole", "", t.day);
                     for (Spot& p : e.at) p = {2.3f + float(h / 2) * 2.7f, h % 2 ? -0.55f : 0.55f};
                     k.add(e);
                 }
@@ -502,7 +502,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         if (cycles) {
             if (it.role == Item::Crew) { it.at[Column] = {k.r(60), 0}, it.inside = true; continue; }
             static const Spot seat[3] = {{0.0f, 0}, {-0.62f, 0}, {-0.18f, -0.72f}};
-            it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], ++j;
+            it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], it.ride = int8_t(j % 3), ++j;      // these places are for models that name none
             continue;
         }
         const int files = horses ? 3 : bikes ? 2 : 4;

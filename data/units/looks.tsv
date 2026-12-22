@@ -163,8 +163,9 @@ BA-20	*	Ba20
 Char B1	*	B1bis
 Somua	*	S35
 Hotchkiss H35	*	H35
+Hotchkiss H 35	*	H35
 Hotchkiss H	*	H39 H35
-Renault R35	*	R35
+Renault R	*	R35
 Renault FT	*	FT
 FCM	*	FCM36
 AMC 35	*	AMC35
@@ -193,6 +194,10 @@ gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
 supply carrier	France	UE
+motorcycle	France	ReneGillet
+motorcycle	United Kingdom	NortonBig4
+staff car	France	Traction
+staff car	United Kingdom	Snipe
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
 motorcycle	Germany	Motorcycle MotorcycleSolo
@@ -292,6 +297,10 @@ cart of a family	*	PeasantCart.2 PeasantCart
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
 37 mm anti-aircraft	Germany	Flak37
+# A gun's team: the pairs in front pull by long traces past those behind; the drivers ride the near, or left, horses. Without these models all are HorseDraught.
+near horse in front	*	HorseLeadNear
+horse in front	*	HorseLead
+near horse at the pole	*	HorseDraughtNear
 # Dress: soldiers of an army, a trade or a year for which src/units/cast.cpp, dressUp(), has no figure of its own.
 # The old German helmet: the new one was accepted on 25 June 1935 and more than a million were made in two years (Wikipedia, "Stahlhelm"); collectors see the old one
 # in many pictures of 1939 and 1940 (germanhelmetvault.com/heer). No order to hand it in was found: the dates and the shares (all, one in three, one in thirteen) are ours.

@@ -28,8 +28,8 @@ satchel_r = on(lambda q, d: g.side_bag(q, d['canvas'], 0.22, 0.20, 0.08), -100, 
 phone_box = on(lambda q, d: g.side_bag(q, tone('#4a3a2c'), 0.24, 0.24, 0.10), 104, 0.98, 0.008, weight=hip(0))
 cutters = on(lambda q, d: g.pouch(q, d['leather'], 0.10, 0.24, 0.05), -34, 1.02, 0.008)
 long_spade = lambda m, q, d: b.hang(m, g.spade(q, d['leather'], tone('#8a6a45')), 150, 1.42, 0.020) if q <= 1 else None
-reel = lambda m, q, d: (b.hang(m, g.reel(q, d['canvas']), 180, 1.400, -0.002), g.y_straps(m, q, d['canvas'], 0.030))
-wireless = lambda c: lambda m, q, d: (b.hang(m, g.set_box(q, tone(c)), 180, 1.400, -0.002), g.y_straps(m, q, d['leather'], 0.030))
+reel = lambda m, q, d: (b.hang(m, g.reel(q, d['canvas']), 180, 1.400, -0.002), g.y_straps(m, q, d['canvas'], 0.030)) if q <= 2 else None
+wireless = lambda c: lambda m, q, d: (b.hang(m, g.set_box(q, tone(c)), 180, 1.400, -0.002), g.y_straps(m, q, d['leather'], 0.030)) if q <= 2 else None
 arm_tied = lambda side: lambda m, q, d: g.armband(m, q, tone(WHITE), side)
 in_sling = lambda m, q, d: g.lace(m, q, tone(WHITE))
 linen = ('head_bandage', tone(WHITE))

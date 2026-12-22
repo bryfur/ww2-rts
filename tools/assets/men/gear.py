@@ -588,12 +588,16 @@ def lace(m, q, tint):
     if q > 1:
         return
     m.kind = 'cloth'
-    P = [surf_(-30, 1.44, 0.012), surf_(38, 1.44, 0.012), surf_(52, 1.10, 0.075), surf_(-6, 1.13, 0.085), surf_(22, 1.05, 0.055)]
-    f = [(0, 1, 2), (0, 2, 3), (3, 2, 4)]
-    if np.cross(P[1] - P[0], P[2] - P[0])[0] < 0:
+    rows = [(1.445, -24, 36, 0.014), (1.36, -20, 44, 0.030), (1.27, -14, 52, 0.070), (1.17, -8, 62, 0.115), (1.09, 2, 60, 0.105)]
+    rows, n = (rows, 5) if q == 0 else (rows[::2], 3)
+    P = [surf_(a, z, off) for z, a0, a1, off in rows for a in np.linspace(a0, a1, n)]
+    U = [u for i in range(len(rows)) for u in C['cloth'].at(np.linspace(0, 1, n), np.full(n, 1 - i / (len(rows) - 1)))]
+    f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
+    p = np.array(P)
+    if np.cross(p[f[0][1]] - p[f[0][0]], p[f[0][2]] - p[f[0][0]])[0] < 0:
         f = [k[::-1] for k in f]
-    U = C['cloth'].at([0, 1, 1, 0, 0.5], [1, 1, 0.2, 0.2, 0])
-    m.add(P, U, f, tint, (CHEST, CHEST, 1), 60, close=False), m.add([p - V(0.003, 0, 0) for p in P], U, [k[::-1] for k in f], tint * 0.8, (CHEST, CHEST, 1), 60, close=False)
+    w = lambda p: torso_w(p) if p[2] > 1.4 else (CHEST, CHEST, 1)
+    m.add(P, U, f, tint, w, 60, close=False), m.add([p - V(0.004, 0, 0) for p in P], U, [k[::-1] for k in f], tint * 0.8, w, 60, close=False)
 
 
 def surf_(angle, z, off):

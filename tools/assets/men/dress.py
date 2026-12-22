@@ -183,7 +183,7 @@ s_spade = on(lambda q, d: g.spade(q, d['canvas'], WOOD), -140, 1.030, 0.008, wei
 S_BELT = (twin, gas_bag(96, 0.97), webbing(-1), s_bottle)
 S_FIGHT = S_BELT + (rolled_coat,)
 S_PACK = S_BELT + (s_spade, pack('#827b59', '#726a5c', wide=0.30, high=0.30, deep=0.13))        # the canvas knapsack of 1938 with the coat folded round it
-sack = lambda m, q, d: (b.hang(m, g.duffel(q, d['canvas'] * 1.03), 180, 1.400, -0.002), g.y_straps(m, q, d['canvas'], 0.030))
+sack = lambda m, q, d: (b.hang(m, g.duffel(q, d['canvas'] * 1.03), 180, 1.400, -0.002), g.y_straps(m, q, d['canvas'], 0.030)) if q <= 2 else None
 S_SACK = (twin, gas_bag(96, 0.97), s_bottle, s_spade, sack)
 s_pans = on(lambda q, d: g.pouch(q, d['canvas'], 0.24, 0.24, 0.09), -100, 0.98, 0.006, weight=hip(1))       # the bag with spare pans
 S_GUNNER = (tools, gas_bag(96, 0.97), webbing(-1), s_pans, rolled_coat)

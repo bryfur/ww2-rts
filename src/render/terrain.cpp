@@ -20,7 +20,9 @@ constexpr int kGrid = 64;
 void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
     gpu_ = &gpu, world_ = &world;
     bridges_.init(gpu, world);
-    auto layered = [&](uint32_t side, Format f) { return gpu.image({.width = side, .height = side, .layers = kSlots, .format = f, .array = true}); };
+    // Fewer places for tiles on a card that takes fewer layers: they are read again more often when the camera turns back.
+    slots_.resize(size_t(std::min<uint32_t>(kSlots, gpu.mostLayers)));
+    auto layered = [&](uint32_t side, Format f) { return gpu.image({.width = side, .height = side, .layers = uint32_t(slots_.size()), .format = f, .array = true}); };
     auto square = [&](uint32_t side, Format f, uint32_t mips = 1) { return gpu.image({.width = side, .height = side, .mips = mips, .format = f}); };
     heights_ = layered(kHeightN, Format::R16), covers_ = layered(kCoverN, Format::RG8U), lines_ = layered(kCoverN, Format::RGBA8), marks_ = layered(kCoverN, Format::RG8U);
     const uint32_t landSide = std::max(1u, world.landSide);
@@ -91,7 +93,6 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     d.vert = things_shadow, d.textures[0] = {};
     thingShadow_ = gpu.pipeline(d);
 
-    slots_.resize(kSlots);
     std::fill(std::begin(thingOwner_), std::end(thingOwner_), -1);
     int n = std::clamp(int(std::thread::hardware_concurrency()) / 2 - 1, 1, 6);
     for (int i = 0; i < n; ++i) workers_.emplace_back([this] { work(); });
@@ -205,7 +206,7 @@ void Terrain::upload(double time) {
         if (resident_.count(g.key)) continue;
         // The slot unused for longest; never one from this frame or the one still being drawn.
         int s = 0;
-        for (int i = 1; i < kSlots; ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
+        for (int i = 1; i < int(slots_.size()); ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
         Slot& t = slots_[size_t(s)];
         if (t.used && t.used + 3 > tick_) break;
         if (t.key != ~0ull) resident_.erase(t.key);

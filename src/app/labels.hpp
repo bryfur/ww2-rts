@@ -17,7 +17,7 @@ public:
     void follow(const campaign::Campaign* war);
     bool settled() const { return !busy_.valid(); }
     void draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt);
-    struct Rect { float x0, y0, x1, y1; };
+    struct Rect { float x0, y0, x1, y1; bool great = false; };
     const std::vector<Rect>& taken() const { return taken_; }  // by the names of this picture
 private:
     bool take(Rect r);

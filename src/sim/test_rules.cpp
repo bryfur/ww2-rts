@@ -43,7 +43,7 @@ static void ground() {
     b = field();
     bank(b, 4000, 6000), b.ground.prepare();
     std::vector<int32_t> way;
-    check(b.ground.path(3000, 2000, 5000, 2000, true, way), "vehicles find a way");
+    check(b.ground.path(3000, 2000, 5000, 2000, Mover::Light, way), "vehicles find a way");
     int32_t far = 0;
     bool overBank = false;
     for (size_t k = 0; k < way.size(); k += 2) {
@@ -51,9 +51,23 @@ static void ground() {
         if (std::abs(way[k] - 4000) < 40) overBank |= std::abs(way[k + 1] - 6000) > 200;
     }
     check(far > 5800 && !overBank, "and it leads through the crossing");
-    check(b.ground.path(3000, 2000, 5000, 2000, false, way) && way.size() / 2 < 45, "men climb straight over the bank");
+    check(b.ground.path(3000, 2000, 5000, 2000, Mover::Men, way) && way.size() / 2 < 45, "men climb straight over the bank");
     bank(b, 4000, -1), b.ground.prepare();
-    check(!b.ground.path(3000, 2000, 5000, 2000, true, way) && !way.empty() && way[0] < 4000, "without a crossing vehicles stop short of the bank");
+    check(!b.ground.path(3000, 2000, 5000, 2000, Mover::Light, way) && !way.empty() && way[0] < 4000, "without a crossing vehicles stop short of the bank");
+
+    // A river with a wooden bridge at 3 km and a strong one at 6.
+    b = field();
+    paint(b, 4000, 4200, Water);
+    for (int y = 0; y < b.ground.h; ++y) for (int x = 4000 / 32; x < 4200 / 32; ++x) if (std::abs(y * 32 - 3000) < 40 || std::abs(y * 32 - 6000) < 40) b.ground.edge[b.ground.at(x, y)] = Crossing;
+    auto over = [&](Mover who) { way.clear(); const bool all = b.ground.path(3000, 3000, 5000, 3000, who, way); int at = 0; for (size_t k = 0; k < way.size(); k += 2) if (std::abs(way[k] - 4100) < 90) at = way[k + 1]; return all ? at : -1; };
+    b.ground.prepare();
+    check(std::abs(over(Mover::Heavy) - 3000) < 100 && std::abs(over(Mover::Light) - 3000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "with nothing said of its load a bridge carries all");
+    b.ground.loads = {{4100, 3000, Carry::Light}}, b.ground.prepare();
+    check(std::abs(over(Mover::Heavy) - 6000) < 100 && std::abs(over(Mover::Light) - 3000) < 100, "heavy tanks look for a stronger bridge, light ones do not");
+    b.ground.loads = {{4100, 3000, Carry::Men}, {4100, 6000, Carry::Light}}, b.ground.prepare();
+    check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "each goes where he is carried, or not at all");
+    b.ground.loads = {{4100, 3000, Carry::None}, {4100, 6000, Carry::None}}, b.ground.prepare();
+    check(over(Mover::Men) == -1 && over(Mover::Light) == -1, "over broken bridges nobody goes");
 }
 
 static void shooting() {
@@ -457,6 +471,41 @@ static void words() {
     check(b.companies[0].target == other, "they fire at whom they are told to");
 }
 
+// Ships' guns outside the ground.
+static void ships() {
+    auto shore = [](uint64_t seed) {
+        Battle b = field();
+        b.seed = seed, b.tick = 9 * 60;
+        for (Company& c : b.companies) c.seen = 0;
+        return b;
+    };
+    Battle b = shore(3);
+    const int t = b.add("Polish rifle company", "coast", 1, 6000, 4000, 500, 700);
+    Battle quiet = b;
+    const int gun = shipGun(280), small = shipGun(150);
+    check(gun >= 0 && small >= 0 && gun != small && weapons[gun].shell > 200, "there are ships' guns among the weapons");
+    b.outside.push_back({kOutside + 1, Side::Germany, gun, 4, 6000, -9000, 40, b.tick, b.tick + 60, 6000, 4000, 150});
+    b.outside.push_back({kOutside + 2, Side::Germany, small, 10, 6000, -9000, 120, b.tick, b.tick + 60, 6000, 4000, 150});
+    for (int k = 0; k < 137; ++k) b.pulse();
+    const auto bytes = b.save();
+    Battle c;
+    c.ground = b.ground;
+    check(c.load(bytes) && c.outside.size() == 2 && c.save() == bytes, "a bombardment is saved in the middle");
+    int torn = 0;
+    for (int k = 0; k < 300; ++k) b.pulse(), c.pulse(), torn += int(b.torn.size());
+    check(b.hash() == c.hash() && b.save() == c.save(), "and goes on the same");
+    for (int k = 0; k < 72; ++k) quiet.step();
+    check(b.outside.empty(), "when the shells are gone the guns are out of it");
+    check(torn > 0, "they leave their marks on the ground");
+    const Company &hit = b.companies[size_t(t)], &whole = quiet.companies[size_t(t)];
+    check(hit.men < whole.men && hit.men > whole.men / 3, "forty heavy and 120 medium shells cost a company that is dug in some of its men, not all"), printf("      %d men against %d\n", hit.men, whole.men);
+    Battle far = shore(3);
+    far.add("Polish rifle company", "coast", 1, 6000, 4000, 500, 700), far.add("German rifle company", "ours", 0, 6100, 4100, 500, 0);
+    far.outside.push_back({kOutside + 1, Side::Germany, gun, 4, 6000, -9000, 40, far.tick, far.tick + 60, 6000, 4000, 150});
+    for (int k = 0; k < 30; ++k) far.step();
+    check(far.outside.size() == 1 && far.outside[0].rounds == 40, "nobody fires where his own people stand");
+}
+
 static void saving() {
     // In the middle of a fight, with a staff in the middle of its games.
     Battle b = brawl(11);
@@ -596,7 +645,7 @@ static void staffs() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), shelled(), saving(), staffs();
+    ground(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

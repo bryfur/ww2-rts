@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+# Names made by two families or two scripts: the pack takes a name once. Reads out/assets here and in the trees beside this one. Run through tools/dev/run.
+import glob, json, os, sys
+import numpy as np
+os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..'))
+who = {}
+for note in sorted(glob.glob('out/assets/made/*.json') + glob.glob('../a-*/out/assets/made/*.json')):
+    m = json.load(open(note)); tree = note.split('/out/')[0] if note[0] == '.' else '.'
+    if m['draft']: continue
+    for o in m['outputs']:
+        path = f'{tree}/{o}'
+        if not os.path.exists(path): continue
+        for q in json.loads(bytes(np.load(path)['header']).decode())['models']: who.setdefault(q['name'], {}).setdefault(o, set()).add(tree)
+bad = {n: w for n, w in who.items() if len(w) > 1}
+for n, w in sorted(bad.items()): print(n, *(f"{o} ({', '.join(sorted(t))})" for o, t in w.items()), sep='  ')
+sys.exit(bool(bad))

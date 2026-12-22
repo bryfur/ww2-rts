@@ -76,7 +76,7 @@ class Director {
 public:
     explicit Director(const Bank& bank) : bank_(bank) {}
     void update(const Moment& m, Mixer& mix);
-    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0; } stats;
+    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0, work = 0; } stats;       // work: for beats begun in this picture, in companies
 
 private:
     struct Impact { double due; Shot shot; bool whistled; float speed; };       // speed: when it strikes, metres a second
@@ -89,6 +89,7 @@ private:
         int from = 0, until = -1;                               // the shots planned are those between these two, seconds
         bool planned = false, seen = true;                      // planned: `plan` is made; not for one too far away
         double time = 0;                                        // seconds shown up to
+        float waited = 0;                                       // real seconds a new beat has waited for its turn
         std::vector<Shot> plan;                                 // in order of time
         size_t next = 0;
         std::vector<Impact> flying;
@@ -132,6 +133,7 @@ private:
     float due(double t, double t0) const { return float(std::max(0.0, t - t0) / double(times_)); }
     bool chance(float perSecond) { return u() < perSecond * dt_; }
     float u();
+    void strike(Play p, Mixer& mix);                               // plays it, but not the same recording again
 
     const Bank& bank_;
     Listener ear_;
@@ -148,6 +150,7 @@ private:
     std::vector<Wanted> wanted_;
     std::vector<uint64_t> on_;                                  // loops asked for in the last frame
     double real_ = 0, minutes_ = -1;                            // real seconds since the start
+    size_t work_ = 0;                                           // done for new beats in this picture, in companies
     float times_ = 1, dt_ = 0, day_ = 1, fear_ = 0;             // speed against real time; what the birds make of the noise
     float rate_ = 0, guns_ = 0, rattle_ = 0;                    // small arms, guns and rattles asked for lately, about twice the number a second
     sim::Weather weather_;
@@ -157,5 +160,7 @@ private:
     float wingX_ = 0, wingY_ = 0, wingDx_ = 0, wingDy_ = 0;
     bool wingUp_ = false;
     uint64_t dice_ = 1;
+    uint8_t turn_ = 0;
+    uint8_t takes_[kSounds][3] = {};                            // the last ones played, plus one
 };
 }  // namespace sound

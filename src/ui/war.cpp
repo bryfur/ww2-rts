@@ -157,21 +157,60 @@ void Ui::hear(app::Game& g, const Event& e) {
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
     }
-    n.text = t;
+    if (t.find("Historical date of the attack") != std::string::npos) {       // a note of whoever made the table
+        if (!e.other) return;
+        t = whose + " attacks " + the(c.nations[e.other].name);
+    }
+    // What did not come about: the player knows what he called off, and of others only what they do is news.
+    if (t.find(" does not act, for the condition does not hold: ") != std::string::npos) return;
+    if (const size_t no = t.find(" does not: "); no != std::string::npos) {
+        if (e.nation != me) return;
+        t = e.other ? "The attack on " + the(c.nations[e.other].name) + " is called off" : "The order is not given: " + t.substr(no + 11);
+    }
+    // Its word to one we are at war with already comes before all other reasons.
+    auto stands = [&]() -> std::string {
+        const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;
+        if (by < 0 || us < 0) return "";
+        std::string whom;                                       // those we have attacked; France fights as well, but not for that is Britain at war
+        const auto& d = *c.cabinets.data;
+        for (size_t q = 0; q < d.questions.size(); ++q) if (const auto& k = c.cabinets.states.crisis(int(q)); k.claimant == us && k.fought && d.questions[q].target >= 0) if (const int p = d.questions[q].target; p != by && c.cabinets.states.stands(by, p, us)) if (const std::string name = the(d.powers[size_t(p)].name); whom.find(name) == std::string::npos) whom += (whom.empty() ? "" : " and ") + name;
+        return whom;
+    };
+    // What a government makes ready for: "France will fight: it trusts Germany no longer; ..." does not say for whom.
+    if (const size_t fights = t.find(" will fight: "); fights != std::string::npos) if (const std::string whom = stands(); !whom.empty()) t = t.substr(0, fights) + " will fight for " + whom + ": it has promised to stand by it.";
+    // A war: who, against whom, and why, for somebody who does not know the summer of 1939.
+    std::string why;
+    if (e.what == Event::War) {
+        // "France declares war on Germany: it has given ...; it trusts ...", or the older "... on Germany. France will fight: it trusts ..."
+        const size_t dot = t.find(". "), first = t.find(": ");
+        if (const size_t cut = std::min(dot, first); cut != std::string::npos) {
+            why = capital(t.substr(cut + 2)), t.resize(cut);
+            if (const size_t colon = why.find(": "); cut == dot && colon != std::string::npos) why = capital(why.substr(colon + 2));
+            if (why.back() != '.') why += '.';
+        }
+        const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;
+        if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It has promised to stand by " + whom + "."; }
+        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union") why = "It takes the land beyond the line that Berlin and Moscow agreed on. It is not at war with us.";
+    }
+    if (e.what == Event::War || e.what == Event::Note) {
+        for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");
+    }
+    n.text = why.empty() ? t : t + ". " + why;
+    if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && c.hour - e.hour < 24) typed();
-    if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at);
+    if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
 }
 
-void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at) {
+void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at, const std::string& why) {
     const int hold = warHolds_[k];
     if (g.paused && k != MorningReport) return;
     if (hold == 2) g.paused = true;
     else if (hold == 1 && g.pace.hold(60)) {}                   // a minute a second for a moment, and on
     else if (k != MorningReport && k != StaffAsks) return;
-    call(g, text, k == StaffAsks && asking_ >= 0 ? "It goes on with its own plan until you answer." : "", at, k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing);
+    call(g, text, k == StaffAsks && asking_ >= 0 ? "It goes on with its own plan until you answer." : why, at, k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing);
     sound::play(sound::Cue::Telegram);
     g.report((hold ? "war held: " : "slip: ") + text);
 }

@@ -3,7 +3,7 @@
 # Several models, with a space between them: one of them by chance for each vehicle, since a row of the orders of battle often stands for a mixture (its note in vehicles.tsv says of what).
 # from, until: the days between which a line holds, 1940-05-01; empty: no limit; until is the first day it no longer holds. The line of September 1939 stands first in each group, for readers that know only three columns.
 part	nation	model	from	until
-# Traffic of the towns and roads, building sites: no army's. Before the armies' lorries, since 'lorry' is found in 'civil lorry' too.
+# Traffic of the towns and roads, building sites: no army's. Which types were about, and that German fire engines turned from red to green in the middle of 1938, is assumed. Before the armies' lorries, since 'lorry' is found in 'civil lorry' too.
 civil car	Poland	CivilCarPolish
 civil car	*	CivilCar
 taxi	Poland	TaxiPolish
@@ -35,62 +35,105 @@ steam roller	*	SteamRoller
 concrete mixer	*	ConcreteMixer
 tip wagon	*	TipWagon
 field locomotive	*	FieldLoco
-# Germany. All dates from memory. 1937-07-12: the order that ended the coat of three colours. 1939-08-26: the white crosses, painted on in the last days of August. 1940-03-01: black crosses edged with white were general by the spring.
-# New marks come some two months after the factories began: Panzer III G April 1940, H October 1940, J March 1941; IV D October 1939, E September 1940, F April 1941; 38(t) B January 1940, E November 1940.
-Panzer IV	Germany	Pz4	1939-08-26	1940-03-01
-Panzer IV	Germany	Pz4_1937		1939-08-26
-Panzer IV	Germany	Pz4D	1940-03-01	1940-10-01
-Panzer IV	Germany	Pz4D Pz4D Pz4E	1940-10-01	1941-05-01
-Panzer IV	Germany	Pz4D Pz4E Pz4E Pz4F	1941-05-01	
-Panzer III (5 cm)	Germany	Pz3G		1940-11-01
-Panzer III (5 cm)	Germany	Pz3G Pz3H	1940-11-01	1941-04-01
-Panzer III (5 cm)	Germany	Pz3G Pz3H Pz3H Pz3J	1941-04-01	
-Panzer III	Germany	Pz3	1939-08-26	1940-03-01
-Panzer III	Germany	Pz3_1937		1939-08-26
-Panzer III	Germany	Pz3F	1940-03-01	
-Panzer II	Germany	Pz2	1939-08-26	1940-03-01
-Panzer II	Germany	Pz2_1937		1939-08-26
-Panzer II	Germany	Pz2_1940	1940-03-01	
-Panzer I	Germany	Pz1	1939-08-26	1940-03-01
+# Germany. Coats and crosses. Sources: C. Ankerstjerne, 'German Armor Camouflage' and 'German Armor Balkenkreuz' (panzerworld.com), who prints the orders in English; H is historyofwar.org, one article for each mark; W is Wikipedia.
+# 1937-07-12: the order for dark grey and brown in place of the three colours, only when a new coat was due anyhow; hence the mixtures. 2 November 1938: all to be painted over at once; done by 1939-01-01 is assumed.
+# 1939-08-01: white crosses, ordered 'immediately' on 13 and 15 July 1939; the fortnight is assumed. 1939-12-01: open crosses, none in front or on turrets, ordered 26 October, in the bulletin of 7 November 1939; the weeks to paint them are assumed.
+# 1940-07-31: brown given up to save paint; so new marks after that are all grey, older vehicles keep it (assumed). A mark reaches the troops two months after its making began: assumed throughout. All shares within a line are assumed.
+# Panzer IV: C made September 1938 to August 1939, D October 1939 to May 1941, E September 1940 to April 1941, F from April 1941 (H).
+Panzer IV	Germany	Pz4	1939-08-01	1939-12-01
+Panzer IV	Germany	Pz4_1937		1939-08-01
+Panzer IV	Germany	Pz4_1940	1939-12-01	1940-02-01
+Panzer IV	Germany	Pz4_1940 Pz4_1940 Pz4D	1940-02-01	1940-11-01
+Panzer IV	Germany	Pz4_1940 Pz4D Pz4D Pz4E	1940-11-01	1941-06-01
+Panzer IV	Germany	Pz4D Pz4E Pz4E Pz4F	1941-06-01	
+# Panzer III with the 5 cm gun: G had it from July 1940 on and was made until February 1941, H October 1940 to April 1941, J from March 1941 (H).
+Panzer III (5 cm)	Germany	Pz3G		1940-12-01
+Panzer III (5 cm)	Germany	Pz3G Pz3G Pz3H	1940-12-01	1941-05-01
+Panzer III (5 cm)	Germany	Pz3G Pz3H Pz3H Pz3J	1941-05-01	
+# Panzer III with the 3.7 cm gun: D made January to June 1938, E December 1938 to October 1939, F September 1939 to July 1940 (H). A to C, 1937, have no model and look like the D.
+Panzer III	Germany	Pz3	1939-08-01	1939-12-01
+Panzer III	Germany	Pz3_1937		1939-08-01
+Panzer III	Germany	Pz3F	1939-12-01	
+# Panzer II: in service from 1936 (assumed); the early marks look like the c.
+Panzer II	Germany	Pz2	1939-08-01	1939-12-01
+Panzer II	Germany	Pz2_1937		1939-08-01
+Panzer II	Germany	Pz2_1940	1939-12-01	
+# Panzer I: made from 1934 on (W); all began in three colours. The two shares between the orders are assumed.
+Panzer I	Germany	Pz1	1939-08-01	1939-12-01
 Panzer I	Germany	Pz1_1936		1937-07-12
-Panzer I	Germany	Pz1_1937	1937-07-12	1939-08-26
-Panzer I	Germany	Pz1_1940	1940-03-01	
-command tank	Germany	PzCommand	1939-08-26	1940-03-01
+Panzer I	Germany	Pz1_1936 Pz1_1936 Pz1_1937	1937-07-12	1938-07-01
+Panzer I	Germany	Pz1_1936 Pz1_1937 Pz1_1937	1938-07-01	1939-01-01
+Panzer I	Germany	Pz1_1937	1939-01-01	1939-08-01
+Panzer I	Germany	Pz1_1940	1939-12-01	
+# Command tanks: the small one from 1935 (assumed), the large one on the Panzer III D June 1938 to March 1939 (H).
+command tank	Germany	PzCommand	1939-08-01	1939-12-01
 command tank	Germany	PzCommand_1936		1937-07-12
-command tank	Germany	PzCommand_1937	1937-07-12	1939-08-26
-command tank	Germany	PzCommand_1940	1940-03-01	
-35(t)	Germany	Pz35	1939-08-26	1940-03-01
-35(t)	Germany	Pz35_1937		1939-08-26
-35(t)	Germany	Pz35_1940	1940-03-01	
-38(t)	Germany	Pz38	1939-08-26	1940-03-01
-38(t)	Germany	Pz38_1937		1939-08-26
-38(t)	Germany	Pz38B	1940-03-01	1940-12-01
-38(t)	Germany	Pz38B Pz38E	1940-12-01	
+command tank	Germany	PzCommand_1936 PzCommand_1936 PzCommand_1937	1937-07-12	1938-07-01
+command tank	Germany	PzCommand_1936 PzCommand_1937 PzCommand_1937	1938-07-01	1939-01-01
+command tank	Germany	PzCommand_1937	1939-01-01	1939-08-01
+command tank	Germany	PzCommand_1940	1939-12-01	
+# Panzer 35(t): 218 taken over from the Czech army in March 1939 (W).
+35(t)	Germany	Pz35	1939-08-01	1939-12-01
+35(t)	Germany	Pz35_1937		1939-08-01
+35(t)	Germany	Pz35_1940	1939-12-01	
+# Panzer 38(t): that the first came in May 1939, B to D in the spring of 1940 and E at the end of 1940 is assumed. The order of July 1939 does not name it; its crosses are those of the 35(t).
+38(t)	Germany	Pz38	1939-08-01	1939-12-01
+38(t)	Germany	Pz38_1937		1939-08-01
+38(t)	Germany	Pz38B	1939-12-01	1940-12-01
+38(t)	Germany	Pz38B Pz38B Pz38E	1940-12-01	1941-05-01
+38(t)	Germany	Pz38B Pz38E	1941-05-01	
+# StuG III A made January to May 1940; Panzerjaeger I from March 1940; 15 cm gun on the Panzer I in February 1940 (all W). Before that nothing asks for them.
 assault gun	Germany	StuG3
 self-propelled 47 mm	Germany	PzJager1
 self-propelled 150 mm	Germany	SIG33
+# Dummy tanks: used in exercises until the first real ones came; that the troops still had them in 1936 is assumed.
 dummy tank	Germany	DummyTank
-armoured car	Germany	Car222 Car222 Car222 Car231 Kfz13	1939-08-26	1940-03-01
+# Armoured cars: Kfz. 13 made 1932 to 1934, gone from the troops by 1941 (H); 221 from 1935 or 1936, 222 from 1938 (H); 231 with six wheels 1932 to 1936, with eight from 1937 (W).
+armoured car	Germany	Car222 Car222 Car222 Car231 Kfz13	1939-08-01	1939-12-01
 armoured car	Germany	Car222_1936 Car231_1936 Kfz13_1936		1937-07-12
-armoured car	Germany	Car222_1937 Car222_1937 Car231_1937 Kfz13	1937-07-12	1939-08-26
-armoured car	Germany	Car222_1940 Car222_1940 Car222_1940 Car231_1940 Kfz13	1940-03-01	1941-01-01
+armoured car	Germany	Car222_1936 Car231_1936 Kfz13_1936 Car222_1937 Car222_1937 Car231_1937 Kfz13_1937	1937-07-12	1939-01-01
+armoured car	Germany	Car222_1937 Car222_1937 Car231_1937 Kfz13_1937	1939-01-01	1939-08-01
+armoured car	Germany	Car222_1940 Car222_1940 Car222_1940 Car231_1940 Kfz13_1940	1939-12-01	1941-01-01
 armoured car	Germany	Car222_1940 Car222_1940 Car231_1940	1941-01-01	
-lorry	Germany	GermanTruck GermanTruck GermanTruck GermanTruck SixWheeler	1937-07-12	
+# Lorries, tractors, staff cars, wagons: the orders for the coat held for all equipment of the army. Which types, and in what share, is assumed.
+lorry	Germany	GermanTruck GermanTruck GermanTruck GermanTruck SixWheeler	1939-01-01	
 lorry	Germany	GermanTruck_1936		1937-07-12
-gun tractor	Germany	HalfTrack SdKfz10 SdKfz7	1937-07-12	
+lorry	Germany	GermanTruck_1936 GermanTruck	1937-07-12	1939-01-01
+# Tractors: as for the lorries.
+light gun tractor	France	P17
+gun tractor	Germany	HalfTrack SdKfz10 SdKfz7	1939-01-01	
 gun tractor	Germany	HalfTrack_1936 SdKfz7_1936		1937-07-12
-infantry carrier	Germany	SdKfz251	1939-08-26	1940-03-01
-infantry carrier	Germany	SdKfz251_1937		1939-08-26
-infantry carrier	Germany	SdKfz251_1940 SdKfz251_1940 SdKfz251_1940 SdKfz251_10 SdKfz251_3	1940-03-01	1941-05-01
-infantry carrier	Germany	SdKfz251_1940 SdKfz251_1940 SdKfz251_10 SdKfz250	1941-05-01	
-staff car	Germany	Kfz15 Kfz15 Kubelwagen CrewCar StaffCar	1937-07-12	1940-07-01
+gun tractor	Germany	HalfTrack_1936 SdKfz7_1936 HalfTrack SdKfz10 SdKfz7	1937-07-12	1939-01-01
+# Sd.Kfz. 251: from 1939 (W); that /3 and /10 were there in 1940 is assumed. Sd.Kfz. 250: from 1941 (W). The order for crosses does not name carriers: that they wore them is assumed.
+infantry carrier	Germany	SdKfz251	1939-08-01	1939-12-01
+infantry carrier	Germany	SdKfz251_1937		1939-08-01
+infantry carrier	Germany	SdKfz251_1940	1939-12-01	1940-05-01
+infantry carrier	Germany	SdKfz251_1940 SdKfz251_1940 SdKfz251_1940 SdKfz251_10 SdKfz251_3	1940-05-01	1941-06-01
+infantry carrier	Germany	SdKfz251_1940 SdKfz251_1940 SdKfz251_10 SdKfz250	1941-06-01	
+# Staff cars: the Volkswagen (Type 82) was made from February 1940 (W); the rest is assumed.
+staff car	Germany	Kfz15 Kfz15 Kubelwagen CrewCar StaffCar	1939-01-01	1940-05-01
 staff car	Germany	CrewCar_1936 StaffCar		1937-07-12
-staff car	Germany	Kfz15 Kubelwagen Kubelwagen82 Kubelwagen82 StaffCar	1940-07-01	
-machine-gun wagon	Germany	WagonMg	1937-07-12	
+staff car	Germany	CrewCar_1936 CrewCar Kfz15 StaffCar	1937-07-12	1939-01-01
+staff car	Germany	Kfz15 Kubelwagen Kubelwagen82 Kubelwagen82 StaffCar	1940-05-01	
+# Machine-gun wagon: as for the lorries.
+machine-gun wagon	Germany	WagonMg	1939-01-01	
 machine-gun wagon	Germany	WagonMg_1936		1937-07-12
-LT vz. 35	*	Pz35_1937
-R-2 tank	*	Pz35_1937
-Swiss Panzerwagen	*	Pz38_1937
+machine-gun wagon	Germany	WagonMg_1936 WagonMg	1937-07-12	1939-01-01
+# Engineers' gear and what other armies had of these types: no dates known.
+# Polish tankettes: both kinds served side by side; two to one is assumed.
+TKS tankette	Poland	Tks Tks Tk3
+# Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
+heavy machine	Slovakia	SlovakHmg
+lorry	Slovakia	SlovakTruck
+20 mm anti-aircraft	Slovakia	Flak20Oerlikon
+75 mm mountain	Germany	Mountain75Gebg36	1938-06-01	
+75 mm mountain	Germany	Mountain75		1938-06-01
+old heavy MG 08	Germany	GermanHmg08
+100 mm vz. 30	Germany	Howitzer100Skoda30
+150 mm vz. 25	Germany	Howitzer150Skoda25
+LT vz. 35	*	Lt35
+R-2 tank	*	R2
+Swiss Panzerwagen	*	Pz39
 rubber boat, small	*	BoatSmall
 rubber boat	*	BoatLarge
 assault boat	*	AssaultBoat
@@ -149,7 +192,6 @@ lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
-light gun tractor	France	P17
 supply carrier	France	UE
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
@@ -183,12 +225,80 @@ flat wagon	*	Flatcar
 50 mm mortar	Poland	Mortar46
 81 mm mortar	Poland	MortarPolish
 25 mm anti-aircraft	*	Flak25
-37 mm anti-aircraft	Germany	Flak37
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
 horse wagon	Poland	WagonPolish
-# Dress: soldiers of an army, a trade or a year for which src/units/cast.cpp, dressUp(), has no figure of its own. The years in which the old German helmet gave way are ours.
+staff officer	Germany	GermanStaffOfficer
+staff officer	Poland	PolishStaffOfficer
+officer	Germany	GermanOfficer
+leader	Germany	GermanLeader GermanNco
+leader	Poland	PolishLeader
+leader	Soviet Union	SovietLeader
+man at rest	Germany	GermanRest
+man at rest	Poland	PolishRest
+man at rest	Soviet Union	SovietRest
+scrape	*	Scrape_1
+foxhole	*	Foxhole_1
+gun nest	*	Nest_1
+gun pit	*	GunPit_1
+# People of the invaded country on the roads: src/units/cast.cpp, onFoot().
+winter fleeing man	Poland	PolishFarmManWinter PolishTownManWinter
+winter fleeing man	Soviet Union	EasternFarmManWinter
+winter fleeing man	Germany	GermanFarmManWinter GermanTownManWinter
+winter fleeing man	*	FrenchFarmManWinter FrenchTownManWinter
+winter fleeing woman	Poland	PolishFarmWomanWinter PolishTownWomanWinter
+winter fleeing woman	Soviet Union	EasternFarmWomanWinter
+winter fleeing woman	Germany	GermanFarmWomanWinter GermanTownWomanWinter
+winter fleeing woman	*	FrenchFarmWomanWinter FrenchTownWomanWinter
+winter fleeing old man	*	PolishOldManWinter
+winter fleeing old woman	*	PolishOldWomanWinter
+winter fleeing boy	Germany	GermanBoyWinter
+winter fleeing boy	*	PolishBoyWinter
+winter fleeing girl	Germany	GermanGirlWinter
+winter fleeing girl	*	PolishGirlWinter
+fleeing man	Poland	PolishFarmMan PolishTownMan
+fleeing man	Soviet Union	EasternFarmMan
+fleeing man	Germany	GermanFarmMan GermanTownMan
+fleeing man	*	FrenchFarmMan FrenchTownMan
+fleeing woman	Poland	PolishFarmWoman PolishTownWoman
+fleeing woman	Soviet Union	EasternFarmWoman
+fleeing woman	Germany	GermanFarmWoman GermanTownWoman
+fleeing woman	*	FrenchFarmWoman FrenchTownWoman
+fleeing old man	*	PolishOldMan
+fleeing old woman	*	PolishOldWoman
+fleeing boy	Germany	GermanBoy
+fleeing boy	*	PolishBoy
+fleeing girl	Germany	GermanGirl
+fleeing girl	*	PolishGirl
+cart of a family	*	PeasantCart.2 PeasantCart
+75 mm mountain	Slovakia	Mountain75Slovak
+100 mm howitzer	Slovakia	Howitzer100Slovak
+100 mm howitzer	Germany	Howitzer100German
+81 mm mortar	Slovakia	MortarSlovak
+60 mm mortar	Romania	Mortar60Romanian
+60 mm mortar	*	Mortar60
+37 mm Skoda	Yugoslavia	Skoda37Yugoslav
+37 mm Skoda	*	Skoda37
+47 mm Böhler	Italy	Bohler47Italian
+47 mm Böhler	Netherlands	Bohler47Dutch
+47 mm Böhler	Romania	Bohler47Romanian
+47 mm Böhler	*	Bohler47
+47 mm FRC	*	Frc47
+65 mm mountain	*	Gun65
+37 mm infantry	*	InfGun37
+57 mm infantry	*	InfGun57
+120 mm howitzer	*	Howitzer120
+37 mm anti-aircraft	Soviet Union	Flak37Soviet
+37 mm anti-aircraft	*	Flak37
+37 mm anti-aircraft	Germany	Flak37
+# A gun's team: the pairs in front pull by long traces past those behind; the drivers ride the near, or left, horses. Without these models all are HorseDraught.
+near horse in front	*	HorseLeadNear
+horse in front	*	HorseLead
+near horse at the pole	*	HorseDraughtNear
+# Dress: soldiers of an army, a trade or a year for which src/units/cast.cpp, dressUp(), has no figure of its own.
+# The old German helmet: the new one was accepted on 25 June 1935 and more than a million were made in two years (Wikipedia, "Stahlhelm"); collectors see the old one
+# in many pictures of 1939 and 1940 (germanhelmetvault.com/heer). No order to hand it in was found: the dates and the shares (all, one in three, one in thirteen) are ours.
 wounded man	Germany	GermanWounded
 driver in uniform	Germany	GermanDriver
 bare engineer	Germany	GermanEngineerBare
@@ -219,8 +329,6 @@ bare engineer	United Kingdom	BritishEngineerBare
 armed engineer	United Kingdom	BritishEngineer
 signaller	United Kingdom	BritishSignaller BritishWireless
 medic	United Kingdom	BritishMedic
-staff officer	Germany	GermanStaffOfficer
-staff officer	Poland	PolishStaffOfficer
 winter rifleman	Germany	GermanWinter
 winter rifleman	Poland	PolishWinter
 winter rifleman	Soviet Union	SovietWinter
@@ -228,7 +336,8 @@ winter rifleman	Austria	AustrianWinter
 winter rifleman	Czechoslovakia	CzechWinter
 rifleman	Germany	GermanEarlyRifle		1937-07-01
 rifleman	Germany	GermanEarlyRifle GermanRifle GermanRifle	1937-07-01	1938-10-01
-rifleman	Germany	GermanRifle	1938-10-01	
+rifleman	Germany	GermanRifle GermanRifle GermanRifle GermanEarlyRifle.2	1938-10-01	1941-01-01
+rifleman	Germany	GermanRifle	1941-01-01	
 rifleman	Austria	AustrianRifle
 rifleman	Czechoslovakia	CzechRifle
 rifleman	France	FrenchRifle
@@ -237,7 +346,8 @@ rifleman	Slovakia	SlovakRifle
 rifleman	Spain	NationalRifle
 light gunner	Germany	GermanEarlyLmg		1937-07-01
 light gunner	Germany	GermanEarlyLmg GermanLmg GermanLmg	1937-07-01	1938-10-01
-light gunner	Germany	GermanLmg	1938-10-01	
+light gunner	Germany	GermanLmg GermanLmg GermanLmg GermanEarlyLmg	1938-10-01	1941-01-01
+light gunner	Germany	GermanLmg	1941-01-01	
 light gunner	Austria	AustrianLmg
 light gunner	Czechoslovakia	CzechLmg
 light gunner	France	FrenchLmg
@@ -246,7 +356,8 @@ light gunner	Slovakia	SlovakLmg
 light gunner	Spain	NationalLmg
 unarmed soldier	Germany	GermanEarlyBare		1937-07-01
 unarmed soldier	Germany	GermanEarlyBare GermanBare GermanBare	1937-07-01	1938-10-01
-unarmed soldier	Germany	GermanBare	1938-10-01	
+unarmed soldier	Germany	GermanBare GermanBare GermanBare GermanEarlyBare	1938-10-01	1941-01-01
+unarmed soldier	Germany	GermanBare	1941-01-01	
 unarmed soldier	Austria	AustrianBare
 unarmed soldier	Czechoslovakia	CzechBare
 unarmed soldier	France	FrenchBare
@@ -267,33 +378,6 @@ leader	United Kingdom	BritishLeader
 man at rest	United Kingdom	BritishRest
 leader	Slovakia	SlovakLeader
 man at rest	Slovakia	SlovakRest
-officer	Germany	GermanOfficer
-leader	Germany	GermanLeader GermanNco
-leader	Poland	PolishLeader
-leader	Soviet Union	SovietLeader
-man at rest	Germany	GermanRest
-man at rest	Poland	PolishRest
-man at rest	Soviet Union	SovietRest
-scrape	*	Scrape_1
-foxhole	*	Foxhole_1
-gun nest	*	Nest_1
-gun pit	*	GunPit_1
-# People of the invaded country on the roads: src/units/cast.cpp, onFoot().
-fleeing man	Poland	PolishFarmMan PolishTownMan
-fleeing man	Soviet Union	EasternFarmMan
-fleeing man	Germany	GermanFarmMan GermanTownMan
-fleeing man	*	FrenchFarmMan FrenchTownMan
-fleeing woman	Poland	PolishFarmWoman PolishTownWoman
-fleeing woman	Soviet Union	EasternFarmWoman
-fleeing woman	Germany	GermanFarmWoman GermanTownWoman
-fleeing woman	*	FrenchFarmWoman FrenchTownWoman
-fleeing old man	*	PolishOldMan
-fleeing old woman	*	PolishOldWoman
-fleeing boy	Germany	GermanBoy
-fleeing boy	*	PolishBoy
-fleeing girl	Germany	GermanGirl
-fleeing girl	*	PolishGirl
-cart of a family	*	PeasantCart.2 PeasantCart
 # Those who work behind the front: src/units/cast.cpp, atWork().
 groundman	Poland	PolishGroundman
 groundman	France	FrenchGroundman
@@ -315,31 +399,38 @@ railwayman	*	GermanRailwayman
 # another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
 PZL.23	*	P23
 PZL.37	*	P37
+PZL P.7	*	P7
 PZL P.	*	P11
 RWD-14	*	Rwd14
-Lublin R	*	Rwd14
+Lublin R	*	LublinR13
 Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
 Ju 87	*	Ju87
-Ju 88	*	He111
-Ju 52	*	Ju52
 He 111	*	He111
+Ju 88	*	Ju88
+Ju 52 bomber	*	Ju52Bomber
+Ju 52	*	Ju52
 He 45	*	Hs126
-He 46	*	Hs126
-He46	*	Hs126
+He 46	*	He46
+He46	*	He46
 Do 17	*	Do17
 Bf 109	*	Bf109
 Bf 110	*	Bf110
 Hs 123	*	Hs123
 Hs 126	*	Hs126
 Fi 156	*	Fi156
-Ar 68	*	He51
+He 51	*	He51
+CR.32	*	CR32
+Fokker G	*	FokkerG1
+Fokker D.XXI	*	FokkerD21
+Ar 68	*	Ar68
 I-15bis and	*	I15bis R5
 SB and I-15	*	SB SB I15bis
 SB and R-5	*	SB SB R5
 I-16	*	I16 I16 I15bis
 I-15bis	*	I15bis
-DI-6	*	I15
-DB-3	*	SB
+I-15	*	I15
+DI-6	*	DI6
+DB-3	*	DB3
 TB-3	*	TB3
 R-10	*	R5
 R-5	*	R5
@@ -347,23 +438,26 @@ SB	*	SB
 Morane	*	MS406
 Curtiss	*	H75
 Bloch 15	*	Bloch152
-Dewoitine	*	MS406
-Nieuport 62	*	MS406
+Dewoitine	*	D510 MS406
+Nieuport 62	*	NiD62
 Potez 63	*	Potez63
-Mureaux	*	Lysander
-Breguet 27	*	R5
+Mureaux	*	Mureaux115
+Breguet 27	*	Breguet27
+Potez 25 & 39	*	Potez39
 Potez 25	*	R5
-Potez 39	*	Lysander
-Potez 540	*	LeO451
-Amiot 143	*	LeO451
-Bloch 131	*	LeO451
+Potez 39	*	Potez39
+Potez 540	*	Potez540
+Amiot 143	*	Amiot143
+Bloch 131	*	Bloch131
+Bloch 210	*	Bloch210
 Bloch 2	*	LeO451
-Farman 22	*	LeO451
+Farman 22	*	Farman222
+LeO 45	*	LeO451
 LeO 25	*	LeO451
-Anson I and Battle	*	Battle Battle Blenheim1
-Anson I and Hampden	*	Blenheim Blenheim Blenheim1
-Anson I and Wellington	*	Wellington Wellington Blenheim1
-Anson I and Whitley	*	Whitley Whitley Blenheim1
+Anson I and Battle	*	Battle Battle Anson
+Anson I and Hampden	*	Hampden Hampden Anson
+Anson I and Wellington	*	Wellington Wellington Anson
+Anson I and Whitley	*	Whitley Whitley Anson
 Heyford	*	Whitley
 Harrow	*	Wellington
 Hind and Spitfire	*	Spitfire
@@ -376,11 +470,18 @@ Blenheim I	*	Blenheim1
 Battle	*	Battle
 Wellington	*	Wellington
 Whitley	*	Whitley
-Hampden	*	Blenheim
-Hudson	*	Blenheim
-Anson	*	Blenheim1
+Hampden	*	Hampden
+Hudson	*	Hudson
+Anson	*	Anson
 Lysander	*	Lysander
 Gladiator	*	Gladiator
-Hector	*	Gladiator
-Hind	*	Gladiator
+Sunderland	*	Sunderland
+He 115	*	He115
+Do 18	*	Do18
+He 59	*	He59
+He 60	*	He60
+London	*	London
+Stranraer	*	London
+Hector	*	Hind
+Hind	*	Hind
 Vildebeest	*	Gladiator

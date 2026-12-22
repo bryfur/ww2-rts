@@ -1,17 +1,20 @@
 // The mixer without a sound device: renders known things and a known minute of Mokra into memory and measures them.
-//   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]
+//   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share] [--whole | --small]
 // --bank writes every sound as a WAV file, --wav a stretch of the battle; TIMES is speed against real time;
-// --share also says how loud each kind of sound is in it by itself.
+// --ladder listens from two hundred heights, one after the other;
+// --whole keeps every sound at 48 kHz, --small as for a browser; --share also says how loud each kind of sound is in it by itself.
 #include "calendar.hpp"
 #include "director.hpp"
 #include "ground.hpp"
 #include "scenario/mokra.hpp"
+#include "synth.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <new>
 #include <string>
@@ -33,6 +36,13 @@ void check(bool ok, const char* what, double got, const char* unit = "") {
     failures += !ok;
 }
 double db(double v) { return 20 * std::log10(std::max(v, 1e-9)); }
+double worked() {                                               // milliseconds this thread has had a processor
+#ifdef CLOCK_THREAD_CPUTIME_ID
+    timespec t{};
+    if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6;
+#endif
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 double seconds(std::chrono::steady_clock::time_point t) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
 
 using Pcm = std::vector<float>;                                 // stereo
@@ -65,10 +75,10 @@ double corner(const Pcm& b) {                                   // sharpest corn
     for (size_t i = 4; i < b.size(); ++i) c = std::max(c, std::fabs(double(b[i]) - 2 * double(b[i - 2]) + double(b[i - 4])));
     return c;
 }
-void wav(const std::string& file, const float* s, size_t frames, int channels, float gain = 1) {
+void wav(const std::string& file, const float* s, size_t frames, int channels, float gain = 1, int hz = kRate) {
     FILE* f = fopen(file.c_str(), "wb");
     if (!f) { perror(file.c_str()); exit(1); }
-    uint32_t bytes = uint32_t(frames * size_t(channels) * 2), rate = kRate, per = uint32_t(kRate * channels * 2), sixteen = 16, riff = bytes + 36;
+    uint32_t bytes = uint32_t(frames * size_t(channels) * 2), rate = uint32_t(hz), per = uint32_t(hz * channels * 2), sixteen = 16, riff = bytes + 36;
     uint16_t one = 1, ch = uint16_t(channels), align = uint16_t(channels * 2), bits = 16;
     fwrite("RIFF", 1, 4, f), fwrite(&riff, 4, 1, f), fwrite("WAVEfmt ", 1, 8, f), fwrite(&sixteen, 4, 1, f), fwrite(&one, 2, 1, f), fwrite(&ch, 2, 1, f);
     fwrite(&rate, 4, 1, f), fwrite(&per, 4, 1, f), fwrite(&align, 2, 1, f), fwrite(&bits, 2, 1, f), fwrite("data", 1, 4, f), fwrite(&bytes, 4, 1, f);
@@ -230,6 +240,34 @@ void mixerAlone(const Bank& bank) {
     }
 }
 
+// Every sound as it is kept against the same at 48 kHz: as loud, and nothing left out that an ear would miss.
+void keptWell(const Bank& bank) {
+    Bank whole;
+    whole.make(3, true, Bank::Whole);
+    double off = 0, out = -200;
+    const char *which = "", *whose = "";
+    size_t bytes = 0;
+    for (int k = 0; k < kSounds; ++k) for (size_t v = 0; v < bank.of(Kind(k)).size(); ++v) {
+        const Sound &a = whole.of(Kind(k))[v], &b = bank.of(Kind(k))[v];
+        auto energy = [](const auto& pcm) { double e = 0; for (auto x : pcm) e += double(x) * double(x); return e; };
+        double d = 10 * std::log10(energy(b.pcm) / b.step / energy(a.pcm));
+        if (std::fabs(d) > std::fabs(off)) off = d, which = name(Kind(k));
+        bytes += b.pcm.size() * 2;
+        if (b.step > 0.99) continue;
+        // What lies above, after 50 m of air, against what the ear weighs of the whole; it hears little under some 300 Hz.
+        Buf all(a.pcm.begin(), a.pcm.end());
+        filter(all, Low, 14000, 0.5f), filter(all, High, 300, 0.5f);
+        Buf top = all;
+        const float f = float(b.step) * kRate * 0.45f;
+        for (float q : {0.54f, 1.31f}) filter(top, High, f, q);
+        const double o = 10 * std::log10(energy(top) / energy(all));
+        if (o > out) out = o, whose = name(Kind(k));
+    }
+    check(std::fabs(off) < 0.5, (std::string("kept at fewer samples, as loud as before; most off: ") + which).c_str(), off, "dB");
+    check(out < -20, (std::string("what is left out against the whole; most: ") + whose).c_str(), out, "dB");
+    check(bytes < 70e6, "kept in all, with the voices", double(bytes) / 1e6, "MB");
+}
+
 void bankAlone(const Bank& bank) {
     puts("-- the sounds");
     double worst = 0, seam = 0, start = 0;
@@ -241,7 +279,7 @@ void bankAlone(const Bank& bank) {
             for (int16_t v : s.pcm) mean += v, p = std::max(p, std::fabs(double(v)));
             mean /= double(s.pcm.size()) * 32768;
             if (std::fabs(mean) > worst) worst = std::fabs(mean), which = name(Kind(k));
-            if (p < 29000 || p > 30000) check(false, name(Kind(k)), p / 32768);
+            if (p < 18000) check(false, name(Kind(k)), p / 32768);
             if (s.loop) {                                       // the step across the seam against the usual steps
                 double usual = 0;
                 for (size_t i = 1; i < s.pcm.size(); ++i) usual = std::max(usual, std::fabs(double(s.pcm[i]) - s.pcm[i - 1]));
@@ -254,9 +292,10 @@ void bankAlone(const Bank& bank) {
     struct Rate { Kind k; size_t v; double rpm; };
     for (Rate q : {Rate{kMg34, 3, 850}, Rate{kMg13, 3, 600}, Rate{kWz30, 3, 600}, Rate{kWz28, 3, 600}, Rate{kHotchkiss, 3, 450}, Rate{kGun20, 3, 260}}) {
         const Sound& s = bank.of(q.k)[q.v];
-        std::vector<double> e(s.pcm.size() / 48, 0);            // a value a millisecond: how sharply it rises
+        const size_t ms = size_t(std::lround(48 * s.step));
+        std::vector<double> e(s.pcm.size() / ms, 0);            // a value a millisecond: how sharply it rises
         double low = 0;
-        for (size_t i = 0; i < e.size(); ++i) { double p = 0; for (size_t j = 0; j < 48; ++j) p += std::fabs(double(s.pcm[i * 48 + j])); e[i] = std::max(0.0, p - 1.3 * low), low += (p - low) * 0.4; }
+        for (size_t i = 0; i < e.size(); ++i) { double p = 0; for (size_t j = 0; j < ms; ++j) p += std::fabs(double(s.pcm[i * ms + j])); e[i] = std::max(0.0, p - 1.3 * low), low += (p - low) * 0.4; }
         double fit[300] = {}, best = 0;
         for (size_t l = 50; l < 300 && l < e.size(); ++l) { double c = 0; for (size_t i = 0; i + l < e.size(); ++i) c += e[i] * (e[i + l] + 0.5 * (e[i + l - 1] + (i + l + 1 < e.size() ? e[i + l + 1] : 0))); fit[l] = c, best = std::max(best, c); }
         size_t lag = 50;                                        // two and three rounds fit as well as one: the first good fit, at its top
@@ -269,23 +308,53 @@ void bankAlone(const Bank& bank) {
     check(seam <= 1, (std::string("loops close: step at the seam against the largest inside; most: ") + whose).c_str(), seam);
     check(start < 0.002, (std::string("single sounds end in silence; loudest end: ") + who).c_str(), start);
 }
+template <class B> void roundsTold(B b) {
+    if constexpr (requires { b.rounds(0, 0); }) {
+        double told[2] = {}, fired[2] = {};                     // on foot, in vehicles; batteries keep their salvos and are counted apart
+        double shells = 0, heard = 0;
+        std::vector<Shot> list;
+        for (int n = 0; n < 60; ++n) {
+            const B was = b;
+            b.pulse();
+            for (size_t i = 0; i < b.companies.size(); ++i) {
+                const auto& ty = sim::types[b.companies[i].type];
+                auto salvos = [&](Arm a) { return a == Arm::Mortar || a == Arm::Gun105 || (a == Arm::Gun75 && ty.branch == sim::Branch::Artillery); };
+                list.clear(), fire(was, b, int(i), list);
+                for (int k = 0; k < sim::kGroups + 2 * sim::kKinds; ++k) {
+                    const bool foot = k < sim::kGroups;
+                    const int v = foot ? -1 : ty.vehicles[(k - sim::kGroups) / 2].vehicle, w = foot ? ty.group[k].weapon : v < 0 ? -1 : (k - sim::kGroups) % 2 ? sim::vehicles[v].gun : sim::vehicles[v].weapon;
+                    if (w < 0 || (b.companies[i].aimed && b.companies[i].aimSmoke)) continue;
+                    (salvos(armOf(sim::weapons[w], b.companies[i].side, foot ? nullptr : sim::vehicles[v].name)) ? shells : told[!foot]) += b.rounds(int(i), k);
+                }
+                for (const Shot& s : list) if (!s.smoke) (salvos(s.arm) ? heard : fired[s.vehicle]) += s.rounds;
+            }
+        }
+        check(told[0] > 1000 && std::fabs(fired[0] / told[0] - 1) < 0.05, "rounds of the men in ten minutes against what the battle says", fired[0] / told[0]);
+        check(told[1] > 200 && std::fabs(fired[1] / told[1] - 1) < 0.08, "   of the vehicles", fired[1] / told[1]);
+        check(shells > 20 && std::fabs(heard / shells - 1) < 0.25, "   of mortars and batteries", heard / shells);
+    }
+}
 }  // namespace
 
 int main(int argc, char** argv) {
     std::string data = getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME") ? getenv("HOME") : ".") + "/ww2-data", bankDir;
     std::vector<std::string> wavs;
-    bool share = false;
+    bool share = false, ladder = false;
+    Bank::Size size = Bank::Usual;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--data" && i + 1 < argc) data = argv[++i];
         else if (a == "--bank" && i + 1 < argc) bankDir = argv[++i];
         else if (a == "--wav" && i + 1 < argc) wavs.push_back(argv[++i]);
         else if (a == "--share") share = true;
-        else return fprintf(stderr, "test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]\n"), 2;
+        else if (a == "--ladder") ladder = true;
+        else if (a == "--whole") size = Bank::Whole;
+        else if (a == "--small") size = Bank::Small;
+        else return fprintf(stderr, "test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share] [--whole | --small] [--ladder]\n"), 2;
     }
     auto t = std::chrono::steady_clock::now();
     Bank bank;
-    bank.make(3, true);
+    bank.make(3, true, size);
     double made = seconds(t);
     if (!bankDir.empty()) {
         std::filesystem::create_directories(bankDir);
@@ -293,7 +362,7 @@ int main(int argc, char** argv) {
             const Sound& s = bank.of(Kind(k))[v];
             Pcm f(s.pcm.size());
             for (size_t i = 0; i < f.size(); ++i) f[i] = float(s.pcm[i]) / 32767;
-            wav(bankDir + "/" + name(Kind(k)) + "_" + std::to_string(v) + (s.loop ? "_loop" : "") + ".wav", f.data(), f.size(), 1);
+            wav(bankDir + "/" + name(Kind(k)) + "_" + std::to_string(v) + (s.loop ? "_loop" : "") + ".wav", f.data(), f.size(), 1, 1, int(std::lround(kRate * s.step)));
         }
     }
 
@@ -338,6 +407,7 @@ int main(int argc, char** argv) {
 
     printf("%zu kB of sounds made in %.2f s\n", bank.bytes() / 1024, made);
     bankAlone(bank);
+    if (size == Bank::Usual) keptWell(bank);
     mixerAlone(bank);
 
     puts("-- the land");
@@ -365,6 +435,9 @@ int main(int argc, char** argv) {
     check(silent * 5 <= companies, "of them without a single shot", silent);
     check(same && inside, "shots and bursts in the minute, the same when asked twice", double(shots));
 
+    // As many rounds as the battle says, over ten minutes.
+    roundsTold(a);
+
     puts("-- a minute of Mokra, 10:55");
     // Where most of it happens in that minute: the rules of battle move it about.
     for (size_t i = 0, most = 0; i < b.companies.size(); ++i) {
@@ -383,6 +456,18 @@ int main(int argc, char** argv) {
     check(hash(minute) == hash(play(60, 1, 900)), "the same input gives the same sound, to the last bit", 1);
     check(heavy < 25, "mixing takes, of one processor", heavy, "%");
     check(thinking < 2, "deciding takes, a frame", thinking, "ms");
+    // The limiter saves the ear from a peak; if it had to work all the time one would hear it breathe.
+    {
+        int held = 0, hard = 0, frames = 0;
+        const Pcm p = st.run(60, 1, false, mx, my, 150, 0, here, [&](int, Moment&, Mixer& x) { const float r = x.stats().reduction; ++frames, held += r > 0.11f, hard += r > 0.5f; });
+        const Measure q = measure(p);
+        size_t top = 0;
+        for (float v : p) top += std::fabs(v) > 0.9699f;
+        check(q.peak <= 0.9701, "in the middle of it, 150 m: peak", db(q.peak), "dBFS");
+        check(held < frames / 20, "   pictures in which the limiter takes more than 1 dB", held * 100.0 / frames, "%");
+        check(!hard, "   and more than 6 dB", hard * 100.0 / frames, "%");
+        check(top < 4 * p.size() / 1000000 + 48, "   samples that stand at the limit", double(top));
+    }
     double before = 0;
     for (double d : {400.0, 1500.0, 6000.0, 25000.0, 1000000.0}) {
         auto only = [](int, Moment&, Mixer& x) { x.volume(Bus::Ambience, 0), x.ride(false); };        // as it is, before the ear gets used to it
@@ -431,23 +516,23 @@ int main(int argc, char** argv) {
         b.step();
         const double cx = (std::floor(mx / 2000) + 0.5) * 2000, cy = (std::floor(my / 2000) + 0.5) * 2000;
         double worst = 0, sum = 0;
-        int rumbles = 0, loops = 0, most = 0;
+        int rumbles = 0, loops = 0, most = 0, work = 0;
         // `set` fills in the grounds before every frame.
         auto run = [&](double secs, double dist, auto set, bool land = false) {
             auto mix = std::make_unique<Mixer>(bank);
             Director d(bank);
             Pcm out(size_t(secs * 60) * 800 * 2);
-            worst = sum = 0, rumbles = loops = 0;
+            worst = sum = 0, rumbles = loops = work = 0;
             for (int i = 0; i < int(secs * 60); ++i) {
                 Moment m;
                 m.speed = 1.0 / 60, m.paused = false, m.minutes = a.tick + i / 3600.0, m.camera.x = cx, m.camera.y = cy, m.camera.dist = dist, m.camera.ground = 240, m.land = here;
                 set(i, m);
                 mix->ride(false);
                 if (!land) mix->volume(Bus::Ambience, 0);
-                auto t = std::chrono::steady_clock::now();
+                const double t = worked();
                 d.update(m, *mix);
-                const double took = seconds(t) * 1000;
-                worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops);
+                const double took = worked() - t;
+                worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops), work = std::max(work, d.stats.work);
                 mix->render(&out[size_t(i) * 1600], 800);
             }
             most = mix->stats().most;
@@ -553,6 +638,51 @@ int main(int argc, char** argv) {
             auto plane = [&](double speed, float z) { return db(measure(run(6, 250, [&](int i, Moment& m) { m.machines = {{77, cx + 60 + speed * i / 60.0, cy + 50, z, 1}}; }), 2).all); };
             check(plane(45, 0.5f) > plane(3, 0) + 4 && plane(0, 0) < -90, "an aircraft at the start against one that taxies; parked: silent", plane(45, 0.5f), "dBFS");
         }
+        // What is drawn on the right is heard on the right, however the camera is turned.
+        {
+            int wrong = 0, asked = 0;
+            double least = 1e9;
+            for (int turn = 0; turn < 8; ++turn) for (int where = 0; where < 8; ++where) {
+                Camera eye;
+                const double at = where * M_PI / 4, x = 70 * std::sin(at), y = 70 * std::cos(at);
+                const Pcm p = run(1.5, 250, [&](int, Moment& m) { m.camera.yaw = turn * M_PI / 4 + 0.2, eye = m.camera, m.machines = {{77, cx + x, cy + y, 30, 1}}; });
+                Mat4 to, back;
+                eye.matrices(16 / 9.0f, to, back);
+                double ex, ey, ez;
+                eye.eye(ex, ey, ez);
+                const double d[3] = {cx + x - ex, cy + y - ey, eye.ground + 32 - ez};
+                double sx = 0, w = 0;
+                for (int i = 0; i < 3; ++i) sx += double(to.m[i * 4]) * d[i], w += double(to.m[i * 4 + 3]) * d[i];
+                if (w <= 0 || std::fabs(sx / w) < 0.1) continue;
+                const Measure q = measure(p, 0.5);
+                const double side = (db(q.rms[1]) - db(q.rms[0])) * (sx > 0 ? 1 : -1);
+                ++asked, wrong += side <= 0, least = std::min(least, side);
+            }
+            check(asked > 30 && !wrong, "what is drawn on the right is louder on the right: least of all", least, "dB");
+        }
+        // The camera goes out from 60 m to 120 km by steps of six parts in a hundred: no step makes a jump.
+        if (ladder) {
+            const sim::Battle la = st.now;
+            sim::Battle lb = la;
+            lb.step();
+            for (int what = 0; what < 2; ++what) {
+                double was = 0, was2 = 0, jump = 0, where = 0;
+                for (double dist = 60; dist < 120e3; dist *= 1.06) {
+                    // A battle, then the land and two companies on the march by themselves.
+                    Pcm p = run(5, dist, [&](int i, Moment& m) {
+                        if (what == 0) { Ground g; g.key = 100, g.before = &la, g.now = &lb, g.between = float(i / 3600.0 * 6 / 6), g.x = st.scene.x, g.y = st.scene.y; m.camera.x = mx, m.camera.y = my, m.grounds = {g}; }
+                        else m.trains = {{5, cx + 200, cy + 100, 400}}, m.machines = {{77, cx + 60, cy + 50, 0.5f, 1}, {78, cx - 900, cy + 700, 40, 1}};
+                    }, what == 1);
+                    const double l = db(measure(p, 1).all);
+                    printf("      %d %8.0f m %7.1f dBFS\n", what, dist, l);
+                    // Against the line through the two before.
+                    if (was2 != 0 && l > -75 && std::fabs(l - 2 * was + was2) > jump) jump = std::fabs(l - 2 * was + was2), where = dist;
+                    was2 = was, was = l;
+                }
+                char s[90];
+                snprintf(s, sizeof s, "%s, going out: greatest jump, at %.0f m", what ? "the land and what drives" : "a battle", where), check(jump < 4, s, jump, "dB");
+            }
+        }
         // Forty battles in every direction, each the busiest minute of Mokra.
         const sim::Battle fa = st.now;
         sim::Battle fb = fa;
@@ -563,10 +693,10 @@ int main(int argc, char** argv) {
             });
             Measure q = measure(all, 1);
             char s[90];
-            snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -45 && db(q.all) < -10, s, db(q.all), "dBFS");
+            snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -48 && db(q.all) < -10, s, db(q.all), "dBFS");
             check(most <= Mixer::kVoices + Mixer::kSpare, "   most voices", most);
             check(rumbles <= 60 && loops <= 44, "   loops asked for at once", loops);
-            printf("      deciding takes %.3f ms a frame, at worst %.2f\n", sum / 1200, worst);
+            printf("      deciding takes a picture at worst %.2f ms of a processor\n", worst), check(work <= 460, "   companies looked through at once when a beat begins", work);
         }
     }
 

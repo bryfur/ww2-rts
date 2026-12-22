@@ -174,6 +174,48 @@ def arms():
     return g.build('gun')
 
 
-ALL = dict(bomb=(bomb250,), arms=(arms,), crates=(lambda: crates('Crates', 1, mats.GREY), lambda: crates('Crates.1', 2, mats.GREY), lambda: crates('Crates.2', 3, mats.GREY)), cases=(cases,), baskets=(baskets,), tents=(pyramid, ridge), net=(net,))
+def household(name='Household_Cart', more=False):
+    """What a family took along in September 1939, packed for a ladder wagon: stands on its bed (place `load` of PeasantCart), 2.9 m long, narrow below, wide above. seat_*: where its people sit on top."""
+    m = mats.mat; g = Model(name, stuff((.44, .40, .33))); h = g.part('hull'); r = random.Random(9 if more else 4)
+    g.materials.update(tick=lambda: m.cloth((.66, .60, .56), 'tick'), red=lambda: m.cloth((.47, .22, .19), 'redcloth'), blue=lambda: m.cloth((.28, .33, .42), 'bluecloth'), chest=lambda: m.wood((.31, .36, .33), 'chest'), dark=lambda: m.wood((.30, .21, .15), 'dark'), pot=lambda: m.steel((.40, .42, .45), 'pot', .5, .1, .2))
+    def soft(x0, x1, y0, y1, z0, z1, mat, a=0, sag=.06):        # a feather bed or pillow: a cushion that hangs over
+        def draw(level):
+            nx, ny = ((6, 5), (4, 4), (3, 3), (2, 2))[level]; v = []
+            for i in range(nx + 1):
+                for j in range(ny + 1):
+                    u, w = 2 * i / nx - 1, 2 * j / ny - 1; k = (max(0, 1 - u * u) * max(0, 1 - w * w)) ** .35; v.append(((x0 + x1) / 2 + u * (x1 - x0) / 2, (y0 + y1) / 2 + w * (y1 - y0) / 2, z0 + (z1 - z0) * (.35 + .65 * k) - sag * w * w + (r_[(i * 7 + j) % 16] if level < 2 else 0)))
+            n = len(v); v += [(x, y, z - (z1 - z0) * .35 - .02) for x, y, z in v]; c = lambda i, j: i * (ny + 1) + j
+            f = [(c(i, j), c(i + 1, j), c(i + 1, j + 1), c(i, j + 1)) for i in range(nx) for j in range(ny)]; f += [tuple(n + q for q in p[::-1]) for p in f]
+            rim = [c(i, 0) for i in range(nx)] + [c(nx, j) for j in range(ny)] + [c(i, ny) for i in range(nx, 0, -1)] + [c(0, j) for j in range(ny, 0, -1)]
+            return v, f + [(rim[q], rim[q - 1], n + rim[q - 1], n + rim[q]) for q in range(len(rim))]
+        r_ = [r.uniform(-.015, .015) for _ in range(16)]; h.item(draw, mat, at(0, 0, 0, rz=a), True)
+    def bundle(x, y, z, q, mat):                                # goods tied up in a sheet, its four corners knotted on top
+        h.lathe([(0, q * .55), (q * .25, q * .95), (q * .75, q), (q * 1.25, q * .62), (q * 1.45, q * .18), (q * 1.52, .0)], 9, mat, at(x, y, z, ry=-90))
+        for k in range(4): a = tau * k / 4 + .6; h.beam((x, y, z + q * 1.42), (x + q * .42 * cos(a), y + q * .42 * sin(a), z + q * 1.62), q * .28, q * .10, mat, q * .05, q * .03)
+    # below: chest, box, sacks; above: bedding; on top and between: what was grabbed last
+    h.box(-1.32, -.42, -.30, .30, .0, .46, 'chest', .02); h.box(-1.34, -.40, -.32, .32, .46, .52, 'chest', .02)
+    for x in (-1.15, -.60): h.box(x - .03, x + .03, -.33, .33, .0, .535, 'steel')
+    h.box(-.36, .22, -.32, .26, .0, .40, 'wood', .012); h.lathe([(0, .10), (.05, .17), (.52, .18), (.62, .07)], 8, 'canvas', at(.44, -.12, .0, ry=-90)); h.lathe([(0, .10), (.05, .16), (.46, .17), (.55, .07)], 8, 'canvas', at(.44, .20, .0, ry=-86))
+    soft(-1.30, .30, -.62, .62, .50, .84, 'linen'); soft(-1.18, -.10, -.56, .50, .74, 1.02, 'red' if more else 'tick', 4); soft(-1.22, -.72, -.44, .10, .96, 1.18, 'linen', -8, .02)
+    bundle(.62, .28, .56, .27, 'blue'); bundle(.50, -.34, .54, .24, 'linen')
+    if more: bundle(-.35, .28, .90, .22, 'tick')
+    with h.levels(3): h.box(-1.32, .28, -.34, .34, 0, .62, 'chest'); h.box(-1.30, .30, -.60, .60, .60, .98, 'linen', top=(.12, .12, .2, .2)); h.box(.34, .90, -.55, .55, 0, .92, 'blue', top=(.1, .1, .1, .1)); h.box(-.24, .26, -.40, .02, 1.38, 1.84, 'dark')
+    # a chair with its legs in the air
+    C = at(.02, -.18, 1.40, rz=24, rx=172)
+    h.box(-.21, .21, -.20, .20, 0, .035, 'dark', .008, C)
+    for x in (-.18, .18):
+        for y in (-.17, .17): h.beam(C @ V((x, y, 0)), C @ V((x * 1.08, y * 1.08, -.43)), .034, .034, 'dark')
+    for y in (-.17, .17): h.beam(C @ V((-.19, y, .03)), C @ V((-.25, y, .46)), .034, .030, 'dark')
+    for z in (.24, .42): h.beam(C @ V((-.225, -.17, z)), C @ V((-.225, .17, z)), .015, .06, 'dark')
+    # a sewing machine on its board, a basket, a pail, a wash tub tied behind
+    S = at(1.02, -.06, .40, rz=80); h.box(-.26, .26, -.12, .12, -.40, .0, 'wood', .01, S); h.box(-.22, .22, -.09, .09, 0, .03, 'dark', 0, S); h.box(.10, .16, -.035, .035, .03, .26, 'steel', .008, S); h.box(-.17, .16, -.035, .035, .20, .27, 'steel', .01, S); h.box(-.17, -.11, -.03, .03, .08, .22, 'steel', .006, S); h.handwheel(S @ V((.21, 0, .20)), S.to_3x3() @ V((1, 0, 0)), .07, 'steel', 3, 9, False, .008)
+    h.lathe([(0, .13), (.20, .18), (.21, .18), (.20, .165), (.05, .13)], 10, 'wicker', at(1.05, .34, .30, ry=-90), caps=(1, 1)); h.sweep([(1.05, .34 - .17, .50), (1.05, .34 - .13, .66), (1.05, .34, .72), (1.05, .34 + .13, .66), (1.05, .34 + .17, .50)], .012, 'wicker', 5)
+    h.lathe([(0, .10), (.24, .14), (.245, .135), (.03, .095)], 10, 'pot', at(-1.46, .24, .36, ry=-90), caps=(1, 1)); h.lathe([(0, .30), (.02, .31), (.20, .36), (.205, .345), (.04, .30)], 12, 'oldwood', at(-1.42, -.05, .36, ry=170), caps=(1, 1))
+    for x in (-.95, -.05): h.sweep([(x, -.66, .42), (x, -.60, .86), (x, -.30, 1.05), (x, .20, 1.05), (x, .60, .86), (x, .66, .42)], .011, 'rope', 4)
+    g.place('seat_1', (-.55, .34, 1.02), (0, 1, 0), clip='SitSeat'); g.place('seat_2', (-1.05, -.05, 1.12), (-1, 0, 0), clip='SitWait.1'); g.place('seat_3', (-.62, -.38, 1.00), (0, -1, 0), clip='SitSeat')
+    return g.build('gun')
+
+
+ALL = dict(household=(household,), household_1=(lambda: household('Household_Cart.1', True),), bomb=(bomb250,), arms=(arms,), crates=(lambda: crates('Crates', 1, mats.GREY), lambda: crates('Crates.1', 2, mats.GREY), lambda: crates('Crates.2', 3, mats.GREY)), cases=(cases,), baskets=(baskets,), tents=(pyramid, ridge), net=(net,))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f])

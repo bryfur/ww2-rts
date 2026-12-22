@@ -34,14 +34,15 @@ number alone. The picture's shells go exactly there (`units::Field::mark`), thei
 | 4 | Going: engine power and ground pressure against slope, mud, snow | none; a table by vehicle |
 | 5 | Fires that drive men out | heat in the smokes that are there already |
 
-State on 22 December 2026: A1, A2 and A3 are in the game, the record of shelled ground, and of A4 the craters; A5 and A6 are not begun. B4 is written and tested (`going.*`) and waits for combat.
+State on 22 December 2026: A1 to A3 are in the game, and the record of shelled ground; of A4 craters, trenches (`src/units`) and ruts, with water in them; of A5 fire that goes from house
+to house by wind and rain; of A6 that a man who falls to a shell stood near it and is thrown down. Smoke does not run downhill yet. Of B3 the first step is in: `sim::Mover`, `Ground::loads`, all of which carry all. B4 is written and tested (`going.*`) and waits for combat.
 How it is built: `flight` (paths, tosses), `ride` and `drive` (standing, springs, hooks, ways), `harm` (what breaks), `mark` (where the shells of the record fell), `earth` (the sheets of dug ground), `layer/` (the only part that draws),
 `src/units/rides.*` (what it needs of a model) and `src/units/verdict.cpp` (which shot hit which machine). To look at it:
 `--view Pz2/circle=9/drive=3,GermanTruck/circle=11/tow=Pak36`; `WW2_SHELL=LON:LAT:RADIUS:SHELLS:KILOGRAMS` shells a place once somebody looks closely; `WW2_WHOLE=1`
 leaves everything whole; in scripts `look kill` goes where the next machine is about to be hit. What vehicles pressed flat is saved with the war, by its place on the map; what
 another map no longer has there is forgotten.
 
-Known gaps: men, houses and roads do not know of ruins yet (a ruin is still a house to walk round, a felled tree still a trunk at its foot); fires do not spread by themselves; bridges do not fall to shells.
+Known gaps: men, houses and roads do not know of ruins yet (a ruin is still a house to walk round, a felled tree still a trunk at its foot); what vehicles press flat and the ruts they leave depend on somebody watching; bridges do not fall to shells.
 
 ### B3 on paper: bridges by load (a proposal, nothing of it is built)
 

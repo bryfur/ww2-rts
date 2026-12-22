@@ -1,0 +1,11 @@
+# Narrow ways between two seas that the grid of 4 km (src/navy/water.*) does not see, and shoals. lon lat pairs lead through; out/lanes makes the exact way of them on the map's water (lanes.tsv).
+# owners: who may close it to his enemies. length, draught: the largest ship, metres. knots: speed allowed. hours: locks and pilots.
+# kind shoal: everybody with more draught keeps `radius` km away from the points. The Sound at Drogden and Flint: 7 to 8 m, so large ships take the Great Belt.
+kind	name	owners	points	length	draught	knots	hours	radius	source
+way	Kiel Canal	Germany	9.142 53.888;9.30 54.02;9.57 54.21;9.70 54.29;10.00 54.35;10.165 54.372	235	9.5	8	2		general histories: 98.6 km, built for ships of 9.5 m draught by 1914; hours at the locks ours
+way	Little Belt	Denmark	9.80 55.60;9.72 55.52;9.62 55.44;9.70 55.28	200	12	14	0		general histories
+way	Bosporus	Turkey	29.13 41.24;29.05 41.11;28.99 41.00	400	20	12	0		general histories; warships of states at war shut out by the convention of Montreux, 1936
+way	Dardanelles	Turkey	26.72 40.43;26.39 40.14;26.17 40.02	400	20	12	1		as the Bosporus
+way	Corinth Canal	Greece	22.945 37.955;23.015 37.910	120	7.0	6	2		general histories: 6.3 km long, 21 m wide at the bottom
+way	Kerch Strait	Soviet Union	36.70 45.46;36.57 45.30;36.52 45.02	150	5.5	10	0		general histories; depth of the dredged channel ours
+shoal	The Sound off Copenhagen		12.71 55.54;12.78 55.60		7.6			7	general histories

@@ -1,0 +1,33 @@
+# Stand-in armies for out/states, which runs governments without a map: divisions that could march thirty days after the order. First values from
+# data/oob/armies_1936.tsv and mobilise.tsv (their middle, confidence low); growth is ours: divisions a year when a power runs its programmes at a hundred per cent.
+# In the game the campaign's own armies stand in their place, and nothing reads this file.
+power	divisions	growth	reason
+DE	38	0	Orders of its own: see src/states/rough.hpp
+FR	72	4	
+GB	14	3	
+IT	45	5	
+SU	60	14	What could stand in the west after a month
+PL	37	1	
+CZ	30	4	
+AT	7	1	
+BE	18	1	
+NL	8	0	
+LU	0	0	
+DK	2	0	
+NO	6	0	
+SE	5	1	
+FI	9	0	
+EE	3	0	
+LV	7	0	
+LT	5	0	
+RO	28	1	
+HU	8	2	
+YU	27	0	
+BG	9	1	
+GR	14	1	
+TR	25	1	
+CH	8	0	
+AL	2	0	
+SK	2	0	
+DZ	0	0	
+ES	10	0	

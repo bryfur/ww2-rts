@@ -15,6 +15,8 @@ int looksAge(int day);                                  // changes with every da
 int dayOf(const std::string& date);                     // "1940-05-01": a day of the calendar; one that is no date is said, and taken for the first of the war
 const std::string& lookName(uint16_t look);             // the model's name in the pack
 int looks();                                            // one more than the highest
+// All that the table has for one country and day, each look once, in the order of its lines; to look at them.
+std::vector<uint16_t> looksOf(const std::string& nation, int day);
 // The names of movements asked for so far: packed.hpp, actOf().
 std::vector<std::string>& actNames();
 

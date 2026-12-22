@@ -301,6 +301,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             const uint32_t h = mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 86);
             if (c->kind == Core::Works) {                       // halls in the yards behind, with room for carts and rails between them
                 if (i % 4 == 1 && j % 3 == 1 && unit32(h) < 0.7f && street.free(x, y, lie, 60, 38) && taken.free(x, y, lie, 60, 38)) lot(Factory, x, y, lie + (h & 1 ? kPi : 0), 0.8f + 0.2f * unit32(h * 5), h);
+                else if (unit32(h * 13) < 0.22f && street.free(x, y, lie, 26, 15) && taken.free(x, y, lie, 26, 15)) lot(unit32(h * 17) < 0.6f ? GoodsShed : TownHouse, x, y, lie + float(h & 3) * kPi / 2, 1, h);      // sheds, the office, the smithy
                 continue;
             }
             bool done = false;

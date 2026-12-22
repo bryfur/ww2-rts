@@ -4,7 +4,7 @@
 # The browser gets a profile of its own (your own one is not touched); saved wars are kept in it.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 port=${PORT:-8900} map=$WW2_DATA
-for d in /mnt/games/WW2/map "$HOME/ww2-data" /mnt/games/ww2-data/out; do [ -n "$map" ] || [ ! -f "$d/europe.map" ] || map=$d; done
+for d in /mnt/games/WW2/map /mnt/games/ww2-data/$(cat tools/dev/map) "$HOME/ww2-data"; do [ -n "$map" ] || [ ! -f "$d/europe.map" ] || map=$d; done
 kept=; [ ! -f out/play/ww2.wasm ] || kept=--kept          # the copy to play, if there is one: tools/webgpu/keep
 [ -n "$kept" ] || [ -f out/web/ww2.wasm ] || { echo "first: tools/dev/build-web"; exit 1; }
 [ -f "$map/europe.map" ] || { echo "no map in $map: set WW2_DATA"; exit 1; }

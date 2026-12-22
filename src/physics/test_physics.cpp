@@ -24,7 +24,7 @@ void flights() {
     const auto t0 = std::chrono::steady_clock::now();
     flightOf(Arm::Rifle, 100);
     check(true, "the tables are worked out in, ms", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
-    // From memory of handbooks, with room: leFH 18 10,675 m; 75 mm wz. 1897 8,500 to 11,000; 8 cm GrW 34 2,400; s.S. ball about 4,700; KwK 37 6,200.
+    // As the articles named in flight.cpp have them, with room: leFH 18 10,675 m; 75 mm wz. 1897 8,500 to 11,000; 8 cm GrW 34 2,400; s.S. ball about 4,700; KwK 37 6,200.
     check(within(farthest(Arm::Gun105), 10100, 11200), "105 mm howitzer carries, m", farthest(Arm::Gun105));
     check(within(farthest(Arm::Gun75), 8500, 11000), "75 mm field gun, m", farthest(Arm::Gun75));
     check(within(farthest(Arm::Mortar), 2200, 2900), "81 mm mortar, m", farthest(Arm::Mortar));
@@ -231,7 +231,7 @@ void breaking() {
     bool same = a.all().size() == b.all().size();
     for (auto& o : a.all()) same &= at(b, o.x - ox, o.y - oy) == o.state;
     check(same, "the same, whenever the houses came to be known", double(b.all().size()));
-    auto things = load(tx, ty);
+    std::vector<map::Thing> things = load(tx, ty).things;
     a.wear(tx, ty, things);
     int gone = 0, holed = 0;
     for (auto& t : things) gone += t.scale == 0, holed += t.state == Holed;
@@ -270,7 +270,7 @@ void breaking() {
     check(!back.load(cut) && back.all().size() == a.all().size(), "    but not from a damaged file");
     Harm moved;
     moved.load(file);
-    for (int k = 0; k < 9; ++k) moved.step(500, [&](uint32_t x, uint32_t y) { auto v = load(x, y); for (auto& t : v) t.x = uint16_t(t.x + 200); return v; }, true);
+    for (int k = 0; k < 9; ++k) moved.step(500, [&](uint32_t x, uint32_t y) { std::vector<map::Thing> v = load(x, y).things; for (auto& t : v) t.x = uint16_t(t.x + 200); return v; }, true);
     int still = 0;
     for (auto& o : moved.all()) still += o.state != 0;
     check(still == 0, "    and what the map has no more is forgotten", still);

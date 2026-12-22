@@ -260,6 +260,8 @@ struct Book {                                                   // never changes
     std::vector<Model> models;
     std::vector<Port> ports;
     std::vector<Plan> plans;
+    struct Narrow { Point at; int radius = 0; std::vector<uint8_t> owners; };        // water under the eyes and guns of its owners: their enemies go round if they can
+    std::vector<Narrow> narrows;
     std::vector<Route> routes;
     std::vector<std::string> nations;                           // by country id
     std::shared_ptr<const map::Weather> weather;                // null: fair everywhere
@@ -341,6 +343,7 @@ private:
     uint64_t seed_ = 1;
     // navy.cpp
     void arrive(const Shore& s, int q);
+    int beyond(int from, int to) const;
     void sail(const Shore& s, int q);                           // gives it a way to where its task is, if it has none
     bool head(const Shore& s, int q, Point to, int port);       // a new path
     void lay(const Shore& s, int q);                            // its hour, from what is left of the path
@@ -389,6 +392,7 @@ private:
     bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
     Merchant merchant(int route, int64_t number, bool back, double hours) const;
 public:
+    int32_t convoyNear(Point at, double reach, std::string* name = nullptr) const;       // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
     std::string convoyed(const Squadron& q) const;             // "a convoy from Southend to Methil"; empty if it is with none
 private:
     // A convoy: sails() is its hour of departure; station() where its middle column's head is, or a place beside that: metres ahead, metres to port.

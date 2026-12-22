@@ -51,11 +51,11 @@ Polish national defence brigade	Poland	Brygada Obrony Narodowej	3500	350	4	0	0	1
 Polish border regiment	Poland	Pułk Korpusu Ochrony Pogranicza	2000	250	10	0	0	0	3	28	0	0	ours; niehorster (battalions)
 Polish fortress brigade	Poland	Obszar warowny	4000	250	15	0	20	12	5	15	0	0	ours; niehorster (its units)
 Polish coastal defence	Poland	Lądowa Obrona Wybrzeża	15000	500	150	0	26	8	17	20	0	0	ours (after the usual 15,000 men and 17 battalions)
-Soviet rifle division	Soviet Union	Стрелковая дивизия (штат 14 000)	14000	3500	450	40	60	45	9	28	0	0	rkka (men); ruwiki (57 tanks, 96 guns with regimental and anti-tank guns); ours (horses, lorries, split of the guns)
+Soviet rifle division	Soviet Union	Стрелковая дивизия (штат 14 000)	14000	3500	450	50	60	54	9	28	0	0	rkka (men); ruwiki (guns: establishment 04/20 of 13 September 1939); ours (horses, lorries)
 Soviet mountain rifle division	Soviet Union	Горнострелковая дивизия	9000	3100	150	0	36	8	9	25	0	0	ours; rkka (4,000 men in peace)
-Soviet cavalry division	Soviet Union	Кавалерийская дивизия	6600	6000	350	50	16	16	5	50	0	0	ours
-Soviet tank brigade, T-26	Soviet Union	Легкотанковая бригада (Т-26)	3400	0	500	253	0	0	5	90	1	1	ruwiki (253 tanks, 3,400 men); ours (lorries)
-Soviet tank brigade, BT	Soviet Union	Легкотанковая бригада (БТ)	3400	0	500	253	0	0	5	130	1	1	ruwiki (253 tanks, 3,400 men); ours (lorries)
+Soviet cavalry division	Soviet Union	Кавалерийская дивизия	6600	6000	350	50	16	16	5	50	0	0	ours; enwiki (on paper 8,968 men and 7,625 horses before the war, 9,240 men in 1941)
+Soviet tank brigade, T-26	Soviet Union	Легкотанковая бригада (Т-26)	3400	0	500	253	0	0	5	90	1	1	ruwiki; ours (men, lorries)
+Soviet tank brigade, BT	Soviet Union	Легкотанковая бригада (БТ)	3400	0	500	253	0	0	5	130	1	1	ruwiki; ours (men, lorries)
 Soviet heavy tank brigade, T-28	Soviet Union	Тяжёлая танковая бригада (Т-28)	2800	0	400	138	0	0	3	70	1	1	ruwiki (98 T-28, 30 BT-7, 10 flame tanks); ours (men, lorries)
 Soviet motorised rifle brigade	Soviet Union	Мотострелково-пулемётная бригада	2800	0	350	61	0	12	3	120	1	0	ours; ruwiki (61 armoured cars)
 Slovak infantry division	Slovakia	Pešia divízia	12933	2886	149	0	36	24	9	28	0	0	niehorster_org (establishment of 1 July 1941; units of September 1939); ours (guns)
@@ -134,10 +134,10 @@ German cavalry division	Germany	Kavallerie-Division	12000	9000	500	0	24	30	8	50	
 German mountain division, 1940 pattern	Germany	Gebirgs-Division 1940	13500	3800	750	0	36	48	7	25	0	0	ours; tessin (two regiments)
 German security division	Germany	Sicherungs-Division	9000	1500	350	0	12	12	7	25	0	0	ours; tessin (its units)
 German occupation division, 15th wave	Germany	Infanterie-Division 15. Welle	8000	1200	150	0	12	0	6	22	0	0	ours; dewiki (two regiments, one battalion of guns)
-Soviet tank division, 1941	Soviet Union	Танковая дивизия 1941	10900	0	1360	375	24	12	11	110	1	1	ours; memory (establishment 11,000 men, 375 tanks)
-Soviet motorised division, 1941	Soviet Union	Моторизованная дивизия 1941	11600	0	1500	275	36	30	10	110	1	1	ours; memory (establishment 11,600 men, 275 tanks)
-Soviet rifle division, 1941	Soviet Union	Стрелковая дивизия 1941 (штат 14 483)	14483	3039	558	16	60	54	9	28	0	0	memory (establishment of 5 April 1941)
-Soviet airborne brigade	Soviet Union	Воздушно-десантная бригада	2700	0	50	0	6	12	4	30	0	0	ours
+Soviet tank division, 1941	Soviet Union	Танковая дивизия 1941	10941	0	1360	375	24	6	11	110	1	1	ruwiki; askey (establishment to June 1941)
+Soviet motorised division, 1941	Soviet Union	Моторизованная дивизия 1941	11650	0	1587	275	36	30	10	110	1	1	ruwiki (establishment of 22 May 1940); memory (men)
+Soviet rifle division, 1941	Soviet Union	Стрелковая дивизия 1941 (штат 14 483)	14483	3039	558	16	60	54	9	28	0	0	askey (establishment 04/400 of 5 April 1941); ruwiki
+Soviet airborne brigade	Soviet Union	Воздушно-десантная бригада	2700	0	50	0	6	12	4	30	0	0	ours; ruwiki
 French light cavalry division	France	Division légère de cavalerie	10500	2200	1200	24	24	36	5	70	1	0	ours; frwiki (one horsed, one motorised brigade)
 French fortress division	France	Division d'infanterie de forteresse	13000	1800	200	0	36	40	8	12	0	0	ours
 French spahi brigade	France	Brigade de spahis	2300	2200	40	0	0	4	2	55	0	0	ours

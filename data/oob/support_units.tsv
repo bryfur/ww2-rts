@@ -64,15 +64,15 @@ pol_mot_bn	Motorised battalion staff	Poland	staff	60	0	12	8	wz98a:45	Dowództwo 
 pol_mot_sup	Supply columns and workshops, motorised	Poland	supply	380	0	120	15	wz98a:300	Kolumny samochodowe	niehorster_org; ours (men)	medium
 pol_mot_sig	Signal company, motorised	Poland	signals	87	0	16	10	wz98a:70	Kompania łączności	niehorster_org	high
 sov_div	Division staff and headquarters company	Soviet Union	staff	200	20	20	10	m9130:160	Управление дивизии	ours	low
-sov_rgt	Regiment staff, signal, scout, engineer and supply companies	Soviet Union	staff	360	150	6	4	m9130:300 dp27:6	Штаб полка, рота связи, разведка, сапёрная, транспортная роты	ours	low
-sov_bn	Rifle battalion staff, 45 mm and supply platoons	Soviet Union	staff	95	30	0	0	m9130:80 53k:2	Штаб батальона, взвод 45-мм пушек, хозяйственный взвод	ours	low
-sov_ab	Artillery battalion staff	Soviet Union	staff	90	50	6	2	m9130:75	Штаб дивизиона	ours	low
-sov_ar	Artillery regiment staff and columns	Soviet Union	staff	180	90	20	4	m9130:150	Штаб артиллерийского полка, парк	ours	low
+sov_rgt	Regiment staff, signals, scouts, engineers, anti-aircraft and supply companies	Soviet Union	staff	534	190	17	4	m9130:440 dp27:6 maxim:24	Штаб полка, рота связи, разведка, сапёрная, транспортная роты	ours	low
+sov_bn	Rifle battalion staff, 45 mm and supply platoons	Soviet Union	staff	97	30	0	0	m9130:80 53k:2	Штаб батальона, взвод 45-мм пушек, хозяйственный взвод	ours	low
+sov_ab	Artillery battalion staff	Soviet Union	staff	70	40	6	2	m9130:60	Штаб дивизиона	ours	low
+sov_ar	Artillery regiment staff and columns	Soviet Union	staff	130	50	20	4	m9130:110	Штаб артиллерийского полка, парк	ours	low
 sov_sbn	Special battalion staff and train	Soviet Union	staff	70	15	10	3	m9130:60	Штаб батальона	ours	low
 sov_sig	Signal battalion	Soviet Union	signals	280	40	30	6	m9130:240	Батальон связи	ours	low
-sov_sup	Motor transport battalion and artillery park	Soviet Union	supply	300	20	140	5	m9130:320	Автотранспортный батальон, парк	ours	low
-sov_med	Medical battalion and field hospitals	Soviet Union	medical	330	30	35	0		Медико-санитарный батальон	ours	low
-sov_oth	Bakery, veterinary hospital, post and workshops	Soviet Union	other	170	40	25	0	m9130:120	Хлебозавод, ветлазарет, почта	ours	low
+sov_sup	Motor transport battalion and artillery park	Soviet Union	supply	370	20	200	5	m9130:320	Автотранспортный батальон, парк	ours	low
+sov_med	Medical battalion and field hospitals	Soviet Union	medical	272	30	35	0		Медико-санитарный батальон	ours	low
+sov_oth	Bakery, veterinary hospital, post and workshops	Soviet Union	other	240	40	25	0	m9130:120	Хлебозавод, ветлазарет, почта	ours	low
 sov_tbde	Tank brigade staff, signals and scouts	Soviet Union	staff	250	0	50	30	m9130:270	Управление бригады, рота связи	ours	low
 sov_tbn	Tank battalion staff and train	Soviet Union	staff	130	0	25	6	m9130:100	Штаб танкового батальона	ours	low
 sov_tsup	Transport, repair and medical companies of a tank brigade	Soviet Union	supply	440	0	170	10	m9130:340	Автотранспортная, ремонтная и медицинская части	ours	low

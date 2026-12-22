@@ -529,19 +529,19 @@ Polish coastal defence	formation	pol_on	12	National Defence battalions		ours	low
 Polish coastal defence	company	75 mm field battery	6	artillery		ours	low
 Polish coastal defence	company	Polish reserve anti-tank platoon	4	division		ours	low
 Polish coastal defence	support	pol_med	1	services		ours	low
-Soviet rifle division	support	sov_div	1	staff	The establishment of 18,000 of 13 September 1939 was not reached in Poland	ours; ruwiki	medium
-Soviet rifle division	formation	sov_rgt_1	3			ours; ruwiki	medium
-Soviet rifle division	formation	sov_at	1	anti-tank battalion		ours; ruwiki	medium
-Soviet rifle division	formation	sov_lap	1			ours; ruwiki	medium
-Soviet rifle division	formation	sov_gap	1			ours; ruwiki	medium
-Soviet rifle division	formation	sov_aa	1	division		ours; ruwiki	medium
-Soviet rifle division	formation	sov_eng	1	engineer battalion		ours; ruwiki	medium
-Soviet rifle division	formation	sov_tk	1	tank battalion		ours; ruwiki	medium
-Soviet rifle division	formation	sov_rec	1	reconnaissance		ours; ruwiki	medium
-Soviet rifle division	support	sov_sig	1	signals		ours; ruwiki	medium
-Soviet rifle division	support	sov_sup	1	services		ours; ruwiki	medium
-Soviet rifle division	support	sov_med	1	services		ours; ruwiki	medium
-Soviet rifle division	support	sov_oth	1	services		ours; ruwiki	medium
+Soviet rifle division	support	sov_div	1	staff	On paper 18,906 men from 13 September 1939; those in Poland and Finland mostly had 14,000 to 15,000, and their companies are shown so. The 12 mortars of 120 mm and 8 guns of 37 mm of the paper were not issued yet; the tank battalion was extra	ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_rgt_1	3			ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_at	1	anti-tank battalion		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_lap	1			ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_gap	1			ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_aa	1	division		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_eng	1	engineer battalion		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_tk	1	tank battalion		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	formation	sov_rec	1	reconnaissance		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	support	sov_sig	1	signals		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	support	sov_sup	1	services		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	support	sov_med	1	services		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
+Soviet rifle division	support	sov_oth	1	services		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
 Soviet mountain rifle division	support	sov_div	1	staff		ours	low
 Soviet mountain rifle division	formation	sov_mrgt_1	4			ours	low
 Soviet mountain rifle division	formation	sov_mab	2	artillery		ours	low
@@ -561,66 +561,66 @@ Soviet cavalry division	formation	sov_kad	1	horse artillery		ours	low
 Soviet cavalry division	company	Soviet anti-aircraft battery	2	division		ours	low
 Soviet cavalry division	company	Soviet engineer company	1	division		ours	low
 Soviet cavalry division	support	sov_csup	1	services		ours	low
-Soviet tank brigade, T-26	support	sov_tbde	1	staff		ours; ruwiki	medium
-Soviet tank brigade, T-26	formation	sov_tbn_t26	4	tank battalions		ours; ruwiki	medium
-Soviet tank brigade, T-26	company	T-26 tank company	1	tank battalions		ours; ruwiki	medium
-Soviet tank brigade, T-26	formation	sov_mbn	1	motorised battalion		ours; ruwiki	medium
-Soviet tank brigade, T-26	company	Soviet armoured car company	1	reconnaissance		ours; ruwiki	medium
-Soviet tank brigade, T-26	company	Soviet engineer company, motorised	1	brigade		ours; ruwiki	medium
-Soviet tank brigade, T-26	support	sov_tsup	1	services		ours; ruwiki	medium
-Soviet tank brigade, BT	support	sov_tbde	1	staff		ours; ruwiki	medium
-Soviet tank brigade, BT	formation	sov_tbn_bt	4	tank battalions		ours; ruwiki	medium
-Soviet tank brigade, BT	company	BT tank company	1	tank battalions		ours; ruwiki	medium
-Soviet tank brigade, BT	formation	sov_mbn	1	motorised battalion		ours; ruwiki	medium
-Soviet tank brigade, BT	company	Soviet armoured car company	1	reconnaissance		ours; ruwiki	medium
-Soviet tank brigade, BT	company	Soviet engineer company, motorised	1	brigade		ours; ruwiki	medium
-Soviet tank brigade, BT	support	sov_tsup	1	services		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	support	sov_tbde	1	staff		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	formation	sov_tbn_t28	3	tank battalions		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	company	BT tank company	2	brigade		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	company	Soviet armoured car company	1	reconnaissance		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	company	Soviet engineer company, motorised	1	brigade		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	support	sov_tsup	1	services		ours; ruwiki	medium
+Soviet tank brigade, T-26	support	sov_tbde	1	staff		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, T-26	formation	sov_tbn_t26	4	tank battalions		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, T-26	company	T-26 tank company	1	tank battalions		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, T-26	formation	sov_mbn	1	motorised battalion		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, T-26	company	Soviet armoured car company	1	reconnaissance		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, T-26	company	Soviet engineer company, motorised	1	brigade		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, T-26	support	sov_tsup	1	services		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	support	sov_tbde	1	staff		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	formation	sov_tbn_bt	4	tank battalions		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	company	BT tank company	1	tank battalions		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	formation	sov_mbn	1	motorised battalion		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	company	Soviet armoured car company	1	reconnaissance		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	company	Soviet engineer company, motorised	1	brigade		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet tank brigade, BT	support	sov_tsup	1	services		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet heavy tank brigade, T-28	support	sov_tbde	1	staff		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet heavy tank brigade, T-28	formation	sov_tbn_t28	3	tank battalions		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet heavy tank brigade, T-28	company	BT tank company	2	brigade		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet heavy tank brigade, T-28	company	Soviet armoured car company	1	reconnaissance		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet heavy tank brigade, T-28	company	Soviet engineer company, motorised	1	brigade		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
+Soviet heavy tank brigade, T-28	support	sov_tsup	1	services		ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours	medium
 Soviet motorised rifle brigade	support	sov_tbde	1	staff		ours	low
 Soviet motorised rifle brigade	formation	sov_mbn	3	motorised battalions		ours	low
 Soviet motorised rifle brigade	company	Soviet armoured car company	3	reconnaissance		ours	low
 Soviet motorised rifle brigade	company	Soviet anti-tank battery, motorised	2	brigade		ours	low
 Soviet motorised rifle brigade	company	Soviet engineer company, motorised	1	brigade		ours	low
 Soviet motorised rifle brigade	support	sov_med	1	services		ours	low
-Soviet rifle division, 1941	support	sov_div	1	staff		memory; ours	low
-Soviet rifle division, 1941	formation	sov_rgt_41	3			memory; ours	low
-Soviet rifle division, 1941	formation	sov_at	1	anti-tank battalion		memory; ours	low
-Soviet rifle division, 1941	formation	sov_lap41	1	artillery		memory; ours	low
-Soviet rifle division, 1941	formation	sov_gap41	1	artillery		memory; ours	low
-Soviet rifle division, 1941	formation	sov_aa41	1	division		memory; ours	low
-Soviet rifle division, 1941	formation	sov_eng	1	engineer battalion		memory; ours	low
-Soviet rifle division, 1941	formation	sov_rec41	1	reconnaissance		memory; ours	low
-Soviet rifle division, 1941	support	sov_sig	1	signals		memory; ours	low
-Soviet rifle division, 1941	support	sov_sup	1	services		memory; ours	low
-Soviet rifle division, 1941	support	sov_med	1	services		memory; ours	low
-Soviet rifle division, 1941	support	sov_oth	1	services		memory; ours	low
-Soviet tank division, 1941	support	sov_div	1	staff	Few divisions had their KV and T-34 in June 1941; most had T-26 and BT	memory; ours	low
-Soviet tank division, 1941	formation	sov_trg	2	tank regiments		memory; ours	low
-Soviet tank division, 1941	formation	sov_msr	1	motor rifle regiment		memory; ours	low
-Soviet tank division, 1941	formation	sov_tgap	1	artillery		memory; ours	low
-Soviet tank division, 1941	company	Soviet anti-tank battery, motorised	2	motor rifle regiment		memory; ours	low
-Soviet tank division, 1941	formation	sov_taa	1	division		memory; ours	low
-Soviet tank division, 1941	formation	sov_trec	1	reconnaissance		memory; ours	low
-Soviet tank division, 1941	formation	sov_tpont	1	engineer battalion		memory; ours	low
-Soviet tank division, 1941	support	sov_sig	1	signals		memory; ours	low
-Soviet tank division, 1941	support	sov_msup	1	services		memory; ours	low
-Soviet motorised division, 1941	support	sov_div	1	staff		memory; ours	low
-Soviet motorised division, 1941	formation	sov_msr	2	motor rifle regiments		memory; ours	low
-Soviet motorised division, 1941	formation	sov_mtk	1	tank regiment		memory; ours	low
-Soviet motorised division, 1941	formation	sov_map	1	artillery		memory; ours	low
-Soviet motorised division, 1941	formation	sov_at_mot	1	anti-tank battalion		memory; ours	low
-Soviet motorised division, 1941	company	Soviet anti-tank battery, motorised	2	motor rifle regiments		memory; ours	low
-Soviet motorised division, 1941	formation	sov_taa	1	division		memory; ours	low
-Soviet motorised division, 1941	formation	sov_trec	1	reconnaissance		memory; ours	low
-Soviet motorised division, 1941	formation	sov_eng_mot	1	engineer battalion		memory; ours	low
-Soviet motorised division, 1941	support	sov_sig	1	signals		memory; ours	low
-Soviet motorised division, 1941	support	sov_sup	1	services		memory; ours	low
-Soviet motorised division, 1941	support	sov_med	1	services		memory; ours	low
+Soviet rifle division, 1941	support	sov_div	1	staff		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_rgt_41	3			askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_at	1	anti-tank battalion		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_lap41	1	artillery		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_gap41	1	artillery		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_aa41	1	division		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_eng	1	engineer battalion		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	formation	sov_rec41	1	reconnaissance		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	support	sov_sig	1	signals		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	support	sov_sup	1	services		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	support	sov_med	1	services		askey (establishment 04/400 of 5 April 1941)	low
+Soviet rifle division, 1941	support	sov_oth	1	services		askey (establishment 04/400 of 5 April 1941)	low
+Soviet tank division, 1941	support	sov_div	1	staff	Few divisions had their KV and T-34 in June 1941; most had T-26 and BT	ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	formation	sov_trg	2	tank regiments		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	formation	sov_msr	1	motor rifle regiment		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	formation	sov_tgap	1	artillery		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	company	Soviet anti-tank battery, motorised	1	motor rifle regiment		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	formation	sov_taa	1	division		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	formation	sov_trec	1	reconnaissance		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	formation	sov_tpont	1	engineer battalion		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	support	sov_sig	1	signals		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet tank division, 1941	support	sov_msup	1	services		ruwiki; askey (tank division, July 1940 to June 1941)	high
+Soviet motorised division, 1941	support	sov_div	1	staff		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_msr	2	motor rifle regiments		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_mtk	1	tank regiment		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_map	1	artillery		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_at_mot	1	anti-tank battalion		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	company	Soviet anti-tank battery, motorised	2	motor rifle regiments		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_taa	1	division		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_trec	1	reconnaissance		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	formation	sov_eng_mot	1	engineer battalion		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	support	sov_sig	1	signals		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	support	sov_sup	1	services		ruwiki (establishment of 22 May 1940); ours	medium
+Soviet motorised division, 1941	support	sov_med	1	services		ruwiki (establishment of 22 May 1940); ours	medium
 Soviet airborne brigade	support	sov_tbn	1	staff		ours	low
 Soviet airborne brigade	formation	sov_pbn	4	parachute battalions		ours	low
 Soviet airborne brigade	company	Soviet airborne gun battery	1	brigade		ours	low
@@ -1852,7 +1852,7 @@ sov_mab	company	Soviet mountain gun battery	3			ours	low
 sov_crgt	support	sov_cav	1			ours	low
 sov_crgt	company	Soviet sabre squadron	4			ours	low
 sov_crgt	company	Soviet cavalry machine-gun squadron	1			ours	low
-sov_crgt	company	Soviet regimental gun battery	1			ours	low
+sov_crgt	company	Soviet regimental gun battery of four guns	1			ours	low
 sov_ctk	support	sov_tbn	1			ours	low
 sov_ctk	company	BT tank company	3			ours	low
 sov_kad	support	sov_ab	1			ours	low
@@ -1866,66 +1866,65 @@ sov_tbn_bt	support	sov_tbn	1			ours	low
 sov_tbn_bt	company	BT tank company	3			ours	low
 sov_tbn_t28	support	sov_tbn	1			ours	low
 sov_tbn_t28	company	T-28 tank company	3			ours	low
-sov_bn_41	support	sov_bn	1			memory; ours	low
-sov_bn_41	company	Soviet rifle company, 1941	3			memory; ours	low
-sov_bn_41	company	Soviet machine-gun company, 1941	1			memory; ours	low
-sov_rgt_41	support	sov_rgt	1	regiments		memory; ours	low
-sov_rgt_41	formation	sov_bn_41	3	rifle battalions		memory; ours	low
-sov_rgt_41	company	Soviet anti-tank battery	1	regiments		memory; ours	low
-sov_rgt_41	company	Soviet regimental gun battery	1	regiments		memory; ours	low
-sov_rgt_41	company	Soviet mortar battery, 120 mm	1	regiments		memory; ours	low
-sov_lap41	support	sov_ar	1			memory; ours	low
-sov_lap41	support	sov_ab	2			memory; ours	low
-sov_lap41	company	76 mm field battery	4			memory; ours	low
-sov_lap41	company	122 mm howitzer battery	2			memory; ours	low
-sov_gap41	support	sov_ar	1			memory; ours	low
-sov_gap41	support	sov_ab	3			memory; ours	low
-sov_gap41	company	122 mm howitzer battery	6			memory; ours	low
-sov_gap41	company	152 mm howitzer battery	3			memory; ours	low
-sov_aa41	support	sov_sbn	1			memory; ours	low
-sov_aa41	company	37 mm anti-aircraft battery	2			memory; ours	low
-sov_aa41	company	Soviet anti-aircraft battery	1			memory; ours	low
-sov_rec41	support	sov_sbn	1			memory; ours	low
-sov_rec41	company	T-37 amphibious company	1			memory; ours	low
-sov_rec41	company	Soviet armoured car company	1			memory; ours	low
-sov_rec41	company	Soviet motorised rifle company	1			memory; ours	low
-sov_hbn	support	sov_tbn	1			memory; ours	low
-sov_hbn	company	KV tank company	3			memory; ours	low
-sov_t34bn	support	sov_tbn	1			memory; ours	low
-sov_t34bn	company	T-34 tank company	3			memory; ours	low
-sov_flbn	support	sov_tbn	1			memory; ours	low
-sov_flbn	company	Soviet flame tank company	2			memory; ours	low
-sov_trg	support	sov_trgt	1			memory; ours	low
-sov_trg	formation	sov_hbn	1			memory; ours	low
-sov_trg	formation	sov_t34bn	2			memory; ours	low
-sov_trg	formation	sov_flbn	1			memory; ours	low
-sov_trg	company	T-26 tank company	1			memory; ours	low
-sov_msr	support	sov_mrgt	1			memory; ours	low
-sov_msr	formation	sov_mbn	3			memory; ours	low
-sov_msr	company	Soviet machine-gun company, 1941, motorised	3			memory; ours	low
-sov_msr	company	Soviet regimental gun battery, motorised	1			memory; ours	low
-sov_tgap	support	sov_ar	1			memory; ours	low
-sov_tgap	support	sov_ab	2			memory; ours	low
-sov_tgap	company	122 mm howitzer battery, motorised	3			memory; ours	low
-sov_tgap	company	152 mm howitzer battery	3			memory; ours	low
-sov_taa	support	sov_sbn	1			memory; ours	low
-sov_taa	company	37 mm anti-aircraft battery	3			memory; ours	low
-sov_trec	support	sov_sbn	1			memory; ours	low
-sov_trec	company	BT tank company	1			memory; ours	low
-sov_trec	company	Soviet armoured car company	2			memory; ours	low
-sov_trec	company	Soviet motorised rifle company	1			memory; ours	low
-sov_tpont	support	sov_pont	1			memory; ours	low
-sov_tpont	company	Soviet engineer company, motorised	2			memory; ours	low
-sov_mtk	support	sov_trgt	1			memory; ours	low
-sov_mtk	formation	sov_tbn_bt	4			memory; ours	low
-sov_mtk	company	BT tank company	3			memory; ours	low
-sov_map	support	sov_ar	1			memory; ours	low
-sov_map	support	sov_ab	3			memory; ours	low
-sov_map	company	76 mm field battery, motorised	2			memory; ours	low
-sov_map	company	122 mm howitzer battery, motorised	4			memory; ours	low
-sov_map	company	152 mm howitzer battery	3			memory; ours	low
-sov_pbn	support	sov_bn	1			ours	low
-sov_pbn	company	Soviet parachute company	3			ours	low
+sov_bn_41	support	sov_bn	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_bn_41	company	Soviet rifle company, 1941	3			askey (establishment 04/400 of 5 April 1941)	low
+sov_bn_41	company	Soviet machine-gun company, 1941	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	support	sov_rgt	1	regiments		askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	formation	sov_bn_41	3	rifle battalions		askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	company	Soviet anti-tank battery	1	regiments		askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	company	Soviet regimental gun battery	1	regiments		askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	company	Soviet mortar battery, 120 mm	1	regiments		askey (establishment 04/400 of 5 April 1941)	low
+sov_lap41	support	sov_ar	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_lap41	support	sov_ab	2			askey (establishment 04/400 of 5 April 1941)	low
+sov_lap41	company	76 mm field battery	4			askey (establishment 04/400 of 5 April 1941)	low
+sov_lap41	company	122 mm howitzer battery	2			askey (establishment 04/400 of 5 April 1941)	low
+sov_gap41	support	sov_ar	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_gap41	support	sov_ab	3			askey (establishment 04/400 of 5 April 1941)	low
+sov_gap41	company	122 mm howitzer battery	6			askey (establishment 04/400 of 5 April 1941)	low
+sov_gap41	company	152 mm howitzer battery	3			askey (establishment 04/400 of 5 April 1941)	low
+sov_aa41	support	sov_sbn	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_aa41	company	37 mm anti-aircraft battery	2			askey (establishment 04/400 of 5 April 1941)	low
+sov_aa41	company	Soviet anti-aircraft battery	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_rec41	support	sov_sbn	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_rec41	company	T-37 amphibious company	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_rec41	company	Soviet armoured car company	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_rec41	company	Soviet motorised rifle company	1			askey (establishment 04/400 of 5 April 1941)	low
+sov_hbn	support	sov_tbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_hbn	company	KV tank company	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_t34bn	support	sov_tbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_t34bn	company	T-34 tank company	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_flbn	support	sov_tbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_flbn	company	Soviet flame tank company	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trg	support	sov_trgt	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trg	formation	sov_hbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trg	formation	sov_t34bn	2			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trg	formation	sov_flbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_msr	support	sov_mrgt	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_msr	formation	sov_mbn	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_msr	company	Soviet machine-gun company, 1941, motorised	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_msr	company	Soviet regimental gun battery of four guns	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tgap	support	sov_ar	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tgap	support	sov_ab	2			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tgap	company	122 mm howitzer battery, motorised	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tgap	company	152 mm howitzer battery	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_taa	support	sov_sbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_taa	company	37 mm anti-aircraft battery	3			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trec	support	sov_sbn	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trec	company	BT tank company	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trec	company	Soviet armoured car company	2			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trec	company	Soviet motorised rifle company	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tpont	support	sov_pont	1			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tpont	company	Soviet engineer company, motorised	2			ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_mtk	support	sov_trgt	1			ruwiki (establishment of 22 May 1940); ours	medium
+sov_mtk	formation	sov_tbn_bt	4			ruwiki (establishment of 22 May 1940); ours	medium
+sov_mtk	company	BT tank company	3			ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	support	sov_ar	1			ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	support	sov_ab	3			ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	company	76 mm field battery, motorised	2			ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	company	122 mm howitzer battery, motorised	4			ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	company	152 mm howitzer battery	3			ruwiki (establishment of 22 May 1940); ours	medium
+sov_pbn	support	sov_bn	1			ruwiki (four parachute battalions from November 1940); ours	medium
+sov_pbn	company	Soviet parachute company	3			ruwiki (four parachute battalions from November 1940); ours	medium
 fra_bn_1	support	fra_bn	1			niehorster_org	high
 fra_bn_1	company	French rifle company	3			niehorster_org	high
 fra_bn_1	company	French machine-gun company	1			niehorster_org	high

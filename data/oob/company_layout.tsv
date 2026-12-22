@@ -326,41 +326,41 @@ Polish national defence brigade	Polish National Defence company	15	National Defe
 Polish national defence brigade	Polish reserve anti-tank platoon	5	National Defence battalions	niehorster_org; ours
 Polish border regiment	Polish rifle company	7	border battalions	ours
 Polish border regiment	Polish machine-gun company	2	border battalions	ours
-Soviet rifle division	Soviet rifle company	27	rifle battalions	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet machine-gun company	9	rifle battalions	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet anti-tank battery	3	regiments	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet regimental gun battery	3	regiments	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet anti-tank battery	3	anti-tank battalion	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	76 mm field battery	5	light artillery regiment	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	122 mm howitzer battery	7	artillery regiments	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	152 mm howitzer battery	3	howitzer regiment	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet anti-aircraft battery	2	division	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet engineer company	3	engineer battalion	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	T-26 tank company	2	tank battalion	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	T-37 amphibious company	1	reconnaissance	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet armoured car company	1	reconnaissance	ours; ruwiki (tanks, guns and machine guns of a division)
-Soviet rifle division	Soviet scout squadron	1	reconnaissance	ours; ruwiki (tanks, guns and machine guns of a division)
+Soviet rifle division	Soviet rifle company	27	rifle battalions	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet machine-gun company	9	rifle battalions	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet anti-tank battery	3	regiments	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet regimental gun battery	3	regiments	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet anti-tank battery	3	anti-tank battalion	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	76 mm field battery	5	light artillery regiment	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	122 mm howitzer battery	7	artillery regiments	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	152 mm howitzer battery	3	howitzer regiment	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet anti-aircraft battery	2	division	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet engineer company	3	engineer battalion	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	T-26 tank company	2	tank battalion	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	T-37 amphibious company	1	reconnaissance	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet armoured car company	1	reconnaissance	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
+Soviet rifle division	Soviet scout squadron	1	reconnaissance	ruwiki (establishment 04/20 of 13 September 1939: guns by calibre); ours (split)
 Soviet cavalry division	Soviet sabre squadron	16	cavalry regiments	ours
 Soviet cavalry division	Soviet cavalry machine-gun squadron	4	cavalry regiments	ours
-Soviet cavalry division	Soviet regimental gun battery	4	cavalry regiments	ours
+Soviet cavalry division	Soviet regimental gun battery of four guns	4	cavalry regiments	ours
 Soviet cavalry division	Soviet anti-tank battery	3	cavalry regiments	ours
 Soviet cavalry division	BT tank company	3	tank regiment	ours
 Soviet cavalry division	76 mm field battery	2	horse artillery	ours
 Soviet cavalry division	122 mm howitzer battery	2	horse artillery	ours
 Soviet cavalry division	Soviet anti-aircraft battery	2	division	ours
 Soviet cavalry division	Soviet engineer company	1	division	ours
-Soviet tank brigade, T-26	T-26 tank company	13	tank battalions	ours; ruwiki (tanks)
-Soviet tank brigade, T-26	Soviet motorised rifle company	3	motorised battalion	ours; ruwiki (tanks)
-Soviet tank brigade, T-26	Soviet armoured car company	1	reconnaissance	ours; ruwiki (tanks)
-Soviet tank brigade, T-26	Soviet engineer company, motorised	1	brigade	ours; ruwiki (tanks)
-Soviet tank brigade, BT	BT tank company	13	tank battalions	ours; ruwiki (tanks)
-Soviet tank brigade, BT	Soviet motorised rifle company	3	motorised battalion	ours; ruwiki (tanks)
-Soviet tank brigade, BT	Soviet armoured car company	1	reconnaissance	ours; ruwiki (tanks)
-Soviet tank brigade, BT	Soviet engineer company, motorised	1	brigade	ours; ruwiki (tanks)
-Soviet heavy tank brigade, T-28	T-28 tank company	9	tank battalions	ours; ruwiki (tanks)
-Soviet heavy tank brigade, T-28	BT tank company	2	brigade	ours; ruwiki (tanks)
-Soviet heavy tank brigade, T-28	Soviet armoured car company	1	reconnaissance	ours; ruwiki (tanks)
-Soviet heavy tank brigade, T-28	Soviet engineer company, motorised	1	brigade	ours; ruwiki (tanks)
+Soviet tank brigade, T-26	T-26 tank company	13	tank battalions	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, T-26	Soviet motorised rifle company	3	motorised battalion	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, T-26	Soviet armoured car company	1	reconnaissance	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, T-26	Soviet engineer company, motorised	1	brigade	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, BT	BT tank company	13	tank battalions	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, BT	Soviet motorised rifle company	3	motorised battalion	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, BT	Soviet armoured car company	1	reconnaissance	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet tank brigade, BT	Soviet engineer company, motorised	1	brigade	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet heavy tank brigade, T-28	T-28 tank company	9	tank battalions	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet heavy tank brigade, T-28	BT tank company	2	brigade	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet heavy tank brigade, T-28	Soviet armoured car company	1	reconnaissance	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
+Soviet heavy tank brigade, T-28	Soviet engineer company, motorised	1	brigade	ruwiki (four battalions of 54 tanks, a scout and a rifle battalion); ours
 Soviet motorised rifle brigade	Soviet motorised rifle company	9	motorised battalions	ours
 Soviet motorised rifle brigade	Soviet armoured car company	3	reconnaissance	ours
 Soviet motorised rifle brigade	Soviet anti-tank battery, motorised	2	brigade	ours
@@ -530,50 +530,49 @@ Soviet mountain rifle division	Soviet anti-tank battery	1	division	ours
 Soviet mountain rifle division	Soviet anti-aircraft battery	1	division	ours
 Soviet mountain rifle division	Soviet scout squadron	1	reconnaissance	ours
 Soviet mountain rifle division	Soviet engineer company	1	division	ours
-Soviet rifle division, 1941	Soviet rifle company, 1941	27	rifle battalions	memory; ours
-Soviet rifle division, 1941	Soviet machine-gun company, 1941	9	rifle battalions	memory; ours
-Soviet rifle division, 1941	Soviet anti-tank battery	3	regiments	memory; ours
-Soviet rifle division, 1941	Soviet regimental gun battery	3	regiments	memory; ours
-Soviet rifle division, 1941	Soviet mortar battery, 120 mm	3	regiments	memory; ours
-Soviet rifle division, 1941	Soviet anti-tank battery	3	anti-tank battalion	memory; ours
-Soviet rifle division, 1941	76 mm field battery	4	artillery	memory; ours
-Soviet rifle division, 1941	122 mm howitzer battery	8	artillery	memory; ours
-Soviet rifle division, 1941	152 mm howitzer battery	3	artillery	memory; ours
-Soviet rifle division, 1941	37 mm anti-aircraft battery	2	division	memory; ours
-Soviet rifle division, 1941	Soviet anti-aircraft battery	1	division	memory; ours
-Soviet rifle division, 1941	Soviet engineer company	3	engineer battalion	memory; ours
-Soviet rifle division, 1941	T-37 amphibious company	1	reconnaissance	memory; ours
-Soviet rifle division, 1941	Soviet armoured car company	1	reconnaissance	memory; ours
-Soviet rifle division, 1941	Soviet motorised rifle company	1	reconnaissance	memory; ours
-Soviet tank division, 1941	KV tank company	6	tank regiments	memory; ours
-Soviet tank division, 1941	T-34 tank company	12	tank regiments	memory; ours
-Soviet tank division, 1941	Soviet flame tank company	4	tank regiments	memory; ours
-Soviet tank division, 1941	T-26 tank company	2	tank regiments	memory; ours
-Soviet tank division, 1941	Soviet motorised rifle company	9	motor rifle regiment	memory; ours
-Soviet tank division, 1941	Soviet machine-gun company, 1941, motorised	3	motor rifle regiment	memory; ours
-Soviet tank division, 1941	Soviet regimental gun battery, motorised	1	motor rifle regiment	memory; ours
-Soviet tank division, 1941	122 mm howitzer battery, motorised	3	artillery	memory; ours
-Soviet tank division, 1941	152 mm howitzer battery	3	artillery	memory; ours
-Soviet tank division, 1941	Soviet anti-tank battery, motorised	2	motor rifle regiment	memory; ours
-Soviet tank division, 1941	37 mm anti-aircraft battery	3	division	memory; ours
-Soviet tank division, 1941	BT tank company	1	reconnaissance	memory; ours
-Soviet tank division, 1941	Soviet armoured car company	2	reconnaissance	memory; ours
-Soviet tank division, 1941	Soviet motorised rifle company	1	reconnaissance	memory; ours
-Soviet tank division, 1941	Soviet engineer company, motorised	2	engineer battalion	memory; ours
-Soviet motorised division, 1941	Soviet motorised rifle company	18	motor rifle regiments	memory; ours
-Soviet motorised division, 1941	Soviet machine-gun company, 1941, motorised	6	motor rifle regiments	memory; ours
-Soviet motorised division, 1941	Soviet regimental gun battery, motorised	2	motor rifle regiments	memory; ours
-Soviet motorised division, 1941	BT tank company	15	tank regiment	memory; ours
-Soviet motorised division, 1941	76 mm field battery, motorised	2	artillery	memory; ours
-Soviet motorised division, 1941	122 mm howitzer battery, motorised	4	artillery	memory; ours
-Soviet motorised division, 1941	152 mm howitzer battery	3	artillery	memory; ours
-Soviet motorised division, 1941	Soviet anti-tank battery, motorised	3	anti-tank battalion	memory; ours
-Soviet motorised division, 1941	Soviet anti-tank battery, motorised	2	motor rifle regiments	memory; ours
-Soviet motorised division, 1941	37 mm anti-aircraft battery	3	division	memory; ours
-Soviet motorised division, 1941	BT tank company	1	reconnaissance	memory; ours
-Soviet motorised division, 1941	Soviet armoured car company	2	reconnaissance	memory; ours
-Soviet motorised division, 1941	Soviet motorised rifle company	1	reconnaissance	memory; ours
-Soviet motorised division, 1941	Soviet engineer company, motorised	3	engineer battalion	memory; ours
+Soviet rifle division, 1941	Soviet rifle company, 1941	27	rifle battalions	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet machine-gun company, 1941	9	rifle battalions	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet anti-tank battery	3	regiments	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet regimental gun battery	3	regiments	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet mortar battery, 120 mm	3	regiments	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet anti-tank battery	3	anti-tank battalion	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	76 mm field battery	4	artillery	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	122 mm howitzer battery	8	artillery	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	152 mm howitzer battery	3	artillery	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	37 mm anti-aircraft battery	2	division	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet anti-aircraft battery	1	division	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet engineer company	3	engineer battalion	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	T-37 amphibious company	1	reconnaissance	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet armoured car company	1	reconnaissance	askey (establishment 04/400 of 5 April 1941)
+Soviet rifle division, 1941	Soviet motorised rifle company	1	reconnaissance	askey (establishment 04/400 of 5 April 1941)
+Soviet tank division, 1941	KV tank company	6	tank regiments	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	T-34 tank company	12	tank regiments	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet flame tank company	6	tank regiments	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet motorised rifle company	9	motor rifle regiment	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet machine-gun company, 1941, motorised	3	motor rifle regiment	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet regimental gun battery of four guns	1	motor rifle regiment	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	122 mm howitzer battery, motorised	3	artillery	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	152 mm howitzer battery	3	artillery	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet anti-tank battery, motorised	1	motor rifle regiment	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	37 mm anti-aircraft battery	3	division	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	BT tank company	1	reconnaissance	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet armoured car company	2	reconnaissance	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet motorised rifle company	1	reconnaissance	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet tank division, 1941	Soviet engineer company, motorised	2	engineer battalion	ruwiki; askey (tank division, July 1940 to June 1941)
+Soviet motorised division, 1941	Soviet motorised rifle company	18	motor rifle regiments	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet machine-gun company, 1941, motorised	6	motor rifle regiments	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet regimental gun battery of four guns	2	motor rifle regiments	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	BT tank company	15	tank regiment	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	76 mm field battery, motorised	2	artillery	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	122 mm howitzer battery, motorised	4	artillery	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	152 mm howitzer battery	3	artillery	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet anti-tank battery, motorised	3	anti-tank battalion	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet anti-tank battery, motorised	2	motor rifle regiments	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	37 mm anti-aircraft battery	3	division	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	BT tank company	1	reconnaissance	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet armoured car company	2	reconnaissance	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet motorised rifle company	1	reconnaissance	ruwiki (establishment of 22 May 1940); ours
+Soviet motorised division, 1941	Soviet engineer company, motorised	3	engineer battalion	ruwiki (establishment of 22 May 1940); ours
 Soviet airborne brigade	Soviet parachute company	12	parachute battalions	ours
 Soviet airborne brigade	Soviet airborne gun battery	1	brigade	ours
 Soviet airborne brigade	Soviet regimental battery, airborne	1	brigade	ours

@@ -166,24 +166,24 @@ sov_mbn	Soviet Union	battalion	Motorised rifle battalion	Мотострелко�
 sov_tbn_t26	Soviet Union	battalion	Tank battalion, T-26	Танковый батальон		ours	low
 sov_tbn_bt	Soviet Union	battalion	Tank battalion, BT	Танковый батальон		ours	low
 sov_tbn_t28	Soviet Union	battalion	Tank battalion, T-28	Танковый батальон Т-28		ours	low
-sov_bn_41	Soviet Union	battalion	Rifle battalion, 1941	Стрелковый батальон, 1941	with 2 guns of 45 mm of its own	memory; ours	low
-sov_rgt_41	Soviet Union	regiment	Rifle regiment, 1941	Стрелковый полк, 1941		memory; ours	low
-sov_lap41	Soviet Union	regiment	Artillery regiment, 1941	Артиллерийский полк		memory; ours	low
-sov_gap41	Soviet Union	regiment	Howitzer regiment, 1941	Гаубичный полк		memory; ours	low
-sov_aa41	Soviet Union	battalion	Anti-aircraft battalion, 1941	Зенитный дивизион		memory; ours	low
-sov_rec41	Soviet Union	battalion	Reconnaissance battalion, 1941	Разведывательный батальон		memory; ours	low
-sov_hbn	Soviet Union	battalion	Heavy tank battalion	Тяжёлый танковый батальон		memory; ours	low
-sov_t34bn	Soviet Union	battalion	Medium tank battalion	Средний танковый батальон		memory; ours	low
-sov_flbn	Soviet Union	battalion	Flame tank battalion	Огнемётный танковый батальон		memory; ours	low
-sov_trg	Soviet Union	regiment	Tank regiment, 1941	Танковый полк		memory; ours	low
-sov_msr	Soviet Union	regiment	Motor rifle regiment, 1941	Мотострелковый полк		memory; ours	low
-sov_tgap	Soviet Union	regiment	Howitzer regiment of a tank division	Гаубичный полк танковой дивизии		memory; ours	low
-sov_taa	Soviet Union	battalion	Light anti-aircraft battalion	Зенитный дивизион		memory; ours	low
-sov_trec	Soviet Union	battalion	Reconnaissance battalion of a tank division	Разведывательный батальон		memory; ours	low
-sov_tpont	Soviet Union	battalion	Pontoon battalion	Понтонно-мостовой батальон		memory; ours	low
-sov_mtk	Soviet Union	regiment	Light tank regiment	Танковый полк моторизованной дивизии		memory; ours	low
-sov_map	Soviet Union	regiment	Artillery regiment of a motorised division	Артиллерийский полк		memory; ours	low
-sov_pbn	Soviet Union	battalion	Parachute battalion	Парашютно-десантный батальон		ours	low
+sov_bn_41	Soviet Union	battalion	Rifle battalion, 1941	Стрелковый батальон, 1941	with 2 guns of 45 mm of its own	askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	Soviet Union	regiment	Rifle regiment, 1941	Стрелковый полк, 1941		askey (establishment 04/400 of 5 April 1941)	low
+sov_lap41	Soviet Union	regiment	Artillery regiment, 1941	Артиллерийский полк		askey (establishment 04/400 of 5 April 1941)	low
+sov_gap41	Soviet Union	regiment	Howitzer regiment, 1941	Гаубичный полк		askey (establishment 04/400 of 5 April 1941)	low
+sov_aa41	Soviet Union	battalion	Anti-aircraft battalion, 1941	Зенитный дивизион		askey (establishment 04/400 of 5 April 1941)	low
+sov_rec41	Soviet Union	battalion	Reconnaissance battalion, 1941	Разведывательный батальон		askey (establishment 04/400 of 5 April 1941)	low
+sov_hbn	Soviet Union	battalion	Heavy tank battalion	Тяжёлый танковый батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_t34bn	Soviet Union	battalion	Medium tank battalion	Средний танковый батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_flbn	Soviet Union	battalion	Flame tank battalion	Огнемётный танковый батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trg	Soviet Union	regiment	Tank regiment, 1941	Танковый полк		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_msr	Soviet Union	regiment	Motor rifle regiment, 1941	Мотострелковый полк		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tgap	Soviet Union	regiment	Howitzer regiment of a tank division	Гаубичный полк танковой дивизии		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_taa	Soviet Union	battalion	Light anti-aircraft battalion	Зенитный дивизион		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trec	Soviet Union	battalion	Reconnaissance battalion of a tank division	Разведывательный батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tpont	Soviet Union	battalion	Pontoon battalion	Понтонно-мостовой батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_mtk	Soviet Union	regiment	Light tank regiment	Танковый полк моторизованной дивизии		ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	Soviet Union	regiment	Artillery regiment of a motorised division	Артиллерийский полк		ruwiki (establishment of 22 May 1940); ours	medium
+sov_pbn	Soviet Union	battalion	Parachute battalion	Парашютно-десантный батальон		ruwiki (four parachute battalions from November 1940); ours	medium
 fra_bn_1	France	battalion	Infantry battalion	Bataillon d'infanterie		niehorster_org	high
 fra_rgt_1	France	regiment	Infantry regiment	Régiment d'infanterie		niehorster_org	high
 fra_ab_75	France	battalion	75 mm battalion	Groupe de 75		niehorster_org	high

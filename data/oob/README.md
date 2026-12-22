@@ -139,8 +139,10 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
   exactly those of `company_layout.tsv`, or if men, guns, anti-tank guns or tanks are far from `division_types.tsv` (men 13 %, or 26 % where that number is ours).
 - Sourced: which companies and battalions a division had (organisation charts), and the men and weapons of the companies marked KStN (the German tables of
   organisation). Ours: the men, horses and vehicles of most staffs, columns and services, chosen so that the sum meets the published strength.
-- Soviet, and the lesser French, British and Polish types, are mostly memory and our own (`low`). The Soviet structures of 1941 are the paper ones; hardly any
-  tank division had its KV and T-34.
+- Soviet: the rifle division of 1939 has the guns of establishment 04/20 (13 September 1939, 18,906 men) and companies at the strength of the 14,000 to 15,000 men it had in
+  the field. The rifle division of 1941 is 04/400 of 5 April 1941 part by part; the tank division follows the establishments of 1940 to 1941, the motorised one that of May 1940.
+  They are paper: hardly any tank division had its KV and T-34. Cavalry, mountain, motorised rifle and airborne troops are still ours.
+- The lesser French, British and Polish types are mostly memory and our own (`low`).
 - How a company moves is part of its type: `German machine-gun company, on foot`, `75 mm field battery, motorised`. The names without an addition are the ones the first
   battles were fitted with. Where the lines give a company horses in a motorised division all the same, a vehicle counts for eight of them. Pistols are not counted.
 - The infantry gun companies of the 1st, 11th and 12th waves had 6 light and 2 heavy guns, the others 8 light ones; the motorised ones of 1941 4 and 2.

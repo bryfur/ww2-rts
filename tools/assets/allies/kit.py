@@ -332,6 +332,7 @@ class Mesh:
             if most and n > most:
                 ob = bpy.data.objects.new('tmp', me); bpy.context.scene.collection.objects.link(ob); d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = most / n; d.use_collapse_triangulate = True
                 bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
+            bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.001); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
         else:
             pl = me.attributes.new('plate', 'FLOAT2', 'CORNER'); sz = me.attributes.new('size', 'FLOAT_VECTOR', 'FACE')
             pl.data.foreach_set('vector', [c for i in pick for p in self.plate[i] for c in p])

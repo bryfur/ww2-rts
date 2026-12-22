@@ -1,0 +1,10 @@
+# Which models share texture pages: a page is read when something on it is first seen, so what is met together stands together.
+# name, pattern of family/file (tools/assets/<family>, name of the .wm); the first that fits. Order: as the war brings them.
+men	men/
+trees	build/atlas_trees
+houses	build/
+germany	axis/(Pz|German|Car|HalfTrack|SdKfz|Motor|Bicycle|Kubel|Kfz|Staff|Opel|Krupp)
+germany	guns/(Pak|German|Howitzer105|Howitzer150|InfGun|Gun105|Mortar|Flak20|Flak88|Wagon|WagonHf7|Limber|Kitchen|Caisson|Shell|Ju87|Hs|Do17|He|Bf|Ju52)
+poland	(axis|guns)/
+soviet	allies/(T|KV|B[Tt]|Ba|Ot|Soviet|ZIS|STZ|Komsom)
+west	allies/

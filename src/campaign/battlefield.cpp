@@ -216,10 +216,16 @@ std::vector<int32_t> trainLine(map::World& world, const sim::Battle& b, const sc
 bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at) {
     if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
-    int tiles;
-    if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) != 3 || tiles < 1 || tiles > 8) return false;
+    int tiles, tx, ty, wide, high;
     scenario::Field f(world, b, at);
-    f.cut(lat, lon, tiles, tiles);
+    if (std::sscanf(scene.c_str(), "tiles:%d:%d:%d:%d", &tx, &ty, &wide, &high) == 4) {       // so many whole tiles of the map: Fights
+        if (wide < 1 || high < 1 || wide > 16 || high > 16 || tx < 0 || ty < 0) return false;
+        const double tile = map::tileSize(10);
+        map::unproject(map::kX0 + (tx + wide / 2.0) * tile, map::kY0 + (ty + high / 2.0) * tile, lon, lat);
+        f.cut(lat, lon, wide, high);
+        if (std::abs(at.x - (map::kX0 + tx * tile)) > 1 || std::abs(at.y - (map::kY0 + ty * tile)) > 1) return false;
+    } else if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) == 3 && tiles >= 1 && tiles <= 8) f.cut(lat, lon, tiles, tiles);
+    else return false;
     // Railways and roads cross water on bridges. The map does not say which bridges stood, so every railway crossing has one, and
     // where there is none for 5 km one is put in at the narrowest place: engineers had the time.
     auto& g = b.ground;

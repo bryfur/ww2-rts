@@ -2,7 +2,8 @@
 #pragma once
 #include "paint.hpp"
 #include "words.hpp"
-#include "campaign/layer/known.hpp"
+#include "campaign/campaign.hpp"
+#include <unordered_map>
 #include <functional>
 #include <map>
 
@@ -72,7 +73,7 @@ private:
     // war.cpp: the war above the battles. The same table, other papers.
     struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe
     struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
-    enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, MorningReport, kWarHappenings };
+    enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
     void warUpdate(app::Game&);
     void hear(app::Game&, const campaign::Event&);
@@ -97,14 +98,17 @@ private:
     void morningSheet(Paint&, app::Game&);
     void endSheet(Paint&, app::Game&);
     void warTag(Paint&, app::Game&);
-    void division(Paint&, float x, float y, float h, const campaign::Unit&, const app::Game&, uint32_t c) const;
+    void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
+    const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
+    std::unordered_map<int, campaign::Sighting> seen_;
+    int seenHour_ = -2;
     int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;
     size_t warHeard_ = 0;
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
-    int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0};
+    int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
     enum Open { Nothing, DayReport, MorningPaper, EndPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell

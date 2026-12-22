@@ -698,7 +698,7 @@ void Ui::publish(app::View& v, app::Game& g) {
         const float x = (k.x0 + k.x1) / 2, y = (k.y0 + k.y1) / 2;
         if (!aloft_ || x < 0 || y < 0 || x > v.w || y > v.h || hot(x, y)) continue;
         if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
-        else for (int i : k.units) put("division:" + g.war->units[size_t(i)].name, x, y);
+        else for (int i : k.units) if (g.war->friends(g.nation, g.war->units[size_t(i)].nation)) put("division:" + g.war->units[size_t(i)].name, x, y);
     }
     if (!g.now() || aloft_) return;
     Paint p(v);

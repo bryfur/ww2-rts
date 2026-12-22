@@ -16,7 +16,6 @@ static std::string thousands(int64_t n) {
 }
 static std::string about(int64_t n) { return n < 100 ? "few" : "about " + thousands(n < 5000 ? (n + 50) / 100 * 100 : (n + 500) / 1000 * 1000); }       // of the enemy, one never knows it to the man
 static bool starts(const std::string& s, const std::string& w) { return s.compare(0, w.size(), w) == 0; }
-static bool has(const std::string& s, const char* w) { return s.find(w) != std::string::npos; }
 
 static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos) s.resize(i); return s; }        // the sign shows the wheels
 // "Polish 15th Infantry Division": their numbers are the same as ours.
@@ -94,8 +93,10 @@ std::vector<int> Ui::under(const app::Game& g, int hq) const {
     std::vector<int> out;
     const Campaign& c = *g.war;
     for (size_t i = 0; i < c.units.size(); ++i) {
-        if (c.units[i].gone_()) continue;
-        int h = c.units[i].hq;
+        const bool ours = c.friends(g.nation, c.units[i].nation);
+        const Sighting* k = ours ? nullptr : sighted(int(i));
+        if (ours ? c.units[i].gone_() : !k) continue;
+        int h = ours ? c.units[i].hq : k->hq;
         while (h >= 0 && h != hq) h = c.hqs[size_t(h)].parent;
         if (h == hq) out.push_back(int(i));
     }
@@ -104,7 +105,7 @@ std::vector<int> Ui::under(const app::Game& g, int hq) const {
 Spot Ui::middle(const app::Game& g, const std::vector<int>& units) const {
     Spot s{};
     double n = 0;
-    for (int i : units) if (int cell = g.war->units[size_t(i)].cell; cell >= 0) s.x += g.war->ground->mapX(cell), s.y += g.war->ground->mapY(cell), ++n;
+    for (int i : units) if (int cell = sighted(i) ? sighted(i)->cell : g.war->units[size_t(i)].cell; cell >= 0) s.x += g.war->ground->mapX(cell), s.y += g.war->ground->mapY(cell), ++n;
     if (n) s.x /= n, s.y /= n;
     return s;
 }
@@ -117,87 +118,42 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = false, warScroll_ = 0;
-    warHour_ = g.war ? g.war->hour : -1;
+    warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
 }
 
-// The engine tells its events in plain sentences. What they are about, whether the player would hear of it, and how
-// much it matters is read from them here.
 void Ui::hear(app::Game& g, const Event& e) {
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
+    if (!c.hears(me, e)) return;
     std::string t = e.text;
-    News n{e.hour, "", 0, 1, e.cell >= 0, {}};
+    News n{e.hour, "", 0, e.weight, e.cell >= 0, {}};
     if (n.placed) n.at = {c.ground->mapX(e.cell), c.ground->mapY(e.cell)};
-    auto add = [&] {
-        news_.push_back(n);
-        if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
-    };
-    if (size_t i = t.find(" at "); i != std::string::npos && i + 8 < t.size() + 1 && t[i + 6] == ':') t.erase(i, 9);          // the engine has its own hour
-    // A decision of a government: "France: Declares war on Germany".
-    for (auto& k : c.nations) if (!k.name.empty() && starts(t, k.name + ": ")) {
-        const bool war = has(t, "eclares war") || has(t, "nvades") || has(t, " enter eastern"), over = has(t, "last organised resistance");
-        n.text = t;
-        const size_t verb = k.name.size() + 2;                  // "France: Declares war" reads better as a sentence
-        if (const size_t end = std::min(t.find(' ', verb), t.size()); t[end - 1] == 's' && end > verb + 3) n.text = k.name + " " + char(t[verb] | 32) + t.substr(verb + 1);
-        n.weight = war || over ? 3 : has(t, "obilis") ? 2 : 1, n.placed = false;
-        n.mark = over ? (c.enemies(me, uint8_t(&k - c.nations.data())) ? 1 : 2) : war && has(t, "on Germany") ? 2 : 0;
-        if (over) n.text = k.name + " lays down its arms";
-        add();
-        if (war && !starts(t, "Germany: ")) warHappens(g, WarDeclared, n.text, {});
-        return;
+    if (size_t i = t.find(" at "); i != std::string::npos && i + 8 < t.size() + 1 && t[i + 6] == ':') t.erase(i, 9);          // it happens in the engine's own hour
+    const std::string whose = c.nations[e.nation].name;
+    if (!whose.empty() && starts(t, whose + ": ")) {            // "France: Declares war" reads better as a sentence
+        const size_t verb = whose.size() + 2, end = std::min(t.find(' ', verb), t.size());
+        if (t[end - 1] == 's' && end > verb + 3) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
     }
-    // A town: "Kielce falls to Germany", "Kraków is retaken by Poland".
-    if (has(t, " falls to ") || has(t, " is retaken by ")) {
-        uint8_t who = 0;
-        for (size_t i = 1; i < c.nations.size(); ++i) if (!c.nations[i].name.empty() && t.size() > c.nations[i].name.size() && t.compare(t.size() - c.nations[i].name.size(), std::string::npos, c.nations[i].name) == 0) who = uint8_t(i);
-        const int k = e.cell >= 0 ? c.ground->city[size_t(e.cell)] : -1;
-        const City* city = k >= 0 ? &c.ground->cities[size_t(k)] : nullptr;
-        n.weight = city && city->capital ? 3 : city && city->people >= 150 ? 2 : 1;
-        n.mark = c.friends(me, who) ? 1 : c.enemies(me, who) ? 2 : 0, n.text = t;
-        add();
-        if (n.mark == 1) warHappens(g, TownTaken, t, n.at);
-        if (n.mark == 2) warHappens(g, TownLost, t, n.at);
-        return;
+    const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
+    int kind = -1;
+    switch (e.what) {
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.nation == me ? -1 : WarDeclared; break;
+    case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; break;
+    case Event::Lost: case Event::Interned:
+        n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
+        if (!ours && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
+        break;
+    case Event::FallsBack: case Event::Stuck: n.mark = 2; break;
+    case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + " lays down its arms"; break;
+    case Event::Done: n.mark = 1, kind = OrderDone; break;
+    case Event::Asks: kind = StaffAsks; break;
+    case Event::Demand: n.mark = 2, kind = WarDeclared; break;
+    default: break;
     }
-    if (has(t, " prepares to defend itself")) {
-        const int k = e.cell >= 0 ? c.ground->city[size_t(e.cell)] : -1;
-        n.weight = 2, n.text = t;
-        if (k >= 0 && c.ground->cities[size_t(k)].capital) add();
-        return;
-    }
-    // A headquarters or a division, by the longest name that fits.
-    const Hq* hq = nullptr;
-    const Unit* unit = nullptr;
-    int who = -1;
-    size_t fit = 0;
-    for (auto& q : c.hqs) if (q.name.size() > fit && starts(t, q.name + " ")) hq = &q, fit = q.name.size();
-    for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.name.size() > fit && starts(t, u.name + " ") && (e.cell < 0 || u.cell == e.cell || u.endCell == e.cell || u.gone_())) unit = &u, who = int(i), fit = u.name.size();
-    if (unit) {
-        const bool lost = has(t, "lays down its arms") || has(t, "is destroyed") || has(t, "is interned");
-        n.text = t;
-        if (unit->nation == me) {
-            n.mark = lost ? 2 : 0, n.weight = lost ? 2 : 1;
-            if (!lost && has(t, "leaves by rail")) n.weight = 1;
-            add();
-            if (lost) warHappens(g, FormationLost, t, n.at);
-        } else if (lost && (hostile(c, me, unit->nation) ? reportOf(c, me, who) != nullptr : true)) {
-            n.mark = c.enemies(me, unit->nation) ? 1 : 0, n.weight = 1;
-            n.text = t = (t.find(people(c.nations[unit->nation].name)) == 0 ? "" : people(c.nations[unit->nation].name) + " ") + bare(unit->name) + t.substr(fit);
-            add();
-            if (n.mark) warHappens(g, EnemyLost, t, n.at);
-        }
-        return;
-    }
-    if (hq) {
-        n.weight = 2;
-        if (hq->nation == me || c.friends(me, hq->nation)) { n.text = t; add(); return; }
-        if (!c.enemies(me, hq->nation)) return;
-        bool seen = false;                                      // of the enemy we know what our own troops can see
-        for (int i : under(g, int(hq - c.hqs.data()))) if (auto* k = reportOf(c, me, i)) seen |= c.hour - k->hour <= kStale;
-        if (!seen) return;
-        n.text = hq->name + (has(t, "falls back") ? " falls back" : " strikes back"), n.mark = has(t, "falls back") ? 1 : 0;
-        add();
-    }
+    n.text = t;
+    news_.push_back(n);
+    if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
+    if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at);
 }
 
 void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at) {
@@ -216,7 +172,11 @@ void Ui::warUpdate(app::Game& g) {
     Campaign& c = *g.war;
     if (c.hour < warHour_ || c.events.size() < warHeard_) warBegin(g);         // it was begun again
     for (; warHeard_ < c.events.size(); ++warHeard_) hear(g, Event(c.events[warHeard_]));
-    std::erase_if(g.formations, [&](int k) { return k < kStaff && c.units[size_t(k)].gone_(); });
+    if (seenHour_ != c.hour) {
+        seen_.clear(), seenHour_ = c.hour;
+        for (auto& k : c.sightings(g.nation)) seen_[k.unit] = k;
+    }
+    std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
     if (c.hour == warHour_) return;
     // Every hour that has passed.
@@ -261,13 +221,15 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         if (!v.pick(x, y, to.x, to.y)) return true;
         const int cell = c.ground->cellAt(to.x, to.y);
         int sent = 0, asked = 0;
+        Answer why = Answer::Yes;
         for (int k : g.formations) if (k < kStaff && commanded(g, k) && cell >= 0) {
             ++asked;
             const bool enemy = c.enemies(g.nation, c.owner[size_t(cell)]);
-            if (c.order(k, enemy ? Mission::Attack : Mission::Hold, cell)) ++sent, g.report("division " + c.units[size_t(k)].name + ": " + (enemy ? "attack " : "go to ") + near(g, to.x, to.y));
+            if (const Reply a = c.order(k, enemy ? Mission::Attack : Mission::Hold, cell); !a) why = a.answer;
+            else ++sent, g.report("division " + c.units[size_t(k)].name + ": " + (enemy ? "attack " : "go to ") + near(g, to.x, to.y));
         }
         if (sent) sound::play(sound::Cue::Pencil);
-        if (asked > sent) refusal_ = sent ? say("%d cannot", asked - sent) : "It cannot", refusedAt_ = -1;
+        if (asked > sent) refusal_ = capital(campaign::words(why)) + (sent ? say(" for %d", asked - sent) : ""), refusedAt_ = -1;
         return true;
     }
     if (button != SDL_BUTTON_LEFT) return false;
@@ -330,16 +292,19 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
 }
 
 // ---- The papers -------------------------------------------------------------------------------------------------------
-static sim::Branch branch(const Campaign& c, const Unit& u) {
-    switch (c.types[size_t(u.type)].kind) {
-    case Type::Cavalry: return sim::Branch::Cavalry;
-    case Type::Motor: return sim::Branch::MotorRifle;
-    case Type::Panzer: return sim::Branch::Tank;
-    case Type::Fortress: return sim::Branch::Engineer;
-    default: return sim::Branch::Rifle;
+void Ui::division(Paint& p, float x, float y, float h, int i, const app::Game& g, uint32_t c) const {
+    const Unit& u = g.war->units[size_t(i)];
+    const Sighting* k = g.war->friends(g.nation, u.nation) ? nullptr : sighted(i);
+    sim::Branch b = sim::Branch::Rifle;
+    switch (k ? k->kind : g.war->types[size_t(u.type)].kind) {
+    case Type::Cavalry: b = sim::Branch::Cavalry; break;
+    case Type::Motor: b = sim::Branch::MotorRifle; break;
+    case Type::Panzer: b = sim::Branch::Tank; break;
+    case Type::Fortress: b = sim::Branch::Engineer; break;
+    default: break;
     }
+    p.unit(x, y, h, b, c, alpha(kPaper, 0), k && !k->known);
 }
-void Ui::division(Paint& p, float x, float y, float h, const Unit& u, const app::Game& g, uint32_t c) const { p.unit(x, y, h, branch(*g.war, u), c, alpha(kPaper, 0)); }
 static float share(const Unit& u) { return float(u.men) / float(std::max(1, u.start)); }
 
 void Ui::warOverlay(Paint& p, app::Game& g) {
@@ -432,13 +397,17 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     std::vector<std::string> words;
     std::vector<int> all;                                       // the divisions listed
     const Unit* one = g.formations.size() == 1 && first < kStaff ? &c.units[size_t(first)] : nullptr;
-    const Report* told = nullptr;
     bool foe = false, held = false;
     if (one) {
-        foe = hostile(c, g.nation, one->nation), title = bare(one->name);
+        foe = !c.friends(g.nation, one->nation), title = bare(one->name);
         if (foe) {
-            told = reportOf(c, g.nation, first), small = c.nations[one->nation].name;
-            words = p.wrap(told ? say("Reported %s at %02d:00, %s.", at(near(g, c.ground->mapX(told->cell), c.ground->mapY(told->cell))).c_str(), told->hour % 24, c.hour - told->hour < 24 ? "today" : dateOf(told->hour / 24).c_str()) : "No report.", 13.5f, inner);
+            const Sighting& k = *sighted(first);
+            static const char* const kinds[] = {"infantry", "cavalry", "mountain troops", "motorised troops", "tanks", "fortress troops"};
+            title = k.name.empty() ? people(c.nations[k.nation].name) + (k.known ? std::string(" ") + kinds[int(k.kind)] : " troops") : bare(k.name), small = c.nations[k.nation].name + (k.brigade ? ", a brigade" : k.men ? ", a division" : "");
+            std::string t = k.peacetime ? "In time of peace " + at(near(g, c.ground->mapX(k.cell), c.ground->mapY(k.cell))) : say("Seen %s at %02d:00%s", at(near(g, c.ground->mapX(k.cell), c.ground->mapY(k.cell))).c_str(), k.hour % 24, k.hour / 24 == c.hour / 24 ? "" : (", " + dateOf(k.hour / 24)).c_str());
+            static const char* const way[] = {"east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"};
+            if (k.heading >= 0) t += std::string(", marching ") + way[k.heading & 7];
+            words = p.wrap(t + (k.men ? ", about " + thousands(k.men) + " men." : "."), 13.5f, inner);
         } else {
             for (int h = one->hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].level < 3) small += (small.empty() ? "" : ", ") + c.hqs[size_t(h)].name;
             if (one->nation != g.nation) small = c.nations[one->nation].name;
@@ -446,9 +415,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         }
     } else if (g.formations.size() == 1) {
         const Hq& q = c.hqs[size_t(first - kStaff)];
-        foe = hostile(c, g.nation, q.nation), title = bare(q.name), small = q.commander.empty() ? c.nations[q.nation].name : q.commander;
+        foe = !c.friends(g.nation, q.nation), title = bare(q.name), small = q.commander.empty() ? c.nations[q.nation].name : q.commander;
         all = under(g, first - kStaff);
-        if (foe) std::erase_if(all, [&](int i) { return !reportOf(c, g.nation, i); });
         words = p.wrap(foe ? say("%zu of its divisions reported.", all.size()) : doing(g, first - kStaff), 13.5f, inner);
     } else {
         for (int k : g.formations) if (k < kStaff) all.push_back(k); else for (int i : under(g, k - kStaff)) all.push_back(i);
@@ -470,7 +438,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     p.sheet(unit_, 3);
     hots_.push_back({unit_, {}, {}});
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
-    if (one) division(p, x + 14 * s, y0 + 27 * s, 20 * s, *one, g, foe ? kRed : kInk);
+    if (one) division(p, x + 14 * s, y0 + 27 * s, 20 * s, first, g, foe ? kRed : kInk);
     const float tx = one ? x + 38 * s : x;
     while (title.size() > 4 && p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) > r - tx - 14 * s) { do title.pop_back(); while ((title.back() & 0xc0) == 0x80); }
     p.type(tx, y0 + 25 * s, title, 16, foe ? kRed : kInk), p.sign(tx, y0 + 41 * s, small, 12.5f, kFaint);
@@ -495,8 +463,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         const Unit& u = c.units[size_t(i)];
         const Rect row{x0 + 5 * s, y - 13 * s, r + 7 * s, y + 7 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        division(p, x + 9 * s, y - 3 * s, 11 * s, u, g, kInk);
-        std::string name = bare(u.name);
+        division(p, x + 9 * s, y - 3 * s, 11 * s, i, g, kInk);
+        std::string name = foe ? bare(sighted(i)->name.empty() ? "Unidentified" : sighted(i)->name) : bare(u.name);
         while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > r - x - (foe ? 30 : 84) * s) { do name.pop_back(); while ((name.back() & 0xc0) == 0x80); }
         p.sign(x + 25 * s, y + 1.5f * s, name, 13, u.held ? kBlue : kInk);
         if (!foe) p.gauge({r - 46 * s, y - 7 * s, r, y + 1 * s}, share(u) * (0.4f + 0.6f * float(u.cohesion) / 1000), u.cohesion < 450 || u.cut >= 24 ? kRed : alpha(kInk, 0.75f));
@@ -529,7 +497,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (dist > 2.6e6 ? 3 : 2) || (dist < 1.2e6 && close)) shown.push_back(&n);
+        if (n.weight >= (dist > 2.6e6 ? 2 : 1) || (dist < 1.2e6 && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
     const float room = r.y1 - r.y0 - 50 * s, wide = r.x1 - 12 * s - rule - 8 * s;
@@ -586,7 +554,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
 }
 
 void Ui::warEventsPage(Paint& p, app::Game&) {
-    static const char* const what[] = {"A country enters the war", "We take a town", "We lose a town", "We lose a division", "An enemy division gives up", "The morning report"};
+    static const char* const what[] = {"A country enters the war", "We take a town", "We lose a town", "We lose a division", "An enemy division gives up", "An order is carried out", "A staff asks for a decision", "The morning report"};
     float y = diary_.y0 + 42 * p.s;
     for (int i = 0; i < kWarHappenings; ++i) holdRow(p, y, what[i], warHolds_[i], say("warhold:%d", i));
     const float s = p.s, r = diary_.x1 - 12 * s;
@@ -718,11 +686,13 @@ void Ui::warTag(Paint& p, app::Game& g) {
         const auto& k = g.counters[size_t(on)];
         if (k.key >= kStaff) a = c.hqs[size_t(k.key - kStaff)].name, b = c.hqs[size_t(k.key - kStaff)].commander;
         else {
-            a = c.units[size_t(k.units[0])].name;
+            const Unit& u = c.units[size_t(k.units[0])];
+            const Sighting* seen = c.friends(g.nation, u.nation) ? nullptr : sighted(k.units[0]);
+            a = seen ? (seen->name.empty() ? people(c.nations[u.nation].name) + " troops, unidentified" : bare(seen->name)) : bare(u.name);
             if (k.units.size() > 1) b = say("and %zu more", k.units.size() - 1);
-            else if (!hostile(c, g.nation, c.units[size_t(k.units[0])].nation) && c.units[size_t(k.units[0])].nation != g.nation) b = c.nations[c.units[size_t(k.units[0])].nation].name;
+            else if (u.nation != g.nation) b = c.nations[u.nation].name;
         }
-        if (hostile(c, g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
+        if (c.against(g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
     }
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;

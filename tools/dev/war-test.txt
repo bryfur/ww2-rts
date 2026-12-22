@@ -29,8 +29,8 @@ shot war3
 key Escape
 # A setback at Mokra does not slow the war; the war's own events do, as they are told to.
 click @holds
-click @warhold:5
-click @warhold:5
+click @warhold:7
+click @warhold:7
 click @holds
 key 5
 key space

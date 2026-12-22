@@ -11,7 +11,7 @@ except ImportError:
 
 VERSION = 2                                                     # a section more needs no new number: readers pass over what they do not know
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
-KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big'))}
+KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
 KINDS['landmark'] = KINDS['big']
 NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS = range(1, 19)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
@@ -38,7 +38,7 @@ def main(out, files):
             # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
             # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
             t['drop'] = 0
-            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] not in ('men', 'ships') and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k

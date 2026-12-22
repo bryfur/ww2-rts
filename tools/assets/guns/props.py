@@ -10,7 +10,7 @@ import mats, check, random
 def stuff(rgb=mats.GREY):
     c, m = stuffs(rgb), mats.mat
     c.update(wicker=lambda: m.wood((.55, .45, .30), 'wicker', 'z'), zelt=lambda: m.camo((.52, .50, .36), [((.36, .40, .28), .36, .55), ((.42, .32, .22), .26, .4)], 'zelt', wear=.05, rough=.9),
-             olivecloth=lambda: m.cloth((.44, .43, .31), 'olivecloth', mask=.6), earth=lambda: m.earth(), net=lambda: m.leaves((.38, .41, .24), 'net', .30, .66), linen=lambda: m.cloth((.70, .67, .58), 'linen'))
+             olivecloth=lambda: m.cloth((.44, .43, .31), 'olivecloth', mask=.6), earth=lambda: m.earth(), net=lambda: mats.garnish(), linen=lambda: m.cloth((.70, .67, .58), 'linen'))
     return c
 
 
@@ -130,9 +130,9 @@ def net():
     jit = [[r.uniform(-1, 1) for _ in range(20)] for _ in range(20)]
     def height(x, y):
         z = 0
-        for a, b, c in poles: z = max(z, c - .30 * math.hypot(x - a, y - b) ** 1.15)
+        for a, b, c in poles: z = max(z, c - .20 * math.hypot(x - a, y - b) ** 1.2)
         e = min(1, (1 - max(abs(x) / X, abs(y) / Y)) / .38)
-        return max(.03, z * max(0, e) ** .75)
+        return max(.03, z * max(0, e) ** .55)
     def cover(level):
         n = (15, 9, 5, 3)[level]
         v = []

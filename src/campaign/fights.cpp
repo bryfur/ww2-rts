@@ -204,7 +204,7 @@ void Fights::book(Campaign& c) {
             const int lost = std::max(0, was.men - now.men), taken = std::clamp(now.taken - was.taken, 0, lost), broken = now.broken - was.broken, wrecked = now.wrecked - was.wrecked;
             if (s.troop >= 0) {                                 // lent troops: their own account
                 const Troop& t = c.troops[size_t(s.troop)];
-                all.troops.push_back({s.troop, std::max(0, t.men - lost), std::max(0, t.guns - std::max(0, was.guns - now.guns)), std::max(0, t.tanks - wrecked - broken / 2), taken});
+                all.troops.push_back({s.troop, std::max(0, t.men - lost), std::max(0, t.guns - std::max(0, was.guns - now.guns)), std::max(0, t.tanks - wrecked - (now.broken / 2 - was.broken / 2)), taken});      // half of the whole battle's, as settle() has it
                 continue;
             }
             const Unit& u = c.units[size_t(s.unit)];

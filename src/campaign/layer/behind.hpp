@@ -43,12 +43,14 @@ private:
     uint8_t player_ = 0;
     uint64_t friends_ = 0;
     bool fresh_ = false, anew_ = false, quit_ = false;
+    bool leapt_ = false, serving_ = false;                      // the camera has gone where the minutes worked out know of nobody: they are made again from the one on the clock; that is under way
     int wanted_ = -1, heard_ = 0;                               // the minute on the clock; the last for which the war has spoken
     double atX_ = 0, atY_ = 0;
     std::deque<Frame> ready_;
     std::shared_ptr<const deploy::Camps> camps_;                // of the last news
     // The worker's own:
     std::unique_ptr<deploy::Rear> rear_;
+    std::deque<std::pair<int, std::unique_ptr<deploy::Rear>>> past_;        // as it was in the minutes worked out in advance, to begin again from one of them
     sim::Battle battle_;
     scenario::Scene scene_;
     struct Slot { uint64_t id = 0; int look = -1, free = 0; };  // look: folk and nation; free: the minute from which another may have it

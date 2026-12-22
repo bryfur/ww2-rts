@@ -63,6 +63,7 @@ struct Row {                                                    // an act a powe
     int month = 0;                                              // the likeliest, months of the calendar
     int aim = 0;
     bool told = false;                                          // a crime of the state ("deed"): it happens and is told. Nobody is asked, no player can order, hasten or prevent it
+    int desk = 0;                                               // days a player who leads this state is asked, if it needs no lead
     int lead = 0;                                               // days from the decision to the deed: so long it lies on the player's desk, if it is his state
 };
 struct Offer { std::string id, text; int row; int points; std::vector<std::pair<Facts, int>> more; };        // offers.tsv
@@ -76,7 +77,7 @@ struct Data {
     std::vector<Row> acts;
     std::vector<Offer> offers;
     std::vector<Trouble> troubles;
-    struct Text { std::string id, title, text; };               // papers.tsv: what lies on the player's desk, by the act, or "order.day", "order.offer", "order.back"
+    struct Text { std::string id, title, text; int power = -1; std::string yes, later, no; };               // papers.tsv: what lies on the player's desk, by the act, or "order.day", "order.offer", "order.back"
     std::vector<Text> papers;
     // How a war can end before the last man, terms.tsv: what the stronger one is content with, and how low the other's firmness has to be for it.
     struct Ending {
@@ -141,6 +142,10 @@ public:
     std::vector<Act> morning(const View& v);
     void answer(int row, Reply r, int days = 0);                // of the player to an Ask
     struct Paper { int row; int32_t due; };
+    // An act that is a choice between offers (Moscow, August 1939): what lies on the table, and which of them his government would take. choose() before answer(Go).
+    std::vector<int> offers(int row) const;
+    int would(int row) const;
+    void choose(int row, int offer);
     std::vector<Paper> asks() const;                            // what lies on his desk unanswered: rows of acts.tsv, and the day on which it is done, silence being yes
     // The player's own hand in a crisis of his state: the day set is moved, the claim dropped, force used at once. What governments do about it follows.
     void set(int question, int32_t day);                        // not before three days from now
@@ -148,12 +153,16 @@ public:
     // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
     struct Choice {
         int question = -1;
-        enum Kind : uint8_t { Day, Offer, Back, Terms } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept
+        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out
         int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
         int32_t due = 0;
         bool force = false;
     };
     std::vector<Choice> choices() const;
+    // Stand can be put off once, by three days: whoever was promised something remembers it. And while somebody else's war or march lasts he can order either without having been asked.
+    void wait(int question);
+    bool vouched(int p, int question, int by) const;            // has it given its word to whom `by` asks?
+    bool waited(int question) const { return crises_[size_t(question)].mine & 8; }
     void order(int question, Choice::Kind kind, bool force);    // for this one step; it is off his desk then, and carried out on its day
     void force(int question);
     // Somebody attacked somebody, and it was not this library's doing: the player's state, or a war the map brought about. Who stands by the victim follows.
@@ -193,7 +202,9 @@ public:
         uint8_t deed = 0;                                       // 0 a demand; 1 a day set, or a march nobody resists; 2 force; 3 force in spite of an accepted offer
         int8_t claimant = -1;                                   // who asks: of the question, or whoever attacks
         int8_t host = -1;                                       // who called the conference
-        uint8_t pressed = 0, warned = 0, fought = 0, called = 0, order = 0;       // the target's friends ask it to give way; the claimant has been told to go back by a day
+        uint8_t pressed = 0, warned = 0, fought = 0, called = 0, order = 0;
+        uint8_t mine = 0;                                       // of the player where he is neither claimant nor target: 1 his government wants war and he has been asked, 2 he stands by it, 3 he stays out; +8 he has put it off
+        int32_t mineDue = -1;       // the target's friends ask it to give way; the claimant has been told to go back by a day
         int32_t opened = -1, due = -1, moved = -1;              // moved: the day of the last change of stage
         int32_t from = 0;                                       // it may not begin again before this day
         uint32_t news = 0;                                      // what everybody last judged by
@@ -215,7 +226,7 @@ private:
     int seen(int by, int of) const;                             // tenths of divisions
     int fear(int by, int of, Bits with) const;
     int promised(int by, int to, int against) const;
-    bool vouched(int p, int question, int by) const;            // has it given its word to whom `by` asks?
+    int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int stake(int power, int question) const;
     int trouble(int power) const;
     std::string because(int p, int q) const;
@@ -230,9 +241,13 @@ private:
     void open(int question, int claimant, int row);
     void go(int question);                                      // a crisis, one day on
     void look(int question);
+    void mine(int question);                                    // the player's state in a war of others
+    void letDown(int power, int question);                      // it had promised more than it does
     bool fights(int question, int deed);
     void strike(int question, int deed);
     void settle(int question);
+    void home(int question);
+    void callOff(int question);
     void taken(int question);
     void war(int by, int against, int question, const std::string& text);
     bool chosen(int question, Choice::Kind kind, bool force);
@@ -254,10 +269,12 @@ private:
     std::vector<int32_t> done_;                                 // [row]: the day it happened last, -1
     std::vector<int32_t> chosen_;                               // [offer]
     std::vector<int32_t> asked_, wait_;                         // [row]: the day an Ask is due; not before this day
+    std::vector<int32_t> picks_;                                // [row]: the offer the player has taken, -1
     std::vector<uint8_t> signed_for_;                           // [row]: the player has said yes to it
     std::vector<Crisis> crises_;
     int16_t alarm_[kPowers][kPowers] = {}, will_[kPowers] = {}, dread_[kPowers] = {};
     int16_t word_[kPowers][kPowers] = {};                       // given since the start
+    int32_t slow_[kPowers] = {};                                // the day it kept somebody waiting who had its word
     int32_t backed_[kPowers] = {};                              // the day it last let somebody down
     Bits released_[kPowers] = {};                               // those whose old alliance with it is worth nothing any more
     uint8_t broken_[kPowers] = {};                              // signatures broken

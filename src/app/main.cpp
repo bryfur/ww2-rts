@@ -498,6 +498,11 @@ int App::run(const Options& o) {
     {
         const auto all = campaign::readStarts(campaign::findFiles("."));
         campaign::Start s = all[0];
+        if (!o.start.empty() && std::none_of(all.begin(), all.end(), [&](auto& x) { return x.id == o.start; })) {      // never another war than the one asked for
+            fprintf(stderr, "no such start: %s. There are:", o.start.c_str());
+            for (auto& x : all) fprintf(stderr, " %s", x.id.c_str());
+            return fprintf(stderr, "\n"), 2;
+        }
         for (auto& x : all) if (x.id == o.start) s = x;
         game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
     }

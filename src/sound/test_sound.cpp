@@ -118,11 +118,11 @@ struct Stage {                                                  // the battle, r
             m.minutes = a.tick + f * (b.tick - a.tick) + shift, m.land = land;
             m.camera.x = x, m.camera.y = y, m.camera.dist = dist, m.camera.yaw = yaw, m.camera.ground = 240;
             each(i, m, *mix);
-            auto t = std::chrono::steady_clock::now();
+            double t = worked();
             d.update(m, *mix);
-            think += seconds(t), t = std::chrono::steady_clock::now();
+            think += (worked() - t) / 1e3, t = worked();
             mix->render(&out[size_t(i) * size_t(frames) * 2], size_t(frames));
-            cost += seconds(t);
+            cost += (worked() - t) / 1e3;
         }
         most = mix->stats().most;
         return out;
@@ -214,9 +214,9 @@ void mixerAlone(const Bank& bank) {
     Mixer full(bank);
     for (int i = 0; i < Mixer::kVoices; ++i) { Play p; p.kind = i % 2 ? kTracks : kEngineHeavy, p.variant = uint8_t(i), p.x = float(i % 16) * 20 - 150, p.y = float(i / 16) * 20; full.loop(uint32_t(i + 1), p); }
     renderOnly(full, 1);
-    auto t = std::chrono::steady_clock::now();
+    const double t = worked();
     renderOnly(full, 5);
-    double load = seconds(t) / 5 * 100;
+    double load = (worked() - t) / 1e3 / 5 * 100;
     check(full.stats().voices == Mixer::kVoices && load < 60 * kPatience, "all 256 voices at once take, of one processor", load, "%");
     // Two threads, as in the game, and an eye on the heap.
     {

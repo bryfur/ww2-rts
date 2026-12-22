@@ -75,7 +75,7 @@ private:
     // One counter for whatever would lie on one spot of the screen: a flotilla from near, a harbour full, a fleet from far.
     void counters(View& v, Game& g) {
         g.seaCounters.clear();
-        if (!g.war || !g.war->sea) return;
+        if (!g.war || !g.war->sea || g.veiled) return;
         const Navy& n = g.war->sea;
         const float dist = float(v.camera.dist), S = v.scale, near = ramp(30e3f, 46e3f, dist);
         if (near <= 0.01f && g.squadron < 0) return;

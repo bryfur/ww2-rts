@@ -40,6 +40,7 @@ minefields they know and from enemy guns on the shore.
 **Trade.** `data/oob/sea_routes.tsv` says how many ships a month sail between two harbours. A route stops for ice, for war between its ends, by the blockade of a stronger navy (one ship in twenty still gets
 through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships leave together in columns, with real squadrons as escorts.
 **War on trade** by each navy from the days of `conduct.tsv`: unseen sinking by submarines, mines by destroyers and seaplanes, bombers against merchants.
+**Merchant ships** keep off the lanes of peace and off each other, by the water there is on either side. Outward convoys part 800 km out.
 
 ## Where the numbers come from
 
@@ -54,16 +55,38 @@ through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships 
 | 90 and 407 shells of Schleswig-Holstein on the first day | `fight.cpp` | one weak source |
 | Everything a rule multiplies with | in the code, beside the number | ours, unless a source stands there |
 
-**Chosen while looking at the losses of autumn 1939**, so that those losses prove nothing for them: a submarine's chance at a ship, alone and in convoy, and its hits; how long it stays out; how often
-mines are laid, how wide a mine reaches, how far a known field is shunned; how often bombers look for merchants and how often they hit.
+**Submarines against merchant ships** go step by step (`Navy::submarines`): seen, headed off, fired at, struck, sunk. From Dönitz's war log (uboatarchive.net, PG 30247 to 30256): 39 % of the torpedoes strike
+(at least 25 % of all shots were failures of the torpedo, and those were 40.9 % of the shots without result); prize law against armed enemy ships until 4 October 1939, nothing under prize law close to the enemy's
+coast; ocean boats go to the ocean; ten boats called home on 7 September; how long a boat is out and in port. Ours, by reasoning: how far one sees, how often a boat gets into place, that a boat near the enemy's
+coast is under water by day (300 km), no attack in a gale, that ships spread over the water beside the lanes. None of these numbers was moved to reach a sum of losses, but **the steps were looked for because the
+first sums were too high**, and what is ours was chosen by one who knew them.
 
-**Measured apart from the losses.** Ocean submarines at sea on an average day, September to December 1939: 14.7, 6.1, 10.1, 5.1, counted from the sailings and returns in Dönitz's war log
-(uboatarchive.net, PG 30247 to 30255; a few gaps filled from memory); the game has about 16, 5, 10, 7.
+**Mines** are set by what one field sank, not by the months: submarines' fields of nine mines 1.1 merchant ships in the mean (34 fields of 1939 and 1940 told of by naval-history.net), in the game about 1. How often
+fields are laid was chosen while looking at the losses. So was how often bombers look for merchants and how often they hit.
+
+**Measured apart from the losses**
+
+| September to December 1939 | History | Game, 8 wars never looked at while the rules were made (seeds 101 to 108) |
+|---|---|---|
+| Ocean submarines at sea on an average day (Dönitz's log; a few gaps from memory) | 14.7, 6.1, 10.1, 5.1 | 13.3, 5.9, 9.6, 6.6 |
+| Ships that sailed in convoy (Roskill) | 5,756 | about 7,000 |
+| Of those sunk by submarines (Roskill) | 4 | about 13 |
+| Convoys met by ocean boats, to the end of November | about 15 named in the log | about 30 |
+
+**The losses themselves**, merchant ships by month:
+
+| | History | The seeds the rules were made with (1 to 8) | Fresh seeds (101 to 108) |
+|---|---|---|---|
+| By submarines | 44, 27, 21, 26 | 38, 22, 20, 17 | 38, 14, 17, 16 |
+| By mines | 8, 11, 27, 33 | 7, 17, 27, 30 | 7, 18, 24, 25 |
+| All | 53, 46, 50, 73 | 47, 41, 50, 57 | 47, 33, 43, 51 |
+
+The fresh ones are the better measure, and they say: about a quarter too few, submarines in October by half. Whoever changes these rules takes other seeds for the last look.
 
 ## Known to be wrong
 
-- Submarines sink too few merchant ships and mines too many. By month the two errors partly cancel, so the totals look better than they are. Branch `navy` holds a new attack, step by step from
-  the torpedo's own failures, which is not finished.
+- Submarines find convoys too often and sink about three times too many ships in them; of ships that sail alone they sink too few from October on.
+- Germany loses destroyers on mining raids, about one a month; history none before February 1940.
 - Trade at sea does not reach the war economies.
 - No transport of troops, no landings, no wrecked harbours.
 - Soviet submarines of 1936: some 50 of about 126 are there, the lists have no more. Many ships of 1936 lie where they lay in 1939, for want of a source.

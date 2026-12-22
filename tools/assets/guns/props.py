@@ -48,10 +48,12 @@ def cases():
     for k in range(16):
         l, q = .155, .056                                       # 105 mm leFH 18: the case is only 155 mm long
         x, y = r.gauss(0, .38), r.gauss(0, .30); z = q if k < 11 else q * 2.6
+        if k < 6:
+            with h.levels(3): h.box(x - .10, x + .10, y - .08, y + .08, 0, .11, 'brass')
         h.lathe([(0, q * 1.05), (.010, q * 1.05), (.012, q), (l, q), (l, q * .92), (l * .5, q * .9)], 9, 'brass', at(x, y, z, rz=r.uniform(0, 360), ry=r.uniform(-12, 12)), caps=(1, 1))
     for x, y, a in ((.9, .3, 0), (1.05, -.05, 0)): basket(h, x, y, 0, a)
     basket(h, .75, -.5, .13, 40, lying=True)
-    with h.levels(3): h.box(-.42, .40, -.30, .30, 0, .11, 'brass'); h.box(.78, 1.18, -.18, .43, 0, .62, 'wicker'); h.box(.62, 1.2, -.62, -.10, 0, .26, 'wicker')
+    with h.levels(3): h.box(.78, 1.18, -.18, .43, 0, .62, 'wicker'); h.box(.62, 1.2, -.62, -.10, 0, .26, 'wicker')
     return g.build('gun')
 
 

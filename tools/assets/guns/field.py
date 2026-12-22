@@ -1,10 +1,9 @@
 """Field guns and howitzers of the older kind: spoked wheels, a trail in one piece, a flat shield. Most of Poland's, France's and Russia's guns in 1939, and Germany's reserve.
-Barrel lengths (m) and where from:
-  75 mm mle 1897, wz. 97: 2.69 (36 calibres), width 2.0 with hubs, height 1.4, 1140 kg in action, -11 to +18 (wikipedia, Canon de 75 modele 1897)
-  75 mm wz. 02/26: 2.286 (30 calibres), 1150 kg.   76 mm M1902/30: 3.048 (40 calibres), 1350 kg.   (remembered)
-  7.5 cm FK 16 nA: 2.700 (36), 1524 kg.   7.5 cm Geb. K. 15 (Skoda): 1.155 (15.4), 630 kg.   76 mm M1927 regimental: 1.25 (16.5), 780 kg.   (remembered)
-  100 mm wz. 14/19 (Skoda): 2.40 (24), 1417 kg.   122 mm M1910/30: 1.56 (12.8), 1466 kg.   (remembered)
-  105 mm wz. 13 (Schneider): 2.99 (28.4), 2300 kg.   105 mm wz. 29: 3.24 (31), split trail, 2880 kg.   155 mm wz. 17 (Schneider): 2.33 (15), 3300 kg.   152 mm M1909/30: 2.16 (14), 2725 kg.   (remembered)
+Barrel lengths (m) and where from (w: English wikipedia; r: remembered, not looked up):
+  75 mm mle 1897, wz. 97: 2.69 (36 calibres), width 2.0 with hubs, height 1.4, -11 to +18 (w).   75 mm wz. 02/26: 2.286 (30 calibres) (r).   76 mm M1902/30: 40 calibres = 3.05, 1350 kg, -3 to +37 (w)
+  7.5 cm FK 16 nA: 2.70 (36), 1524 kg, -9 to +44 (w).   7.5 cm Geb. K. 15 (Skoda): 1.15 (15.4), 613 kg, -10 to +50 (w).   76 mm M1927: 1.25 (16.4), 780 kg, length 3.5, width 1.7, height 1.3 (w)
+  100 mm wz. 14/19 (Skoda): 2.4 (24), 1505 kg, -7.5 to +48 (w).   122 mm M1910/30: 1.56 (12.8), 1466 kg, height 1.84, -3 to +45 (w).   152 mm M1909/30: 2.16 (14), 2810 kg, length 5.84, width 1.89, height 1.92 (w)
+  105 mm wz. 13 (Schneider): 2.987 (28.4), 2300 kg, length 6.3, -5 to +37 (w).   155 mm wz. 17 (Schneider): 2.332 (15), 3300 kg, length 5.78, track 1.52, 0 to +42 (w).   105 mm wz. 29: see at2.py
 Shapes from Commons: the 75 in the museums of Verdun, Saumur and Washington (AWM), Schneider's 155 in Polish and Finnish hands. Wheel sizes: French 1.33 m, others guessed 1.33 or 1.22."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
@@ -229,22 +228,22 @@ def schneider(name, rgb, R, TR, Z, muzzle, length, prof, bore, L, top, breech, c
     def extra(t, mid, wid):
         for x in (-1.0, -1.4): t.box(x - .06, x + .06, -wid(x) + .02, wid(x) - .02, mid(x) - .13, mid(x) - .09, 'paint')
         t.box(-1.35, -.95, -wid(-1.1) - .16, -wid(-1.1), mid(-1.1) - .08, mid(-1.1) + .10, 'paint2', .012); t.box(-L + .6, -L + 1.2, -wid(-L + .9), wid(-L + .9), mid(-L + .9) + .06, mid(-L + .9) + .12, 'paint2', .01)
-    box_trail(g, R, -.08, L, .29, .17, .28, .16, rise=.62, open_=1.75, spade=(.34, .34), seats=False, extra=extra)
+    box_trail(g, R, -.08, L, .29, .17, .28, .16, rise=.62, open_=min(2.2, L * .6), spade=(.34, .34), seats=False, extra=extra)
     crew(g, *crew_)
     return g.build()
 
 
 def wz17(name='Howitzer155', rgb=mats.POLISH):
-    return schneider(name, rgb, .665, .84, 1.12, 1.46, 2.33, [(-.60, .17), (-.10, .165), (.0, .150), (1.30, .118), (1.32, .132), (1.44, .132), (1.46, .122)], .0775, 2.95, 1.66, (.30, .22), (-.80, .98, .20, .34))
+    return schneider(name, rgb, .665, .76, 1.12, 1.46, 2.33, [(-.60, .17), (-.10, .165), (.0, .150), (1.30, .118), (1.32, .132), (1.44, .132), (1.46, .122)], .0775, 4.05, 1.66, (.30, .22), (-.80, .98, .20, .34))
 def wz13(name='Gun105Polish', rgb=mats.POLISH):
-    return schneider(name, rgb, .665, .79, 1.08, 2.22, 2.99, [(-.50, .135), (.40, .130), (.46, .108), (2.04, .076), (2.07, .090), (2.20, .090), (2.22, .080)], .0525, 2.95, 1.55, (.28, .165), (-.70, 1.15, .155, .29), wide=.085, arc=(-5, 37))
+    return schneider(name, rgb, .665, .79, 1.08, 2.22, 2.99, [(-.50, .135), (.40, .130), (.46, .108), (2.04, .076), (2.07, .090), (2.20, .090), (2.22, .080)], .0525, 3.80, 1.55, (.28, .165), (-.70, 1.15, .155, .29), wide=.085, arc=(-5, 37))
 
 
-def m1910(): return schneider('Howitzer122', mats.SOVIET, .61, .765, 1.00, .98, 1.56, [(-.45, .135), (.0, .130), (.05, .112), (.86, .094), (.88, .106), (.97, .106), (.98, .098)], .061, 2.45, 1.50, (.26, .17), (-.55, .82, .165, .28), wide=.08, arc=(-3, 43))
-def m1909(): return schneider('Howitzer152', mats.SOVIET, .665, .80, 1.10, 1.36, 2.16, [(-.58, .165), (-.05, .16), (.0, .142), (1.20, .114), (1.22, .128), (1.34, .128), (1.36, .118)], .076, 2.75, 1.62, (.30, .21), (-.75, .95, .195, .33), arc=(0, 41))
+def m1910(): return schneider('Howitzer122', mats.SOVIET, .61, .765, 1.00, .98, 1.56, [(-.45, .135), (.0, .130), (.05, .112), (.86, .094), (.88, .106), (.97, .106), (.98, .098)], .061, 3.0, 1.84, (.26, .17), (-.55, .82, .165, .28), wide=.08, arc=(-3, 43))
+def m1909(): return schneider('Howitzer152', mats.SOVIET, .665, .80, 1.10, 1.36, 2.16, [(-.58, .165), (-.05, .16), (.0, .142), (1.20, .114), (1.22, .128), (1.34, .128), (1.36, .118)], .076, 4.20, 1.92, (.30, .21), (-.75, .95, .195, .33), arc=(0, 41))
 
 
-def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, wheel, cradle, arc, seats=False, join=None, spade=(.18, .20)):
+def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, wheel, cradle, arc, seats=False, join=None, spade=(.18, .20), ears=None):
     """Regimental and mountain guns: the same bones, shorter."""
     g = Model(name, coat, crew=7)
     h = g.part('hull')
@@ -253,6 +252,8 @@ def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, w
     shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85))
     x1, z1 = rows[0][1], rows[0][0]
     h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
+    for s in (-1, 1) if ears else ():                           # the upper edge dips between two corners
+        z, x, w = rows[-1]; h.sheet([(x, s * ears[0], z), (x, s * w, z), (x - .05, s * (w - .02), ears[1]), (x - .05, s * (ears[0] + .10), ears[1])], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')
     for s in (-1, 1): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
     wheels_of_hand(h, -.36, .27, Z - .22, .09); sight(h, -.28, .21, Z - .02, Z + .30)
     e = g.part('gun', (-.02, 0, Z - .08), 'hull', arc=list(arc))
@@ -270,8 +271,8 @@ def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, w
 
 def m1927():
     R = .60
-    return small_gun('Regimental76', stuffs(mats.SOVIET), R, .74, .98, .78, 1.25, [(-.22, .085), (.10, .082), (.14, .068), (.74, .054), (.78, .056)], .038, 2.35, [(.42, .30, .55), (.80, .26, .60), (1.08, .21, .60), (1.30, .13, .56)], (.34, .30),
-                     lambda w: tyre_wheel(w, R, .09, rim=.86, holes=10, cap=.10), (-.50, .52, .09, -.25, -.08), (-6, 25))
+    return small_gun('Regimental76', stuffs(mats.SOVIET), R, .74, .98, .78, 1.25, [(-.22, .085), (.10, .082), (.14, .068), (.74, .054), (.78, .056)], .038, 2.35, [(.42, .30, .55), (.80, .27, .60), (1.06, .24, .60), (1.18, .20, .60)], None,
+                     lambda w: cast_wheel(w, R, .085, spokes=12, tyre=.04, hub=.13, cap=.08, wide=.07, narrow=.05), (-.50, .52, .09, -.25, -.08), (-6, 25), ears=(.28, 1.30))
 def geb15():
     R = .46
     return small_gun('Mountain75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.4)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),

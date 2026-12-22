@@ -5,7 +5,7 @@
 
 namespace navy {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'N', 'A', 'V', 'Y', '1'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'N', 'A', 'V', 'Y', '2'};
 struct Writer {
     std::vector<uint8_t> out;
     static constexpr bool reading = false;

@@ -21,7 +21,8 @@ public:
     void clear();
     void stop();
 private:
-    int outfitOf(int look) const { return look / 256 < deploy::kFolk ? outfit_ + look / 256 : look / 256 - deploy::kFolk; }
+    int outfitOf(int look) const { return look / 256 < deploy::kFolk ? outfit_ + look / 256 : guns_[size_t(look / 256 - deploy::kFolk)]; }
+    std::vector<int> guns_;                                     // [Layout::kinds]: its place in Game::outfits, for airfields
     static constexpr int kSlots = 240, kAhead = 5;              // groups at a time; minutes worked out in advance
     struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; int made; std::vector<int32_t> ids; std::vector<int16_t> outfits; std::vector<uint8_t> nations; };
     void work();

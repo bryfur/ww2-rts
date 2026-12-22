@@ -42,6 +42,10 @@ def sheet(name, levels, out, args):
     os.makedirs(out, exist_ok=True); c = stage()
     def vis(L, on):
         for o in levels[L][1].objects: o.hide_render = not on
+    if 'open' in args:                                           # with the hatches open, as `stow` says
+        for ob in levels[0][2].values():
+            if 'stow' in ob: q = list(ob['stow']); ob.location = ob.location + Vector(q[:3]); ob.rotation_euler = [math.radians(a) for a in q[3:]]
+        bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for o in levels[0][2].values() if not o['part'].startswith('antenna') for v in o.data.vertices]
     hi = Vector(max(p[i] for p in pts) for i in range(3)); lo = Vector(min(p[i] for p in pts) for i in range(3)); mid = (hi + lo) / 2; L = max(hi.x - lo.x, 1.7 * hi.z + .5); D = 60
     for k in range(4): vis(k, k == 0)

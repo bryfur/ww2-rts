@@ -10,7 +10,7 @@ from halftracks import windscreen, tow_hook, link_pad
 up = (1, 0, 0)
 
 
-# ---- Tankettes: TKS 2.56 by 1.76 by 1.33 m, TK-3 2.58 by 1.78 by 1.32 m; tracks 170 mm; four small wheels a side in a frame; machine gun wz. 25 7.92 mm (Wikipedia, TKS and TK-3; derela.pl).
+# ---- Tankettes: TK-3 2.58 by 1.78 by 1.32 m (Wikipedia), TKS 2.56 by 1.76 by 1.33 m (from memory); tracks 170 mm; four small wheels a side in a frame; machine gun wz. 25 7.92 mm.
 def tankette(v, tks):
     L = v.level; h = v.part('hull'); Y = .72
     running_gear(v, Y, ([-.557, -.18, .25, .62], .150, lambda a, at: road_wheel(v, a, at, .115, .13, rubber=.22, dish=.012, hub=.36, sides=10, holes=0, bolts=0, hub_out=.008)),
@@ -59,8 +59,9 @@ def tankette(v, tks):
     # Roof: two lids; the gunner's periscope on the TKS
     with h.at(frame((-.04, 0, 1.306), (.0, 0, 1), up)):
         for x in (-.27, .27):
-            with h.at(T(x, 0, 0)): hatch(h, .46, .62, .014, .02, 'right' if x > 0 else 'left')
+            with h.at(T(x, 0, 0)): h.rect(.48, .64)
         if tks: h.lathe([(0, .05), (.09, .045), (.09, 0)], 8, (.20, .26, .01), mat='steel', lod=0)
+    for s, hg in ((-1, 'right'), (1, 'left')): box_lid(h, -.04, s * .27, .46, .62, 1.309, hg, t=.014)
     with on(h, (1.18, -.56, .56), (1.18, .56, .56), (.60, -.56, .82), (.5, .5)):
         hatch(h, .50, .34, .012, .02, 'up'); h.row((-.52, -.27), (.52, -.27), 13, r=.009); h.row((-.52, .25), (.52, .25), 13, r=.009)
         for s in (1, -1): h.tube([(s * .10 - .04, .05, .012), (s * .10 - .04, .05, .05), (s * .10 + .04, .05, .05), (s * .10 + .04, .05, .012)], .008, 4, 'paint', -1)
@@ -76,7 +77,7 @@ def tankette(v, tks):
     with h.at(frame((.50, .82, .76), (0, 0, 1), (0, 1, 0))): bar(h, .6)
 
 
-# ---- Vickers Mk E and its child 7TP: 4.56 (4.60) by 2.41 (2.40) by 2.16 (2.27) m, eight small double wheels a side in two trucks, tracks 258 (267) mm (Wikipedia, 7TP, Vickers 6-Ton; derela.pl).
+# ---- Vickers Mk E and its child 7TP: 4.56 (4.60) by 2.41 (2.40) by 2.16 (2.27) m, eight small double wheels a side in two trucks, tracks 258 (267) mm. 7TP: Wikipedia; the Vickers' length from memory, Wikipedia says 4.88.
 # Widths of the upper hull and the turrets: from photographs.
 def vickers(v, kind):
     L = v.level; h = v.part('hull'); Y = 1.02; tp = kind.startswith('7')
@@ -156,7 +157,7 @@ def turret_7tp(v, TX, TY, Z):
     gz = Z + .385; gx = TX + .88; g = v.part('gun', (gx, TY + .05, gz), 'turret'); b = v.part('barrel', (gx + .1, TY + .05, gz), 'gun', recoil=.3)
     if L < 2: g.box(gx - .02, gx + .20, TY - .10, TY + .16, gz - .14, gz + .12, lod=1, skip='x-'); g.tube([(gx + .1, TY + .05, gz), (gx + .34, TY + .05, gz)], .060, v.seg(7), 'steel', 1); g.lathe([(0, .10), (.05, .09), (.08, .05), (.08, 0)], v.seg(9), (gx - .02, TY - .24, gz), 'x', lod=0); g.tube([(gx + .04, TY - .24, gz), (gx + .42, TY - .24, gz)], .034, 6, 'steel', 0)
     b.lathe([(.30, .040), (1.10, .030), (1.11, .040), (1.22, .040), (1.22, 0)] if L == 0 else [(0, .045), (1.22, .032), (1.22, 0)], v.seg(7), (gx, TY + .05, gz), 'x', 'steel', 3)
-    v.place('muzzle', (gx + 1.24, TY + .05, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (gx + .44, TY - .24, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', P(-.15, -.18, .68), (1, 0, 0), 'turret')
+    v.place('muzzle', (gx + 1.24, TY + .05, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (gx + .44, TY - .24, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', P(-.18, -.21, .68), (1, 0, 0), 'turret')
     if L > 1: return
     for s in (1, -1):
         with t.at(T(0, TY, 0), Matrix.Diagonal((1, s, 1, 1))):
@@ -165,9 +166,8 @@ def turret_7tp(v, TX, TY, Z):
             with on(t, Q(.28, .66, 0), Q(-.30, .66, 0), Q(.10, .50, .67), (.35, .62)): slit(t, .12)
             with on(t, Q(.91, .44, .09), Q(.50, .44, .09), Q(.85, .42, .54), (.5, .5)): t.row((-.16, -.19), (.16, -.19), 5); t.row((-.14, .19), (.14, .19), 5)
     with t.at(frame(P(-.18, 0, .671), (0, 0, 1), up)):
-        for x in (-.24, .20):
-            with t.at(T(x, 0, 0)): hatch(t, .36, .50, .016, .03, 'left' if x < 0 else 'right')
         t.row((-.38, -.72), (.38, -.72), 9)
+    box_lid(t, TX - .18, TY + .22, .36, .50, Z + .672, 'left'); box_lid(t, TX - .18, TY - .21, .38, .50, Z + .672, 'right')
     t.lathe([(0, .07), (.12, .065), (.13, .05), (.16, .05), (.16, 0)], v.seg(8), P(.22, .22, .655), mat='paint', lod=0)                         # the Gundlach periscope
     with on(t, P(-1.02, .40, .13), P(-1.02, -.40, .13), P(-.98, .36, .66), (.5, .5)): riveted_box(t, .74, .48)
     antenna(v, 'antenna', P(-.80, .36, .60), 1.5, 'turret')
@@ -189,7 +189,7 @@ def turret_mg(v, name, TX, TY, Z):
         with t.at(T(TX, TY, Z), R('Z', a + 22.5), frame((r - .002, 0, .28), (1, 0, 0))): t.row((0, -.24), (0, .24), 7, r=.009)
     for a in (90, 180, 270):
         with t.at(T(TX, TY, Z), R('Z', a), frame((r - .01, 0, .38), (1, 0, 0))): slit(t, .10)
-    with t.at(frame((TX - .12, TY, Z + .582), (0, 0, 1), up)): hatch(t, .44, .40, .014, .03, 'left')
+    box_lid(t, TX - .16, TY, .44, .42, Z + .582, 'left')
 
 
 def turret_b(v, TX, TY, Z):
@@ -205,11 +205,11 @@ def turret_b(v, TX, TY, Z):
             with t.at(T(TX, TY, Z), R('Z', a), frame((r - .052, 0, .28), (1, 0, .18))): t.row((0, -.24), (0, .22), 6, r=.009)
     for s in (90, 270):
         with t.at(T(TX, TY, Z), R('Z', s), frame((r - .055, 0, .36), (1, 0, .18))): slit(t, .12)
-    with t.at(frame((TX - .10, TY, Z + .692), (0, 0, 1), up)): hatch(t, .60, .50, .016, .04, 'left'); t.line([(0, -.25), (0, .25)], z=.018, closed=False)
+    box_lid(t, TX - .10, TY + .15, .29, .52, Z + .692, 'left'); box_lid(t, TX - .10, TY - .15, .29, .52, Z + .692, 'right')
 
 
 # ---- Armoured cars -------------------------------------------------------------------------------------------------------------------
-# wz. 34-II: 3.62 (3.75) by 1.91 (1.95) by 2.22 m, wheelbase 2.57 m, half of them with the 37 mm gun SA 18 (Wikipedia, Samochod pancerny wz. 34; derela.pl).
+# wz. 34-II: 3.62 by 1.91 by 2.20 m, wheelbase 2.57 m, half of them with the 37 mm gun SA 18 (Wikipedia, Samochod pancerny wz. 34).
 def wz34(v):
     h = v.part('hull'); L = v.level
     tyre(v, 'wheel_l1', (1.33, .66, .40), .40, .15, holes=0, rim=.62, sides=16, dish=.02, hub=.2); v.copy('wheel_r1', 'wheel_l1', (1.33, -.66, .40), True)
@@ -241,10 +241,11 @@ def turret_8(v, TX, Z, r0, r1, H, cup, gun, tail):
     """An eight-sided turret with a short 37 mm gun; cup: radius and height of the small cupola; tail: a machine gun looking back as well."""
     t = v.part('turret', (TX, 0, Z), 'hull'); L = v.level; n = 8 if L < 3 else 6; P = lambda x, y, z: (TX + x, y, Z + z)
     t.lathe([(0, r0), (H * .97, r1), (H, r1 * .96), (H, 0)] if L == 0 else [(0, r0), (H, r1), (H, 0)], n, (TX, 0, Z), smooth=False, lod=3, turn=.5)
-    t.lathe([(0, cup[0]), (cup[1], cup[0] * .72), (cup[1], 0)], n, P(-.02, 0, H), smooth=False, lod=2, turn=.5)
+    if L: t.lathe([(0, cup[0]), (cup[1], cup[0] * .72), (cup[1], 0)], n, P(-.02, 0, H), smooth=False, lod=2, turn=.5)
     ap = math.cos(math.pi / 8); gx, gz = TX + (r0 + (r1 - r0) * .45) * ap, Z + gun[1]; g = v.part('gun', (gx, .06, gz), 'turret'); b = v.part('barrel', (gx + .1, .06, gz), 'gun', recoil=.15)
     if L < 2: g.lathe([(-.05, .17), (.05, .15), (.09, .11), (.09, 0)], v.seg(10), (gx, .06, gz), 'x', lod=1); g.tube([(gx + .05, .06, gz - .075), (gx + .36, .06, gz - .075)], .034, 6, 'steel', 0)
-    b.lathe([(0, .050), (.42, .044), (.42, 0)], v.seg(7), (gx, .06, gz), 'x', 'steel', 3); v.place('muzzle', (gx + .44, .06, gz), (1, 0, 0), 'barrel'); v.place('hatch_commander', P(-.05, 0, H + cup[1]), (1, 0, 0), 'turret')
+    b.lathe([(0, .050), (.42, .044), (.42, 0)], v.seg(7), (gx, .06, gz), 'x', 'steel', 3); v.place('muzzle', (gx + .44, .06, gz), (1, 0, 0), 'barrel'); v.place('hatch_commander', P(-.02, 0, H + .01), (1, 0, 0), 'turret')
+    if L == 0: lid(t, [(TX - .02 + math.cos(2 * math.pi * (i + .5) / 8) * (cup[0] + .05), math.sin(2 * math.pi * (i + .5) / 8) * (cup[0] + .05)) for i in range(8)], Z + H - .002, 'back', t=cup[1], grip=False)
     if L > 1: return
     lean = (H, 0, r0 - r1); mid = (r0 + r1) / 2 * ap
     for i in range(8):
@@ -256,7 +257,7 @@ def turret_8(v, TX, Z, r0, r1, H, cup, gun, tail):
     if tail: t.tube([P(-mid - .02, .0, gun[1]), P(-mid - .16, .0, gun[1])], .07, 8, 'paint', 0); t.tube([P(-mid - .1, 0, gun[1]), P(-mid - .60, 0, gun[1] + .01)], .020, 5, 'steel', 1); v.place('muzzle_mg', P(-mid - .62, 0, gun[1]), (-1, 0, 0), 'turret')
 
 
-# wz. 29 'Ursus': 5.49 by 1.85 by 2.475 m, wheelbase 3.5 m ... (Wikipedia, Samochod pancerny wz. 29); slab-sided, guns in front and behind; 7 were left in 1939, all with the Mazovian cavalry.
+# wz. 29 'Ursus': 5.15 m, with the rear gun 5.49, by 1.85 by 2.48 m (Wikipedia, Samochod pancerny wz. 29); slab-sided, guns in front and behind; 7 were left in 1939, all with the Mazovian cavalry.
 def wz29(v):
     v.stretch = (1.09, 1.0, 1.09)                               # measured with its rear gun as part of the length; so drawn out to the height and length of the books
     h = v.part('hull'); L = v.level
@@ -288,7 +289,7 @@ def wz29(v):
 
 
 # ---- Tractors and lorry --------------------------------------------------------------------------------------------------------------
-# C2P: 2.85 by 1.81 by 1.57 m (without the hood), the running gear of the TKS with larger wheels behind (Wikipedia, C2P); pulls the 40 mm Bofors.
+# C2P: 2.85 by 1.82 by 1.65 m, the running gear of the TKS with larger wheels behind (Wikipedia, C2P); pulls the 40 mm Bofors.
 def c2p(v):
     L = v.level; h = v.part('hull'); Y = .72
     running_gear(v, Y, ([-.44, -.06, .38, .76], .150, lambda a, at: road_wheel(v, a, at, .115, .13, rubber=.22, dish=.012, hub=.36, sides=10, holes=0, bolts=0, hub_out=.008)),
@@ -304,7 +305,7 @@ def c2p(v):
         h.prism([(.98, .70), (.90, .84), (-1.12, .82), (-1.12, .66)], .56, .84, 'y', lod=2, skip='lo')
     windscreen(h, .86, .82, .62, .62, .10)
     if L < 2:
-        steering(h, (.62, .30, 1.06), .18, 35)
+        steering(h, (.70, .32, 1.31), .18, 35)
         for y in (.32, -.32): seat(h, .28, y, .98, .46, .42, .40, 'leather', 1)
         h.box(-.86, -.30, -.58, .58, .82, 1.02, 'paint', 1, 'z-'); h.box(-.84, -.34, -.54, .54, 1.02, 1.06, 'leather', 1); h.box(-.92, -.86, -.60, .60, .82, 1.36, 'paint', 1, 'z-'); h.tube([(-1.02, -.50, 1.0), (-1.02, .50, 1.0)], .10, v.seg(8), 'canvas', 1)
         headlamp(h, (1.02, .62, 1.12), .085, stalk=.16); headlamp(h, (1.02, -.62, 1.12), .085, stalk=.16); muffler(h, (-1.26, -.35, .98), (-1.26, .35, .98), .07, 2, lod=0)
@@ -315,19 +316,19 @@ def c2p(v):
     v.place('hitch', (-1.36, 0, .48), (-1, 0, 0)); v.place('exhaust', (-1.32, .35, .98), (-1, 0, .2))
 
 
-# Polski Fiat 621 L: 5.86 by 2.10 m (guess 2.6 high with the tilt down to 2.9), wheelbase 3.70 m, 2.5 t (Wikipedia, Polski Fiat 621). Proportions from a side view (truck-encyclopedia.com).
-# C4P: the same lorry as a half-track of 4.75 t for the 75 and 105 mm guns, 1936: tracks 300 mm on four wheels a side (Wikipedia, C4P); track places guessed.
+# Polski Fiat 621 L: 5.78 by 2.07 by 2.62 m, wheelbase 3.65 m, 2.5 t (Wikipedia, Polski Fiat 621). Proportions from a side view (truck-encyclopedia.com).
+# C4P: the same lorry as a half-track that pulls guns, 1936: 4.7 by 1.9 by 2.35 m (Wikipedia, C4P); a short bed; places of the running gear guessed.
 def fiat(v, load='tilt', half=False):
-    h = v.part('hull'); L = v.level; ax = 2.08; k = dict(axles=[(ax, .76, 0)] + ([] if half else [(-1.62, .78, .23)]), r=.43, bed=(-2.88, .02), nose=2.72)
+    h = v.part('hull'); L = v.level; ax = 2.08; k = dict(axles=[(ax, .76, 0)] + ([] if half else [(-1.62, .78, .23)]), r=.43, bed=(-1.84 if half else -2.88, .02), nose=2.72)
     wheels(v, k['axles'], .43, .17, holes=0, rim=.62, hub=.24)
     chassis(h, k['bed'][0] + .1, 2.72, .74, .36); axle(h, ax, .43, .70, ball=False)
     if half:
         y = .80
-        running_gear(v, y, ([-2.06, -1.66, -1.18, -.78], .20, lambda a, at: road_wheel(v, a, at, .165, .20, gap=.06, rubber=.2, dish=.012, hub=.32, sides=10, holes=0, bolts=5)),
-            (-.42, .50, .24, lambda a, at: sprocket(v, a, at, .27, .20, 18, windows=0, hub=.34, sides=14, tooth=.026)), (-2.46, .46, .23, lambda a, at: disc_idler(v, a, at, .23, .18, windows=5, sides=13)),
-            ([(-1.42, .72)], .07, lambda a, at: roller(v, a, at, .07, .14, 7)), (.30, .10, .04), first=2)
+        running_gear(v, y, ([-1.26, -.90, -.48, -.12], .20, lambda a, at: road_wheel(v, a, at, .165, .20, gap=.06, rubber=.2, dish=.012, hub=.32, sides=10, holes=0, bolts=5)),
+            (.24, .50, .24, lambda a, at: sprocket(v, a, at, .27, .20, 18, windows=0, hub=.34, sides=14, face=.012, tooth=.026)), (-1.62, .46, .23, lambda a, at: disc_idler(v, a, at, .23, .18, windows=5, sides=13)),
+            ([(-.70, .72)], .07, lambda a, at: roller(v, a, at, .07, .14, 7)), (.30, .10, .04), first=2)
         if L < 2:
-            for s in h.mirror(): h.box(-2.2, -.65, .52, .62, .24, .40, 'paint', 1)
+            for s in h.mirror(): h.box(-1.4, .02, .52, .62, .24, .40, 'paint', 1)
     else: axle(h, -1.62, .43, .72)
     bonnet(h, [(1.02, 1.02, .50, .80, 1.40, 1.62), (1.8, 1.80, .40, .80, 1.36, 1.57), (2.36, 2.36, .33, .76, 1.34, 1.53)], louvres=16)
     h.box(2.36, 2.43, -.35, .35, .72, 1.56, 'paint', 1); grille(h, 2.432, 2.432, .29, .29, .80, 1.48, 13, bar='steel')
@@ -336,11 +337,11 @@ def fiat(v, load='tilt', half=False):
     for s in (1, -1): headlamp(h, (2.46, s * .56, 1.12), .10, stalk=.08)
     bumper(h, 2.86, .92, .62, .09)
     with h.at(frame((2.862, 0, .62), (1, 0, 0))): number_plate(h)
-    body(h, -2.88, .02, 1.05, 1.13, .58, 4, 4, mat='boards' if load != 'camo' else 'paint')
+    body(h, k['bed'][0], .02, 1.05, 1.13, .58, 4, 3 if half else 4, mat='boards' if load != 'camo' else 'paint')
     if L < 2 and not half: h.box(-.62, -.02, .62, .96, .58, .92, 'paint', 1)
-    with h.at(frame((-2.90, .66, .92), (-1, 0, 0))): number_plate(h, .32, .15)
-    loads(v, h, load, (-2.88, .02, 1.02, 1.13, 1.71), 2.72, 4, 'canvas')
-    v.place('hitch', (-2.95, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.55, .36, 1.32)); v.place('seat_1', (.55, -.36, 1.32))
+    with h.at(frame((k['bed'][0] - .02, .66, .92), (-1, 0, 0))): number_plate(h, .32, .15)
+    loads(v, h, load, (k['bed'][0], .02, 1.02, 1.13, 1.71), 2.72, 4, 'canvas')
+    v.place('hitch', (k['bed'][0] - .07, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.55, .36, 1.32)); v.place('seat_1', (.55, -.36, 1.32))
 
 
 def tank_loaded(v, extra):
@@ -351,6 +352,6 @@ KINDS = {
     'Tks': (lambda v: tankette(v, True), 'polish1939', (3.3, 1.2, .4)), 'Tk3': (lambda v: tankette(v, False), 'polish1939', (7.9, 4.2, .1)),
     'Tp7': (lambda v: vickers(v, '7TP'), 'polish1939', (1.5, 8.2, .7)), 'Tp7.1': (lambda v: tank_loaded(v, 5), 'polish1939', (11.2, 5.1, .3)), 'Tks.1': (lambda v: tankette(v, True), 'polish1939', (6.8, 9.9, .9)), 'VickersTwin': (lambda v: vickers(v, 'twin'), 'polish1939', (5.4, 2.9, .2)), 'Vickers47': (lambda v: vickers(v, 'single'), 'polish1939', (9.8, 6.6, .5)),
     'Wz34': (wz34, 'polish1939', (2.6, 7.4, .3)), 'Wz29': (wz29, 'polish1939', (8.1, .9, .6)),
-    'C2P': (c2p, 'polish_green', (4.7, 3.3, .8)), 'C4P': (lambda v: fiat(v, 'men', True), 'polish_green', (6.3, 5.5, .2)),
-    'PolishTruck': (lambda v: fiat(v, 'tilt'), 'polish_green', (1.2, 9.4, .4)), 'PolishTruck.1': (lambda v: fiat(v, 'men'), 'polish1939', (3.7, 2.1, .6)), 'PolishTruck.2': (lambda v: fiat(v, 'crates'), 'polish_green', (9.2, 7.3, .9)),
+    'C2P': (c2p, 'polish_green', (4.7, 3.3, .8)), 'C4P': (lambda v: fiat(v, 'open', True), 'polish_green', (6.3, 5.5, .2)),
+    'PolishTruck': (lambda v: fiat(v, 'tilt'), 'polish_green', (1.2, 9.4, .4)), 'PolishTruck.1': (lambda v: fiat(v, 'open'), 'polish1939', (3.7, 2.1, .6)), 'PolishTruck.2': (lambda v: fiat(v, 'open'), 'polish_green', (9.2, 7.3, .9)),
 }

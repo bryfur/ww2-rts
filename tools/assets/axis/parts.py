@@ -147,6 +147,27 @@ def hatch(p, w, h, t=.018, r=.04, hinge='left', lod=0, handle=True, port=False, 
         with p.at(T(0, 0, t)): p.lathe([(0, .085), (.012, .080), (.012, 0)], p.v.seg(10), mat=mat, lod=-1)
 
 
+def lid(p, pts, z, hinge, deg=105, t=.016, r=.02, grip=True, mat='paint', hole=.80, number=None):
+    """A door in a roof that the game opens: a part hatch_N on p, shut in the model. pts: its outline (x, y) at the height z, in vehicle coordinates; hinge: the side it turns
+    about, 'front', 'back', 'left' or 'right'. Under it lies a dark opening. Only near; further off the roof is whole and the door painted."""
+    v = p.v
+    if v.level: return
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]; cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    at, turn = {'front': ((max(xs), cy, z), (0, deg, 0)), 'back': ((min(xs), cy, z), (0, -deg, 0)), 'left': ((cx, max(ys), z), (-deg, 0, 0)), 'right': ((cx, min(ys), z), (deg, 0, 0))}[hinge]
+    n = number or 1 + sum(k.startswith('hatch_') for k in v.parts); d = v.part(f'hatch_{n}', at, p.name, stow=[0.0, 0.0, 0.0, *map(float, turn)])
+    d.prism([tuple(q) for q in pts], z + .001, z + .001 + t, 'z', mat)
+    with p.at(T(0, 0, z + .002)): p.poly([(cx + (x - cx) * hole, cy + (y - cy) * hole, 0) for x, y in (pts if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) > 0 else pts[::-1])], 'dark', -1)
+    ax, ay = (0, 1) if hinge in ('front', 'back') else (1, 0)
+    for k in (-.55, .55): x, y = at[0] + ax * k * (max(xs) - min(xs)) / 2, at[1] + ay * k * (max(ys) - min(ys)) / 2; p.box(x - .03, x + .03, y - .03, y + .03, z, z + t + .008, mat, 0, 'z-')
+    if grip: gx, gy = cx + (cx - at[0]) * .35, cy + (cy - at[1]) * .35; d.tube([(gx - ax * .05, gy - ay * .05, z + t), (gx - ax * .05, gy - ay * .05, z + t + .03), (gx + ax * .05, gy + ay * .05, z + t + .03), (gx + ax * .05, gy + ay * .05, z + t)], .008, 4, mat, -1)
+def box_lid(p, x, y, w, l, z, hinge, **k): lid(p, [(x - l / 2, y - w / 2), (x + l / 2, y - w / 2), (x + l / 2, y + w / 2), (x - l / 2, y + w / 2)], z, hinge, **k)
+def half_lids(p, x, y, r, z, split='y', n=6):
+    """The two leaves of a round hatch; split 'y': they part along the line of driving and fall to the sides, 'x': to front and back."""
+    for s in (1, -1):
+        a0 = 0 if split == 'y' else -90; a = [math.radians(a0 + (180 * i / n if s > 0 else 180 + 180 * i / n)) for i in range(n + 1)]
+        lid(p, [(x + math.cos(q) * r + (0 if split == 'y' else s * .004), y + math.sin(q) * r + (s * .004 if split == 'y' else 0)) for q in a], z, ('left' if s > 0 else 'right') if split == 'y' else ('front' if s > 0 else 'back'))
+
+
 def visor(p, w=.24, h=.10, t=.045, mat='paint', slit=True, lod=0):
     """A bulging vision flap with a slit."""
     p.convex([(sx * w / 2, sy * h / 2, 0) for sx in (1, -1) for sy in (1, -1)] + [(sx * w * .36, sy * h * .30, t) for sx in (1, -1) for sy in (1, -1)], mat, lod, skip=lambda n, c: n.z < -.5)
@@ -169,7 +190,7 @@ def louvres(p, w, h, n, frame_=.03, t=.03, mat='paint', deep='dark'):
     for x0, x1, y0, y1 in ((-w / 2 - f, -w / 2, -h / 2 - f, h / 2 + f), (w / 2, w / 2 + f, -h / 2 - f, h / 2 + f), (-w / 2, w / 2, -h / 2 - f, -h / 2), (-w / 2, w / 2, h / 2, h / 2 + f)): p.box(x0, x1, y0, y1, 0, t, mat, -1, 'z-')
 
 
-def cupola(p, at, r, h, visors=5, turn=0.0, lod=3, sides=14, lid='two', base=None, drop=.12):
+def cupola(p, at, r, h, visors=5, turn=0.0, lod=3, sides=14, lids='two', base=None, drop=.12):
     """A drum with vision ports all round and a lid of two halves."""
     n = p.v.seg(sides); L = p.v.level; b = base or r
     prof = [(-drop, b * 1.02), (h * .38, r), (h * .40, r * 1.05), (h * .56, r * 1.05), (h * .58, r * .97), (h * .92, r * .97), (h, r * .90), (h, 0)]
@@ -180,14 +201,8 @@ def cupola(p, at, r, h, visors=5, turn=0.0, lod=3, sides=14, lid='two', base=Non
     for i in range(visors):
         a = 2 * math.pi * (i + turn) / visors
         with p.at(T(x, y, z), R('Z', math.degrees(a)), frame((r * 1.05, 0, h * .48), (1, 0, 0))): p.box(-.10, .10, -h * .09, h * .09, -.01, .018, 'paint', 0, 'z-'); p.box(-.075, .075, -.010, .010, .018, .020, 'gap', -1, 'z-')
-    with p.at(T(x, y, z + h)):
-        if lid == 'two':
-            p.box(-r * .9, r * .9, -.006, .006, 0, .004, 'gap', -1, 'z-')
-            for s in (1, -1):
-                p.tube([(-.05, s * r * .45, 0), (-.05, s * r * .45, .03), (.05, s * r * .45, .03), (.05, s * r * .45, 0)], .008, 4, 'paint', -1)
-                for q in (-.4, .4): p.box(q * r - .03, q * r + .03, *sorted((s * r * .74, s * r * .92)), 0, .022, 'paint', 0, 'z-')
-        else:
-            p.lathe([(0, r * .74), (.015, r * .72), (.015, 0)], n, lod=0); p.box(-r * .95, -r * .6, -.08, .08, 0, .03, 'paint', 0, 'z-')
+    if lids == 'two': half_lids(p, x, y, r * .80, z + h)
+    else: lid(p, [(x + math.cos(2 * math.pi * i / 10) * r * .72, y + math.sin(2 * math.pi * i / 10) * r * .72) for i in range(10)], z + h, 'back')
 
 
 # ---- Carried about ------------------------------------------------------------------------------------------------------------------
@@ -306,7 +321,7 @@ def net(p, pts, wires=.055):
 
 
 def stowage(p, m, w, l, seed):
-    """What a crew ties on: rolled sheets, tins, boxes, a bucket, a spare wheel or some branches, on a deck w wide (y) and l long (x); m: its middle, z up, x forward."""
+    """What a crew ties on: rolled sheets, tins, boxes, a bucket or a sack, on a deck w wide (y) and l long (x); m: its middle, z up, x forward."""
     if p.v.level > 1: return
     import random
     rnd = random.Random(seed)
@@ -325,16 +340,3 @@ def stowage(p, m, w, l, seed):
                 if k == 'sack': p.convex([(sx * .26, sy * .10, .10) for sx in (1, -1) for sy in (1, -1)] + [(sx * .20, sy * .17, z) for sx in (1, -1) for sy in (1, -1) for z in (.04, .14)] + [(sx * .14, sy * .08, .20) for sx in (1, -1) for sy in (1, -1)] + [(sx * .2, sy * .1, 0) for sx in (1, -1) for sy in (1, -1)], 'sack', 0)
 def jerrycan_at(p, dy):
     with p.at(T(0, dy, 0)): jerrycan(p)
-
-
-def branches(p, m, w, l, seed, n=16):
-    """Cut leaves against aircraft, laid over a deck: flat twigs with leaves painted by their own colour; only near."""
-    import random
-    rnd = random.Random(seed)
-    if p.v.level > 1: return
-    with p.at(m):
-        for i in range(n if p.v.level == 0 else n // 3):
-            x, y, a = rnd.uniform(-.5, .5) * l, rnd.uniform(-.5, .5) * w, rnd.uniform(0, 360); s = rnd.uniform(.35, .65) * (1 if p.v.level == 0 else 1.5)
-            with p.at(T(x, y, rnd.uniform(.03, .12)), R('Z', a), R('Y', rnd.uniform(-22, 10))):
-                for b in (-38, 0, 38):
-                    with p.at(R('Z', b)): p.add([(0, 0, 0), (s * .45, -s * .13, .03), (s, 0, .01), (s * .5, s * .13, .035)], [(0, 1, 2), (0, 2, 3)], 'leaves', lod=1)

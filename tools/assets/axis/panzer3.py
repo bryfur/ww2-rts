@@ -5,7 +5,7 @@ from parts import *
 up = (1, 0, 0)
 
 # Ausf. E: 5.38 by 2.91 by 2.44 m, six road wheels of 520 mm, three rollers, tracks 360 mm. Ausf. D: 5.92 by 2.82 by 2.41 m, eight small wheels in pairs, tracks 360 mm.
-# 3.7 cm KwK 36 L/46.5 (barrel 1.72 m), three MG 34. (Spielberger, Panzer III; Jentz & Doyle, Panzer Tracts 3-1.) Places: measured on side views (tank-afv.com) scaled to these lengths.
+# 3.7 cm KwK 36 L/46.5 (barrel 1.72 m), three MG 34. (All from memory; Wikipedia gives only a later mark: 5.56 by 2.90 by 2.50.) Places: measured on side views (tank-afv.com) scaled to these lengths.
 E_ = dict(road=[-1.41, -.86, -.285, .285, .844, 1.414], r=.26, z=.305, drive=(2.12, .69, .345), idler=(-1.98, .69, .325), tops=[(-.97, .97), (.07, .97), (1.13, .97)], top_r=.155, nose=2.52, tail=-2.44, front=1.54, fender=1.225, flap=(-2.69, 2.69), half=1.455, deck_end=-2.18)
 D_ = dict(road=[-1.52, -1.09, -.62, -.18, .24, .66, 1.12, 1.55], r=.20, z=.245, drive=(2.30, .64, .345), idler=(-2.24, .64, .32), tops=[(-1.39, .90), (.08, .90), (1.41, .90)], top_r=.13, nose=2.72, tail=-2.62, front=1.62, fender=1.19, flap=(-2.96, 2.96), half=1.41, deck_end=-2.40)
 ROOF = 1.49

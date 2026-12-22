@@ -103,20 +103,18 @@ click @menu:Begin_anew
 wait 0.2
 click @menu:Before_the_war
 click @choose:ES
+wait 0.3
+shot choose2
+key Return
+wait 0.5
+refuse begins as Spain, 1936
+no @choose:begin
+click @menu:New_war
+click @choose:DE
 click @choose:begin
-expect begins as Spain, 1936
+expect begins as Germany, 1939
 wait 0.5
 try @decide:no
-try @read:away
-wait 0.2
-try @tonight:away
-try @waters
-wait 0.1
-try @waters
-key 4
-key space
-until 48:00 later
-wait 0.2
 key Escape
 wait 0.2
 click @menu:Begin_anew

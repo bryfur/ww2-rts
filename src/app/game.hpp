@@ -307,6 +307,7 @@ public:
 std::unique_ptr<Layer> makeCover();                             // src/render/cover.cpp: grass, stubble, clods, stones close up
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makePhysics();                           // src/physics/layer/: before units, which draws its smoke
+std::unique_ptr<Layer> makePall();                              // src/physics/layer/pall.cpp: the smoke of burning towns from far off
 std::unique_ptr<Layer> makeUnits();                             // src/units/
 std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/

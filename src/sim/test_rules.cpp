@@ -68,6 +68,54 @@ static void ground() {
     check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "each goes where he is carried, or not at all");
     b.ground.loads = {{4100, 3000, Carry::None}, {4100, 6000, Carry::None}}, b.ground.prepare();
     check(over(Mover::Men) == -1 && over(Mover::Light) == -1, "over broken bridges nobody goes");
+    // The same by a change on the spot; and what has been remembered of ways is forgotten.
+    const size_t near = std::abs(b.ground.ways()[0].second - 3000) < 200 ? 0 : 1;
+    b.ground.carry(near, Carry::All);
+    check(std::abs(over(Mover::Heavy) - 3000) < 100, "mended, it carries again");
+    b.ground.carry(1 - near, Carry::Light), b.ground.carry(near, Carry::None);
+    check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100, "blown, one goes round by the next that carries him");
+    const uint32_t views = b.ground.stamp();
+    b.ground.carry(near, Carry::Men);
+    check(b.ground.stamp() == views && std::abs(over(Mover::Men) - 3000) < 100, "and what one sees has not changed by it");
+}
+
+// A river across the field with two bridges; a company of ours on its way over the near one, one of his beyond.
+static void bridges() {
+    Battle b = field();
+    paint(b, 4000, 4200, Water);
+    for (int y = 0; y < b.ground.h; ++y) for (int x = 4000 / 32; x < 4200 / 32; ++x) if (std::abs(y * 32 - 3000) < 40 || std::abs(y * 32 - 6000) < 40) b.ground.edge[b.ground.at(x, y)] = Crossing;
+    const int us = b.add("motorised rifle company", "ours", 0, 3000, 3000, 550, 0), rear = b.add("motorised rifle company", "behind", 0, 1000, 3000, 550, 0), him = b.add("uhlan squadron", "his", 1, 7500, 3000, 550, 0);
+    b.add(std::vector<Bridge>{{.id = 9, .x = 4100, .y = 6000, .length = 200}, {.id = 7, .x = 4100, .y = 3000, .length = 200}}), b.span();
+    check(b.bridges.size() == 2 && b.bridges[0].id == 7, "bridges stand in order");
+    auto over = [&](const Battle& q, int i) { for (size_t k = 0; k + 1 < q.companies[size_t(i)].path.size(); k += 2) if (std::abs(q.companies[size_t(i)].path[k] - 4100) < 90) return int(q.companies[size_t(i)].path[k + 1]); return -1; };
+    b.order(rear, Order::Move, 5500, 3000, 0);
+    check(std::abs(over(b, rear) - 3000) < 100, "the way leads over the near one");
+    b.companies[size_t(us)].x = 40000, b.companies[size_t(us)].y = 30000;
+    check(b.prepare(0, Side::Germany) && !b.blow(0, Side::Germany) && b.bridges[0].state == Bridge::Prepared, "not while our own are on it");
+    b.companies[size_t(us)].x = 30000;
+    const uint64_t before = b.hash();
+    check(b.blow(0, Side::Germany) && b.blown.size() == 1 && b.hash() != before, "once they are over it goes");
+    check(std::abs(over(b, rear) - 6000) < 100, "and who was to go over it takes the other way");
+    check(b.bridgesAs(Side::Germany)[0].state == Bridge::Blown && b.bridgesAs(Side::Poland)[0].state == Bridge::Whole, "the enemy does not know it yet");
+    b.companies[size_t(him)].x = 55000, b.step();
+    check(b.bridgesAs(Side::Poland)[0].state == Bridge::Blown && b.blown.empty(), "until somebody has come near enough to see it");
+    // Saved, and opened on a ground on which it stands.
+    Battle c;
+    c.ground = b.ground;
+    for (size_t k = 0; k < c.ground.ways().size(); ++k) c.ground.carry(k, Carry::All);
+    check(c.load(b.save()) && c.hash() == b.hash(), "a saved battle has its bridges again");
+    for (int k = 0; k < 30; ++k) b.step(), c.step();
+    check(c.hash() == b.hash() && over(c, rear) == over(b, rear), "and goes on the same");
+    // Two side by side are one crossing: it is shut when both are gone.
+    Battle d = field();
+    paint(d, 4000, 4200, Water);
+    for (int y = 0; y < d.ground.h; ++y) for (int x = 4000 / 32; x < 4200 / 32; ++x) if (std::abs(y * 32 - 3000) < 70) d.ground.edge[d.ground.at(x, y)] = Crossing;
+    const int one = d.add("motorised rifle company", "ours", 0, 2000, 3000, 550, 0);
+    d.add(std::vector<Bridge>{{.id = 1, .x = 4100, .y = 2980}, {.id = 2, .x = 4100, .y = 3020}}), d.span();
+    std::vector<int32_t> way;
+    check(d.blow(0, Side::Germany) && d.ground.path(3000, 3000, 5000, 3000, Mover::Men, way), "one of two side by side still carries");
+    check(d.blow(1, Side::Germany) && !d.ground.path(3000, 3000, 5000, 3000, Mover::Men, way), "with both gone nobody comes over");
+    (void)one;
 }
 
 static void shooting() {
@@ -686,7 +734,7 @@ static void staffs() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs();
+    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

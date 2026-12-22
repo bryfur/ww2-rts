@@ -11,7 +11,7 @@ public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
     // What comes off, and from where: a box of `wide` around (x, y), map metres, between two heights over the ground.
-    enum Sort : uint8_t { Clod, Brick, Tile, Straw, Beam, Board, Branch, Leaf };
+    enum Sort : uint8_t { Clod, Brick, Tile, Straw, Beam, Board, Branch, Leaf, Girder, Splash };
     struct Burst {
         double x, y;
         float turn, l, w, low, high;                            // the box: its heading, half its length and width

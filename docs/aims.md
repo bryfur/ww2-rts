@@ -30,3 +30,14 @@ Tab-separated: id, from, until (days on which it is offered; until is the first 
 ## Those that grow out of the war
 Written in `Book::offers`, the same for everybody, each once; days and numbers are ours. A town of ours the enemy took in the last week: win it back in seven days. An enemy on our own ground within 24 km of a town of ours of 50,000:
 hold it for seven days (from the fourth day of a war). Two or more divisions of the enemy cut off for a day, and seen: close the pocket in ten days, and nobody gets away. Divisions of ours cut off for a day: reach them in five.
+
+## To add one
+1. Write its line in `data/countries/<ID>/aims.tsv` (a new country: copy the head of FR's file; nothing else has to know of it). `from` and `until` also choose the start: a line is only read when the day the war begins lies between
+   them. Names of towns are those on the map ("Warszawa"), of armies those of `data/oob` (`pol_a_pom`), of countries those of `Nation::name` with underscores. A title has about 40 letters of room.
+2. `out/test_aims` stops at a word or name it does not know. Add a pair of `one(...)` to `src/campaign/test_aims.cpp`: what must happen for it to be reached, and what for it to be missed.
+3. `out/test_aims --wars 8 --days 40 --theatre --talk` says in a minute or two what becomes of it in wars nobody leads; without `--theatre` they are fought by companies and take some eight minutes each.
+4. A test the words cannot say: a kind in `aims::Test`, a word in `parse()`, what is true in `Book::holds`, what his staff knows in `Book::how`.
+
+Not made yet. 1936, France: not alone against a march into the Rhineland (two powers ready to call up troops with us in that crisis, or the German troops go back; no verdict if nobody marches). It needs a test that reads
+`c.cabinets.states.crisis(question)` and an end without a verdict. 1936, Germany: no war with a great power before 1938, and nothing else; `lose` by `war:`, `keep`. Then Britain, Poland, the Soviet Union, Italy and Spain.
+Left out: Poland with fewer than 45,000 killed and wounded. In our wars it costs more (about 54,000 by early October in one played as Germany), and an aim is offered only when one war in three reaches it. The test `dead:` is there.

@@ -203,7 +203,7 @@ public:
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
-    struct Shown { int stand; Mark mark; double x, y; };                   // the same for companies that are not fought; stand: its key, not its index
+    struct Shown { int stand; Mark mark; double x, y; bool vague; };                   // the same for companies that are not fought; stand: its key, not its index. vague: we do not know who that is, so he has no name
     std::vector<Shown> others;
     bool everything = false;                                    // F7: whatever is there is shown, known or not; for looking at the war, not for playing it
 

@@ -47,7 +47,7 @@ foreach(s ${SHADERS})
   list(APPEND SPV_H ${SPV}/${n}.h)
 endforeach()
 
-foreach(s terrain things)                      # the same vertices, seen from the sun
+foreach(s terrain terrain_dug things)          # the same vertices, seen from the sun
   add_custom_command(OUTPUT ${SPV}/${s}_shadow.h
     COMMAND ${GLSLANG} -V --target-env vulkan1.3 -DSHADOW -I${CMAKE_SOURCE_DIR}/shaders --vn ${s}_shadow -o ${SPV}/${s}_shadow.h ${CMAKE_SOURCE_DIR}/shaders/${s}.vert
     DEPENDS shaders/${s}.vert ${SHARED} VERBATIM)
@@ -146,7 +146,7 @@ if(WW2_WEBGPU)
     to_wgsl(${n} ${s})
     list(APPEND WGSL_H ${WGSL}/${n}.h)
   endforeach()
-  foreach(s terrain things)
+  foreach(s terrain terrain_dug things)
     to_wgsl(${s}_shadow ${s}.vert -DSHADOW)
     list(APPEND WGSL_H ${WGSL}/${s}_shadow.h)
   endforeach()

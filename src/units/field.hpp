@@ -88,6 +88,9 @@ struct Memory {
     double since = -1;                          // seconds on screen
     bool moved = false;                         // he was on the move in the last picture
     double arrived = -100;                      // when he came to a stop
+    float aim = 0, turned = 0;                  // where he looks, and by how much his feet have gone after it
+    bool aims = false;
+    float lift = -1;                            // of a gun: where its barrel stands; below 0: not yet known
 };
 // Where a figure was left, at the end of the last beat it was worked out for.
 struct Left {
@@ -170,11 +173,10 @@ constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell 
 // above the ground; what it strikes at (s.tx, s.ty).
 struct Round {
     sound::Shot s;
-    float ox = 0, oy = 0, up = 1, aim = 0;
+    float ox = 0, oy = 0, up = 1, aim = 0, lift = 0;      // lift: of the barrel above level
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
-struct Hole { float x, y, size; double born; float z = 0; int placed = -100; };
 
 class Field {
 public:
@@ -184,7 +186,7 @@ public:
     void show(const sim::Battle& before, const sim::Battle& now);
     // What each company is dressed as, if not as its type in the battle; set before the first minute. May be empty, or hold nulls.
     std::vector<const Cast*> dress;
-    bool heir = false;                          // `fallen` and `holes` come from whoever drew this ground before: beginning anew leaves them
+    bool heir = false;                          // `fallen` come from whoever drew this ground before: beginning anew leaves them
     bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
     void beat(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
@@ -216,10 +218,12 @@ public:
     // Where a led figure was `back` metres before it set out in this beat, for what trails behind it.
     static Spot behind(const Track& t, const Body& b, float back, float size);
     std::deque<Volley> volleys;                 // the last beats', newest last
-    std::vector<Hole> holes;
     std::vector<Party> parties;
     std::vector<size_t> driven;                 // companies whose vehicles' ways have been worked out anew: whoever wants them takes them and clears this
     std::vector<sound::Raid> raids;
+    double ox = 0, oy = 0;                      // map metres of the ground's south-west corner
+    // How many shells of this kind lay in that cell before the battle: the war's record. None: none.
+    std::function<int(int32_t cx, int32_t cy, int kind)> lain;
     int clock = -1;                             // the end of the beat being shown, seconds of the calendar
     Land land;
     std::shared_ptr<const Roads> roads;         // none: straight across country
@@ -239,6 +243,8 @@ private:
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
+    physics::Mark markOf(const sim::Burst& b) const;
+    void mark(const sim::Battle& now, int company, std::vector<sound::Shot>& list);        // the shells among them go where the record has them
     // Whose shot put which vehicle out of action, and when: verdict.cpp.
     struct Verdict { int target, kind; bool wrecked; float f; size_t volley; uint32_t shot; };
     std::vector<Verdict> verdicts_;
@@ -256,6 +262,7 @@ private:
     size_t check_ = 0;
     uint32_t serial_ = 0;
     int from_ = 0;                              // when the beat began
+    int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes
 };
 

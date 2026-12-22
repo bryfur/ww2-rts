@@ -143,20 +143,21 @@ int main() {
     // Fire at a place falls there, and not on whoever the battery saw last.
     size_t planned = 0, smoke = 0;
     auto plannedFire = [&](const units::Field& f, const sim::Battle& b) {
-        std::map<int, std::array<float, 3>> aims;
+        std::map<int, std::array<float, 4>> aims;
         for (auto& r : f.volleys.back().shots) {
             const sim::Company& c = b.companies[size_t(r.s.company)];
             if (r.s.smoke != (c.aimed && c.aimSmoke && !sound::small(r.s.arm))) fail(c.name + " fires the wrong kind of shell");
-            if (c.aimed && !sound::small(r.s.arm)) { auto& a = aims[r.s.company]; a[0] += r.s.tx, a[1] += r.s.ty, a[2] += 1, smoke += r.s.smoke; }
+            if (c.aimed && !sound::small(r.s.arm)) { auto& a = aims[r.s.company]; a[0] += r.s.tx, a[1] += r.s.ty, a[2] += 1, a[3] += bool(r.s.mark), smoke += r.s.smoke; }
         }
         for (auto& [i, a] : aims) {
             const sim::Company& c = b.companies[size_t(i)];
             ++planned;
+            if (a[3] > 0) continue;                             // they come down where the battle says, if need be at the target before this one
             if (std::hypot(a[0] / a[2] - float(c.aimX), a[1] / a[2] - float(c.aimY)) > 60 + 420 / std::sqrt(a[2])) fail(c.name + " shells the wrong place, minute " + std::to_string(b.tick));
         }
     };
     // Prisoners walk off, guards and mended vehicles come back; nobody is in two places, nobody jumps.
-    size_t led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0;
+    size_t shells = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
     int crews = 0, crewsDead = 0;
     std::vector<std::pair<int, float>> coming;
     int captured = 0;
@@ -197,6 +198,16 @@ int main() {
         onward(b), ++count;
         const float secs = float(b.seconds() - before.seconds());
         one.beat(before, b), two.beat(before, b);
+        {   // Every shell the battle writes down is one that is seen to be fired, and goes to its cell.
+            size_t fell = 0, seen = 0;
+            for (auto& q : b.bursts) fell += q.shooter >= 0 && q.when >= before.seconds();
+            for (auto& r : one.volleys.back().shots) if (r.s.mark) {
+                ++seen;
+                if (physics::cellOf(one.ox + double(r.s.tx), false) != r.s.mark.cx || physics::cellOf(one.oy + double(r.s.ty), true) != r.s.mark.cy) fail("a shell goes elsewhere than the battle says, minute " + std::to_string(b.tick));
+            }
+            if (fell != seen) fail("shells fired and shells that fall are not the same number, minute " + std::to_string(b.tick));
+            shells += seen;
+        }
         // As long as smoke hangs in the air at the highest speed, the shot it comes from must be remembered.
         if (float(one.volleys.front().from) > std::max(float(began), float(before.seconds()) - units::kSmokeLife * sound::kFastest)) fail("shell smoke is cut off, minute " + std::to_string(b.tick));
         // Every shot comes from somebody who has the weapon and is still there, the same one every time.
@@ -205,7 +216,7 @@ int main() {
             const units::Track& t = one.tracks[i];
             for (uint32_t q = one.volleys.back().first[i]; q < one.volleys.back().first[i + 1]; ++q) {
                 const units::Round &r = one.volleys.back().shots[q], &r2 = two.volleys.back().shots[q];
-                ++fired, tied += r.item >= 0;
+                ++fired, tied += r.item >= 0, held += r.s.chance > 1;
                 if (r.item != r2.item || r.s.tx != r2.s.tx || r.ox != r2.ox) fail(b.companies[i].name + " fires differently the second time");
                 if (!std::isfinite(r.s.x + r.ox + r.s.tx + r.aim + r.up)) fail(b.companies[i].name + " fires from nowhere");
                 if (r.item < 0) continue;
@@ -225,7 +236,7 @@ int main() {
             ++raids;
             auto r = std::find_if(one.raids.begin(), one.raids.end(), [&](auto& r) { return r.tick == q.tick && r.state == sound::Raid::Hits && r.x == float(q.x) && r.y == float(q.y); });
             if (r == one.raids.end() || r->aircraft != q.aircraft) fail("a raid is not seen");
-            else if (std::count_if(one.holes.begin(), one.holes.end(), [&](auto& h) { return h.size > 3 && std::hypot(h.x - r->x, h.y - r->y) < 400; }) < q.aircraft) fail("bombs leave no holes");
+            else if (r->marks.size() != size_t(q.aircraft) || std::any_of(r->falls.begin(), r->falls.end(), [](auto& p) { return std::hypot(p.x, p.y) > 600; })) fail("bombs do not fall where the battle has them");
             if (b.tick - 1 - scenario::kStart > 40 && !std::count(coming.begin(), coming.end(), std::pair{r->tick, r->px})) fail("a raid comes out of nowhere");
         }
         if (!b.beat) coming.clear();
@@ -412,7 +423,7 @@ int main() {
         units::Field f;
         f.sync(a, a, false);
         for (int k = 0; k < 400; ++k) { const sim::Battle was = a; a.step(), f.show(was, a); }
-        const size_t lay = f.fallen.size(), torn = f.holes.size(), n = a.companies.size();
+        const size_t lay = f.fallen.size(), n = a.companies.size();
         std::vector<std::pair<double, double>> at;
         for (auto& o : f.fallen) at.push_back({scene.x + o.x + o.ox, scene.y + o.y + o.oy});
         std::vector<int32_t> ids(n), later(n);
@@ -434,8 +445,8 @@ int main() {
             for (int k = 0; k < sim::kKinds; ++k) should += b.companies[i].wrecked[k];
             wrong += lie != should;
         }
-        printf("a battle on new ground: %zu dead and wrecks, %zu craters; %zu lie elsewhere\n", g.fallen.size(), g.holes.size(), moved);
-        if (!lay || g.fallen.size() != lay || g.holes.size() != torn || moved || wrong || !relics.empty()) fail("a battle that grows loses its field: " + std::to_string(lay) + " lay there, " + std::to_string(wrong) + " companies have the wrong number of wrecks");
+        printf("a battle on new ground: %zu dead and wrecks; %zu lie elsewhere\n", g.fallen.size(), moved);
+        if (!lay || g.fallen.size() != lay || moved || wrong || !relics.empty()) fail("a battle that grows loses its field: " + std::to_string(lay) + " lay there, " + std::to_string(wrong) + " companies have the wrong number of wrecks");
     }
     {   // Whoever is in no battle is shown only if his division is reported and somebody of ours has him before his eyes.
         auto fight = std::make_shared<sim::Battle>(), away = std::make_shared<sim::Battle>();
@@ -731,12 +742,18 @@ int main() {
         size_t foot = 0;
         while (foot < r.companies.size() && units::castOf(r.companies[foot].type, r.companies[foot].side).travel != units::Travel::Foot) ++foot;
         if (foot == r.companies.size()) foot = 0;               // riders then: men and horses
-        int hamlets = 0;
+        int hamlets = 0, asked = 0;
+        float offBy = 0;
+        double sumOff = 0;
         size_t thickest = 0;
         units::Land ground;
         ground.ox = scene.x, ground.oy = scene.y;
         for (int y = 2000; y < r.ground.h * r.ground.cell - 2000 && hamlets < 12; y += 700) for (int x = 2000; x < r.ground.w * r.ground.cell - 2000 && hamlets < 12; x += 700) {
             for (int q = 0; q < 9; ++q) ground.load(world, scene.x + x + (q % 3 - 1) * 200, scene.y + y + (q / 3 - 1) * 200);
+            for (int k = 0; k < 4000; ++k) {                    // the chart for vehicles against the things themselves
+                const float u = float(x) + 350 * std::sin(float(k) * 12.9898f), v = float(y) + 350 * std::sin(float(k) * 78.233f), exact = ground.clearance(u, v, 4), rough = ground.space(u, v, 4);
+                if (exact > -0.5f) { offBy = std::max(offBy, std::fabs(exact - rough)), sumOff += double(std::fabs(exact - rough)), ++asked; }
+            }
             const size_t yards = ground.yards(float(x), float(y), 130, 24).size();
             if (!yards || yards > 3) continue;
             ++hamlets;
@@ -755,6 +772,8 @@ int main() {
             }
         }
         printf("quarters in %d hamlets: at most %zu men and horses within 4.5 m of one\n", hamlets, thickest);
+        printf("room for vehicles out of the chart: off by %.2f m at most, %.3f on the whole, of %d\n", double(offBy), sumOff / std::max(1, asked), asked);
+        if (offBy > 0.75f || sumOff / std::max(1, asked) > 0.06) fail("the chart for vehicles is wrong");
         if (hamlets < 5 || thickest > 26) fail("a company at rest stands in a heap");
     }
 
@@ -856,8 +875,8 @@ int main() {
         film([](double t) { const double d = 1000 * std::exp(1.6 * std::sin(t * 0.7)); return std::pair{std::min(10.0, std::max(3.0, d / 120)), d}; }, false);
         film([](double t) { return std::pair{std::exp(1.5 * (1 + std::sin(t * 0.9))), 700.0}; }, false);
     }
-    printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
-    printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
+    printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them, %zu were not fired because everybody ran\n", planned, smoke, raids, captured, homewards, bailed, tied, fired, held);
+    printf("%d men lost, %zu on the field, %zu fallen in all; %zu shells of the record seen to fall; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), shells, worst, who.c_str());
     for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
     if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);
     else puts("units passed");

@@ -50,6 +50,7 @@ void Campaign::command() {
         else defend(int(h));
     }
     if (hour % 24 == 2) reserves();
+    if (hour % 6 == 5) guards();
     deliver();                                                  // orders without delay, on the first morning
     // In peace there is nothing to weigh: whoever has been sent somewhere looks for the road and goes.
     for (Unit& u : units) if (!war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && u.mission != Mission::Stand && u.target >= 0) {
@@ -90,7 +91,7 @@ Campaign::Force Campaign::gather(int index) const {
     std::vector<int> all;
     for (int i : under_[size_t(index)]) {
         const Unit& u = units[size_t(i)];
-        if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
+        if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) continue;
         if (u.hq != index && u.hq >= 0 && hqs[size_t(u.hq)].held) continue;             // the player leads that corps himself
         all.push_back(i);
         if (hour >= u.detached) f.units.push_back(i);
@@ -757,6 +758,26 @@ void Campaign::drill(int i) {
     if (!found && u.next < 0 && leaving) u.mission = Mission::Hold, u.target = u.cell;
 }
 
+// Frontier and home guards fight for the land they know: the enemy within some days' march of their own station, then the towns there. The army
+// they belong to does not take them along. In 1939 they took Gdynia and the Westerplatte, and followed into Posen when the enemy had left.
+constexpr int kDistrict = 12;                                   // squares, 96 km
+void Campaign::guards() {
+    const Ground& g = *ground;
+    for (Unit& u : units) {
+        if (!types[size_t(u.type)].local || u.held || u.camp < 0 || !war(u.nation) || nations[u.nation].fallen || !u.inField() || u.state != State::Ready || u.train != Rail::None || hour < u.detached || u.cohesion < 600) continue;
+        bool attacks = false;
+        for (int h = u.hq; h >= 0 && !attacks; h = hqs[size_t(h)].parent) attacks = hqs[size_t(h)].stance == Stance::Attack;
+        if (!attacks || (u.mission == Mission::Attack && hostileNear(u.cell, u.nation))) continue;
+        int to = -1;
+        float best = float(kDistrict);
+        auto look = [&](int c, float more) { if (!beyond(u.nation, c) && g.apart(c, u.camp) <= kDistrict) if (const float d = float(g.apart(c, u.cell)) + more; d < best) best = d, to = c; };
+        for (auto& s : seen_[u.nation]) look(s.first, float(s.second) / 100);
+        for (auto& q : g.cities) if (enemies(u.nation, owner[size_t(q.cell)])) look(q.cell, 2);
+        if (to >= 0) send(u, Mission::Attack, to, 6);
+        else if (u.mission == Mission::Attack) send(u, Mission::Hold, u.cell, 0);
+    }
+}
+
 // ---- The nation: where the reserves go ----------------------------------------------------------------------
 void Campaign::reserves() {
     const Ground& g = *ground;
@@ -770,7 +791,7 @@ void Campaign::reserves() {
         int moved = 0;
         for (size_t i = 0; i < units.size(); ++i) {
             Unit& u = units[i];
-            if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
+            if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) continue;
             if (u.hq >= 0 && hqs[size_t(u.hq)].level < 3) continue;
             if (warAge() < 26) continue;
             int best = -1;
@@ -811,7 +832,7 @@ void Campaign::reserves() {
                     float near = 36;                            // hours
                     for (size_t i = 0; i < units.size(); ++i) {
                         const Unit& u = units[i];
-                        if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || u.cohesion < 700) continue;
+                        if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local || u.cohesion < 700) continue;
                         if (g.apart(u.cell, c) > 12) continue;
                         bool free = true;                       // not under a staff that holds, nor under the player
                         for (int h = u.hq; h >= 0 && free; h = hqs[size_t(h)].parent) free = !hqs[size_t(h)].held && hqs[size_t(h)].stance != Stance::Hold && hqs[size_t(h)].stance != Stance::Demonstrate;
@@ -841,10 +862,14 @@ void Campaign::reserves() {
         for (int h : quiet) for (int j : under_[size_t(h)]) {
             Unit& u = units[size_t(j)];
             if (sent >= 3) break;
-            if (!u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || hostileNear(u.cell, me) || expected(me, u.cell, 5) > 5 || haul[size_t(u.cell)] < 0 || haul[size_t(u.cell)] > 60) continue;
+            if (!u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].local || hostileNear(u.cell, me) || expected(me, u.cell, 5) > 5 || haul[size_t(u.cell)] < 0 || haul[size_t(u.cell)] > 60) continue;
             int to = -1;
-            size_t least = 1000;
-            for (int k : needy) if (under_[size_t(k)].size() < least) least = under_[size_t(k)].size(), to = k;
+            float worst = 1;                                    // whoever has the most before him for what he has, and no more than he needs
+            for (int k : needy) {
+                float has = 1;
+                for (int i : under_[size_t(k)]) has += power(units[size_t(i)], false);
+                if (const float v = expected(me, hqs[size_t(k)].cell, 12) / has; v > worst) worst = v, to = k;
+            }
             if (to < 0 || !entrain(j, hqs[size_t(to)].cell)) continue;
             u.hq = int16_t(to), ++sent;
             say(Event::Note, me, u.cell, 0, u.name + " leaves by rail for " + hqs[size_t(to)].name, true).unit = j;

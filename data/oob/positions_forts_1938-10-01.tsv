@@ -1,0 +1,28 @@
+name	units	lat	lon	points	class	planned	finished	begun	dummies	guns	state	since	source	confidence	note
+# Czechoslovakia's works on 1 October 1938, sector by sector; columns as in positions_forts.tsv, class light added: a work of one to three machine guns and up to seven men. The Germans had built no more than single works on this border.
+# In all 263 heavy works of 1,276 planned and 9,940 light ones of 15,463; the sectors that are not here (western Bohemia, Slovakia, the Danube) make up the rest of the light ones. Lines with both ends and earlier dates: forts_years.tsv.
+Ostrava heights, heavy works	cze_ho37	49.92	18.17		heavy	48	40				armed	1938-10-01	cswiki	high	Zone II: Bohumín to Háj ve Slezsku; anti-tank guns and machine guns in, no artillery
+Opava, heavy works	cze_ho37	49.96	17.85		heavy	108	27				partly	1938-10-01	cswiki	high	Zone IV
+Fort Smolkov	cze_ho37	49.88	18.05		great			1			unfitted	1938-10-01	cswiki	medium	Its works cast, no howitzers
+Fort Šibenice	cze_ho37	49.98	17.78		great			1			begun	1938-10-01	cswiki	high	Begun on 30 April 1938, 2.8 km of tunnels in the end
+Jeseníky and Sněžník, heavy works	cze_ho36	50.14	17.05		heavy	83	8				partly	1938-10-01	cswiki	high	Zone I
+Králíky, heavy works	cze_ho36,cze_ho35	50.08	16.68		heavy	58	56				armed	1938-10-01	cswiki	high	Zone III, the most complete of all
+Fort Hůrka	cze_ho36	50.07	16.74		great			1			unfitted	1938-10-01	cswiki	high	Built from 5 August 1936. 75 mm mountain guns stood in front of the block for its howitzers
+Fort Bouda	cze_ho36	50.066	16.67		great			1			unfitted	1938-10-01	cswiki	high	Works cast July to December 1937; the turret never came
+Fort Adam	cze_ho35	50.10	16.59		great			1			unfitted	1938-10-01	cswiki	high	Three mountain guns beside it
+Rokytnice, heavy works	cze_ho35	50.18	16.45		heavy	40	40				partly	1938-10-01	cswiki	high	Zone X
+Fort Hanička	cze_ho35	50.19	16.51		great			1			unfitted	1938-10-01	cswiki	high	Complete in concrete on 30 September 1938
+Náchod, heavy works	cze_ho34,cze_ho35	50.40	16.22		heavy	125	46				partly	1938-10-01	cswiki	high	Zone V
+Fort Skutina	cze_ho35	50.31	16.26		great			1			begun	1938-10-01	cswiki	high	Two of its works cast in July and August 1938
+Fort Dobrošov	cze_ho34	50.40	16.20		great			1			begun	1938-10-01	cswiki	high	Three of its works cast, one of them fit to fight
+Trutnov, heavy works	cze_ho34	50.60	15.95		heavy	100	29				partly	1938-10-01	cswiki	high	Zone VI
+Fort Stachelberg	cze_ho34	50.62	15.93		great			1			begun	1938-10-01	cswiki	high	All tunnels cut, a tenth of them lined, one of its works standing
+Southern Moravia, heavy works	cze_ho38	48.80	16.60		heavy	85	6				raw	1938-10-01	cswiki	high	Zone XI, between Mikulov and Znojmo
+Petržalka, heavy works	cze_ho39	48.115	17.09		heavy	8	8				armed	1938-10-01	cswiki	high	And nine small ones of 1933 to 1935
+Komárno, heavy works	cze_ho39	47.76	18.12		heavy		3				partly	1938-10-01	cswiki	high	
+Giant Mountains, light works	cze_ho34	50.60	15.90		light	752	504				armed	1938-10-01	cswiki	high	From Harrachov to Česká Čermná, 76 km
+Orlice hills, light works	cze_ho35	50.20	16.45		light	585	456				armed	1938-10-01	cswiki	high	From Česká Čermná to Bouda, 51 km
+Southern Moravia, light works	cze_ho38	48.80	16.45		light	771	617				armed	1938-10-01	cswiki	high	From Vranov to the Morava, 113 km
+Prague line, light works	cze_vop	50.12	14.12		light	777	753				armed	1938-10-01	cswiki	high	And 77 of the type of 1936; 112 km
+Vltava line, light works	cze_g4	49.50	14.27		light	335	268				manned	1938-10-01	cswiki	high	93 km from the Lužnice to Slapy
+Ore Mountains, light works	cze_g1	50.42	13.50		light		692				armed	1938-10-01	cswiki	high	With the second line behind the Blšanka and Ohře

@@ -1,0 +1,147 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# The German and the Czechoslovak air force on 1 October 1938, columns as in air_units.tsv.
+# Germany: every group, its base and commander from the histories of the units; strength of the fighters: counted on 26 September 1938; of the others 39 a group, 38 a reconnaissance group: the 1,220 bombers, 235 dive bombers, 195 ground attack and 531 reconnaissance aircraft of that autumn by the number of groups (two of 31 bomber groups are not found; the count of the fighters names I./JG 234 twice, the second is taken for I./JG 334). Czechoslovakia: which squadron worked for which corps; the fields are ours.
+ger_l38_air		Germany	command	command	High Command of the Air Force	Hermann Göring	Berlin	52.510	13.380				1938-10-01		ww2dk2	high	
+ger_l38_g1	ger_l38_air	Germany	command	command	Air Fleet Group Command 1	Albert Kesselring	Berlin	52.500	13.360				1938-10-01		ww2dk2,walvoord,memory	medium	Which wing stands under which command is ours, by the map
+ger_l38_g2	ger_l38_air	Germany	command	command	Air Fleet Group Command 2	Helmuth Felmy	Braunschweig	52.270	10.530				1938-10-01		ww2dk2,walvoord,memory	medium	
+ger_l38_g3	ger_l38_air	Germany	command	command	Air Fleet Group Command 3	Hugo Sperrle	München	48.140	11.580				1938-10-01		ww2dk2,walvoord,memory	medium	
+ger_l38_op	ger_l38_air	Germany	command	command	Air Force Command East Prussia	Wilhelm Wimmer	Königsberg	54.710	20.510				1938-10-01		ww2dk2,walvoord,memory	medium	
+ger_l38_os	ger_l38_air	Germany	command	command	Air Force Command Ostmark	Alexander Löhr	Wien	48.210	16.370				1938-10-01		ww2dk2,walvoord,memory	medium	
+ger_l38_se	ger_l38_air	Germany	command	command	Air Force Command Sea	Konrad Zander	Kiel	54.320	10.140				1938-10-01		ww2dk2,walvoord,memory	medium	
+ger_l38_sfgr10	ger_l38_g1	Germany	unit	ground attack	Assault Group 10	Graf von Pfeil und Klein-Ellguth	Tutow	53.920	13.220	Hs 123	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_sfgr20	ger_l38_g1	Germany	unit	ground attack	Assault Group 20	Werner Rentsch	Breslau	51.110	16.890	He 45	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_sfgr30	ger_l38_g3	Germany	unit	ground attack	Assault Group 30	von Eschwege	Straubing	48.881	12.574	Hs 123	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_sfgr40	ger_l38_g3	Germany	unit	ground attack	Assault Group 40	Georg Spielvogel	Regensburg	49.015	12.102	He 45	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_sfgr50	ger_l38_g1	Germany	unit	ground attack	Assault Group 50	von Kornatzki	Grottkau	50.700	17.380	Hs 123	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_stg163_I	ger_l38_g1	Germany	unit	dive bomber	I./StG 163		Breslau	51.110	16.890	Hs 123, Ju 87B	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_stg165_I	ger_l38_g3	Germany	unit	dive bomber	I./StG 165	Oskar Dinort	Kitzingen	49.740	10.151	He 51, Ar 65, Hs 123	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_stg165_II	ger_l38_g3	Germany	unit	dive bomber	II./StG 165	Graf Clemens von Schönborn-Wiesentheid	Schweinfurt	50.049	10.222	Hs 123, Ju 87B	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_stg165_III	ger_l38_g3	Germany	unit	dive bomber	III./StG 165	Anton Keil	Wertheim	49.759	9.509	Hs 123, Ju 87B	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_stg168_I	ger_l38_os	Germany	unit	dive bomber	I./StG 168		Graz	47.067	15.442	Hs 123, Ju 87B	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_stglg_IV	ger_l38_g1	Germany	unit	dive bomber	IV./LG	Peter Kögl	Barth	54.340	12.710	Hs 123	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_jg131_I	ger_l38_op	Germany	unit	fighter	I./JG 131	Bernhard Woldenga	Jesau	54.600	20.600	Bf 109D	32	32	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg132_I	ger_l38_g1	Germany	unit	fighter	I./JG 132	Carl Vieck	Döberitz	52.530	13.040	Bf 109D	36	35	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg132_II	ger_l38_g1	Germany	unit	fighter	II./JG 132	Joachim-Friedrich Huth	Jüterbog-Damm	52.000	13.030	Bf 109D	39	38	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg132_III	ger_l38_g1	Germany	unit	fighter	III./JG 132	Ernst Bormann	Fürstenwalde	52.361	14.062	Bf 109D	40	37	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg134_I	ger_l38_g2	Germany	unit	fighter	I./JG 134	Hermann Frommherz	Dortmund	51.515	7.466	Bf 109D	34	34	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg134_II	ger_l38_g2	Germany	unit	fighter	II./JG 134	Friedrich Vollbracht	Werl	51.550	7.920	Bf 109D	31	31	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg134_IV	ger_l38_g2	Germany	unit	fighter	IV./JG 134	Johannes Schalk	Dortmund	51.515	7.466	Bf 109D	39	37	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg135_I	ger_l38_g3	Germany	unit	fighter	I./JG 135	Max Ibel	Bad Aibling	47.864	12.011	Bf 109D	37	36	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg135_II	ger_l38_g3	Germany	unit	fighter	II./JG 135	Rudolf Stoltenhoff	Straubing	48.881	12.574	Bf 109D	37	34	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg136_I	ger_l38_g2	Germany	unit	fighter	I./JG 136	Carl Schumacher	Jever	53.573	7.900	Bf 109D	38	38	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg137_I	ger_l38_g1	Germany	unit	fighter	I./JG 137	Johannes Gentzen	Bernburg	51.790	11.710	Bf 109D	33	29	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg137_II	ger_l38_g1	Germany	unit	fighter	II./JG 137	Otto Heinrich von Houwald	Merseburg	51.360	11.940	Bf 109D	38	31	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg138_I	ger_l38_os	Germany	unit	fighter	I./JG 138	Wilfried von Müller-Rienzburg	Wien-Aspern	48.220	16.490	Bf 109D	31	28	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg234_I	ger_l38_g2	Germany	unit	fighter	I./JG 234	Gotthardt Handrick	Köln-Ostheim	50.930	7.060	Bf 109D	32	32	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg234_II	ger_l38_g2	Germany	unit	fighter	II./JG 234	Werner Palm	Düsseldorf	51.223	6.779	Bf 109D	32	26	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg234_III	ger_l38_g1	Germany	unit	fighter	III./JG 234	Karl-Heinz Leesmann	Schweidnitz	50.840	16.490	Bf 109D	35	35	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg334_I	ger_l38_os	Germany	unit	fighter	I./JG 334	Hans-Hugo Witt	Wiener-Neustadt	47.830	16.220	Bf 109B/D	35	30	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg334_II	ger_l38_g3	Germany	unit	fighter	II./JG 334	Hubert Merhart von Bernegg	Mannheim-Sandhofen	49.560	8.460	Bf 109D	29	27	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg334_III	ger_l38_g3	Germany	unit	fighter	III./JG 334	Walter Schmidt-Coste	Mannheim-Sandhofen	49.560	8.460	Bf 109D	38	36	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_lg_I	ger_l38_g1	Germany	unit	fighter	I./LG	Hanns Trübenbach	Garz	53.880	14.150	Bf 109D	38	38	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_lg_II	ger_l38_g1	Germany	unit	fighter	II./LG	Axel von Blomberg	Tutow	53.920	13.220	Bf 109D	45	36	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_jg132_IV	ger_l38_g1	Germany	unit	fighter	IV./JG 132	Johannes Janke	Oschatz	51.300	13.100	Bf 109D	33	33	1938-10-01		ww2dk2 (counted on 26 September 1938)	high	
+ger_l38_kg152_I	ger_l38_g1	Germany	unit	bomber	I./KG 152		Neubrandenburg	53.557	13.261	Do 23, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg152_III	ger_l38_g2	Germany	unit	bomber	III./KG 152	Hans-Detlef Herhudt von Rohden	Schwerin	53.629	11.413	Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg152_IV	ger_l38_g1	Germany	unit	bomber	IV./KG 152	Robert Knauss	Kolberg	54.180	15.580	Ju 86, He 111	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg153_I	ger_l38_g1	Germany	unit	bomber	I./KG 153	Erich-Erdmann Fitzau	Merseburg	51.360	11.940	Ju 52, Do 11, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg153_II	ger_l38_g1	Germany	unit	bomber	II./KG 153	Ernst Exss	Finsterwalde	51.634	13.707	Ju 52, Do 23, Ju 86, Do 17	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg153_III	ger_l38_op	Germany	unit	bomber	III./KG 153	Hans Grund	Heiligenbeil	54.470	19.940	Ju 52, Ju 86, Do 17	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg153_IV	ger_l38_g1	Germany	unit	bomber	IV./KG 153	Bernhard Georgi	Liegnitz	51.180	16.180	Ju 52, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg157_I	ger_l38_g2	Germany	unit	bomber	I./KG 157	Graumnitz	Hannover-Langenhagen	52.460	9.680	He 111	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg157_II	ger_l38_g2	Germany	unit	bomber	II./KG 157	de Salengre Drabbe	Wunstorf	52.424	9.438	Ju 52, He 111	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg157_III	ger_l38_g2	Germany	unit	bomber	III./KG 157	Sommer	Delmenhorst	53.051	8.631	Ju 52, He 111	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kg158_I	ger_l38_os	Germany	unit	bomber	I./KG 158		Wiener-Neustadt	47.830	16.220	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg158_II	ger_l38_os	Germany	unit	bomber	II./KG 158		Wiener-Neustadt	47.830	16.220	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg158_III	ger_l38_os	Germany	unit	bomber	III./KG 158	Werner Zech	Wels	48.167	14.033	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg253_I	ger_l38_g2	Germany	unit	bomber	I./KG 253	Paul Deichmann	Gotha	50.970	10.730	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg253_II	ger_l38_g2	Germany	unit	bomber	II./KG 253	Paul Deichmann	Erfurt	50.977	11.035	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg253_III	ger_l38_g2	Germany	unit	bomber	III./KG 253		Nordhausen	51.502	10.796	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg254_II	ger_l38_g2	Germany	unit	bomber	II./KG 254	Walter Lackner	Giessen	50.587	8.676	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg254_III	ger_l38_g2	Germany	unit	bomber	III./KG 254	Otto Höhne	Fritzlar	51.132	9.276	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg254_IV	ger_l38_g1	Germany	unit	bomber	IV./KG 254	Carl Rütgers	Neudorf/Schlesien	50.700	17.200	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg255_I	ger_l38_g3	Germany	unit	bomber	I./KG 255	Hans Korte	Landsberg	48.070	10.910	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg255_II	ger_l38_g3	Germany	unit	bomber	II./KG 255	Johann-Volkmar Fisser	Leipheim	48.450	10.223	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg255_III	ger_l38_g3	Germany	unit	bomber	III./KG 255	Alois Stoeckl	Memmingen	47.984	10.185	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg257_II	ger_l38_g2	Germany	unit	bomber	II./KG 257	von Bushe	Lüneburg	53.251	10.415	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg355_I	ger_l38_g3	Germany	unit	bomber	I./KG 355		Ansbach	49.305	10.593	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg355_II	ger_l38_g3	Germany	unit	bomber	II./KG 355		Schwäbisch Hall	49.111	9.739	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg355_III	ger_l38_g3	Germany	unit	bomber	III./KG 355	Hans Behrendt	Giebelstadt	49.650	9.970	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg257_I	ger_l38_g2	Germany	unit	bomber	I./KG 257	Gerhard Conrad	Lübeck-Blankensee	53.810	10.700	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_kg254_I	ger_l38_g2	Germany	unit	bomber	I./KG 254	Joseph Brunner	Lippstadt	51.674	8.345	Do 17, He 111, Ju 86	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	aircraft types are ours
+ger_l38_lg_III	ger_l38_g1	Germany	unit	bomber	III./LG	Hans Seidemann	Greifswald	54.089	13.402	Ju 86, He 111	39		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg15	ger_l38_g3	Germany	unit	observation	Reconnaissance Group 15	Albert Müller-Kahle	Göppingen	48.704	9.652	He 45, He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg18	ger_l38_os	Germany	unit	observation	Reconnaissance Group 18		Köttingbrunn	47.980	16.220	He 45, He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg24	ger_l38_g2	Germany	unit	reconnaissance	Reconnaissance Group 24		Kassel-Rothwesten	51.380	9.530	He 70, Do 17	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg25	ger_l38_g2	Germany	unit	reconnaissance	Reconnaissance Group 25		Kassel-Rothwesten	51.380	9.530	He 70, Do 17	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg28	ger_l38_os	Germany	unit	reconnaissance	Reconnaissance Group 28		Klagenfurt	46.640	14.320	He 70, Do 17	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg52	ger_l38_g1	Germany	unit	observation	Reconnaissance Group 52		Cottbus	51.758	14.329	He 45, He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg11	ger_l38_op	Germany	unit	observation	Reconnaissance Group 11		Insterburg	54.630	21.810	He 45/He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg12	ger_l38_g1	Germany	unit	observation	Reconnaissance Group 12		Stargard	53.340	15.040	He 45/He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg13	ger_l38_g1	Germany	unit	observation	Reconnaissance Group 13		Brieg	50.840	17.470	He 45/He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg14	ger_l38_g2	Germany	unit	observation	Reconnaissance Group 14		Münster	51.962	7.626	He 45/He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg23	ger_l38_g1	Germany	unit	observation	Reconnaissance Group 23		Grossenhain	51.290	13.534	He 45/He 46	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_aufklg27	ger_l38_g2	Germany	unit	reconnaissance	Reconnaissance Group 27		Goslar	51.904	10.428	He 70, Do 17	38		1938-10-01		ww2dk2,walvoord (the sum of all of its kind),ours (its share)	high	
+ger_l38_kflgr106_1106	ger_l38_se	Germany	unit	maritime reconnaissance	1./106 Coastal Air Group		Norderney	53.710	7.220	He 60, He 115	12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr106_2106	ger_l38_se	Germany	unit	maritime reconnaissance	2./106 Coastal Air Group		Hörnum	54.750	8.290	Do 18	12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr106_3106	ger_l38_se	Germany	unit	maritime reconnaissance	3./106 Coastal Air Group		Borkum	53.590	6.700	He 59	12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr306_1306	ger_l38_se	Germany	unit	maritime reconnaissance	1./306 Coastal Air Group		Dievenow	54.020	14.750		12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr406_1406	ger_l38_se	Germany	unit	maritime reconnaissance	1./406 Coastal Air Group		List	55.020	8.430	He 60, He 115	12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr406_2406	ger_l38_se	Germany	unit	maritime reconnaissance	2./406 Coastal Air Group		List	55.020	8.430	Do 18	12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr406_3406	ger_l38_se	Germany	unit	maritime reconnaissance	3./406 Coastal Air Group		List	55.020	8.430	He 59	12		1938-10-01		ww2dk2,ours (number)	high	
+ger_l38_kflgr706_1706	ger_l38_se	Germany	unit	maritime reconnaissance	1./706 Coastal Air Group		Nest	54.240	16.100	He 60	12		1938-10-01		ww2dk2,ours (number)	high	
+cze_l38_air		Czechoslovakia	command	command	Air Force of the High Command		Vyškov	49.280	17.000				1938-10-01		cswiki,ours	low	Who stood at the head of the whole on this day is not in our sources
+cze_l38_a1	cze_l38_air	Czechoslovakia	command	command	Air Force of the 1st Army	Karel Janoušek	Kutná Hora	49.948	15.268				1938-10-01		cswiki	high	
+cze_l38_a2	cze_l38_air	Czechoslovakia	command	command	Air Force of the 2nd Army	Jaroslav Plass	Olomouc	49.596	17.252				1938-10-01		cswiki	high	
+cze_l38_a3	cze_l38_air	Czechoslovakia	command	command	Air Force of the 3rd Army	Jaroslav Skála	Kremnica	48.705	18.918				1938-10-01		cswiki	high	
+cze_l38_a4	cze_l38_air	Czechoslovakia	command	command	Air Force of the 4th Army	František Sazima	Brno	49.195	16.608				1938-10-01		cswiki	high	
+cze_l38_61	cze_l38_a1	Czechoslovakia	unit	reconnaissance	61st Squadron		a field near Kutná Hora	50.028	15.268	Aero A-100, Avia B-71	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_66	cze_l38_a1	Czechoslovakia	unit	reconnaissance	66th Squadron		a field near Kutná Hora	50.058	15.268	Aero A-100, Avia B-71	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_101	cze_l38_a1	Czechoslovakia	unit	transport	101st Squadron		a field near Kutná Hora	49.998	15.308	Beneš-Mráz Be-50, Zlín Z-XII	6		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_3	cze_l38_a1	Czechoslovakia	unit	observation	3rd Squadron		a field near Votice	49.720	14.638	Letov Š-328	10		1938-10-01	cze_c1	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_12	cze_l38_a1	Czechoslovakia	unit	observation	12th Squadron		a field near Praha	50.168	14.421	Letov Š-328	10		1938-10-01	cze_hp11	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_1	cze_l38_a1	Czechoslovakia	unit	observation	1st Squadron		a field near Hradec Králové	50.289	15.833	Letov Š-328	10		1938-10-01	cze_hp12	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_4	cze_l38_a1	Czechoslovakia	unit	observation	4th Squadron		a field near Plzeň	49.827	13.423	Letov Š-328	10		1938-10-01	cze_ho32	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_6	cze_l38_a1	Czechoslovakia	unit	observation	6th Squadron		a field near Turnov	50.664	15.152	Letov Š-328	10		1938-10-01	cze_ho33	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_11	cze_l38_a1	Czechoslovakia	unit	observation	11th Squadron		a field near Rakovník	50.184	13.733	Letov Š-328	10		1938-10-01	cze_g1	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_43	cze_l38_a1	Czechoslovakia	unit	fighter	43rd Squadron of Wing II/4		a field near Kutná Hora	50.028	15.308	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_44	cze_l38_a1	Czechoslovakia	unit	fighter	44th Squadron of Wing II/4		a field near Kutná Hora	50.058	15.308	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_50	cze_l38_a1	Czechoslovakia	unit	fighter	50th Squadron of Wing II/4		a field near Kutná Hora	49.998	15.348	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_46	cze_l38_a1	Czechoslovakia	unit	fighter	46th Squadron of Wing III/4		a field near Kutná Hora	50.028	15.348	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_47	cze_l38_a1	Czechoslovakia	unit	fighter	47th Squadron of Wing III/4		a field near Kutná Hora	50.058	15.348	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_48	cze_l38_a1	Czechoslovakia	unit	fighter	48th Squadron of Wing III/4		a field near Kutná Hora	49.998	15.388	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_71	cze_l38_a1	Czechoslovakia	unit	light bomber	71st Squadron of Wing I/6		a field near Kutná Hora	50.028	15.388	Aero Ab-101, Avia B-71	15		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_72	cze_l38_a1	Czechoslovakia	unit	light bomber	72nd Squadron of Wing I/6		a field near Kutná Hora	50.058	15.388	Aero Ab-101, Avia B-71	15		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_40	cze_l38_a1	Czechoslovakia	unit	fighter	40th Squadron of Wing I/4		a field near Kutná Hora	49.998	15.428	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_41	cze_l38_a1	Czechoslovakia	unit	fighter	41st Squadron of Wing I/4		a field near Kutná Hora	50.028	15.428	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_42	cze_l38_a1	Czechoslovakia	unit	fighter	42nd Squadron of Wing I/4		a field near Kutná Hora	50.058	15.428	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_63	cze_l38_a2	Czechoslovakia	unit	reconnaissance	63rd Squadron		a field near Olomouc	49.676	17.252	Aero A-100, Avia B-71	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_102	cze_l38_a2	Czechoslovakia	unit	transport	102nd Squadron		a field near Olomouc	49.706	17.252	Beneš-Mráz Be-50, Zlín Z-XII	6		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_5	cze_l38_a2	Czechoslovakia	unit	observation	5th Squadron		a field near Olomouc	49.646	17.292	Letov Š-328	10		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_14	cze_l38_a2	Czechoslovakia	unit	observation	14th Squadron		a field near Olomouc	49.676	17.292	Letov Š-328	10		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_33	cze_l38_a2	Czechoslovakia	unit	fighter	33rd Squadron of Wing III/2		a field near Olomouc	49.706	17.292	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_35	cze_l38_a2	Czechoslovakia	unit	fighter	35th Squadron of Wing III/2		a field near Olomouc	49.646	17.332	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_52	cze_l38_a2	Czechoslovakia	unit	fighter	52nd Squadron of Wing III/2		a field near Olomouc	49.676	17.332	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_64	cze_l38_a3	Czechoslovakia	unit	reconnaissance	64th Squadron		a field near Kremnica	48.785	18.918	Aero A-100	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_104	cze_l38_a3	Czechoslovakia	unit	transport	104th Squadron		a field near Kremnica	48.815	18.918	Zlín Z-XII	6		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_10	cze_l38_a3	Czechoslovakia	unit	observation	10th Squadron		a field near Nové Zámky	48.065	18.162	Letov Š-328	10		1938-10-01	cze_c7	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_16	cze_l38_a3	Czechoslovakia	unit	observation	16th Squadron		a field near Banská Bystrica	48.819	19.149	Letov Š-328	10		1938-10-01	cze_hp15	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_13	cze_l38_a3	Czechoslovakia	unit	observation	13th Squadron		a field near Košice	48.794	21.258	Letov Š-328	10		1938-10-01	cze_hp16	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_37	cze_l38_a3	Czechoslovakia	unit	fighter	37th Squadron of Wing III/3		a field near Kremnica	48.755	18.958	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_38	cze_l38_a3	Czechoslovakia	unit	fighter	38th Squadron of Wing III/3		a field near Kremnica	48.785	18.958	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_39	cze_l38_a3	Czechoslovakia	unit	fighter	39th Squadron of Wing III/3		a field near Kremnica	48.815	18.958	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_9	cze_l38_a4	Czechoslovakia	unit	observation	9th Squadron		a field near Brno	49.275	16.608	Letov Š-328	10		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_103	cze_l38_a4	Czechoslovakia	unit	transport	103rd Squadron		a field near Brno	49.305	16.608	Beneš-Mráz Be-50, Zlín Z-XII	6		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_2	cze_l38_a4	Czechoslovakia	unit	observation	2nd Squadron		a field near Soběslav	49.340	14.719	Letov Š-328	10		1938-10-01	cze_c6	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_8	cze_l38_a4	Czechoslovakia	unit	observation	8th Squadron		a field near Jihlava	49.476	15.591	Letov Š-328	10		1938-10-01	cze_c3	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_7	cze_l38_a4	Czechoslovakia	unit	observation	7th Squadron		a field near Brno	49.275	16.608	Letov Š-328	10		1938-10-01	cze_hp14	cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_31	cze_l38_a4	Czechoslovakia	unit	fighter	31st Squadron of Wing III/1		a field near Brno	49.245	16.648	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_32	cze_l38_a4	Czechoslovakia	unit	fighter	32nd Squadron of Wing III/1		a field near Brno	49.275	16.648	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_34	cze_l38_a4	Czechoslovakia	unit	fighter	34th Squadron of Wing III/1		a field near Brno	49.305	16.648	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_45	cze_l38_a4	Czechoslovakia	unit	fighter	45th Squadron of Wing V/3		a field near Brno	49.245	16.688	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_49	cze_l38_a4	Czechoslovakia	unit	fighter	49th Squadron of Wing V/3		a field near Brno	49.275	16.688	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_53	cze_l38_a4	Czechoslovakia	unit	fighter	53rd Squadron of Wing V/3		a field near Brno	49.305	16.688	Avia B-534	12		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_75	cze_l38_a4	Czechoslovakia	unit	light bomber	75th Squadron of Wing III/5		a field near Brno	49.245	16.728	Aero Ab-101	15		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_76	cze_l38_a4	Czechoslovakia	unit	light bomber	76th Squadron of Wing III/5		a field near Brno	49.275	16.728	Aero Ab-101	15		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_77	cze_l38_a4	Czechoslovakia	unit	light bomber	77th Squadron of Wing III/5		a field near Brno	49.305	16.728	Aero Ab-101	15		1938-10-01		cswiki (army, corps and aircraft),ours (field, number)	medium	
+cze_l38_b5	cze_l38_air	Czechoslovakia	unit	bomber	Heavy bomber squadrons of the High Command		Brno	49.150	16.700	Aero MB-200	48		1938-10-01		fidler,ours (place, one row for all)	low	48 heavy bombers on 25 September 1938

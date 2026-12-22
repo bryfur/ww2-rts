@@ -29,6 +29,7 @@ German airborne division	Germany	7. Flieger-Division	9000	0	200	0	12	24	7	100	1	
 German motorised regiment	Germany	Infanterie-Regiment (mot.)	3200	0	500	0	0	12	3	120	1	0	ours (after niehorster_org, motorised infantry regiment)
 German SS artillery regiment	Germany	SS-Artillerie-Regiment	2000	0	350	0	36	0	3	120	1	0	ours
 German SS battalion	Germany	SS-Bataillon	1550	100	40	0	0	12	1	30	0	0	dewiki (men); ours
+German naval assault company	Germany	Marine-Stoßtrupp-Kompanie	225	0	0	0	0	0	1	25	0	0	plwiki (225 men); ours
 German frontier guard brigade	Germany	Grenzwacht (3 Regimenter)	6000	300	60	0	0	12	9	20	0	0	ours; niehorster (number of regiments)
 German Landwehr brigade	Germany	Landwehr-Brigade	7000	1200	80	0	24	12	6	22	0	0	ours; niehorster (its units)
 German fortress garrison	Germany	Festungsbesatzung	12000	800	80	0	48	24	10	15	0	0	ours; niehorster (its units)
@@ -50,7 +51,9 @@ Polish mountain brigade	Poland	Brygada górska	7000	1500	20	0	12	4	7	28	0	0	ours
 Polish national defence brigade	Poland	Brygada Obrony Narodowej	3500	350	4	0	0	12	5	25	0	0	niehorster_org (702 men and 3 anti-tank guns in a battalion)
 Polish border regiment	Poland	Pułk Korpusu Ochrony Pogranicza	2000	250	10	0	0	0	3	28	0	0	ours; niehorster (battalions)
 Polish fortress brigade	Poland	Obszar warowny	4000	250	15	0	20	12	5	15	0	0	ours; niehorster (its units)
-Polish coastal defence	Poland	Lądowa Obrona Wybrzeża	15000	500	150	0	26	8	17	20	0	0	ours (after the usual 15,000 men and 17 battalions)
+Polish coastal defence	Poland	Lądowa Obrona Wybrzeża	12000	500	150	0	26	8	17	20	0	0	ours (15,000 men and 17 battalions in most accounts of the coast, less the garrisons of Hel and Westerplatte)
+Polish garrison of Westerplatte	Poland	Załoga WST Westerplatte	215	0	0	0	0	2	1	15	0	0	plwiki (205 to 225 men, two anti-tank guns); ours (its field gun is in positions_forts.tsv)
+Polish garrison of Hel	Poland	Rejon Umocniony Hel	3000	50	30	0	0	0	4	15	0	0	plwiki (about 3,000 men); ours (its coast guns are in positions_forts.tsv)
 Soviet rifle division	Soviet Union	Стрелковая дивизия (штат 14 000)	14000	3500	450	50	60	54	9	28	0	0	rkka (men); ruwiki (guns: establishment 04/20 of 13 September 1939); ours (horses, lorries)
 Soviet mountain rifle division	Soviet Union	Горнострелковая дивизия	9000	3100	150	0	36	8	9	25	0	0	ours; rkka (4,000 men in peace)
 Soviet cavalry division	Soviet Union	Кавалерийская дивизия	6600	6000	350	50	16	16	5	50	0	0	ours; enwiki (on paper 8,968 men and 7,625 horses before the war, 9,240 men in 1941)
@@ -98,6 +101,7 @@ Greek infantry division	Greece	Μεραρχία Πεζικού	17000	4500	20	0	2
 Greek cavalry division	Greece	Μεραρχία Ιππικού	7000	4500	60	0	8	0	4	45	0	0	niehorster_org; ours (men, horses, lorries)
 Turkish infantry division	Turkey	Piyade tümeni	14000	4500	30	0	36	4	9	25	0	0	ours
 Turkish cavalry division	Turkey	Süvari tümeni	6000	5500	20	0	12	0	4	45	0	0	ours
+Turkish mountain brigade	Turkey	Dağ tugayı	7800	3000	35	0	16	0	6	22	0	0	ours; yuksel (that it stood)
 Finnish infantry division	Finland	Divisioona	14200	3200	80	0	36	6	9	28	0	0	memory (14,200 men, 36 guns); ours
 Finnish brigade	Finland	Prikaati	5200	1500	40	0	4	0	5	35	0	0	ours
 Estonian infantry division	Estonia	Diviis	13000	3500	60	0	36	12	9	26	0	0	ours

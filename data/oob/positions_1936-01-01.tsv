@@ -20,9 +20,9 @@ ger_d12	Infantry Regiment 48	regiment	line	3		Neustrelitz	53.360	13.073			garris
 ger_d3	Infantry Regiment 8	regiment	line	1		Frankfurt (Oder)	52.347	14.551			garrison				none	ldw,dewiki	high	0	I, II and III there
 ger_d3	Infantry Regiment 29	regiment	line	2		Crossen	52.045	15.090			garrison				none	ldw,dewiki	high	50	I at Cottbus, II there, III at Guben
 ger_d3	Infantry Regiment 50	regiment	line	3		Küstrin	52.585	14.630			garrison				none	ldw,dewiki	high	27	I at Landsberg an der Warthe, II and III there; no regimental staff yet
-ger_d23	Infantry Regiment 9	regiment	line	1		Potsdam	52.399	13.066			garrison				none	ldw,dewiki,memory	high	0	I, II and III there, III of Landespolizei
-ger_d23	Infantry Regiment 67	regiment	line	2		Berlin-Spandau	52.535	13.200			garrison				none	ldw,dewiki,memory	high	18	I, II and III there
-ger_d23	Infantry Regiment 68	regiment	line	3		Brandenburg an der Havel	52.417	12.550			garrison				none	ldw,dewiki,memory	high	35	I and II there, of Landespolizei and the 8th Regiment; no III
+ger_d23	Infantry Regiment 9	regiment	line	1		Potsdam	52.399	13.066			garrison				none	ldw,dewiki	high	0	I, II and III there, III of Landespolizei
+ger_d23	Infantry Regiment 67	regiment	line	2		Berlin-Spandau	52.535	13.200			garrison				none	ldw,dewiki	high	18	I, II and III there
+ger_d23	Infantry Regiment 68	regiment	line	3		Brandenburg an der Havel	52.417	12.550			garrison				none	ldw,dewiki	high	35	I and II there, of Landespolizei and the 8th Regiment; no III
 ger_pz3	Tank Regiment 5	regiment	tanks	1		Wünsdorf	52.170	13.470			garrison				none	ldw,dewiki	high	0	Out of the instruction command at Zossen
 ger_pz3	Tank Regiment 6	regiment	tanks	2		Neuruppin	52.928	12.803			garrison				none	ldw,dewiki	medium	96	From four squadrons of the 4th Cavalry and the instruction command; at Zossen first
 ger_pz3	Rifle Regiment 3	regiment	line	1		Eberswalde	52.835	13.820			garrison				none	ldw,dewiki	medium	78	
@@ -45,10 +45,10 @@ ger_d24	Infantry Regiment 103	regiment	line	3		Ohrdruf	50.828	10.730			garrison	
 ger_pz1	Tank Regiment 1	regiment	tanks	1		Erfurt	50.977	11.035			garrison				none	ldw,dewiki	high	21	
 ger_pz1	Tank Regiment 2	regiment	tanks	2		Eisenach	50.981	10.315			garrison				none	ldw,dewiki	high	71	Moved in on 20 October 1935; one battalion from the instruction command at Ohrdruf, one from the 7th Cavalry
 ger_pz1	Rifle Regiment 1	regiment	line	1		Weimar	50.980	11.329			garrison				none	ldw,dewiki	high	0	The 11th Cavalry with a battalion of the 14th Infantry
-ger_d5	Infantry Regiment 14	regiment	line	1		Konstanz	47.660	9.176			garrison				none	ldw,dewiki,memory	high	102	I and III there; II and the training battalion went to the 75th
-ger_d5	Infantry Regiment 35	regiment	line	2		Tübingen	48.523	9.052			garrison				none	ldw,dewiki,memory	high	71	I, II and III there, III of Landespolizei, later at Reutlingen
-ger_d5	Infantry Regiment 56	regiment	line	3		Ulm	48.398	9.992			garrison				none	ldw,dewiki,memory	high	0	I, II and III there
-ger_d5	Infantry Regiment 75	regiment	line	4		Donaueschingen	47.955	8.497			garrison				none	ldw,dewiki,memory	high	121	I at Villingen, II there
+ger_d5	Infantry Regiment 14	regiment	line	1		Konstanz	47.660	9.176			garrison				none	ldw,dewiki,memory	medium	102	I and III there; II and the training battalion went to the 75th
+ger_d5	Infantry Regiment 35	regiment	line	2		Tübingen	48.523	9.052			garrison				none	ldw,dewiki,memory	medium	71	I, II and III there, III of Landespolizei, later at Reutlingen
+ger_d5	Infantry Regiment 56	regiment	line	3		Ulm	48.398	9.992			garrison				none	ldw,dewiki,memory	medium	0	I, II and III there
+ger_d5	Infantry Regiment 75	regiment	line	4		Donaueschingen	47.955	8.497			garrison				none	ldw,dewiki,memory	medium	121	I at Villingen, II there
 ger_d15	Infantry Regiment 13	regiment	line	1		Ludwigsburg	48.897	9.192			garrison				none	ldw,dewiki	high	114	I at Ulm, II at Stuttgart-Bad Cannstatt, III at Stuttgart, IV at Schwäbisch Gmünd
 ger_d15	Infantry Regiment 34	regiment	line	2		Heilbronn	49.140	9.221			garrison				none	ldw,dewiki	high	90	I and II there, III at Ludwigsburg of Landespolizei
 ger_d15	Infantry Regiment 55	regiment	line	3		Würzburg	49.794	9.951			garrison				none	ldw,dewiki	high	0	I and II there, III at Bad Mergentheim
@@ -64,9 +64,9 @@ ger_d16	Infantry Regiment 64	regiment	line	3		Soest	51.576	8.106			garrison				n
 ger_d7	Infantry Regiment 19	regiment	line	1		München	48.137	11.575			garrison				none	ldw,dewiki	high	0	I and II there, II of Landespolizei, III at Freising
 ger_d7	Infantry Regiment 40	regiment	line	2		Augsburg	48.372	10.899			garrison				none	ldw,dewiki	high	56	I there of Landespolizei, II there, III at Erlangen
 ger_d7	Infantry Regiment 61	regiment	line	3		München	48.137	11.575			garrison				none	ldw,dewiki	high	0	I, II and III there; III of Landespolizei
-ger_d10	Infantry Regiment 20	regiment	line	1		Regensburg	49.015	12.102			garrison				none	ldw,dewiki,memory	high	0	I and II there, III at Deggendorf
-ger_d10	Infantry Regiment 41	regiment	line	2		Amberg	49.443	11.863			garrison				none	ldw,dewiki,memory	high	51	I and II there, III at Weiden of Landespolizei
-ger_d10	Infantry Regiment 62	regiment	line	3		Landshut	48.530	12.162			garrison				none	ldw,dewiki,memory	high	54	I and II there, some companies at Passau, III at Passau
+ger_d10	Infantry Regiment 20	regiment	line	1		Regensburg	49.015	12.102			garrison				none	ldw,dewiki,memory	medium	0	I and II there, III at Deggendorf
+ger_d10	Infantry Regiment 41	regiment	line	2		Amberg	49.443	11.863			garrison				none	ldw,dewiki,memory	medium	51	I and II there, III at Weiden of Landespolizei
+ger_d10	Infantry Regiment 62	regiment	line	3		Landshut	48.530	12.162			garrison				none	ldw,dewiki,memory	medium	54	I and II there, some companies at Passau, III at Passau
 ger_d17	Infantry Regiment 21	regiment	line	1		Nürnberg	49.454	11.078			garrison				none	ldw,dewiki	high	0	I and II there, III at Fürth of Landespolizei
 ger_d17	Infantry Regiment 42	regiment	line	2		Bayreuth	49.948	11.579			garrison				none	ldw,dewiki	high	66	I and III there, II at Coburg
 ger_d17	Infantry Regiment 63	regiment	line	3		Ingolstadt	48.765	11.424			garrison				none	ldw,dewiki	high	81	I and II there, III at Neuburg an der Donau
@@ -239,27 +239,27 @@ pol_kop_snow	Border Regiment "Wilejka"	regiment	line	2		Wilejka	54.490	26.910			
 pol_kop_pol	Border Regiment "Sarny"	regiment	line	1		Sarny	51.339	26.607			garrison				none	plwiki	medium	104	
 pol_kop_czort	Border Regiment "Czortków"	regiment	line	1		Czortków	49.020	25.800			garrison				none	plwiki	medium	0	
 cze_d1	Infantry Regiment 5	regiment	line	1		Praha	50.088	14.421			garrison				none	cswiki,memory	medium	0	Of T. G. Masaryk
-cze_d1	Infantry Regiment 28	regiment	line	2		Praha	50.088	14.421			garrison				none	cswiki,memory	medium	0	
+cze_d1	Infantry Regiment 28	regiment	line	2		Praha	50.088	14.421			garrison				none	cswiki	high	0	
 cze_d2	Infantry Regiment 18	regiment	line	1		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
-cze_d2	Infantry Regiment 35	regiment	line	2		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
+cze_d2	Infantry Regiment 35	regiment	line	2		Plzeň	49.747	13.378			garrison				none	cswiki	high	0	
 cze_d2	Infantry Regiment 38	regiment	line	3		Beroun	49.964	14.072			garrison				none	cswiki,memory	low	55	
 cze_d3	Infantry Regiment 2	regiment	line	1		Litoměřice	50.533	14.132			garrison				none	cswiki,memory	medium	0	
 cze_d3	Infantry Regiment 9	regiment	line	2		Most	50.503	13.636			garrison				none	cswiki,memory	low	35	
 cze_d3	Infantry Regiment 46	regiment	line	3		Chomutov	50.460	13.418			garrison				none	cswiki,memory	low	51	
 cze_d3	Infantry Regiment 47	regiment	line	4		Mladá Boleslav	50.411	14.903			garrison				none	cswiki,memory	low	56	
-cze_d4	Infantry Regiment 4	regiment	line	1		Hradec Králové	50.209	15.833			garrison				none	cswiki,memory	medium	0	
+cze_d4	Infantry Regiment 4	regiment	line	1		Hradec Králové	50.209	15.833			garrison				none	cswiki	high	0	
 cze_d4	Infantry Regiment 22	regiment	line	2		Jičín	50.437	15.352			garrison				none	cswiki,memory	medium	43	
 cze_d4	Infantry Regiment 30	regiment	line	3		Vysoké Mýto	49.953	16.162			garrison				none	cswiki,memory	medium	37	
 cze_d4	Infantry Regiment 44	regiment	line	4		Liberec	50.767	15.056			garrison				none	cswiki,memory	low	83	
-cze_d5	Infantry Regiment 1	regiment	line	1		České Budějovice	48.974	14.474			garrison				none	cswiki,memory	medium	0	Of Jan Hus
+cze_d5	Infantry Regiment 1	regiment	line	1		České Budějovice	48.974	14.474			garrison				none	cswiki	high	0	Of Jan Hus
 cze_d5	Infantry Regiment 11	regiment	line	2		Písek	49.309	14.148			garrison				none	cswiki,memory	medium	44	
 cze_d5	Infantry Regiment 29	regiment	line	3		Jindřichův Hradec	49.144	15.003			garrison				none	cswiki,memory	medium	43	
 cze_d6	Infantry Regiment 10	regiment	line	1		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
 cze_d6	Infantry Regiment 43	regiment	line	2		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
-cze_d6	Infantry Regiment 24	regiment	line	3		Znojmo	48.855	16.049			garrison				none	cswiki,memory	high	56	
+cze_d6	Infantry Regiment 24	regiment	line	3		Znojmo	48.855	16.049			garrison				none	valka	high	56	
 cze_d6	Infantry Regiment 31	regiment	line	4		Jihlava	49.396	15.591			garrison				none	cswiki,memory	medium	77	III at Znojmo from September 1935
 cze_d7	Infantry Regiment 6	regiment	line	1		Olomouc	49.596	17.252			garrison				none	cswiki,memory	medium	0	
-cze_d7	Infantry Regiment 13	regiment	line	2		Šumperk	49.965	16.971			garrison				none	cswiki,memory	high	46	
+cze_d7	Infantry Regiment 13	regiment	line	2		Šumperk	49.965	16.971			garrison				none	valka	high	46	
 cze_d7	Infantry Regiment 3	regiment	line	3		Kroměříž	49.298	17.393			garrison				none	cswiki,memory	medium	35	
 cze_d7	Infantry Regiment 27	regiment	line	4		Uherské Hradiště	49.070	17.460			garrison				none	cswiki,memory	medium	60	
 cze_d8	Infantry Regiment 34	regiment	line	1		Hranice	49.548	17.735			garrison				none	cswiki,memory	medium	0	
@@ -278,7 +278,7 @@ cze_d12	Infantry Regiment 36	regiment	line	1		Užhorod	48.620	22.290			garrison	
 cze_d12	Infantry Regiment 45	regiment	line	2		Chust	48.180	23.290			garrison				none	cswiki,memory	low	89	
 cze_m1	Mountain Regiment 1	regiment	line	1		Ružomberok	49.075	19.308			garrison				none	cswiki,memory	low	0	
 cze_k1	Dragoon Regiment 1	regiment	scouts	1		Terezín	50.511	14.151			garrison				none	cswiki,fidler,memory	medium	52	
-cze_k2	Dragoon Regiment 8	regiment	scouts	1		Pardubice	50.041	15.777			garrison				none	cswiki,fidler,memory	medium	0	
+cze_k2	Dragoon Regiment 8	regiment	scouts	1		Pardubice	50.041	15.777			garrison				none	cswiki	high	0	
 cze_k3	Dragoon Regiment 6	regiment	scouts	1		Brno	49.195	16.608			garrison				none	cswiki,fidler,memory	medium	3	
 cze_k3	Dragoon Regiment 2	regiment	scouts	2		Olomouc	49.596	17.252			garrison				none	cswiki,fidler,memory	medium	62	
 cze_k4	Dragoon Regiment 3	regiment	scouts	1		Nové Zámky	47.985	18.162			garrison				none	cswiki,fidler,memory	medium	77	
@@ -316,12 +316,12 @@ fra_d3m	51st Infantry Regiment	regiment	line	1		Amiens	49.900	2.300			garrison		
 fra_d3m	67th Infantry Regiment	regiment	line	2		Soissons	49.382	3.324			garrison				none	frwiki	high	94	Also Compiègne
 fra_d3m	91st Infantry Regiment	regiment	line	3		Charleville-Mézières	49.769	4.725			garrison				none	frwiki	high	175	Also Givet
 fra_d5m	8th Infantry Regiment	regiment	line	1		Cherbourg	49.640	-1.616			garrison				none	frwiki,memory	medium	104	
-fra_d5m	39th Infantry Regiment	regiment	line	2		Rouen	49.443	1.099			garrison				none	frwiki,memory	medium	110	
+fra_d5m	39th Infantry Regiment	regiment	line	2		Rouen	49.443	1.099			garrison				none	frwiki	high	110	
 fra_d5m	129th Infantry Regiment	regiment	line	3		Le Havre	49.493	0.108			garrison				none	frwiki,memory	medium	48	
 fra_d9m	13th Infantry Regiment	regiment	line	1		Nevers	46.990	3.159			garrison				none	frwiki,memory	medium	58	
 fra_d9m	95th Infantry Regiment	regiment	line	2		Bourges	47.083	2.400			garrison				none	frwiki	high	0	
-fra_d9m	131st Infantry Regiment	regiment	line	3		Orléans	47.902	1.904			garrison				none	frwiki,memory	medium	98	
-fra_d12m	8th Zouaves	regiment	line	1		Mourmelon-le-Grand	49.133	4.364			garrison				none	frwiki,memory	medium	20	
+fra_d9m	131st Infantry Regiment	regiment	line	3		Orléans	47.902	1.904			garrison				none	frwiki	high	98	
+fra_d12m	8th Zouaves	regiment	line	1		Mourmelon-le-Grand	49.133	4.364			garrison				none	frwiki	high	20	Motorised, there since 1934
 fra_d12m	106th Infantry Regiment	regiment	line	2		Reims	49.265	4.029			garrison				none	frwiki,memory	medium	43	
 fra_d12m	150th Infantry Regiment	regiment	line	3		Verdun	49.160	5.383			garrison				none	frwiki,memory	medium	77	
 fra_d15m	4th Infantry Regiment	regiment	line	1		Auxerre	47.800	3.570			garrison				none	frwiki	high	121	Also Sens
@@ -334,7 +334,7 @@ fra_d10	5th Infantry Regiment	regiment	line	1		Courbevoie	48.897	2.257			garriso
 fra_d10	24th Infantry Regiment	regiment	line	2		Paris	48.853	2.349			garrison				none	frwiki,memory	medium	0	
 fra_d10	46th Infantry Regiment	regiment	line	3		Paris	48.853	2.349			garrison				none	frwiki,memory	medium	0	
 fra_d11	26th Infantry Regiment	regiment	line	1		Nancy	48.684	6.185			garrison				none	frwiki,memory	medium	0	
-fra_d11	170th Infantry Regiment	regiment	line	2		Épinal	48.183	6.453			garrison				none	frwiki,memory	medium	59	
+fra_d11	170th Infantry Regiment	regiment	line	2		Épinal	48.183	6.453			garrison				none	frwiki	high	59	And Remiremont, Gérardmer
 fra_d11	5th Half-Brigade of Chasseurs	regiment	line	3		Lunéville	48.593	6.494			garrison				none	memory	low	25	
 fra_d13	21st Infantry Regiment	regiment	line	1		Chaumont	48.111	5.141			garrison				none	frwiki	high	116	Also Langres
 fra_d13	60th Infantry Regiment	regiment	line	2		Besançon	47.249	6.018			garrison				none	frwiki	high	0	Also Lons-le-Saunier
@@ -349,7 +349,7 @@ fra_d21	48th Infantry Regiment	regiment	line	1		Fontenay-le-Comte	46.467	-0.806	
 fra_d21	65th Infantry Regiment	regiment	line	2		Nantes	47.217	-1.553			garrison				none	frwiki	high	0	
 fra_d21	137th Infantry Regiment	regiment	line	3		Lorient	47.748	-3.372			garrison				none	frwiki	high	149	
 fra_d23	32nd Infantry Regiment	regiment	line	1		Tours	47.395	0.704			garrison				none	memory	medium	0	
-fra_d23	107th Infantry Regiment	regiment	line	2		Angoulême	45.650	0.153			garrison				none	memory	medium	199	
+fra_d23	107th Infantry Regiment	regiment	line	2		Angoulême	45.650	0.153			garrison				none	frwiki	high	199	
 fra_d23	126th Infantry Regiment	regiment	line	3		Brive-la-Gaillarde	45.159	1.533			garrison				none	memory	medium	257	
 fra_d36	14th Infantry Regiment	regiment	line	1		Toulouse	43.604	1.444			garrison				none	frwiki	high	235	
 fra_d36	18th Infantry Regiment	regiment	line	2		Bayonne	43.493	-1.473			garrison				none	frwiki	high	0	
@@ -357,17 +357,16 @@ fra_d36	57th Infantry Regiment	regiment	line	3		Bordeaux	44.841	-0.580			garriso
 fra_d42	80th Infantry Regiment	regiment	line	1		Metz	49.119	6.173			garrison				none	frwiki	high	0	
 fra_d42	94th Infantry Regiment	regiment	line	2		Bar-le-Duc	48.773	5.161			garrison				none	frwiki	high	83	
 fra_d42	151st Infantry Regiment	regiment	line	3		Commercy	48.761	5.591			garrison				none	frwiki	high	58	
-fra_d43	158th Infantry Regiment	regiment	line	1		Strasbourg	48.584	7.746			garrison				none	frwiki,memory	medium	0	
+fra_d43	158th Infantry Regiment	regiment	line	1		Strasbourg	48.584	7.746			garrison				none	frwiki	high	0	
 fra_d43	10th, 12th and 29th Battalions of Chasseurs	group	line	2		Saverne	48.742	7.362			garrison				none	memory	low	33	In several towns of Alsace
 fra_d43	3rd Moroccan Rifles	regiment	line	3		Saint-Dié	48.284	6.949			garrison				none	frwiki	high	68	There since October 1935
-fra_d27a	140th Alpine Infantry Regiment	regiment	line	1		Grenoble	45.179	5.715			garrison				none	memory	medium	0	
-fra_d27a	159th Alpine Infantry Regiment	regiment	line	2		Briançon	44.900	6.642			garrison				none	memory	medium	79	
+fra_d27a	159th Alpine Infantry Regiment	regiment	line	2		Briançon	44.900	6.642			garrison				none	frwiki	high	79	
 fra_d27a	7th Half-Brigade of Alpine Chasseurs	regiment	line	3		Chambéry	45.566	5.921			garrison				none	memory	low	46	
-fra_d29a	3rd Alpine Infantry Regiment	regiment	line	1		Hyères	43.120	6.129			garrison				none	memory	medium	112	
-fra_d29a	141st Alpine Infantry Regiment	regiment	line	2		Marseille	43.297	5.381			garrison				none	memory	medium	159	
+fra_d29a	3rd Alpine Infantry Regiment	regiment	line	1		Hyères	43.120	6.129			garrison				none	frwiki	high	112	And Sospel, Nice
+fra_d29a	141st Alpine Infantry Regiment	regiment	line	2		Marseille	43.297	5.381			garrison				none	frwiki	high	159	And Draguignan
 fra_d29a	6th Half-Brigade of Alpine Chasseurs	regiment	line	3		Nice	43.703	7.266			garrison				none	memory	low	0	
-fra_d31a	15th Alpine Infantry Regiment	regiment	line	1		Albi	43.930	2.148			garrison				none	memory	medium	143	
-fra_d31a	81st Alpine Infantry Regiment	regiment	line	2		Montpellier	43.611	3.876			garrison				none	memory	medium	0	
+fra_d31a	15th Alpine Infantry Regiment	regiment	line	1		Albi	43.930	2.148			garrison				none	frwiki	high	143	Battalions at Castelnaudary and Rodez too
+fra_d31a	81st Alpine Infantry Regiment	regiment	line	2		Montpellier	43.611	3.876			garrison				none	frwiki	high	0	
 fra_d31a	96th Alpine Infantry Regiment	regiment	line	3		Béziers	43.341	3.214			garrison				none	memory	medium	61	
 fra_d1na	5th Moroccan Rifles	regiment	line	1		Bourg-en-Bresse	46.206	5.226			garrison				none	frwiki	high	59	III at Valence
 fra_d1na	28th Tunisian Rifles	regiment	line	2		Sathonay-Camp	45.825	4.875			garrison				none	frwiki	high	9	Also Chambéry
@@ -376,13 +375,13 @@ fra_d2na	21st Algerian Rifles	regiment	line	1		Épinal	48.183	6.453			garrison		
 fra_d2na	22nd Algerian Rifles	regiment	line	2		Toul	48.681	5.891			garrison				none	frwiki	high	0	
 fra_d2na	23rd Algerian Rifles	regiment	line	3		Morhange	48.924	6.642			garrison				none	frwiki	high	61	
 fra_d2na	25th Algerian Rifles	regiment	line	4		Sarrebourg	48.736	7.057			garrison				none	frwiki	high	86	
-fra_d3na	14th Algerian Rifles	regiment	line	1		Châteauroux	46.812	1.694			garrison				none	frwiki	medium	106	As in 1939
-fra_d3na	15th Algerian Rifles	regiment	line	2		Périgueux	45.187	0.714			garrison				none	frwiki	medium	158	As in 1939
-fra_d3na	24th Tunisian Rifles	regiment	line	3		La Roche-sur-Yon	46.670	-1.428			garrison				none	frwiki	medium	136	As in 1939
-fra_d1c	3rd Colonial Infantry Regiment	regiment	line	1		Rochefort	45.943	-0.968			garrison				none	memory	low	126	
-fra_d1c	12th Senegalese Rifles	regiment	line	2		Saintes	45.747	-0.635			garrison				none	memory	low	101	
-fra_d2c	4th Senegalese Rifles	regiment	line	1		Toulon	43.124	5.928			garrison				none	memory	medium	0	
-fra_d2c	8th Senegalese Rifles	regiment	line	2		Toulon	43.124	5.928			garrison				none	memory	medium	0	
+fra_d3na	14th Algerian Rifles	regiment	line	1		Châteauroux	46.812	1.694			garrison				none	frwiki	high	106	And Châtellerault
+fra_d3na	15th Algerian Rifles	regiment	line	2		Périgueux	45.187	0.714			garrison				none	frwiki	high	158	And Bergerac
+fra_d3na	24th Tunisian Rifles	regiment	line	3		La Roche-sur-Yon	46.670	-1.428			garrison				none	frwiki	high	136	As in 1939
+fra_d1c	3rd Colonial Infantry Regiment	regiment	line	1		Rochefort	45.943	-0.968			garrison				none	frwiki	high	126	
+fra_d1c	12th Senegalese Rifles	regiment	line	2		Saintes	45.747	-0.635			garrison				none	frwiki	high	101	And La Rochelle
+fra_d2c	4th Senegalese Rifles	regiment	line	1		Toulon	43.124	5.928			garrison				none	frwiki	medium	0	
+fra_d2c	8th Senegalese Rifles	regiment	line	2		Toulon	43.124	5.928			garrison				none	frwiki	high	0	
 fra_d3c	2nd Colonial Infantry Regiment	regiment	line	1		Brest	48.390	-4.486			garrison				none	frwiki	high	508	
 fra_d3c	21st Colonial Infantry Regiment	regiment	line	2		Paris	48.853	2.349			garrison				none	frwiki	high	3	
 fra_d3c	23rd Colonial Infantry Regiment	regiment	line	3		Paris	48.853	2.349			garrison				none	frwiki	high	3	
@@ -392,7 +391,7 @@ fra_dc1	1st Battalion of Motorised Dragoons	battalion	line	3		Saint-Germain-en-L
 fra_dc2	3rd Cavalry Brigade	regiment	scouts	1		Lyon	45.749	4.848			garrison				none	frwiki	high	340	9th Cuirassiers there, 18th Chasseurs at Saint-Avold
 fra_dc2	4th Cavalry Brigade	regiment	scouts	2		Lunéville	48.593	6.494			garrison				none	frwiki	high	0	8th and 31st Dragoons
 fra_dc2	3rd Battalion of Motorised Dragoons	battalion	line	3		Lunéville	48.593	6.494			garrison				none	frwiki	high	0	
-fra_dora	1st Foreign Infantry Regiment	regiment	line	1		Sidi Bel Abbès	35.190	-0.631			garrison				none	memory	high	57	Depot of the Foreign Legion
+fra_dora	1st Foreign Infantry Regiment	regiment	line	1		Sidi Bel Abbès	35.190	-0.631			garrison				none	memory	medium	57	Depot of the Foreign Legion
 bel_d1	2nd Line Regiment	regiment	line	1		Gent	51.050	3.717			garrison				none	enwiki,memory	medium	0	
 bel_d1	3rd Line Regiment	regiment	line	2		Oostende	51.216	2.927			garrison				none	enwiki,memory	medium	58	
 bel_d1	4th Line Regiment	regiment	line	3		Brugge	51.209	3.224			garrison				none	enwiki,memory	medium	39	
@@ -424,6 +423,519 @@ gbr_d5	13th Infantry Brigade	regiment	line	1		Catterick Garrison	54.377	-1.722		
 gbr_d5	15th Infantry Brigade	regiment	line	2		York	53.958	-1.083			garrison				none	enwiki,memory	low	63	
 gbr_dc	1st Cavalry Brigade	regiment	scouts	1		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	63	
 gbr_dc	2nd Cavalry Brigade	regiment	scouts	2		Tidworth	51.231	-1.663			garrison				none	enwiki,memory	medium	0	
+sov_d1	1st Rifle Regiment	regiment	line	1		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Moscow
+sov_d1	2nd Rifle Regiment	regiment	line	2		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d1	3rd Rifle Regiment	regiment	line	3		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d2	4th Rifle Regiment	regiment	line	1		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Minsk
+sov_d2	5th Rifle Regiment	regiment	line	2		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d2	6th Rifle Regiment	regiment	line	3		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d3	7th Rifle Regiment	regiment	line	1		Sevastopol	44.608	33.521			garrison				none	rkka35 (1 July 1935)	high	59	The division's artillery regiment at Simferopol
+sov_d3	8th Rifle Regiment	regiment	line	2		Feodosiya	45.032	35.382			garrison				none	rkka35 (1 July 1935)	high	101	
+sov_d3	9th Rifle Regiment	regiment	line	3		Simferopol	44.957	34.111			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d4	10th Rifle Regiment	regiment	line	1		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Ureche
+sov_d4	11th Rifle Regiment	regiment	line	2		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d4	12th Rifle Regiment	regiment	line	3		Ureche	52.950	27.890			garrison				none	rkka35 (1 July 1935)	high	24	
+sov_d5	13th Rifle Regiment	regiment	line	1		Polotsk	55.488	28.786			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Polotsk
+sov_d5	14th Rifle Regiment	regiment	line	2		Polotsk	55.488	28.786			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d5	15th Rifle Regiment	regiment	line	3		Polotsk	55.488	28.786			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d6	16th Rifle Regiment	regiment	line	1		Oryol	52.969	36.079			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Oryol
+sov_d6	17th Rifle Regiment	regiment	line	2		Elets	52.614	38.509			garrison				none	rkka35 (1 July 1935)	high	169	
+sov_d6	18th Rifle Regiment	regiment	line	3		Livny	52.424	37.600			garrison				none	rkka35 (1 July 1935)	high	120	
+sov_d7	19th Rifle Regiment	regiment	line	1		Nezhin	51.048	31.888			garrison				none	rkka35 (1 July 1935)	high	64	The division's artillery regiment at Konotop
+sov_d7	20th Rifle Regiment	regiment	line	2		Chernigov	51.505	31.287			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d7	21st Rifle Regiment	regiment	line	3		Romny	50.740	33.495			garrison				none	rkka35 (1 July 1935)	high	175	
+sov_d8	22nd Rifle Regiment	regiment	line	1		Bobruysk	53.147	29.205			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Bobruysk
+sov_d8	23rd Rifle Regiment	regiment	line	2		Bobruysk	53.147	29.205			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d8	24th Rifle Regiment	regiment	line	3		Zhlobin	52.893	30.024			garrison				none	rkka35 (1 July 1935)	high	60	
+sov_g9	1st Caucasian Mountain Rifle Regiment	regiment	line	1		Batum	41.641	41.631			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Kutais
+sov_g9	2nd Caucasian Mountain Rifle Regiment	regiment	line	2		Akhalik	41.640	42.986			garrison				none	rkka35 (1 July 1935)	high	112	
+sov_g9	3rd Caucasian Mountain Rifle Regiment	regiment	line	3		Sukhum	43.007	40.989			garrison				none	rkka35 (1 July 1935)	high	161	
+sov_d10	28th Rifle Regiment	regiment	line	1		Vologda	59.224	39.884			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Vologda
+sov_d10	29th Rifle Regiment	regiment	line	2		Arkhangelsk	64.540	40.540			garrison				none	rkka35 (1 July 1935)	high	593	
+sov_d10	30th Rifle Regiment	regiment	line	3		Cherepovets	59.133	37.900			garrison				none	rkka35 (1 July 1935)	high	114	
+sov_d13	37th Rifle Regiment	regiment	line	1		Kamensk	48.320	40.260			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kamensk
+sov_d13	38th Rifle Regiment	regiment	line	2		Millerovo	48.925	40.400			garrison				none	rkka35 (1 July 1935)	high	68	
+sov_d13	39th Rifle Regiment	regiment	line	3		Morozovskaya	48.350	41.830			garrison				none	rkka35 (1 July 1935)	high	116	
+sov_d14	40th Rifle Regiment	regiment	line	1		Vladimir	56.139	40.400			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Vladimir
+sov_d14	41st Rifle Regiment	regiment	line	2		Murom	55.569	42.024			garrison				none	rkka35 (1 July 1935)	high	119	
+sov_d14	42nd Rifle Regiment	regiment	line	3		Shuya	56.849	41.387			garrison				none	rkka35 (1 July 1935)	high	100	
+sov_d15	43rd Rifle Regiment	regiment	line	1		Kirovo	48.508	32.266			garrison				none	rkka35 (1 July 1935)	high	172	The division's artillery regiment at Nikolaev
+sov_d15	44th Rifle Regiment	regiment	line	2		Nikolaev	46.976	31.993			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d15	45th Rifle Regiment	regiment	line	3		Kherson	46.637	32.615			garrison				none	rkka35 (1 July 1935)	high	60	
+sov_d16	12th Turkestan Rifle Regiment	regiment	line	1		Kingisepp	59.376	28.614			garrison				none	rkka35 (1 July 1935)	high	180	The division's artillery regiment at Medved
+sov_d16	46th Rifle Regiment	regiment	line	2		Novgorod	58.521	31.271			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d16	48th Rifle Regiment	regiment	line	3		Staraya Russa	57.996	31.360			garrison				none	rkka35 (1 July 1935)	high	59	
+sov_d17	49th Rifle Regiment	regiment	line	1		Gorky	56.329	44.002			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Gorky
+sov_d17	50th Rifle Regiment	regiment	line	2		Gorky	56.329	44.002			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d17	51st Rifle Regiment	regiment	line	3		Arzamas	55.396	43.838			garrison				none	rkka35 (1 July 1935)	high	104	
+sov_d19	55th Rifle Regiment	regiment	line	1		Voronezh	51.668	39.192			garrison				none	rkka35 (1 July 1935)	high	1	II at Staryy Oskol, III at Gryazi. The division's artillery regiment at Voronezh
+sov_d19	56th Rifle Regiment	regiment	line	2		Bobrov	51.098	40.030			garrison				none	rkka35 (1 July 1935)	high	86	II at Novokhopersk, III at Buturlinovka
+sov_d19	57th Rifle Regiment	regiment	line	3		Ostrogozhsk	50.866	39.078			garrison				none	rkka35 (1 July 1935)	high	90	II at Valuyki, III at Alekseevka
+sov_g20	10th Caucasian Mountain Rifle Regiment	regiment	line	1		Leninakan	40.793	43.846			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Leninakan
+sov_g20	11th Caucasian Mountain Rifle Regiment	regiment	line	2		Leninakan	40.793	43.846			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_g20	12th Caucasian Mountain Rifle Regiment	regiment	line	3		Baku	40.380	49.850			garrison				none	rkka35 (1 July 1935)	high	509	
+sov_d22	64th Rifle Regiment	regiment	line	1		Stavropol	45.034	41.964			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Novorossiysk
+sov_d22	65th Rifle Regiment	regiment	line	2		Stavropol	45.034	41.964			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d22	66th Rifle Regiment	regiment	line	3		Novorossiysk	44.732	37.762			garrison				none	rkka35 (1 July 1935)	high	333	
+sov_d23	67th Rifle Regiment	regiment	line	1		Chuguev	49.835	36.687			garrison				none	rkka35 (1 July 1935)	high	37	The division's artillery regiment at Kharkov
+sov_d23	68th Rifle Regiment	regiment	line	2		Akhtyrka	50.309	34.895			garrison				none	rkka35 (1 July 1935)	high	102	
+sov_d23	69th Rifle Regiment	regiment	line	3		Kharkov	49.982	36.255			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d24	70th Rifle Regiment	regiment	line	1		Vinnitsa	49.232	28.469			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Vinnitsa
+sov_d24	71st Rifle Regiment	regiment	line	2		Vinnitsa	49.232	28.469			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d24	72nd Rifle Regiment	regiment	line	3		Khmelnik	49.558	27.957			garrison				none	rkka35 (1 July 1935)	high	52	
+sov_d25	73rd Rifle Regiment	regiment	line	1		Poltava	49.589	34.554			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kremenchug
+sov_d25	74th Rifle Regiment	regiment	line	2		Poltava	49.589	34.554			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d25	75th Rifle Regiment	regiment	line	3		Kremenchug	49.063	33.405			garrison				none	rkka35 (1 July 1935)	high	102	
+sov_d27	79th Rifle Regiment	regiment	line	1		Lepel	54.881	28.699			garrison				none	rkka35 (1 July 1935)	high	102	The division's artillery regiment at Vitebsk
+sov_d27	80th Rifle Regiment	regiment	line	2		Vitebsk	55.190	30.205			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d27	81st Rifle Regiment	regiment	line	3		Vitebsk	55.190	30.205			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_g28	82nd Mountain Rifle Regiment	regiment	line	1		Groznyy	43.312	45.689			garrison				none	rkka35 (1 July 1935)	high	88	The division's artillery regiment at Ordzhonikidze
+sov_g28	83rd Mountain Rifle Regiment	regiment	line	2		Buynaksk	42.818	47.127			garrison				none	rkka35 (1 July 1935)	high	201	
+sov_g28	84th Mountain Rifle Regiment	regiment	line	3		Ordzhonikidze	43.041	44.670			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d29	85th Rifle Regiment	regiment	line	1		Gzhatsk	55.550	35.000			garrison				none	rkka35 (1 July 1935)	high	59	The division's artillery regiment at Sychevka
+sov_d29	86th Rifle Regiment	regiment	line	2		Vyazma	55.210	34.297			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d29	87th Rifle Regiment	regiment	line	3		Dorogobuzh	54.915	33.299			garrison				none	rkka35 (1 July 1935)	high	71	
+sov_d30	88th Rifle Regiment	regiment	line	1		Pavlograd	48.532	35.869			garrison				none	rkka35 (1 July 1935)	high	62	The division's artillery regiment at Dnepropetrovsk
+sov_d30	89th Rifle Regiment	regiment	line	2		Dnepropetrovsk	48.467	35.041			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d30	90th Rifle Regiment	regiment	line	3		Zaporozhe	47.852	35.117			garrison				none	rkka35 (1 July 1935)	high	68	
+sov_d31	91st Rifle Regiment	regiment	line	1		Astrakhan	46.350	48.041			garrison				none	rkka35 (1 July 1935)	high	373	The division's artillery regiment at Stalingrad
+sov_d31	92nd Rifle Regiment	regiment	line	2		Stalingrad	48.714	44.498			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d31	93rd Rifle Regiment	regiment	line	3		Stalingrad	48.714	44.498			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d33	97th Rifle Regiment	regiment	line	1		Chausy	53.807	30.966			garrison				none	rkka35 (1 July 1935)	high	42	The division's artillery regiment at Mogilev
+sov_d33	98th Rifle Regiment	regiment	line	2		Bykhov	53.520	30.240			garrison				none	rkka35 (1 July 1935)	high	43	
+sov_d33	99th Rifle Regiment	regiment	line	3		Mogilev	53.909	30.340			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d37	109th Rifle Regiment	regiment	line	1		Kalinkovichi	52.132	29.326			garrison				none	rkka35 (1 July 1935)	high	77	The division's artillery regiment at Rechitsa
+sov_d37	110th Rifle Regiment	regiment	line	2		Novozybkov	52.537	31.937			garrison				none	rkka35 (1 July 1935)	high	107	
+sov_d37	111th Rifle Regiment	regiment	line	3		Rechitsa	52.362	30.392			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d38	25th Rifle Regiment	regiment	line	1		Taganrog	47.236	38.905			garrison				none	rkka35 (1 July 1935)	high	62	The division's artillery regiment at Rostov-on-Don
+sov_d38	26th Rifle Regiment	regiment	line	2		Eysk	46.693	38.279			garrison				none	rkka35 (1 July 1935)	high	125	
+sov_d38	27th Rifle Regiment	regiment	line	3		Rostov-on-Don	47.220	39.708			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d41	121st Rifle Regiment	regiment	line	1		Krivoy Rog	47.906	33.394			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Krivoy Rog
+sov_d41	122nd Rifle Regiment	regiment	line	2		Aleksandriya	48.675	33.118			garrison				none	rkka35 (1 July 1935)	high	87	
+sov_d41	123rd Rifle Regiment	regiment	line	3		Nikopol	47.568	34.391			garrison				none	rkka35 (1 July 1935)	high	84	
+sov_d43	127th Rifle Regiment	regiment	line	1		Sebezh	56.287	28.483			garrison				none	rkka35 (1 July 1935)	high	126	The division's artillery regiment at Velikiye Luki
+sov_d43	128th Rifle Regiment	regiment	line	2		Idritsa	56.332	28.893			garrison				none	rkka35 (1 July 1935)	high	100	
+sov_d43	129th Rifle Regiment	regiment	line	3		Velikiye Luki	56.341	30.544			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d44	130th Rifle Regiment	regiment	line	1		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	The division's artillery regiment at Zhitomir
+sov_d44	131st Rifle Regiment	regiment	line	2		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	83	
+sov_d44	132nd Rifle Regiment	regiment	line	3		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d46	136th Rifle Regiment	regiment	line	1		Luginy	51.080	28.400			garrison				none	rkka35 (1 July 1935)	high	22	The division's artillery regiment at Korosten
+sov_d46	137th Rifle Regiment	regiment	line	2		Korosten	50.951	28.639			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d46	138th Rifle Regiment	regiment	line	3		Malin	50.768	29.242			garrison				none	rkka35 (1 July 1935)	high	47	
+sov_g47	1st Georgian Mountain Rifle Regiment	regiment	line	1		Tiflis	41.691	44.834			garrison				none	rkka35 (1 July 1935)	high	187	The division's artillery regiment at Kutais
+sov_g47	2nd Georgian Mountain Rifle Regiment	regiment	line	2		Batum	41.641	41.631			garrison				none	rkka35 (1 July 1935)	high	111	
+sov_g47	4th Georgian Mountain Rifle Regiment	regiment	line	3		Kutais	42.268	42.695			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d48	142nd Rifle Regiment	regiment	line	1		Rzhev	56.263	34.329			garrison				none	rkka35 (1 July 1935)	high	117	The division's artillery regiment at Kalinin
+sov_d48	143rd Rifle Regiment	regiment	line	2		Kalinin	56.858	35.901			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d48	144th Rifle Regiment	regiment	line	3		Vyshny Volochek	57.589	34.569			garrison				none	rkka35 (1 July 1935)	high	114	
+sov_d49	145th Rifle Regiment	regiment	line	1		Kostroma	57.766	40.928			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kostroma
+sov_d49	146th Rifle Regiment	regiment	line	2		Kineshma	57.437	42.128			garrison				none	rkka35 (1 July 1935)	high	80	
+sov_d49	147th Rifle Regiment	regiment	line	3		Buy	58.480	41.536			garrison				none	rkka35 (1 July 1935)	high	87	
+sov_d51	151st Rifle Regiment	regiment	line	1		Odessa	46.486	30.744			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Odessa
+sov_d51	152nd Rifle Regiment	regiment	line	2		Tiraspol	46.843	29.628			garrison				none	rkka35 (1 July 1935)	high	93	
+sov_d51	153rd Rifle Regiment	regiment	line	3		Odessa	46.486	30.744			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d53	157th Rifle Regiment	regiment	line	1		Engels	51.484	46.105			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Pugachev
+sov_d53	158th Rifle Regiment	regiment	line	2		Krasnyy Kut	50.950	46.969			garrison				none	rkka35 (1 July 1935)	high	84	
+sov_d53	159th Rifle Regiment	regiment	line	3		Pugachev	52.010	48.800			garrison				none	rkka35 (1 July 1935)	high	193	
+sov_d55	163rd Rifle Regiment	regiment	line	1		Belgorod	50.603	36.581			garrison				none	rkka35 (1 July 1935)	high	128	The division's artillery regiment at Kursk
+sov_d55	164th Rifle Regiment	regiment	line	2		Rylsk	51.571	34.683			garrison				none	rkka35 (1 July 1935)	high	105	
+sov_d55	165th Rifle Regiment	regiment	line	3		Kursk	51.727	36.185			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d56	166th Rifle Regiment	regiment	line	1		Opochka	56.714	28.663			garrison				none	rkka35 (1 July 1935)	high	125	The division's artillery regiment at Pskov
+sov_d56	167th Rifle Regiment	regiment	line	2		Pskov	57.819	28.332			garrison				none	rkka35 (1 July 1935)	high	0	III at Ostrov
+sov_d56	168th Rifle Regiment	regiment	line	3		Porkhov	57.765	29.556			garrison				none	rkka35 (1 July 1935)	high	73	
+sov_d58	172nd Rifle Regiment	regiment	line	1		Zolotonosha	49.669	32.036			garrison				none	rkka35 (1 July 1935)	high	26	The division's artillery regiment at Cherkassy
+sov_d58	173rd Rifle Regiment	regiment	line	2		Smela	49.233	31.884			garrison				none	rkka35 (1 July 1935)	high	26	
+sov_d58	174th Rifle Regiment	regiment	line	3		Pervomaysk	48.045	30.848			garrison				none	rkka35 (1 July 1935)	high	179	
+sov_d60	5th Caucasian Rifle Regiment	regiment	line	1		Ovruch	51.327	28.802			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Ovruch
+sov_d60	6th Caucasian Rifle Regiment	regiment	line	2		Yanov	50.940	29.902			garrison				none	rkka35 (1 July 1935)	high	88	
+sov_d60	7th Caucasian Rifle Regiment	regiment	line	3		Ovruch	51.327	28.802			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d61	181st Rifle Regiment	regiment	line	1		Serdobsk	52.459	44.217			garrison				none	rkka35 (1 July 1935)	high	124	The division's artillery regiment at Balashov
+sov_d61	182nd Rifle Regiment	regiment	line	2		Kamyshin	50.089	45.413			garrison				none	rkka35 (1 July 1935)	high	226	
+sov_d61	183rd Rifle Regiment	regiment	line	3		Uryupinsk	50.806	42.009			garrison				none	rkka35 (1 July 1935)	high	116	
+sov_d62	4th Turkestan Rifle Regiment	regiment	line	1		Vasilkov	50.180	30.312			garrison				none	rkka35 (1 July 1935)	high	44	The division's artillery regiment at Belaya Tserkov
+sov_d62	5th Turkestan Rifle Regiment	regiment	line	2		Belaya Tserkov	49.799	30.116			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d62	6th Rifle Regiment	regiment	line	3		Pereyaslavl	50.067	31.450			garrison				none	rkka35 (1 July 1935)	high	100	
+sov_g63	5th Georgian Rifle Regiment	regiment	line	1		Telav	41.920	45.470			garrison				none	rkka35 (1 July 1935)	high	61	The division's artillery regiment at Tiflis
+sov_g63	6th Georgian Rifle Regiment	regiment	line	2		Tiflis	41.691	44.834			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_g63	7th Georgian Rifle Regiment	regiment	line	3		Gori	41.985	44.113			garrison				none	rkka35 (1 July 1935)	high	65	
+sov_d64	190th Rifle Regiment	regiment	line	1		Smolensk	54.778	32.051			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Smolensk
+sov_d64	191st Rifle Regiment	regiment	line	2		Roslavl	53.954	32.864			garrison				none	rkka35 (1 July 1935)	high	106	
+sov_d64	192nd Rifle Regiment	regiment	line	3		Orsha	54.514	30.404			garrison				none	rkka35 (1 July 1935)	high	110	
+sov_d67	58th Rifle Regiment	regiment	line	1		Leningrad	59.939	30.314			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Leningrad
+sov_d67	59th Rifle Regiment	regiment	line	2		Toksovo	60.150	30.520			garrison				none	rkka35 (1 July 1935)	high	27	
+sov_d67	60th Rifle Regiment	regiment	line	3		Leningrad	59.939	30.314			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d70	208th Rifle Regiment	regiment	line	1		Ulyanovsk	54.328	48.387			garrison				none	rkka35 (1 July 1935)	high	256	The division's artillery regiment at Penza
+sov_d70	209th Rifle Regiment	regiment	line	2		Syzran	53.158	48.468			garrison				none	rkka35 (1 July 1935)	high	231	
+sov_d70	210th Rifle Regiment	regiment	line	3		Penza	53.196	45.011			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d72	10th Turkestan Rifle Regiment	regiment	line	1		Pesochnaya	60.130	30.160			garrison				none	rkka35 (1 July 1935)	high	25	The division's artillery regiment at Krasnogvardeysk
+sov_d72	11th Turkestan Rifle Regiment	regiment	line	2		Leningrad	59.939	30.314			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_d72	47th Rifle Regiment	regiment	line	3		Borovichi	58.394	33.919			garrison				none	rkka35 (1 July 1935)	high	265	
+sov_d74	220th Rifle Regiment	regiment	line	1		Slavyanskaya	45.260	38.120			garrison				none	rkka35 (1 July 1935)	high	72	The division's artillery regiment at Krasnodar
+sov_d74	221st Rifle Regiment	regiment	line	2		Krasnodar	45.045	38.982			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d74	222nd Rifle Regiment	regiment	line	3		Ust-Labinskaya	45.214	39.688			garrison				none	rkka35 (1 July 1935)	high	59	
+sov_d75	223rd Rifle Regiment	regiment	line	1		Piryatin	50.244	32.520			garrison				none	rkka35 (1 July 1935)	high	42	The division's artillery regiment at Mirgorod
+sov_d75	224th Rifle Regiment	regiment	line	2		Priluki	50.595	32.384			garrison				none	rkka35 (1 July 1935)	high	77	
+sov_d75	225th Rifle Regiment	regiment	line	3		Lubny	50.014	33.000			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_g76	1st Armenian Mountain Rifle Regiment	regiment	line	1		Erivan	40.178	44.513			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kanakiry
+sov_g76	2nd Armenian Mountain Rifle Regiment	regiment	line	2		Leninakan	40.793	43.846			garrison				none	rkka35 (1 July 1935)	high	88	
+sov_g76	3rd Armenian Mountain Rifle Regiment	regiment	line	3		Kirovokan	40.807	44.497			garrison				none	rkka35 (1 July 1935)	high	70	
+sov_g77	1st Azerbaijani Mountain Rifle Regiment	regiment	line	1		Baku	40.380	49.850			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Baku
+sov_g77	2nd Azerbaijani Mountain Rifle Regiment	regiment	line	2		Kirovabad	40.683	46.361			garrison				none	rkka35 (1 July 1935)	high	297	
+sov_g77	4th Azerbaijani Mountain Rifle Regiment	regiment	line	3		Stepanakert	39.818	46.753			garrison				none	rkka35 (1 July 1935)	high	271	
+sov_d80	238th Rifle Regiment	regiment	line	1		Mariupol	47.095	37.541			garrison				none	rkka35 (1 July 1935)	high	170	The division's artillery regiment at Artemovsk
+sov_d80	239th Rifle Regiment	regiment	line	2		Slavyansk	48.850	37.597			garrison				none	rkka35 (1 July 1935)	high	41	
+sov_d80	240th Rifle Regiment	regiment	line	3		Lugansk	48.568	39.306			garrison				none	rkka35 (1 July 1935)	high	96	
+sov_d81	241st Rifle Regiment	regiment	line	1		Kolodishchi	53.940	27.780			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kolodishchi
+sov_d81	242nd Rifle Regiment	regiment	line	2		Kolodishchi	53.940	27.780			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d81	243rd Rifle Regiment	regiment	line	3		Kolodishchi	53.940	27.780			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d84	250th Rifle Regiment	regiment	line	1		Belev	53.810	36.130			garrison				none	rkka35 (1 July 1935)	high	107	The division's artillery regiment at Tula
+sov_d84	251st Rifle Regiment	regiment	line	2		Tula	54.196	37.618			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d84	252nd Rifle Regiment	regiment	line	3		Efremov	53.138	38.119			garrison				none	rkka35 (1 July 1935)	high	123	
+sov_d86	1st Rifle Regiment	regiment	line	1		Kazan	55.789	49.122			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kazan
+sov_d86	2nd Rifle Regiment	regiment	line	2		Kazan	55.789	49.122			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d86	3rd Rifle Regiment	regiment	line	3		Elabuga	55.762	52.044			garrison				none	rkka35 (1 July 1935)	high	183	
+sov_d95	283rd Rifle Regiment	regiment	line	1		Ananev	47.720	29.957			garrison				none	rkka35 (1 July 1935)	high	32	The division's artillery regiment at Birzula
+sov_d95	284th Rifle Regiment	regiment	line	2		Birzula	47.740	29.530			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d95	285th Rifle Regiment	regiment	line	3		Balta	47.936	29.622			garrison				none	rkka35 (1 July 1935)	high	23	
+sov_d96	286th Rifle Regiment	regiment	line	1		Bar	49.074	27.674			garrison				none	rkka35 (1 July 1935)	high	32	The division's artillery regiment at Zhmerinka
+sov_d96	287th Rifle Regiment	regiment	line	2		Zhmerinka	49.035	28.114			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d96	288th Rifle Regiment	regiment	line	3		Volkovnitsy	48.950	27.950			garrison				none	rkka35 (1 July 1935)	high	15	
+sov_d99	295th Rifle Regiment	regiment	line	1		Mogilev-Podolsky	48.446	27.798			garrison				none	rkka35 (1 July 1935)	high	181	The division's artillery regiment at Uman
+sov_d99	296th Rifle Regiment	regiment	line	2		Vapnyarka	48.530	28.740			garrison				none	rkka35 (1 July 1935)	high	111	
+sov_d99	297th Rifle Regiment	regiment	line	3		Uman	48.750	30.219			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d100	298th Rifle Regiment	regiment	line	1		Fastov	50.078	29.920			garrison				none	rkka35 (1 July 1935)	high	96	The division's artillery regiment at Berdichev
+sov_d100	299th Rifle Regiment	regiment	line	2		Shepetovka	50.181	27.065			garrison				none	rkka35 (1 July 1935)	high	114	
+sov_d100	300th Rifle Regiment	regiment	line	3		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	1st Cavalry Regiment	regiment	scouts	1		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Proskurov
+sov_k1	2nd Cavalry Regiment	regiment	scouts	2		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	3rd Cavalry Regiment	regiment	scouts	3		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	4th Cavalry Regiment	regiment	scouts	4		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	1st Mechanised Regiment	regiment	tanks	5		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k2	7th Cavalry Regiment	regiment	scouts	1		Starokonstantinov	49.755	27.212			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Starokonstantinov
+sov_k2	8th Cavalry Regiment	regiment	scouts	2		Starokonstantinov	49.755	27.212			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k2	9th Cavalry Regiment	regiment	scouts	3		Izyaslavl	50.120	26.825			garrison				none	rkka35 (1 July 1935)	high	48	
+sov_k2	10th Cavalry Regiment	regiment	scouts	4		Izyaslavl	50.120	26.825			garrison				none	rkka35 (1 July 1935)	high	48	
+sov_k2	2nd Mechanised Regiment	regiment	tanks	5		Starokonstantinov	49.755	27.212			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k9	49th Cavalry Regiment	regiment	scouts	1		Tulchin	48.674	28.868			garrison				none	rkka35 (1 July 1935)	high	41	The division's artillery regiment at Gaysin
+sov_k9	50th Cavalry Regiment	regiment	scouts	2		Tulchin	48.674	28.868			garrison				none	rkka35 (1 July 1935)	high	41	
+sov_k9	51st Cavalry Regiment	regiment	scouts	3		Gaysin	48.813	29.379			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k9	52nd Cavalry Regiment	regiment	scouts	4		Gaysin	48.813	29.379			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k9	9th Mechanised Regiment	regiment	tanks	5		Gaysin	48.813	29.379			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k3	13th Cavalry Regiment	regiment	scouts	1		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	The division's artillery regiment at Berdichev
+sov_k3	14th Cavalry Regiment	regiment	scouts	2		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k3	15th Cavalry Regiment	regiment	scouts	3		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k3	16th Cavalry Regiment	regiment	scouts	4		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k3	3rd Mechanised Regiment	regiment	tanks	5		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k5	26th Cavalry Regiment	regiment	scouts	1		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	The division's artillery regiment at Zhitomir
+sov_k5	28th Cavalry Regiment	regiment	scouts	2		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k5	29th Cavalry Regiment	regiment	scouts	3		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k5	30th Cavalry Regiment	regiment	scouts	4		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k5	5th Mechanised Regiment	regiment	tanks	5		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k14	55th Cavalry Regiment	regiment	scouts	1		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Novograd-Volynsky
+sov_k14	56th Cavalry Regiment	regiment	scouts	2		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k14	57th Cavalry Regiment	regiment	scouts	3		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k14	59th Cavalry Regiment	regiment	scouts	4		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k14	14th Mechanised Regiment	regiment	tanks	5		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k7	37th Cavalry Regiment	regiment	scouts	1		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	The division's artillery regiment at Minsk
+sov_k7	38th Cavalry Regiment	regiment	scouts	2		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k7	39th Cavalry Regiment	regiment	scouts	3		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k7	40th Cavalry Regiment	regiment	scouts	4		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k7	7th Mechanised Regiment	regiment	tanks	5		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k4	19th Cavalry Regiment	regiment	scouts	1		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	The division's artillery regiment at Slutsk
+sov_k4	20th Cavalry Regiment	regiment	scouts	2		Konyukhi	53.050	27.400			garrison				none	rkka35 (1 July 1935)	high	13	
+sov_k4	21st Cavalry Regiment	regiment	scouts	3		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k4	23rd Cavalry Regiment	regiment	scouts	4		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k4	4th Mechanised Regiment	regiment	tanks	5		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k6	31st Cavalry Regiment	regiment	scouts	1		Gomel	52.434	30.975			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Novobelitsa
+sov_k6	32nd Cavalry Regiment	regiment	scouts	2		Gomel	52.434	30.975			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k6	33rd Cavalry Regiment	regiment	scouts	3		Mogilev	53.909	30.340			garrison				none	rkka35 (1 July 1935)	high	169	
+sov_k6	34th Cavalry Regiment	regiment	scouts	4		Rogachev	53.093	30.049			garrison				none	rkka35 (1 July 1935)	high	96	
+sov_k6	6th Mechanised Regiment	regiment	tanks	5		Gomel	52.434	30.975			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k10	68th Cavalry Regiment	regiment	scouts	1		Georgievsk	44.149	43.470			garrison				none	rkka35 (1 July 1935)	high	35	The division's artillery regiment at Pyatigorsk
+sov_k10	77th Cavalry Regiment	regiment	scouts	2		Mozdok	43.740	44.652			garrison				none	rkka35 (1 July 1935)	high	132	
+sov_k10	78th Cavalry Regiment	regiment	scouts	3		Nevinnomysskaya	44.640	41.940			garrison				none	rkka35 (1 July 1935)	high	111	
+sov_k10	89th Cavalry Regiment	regiment	scouts	4		Pyatigorsk	44.050	43.050			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k10	10th Mechanised Regiment	regiment	tanks	5		Pyatigorsk	44.050	43.050			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k12	67th Cavalry Regiment	regiment	scouts	1		Kavkazskaya	45.444	40.667			garrison				none	rkka35 (1 July 1935)	high	61	The division's artillery regiment at Tikhoretsk
+sov_k12	69th Cavalry Regiment	regiment	scouts	2		Leningradskaya	46.321	39.386			garrison				none	rkka35 (1 July 1935)	high	200	
+sov_k12	76th Cavalry Regiment	regiment	scouts	3		Proletarskaya	46.700	41.730			garrison				none	rkka35 (1 July 1935)	high	195	
+sov_k12	88th Cavalry Regiment	regiment	scouts	4		Armavir	44.998	41.115			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k12	12th Mechanised Regiment	regiment	tanks	5		Maykop	44.608	40.102			garrison				none	rkka35 (1 July 1935)	high	92	
+sov_kosob	61st Cavalry Regiment	regiment	scouts	1		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_kosob	62nd Cavalry Regiment	regiment	scouts	2		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_kosob	63rd Cavalry Regiment	regiment	scouts	3		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_k17	Armenian Cavalry Regiment	regiment	scouts	1		Vagarshapat	40.170	44.290			garrison				none	rkka35 (1 July 1935)	high	176	
+sov_k17	Georgian Cavalry Regiment	regiment	scouts	2		Tiflis	41.700	44.800			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k17	65th Caucasian Cavalry Regiment	regiment	scouts	3		Leninakan	40.790	43.850			garrison				none	rkka35 (1 July 1935)	high	131	
+rom_d1	5th Rifle (Vânători) Regiment	regiment	line	1		Timișoara	45.753	21.230			garrison				none	rra	high	1	
+rom_d1	85th Infantry Regiment	regiment	line	2		Arad	46.183	21.313			garrison				none	rra,memory	medium	48	Division as in 1939; town from the name of the regiment
+rom_d1	93rd Infantry Regiment	regiment	line	3		Ineu	46.426	21.837			garrison				none	rra	high	88	
+rom_d2	1st Infantry Regiment	regiment	line	1		Craiova	44.319	23.800			garrison				none	rra,memory	medium	2	Division as in 1939; town from the name of the regiment
+rom_d2	26th Infantry Regiment	regiment	line	2		Craiova	44.319	23.800			garrison				none	rra,memory	medium	2	Division as in 1939; town from the name of the regiment
+rom_d2	31st Infantry Regiment	regiment	line	3		Calafat	43.991	22.933			garrison				none	rra,memory	medium	80	Division as in 1939; town from the name of the regiment
+rom_d3	4th Infantry Regiment	regiment	line	1		Pitești	44.857	24.872			garrison				none	rra	high	0	
+rom_d3	30th Infantry Regiment	regiment	line	2		Câmpulung	45.268	25.046			garrison				none	rra	high	48	
+rom_d3	1st Rifle (Vânători) Regiment	regiment	line	3		Curtea de Argeș	45.143	24.679			garrison				none	rra	high	35	
+rom_d4	5th Infantry Regiment	regiment	line	1		Giurgiu	43.904	25.970			garrison				none	rra,memory	medium	56	Division as in 1939; town from the name of the regiment
+rom_d4	20th Infantry Regiment	regiment	line	2		Turnu Măgurele	43.752	24.870			garrison				none	rra,memory	medium	126	Division as in 1939; town from the name of the regiment
+rom_d4	21st Infantry Regiment	regiment	line	3		Bucharest	44.436	26.090			garrison				none	rra,memory	medium	8	Division as in 1939; town from the name of the regiment
+rom_d5	8th Infantry Regiment	regiment	line	1		Buzău	45.150	26.820			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d5	9th Infantry Regiment	regiment	line	2		Râmnicu Sărat	45.380	27.060			garrison				none	rra,memory	medium	32	Division as in 1939; town from the name of the regiment
+rom_d5	32nd Infantry Regiment	regiment	line	3		Mizil	45.017	26.440			garrison				none	rra,memory	low	33	Division as in 1939; town is a guess
+rom_d6	10th Infantry Regiment	regiment	line	1		Focșani	45.697	27.187			garrison				none	rra,memory	medium	100	Division as in 1939; town from the name of the regiment
+rom_d6	15th Infantry Regiment	regiment	line	2		Piatra Neamț	46.927	26.371			garrison				none	rra,memory	medium	57	Division as in 1939; town from the name of the regiment
+rom_d6	27th Infantry Regiment	regiment	line	3		Bacău	46.567	26.914			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d7	14th Infantry Regiment	regiment	line	1		Roman	46.921	26.930			garrison				none	rra,memory	medium	0	Division as in 1939; town from the name of the regiment
+rom_d7	16th Infantry Regiment	regiment	line	2		Fălticeni	47.460	26.300			garrison				none	rra,memory	medium	76	Division as in 1939; town from the name of the regiment
+rom_d7	37th Infantry Regiment	regiment	line	3		Botoșani	47.748	26.669			garrison				none	rra,memory	medium	94	Division as in 1939; town from the name of the regiment
+rom_d8	29th Infantry Regiment	regiment	line	1		Dorohoi	47.956	26.399			garrison				none	rra,memory	medium	48	Division as in 1939; town from the name of the regiment
+rom_d8	7th Rifle (Vânători) Regiment	regiment	line	2		Cernăuți	48.292	25.935			garrison				none	rra,memory	low	3	Division as in 1939; town is a guess
+rom_d8	8th Rifle (Vânători) Regiment	regiment	line	3		Cernăuți	48.292	25.935			garrison				none	rra,memory	medium	3	Division as in 1939; town from the name of the regiment
+rom_d9	34th Infantry Regiment	regiment	line	1		Constanța	44.173	28.638			garrison				none	rra,memory	medium	4	Division as in 1939; town from the name of the regiment
+rom_d9	36th Infantry Regiment	regiment	line	2		Medgidia	44.250	28.271			garrison				none	rra,memory	low	28	Division as in 1939; town is a guess
+rom_d9	40th Infantry Regiment	regiment	line	3		Bazargic	43.572	27.827			garrison				none	rra,memory	medium	94	Division as in 1939; town from the name of the regiment
+rom_d10	23rd Infantry Regiment	regiment	line	1		Călărași	44.200	27.333			garrison				none	rra,memory	medium	130	Division as in 1939; town from the name of the regiment
+rom_d10	33rd Infantry Regiment	regiment	line	2		Tulcea	45.179	28.805			garrison				none	rra,memory	medium	68	Division as in 1939; town from the name of the regiment
+rom_d10	38th Infantry Regiment	regiment	line	3		Brăila	45.270	27.960			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d11	2nd Infantry Regiment	regiment	line	1		Râmnicu Vâlcea	45.100	24.369			garrison				none	rra,memory	medium	74	Division as in 1939; town from the name of the regiment
+rom_d11	3rd Infantry Regiment	regiment	line	2		Slatina	44.430	24.371			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d11	19th Infantry Regiment	regiment	line	3		Caracal	44.113	24.347			garrison				none	rra,memory	medium	36	Division as in 1939; town from the name of the regiment
+rom_d12	28th Infantry Regiment	regiment	line	1		Ismail	45.351	28.836			garrison				none	rra	high	0	
+rom_d12	35th Infantry Regiment	regiment	line	2		Cetatea Albă	46.195	30.350			garrison				none	rra	high	151	
+rom_d12	3rd Rifle (Vânători) Regiment	regiment	line	3		Bolgrad	45.674	28.614			garrison				none	rra	high	40	
+rom_d12	68th Infantry Regiment	regiment	line	4		Cahul	45.904	28.199			garrison				none	rra	high	79	
+rom_d13	7th Infantry Regiment	regiment	line	1		Ploiești	44.944	26.022			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d13	22nd Infantry Regiment	regiment	line	2		Târgoviște	44.925	25.457			garrison				none	rra,memory	medium	46	Division as in 1939; town from the name of the regiment
+rom_d13	89th Infantry Regiment	regiment	line	3		Brașov	45.642	25.588			garrison				none	rra,memory	medium	85	Division as in 1939; town from the name of the regiment
+rom_d14	13th Infantry Regiment	regiment	line	1		Iași	47.158	27.590			garrison				none	rra,memory	medium	4	Division as in 1939; town from the name of the regiment
+rom_d14	39th Infantry Regiment	regiment	line	2		Bălți	47.762	27.929			garrison				none	rra,memory	low	69	Division as in 1939; town is a guess
+rom_d14	6th Rifle (Vânători) Regiment	regiment	line	3		Bălți	47.762	27.929			garrison				none	rra,memory	low	69	Division as in 1939; town is a guess
+rom_d15	25th Infantry Regiment	regiment	line	1		Vaslui	46.638	27.729			garrison				none	rra,memory	medium	97	Division as in 1939; town from the name of the regiment
+rom_d15	10th Rifle (Vânători) Regiment	regiment	line	2		Tighina	46.830	29.480			garrison				none	rra	high	53	
+rom_d16	87th Infantry Regiment	regiment	line	1		Satu Mare	47.792	22.885			garrison				none	rra	high	104	
+rom_d16	81st Infantry Regiment	regiment	line	2		Dej	47.142	23.875			garrison				none	rra	high	1	
+rom_d17	86th Infantry Regiment	regiment	line	1		Oradea	47.047	21.919			garrison				none	rra	high	1	
+rom_d17	83rd Infantry Regiment	regiment	line	2		Cluj	46.770	23.590			garrison				none	rra	high	130	
+rom_d18	18th Infantry Regiment	regiment	line	1		Târgu Jiu	45.035	23.275			garrison				none	rra,memory	medium	111	Division as in 1939; town from the name of the regiment
+rom_d18	90th Infantry Regiment	regiment	line	2		Sibiu	45.793	24.152			garrison				none	rra,memory	medium	3	Division as in 1939; town from the name of the regiment
+rom_d18	92nd Infantry Regiment	regiment	line	3		Sibiu	45.793	24.152			garrison				none	rra,memory	low	3	Division as in 1939; town is a guess
+rom_d19	94th Infantry Regiment	regiment	line	1		Caransebeș	45.415	22.222			garrison				none	rra,memory	low	92	Division as in 1939; town is a guess
+rom_d19	95th Infantry Regiment	regiment	line	2		Lugoj	45.690	21.903			garrison				none	rra,memory	low	131	Division as in 1939; town is a guess
+rom_d19	96th Infantry Regiment	regiment	line	3		Caransebeș	45.415	22.222			garrison				none	rra,memory	low	92	Division as in 1939; town is a guess
+rom_d20	82nd Infantry Regiment	regiment	line	1		Târgu Mureș	46.545	24.562			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d20	91st Infantry Regiment	regiment	line	2		Alba Iulia	46.067	23.580			garrison				none	rra,memory	medium	94	Division as in 1939; town from the name of the regiment
+rom_d21	11th Infantry Regiment	regiment	line	1		Galați	45.440	28.040			garrison				none	rra,memory	medium	2	Division as in 1939; town from the name of the regiment
+rom_d21	12th Infantry Regiment	regiment	line	2		Bârlad	46.231	27.669			garrison				none	rra,memory	medium	91	Division as in 1939; town from the name of the regiment
+rom_d21	24th Infantry Regiment	regiment	line	3		Tecuci	45.850	27.428			garrison				none	rra,memory	medium	65	Division as in 1939; town from the name of the regiment
+ita_d1	91st Infantry Regiment	regiment	line	1		Torino	45.070	7.687			garrison				none	enwiki	medium	2	
+ita_d1	92nd Infantry Regiment	regiment	line	2		Torino	45.070	7.687			garrison				none	enwiki	medium	2	
+ita_d1	90th Infantry Regiment	regiment	line	3		Torino	45.070	7.687			garrison				none	enwiki	low	2	Town ours; at Genoa in 1939
+ita_d1	5th Artillery Regiment	regiment	guns	4		Venaria Reale	45.126	7.631			garrison				none	enwiki	medium	9	
+ita_d2	53rd Infantry Regiment	regiment	line	1		Biella	45.563	8.058			garrison				none	enwiki	medium	46	
+ita_d2	54th Infantry Regiment	regiment	line	2		Novara	45.447	8.621			garrison				none	enwiki	medium	0	
+ita_d2	68th Infantry Regiment	regiment	line	3		Legnano	45.598	8.915			garrison				none	enwiki	medium	28	
+ita_d2	17th Artillery Regiment	regiment	guns	4		Novara	45.447	8.621			garrison				none	enwiki	medium	0	
+ita_d3	37th Infantry Regiment	regiment	line	1		Alessandria	44.909	8.610			garrison				none	enwiki	medium	0	
+ita_d3	43rd Infantry Regiment	regiment	line	2		Alba	44.700	8.035			garrison				none	enwiki	medium	51	
+ita_d3	44th Infantry Regiment	regiment	line	3		Saluzzo	44.647	7.493			garrison				none	enwiki	low	93	
+ita_d3	11th Artillery Regiment	regiment	guns	4		Alessandria	44.909	8.610			garrison				none	enwiki	medium	0	
+ita_d4	33rd Infantry Regiment	regiment	line	1		Cuneo	44.391	7.548			garrison				none	enwiki	medium	0	
+ita_d4	34th Infantry Regiment	regiment	line	2		Fossano	44.551	7.719			garrison				none	enwiki	medium	22	On Leros until September 1936
+ita_d4	28th Artillery Regiment	regiment	guns	3		Fossano	44.551	7.719			garrison				none	enwiki	medium	22	
+ita_d6	7th Infantry Regiment	regiment	line	1		Milano	45.464	9.190			garrison				none	enwiki	medium	6	
+ita_d6	8th Infantry Regiment	regiment	line	2		Milano	45.464	9.190			garrison				none	enwiki	medium	6	
+ita_d6	67th Infantry Regiment	regiment	line	3		Como	45.808	9.083			garrison				none	enwiki	medium	42	
+ita_d6	27th Artillery Regiment	regiment	guns	4		Milano	45.464	9.190			garrison				none	enwiki	medium	6	
+ita_d7	77th Infantry Regiment	regiment	line	1		Brescia	45.536	10.215			garrison				none	enwiki	medium	0	
+ita_d7	78th Infantry Regiment	regiment	line	2		Bergamo	45.696	9.667			garrison				none	enwiki	medium	46	
+ita_d7	50th Infantry Regiment	regiment	line	3		Brescia	45.536	10.215			garrison				none	enwiki	low	0	Town ours; at Macerata in 1939
+ita_d7	30th Artillery Regiment	regiment	guns	4		Brescia	45.536	10.215			garrison				none	enwiki	medium	0	
+ita_m101	61st Infantry Regiment	regiment	line	1		Parma	44.799	10.326			garrison				none	enwiki	low	59	
+ita_m101	62nd Infantry Regiment	regiment	line	2		Parma	44.799	10.326			garrison				none	enwiki	low	59	At Trento in 1939 with the 61st
+ita_m101	65th Infantry Regiment	regiment	line	3		Piacenza	45.052	9.693			garrison				none	enwiki	medium	4	
+ita_m101	21st Artillery Regiment	regiment	guns	4		Piacenza	45.052	9.693			garrison				none	enwiki	medium	4	
+ita_d9	79th Infantry Regiment	regiment	line	1		Verona	45.439	10.994			garrison				none	enwiki	medium	5	
+ita_d9	57th Infantry Regiment	regiment	line	2		Vicenza	45.547	11.547			garrison				none	enwiki	medium	41	
+ita_d9	49th Infantry Regiment	regiment	line	3		Mantova	45.160	10.798			garrison				none	enwiki	low	35	Town ours
+ita_d9	8th Artillery Regiment	regiment	guns	4		Verona	45.439	10.994			garrison				none	enwiki	medium	5	
+ita_d10	58th Infantry Regiment	regiment	line	1		Padova	45.408	11.886			garrison				none	enwiki	medium	0	
+ita_d10	55th Infantry Regiment	regiment	line	2		Treviso	45.667	12.242			garrison				none	enwiki	medium	40	
+ita_d10	71st Infantry Regiment	regiment	line	3		Mestre	45.492	12.245			garrison				none	enwiki	low	30	At Sacile in 1939
+ita_d10	20th Artillery Regiment	regiment	guns	4		Padova	45.408	11.886			garrison				none	enwiki	medium	0	
+ita_d11	18th Infantry Regiment	regiment	line	1		Bressanone	46.715	11.656			garrison				none	enwiki	medium	33	
+ita_d11	231st Infantry Regiment	regiment	line	2		Merano	46.668	11.160			garrison				none	enwiki	medium	24	
+ita_d11	232nd Infantry Regiment	regiment	line	3		Bolzano	46.491	11.340			garrison				none	enwiki	medium	2	
+ita_d11	9th Artillery Regiment	regiment	guns	4		Bolzano	46.491	11.340			garrison				none	enwiki	medium	2	
+ita_d12	151st Infantry Regiment	regiment	line	1		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d12	152nd Infantry Regiment	regiment	line	2		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d12	12th Infantry Regiment	regiment	line	3		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d12	34th Artillery Regiment	regiment	guns	4		Trieste	45.650	13.777			garrison				none	enwiki	medium	2	
+ita_d13	2nd Infantry Regiment	regiment	line	1		Udine	46.069	13.237			garrison				none	enwiki	medium	0	
+ita_d13	1st Infantry Regiment	regiment	line	2		Tolmin	46.183	13.733			garrison				none	enwiki	medium	40	
+ita_d13	56th Infantry Regiment	regiment	line	3		Udine	46.069	13.237			garrison				none	enwiki	low	0	Town ours; at Mestre in 1939
+ita_d13	15th Artillery Regiment	regiment	guns	4		Udine	46.069	13.237			garrison				none	enwiki	low	0	At Conegliano in 1939
+ita_d14	23rd Infantry Regiment	regiment	line	1		Gorizia	45.941	13.622			garrison				none	enwiki	medium	3	
+ita_d14	24th Infantry Regiment	regiment	line	2		Postojna	45.774	14.215			garrison				none	enwiki	medium	50	
+ita_d14	17th Infantry Regiment	regiment	line	3		Cormons	45.955	13.467			garrison				none	enwiki	high	11	
+ita_d14	6th Artillery Regiment	regiment	guns	4		Gorizia	45.941	13.622			garrison				none	enwiki	medium	3	
+ita_d15	26th Infantry Regiment	regiment	line	1		Rijeka	45.327	14.442			garrison				none	enwiki	medium	10	
+ita_d15	73rd Infantry Regiment	regiment	line	2		Rijeka	45.327	14.442			garrison				none	enwiki	medium	10	
+ita_d15	74th Infantry Regiment	regiment	line	3		Pula	44.868	13.848			garrison				none	enwiki	medium	64	
+ita_d15	4th Artillery Regiment	regiment	guns	4		Lovran	45.292	14.274			garrison				none	enwiki	medium	6	
+ita_d16	35th Infantry Regiment	regiment	line	1		Bologna	44.494	11.339			garrison				none	enwiki	medium	1	
+ita_d16	36th Infantry Regiment	regiment	line	2		Modena	44.648	10.925			garrison				none	enwiki	medium	36	
+ita_d16	66th Infantry Regiment	regiment	line	3		Reggio Emilia	44.698	10.631			garrison				none	enwiki	low	60	Left for the 8th Division in November 1936
+ita_d16	3rd Artillery Regiment	regiment	guns	4		Bologna	44.494	11.339			garrison				none	enwiki	medium	1	
+ita_d17	28th Infantry Regiment	regiment	line	1		Ravenna	44.413	12.201			garrison				none	enwiki	medium	2	
+ita_d17	27th Infantry Regiment	regiment	line	2		Cesena	44.139	12.243			garrison				none	enwiki	medium	31	
+ita_d17	11th Infantry Regiment	regiment	line	3		Forlì	44.222	12.041			garrison				none	enwiki	medium	26	
+ita_d17	26th Artillery Regiment	regiment	guns	4		Ferrara	44.838	11.621			garrison				none	enwiki	low	66	
+ita_d18	93rd Infantry Regiment	regiment	line	1		Ancona	43.607	13.510			garrison				none	enwiki	high	1	
+ita_d18	94th Infantry Regiment	regiment	line	2		Fano	43.841	13.017			garrison				none	enwiki	high	47	
+ita_d18	157th Infantry Regiment	regiment	line	3		Ancona	43.607	13.510			garrison				none	enwiki	low	1	Town ours; to Libya in October 1937
+ita_d18	2nd Artillery Regiment	regiment	guns	4		Pesaro	43.909	12.916			garrison				none	enwiki	high	58	
+ita_d20	88th Infantry Regiment	regiment	line	1		Livorno	43.544	10.326			garrison				none	enwiki	medium	2	
+ita_d20	22nd Infantry Regiment	regiment	line	2		Pisa	43.709	10.404			garrison				none	enwiki	medium	19	
+ita_d20	21st Infantry Regiment	regiment	line	3		La Spezia	44.103	9.824			garrison				none	enwiki	medium	72	
+ita_d20	7th Artillery Regiment	regiment	guns	4		Pisa	43.709	10.404			garrison				none	enwiki	medium	19	
+ita_d21	1st Grenadier Regiment	regiment	line	1		Roma	41.892	12.511			garrison				none	enwiki	high	4	
+ita_d21	2nd Grenadier Regiment	regiment	line	2		Roma	41.892	12.511			garrison				none	enwiki	high	4	
+ita_d21	3rd Grenadier Regiment	regiment	line	3		Viterbo	42.419	12.106			garrison				none	enwiki	high	64	
+ita_d21	13th Artillery Regiment	regiment	guns	4		Roma	41.892	12.511			garrison				none	enwiki	medium	4	
+ita_d22	51st Infantry Regiment	regiment	line	1		Perugia	43.112	12.389			garrison				none	enwiki	medium	0	
+ita_d22	52nd Infantry Regiment	regiment	line	2		Spoleto	42.741	12.739			garrison				none	enwiki	high	50	A recruits' and officers' school with one battalion of rifles since October 1934
+ita_d22	81st Infantry Regiment	regiment	line	3		Roma	41.892	12.511			garrison				none	enwiki	medium	136	
+ita_d22	1st Artillery Regiment	regiment	guns	4		Foligno	42.955	12.703			garrison				none	enwiki	medium	31	
+ita_d23	10th Infantry Regiment	regiment	line	1		Bari	41.121	16.870			garrison				none	enwiki	high	1	
+ita_d23	47th Infantry Regiment	regiment	line	2		Lecce	40.355	18.172			garrison				none	enwiki	medium	138	
+ita_d23	14th Artillery Regiment	regiment	guns	3		Bari	41.121	16.870			garrison				none	enwiki	low	1	
+ita_d25	31st Infantry Regiment	regiment	line	1		Napoli	40.852	14.268			garrison				none	enwiki	medium	4	
+ita_d25	40th Infantry Regiment	regiment	line	2		Napoli	40.852	14.268			garrison				none	enwiki	medium	4	
+ita_d25	15th Infantry Regiment	regiment	line	3		Caserta	41.073	14.332			garrison				none	enwiki	medium	28	
+ita_d25	10th Artillery Regiment	regiment	guns	4		Caserta	41.073	14.332			garrison				none	enwiki	medium	28	
+ita_d28	5th Infantry Regiment	regiment	line	1		Trapani	38.018	12.536			garrison				none	enwiki	medium	72	
+ita_d28	6th Infantry Regiment	regiment	line	2		Palermo	38.117	13.364			garrison				none	enwiki	medium	2	
+ita_d28	85th Infantry Regiment	regiment	line	3		Trapani	38.018	12.536			garrison				none	enwiki	low	72	To Libya in May 1937; town ours
+ita_d28	22nd Artillery Regiment	regiment	guns	4		Palermo	38.117	13.364			garrison				none	enwiki	medium	2	
+ita_d31	45th Infantry Regiment	regiment	line	1		Sassari	40.726	8.556			garrison				none	enwiki	medium	1	
+ita_d31	59th Infantry Regiment	regiment	line	2		Tempio Pausania	40.901	9.105			garrison				none	enwiki	medium	49	
+ita_d31	40th Artillery Regiment	regiment	guns	3		Sassari	40.726	8.556			garrison				none	enwiki	low	1	
+ita_al1	3rd Alpini Regiment	regiment	line	1		Pinerolo	44.885	7.331			garrison				none	enwiki	medium	31	
+ita_al1	4th Alpini Regiment	regiment	line	2		Aosta	45.738	7.317			garrison				none	enwiki	medium	75	
+ita_al2	5th Alpini Regiment	regiment	line	1		Merano	46.668	11.160			garrison				none	enwiki	medium	3	
+ita_al2	6th Alpini Regiment	regiment	line	2		Bressanone	46.715	11.656			garrison				none	enwiki	medium	38	
+ita_al3	8th Alpini Regiment	regiment	line	1		Udine	46.069	13.237			garrison				none	enwiki	medium	5	
+ita_al3	9th Alpini Regiment	regiment	line	2		Gorizia	45.941	13.622			garrison				none	enwiki	medium	31	
+ita_al4	1st Alpini Regiment	regiment	line	1		Mondovì	44.396	7.818			garrison				none	enwiki	medium	21	
+ita_al4	2nd Alpini Regiment	regiment	line	2		Cuneo	44.391	7.548			garrison				none	enwiki	medium	4	
+esp_o1	Infantry Regiment 1 Wad-Ras	regiment	line	1		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
+esp_o1	Infantry Regiment 2 León	regiment	line	2		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
+esp_o1	Infantry Regiment 3 Castilla	regiment	line	3		Badajoz	38.878	-6.971			garrison				none	eswiki	high	328	
+esp_o1	Infantry Regiment 4 Covadonga	regiment	line	4		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
+esp_o2	Infantry Regiment 5 Lepanto	regiment	line	1		Granada	37.188	-3.607			garrison				none	eswiki	high	210	
+esp_o2	Infantry Regiment 6 Granada	regiment	line	2		Sevilla	37.383	-5.973			garrison				none	eswiki	high	0	
+esp_o2	Infantry Regiment 7 Pavía	regiment	line	3		Algeciras	36.133	-5.451			garrison				none	eswiki	high	147	
+esp_o2	Infantry Regiment 8 Vitoria	regiment	line	4		Málaga	36.720	-4.420			garrison				none	eswiki	high	156	
+esp_o3	Infantry Regiment 9 Otumba	regiment	line	1		Valencia	39.474	-0.380			garrison				none	eswiki	high	0	
+esp_o3	Infantry Regiment 10 Guadalajara	regiment	line	2		Valencia	39.474	-0.380			garrison				none	eswiki	high	0	
+esp_o3	Infantry Regiment 11 Tarifa	regiment	line	3		Alicante	38.345	-0.481			garrison				none	eswiki	high	126	
+esp_o3	Infantry Regiment 12 Vizcaya	regiment	line	4		Alcoy	38.705	-0.474			garrison				none	eswiki	high	86	
+esp_o4	Infantry Regiment 13 Badajoz	regiment	line	1		Barcelona	41.389	2.159			garrison				none	eswiki	high	0	
+esp_o4	Infantry Regiment 14 Alcántara	regiment	line	2		Barcelona	41.389	2.159			garrison				none	eswiki	high	0	
+esp_o4	Infantry Regiment 15 Almansa	regiment	line	3		Tarragona	41.119	1.245			garrison				none	eswiki	high	82	
+esp_o4	Infantry Regiment 16 Albuera	regiment	line	4		Lleida	41.617	0.622			garrison				none	eswiki	high	130	
+esp_o5	Infantry Regiment 17 Aragón	regiment	line	1		Zaragoza	41.656	-0.877			garrison				none	eswiki	high	0	
+esp_o5	Infantry Regiment 18 Gerona	regiment	line	2		Zaragoza	41.656	-0.877			garrison				none	eswiki	high	0	
+esp_o5	Infantry Regiment 19 Galicia	regiment	line	3		Jaca	42.569	-0.550			garrison				none	eswiki	high	105	
+esp_o5	Infantry Regiment 20 Valladolid	regiment	line	4		Huesca	42.136	-0.409			garrison				none	eswiki	high	66	
+esp_o6	Infantry Regiment 21 Valencia	regiment	line	1		Santander	43.466	-3.805			garrison				none	eswiki	high	125	
+esp_o6	Infantry Regiment 22 San Marcial	regiment	line	2		Burgos	42.341	-3.702			garrison				none	eswiki	high	0	
+esp_o6	Infantry Regiment 23 América	regiment	line	3		Pamplona	42.817	-1.643			garrison				none	eswiki	high	177	
+esp_o6	Infantry Regiment 24 Bailén	regiment	line	4		Logroño	42.466	-2.451			garrison				none	eswiki	high	104	
+esp_o7	Infantry Regiment 25 San Quintín	regiment	line	1		Valladolid	41.655	-4.724			garrison				none	eswiki	high	0	
+esp_o7	Infantry Regiment 26 Toledo	regiment	line	2		Zamora	41.506	-5.745			garrison				none	eswiki	high	87	
+esp_o7	Infantry Regiment 27 Argel	regiment	line	3		Cáceres	39.476	-6.372			garrison				none	eswiki	high	279	
+esp_o7	Infantry Regiment 28 La Victoria	regiment	line	4		Salamanca	40.965	-5.664			garrison				none	eswiki	high	110	
+esp_o8	Infantry Regiment 29 Zamora	regiment	line	1		A Coruña	43.371	-8.396			garrison				none	eswiki	high	0	
+esp_o8	Infantry Regiment 30 Zaragoza	regiment	line	2		Lugo	43.010	-7.556			garrison				none	eswiki	high	79	
+esp_o8	Infantry Regiment 31 Burgos	regiment	line	3		León	42.600	-5.570			garrison				none	eswiki	high	245	
+esp_o8	Infantry Regiment 32 Milán	regiment	line	4		Oviedo	43.360	-5.845			garrison				none	eswiki	high	206	
+esp_k1	Cavalry Regiment 1 Villarrobledo	regiment	scouts	1		Palencia	42.010	-4.524			garrison				none	eswiki	high	196	
+esp_k1	Cavalry Regiment 2 Calatrava	regiment	scouts	2		Salamanca	40.965	-5.664			garrison				none	eswiki	high	201	
+esp_k1	Cavalry Regiment 3 Santiago	regiment	scouts	3		Barcelona	41.389	2.159			garrison				none	eswiki	high	474	
+esp_k1	Cavalry Regiment 4 Montesa	regiment	scouts	4		Barcelona	41.389	2.159			garrison				none	eswiki	high	474	
+esp_k1	Cavalry Regiment 5 España	regiment	scouts	5		Burgos	42.341	-3.702			garrison				none	eswiki	high	209	
+esp_k1	Cavalry Regiment 6 Numancia	regiment	scouts	6		Vitoria-Gasteiz	42.850	-2.673			garrison				none	eswiki	high	269	
+esp_k1	Cyclist Battalion	battalion	line	6		Alcalá de Henares	40.482	-3.360			garrison				none	eswiki	high	0	
+esp_mw	2nd Tercio of the Foreign Legion	regiment	line	1		Tetuán	35.571	-5.374			garrison				none	eswiki	high	35	
+esp_mw	Regulares 1 Tetuán	regiment	line	2		Tetuán	35.571	-5.374			garrison				none	eswiki	high	35	
+esp_mw	Regulares 3 Ceuta, light battalions, artillery, sappers	group	line	3		Ceuta	35.888	-5.316			garrison				none	eswiki	high	2	
+esp_mw	Regulares 4 Larache	regiment	line	4		Larache	35.191	-6.157			garrison				none	eswiki	high	107	
+esp_me	1st Tercio of the Foreign Legion	regiment	line	1		Chauen	35.171	-5.270			garrison				none	eswiki	high	212	
+esp_me	Regulares 2 Melilla and 5 Alhucemas, light battalions, artillery, sappers	group	line	2		Melilla	35.294	-2.938			garrison				none	eswiki	high	0	
+esp_bal	Infantry Regiment 36 Palma, mixed artillery and engineer groups	group	line	1		Palma	39.569	2.650			garrison				none	eswiki	high	0	
+esp_bal	Infantry Regiment 37 Baleares, Coast Artillery Regiment 4	group	line	2		Mahón	39.889	4.265			garrison				none	eswiki	high	143	
+por_r0	1st Infantry Regiment	regiment	line	1		Lisbon	38.725	-9.150			garrison				none	niehorster_org	medium	3	
+por_r0	11th Infantry Regiment	regiment	line	2		Setúbal	38.524	-8.888			garrison				none	niehorster_org	medium	34	
+por_r0	2nd Cavalry Regiment	regiment	line	3		Lisbon	38.725	-9.150			garrison				none	niehorster_org	medium	3	
+por_r0	7th Cavalry Regiment	regiment	line	4		Lisbon	38.725	-9.150			garrison				none	niehorster_org	medium	3	
+por_r1	6th Infantry Regiment	regiment	line	1		Porto	41.148	-8.611			garrison				none	niehorster_org	medium	1	
+por_r1	8th Infantry Regiment	regiment	line	2		Braga	41.551	-8.423			garrison				none	niehorster_org	medium	47	
+por_r1	13th Infantry Regiment	regiment	line	3		Vila Real	41.300	-7.743			garrison				none	niehorster_org	medium	75	
+por_r1	9th Cavalry Regiment	regiment	line	4		Porto	41.148	-8.611			garrison				none	niehorster_org	medium	1	
+por_r1	6th Cavalry Regiment	regiment	line	5		Braga	41.551	-8.423			garrison				none	niehorster_org	medium	47	
+por_r2	12th Infantry Regiment	regiment	line	1		Coimbra	40.207	-8.420			garrison				none	niehorster_org	medium	1	
+por_r2	9th Infantry Regiment	regiment	line	2		Lamego	41.097	-7.810			garrison				none	niehorster_org	medium	112	
+por_r2	10th Infantry Regiment	regiment	line	3		Aveiro	40.646	-8.646			garrison				none	niehorster_org	medium	53	
+por_r2	14th Infantry Regiment	regiment	line	4		Viseu	40.662	-7.909			garrison				none	niehorster_org	medium	67	
+por_r3	15th Infantry Regiment	regiment	line	1		Tomar	39.602	-8.409			garrison				none	niehorster_org	medium	0	
+por_r3	7th Infantry Regiment	regiment	line	2		Leiria	39.744	-8.807			garrison				none	niehorster_org	medium	38	
+por_r3	5th Infantry Regiment	regiment	line	3		Caldas da Rainha	39.403	-9.138			garrison				none	niehorster_org	medium	66	
+por_r3	8th Cavalry Regiment	regiment	line	4		Castelo Branco	39.824	-7.491			garrison				none	niehorster_org	medium	82	
+por_r4	16th Infantry Regiment	regiment	line	1		Évora	38.566	-7.904			garrison				none	niehorster_org	low	1	Vila Viçosa in our source
+por_r4	3rd Infantry Regiment	regiment	line	2		Beja	38.015	-7.863			garrison				none	niehorster_org	medium	61	
+por_r4	4th Infantry Regiment	regiment	line	3		Lagos	37.102	-8.674			garrison				none	niehorster_org	medium	176	
+por_r4	1st Cavalry Regiment	regiment	line	4		Elvas	38.882	-7.163			garrison				none	niehorster_org	medium	74	
+por_r4	3rd Cavalry Regiment	regiment	line	5		Estremoz	38.844	-7.586			garrison				none	niehorster_org	medium	42	
+gre_d1	4th Infantry Regiment	regiment	line	1		Larisa	39.628	22.421			garrison				none	niehorster_org,enwiki	medium	2	
+gre_d1	2nd Infantry Regiment	regiment	line	2		Volos	39.369	22.948			garrison				none	niehorster_org,enwiki	medium	52	
+gre_d1	5th Infantry Regiment	regiment	line	3		Trikala	39.555	21.768			garrison				none	niehorster_org,enwiki	medium	58	
+gre_d1	42nd Evzone Regiment	regiment	line	4		Lamia	38.899	22.433			garrison				none	niehorster_org,enwiki	medium	80	
+gre_d2	1st Infantry Regiment	regiment	line	1		Athens	37.984	23.728			garrison				none	niehorster_org,enwiki	medium	3	
+gre_d2	34th Infantry Regiment	regiment	line	2		Athens	37.984	23.728			garrison				none	niehorster_org,enwiki	medium	3	
+gre_d2	3rd Infantry Regiment	regiment	line	3		Chalkida	38.464	23.603			garrison				none	niehorster_org,enwiki	medium	52	
+gre_d3	12th Infantry Regiment	regiment	line	1		Patra	38.246	21.735			garrison				none	niehorster_org,enwiki	medium	2	
+gre_d3	6th Infantry Regiment	regiment	line	2		Corinth	37.940	22.951			garrison				none	niehorster_org,enwiki	medium	112	
+gre_d3	39th Evzone Regiment	regiment	line	3		Mesolongi	38.371	21.432			garrison				none	niehorster_org,enwiki	medium	30	
+gre_d4	8th Infantry Regiment	regiment	line	1		Nafplio	37.569	22.807			garrison				none	niehorster_org,enwiki	medium	0	
+gre_d4	9th Infantry Regiment	regiment	line	2		Kalamata	37.039	22.113			garrison				none	niehorster_org,enwiki	medium	85	
+gre_d4	11th Infantry Regiment	regiment	line	3		Tripoli	37.510	22.379			garrison				none	niehorster_org,enwiki	medium	39	
+gre_d5	14th Infantry Regiment	regiment	line	1		Chania	35.511	24.029			garrison				none	niehorster_org,enwiki	high	1	
+gre_d5	43rd Infantry Regiment	regiment	line	2		Heraklion	35.328	25.143			garrison				none	niehorster_org,enwiki	high	104	
+gre_d5	44th Infantry Regiment	regiment	line	3		Rethymno	35.366	24.482			garrison				none	niehorster_org,enwiki	high	45	
+gre_d6	19th Infantry Regiment	regiment	line	1		Serres	41.085	23.548			garrison				none	niehorster_org,enwiki	medium	1	
+gre_d6	21st Infantry Regiment	regiment	line	2		Sidirokastro	41.235	23.389			garrison				none	niehorster_org,enwiki	medium	21	
+gre_d8	15th Infantry Regiment	regiment	line	1		Ioannina	39.663	20.852			garrison				none	niehorster_org,enwiki	high	1	
+gre_d8	10th Infantry Regiment	regiment	line	2		Corfu	39.624	19.920			garrison				none	niehorster_org,enwiki	high	80	
+gre_d8	24th Infantry Regiment	regiment	line	3		Preveza	38.956	20.750			garrison				none	niehorster_org,enwiki	high	80	
+gre_d8	40th Evzone Regiment	regiment	line	4		Arta	39.160	20.986			garrison				none	niehorster_org,enwiki	high	58	
+gre_d9	27th Infantry Regiment	regiment	line	1		Kozani	40.299	21.790			garrison				none	niehorster_org,enwiki	medium	0	
+gre_d9	33rd Infantry Regiment	regiment	line	2		Florina	40.782	21.410			garrison				none	niehorster_org,enwiki	medium	62	
+gre_d9	32nd Infantry Regiment	regiment	line	3		Kastoria	40.522	21.263			garrison				none	niehorster_org,enwiki	medium	51	
+gre_d10	16th Infantry Regiment	regiment	line	1		Veroia	40.524	22.202			garrison				none	niehorster_org,enwiki	medium	1	
+gre_d10	30th Infantry Regiment	regiment	line	2		Edessa	40.803	22.048			garrison				none	niehorster_org,enwiki	medium	34	
+gre_d10	65th Infantry Regiment	regiment	line	3		Giannitsa	40.792	22.407			garrison				none	niehorster_org,enwiki	medium	35	
+gre_d11	31st Infantry Regiment	regiment	line	1		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
+gre_d11	50th Infantry Regiment	regiment	line	2		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
+gre_d12	29th Infantry Regiment	regiment	line	1		Alexandroupolis	40.850	25.876			garrison				none	niehorster_org,enwiki	medium	49	
+gre_d12	81st Infantry Regiment	regiment	line	2		Komotini	41.118	25.406			garrison				none	niehorster_org,enwiki	medium	0	
+gre_k1	1st Cavalry Regiment	regiment	line	1		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
+gre_k1	3rd Cavalry Regiment	regiment	line	2		Serres	41.085	23.548			garrison				none	niehorster_org,enwiki	medium	71	
+tur_d33	16th Infantry Regiment	regiment	line	1		Rumeli Kavağı	41.180	29.080			garrison				none	yuksel	medium	20	To the Black Sea mouth of the Bosporus in August 1936
+tur_d33	86th Infantry Regiment	regiment	line	1		Selimiye	41.006	29.014			garrison				none	yuksel	medium	1	
+tur_d33	189th Infantry Regiment	regiment	line	1		İstanbul	41.036	28.985			garrison				none	yuksel	medium	5	Taş and Orhaniye barracks
+tur_d20	9th Infantry Regiment	regiment	line	1		Çanakkale	40.146	26.406			garrison				none	yuksel	low	41	To Kilitbahir and Maydos in August 1936, but for its first battalion, when the division became the Fortress Command of Çanakkale
+tur_d20	115th Artillery Regiment	regiment	guns	1		Ezine	39.800	26.330			garrison				none	yuksel	low	2	203 mm howitzers and English 150 mm ones; its third battalion crossed to Kilitbahir in August 1936
 fin_p1	Finnish White Guard	regiment	line	1		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Uusimaa Regiment	regiment	line	2		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Turku Regiment	regiment	line	3		Turku	60.451	22.269			garrison				none	enwiki,memory	medium	150	
@@ -433,9 +945,9 @@ fin_p3	Savo Rifle Regiment	regiment	line	1		Mikkeli	61.689	27.272			garrison				
 fin_p3	Northern Savo Regiment	regiment	line	2		Kuopio	62.892	27.677			garrison				none	enwiki,memory	medium	135	
 fin_kv	Uusimaa Dragoons	regiment	scouts	1		Lappeenranta	61.059	28.189			garrison				none	enwiki,memory	medium	0	
 fin_kv	Häme Cavalry Regiment	regiment	scouts	2		Lappeenranta	61.059	28.189			garrison				none	enwiki,memory	medium	0	
-est_d2	7th Infantry Regiment	regiment	line	1		Võru	57.834	27.019			garrison				none	etwiki,memory	high	64	Also at Petseri, cover of the border
-est_d3	6th Single Infantry Battalion	battalion	line	1		Pärnu	58.386	24.497			garrison				none	etwiki,memory	high	113	
-est_d3	Sakala Single Infantry Battalion	battalion	line	2		Viljandi	58.363	25.592			garrison				none	etwiki,memory	high	127	
+est_d2	7th Infantry Regiment	regiment	line	1		Võru	57.834	27.019			garrison				none	etwiki	high	64	Also at Petseri, cover of the border
+est_d3	6th Single Infantry Battalion	battalion	line	1		Pärnu	58.386	24.497			garrison				none	etwiki	high	113	
+est_d3	Sakala Single Infantry Battalion	battalion	line	2		Viljandi	58.363	25.592			garrison				none	etwiki	high	127	
 lat_d1	1st Liepāja Infantry Regiment	regiment	line	1		Liepāja	56.505	21.011			garrison				none	lvwiki,memory	low	1	The regiments of the division are certain, their towns are from memory
 lat_d1	2nd Ventspils Infantry Regiment	regiment	line	2		Ventspils	57.395	21.561			garrison				none	lvwiki,memory	low	104	The regiments of the division are certain, their towns are from memory
 lat_d1	3rd Jelgava Infantry Regiment	regiment	line	3		Jelgava	56.650	23.713			garrison				none	lvwiki,memory	low	166	The regiments of the division are certain, their towns are from memory

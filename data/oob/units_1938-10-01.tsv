@@ -1,0 +1,191 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence
+# Germany, France and Czechoslovakia on 1 October 1938, the morning before anything moves: Czechoslovakia mobilised and in place, the German armies in their assembly areas, France half called up. Ids as in units.tsv and units_1936-01-01.tsv where the formation is the same.
+# type: division_types_1938.tsv; strength_pct: men present of the war establishment. The game's borders are those of 1936 with Austria in the Reich. README.md, "1938".
+ger_a2		Germany	army		2nd Army	Gerd von Rundstedt	50.336	18.144			imt388,haugland	high
+ger_a8		Germany	army		8th Army	Fedor von Bock	50.862	16.320			imt388,haugland (some writers put it at Freiberg in Saxony)	high
+ger_a10		Germany	army		10th Army	Walther von Reichenau	49.325	12.110			imt388,haugland	high
+ger_a12		Germany	army		12th Army	Wilhelm Ritter von Leeb	48.566	13.431			imt388,haugland	high
+ger_a14		Germany	army		14th Army	Wilhelm List	48.208	16.372			imt388,haugland	high
+ger_gadam		Germany	army_group		Army Group in the West	Wilhelm Adam	50.116	8.684			imt388 (commander),ours (its seat)	medium
+ger_a1	ger_gadam	Germany	army		1st Army	Ludwig Beck	49.841	7.867			imt388 (commander),ours (its seat)	medium
+ger_a5	ger_gadam	Germany	army		5th Army	Curt Liebmann	50.354	7.579			imt388 (commander),ours (its seat)	medium
+ger_a7	ger_gadam	Germany	army		7th Army	Hans Seutter von Lötzen	49.009	8.404			imt388 (commander),ours (its seat)	medium
+ger_a3		Germany	army		3rd Army	Georg von Küchler	54.706	20.511			imt388	high
+ger_a4		Germany	army		4th Army	Kurt von Hammerstein-Equord	53.429	14.553			imt388 (commander),ours (its seat)	medium
+ger_c4	ger_a8	Germany	corps		IV Corps	Viktor von Schwedler	51.016	14.744			imt388,dewiki	high
+ger_c16	ger_a10	Germany	corps		XVI Corps	Heinz Guderian	49.676	12.156			haugland,ours (its seat)	medium
+ger_d8	ger_a2	Germany	division	German infantry division, 1938	8th Infantry Division	Rudolf Koch-Erpach	50.090	18.220	95	1938-10-01	haugland,ldw (its regiments),ours (place)	medium
+ger_d28	ger_a2	Germany	division	German infantry division, 1938	28th Infantry Division	Hans von Obstfelder	50.474	17.334	95	1938-10-01	ldw (its 7th Regiment came to Neisse, crossed the border on 1 October towards Olomouc),dewiki	medium
+ger_d18	ger_a2	Germany	division	German infantry division, 1938	18th Infantry Division		50.315	17.385	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d32	ger_a2	Germany	division	German infantry division, 1938	32nd Infantry Division		50.320	17.580	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d12	ger_a2	Germany	division	German infantry division, 1938	12th Infantry Division		50.200	17.830	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d31	ger_a2	Germany	division	German infantry division, 1938	31st Infantry Division	Rudolf Kaempfe	50.463	17.010	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d19	ger_a2	Germany	division	German infantry division, 1938	19th Infantry Division		50.352	17.865	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d22	ger_a2	Germany	division	German infantry division, 1938	22nd Infantry Division	Adolf Strauß	50.700	17.385	95	1938-10-01	haugland (landing at Bruntál behind the works, Unternehmen Freudenthal),ours (place)	low
+ger_pz3	ger_a2	Germany	division	German panzer division, 1938	3rd Panzer Division		50.540	17.560	92	1938-10-01	haugland (to break through at Bruntál),ldw,ours (place)	medium
+ger_d3	ger_a8	Germany	division	German infantry division, 1938	3rd Infantry Division	Walter Petzel	50.780	16.030	95	1938-10-01	haugland (its 8th Regiment at the border near Opawa),dewiki	high
+ger_d23	ger_a8	Germany	division	German infantry division, 1938	23rd Infantry Division	Walter von Brockdorff-Ahlefeldt	50.770	16.280	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d30	ger_a8	Germany	division	German infantry division, 1938	30th Infantry Division		50.440	16.660	95	1938-10-01	dewiki (under the 8th Army),ours (place)	low
+ger_d16	ger_a8	Germany	division	German infantry division, 1938	16th Infantry Division		50.900	15.730	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d4	ger_c4	Germany	division	German infantry division, 1938	4th Infantry Division		50.898	14.808	95	1938-10-01	imt388 (two infantry divisions at Herrnhut),ours (which)	medium
+ger_d14	ger_c4	Germany	division	German infantry division, 1938	14th Infantry Division	Peter Weyer	51.100	14.670	95	1938-10-01	imt388 (two infantry divisions at Herrnhut),ours (which)	medium
+ger_pz1	ger_c16	Germany	division	German panzer division, 1938	1st Panzer Division	Rudolf Schmidt	50.415	12.170	92	1938-10-01	ldw (Tank Regiment 2 crossed at Klingenthal on 3 October),dewiki,ours (place)	medium
+ger_d13m	ger_c16	Germany	division	German motorised infantry division, 1938	13th Infantry Division (motorised)	Paul Otto	50.002	12.304	92	1938-10-01	ldw (its regiments went from the Bavarian Forest to Cheb and Karlovy Vary),dewiki	medium
+ger_d20m	ger_c16	Germany	division	German motorised infantry division, 1938	20th Infantry Division (motorised)		49.676	12.156	92	1938-10-01	dewiki (in the XVI Corps),ours (place)	medium
+ger_d2m	ger_a10	Germany	division	German motorised infantry division, 1938	2nd Infantry Division (motorised)		50.497	12.138	92	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_le1	ger_a10	Germany	division	German light division, 1938	1st Light Division		49.453	12.180	88	1938-10-01	imt388 (a light division in the 10th Army),ours (place)	low
+ger_d24	ger_a10	Germany	division	German infantry division, 1938	24th Infantry Division		49.883	12.331	95	1938-10-01	dewiki (its goal was Tachov),ours (place)	medium
+ger_d9	ger_a10	Germany	division	German infantry division, 1938	9th Infantry Division		49.378	12.709	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d15	ger_a10	Germany	division	German infantry division, 1938	15th Infantry Division	Emil Leeb	50.580	13.006	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d7	ger_a12	Germany	division	German infantry division, 1938	7th Infantry Division	Otto Hartmann	48.808	13.548	95	1938-10-01	ldw (its regiments gathered at Freyung, Wolfstein and Mauth),dewiki	high
+ger_d10	ger_a12	Germany	division	German infantry division, 1938	10th Infantry Division	Konrad von Cochenhausen	49.310	12.842	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d17	ger_a12	Germany	division	German infantry division, 1938	17th Infantry Division	Erich Friderici	48.972	13.128	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d27	ger_a12	Germany	division	German infantry division, 1938	27th Infantry Division	Friedrich Bergmann	48.730	13.600	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d5	ger_a12	Germany	division	German infantry division, 1938	5th Infantry Division		49.176	12.855	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d25	ger_a12	Germany	division	German infantry division, 1938	25th Infantry Division	Christian Hansen	49.017	13.238	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d6	ger_a12	Germany	division	German infantry division, 1938	6th Infantry Division		48.573	13.988	95	1938-10-01	haugland (how many divisions the army had),ours (which ones and where)	low
+ger_d45	ger_a12	Germany	division	German infantry division, 1938	45th Infantry Division		48.510	14.500	80	1938-10-01	haugland (marched into southern Bohemia, partly with Austrian equipment),ldw	medium
+ger_gb1	ger_a12	Germany	division	German mountain division, 1938	1st Mountain Division	Ludwig Kübler	48.520	14.295	95	1938-10-01	imt388 (a mountain division in the 12th Army),dewiki,ours (place)	medium
+ger_d44	ger_a14	Germany	division	German infantry division, 1938	44th Infantry Division		48.570	16.570	80	1938-10-01	imt388,haugland,ours (place)	medium
+ger_d29m	ger_a14	Germany	division	German motorised infantry division, 1938	29th Infantry Division (motorised)		48.717	16.383	92	1938-10-01	imt388 (a motorised division in the 14th Army),ours (which)	low
+ger_gb2	ger_a14	Germany	division	German mountain division, 1938	2nd Mountain Division	Valentin Feurstein	48.665	15.657	85	1938-10-01	imt388 (exercises at Steyr from 23 September),ours (place)	medium
+ger_gb3	ger_a14	Germany	division	German mountain division, 1938	3rd Mountain Division		48.757	15.956	85	1938-10-01	dewiki (its goal was Znojmo),imt388	high
+ger_pz2	ger_a14	Germany	division	German panzer division, 1938	2nd Panzer Division	Rudolf Veiel	48.550	16.083	88	1938-10-01	imt388,ldw,ours (place)	medium
+ger_le4	ger_a14	Germany	division	German light division, 4th, 1938	4th Light Division		48.817	15.283	80	1938-10-01	imt388,haugland,ours (place)	medium
+ger_d26	ger_a5	Germany	division	German infantry division, 1938	26th Infantry Division	Fritz Kühne	50.804	6.493	85	1938-10-01	haugland (five active divisions in the west),ours (which, place)	low
+ger_d34	ger_a5	Germany	division	German infantry division, 1938	34th Infantry Division	Friedrich Bremer	49.756	6.639	85	1938-10-01	haugland (five active divisions in the west),ours (which, place)	low
+ger_d36	ger_a1	Germany	division	German infantry division, 1938	36th Infantry Division		49.247	7.370	85	1938-10-01	haugland (five active divisions in the west),ours (which, place)	low
+ger_d33	ger_a1	Germany	division	German infantry division, 1938	33rd Infantry Division	Hermann Ritter von Speck	49.350	8.139	85	1938-10-01	haugland (five active divisions in the west),ours (which, place)	low
+ger_d35	ger_a7	Germany	division	German infantry division, 1938	35th Infantry Division	Hubert Schaller-Kalide	48.859	8.210	85	1938-10-01	haugland (five active divisions in the west),ours (which, place)	low
+ger_d79	ger_a5	Germany	division	German reserve division, 1938	79th Reserve Division		49.986	6.893	85	1938-10-01	imt388 (at Wahn from 9 September, west of the Rhine from the 24th),ours (place)	medium
+ger_d56	ger_a1	Germany	division	German reserve division, 1938	56th Reserve Division		49.201	7.605	85	1938-10-01	imt388 (at Ohrdruf from 9 September, west of the Rhine from the 24th),ours (place)	medium
+ger_d62	ger_a1	Germany	division	German reserve division, 1938	62nd Reserve Division		49.443	6.639	85	1938-10-01	imt388 (at Senne from 9 September, west of the Rhine from the 24th),ours (place)	medium
+ger_d73	ger_a7	Germany	division	German reserve division, 1938	73rd Reserve Division		47.996	7.852	85	1938-10-01	imt388 (at Münsingen from 9 September, west of the Rhine from the 24th),ours (place)	medium
+ger_d1	ger_a3	Germany	division	German infantry division, 1938	1st Infantry Division	Joachim von Kortzfleisch	54.633	21.816	85	1938-10-01	haugland (three divisions in the east),ours	medium
+ger_d11	ger_a3	Germany	division	German infantry division, 1938	11th Infantry Division		53.784	20.493	85	1938-10-01	haugland (three divisions in the east),ours	medium
+ger_d21	ger_a3	Germany	division	German infantry division, 1938	21st Infantry Division		54.152	19.409	85	1938-10-01	haugland (three divisions in the east),ours	medium
+ger_bcav1	ger_a3	Germany	brigade	German cavalry brigade, 1938	1st Cavalry Brigade		54.213	21.744	85	1938-10-01	dewiki,ours	medium
+ger_d68	ger_a4	Germany	division	German reserve division, 1938	68th Reserve Division		51.950	14.706	60	1938-10-01	imt388 (at Jüterbog from 15 August to 13 September),ours (place)	low
+ger_d52		Germany	division	German reserve division, 1938	52nd Reserve Division		51.317	9.500	60	1938-10-01	imt388 (at Groß Born from 15 August to 13 September),ours (place)	low
+ger_d69		Germany	division	German reserve division, 1938	69th Reserve Division		51.962	7.626	60	1938-10-01	imt388 (at Neuhammer from 15 August to 13 September),ours (place)	low
+cze_hq		Czechoslovakia	army_group		High Command	Ludvík Krejčí	49.276	16.860			cswiki	high
+cze_a1	cze_hq	Czechoslovakia	army		1st Army	Sergej Vojcechovský	49.948	15.268			cswiki	high
+cze_a2	cze_hq	Czechoslovakia	army		2nd Army	Vojtěch Luža	49.596	17.252			cswiki	high
+cze_a3	cze_hq	Czechoslovakia	army		3rd Army	Josef Votruba	48.705	18.918			cswiki	high
+cze_a4	cze_hq	Czechoslovakia	army		4th Army	Lev Prchala	49.195	16.608			cswiki	high
+cze_c1	cze_a1	Czechoslovakia	corps		I Corps	Jan Šípek	49.640	14.638			cswiki	high
+cze_hp11	cze_a1	Czechoslovakia	corps		Border Zone XI	Emil Linhart	50.088	14.421			cswiki	high
+cze_c2	cze_a1	Czechoslovakia	corps		II Corps	Josef Váňa	50.411	14.903			cswiki	high
+cze_hp12	cze_a1	Czechoslovakia	corps		Border Zone XII	Bedřich Ruml	50.209	15.833			cswiki	high
+cze_c4	cze_a2	Czechoslovakia	corps		IV Corps		49.701	17.076			cswiki,memory (its seat)	low
+cze_hp13	cze_a2	Czechoslovakia	corps		Border Zone XIII		49.548	17.735			cswiki,memory (its seat)	low
+cze_c7	cze_a3	Czechoslovakia	corps		VII Corps		47.985	18.162			cswiki,memory (its seat)	low
+cze_hp15	cze_a3	Czechoslovakia	corps		Border Zone XV		48.739	19.149			cswiki,memory (its seat)	low
+cze_hp16	cze_a3	Czechoslovakia	corps		Border Zone XVI		48.714	21.258			cswiki,memory (its seat)	low
+cze_c6	cze_a4	Czechoslovakia	corps		VI Corps	Rudolf Viest	49.260	14.719			cswiki	high
+cze_c3	cze_a4	Czechoslovakia	corps		III Corps	Sergej Ingr	49.396	15.591			cswiki	high
+cze_hp14	cze_a4	Czechoslovakia	corps		Border Zone XIV	Antonín Hasal	49.195	16.608			cswiki	high
+cze_c5	cze_a4	Czechoslovakia	corps		V Corps	Alois Eliáš	48.995	16.860			cswiki	high
+cze_c8	cze_hq	Czechoslovakia	corps		VIII Corps		49.070	17.460			cswiki (reserve between Uherské Hradiště and Trenčín)	medium
+cze_d5	cze_c1	Czechoslovakia	division	Czechoslovak infantry division, 1938	5th Division	Alois Benda	49.013	13.998	97	1938-10-01	cswiki (four regiments, 16,021 men, 263 heavy and 1,037 light machine guns, 20 anti-tank guns)	high
+cze_d2	cze_c1	Czechoslovakia	division	Czechoslovak infantry division, 1938	2nd Division	Václav Pozdíšek	49.747	13.378	73	1938-10-01	cswiki (about 12,000 men on 1 October; no anti-tank guns, three tanks)	high
+cze_ho32	cze_c1	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 32	Jan Kloud	49.747	13.423	105	1938-10-01	cswiki (135 km from Stachy to Toužim, about 20,000 men, 57 in 100 of the light works, 0.44 anti-tank guns on a kilometre)	high
+cze_g4	cze_c1	Czechoslovakia	brigade	Czechoslovak group for securing works, 1938	Group 4	Václav Kuneš	49.640	14.638	45	1938-10-01	cswiki (Vltava from the Lužnice to Slapy, 93 km, 268 light works, 80 in 100 of the plan; the regiments at 40 in 100 of their men, no anti-tank guns known)	high
+cze_g1	cze_hp11	Czechoslovakia	division	Czechoslovak border sector, 1938	Group 1	Václav Petřík	50.104	13.733	150	1938-10-01	cswiki (114 km from Toužim to Rtyně, then a second line of 112 km behind the Blšanka and Ohře; about 29,000 men, 72 anti-tank guns, 692 light works)	high
+cze_vop	cze_hp11	Czechoslovakia	division	Czechoslovak border sector, 1938	Prague District Command	Cyril Langer	50.085	14.360	75	1938-10-01	cswiki (the peace 1st Division on the Prague line, 113 km from Slapy to Mělník; 753 light works, 98 in 100; 24 anti-tank guns; the four works regiments at 60 in 100)	high
+cze_ho33	cze_c2	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 33		50.584	15.152	95	1938-10-01	cswiki (first line of the II Corps, 157 km from Rtyně to Harrachov with the two divisions); memory (its seat)	low
+cze_d3	cze_c2	Czechoslovakia	division	Czechoslovak infantry division, 1938	3rd Division		50.540	14.540	85	1938-10-01	cswiki (on the Liběchov line, next to the Prague District Command); ours (its seat)	low
+cze_d17	cze_c2	Czechoslovakia	division	Czechoslovak infantry division, 1938	17th Division		50.527	14.971	75	1938-10-01	cswiki (brought from Slovakia on 20 September); ours (its seat)	low
+cze_ho34	cze_hp12	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 34	Antonín Pavlík	50.340	15.930	110	1938-10-01	cswiki (76 km from Harrachov to Česká Čermná; 504 light works, 67 in 100, 75 heavy, 40 in 100; 40 anti-tank guns outside them; six battalions in reserve)	high
+cze_ho35	cze_hp12	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 35	Karel Kutlvašr	50.118	16.291	99	1938-10-01	cswiki (51 km from Česká Čermná to Fort Bouda; 456 light works, 78 in 100, 73 heavy, 73 in 100; 18,856 men on 4 October)	high
+cze_d18	cze_a1	Czechoslovakia	division	Czechoslovak infantry division, 1938	18th Division	Miloslav Fassati	50.156	14.189	69	1938-10-01	cswiki (11,315 men, 2,739 horses, 108 heavy and 326 light machine guns, 18 mortars, 10 anti-tank guns, 30 guns, 3 tanks on 4 October)	high
+cze_ho36	cze_c4	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 36		49.965	16.971	100	1938-10-01	cswiki (first line of the 2nd Army, west: from Fort Bouda over the Jeseníky); memory (its seat)	low
+cze_d7	cze_c4	Czechoslovakia	division	Czechoslovak infantry division, 1938	7th Division		49.883	16.872	85	1938-10-01	cswiki	high
+cze_ho37	cze_hp13	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 37		49.774	17.749	110	1938-10-01	cswiki (first line of the 2nd Army, east: Opava and Ostrava); memory (its seat)	low
+cze_d8	cze_a2	Czechoslovakia	division	Czechoslovak infantry division, 1938	8th Division		49.794	17.442	85	1938-10-01	cswiki; haugland (no anti-tank guns)	high
+cze_ho31	cze_c6	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 31	Bedřich Neumann	49.184	14.697	85	1938-10-01	cswiki (84 km from the Vltava to Staré Město; 89 in 100 of the light works of the first line, 24 of the second)	high
+cze_f4	cze_c6	Czechoslovakia	division	Czechoslovak fast division, 1938	4th Fast Division	Josef Dvořák	49.260	14.719	90	1938-10-01	cswiki (10,397 men on 1 October; 73 light tanks without the lent 3rd battalion, 34 anti-tank guns)	high
+cze_g2	cze_c3	Czechoslovakia	division	Czechoslovak border sector, 1938	Group 2		49.184	15.453	80	1938-10-01	cswiki (first line of the III Corps, 63 km from Staré Město to Vranov); ours (its seat)	low
+cze_d14	cze_c3	Czechoslovakia	division	Czechoslovak infantry division, 1938	14th Division		49.291	15.482	75	1938-10-01	cswiki; fidler (to be motorised by 1939)	high
+cze_d19	cze_c3	Czechoslovakia	division	Czechoslovak infantry division, 1938	19th Division		49.215	15.882	70	1938-10-01	cswiki	high
+cze_ho38	cze_hp14	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 38	Miloš Kudrna	49.195	16.608	105	1938-10-01	cswiki (113 km from Vranov to the Morava; 80 in 100 of 771 light works, 6 of 31 heavy; 32 anti-tank guns)	high
+cze_g33	cze_hp14	Czechoslovakia	brigade	Czechoslovak group for securing works, 1938	Group of Infantry Regiment 33		48.436	17.022	70	1938-10-01	cswiki (52 km behind the Morava, taken over from the 15th Division on 27 September); ours (its seat)	low
+cze_d6	cze_c5	Czechoslovakia	division	Czechoslovak infantry division, 1938	6th Division	František Tallavania	48.981	16.524	60	1938-10-01	cswiki (60 in 100 of its men at the start of October); haugland (six anti-tank guns)	high
+cze_d20	cze_c5	Czechoslovakia	division	Czechoslovak infantry division, 1938	20th Division	František Kravák	48.904	17.029	58	1938-10-01	cswiki (9,547 men, 2,143 horses, 114 heavy and 358 light machine guns, 18 mortars, 30 guns, no anti-tank guns on 4 October)	high
+cze_f2	cze_a4	Czechoslovakia	division	Czechoslovak fast division, 1938	2nd Fast Division	Josef Koutňák	49.094	15.893	75	1938-10-01	cswiki (its one tank battalion lent to the 4th until 3 October: 17 armoured cars and no tank)	high
+cze_ho39	cze_c7	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 39		48.030	17.310	80	1938-10-01	cswiki (on the Danube from Bratislava to Komárno); ours (its seat)	low
+cze_ho40	cze_c7	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 40		48.216	18.607	85	1938-10-01	cswiki (the sector held to be in most danger from Hungary: Nitra and Levice); ours (its seat)	low
+cze_ho41	cze_hp15	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 41		48.332	19.667	80	1938-10-01	cswiki (that there are four in the 3rd Army); ours (its seat)	low
+cze_ho42	cze_hp16	Czechoslovakia	division	Czechoslovak border sector, 1938	Border Sector 42		48.620	22.290	80	1938-10-01	cswiki (that there are four in the 3rd Army); ours (its seat)	low
+cze_d10	cze_a3	Czechoslovakia	division	Czechoslovak infantry division, 1938	10th Division		48.244	18.308	80	1938-10-01	cswiki (gathered behind Sector 40); haugland (no anti-tank guns); ours (its seat)	low
+cze_d11	cze_a3	Czechoslovakia	division	Czechoslovak infantry division, 1938	11th Division		48.355	19.065	80	1938-10-01	cswiki (gathered behind Sector 40); haugland (no anti-tank guns); ours (its seat)	low
+cze_f3	cze_a3	Czechoslovakia	division	Czechoslovak fast division, 1938	3rd Fast Division		48.386	18.401	55	1938-10-01	cswiki; haugland (16 tanks); ours (its seat)	low
+cze_d4	cze_hq	Czechoslovakia	division	Czechoslovak infantry division, 1938	4th Division		50.209	15.833	65	1938-10-01	cswiki; haugland (still gathering; no anti-tank guns)	high
+cze_d13	cze_hq	Czechoslovakia	division	Czechoslovak infantry division, 1938	13th Division		49.431	15.223	60	1938-10-01	cswiki (between Pelhřimov and Humpolec); haugland (still gathering; six anti-tank guns)	high
+cze_f1	cze_hq	Czechoslovakia	division	Czechoslovak fast division, 1938	1st Fast Division		49.471	15.002	65	1938-10-01	cswiki; haugland (still gathering; 38 tanks)	high
+cze_d22	cze_hq	Czechoslovakia	division	Czechoslovak infantry division, 1938	22nd Division		49.223	18.739	55	1938-10-01	cswiki (faces the Polish border); haugland (still gathering)	high
+cze_d12	cze_hq	Czechoslovakia	division	Czechoslovak infantry division, 1938	12th Division		49.339	17.996	50	1938-10-01	cswiki (on the rails from eastern Slovakia for some days yet)	high
+cze_d16	cze_hq	Czechoslovakia	division	Czechoslovak infantry division, 1938	16th Division		49.075	19.308	65	1938-10-01	cswiki	high
+cze_d9	cze_c8	Czechoslovakia	division	Czechoslovak infantry division, 1938	9th Division		49.025	17.647	75	1938-10-01	cswiki (that the corps stands there); ours (its seat)	low
+cze_d15	cze_c8	Czechoslovakia	division	Czechoslovak infantry division, 1938	15th Division		48.895	18.044	75	1938-10-01	cswiki; haugland (six anti-tank guns); ours (its seat)	low
+cze_d21	cze_c8	Czechoslovakia	division	Czechoslovak infantry division, 1938	21st Division		49.070	17.460	70	1938-10-01	haugland (21 infantry divisions, eight of them in reserve: the numbers 2 to 22 leave this one); ours (its seat)	medium
+fra_mil		France	army		Superior Council of War	Maurice Gamelin	48.853	2.349			memory	medium
+fra_r1	fra_mil	France	corps		1st Military Region		50.634	3.055			frwiki	medium
+fra_r2	fra_mil	France	corps		2nd Military Region		49.900	2.300			frwiki	medium
+fra_r3	fra_mil	France	corps		3rd Military Region		49.443	1.099			frwiki	medium
+fra_r4	fra_mil	France	corps		4th Military Region		48.002	0.203			frwiki	medium
+fra_r5	fra_mil	France	corps		5th Military Region		47.902	1.904			frwiki	medium
+fra_r6	fra_mil	France	corps		6th Military Region		49.119	6.173			frwiki	medium
+fra_r7	fra_mil	France	corps		7th Military Region		47.249	6.018			frwiki	medium
+fra_r8	fra_mil	France	corps		8th Military Region		47.313	5.014			frwiki	medium
+fra_r9	fra_mil	France	corps		9th Military Region		47.395	0.704			frwiki	medium
+fra_r11	fra_mil	France	corps		11th Military Region		47.217	-1.553			frwiki	medium
+fra_r13	fra_mil	France	corps		13th Military Region		45.780	3.087			frwiki	medium
+fra_r14	fra_mil	France	corps		14th Military Region		45.749	4.848			frwiki	medium
+fra_r15	fra_mil	France	corps		15th Military Region		43.297	5.381			frwiki	medium
+fra_r16	fra_mil	France	corps		16th Military Region		43.611	3.876			frwiki	medium
+fra_r18	fra_mil	France	corps		18th Military Region		44.841	-0.580			frwiki	medium
+fra_r20	fra_mil	France	corps		20th Military Region		48.684	6.185			frwiki	medium
+fra_par	fra_mil	France	corps		Military Government of Paris		48.853	2.349			frwiki	medium
+fra_d1m	fra_r1	France	division	French motorised infantry division, 1938	1st Motorised Infantry Division		50.634	3.055	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d3m	fra_r2	France	division	French motorised infantry division, 1938	3rd Motorised Infantry Division		49.900	2.300	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d5m	fra_r3	France	division	French motorised infantry division, 1938	5th Motorised Infantry Division		49.186	-0.359	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d9m	fra_r5	France	division	French motorised infantry division, 1938	9th Motorised Infantry Division		47.083	2.400	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d12m	fra_r6	France	division	French motorised infantry division, 1938	12th Motorised Infantry Division		48.954	4.367	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d15m	fra_r8	France	division	French motorised infantry division, 1938	15th Motorised Infantry Division		47.313	5.014	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d25m	fra_r13	France	division	French motorised infantry division, 1938	25th Motorised Infantry Division		45.780	3.087	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d10	fra_par	France	division	French infantry division, 1938	10th Infantry Division	Pierre Vary	48.853	2.349	68	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d11	fra_r20	France	division	French infantry division, 1938	11th Infantry Division		48.684	6.185	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d13	fra_r7	France	division	French infantry division, 1938	13th Infantry Division		47.249	6.018	75	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d14	fra_r7	France	division	French infantry division, 1938	14th Infantry Division		47.752	7.329	82	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d19	fra_r4	France	division	French infantry division, 1938	19th Infantry Division		48.111	-1.674	60	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d21	fra_r11	France	division	French infantry division, 1938	21st Infantry Division		47.217	-1.553	60	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d23	fra_r9	France	division	French infantry division, 1938	23rd Infantry Division		47.395	0.704	60	1938-10-01	frwiki,memory (Tours; the page gives Limoges)	medium
+fra_d36	fra_r18	France	division	French infantry division, 1938	36th Infantry Division		43.493	-1.473	60	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d42	fra_r6	France	division	French infantry division, 1938	42nd Infantry Division		49.119	6.173	90	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d43	fra_r20	France	division	French infantry division, 1938	43rd Infantry Division		48.584	7.746	90	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d27a	fra_r14	France	division	French alpine division, 1938	27th Alpine Infantry Division		45.179	5.715	68	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d29a	fra_r15	France	division	French alpine division, 1938	29th Alpine Infantry Division		43.703	7.266	68	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d31a	fra_r16	France	division	French alpine division, 1938	31st Alpine Infantry Division		43.611	3.876	60	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d1na	fra_r14	France	division	French North African division, 1938	1st North African Infantry Division		45.749	4.848	84	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d2na	fra_r20	France	division	French North African division, 1938	2nd North African Infantry Division		48.681	5.891	90	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d3na	fra_r9	France	division	French North African division, 1938	3rd North African Infantry Division		46.583	0.343	90	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_d1c	fra_r18	France	division	French colonial division, 1938	1st Colonial Infantry Division		44.841	-0.580	90	1938-10-01	frwiki,memory,ours (men present after the call-up of 24 September)	medium
+fra_d2c	fra_r15	France	division	French colonial division, 1938	2nd Colonial Infantry Division		43.124	5.928	90	1938-10-01	frwiki,memory,ours (men present after the call-up of 24 September)	medium
+fra_d3c	fra_par	France	division	French colonial division, 1938	3rd Colonial Infantry Division		48.853	2.394	90	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_dc1	fra_par	France	division	French cavalry division, 1938	1st Cavalry Division	Robert de Fornel de La Laurencie	48.853	2.439	78	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_dc2	fra_r20	France	division	French cavalry division, 1938	2nd Cavalry Division	Paul Berniquet	48.593	6.494	90	1938-10-01	frwiki,ours (men present after the call-up of 24 September)	medium
+fra_dc3	fra_r2	France	division	French cavalry division, 1938	3rd Cavalry Division		49.418	2.826	78	1938-10-01	frwiki (July 1935: 5th and 11th Cuirassiers, 1st Chasseurs, 19th Dragoons),ours (men present after the call-up of 24 September)	medium
+fra_dlm2	fra_par	France	division	French light mechanised division, 1938	2nd Light Mechanised Division		48.546	2.654	80	1938-10-01	frwiki (made of the 5th Cavalry Division in July 1937),ours (men)	high
+fra_dlm1	fra_r6	France	division	French light mechanised division, 1938	1st Light Mechanised Division	Jean Flavigny	49.265	4.029	84	1938-10-01	frwiki (made of the 4th Cavalry Division in July 1935),ours (men present after the call-up of 24 September)	medium
+fra_rfm	fra_r6	France	brigade	French fortified region, 1938	Fortified Region of Metz		49.360	6.160	85	1938-10-01	memory,ours	low
+fra_rfl	fra_r20	France	brigade	French fortified region, 1938	Fortified Region of the Lauter		48.816	7.791	80	1938-10-01	memory,ours	low
+fra_rfs	fra_r20	France	brigade	French fortified region, 1938	Fortifications of the Rhine		48.262	7.449	65	1938-10-01	memory,ours	low
+fra_c19	fra_mil	France	corps		19th Army Corps, Algeria		36.732	3.087			memory	medium
+fra_dalg	fra_c19	France	division	French African division, 1938	Algiers Division		36.470	2.828	92	1938-10-01	memory,ours	low
+fra_dora	fra_c19	France	division	French African division, 1938	Oran Division		35.699	-0.636	92	1938-10-01	memory,ours	low
+fra_dcon	fra_c19	France	division	French African division, 1938	Constantine Division		36.365	6.615	92	1938-10-01	memory,ours	low
+fra_dtun	fra_mil	France	division	French African division, 1938	Troops of Tunisia		36.819	10.166	92	1938-10-01	memory,ours	low
+fra_dfes	fra_mil	France	division	French African division, 1938	Fez Region, Morocco		34.033	-5.000	92	1938-10-01	memory,ours	low
+fra_d4na	fra_r20	France	division	French North African division, 1938	4th North African Infantry Division		48.183	6.453	88	1938-10-01	frwiki (from 1937),ours	medium
+fra_d4c	fra_r16	France	division	French colonial division, 1938	4th Colonial Infantry Division	Maurice de Bazelaire de Ruppierre	43.604	1.444	85	1938-10-01	frwiki (from 1938),ours	medium

@@ -2,7 +2,7 @@
 # The war in WebAssembly against the war natively: every hash of every hour must be the same. Run through tools/dev/run, after tools/dev/build
 # and tools/dev/build-web. Arguments go to the program: --days 30 --seed 7
 cd "$(dirname "$(readlink -f "$0")")/../.."
-D=/home/bryan/ww2-data; N=$(basename "$PWD"); W=${WW2_DATA:-$D/out}
+D=/home/bryan/ww2-data; N=$(basename "$PWD"); W=${WW2_DATA:-$D/$(cat tools/dev/map)}
 . $D/web/emsdk/emsdk_env.sh > /dev/null 2>&1
 mkdir -p shots
 # WebAssembly reads the map as a browser gets it, natively it is the great files: LESS= to have both read those.

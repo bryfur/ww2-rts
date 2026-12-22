@@ -49,7 +49,9 @@ private:
     void funnels(const Seen& q);
     void fires(const Seen& q);
     void salvo(app::View& v, app::Game& g, const Salvo& s, int number, bool past);      // past: of the hour before
-    void stars(const Navy& n);
+    void lights(const Navy& n);                                 // who is lit up in the dark, and by whom
+    void stars();
+    uint32_t thrown(const Seen& q) const;
     void night(app::Game& g, const Seen& q);                    // searchlights; ships that hide nothing carry lights
     void signals(app::Game& g, const Seen& q);
     static Pose then(const Navy& n, int ship, double second);   // also before the hour that is laid out
@@ -64,6 +66,10 @@ private:
     std::unordered_map<int, Look> looks_;
     std::vector<Seen> seen_;
     struct Torn { Vec3 at; float age; uint32_t hash; float length, c, s; };
+    struct Beam_ { int by, at; Vec3 from, to; };                // from: from her towards the searchlight; to: where she is, from the eye
+    struct Star { Vec3 at; float on; uint32_t hash; };
+    std::vector<Beam_> beams_;
+    std::vector<Star> stars_;
     std::vector<Torn> torn_;                                    // ships that broke in two a moment ago
     std::vector<Hull> hulls_;
     std::vector<Way> ways_;

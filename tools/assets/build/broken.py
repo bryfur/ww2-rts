@@ -7,7 +7,7 @@ import sys, os, importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__
 from works import *
 import ruins
 CHAR, SOOT, PLANK = (.022, .019, .017), .30, (1.0, .9, .72)
-STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement')
+STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman', 'Russian', 'British', 'Norman', 'Mediterranean'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement')
 import kit
 class Blind:                                                            # windows without glass or frames: black holes
     def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: None if name.startswith('shutter') else old(m, o, al, up, w, h, 'dark', .5)
@@ -15,7 +15,7 @@ class Blind:                                                            # window
 def living(names=None):
     """{name: its four meshes}, from the modules that make them."""
     out = {}
-    for k in ('farm_pl', 'farm_east', 'farm_west', 'towns', 'yard'):
+    for k in ('farm_pl', 'farm_east', 'farm_west', 'farm_rest', 'towns', 'yard', 'west'):
         M = importlib.import_module(k); keep = M.model, folk_model(M); grab = lambda name, levels, *a, **q: list(levels); M.model = grab; old = keep[1]
         if old: old.model = grab
         try: out |= {n: v for n, v in M.build(names).items() if n.split('_')[0] in KINDS and n.split('_')[1] in STEMS and len(n.split('_')) == 3}

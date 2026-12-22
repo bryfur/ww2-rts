@@ -101,7 +101,7 @@ public:
 
 private:
     const campaign::Campaign* war_ = nullptr;
-    uint64_t near_ = 0;                                         // countries: ours, those we border on, those that look to us or we to them, and those that have learnt to fear one another with us
+    uint64_t near_ = 0;                                         // countries: ours, those we border on, those that look to us or we to them, those we fear or that fear us
     bool great_ = false;
     static uint64_t around(const campaign::Campaign& c, uint8_t me) {
         uint64_t to = 1ull << me;
@@ -110,8 +110,12 @@ private:
         if (!c.cabinets) return to;
         const auto& all = c.cabinets.data->powers;
         const int us = c.cabinets.power[me];
-        auto names = [&](int a, int b) { return std::find(all[size_t(a)].leans.begin(), all[size_t(a)].leans.end(), b) != all[size_t(a)].leans.end() || std::any_of(all[size_t(a)].wary.begin(), all[size_t(a)].wary.end(), [&](auto& w) { return w.first == b; }); };
-        for (size_t n = 1; us >= 0 && n < c.nations.size() && n < 64; ++n) if (const int p = c.cabinets.power[n]; p >= 0 && p != us && (names(p, us) || names(us, p))) to |= 1ull << n;
+        // Whom a looks to, or has learnt to fear by so many points at least (5 is what everybody has of everybody); and whoever's fleet and money weigh in all of Europe.
+        auto minds = [&](int a, int b, int least) {
+            const auto& p = all[size_t(a)];
+            return std::find(p.leans.begin(), p.leans.end(), b) != p.leans.end() || std::any_of(p.wary.begin(), p.wary.end(), [&](auto& w) { return w.first == b && w.second >= least; });
+        };
+        for (size_t n = 1; us >= 0 && n < c.nations.size() && n < 64; ++n) if (const int p = c.cabinets.power[n]; p >= 0 && p != us && (minds(us, p, 1) || minds(p, us, 10) || all[size_t(p)].weight >= 20)) to |= 1ull << n;
         return to;
     }
     int at_ = -1;

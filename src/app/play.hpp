@@ -75,7 +75,7 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
                 if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
-            } else if (what == "days") {                        // days H:M [no]: N again and again until then, as one who lets quiet times go by. What is asked he answers as it would be without him; "no": with the second answer. Nothing may be decided while he is not asked.
+            } else if (what == "days") {                        // days H:M [no]: N again and again until then, as one who lets quiet times go by. What is asked he answers as late as he can, and as it would be without him; "no": with the second answer. Nothing may be decided while he is not asked.
                 int h = 0, m = 0, presses = 0, asked = 0, past = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 const size_t say = a.size() > 1 && a[1] == "no" ? 1 : 0;
@@ -84,13 +84,13 @@ public:
                 std::map<std::string, int> open;                // questions that lie there, and when they are over
                 auto look = [&] {
                     for (auto& [id, due] : open) if (std::none_of(g.papers.begin(), g.papers.end(), [&, id = id](auto& q) { return q.id == id; })) {
-                        if (g.minutes() / 60 >= due) printf("PAST    %s, which waited until hour %d\n", id.c_str(), due), ++past, good_ = false;
+                        if (g.war && g.war->hour >= due) printf("PAST    %s, which waited until hour %d\n", id.c_str(), due), ++past, good_ = false;
                     }
                     open.clear();
                     for (auto& q : g.papers) if (q.kind == Paper::Question) open[q.id] = q.due;
                 };
                 for (int still = 0; still < 40 && g.minutes() - g.begins < h * 60 + m;) {
-                    for (auto& q : g.papers) if (q.kind == Paper::Question && q.answers.size() > 1) {
+                    for (auto& q : g.papers) if (q.kind == Paper::Question && q.answers.size() > 1 && g.war && (q.state || q.due - g.war->hour <= 24)) {
                         const size_t answer = say ? std::min(say, q.answers.size() - 1) : size_t(q.standing);
                         g.answers.push_back({q.id, int(answer)}), ++asked, open.erase(q.id);
                         printf("signed: %s: %s\n", q.title.c_str(), q.answers[answer].word.c_str());

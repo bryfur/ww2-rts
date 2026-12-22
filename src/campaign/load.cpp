@@ -542,7 +542,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     } else if (!why.empty()) notes.push_back("no war economy: " + why);
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
-    if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, calendar::dayOf(1939, 9, 1), calendar::dayOf(1939, 9, 1), c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
+    if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
     c.player = nation("Germany");
     c.begin();
     return true;

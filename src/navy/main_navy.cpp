@@ -1,5 +1,6 @@
 // navy [--days N] [--seed N] [--runs N] [--log] [--squadron NAME] [--routes]: the war at sea by itself, with the land war as history had it for a
 // background (who is at war, who holds Gdynia and Hel): for looking at the rules. With the whole war: out/campaign.
+#include "calendar.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
 #include <chrono>
@@ -9,6 +10,7 @@
 #include <map>
 using namespace navy;
 
+constexpr int kFirst = calendar::dayOf(1939, 9, 1), kHour = kFirst * 24;
 struct Land : Shore {
     const map::World& world;
     std::vector<uint8_t> near;                                  // who holds the nearest land, by 2 km
@@ -21,7 +23,7 @@ struct Land : Shore {
     }
     uint8_t germany = 0, poland = 0;
     Point gdynia, hel;
-    int fallsGdynia = 13 * 24, fallsHel = 31 * 24;
+    int fallsGdynia = kHour + 13 * 24, fallsHel = kHour + 31 * 24;
     uint8_t owner(Point p) const override {
         const int x = int((p.x + 4096000.0) / 4000 * 1), y = int((p.y + 3686400.0) / 4000 * 1);
         (void)x, (void)y;
@@ -58,10 +60,9 @@ int main(int argc, char** argv) {
     auto since = [&] { const double ms = std::chrono::duration<double, std::milli>(Clock::now() - t).count(); t = Clock::now(); return ms; };
     Navy start;
     std::vector<std::string> notes;
-    const int zero = 1339;                                      // hour 0 is 1 September 1939 until the one calendar is there
     Files files = findFiles();
     if (const char* oob = std::getenv("WW2_OOB")) files.oob = oob;
-    if (!read(files, world, zero, 1339, start, error, notes)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    if (!read(files, world, calendar::dayOf(1939, 9, 1), start, error, notes)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     printf("read in %.0f ms: %zu ships in %zu squadrons, %zu ports, %zu batteries\n", since(), start.ships.size(), start.squadrons.size(), start.book->ports.size(), start.batteries.size());
     for (auto& n : notes) printf("  %s\n", n.c_str());
     auto at = [](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return Point{int32_t(x), int32_t(y)}; };
@@ -85,14 +86,14 @@ int main(int argc, char** argv) {
     Land land(world);
     land.names = start.book->nations;
     auto id = [&](const char* n) { for (int i = 1; i < kNations; ++i) if (land.names[size_t(i)] == n) return uint8_t(i); return uint8_t(0); };
-    land.germany = id("Germany"), land.poland = id("Poland"), land.gdynia = at(18.54, 54.53), land.hel = at(18.79, 54.62), land.start = 285, land.player = land.germany;
+    land.germany = id("Germany"), land.poland = id("Poland"), land.gdynia = at(18.54, 54.53), land.hel = at(18.79, 54.62), land.start = kHour * 60 + 285, land.player = land.germany;
     const uint8_t uk = id("United Kingdom"), fr = id("France");
     std::map<std::string, int> fates;
     std::map<std::string, std::map<std::string, int>> of;
     double total = 0;
     for (int run = 0; run < runs; ++run) {
         Navy n = start;
-        land.seed = seed + uint64_t(run), land.foes = {}, land.friends = {}, land.fallen = {}, land.hour = 4;
+        land.seed = seed + uint64_t(run), land.foes = {}, land.friends = {}, land.fallen = {}, land.hour = kHour + 4;
         auto war = [&](uint8_t a, uint8_t b) { land.foes[a] |= 1ull << b, land.foes[b] |= 1ull << a; };
         auto pact = [&](uint8_t a, uint8_t b) { land.friends[a] |= 1ull << b, land.friends[b] |= 1ull << a; };
         war(land.germany, land.poland), pact(uk, fr);
@@ -103,17 +104,17 @@ int main(int argc, char** argv) {
         since();
         size_t heard = 0;
         uint64_t h = 0;
-        for (land.hour = 4; land.hour < days * 24; ++land.hour) {
-            if (land.hour == 59) war(uk, land.germany), pact(uk, land.poland), pact(fr, land.poland);
-            if (land.hour == 65) war(fr, land.germany);
-            land.fallen[land.poland] = land.hour > 36 * 24;
+        for (land.hour = kHour + 4; land.hour < kHour + days * 24; ++land.hour) {
+            if (land.hour == kHour + 59) war(uk, land.germany), pact(uk, land.poland), pact(fr, land.poland);
+            if (land.hour == kHour + 65) war(fr, land.germany);
+            land.fallen[land.poland] = land.hour > kHour + 36 * 24;
             land.needs.clear();
-            if (land.hour < land.fallsHel) { if (land.hour < 6 * 24 + 6) land.needs.push_back({land.germany, at(18.670, 54.408), 400}); else if (land.hour < land.fallsGdynia) land.needs.push_back({land.germany, at(18.52, 54.55), 800}); land.needs.push_back({land.germany, at(18.72, 54.66), 200}); }
+            if (land.hour < land.fallsHel) { if (land.hour < kHour + 6 * 24 + 6) land.needs.push_back({land.germany, at(18.670, 54.408), 400}); else if (land.hour < land.fallsGdynia) land.needs.push_back({land.germany, at(18.52, 54.55), 800}); land.needs.push_back({land.germany, at(18.72, 54.66), 200}); }
             n.plan(land);
-            if (log) for (auto& c : n.clashes) printf("%2d Sep %02d:%02d  %s\n", land.hour / 24 + 1, land.hour % 24, c.from / 60, c.name.c_str());
-            if (!watch.empty()) for (size_t k = 0; k < n.squadrons.size(); ++k) if (n.squadrons[k].name.rfind(watch, 0) == 0 && !n.squadrons[k].ships.empty()) { const Pose p = n.lead(int(k), 0); double lon, lat; map::unproject(p.x, p.y, lon, lat); const Ship& s = n.ships[size_t(n.squadrons[k].ships[0])]; printf("  %d/%02d %s: %.3f %.3f, %s%s, %d knots, port %d, path %zu, hull %d, fuel %d, %s\n", land.hour / 24 + 1, land.hour % 24, n.squadrons[k].name.c_str(), lon, lat, words(n.squadrons[k].task.order), p.moored ? " moored" : "", n.squadrons[k].knots, n.squadrons[k].port, n.squadrons[k].path.size(), s.hull, s.miles, words(Why(n.squadrons[k].why))); }
+            if (log) for (auto& c : n.clashes) printf("%2d Sep %02d:%02d  %s\n", land.hour / 24 - kFirst + 1, land.hour % 24, c.from / 60, c.name.c_str());
+            if (!watch.empty()) for (size_t k = 0; k < n.squadrons.size(); ++k) if (n.squadrons[k].name.rfind(watch, 0) == 0 && !n.squadrons[k].ships.empty()) { const Pose p = n.lead(int(k), 0); double lon, lat; map::unproject(p.x, p.y, lon, lat); const Ship& s = n.ships[size_t(n.squadrons[k].ships[0])]; printf("  %d/%02d %s: %.3f %.3f, %s%s, %d knots, port %d, path %zu, hull %d, fuel %d, %s\n", land.hour / 24 - kFirst + 1, land.hour % 24, n.squadrons[k].name.c_str(), lon, lat, words(n.squadrons[k].task.order), p.moored ? " moored" : "", n.squadrons[k].knots, n.squadrons[k].port, n.squadrons[k].path.size(), s.hull, s.miles, words(Why(n.squadrons[k].why))); }
             n.settle(land);
-            for (; heard < n.news.size(); ++heard) if (const News& e = n.news[heard]; log) printf("%2d Sep %02d:%02d  %s[%s] %s\n", e.hour / 24 + 1, e.hour % 24, e.second / 60, e.weight > 1 ? "** " : "", land.names[e.nation].c_str(), e.text.c_str());
+            for (; heard < n.news.size(); ++heard) if (const News& e = n.news[heard]; log) printf("%2d Sep %02d:%02d  %s[%s] %s\n", e.hour / 24 - kFirst + 1, e.hour % 24, e.second / 60, e.weight > 1 ? "** " : "", land.names[e.nation].c_str(), e.text.c_str());
         }
         total += since(), h = n.hash();
         Navy again = start;
@@ -122,7 +123,7 @@ int main(int argc, char** argv) {
         std::map<std::string, int> sunk;
         for (auto& s : n.ships) if (s.nation == land.poland || (s.gone() && runs == 1)) {
             std::string f = s.gone() ? s.fate : s.squadron >= 0 && n.squadrons[size_t(s.squadron)].port >= 0 ? "at " + n.book->ports[size_t(n.squadrons[size_t(s.squadron)].port)].name : "at sea";
-            const std::string when = s.gone() ? " on day " + std::to_string(s.endHour / 24 + 1) : "";
+            const std::string when = s.gone() ? " on day " + std::to_string(s.endHour / 24 - kFirst + 1) : "";
             if (runs == 1) printf("  %-28s %s%s\n", s.name.c_str(), f.c_str(), when.c_str());
             if (s.nation == land.poland) ++of[s.name][s.gone() ? (s.state == State::Sunk ? f.substr(0, f.find(',')) : f) : f];
         }

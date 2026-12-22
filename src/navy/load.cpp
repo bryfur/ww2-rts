@@ -54,7 +54,7 @@ Files findFiles() {
     return {};
 }
 
-bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::string& error, std::vector<std::string>& notes) {
+bool read(const Files& f, map::World& world, int day, Navy& out, std::string& error, std::vector<std::string>& notes) {
     auto open = [&](Table& t, const std::string& path) { if (t.read(path)) return true; error = "no " + path; return false; };
     auto book = std::make_shared<Book>();
     std::map<std::string, uint8_t> byName;
@@ -101,6 +101,7 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
         } else if (!p.station) { notes.push_back("no way into " + p.name); continue; }
         book->ports.push_back(std::move(p));
     }
+    if (Table t; open(t, f.navy + "/powers.tsv")) { for (auto& r : t.rows) if (const uint8_t c = nation(t.text(r, "country")), p = nation(t.text(r, "power")); c && p) book->power[c] = p; for (auto& p : book->ports) { std::string who = p.nation; for (auto& r : t.rows) if (t.text(r, "country") == who) { who = t.text(r, "power"); break; } p.power = nation(who); } } else return false;
     auto portOf = [&](const std::string& base, const std::string& lat, const std::string& lon) {
         if (const int i = book->port(base); i >= 0) return i;
         if (lat.empty()) return -1;
@@ -110,8 +111,6 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
         for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station) if (const double d = apart(book->ports[i].at, p); d < far) far = d, best = int(i);
         return best;
     };
-
-    if (Table t; open(t, f.navy + "/powers.tsv")) { for (auto& r : t.rows) if (const uint8_t c = nation(t.text(r, "country")), p = nation(t.text(r, "power")); c && p) book->power[c] = p; } else return false;
 
     // Classes and what stands for them on the map.
     Table classes, looks, more;
@@ -170,9 +169,9 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
     auto hourOf = [&](const std::string& s, int otherwise) {     // "1938-05-21", or shorter
         int y = 0, m = 0, d = 0;
         const int n = std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &d);
-        return n < 1 || y < 1000 ? otherwise : (calendar::dayOf(y, n > 1 ? m : 7, n > 2 ? d : 1) - zero) * 24;
+        return n < 1 || y < 1000 ? otherwise : calendar::dayOf(y, n > 1 ? m : 7, n > 2 ? d : 1) * 24;
     };
-    const int now = (day - zero) * 24;
+    const int now = day * 24;
     Table flotillas;
     if (!open(flotillas, f.oob + "/submarine_flotillas.tsv")) return false;
     struct Seat { std::string group; int port = -1; };

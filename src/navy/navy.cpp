@@ -72,21 +72,24 @@ std::string Navy::place(Point p) const {
 bool Navy::friendly(const Shore& s, uint8_t nation, int port) const {
     const Port& p = book->ports[size_t(port)];
     if (p.station) return true;
-    return s.lets(nation, holder(s, p.at));
+    return s.lets(nation, holder(s, p));
 }
 int Navy::sight(Point p, int h) const {
     // Twelve sea miles from a destroyer's bridge in clear weather; haze and fog by region and half day, commonest from April to July. The shares are ours.
+    if (clearHour_ != h) clearHour_ = h, clear_.clear();
+    const int area = (p.x / 150000 + 100) * 1000 + p.y / 150000 + 100, wide = (p.x / 300000 + 100) * 1000 + p.y / 300000 + 100;
+    for (auto& [a, m] : clear_) if (a == area) return m;
     double m = 24000;
-    const int area = (p.x / 300000 + 100) * 1000 + p.y / 300000 + 100;
-    const float luck = [&] { Navy k; k.seed_ = seed_, k.hour = h / 12 * 12; return k.chance(area, 1); }();
+    const float luck = [&] { Navy k; k.seed_ = seed_, k.hour = h / 12 * 12; return k.chance(wide, 1); }();
     if (book->weather) {
-        const map::Sky k = book->weather->at(h + 0.5, p.x, p.y);
+        const map::Sky k = book->weather->at(h + 0.5, (p.x / 150000 + 0.5) * 150000, (p.y / 150000 + 0.5) * 150000);
         if (k.snowing()) m = 3000;
         else if (k.rain > 1.5f) m = 5000;
         else if (k.rain > 0.3f) m = 10000;
         else if (k.cloud > 0.8f) m = 18000;
     }
-    return int(luck < 0.04f ? std::min(m, 1500.0) : luck < 0.16f ? std::min(m, 9000.0) : m);
+    clear_.push_back({area, int(luck < 0.04f ? std::min(m, 1500.0) : luck < 0.16f ? std::min(m, 9000.0) : m)});
+    return clear_.back().second;
 }
 bool Navy::dark(Point p, double second) const {
     double lon, lat;
@@ -480,7 +483,7 @@ int Navy::haven(const Shore& s, int k, bool neutral) const {
     for (size_t i = 0; i < book->ports.size(); ++i) {
         const Port& p = book->ports[i];
         if (p.station || int(i) == q.port) continue;
-        const uint8_t o = holder(s, p.at);
+        const uint8_t o = holder(s, p);
         if (!o || s.enemies(q.nation, o)) continue;
         const bool ours = o == q.nation, friends = s.lets(q.nation, o);
         if (neutral ? friends || s.war(o) : !friends) continue;
@@ -509,7 +512,7 @@ void Navy::join(const Shore& s) {
         Ship& a = ships[i];
         if ((a.state != State::Building && a.state != State::Refit) || a.due < 0 || a.due > hour) continue;
         const bool fresh = a.state == State::Building;
-        const uint8_t holds = book->ports[size_t(a.home)].station ? a.nation : holder(s, book->ports[size_t(a.home)].at);
+        const uint8_t holds = book->ports[size_t(a.home)].station ? a.nation : holder(s, book->ports[size_t(a.home)]);
         if (!s.lets(a.nation, holds)) { if (s.enemies(a.nation, holds)) a.state = State::Taken, a.endHour = hour, a.fate = "taken in the yard"; else a.due = hour + 24 * 30; continue; }
         a.state = State::Ready;
         if (a.berth < 0 && !book->ports[size_t(a.home)].station) moor(int(i), a.home);
@@ -531,7 +534,7 @@ void Navy::join(const Shore& s) {
         Ship& a = ships[i];
         if (a.gone() || a.home < 0 || a.state == State::Building || book->ports[size_t(a.home)].station || (a.squadron >= 0 && squadrons[size_t(a.squadron)].port < 0)) continue;
         const Point p = book->ports[size_t(a.home)].at;
-        const uint8_t o = holder(s, p);
+        const uint8_t o = holder(s, book->ports[size_t(a.home)]);
         if (!o || !s.enemies(a.nation, o)) continue;
         const bool sunk = chance(int(i), 5) < 0.7f;             // most crews had the time for it: Hel, Gdynia, later Cherbourg and Toulon
         give(int(i), sunk ? State::Scuttled : State::Taken, sunk ? Cause::Scuttled : Cause::Taken, o, p, 0, sunk ? "scuttled at " + book->ports[size_t(a.home)].name : "taken at " + book->ports[size_t(a.home)].name);
@@ -628,7 +631,7 @@ void Navy::arrive(const Shore& s, int k) {
     q.path.clear(), q.limit.clear(), q.run.clear(), q.gone = 0, q.sailed = -1, q.knots = 0;
     if (port.station) { q.station = p, q.back = hour + port.miles / std::max(8, knots(q, false)), q.home = p, q.task = {}; return; }
     q.port = p;
-    const uint8_t holds = holder(s, port.at);
+    const uint8_t holds = holder(s, port);
     if (s.war(q.nation) && holds && !s.lets(q.nation, holds) && !s.enemies(q.nation, holds)) {       // more than a day in a neutral's port, and he keeps the ship
         for (int i : q.ships) {
             Ship& a = ships[size_t(i)];
@@ -674,14 +677,16 @@ void Navy::look(const Shore& s) {
         std::vector<int> eyes;                                  // who looks for it
         for (size_t o = 0; o < squadrons.size(); ++o) if (here[o] && s.allied(uint8_t(n), squadrons[o].nation) && s.war(uint8_t(n))) eyes.push_back(int(o));
         std::vector<Point> ours;
-        for (auto& p : book->ports) if (!p.station && s.allied(uint8_t(n), holder(s, p.at))) ours.push_back(p.at);
+        for (auto& p : book->ports) if (!p.station && s.allied(uint8_t(n), holder(s, p))) ours.push_back(p.at);
+        std::vector<const Planes*> wings;
+        for (auto& p : s.planes) if (s.allied(uint8_t(n), p.nation)) wings.push_back(&p);
         const bool first = files.empty();
         files.resize(squadrons.size());
         for (size_t k = 0; k < squadrons.size(); ++k) {
             const Squadron& q = squadrons[k];
             Sight& f = files[k];
             if (q.ships.empty()) { f.hour = -1; continue; }
-            if (s.allied(uint8_t(n), q.nation) || !here[k]) continue;
+            if (!here[k] || (s.war(uint8_t(n)) && !first && !s.enemies(uint8_t(n), q.nation)) || s.allied(uint8_t(n), q.nation)) continue;
             auto note = [&](uint8_t flags) {
                 const Pose p = lead(int(k), 1800);
                 f.hour = hour, f.at = where[k], f.heading = p.speed > 1 ? int16_t((int(std::lround(p.heading * 57.29578)) + 360) % 360) : int16_t(-1), f.ships = uint8_t(std::min(200, fit(q))), f.kind = uint8_t(q.kind), f.flags = uint8_t(flags | (q.port >= 0 ? Sight::Port : 0));
@@ -697,7 +702,7 @@ void Navy::look(const Shore& s) {
             for (int o : eyes) if (std::abs(where[size_t(o)].x - where[k].x) < 25000) if (const double d = apart(where[size_t(o)], where[k]); d < eye) { seen = true, close = d < 9000; if (close) break; }
             for (auto& b : batteries) if (!b.given && s.allied(uint8_t(n), b.nation) && apart(b.at, where[k]) < eye) seen = true;
             if (!seen && !low) for (Point p : ours) if (apart(p, where[k]) < std::min(eye, 15000.0)) { seen = true; break; }
-            if (!seen && !night && clear > 6000) for (auto& p : s.planes) if (s.allied(uint8_t(n), p.nation)) if (const double d = apart(p.at, where[k]) / 1000; d < p.reach) {
+            if (!seen && !night && clear > 6000) for (const Planes* w : wings) if (const Planes& p = *w; std::abs(p.at.x - where[k].x) < p.reach * 1000 && std::abs(p.at.y - where[k].y) < p.reach * 1000) if (const double d = apart(p.at, where[k]) / 1000; d < p.reach) {
                 // A group that looks for ships near its field finds one in port on most days; far out at sea in one of ten. Ours.
                 const double c = (low ? 0.01 : q.port >= 0 ? 0.10 : 0.05) * std::sqrt(p.planes / 20.0) * (1.2 - d / p.reach);
                 if (chance(int(k) * 64 + n, 8, p.group) < c) { seen = true; break; }

@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     Water sea;
     sea.read(world);
     printf("the sea from the tiles: %.1f s\n", std::chrono::duration<double>(Clock::now() - t).count());
-    if (check) { Water file; const auto u = Clock::now(); file.read(world, "data/navy/europe.sea"); const double s = std::chrono::duration<double>(Clock::now() - u).count(); printf("from the file: %.2f s\n", s); return s > 0.5; }
+    if (check) { Water file; const auto u = Clock::now(); file.read(world, {"data/navy/europe.sea"}); const double s = std::chrono::duration<double>(Clock::now() - u).count(); printf("from the file: %.2f s\n", s); return s > 0.5; }
     if (!sea.store(world, "data/navy/europe.sea")) return fprintf(stderr, "cannot write data/navy/europe.sea\n"), 1;
 
     struct Job { std::string kind, name; std::vector<Point> through; std::vector<Point> way, anchors; };

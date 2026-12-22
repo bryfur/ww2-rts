@@ -8,6 +8,10 @@ from works import *
 import ruins
 CHAR, SOOT, PLANK = (.022, .019, .017), .30, (1.0, .9, .72)
 STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement')
+import kit
+class Blind:                                                            # windows without glass or frames: black holes
+    def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: None if name.startswith('shutter') else old(m, o, al, up, w, h, 'dark', .5)
+    def __exit__(s, *a): kit.Mesh.cell = s.old
 def living(names=None):
     """{name: its four meshes}, from the modules that make them."""
     out = {}
@@ -90,10 +94,12 @@ def burning(m, l, s, name, seed):
 def ruined(m, l, s, name, seed):
     """What is left in the end: masonry stands with broken tops, of timber hardly more than the lowest logs, and the chimney."""
     r = random.Random(seed); j = jag(seed + 13); wood = mats(m, name)[0] == 'logs'; lo, var = (.10, .10) if wood else (.55, .30); near = lambda x, y: math.exp(-min(math.hypot(abs(x) - s.a, abs(y) - s.b), 9) / 1.6)
+    if not wood: m.tri = [t for t in m.tri if not (abs(unit(cross(sub(t[1][0], t[0][0]), sub(t[2][0], t[0][0])))[2]) > .3 and max(v[0][2] for v in t) > 1.2)]          # floors and roofs are gone
     P = [r.random() * 6.28 for _ in range(2)]; slow = lambda x, y: .5 * math.sin(x * .62 + P[0]) + .5 * math.sin(y * .55 + P[1])      # broken in long slopes, ragged only by a hand or two
     top = lambda x, y: max(.12, min(s.eave, s.eave * (lo + var * slow(x, y) + (.05 if wood else .32) * near(x, y)) + (.12 if wood else .45) * j(x, y, 0))); cut(m, lambda p: p[2] - (top(p[0], p[1]) if l < 3 else s.eave * lo), (1.1, 2.4, 4.5, 30)[l] * s.big, 2.2, .22)
     m.poly([(-s.a * .97, -s.b * .97, .06), (s.a * .97, -s.b * .97, .06), (s.a * .97, s.b * .97, .06), (-s.a * .97, s.b * .97, .06)], 'flat', (.05, .045, .042))
     if l < 3: mess(m, l, s, name, -s.a * .85, s.a * .85, -s.b * .8, s.b * .8, .5 if wood else 1.1 + s.eave * .06, seed + 3, 44); mess(m, l, s, name, r.uniform(-.5, 0) * s.a, r.uniform(.2, .8) * s.a, -s.b - 1.8, -s.b, .5, seed + 4, 16)
+    if not wood: m.tri = [tuple((p, no, uv, (*(c * (.80 - .30 * min(1, max(0, p[2]) / s.eave)) for c in q[:3]), q[3])) for p, no, uv, q in t) for t in m.tri]          # soot
     if name.startswith(('Cottage', 'TownHouse')): x = r.uniform(-.3, .3) * s.a; m.box(x - .34, -.34, 0, x + .34, .34, s.top - .4, 'plaster' if wood else 'brick', .6, top='felt', plain=l > 2)
     return m
 def flat(l, kind):                                                       # 5 m of fence driven to the ground, or a wall fallen towards -y
@@ -117,7 +123,9 @@ STATES = {'Holed': holed, 'Half': half, 'Burning': burning, 'Ruin': ruined}
 SMALL = {f'Fence_{k}_Flat_1': (lambda l, k=k: flat(l, k)) for k in ('board', 'picket', 'rail', 'wattle')} | {'Wall_Flat_1': lambda l: flat(l, 'wall')} | {f'Debris_{k}_1': (lambda l, k=k: piece(l, k)) for k in ('beam', 'board', 'straw', 'tile', 'brick', 'stone', 'branch')}
 def build(only=None):
     out = {}; want = {n.rsplit('_', 2)[0] + '_' + n.rsplit('_', 1)[1] for n in only or () if n.split('_')[-2] in STATES} if only else None
-    for n, L in (living(want) if want is None or want else {}).items():
+    alive = living(want) if want is None or want else {}
+    with Blind(): dead = living(want) if alive else {}                   # what is burnt out has no glass and no doors
+    for n, L in alive.items():
         if not L[0].tri: print('nothing in', n, [len(m.tri) for m in L]); continue
         s = Shape(L[0]); burns = L[0].page == 0; seed = sum(map(ord, n))
         for k, f in STATES.items():
@@ -127,7 +135,7 @@ def build(only=None):
             for l in range(4):
                 big = s.big
                 for _ in range(5):                                      # larger pieces until it is within its number of triangles
-                    m = Mesh(L[l].page); m.coarse = l > 1; m.tri = list(L[l].tri); f(m, l, s, n, seed)
+                    m = Mesh(L[l].page); m.coarse = l > 1; m.tri = list((dead[n] if k == 'Ruin' else L)[l].tri); f(m, l, s, n, seed)
                     if m.count() <= (4500, 1500, 300, 60)[l]: break
                     s.big *= 1.4
                 s.big = big; M.append(m)

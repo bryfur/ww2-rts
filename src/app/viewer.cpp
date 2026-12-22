@@ -105,7 +105,7 @@ public:
             for (int k = 0; k < i.count; ++k) {
                 const double x = x_ + i.x + (k % n - (n - 1) * 0.5) * step, y = y_ + i.y + (k / n - (n - 1) * 0.5) * step;
                 render::Models::Instance o{};
-                o.at = {float(x - ex), float(y - ey), v.terrain.groundAt(x, y) * v.terrain.frame.exag - float(ez)};
+                o.at = {float(x - ex), float(y - ey), groundOf(v, i, x, y) - float(ez)};
                 o.yaw = i.yaw, o.scale = i.scale, o.tint = o.paint = 0x00808080, o.model = uint32_t(i.model);
                 o.roll = i.roll + i.drive * float(std::fmod(v.time, 600));
                 o.aim = int16_t(std::clamp(i.aim / 3.14159265f, -1.0f, 1.0f) * 32767), o.pitch = int16_t(std::clamp(i.pitch / 3.14159265f, -1.0f, 1.0f) * 32767);
@@ -124,6 +124,10 @@ public:
         }
     }
 private:
+    static float groundOf(View& v, const Item& i, double x, double y) {
+        const float z = v.terrain.groundAt(x, y) * v.terrain.frame.exag;
+        return v.models.pack().models[size_t(i.model)].kind == render::Pack::Ship ? std::max(z, 0.0f) : z;       // a ship lies at the height of the sea
+    }
     // Round and round; every ten seconds it stops for three, and a tank fires twice while it stands.
     void rides(View& v, const Item& i) {
         const render::Pack& p = v.models.pack();

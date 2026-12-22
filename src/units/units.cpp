@@ -1,4 +1,5 @@
 #include "app/game.hpp"
+#include "physics/layer/record.hpp"
 #include "counters.hpp"
 #include "eyes.hpp"
 #include "fire.hpp"
@@ -120,7 +121,7 @@ private:
             if (it != had.end()) s = std::move(*it);
             else {
                 auto n = std::make_unique<Ground>();
-                n->ids = t.ids, n->key = t.key, n->ox = t.scene.x, n->oy = t.scene.y, dress(v, g, t, n->field), s = std::move(n), anew = true;
+                n->ids = t.ids, n->key = t.key, n->ox = n->field.ox = t.scene.x, n->oy = n->field.oy = t.scene.y, n->field.lain = [&g](int32_t cx, int32_t cy, int kind) { return physics::shelledAt(g.war, cx, cy)[size_t(kind)]; }, dress(v, g, t, n->field), s = std::move(n), anew = true;
             }
             s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
             stages_.push_back(std::move(s));

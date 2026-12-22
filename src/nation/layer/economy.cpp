@@ -117,7 +117,7 @@ public:
         else if (!closed_ && over()) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
         else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
         lived_ = now;
-        if (war != war_ || whose_ != nation_) war_ = war, whose_ = nation_, asked_.clear(), paperDay_ = -1, draft_ = seen_ = eco().policy, stale_ = true, build();
+        if (war != war_ || whose_ != nation_) war_ = war, whose_ = nation_, asked_.clear(), paperDay_ = -1, kind_ = 0, draft_ = seen_ = eco().policy, stale_ = true, build();
         if (!war_ && !alone_) {
             const int day = int(g.minutes() / 1440);
             for (int i = 0; i < 40 && own_.today() < day; ++i) step();
@@ -327,7 +327,8 @@ private:
         tabs_.push_back({"Men", "Every man called up leaves a farm, a pit or a lathe. Men combed out of shops and offices need months to learn.",
             {{"Called up in a month", false, {{"Army", "callup.army", 400000, 1000, ""}, {"Air force", "callup.air", 150000, 1000, ""}, {"Navy", "callup.navy", 60000, 500, ""}}},
              {"Who is taken", false, {{"Oldest, born in (age)", "oldest", 1927, 1, "y"}, {"Youngest, born in (age)", "youngest", 1927, 1, "Y"}, {"Skilled men kept at work", "protect", 1000, 10, "‰"}, {"Moved to arms works", "comb", 160000, 1000, ""}}}}});
-        Tab army{"Divisions", "Raising begins on the first of the month. Security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here.", {{"Divisions", false, {}}}};
+        Tab army{"Divisions", book().data->names.german ? "Raising begins on the first of the month. Security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here."
+                                                        : "Raising begins on the first of the month.", {{"Divisions", false, {}}}};
         tabs_.push_back(army);
         tabs_.push_back({"Railway", "Who goes first when there are not wagons enough, and which front gets what is short.",
             {all("Railway", "rail.", load, kLoadName, kLoads), {"Railway troops", false, {{"Builders relaying track", "railtroops", 1000, 10, "‰"}}}, all("Fronts", "front.", front, kFrontName, kFronts)}});
@@ -730,7 +731,7 @@ private:
             if (kind_ == int(i)) p.t.box(row.x0 - 4 * s, row.y0, r.x1, row.y1, alpha(kInk, 0.07f));
             p.sign(r.x0, y, t.name, 13.5f);
             p.type(c1, y, field ? std::to_string(field) : "-", 14, field ? kInk : kFaint, Right), p.type(c2, y, home ? std::to_string(home) : "-", 14, home ? kInk : kFaint, Right);
-            if (t.id == "garrison") continue;
+            if (t.id == "garrison" && d.names.german) continue;       // his security divisions; elsewhere the word means garrisons
             step(p, c3, y, "raise." + t.id, get(draft_, "raise." + t.id), 20);
             step(p, c4, y, "disband." + t.id, get(draft_, "disband." + t.id), field);
         }

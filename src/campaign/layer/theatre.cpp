@@ -207,7 +207,7 @@ bool Theatre::hours(Game& g, int hour) {
     for (;;) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
-        c.step();
+        c.step(), stage_.heard(c);
         if (c.hour < 5) continue;                               // war is declared in the hour before
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
             eve_ = false;

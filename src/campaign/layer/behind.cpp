@@ -26,7 +26,7 @@ void Behind::clear() {
 void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known) {
     if (!chart_) return;
     const bool hour = hour_ != c.hour;
-    if (hour) losses_.hear(c), hour_ = c.hour;
+    hour_ = c.hour;
     if (v.camera.dist > kNear) {                                // nobody could be seen
         std::lock_guard lock(mutex_);
         wanted_ = -1, ready_.clear(), stand_ = {}, x_ = 1e18;

@@ -16,6 +16,7 @@ public:
     void init(deploy::Chart& chart, const battlefield::Layout& layout, Game& g);        // adds its outfits to Game::outfits
     // Once a frame, after the divisions have been put among Game::stands. `known`: as for Stage.
     void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known);
+    void heard(const campaign::Campaign& c) { losses_.hear(c); }
     void clear();
     void stop();
 private:

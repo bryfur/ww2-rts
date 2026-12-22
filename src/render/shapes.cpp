@@ -216,7 +216,7 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[kThingKinds][
     for (int k = Stable; k < kThingKinds; ++k) for (int lod = 0; lod < 2; ++lod) range[k][lod] = kindInfo(ThingKind(k)).like == kThingKinds ? ShapeRange{0, 0} : range[kindInfo(ThingKind(k)).like][lod];     // until their models are there
 }
 
-void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out) {
+void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out, float down) {
     const size_t first = out.size();
     Builder b{out};
     const bool rail = br.kind == CrossingKind::RailBridge || br.kind == CrossingKind::RailOverRoad, gone = br.state == BridgeState::Blown || br.state == BridgeState::Military;
@@ -275,7 +275,7 @@ void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out) {
     };
     // Piers between the spans, and the walls the ends rest on.
     for (int i = 1; i < n; ++i) {
-        const float x = -L / 2 + span * float(i), cap = i > l0 && i < l1 ? -clear + 0.5f : -thick;       // piers under what fell are stumps
+        const float x = -L / 2 + span * float(i), cap = i > l0 && i < l1 ? -thick + (thick - clear + 0.5f) * down * down : -thick;       // piers under what fell are stumps
         if (timber) {
             for (float y : {-W * 0.8f, 0.0f, W * 0.8f}) b.beam({x, y * 1.15f, foot}, {x, y, cap}, 0.3f, 0.3f, Boards);
             if (cap > -clear) b.beam({x, -W, -thick - 0.4f}, {x, W, -thick - 0.4f}, 0.3f, 0.3f, Boards), b.beam({x, -W * 0.85f, -clear * 0.8f - 0.3f}, {x, W * 0.85f, -thick - 0.5f}, 0.15f, 0.2f, Boards);
@@ -300,15 +300,24 @@ void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out) {
             under(x0, x1);
             continue;
         }
-        // Fallen: each half hangs from its end into the water, or lies there as rubble.
-        const float m = (x0 + x1) / 2, low = -clear - 0.4f, z0 = i == l0 ? -0.2f : low + 1, z1 = i == l1 - 1 ? -0.2f : low + 1;
-        if (stone && !rail) {
+        // Fallen, or on its way: it breaks in the middle, and each half goes down as a whole, hanging from its end or following the pier. Stone lies there as rubble.
+        const float m = (x0 + x1) / 2, low = -clear - 0.4f, fall = down * down;
+        if (stone && !rail && down >= 1) {
             for (int k = 0; k < 6; ++k) { const float x = x0 + span * (0.15f + 0.14f * float(k)), r = 0.9f + unit32(mix32(i, k, 92)) * 1.4f, y = (unit32(mix32(k, i, 93)) - 0.5f) * W; b.beam({x - r, y, -clear - 0.6f}, {x + r, y + r * 0.5f, -clear + 0.5f}, r * 1.5f, r, Stone); }
-        } else {
-            b.beam({x0, 0, z0}, {m - span * 0.06f, 0.5f, low}, 2 * W, thick, body), b.beam({x1, 0, z1}, {m + span * 0.06f, -0.4f, low}, 2 * W, thick, body);
-            if (truss) for (float s : {-1.0f, 1.0f}) {
-                b.beam({x0, s * W, z0}, {m, s * W * 1.5f, low + 2.5f}, 0.45f, 0.45f, Steel), b.beam({x1, s * W, z1}, {m - 2, s * W * 0.4f, low + 3.5f}, 0.45f, 0.45f, Steel);
-                b.beam({(x0 + m) / 2, s * W, (z0 + low) / 2}, {(x0 + m) / 2 + 3, s * W * 1.6f, low + 4}, 0.35f, 0.35f, Steel), b.beam({(x1 + m) / 2, s * W, (z1 + low) / 2}, {(x1 + m) / 2 - 2, s * W * 0.2f, low + 5}, 0.35f, 0.35f, Steel);
+        } else for (int side = 0; side < 2; ++side) {
+            const size_t from = out.size();
+            side ? deck(m, x1) : deck(x0, m), side ? under(m, x1) : under(x0, m);
+            const bool held = side ? i == l1 - 1 : i == l0;
+            const float end = side ? x1 : x0, high = held ? -0.2f * fall : (low + 1) * fall, slope = std::atan2(low * fall - high, span / 2), roll = (side ? -0.10f : 0.13f) * fall * (unit32(mix32(i, side, 94)) + 0.5f);
+            const float ca = std::cos(slope), sa = std::sin(slope), cr = std::cos(roll), sr = std::sin(roll);
+            for (size_t k = from; k < out.size(); ++k) for (Vec3* q : {&out[k].p, &out[k].n}) {
+                const bool point = q == &out[k].p;
+                Vec3 v = *q;
+                if (point) v.x -= end;
+                v = {v.x, v.y * cr - v.z * sr, v.y * sr + v.z * cr};
+                const float ahead = side ? -v.x : v.x, x = ahead * ca - v.z * sa, z = ahead * sa + v.z * ca;
+                *q = {side ? -x : x, v.y, z};
+                if (point) q->x += end, q->z += high;
             }
         }
     }

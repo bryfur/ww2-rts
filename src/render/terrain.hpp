@@ -46,6 +46,7 @@ public:
     void reworn(uint64_t tile);
     // What is dug and blown out of the ground: whoever knows of craters and trenches puts them in, and may ask after them. The rest is done here.
     physics::Earth earth;
+    Bridges& bridges() { return bridges_; }         // for one that falls while somebody looks
     bool patient = false;                           // the sheets are finished before the picture is
     void shutdown();
     ~Terrain() { shutdown(); }

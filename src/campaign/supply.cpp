@@ -117,6 +117,8 @@ void Campaign::supplies() {
                 else if (track[size_t(q)] < 100 && !front) {    // engineers work outwards from the railhead
                     // German railway troops put lines in Poland back at roughly 10 km a day each. Invented: others are slower;
                     uint8_t o2 = owner[size_t(q)];
+                    // First the bridge, if one is down there. Only while they are there does it go on.
+                    if (auto down = std::find_if(bridges.begin(), bridges.end(), [&](const Bridge& b) { return b.cell == q && b.rail && b.state == Bridge::Blown && !b.battle; }); down != bridges.end()) { mend(*down, 6); continue; }
                     // the Soviet Union also has to change the gauge. Without an enemy left they get on twice as fast.
                     int rate = (o2 == soviet_ ? 9 : home && o2 == home.nation ? std::clamp(20 + home.metres / kMetres, 20, 60) : nations[o2].skill > 0 ? 30 : 15) * (quiet_[o2] ? 2 : 1);
                     track[size_t(q)] = uint8_t(std::min(100, track[size_t(q)] + rate));

@@ -77,7 +77,7 @@ def crane(v):
 def derrick(v):
     """A light mast crane of wood, held by ropes: for walls and girders."""
     v.props['thin'] = 1; h = v.part('hull'); L = v.level; n = (7, 5, 4, 3)[L]; h.box(-1.2, 1.2, -.12, .12, 0, .22, 'wood', 2); h.box(-.12, .12, -1.2, 1.2, 0, .22, 'wood', 2); h.tube([(0, 0, .2), (0, 0, 9.0)], .14, n, 'log', 3, r2=.10)
-    for a in range(0, 360, 90): c, s = math.cos(math.radians(a + 45)), math.sin(math.radians(a + 45)); h.tube([(0, 0, 8.9), (6.5 * c, 6.5 * s, 0)], .014, 3, 'rope', 2, caps=False)
+    for a in range(0, 360, 90): c, s = math.cos(math.radians(a + 45)), math.sin(math.radians(a + 45)); h.tube([(q * c, q * s, 8.9 * (1 - q / 6.5)) for q in (0, 5.9, 6.2, 6.5)], .014, 3, 'rope', 2, caps=False)          # short pieces near the ground: the game's shadow takes the box of every low triangle
     t = v.part('turret', (0, 0, .5), 'hull'); t.tube([(.15, 0, .6), (4.6, 0, 7.2)], .10, n, 'log', 3, r2=.075); t.tube([(.0, 0, 8.8), (4.6, 0, 7.2)], .014, 3, 'rope', 1, caps=False); t.tube([(4.6, 0, 7.1), (4.6, 0, 2.2)], .014, 3, 'rope', 2, caps=False); t.box(3.4, 5.8, -.10, .10, 1.9, 2.15, 'bridge', 1); t.tube([(3.7, 0, 2.15), (4.6, 0, 3.0), (5.5, 0, 2.15)], .012, 3, 'rope', 1)
     h.lathe([(-.30, 0), (-.30, .16), (.30, .16), (.30, 0)], v.seg(9), (-.75, 0, .72), 'y', 'rope', 1); [h.box(-.95, -.55, *sorted((s * .34, s * .40)), .2, 1.0, 'steel', 1) for s in (1, -1)]; v.place('crew_1', (-1.2, .6, 0), (1, -.4, 0)); v.place('crew_2', (-1.2, -.6, 0), (1, .4, 0))
 

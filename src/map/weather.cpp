@@ -126,19 +126,22 @@ std::shared_ptr<const Weather::Ground> Weather::ground(int day) const {
     const int from = day - begin_ > 100 || begin_ < -first_ ? day - 100 : std::max(day - 100, -first_);        // not from before the table, unless the war itself begins there
     for (size_t c = 0; c < g->mud.size(); ++c) {
         const int cell = int(c);
-        float wet = std::clamp((value(Soil, from, cell) - 0.27f) * 220, 0.0f, 30.0f), frost = 0, cold = 0, snow = value(Snow, from, cell);
+        float wet = std::clamp((value(Soil, from, cell) - 0.27f) * 220, 0.0f, 30.0f), frost = 0, cold = 0, ice = 0, snow = value(Snow, from, cell);
         for (int d = from; d < day; ++d) {
             const float t = value(Mean, d, cell), rain = value(Rain, d, cell);
             float in = 0;
             if (t < 0.6f) snow = snow * 0.97f + rain * 0.95f;                               // fresh snow settles
             else { const float melt = std::min(snow, 0.7f * t + 0.1f * rain); snow -= melt, in = rain + melt * 2.2f; }
             frost = t < 0 ? std::min(120.0f, frost - 0.75f * t / (1 + snow / 9)) : std::max(0.0f, frost - 1.5f * t);
-            cold = std::clamp(cold - t, 0.0f, 900.0f);
+            // Ice: the water has to cool first, then it grows with the root of the cold; it thaws from above and below, 0.7 cm for a degree and day.
+            const float more = std::max(0.0f, cold - t - 8);
+            cold = std::clamp(cold - t, 0.0f, 8.0f);
+            ice = t < 0 ? std::sqrt(ice * ice + 5.3f * more) : std::max(0.0f, ice - 0.7f * t);
             wet = std::clamp(wet + in - (frost > 3 ? 0.2f : 1.3f + 0.17f * std::max(0.0f, t) + 0.05f * wet), 0.0f, 34.0f);
         }
         const float soft = std::clamp((wet - 3) / 22, 0.0f, 1.0f);
         g->mud[c] = soft * soft * (3 - 2 * soft) * std::clamp(1 - frost / 7, 0.06f, 1.0f), g->frost[c] = frost, g->snow[c] = snow;
-        g->ice[c] = cold > 8 ? 2.3f * std::sqrt(cold - 8) : 0;
+        g->ice[c] = ice;
     }
     std::lock_guard l(mutex_);
     if (grounds_.size() > 12) grounds_.erase(grounds_.begin());

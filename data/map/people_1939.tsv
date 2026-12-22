@@ -1,0 +1,102 @@
+# People in towns about 1939, where Wikidata has none or a wrong area. From the censuses named, rounded; figures as commonly
+# quoted for the town within its borders of the time. Used for the size of towns on the map and the order of names.
+name	lon	lat	people	source
+Warszawa	21.012	52.230	1289000	estimate of the Polish statistical office for 1939
+Łódź	19.457	51.768	672000	estimate for 1939
+Lwów	24.030	49.840	318000	estimate for 1939
+Poznań	16.925	52.406	272000	estimate for 1939
+Kraków	19.937	50.061	259000	estimate for 1939
+Wilno	25.280	54.687	209000	estimate for 1939
+Bydgoszcz	18.008	53.123	141000	estimate for 1939
+Częstochowa	19.124	50.812	138000	estimate for 1939
+Katowice	19.024	50.259	134000	estimate for 1939
+Sosnowiec	19.104	50.286	130000	estimate for 1939
+Lublin	22.568	51.247	122000	estimate for 1939
+Gdynia	18.531	54.519	120000	estimate for 1939
+Chorzów	18.950	50.298	110000	estimate for 1939
+Białystok	23.169	53.133	107000	estimate for 1939
+Toruń	18.604	53.014	80000	estimate for 1939
+Radom	21.147	51.403	90000	estimate for 1939
+Kalisz	18.091	51.762	81000	estimate for 1939
+Kielce	20.628	50.866	72000	estimate for 1939
+Grodno	23.830	53.678	60000	estimate for 1939
+Brześć	23.700	52.094	55000	estimate for 1939
+Grudziądz	18.754	53.484	60000	estimate for 1939
+Piotrków	19.703	51.405	51000	census 1931
+Pińsk	26.103	52.115	36000	estimate for 1939
+Wieluń	18.570	51.220	16000	estimate for 1939
+Kłobuck	18.937	50.907	8000	estimate for 1939
+Krzepice	18.727	50.969	4600	estimate for 1939
+Danzig	18.647	54.352	250000	census May 1939
+Berlin	13.405	52.520	4339000	census May 1939
+Hamburg	9.993	53.551	1712000	census May 1939
+Wien	16.373	48.208	1770000	census May 1939, within the old border
+München	11.576	48.137	829000	census May 1939
+Köln	6.960	50.938	772000	census May 1939
+Leipzig	12.373	51.340	707000	census May 1939
+Essen	7.012	51.456	667000	census May 1939
+Dresden	13.738	51.050	630000	census May 1939
+Breslau	17.033	51.108	629000	census May 1939
+Frankfurt	8.682	50.111	553000	census May 1939
+Düsseldorf	6.776	51.226	541000	census May 1939
+Dortmund	7.466	51.514	542000	census May 1939
+Königsberg	20.511	54.706	372000	census May 1939
+Stettin	14.553	53.429	268000	census May 1939, within the old border
+Prag	14.421	50.088	928000	estimate for 1939
+Paris	2.352	48.857	2830000	census 1936
+Marseille	5.370	43.296	620000	census 1936, corrected after the war
+Lyon	4.835	45.764	460000	census 1936, corrected after the war
+London	-0.128	51.507	8615000	estimate for 1939, Greater London
+Roma	12.496	41.903	1156000	census 1936
+Milano	9.190	45.464	1116000	census 1936
+Madrid	-3.704	40.417	1090000	census 1940
+Barcelona	2.170	41.387	1081000	census 1940
+Budapest	19.040	47.498	1050000	estimate for 1939, within the old border
+București	26.103	44.433	870000	estimate for 1939
+Beograd	20.457	44.787	320000	estimate for 1939
+Moskva	37.618	55.756	4137000	census January 1939
+Leningrad	30.315	59.939	3191000	census January 1939
+Kiev	30.523	50.450	847000	census January 1939
+Kharkov	36.231	49.993	833000	census January 1939
+Baku	49.867	40.409	809000	census January 1939
+Gorky	44.002	56.327	644000	census January 1939
+Odessa	30.733	46.482	604000	census January 1939
+Tbilisi	44.783	41.715	519000	census January 1939
+Rostov	39.701	47.236	510000	census January 1939
+Dnepropetrovsk	35.046	48.465	501000	census January 1939
+Stalino	37.803	48.015	462000	census January 1939
+Stalingrad	44.517	48.708	445000	census January 1939
+Kazan	49.106	55.796	402000	census January 1939
+Kuybyshev	50.150	53.196	390000	census January 1939
+Saratov	46.034	51.533	376000	census January 1939
+Voronezh	39.200	51.661	327000	census January 1939
+Yaroslavl	39.884	57.626	298000	census January 1939
+Zaporozhye	35.139	47.838	289000	census January 1939
+Tula	37.618	54.193	272000	census January 1939
+Minsk	27.561	53.902	239000	census January 1939
+Smolensk	32.045	54.783	157000	census January 1939
+Gomel	30.987	52.441	144000	census January 1939
+Vitebsk	30.204	55.191	167000	census January 1939
+Sevastopol	33.525	44.617	112000	census January 1939
+Helsinki	24.938	60.170	305000	estimate for 1939
+Stockholm	18.069	59.329	590000	estimate for 1939
+Oslo	10.752	59.914	275000	estimate for 1939, within the old border
+Kaunas	23.904	54.898	154000	estimate for 1939
+Riga	24.105	56.950	385000	census 1935
+Tallinn	24.753	59.437	144000	estimate for 1939
+Istanbul	28.950	41.014	790000	census 1940
+Ankara	32.854	39.920	157000	census 1940
+Izmir	27.139	38.413	184000	census 1940
+Bursa	29.060	40.193	77000	census 1940
+Adana	35.322	36.988	88000	census 1940
+Athínai	23.728	37.984	1124000	census 1940, with Piraeus
+Thessaloníki	22.944	40.640	278000	census 1940
+Sofia	23.324	42.698	400000	estimate for 1939
+Lisboa	-9.139	38.717	694000	census 1940
+Nápoli	14.268	40.852	866000	census 1936
+Torino	7.687	45.070	629000	census 1936
+Zürich	8.541	47.376	336000	estimate for 1939
+Amsterdam	4.890	52.374	794000	estimate for 1939
+Rotterdam	4.478	51.923	612000	estimate for 1939
+Bruxelles	4.352	50.847	910000	estimate for 1939, with the suburbs
+København	12.568	55.676	843000	estimate for 1939

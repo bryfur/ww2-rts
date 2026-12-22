@@ -62,6 +62,44 @@ int main(int argc, char** argv) {
         float h = a->height[(int((v - floor(v)) * kCells) + 1) * kHeightN + int((u - floor(u)) * kCells) + 1] * kHeightScale + kHeightBase;
         check(h >= p.lo && h <= p.hi, p.n, h);
     }
+    // The road network, if it is there. Known places, by today's coordinates.
+    auto at = [&](double lon, double lat, double r, auto f) { double x, y; project(lon, lat, x, y); return f(x - r, y - r, x + r, y + r); };
+    if (w.hasNet()) {
+        auto length = [](const std::vector<Line>& v) { double m = 0; for (auto& l : v) for (size_t i = 1; i < l.size(); ++i) m += std::hypot(l.xy[2 * i] - l.xy[2 * i - 2], l.xy[2 * i + 1] - l.xy[2 * i - 1]); return m / 1000; };
+        struct { const char* n; double lon, lat, r; RoadClass least; double lo, hi; } road[] = {
+            {"a main road runs through Klobuck, km", 18.937, 50.907, 1500, RoadClass::Main, 2, 12}, {"streets of old Warsaw, km", 21.012, 52.249, 700, RoadClass::Street, 8, 60},
+            {"Autobahn south of Berlin, km", 13.0, 52.29, 6000, RoadClass::Highway, 5, 60}, {"no motorway at Czestochowa (A1, 2019), km", 19.05, 50.85, 4000, RoadClass::Highway, 0, 0},
+            {"no motorway round Paris (A86), km", 2.45, 48.80, 6000, RoadClass::Highway, 0, 0}, {"roads in Normandy, km", -0.62, 49.15, 3000, RoadClass::Minor, 20, 200},
+            {"roads by Stalingrad, km", 44.5, 48.7, 8000, RoadClass::Secondary, 10, 400}, {"no roads in the North Sea, km", 3, 56, 9000, RoadClass::Track, 0, 0}};
+        for (auto& q : road) { double km = at(q.lon, q.lat, q.r, [&](double a0, double b0, double a1, double b1) { return length(w.roads(a0, b0, a1, b1, q.least)); }); check(km >= q.lo && km <= q.hi, q.n, km); }
+        struct { const char* n; double lon, lat, r, lo, hi; } river[] = {{"Vistula at Warsaw, width m", 21.03, 52.24, 1200, 200, 900}, {"Rhine at Cologne, width m", 6.965, 50.94, 900, 250, 600},
+            {"Volga at Ulyanovsk without its reservoir, width m", 48.50, 54.32, 6000, 300, 1200}, {"Liswarta by Krzepice, width m", 18.73, 50.975, 2500, 2, 30}};
+        for (auto& q : river) { double wide = 0; for (auto& l : at(q.lon, q.lat, q.r, [&](double a0, double b0, double a1, double b1) { return w.rivers(a0, b0, a1, b1); })) wide = std::max(wide, double(l.width)); check(wide >= q.lo && wide <= q.hi, q.n, wide); }
+        size_t kinds[int(CrossingKind::Count)] = {};
+        for (auto& c : at(18.95, 50.95, 20000, [&](double a0, double b0, double a1, double b1) { return w.crossings(a0, b0, a1, b1); })) ++kinds[int(c.kind)];
+        check(kinds[int(CrossingKind::RoadBridge)] > 60, "road bridges within 20 km of Mokra", double(kinds[int(CrossingKind::RoadBridge)]));
+        check(kinds[int(CrossingKind::Level)] > 20, "level crossings within 20 km of Mokra", double(kinds[int(CrossingKind::Level)]));
+        check(kinds[int(CrossingKind::RailBridge)] > 3, "rail bridges within 20 km of Mokra", double(kinds[int(CrossingKind::RailBridge)]));
+        // Pieces of one line meet at the edges of their squares, and every bed lies within reach of the ground.
+        double off = 0, bed = 0;
+        size_t pieces = 0;
+        for (auto& l : at(18.95, 50.95, 20000, [&](double a0, double b0, double a1, double b1) { return w.railBeds(a0, b0, a1, b1); }))
+            for (size_t i = 0; i < l.size(); ++i) { double d = std::fabs(l.z[i] - w.height(l.xy[2 * i], l.xy[2 * i + 1])); bed = std::max(bed, d), off += d, ++pieces; }
+        check(pieces > 0 && bed < 16, "railway beds by Mokra: furthest from the ground, m", bed);
+        check(pieces > 0 && off / double(pieces) < 3, "railway beds by Mokra: mean distance from the ground, m", off / double(std::max<size_t>(1, pieces)));
+    } else printf("      no europe.net: roads not tested\n");
+    if (w.landSide) {
+        auto look = [&](double lon, double lat) { double x, y; project(lon, lat, x, y); return w.look(x, y); };
+        check(look(-1.2, 48.9).divider() == Divider::Hedges, "hedges in the Normandy bocage", 1);
+        check(look(18.9, 50.97).layout() == Layout::Strips && look(18.9, 50.97).style() == Style::Polish, "strip fields and Polish houses at Mokra", 1);
+        check(look(32.1, 49.1).layout() == Layout::Huge, "collective farms in the Ukraine", 1);
+        check(look(27, 63).conifer > 128 && look(-0.6, 49.1).conifer < 80, "conifers in Finland, not in Normandy", look(27, 63).conifer);
+    }
+    {   // Land put back to 1939: old water where polders are now, dry valleys where reservoirs are.
+        struct { const char* n; double lon, lat; bool water; } spot[] = {{"Flevoland is water", 5.5, 52.45, true}, {"Tsimlyansk reservoir is land", 42.8, 48.0, false}, {"Kremenchuk reservoir is land", 32.75, 49.25, false},
+            {"Rybinsk reservoir is land", 38.4, 58.5, false}, {"Solina reservoir is land", 22.47, 49.36, false}, {"Lake Ladoga is water", 31.5, 60.8, true}, {"Lake Geneva is water", 6.5, 46.45, true}, {"IJsselmeer is water", 5.3, 52.8, true}};
+        for (auto& q : spot) { double x, y; project(q.lon, q.lat, x, y); check((w.cover(x, y) == Water) == q.water, q.n, w.cover(x, y)); }
+    }
     for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;
         project(19.5, 50.8, x, y);

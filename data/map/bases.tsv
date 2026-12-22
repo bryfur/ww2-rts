@@ -1,0 +1,1038 @@
+# Airfields and ports of September 1939, as points. "general histories": put down by us, to about 1 km. "wikidata Q...": opened by 1939
+# according to Wikidata (CC0); names are often today's, `size` 1 means unknown or small, and nation is that of today's country as it
+# was in 1939: owner() on the map is right where the border has moved. size: 1 small to 5 greatest (ours).
+kind	name	nation	lon	lat	size	note	source
+airfield	Okęcie	Poland	20.967	52.166	3	Warsaw	general histories
+airfield	Warszawa-Mokotów	Poland	21.000	52.205	2	Warsaw	general histories
+airfield	Bielany	Poland	20.950	52.290	1		general histories
+airfield	Dęblin	Poland	21.890	51.552	3	air force school	general histories
+airfield	Kraków-Rakowice	Poland	19.990	50.080	3	2nd air regiment	general histories
+airfield	Poznań-Ławica	Poland	16.826	52.421	3	3rd air regiment	general histories
+airfield	Toruń	Poland	18.546	53.029	3	4th air regiment	general histories
+airfield	Wilno-Porubanek	Poland	25.285	54.637	3	5th air regiment	general histories
+airfield	Lwów-Skniłów	Poland	23.956	49.812	3	6th air regiment	general histories
+airfield	Lida	Poland	25.330	53.880	2		general histories
+airfield	Puck	Poland	18.413	54.722	2	naval air wing, seaplanes	general histories
+airfield	Gdynia-Rumia	Poland	18.420	54.575	1		general histories
+airfield	Katowice-Muchowiec	Poland	19.034	50.238	1		general histories
+airfield	Łódź-Lublinek	Poland	19.398	51.722	2		general histories
+airfield	Częstochowa-Kucelin	Poland	19.170	50.790	1		general histories
+airfield	Bydgoszcz	Poland	17.978	53.097	2		general histories
+airfield	Grudziądz	Poland	18.780	53.525	2	air force school	general histories
+airfield	Radom-Sadków	Poland	21.213	51.389	2		general histories
+airfield	Świdnik	Poland	22.691	51.240	1		general histories
+airfield	Mielec	Poland	21.462	50.322	1	aircraft works	general histories
+airfield	Brześć-Adamkowo	Poland	23.896	52.108	1		general histories
+airfield	Małaszewicze	Poland	23.530	52.020	2		general histories
+airfield	Stanisławów	Poland	24.690	48.880	1		general histories
+airfield	Krosno	Poland	21.732	49.682	1		general histories
+airfield	Berlin-Tempelhof	Germany	13.402	52.473	3		general histories
+airfield	Berlin-Staaken	Germany	13.120	52.535	2		general histories
+airfield	Berlin-Gatow	Germany	13.138	52.475	2		general histories
+airfield	Jüterbog-Damm	Germany	13.050	52.010	2		general histories
+airfield	Neuhausen near Königsberg	Germany	20.640	54.770	2		general histories
+airfield	Jesau	Germany	20.570	54.570	2		general histories
+airfield	Gerdauen	Germany	21.300	54.360	1		general histories
+airfield	Heiligenbeil	Germany	19.950	54.360	2		general histories
+airfield	Elbing	Germany	19.420	54.140	2		general histories
+airfield	Stolp-Reitz	Germany	17.260	54.480	3		general histories
+airfield	Stolpmünde	Germany	16.860	54.580	1		general histories
+airfield	Kolberg	Germany	15.590	54.200	2		general histories
+airfield	Köslin	Germany	16.260	54.210	1		general histories
+airfield	Neustettin	Germany	16.730	53.690	1		general histories
+airfield	Schönfeld-Crössinsee	Germany	16.040	53.440	1		general histories
+airfield	Stargard-Klützow	Germany	14.950	53.310	2		general histories
+airfield	Finsterwalde	Germany	13.670	51.610	2		general histories
+airfield	Cottbus	Germany	14.300	51.770	2		general histories
+airfield	Liegnitz	Germany	16.180	51.180	2		general histories
+airfield	Breslau-Gandau	Germany	16.980	51.120	2		general histories
+airfield	Breslau-Schöngarten	Germany	16.886	51.103	2		general histories
+airfield	Brieg	Germany	17.380	50.850	2		general histories
+airfield	Oels	Germany	17.330	51.190	1		general histories
+airfield	Neudorf near Oppeln	Germany	17.980	50.630	2		general histories
+airfield	Gleiwitz	Germany	18.670	50.270	2		general histories
+airfield	Nieder-Ellguth	Germany	18.130	50.540	1		general histories
+airfield	Ottmuth	Germany	17.990	50.460	1		general histories
+airfield	Rosenberg	Germany	18.420	50.900	1		general histories
+airfield	Zipser Neudorf	Slovakia	20.550	48.940	2		general histories
+airfield	Greifswald	Germany	13.380	54.090	2		general histories
+airfield	Barth	Germany	12.710	54.340	2		general histories
+airfield	Westerland	Germany	8.340	54.913	2		general histories
+airfield	Jever	Germany	7.890	53.530	2		general histories
+airfield	Wien-Aspern	Germany	16.480	48.220	2		general histories
+airfield	Wien-Schwechat	Germany	16.500	48.110	2		general histories
+airfield	Le Bourget	France	2.441	48.969	3	Paris	general histories
+airfield	Reims-Champagne	France	4.050	49.310	2		general histories
+airfield	Dijon-Longvic	France	5.090	47.270	2		general histories
+airfield	Metz-Frescaty	France	6.132	49.072	2		general histories
+airfield	Biggin Hill	United Kingdom	0.033	51.331	2	Fighter Command	general histories
+airfield	Hornchurch	United Kingdom	0.206	51.538	2	Fighter Command	general histories
+airfield	Tangmere	United Kingdom	-0.706	50.846	2	Fighter Command	general histories
+airfield	Duxford	United Kingdom	0.131	52.091	2	Fighter Command	general histories
+airfield	Scampton	United Kingdom	-0.551	53.308	2	Bomber Command	general histories
+airfield	Wyton	United Kingdom	-0.108	52.357	2	Bomber Command	general histories
+airfield	Waalhaven	Netherlands	4.440	51.880	2	Rotterdam	general histories
+airfield	Schiphol	Netherlands	4.764	52.308	2		general histories
+airfield	Valkenburg	Netherlands	4.418	52.166	1		general histories
+airfield	Evere	Belgium	4.420	50.890	2	Brussels	general histories
+airfield	Malmi	Finland	25.043	60.254	2	Helsinki	general histories
+airfield	Fornebu	Norway	10.610	59.895	2	Oslo	general histories
+airfield	Sola	Norway	5.638	58.877	2	Stavanger	general histories
+airfield	Kjeller	Norway	11.036	59.969	1		general histories
+airfield	Bromma	Sweden	17.942	59.354	2	Stockholm	general histories
+airfield	Kastrup	Denmark	12.650	55.620	2	Copenhagen	general histories
+airfield	Aalborg	Denmark	9.850	57.093	1		general histories
+airfield	Roma-Ciampino	Italy	12.595	41.799	2		general histories
+airfield	Guidonia	Italy	12.741	42.000	2		general histories
+airfield	Budapest-Budaörs	Hungary	18.981	47.451	2		general histories
+airfield	Zemun	Yugoslavia	20.390	44.830	2	Belgrade	general histories
+airfield	Tatoi	Greece	23.783	38.109	2	Athens	general histories
+airfield	București-Băneasa	Romania	26.102	44.503	2		general histories
+airfield	Pipera	Romania	26.120	44.510	2		general histories
+airfield	Smolensk	Soviet Union	32.025	54.824	2		general histories
+airfield	Minsk	Soviet Union	27.550	53.865	2		general histories
+airfield	Kiev-Zhulyany	Soviet Union	30.450	50.402	2		general histories
+airfield	Moscow-Tushino	Soviet Union	37.430	55.825	2		general histories
+airfield	Leningrad-Pushkin	Soviet Union	30.330	59.685	2		general histories
+port	Danzig	Danzig	18.660	54.400	4	port	general histories
+port	Gdynia	Poland	18.545	54.530	4	port and naval base	general histories
+port	Hel	Poland	18.790	54.602	1	naval base	general histories
+port	Hamburg	Germany	9.960	53.540	5	port	general histories
+port	Bremen	Germany	8.770	53.110	4	port	general histories
+port	Bremerhaven	Germany	8.570	53.560	4	port	general histories
+port	Wilhelmshaven	Germany	8.150	53.515	4	naval base	general histories
+port	Kiel	Germany	10.150	54.330	4	naval base	general histories
+port	Lübeck	Germany	10.690	53.880	3	port	general histories
+port	Rostock	Germany	12.100	54.120	2	port	general histories
+port	Swinemünde	Germany	14.270	53.910	3	naval base	general histories
+port	Stettin	Germany	14.590	53.440	4	port	general histories
+port	Königsberg	Germany	20.480	54.700	3	port	general histories
+port	Pillau	Germany	19.900	54.645	3	naval base	general histories
+port	Memel	Germany	21.130	55.700	2	port and naval base	general histories
+port	Emden	Germany	7.190	53.350	3	port	general histories
+port	Rotterdam	Netherlands	4.450	51.900	5	port	general histories
+port	Amsterdam	Netherlands	4.920	52.385	4	port	general histories
+port	Den Helder	Netherlands	4.780	52.960	2	naval base	general histories
+port	Vlissingen	Netherlands	3.590	51.445	2	port	general histories
+port	Antwerpen	Belgium	4.390	51.250	5	port	general histories
+port	Zeebrugge	Belgium	3.200	51.335	2	port	general histories
+port	Oostende	Belgium	2.920	51.235	2	port	general histories
+port	Dunkerque	France	2.360	51.045	4	port	general histories
+port	Calais	France	1.860	50.965	2	port	general histories
+port	Boulogne	France	1.590	50.725	2	port	general histories
+port	Le Havre	France	0.130	49.480	5	port	general histories
+port	Rouen	France	1.060	49.440	3	port	general histories
+port	Cherbourg	France	-1.620	49.645	3	port and naval base	general histories
+port	Brest	France	-4.490	48.380	4	naval base	general histories
+port	Lorient	France	-3.360	47.735	3	naval base	general histories
+port	Saint-Nazaire	France	-2.200	47.275	4	port	general histories
+port	Nantes	France	-1.590	47.205	3	port	general histories
+port	La Pallice	France	-1.220	46.160	3	port	general histories
+port	Bordeaux	France	-0.555	44.860	4	port	general histories
+port	Marseille	France	5.350	43.320	5	port	general histories
+port	Toulon	France	5.920	43.115	4	naval base	general histories
+port	London	United Kingdom	0.040	51.505	5	port	general histories
+port	Portsmouth	United Kingdom	-1.105	50.805	4	naval base	general histories
+port	Southampton	United Kingdom	-1.405	50.895	5	port	general histories
+port	Plymouth	United Kingdom	-4.180	50.370	4	naval base	general histories
+port	Dover	United Kingdom	1.325	51.122	2	port	general histories
+port	Chatham	United Kingdom	0.540	51.400	3	naval base	general histories
+port	Harwich	United Kingdom	1.280	51.945	2	port and naval base	general histories
+port	Hull	United Kingdom	-0.290	53.740	4	port	general histories
+port	Newcastle	United Kingdom	-1.560	54.970	4	port	general histories
+port	Rosyth	United Kingdom	-3.450	56.020	4	naval base	general histories
+port	Scapa Flow	United Kingdom	-3.080	58.900	4	naval base	general histories
+port	Glasgow	United Kingdom	-4.300	55.862	5	port	general histories
+port	Liverpool	United Kingdom	-3.000	53.410	5	port	general histories
+port	Bristol and Avonmouth	United Kingdom	-2.700	51.500	4	port	general histories
+port	Cardiff	United Kingdom	-3.160	51.460	4	port	general histories
+port	Belfast	United Kingdom	-5.910	54.615	4	port	general histories
+port	Dublin	Ireland	-6.210	53.348	3	port	general histories
+port	Gibraltar	Gibraltar	-5.360	36.135	4	naval base	general histories
+port	Valletta	Malta	14.518	35.893	4	naval base	general histories
+port	Oslo	Norway	10.740	59.905	3	port	general histories
+port	Bergen	Norway	5.310	60.398	3	port and naval base	general histories
+port	Trondheim	Norway	10.400	63.440	3	port	general histories
+port	Narvik	Norway	17.420	68.427	4	port, Swedish iron ore	general histories
+port	Kristiansand	Norway	7.990	58.140	2	port and naval base	general histories
+port	Stavanger	Norway	5.735	58.975	2	port	general histories
+port	Horten	Norway	10.490	59.425	2	naval base	general histories
+port	Tromsø	Norway	18.960	69.650	2	port	general histories
+port	Göteborg	Sweden	11.930	57.700	4	port	general histories
+port	Stockholm	Sweden	18.110	59.320	3	port	general histories
+port	Karlskrona	Sweden	15.590	56.160	3	naval base	general histories
+port	Luleå	Sweden	22.160	65.580	3	port, iron ore, closed by ice in winter	general histories
+port	Malmö	Sweden	12.995	55.615	3	port	general histories
+port	København	Denmark	12.610	55.695	4	port and naval base	general histories
+port	Esbjerg	Denmark	8.430	55.465	2	port	general histories
+port	Aarhus	Denmark	10.220	56.155	2	port	general histories
+port	Helsinki	Finland	24.955	60.165	3	port	general histories
+port	Turku	Finland	22.220	60.435	3	port and naval base	general histories
+port	Hanko	Finland	22.965	59.820	2	port	general histories
+port	Petsamo	Finland	31.050	69.620	1	port, open all year	general histories
+port	Viipuri	Finland	28.740	60.710	3	port	general histories
+port	Tallinn	Estonia	24.770	59.445	3	port	general histories
+port	Paldiski	Estonia	24.050	59.350	1	port	general histories
+port	Riga	Latvia	24.095	56.960	4	port	general histories
+port	Liepāja	Latvia	21.000	56.520	3	port	general histories
+port	Ventspils	Latvia	21.550	57.395	2	port	general histories
+port	Leningrad	Soviet Union	30.210	59.890	5	port	general histories
+port	Kronstadt	Soviet Union	29.770	59.985	4	naval base	general histories
+port	Murmansk	Soviet Union	33.050	68.980	3	port, open all year	general histories
+port	Polyarny	Soviet Union	33.450	69.200	2	naval base	general histories
+port	Archangel	Soviet Union	40.510	64.540	4	port, closed by ice in winter	general histories
+port	Odessa	Soviet Union	30.755	46.495	4	port	general histories
+port	Sevastopol	Soviet Union	33.530	44.620	4	naval base	general histories
+port	Nikolayev	Soviet Union	31.985	46.955	4	port and shipyards	general histories
+port	Novorossiysk	Soviet Union	37.790	44.720	3	port	general histories
+port	Batumi	Soviet Union	41.645	41.650	3	port, oil	general histories
+port	Rostov	Soviet Union	39.700	47.210	3	port	general histories
+port	Baku	Soviet Union	49.870	40.355	4	port, oil	general histories
+port	Astrakhan	Soviet Union	48.030	46.340	3	port	general histories
+port	Constanța	Romania	28.660	44.165	4	port, oil	general histories
+port	Galați	Romania	28.050	45.430	3	port	general histories
+port	Varna	Bulgaria	27.905	43.190	3	port	general histories
+port	Burgas	Bulgaria	27.480	42.485	2	port	general histories
+port	Istanbul	Turkey	28.975	41.020	4	port	general histories
+port	Izmir	Turkey	27.135	38.440	3	port	general histories
+port	Peiraiás	Greece	23.630	37.940	4	port	general histories
+port	Salamis	Greece	23.540	37.965	3	naval base	general histories
+port	Thessaloníki	Greece	22.930	40.635	3	port	general histories
+port	Split	Yugoslavia	16.440	43.505	2	port	general histories
+port	Kotor	Yugoslavia	18.690	42.430	3	naval base	general histories
+port	Fiume	Italy	14.430	45.325	3	port	general histories
+port	Triest	Italy	13.755	45.640	4	port	general histories
+port	Pola	Italy	13.840	44.875	3	naval base	general histories
+port	Venezia	Italy	12.310	45.440	4	port and naval base	general histories
+port	Genova	Italy	8.910	44.410	5	port	general histories
+port	La Spezia	Italy	9.840	44.100	4	naval base	general histories
+port	Livorno	Italy	10.300	43.555	3	port	general histories
+port	Napoli	Italy	14.270	40.840	4	port and naval base	general histories
+port	Taranto	Italy	17.220	40.475	4	naval base	general histories
+port	Brindisi	Italy	17.950	40.645	3	port and naval base	general histories
+port	Bari	Italy	16.860	41.135	3	port	general histories
+port	Messina	Italy	15.565	38.195	3	port and naval base	general histories
+port	Palermo	Italy	13.370	38.130	3	port	general histories
+port	Cagliari	Italy	9.110	39.205	2	port and naval base	general histories
+port	Durazzo	Albania	19.450	41.310	2	port	general histories
+port	Barcelona	Spain	2.180	41.365	4	port	general histories
+port	Bilbao	Spain	-3.020	43.320	3	port, iron ore	general histories
+port	El Ferrol	Spain	-8.240	43.480	3	naval base	general histories
+port	Cádiz	Spain	-6.285	36.535	3	port and naval base	general histories
+port	Cartagena	Spain	-0.985	37.595	3	naval base	general histories
+port	Vigo	Spain	-8.730	42.240	3	port	general histories
+port	Lisboa	Portugal	-9.150	38.700	4	port	general histories
+port	Porto (Leixões)	Portugal	-8.700	41.185	3	port	general histories
+port	Reykjavík	Iceland	-21.935	64.150	2	port	general histories
+airfield	Johannisthal Air Field	Germany	13.517	52.433	1	opened 1909	wikidata Q563799
+airfield	Issoudun Le Fay Airport	France	2.041	46.889	1	opened 1938	wikidata Q2875392
+airfield	Montauban Airport	France	1.377	44.027	1	opened 1911	wikidata Q2875541
+airfield	Toussus-le-Noble Airport	France	2.106	48.751	1	opened 1907	wikidata Q2742383
+airfield	Locarno airfield	Switzerland	8.879	46.161	1	opened 1939	wikidata Q381639
+airfield	Wiener Neustadt East airfield	Germany	16.260	47.843	1	opened 1915	wikidata Q571356
+airfield	Bernay - Saint-Martin Airport	France	0.567	49.103	1	opened 1935	wikidata Q2875418
+airfield	Niort - Marais Poitevin Airport	France	-0.394	46.313	1	opened 1910	wikidata Q2875559
+airfield	Lessay Airfield	France	-1.505	49.203	1	opened 1923	wikidata Q2875526
+airfield	Sint-Truiden Air Base	Belgium	5.195	50.789	1	opened 1936	wikidata Q240119
+airfield	Avranches Le Val Saint-Pere airfield	France	-1.406	48.661	1	opened 1934	wikidata Q2875388
+airfield	Moissac Airport	France	1.127	44.086	1	opened 1935	wikidata Q2875437
+airfield	Châtillon-sur-Seine Aerodrome	France	4.579	47.845	1	opened 1918	wikidata Q2875453
+airfield	Cuers-Pierrefeu Airport	France	6.127	43.248	1	opened 1916	wikidata Q2875461
+airfield	Haguenau airfield	France	7.819	48.797	1	opened 1916	wikidata Q2875491
+airfield	Zeltweg Air Base	Germany	14.748	47.204	1	opened 1937	wikidata Q172864
+airfield	Montbéliard – Courcelles Aerodrome	France	6.791	47.487	1	opened 1933	wikidata Q2875548
+airfield	Nancy - Malzéville Airport	France	6.206	48.724	1	opened 1909	wikidata Q2875556
+airfield	Royal Air Force Station Alconbury	United Kingdom	-0.229	52.373	1	opened 1938	wikidata Q564876
+airfield	Beynes Thiverval Airport	France	1.909	48.844	1	opened 1930	wikidata Q2875423
+airfield	Gers Airport	France	0.602	43.688	1	opened 1936	wikidata Q2875382
+airfield	Atatürk Airport	Turkey	28.814	40.976	1	opened 1912	wikidata Q86473
+airfield	Kiewit airfield	Belgium	5.375	50.970	1	opened 1909	wikidata Q2345535
+airfield	Fano Airfield	Italy	13.027	43.826	1	opened 1930	wikidata Q29759
+airfield	St. Gallen-Altenrhein Airport	Switzerland	9.562	47.485	1	opened 1927	wikidata Q689836
+airfield	Zell am See airfield	Germany	12.791	47.292	1	opened 1934	wikidata Q689419
+airfield	Pontarlier Airfield	France	6.329	46.908	1	opened 1930	wikidata Q2875583
+airfield	Charleville-Mézières Airfield	France	4.643	49.785	1	opened 1923	wikidata Q2875441
+airfield	Flers - Saint-Paul airfield	France	-0.595	48.750	1	opened 1937	wikidata Q2875471
+airfield	Dieppe - Saint-Aubin airfield	France	1.085	49.883	1	opened 1934	wikidata Q2875465
+airfield	Aerodrome Abbeville	France	1.831	50.142	1	opened 1922	wikidata Q2234508
+airfield	Aston Down	United Kingdom	-2.124	51.708	1	opened 1938	wikidata Q4810966
+airfield	Royal Air Force Station Kenley	United Kingdom	-0.095	51.303	1	opened 1917	wikidata Q3415041
+airfield	Sherburn-in-Elmet Airfield	United Kingdom	-1.218	53.784	1	opened 1917	wikidata Q3914095
+airfield	Korotych (airdrome and airfield)	Soviet Union	36.014	49.974	1	opened 1925	wikidata Q4234070
+airfield	Gorskaya airfield, Sestroretsk	Soviet Union	30.014	60.033	1	opened 1937	wikidata Q4073656
+airfield	Hucknall Aerodrome	United Kingdom	-1.218	53.014	1	opened 1916	wikidata Q3207377
+airfield	Aurel Vlaicu Flight School	Romania	26.979	45.217	1	opened 1939	wikidata Q4822210
+airfield	Castle Bromwich Aerodrome	United Kingdom	-1.787	52.517	1	opened 1915	wikidata Q5050000
+airfield	Christchurch Airfield	United Kingdom	-1.745	50.736	1	opened 1926	wikidata Q5109057
+airfield	Perth Airport	United Kingdom	-3.372	56.439	1	opened 1936	wikidata Q3915010
+airfield	Fürstenwalde Aerodrome	Germany	14.096	52.390	1	opened 1915	wikidata Q1433594
+airfield	Kramatorsk Airport	Soviet Union	37.629	48.706	1	opened 1930	wikidata Q20529086
+airfield	Eschborn Airfield	Germany	8.557	50.133	1	opened 1937	wikidata Q5397178
+airfield	Logovardi Airport	Yugoslavia	21.426	41.024	1	opened 1935	wikidata Q1024665
+airfield	Brandis-Waldpolenz Airbase	Germany	12.657	51.328	1	opened 1934	wikidata Q1433537
+airfield	Maupertus-sur-Mer Airfield	France	-1.475	49.651	1	opened 1937	wikidata Q20981708
+airfield	Farkashegyi aerodrome	Hungary	18.910	47.490	1	opened 1929	wikidata Q996444
+airfield	Sarreguemines Airport	France	7.107	49.127	1	opened 1932	wikidata Q1433836
+airfield	Palermo-Boccadifalco Airport	Italy	13.313	38.111	1	opened 1931	wikidata Q1432299
+airfield	Mátyásföld Airport	Hungary	19.204	47.498	1	opened 1916	wikidata Q1212666
+airfield	Gdańsk-Wrzeszcz airport	Poland	18.600	54.394	1	opened 1919	wikidata Q1433567
+airfield	Chartres – Métropole airfield	France	1.524	48.459	1	opened 1909	wikidata Q1836780
+airfield	Arosa airfield	Switzerland	9.681	46.785	1	opened 1932	wikidata Q1433477
+airfield	Asiago Airport	Italy	11.517	45.888	1	opened 1924	wikidata Q1115876
+airfield	Venice-Lido Airport	Italy	12.388	45.429	1	opened 1915	wikidata Q1433925
+airfield	Cambrai-Niergnies Airport	France	3.264	50.141	1	opened 1935	wikidata Q767789
+airfield	Chambéry Aerodrome	France	5.977	45.561	1	opened 1913	wikidata Q1836802
+airfield	Sternenfeld Airport	Switzerland	7.631	47.556	1	opened 1920	wikidata Q1433510
+airfield	Vöslau airfield	Germany	16.259	47.964	1	opened 1927	wikidata Q875379
+airfield	Château-Thierry – Belleau Aerodrome	France	3.356	49.067	1	opened 1934	wikidata Q1836833
+airfield	Flughafen Esch-sur-Alzette	Luxembourg	5.978	49.510	1	opened 1937	wikidata Q13102601
+airfield	Börgönd Airport	Hungary	18.500	47.131	1	opened 1936	wikidata Q855170
+airfield	Bourges Airport	France	2.370	47.061	1	opened 1928	wikidata Q730221
+airfield	Belfort Chaux airfield	France	6.831	47.701	1	opened 1935	wikidata Q1651915
+airfield	Buochs Airfield	Switzerland	8.397	46.974	1	opened 1928	wikidata Q1433540
+airfield	Calamocha Airport	Spain	-1.304	40.900	1	opened 1929	wikidata Q20466500
+airfield	Hawarden Airport	United Kingdom	-2.978	53.178	1	opened 1939	wikidata Q923310
+airfield	Villacoublay Air Base	France	2.200	48.773	1	opened 1936	wikidata Q1894366
+airfield	RAF Andover	United Kingdom	-1.525	51.209	1	opened 1917	wikidata Q7275133
+airfield	Hendon Aerodrome	United Kingdom	-0.246	51.600	1	opened 1910	wikidata Q5713557
+airfield	Saint-Inglevert Airfield	France	1.736	50.883	1	opened 1920	wikidata Q2875622
+airfield	Vienne - Reventin airfield	France	4.828	45.463	1	opened 1932	wikidata Q2875668
+airfield	Naval Air Station Whiddy Island	Ireland	-9.500	51.689	1	opened 1918	wikidata Q6981722
+airfield	Hounslow Heath Aerodrome	United Kingdom	-0.389	51.461	1	opened 1914	wikidata Q5913299
+airfield	Baltiysk	Soviet Union	19.868	54.603	1	opened 1930	wikidata Q2900764
+airfield	Merville – Calonne Airport	France	2.640	50.617	1	opened 1936	wikidata Q2875863
+airfield	Malmen Airbase	Sweden	15.523	58.398	1	opened 1912	wikidata Q6744357
+airfield	RoAF 95th Air Base	Romania	26.910	46.522	1	opened 1920	wikidata Q5620582
+airfield	Sedan - Douzy Airfield	France	5.037	49.659	1	opened 1909	wikidata Q2875637
+airfield	Pontoise – Cormeilles Aerodrome	France	2.041	49.097	1	opened 1937	wikidata Q2875890
+airfield	North Weald Airfield	United Kingdom	0.154	51.722	1	opened 1916	wikidata Q2875884
+airfield	Saint-Pierre-d'Oléron Airport	France	-1.316	45.959	1	opened 1936	wikidata Q2875620
+airfield	Tern Hill Airfield	United Kingdom	-2.534	52.871	1	opened 1916	wikidata Q7275626
+airfield	RNAS Kingsnorth	United Kingdom	0.602	51.423	1	opened 1914	wikidata Q7277156
+airfield	RAF Roborough	United Kingdom	-4.109	50.422	1	opened 1938	wikidata Q7275546
+airfield	RAF New Romney	United Kingdom	0.944	51.002	1	opened 1917	wikidata Q7275495
+airfield	RAF Thornaby	United Kingdom	-1.300	54.533	1	opened 1929	wikidata Q7275628
+airfield	East Fortune Airfield	United Kingdom	-2.717	56.000	1	opened 1916	wikidata Q7275293
+airfield	Roye-Amy Airfield	France	2.809	49.645	1	opened 1930	wikidata Q7375220
+airfield	RAF Wellingore	United Kingdom	-0.525	53.078	1	opened 1937	wikidata Q7275665
+airfield	RAF Sawbridgeworth	United Kingdom	0.116	51.841	1	opened 1916	wikidata Q7275552
+airfield	RAF Detling	United Kingdom	0.593	51.305	1	opened 1916	wikidata Q7275276
+airfield	RAF Sutton Bridge	United Kingdom	0.195	52.760	1	opened 1926	wikidata Q7275613
+airfield	RAF Stradishall	United Kingdom	0.514	52.135	1	opened 1938	wikidata Q7275602
+airfield	RAF Carlisle	United Kingdom	-2.960	54.927	1	opened 1938	wikidata Q7275219
+airfield	Weybourne Airfield	United Kingdom	1.121	52.950	1	opened 1939	wikidata Q7275678
+airfield	RAF Usworth	United Kingdom	-1.475	54.915	1	opened 1916	wikidata Q7275647
+airfield	RNAS Prawle Point	United Kingdom	-3.716	50.219	1	opened 1917	wikidata Q7277159
+airfield	Fowlmere Airfield	United Kingdom	0.058	52.079	1	opened 1918	wikidata Q7275327
+airfield	RAF Collyweston	United Kingdom	-0.502	52.603	1	opened 1918	wikidata Q7275249
+airfield	RAF Silloth	United Kingdom	-3.360	54.869	1	opened 1939	wikidata Q7275565
+airfield	RAF Upavon	United Kingdom	-1.778	51.291	1	opened 1912	wikidata Q7275646
+airfield	United States Naval Air Station Queenstown	Ireland	-8.217	51.833	1	opened 1918	wikidata Q16902331
+airfield	Épiez Aerodrome	France	5.619	48.545	1	opened 1918	wikidata Q15216697
+airfield	Goussancourt Airdrome	France	3.669	49.166	1	opened 1918	wikidata Q16839773
+airfield	Foucaucourt Aerodrome	France	5.121	48.996	1	opened 1918	wikidata Q15218276
+airfield	Lemmes Aerodrome	France	5.272	49.070	1	opened 1918	wikidata Q16932487
+airfield	Lisle-en-Barrois Aerodrome	France	5.136	48.901	1	opened 1918	wikidata Q16932887
+airfield	Francheville Aerodrome	France	3.042	48.853	1	opened 1918	wikidata Q15218346
+airfield	Lay-Saint-Remy Aerodrome	France	5.746	48.687	1	opened 1918	wikidata Q16932279
+airfield	Béthelainville Aerodrome	France	5.230	49.167	1	opened 1918	wikidata Q15206310
+airfield	Chailly-en-Brie Aerodrome	France	3.127	48.774	1	opened 1918	wikidata Q15208815
+airfield	Belrain Aerodrome	France	5.304	48.853	1	opened 1918	wikidata Q15198324
+airfield	Delouze Aerodrome	France	5.534	48.572	1	opened 1918	wikidata Q15213575
+airfield	May-en-Multien Aerodrome	France	3.027	49.074	1	opened 1918	wikidata Q16932832
+airfield	Haussimont Airdrome	France	4.168	48.748	1	opened 1918	wikidata Q16841640
+airfield	Coincy Aerodrome	France	3.410	49.166	1	opened 1918	wikidata Q15211143
+airfield	Saizerais Aerodrome	France	6.024	48.796	1	opened 1918	wikidata Q16932947
+airfield	Moras Ferme Aerodrome	France	3.172	46.942	1	opened 1918	wikidata Q16931272
+airfield	Villeneuve les Vertus Aerodrome	France	4.058	48.937	1	opened 1918	wikidata Q16986526
+airfield	Remicourt Aerodrome	France	4.849	48.951	1	opened 1918	wikidata Q16931813
+airfield	Ourches Aerodrome	France	5.687	48.663	1	opened 1918	wikidata Q16931638
+airfield	Touquin Aerodrome	France	2.988	48.729	1	opened 1918	wikidata Q16985692
+airfield	Maulan Aerodrome	France	5.244	48.666	1	opened 1918	wikidata Q16932768
+airfield	Montaudran Airport	France	1.480	43.571	1	opened 1917	wikidata Q12694007
+airfield	Flin Aerodrome	France	3.490	49.020	1	opened 1918	wikidata Q16837133
+airfield	Bicqueley Airdrome	France	5.932	48.619	1	opened 1918	wikidata Q16209109
+airfield	Verdun Aerodrome	France	5.413	49.159	1	opened 1918	wikidata Q16986407
+airfield	Pretz-en-Argonne Airdrome	France	5.147	48.956	1	opened 1918	wikidata Q16933592
+airfield	Rembercourt Aerodrome	France	5.213	48.919	1	opened 1918	wikidata Q16931802
+airfield	Saints Aerodrome	France	3.059	48.768	1	opened 1918	wikidata Q16932940
+airfield	Vavincourt Aerodrome	France	5.212	48.816	1	opened 1918	wikidata Q17029827
+airfield	Gondreville-sur-Moselle Aerodrome	France	5.966	48.684	1	opened 1918	wikidata Q16839610
+airfield	La Noblette Aerodrome	France	4.391	49.116	1	opened 1918	wikidata Q16931736
+airfield	La Bonne Maison Aerodrome	France	3.680	49.307	1	opened 1918	wikidata Q16209276
+airfield	Julvécourt Aerodrome	France	5.180	49.064	1	opened 1918	wikidata Q16851082
+airfield	Amiens – Glisy airfield	France	2.387	49.873	1	opened 1937	wikidata Q2875760
+airfield	Francazal Airport	France	1.365	43.542	1	opened 1923	wikidata Q2875822
+airfield	SintDenijs-Westrem Airfield	Belgium	3.689	51.028	1	opened 1913	wikidata Q7525064
+airfield	Piła Airport	Poland	16.710	53.169	1	opened 1913	wikidata Q7200114
+airfield	Vitry-Brienne Air Base	France	4.482	48.430	1	opened 1913	wikidata Q2875430
+airfield	Calais–Dunkerque Airport	France	1.951	50.961	1	opened 1913	wikidata Q2817320
+airfield	Shtip	Yugoslavia	22.110	41.799	1	opened 1935	wikidata Q11824767
+airfield	RAF Barkston Heath	United Kingdom	-0.562	52.962	1	opened 1938	wikidata Q7275157
+airfield	Artukainen Airfield	Finland	22.184	60.454	1	opened 1935	wikidata Q11852899
+airfield	Saint-Omer-Wizernes airfield	France	2.234	50.729	1	opened 1911	wikidata Q2875619
+airfield	Cioca Airfield	Romania	21.192	45.789	1	opened 1936	wikidata Q12720063
+airfield	Roth Air Base	Germany	11.100	49.217	1	opened 1938	wikidata Q15110797
+airfield	Borodianka	Soviet Union	29.900	50.667	1	opened 1936	wikidata Q3813577
+airfield	Lamia airport	Greece	22.435	38.875	1	opened 1922	wikidata Q12873061
+airfield	Alfés Airport	Spain	0.652	41.550	1	opened 1929	wikidata Q11481904
+airfield	Örebro Airfield	Sweden	15.199	59.256	1	opened 1939	wikidata Q10727462
+airfield	Opole-Polska Nowa Wieś Airport	Poland	17.782	50.633	1	opened 1937	wikidata Q11762735
+airfield	United States Naval Air Station, Wexford, Ireland	Ireland	-6.455	52.345	1	opened 1918	wikidata Q7890792
+airfield	:Stalowa Wola-Turbia Airfield	Poland	21.998	50.627	1	opened 1939	wikidata Q11762751
+airfield	Vergiate Airport	Italy	8.699	45.712	1	opened 1938	wikidata Q3606103
+airfield	RAF Manywells Height	United Kingdom	-1.902	53.816	1	opened 1916	wikidata Q24993735
+airfield	Lindarängen Aerodrome	Sweden	18.129	59.340	1	opened 1921	wikidata Q10562438
+airfield	Lotnisko Tomaszów Mazowiecki	Poland	20.096	51.585	1	opened 1925	wikidata Q11762756
+airfield	Reggio Emilia Airport	Italy	10.662	44.699	1	opened 1930	wikidata Q3606090
+airfield	Radlett Aerodrome	United Kingdom	-0.330	51.710	1	opened 1929	wikidata Q29098446
+airfield	Camp d'aviació de Rosanes	Spain	2.280	41.663	1	opened 1937	wikidata Q27037879
+airfield	V. Marine-Luftschiff-Detachement Tondern	Denmark	8.855	54.963	1	opened 1914	wikidata Q12325077
+airfield	RAF South Cerney	United Kingdom	-1.924	51.691	1	opened 1937	wikidata Q10853538
+airfield	Saint-Brieuc - Ploufragan Aerodrome	France	-2.802	48.511	1	opened 1937	wikidata Q28040213
+airfield	Bekesbourne Aerodrome	United Kingdom	1.156	51.254	1	opened 1916	wikidata Q29641458
+airfield	Aeròdrom de Santpedor	Spain	1.842	41.775	1	opened 1937	wikidata Q97063075
+airfield	Aeròdrom del pla de Tapioles	Spain	2.616	42.225	1	opened 1938	wikidata Q115433608
+airfield	Stow Maries Aerodrome	United Kingdom	0.630	51.671	1	opened 1917	wikidata Q40111746
+airfield	RAF Gatwick	United Kingdom	-0.167	51.150	1	opened 1937	wikidata Q91937214
+airfield	Stonehenge Aerodrome	United Kingdom	-1.833	51.177	1	opened 1917	wikidata Q126181428
+airfield	Langenthal airfield	Switzerland	7.742	47.183	1	opened 1935	wikidata Q110240614
+airfield	Bergamo-Il Caravaggio	Italy	9.699	45.665	1	opened 1939	wikidata Q517873
+airfield	Bex airfield	Switzerland	6.986	46.258	1	opened 1925	wikidata Q110896084
+airfield	Illesheim Army Heliport	Germany	10.386	49.473	1	opened 1936	wikidata Q1433649
+airfield	Schuchin	Soviet Union	24.766	53.599	1	opened 1939	wikidata Q116687122
+airfield	Flugplatz Weimar-Lindenberg	Germany	11.357	50.979	1	opened 1911	wikidata Q104251351
+airfield	Schwaighofen	Germany	10.034	48.384	1	opened 1930	wikidata Q42301998
+airfield	Ankara Güvercinlik Army Air Base	Turkey	32.741	39.935	1	opened 1933	wikidata Q4765979
+airfield	Flugplatz Biel-Bözingen	Switzerland	7.286	47.161	1	opened 1928	wikidata Q140285222
+airfield	Tromsø Airport, Skattøra	Norway	19.019	69.696	1	opened 1938	wikidata Q18920246
+airfield	Schweinfurt Army Heliport	Germany	10.169	50.049	1	opened 1936	wikidata Q7433228
+airfield	Flugplatz Oberlindach	Switzerland	7.424	47.008	1	opened 1919	wikidata Q140285186
+airfield	Böblingen Airport	Germany	8.994	48.690	1	opened 1915	wikidata Q1431016
+airfield	Waldau Army Airfield	Germany	9.505	51.281	1	opened 1924	wikidata Q1433671
+airfield	Khrabrovo Airport	Soviet Union	20.593	54.890	1	opened 1922	wikidata Q1431650
+airfield	Gioia del Colle Air Base	Italy	16.934	40.766	1	opened 1915	wikidata Q1445322
+airfield	Giebelstadt airfield	Germany	9.966	49.648	1	opened 1936	wikidata Q1433608
+airfield	Norwich International Airport	United Kingdom	1.283	52.676	1	opened 1939	wikidata Q349673
+airfield	Pratica di Mare Air Base	Italy	12.445	41.655	1	opened 1937	wikidata Q1475096
+airfield	Verona Villafranca Airport	Italy	10.888	45.396	1	opened 1916	wikidata Q1433197
+airfield	Alt Daber Airport	Germany	12.522	53.202	1	opened 1934	wikidata Q1433448
+airfield	Leipheim Airport	Germany	10.236	48.440	1	opened 1937	wikidata Q1433694
+airfield	Toblach Airport	Italy	12.232	46.727	1	opened 1915	wikidata Q1433904
+airfield	Bologna Guglielmo Marconi Airport	Italy	11.289	44.535	1	opened 1931	wikidata Q389241
+airfield	Mörtitz Airbase	Germany	12.683	51.500	1	opened 1936	wikidata Q1433575
+airfield	Catania-Fontanarossa Airport	Italy	15.064	37.467	1	opened 1924	wikidata Q540273
+airfield	Bamberg-Breitenau airfield	Germany	10.914	49.921	1	opened 1912	wikidata Q1433506
+airfield	Gibraltar International Airport	United Kingdom	-5.350	36.151	1	opened 1939	wikidata Q501083
+airfield	Schönwalde Airbase	Germany	13.161	52.619	1	opened 1935	wikidata Q1433858
+airfield	Cuatro Vientos Airport	Spain	-3.785	40.371	1	opened 1911	wikidata Q1431985
+airfield	Ufa International Airport	Soviet Union	55.874	54.557	1	opened 1924	wikidata Q650285
+airfield	Marseille Provence Airport	France	5.215	43.437	1	opened 1922	wikidata Q651190
+airfield	Toulouse-Blagnac	France	1.368	43.635	1	opened 1939	wikidata Q372615
+airfield	Palma de Mallorca Airport	Spain	2.739	39.552	1	opened 1934	wikidata Q656993
+airfield	Munich-Riem Airport	Germany	11.690	48.138	1	opened 1939	wikidata Q372317
+airfield	Târgu Mureș International Airport	Romania	24.413	46.468	1	opened 1936	wikidata Q645100
+airfield	Sofia Airport	Bulgaria	23.408	42.695	1	opened 1935	wikidata Q127951
+airfield	Aberdeen Airport	United Kingdom	-2.198	57.202	1	opened 1934	wikidata Q8981
+airfield	Stockholm Västerås Airport	Sweden	16.634	59.589	1	opened 1920	wikidata Q29864
+airfield	Leeds Bradford Airport	United Kingdom	-1.661	53.866	1	opened 1931	wikidata Q8699
+airfield	Belfast International Airport	United Kingdom	-6.216	54.657	1	opened 1921	wikidata Q8979
+airfield	Birmingham Airport	United Kingdom	-1.748	52.454	1	opened 1939	wikidata Q8719
+airfield	Bristol Airport	United Kingdom	-2.719	51.383	1	opened 1930	wikidata Q8725
+airfield	Glasgow Prestwick Airport	United Kingdom	-4.594	55.509	1	opened 1934	wikidata Q8992
+airfield	Liverpool John Lennon Airport	United Kingdom	-2.850	53.334	1	opened 1933	wikidata Q8727
+airfield	George Best Belfast City Airport	United Kingdom	-5.871	54.615	1	opened 1937	wikidata Q8987
+airfield	Milan–Malpensa \"Silvio Berlusconi\" Airport	Italy	8.723	45.630	1	opened 1909	wikidata Q60910
+airfield	Manchester Airport	United Kingdom	-2.275	53.354	1	opened 1929	wikidata Q8694
+airfield	Václav Havel Airport Prague	Germany	14.260	50.101	1	opened 1937	wikidata Q99172
+airfield	Antwerp International Airport	Belgium	4.460	51.189	1	opened 1930	wikidata Q17480
+airfield	Frankfurt Airport	Germany	8.570	50.033	1	opened 1936	wikidata Q46033
+airfield	Edinburgh Airport	United Kingdom	-3.373	55.950	1	opened 1916	wikidata Q8716
+airfield	Hamburg Airport	Germany	9.988	53.630	1	opened 1912	wikidata Q27706
+airfield	Newcastle International Airport	United Kingdom	-1.692	55.038	1	opened 1935	wikidata Q8975
+airfield	Josep Tarradellas Airport Barcelona-El Prat	Spain	2.078	41.297	1	opened 1916	wikidata Q56973
+airfield	Thessaloniki Airport \"Makedonia\"	Greece	22.971	40.520	1	opened 1930	wikidata Q127958
+airfield	London Luton Airport	United Kingdom	-0.368	51.875	1	opened 1938	wikidata Q8712
+airfield	Exeter Airport	United Kingdom	-3.414	50.734	1	opened 1937	wikidata Q8999
+airfield	Düsseldorf Airport	Germany	6.757	51.281	1	opened 1927	wikidata Q58226
+airfield	Cuneo International Airport	Italy	7.622	44.546	1	opened 1929	wikidata Q130270
+airfield	Münster-Handorf Airfield	Germany	7.732	51.995	1	opened 1935	wikidata Q1433748
+airfield	Karlsborg Airbase	Sweden	14.507	58.514	1	opened 1939	wikidata Q10543817
+airfield	Denham Aerodrome	United Kingdom	-0.513	51.588	1	opened 1915	wikidata Q1656739
+airfield	Darmstadt/Griesheim Airfield	Germany	8.587	49.855	1	opened 1908	wikidata Q14518819
+airfield	Cotswold Airport	United Kingdom	-2.057	51.668	1	opened 1938	wikidata Q1656466
+airfield	RAF Northolt	United Kingdom	-0.418	51.553	1	opened 1915	wikidata Q106119
+airfield	Hagshult Airbase	Sweden	14.137	57.292	1	opened 1938	wikidata Q10516024
+airfield	Jyväskylä Airport	Finland	25.673	62.401	1	opened 1939	wikidata Q143224
+airfield	Payerne Airport	Switzerland	6.915	46.843	1	opened 1921	wikidata Q10853633
+airfield	Bunge Airbase	Sweden	19.034	57.850	1	opened 1939	wikidata Q10437750
+airfield	Saint-Dizier-Robinson Air Base	France	4.899	48.636	1	opened 1913	wikidata Q1618726
+airfield	Hästholmen Airfield	Sweden	14.638	58.262	1	opened 1921	wikidata Q10531869
+airfield	Neuburg Air Base	Germany	11.212	48.712	1	opened 1936	wikidata Q538648
+airfield	Košice International Airport	Slovakia	21.241	48.663	1	opened 1906	wikidata Q777774
+airfield	Ingolstadt Manching Airport	Germany	11.534	48.716	1	opened 1938	wikidata Q472400
+airfield	San Pablo Airport	Spain	-5.899	37.418	1	opened 1914	wikidata Q1344758
+airfield	Innsbruck Airport	Germany	11.344	47.260	1	opened 1925	wikidata Q694434
+airfield	Federico Fellini International Airport	Italy	12.609	44.019	1	opened 1912	wikidata Q1140972
+airfield	Pisa International Airport 'Galileo Galilei'	Italy	10.393	43.684	1	opened 1911	wikidata Q709169
+airfield	Cranfield Airport	United Kingdom	-0.617	52.072	1	opened 1937	wikidata Q569168
+airfield	Fürstenfeldbruck Air Base	Germany	11.268	48.194	1	opened 1936	wikidata Q554451
+airfield	Beauvechain Air Base	Belgium	4.768	50.759	1	opened 1936	wikidata Q547627
+airfield	Landsberg-Lech Air Base	Germany	10.913	48.078	1	opened 1935	wikidata Q465260
+airfield	Heraklion International Airport \"Nikos Kazantzakis\"	Greece	25.180	35.340	1	opened 1937	wikidata Q1142384
+airfield	Corfu International Airport	Greece	19.912	39.602	1	opened 1937	wikidata Q1144233
+airfield	Erding Air Base	Germany	11.949	48.322	1	opened 1935	wikidata Q473702
+airfield	Casement Aerodrome	United Kingdom	-6.451	53.302	1	opened 1922	wikidata Q350195
+airfield	Koksijde Air Base	Belgium	2.653	51.090	1	opened 1914	wikidata Q24116
+airfield	Chièvres Air Base	Belgium	3.831	50.576	1	opened 1917	wikidata Q43363
+airfield	Orly Airport	France	2.379	48.723	1	opened 1932	wikidata Q223416
+airfield	Graz Airport	Germany	15.439	46.993	1	opened 1914	wikidata Q178162
+airfield	Schleswig Air Base	Germany	9.516	54.459	1	opened 1916	wikidata Q325692
+airfield	Madrid–Barajas Airport	Spain	-3.561	40.472	1	opened 1928	wikidata Q166276
+airfield	Decimomannu Air Base	Italy	8.972	39.354	1	opened 1939	wikidata Q320196
+airfield	Geneva International Airport	Switzerland	6.109	46.238	1	opened 1922	wikidata Q289972
+airfield	Valencia Airport	Spain	-0.482	39.489	1	opened 1933	wikidata Q20455825
+airfield	Salzburg Airport	Germany	13.003	47.794	1	opened 1926	wikidata Q251538
+airfield	Royal Air Force Station Honington	United Kingdom	0.773	52.343	1	opened 1935	wikidata Q2875400
+airfield	Iași International Airport	Romania	27.620	47.179	1	opened 1926	wikidata Q1431529
+airfield	Base aérienne 726 Nîmes	France	4.410	43.861	1	opened 1920	wikidata Q2886511
+airfield	Lucius D. Clay Kaserne	Germany	8.325	50.050	1	opened 1929	wikidata Q327689
+airfield	base aérienne 251 Étampes-Mondésir	France	2.077	48.380	1	opened 1909	wikidata Q2886494
+airfield	RAF Swingfield	United Kingdom	1.202	51.162	1	opened 1916	wikidata Q7275614
+airfield	Adana Şakirpaşa Airport	Turkey	35.280	36.982	1	opened 1937	wikidata Q1430728
+airfield	Nancy Air Base	France	5.955	48.584	1	opened 1915	wikidata Q2886478
+airfield	Torrejón Air Base	Spain	-3.446	40.497	1	opened 1917	wikidata Q2602457
+airfield	Fliegerhorst Fiala Fernbrugg	Germany	14.142	47.536	1	opened 1930	wikidata Q2695260
+airfield	RAF Kinloss	United Kingdom	-3.561	57.649	1	opened 1939	wikidata Q2876000
+airfield	RAF Thorney Island	United Kingdom	-0.921	50.817	1	opened 1938	wikidata Q7275629
+airfield	RAF Tilshead	United Kingdom	-1.970	51.228	1	opened 1925	wikidata Q7275636
+airfield	RAF Wormingford	United Kingdom	0.792	51.940	1	opened 1917	wikidata Q7275695
+airfield	RAF Wye	United Kingdom	0.925	51.192	1	opened 1916	wikidata Q7275698
+airfield	RNAS Capel	United Kingdom	1.227	51.106	1	opened 1915	wikidata Q7277148
+airfield	Barkarby Airport	Sweden	17.889	59.416	1	opened 1913	wikidata Q691574
+airfield	RAF Throwley	United Kingdom	0.852	51.248	1	opened 1916	wikidata Q7275631
+airfield	RAF Weston-super-Mare	United Kingdom	-2.942	51.338	1	opened 1939	wikidata Q7275677
+airfield	RAF Wrexham	United Kingdom	-2.950	53.067	1	opened 1917	wikidata Q7275697
+airfield	Los Llanos Airbase	Spain	-1.863	38.949	1	opened 1923	wikidata Q660972
+airfield	RAF Upwood	United Kingdom	-0.134	52.440	1	opened 1917	wikidata Q7275648
+airfield	RAF Wattisham	United Kingdom	0.956	52.128	1	opened 1939	wikidata Q7275662
+airfield	RAF Wilmslow	United Kingdom	-2.204	53.336	1	opened 1938	wikidata Q7275682
+airfield	RAF Weston Zoyland	United Kingdom	-2.908	51.106	1	opened 1926	wikidata Q7275679
+airfield	Pápa Air Base	Hungary	17.497	47.364	1	opened 1937	wikidata Q681570
+airfield	RAF Thurleigh	United Kingdom	-0.467	52.231	1	opened 1936	wikidata Q7275635
+airfield	RAF Worthy Down	United Kingdom	-1.319	51.110	1	opened 1918	wikidata Q7275696
+airfield	RAF West Raynham	United Kingdom	0.737	52.788	1	opened 1939	wikidata Q7275674
+airfield	RAF Warmwell	United Kingdom	-2.344	50.697	1	opened 1936	wikidata Q7275656
+airfield	RAF Watton	United Kingdom	0.863	52.564	1	opened 1939	wikidata Q7275664
+airfield	Coleman Army Airfield	Germany	8.466	49.560	1	opened 1935	wikidata Q872084
+airfield	Pulkovo Airport	Soviet Union	30.262	59.800	1	opened 1932	wikidata Q690122
+airfield	Kunovice Airport	Germany	17.440	49.029	1	opened 1936	wikidata Q3490779
+airfield	Florence Peretola Airport	Italy	11.203	43.809	1	opened 1931	wikidata Q707731
+airfield	Kaufbeuren Air Base	Germany	10.613	47.872	1	opened 1935	wikidata Q835715
+airfield	RAF Mildenhall	United Kingdom	0.481	52.365	1	opened 1934	wikidata Q772162
+airfield	Klagenfurt Airport	Germany	14.337	46.643	1	opened 1925	wikidata Q694404
+airfield	Piacenza-San Damiano Air Base	Italy	9.723	44.913	1	opened 1938	wikidata Q821000
+airfield	Aviano Air Base	Italy	12.596	46.032	1	opened 1911	wikidata Q790794
+airfield	Bordeaux–Mérignac Airport	France	-0.716	44.828	1	opened 1917	wikidata Q612731
+airfield	Kortrijk-Wevelgem International Airport	Belgium	3.205	50.817	1	opened 1916	wikidata Q2536144
+airfield	Voronezh International Airport	Soviet Union	39.230	51.815	1	opened 1933	wikidata Q2444515
+airfield	Brand Airport	Germany	13.749	52.039	1	opened 1938	wikidata Q1411234
+airfield	Pferdsfeld Airbase	Germany	7.603	49.855	1	opened 1939	wikidata Q1428528
+airfield	Oldenburg Air Base	Germany	8.166	53.180	1	opened 1933	wikidata Q1428523
+airfield	RAF Leconfield	United Kingdom	-0.438	53.877	1	opened 1936	wikidata Q7275431
+airfield	Hanau Army Airfield	Germany	8.962	50.169	1	opened 1939	wikidata Q1428521
+airfield	Freifeld Airport	Germany	9.904	48.182	1	opened 1937	wikidata Q1402470
+airfield	Casarsa della Delizia Military Airfield	Italy	12.819	45.953	1	opened 1915	wikidata Q1297947
+airfield	Getafe Air Base	Spain	-3.724	40.294	1	opened 1911	wikidata Q1339056
+airfield	Orléans Air Base	France	1.759	47.989	1	opened 1936	wikidata Q1338960
+airfield	Latina Air Base	Italy	12.909	41.546	1	opened 1939	wikidata Q1584082
+airfield	RAF Brize Norton	United Kingdom	-1.584	51.750	1	opened 1937	wikidata Q1420053
+airfield	Ancona/Falconara Airport	Italy	13.360	43.617	1	opened 1929	wikidata Q1155932
+airfield	Stapleford Aerodrome	United Kingdom	0.156	51.653	1	opened 1933	wikidata Q3913647
+airfield	Derby Airport	United Kingdom	-1.563	52.872	1	opened 1938	wikidata Q19818242
+airfield	Ivanovo Severny air base	Soviet Union	40.982	57.058	1	opened 1935	wikidata Q4196532
+airfield	Palanga International Airport	Lithuania	21.094	55.973	1	opened 1937	wikidata Q1332588
+airfield	Burgas Airport	Bulgaria	27.515	42.570	1	opened 1927	wikidata Q1324587
+airfield	RAF Grangemouth	United Kingdom	-3.692	56.020	1	opened 1939	wikidata Q7275345
+airfield	RAF Harwell	United Kingdom	-1.312	51.575	1	opened 1937	wikidata Q7275365
+airfield	RAF Lympne	United Kingdom	1.017	51.083	1	opened 1916	wikidata Q7275457
+airfield	Royal Air Force Station Little Rissington	United Kingdom	-1.700	51.867	1	opened 1938	wikidata Q7275442
+airfield	RAF Halton	United Kingdom	-0.736	51.792	1	opened 1914	wikidata Q7275360
+airfield	RAF Hemswell	United Kingdom	-0.574	53.399	1	opened 1937	wikidata Q7275372
+airfield	RAF Manorbier	United Kingdom	-4.783	51.646	1	opened 1933	wikidata Q7275461
+airfield	RAF Hythe	United Kingdom	-1.392	50.867	1	opened 1915	wikidata Q7275400
+airfield	RAF Hawkinge	United Kingdom	1.153	51.112	1	opened 1914	wikidata Q7275366
+airfield	Hullavington Airfield	United Kingdom	-2.133	51.525	1	opened 1937	wikidata Q7275397
+airfield	Mariehamn Airport	Finland	19.896	60.122	1	opened 1937	wikidata Q1031590
+airfield	Taranto-Grottaglie Airport	Italy	17.405	40.516	1	opened 1916	wikidata Q1056589
+airfield	Turin-Aeritalia Airport	Italy	7.602	45.086	1	opened 1916	wikidata Q1062308
+airfield	Oristano-Fenosu Airport	Italy	8.643	39.895	1	opened 1930	wikidata Q1054204
+airfield	Cluj International Airport	Romania	23.686	46.785	1	opened 1932	wikidata Q1068685
+airfield	Grosseto Airport	Italy	11.072	42.760	1	opened 1926	wikidata Q1054219
+airfield	Albenga Airport-Riviera Airport	Italy	8.125	44.046	1	opened 1922	wikidata Q1054212
+airfield	Bari Karol Wojtyła Airport	Italy	16.761	41.139	1	opened 1914	wikidata Q779805
+airfield	Leoš Janáček Airport Ostrava	Germany	18.111	49.696	1	opened 1939	wikidata Q922954
+airfield	Naples International Airport	Italy	14.291	40.884	1	opened 1925	wikidata Q849383
+airfield	Forlì-Ravenna Airport	Italy	12.072	44.197	1	opened 1936	wikidata Q942017
+airfield	Debrecen International Airport	Hungary	21.615	47.489	1	opened 1930	wikidata Q903138
+airfield	Linate Airport	Italy	9.280	45.461	1	opened 1937	wikidata Q828386
+airfield	Cazaux Air Base	France	-1.129	44.532	1	opened 1934	wikidata Q973830
+airfield	Cameri Airbase	Italy	8.669	45.530	1	opened 1909	wikidata Q1726667
+airfield	Prague-Kbely Airport	Germany	14.545	50.122	1	opened 1918	wikidata Q1935013
+airfield	Rome Viterbo Airport	Italy	12.064	42.430	1	opened 1937	wikidata Q1729854
+airfield	Mont-de-Marsan Air Base	France	-0.509	43.912	1	opened 1934	wikidata Q1934997
+airfield	RAF Lossiemouth	United Kingdom	-3.339	57.705	1	opened 1939	wikidata Q1164139
+airfield	RAF Waddington	United Kingdom	-0.531	53.172	1	opened 1937	wikidata Q2123976
+airfield	Sarzana-Luni Military Airfield	Italy	9.989	44.089	1	opened 1918	wikidata Q1935016
+airfield	Frosinone Airport	Italy	13.294	41.648	1	opened 1939	wikidata Q1934979
+airfield	Ghedi Air Base	Italy	10.268	45.432	1	opened 1909	wikidata Q1934972
+airfield	Poulmic Airbase	France	-4.446	48.282	1	opened 1937	wikidata Q1934990
+airfield	Centocelle Airport	Italy	12.563	41.873	1	opened 1909	wikidata Q1914901
+airfield	Rheine-Hopsten Air Base	Germany	7.541	52.339	1	opened 1938	wikidata Q994759
+airfield	Emmen Air Base	Switzerland	8.304	47.092	1	opened 1939	wikidata Q1170117
+airfield	Kubinka	Soviet Union	36.650	55.612	1	opened 1938	wikidata Q1984989
+airfield	Lecce Galatina Airport	Italy	18.133	40.239	1	opened 1931	wikidata Q1934995
+airfield	Former civil airport reception building	Switzerland	8.648	47.399	1	opened 1910	wikidata Q1934964
+airfield	Militärflugplatz Saint Jean d’Angély-Fontenet	France	-0.455	45.900	1	opened 1936	wikidata Q18214072
+airfield	Parois Airdrome	France	5.117	49.138	1	opened 1918	wikidata Q16932068
+airfield	Tours Air Base	France	0.720	47.430	1	opened 1915	wikidata Q18214064
+airfield	Fliegerhorst Bad Aibling	Germany	11.986	47.878	1	opened 1936	wikidata Q18020174
+airfield	Fairoaks Airport	United Kingdom	-0.559	51.348	1	opened 1937	wikidata Q3914661
+airfield	Royal Air Force Station Cosford	United Kingdom	-2.306	52.640	1	opened 1938	wikidata Q4120040
+airfield	Aeródromo Barberán y Collar	Spain	-3.340	40.508	1	opened 1936	wikidata Q16143993
+airfield	White Waltham Airfield	United Kingdom	-0.774	51.501	1	opened 1938	wikidata Q3914750
+airfield	Rochester Airport	United Kingdom	0.503	51.352	1	opened 1938	wikidata Q3915777
+airfield	Haapsalu Airfield	Estonia	23.488	58.912	1	opened 1939	wikidata Q3914434
+airfield	Lyon-Bron Air Base	France	4.939	45.730	1	opened 1910	wikidata Q18214066
+airfield	Lappeenranta Airport	Finland	28.149	61.046	1	opened 1918	wikidata Q254039
+airfield	Chaumont-sur-Aire Airdrome	France	5.214	48.101	1	opened 1918	wikidata Q16826390
+airfield	Mercy-le-Bas Aerodrome	France	5.752	49.385	1	opened 1918	wikidata Q16933414
+airfield	Redhill Aerodrome	United Kingdom	-0.139	51.214	1	opened 1937	wikidata Q3914747
+airfield	aeroporto di Venaria Reale	Italy	7.611	45.131	1	opened 1909	wikidata Q15707567
+airfield	RAF Bassingbourn	United Kingdom	-0.051	52.096	1	opened 1938	wikidata Q16822504
+airfield	Old Sarum Airfield	United Kingdom	-1.784	51.099	1	opened 1917	wikidata Q3915612
+airfield	Marden Airfield	United Kingdom	0.517	51.167	1	opened 1917	wikidata Q1031367
+airfield	Tarnewitz test site	Germany	11.251	53.981	1	opened 1935	wikidata Q1361474
+airfield	Værnes Air Station	Norway	10.924	63.458	1	opened 1914	wikidata Q7944502
+airfield	Renfrew Airport	United Kingdom	-4.384	55.864	1	opened 1925	wikidata Q7313156
+airfield	Goslar Air Base	Germany	10.435	51.932	1	opened 1926	wikidata Q1315281
+airfield	Vogelsang Airfield	Germany	6.433	50.564	1	opened 1935	wikidata Q7939387
+airfield	Salon-de-Provence Air Base	France	5.108	43.603	1	opened 1937	wikidata Q2886512
+airfield	Pollensa Air Force Base	Spain	3.102	39.908	1	opened 1937	wikidata Q15106269
+airfield	RAF Martlesham Heath	United Kingdom	1.266	52.058	1	opened 1917	wikidata Q3295903
+airfield	RAF Alness	United Kingdom	-4.263	57.682	1	opened 1920	wikidata Q15270861
+airfield	MOD Boscombe Down	United Kingdom	-1.748	51.152	1	opened 1917	wikidata Q3566434
+airfield	Royal Air Force Debden	United Kingdom	0.271	51.992	1	opened 1937	wikidata Q3415037
+airfield	RAF Felixstowe	United Kingdom	1.321	51.945	1	opened 1913	wikidata Q15270886
+airfield	Gardermoen Air Station	Norway	11.101	60.194	1	opened 1912	wikidata Q3275900
+airfield	RAF Buckminster	United Kingdom	-0.676	52.802	1	opened 1916	wikidata Q15270870
+airfield	Étain-Rouvres Air Base	France	5.668	49.217	1	opened 1937	wikidata Q2886527
+airfield	Lippstadt Airfield	Germany	8.364	51.706	1	opened 1936	wikidata Q15242447
+airfield	RAF Eastchurch	United Kingdom	0.847	51.394	1	opened 1912	wikidata Q3415039
+airfield	MoD Sealand	United Kingdom	-2.998	53.222	1	opened 1916	wikidata Q15253917
+airfield	RAF Manston	United Kingdom	1.350	51.348	1	opened 1916	wikidata Q3415044
+airfield	Borizzo Airfield	Italy	12.539	37.897	1	opened 1930	wikidata Q3606100
+airfield	Alverca Airbase	Portugal	-9.030	38.883	1	opened 1919	wikidata Q15120481
+airfield	Netheravon Airfield	United Kingdom	-1.763	51.244	1	opened 1912	wikidata Q15177581
+airfield	Kitzingen army airfield	Germany	10.207	49.744	1	opened 1917	wikidata Q15238628
+airfield	Autreville Airdrome	France	5.828	48.461	1	opened 1918	wikidata Q15194065
+airfield	RAF Penrhos	United Kingdom	-4.475	52.873	1	opened 1937	wikidata Q7275520
+airfield	RAF Narborough	United Kingdom	0.595	52.657	1	opened 1915	wikidata Q7275492
+airfield	RAF Pucklechurch	United Kingdom	-2.436	51.481	1	opened 1939	wikidata Q7275533
+airfield	Newton Airfield	United Kingdom	-0.989	52.966	1	opened 1937	wikidata Q7275499
+airfield	RAF Mount Batten	United Kingdom	-4.130	50.359	1	opened 1918	wikidata Q7275489
+airfield	RAF Pengam Moors	United Kingdom	-3.132	51.486	1	opened 1937	wikidata Q7275521
+airfield	RAF St Eval	United Kingdom	-4.999	50.478	1	opened 1939	wikidata Q7275580
+airfield	RAF Spitalgate	United Kingdom	-0.604	52.901	1	opened 1916	wikidata Q7275581
+airfield	RAF Newmarket	United Kingdom	0.366	52.238	1	opened 1939	wikidata Q7275497
+airfield	RAF Quedgeley	United Kingdom	-2.268	51.820	1	opened 1939	wikidata Q7275534
+airfield	RAF Oban	United Kingdom	-5.499	56.419	1	opened 1939	wikidata Q7275512
+airfield	Magnitogorsk International Airport	Soviet Union	58.757	53.393	1	opened 1930	wikidata Q2156249
+airfield	RAF Stafford	United Kingdom	-2.102	52.823	1	opened 1938	wikidata Q7275590
+airfield	Croydon Airport	United Kingdom	-0.117	51.356	1	opened 1916	wikidata Q1431914
+airfield	RAF Stanbridge	United Kingdom	-0.639	51.911	1	opened 1939	wikidata Q7275592
+airfield	Nantes Atlantique Airport	France	-1.608	47.157	1	opened 1928	wikidata Q1432144
+airfield	Simferopol International Airport	Soviet Union	33.975	45.052	1	opened 1936	wikidata Q1432871
+airfield	RAF Staverton	United Kingdom	-2.167	51.894	1	opened 1936	wikidata Q7275595
+airfield	Jūrmala Airport	Latvia	23.223	56.942	1	opened 1939	wikidata Q490189
+airfield	Rome Urbe Airport	Italy	12.502	41.953	1	opened 1928	wikidata Q669060
+airfield	Samedan Airport	Switzerland	9.884	46.534	1	opened 1938	wikidata Q687436
+airfield	Newquay Airport	United Kingdom	-4.995	50.441	1	opened 1933	wikidata Q477555
+airfield	Ferrara-San Luca Airport	Italy	11.614	44.812	1	opened 1927	wikidata Q389079
+airfield	Sion Airport	Switzerland	7.327	46.219	1	opened 1935	wikidata Q687463
+airfield	Lausanne-La Blécherette airfield	Switzerland	6.617	46.545	1	opened 1919	wikidata Q687392
+airfield	Son Bonet Aerodrome	Spain	2.703	39.599	1	opened 1920	wikidata Q664757
+airfield	Lugano Airport	Switzerland	8.910	46.004	1	opened 1938	wikidata Q661389
+airfield	Les Eplatures Airport	Switzerland	6.793	47.084	1	opened 1927	wikidata Q687493
+airfield	22nd Air Base	Poland	19.136	54.027	1	opened 1929	wikidata Q4631351
+airfield	Szczecin - Dąbie Airstrip	Poland	14.634	53.391	1	opened 1927	wikidata Q472125
+airfield	Murcia-San Javier Airport	Spain	-0.812	37.775	1	opened 1929	wikidata Q428292
+airfield	HM Prison Low Moss	United Kingdom	-4.220	55.906	1	opened 1939	wikidata Q5635228
+airfield	Joensuu Airport	Finland	29.624	62.659	1	opened 1937	wikidata Q370924
+airfield	Coal Aston Aerodrome	United Kingdom	-1.466	53.328	1	opened 1915	wikidata Q135233564
+airfield	Gravesend Airport	United Kingdom	0.396	51.418	1	opened 1937	wikidata Q5597911
+airfield	Eschwege Airfield	Germany	10.025	51.197	1	opened 1937	wikidata Q5397216
+airfield	Elefsina Air Base	Greece	23.554	38.068	1	opened 1937	wikidata Q20456361
+airfield	RAF Peterborough	United Kingdom	-0.281	52.589	1	opened 1932	wikidata Q19931168
+airfield	RAF Turnberry	United Kingdom	-4.831	55.324	1	opened 1917	wikidata Q19818250
+airfield	Pruniers AB Airport	France	1.685	47.320	1	opened 1912	wikidata Q12694537
+airfield	Bardufoss Air Station	Norway	18.540	69.056	1	opened 1938	wikidata Q4860232
+airfield	Haugesund Naval Air Station	Norway	5.282	59.357	1	opened 1918	wikidata Q19574888
+airfield	Laikko Military Air Base	Finland	29.293	61.365	1	opened 1939	wikidata Q11874425
+airfield	Nizhny Novgorod International Airport	Soviet Union	43.787	56.230	1	opened 1936	wikidata Q1432178
+airfield	Salerno Costa d'Amalfi Airport	Italy	14.912	40.620	1	opened 1926	wikidata Q1432673
+airfield	Mytilene International Airport	Greece	26.598	39.057	1	opened 1932	wikidata Q1528995
+airfield	Karlovy Vary Airport	Germany	12.915	50.203	1	opened 1927	wikidata Q1431669
+airfield	Šiauliai International Airport	Lithuania	23.395	55.894	1	opened 1931	wikidata Q1433338
+airfield	Poprad-Tatry Airport	Slovakia	20.241	49.074	1	opened 1938	wikidata Q1432421
+airfield	Kukës International Airport Zayed	Albania	20.416	42.036	1	opened 1929	wikidata Q1431804
+airfield	RAF Dishforth	United Kingdom	-1.420	54.137	1	opened 1936	wikidata Q7275279
+airfield	RAF Cranage	United Kingdom	-2.400	53.223	1	opened 1939	wikidata Q7275256
+airfield	RAF Cottesmore	United Kingdom	-0.651	52.729	1	opened 1938	wikidata Q7275257
+airfield	RAF Cardington	United Kingdom	-0.422	52.109	1	opened 1915	wikidata Q7275217
+airfield	RAF Flowerdown	United Kingdom	-1.345	51.060	1	opened 1919	wikidata Q7275322
+airfield	RAF Driffield	United Kingdom	-0.486	53.995	1	opened 1918	wikidata Q7275284
+airfield	RAF Digby	United Kingdom	-0.434	53.091	1	opened 1918	wikidata Q7275277
+airfield	RAF Burtonwood	United Kingdom	-2.651	53.414	1	opened 1938	wikidata Q7275208
+airfield	RAF Donna Nook	United Kingdom	0.152	53.475	1	opened 1927	wikidata Q7275281
+airfield	RAF Desford	United Kingdom	-1.291	52.611	1	opened 1916	wikidata Q7275275
+airfield	RAF Calshot	United Kingdom	-1.308	50.819	1	opened 1913	wikidata Q7275214
+airfield	RAF Clifton	United Kingdom	-1.108	53.981	1	opened 1939	wikidata Q7275244
+airfield	RAF Chicksands	United Kingdom	-0.363	52.042	1	opened 1936	wikidata Q7275235
+airfield	RAF Carew Cheriton	United Kingdom	-4.811	51.690	1	opened 1939	wikidata Q7275216
+airfield	RAF Cleave	United Kingdom	-4.548	50.891	1	opened 1939	wikidata Q7275243
+airfield	RAF Filton	United Kingdom	-2.581	51.521	1	opened 1916	wikidata Q7275316
+airfield	RAF Catfoss	United Kingdom	-0.275	53.921	1	opened 1932	wikidata Q7275224
+airfield	Royal Air Force Station Drem	United Kingdom	-2.794	56.022	1	opened 1916	wikidata Q7275285
+airfield	RAF Doncaster	United Kingdom	-1.105	53.507	1	opened 1916	wikidata Q7275280
+airfield	RAF Cottam	United Kingdom	-0.483	54.063	1	opened 1939	wikidata Q7275254
+airfield	RAF Bridgnorth	United Kingdom	-2.383	52.533	1	opened 1939	wikidata Q7275202
+airfield	Tancos AB Airport	Portugal	-8.375	39.477	1	opened 1919	wikidata Q18473818
+airfield	Larisa Air Base	Greece	22.449	39.649	1	opened 1912	wikidata Q6489500
+airfield	Valenciennes-Denain Airport	France	3.466	50.325	1	opened 1937	wikidata Q2875662
+airfield	Saint-Hubert Airport	Belgium	5.404	50.036	1	opened 1930	wikidata Q2875612
+airfield	RAF Kirkbride	United Kingdom	-3.204	54.882	1	opened 1939	wikidata Q91937287
+airfield	RAF Yatesbury	United Kingdom	-1.910	51.440	1	opened 1917	wikidata Q18392889
+airfield	Severomorsk-2	Soviet Union	33.292	69.015	1	opened 1937	wikidata Q1989222
+airfield	Kassel-Rothwesten Airfield	Germany	9.534	51.390	1	opened 1934	wikidata Q6374717
+airfield	Airport Le Mans-Arnage	France	0.202	47.949	1	opened 1935	wikidata Q2875727
+airfield	Station Group Banak	Norway	24.974	70.067	1	opened 1938	wikidata Q6516685
+airfield	Siófok-Kiliti Airport	Hungary	18.094	46.860	1	opened 1932	wikidata Q634688
+airfield	RAF Friston	United Kingdom	0.168	50.765	1	opened 1936	wikidata Q28970478
+airfield	Taganrog-Central	Soviet Union	38.849	47.245	1	opened 1938	wikidata Q30890786
+airfield	Flugplatz Spreitenbach	Switzerland	8.389	47.420	1	opened 1917	wikidata Q140285637
+airfield	RAF Acklington	United Kingdom	-1.634	55.296	1	opened 1916	wikidata Q7275123
+airfield	RAF Bampton Castle	United Kingdom	-1.544	51.712	1	opened 1939	wikidata Q7275153
+airfield	RAF Barton Bendish	United Kingdom	0.540	52.610	1	opened 1939	wikidata Q7275160
+airfield	RAF Bawdsey	United Kingdom	1.400	51.992	1	opened 1936	wikidata Q7275163
+airfield	RAF Abingdon	United Kingdom	-1.317	51.691	1	opened 1932	wikidata Q7275122
+airfield	RAF Booker	United Kingdom	-0.804	51.617	1	opened 1939	wikidata Q7275187
+airfield	RAF Bircham Newton	United Kingdom	0.657	52.875	1	opened 1918	wikidata Q7275174
+airfield	RAF Ansty	United Kingdom	-1.409	52.429	1	opened 1936	wikidata Q7275146
+airfield	RAF Bacton	United Kingdom	1.479	52.838	1	opened 1915	wikidata Q7275147
+airfield	RAF Bibury	United Kingdom	-1.836	51.781	1	opened 1939	wikidata Q7275172
+airfield	RAF Beaulieu	United Kingdom	-1.505	50.807	1	opened 1915	wikidata Q7275166
+airfield	RAF Anwick	United Kingdom	-0.350	53.048	1	opened 1916	wikidata Q7275144
+airfield	Cagliari Elmas Airport	Italy	9.054	39.251	1	opened 1937	wikidata Q139983
+airfield	Damgarten Airport	Germany	12.433	54.266	1	opened 1936	wikidata Q20796556
+airfield	Værløse Air Base	Denmark	12.322	55.768	1	opened 1934	wikidata Q12010266
+airfield	RAF Boulmer	United Kingdom	-1.623	55.407	1	opened 1937	wikidata Q7275191
+airfield	Royal Air Force Station Coltishall	United Kingdom	1.357	52.755	1	opened 1939	wikidata Q7275252
+airfield	Cherepovets Airport	Soviet Union	38.028	59.277	1	opened 1933	wikidata Q130915
+airfield	Orenburg Tsentralny Airport	Soviet Union	55.457	51.796	1	opened 1932	wikidata Q1834135
+airfield	Spa-La Sauvenière Airport	Belgium	5.911	50.483	1	opened 1909	wikidata Q1882673
+airfield	Deauville – Saint-Gatien Airport	France	0.154	49.365	1	opened 1931	wikidata Q1708737
+airfield	Leshukonskoye Airport	Soviet Union	45.723	64.896	1	opened 1932	wikidata Q1748483
+airfield	Chichester/Goodwood Airport	United Kingdom	-0.759	50.859	1	opened 1918	wikidata Q1708966
+airfield	Le Havre – Octeville Airport	France	0.088	49.534	1	opened 1939	wikidata Q1409415
+airfield	RAF Cranwell	United Kingdom	-0.483	53.030	1	opened 1916	wikidata Q1347950
+airfield	London Southend Airport	United Kingdom	0.693	51.570	1	opened 1914	wikidata Q1415441
+airfield	Arad International Airport	Romania	21.277	46.172	1	opened 1937	wikidata Q1424725
+airfield	Kemi-Tornio Airport	Finland	24.585	65.779	1	opened 1939	wikidata Q1413172
+airfield	Istres Air Base	France	4.942	43.524	1	opened 1915	wikidata Q2886471
+airfield	Sabadell Airport	Spain	2.105	41.521	1	opened 1934	wikidata Q186457
+airfield	Mikkeli Airport	Finland	27.200	61.686	1	opened 1936	wikidata Q286872
+airfield	Orange-Caritat Air Base	France	4.869	44.140	1	opened 1939	wikidata Q2886463
+airfield	Verona Boscomantico	Italy	10.928	45.472	1	opened 1916	wikidata Q182029
+airfield	Évreux-Fauville Air Base	France	1.220	49.029	1	opened 1913	wikidata Q2886452
+airfield	Cambrai-Épinoy Air Base	France	3.153	50.220	1	opened 1917	wikidata Q2886441
+airfield	Luxeuil Air Base	France	6.364	47.783	1	opened 1916	wikidata Q2886464
+airfield	Brighton City Airport	United Kingdom	-0.297	50.836	1	opened 1910	wikidata Q735756
+airfield	London Oxford Airport	United Kingdom	-1.320	51.837	1	opened 1935	wikidata Q787097
+airfield	León Airport	Spain	-5.656	42.589	1	opened 1920	wikidata Q836666
+airfield	Reykjavík Airport	Iceland	-21.941	64.130	1	opened 1919	wikidata Q843204
+airfield	Dala Airport	Sweden	15.515	60.422	1	opened 1939	wikidata Q944839
+airfield	Kamenica nad Cirochou	Slovakia	22.000	48.937	1	opened 1936	wikidata Q14602117
+airfield	Logroño-Agoncillo Airport	Spain	-2.320	42.460	1	opened 1923	wikidata Q686526
+airfield	Flughafen Effnerstraße 18 in Oberschleißheim	Germany	11.557	48.246	1	opened 1912	wikidata Q98745960
+airfield	Militärflugplatz Dornberg	Germany	9.424	49.618	1	opened 1937	wikidata Q107395289
+airfield	RAF Hunmanby Moor	United Kingdom	-0.279	54.183	1	opened 1939	wikidata Q106639545
+airfield	Leipzig-Mockau Airport	Germany	12.410	51.396	1	opened 1913	wikidata Q1431855
+airfield	RAF Wythall	United Kingdom	-1.896	52.374	1	opened 1939	wikidata Q91937638
+airfield	Ponoy	Soviet Union	41.106	67.110	1	opened 1939	wikidata Q99688116
+airfield	Base Aérea de La Parra	Spain	-6.067	36.746	1	opened 1938	wikidata Q104632009
+airfield	Gorna Oryahovitsa Airport	Bulgaria	25.713	43.151	1	opened 1925	wikidata Q1431400
+airfield	Marne Barracks	United Kingdom	-1.620	54.365	1	opened 1914	wikidata Q6772203
+airfield	Szeged Airport	Hungary	20.089	46.251	1	opened 1915	wikidata Q1334380
+airfield	České Budějovice Airport	Germany	14.428	48.946	1	opened 1937	wikidata Q1322727
+airfield	Olomouc Airport	Germany	17.210	49.587	1	opened 1918	wikidata Q11824662
+airfield	Grenchen Airport	Switzerland	7.416	47.181	1	opened 1931	wikidata Q687341
+airfield	Ravenna Airport	Italy	12.225	44.364	1	opened 1916	wikidata Q943796
+airfield	Grozny Airport	Soviet Union	45.700	43.388	1	opened 1938	wikidata Q2426249
+airfield	Bolzano airport	Italy	11.326	46.460	1	opened 1926	wikidata Q947740
+airfield	Siena-Ampugnano Airport	Italy	11.255	43.256	1	opened 1932	wikidata Q1053901
+airfield	Uytash Airport	Soviet Union	47.652	42.817	1	opened 1927	wikidata Q2452159
+airfield	Cheb Airport	Germany	12.411	50.066	1	opened 1917	wikidata Q2212491
+airfield	Le Touquet – Élisabeth II Airport	France	1.627	50.515	1	opened 1936	wikidata Q2876015
+airfield	Militärflugplatz Heuberg	Germany	10.539	48.922	1	opened 1934	wikidata Q112084834
+airfield	Bern Airport	Switzerland	7.499	46.912	1	opened 1929	wikidata Q619845
+airfield	Avignon – Caumont Airport	France	4.902	43.907	1	opened 1937	wikidata Q1430916
+airfield	Bicester Airfield	United Kingdom	-1.135	51.916	1	opened 1917	wikidata Q619674
+airfield	Base Y-75 Frankfurt	Germany	8.614	50.111	1	opened 1912	wikidata Q113624551
+airfield	aéroport de Grenoble-Mermoz	France	5.734	45.159	1	opened 1936	wikidata Q2875828
+airfield	Vannes - Golfe du Morbihan Airport	France	-2.723	47.719	1	opened 1926	wikidata Q2875975
+airfield	Bergerac Dordogne Périgord Airport	France	0.521	44.824	1	opened 1939	wikidata Q619977
+airfield	Pantelleria Airport	Italy	11.966	36.814	1	opened 1938	wikidata Q510715
+airfield	Padua Airport	Italy	11.848	45.396	1	opened 1916	wikidata Q550335
+airfield	Treviso Airport	Italy	12.198	45.651	1	opened 1935	wikidata Q513474
+airfield	Miskolc Airport	Hungary	20.790	48.138	1	opened 1931	wikidata Q526459
+airfield	Norrköping Airport	Sweden	16.232	58.586	1	opened 1934	wikidata Q580554
+airfield	Pembrey Airport	United Kingdom	-4.312	51.714	1	opened 1939	wikidata Q542734
+airfield	Tallinn Airport	Estonia	24.799	59.416	1	opened 1936	wikidata Q630524
+airfield	Liege Airport	Belgium	5.444	50.638	1	opened 1914	wikidata Q606067
+airfield	Jelgava Air Base	Latvia	23.678	56.672	1	opened 1938	wikidata Q2903352
+airfield	Laon-Couvron Air Base	France	3.548	49.633	1	opened 1938	wikidata Q3217692
+airfield	Blackpool Airport	United Kingdom	-3.028	53.771	1	opened 1909	wikidata Q598831
+airfield	Brindisi – Salento Airport	Italy	17.947	40.657	1	opened 1923	wikidata Q849715
+airfield	Armilla Airbase	Spain	-3.636	37.133	1	opened 1922	wikidata Q3196747
+airfield	Abruzzo Airport	Italy	14.187	42.437	1	opened 1917	wikidata Q1432361
+airfield	Mineralnye Vody Airport	Soviet Union	43.083	44.225	1	opened 1925	wikidata Q1432042
+airfield	Bykovo airport	Soviet Union	38.064	55.622	1	opened 1933	wikidata Q1432096
+airfield	Nîmes-Alès-Camargue-Cévennes Airport	France	4.416	43.758	1	opened 1931	wikidata Q1432215
+airfield	Rennes – Saint-Jacques Airport	France	-1.726	48.068	1	opened 1933	wikidata Q1432593
+airfield	Perpignan–Rivesaltes Airport	France	2.871	42.741	1	opened 1910	wikidata Q1432351
+airfield	Vologda Airport	Soviet Union	39.947	59.282	1	opened 1931	wikidata Q4123660
+airfield	Rostov-on-Don Airport	Soviet Union	39.818	47.258	1	opened 1925	wikidata Q1432638
+airfield	Pamplona Airport	Spain	-1.647	42.770	1	opened 1930	wikidata Q1314151
+airfield	Beverlo Airport	Belgium	5.301	51.119	1	opened 1913	wikidata Q2650413
+airfield	Wick Airport	United Kingdom	-3.093	58.459	1	opened 1933	wikidata Q2655518
+airfield	Dole–Jura Airport	France	5.435	47.043	1	opened 1939	wikidata Q1431218
+airfield	Foggia \"Gino Lisa\" Airport	Italy	15.536	41.434	1	opened 1915	wikidata Q1431308
+airfield	Châteauroux-Centre \"Marcel Dassault\" Airport	France	1.721	46.860	1	opened 1936	wikidata Q1431087
+airfield	Braga Airport	Portugal	-8.445	41.587	1	opened 1929	wikidata Q1430974
+airfield	Brussels South Charleroi Airport	Belgium	4.454	50.459	1	opened 1919	wikidata Q1431012
+airfield	Coventry Airport	United Kingdom	-1.480	52.373	1	opened 1936	wikidata Q1431133
+airfield	Vicenza Airport	Italy	11.530	45.573	1	opened 1929	wikidata Q1313587
+airfield	Brescia Airport	Italy	10.331	45.428	1	opened 1909	wikidata Q1430989
+airfield	Grimbergen Airfield	Belgium	4.393	50.949	1	opened 1939	wikidata Q2618912
+airfield	Saratov Tsentralny Airport	Soviet Union	46.047	51.565	1	opened 1931	wikidata Q1279158
+airfield	Caen – Carpiquet Airport	France	-0.450	49.173	1	opened 1938	wikidata Q1431038
+airfield	Craiova Airport	Romania	23.889	44.318	1	opened 1938	wikidata Q1431146
+airfield	Torslanda Airport	Sweden	11.787	57.709	1	opened 1923	wikidata Q3364802
+airfield	Hattfjelldal Airfield	Norway	13.990	65.595	1	opened 1933	wikidata Q3422569
+airfield	Trollhättan–Vänersborg Airport	Sweden	12.336	58.324	1	opened 1938	wikidata Q1933087
+airfield	RAF Church Fenton	United Kingdom	-1.196	53.834	1	opened 1937	wikidata Q55641527
+airfield	Tiree Airport	United Kingdom	-6.880	56.500	1	opened 1935	wikidata Q1945992
+airfield	Udine-Campoformido Airport	Italy	13.187	46.032	1	opened 1913	wikidata Q1433912
+airfield	Strasbourg Airport	France	7.634	48.542	1	opened 1935	wikidata Q1165367
+airfield	Varese-Venegono Airport	Italy	8.887	45.741	1	opened 1935	wikidata Q1433918
+airfield	Bresso Airport	Italy	9.203	45.539	1	opened 1912	wikidata Q1433718
+airfield	Belluno Airport	Italy	12.248	46.167	1	opened 1916	wikidata Q1248782
+airfield	Rieti Airport	Italy	12.851	42.426	1	opened 1938	wikidata Q1449541
+airfield	Farnborough Airport	United Kingdom	-0.777	51.275	1	opened 1908	wikidata Q1231271
+airfield	Alghero Fertilia airport	Italy	8.289	40.631	1	opened 1938	wikidata Q1321390
+airfield	Reus Airport	Spain	1.167	41.148	1	opened 1935	wikidata Q1332979
+airfield	Poitiers – Biard Airport	France	0.307	46.587	1	opened 1924	wikidata Q1432405
+airfield	Orbetello Airfield	Italy	11.239	42.495	1	opened 1913	wikidata Q7100009
+airfield	Massa-Cinquale Airport	Italy	10.144	43.986	1	opened 1912	wikidata Q3606075
+airfield	Castelvetrano Airfield	Italy	12.775	37.673	1	opened 1930	wikidata Q3606055
+airfield	Penshurst Airfield	United Kingdom	0.183	51.200	1	opened 1916	wikidata Q7164743
+airfield	Lille Airport	France	3.087	50.563	1	opened 1937	wikidata Q1431888
+airfield	RAF Odiham	United Kingdom	-0.943	51.234	1	opened 1937	wikidata Q2123975
+airfield	Lucca-Tassignano Airport	Italy	10.579	43.826	1	opened 1932	wikidata Q3606071
+airfield	Ivanovo Yuzhny Airport	Soviet Union	40.933	56.942	1	opened 1939	wikidata Q1995004
+airfield	La Rochelle – Île de Ré Airport	France	-1.195	46.179	1	opened 1934	wikidata Q1431840
+airfield	RAF Bridlington	United Kingdom	-0.197	54.080	1	opened 1929	wikidata Q65078331
+airfield	Riaz Airfield	Switzerland	7.061	46.648	1	opened 1935	wikidata Q88304993
+airfield	RAF Shipton	United Kingdom	-1.172	54.048	1	opened 1918	wikidata Q85795396
+airfield	RAF Cambridge	United Kingdom	0.175	52.205	1	opened 1938	wikidata Q91920515
+airfield	RAF Leuchars	United Kingdom	-2.859	56.375	1	opened 1920	wikidata Q55630966
+airfield	RAF Pitreavie Castle	United Kingdom	-3.417	56.048	1	opened 1938	wikidata Q56273827
+airfield	Princess of Wales Hospital, Ely	United Kingdom	0.276	52.413	1	opened 1939	wikidata Q85794544
+airfield	RAF Bembridge	United Kingdom	-1.109	50.678	1	opened 1915	wikidata Q91914609
+airfield	RAF Kidbrooke	United Kingdom	0.027	51.464	1	opened 1917	wikidata Q42291318
+airfield	Fliegerhorst Markersdorf	Germany	15.500	48.186	1	opened 1939	wikidata Q56102710
+airfield	Skien Airport, Geiteryggen	Norway	9.567	59.185	1	opened 1914	wikidata Q1432887
+airfield	Sumburgh Airport	United Kingdom	-1.294	59.881	1	opened 1936	wikidata Q1432932
+airfield	Valladolid Airport	Spain	-4.852	41.706	1	opened 1910	wikidata Q1433170
+airfield	Santiago–Rosalía de Castro Airport	Spain	-8.415	42.896	1	opened 1937	wikidata Q1432777
+airfield	Ivánovo-Yasiunija Airport	Soviet Union	41.073	56.963	1	opened 1931	wikidata Q5659295
+airfield	Woodford Aerodrome	United Kingdom	-2.149	53.338	1	opened 1924	wikidata Q3915289
+airfield	Oban Airport	United Kingdom	-5.400	56.464	1	opened 1938	wikidata Q2902212
+airfield	Grímsey Airport	Iceland	-18.019	66.547	1	opened 1919	wikidata Q2875830
+airfield	Alexandra Park Aerodrome	United Kingdom	-2.250	53.436	1	opened 1918	wikidata Q4720722
+airfield	Åre Östersund Airport	Sweden	14.502	63.194	1	opened 1927	wikidata Q1433305
+airfield	Hourtin Airfield	France	-1.096	45.216	1	opened 1925	wikidata Q24055799
+airfield	Birrfeld airfield	Switzerland	8.234	47.443	1	opened 1937	wikidata Q14379182
+airfield	Etimesgut Air Base	Turkey	32.689	39.950	1	opened 1933	wikidata Q4819031
+airfield	RAF Pembroke Dock	United Kingdom	-4.953	51.696	1	opened 1930	wikidata Q26940062
+airfield	RAF North Coates	United Kingdom	0.066	53.500	1	opened 1935	wikidata Q20981814
+airfield	Malmö Bulltofta Airport	Sweden	13.060	55.605	1	opened 1923	wikidata Q4997071
+airfield	Pontedera Airport	Italy	10.615	43.658	1	opened 1913	wikidata Q3606089
+airfield	Base Aérea de Ablitas	Spain	-1.624	42.011	1	opened 1936	wikidata Q21848659
+airfield	Pavullo nel Frignano Airport	Italy	10.832	44.322	1	opened 1923	wikidata Q3606085
+airfield	RAF Sutton on Hull	United Kingdom	-0.323	53.790	1	opened 1938	wikidata Q24993858
+airfield	Flugplatz Schafhof	Germany	11.981	49.397	1	opened 1937	wikidata Q142202206
+airfield	Saratov-Dubki Airfield	Soviet Union	46.058	51.649	1	opened 1930	wikidata Q4169262
+airfield	Haren Airport	Belgium	4.336	50.901	1	opened 1914	wikidata Q5416936
+airfield	Ioannina National Airport \"King Pyrros\"	Greece	20.823	39.696	1	opened 1932	wikidata Q3016766
+airfield	Tampere-Härmälä Airport	Finland	23.746	61.465	1	opened 1936	wikidata Q11896249
+airfield	Ozerne	Soviet Union	28.738	50.158	1	opened 1933	wikidata Q7116557
+airfield	Galați Airport	Romania	28.028	45.456	1	opened 1926	wikidata Q28726054
+airfield	Pančevo Airport	Yugoslavia	20.635	44.902	1	opened 1923	wikidata Q6958043
+airfield	Zhytomyr Airport	Soviet Union	28.739	50.271	1	opened 1939	wikidata Q8071268
+airfield	Frejus Airport	France	6.736	43.417	1	opened 1912	wikidata Q5501449
+airfield	Kętrzyn Wilamowo Airport	Poland	21.426	54.049	1	opened 1935	wikidata Q11762726
+airfield	Plock Airport	Poland	19.721	52.562	1	opened 1928	wikidata Q11762745
+airfield	Radom-Piastów Airport	Poland	21.118	51.481	1	opened 1928	wikidata Q11762746
+airfield	Malmsheim gliding site	Germany	8.918	48.784	1	opened 1937	wikidata Q835707
+airfield	Fritzlar Air Base	Germany	9.286	51.114	1	opened 1938	wikidata Q830551
+airfield	Faßberg Air Base	Germany	10.184	52.919	1	opened 1934	wikidata Q830708
+airfield	Teck gliding site	Germany	9.479	48.610	1	opened 1928	wikidata Q1555045
+airfield	Quakenbrück gliding site	Germany	7.922	52.665	1	opened 1937	wikidata Q1433814
+airfield	Celle Air Base	Germany	10.022	52.591	1	opened 1934	wikidata Q1593551
+airfield	MOD West Freugh	United Kingdom	-4.948	54.847	1	opened 1937	wikidata Q12695558
+airfield	Elvenes Airport	Norway	17.984	68.871	1	opened 1918	wikidata Q17769533
+airfield	Klaipėda Airport	Lithuania	21.149	55.702	1	opened 1921	wikidata Q17484620
+airfield	Aleksandrowice Airport	Poland	19.002	49.805	1	opened 1933	wikidata Q11762706
+airfield	Peenemünde airfield	Germany	13.773	54.158	1	opened 1938	wikidata Q321876
+airfield	Vilsbiburg airfield	Germany	12.345	48.426	1	opened 1934	wikidata Q1433928
+airfield	Hamburg Finkenwerder Airport	Germany	9.832	53.534	1	opened 1939	wikidata Q663819
+airfield	Aschersleben airfield	Germany	11.498	51.765	1	opened 1912	wikidata Q1433481
+airfield	Eggersdorf airfield	Germany	14.091	52.483	1	opened 1936	wikidata Q1433576
+airfield	Brandenburg-Briest Airport	Germany	12.458	52.438	1	opened 1914	wikidata Q1433534
+airfield	Detmold airfield	Germany	8.904	51.941	1	opened 1934	wikidata Q1433568
+airfield	Neuhausen ob Eck airfield	Germany	8.905	47.977	1	opened 1936	wikidata Q1433755
+airfield	Bad Langensalza airfield	Germany	10.622	51.129	1	opened 1927	wikidata Q2900762
+airfield	Werneuchen airfield	Germany	13.767	52.633	1	opened 1937	wikidata Q1433937
+airfield	Köthen airfield	Germany	11.947	51.722	1	opened 1928	wikidata Q1376981
+airfield	Wasserkuppe airfield	Germany	9.950	50.498	1	opened 1924	wikidata Q1230050
+airfield	Sinsheim airfield	Germany	8.895	49.248	1	opened 1932	wikidata Q2265972
+airfield	Stendal-Borstel airfield	Germany	11.820	52.629	1	opened 1934	wikidata Q985037
+airfield	Hildesheim airfield	Germany	9.946	52.180	1	opened 1927	wikidata Q1433636
+airfield	Ballenstedt airfield	Germany	11.231	51.746	1	opened 1932	wikidata Q1433504
+airfield	Lachen-Speyerdorf airfield	Germany	8.205	49.331	1	opened 1913	wikidata Q1433682
+airfield	Meschede-Schüren airfield	Germany	8.237	51.302	1	opened 1932	wikidata Q1433733
+airfield	Nordhorn-Lingen airfield	Germany	7.183	52.458	1	opened 1914	wikidata Q1433771
+airfield	Aachen-Merzbrück airfield	Germany	6.184	50.822	1	opened 1914	wikidata Q571434
+airfield	Cottbus-Drewitz Airport	Germany	14.532	51.889	1	opened 1939	wikidata Q879258
+airfield	Bonn/Hangelar airfield	Germany	7.164	50.769	1	opened 1927	wikidata Q1433520
+airfield	Celle-Arloh airfield	Germany	10.113	52.688	1	opened 1918	wikidata Q1433548
+airfield	Borkenberge airfield	Germany	7.290	51.780	1	opened 1927	wikidata Q1433531
+airfield	Mengen-Hohentengen airfield	Germany	9.373	48.054	1	opened 1939	wikidata Q1433731
+airfield	Coburg-Brandensteinsebene airfield	Germany	10.995	50.263	1	opened 1924	wikidata Q1433551
+airfield	Eberswalde-Finow airfield	Germany	13.701	52.826	1	opened 1938	wikidata Q1433593
+airfield	Riesa-Göhlis airfield	Germany	13.357	51.293	1	opened 1924	wikidata Q1433825
+airfield	Görlitz airfield	Germany	14.950	51.159	1	opened 1925	wikidata Q1433617
+airfield	Eisenach-Kindel airfield	Germany	10.476	50.992	1	opened 1933	wikidata Q1433579
+airfield	Breitscheid airfield	Germany	8.171	50.677	1	opened 1938	wikidata Q1433538
+airfield	Kempten-Durach airfield	Germany	10.338	47.693	1	opened 1935	wikidata Q1433667
+airfield	Kamenz airfield	Germany	14.127	51.297	1	opened 1918	wikidata Q1433662
+airfield	Kiel-Holtenau airfield	Germany	10.145	54.379	1	opened 1914	wikidata Q566504
+airfield	Leipzig-Altenburg Airport	Germany	12.506	50.982	1	opened 1913	wikidata Q700846
+airfield	Fehrbellin airfield	Germany	12.760	52.793	1	opened 1935	wikidata Q1433828
+airfield	Bautzen airfield	Germany	14.520	51.194	1	opened 1938	wikidata Q1433509
+airfield	Magdeburg/City airfield	Germany	11.626	52.074	1	opened 1936	wikidata Q1433707
+airfield	Bielefeld airfield	Germany	8.545	51.965	1	opened 1930	wikidata Q1433519
+airfield	Strausberg airfield	Germany	13.915	52.580	1	opened 1927	wikidata Q1433880
+airfield	Schönhagen airfield	Germany	13.160	52.204	1	opened 1925	wikidata Q1433859
+airfield	Airport Dresden-Heller	Germany	13.757	51.091	1	opened 1926	wikidata Q106508778
+airfield	Dessau airfield	Germany	12.186	51.832	1	opened 1926	wikidata Q1433565
+airfield	Konstanz airfield	Germany	9.137	47.682	1	opened 1910	wikidata Q1433674
+airfield	Langeoog airfield	Germany	7.499	53.743	1	opened 1929	wikidata Q1433688
+airfield	Uetersen/Heist airfield	Germany	9.704	53.647	1	opened 1934	wikidata Q694628
+airfield	Schwabisch Hall Hessental airfield	Germany	9.784	49.118	1	opened 1935	wikidata Q1433856
+airfield	Flughafen Chemnitz	Germany	12.892	50.809	1	opened 1925	wikidata Q105682144
+airfield	Oberpfaffenhofen Airport	Germany	11.283	48.081	1	opened 1936	wikidata Q1433777
+airfield	Grossenhain airfield	Germany	13.555	51.308	1	opened 1914	wikidata Q1433611
+airfield	Essen Mülheim airfield	Germany	6.937	51.402	1	opened 1925	wikidata Q585059
+airfield	RAF Montrose	United Kingdom	-2.452	56.729	1	opened 1913	wikidata Q15270928
+airfield	RAF Sullom Voe	United Kingdom	-1.275	60.467	1	opened 1939	wikidata Q16900854
+airfield	Oritkari Airfield	Finland	25.460	64.986	1	opened 1936	wikidata Q116927215
+airfield	RAF Catfirth	United Kingdom	-1.191	60.266	1	opened 1917	wikidata Q19818247
+airfield	RNAS Crail	United Kingdom	-2.603	56.269	1	opened 1918	wikidata Q12692341
+airfield	Royal Naval Air Station Donibristle	United Kingdom	-3.349	56.041	1	opened 1917	wikidata Q15271025
+airfield	RAF West Beckham	United Kingdom	1.181	52.906	1	opened 1939	wikidata Q7275667
+airfield	Halle-Nietleben Air Field	Germany	11.926	51.492	1	opened 1925	wikidata Q26791737
+airfield	Mannheim City Airport	Germany	8.514	49.473	1	opened 1926	wikidata Q315060
+airfield	RAF Dundee	United Kingdom	-2.925	56.466	1	opened 1914	wikidata Q91937181
+airfield	Greiz-Obergrochlitz airfield	Germany	12.175	50.644	1	opened 1930	wikidata Q20459254
+airfield	Neuhausen airfield	Germany	14.423	51.685	1	opened 1938	wikidata Q1656997
+airfield	Nuremberg-Marienberg airport	Germany	11.094	49.476	1	opened 1933	wikidata Q56859924
+airfield	Varkaus Airport	Finland	27.869	62.171	1	opened 1937	wikidata Q1310370
+airfield	Wilhelmshaven “JadeWeserAirport”	Germany	8.053	53.505	1	opened 1927	wikidata Q1678177
+airfield	Mainz-Finthen airfield	Germany	8.148	49.968	1	opened 1939	wikidata Q321656
+airfield	Eutingen im Gäu airfield	Germany	8.778	48.486	1	opened 1939	wikidata Q47507426
+airfield	Flensburg-Schäferhaus airfield	Germany	9.379	54.773	1	opened 1911	wikidata Q12694904
+airfield	Roitzschjora airfield	Germany	12.496	51.577	1	opened 1938	wikidata Q18288239
+airfield	Zwickau airfield	Germany	12.460	50.703	1	opened 1926	wikidata Q1433953
+airfield	Welzow airfield	Germany	14.137	51.577	1	opened 1928	wikidata Q20466135
+airfield	Zerbst airfield	Germany	12.149	52.001	1	opened 1930	wikidata Q12695669
+airfield	Borkum airfield	Germany	6.709	53.596	1	opened 1927	wikidata Q323384
+airfield	Memmingen Airport	Germany	10.239	47.989	1	opened 1935	wikidata Q651281
+airfield	Stuttgart Airport	Germany	9.222	48.690	1	opened 1936	wikidata Q158732
+airfield	Bremen Airport	Germany	8.787	53.047	1	opened 1913	wikidata Q665365
+airfield	Nowy Targ airfield	Poland	20.050	49.462	1	opened 1930	wikidata Q3018268
+airfield	Friedrichshafen Airport	Germany	9.511	47.671	1	opened 1915	wikidata Q682232
+airfield	Gocław Airfield	Poland	21.100	52.233	1	opened 1939	wikidata Q11762713
+airfield	Immola Airfield	Finland	28.904	61.250	1	opened 1936	wikidata Q3016782
+airfield	Leipzig/Halle Airport	Germany	12.236	51.424	1	opened 1927	wikidata Q668382
+airfield	Jämijärvi Airfield	Finland	22.716	61.779	1	opened 1935	wikidata Q2903824
+airfield	Royal Air Force Station Bentley Priory	United Kingdom	-0.334	51.627	1	opened 1926	wikidata Q7275171
+airfield	Wyk auf Föhr airfield	Germany	8.532	54.685	1	opened 1926	wikidata Q20544
+airfield	Neubrandenburg Airport	Germany	13.306	53.602	1	opened 1934	wikidata Q566536
+airfield	Braunschweig-Wolfsburg Airport	Germany	10.559	52.319	1	opened 1936	wikidata Q545641
+airfield	Berlin-Tegel Airport	Germany	13.288	52.560	1	opened 1939	wikidata Q9688
+airfield	Erfurt-Weimar Airport	Germany	10.958	50.980	1	opened 1935	wikidata Q703794
+airfield	Heringsdorf Airport	Germany	14.152	53.879	1	opened 1925	wikidata Q531664
+airfield	Lübeck-Blankensee Airport	Germany	10.719	53.805	1	opened 1917	wikidata Q706450
+airfield	Dresden Airport	Germany	13.768	51.134	1	opened 1935	wikidata Q657005
+airfield	RAF West Drayton	United Kingdom	-0.462	51.505	1	opened 1924	wikidata Q7275668
+airfield	Royal Air Force Station Uxbridge	United Kingdom	-0.472	51.541	1	opened 1918	wikidata Q7275650
+airfield	Palazu Mare Seaplane Base	Romania	28.610	44.230	1	opened 1933	wikidata Q133852652
+airfield	RAF Upper Heyford	United Kingdom	-1.253	51.937	1	opened 1918	wikidata Q7275649
+airfield	RAF Ventnor	United Kingdom	-1.183	50.600	1	opened 1938	wikidata Q7275651
+airfield	RAF Gütersloh	Germany	8.306	51.923	1	opened 1935	wikidata Q278725
+airfield	Wangerooge airfield	Germany	7.912	53.786	1	opened 1920	wikidata Q835719
+airfield	Kristiansand Airport, Kongsgårdbukta	Norway	8.036	58.156	1	opened 1934	wikidata Q19574893
+airfield	Neubiberg Air Base	Germany	11.637	48.074	1	opened 1935	wikidata Q447369
+airfield	Haugesund Airport, Storesundsskjær	Norway	5.275	59.401	1	opened 1936	wikidata Q18920231
+airfield	Karlstadt-Saupurzel gliding site	Germany	9.791	49.971	1	opened 1922	wikidata Q15847109
+airfield	Katajanokka Airport	Finland	24.972	60.164	1	opened 1924	wikidata Q20732200
+airfield	Vårbyfjärden hangar	Sweden	17.867	59.271	1	opened 1935	wikidata Q10497073
+airfield	Wasserflughafen Zürichhorn	Switzerland	8.555	47.353	1	opened 1910	wikidata Q140288004
+airfield	Gressholmen Airport	Norway	10.717	59.884	1	opened 1927	wikidata Q4583294
+airfield	Trondheim seaplane base, Jonsvatnet	Norway	10.553	63.391	1	opened 1935	wikidata Q15391668
+airfield	Newhaven Seaplane Base	United Kingdom	0.063	50.783	1	opened 1918	wikidata Q15262152
+airfield	Werdohl-Küntrop airfield	Germany	7.817	51.297	1	opened 1933	wikidata Q19965635
+airfield	Babenhausen Airport	Germany	8.970	49.953	1	opened 1934	wikidata Q18020187
+airfield	Cologne Bonn Airport	Germany	7.143	50.866	1	opened 1938	wikidata Q157741
+airfield	Greifswald sports airfield	Germany	13.433	54.105	1	opened 1928	wikidata Q87285323
+airfield	Brasschaat Airfield	Belgium	4.500	51.333	1	opened 1910	wikidata Q2689526
+airfield	U.S. Naval Air Station Lough Foyle Ireland	Ireland	-7.213	55.104	1	opened 1918	wikidata Q54870099
+airfield	U.S. Naval Air Station Berehaven Ireland	Ireland	-9.917	51.650	1	opened 1918	wikidata Q54870101
+airfield	Lüchow-Rehbeck airfield	Germany	11.146	53.016	1	opened 1930	wikidata Q12694678
+airfield	Eksjö-Ränneslätt Airfield	Sweden	14.943	57.671	1	opened 1912	wikidata Q10480767
+airfield	Vindeln Airfield	Sweden	19.619	64.267	1	opened 1939	wikidata Q10715695
+airfield	base d'aéronautique navale d'Aspretto	France	8.764	41.924	1	opened 1938	wikidata Q2886557
+airfield	Backamo Airbase	Sweden	11.967	58.183	1	opened 1938	wikidata Q10424146
+airfield	Varberg Airport	Sweden	12.228	57.125	1	opened 1938	wikidata Q10712920
+airfield	Söderhamn-Mohed Airfield	Sweden	16.846	61.291	1	opened 1935	wikidata Q10688529
+airfield	Olofsfors Airport	Sweden	19.426	63.580	1	opened 1939	wikidata Q10609276
+airfield	Cabo Ruivo Seaplane Base	Portugal	-9.095	38.765	1	opened 1939	wikidata Q381644
+airfield	Verdal Airport	Norway	11.450	63.775	1	opened 1920	wikidata Q12009316
+airfield	RAF Linton-on-Ouse	United Kingdom	-1.253	54.049	1	opened 1937	wikidata Q3303164
+airfield	RAF Scorton	United Kingdom	-1.638	54.401	1	opened 1939	wikidata Q7275554
+airfield	RAF Shawbury	United Kingdom	-2.668	52.798	1	opened 1937	wikidata Q7275561
+airfield	Falkenberg-Lönnewitz airfield	Germany	13.228	51.548	1	opened 1936	wikidata Q12693651
+airfield	Lechfeld Air Base	Germany	10.861	48.185	1	opened 1912	wikidata Q473055

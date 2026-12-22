@@ -8,11 +8,13 @@ SIDES = {'f': ((1, 0, 0), (0, -1, 0)), 'r': ((0, 1, 0), (1, 0, 0)), 'b': ((-1, 0
 class Roof:
     """A roof over a rectangle: every slope is a plane, the roof is the lowest of them. `pitch` in degrees. ends: for each of left and right
     'gable', ('hip', degrees) or ('half', how far up the gable goes 0..1, degrees)."""
-    def __init__(s, L, D, plate, pitch, ends=('gable', 'gable'), over=.5, overg=.4, thick=.12, cx=0.0, cy=0.0, front=None):
+    def __init__(s, L, D, plate, pitch, ends=('gable', 'gable'), over=.5, overg=.4, thick=.12, cx=0.0, cy=0.0, front=None, mansard=None):
         s.L, s.D, s.plate, s.over, s.thick, s.cx, s.cy = L, D, plate, over, thick, cx, cy
         t = math.tan(math.radians(pitch)); tf = math.tan(math.radians(front)) if front else t
         yr = (t * D / 2 - tf * D / 2) / (tf + t); s.ridge = plate + tf * (yr + D / 2); s.yr = cy + yr           # an unequal front slope moves the ridge
         s.planes = [('f', 0.0, tf, plate + tf * (D / 2 - cy)), ('b', 0.0, -t, plate + t * (D / 2 + cy))]
+        if mansard:                                                     # (how high the steep part goes, pitch of the flat part above it)
+            hb, p2 = mansard; t2 = math.tan(math.radians(p2)); yb = D / 2 - hb / t; s.planes += [('f', 0.0, t2, plate + hb + t2 * (yb - cy)), ('b', 0.0, -t2, plate + hb + t2 * (yb + cy))]; s.ridge = plate + hb + t2 * yb
         s.x0, s.x1 = cx - L / 2 - overg, cx + L / 2 + overg; s.y0, s.y1 = cy - D / 2 - over, cy + D / 2 + over
         for side, e, m in (('l', ends[0], 1), ('r', ends[1], -1)):
             if e == 'gable': continue

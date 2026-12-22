@@ -68,7 +68,7 @@ class Mesh:
         d = unit(sub(q, p)); s = cross(d, up); s = unit(s) if dot(s, s) > 1e-6 else (1, 0, 0); u = cross(s, d); c = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
         P = [[add(add(e, s, i * w / 2), u, j * h / 2) for i, j in c] for e in (p, q)]
         for k in range(4):
-            m = (k + 1) % 4; self.poly([P[0][k], P[1][k], P[1][m], P[0][m]][::-1], mat, tint, a, d, P[0][k])
+            m = (k + 1) % 4; self.poly([P[0][k], P[1][k], P[1][m], P[0][m]], mat, tint, a, d, P[0][k])
         if ends: self.poly(P[0], mat, tint, a); self.poly(P[1][::-1], mat, tint, a)
     def pole(self, p, q, r0, r1, n, mat, tint=1.0, a=0.0, cap=True, **k):
         """A round post, stack or log."""

@@ -162,7 +162,7 @@ STRIPS = [[('thatch', 3.24, thatch), ('ridge', 0.72, ridge), ('logs', 1.62, logs
            ('tarred', 1.2, lambda h, w: boards(h, w, 35, .18, (.155, .14, .125), (.29, .26, .235))), ('plaster', 1.6, plaster), FIELD,
            ('shingle', 1.2, lambda h, w: tiles(h, w, 86, 'shingle', ((.285, .265, .24), (.47, .445, .405)), .3)),
            ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 0.4, dirt), ('wattle', 1.0, wattle), ('ends', 0.8, ends)],
-          [('plaster', 1.8, plaster), ('brick', 1.54, brick), ('rubble', 1.7, rubble), ('ashlar', 1.98, ashlar), FIELD, ('plain', 1.86, tiles), ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)),
+          [('plaster', 1.8, lambda h, w: plaster(h, w, 40, (.80, .785, .745), .28)), ('brick', 1.54, brick), ('rubble', 1.7, rubble), ('ashlar', 1.98, ashlar), FIELD, ('plain', 1.86, tiles), ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)),
            ('slate', 1.7, lambda h, w: tiles(h, w, 84, 'slate', ((.225, .24, .265), (.375, .39, .415)), .2)), ('sheet', 1.2, sheet), ('felt', 1.0, felt), ('boards', 1.2, boards), ('dirt', 0.4, dirt), ('timbered', 2.7, timbered)]]
 
 # ---- cells: windows, doors, gates, painted at DPM texels a metre

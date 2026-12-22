@@ -151,6 +151,43 @@ def old(v, load='sheet'):
     v.place('hitch', (-3.0, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.85, .38, 1.34)); v.place('seat_1', (.85, -.38, 1.34))
 
 
+# Krupp L 2 H 143 'Protze', Kfz. 70 with benches and Kfz. 69 (tractor of the 3.7 cm gun): 5.10 by 1.93 by 1.96 m (hood down), wheelbase 2.445 + 0.910 m, track 1.565 m
+# (Wikipedia, Krupp Protze; lonesentry.com). A flat twin-row engine, hence the falling nose; spare wheels at the sides roll over humps. Measured on side views (truck-encyclopedia.com).
+def krupp(v, load='men'):
+    from armoured_cars import guard
+    from halftracks import windscreen, tow_hook
+    h = v.part('hull'); L = v.level; r = .42
+    wheels(v, [(1.82, .78, 0), (-.68, .78, 0), (-1.595, .78, 0)], r, .17, holes=0, rim=.60, hub=.28, dish=.03)
+    chassis(h, -2.30, 2.45, .58, .34, .15); axle(h, 1.82, r, .74, ball=False); axle(h, -.68, r, .74); axle(h, -1.595, r, .74)
+    bonnet(h, [(1.17, 1.17, .50, .66, 1.16, 1.34), (1.9, 1.88, .37, .64, .92, 1.08), (2.44, 2.38, .28, .58, .80, .93)], louvres=8); grille(h, 2.445, 2.39, .24, .23, .60, .82, 7, bar='paint', horizontal=True)
+    for s in h.mirror():
+        mudguard(h, [(2.40, .62)] + over(1.82, .55, 25, 140, 6, .47) + [(1.24, .56)], .42, .96, .07, keep=(0, 2, 4, 6, 7) if L == 1 else (0, 2, 5, 7)); guard(h, [(-.09, .48), (-.34, 1.04), (-1.94, 1.04), (-2.16, .47)][::-1], .56, .965)
+        h.box(-.10, 1.24, .62, .92, .50, .55, 'paint', 1); h.lathe([(-.06, r * .5), (-.07, r * .93), (0, r), (.07, r * .93), (.06, r * .6), (.03, r * .3), (.05, 0)] if L == 0 else [(-.07, r), (.07, r), (.05, 0)], v.seg(16), (.44, .86, .68), 'y', ['rubber'] * 4 + ['paint'] * 2 if L == 0 else ['rubber', 'paint'], 2)
+        h.box(-.02, .08, .30, .66, .56, 1.30, 'paint', 1)
+    for s in (1, -1): headlamp(h, (2.40, s * .46, .92), .095, stalk=.05, lod=1); h.tube([(2.30, s * .93, .95), (2.30, s * .93, 1.30)], .008, 3, 'white', 0)
+    bumper(h, 2.55, .80, .56, .09, bend=.02)
+    with h.at(frame((2.552, 0, .56), (1, 0, 0))): number_plate(h, .40, .085)
+    # The open cab
+    h.box(.05, 1.18, -.66, .66, .60, .66, 'boards', 2); h.box(1.10, 1.18, -.66, .66, .60, 1.30, 'paint', 2, 'z-'); windscreen(h, 1.12, 1.30, .64, .50, .10)
+    if L < 2:
+        steering(h, (.74, .33, 1.24), .20, 40)
+        for y in (.33, -.33): seat(h, .40, y, 1.04, .52, .48, .46, 'leather')
+    # The body
+    x0, x1, hw, z, zt = -2.21, .02, .95, 1.06, 1.62
+    body(h, x0, x1, hw, z, zt - z, 1, 5, mat='paint', floor='boards', beams=3, t=.03)
+    if L == 0:
+        for s in h.mirror():
+            with h.at(frame(((x0 + x1) / 2, hw + .001, (z + zt) / 2), (0, 1, 0))): h.line([(-.55, -.24), (-.55, .24)], closed=False); h.line([(.55, -.24), (.55, .24)], closed=False)
+    if load == 'men':
+        for s in (1, -1): h.box(x0 + .1, x1 - .1, min(s * .50, s * .88), max(s * .50, s * .88), z + .38, z + .44, 'leather', 1)
+        for i in range(8): s = 1 if i < 4 else -1; v.place(f'seat_{i + 2}', (x1 - .38 - (i % 4) * .50, s * .68, z + .44), (0, -s, 0))
+        h.tube([(x0 + .06, -.9, zt + .07), (x0 + .06, .9, zt + .07)], .09, v.seg(7), 'canvas', 1)
+    else: tilt(h, x0 + .01, x1 - .01, hw + .015, zt - .03, zt + .30, zt + .60, 4, 'tilt', open_back=True)
+    with h.at(T(x0 - .12, 0, .60)): tow_hook(h)
+    with h.at(frame((x0 - .02, .60, .92), (-1, 0, 0))): number_plate(h, .30, .15); h.box(.24, .34, -.04, .04, 0, .04, 'red', -1)
+    v.place('hitch', (x0 - .22, 0, .60), (-1, 0, 0)); v.place('exhaust', (-.4, -.7, .45), (-1, -.3, 0)); v.place('seat_driver', (.42, .33, 1.04)); v.place('seat_1', (.42, -.33, 1.04))
+
+
 KINDS = {        # the game picks among GermanTruck, .1, .2 ... by chance
     'GermanTruck': (lambda v: blitz(v, 'tilt'), 'german1939', (2.2, 3.3, .1)),
     'GermanTruck.1': (lambda v: blitz(v, 'crates'), 'field', (4.1, 8.3, .2)),
@@ -159,5 +196,7 @@ KINDS = {        # the game picks among GermanTruck, .1, .2 ... by chance
     'GermanTruck.4': (lambda v: old(v, 'sheet'), 'civil_green', (1.9, 5.4, .3)),
     'GermanTruck.5': (lambda v: blitz(v, 'men'), 'german1939', (7.7, 1.3, .4)),
     'GermanTruck.6': (lambda v: mercedes(v, 'drums'), 'german1939', (11.1, 2.3, .6)),
+    'GermanTruck.8': (lambda v: krupp(v, 'men'), 'german1939', (4.8, 7.3, .5)),
+    'GermanTruck.9': (lambda v: krupp(v, 'tilt'), 'german1939', (10.2, 3.9, .2)),
     'GermanTruck.7': (lambda v: old(v, 'tilt'), 'civil_blue', (8.9, 5.0, .7)),
 }

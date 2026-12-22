@@ -24,6 +24,8 @@ vehicle.py GermanTruck.4
 vehicle.py GermanTruck.5
 vehicle.py GermanTruck.6
 vehicle.py GermanTruck.7
+vehicle.py GermanTruck.8
+vehicle.py GermanTruck.9
 vehicle.py Motorcycle
 vehicle.py MotorcycleSolo
 vehicle.py Bicycle

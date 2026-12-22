@@ -154,3 +154,34 @@ def opening(m, outline, z=.004):
     with m.of('dark'): m.poly([(x, y, z) for x, y in outline])
 
 
+
+
+def casting(m, rings, cap=True, bottom=False, core=3, smooth=True):
+    """a cast or bent body from rings of half outlines (x, y, z), front to rear on the left, equally many, from the bottom up;
+    the roof is laid in strips across, so that it may slope"""
+    full = [list(r) + [(x, -y, z) for x, y, z in r[::-1]] for r in rings]; n = len(rings[0])
+    with m.core(core):
+        ids = [m.add(r) for r in full]; k = len(full[0])
+        for a, b in zip(ids, ids[1:]):
+            for i in range(k):
+                j = (i + 1) % k; m.face([a[i], a[j], b[j], b[i]], smooth)
+        def strips(q, up):
+            for i in range(n - 1):
+                f = [q[i], q[i + 1], q[k - 2 - i], q[k - 1 - i]]; m.face(f if up else f[::-1])
+        if cap: strips(ids[-1], True)
+        if bottom: strips(ids[0], False)
+
+
+def shackle(m, y, z, x, way=1):
+    """a towing shackle hanging on the front (way 1) or the stern (-1)"""
+    with m.fine():
+        m.box(*sorted((x, x + .05 * way)), y - .05, y + .05, z - .05, z + .05)
+        m.tube([(x + .05 * way, y - .05, z), (x + .07 * way, y - .06, z - .12), (x + .07 * way, y, z - .17), (x + .07 * way, y + .06, z - .12), (x + .05 * way, y + .05, z)], .015, 4, False)
+
+
+def pipe(m, path, r, n=8, mouth=True, mat='rust', core=1):
+    """a pipe with a dark mouth at its last point"""
+    with m.of(mat), m.core(core): m.tube(path, r, n)
+    if mouth:
+        a, b = V(path[-2]), V(path[-1]); d = (b - a).normalized(); q = r[-1] if isinstance(r, (list, tuple)) else r
+        with m.of('dark'), m.fine(), m.frame(b + d * .003, d.cross(V((0, .3, 1))), d): m.poly([(x, y, 0) for x, y in circle(q * .8, n)])

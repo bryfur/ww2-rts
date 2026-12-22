@@ -38,3 +38,29 @@ def cupola(t, r=.27, h=.24):
         with t.at((math.cos(math.radians(a)) * r * .97, math.sin(math.radians(a)) * r * .97, h * .42), rz=a):
             t.box(-.02, .035, -.07, .07, -.03, .04, True, .006)
             with t.of('dark'), t.drawn(): t.quad((.037, -.045, 0), (.037, .045, 0), (.035, .045, .015), (.035, -.045, .015))
+
+
+def shields(g, gun_y, mg_y, r=.285, w=.28, a0=-25, a1=155):
+    """the gun's and the machine gun's shields side by side, as the APX turrets with 47 mm guns have them"""
+    for y in (gun_y, mg_y):
+        y0, y1 = y - w / 2, y + w / 2; q = r - .025
+        g.lathe([(q, y0), (r, y0 + .03), (r, y1 - .03), (q, y1)], 8, 'y', a0=math.radians(a0), a1=math.radians(a1), caps=False)
+        for yy, f in ((y0, 0), (y1, 1)): g.poly([(x, yy, z) for x, z in circle(q, 8, a0=math.radians(90 - a1), a1=math.radians(90 - a0))], flip=bool(f))
+    with g.at((r - .025, gun_y, 0)): g.cyl(.10, 0, .10, 10, 'x', .02)
+    with g.at((r - .015, mg_y, 0)): g.lathe([(.07, 0), (.05, .08), (.03, .10)], 8, 'x'); mg(g, .22, .014)
+
+
+def gun47(b):
+    """47 mm SA 35, 1.13 m from the trunnion to the muzzle outside"""
+    barrel(b, [(.34, .062), (.46, .058), (.48, .045), (1.08, .034), (1.085, .040), (1.13, .040)], .0235, 10)
+
+
+def side_sight(t, x, y, z, along, normal, w=.14, h=.06):
+    with t.frame((x, y, z), along, normal):
+        t.box(-w, w, -h, h, -.01, .035, False, .012)
+        with t.of('dark'), t.drawn(): t.box(-w * .7, w * .6, -.01, .01, .035, .039)
+
+
+def face_block(t, x0, x1, z0, z1, zr, y0, y1):
+    """the upright part of an APX turret's front, which carries the shields; it runs back into the sloping sides. zr: the roof's height"""
+    with t.core(2): t.prism([(x0, z0), (x1, z0), (x1 - .01, z1 - .14), (x1 - .09, z1 - .02), (x0 + (x1 - x0) * .55, zr - .02), (x0, zr - .02)], y0, y1)

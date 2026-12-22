@@ -59,8 +59,7 @@ def hull(M):
             with m.core(): m.quad((x1, .69, z1), (x0, .69, z0), (x0, 1.16, z0), (x1, 1.16, z1)); m.quad((x1, 1.16, z1), (x0, 1.16, z0), (x0, 1.24, z0 - .11), (x1, 1.24, z1 - .11))
         with m.of('rust'):                                            # the great silencers
             with m.core(2): m.tube([(-1.78, 1.0, 1.84), (-2.98, 1.0, 1.585)], .125, 9)
-            m.tube([(-2.97, 1.0, 1.585), (-3.14, 1.0, 1.55)], [.09, .13], 8, False)
-            with m.at((-3.10, 1.0, 1.56)), m.of('dark'): m.poly([(0, y, z) for y, z in circle(.11, 8)], flip=True)
+            pipe(m, [(-2.97, 1.0, 1.585), (-3.14, 1.0, 1.55)], [.09, .13], 8)
         for x, z in ((-2.0, 1.79), (-2.8, 1.62)): m.box(x - .02, x + .02, .86, 1.14, z - .17, z - .02, False)
     with m.of('rust'): m.tube([(-1.82, .98, 1.835), (-1.70, .94, 1.85), (-1.62, .62, 1.85), (-1.60, 0, 1.86), (-1.62, -.62, 1.85), (-1.70, -.94, 1.85), (-1.82, -.98, 1.835)], .10, 8, False)
     m.mark('guards')
@@ -101,6 +100,7 @@ def turret(M):
     with t.at((cx, cy, 0)):
         t.lathe([(.70, 1.69), (.70, 1.80), (.66, 1.82), (.66, 1.87)], 20, caps=False)
         cast_turret(t, low, high, zb, 2.45, .05)
+        face_block(t, .15, .815, zb + .04, 2.33, 2.45, -.375, .345)
         with t.at((-.05, .12, 2.44)): cupola(t, .265, .27)
         with t.at((-.02, -.24, 2.44)): t.disc(.06, .03, 8)
         for s in (1, -1):                                             # sights in the sides, lifting eyes

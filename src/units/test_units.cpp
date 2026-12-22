@@ -744,6 +744,19 @@ int main() {
             auto men = [](const units::Item& it) { return units::man(it.model); };
             if (!carts.service || !staff.service || count(carts, carries) != 31 || count(staff, carries) != 26 || count(carts, men) != 120 || count(staff, men) != 90 || carts.travel != units::Travel::Foot || staff.travel != units::Travel::Truck) fail("a supply column or a staff is dressed wrong");
             if (count(carts, [](auto& it) { return it.role == units::Item::Fighting; }) + count(staff, [](auto& it) { return it.role == units::Item::Fighting; })) fail("lorries fight");
+            if (count(staff, [](auto& it) { return it.ride == 0; }) != 26) fail("a staff's cars have no drivers");
+            // Coats on the road in winter; in a hospital's yard only those who nurse are not hurt.
+            units::Kit on = units::kitOf("refugees", sim::Branch::Rifle, units::Polish, 60, "", "horse wagon:4");
+            on.service = "refugees", on.country = "Poland", on.day = units::dayOf("1939-12-01");
+            auto named = [&](const units::Cast& c, const char* part) { return count(c, [&](auto& it) { return men(it) && units::lookName(it.look).find(part) != std::string::npos; }); };
+            const int warm = named(units::make(on, 1), "Winter");
+            on.winter = true;
+            const units::Cast cold = units::make(on, 1);
+            if (warm || named(cold, "Winter") != count(cold, men)) fail("people on the road in December: " + std::to_string(named(cold, "Winter")) + " of " + std::to_string(count(cold, men)) + " in winter dress, in summer " + std::to_string(warm));
+            units::Kit yard = units::kitOf("hospital", sim::Branch::Rifle, units::German, 40, "", "");
+            yard.service = "hospital", yard.country = "Germany", yard.day = on.day;
+            const units::Cast hurt = units::make(yard, 1);
+            if (named(hurt, "Wounded") + named(hurt, "Nurse") + named(hurt, "Medic") != count(hurt, men)) fail("soldiers in full gear among a hospital's wounded");
         }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;

@@ -37,7 +37,7 @@ struct Table {
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
     std::vector<std::vector<int>> acts;                 // by number and skeleton * 4: up to four movements
     std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
-    int digits[4][10], plate = -1, pram = -1, mounted[2] = {-1, -1};                      // Digit_<style>_<figure>, Plate_1: numbers on tanks
+    int digits[4][10], plate = -1, pram = -1, mounted[3] = {-1, -1, -1};                      // Digit_<style>_<figure>, Plate_1: numbers on tanks
     std::vector<int> families;                          // Household_*: what a family took along on its cart
     std::vector<int> loads;                             // Load_*: what may lie on the bed of a lorry, at its place `load`
     Known tanker[3];                                    // who looks out of a tank, by nation
@@ -45,11 +45,13 @@ struct Table {
 } table;
 
 const Known& known(Model m) { return table.model[m]; }
-// The movements called so, by skeleton, four places each: Eat and Eat.1 ... Eat.4; a name with a number is only itself.
+// The movements called so, by skeleton, four places each: Eat and Eat.1 ... Eat.4; a name with a number is only itself, and Serve.0 is Serve alone.
 std::vector<int> movements(const render::Pack& p, const std::string& n) {
     std::vector<int> out;
     for (size_t s = 0; s < p.skeletons.size(); ++s) {
         int some[4] = {-1, -1, -1, -1}, k = 0;
+        if (n.size() > 2 && n.compare(n.size() - 2, 2, ".0") == 0) some[k++] = p.clip(int(s), n.substr(0, n.size() - 2));
+        else
         for (const char* tail : {"", ".1", ".2", ".3", ".4"}) if (const int c = p.clip(int(s), n + tail); c >= 0 && k < 4) some[k++] = c;
         out.insert(out.end(), some, some + 4);
     }
@@ -139,7 +141,7 @@ void Figures::usePack(app::View& v) {
     for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m)); else if (!std::strncmp(p.text(p.models[m].name), "Household_", 10)) table.families.push_back(int(m));
     for (int s = 0; s < 4; ++s) for (int d = 0; d < 10; ++d) table.digits[s][d] = p.find("Digit_" + std::to_string(s) + "_" + std::to_string(d));
     table.plate = p.find("Plate_1"), table.pram = p.find("Prop_Pram");
-    table.mounted[0] = p.find("Prop_Tripod"), table.mounted[1] = p.find("Prop_Gun");
+    table.mounted[0] = p.find("Prop_Tripod"), table.mounted[1] = p.find("Prop_Gun"), table.mounted[2] = p.find("Prop_Shell");
     packedMuzzle = muzzle;
     static std::map<uint32_t, std::vector<Post>> posts;
     posts.clear();
@@ -207,7 +209,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         if (hands >= 0 && table.pram >= 0 && hash >> 5 & 1 && !std::strncmp(pack.text(pack.clips[size_t(clip)].name), "PushCart", 8)) hands = table.pram;
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
-    i.aim = int16_t(aim / 3.14159265f * 32767), i.pitch = int16_t(p.lift / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.pitch = int16_t(p.lift / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : uint8_t(std::clamp(p.stow, 0.0f, 1.0f) * 255);
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     if (const int ring = p.thrown && p.flung > 0 ? pack.part(id, "turret") : -1; ring >= 0) {
@@ -301,7 +303,7 @@ Gait gaitOf(uint16_t a, bool horse) {
     const auto& m = act(a);
     for (size_t s = 0; s * 4 < m.size(); ++s) if (m[s * 4] >= 0 && (std::string(table.pack->text(table.pack->skeletons[s].name)) == "Horse") == horse) {
         const auto& c = table.pack->clips[size_t(m[s * 4])];
-        return {c.metres, c.seconds, true};
+        return {c.metres, c.seconds, true, table.pack->kicks.empty() ? -1.0f : table.pack->kicks[size_t(m[s * 4])]};
     }
     return {};
 }
@@ -316,7 +318,7 @@ std::vector<Post> postsOf(Model m, uint16_t look) {
         for (uint32_t i = 0; i < of.places; ++i) {
             const auto& q = p.places[of.place + i];
             const std::string n = p.text(q.name), does = p.text(p.tasks[of.place + i]);
-            if (n.rfind(stem, 0) == 0) out.push_back({n, q.at[0], q.at[1], q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), stem[0] == 's', does.rfind("Load", 0) == 0});
+            if (n.rfind(stem, 0) == 0) out.push_back({n, q.at[0], q.at[1], q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does.find('.') == std::string::npos ? does + ".0" : does), stem[0] == 's', does.rfind("Load", 0) == 0});
         }
         std::sort(out.begin() + long(from), out.end(), [](auto& a, auto& b) { return a.name.size() != b.name.size() ? a.name.size() < b.name.size() : a.name < b.name; });
     }
@@ -342,7 +344,7 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
             const std::string n = p.text(q.name), does = p.text(p.tasks[o.place + i]);
             if (n.rfind("seat_", 0) == 0) some.push_back({n, x + q.at[0], y + q.at[1], z + q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), true});
         }
-        std::sort(some.begin(), some.end(), [](auto& a, auto& b) { return a.name < b.name; });
+        std::sort(some.begin(), some.end(), [](auto& a, auto& b) { return std::pair{a.name != "seat_driver", a.name} < std::pair{b.name != "seat_driver", b.name}; });      // who drives comes first
         return some;
     };
     it->second = add(id, 0, 0, 0);
@@ -352,6 +354,14 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
         it->second.insert(it->second.end(), more.begin(), more.end());
     }
     return it->second;
+}
+bool livesOf(uint16_t look) { return look < table.looks.size() && table.looks[look].many && table.pack->models[size_t(table.looks[look].id[0])].skeleton != 0xffff; }
+bool flownBy(uint16_t look) {
+    if (look >= table.looks.size() || !table.looks[look].many) return false;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    if (m.skeleton != 0xffff) return false;
+    for (uint32_t k = 0; k < m.parts; ++k) if (!std::strncmp(table.pack->text(table.pack->parts[m.part + k].name), "screw", 5)) return true;
+    return false;
 }
 int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }

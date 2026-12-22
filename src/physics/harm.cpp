@@ -27,9 +27,10 @@ float strengthOf(map::ThingKind k) {
     case map::Fence: case map::Yard: case map::Rick: case map::Hedge: case map::Bush: case map::Thicket: case map::Fern: case map::Reed: return 0.15f;
     case map::Wall: case map::Well: case map::Cross: case map::Shed: return 0.5f;
     case map::Cottage: case map::Barn: case map::Stable: case map::PostMill: case map::SignalBox: return 2.5f;
-    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: return 5;
+    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: case map::Villa: return 5;
     case map::Tenement: case map::Station: case map::TownHall: case map::Synagogue: case map::WaterTower: return 12;
-    case map::Church: case map::EastChurch: case map::Factory: case map::Castle: case map::Monument: return 22;
+    case map::Lotshort: case map::Corner: return 15;
+    case map::Church: case map::EastChurch: case map::Lot: case map::Factory: case map::Castle: case map::Monument: return 22;
     case map::Bunker: case map::Fixture: return 400;
     case map::Stook: case map::Haycock: case map::Hayrack: return 0.08f;          // blown about: nothing is left to draw
     default: return 1;                                          // trees: see harmOf

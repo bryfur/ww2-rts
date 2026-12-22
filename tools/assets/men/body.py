@@ -165,9 +165,11 @@ def hands(m, q, tint, kind='skin'):
         if q == 2:
             loft(m, [ring(o + d * 0.005, pm, th, 0.036, 0.040, 3)] , C['plain'], tint * 0.9, w, (False, False)) if False else m.add([o + th * 0.036, o - th * 0.036, o - pm * 0.03, o + d * 0.12 + pm * 0.02], C['plain'].at([0.5] * 4, [0.5] * 4), [(0, 1, 3), (1, 2, 3), (2, 0, 3)], tint * 0.9, w)
             continue
-        line = [(-0.045, 0, 0, 0.026, 0.021), (0.035, 0.002, 0, 0.036, 0.016), (0.080, 0, 0.0, 0.041, 0.014), (0.110, -0.002, 0.016, 0.038, 0.011), (0.105, -0.004, 0.047, 0.034, 0.010), (0.083, -0.005, 0.055, 0.027, 0.008)]
+        line = [(-0.045, 0, 0, 0.026, 0.021), (0.035, 0.002, 0, 0.036, 0.016), (0.080, 0, 0.0, 0.041, 0.014), (0.110, -0.002, 0.016, 0.038, 0.011), (0.088, -0.005, 0.054, 0.029, 0.009)]
         if q == 1:
             line = [line[k] for k in (0, 2, 4)]
+        else:
+            line.pop(1)
         pts = [at(a, b, c) for a, b, c, _, _ in line]
         rings = []
         for i, c in enumerate(pts):
@@ -189,14 +191,14 @@ def head(m, q, skin, covered=1.0, hair=None):
     """covered: above this height nothing is built, since a helmet hides it."""
     m.kind = 'skin'
     if q >= 2:
-        n = 5 if q == 2 else 3
+        n = 4
         if q == 2:
             loft(m, [ring(V(0.0, 0, 1.46), -X, Y, 0.055, 0.055, n), ring(V(0.015, 0, 1.68), -X, Y, 0.085, 0.072, n)], C['plain'], skin * 0.75, (HEAD, HEAD, 1))
         return
     if q == 0:
         off = np.array([0, 0.95, 1.60, 2.15, 2.60, 2.93])
         ph = np.concatenate([math.pi + off, [math.pi * 2], math.pi * 3 - off[:0:-1]])
-        rows = HEAD_R[[0, 1, 3, 4, 5, 6, 7, 8, 9, 10]]
+        rows = HEAD_R[[0, 1, 3, 4, 5, 6, 7, 9, 10]]
     else:
         ph = around(6)
         rows = HEAD_R[[1, 4, 7, 9, 11]]
@@ -263,7 +265,7 @@ def boots(m, q, leather, shaft=0.405, chart='boot', shin=None, shin_kind='leathe
         sh, fo = SHIN + LEG[s], FOOT + LEG[s]
         if q <= 1:
             m.kind = 'leather' if shin is None else shin_kind
-            rows = [r for r in BOOT[[1, 3, 4, 6]] if r[0] <= shaft + 0.001] if q == 0 else BOOT[[1, 4]]
+            rows = [r for r in BOOT[[1, 3, 4, 6]] if r[0] <= shaft + 0.001] if q == 0 else [BOOT[1], (0.09, 0.052, 0.042)]
             r = [ring(o + V(-0.004 if z < 0.2 else 0, 0, z), -X, Y, a, b, 8 if q == 0 else 5) for z, a, b in rows]
             loft(m, r[::-1], C[chart], leather if shin is None else shin, [(sh, fo, float(smooth(0.07, 0.17, z))) for z, _, _ in rows][::-1], vs=[z / 0.42 for z, _, _ in rows][::-1])
         m.kind = 'leather'

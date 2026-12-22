@@ -474,7 +474,7 @@ def to_blender():
 
 
 # roughness, metal, and whether the colour changes from man to man
-KINDS = {'cloth': (0.95, 0, 1), 'gear': (0.90, 0, 0), 'skin': (0.62, 0, 0), 'leather': (0.55, 0, 0), 'helmet': (0.60, 0.1, 0), 'steel': (0.42, 0.8, 0), 'wood': (0.55, 0, 0), 'horse': (0.65, 0, 1)}
+KINDS = {'cloth': (0.95, 0, 1), 'gear': (0.90, 0, 0), 'skin': (0.62, 0, 0), 'leather': (0.72, 0, 0), 'helmet': (0.72, 0, 0), 'steel': (0.42, 0.8, 0), 'wood': (0.55, 0, 0), 'horse': (0.65, 0, 1)}
 
 
 def materials(im):

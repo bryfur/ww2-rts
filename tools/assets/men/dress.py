@@ -12,7 +12,7 @@ tone = lambda h: srgb(h) / 0.80                # the picture's cloth is 0.8 ligh
 
 # Field grey of the M36 field blouse with its dark green collar, stone grey trousers (worn until 1940), boots of blackened leather, helmet still in
 # smooth dark "apple green": Reibert 1938/39 and Wikipedia, "Uniforms of the German Army (1935-1945)". The tones themselves are judged by eye.
-GERMAN = dict(coat=tone('#6d6f5a'), collar=tone('#33473a'), legs=tone('#74736c'), leather=tone('#2b2622'), helmet=tone('#454f42'), canvas=tone('#77755a'), tin=tone('#59654f'), felt=tone('#5b4634'))
+GERMAN = dict(coat=tone('#6d6f5a'), collar=tone('#33473a'), legs=tone('#74736c'), leather=tone('#2b2622'), helmet=tone('#4b5044'), canvas=tone('#77755a'), tin=tone('#5d6250'), felt=tone('#5b4634'))
 
 
 def german(m, q, d, pack='assault', weapon=None):
@@ -33,14 +33,14 @@ def german(m, q, d, pack='assault', weapon=None):
         b.hang(m, g.bread_bag(q, d['canvas']), -118, 1.030, 0.004)
         b.hang(m, g.canteen(q, d['felt']), -150, 1.030, 0.012)
         b.hang(m, g.gas_tin(q, d['tin']), 168, 1.090, 0.066, lean=8)
-        b.hang(m, g.spade(q, d['leather'], tone('#8a6a45')), 96, 1.030, 0.008)
+        b.hang(m, g.spade(q, d['leather'], tone('#8a6a45')), 96, 1.030, 0.008, weight=(HIPS, THIGH, 0.45))
         g.y_straps(m, q, d['leather'])
         if pack == 'assault':                   # shelter cloth and mess tin on the straps
             b.hang(m, g.roll(q, 0.40, 0.056, d['canvas'] * 0.92, d['leather']), 180, 1.335, 0.0)
             b.hang(m, g.mess_tin(q, d['tin']), 180, 1.215, 0.004)
     elif q == 2:
         m.kind = 'gear'
-        b.hang(m, g.roll(2, 0.36, 0.060, d['canvas'] * 0.75), 180, 1.335, 0.0)
+        b.hang(m, g.roll(2, 0.40, 0.056, d['canvas'] * 0.75), 180, 1.335, 0.0)
     if weapon:
         arms.GUNS[weapon](m, q)
 

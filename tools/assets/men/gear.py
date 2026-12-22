@@ -27,7 +27,7 @@ def shell(m, q, tint, top, rim, step=None, crown=0.62, n=None, inside=True, cent
     if step and q <= 1:
         rings.append(s), vs.append(0.34)
     base = s if step and q <= 1 else r
-    levels = {0: (0.36, 0.68, 0.90), 1: (0.60,), 2: (0.62,), 3: ()}[q]
+    levels = {0: (0.36, 0.68, 0.90), 1: (0.45, 0.84), 2: (0.62,), 3: ()}[q]
     tip = V(centre - 0.004, 0, top)
     for t in levels:
         k = math.cos(math.asin(t)) ** crown
@@ -36,7 +36,7 @@ def shell(m, q, tint, top, rim, step=None, crown=0.62, n=None, inside=True, cent
         rg[:, 2] = base[:, 2] + (top - base[:, 2]) * t
         rings.append(rg), vs.append(0.34 + 0.62 * t)
     if len(rings) == 1:                         # from afar a cone, a little higher so that it looks as big as the dome
-        tip = tip + V(0, 0, 0.06)
+        tip, rings = tip + V(0, 0, 0.05), [V(0, 0, 0) + (rings[0] - V(centre, 0, 0)) * V(1.12, 1.12, 1) + V(centre, 0, 0)]
     ch = C[chart] if q <= 1 else C['plain']
     loft(m, rings, ch, tint if q <= 1 else tint * 0.85, ON, (False, True), vs=vs, crease=48, close=False, tips=(None, tip))
     p, f = np.concatenate(m.p), m.f[-1]         # not a closed thing: make sure that the dome faces up
@@ -142,11 +142,11 @@ def roll(q, length, r, tint, straps=None, chart='canvas'):
     m.kind = 'gear'
     n = 8 if q == 0 else 4
     ys = [-1, -0.95, 0.95, 1] if q == 0 else [-1, 1]
-    loft(m, [ring(V(r * 0.95, y * length / 2, -0.012 * y * y), X, Z, r * (0.72 if abs(y) == 1 and q == 0 else 1), r * (0.72 if abs(y) == 1 and q == 0 else 1), n) for y in ys], C[chart], tint, B, (True, True))
+    loft(m, [ring(V(r * 0.95, y * length / 2, -0.012 * y * y), X, Z, r * (0.72 if abs(y) == 1 and q == 0 else 1), r * (0.72 if abs(y) == 1 and q == 0 else 1), n) for y in ys], C[chart], tint, B, (q < 2, q < 2))
     if straps is not None and q == 0:
         m.kind = 'leather'
         for y in (-0.55, 0.55):
-            loft(m, [ring(V(r * 0.95, y * length / 2 + d, -0.012 * y * y), X, Z, r * 1.06, r * 1.06, 6) for d in (-0.009, 0.009)], C['strap'].part(0, 1, 0, 0.1), straps, B, (False, False), close=True)
+            loft(m, [ring(V(r * 0.95, y * length / 2 + d, -0.012 * y * y), X, Z, r * 1.08, r * 1.08, 5) for d in (-0.009, 0.009)], C['strap'].part(0, 1, 0, 0.1), straps, B, (False, False), close=True)
     return m
 
 

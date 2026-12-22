@@ -24,11 +24,11 @@ def gun(name, length, barrel, source, right=None, left=None):
     return keep
 
 
-def slab(m, q, rows, tint, chart='wood', kind='wood', n=6, power=2.6):
+def slab(m, q, rows, tint, chart='wood', kind='wood', n=6, power=2.6, caps=(True, True)):
     """A stock: rows of (x, top, bottom, half width)."""
     m.kind = kind
     r = [ring(V(x, 0, (a + b) / 2), Z, Y, (a - b) / 2, w, n, power=power, start=math.pi / n) for x, a, b, w in rows]
-    loft(m, r, C[chart], tint, W, (True, True), crease=60)
+    loft(m, r, C[chart], tint, W, caps, crease=60)
 
 
 def pipe(m, a, b, ra, rb, n, tint=BLUED, chart='steel', kind='steel', caps=(False, True)):
@@ -47,7 +47,7 @@ def far(m, q, butt, muzzle, wood, deep=0.05, top=0.05, steel=BLUED):
     if q == 3:
         return
     if q == 2:
-        loft(m, [ring(V(butt, 0, -0.05), Z, Y, 0.055, 0.022, 3), ring(V(0.10, 0, 0.008), Z, Y, 0.034, 0.026, 3), ring(V(muzzle - 0.12, 0, 0.028), Z, Y, 0.020, 0.018, 3)], C['plain'], wood * 0.75, W, (True, False))
+        loft(m, [ring(V(butt, 0, -0.05), Z, Y, 0.055, 0.022, 3), ring(V(0.10, 0, 0.008), Z, Y, 0.034, 0.026, 3), ring(V(muzzle - 0.12, 0, 0.028), Z, Y, 0.020, 0.018, 3)], C['plain'], wood * 0.75, W)
         m.kind = 'steel'
         tube(m, V(muzzle - 0.12, 0, 0.034), V(muzzle, 0, 0.040), 0.013, 0.012, 3, C['plain'], steel * 0.8, W, (False, False))
 
@@ -69,11 +69,11 @@ def bolt_rifle(m, q, butt, muzzle, fore, wood=WOOD, steel=BLUED, handguard=(0.27
     if q >= 2:
         return far(m, q, butt, muzzle, wood, steel=steel)
     hg = lambda x: 0.054 if handguard[0] <= x <= handguard[1] else 0.036
-    rows = [(butt, -0.002, -0.120, 0.019), (butt + 0.012, 0.000, -0.124, 0.0215), (butt + 0.16, 0.008, -0.075, 0.021), (-0.060, 0.012, -0.036, 0.019), (0.0, 0.017, -0.021, 0.0175), (0.050, 0.030, -0.028, 0.0215), (0.12, 0.034, -0.032, 0.023),
-            (0.235, 0.036, -0.024, 0.0225), (handguard[0], 0.054, -0.018, 0.022), (handguard[1], 0.052, -0.004, 0.019), (min(handguard[1] + 0.01, fore - 0.03), 0.040, -0.002, 0.018), (fore - 0.02, 0.038, nose, 0.0155), (fore, 0.036, nose + 0.006, 0.012)]
+    rows = [(butt, 0.000, -0.122, 0.0205), (butt + 0.16, 0.008, -0.075, 0.021), (-0.050, 0.013, -0.034, 0.0185), (0.0, 0.017, -0.021, 0.0175), (0.070, 0.033, -0.032, 0.0225),
+            (0.235, 0.036, -0.024, 0.0225), (handguard[0], 0.054, -0.018, 0.022), (handguard[1], 0.052, -0.004, 0.019), (min(handguard[1] + 0.01, fore - 0.03), 0.040, -0.002, 0.018), (fore, 0.037, nose + 0.004, 0.014)]
     rows = sorted(rows)
     if q == 1:
-        rows = [rows[k] for k in (0, 4, 7, 12)]
+        rows = [rows[k] for k in (0, 3, 5, 9)]
     slab(m, q, rows, wood, n=6 if q == 0 else 4)
     pipe(m, V(0.18 if q == 0 else fore - 0.02, 0, bore), V(muzzle, 0, bore), *barrel_r, 5 if q == 0 else 3, steel)
     if q == 1:
@@ -96,7 +96,7 @@ def bolt_rifle(m, q, butt, muzzle, fore, wood=WOOD, steel=BLUED, handguard=(0.27
     block(m, V(a - 0.03, -0.009, 0.050), V(a + 0.035, 0.009, 0.064), steel, taper=(0.9, 0.8), skip='d')
     for b in bands:
         t, w, lo = (0.056, 0.021, -0.008) if b <= handguard[1] else (0.042, 0.0175, nose - 0.003)
-        slab(m, q, [(b - 0.007, t, lo, w), (b + 0.007, t, lo, w)], steel, 'steel', 'steel', 5)
+        slab(m, q, [(b - 0.007, t, lo, w), (b + 0.007, t, lo, w)], steel, 'steel', 'steel', 5, caps=(False, False))
     block(m, V(muzzle - 0.022, -0.003, bore + 0.008), V(muzzle - 0.012, 0.003, bore + 0.020), steel, skip='d')
     if hood:
         tube(m, V(muzzle - 0.026, 0, bore + 0.017), V(muzzle - 0.006, 0, bore + 0.017), 0.0095, 0.0095, 5, C['steel'], steel, W, (False, False))

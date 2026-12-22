@@ -57,3 +57,8 @@ field.py m1910
 field.py m1909
 field.py m1927
 field.py geb15
+props.py crates
+props.py cases
+props.py baskets
+props.py tents
+props.py net

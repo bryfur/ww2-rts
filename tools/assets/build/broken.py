@@ -90,7 +90,8 @@ def burning(m, l, s, name, seed):
 def ruined(m, l, s, name, seed):
     """What is left in the end: masonry stands with broken tops, of timber hardly more than the lowest logs, and the chimney."""
     r = random.Random(seed); j = jag(seed + 13); wood = mats(m, name)[0] == 'logs'; lo, var = (.10, .10) if wood else (.55, .30); near = lambda x, y: math.exp(-min(math.hypot(abs(x) - s.a, abs(y) - s.b), 9) / 1.6)
-    top = lambda x, y: s.eave * min(1.0, max(.05, lo + var * j(x, y, 0) + (.05 if wood else .35) * near(x, y))); cut(m, lambda p: p[2] - (top(p[0], p[1]) if l < 3 else s.eave * lo), (1.1, 2.4, 4.5, 30)[l] * s.big, 2.2, .22)
+    P = [r.random() * 6.28 for _ in range(2)]; slow = lambda x, y: .5 * math.sin(x * .62 + P[0]) + .5 * math.sin(y * .55 + P[1])      # broken in long slopes, ragged only by a hand or two
+    top = lambda x, y: max(.12, min(s.eave, s.eave * (lo + var * slow(x, y) + (.05 if wood else .32) * near(x, y)) + (.12 if wood else .45) * j(x, y, 0))); cut(m, lambda p: p[2] - (top(p[0], p[1]) if l < 3 else s.eave * lo), (1.1, 2.4, 4.5, 30)[l] * s.big, 2.2, .22)
     m.poly([(-s.a * .97, -s.b * .97, .06), (s.a * .97, -s.b * .97, .06), (s.a * .97, s.b * .97, .06), (-s.a * .97, s.b * .97, .06)], 'flat', (.05, .045, .042))
     if l < 3: mess(m, l, s, name, -s.a * .85, s.a * .85, -s.b * .8, s.b * .8, .5 if wood else 1.1 + s.eave * .06, seed + 3, 44); mess(m, l, s, name, r.uniform(-.5, 0) * s.a, r.uniform(.2, .8) * s.a, -s.b - 1.8, -s.b, .5, seed + 4, 16)
     if name.startswith(('Cottage', 'TownHouse')): x = r.uniform(-.3, .3) * s.a; m.box(x - .34, -.34, 0, x + .34, .34, s.top - .4, 'plaster' if wood else 'brick', .6, top='felt', plain=l > 2)

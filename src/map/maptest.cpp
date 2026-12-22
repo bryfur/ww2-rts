@@ -1,6 +1,7 @@
 // Checks the map file against itself: neighbours agree along their edges, generated tiles sit on stored ones,
 // known places are at the right height, and the projection inverts. Prints the cost of loading a tile.
 #include "world.hpp"
+#include "parts.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -94,7 +95,11 @@ int main(int argc, char** argv) {
             check(all.size() > 40, "bridges round Warsaw", double(all.size()));
             check(std::unique(ids.begin(), ids.end()) == ids.end() && !lost, "every bridge is found again by its number", double(lost));
             check(!low, "decks lower than what they cross", double(low));
-            check(great >= 2 && great <= 4, "great road bridges at Warsaw (Poniatowski, Kierbedz, Citadel)", double(great));
+// Poniatowski, Kierbedz and the Citadel, each where it stood, and none of the five built since or on the sites of others.
+            size_t there = 0;
+            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0256, 52.2463}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
+            check(there == 3, "the three great road bridges of Warsaw stand", double(there));
+            check(great == 3, "    and no later one", double(great));
             Bridge c;
             const uint32_t before = w.bridgeChanges();
             w.setBridge(all[0].id, BridgeState::Blown), w.setBridge(all[0].id, BridgeState::Blown);
@@ -113,6 +118,30 @@ int main(int argc, char** argv) {
         check(pieces > 0 && bed < 16, "railway beds by Mokra: furthest from the ground, m", bed);
         check(pieces > 0 && off / double(pieces) < 3, "railway beds by Mokra: mean distance from the ground, m", off / double(std::max<size_t>(1, pieces)));
     } else printf("      no europe.net: roads not tested\n");
+    {   // Bridges, works and airfields in parts: spans fill the bridge from end to end, whatever its state, and every size is sane.
+        double wx, wy, gap = 0;
+        project(21.02, 52.25, wx, wy);
+        size_t n = 0, odd = 0;
+        for (Bridge b : w.bridges(wx - 20000, wy - 20000, wx + 20000, wy + 20000, 6)) for (int s = 0; s < int(BridgeState::Count); ++s) {
+            b.state = BridgeState(s);
+            double run = 0;
+            for (auto& p : parts(b)) {
+                ++n;
+                if (p.kind < PartKind::PierStone) run += p.sx * partType(p.kind).x;
+                for (float k : {p.sx, p.sy, p.sz}) odd += !(k > 0.1f && k < 12);
+            }
+            gap = std::max(gap, std::fabs(run - b.length));
+        }
+        check(gap < 0.1 && odd == 0, "bridges in parts are as long as they should be, m", gap + double(odd));
+        for (auto& k : w.works) n += parts(k, [](float, float) { return 0.0f; }).size();
+        for (auto& k : w.bases) n += parts(k, [](float, float) { return 0.0f; }).size();
+        check(n > 5000, "parts of bridges, works and airfields", double(n));
+    }
+    {   // How people build: known places against data/map/regions.tsv.
+        struct { double lon, lat; const char* of; } spot[] = {{18.9, 50.97, "central Poland"}, {20.0, 49.3, "Carpathians"}, {24.0, 52.7, "eastern Poland"}, {25.3, 50.75, "Galicia and Volhynia"}, {17.0, 52.4, "Pomerelia and Posen"},
+            {20.5, 53.8, "East Prussia"}, {17.0, 51.1, "Silesia, German"}, {-0.6, 49.1, "Normandy and Picardy"}, {30.5, 50.4, "Ukraine"}, {37.6, 55.7, "Russia"}, {7.75, 46.02, "Alps"}, {14.4, 50.1, "central Germany and Bohemia"}, {12.5, 41.9, "Mediterranean"}};
+        for (auto& q : spot) { double x, y; project(q.lon, q.lat, x, y); const int r = w.region(x, y); const std::string n = w.regions.empty() ? "no regions" : w.regions[size_t(r)].name; check(n == q.of, (std::string("houses of ") + q.of + (n == q.of ? "" : ", not " + n)).c_str(), r); }
+    }
     if (w.landSide) {
         auto look = [&](double lon, double lat) { double x, y; project(lon, lat, x, y); return w.look(x, y); };
         check(look(-1.2, 48.9).divider() == Divider::Hedges, "hedges in the Normandy bocage", 1);
@@ -124,6 +153,20 @@ int main(int argc, char** argv) {
         struct { const char* n; double lon, lat; bool water; } spot[] = {{"Flevoland is water", 5.5, 52.45, true}, {"Tsimlyansk reservoir is land", 42.8, 48.0, false}, {"Kremenchuk reservoir is land", 32.75, 49.25, false},
             {"Rybinsk reservoir is land", 38.4, 58.5, false}, {"Solina reservoir is land", 22.47, 49.36, false}, {"Lake Ladoga is water", 31.5, 60.8, true}, {"Lake Geneva is water", 6.5, 46.45, true}, {"IJsselmeer is water", 5.3, 52.8, true}};
         for (auto& q : spot) { double x, y; project(q.lon, q.lat, x, y); check((w.cover(x, y) == Water) == q.water, q.n, w.cover(x, y)); }
+    }
+    if (w.ownerSide) {
+        // Whose land a place was on 1 September 1939; borders are good to a kilometre or two.
+        struct { const char* n; double lon, lat; const char* of; } spot[] = {{"Hyrsyla is Finnish", 32.597, 61.843, "Finland"}, {"Veshkelitsa is Soviet", 32.813, 61.921, "Soviet Union"}, {"Vyborg is Finnish", 28.75, 60.71, "Finland"},
+            {"Danzig is by itself", 18.65, 54.35, "Danzig"}, {"Wilno is Polish", 25.28, 54.69, "Poland"}, {"Breslau is German", 17.03, 51.11, "Germany"}, {"Lwow is Polish", 24.03, 49.84, "Poland"}, {"Strasbourg is French", 7.75, 48.58, "France"}};
+        for (auto& q : spot) {
+            double x, y;
+            project(q.lon, q.lat, x, y);
+            constexpr double k = 1000;
+            const uint8_t o = w.owner[size_t((y - kY0) / k) * w.ownerSide + size_t((x - kX0) / k)];
+            std::string who;
+            for (auto& c : w.countries) if (c.id == o) who = c.name;
+            check(who.find(q.of) != std::string::npos, (std::string(q.n) + ": " + who).c_str(), o);
+        }
     }
     for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;

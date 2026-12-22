@@ -3,6 +3,7 @@
 //   clash [--clashes N] [--hours H] [--seeds S] [--threads T] [--without RULE] [--log K]    K: tell the events of clash K
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
+#include "campaign/deploy.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <atomic>
@@ -37,6 +38,7 @@ int main(int argc, char** argv) {
     std::vector<std::string> notes;
     Files files = findFiles(argv[0]);
     battlefield::Layout layout;
+    deploy::Chart chart(world);
     if (!ground || !readStart(files, world, ground, start, error, notes) || !battlefield::readLayout(files.oob, start, layout, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     uint8_t germany = 0;
     for (size_t i = 0; i < start.nations.size(); ++i) if (start.nations[i].name == "Germany") germany = uint8_t(i);
@@ -51,7 +53,7 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < all.size() && i < 3 && int(cases.size()) < wanted; ++i) {
             Campaign here = c;
             Case q;
-            q.k = all[i], q.f = battlefield::raise(world, layout, here, all[i], error);
+            q.k = all[i], q.f = battlefield::raise(world, chart, layout, here, all[i], error);
             if (!q.f.battle) { printf("%s\n", error.c_str()); continue; }
             q.f.battle->without = without;
             q.name = dateOf(c.hour / 24) + ", " + c.place(all[i].cell);

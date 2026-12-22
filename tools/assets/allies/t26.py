@@ -243,7 +243,6 @@ def make(kind='T26'):
             with h.at((-1.05, .30, 1.13)): h.lathe([(.05, -.02), (.05, .05), (0, .05)], 8)      # filler of the fuel for the thrower
         else: soviet.gun45(M, .03 + .45, .18, gz, .30)
     M.place('exhaust', (-2.12, -.68, .94), turn=math.pi); M.place('hitch', (-2.0, 0, .62), turn=math.pi); M.place('smoke', (-1.4, 0, 1.2))
-    if kind == 'T26': import stow; stow.more(M, kind)
     return M
 
 

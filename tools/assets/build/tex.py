@@ -115,19 +115,19 @@ def ashlar(h, w, seed=70, tones=((.55, .52, .45), (.70, .66, .57)), ch=.33, cw=.
     d = np.minimum(np.minimum(u % 1, 1 - u % 1) * b, np.minimum(y / a % 1, 1 - y / a % 1) * a)
     col = lerp(tones[0], tones[1], np.clip(rnd(nx * ny, seed + 1)[r * nx + c] * .7 + (noise(h, w, seed + 2, 90, (.4, 1), 1.5) - .5) + .15, 0, 1))
     return shade(col, .70 + .3 * step(.3, 2, d)), np.full((h, w), .9)
-def tiles(h, w, seed=80, kind='plain', tones=((.35, .20, .155), (.565, .345, .26)), moss=.35):
+def tiles(h, w, seed=80, kind='plain', tones=((.35, .20, .155), (.565, .345, .26)), moss=.24):
     y, x = grid(h, w)
     th, tw = {'plain': (.155, .18), 'pan': (.33, .235), 'slate': (.17, .24), 'shingle': (.20, .10)}[kind]
     ny, nx = round(h / (th * PPM)), round(w / (tw * PPM)); a, b = h / ny, w / nx
     r = np.floor(y / a).astype(int); f = y / a % 1; off = 0 if kind == 'pan' else .5 * (r % 2)
     u = x / b + off; c = np.floor(u).astype(int) % nx; g = u % 1
     t = rnd(nx * ny, seed)[r * nx + c]
-    col = lerp(tones[0], tones[1], np.clip(t * .65 + (noise(h, w, seed + 1, 260, (.7, 1), 2) - .5) * 1.5 + .2, 0, 1))
+    col = lerp(tones[0], tones[1], np.clip(t * .65 + (noise(h, w, seed + 1, h * .55, (1, 1), 2) - .5) * 1.3 + .2, 0, 1))
     if kind == 'pan': s = .74 + .34 * np.sin(np.pi * np.clip(g * 1.25, 0, 1)) - .22 * step(.8, .98, g)      # the S of a pantile
     else: s = 1 - .40 * np.exp(-(np.minimum(g, 1 - g) * b / 1.1) ** 2)
     lip = .05 * PPM if kind != 'pan' else .06 * PPM
     s = s * (1 - .42 * np.exp(-((1 - f) * a / (lip * .55)) ** 2)) * (1.05 - .1 * f)                       # shadow under the course above
-    grime = step(.60, .82, noise(h, w, seed + 2, 120, (.35, 1), 1.4)) * moss
+    grime = step(.60, .82, noise(h, w, seed + 2, 90, (.6, 1), 1.1)) * moss
     return lerp(shade(col, s), shade(full(h, w, (.27, .265, .20)), s), grime), np.full((h, w), .85 if kind != 'slate' else .6)
 def sheet(h, w, seed=90, col=(.40, .41, .41), rust=.5, seam=.62):                                         # painted or galvanised iron, standing seams
     y, x = grid(h, w); n = round(w / (seam * PPM)); b = w / n; g = np.minimum(x / b % 1, 1 - x / b % 1) * b
@@ -140,15 +140,30 @@ def felt(h, w, seed=95):                                                # tarred
     return shade(c, 1 - .3 * np.exp(-(g / 1.8) ** 2)), np.full((h, w), .85)
 def dirt(h, w, seed=97): return lerp((.33, .285, .22), (.50, .445, .35), noise(h, w, seed, 80, (1, 1), 1.3)), np.full((h, w), .97)
 
-PAN = ((.385, .215, .16), (.615, .375, .275))
-BOARDS, FIELD = ('boards', 2.2, boards), ('fieldstone', 1.0, lambda h, w: rubble(h, w, 66, ((.40, .37, .34), (.68, .62, .56)), .30, .85))
+PAN = ((.37, .215, .165), (.585, .37, .28))
+FIELD = ('fieldstone', 1.0, lambda h, w: rubble(h, w, 66, ((.40, .37, .34), (.68, .62, .56)), .30, .85))
+def wattle(h, w, seed=98):                                              # willow rods woven round stakes
+    y, x = grid(h, w); s = w / round(w / (.33 * PPM)); r = h / round(h / (.042 * PPM)); i = np.floor(y / r).astype(int); k = np.floor(x / s).astype(int); over = .5 + .5 * np.cos(np.pi * (x / s + i))
+    c = lerp((.25, .20, .15), (.47, .39, .29), np.clip(over * .7 + (noise(h, w, seed, 9, (.4, .1), 1) - .5) * 1.1, 0, 1)); f = y / r % 1
+    return shade(c, (.55 + .6 * np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1))) * (.75 + .3 * over)), np.full((h, w), .9)
+def ends(h, w, seed=99):                                                # split firewood, stacked: sawn ends
+    e, who = scatter(h, w, seed, .15 * PPM, .85); t = rnd(who.max() + 1, seed + 1)[who]
+    return shade(lerp((.40, .32, .235), (.68, .57, .42), np.clip(t + (noise(h, w, seed, 5) - .5) * .6, 0, 1)), .28 + .76 * step(.3, 2.6, e)), np.full((h, w), .9)
+def timbered(h, w, seed=101):                                           # one storey of timber frame with limed panels between
+    c, _ = plaster(h, w, 41, (.80, .77, .69), .35); c = c.copy(); y, x = grid(h, w); m = np.zeros((h, w)); n = round(w / (1.10 * PPM)); s = w / n; t = .095 * PPM; r = rnd(n, seed)
+    m = np.maximum(m, np.abs((x / s + .5) % 1 - .5) * s < t)            # posts
+    for z, k in ((0, 1.3), (h, 1.3), (h * .50, .8)): m = np.maximum(m, np.abs(y - z) < t * k)
+    for i in range(n):                                                  # braces, some one way, some the other
+        if r[i] < .42: d = 1 if r[i] < .21 else -1; u = (x - i * s) / s; u = u if d > 0 else 1 - u; m = np.maximum(m, (np.abs(u - y / (h * .5)) * s * .75 < t) & (y < h * .5) & (u > 0) & (u < 1))
+    g = noise(h, w, seed + 1, 8, (.3, .3), 1); wood_ = lerp((.20, .155, .12), (.36, .29, .23), g); e = (m - np.roll(m, 1, 0) != 0) | (m - np.roll(m, 1, 1) != 0)
+    return shade(np.where(m[..., None] > 0, wood_, c), 1 - .35 * e), np.full((h, w), .9)
 # by page: name, height in metres (of one repeat), painter
-STRIPS = [[('thatch', 3.6, thatch), ('ridge', 0.75, ridge), ('logs', 1.89, logs), ('limed', 1.89, lambda h, w: logs(h, w, 24, .9)), BOARDS,
-           ('tarred', 1.6, lambda h, w: boards(h, w, 35, .18, (.155, .14, .125), (.29, .26, .235))), ('plaster', 2.0, plaster), FIELD,
-           ('shingle', 1.6, lambda h, w: tiles(h, w, 86, 'shingle', ((.285, .265, .24), (.47, .445, .405)), .3)),
-           ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 0.6, dirt)],
-          [('plaster', 2.5, plaster), ('brick', 2.31, brick), ('rubble', 2.2, rubble), ('ashlar', 1.98, ashlar), FIELD, ('plain', 2.48, tiles), ('pan', 2.64, lambda h, w: tiles(h, w, 82, 'pan', PAN)),
-           ('slate', 2.04, lambda h, w: tiles(h, w, 84, 'slate', ((.225, .24, .265), (.375, .39, .415)), .2)), ('sheet', 1.2, sheet), ('felt', 1.0, felt), ('boards', 1.5, boards), ('dirt', 0.4, dirt)]]
+STRIPS = [[('thatch', 3.24, thatch), ('ridge', 0.72, ridge), ('logs', 1.62, logs), ('limed', 1.62, lambda h, w: logs(h, w, 24, .9)), ('boards', 1.8, boards),
+           ('tarred', 1.2, lambda h, w: boards(h, w, 35, .18, (.155, .14, .125), (.29, .26, .235))), ('plaster', 1.6, plaster), FIELD,
+           ('shingle', 1.2, lambda h, w: tiles(h, w, 86, 'shingle', ((.285, .265, .24), (.47, .445, .405)), .3)),
+           ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 0.4, dirt), ('wattle', 1.0, wattle), ('ends', 0.8, ends)],
+          [('plaster', 1.8, plaster), ('brick', 1.54, brick), ('rubble', 1.7, rubble), ('ashlar', 1.98, ashlar), FIELD, ('plain', 1.86, tiles), ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)),
+           ('slate', 1.7, lambda h, w: tiles(h, w, 84, 'slate', ((.225, .24, .265), (.375, .39, .415)), .2)), ('sheet', 1.2, sheet), ('felt', 1.0, felt), ('boards', 1.2, boards), ('dirt', 0.4, dirt), ('timbered', 2.7, timbered)]]
 
 # ---- cells: windows, doors, gates, painted at DPM texels a metre
 def box(c, x0, y0, x1, y1, col, k=1.0):                                 # in metres; k: how much it covers
@@ -194,7 +209,7 @@ CELLS = [('window6', .95, 1.15, lambda a, b: window(a, b, 2, 3, WHITE, None, 1))
          ('window6g', .95, 1.15, lambda a, b: window(a, b, 2, 3, (.70, .67, .6), GREEN, 3)), ('window4', .7, .8, lambda a, b: window(a, b, 2, 2, (.62, .58, .5), None, 4)),
          ('hatch', .5, .5, lambda a, b: planks(a, b, (.25, .22, .19), 5)), ('stable', .8, .45, lambda a, b: window(a, b, 4, 1, (.45, .42, .37), None, 6, 1)),
          ('sash', 1.0, 1.7, lambda a, b: window(a, b, 2, 4, WHITE, None, 7, 1)), ('tall', 1.05, 1.85, lambda a, b: window(a, b, 2, 4, (.74, .72, .66), None, 8)),
-         ('tallb', 1.05, 1.85, lambda a, b: window(a, b, 2, 3, (.40, .31, .23), None, 9)), ('pointed', 1.2, 3.6, lambda a, b: window(a, b, 4, 9, (.30, .29, .27), None, 10, 1)),
+         ('tallb', 1.05, 1.85, lambda a, b: window(a, b, 2, 3, (.40, .31, .23), None, 9)), ('pointed', 1.2, 2.88, lambda a, b: window(a, b, 4, 8, (.30, .29, .27), None, 10, 1)),
          ('shutter', .48, 1.15, lambda a, b: planks(a, b, GREEN, 11, .12, (.2, .95), False)), ('shutterw', .52, 1.7, lambda a, b: planks(a, b, (.62, .64, .62), 12, .13, (.25, 1.45), False)),
          ('door', 1.0, 2.0, lambda a, b: planks(a, b, BROWN, 13, .16, (.35, 1.6))), ('doorp', 1.0, 2.25, lambda a, b: panel(a, b, (.40, .30, .21), 14)),
          ('doorg', 1.0, 2.25, lambda a, b: panel(a, b, GREEN, 15)), ('gate', 3.4, 2.8, lambda a, b: planks(a, b, GREY, 16, .2, (.4, 1.4, 2.4), True, True)),
@@ -203,7 +218,7 @@ CELLS = [('window6', .95, 1.15, lambda a, b: window(a, b, 2, 3, WHITE, None, 1))
          ('white', .3, .3, lambda a, b: flat(a, b, 1)), ('arch', 1.1, 2.6, lambda a, b: window(a, b, 2, 6, (.45, .43, .38), None, 21, 1))]
 GLASS = {n for n, *_ in CELLS if n.startswith('window') or n in ('sash', 'tall', 'tallb', 'shop', 'arch', 'pointed', 'stable')}
 PAGE_CELLS = ['window6 window6b window6g window4 hatch stable shutter door doorp gate gated halfdoor logend dark white'.split(),
-              'window6 window4 hatch stable sash tall tallb pointed shutter shutterw doorp doorg gate shop dark white arch'.split()]
+              'window6 window4 hatch stable sash tall tallb pointed shutter shutterw door doorp doorg halfdoor gate gated shop dark white arch'.split()]
 
 def layout(page):
     """Strips: name -> (first row of the repeat, rows); cells: name -> (x, y, w, h) in texels. Rows count from the bottom."""

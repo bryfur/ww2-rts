@@ -148,7 +148,7 @@ def loft(m, rings, chart, tint, weights, caps=(False, False), us=None, vs=None, 
         d = [0.0]
         for i in range(1, k):
             d.append(d[-1] + max(1e-5, float(np.linalg.norm(rings[i] - rings[i - 1], axis=1).mean())))
-        vs = np.array(d) / d[-1]
+        vs = np.array(d) / max(d[-1], 1e-9)
     p, uv, w, per = [], [], [], not callable(weights) and np.ndim(weights) == 2
     for i, r in enumerate(rings):
         p.append(np.vstack([r, r[:1]]))
@@ -232,8 +232,32 @@ def ribbon(m, pts, normals, width, chart, tint, weight, thick=0.004, sides=True)
 
 
 # ---- Towards Blender ----
-def to_blender(mesh, name, materials, bones=None, collection=None):
-    """materials: kind -> bpy material."""
+def occlusion(a, normals, rays=40, reach=0.45, bias=0.45):
+    """How open every corner lies to its surroundings, in the pose the mesh is built in; more light comes from above."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    tree = BVHTree.FromPolygons(a['p'].tolist(), a['f'].tolist())
+    i = np.arange(rays) + 0.5
+    r, th = np.sqrt(i / rays), i * math.pi * (3 - math.sqrt(5))
+    local = np.stack([r * np.cos(th), r * np.sin(th), np.sqrt(1 - r * r)], 1)       # weighted by the cosine
+    seen, out = {}, np.ones((len(a['f']), 3))
+    for fi, t in enumerate(a['f']):
+        for k, c in enumerate(t):
+            n, p = normals[fi, k], a['p'][c]
+            key = (*np.round(p * 1e3).astype(int), *np.round(n * 5).astype(int))
+            if key not in seen:
+                s = unit(np.cross(n, V(1, 0, 0) if abs(n[0]) < 0.7 else V(0, 1, 0)))
+                d = local @ np.stack([s, np.cross(n, s), n])
+                wt, o = 1 + bias * d[:, 2], Vector(p + n * 0.006)
+                hit = [tree.ray_cast(o, Vector(q), reach)[3] for q in d]
+                free = np.array([1.0 if h is None else min(1.0, h / reach) ** 0.7 for h in hit])
+                seen[key] = float((free * wt).sum() / wt.sum())
+            out[fi, k] = seen[key]
+    return out
+
+
+def to_blender(mesh, name, materials, bones=None, collection=None, game=False):
+    """materials: kind -> bpy material. game: as the exporter wants it, one material, UV map `uv`, and in `col` the tint with its shadow, sRGB-encoded."""
     import bpy
     a = mesh.arrays()
     n = corner_normals(a)
@@ -252,9 +276,13 @@ def to_blender(mesh, name, materials, bones=None, collection=None):
     f = where[a['f']]
     me = bpy.data.meshes.new(name)
     me.from_pydata(a['p'][keep].tolist(), [], f.tolist())
-    me.uv_layers.new(name='paint').data.foreach_set('uv', a['uv'][a['f']].astype(np.float32).ravel())
-    col = me.color_attributes.new('tint', 'FLOAT_COLOR', 'CORNER')
-    col.data.foreach_set('color', np.concatenate([a['tint'][a['f']], np.ones((len(f), 3, 1))], -1).astype(np.float32).ravel())
+    me.uv_layers.new(name='uv' if game else 'paint').data.foreach_set('uv', a['uv'][a['f']].astype(np.float32).ravel())
+    col, c = me.color_attributes.new('col' if game else 'tint', 'FLOAT_COLOR', 'CORNER'), a['tint'][a['f']]
+    c = np.clip(c * np.clip(0.30 + 0.78 * occlusion(a, n), 0, 1)[..., None], 0, 1)
+    if game:
+        c = np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
+        a['kinds'] = ['men'] * len(f)
+    col.data.foreach_set('color', np.concatenate([c, np.ones((len(f), 3, 1))], -1).astype(np.float32).ravel())
     names = sorted(set(a['kinds']))
     for k in names:
         me.materials.append(materials[k])

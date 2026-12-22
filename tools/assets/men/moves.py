@@ -408,6 +408,22 @@ def _(t):                                       # one knee drawn up, head raised
     return p
 
 
+@move('Prone', 6.5)
+def _(t):                                       # nearly straight behind the rifle, legs wide
+    p = lying(3, 22, 1.9)
+    prone_aim(p, -4 + 2.5 * S(t), 0.4 * S(2 * t))
+    p.headr = rot(-8, 8, 11)
+    return p
+
+
+@move('Prone', 7.5)
+def _(t):                                       # well to the side, the legs together, one foot crossed over the other
+    p = lying(36, 25, 0.35)
+    prone_aim(p, 7 + 3 * S(t), 0.8)
+    p.headr = rot(3 + 3 * S(t), 7, 11)
+    return p
+
+
 @move('Hug', 5.0)
 def _(t):                                       # flat, face down, a hand on the helmet
     p = lying(8, -2, 0.8)
@@ -482,6 +498,223 @@ def _(t):                                       # legs crossed, bent over someth
     return p
 
 
+# ---- Halts ----  LieDown, Eat, Talk, Sentry, Warm, Sleep, Groom, LeadHorse: villages and road halts, where the rifles are stacked
+def lie_frame(head, face):
+    """The turn of a body whose head points that way and whose front faces that way."""
+    z = unit(head)
+    x = unit(np.asarray(face, float) - z * (np.asarray(face, float) @ z))
+    return np.stack([x, np.cross(z, x), z], 1)
+
+
+def aside(p, x=0.0, y=-0.45, yaw=6):
+    """The rifle laid on the ground beside him."""
+    p.weapon, p.weaponr = V(x, y, 0.05), about(yaw, 0, 88)
+
+
+@move('LieDown', 9.0)
+def _(t):                                       # on his back, hands under the head, one knee up
+    p = Pose()
+    b = 0.004 * S(2 * t)
+    p.hips, p.hipr, p.spine = V(-0.35, 0, 0.115), rot(0, -88), V(0, 5 + 30 * b, 0)
+    p.headr = rot(0, -62) @ rot(12 * S(t))
+    plant(p, 0, 0.16, 0.12, yaw=8)
+    p.knee[0] = V(0.1, 0.15, 1)
+    lay_leg(p, 1, V(1, -0.18, 0), 0.02, toes=V(0.35, -0.75, 0.6), sole=V(1, -0.1, -0.2), knee=V(0, -0.5, 1))
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.hand[s] = (V(-1.10, 0.155 * g, 0.10), V(0.2, -0.95 * g, 0.1), V(-0.4, 0, 0.9))
+        p.elbow[s] = V(-0.5, 1.0 * g, -0.1)
+    aside(p, -0.4, -0.75)
+    return p
+
+
+@move('LieDown', 10.0)
+def _(t):                                       # asleep on his side, the head on an arm
+    p = Pose()
+    b = 0.010 * S(2 * t)
+    p.hips, p.hipr, p.spine = V(-0.20, 0.0, 0.165), lie_frame(V(-1, 0.10, 0.02), V(0.10, 1, -0.10)), V(0, 24 + 60 * b, 0)
+    p.headr = lie_frame(V(-1, 0.42, 0.16), V(0.45, 1, -0.05))
+    lay_leg(p, 0, V(0.62, 0.80, 0), 0.32, toes=V(0.3, 1, -0.1), sole=V(1, -0.3, -0.1), z=0.10, knee=V(-0.3, 1, 0.15))
+    lay_leg(p, 1, V(0.80, 0.42, 0), 0.20, toes=V(0.3, 1, -0.1), sole=V(1, -0.3, -0.1), z=0.05, knee=V(-0.3, 1, 0.0))
+    p.hand = [(V(-0.62, 0.52, 0.06), V(0.2, 1, -0.05), V(-1, 0.2, 0.1)), (V(-0.95, 0.42, 0.055), V(-1, 0.3, 0), V(0, 0.5, 1))]
+    p.elbow = [V(0.6, 0.2, 0.5), V(0.4, 1, 0)]
+    aside(p, -0.4, 1.05, 178)
+    return p
+
+
+@move('LieDown', 8.0)
+def _(t):                                       # on the belly, chin on his arms, a foot in the air
+    p = lying(0, 14, 1.0)
+    p.headr = rot(16 * S(t), 14, 0)
+    k = 0.06 * S(3 * t)
+    hip = p.hips + p.hipr @ (JOINT[THIGH] - JOINT[HIPS])
+    p.foot[0], p.footr[0], p.footm[0] = hip + V(-0.42 + k, 0.10, 0.44), V(0, 170, 0), None
+    p.knee[0] = V(0.0, 0.2, -1)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.hand[s] = (V(0.20, 0.17 * g, 0.075), V(0.3, -0.95 * g, 0), V(0.9, 0.3 * g, 0.3))
+        p.elbow[s] = V(0.3, 1.0 * g, -0.5)
+    aside(p, -0.2, 0.62, 2)
+    return p
+
+
+def spoon(t):
+    """0 in the tin, 1 at the mouth."""
+    return float(smooth(0.10, 0.30, t) * smooth(0.58, 0.42, t))
+
+
+def tin_and_spoon(p, tin, mouth, t):
+    """The mess tin (in `prop`) in the left hand, a spoon in the right."""
+    k = spoon(t)
+    p.prop, p.propr = tin, np.eye(3)
+    p.hand[0] = (tin + V(-0.03, 0.10, -0.045), V(0.45, -0.85, 0.05), V(0.2, 0.3, 0.9))
+    c = tin + V(-0.02, -0.02, 0.105)
+    p.hand[1] = (c * (1 - k) + (mouth + V(0.02, -0.105, -0.075)) * k, unit(V(0.45, 0.6, -0.5) * (1 - k) + V(-0.35, 0.75, 0.55) * k), V(0.2, 0.4, 0.9))
+    p.elbow = [V(-0.3, 0.8, -0.9), V(-0.4, -1, -0.6)]
+
+
+@move('Eat', 3.6)
+def _(t):                                       # sitting on the ground, legs crossed
+    p = Pose()
+    p.hips, p.hipr, p.spine = V(-0.08, 0, 0.115), rot(0, 2), V(0, 24, 0)
+    p.foot, p.footr = [V(0.17, -0.10, 0.045), V(0.30, 0.12, 0.045)], [V(-70, 0, -60), V(70, 0, 60)]
+    p.knee = [V(0.3, 1, 0.15), V(0.3, -1, 0.15)]
+    p.head = V(0, 24 - 10 * spoon(t), 0)
+    c, r = chest_point(p, V(0.10, 0, 1.585))
+    tin_and_spoon(p, V(0.27, 0.05, 0.36), c, t)
+    aside(p, 0.0, 0.62, -4)
+    return p
+
+
+@move('Eat', 4.2)
+def _(t):                                       # standing
+    p = stand(0.35 + 0.1 * S(t))
+    p.spine += V(0, 8, 0)
+    p.head = V(6 * S(t), 18 - 10 * spoon(t), 0)
+    c, r = chest_point(p, V(0.09, 0, 1.585))
+    tin_and_spoon(p, V(0.29, 0.04, 1.12), c, t)
+    sling(p, 1)
+    return p
+
+
+@move('Eat', 7.0)
+def _(t):                                       # sitting, drinks from the bottle, then rests it on the knee
+    p = Pose()
+    k = float(smooth(0.15, 0.27, t) * smooth(0.62, 0.50, t))
+    p.hips, p.hipr, p.spine = V(-0.10, 0, 0.115), rot(0, -14), V(0, 30 - 22 * k, 0)
+    plant(p, 0, 0.42, 0.15, yaw=12), plant(p, 1, 0.30, -0.17, yaw=-14)
+    p.knee = [V(0.2, 0.15, 1), V(0.2, -0.15, 1)]
+    p.head = V(10 * S(t) * (1 - k), 8 - 34 * k, 0)
+    c, r = chest_point(p, V(0.115, -0.03, 1.575))
+    m = c + V(0.05, -0.02, 0.02)
+    l = V(0.24, -0.16, 0.52)
+    w = l * (1 - k) + m * k
+    p.hand[1] = (w + V(0, -0.075, 0.0), V(0.4, 0.8, 0.2 + 0.3 * k), V(0.2, -0.2, 0.9))
+    p.prop, p.propr = w + V(0.05, 0.02, 0.0), rot(0, -100 * k)
+    p.hand[0] = (V(0.20, 0.16, 0.50), V(0.8, -0.5, -0.35), V(0.5, 0, 0.8))
+    p.elbow = [V(-0.3, 1, -0.4), V(-0.4, -1, -0.5)]
+    aside(p, -0.1, -0.5)
+    return p
+
+
+@move('Talk', 6.0)
+def _(t):                                       # speaks with his hands
+    p = stand(0.3 + 0.2 * S(t))
+    p.spine += V(4 * S(t), 2, 0)
+    p.head = V(12 * S(t), 3 + 3 * S(3 * t), 3 * S(2 * t))
+    k = float(smooth(0.05, 0.15, t) * smooth(0.60, 0.48, t))
+    a = V(0.31, 0.17, 1.17 + 0.05 * S(5 * t)) * k + V(0.05, 0.27, 0.86) * (1 - k)
+    p.hand[0] = (a, V(0.85, -0.1, 0.25) * k + V(0.1, 0.0, -1) * (1 - k), V(0.0, 0.3, 1) * k + V(1, -0.3, 0) * (1 - k))
+    p.hand[1] = (V(0.135, -0.155, 1.00), V(0.45, 0.8, -0.35), V(0.3, 0.2, 0.9))
+    p.elbow = [V(-0.7, 0.6, -1), V(-0.5, -1, -0.2)]
+    sling(p, 1)
+    return p
+
+
+@move('Talk', 7.5)
+def _(t):                                       # listens, thumbs in the belt, nods
+    p = stand(-0.6 + 0.15 * S(t))
+    p.spine += V(-3 + 2 * S(t), -1, 0)
+    p.head = V(-8 + 8 * S(t), 4 + 5 * max(0, S(2 * t)) * abs(S(6 * t)), -3)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.hand[s] = (V(0.125, 0.195 * g, 1.045), V(0.35, -0.55 * g, -0.75), V(-0.1, -0.7 * g, 0.7))
+        p.elbow[s] = V(-0.35, 1 * g, 0.0)
+    sling(p, 1)
+    return p
+
+
+@move('Talk', 8.0)
+def _(t):                                       # smokes
+    p = stand(0.6 + 0.1 * S(t))
+    p.spine += V(3 * S(t), 0, 0)
+    k = float(smooth(0.10, 0.20, t) * smooth(0.42, 0.32, t))
+    p.head = V(14 * S(t + 0.3) * (1 - k), 2 - 8 * float(smooth(0.42, 0.50, t) * smooth(0.70, 0.60, t)), 0)
+    c, r = chest_point(p, V(0.115, 0, 1.585))
+    a, b = c + V(0.055, -0.095, -0.02), V(0.21, -0.22, 1.05)
+    p.hand[1] = (a * k + b * (1 - k), unit(V(-0.25, 0.75, 0.6) * k + V(0.85, 0.2, 0.2) * (1 - k)), V(0.2, 0.3, 0.9))
+    p.elbow[1] = V(-0.5, -0.8, -0.7)
+    p.hand[0] = (V(-0.10, 0.17, 1.0), V(-0.55, -0.6, -0.5), V(-0.2, 0.2, 0.9))
+    p.elbow[0] = V(-0.6, 1, -0.1)
+    sling(p, 1)
+    return p
+
+
+@move('Sentry', 12.0)
+def _(t):                                       # upright, rifle slung, turns to look one way, then the other
+    p = Pose()
+    y = 24 * float(smooth(0.05, 0.20, t) * smooth(0.50, 0.40, t) - smooth(0.55, 0.70, t) * smooth(1.0, 0.90, t))
+    plant(p, 0, 0.0, 0.115, yaw=14), plant(p, 1, 0.0, -0.115, yaw=-14)
+    p.hips, p.hipr = V(-0.005, 0.01 * S(t), 0.968), rot(y * 0.25)
+    p.spine = V(y * 0.5, -2 + 0.6 * S(4 * t), 0)
+    p.head = V(y * 1.9, 0, 0)
+    sling(p)
+    on_strap(p)
+    swing(p, 0, 2, 10)
+    return p
+
+
+@move('Warm', 6.0)
+def _(t):                                       # squats before a fire or a kitchen, hands held out
+    p = Pose()
+    p.hips, p.hipr, p.spine = V(-0.24, 0, 0.30), rot(0, 14), V(2 * S(t), 24 + S(2 * t), 0)
+    plant(p, 0, 0.02, 0.15, pitch=16, yaw=16, on='ball'), plant(p, 1, 0.06, -0.15, pitch=6, yaw=-16, on='ball')
+    p.knee = [V(1, 0.35, 0.8), V(1, -0.35, 0.8)]
+    p.head = V(10 * S(t), 12, 0)
+    r = 0.02 * S(5 * t)
+    p.hand = [(V(0.33, 0.12 + r, 0.62), V(0.95, -0.15, 0.25), V(0.1, -0.9, 0.3)), (V(0.33, -0.12 - r, 0.62), V(0.95, 0.15, 0.25), V(0.1, 0.9, 0.3))]
+    p.elbow = [V(-0.2, 0.8, -1), V(-0.2, -0.8, -1)]
+    sling(p, 1)
+    return p
+
+
+@move('Sleep', 9.0)
+def _(t):                                       # sitting, the head on arms and knees
+    p = Pose()
+    p.hips, p.hipr, p.spine = V(-0.10, 0, 0.115), rot(0, 6), V(0, 36 + 1.5 * S(2 * t), 0)
+    plant(p, 0, 0.30, 0.13, yaw=8), plant(p, 1, 0.26, -0.13, yaw=-8)
+    p.knee = [V(0.2, 0.05, 1), V(0.2, -0.05, 1)]
+    p.head = V(14, 62 + 2 * S(2 * t), 0)
+    p.hand = [(V(0.28, -0.05, 0.545), V(0.2, -1, -0.1), V(0.9, 0.2, 0.3)), (V(0.24, 0.07, 0.575), V(0.2, 1, -0.1), V(0.9, -0.2, 0.3))]
+    p.elbow = [V(0.1, 1, 0), V(0.1, -1, 0)]
+    aside(p, -0.1, -0.5)
+    return p
+
+
+@move('Groom', 2.4)
+def _(t):                                       # rubs down a horse that stands before him, its flank at 0.55 m
+    p = Pose()
+    plant(p, 0, 0.10, 0.13), plant(p, 1, -0.10, -0.13)
+    k = S(t)
+    p.hips, p.hipr, p.spine = V(0.0, 0.01 * k, 0.94), rot(-3 * k, 6), V(-6 * k, 12, 0)
+    p.head = V(0, 14, 0)
+    p.hand[1] = (V(0.44, -0.12 + 0.13 * K(t), 1.20 + 0.16 * k), V(0.5, 0.1, 0.85), V(0.1, 0.95, -0.2))
+    p.hand[0] = (V(0.42, 0.24, 1.34), V(0.5, -0.2, 0.85), V(0.1, -0.95, -0.2))
+    p.elbow = [V(-0.3, 1, -0.7), V(-0.4, -1, -0.6)]
+    sling(p, 1)
+    return p
+
+
 # ---- Hands up ----
 @move('HandsUp', 6.0)
 def _(t):
@@ -519,8 +752,8 @@ for i, p in enumerate(a):                       # or held up beside it
 add('Captive', a, 1.10, 1.55)
 
 
-# ---- Riding and driving ----  the horse is horse.py's: the seat of the saddle lies at 1.50 m, the stirrups at 0.72
-SEAT = 1.50
+# ---- Riding and driving ----  the horse is horse.py's: the seat of the saddle lies at 1.545 m, the stirrups at 0.83
+SEAT = 1.545
 
 
 def rider(t, bob=0.0, lean=2.0, rock=0.0, reins=0.0):
@@ -529,9 +762,9 @@ def rider(t, bob=0.0, lean=2.0, rock=0.0, reins=0.0):
     p.spine = V(-2 * K(t) * rock, lean * 0.6 - rock * 2.5 * S(t), -1.5 * rock * K(t))
     for s in (0, 1):
         g = 1 - 2 * s
-        p.foot[s], p.footr[s] = V(0.16, 0.325 * g, 0.79), V(g * 14, -9, 0)
+        p.foot[s], p.footr[s] = V(0.13, 0.335 * g, 0.835), V(g * 14, -9, 0)
         p.knee[s] = V(1, 0.42 * g, 0.1)
-    p.hand[0] = (V(0.33 + reins, 0.055, 1.80 + bob * 0.4), V(0.75, -0.65, 0.05), V(0.25, 0.25, 1))
+    p.hand[0] = (V(0.33 + reins, 0.055, 1.84 + bob * 0.4), V(0.75, -0.65, 0.05), V(0.25, 0.25, 1))
     p.elbow[0] = V(-0.6, 0.5, -1)
     sling(p, 1)
     return p
@@ -541,7 +774,7 @@ def rider(t, bob=0.0, lean=2.0, rock=0.0, reins=0.0):
 def _(t):                                       # at a walk, the right hand on the thigh
     p = rider(t, 0.012 * K(2 * t), 2, 1.0, 0.015 * S(2 * t))
     p.head = V(8 * S(t), 2, 0)
-    p.hand[1] = (V(0.20, -0.20, 1.655), V(0.85, 0.35, -0.35), V(0.2, 0.7, 0.6))
+    p.hand[1] = (V(0.20, -0.20, 1.70), V(0.85, 0.35, -0.35), V(0.2, 0.7, 0.6))
     p.elbow[1] = V(-0.6, -1, -0.6)
     return p
 
@@ -550,7 +783,7 @@ def _(t):                                       # at a walk, the right hand on t
 def _(t):                                       # both hands at the reins, looking round
     p = rider(t, 0.012 * K(2 * t), 5, 1.0, 0.015 * S(2 * t))
     p.head = V(-20 + 26 * S(t), 3, 0)
-    p.hand[1] = (V(0.32, -0.06, 1.79), V(0.75, 0.65, 0.05), V(0.25, -0.25, 1))
+    p.hand[1] = (V(0.32, -0.06, 1.83), V(0.75, 0.65, 0.05), V(0.25, -0.25, 1))
     p.elbow[1] = V(-0.6, -0.5, -1)
     return p
 
@@ -558,7 +791,7 @@ def _(t):                                       # both hands at the reins, looki
 @move('RideTrot', 0.80, 2.6)
 def _(t):                                       # rising to the trot
     p = rider(t, 0.035 + 0.045 * S(t), 10, 0.4, 0.01 * S(2 * t))
-    p.hand[1] = (V(0.33, -0.06, 1.80), V(0.75, 0.65, 0.05), V(0.25, -0.25, 1))
+    p.hand[1] = (V(0.33, -0.06, 1.84), V(0.75, 0.65, 0.05), V(0.25, -0.25, 1))
     p.elbow[1] = V(-0.6, -0.5, -1)
     return p
 
@@ -568,8 +801,8 @@ def _(t):                                       # out of the saddle, bent over t
     p = rider(t, 0.075 + 0.030 * K(t), 34, 0.8, 0.10 + 0.05 * S(t))
     p.hips[0] -= 0.07
     p.head = V(0, 2, 0)
-    p.hand[0] = (V(0.50 + 0.05 * S(t), 0.06, 1.80), V(0.9, -0.4, -0.1), V(0.2, 0.25, 1))
-    p.hand[1] = (V(0.50 + 0.05 * S(t), -0.06, 1.80), V(0.9, 0.4, -0.1), V(0.2, -0.25, 1))
+    p.hand[0] = (V(0.50 + 0.05 * S(t), 0.06, 1.86), V(0.9, -0.4, -0.1), V(0.2, 0.25, 1))
+    p.hand[1] = (V(0.50 + 0.05 * S(t), -0.06, 1.86), V(0.9, 0.4, -0.1), V(0.2, -0.25, 1))
     p.elbow = [V(-0.4, 0.8, -0.8), V(-0.4, -0.8, -0.8)]
     return p
 
@@ -984,13 +1217,6 @@ climbing()
 
 
 # ---- Hit ----  sober: the body gives way and lies still. The last pose is the one that stays.
-def lie_frame(head, face):
-    """The turn of a body whose head points that way and whose front faces that way."""
-    z = unit(head)
-    x = unit(np.asarray(face, float) - z * (np.asarray(face, float) @ z))
-    return np.stack([x, np.cross(z, x), z], 1)
-
-
 def falls():
     start = MOVES['Advance'][0].poses[7]
     st2 = MOVES['Advance'][1].poses[2]
@@ -1066,3 +1292,15 @@ def falls():
 
 
 falls()
+
+
+# ---- With horses ----
+a = marching(lean=4)
+for i, p in enumerate(a):                       # leads a horse that walks on his right, the hand under its chin
+    t = i / N
+    p.head = V(-6 + 5 * S(t), 3, 0)
+    p.hand[1] = (V(0.30, -0.42, 1.38 + 0.015 * S(2 * t)), V(0.6, -0.55, 0.5), V(0, 0.4, 0.9))
+    p.elbow[1] = V(-0.6, -0.5, -1)
+    sling(p, 1)
+arms(a, (0,), 20)
+add('LeadHorse', a, 1.10, 1.55)

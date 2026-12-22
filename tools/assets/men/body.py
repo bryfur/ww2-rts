@@ -75,7 +75,9 @@ def jacket(m, q, coat, upper, skirt, hem=0.735, chart_far='plain'):
         ph = around(6 if q == 2 else 4)
         zs = [hem, 1.04, 1.40] if q == 2 else [hem + 0.03, 1.42]
         r = [torso_ring(z, ph, 0.012 if q == 2 else 0.02) for z in zs]
-        loft(m, r, C['plain'], coat * 0.92, torso_w, (False, True), tips=(None, V(0, 0, 1.47 if q == 2 else 1.62)))
+        if q == 3:
+            r[-1][:, 1] *= 1.35
+        loft(m, r, C['plain'], coat * 0.92, torso_w, (False, True), tips=(None, V(0, 0, 1.47 if q == 2 else 1.60)))
 
 
 def pelvis(m, q, cloth):
@@ -147,8 +149,7 @@ def sleeves(m, q, coat, chart='sleeve', grow=1.0, end=None):
             ts = [-0.03, 0.29, 0.52]
             loft(m, [rg(t, 3, 0.5) for t in ts], C['plain'], coat * 0.92, [arm_w(t, s) for t in (0, 0.29, 0.52)])
         else:
-            ts = [0.0, 0.55]
-            loft(m, [rg(t, 3, 0.5) for t in ts], C['plain'], coat * 0.92, [(UPPER + ARM[s], UPPER + ARM[s], 1), (FORE + ARM[s], FORE + ARM[s], 1)], close=True)
+            loft(m, [rg(0.0, 3, 0.5)], C['plain'], coat * 0.92, lambda p: (UPPER + ARM[s], UPPER + ARM[s], 1) if p[2] > 1.2 else (HAND + ARM[s], HAND + ARM[s], 1), (False, True), tips=(None, WRIST * mir + d * 0.10))
 
 
 def hands(m, q, tint, kind='skin'):
@@ -226,20 +227,20 @@ def head(m, q, skin, covered=1.0, hair=None):
             loft(m, r, C['head'].part(0.745, 0.755, 0.60, 0.68), skin * 0.9, (HEAD, HEAD, 1), (False, True))
 
 
-LEGS = np.array([(0.935, 0.095, 0.088), (0.86, 0.093, 0.087), (0.78, 0.088, 0.083), (0.68, 0.081, 0.077), (0.59, 0.073, 0.070), (0.54, 0.070, 0.067), (0.505, 0.070, 0.066), (0.47, 0.067, 0.064), (0.435, 0.071, 0.068), (0.405, 0.069, 0.066), (0.392, 0.050, 0.048)])
+LEGS = np.array([(0.935, 0.095, 0.088), (0.86, 0.093, 0.087), (0.78, 0.088, 0.083), (0.68, 0.081, 0.077), (0.59, 0.073, 0.070), (0.54, 0.070, 0.067), (0.505, 0.070, 0.066), (0.47, 0.067, 0.064), (0.445, 0.075, 0.072), (0.410, 0.079, 0.076), (0.388, 0.066, 0.063)])
 
 
 def leg_w(z, s):
     return (THIGH + LEG[s], SHIN + LEG[s], float(smooth(KNEE[2] - 0.055, KNEE[2] + 0.055, z)))
 
 
-def trousers(m, q, cloth, low=0.392, grow=1.0, chart='trouser', shins=None):
+def trousers(m, q, cloth, low=0.388, grow=1.0, chart='trouser', shins=None):
     m.kind = 'cloth'
     for s in (0, 1):
         o = V(-0.004, HIP[1] * (1 - 2 * s), 0)
         rg = lambda z, n, turn=0.0: ring(o + V(-0.006 * float(smooth(0.5, 0.2, z)), 0, z), -X, Y, *(np.interp(-z, -LEGS[:, 0], LEGS[:, k]) * grow for k in (1, 2)), n, start=turn)
         if q <= 1:
-            zs = [z for z in ([0.935, 0.75, 0.565, 0.505, 0.45, 0.415, 0.392] if q == 0 else [0.90, 0.56, 0.45, 0.395]) if z > low - 0.001]
+            zs = [z for z in ([0.935, 0.75, 0.565, 0.505, 0.45, 0.410, 0.388] if q == 0 else [0.90, 0.56, 0.43, 0.388]) if z > low - 0.001]
             r = [rg(z, 8 if q == 0 else 5) for z in zs]
             if q == 0:
                 k = np.random.default_rng(15 + s)
@@ -269,20 +270,22 @@ def boots(m, q, leather, shaft=0.405, chart='boot', shin=None, shin_kind='leathe
             r = [ring(o + V(-0.004 if z < 0.2 else 0, 0, z), -X, Y, a, b, 8 if q == 0 else 5) for z, a, b in rows]
             loft(m, r[::-1], C[chart], leather if shin is None else shin, [(sh, fo, float(smooth(0.07, 0.17, z))) for z, _, _ in rows][::-1], vs=[z / 0.42 for z, _, _ in rows][::-1])
         m.kind = 'leather'
-        foot = [(-0.078, 0.100, 0.028), (-0.030, 0.128, 0.038), (0.040, 0.114, 0.042), (0.135, 0.074, 0.050), (0.195, 0.060, 0.038), (0.218, 0.036, 0.016)]
+        # along the foot: top, half the width, how far the sole is off the ground: a heel, a hollow, the ball, a toe that rises a little
+        foot = [(-0.072, 0.085, 0.029, 0.0), (-0.040, 0.135, 0.037, 0.0), (0.012, 0.137, 0.037, 0.014), (0.062, 0.112, 0.041, 0.010), (0.120, 0.080, 0.049, 0.0), (0.172, 0.066, 0.043, 0.004), (0.198, 0.044, 0.022, 0.012)]
         if q == 1:
-            foot = [foot[k] for k in (0, 2, 4)]
+            foot = [foot[k] for k in (0, 2, 4, 6)]
         elif q == 2:
-            foot = [(-0.075, 0.11, 0.036), (0.215, 0.055, 0.042)]
+            foot = [(-0.070, 0.12, 0.036, 0), (0.192, 0.058, 0.042, 0)]
         elif q == 3:
             continue
         n = 8 if q == 0 else 5 if q == 1 else 3
         r = []
-        for x, h, w in foot:
-            k = ring(V(x, o[1], h * 0.42), Z, Y, h * 0.58, w, n, back=h * 0.42, power=2.7, start=math.pi if n > 3 else 0)
+        for x, h, w, lift in foot:
+            t = h - lift
+            k = ring(V(x, o[1], lift + t * 0.40), Z, Y, t * 0.60, w, n, back=t * 0.40, power=2.8, start=math.pi if n > 3 else 0)
             k[:, 1] += (1 - 2 * s) * 0.010 * float(smooth(0.05, 0.2, x))        # the toes point out a little
             r.append(k)
-        loft(m, r, C['foot'] if q < 2 else C['plain'], leather * (1 if q < 2 else 0.8), (fo, fo, 1), (q < 2, q < 2), vs=[(x + 0.08) / 0.302 for x, _, _ in foot])
+        loft(m, r, C['foot'] if q < 2 else C['plain'], leather * (1 if q < 2 else 0.8), (fo, fo, 1), (q < 2, q < 2), vs=[(x + 0.075) / 0.276 for x, *_ in foot])
 
 
 # ---- Things on the belt and back ----

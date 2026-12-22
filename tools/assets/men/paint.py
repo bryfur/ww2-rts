@@ -451,12 +451,38 @@ def _(ch):                                      # the front is the middle; two p
 
 def picture():
     """The whole picture as rows of rgba, the top row first; rgb as light."""
-    out = np.ones((ATLAS, ATLAS, 4), np.float32) * 0.5
+    out = np.ones((ATLAS, ATLAS, 4), np.float32)
+    out[..., :3] = 0.78                        # as light as cloth, so that small copies of the picture do not darken at the borders of the charts
     for name, f in JOBS:
         c = C[name]
         a = f(c)
         assert a.shape == (c.h, c.w, 4), (name, a.shape)
         out[c.y:c.y + c.h, c.x:c.x + c.w] = np.clip(a, 0, 1)
+    return out
+
+
+# Roughness and metal by chart; cloth is the rest
+SURFACE = {'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'tin': (0.68, 0.1),
+           'steel': (0.45, 0.75), 'wood': (0.55, 0)}
+
+
+def atlas(folder, size=2048):
+    """The two pictures of the shared atlas as the common exporter takes them: base (rgb) and surface (roughness, metal, shadow, mask), rows from below."""
+    import os
+    from common.finish import picture as save
+    p, k = picture().astype(np.float32), ATLAS // size
+    s = np.zeros_like(p)
+    s[...] = (0.95, 0, 1, 0)
+    for name, c in C.items():
+        s[c.y:c.y + c.h, c.x:c.x + c.w, :2] = SURFACE.get(name, (0.95, 0))
+    s[..., 3] = p[..., 3]
+    small = lambda a: a.reshape(size, k, size, k, 4).mean((1, 3))
+    p, s = small(p), small(s)
+    c = p[..., :3]
+    p[..., :3], p[..., 3] = np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055), 1
+    out = [os.path.join(folder, f) for f in ('men.base.png', 'men.surface.png')]
+    for f, a in zip(out, (p, s)):
+        save(f, a[::-1])
     return out
 
 

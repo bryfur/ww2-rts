@@ -36,7 +36,7 @@ def shell(m, q, tint, top, rim, step=None, crown=0.62, n=None, inside=True, cent
         rg[:, 2] = base[:, 2] + (top - base[:, 2]) * t
         rings.append(rg), vs.append(0.34 + 0.62 * t)
     if len(rings) == 1:                         # from afar a cone, a little higher so that it looks as big as the dome
-        tip, rings = tip + V(0, 0, 0.05), [V(0, 0, 0) + (rings[0] - V(centre, 0, 0)) * V(1.12, 1.12, 1) + V(centre, 0, 0)]
+        rings, tip = [(rings[0] - V(centre, 0, 0)) * V(0.92, 0.92, 1) + V(centre, 0, 0.0)], tip + V(0, 0, 0.012)
     ch = C[chart] if q <= 1 else C['plain']
     loft(m, rings, ch, tint if q <= 1 else tint * 0.85, ON, (False, True), vs=vs, crease=48, close=False, tips=(None, tip))
     p, f = np.concatenate(m.p), m.f[-1]         # not a closed thing: make sure that the dome faces up
@@ -132,7 +132,7 @@ def mess_tin(q, tint):
     m.kind = 'helmet'
     n = 8 if q == 0 else 4
     rows = [(-0.085, 0.037, 0.070), (0.015, 0.040, 0.074), (0.016, 0.044, 0.079), (0.068, 0.041, 0.074)] if q == 0 else [(-0.085, 0.040, 0.074), (0.068, 0.042, 0.076)]
-    loft(m, [ring(V(0.038, 0, z), X, Y, a, b, n, power=2.6) for z, a, b in rows], C['steel'], tint, B, (True, True), crease=40)
+    loft(m, [ring(V(0.038, 0, z), X, Y, a, b, n, power=2.6) for z, a, b in rows], C['helmet'].part(0, 1, 0.3, 1), tint, B, (True, True), crease=40)
     return m
 
 

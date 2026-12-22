@@ -46,8 +46,10 @@ def german(m, q, d, pack='assault', weapon=None):
 
 
 def settle(m):
-    """Sets the head a little deeper between the shoulders."""
+    """Sets the head a little deeper between the shoulders, and what the hands hold where its bone rests."""
     p = np.concatenate(m.p)
+    for k in (WEAPON, PROP):
+        p[np.array(m.b0) == k] += JOINT[k]
     on = np.array(m.b0) == HEAD
     p[on, 2] -= 0.014 * np.array(m.w)[on]
     m.p = [p]

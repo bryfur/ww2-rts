@@ -23,13 +23,14 @@ KNEE = V(0.0, 0.092, 0.505)
 ANKLE = V(0.0, 0.092, 0.090)
 GRIP, CURL = 0.084, 0.028                      # from the wrist to the middle of the fist: along the hand, out of the palm
 SOLE = V(0.0, 0.0, -0.090)                      # from the ankle to the sole under it
-HEEL, BALL, TOE = -0.075, 0.135, 0.215          # along the sole from there
+HEEL, BALL, TOE = -0.070, 0.120, 0.198          # along the sole from there
 MIR = V(1, -1, 1)
 
 JOINT = np.zeros((20, 3))
 JOINT[HIPS], JOINT[SPINE], JOINT[CHEST], JOINT[HEAD] = V(0, 0, 0.975), V(-0.005, 0, 1.075), V(-0.012, 0, 1.225), V(-0.002, 0, 1.530)
 JOINT[CLAV], JOINT[UPPER], JOINT[FORE], JOINT[HAND] = V(0.0, 0.025, 1.425), SHOULDER, ELBOW, WRIST
 JOINT[THIGH], JOINT[SHIN], JOINT[FOOT] = HIP, KNEE, ANKLE
+JOINT[WEAPON], JOINT[PROP] = V(0.28, 0, 1.02), V(0.28, 0, 0.82)       # built lying before the body, so that a man at rest has his true size
 for k in range(4):
     JOINT[CLAV + 4 + k] = JOINT[CLAV + k] * MIR
 for k in range(3):

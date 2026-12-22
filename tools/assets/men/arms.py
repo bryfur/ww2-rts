@@ -45,7 +45,7 @@ def far(m, q, butt, muzzle, wood, deep=0.05, top=0.05, steel=BLUED):
     """A rifle from afar: stock and barrel."""
     m.kind = 'wood'
     if q == 3:
-        return
+        return tube(m, V(butt, 0, -0.02), V(muzzle, 0, 0.035), 0.040, 0.014, 3, C['plain'], wood * 0.6 + steel * 0.15, W, (False, False))
     if q == 2:
         loft(m, [ring(V(butt, 0, -0.05), Z, Y, 0.055, 0.022, 3), ring(V(0.10, 0, 0.008), Z, Y, 0.034, 0.026, 3), ring(V(muzzle - 0.12, 0, 0.028), Z, Y, 0.020, 0.018, 3)], C['plain'], wood * 0.75, W)
         m.kind = 'steel'

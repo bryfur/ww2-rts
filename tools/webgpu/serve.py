@@ -8,7 +8,10 @@ a = argparse.ArgumentParser()
 a.add_argument("--port", type=int, default=8900)
 a.add_argument("--map", type=pathlib.Path, default=pathlib.Path(os.environ.get("WW2_DATA", pathlib.Path.home() / "ww2-data")))
 a.add_argument("--models", type=pathlib.Path, help="another file of models than the map folder's models.pack")
+a.add_argument("--kept", action="store_true", help="serve the copy that tools/webgpu/keep made")
 a = a.parse_args()
+page = root / ("out/play" if a.kept else "out/web")
+if a.kept: root = page
 PIECES = {"europe.map", "europe8.map", "europe.net", "models.pack"}            # read by ranges; the other files of the map go to the browser whole
 WHOLE = {"europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
 
@@ -22,7 +25,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if parts == ["map", "models.pack"] and a.models: return a.models
         if parts[:1] == ["map"]: return a.map / parts[1] if len(parts) == 2 and parts[1] in PIECES | WHOLE else None
         if parts[:1] == ["data"]: return root.joinpath(*parts)
-        return (root / "out/web").joinpath(*(parts or ["index.html"]))
+        return page.joinpath(*(parts or ["index.html"]))
 
     def send(self, code, kind, size, **more):
         self.send_response(code)

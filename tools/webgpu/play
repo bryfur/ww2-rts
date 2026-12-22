@@ -4,7 +4,8 @@
 # The browser gets a profile of its own (your own one is not touched); saved wars are kept in it.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 port=${PORT:-8900} map=${WW2_DATA:-$([ -d /mnt/games/ww2-data/out ] && echo /mnt/games/ww2-data/out || echo "$HOME/ww2-data")}
-[ -f out/web/ww2.wasm ] || { echo "first: tools/dev/build-web"; exit 1; }
+kept=; [ ! -f out/play/ww2.wasm ] || kept=--kept          # the copy to play, if there is one: tools/webgpu/keep
+[ -n "$kept" ] || [ -f out/web/ww2.wasm ] || { echo "first: tools/dev/build-web"; exit 1; }
 [ -f "$map/europe.map" ] || { echo "no map in $map: set WW2_DATA"; exit 1; }
 b=$BROWSER
 for c in google-chrome-stable google-chrome chromium chromium-browser microsoft-edge brave-browser; do [ -n "$b" ] || b=$(command -v $c); done
@@ -14,7 +15,7 @@ own=
 profile=$HOME/.local/share/ww2-browser
 case $(readlink -f "$b") in *snap*) profile=$HOME/snap/chromium/common/ww2-browser ;; esac       # a snap may not write elsewhere
 mkdir -p "$profile"
-python3 tools/webgpu/serve.py --port "$port" --map "$map" & s=$!
+python3 tools/webgpu/serve.py $kept --port "$port" --map "$map" & s=$!
 trap 'kill $s 2>/dev/null' EXIT
 sleep 0.5; kill -0 $s 2>/dev/null || { echo "port $port is taken: set PORT"; exit 1; }
 q=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(" ".join(sys.argv[1:])))' "$@")

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Keep a copy of the browser build with the data it goes with, for tools/webgpu/play, so that work on the tree does not change it: out/play/
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+rm -rf out/play.new; mkdir out/play.new
+cp out/web/{index.html,ww2.js,ww2.wasm} out/play.new/; cp -r data out/play.new/
+git log -1 --format='%h, %ad' --date=format:'%-d %B %Y %H:%M' > out/play.new/VERSION
+rm -rf out/play; mv out/play.new out/play; echo "kept $(cat out/play/VERSION)"

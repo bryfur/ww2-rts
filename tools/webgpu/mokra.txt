@@ -3,7 +3,15 @@ key Space
 wait 0.5
 click 409 369                       # the reconnaissance battalion
 wait 0.5
+key Control+3                       # group 3
 click 640 560 right                 # go there
+wait 0.3
+click 1150 600                      # nothing there: lets go of him
+wait 0.4
+shot save-1-let-go
+key Shift+3                         # and calls the group back
+wait 0.6
+shot save-2-group
 key 4                               # sixty times real time
 wait 6
 key Escape

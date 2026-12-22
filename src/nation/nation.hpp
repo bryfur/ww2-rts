@@ -108,7 +108,9 @@ struct Pipeline { int plant; int month; int64_t amount; };                    //
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
 // Food taken from others, by whose it was: grain's worth a month, by harvest year (August to July) from 1939 on. No decision touches it.
 constexpr int kLands = 4, kHarvests = 6;
-struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; };       // region: taken as far as this one is held
+struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; int workers = 0, since = 0; };       // region: taken as far as this one is held
+// workers: thousandths of the foreign workers and prisoners who came from there, in history from the month `since` on. Where Germany never came nobody was taken;
+// that is all the course of the war changes, and nothing raises their number above history's.
 struct Data {
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe: 0 for the war, before it for a start in peace
@@ -362,6 +364,8 @@ private:
     void peaceMonth(int64_t called);
     void wishes(int64_t (&want)[kAbroad]) const;
     int64_t bought(Mat m) const;
+    int64_t reached_[kLands] = {};              // the most that was ever held of each land, thousandths
+    int64_t taken(int month) const;             // foreign workers and prisoners in Germany
     int64_t looted_[2] = {}, onLeave_ = 0;
     Month now_;
     std::vector<Month> months_;
@@ -397,7 +401,7 @@ struct Schedule {                               // data/nation/nations.tsv
 };
 
 // ---- Reading the files (load.cpp) -----------------------------------------------------------------------------
-struct Change { int day; std::string key; int64_t value; std::string source, needs; int from = -1; };
+struct Change { int day; std::string key; int64_t value; std::string source, needs; int from = -1; std::string war{}; };      // war: comes of the war with that country
 // One line of events_history.tsv. `needs` names a region: what is taken with a country is only taken once it is held.
 struct Series { std::string id; int from, to; double value; std::string unit, source, confidence, note; };       // months from..to, value a month
 struct Files {

@@ -271,7 +271,12 @@ int main(int, char** argv) {
 
     // Foreign workers and prisoners: history's figures, whatever is decided or conquered.
     {
-        Economy wild = run(f, dayOf({1943, 1, 1}), [&](Economy& e) { set(e.policy, D, "callup.army", 400000), set(e.policy, D, "comb", 200000); for (size_t r = 8; r < D.regions.size(); ++r) e.hold(int(r), 0); });
+        Economy wild = run(f, dayOf({1943, 1, 1}), [&](Economy& e) { set(e.policy, D, "callup.army", 400000), set(e.policy, D, "comb", 200000), set(e.policy, D, "urgent", 5); });
+        // Where Germany never came nobody was taken; and no conquest brings more than history had.
+        const Economy never = run(f, dayOf({1943, 1, 1}), [&](Economy& e) { for (const char* r : {"belgium", "krivoirog"}) e.hold(D.region(r), 0); });
+        int64_t few = 0, many = 0;
+        for (int p = 0; p < kPools; ++p) few += never.months().back().foreign[p], many += base.months().back().foreign[p];
+        check(few < many / 2 && few > many / 10, say("without France and the Soviet Union: foreign workers, million: %.1f, not %.1f", double(few) / 1e6, double(many) / 1e6));
         for (size_t m = 0; m < wild.months().size(); ++m) for (int p = 0; p < kPools; ++p)
             if (wild.months()[m].foreign[p] != base.months()[m].foreign[p]) { check(false, "the number of foreign workers does not follow from decisions"); m = wild.months().size() - 1; break; }
         for (auto& k : list(f.start, D)) check(k.first.find("foreign") == std::string::npos && k.first.find("prison") == std::string::npos && k.first.find("labour") == std::string::npos, "no such decision: " + k.first);

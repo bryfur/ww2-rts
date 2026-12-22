@@ -10,12 +10,12 @@ romania_diesel	Romanian gas oil	diesel			9.9	9.9	17.4	21.1	21.1	21.1	21.1	21.1	2
 romania_fuel	Romanian fuel oil	fueloil			5.0	5.0	8.7	11.2	11.2	11.2	11.2	11.2	11.2	11.2	11.2	7.4	30	600	1	ours	
 avgas_abroad	Aviation spirit bought abroad	avgas	1940-01		6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	130	600	1	USSBS_OIL	Imports 78, 21, 102, 129, 107 kt, 1940 to 1944
 hungary	Hungarian oil	petrol	1941-01		10	10	10	10	10	10	10	10	10	10	10	10	62	600	1	ours	
-soviet_oil	Soviet oil: petrol	petrol	1940-01	1941-06-22	17	17	17	17	17	17	17	17	17	17	17	17	62	900	1	ERICSON	Oil products 617 kt in 1940 and 254 in the first half of 1941; how they divide is ours
-soviet_diesel	Soviet oil: diesel	diesel	1940-01	1941-06-22	17	17	17	17	17	17	17	17	17	17	17	17	46	900	1	ERICSON	
-soviet_fuel	Soviet oil: fuel oil	fueloil	1940-01	1941-06-22	14	14	14	14	14	14	14	14	14	14	14	14	30	900	1	ERICSON	
-soviet_grain	Soviet grain	grain	1940-02	1941-06-22	80	80	80	80	80	80	80	80	80	80	80	80	95	900	1	ERICSON	821 kt in 1940, 547 in the first half of 1941
-soviet_copper	Soviet copper	copper	1940-02	1941-06-22	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	449	900	1	ERICSON	7.1 kt in 1940, 7.2 in the first half of 1941, and transit
-transsib	Rubber across Siberia	rubber	1940-03	1941-06-22	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	800	0	1	ERICSON	4.5 kt in 1940, 14.3 in the first five months of 1941
+soviet_oil	Soviet oil: petrol	petrol	1940-01		17	17	17	17	17	17	17	17	17	17	17	17	62	900	1	ERICSON	Oil products 617 kt in 1940 and 254 in the first half of 1941; how they divide is ours
+soviet_diesel	Soviet oil: diesel	diesel	1940-01		17	17	17	17	17	17	17	17	17	17	17	17	46	900	1	ERICSON	
+soviet_fuel	Soviet oil: fuel oil	fueloil	1940-01		14	14	14	14	14	14	14	14	14	14	14	14	30	900	1	ERICSON	
+soviet_grain	Soviet grain	grain	1940-02		80	80	80	80	80	80	80	80	80	80	80	80	95	900	1	ERICSON	821 kt in 1940, 547 in the first half of 1941
+soviet_copper	Soviet copper	copper	1940-02		0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	449	900	1	ERICSON	7.1 kt in 1940, 7.2 in the first half of 1941, and transit
+transsib	Rubber across Siberia	rubber	1940-03		1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	800	0	1	ERICSON	4.5 kt in 1940, 14.3 in the first five months of 1941
 danube	Danube grain	grain			16	16	48	72	72	64	64	88	104	104	88	48	95	600	1	ours	
 balkans	Copper from Yugoslavia and others	copper			3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	449	700	1	SCHERNER	The Germans expected 6.7 kt a month from abroad in wartime; how much came is ours
 bauxite	Aluminium metal and scrap bought abroad	aluminium			1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1100	500	1	ours	

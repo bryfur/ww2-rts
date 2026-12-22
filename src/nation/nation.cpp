@@ -140,7 +140,7 @@ void Economy::begin(std::shared_ptr<const Data> d) {
         if (!D.types[size_t(w.type)].air) field_ += f.men;
         formations_.push_back(f);
     }
-    for (int p = 0; p < kPools; ++p) foreign_[p] = part(D.foreign(monthOf(D.begins)), D.foreignShare[p]);
+    for (int p = 0; p < kPools; ++p) foreign_[p] = part(taken(monthOf(D.begins)), D.foreignShare[p]);
     if (D.begins < 0) peaceBegins();
 }
 
@@ -336,7 +336,7 @@ void Economy::monthBegins() {
         green_ += n - b;
     }
     // Foreign workers and prisoners of war follow the historical record, whatever the player does: see docs/economy.md.
-    for (int p = 0; p < kPools; ++p) foreign_[p] = part(D.foreign(month), D.foreignShare[p]);
+    for (int p = 0; p < kPools; ++p) foreign_[p] = part(taken(month), D.foreignShare[p]);
 
     // The harvest comes in over August; after that the grain has to last.
     if (date.month == 8) {
@@ -774,6 +774,13 @@ void Economy::refit(int n, int men, int guns, int tanks) {
     f.pattern = int16_t(data->pattern(f.type, day_));
 }
 
+int64_t Economy::taken(int month) const {
+    // Those who came before the war came for wages. Of the others nobody comes from a land that was never held.
+    const int64_t all = data->foreign(month), before = std::min(all, data->get("foreign_peace"));
+    int64_t due = 0, held = 0;
+    for (size_t i = 0; i < data->lands.size(); ++i) if (const Land& l = data->lands[i]; l.workers && l.since <= month) due += l.workers, held += l.workers * reached_[i] / 1000;
+    return peace_.on ? before : before + (due ? mul(all - before, held, due) : 0);
+}
 int Economy::daysLeft(int n) const {
     const Formation& f = formations_[size_t(n)];
     if (f.stage != Formation::Forming && f.stage != Formation::Refit) return 0;
@@ -803,6 +810,7 @@ Supply Economy::day(const Demand& demand) {
     for (size_t i = 0; i < data->lands.size(); ++i) {
         const Land& l = data->lands[i];
         const int harvest = std::clamp((date.year - 1939) * 12 + date.month - 8, 0, kHarvests * 12 - 1) / 12;
+        reached_[i] = std::max<int64_t>(reached_[i], held_[size_t(l.region)] >= 700 ? 1000 : held_[size_t(l.region)]);
         const int64_t kg = part(l.month[harvest] / dim, held_[size_t(l.region)]);
         now_.food[i] += kg, stock_[Grain] += kg, daily += kg;
     }
@@ -1042,7 +1050,7 @@ template <class A> void Economy::visit(A& a) {
     auto all = [&](auto&... x) { (a.raw(&x, 1), ...); };        // plain integers and arrays of them: no gaps between
     all(day_, stock_, use_, shells_, capacity_, coming_, floor_, floorComing_, tooled_, tooling_, made_, depot_, fielded_, building_, repair_, bombed_, bombedShop_);
     all(men_, women_, foreign_, green_, service_, training_, ready_, hospital_, field_, railShare_, power_, comfort_, ration_, paid_, wagons_, locomotives_);
-    all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_, looted_, onLeave_);
+    all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_, looted_, onLeave_, reached_);
     a.raw(&peace_, 1);
     a.list(held_), a.list(work_), a.list(route_), a.list(cohort_);
     std::vector<int64_t> flat;                                  // what has gaps goes out number by number

@@ -309,6 +309,8 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         Land l{t.at(i, "name"), d.region(t.at(i, "region")), {}};
         if (l.region < 0) return fail(t, i, "no such region");
         static const char* const year[kHarvests] = {"1939", "1940", "1941", "1942", "1943", "1944"};
+        l.workers = int(t.number(i, "workers"));
+        if (int day = 0; l.workers) { if (!readDate(t.at(i, "since"), day)) return fail(t, i, "bad date"); l.since = monthOf(day); }
         for (int k = 0; k < kHarvests; ++k) l.month[k] = int64_t(t.number(i, year[k]) * 1e6);
         d.lands.push_back(l);
     }
@@ -338,6 +340,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
                 c.from = int(at - d.robbed.begin());
                 if (at == d.robbed.end()) d.robbed.push_back(whose);
             }
+            if (which) c.war = t.at(i, "war");
             if (!c.needs.empty() && d.region(c.needs) < 0) return fail(t, i, "unknown region " + c.needs);
             if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
             Policy probe;

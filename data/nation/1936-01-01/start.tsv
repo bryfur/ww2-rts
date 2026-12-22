@@ -148,6 +148,7 @@ farm_workers	9100	thousand	ours	low	Old Reich
 shells_wasted	12		ours	low	Thousandths of the shells in store a month: fired in training, spoiled, lost with dumps in retreats. Without it the stock outgrows anything the sources know
 urgent_share	500		ours	low	What the word urgent adds to a programme: thousandths of its share of steel and floor; twice that to the pace its floor can grow. Two urgent programmes get a quarter of it each, three a ninth
 grain_head	31		ours	low	Kilograms of grain a head and month, bread and fodder: grain_need over 80 million people
+foreign_peace	300	thousand	HERBERT	low	Foreign workers before the war, who came for wages
 foreign_food	650		ours	low	What foreign workers and prisoners eat against a German, thousandths. By the scale of October 1942 (BRECHER) a worker from the east got as much bread, half the meat and half the fat of a German of the first war years (DHM); others got more
 forces_food	500		ours	low	What a man in the forces eats more than at home, thousandths
 asked_over	1150		ours	low	What the offices ask for against what they could use, thousandths

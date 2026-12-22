@@ -118,7 +118,7 @@ struct Battery {                                                // guns on the s
     int16_t left = 1000, shells = 1000, dug = 500;              // guns that still fire, thousandths
     bool given = false;                                         // lost with its garrison
 };
-struct Mines { uint8_t nation = 0; Point a, b; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
+struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
 
 // ---- An hour of it --------------------------------------------------------------------------------------------
 struct Salvo {                                                  // one round of all guns of a size that bear, or one stick of bombs, or a spread of torpedoes
@@ -191,6 +191,28 @@ public:
     bool war(uint8_t n) const { return foes[n] != 0; }
 };
 
+// ---- Trade: src/navy/trade.cpp -----------------------------------------------------------------------------------
+struct Route {                                                  // data/oob/sea_routes.tsv; its way from lanes.tsv
+    std::string id, cargo;
+    enum Kind : uint8_t { Bulk, Trade, Ocean, Convoy, Coast, Ferry, Supply } kind = Trade;
+    std::vector<Point> way;
+    std::vector<double> along;                                  // metres at each point
+    double length = 0;
+    Point lo, hi;                                               // the box round it
+    int ships = 0;                                              // a month, each way
+    uint16_t months = 0xfff;                                    // bit 0: January; ice lets ships through
+    std::vector<uint8_t> flags;                                 // under which they sail
+    int32_t tons = 4500, knots = 9;                             // gross register tons, about; speed
+    int16_t ends[2] = {-1, -1};                                 // ports; -1: beyond the map
+    uint8_t nations[2] = {0, 0};                                // whose trade it is, at either end
+    int16_t looks[3] = {-1, -1, -1};                            // Book::models: what sails there
+};
+struct Traffic { int16_t open = 1000; uint8_t why = 0; int32_t sunk = 0, passed = 0; };       // thousandths of a route's ships that sail these days; Stop; so far
+enum class Stop : uint8_t { None, Ice, War, Blockade, Lost, Danger, kStops };
+const char* words(Stop s);
+struct Merchant { int route = -1, number = 0; double x = 0, y = 0; float heading = 0, speed = 0; int32_t tons = 0; uint8_t flag = 0; int16_t look = -1; bool back = false; };     // one of the many: nobody keeps her, she follows from the route and the hour
+struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to be seen any more
+
 struct Plan {                                                   // data/navy/plans.tsv: what a command means to do with a squadron when a war begins or threatens
     uint8_t nation = 0;
     std::string squadron;                                       // its name, or the beginning of it
@@ -212,6 +234,7 @@ struct Book {                                                   // never changes
     std::vector<Model> models;
     std::vector<Port> ports;
     std::vector<Plan> plans;
+    std::vector<Route> routes;
     std::vector<std::string> nations;                           // by country id
     std::shared_ptr<const map::Weather> weather;                // null: fair everywhere
     std::array<uint8_t, kNations> power{};                      // [country]: whose fleet uses its harbours: Britain's at Gibraltar, Malta and Alexandria
@@ -228,7 +251,10 @@ public:
     std::vector<Battery> batteries;
     std::vector<Mines> mines;
     std::vector<std::vector<Sight>> known;                      // [nation][squadron]; empty for those who keep none
-    std::vector<Loss> losses;
+    std::vector<Loss> losses;                                   // merchant ships too: ship -1, or -2 if a raider beyond the map took her
+    std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning
+    std::vector<Traffic> traffic;                               // [Book::routes]
+    std::vector<Gone> gone;                                     // of the last weeks
     int hour = 0;                                               // the one that is laid out
     // Of this hour, made by plan():
     std::vector<Salvo> salvoes;                                 // in order of time
@@ -253,6 +279,8 @@ public:
     Pose astern(int ship, double second, double metres) const;  // where it was so many metres ago, or will be for less than none: for wakes and smoke. In port it stands still
     bool there(int ship) const;                                 // on the map, afloat or on the bottom of a harbour
     std::vector<Point> ahead(int squadron) const;               // the way it still has to go
+    // Merchant ships within so many metres of a place, at a second of the hour laid out.
+    void merchants(Point at, double reach, double second, std::vector<Merchant>& out) const;
     // The player's orders. It arrives after some hours: by radio at sea at once, in port when steam is up.
     struct Reply { bool ok = false; std::string no; int arrives = 0, hours = 0; std::vector<Point> way; };
     Reply consider(int squadron, const Task& t, const Shore& s) const;
@@ -287,7 +315,13 @@ private:
     int tail(const Squadron& q) const;                          // metres from the leader's end of the way until the last ship lies still
     bool within(const Squadron& q, Point p, int reach) const { return apart(along(q, q.gone), p) < reach; }
     bool friendly(const Shore& s, uint8_t nation, int port) const;
-    uint8_t holder(const Shore& s, const Port& p) const { const uint8_t o = s.owner(p.at); return !o ? p.power : o < kNations && book->power[o] ? book->power[o] : o; }
+    // Who has a harbour. The squares of the war on land are coarse: the one of Danzig's counts as Polish while the Westerplatte holds. So what it
+    // was when the war began is the power's that uses it, and only a change means that somebody has taken it.
+    uint8_t holder(const Shore& s, const Port& p) const {
+        const uint8_t o = s.owner(p.at);
+        const size_t i = size_t(&p - book->ports.data());
+        return !o || (i < atFirst.size() && atFirst[i] == o) ? p.power : o < kNations && book->power[o] ? book->power[o] : o;
+    }
     void join(const Shore& s);                                  // ships that become ready, bases that are lost
     void give(int ship, State end, Cause c, uint8_t by, Point at, int second, const std::string& fate);
     void look(const Shore& s);                                  // who sees whom
@@ -306,6 +340,11 @@ private:
     void bombard(const Shore& s);
     void minefields(const Shore& s);
     void raids(const Shore& s);
+    // trade.cpp
+    void trade(const Shore& s);                                 // what sails today, and who is sunk in this hour
+    void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who);
+    bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
+    Merchant merchant(int route, int64_t number, bool back, double hours) const;
     std::vector<std::vector<int32_t>> needs_;                   // [nation][sea]: the enemy's strength at home there, looked at twice a day
     struct Shared { std::vector<Point> theirs; std::vector<double> mine; };         // of a nation: harbours of its enemies that count; strength of its side by sea
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved

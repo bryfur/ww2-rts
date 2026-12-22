@@ -1,6 +1,7 @@
 // What the commands of the navies do with their squadrons. Every three hours each looks at what it knows, at what its plan of the war says
 // (data/navy/plans.tsv: a first inclination with a weight) and at what there is to do, and takes what seems worth most. Nothing happens
 // here because a date has come, and nobody knows more than his own reports.
+#include "calendar.hpp"
 #include "navy.hpp"
 #include <cmath>
 
@@ -57,7 +58,7 @@ void Navy::think(const Shore& s, int k) {
     bool mined = false;
     for (int i : q.ships) if (const Ship& a = ships[size_t(i)]; a.fit()) hull = std::min<int>(hull, a.hull), engine = std::min<int>(engine, a.engine), shells = std::min<int>(shells, a.shells), mined |= a.mines > 0;
     if (!fit(q)) return;
-    const bool lost = q.home < 0 || !friendly(s, me, q.home) || s.fallen[me];
+    const bool lost = q.home < 0 || !friendly(s, me, q.home);
     if (q.home >= 0 && lost && q.task.order != Order::Escape && q.task.order != Order::Move) {
         const int near = haven(s, k, false);
         if (near >= 0 && !s.fallen[me] && holder(s, book->ports[size_t(near)]) == me) { Task t; t.order = Order::Move, t.port = near; set(k, t, Why::BaseLost, 0); q.home = near; return; }
@@ -210,6 +211,15 @@ void Navy::think(const Shore& s, int k) {
                 if (!clear) continue;
                 idea(Order::Raid, m, 45000, Why::Trade, 48);
                 break;
+            }
+        }
+        // Mines before the enemy's harbours: small submarines at any time, destroyers in the long nights of winter. How often is ours.
+        if (q.port >= 0 && c.mines > 0 && hull > 850 && (q.kind == Kind::Submarine ? chance(k, 110, hour / 48) < 0.22f : q.kind == Kind::Destroyer && c.knots >= 33 && (calendar::monthOf(hour / 24) % 12 >= 9 || calendar::monthOf(hour / 24) % 12 <= 1) && ours > 25 && chance(k, 110, hour / 72) < 0.2f)) {
+            int best = -1; double v = 0;
+            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > std::min(q.kind == Kind::Submarine ? 900 : 380, c.range * 3 / 10) || (b >= 0 && b != sea && book->basins[size_t(b)].closed)) continue; if (const double w = (0.4 + chance(k, 111, int(p) + hour / 72 * 512)) * e.size; w > v) v = w, best = int(p); }
+            if (best >= 0) {
+                const Point e = book->ports[size_t(best)].lane.empty() ? book->ports[size_t(best)].at : book->ports[size_t(best)].lane.front();
+                for (int n = 0; n < 10; ++n) if (const int w = book->water.nearest({e.x + int32_t((chance(k, 112, n) - 0.5f) * 36000), e.y + int32_t((chance(k, 113, n) - 0.5f) * 36000)}, 3); w >= 0) { idea(Order::Lay, book->water.middle(w), 0, Why::Mines, 66); break; }
             }
         }
         // Otherwise the sea before its own port: two ships' companies of three keep watch, the third rests.

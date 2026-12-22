@@ -104,6 +104,41 @@ int main(int argc, char** argv) {
     fprintf(f, "# Written by out/lanes (src/navy/main_lanes.cpp) from the map's water; do not edit. lane: lon lat pairs, a port's from the sea in. anchors: water all round for 230 m, the nearest first.\nkind\tname\tlane\tanchors\n");
     int bad = 0;
     for (auto& j : jobs) { if (j.way.empty()) { ++bad; continue; } fprintf(f, "%s\t%s\t%s\t%s\n", j.kind.c_str(), j.name.c_str(), row(j.way).c_str(), row(j.anchors).c_str()); }
+    // The ways of trade, on the grid alone: what passes through a strait does so by its passage.
+    {
+        std::vector<Passage> through;
+        for (auto& r : passages.rows) if (passages.text(r, "kind") == "way") for (auto& j : jobs) if (j.kind == "passage" && j.name == passages.text(r, "name") && !j.way.empty()) { Passage p; p.name = j.name, p.length = int(passages.number(r, "length", 999)), p.draught = int(passages.number(r, "draught", 99) * 10), p.knots = int(passages.number(r, "knots")), p.hours = int(passages.number(r, "hours")), p.way = j.way; through.push_back(p); }
+        sea.join(std::move(through));
+        Table routes;
+        if (!routes.read("data/oob/sea_routes.tsv")) return fprintf(stderr, "no data/oob/sea_routes.tsv\n"), 1;
+        auto gate = [&](const std::string& name) {              // where it comes onto the map
+            for (auto& r : ports.rows) if (ports.text(r, "kind") == "station" && ports.text(r, "name") == name) return at(ports.number(r, "lon"), ports.number(r, "lat"));
+            return at(-24, 47);                                 // the Americas
+        };
+        int lost = 0;
+        for (auto& r : routes.rows) {
+            auto end = [&](const char* name, const char* lat, const char* lon) {
+                const std::string n = routes.text(r, name);
+                if (routes.text(r, lat).empty()) for (auto& p : ports.rows) if (ports.text(p, "kind") == "port" && ports.text(p, "name") == n) return at(ports.number(p, "lon"), ports.number(p, "lat"));
+                return routes.text(r, lat).empty() ? gate(n) : at(routes.number(r, lon), routes.number(r, lat));
+            };
+            const Point a = end("from", "from_lat", "from_lon"), b = end("to", "to_lat", "to_lon");
+            // From quay to quay by the lanes of the nearest harbours.
+            auto lane = [&](Point p) { const Job* best = nullptr; double far = 30000; for (auto& j : jobs) if (j.kind == "port" && !j.way.empty()) if (const double d = apart(j.way.back(), p); d < far) far = d, best = &j; return best; };
+            const Job *la = lane(a), *lb = lane(b);
+            Water::Ship ship;
+            ship.length = 130, ship.draught = routes.text(r, "kind") == "ferry" || routes.text(r, "kind") == "coast" ? 45 : 70;
+            const Point from = la ? la->way.front() : a, to = lb ? lb->way.front() : b;
+            const auto sea_ = sea.way(from, to, ship);
+            if (sea_.empty()) { printf("no way for %s\n", routes.text(r, "id").c_str()), ++lost; continue; }
+            std::vector<Point> way;
+            if (la) way.assign(la->way.rbegin(), la->way.rend());
+            for (Point p : sea_) if (way.empty() || !(way.back() == p)) way.push_back(p);
+            if (lb) for (Point p : lb->way) if (!(way.back() == p)) way.push_back(p);
+            fprintf(f, "route\t%s\t%s\t\n", routes.text(r, "id").c_str(), row(way).c_str());
+        }
+        bad += lost;
+    }
     fclose(f);
     printf("%zu ways, %d without; %.0f s\n", jobs.size() - size_t(bad), bad, std::chrono::duration<double>(Clock::now() - t).count());
     return 0;

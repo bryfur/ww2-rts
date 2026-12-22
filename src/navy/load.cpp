@@ -204,6 +204,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             else if (state == "refit" && known) s.state = State::Refit, s.due = now + (30 + int(mix(s.id) % 90)) * 24;           // the note says until when only in words
             else if (state == "reserve") s.state = State::Reserve;
             else if (state == "school") s.state = State::School;
+            if (boats && s.state == State::Ready && flotilla[t.text(r, "flotilla")].group.find("Training") != std::string::npos && who != "Poland") s.state = State::School;       // schools stay schools
             if (t.text(r, "commissioned").empty() && s.state == State::Ready && (state == "building" || state == "planned" || state == "later")) continue;
             if (port < 0 && !t.text(r, "lat").empty()) { ++inland; continue; }           // on rivers and lakes: not here
             if (port < 0) {                                     // the port of its kind and country, or any
@@ -291,6 +292,46 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         if (auto a = all(plans.text(r, "to")); !a.empty()) p.to = a[0];
         if (p.nation && p.against) book->plans.push_back(p); else notes.push_back("plans.tsv: a nation is not known in the line of " + p.squadron);
     }
+    // Merchant routes.
+    if (Table t; t.read(f.oob + "/sea_routes.tsv")) {
+        static const std::map<std::string, std::string> peoples = {{"British", "United Kingdom"}, {"German", "Germany"}, {"Norwegian", "Norway"}, {"Swedish", "Sweden"}, {"Danish", "Denmark"}, {"Dutch", "Netherlands"}, {"French", "France"}, {"Finnish", "Finland"}, {"Estonian", "Estonia"}, {"Latvian", "Latvia"}, {"Danzig", "Danzig"}, {"Polish", "Poland"}, {"Soviet", "Soviet Union"},
+            {"Belgian", "Belgium"}, {"Italian", "Italy"}, {"Greek", "Greece"}, {"Romanian", "Romania"}, {"Yugoslav", "Yugoslavia"}, {"Spanish", "Spain"}, {"Turkish", "Turkey"}};
+        static const std::map<std::string, Route::Kind> kinds = {{"bulk", Route::Bulk}, {"trade", Route::Trade}, {"ocean", Route::Ocean}, {"convoy", Route::Convoy}, {"coast", Route::Coast}, {"ferry", Route::Ferry}, {"supply", Route::Supply}};
+        for (auto& r : t.rows) {
+            Route w;
+            w.id = t.text(r, "id"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
+            auto it = lane.find("route:" + w.id);
+            if (it == lane.end()) { notes.push_back("lanes.tsv has no way for the route " + w.id); continue; }
+            if (auto k = kinds.find(t.text(r, "kind")); k != kinds.end()) w.kind = k->second;
+            // The rows ger_ hold the whole trade with a country, the ore and coal of the other rows too: their ships would sail twice.
+            if (w.id == "ger_sweden") w.ships = std::max(0, w.ships - 107 - 45);
+            w.way = all(lanes.text(*it->second, "lane"));
+            if (w.way.size() < 2) continue;
+            w.lo = w.hi = w.way[0];
+            for (size_t i = 0; i < w.way.size(); ++i) { w.along.push_back(w.length); if (i + 1 < w.way.size()) w.length += apart(w.way[i], w.way[i + 1]); w.lo = {std::min(w.lo.x, w.way[i].x), std::min(w.lo.y, w.way[i].y)}, w.hi = {std::max(w.hi.x, w.way[i].x), std::max(w.hi.y, w.way[i].y)}; }
+            int a = 1, b = 12;
+            if (std::sscanf(t.text(r, "months").c_str(), "%d-%d", &a, &b) == 2) { w.months = 0; for (int m = a; m <= b; ++m) w.months |= uint16_t(1 << (m - 1)); }
+            for (std::string n : split(t.text(r, "flags"), ',')) { while (!n.empty() && n[0] == ' ') n.erase(0, 1); if (auto p = peoples.find(n); p != peoples.end()) if (const uint8_t c = nation(p->second)) w.flags.push_back(c); }
+            if (w.flags.empty()) for (const char* n : {"Norway", "Greece", "United Kingdom", "Sweden", "Netherlands"}) w.flags.push_back(nation(n));
+            for (int e = 0; e < 2; ++e) {
+                const Point p = e ? w.way.back() : w.way.front();
+                double far = 60000;
+                for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station && !book->ports[i].lane.empty()) if (const double d = apart(book->ports[i].lane.back(), p); d < far) far = d, w.ends[e] = int16_t(i);
+                w.nations[e] = w.ends[e] >= 0 ? book->ports[size_t(w.ends[e])].power : uint8_t(0);
+            }
+            const bool oil = w.cargo.find("oil") != std::string::npos && w.kind != Route::Ocean, ore = w.cargo.find("ore") == 0 || w.cargo.find("iron ore") == 0, coal = w.cargo.find("coal") == 0;
+            auto like = [&](const char* kind) { return int16_t(lookOf("types", "", kind, "", "merchant")); };
+            const int16_t tramp = like("tramp");
+            if (w.kind == Route::Ferry) w.knots = 15, w.tons = w.cargo.find("train") != std::string::npos ? 3000 : 2000, w.looks[0] = w.looks[1] = w.looks[2] = like(w.cargo.find("train") != std::string::npos ? "train ferry" : "passenger steamer");
+            else if (oil) w.knots = 10, w.tons = 7500, w.looks[0] = w.looks[1] = w.looks[2] = like("tanker");
+            else if (ore) w.tons = 4200, w.looks[0] = w.looks[1] = like("ore ship"), w.looks[2] = tramp;
+            else if (coal) w.tons = w.kind == Route::Coast ? 1800 : 2600, w.knots = 9, w.looks[0] = w.looks[1] = like("collier"), w.looks[2] = tramp;
+            else if (w.length < 900000) w.tons = 1500, w.looks[0] = w.looks[1] = like("coaster"), w.looks[2] = tramp;
+            else w.tons = w.kind == Route::Ocean ? 5200 : 4000, w.looks[0] = w.looks[1] = tramp, w.looks[2] = w.kind == Route::Ocean ? like("tanker") : like("collier");
+            book->routes.push_back(std::move(w));
+        }
+    } else notes.push_back("no merchant routes");
+    out.traffic.assign(book->routes.size(), {});
     // Guns on the shore: the works the orders of battle name as `coast`.
     if (Table t; t.read(f.oob + "/positions_forts.tsv")) {
         Table units;

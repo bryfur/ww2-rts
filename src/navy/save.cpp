@@ -44,8 +44,11 @@ template <class A> void Navy::visit(A& a) {
         a.list(q.ships, index), a.list(q.path, point), a.list(q.limit, [&](uint8_t& v) { a.number(v); }), a.list(q.run, [&](Knot& k) { all(k.second, k.way); });
     });
     a.list(batteries, battery);
-    a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.number, m.left, m.hour, m.known, m.drawn); });
+    a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.magnetic, m.number, m.left, m.hour, m.known, m.drawn); });
     a.list(known, [&](std::vector<Sight>& k) { a.list(k, [&](Sight& f) { all(f.hour), point(f.at), all(f.heading, f.ships, f.kind, f.flags); }); });
+    a.list(atFirst, [&](uint8_t& v) { a.number(v); });
+    a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed); });
+    a.list(gone, [&](Gone& g) { all(g.route, g.number, g.hour, g.back); });
     a.list(losses, [&](Loss& l) { all(l.hour, l.nation, l.by, l.kind, l.tons, l.ship, l.cause); });
     a.list(salvoes, [&](Salvo& v) { all(v.what, v.second, v.by, v.at), point(v.x), all(v.calibre, v.shots, v.hits, v.flight); });
     a.list(blows, [&](Blow& b) { all(b.what, b.second, b.ship), point(b.at); });
@@ -83,6 +86,7 @@ bool Navy::sound() const {
     for (auto& b : blows) ok &= b.ship < n;
     for (auto& k : known) ok &= k.size() <= squadrons.size();
     for (auto& k : needs_) ok &= k.size() == book->basins.size();
+    ok &= traffic.size() == book->routes.size();
     return ok && (needs_.empty() || needs_.size() == size_t(kNations));
 }
 bool Navy::load(const std::vector<uint8_t>& b) {

@@ -431,6 +431,11 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             }
             for (int n : t.behind) o.tasks.push_back({n, reserve(x, T, 1500)});
         }
+        {
+            const Axis& x = axes[a];
+            const float dx = x.fromX - x.x, dy = x.fromY - x.y, l = std::hypot(dx, dy) + 1;
+            guns(h, x.x, x.y, x.fromX + dx / l * 1200, x.fromY + dy / l * 1200, tick + kThink / 2 + h.delay, index, o.tasks);
+        }
         // Blind whoever could fire into the flank.
         int blinds = 0;
         for (const Spot& e : enemy) {
@@ -581,6 +586,24 @@ void Battle::carryOut(int index, const Option& o) {
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
 }
 
+// Batteries that could not reach a place well from where they stand change their ground: to (standX, standY), behind the infantry.
+// Seven tenths of their range is asked for, for the enemy is not only there but behind it as well.
+void Battle::guns(const Headquarters& h, float x, float y, float standX, float standY, int start, int index, std::vector<std::pair<int, Task>>& tasks) const {
+    int k = 0;
+    for (int n : h.battalions) {
+        const Battalion& b = battalions[size_t(n)];
+        if (b.held || branchOf(*this, b) != Branch::Artillery) continue;
+        float cx = 0, cy = 0, reach = 1e9f;
+        int fit = 0;
+        for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c)) cx += float(c.x) / 10, cy += float(c.y) / 10, ++fit, reach = std::min(reach, float(weapons[types[c.type].group[0].weapon].range));
+        if (!fit) continue;
+        cx /= float(fit), cy /= float(fit);
+        if (std::hypot(cx - x, cy - y) < 0.7f * reach || std::hypot(standX - x, standY - y) > std::hypot(cx - x, cy - y) - 1000) continue;
+        const float side = float((k + 1) / 2) * (k % 2 ? 900.0f : -900.0f), dx = x - standX, dy = y - standY, l = std::hypot(dx, dy) + 1;
+        tasks.push_back({n, Task{start, Mission::Support, int32_t(standX - dy / l * side), int32_t(standY + dx / l * side), 0, 0, 900, 0, true, index}}), ++k;
+    }
+}
+
 // If nobody we know of or expect stands between us and the goal there is nothing to attack: the division marches for it, two battalions
 // ahead and the rest behind them, and whoever meets the enemy goes to ground and reports him. Then there will be a plan again.
 bool Battle::follow(int index) {
@@ -620,6 +643,9 @@ bool Battle::follow(int index) {
         for (size_t q = b.plan.size(); q-- > size_t(b.task + 1);) if (b.plan[q].by == index || b.plan[q].start >= t.start) b.plan.erase(b.plan.begin() + long(q));
         b.plan.push_back(t), b.wake = tick;
     }
+    std::vector<std::pair<int, Task>> up;                       // and the guns, two and a half kilometres behind the first
+    guns(h, gx, gy, gx - ux * 2500, gy - uy * 2500, tick + h.delay / 2 + 30, index, up);
+    for (auto& [n, t] : up) { Battalion& b = battalions[size_t(n)]; b.plan.resize(size_t(std::max(0, std::min(b.task + 1, int(b.plan.size()))))), b.plan.push_back(t), b.wake = tick; }
     h.look = tick + h.delay / 2 + 30;
     events.push_back({tick, h.name + " follows, nobody in the way", -1, -1, int(h.side), h.goalX, h.goalY});
     return true;

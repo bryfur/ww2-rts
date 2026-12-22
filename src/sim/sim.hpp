@@ -483,6 +483,7 @@ private:
     void carryOut(int index, const Option& o);
     void retire(int index, int32_t x, int32_t y);
     void evening(int index);                                    // how was the day?
+    void guns(const Headquarters& h, float x, float y, float standX, float standY, int start, int index, std::vector<std::pair<int, Task>>& tasks) const;     // up, if they cannot reach that from where they are
     bool follow(int index);                                     // nobody in the way: on, marching
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?

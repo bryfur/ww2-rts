@@ -253,7 +253,11 @@ void Battle::aim(int i, float share, int only) {
         float bestOverall = 0;
         bool busy = false;
         const int shells = ty.branch == Branch::Artillery ? 0 : ty.branch == Branch::Train ? 1 : -1;       // their store
-        const float left = shells >= 0 ? float(a.ammo[shells]) / float(sim::capacity(ty, shells)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
+        // What a battery has left is what lies by the guns and what its column carries. An hour of fire it keeps for attacks and for an
+        // enemy who comes close; only what is above that goes at whatever shows itself. The hour is ours.
+        const bool columns = ty.branch == Branch::Artillery;
+        const int all = shells < 0 ? 0 : a.ammo[shells] + (columns ? a.reserve : 0);
+        const float left = shells >= 0 ? float(all) / float(sim::capacity(ty, shells) + (columns ? 1000 : 0)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
         const bool serving = ty.branch == Branch::Artillery && serves(a);
         uint8_t spent = 0;                                      // stores fired from this minute
         for (int g = 0; g < n; ++g) {
@@ -277,7 +281,7 @@ void Battle::aim(int i, float share, int only) {
                 }
                 // Guns fire for an attack as fast as they can. Otherwise they answer calls against whoever moves or shoots, a few
                 // salvoes and a look at what they did: one minute in three.
-                if (big && m.d > 1500 && !(serving && wanted(a.side, t.x, t.y)) && ((!(t.flags & fFired) && !companies[size_t(m.j)].moving) || (uint32_t(tick) + a.id) % 3)) continue;
+                if (big && m.d > 1500 && !(serving && wanted(a.side, t.x, t.y)) && ((columns && all < 600) || (!(t.flags & fFired) && !companies[size_t(m.j)].moving) || (uint32_t(tick) + a.id) % 3)) continue;
                 const float dug = float(companies[size_t(m.j)].dug) / 1000;
                 const float onArmour = arms[g].n * wp.shots * wp.hit500 * reach(m.d) * s * (m.indirect ? 0.15f : 1.0f), onMen = arms[g].n * wp.soft * s;
                 // Batteries save their shells for shots worth taking, the more so the fewer they have.

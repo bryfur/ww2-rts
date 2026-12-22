@@ -18,7 +18,7 @@ TH = dict(plinth=('fieldstone', .35), over=(.35, .0), back='w d w w', sill=.95)
 def T_(**k): return {**TH, **k}
 FW, CO = ('firewall',), 'cornice'
 T = {
- 'TownHouse_Polish_1': T_(size=(12.3, 9.0, 3.3), pitch=42, wall=('boards', (1.35, 1.22, .92), 1), roof=('pan', .92), front='s D s s D s', chimneys=((-3, .03, .9), (3.2, .03, .9)), extra=(FW, ('step', -.25)), seed=61),
+ 'TownHouse_Polish_1': T_(size=(12.3, 9.0, 3.3), pitch=42, wall=('paint', (.66, .58, .42), 1), roof=('pan', .92), front='s D s s D s', chimneys=((-3, .03, .9), (3.2, .03, .9)), extra=(FW, ('step', -.25)), seed=61),
  'TownHouse_Polish_2': T_(page=1, size=(12.3, 9.8, 6.6), pitch=40, wall=('plaster', CREAM, 1), roof=('pan', .92), front='P D P D/T T T T T', back='w d w w/w w w w', storey=3.3, chimneys=((-4.4, .06, .9), (4.4, .06, .9)), extra=(FW, (CO, (3.15,)), ('sign', -.27, 3.4, 2.72), ('step', -.02)), seed=62),
  'TownHouse_Polish_3': T_(page=1, size=(12.3, 10.0, 6.8), pitch=20, wall=('plaster', OCHRE, 1), roof=('felt', 1.05), front='w w A P/T T T T', back='w A w w/w w w w', storey=3.4, chimneys=((-4.6, .05, .8), (.4, .05, .8), (4.6, .05, .8)), extra=((CO, (3.2,)), ('sign', .36, 3.0, 2.75)), seed=63),
  'TownHouse_Polish_4': T_(size=(12.3, 8.6, 3.2), pitch=44, wall=('limed', (1.0, .97, .88), 1), gable=('boards', .9), roof=('shingle', .95), front='w D w w d w', chimneys=((-.0, .05, .9),), extra=(('cross', 0, 4.2, 1.9), ('step', -.25)), seed=64),

@@ -164,6 +164,11 @@ void Navy::think(const Shore& s, int k) {
             double theirs = kinds[std::min<int>(f.kind, 13)] * std::max<int>(1, f.ships);
             for (auto& b : batteries) if (!b.given && b.left > 100 && s.enemies(me, b.nation) && apart(b.at, f.at) < b.guns.range * 0.8) theirs += 9 * b.guns.number * std::pow(b.guns.calibre / 150.0, 2) * (port ? 1 : 0.5);
             if (q.kind <= Kind::Cruiser && theirs < 60 && !port) continue;             // too large for so little
+            if (port) {                                         // and whoever else lies in that harbour
+                bool first = true;
+                for (size_t x = 0; x < files.size() && first; ++x) if (x != o && files[x].hour >= 0 && (files[x].flags & Sight::Port) && s.enemies(me, squadrons[x].nation) && apart(files[x].at, f.at) < 7000) first &= x > o, theirs += kinds[std::min<int>(files[x].kind, 13)] * std::max<int>(1, files[x].ships);
+                if (!first) continue;                           // looked at already
+            }
             const double odds = ours / std::max(0.5, theirs);
             if (odds < (port ? 0.45 : 0.9)) continue;
             const double value = 24 + 16 * std::min(1.5, odds) + 4 * std::log2(1 + theirs) - d * 0.12 - age * 1.0 - danger(f.at);

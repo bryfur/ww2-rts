@@ -44,6 +44,7 @@ struct Ship {
     int32_t squadron = -1;                                      // -1: in a yard, laid up or not built yet
     int16_t home = -1, berth = -1;                              // port it lies in or belongs to; Port::berths, -1 at sea
     int16_t hull = 1000, engine = 1000, guns = 1000;            // thousandths of what is whole
+    int32_t burns = -1;                                         // minute, from the calendar's day 0, at which the last fire is out
     int16_t flood = 0;                                          // water in it, thousandths of what sinks it; falls with pumping, rises with fresh holes
     int32_t miles = 0;                                          // fuel, sea miles at cruising speed
     int16_t shells = 1000, small = 1000;                        // for the main guns and the second ones, thousandths of a full magazine

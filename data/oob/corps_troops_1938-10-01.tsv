@@ -1,0 +1,38 @@
+id	parent	nation	type	name	lat	lon	available	source	confidence	note
+# Czechoslovak troops that belong to no division on 1 October 1938, columns as in corps_troops.tsv. Types: corps_troop_types_1938.tsv. lat, lon: the headquarters they serve.
+# Germany's and France's are not made.
+cze_x38_a1_1	cze_a1	Czechoslovakia	Czechoslovak army artillery regiment, 1938	55th Artillery Regiment	49.948	15.268	1938-10-01	cswiki	high	
+cze_x38_a1_2	cze_a1	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	I./Artillery Regiment 301	49.948	15.268	1938-10-01	cswiki	high	
+cze_x38_a1_3	cze_a1	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	I./Artillery Regiment 303	49.948	15.268	1938-10-01	cswiki	high	
+cze_x38_a1_4	cze_a1	Czechoslovakia	Czechoslovak heavy mortar battalion, 1938	I Heavy Mortar Battalion	49.948	15.268	1938-10-01	cswiki	high	
+cze_x38_a1_5	cze_a1	Czechoslovakia	Czechoslovak artillery observation battalion, 1938	4th Artillery Observation Battalion	49.948	15.268	1938-10-01	cswiki	high	The page names the 4th for the 1st and for the 3rd Army; one of the two is a slip
+cze_x38_a2_1	cze_a2	Czechoslovakia	Czechoslovak heavy artillery regiment, 1938	108th Artillery Regiment	49.596	17.252	1938-10-01	cswiki	high	
+cze_x38_a2_2	cze_a2	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	I./Artillery Regiment 302	49.596	17.252	1938-10-01	cswiki	high	
+cze_x38_a2_3	cze_a2	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	II./Artillery Regiment 302	49.596	17.252	1938-10-01	cswiki	high	
+cze_x38_a2_4	cze_a2	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	II./Artillery Regiment 304	49.596	17.252	1938-10-01	cswiki	high	
+cze_x38_a2_5	cze_a2	Czechoslovakia	Czechoslovak heavy mortar battalion, 1938	II Heavy Mortar Battalion	49.596	17.252	1938-10-01	cswiki	high	
+cze_x38_a2_6	cze_a2	Czechoslovakia	Czechoslovak artillery observation battalion, 1938	2nd Artillery Observation Battalion	49.596	17.252	1938-10-01	cswiki	high	
+cze_x38_a3_1	cze_a3	Czechoslovakia	Czechoslovak army artillery regiment, 1938	54th Artillery Regiment	48.705	18.918	1938-10-01	cswiki	high	Two battalions
+cze_x38_a3_2	cze_a3	Czechoslovakia	Czechoslovak heavy artillery battalion, 1938	109th Artillery Regiment, staff and II battalion	48.705	18.918	1938-10-01	cswiki	high	
+cze_x38_a3_3	cze_a3	Czechoslovakia	Czechoslovak heavy mortar battalion, 1938	III Heavy Mortar Battalion	48.705	18.918	1938-10-01	cswiki	high	
+cze_x38_a4_1	cze_a4	Czechoslovakia	Czechoslovak army artillery regiment, 1938	51st Artillery Regiment	49.195	16.608	1938-10-01	cswiki	high	Two battalions
+cze_x38_a4_2	cze_a4	Czechoslovakia	Czechoslovak army artillery regiment, 1938	53rd Artillery Regiment	49.195	16.608	1938-10-01	cswiki	high	Two battalions
+cze_x38_a4_3	cze_a4	Czechoslovakia	Czechoslovak army artillery regiment, 1938	57th Artillery Regiment	49.195	16.608	1938-10-01	cswiki	high	Two battalions
+cze_x38_a4_4	cze_a4	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	I./Artillery Regiment 304	49.195	16.608	1938-10-01	cswiki	high	
+cze_x38_a4_5	cze_a4	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	I./Artillery Regiment 305	49.195	16.608	1938-10-01	cswiki	high	
+cze_x38_a4_6	cze_a4	Czechoslovakia	Czechoslovak heaviest artillery battalion, 1938	II./Artillery Regiment 301	49.195	16.608	1938-10-01	cswiki	high	
+cze_x38_a4_7	cze_a4	Czechoslovakia	Czechoslovak heavy mortar battalion, 1938	IV Heavy Mortar Battalion	49.195	16.608	1938-10-01	cswiki	high	
+cze_x38_a4_8	cze_a4	Czechoslovakia	Czechoslovak artillery observation battalion, 1938	3rd Artillery Observation Battalion	49.195	16.608	1938-10-01	cswiki	high	
+cze_x38_c1_1	cze_c1	Czechoslovakia	Czechoslovak heavy artillery regiment, 1938	102nd Artillery Regiment	49.640	14.638	1938-10-01	cswiki	high	
+cze_x38_c1_2	cze_c1	Czechoslovakia	Czechoslovak heavy artillery battalion, 1938	105th Artillery Regiment, staff and I battalion	49.640	14.638	1938-10-01	cswiki	high	
+cze_x38_c2_1	cze_c2	Czechoslovakia	Czechoslovak heavy artillery battalion, 1938	II./Artillery Regiment 103	50.411	14.903	1938-10-01	cswiki	high	
+cze_x38_c2_2	cze_c2	Czechoslovakia	Czechoslovak heavy artillery battalion, 1938	III./Artillery Regiment 104	50.411	14.903	1938-10-01	cswiki	high	
+cze_x38_c2_3	cze_c2	Czechoslovakia	Czechoslovak light tank battalion, 1938	1st Light Tank Battalion	50.411	14.903	1938-10-01	cswiki	high	
+cze_x38_c2_4	cze_c2	Czechoslovakia	Czechoslovak improvised armoured train, 1938	Improvised Armoured Train 35	50.411	14.903	1938-10-01	cswiki	high	
+cze_x38_z31	cze_c6	Czechoslovakia	Czechoslovak armoured train, 1938	Armoured Train 2	49.260	14.719	1938-10-01	cswiki	high	With Border Sector 31
+cze_x38_z31b	cze_c6	Czechoslovakia	Czechoslovak improvised armoured train, 1938	Improvised Armoured Train 31	49.260	14.719	1938-10-01	cswiki	high	With Border Sector 31
+cze_x38_z32	cze_c1	Czechoslovakia	Czechoslovak armoured train, 1938	Armoured Train 1	49.640	14.638	1938-10-01	cswiki	high	With Border Sector 32
+cze_x38_z32b	cze_c1	Czechoslovakia	Czechoslovak improvised armoured train, 1938	Improvised Armoured Train 32	49.640	14.638	1938-10-01	cswiki	high	With Border Sector 32
+cze_x38_z34	cze_hp12	Czechoslovakia	Czechoslovak improvised armoured train, 1938	Improvised Armoured Train 34	50.209	15.833	1938-10-01	cswiki	high	With Border Sector 34
+cze_x38_z38	cze_hp14	Czechoslovakia	Czechoslovak improvised armoured train, 1938	Improvised Armoured Train 38	49.195	16.608	1938-10-01	cswiki	high	With Border Sector 38
+cze_x38_z38a	cze_hp14	Czechoslovakia	Czechoslovak army artillery regiment, 1938	134th Artillery Regiment	49.195	16.608	1938-10-01	cswiki,ours (the kind)	medium	Two battalions, with Border Sector 38

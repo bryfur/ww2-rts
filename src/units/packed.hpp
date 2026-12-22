@@ -14,12 +14,16 @@ struct Gait { float metres = 0, seconds = 0; bool there = false; };          // 
 Gait gaitOf(uint16_t act, bool horse = false);
 
 // Where men stand and sit at a gun or vehicle, from its own origin: x ahead, y left, z up; in the order of the names (crew_1, crew_2 ... then seat_...).
-struct Post { std::string name; float x, y, z, yaw; uint16_t act; bool seat; };      // act: what he does there, 0 if it is not said
+struct Post { std::string name; float x, y, z, yaw; uint16_t act; bool seat, loads = false; };      // act: what he does there, 0 if it is not said; loads: it is his to load
 std::vector<Post> postsOf(Model m, uint16_t look = 0);
 // What it stands on; look, who: as in Figures::Pose. A towed gun hangs on its hook with its trail closed.
 const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
-// Those of the crew alone, worked out once; none without a file of models. Set by packed.cpp, so that tests can do without it.
+// Those of the crew in the order of their numbers, whether they stand or sit (seat_1, crew_2, crew_3), worked out once; none without a file of models. Set by packed.cpp, so that tests can do without it.
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
+// Its seats, those on top of what it is laden with after its own; worked out once.
+const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who);
+// By how much the file has somebody smaller or larger than its skeleton.
+float sizeOf(Model m, uint16_t look, uint32_t who);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
 // How long the thing is that a look stands for, metres; 0 if the file has none.

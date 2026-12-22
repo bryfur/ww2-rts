@@ -94,6 +94,7 @@ struct Vessel {
     float size = 1;                                             // drawn so much larger than life
     float sunk = 0, list = 0;                                   // 0 afloat, 1 on the bottom; how far she leans to port, radians
     float harm = 0;                                             // 0 whole, 1 a wreck
+    float fire = 0;                                             // how much of her burns
     bool moored = false;
 };
 
@@ -286,6 +287,7 @@ public:
 };
 
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
+std::unique_ptr<Layer> makeCover();                             // src/render/cover.cpp: grass, stubble, clods, stones close up
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makePhysics();                           // src/physics/layer/: before units, which draws its smoke
 std::unique_ptr<Layer> makeUnits();                             // src/units/

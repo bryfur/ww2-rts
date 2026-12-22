@@ -1,0 +1,626 @@
+id	nation	name	kind	class	tons	launched	commissioned	group	base	lat	lon	state	note	lost	fate	source	confidence	number
+# Warships below the destroyer at the outbreak of war, 1 September 1939, columns as in ships.tsv and at the end number: how many craft the row stands for.
+# state later: taken into service or formed after 1 September 1939; building: launched or laid down, in service on the date given. British minesweepers and trawlers: where they were fitting out in the first days.
+# Not here: Italy, the Balkans, Turkey, the Netherlands, Belgium, the Baltic states; Swedish torpedo boats and guard boats; the many fishing boats and yachts taken up later.
+ger_k_iltis	Germany	Iltis	torpedo boat	Type 24	933		1928-10-01	Torpedo Boat Flotilla 6	Wilhelmshaven	53.52	8.15	ready	Under Heinz Schuur. Flotilla under Georg Waue			navhist	high	1
+ger_k_jaguar	Germany	Jaguar	torpedo boat	Type 24	933		1929-08-15	Torpedo Boat Flotilla 6	Wilhelmshaven	53.52	8.15	ready	Under Franz Kolhauf. Flotilla under Georg Waue			navhist	high	1
+ger_k_leopard	Germany	Leopard	torpedo boat	Type 24	933		1929-06-01	Torpedo Boat Flotilla 6	Wilhelmshaven	53.52	8.15	ready	Under Karl Kassbaum. Flotilla under Georg Waue			navhist	high	1
+ger_k_luchs	Germany	Luchs	torpedo boat	Type 24	933		1929-04-15	Torpedo Boat Flotilla 6	Wilhelmshaven	53.52	8.15	ready	Under Eckart Prolss. Flotilla under Georg Waue			navhist	high	1
+ger_k_seeadler	Germany	Seeadler	torpedo boat	Type 23	923		1927-03-15	Torpedo Boat Flotilla 6	Wilhelmshaven	53.52	8.15	ready	Under Werner Hartenstein. Flotilla under Georg Waue			navhist	high	1
+ger_k_wolf	Germany	Wolf	torpedo boat	Type 24	933		1928-11-15	Torpedo Boat Flotilla 6	Wilhelmshaven	53.52	8.15	ready	Under Lutz Gerstung. Flotilla under Georg Waue			navhist	high	1
+ger_k_albatros	Germany	Albatros	torpedo boat	Type 23	923		1927-05-15	Torpedo Boat Flotilla 5	Kiel	54.33	10.16	ready	Under Herbert Schultze. Flotilla under Rudolf Heyke			navhist	high	1
+ger_k_falke	Germany	Falke	torpedo boat	Type 23	923		1928-07-15	Torpedo Boat Flotilla 5	Kiel	54.33	10.16	ready	Under Gunther Hessler. Flotilla under Rudolf Heyke			navhist	high	1
+ger_k_greif	Germany	Greif	torpedo boat	Type 23	923		1927-03-15	Torpedo Boat Flotilla 5	Kiel	54.33	10.16	ready	Under Wilhelm Verlohr. Flotilla under Rudolf Heyke			navhist	high	1
+ger_k_kondor	Germany	Kondor	torpedo boat	Type 23	923		1928-07-15	Torpedo Boat Flotilla 5	Kiel	54.33	10.16	ready	Under Hans Wilcke. Flotilla under Rudolf Heyke			navhist	high	1
+ger_k_mowe	Germany	Möwe	torpedo boat	Type 23	923		1926-10-01	Torpedo Boat Flotilla 5	Kiel	54.33	10.16	ready	Under Konrad Edler von Rennenkampf. Flotilla under Rudolf Heyke			navhist	high	1
+ger_k_t1	Germany	T 1	torpedo boat	Type 35	840		1939-12					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t2	Germany	T 2	torpedo boat	Type 35	840		1939-12					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t3	Germany	T 3	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t4	Germany	T 4	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t5	Germany	T 5	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t6	Germany	T 6	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t7	Germany	T 7	torpedo boat	Type 35	840		1939-12					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t8	Germany	T 8	torpedo boat	Type 35	840		1939-10					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t9	Germany	T 9	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t10	Germany	T 10	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t11	Germany	T 11	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t12	Germany	T 12	torpedo boat	Type 35	840		1940					building	Building; the month of commissioning is not sure			memory	low	1
+ger_k_t107	Germany	T 107	torpedo boat	G 7 (1911)	760		1912-04-30	Torpedo Boat Training Ships	Flensburg	54.81	9.44	school	Old boats of the Imperial Navy, for training. Under Ulrich Thilo			navhist	high	1
+ger_k_t108	Germany	T 108	torpedo boat	G 7 (1911)	760		1912-08-06	Torpedo Boat Training Ships	Flensburg	54.81	9.44	school	Old boats of the Imperial Navy, for training. Under Ulrich Thilo			navhist	high	1
+ger_k_t110	Germany	T 110	torpedo boat	G 7 (1911)	760		1912-08-28	Torpedo Boat Training Ships	Flensburg	54.81	9.44	school	Old boats of the Imperial Navy, for training. Under Ulrich Thilo			navhist	high	1
+ger_k_t111	Germany	T 111	torpedo boat	G 7 (1911)	760		1912-08-08	Torpedo Boat Training Ships	Flensburg	54.81	9.44	school	Old boats of the Imperial Navy, for training. Under Ulrich Thilo			navhist	high	1
+ger_k_m1	Germany	M 1	minesweeper	Type 1935	680		1938-09-01	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Under Arthur Wenniger. Sweeps in the Bay of Danzig			navhist	high	1
+ger_k_m3	Germany	M 3	minesweeper	Type 1935	680		1938-10-10	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Under Arthur Wenniger. Sweeps in the Bay of Danzig			navhist	high	1
+ger_k_m4	Germany	M 4	minesweeper	Type 1935	680		1938-11-16	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Under Arthur Wenniger. Sweeps in the Bay of Danzig			navhist	high	1
+ger_k_m5	Germany	M 5	minesweeper	Type 1935	680		1939-01-14	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Under Arthur Wenniger. Sweeps in the Bay of Danzig			navhist	high	1
+ger_k_m7	Germany	M 7	minesweeper	Type 1935	680		1938-10-31	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Under Arthur Wenniger. Sweeps in the Bay of Danzig			navhist	high	1
+ger_k_m8	Germany	M 8	minesweeper	Type 1935	680		1939-01-11	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Under Arthur Wenniger. Sweeps in the Bay of Danzig			navhist	high	1
+ger_k_m111	Germany	M 111	minesweeper	Type 1916	510		1918-10-11	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Detached from the 4th Flotilla			navhist	high	1
+ger_k_m132	Germany	M 132	minesweeper	Type 1916	510		1919-11-14	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Detached from the 4th Flotilla			navhist	high	1
+ger_k_t196	Germany	T 196	tender	S 138 (1911)	760		1911-10-02	Minesweeping Flotilla 1	Kiel	54.33	10.16	ready	Leader of the flotilla, a torpedo boat of the Imperial Navy			navhist	high	1
+ger_k_m2	Germany	M 2	minesweeper	Type 1935	680		1939-03-25	Minesweeping Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Kurt Thoma			navhist	high	1
+ger_k_m6	Germany	M 6	minesweeper	Type 1935	680		1939-06-06	Minesweeping Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Kurt Thoma			navhist	high	1
+ger_k_m9	Germany	M 9	minesweeper	Type 1935	680		1939-05-05	Minesweeping Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Kurt Thoma			navhist	high	1
+ger_k_m10	Germany	M 10	minesweeper	Type 1935	680		1939-05-30	Minesweeping Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Kurt Thoma			navhist	high	1
+ger_k_m11	Germany	M 11	minesweeper	Type 1935	680		1939-08-07	Minesweeping Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Kurt Thoma			navhist	high	1
+ger_k_m12	Germany	M 12	minesweeper	Type 1935	680		1939-08-21	Minesweeping Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Kurt Thoma			navhist	high	1
+ger_k_m75	Germany	M 75	minesweeper	Type 1916	510		1917-08-16	Minesweeping School	Kiel	54.33	10.16	school				navhist	high	1
+ger_k_m84	Germany	M 84	minesweeper	Type 1916	510		1917-12-16	Minesweeping School	Kiel	54.33	10.16	school				navhist	high	1
+ger_k_m85	Germany	M 85	minesweeper	Type 1916	510		1918-08-03	Minesweeping School	Kiel	54.33	10.16	school				navhist	high	1
+ger_k_m102	Germany	M 102	minesweeper	Type 1916	510		1918-07-24	Minesweeping School	Kiel	54.33	10.16	school				navhist	high	1
+ger_k_r17	Germany	R 17	motor minesweeper	R 17	120		1935	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r18	Germany	R 18	motor minesweeper	R 17	120		1935	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r19	Germany	R 19	motor minesweeper	R 17	120		1935	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r20	Germany	R 20	motor minesweeper	R 17	120		1935	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r21	Germany	R 21	motor minesweeper	R 17	120		1937	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r22	Germany	R 22	motor minesweeper	R 17	120		1937	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r23	Germany	R 23	motor minesweeper	R 17	120		1938	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r24	Germany	R 24	motor minesweeper	R 17	120		1937	Motor Minesweeper Flotilla 1	Kiel	54.33	10.16	ready	Under Karl Bergelt			navhist	high	1
+ger_k_r25	Germany	R 25	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r26	Germany	R 26	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r27	Germany	R 27	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r28	Germany	R 28	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r29	Germany	R 29	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r30	Germany	R 30	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r31	Germany	R 31	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r32	Germany	R 32	motor minesweeper	R 25	110		1938	Motor Minesweeper Flotilla 2	Cuxhaven	53.87	8.71	ready	Under Gerhard Kamptz			navhist	high	1
+ger_k_r33	Germany	R 33	motor minesweeper	R 25	110		1939	Motor Minesweeper Flotilla 3	Kiel	54.33	10.16	ready	Under Hugo Heydel; in the Bay of Danzig			navhist	high	1
+ger_k_r35	Germany	R 35	motor minesweeper	R 25	110		1939	Motor Minesweeper Flotilla 3	Kiel	54.33	10.16	ready	Under Hugo Heydel; in the Bay of Danzig			navhist	high	1
+ger_k_r36	Germany	R 36	motor minesweeper	R 25	110		1939	Motor Minesweeper Flotilla 3	Kiel	54.33	10.16	ready	Under Hugo Heydel; in the Bay of Danzig			navhist	high	1
+ger_k_nettelbeck	Germany	Nettelbeck	tender	Type 1916	510		1919-03-21	Motor Minesweeper Flotillas	Kiel	54.33	10.16	ready	Tender of Flotilla 1, former M 138			navhist	high	1
+ger_k_brommy	Germany	Brommy	tender	Type 1916	510		1916-09-19	Motor Minesweeper Flotillas	Cuxhaven	53.87	8.71	ready	Tender of Flotilla 2, former M 50			navhist	high	1
+ger_k_vondergroben	Germany	Von der Gröben	tender	Type 1916	510		1918-07-30	Motor Minesweeper Flotillas	Kiel	54.33	10.16	ready	Tender of Flotilla 3, former M 107			navhist	high	1
+ger_k_s10	Germany	S 10	motor torpedo boat	S 10 / S 18	95		1935-09-26	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s11	Germany	S 11	motor torpedo boat	S 10 / S 18	95		1935-08-03	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s12	Germany	S 12	motor torpedo boat	S 10 / S 18	95		1935-08-31	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s13	Germany	S 13	motor torpedo boat	S 10 / S 18	95		1935-12-07	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s18	Germany	S 18	motor torpedo boat	S 10 / S 18	95		1938-07-14	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s19	Germany	S 19	motor torpedo boat	S 10 / S 18	95		1938-10-06	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s20	Germany	S 20	motor torpedo boat	S 10 / S 18	95		1939-03-21	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s21	Germany	S 21	motor torpedo boat	S 10 / S 18	95		1938-12-19	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s22	Germany	S 22	motor torpedo boat	S 10 / S 18	95		1939-05-15	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s23	Germany	S 23	motor torpedo boat	S 10 / S 18	95		1939-07-12	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready	Under Kurt Sturm; blockades the Bay of Danzig			navhist	high	1
+ger_k_s6	Germany	S 6	motor torpedo boat	S 6 / S 14	95		1933-11-23	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s7	Germany	S 7	motor torpedo boat	S 6 / S 14	95		1934-10-10	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s8	Germany	S 8	motor torpedo boat	S 6 / S 14	95		1934-09-06	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s9	Germany	S 9	motor torpedo boat	S 6 / S 14	95		1935-06-12	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s14	Germany	S 14	motor torpedo boat	S 6 / S 14	95		1936-06-12	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s15	Germany	S 15	motor torpedo boat	S 6 / S 14	95		1937-02-24	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s16	Germany	S 16	motor torpedo boat	S 6 / S 14	95		1937-12-22	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_s17	Germany	S 17	motor torpedo boat	S 6 / S 14	95		1938-03-18	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready	Under Rudolf Peterson			navhist	high	1
+ger_k_tsingtau	Germany	Tsingtau	depot ship	Tsingtau	1970		1934-09-26	Motor Torpedo Boat Flotilla 1	Kiel	54.33	10.16	ready				navhist	high	1
+ger_k_tanga	Germany	Tanga	depot ship	Tanga	2190		1939-01-19	Motor Torpedo Boat Flotilla 2	Hamburg	53.54	9.92	ready				navhist	high	1
+ger_k_f1	Germany	F 1	escort ship	F (Flottenbegleiter)	830		1935-12-15	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f2	Germany	F 2	escort ship	F (Flottenbegleiter)	830		1936-02-27	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f4	Germany	F 4	escort ship	F (Flottenbegleiter)	830		1936-04-05	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f5	Germany	F 5	escort ship	F (Flottenbegleiter)	830		1936-05-01	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f7	Germany	F 7	escort ship	F (Flottenbegleiter)	830		1937-02-15	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f8	Germany	F 8	escort ship	F (Flottenbegleiter)	830		1937-04-07	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f9	Germany	F 9	escort ship	F (Flottenbegleiter)	830		1937-08-21	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_f10	Germany	F 10	escort ship	F (Flottenbegleiter)	830		1937-12-23	Escort Flotilla	Kiel	54.33	10.16	ready	Under Friedrich-Wilhelm Pindter. Boilers and hulls that give trouble			navhist	high	1
+ger_k_haif6	Germany	Hai (F 6)	escort ship	F (Flottenbegleiter)	830		1936-05-25		Kiel	54.33	10.16	ready	Flag of the leader of submarines, Karl Dönitz			navhist	high	1
+ger_k_koniginluisef3	Germany	Königin Luise (F 3)	escort ship	F (Flottenbegleiter)	830		1936-03-07		Cuxhaven	53.87	8.71	ready	Flag of the leader of minesweepers, Friedrich Ruge			navhist	high	1
+ger_k_gazelle	Germany	Gazelle	tender	Type 1916	510		1919-03-15		Wilhelmshaven	53.52	8.15	ready	Former M 135; flag of the commander in the west, Saalwächter			navhist	high	1
+ger_k_jagd	Germany	Jagd	tender	Type 1916	510		1919-11-08		Wilhelmshaven	53.52	8.15	ready	Former M 82; flag of the commander of the pocket battleships			navhist	high	1
+ger_k_arkona	Germany	Arkona	tender	Type 1916	510		1918-09-19	Experimental Barrage Command	Kiel	54.33	10.16	ready	Former M 115. Lays and tries mines and nets			navhist	high	1
+ger_k_nautilus	Germany	Nautilus	tender	Type 1916	510		1919-10-13	Experimental Barrage Command	Kiel	54.33	10.16	ready	Former M 81. Lays and tries mines and nets			navhist	high	1
+ger_k_ottobraun	Germany	Otto Braun	tender	Type 1916	510		1919-05-20	Experimental Barrage Command	Kiel	54.33	10.16	ready	Former M 129. Lays and tries mines and nets			navhist	high	1
+ger_k_pelikan	Germany	Pelikan	tender	Type 1916	510		1916-06-24	Experimental Barrage Command	Kiel	54.33	10.16	ready	Former M 28. Lays and tries mines and nets			navhist	high	1
+ger_k_sundewall	Germany	Sundewall	tender	Type 1916	510		1918-08-29	Experimental Barrage Command	Kiel	54.33	10.16	ready	Former M 109. Lays and tries mines and nets			navhist	high	1
+ger_k_bremse	Germany	Bremse	training ship	Bremse	1435		1931	Ships' Artillery School	Kiel	54.33	10.16	ready	Under Jakob Forschner. Four guns of 127 mm, lays mines			navhist	high	1
+ger_k_brummer	Germany	Brummer	training ship	Brummer	2410		1936-02-08	Coastal Artillery School	Swinemünde	53.92	14.27	ready	Under Hans Paul Leithäuser. Lays mines			navhist	high	1
+ger_k_cobra	Germany	Cobra	minelayer	merchant ship			1939-08		Cuxhaven	53.87	8.71	ready	Pleasure steamer of 1926, 2,100 tons. Taken over at the end of August			navhist,memory (tonnage)	medium	1
+ger_k_roland	Germany	Roland	minelayer	merchant ship			1939-08		Cuxhaven	53.87	8.71	ready	Built in 1927, 2,400 tons. Taken over at the end of August			navhist,memory (tonnage)	medium	1
+ger_k_tannenberg	Germany	Tannenberg	minelayer	merchant ship			1939-08		Cuxhaven	53.87	8.71	ready	Built in 1935, 5,500 tons. Taken over at the end of August			navhist,memory (tonnage)	medium	1
+ger_k_preussen	Germany	Preussen	minelayer	merchant ship	2530		1939-08		Swinemünde	53.92	14.27	ready	Baltic passenger ship of 1926. Taken over at the end of August			navhist	medium	1
+ger_k_otter	Germany	Otter	depot ship	mine transport			1934		Kiel	54.33	10.16	ready	Carries mines			navhist	high	1
+ger_k_rhein	Germany	Rhein	depot ship	mine transport			1934		Kiel	54.33	10.16	ready	Carries mines			navhist	high	1
+ger_k_irben	Germany	Irben	depot ship	mine transport			1934		Cuxhaven	53.87	8.71	ready	Carries mines			navhist	high	1
+ger_k_valencia	Germany	Valencia	netlayer	merchant ship	3100		1939-09		Kiel	54.33	10.16	ready	Built in 1922			navhist	medium	1
+ger_k_saar	Germany	Saar	depot ship	submarine depot ship			1934-09-01	Submarine Flotillas	Wilhelmshaven	53.52	8.15	ready	2nd Flotilla			navhist	high	1
+ger_k_isar	Germany	Isar	depot ship	submarine depot ship			1939	Submarine Flotillas	Wilhelmshaven	53.52	8.15	ready	6th Flotilla			navhist	high	1
+ger_k_donau	Germany	Donau	depot ship	submarine depot ship			1938-04-29	Submarine Flotillas	Kiel	54.33	10.16	ready	1st Flotilla			navhist	high	1
+ger_k_memel	Germany	Memel	depot ship	submarine depot ship			1937	Submarine Flotillas	Kiel	54.33	10.16	ready	1st Flotilla, a converted trawler			navhist	high	1
+ger_k_weichsel	Germany	Weichsel	depot ship	submarine depot ship			1938-03-26	Submarine Flotillas	Kiel	54.33	10.16	ready	3rd Flotilla			navhist	high	1
+ger_k_lech	Germany	Lech	depot ship	submarine depot ship			1939	Submarine Flotillas	Kiel	54.33	10.16	ready	5th Flotilla			navhist	high	1
+ger_k_hela	Germany	Hela	tender	Hela / Grille			1938		Kiel	54.33	10.16	ready	Tender of the fleet command, 2,100 tons			dewiki,memory	medium	1
+ger_k_grille	Germany	Grille	tender	Hela / Grille			1935-05-19		Kiel	54.33	10.16	ready	State yacht, used for mines and submarine hunting, 2,560 tons			dewiki,memory	medium	1
+pol_k_gryf	Poland	Gryf	minelayer	Gryf	2250		1938-02	Minelayer Wing	Gdynia	54.53	18.55	ready	Under Stefan Kwiatkowski. Six guns of 120 mm, up to 600 mines. Sunk at Hel on 3 September 1939			navhist,plwiki,enwiki	high	1
+pol_k_czajka	Poland	Czajka	minesweeper	Jaskółka	183		1936-02-10	Minesweeper Wing	Gdynia	54.53	18.55	ready	Under Aleksy Czerwiński. Lays mines and hunts submarines too			navhist	high	1
+pol_k_czapla	Poland	Czapla	minesweeper	Jaskółka	183		1939-09-01	Minesweeper Wing	Gdynia	54.53	18.55	ready	Under Eligiusz Ceceniowski. Lays mines and hunts submarines too			navhist	high	1
+pol_k_jaskolka	Poland	Jaskółka	minesweeper	Jaskółka	183		1935-08-27	Minesweeper Wing	Gdynia	54.53	18.55	ready	Under Tadeusz Borysiewicz. Lays mines and hunts submarines too			navhist	high	1
+pol_k_mewa	Poland	Mewa	minesweeper	Jaskółka	183		1935-10-25	Minesweeper Wing	Gdynia	54.53	18.55	ready	Under Wacław Lipkowski. Lays mines and hunts submarines too			navhist	high	1
+pol_k_rybitwa	Poland	Rybitwa	minesweeper	Jaskółka	183		1935-12-21	Minesweeper Wing	Gdynia	54.53	18.55	ready	Under Kazimierz Miładowski. Lays mines and hunts submarines too			navhist	high	1
+pol_k_zuraw	Poland	Żuraw	minesweeper	Jaskółka	183		1939-09-01	Minesweeper Wing	Gdynia	54.53	18.55	ready	Under Robert Kasperski. Lays mines and hunts submarines too			navhist	high	1
+pol_k_generalhaller	Poland	Generał Haller	gunboat	Filin	342		1920		Gdynia	54.53	18.55	ready	Under Stanisław Mieszkowski. Built in Finland for Russia; two guns of 75 mm			navhist,plwiki	high	1
+pol_k_komendantpilsudski	Poland	Komendant Piłsudski	gunboat	Filin	342		1921-01		Gdynia	54.53	18.55	ready	Under Mieczysław Jacynicz. Built in Finland for Russia; two guns of 75 mm			navhist,plwiki	high	1
+pol_k_mazur	Poland	Mazur	torpedo boat	V 105	340		1921	Gunnery School	Gdynia	54.53	18.55	school	Under Tadeusz Rutkowski. German V 105 of 1915; sunk at Oksywie on 1 September 1939			navhist,plwiki	high	1
+pol_k_nurek	Poland	Nurek	tender	Nurek and others			1936		Gdynia	54.53	18.55	ready	Diving tender			memory	low	1
+pol_k_baltyktugsandharbourcraft	Poland	Bałtyk tugs and harbour craft	tender	Nurek and others					Gdynia	54.53	18.55	ready	Smok, Sokół, Wanda, Lech and others			memory	low	1
+pol_k_krakow	Poland	Kraków	river monitor	Kraków	90		1926	Riverine Flotilla, 1st Wing	Pińsk	52.11	26.10	ready	Under Jerzy Wojciechowski. Scuttled on 18 to 20 September 1939; raised by the Red Army			plwiki,memory (year)	high	1
+pol_k_wilno	Poland	Wilno	river monitor	Kraków	90		1926	Riverine Flotilla, 1st Wing	Pińsk	52.11	26.10	ready	Under Edmund Jodkowski. Scuttled on 18 to 20 September 1939; raised by the Red Army			plwiki,memory (year)	high	1
+pol_k_warszawa	Poland	Warszawa	river monitor	Warszawa	110		1920	Riverine Flotilla, 2nd Wing	Pińsk	52.11	26.10	ready	Under Jan May. Built at Danzig			plwiki,ruwiki	high	1
+pol_k_horodyszcze	Poland	Horodyszcze	river monitor	Warszawa	110		1920	Riverine Flotilla, 2nd Wing	Pińsk	52.11	26.10	ready	Under Andrzej Marzecki. Built at Danzig			plwiki,ruwiki	high	1
+pol_k_pinsk	Poland	Pińsk	river monitor	Warszawa	110		1920	Riverine Flotilla, 3rd Wing	Pińsk	52.11	26.10	ready	Under Jan Kierkus. Built at Danzig			plwiki,ruwiki	high	1
+pol_k_torun	Poland	Toruń	river monitor	Warszawa	110		1920	Riverine Flotilla, 3rd Wing	Pińsk	52.11	26.10	ready	Under Bolesław Porydzaj. Built at Danzig			plwiki,ruwiki	high	1
+pol_k_zuchwala	Poland	Zuchwała	river gunboat	Zuchwała	35			Riverine Flotilla, 1st Wing	Pińsk	52.11	26.10	ready	Under Władysław Jasik. A howitzer of 100 mm each			plwiki	medium	1
+pol_k_zaradna	Poland	Zaradna	river gunboat	Zuchwała	35			Riverine Flotilla, 1st Wing	Pińsk	52.11	26.10	ready	Under Czesław Kaiser. A howitzer of 100 mm each			plwiki	medium	1
+pol_k_zawzieta	Poland	Zawzięta	river gunboat	Zuchwała	35			Riverine Flotilla, 1st Wing	Pińsk	52.11	26.10	ready	Under Jerzy de Latour. A howitzer of 100 mm each			plwiki	medium	1
+pol_k_generalsikorski	Poland	Generał Sikorski	river gunboat	armed paddle steamer				Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Stanisław Fidosz. 1st Wing, anti-aircraft ship			plwiki	high	1
+pol_k_hetmanchodkiewicz	Poland	Hetman Chodkiewicz	river gunboat	armed paddle steamer				Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Edward Kulesza. 2nd Wing, anti-aircraft ship			plwiki	high	1
+pol_k_generalszeptycki	Poland	Generał Szeptycki	river gunboat	armed paddle steamer				Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Wacław Przyjemski. 3rd Wing, armed ship			plwiki	high	1
+pol_k_matwa	Poland	Mątwa	river gunboat	armed paddle steamer				Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Narcyz Małuszyński. Lays mines			plwiki	high	1
+pol_k_admiralsierpinek	Poland	Admirał Sierpinek	river gunboat	armed paddle steamer				Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Janusz Marciniewski. Staff ship			plwiki	high	1
+pol_k_generalsosnkowski	Poland	Generał Sosnkowski	river gunboat	armed paddle steamer				Riverine Flotilla	Pińsk	52.11	26.10	ready	Hospital ship			plwiki	high	1
+pol_k_ku16to19and21	Poland	KU 16 to 19 and 21	armoured boat	KU	5			Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Henryk Sułkowski. 1st Group. Armed boats with a machine gun or a gun of 37 mm			plwiki	medium	5
+pol_k_ku2224to26	Poland	KU 22, 24 to 26	armoured boat	KU	5			Riverine Flotilla	Pińsk	52.11	26.10	ready	2nd Group. Armed boats with a machine gun or a gun of 37 mm			plwiki	medium	4
+pol_k_ku72327to29	Poland	KU 7, 23, 27 to 29	armoured boat	KU	5			Riverine Flotilla	Pińsk	52.11	26.10	ready	Under Henryk Pełda. 3rd Group. Armed boats with a machine gun or a gun of 37 mm			plwiki	medium	5
+pol_k_t1tot7	Poland	T 1 to T 7	minesweeper	T (river)				Riverine Flotilla, Mine Section	Pińsk	52.11	26.10	ready	T 1 to 3 armoured, T 4 and after with paddles			plwiki	medium	7
+pol_k_nieuchwytny	Poland	Nieuchwytny	river gunboat	Nieuchwytny	38		1934	Detachment of the Vistula	Toruń	53.01	18.60	ready	Under Olgierd Koreywo. Heavy armed cutter; shot down an aircraft, scuttled near Płock on 9 September 1939			plwiki,memory (year, fate, station)	medium	1
+pol_k_ku1to6and30	Poland	KU 1 to 6 and 30	armoured boat	KU	5			Detachment of the Vistula	Toruń	53.01	18.60	ready	Under Roman Kanafoyski. Between Toruń and Modlin, with Army Pomorze			memory	low	6
+gbr_k_bramble	United Kingdom	Bramble	minesweeper	Halcyon	815		1939-06-20	1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready				navhist	high	1
+gbr_k_britomart	United Kingdom	Britomart	minesweeper	Halcyon	815			1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready	Under E P Hinton			navhist	high	1
+gbr_k_hazard	United Kingdom	Hazard	minesweeper	Halcyon	815		1937-11-23	1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready	Under W T W Curtis			navhist	high	1
+gbr_k_hebe	United Kingdom	Hebe	minesweeper	Halcyon	815		1937-10-02	1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready	Under J B G. Temple			navhist	high	1
+gbr_k_seagull	United Kingdom	Seagull	minesweeper	Halcyon	815		1938-07-19	1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready	Under D H Harries			navhist	high	1
+gbr_k_sharpshooter	United Kingdom	Sharpshooter	minesweeper	Halcyon	815		1938-01-20	1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready	Under J Peterson			navhist	high	1
+gbr_k_speedy	United Kingdom	Speedy	minesweeper	Halcyon	815		1939-04-07	1st Minesweeping Flotilla	Scapa Flow	58.87	-3.05	ready	Under J C Richards			navhist	high	1
+gbr_k_halcyon	United Kingdom	Halcyon	minesweeper	Halcyon	815		1934-04-17	5th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under L V Lloyd			navhist	high	1
+gbr_k_harrier	United Kingdom	Harrier	minesweeper	Halcyon	815		1934-11-09	5th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under B L Clark			navhist	high	1
+gbr_k_hussar	United Kingdom	Hussar	minesweeper	Halcyon	815		1939-07-15	5th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under T G P Crick			navhist	high	1
+gbr_k_niger	United Kingdom	Niger	minesweeper	Halcyon	815		1936-06-04	5th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under M A O Biddulph			navhist	high	1
+gbr_k_salamander	United Kingdom	Salamander	minesweeper	Halcyon	815		1936-07-18	5th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under L J S Ede			navhist	high	1
+gbr_k_selkirk	United Kingdom	Selkirk	minesweeper	Halcyon	815		1919-03-17	5th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under D H M Leggatt			navhist	high	1
+gbr_k_skipjack	United Kingdom	Skipjack	minesweeper	Halcyon	815		1934-05-03	5th Minesweeping Flotilla	Dover	51.12	1.32	ready	Under F B Proudfoot			navhist	high	1
+gbr_k_speedwell	United Kingdom	Speedwell	minesweeper	Halcyon	815		1935-10-04	5th Minesweeping Flotilla	Harwich	51.95	1.28	ready	Under F R G Maunsell			navhist	high	1
+gbr_k_sphinx	United Kingdom	Sphinx	minesweeper	Halcyon	815		1939-07-27	5th Minesweeping Flotilla	Harwich	51.95	1.28	ready	Under J R N Taylor			navhist	high	1
+gbr_k_gossamer	United Kingdom	Gossamer	minesweeper	Halcyon	815		1938-03-31		Gibraltar	36.14	-5.36	ready	Under R. C. Haskett-Smith			navhist	high	1
+gbr_k_leda	United Kingdom	Leda	minesweeper	Halcyon	815		1938-05-17		Gibraltar	36.14	-5.36	ready	Under N. R. Courthope-Munroe			navhist	high	1
+gbr_k_cedar	United Kingdom	Cedar	minesweeping trawler	trawler	500		1933	6th Minesweeping Flotilla	Sheerness	51.44	0.75	ready				navhist	high	1
+gbr_k_cypress	United Kingdom	Cypress	minesweeping trawler	trawler	500		1930	6th Minesweeping Flotilla	Sheerness	51.44	0.75	ready				navhist	high	1
+gbr_k_holly	United Kingdom	Holly	minesweeping trawler	trawler	500		1930	6th Minesweeping Flotilla	Sheerness	51.44	0.75	ready				navhist	high	1
+gbr_k_syringa	United Kingdom	Syringa	minesweeping trawler	trawler	500		1930	6th Minesweeping Flotilla	Sheerness	51.44	0.75	ready	Under A F L Evans			navhist	high	1
+gbr_k_laurel	United Kingdom	Laurel	minesweeping trawler	trawler	500		1930	6th Minesweeping Flotilla	Plymouth	50.36	-4.17	ready				navhist	high	1
+gbr_k_magnolia	United Kingdom	Magnolia	minesweeping trawler	trawler	500		1930	6th Minesweeping Flotilla	Plymouth	50.36	-4.17	ready				navhist	high	1
+gbr_k_sycamore	United Kingdom	Sycamore	minesweeping trawler	trawler	500		1930	6th Minesweeping Flotilla	Plymouth	50.36	-4.17	ready	Under A E Sercombe			navhist	high	1
+gbr_k_pangbourne	United Kingdom	Pangbourne	minesweeper	Hunt (1916)	710		1918	3rd Minesweeping Flotilla	Malta	35.89	14.51	ready	Under F. Douglas-Watson			navhist,enwiki	high	1
+gbr_k_sutton	United Kingdom	Sutton	minesweeper	Hunt (1916)	710		1918	3rd Minesweeping Flotilla	Alexandria			ready	Under G. M. Temple			navhist,enwiki	high	1
+gbr_k_ross	United Kingdom	Ross	minesweeper	Hunt (1916)	710		1919	3rd Minesweeping Flotilla	Alexandria			ready	Under J. P. Apps			navhist,enwiki	high	1
+gbr_k_saltash	United Kingdom	Saltash	minesweeper	Hunt (1916)	710		1918	3rd Minesweeping Flotilla	Port Said			ready	Under T. R. Fowke			navhist,enwiki	high	1
+gbr_k_elgin	United Kingdom	Elgin	minesweeper	Hunt (1916)	710		1919	3rd Minesweeping Flotilla	Port Said			ready	Under J. M. Bayley			navhist,enwiki	high	1
+gbr_k_lydd	United Kingdom	Lydd	minesweeper	Hunt (1916)	710		1918	3rd Minesweeping Flotilla	Alexandria			ready	Under R. C. D. Haig			navhist,enwiki	high	1
+gbr_k_dunoon	United Kingdom	Dunoon	minesweeper	Hunt (1916)	710		1919	3rd Minesweeping Flotilla	Malta	35.89	14.51	ready	Under H. A. Barclay			navhist,enwiki	high	1
+gbr_k_dundalk	United Kingdom	Dundalk	minesweeper	Hunt (1916)	710		1919	3rd Minesweeping Flotilla	Malta	35.89	14.51	ready	Under F. A. I. Kirkpatrick			navhist,enwiki	high	1
+gbr_k_albury	United Kingdom	Albury	minesweeper	Hunt (1916)	710		1919	3rd Minesweeping Flotilla	Malta	35.89	14.51	ready	Under C. H. Corbett-Singleton			navhist,enwiki	high	1
+gbr_k_fermoy	United Kingdom	Fermoy	minesweeper	Hunt (1916)	710		1919	3rd Minesweeping Flotilla	Port Said			reserve	Under J. G. D. Wetherfield			navhist	high	1
+gbr_k_aberdare	United Kingdom	Aberdare	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_stoke	United Kingdom	Stoke	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_abingdon	United Kingdom	Abingdon	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_fareham	United Kingdom	Fareham	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_bagshot	United Kingdom	Bagshot	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_harrow	United Kingdom	Harrow	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_widnes	United Kingdom	Widnes	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_derby	United Kingdom	Derby	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_huntley	United Kingdom	Huntley	minesweeper	Hunt (1916)	710			2nd Minesweeping Flotilla	Hong Kong			reserve	On the China Station			navhist	high	1
+gbr_k_alresford	United Kingdom	Alresford	minesweeper	Hunt (1916)	710		1919-05-25	Navigation and Gunnery Schools	Portsmouth	50.80	-1.11	school				navhist	high	1
+gbr_k_saltburn	United Kingdom	Saltburn	minesweeper	Hunt (1916)	710		1919-03-17	Navigation and Gunnery Schools	Portsmouth	50.80	-1.11	school				navhist	high	1
+gbr_k_tedworth	United Kingdom	Tedworth	minesweeper	Hunt (1916)	710		1917-06-26	Navigation and Gunnery Schools	Portsmouth	50.80	-1.11	school				navhist	high	1
+gbr_k_dee	United Kingdom	Dee	minesweeping trawler	trawler			1916		Blyth	55.12	-1.50	refit	Under E J Robinson. Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_jamesludford	United Kingdom	James Ludford	minesweeping trawler	trawler			1919		Blyth	55.12	-1.50	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_ohm	United Kingdom	Ohm	minesweeping trawler	trawler					Blyth	55.12	-1.50	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_thomasaltoft	United Kingdom	Thomas Altoft	minesweeping trawler	trawler					Blyth	55.12	-1.50	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_flanders	United Kingdom	Flanders	minesweeping trawler	trawler					Tyne	55.00	-1.44	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_gunner	United Kingdom	Gunner	minesweeping trawler	trawler					Tyne	55.00	-1.44	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_hawthorn	United Kingdom	Hawthorn	minesweeping trawler	trawler					Dundee	56.46	-2.95	ready				navhist	high	1
+gbr_k_willow	United Kingdom	Willow	minesweeping trawler	trawler			1930		Dundee	56.46	-2.95	ready				navhist	high	1
+gbr_k_windward	United Kingdom	Windward	minesweeping trawler	trawler					Dundee	56.46	-2.95	ready				navhist	high	1
+gbr_k_garry	United Kingdom	Garry	minesweeping trawler	trawler			1916		Humber	53.63	-0.19	ready				navhist	high	1
+gbr_k_liffey	United Kingdom	Liffey	minesweeping trawler	trawler			1916		Humber	53.63	-0.19	ready				navhist	high	1
+gbr_k_aragonite	United Kingdom	Aragonite	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_capebarracouta	United Kingdom	Cape Barracouta	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_chalcedony	United Kingdom	Chalcedony	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_eastcoates	United Kingdom	Eastcoates	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_runswickbay	United Kingdom	Runswick Bay	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_osama	United Kingdom	Osama	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_oyama	United Kingdom	Oyama	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_sata	United Kingdom	Sata	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_stmelante	United Kingdom	St Melante	minesweeping trawler	trawler					Dover	51.12	1.32	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_darnettness	United Kingdom	Darnett Ness	minesweeping trawler	trawler					Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_dromio	United Kingdom	Dromio	minesweeping trawler	trawler					Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_grampian	United Kingdom	Grampian	minesweeping trawler	trawler					Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_ladyenid	United Kingdom	Lady Enid	minesweeping trawler	trawler					Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_larch	United Kingdom	Larch	minesweeping trawler	trawler			1928		Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_mastiff	United Kingdom	Mastiff	minesweeping trawler	trawler			1938		Sheerness	51.44	0.75	refit	Under A A C Ouvry. Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_myrtle	United Kingdom	Myrtle	minesweeping trawler	trawler			1928		Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_northcoates	United Kingdom	Northcoates	minesweeping trawler	trawler					Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_oak	United Kingdom	Oak	minesweeping trawler	trawler			1928		Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_rifsnes	United Kingdom	Rifsnes	minesweeping trawler	trawler					Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_tamarisk	United Kingdom	Tamarisk	minesweeping trawler	trawler			1929		Sheerness	51.44	0.75	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_alder	United Kingdom	Alder	minesweeping trawler	trawler					Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_beech	United Kingdom	Beech	minesweeping trawler	trawler					Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_berberis	United Kingdom	Berberis	minesweeping trawler	trawler					Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_boyne	United Kingdom	Boyne	minesweeping trawler	trawler			1918		Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_colne	United Kingdom	Colne	minesweeping trawler	trawler			1918		Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_doon	United Kingdom	Doon	minesweeping trawler	trawler			1917		Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_hornbeam	United Kingdom	Hornbeam	minesweeping trawler	trawler					Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_lilac	United Kingdom	Lilac	minesweeping trawler	trawler			1930		Portsmouth	50.80	-1.11	refit	Under E P H Pinckney. Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_sasebo	United Kingdom	Sasebo	minesweeping trawler	trawler					Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_yashima	United Kingdom	Yashima	minesweeping trawler	trawler					Portsmouth	50.80	-1.11	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_arctichunter	United Kingdom	Arctic Hunter	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_clythness	United Kingdom	Clythness	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_earlkitchener	United Kingdom	Earl Kitchener	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_eborwyke	United Kingdom	Ebor Wyke	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_kingsgrey	United Kingdom	King's Grey	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_lordgrey	United Kingdom	Lord Grey	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_lordirwin	United Kingdom	Lord Irwin	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_lordinchcape	United Kingdom	Lord Inchcape	minesweeping trawler	trawler					Yarmouth	52.60	1.73	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_avona	United Kingdom	Avona	minesweeping trawler	trawler					Portland	50.57	-2.44	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_british	United Kingdom	British	minesweeping trawler	trawler					Portland	50.57	-2.44	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_courtier	United Kingdom	Courtier	minesweeping trawler	trawler					Portland	50.57	-2.44	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_erimo	United Kingdom	Erimo	minesweeping trawler	trawler					Portland	50.57	-2.44	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_arcanes	United Kingdom	Arcanes	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_breconcastle	United Kingdom	Brecon Castle	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_caerphillycastle	United Kingdom	Caerphilly Castle	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_cardiffcastle	United Kingdom	Cardiff Castle	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_clynecastle	United Kingdom	Clyne Castle	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_conwaycastle	United Kingdom	Conway Castle	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_radnorcastle	United Kingdom	Radnor Castle	minesweeping trawler	trawler					Plymouth	50.36	-4.17	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_blackwater	United Kingdom	Blackwater	minesweeping trawler	trawler			1918		Swansea	51.61	-3.93	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_kennet	United Kingdom	Kennet	minesweeping trawler	trawler			1916		Swansea	51.61	-3.93	refit	Fitting out for the sweeping of mines			navhist	high	1
+gbr_k_basset	United Kingdom	Basset	anti-submarine trawler	trawler	500		1935	1st Anti-Submarine Group	Portland	50.57	-2.44	ready	Under G H Brown			navhist	high	1
+gbr_k_sapphire	United Kingdom	Sapphire	anti-submarine trawler	trawler	500		1935	1st Anti-Submarine Group	Portland	50.57	-2.44	ready				navhist	high	1
+gbr_k_topaze	United Kingdom	Topaze	anti-submarine trawler	trawler	500		1935	1st Anti-Submarine Group	Portland	50.57	-2.44	ready				navhist	high	1
+gbr_k_tourmaline	United Kingdom	Tourmaline	anti-submarine trawler	trawler	500		1935	1st Anti-Submarine Group	Portland	50.57	-2.44	ready				navhist	high	1
+gbr_k_turquoise	United Kingdom	Turquoise	anti-submarine trawler	trawler	500		1935	1st Anti-Submarine Group	Portland	50.57	-2.44	ready				navhist	high	1
+gbr_k_cornelian	United Kingdom	Cornelian	anti-submarine trawler	trawler	500		1933	2nd Anti-Submarine Group	Plymouth	50.36	-4.17	ready				navhist	high	1
+gbr_k_pearl	United Kingdom	Pearl	anti-submarine trawler	trawler	500		1934	2nd Anti-Submarine Group	Plymouth	50.36	-4.17	ready				navhist	high	1
+gbr_k_ruby	United Kingdom	Ruby	anti-submarine trawler	trawler	500		1933	2nd Anti-Submarine Group	Plymouth	50.36	-4.17	ready				navhist	high	1
+gbr_k_agate	United Kingdom	Agate	anti-submarine trawler	trawler	500		1934	3rd Anti-Submarine Group	Rosyth	56.02	-3.44	ready				navhist	high	1
+gbr_k_amethyst	United Kingdom	Amethyst	anti-submarine trawler	trawler	500		1934	3rd Anti-Submarine Group	Rosyth	56.02	-3.44	ready				navhist	high	1
+gbr_k_jasper	United Kingdom	Jasper	anti-submarine trawler	trawler	500		1932	3rd Anti-Submarine Group	Rosyth	56.02	-3.44	ready				navhist	high	1
+gbr_k_amber	United Kingdom	Amber	anti-submarine trawler	trawler	500		1934	4th Anti-Submarine Group	Alexandria			ready				navhist	high	1
+gbr_k_beryl	United Kingdom	Beryl	anti-submarine trawler	trawler	500		1935	4th Anti-Submarine Group	Alexandria			ready				navhist	high	1
+gbr_k_coral	United Kingdom	Coral	anti-submarine trawler	trawler	500		1935	4th Anti-Submarine Group	Alexandria			ready				navhist	high	1
+gbr_k_jade	United Kingdom	Jade	anti-submarine trawler	trawler	500		1933	4th Anti-Submarine Group	Alexandria			ready				navhist	high	1
+gbr_k_moonstone	United Kingdom	Moonstone	anti-submarine trawler	trawler	500		1934	4th Anti-Submarine Group	Alexandria			ready				navhist	high	1
+gbr_k_mtb1	United Kingdom	MTB.1	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1937-04-05	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under C.M. Donner			navhist	high	1
+gbr_k_mtb2	United Kingdom	MTB.2	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1936-08-13	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under J. A. Eardley-Wilmot			navhist	high	1
+gbr_k_mtb3	United Kingdom	MTB.3	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1936-08-24	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under A.A.T. Seymour-Haydon			navhist	high	1
+gbr_k_mtb4	United Kingdom	MTB.4	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1936-09-22	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under A.R.J. Foster			navhist	high	1
+gbr_k_mtb5	United Kingdom	MTB.5	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1936-10-12	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under W.B. Whitworth			navhist	high	1
+gbr_k_mtb6	United Kingdom	MTB.6	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1936-11-17	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under H. L. Lloyd			navhist	high	1
+gbr_k_mtb14	United Kingdom	MTB.14	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1938-10-25	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under D.H. Mason			navhist	high	1
+gbr_k_mtb15	United Kingdom	MTB.15	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1939-02-17	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under L.J.H. Gamble			navhist	high	1
+gbr_k_mtb16	United Kingdom	MTB.16	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1939-03-03	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under P.F.S. Gould			navhist	high	1
+gbr_k_mtb17	United Kingdom	MTB.17	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1939-03-13	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under R.I.T. Falker			navhist	high	1
+gbr_k_mtb18	United Kingdom	MTB.18	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1939-03-24	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under J.T. Mannooch			navhist	high	1
+gbr_k_mtb19	United Kingdom	MTB.19	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1936-05-17	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under D. Jermain			navhist	high	1
+gbr_k_mtb7	United Kingdom	MTB.7	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1938-08-31	2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under R.A.M. Hennessy			navhist	high	1
+gbr_k_mtb8	United Kingdom	MTB.8	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1937-09-03	2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under E.G.N. Bremner			navhist	high	1
+gbr_k_mtb9	United Kingdom	MTB.9	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1937-10-08	2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under J.A. Holdsworth			navhist	high	1
+gbr_k_mtb10	United Kingdom	MTB.10	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1938-07-11	2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under D. G. Clark			navhist	high	1
+gbr_k_mtb11	United Kingdom	MTB.11	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1938-07-26	2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under A.J.T. Harris			navhist	high	1
+gbr_k_mtb12	United Kingdom	MTB.12	motor torpedo boat	MTB 1 (BPB 60 ft)	22		1938-08-03	2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under R.G.H.G. Eyre			navhist	high	1
+gbr_k_mtb26	United Kingdom	MTB.26	motor torpedo boat	MTB 1 (BPB 60 ft)	22			2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under M.J. de C. Carey			navhist	high	1
+gbr_k_mtb27	United Kingdom	MTB.27	motor torpedo boat	MTB 1 (BPB 60 ft)	22			2nd Motor Torpedo Boat Flotilla	Hong Kong			ready	Under C. J. Bateman			navhist	high	1
+gbr_k_vulcan	United Kingdom	Vulcan	tender	trawler	500		1933	1st Motor Torpedo Boat Flotilla	Malta	35.89	14.51	ready	Under A. R. Guthrie			navhist	high	1
+gbr_k_mtb22	United Kingdom	MTB.22	motor torpedo boat	MTB 100	30		1939-06-09	Torpedo School	Portsmouth	50.80	-1.11	school				navhist	high	1
+gbr_k_mtb100	United Kingdom	MTB.100	motor torpedo boat	MTB 100	30		1938-04-28	Torpedo School	Portsmouth	50.80	-1.11	school				navhist	high	1
+gbr_k_mtb102	United Kingdom	MTB.102	motor torpedo boat	MTB 100	30		1937-12	Torpedo School	Portsmouth	50.80	-1.11	school				navhist	high	1
+gbr_k_masb1	United Kingdom	MA/SB.1	submarine chaser	MA/SB 1	19		1938-04-13	1st Motor Anti-Submarine Boat Flotilla	Portland	50.57	-2.44	ready	Under M E Impey			navhist	high	1
+gbr_k_masb2	United Kingdom	MA/SB.2	submarine chaser	MA/SB 1	19		1939-05-15	1st Motor Anti-Submarine Boat Flotilla	Portland	50.57	-2.44	ready	Under J C Lapage			navhist	high	1
+gbr_k_masb3	United Kingdom	MA/SB.3	submarine chaser	MA/SB 1	19		1939-06-13	1st Motor Anti-Submarine Boat Flotilla	Portland	50.57	-2.44	ready	Under J D. Ritchie			navhist	high	1
+gbr_k_masb4	United Kingdom	MA/SB.4	submarine chaser	MA/SB 1	19		1939-07-30	1st Motor Anti-Submarine Boat Flotilla	Portland	50.57	-2.44	ready	Under B J Anderson			navhist	high	1
+gbr_k_masb5	United Kingdom	MA/SB.5	submarine chaser	MA/SB 1	19		1939-07-21	1st Motor Anti-Submarine Boat Flotilla	Portland	50.57	-2.44	ready	Under E M Thorpe			navhist	high	1
+gbr_k_kittiwake	United Kingdom	Kittiwake	patrol vessel	Kingfisher	510		1937-04-29		Liverpool	53.42	-3.00	ready	Under E R Conder. On passage to Dover, 7 September			navhist	high	1
+gbr_k_mallard	United Kingdom	Mallard	patrol vessel	Kingfisher	510		1936-07-15		Liverpool	53.42	-3.00	ready	Under D V Clift. On passage to Dover, 7 September			navhist	high	1
+gbr_k_puffin	United Kingdom	Puffin	patrol vessel	Kingfisher	510		1936-09-01		Liverpool	53.42	-3.00	ready	Under W F Hollins. On passage to Dover, 7 September			navhist	high	1
+gbr_k_kingfisher	United Kingdom	Kingfisher	patrol vessel	Kingfisher	510		1935-06-18		Clyde	55.96	-4.80	ready	Under G A M V Harrison			navhist	high	1
+gbr_k_sheldrake	United Kingdom	Sheldrake	patrol vessel	Kingfisher	510		1938-04-05		Clyde	55.96	-4.80	ready	Under A E T Christy			navhist	high	1
+gbr_k_widgeon	United Kingdom	Widgeon	patrol vessel	Kingfisher	510		1938-06-10		Clyde	55.96	-4.80	ready	Under R Frederick			navhist	high	1
+gbr_k_pc74	United Kingdom	PC.74	patrol vessel	PC (1917)	600		1919-12-02		Sheerness	51.44	0.75	ready	Under C. E. H. White			navhist	high	1
+gbr_k_bittern	United Kingdom	Bittern	sloop	sloop	1000		1938-03-15	Rosyth Escort Force	Rosyth	56.02	-3.44	ready	Under G. F. Stevens-Guille			navhist	high	1
+gbr_k_enchantress	United Kingdom	Enchantress	sloop	sloop	1000		1936-03-04	Rosyth Escort Force	Rosyth	56.02	-3.44	ready	Under A. K. Scott-Moncrieff			navhist	high	1
+gbr_k_pelican	United Kingdom	Pelican	sloop	sloop	1000		1939-04-01	Rosyth Escort Force	Harwich	51.95	1.28	ready	Under L. A. K. Boswell			navhist	high	1
+gbr_k_hastings	United Kingdom	Hastings	sloop	sloop	1000		1930-11-27	Rosyth Escort Force	Plymouth	50.36	-4.17	refit	Under A. B. Alison. Until 16 September			navhist	high	1
+gbr_k_stork	United Kingdom	Stork	sloop	sloop	1000		1936-09-10	Rosyth Escort Force	Plymouth	50.36	-4.17	refit	Under A. C. Behague. Until 9 September			navhist	high	1
+gbr_k_weston	United Kingdom	Weston	sloop	sloop	1000		1933-02-21	Rosyth Escort Force	Plymouth	50.36	-4.17	refit	Until 12 September			navhist	high	1
+gbr_k_foxglove	United Kingdom	Foxglove	sloop	Flower (1915)	1200		1915-05-05		Portsmouth	50.80	-1.11	reserve				navhist	high	1
+gbr_k_rosemary	United Kingdom	Rosemary	sloop	Flower (1915)	1200		1916-01-16		Portsmouth	50.80	-1.11	reserve				navhist	high	1
+gbr_k_lupin	United Kingdom	Lupin	sloop	Flower (1915)	1200		1916-06-09		Portsmouth	50.80	-1.11	reserve				navhist	high	1
+gbr_k_aberdeen	United Kingdom	Aberdeen	sloop	sloop	1000		1936-09-15		Haifa			ready	Under H. P. Currey			navhist	high	1
+gbr_k_milford	United Kingdom	Milford	sloop	sloop	1000				Freetown			ready	Under R. L. B. Cunliffe			navhist	high	1
+gbr_k_bridgewater	United Kingdom	Bridgewater	sloop	sloop	1000				Freetown			ready	Under R. C. Hardy			navhist	high	1
+gbr_k_auckland	United Kingdom	Auckland	sloop	sloop	1000				Simonstown			ready	Under J. T. Borrett			navhist	high	1
+gbr_k_londonderry	United Kingdom	Londonderry	sloop	sloop	1000				Simonstown			ready	Under T. L. Beevor			navhist	high	1
+gbr_k_dundee	United Kingdom	Dundee	sloop	sloop	1000				Bermuda			ready	Under C. C. A. Allen			navhist	high	1
+gbr_k_penzance	United Kingdom	Penzance	sloop	sloop	1000				Bermuda			ready	Under A. J. Wavish			navhist	high	1
+gbr_k_egret	United Kingdom	Egret	sloop	sloop	1000				Aden			ready	Under J. C. Annesley			navhist	high	1
+gbr_k_fleetwood	United Kingdom	Fleetwood	sloop	sloop	1000				Aden			ready	Under A. N. Grey			navhist	high	1
+gbr_k_shoreham	United Kingdom	Shoreham	sloop	sloop	1000				Persian Gulf			ready	Under C. M. Graham			navhist	high	1
+gbr_k_deptford	United Kingdom	Deptford	sloop	sloop	1000				Colombo			ready	Under C. A. E. Stanfield			navhist	high	1
+gbr_k_fowey	United Kingdom	Fowey	sloop	sloop	1000				Bombay			ready	Under H. B. Ellison			navhist	high	1
+gbr_k_grimsby	United Kingdom	Grimsby	sloop	sloop	1000				Persian Gulf			ready	Under A. S. Russell			navhist	high	1
+gbr_k_rochester	United Kingdom	Rochester	sloop	sloop	1000				Masira			ready	Under G. F. Renwick			navhist	high	1
+gbr_k_bideford	United Kingdom	Bideford	sloop	sloop	1000				Wei Hai Wei			ready	Under D. Young-Jamieson			navhist	high	1
+gbr_k_falmouth	United Kingdom	Falmouth	sloop	sloop	1000				Hong Kong			ready	Under C. C. Hardy			navhist	high	1
+gbr_k_sandwich	United Kingdom	Sandwich	sloop	sloop	1000				Tientsin			ready	Under H. T. T. Bayliss			navhist	high	1
+gbr_k_lowestoft	United Kingdom	Lowestoft	sloop	sloop	1000				Hong Kong			ready	Under A. M. Knapp			navhist	high	1
+gbr_k_folkestone	United Kingdom	Folkestone	sloop	sloop	1000				Hong Kong			ready	Under C. F. H. Churchill			navhist	high	1
+gbr_k_scarborough	United Kingdom	Scarborough	sloop	sloop	1000				Singapore			ready	Under E. F. B. Law			navhist	high	1
+gbr_k_swan	United Kingdom	Swan	sloop	sloop	1000				Sydney			ready	Under E. J. Prevost			navhist	high	1
+gbr_k_yarra	United Kingdom	Yarra	sloop	sloop	1000				Sydney			ready	Under W. H. Harrington			navhist	high	1
+gbr_k_leith	United Kingdom	Leith	sloop	sloop	1000				Auckland			ready	Under G. R. Waymouth			navhist	high	1
+gbr_k_wellington	United Kingdom	Wellington	sloop	sloop	1000				Auckland			ready	Under R. E. Hyde-Smith			navhist	high	1
+gbr_k_scorpion	United Kingdom	Scorpion	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_aphis	United Kingdom	Aphis	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_cockchafer	United Kingdom	Cockchafer	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_cricket	United Kingdom	Cricket	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_gnat	United Kingdom	Gnat	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_ladybird	United Kingdom	Ladybird	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_mantis	United Kingdom	Mantis	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_scarab	United Kingdom	Scarab	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_tern	United Kingdom	Tern	gunboat	Insect and others				Yangtse and West River	Yangtse			ready				navhist	high	1
+gbr_k_tarantula	United Kingdom	Tarantula	gunboat	Insect and others				Yangtse and West River	Hong Kong			ready				navhist	high	1
+gbr_k_cicala	United Kingdom	Cicala	gunboat	Insect and others				Yangtse and West River	Hong Kong			ready				navhist	high	1
+gbr_k_moth	United Kingdom	Moth	gunboat	Insect and others				Yangtse and West River	Hong Kong			ready				navhist	high	1
+gbr_k_robin	United Kingdom	Robin	gunboat	Insect and others				Yangtse and West River	Hong Kong			ready				navhist	high	1
+gbr_k_seamew	United Kingdom	Seamew	gunboat	Insect and others				Yangtse and West River	Hong Kong			ready				navhist	high	1
+gbr_k_linnet	United Kingdom	Linnet	minelayer	coastal minelayer			1938-06-18		Portsmouth	50.80	-1.11	ready				navhist,memory (Redstart)	medium	1
+gbr_k_redstart	United Kingdom	Redstart	minelayer	coastal minelayer			1938		Portsmouth	50.80	-1.11	ready				navhist,memory (Redstart)	medium	1
+gbr_k_ringdove	United Kingdom	Ringdove	minelayer	coastal minelayer			1938-12-09		Portsmouth	50.80	-1.11	ready				navhist,memory (Redstart)	medium	1
+gbr_k_plover	United Kingdom	Plover	minelayer	coastal minelayer			1937-09-27		Portsmouth	50.80	-1.11	ready				navhist,memory (Redstart)	medium	1
+gbr_k_medusa	United Kingdom	Medusa	minelayer	M 29	540		1915		Malta	35.89	14.51	ready	Old monitor			navhist	high	1
+gbr_k_boomdefencevessels	United Kingdom	Boom defence vessels	netlayer	Bar	730				Portsmouth	50.80	-1.11	ready	Barbarian, Barfair, Barfield, Bayonet, Bownet, Martinet, Barmouth, Dunnet, Falconet, Barcombe, Barrage and others at the naval ports			navhist	medium	11
+fra_k_branlebas	France	Branlebas	torpedo boat	La Melpomène	610		1938-03-16	11th Destroyer Division	Cherbourg	49.65	-1.62	ready	Under H L J Nomy			navhist	high	1
+fra_k_lacordeliere	France	La Cordelière	torpedo boat	La Melpomène	610		1937-12-01	11th Destroyer Division	Dunkerque	51.05	2.37	ready	Under H A J Robinet de Plas			navhist	high	1
+fra_k_lincomprise	France	L'Incomprise	torpedo boat	La Melpomène	610		1938-03-16	11th Destroyer Division	Dunkerque	51.05	2.37	ready	Under A A P Gras			navhist	high	1
+fra_k_bouclier	France	Bouclier	torpedo boat	La Melpomène	610		1938-08-06	14th Destroyer Division	Lorient	47.73	-3.36	ready	Under P Parion			navhist	high	1
+fra_k_laflore	France	La Flore	torpedo boat	La Melpomène	610		1936-11-25	14th Destroyer Division	Lorient	47.73	-3.36	ready	Under F M N P Madelin			navhist	high	1
+fra_k_lamelpomene	France	La Melpomène	torpedo boat	La Melpomène	610		1936-11-20	14th Destroyer Division	Lorient	47.73	-3.36	ready	Under H P M L M Lachese			navhist	high	1
+fra_k_baliste	France	Baliste	torpedo boat	La Melpomène	610		1938-05-24	13th Destroyer Division	Toulon	43.11	5.92	ready	Under J F Rue			navhist	high	1
+fra_k_labayonnaise	France	La Bayonnaise	torpedo boat	La Melpomène	610		1938-04-01	13th Destroyer Division	Toulon	43.11	5.92	ready	Under H P A Vaillant			navhist	high	1
+fra_k_lapoursivante	France	La Poursivante	torpedo boat	La Melpomène	610		1937-11-05	13th Destroyer Division	Toulon	43.11	5.92	ready	Under M J De Metz			navhist	high	1
+fra_k_labombarde	France	La Bombarde	torpedo boat	La Melpomène	610		1937-08-16	12th Destroyer Division	Bizerta	37.27	9.88	ready	Under P P C A M Revoil			navhist	high	1
+fra_k_lapomone	France	La Pomone	torpedo boat	La Melpomène	610		1936-12-01	12th Destroyer Division	Bizerta	37.27	9.88	ready	Under H A M L Pecqueur			navhist	high	1
+fra_k_liphigenie	France	L'Iphigénie	torpedo boat	La Melpomène	610		1936-11-01	12th Destroyer Division	Bizerta	37.27	9.88	ready	Under J J L Maunier			navhist	high	1
+fra_k_amiralmouchez	France	Amiral Mouchez	sloop	Élan / old sloops	650		1937	1st Sloop Squadron	Cherbourg	49.65	-1.62	ready	Under de Reserve Saulnier			navhist	high	1
+fra_k_arras	France	Arras	sloop	Élan / old sloops	650		1918	1st Sloop Squadron	Cherbourg	49.65	-1.62	ready	Under H F Dagorn			navhist	high	1
+fra_k_gastonrivier	France	Gaston Rivier	sloop	Élan / old sloops	650		1918	1st Sloop Squadron	Cherbourg	49.65	-1.62	ready				navhist	high	1
+fra_k_quentinroosevelt	France	Quentin Roosevelt	sloop	Élan / old sloops	650		1916	1st Sloop Squadron	Cherbourg	49.65	-1.62	ready	Under A M J De Lesquen du Plessis-Casso			navhist	high	1
+fra_k_commandantduboc	France	Commandant Duboc	sloop	Élan / old sloops	650		1939	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under J M J Bluzet			navhist	high	1
+fra_k_commandantriviere	France	Commandant Rivière	sloop	Élan / old sloops	650		1939	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under J F U M De Gantes			navhist	high	1
+fra_k_elan	France	Élan	sloop	Élan / old sloops	650		1939	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under J M J Bluzet			navhist	high	1
+fra_k_coucy	France	Coucy	sloop	Élan / old sloops	650		1919	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under L M L Le Floch			navhist	high	1
+fra_k_epinal	France	Épinal	sloop	Élan / old sloops	650		1919	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under C R V Bor			navhist	high	1
+fra_k_somme	France	Somme	sloop	Élan / old sloops	650		1917	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under R M Guillard			navhist	high	1
+fra_k_suippe	France	Suippe	sloop	Élan / old sloops	650		1918	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under M R Lewden			navhist	high	1
+fra_k_vauquois	France	Vauquois	sloop	Élan / old sloops	650		1919	2nd Sloop Squadron	Brest	48.38	-4.49	ready	Under R M F Villebrun			navhist	high	1
+fra_k_chamois	France	Chamois	sloop	Chamois / old sloops	650		1939	5th Sloop Squadron	Lorient	47.73	-3.36	ready	Under M L J Moreau			navhist	high	1
+fra_k_commandantbory	France	Commandant Bory	sloop	Chamois / old sloops	650		1939	5th Sloop Squadron	Lorient	47.73	-3.36	ready	Under R Leblanc			navhist	high	1
+fra_k_lechevreuil	France	Le Chevreuil	sloop	Chamois / old sloops	650		1939	5th Sloop Squadron	Lorient	47.73	-3.36	ready	Under H M J De Veillecheze de La Mardiere			navhist	high	1
+fra_k_ailette	France	Ailette	sloop	Chamois / old sloops	650		1918	5th Sloop Squadron	Lorient	47.73	-3.36	ready	Under A L E Barbier			navhist	high	1
+fra_k_dubourdieu	France	Dubourdieu	sloop	Chamois / old sloops	650		1918	5th Sloop Squadron	Lorient	47.73	-3.36	ready	Under J Y M M Tromeur			navhist	high	1
+fra_k_luronne	France	Luronne	sloop	Chamois / old sloops	650		1917	5th Sloop Squadron	Lorient	47.73	-3.36	ready	Under F A G M Le Roux			navhist	high	1
+fra_k_amiens	France	Amiens	sloop	old sloops	650		1919	3rd Sloop Squadron	Toulon	43.11	5.92	ready	Under J M C De Boysson			navhist	high	1
+fra_k_dedaigneuse	France	Dédaigneuse	sloop	old sloops	650		1916	3rd Sloop Squadron	Toulon	43.11	5.92	ready				navhist	high	1
+fra_k_lassigny	France	Lassigny	sloop	old sloops	650		1919	3rd Sloop Squadron	Toulon	43.11	5.92	ready	Under Robillard			navhist	high	1
+fra_k_leseparges	France	Les Éparges	sloop	old sloops	650		1919	3rd Sloop Squadron	Toulon	43.11	5.92	ready	Under A M G Hurault			navhist	high	1
+fra_k_engageante	France	Engageante	sloop	old sloops	650		1917	4th Sloop Squadron	Bizerta	37.27	9.88	ready	Under J L L Voillaume			navhist	high	1
+fra_k_tapageuse	France	Tapageuse	sloop	old sloops	650		1916	4th Sloop Squadron	Bizerta	37.27	9.88	ready	Under F P C Bernard de Saint Affrique			navhist	high	1
+fra_k_ypres	France	Ypres	sloop	old sloops	650		1918	4th Sloop Squadron	Bizerta	37.27	9.88	ready	Under R L Noel			navhist	high	1
+fra_k_belfort	France	Belfort	sloop	old sloops	650		1919	With the naval aviation	Boulogne	50.73	1.59	ready	Under P. A. Viel			navhist	high	1
+fra_k_diligente	France	Diligente	sloop	old sloops	650		1917	With the naval aviation	Dunkerque	51.05	2.37	ready	Under P. A. C. de Cornulier-Lucinière			navhist	high	1
+fra_k_diberville	France	D'Iberville	sloop	Bougainville	1969		1935		Beirut	33.90	35.51	ready	Under L. M. E. Arden			navhist	high	1
+fra_k_amiralcharner	France	Amiral Charner	sloop	Bougainville	1969		1933		Saigon			ready	Under F. M. Faye			navhist	high	1
+fra_k_rigaultdegenouilly	France	Rigault de Genouilly	sloop	Bougainville	1969		1932		Shanghai			ready	Under J. C. Plante			navhist	high	1
+fra_k_savorgnandebrazza	France	Savorgnan de Brazza	sloop	Bougainville	1969		1932		Saigon			ready	Under A. R. D. de Badens			navhist	high	1
+fra_k_bougainville	France	Bougainville	sloop	Bougainville	1969		1932		Djibouti			ready	Under L. M. J. H. Fabre			navhist	high	1
+fra_k_dumontdurville	France	Dumont d'Urville	sloop	Bougainville	1969		1932		Papeete			ready	Under A. C. M. Arzur			navhist	high	1
+fra_k_tahure	France	Tahure	sloop	Bougainville	1969		1919		Amoy			ready	Under C. R. Mercadier. Old sloop			navhist	high	1
+fra_k_marne	France	Marne	sloop	Bougainville	1969		1917		Saigon			ready	Under M. A. M. de Rodellec du Porzic. Old sloop			navhist	high	1
+fra_k_laperouse	France	La Pérouse	sloop	Bougainville	1969		1919		Saigon			ready	Under L. G. E. Frossard. Survey ship			navhist	high	1
+fra_k_balny	France	Balny	gunboat	river gunboats			1920	China and Indo-China	Chungking			ready				navhist	high	1
+fra_k_doudartdelagree	France	Doudart de Lagrée	gunboat	river gunboats			1909	China and Indo-China	Hankow			ready				navhist	high	1
+fra_k_francisgarnier	France	Francis Garnier	gunboat	river gunboats			1931	China and Indo-China	Shanghai			ready				navhist	high	1
+fra_k_argus	France	Argus	gunboat	river gunboats			1922	China and Indo-China	Hong Kong			ready				navhist	high	1
+fra_k_avalanche	France	Avalanche	gunboat	river gunboats			1920	China and Indo-China	Saigon			ready				navhist	high	1
+fra_k_commandantbourdais	France	Commandant Bourdais	gunboat	river gunboats			1920	China and Indo-China	Saigon			ready				navhist	high	1
+fra_k_mytho	France	Mytho	gunboat	river gunboats			1934	China and Indo-China	Haiphong			ready				navhist	high	1
+fra_k_tourane	France	Tourane	gunboat	river gunboats			1934	China and Indo-China	Haiphong			ready				navhist	high	1
+fra_k_vigilante	France	Vigilante	gunboat	river gunboats			1922	China and Indo-China	Haiphong			ready				navhist	high	1
+fra_k_pollux	France	Pollux	minelayer	Pollux	2150				Cherbourg	49.65	-1.62	ready	Under C. Blayo. Depot ship of the port flotilla and the motor torpedo boats			navhist	high	1
+fra_k_castor	France	Castor	minelayer	Pollux	2150				Bizerta	37.27	9.88	ready	Under J. M. A. Duthu. Submarine depot ship			navhist	high	1
+fra_k_vtb8to14and23to24	France	VTB 8 to 14 and 23 to 24	motor torpedo boat	VTB 8 and others	20				Cherbourg	49.65	-1.62	ready	How many could go to sea is not known to us			memory	low	9
+fra_k_submarinechasers1to4	France	Submarine chasers 1 to 4	submarine chaser	CH 1 to 4 (107 to 137 t)	110				Lorient	47.73	-3.36	ready				memory	low	4
+fra_k_minesweepingtrawlersatdunkerque	France	Minesweeping trawlers at Dunkerque	minesweeping trawler	trawler					Dunkerque	51.05	2.37	ready	Called up in the first weeks; the number is ours			ours	low	10
+fra_k_minesweepingtrawlersatcherbourg	France	Minesweeping trawlers at Cherbourg	minesweeping trawler	trawler					Cherbourg	49.65	-1.62	ready	Called up in the first weeks; the number is ours			ours	low	10
+fra_k_minesweepingtrawlersatbrest	France	Minesweeping trawlers at Brest	minesweeping trawler	trawler					Brest	48.38	-4.49	ready	Called up in the first weeks; the number is ours			ours	low	10
+fra_k_minesweepingtrawlersatlorient	France	Minesweeping trawlers at Lorient	minesweeping trawler	trawler					Lorient	47.73	-3.36	ready	Called up in the first weeks; the number is ours			ours	low	10
+fra_k_minesweepingtrawlersattoulon	France	Minesweeping trawlers at Toulon	minesweeping trawler	trawler					Toulon	43.11	5.92	ready	Called up in the first weeks; the number is ours			ours	low	10
+fra_k_minesweepingtrawlersatbizerta	France	Minesweeping trawlers at Bizerta	minesweeping trawler	trawler					Bizerta	37.27	9.88	ready	Called up in the first weeks; the number is ours			ours	low	10
+nor_k_trygg	Norway	Trygg	torpedo boat	Trygg	220		1919	2nd Naval District	Bergen	60.40	5.30	ready				enwiki	medium	1
+nor_k_snogg	Norway	Snøgg	torpedo boat	Trygg	220		1920	2nd Naval District	Bergen	60.40	5.30	ready				enwiki	medium	1
+nor_k_stegg	Norway	Stegg	torpedo boat	Trygg	220		1921	2nd Naval District	Bergen	60.40	5.30	ready				enwiki	medium	1
+nor_k_storm	Norway	Storm	torpedo boat	1st class	107		1898	4th Torpedo Boat Division	Bergen	60.40	5.30	ready				enwiki	high	1
+nor_k_brand	Norway	Brand	torpedo boat	1st class	107		1898	4th Torpedo Boat Division	Bergen	60.40	5.30	ready				enwiki	high	1
+nor_k_sael	Norway	Sæl	torpedo boat	1st class	107		1901	4th Torpedo Boat Division	Bergen	60.40	5.30	ready				enwiki	high	1
+nor_k_laks	Norway	Laks	torpedo boat	1st class	100		1900	other Torpedo Boat Divisions	Trondheim	63.44	10.40	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_sild	Norway	Sild	torpedo boat	1st class	100		1900	other Torpedo Boat Divisions	Trondheim	63.44	10.40	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_skrei	Norway	Skrei	torpedo boat	1st class	100		1901	other Torpedo Boat Divisions	Trondheim	63.44	10.40	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_hauk	Norway	Hauk	torpedo boat	1st class	100		1902	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_falk	Norway	Falk	torpedo boat	1st class	100		1902	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_orn	Norway	Ørn	torpedo boat	1st class	100		1903	other Torpedo Boat Divisions	Kristiansand	58.14	8.00	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_ravn	Norway	Ravn	torpedo boat	1st class	100		1903	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_grib	Norway	Grib	torpedo boat	1st class	100		1905	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_jo	Norway	Jo	torpedo boat	1st class	100		1905	other Torpedo Boat Divisions	Kristiansand	58.14	8.00	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_lom	Norway	Lom	torpedo boat	1st class	100		1905	other Torpedo Boat Divisions	Kristiansand	58.14	8.00	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_skarv	Norway	Skarv	torpedo boat	1st class	100		1906	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_teist	Norway	Teist	torpedo boat	1st class	100		1907	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_kjell	Norway	Kjell	torpedo boat	1st class	100		1912	other Torpedo Boat Divisions	Horten	59.42	10.49	ready	17 old boats were taken out of reserve in September 1939 and put into five divisions			enwiki,ours (station)	low	1
+nor_k_olavtryggvason	Norway	Olav Tryggvason	minelayer	Olav Tryggvason	1596		1934-06-21	1st Naval District	Horten	59.42	10.49	ready				enwiki	high	1
+nor_k_froya	Norway	Frøya	minelayer	old gunboats	270		1918		Trondheim	63.44	10.40	ready	870 tons			enwiki,ours (station)	low	1
+nor_k_glommen	Norway	Glommen	minelayer	old gunboats	270		1916		Horten	59.42	10.49	ready	350 tons			enwiki,ours (station)	low	1
+nor_k_laugen	Norway	Laugen	minelayer	old gunboats	270		1918		Horten	59.42	10.49	ready	350 tons			enwiki,ours (station)	low	1
+nor_k_vale	Norway	Vale	minelayer	old gunboats	270		1874		Bergen	60.40	5.30	ready				enwiki,ours (station)	low	1
+nor_k_brage	Norway	Brage	minelayer	old gunboats	270		1878		Horten	59.42	10.49	ready				enwiki,ours (station)	low	1
+nor_k_nor	Norway	Nor	minelayer	old gunboats	270		1878		Horten	59.42	10.49	ready				enwiki,ours (station)	low	1
+nor_k_uller	Norway	Uller	minelayer	old gunboats	270		1876		Bergen	60.40	5.30	ready				enwiki,ours (station)	low	1
+nor_k_vidar	Norway	Vidar	minelayer	old gunboats	270		1882		Horten	59.42	10.49	ready				enwiki,ours (station)	low	1
+nor_k_gor	Norway	Gor	minelayer	old gunboats	270		1884		Horten	59.42	10.49	ready				enwiki,ours (station)	low	1
+nor_k_tyr	Norway	Tyr	minelayer	old gunboats	270		1887		Bergen	60.40	5.30	ready				enwiki,ours (station)	low	1
+nor_k_otra	Norway	Otra	minesweeper	Otra	320		1939	1st Naval District	Horten	59.42	10.49	ready				enwiki	medium	1
+nor_k_rauma	Norway	Rauma	minesweeper	Otra	320		1939	1st Naval District	Horten	59.42	10.49	ready				enwiki	medium	1
+nor_k_djerv	Norway	Djerv	minesweeper	old torpedo boats	60		1897	2nd Naval District	Bergen	60.40	5.30	ready				enwiki	medium	1
+nor_k_dristig	Norway	Dristig	minesweeper	old torpedo boats	60		1899	2nd Naval District	Bergen	60.40	5.30	ready				enwiki	medium	1
+nor_k_fridtjofnansen	Norway	Fridtjof Nansen	patrol vessel	fishery protection			1930	3rd Naval District	Tromsø	69.65	18.96	ready	1,275 tons			enwiki,memory (Michael Sars)	medium	1
+nor_k_heimdal	Norway	Heimdal	patrol vessel	fishery protection			1892	3rd Naval District	Tromsø	69.65	18.96	ready	578 tons; at Tromsø from October 1939			enwiki,memory (Michael Sars)	medium	1
+nor_k_nordkapp	Norway	Nordkapp	patrol vessel	fishery protection			1937	3rd Naval District	Tromsø	69.65	18.96	ready	234 tons			enwiki,memory (Michael Sars)	medium	1
+nor_k_michaelsars	Norway	Michael Sars	patrol vessel	fishery protection			1900	3rd Naval District	Narvik	68.43	17.42	ready	226 tons			enwiki,memory (Michael Sars)	medium	1
+nor_k_guardships	Norway	Guard ships	patrol vessel	armed auxiliaries					Bergen	60.40	5.30	ready	Whalers, tugs and fishing boats with a gun of 47 or 76 mm at the mouths of the fjords			enwiki,ours	low	50
+den_k_dragen	Denmark	Dragen	torpedo boat	Dragen	290		1930		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_hvalen	Denmark	Hvalen	torpedo boat	Dragen	290		1930		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_laxen	Denmark	Laxen	torpedo boat	Dragen	290		1930		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_glenten	Denmark	Glenten	torpedo boat	Dragen	290		1933		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_hogen	Denmark	Høgen	torpedo boat	Dragen	290		1934		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_ornen	Denmark	Ørnen	torpedo boat	Dragen	290		1935		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_lossen	Denmark	Lossen	minelayer	Lossen and others			1910		København	55.69	12.60	ready	640 tons			dawiki (numbers),memory (names)	medium	1
+den_k_kvintus	Denmark	Kvintus	minelayer	Lossen and others			1911		København	55.69	12.60	ready	190 tons			dawiki (numbers),memory (names)	medium	1
+den_k_sixtus	Denmark	Sixtus	minelayer	Lossen and others			1911		København	55.69	12.60	ready	190 tons			dawiki (numbers),memory (names)	medium	1
+den_k_soloven	Denmark	Søløven	minesweeper	Søløven	270		1938		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_sobjornen	Denmark	Søbjørnen	minesweeper	Søløven	270		1939		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_soulven	Denmark	Søulven	minesweeper	Søløven	270		1939		København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	1
+den_k_sixminesweepersofthehajenclassandbefore	Denmark	Six minesweepers of the Hajen class and before	minesweeper	old torpedo boats	110				København	55.69	12.60	ready				dawiki (numbers),memory (names)	medium	6
+den_k_hvidbjornen	Denmark	Hvidbjørnen	patrol vessel	inspection ships			1928		København	55.69	12.60	ready	1,050 tons, with a seaplane; often off Greenland			dawiki (numbers),memory (names)	medium	1
+den_k_ingolf	Denmark	Ingolf	patrol vessel	inspection ships			1933		København	55.69	12.60	ready	1,180 tons, with a seaplane			dawiki (numbers),memory (names)	medium	1
+den_k_islandsfalk	Denmark	Islands Falk	patrol vessel	inspection ships			1906		København	55.69	12.60	ready	730 tons			dawiki (numbers),memory (names)	medium	1
+den_k_beskytteren	Denmark	Beskytteren	patrol vessel	inspection ships			1900		København	55.69	12.60	ready	415 tons			dawiki (numbers),memory (names)	medium	1
+den_k_henrikgerner	Denmark	Henrik Gerner	tender	workshop and survey ships			1927		København	55.69	12.60	ready	Depot ship of the submarines			dawiki (numbers),memory (names)	medium	1
+den_k_hejmdal	Denmark	Hejmdal	tender	workshop and survey ships			1935		København	55.69	12.60	ready	Survey ship			dawiki (numbers),memory (names)	medium	1
+den_k_freja	Denmark	Freja	tender	workshop and survey ships			1938		København	55.69	12.60	ready	Survey ship			dawiki (numbers),memory (names)	medium	1
+fin_k_turunmaa	Finland	Turunmaa	gunboat	Karjala	342		1918	Coastal Fleet	Kotka	60.45	26.95	ready				enwiki,fiwiki	high	1
+fin_k_karjala	Finland	Karjala	gunboat	Karjala	342		1918	Coastal Fleet	Kotka	60.45	26.95	ready				enwiki,fiwiki	high	1
+fin_k_uusimaa	Finland	Uusimaa	gunboat	Uusimaa	400		1920	Coastal Fleet	Mariehamn	60.10	19.93	ready				enwiki,fiwiki	high	1
+fin_k_hameenmaa	Finland	Hämeenmaa	gunboat	Uusimaa	400		1920	Coastal Fleet	Mariehamn	60.10	19.93	ready				enwiki,fiwiki	high	1
+fin_k_sisu	Finland	Sisu	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_hurja	Finland	Hurja	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_isku	Finland	Isku	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_syoksy	Finland	Syöksy	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_nuoli	Finland	Nuoli	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_vinha	Finland	Vinha	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_raju	Finland	Raju	motor torpedo boat	Sisu and Thornycroft types	13			Motor Torpedo Boat Squadron	Helsinki	60.16	24.97	ready	Isku was built to lay mines			fiwiki	high	1
+fin_k_vmv1	Finland	VMV 1	submarine chaser	VMV	35		1931	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv2	Finland	VMV 2	submarine chaser	VMV	35		1931	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv5	Finland	VMV 5	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv6	Finland	VMV 6	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv8	Finland	VMV 8	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv9	Finland	VMV 9	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv10	Finland	VMV 10	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv11	Finland	VMV 11	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv12	Finland	VMV 12	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv13	Finland	VMV 13	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv14	Finland	VMV 14	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv15	Finland	VMV 15	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv16	Finland	VMV 16	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_vmv17	Finland	VMV 17	submarine chaser	VMV	35		1935	Coast Guard	Turku	60.43	22.21	ready	Of the Coast Guard, under the navy in war			fiwiki,enwiki	medium	1
+fin_k_louhi	Finland	Louhi	minelayer	Louhi	776		1918	Coastal Fleet	Mariehamn	60.10	19.93	ready				enwiki,fiwiki	high	1
+fin_k_pommi	Finland	Pommi	minelayer	T (mine boats)	80		1917		Helsinki	60.16	24.97	ready				fiwiki,enwiki	medium	1
+fin_k_miina	Finland	Miina	minelayer	T (mine boats)	80		1917		Helsinki	60.16	24.97	ready				fiwiki,enwiki	medium	1
+fin_k_loimu	Finland	Loimu	minelayer	T (mine boats)	80		1917		Helsinki	60.16	24.97	ready				fiwiki,enwiki	medium	1
+fin_k_lieska	Finland	Lieska	minelayer	T (mine boats)	80		1917		Helsinki	60.16	24.97	ready				fiwiki,enwiki	medium	1
+fin_k_paukku	Finland	Paukku	minelayer	T (mine boats)	80		1917		Helsinki	60.16	24.97	ready				fiwiki,enwiki	medium	1
+fin_k_tursas	Finland	Tursas	minelayer	merchant ship					Turku	60.43	22.21	later	One of four civilian ships fitted for mines in October 1939			fiwiki	medium	1
+fin_k_frej	Finland	Frej	minelayer	merchant ship					Turku	60.43	22.21	later	One of four civilian ships fitted for mines in October 1939			fiwiki	medium	1
+fin_k_sixminesweepingboats	Finland	Six minesweeping boats	minesweeper	Ahven	17		1937		Kotka	60.45	26.95	ready				fiwiki,memory (class)	medium	6
+fin_k_auraii	Finland	Aura II	escort ship	merchant ship					Turku	60.43	22.21	later	466 tons; lost on 13 January 1940. Taken up after the mobilisation			fiwiki,memory	low	1
+fin_k_tursasescortgroup	Finland	Tursas escort group	escort ship	merchant ship					Turku	60.43	22.21	later	Von Döbeln and others. Taken up after the mobilisation			fiwiki,memory	low	1
+fin_k_aallokas	Finland	Aallokas	gunboat	Ladoga flotilla				Ladoga Naval Detachment	Lahdenpohja	61.52	30.20	later	Icebreaker and tugs with guns			enwiki,fiwiki	medium	1
+fin_k_aunus	Finland	Aunus	gunboat	Ladoga flotilla				Ladoga Naval Detachment	Lahdenpohja	61.52	30.20	later	Icebreaker and tugs with guns			enwiki,fiwiki	medium	1
+fin_k_vulcan	Finland	Vulcan	gunboat	Ladoga flotilla				Ladoga Naval Detachment	Lahdenpohja	61.52	30.20	later	Icebreaker and tugs with guns			enwiki,fiwiki	medium	1
+fin_k_tarmo	Finland	Tarmo	gunboat	Ladoga flotilla				Ladoga Naval Detachment	Lahdenpohja	61.52	30.20	later	Icebreaker and tugs with guns			enwiki,fiwiki	medium	1
+sov_k_taifun	Soviet Union	Taifun	patrol vessel	Uragan	490		1931-09-14	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_tsiklon	Soviet Union	Tsiklon	patrol vessel	Uragan	490		1932-07-03	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_vikhr	Soviet Union	Vikhr	patrol vessel	Uragan	490		1932-09-12	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_burya	Soviet Union	Burya	patrol vessel	Uragan	490		1936-10-27	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_purga	Soviet Union	Purga	patrol vessel	Uragan	490		1936-09-04	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_sneg	Soviet Union	Sneg	patrol vessel	Uragan	490		1938-09-25	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_tucha	Soviet Union	Tucha	patrol vessel	Uragan	490		1938-09-25	1st Division of Guard Ships	Kronstadt	59.99	29.77	ready	The "foul weather division"			enwiki,ruwiki	high	1
+sov_k_uragan	Soviet Union	Uragan	patrol vessel	Uragan	490		1931-09-12	Northern Fleet	Polyarny	69.20	33.47	ready				enwiki,ruwiki	medium	1
+sov_k_smerch	Soviet Union	Smerch	patrol vessel	Uragan	490		1932-09-13	Northern Fleet	Polyarny	69.20	33.47	ready				enwiki,ruwiki	medium	1
+sov_k_groza	Soviet Union	Groza	patrol vessel	Uragan	490		1932-07-22	Northern Fleet	Polyarny	69.20	33.47	ready				enwiki,ruwiki	medium	1
+sov_k_shkval	Soviet Union	Shkval	patrol vessel	Uragan	490		1932-10-13	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki,ruwiki	medium	1
+sov_k_shtorm	Soviet Union	Shtorm	patrol vessel	Uragan	490		1932-03-05	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki,ruwiki	medium	1
+sov_k_metel	Soviet Union	Metel	patrol vessel	Uragan	490		1934-11-18	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_vyuga	Soviet Union	Vyuga	patrol vessel	Uragan	490		1934-11-18	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_buran	Soviet Union	Buran	patrol vessel	Uragan	490		1935-10-07	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_grom	Soviet Union	Grom	patrol vessel	Uragan	490		1935-07-22	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_molniya	Soviet Union	Molniya	patrol vessel	Uragan	490		1936-09-20	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_zarnitsa	Soviet Union	Zarnitsa	patrol vessel	Uragan	490		1936-11-06	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t201zaryad	Soviet Union	T-201 Zaryad	minesweeper	Fugas	441		1936-12-26	1st and 2nd Divisions of Minesweepers	Kronstadt	59.99	29.77	ready				enwiki	high	1
+sov_k_t202buy	Soviet Union	T-202 Buy	minesweeper	Fugas	441		1938-08-11	1st and 2nd Divisions of Minesweepers	Kronstadt	59.99	29.77	ready				enwiki	high	1
+sov_k_t203patron	Soviet Union	T-203 Patron	minesweeper	Fugas	441		1938-07-04	1st and 2nd Divisions of Minesweepers	Kronstadt	59.99	29.77	ready				enwiki	high	1
+sov_k_t204fugas	Soviet Union	T-204 Fugas	minesweeper	Fugas	441		1936-12-10	1st and 2nd Divisions of Minesweepers	Kronstadt	59.99	29.77	ready				enwiki	high	1
+sov_k_t205gafel	Soviet Union	T-205 Gafel	minesweeper	Fugas	441		1939-07-21	1st and 2nd Divisions of Minesweepers	Kronstadt	59.99	29.77	ready				enwiki	high	1
+sov_k_t206verp	Soviet Union	T-206 Verp	minesweeper	Fugas	441		1939-06-17	1st and 2nd Divisions of Minesweepers	Kronstadt	59.99	29.77	ready				enwiki	high	1
+sov_k_t207shpil	Soviet Union	T-207 Shpil	minesweeper	Fugas	441		1939-09-23	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t208shkiv	Soviet Union	T-208 Shkiv	minesweeper	Fugas	441		1939-10-12	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t210gak	Soviet Union	T-210 Gak	minesweeper	Fugas	441		1939-11-14	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t213krambol	Soviet Union	T-213 Krambol	minesweeper	Fugas	441		1939-11-30	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t209knekht	Soviet Union	T-209 Knekht	minesweeper	Fugas	441		1940-06-03	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t211rym	Soviet Union	T-211 Rym	minesweeper	Fugas	441		1940-06-25	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t214bugel	Soviet Union	T-214 Bugel	minesweeper	Fugas	441		1940-06-29	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t212shtag	Soviet Union	T-212 Shtag	minesweeper	Fugas	441		1940-07-26	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t215	Soviet Union	T-215	minesweeper	Fugas	441		1940-09-30	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t218	Soviet Union	T-218	minesweeper	Fugas	441		1940-12-23	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t216	Soviet Union	T-216	minesweeper	Fugas	441		1940-12-24	1st and 2nd Divisions of Minesweepers				building				enwiki	high	1
+sov_k_t401tral	Soviet Union	T-401 Tral	minesweeper	Fugas	441		1936-12-23	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t402minrep	Soviet Union	T-402 Minrep	minesweeper	Fugas	441		1937-01-28	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t403gruz	Soviet Union	T-403 Gruz	minesweeper	Fugas	441		1937-07-25	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t404shchit	Soviet Union	T-404 Shchit	minesweeper	Fugas	441		1937-07-25	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t405vzryvatel	Soviet Union	T-405 Vzryvatel	minesweeper	Fugas	441		1938-04-27	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t406iskatel	Soviet Union	T-406 Iskatel	minesweeper	Fugas	441		1938-04-29	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t407mina	Soviet Union	T-407 Mina	minesweeper	Fugas	441		1938-08-19	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t408yakor	Soviet Union	T-408 Yakor	minesweeper	Fugas	441		1939-02-15	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t409garpun	Soviet Union	T-409 Garpun	minesweeper	Fugas	441		1939-02-20	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t410vzryv	Soviet Union	T-410 Vzryv	minesweeper	Fugas	441		1939-03-09	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t411zashchitnik	Soviet Union	T-411 Zashchitnik	minesweeper	Fugas	441		1938-07-31	Black Sea Fleet	Sevastopol	44.62	33.53	ready				enwiki	high	1
+sov_k_t1strela	Soviet Union	T-1 Strela	minesweeper	Fugas	441		1938-08-13	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t2tros	Soviet Union	T-2 Tros	minesweeper	Fugas	441		1938-09-25	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t3podsekatel	Soviet Union	T-3 Podsekatel	minesweeper	Fugas	441		1938-11-14	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t4provodnik	Soviet Union	T-4 Provodnik	minesweeper	Fugas	441		1938-12-04	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t5paravan	Soviet Union	T-5 Paravan	minesweeper	Fugas	441		1938-12-30	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t6kapsyul	Soviet Union	T-6 Kapsyul	minesweeper	Fugas	441		1939-01-30	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t7vekha	Soviet Union	T-7 Vekha	minesweeper	Fugas	441		1938-09-08	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_t8cheka	Soviet Union	T-8 Cheka	minesweeper	Fugas	441		1938-11-02	Pacific Fleet	Vladivostok			ready				enwiki	high	1
+sov_k_slowminesweepersofthebalticfleet	Soviet Union	Slow minesweepers of the Baltic Fleet	minesweeper	slow minesweepers				3rd Division of Minesweepers	Kronstadt	59.99	29.77	ready	Trawlers and tugs; 48 minesweepers of all kinds on 30 November 1939			fiwiki,ruwiki	medium	30
+sov_k_motortorpedoboatsofthebalticfleet	Soviet Union	Motor torpedo boats of the Baltic Fleet	motor torpedo boat	G-5 / Sh-4	16			Brigade of Motor Torpedo Boats, Baltic	Kronstadt	59.99	29.77	ready				fiwiki (40 boats on 30 November 1939),ruwiki	medium	40
+sov_k_motortorpedoboatsoftheblackseafleet	Soviet Union	Motor torpedo boats of the Black Sea Fleet	motor torpedo boat	G-5	16			Brigade of Motor Torpedo Boats, Black Sea	Sevastopol	44.62	33.53	ready	The number is ours, after the 236 boats of all fleets on 1 January 1937 (rkka37)			ours	low	60
+sov_k_smallsubmarinechasersofthebalticfleetandtheborderguard	Soviet Union	Small submarine chasers of the Baltic Fleet and the border guard	submarine chaser	MO-2 / MO-4	56				Kronstadt	59.99	29.77	ready	The number is ours			memory	low	30
+sov_k_smallsubmarinechasersoftheblacksea	Soviet Union	Small submarine chasers of the Black Sea	submarine chaser	MO-2 / MO-4	56				Sevastopol	44.62	33.53	ready	The number is ours			memory	low	30
+sov_k_krasnoyeznamya	Soviet Union	Krasnoye Znamya	gunboat	Khrabry	1735		1897	Baltic Fleet	Kronstadt	59.99	29.77	ready				ruwiki	high	1
+sov_k_krasnayaabkhazia	Soviet Union	Krasnaya Abkhazia	gunboat	Elpidifor	1100			Black Sea Fleet	Sevastopol	44.62	33.53	ready				memory	low	1
+sov_k_krasnyadzharistan	Soviet Union	Krasny Adzharistan	gunboat	Elpidifor	1100			Black Sea Fleet	Sevastopol	44.62	33.53	ready				memory	low	1
+sov_k_krasnayagruziya	Soviet Union	Krasnaya Gruziya	gunboat	Elpidifor	1100			Black Sea Fleet	Sevastopol	44.62	33.53	ready				memory	low	1
+sov_k_krasnayaarmenia	Soviet Union	Krasnaya Armenia	gunboat	Elpidifor	1100			Black Sea Fleet	Sevastopol	44.62	33.53	ready				memory	low	1
+sov_k_marti	Soviet Union	Marti	minelayer	Marti	5980		1936	Baltic Fleet	Kronstadt	59.99	29.77	ready	Former imperial yacht Shtandart, 320 mines			memory	medium	1
+sov_k_ural	Soviet Union	Ural	minelayer	Marti	5980		1939	Baltic Fleet	Kronstadt	59.99	29.77	ready	Merchant ship			memory	medium	1
+sov_k_zheleznyakov	Soviet Union	Zheleznyakov	river monitor	Zheleznyakov	230		1936	Dnieper Flotilla	Kiev	50.47	30.52	ready	Goes up the Pripyat to Pinsk in September 1939			ruwiki,memory (years)	medium	1
+sov_k_zhemchuzhin	Soviet Union	Zhemchuzhin	river monitor	Zheleznyakov	230		1936	Dnieper Flotilla	Kiev	50.47	30.52	ready	Goes up the Pripyat to Pinsk in September 1939			ruwiki,memory (years)	medium	1
+sov_k_levachev	Soviet Union	Levachev	river monitor	Zheleznyakov	230		1936	Dnieper Flotilla	Kiev	50.47	30.52	ready	Goes up the Pripyat to Pinsk in September 1939			ruwiki,memory (years)	medium	1
+sov_k_flyagin	Soviet Union	Flyagin	river monitor	Zheleznyakov	230		1936	Dnieper Flotilla	Kiev	50.47	30.52	ready	Goes up the Pripyat to Pinsk in September 1939			ruwiki,memory (years)	medium	1
+sov_k_rostovtsev	Soviet Union	Rostovtsev	river monitor	Zheleznyakov	230		1936	Dnieper Flotilla	Kiev	50.47	30.52	ready	Goes up the Pripyat to Pinsk in September 1939			ruwiki,memory (years)	medium	1
+sov_k_udarny	Soviet Union	Udarny	river monitor	Zheleznyakov	230		1934	Dnieper Flotilla	Kiev	50.47	30.52	ready	385 tons, two guns of 130 mm. Goes up the Pripyat to Pinsk in September 1939			ruwiki,memory (years)	medium	1
+sov_k_armouredboatsofthednieperflotilla	Soviet Union	Armoured boats of the Dnieper Flotilla	armoured boat	armoured boats	26			Dnieper Flotilla	Kiev	50.47	30.52	ready				ruwiki,ours	low	20
+sov_k_kreml	Soviet Union	Kreml	river gunboat	Dnieper gunboats				Dnieper Flotilla	Kiev	50.47	30.52	ready				ruwiki (1941)	low	1
+sov_k_kaganovich	Soviet Union	Kaganovich	river gunboat	Dnieper gunboats				Dnieper Flotilla	Kiev	50.47	30.52	ready				ruwiki (1941)	low	1
+sov_k_dimitrov	Soviet Union	Dimitrov	river gunboat	Dnieper gunboats				Dnieper Flotilla	Kiev	50.47	30.52	ready				ruwiki (1941)	low	1
+sov_k_oranienbaum	Soviet Union	Oranienbaum	gunboat	Ladoga flotilla				Ladoga Flotilla	Shlisselburg	59.94	31.03	later	Gunboat; with seven minesweepers and twelve guard boats. Flotilla formed in October 1939			ruwiki,fiwiki	medium	1
+swe_k_arholma	Sweden	Arholma	minesweeper	Arholma	365		1939		Stockholm	59.32	18.10	ready				svwiki,memory (year)	low	1
+swe_k_landsort	Sweden	Landsort	minesweeper	Arholma	365		1939		Stockholm	59.32	18.10	ready				svwiki,memory (year)	low	1
+swe_k_bremon	Sweden	Bremön	minesweeper	Bremön	365		1940		Karlskrona	56.16	15.59	building				svwiki,memory (year)	low	1
+swe_k_holmon	Sweden	Holmön	minesweeper	Bremön	365		1940		Karlskrona	56.16	15.59	building				svwiki,memory (year)	low	1
+swe_k_sandon	Sweden	Sandön	minesweeper	Bremön	365		1940		Karlskrona	56.16	15.59	building				svwiki,memory (year)	low	1
+swe_k_ulvon	Sweden	Ulvön	minesweeper	Bremön	365		1940		Karlskrona	56.16	15.59	building				svwiki,memory (year)	low	1
+swe_k_m1	Sweden	M 1	minesweeper	M 1	20		1937		Karlskrona	56.16	15.59	ready				svwiki	medium	1
+swe_k_m2	Sweden	M 2	minesweeper	M 1	20		1937		Karlskrona	56.16	15.59	ready				svwiki	medium	1
+swe_k_fourmotortorpedoboats	Sweden	Four motor torpedo boats	motor torpedo boat	T 1 to T 4	20		1939		Karlskrona	56.16	15.59	ready				memory	low	4

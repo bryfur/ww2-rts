@@ -127,6 +127,10 @@ void Campaign::fight() {
         attack *= 0.75f + 0.5f * unit(cell, 30, since() / 24) + 0.2f * (unit(cell, 31) - 0.5f);
         const float r = std::clamp(attack / defence, 0.1f, 12.0f);
 
+        // Their guns, for the look of the land: it decides nothing.
+        for (size_t k = a; k < b; ++k) bombard(attacks[k].second, units[size_t(attacks[k].second)].cell, cell);
+        for (size_t k = 0; k < defenders.size(); ++k) bombard(defenders[k], cell, units[size_t(attacks[a + k % (b - a)].second)].cell);
+
         // Men. At Mokra a brigade of 7,000 behind a railway lost 500 in a day to a panzer division, and cost it about as many.
         const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(defence, attack * 3) * tempo;
         for (size_t k = 0; k < defenders.size(); ++k) {

@@ -1,0 +1,180 @@
+id	from	nation	wave	type	name	lat	lon	days	arms_pct	source	confidence	note
+# What the standing armies of 1 January 1936 make of themselves when the nation is called up: the divisions that do not exist in peace. Ids of units.tsv where the division was there in 1939; the others are ours.
+# from: the unit of units_1936-01-01.tsv that gives the cadre. wave: 1 with the standing divisions, 2, 3 after them. type: of division_types_1936.tsv. days: from the order until it can march, arms_pct: what it has of its guns and machine guns then; both ours.
+# The Soviet rows are the war plan of 1934/35 (Nelzin, table 3, after the archive): 150 rifle divisions out of 84, with the numbers of the plan, some of which other divisions got in 1936. Missing are eight standing divisions we cannot find under a number of 1936. Nations without a row field in war what stands in units_1936-01-01.tsv, or we do not know.
+ger_l1	ger_d1	Germany	2	German infantry division, 1936	Landwehr troops of Corps District I	54.706	20.511	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l2	ger_d2	Germany	2	German infantry division, 1936	Landwehr troops of Corps District II	53.429	14.553	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l3	ger_d3	Germany	2	German infantry division, 1936	Landwehr troops of Corps District III	52.347	14.551	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l4	ger_d4	Germany	2	German infantry division, 1936	Landwehr troops of Corps District IV	51.051	13.738	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l5	ger_d5	Germany	2	German infantry division, 1936	Landwehr troops of Corps District V	48.398	9.992	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l6	ger_d6	Germany	2	German infantry division, 1936	Landwehr troops of Corps District VI	52.033	8.533	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l7	ger_d7	Germany	2	German infantry division, 1936	Landwehr troops of Corps District VII	48.137	11.575	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l8	ger_d8	Germany	2	German infantry division, 1936	Landwehr troops of Corps District VIII	50.671	17.926	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l9	ger_d9	Germany	2	German infantry division, 1936	Landwehr troops of Corps District IX	50.587	8.676	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+ger_l10	ger_d22	Germany	2	German infantry division, 1936	Landwehr troops of Corps District X	53.076	8.807	10-20	40	dewiki,ours	low	The July programme counted on 28 divisions of a war army for April 1936. What the districts could make beside the standing ones, a division each, is ours: men of 1914 to 1918 and short courses, weapons for less than half
+pol_r1	pol_d19	Poland	2	Polish infantry division, 1936	Reserve division of Corps District III	54.689	25.325	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r2	pol_d20	Poland	2	Polish infantry division, 1936	Reserve division of Corps District IX	53.133	26.008	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r3	pol_d27	Poland	2	Polish infantry division, 1936	Reserve division of Corps District II	51.215	24.701	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r4	pol_d12	Poland	2	Polish infantry division, 1936	Reserve division of Corps District VI	49.554	25.591	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r5	pol_d22	Poland	2	Polish infantry division, 1936	Reserve division of Corps District X	49.785	22.767	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r6	pol_d6	Poland	2	Polish infantry division, 1936	Reserve division of Corps District V	50.061	19.937	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r7	pol_d10	Poland	2	Polish infantry division, 1936	Reserve division of Corps District IV	51.771	19.474	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+pol_r8	pol_d8	Poland	2	Polish infantry division, 1936	Reserve division of Corps District I	52.440	20.680	14-20	70	plwiki,ours	low	The plan S of 1926 had 7 to 10 reserve divisions; where each was raised is ours
+cze_r13	cze_d1	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 1st district	50.088	14.421	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r14	cze_d2	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 2nd district	49.747	13.378	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r15	cze_d3	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 3rd district	50.533	14.132	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r16	cze_d4	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 4th district	50.209	15.833	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r17	cze_d5	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 5th district	48.974	14.474	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r18	cze_d6	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 6th district	49.195	16.608	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r19	cze_d7	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 7th district	49.596	17.252	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r20	cze_d8	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 8th district	49.548	17.735	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r21	cze_d9	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 9th district	48.148	17.107	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r22	cze_d10	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 10th district	48.739	19.149	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r23	cze_d11	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 11th district	48.714	21.258	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r24	cze_d12	Czechoslovakia	2	Czechoslovak infantry division, 1936	Second division of the 12th district	48.620	22.290	8-12	85	cswiki,ours	low	A plan of 1936 called up 972,000 men, 60 of 100 to stand in Moravia, 25 in Bohemia, 15 in Slovakia; the numbers of divisions are ours
+cze_r25	cze_d1	Czechoslovakia	3	Czechoslovak infantry division, 1936	Third division of the 1st district	50.088	14.421	10-16	60	cswiki,ours	low	
+cze_r26	cze_d3	Czechoslovakia	3	Czechoslovak infantry division, 1936	Third division of the 3rd district	50.533	14.132	10-16	60	cswiki,ours	low	
+cze_r27	cze_d5	Czechoslovakia	3	Czechoslovak infantry division, 1936	Third division of the 5th district	48.974	14.474	10-16	60	cswiki,ours	low	
+cze_r28	cze_d6	Czechoslovakia	3	Czechoslovak infantry division, 1936	Third division of the 6th district	49.195	16.608	10-16	60	cswiki,ours	low	
+cze_r29	cze_d7	Czechoslovakia	3	Czechoslovak infantry division, 1936	Third division of the 7th district	49.596	17.252	10-16	60	cswiki,ours	low	
+fra_d2	fra_d1m	France	2	French infantry division, 1936	2nd Infantry Division	50.634	3.055	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d4	fra_d3m	France	2	French infantry division, 1936	4th Infantry Division	49.900	2.300	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d6	fra_d5m	France	2	French infantry division, 1936	6th Infantry Division	49.443	1.099	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d7	fra_r4	France	2	French infantry division, 1936	7th Infantry Division	48.002	0.203	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d16	fra_d15m	France	2	French infantry division, 1936	16th Infantry Division	47.313	5.014	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d18	fra_d23	France	2	French infantry division, 1936	18th Infantry Division	47.395	0.704	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d20	fra_d19	France	2	French infantry division, 1936	20th Infantry Division	48.002	0.203	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d22	fra_d21	France	2	French infantry division, 1936	22nd Infantry Division	47.217	-1.553	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d24	fra_d25m	France	2	French infantry division, 1936	24th Infantry Division	45.780	3.087	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d26	fra_d25m	France	2	French infantry division, 1936	26th Infantry Division	45.780	3.087	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d32	fra_d31a	France	2	French infantry division, 1936	32nd Infantry Division	43.611	3.876	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d35	fra_d36	France	2	French infantry division, 1936	35th Infantry Division	44.841	-0.580	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d41	fra_d10	France	2	French infantry division, 1936	41st Infantry Division	48.853	2.349	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d45	fra_r5	France	2	French infantry division, 1936	45th Infantry Division	47.902	1.904	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d47	fra_d13	France	2	French infantry division, 1936	47th Infantry Division	47.249	6.018	10-14	85	frwiki,ours	medium	Series A: half reservists, arms nearly like the active
+fra_d28a	fra_d27a	France	2	French alpine division, 1936	28th Alpine Infantry Division	45.749	4.848	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d30a	fra_d29a	France	2	French alpine division, 1936	30th Alpine Infantry Division	43.297	5.381	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d4c	fra_d1c	France	2	French colonial division, 1936	4th Colonial Infantry Division	44.841	-0.580	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d6c	fra_d3c	France	2	French colonial division, 1936	6th Colonial Infantry Division	48.853	2.394	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d7c	fra_d1c	France	2	French colonial division, 1936	7th Colonial Infantry Division	44.841	-0.580	10-14	85	frwiki,ours	low	Series A: half reservists, arms nearly like the active
+fra_d51	fra_d1m	France	3	French infantry division, 1936	51st Infantry Division	50.634	3.055	16-25	65	frwiki,ours	medium	Series B: nine reservists in ten, much missing
+fra_d52	fra_d12m	France	3	French infantry division, 1936	52nd Infantry Division	49.119	6.173	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d53	fra_d5m	France	3	French infantry division, 1936	53rd Infantry Division	49.443	1.099	16-25	65	frwiki,ours	medium	Series B: nine reservists in ten, much missing
+fra_d54	fra_d43	France	3	French infantry division, 1936	54th Infantry Division	48.684	6.185	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d55	fra_r5	France	3	French infantry division, 1936	55th Infantry Division	47.902	1.904	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d56	fra_d42	France	3	French infantry division, 1936	56th Infantry Division	49.119	6.173	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d57	fra_d13	France	3	French infantry division, 1936	57th Infantry Division	47.249	6.018	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d58	fra_d15m	France	3	French infantry division, 1936	58th Infantry Division	47.313	5.014	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d60	fra_d19	France	3	French infantry division, 1936	60th Infantry Division	48.002	0.203	16-25	65	frwiki,ours	medium	Series B: nine reservists in ten, much missing
+fra_d61	fra_d19	France	3	French infantry division, 1936	61st Infantry Division	47.217	-1.553	16-25	65	frwiki,ours	medium	Series B: nine reservists in ten, much missing
+fra_d62	fra_d23	France	3	French infantry division, 1936	62nd Infantry Division	47.395	0.704	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d63	fra_d25m	France	3	French infantry division, 1936	63rd Infantry Division	45.780	3.087	16-25	65	frwiki,ours	medium	Series B: nine reservists in ten, much missing
+fra_d67	fra_d31a	France	3	French infantry division, 1936	67th Infantry Division	43.611	3.876	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d70	fra_d11	France	3	French infantry division, 1936	70th Infantry Division	48.684	6.185	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d71	fra_d10	France	3	French infantry division, 1936	71st Infantry Division	48.853	2.349	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d64a	fra_d27a	France	3	French alpine division, 1936	64th Alpine Infantry Division	45.749	4.848	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d65a	fra_d29a	France	3	French alpine division, 1936	65th Alpine Infantry Division	43.297	5.381	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+fra_d66a	fra_d31a	France	3	French alpine division, 1936	66th Alpine Infantry Division	43.611	3.876	16-25	65	frwiki,ours	low	Series B: nine reservists in ten, much missing
+bel_d7	bel_d6	Belgium	2	Belgian infantry division, 1936	7th Infantry Division	50.850	4.349	5-9	75	memory,ours	low	First reserve; regiment by regiment as in 1939
+bel_d8	bel_d3	Belgium	2	Belgian infantry division, 1936	8th Infantry Division	50.634	5.567	5-9	75	memory,ours	low	First reserve; regiment by regiment as in 1939
+bel_d9	bel_d6	Belgium	2	Belgian infantry division, 1936	9th Infantry Division	50.850	4.349	5-9	75	memory,ours	low	First reserve; regiment by regiment as in 1939
+bel_d10	bel_d5	Belgium	2	Belgian infantry division, 1936	10th Infantry Division	50.454	3.952	5-9	75	memory,ours	low	First reserve; regiment by regiment as in 1939
+bel_d11	bel_d4	Belgium	2	Belgian infantry division, 1936	11th Infantry Division	50.931	5.338	5-9	75	memory,ours	low	First reserve; regiment by regiment as in 1939
+bel_d12	bel_d1	Belgium	2	Belgian infantry division, 1936	12th Infantry Division	51.050	3.717	5-9	75	memory,ours	low	First reserve; regiment by regiment as in 1939
+bel_d13	bel_d2	Belgium	3	Belgian infantry division, 1936	13th Infantry Division	51.220	4.400	9-14	45	memory,ours	low	Second reserve; regiment by regiment as in 1939
+bel_d14	bel_d4	Belgium	3	Belgian infantry division, 1936	14th Infantry Division	50.931	5.338	9-14	45	memory,ours	low	Second reserve; regiment by regiment as in 1939
+bel_d15	bel_d1	Belgium	3	Belgian infantry division, 1936	15th Infantry Division	51.050	3.717	9-14	45	memory,ours	low	Second reserve; regiment by regiment as in 1939
+bel_d16	bel_d1	Belgium	3	Belgian infantry division, 1936	16th Infantry Division	51.050	3.717	9-14	45	memory,ours	low	Second reserve; regiment by regiment as in 1939
+bel_d17	bel_d5	Belgium	3	Belgian infantry division, 1936	17th Infantry Division	50.454	3.952	9-14	45	memory,ours	low	Second reserve; regiment by regiment as in 1939
+bel_d18	bel_d6	Belgium	3	Belgian infantry division, 1936	18th Infantry Division	50.850	4.349	9-14	45	memory,ours	low	Second reserve; regiment by regiment as in 1939
+ned_d5	ned_d3	Netherlands	1	Dutch infantry division, 1936	5th Division	51.587	4.776	3-6	80	memory,ours	low	Four corps of two divisions on the war plan, half of them without a staff in peace
+ned_d6	ned_d3	Netherlands	1	Dutch infantry division, 1936	6th Division	51.587	4.776	3-6	80	memory,ours	low	Four corps of two divisions on the war plan, half of them without a staff in peace
+ned_d7	ned_d4	Netherlands	1	Dutch infantry division, 1936	7th Division	52.155	5.388	3-6	80	memory,ours	low	Four corps of two divisions on the war plan, half of them without a staff in peace
+ned_d8	ned_d2	Netherlands	1	Dutch infantry division, 1936	8th Division	51.980	5.911	3-6	80	memory,ours	low	Four corps of two divisions on the war plan, half of them without a staff in peace
+fin_d4	fin_p2	Finland	1	Finnish infantry division, 1936	4th Infantry Division	60.500	28.800	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d5	fin_p2	Finland	1	Finnish infantry division, 1936	5th Infantry Division	60.620	29.050	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d6	fin_p1	Finland	1	Finnish infantry division, 1936	6th Infantry Division	60.920	27.560	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d8	fin_p1	Finland	1	Finnish infantry division, 1936	8th Infantry Division	60.850	29.800	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d9	fin_p3	Finland	1	Finnish infantry division, 1936	9th Infantry Division	65.000	25.470	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d10	fin_p2	Finland	1	Finnish infantry division, 1936	10th Infantry Division	60.600	30.350	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d11	fin_p1	Finland	1	Finnish infantry division, 1936	11th Infantry Division	60.600	29.350	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d12	fin_p3	Finland	1	Finnish infantry division, 1936	12th Infantry Division	61.950	31.650	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+fin_d13	fin_p3	Finland	1	Finnish infantry division, 1936	13th Infantry Division	61.670	31.150	7-10	65	enwiki,fiwiki,ours	low	Nine divisions raised by the 27 districts of the Civil Guard; the standing ones cover them and are broken up. Numbers and places are those of 1939, before 1939 they were 1 to 9
+yug_r1	yug_d7	Yugoslavia	2	Yugoslav infantry division, 1936	Second Potisje Division	45.820	19.640	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r2	yug_d3	Yugoslavia	2	Yugoslav infantry division, 1936	Second Danube Division	44.770	20.500	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r3	yug_d50	Yugoslavia	2	Yugoslav infantry division, 1936	Second Drina Division	44.275	19.898	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r4	yug_d10	Yugoslavia	2	Yugoslav infantry division, 1936	Second Bosnia Division	43.840	18.360	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r5	yug_d30	Yugoslavia	2	Yugoslav infantry division, 1936	Second Osijek Division	45.550	18.680	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r6	yug_d25	Yugoslavia	2	Yugoslav infantry division, 1936	Second Vardar Division	41.030	21.340	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r7	yug_d27	Yugoslavia	2	Yugoslav infantry division, 1936	Second Sava Division	45.830	15.970	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_r8	yug_dsum	Yugoslavia	2	Yugoslav infantry division, 1936	Second Šumadija Division	44.017	20.917	25-30	60	enwiki,ours	low	Eight of the sixteen divisions double (British report of 1935); which ones is ours
+yug_rk	yug_k2	Yugoslavia	2	Yugoslav cavalry division, 1936	Third Cavalry Division	43.310	21.950	25-30	80	enwiki,ours	low	
+rom_r1	rom_d1	Romania	2	Romanian infantry division, 1936	Reserve division of the 1st Infantry Division	45.759	21.223	20-30	45	rra,ours	low	Number and parents are ours
+rom_r2	rom_d3	Romania	2	Romanian infantry division, 1936	Reserve division of the 3rd Infantry Division	44.856	24.876	20-30	45	rra,ours	low	Number and parents are ours
+rom_r3	rom_d5	Romania	2	Romanian infantry division, 1936	Reserve division of the 5th Infantry Division	45.157	26.807	20-30	45	rra,ours	low	Number and parents are ours
+rom_r4	rom_d7	Romania	2	Romanian infantry division, 1936	Reserve division of the 7th Infantry Division	46.921	26.926	20-30	45	rra,ours	low	Number and parents are ours
+rom_r5	rom_d9	Romania	2	Romanian infantry division, 1936	Reserve division of the 9th Infantry Division	44.203	28.610	20-30	45	rra,ours	low	Number and parents are ours
+rom_r6	rom_d11	Romania	2	Romanian infantry division, 1936	Reserve division of the 11th Infantry Division	44.435	24.371	20-30	45	rra,ours	low	Number and parents are ours
+rom_r7	rom_d13	Romania	2	Romanian infantry division, 1936	Reserve division of the 13th Infantry Division	44.947	26.036	20-30	45	rra,ours	low	Number and parents are ours
+rom_r8	rom_d16	Romania	2	Romanian infantry division, 1936	Reserve division of the 16th Infantry Division	47.350	22.333	20-30	45	rra,ours	low	Number and parents are ours
+rom_r9	rom_d21	Romania	2	Romanian infantry division, 1936	Reserve division of the 21st Infantry Division	45.456	28.046	20-30	45	rra,ours	low	Number and parents are ours
+hun_r1	hun_v1	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 1st Mixed Brigade	47.498	19.040	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+hun_r2	hun_v2	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 2nd Mixed Brigade	47.190	18.410	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+hun_r3	hun_v3	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 3rd Mixed Brigade	47.231	16.622	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+hun_r4	hun_v4	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 4th Mixed Brigade	46.076	18.228	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+hun_r5	hun_v5	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 5th Mixed Brigade	46.253	20.148	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+hun_r6	hun_v6	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 6th Mixed Brigade	47.532	21.624	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+hun_r7	hun_v7	Hungary	2	Hungarian mixed brigade, 1936	Second brigade of the 7th Mixed Brigade	48.103	20.778	10-15	35	huwiki,ours	low	Men trained in the hidden years, arms for a part of them
+sov_r126	sov_d1	Soviet Union	2	Soviet rifle division, 1936	126th Rifle Division (second line)	55.750	37.620	15-25	80	nelzin,ours	high	
+sov_r77	sov_d6	Soviet Union	2	Soviet rifle division, 1936	77th Rifle Division (second line)	52.970	36.070	15-25	80	nelzin,ours	high	
+sov_r68	sov_d14	Soviet Union	2	Soviet rifle division, 1936	68th Rifle Division (second line)	56.130	40.410	15-25	80	nelzin,ours	high	
+sov_r59	sov_d17	Soviet Union	2	Soviet rifle division, 1936	59th Rifle Division (second line)	56.330	44.000	15-25	80	nelzin,ours	high	
+sov_r60	sov_d17	Soviet Union	3	Soviet rifle division, 1936	60th Rifle Division (third line)	56.330	44.000	25-40	60	nelzin,ours	high	
+sov_r52	sov_d18	Soviet Union	2	Soviet rifle division, 1936	52nd Rifle Division (second line)	61.790	34.350	15-25	80	nelzin,ours	high	
+sov_r39	sov_d19	Soviet Union	2	Soviet rifle division, 1936	39th Rifle Division (second line)	51.670	39.200	15-25	80	nelzin,ours	high	
+sov_r42	sov_d19	Soviet Union	3	Soviet rifle division, 1936	42nd Rifle Division (third line)	51.670	39.200	25-40	60	nelzin,ours	high	
+sov_r142	sov_d49	Soviet Union	2	Soviet rifle division, 1936	142nd Rifle Division (second line)	57.770	40.930	15-25	80	nelzin,ours	high	
+sov_r113	sov_d55	Soviet Union	2	Soviet rifle division, 1936	113th Rifle Division (second line)	51.730	36.190	15-25	80	nelzin,ours	high	
+sov_r127	sov_d55	Soviet Union	3	Soviet rifle division, 1936	127th Rifle Division (third line)	51.730	36.190	25-40	60	nelzin,ours	high	
+sov_r38	sov_d84	Soviet Union	2	Soviet rifle division, 1936	38th Rifle Division (second line)	54.200	37.620	15-25	80	nelzin,ours	high	
+sov_r54	sov_d16	Soviet Union	2	Soviet rifle division, 1936	54th Rifle Division (second line)	58.520	31.270	15-25	80	nelzin,ours	high	
+sov_r158	sov_d56	Soviet Union	2	Soviet rifle division, 1936	158th Rifle Division (second line)	57.820	28.330	15-25	80	nelzin,ours	high	
+sov_r11	sov_d67	Soviet Union	2	Soviet rifle division, 1936	11th Rifle Division (second line)	59.930	30.330	15-25	80	nelzin,ours	high	
+sov_r88	sov_d10	Soviet Union	2	Soviet rifle division, 1936	88th Rifle Division (second line)	59.220	39.890	15-25	80	nelzin,ours	high	
+sov_r63	sov_d8	Soviet Union	2	Soviet rifle division, 1936	63rd Rifle Division (second line)	53.140	29.220	15-25	80	nelzin,ours	high	
+sov_r67	sov_d27	Soviet Union	2	Soviet rifle division, 1936	67th Rifle Division (second line)	55.190	30.200	15-25	80	nelzin,ours	high	
+sov_r150	sov_d29	Soviet Union	2	Soviet rifle division, 1936	150th Rifle Division (second line)	55.210	34.290	15-25	80	nelzin,ours	high	
+sov_r66	sov_d33	Soviet Union	2	Soviet rifle division, 1936	66th Rifle Division (second line)	53.900	30.340	15-25	80	nelzin,ours	high	
+sov_r76	sov_d37	Soviet Union	2	Soviet rifle division, 1936	76th Rifle Division (second line)	52.360	30.390	15-25	80	nelzin,ours	high	
+sov_r155	sov_d43	Soviet Union	2	Soviet rifle division, 1936	155th Rifle Division (second line)	56.340	30.520	15-25	80	nelzin,ours	high	
+sov_r62	sov_d48	Soviet Union	2	Soviet rifle division, 1936	62nd Rifle Division (second line)	56.860	35.900	15-25	80	nelzin,ours	high	
+sov_r145	sov_d64	Soviet Union	2	Soviet rifle division, 1936	145th Rifle Division (second line)	54.780	32.050	15-25	80	nelzin,ours	high	
+sov_r120	sov_d81	Soviet Union	2	Soviet rifle division, 1936	120th Rifle Division (second line)	53.940	27.780	15-25	80	nelzin,ours	high	
+sov_r156	sov_d3	Soviet Union	2	Soviet rifle division, 1936	156th Rifle Division (second line)	44.950	34.100	15-25	80	nelzin,ours	high	
+sov_r131	sov_d7	Soviet Union	2	Soviet rifle division, 1936	131st Rifle Division (second line)	51.490	31.290	15-25	80	nelzin,ours	high	
+sov_r47	sov_d15	Soviet Union	2	Soviet rifle division, 1936	47th Rifle Division (second line)	46.970	32.000	15-25	80	nelzin,ours	high	
+sov_r69	sov_d23	Soviet Union	2	Soviet rifle division, 1936	69th Rifle Division (second line)	49.990	36.230	15-25	80	nelzin,ours	high	
+sov_r134	sov_d23	Soviet Union	3	Soviet rifle division, 1936	134th Rifle Division (third line)	49.990	36.230	25-40	60	nelzin,ours	high	
+sov_r72	sov_d25	Soviet Union	2	Soviet rifle division, 1936	72nd Rifle Division (second line)	49.590	34.550	15-25	80	nelzin,ours	high	
+sov_r132	sov_d30	Soviet Union	2	Soviet rifle division, 1936	132nd Rifle Division (second line)	48.460	35.040	15-25	80	nelzin,ours	high	
+sov_r139	sov_d30	Soviet Union	3	Soviet rifle division, 1936	139th Rifle Division (third line)	48.460	35.040	25-40	60	nelzin,ours	high	
+sov_r83	sov_d41	Soviet Union	2	Soviet rifle division, 1936	83rd Rifle Division (second line)	47.910	33.390	15-25	80	nelzin,ours	high	
+sov_r160	sov_d51	Soviet Union	2	Soviet rifle division, 1936	160th Rifle Division (second line)	46.480	30.730	15-25	80	nelzin,ours	high	
+sov_r140	sov_d58	Soviet Union	2	Soviet rifle division, 1936	140th Rifle Division (second line)	49.440	32.060	15-25	80	nelzin,ours	high	
+sov_r151	sov_d75	Soviet Union	2	Soviet rifle division, 1936	151st Rifle Division (second line)	50.020	32.990	15-25	80	nelzin,ours	high	
+sov_r141	sov_d80	Soviet Union	2	Soviet rifle division, 1936	141st Rifle Division (second line)	48.590	38.000	15-25	80	nelzin,ours	high	
+sov_r161	sov_d95	Soviet Union	2	Soviet rifle division, 1936	161st Rifle Division (second line)	47.740	29.530	15-25	80	nelzin,ours	high	
+sov_r152	sov_d96	Soviet Union	2	Soviet rifle division, 1936	152nd Rifle Division (second line)	49.040	28.110	15-25	80	nelzin,ours	high	
+sov_r101	sov_d99	Soviet Union	2	Soviet rifle division, 1936	101st Rifle Division (second line)	48.750	30.220	15-25	80	nelzin,ours	high	
+sov_r130	sov_d100	Soviet Union	2	Soviet rifle division, 1936	130th Rifle Division (second line)	49.900	28.600	15-25	80	nelzin,ours	high	
+sov_r159	sov_d60	Soviet Union	2	Soviet rifle division, 1936	159th Rifle Division (second line)	51.320	28.800	15-25	80	nelzin,ours	high	
+sov_r89	sov_d62	Soviet Union	2	Soviet rifle division, 1936	89th Rifle Division (second line)	49.800	30.120	15-25	80	nelzin,ours	high	
+sov_r111	sov_d86	Soviet Union	2	Soviet rifle division, 1936	111th Rifle Division (second line)	55.790	49.120	15-25	80	nelzin,ours	high	
+sov_r108	sov_d86	Soviet Union	3	Soviet rifle division, 1936	108th Rifle Division (third line)	55.790	49.120	25-40	60	nelzin,ours	high	
+sov_r97	sov_d53	Soviet Union	2	Soviet rifle division, 1936	97th Rifle Division (second line)	51.490	46.120	15-25	80	nelzin,ours	high	
+sov_r129	sov_d61	Soviet Union	2	Soviet rifle division, 1936	129th Rifle Division (second line)	51.550	43.170	15-25	80	nelzin,ours	high	
+sov_r102	sov_d70	Soviet Union	2	Soviet rifle division, 1936	102nd Rifle Division (second line)	53.200	45.000	15-25	80	nelzin,ours	high	
+sov_r112	sov_d82	Soviet Union	2	Soviet rifle division, 1936	112th Rifle Division (second line)	58.010	56.250	15-25	80	nelzin,ours	high	
+sov_r118	sov_d13	Soviet Union	2	Soviet rifle division, 1936	118th Rifle Division (second line)	48.320	40.260	15-25	80	nelzin,ours	high	
+sov_r157	sov_d22	Soviet Union	2	Soviet rifle division, 1936	157th Rifle Division (second line)	45.040	41.970	15-25	80	nelzin,ours	high	
+sov_r103	sov_d74	Soviet Union	2	Soviet rifle division, 1936	103rd Rifle Division (second line)	45.040	38.980	15-25	80	nelzin,ours	high	

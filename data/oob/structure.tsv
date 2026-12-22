@@ -432,6 +432,7 @@ German SS battalion	company	German rifle company	4	rifle battalions		ours; dewik
 German SS battalion	company	German anti-tank company	1	battalion		ours; dewiki	medium
 German SS battalion	company	German infantry gun company	1	battalion		ours; dewiki	medium
 German SS battalion	support	ger_inf_col_m	1	battalion		ours; dewiki	medium
+German naval assault company	company	German engineer company	1	battalion	sailors trained as assault troops	ours	low
 German fortress garrison	support	ger_div_staff	1	staff		ours	low
 German fortress garrison	formation	ger_fest	2			ours	low
 German fortress garrison	company	105 mm battery, horse-drawn	12	artillery		ours	low
@@ -529,6 +530,12 @@ Polish coastal defence	formation	pol_on	12	National Defence battalions		ours	low
 Polish coastal defence	company	75 mm field battery	6	artillery		ours	low
 Polish coastal defence	company	Polish reserve anti-tank platoon	4	division		ours	low
 Polish coastal defence	support	pol_med	1	services		ours	low
+Polish garrison of Westerplatte	company	Polish fortress company	1	rifle battalions		ours	low
+Polish garrison of Westerplatte	company	Polish reserve anti-tank platoon	1	battalion		ours	low
+Polish garrison of Hel	company	Polish fortress company	8	rifle battalions	border guards and sailors ashore	ours	low
+Polish garrison of Hel	company	Polish marine rifle company	4	rifle battalions		ours	low
+Polish garrison of Hel	company	40 mm anti-aircraft battery	2	anti-aircraft		ours	low
+Polish garrison of Hel	company	Polish engineer company	1	battalion		ours	low
 Soviet rifle division	support	sov_div	1	staff	On paper 18,906 men from 13 September 1939; those in Poland and Finland mostly had 14,000 to 15,000, and their companies are shown so. The 12 mortars of 120 mm and 8 guns of 37 mm of the paper were not issued yet; the tank battalion was extra	ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
 Soviet rifle division	formation	sov_rgt_1	3			ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium
 Soviet rifle division	formation	sov_at	1	anti-tank battalion		ruwiki (establishment 04/20 of 13 September 1939); ours (men)	medium

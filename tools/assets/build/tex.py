@@ -37,9 +37,9 @@ def thatch(h, w, seed=1):
     p = ((y + wob) / course) % 1.0                                      # 0 at the butt ends of a course
     butt = np.exp(-(p / 0.16) ** 2) * (.45 + .8 * clump)
     age = noise(h, w, seed + 3, 260, (1, 0.8), 2.2)
-    col = lerp((.335, .295, .24), (.565, .505, .405), np.clip(age * 0.9 + (fibre - .5) * 0.9 + 0.05, 0, 1))
+    col = lerp((.40, .355, .285), (.68, .61, .475), np.clip(age * 0.9 + (fibre - .5) * 0.9 + 0.05, 0, 1))
     moss = step(.60, .80, noise(h, w, seed + 4, 90, (1, 1), 1.5) * 0.75 + clump * 0.3)
-    col = lerp(col, full(h, w, (.31, .305, .21)), moss * 0.45)
+    col = lerp(col, full(h, w, (.375, .37, .25)), moss * 0.45)
     s = (0.72 + 0.5 * fibre) * (0.86 + 0.28 * clump) * (1 - 0.30 * butt) * (0.90 + 0.18 * p)
     return shade(col, s), np.full((h, w), .95)
 def ridge(h, w): c, r = thatch(h, w, 9); return c * .88, r
@@ -161,7 +161,8 @@ def timbered(h, w, seed=101):                                           # one st
 STRIPS = [[('thatch', 3.24, thatch), ('ridge', 0.72, ridge), ('logs', 1.62, logs), ('limed', 1.62, lambda h, w: logs(h, w, 24, .9)), ('boards', 1.8, boards),
            ('tarred', 1.2, lambda h, w: boards(h, w, 35, .18, (.155, .14, .125), (.29, .26, .235))), ('plaster', 1.6, plaster), FIELD,
            ('shingle', 1.2, lambda h, w: tiles(h, w, 86, 'shingle', ((.285, .265, .24), (.47, .445, .405)), .3)),
-           ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 1.0, dirt), ('wattle', 0.84, wattle), ('ends', 0.7, ends)],
+           ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)), ('brick', 1.54, brick), ('felt', 1.0, felt), ('dirt', 1.0, dirt), ('wattle', 0.84, wattle), ('ends', 0.7, ends),
+           ('paint', 1.2, lambda h, w: boards(h, w, 131, .16, (.73, .725, .70), (.86, .85, .82)))],                    # painted white, or any other colour by its tint; tints above 1 are cut off
           [('plaster', 1.8, lambda h, w: plaster(h, w, 40, (.80, .785, .745), .28)), ('brick', 1.54, brick), ('rubble', 1.7, rubble), ('ashlar', 1.98, ashlar), FIELD, ('plain', 1.86, tiles), ('pan', 1.98, lambda h, w: tiles(h, w, 82, 'pan', PAN)),
            ('slate', 1.7, lambda h, w: tiles(h, w, 84, 'slate', ((.225, .24, .265), (.375, .39, .415)), .2)), ('sheet', 1.2, sheet), ('felt', 1.0, felt), ('boards', 1.2, boards), ('dirt', 0.5, dirt), ('timbered', 2.7, timbered)]]
 

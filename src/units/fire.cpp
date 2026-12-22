@@ -53,6 +53,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         // It hangs over the road where it was raised.
         const float far = o.far, gone = far * o.share(m.f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
+        const float stirs = std::clamp(o.far / (o.dt * m.secs) / 6, 0.12f, 1.0f);       // at a walk hoofs and wheels raise little; ours
         const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;
         bool go;
@@ -64,9 +65,9 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
             else if (o.led) { const Spot e = Field::behind(t, o, back - gone, size); qx = e.x, qy = e.y; }          // from the beat before
             else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);
             Vec3 e = from(m, qx, qy, 0);
-            e.x += wind_.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += wind_.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.5f + 2.2f * u) * size;
-            if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * (1 - u) * ramp(0, 0.15f, u), p);
-            else puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * dry_ * (1 - u) * ramp(0, 0.15f, u), p);
+            e.x += wind_.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += wind_.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.3f + 0.2f * stirs + 2.2f * u * stirs) * size;
+            if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * stirs * (1 - u) * ramp(0, 0.15f, u), p);
+            else puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * dry_ * stirs * (1 - u) * ramp(0, 0.15f, u), p);
         }
     }
 }

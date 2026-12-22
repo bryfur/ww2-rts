@@ -44,11 +44,14 @@ int main() {
     const int whole = men(a);
     check(whole > 1000, "companies on the field: men", whole);
     for (int i = 0; i < 60; ++i) a.step();
+    a.torn = {{-3, 2, {4, 0, 1}, -1}, {10, 40, {9, 2, 0}, 700}};
     Battle b = a;
     check(a.move(a.ground, 0, 0) && b.move(plain(512, 768), 32 * 128, 32 * 256), "a battle can be put on larger ground", b.ground.w);
     bool same = true;
     for (size_t i = 0; i < a.companies.size(); ++i) same &= b.companies[i].x == a.companies[i].x + 128 * 320 && b.companies[i].y == a.companies[i].y + 256 * 320;
     check(same, "and everybody stands where he stood", 1);
+    check(b.torn.size() == 2 && b.torn[0].x == -3 + 64 && b.torn[0].y == 2 + 128 && b.torn[1].x == 74 && b.torn[1].count[0] == 9 && b.torn[1].lit == 700, "and the shelled ground is where it was", (long long)b.torn.size());
+    check(b.move(b.ground, -32 * 128, -32 * 256) && b.torn[0].x == -3 && b.torn[0].count[2] == 1 && b.move(b.ground, 32 * 128, 32 * 256), "    also what lay outside for a while", 1);
     for (int i = 0; i < 90; ++i) a.step(), b.step();
     int off = 0, far = 0;
     for (size_t i = 0; i < a.companies.size(); ++i) off += std::abs(a.companies[i].men - b.companies[i].men), far = std::max(far, std::abs(b.companies[i].x - a.companies[i].x - 128 * 320) + std::abs(b.companies[i].y - a.companies[i].y - 256 * 320));
@@ -60,10 +63,12 @@ int main() {
     const int before = men(c) + men(d);
     const size_t n = c.companies.size();
     check(c.move(plain(512, 512), 0, 0) && d.move(c.ground, 8000, 8000), "two battles come onto one ground", 1);
+    c.torn = {{130, 130, {2, 0, 0}, -1}}, d.torn = {{130, 130, {3, 1, 0}, 800}, {131, 130, {1, 0, 0}, -1}};
     Battle e = d;
     e.step();
     check(!c.absorb(std::move(e)), "but not when their clocks differ", 1);
     check(c.absorb(std::move(d)) && c.companies.size() == 2 * n && men(c) == before, "and become one: men", men(c));
+    check(c.torn.size() == 2 && c.torn[0].count[0] == 5 && c.torn[0].count[1] == 1 && c.torn[0].lit == 800, "and their shelled ground is one", (long long)c.torn.size());
     bool ids = true, sound = true;
     for (size_t i = 0; i < c.companies.size(); ++i) for (size_t j = 0; j < i; ++j) ids &= c.companies[i].id != c.companies[j].id;
     for (size_t i = 0; i < c.battalions.size(); ++i) for (int k : c.battalions[i].companies) sound &= c.companies[size_t(k)].battalion == int(i);

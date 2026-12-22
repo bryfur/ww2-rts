@@ -2,6 +2,7 @@
 // The simulation knows a company as one point with counts; the rest is worked out here from its type.
 // How many trucks, horses and motorcycles there are, and every distance, is invented to look right.
 #pragma once
+#include "looks.hpp"
 #include "models.hpp"
 #include "sim/sim.hpp"
 #include <string>
@@ -51,7 +52,7 @@ struct Kit {
     std::string name;
     Nation nation = German;
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
-    int day = 0;                                                // since 1 September 1939, for looks
+    int day = kWarDay;                                          // of the calendar, for looks
     std::string country;                                        // as the map calls it, for looks; empty: by nation
     sim::Branch branch = sim::Branch::Rifle;
     int men = 0, march = 75;                                    // metres a minute

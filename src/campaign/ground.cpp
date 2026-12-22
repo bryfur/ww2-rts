@@ -198,6 +198,13 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     std::fill(std::begin(quality), std::end(quality), 100);
     for (auto& c : world.countries) if (auto it = roads.find(c.name); it != roads.end()) quality[c.id] = it->second;
     for (int c : g->landCells) g->road[size_t(c)] = uint8_t(quality[g->home[size_t(c)]]);
+    g->area.assign(n, 0);                                       // the area with most of the square
+    if (!world.areas.empty()) for (int c : g->landCells) {
+        std::map<uint8_t, int> votes;
+        for (int y = 0; y < 8; ++y) for (int x = 0; x < 8; ++x) if (const uint8_t a = world.areaAt(g->mapX(c) + (x - 3.5) * 1000, g->mapY(c) + (y - 3.5) * 1000); a && a != 255) ++votes[a];
+        int best = 0;
+        for (auto& [a, k] : votes) if (k > best) best = k, g->area[size_t(c)] = a;
+    }
 
     // Towns of more than 40,000 people today. Where the size in 1939 matters it is set in data/campaign/cities.tsv.
     for (auto& p : world.places) {
@@ -217,6 +224,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->city[size_t(c)] = int16_t(g->cities.size());
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
     }
+    for (auto& b : world.bases) if (!b.port) if (const int c = g->cellAt(b.x, b.y); c >= 0 && g->land[size_t(c)]) g->fields.push_back({c, int16_t(std::clamp(b.size, 1, 5)), b.name});
     return g;
 }
 

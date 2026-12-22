@@ -188,13 +188,13 @@ void Ui::warUpdate(app::Game& g) {
     decisions(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
-    for (int h = warHour_ + 1; h <= c.hour; ++h) if (h % 24 == morningAt_) {
+    for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
-        bool any = c.hour < 40 * 24;                            // in the quiet months only when there is something to say
+        bool any = c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
         for (auto& n : news_) any |= n.hour > h - 24 && n.hour <= h && n.weight > 0;
         if (any && c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
     }
-    if (c.hour % 24 == 5 && c.hour > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
+    if (c.hour % 24 == 5 && c.since() > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
     warHour_ = c.hour;
     int foe = -1;
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "Poland") foe = int(i);
@@ -322,10 +322,22 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
         if (commanded(g, i) && c.units[size_t(i)].held) c.release(i), any = true, g.report("division " + c.units[size_t(i)].name + ": released");
     return any;
 }
+// Home: first to where the war is, and from there to all of Europe.
+bool Ui::toFront(app::Game& g) {
+    double x = 0, y = 0, n = 0;
+    const Campaign& c = *g.war;
+    for (auto& q : c.hqs) if (q.nation == g.nation && q.level == 2 && q.stance == Stance::Attack && c.war(g.nation)) if (const Base b = base(g, int(&q - c.hqs.data())); b.divisions) x += b.at.x, y += b.at.y, ++n;
+    if (!n) return false;
+    x /= n, y /= n;
+    if (std::fabs(std::log(lookDist_ / 1.15e6)) < 0.25 && std::hypot(x - lookX_, y - lookY_) < 250e3) return false;       // there already
+    g.formations.clear(), g.lookAt(x, y, 1.15e6);
+    return true;
+}
 bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_9 && (mod_ & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return true;
     if (mod_ & SDL_KMOD_CTRL) return false;
     switch (k) {
+    case SDLK_HOME: return toFront(g);
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
         else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1;
@@ -692,17 +704,18 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, s), x = diary_.x0 + 12 * s, r = diary_.x1 - 12 * s;
     float y = diary_.y0 + 38 * s;
+    int all_ = 0, shown = 0;
     auto short_ = [&](std::string t, float size, float room) { while (t.size() > 4 && p.t.width(t, {size * s, 0, 0, 0, Text::Typewriter}) > room) chop(t); return t; };
     auto row = [&](const std::string& place, const std::string& who, const std::string& when, bool on, std::function<void()> click, const std::string& name) {
-        if (y + 38 * s > diary_.y1 - 6 * s) return;
+        if (++all_ <= fightTop_ || y + 38 * s > diary_.y1 - 28 * s) return;
         const Rect box{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 37 * s};
         if (over(box)) p.t.box(box.x0, box.y0, box.x1, box.y1, alpha(kInk, 0.07f));
         p.cross(x + 5 * s, y + 13 * s, 4 * s, 1.8f * s, on ? kRed : alpha(kRed, 0.45f));
         const float room = r - x - 26 * s - (when.empty() ? 0 : p.t.width(when, {12 * s, 0, 0, 0.012f, Text::Sign}));
         p.type(x + 18 * s, y + 17 * s, short_(capital(place), 13.5f, room), 13.5f), p.sign(r, y + 17 * s, when, 12, kFaint, Right), p.sign(x + 18 * s, y + 31 * s, who, 12, kFaint);
         p.t.box(x, y + 37 * s, r, y + 37 * s + l, kRule);
-        hots_.push_back({box, std::move(click), {}, name});
-        y += 38 * s;
+        hots_.push_back({box, std::move(click), [this](int d) { fightTop_ = std::max(0, fightTop_ - d); }, name});
+        y += 38 * s, ++shown;
     };
     auto names = [&](const std::vector<int>& all) {
         std::vector<std::string> who;
@@ -736,7 +749,9 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
         const Spot at = spot(g, k.cell);
         row(c.place(k.cell), names(ours), k.hours ? say("in %d hours", k.hours) : "now", !k.hours, [&g, at, one = ours[0]] { g.formations = {one}, g.lookAt(at.x, at.y, 180e3); }, say("clash:%d", ++n));
     }
-    if (y < diary_.y0 + 40 * s) p.type(x, y + 17 * s, "All quiet.", 13), y += 24 * s;
+    if (!all_) p.type(x, y + 17 * s, "All quiet.", 13), y += 24 * s;
+    fightTop_ = std::clamp(fightTop_, 0, std::max(0, all_ - shown));
+    if (shown < all_) p.sign(x + 18 * s, y + 15 * s, fightTop_ ? say("%d to %d of %d", fightTop_ + 1, fightTop_ + shown, all_) : say("%d more", all_ - shown), 12, kFaint), y += 21 * s;
     diaryNeed_ = y - diary_.y0 + 6 * s;
 }
 
@@ -853,7 +868,7 @@ void Ui::endSheet(Paint& p, app::Game& g) {
     float y = y0 + 44 * s;
     p.type(x, y, "The campaign in Poland", 22), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 30 * s;
-    p.type(x, y, say("Poland has laid down its arms after %d days.", c.hour / 24 + 1), 16, kBlue), y += 30 * s;
+    p.type(x, y, say("Poland has laid down its arms after %d days.", c.warAge() / 24 + 1), 16, kBlue), y += 30 * s;
     p.sign(c1, y, "your war", 12, kFaint, Right), p.sign(e, y, "1939", 12, kFaint, Right), y += 6 * s;
     auto day = [&](int hour) { if (hour < 0) return std::string("never"); std::string d = dateOf(hour / 24); return d.substr(0, d.rfind(' ')); };
     auto row = [&](const char* name, const std::string& a, const char* b) {

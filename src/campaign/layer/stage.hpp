@@ -3,6 +3,7 @@
 // and never changes it.
 #pragma once
 #include "app/game.hpp"
+#include "behind.hpp"
 #include "campaign/deploy.hpp"
 #include <atomic>
 #include <condition_variable>
@@ -62,6 +63,7 @@ private:
     void minute(Show& s, int tick);                             // brings its battle up to this minute
     std::shared_ptr<Show> open(const campaign::Campaign& c, int unit, bool away);
     std::unique_ptr<deploy::Chart> chart_;
+    Behind behind_;                                             // after the chart, which it uses
     const battlefield::Layout* layout_ = nullptr;
     std::vector<std::shared_ptr<Show>> shows_;                  // the nearest first; the list under the lock
     std::vector<std::shared_ptr<Rail>> rails_;                  // under the lock

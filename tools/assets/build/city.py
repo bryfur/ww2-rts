@@ -60,6 +60,7 @@ def lot(total=40.0, front={}, side=1, wings=(4, 3.2, 5.6), rear=None, yard=OCHRE
             for a, b, q in ((-total / 2, y0, front), *(((y1, total / 2, rear),) if rear else ())):
                 H = q.get('st', 3.4) * q.get('n', 5) + .6
                 for s in (-1, 1): x = s * (W / 2 + .02); v = [(x, a, -1), (x, b, -1), (x, b, H), (x, a, H)]; m.poly(v if s > 0 else v[::-1], 'brick', (.80, .76, .72), 0)
+            for s in ((side, -side) if both else (side,)): x = s * (W / 2 + .02); v = [(x, y0, -1), (x, y1, -1), (x, y1, st * n + .9), (x, y0, st * n + .9)]; m.poly(v if s > 0 else v[::-1], 'brick', (.74, .69, .64), 0)
         paving(m, l, -W / 2 + .1, y0 - .2, W / 2 - .1, y1 + (.2 if rear else 0), seed)
         if l < 3 and not rear: m.box(-W / 2, y1 - .3, -1, W / 2, y1, 2.4, 'brick', .8)
         m.shadow(rays=(26, 16, 10, 8)[l], reach=7.0, strength=.60); return m

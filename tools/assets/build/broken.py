@@ -75,7 +75,7 @@ def holed(m, l, s, name, seed):
 def half(m, l, s, name, seed):
     r = random.Random(seed); j = jag(seed + 5); x0 = s.a * r.uniform(-.05, .18); lean = r.uniform(.10, .28); stub = lambda x, y: .5 + .5 * j(x, y, 0) + (.8 if y > 0 else 0)
     out = lambda p: min(p[0] - x0 - lean * (s.eave - p[2]) * .8 + j(*p) * .55, (p[2] - max(.15, stub(p[0], p[1]))) * 1.2)
-    if l == 3: cut(m, lambda p: p[0] - x0, 6.0, .5); m.poly([(x0, -s.b, 0), (x0, s.b, 0), (x0, s.b, s.eave), (x0, 0, s.top), (x0, -s.b, s.eave)], *mats(m, name), plain=True); m.poly([(x0, -s.b, .1), (s.a, -s.b, .1), (s.a, s.b, .1), (x0, s.b, .1)], 'flat', (.06, .055, .05)); return m
+    if l == 3: cut(m, lambda p: p[0] - x0, 6.0 * s.big, .5); m.poly([(x0, -s.b, 0), (x0, s.b, 0), (x0, s.b, s.eave), (x0, 0, s.top), (x0, -s.b, s.eave)], *mats(m, name), plain=True); m.poly([(x0, -s.b, .1), (s.a, -s.b, .1), (s.a, s.b, .1), (x0, s.b, .1)], 'flat', (.06, .055, .05)); return m
     cut(m, out, (.95, 2.1, 4.0)[l] * s.big, .7, .5); x = x0 - .7; c = ('plaster', (.86, .84, .78)); Z = [0, *storeys(s)]
     for z0, z1 in zip(Z, Z[1:]): m.poly([(x, -s.b * .96, z0), (x, s.b * .96, z0), (x, s.b * .96, z1), (x, -s.b * .96, z1)], c[0], dim(c[1], r.uniform(.75, 1.0))); m.cell((x + .03, s.b * r.uniform(-.4, .3), z0 + .05), (0, 1, 0), (0, 0, 1), .95, min(2.0, z1 - z0 - .3), 'dark') if l < 2 else None; sheet(m, -s.a * .5, x0 + r.uniform(.1, 1.3), s.b * .95, z1 - .05, 'boards', dim(PLANK, .75))       # a wall across, a door in it, the floor above broken off
     m.poly([(x - .3, -s.b * .95, s.eave), (x - .3, s.b * .95, s.eave), (x - .3, 0, s.roof(0) - .25)], 'boards', .45) if s.slope > .3 else None
@@ -98,7 +98,8 @@ def ruined(m, l, s, name, seed):
 def flat(l, kind):                                                       # 5 m of fence driven to the ground, or a wall fallen towards -y
     from yard import fence
     if kind == 'wall': m = Mesh(1); m.coarse = l > 1; m.box(-2.6, -.3, -.6, 2.6, .3, .35, 'fieldstone', .9, plain=l > 2); s = Mesh(1); rubble(s, l, 2.5, .8, .5, 3, 'fieldstone', .95, (30, 40, 24, 9)[l]); m.put(s, 0, (0, -.9, 0)); m.shadow(rays=10); return m
-    q = fence(l, kind); r = random.Random(len(kind)); m = Mesh(q.page); f = lambda p, u: (p[0] + .12 * p[2] * u, p[1] * .2 - p[2] * .97, .06 + abs(p[1]) * .6 + p[2] * .05 + .05 * math.sin(p[0] * 2 + u)); m.tri = [tuple(((f(p, r_)), (n[0], n[2] * -.97, max(.3, abs(n[1]))), uv, c) for p, n, uv, c in t) for t in q.tri if max(v[0][2] for v in t) > -.05 for r_ in (.5,)]; return m
+    q = fence(l, kind); m = Mesh(q.page); c, z = math.cos(1.45), math.sin(1.45); turn = lambda p: (p[0], p[1] * c - p[2] * z, p[1] * z + p[2] * c)           # laid down about its foot; what stood in the ground stays there
+    f = lambda p: (lambda x, y, h: (x - .10 * y, y, h + .07 + .04 * math.sin(x * 2)))(*turn(p)); m.tri = [tuple((f(p), turn(n), uv, k) for p, n, uv, k in t) for t in q.tri if min(v[0][2] for v in t) > -.25]; return m
 def piece(l, kind):
     m = Mesh(1 if kind in ('tile', 'brick', 'stone') else 0); r = random.Random(4)
     if kind == 'beam': m.beam((-1.1, 0, 0), (1.1, 0, .05), .16, .18, 'boards', .8)

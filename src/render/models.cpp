@@ -323,6 +323,14 @@ void Models::begin(float pixel) {
     far_ = pixel / kPixel1080 / fine;
     if (gpu_) arrive();
 }
+uint32_t Models::Instance::thrown(Vec3 d, float strength) {       // as shaders/models_light.glsl reads it
+    const auto much = uint32_t(std::clamp(strength, 0.0f, 1.0f) * 15 + 0.5f);
+    const float l = std::fabs(d.x) + std::fabs(d.y) + std::fabs(d.z);
+    if (!much || l <= 0) return 0;
+    float x = d.x / l, y = d.y / l;
+    if (d.z < 0) { const float w = x; x = (1 - std::fabs(y)) * (x >= 0 ? 1.0f : -1.0f), y = (1 - std::fabs(w)) * (y >= 0 ? 1.0f : -1.0f); }
+    return uint32_t((x + 1) * 31.5f + 0.5f) | uint32_t((y + 1) * 31.5f + 0.5f) << 6 | much << 12;
+}
 void Models::add(const Instance& i, float dist, bool broken) {
     const Pack::Model& m = pack_.models[i.model];
     const float d = dist * far_ / std::max(i.scale, 0.05f);

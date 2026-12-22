@@ -152,6 +152,8 @@ public:
     // What our diplomats report of it: nobody abroad knows its temper, so it is said how sure they are. This is what a player may see.
     struct Report { uint8_t stand = 0; enum Sure : uint8_t { Guess, Likely, Certain } sure = Guess; std::string text; };       // stand: as Crisis::stand
     Report report(int power, int question) const;
+    std::string the(int power) const;                           // "the Soviet Union"
+    std::string The(int power) const;
     std::string says(int power, int question) const;            // "France waits for Britain; a caretaker cabinet"
     std::string why(int power, int question) const;             // every term
     std::string whyRow(int row) const;                          // of an act: its urge, and for a claim who would come in
@@ -186,6 +188,8 @@ private:
     bool vouched(int p, int question, int by) const;            // has it given its word to whom `by` asks?
     int stake(int power, int question) const;
     int trouble(int power) const;
+    std::string because(int p, int q) const;
+    std::string over(int q) const;
     std::string words(int power, int question, const Sum& s) const;
     Sum sum(int power, int question, const Crisis& c, int deed, const uint8_t* stands, bool quiet) const;       // quiet: without its temper, which nobody outside knows
     void judge(int question, const Crisis& c, int deed, bool quiet, uint8_t* first, uint8_t* stands, int* firm) const;

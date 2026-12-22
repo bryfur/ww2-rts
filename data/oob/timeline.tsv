@@ -22,8 +22,8 @@ date	nation	event	condition	fallback	source
 1939-09-03	France	Declares war on Germany at 17:00	Germany has invaded Poland and has not withdrawn	Cannot fail in this start	memory, ours
 1939-09-04	United Kingdom	Advance parties of the British Expeditionary Force cross to France	At war with Germany and France unbeaten	Troops stay at home as a reserve	memory, ours
 1939-09-07	France	Limited advance into the Saar with about ten divisions, up to 8 km deep	At war with Germany; Poland still fighting; the West Wall is held	If Germany has stripped the West Wall below about 25 divisions, the advance goes on until it meets resistance	frwiki, ours
-1939-09-07	Soviet Union	Hidden mobilisation in seven military districts under the name of large exercises	Pact with Germany in force	Mobilises openly if Germany breaks the pact	ruwiki, memory, ours
-1939-09-15	Soviet Union	Cease-fire with Japan at Khalkhin Gol, in force from 16 September	Date	Cannot fail; it is outside the map	memory, ours
+1939-09-07	Soviet Union	Hidden mobilisation in seven military districts under the name of large exercises	Pact with Germany in force	Mobilises openly if Germany breaks the pact	ruwiki, ours
+1939-09-15	Soviet Union	Cease-fire with Japan at Khalkhin Gol, in force from 16 September	Date	Cannot fail; it is outside the map	enwiki, ours
 1939-09-17	Soviet Union	Belorussian and Ukrainian Fronts enter eastern Poland at 05:00	Pact in force; Germany and Poland still at war	Moves two days after Warsaw falls or the Polish government leaves, if that is earlier; if the pact is broken, only occupies the Baltic side later	ruwiki, ours
 1939-09-17	Poland	Government and high command cross into Romania during the night	The Soviet Union has entered, or no safe area is left in the south-east	Stays and goes on commanding while it holds a province	dap20255, ours
 1939-09-17	Lithuania	Partial mobilisation	War on its border	Nothing	memory, ours
@@ -42,12 +42,12 @@ date	nation	event	condition	fallback	source
 1939-10-19	Turkey	Treaty of mutual assistance with Britain and France	Date; France unbeaten	Stays neutral without a treaty	memory, ours
 1939-11-07	Belgium	Offers to mediate together with the Netherlands; keeps strict neutrality	Date	Nothing	memory, ours
 1939-11-12	Germany	First date set for the attack in the west, then put off 29 times	Player's choice: the player decides when and whether	Nothing	memory, ours
-1939-11-30	Soviet Union	Attacks Finland with four armies	Finland has refused the exchange of territory; no war with Germany	Put off by a year if Germany is an enemy or Finland gives way	memory, ours
+1939-11-30	Soviet Union	Attacks Finland with four armies	Finland has refused the exchange of territory; no war with Germany	Put off by a year if Germany is an enemy or Finland gives way	enwiki, ours
 1939-12-01	Sweden	Calls up two corps for the north	The Soviet Union has attacked Finland	Stays on a peace footing	memory, ours
-1939-12-14	Soviet Union	Expelled from the League of Nations	At war with Finland	Nothing	memory, ours
+1939-12-14	Soviet Union	Expelled from the League of Nations	At war with Finland	Nothing	enwiki, ours
 1940-01-01	Germany	Raises wave 7	Men and equipment suffice	Fewer divisions, by the player's choice	memory, ours
 1940-01-10	Belgium	German plans captured at Mechelen; the army goes on alert and calls the last classes	Germany plans to attack through Belgium	Alert follows when German divisions mass on the border	memory, ours
-1940-02-11	Soviet Union	Great attack on the Mannerheim Line	At war with Finland; Leningrad has been reinforced to 45 divisions	Repeated every month until the line breaks	memory, ours
+1940-02-11	Soviet Union	Great attack on the Mannerheim Line	At war with Finland; Leningrad has been reinforced to 45 divisions	Repeated every month until the line breaks	enwiki, ours
 1940-03-12	Finland	Peace of Moscow: cedes the Karelian Isthmus, Ladoga Karelia, Salla; leases Hanko	The line is broken and no foreign help has come	Fights on while Viipuri holds or an Allied corps lands	memory, ours
 1940-03-21	France	Reynaud becomes prime minister	Finland beaten without French help	Daladier stays	memory, ours
 1940-04-08	United Kingdom	Lays mines in Norwegian waters and prepares to land troops	Germany gets its ore through Narvik; Norway neutral	Put off	memory, ours
@@ -66,16 +66,16 @@ date	nation	event	condition	fallback	source
 1940-05-28	Belgium	Capitulates	The army is surrounded or two thirds of the country is lost	Fights on beside the French	memory, ours
 1940-06-08	United Kingdom	Leaves Narvik; Norway capitulates on 10 June	France is being beaten	Stays in northern Norway	memory, ours
 1940-06-10	Italy	Declares war on France and Britain	France is losing: Paris threatened or a third of its army destroyed	Stays neutral, checked again every month	memory, ours
-1940-06-14	Soviet Union	Ultimatum to Lithuania, to Latvia and Estonia on 16 June; occupies all three	Germany is tied down in the west or bound by the pact	Put off, checked again every month	memory, ours
+1940-06-14	Soviet Union	Ultimatum to Lithuania, to Latvia and Estonia on 16 June; occupies all three	Germany is tied down in the west or bound by the pact	Put off, checked again every month	enwiki, ours
 1940-06-17	France	Pétain asks for an armistice	Paris lost and no army group left that can hold a line	Fights on; asks when half of the country is lost	memory, ours
 1940-06-20	Italy	Attacks in the Alps	At war with France	Stays on the defensive	memory, ours
 1940-06-22	France	Armistice with Germany, and one with Italy to follow: north and west occupied, army of 100,000 in the south	France has asked for terms	The government moves to North Africa and fights on	memory, ours
-1940-06-26	Soviet Union	Ultimatum to Romania: takes Bessarabia and northern Bukovina from 28 June	France beaten or Germany tied down	Put off, checked again every month; Romania fights only if Germany backs it	memory, ours
+1940-06-26	Soviet Union	Ultimatum to Romania: takes Bessarabia and northern Bukovina from 28 June	France beaten or Germany tied down	Put off, checked again every month; Romania fights only if Germany backs it	enwiki, ours
 1940-07-03	United Kingdom	Attacks the French fleet at Mers el-Kébir	France has an armistice and keeps its fleet	Nothing	memory, ours
 1940-07-10	France	Pétain takes full powers at Vichy	Armistice signed	The Republic goes on	memory, ours
 1940-07-10	Germany	Air battle over Britain begins; landing planned for September	France beaten and the player orders it	No air offensive	memory, ours
 1940-07-31	Germany	Hitler orders planning for a war against the Soviet Union in 1941; army to grow to 180 divisions	France beaten; player's choice	No waves 11 to 15	memory, ours
-1940-08-03	Soviet Union	Annexes Lithuania; Latvia and Estonia are to follow within days	Occupied since June	Treaties of 1939 stay in force	memory, ours
+1940-08-03	Soviet Union	Annexes Lithuania; Latvia and Estonia are to follow within days	Occupied since June	Treaties of 1939 stay in force	enwiki, ours
 1940-08-30	Hungary	Second Vienna Award: takes northern Transylvania from Romania	Germany and Italy arbitrate; Romania has lost Bessarabia	Hungary and Romania mobilise against each other	memory, ours
 1940-09-06	Romania	Carol II abdicates; Antonescu rules	Territory lost without a fight	The king stays	memory, ours
 1940-09-07	Bulgaria	Treaty of Craiova: takes southern Dobruja from Romania	Romania has given way to Hungary	Goes on asking	memory, ours

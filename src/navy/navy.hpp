@@ -160,7 +160,7 @@ struct Sight {                                                  // what a nation
     enum : uint8_t { Named = 1, Peace = 2, Port = 4 };          // known by name; from peacetime files; lying in a port
 };
 struct Loss { int32_t hour; uint8_t nation, by; Kind kind; int32_t tons; int32_t ship; uint8_t cause; };      // cause: Cause
-enum class Cause : uint8_t { Guns, Torpedo, Mine, Bombs, Wreck, Scuttled, Interned, Taken };
+enum class Cause : uint8_t { Guns, Torpedo, Mine, Bombs, Charges, Scuttled, Interned, Taken };
 const char* words(Cause c);
 
 // ---- What the war on land says ----------------------------------------------------------------------------------

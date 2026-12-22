@@ -69,9 +69,28 @@ void Navy::think(const Shore& s, int k) {
     }
     if (q.held) return;
     if (q.nextIn >= 0) return;                                  // an order is on its way
-    const auto& c = book->classes[size_t(ships[size_t(q.ships[0])].type)];
+    const Class& c = book->classes[size_t(ships[size_t(q.ships[0])].type)];
     const int out = q.sea() && q.sailed >= 0 ? hour - q.sailed : 0;
     if (q.task.order == Order::Escape || q.task.order == Order::Move) return;
+    // A submarine of a navy that is all but beaten in its sea does not come home when the great harbour is gone, or when it is badly hurt: it
+    // tries to reach a friend, or puts in with a neutral while it still can.
+    if (war && q.kind == Kind::Submarine && q.sea() && q.war >= 0 && hour - q.war > 96) {
+        const int sea_ = q.home >= 0 ? book->basin(book->ports[size_t(q.home)].at) : -1;
+        double theirs = sea_ >= 0 && !needs_.empty() ? needs_[me][size_t(sea_)] : 0, mine = 10;
+        for (auto& o : squadrons) if (o.nation == me && !o.ships.empty() && o.home >= 0 && book->basin(book->ports[size_t(o.home)].at) == sea_) mine += strength(o);
+        bool great = false;
+        for (auto& p : book->ports) great |= !p.station && p.size >= 3 && holder(s, p.at) == me && book->basin(p.at) == sea_;
+        const bool worn = hull < 750 || engine < 700 || miles(q) < c.range * 45 / 100 || hour - q.sailed > 24 * 9;
+        if (sea_ >= 0 && book->basin(here) == sea_ && theirs > 5 * mine && ((!great && worn) || hull < 600)) {
+            const bool dares = hull > 700 && engine > 700 && miles(q) > 1400 && chance(q.ships[0], 100, 0) < 0.6f;
+            int friendPort = -1;
+            double far = 1e18;
+            for (size_t p = 0; dares && p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && holder(s, e.at) != me && s.allied(me, holder(s, e.at))) if (const double d = apart(e.at, here); d < far) far = d, friendPort = int(p);
+            Task t;
+            t.order = Order::Escape, t.port = friendPort >= 0 ? friendPort : haven(s, k, true);
+            if (t.port >= 0) return set(k, t, great ? Why::Harm : Why::BaseLost, 0);
+        }
+    }
     if (q.sea() && q.task.order != Order::Stay) {
         const double back = apart(here, book->ports[size_t(q.home)].at) / 1852 * 1.5;
         if (hull < 700 || engine < 650) return set(k, {}, Why::Harm, 0);
@@ -119,7 +138,11 @@ void Navy::think(const Shore& s, int k) {
         auto danger = [&](Point p) {
             double near = 1e18;
             for (auto& e : book->ports) if (!e.station && e.size >= 3) if (const double d = apart(e.at, p) / 1852; d < near && s.enemies(me, holder(s, e.at))) near = d;
-            return 60 * share(book->basin(p)) * std::exp(-near / 70);
+            // The weaker one fears the other's fleet there; everybody fears the mines, aircraft and submarines of a coast, the more the more a ship is worth.
+            const int b = book->basin(p);
+            const double much = b < 0 || needs_.empty() ? 0 : needs_[me][size_t(b)] / (needs_[me][size_t(b)] + 200.0);
+            const double dear = q.kind == Kind::Battleship || q.kind == Kind::Carrier ? 95 : q.kind == Kind::Cruiser ? 70 : 50;
+            return 60 * share(b) * std::exp(-near / 70) + dear * much * std::exp(-near / 120);
         };
         // Enemy ships he knows of: to be met at sea, or caught in their harbour.
         if ((major(q.kind) && c.knots >= 20) || q.kind == Kind::TorpedoBoat || q.kind == Kind::FastBoat) for (size_t o = 0; o < files.size() && o < squadrons.size(); ++o) {
@@ -134,6 +157,7 @@ void Navy::think(const Shore& s, int k) {
             static const double kinds[] = {900, 250, 160, 11, 5, 0, 3, 4, 3, 5, 4, 90, 3, 1};
             double theirs = kinds[std::min<int>(f.kind, 13)] * std::max<int>(1, f.ships);
             for (auto& b : batteries) if (!b.given && b.left > 100 && s.enemies(me, b.nation) && apart(b.at, f.at) < b.guns.range * 0.8) theirs += 9 * b.guns.number * std::pow(b.guns.calibre / 150.0, 2) * (port ? 1 : 0.5);
+            if (q.kind <= Kind::Cruiser && theirs < 60 && !port) continue;             // too large for so little
             const double odds = ours / std::max(0.5, theirs);
             if (odds < (port ? 0.45 : 0.9)) continue;
             const double value = 24 + 16 * std::min(1.5, odds) + 4 * std::log2(1 + theirs) - d * 0.12 - age * 1.0 - danger(f.at);
@@ -149,12 +173,12 @@ void Navy::think(const Shore& s, int k) {
             const double d = apart(here, n.at) / 1852;
             if (d > 250) continue;
             const bool old = c.knots < 22 && c.guns.calibre >= 200;
-            const double value = (old ? 62 : q.kind == Kind::Gunboat ? 45 : q.kind == Kind::Destroyer ? 34 : 20) + std::min(25.0, n.worth / 40.0) - d * 0.1;
+            const double value = (old ? 62 : q.kind == Kind::Gunboat ? 45 : q.kind == Kind::Destroyer ? 34 : 20) + std::min(25.0, n.worth / 40.0) - d * 0.1 - danger(n.at) * 0.5;
             idea(Order::Support, n.at, 0, Why::Land, value);
         }
         // Submarines before his own coast, and mines.
         if (q.kind == Kind::Escort || q.kind == Kind::Minesweeper || q.kind == Kind::TorpedoBoat || q.kind == Kind::Destroyer) {
-            for (size_t o = 0; o < files.size(); ++o) if (const Sight& f = files[o]; f.hour >= 0 && f.kind == uint8_t(Kind::Submarine) && s.enemies(me, squadrons[o].nation) && hour - f.hour < 24 && !(f.flags & Sight::Port)) if (const double d = apart(here, f.at) / 1852; d < 150) idea(Order::Hunt, f.at, 15000, Why::Enemy, 52 - d * 0.1 - (hour - f.hour) * 0.6);
+            for (size_t o = 0; o < files.size(); ++o) if (const Sight& f = files[o]; f.hour >= 0 && f.kind == uint8_t(Kind::Submarine) && s.enemies(me, squadrons[o].nation) && hour - f.hour < 24 && !(f.flags & Sight::Port)) if (const double d = apart(here, f.at) / 1852; d < 150) idea(Order::Hunt, f.at, 15000, Why::Enemy, 52 - d * (major(q.kind) ? 0.12 : 0.35) - (hour - f.hour) * 0.6 - danger(f.at));
             if (q.kind == Kind::Minesweeper) for (auto& m : mines) if (m.left > 0 && (m.known >> me & 1) && s.enemies(me, m.nation)) if (const double d = apart(here, m.a) / 1852; d < 200) idea(Order::Sweep, {(m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2}, 8000, Why::Mines, 58 - d * 0.08);
         }
         if (q.kind == Kind::Submarine && q.sea() && q.task.order != Order::Stay) ideas.push_back({q.task, Why(q.why), 50});       // stays out while it can

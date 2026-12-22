@@ -24,7 +24,7 @@ const char* words(Why k) {
     return w[std::min(int(k), int(Why::kWhys) - 1)];
 }
 const char* words(Cause c) {
-    static const char* w[] = {"by gunfire", "by torpedo", "by a mine", "by bombs", "wrecked", "scuttled", "interned", "taken"};
+    static const char* w[] = {"by gunfire", "by torpedo", "by a mine", "by bombs", "by depth charges", "scuttled", "interned", "taken"};
     return w[int(c)];
 }
 
@@ -383,15 +383,18 @@ void Navy::sail(const Shore& s, int k) {
     default: {                                                  // up and down about the place
         const double a = chance(k, 2) * 2 * kPi, r = t.reach * (0.45 + 0.5 * chance(k, 3));
         const Point here = along(q, q.gone);
+        bool hot = false;
         for (int n = 0; n < 8; ++n) {
             const double b = a + n * kPi / 4;
             const Point p{int32_t(t.at.x + std::cos(b) * r), int32_t(t.at.y + std::sin(b) * r)};
             if (!book->water.open(p) || (q.sea() && apart(p, here) < t.reach * 0.4)) continue;
             bool fire = false;                                  // not under guns on the shore
             for (auto& o : batteries) fire |= !o.given && o.left > 100 && s.enemies(q.nation, o.nation) && apart(o.at, p) < std::min(o.guns.range * 0.8, 17000.0) + 1500;
-            if (fire && n < 7) continue;
+            hot |= fire;
+            if (fire) continue;
             if (head(s, k, p, -1)) return;
         }
+        if (hot && !q.held) { q.task = {}, q.why = int16_t(Why::TooStrong), q.rest = hour + 12; if (q.sea()) home(); return; }          // nothing to be done there but be shot at
         if (const int near = book->water.nearest(t.at); near >= 0) head(s, k, book->water.middle(near), -1);
         return;
     }
@@ -482,7 +485,7 @@ int Navy::haven(const Shore& s, int k, bool neutral) const {
         const bool ours = o == q.nation, friends = s.lets(q.nation, o);
         if (neutral ? friends || s.war(o) : !friends) continue;
         // To a friend's port only when there is none of one's own near by.
-        if (const double d = apart(p.at, here) * (ours ? 1 : 1.6) + (p.size < 2 ? 60000 : 0); d < far) far = d, best = int(i);
+        if (const double d = apart(p.at, here) * (ours ? 1 : 1.6) * (neutral ? 0.6 + 0.8 * chance(k, 9, int(i)) : 1) + (p.size < 2 ? 60000 : 0); d < far) far = d, best = int(i);
     }
     return best;
 }
@@ -604,7 +607,9 @@ void Navy::settle(const Shore& s) {
             Point to = q.task.at;
             for (auto& p : book->plans) if (p.nation == q.nation && p.task.order == Order::Lay && p.task.at == q.task.at) to = p.to;
             if (n > 0) {
-                mines.push_back({q.nation, q.task.at, to, int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, 1ull << q.nation, false});
+                uint64_t told = 1ull << q.nation;               // neutrals are warned of it, and friends
+                for (int o = 1; o < kNations; ++o) if (!s.enemies(q.nation, uint8_t(o))) told |= 1ull << o;
+                mines.push_back({q.nation, q.task.at, to, int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, told, false});
                 coming.push_back({hour, 3000, q.task.at, q.nation, 0, 1, true, int32_t(k), -1, q.name + ": " + std::to_string(n) + " mines laid " + this->place(q.task.at)});
             }
             q.task = {}, q.why = int16_t(Why::Home), sail(s, int(k));

@@ -13,7 +13,8 @@ double shell(int mm) { return 45.3 * std::pow(mm / 150.0, 3); }                /
 double rounds(int mm) { return mm >= 330 ? 1.6 : mm >= 250 ? 2.2 : mm >= 200 ? 3 : mm >= 145 ? 5.5 : mm >= 115 ? 8 : 10; }         // a minute and gun in a fight; half of what they could on a range
 int magazine(int mm) { return mm >= 250 ? 100 : mm >= 200 ? 130 : mm >= 145 ? 150 : 180; }        // rounds a gun
 // Chance of a shell to hit a ship 110 m long that lies still or steams straight on: with the target's speed (fire()) some 2 or 3 % for heavy guns
-// at 15 km, 1 % for destroyers' guns at eight, as in most actions of the war. In a harbour moles, sheds and other ships hide most of it.
+// at 15 km, 1 % for destroyers' guns at eight, as in most actions of the war. A target under way is somewhere else when the shells arrive, the more the
+// farther, the faster and the smaller it is. In a harbour moles, sheds and other ships hide most of it.
 double aim(int mm, double range, int most) { return 0.07 * (0.6 + mm / 400.0) * std::exp(-range / (most * 0.30 + mm * 6.0)); }
 // Thousandths of a ship's life that a hit costs: some twelve 15 cm shells for a destroyer, forty 20 cm ones for a cruiser. Armour that is not pierced keeps out four fifths.
 double harm(double kg, int tons) { return 530 * kg / std::pow(double(tons), 0.75); }
@@ -67,8 +68,8 @@ struct Tactics {
         blow(cause == Cause::Mine ? Blow::Mine : cause == Cause::Torpedo ? Blow::Torpedoed : cause == Cause::Bombs ? Blow::Bombed : Blow::Hit, second, target, at);
         if (h > 160 && !below) blow(Blow::Fire, second, target, at);
         if (t.hull > 0 && t.flood < 1000) return;
-        static const char* how[] = {"sunk by gunfire", "torpedoed", "mined", "bombed"};
-        n.give(target, State::Sunk, cause, by, at, second, std::string(how[std::min(int(cause), 3)]) + ", " + n.place(at));
+        static const char* how[] = {"sunk by gunfire", "torpedoed", "mined", "bombed", "sunk by depth charges"};
+        n.give(target, State::Sunk, cause, by, at, second, std::string(how[std::min(int(cause), 4)]) + ", " + n.place(at));
         blow(Blow::Sunk, std::min(3599, second + 60 + int(n.chance(target, 43) * 1200)), target, at);
         n.tell(second, at, t.nation, by, t.kind <= Kind::Cruiser ? 3 : t.kind <= Kind::Submarine || t.kind == Kind::Minelayer || t.kind == Kind::CoastShip ? 2 : 1, t.name + (cause == Cause::Mine ? " strikes a mine and sinks " : cause == Cause::Bombs ? " is sunk by aircraft " : cause == Cause::Torpedo ? " is torpedoed and sinks " : " is sunk ") + n.place(at), n.ships[size_t(target)].squadron, target);
     }
@@ -81,7 +82,7 @@ struct Tactics {
         const int fired = draw(shots, by + 5000, 44, k);
         if (!fired) return;
         store = int16_t(std::max(0, store - draw(1000.0 * fired / (std::max<int>(1, g.number) * magazine(g.calibre)), by + 5000, 45, k)));
-        double p = aim(g.calibre, range, g.range) * std::sqrt(size / 110.0) * seen * (0.4 + skill / 800.0) * (harbour ? 0.3 : speed > 5 ? 1 / (1 + speed / 25) : 1.5);
+        double p = aim(g.calibre, range, g.range) * std::sqrt(size / 110.0) * seen * (0.4 + skill / 800.0) * (harbour ? 0.3 : speed > 5 ? 1 / (1 + range / 5400 * speed / 25 * std::min(1.0, 110.0 / size)) : 1.5);
         Salvo v;
         v.what = Salvo::Gun, v.second = int16_t(std::clamp(second, 0, 3599)), v.by = by, v.at = target, v.calibre = g.calibre, v.shots = uint8_t(std::min(fired, 250));
         v.flight = int16_t(std::min(900.0, range / 45));        // a mean of 450 m a second
@@ -276,7 +277,7 @@ struct Tactics {
         uint8_t nation[2] = {0, 0};
         for (Party& p : all) if (!nation[p.side]) nation[p.side] = n.squadrons[size_t(p.squadron)].nation, who[p.side] = n.squadrons[size_t(p.squadron)].name;
         for (size_t b = 0; b < works.size(); ++b) if (!nation[side[b]]) nation[side[b]] = n.batteries[size_t(works[b])].nation, who[side[b]] = n.batteries[size_t(works[b])].name;
-        if (nation[0] && nation[1]) n.tell(from, c.at, nation[0], nation[1], 1, who[0] + " exchanges fire with " + who[1] + " " + n.place(c.at), all[0].squadron);
+        if (nation[0] && nation[1]) n.tell(from, c.at, nation[0], nation[1], works.empty() || std::any_of(all.begin(), all.end(), [&](const Party& p) { return p.side == 1; }) ? 1 : 0, who[0] + " exchanges fire with " + who[1] + " " + n.place(c.at), all[0].squadron);
     }
 };
 
@@ -378,7 +379,7 @@ void Navy::meetings(const Shore& s) {
             Salvo v;
             v.what = Salvo::Charge, v.by = targets[0], v.at = boat, v.x = p, v.shots = 5, v.calibre = 0;
             for (int k = 0; k < 6; ++k) v.second = int16_t(std::min(3590, when + 120 + k * 90)), v.x = off(p, k, 150 + 60 * k), salvoes.push_back(v);
-            if (luck < 0.016f) t.hurt(boat, 5000, 0, true, o.nation, Cause::Guns, p, std::min(3599, when + 300), 800);
+            if (luck < 0.016f) t.hurt(boat, 5000, 0, true, o.nation, Cause::Charges, p, std::min(3599, when + 300), 800);
             else if (luck < 0.16f) { Ship& x2 = will(boat); x2.hull = int16_t(std::max(100, x2.hull - 120 - int(chance(b, 65, a) * 350))), x2.engine = int16_t(std::max(200, x2.engine - int(chance(b, 66, a) * 400))); tell(when, p, u.nation, o.nation, 1, ships[size_t(boat)].name + " is damaged by depth charges " + place(p), a, boat, true); }
             Sight& f = known[o.nation][size_t(a)];
             f = {hour, p, -1, 1, uint8_t(Kind::Submarine), 0};
@@ -446,7 +447,7 @@ void Navy::minefields(const Shore& s) {
                 if (f.known >> q.nation & 1) f.left = int16_t(std::max(0, f.left - std::max(1, f.left * fit(q) / 700)));
                 else if (chance(k, 80, int(m)) < 0.02f) f.known |= 1ull << q.nation;
             }
-            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.9f) continue;                 // goes round it, or through the gap
+            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap
             // Does the way of this hour cross it?
             for (size_t i = 0; i + 1 < q.path.size(); ++i) {
                 const Point a = q.path[i], b = q.path[i + 1];
@@ -498,7 +499,7 @@ void Navy::raids(const Shore& s) {
         if (mark < 0 || dark(files[size_t(mark)].at, 1800) || sight(files[size_t(mark)].at, hour) < 8000) continue;
         const Squadron& q = squadrons[size_t(mark)];
         // A group that has ships within reach flies against them about once a day; more for a prize.
-        if (chance(g.group, 90, mark) > 0.03 + 0.03 * std::min(1.5, best / 60)) continue;
+        if (chance(g.group, 90, mark) > 0.015 + 0.05 * std::min(1.2, best / 70)) continue;
         const int second = 300 + int(chance(g.group, 91) * 2700);
         const Pose where = lead(mark, second);
         const Point here{int32_t(where.x), int32_t(where.y)};
@@ -521,7 +522,7 @@ void Navy::raids(const Shore& s) {
             const Point w{int32_t(at_.x), int32_t(at_.y)};
             const bool still = at_.speed < 2;
             // One bomb. Of 33 dive bombers over moving ships on 1 September none hit, and most near misses told; two days later a dozen put four into Wicher at her berth.
-            const double base = g.torpedo && !still ? 0.05 : g.dive ? (still ? 0.13 : 0.022) : (still ? 0.025 : 0.005);
+            const double base = g.torpedo && !still ? 0.05 : g.dive ? (still ? 0.10 : 0.022) : (still ? 0.02 : 0.005);
             const double hit = base * std::sqrt(c.length / 110.0) * g.quality / 100.0 / (1 + flak / 90);
             const float luck = chance(g.group, 94, p);
             const int sec = std::min(3590, second + p * 12);

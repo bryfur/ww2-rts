@@ -63,19 +63,21 @@ def loads(v, h, load, bed, top, bows=4, mat='tilt'):
         for s, a in ((1, 0), (-1, n)):
             for i in range(n): v.place(f'seat_{2 + a + i}', (x1 - .40 - i * .52, s * (hw - .28), z + .44), (0, -s, 0))
     if load == 'crates':
-        for i in range(int((l - .3) / .66)):
+        for i in range(int((l - .3) / .66)) if L < 2 else ():
             for y in (-.62, -.22, .20, .62):
-                n = rnd.choice((1, 2, 2, 3, 3) if L == 0 else (2,))
+                n = rnd.choice((1, 2, 2, 3, 3))
                 for q in range(n): crate(h, x1 - .42 - i * .66 + rnd.uniform(-.02, .02), y + rnd.uniform(-.02, .02), z + q * .285, turn=rnd.uniform(-4, 4))
-        if L in (1, 2): h.box(x0 + .1, x1 - .08, -hw + .15, hw - .1, z, z + .58, 'crate', 2, 'z-')
+        if L >= 2: h.box(x0 + .1, x1 - .08, -hw + .15, hw - .1, z, z + .70, 'crate', 3, 'z-')
     if load == 'drums':
+        if L == 3: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 3, 'z-')
         for i in range(int((l - .2) / .62)):
             for y in (-.68, 0, .68):
                 if rnd.random() < .92: barrel_(h, x1 - .38 - i * .62, y, z)
-        if L == 2: h.box(x0 + .2, x1 - .1, -hw + .15, hw - .15, z, z + .85, 'paint', 2, 'z-')
+        if L == 2: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 2, 'z-')
     if load == 'sheet':                                          # a load under a lashed sheet
         pts = [(x0 + .10, hw - .08, zs - .05), (x1 - .08, hw - .08, zs - .05), (x0 + .35, hw * .72, zs + .52), (x1 - .30, hw * .70, zs + .62), (x0 + l * .45, hw * .55, zs + .78), (x0 + .5, hw * .2, zs + .66)]
-        h.convex([(x, s * y, q) for x, y, q in pts for s in (1, -1)], 'canvas', 2)
+        if L == 3: pts = [pts[i] for i in (0, 1, 2, 3)]
+        h.convex([(x, s * y, q) for x, y, q in pts for s in (1, -1)], 'canvas', 3, skip=lambda q, c: q.z < -.9)
         for i in range(4):
             x = x0 + .5 + (l - .9) * i / 3
             for s in (1, -1): h.tube([(x, s * (hw + .01), zs - .3), (x, s * (hw - .08), zs - .02), (x, s * hw * .74, zs + .55 + .02)], .010, 3, 'rope', 0, caps=False)
@@ -168,6 +170,7 @@ def krupp(v, load='men'):
     bumper(h, 2.55, .80, .56, .09, bend=.02)
     with h.at(frame((2.552, 0, .56), (1, 0, 0))): number_plate(h, .40, .085)
     # The open cab
+    if L == 3: [h.poly([(1.3, a, .98), (2.35, a, .98), (2.35, b, .98), (1.3, b, .98)], lod=3) for a, b in ((.42, .96), (-.96, -.42))]; h.box(.05, 1.18, -.90, .90, .55, .95, 'leather', 3, 'z-')
     h.box(.05, 1.18, -.66, .66, .60, .66, 'boards', 2); h.box(1.10, 1.18, -.66, .66, .60, 1.30, 'paint', 2, 'z-'); windscreen(h, 1.12, 1.30, .64, .50, .10)
     if L < 2:
         steering(h, (.74, .33, 1.24), .20, 40)

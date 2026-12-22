@@ -15,4 +15,4 @@ names = [a for a in sys.argv[sys.argv.index('--') + 1:] if a[0] != '-' and a not
 for n in names:
     m = next((m for m, k in WHERE.items() if n in k.split()), None)
     if not m: raise SystemExit(f'no vehicle {n}')
-    b, scheme, seed = importlib.import_module(m).KINDS[n]; make(n, b, scheme, seed=seed)
+    b, scheme, seed, *kind = importlib.import_module(m).KINDS[n]; make(n, b, scheme, seed, *kind)

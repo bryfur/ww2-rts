@@ -234,6 +234,7 @@ bool load(const std::string& folder, Files& f, std::string& error) {
         Fact x{monthOf(day), t.at(i, "text"), t.at(i, "source"), t.at(i, "confidence")};
         std::istringstream place(t.at(i, "place"));
         if (place >> x.lon >> x.lat) x.placed = true; else if (!t.at(i, "place").empty()) return fail(t, i, "place is not a longitude and a latitude");
+        x.by = t.at(i, "by");
         d.facts.push_back(x);
     }
 

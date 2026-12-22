@@ -50,6 +50,7 @@ class EconomyLayer : public app::Layer {
     size_t tab_ = 0;
     Policy draft_, seen_, held_;                // on the table; in force when last looked at; as it was when a dial of the allotment was gripped
     int month_ = -1;
+    bool figures_ = false;                      // the second leaf of a long month
     int back_ = 0;                              // months back on the page Report; -1: the whole war
     std::string grip_;                          // the dial held by the pointer
     struct Hot { Rect r; std::function<void(float)> press; std::string dial; };
@@ -359,7 +360,7 @@ private:
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        if (!first) for (auto* f : record(*files_.data, m.month)) tell.push_back(f->text + " [" + f->source + "]");
+        if (!first) for (auto* f : record(*files_.data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
         for (const char* w : {"Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
@@ -383,26 +384,33 @@ private:
             for (auto& f : files_.data->facts) end = std::max(end, f.month);
             for (auto* f : record(*files_.data, end)) lines.push_back(f->text + " [" + f->source + "]");
         } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
-        for (float size = 12; size >= 8; size -= 0.5f) {        // first measured, then written
-            bool fits = false;
-            for (int pass = 0; pass < 2; ++pass) {
+        // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
+        const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record", 0) == 0; });
+        auto fits = [&](float least, bool write) {
+            for (float size = 12; size >= least; size -= 0.5f) for (int pass = 0; pass < 2; ++pass) {      // first measured, then written
                 Rect r = a;
                 y = top;
                 bool over = false;
                 for (auto& l : lines) {
                     auto wrapped = p.wrap(l, size, r.x1 - r.x0);
-                    if ((l.rfind("From the record", 0) == 0 || y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 44 * s) && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
+                    if (((l.rfind("From the record", 0) == 0 && &l != &lines[0]) || y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 44 * s) && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
                     for (auto& q : wrapped) { y += (size + 3.5f) * s; if (pass) p.type(r.x0, y, q, size, kInk); }
                     y += 6 * s, over |= y > r.y1 - 40 * s;
                 }
-                if (!pass && !(fits = !over || size <= 8)) break;
+                if (over && size - 0.5f >= least) break;
+                if (!write) return !over;
+                if (pass) return true;
             }
-            if (fits) break;
-        }
+            return false;
+        };
+        const bool leaves = page >= 0 && record != lines.end() && !fits(10, false);
+        if (leaves) { if (figures_) lines.erase(record, lines.end()); else lines.erase(lines.begin(), record); }
+        fits(8, true);
         const float by = a.y1 - 30 * s;
-        button(p, {a.x0, by, a.x0 + 130 * s, by + 32 * s}, "Earlier", page < last, kInk, [this, page](float) { back_ = page + 1; });
-        button(p, {a.x0 + 142 * s, by, a.x0 + 272 * s, by + 32 * s}, "Later", page > 0, kInk, [this, page](float) { back_ = page - 1; });
-        button(p, {a.x0 + 284 * s, by, a.x1, by + 32 * s}, page < 0 ? "Back to the months" : "What was done in all", true, kInk, [this, page](float) { back_ = page < 0 ? 0 : -1; });
+        button(p, {a.x0, by, a.x0 + 84 * s, by + 32 * s}, "Earlier", page < last, kInk, [this, page](float) { back_ = page + 1; });
+        button(p, {a.x0 + 92 * s, by, a.x0 + 166 * s, by + 32 * s}, "Later", page > 0, kInk, [this, page](float) { back_ = page - 1; });
+        button(p, {a.x0 + 174 * s, by, a.x0 + 298 * s, by + 32 * s}, figures_ ? "The record" : "The figures", leaves, kInk, [this](float) { figures_ = !figures_; });
+        button(p, {a.x0 + 306 * s, by, a.x1, by + 32 * s}, page < 0 ? "The months" : "The whole war", true, kInk, [this, page](float) { back_ = page < 0 ? 0 : -1; });
     }
 
     void shares(ui::Paint& p, Rect r, Rect beside) {

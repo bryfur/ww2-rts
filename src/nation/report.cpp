@@ -115,8 +115,10 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.month < monthOf(day_)) {
         const auto told = record(D, m.month);
         say("From the record of the war as it was:");
-        for (auto* f : told) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f->source + "]");
+        auto tell = [&](bool others) { for (auto* f : told) if (f->by.empty() != others) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f->source + "]"); };
+        tell(false);
         say("This record is not complete. In every month of the war Germans murdered, starved, deported and robbed people in the lands they held.");
+        if (std::any_of(told.begin(), told.end(), [](auto* f) { return !f->by.empty(); })) say("What the forces and the police of other states did:"), tell(true);
     }
     return out;
 }

@@ -90,7 +90,7 @@ struct Type {                                   // establishment of a division
     int need[kKinds] = {};
     int becomes = -1;                           // what it can be turned into, with its men and weapons
 };
-struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; };    // the record: what was done. The rules never read it
+struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; std::string by{}; };    // the record: what was done; by: the state whose forces did it, where it was not Germany. The rules never read it
 struct Pipeline { int plant; int month; int64_t amount; };                    // capacity already being built when the war starts
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
 struct Data {

@@ -250,3 +250,15 @@ planes6.py ju86
 planes6.py wal
 planes6.py he45_wide
 planes6.py ju86_wide
+# a-axis: the German army's guns before the war
+early_guns.py lefh16
+early_guns.py lefh16_1936
+early_guns.py pak36
+early_guns.py lefh18
+early_guns.py leig18
+early_guns.py sig33
+early_guns.py sfh18
+early_guns.py k18
+early_guns.py fk16
+early_guns.py flak30
+early_guns.py flak18

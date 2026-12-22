@@ -122,6 +122,39 @@ machine-gun wagon	Germany	WagonMg_1936 WagonMg	1937-07-12	1939-01-01
 # Engineers' gear and what other armies had of these types: no dates known.
 # Polish tankettes: both kinds served side by side; two to one is assumed.
 TKS tankette	Poland	Tks Tks Tk3
+# The German army's guns before the war (tools/assets/guns/early_guns.py). _1936: the coat of three colours, given up by the order of 12 July 1937; how long repainting took is assumed, as with the vehicles. Until the leFH 18 came
+# to all, most batteries still had the leFH 16; until the MG 34, every heavy machine gun was an MG 08: that it was so is known, the years in which the mixture turned are assumed.
+105 mm howitzer	Germany	Howitzer105	1939-01-01	
+105 mm howitzer	Germany	Howitzer105Old_1936 Howitzer105Old_1936 Howitzer105_1936		1937-07-12
+105 mm howitzer	Germany	Howitzer105Old_1936 Howitzer105_1936 Howitzer105Old Howitzer105 Howitzer105	1937-07-12	1939-01-01
+heavy machine	Germany	GermanHmg	1939-03-01	
+heavy machine	Germany	GermanHmg08		1937-01-01
+heavy machine	Germany	GermanHmg08 GermanHmg08 GermanHmg	1937-01-01	1938-07-01
+heavy machine	Germany	GermanHmg08 GermanHmg GermanHmg	1938-07-01	1939-03-01
+37 mm Pak 36	Germany	Pak36	1939-01-01	
+37 mm Pak 36	Germany	Pak36_1936		1937-07-12
+37 mm Pak 36	Germany	Pak36_1936 Pak36	1937-07-12	1939-01-01
+75 mm infantry gun	Germany	InfGun75	1939-01-01	
+75 mm infantry gun	Germany	InfGun75_1936		1937-07-12
+75 mm infantry gun	Germany	InfGun75_1936 InfGun75	1937-07-12	1939-01-01
+150 mm infantry gun	Germany	InfGun150	1939-01-01	
+150 mm infantry gun	Germany	InfGun150_1936		1937-07-12
+150 mm infantry gun	Germany	InfGun150_1936 InfGun150	1937-07-12	1939-01-01
+150 mm howitzer	Germany	Howitzer150	1939-01-01	
+150 mm howitzer	Germany	Howitzer150_1936		1937-07-12
+150 mm howitzer	Germany	Howitzer150_1936 Howitzer150	1937-07-12	1939-01-01
+105 mm gun	Germany	Gun105	1939-01-01	
+105 mm gun	Germany	Gun105_1936		1937-07-12
+105 mm gun	Germany	Gun105_1936 Gun105	1937-07-12	1939-01-01
+75 mm field	Germany	German75	1939-01-01	
+75 mm field	Germany	German75_1936		1937-07-12
+75 mm field	Germany	German75_1936 German75	1937-07-12	1939-01-01
+20 mm anti-aircraft	Germany	Flak20	1939-01-01	
+20 mm anti-aircraft	Germany	Flak20_1936		1937-07-12
+20 mm anti-aircraft	Germany	Flak20_1936 Flak20	1937-07-12	1939-01-01
+88 mm anti-aircraft	Germany	Flak88	1939-01-01	
+88 mm anti-aircraft	Germany	Flak88_1936		1937-07-12
+88 mm anti-aircraft	Germany	Flak88_1936 Flak88	1937-07-12	1939-01-01
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
 lorry	Slovakia	SlovakTruck
@@ -212,7 +245,6 @@ motorcycle	Poland	Sokol1000
 25-pounder	*	Gun25pdr
 120 mm mortar	*	Mortar120
 75 mm field	France	Canon75 Canon75Tyres
-75 mm field	Germany	German75
 75 mm field	Poland	Field75 Field75Putilov
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76

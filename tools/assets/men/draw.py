@@ -142,7 +142,7 @@ def default(name):
 if __name__ == '__main__':
     from PIL import Image
     args = sys.argv[2:]
-    opt = dict(yaw=25, tilt=20, w=1800, gap=1.05, high=2.0, q=0, ss=2, low=-0.12)
+    opt = dict(yaw=25, tilt=20, w=1800, gap=1.05, high=2.0, q=0, ss=2, low=-0.12, names=0)
     opt.update({k: float(v) for k, v in (x.split('=') for x in args if '=' in x)})
     out = []
     tex = picture()
@@ -164,4 +164,15 @@ if __name__ == '__main__':
                 things.append(figure(one, int(opt['q']), c, t, (0, (i - (len(cells) - 1) / 2) * gap, 0), yaw))
         h = int(opt['w'] * opt['high'] / wide)
         out.append(render(things, int(opt['w']), h, wide, V(0, 0, opt['high'] / 2 + opt['low']), 0, opt['tilt'], tex=tex, ss=int(opt['ss'])))
+        if opt['names']:
+            from PIL import ImageDraw
+            im = Image.fromarray(out[-1])
+            pen = ImageDraw.Draw(im)
+            last = None
+            for i, (what, clip, *_) in enumerate(cells):
+                t = what if opt['names'] == 1 else clip.split('+')[0]
+                if t != last:
+                    pen.text(((i + 0.06) * opt['w'] / len(cells), h - 13), t, fill=(20, 22, 18))
+                last = t
+            out[-1] = np.array(im)
     Image.fromarray(np.concatenate(out)).save(sys.argv[1])

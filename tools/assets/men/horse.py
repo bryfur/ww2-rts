@@ -290,8 +290,8 @@ def harness(m, q, leather, heavy=1.0):
 
 
 # ---- Colours ----  body, legs below the knee, mane and tail
-COATS = {'bay': (srgb('#6d4f3b'), srgb('#2e2520'), srgb('#241d19')), 'chestnut': (srgb('#7b5b43'), srgb('#6e4e38'), srgb('#83684d')), 'black': (srgb('#3b322c'), srgb('#2a2421'), srgb('#221d1b')),
-         'grey': (srgb('#a19d94'), srgb('#6d6863'), srgb('#b5b1a7')), 'dun': (srgb('#94795a'), srgb('#4a3a2a'), srgb('#372b20'))}
+COATS = {'bay': (srgb('#6a5039'), srgb('#2e2520'), srgb('#241d19')), 'chestnut': (srgb('#795c40'), srgb('#6e4e38'), srgb('#83684d')), 'black': (srgb('#3b322c'), srgb('#2a2421'), srgb('#221d1b')),
+         'grey': (srgb('#8d8980'), srgb('#6d6863'), srgb('#a19d93')), 'dun': (srgb('#94795a'), srgb('#4a3a2a'), srgb('#372b20'))}
 LEATHER, WOOL_G, WOOL_P, WOOL_S = srgb('#5d4331'), srgb('#6e6f69'), srgb('#7a7050'), srgb('#6b6a55')
 
 

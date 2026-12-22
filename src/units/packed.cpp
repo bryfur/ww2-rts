@@ -369,6 +369,13 @@ bool flownBy(uint16_t look) {
 }
 int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
+bool coveredBy(uint16_t look, float& x0, float& x1, float& y0, float& y1) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return false;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    x0 = m.foot[0], x1 = m.foot[3], y0 = m.foot[1], y1 = m.foot[4];
+    if (m.kind == render::Pack::Aircraft) y0 = -0.9f, y1 = 0.9f;
+    return x1 > x0 && y1 > y0;
+}
 uint16_t named(const std::string& name, const std::string& nation, int day) {
     static std::map<std::string, uint16_t> own;                 // models called by their own names stand behind those of looks.tsv in the table
     static const render::Pack* of = nullptr;

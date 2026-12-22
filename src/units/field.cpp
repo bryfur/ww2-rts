@@ -96,7 +96,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
         o.step = hyp(float(n.x - c.x), float(n.y - c.y)) / 10 / (std::max(1.0f, float(after->seconds() - b.seconds())) / 60);
         if (c.fired || n.fired || c.target >= 0 || c.suppression > 30) t.quiet = 1;
     }
-    o.moving = o.step > 2, o.firing = c.fired, o.suppression = c.suppression, o.dug = c.dug, o.seen = c.seen;
+    o.moving = o.step > 2, o.firing = c.fired, o.suppression = c.suppression, o.dug = c.dug, o.seen = c.seen, o.wire = c.wire, o.posts = c.works ? c.posts : 0;
     o.assault = c.order == sim::Order::Assault, o.fleeing = c.state == State::Routed || (c.state == State::Withdrawing && o.moving);
     const bool contact = c.fired || c.target >= 0 || c.suppression > 30 || (q && c.men < q->men);
     t.quiet = contact ? 0 : t.quiet + (q ? span : 1);
@@ -631,6 +631,25 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         }
         if (known) stand(i, p.x, p.y, s.dir, sheltered && (it.role == Item::Rifleman || it.role == Item::Leader || (it.role == Item::Weapon && it.direct)), false);
     }
+    // Works take sixteen men each: they are in them, and not in holes before them. First the machine guns with their crews. They fire from there too.
+    if (s.posts > 0 && s.form == Line && !s.moving) {
+        const auto works = known ? land.bunkers(s.x, s.y, 350, size_t(s.posts)) : std::vector<std::pair<float, float>>{};
+        int left_ = s.posts * 16, in = 0;
+        auto enter = [&](size_t i) {
+            Place& p = places_[i];
+            if (!works.empty()) {
+                const auto& w = works[size_t(in / 16) % works.size()];
+                p.x = w.first + cd * 2.6f + -sd * (float(in % 16) - 7.5f) * 0.3f, p.y = w.second + sd * 2.6f + cd * (float(in % 16) - 7.5f) * 0.3f, p.h = s.alert ? s.aim : s.dir;
+            }
+            p.ox = p.oy = 0, p.by = 0, p.hide = true;
+        };
+        for (size_t i = 0; i < c.items.size() && left_ > 0; ++i) if (c.items[i].role == Item::Weapon && c.items[i].inside && !t.out[i]) {
+            enter(i);
+            for (size_t k = 0; k < c.items.size(); ++k) if (c.items[k].role == Item::Crew && c.items[k].host == int16_t(i)) enter(k), ++in, --left_;
+        }
+        for (size_t part = 0; part < 3; ++part) for (size_t i = 0; i < c.items.size() && left_ > 0; ++i)       // some of every squad: the trench is not left empty at one end
+            if (i % 3 == part && (c.items[i].role == Item::Leader || c.items[i].role == Item::Rifleman) && !t.out[i]) enter(i), ++in, --left_;
+    }
     // Every other of those who look after the horses stands at the flank of one, 0.55 m from it.
     if (s.form == Rest && !s.moving && c.travel == Travel::Horse) {
         size_t first = 0, n = 0;
@@ -1017,8 +1036,9 @@ const Works& Field::worksOf(Track& t) {
     const Stance& s = t.s[2];
     const int dug = s.form == Line && !s.moving && t.s[1].form == Line ? s.dug : 0;
     // It is looked at anew when the picture would change: another place, another stage, a hand deeper, more of the land known.
-    const std::array<float, 5> of{s.x, s.y, s.dir, float(dug < kLinked ? 0 : dug / 25 + 1), float(land.seen(s.x, s.y))};
-    if (of != t.worksFor) t.worksFor = of, t.works = units::worksOf(*t.cast, s.x, s.y, s.dir, dug, t.seed, [&](float x, float y) { return roomAt(x, y); }), ++t.worksTurn;
+    const bool wired = (s.wire > 0 || !t.works.wire.empty()) && s.form == Line && !s.moving;       // what has been cut lies there still
+    const std::array<float, 5> of{s.x, s.y, s.dir, float((dug < kLinked ? 0 : dug / 25 + 1) * 2 + wired), float(land.seen(s.x, s.y))};
+    if (of != t.worksFor) t.worksFor = of, t.works = units::worksOf(*t.cast, s.x, s.y, s.dir, dug, wired, t.seed, [&](float x, float y) { return roomAt(x, y); }), ++t.worksTurn;
     return t.works;
 }
 Spot Field::middle(const Track& t, float f) {

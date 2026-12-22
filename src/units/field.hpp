@@ -32,6 +32,7 @@ struct Stance {
     Form form = Line;
     bool moving = false, firing = false, alert = false, assault = false, fleeing = false;
     int16_t suppression = 0, dug = 0, seen = 0;
+    int16_t wire = 0, posts = 0;                // before it, thousandths of what was laid; works that stand and have room for sixteen men each
     float step = 0;                             // metres a minute, in the beat that ended here
     std::vector<Spot> way;                      // the road a column stands on, from the rear forwards
     float here = 0;                             // how far along it the company's middle is

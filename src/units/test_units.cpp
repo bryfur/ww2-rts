@@ -357,7 +357,7 @@ int main() {
         size_t men = 0, off = 0, jumps = 0, near = 0, wires = 0;
         for (int type = 0; type < sim::typeCount(); ++type) for (const int dug : {600, 700, 880, 1000}) {
             const units::Cast& c = units::castOf(type, sim::Side::Germany);
-            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, 1234, {});
+            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, dug >= 950, 1234, {});
             if (dug < units::kLinked && !w.empty()) fail("a trench after an hour");
             if (dug < units::kLinked) continue;
             const float cd = std::cos(0.7f), sd = std::sin(0.7f);

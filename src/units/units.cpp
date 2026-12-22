@@ -16,6 +16,7 @@
 #include <future>
 #include <map>
 #include <tuple>
+#include <unordered_map>
 
 namespace app {
 namespace {
@@ -32,9 +33,11 @@ public:
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
         shown_ = g.paused || base.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
         people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
+        parked(v, g);
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
             s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
+            s->field.land.parked(lots_);
             s->field.picture(g.patient ? 1e9 : 4), s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();
@@ -200,6 +203,30 @@ private:
     int looked_ = -1;
     size_t watched_ = 0;
     std::map<std::tuple<int, int, std::string>, units::Cast> casts_;        // by outfit, or by type below 0; by whose figures it wears, whose army it is, and the age of looks.tsv; and by a dress of its own
+
+    // What stands about on this ground and does not move: cars, lorries, tents, huts, aircraft, stacks. Whoever has his place there goes round it.
+    void parked(View& v, const Game& g) {
+        lots_.clear();
+        const int day = int(std::floor(g.minutes() / 1440));
+        for (const Thing& t : g.things) {
+            if (t.z != 0 || t.pitch != 0 || t.roll != 0 || t.name == "CamoNet" || t.name == "DrillSquare_1" || std::hypot(t.x - v.camera.x, t.y - v.camera.y) > 3000) continue;
+            auto [it, fresh] = stood_.try_emplace(t.id, Stood{t.x, t.y, 20});
+            Stood& w = it->second;
+            if (std::hypot(t.x - w.x, t.y - w.y) > 0.05) w = {t.x, t.y, 0};
+            else if (w.pictures < 20) ++w.pictures;
+            if (w.pictures < 20 && !g.patient) continue;               // it drives, or has just come to a stop
+            const std::string* country = nullptr;
+            for (auto& c : v.world.countries) if (t.nation && c.id == t.nation) country = &c.name;
+            float x0, x1, y0, y1;
+            if (!units::coveredBy(units::named(t.name, country ? *country : std::string(), day), x0, x1, y0, y1)) continue;
+            const double c = std::cos(t.yaw), s = std::sin(t.yaw), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+            lots_.push_back({t.x + c * mx - s * my, t.y + s * mx + c * my, (x1 - x0) / 2 + 0.25f, (y1 - y0) / 2 + 0.25f, t.yaw});
+        }
+        if (stood_.size() > 4000) stood_.clear();
+    }
+    struct Stood { double x, y; int pictures; };
+    std::unordered_map<uint64_t, Stood> stood_;
+    std::vector<units::Land::Lot> lots_;
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {

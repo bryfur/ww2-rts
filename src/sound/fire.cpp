@@ -103,7 +103,8 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
         const float each = said < 0 ? h.rate * calm : float(said) * 6 / (float(guns) * mean);      // times a minute that a gun fires
         // A battery keeps its salvos and leaves rounds out; the others have more places in the timetable than they need.
         const bool counted = said > 0 && !battery;
-        const int turns = counted ? std::clamp(int(each * 1.8f) + 2, 2, 15) : int(std::ceil(h.rate));
+        const float need = each * float(guns) / 6;              // in ten seconds; and as many again as chance may ask for
+        const int turns = counted ? std::clamp(int(each + (3 * std::sqrt(need) + 3) * 6 / float(guns)) + 1, 2, 15) : int(std::ceil(h.rate));
         list.clear();
         for (int minute = from / 60; minute * 60 < to; ++minute) {
             const uint64_t key = now.seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(minute) << 32) ^ (uint64_t(index) << 8) ^ uint64_t(slot);
@@ -145,7 +146,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
         float left = float(said) * beats;
         for (const Due& o : list) {
             const float n = float(o.s.rounds);
-            if (left <= 0 || (left < n && std::fmod(o.s.chance * 7.31f, 1.0f) * n >= left)) break;
+            if (left <= 0 || (left < n && std::fmod(o.s.chance * 8, 1.0f) * n >= left)) break;
             out.push_back(o.s), left -= n;
         }
     };

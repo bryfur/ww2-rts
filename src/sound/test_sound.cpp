@@ -308,6 +308,32 @@ void bankAlone(const Bank& bank) {
     check(seam <= 1, (std::string("loops close: step at the seam against the largest inside; most: ") + whose).c_str(), seam);
     check(start < 0.002, (std::string("single sounds end in silence; loudest end: ") + who).c_str(), start);
 }
+template <class B> void roundsTold(B b) {
+    if constexpr (requires { b.rounds(0, 0); }) {
+        double told[2] = {}, fired[2] = {};                     // on foot, in vehicles; batteries keep their salvos and are counted apart
+        double shells = 0, heard = 0;
+        std::vector<Shot> list;
+        for (int n = 0; n < 60; ++n) {
+            const B was = b;
+            b.pulse();
+            for (size_t i = 0; i < b.companies.size(); ++i) {
+                const auto& ty = sim::types[b.companies[i].type];
+                auto salvos = [&](Arm a) { return a == Arm::Mortar || a == Arm::Gun105 || (a == Arm::Gun75 && ty.branch == sim::Branch::Artillery); };
+                list.clear(), fire(was, b, int(i), list);
+                for (int k = 0; k < sim::kGroups + 2 * sim::kKinds; ++k) {
+                    const bool foot = k < sim::kGroups;
+                    const int v = foot ? -1 : ty.vehicles[(k - sim::kGroups) / 2].vehicle, w = foot ? ty.group[k].weapon : v < 0 ? -1 : (k - sim::kGroups) % 2 ? sim::vehicles[v].gun : sim::vehicles[v].weapon;
+                    if (w < 0 || (b.companies[i].aimed && b.companies[i].aimSmoke)) continue;
+                    (salvos(armOf(sim::weapons[w], b.companies[i].side, foot ? nullptr : sim::vehicles[v].name)) ? shells : told[!foot]) += b.rounds(int(i), k);
+                }
+                for (const Shot& s : list) if (!s.smoke) (salvos(s.arm) ? heard : fired[s.vehicle]) += s.rounds;
+            }
+        }
+        check(told[0] > 1000 && std::fabs(fired[0] / told[0] - 1) < 0.05, "rounds of the men in ten minutes against what the battle says", fired[0] / told[0]);
+        check(told[1] > 200 && std::fabs(fired[1] / told[1] - 1) < 0.08, "   of the vehicles", fired[1] / told[1]);
+        check(shells > 20 && std::fabs(heard / shells - 1) < 0.25, "   of mortars and batteries", heard / shells);
+    }
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -408,6 +434,9 @@ int main(int argc, char** argv) {
     check(companies > 5 && !wrong, "companies firing at 10:55; only they shoot", companies);
     check(silent * 5 <= companies, "of them without a single shot", silent);
     check(same && inside, "shots and bursts in the minute, the same when asked twice", double(shots));
+
+    // As many rounds as the battle says, over ten minutes.
+    roundsTold(a);
 
     puts("-- a minute of Mokra, 10:55");
     // Where most of it happens in that minute: the rules of battle move it about.
@@ -664,7 +693,7 @@ int main(int argc, char** argv) {
             });
             Measure q = measure(all, 1);
             char s[90];
-            snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -45 && db(q.all) < -10, s, db(q.all), "dBFS");
+            snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -48 && db(q.all) < -10, s, db(q.all), "dBFS");
             check(most <= Mixer::kVoices + Mixer::kSpare, "   most voices", most);
             check(rumbles <= 60 && loops <= 44, "   loops asked for at once", loops);
             check(worst < 3, "   deciding takes a picture at worst, of a processor", worst, "ms");

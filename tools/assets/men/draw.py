@@ -142,7 +142,7 @@ def default(name):
         return 'DogStand'
     if name in horse.cattle.LOOKS:
         return 'CowStand'
-    if name.startswith('Horse'):
+    if name.startswith(('Horse', 'Mule')):
         return 'HorseStand'
     if name in dress.civil.PEOPLE:
         return 'Talk.1'

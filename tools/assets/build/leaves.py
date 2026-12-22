@@ -13,7 +13,7 @@ OUT = FOLDER
 def oval(p=1.0, wide=.32, tip=.6): return [(t, wide * math.sin(math.pi * t ** tip) ** p) for t in np.linspace(0, 1, 6)]
 OAK = [(0, .02), (.14, .07), (.24, .17), (.32, .11), (.46, .25), (.55, .15), (.70, .28), (.79, .19), (.90, .17), (1, .03)]
 LEAF = {   # outline, length, how many on a card, twig length share, colours dark/light (sRGB), bark painter
-    'oak': dict(shape=OAK, size=.125, n=430, col=((.20, .255, .095), (.375, .425, .165)), twig=(.33, .29, .235)),
+    'oak': dict(shape=OAK, size=.125, n=360, col=((.20, .255, .095), (.375, .425, .165)), twig=(.33, .29, .235)),
     'beech': dict(shape=oval(1, .33, .8), size=.09, n=560, col=((.17, .245, .085), (.35, .435, .15)), twig=(.40, .37, .33)),
     'lime': dict(shape=oval(.6, .46, .5), size=.095, n=480, col=((.215, .285, .105), (.41, .47, .20)), twig=(.32, .28, .23)),
     'birch': dict(shape=oval(1.2, .40, .55), size=.062, n=620, col=((.235, .30, .105), (.46, .50, .21)), twig=(.30, .22, .19), hang=1),
@@ -126,7 +126,7 @@ def needles(kind, seed, card):
             g = math.atan2(d[1], d[0]); k = q / len(tips); at = np.clip(at, .10, .90)
             for i in range(46): f = rng.random(); needle(at - np.array([math.cos(g), math.sin(g)]) * .10 * m * f, g + rng.gauss(0, .72), .105 * m * rng.uniform(.7, 1.1), .0085 * m, .02 + .4 * k + .001 * i, (lo + (hi - lo) * rng.random() ** .8) * (.55 + .55 * k), 0, .5 + .5 * k)
     elif kind in ('spruce', 'fir', 'larch'):                            # a flat bough: side shoots in pairs, each a brush of short needles
-        lo, hi = {'spruce': ((.105, .165, .105), (.275, .345, .185)), 'fir': ((.10, .165, .125), (.27, .345, .225)), 'larch': ((.235, .30, .125), (.47, .52, .235))}[kind]; lo, hi = np.array(lo), np.array(hi); S = []
+        lo, hi = {'spruce': ((.125, .18, .11), (.32, .385, .205)), 'fir': ((.10, .165, .125), (.27, .345, .225)), 'larch': ((.235, .30, .125), (.47, .52, .235))}[kind]; lo, hi = np.array(lo), np.array(hi); S = []
         main = [np.array([.5 + .012 * math.sin(i), .02 + i * .094]) for i in range(11)]; S.append((main, .013, .004)); n = 15
         for i in range(n):
             for sd in (-1, 1):
@@ -158,10 +158,13 @@ def bough(kind, seed, card, mats):
     A = [np.array([.5, .03]) + np.array([.02 * math.sin(i * 1.3 + seed), .09 * i]) for i in range(9)]
     m.tube([(*q, -.05) for q in A], [.016 - .0015 * i for i in range(9)], 4, kind, (.8,) * 3)
     spots = [(.5, .47, 0, .88)] + [(.5 + sd * .05, .02 + .115 * i, -sd * (1.12 - .13 * i), .86 - .02 * i) for i in range(5) for sd in (-1, 1)] + [(.5 + rng.uniform(-.14, .14), rng.uniform(.05, .40), rng.uniform(-.5, .5), .78) for _ in range(6)]
+    if not conif and kind not in ('reed', 'cypress'):                   # a clump as seen from outside the crown: twigs pointing every way, lighter in the middle, ragged at the rim
+        spots = [(.5 + .10 * math.cos(b), .5 + .10 * math.sin(b), b - math.pi / 2, rng.uniform(.62, .80)) for b in (6.283 * (i + rng.uniform(-.3, .3)) / 11 for i in range(11))] + [(.5 + .27 * math.cos(b), .5 + .27 * math.sin(b), b - math.pi / 2 + rng.uniform(-.9, .9) + math.pi * (i % 2), rng.uniform(.42, .56)) for i, b in enumerate(rng.uniform(0, 6.283) for _ in range(12))]; m.tri.clear()
     if kind == 'reed': spots = [(.27, .02, .03, .9), (.73, .02, -.03, .9), (.5, .02, 0, 1.1), (.4, .02, 0, 1.3), (.6, .02, 0, 1.2)]
-    order = list(range(len(spots))); rng.shuffle(order)
+    order = list(range(len(spots)))
+    if conif or kind in ('reed', 'cypress'): rng.shuffle(order)
     for q, i in enumerate(order):
-        x, y, a, k = spots[i]; k *= z * rng.uniform(.92, 1.08); d = np.array([-math.sin(a), math.cos(a)]); w = np.array([d[1], -d[0]]); o = np.array([x, y]); h = .02 + .02 * q; t = .68 + .32 * q / len(order)
+        x, y, a, k = spots[i]; k *= z * rng.uniform(.92, 1.08); d = np.array([-math.sin(a), math.cos(a)]); w = np.array([d[1], -d[0]]); o = np.array([x, y]); h = .02 + .02 * q; t = .84 + .16 * q / len(order)
         P = [o - w * k / 2, o + w * k / 2, o + w * k / 2 + d * k, o - w * k / 2 + d * k]; m.quad([(*map(float, p), h + .001 * j) for j, p in enumerate(P)], [(0, 0, 1)] * 4, kind, 'spray%d' % (rng.random() < .5), [(t,) * 3] * 4, [0] * 4)
     return m
 

@@ -33,6 +33,7 @@ std::string Words::goal(const app::Game& g, int32_t x, int32_t y) const { auto s
 const char* state(const sim::Company& c) {
     switch (c.state) {
     case sim::State::Gone: return "lost";
+    case sim::State::Left: return "left the field";
     case sim::State::Routed: return "running";
     case sim::State::Withdrawing: return "falling back";
     case sim::State::Stalled: return "pinned";
@@ -47,6 +48,7 @@ std::string Words::doing(const app::Game& g, const sim::Company& c) const {
     using namespace sim;
     const std::string here = at(g, c.x / 10, c.y / 10), there = goal(g, c.goalX / 10, c.goalY / 10);
     std::string s;
+    if (c.state == State::Left) return "Marched off.";
     if (c.state == State::Gone) return "Lost as a fighting unit " + here + ".";
     if (c.state == State::Routed) return "Broken and running " + here + ".";
     if (c.state == State::Withdrawing) return c.path.empty() ? "Pulling itself together " + here + "." : "Falling back to " + there + ".";

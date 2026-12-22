@@ -98,11 +98,13 @@ def spread(rng, P, ends, count, apart):
             if len(out) >= count: break
             if all(np.linalg.norm(P[i] - P[j]) > apart for j in out): out.append(i)
         t = set(out); ends = [i for i in ends if i not in t]; apart *= .8
+    first = list(out)
+    while first and len(out) < count: out.append(first[rng.randrange(len(first))])      # more cards than ends: some carry two or three
     return out
 class Crown:
     """What a tree's four levels share: the lumps, the skeleton, and where the light falls."""
-    def __init__(s, seed, kind, h, base, wide, r0, trunk, lum=None, lean=(0, 0), N=700, card=1.35, droop=.25, up=.12, step=.55, sway=1.0, dark=.42, limb=.035, face=.25, top='top', count=(850, 250, 48), **shape):
-        s.rng = random.Random(seed); s.kind, s.h, s.base, s.wide, s.card, s.droop, s.sway, s.dark, s.limb, s.face, s.top, s.count = kind, h, base, wide, card, droop, sway, dark, limb, face, top, count
+    def __init__(s, seed, kind, h, base, wide, r0, trunk, lum=None, lean=(0, 0), N=700, card=1.35, droop=.25, up=.12, step=.55, sway=1.0, dark=.42, limb=.035, face=.25, skirt=.38, clump=True, top='top', count=(850, 250, 48), **shape):
+        s.rng = random.Random(seed); s.kind, s.h, s.base, s.wide, s.card, s.droop, s.sway, s.dark, s.limb, s.face, s.top, s.count, s.skirt, s.clump = kind, h, base, wide, card, droop, sway, dark, limb, face, top, count, skirt, clump
         s.skeleton(lum, trunk, lean, N, up, step, r0, shape)
         s.LA = np.array(s.L); s.mid = np.array([lean[0], lean[1], base + (h - base) * .35]); far = np.zeros(len(s.P), int)
         for i in sorted(range(len(s.P)), key=lambda i: -depth(s.par, i)):
@@ -123,12 +125,15 @@ class Crown:
             q = thin(run, s.P, tol); R = [float(s.r[i]) for i in q]
             if q[0] == 0: R[0] *= 1.45                                  # the foot of the trunk
             m.tube([tuple(map(float, s.P[i])) for i in q], R, n if R[0] > .10 else max(3, n - 2), s.kind, (.92,) * 3, [max(0, .30 * s.sway * (s.P[i][2] / s.h - .25)) for i in q])
-    def cards(s, m, count, size, parts, seed=5, apart=.55, bend=.55):
+    def cards(s, m, count, size, parts, seed=5, apart=.55, bend=.55, clump=False):
         rng = random.Random(seed)
+        seen = set()
         for i in spread(rng, s.P, s.ends, count, size * apart):
-            p = s.P[i]; j = s.par[i]; d = p - s.P[j] if j >= 0 else np.array([0, 0, 1.0]); n = np.array(s.out(p)); d = d / (np.linalg.norm(d) + 1e-9) * .5 + n * .8 + np.array([rng.gauss(0, .35), rng.gauss(0, .35), rng.gauss(0, .25) - s.droop]); d /= np.linalg.norm(d)
-            f = n * .75 + np.array([rng.gauss(0, bend), rng.gauss(0, bend), rng.gauss(0, bend * .7) + s.face]); w = np.cross(d, f); w /= np.linalg.norm(w) + 1e-9; z = size * rng.uniform(.82, 1.2); o = p - d * z * .28
-            P = [tuple(map(float, q)) for q in (o - w * z / 2, o + w * z / 2, o + w * z / 2 + d * z, o - w * z / 2 + d * z)]; a, b = rng.uniform(-.08, .08), rng.uniform(-.06, .06); h = p[2] / s.h
+            p = s.P[i] + (np.array([rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, .7)]) * size * .28 if i in seen else 0); seen.add(i); j = s.par[i]; d = p - s.P[j] if j >= 0 else np.array([0, 0, 1.0]); n = np.array(s.out(p)); d = d / (np.linalg.norm(d) + 1e-9) * .5 + n * .8 + np.array([rng.gauss(0, .35), rng.gauss(0, .35), rng.gauss(0, .25) - s.droop]); d /= np.linalg.norm(d)
+            f = n * .75 + np.array([rng.gauss(0, bend), rng.gauss(0, bend), rng.gauss(0, bend * .7) + s.face]); w = np.cross(d, f); w /= np.linalg.norm(w) + 1e-9; z = size * rng.uniform(.82, 1.2); o = p - d * z * .28; vary = .08
+            if clump:                                                   # a round clump facing outwards, turned any way
+                f = n + np.array([rng.gauss(0, .42), rng.gauss(0, .42), rng.gauss(0, .30) + .12]); f /= np.linalg.norm(f); d = np.cross(f, np.array([rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)])); d /= np.linalg.norm(d); w = np.cross(d, f); o = p - d * z * .5; vary = .13
+            P = [tuple(map(float, q)) for q in (o - w * z / 2, o + w * z / 2, o + w * z / 2 + d * z, o - w * z / 2 + d * z)]; a, b = rng.uniform(-vary, vary), rng.uniform(-.06, .06); h = p[2] / s.h
             T = [(min(1, t * (1 + a + b)), min(1, t * (1 + a)), min(1, t * (1 + a - b))) for t in map(s.tone, P)]
             m.quad(P, [s.out(q) for q in P], s.kind, parts[rng.randrange(len(parts))], T, [min(1, s.sway * (.18 + .35 * h))] * 2 + [min(1, s.sway * (.45 + .55 * h))] * 2)
     def reach(s): return max(math.hypot(p[0], p[1]) for p in s.leafy) + s.card * .75       # half the side of the picture from above
@@ -136,23 +141,23 @@ class Crown:
         b = [lz + rz * math.sqrt(q) for lx, ly, lz, rx, rz in s.L for q in (1 - ((x - lx) ** 2 + (y - ly) ** 2) / (rx * 1.08) ** 2,) if q > 0]; return max(b) if b else s.base + (s.h - s.base) * .15
     def dome(s, m, n=7, ring=.6):
         """The farthest level: a cap in the shape of the crown wearing its picture from above, and a sliver of trunk."""
-        R = s.reach(); A = [(math.cos(6.283185 * k / n), math.sin(6.283185 * k / n)) for k in range(n)]; low = s.base + (s.h - s.base) * .08
+        R = s.reach(); A = [(math.cos(6.283185 * k / n), math.sin(6.283185 * k / n)) for k in range(n)]; low = s.base + (s.h - s.base) * s.skirt
         def at(x, y, z, t): return ((x, y, z), s.out((x * .9, y * .9, max(z, low))), tuv(s.kind, s.top, .5 + x / R * .5, .5 + y / R * .5), (t, t, t, .4))
-        o = [at(c * R * .97, q * R * .97, low, .62) for c, q in A]; i = [at(c * R * ring, q * R * ring, s.roof(c * R * ring, q * R * ring), .95) for c, q in A]; c = at(0, 0, s.roof(0, 0), 1.0)
+        o = [at(c * R * .97, q * R * .97, low, .75) for c, q in A]; i = [at(c * R * ring, q * R * ring, s.roof(c * R * ring, q * R * ring), .95) for c, q in A]; c = at(0, 0, s.roof(0, 0), 1.0)
         for k in range(n): j = (k + 1) % n; m.fan([o[k], o[j], i[j], i[k]]); m.fan([i[k], i[j], c])
         t = s.P[0]; r = float(s.r[0]) * 1.3
         for a, b in ((1, 0), (0, 1)): m.fan([((float(t[0]) + a * k * r, float(t[1]) + b * k * r, z), (b * .9, -a * .9, .3), tuv(s.kind, 'bark', u, v), (.8, .8, .8, 0)) for k, z, u, v in ((-1, -.5, 0, 0), (1, -.5, 1, 0), (0, s.base + 1.5, .5, 1))])
     def levels(s):
         near, mid, far = s.count
         a, b, c, d = Card(), Card(), Card(), Card()
-        s.wood(a, s.limb, 6, .10); s.cards(a, near, s.card, ('spray0', 'spray1'))
-        s.wood(b, max(.09, s.limb * 2), 4, .30); s.cards(b, mid, s.card * 1.75, ('bough0', 'bough1'), 6)
-        s.wood(c, max(.17, s.limb * 3), 3, .8); s.cards(c, far, s.card * 3.0, ('bough0', 'bough1'), 7, .5, .4)
+        s.wood(a, s.limb, 6, .16); s.cards(a, near, s.card, ('spray0', 'spray1'))
+        s.wood(b, min(max(.09, s.limb * 2), s.r[1] * .7), 4, .30); s.cards(b, mid, s.card * 1.75, ('bough0', 'bough1'), 6, clump=s.clump)
+        s.wood(c, min(max(.17, s.limb * 3), s.r[1] * .7), 3, .8); s.cards(c, far, s.card * 3.0, ('bough0', 'bough1'), 7, .5, .4, clump=s.clump)
         s.dome(d); return [a, b, c, d]
 
 class Spire(Crown):
     """Spruce, fir and larch: one straight stem, whorls of boughs from it, each lower and longer than the one above. wide: across the lowest boughs."""
-    def __init__(s, seed, kind, h, base, wide, r0, sag=.35, gap=.75, boughs=6, **k): s.sag, s.gap, s.boughs = sag, gap, boughs; super().__init__(seed, kind, h, base, wide, r0, h, face=1.3, **k)
+    def __init__(s, seed, kind, h, base, wide, r0, sag=.35, gap=.75, boughs=6, **k): s.sag, s.gap, s.boughs = sag, gap, boughs; super().__init__(seed, kind, h, base, wide, r0, h, face=1.3, skirt=.02, clump=False, **k)
     def skeleton(s, lum, trunk, lean, N, up, step, r0, shape):
         rng = s.rng; H = s.h; P = [np.array([0, 0, -.5])]; par = [-1]; r = [r0 * 1.0]; z = 0.0; n = round(H / .5)
         for i in range(1, n + 1): P.append(np.array([0, 0, H * i / n])); par.append(i - 1); r.append(max(.012, r0 * (1 - i / n) ** .9))

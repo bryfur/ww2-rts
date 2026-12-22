@@ -342,7 +342,7 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
             const std::string n = p.text(q.name), does = p.text(p.tasks[o.place + i]);
             if (n.rfind("seat_", 0) == 0) some.push_back({n, x + q.at[0], y + q.at[1], z + q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), true});
         }
-        std::sort(some.begin(), some.end(), [](auto& a, auto& b) { return a.name < b.name; });
+        std::sort(some.begin(), some.end(), [](auto& a, auto& b) { return std::pair{a.name != "seat_driver", a.name} < std::pair{b.name != "seat_driver", b.name}; });      // who drives comes first
         return some;
     };
     it->second = add(id, 0, 0, 0);

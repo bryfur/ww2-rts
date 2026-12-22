@@ -476,6 +476,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     }
 
     // Places on the march.
+    std::map<size_t, int8_t> aboard;                            // how many each lorry has already
     const size_t n = c.items.size();
     int j = 0;
     for (size_t i = 0; i < n; ++i) {
@@ -490,7 +491,13 @@ static Cast put(const Kit& t, uint32_t seed) {
             it.at[Column].x -= gun.at[Column].x, it.hosted = 7;
             continue;
         }
-        if (trucks) { it.host = it.host >= 0 ? it.host : int16_t(carriers[size_t(j) % carriers.size()]), it.hosted |= 1 << Column, it.at[Column] = {-1, 0}, it.inside = true, ++j; continue; }
+        if (trucks) {
+            it.host = it.host >= 0 ? it.host : int16_t(carriers[size_t(j) % carriers.size()]), it.hosted |= 1 << Column, it.at[Column] = {-1, 0}, it.inside = true, ++j;
+            size_t on = size_t(it.host);                        // a gun's crew goes on what draws it
+            if (c.items[on].role == Item::Weapon && c.items[on].host >= 0) on = size_t(c.items[on].host);
+            if (c.items[on].role == Item::Transport) it.ride = aboard[on]++;
+            continue;
+        }
         if (cycles) {
             if (it.role == Item::Crew) { it.at[Column] = {k.r(60), 0}, it.inside = true; continue; }
             static const Spot seat[3] = {{0.0f, 0}, {-0.62f, 0}, {-0.18f, -0.72f}};

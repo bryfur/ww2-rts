@@ -82,7 +82,7 @@ public:
                     continue;
                 }
                 const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
-                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
+                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
@@ -93,6 +93,14 @@ public:
                         if (who == "trench") {                  // whoever has dug for days, wherever that is within the view
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
                             if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
+                            continue;
+                        }
+                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun, by a part of its name in the lists: battery:150_mm
+                            const bool own = k < t.outfits.size() && t.outfits[k] >= 0 && size_t(t.outfits[k]) < g.outfits.size();
+                            bool has = own && g.outfits[size_t(t.outfits[k])].weapons.find(who.substr(8)) != std::string::npos;
+                            for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
+                            const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                            if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
                             continue;
                         }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;

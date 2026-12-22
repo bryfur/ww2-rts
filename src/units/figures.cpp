@@ -186,7 +186,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (t.left(k, m.f)) continue;
         const Item& it = cast.items[k];
         Body& o = t.bodies[k];
-        if (o.hide0 && o.hide1) continue;
+        if (o.hide0 && o.hide1 && it.ride < 0) continue;
         const uint32_t h = whoIs(seed, k);
         float seen = 1;
         if (share < 1) {
@@ -204,7 +204,15 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (moving) last.moved = true;
             else if (last.moved) last.moved = false, last.arrived = m.reel->now();
         }
-        if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
+        // Lorries and tractors: whoever has a seat one can look at is seen in it.
+        const Post* sat = nullptr;
+        size_t under = 0;
+        if (it.ride >= 0 && foot && o.march0 && o.march1 && d0 < 900) {
+            under = size_t(it.host);
+            if (cast.items[under].role == Item::Weapon && cast.items[under].host >= 0) under = size_t(cast.items[under].host);
+            if (!t.left(under, m.f)) if (const auto& seats = seatsOf(cast.items[under].marching, cast.items[under].look, whoIs(seed, under)); size_t(it.ride) < seats.size()) sat = &seats[size_t(it.ride)];
+        }
+        if (!sat && (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove)) continue;
         // Five seconds on the screen for putting it together: until then its parts are in the men's hands. A shot does not wait for them.
         auto sets = [&](size_t gun) { const auto e = float(m.reel->now() - t.memory[gun].arrived); return hmg(cast.items[gun].model) && cast.items[gun].inside && b.form == Line && shot_[gun] > 1.5f && e < 5 && setsUp ? e / 5 : -1.0f; };
         if (still && it.role == Item::Weapon && sets(k) >= 0) continue;
@@ -244,6 +252,13 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 higher = seats[at].z - (it.walks == onSeat ? 0.0f : it.walks == onLoad ? 0.38f : 0.75f) * sizeOf(it.model, it.look, h);        // each movement has its own height of the seat
             } else if (it.place > 0 && (it.role == Item::Holder || !seats.empty())) continue;                  // it has no such place
         }
+        if (sat) {
+            const Body& w = t.bodies[under];
+            const physics::Pose q = poseOf(t, under, m.f, size);
+            const float c = std::cos(q.yaw), s = std::sin(q.yaw), sx = c * sat->x - s * sat->y, sy = s * sat->x + c * sat->y;
+            x = q.x + sx * size, y = q.y + sy * size, yaw = q.yaw + sat->yaw, higher = sat->z;
+            o.nx = w.nx, o.ny = w.ny, o.z = w.z - (w.nx * sx + w.ny * sy) * size / std::sqrt(std::max(0.05f, 1 - w.nx * w.nx - w.ny * w.ny));
+        }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez) + higher * size, yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
@@ -281,13 +296,14 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model) && (&piece == &it || it.index < 3)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
             if (foot_ && piece.role == Item::Weapon && sink > 0 && (clip == Prone || clip == Hug)) clip = Kneel;      // below the ground already: he ducks, and does not lie down
             // Where the ground itself is cut he stands on its bottom; nothing is laid upon it, and nobody has to be drawn lower.
-            cut = hole != None || sink != 0 ? Digger::fine(v, m.ox + double(x), m.oy + double(y)) : false;
+            cut = (hole != None || sink != 0) && dist < (v.gpu.small ? 80 : 150) && Digger::fine(v, m.ox + double(x), m.oy + double(y));      // farther off the land is drawn too coarsely for a hole of one man
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
         // Who is on the roads without fighting has movements of his own.
         const bool attacked = b.suppression > 600 && a.form == Column && b.form == Column;
         static const uint16_t shelter = actOf("RunShelter"), withChild = actOf("CarryChild");
-        const uint16_t own_ = !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
+        static const uint16_t steers = actOf("DriveCar"), sitsIn = actOf("SitSeat");
+        const uint16_t own_ = sat ? (sat->act ? sat->act : it.ride ? sitsIn : steers) : !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
         // A rider moves with his horse: by one number, the rider's.
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
@@ -308,7 +324,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (!foot) {                                    // wheels and tracks go round
             f.travel = o.roll * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
         }
-        if (!foot || aboard) f.up = snorm2(o.nx * exag, o.ny * exag);
+        if (!foot || aboard || sat) f.up = snorm2(o.nx * exag, o.ny * exag);
         f.tint = horse(it.model) ? coat(h) : foot ? cloth(seed, h) : shade(h, 0.16f);
         // No two men stand alike: 4 % taller or shorter, and leaning by up to two degrees. Whoever rides is as large as his horse.
         if (foot && !(o.march0 && o.march1 && it.seat != kClips) && !o.grooms) {
@@ -408,6 +424,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
+        if (!cut && (hole != None || sink != 0)) f.z -= v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) * exag;      // the model with its dark floor lies on the land as it was, not in the hole
         const float ground_ = f.z;
         f.z -= cut ? 0.0f : sink * f.scale, show(model, dist, f, p), f.z = ground_;
         static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';

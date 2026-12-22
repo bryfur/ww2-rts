@@ -168,11 +168,15 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
         f.tint = horse(it.model) ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
+        if (!foot && !horse(it.model) && !v.terrain.fair && v.terrain.sky.mud > 0.1f) f.tint = tintOf(1 + 0.16f * v.terrain.sky.mud, 1 - 0.02f * v.terrain.sky.mud, 1 - 0.24f * v.terrain.sky.mud, 0.35f * v.terrain.sky.mud);      // plastered
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
+        p.who = h;
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         show(model, dist, f, p);
+        static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
+        if (way != 'a' && dist > 250 && (foot || way == 'b') && it.role != Item::Holder && it.role != Item::Mount && it.role != Item::Team) marks.push_back({f.x, f.y, f.z, (foot ? 1.5f : 4.2f) * f.scale, (way == 'b' ? 0.26f : 0.15f) * std::clamp((dist - 300) / (way == 'b' ? 300 : 700), 0.0f, 1.0f), cast.nation});
         // Earthworks: a scrape for every man, a pit for every gun.
         const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
         if (dug > 0 && still && b.form == Line && (it.role == Item::Rifleman || it.role == Item::Leader || it.role == Item::Weapon) && dist < 2600) {
@@ -218,7 +222,7 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
 
 void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
-    batches_.clear(), count = 0, ++frame_;
+    batches_.clear(), marks.clear(), count = 0, ++frame_;
     pixel_ = v.terrain.frame.pixel;
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);
@@ -262,7 +266,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);
             if (o.kind == Fallen::Gun) f.tint = tintOf(0.6f, 0.58f, 0.55f, 0.3f), f.up = snorm2(o.nx + 0.28f * (chance(o.hash) - 0.5f), o.ny + 0.4f);
             Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
-            p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
+            p.who = o.hash, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
             show(o.model, d, f, p);
         }
         for (Hole& o : field.holes) {
@@ -316,6 +320,7 @@ void Figures::parade(app::View& v, const Moment& m) {
         Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez) + up, yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1), float(v.time)};
         const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         Pose p{clip, phase};
+        p.who = h;
         p.aims = true, p.aim = yaw + 0.4f;
         show(k, d, f, p);
     };

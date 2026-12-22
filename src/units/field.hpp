@@ -15,7 +15,11 @@ namespace units {
 
 // Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
 // A man is some 23 pixels tall from 200 m, 13 from 600 and 7 from 2 km, on a screen of 1080 lines.
-inline float drawnSize(float d) { return std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f); }
+// WW2_SIZE=a, b or c, to compare: a as it is; b less, with lighter ground under everything; c in between, with it under men only.
+inline float drawnSize(float d) {
+    static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
+    return way == 'a' ? std::clamp(std::pow(std::max(d, 1.0f) / 80, 0.55f), 1.0f, 5.5f) : way == 'b' ? std::clamp(std::pow(std::max(d, 1.0f) / 110, 0.42f), 1.0f, 3.2f) : std::clamp(std::pow(std::max(d, 1.0f) / 85, 0.48f), 1.0f, 4.2f);
+}
 constexpr float kFigureReach = 7200;
 // Beyond this much hurry a man at an attack's pace seems to run faster than any man can, and is a counter instead. With the
 // brake on that never happens below 2.4 km, where the pace reaches twenty. [invented]

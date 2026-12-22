@@ -79,7 +79,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& k = known(m);
     if (!k.many) return false;
     const render::Pack& pack = pack_->pack();
-    const uint32_t hash = hashOf(f.tint & 0xffffff);            // the same for a man all his life
+    const uint32_t hash = hashOf(p.who ? p.who : f.tint);
     const int id = k.id[(hash >> 16) % uint32_t(k.many)];
     const auto& what = pack.models[size_t(id)];
     render::Models::Instance i{};

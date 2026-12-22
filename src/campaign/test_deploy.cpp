@@ -144,15 +144,17 @@ int main(int argc, char** argv) {
         Campaign e = c;
         auto f = battlefield::raise(world, chart, layout, e, k, error);
         if (!f.battle) { check(false, error.c_str()); continue; }
-        int far = 0, n = 0;
+        int far = 0, out = 0, n = 0;
         double off = 0;
+        const double side = f.battle->ground.w * f.battle->ground.cell - 200;
         for (auto& s : f.tie.shares) for (size_t j = 0; j < s.companies.size(); ++j) {
             const auto& m = f.battle->companies[size_t(s.companies[j])];
             const auto& b = was[size_t(std::find(in.begin(), in.end(), s.unit) - in.begin())][size_t(s.numbers[j])];
             const double q = std::hypot(f.scene.x + m.x / 10.0 - b.at.x, f.scene.y + m.y / 10.0 - b.at.y);
-            far += q > 40 && b.settled, ++n, off = std::max(off, q);
+            const bool in = b.at.x > f.scene.x + 200 && b.at.y > f.scene.y + 200 && b.at.x < f.scene.x + side && b.at.y < f.scene.y + side;
+            out += !in, far += in && q > 40 && b.settled, ++n, off = std::max(off, q);
         }
-        printf("       %s: %d companies, at most %.0f m from where they were seen\n", c.place(k.cell).c_str(), n, off);
+        printf("       %s: %d companies, %d of them from beyond its ground, at most %.0f m from where they were seen\n", c.place(k.cell).c_str(), n, out, off);
         check(far * 50 <= n, "of those in their places more than 40 m", far);
     }
     check(c.hash() == before, "looking changes nothing");

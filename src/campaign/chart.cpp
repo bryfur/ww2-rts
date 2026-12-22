@@ -7,7 +7,7 @@
 
 namespace deploy {
 namespace {
-constexpr double kCell = 32, kSheet = 256 * kCell;
+constexpr double kSheet = map::tileSize(10), kCell = kSheet / 256;       // 8 km; 31.25 m
 constexpr size_t kSheets = 160, kWays = 12000;                  // kept; a sheet takes about half a megabyte
 double dist(Point a, Point b) { return std::hypot(a.x - b.x, a.y - b.y); }
 Point onto(Point q, Point a, Point b) {                         // the nearest point of a line
@@ -42,6 +42,8 @@ double Way::nearest(Point q, double from, double to, double* off) const {
     if (off) *off = best;
     return s;
 }
+
+std::atomic<uint64_t> Chart::made_{0};
 
 // ---- Sheets ---------------------------------------------------------------------------------------------------
 std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
@@ -88,30 +90,31 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
     sheets_[key] = {s, ++clock_};
     return s;
 }
-sim::Cover Chart::cover(double x, double y) {
+// The sheet a place is on, without a lock when this thread has just been there.
+const Chart::Sheet& Chart::here(double x, double y, size_t& cell) {
+    static thread_local struct Held { uint64_t of = 0; int x = 0, y = 0; std::shared_ptr<const Sheet> s; } held[16];
     const int i = sheetOf(x, map::kX0), j = sheetOf(y, map::kY0);
-    const auto s = sheet(i, j);
-    return sim::Cover(s->cover[size_t(int((y - map::kY0 - j * kSheet) / kCell) * N + int((x - map::kX0 - i * kSheet) / kCell))]);
+    Held& h = held[(i & 3) + 4 * (j & 3)];
+    if (h.of != serial_ || h.x != i || h.y != j) h = {serial_, i, j, sheet(i, j)};
+    cell = size_t(std::clamp(int((y - map::kY0 - j * kSheet) / kCell), 0, N - 1) * N + std::clamp(int((x - map::kX0 - i * kSheet) / kCell), 0, N - 1));
+    return *h.s;
 }
-bool Chart::road(double x, double y) {
-    const int i = sheetOf(x, map::kX0), j = sheetOf(y, map::kY0);
-    return sheet(i, j)->piece[size_t(int((y - map::kY0 - j * kSheet) / kCell) * N + int((x - map::kX0 - i * kSheet) / kCell))] >= 0;
-}
+sim::Cover Chart::cover(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return sim::Cover(s.cover[c]); }
+bool Chart::road(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.piece[c] >= 0; }
 void Chart::ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at) {
     const int tx = sheetOf(x, map::kX0) - (tiles - 1) / 2, ty = sheetOf(y, map::kY0) - (tiles - 1) / 2;
     at.x = map::kX0 + tx * kSheet, at.y = map::kY0 + ty * kSheet;
-    g.w = g.h = tiles * N, g.cell = int(kCell);
+    g.w = g.h = int(tiles * kSheet / 32), g.cell = 32;
     const size_t n = size_t(g.w) * size_t(g.h);
     g.height.assign(n, 0), g.cover.assign(n, sim::Open), g.edge.assign(n, sim::None);
     int16_t* h = &g.height[0];
     uint8_t *c = &g.cover[0], *e = &g.edge[0];
-    for (int j = 0; j < tiles; ++j) for (int i = 0; i < tiles; ++i) {
-        const auto s = sheet(tx + i, ty + j);
-        for (int v = 0; v < N; ++v) for (int u = 0; u < N; ++u) {
-            const size_t to = size_t(j * N + v) * size_t(g.w) + size_t(i * N + u), from = size_t(v * N + u);
-            h[to] = s->height[from], c[to] = s->cover[from];
-            if (s->cover[from] == sim::Water && s->piece[from] >= 0) e[to] = sim::Crossing;
-        }
+    for (int v = 0; v < g.h; ++v) for (int u = 0; u < g.w; ++u) {
+        size_t from;
+        const Sheet& s = here(at.x + (u + 0.5) * 32, at.y + (v + 0.5) * 32, from);
+        const size_t to = size_t(v) * size_t(g.w) + size_t(u);
+        h[to] = s.height[from], c[to] = s.cover[from];
+        if (s.cover[from] == sim::Water && s.piece[from] >= 0) e[to] = sim::Crossing;
     }
 }
 
@@ -140,20 +143,18 @@ Point Chart::crossroads(double x, double y) {
     for (int j = -R; j <= R; j += 1) for (int i = -R; i <= R; i += 1) {
         const double qx = x + i * kCell, qy = y + j * kCell, d = std::hypot(double(i), double(j)) * kCell;
         if (d > R * kCell) continue;
-        const int sx = sheetOf(qx, map::kX0), sy = sheetOf(qy, map::kY0);
-        // One look at a sheet for every cell is slow; the four around are held.
-        static thread_local struct { const Chart* of = nullptr; int x = 1 << 30, y = 0; std::shared_ptr<const Sheet> s; } held[4];
-        auto& h = held[(sx & 1) + 2 * (sy & 1)];
-        if (h.of != this || h.x != sx || h.y != sy || !h.s) h = {this, sx, sy, sheet(sx, sy)};
-        const double ox = map::kX0 + sx * kSheet, oy = map::kY0 + sy * kSheet;
-        const int32_t k = h.s->piece[size_t(int((qy - oy) / kCell) * N + int((qx - ox) / kCell))];
+        size_t c;
+        const Sheet& h = here(qx, qy, c);
+        const int32_t k = h.piece[c];
+        const double ox = map::kX0 + sheetOf(qx, map::kX0) * kSheet, oy = map::kY0 + sheetOf(qy, map::kY0) * kSheet;
         if (k < 0) continue;
-        const Piece& p = h.s->pieces[size_t(k)];
+        const Piece& p = h.pieces[size_t(k)];
         if (const double w = d + 420.0 * p.cls; w < best) best = w, at = onto({qx, qy}, {ox + p.x0, oy + p.y0}, {ox + p.x1, oy + p.y1});
     }
     return best < 1e18 ? at : dry(x, y, 4000, false);
 }
 Point Chart::dry(double x, double y, double reach, bool open) {
+    x = map::kX0 + (std::floor((x - map::kX0) / kCell) + 0.5) * kCell, y = map::kY0 + (std::floor((y - map::kY0) / kCell) + 0.5) * kCell;       // the middle of a cell
     Point second{x, y};
     bool any = false;
     for (int r = 0; r * kCell <= reach; ++r) {                  // rings, the nearest first
@@ -164,8 +165,9 @@ Point Chart::dry(double x, double y, double reach, bool open) {
             if (d >= best) continue;
             const auto c = cover(qx, qy);
             if (c == sim::Water) continue;
+            if (!open) { best = d, at = {qx, qy}; continue; }
             if (!any) any = true, second = {qx, qy};
-            if (open && (c != sim::Open || road(qx, qy))) continue;
+            if (c != sim::Open || road(qx, qy)) continue;
             best = d, at = {qx, qy};
         }
         if (best < 1e18) return at;
@@ -200,7 +202,7 @@ std::vector<int32_t> Chart::trainLine(const sim::Ground& g, const scenario::Scen
 }
 
 // ---- Ways -----------------------------------------------------------------------------------------------------
-// The cheapest line over cells of 32 m, roads far cheaper than fields; then every cell on a road becomes a point of that road.
+// The cheapest line over cells of 31 m, roads far cheaper than fields; then every cell on a road becomes a point of that road.
 // Roads over water are bridges and fords. src/units leads whoever one can see along the very bends of the road.
 std::shared_ptr<const Way> Chart::way(Point a, Point b) {
     const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y)};

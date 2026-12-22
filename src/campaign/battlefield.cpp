@@ -64,6 +64,11 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             else out.kinds.push_back({at("company_type"), at("branch"), at("weapons"), at("vehicles"), std::atoi(at("men").c_str()), nation(at("nation")), at("status") == "in game"});
         }
     }
+    for (size_t i = 0; i < out.rows.size(); ++i) out.rowsOf[out.rows[i].type].push_back(int(i));
+    for (size_t i = 0; i < out.kinds.size(); ++i) {
+        out.kindOf.try_emplace(out.kinds[i].name, int(i));
+        if ((out.kinds[i].type = sim::typeByName(out.kinds[i].name.c_str())) >= 0) out.known.push_back(int(i));
+    }
     // What does not fight: found by taking each division type apart down to its last part.
     std::map<std::string, std::vector<std::map<std::string, std::string>>> table;
     for (auto* name : {"structure", "support_units", "positions"}) {

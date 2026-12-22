@@ -508,6 +508,7 @@ bool Fights::join(Campaign& c, std::shared_ptr<sim::Battle> mokra, const scenari
     Fight f;
     f.tie = joinMokra(c, *mokra, at);
     if (!f.tie.sector) return false;
+    deploy::recognise(f.tie, c, layout_, *mokra);               // its companies are those of the war from here on
     f.id = f.tie.sector, f.name = "Mokra", f.hour = c.hour, f.scene = at, f.battle = std::move(mokra), f.shot = f.battle->tick;
     f.battle->scene = f.tie.scene;
     for (auto& q : f.tie.forces) {

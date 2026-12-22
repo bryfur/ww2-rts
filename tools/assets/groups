@@ -21,7 +21,7 @@ airwest	.*/(MS|Potez|Bloch|LeO|D5|Mureaux|Breguet|Amiot|NiD|Farman|Latecoere|Lat
 spain	(axis|guns|men)/(.*Spanish|Breguet19|NiD52)
 italy	(axis|guns|allies)/(.*Italian|Gun65|Brixia|Breda|Guzzi|Pavesi|TL37|L3|M11|M13|Canon75It|Mule)
 soviet	guns/(Field76|Gun76|Flak76|At45|Howitzer122|Howitzer152|Regimental76|Mortar120|Flak37Soviet|.*Soviet)
-west	guns/(Canon|AntiTank|Gun25pdr|Gun18pdr|Flak25|Flak40British|Flak75|Howitzer155|Mortar60|Frc47|.*French|.*British|Boys)
+west	guns/(Canon|AntiTank|Gun25pdr|Field18|Howitzer114|Flak25|Flak40British|Flak75|Howitzer155|Mortar60|Frc47|.*French|.*British|Boys)
 rail	guns/(Loco|Coach|Wagon(Coal|Guard|Open|Stock|Tank)|Boxcar|Flatcar|Train|Panzerzug|Danuta|Smialy|ArmourEngine|Draisine)
 airgerman	guns/(Ju|He|Bf|Do|Hs|Fi|Ar)[0-9]
 air	.*:aircraft

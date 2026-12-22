@@ -399,7 +399,6 @@ cart of a family	*	PeasantCart.2 PeasantCart
 120 mm howitzer	*	Howitzer120
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
-37 mm anti-aircraft	Germany	Flak37
 # A gun's team: the pairs in front pull by long traces past those behind; the drivers ride the near, or left, horses. Without these models all are HorseDraught.
 near horse in front	*	HorseLeadNear
 horse in front	*	HorseLead

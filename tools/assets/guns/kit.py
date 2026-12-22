@@ -287,6 +287,7 @@ class Part:
         return s.lathe(pr, n, mat, M, closed=True)
 
     def handwheel(s, c, axis, r, mat, spokes=4, n=12, handle=True, rod=.012):
+        if handle: s.model.hubs.append(s.frame @ V(c))           # what a man's hands look for
         s.ring(c, axis, r, rod, mat, n, 4)
         M = look(c, V(c) + V(axis))
         s.lathe([(-.03, .025), (.03, .025)], 6, mat, M)
@@ -331,7 +332,7 @@ class Part:
 class Model:
     """One Blender collection; parts and places in it. materials: name -> function that makes it."""
     def __init__(s, name, materials, **props):
-        s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
+        s.hubs = []; s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
 
     def material(s, name):
         if name not in s.made: s.made[name] = s.materials[name]()

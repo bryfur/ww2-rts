@@ -25,3 +25,13 @@ def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.30, dust=.12, mud=
         brass=lambda: mat.steel((.68, .55, .30), 'brass', .38, 0, .15),
         white=lambda: mat.marking(), red=lambda: mat.marking((.58, .16, .12), 'red'),
         glass=lambda: mat.glass(), straw=lambda: mat.cloth((.66, .57, .36), 'straw', folds=1.6))
+
+
+def garnish(name='net', colours=((.36, .39, .22), (.40, .33, .22)), width=.045):
+    """Strips of cloth wandering through a net, with the sky between them: the lines where a slow noise has its middle value. The mesh itself is too fine to be seen."""
+    n = mat.Nodes(name)
+    c = n.mix(colours[0], colours[1], n.step(n.noise(.9, 1, .4, n.at((1, 1, 1), (31, 7, 3))), .50, .56))
+    c = n.tone(c, n.add(.78, n.mul(n.noise(11, 2), .44)))
+    def line(scale, move, w): return n.math('LESS_THAN', n.math('ABSOLUTE', n.sub(n.noise(scale, .6, .5, n.at((1, 1, .6), move)), .5)), w)
+    a = n.most(line(1.9, (0, 0, 0), width), line(2.3, (13.1, 4.7, 2.2), width))
+    return n.finish(c, .9, 0.0, .6, a)

@@ -348,7 +348,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             all_p = np.concatenate([bake.corners(T.data)[0].reshape(-1, 3)])
             tall = float(all_p[:, 2].max() - all_p[:, 2].min())
             cage = max([o.get('cage', 0) for o in coll.all_objects] + [0]) or 0.025
-            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft',))
+            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft', 'ship'))
             if near_base is None: near_base, near_surf = b, s
             else:
                 here = cover(T.data, size)

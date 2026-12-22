@@ -282,6 +282,7 @@ void Fights::part(Campaign& c) {
         for (auto& a : f.members) for (auto& b : f.members) foes |= a.here && b.here && a.side != b.side && c.enemies(c.units[size_t(a.unit)].nation, c.units[size_t(b.unit)].nation);
         if (sides[0] && sides[1] && on && foes) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
+        c.shell(f.battle->torn, f.scene.x, f.scene.y);
         ++tally.closed;
         journal.push_back(over(c, f, "quiet"));
     }
@@ -346,6 +347,7 @@ void Fights::give(Campaign& c, int id) {
     book(c);
     Outcome home;
     for (auto& m : f->members) if (m.here) dismiss(c, *f, m, home);
+    c.shell(f->battle->torn, f->scene.x, f->scene.y);
     c.book(home, true), journal.push_back(over(c, *f, "handed over")), ++tally.closed;
     std::erase_if(list, [&](const Fight& o) { return o.id == id; });
 }

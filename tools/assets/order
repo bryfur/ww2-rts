@@ -13,3 +13,5 @@ build/(farm_west|farm_east|towns|sacred|public|field|ruins)
 guns/
 axis/
 allies/(t26|bt|ba|t28|t37|trucks_su)
+ships/(german_old|german_small|poland|submarines)
+ships/(german_big|merchants)

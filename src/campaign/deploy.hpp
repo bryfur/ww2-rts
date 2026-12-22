@@ -104,6 +104,7 @@ struct Roll {
     int men = 0, tanks = 0;                                     // of those that fight, at full strength
     int origin = -1;                                            // the square it was on when the war began; there its groups have
     std::shared_ptr<const std::vector<battlefield::Works::At>> concrete;       // the fortified lines of its country
+    bool garrison = false;                                      // of a line longer than any battle: `stations` along it
     std::vector<Station> stations;                              // the places they had in history, as far as they are known: [group], or empty
 };
 Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, int unit, std::vector<std::string>& notes);

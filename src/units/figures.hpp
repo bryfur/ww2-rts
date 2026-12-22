@@ -47,12 +47,14 @@ float knows(const Stage& s, sim::Side player, int company);
 float known(const Stage& s, sim::Side player, int company);
 // Every company as it is drawn, for src/sound: hearing.cpp.
 void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out);
+void wrecks(const Stage& s, sim::Side player, std::vector<sound::Break>& breaks, std::vector<sound::Fire>& fires);
 
 constexpr float kSkyReach = 14000;
 
 class Figures {
     friend class Trains;
     friend class Things;
+    friend class Digger;
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);

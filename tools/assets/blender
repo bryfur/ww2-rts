@@ -1,9 +1,10 @@
 #!/bin/bash
 # Run a Blender script without a window, in the current directory (all machines share it):
 #   tools/assets/blender tools/assets/axis/panzer4.py [ARGS...]
-# Here on bryan-cc, or on fpga when this machine has no place or too little memory free; BLENDER_HOST=fpga or bryan-cc says which. Never on bryan-ld.
-# Four threads each and two runs at once on either machine (three here between midnight and seven, if it has room), for the whole team, in order of arrival. No run longer than 25 minutes: cut long ones up.
-# Cycles on the processor, on both: few samples and denoising. Eevee works on bryan-cc only and is no faster there.
+# First on bryan-ld (OptiX), unless somebody plays there: it is his desktop, so lowest priority and two of its cores left alone. Else here on bryan-cc,
+# else on fpga. BLENDER_HOST=bryan-ld, bryan-cc or fpga allows only that one. A file ../BRYAN-LD-CLOSED closes bryan-ld for everybody.
+# Four threads each; four runs at once on bryan-ld, two on either of the others (three here between midnight and seven, if it has room), for the whole team, in order of arrival. No run longer than 25 minutes: cut long ones up.
+# Cycles everywhere; without a graphics card with few samples and denoising.
 s=$1; shift
 D=/home/bryan/ww2-data/blender; B=$D/blender-5.3.1-linux-x64/blender; Q=$D/queue
 line="--background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- ${1+$(printf '%q ' "$@")}"
@@ -12,12 +13,24 @@ mark=out/.started.$(hostname).$$
 # On fpga: 75 if there is no place, or if it is swamped. (Opening every script first makes the shared disk ask for its latest state.)
 there="for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then read l _ < /proc/loadavg; [ \${l%.*} -lt 30 ] || exit 75
 cd $(printf %q "$PWD") && touch $mark && find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 10 timeout 1500 $B $line; fi; done; exit 75"
+# On bryan-ld: 75 if there is no place, 76 if a game runs.
+L=/mnt/games/ww2-data/tmp
+desk="if pgrep -f '[W]ow.exe' > /dev/null || pgrep -x ww2 > /dev/null; then exit 76; fi; mkdir -p $L; for i in 1 2 3 4; do exec 9> $L/blender.\$i; if flock -n 9; then
+cd $(printf %q "$PWD") && touch $mark && find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 19 timeout 1500 taskset -c 2-7,10-15 /snap/bin/blender $line; fi; done; exit 75"
 [ "$(hostname)" = bryan-cc ] || BLENDER_HOST=fpga
 mkdir -p "$Q" out; me=$Q/$(date +%s%N).$$; echo "$PWD $s $*" > "$me"
 trap 'rm -f "$me" "$mark"' EXIT; trap 'exit 130' INT TERM
 first() { local t; for t in "$Q"/*; do if kill -0 "${t##*.}" 2> /dev/null; then [ "$t" = "$me" ]; return; else rm -f "$t"; fi; done; }     # am I the first of those still waiting?
 for ((n = 0;; ++n)); do
   if first; then
+    if [ "${BLENDER_HOST:-bryan-ld}" = bryan-ld ] && [ ! -e ../BRYAN-LD-CLOSED ]; then
+      rm -f "$mark"
+      (while sleep 1; do ls out > /dev/null; [ -e "$mark" ] && { rm -f "$me"; break; }; done) & w=$!
+      ssh -o ControlMaster=no -o ControlPath=none bryan-ld "$desk"
+      r=$?; kill $w 2> /dev/null; wait $w 2> /dev/null
+      [ $r = 76 ] && [ $n = 0 ] && echo "a game runs on bryan-ld: nothing starts there" >&2
+      [ $r = 75 ] || [ $r = 76 ] || exit $r
+    fi
     if [ "${BLENDER_HOST:-bryan-cc}" = bryan-cc ] && [ "$(free)" -ge 2500 ]; then
       places='1 2'; read l _ < /proc/loadavg            # a third one at night, while the machine has room
       case $(date +%H) in 00|01|02|03|04|05|06) [ "$(free)" -lt 5000 ] || [ "${l%.*}" -ge 8 ] || places='1 2 3' ;; esac
@@ -31,6 +44,6 @@ for ((n = 0;; ++n)); do
       r=$?; kill $w 2> /dev/null; wait $w 2> /dev/null; [ $r = 75 ] || exit $r
     fi
   fi
-  [ $n != 0 ] || echo "waiting for a place, $(ls "$Q" | wc -l) in the queue: two runs at once on each machine, at least 2.5 GB free here ($(free) MB now)" >&2
+  [ $n != 0 ] || echo "waiting for a place, $(ls "$Q" | wc -l) in the queue: at least 2.5 GB must be free here ($(free) MB now)" >&2
   sleep 4
 done

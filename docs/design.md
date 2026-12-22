@@ -1,7 +1,7 @@
 # WW2 real-time strategy: design
 
-Status, 2026-12-21: milestone 1 (the map) is being built; see [map.md](map.md) for how it works and what is still modern.
-Everything else is a plan. "ww2-rts" is a placeholder name.
+Status, 2026-12-21: the map, the battle of Mokra, the theatre and Germany's economy run; see [map.md](map.md),
+[campaign.md](campaign.md) and [economy.md](economy.md). What comes next, and in which order: [depth.md](depth.md). "ww2-rts" is a placeholder name.
 
 Marks used below:
 
@@ -59,24 +59,106 @@ Every HQ has an AI commander. It turns the order from above into orders for the 
 
 ## 3. Time
 
-One tick is one game minute.
+All Europe shares one clock, and the closer you look, the more it is held back. The game remembers one speed for the field and one for the map; company battles move in ten-second steps.
 
-| Setting | Game time per real time | Men drawn? |
+All numbers are **[tune]**.
+
+### Rules
+
+1. **Two speeds.** Below 20 km the field speed takes over, above 30 km the map speed.
+2. **Closeness only brakes.** Pace = min(chosen speed, brake). Up to 20 km the brake is max(3, d / 120 m); above, 167 × (d / 20 km)^2.5, gone at 128 km. d is camera distance or the zoom's goal, whichever is smaller.
+3. **Fall fast, rise gently.** Pace falls within 0.3 s and at most doubles each half second.
+4. **Nobody skates.** Above 20× counters replace men and vehicles. Below, faster pace stretches each rush over more of the minute.
+5. **Only starred units may touch the clock.** The main effort and what the player commands start starred.
+6. **Camera and pace never reach the simulation.** Only orders do, stamped with game time.
+
+### Numbers
+
+| Key | Field | Map: a day in |
 |---|---|---|
-| Watch | 1× | Yes |
-| Tactical | 10× | Yes |
-| Battle | 1 minute per second | Markers |
-| Campaign | 1 day per 2 minutes | Markers |
-| Fast | 1 day per 10 seconds | Markers |
-| Quiet | 1 day per 5 seconds, only when little is happening | Markers |
+| 1 | 1× | 2 min (default) |
+| 2 | 3× | 30 s |
+| 3 | 10× (default) | 10 s |
+| 4 | 60× | 5 s |
 
-- Poland, 1 September to 6 October 1939, is 36 days: about 72 minutes at campaign speed, plus pauses.
-- September 1939 to 8 May 1945 is 2,076 days. An average of 30 seconds per day is about 17 hours.
-- The game drops to a slower setting on events the player selects, such as a breakthrough.
+At 10×, as seen with enlarged figures:
 
-**Known problem.** At 1× a tick lasts a real minute. The renderer plays back the last completed
-minute and spreads its events across it, so new orders can take up to a minute to show. Order delay
-(section 5) partly hides this. Milestone 2 has to prove that it feels right.
+| d | Pace | Attacking rifleman | Attacking tank |
+|---|---|---|---|
+| 300 m | 3× | 2.2 m/s | 19 km/h |
+| 1 km | 8.3× | 3.3 m/s | 28 km/h |
+| from 2 km | 10× | 2.9 m/s | 24 km/h |
+
+| Order to a company | Radio | No radio |
+|---|---|---|
+| Word on the spot: halt, get down, push on, fire at that, smoke, back to cover | 10 s | 20 s |
+| New place within 1.5 km | 1 min | 2 min |
+| Farther | 3 min | 6 min |
+
+Add 10 s per 200 suppression. Plans and guns keep today's delays. A word wears off after 10 minutes; other direct orders lapse an hour after they are done, unless pinned.
+
+### The beat
+
+A beat is 10 game seconds; `tick` stays the minute.
+
+- **Every beat:** orders arrive, companies move, harm lands, units may stall or break.
+- **Once a minute, at beat id mod 6,** each company looks, aims, recovers and tires.
+- **Its fire lands over the next six beats:** men and noise in sixths, each vehicle hit whole, in a random beat. If the target is lost, it aims again next beat with the rest of its minute. Fire still to land is saved and hashed.
+- **Suppression rises every beat but fades only at the company's own turn,** kept in sixteenths. Minute-end values then stay within 2 points of today's.
+- Battalions, staffs and their map games keep whole minutes.
+
+A word by radio shows after 3–7 real seconds at 3×. Estimated cost: under twice today's.
+
+### One clock for everything
+
+- The theatre steps on the hour, the economy at midnight. Counters glide between hours.
+- **The war decides which fights companies fight, never the camera:** a list fixed in the save, first Mokra, then army by army. They open on the hour and close after six hours without a shot. Taking command of a division also opens its fight.
+- Open battles run on worker threads, at most one beat or frame ahead of the picture. If they lag, the clock slows.
+- Elsewhere, zooming in shows counters only.
+
+### What the player sees
+
+- **The clock** shows the pace and why: "3×, close", "locked".
+- **An order** at once gets a voice, raised arm and emptying ring.
+- **A call** is a slip: what happened, and who will do what about it by when. It holds the map to 60× for 5 real seconds, then lets go; at most one in 20. Reports wait until the picture has shown the event.
+
+| Key | Does |
+|---|---|
+| Space | Stop; orders still work |
+| K | Lock the pace, no brake |
+| G, Z | Go to the call, landing on companies firing; back to the old view |
+| N | On to the next: 10 game minutes a second, until contact, loss, an order arriving, an attack or dusk; at most an hour, on the map a day |
+| X | Across to the next starred battle |
+
+Only decisions of state and the evening report stop the clock; both can be switched off.
+
+### Watching again
+
+V replays any fight of the last 24 hours while the world stands still, recomputed from half-hourly copies and the order log. It shows what your side knew and takes no orders.
+
+### What we measure
+
+| Test | Pass |
+|---|---|
+| Same orders; any camera, pace, threads | Same state hash every hour |
+| 200 Mokra battles on beats | Section 7 marks |
+| Mokra day, played | 60–90 real minutes |
+| Clock locked | Under a third of play |
+| Every call ignored | Marks of Mokra and Poland hold |
+
+The last fails today: with both staffs planning, median losses over 24 battles were 1,149 Polish men (limit 750) and 26 German tanks (minimum 40).
+
+### Order of building
+
+1. **The clock alone, on today's minute:** two speeds, brake, lock, reason, stretched rushes, calls that let go, company delays cut to 1 and 2 minutes. Effects must run on real seconds, or they flicker as pace changes. The user plays this first.
+2. The beat, words on the spot, figures drawn by beats.
+3. N, G, Z, stars.
+4. Order log, hash, one save, own thread.
+5. Staffs that pass with every call ignored.
+6. Mokra inside the war; others once hour and company rules agree. In six clashes attackers lost fourteen times more men by company rules.
+7. Film, X.
+
+**The price:** twenty minutes at 3× move Europe one hour.
 
 ## 4. The map
 

@@ -77,7 +77,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     VkDeviceQueueCreateInfo qci{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
     qci.queueFamilyIndex = family_, qci.queueCount = 1, qci.pQueuePriorities = &prio;
     VkPhysicalDeviceVulkan13Features f13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
-    f13.dynamicRendering = f13.synchronization2 = VK_TRUE;
+    f13.dynamicRendering = f13.synchronization2 = f13.shaderDemoteToHelperInvocation = VK_TRUE;      // the last: `discard` in the leaves
     VkPhysicalDeviceVulkan12Features f12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, &f13};
     f12.bufferDeviceAddress = f12.scalarBlockLayout = f12.timelineSemaphore = f12.hostQueryReset = VK_TRUE;
     VkPhysicalDeviceFeatures2 f{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f12};

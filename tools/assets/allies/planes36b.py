@@ -7,10 +7,10 @@ British night bombers wore one dark green (NIVO), day bombers and fighters alumi
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'guns')); sys.path.append(HERE)
 from air import *
 from planes import bomb
-from planes2 import rounds, stripes, red_stars, nacelle, exhausts, exhausts_at, tailwheel, headrest, FR, RWB, RB, SOVGREEN, SOVBLUE
+from planes2 import stripes, red_stars, nacelle, exhausts, exhausts_at, tailwheel, headrest, FR, RWB, RB, SOVGREEN, SOVBLUE
 import check
 from horse_fr import run
-from planes36 import coat, silver, tailskid, body_bar, FRNIGHT
+from planes36 import rounds, coat, silver, tailskid, body_bar, FRNIGHT
 
 NIVO = (.225, .255, .205)
 nivo = lambda: coat(NIVO, tuple(v * .92 for v in NIVO), wear=.15)

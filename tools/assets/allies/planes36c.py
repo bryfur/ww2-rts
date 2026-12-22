@@ -1,15 +1,15 @@
-"""Three more of 1936: the RAF's torpedo bomber and its army and auxiliary squadrons' maid of all work, and the flying boat of the Soviet fleets. Built with the shapes of tools/assets/guns/air.py and planes2.py.
-Run: tools/assets/blender tools/assets/allies/planes36c.py vildebeest|wallace|mbr2 [--look]
+"""Four more of 1936 and 1937: the Harrow; the RAF's torpedo bomber and its army and auxiliary squadrons' maid of all work, and the flying boat of the Soviet fleets. Built with the shapes of tools/assets/guns/air.py and planes2.py.
+Run: tools/assets/blender tools/assets/allies/planes36c.py vildebeest|wallace|mbr2|harrow [--look]
 
 Length and span are those of the English Wikipedia's tables (read December 2026) and are forced on the shape at the end (air.exact); outlines by eye after photographs on Commons (Vickers Vildebeest in flight, Vickers Vincent, Westland Wallace,
-Westland Wallace II); the MBR-2 from what I remember of photographs. Heights along the body and the chords of the wings are guesses within some 15 cm."""
+Westland Wallace II); the MBR-2 and the Harrow from what I remember of photographs. Heights along the body and the chords of the wings are guesses within some 15 cm."""
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'guns')); sys.path.append(HERE)
 from air import *
 from planes import bomb, spat
-from planes2 import rounds, stripes, red_stars, exhausts_at, tailwheel, RWB, SOVGREEN, SOVBLUE
+from planes2 import british, nacelle, glazed, NIGHT, RB, stripes, red_stars, exhausts_at, tailwheel, RWB, SOVGREEN, SOVBLUE
 import check
 from horse_fr import run
-from planes36 import coat, silver, tailskid
+from planes36 import always, rounds, coat, silver, tailskid
 from planes36b import bays, open_radial, ring_cockpit
 
 
@@ -78,6 +78,32 @@ def mbr2():
     return exact(g, 13.50, 19.00).build('aircraft')
 
 
-ALL = dict(vildebeest=vildebeest, wallace=wallace, mbr2=mbr2)
+def harrow():
+    """Handley Page Harrow, the bomber of 1937 that ended as a transport: length 25.04, span 26.95, height 5.92. A thick wing across the shoulders of a long body with rounded glass ends, two round engines, legs in trousers, twin fins. From memory.
+    Its name in the pack is HarrowBomber: a farmer's harrow has the short one."""
+    g = Model('HarrowBomber', british(line=2.0, size=5.0, under=NIGHT)); h = g.part('hull'); Z = 2.55
+    secs = [(-12.6, Z + .72, .42, .42, .46, 2.4), (-10.0, Z + .60, .62, .60, .72, 2.6), (-5.4, Z + .26, .80, .92, 1.04, 2.8), (.0, Z, .86, 1.22, 1.24, 2.8), (5.6, Z, .86, 1.16, 1.24, 2.8), (7.9, Z - .06, .78, .84, 1.10, 2.6), (9.1, Z - .12, .66, .62, .84, 2.4)]; loft(h, secs, 'paint', 18); hw = half_width(secs)
+    glazed(h, [(9.08, Z - .12, .65, .61, .83, 2.3), (9.9, Z - .12, .62, .60, .72, 2.2), (10.55, Z - .14, .42, .40, .46), (10.84, Z - .16, .14, .14, .16)], (9.15, 9.9, 10.4), 14); h.tube((10.6, 0, Z - .1), (11.3, 0, Z - .08), .024, 'steel', n=5)
+    glazed(h, [(-12.58, Z + .72, .42, .42, .46, 2.3), (-13.4, Z + .74, .42, .44, .42, 2.2), (-13.95, Z + .74, .28, .28, .26), (-14.18, Z + .74, .08, .08, .08)], (-12.7, -13.4, -13.9), 12); h.tube((-14.0, 0, Z + .78), (-14.6, 0, Z + .82), .022, 'steel', n=5)
+    can = [(4.9, Z + 1.08, .40, .05, .1, 2.4), (5.5, Z + 1.10, .66, .46, .1, 2.4), (7.0, Z + .94, .64, .48, .1, 2.4), (7.9, Z + .74, .42, .06, .1, 2.4)]; loft(h, can, 'canopy', 12, smooth=False)
+    with h.levels(0): hoops(h, can, (5.5, 6.0, 6.5, 7.0), .022)
+    turret(h, -4.2, Z + 1.10, .52, .42)
+    for s in (-1, 1):
+        with h.levels(0):
+            for x in (2.6, 1.5, .4, -.7, -1.8, -2.9): h.box(x - .22, x + .22, s * (hw(x, Z + .25) - .02), s * (hw(x, Z + .25) + .014), Z + .12, Z + .42, 'canopy')
+    w = Wing([(.0, 2.95, 5.30, Z + .84, .17), (3.2, 2.70, 4.70, Z + 1.06, .17), (9.0, 1.45, 3.05, Z + 1.32, .14), (12.2, .80, 1.95, Z + 1.46, .11), (13.47, .15, .75, Z + 1.51, .08)]); w.both(h, 'paint'); rounds(h, w, hw, .10, 9.9, RB(1.05), None, -6.6, Z + .50, RB(.52))
+    for s in (-1, 1):
+        y = s * 3.15; nacelle(g, h, s, y, 4.35, Z + .92, .72, 1.05, 5.0, 1.80, blades=3, spin=(.24, .14), depth=1.1)
+        T = Matrix.Translation((1.75, y, 0))                                                                      # one long trouser from the wing to the wheel
+        for f, L in (((0, 1), 12), ((2, 3), 6)):
+            with h.levels(*f): loft(h, [(-1.05, .95, .10, .10, .35, 2.4), (-.50, 1.10, .26, 1.60, .82, 2.8), (.20, 1.12, .32, 1.75, .92, 2.8), (.75, 1.10, .28, 1.60, .80, 2.8), (1.12, 1.05, .10, .60, .50, 2.4)], 'paint', L, T)
+        wheel_of(h, (1.80, y, .62), .62, .34)
+        with h.at(Matrix.Translation((0, s * 2.75, 0))): fin(h, [(-10.6, Z + 1.05), (-11.1, Z + 2.35), (-11.5, Z + 2.75), (-12.2, Z + 2.80), (-12.7, Z + 2.45), (-12.8, Z + .95), (-12.4, Z + .45), (-11.5, Z + .45)], .12, 'paint')
+    always(h, lambda: tailplane(h, 3.35, -10.5, 2.2, 1.8, Z + 1.18)); tailwheel(h, -10.9, Z + .3, Z - .55, .26); stands(h, 1.8, 7)
+    g.place('seat_1', (6.2, .3, Z + .5)); g.place('muzzle_mg', (11.3, 0, Z)); g.place('muzzle_mg_2', (-14.6, 0, Z + .82), (-1, 0, 0)); g.place('bomb', (.6, 0, Z - 1.3))
+    return exact(g, 25.04, 26.95).build('aircraft')
+
+
+ALL = dict(vildebeest=vildebeest, wallace=wallace, mbr2=mbr2, harrow=harrow)
 if __name__ == '__main__':
     for n in [a for a in sys.argv if a in ALL] or ALL: run(ALL[n], kind='aircraft')

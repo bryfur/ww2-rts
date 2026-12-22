@@ -122,3 +122,15 @@ ambulances.py French
 ambulances.py British
 ambulances.py Soviet
 moto_su.py
+planes36c.py harrow
+
+# France of 1940
+planes40.py breguet693
+planes40.py martin167
+planes40.py vought156
+planes40.py late298
+planes40.py leo257
+planes40.py breguet521
+
+# The British tank before the cruisers
+vickers_medium.py

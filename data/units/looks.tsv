@@ -205,6 +205,8 @@ AMC 35	*	AMC35
 AMR	*	AMR35
 Panhard	*	P178
 light tank Mk VI	*	Mk6
+cruiser	United Kingdom	VickersMedium		1938-10-01
+cruiser	United Kingdom	VickersMedium VickersMedium A9	1938-10-01	1939-06-01
 cruiser	*	A13 A9 A10
 Matilda II	*	Matilda2
 Matilda I	*	Matilda1
@@ -565,6 +567,33 @@ MBR-2	*	MBR2
 R-10	*	R5
 R-5	*	R5
 SB	*	SB
+# France of 1940 (tools/assets/allies/planes40.py). The Bréguet 691 is the 693 with other engines, the LeO H-258 the 257 with others, the Loire-Nieuports dived beside the Voughts
+Potez 633 (9), Bréguet 691	*	Potez63 Potez63 Breguet693
+Bréguet 691	*	Breguet693
+Potez 63.11 (6), Bréguet 27	*	Potez63 Breguet27
+Potez 63.11 (4), Bréguet 27	*	Potez63 Breguet27
+Potez 63.11 (12), Bréguet 27	*	Potez63 Breguet27
+Bréguet 27 (3), Potez 631	*	Breguet27 Potez63
+Bréguet 27	*	Breguet27
+Bréguet 693	*	Breguet693
+Amiot 143 (	*	Amiot143
+Mureaux 113/11	*	Potez63 Mureaux115
+Mureaux 115 (	*	Potez63 Mureaux115
+Mureaux 117 (	*	Potez63 Mureaux115
+Potez 27 (5), Potez 39	*	Potez25 Potez39
+Potez 27 (	*	Potez63 Potez25
+Potez 25 (	*	Potez63 Potez25
+Potez 63.11 (7), Potez 39	*	Potez63 Potez39
+Potez 63.11 (4), Potez 39	*	Potez63 Potez39
+LeO 451 (	*	Bloch210 Bloch210 LeO451
+Farman F 222	*	Farman222
+Bréguet 521	*	Breguet521
+Martin 167	*	Martin167
+Vought 156	*	Vought156
+Loire-Nieuport 4	*	Vought156
+Latécoère 298	*	Late298
+LeO H.25	*	LeO257
+LeO 257	*	LeO257
 # France and Britain of 1936 (tools/assets/allies/planes36.py). The Sidestrand looks as its younger sister, the Wapiti as the Wallace that came of it (ours).
 MB.200, Farman	*	Bloch200 Bloch200 Farman222
 MB.200	*	Bloch200
@@ -592,6 +621,10 @@ Demon	*	Demon
 Fury	*	Fury
 Virginia	*	Virginia
 Sidestrand	*	Overstrand
+Blackburn Perth	*	London
+Short Rangoon	*	London
+Supermarine Scapa	*	London
+Supermarine Southampton	*	London
 Battle I and Gaunt	*	Battle Gauntlet
 Gauntlet	*	Gauntlet
 Bulldog	*	Bulldog
@@ -612,14 +645,15 @@ Bloch 131	*	Bloch131
 Bloch 210	*	Bloch210
 Farman 22	*	Farman222
 LeO 45	*	LeO451
-LeO 25	*	LeO451
 Anson I and Battle	*	Battle Battle Anson
 Anson I and Hampden	*	Hampden Hampden Anson
 Anson I and Wellington	*	Wellington Wellington Anson
 Anson I and Whitley	*	Whitley Whitley Anson
 Heyford III and Whitley	*	Heyford Whitley
 Heyford	*	Heyford
-Harrow	*	Wellington
+Harrow I and Wellington	*	HarrowBomber Wellington
+Harrow II and Wellington	*	HarrowBomber Wellington
+Harrow	*	HarrowBomber
 Hind and Spitfire	*	Spitfire
 Gladiator II and	*	Gladiator Hurricane
 Hurricane	*	Hurricane

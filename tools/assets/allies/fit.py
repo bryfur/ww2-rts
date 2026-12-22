@@ -141,12 +141,19 @@ def can(m, w=.32, d=.14, h=.42, mat=None):
         with m.at((w * .3, 0, h)): m.cyl(.025, 0, .04, 6)
 
 
-def lid(m, outline, x, angle, t=.03, lining='leather'):
-    """an open hatch: the lid turned up about the line x (along y) by the angle; outline in the closed place"""
-    with m.at((x, 0, 0), ry=angle):
-        a = [(px - x, y) for px, y in outline]
-        m.prism_flat(a, t)
-        with m.of(lining): m.poly([(px, y, -.004) for px, y in a], flip=True)
+def lid(m, outline, at, angle, t=.03, lining=None, axis='y', more=None):
+    """A hatch, shut, as a moving part of its own: the game opens it when the commander looks out. outline: in the frame of the plate it lies on.
+    It turns by the angle about the line x = at (axis 'y') or y = at (axis 'x') of that frame. more(h): what else sits on the lid."""
+    M = m.model; k = 1 + sum(n.startswith('hatch_') for n in M.parts); mid = [sum(p[i] for p in outline) / len(outline) for i in (0, 1)]
+    r = m.m.to_3x3().normalized(); turn = (r @ Matrix.Rotation(math.radians(angle), 3, axis.upper()) @ r.inverted()).to_euler('XYZ')
+    h = M.part(f'hatch_{k}', m.m @ V((at, mid[1], 0) if axis == 'y' else (mid[0], at, 0)), m.name, stow=[0.0, 0.0, 0.0] + [math.degrees(q) for q in turn])
+    h.m, h.material, h.rivet = m.m, m.material, m.rivet
+    with h.at((0, 0, .006)):
+        h.prism_flat(outline, t)
+        with h.of(lining): h.poly([(x, y, 0) for x, y in outline], flip=True)
+        if more:
+            with h.at((0, 0, t)): more(h)
+    return h
 
 
 def opening(m, outline, z=.004):

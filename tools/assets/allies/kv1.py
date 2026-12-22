@@ -102,7 +102,7 @@ def turret(M):
             with t.of('dark'), t.drawn(): t.box(-.05, .05, -.008, .008, .03, .034)
         with t.frame((.46, s * .885, 2.24), (1, 0, 0), nr): t.disc(.05, .035, 8)
     with t.at((0, 0, 2.70)):                                          # roof
-        with t.at((-.20, 0, 0)): round_hatch(t, .31, .03, 16, 180)
+        with t.at((-.20, 0, 0)): opening(t, circle(.28, 14)); lid(t, circle(.31, 16), -.32, -100, .03, more=lambda h: h.handle(.18, 0, rz=90)); t.hinge(-.33, 0, .16, .018, 90)
         with t.at((.88, 0, 0)): vent(t, .16, .05)
         for s in (1, -1):
             with t.at((.84, s * .41, 0)): t.lathe([(.11, 0), (.09, .13), (0, .20)], 8)
@@ -128,7 +128,7 @@ def turret(M):
     b = M.part('barrel', (tx, 0, tz), 'gun', recoil=.35)
     with b.at((tx, 0, tz + .05)): barrel(b, [(.60, .072), (1.0, .066), (1.70, .056), (1.705, .062), (1.80, .062)], .038)
     M.place('muzzle', (tx + 1.8, 0, tz + .05), 'gun'); M.place('muzzle_mg', (tx + .5, -.2, tz + .1), 'gun'); M.place('muzzle_mg_2', (-1.35, 0, 2.38), 'turret', math.pi)
-    M.place('hatch_commander', (-.2, 0, 2.72), 'turret')
+    M.place('hatch_commander', (-.2, 0, 2.71), 'turret')
 
 
 def make():

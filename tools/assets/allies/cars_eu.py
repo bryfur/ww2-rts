@@ -97,7 +97,7 @@ def landsverk(M):
     with b.at((tx, 0, tz)): barrel(b, [(.40, .045), (.85, .038), (1.45, .030), (1.52, .036)], .0185, 9)
     M.place('muzzle', (tx + 1.53, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .64, -.21, tz + .02), 'gun'); M.place('muzzle_hull', (1.02, -.30, 1.62)); M.place('hatch_commander', (cx - .02, .20, zr + .01), 'turret')
     M.place('exhaust', (-2.62, -.60, .58), turn=math.pi); M.place('hitch', (-2.86, 0, .75), turn=math.pi); M.place('smoke', (1.9, 0, 1.4))
-    M.most = {('hull', 2): 255, ('hull', 3): 44, ('turret', 3): 20, ('wheel', 3): 4}
+    M.most = {('hull', 2): 255, ('hull', 3): 34, ('turret', 3): 20, ('wheel', 3): 4}
 
 
 def csaba(M):
@@ -154,8 +154,7 @@ def csaba(M):
         with t.frame((-.645, 0, 1.88), (0, -1, 0), (-1, 0, .33)): t.box(-.20, .20, -.17, .17, 0, .025, False, .008); t.handle(0, .02)
         with t.at((0, 0, zr)):
             o = [(.16, -.26), (.16, .26), (-.30, .26), (-.30, -.26)]; opening(t, o, .006)
-            for s in (1, -1):
-                with t.at((-.07, s * .27, .01), rx=-112 * s): t.box(-.24, .24, *sorted((0, -s * .26)), 0, .022)
+            for s in (1, -1): lid(t, [(-.31, *sorted((s * .005, s * .27))[:1]), (.17, sorted((s * .005, s * .27))[0]), (.17, sorted((s * .005, s * .27))[1]), (-.31, sorted((s * .005, s * .27))[1])], s * .28, -112 * s, .022, None, 'x')
             with t.at((.30, -.14, 0)): periscope(t, .10, .05)
     tx, tz = cx + .50, 1.88
     g = M.part('gun', (tx, 0, tz), 'turret', arc=[-10, 30])

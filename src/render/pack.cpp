@@ -165,6 +165,12 @@ int Pack::clip(int skeleton, std::string_view name) const {
     return -1;
 }
 
+// As in shaders/models_vertex.glsl: a ship's turrets rest looking ahead, astern or abeam, and turn from there to one bearing.
+static float trained(const Pack::Part& o, float bearing) {
+    float a = bearing - std::atan2(o.ahead[1], o.ahead[0]);
+    a -= 6.2831853f * std::round(a / 6.2831853f);
+    return std::clamp(a, o.least, o.most) * std::clamp(1 - std::max(o.least - a, a - o.most) * 3, 0.0f, 1.0f);
+}
 bool Pack::place(int model, std::string_view name, const Pose& q, float at[3], float ahead[3]) const {
     if (model < 0) return false;
     const Model& m = models[size_t(model)];
@@ -176,7 +182,7 @@ bool Pack::place(int model, std::string_view name, const Pose& q, float at[3], f
             const Part& o = parts[m.part + uint32_t(i)];
             v = {v.x - o.pivot[0], v.y - o.pivot[1], v.z - o.pivot[2]};
             if (o.moves == Turret || o.moves == Elevates) {
-                const float a = std::clamp(o.moves == Turret ? q.aim : q.pitch, o.least, o.most) * (1 - q.stow);
+                const float a = (o.moves == Turret && m.kind == Ship ? trained(o, q.aim) : std::clamp(o.moves == Turret ? q.aim : q.pitch, o.least, o.most)) * (1 - q.stow);
                 v = turned(v, o.axis, a), d = turned(d, o.axis, a);
             } else if (o.moves == Barrel) {
                 const float b = o.size * q.recoil;

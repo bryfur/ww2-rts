@@ -798,6 +798,56 @@ def check_structure(types, keys):
           f"men within {worst[len(worst) // 2][0]:.0%} of the published strength for half of them, furthest off: " + ", ".join(f"{t} {o:+.0%}" for _, t, o in worst[:4]))
 
 
+# Ranks as each army called them (the Red Army's in Latin letters). A word that is not here is a mistake or a translation.
+RANKS = {
+    "Germany": "Oberst|Generalmajor|Generalleutnant|General der (Infanterie|Kavallerie|Artillerie|Panzertruppe|Pioniere|Gebirgstruppe|Flieger|Nachrichtentruppe|Fallschirmtruppe)|Generaloberst|Generalfeldmarschall",
+    "Poland": "podpułkownik|pułkownik|generał brygady|generał dywizji|generał broni|marszałek Polski",
+    "Soviet Union": "polkovnik|kombrig|komdiv|komkor|komandarm 2nd rank|komandarm 1st rank|general-maior( tankovykh voisk)?|general-leitenant( tankovykh voisk)?|general-polkovnik( tankovykh voisk)?|general armii|marshal Sovetskogo Soyuza",
+    "France": "colonel|général de brigade|général de division|général de corps d'armée|général d'armée",
+    "United Kingdom": "colonel|brigadier|major-general|lieutenant-general|general|field marshal",
+    "Belgium": "colonel|général-major|lieutenant-général", "Slovakia": "generál|brigádny generál",
+    "Italy": "generale di brigata|generale di divisione|generale di corpo d'armata|generale d'armata|maresciallo d'Italia", "Romania": "general( de brigadă| de divizie)?",
+    "Hungary": "vezérőrnagy|altábornagy|vezérezredes", "Yugoslavia": "armijski đeneral", "Greece": "stratarchis", "Turkey": "orgeneral", "Finland": "eversti|kenraalimajuri|kenraaliluutnantti|sotamarsalkka",
+    "Estonia": "kindralleitnant", "Latvia": "ģenerālis", "Lithuania": "brigados generolas|generolas( majoras)?", "Netherlands": "generaal(-majoor)?", "Norway": "general(major|løytnant)?", "Sweden": "generallöjtnant",
+    "Switzerland": "General", "Spain": "general de brigada|general de división|teniente general", "Denmark": "generalmajor",
+}
+MONTHS = "January February March April May June July August September October November December".split()
+# "Killed in May 1945", "hanged on 8 August 1944": a man's own death as his note tells it. Deaths of others have a plural or an object before the date.
+DEATH = re.compile(r"\b(?:[Kk]illed(?: himself)?|[Dd]ied|[Hh]anged|[Ee]xecuted|[Ss]hot(?: himself| down)?|[Mm]urdered|[Pp]ut to death)\b((?:(?!\b(?:men|prisoners|hostages|civilians|people|Jews|Poles|when|for)\b)[^.;,:]){0,45}?)"
+                   r"\b(?:on|in) (?:(\d{1,2}) )?(?:(" + "|".join(MONTHS) + r") )?(19\d\d)\b")
+OTHERS = re.compile(r"\b(were|men|prisoners|hostages|civilians|people|Jews|Poles|troops|soldiers|division|corps|defenders|villagers)\b[^.;:]*$")
+
+
+def disagreements(r):
+    """What a commander's row says against itself."""
+    out = []
+    died = r["died"].split("-") if r["died"] else []
+    for m in DEATH.finditer(r["note"]):
+        if OTHERS.search(re.split(r"[.;:]", r["note"][:m.start()])[-1]):
+            continue
+        said = [m[4]] + ([f"{MONTHS.index(m[3]) + 1:02d}"] if m[3] else []) + ([f"{int(m[2]):02d}"] if m[2] and m[3] else [])
+        n = min(len(said), len(died))
+        if died and said[:n] != died[:n]:
+            out.append(f"died {r['died']}, but the note has {m[0].strip()!r}")
+    for p in r["posts_other"].split() + ["1939-09-01:" + u for u in r["posts_1939"].split()] + ["1940-05-10:" + u for u in r["posts_1940"].split()]:
+        day = p.split(":")[0]
+        if r["died"] and day[:len(r["died"])] > r["died"]:
+            out.append(f"died {r['died']}, but holds {p}")
+        if r["born"] and int(day[:4]) - int(r["born"][:4]) < 30:
+            out.append(f"born {r['born']}, but holds {p}")
+    grades = re.split(r"\|(?![^(]*\))", RANKS.get(r["nation"], ""))
+    grade = {}
+    for k in ("rank_1939", "rank_1940", "rank_highest"):
+        grade[k] = next((i for i, g in enumerate(grades) if r[k] and re.fullmatch(g, r[k])), None)
+        if r[k] and grade[k] is None:
+            out.append(f"{k} {r[k]!r} is not a rank of {r['nation']} in its own words")
+    for a, b in (("rank_1939", "rank_1940"), ("rank_1939", "rank_highest"), ("rank_1940", "rank_highest")):
+        # The Red Army changed its ranks in 1940: old and new ones are not to be compared.
+        if grade[a] is not None and grade[b] is not None and grade[b] < grade[a] and r["nation"] != "Soviet Union":
+            out.append(f"{a} {r[a]}, but {b} {r[b]}")
+    return out
+
+
 def check_commanders(keys):
     """Every commander named in the unit files has one row, with the posts the unit files give him and dates that can be true."""
     men, posts, named = table("commanders"), {}, set()
@@ -833,6 +883,9 @@ def check_commanders(keys):
             errors.append(f"{w}: war_crimes {r['war_crimes']!r} without a note, or an unknown word")
         if r["confidence"] not in CONFIDENCE:
             errors.append(f"{w}: confidence {r['confidence']!r}")
+        for d in disagreements(r):
+            # The marked rows are being checked against the sources by others (21 December 2026) and are not ours to change until then.
+            (notes if r["war_crimes"] else errors).append(f"{w}: {d}" + (" (row held)" if r["war_crimes"] else ""))
         sources_known(r, keys, w)
     for n in sorted(named - set(seen)):
         errors.append(f"commanders.tsv: nobody called {n[1]} ({n[0]})")

@@ -1,6 +1,7 @@
 // The game's sound layer: opens the device, feeds the mixer from the battle on screen. Without a window (screenshots,
 // the benchmark) or without a sound device it does nothing at all.
 #include "app/game.hpp"
+#include "campaign/campaign.hpp"
 #include "ground.hpp"
 #include <SDL3/SDL.h>
 #include <condition_variable>
@@ -70,10 +71,27 @@ public:
         }
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
         sound::Moment m;
-        m.before = g.before(), m.now = g.now(), m.between = g.between(), m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel;
-        m.sceneX = g.scene.x, m.sceneY = g.scene.y, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
-        if (g.now() && g.shotsUntil == g.now()->seconds()) m.shots = &g.shots, m.raids = &g.raids;
-        for (auto& s : g.drawn) m.drawn.push_back({s.x, s.y});
+        m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
+        // Who is near and what he fires, as src/units draws it. Whoever it does not draw is not heard.
+        for (Game::Heard& h : g.heard) for (const Stand& s : g.stands) if (s.key == h.key && s.scene.x == h.x && s.scene.y == h.y && s.now && s.before) {
+            for (size_t i = 0; i < h.troops.size() && i < s.ids.size(); ++i) if (s.ids[i] >= 0) h.troops[i].id = s.ids[i] | int64_t(1) << 40;        // the same in any battle
+            sound::Ground a;
+            a.key = h.key, a.before = s.before.get(), a.now = s.now.get(), a.between = g.now() == a.now ? g.between() : s.between, a.x = h.x, a.y = h.y, a.fought = s.fought;
+            a.shots = &h.shots, a.from = h.from, a.until = h.until, a.raids = &h.raids, a.troops = &h.troops;
+            m.grounds.push_back(a);
+            break;
+        }
+        fronts(v, g), m.fronts = fronts_;
+        for (const Transport& t : g.transports) if (t.line && t.line->size() > 1) {
+            const double along = t.before + (t.now - t.before) * double(t.between);
+            double left = along;
+            size_t i = 0;
+            for (; i + 2 < t.line->size(); ++i) { const double l = std::hypot((*t.line)[i + 1].first - (*t.line)[i].first, (*t.line)[i + 1].second - (*t.line)[i].second); if (l >= left) break; left -= l; }
+            const auto [x0, y0] = (*t.line)[i];
+            const auto [x1, y1] = (*t.line)[i + 1];
+            const double l = std::max(1.0, std::hypot(x1 - x0, y1 - y0)), f = std::clamp(left / l, 0.0, 1.0);
+            m.trains.push_back({t.key, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, float(std::fabs(t.now - t.before))});
+        }
         float k = 1 - std::exp(-v.dt / 0.8f);                   // land changes gently as the camera moves
         for (float sound::Land::*f : {&sound::Land::wood, &sound::Land::field, &sound::Land::village, &sound::Land::water, &sound::Land::sea}) here_.*f += (land_.*f - here_.*f) * k;
         m.land = here_;
@@ -87,6 +105,17 @@ public:
     }
 
 private:
+    // Where the war is being fought beyond what is drawn: divisions that attack or lost men in the last hour. Heard is only that
+    // guns are at work over there, not whose.
+    void fronts(View& v, Game& g) {
+        if (!g.war || (g.war->hour == hour_ && std::hypot(v.camera.x - frontX_, v.camera.y - frontY_) < 8000)) return;
+        hour_ = g.war->hour, frontX_ = v.camera.x, frontY_ = v.camera.y, fronts_.clear();
+        for (const campaign::Unit& u : g.war->units) {
+            if (u.gone_() || u.cell < 0 || (u.assault < 0 && u.lost <= 0)) continue;
+            const double x = g.war->ground->mapX(u.cell), y = g.war->ground->mapY(u.cell);
+            if (std::hypot(x - v.camera.x, y - v.camera.y) < 130e3) fronts_.push_back({x, y, (u.assault >= 0 ? 0.6f : 0.0f) + std::min(0.6f, float(u.lost) / 150)});
+        }
+    }
     static void SDLCALL feed(void* self, SDL_AudioStream* s, int more, int) {
         float out[1024];                                        // no lock and no allocation of ours on this thread
         for (constexpr int frame = 2 * sizeof(float); more > 0;) {
@@ -128,6 +157,9 @@ private:
     bool asked_ = false, stop_ = false;
     double askedX_ = 1e30, askedY_ = 0, askedR_ = 1;
     sound::Land found_, land_, here_;
+    std::vector<sound::Front> fronts_;
+    int hour_ = -1;
+    double frontX_ = 1e30, frontY_ = 0;
 };
 }  // namespace
 std::unique_ptr<Layer> makeSound() { return std::make_unique<Sound>(); }

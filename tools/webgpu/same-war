@@ -5,8 +5,12 @@ cd "$(dirname "$(readlink -f "$0")")/../.."
 D=/home/bryan/ww2-data; N=$(basename "$PWD"); W=${WW2_DATA:-$D/out}
 . $D/web/emsdk/emsdk_env.sh > /dev/null 2>&1
 mkdir -p shots
+# WebAssembly reads the map as a browser gets it, natively it is the great files: LESS= to have both read those.
+M=$W; if [ "${LESS-1}" ] && [ -f "$W/less/europe.vec.less" ]; then
+  M=$(mktemp -d); trap 'rm -r "$M"' EXIT; ln -s "$W"/europe.{map,net,land,squares} "$W"/{forts.tsv,rail-*.lin} "$W"/less/* "$M/"; echo "WebAssembly with the small tables"
+fi
 out/hashes --data "$W" "$@" > shots/war-native.txt 2>&1 & 
-node $D/build-$N-web/hashes.js --data "$W" "$@" > shots/war-wasm.txt 2>&1; R=$?
+node $D/build-$N-web/hashes.js --data "$M" "$@" > shots/war-wasm.txt 2>&1; R=$?
 wait
 grep '^  ' shots/war-native.txt | sed 's/^/native/'; grep '^  ' shots/war-wasm.txt | sed 's/^/wasm  /'
 n=$(grep -c '^[a-z]* [0-9]* [0-9a-f]\{16\}$' shots/war-native.txt)

@@ -18,5 +18,6 @@ public:
     uint64_t size_ = 0;                         // set by openSource()
 };
 std::unique_ptr<Source> openSource(const std::string& path);       // null if there is no such file
+std::vector<uint8_t> readWhole(const std::string& path);           // a small file, or what `path`.less holds instead (map/less.hpp); empty if there is neither
 
 }  // namespace map

@@ -528,7 +528,8 @@ private:
 std::string dateOf(int day);                                    // 0 is 1 September 1939: "1 September 1939"
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
-std::shared_ptr<Ground> readGround(map::World& world, std::string& error);
+std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false);       // afresh: not from europe.squares
+bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes);
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder

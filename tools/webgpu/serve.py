@@ -14,8 +14,8 @@ a.add_argument("--line", type=float, default=0, help="megabits a second")
 a = a.parse_args()
 page = root / ("out/play" if a.kept else "out/web")
 if a.kept: root = page
-PIECES = {"europe.map", "europe8.map", "europe.net", "models.pack"}            # read by ranges; the other files of the map go to the browser whole
-WHOLE = {"europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
+PIECES = {"europe.map", "europe8.map", "europe.net", "models.pack", "europe.sky.parts"}            # read by ranges; the other files of the map go to the browser whole
+WHOLE = {"europe.squares", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
 
 lock, free, spent, packed = threading.Lock(), 0.0, collections.Counter(), {}
 def pack(f):
@@ -23,6 +23,17 @@ def pack(f):
     k = (str(f), f.stat().st_mtime)
     if k not in packed: b = f.read_bytes(); z = gzip.compress(b, 6); packed[k] = z if len(z) < len(b) * 0.95 else None
     return packed[k]
+
+# The map's folder may hold less/, made by tools/webgpu/less: the same tables in fewer bytes. What is there goes in place of the great ones,
+# unless the map is newer.
+LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "europe.net.index.less": "europe.net"}
+def on_map(name):
+    if name not in LESS: return a.map / name
+    f, of = a.map / "less" / name, a.map / LESS[name]
+    return f if f.is_file() and of.is_file() and f.stat().st_mtime >= of.stat().st_mtime else a.map / "none"
+def whole():
+    less = {n for n in LESS if on_map(n).is_file()}
+    return {n for n in WHOLE if n not in {LESS[k] for k in less}} | less - PIECES
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -32,7 +43,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         parts = [p for p in urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).split("/") if p]
         if any(p in ("..", ".") for p in parts): return None
         if parts == ["map", "models.pack"] and a.models: return a.models
-        if parts[:1] == ["map"]: return a.map / parts[1] if len(parts) == 2 and parts[1] in PIECES | WHOLE else None
+        if parts[:1] == ["map"]: return on_map(parts[1]) if len(parts) == 2 and parts[1] in PIECES | WHOLE | set(LESS) else None
         if parts[:1] == ["data"]: return root.joinpath(*parts)
         return page.joinpath(*(parts or ["index.html"]))
 
@@ -61,14 +72,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if a.line: time.sleep(0.03)
         if self.path == "/files.json":
             some = [{"path": f.relative_to(root).as_posix(), "size": f.stat().st_size} for f in sorted((root / "data").rglob("*")) if f.is_file()]
-            some += [{"path": "map/" + n, "size": (a.map / n).stat().st_size} for n in sorted(WHOLE) if (a.map / n).is_file()]
+            some += [{"path": "map/" + n, "size": on_map(n).stat().st_size} for n in sorted(whole()) if on_map(n).is_file()]
             b = json.dumps(some).encode()
             self.send(200, "application/json", len(b)); self.body("files.json", [b])
             return
         f = self.find()
         if not f or not f.is_file(): self.send(404, "text/plain", 0); return
         size, kind = f.stat().st_size, self.guess_type(str(f))
-        name = f.name if f.name in PIECES | WHOLE or f.parent == page else "data"
+        name = f.name if f.name in PIECES | WHOLE | set(LESS) or f.parent == page else "data"
         pieces = lambda o, n: iter(lambda: o.read(min(1 << 16, n - o.tell())), b"")
         with open(f, "rb") as o:
             m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))

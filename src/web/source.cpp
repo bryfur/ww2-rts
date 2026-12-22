@@ -1,5 +1,6 @@
 // The big map files in a browser: pieces fetched by HTTP ranges, in blocks, with the newest kept in memory; the browser's own cache keeps
 // more on disk. The game runs in a worker and its helpers in more of them, and a worker may wait.
+#include "map/less.hpp"
 #include "map/source.hpp"
 #include <algorithm>
 #include <atomic>
@@ -88,7 +89,11 @@ struct Fetched : Source {
     const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>& room) const override {
         if (at > size_ || n > size_ - at) return nullptr;
         room.resize(n);
-        if (n > 4 * kBlock) { fetch(at, at + n, room.data()); return room.data(); }        // an index: once, and not through the blocks
+        if (n > 4 * kBlock) {                                                               // an index, or all the models: once, and not through the blocks
+            if (const auto less = map::readWhole(path + ".index.less"); !less.empty()) if (std::vector<uint8_t> all; less::restore(less, all, at, size_) && all.size() == n) return room = std::move(all), room.data();
+            fetch(at, at + n, room.data());
+            return room.data();
+        }
         for (uint64_t done = 0; done < n;) {
             const uint64_t k = (at + done) / kBlock, in = (at + done) % kBlock, m = std::min<uint64_t>(n - done, kBlock - in);
             const auto b = block(k);

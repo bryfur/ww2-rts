@@ -6,7 +6,9 @@
 // Same seed, same weather, whoever asks and in whatever order. Any thread.
 #pragma once
 #include "net.hpp"
+#include "source.hpp"
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -37,7 +39,10 @@ enum class Mover : uint8_t { Foot, Horse, Wheels, Tracks, Count };
 class Weather {
 public:
     static constexpr int kSide = 32;                    // squares of 256 km along the map
+    // Or, where there is no such file, path.parts: the same days sixty-four at a time, each piece read when somebody asks for a day in it.
     bool open(const std::string& path, std::string& error);
+    static bool split(const std::string& path, const std::string& parts, std::string& error);       // makes the one from the other
+    void rest() const;                                  // reads all pieces that are still missing, one after the other; for a thread with nothing better to do
     bool ready() const { return days_ > 0; }
     // real: days from 1 September 1939 that are as they were. A large number keeps history throughout.
     void start(uint32_t seed, int real = 14);
@@ -58,7 +63,13 @@ private:
     int source(int day, int& other, float& mix) const;  // the table's day behind a day of the war, and one to blend in
     std::shared_ptr<const Ground> ground(int day) const;
     Sky look(double hours, double x, double y, int slip) const;
-    std::vector<uint8_t> data_;
+    mutable std::vector<uint8_t> data_;
+    static constexpr int kPart = 64;                    // days
+    struct Part { uint64_t at; uint32_t packed, pad; };
+    std::unique_ptr<Source> file_;                      // of parts, if it comes in such
+    std::vector<Part> parts_;
+    mutable std::unique_ptr<std::atomic<bool>[]> here_;
+    void need(int part) const;
     int days_ = 0, first_ = 0;                          // first_: 1 September 1939 in the table
     uint32_t seed_ = 1;
     int real_ = 14;

@@ -120,6 +120,53 @@ int main(int, char** argv) {
             check(out.enemies(me, de) && !out.enemies(me, su) && !out.enemies(me, it), "and is at war with Germany alone", 1);
         }
     }
+    {   // What the answers do to France's economy: over the whole time each dial is above or below what it would be with silence by about what the paper says (FINDINGS2, 46 and 47).
+        auto land = readGround(world, error);
+        Campaign c;
+        std::vector<std::string> n;
+        if (!land || !readStart(findFiles(argv[0]), world, land, c, error, n, "1936-01-01", "France") || !c.books(fr)) check(false, "France keeps books in 1936", 0);
+        else {
+            int looked = 0, wrong = 0;
+            const auto& files = *c.books(fr)->files;
+            for (auto& m : c.cabinets.data->matters) if (m.power == c.cabinets.power[fr] && m.from < calendar::dayOf(1939, 7, 1)) for (auto& a : m.answers) for (auto& e : a.effects) if (e.kind == states::Effect::Dial && e.key[0] != '=') {
+                nation::Economy mine = c.books(fr)->economy;
+                nation::Replay run(files);
+                const int from = m.from, until = from + e.quarters * 91;
+                int days = 0, off = 0;
+                double with = 0, without = 0;
+                for (int day = calendar::dayOf(1936, 1, 1); day < std::min(until + 2, calendar::dayOf(1939, 9, 1)); ++day) {
+                    if (day == from) nation::tilt(mine, e.key, e.value, until);
+                    auto want = run.day(mine);
+                    nation::decide(files, mine);
+                    if (day >= from && day < until) { const auto [now, silent] = nation::dial(mine, e.key); ++days, with += double(now), without += double(silent); off += silent >= 10 && std::abs(double(now) * 100 / double(silent) - e.value) > 12; }
+                    if (day == until + 1) { const auto [now, silent] = nation::dial(mine, e.key); wrong += now != silent; }
+                    mine.day(want);
+                }
+                const bool good = without <= 0 || (std::abs(with * 100 / without - e.value) < 12 && off * 20 < days);
+                ++looked, wrong += !good;
+                if (!good) printf("      %s, %s: %s %d per cent on the paper, %.0f in truth, days far from it %d of %d\n", m.topic.c_str(), a.word.c_str(), e.key.c_str(), e.value, with * 100 / without, off, days);
+            }
+            check(looked > 15 && !wrong, "dials turned by answers, over the whole time: beside what the paper says", wrong);
+        }
+    }
+    {   // A loan to Poland without weapons: its new divisions stand later, those already begun too (48).
+        auto land = readGround(world, error);
+        Campaign c;
+        std::vector<std::string> n;
+        if (!land || !readStart(findFiles(argv[0]), world, land, c, error, n, "1936-01-01", "France")) check(false, error.c_str(), 0);
+        else {
+            auto asked = [&] { const auto b = c.cabinets.states.before(); return b.matter >= 0 && c.cabinets.data->matters[size_t(b.matter)].topic == "A loan to Poland"; };
+            while (c.since() < 500 * 24 && !asked()) c.step();
+            Campaign other = c;
+            const bool there = asked();
+            const int m = c.cabinets.states.before().matter;
+            if (there) c.cabinets.states.settle(m, 0), other.cabinets.states.settle(m, 1);
+            for (int h = 0; h < 300 * 24; ++h) c.step(), other.step();
+            int64_t sooner = 0, later = 0;
+            for (size_t i = 0; i < c.growth.size() && i < other.grown.size(); ++i) if (c.growth[i].unit.nation == pl && c.growth[i].wave < 0) sooner += c.grown[i] == -2 ? 0 : c.grown[i], later += other.grown[i] == -2 ? 0 : other.grown[i];
+            check(there && later > sooner, "money and no weapons for Poland: its divisions stand later, days in all", double(later - sooner));
+        }
+    }
     {   // France in the years before the war: calling men up in somebody else's crisis is on the desk, and what is refused does not happen.
         auto land = readGround(world, error);
         Campaign c;

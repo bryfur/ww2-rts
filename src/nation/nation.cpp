@@ -763,6 +763,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
 // ---- Divisions at home ----------------------------------------------------------------------------------------
 void Economy::troops(const Demand&, Supply& s, int) {
     const Data& D = *data;
+    for (auto& a : std::exchange(called_, {})) s.ready.push_back(a);
     s.cadre = std::exchange(cadre_, 0), s.given = std::exchange(parents_, {});
     // What is kept back for the divisions in the field, if they are to be filled first.
     int64_t menKept = 0, kept[kKinds] = {};

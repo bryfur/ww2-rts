@@ -150,6 +150,7 @@ void Campaign::account() {
         for (int c = 0; c < kShells; ++c) q.shells[c] -= std::min<int64_t>(q.shells[c], kParts[c]);           // a tonne a day in outposts and training
         q.usedShells += 1000;
     }
+    if (e.peace()) away = 0;                                    // in garrison: that a division has two thirds of its men is the economy's reckoning too
     e.furlough(away - home.onLeave), home.onLeave = away;
     int32_t squadrons[4] = {}, short_ = 0;
     for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) squadrons[int(w.role)] += w.planes, short_ += w.role == Role::Recon ? w.start - w.planes : 0;
@@ -188,6 +189,8 @@ void Campaign::account() {
         q.usedShells = q.usedFuel = q.usedAvgas = 0;
     }
 
+    if (e.peace()) d = nation::usual(e, d);                     // the recruits go to their garrisons, the map need not carry them
+    const bool garrisons = e.peace();
     const Supply s = e.day(d);
     // The men for new divisions come out of those that know their trade, no more than one in twenty of any.
     int64_t named = 0;
@@ -218,7 +221,7 @@ void Campaign::account() {
     for (int f = 0; f < kFronts; ++f) {
         auto& q = home.depot[f];
         for (int c = 0; c < kShells; ++c) q.shells[c] += s.front[f].shells[c];
-        q.fuel += s.front[f].fuel[1] + s.front[f].fuel[2], q.avgas += s.front[f].fuel[0], q.men += s.front[f].men;
+        q.fuel += s.front[f].fuel[1] + s.front[f].fuel[2], q.avgas += s.front[f].fuel[0], q.men += garrisons ? 0 : s.front[f].men;
         for (size_t i = 0; i < data.designs.size(); ++i) {
             const int k = data.designs[i].kind;
             if (tank(k)) home.tanks += s.front[f].pieces[i];
@@ -383,6 +386,8 @@ bool Campaign::recruit(int formation, int quality) {
     u.target = u.cell, u.ready = hour, u.state = State::Ready;
     nations[u.nation].start += u.start;
     if (best >= 0) joined[size_t(best)] = 1;
+    if (home.economy.peace()) u.wave = 0, u.camp = u.cell, u.peace = u.men, u.state = State::Mobilising, u.ready = kNever, u.home = true;       // in peace: into its garrison
+    else if (known && home.files->data->types[size_t(f.type)].wave) u.state = State::Mobilising, u.ready = hour + 24 * known->called;          // its men are on their way to it
     enlist(std::move(u));
     report(int(units.size()) - 1);
     return true;

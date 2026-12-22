@@ -123,6 +123,7 @@ struct Planned {
     bool turns = false;                                         // it is there already and becomes this type
     std::vector<int> causes;
     int after = 0;                                              // days
+    int called = 0;                                             // days from general mobilisation until it stands, for one that is only a list of names in peace
     int history = 0;                                            // the day on which it stood then: a measure, no rule reads it
     std::vector<int> parents;                                   // rows of the plan that give it its cadre
 };
@@ -406,6 +407,7 @@ private:
     std::vector<int32_t> known_, begun_;        // by Data::causes and Data::plan: the day, -1
     void plan(int year);
     int formationOf(int planned) const;
+    std::vector<Supply::Arrival> called_;       // by mobilise(), for the same day
     std::vector<Supply::Given> parents_;         // as cadre_
     int64_t cadre_ = 0;                         // on their way out of the old divisions; none is left when a day is over
     struct Peace {                              // peace.cpp; all of it nothing in a war

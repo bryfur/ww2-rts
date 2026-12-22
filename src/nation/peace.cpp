@@ -174,7 +174,11 @@ int64_t Economy::mobilise() {
         good = (good + want * 700) / std::max(1, f.men);
         ready_ -= f.men, field_ += f.men, f.trained = int32_t(part(t.weeks * 7, good)), f.since = day_;
         f.stage = Formation::Field, f.quality = int32_t(part(part(good, 700 + part(led1, 300)), 400 + part(std::min(1000, f.quality), 600)));
+        called_.push_back({int(n), f.type, f.quality});
     }
+    // The standing divisions had two thirds of their men in peace: their reservists are the first who come.
+    const int64_t lack = std::min(ready_, std::max<int64_t>(0, establishment() - field_));
+    ready_ -= lack, field_ += lack;
     return men;
 }
 }  // namespace nation

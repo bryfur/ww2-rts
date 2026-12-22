@@ -221,7 +221,7 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
             // By the plan it is fit on that day, so it is begun as long before as it learns; or the step says between which days its divisions are begun.
             const int lead = std::min(int(t.number(i, "months") * 30), d.types[size_t(s.type)].weeks * 7);
             const int begun = s.first < 0 ? day - lead : s.last < 0 || rows.size() < 2 ? s.first : s.first + int((s.last - s.first) * int(k) / int(rows.size() - 1));
-            p.after = std::max(0, begun - from);
+            p.after = std::max(0, begun - from), p.called = int(t.number(i, "months") * 30 + 0.5);
             d.plan.push_back(p), parents.push_back(split(t.at(i, "parents")));
         }
     }

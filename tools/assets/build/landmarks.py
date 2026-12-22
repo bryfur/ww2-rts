@@ -49,7 +49,7 @@ def tower_(m, l, x, y, stages, wall, a=1.0, trim=('ashlar', 1.05), win='arch'):
     z = -3.0
     for i, (w, t) in enumerate(stages):
         h = House(m, l, w, w, t, wall[0], wall[1], a, x, y, base=z); h.walls(z0=z if i else None); h.l = l
-        if l < 3: m.poly([(x - w / 2, y - w / 2, t), (x + w / 2, y - w / 2, t), (x + w / 2, y + w / 2, t), (x - w / 2, y + w / 2, t)], trim[0], .9)
+        if l == 2: m.poly([(x - w / 2, y - w / 2, t), (x + w / 2, y - w / 2, t), (x + w / 2, y + w / 2, t), (x - w / 2, y + w / 2, t)], trim[0], .9)
         if l < 2: m.box(x - w / 2 - .25, y - w / 2 - .25, t - .5, x + w / 2 + .25, y + w / 2 + .25, t, *trim, bottom=True)
         lo = max(z, 0); [h.cell(s, 0, lo + (t - lo) * .42, w * .20, min(4.2, (t - lo) * .36), win, 2, .05) for s in 'fblr']; z = t
     return z
@@ -96,7 +96,7 @@ def guardhouse(l):                                                      # one of
     chimney(m, l, 1.0, 0, 6.0, 7.8); m.box(-.9, -4.6, -.5, .9, -3.45, 1.3, 'ashlar', .9) if l < 2 else None; return finish_(m, l)
 
 def postoffice(l):
-    m = Mesh(1); W = ('brick', (.72, .68, .66)); L, D, H = 62.0, 15.0, 15.5; h = House(m, l, L, D, H, *W, 0, base=-3.0); R = Roof(L, D, H, 31, (('hip', 31),) * 2, .6, .6, .10); h.walls(); R.crisp(m, 'pan', .72, l)
+    m = Mesh(1); W = ('brick', (.56, .52, .50)); L, D, H = 62.0, 15.0, 15.5; h = House(m, l, L, D, H, *W, 0, base=-3.0); R = Roof(L, D, H, 31, (('hip', 31),) * 2, .6, .6, .10); h.walls(); R.crisp(m, 'pan', (.62, .66, .68), l)
     for s, n in (('f', 17), ('b', 17), ('l', 4), ('r', 4)):
         sk = (7, 8, 9) if s == 'f' else (); [grid(h, s, n, 1, z, 1, 1.25, 2.5, 'arch', 2, 1.6, skip=sk) for z in (1.6, 5.6, 9.5)]; grid(h, s, n, 1, 13.3, 1, 1.0, 1.1, 'window6', 2, 1.6, skip=sk)
     if l < 3:                                                           # the middle bay stands forward under a pediment
@@ -200,7 +200,7 @@ def great_synagogue(l, v=0):
         for sx in (-1, 1): q = block(m, l, sx * 11.6 - 3.0, -9.5, sx * 11.6 + 3.0, -6.0, 13.0, W, 0)
         e = Mesh(1); apse(e, l, 0, 0, 7.0, 13.0, Z[0], W[0], W[1], Z[1], 4.0, 6, 'arch'); m.put(e, math.pi / 2, (0, 32, 0))
     elif v == 1:
-        W = ('ashlar', (1.10, 1.07, 1.0)); A = House(m, l, 20.0, 30.0, 12.0, *W, 0, 0, 7, base=-3.0); s = Mesh(1); R = Roof(30.0, 20.0, 12.0, 24, ('gable', 'gable'), .4, .3, .1); A.walls('lrb'); q = House(s, l, 30.0, 20.0, 12.0, *W, 0, base=-3.0); q.walls('lr', roof=R); R.crisp(s, *Z, l); m.put(s, math.pi / 2, (0, 7, 0)); [grid(A, k, 6, 1, 4.2, 1, 1.7, 5.2, 'arch') for k in 'lr']
+        W = ('ashlar', (1.10, 1.07, 1.0)); A = House(m, l, 20.0, 30.0, 12.0, *W, 0, 0, 7, base=-3.0); s = Mesh(1); R = Roof(30.0, 20.0, 12.0, 24, ('gable', 'gable'), .4, .3, .1); A.walls('lr'); q = House(s, l, 30.0, 20.0, 12.0, *W, 0, base=-3.0); q.walls('lr', roof=R); R.crisp(s, *Z, l); m.put(s, math.pi / 2, (0, 7, 0)); [grid(A, k, 6, 1, 4.2, 1, 1.7, 5.2, 'arch') for k in 'lr']
         portico(m, l, -8.0, 14.0, 9.0, 1.4, 4.2); t = tower_(m, l, 0, -2.5, [(9.0, 20.5)], W, 0); lathe(m, l, 0, -2.5, [(4.3, t), (4.5, t + 1.6), (3.9, t + 3.8), (2.2, t + 5.4), (.5, t + 6.2), (.1, t + 8.0)], 12, *Z, .5)
     else:
         W = ('brick', (1.05, .98, .88)); s = church(l, wall=W, roof=('slate', .95), nave=(26, 11.0, 17.0), pitch=40, aisles=(6.0, 9.5), transept=(12.0, 28.0, 16.0), chancel=(4, 11.0, 15.0), win=('arch', 1.6, 5.0), buttresses=1); m = Mesh(1); m.put(s, math.pi / 2); y = 9.0

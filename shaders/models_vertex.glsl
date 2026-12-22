@@ -71,8 +71,8 @@ void main() {
     vTone = unpackUnorm4x8(v.tone);
     uint one = v.b >> 16 & 0xffu, two = v.b >> 24;
     if (m.bones > 0u) {                                     // men and horses: two bones, between two steps of a movement
-        stepsA = (m.pose + uvec2(i.pose & 0xfffu, i.pose >> 12 & 0xfffu) * m.bones) * 3u, shareA = float(i.pose >> 24) / 255.0;
-        stepsB = (m.pose + uvec2(i.pose2 & 0xfffu, i.pose2 >> 12 & 0xfffu) * m.bones) * 3u, shareB = float(i.pose2 >> 24) / 255.0;
+        stepsA = (m.pose + uvec2(i.pose & 0x1fffu, i.pose >> 13 & 0x1fffu) * m.bones) * 3u, shareA = float(i.pose >> 26) / 63.0;
+        stepsB = (m.pose + uvec2(i.pose2 & 0x1fffu, i.pose2 >> 13 & 0x1fffu) * m.bones) * 3u, shareB = float(i.pose2 >> 26) / 63.0;
         fading = float(i.state & 0xffu) / 255.0;
         vec2 to = unpackSnorm2x16(i.aim) * 3.14159265;      // where he turns to, and how far he leans
         vec2 bend = vec2(clamp(to.x, -0.61, 0.61), 0.0);    // the chest, then the head on it

@@ -88,6 +88,7 @@ def main(out, files):
             known[s['name']] = (len(known), k, i)
             m = files[k][1][f's{i}'].astype(np.float32)
             skeletons += struct.pack('<5I', name(s['name']), len(s['bones']), nclips, len(s['clips']), posed)
+            if m.shape[0] > 8192: fail.append(f"{h['name']}: {m.shape[0]} steps of movement for skeleton {s['name']}; 8192 at most, or the game shows the wrong ones (Models::step)")
             for c in s['clips']: kicks += struct.pack('<f', c.get('kick', -1)); chain += struct.pack('<2I', name(c.get('from', '')), name(c.get('to', ''))); clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
             for j in s.get('joints') or [[0, 0, 0, 0]] * len(s['bones']): joints += struct.pack('<3fI', *j)
             nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))
@@ -96,6 +97,10 @@ def main(out, files):
     nl = np_ = npl = nv = ni = 0
     tasks, depths, shades, sizes = bytearray(), bytearray(), bytearray(), bytearray()
     seen = {}
+    for k, h in enumerate(heads):                           # a level that is no coarser than the one before is not needed
+        for j, m in enumerate(h['models']):
+            n = [len(files[k][1][f'm{j}_i{i}']) for i in range(len(m['levels']))]
+            while len(n) > 1 and n[-1] > n[-2]: n.pop(); m['levels'].pop()
     # Shapes in pieces, for a reader at the end of a line: first the far levels of everything, then the near ones of what is met together.
     pieces, piece = [[[], [], 0, 0]], {}
     MOST = 400000                                           # vertices in a piece, 8 MB: the graphics card has room for so many and changes them as they are wanted

@@ -44,7 +44,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     auto no = [&](const char* why) { error = std::string(why) + ": the simple shapes stay", raw_.clear(), pack_.close(); return false; };
     if (!gpu.bc7) return no("this graphics card cannot read the textures of the models (BC7)");
     const char* few = std::getenv("WW2_PAGES");                          // for tests: how it goes with less room
-    room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : kRoom);
+    room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : gpu.small ? kRoom / 2 : kRoom);
     if (room_ > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
     if (pack_.size(Pack::Vertices) > gpu.mostBytes) return no("this graphics card cannot take that many vertices in one buffer");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
@@ -71,7 +71,9 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
         shapes.push_back(s);
     }
     auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
-    capacity_ = std::max<uint64_t>(pack_.chunks[0].vertices, std::min<uint64_t>(pack_.size(Pack::Vertices) / sizeof(Pack::Vertex), kVertices * room_ / std::min(pack_.pages, kRoom)));
+    // A card of its own takes all shapes: a full view wants more pieces than the small room has, and what is few, as stooks, stayed coarse for ever.
+    const uint64_t most = std::min<uint64_t>(gpu.small || few ? kVertices * room_ / std::min(pack_.pages, kRoom) : kVertices * 4, gpu.mostBytes / sizeof(Pack::Vertex));
+    capacity_ = std::max<uint64_t>(pack_.chunks[0].vertices, std::min<uint64_t>(pack_.size(Pack::Vertices) / sizeof(Pack::Vertex), most));
     for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>(l == Pack::Vertices ? capacity_ * sizeof(Pack::Vertex) : (pack_.size(l) + 3) / 4 * 4 + (l == Pack::Poses ? pack_.joints.size() * 16 : 0), 16));
     shaped_ = false, frames_ = 0, near_.clear();
     const size_t n = pack_.chunks.size();
@@ -309,7 +311,7 @@ uint32_t Models::step(int clip, float phase) const {
     const Pack::Clip& c = pack_.clips[size_t(clip)];
     const float f = c.loop ? (phase - std::floor(phase)) * float(c.count) : std::clamp(phase, 0.0f, 1.0f) * float(c.count - 1);
     const uint32_t a = std::min(uint32_t(f), c.count - 1), b = c.loop ? (a + 1) % c.count : std::min(a + 1, c.count - 1);
-    return (c.first + a) | (c.first + b) << 12 | uint32_t(std::clamp(f - float(a), 0.0f, 1.0f) * 255) << 24;
+    return (c.first + a) | (c.first + b) << 13 | uint32_t(std::clamp(f - float(a), 0.0f, 1.0f) * 63 + 0.5f) << 26;      // 8192 steps a skeleton: tools/assets/common/pack.py watches it
 }
 
 uint32_t Models::rides(float steer, float up, float roll, float rise) {

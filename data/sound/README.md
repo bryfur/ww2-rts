@@ -23,7 +23,8 @@ to license.
 | Engines | Panzer I A four cylinders, I B and II six, IV twelve | Wikipedia "Panzer I", "Panzer II", "Panzer IV" |
 | Dive bombers | Ju 87, as the battle has them; whether they carried sirens in September 1939 is not settled, so the howl is modest | no source yet |
 
-Bursts and rounds a minute of a whole company in action (`src/sound/fire.cpp`), loudness (`src/sound/director.cpp`)
+How many rounds a company fires is asked of the battle (`Battle::rounds`; the rates are in `data/oob/weapons.tsv`) wherever it
+says so; when, by whom and in what bursts (`src/sound/fire.cpp`), loudness (`src/sound/director.cpp`)
 and the shape of every sound are ours. The thunder over the horizon comes from
 wherever the war in the game is being fought.
 

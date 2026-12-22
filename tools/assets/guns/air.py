@@ -69,6 +69,7 @@ class Wing:
             with p.levels(3): p.shell([(x, y, z + .05) for x, y, z in v] + [(x, y, z - .02) for x, y, z in v], [q if sd > 0 else q[::-1] for q in f] + [tuple(k + 6 for k in (q[::-1] if sd > 0 else q)) for q in f], mat, None, False)
         return s
     def draw(s, p, mat, sides=(1, -1), M=None):
+        if len(s.st) > 3: p.props['cage'] = max(p.props.get('cage', 0), min(.2, .05 + .155 * max(q[2] * q[4] for q in s.st)))      # seen from afar a deep wing lies well inside the near one: the bake must begin above the marks on that
         for sd in sides:
             def go(level, sd=sd):
                 foil = (FOIL, [FOIL[i] for i in (0, 2, 3, 5)], [FOIL[i] for i in (0, 3, 5)], [FOIL[i] for i in ((0, 3, 5) if max(q[2] for q in s.st) > 1.6 else (0, 5))])[level]
@@ -105,6 +106,31 @@ class Wing:
         with p.levels(*levels): p.shell(v, [q if side > 0 else q[::-1] for q in f], mat, M, False)
 
 
+    def afar(s, p, o, mat, side, k):
+        """The same in a few flat pieces on the simpler wings of levels 1 and 2: small triangles each with their own scrap of the far texture bleed into one another. o: convex."""
+        if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o = o[::-1]
+        def cut(v, line, way):                                  # the part of v that lies behind (1) or before (-1) a line along the wing
+            def g(q): _, le, c, _, _ = s.section(q[1]); return (le - line * c - q[0]) * way
+            w = []
+            for i in range(len(v)):
+                a, b = v[i - 1], v[i]; ga, gb = g(a), g(b)
+                if ga * gb < 0: t = ga / (ga - gb); w.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                if gb >= 0: w.append(b)
+            return w
+        for level, foil in ((1, [FOIL[i] for i in (0, 2, 3, 5)]), (2, [FOIL[i] for i in (0, 3, 5)])):
+            if level == 2 and side < 0: continue
+            for a, b in zip(foil, foil[1:]):
+                v = cut(o, a[0], 1) if a[0] > 0 else o
+                if len(v) > 2 and b[0] < 1: v = cut(v, b[0], -1)
+                if len(v) < 3 or abs(sum(v[i - 1][0] * v[i][1] - v[i][0] * v[i - 1][1] for i in range(len(v)))) < 1e-3: continue
+                w = []
+                for x, y in v:
+                    _, le, c, z, t = s.section(y); u = max(a[0], min(b[0], (le - x) / c)); d = (a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])) * t * c * .62
+                    w.append((x, y, z + side * ((d if side > 0 else d * s.under) + .010 + .012 * k)))
+                f = [tuple(range(len(w)))]
+                with p.levels(level): p.shell(w, f if side > 0 else [q[::-1] for q in f], mat, None, False)
+
+
 def fin(p, pts, t, mat, M=None):
     """An upright surface: an outline (x, z), thick t in the middle, sharp at the edge."""
     n = len(pts)
@@ -134,7 +160,10 @@ def cross_(p, put, c, r, long=1., white='white', black='black', wide=.30, rim=.0
 def balken(p, wing, x, y, r, side=1, bar=None, M=None):
     """On a wing. The cross of 1935 to 1939, in all six places: a black core a quarter as wide as the whole is long, narrow white edges, open ends (photographs of the He 111 dated September 1939, Bundesarchiv 101I-317).
     Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
-    cross_(p, lambda o, m, k: wing.mark(p, o, m, side, .004 + .004 * k, M), (x, y), r, wide=.70, rim=.10)
+    def put(o, m, k):
+        wing.mark(p, o, m, side, .004 + .004 * k, M, (0, 1) if M else (0,))
+        if not M: wing.afar(p, o, m, side, k)
+    cross_(p, put, (x, y), r, wide=.70, rim=.10)
 
 
 def body_mark(p, y, o, mat, k=1, s=1):
@@ -271,17 +300,30 @@ def radial(h, x, y, z, r, l, cowl='paint2', n=16, cyl=9, open_=True):
         for k in range(cyl): a = tau * k / cyl; h.beam((x - l * .24, y + cos(a) * r * .28, z + sin(a) * r * .28), (x - l * .24, y + cos(a) * r * .72, z + sin(a) * r * .72), r * .20, r * .22, 'engine')
 
 
+def pod(h, x, y, z, r, l, back, n=5):
+    """An engine on a wing for level 2, whose place is sure: from x back by l at full thickness, then to a point `back` behind x."""
+    with h.levels(2): loft_n(h, [(x - back, z, r * .12), (x - l, z, r * .95), (x, z, r * .9)], n, Matrix.Translation((0, y, 0)))
+
+
+def loft_n(h, rings, n, M):
+    v = [(x, r * 1.06 * cos(tau * (k + .5) / n), z + r * 1.06 * sin(tau * (k + .5) / n)) for x, z, r in rings for k in range(n)]
+    f = [(i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n) for i in range(len(rings) - 1) for k in range(n)]
+    f = [q[::-1] for q in f] + [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
+    h.shell(v, f, 'paint', M, False)
+
+
 def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
     """Frames round a canopy given as loft sections; rails along it are added by hand."""
-    for x in xs:
-        for a, b in zip(can, can[1:]):
-            if a[0] <= x <= b[0]:
-                t = (x - a[0]) / (b[0] - a[0]); z, w, u = [a[k] + (b[k] - a[k]) * t for k in (1, 2, 3)]
-                e = a[5] if len(a) > 5 else 2.0
-                pts = []
-                for k in range(9):
-                    c, q = cos(pi * k / 8), sin(pi * k / 8); m = (abs(c) ** e + abs(q) ** e) ** (-1 / e); pts.append((x, c * m * w * over, z + q * m * u * over))
-                h.sweep(pts, r, mat, 4); break
+    with h.levels(0, 1):
+        for x in xs:
+            for a, b in zip(can, can[1:]):
+                if a[0] <= x <= b[0]:
+                    t = (x - a[0]) / (b[0] - a[0]); z, w, u = [a[k] + (b[k] - a[k]) * t for k in (1, 2, 3)]
+                    e = a[5] if len(a) > 5 else 2.0
+                    pts = []
+                    for k in range(9):
+                        c, q = cos(pi * k / 8), sin(pi * k / 8); m = (abs(c) ** e + abs(q) ** e) ** (-1 / e); pts.append((x, c * m * w * over, z + q * m * u * over))
+                    h.sweep(pts, r, mat, 4); break
 
 
 def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
@@ -308,7 +350,7 @@ def exact(g, length, span):
     return g
 
 
-def patch(p, o, put, mat, up=True, n=3):
+def patch(p, o, put, mat, up=True, n=3, levels=(0, 1)):
     """A flat figure laid on a curved skin: outline o (u, v) counter-clockwise round its middle, cut into small triangles; put(u, v) gives the place on the skin. up: its face looks along u x v."""
     c = (sum(q[0] for q in o) / len(o), sum(q[1] for q in o) / len(o)); v, f = [], []
     for i in range(len(o)):
@@ -319,10 +361,12 @@ def patch(p, o, put, mat, up=True, n=3):
             for t in range(r + 1):
                 f.append((row[r] + t, row[r + 1] + t, row[r + 1] + t + 1))
                 if t < r: f.append((row[r] + t, row[r + 1] + t + 1, row[r] + t + 1))
-    with p.levels(0, 1): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
+    with p.levels(*levels): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
 
 
-def on_wing(wing, side=1, lift=.017): return lambda k: (lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)), side > 0
+def on_wing(wing, side=1, lift=.017):
+    def put(k): return lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)
+    put.wing = wing; return put, side > 0
 def on_body(hw, s, lift=.010): return lambda k: (lambda u, v: (u, s * (hw(u, v) + lift * k), v)), s < 0
 def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * k), v)), s < 0
 
@@ -330,7 +374,10 @@ def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * 
 def disc(p, where, c, rings, n=14):
     """A roundel: rings = [(radius, material)...] from the outside in."""
     put, up = where
-    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3)
+    far = hasattr(put, 'wing')
+    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3, (0,) if far else (0, 1))
+    if far:
+        for k, (r, mat) in enumerate(rings): put.wing.afar(p, [(c[0] + r * cos(tau * (i + .5) / 8), c[1] + r * sin(tau * (i + .5) / 8)) for i in range(8)], mat, 1 if up else -1, k + 1)
 
 
 def star(p, where, c, r, mat='star', rim=None, turn=0):

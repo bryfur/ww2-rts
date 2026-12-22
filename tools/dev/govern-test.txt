@@ -1,0 +1,31 @@
+# The other way: war and peace are the government's, the player is told. For ww2 --front --play with WW2_GOVERNED=1 and WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 3
+expect decided: Attack on Poland
+no @decide:yes
+no @decide:no
+shot govern1
+click @read:away
+wait 0.5
+# The crisis is shown, and nothing in it can be pressed.
+click @papers
+meet @read:away
+no @crisis:later
+no @crisis:force
+shot govern2
+click @read:away
+# Nor can he begin a war of his own.
+click @countries
+wait 0.3
+click @country:Belgium
+wait 1
+click @button:Declare_war
+refuse declare
+click @button:Peace
+key Home
+wait 3
+key 4
+key space
+until 100:00
+expect war held: France declares war on Germany

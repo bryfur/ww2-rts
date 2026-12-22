@@ -34,7 +34,7 @@ constexpr float kDyes[16][3] = {{1, 1, 1}, {1.02f, 1.0f, .94f}, {1.03f, .97f, .8
 class Breaking : public Layer {
 public:
     void init(View& v, Game& g) override {
-        chunks_.init(v);
+        chunks_.init(v), pave(v.world);
         on_ = v.terrain.planting() && !v.models.pack().models.empty() && !std::getenv("WW2_WHOLE");
         harm_.air = [&g](double at, double x, double y) {
             if (!g.weather || !g.weather->ready()) return Harm::Air{};
@@ -144,11 +144,33 @@ private:
     // False: the houses round there are not known yet, and beside a wall it is shallower, or the house would stand on air.
     bool pit(std::vector<Dig>& digs, const Strike& s, float r, uint32_t id) {
         if (r <= 0) return true;
+        if (paved(s.x, s.y, r)) return true;
         float gap = 9;
         if (!harm_.gap(s.x, s.y, gap)) return false;
+        if (harm_.wet(s.x, s.y)) return true;
         const float deep = std::clamp((gap - 0.2f * r) / (1.1f * r), 0.0f, 1.0f);
         digs.push_back({.x = s.x, .y = s.y, .r = r, .depth = r * 0.62f * deep, .rim = r * 0.13f * deep, .soot = 0.25f, .id = id});
         return true;
+    }
+    // On the quays of a harbour, which are of stone. By square kilometres, for there are thousands.
+    std::unordered_map<uint64_t, std::vector<uint32_t>> quays_;
+    const map::World* world_ = nullptr;
+    static uint64_t kilometre(double x, double y) { return uint64_t(uint32_t(int32_t(std::floor(y / 1000)))) << 32 | uint32_t(int32_t(std::floor(x / 1000))); }
+    void pave(const map::World& w) {
+        world_ = &w;
+        for (size_t i = 0; i < w.fixtures.size(); ++i) if (const auto& f = w.fixtures[i]; !f.on) {
+            const double reach = double(std::max(f.length, f.across)) / 2 + 8;
+            for (double y = std::floor((f.y - reach) / 1000); y <= std::floor((f.y + reach) / 1000); ++y) for (double x = std::floor((f.x - reach) / 1000); x <= std::floor((f.x + reach) / 1000); ++x) quays_[kilometre(x * 1000 + 1, y * 1000 + 1)].push_back(uint32_t(i));
+        }
+    }
+    bool paved(double x, double y, float r) const {
+        const auto it = quays_.find(kilometre(x, y));
+        if (it == quays_.end()) return false;
+        return std::any_of(it->second.begin(), it->second.end(), [&](uint32_t i) {
+            const auto& f = world_->fixtures[i];
+            const float dx = float(x - f.x), dy = float(y - f.y), c = std::cos(f.turn), s = std::sin(f.turn);
+            return std::fabs(dx * c + dy * s) < f.length / 2 + r && std::fabs(dy * c - dx * s) < f.across / 2 + r;
+        });
     }
     bool pit(std::vector<Dig>& digs, const Mark& m) {
         Strike to[5];
@@ -278,7 +300,12 @@ private:
     }
     void work(View& v, Game& g) {
         map::World& w = v.world;
-        harm_.step(last_, [&w](uint32_t x, uint32_t y) { auto t = std::make_unique<map::Tile>(); w.load(map::kThings, x, y, *t); return std::move(t->things); }, g.patient);
+        harm_.step(last_, [&w](uint32_t x, uint32_t y) { auto t = std::make_unique<map::Tile>();
+            w.load(map::kThings, x, y, *t);
+            std::vector<uint8_t> water(size_t(map::kCells) * map::kCells);
+            for (size_t j = 0; j < size_t(map::kCells); ++j) for (size_t i = 0; i < size_t(map::kCells); ++i) water[j * map::kCells + i] = (t->cover[((j + 1) * map::kCoverN + i + 1) * 2] & 15) == map::Water;
+            return Harm::Land(std::move(t->things), std::move(water));
+        }, g.patient);
         for (size_t i = looks_.size(); i < harm_.all().size(); ++i) { looks_.push_back(find(v, harm_.all()[i])); if (looks_.back().whole < 0) harm_.undrawn(i); }
         for (const uint64_t k : harm_.changed()) v.terrain.reworn(k);
         // For the ear: what has given way since the last picture.
@@ -298,7 +325,7 @@ private:
     double heardTo_ = 0;
 
     // Which models stand for a broken thing: as it was, and what it can become. -1: there is none.
-    struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
+    struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1, ruinFit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
     std::vector<Look> looks_;
     std::unordered_map<std::string, std::vector<int>> kin_;     // models by name: a pack is long
     Look find(View& v, const Broken& b) {
@@ -328,7 +355,12 @@ private:
         l.holed = any(stem + "_Holed"), l.half = any(stem + "_Half"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
         if (map::kindOf(b.thing) == map::Stook) l.flat = any("Stook_Crushed");
         if (l.ruin < 0) l.ruin = any(std::string(info.name) + "_Polish_Ruin");
-        if (l.ruin < 0 && info.foot.x > 9) l.ruin = any("TownHouse_Polish_Ruin");
+        if (l.ruin < 0) {                                       // nobody has made one yet: another's, as long as this house was. Of timber on the farms, of brick in towns
+            const auto k = map::kindOf(b.thing);
+            const bool farm = k == map::Barn || k == map::Stable || k == map::Shed || k == map::PostMill;
+            if (farm || info.foot.x > 9) l.ruin = any(farm ? "Cottage_Polish_Ruin" : "TownHouse_Polish_Ruin");
+            if (l.ruin >= 0) { const auto &w = p.models[size_t(l.whole)], &m = p.models[size_t(l.ruin)]; l.ruinFit = std::clamp((w.foot[3] - w.foot[0]) / std::max(m.foot[3] - m.foot[0], 1.0f), 0.5f, 2.0f); }
+        }
         return l;
     }
 
@@ -343,6 +375,7 @@ private:
             const auto dx = float(b.x - ex), dy = float(b.y - ey), z = b.thing.z * exag - float(ez), d = std::sqrt(dx * dx + dy * dy + z * z);
             if (d > kReach || l.whole < 0 || !b.sure) continue;
             const map::Thing& t = b.thing;
+            if (const auto k = map::kindOf(t); k == map::Stook || k == map::Haycock || k == map::Hayrack) continue;
             const bool plant = map::kindInfo(map::kindOf(t)).plant;
             const auto age = float(g.reel.since(b.at));         // on the screen
             const float k = float(t.tint) / 255, frac = k * 7.3f - std::floor(k * 7.3f), scale = float(t.scale) / 128;
@@ -400,7 +433,7 @@ private:
             const float lasts = 1.5f, a = std::min(age / lasts, 1.0f), tall = v.models.pack().models[size_t(l.whole)].foot[5] * o.scale;
             const float black = burnt;
             burnt = std::min(burnt, 0.22f);
-            if (l.ruin >= 0) put(l.ruin, false, 0);
+            if (l.ruin >= 0) { const float was = o.scale; o.scale *= l.ruinFit, put(l.ruin, false, 0), o.scale = was; }
             burnt = black;
             if (a < 1 || l.ruin < 0) { o.at.z -= tall * (l.ruin < 0 ? 0.55f : 0.9f) * a * a; put(l.whole, true, 0.75f + 0.25f * a); }
             return;
@@ -431,7 +464,8 @@ private:
                 some(Chunks::Board, 7);
                 p.l = p.w = tall * 0.16f, p.low = tall * 0.5f, p.high = tall, p.fast *= 0.5f, p.spread = 3;
                 some(Chunks::Branch, b.state & Torn ? 9.0f : 5.0f), some(Chunks::Leaf, 30);
-            } else if (k == map::Fence || k == map::Yard || k == map::Shed || k == map::Rick) some(k == map::Rick ? Chunks::Straw : Chunks::Board, 12);
+            } else if (k == map::Stook || k == map::Haycock || k == map::Hayrack) p.l = p.w = 0.8f, p.low = 0.2f, p.high = 1.4f, some(Chunks::Straw, 16);
+            else if (k == map::Fence || k == map::Yard || k == map::Shed || k == map::Rick) some(k == map::Rick ? Chunks::Straw : Chunks::Board, 12);
             else if (k == map::Wall || k == map::Well || k == map::Cross) some(Chunks::Brick, 14);
             else {
                 const bool farm = k == map::Cottage || k == map::Barn || k == map::Stable || k == map::PostMill;      // straw and timber; the towns tiles and brick

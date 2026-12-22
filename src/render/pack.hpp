@@ -12,7 +12,7 @@
 namespace render {
 
 struct Pack {
-    static constexpr uint32_t kVersion = 1;
+    static constexpr uint32_t kVersion = 2;
     enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
@@ -20,6 +20,7 @@ struct Pack {
         uint32_t level, part, parts, place, places;                     // the first of each, and how many
         float lo[3], ext[3];                                            // the box vertices are counted in, all levels
         float foot[6];                                                  // what the finest level fills: least x, y, z, most x, y, z
+        uint32_t weight;                                                // how often it is taken among its like; 10 is usual
     };
     struct Level { uint32_t index, indices, solid; int32_t vertex; uint32_t vertices, page; float uv[4]; };       // solid: so many indices before those with holes; uv: corner and size on the page
     struct Part {                       // read as it is by shaders/models.vert
@@ -72,5 +73,5 @@ private:
     std::vector<Section> sections_;
     std::unordered_map<std::string, int> byName_;
 };
-static_assert(sizeof(Pack::Model) == 76 && sizeof(Pack::Level) == 40 && sizeof(Pack::Part) == 96 && sizeof(Pack::Place) == 32 && sizeof(Pack::Vertex) == 20 && sizeof(Pack::Section) == 32);
+static_assert(sizeof(Pack::Model) == 80 && sizeof(Pack::Level) == 40 && sizeof(Pack::Part) == 96 && sizeof(Pack::Place) == 32 && sizeof(Pack::Vertex) == 20 && sizeof(Pack::Section) == 32);
 }  // namespace render

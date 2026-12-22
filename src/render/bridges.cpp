@@ -52,20 +52,17 @@ void tracks(const map::World& w, double x, double y, double reach, std::vector<S
 
 void Bridges::shutdown() {
     if (busy_.valid()) busy_.wait();
-    if (gpu_) { gpu_->destroy(buffer_); for (auto& [_, b] : old_) gpu_->destroy(b); old_.clear(); }
+    if (gpu_) gpu_->destroy(things_), gpu_->destroy(vertices_);
 }
 
 void Bridges::prepare(double x, double y, double dist) {
-    while (!old_.empty() && old_.front().first + 4 < gpu_->frame) gpu_->destroy(old_.front().second), old_.erase(old_.begin());
     if (busy_.valid()) {
         if (busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
         now_ = busy_.get();
-        if (buffer_.handle) old_.push_back({gpu_->frame, buffer_}), buffer_ = {};
-        const size_t t = now_.things.size() * sizeof(map::Thing), v = now_.vertices.size() * sizeof(ShapeVertex);
-        vertexAt_ = (t + 63) / 64 * 64;
-        if (v) {
-            buffer_ = gpu_->buffer(vertexAt_ + v, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, true);
-            std::memcpy(buffer_.map, now_.things.data(), t), std::memcpy(buffer_.map + vertexAt_, now_.vertices.data(), v);
+        gpu_->destroy(things_), gpu_->destroy(vertices_);
+        if (const size_t t = now_.things.size() * sizeof(map::Thing), v = now_.vertices.size() * sizeof(ShapeVertex); v) {
+            things_ = gpu_->buffer(t), vertices_ = gpu_->buffer(v);
+            gpu_->write(things_, 0, now_.things.data(), t), gpu_->write(vertices_, 0, now_.vertices.data(), v);
         }
         now_.things = {}, now_.vertices = {};
     }
@@ -109,14 +106,15 @@ void Bridges::prepare(double x, double y, double dist) {
     });
 }
 
-void Bridges::draw(VkPipelineLayout layout, VkDeviceAddress frame, double eyeX, double eyeY, float farthest) const {
-    if (!buffer_.handle) return;
+void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, float farthest) const {
+    if (!vertices_) return;
+    gpu_->use(p, {&things_, &vertices_}, {land});
     for (uint32_t i = 0; i < now_.items.size(); ++i) {
         const Item& t = now_.items[i];
         const double d = std::hypot(t.x - eyeX, t.y - eyeY);
         if (d > farthest + t.size || d > 400 + t.size * 160) continue;          // small ones are gone sooner
-        struct { VkDeviceAddress frame, things, mesh; float x, y, size, fade; } push{frame, buffer_.address, buffer_.address + vertexAt_, float(t.x - eyeX), float(t.y - eyeY), 0, 1};
-        vkCmdPushConstants(gpu_->cmd, layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-        vkCmdDraw(gpu_->cmd, t.count, 1, t.first, i);
+        const struct { float x, y, size, fade; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1};
+        gpu_->constants(push);
+        gpu_->draw(t.count, 1, t.first, i);
     }
 }

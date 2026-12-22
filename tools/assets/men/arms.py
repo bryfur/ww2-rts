@@ -109,22 +109,27 @@ def _(m, q):
     bolt_rifle(m, q, -0.315, 0.795, 0.690)
 
 
-@gun('Kb29', 1.100, 0.600, 'kb/kbk wz. 29: overall 1100 mm, barrel 600 mm (usual tables)')
+@gun('Kb29', 1.100, 0.600, 'wz. 29: overall 1100 mm, barrel 600 mm, straight bolt handle for the infantry (Wikipedia, Karabinek wz. 1929)')
+def _(m, q):
+    bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#6d4a30'), bolt=(0.045, 'out'))
+
+
+@gun('Kbk29', 1.100, 0.600, 'the same with the handle turned down, for the cavalry (Wikipedia)')
 def _(m, q):
     bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#6d4a30'))
 
 
-@gun('Mosin', 1.232, 0.730, 'rifle 1891/30: overall 1232 mm, barrel 730 mm (usual tables)')
+@gun('Mosin', 1.232, 0.730, 'rifle 1891/30: overall 1232 mm, barrel 730 mm (Wikipedia, Mosin-Nagant)')
 def _(m, q):
     bolt_rifle(m, q, -0.320, 0.912, 0.800, wood=srgb('#84532f'), handguard=(0.25, 0.70), bolt=(0.03, 'out'), magazine=(0.050, 0.130, -0.078), bands=(0.44, 0.66), nose=0.012, barrel_r=(0.013, 0.008))
 
 
-@gun('MosinCarbine', 1.013, 0.512, 'carbine 1938: overall 1013 mm, barrel 512 mm (usual tables)')
+@gun('MosinCarbine', 1.013, 0.514, 'carbine 1938: overall 1013 mm, barrel 514 mm (Wikipedia); for the second line, not for cavalry')
 def _(m, q):
     bolt_rifle(m, q, -0.320, 0.693, 0.600, wood=srgb('#84532f'), handguard=(0.25, 0.52), bolt=(0.03, 'out'), magazine=(0.050, 0.130, -0.078), bands=(0.36, 0.52), nose=0.012)
 
 
-@gun('LeeEnfield', 1.130, 0.640, 'No. 1 Mk III* / No. 4: overall 1130 mm, barrel 640 mm (usual tables)')
+@gun('LeeEnfield', 1.130, 0.640, 'No. 1 Mk III*: overall 1130 mm, barrel 640 mm (usual tables)')
 def _(m, q):
     bolt_rifle(m, q, -0.330, 0.800, 0.775, wood=srgb('#754c2e'), handguard=(0.22, 0.70), bolt=(0.0, 'down'), magazine=(0.050, 0.140, -0.095), bands=(0.45, 0.74), hood=False, nose=0.004)
 
@@ -144,7 +149,7 @@ def _(m, q):
     bolt_rifle(m, q, -0.330, 1.430, 0.450, wood=srgb('#6d4a30'), handguard=(0.27, 0.30), bolt=(0.045, 'down'), magazine=(0.070, 0.150, -0.070), bands=(0.36,), hood=False, barrel_r=(0.017, 0.011), nose=0.004, straps=None)
     if q <= 1:
         pipe(m, V(1.36, 0, 0.040), V(1.43, 0, 0.040), 0.017, 0.017, 6 if q == 0 else 3, caps=(True, True))
-    bipod(m, q, 0.30)
+    bipod(m, q, 0.30, 0.12)
 
 
 # ---- Machine guns ----
@@ -197,7 +202,7 @@ def _(m, q):
         block(m, V(0.70, -0.004, b + 0.02), V(0.715, 0.004, b + 0.060), skip='d'), block(m, V(0.23, -0.006, b + 0.02), V(0.27, 0.006, b + 0.050), skip='d')
     m.kind = 'helmet'                           # the drum of 50 rounds on the left
     tube(m, V(0.10, 0.028, b - 0.035), V(0.10, 0.125, b - 0.045), 0.072, 0.066, 9 if q == 0 else 4, C['helmet'], srgb('#4c5346'), W)
-    bipod(m, q, 0.315, 0.16)
+    bipod(m, q, 0.315, 0.12)
 
 
 @gun('Wz28', 1.110, 0.611, 'rkm wz. 28: overall 1110 mm, barrel 611 mm (Wikipedia, Browning wz. 1928)', right=PISTOL)
@@ -216,7 +221,7 @@ def _(m, q):
         guard(m, q, 0.012, 0.075, b - 0.058, b - 0.098)
         block(m, V(0.715, -0.004, b + 0.008), V(0.730, 0.004, b + 0.030), skip='d')
         sling(m, [(-0.24, 0.024, -0.03), (0.0, 0.032, -0.03), (0.30, 0.026, 0.02)])
-    bipod(m, q, 0.31, 0.16)
+    bipod(m, q, 0.31, 0.12)
 
 
 @gun('DP', 1.270, 0.604, 'DP-27: overall 1270 mm, barrel 604 mm (imfdb); the pan about 290 mm across (a guess)', right=(V(-0.02, 0, 0), unit(V(0.5, 0, 0.87)), unit(V(0, 1, 0.15))))
@@ -239,7 +244,7 @@ def _(m, q):
         guard(m, q, 0.010, 0.080, b - 0.048, b - 0.085)
         block(m, V(0.765, -0.004, b + 0.008), V(0.780, 0.004, b + 0.040), skip='d')
         sling(m, [(-0.27, 0.024, -0.06), (0.0, 0.030, -0.02), (0.30, 0.030, 0.03)], srgb('#6d6a4c'))
-    bipod(m, q, 0.32, 0.17)
+    bipod(m, q, 0.32, 0.12)
 
 
 def top_fed(m, q, butt, muzzle, wood, barrel):
@@ -257,10 +262,10 @@ def top_fed(m, q, butt, muzzle, wood, barrel):
         pipe(m, V(0.25, 0, b - 0.030), V(0.55, 0, b - 0.030), 0.011, 0.011, 5)
         guard(m, q, 0.012, 0.075, b - 0.050, b - 0.090)
         sling(m, [(butt + 0.12, 0.024, -0.02), (0.0, 0.030, -0.03), (0.34, 0.026, 0.02)])
-    bipod(m, q, 0.31, 0.15)
+    bipod(m, q, 0.31, 0.12)
 
 
-@gun('Fm2429', 1.082, 0.500, 'FM 24/29: overall 1080 mm, barrel 500 mm (usual tables)', right=PISTOL)
+@gun('Fm2429', 1.082, 0.500, 'FM 24/29: overall 1080 mm, barrel 500 mm (length from the usual tables, barrel from Wikipedia)', right=PISTOL)
 def _(m, q):
     top_fed(m, q, -0.345, 0.737, srgb('#6c4a30'), (0.013, 0.010))
 

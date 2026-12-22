@@ -4,7 +4,9 @@
 #pragma once
 #include "gpu.hpp"
 #include "pack.hpp"
+#include "planting.hpp"
 #include "view.hpp"
+#include <span>
 #include <vector>
 
 namespace render {
@@ -24,7 +26,7 @@ public:
         uint32_t model = 0;
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
-    bool init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples, int skip, std::string& error);
+    bool init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error);
     void shutdown();
     ~Models() { shutdown(); }
 
@@ -37,26 +39,32 @@ public:
     void begin(float pixel);                            // radians per pixel
     void add(const Instance& i, float dist);
     void end();
-    void draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun = false);
+    void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
+    // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
+    struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; };
+    void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};
     float fine = 1;
-    struct Stats { int things = 0, triangles = 0, draws = 0; } stats;
+    struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0; } stats;
 
 private:
     struct Batch { uint32_t model, level, first, count; };
     Pack pack_;
     Gpu* gpu_ = nullptr;
-    Buffer vertices_, indices_, tables_;
+    Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
     Image base_, surface_;
-    VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
-    VkDescriptorSet set_ = VK_NULL_HANDLE;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline solid_ = VK_NULL_HANDLE, cut_ = VK_NULL_HANDLE, solidShadow_ = VK_NULL_HANDLE, cutShadow_ = VK_NULL_HANDLE;
+    Textures set_;                                      // the two above
+    Pipeline solid_, cut_, solidShadow_, cutShadow_, contact_;
+    Pipeline thing_[2][2];                              // [sun][with holes]
+    struct Run { uint32_t tile, model, level, first, count; float fit; };
+    std::vector<Run> runs_;
     std::vector<Instance> list_;
     std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
     std::vector<Batch> batches_;
-    VkDeviceAddress instances_ = 0;
+    Buffer instances_;                                  // of this frame
+    void use(const Pipeline& p, const Buffer& instances, Textures land) const;
     float far_ = 1;                                     // metres at 1080 lines for a metre here
 };
 static_assert(sizeof(Models::Instance) == 52);

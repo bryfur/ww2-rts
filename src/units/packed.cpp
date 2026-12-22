@@ -27,6 +27,9 @@ struct Table {
     const render::Pack* pack = nullptr;
     Known model[kModels];
     std::vector<int> clips[kClips];                     // by skeleton: up to four of a kind, -1 for none
+    std::vector<int> prop;                              // by movement: the model of what the hands hold, -1 for nothing
+    std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
+    Known mount[3];                                     // a rider's horse, by nation
 } table;
 
 const Known& known(Model m) { return table.model[m]; }
@@ -65,18 +68,31 @@ void Figures::usePack(app::View& v) {
         if (!k.many && m == HorseDraught) find(p, "Horse", k);
         found += k.many > 0;
     }
-    for (int c = 0; c < kClips; ++c) for (size_t s = 0; s < p.skeletons.size(); ++s) {
-        const std::string n = kClipNames[c];
-        int some[4] = {p.clip(int(s), n + ".1"), p.clip(int(s), n + ".2"), p.clip(int(s), n + ".3"), p.clip(int(s), n + ".4")};
-        if (some[0] < 0) some[0] = p.clip(int(s), n);
-        for (int q : some) table.clips[c].push_back(q);
+    auto movements = [&](const std::string& n, std::vector<int>& out) {
+        for (size_t s = 0; s < p.skeletons.size(); ++s) {
+            int some[4] = {p.clip(int(s), n + ".1"), p.clip(int(s), n + ".2"), p.clip(int(s), n + ".3"), p.clip(int(s), n + ".4")};
+            if (some[0] < 0) some[0] = p.clip(int(s), n);
+            out.insert(out.end(), some, some + 4);
+        }
+    };
+    for (int c = 0; c < kClips; ++c) movements(kClipNames[c], table.clips[c]);
+    movements("FireKneel", table.fires[0]), movements("FireProne", table.fires[1]), movements("FireLmg", table.fires[2]);
+    find(p, "Horse", table.mount[German]), find(p, "HorsePolish", table.mount[Polish]), find(p, "HorseSoviet", table.mount[Soviet]);
+    // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
+    static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
+        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}};
+    table.prop.assign(p.clips.size(), -1);
+    for (size_t c = 0; c < p.clips.size(); ++c) for (auto& h : kHeld) {
+        const std::string n = p.text(p.clips[c].name), of = h.clip;
+        if (n == of || (of.find('.') == std::string::npos && n.rfind(of + ".", 0) == 0)) { table.prop[c] = p.find(h.prop); break; }
     }
     packedMuzzle = muzzle;
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
 }
 
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
-    const Known& k = known(m);
+    const Known& own = known(m);
+    const Known& k = m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : own;
     if (!k.many) return false;
     const render::Pack& pack = pack_->pack();
     const uint32_t hash = hashOf(p.who ? p.who : f.tint);
@@ -93,7 +109,20 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         while (n < 4 && some[n] >= 0) ++n;
         if (!n) some = &table.clips[horse(m) ? HorseStand : Stand][what.skeleton * 4u], n = 1;
         const bool falls = p.clip == FallBack_ || p.clip == FallFront || p.clip == FallSide || p.clip == HorseFall;
-        i.pose = pack_->step(some[hash % uint32_t(n)], falls ? p.phase * 1.45f : p.phase);       // they used to lie still after two thirds
+        int clip = some[hash % uint32_t(n)];
+        float phase = falls ? p.phase * 1.45f : p.phase;        // they used to lie still after two thirds
+        // Whoever has a target fires now and then, each at his own time.
+        if (p.aims && man(m) && m != bareAs(m) && (p.clip == Kneel || p.clip == Prone)) {
+            const int* fire = &table.fires[p.clip == Kneel ? 0 : lmg(m) ? 2 : 1][what.skeleton * 4u];
+            const float t = fire[0] < 0 ? 0 : float(std::fmod(clock_ / std::max(0.5f, pack.clips[size_t(fire[0])].seconds) + chance(hash) * 64, 4096.0));
+            if (fire[0] >= 0 && chance(hashOf(hash, uint32_t(t))) < 0.6f) clip = fire[fire[1] >= 0 ? hash >> 8 & 1 : 0], phase = t - std::floor(t);
+        }
+        i.pose = pack_->step(clip, phase);
+        if (clip >= 0 && table.prop[size_t(clip)] >= 0 && dist < 400 * f.scale) {
+            render::Models::Instance held = i;
+            held.model = uint32_t(table.prop[size_t(clip)]), held.tint = held.paint = 0x00808080;
+            pack_->add(held, dist);
+        }
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t(std::clamp(p.recoil, 0.0f, 1.0f) * 255), i.stow = k.folded ? 255 : 0;

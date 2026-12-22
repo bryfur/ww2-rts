@@ -118,6 +118,7 @@ def bake(target, sources, size, reach, cage=0.025, samples=24, ground=True):
         if u.name == UV: u.active_render = False
     channels = ['colour', 'surface', 'mask']
     for ch in channels:
+        s.cycles.samples = {'colour': samples * 2 // 3, 'surface': samples, 'mask': samples // 2}[ch]
         undo = [emission(m, ch) for m in mats]
         only([target] + sources); bpy.context.view_layer.objects.active = target
         bpy.ops.object.bake(type='EMIT', use_selected_to_active=bool(sources), cage_extrusion=cage if sources else 0, max_ray_distance=cage * 2.5 if sources else 0,

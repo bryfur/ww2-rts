@@ -27,7 +27,7 @@ def clip(poly, key, lo):                                                # keep t
 def linear(c): return tuple((x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for x in c)
 
 class Mesh:
-    def __init__(self, page=0): self.tri, self.page = [], page          # tri: three corners (position, normal, uv, rgba)
+    def __init__(self, page=0): self.tri, self.page, self.coarse = [], page, False    # tri: three corners (position, normal, uv, rgba); coarse: from afar a face wears one stretched repeat, uncut
     def white(self): x, y, w, h = PAGES[self.page][1]['white']; return ((x + w / 2) / tex.W, self.v(y + h / 2))
     def v(self, row): return (self.page * tex.H + row) / (2 * tex.H)
     # ---- faces
@@ -45,6 +45,7 @@ class Mesh:
         up = cross(n, along); base = base or (0, 0, 0)
         y0, k = PAGES[self.page][0][mat]; tall = k / tex.PPM; f = lambda q: dot(sub(q, base), up)
         lo, hi = min(map(f, p)), max(map(f, p)); i = math.floor(lo / tall + 1e-4)
+        if self.coarse: g = min(1, tall / max(hi - lo, 1e-6)); return self.fan([(r, smooth(r) if smooth else n, ((dot(r, along) + shift) * tex.PPM / tex.W, self.v(y0 + (f(r) - lo) * g * tex.PPM)), (*c, a)) for r in p])
         while i * tall < hi - 1e-4:
             q = clip(p, f, i * tall)
             if len(q) > 2: q = clip(q, lambda r: -f(r), -(i + 1) * tall)
@@ -70,7 +71,7 @@ class Mesh:
         for k in range(4):
             m = (k + 1) % 4; self.poly([P[0][k], P[1][k], P[1][m], P[0][m]], mat, tint, a, d, P[0][k])
         if ends: self.poly(P[0], mat, tint, a); self.poly(P[1][::-1], mat, tint, a)
-    def pole(self, p, q, r0, r1, n, mat, tint=1.0, a=0.0, cap=True, **k):
+    def pole(self, p, q, r0, r1, n, mat, tint=1.0, a=0.0, cap=True, both=False, **k):
         """A round post, stack or log."""
         d = unit(sub(q, p)); s = unit(cross(d, (0, 0, 1) if abs(d[2]) < .9 else (0, 1, 0))); u = cross(d, s); e = sub(q, p)
         ring = lambda o, r: [add(add(o, s, r * math.cos(6.283185 * i / n)), u, r * math.sin(6.283185 * i / n)) for i in range(n)]
@@ -79,6 +80,7 @@ class Mesh:
             j = (i + 1) % n; f = [A[i], A[j], B[j], B[i]] if r1 > 1e-4 else [A[i], A[j], B[i]]
             self.poly(f, mat, tint, a, None, p, smooth=out if r1 > 1e-4 and n > 4 else None, n=normal(f), **k)
         if cap and r1 > 1e-4: self.poly(B, mat, tint, a, **k)
+        if both: self.poly(A[::-1], mat, tint, a, **k)
     # ---- moving and joining
     def put(self, o, turn=0.0, at=(0, 0, 0), size=1.0, mirror=False):
         c, s = math.cos(turn), math.sin(turn); m = -1 if mirror else 1
@@ -146,10 +148,11 @@ def leaf(m, t, b):
     N, L = m.node_tree.nodes, m.node_tree.links; t.image.alpha_mode = 'CHANNEL_PACKED'; g = N.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .4; L.new(t.outputs[1], g.inputs[0]); L.new(g.outputs[0], b.inputs['Alpha'])
     q = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; s.inputs[1].default_value = -2; s.inputs[2].default_value = 1; v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'
     L.new(q.outputs['Backfacing'], s.inputs[0]); L.new(q.outputs['Normal'], v.inputs[0]); L.new(s.outputs[0], v.inputs['Scale']); L.new(v.outputs[0], b.inputs['Normal'])
+WEIGHT = {'Cottage_Polish_4': 2, 'Barn_Polish_3': 2, 'Cottage_Log_3': 4, 'Shed_Polish_2': 5}            # how often a model comes up among its like; 10 where nothing is said
 def model(name, levels, atlas='build', mat=None, **props):
     """A collection with one object for each level of detail."""
     import bpy
-    c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c); c['atlas'] = atlas
+    c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c); c['atlas'] = atlas; c['weight'] = WEIGHT.get(name, 10)
     for k, v in props.items(): c[k] = v
     for i, m in enumerate(levels): d = bpy.data.collections.new(f'{name}_{i}'); c.children.link(d); m.object(f'{name}_{i}', d, mat)
     print(f'{name:28s} triangles ' + ' '.join(f'{m.count():6d}' for m in levels), flush=True); return c
@@ -163,3 +166,9 @@ def export_atlas(name, cut=False):
     f.finish_sheet(name, 'build', f'{FOLDER}/{name}_base.png', f'{FOLDER}/{name}_surface.png', cut)
 def start():
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from common import scene; scene.clean()
+def cycles(samples, bounces=2):
+    """Pictures on the processor, few samples, cleaned afterwards."""
+    import bpy
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.use_denoising = bounces > 0; c.max_bounces = bounces; c.diffuse_bounces = bounces; c.glossy_bounces = 0; c.transmission_bounces = 0; c.transparent_max_bounces = 24
+    if bounces: c.denoiser = 'OPENIMAGEDENOISE'
+    s.render.use_persistent_data = True

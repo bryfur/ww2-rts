@@ -9,7 +9,7 @@ except ImportError:
     import zstandard
     def pack(b): return zstandard.ZstdCompressor(level=9, write_checksum=True).compress(b)
 
-VERSION = 1
+VERSION = 2
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
 KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big'))}
 NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE = range(1, 14)
@@ -68,8 +68,8 @@ def main(out, files):
             if m['name'] in seen: fail.append(f"{m['name']} is made twice: {seen[m['name']]} and {files[k][0]}"); continue
             seen[m['name']] = files[k][0]
             lo, hi = np.array(m['lo']), np.array(m['hi'])
-            rec = (name(m['name']), KINDS[m['kind']], len(m['levels']), known[m['skeleton']][0] if m['skeleton'] else 0xffff, nl, np_, len(m['parts']), npl, len(m['places']), *lo, *np.maximum(hi - lo, 1e-3), *m['footprint'])
-            models.append((m['name'], struct.pack('<IBBH5I3f3f6f', *rec)))
+            rec = (name(m['name']), KINDS[m['kind']], len(m['levels']), known[m['skeleton']][0] if m['skeleton'] else 0xffff, nl, np_, len(m['parts']), npl, len(m['places']), *lo, *np.maximum(hi - lo, 1e-3), *m['footprint'], int(m.get('weight', 10)))
+            models.append((m['name'], struct.pack('<IBBH5I3f3f6fI', *rec)))
             for i, l in enumerate(m['levels']):
                 v, idx = a[f'm{j}_v{i}'], a[f'm{j}_i{i}']
                 uv = v['uv'].astype(np.float64)

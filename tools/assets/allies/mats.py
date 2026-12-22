@@ -138,7 +138,7 @@ def paint(rgb, wear=.5, dust=.6, name='paint', rough=.66, mud_top=.75):
     return s.done(c, (rough + .25 * mud - .18 * chips).clamp(), (chips * .5).clamp(), ((1.0 - mud * .85) * (1.0 - chips.clamp())).clamp())
 
 
-def camo(colours, wear=.5, dust=.6, name='paint', size=1.0, seed=0.0, outline=None, outline_w=.022, rough=.66, stretch=(1, 1, 1), share=None, mud_top=.75, wobble=.35):
+def camo(colours, wear=.5, dust=.6, name='paint', size=1.0, seed=0.0, outline=None, outline_w=.009, rough=.66, stretch=(1, 1, 1), share=None, mud_top=.75, wobble=.35):
     """large patches with hard edges, by turns; outline: the dark line French works painted between them"""
     s = Surface(name); c = s.rgb(colours[0]); lines = None
     for i, k in enumerate(colours[1:]):

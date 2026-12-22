@@ -49,7 +49,7 @@ def fence(l, kind):
 
 def mound(m, l, prof, n, mat, tint, seed=1, rough=.05, stretch=1.0):
     """A turned heap: prof = [(radius, height) ...] from the ground up."""
-    r = random.Random(seed); n = max(5, round(n * (1, .7, .5, .4)[l])); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
+    m.coarse = l > 1; r = random.Random(seed); n = max(5, round(n * (1, .7, .5, .4)[l])); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
     ring = [[(q * (1 + rough * r.uniform(-1, 1)) * math.cos(6.283 * k / n) * stretch, q * (1 + rough * r.uniform(-1, 1)) * math.sin(6.283 * k / n), z + rough * r.uniform(-.5, .5) * (z > .1)) for k in range(n)] for q, z in prof]
     for a, b, (q0, z0), (q1, z1) in zip(ring, ring[1:], prof, prof[1:]):
         for k in range(n):
@@ -68,7 +68,7 @@ def haystack(l, v=0):                                                   # hay ro
             for i in range(X):
                 for k in range(len(prof) - 1): f = [at(i, s, k), at(i + 1, s, k), at(i + 1, s, k + 1), at(i, s, k + 1)]; f = f if s < 0 else f[::-1]; [m.poly([f[0], *t], 'thatch', (1.12, 1.06, .80), .3, (1, 0, 0), plain=l > 2) for t in ((f[1], f[2]), (f[2], f[3])) if len({tuple(round(c, 3) for c in p) for p in (f[0], *t)}) == 3]
         for e, i in ((-1, 0), (1, X)):
-            P = [at(i, -1, k) for k in range(len(prof))] + [at(i, 1, k) for k in range(len(prof) - 2, -1, -1)]; P = P if e > 0 else P[::-1]; m.poly(P, 'thatch', (1.05, 1.0, .76), .3, (0, e, 0), plain=l > 2)
+            P = [at(i, -1, k) for k in range(len(prof))] + [at(i, 1, k) for k in range(len(prof) - 2, -1, -1)]; P = P if e < 0 else P[::-1]; m.poly(P, 'thatch', (1.05, 1.0, .76), .3, (0, e, 0), plain=l > 2)
     if l == 0 and v < 2: m.pole((0, 0, 2), (0, 0, (4.1, 2.8)[v]), .05, .04, 4, 'boards', .8)
     m.shadow(rays=24, dirt=0); return m
 def brog(l):                                                            # hay under a roof that slides on four poles

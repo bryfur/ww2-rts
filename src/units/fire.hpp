@@ -40,8 +40,7 @@ private:
     Vec3 wind_{0.9f, 0.3f, 0};
     std::vector<Sprite> list_;
     std::vector<std::pair<float, uint32_t>> order_;
-    VkDeviceAddress sprites_ = 0;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline pipeline_ = VK_NULL_HANDLE;
+    Slice<Sprite> sprites_{};                           // of this frame
+    Pipeline pipeline_;
 };
 }  // namespace units

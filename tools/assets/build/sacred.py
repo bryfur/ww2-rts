@@ -115,21 +115,21 @@ def church(l, page=1, wall=('brick', 1.0), roof=('plain', .92), nave=(18, 9.5, 8
     if twin: [steeple({**twin, 'door': False}, x0 + twin['w'] / 2 - .4, sg * (W / 2 + (A[0] if A else 0) - twin['w'] / 2 + .5)) for sg in (-1, 1)]; N.cell('l', 0, .1, 1.9, 3.4, 'gated', 2, .05); N.cell('l', 0, H * .62, 2.0, 2.2, 'arch', 2, .05)
     if not tower and not twin: N.cell('l', 0, .1, 1.6, 2.6, 'doorp', 2, .05); N.cell('l', 0, H * .8, 1.0, 1.3, 'window4', 2, .05)
     if turret and l < 3: tx = xe - 1.2; z = R.ridge; lathe(m, l, tx, 0, [(.55, z - .4), (.55, z + 1.3)], 8, 'sheet' if page else 'boards', .9, 0, 0, False); (spire(m, max(l, 1), tx, 0, .6, z + 1.3, z + turret, rm if page == 0 else 'sheet', .9, 4) if turret > 3 else lathe(m, l, tx, 0, [(p * .75, z + 1.3 + q * .75) for p, q in ONION], 8, 'sheet' if page else 'shingle', .9)); top_cross(m, l, tx, 0, z + max(turret, 3.0), 1.0)
-    if porch_ and l < 3: x = x0 + 4; s = House(m, l, 3.4, 2.6, 2.7, wm, wt, 1.0, x, -W / 2 - (A[0] if A else 0) - 1.2); s.walls('flr'); z = 2.7; g = Mesh(page); Q = Roof(2.6, 3.4, 2.7, 45, ('gable', 'gable'), .25, .2, .08); q = House(g, l, 2.6, 3.4, 2.7, wm, wt); q.walls('l', roof=Q); Q.crisp(g, rm, rt, l); m.put(g, math.pi / 2, (x, -W / 2 - (A[0] if A else 0) - 1.2, 0)); s.cell('f', 0, .1, 1.4, 2.3, 'doorp', 1)
+    if porch_ and l < 3: x = x0 + 4; s = House(m, l, 3.4, 2.6, 2.7, wm, wt, 1.0, x, -W / 2 - (A[0] if A else 0) - 1.2); s.walls('flr'); z = 2.7; g = Mesh(page); Q = Roof(2.6, 3.4, 2.7, 45, ('gable', 'gable'), .25, .2, .08); q = House(g, l, 2.6, 3.4, 2.7, wm, wt); q.walls('l', roof=Q, z0=2.68); Q.crisp(g, rm, rt, l); m.put(g, math.pi / 2, (x, -W / 2 - (A[0] if A else 0) - 1.2, 0)); s.cell('f', 0, .1, 1.4, 2.3, 'doorp', 1)
     if steps and l < 3: h = House(m, l, L, W, H, wm, wt, 1.0, cx, 0); g = Mesh(page); q = House(g, l, L, W, H, wm, wt); q.m = g; Q = Roof(L, W, H, pitch, ('gable', 'gable'), .3, .0, .10); firewall(q, Q, l, None, .5, wm, wt, 'r' if tower else 'lr', steps); m.put(g, 0, (cx, 0, 0))
     m.shadow(rays=30 if l < 2 else 16); return m
 
 def east(l, page=1, wall=('plaster', (1.04, 1.03, 1.0)), roof=('sheet', (.55, .80, .62)), size=11.0, h=8.5, five=True, belfry=True, big=2.6, chancel_=True):
     """An Orthodox parish church of the Russian state style: a cube with one or five domes, a refectory and a belfry over the door, all in one line."""
     m = Mesh(page); wm, wt = wall; rm, rt = roof; S = size; cx = 3.2; N = House(m, l, S, S, h, wm, wt, 1.0, cx, 0); R = Roof(S, S, h, 24, (('hip', 24), ('hip', 24)), .35, .35, .08, cx, 0); N.walls(); R.crisp(m, rm, rt, l); [row_(N, s, 3, 'arch' if page else 'window6', 1.1, 3.0 if page else 1.3, h * .28) for s in 'fb']
-    if l < 2: m.box(cx - S / 2 - .15, -S / 2 - .15, h - .5, cx + S / 2 + .15, S / 2 + .15, h - .1, 'plaster', 1.08); [m.box(cx + sx * S / 2 - .3, sy * S / 2 - .3, 0, cx + sx * S / 2 + .3, sy * S / 2 + .3, h, wm, 1.08, top=False) for sx in (-1, 1) for sy in (-1, 1)]
+    if l < 2: m.box(cx - S / 2 - .15, -S / 2 - .15, h - .5, cx + S / 2 + .15, S / 2 + .15, h - .1, 'plaster' if page else wm, 1.08 if page else wt); [m.box(cx + sx * S / 2 - .3, sy * S / 2 - .3, 0, cx + sx * S / 2 + .3, sy * S / 2 + .3, h, wm, 1.08 if page else wt, top=False) for sx in (-1, 1) for sy in (-1, 1)]
     drum_dome(m, l, cx, 0, big, R.ridge - 1.2, 3.6, wm, wt, rm, rt)
     if five: [drum_dome(m, l, cx + sx * S * .30, sy * S * .30, big * .42, h + .3, 2.2, wm, wt, rm, rt, n=8, win=False, cross_=1.0) for sx in (-1, 1) for sy in (-1, 1)] if l < 3 else None
     if chancel_: apse(m, l, cx + S / 2, 0, S * .30, h * .62, rm, wm, wt, rt, 1.8, 5, 'arch' if page else 'window6')
     if belfry:
         a = 5.4; Q = House(m, l, a, S * .62, h * .62, wm, wt, 1.0, cx - S / 2 - a / 2, 0); V = Roof(a, S * .62, h * .62, 30, ('gable', 'gable'), .3, 0, .08, cx - S / 2 - a / 2, 0); Q.walls('fb'); V.crisp(m, rm, rt, l); row_(Q, 'f', 2, 'arch' if page else 'window6', 1.0, 2.2 if page else 1.2, h * .2); row_(Q, 'b', 2, 'arch' if page else 'window6', 1.0, 2.2 if page else 1.2, h * .2)
         w = 4.4; tx = cx - S / 2 - a - w / 2 + .3; B = House(m, l, w, w, h * 1.55, wm, wt, 1.0, tx, 0); B.walls(); [B.cell(s, 0, h * 1.12, w * .42, h * .30, 'arch' if page else 'hatch', 2, .04, .7) for s in 'fblr']; B.cell('l', 0, .1, 1.7, 2.8, 'gated' if page else 'doorp', 2)
-        if l < 2: m.box(tx - w / 2 - .15, -w / 2 - .15, h * 1.0, tx + w / 2 + .15, w / 2 + .15, h * 1.0 + .3, 'plaster', 1.06, bottom=True)
+        if l < 2: m.box(tx - w / 2 - .15, -w / 2 - .15, h * 1.0, tx + w / 2 + .15, w / 2 + .15, h * 1.0 + .3, 'plaster' if page else wm, 1.06 if page else wt, bottom=True)
         z = h * 1.55; spire(m, max(l, 1), tx, 0, w / 2, z, z + 3.4, rm, rt, 4, .3) if l < 3 else None; drum_dome(m, l, tx, 0, .95, z + 1.9, 1.5, wm, wt, rm, rt, n=8, win=False, cross_=1.2)
     m.shadow(rays=30 if l < 2 else 16); return m
 
@@ -143,7 +143,7 @@ def tserkva(l, v=0):
             e = 1.5; q = around(x, 0, (r + e) * 1.414, 4, -3 * math.pi / 4); p = around(x, 0, r * 1.414, 4, -3 * math.pi / 4)
             for k in range(4): j = (k + 1) % 4; m.poly([(*q[k], h - .9), (*q[j], h - .9), (*p[j], h + .2), (*p[k], h + .2)], rm, rt, .5); m.poly([(*q[j], h - .98), (*q[k], h - .98), (*p[k], h + .1), (*p[j], h + .1)], 'boards', .5) if l < 2 else None
         if v == 2 and i == 0:                                           # the belfry, leaning in as it rises
-            lathe(m, l, x, 0, [(w * .70, h), (w * .60, 9.2)], 4, 'boards', .85, 0, math.pi / 4, False); drum_dome(m, l, x, 0, 1.5, 9.2, .5, 'boards', .9, rm, rt, n=8, win=False); continue
+            lathe(m, l, x, 0, [(w * .70, h), (w * .60, 9.2)], 4, 'boards', .85, 0, math.pi / 4, False); spire(m, max(l, 2), x, 0, w * .43, 9.15, 10.4, rm, rt, 4); drum_dome(m, l, x, 0, 1.2, 9.6, .5, 'boards', .9, rm, rt, n=8, win=False); continue
         t = tiers if l < 2 else 1; R = r
         for k in range(tiers):                                          # tiers: a sloping roof, then a low wall of logs, narrower
             r2 = r * (.76 if tiers > 2 else .58); dz = (r - r2) * 1.15; a, b = around(x, 0, (r + .35) * 1.414, 4, math.pi / 4), around(x, 0, r2 * 1.414, 4, math.pi / 4)

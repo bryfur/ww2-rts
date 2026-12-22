@@ -2,7 +2,7 @@
 #extension GL_GOOGLE_include_directive : require
 // Rain and snow in the air, near the camera: three sheets of it, drawn over the finished picture.
 #include "common.glsl"
-layout(push_constant, scalar) uniform Push { Frame frame; float strength; float lean; };       // lean: sideways per downwards, on the screen
+CONSTANTS { float strength; float lean; };       // lean: sideways per downwards, on the screen
 layout(location = 0) in vec2 vUv;
 layout(location = 0) out vec4 outColour;
 void main() {

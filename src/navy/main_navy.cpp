@@ -83,22 +83,35 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     std::vector<Books> all(static_cast<size_t>(runs));
     std::vector<std::map<std::string, std::string>> fates(static_cast<size_t>(runs));
     std::vector<double> spent(size_t(runs), 0.0);
+    std::vector<std::map<int, std::map<std::string, double>>> means(static_cast<size_t>(runs));       // by month: what was done, beside what came of it
     std::atomic<int> next{0};
+    std::atomic<bool> back{true};                                // the first war, saved and opened
     auto one = [&](int r) {
         campaign::Campaign c = start;
         c.seed = seed + uint64_t(r);
         const auto t = std::chrono::steady_clock::now();
-        size_t told = 0;
+        size_t told = 0, heard = 0;
         while (c.hour < end) {
             c.step();
+            for (; heard < c.events.size(); ++heard) if (const auto& e = c.events[heard]; e.what == campaign::Event::Sea) if (const size_t at_ = e.text.find(" mines laid"); at_ != std::string::npos) {
+                const size_t from = e.text.rfind(' ', at_ - 1);
+                const char* by = e.squadron < 0 ? "aircraft" : c.sea.squadrons[size_t(e.squadron)].kind == Kind::Submarine ? "submarines" : "ships";
+                auto& m = means[size_t(r)][calendar::monthOf(e.hour / 24)];
+                m[c.nations[e.nation].name + ": mines laid by " + by] += std::atoi(e.text.c_str() + (from == std::string::npos ? 0 : from + 1)), m[c.nations[e.nation].name + ": fields laid by " + by] += 1;
+            }
+            if (c.hour % 24 == 12) for (auto& q : c.sea.squadrons) if (q.kind == Kind::Submarine && q.sea() && !q.ships.empty() && c.nations[q.nation].name == "Germany") {
+                const auto month = calendar::dateOf(c.hour / 24);
+                means[size_t(r)][calendar::monthOf(c.hour / 24)][c.sea.book->classes[size_t(c.sea.ships[size_t(q.ships[0])].type)].range > 5000 ? "Germany: ocean submarines at sea" : "Germany: small submarines at sea"] += 1.0 / calendar::daysIn(month.year, month.month);
+            }
             if (log) for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.what == campaign::Event::Sea) printf("%s %02d:%02d  %s[%s] %s\n", calendar::words(e.hour / 24).c_str(), e.hour % 24, e.minute, e.weight > 1 ? "** " : "", c.nations[e.nation].name.c_str(), e.text.c_str());
             const Navy& n = c.sea;
-            if (!watch.empty()) for (size_t k = 0; k < n.squadrons.size(); ++k) if (const Squadron& q = n.squadrons[k]; q.name.rfind(watch, 0) == 0 && !q.ships.empty()) { const Pose p = n.lead(int(k), 0); double lon, lat; map::unproject(p.x, p.y, lon, lat); const Ship& s = n.ships[size_t(q.ships[0])]; printf("  %s %02d:00 %s: %.3f %.3f, %s%s, %d knots, %d ships, hull %d, engine %d, fuel %d, %s\n", calendar::words(n.hour / 24).c_str(), n.hour % 24, q.name.c_str(), lon, lat, words(q.task.order), p.moored ? " moored" : "", q.knots, n.fit(q), s.hull, s.engine, s.miles, words(Why(q.why))); }
+            if (!watch.empty()) for (size_t k = 0; k < n.squadrons.size(); ++k) if (const Squadron& q = n.squadrons[k]; (watch == "all" || q.name.rfind(watch, 0) == 0) && !q.ships.empty()) { const Pose p = n.lead(int(k), 0); double lon, lat; map::unproject(p.x, p.y, lon, lat); const Ship& s = n.ships[size_t(q.ships[0])]; printf("  %s %02d:00 %s: %.3f %.3f, %s%s, %d knots, %d ships, hull %d, engine %d, fuel %d, %s\n", calendar::words(n.hour / 24).c_str(), n.hour % 24, q.name.c_str(), lon, lat, words(q.task.order), p.moored ? " moored" : "", q.knots, n.fit(q), s.hull, s.engine, s.miles, words(Why(q.why)));
+                for (auto& f : n.falls) if (f.squadron == int(k)) { double x, y; map::unproject(f.at.x, f.at.y, x, y); printf("      %d shells of %d mm on %.4f %.4f, minute %d to %d\n", f.shells, f.calibre, x, y, f.from / 60, f.until / 60); } }
         }
         spent[size_t(r)] = std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
         all[size_t(r)] = books(c.sea, end);
         for (auto& s : c.sea.ships) if (c.nations[s.nation].name == "Poland" || (runs == 1 && s.gone())) fates[size_t(r)][s.name] = s.gone() ? s.fate.substr(0, s.fate.find(',')) + (runs == 1 ? ", " + calendar::words(s.endHour / 24) : "") : s.squadron >= 0 && c.sea.squadrons[size_t(s.squadron)].port >= 0 ? "at " + c.sea.book->ports[size_t(c.sea.squadrons[size_t(s.squadron)].port)].name : "afloat";
-        if (r == 0) { campaign::Campaign again = start; const auto bytes = c.save(); printf("a save of %zu bytes, %zu of them the sea's%s\n", bytes.size(), c.sea.save().size(), again.load(bytes) && again.hash() == c.hash() ? "" : ": IT DOES NOT COME BACK"); }
+        if (r == 0) { campaign::Campaign again = start; const auto bytes = c.save(); back = again.load(bytes) && again.hash() == c.hash(); printf("a save of %zu bytes, %zu of them the sea's%s\n", bytes.size(), c.sea.save().size(), back ? "" : ": IT DOES NOT COME BACK"); }
     };
     std::vector<std::thread> pool;
     for (int t = 0; t < std::min(threads, runs); ++t) pool.emplace_back([&] { for (int r; (r = next++) < runs;) one(r); });
@@ -123,6 +136,9 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     for (int m = calendar::monthOf(start.hour / 24); m <= calendar::monthOf(end / 24 - 1); ++m) {
         const calendar::Date d = calendar::dateOfMonth(m);
         printf("%s %d\n", calendar::monthName(d.month), d.year);
+        std::map<std::string, double> done;
+        for (auto& o : means) for (auto& [k, v] : o[m]) done[k] += v / runs;
+        for (auto& [k, v] : done) printf("  %-34s %6.1f\n", k.c_str(), v);
         std::map<std::string, int> keys;
         for (auto& b : all) if (b.count(m)) for (auto& [k, v] : b.at(m)) keys[k] = 1;
         for (auto& [k, v] : past[m]) keys[k] = 1;
@@ -139,7 +155,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     std::map<std::string, std::map<std::string, int>> of;
     for (auto& f : fates) for (auto& [name, fate] : f) ++of[name][fate];
     for (auto& [name, f] : of) { printf("  %-28s", name.c_str()); for (auto& [w, k] : f) if (runs > 1) printf("  %s %d", w.c_str(), k); else printf("  %s", w.c_str()); printf("\n"); }
-    return 0;
+    return back ? 0 : 1;
 }
 
 int main(int argc, char** argv) {

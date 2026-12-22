@@ -156,7 +156,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     auto lookOf = [&](const char* table, const std::string& nation, const std::string& cls, const std::string& name, const std::string& kind) {
         const Row* found = nullptr;
         for (auto& r : looks.rows) if (looks.text(r, "table") == table && looks.text(r, "nation") == nation) {
-            if (looks.text(r, "name") == name) { found = &r; break; }
+            if (!name.empty() && looks.text(r, "name") == name) { found = &r; break; }
             if (!found && looks.text(r, "name").empty() && looks.text(r, "class") == cls) found = &r;
         }
         if (found) return model(looks.text(*found, "model"), looks.number(*found, "length", 100), looks.number(*found, "draught", 4));
@@ -253,7 +253,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         for (auto& [k, v] : groups) std::erase_if(v, [&](int i) { return std::find(list.begin(), list.end(), i) != list.end(); });
         Squadron& q = out.squadrons[size_t(form(t.text(r, "squadron"), list))];
         for (int i : list) q.kind = std::min(q.kind, out.ships[size_t(i)].kind);
-        q.port = q.station = -1, q.sailed = now - 48;
+        q.port = q.station = -1, q.sailed = now - (t.text(r, "order") == "Raid" ? 24 * 6 : 48);       // the submarines in the Atlantic had left between 19 and 23 August; six days are counted, since they were told to stay
         q.path = {at(t.number(r, "lon"), t.number(r, "lat"))}, q.limit = {0};
         q.task.order = orderOf(t.text(r, "order")), q.task.reach = int(t.number(r, "reach")) * 1000;
         q.task.port = book->port(t.text(r, "to"));
@@ -306,7 +306,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         static const std::map<std::string, Route::Kind> kinds = {{"bulk", Route::Bulk}, {"trade", Route::Trade}, {"ocean", Route::Ocean}, {"convoy", Route::Convoy}, {"coast", Route::Coast}, {"ferry", Route::Ferry}, {"supply", Route::Supply}};
         for (auto& r : t.rows) {
             Route w;
-            w.id = t.text(r, "id"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
+            w.id = t.text(r, "id"), w.names[0] = t.text(r, "from"), w.names[1] = t.text(r, "to"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
             auto it = lane.find("route:" + w.id);
             if (it == lane.end()) { notes.push_back("lanes.tsv has no way for the route " + w.id); continue; }
             if (auto k = kinds.find(t.text(r, "kind")); k != kinds.end()) w.kind = k->second;
@@ -338,7 +338,31 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             book->routes.push_back(std::move(w));
         }
     } else notes.push_back("no merchant routes");
+    if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))
+        w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9;
     out.traffic.assign(book->routes.size(), {});
+    // How each makes war on trade, and from when. The line of * for whoever has none of his own.
+    {
+        static const char* what[] = {"unseen", "shipmines", "airmines", "airtrade", "magnetic"};
+        book->conduct.assign(kNations, {0, 60, -1, 60, 0});
+        Table t;
+        if (t.read(f.navy + "/conduct.tsv")) for (int round = 0; round < 2; ++round) for (auto& r : t.rows) {
+            const bool any = t.text(r, "nation") == "*";
+            const uint8_t n = any ? uint8_t(0) : nation(t.text(r, "nation"));
+            if (any != (round == 0) || (!any && !n)) continue;
+            for (size_t k = 0; k < std::size(what); ++k) if (t.text(r, "what") == what[k]) for (int o = 0; o < kNations; ++o) if (any || o == n) book->conduct[size_t(o)][k] = int16_t(t.number(r, "days", -1));
+        }
+        // Seaplanes that lay mines: He 59 and He 115 of the coastal groups. Reach and load are ours, from what the types could do.
+        const calendar::Date d = calendar::dateOf(day);
+        char own[64];
+        snprintf(own, sizeof own, "/air_units_%04d-%02d-%02d.tsv", d.year, d.month, d.day);
+        if (Table a; a.read(f.oob + own) || a.read(f.oob + "/air_units.tsv")) for (auto& r : a.rows) {
+            const std::string plane = a.text(r, "aircraft");
+            const bool old = plane.find("He 59") != std::string::npos;
+            if (a.text(r, "level") != "unit" || (!old && plane.find("He 115") == std::string::npos)) continue;
+            out.flights.push_back({a.text(r, "name"), nation(a.text(r, "nation")), at(a.number(r, "lon"), a.number(r, "lat")), int16_t(a.number(r, "strength", 9)), int16_t(old ? 550 : 900), int16_t(old ? 1 : 2)});
+        }
+    }
     // Guns on the shore: the works the orders of battle name as `coast`.
     if (Table t; t.read(f.oob + "/positions_forts.tsv")) {
         Table units;
@@ -348,6 +372,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             int n = 0, mm = 0;
             if (std::sscanf(t.text(r, "guns").c_str(), "%d of %d", &n, &mm) != 2) continue;
             b.name = t.text(r, "name"), b.unit = t.text(r, "units"), b.at = at(t.number(r, "lon"), t.number(r, "lat")), b.guns = guns(std::to_string(n) + "x" + std::to_string(mm));
+            b.pits = all(t.text(r, "points")), b.facing = float(t.number(r, "facing", -1));
             if (mm == 152) b.guns.range = 26600;                // Bofors 1930, on Hel (Polish Wikipedia)
             for (auto& u : units.rows) if (units.text(u, "id") == b.unit) b.nation = nation(units.text(u, "nation"));
             if (b.nation) out.batteries.push_back(b);

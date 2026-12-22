@@ -12,12 +12,12 @@ ger_c1_t2	ger_c1	Germany	German heavy artillery battalion, mixed	Heavy Artillery
 ger_c1_t3	ger_c1	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 47	53.361	20.427	1939-09-01	niehorster	medium	
 ger_c1_t4	ger_c1	Germany	German armoured train	Armoured Train 7	53.361	20.427	1939-09-01	niehorster	medium	
 ger_cwodrig_t1	ger_cwodrig	Germany	German observation battalion	Observation Battalion 1	53.550	20.980	1939-09-01	niehorster	medium	
-ger_c21_t1	ger_c21	Germany	German machine gun battalion, motorised	Machine Gun Battalion 9	53.596	19.568	1939-09-01	niehorster	medium	
-ger_c21_t2	ger_c21	Germany	German tank battalion, I./10	I. Battalion, Panzer Regiment 10	53.596	19.568	1939-09-01	niehorster	medium	
-ger_c21_t3	ger_c21	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 57	53.596	19.568	1939-09-01	niehorster	medium	
-ger_c21_t4	ger_c21	Germany	German heavy gun battalion, 15 cm	Heavy Artillery Battalion 511	53.596	19.568	1939-09-01	niehorster	medium	
-ger_c21_t5	ger_c21	Germany	German heavy gun battalion, 15 cm	Heavy Artillery Battalion 526	53.596	19.568	1939-09-01	niehorster	medium	
-ger_c21_t6	ger_c21	Germany	German observation battalion	Observation Battalion 21	53.596	19.568	1939-09-01	niehorster	medium	
+ger_c21_t1	ger_c21	Germany	German machine gun battalion, motorised	Machine Gun Battalion 9	53.756	19.204	1939-09-01	niehorster	medium	
+ger_c21_t2	ger_c21	Germany	German tank battalion, I./10	I. Battalion, Panzer Regiment 10	53.756	19.204	1939-09-01	niehorster	medium	
+ger_c21_t3	ger_c21	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 57	53.756	19.204	1939-09-01	niehorster	medium	
+ger_c21_t4	ger_c21	Germany	German heavy gun battalion, 15 cm	Heavy Artillery Battalion 511	53.756	19.204	1939-09-01	niehorster	medium	
+ger_c21_t5	ger_c21	Germany	German heavy gun battalion, 15 cm	Heavy Artillery Battalion 526	53.756	19.204	1939-09-01	niehorster	medium	
+ger_c21_t6	ger_c21	Germany	German observation battalion	Observation Battalion 21	53.756	19.204	1939-09-01	niehorster	medium	
 ger_a4_t1	ger_a4	Germany	German heavy artillery battalion, mixed	Heavy Artillery Battalion 602	53.420	16.818	1939-09-01	niehorster	medium	attached to the 23rd Infantry Division
 ger_c2_t1	ger_c2	Germany	German heavy howitzer battalion, 21 cm	Heavy Artillery Battalion 604	53.400	16.950	1939-09-01	niehorster	medium	
 ger_c2_t2	ger_c2	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 38	53.400	16.950	1939-09-01	niehorster	medium	
@@ -65,22 +65,22 @@ ger_c16_t6	ger_c16	Germany	German engineer battalion of the corps	Engineer Batta
 ger_a8_t1	ger_a8	Germany	German SS Totenkopf regiment	SS Totenkopf Regiment Brandenburg	51.110	17.030	1939-09-13	enwiki,dewiki,memory	medium	sent behind the 8th Army from about 13 September, not a fighting unit. War crimes: murder and arrest of Jews and of Polish civic leaders at Włocławek from 22 September
 ger_a8_t2	ger_a8	Germany	German anti-tank battalion of the army	Anti-tank Battalion 561	51.110	17.030	1939-09-01	niehorster	medium	
 ger_a8_t3	ger_a8	Germany	German tank battalion, I./23	I. Battalion, Panzer Regiment 23	51.110	17.030	1939-09-01	niehorster	medium	
-ger_c10_t1	ger_c10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 58	51.300	17.700	1939-09-01	niehorster	medium	
-ger_c10_t2	ger_c10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 66	51.300	17.700	1939-09-01	niehorster	medium	
-ger_c13_t1	ger_c13	Germany	German machine gun battalion, motorised	Machine Gun Battalion 6	51.070	17.720	1939-09-01	niehorster	medium	
-ger_c13_t2	ger_c13	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 46	51.070	17.720	1939-09-01	niehorster	medium	
-ger_c13_t3	ger_c13	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 53	51.070	17.720	1939-09-01	niehorster	medium	
-ger_c7_t1	ger_c7	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 43	50.660	17.600	1939-09-01	niehorster	medium	
-ger_c7_t2	ger_c7	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 63	50.660	17.600	1939-09-01	niehorster	medium	
+ger_c10_t1	ger_c10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 58	51.470	17.020	1939-09-01	niehorster	medium	
+ger_c10_t2	ger_c10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 66	51.470	17.020	1939-09-01	niehorster	medium	
+ger_c13_t1	ger_c13	Germany	German machine gun battalion, motorised	Machine Gun Battalion 6	51.210	17.380	1939-09-01	niehorster	medium	
+ger_c13_t2	ger_c13	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 46	51.210	17.380	1939-09-01	niehorster	medium	
+ger_c13_t3	ger_c13	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 53	51.210	17.380	1939-09-01	niehorster	medium	
+ger_c7_t1	ger_c7	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 43	50.420	17.530	1939-09-01	niehorster	medium	
+ger_c7_t2	ger_c7	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 63	50.420	17.530	1939-09-01	niehorster	medium	
 ger_c8_t1	ger_c8	Germany	German heavy howitzer battalion, 21 cm	Heavy Artillery Battalion 607	50.120	18.170	1939-09-01	niehorster	medium	
 ger_c8_t2	ger_c8	Germany	German heavy howitzer battalion, 21 cm	Heavy Artillery Battalion 631	50.120	18.170	1939-09-01	niehorster	medium	
 ger_c8_t3	ger_c8	Germany	German heaviest mortar battalion, 30.5 cm	Heavy Artillery Battalion 641	50.120	18.170	1939-09-01	niehorster	medium	
 ger_c8_t4	ger_c8	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 44	50.120	18.170	1939-09-01	niehorster	medium	
 ger_c8_t5	ger_c8	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 64	50.120	18.170	1939-09-01	niehorster	medium	
 ger_c8_t6	ger_c8	Germany	German engineer battalion of the corps	Engineer Battalion 47	50.120	18.170	1939-09-01	niehorster	medium	
-ger_c17_t1	ger_c17	Germany	German heavy artillery battalion, mixed	I. Battalion, Artillery Regiment 109	49.820	18.240	1939-09-01	niehorster	medium	
-ger_c17_t2	ger_c17	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 109	49.820	18.240	1939-09-01	niehorster	medium	
-ger_c17_t3	ger_c17	Germany	German engineer battalion of the corps	Engineer Battalion 70	49.820	18.240	1939-09-01	niehorster	medium	
+ger_c17_t1	ger_c17	Germany	German heavy artillery battalion, mixed	I. Battalion, Artillery Regiment 109	49.685	18.348	1939-09-01	niehorster	medium	
+ger_c17_t2	ger_c17	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 109	49.685	18.348	1939-09-01	niehorster	medium	
+ger_c17_t3	ger_c17	Germany	German engineer battalion of the corps	Engineer Battalion 70	49.685	18.348	1939-09-01	niehorster	medium	
 ger_c18_t1	ger_c18	Germany	German heavy artillery battalion, mixed	III. Battalion, Artillery Regiment 109	49.210	19.300	1939-09-01	niehorster	medium	
 ger_c18_t2	ger_c18	Germany	German observation battalion	Observation Battalion 38	49.210	19.300	1939-09-01	niehorster	medium	
 ger_c18_t3	ger_c18	Germany	German engineer battalion of the corps	Engineer Battalion 85	49.210	19.300	1939-09-01	niehorster	medium	
@@ -197,9 +197,9 @@ pol_a_krak_t2	pol_a_krak	Poland	Polish armoured train	Armoured Train 51 "Pierwsz
 pol_a_krak_t3	pol_a_krak	Poland	Polish heavy artillery regiment	5th Heavy Artillery Regiment	50.062	19.958	1939-09-01	niehorster	medium	
 pol_a_krak_t4	pol_a_krak	Poland	Polish heavy howitzer battalion	60th Heavy Artillery Battalion (motorised)	50.062	19.958	1939-09-01	niehorster	medium	
 pol_go_biel_t1	pol_go_biel	Poland	Polish armoured unit of an operational group	51st Reconnaissance Tank Company	49.820	19.040	1939-09-01	niehorster	medium	
-pol_go_slask_t1	pol_go_slask	Poland	Polish armoured unit of an operational group	52nd Reconnaissance Tank Company	50.230	19.140	1939-09-01	niehorster	medium	
-pol_go_slask_t2	pol_go_slask	Poland	Polish heavy howitzer battalion	95th Heavy Artillery Battalion	50.230	19.140	1939-09-01	niehorster	medium	
-pol_go_slask_t3	pol_go_slask	Poland	Polish armoured train	Armoured Train 54 "Groźny"	50.230	19.140	1939-09-01	niehorster	medium	
+pol_go_slask_t1	pol_go_slask	Poland	Polish armoured unit of an operational group	52nd Reconnaissance Tank Company	50.259	19.022	1939-09-01	niehorster	medium	
+pol_go_slask_t2	pol_go_slask	Poland	Polish heavy howitzer battalion	95th Heavy Artillery Battalion	50.259	19.022	1939-09-01	niehorster	medium	
+pol_go_slask_t3	pol_go_slask	Poland	Polish armoured train	Armoured Train 54 "Groźny"	50.259	19.022	1939-09-01	niehorster	medium	
 pol_a_prusy_t1	pol_a_prusy	Poland	Polish light tank battalion, 7TP	1st Light Tank Battalion	51.970	20.120	1939-09-01	niehorster	medium	Major E. Karpow
 pol_a_prusy_t2	pol_a_prusy	Poland	Polish light tank battalion, 7TP	2nd Light Tank Battalion	51.970	20.120	1939-09-01	niehorster	medium	Major A. Kubin
 pol_a_prusy_t3	pol_a_prusy	Poland	Polish heavy artillery regiment	3rd Heavy Artillery Regiment	51.970	20.120	1939-09-01	niehorster	medium	
@@ -300,3 +300,5 @@ fra_c20_t4	fra_c20	France	French tank battalion, R 35	10th Tank Battalion	49.000
 fra_c20_t5	fra_c20	France	French tank battalion, R 35	20th Tank Battalion	49.000	7.030	1939-09-08	nafziger	medium	with the corps 8 September to 2 October
 fra_c21_t1	fra_c21	France	French heavy artillery regiment, horse-drawn, four battalions	109th Horse-drawn Heavy Artillery Regiment	49.450	5.050	1939-09-10	nafziger	medium	
 fra_cac_t1	fra_cac	France	French heavy artillery regiment, horse-drawn, three battalions	11th Colonial Horse-drawn Heavy Artillery Regiment	49.250	5.940	1939-09-10	nafziger	medium	
+fra_a2_t8	fra_a2	France	French tank battalion, FCM 36	4th Light Tank Battalion	49.350	4.830	1939-09-03	enwiki	medium	503rd tank group, the armour in reserve of the 2nd Army
+fra_a2_t9	fra_a2	France	French tank battalion, FCM 36	7th Light Tank Battalion	49.350	4.830	1939-09-03	enwiki	medium	503rd tank group, the armour in reserve of the 2nd Army

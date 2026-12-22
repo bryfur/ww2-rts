@@ -62,11 +62,11 @@ sov_mb1	1940-01-15	disband					memory	low	used up for the tank and motorised div
 sov_mb20	1940-01-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
 sov_tk10	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent	
 sov_tk15	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent	
-sov_tk25	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent	
 sov_sd1	1940-02-01	convert		1st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
 sov_sd15	1940-02-01	convert		15th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
 sov_sd29	1940-02-01	convert		29th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
 sov_sd81	1940-02-01	convert		81st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+sov_tk25	1940-02-01	disband					ruwiki	high	by a directive of the Kiev district; its brigades became independent	
 fra_dc1	1940-02-10	into	fra_dlc1 fra_dlc4				frwiki	medium	light cavalry divisions formed from it and units of the corps	
 fra_dc2	1940-02-10	into	fra_dlc2 fra_dlc5				frwiki	medium	light cavalry divisions formed from it and units of the corps	
 fra_dc3	1940-02-10	into	fra_dlc3				frwiki	medium	light cavalry divisions formed from it and units of the corps	
@@ -102,31 +102,33 @@ fin_pr4	1940-05-01	disband					ours	low		peace Finland
 fra_dlch2	1940-06-01	into	fra_dli40				memory	medium		invaded France
 ger_c19	1940-06-01	rename		Panzer Group Guderian			tessin	high		
 sov_sd163	1940-06-02	convert		163rd Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+sov_kk4	1940-06-04	into	sov_mc8				ruwiki	high	its commander Ryabyshev took over the corps on that day	
 gbr_d51	1940-06-12	disband					memory	high	taken prisoner at Saint-Valery-en-Caux, but for one brigade: a loss of the campaign, here because of the next row	lost gbr_d51
 gbr_d66	1940-06-23	disband					memory	high	its battalions filled other divisions	
 fra_ga1	1940-06-25	disband					memory	high	with the armistice the whole army went home but for 100,000 men and the troops overseas	fallen France
 gbr_d23	1940-06-30	disband					memory	high	its battalions filled other divisions	
 sov_kd7	1940-06-30	into	sov_td2				ruwiki	high		
-sov_tb1	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
-sov_tb13	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
-sov_tb20	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
 sov_tb21	1940-06-30	into	sov_td2				ruwiki	high		
 sov_sd180	1940-07-01	disband					rkka	medium	not on the tables of the summer; the number went to a new division	
 sov_sd182	1940-07-01	disband					rkka	medium	not on the tables of the summer; the number went to a new division	
+sov_tb1	1940-07-10	into	sov_td1				ruwiki	high	its staff and four tank battalions	
+sov_tb13	1940-07-10	into	sov_td3				ruwiki	high	the division got its banner	
+sov_tb14	1940-07-10	into	sov_td15				ruwiki	high	two battalions went to the 12th Tank Division, the T-35 among them	
+sov_tb2	1940-07-10	into	sov_td5				ruwiki	high	the core of the division	
 sov_tb4	1940-07-10	into	sov_td11				ruwiki	high		
 gbr_d12	1940-07-11	disband					memory	high	its battalions filled other divisions	
-sov_bf	1940-07-11	rename		Western Special Military District			memory	medium		
-sov_kalvo	1940-07-11	disband					memory	medium	part of it became the Baltic Special Military District	
+sov_bf	1940-07-11	rename		Western Special Military District			ruwiki	high	order 0141 of 11 July 1940; the province of Smolensk came to it	
+sov_kalvo	1940-07-11	disband					ruwiki	high	order 0141 of 11 July 1940; its staff became that of the Baltic Special Military District	
+sov_tb20	1940-07-11	into	sov_td1				ruwiki	high	the division got its banner; its staff became that of the 1st Mechanised Corps, a battalion went to the 3rd Tank Division	
 ger_d212	1940-07-15	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
 ger_d246	1940-07-15	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
-sov_kd25	1940-07-15	disband					memory	low	cavalry division given up for the armoured forces	
+sov_kd25	1940-07-15	into	sov_mc1				ruwiki	medium	ruwiki: used up for the corps in 1940; the day is ours	
+sov_kd34	1940-07-15	into	sov_mc8				ruwiki	medium	ruwiki: used up for the formations and units of the corps in 1940; the day is ours	
 sov_kk3	1940-07-15	disband					memory	low	its staff became one of a mechanised corps	
-sov_kk4	1940-07-15	disband					memory	low	its staff became one of a mechanised corps	
-sov_tb10	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
-sov_tb2	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb10	1940-07-15	into	sov_td8				ruwiki	high	two of its battalions of T-28; the two others went to the 10th Tank Division	
 sov_tb24	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
-sov_tb5	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
-sov_tb6	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb5	1940-07-15	into	sov_td10				ruwiki	high		
+sov_tb6	1940-07-15	into	sov_mc6				ruwiki	medium	ruwiki names the corps, not the division	
 ger_d205	1940-07-17	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
 sov_sd7	1940-07-30	convert		7th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
 ger_d231	1940-07-31	disband					dewiki	medium		fallen France
@@ -214,12 +216,10 @@ sov_kd10	1941-03-15	into	sov_td56				ruwiki	high
 sov_kd11	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces	
 sov_kd12	1941-03-15	into	sov_td56				ruwiki	high		
 sov_kd16	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces	
-sov_kd34	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces	
 sov_kd4	1941-03-15	into	sov_td27				ruwiki	high		
 sov_mb15	1941-03-15	into	sov_md215				ruwiki	high		
 sov_sd103	1941-03-15	convert		103rd Motorised Division	Soviet motorised division, 1941		ruwiki	medium	with the mechanised corps of the spring	
 sov_sd185	1941-03-15	convert		185th Motorised Division	Soviet motorised division, 1941		ruwiki	medium	with the mechanised corps of the spring	
-sov_tb14	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
 sov_tb22	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
 sov_tb23	1941-03-15	into	sov_td47				ruwiki	high		
 sov_tb25	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	

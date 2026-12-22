@@ -268,6 +268,27 @@ Budget: 256 bytes, so 60,000 companies are about 15 MB.
 
 Companies out of contact skip all this and update about hourly.
 
+### Works, wire and mines
+
+`src/sim/works.cpp`. A company lies in the open, in holes it dug (`Company::dug`), or in works that stand something (`Company::works`, set by `sim::shelter`).
+
+- **How strong** is one number: the calibre, in millimetres, of which the wall stands one hit. The Polish engineers' table of 1936 and 1939 gives five classes with their walls (A 1.00 m, two of 100 mm; B
+  1.20 m, 155; C 1.50 m, two of 155; D 1.75 m, 220; E 2.5 m and more, 305 to 350): eight calibres of concrete throughout. By that rule the Westwall's old B (1.5 m) stands 187, its B1 125, its C 75, and a guardhouse of the
+  Westerplatte with 45 cm stands 57. `data/map/forts.tsv` has the number for every line and place (`stands`). Earth and logs (40), brick (half as good as concrete), old forts and the French works are ours.
+- **A direct hit** goes through or wears the wall down, by the calibre and the speed of the shell: a mortar bomb does little, a field gun breaks 45 cm, nothing in a division breaks class D. Whoever sees the wall hits it, the others need
+  luck: 8 by 8 metres in a circle of 130. A work that is broken takes half its men or more with it. Bombs of 50 and 250 kg count as 120 and 220 mm.
+- **Small arms** do nothing to a wall. A quarter comes through open loopholes, a third of that through those with plates and shutters (class A and more), and the same shares hold for what keeps heads down.
+- **Who holds:** nobody leaves works without an order while they stand: outside is what they are sheltered from. Men are lost man by man, not as a sign that the company melts away; to be cut off frightens nobody who was told to stay.
+  When little heart is left, or no round, and riflemen are at the door, they give up, all together. Whoever marches leaves works, wire and mines behind, for good:
+  that they stay where they are and are taken up again, or used by the enemy, is still to come.
+- **Engineers** with charges break any work once they are through the wire and the crew cannot look out: field works in the better part of an hour, a fortress in some four hours for a platoon.
+- **Wire** lies before every company that has dug for days (`dug` 950, from where `src/units` draws it). It stops a storm at a tenth of its pace until lanes are cut: ten minutes for a company of riflemen, three for a platoon of engineers; tanks roll
+  it down. **Mines** cost whoever walks or drives through them; only engineers clear them fast. The times are ours.
+- **Staffs** know of works what has been seen of them (`knownWorks`), and play their plans through against them. They have no plan yet that takes works one by one with engineers in front.
+
+**Where it was tried:** `out/battle` (Mokra, no works: the same to the last bit, before bombs were made to hit a platoon less than a company; since then 421 and 274 lost for 424 and 278), `out/westerplatte`, `out/wgorka` (four works of class D at Węgierska Górka, 2 and 3 September), `out/test_garrison`, and `test_rules`. One number was set by one of these places:
+the four hours of a platoon of engineers, by Węgierska Górka. `--without works` and `--without wire` take the rules away in `battle` and `wgorka`.
+
 ### What the men on screen are
 
 The company's state fixes how many men and vehicles exist and how many fall each minute. The renderer
@@ -323,7 +344,7 @@ Run 200 unattended battles with the historical plans:
 | Measure | Historical accounts | Pass |
 |---|---|---|
 | Poles hold the railway at dusk | Yes | At least 60 % of runs |
-| Polish casualties | About 500–530 | Median 350–750 |
+| Polish casualties | About 500–530, the whole brigade | Open: the battle has only the line and the guns; the band is drawn anew once it is known how the losses divide |
 | German tanks out of action | 50, 62, 76 or "over 100", by source | Median 40–120 |
 | German tanks repaired in two days | "Most" | At least half |
 

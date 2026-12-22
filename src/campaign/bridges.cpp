@@ -42,6 +42,11 @@ void Campaign::fell(Bridge& b, int minute, uint8_t by) {
 }
 
 // Once an hour, before anybody moves.
+// What of this is a finding and what was put in. At Tczew the middle of 6:09 over 40 wars says nothing about the simulation: the delay of 88 minutes IS 6:10 less 4:42, when the
+// enemy was first seen there, and in every war he is seen at 4:45, because the far bank was Danzig's and is his from the first minute. What differs from war to war is a draw, 0.65 to 1.35
+// of the delay, and 50 charges in a thousand that fail; both numbers are ours, without a source, written before the first run. After the first runs two things were changed: the delay
+// from 85 and 115 minutes to 88 for both, because the sources say that both bridges went together; and that only troops on its square take a bridge whole, not the front line having moved,
+// after that had happened in 5 of 40 wars at 5:00. What the war itself decides is whether a bridge goes at all, and when, where the enemy has to march to it first; nobody has compared that with history yet.
 void Campaign::demolitions() {
     const int now = hour * 60;
     for (const Charge& q : charges) {                           // from its day on it stands prepared, if its nation still holds it

@@ -5,9 +5,6 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from broken import *
 import kit, city, mill
 BR = ('brick', (.55, .50, .47))
-class Blind:                                                            # windows without glass or frames: black holes
-    def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: old(m, o, al, up, w, h, 'dark', .5)
-    def __exit__(s, *a): kit.Mesh.cell = s.old
 def floors(m, l, b, x0, x1, tint=.55, skip=0):
     X0, X1, Y0, Y1, H, n = b; st = (H - .6) / n
     if l > 2: return
@@ -46,7 +43,7 @@ def ruin(f, l, seed):
             if x0 - .5 < p[0] < x1 + .5 and y0 - .5 < p[1] < y1 + .5: z = min(z, h * (tops[i](p[0], p[1]) - (.12 if i == 0 else 0)))
         return p[2] - z if z < 1e9 else -9.0                         # what stands beside the houses stays: chimneys of works, walls of yards
     m.tri = [t for t in m.tri if not (abs(unit(cross(sub(t[1][0], t[0][0]), sub(t[2][0], t[0][0])))[2]) > .25 and max(v[0][2] for v in t) > 2.5)]      # floors, roofs, balconies are gone
-    cut(m, out, (1.3, 2.4, 5.0)[l], 1.4, .35); m.tri = [t for t in m.tri if max(math.dist(t[i][0], t[(i + 1) % 3][0]) for i in range(3)) > 2.8 or max(out(v[0]) for v in t) < -.05]       # no windows without a wall
+    cut(m, out, (1.3, 2.4, 5.0)[l] * FINE[0], 1.4, .35); m.tri = [t for t in m.tri if max(math.dist(t[i][0], t[(i + 1) % 3][0]) for i in range(3)) > 2.8 or max(out(v[0]) for v in t) < -.05]       # no windows without a wall
     m.tri = [tuple((p, no, uv, (*(c * (1.0 - .42 * min(1, max(0, p[2]) / H)) * .74 for c in q[:3]), q[3])) for p, no, uv, q in t) for t in m.tri]          # soot
     for x in (X0 + 5.2, X1 - 5.0):                                      # walls across
         h = H * r.uniform(.45, .85); m.poly([(x, Y0, 0), (x, Y1, 0), (x, Y1, h * .8), (x, (Y0 + Y1) / 2, h), (x, Y0, h * .9)], *BR)
@@ -59,7 +56,7 @@ def half(f, l, seed):
     def out(p):
         if p[1] > deep: return -9.0
         z = max(0.0, p[2]); lean = at + 2.6 * (1 - z / H) + 1.0 * j(p[0] * .4, p[1] * .7, p[2]); return min(p[0] - lean, (deep - p[1]) * .8, z - (1.2 + 1.4 * j(p[0], p[1], 0)) + .5 * max(0, X1 - 1 - p[0]) * 0)
-    cut(m, out, (1.2, 2.2, 5.0, 11.0)[l], .9, .55)
+    cut(m, out, (1.2, 2.2, 5.0, 11.0)[l] * FINE[0], .9, .55)
     if l == 3: m.poly([(at + 1, Y0, 0), (at + 1, Y1, 0), (at, Y1, H), (at, Y0, H)], 'plaster', .45, plain=True); m.poly([(at, Y0 - 1, 0), (X1, Y0 - 1, 0), (X1, Y1, 3.2), (at, Y1, 3.2)], 'brick', .5, plain=True); return m
     b = f.bodies[0]; floors(m, l, b, X0 + .3, at + .6, .6)
     for x, h in ((at - 3.6, H), ): m.poly([(x, Y0 + .1, 0), (x, Y1 - .1, 0), (x, Y1 - .1, h), (x, Y0 + .1, h)], 'plaster', (.62, .66, .60))        # the wallpaper of the rooms behind
@@ -68,7 +65,7 @@ def holed(f, l, seed):
     r = random.Random(seed); X0, X1, Y0, Y1, H, n = f.bodies[0]; j = jag(seed); m = f(l); st = (H - .6) / n; cx, cz = r.uniform(1.5, 4.5), H - st * r.uniform(.4, 1.6); R = r.uniform(2.4, 3.1)
     out = lambda p: R - math.sqrt((p[0] - cx) ** 2 + ((p[1] - Y0 - 1.2) * .7) ** 2 + ((p[2] - cz) * .9) ** 2) + .55 * j(*p)
     if l == 3: m.poly([(cx - R * .8, Y0 - .1, cz - R * .7), (cx + R * .8, Y0 - .1, cz - R * .6), (cx + R * .5, Y0 - .1, cz + R * .7), (cx - R * .6, Y0 - .1, cz + R * .6)], 'flat', CHAR); return m
-    cut(m, out, (.9, 1.8, 3.6)[l], 1.2); b = f.bodies[0]
+    cut(m, out, (.9, 1.8, 3.6)[l] * FINE[0], 1.2); b = f.bodies[0]
     for i in range(1, n + 1):
         z = i * st
         if abs(z - cz) < R + st: m.poly([(cx - 5, Y0 + 1.0, z), (min(X1 - .3, cx + 5), Y0 + 1.0, z), (min(X1 - .3, cx + 5), Y1 - .3, z), (cx - 5, Y1 - .3, z)], 'boards', .5)
@@ -87,6 +84,7 @@ def burning(f, l, seed):
         x = X0 + .6 + (X1 - X0 - 1.2) * (i + .5) / (13, 7, 4)[l]
         for s, y in ((-1, Y0), (1, Y1)): t = 1 if r.random() < .6 else r.uniform(.3, .8); m.beam((x, y - s * .1, H - .1), (x + r.uniform(-.3, .3), y + (ym - y) * t, H - .1 + (hz - H) * t), (.16, .24, .4)[l], .2, 'flat', CHAR, ends=False)
     pile(m, l, X0 + 2, X1 - 2, Y0 + 2, Y1 - 2, .1, seed, 4); return m
+FINE = [1.0]                                                            # larger pieces for what is large
 STATES = {'Holed': holed, 'Half': half, 'Burning': burning, 'Ruin': ruin}
 def build(only=None):
     out = {}
@@ -98,7 +96,9 @@ def build(only=None):
             if only and q not in only: continue
             seed = int(n) * 13 + i * 7 + len(kind) * 101
             def level(l):
-                m = g(f, l, seed); m.shadow(rays=(18, 12, 8, 6)[l], reach=6.0, strength=.35) if l < 3 else None; return m
+                FINE[0] = 1.0; m = g(f, l, seed)
+                while m.count() > (9000, 3200, 850, 190)[l] and FINE[0] < 4: FINE[0] *= 1.4; m = g(f, l, seed)
+                m.shadow(rays=(18, 12, 8, 6)[l], reach=6.0, strength=.35) if l < 3 else None; return m
             out[q] = model(q, [level(l) for l in range(4)], thin=1, kind='big')
     return out
 if __name__ == '__main__': start(); export('city_broken', build().values(), 'big')

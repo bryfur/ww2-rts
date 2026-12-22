@@ -104,6 +104,7 @@ struct Roll {
     int men = 0, tanks = 0;                                     // of those that fight, at full strength
     int origin = -1;                                            // the square it was on when the war began; there its groups have
     std::shared_ptr<const std::vector<battlefield::Works::At>> concrete;       // the fortified lines of its country
+    std::shared_ptr<const std::vector<battlefield::Layout::Ring>> rings;       // and its old forts
     bool garrison = false;                                      // of a line longer than any battle: `stations` along it
     std::vector<Station> stations;                              // the places they had in history, as far as they are known: [group], or empty
 };
@@ -181,6 +182,9 @@ std::vector<Train> trains(Chart& chart, const campaign::Ground& ground, const ca
 
 // ---- Into a battle -------------------------------------------------------------------------------------------
 struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Side::Germany; };        // map metres: the foe, or the goal
+// Gives a company at `at` that has dug in there the works of concrete and the wire that are there: for a battle, and for those one only sees.
+void behindWalls(sim::Company& m, const Roll& r, bool fortress, const Group& o, Point at);
+
 // Appends the division's battalions, companies and headquarters to a battle that is being made or has long been running, at
 // minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
 // the battle's ground comes in at the edge.

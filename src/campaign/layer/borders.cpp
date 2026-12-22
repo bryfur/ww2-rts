@@ -62,6 +62,16 @@ static void owners(const Borders::Held& war, const Ground& g, const map::World& 
     to.x = uint32_t(x0 * k + bx), to.y = uint32_t(y0 * k + by), to.w = uint32_t(w), to.h = uint32_t(h);
 }
 
+// Whose land each area is by right: most of its squares say it. One without a square is whose it was on the first day of this start.
+static std::vector<uint8_t> holders(const Borders::Held& war, const Ground& g, const map::World& world) {
+    if (world.areas.empty() || g.area.empty()) return {};
+    std::vector<uint8_t> by = world.ownersOn(war.day);
+    std::vector<int32_t> votes(by.size() * 256);
+    for (int c : g.landCells) if (const size_t a = g.area[size_t(c)]; a && a < by.size()) ++votes[a * 256 + war.law[size_t(c)]];
+    for (size_t a = 1; a < by.size(); ++a) for (size_t n = 1, most = 0; n < 256; ++n) if (size_t(votes[a * 256 + n]) > most) most = size_t(votes[a * 256 + n]), by[a] = uint8_t(n);
+    return by;
+}
+
 // ---- The front -----------------------------------------------------------------------------------------------
 // Between hostile squares: a level line of "ours minus theirs", smoothed a little, then rounded.
 static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders::Line>& lines) {
@@ -158,9 +168,15 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
     }
 }
 
-void Borders::follow(const Campaign& war, const map::World& world, Terrain& terrain, uint8_t player, bool wait) {
+void Borders::follow(const Campaign& war, map::World& world, Terrain& terrain, uint8_t player, bool wait) {
     if (busy_.valid() && (wait || busy_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) {
         Drawn d = busy_.get();
+        if (holders_.empty()) holders_ = world.ownersOn(calendar::dayOf(1939, 9, 1));        // the map comes with these
+        if (!stale_ && d.holders != holders_ && !d.holders.empty()) {
+            // The thread rests now. The picture takes the new owners in this frame, all of them; what is occupied goes on top of it from the next one on.
+            holders_ = std::move(d.holders), world.setOwners(holders_), drawn_ = war.ground->home, first_ = true, version_ = -1;
+            return;
+        }
         if (!stale_) {
             if (d.w) terrain.own(d.x, d.y, d.w, d.h, d.out.data());
             lines = std::move(d.lines), drawn_ = std::move(d.owner), first_ = false;
@@ -170,12 +186,12 @@ void Borders::follow(const Campaign& war, const map::World& world, Terrain& terr
     if (busy_.valid() || (version_ == war.version && version_ >= 0)) return;
     if (drawn_.empty()) drawn_ = war.ground->home;
     version_ = war.version;
-    Held h{war.owner, war.law, drawn_, {}, player, first_};
+    Held h{war.owner, war.law, drawn_, {}, player, war.start / 24, first_};
     h.nations.reserve(war.nations.size());
     for (auto& n : war.nations) h.nations.push_back({n.name, n.foes, n.friends, n.fallen});
     busy_ = std::async(std::launch::async, [h = std::move(h), g = war.ground, &world] {
         Drawn d;
-        owners(h, *g, world, d), fronts(h, *g, d.lines);
+        owners(h, *g, world, d), fronts(h, *g, d.lines), d.holders = holders(h, *g, world);
         d.owner = h.owner;
         return d;
     });

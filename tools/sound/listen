@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Writes shots/listen.html: the clips of tools/sound/clips with their pictures, to be judged by somebody with ears.
+Opens from the folder as it is; the page needs the clip_*.wav and clip_*.png beside it and nothing else."""
+import html, os
+os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../shots"))
+C = [  # file, title, when and where, what one hears, what is unsure
+ ("battle", "An attack", "1 September 1939, 10:25, near Mokra, 420 m away", "Rifles and machine guns in bursts, mortars and field guns behind them, shells coming in, the far rumble of the rest.", "Do single rifles sound like shots or like knocks? Are there too many of them?"),
+ ("rumble", "The same battle from further off", "10:50, 1.5 km from the ground", "Wind and birds in front, the battle as rumble and crackle on the horizon.", "Is it guns, or could it be thunder? Is it too faint?"),
+ ("guns", "A battleship fires", "1 September, 4:46, Danzig, the Schleswig-Holstein", "Salvoes of 28 cm across the water, seconds of echo, then the bursts. The loudest of all clips: turn down first.", "Is it heavy enough, or only loud? (Made before tonight's changes: the ships are not in this build.)"),
+ ("siege", "Warsaw besieged", "20 September, 22:05", "Heavy guns near and far, a low rumble without end, fires. No traffic, no trams, no people.", "Does the fire crackle or does it rustle?"),
+ ("march", "A regiment on the march", "2 September, 9:00, a village south of Wieluń", "Boots out of step, horses, iron tyres on the road.", "Boots are the hardest to make: men walking, or somebody shaking gravel?"),
+ ("voices", "The same, with voices", "as before; the game has them switched off", "The same column singing, without words.", "Do they sound like men or like a machine? They stay off until you say so."),
+ ("refugees", "Refugees", "2 September, 10:00, on a country road", "Handcarts, prams and feet that drag. Kept soft on purpose.", "Can one tell what it is without the picture?"),
+ ("field", "An airfield", "1 September, 7:18, Upper Silesia", "Engines run up and idling, one aircraft after the other.", "Aero engines, or lorries?"),
+ ("city", "A city in peace", "Berlin, 2 September, 11:00", "Wheels on cobbles, trams with their bells, somebody beating a carpet.", "Is it a town, or only noise?"),
+ ("village", "Night", "1 September, 22:40, a small town", "Crickets, a dog, an owl now and then.", "Are the crickets too loud or too shrill?"),
+ ("dawn", "Dawn", "1 September, 4:59, fields near Mokra", "The first birds, crickets, wind. The quietest of all clips.", "Are the birds birds?"),
+]
+def part(n, c):
+    f, title, where, hears, unsure = c
+    if not os.path.exists(f"clip_{f}.wav"): return ""
+    t = html.escape
+    return f"""<section id="{f}"><img src="clip_{f}.png" alt="{t(title)}" loading="lazy">
+<div><h2>{n}. {t(title)}</h2><p class="where">{t(where)}</p><audio controls preload="none" src="clip_{f}.wav"></audio>
+<p>{t(hears)}</p><p class="ask">{t(unsure)}</p>
+<div class="say" role="group" aria-label="Verdict">{"".join(f'<button aria-pressed="false">{w}</button>' for w in ("good", "nearly", "wrong"))}<input aria-label="Note" placeholder="what is wrong"></div></div></section>"""
+page = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Listening to the war</title>
+<style>
+:root{--paper:#ece5d3;--card:#f6f1e4;--ink:#26231c;--soft:#665f4e;--line:#bfb59b;--mark:#8c2f1f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--paper:#1c1b17;--card:#26241f;--ink:#e8e1cf;--soft:#a69d88;--line:#4a463b;--mark:#e08a6d;color-scheme:dark}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:1080px;margin:auto;padding:32px 20px 120px}
+h1{font-size:32px;margin:0 0 8px}h2{font-size:21px;margin:0}p{margin:8px 0}
+.where{color:var(--soft);font-size:15px;margin:2px 0 10px}.ask{color:var(--mark)}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;background:var(--card);border:1px solid var(--line);margin:22px 0;padding:16px}
+img{width:100%;height:auto;display:block}audio{width:100%}
+.say{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+button,input{font:inherit;font-size:15px;padding:6px 12px;border:1px solid var(--line);background:transparent;color:inherit}
+input{flex:1;min-width:150px}button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+#all{width:100%;box-sizing:border-box;height:190px;font:14px/1.5 ui-monospace,monospace;padding:10px;border:1px solid var(--line);background:var(--card);color:inherit}
+@media(max-width:760px){section{grid-template-columns:1fr}}
+</style><main><h1>Listening to the war</h1>
+<p>Half a minute each, straight out of the game. Every sound is computed; there are no recordings. Nobody has listened to them yet: the numbers are right, the ear has not been asked. Headphones are best. Set the volume with the first one and leave it, so that loud and soft can be judged too.</p>
+""" + "\n".join(filter(None, (part(n + 1, c) for n, c in enumerate(C)))) + """
+<h2>Your verdict</h2><p>Fills itself in from the buttons above. Copy it into the chat.</p><textarea id="all" readonly aria-label="Verdict on all clips"></textarea></main>
+<script>
+const parts=[...document.querySelectorAll('section')],all=document.getElementById('all');
+function write(){all.value=parts.map(s=>{const b=s.querySelector('[aria-pressed=true]'),n=s.querySelector('input').value;return b||n?s.id+': '+(b?b.textContent:'')+(n?(b?', ':'')+n:''):''}).filter(Boolean).join('\\n')}
+for(const s of parts){for(const b of s.querySelectorAll('button'))b.onclick=()=>{const on=b.getAttribute('aria-pressed')!='true';for(const o of s.querySelectorAll('button'))o.setAttribute('aria-pressed',o==b&&on);write()};s.querySelector('input').oninput=write;
+const a=s.querySelector('audio');a.onplay=()=>{for(const o of document.querySelectorAll('audio'))if(o!=a)o.pause()}}
+</script></html>
+"""
+open("listen.html", "w").write(page)
+print(os.path.abspath("listen.html"))

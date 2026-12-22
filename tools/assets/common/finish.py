@@ -158,6 +158,10 @@ def check(m, raws):
     if name.startswith('Prop_'): return                         # what a man holds: drawn in his pose, one triangle from afar
     if kind in ('vehicle', 'gun', 'man', 'horse') and not (-0.6 if kind == 'gun' else -0.12) < lo[2] < 0.12: bad(f'{name}: stands {lo[2]:+.2f} m from the ground')
     if kind in ('vehicle', 'aircraft') and not m.get('aside') and abs(lo[1] + hi[1]) > 0.35: bad(f'{name}: not in the middle, sides at {lo[1]:.2f} and {hi[1]:.2f}')
+    if kind in ('vehicle', 'gun', 'aircraft', 'ship'):
+        from . import backs                                     # what lies open must face the eye: the bake is black on the backs of faces
+        share, where = backs.backs(r0 := raws[0]['p'].astype(np.float64), np.arange(len(r0)))
+        if share > 0.07: bad(f'{name}: {share:.0%} of what one sees are the backs of faces, at ' + ' '.join(str(tuple(float(x) for x in k)) for k in where))
     for i, r in enumerate(raws):
         n = len(r['p']) // 3
         if n > limit[i]: bad(f'{name}_{i}: {n} triangles, {limit[i]} at most')

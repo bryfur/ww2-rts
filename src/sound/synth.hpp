@@ -46,6 +46,56 @@ inline Buf hiss(Rng& r, size_t n, float lo, float hi, bool loop = false) {
     filter(b, High, lo, 0.707f, loop), filter(b, Low, hi, 0.707f, loop);
     return b;
 }
+// The same at fewer samples a second: a windowed sinc, flat to 0.45 of the new rate and shut at 0.55. `step` becomes the
+// exact ratio, so that a loop still closes to the sample.
+struct Thinner {
+    static constexpr int kPhases = 512;
+    int half, taps;
+    Buf table;
+    explicit Thinner(int rate) {
+        const double by = double(rate) / kRate;
+        half = int(std::ceil(18 / by)), taps = 2 * half;        // 18 zeros of the sinc to each side
+        table.resize(size_t(kPhases + 1) * size_t(taps));
+        auto bessel = [](double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) t *= x / (2 * k) * x / (2 * k), s += t; return s; };
+        for (int p = 0; p <= kPhases; ++p) {
+            double sum = 0;
+            float* h = &table[size_t(p) * size_t(taps)];
+            for (int k = 0; k < taps; ++k) {
+                const double t = double(k - half + 1) - double(p) / kPhases, x = t * by * M_PI, w = t / half;
+                const double v = std::fabs(w) >= 1 ? 0 : (std::fabs(x) < 1e-9 ? 1 : std::sin(x) / x) * bessel(6.5 * std::sqrt(1 - w * w));
+                h[k] = float(v), sum += v;
+            }
+            for (int k = 0; k < taps; ++k) h[k] = float(h[k] / sum);
+        }
+    }
+    static const Thinner& of(int rate) {
+        static const Thinner a(12000), b(16000), c(24000), d(32000);
+        return rate == 12000 ? a : rate == 16000 ? b : rate == 24000 ? c : d;
+    }
+};
+inline Buf fewer(const Buf& b, int rate, bool loop, double& step) {
+    const size_t n = std::max<size_t>(1, size_t(std::lround(double(b.size()) * rate / kRate)));
+    step = double(n) / double(b.size());
+    const Thinner& w = Thinner::of(rate);
+    const int half = w.half, taps = w.taps;
+    // The buffer with its own ends before and after it, or with silence.
+    Buf wide(b.size() + size_t(taps) * 2, 0);
+    std::copy(b.begin(), b.end(), wide.begin() + taps);
+    if (loop) for (size_t k = 0; k < size_t(taps); ++k) wide[k] = b[(b.size() * size_t(taps) + k - size_t(taps)) % b.size()], wide[size_t(taps) + b.size() + k] = b[k % b.size()];
+    Buf out(n);
+    for (size_t i = 0; i < n; ++i) {
+        const double at = double(i) / step;
+        size_t j = size_t(at);
+        const float* h = &w.table[size_t(std::lround((at - double(j)) * Thinner::kPhases)) * size_t(taps)];
+        const float* s = &wide[size_t(taps) + j - size_t(half) + 1];
+        float four[4] = {};
+        for (int k = 0; k < taps - 3; k += 4) for (int c = 0; c < 4; ++c) four[c] += s[k + c] * h[k + c];
+        float v = four[0] + four[1] + four[2] + four[3];
+        for (int k = taps & ~3; k < taps; ++k) v += s[k] * h[k];
+        out[i] = v;
+    }
+    return out;
+}
 // Adds, wrapping round the end in a loop.
 inline void add(Buf& to, size_t at, const Buf& b, float g, bool loop = false) {
     for (size_t i = 0; i < b.size(); ++i) {

@@ -970,7 +970,7 @@ const ActIs& actIs(uint8_t act) {
     static const ActIs all[] = {{"", Still}, {"Eat", SitDown}, {"LieDown", Prone}, {"LieDown.1", Prone}, {"Talk", Stand}, {"Talk.2", Stand}, {"Sleep", SitDown},
         {"Sentry", Stand}, {"Warm", Kneel}, {"Groom", Stand}, {"Dig", Stand}, {"PullGun", Advance}, {"RideTrot", Ride}, {"RideGallop", Ride}, {"HorseGraze", HorseStand}, {"CleanRifle", SitDown}, {"Mend", SitDown}, {"Write", SitDown},
         {"GetUp", Run}, {"GoProne", Prone}, {"KneelUp", Kneel}, {"KneelDown", Kneel}, {"HmgFire", Serve}, {"HmgFeed", Serve}, {"MortarLay", Serve}, {"MortarDrop", Serve}, {"Load", Load},
-        {"CarryHeavy", March}, {"HmgSetMount", Kneel}, {"HmgSetGun", Kneel}, {"HmgSetBelt", Kneel}};
+        {"CarryHeavy", March}, {"HmgSetMount", Kneel}, {"HmgSetGun", Kneel}, {"HmgSetBelt", Kneel}, {"Crawl", Hug}, {"Flinch", Prone}, {"Duck", Kneel}, {"RaiseArm", Stand}};
     static_assert(sizeof all / sizeof *all == kActs);
     return all[act < kActs ? act : 0];
 }

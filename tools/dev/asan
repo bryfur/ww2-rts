@@ -1,0 +1,37 @@
+#!/bin/bash
+# Our own code watched while it runs: past the end of lists, freed memory, what nobody has set (filled with rubbish), overflow, numbers that do not fit; on the graphics card too.
+#   tools/dev/asan [NAME...]            the tests and all play scripts, or only these (test_sim, war, hashes ...)
+#   tools/dev/asan --thread [NAME...]   two threads at one thing without a lock
+#   tools/dev/asan --built ...          with the programs of the last time
+# Builds into out/asan or out/tsan on bryan-ld and runs there, at most six threads or so, and not while somebody plays. One line for each
+# fault: where, what, and in which runs. It stops at the first one that writes or reads where nothing is; the others are counted and passed by.
+# The scripts run under Vulkan's validation. It ends with 1 if there is a fault. Slow: two to ten times the usual.
+cd "$(dirname "$(readlink -f "$0")")/../.."
+S=address,undefined K=asan built=
+while [ "${1#--}" != "$1" ]; do case $1 in --thread) S=thread K=tsan ;; --built) built=1 ;; *) echo "unknown: $1"; exit 2 ;; esac; shift; done
+export WW2_BUILD_HOST=bryan-ld
+N=$(basename "$PWD") D=/home/bryan/ww2-data H=/mnt/games/ww2-data
+B=$D/build-$N-$K L=$(for l in SDL3 VulkanHeaders volk vma stb; do echo "-DFETCHCONTENT_SOURCE_DIR_${l^^}=$D/build/_deps/${l,,}-src"; done)
+if [ -z "$built" ]; then
+  tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders CMakeLists.txt -type f -exec cat {} + > /dev/null
+[ -f $B/build.ninja ] || cmake -DWW2_SANITIZE=$S -G Ninja -S . -B $B -Wno-dev $(echo $L) > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
+cmake --build $B -j ${JOBS:-6} 2>&1 | grep -avE '^\[[0-9]+/' | grep -aE 'error|undefined ref|FAILED' | head -40; [ \${PIPESTATUS[0]} = 0 ] || exit 1
+cmake --install $B --prefix out/$K > /dev/null
+[ -d $D/layers ] || { mkdir -p $D/layers && cp /usr/share/vulkan/explicit_layer.d/VkLayer_khronos_validation.json /usr/lib/x86_64-linux-gnu/libVkLayer_khronos_validation.so $D/layers/ && sed -i 's|\"library_path\": \".*\"|\"library_path\": \"./libVkLayer_khronos_validation.so\"|' $D/layers/VkLayer_khronos_validation.json; }" || { echo "FAIL  build"; exit 1; }
+fi
+tests= plays=
+for n in "$@"; do [ -x "out/$K/$n" ] && [ "$n" != ww2 ] && tests="$tests $n" || plays="$plays $n"; done
+[ $# -gt 0 ] || { tests=$(cd out/$K && ls -d test_* hashes); plays=$(for f in tools/dev/*-test.txt; do f=${f##*/}; echo "${f%-test.txt}"; done); }
+# The driver is not built for this: it keeps what it has (no search for leaks), and what it does among its own threads is its affair.
+options="ASAN_OPTIONS=detect_leaks=0:protect_shadow_gap=0:handle_abort=1:malloc_fill_byte=254:max_malloc_fill_size=268435456:detect_stack_use_after_return=1 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=suppressions=$PWD/tools/dev/tsan.txt:history_size=4:second_deadlock_stack=1:report_signal_unsafe=0"
+logs=$(mktemp)
+if [ -n "$tests" ]; then
+  ssh -o ControlMaster=no -o ControlPath=none bryan-ld "cd $PWD || exit; pgrep -x Wow.exe > /dev/null && { echo 'somebody is playing there: not now'; exit 3; }
+export T=\$(mktemp -d -p $H/tmp $K.XXXX) WW2_DATA=$H/out $options; [ -f out/assets/models.pack ] && export WW2_MODELS=\$PWD/out/assets/models.pack
+one() { mkdir \$T/\$1; a=; [ \$1 = hashes ] && a='--days 2 --companies 2 --threads 3'; timeout ${WAIT:-3600} nice -n 19 out/$K/\$1 \$a > \$T/\$1/log 2>&1; echo \"ran   \$1 (\$?)\"; }
+export -f one; printf '%s\n' $(echo $tests) | xargs -P 2 -I{} bash -c 'one {}'; echo \"logs: \$(hostname):\$T\"" | tee -a "$logs"
+fi
+[ -z "$plays" ] || AT=2 PROGRAM=out/$K/ww2 WAIT=${WAIT:-3600} MORE=--validate ENVS="$options VK_ADD_LAYER_PATH=$H/layers" tools/dev/plays $plays | tee -a "$logs"
+where=$(sed -n 's/^logs: [^:]*://p' "$logs"); rm "$logs"
+[ -n "$where" ] || exit 3
+echo; exec ssh -o ControlMaster=no -o ControlPath=none bryan-ld "cd $PWD && python3 tools/dev/faults.py $(echo $where)"

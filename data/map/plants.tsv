@@ -44,3 +44,6 @@ Station	any	Station_Prussian
 Goodsshed	any	Goodsshed
 Watertower	any	Watertower
 Signalbox	any	Signalbox
+Stook	any	Stook_Rye,Stook_Wheat
+Haycock	any	Haycock
+Hayrack	any	Hayrack

@@ -226,7 +226,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
     // A garrison lies along its line, a battalion beside the other, with the guns in the great works and behind.
     if (auto it = l.works.find(u.id); it != l.works.end() && it->second.line.size() >= 4 && r.stations.empty()) {
         const auto& w = it->second;
-        r.stations.resize(r.groups.size()), r.origin = w.cell;
+        r.stations.resize(r.groups.size()), r.origin = w.cell, r.garrison = true;
         for (const Group::Job is : {Group::Line, Group::Guns, Group::AntiTank}) {
             std::vector<size_t> mine;
             for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == is) mine.push_back(i);
@@ -769,6 +769,8 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             const Division::Body& at = d.bodies()[size_t(k)];
             const auto was = e.troop >= 0 ? left.end() : left.find(k);
             if (!e.fights || (was != left.end() && was->second <= 0)) continue;
+            // Of a garrison only those whose works lie on this ground: the others stay in theirs.
+            if (r.garrison && r.origin == u.cell && e.troop < 0 && (at.at.x < scene.x + 150 || at.at.y < scene.y + 150 || at.at.x > scene.x + w - 150 || at.at.y > scene.y + h - 150)) continue;
             int32_t x, y;
             in(at.at, x, y);
             const char* type = sim::types[e.type].name;
@@ -778,7 +780,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
                 else { size_t near = 0; for (size_t q = 0; q + 1 < b.rail.size(); q += 2) if (std::hypot(b.rail[q] - x, b.rail[q + 1] - y) < std::hypot(b.rail[near] - x, b.rail[near + 1] - y)) near = q; x = b.rail[near], y = b.rail[near + 1]; }
             }
             const bool dug = at.settled && !at.moving;
-            const int id = b.add(type, e.name, bn, x, y, e.troop >= 0 ? 540 : u.experience, !dug ? 0 : task.mission == sim::Mission::Hold ? u.dug : u.dug / 3);
+            const int id = b.add(type, e.name, bn, x, y, e.troop >= 0 ? 540 : u.experience, !dug ? 0 : r.garrison && r.origin == u.cell && r.stations[i].line ? std::max<int>(u.dug, 800) : task.mission == sim::Mission::Hold ? u.dug : u.dug / 3);
             if (id < 0) continue;
             sim::Company& m = b.companies[size_t(id)];
             const auto& ct = sim::types[m.type];

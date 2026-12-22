@@ -66,7 +66,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     if (full > men) lacks.push_back({"Men", thousands((full - men) / 100 * 100) + " are missing from the ranks of " + thousands(full / 100 * 100)});
     lacks.push_back({"Tanks", thousands(tanks) + " run" + (broken ? ", " + thousands(broken) + " are under repair" : "")});
     if (planes) lacks.push_back({"Aircraft", thousands(fit) + " of " + thousands(planes) + " are fit to fly"});
-    if (c.home.files && load > 0) {
+    if (c.home.files && c.home.nation == g.nation && load > 0) {
         int64_t shells = 0;
         for (int k = 0; k < nation::kShells; ++k) if (k != nation::Bombs && k != nation::Flak) shells += c.home.economy.shells(nation::Shell(k));
         const int64_t fuel = c.home.economy.stock(nation::Petrol) + c.home.economy.stock(nation::Diesel);

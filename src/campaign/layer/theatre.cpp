@@ -8,6 +8,7 @@
 #include "campaign/fights.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
+#include "ui/ui.hpp"
 #include "campaign/war.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
@@ -172,6 +173,7 @@ void Theatre::chancellery(Game& g) {
     }
     if (desk_ == stamp) return;
     desk_ = stamp;
+    const std::string desk = ui::office(g, "government", "The government");
     const auto open = memos(*war_);
     std::erase_if(g.papers, [&](auto& q) {
         const bool over = his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; });
@@ -181,7 +183,7 @@ void Theatre::chancellery(Game& g) {
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = "Reich Chancellery", p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
         for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away
@@ -460,6 +462,7 @@ void Theatre::counters(View& v, Game& g) {
     const float dist = float(v.camera.dist), S = v.scale;
     const double pixel = v.camera.dist * v.terrain.frame.pixel;                 // metres on the land
     shown_.clear();
+    if (g.veiled) { g.counters.clear(); return; }
     // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
     sighted();
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };

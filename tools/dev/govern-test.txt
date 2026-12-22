@@ -1,6 +1,7 @@
 # The other way: war and peace are the government's, the player is told. For ww2 --front --play with WW2_GOVERNED=1 and WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
+click @choose:begin
 wait 3
 expect decided: Attack on Poland
 no @decide:yes

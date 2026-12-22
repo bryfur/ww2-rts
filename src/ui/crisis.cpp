@@ -51,7 +51,7 @@ void Ui::governments(app::Game& g) {
         }
         if (!mine || !g.front) continue;                                    // of what others have with one another the diary tells
         app::Paper q;
-        q.id = "crisis:" + w.id + "@" + std::to_string(k.opened), q.kind = app::Paper::Notice, q.from = "Foreign Office", q.title = capital(w.title), q.hour = c.hour, q.due = c.hour + 48;
+        q.id = "crisis:" + w.id + "@" + std::to_string(k.opened), q.kind = app::Paper::Notice, q.from = office(g, "foreign", "Foreign Office"), q.title = capital(w.title), q.hour = c.hour, q.due = c.hour + 48;
         q.placed = campaign::placeOf(c, int(i), q.x, q.y);
         put(std::move(q));
         // A turn in it is worth a slip.
@@ -132,7 +132,7 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     }
     y = y0 + high - (mine ? 98 : 58) * s;
     p.sign(x, y, "Dark: what it has done. Outlined: what our diplomats expect of it.", 12, kFaint);
-    if (!decides() && k.claimant == me) p.sign(x, y + 24 * s, "The Chancellery leads these talks.", 13, kInk);
+    if (!decides() && k.claimant == me) p.sign(x, y + 24 * s, capital("the " + office(g, "government", "government")) + " leads these talks.", 13, kInk);
     if (mine) {
         y += 14 * s;
         const bool talks = k.stage == States::Talks, before = k.stage >= States::Talks && k.stage <= States::Agreed;

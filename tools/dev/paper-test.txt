@@ -1,6 +1,7 @@
 # Poland to its end and what comes after: papers with a price and a date, for ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
+click @choose:begin
 wait 3
 click @decide:yes
 wait 0.5

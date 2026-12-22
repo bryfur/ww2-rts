@@ -350,6 +350,8 @@ class Model:
         s.places.append((name, V(p), V(d), parent)); s.clips[name] = clip; return s
 
     def build(s, kind='gun', levels=(1, 2, 3)):
+        for n, *_ in s.places:                                  # who sits on a cart and names no movement: the driver with the reins, others with their hands on their knees
+            if n.startswith('seat_') and not s.clips.get(n): s.clips[n] = 'Drive' if n == 'seat_1' and any(q[0].startswith('horse_') for q in s.places) and not s.name.startswith('Limber') else 'SitSeat'
         top = bpy.data.collections.new(s.name)
         bpy.context.scene.collection.children.link(top)
         top['kind'] = kind
@@ -392,7 +394,7 @@ class Model:
                     t = np.array([(q[0], q[k], q[k + 1]) for q in f for k in range(1, len(q) - 1)])
                     tri = w[t]
                     area = float(np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1).sum()) / 2
-                    put = [tri] + [((tri - np.array(p.origin)) * ([-1, -1, 1] if abs(q.turn) == 180 else 1)) + np.array(q.origin) for q in twins]
+                    put = [tri] + [(tri - np.array(p.origin)) @ np.array(Matrix.Rotation(radians(q.turn - p.turn), 3, 'Z').transposed(), 'f4') + np.array(q.origin) for q in twins]
                     pool.append([[(p, i)], 0, np.concatenate(put), len(t) * len(put), area * len(put), len(shown) < 4 and level > 1])
             return pool
         near = shells(0)

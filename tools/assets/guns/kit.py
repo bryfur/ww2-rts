@@ -410,7 +410,7 @@ class Model:
                 for q in rest:
                     if q[3] > left: continue
                     new = q[-1] & ~have
-                    g = ((new & want & ~seen).sum() + .5 * (new & want & seen).sum() - .7 * (new & ~room).sum() + q[4] / cell * area + (1e6 if q[5] and not ban else 0)) / q[3]
+                    g = ((new & want & ~seen).sum() + .5 * (new & want & seen).sum() - .7 * (new & ~room).sum() + q[4] / cell * area + (1e6 if q[5] else 0)) / q[3]
                     if g > most: best, most = q, g
                 if best is None: return chosen, have
                 chosen.append(best); have |= best[-1]; left -= best[3]
@@ -421,7 +421,7 @@ class Model:
         while level > 1 and tries < 3:                          # would it be better without one of them?
             tries += 1; better = False
             for q in sorted(chosen, key=lambda q: -q[3]):
-                if not any(c is q for c in chosen): continue
+                if q[5] or not any(c is q for c in chosen): continue           # a shape made for this level stays
                 c2, h2 = fill([c for c in chosen if c is not q], [q])
                 if worth(h2) > good + .002: chosen, have, good, better = c2, h2, worth(h2), True
             if not better: break

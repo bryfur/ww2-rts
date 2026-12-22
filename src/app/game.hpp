@@ -41,7 +41,7 @@ public:
     // Time. Speed is game minutes per real second: 1/60 is real time, 1 is the design's "Battle" setting.
     double speed = 1;
     bool paused = true;
-    int stopAt = 0;                                             // pause when this tick is reached; 0 for never
+    int stopAt = 0;                                             // pause when this tick is reached; 0 for never. onMinute may pause or change speed too
     void advance(double realSeconds);                           // called once a frame, before drawing
     // Called after every minute with before() and now(), for layers that remember what happened.
     std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
@@ -50,17 +50,29 @@ public:
     // until release(). False if it cannot obey, or there is no way there.
     sim::Side player = sim::Side::Germany;
     bool order(int company, sim::Order o, double mapX, double mapY);
-    void release(int company);
+    void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
     // A new plan for a battalion, which takes command of all its companies again. It arrives after planDelay() minutes.
-    bool plan(int battalion, std::vector<sim::Task> p);
-    int planDelay(int battalion, const std::vector<sim::Task>& p) const;
+    bool plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> cues = {});
+    int planDelay(int battalion, const std::vector<sim::Task>& p) const;       // p: all its lines, those with a cue last
+    // The guns' plan, whole: every fire of ours that is still to come or going on. Nothing new starts for kGunDelay minutes.
+    void guns(std::vector<sim::FireTask> fires);
+    // The staff above the battalions. Off by default: its planning still makes the game stutter. With it on, before
+    // startMokra(), it lays its options before the player (Headquarters::options), and adopt() takes one.
+    bool staff = false;
+    bool adopt(int headquarters, size_t option);
+    static constexpr int kGunDelay = 10;                        // minutes to lay the guns on something new. Invented
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
 
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
     void lookAt(double mapX, double mapY, double dist = 0) { look = {true, mapX, mapY, dist}; }
     struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
-    bool trace = false;                                         // print the player's orders, for tests
+    // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
+    bool trace = false;
+    std::vector<std::string> log;
+    void report(const std::string& line);
+    struct Target { std::string name; float x, y; };
+    std::vector<Target> targets;
     bool quit = false;                                          // the player wants to leave
 
     bool startMokra(map::World& world);
@@ -81,6 +93,7 @@ public:
 private:
     std::unique_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
+    double clock_ = 285;                                        // minutes, when no battle is loaded; it began at a quarter to five
 };
 
 class Layer {
@@ -91,6 +104,7 @@ public:
     virtual void update(View&, Game&) {}                        // each frame, outside any render pass; upload here
     virtual void shadow(View&, Game&) {}                        // inside the sun's depth pass (D32, terrain.frame.sunView)
     virtual void draw(View&, Game&) {}                          // inside the main pass
+    virtual void under(View&, Game&) {}                         // adds to view.text what lies on the map, below every counter
     virtual void overlay(View&, Game&) {}                       // adds to view.text; drawn last
     virtual void shutdown(Gpu&) {}
 };
@@ -99,6 +113,7 @@ public:
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
 std::unique_ptr<Layer> makeSound();                             // src/sound/
+std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others
 
 }  // namespace app

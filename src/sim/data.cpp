@@ -82,5 +82,6 @@ int typeByName(const char* n) {
     for (size_t i = 0; i < sizeof types / sizeof *types; ++i) if (!std::strcmp(types[i].name, n)) return int(i);
     return -1;
 }
+int typeCount() { return int(sizeof types / sizeof *types); }
 static_assert(sizeof weapons / sizeof *weapons == kWeapons && sizeof vehicles / sizeof *vehicles == kVehicles);
 }  // namespace sim

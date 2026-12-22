@@ -82,7 +82,9 @@ def warp(files, box, n, how, typ, nodata):
     if not files:
         return None
     ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how,
-                   outputType=typ, dstNodata=nodata, multithread=False, errorThreshold=0)       # exact, or blocks disagree along their edges
+                   outputType=typ, dstNodata=nodata, multithread=False, errorThreshold=0,
+                   # GDAL otherwise picks the filter's width from each block's own window, and neighbours disagree.
+                   warpOptions=["XSCALE=1", "YSCALE=1"])
     return ds.ReadAsArray()[::-1].copy()          # row 0 is the south edge
 
 

@@ -1,0 +1,156 @@
+// A battle to bytes and back. One list of fields serves for writing and reading, so they cannot drift apart. The ground is
+// not in it, only `scene`, the name of what it is cut out for: whoever loads puts the same ground back first.
+#include "sim.hpp"
+#include <cmath>
+#include <cstring>
+#include <type_traits>
+
+namespace sim {
+namespace {
+constexpr char kMagic[8] = {'W', 'W', '2', 'B', 'A', 'T', 'T', '1'};
+
+struct Writer {
+    std::vector<uint8_t> out;
+    bool ok = true;
+    template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
+    void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
+    template <class T, class F> void list(std::vector<T>& v, F each) { auto n = uint32_t(v.size()); number(n); for (auto& e : v) each(e); }
+};
+struct Reader {
+    const uint8_t *p, *end;
+    bool ok = true;
+    template <class T> void number(T& v) {
+        if (size_t(end - p) < sizeof v) { ok = false, v = T{}; return; }
+        if constexpr (std::is_same_v<T, bool>) v = *p != 0; else std::memcpy(&v, p, sizeof v);
+        p += sizeof v;
+    }
+    void text(std::string& s) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } s.assign(reinterpret_cast<const char*>(p), n), p += n; }
+    template <class T, class F> void list(std::vector<T>& v, F each) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } v.assign(n, T{}); for (auto& e : v) { if (!ok) return; each(e); } }
+};
+uint64_t sum(const uint8_t* p, size_t n) {
+    uint64_t h = 0xcbf29ce484222325ull;
+    for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 0x100000001b3ull;
+    return h;
+}
+}  // namespace
+
+template <class A> void Battle::visit(A& a, bool studies) {
+    auto all = [&](auto&... v) { (a.number(v), ...); };
+    auto way = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
+    auto indices = [&](std::vector<int>& v) { a.list(v, [&](int& c) { a.number(c); }); };
+    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); };
+    auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
+    auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
+    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
+    auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); }); };
+
+    a.text(scene), all(tick, seed, without);
+    a.list(companies, [&](Company& c) {
+        a.text(c.name);
+        all(c.id, c.type, c.battalion, c.side, c.x, c.y, c.faceX, c.faceY, c.men, c.start, c.reserve, c.captured, c.kills, c.suppression, c.cohesion, c.fatigue, c.experience, c.dug, c.seen);
+        all(c.knownX, c.knownY, c.knownTick, c.knownAs, c.state, c.order, c.goalX, c.goalY, c.wait, c.updated, c.moving, c.fired, c.target, c.aimX, c.aimY, c.aimed, c.aimSmoke, c.lost, c.held);
+        for (int g = 0; g < kGroups; ++g) all(c.arms[g], c.ammo[g]);
+        for (int k = 0; k < kKinds; ++k) all(c.running[k], c.broken[k], c.wrecked[k]);
+        all(c.told.order, c.told.x, c.told.y, c.told.at), way(c.told.path), way(c.path);
+    });
+    a.list(battalions, [&](Battalion& b) {
+        a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);
+        all(b.side, b.rallyX, b.rallyY, b.delay, b.task, b.phase, b.since, b.tries, b.heart, b.faceX, b.faceY, b.taken, b.stopped, b.hq, b.wake, b.held, b.arrives);
+        a.list(b.triggers, [&](Trigger& t) { all(t.x, t.y, t.reach, t.used), task(t.then); });
+    });
+    a.list(headquarters, [&](Headquarters& h) {
+        a.text(h.name), indices(h.battalions);
+        all(h.side, h.automatic, h.asks, h.mission, h.goalX, h.goalY, h.start, h.end, h.delay, h.awayX, h.awayY, h.step, h.line, h.look, h.decided, h.rounds);
+        a.list(h.lines, [&](Line& l) { all(l.x0, l.y0, l.x1, l.y1); });
+        a.list(h.guesses, [&](Guess& g) { all(g.type, g.x, g.y, g.dug, g.dropped); });
+        a.list(h.options, [&](Option& o) {
+            a.text(o.name), all(o.quick, o.score, o.games, o.start, o.price), shells(o.fires);
+            a.list(o.tasks, [&](std::pair<int, Task>& t) { a.number(t.first), task(t.second); });
+        });
+        if (!studies) return;
+        // What the staff is in the middle of: whole battles, on the same ground.
+        all(h.study.option, h.study.until);
+        auto game = [&](auto& p) {
+            bool there = p != nullptr;
+            a.number(there);
+            if (!there) { p.reset(); return; }
+            Battle b;
+            b.ground = ground;
+            if constexpr (std::is_same_v<A, Writer>) b = *p;
+            b.visit(a, false), a.ok &= b.sound();
+            p = std::make_shared<Battle>(std::move(b));
+        };
+        if constexpr (std::is_same_v<A, Writer>) { Study copy = h.study; game(copy.base), game(copy.before), game(copy.map); }
+        else game(h.study.base), game(h.study.before), game(h.study.map);
+    });
+    shells(fires), raids(strikes), raids(bombed), way(rail);
+    all(weather.dawn, weather.dusk, weather.sight, weather.mist, weather.clears, weather.windX, weather.windY, weather.flying);
+    a.list(smokes, [&](Smoke& s) { all(s.x, s.y, s.radius, s.until, s.fixed); });
+    a.list(hulks, [&](Hulk& h) { all(h.x, h.y, h.company, h.kind, h.number, h.since, h.wrecked); });
+    a.list(events, [&](Event& e) { all(e.tick, e.battalion, e.company, e.side, e.x, e.y), a.text(e.text); });
+    for (Tally& t : tally) all(t.men[0], t.men[1], t.machines[0], t.machines[1]);
+}
+
+// Nothing in it points outside.
+bool Battle::sound() const {
+    const int nc = int(companies.size()), nb = int(battalions.size()), nh = int(headquarters.size()), nt = typeCount();
+    auto in = [](int v, int lo, int n) { return v >= lo && v < n; };
+    auto side = [](Side s) { return uint8_t(s) <= 1; };
+    auto task = [](const Task& t) { return uint8_t(t.mission) <= uint8_t(Mission::Withdraw); };
+    auto fire = [&](const FireTask& f) { return side(f.side); };
+    bool ok = tick >= 0;
+    for (const Company& c : companies) {
+        ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Gone) && uint8_t(c.order) <= uint8_t(Order::FallBack);
+        ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= tick - 200 && c.updated <= tick + 1));
+    }
+    for (const Battalion& b : battalions) {
+        ok &= side(b.side) && in(b.hq, -1, nh) && in(b.task, -1, std::max(0, int(b.plan.size()))) && in(b.phase, 0, 5);
+        for (int i : b.companies) ok &= in(i, 0, nc);
+        for (auto* p : {&b.plan, &b.coming}) for (const Task& t : *p) ok &= task(t);
+        for (const Trigger& t : b.triggers) ok &= task(t.then);
+        for (auto* p : {&b.cues, &b.comingCues}) for (const Cue& q : *p) ok &= task(q.then) && uint8_t(q.when) <= Cue::Stopped;
+    }
+    for (const Headquarters& h : headquarters) {
+        ok &= side(h.side) && task({0, h.mission, 0, 0, 0, 0, 0, 0}) && uint8_t(h.step) <= Headquarters::Leaving && h.line >= 0;
+        ok &= !(h.step == Headquarters::Weighing && !h.study.base) && !(h.step == Headquarters::Telling && h.options.empty()) && !(h.study.map && (!h.study.before || !in(h.study.option, 0, int(h.options.size()))));
+        for (int n : h.battalions) ok &= in(n, 0, nb);
+        for (const Guess& g : h.guesses) ok &= in(g.type, 0, nt);
+        for (const Option& o : h.options) { for (auto& [n, t] : o.tasks) ok &= in(n, 0, nb) && task(t); for (auto& f : o.fires) ok &= fire(f); }
+        for (auto* p : {h.study.before.get(), static_cast<const Battle*>(h.study.map.get())}) if (p) ok &= p->companies.size() >= companies.size() && p->battalions.size() >= battalions.size();
+        if (h.study.map) ok &= h.study.map->companies.size() == h.study.before->companies.size() && h.study.until <= h.study.map->tick + 300;
+    }
+    for (const FireTask& f : fires) ok &= fire(f);
+    for (const Strike& s : strikes) ok &= side(s.side);
+    for (const Hulk& h : hulks) ok &= in(h.company, 0, nc) && in(h.kind, 0, kKinds);
+    return ok;
+}
+
+std::vector<uint8_t> Battle::save() const {
+    Writer w;
+    w.out.insert(w.out.end(), kMagic, kMagic + 8);
+    const_cast<Battle*>(this)->visit(w, true);                  // a Writer changes nothing
+    uint64_t check = sum(w.out.data(), w.out.size());
+    w.number(check);
+    return std::move(w.out);
+}
+std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
+    std::string s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 8)) return s;
+    Reader r{b.data() + 8, b.data() + b.size() - 8};
+    r.text(s);
+    return s;
+}
+bool Battle::load(const std::vector<uint8_t>& b) {
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 8)) return false;
+    uint64_t check = 0;
+    std::memcpy(&check, b.data() + b.size() - 8, 8);
+    if (check != sum(b.data(), b.size() - 8)) return false;
+    Battle n;                                                   // a damaged file leaves this one as it was
+    n.ground = ground;
+    Reader r{b.data() + 8, b.data() + b.size() - 8};
+    n.visit(r, true);
+    if (!r.ok || r.p != r.end || !n.sound() || (!scene.empty() && n.scene != scene)) return false;
+    *this = std::move(n);
+    return true;
+}
+}  // namespace sim

@@ -199,6 +199,7 @@ void Battle::command() {
     const size_t n = battalions.size();
     w.awake.assign(n, 0), w.fires.clear();
     for (int i : w.active) if (companies[size_t(i)].battalion >= 0) w.awake[size_t(companies[size_t(i)].battalion)] = 1;
+    hear();
     for (size_t i = 0; i < headquarters.size(); ++i) if (headquarters[i].automatic && tick >= headquarters[i].look) staff(int(i));
     for (size_t i = 0; i < n; ++i) {
         if (!w.awake[i] && tick < battalions[i].wake) continue;
@@ -208,6 +209,7 @@ void Battle::command() {
         b.wake = tick + 10;
         if (size_t(b.task + 1) < b.plan.size()) b.wake = std::min(b.wake, std::max(tick + 1, b.plan[size_t(b.task + 1)].start - kFormUp));
         if (b.arrives >= 0) b.wake = std::min(b.wake, b.arrives);
+        for (const Cue& q : b.cues) if (!q.used) b.wake = tick + 1;             // it is waiting for something
         if (b.task < 0) continue;
         const Task& t = b.plan[size_t(b.task)];
         if (t.mission != Mission::Attack) continue;

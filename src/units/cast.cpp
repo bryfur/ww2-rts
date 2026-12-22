@@ -48,7 +48,7 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
         int wagon[2] = {};                                      // artillery wagons, assault wagons
         for (int i = 0; i < 7; ++i) {
             const bool counts = m[i] == TrainGuns || m[i] == TrainAssault;
-            const int kind = m[i] == TrainAssault;
+            const int kind = m[i] == TrainAssault && t.vehicles[1].vehicle >= 0;
             s -= len[i] / 2;
             Item it{counts ? Item::Fighting : Item::Transport, m[i], m[i]};
             it.group = int8_t(counts ? kind : -1), it.index = int16_t(counts ? wagon[kind]++ : 0);
@@ -232,6 +232,13 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
     }
 }
 }  // namespace
+
+Mouths mouthsOf(int type, const Item& it) {
+    if (it.role != Item::Fighting || it.group < 0) return {false, false, 0};
+    const sim::Vehicle& v = sim::vehicles[sim::types[type].vehicles[it.group].vehicle];
+    const bool gun = sim::weapons[v.weapon].shots > 0;
+    return {v.gun >= 0 || gun, !gun, v.gun >= 0};
+}
 
 const Cast& castOf(int type, sim::Side side) {
     static std::map<std::pair<int, int>, Cast> all;

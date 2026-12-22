@@ -42,7 +42,7 @@ int main() {
         Battle& b = *p;
         auto plan = b.battalions[0].plan;
         plan[0].y = 6000, plan[0].fromY = 6000;
-        b.replan(0, plan, 25);
+        b.replan(0, plan, {}, 25);
         while (b.tick < 325) b.step();
         check(b.battalions[0].plan[0].y == 3000, "a new plan takes time to arrive");
         while (b.tick < 510) b.step();
@@ -55,11 +55,11 @@ int main() {
         int phase = b.battalions[0].phase;
         auto plan = b.battalions[0].plan;
         plan[0].end = 600;
-        b.replan(0, plan, 1);
+        b.replan(0, plan, {}, 1);
         b.step(), b.step();
         check(phase == 1 && b.battalions[0].phase == 1 && b.battalions[0].plan[0].end == 600, "more time does not stop an attack");
         plan.erase(plan.begin());                               // called off: only the reserve is left
-        b.replan(0, plan, 1);
+        b.replan(0, plan, {}, 1);
         b.step(), b.step(), b.step();
         int at = east(b, 1);
         for (int i = 0; i < 20; ++i) b.step();
@@ -69,9 +69,56 @@ int main() {
         auto p = field();
         Battle& b = *p;
         Task t{305, Mission::Reserve, 5000, 5000, 0, 0, 800, 0, true};
-        b.replan(0, {t}, 0);
+        b.replan(0, {t}, {}, 0);
         while (b.tick < 420) b.step();
         check(std::abs(east(b, 1) - 5000) < 600, "a reserve sent somewhere goes there");
+    }
+    {
+        auto p = field();
+        Battle& b = *p;
+        b.tell(0, Order::Move, 2000, 5000, 0);
+        b.step(), b.step();
+        const int y = b.companies[0].y;
+        b.tell(0, Order::Move, 5000, 2600, 6);
+        for (int i = 0; i < 5; ++i) b.step();
+        check(b.companies[0].y > y + 5000, "a company on the move goes on until the new order arrives");
+        while (b.tick < 330) b.step();
+        check(east(b, 0) > 4500 && b.companies[0].order == Order::Hold, "then it obeys, and digs in there");
+        b.release({0});
+        while (b.tick < 354) b.step();
+        check(!b.companies[0].held && std::hypot(east(b, 0) - east(b, 1), (b.companies[0].y - b.companies[1].y) / 10) < 1500, "released, it goes back to its battalion");
+    }
+    {
+        auto p = field();
+        Battle& b = *p;
+        Battalion second;
+        second.name = "II./Test", second.side = Side::Germany;
+        b.battalions.push_back(second);
+        int c = b.add("motorised rifle company", "6", 1, 2000, 5000, 500, 0);
+        Cue q;
+        q.when = Cue::Taken, q.battalion = 0;
+        q.then = {0, Mission::Hold, 6000, 5000, 0, 0, 800, 0, true};
+        b.replan(1, {}, {q}, 10);
+        while (b.tick < 400) b.step();
+        check(east(b, c) == 2000 && b.battalions[1].cues.size() == 1, "a line with a cue waits");
+        while (b.tick < 520) b.step();
+        check(b.battalions[0].taken > 400 && b.battalions[1].cues[0].used && east(b, c) > 5500, "and goes in when the others have taken their objective");
+    }
+    {
+        auto p = field();
+        Battle& b = *p;
+        Battalion foe;
+        foe.name = "Foe", foe.side = Side::Poland;
+        b.battalions.push_back(foe);
+        int e = b.add("uhlan squadron", "E", 1, 4000, 6000, 500, 0);
+        Cue q;
+        q.x = 4000, q.y = 6000, q.then = {0, Mission::Reserve, 1000, 1000, 0, 0, 800, 0, true};
+        b.replan(0, {}, {q}, 0);
+        for (int i = 0; i < 3; ++i) b.companies[size_t(e)].seen = 0, b.step();
+        check(!b.battalions[0].cues[0].used, "an enemy nobody has seen starts nothing");
+        b.companies[size_t(e)].seen = 900;
+        b.step(), b.step();
+        check(b.battalions[0].cues[0].used && b.battalions[0].task == 0, "one that is seen does");
     }
     {
         auto p = field();

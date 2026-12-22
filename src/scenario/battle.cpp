@@ -91,6 +91,7 @@ static void picture(const sim::Battle& b) {
 static int median(std::vector<int> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 
 int main(int argc, char** argv) {
+    setvbuf(stdout, nullptr, _IOLBF, 0);
     std::string data = std::string(getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME")) + "/ww2-data");
     int runs = 200;
     uint64_t seed = 1;

@@ -1,0 +1,216 @@
+// Division against division, an hour at a time. The rules mirror the company battle's (src/sim): fire keeps heads down and
+// wears cohesion away long before it kills, an attack stalls below 600, a unit gives way below 400 and runs below 200.
+// docs/campaign.md compares the two at Mokra; test_campaign.cpp holds them together.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+
+float Campaign::power(const Unit& u, bool attacking) const {
+    const Type& t = types[size_t(u.type)];
+    float f = float(u.men) / 1000 + float(u.guns) * 0.11f + float(u.tanks) * (attacking ? 0.045f : 0.025f);
+    f *= 0.5f + float(u.experience) / 1000;
+    f *= 1 + float(nations[u.nation].skill) / 100;
+    f *= 0.25f + 0.75f * float(u.cohesion) / 1000;
+    f *= u.supply >= 300 ? 1.0f : 0.45f + 0.55f * float(u.supply) / 300;
+    f *= 1 - 0.35f * float(u.fatigue) / 1000;
+    if (u.state == State::Mobilising) f *= 0.5f;
+    if (t.kind == Type::Fortress && attacking) f *= 0.3f;
+    return f;
+}
+
+float Campaign::shield(const Unit& u) const {
+    const Ground& g = *ground;
+    static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
+    float s = 1.2f * land[g.land[size_t(u.cell)]], more = 1 + 0.5f * float(u.dug) / 1000;
+    if (friends(u.nation, g.home[size_t(u.cell)])) more += float(g.fort[size_t(u.cell)]) / 100 * 2.0f;
+    if (int k = g.city[size_t(u.cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
+    return s * more;
+}
+
+void Campaign::fight() {
+    const Ground& g = *ground;
+    std::vector<std::pair<int, int>> attacks;                   // square attacked, by whom
+    for (size_t i = 0; i < units.size(); ++i) {
+        Unit& u = units[i];
+        if (u.assault < 0) continue;
+        bool there = false;
+        for (int j : at(u.assault)) there |= enemies(u.nation, units[size_t(j)].nation) && units[size_t(j)].state != State::Away;
+        if (!u.inField() || u.state == State::Away || g.apart(u.cell, u.assault) != 1) { u.assault = -1; continue; }
+        if (!there) {                                           // they have gone: follow
+            if (u.next < 0 && cost(u, u.cell, g.direction(u.cell, u.assault)) >= 0 && at(u.assault).size() < 3) u.path.push_back(u.assault);
+            u.assault = -1;
+            continue;
+        }
+        attacks.push_back({u.assault, int(i)});
+    }
+    std::sort(attacks.begin(), attacks.end());
+    const float tempo = night() ? 0.35f : 1.0f;
+
+    for (size_t a = 0; a < attacks.size();) {
+        size_t b = a;
+        while (b < attacks.size() && attacks[b].first == attacks[a].first) ++b;
+        const int cell = attacks[a].first;
+        const uint8_t who = units[size_t(attacks[a].second)].nation;
+        std::vector<int> defenders;
+        for (int j : at(cell)) if (enemies(who, units[size_t(j)].nation)) defenders.push_back(j);
+        if (defenders.empty()) { a = b; continue; }
+        const Unit& first = units[size_t(defenders[0])];
+        const Land land = Land(g.land[size_t(cell)]);
+        const int city = g.city[size_t(cell)] >= 0 ? g.cities[size_t(g.city[size_t(cell)])].people : 0;
+        const bool rough = land != Land::Plain || city >= 250;
+
+        // The attack. Three divisions fill 8 km; more add little. Coming from several sides helps.
+        std::vector<float> each;
+        int sides = 0;
+        float armour = 0, all = 0;
+        for (size_t k = a; k < b; ++k) {
+            const Unit& u = units[size_t(attacks[k].second)];
+            int d = g.direction(u.cell, cell);
+            float p = power(u, true);
+            float tanks = float(u.tanks) * 0.045f * (0.5f + float(u.experience) / 1000);
+            if (rough) p -= std::min(p * 0.5f, tanks * (city >= 250 ? 0.9f : 0.6f));
+            armour += tanks, all += p;
+            if (g.great[size_t(u.cell)] >> d & 1) p *= 0.5f;
+            else if (g.river[size_t(u.cell)] >> d & 1) p *= 0.75f;
+            each.push_back(p), sides |= 1 << d;
+        }
+        std::sort(each.rbegin(), each.rend());
+        float attack = 0, shield_ = 0, defence = 0, guns = 0, ready = 0;
+        for (size_t k = 0; k < each.size(); ++k) attack += each[k] * (k < 3 ? 1.0f : k < 5 ? 0.35f : 0.1f);
+        int n = 0;
+        for (int d = 0; d < 8; ++d) n += sides >> d & 1;
+        bool behind = false;
+        for (int d = 0; d < 4; ++d) behind |= (sides >> d & 1) && (sides >> (d + 4) & 1);
+        attack *= behind ? 1.35f : n > 2 ? 1.2f : n > 1 ? 1.1f : 1.0f;
+
+        // The defence, with a little help from the guns next door.
+        std::vector<float> stand;
+        for (int j : defenders) stand.push_back(power(units[size_t(j)], false));
+        std::vector<float> sorted = stand;
+        std::sort(sorted.rbegin(), sorted.rend());
+        for (size_t k = 0; k < defenders.size(); ++k) {
+            const Unit& u = units[size_t(defenders[k])];
+            ready += float(u.dug) / 1000 * float(u.cohesion) / 1000 / float(defenders.size());
+            shield_ += shield(u) * stand[k], defence += stand[k], guns += float(types[size_t(u.type)].antiTank) * float(u.men) / float(std::max(1, u.start)) + 0.4f * float(u.guns);
+        }
+        shield_ /= std::max(0.01f, defence);
+        float usable = 0;
+        for (size_t k = 0; k < sorted.size(); ++k) usable += sorted[k] * (k < 3 ? 1.0f : 0.3f);
+        for (int d = 0; d < 8; ++d) if (int c = g.step(cell, d); c >= 0) for (int j : at(c)) {
+            const Unit& u = units[size_t(j)];
+            if (friends(u.nation, first.nation) && u.assault < 0 && u.state == State::Ready) usable += 0.10f * power(u, false);
+        }
+        defence = std::max(0.5f, usable * shield_);
+
+        // Aircraft, and the luck of the day.
+        if (!night()) {
+            const Zone& z = zones_[size_t(zoneOf(cell))];
+            if (int s = side(who); s >= 0) attack *= 1 + float(z.support[s]) / 100;
+            if (int s = side(first.nation); s >= 0) defence *= 1 + float(z.support[s]) / 200;
+        }
+        attack *= 0.75f + 0.5f * unit(cell, 30, hour / 24) + 0.2f * (unit(cell, 31) - 0.5f);
+        const float r = std::clamp(attack / defence, 0.1f, 12.0f);
+
+        // Men. At Mokra a brigade of 7,000 behind a railway lost 500 in a day to a panzer division, and cost it about as many.
+        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(defence, attack * 3) * tempo;
+        for (size_t k = 0; k < defenders.size(); ++k) {
+            Unit& u = units[size_t(defenders[k])];
+            float share = stand[k] / std::max(0.01f, [&] { float s = 0; for (float v : stand) s += v; return s; }());
+            int men = std::min<int>(u.men, draw(hurtD * share, defenders[k], 32));
+            u.men -= men, u.lost += std::max(1, men), nations[u.nation].dead += men;
+            if (u.tanks > 0) { int t = std::min<int>(u.tanks, draw(float(u.tanks) * 0.004f * std::min(3.0f, r) * tempo, defenders[k], 33)); u.tanks = int16_t(u.tanks - t), u.broken = int16_t(u.broken + t); }
+            if (u.guns > 0) u.guns = int16_t(u.guns - std::min<int>(u.guns, draw(float(u.guns) * 0.0025f * std::min(4.0f, r) * tempo, defenders[k], 34)));
+            float shaken = 14.0f * std::pow(r, 0.8f) * tempo * (armour > 0.3f * all && !rough ? 1.15f : 1.0f) / (0.6f + float(u.experience) / 1300);
+            if (u.cut > 0) shaken *= 0.7f;                      // nowhere to go
+            u.cohesion = int16_t(std::max(0, u.cohesion - draw(std::min(shaken, 90.0f), defenders[k], 35)));
+            u.dug = int16_t(std::max(0, u.dug - draw(3 * r * tempo, defenders[k], 36)));
+        }
+        float whole = 0;
+        for (float p : each) whole += p;
+        for (size_t k = a; k < b; ++k) {
+            const int i = attacks[k].second;
+            Unit& u = units[size_t(i)];
+            float share = power(u, true) / std::max(0.01f, whole);
+            int men = std::min<int>(u.men, draw(hurtA * std::min(1.0f, share), i, 32));
+            u.men -= men, u.lost += std::max(1, men), nations[u.nation].dead += men;
+            if (u.tanks > 0) {                                  // about a quarter of those hit are beyond repair; historians count 217 to 236 of some 700
+                // Guns dug in and laid beforehand cost many; ones caught on the move cost few.
+                float hit = std::min(float(u.tanks) * 0.016f, 0.30f * (0.03f + 4.5f * ready * ready) * guns * std::min(1.0f, float(u.tanks) / 150)) * tempo;
+                int out = std::min<int>(u.tanks, draw(hit, i, 33)), dead = draw(float(out) * 0.25f, i, 37);
+                u.tanks = int16_t(u.tanks - out), u.broken = int16_t(u.broken + out - dead), nations[u.nation].tanksLost += dead;
+            }
+            float shaken = 11.0f / std::pow(r, 0.7f) * tempo / (0.6f + float(u.experience) / 1300);
+            u.cohesion = int16_t(std::max(0, u.cohesion - draw(std::min(shaken, 60.0f), i, 35)));
+            if (u.cohesion < 600) u.assault = -1;               // stalled
+        }
+        for (int j : defenders) {
+            Unit& u = units[size_t(j)];
+            if (u.gone_()) continue;
+            if (u.men * 100 < u.start * 15) leave(u, State::Destroyed, 50);
+            else if (u.cohesion < 400) retreat(j, cell);
+        }
+        a = b;
+    }
+}
+
+// Gives way: to the best square behind it. With none, it fights on until it can no more.
+void Campaign::retreat(int i, int from) {
+    Unit& u = units[size_t(i)];
+    const Ground& g = *ground;
+    const Type& t = types[size_t(u.type)];
+    float best = -1e9f;
+    int to = -1;
+    int away[2] = {0, 0};
+    for (int d = 0; d < 8; ++d) if (int c = g.step(from, d); c >= 0) for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) away[0] -= kDx[d], away[1] -= kDy[d];
+    for (int d = 0; d < 8; ++d) {
+        int c = g.step(from, d);
+        if (c < 0 || cost(u, from, d) < 0) continue;
+        bool taken = false;
+        int crowd = 0;
+        for (int j : at(c)) taken |= enemies(u.nation, units[size_t(j)].nation), ++crowd;
+        if (taken || crowd >= 4) continue;
+        float v = float(kDx[d] * away[0] + kDy[d] * away[1]) * 1.5f - 2.5f * float(hostileNear(c, u.nation)) + (friends(u.nation, owner[size_t(c)]) ? 4.0f : -4.0f) + (friends(u.nation, g.home[size_t(c)]) ? 5.0f : 0.0f) + 2 * unit(i, 40, d);
+        if (g.great[size_t(from)] >> d & 1) v -= 1.0f;
+        int here = haul[size_t(from)], there = haul[size_t(c)];
+        if (there >= 0 && (here < 0 || there < here)) v += 2;
+        if (u.target >= 0 && u.target != from) v += 2.0f * float(g.apart(from, u.target) - g.apart(c, u.target));
+        if (v > best) best = v, to = c;
+    }
+    const bool city = g.city[size_t(from)] >= 0 && g.cities[size_t(g.city[size_t(from)])].people >= 100;
+    // Fortress troops and garrisons do not leave; nor does a unit whose only way out leads past the enemy, until it must.
+    const bool caught = to >= 0 && hostileNear(to, u.nation) > 1 && hostileNear(from, u.nation) > 2;
+    if (to < 0 || t.kind == Type::Fortress || (city && u.cut > 24)) {
+        if (u.cohesion < 130 || (u.supply == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
+        return;
+    }
+    if (u.cohesion < 60) { leave(u, State::Destroyed, 60); return; }
+    int lost = int(float(u.men) * (0.015f + (caught ? 0.06f : 0.0f) + (u.cohesion < 200 ? 0.06f : 0.0f)) * (0.6f + 0.8f * unit(i, 41)));
+    u.men -= lost, u.lost += lost, nations[u.nation].prisoners += lost;
+    u.guns = int16_t(u.guns - u.guns * (u.cohesion < 200 ? 20 : 4) / 100);
+    nations[u.nation].tanksLost += u.broken, u.broken = 0;      // the workshops are overrun
+    u.state = u.cohesion < 200 ? State::Routed : State::Withdrawing;
+    u.assault = -1, u.next = -1, u.gone = 0, u.path.clear(), u.dug = 0;
+    u.fatigue = int16_t(std::min(1000, u.fatigue + 60));
+    put(i, to);
+    if (enemies(u.nation, owner[size_t(to)])) take(to, u.nation);
+    if (u.mission == Mission::Hold || u.mission == Mission::Stand || u.mission == Mission::Attack) {
+        // Two more squares back to gather itself, unless its staff says otherwise first.
+        int c = to;
+        for (int k = 0; k < 2; ++k) {
+            int next = -1; float v = -1e9f;
+            for (int d = 0; d < 8; ++d) {
+                int q = g.step(c, d);
+                if (q < 0 || cost(u, c, d) < 0 || !friends(u.nation, owner[size_t(q)])) continue;
+                float w = float(kDx[d] * away[0] + kDy[d] * away[1]) - 5.0f * float(hostileNear(q, u.nation)) - float(at(q).size());
+                if (w > v) v = w, next = q;
+            }
+            if (next < 0) break;
+            u.path.insert(u.path.begin(), next), c = next;
+        }
+        if (u.mission != Mission::Attack) u.target = c;
+        u.wait = 0;
+    }
+}
+}  // namespace campaign

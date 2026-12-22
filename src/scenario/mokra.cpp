@@ -27,7 +27,7 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
     b.ground.prepare();
     const double viaLat = 50.9630, viaLon = 18.9320;
     const Side D = Side::Germany, P = Side::Poland;
-    b.tick = kStart;
+    b.tick = kStart, b.scene = "mokra";
     b.weather.mist = 900, b.weather.clears = at(7, 30);         // assumed: mist was common over Poland that dawn, no source for Mokra
     b.weather.windX = 25, b.weather.windY = 5;
 

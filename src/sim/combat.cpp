@@ -452,7 +452,9 @@ void Battle::suffer(int i, const Harm& h) {
     const int toil = c.moving ? (c.order == Order::Assault ? 3 : 1) : c.suppression > 200 || c.fired ? 1 : -1;
     if (without & Weariness) c.fatigue = 0; else c.fatigue = int16_t(std::clamp(int(c.fatigue) + toil, 0, 1000));
     if (without & Ammunition || (without & Shells && ty.branch == Branch::Artillery) || (without & Racks && had)) for (int g = 0; g < kGroups; ++g) c.ammo[g] = int16_t(sim::capacity(ty, g));
-    if ((uint32_t(tick) + c.id) % 5 == 0 && c.reserve > 0 && supplied(i)) {     // five minutes of filling up; empty to full takes an hour
+    if (c.fired && ty.branch == Branch::Artillery) {            // fed while it fires, never quite as fast
+        if (c.reserve > 0 && supplied(i)) c.ammo[0] = int16_t(c.ammo[0] + 9), c.reserve = int16_t(std::max(0, c.reserve - 10));
+    } else if ((uint32_t(tick) + c.id) % 5 == 0 && c.reserve > 0 && supplied(i)) {     // five minutes of filling up; empty to full takes an hour
         bool some = false;
         for (int g = 0; g < 2 + 2 * !had; ++g) {
             const int full = sim::capacity(ty, g), more = std::min(full - c.ammo[g], (full + 11) / 12);

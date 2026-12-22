@@ -2,8 +2,8 @@
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
 // Men, horses, guns and vehicles. One set of vertices per model; each part of a body has its own bone.
-struct Figure { vec3 at; float yaw; uint up; uint pose; float scale; uint tint; };
-struct Vertex { vec3 p; vec3 n; vec3 c; uint part; };
+struct Figure { vec3 at; float yaw; uint up; uint pose; float scale; uint tint; float travel; };
+struct Vertex { vec3 p; vec3 n; vec3 c; uint part; vec2 axle; };
 struct Bone { vec4 x, y, z; };                  // rows
 layout(buffer_reference, scalar) readonly buffer Figures { Figure f[]; };
 layout(buffer_reference, scalar) readonly buffer Mesh { Vertex v[]; };
@@ -12,10 +12,22 @@ layout(push_constant, scalar) uniform Push { Frame frame; Figures figures; Mesh 
 layout(location = 0) out vec3 vColour;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out vec3 vNormal;
+layout(location = 3) out float vTread;           // metres along a track, links and all; below 0 elsewhere
 void main() {
     Figure f = figures.f[gl_InstanceIndex];
     Vertex v = mesh.v[gl_VertexIndex];
-    Bone b = bones.b[f.pose * 12u + v.part];
+    vTread = -1.0;
+    if (v.part == 100u) {                       // a wheel: it rolls as far as the thing has gone
+        vec2 a = vec2(v.p.x, v.p.z) - v.axle;
+        float t = f.travel / max(v.axle.y, 0.1), c = cos(t), s = sin(t);
+        v.p.xz = v.axle + vec2(a.x * c + a.y * s, a.y * c - a.x * s);
+        v.n.xz = vec2(v.n.x * c + v.n.z * s, v.n.z * c - v.n.x * s);
+    } else if (v.part == 102u) {                // a propeller
+        float c = cos(f.travel), s = sin(f.travel);
+        vec2 a = vec2(v.p.y, v.p.z - v.axle.y);
+        v.p.yz = vec2(a.x * c - a.y * s, a.x * s + a.y * c + v.axle.y);
+    } else if (v.part == 101u) vTread = v.axle.x + mod(f.travel, 0.26) + 1.0;
+    Bone b = bones.b[f.pose * 12u + (v.part < 12u ? v.part : 0u)];
     vec3 p = vec3(dot(b.x, vec4(v.p, 1.0)), dot(b.y, vec4(v.p, 1.0)), dot(b.z, vec4(v.p, 1.0)));
     vec3 n = vec3(dot(b.x.xyz, v.n), dot(b.y.xyz, v.n), dot(b.z.xyz, v.n));
     vec3 up = vec3(unpackSnorm2x16(f.up), 0.0);

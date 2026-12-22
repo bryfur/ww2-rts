@@ -1,0 +1,20 @@
+#!/bin/bash
+# Build, then run every test at the same time. Prints one line each, and the end of whatever failed.
+cd "$(dirname "$(readlink -f "$0")")/../.."
+tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
+D=/home/bryan/ww2-data/${MAPS:-out}                  # MAPS=other tries another set of map files
+L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
+run() { local n=$1; shift; { $R timeout "${LIMIT:-170}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
+for t in out/test_*; do run "$(basename "$t")" "$t"; done
+run battle out/battle --runs 200
+run maptest out/maptest $D/europe.map $D/europe.vec
+run ui-test tools/dev/ui-test
+run window-test tools/dev/window-test
+wait
+bad=0
+for e in "$L"/*.exit; do
+  n=$(basename "$e" .exit); r=$(cat "$e")
+  [ "$r" = 0 ] && echo "ok    $n" || { bad=1; echo "FAIL  $n ($r)"; tail -8 "$L/$n" | cut -c1-200 | sed 's/^/      /'; }
+done
+rm -r "$L"
+exit $bad

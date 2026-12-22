@@ -39,6 +39,7 @@ extern const Weapon weapons[];
 extern const Vehicle vehicles[];
 extern const CompanyType types[];
 int typeByName(const char* name);
+int typeCount();
 
 // ---- The ground -----------------------------------------------------------------------------------------------
 enum Cover : uint8_t { Open, Wood, Buildings, Water };
@@ -102,6 +103,16 @@ struct Task {                                                   // one line of a
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
 
+struct Cue {                                                    // a line of a plan that waits for something: player.cpp
+    enum When : uint8_t { Enemy, Taken, Stopped } when = Enemy; // an enemy near a point; a battalion takes its objective, or is thrown back
+    int32_t x = 0, y = 0;
+    int reach = 500, battalion = -1;
+    Task then{};                                                // its end is how long it may take
+    int since = -1;                                             // counts from here on; -1: from when it reaches the battalion
+    bool used = false;
+    bool operator==(const Cue&) const = default;
+};
+
 struct Battalion {                                              // or a regiment's group; the lowest headquarters
     std::string name;
     Side side;
@@ -113,10 +124,13 @@ struct Battalion {                                              // or a regiment
     // How the current task goes
     int task = -1, phase = 0, since = 0, tries = 0, heart = 0;      // heart: mean cohesion when the objective was taken
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
+    std::vector<Cue> cues;
+    int taken = -1, stopped = -1;                               // when it last took an objective, or was thrown back
     int hq = -1;                                                // the headquarters above
     int wake = 0;                                               // out of contact: when to look again
     bool held = false;                                          // the player has given it a plan: headquarters plan around it
     std::vector<Task> coming;                                   // a new plan on its way down, and when it gets here
+    std::vector<Cue> comingCues;
     int arrives = -1;
 };
 
@@ -149,6 +163,7 @@ struct Headquarters {                                           // of a regiment
     Side side;
     std::vector<int> battalions;                                // everything below it
     bool automatic = true;                                      // false: somebody else gives the orders
+    bool asks = false;                                          // thinks, but leaves the choice to the player: see options
     Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it
     int32_t goalX = 0, goalY = 0;
     int start = 0, end = 0;                                     // when it may begin, when it must be done
@@ -210,6 +225,7 @@ struct Company {
     bool aimed = false, aimSmoke = false;
     int lost = 0;                                               // men lost in the last minute
     bool held = false;                                          // under direct orders: its headquarters leaves it alone
+    struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state == State::Gone; }
 };
@@ -217,7 +233,13 @@ struct Company {
 bool armoured(const Company& c);
 bool crewed(const Company& c);                                  // lives by its guns
 
-struct Event { int tick; std::string text; int battalion = -1, company = -1; };       // whom it is about
+struct Event {
+    int tick;
+    std::string text;
+    int battalion = -1, company = -1;                           // whom it is about
+    int side = -1;                                              // of a headquarters or aircraft, which are neither; and where, metres
+    int32_t x = 0, y = 0;
+};
 
 class Battle {
 public:
@@ -238,6 +260,7 @@ public:
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
     int tick = 0;                                               // minutes since midnight, 1 September 1939
     uint64_t seed = 1;
+    std::string scene;                                          // which ground this is fought on, for loading
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
     enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
@@ -246,9 +269,16 @@ public:
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
+    // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
+    std::vector<uint8_t> save() const;
+    bool load(const std::vector<uint8_t>& bytes);
+    static std::string sceneOf(const std::vector<uint8_t>& bytes);      // which ground to put there first; empty if it is no battle
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
-    void replan(int battalion, std::vector<Task> plan, int delay);      // a whole new plan; what has not changed goes on
-    void release(int battalion) { battalions[size_t(battalion)].held = false; }     // back to its headquarters, plan and all
+    // The player's orders: player.cpp
+    void tell(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);       // held from now on; goes on as before until the order is there
+    void release(const std::vector<int>& companies);
+    void replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay);       // a whole new plan; what has not changed goes on
+    void adopt(int headquarters, const Option& plan);           // carry out what the staff has proposed
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.
@@ -289,6 +319,8 @@ private:
         Work(Work&&) = default;
         Work& operator=(Work&&) = default;
     } work_;
+    template <class A> void visit(A& a, bool studies);
+    bool sound() const;
     static constexpr int kSquare = 20000, kSector = 60000;      // decimetres
     void sync(size_t company);
     void sort();
@@ -304,6 +336,8 @@ private:
     void run(Battalion& b, int index);
     void lead(Battalion& b, int index);                         // run() with what the player has changed: player.cpp
     void receive(Battalion& b);
+    void hear();
+    bool happened(Side side, const Cue& q) const;
     void train(Company& c);
     void say(std::string text, int battalion = -1, int company = -1) { events.push_back({tick, std::move(text), battalion, company}); }
     void place(Battalion& b, int32_t x, int32_t y, int width, Order o, int delay, bool twoUp);

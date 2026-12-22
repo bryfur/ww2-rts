@@ -444,7 +444,7 @@ void Battle::carryOut(int index, const Option& o) {
     std::erase_if(fires, [&](const FireTask& f) { return f.side == h.side && f.start > tick; });
     fires.insert(fires.end(), o.fires.begin(), o.fires.end());
     h.decided = tick, ++h.rounds;
-    say(h.name + ": " + o.name);
+    events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
 }
 
 // Everybody leaves, the reserves and the guns first, the men in front twenty minutes behind them.
@@ -459,7 +459,7 @@ void Battle::retire(int index) {
         b.triggers.clear();
         b.plan.push_back({tick + (front ? 20 : 0), Mission::Withdraw, h.awayX, h.awayY + (k % 5 - 2) * 900, 0, 0, 900, 0, false, index}), b.wake = tick, ++k;
     }
-    say(h.name + " breaks away");
+    events.push_back({tick, h.name + " breaks away", -1, -1, int(h.side), h.awayX, h.awayY});
 }
 
 void Battle::staff(int index) {
@@ -482,7 +482,7 @@ void Battle::staff(int index) {
     }
 
     if (h.step == Headquarters::Leaving) { h.look = tick + 60; return; }
-    if (h.end && tick >= h.end && (h.awayX || h.awayY)) { retire(index), h.step = Headquarters::Leaving, h.options.clear(); return; }
+    if (h.end && tick >= h.end && (h.awayX || h.awayY) && !h.asks) { retire(index), h.step = Headquarters::Leaving, h.options.clear(); return; }
     if (h.step == Headquarters::Weighing) {
         weigh(index);
         h.look = tick + 1;
@@ -492,7 +492,12 @@ void Battle::staff(int index) {
         const Option& best = h.options[0];
         if (h.mission == Mission::Attack && best.score < -250) {        // nothing looks worth it: gather and think again
             h.step = Headquarters::Watching, h.look = tick + 40;
-            say(h.name + " sees no good way and waits");
+            events.push_back({tick, h.name + " sees no good way and waits", -1, -1, int(h.side), h.goalX, h.goalY});
+            return;
+        }
+        if (h.asks) {                                           // on the player's table until the staff thinks again
+            h.step = Headquarters::Watching, h.decided = tick, ++h.rounds, h.look = tick + 60;
+            events.push_back({tick, h.name + ": the staff proposes", -1, -1, int(h.side), h.goalX, h.goalY});
             return;
         }
         if (best.tasks.empty()) { h.step = Headquarters::Watching, h.look = tick + 25; return; }

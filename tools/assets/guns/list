@@ -265,9 +265,13 @@ early_guns.py flak18
 hmg.py hotchkiss
 hmg.py vickers
 hmg.py breda37
+hmg.py fiat35
+hmg.py fiat14
 mortars.py french
 mortars.py british
 mortars.py italian
+mortars.py rm38
+mortars.py two_inch
 hmg.py spain
 west.py m1919
 west.py qf18t

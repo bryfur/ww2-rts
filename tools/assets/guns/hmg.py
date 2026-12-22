@@ -63,7 +63,7 @@ def hotchkiss(name='FrenchHmg', rgb=mats.FRENCH):
 
 def vickers():
     """Vickers .303 inch Mk I on the tripod Mk IV: 1.12 m long, barrel 0.71 m, 13.6 kg without water, tripod 18 to 23 kg, belts of 250 (English Wikipedia; the parts by eye off the Imperial War Museum's pictures on Commons).
-    A ribbed water jacket, two handles, a belt of cloth in from the right and out on the left; a hose from the jacket's front end to a petrol tin in which the steam turns to water again."""
+    A ribbed water jacket, two handles, a belt of cloth in from the right and out on the left (Wikipedia); a hose from the jacket's front end to a petrol tin in which the steam turns to water again."""
     g = Model('BritishHmg', stuffs(mats.BRITISH), crew=4); Z = .52; h = g.part('hull'); K = V((0, 0, Z - .235))
     # Tripod: a drum on a post (the crosshead turns in it), a pair of toothed discs for each leg, the long leg to the rear
     h.lathe([(0, .030), (.02, .042), (.11, .042), (.13, .036)], 12, 'paint', at(0, 0, Z - .295, ry=-90)); h.lathe([(0, .055), (.018, .055)], 14, 'paint', at(0, 0, Z - .165, ry=-90))
@@ -138,7 +138,57 @@ def breda37():
     return g.build()
 
 
-ALL = dict(hotchkiss=hotchkiss, vickers=vickers, breda37=breda37,
+def fiat(name='ItalianHmgFiat', water=False):
+    """Fiat Mod. 14/35, 8 mm: 1.265 m long, barrel 0.65 m (English Wikipedia, after the infantry inspectorate); the parts measured on the plate of the German handbook D 50/2, No. 255 (i), 384 pixels a metre; tripod after "FIAT M1935 machine gun at Athens War Museum"
+    and "Fiat Revelli 14-35" (Commons). A thin barrel with a cone at its mouth out of a slotted jacket, a belt from the box at the left. water: the Mod. 14 it was made from, 1.18 m without its cone, measured on No. 200 (i), 394 pixels a metre; a thick water jacket right to the mouth and, at the left, a cage of fifty rounds, for the belt came with the 14/35."""
+    g = Model(name, stuffs(mats.ITALIAN), crew=4); Z = .54; h = g.part('hull'); K = V((.0, 0, Z - .225))
+    h.box(-.050, .050, -.055, .055, Z - .275, Z - .135, 'paint', .012); h.lathe([(0, .060), (.018, .060)], 12, 'paint', at(0, 0, Z - .150, ry=-90))                        # the block all legs hang from
+    for s in (-1, 1):
+        h.prism([(-.045, Z - .135), (.045, Z - .135), (.035, Z - .055), (-.035, Z - .055)], s * .046, s * .056, 'paint'); o, f = K + V((.025, s * .060, -.01)), V((.30, s * .33, .035)); h.tube(o - V((.03, 0, 0)), o + V((.03, 0, 0)), .030, 'steel', n=9)
+        h.turned(o, f, [(0, .026), (.08, .026), (.10, .0225), (1, .0215)], 'paint', 8); h.lathe([(0, .046), (.012, .048), (.030, .022)], 10, 'paint', at(f.x, f.y, 0, ry=-90))
+    r = V((-.72, 0, .035)); o = K + V((-.05, 0, -.01)); h.tube(o - V((0, .055, 0)), o + V((0, .055, 0)), .030, 'steel', n=9); h.turned(o, r, [(0, .026), (.08, .026), (.10, .0225), (1, .0215)], 'paint', 8); h.lathe([(0, .046), (.012, .048), (.030, .022)], 10, 'paint', at(r.x, 0, 0, ry=-90))
+    h.sweep([(-.05, .035, Z - .27), (-.13, .035, Z - .25), (-.18, .035, Z - .19), (-.19, .035, Z - .11)], .010, 'steel', 5); h.tube((-.17, -.05, Z - .165), (-.17, .10, Z - .165), .012, 'steel', n=7); h.lathe([(0, .030), (.03, .030)], 9, 'steel', look((-.17, .09, Z - .165), (-.17, 1, Z - .165)))      # arc and wheel for the height
+    h.beam((.0, .055, Z - .20), (.05, .125, Z - .17), .014, .018, 'steel'); h.tube((0, -.062, Z - .068), (0, .062, Z - .068), .012, 'steel', n=8)
+    e = g.part('gun', (0, 0, Z), 'hull', arc=[-10, 20])
+    e.box(-.235, .065, -.032, .032, Z - .095, Z + .032, 'steel', .005); e.box(-.200, .040, -.024, .024, Z + .032, Z + .044, 'steel', .004); e.box(-.415, -.235, -.026, .026, Z - .100, Z - .022, 'steel', .004); e.beam((-.235, 0, Z + .005), (-.330, 0, Z - .012), .020, .022, 'steel')
+    for s in (-1, 1): e.turned((-.455, s * .036, Z - .104), (-.455, s * .036, Z + .018), [(0, .011), (.25, .0145), (.75, .0145), (1, .011)], 'wood', 7); e.beam((-.415, s * .020, Z - .085), (-.455, s * .036, Z - .085), .014, .012, 'steel'); e.beam((-.415, s * .020, Z - .030), (-.455, s * .036, Z - .005), .014, .012, 'steel')
+    e.box(-.440, -.415, -.012, .012, Z - .075, Z - .035, 'steel'); e.box(-.245, -.225, -.016, .016, Z + .036, Z + .115, 'steel', .003)
+    if water:
+        e.lathe([(.060, .020), (.120, .020)], 9, 'steel', at(0, 0, Z)); e.lathe([(.112, .046), (.120, .052), (.715, .052), (.720, .046)], 16, 'paint', at(0, 0, Z)); e.lathe([(.716, .016), (.735, .016), (.820, .030), (.820, .024), (.740, .009)], 10, 'steel', at(0, 0, Z), caps=(1, 0)); m = .820
+        for a in (.135, .690): e.lathe([(a, .055), (a + .018, .055)], 16, 'steel', at(0, 0, Z))
+        e.lathe([(0, .012), (.028, .012)], 8, 'steel', at(.144, 0, Z + .050, ry=-90))
+        for q in (.135, .165): e.tube((q, 0, Z - .048), (q, 0, Z - .088), .010, 'steel', n=6)                      # taps of the water, behind
+        for y in (.040, .230): e.box(-.055, .055, y, y + .006, Z - .100, Z + .045, 'steel', .002)                  # the cage: ten rows of five
+        for q in (-.050, .044): e.box(q, q + .006, .040, .236, Z - .100, Z - .092, 'steel'); e.box(q, q + .006, .040, .236, Z + .037, Z + .045, 'steel')
+        with e.levels(0):
+            for i in range(9):
+                for j in range(5): e.lathe([(-.040, .0060), (.008, .0056), (.013, .0040), (.038, .0008)], 5, 'brass', at(0, .056 + .0205 * i, Z - .080 + .026 * j))
+        with e.levels(1, 2): e.box(-.040, .030, .048, .228, Z - .088, Z + .032, 'brass')
+    else:
+        e.lathe([(.065, .032), (.085, .032), (.086, .0285), (.445, .0285), (.465, .024), (.466, .0135)], 14, 'paint', at(0, 0, Z)); e.lathe([(.460, .0135), (.680, .0125), (.684, .017), (.700, .017), (.790, .027), (.790, .021), (.705, .009)], 11, 'steel', at(0, 0, Z), caps=(1, 0)); m = .790
+        with e.levels(0, 1):
+            for x in (.130, .215, .300, .375):
+                for a in (90, 210, 330): e.box(x, x + .052, -.0055, .0055, .0268, .0292, 'bore', M=at(0, 0, Z, rx=a - 90))                    # the slots of the jacket
+        e.sweep([(.165, 0, Z + .028), (.170, 0, Z + .060), (.255, 0, Z + .066), (.262, 0, Z + .028)], .006, 'steel', 5)                       # carrying handle
+        e.box(-.045, .062, .030, .095, Z - .110, Z - .020, 'steel', .005); e.box(-.030, .050, .094, .097, Z - .095, Z - .035, 'bore'); belt(e, [(.008, .070, Z - .060), (.008, .110, Z - .058), (.008, .165, Z - .085), (.008, .205, Z - .16), (.008, .225, .25)], w=.040)
+    e.box(.700 if water else .440, .712 if water else .456, -.004, .004, Z + (.050 if water else .026), Z + (.080 if water else .062), 'steel')
+    with e.levels(3): e.beam((-.45, 0, Z - .05), (.065, 0, Z - .03), .07, .12, 'steel'); e.beam((.065, 0, Z), (m, 0, Z), .10 if water else .062, .10 if water else .062, 'paint', .035, .035)
+    with h.levels(2, 3): h.box(-.05, .05, -.055, .055, Z - .28, Z - .06, 'paint')
+    with h.levels(3):
+        h.beam((-.74, 0, .02), K, .05, .045, 'paint')
+        for s in (-1, 1): h.beam(K, (.32, s * .35, .015), .045, .04, 'paint')
+    g.place('muzzle', (m, 0, Z), parent='gun')
+    if water:                                                   # its can and hose stand on the right
+        h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 9, 'paint2', at(.50, -.34, 0, ry=-90)); h.sweep([(.165, 0, Z - .085), (.20, -.05, .36), (.28, -.13, .18), (.38, -.24, .08), (.45, -.31, .16), (.50, -.33, .22)], .010, 'rubber', 5)
+        M = at(-.10, .46, 0, rz=6); h.box(-.20, .20, -.12, .12, 0, .19, 'wood', .006, M); h.box(-.18, .18, -.10, .10, .186, .192, 'shade', 0, M)
+        for q in (-.135, -.045, .045, .135):
+            for y in (-.052, .052): h.box(q - .036, q + .036, y - .040, y + .040, .12, .200, 'steel', .003, M); h.box(q - .028, q + .028, y - .034, y + .034, .199, .203, 'brass', 0, M)
+    else: belt_chest(h, .008, .275, 4, l=.24, w=.15, t=.25)
+    M = at(-.60, .80, 0, rz=-16); h.box(-.18, .18, -.10, .10, 0, .17, 'wood', .006, M); h.box(-.184, .184, -.104, .104, .125, .135, 'steel', 0, M)
+    crew(g, (-.90, .0, 0), (-.24, .72, -80), (-1.6, -.75, 0), (-2.5, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe')); return g.build()
+
+
+ALL = dict(hotchkiss=hotchkiss, vickers=vickers, breda37=breda37, fiat35=fiat, fiat14=lambda: fiat('ItalianHmgFiat14', True),
            spain=lambda: hotchkiss('SpanishHmg', (.335, .350, .295)))         # the same gun for 7 mm Mauser, made at Oviedo; the shade is by eye
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

@@ -201,7 +201,7 @@ def maxim():
     e.lathe([(0, .028), (.03, .028)], 8, 'steel', at(.30, 0, Z + .05, ry=-90))
     g.place('muzzle', (.73, 0, Z), parent='gun')
     wheels(g, lambda w: wood_wheel(w, R, .035, 'wheel', 8, .035, .09, felloe=.03, spoke=.022, n=14), .25, R)
-    belt_chest(h, -.09, -.40, 174); belt(h, [(-.09, -.05, Z + .005), (-.09, -.13, Z - .005), (-.09, -.24, Z - .07), (-.09, -.35, .30), (-.09, -.385, .19)])       # a Maxim is fed from the right
+    belt_chest(h, -.09, -.40, 174); belt(h, [(-.09, -.05, Z + .005), (-.09, -.13, Z - .005), (-.09, -.24, Z - .07), (-.09, -.35, .30), (-.09, -.385, .19)])       # a Maxim is fed from the right: from memory for this one; of the MG 08, the same gun, modernfirearms.net says so
     crew(g, (-.80, .0, 0), (-.02, -.72, 80), (-1.5, .75, 0), (-2.4, -.9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 

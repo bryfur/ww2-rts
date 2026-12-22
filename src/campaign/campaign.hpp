@@ -7,6 +7,7 @@
 #pragma once
 #include "calendar.hpp"
 #include "nation/nation.hpp"
+#include "navy/navy.hpp"
 #include "states/states.hpp"
 #include <algorithm>
 #include <cstdint>
@@ -286,11 +287,13 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
     bool secret = false;                                        // only its own side knows
+    int8_t minute = 0;                                          // of the hour, where that is known
+    int32_t squadron = -1;                                      // of Sea: whose it is
 };
 // Losses of a day, for graphs. Totals are in Nation.
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
@@ -336,6 +339,7 @@ struct Country {
     std::vector<std::vector<int16_t>> kinds;                    // [Type]: divisions of the economy it stands for
     uint8_t nation = 0;
     nation::Economy economy;
+    int8_t planHours = 0;                                       // of its staffs when they have officers enough; from the files
     uint8_t following = 1;                                      // history's decisions, until the player signs his own
     std::vector<uint8_t> taken;                                 // [event of the economy's file]: done
     struct Depot {                                              // at the railheads of a front, kilograms and men
@@ -419,6 +423,7 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
+    navy::Navy sea;                                             // every warship: sea.cpp joins it to the rest. Empty when there is no data/navy
     // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them, and for as
     // many hours after that (counted below zero) nobody takes it by standing beside it.
     struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
@@ -496,6 +501,10 @@ public:
     Reply approve(int hq, const Hq::Option& o);                 // one of Hq::options, as it is or with other squares in it
     void releaseHq(int hq);                                     // back to its staff and what that had in mind
     std::vector<Hq::Option> weigh(int hq) const;                // the options as they are now
+    // A squadron at sea: asked without doing anything, ordered, given back to its staff. sea.cpp
+    navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
+    navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
+    void releaseSea(int squadron);
     // What it knows of others, and the war as a whole.
     std::vector<Sighting> sightings(uint8_t by) const;
     bool hears(uint8_t nation, const Event& e) const { return !e.secret || friends(nation, e.nation); }
@@ -642,6 +651,15 @@ private:
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
     void air();
+    // sea.cpp
+    template <class F> void ashore(F f);
+    void sail(bool first = false);
+    void broadside();
+    Aid fromSea(int cell, uint8_t nation) const;
+    struct Broadside { int cell; uint8_t nation; int32_t kilograms; int16_t calibre; };
+    std::vector<Broadside> fromSea_;                            // of the hour just gone
+    std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
+    std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
     double flight(const Wing& w, int zone) const;
     bool spares(uint8_t a, uint8_t b) const;
     void bases();

@@ -73,8 +73,25 @@ void Figures::add(Model m, float dist, const Figure& f) {
     list_[m][tall < (man(m) || horse(m) ? 13.0f : 20.0f)].push_back(f);
 }
 
+void Figures::tread(Model m, const Figure& f, const Pose& p) const {
+    using render::Trodden;
+    const double x = ex_ + f.x, y = ey_ + f.y;
+    const auto disc = [&](float r) { trodden_->press(x, y, r * f.scale, 0, 0, Trodden::Gone); };
+    const auto wheels = [&](float apart, float wide, float ahead) {
+        const float s = std::sin(f.yaw) * apart / 2 * f.scale, c = std::cos(f.yaw) * apart / 2 * f.scale;
+        trodden_->press(x - s, y + c, wide / 2, ahead * f.scale, f.yaw, Trodden::Flat), trodden_->press(x + s, y - c, wide / 2, ahead * f.scale, f.yaw, Trodden::Flat);
+    };
+    if (m == Foxhole) return disc(1.0f);
+    if (m == GunPit) return disc(2.7f);
+    if (m == Crater) return disc(1.1f);
+    if (p.burnt) return trodden_->press(x, y, 1.0f * f.scale, 1.6f * f.scale, f.yaw, Trodden::Gone);
+    if (tracked(m) || m == HalfTrack) return wheels(1.9f, 0.40f, 1.5f);
+    if (m == Motorcycle || horse(m)) return trodden_->press(x, y, 0.12f, 0.7f * f.scale, f.yaw, Trodden::Flat);
+    if (gun(m) || (m >= Car222 && m < GermanTruck) || (m >= GermanTruck && m <= Kitchen && m != Bicycle)) wheels(1.5f, 0.24f, 1.4f);
+}
 // A thing with all that belongs to it. `up` leans the parts with the whole, to first order.
 void Figures::show(Model m, float dist, Figure f, const Pose& p) {
+    if (dist < render::Trodden::kNear) tread(m, f, p);
     if (packed(m, dist, f, p)) return;
     f.pose = frameOf(p.clip, p.phase);
     add(m, dist, f);
@@ -469,6 +486,7 @@ void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), marks.clear(), count = 0, ++frame_;
     pixel_ = float(Camera::pixel(v.h)), clock_ = m.reel ? m.reel->now() : v.time;
+    trodden_ = &v.terrain.trodden, ex_ = m.ex, ey_ = m.ey;
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);
 }
@@ -510,6 +528,10 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
             f.scale = size * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
             const float age = m.since(o.born);               // seconds on screen
+            if ((o.px != 0 || o.py != 0) && age < kThrown) {        // still on his way there
+                const float k = 1 - std::max(age, 0.0f) / kThrown, far = hypotf(o.px, o.py);
+                f.x -= o.px * k * k, f.y -= o.py * k * k, f.z += far * k * (1 - k) * exag;
+            }
             const bool burnt = o.kind == Fallen::Burnt;
             const float hot = burnt ? std::clamp(age / 3, 0.0f, 1.0f) : 0;
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);

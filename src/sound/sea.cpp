@@ -31,8 +31,8 @@ void Director::sea(const Moment& m, Mixer& mix) {
             p.after = due(s.at, t0), p.rate = pitch * (0.96f + 0.08f * u());
             Play f = p;
             f.kind = kShipGunFar, f.gain = g * std::sin(k * 1.5708f), p.gain = g * std::cos(k * 1.5708f), f.rate *= 1 - 0.18f * smooth(8000, 22000, d);
-            if (level(f) > 0.0008f && k > 0.05f) mix.play(f);
-            if (level(p) > 0.0008f && k < 0.95f) mix.play(p);
+            if (level(f) > 0.0008f && k > 0.05f) strike(f, mix);
+            if (level(p) > 0.0008f && k < 0.95f) strike(p, mix);
             fear_ += level(p);
             // Overhead: these go much higher than a field gun's, and are heard from further off. A plain parabola.
             const double dx = s.tx - s.x, dy = s.ty - s.y, l2 = std::max(1.0, dx * dx + dy * dy), a = ((double(ear_.x) - s.x) * dx + (double(ear_.y) - s.y) * dy) / l2;
@@ -55,9 +55,9 @@ void Director::sea(const Moment& m, Mixer& mix) {
             Play p = s.land ? put(kBurst105, x, y, 9 + 14 * big, 0.8f) : hit ? put(kBurst105, x, y, 8 + 12 * big, 0.8f) : put(kColumn, x, y, (torpedo ? 7.0f : s.what == Salvo::Charge ? 0.0f : 2.0f) + 14 * (torpedo ? 0 : big), 0.85f);
             p.after = after, p.rate = std::clamp((torpedo ? 0.72f : 0.85f * pitch) * (0.93f + 0.14f * u()), 0.5f, 1.6f), p.near = 40;
             const float d = distance(p), far = s.land || hit ? smooth(700, 2500, d) : 0;
-            if (far > 0.05f) { Play f = p; f.kind = kBurstFar, f.gain *= std::sin(far * 1.5708f), p.gain *= std::cos(far * 1.5708f); if (level(f) > 0.0008f) mix.play(f); }
-            if (level(p) > 0.0008f) mix.play(p);
-            if (hit) { Play c = p; c.kind = kTurret, c.gain = gain(0), c.rate = 0.7f, c.after += 0.02f; if (level(c) > 0.0008f) mix.play(c); }       // steel
+            if (far > 0.05f) { Play f = p; f.kind = kBurstFar, f.gain *= std::sin(far * 1.5708f), p.gain *= std::cos(far * 1.5708f); if (level(f) > 0.0008f) strike(f, mix); }
+            if (level(p) > 0.0008f) strike(p, mix);
+            if (hit) { Play c = p; c.kind = kTurret, c.gain = gain(0), c.rate = 0.7f, c.after += 0.02f; if (level(c) > 0.0008f) strike(c, mix); }       // steel
         }
         return true;
     });
@@ -80,7 +80,7 @@ void Director::sea(const Moment& m, Mixer& mix) {
             if (m.paused || !chance(1 / every)) return;
             Play p = put(k, s.x, s.y, db, 0.85f);
             p.near = near, p.bus = Bus::Troops, p.rate = own;
-            if (level(p) > 0.0008f) mix.play(p);
+            if (level(p) > 0.0008f) strike(p, mix);
         };
         if (s.sunk < 0.9f && off < 2500) {
             const float way = std::clamp(s.speed / 12, 0.0f, 1.3f);

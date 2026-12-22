@@ -9,7 +9,7 @@ constexpr double kNear = 14e3, kReach = 7600, kThings = 6000;                   
 }
 
 void Behind::init(map::World& world, deploy::Chart& chart, const battlefield::Layout& layout, Game& g) {
-    world_ = &world, chart_ = &chart, layout_ = &layout, outfit_ = int(g.outfits.size());
+    quit_ = false, world_ = &world, chart_ = &chart, layout_ = &layout, outfit_ = int(g.outfits.size());
     for (auto& f : deploy::folk) g.outfits.push_back({f.name, f.weapons, f.vehicles, sim::Branch::Rifle, f.men, 0, f.service});
     // On an airfield stand three or four light guns and not a whole company with its lorries.
     guns_.assign(layout.kinds.size(), 0);

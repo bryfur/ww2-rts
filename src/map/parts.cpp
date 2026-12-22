@@ -28,7 +28,7 @@ Part sized(PartKind k, float x, float y, float z, float along, float across, flo
 }  // namespace
 
 std::string Part::name() const {
-    if (!known) return partType(kind).name;
+    if (!known || known->model.empty()) return partType(kind).name;
     return kind < PartKind::PierStone ? known->model : "Pier" + (known->model.starts_with("Span") ? known->model.substr(4) : known->model);
 }
 

@@ -9,6 +9,11 @@ WHERE = {
     'armoured_cars': 'Car222 Car222.1 Car231 Car231.1', 'halftracks': 'HalfTrack SdKfz10 SdKfz7 SdKfz251 SdKfz251_10 SdKfz251_3 SdKfz251_1940 SdKfz250 SdKfz250.1 SdKfz250.2',
     'lorries': 'GermanTruck GermanTruck.1 GermanTruck.2 GermanTruck.3 GermanTruck.4 GermanTruck.5 GermanTruck.6 GermanTruck.7 GermanTruck.8 GermanTruck.9',
     'ambulances': 'Ambulance AmbulancePolish',
+    'boats': 'BoatSmall BoatLarge AssaultBoat AssaultBoatBare TowBoat PontoonHalf Pontoon_1 PontoonRamp_1 BridgeB FerryB RaftRubber BridgeK TrestleK Footbridge PileDriver PontoonPolish BridgePolish FerryPolish',
+    'bridge_train': 'TrailerPontoon TrailerTrestle TrailerBoats WagonPontoon WagonPontoonPolish',
+    'traps': 'MineT MineTLaid MineTStack MineS WireReel WireReelStand WireReelCarried WireHeap SpanishRider SignMines SignMinesPolish SignRoad SignRoad.1 SignRoadPolish RoadPole RoadTrestle',
+    'civil': 'CivilCar CivilCar.1 CivilCar.2 CivilCar.3 CivilCar.4 CivilCar.5 CivilCar.6 CivilCar.7 CivilCar.8 CivilCarPolish CivilCarPolish.1 CivilCarPolish.2 CivilCarPolish.3 CivilCarPolish.4 Taxi TaxiPolish DeliveryTrike DeliveryTrike.1 Bus Bus.1 BusPolish PostBus Tram TramTrailer TramPolish TramPolishTrailer CivilTruck CivilTruck.1 CivilTruck.2 CivilTruck.3 CivilTruckPolish CivilTruckPolish.1 CivilTruckPolish.2 TankTruck TankTruck.1 FireEngine FireEngine_1938 FireEnginePolish Tractor Tractor.1 TractorPolish CivilMotorcycle CivilMotorcycle.1 CoalCart MilkCart BeerCart',
+    'sites': 'Excavator ExcavatorSteam TowerCrane Derrick SteamRoller ConcreteMixer TipWagon TipWagon.1 FieldLoco FieldRail SandHeap GravelHeap',
     'small_cars': 'Motorcycle MotorcycleSolo Bicycle Kubelwagen Kubelwagen82 Kubelwagen82.1 Kfz15 StaffCar Sokol1000 Fiat508',
     'polish': 'Tks Tks.1 Tk3 Tp7 Tp7.1 VickersTwin Vickers47 Wz34 Wz29 C2P C4P PolishTruck PolishTruck.1 PolishTruck.2'}
 

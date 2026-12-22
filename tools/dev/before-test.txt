@@ -2,6 +2,10 @@
 wait 1
 click @menu:Before_the_war
 wait 3
+meet @read:away
+click @read:away
+meet @tonight:away
+click @tonight:away
 shot before1
 key 4
 key space

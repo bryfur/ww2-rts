@@ -142,7 +142,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 56 * s;
     static const char* const titles[] = {"", "", "Saved wars", "Settings", "Sources and licences", "Keys", "Begin a war"};
-    p.type(x, y, menu ? begun_ ? "The war stands still" : "The War in Europe" : titles[menu_], menu && !begun_ ? 30 : 24);
+    p.type(x, y, menu ? begun_ ? g.war && !g.war->war(g.nation) ? "The clock stands still" : "The war stands still" : "The War in Europe" : titles[menu_], menu && !begun_ ? 30 : 24);
     if (menu && begun_) p.sign(x, y + 21 * s, dateOf(int(g.minutes()) / 1440), 14, kFaint);
     y += (menu && begun_ ? 34 : 22) * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 14 * s;
     if (!saidSaved_.empty() && saidSaved_ != "saved" && menu_ != Settings) {

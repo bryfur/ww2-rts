@@ -259,7 +259,18 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
 
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them
     for (auto& s : c.staffs) {
-        const Point m = middle(s.cell);
+        // In a square of its own if there is one next to it, off the line: among a division's foxholes and billets nobody would find it.
+        auto cost = [&](int cell) {
+            const int i = c.at(cell);
+            if (i < 0 || !g.land[size_t(cell)] || !c.friends(s.nation, c.owner[size_t(i)])) return 1000;
+            int n = 0;
+            for (auto& t : c.troops) n += !t.taken && t.cell == cell;
+            const auto* side = c.side(s.nation);
+            return n * 10 + (side && side->threat[size_t(i)] ? 25 : 0);
+        };
+        int at = s.cell, least = cost(s.cell);
+        for (int d = 0; d < 8 && least > 0; ++d) if (const int q = g.step(s.cell, d); q >= 0 && cost(q) < least) at = q, least = cost(q);
+        const Point m = middle(at);
         if (off(m, asked) > reach + 5000) continue;
         const auto homes = chart.villages(m.x - 3500, m.y - 3500, m.x + 3500, m.y + 3500);
         const uint32_t seed = mix(uint32_t(s.hq), 71);

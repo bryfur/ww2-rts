@@ -489,21 +489,19 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const uint32_t seed = mix(uint32_t(s.hq), 71);
         const Point h = homes.empty() ? m : homes[seed % std::min<size_t>(homes.size(), 3)], road = chart.street(h.x, h.y, 800);
         Layer q{out, chart, seed, s.nation, roomy(chart, road, 260, 40, 24), {1, 0}, 0};
-        if (peace(s.nation)) {                                  // no barracks near: a house of the town, and nobody camps before it
-            Point house = road, door = road;
-            double near = 1e9;
-            for (int k = 1; k < 260 && near > 1e8; ++k) {       // the nearest house to the street, and where one steps out of it towards the street
-                const double a = k * 2.399963, d = 140 * std::sqrt(k / 260.0);
-                if (const Point p{road.x + std::cos(a) * d, road.y + std::sin(a) * d}; chart.cover(p.x, p.y) == sim::Buildings) house = p, near = d;
-            }
-            if (near > 1e8) house = {road.x + 12, road.y};
-            const double long_ = std::max(1.0, off(house, road));
-            const Point ahead{(road.x - house.x) / long_, (road.y - house.y) / long_};
-            for (double d = 0; d <= long_; d += 1) if (door = {house.x + ahead.x * d, house.y + ahead.y * d}; chart.cover(door.x, door.y) != sim::Buildings) break;
-            Layer o{out, chart, seed, s.nation, {door.x + ahead.x * 1.5, door.y + ahead.y * 1.5}, ahead, 0};
-            o.men(office, 0, 0);
-            for (int k = 0; k < 1 + s.level; ++k) o.put("staff car", 3, 9 + k * 6.5, kPi / 2);
-            o.put("motorcycle", 2, -8, kPi / 2);
+        if (peace(s.nation)) {                                  // no barracks near
+            // No house of the map is known here by its door. So it has one of its own at the edge of the houses, of the kind its country builds for staffs, with the door to the street.
+            const Point at = roomy(chart, road, 700, 84, 60), way = chart.street(at.x, at.y, 400);
+            const double long_ = std::max(1.0, off(at, way));
+            const Point ahead = long_ > 1 ? Point{(way.x - at.x) / long_, (way.y - at.y) / long_} : Point{1, 0};
+            const int cell = g.cellAt(at.x, at.y);
+            const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0);
+            const battlefield::Layout::Look& look = l.look(whose < c.names.size() ? c.names[whose] : "");
+            Layer o{out, chart, seed, s.nation, at, ahead, 0};
+            out.plots.push_back({map::Plot::Yard, at.x + ahead.x * 6, at.y + ahead.y * 6, yawOf(ahead), 24, 36});
+            o.put((look.old + "_2").c_str(), 0, 0, kPi / 2, 0), o.men(office, 9, 0);
+            for (int k = 0; k < 1 + s.level; ++k) o.put("staff car", 14, 9 + k * 6.5, kPi / 2);
+            o.put("motorcycle", 12, -8, kPi / 2);
             continue;
         }
         for (int k = 0; k < 3 + s.level * 2; ++k) q.put("staff car", (k % 5) * 6.5, (k / 5) * 9.0, kPi / 2);

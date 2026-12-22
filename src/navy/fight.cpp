@@ -460,12 +460,11 @@ void Navy::minefields(const Shore& s) {
             if (sweeps && s.enemies(q.nation, f.nation) && apart(q.task.at, {(f.a.x + f.b.x) / 2, (f.a.y + f.b.y) / 2}) < q.task.reach + l) {
                 // A field that is known is gone within a week or two. Ours.
                 if (f.known >> q.nation & 1) {
-                    // Nobody could sweep a magnetic mine in 1939; the way to do it was found in the fourth month after the first had been seen.
-                    if (!f.magnetic || hour - f.hour > 24 * 100 || chance(k, 83, int(m)) < 0.1f) f.left = int16_t(std::max(0, f.left - std::max(1, f.left * fit(q) / 700)));
+                    if (!f.magnetic || sweepable()) f.left = int16_t(std::max(0, f.left - std::max(1, f.left * fit(q) / 700)));
                 }
                 else if (chance(k, 80, int(m)) < 0.02f) f.known |= 1ull << q.nation;
             }
-            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < (f.magnetic ? 0.9f : 0.98f)) continue;                 // goes round it, or through the gap
+            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap
             // Does the way of this hour cross it?
             for (size_t i = 0; i + 1 < q.path.size(); ++i) {
                 const Point a = q.path[i], b = q.path[i + 1];
@@ -486,6 +485,7 @@ void Navy::minefields(const Shore& s) {
                     if (chance(o, 82, int(m) * 100 + int(i)) > f.left * (c.beam + 3) / l) continue;
                     w.hurt(o, 900, 0, true, f.nation, Cause::Mine, here, second, int(m));
                     f.left = int16_t(std::max(0, f.left - 1)), f.known |= 1ull << q.nation;
+                    if (f.magnetic && magnetic_ < 0) magnetic_ = hour;
                     break;                                      // the others stop
                 }
             }

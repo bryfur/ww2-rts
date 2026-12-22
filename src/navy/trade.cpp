@@ -183,9 +183,10 @@ Point Navy::hunting(const Shore& s, uint8_t nation, Point from) const {
 
 int Navy::flow(const std::string& id) const {
     if (book) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) if (book->routes[k].id == id) {
-        const Traffic& t = traffic[k];
-        const int sails = t.why == uint8_t(Stop::Ice) ? 1000 : t.open;
-        return t.passed > 0 ? int(int64_t(sails) * std::max(0, t.passed - t.sunk) / t.passed) : sails;
+        auto share = [&](size_t i) { const Traffic& t = traffic[i]; const int sails = t.why == uint8_t(Stop::Ice) ? 1000 : t.open; return t.passed > 0 ? int64_t(sails) * std::max(0, t.passed - t.sunk) / t.passed : int64_t(sails); };
+        int64_t all = share(k) * book->routes[k].ships, ships_ = book->routes[k].ships;
+        for (size_t i = k + 1; i < book->routes.size(); ++i) if (book->routes[i].id == id + "~") all += share(i) * book->routes[i].ships, ships_ += book->routes[i].ships;       // who sails there alone
+        return ships_ > 0 ? int(all / ships_) : int(share(k));
     }
     return -1;
 }
@@ -205,6 +206,8 @@ void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::s
     if (m.route == kTroops) hit(m, c);
     else gone.push_back({m.route, m.number, hour, m.back}), ++traffic[size_t(m.route)].sunk;
     losses.push_back({hour, m.flag, by, Kind::Merchant, m.tons, -1, uint8_t(c)});
+    // Her wireless says where it happened, and by what.
+    if (squadron >= 0 && squadrons[size_t(squadron)].kind == Kind::Submarine) for (size_t n = 1; n < known.size(); ++n) if (known[n].size() > size_t(squadron) && (foes_[by] >> n & 1)) { Sight& f = known[n][size_t(squadron)]; f.hour = hour, f.at = {int32_t(m.x), int32_t(m.y)}, f.ships = 1, f.kind = uint8_t(Kind::Submarine), f.flags = 0; }
     const Point at{int32_t(m.x), int32_t(m.y)};
     blows.push_back({c == Cause::Mine ? Blow::Mine : c == Cause::Torpedo ? Blow::Torpedoed : Blow::Hit, int16_t(second), -1, at});
     static const std::array<std::pair<const char*, const char*>, 16> peoples = {{{"United Kingdom", "British"}, {"Germany", "German"}, {"Norway", "Norwegian"}, {"Sweden", "Swedish"}, {"Denmark", "Danish"}, {"Netherlands", "Dutch"}, {"France", "French"}, {"Finland", "Finnish"}, {"Poland", "Polish"}, {"Greece", "Greek"}, {"Belgium", "Belgian"}, {"Italy", "Italian"}, {"Soviet Union", "Soviet"}, {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Spain", "Spanish"}}};
@@ -477,6 +480,10 @@ void Navy::submarines(const Shore& s) {
             if (std::hypot(now.x - p.x, now.y - p.y) > many || std::hypot(was.x - p.x, was.y - p.y) <= many || !prey(s, q.nation, m)) continue;
             int by = 0;                                         // ships that watch over it
             for (auto& e : squadrons) if (e.sea() && e.task.order == Order::Escort && e.task.squadron == code(c) && std::hypot(along(e, e.gone).x - now.x, along(e, e.gone).y - now.y) < 20000) by += fit(e);
+            // Who has sunk a ship or was seen is on the Admiralty's chart, and convoys are led round the place for some days. Half of them get clear [ours].
+            uint8_t whose = 0;
+            for (uint8_t n : r.nations) if (n && s.enemies(q.nation, n)) whose = n;
+            if (const auto& files = known[whose]; size_t(k) < files.size() && files[size_t(k)].hour >= 0 && hour - files[size_t(k)].hour < 96 && apart(files[size_t(k)].at, here) < 200000 && chance(k, 129, m.convoy) < 0.5f) continue;
             if (ocean) tell(second, here, q.nation, m.flag, 0, a_.name + " sights a convoy " + place(here), k, boat, true);
             if (chance(k, 121, m.convoy + m.route * 7) > kConvoy * (under ? kCoast / kOpen : 1) * (1 - std::min(0.6f, 0.12f * float(by)))) continue;
             // From one place two of its ships can be fired at, seldom more, before it is past.
@@ -530,6 +537,7 @@ void Navy::prowl(const Shore& s) {
 }
 
 void Navy::trade(const Shore& s) {
+    for (int n = 0; n < kNations; ++n) { foes_[size_t(n)] = s.foes[size_t(n)]; for (int o = 0; o < kNations; ++o) if (s.foes[size_t(o)] >> n & 1) foes_[size_t(n)] |= 1ull << o; }
     if (book->routes.empty()) return;
     // Every morning what the day has cost the merchant navy of each country, and what its submarines and mines report.
     if (hour % 24 == 7) {
@@ -607,6 +615,7 @@ void Navy::trade(const Shore& s) {
             // submarines' fields of about nine mines one ship in the mean, none to four; destroyers' of 60 to 290 between two and thirteen (naval-history.net). See out/navy, which prints them.
             if (chance(m.number, 127, int(i)) > over * strikes * (!known ? 1 : f.magnetic ? 0.04 : 0.02)) continue;
             f.left = int16_t(f.left - 1), ++f.sunk;
+            if (f.magnetic && magnetic_ < 0) magnetic_ = hour;
             if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n;       // then they know, or think of a torpedo
             sink(m, f.nation, Cause::Mine, int(chance(m.number, 129, int(i)) * 3500), "");
         }

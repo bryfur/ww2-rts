@@ -5,7 +5,7 @@
 
 namespace navy {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'N', 'A', 'V', 'Y', '4'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'N', 'A', 'V', 'Y', '5'};
 struct Writer {
     std::vector<uint8_t> out;
     static constexpr bool reading = false;
@@ -55,7 +55,7 @@ template <class A> void Navy::visit(A& a) {
         a.list(v.way, point);
     });
     a.list(landed, [&](Landed& l) { all(l.cargo), point(l.at), all(l.lostMen, l.lostTanks, l.shore, l.home, l.all); });
-    all(voyage_);
+    all(voyage_, magnetic_);
     a.list(gone, [&](Gone& g) { all(g.route, g.number, g.hour, g.back); });
     a.list(losses, [&](Loss& l) { all(l.hour, l.nation, l.by, l.kind, l.tons, l.ship, l.cause); });
     auto salvo = [&](Salvo& v) { all(v.what, v.second, v.by, v.at), point(v.x), all(v.calibre, v.shots, v.hits, v.flight); };

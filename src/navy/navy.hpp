@@ -423,6 +423,9 @@ private:
     // fight.cpp
     void meetings(const Shore& s);
     void bombard(const Shore& s);
+    // A magnetic mine takes no sweep that was known in 1939; the way was found in the fourth month after the first had been seen. Until then such a field is marked and gone round.
+    bool sweepable() const { return magnetic_ >= 0 && hour - magnetic_ > 24 * 110; }
+    int32_t magnetic_ = -1;                                     // the hour in which the first of them went off under a ship
     void minefields(const Shore& s);
     void raids(const Shore& s);
     void submarines(const Shore& s);                            // against merchant ships
@@ -465,6 +468,7 @@ private:
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved
     mutable std::vector<std::pair<int32_t, int32_t>> clear_;    // sight() by area, for the hour clearHour_
     mutable int clearHour_ = -1;
+    std::array<uint64_t, kNations> foes_{};                     // who is at war with whom in this hour; not saved, worked out when trade() begins
     mutable std::map<std::tuple<int, int, uint64_t>, double> far_;      // farther(): what was worked out already; it depends on the map alone
     double overland(const Shore& s, uint8_t nation, Point a, Point b) const;     // metres of the straight line over land of enemies and neutrals
     double farther(int port, Point p, uint64_t shut) const;     // metres by sea from a harbour to about there; the straight line may lie across a country

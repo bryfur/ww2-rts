@@ -227,9 +227,10 @@ class Part:
             m = n if not level else max(3 if closed or level > 2 else 4, min(n, (0, round(n * .62), 6 if big > .1 else 5, 4 if big > .06 else 3)[level]))
             if closed and level: m = max(6, m)
             pr = profile if not level or closed else simple(list(profile), (0, .005, .03, .08)[level])
+            cut = False
             if level > 1 and not closed:                        # no hollow muzzles from afar
                 for i in range(1, len(pr)):
-                    if pr[i][0] <= pr[i - 1][0] and i > len(pr) // 2: pr = pr[:i + (pr[i][1] < 1e-5)]; break
+                    if pr[i][0] <= pr[i - 1][0] and i > len(pr) // 2: pr, cut = pr[:i + (pr[i][1] < 1e-5)], True; break
             v, f, ring = [], [], []
             for x, r in pr:
                 if r < 1e-5: ring.append([len(v)]); v.append((x, 0, 0))
@@ -243,7 +244,7 @@ class Part:
                     else: f.append((a[k], b[k], b[j], a[j])[::-1])
             if not closed:
                 if len(ring[0]) > 1 and caps[0]: f.append(ring[0][::-1])
-                if len(ring[-1]) > 1 and (caps[1] or level > 1): f.append(ring[-1])
+                if len(ring[-1]) > 1 and (caps[1] or cut): f.append(ring[-1])
             return v, f
         return s.item(draw, mat, M, smooth)
 

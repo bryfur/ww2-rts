@@ -94,7 +94,7 @@ def leafy(kind, seed, card):
     for i in range(q['n']):
         at, d = pts[rng.randrange(len(pts))]; g = math.atan2(d[1], d[0]); a = g + rng.choice((-1, 1)) * rng.uniform(.3, 1.15) * (.6 if q.get('hang') or q.get('up') else 1); z = .02 + .5 * i / q['n']; L = size * rng.uniform(.75, 1.2); tilt = rng.uniform(.45, 1.0); roll = rng.uniform(-.7, .7)
         dx = np.array([math.cos(a), math.sin(a)]); nx = np.array([-dx[1], dx[0]]); at = at[:2] + dx * size * .12; at = np.clip(at, .04, .93)
-        k = .28 + .72 * (i / q['n']) ** .8; deep = .52 + .48 * (i / q['n']) ** .7; col = lo + (hi - lo) * min(1, max(0, k * rng.uniform(.45, 1.15))); col = col * np.array([1 + rng.uniform(-.06, .10), 1, 1 + rng.uniform(-.10, .05)]); order = .12 + .86 * rng.random()
+        k = .42 + .58 * (i / q['n']) ** .8; deep = .76 + .24 * (i / q['n']) ** .7; col = lo + (hi - lo) * min(1, max(0, k * rng.uniform(.45, 1.15))); col = col * np.array([1 + rng.uniform(-.06, .10), 1, 1 + rng.uniform(-.10, .05)]); order = .12 + .86 * rng.random()
         for sd in (-1, 1):                                              # two halves folded at the rib, one catching more light
             P = [(at[0] + dx[0] * u * L * tilt, at[1] + dx[1] * u * L * tilt, z) for u, _ in q['shape']] + [(at[0] + dx[0] * u * L * tilt + nx[0] * sd * v * L * (1 - sd * roll * .35), at[1] + dx[1] * u * L * tilt + nx[1] * sd * v * L * (1 - sd * roll * .35), z) for u, v in reversed(q['shape'])]
             t.poly(P if sd < 0 else P[::-1], np.clip(col * (1.10 if sd * (nx[1] - .3 * nx[0]) > 0 else .90), 0, 1), order, deep)
@@ -124,9 +124,9 @@ def needles(kind, seed, card):
         tips = [(p[-1][:2], p[-1] - p[-2]) for p, *_ in S] + [(p[i][:2], p[i] - p[i - 1]) for p, *_ in S for i in range(3, len(p) - 1, 1)]; rng.shuffle(tips)
         for q, (at, d) in enumerate(tips):
             g = math.atan2(d[1], d[0]); k = q / len(tips); at = np.clip(at, .10, .90)
-            for i in range(46): f = rng.random(); needle(at - np.array([math.cos(g), math.sin(g)]) * .10 * m * f, g + rng.gauss(0, .72), .105 * m * rng.uniform(.7, 1.1), .0085 * m, .02 + .4 * k + .001 * i, (lo + (hi - lo) * rng.random() ** .8) * (.55 + .55 * k), 0, .5 + .5 * k)
+            for i in range(46): f = rng.random(); needle(at - np.array([math.cos(g), math.sin(g)]) * .10 * m * f, g + rng.gauss(0, .72), .105 * m * rng.uniform(.7, 1.1), .0085 * m, .02 + .4 * k + .001 * i, (lo + (hi - lo) * rng.random() ** .8) * (.74 + .36 * k), 0, .75 + .25 * k)
     elif kind in ('spruce', 'fir', 'larch'):                            # a flat bough: side shoots in pairs, each a brush of short needles
-        lo, hi = {'spruce': ((.125, .18, .11), (.32, .385, .205)), 'fir': ((.10, .165, .125), (.27, .345, .225)), 'larch': ((.235, .30, .125), (.47, .52, .235))}[kind]; lo, hi = np.array(lo), np.array(hi); S = []
+        lo, hi = {'spruce': ((.15, .205, .125), (.355, .42, .23)), 'fir': ((.10, .165, .125), (.27, .345, .225)), 'larch': ((.235, .30, .125), (.47, .52, .235))}[kind]; lo, hi = np.array(lo), np.array(hi); S = []
         main = [np.array([.5 + .012 * math.sin(i), .02 + i * .094]) for i in range(11)]; S.append((main, .013, .004)); n = 15
         for i in range(n):
             for sd in (-1, 1):
@@ -139,7 +139,7 @@ def needles(kind, seed, card):
                 A, B = p[i], p[i + 1]; t.stick((*A, 0), (*B, 0), a, a * .85, (.33, .255, .18)); d = B - A; g = math.atan2(d[1], d[0]); l = np.linalg.norm(d); c = max(2, round(l * card / (.0062 if kind != 'larch' else .011))); k = j / len(S)
                 for s in range(c):
                     f = (s + rng.random()) / c
-                    for sd in (-1, 1): order = 0 if kind != 'larch' else .15 + .8 * rng.random(); bright = rng.random() ** 1.2 * (.65 + .35 * i / len(p)); needle(A + d * f, g + sd * rng.uniform(.35, 1.0), (.027 if kind != 'larch' else .036) * m * rng.uniform(.8, 1.2), .0062 * m, .03 + .3 * k + .0002 * s, (lo + (hi - lo) * bright) * (.75 + .3 * k), order, .6 + .4 * k)
+                    for sd in (-1, 1): order = 0 if kind != 'larch' else .15 + .8 * rng.random(); bright = rng.random() ** 1.2 * (.65 + .35 * i / len(p)); needle(A + d * f, g + sd * rng.uniform(.35, 1.0), (.027 if kind != 'larch' else .036) * m * rng.uniform(.8, 1.2), .0062 * m, .03 + .3 * k + .0002 * s, (lo + (hi - lo) * bright) * (.88 + .2 * k), order, .78 + .22 * k)
     elif kind == 'cypress':
         lo, hi = np.array((.13, .185, .11)), np.array((.29, .35, .19)); S = twigs(rng, up=1, n=9)
         for p, a, b in S:
@@ -164,7 +164,7 @@ def bough(kind, seed, card, mats):
     order = list(range(len(spots)))
     if conif or kind in ('reed', 'cypress'): rng.shuffle(order)
     for q, i in enumerate(order):
-        x, y, a, k = spots[i]; k *= z * rng.uniform(.92, 1.08); d = np.array([-math.sin(a), math.cos(a)]); w = np.array([d[1], -d[0]]); o = np.array([x, y]); h = .02 + .02 * q; t = .84 + .16 * q / len(order)
+        x, y, a, k = spots[i]; k *= z * rng.uniform(.92, 1.08); d = np.array([-math.sin(a), math.cos(a)]); w = np.array([d[1], -d[0]]); o = np.array([x, y]); h = .02 + .02 * q; t = .90 + .10 * q / len(order)
         P = [o - w * k / 2, o + w * k / 2, o + w * k / 2 + d * k, o - w * k / 2 + d * k]; m.quad([(*map(float, p), h + .001 * j) for j, p in enumerate(P)], [(0, 0, 1)] * 4, kind, 'spray%d' % (rng.random() < .5), [(t,) * 3] * 4, [0] * 4)
     return m
 

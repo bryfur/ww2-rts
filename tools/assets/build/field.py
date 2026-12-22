@@ -5,7 +5,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from works import *
 from yard import mound
-CON, TURF = ('plaster', (.60, .59, .54)), ('dirt', (.62, .74, .38))
+CON, TURF = ('plaster', (.37, .37, .32)), ('dirt', (.62, .74, .38))
 def slab(m, l, x0, y0, x1, y1, z0, z1, ch=.35, mat=CON):                # a block with chamfered upper edges
     if l > 1: return m.box(x0, y0, z0, x1, y1, z1, *mat, plain=l > 2)
     m.box(x0, y0, z0, x1, y1, z1 - ch, *mat, top=False); a = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; b = [(x0 + ch, y0 + ch), (x1 - ch, y0 + ch), (x1 - ch, y1 - ch), (x0 + ch, y1 - ch)]

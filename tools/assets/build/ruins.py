@@ -32,10 +32,13 @@ def burnt(L, D, seed, chimneys=((0.0, 5.2),), stand=.0, wall='logs', clay=False)
 def gutted(L, D, H, st, front, seed, mat='plaster', tint=.72, low=.55, page=1, chimneys=()):
     """A masonry house without roof and floors: empty windows, broken gables, rafters fallen in."""
     def f(l):
-        m = Mesh(page); m.coarse = l > 1; shell(m, l, L, D, H, mat, tint, seed, low=low); h = House(m, l, L, D, H, mat, tint); rr = front.split('/')
+        m = Mesh(page); m.coarse = l > 1; tops = shell(m, l, L, D, H, mat, tint, seed, low=low); h = House(m, l, L, D, H, mat, tint); rr = front.split('/')
         for k in 'fb':
             for i, row in enumerate(rr[:-1] if len(rr) > 1 else rr):
-                q = row.split(); [h.cell(k, -L * .48 + L * .96 * (j + .5) / len(q), i * st + (.9 if c not in 'DPA' else .05), 1.1 if c not in 'PA' else 2.2, 1.6 if c not in 'DPA' else 2.2, 'dark', 2, .035) for j, c in enumerate(q) if c != '.']
+                q = row.split()
+                for j, c in enumerate(q):
+                    u, w, t, z = -L * .48 + L * .96 * (j + .5) / len(q), 1.1 if c not in 'PA' else 2.2, 1.6 if c not in 'DPA' else 2.2, i * st + (.9 if c not in 'DPA' else .05); t = min(t, min(tops[k](u - w / 2), tops[k](u + w / 2)) - z - .15)
+                    if c != '.' and t > .4: h.cell(k, u, z, w, t, 'dark', 2, .035)      # only as high as the wall still stands
         if l < 2: r = random.Random(seed); [m.beam((r.uniform(-.4, .4) * L, -D * .42, H * r.uniform(.4, .8)), (r.uniform(-.4, .4) * L, D * r.uniform(.0, .4), r.uniform(.5, 2)), .18, .22, 'flat', CHAR, ends=False) for _ in range((9, 5)[l])]
         if l < 3: [m.box(x - .35, -.3, 0, x + .35, .3, z, 'brick', .6, top='felt') for x, z in chimneys]; s = Mesh(page); rubble(s, l, L * .5, 2.0, 1.0, seed + 9, mat, .6, 26); m.put(s, 0, (L * .1, -D / 2 - 1.2, 0))
         m.shadow(rays=20 if l < 2 else 8); return m

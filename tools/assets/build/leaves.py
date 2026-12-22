@@ -13,15 +13,15 @@ OUT = FOLDER
 def oval(p=1.0, wide=.32, tip=.6): return [(t, wide * math.sin(math.pi * t ** tip) ** p) for t in np.linspace(0, 1, 6)]
 OAK = [(0, .02), (.14, .07), (.24, .17), (.32, .11), (.46, .25), (.55, .15), (.70, .28), (.79, .19), (.90, .17), (1, .03)]
 LEAF = {   # outline, length, how many on a card, twig length share, colours dark/light (sRGB), bark painter
-    'oak': dict(shape=OAK, size=.125, n=360, col=((.20, .255, .095), (.375, .425, .165)), twig=(.33, .29, .235)),
-    'beech': dict(shape=oval(1, .33, .8), size=.09, n=560, col=((.17, .245, .085), (.35, .435, .15)), twig=(.40, .37, .33)),
-    'lime': dict(shape=oval(.6, .46, .5), size=.095, n=480, col=((.215, .285, .105), (.41, .47, .20)), twig=(.32, .28, .23)),
-    'birch': dict(shape=oval(1.2, .40, .55), size=.062, n=620, col=((.235, .30, .105), (.46, .50, .21)), twig=(.30, .22, .19), hang=1),
-    'poplar': dict(shape=oval(1.1, .46, .5), size=.085, n=520, col=((.20, .27, .095), (.40, .46, .175)), twig=(.40, .37, .31), up=1),
-    'willow': dict(shape=oval(1, .10, .9), size=.13, n=620, col=((.22, .275, .14), (.42, .465, .27)), twig=(.42, .37, .24), up=1),
-    'apple': dict(shape=oval(.8, .30, .8), size=.085, n=460, col=((.205, .265, .11), (.385, .435, .20)), twig=(.31, .275, .24)),
-    'alder': dict(shape=oval(.7, .42, .9), size=.09, n=500, col=((.145, .21, .085), (.295, .36, .145)), twig=(.27, .24, .215)),
-    'thorn': dict(shape=OAK, size=.07, n=560, col=((.185, .245, .095), (.37, .42, .175)), twig=(.32, .28, .235)),
+    'oak': dict(shape=OAK, size=.125, n=360, col=((.21, .262, .095), (.395, .445, .175)), twig=(.33, .29, .235)),
+    'beech': dict(shape=oval(1, .33, .8), size=.09, n=560, col=((.195, .265, .085), (.385, .46, .16)), twig=(.40, .37, .33)),
+    'lime': dict(gold=0.07, shape=oval(.6, .46, .5), size=.095, n=480, col=((.245, .312, .105), (.455, .51, .21)), twig=(.32, .28, .23)),
+    'birch': dict(gold=0.09, shape=oval(1.2, .40, .55), size=.062, n=620, col=((.262, .322, .11), (.5, .545, .22)), twig=(.30, .22, .19), hang=1),
+    'poplar': dict(gold=0.06, shape=oval(1.1, .46, .5), size=.085, n=520, col=((.235, .305, .1), (.445, .505, .19)), twig=(.40, .37, .31), up=1),
+    'willow': dict(shape=oval(1, .10, .9), size=.13, n=620, col=((.25, .305, .16), (.45, .495, .29)), twig=(.42, .37, .24), up=1),
+    'apple': dict(shape=oval(.8, .30, .8), size=.085, n=460, col=((.232, .278, .118), (.42, .46, .215)), twig=(.31, .275, .24)),
+    'alder': dict(shape=oval(.7, .42, .9), size=.09, n=500, col=((.17, .232, .09), (.335, .4, .155)), twig=(.27, .24, .215)),
+    'thorn': dict(shape=OAK, size=.07, n=560, col=((.205, .258, .098), (.4, .445, .185)), twig=(.32, .28, .235)),
     'olive': dict(shape=oval(1, .11, .9), size=.09, n=620, col=((.225, .255, .165), (.44, .465, .34)), twig=(.42, .39, .34))}
 
 def scene():
@@ -95,6 +95,7 @@ def leafy(kind, seed, card):
         at, d = pts[rng.randrange(len(pts))]; g = math.atan2(d[1], d[0]); a = g + rng.choice((-1, 1)) * rng.uniform(.3, 1.15) * (.6 if q.get('hang') or q.get('up') else 1); z = .02 + .5 * i / q['n']; L = size * rng.uniform(.75, 1.2); tilt = rng.uniform(.45, 1.0); roll = rng.uniform(-.7, .7)
         dx = np.array([math.cos(a), math.sin(a)]); nx = np.array([-dx[1], dx[0]]); at = at[:2] + dx * size * .12; at = np.clip(at, .04, .93)
         k = .42 + .58 * (i / q['n']) ** .8; deep = .76 + .24 * (i / q['n']) ** .7; col = lo + (hi - lo) * min(1, max(0, k * rng.uniform(.45, 1.15))); col = col * np.array([1 + rng.uniform(-.06, .10), 1, 1 + rng.uniform(-.10, .05)]); order = .12 + .86 * rng.random()
+        if rng.random() < q.get('gold', .035): col = np.array((.60, .52, .17)) * rng.uniform(.75, 1.1); order = .97       # the first yellow leaves of September; they fall first
         for sd in (-1, 1):                                              # two halves folded at the rib, one catching more light
             P = [(at[0] + dx[0] * u * L * tilt, at[1] + dx[1] * u * L * tilt, z) for u, _ in q['shape']] + [(at[0] + dx[0] * u * L * tilt + nx[0] * sd * v * L * (1 - sd * roll * .35), at[1] + dx[1] * u * L * tilt + nx[1] * sd * v * L * (1 - sd * roll * .35), z) for u, v in reversed(q['shape'])]
             t.poly(P if sd < 0 else P[::-1], np.clip(col * (1.10 if sd * (nx[1] - .3 * nx[0]) > 0 else .90), 0, 1), order, deep)
@@ -118,7 +119,7 @@ def needles(kind, seed, card):
     rng = random.Random(seed); t = Twig(); m = 1 / card
     def needle(a, g, L, w, z, col, order, shade): d = np.array([math.cos(g), math.sin(g)]); n = np.array([-d[1], d[0]]) * w / 2; e = a + d * L; t.poly([(*(a - n), z), (*(e - n * .3), z), (*(e + n * .3), z), (*(a + n), z)], np.clip(col, 0, 1), order, shade)
     if kind == 'pine':                                                  # tufts of long needles at the ends of rising shoots
-        S = twigs(rng, up=1, n=10, spread=1.25); lo, hi = np.array((.165, .215, .13)), np.array((.36, .415, .245))
+        S = twigs(rng, up=1, n=10, spread=1.25); lo, hi = np.array((.195, .235, .12)), np.array((.42, .455, .235))
         for p, a, b in S:
             for i in range(len(p) - 1): t.stick(p[i], p[i + 1], a, a * .8, (.40, .285, .19), 0)
         tips = [(p[-1][:2], p[-1] - p[-2]) for p, *_ in S] + [(p[i][:2], p[i] - p[i - 1]) for p, *_ in S for i in range(3, len(p) - 1, 1)]; rng.shuffle(tips)
@@ -126,7 +127,7 @@ def needles(kind, seed, card):
             g = math.atan2(d[1], d[0]); k = q / len(tips); at = np.clip(at, .10, .90)
             for i in range(46): f = rng.random(); needle(at - np.array([math.cos(g), math.sin(g)]) * .10 * m * f, g + rng.gauss(0, .72), .105 * m * rng.uniform(.7, 1.1), .0085 * m, .02 + .4 * k + .001 * i, (lo + (hi - lo) * rng.random() ** .8) * (.74 + .36 * k), 0, .75 + .25 * k)
     elif kind in ('spruce', 'fir', 'larch'):                            # a flat bough: side shoots in pairs, each a brush of short needles
-        lo, hi = {'spruce': ((.15, .205, .125), (.355, .42, .23)), 'fir': ((.10, .165, .125), (.27, .345, .225)), 'larch': ((.235, .30, .125), (.47, .52, .235))}[kind]; lo, hi = np.array(lo), np.array(hi); S = []
+        lo, hi = {'spruce': ((.165, .215, .115), (.38, .435, .215)), 'fir': ((.13, .19, .125), (.325, .39, .23)), 'larch': ((.235, .30, .125), (.47, .52, .235))}[kind]; lo, hi = np.array(lo), np.array(hi); S = []
         main = [np.array([.5 + .012 * math.sin(i), .02 + i * .094]) for i in range(11)]; S.append((main, .013, .004)); n = 15
         for i in range(n):
             for sd in (-1, 1):
@@ -148,9 +149,32 @@ def needles(kind, seed, card):
                 for k in range(26): f = rng.random(); at = (p[i - 1] * (1 - f) + p[i] * f)[:2]; d = p[i] - p[i - 1]; needle(at, math.atan2(d[1], d[0]) + rng.gauss(0, .5), .07 * m * rng.uniform(.6, 1.2), .014 * m, .02 + rng.random() * .3, lo + (hi - lo) * rng.random(), 0, .6 + .4 * rng.random())
     else:                                                               # reeds: stalks, long leaves, brown plumes
         for i in range(70):
-            x = rng.uniform(.06, .94); g = math.pi / 2 + rng.gauss(0, .10); L = rng.uniform(.55, .92); z = i * .004; a = np.array([x, .01]); d = np.array([math.cos(g), math.sin(g)]); c = np.array((.40, .43, .22)) * rng.uniform(.6, 1.15); needle(a, g, L, .008, z, c, .1 + .5 * rng.random(), .5 + .5 * i / 70)
-            for q in range(5): needle(a + d * L * rng.uniform(.25, .8), g + rng.choice((-1, 1)) * rng.uniform(.25, .7), rng.uniform(.16, .30), .014, z + .001, c * rng.uniform(.8, 1.2), .1 + .5 * rng.random(), .5 + .5 * i / 70)
-            if rng.random() < .55: [needle(a + d * L * rng.uniform(.9, 1), g + rng.gauss(0, .25), .085, .012, z + .002, np.array((.40, .31, .24)) * rng.uniform(.8, 1.2), 0, 1) for _ in range(6)]
+            x = rng.uniform(.06, .94); g = math.pi / 2 + rng.gauss(0, .10); L = rng.uniform(.55, .92); z = i * .004; a = np.array([x, .01]); d = np.array([math.cos(g), math.sin(g)]); c = np.array((.47, .49, .25)) * rng.uniform(.75, 1.2); needle(a, g, L, .008, z, c, .1 + .5 * rng.random(), .8 + .2 * i / 70)
+            for q in range(5): needle(a + d * L * rng.uniform(.25, .8), g + rng.choice((-1, 1)) * rng.uniform(.25, .7), rng.uniform(.16, .30), .014, z + .001, c * rng.uniform(.8, 1.2), .1 + .5 * rng.random(), .8 + .2 * i / 70)
+            if rng.random() < .55: [needle(a + d * L * rng.uniform(.9, 1), g + rng.gauss(0, .25), .085, .012, z + .002, np.array((.50, .40, .31)) * rng.uniform(.8, 1.2), 0, 1) for _ in range(6)]
+    return t
+def floor(what, seed):
+    """Fern, bramble and long grass, as seen from the side, rooted at the bottom of the picture (a unit square; grass: 144 x 224 texels)."""
+    rng = random.Random(seed); t = Twig(); P2 = lambda a, L: a + np.array([math.cos(L[0]), math.sin(L[0])]) * L[1]
+    if what == 'fern':
+        for i in range(9):                                              # fronds arching out from one root
+            g = math.pi / 2 + (i - 4) * .27 + rng.gauss(0, .06); p = np.array([.5 + (i - 4) * .012, .02]); bend = -(i - 4) * .035 + rng.gauss(0, .01); L = rng.uniform(.80, .95) * (1 - .035 * abs(i - 4)); n = 22; z = .02 + .05 * ((i * 5) % 9); c0 = np.array((.30, .37, .12)) * rng.uniform(.75, 1.2); c0 = c0 if rng.random() > .2 else np.array((.46, .40, .16))
+            for k in range(n):
+                q = p + np.array([math.cos(g), math.sin(g)]) * L / n; g -= bend; w = .16 * math.sin(math.pi * min(1, (k + 2) / n) ** .8) * (1 - k / n * .3); t.stick((*p, z), (*q, z), .004, .004, c0 * .7)
+                for sd in (-1, 1): a = g + sd * 1.15; e = p + np.array([math.cos(a), math.sin(a)]) * w; d = np.array([math.cos(g), math.sin(g)]) * .017; t.poly([(*(p - d), z), (*(e), z), (*(p + d), z)][::sd], np.clip(c0 * rng.uniform(.8, 1.2) * (1.08 if sd > 0 else .92), 0, 1), .3 + .5 * rng.random(), .8)
+                p = q
+    elif what == 'bramble':
+        for i in range(11):
+            g = math.pi / 2 + rng.uniform(-1.0, 1.0); p = np.array([rng.uniform(.3, .7), .02]); bend = (g - math.pi / 2) * -.12; z = .02 + .03 * i
+            for k in range(9):
+                q = p + np.array([math.cos(g), math.sin(g)]) * .085; g -= bend; q = np.clip(q, .05, .92); t.stick((*p, z), (*q, z), .006, .005, (.36, .22, .18))
+                for _ in range(5): a = rng.uniform(0, 6.28); L = rng.uniform(.055, .085); d = np.array([math.cos(a), math.sin(a)]); m = np.array([-d[1], d[0]]) * L * .42; o = p + (q - p) * rng.random(); o = np.clip(o, .08, .90); c = np.array((.24, .30, .11)) + (np.array((.44, .46, .18)) - np.array((.24, .30, .11))) * rng.random(); t.poly([(*o, z + .01), (*(o + d * L * .5 - m), z + .01), (*(o + d * L), z + .01), (*(o + d * L * .5 + m), z + .01)], c, .2 + .7 * rng.random(), .8)
+                p = q
+    else:
+        for i in range(150):
+            g = math.pi / 2 + rng.gauss(0, .16); p = np.array([rng.uniform(.10, .90), .0]); L = rng.uniform(.55, 1.42); n = 5; bend = rng.gauss(0, .10); z = .002 * i; c = np.array((.46, .43, .20)) * rng.uniform(.7, 1.25) if rng.random() < .55 else np.array((.36, .40, .15)) * rng.uniform(.7, 1.2); w = .007
+            for k in range(n): q = p + np.array([math.cos(g), math.sin(g)]) * L / n; q[0] = min(.97, max(.03, q[0])); g += bend; t.poly([(p[0] - w, p[1], z), (p[0] + w, p[1], z), (q[0] + w * .75, q[1], z), (q[0] - w * .75, q[1], z)], np.clip(c * (.7 + .4 * k / n), 0, 1), .15, .7 + .3 * k / n); p, w = q, w * .78
+            if rng.random() < .35: [t.poly([(p[0] - .006, p[1], z + .001), (p[0] + rng.uniform(-.01, .02), p[1] + .05, z + .001), (p[0] + .006, p[1], z + .001)], np.array((.55, .47, .30)) * rng.uniform(.8, 1.1), 0, 1) for _ in range(3)]
     return t
 def bough(kind, seed, card, mats):
     """A branch 1.75 times as large, made of cards that wear the twigs already painted. In the plane z = 0 of a unit square."""
@@ -203,6 +227,7 @@ def main(only=None):
     save(); cards = [glow('card base', cb), glow('card order', co), glow('card bare', cw)]; col = bpy.context.scene.collection
     for k in kinds:
         for i in (0, 1): o = bough(k, 70 + i, 1, None).object('bough', col, 'trees'); shot(k, f'bough{i}', [o], cards, .5, .5, 1.0); bpy.data.objects.remove(o)
+        for part, what in (('top', 'fern'), ('top1', 'bramble'), ('dead', 'grass')) if k == 'reed' else (): o = floor(what, 90).object(); shot(k, part, [o], twigm, .5, .5 if part != 'dead' else .5 * 224 / 144, 1.0); bpy.data.objects.remove(o)
         for i, n in enumerate(trees.of(k)[:2]):
             c = trees.TREES[n]()
             if not isinstance(c, tree.Crown): continue

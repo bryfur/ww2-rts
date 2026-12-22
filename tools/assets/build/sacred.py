@@ -13,7 +13,7 @@ from folk import *
 def around(cx, cy, r, n, turn=0.0): return [(cx + r * math.cos(6.283185 * k / n + turn), cy + r * math.sin(6.283185 * k / n + turn)) for k in range(n)]
 def lathe(m, l, cx, cy, prof, n, mat, tint=1.0, a=0.0, turn=0.0, smooth_=True):
     """A turned body: prof = [(radius, height)] from below up."""
-    n = max(4, round(n * (1, .75, .5, .5)[l]) // 2 * 2); prof = prof if l < 2 else [prof[0], max(prof, key=lambda p: p[0]), prof[-1]] if len(prof) > 3 else prof
+    n = n if n <= 4 else max(6, round(n * (1, .75, .5, .5)[l]) // 2 * 2); prof = prof if l < 2 else [prof[0], max(prof, key=lambda p: p[0]), prof[-1]] if len(prof) > 3 else prof
     clean = [prof[0]] + [q for p, q in zip(prof, prof[1:]) if q != p]
     for i, ((r0, z0), (r1, z1)) in enumerate(zip(clean, clean[1:])):
         A, B = around(cx, cy, r0, n, turn), around(cx, cy, r1, n, turn); dz = z1 - z0; sl = (r0 - r1) / (math.hypot(r0 - r1, dz) or 1); cz = dz / (math.hypot(r0 - r1, dz) or 1)

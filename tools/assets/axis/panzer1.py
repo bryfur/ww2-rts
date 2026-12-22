@@ -175,4 +175,8 @@ def normal(line):
     a, b = Vector(line[0]), Vector(line[1]); d = b - a; return (d.z, 0, -d.x) if d.x < 0 else (-d.z, 0, d.x)
 
 
-KINDS = {'Pz1': (lambda v: build(v, A), 'german1939', (5.2, 1.1, 0)), 'Pz1.1': (lambda v: build(v, B), 'german1939', (9.4, 2.2, .3)), 'PzCommand': (lambda v: build(v, B, True), 'german1939', (6.7, 3.4, .5))}
+def loaded(v, extra):
+    build(v, B); stowage(v.part('hull'), T(-1.40, 0, 1.345) @ R('Y', -3), 1.2, 1.0, extra)
+
+
+KINDS = {'Pz1': (lambda v: build(v, A), 'german1939', (5.2, 1.1, 0)), 'Pz1.1': (lambda v: build(v, B), 'german1939', (9.4, 2.2, .3)), 'Pz1.2': (lambda v: loaded(v, 4), 'german1939', (2.9, 7.7, .8)), 'PzCommand': (lambda v: build(v, B, True), 'german1939', (6.7, 3.4, .5))}

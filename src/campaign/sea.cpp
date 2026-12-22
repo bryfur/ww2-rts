@@ -48,19 +48,27 @@ template <class F> void Campaign::ashore(F f) {
     }
     for (auto& a : answers) if (a.war) v.pledged[a.nation] |= 1ull << a.victim;
     // Where the armies on the coast would like ships' guns: enemies they know of, by whom their own divisions stand.
-    for (int n = 1; n < kNations; ++n) if (v.foes[size_t(n)] && !known[size_t(n)].empty()) for (size_t i = 0; i < units.size(); ++i) {
+    for (int n = 1; n < kNations; ++n) if (v.foes[size_t(n)] && !known[size_t(n)].empty()) {
+    std::vector<navy::Need> wanted;
+    for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
         const Report& r = known[size_t(n)][i];
         if (r.cell < 0 || !beach_[size_t(r.cell)] || u.gone_() || !against(uint8_t(n), u.nation) || (hour - r.hour > 24 && !(r.flags & Report::Peace))) continue;
         int worth = 0;
         for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? r.cell : ground->step(r.cell, d); q >= 0) for (int j : at(q)) if (friends(uint8_t(n), units[size_t(j)].nation)) worth += units[size_t(j)].assault == r.cell ? 600 : 150;
-        if (worth) v.needs.push_back({uint8_t(n), {int32_t(ground->mapX(r.cell)), int32_t(ground->mapY(r.cell))}, worth});
+        if (worth) wanted.push_back({uint8_t(n), {int32_t(ground->mapX(r.cell)), int32_t(ground->mapY(r.cell))}, worth});
     }
+    std::stable_sort(wanted.begin(), wanted.end(), [](auto& a, auto& b) { return a.worth > b.worth; });
+    for (auto& w : wanted) if (v.needs.empty() || std::none_of(v.needs.begin(), v.needs.end(), [&](auto& o) { return o.nation == w.nation && o.at == w.at; })) { v.needs.push_back(w); if (std::count_if(v.needs.begin(), v.needs.end(), [&](auto& o) { return o.nation == n; }) >= 10) break; }
+    }
+    auto seaDay = [&](int i) { uint64_t h = (seed * 0x9e3779b97f4a7c15ull) ^ uint64_t(hour / 24) << 20 ^ uint64_t(i) * 0xbf58476d1ce4e5b9ull; h ^= h >> 31, h *= 0x94d049bb133111ebull, h ^= h >> 29; return float(h >> 40) / 16777216.0f; };
     // Bombers by day. Those the armies have work for spare a third of their aircraft.
     if (!night()) for (size_t i = 0; i < wings.size(); ++i) {
         const Wing& w = wings[i];
         if ((w.role != Role::Dive && w.role != Role::Bomber) || !v.foes[w.nation] || w.planes < 5 || w.cell < 0) continue;
-        const int spare = w.sortie == Sortie::Rest ? w.planes : w.planes / 3;
+        // One group in eight is given to the sea on a day; more, and the armies would miss them [ours].
+        if (seaDay(int(i)) > 0.125f) continue;
+        const int spare = w.sortie == Sortie::Rest ? w.planes : w.planes / 2;
         if (spare >= 4) v.planes.push_back({int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.reach, int16_t(spare), w.quality, w.role == Role::Dive, false});
     }
     f(v);

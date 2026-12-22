@@ -305,6 +305,10 @@ private:
     void minefields(const Shore& s);
     void raids(const Shore& s);
     std::vector<std::vector<int32_t>> needs_;                   // [nation][sea]: the enemy's strength at home there, looked at twice a day
+    struct Shared { std::vector<Point> theirs; std::vector<double> mine; };         // of a nation: harbours of its enemies that count; strength of its side by sea
+    std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved
+    mutable std::vector<std::pair<int32_t, int32_t>> clear_;    // sight() by area, for the hour clearHour_
+    mutable int clearHour_ = -1;
     std::vector<std::pair<int32_t, Ship>> after_;               // ships as they will be when the hour is over
     std::vector<std::pair<int32_t, Battery>> works_;            // and batteries
     Ship& will(int ship);

@@ -292,7 +292,7 @@ void Navy::meetings(const Shore& s) {
     for (int a : field) {
         const Squadron& q = squadrons[size_t(a)];
         if (q.kind == Kind::Submarine) continue;
-        for (int b : field) if (b != a && s.enemies(q.nation, squadrons[size_t(b)].nation) && squadrons[size_t(b)].kind != Kind::Submarine) {
+        if (q.sea()) for (int b : field) if (b != a && std::abs(at[size_t(a)].x - at[size_t(b)].x) < 150000 && s.enemies(q.nation, squadrons[size_t(b)].nation) && squadrons[size_t(b)].kind != Kind::Submarine) {
             const Squadron& o = squadrons[size_t(b)];
             if (!q.sea() || (o.sea() && b < a) || apart(at[size_t(a)], at[size_t(b)]) > 150000) continue;
             if (!o.sea() && q.task.order != Order::Strike) continue;      // ships in harbour are left alone by whoever only passes
@@ -340,7 +340,7 @@ void Navy::meetings(const Shore& s) {
     // Submarines: a chance for each target that passes, and then the hunt.
     for (int a : field) if (const Squadron& u = squadrons[size_t(a)]; u.kind == Kind::Submarine && u.sea()) for (int b : field) {
         const Squadron& o = squadrons[size_t(b)];
-        if (!s.enemies(u.nation, o.nation) || !o.sea() || apart(at[size_t(a)], at[size_t(b)]) > 90000) continue;
+        if (!o.sea() || std::abs(at[size_t(a)].x - at[size_t(b)].x) > 90000 || !s.enemies(u.nation, o.nation) || apart(at[size_t(a)], at[size_t(b)]) > 90000) continue;
         double near = 1e18; int when = 0;
         for (int t = 150; t < 3600; t += 300) { const Pose x = lead(a, t), y = lead(b, t); if (const double d = std::hypot(x.x - y.x, x.y - y.y); d < near) near = d, when = t; }
         if (near > 9000) continue;

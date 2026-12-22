@@ -31,6 +31,13 @@ void Navy::staffs(const Shore& s) {
             }
         }
     }
+    shared_.assign(size_t(kNations), {});
+    for (int n = 1; n < kNations; ++n) if (s.war(uint8_t(n))) {
+        Shared& v = shared_[size_t(n)];
+        v.mine.assign(seas, 0);
+        for (auto& e : book->ports) if (!e.station && e.size >= 3 && s.enemies(uint8_t(n), holder(s, e.at))) v.theirs.push_back(e.at);
+        for (auto& o : squadrons) if (!o.ships.empty() && o.station < 0 && o.home >= 0 && s.allied(uint8_t(n), o.nation)) if (const int b = book->basin(book->ports[size_t(o.home)].at); b >= 0) v.mine[size_t(b)] += strength(o);
+    }
     for (int k = 0; k < int(squadrons.size()); ++k) if (const Squadron& q = squadrons[size_t(k)]; !q.ships.empty() && q.station < 0) {
         const bool first = hour == s.first();
         if (first || (hour + k) % 3 == 0 || (q.sea() && q.task.order == Order::Stay && q.path.size() < 2)) think(s, k);
@@ -132,12 +139,11 @@ void Navy::think(const Shore& s, int k) {
         const double ours = strength(q);
         const auto& files = known[me];
         // How much of the strength in a sea is the enemy's, and how near his harbours one would be: nobody but submarines goes there lightly.
-        std::vector<double> mine(book->basins.size(), 0.0);
-        for (auto& o : squadrons) if (s.allied(me, o.nation) && !o.ships.empty() && o.station < 0 && o.home >= 0) if (const int b = book->basin(book->ports[size_t(o.home)].at); b >= 0) mine[size_t(b)] += strength(o);
+        const std::vector<double>& mine = shared_[me].mine;
         auto share = [&](int b) { return b < 0 || needs_.empty() ? 0.0 : needs_[me][size_t(b)] / (10.0 + needs_[me][size_t(b)] + mine[size_t(b)]); };
         auto danger = [&](Point p) {
             double near = 1e18;
-            for (auto& e : book->ports) if (!e.station && e.size >= 3) if (const double d = apart(e.at, p) / 1852; d < near && s.enemies(me, holder(s, e.at))) near = d;
+            for (Point e : shared_[me].theirs) if (std::abs(e.x - p.x) < 1200000) near = std::min(near, apart(e, p) / 1852);
             // The weaker one fears the other's fleet there; everybody fears the mines, aircraft and submarines of a coast, the more the more a ship is worth.
             const int b = book->basin(p);
             const double much = b < 0 || needs_.empty() ? 0 : needs_[me][size_t(b)] / (needs_[me][size_t(b)] + 200.0);
@@ -171,7 +177,7 @@ void Navy::think(const Shore& s, int k) {
         // Guns for the army: whoever has them and is not needed for the fleet. Heavy old ships first; destroyers when nothing better offers.
         if (c.guns.calibre >= 100 && q.kind != Kind::Submarine) for (auto& n : s.needs) if (s.allied(me, n.nation)) {
             const double d = apart(here, n.at) / 1852;
-            if (d > 250) continue;
+            if (d > 250 || (major(q.kind) && c.knots > 25 && d > 120)) continue;
             const bool old = c.knots < 22 && c.guns.calibre >= 200;
             const double value = (old ? 62 : q.kind == Kind::Gunboat ? 45 : q.kind == Kind::Destroyer ? 34 : 20) + std::min(25.0, n.worth / 40.0) - d * 0.1 - danger(n.at) * 0.5;
             idea(Order::Support, n.at, 0, Why::Land, value);

@@ -372,8 +372,10 @@ app::Paper Ui::attackPaper(app::Game& g, const std::vector<int>& turns) const {
     if (told > ours + ours / 5) q.text += say(ours ? " %d more have their orders, but are not within 200 km of the border." : " %d have their orders, but are not within 200 km of the border.", told - ours);
     q.text += say(" We know of %d divisions on the other side.", theirs);
     std::string help;
-    for (auto& o : c.timeline) if (!o.done && o.what == Turn::War && o.against == g.nation && o.hour < t.hour + 10 * 24 && !c.enemies(g.nation, o.nation)) help += (help.empty() ? "" : " and ") + the(c.nations[o.nation].name);
-    if (!help.empty()) q.text += "\n" + capital(help) + " have promised to stand by " + victim + ".";
+    auto adds = [&](uint8_t n) { if (!is(n) && help.find(c.nations[n].name) == std::string::npos) help += (help.empty() ? "" : " and ") + the(c.nations[n].name); };
+    if (c.cabinets) { for (int i : turns) for (uint8_t n : c.wouldFight(g.nation, c.timeline[size_t(i)].against)) adds(n); }
+    else for (auto& o : c.timeline) if (!o.done && o.what == Turn::War && o.against == g.nation && o.hour < t.hour + 10 * 24 && !c.enemies(g.nation, o.nation)) help += (help.empty() ? "" : " and ") + the(c.nations[o.nation].name);
+    if (!help.empty()) q.text += "\n" + capital(help) + (help.find(" and ") == std::string::npos ? " has" : " have") + " promised to stand by " + victim + ".";
     for (auto& o : c.timeline) if (!o.done && o.what == Turn::Enter && o.nation != g.nation && is(o.against) && !c.enemies(g.nation, o.nation)) q.text += "\n" + capital(the(c.nations[o.nation].name)) + " has agreed to take its share.";
     std::string joins;
     for (int i : turns) for (auto& a : c.answers) if (a.war && a.victim == c.timeline[size_t(i)].against && (!a.by || a.by == g.nation) && a.nation != g.nation && !is(a.nation) && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation) && help.find(c.nations[a.nation].name) == std::string::npos && joins.find(c.nations[a.nation].name) == std::string::npos)
@@ -422,7 +424,11 @@ void Ui::decisions(app::Game& g) {
         g.answers.erase(g.answers.begin() + long(k)), std::erase_if(g.papers, [&](auto& q) { return q.id == a.id; });
         if (!turn) {
             decided_.push_back(kWestDecided);
-            if (a.answer == 1) for (auto& t : c.timeline) if (!t.done && !t.choice && t.nation == g.nation && t.against && t.hour > kWest && (c.nations[t.against].name == "Belgium" || c.nations[t.against].name == "Netherlands" || c.nations[t.against].name == "Luxembourg")) t.hour = kWest;
+            if (a.answer == 1) for (const char* n : {"Belgium", "Netherlands", "Luxembourg"}) for (size_t k = 1; k < c.nations.size(); ++k) if (c.nations[k].name == n) {
+                bool there = false;                             // it is planned already: then it is brought forward
+                for (auto& t : c.timeline) if (!t.done && !t.choice && t.nation == g.nation && t.against == k) t.hour = std::min(t.hour, kWest), there = true;
+                if (!there) c.propose(g.nation, uint8_t(k), kWest / 24, "Attacks France through Belgium, the Netherlands and Luxembourg");
+            }
             g.report(a.answer ? "paper west: November" : "paper west: spring");
             continue;
         }
@@ -596,7 +602,8 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     add(theirs ? say("We know of %d divisions there, about %s men.", theirs, thousands(men).c_str()) : "We know little of its army.");
     body.push_back("");
     bool any = false;
-    for (auto& a : c.answers) if (a.war && a.victim == attack_ && (!a.by || a.by == g.nation) && a.nation != g.nation && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation))
+    if (c.cabinets) { for (uint8_t n : c.wouldFight(g.nation, uint8_t(attack_))) add("Our diplomats expect war with " + the(c.nations[n].name) + " within days."), any = true; }
+    else for (auto& a : c.answers) if (a.war && a.victim == attack_ && (!a.by || a.by == g.nation) && a.nation != g.nation && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation))
         add(capital(the(c.nations[a.nation].name)) + say(" would be at war with us within %d day%s.", a.days, a.days == 1 ? "" : "s")), any = true;
     if (!any) add("Nobody has given his word to help it.");
     const float h = (156 + float(body.size()) * 18) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);

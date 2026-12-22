@@ -119,6 +119,17 @@ template <class A> void Campaign::visit(A& a) {
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
     a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
     a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); for (auto& p : z.planes) a.number(p); a.number(z.control); });
+    // The governments, and what they did last week.
+    bool governed = bool(cabinets);
+    a.number(governed);
+    if (governed != bool(cabinets)) a.ok = false;               // begun with governments, or without
+    if (cabinets && a.ok) {
+        std::vector<uint8_t> bytes;
+        if (!A::reading) bytes = cabinets.states.save();
+        a.list(bytes, [&](uint8_t& b) { a.number(b); });
+        if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
+        a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); });
+    }
 }
 
 std::vector<uint8_t> Campaign::save() const {

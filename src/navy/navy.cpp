@@ -592,6 +592,7 @@ void Navy::plan(const Shore& s) {
     salvoes.clear(), blows.clear(), clashes.clear(), falls.clear(), coming.clear(), after_.clear(), works_.clear(), shot.clear();
     join(s);
     for (size_t i = 0; i < batteries.size(); ++i) if (Battery& b = batteries[i]; !b.given && !s.stands(b.unit, b.nation, b.at)) b.given = true;
+    if (s.weighed) shy.assign(s.shy.begin(), s.shy.end());
     staffs(s);
     if (!book->routes.empty()) escorts(s);
     for (size_t k = 0; k < squadrons.size(); ++k) {

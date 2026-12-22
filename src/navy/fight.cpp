@@ -507,6 +507,8 @@ void Navy::raids(const Shore& s) {
             if (f.hour < 0 || !s.enemies(g.nation, q.nation) || q.ships.empty() || !fit(q) || q.station >= 0 || q.kind == Kind::Submarine) continue;
             const int age = hour - f.hour;
             if (age > ((f.flags & Sight::Port) ? 48 : 3)) continue;
+            // A ship at her quay lies in a town. In September 1939 the Luftwaffe had orders to leave British ones alone there, and did.
+            if ((f.flags & Sight::Port) && g.nation < shy.size() && shy[g.nation] >> q.nation & 1) continue;
             const double d = apart(g.at, f.at) / 1000;
             if (d > g.reach) continue;
             double value = 0;

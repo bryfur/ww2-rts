@@ -189,6 +189,9 @@ public:
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
     std::vector<Need> needs;
     std::vector<Planes> planes;
+    // Once a day, `weighed`: whose harbours and towns it does not bomb, for fear of the answer.
+    bool weighed = false;
+    std::array<uint64_t, kNations> shy{};
     bool enemies(uint8_t a, uint8_t b) const { return foes[a] >> b & 1 || foes[b] >> a & 1; }
     bool allied(uint8_t a, uint8_t b) const { return a == b || (friends[a] >> b & 1); }
     bool lets(uint8_t a, uint8_t b) const { return allied(a, b) || (pledged[a] >> b & 1) || (pledged[b] >> a & 1); }
@@ -270,6 +273,7 @@ public:
     std::vector<Battery> batteries;
     std::vector<Mines> mines;
     std::vector<Flight> flights;
+    std::vector<uint64_t> shy;                                  // [nation]: Shore::shy, as last weighed
     std::vector<std::vector<Sight>> known;                      // [nation][squadron]; empty for those who keep none
     std::vector<Loss> losses;                                   // merchant ships too: ship -1, or -2 if a raider beyond the map took her
     std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning

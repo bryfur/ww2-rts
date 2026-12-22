@@ -14,15 +14,14 @@
 // Bytes `from` up to `to` of a file into memory at `into`. The page's own thread fetches, since the game leaves it free: a worker that waits
 // for the network itself never comes back to its browser's loop, and the answers it has read are never let go. Then `done` is 1 and `all` the
 // size of the whole file, or -1.
-static void ask(const char* path, double from, double to, uint8_t* into, std::atomic<int>* done, double* all) {
-    MAIN_THREAD_ASYNC_EM_ASM({
-        const path = UTF8ToString($0), from = $1, to = $2, into = $3 >>> 0, done = $4 >>> 2, all = $5 >>> 3;
+EM_JS(void, ww2_ask_piece, (const char* name, double from, double to, uint8_t* at, std::atomic<int>* flag, double* size), {
+        const path = UTF8ToString(name), into = at >>> 0, done = flag >>> 2, all = size >>> 3;
         const end = n => { HEAPF64[all] = n; Atomics.store(HEAP32, done, 1); Atomics.notify(HEAP32, done); };
         if (typeof process == "object" && process.versions && process.versions.node) {         // a test without a browser
             try {
-                const fs = require("fs"), f = fs.openSync(path, "r"), n = fs.readSync(f, HEAPU8, into, to - from, from), size = fs.fstatSync(f).size;
+                const fs = require("fs"), f = fs.openSync(path, "r"), n = fs.readSync(f, HEAPU8, into, to - from, from), whole = fs.fstatSync(f).size;
                 fs.closeSync(f);
-                end(n < 0 ? -1 : size);
+                end(n < 0 ? -1 : whole);
             } catch (e) { end(-1); }
             return;
         }
@@ -33,12 +32,11 @@ static void ask(const char* path, double from, double to, uint8_t* into, std::at
             HEAPU8.set(b, into);
             end(Number(r.headers.get("Content-Range").split("/")[1]));
         }).catch(() => end(-1));
-    }, path, from, to, into, done, all);
-}
+})
 static double fetched(const std::string& path, uint64_t from, uint64_t to, uint8_t* into) {
     std::atomic<int> done = 0;
     double all = -1;
-    ask(path.c_str(), double(from), double(to), into, &done, &all);
+    MAIN_THREAD_ASYNC_EM_ASM({ ww2_ask_piece($0, $1, $2, $3, $4, $5); }, path.c_str(), double(from), double(to), into, &done, &all);
     while (!done) emscripten_futex_wait(&done, 0, INFINITY);
     return all;
 }

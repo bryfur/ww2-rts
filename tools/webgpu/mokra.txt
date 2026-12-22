@@ -22,6 +22,6 @@ shot save-6-reloaded
 click 469 428                       # Open
 wait 1
 shot save-7-list
-click 520 330
+click 520 270
 wait 5
 shot save-8-opened

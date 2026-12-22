@@ -489,7 +489,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
                 p.x = u.x, p.y = u.y;
                 continue;
             }
-            p.left = s.off > 0 && !attacked ? (walks && chance(h) < 0.5f ? verge + chance(hashOf(h, 7)) : -verge - (walks ? chance(hashOf(h, 7)) : 0)) : a.y - right;
+            if (s.off > 0 && !attacked && walks) {             // each file to its own side, the outer ones further out; guards outside of all
+                const float out = verge + (c.escort ? 3.2f : std::fabs(a.y) * 1.15f - 0.3f) + 0.3f * chance(hashOf(h, 7));
+                p.left = a.y > 0 ? out : -out;
+            } else p.left = s.off > 0 && !attacked ? -verge : a.y - right;
             const Spot u = onRoad(s, p, 0, p.h);
             p.x = u.x, p.y = u.y;
             continue;

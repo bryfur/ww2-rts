@@ -307,6 +307,8 @@ motorcycle	Poland	Sokol1000
 75 mm field	Italy	Field75Italian
 75 mm field	Ireland	Field18pdr
 75 mm field	*	Field75
+76 mm anti-aircraft	United Kingdom	Flak3inch
+76 mm anti-aircraft	Ireland	Flak3inch
 76 mm anti-aircraft	*	Flak76
 75 mm anti-aircraft	Poland	Flak75Platform Flak75Platform Flak75
 105 mm gun	Poland	Gun105Polish
@@ -349,6 +351,9 @@ limber	France	LimberFrench
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22
 50 mm mortar	Poland	Mortar46
+# The trench mortars of 1916 with which the 13th companies stood until the infantry guns came (names from oob); the coat of three colours ends with the order of July 1937, by when the guns had come.
+76 mm trench mortar	*	Minenwerfer76
+170 mm trench mortar	*	Minenwerfer170
 81 mm mortar	Poland	MortarPolish
 81 mm mortar	France	MortarFrench
 81 mm mortar	United Kingdom	MortarBritish

@@ -325,3 +325,6 @@ planes11.py cr30
 planes11.py ca111
 planes11.py z1007
 planes11.py z1007_1940
+minen.py light
+minen.py medium
+qf3.py qf3

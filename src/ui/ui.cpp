@@ -793,6 +793,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     }
     if (mod & SDL_KMOD_CTRL) return false;
     if (k == SDLK_K) { lock_(g); return true; }
+    if (k == SDLK_HOME && !aloft_ && g.war) return toFront(g);
     if (k == SDLK_G) return goToCall(v, g);
     if (k == SDLK_Z) return goBack(g);
     if (k == SDLK_N) { runOn(g); return true; }

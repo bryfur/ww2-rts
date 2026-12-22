@@ -97,6 +97,10 @@ def main(out, files):
     nl = np_ = npl = nv = ni = 0
     tasks, depths, shades, sizes = bytearray(), bytearray(), bytearray(), bytearray()
     seen = {}
+    for k, h in enumerate(heads):                           # a level that is no coarser than the one before is not needed
+        for j, m in enumerate(h['models']):
+            n = [len(files[k][1][f'm{j}_i{i}']) for i in range(len(m['levels']))]
+            while len(n) > 1 and n[-1] > n[-2]: n.pop(); m['levels'].pop()
     # Shapes in pieces, for a reader at the end of a line: first the far levels of everything, then the near ones of what is met together.
     pieces, piece = [[[], [], 0, 0]], {}
     MOST = 400000                                           # vertices in a piece, 8 MB: the graphics card has room for so many and changes them as they are wanted

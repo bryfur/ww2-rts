@@ -1,4 +1,4 @@
-// The fleets on the map: which ships are near the camera, squadrons as counters from far, their way, and a paper for the one that is chosen.
+// The fleets on the map: which ships are near the camera, squadrons as counters from far, and their way. Choosing them, their paper and their orders: src/ui/sea.cpp.
 #include "app/game.hpp"
 #include "campaign/campaign.hpp"
 #include "hulls.hpp"
@@ -16,36 +16,7 @@ public:
     void update(View& v, Game& g) override { gather(v, g), hulls_.update(v, g); }
     void draw(View& v, Game& g) override { hulls_.draw(v, g); }
     void under(View& v, Game& g) override { counters(v, g); }
-    void overlay(View& v, Game& g) override { paper(v, g); }
-    void begin(Game& g) override { g.squadron = -1, orders_.clear(); }
-    // Chosen with a click; what a click elsewhere with the right button may mean is then listed on the paper, to be given with another. All of
-    // this, and paper(), goes when the interface has its own.
-    bool event(const SDL_Event& e, View& v, Game& g) override {
-        if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE && g.squadron >= 0 && !g.sheet) { if (orders_.empty()) g.squadron = -1; orders_.clear(); return true; }
-        if (!g.war || !g.war->sea || g.sheet || g.front || (e.type != SDL_EVENT_MOUSE_BUTTON_DOWN)) return false;
-        const float x = e.button.x, y = e.button.y;
-        if (g.squadron >= 0) for (size_t i = 0; i < lines_.size(); ++i) if (lines_[i].has(x, y) && e.button.button == SDL_BUTTON_LEFT) {
-            if (i < orders_.size()) { if (orders_[i].ok) giveSea(g, g.squadron, orders_[i]), orders_.clear(); }
-            else releaseSea(g, g.squadron);
-            return true;
-        }
-        if (g.squadron >= 0 && sheet_.has(x, y)) return true;
-        if (e.button.button == SDL_BUTTON_RIGHT && g.squadron >= 0) {
-            double mx, my;
-            if (v.pick(x, y, mx, my)) orders_ = seaOrders(g, g.squadron, mx, my);
-            return !orders_.empty();
-        }
-        if (e.button.button != SDL_BUTTON_LEFT) return false;
-        for (size_t i = g.seaCounters.size(); i-- > 0;) if (const auto& c = g.seaCounters[i]; x >= c.x0 && x < c.x1 && y >= c.y0 && y < c.y1) {
-            size_t next = 0;                                    // the next one of a stack, each time it is clicked
-            for (size_t k = 0; k < c.squadrons.size(); ++k) if (c.squadrons[k] == g.squadron) next = (k + 1) % c.squadrons.size();
-            g.squadron = c.squadrons[next], g.formations.clear(), orders_.clear();
-            return true;
-        }
-        if (v.camera.dist < 45000) for (const Vessel& s : g.vessels) if (float sx, sy; s.key >= 0 && v.project(s.x, s.y, 5, sx, sy) && std::hypot(sx - x, sy - y) < 16 * v.scale) if (const int q = g.war->sea.ships[size_t(s.key)].squadron; q >= 0) { g.squadron = q, g.formations.clear(), orders_.clear(); return true; }
-        g.squadron = -1, orders_.clear();
-        return false;
-    }
+    void begin(Game& g) override { g.squadron = -1; }
     void shutdown(Gpu& gpu) override { hulls_.shutdown(gpu); }
 private:
     // The second of the hour that is laid out in the war's state.
@@ -222,58 +193,11 @@ private:
         ui::Paint p(v);
         std::vector<ui::Spot> way;
         for (Point o : n.ahead(g.squadron)) way.push_back({double(o.x), double(o.y)});
-        const SeaOrder* plan = orders_.empty() ? nullptr : &orders_[0];
         if (way.size() > 1) { Text::Pen pen{ui::alpha(ui::kBlue, 0.75f), ui::alpha(ui::kHalo, 0.6f), 2 * p.s, 9 * p.s}; p.stroke(line(p, way), 2.4f * p.s, 2.4f * p.s, pen); }
-        if (plan && plan->ok && plan->way.size() > 1) { way.clear(); for (auto [x, y] : plan->way) way.push_back({x, y}); Text::Pen pen{ui::kBlue, ui::alpha(ui::kHalo, 0.7f), 2 * p.s, 0, true}; p.arrow(line(p, way), 3 * p.s, 3 * p.s, 14 * p.s, pen); }
         if (q.task.reach > 0 && q.sea()) { Text::Pen pen{ui::alpha(ui::kBlue, 0.5f), 0, 0, 7 * p.s}; p.stroke(p.ring({double(q.task.at.x), double(q.task.at.y)}, q.task.reach, q.task.reach), 1.6f * p.s, 1.6f * p.s, pen); }
     }
     static std::vector<ui::Pixel> line(const ui::Paint& p, const std::vector<ui::Spot>& way) { std::vector<ui::Pixel> out; for (auto& s : way) out.push_back(p.at(s)); return out; }
 
-    // A plain paper for the chosen squadron, until the interface makes its own.
-    void paper(View& v, Game& g) {
-        if (g.trace && g.war) for (auto& c : g.seaCounters) { std::string who = g.war->sea.squadrons[size_t(c.squadron)].name; for (char& k : who) if (k == ' ') k = '_'; g.targets.push_back({"sea:" + who, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2}); }
-        lines_.clear(), sheet_ = {};
-        if (g.squadron < 0 || g.sheet || !g.war || size_t(g.squadron) >= g.war->sea.squadrons.size()) return;
-        const SeaPaper q = seaPaper(g, g.squadron);
-        if (q.title.empty()) { g.squadron = -1; return; }
-        ui::Paint p(v);
-        const float s = p.s, w = 330 * s, x0 = 12 * s, x = x0 + 16 * s;
-        const int most = std::min<int>(int(q.ships.size()), 9);
-        std::vector<std::string> text;
-        for (const std::string& k : {q.doing, q.why, q.next, q.last}) if (!k.empty()) for (auto& l : p.wrap(k, 12, w - 34 * s)) text.push_back(l);
-        const float h = (78 + float(text.size()) * 16 + float(most) * 30 + (orders_.empty() ? 0 : 26 + float(orders_.size()) * 21) + (q.ours && q.held ? 26 : 0) + (q.ours ? 22 : 0) + 14) * s;
-        const float y0 = std::max(90 * s, v.h - h - 90 * s);
-        sheet_ = {x0, y0, x0 + w, y0 + h}, p.sheet(sheet_, 21);
-        float y = y0 + 30 * s;
-        p.sign(x, y, q.title, 17), y += 19 * s;
-        p.type(x, y, q.sub, 11, ui::kFaint), y += 8 * s, v.text.line(x, y, x0 + w - 16 * s, y, s, ui::kRule), y += 17 * s;
-        for (auto& l : text) p.type(x, y, l, 12), y += 16 * s;
-        y += 8 * s;
-        for (int i = 0; i < most; ++i) {
-            const auto& l = q.ships[size_t(i)];
-            p.type(x, y, l.name, 12), p.type(x0 + w - 16 * s, y, l.state, 11, l.hull < 0.5f ? ui::kRed : ui::kFaint, ui::Right), y += 5 * s;
-            const float gw = (w - 62 * s) / 4;
-            const float all[4] = {l.hull, l.guns, l.fuel, l.shells};
-            for (int k = 0; k < 4; ++k) p.gauge({x + float(k) * (gw + 10 * s), y, x + float(k) * (gw + 10 * s) + gw, y + 5 * s}, all[k], k == 0 ? ui::kInk : ui::kBlue);
-            y += 25 * s;
-        }
-        if (int(q.ships.size()) > most) p.type(x, y - 6 * s, "and " + std::to_string(q.ships.size() - size_t(most)) + " more", 11, ui::kFaint);
-        if (!orders_.empty()) {
-            p.sign(x, y + 6 * s, "Orders for that place", 12, ui::kFaint), y += 24 * s;
-            for (auto& o : orders_) {
-                const ui::Rect r{x - 6 * s, y - 14 * s, x0 + w - 10 * s, y + 6 * s};
-                if (o.ok) v.text.box(r.x0, r.y0, r.x1, r.y1, ui::kWash);
-                p.type(x, y, o.text, 12, o.ok ? ui::kBlue : ui::kFaint), p.type(x0 + w - 16 * s, y, o.ok ? std::to_string(o.arrives + o.hours) + " h" : o.no, 11, o.ok ? ui::kInk : ui::kRed, ui::Right);
-                if (g.trace) g.targets.push_back({"sea:order" + std::to_string(lines_.size()), r.x0 + 20 * s, (r.y0 + r.y1) / 2});
-                lines_.push_back(r), y += 21 * s;
-            }
-        }
-        if (q.ours) { if (q.held) { const ui::Rect r{x - 6 * s, y - 14 * s, x + 170 * s, y + 6 * s}; while (lines_.size() < orders_.size()) lines_.push_back({}); v.text.box(r.x0, r.y0, r.x1, r.y1, ui::kWash), p.type(x, y, "Back to its command", 12, ui::kBlue), lines_.push_back(r), g.targets.push_back({"sea:release", r.x0 + 20 * s, (r.y0 + r.y1) / 2}), y += 22 * s; } p.type(x, y, "Right click on the map: orders", 11, ui::kFaint); }
-        g.targets.push_back({"sea:paper", x0 + 20, y0 + 20});
-    }
-    std::vector<SeaOrder> orders_;
-    std::vector<ui::Rect> lines_;
-    ui::Rect sheet_{};
     std::vector<Merchant> trade_;
     int find(View& v, const std::string& name) {
         for (auto& [n, i] : models_) if (n == name) return i;

@@ -40,7 +40,7 @@ void Ui::governments(app::Game& g) {
             }
             continue;
         }
-        if (!mine) continue;                                    // of what others have with one another the diary tells
+        if (!mine || !g.front) continue;                                    // of what others have with one another the diary tells
         app::Paper q;
         q.id = "crisis:" + w.id + "@" + std::to_string(k.opened), q.kind = app::Paper::Notice, q.from = "Foreign Office", q.title = capital(w.title), q.hour = c.hour, q.due = c.hour + 48;
         put(std::move(q));

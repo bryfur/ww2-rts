@@ -510,6 +510,26 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         else if (has({"mobilis", "mobiliz"})) q.what = Turn::Mobilise;
         c.timeline.push_back(q);
     }
+    // Bridges that stood prepared. The nearest one of its kind within half a kilometre is meant.
+    if (Table t; t.read(oob("bridges", "bridges.tsv"))) for (auto& r : t.rows) {
+        double x, y, near = 500;
+        map::project(t.number(r, "lon", 0), t.number(r, "lat", 0), x, y);
+        const bool rail = t.text(r, "kind") == "rail";
+        Campaign::Charge q{{}, t.text(r, "from").empty() ? c.start : hourOf(t.text(r, "from"), 0), t.text(r, "name")};
+        for (const map::Bridge& b : world.bridges(x - 500, y - 500, x + 500, y + 500, 6)) if (b.kind == (rail ? map::CrossingKind::RailBridge : map::CrossingKind::RoadBridge))
+            if (const double d = std::hypot(b.x - x, b.y - y); d < near) near = d, q.bridge.id = b.id, q.bridge.length = int16_t(std::min(b.length, 30000.0f)), q.bridge.cell = g->cellAt(b.x, b.y);
+        // On a frontier it belongs to the square on its side: at Tczew the far bank was Danzig's.
+        q.bridge.nation = nation(t.text(r, "nation"));
+        if (q.bridge.cell >= 0 && g->home[size_t(q.bridge.cell)] != q.bridge.nation) {
+            double best = 1e18;
+            int own_ = -1;
+            for (int d = 0; d < 8; ++d) if (const int n = g->step(q.bridge.cell, d); n >= 0 && g->home[size_t(n)] == q.bridge.nation) if (const double far = std::hypot(g->mapX(n) - x, g->mapY(n) - y); far < best) best = far, own_ = n;
+            if (own_ >= 0) q.bridge.cell = own_;
+        }
+        q.bridge.rail = rail, q.bridge.delay = int16_t(t.number(r, "delay", 60)), q.bridge.sure = int16_t(t.number(r, "sure", 900));
+        if (q.bridge.id && q.bridge.nation && q.bridge.cell >= 0) c.charges.push_back(q);
+        else notes.push_back("bridges.tsv: no bridge or no country for " + t.text(r, "name"));
+    }
     // Who had promised help to whom.
     Table h;
     if (!open(h, own("answers", "answers.tsv"))) return false;

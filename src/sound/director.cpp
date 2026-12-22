@@ -109,7 +109,7 @@ void Director::update(const Moment& m, Mixer& mix) {
     }
     on_.clear();
     for (const Wanted& w : wanted_) mix.loop(w.id, w.play), on_.push_back(w.id);
-    stats.grounds = int(places_.size()), stats.rumbles = int(rumbles_.size()), stats.loops = int(wanted_.size());
+    stats.grounds = int(places_.size()), stats.rumbles = int(rumbles_.size()), stats.loops = int(wanted_.size()), stats.work = int(work_);
     minutes_ = m.minutes;
 }
 

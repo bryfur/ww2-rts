@@ -51,9 +51,9 @@ void Campaign::supplies() {
                 if (track[size_t(q)] >= 100 && !front) haul[size_t(q)] = 0, rail.push_back(q);
                 else if (track[size_t(q)] < 100 && !front) {    // engineers work outwards from the railhead
                     // German railway troops put lines in Poland back at roughly 10 km a day each. Invented: others are slower;
-                    // the Soviet Union also has to change the gauge.
                     uint8_t o2 = owner[size_t(q)];
-                    int rate = o2 == soviet_ ? 9 : nations[o2].skill > 0 ? 30 : 15;
+                    // the Soviet Union also has to change the gauge. Without an enemy left they get on twice as fast.
+                    int rate = (o2 == soviet_ ? 9 : nations[o2].skill > 0 ? 30 : 15) * (quiet_[o2] ? 2 : 1);
                     track[size_t(q)] = uint8_t(std::min(100, track[size_t(q)] + rate));
                 }
             }
@@ -90,7 +90,9 @@ void Campaign::supplies() {
         const Type& t = types[size_t(u.type)];
         int a = area[size_t(u.cell)];
         if (!friends(u.nation, owner[size_t(u.cell)])) a = 0;
-        if (a && main[size_t(a)]) {
+        const bool guest = !a && friends(u.nation, owner[size_t(u.cell)]) && !war(owner[size_t(u.cell)]);        // an ally at peace, Malta say, feeds it
+        if (guest) u.cut = 0, u.supply = int16_t(std::min(1000, u.supply + 100));
+        else if (a && main[size_t(a)]) {
             u.cut = 0;
             // Horse columns reach less far than lorries.
             int f = flow[size_t(u.cell)];
@@ -101,7 +103,8 @@ void Campaign::supplies() {
             u.cut = int16_t(std::min(9999, u.cut + 6));
             if (a && stores[size_t(a)] > eaten[size_t(a)]) u.supply = int16_t(std::min(1000, u.supply + 60)), eaten[size_t(a)] += 6;
         }
-        u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 4 : 14)));       // bread, oats and cattle from the land
+        // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
+        u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 4 : 14) * std::clamp(144 - u.cut, 0, 96) / 96));
     }
     // What was eaten comes out of the stores of that pocket.
     for (size_t k = 0; k < g.cities.size(); ++k) {

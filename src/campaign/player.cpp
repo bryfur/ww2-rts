@@ -1,0 +1,216 @@
+// What a player can ask and order. Asking changes nothing; an order starts nothing before it has reached the troops.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+
+const char* words(Answer a) {
+    static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment"};
+    static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
+    return w[size_t(a)];
+}
+const char* words(Reason r) {
+    static const char* w[] = {"", "worn out", "tired from marching", "out of supply", "the enemy ahead is too strong", "no way there", "waiting for its neighbours", "surrounded", "overrun"};
+    return w[size_t(r)];
+}
+const char* words(Progress::Doing d) {
+    static const char* w[] = {"waiting", "marching", "fighting", "resting", "held up", "there", "by rail", "in battle", "gone"};
+    return w[size_t(d)];
+}
+
+std::string Campaign::place(int cell) const {
+    if (cell < 0) return "";
+    int best = -1;
+    float far = 1e9f;
+    for (size_t k = 0; k < ground->cities.size(); ++k) {
+        const City& c = ground->cities[k];
+        float d = float(ground->metres(c.cell, cell)) / 1000 - std::min(14.0f, float(c.people) / 25);         // the better known place, if it is about as near
+        if (d < far) far = d, best = int(k);
+    }
+    if (best < 0) return "";
+    const City& c = ground->cities[size_t(best)];
+    if (ground->apart(c.cell, cell) <= 1) return c.name;
+    static const char* side[] = {"east of ", "north-east of ", "north of ", "north-west of ", "west of ", "south-west of ", "south of ", "south-east of "};
+    return side[ground->direction(c.cell, cell)] + c.name;
+}
+
+// ---- A division -----------------------------------------------------------------------------------------------
+Reply Campaign::consider(int i, Mission m, int cell) const {
+    Reply r;
+    auto no = [&](Answer a) { r.answer = a; return r; };
+    if (i < 0 || size_t(i) >= units.size()) return no(Answer::Gone);
+    const Unit& u = units[size_t(i)];
+    if (u.gone_()) return no(Answer::Gone);
+    if (player && !friends(player, u.nation)) return no(Answer::Foreign);
+    if (u.state == State::Away) return no(Answer::InBattle);
+    if (u.train != Rail::None && u.train != Rail::Marching) return no(Answer::OnTrain);
+    if (u.state == State::Mobilising) return no(Answer::Mobilising);
+    if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
+    if (types[size_t(u.type)].kind == Type::Fortress && cell != u.cell) return no(Answer::Fortress);
+    if (uint8_t o = owner[size_t(cell)]; !friends(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
+    r.arrives = std::max<int>(1, nations[u.nation].planHours);
+    if (u.nextTarget >= 0 && u.nextMission == m && ground->apart(u.nextTarget, cell) <= 2) r.arrives = std::min<int>(r.arrives, u.nextIn);       // a small change to what is already on the wire
+    if (cell != u.cell) {
+        Unit t = u;                                             // a copy marches ahead
+        t.held = true;
+        if (!route(t, cell, types[size_t(u.type)].motorised || m != Mission::Attack) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
+        float h = 0;
+        int at_ = u.cell;
+        for (size_t k = t.path.size(); k-- > 0;) { float c = cost(t, at_, ground->direction(at_, t.path[k])); h += std::max(0.0f, c), at_ = t.path[k]; r.way.push_back(at_); }
+        r.march = int(std::lround(h));
+    }
+    if (m == Mission::Attack && war(u.nation)) {
+        float with = 0, there = worth(u.nation, cell) + 0.4f * std::max(0.0f, expected(u.nation, cell, 1) - float(fear_[u.nation][size_t(cell)]) / 10);
+        for (auto& o : units) if (friends(u.nation, o.nation) && o.inField() && o.state == State::Ready && (&o == &u || (o.mission == Mission::Attack && ground->apart(o.cell, cell) <= 2))) with += power(o, true);
+        if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
+    }
+    return r;
+}
+
+Reply Campaign::order(int i, Mission m, int cell) {
+    Reply r = consider(i, m, cell);
+    if (!r) return r;
+    Unit& u = units[size_t(i)];
+    if (u.train == Rail::Marching) u.train = Rail::None, u.path.clear();
+    u.held = true;
+    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives);
+    return r;
+}
+void Campaign::release(int i) {
+    if (i < 0 || size_t(i) >= units.size()) return;
+    Unit& u = units[size_t(i)];
+    u.held = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
+    for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2) hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour + 1);
+}
+
+Progress Campaign::progress(int i) const {
+    Progress p;
+    if (i < 0 || size_t(i) >= units.size()) { p.doing = Progress::Gone; return p; }
+    const Unit& u = units[size_t(i)];
+    p.mission = u.mission, p.target = u.target, p.nextTarget = u.nextTarget, p.nextMission = u.nextMission, p.arrives = u.nextTarget >= 0 ? u.nextIn : 0;
+    if (u.gone_()) { p.doing = Progress::Gone; return p; }
+    if (u.state == State::Away) { p.doing = Progress::InBattle; return p; }
+    if (u.train != Rail::None) { p.doing = Progress::ByRail, p.hours = u.wait + int(u.path.size()) * 8 / 25; return p; }
+    int at_ = u.cell;
+    float h = 0;
+    if (u.next >= 0) h += std::max(0.0f, cost(u, at_, ground->direction(at_, u.next))) * (1 - float(u.gone) / 1000), at_ = u.next;
+    for (size_t k = u.path.size(); k-- > 0;) if (ground->apart(at_, u.path[k]) == 1) h += std::max(0.0f, cost(u, at_, ground->direction(at_, u.path[k]))), at_ = u.path[k];
+    p.hours = int(std::lround(h));
+    if (u.assault >= 0) p.doing = Progress::Fighting;
+    else if (u.next >= 0 || !u.path.empty()) p.doing = Progress::Marching;
+    else if (u.cut >= 24) p.doing = Progress::Stuck, p.reason = Reason::Surrounded;
+    else if (u.reason == Reason::Worn || u.reason == Reason::Tired || u.reason == Reason::NoSupply || u.state == State::Withdrawing || u.state == State::Routed) p.doing = Progress::Resting, p.reason = u.reason == Reason::None ? Reason::Overrun : u.reason;
+    else if (u.target == u.cell && u.mission != Mission::Stand) p.doing = Progress::Arrived;
+    else if (u.reason != Reason::None) p.doing = Progress::Stuck, p.reason = u.reason;
+    return p;
+}
+
+// ---- Headquarters --------------------------------------------------------------------------------------------
+Reply Campaign::consider(int h, const Directive& d) const {
+    Reply r;
+    auto no = [&](Answer a) { r.answer = a; return r; };
+    if (h < 0 || size_t(h) >= hqs.size()) return no(Answer::Gone);
+    const Hq& q = hqs[size_t(h)];
+    if (player && !friends(player, q.nation)) return no(Answer::Foreign);
+    bool anyone = false;
+    for (int i : under_[size_t(h)]) anyone |= units[size_t(i)].inField();
+    if (!anyone) return no(Answer::NoForces);
+    std::vector<int32_t> all = d.axis;
+    all.insert(all.end(), d.line.begin(), d.line.end());
+    if (d.objective >= 0) all.push_back(d.objective);
+    for (int32_t c : all) {
+        if (c < 0 || size_t(c) >= ground->size() || !ground->land[size_t(c)]) return no(Answer::Water);
+        if (uint8_t o = owner[size_t(c)]; !friends(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
+    }
+    r.arrives = std::max(1, nations[q.nation].planHours / 2);   // to its staff; as long again from there to the divisions
+    if (d.objective >= 0 && d.stance == Stance::Attack && war(q.nation)) {
+        Force f = gather(h);
+        float there = 0;
+        for (int s = 1; s <= 4; ++s) {
+            int x = ground->x(f.cell) + (ground->x(d.objective) - ground->x(f.cell)) * s / 4, y = ground->y(f.cell) + (ground->y(d.objective) - ground->y(f.cell)) * s / 4;
+            there = std::max(there, expected(q.nation, y * ground->w + x, 2));
+        }
+        there = std::max(there, worth(q.nation, d.objective));
+        if (there > 0.5f) r.odds = std::clamp(int(100 * f.strength / there), 1, 999);
+        r.march = ground->apart(f.cell, d.objective) * 24 / (f.fast > f.strength * 0.3f ? 5 : 3);
+    }
+    return r;
+}
+
+Reply Campaign::direct(int h, const Directive& d) {
+    Reply r = consider(h, d);
+    if (!r) return r;
+    if (hqs[size_t(h)].level > 2) {                             // an army group has no divisions of its own to speak of: every army gets the directive
+        for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h && hqs[k].level <= 2) direct(int(k), d);
+        hqs[size_t(h)].held = true, hqs[size_t(h)].order = d;
+        return r;
+    }
+    Hq& q = hqs[size_t(h)];
+    if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
+    q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
+    return r;
+}
+
+void Campaign::arriveOrder(int h) {
+    Hq& q = hqs[size_t(h)];
+    q.orderIn = -1, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
+    if (q.stance == Stance::Attack) {
+        for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
+        if (q.order.objective >= 0) q.legs.push_back({place(q.order.objective), q.order.objective, -1});
+    } else if (q.order.line.size() >= 1) q.legs.push_back({place(q.order.line[0]), q.order.line.front(), q.order.line.back()});
+}
+
+void Campaign::releaseHq(int h) {
+    if (h < 0 || size_t(h) >= hqs.size()) return;
+    Hq& q = hqs[size_t(h)];
+    if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
+    if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
+    q.held = q.asks = false, q.orderIn = -1, q.order = {}, q.chosen = {}, q.until = hour;
+}
+
+void Campaign::ask(int h, bool yes) {
+    if (h >= 0 && size_t(h) < hqs.size()) hqs[size_t(h)].asks = yes, hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour);
+}
+
+Reply Campaign::approve(int h, const Hq::Option& o) {
+    Reply r = consider(h, Directive{});
+    if (!r) return r;
+    for (auto& a : o.arrows) if (a.to >= 0) {
+        if (size_t(a.to) >= ground->size() || !ground->land[size_t(a.to)]) return r.answer = Answer::Water, r;
+        if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !enemies(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
+        if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
+    }
+    Hq& q = hqs[size_t(h)];
+    q.chosen = o, q.chosenUntil = hour + 96, q.until = hour;    // a plan is good for four days at most, then the staff asks again
+    return r;
+}
+
+std::vector<Hq::Option> Campaign::weigh(int h) const {
+    if (h < 0 || size_t(h) >= hqs.size() || !war(hqs[size_t(h)].nation)) return {};
+    Force f = gather(h);
+    return f.units.empty() ? std::vector<Hq::Option>{} : options(h, f);
+}
+
+// ---- Leaving history -----------------------------------------------------------------------------------------
+std::vector<Decision> Campaign::decisions() const {
+    std::vector<Decision> out;
+    for (size_t i = 0; i < timeline.size(); ++i) if (const Turn& t = timeline[i]; !t.done && t.nation == player && t.what != Turn::Note) out.push_back({int(i), t.hour, t.text, t.choice > 0, t.choice < 0});
+    return out;
+}
+bool Campaign::decide(int i, bool yes) {
+    if (i < 0 || size_t(i) >= timeline.size() || timeline[size_t(i)].done || timeline[size_t(i)].nation != player) return false;
+    timeline[size_t(i)].choice = yes ? 1 : -1;
+    rebuild();
+    return true;
+}
+Answer Campaign::declare(uint8_t by, uint8_t against) {
+    if (!by || !against || by >= kNations || against >= kNations || nations[by].name.empty() || nations[against].name.empty() || by == against) return Answer::Foreign;
+    if (enemies(by, against)) return Answer::NotNow;            // already done
+    Turn t;
+    t.hour = hour - 24, t.nation = by, t.against = against, t.what = Turn::Enter, t.text = "Declares war on " + nations[against].name, t.choice = 1;
+    timeline.push_back(t);
+    return Answer::Yes;
+}
+}  // namespace campaign

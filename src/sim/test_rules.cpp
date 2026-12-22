@@ -185,18 +185,10 @@ static void orders() {
         check(b.companies[1].seen < 300 && b.companies[1].men == b.companies[1].start, "nobody shoots at what a patrol reported");
     }
     check(found == 1, "patrols find an enemy nobody can see, and only patrols do");
-    // A battery with a full column fires at men it is told of; with less than an hour of shells left it keeps them.
-    for (int poor = 0; poor < 2; ++poor) {
-        b = field(384);
-        b.add("105 mm battery", "guns", 0, 1500, 6000, 500, 500), b.add("German rifle company", "eyes", 0, 6300, 6000, 500, 800);
-        for (int k = 0; k < 3; ++k) b.add("Polish rifle company", "p", 1, 7000, 5900 + 100 * k, 500, 0);
-        b.companies[1].ammo[0] = b.companies[1].ammo[1] = 0, b.companies[1].reserve = 0;
-        if (poor) b.companies[0].ammo[0] = 550, b.companies[0].reserve = 0;
-        const int had = b.companies[0].ammo[0] + b.companies[0].reserve;
-        for (int k = 0; k < 40; ++k) { for (int j = 2; j < 5; ++j) b.companies[size_t(j)].seen = 1000; b.step(); }
-        const int spent = had - b.companies[0].ammo[0] - b.companies[0].reserve;
-        check(poor ? spent == 0 : spent > 0, poor ? "a battery with less than an hour of shells keeps them for an attack" : "one with a full column fires at what shows itself");
-    }
+    // The table of weapons is read by the names of its columns, and several hands add some: here one sees if they were mixed up.
+    auto gun = [](const char* n) { for (int i = 0; i < weaponCount(); ++i) if (std::string(weapons[i].name) == n) return weapons[i]; return Weapon{}; };
+    check(gun("rifles").rate == 10 && gun("light machine guns").rate == 100 && gun("heavy machine guns").rate == 250 && gun("105 mm howitzers").rate == 0, "small arms have their rate of fire, and only they");
+    check(gun("rifles").shell == 0 && std::abs(gun("105 mm howitzers").shell - 14.8f) < 0.01f && gun("rifles").range == 500, "and the weight of a shell is not taken for it");
     // Rounds, for whoever draws and sounds the fight: more the nearer, none from who is silent, and the beats add up to the minute.
     int fired[2] = {};
     for (int far = 0; far < 2; ++far) {

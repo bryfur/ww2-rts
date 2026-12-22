@@ -358,12 +358,14 @@ void Hulls::update(app::View& v, app::Game& g) {
     if (follow) for (size_t i = 0; i < n.ships.size(); ++i) if (n.ships[i].name == follow && n.there(int(i))) { const Pose p = n.at(int(i), second_); v.camera.x = p.x, v.camera.y = p.y; if (static int k = 0; ++k % 60 == 0) printf("follow %s: second %.1f, %.1f m/s, %.1f times\n", follow, second_, p.speed, g.speed * 60); break; }
     for (const app::Vessel& o : g.vessels) {
         if (o.model < 0) continue;
-        const Ship& ship = n.ships[size_t(o.key)];
+        static const Ship trader = [] { Ship t; t.kind = Kind::Merchant; return t; }();      // merchants are no ships of the navy's: they only have a course and a speed
+        const bool known = o.key >= 0 && size_t(o.key) < n.ships.size();
+        const Ship& ship = known ? n.ships[size_t(o.key)] : trader;
         Seen q{};
         q.speed = o.speed;
-        if (!o.moored && !ship.gone() && q.speed < 0.5f) { const Pose a = n.at(o.key, std::max(0.0, second_ - 1)), b = n.at(o.key, second_ + 1); q.speed = float(std::hypot(b.x - a.x, b.y - a.y) / 2); }     // where two legs of her way meet it says none
-        q.o = &o, q.ship = &ship, q.k = &lookOf(v, o.model, ship.look >= 0 ? n.book->models[size_t(ship.look)].name : o.name);
-        q.c = std::cos(o.heading), q.s = std::sin(o.heading), q.size = o.size, q.hash = hashOf(uint32_t(o.key), 311);
+        if (known && !o.moored && !ship.gone() && q.speed < 0.5f) { const Pose a = n.at(o.key, std::max(0.0, second_ - 1)), b = n.at(o.key, second_ + 1); q.speed = float(std::hypot(b.x - a.x, b.y - a.y) / 2); }     // where two legs of her way meet it says none
+        q.o = &o, q.ship = &ship, q.k = &lookOf(v, o.model, v.models.pack().text(v.models.pack().models[size_t(o.model)].name));
+        q.c = std::cos(o.heading), q.s = std::sin(o.heading), q.size = o.size, q.hash = known ? hashOf(uint32_t(o.key), 311) : hashOf(uint32_t(std::hash<std::string>{}(o.name)), 312);
         q.at = {float(o.x - m_.ex), float(o.y - m_.ey), float(-m_.ez)}, q.far = length(q.at);
         q.speed *= 1 - std::min(1.0f, o.sunk * 4);
         // The sea moves her, small ones more; hardly in a harbour.
@@ -382,7 +384,7 @@ void Hulls::update(app::View& v, app::Game& g) {
         for (int i = 0; i < kSteps; ++i) {
             const float back = i < 9 ? -half - 14 + (2 * half + 14) * float(i) / 8 : half + wake * std::pow(float(i - 8) / float(kSteps - 9), 1.7f);
             q.back[i] = back;
-            if (i < 9 || q.speed < 0.5f) q.lag[i][0] = double(q.at.x - q.c * back), q.lag[i][1] = double(q.at.y - q.s * back);
+            if (i < 9 || !known || q.speed < 0.5f) q.lag[i][0] = double(q.at.x - q.c * back), q.lag[i][1] = double(q.at.y - q.s * back);
             else {
                 const Pose p = n.astern(o.key, second_, double(back));
                 const double in = double(ramp(half, half * 2.2f, back));        // she herself is stiff, where her way bends

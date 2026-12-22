@@ -85,10 +85,13 @@ class Wing:
         return s
     def mark(s, p, outline, mat, side=1, lift=.006, M=None, levels=(0, 1)):
         """A flat shape (x, y) laid on the skin."""
-        v = [(x, y, s.top(x, y, side) + lift * side) for x, y in outline]
-        a = sum(outline[i - 1][0] * outline[i][1] - outline[i][0] * outline[i - 1][1] for i in range(len(outline)))
-        q = list(range(len(v)))
-        with p.levels(*levels): p.shell(v, [q if (a > 0) == (side > 0) else q[::-1]], mat, M, False)
+        x0, x1, y0, y1 = min(q[0] for q in outline), max(q[0] for q in outline), min(q[1] for q in outline), max(q[1] for q in outline)
+        le, c = s.section((y0 + y1) / 2)[1:3]                   # cut where the section bends, so that it does not sink into the skin
+        xs = [x0] + sorted(le - u * c for u, _ in FOIL if x0 + .02 < le - u * c < x1 - .02) + [x1]
+        ys = [y0] + sorted(k * q[0] for q in s.st for k in (-1, 1) if y0 + .02 < k * q[0] < y1 - .02) + [y1]
+        v = [(x, y, s.top(x, y, side) + lift * side) for x in xs for y in ys]; n = len(ys)
+        f = [((i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1, i * n + j) for i in range(len(xs) - 1) for j in range(n - 1)]
+        with p.levels(*levels): p.shell(v, [q if side > 0 else q[::-1] for q in f], mat, M, False)
 
 
 def fin(p, pts, t, mat, M=None):

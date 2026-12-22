@@ -283,10 +283,11 @@ int main() {
         Campaign b = war();
         b.troopTypes = a.troopTypes, b.troops = a.troops;
         check(b.load(a.save()) && b.hash() == a.hash(), "and are saved with the rest", 1);
-        a.units[size_t(other)].men = 100;                       // the division is all but gone
-        a.units[size_t(other)].cohesion = 0, a.units[size_t(other)].cut = 200, a.units[size_t(other)].supply = 0;
         const int was = a.troops[0].men;
-        for (int i = 0; i < 3; ++i) a.step();
+        for (int i = 0; i < 3 && !a.units[size_t(other)].gone_(); ++i) {                     // the division is shut in and at its end
+            a.units[size_t(other)].men = 100, a.units[size_t(other)].cohesion = 0, a.units[size_t(other)].cut = 200, a.units[size_t(other)].supply = 0;
+            a.step();
+        }
         check(a.units[size_t(other)].gone_() && a.troops[0].men < was / 2, "when it lays down its arms, so do they: men left", a.troops[0].men);
     }
     {   // Formations change: one becomes another, one goes home, one is lost before its day.

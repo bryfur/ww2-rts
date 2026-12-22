@@ -700,8 +700,10 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
         else for (int i : k.units) if (g.war->friends(g.nation, g.war->units[size_t(i)].nation)) put("division:" + g.war->units[size_t(i)].name, x, y);
     }
-    if (!g.now() || aloft_) return;
     Paint p(v);
+    if (aloft_) for (auto& k : g.war->ground->cities) if (k.people >= 100)
+        if (Pixel q = p.at({g.war->ground->mapX(k.cell), g.war->ground->mapY(k.cell)}); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put("city:" + k.name, q.x, q.y);
+    if (!g.now() || aloft_) return;
     auto free = [&](float x, float y) { return x > 0 && y > 0 && x < v.w && y < v.h && !hot(x, y); };
     for (size_t i = 0; i < g.now()->companies.size(); ++i) {
         const Company& c = g.now()->companies[i];

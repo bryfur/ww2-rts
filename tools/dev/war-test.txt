@@ -14,9 +14,9 @@ wheel 2
 wait 2
 shot war2
 click @division:8th_Infantry_Division
-drag 900 300 960 340 3
+drag @city:Kraków @division:8th_Infantry_Division 3
 refuse division
-click 1000 420 3
+click @city:Kraków 3
 expect division 8th Infantry Division: (attack|go to)
 clear
 key l
@@ -24,7 +24,7 @@ expect division 8th Infantry Division: released
 clear
 # A box over the land takes what is ours in it.
 key Escape
-drag 330 60 960 660
+drag @division:8th_Infantry_Division @city:Kraków
 shot war3
 key Escape
 # A setback at Mokra does not slow the war; the war's own events do, as they are told to.

@@ -121,7 +121,9 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
     if (a.version >= 5) a.list(torn, [&](Torn& t) { for (uint16_t& n : t.count) a.number(n); all(t.x, t.y, t.lit); });
     if (a.version >= 6) a.list(outside, [&](Outside& g) { all(g.id, g.side, g.weapon, g.guns, g.x, g.y, g.rounds, g.start, g.end, g.aimX, g.aimY, g.spread, g.heavy); });
-    if (a.version >= 9) a.list(bridges, [&](Bridge& b) { all(b.id, b.x, b.y, b.length, b.state, b.by, b.known, b.since, b.fuse, b.rail); if (a.version >= 10) a.number(b.spared); if (a.version < 14) b.spared = b.spared ? uint8_t(1 << int(b.by)) : 0, b.known = b.state == Bridge::Blown ? b.known : 0; });
+    if (a.version >= 9) a.list(bridges, [&](Bridge& b) { all(b.id, b.x, b.y, b.length, b.state, b.by, b.known, b.since, b.fuse, b.rail); if (a.version >= 10) a.number(b.spared); 
+        // Until 13 one wish stood for both, and a side's own bit at a bridge made ready said that it had found the other's charges.
+        if constexpr (std::is_same_v<A, Reader>) if (a.version < 14) b.spared = b.spared ? uint8_t(1 << int(b.by)) : 0, b.known = b.state == Bridge::Blown ? b.known & 3 : b.state == Bridge::Prepared ? uint8_t((b.known & 3) << 2) : 0; });
     if (a.version >= 15) a.list(bunkers, [&](Bunker& b) { all(b.id, b.x, b.y, b.faceX, b.faceY, b.stands, b.built, b.wire, b.mines, b.state, b.side, b.by, b.spared, b.known, b.holder, b.left, b.since, b.laid); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
@@ -192,8 +194,9 @@ template <class T, class W> void Battle::rows(T type, W weapon) {
     }
 }
 
-std::vector<uint8_t> Battle::save() const {
+std::vector<uint8_t> Battle::save(int version) const {
     Writer w;
+    if (version) w.version = version;
     w.out.insert(w.out.end(), kMagic, kMagic + 7), w.out.push_back(uint8_t('0' + w.version));
     const_cast<Battle*>(this)->visit(w, true);                  // a Writer changes nothing
     std::map<int, std::string> named[2];

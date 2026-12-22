@@ -26,7 +26,7 @@ Now: the map, and the Battle of Mokra on it.
 | Return, Delete | Approve the battalion's changed orders; strike out the chosen line |
 | O, Tab | The other battalions' plans: faint, full, none; the papers around the map: on or off |
 | G, Z | Go to what the last call spoke of; back to where one was |
-| N | Run on to the next event: an hour at most, on the map a day; again to stop |
+| N | Run on to the next event. In the field an hour at most. On the map the days go by until something needs you: a month at most, a day while a front of yours moves; any key or click stops them |
 | P, F1, F11 | Country colours, timings, full screen |
 | Ctrl+M | Sound off and on |
 | Esc | Step back: the tool in hand, a changed plan, the selection, the battle; then the menu, where Q leaves |

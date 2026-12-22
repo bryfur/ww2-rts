@@ -79,6 +79,27 @@ int main() {
     check(f.load(c.save()) && f.hash() == c.hash(), "it can be saved and opened", 1);
     for (int i = 0; i < 60; ++i) c.step(), f.step();
     check(f.hash() == c.hash() && men(c) < before, "and fights on: men lost", before - men(c));
+
+    {   // What each side wants of a bridge or a work, and what it has seen, holds after two battles have become one, whichever takes the other in (93).
+        const Side me = Side::Poland, he = Side::Germany;
+        for (const bool mine : {false, true}) {
+            Battle g = small(3), k = small(5);
+            const std::vector<Bridge> stand{{.id = 1, .x = 2000, .y = 2000, .length = 50}, {.id = 2, .x = 2000, .y = 6000, .length = 50, .state = Bridge::Prepared, .by = he, .since = 700}, {.id = 3, .x = 6000, .y = 2000, .length = 50, .state = Bridge::Prepared, .by = me, .since = 700, .fuse = 800}, {.id = 4, .x = 6000, .y = 6000, .length = 50, .state = Bridge::Blown, .by = he, .known = 1, .since = 700}};
+            std::vector<Bunker> works(2);
+            for (int w = 0; w < 2; ++w) works[size_t(w)].id = uint64_t(w + 1), works[size_t(w)].x = 7000, works[size_t(w)].y = 7000 + w * 200, works[size_t(w)].stands = works[size_t(w)].built = 200, works[size_t(w)].side = me;
+            works[1].state = Bunker::Blown, works[1].by = me, works[1].since = 700, works[1].known = 1 << int(me);
+            for (Battle* b : {&g, &k}) b->add(stand), b->add(works);
+            Battle& his = mine ? g : k;                         // the one he leads
+            check(his.spare(0, me, true) && his.spare(2, me, true) && his.spareWork(0, me, true), "wishes are given", mine);
+            his.bridges[1].known |= 4 << int(me), his.bridges[3].known |= 1 << int(me), his.bunkers[1].known |= 1 << int(he);
+            check(g.absorb(std::move(k)) && g.bridges.size() == 4 && g.bunkers.size() == 2, "two battles over the same bridges become one", mine);
+            check(g.bridgeAs(g.bridges[0], me).spared && !g.bridgeAs(g.bridges[0], he).spared, "a bridge he wants to stand is still to stand (93)", mine);
+            check(g.bridgeAs(g.bridges[1], me).state == Bridge::Prepared && g.bridgeAs(g.bridges[1], me).by == he, "    charges his engineers have found are still known (93)", mine);
+            check(g.bridgeAs(g.bridges[2], me).spared && g.bridges[2].fuse < 0, "    and his own charges wait for his word, not for a minute of the other battle (92, 93)", mine);
+            check(g.bridgeAs(g.bridges[3], me).state == Bridge::Blown, "    and what he has seen he has seen", mine);
+            check(g.bunkersAs(me)[0].spared && !g.bunkersAs(he)[0].spared && g.bunkersAs(he)[1].gone(), "    the same of works (93)", mine);
+        }
+    }
     printf("%d failures\n", failed);
     return failed != 0;
 }

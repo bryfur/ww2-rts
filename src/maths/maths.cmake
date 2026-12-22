@@ -2,7 +2,7 @@
 set(SAME sin cos tan sincos asin acos atan atan2 exp exp2 log log2 log10 pow cbrt hypot)
 file(GLOB f CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/*.c)
 add_library(maths STATIC ${f})
-target_compile_options(maths PRIVATE -O2 -w -fno-builtin -fvisibility=hidden)        # hidden: no driver or other library gets to see them
+target_compile_options(maths PRIVATE -O2 -w -fno-builtin -fno-math-errno -fvisibility=hidden)        # hidden: no driver or other library gets to see them
 target_compile_definitions(maths PRIVATE hidden= _GNU_SOURCE)
 foreach(n ${SAME})
   target_compile_options(maths INTERFACE -fno-builtin-${n} -fno-builtin-${n}f)

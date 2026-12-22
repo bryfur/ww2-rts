@@ -35,7 +35,16 @@ void Battle::add(const std::vector<Bridge>& more) {
     for (const Bridge& b : more) {
         const auto it = std::lower_bound(bridges.begin(), bridges.end(), b.id, [](const Bridge& a, uint64_t id) { return a.id < id; });
         if (it == bridges.end() || it->id != b.id) bridges.insert(it, b);
-        else if (b.since > it->since) *it = b;                  // whoever saw it later
+        else {
+            const Bridge was = *it;
+            if (b.since > it->since) *it = b;                   // whoever saw it later
+            // What each side wants of it holds in both, and nobody forgets what he has seen: of the same state all of it, of another the charges he found (they are his until he sees what became of them).
+            it->spared = was.spared | b.spared;
+            it->known = uint8_t(it->known | ((was.state == b.state ? 15 : 12) & (was.known | b.known)));
+            if (it->state == Bridge::Prepared) it->known = uint8_t(it->known & ~(4 << int(it->by)));
+            if (was.state == Bridge::Prepared && b.state == was.state && b.by == was.by) it->fuse = was.fuse < 0 ? b.fuse : b.fuse < 0 ? was.fuse : std::min(was.fuse, b.fuse);
+            if (it->state == Bridge::Prepared && it->spared >> int(it->by) & 1) it->fuse = -1;
+        }
     }
 }
 

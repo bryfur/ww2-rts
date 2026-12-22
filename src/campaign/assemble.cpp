@@ -276,6 +276,7 @@ void Campaign::deploy(Deployment& d) {
     std::vector<uint8_t> full(g.size());
     for (auto& u : units) if (!u.gone_() && u.state != State::Mobilising) if (const int c = u.train != Rail::None || u.mission == Mission::Withdraw ? u.target : u.cell; c >= 0) ++full[size_t(c)];
     int today = 0;
+    std::vector<int32_t> net;
     for (size_t k = 0; k < d.hqs.size(); ++k) for (int i : under_[size_t(d.hqs[k])]) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
@@ -295,7 +296,8 @@ void Campaign::deploy(Deployment& d) {
         if (best < 0) continue;
         if (g.apart(u.cell, best) > 8) {
             if (today >= kLoad) continue;
-            if (entrain(i, best)) { ++today, ++full[size_t(best)], u.detached = hour + 24 * (kDays + 3); continue; }
+            if (net.empty()) net = lines(d.nation);
+            if (entrain(i, best, &net)) { ++today, ++full[size_t(best)], u.detached = hour + 24 * (kDays + 3); continue; }
             if (g.apart(u.cell, best) > 60) continue;           // too far to walk; tomorrow there may be a train
         }
         ++full[size_t(best)], u.detached = hour + 48;

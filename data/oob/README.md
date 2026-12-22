@@ -23,6 +23,9 @@ ready on 1 September; outline: later).
 | `ships.tsv` | Every warship of destroyer size and up in service on 1 September 1939 or commissioned by the end of 1941: base, state that day, dates of launch, commissioning and loss; about 870 rows |
 | `submarine_flotillas.tsv` | Submarines by flotilla: base, commander, number and classes of boats |
 | `submarines.tsv` | The boats themselves, with the same dates |
+| `small_craft.tsv`, `small_craft_classes.tsv` | Torpedo boats, minesweepers, motor torpedo boats, sloops, gunboats, river monitors, trawlers and tenders on 1 September 1939, by flotilla and station; what the classes carry. See "The sea" |
+| `ships_1936-01-01.tsv` | Warships of destroyer size and up and submarines on 1 January 1936, with those that were gone by 1939 |
+| `merchant_fleets.tsv`, `sea_routes.tsv`, `sea_losses.tsv` | Merchant ships by flag in 1937, 1938 and 1939; the main routes with cargo and ships a month; losses at sea month by month to December 1941 |
 | `units_1940-05-10.tsv` | The west before dawn, with every German division wherever it was |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
@@ -229,6 +232,17 @@ steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts wo
 
 Coordinates of villages in these three files are from GeoNames (CC BY 4.0), which the game's credits must name.
 
+## The sea
+
+- **`small_craft.tsv`** has the columns of `ships.tsv` and at the end `number`: how many craft the row stands for. Germany, Poland, Britain and France are ship by ship after Kindell's lists of the first days of the war (`navhist`), with dates and commanders.
+  Norway, Denmark and Finland: names good, the stations of the old Norwegian torpedo boats and minelayers are ours. Soviet Union: guard ships and minesweepers by name and fleet; motor torpedo boats, submarine chasers and slow minesweepers as sums, the
+  40 boats of the Baltic from a source, the others `low`. French auxiliary minesweepers: the number is ours. Gun and speed in `small_craft_classes.tsv` are from memory for half of the classes.
+- **`ships_1936-01-01.tsv`**: which ship was there follows from its dates; the station is that of 1939 set back, British cruisers, destroyers and submarines have none. Of the ships gone by 1939 the British S class, the French and the Spanish ones are complete as far as
+  the class articles go; Italian and Dutch submarines and Soviet submarines are missing.
+- **`merchant_fleets.tsv`**: Lloyd's Register, the smaller flags from memory. **`sea_losses.tsv`**: Roskill's Appendix R; the sums of causes, theatres and totals agree, two misprints of the book are put right and noted. German merchant losses are only one sum to April 1940.
+- **`sea_routes.tsv`**: Germany's trade by sea is counted (tons of 1937, ships of 1936). Coal, ferries, the Mediterranean and the oceans are from memory, the number of ships there is ours. The ore of Luleå, Narvik and Oxelösund is from the shipments of the winter of 1939.
+- **Not there:** small craft of Italy, the Balkans, Turkey, the Low Countries and the Baltic states, Swedish torpedo and guard boats.
+
 ## Where the sources disagree
 
 - **XI, XIV and XVI Corps**, 10th Army: Niehorster's chart has the 18th and 19th Infantry and 4th Panzer Divisions under XIV Corps, and
@@ -257,7 +271,7 @@ Files of their own beside those of 1939; no program reads them yet. `tools/oob/c
   the squadrons had in 1938. **Soviet Union: only six of 32 brigades are in a source by name**; of the others the number of each kind is known for the whole country (63 brigades, 1 January 1937), the places are airfields of 1939 and the share of the west is ours.
 - **Corps troops.** Sure: the German heavy battalions (the light guns alone are in `division_types_1936.tsv`), Polish heavy regiments and armoured battalions, French tank regiments, Soviet corps artillery. `low`: French heavy artillery (the peace list of 1939 set back),
   British medium artillery (three rows that stand for brigades we cannot name), Czechoslovak heavy artillery. The German tank regiments are all in the three panzer divisions, the cavalry regiments in brigades of `units_1936-01-01.tsv`.
-- **Not there:** ships of 1936, the Soviet artillery of the High Command, engineers and signals of the corps, anti-aircraft regiments, the British Fleet Air Arm, the formations of the civil war in Spain by name, company tables of 1936.
+- **Not there:** the Soviet artillery of the High Command, engineers and signals of the corps, anti-aircraft regiments, the British Fleet Air Arm, the formations of the civil war in Spain by name, company tables of 1936.
 
 ## 1938
 
@@ -274,7 +288,7 @@ The morning of 1 October 1938 as it would have been without Munich, for a test o
 
 ## Missing
 
-- Torpedo boats, escorts, minesweepers and smaller craft of the navies; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
+- Small craft of the countries named under "The sea"; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
 - Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
 - Every division type has its companies and structure now. Those of Turkey, Spain, Sweden, Switzerland, Ireland and the Baltic states are ours, after the usual pattern of three

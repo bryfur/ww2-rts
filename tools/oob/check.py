@@ -62,7 +62,7 @@ TOTALS = [
 COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "units": "id parent nation level type name commander lat lon strength_pct available source confidence",
-    "unit_changes": "id date change into name type ready source confidence note",
+    "unit_changes": "id date change into name type ready source confidence note needs",
     "rebuilt": "id date when made_of becomes source confidence note",
     "ships": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
     "ships_1936-01-01": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
@@ -571,6 +571,10 @@ def check_changes(units):
     by, over = {r["id"]: r for r in units}, {}
     for r in sorted(table("unit_changes", True), key=lambda r: r["date"]):
         w = f"unit_changes.tsv, {r['id']} on {r['date']}"
+        if r["needs"]:
+            what, _, who = r["needs"].partition(" ")
+            if what not in ("fallen", "invaded", "peace", "lost") or not who or (what == "lost" and set(who.split()) - {u["id"] for u in table("units") + table("units_later", True)}) or (what != "lost" and who not in {u["nation"] for u in table("units")}):
+                errors.append(f"{w}: needs {r['needs']!r}")
         u = by.get(r["id"])
         if not u:
             errors.append(f"{w}: no such unit")

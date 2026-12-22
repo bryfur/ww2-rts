@@ -18,7 +18,12 @@ def tub(p, rows, mat='paint', wall=.03, floor=.30, lod=3):
         k = 4; paints = [mat, 'dark', mat, 'dark']; v = [(x, y, z) for x, w, z0, z1 in rows for y, z in ((w * .9, z0), (w, z1), (-w, z1), (-w * .9, z0))]
     for a in range(n - 1):
         for i in range(k): j = (i + 1) % k; f.append((a * k + i, a * k + j, (a + 1) * k + j, (a + 1) * k + i)); m.append(paints[i])
-    f += [tuple(range(k - 1, -1, -1)), tuple(range(k * (n - 1), k * n))]; m += [mat, mat]
+    e = k * (n - 1)
+    if L >= 2: f += [tuple(range(k - 1, -1, -1)), tuple(range(e, k * n))]; m += [mat, mat]
+    else:                                                        # whole walls at both ends, lined
+        o = (0, 1, 2, 7, 8, 9); f += [o[::-1], tuple(e + i for i in o)]; m += [mat, mat]
+        for q, d in ((0, .02), (e, -.02)):
+            c = len(v); v += [(v[q + i][0] + d, v[q + i][1], v[q + i][2]) for i in (4, 3, 6, 5)]; f.append((c, c + 1, c + 2, c + 3) if d > 0 else (c + 3, c + 2, c + 1, c)); m.append('leather')
     p.add(v, f, m, lod=lod)
 
 

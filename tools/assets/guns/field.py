@@ -243,7 +243,7 @@ def m1910(): return schneider('Howitzer122', mats.SOVIET, .61, .765, 1.00, .98, 
 def m1909(): return schneider('Howitzer152', mats.SOVIET, .665, .80, 1.10, 1.36, 2.16, [(-.58, .165), (-.05, .16), (.0, .142), (1.20, .114), (1.22, .128), (1.34, .128), (1.36, .118)], .076, 4.20, 1.92, (.30, .21), (-.75, .95, .195, .33), arc=(0, 41))
 
 
-def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, wheel, cradle, arc, seats=False, join=None, spade=(.18, .20)):
+def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, wheel, cradle, arc, seats=False, join=None, spade=(.18, .20), ears=None):
     """Regimental and mountain guns: the same bones, shorter."""
     g = Model(name, coat, crew=7)
     h = g.part('hull')
@@ -252,6 +252,8 @@ def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, w
     shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85))
     x1, z1 = rows[0][1], rows[0][0]
     h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
+    for s in (-1, 1) if ears else ():                           # the upper edge dips between two corners
+        z, x, w = rows[-1]; h.sheet([(x, s * ears[0], z), (x, s * w, z), (x - .05, s * (w - .02), ears[1]), (x - .05, s * (ears[0] + .10), ears[1])], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')
     for s in (-1, 1): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
     wheels_of_hand(h, -.36, .27, Z - .22, .09); sight(h, -.28, .21, Z - .02, Z + .30)
     e = g.part('gun', (-.02, 0, Z - .08), 'hull', arc=list(arc))
@@ -269,8 +271,8 @@ def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, w
 
 def m1927():
     R = .60
-    return small_gun('Regimental76', stuffs(mats.SOVIET), R, .74, .98, .78, 1.25, [(-.22, .085), (.10, .082), (.14, .068), (.74, .054), (.78, .056)], .038, 2.35, [(.42, .30, .55), (.80, .26, .60), (1.08, .21, .60), (1.30, .13, .56)], (.34, .30),
-                     lambda w: tyre_wheel(w, R, .09, rim=.86, holes=10, cap=.10), (-.50, .52, .09, -.25, -.08), (-6, 25))
+    return small_gun('Regimental76', stuffs(mats.SOVIET), R, .74, .98, .78, 1.25, [(-.22, .085), (.10, .082), (.14, .068), (.74, .054), (.78, .056)], .038, 2.35, [(.42, .30, .55), (.80, .27, .60), (1.06, .24, .60), (1.18, .20, .60)], None,
+                     lambda w: cast_wheel(w, R, .085, spokes=12, tyre=.04, hub=.13, cap=.08, wide=.07, narrow=.05), (-.50, .52, .09, -.25, -.08), (-6, 25), ears=(.28, 1.30))
 def geb15():
     R = .46
     return small_gun('Mountain75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.4)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),

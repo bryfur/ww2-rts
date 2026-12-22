@@ -3,7 +3,7 @@
   45 mm M1937 (53-K): 2.07 m (46 calibres), 560 kg, -8 to +25 (wikipedia).   2-pounder: 2.08 m (52 calibres), 800 kg, width 1.505, height 1.401, -13 to +15 (wikipedia).
   25-pounder: 2.47 m, 1633 kg, 4.6 m from muzzle to eye, 2.13 wide at the hubs, trunnions 1.16 high, -5 to +45 (wikipedia).   105 mm wz. 29 (Schneider): 3.24 m, split trail, 2880 kg (remembered).
   120 mm mortar M1938: tube 1.86 m, 170 kg in action, round base plate 1.0 m (remembered).
-Seen on Commons: the 25 mm in Finnish and Norwegian hands and at Fermont, the 120 mm mortar in Warsaw and Togliatti. 47 mm, 45 mm, 2-pounder and 25-pounder are drawn from memory; wheel sizes and shields of those are guesses."""
+Seen on Commons: the 25 mm in Finnish and Norwegian hands and at Fermont, the 120 mm mortar in Warsaw and Togliatti. the 45 mm at Bialystok. 47 mm, 2-pounder and 25-pounder are drawn from memory; wheel sizes and shields of those are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from pieces import *
@@ -74,9 +74,10 @@ def sa37():
 def m1937():
     R, Z = .39, .72
     g, h = light('At45', stuffs(mats.SOVIET), R, .62, Z, lambda w: tyre_wheel(w, R, .13, rim=.70, holes=0, bolts=6, cap=.05), 1.55, 2.07, [(-.14, .050), (-.10, .060), (.40, .060), (.44, .046), (1.53, .032), (1.55, .036)], .0225, 2.15, (-.10, .16, R + .05), 30, (-.42, .62, .055, -.13, -.04), leg_shape='tube', leg_size=(.11, .11), breech=(.30, .07), arc=(-8, 25))
-    shield(h, [(.36, .30, .44), (.70, .22, .50), (.92, .16, .50), (1.14, .06, .44), (1.20, .03, .30)], .10, .92, bend=(.30, .50), studs=(.35, .8))
+    shield(h, [(.36, .32, .44), (.66, .22, .53), (.84, .15, .56), (1.12, .03, .54)], .085, .84, bend=(.38, .40), studs=(.35, .8))
+    for s in (-1, 1): h.sheet([(.035, s * .14, 1.10), (.035 - .064, s * .54, 1.10), (.0 - .064, s * .50, 1.21), (.0, s * .20, 1.20)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')       # the top edge dips in the middle
     h.sheet([(.36, -.42, .14), (.36, .42, .14), (.305, .43, .355), (.305, -.43, .355)], [(0, 1, 2, 3)], .006, 'paint')
-    h.box(0, .006, -.045, .045, -.05, .05, 'bore', M=look((.19, .21, .86), (1.19, .21, 1.18)))
+    h.box(0, .006, -.045, .045, -.05, .05, 'bore', M=look((.125, .22, .92), (1.125, .22, 1.35)))
     return g.build()
 
 

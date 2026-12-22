@@ -281,25 +281,54 @@ def biedka():
 
 
 def taczanka():
-    """Taczanka wz. 36: a light sprung cart with a Browning wz. 30 on its rear, firing backwards. Measures guessed from photographs."""
-    g = Model('PolishCart', stuffs(mats.POLISH_SAND, [(mats.POLISH, .40, 1.9), (mats.POLISH_BROWN, .30, 1.9)]))
-    h = g.part('hull')
-    running_gear(g, h, .95, -.90, .44, .50, .72, lambda w, r: tyre_wheel(w, r, .115, rim=.74, holes=8, cap=.08, four=True), wood='paint', bed=.66, half=.36, brake=False)
-    h.box(-1.55, 1.35, -.46, .46, .66, .69, 'paint2')           # low body: open in the middle, seat in front, platform behind
-    for s in (-1, 1):
-        h.prism([(-1.55, .68), (1.38, .68), (1.50, 1.02), (.62, 1.02), (.50, .88), (-.75, .88), (-.88, .98), (-1.55, .98)], s * .46, s * .48, 'paint')
-        h.sheet([(-1.42, s * .50, .90), (-1.12, s * .50, 1.10), (-.60, s * .50, 1.10), (-.30, s * .50, .90), (-1.42, s * .84, .88), (-1.12, s * .84, 1.08), (-.60, s * .84, 1.08), (-.30, s * .84, .88)],
-                [q if s > 0 else q[::-1] for q in [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)]], .012, 'paint')     # mudguards
-        h.box(-.70, .42, s * .30, s * .45, .70, 1.0, 'wood', .008)                                                # belts in boxes
-    h.hexa([(1.38, -.46, .68), (1.40, -.46, .68), (1.40, .46, .68), (1.38, .46, .68)], [(1.52, -.46, 1.08), (1.54, -.46, 1.08), (1.54, .46, 1.08), (1.52, .46, 1.08)], 'paint')
-    bench(h, .98, 1.04, .44, mat='leather')
-    h.box(-.62, -.28, -.42, .42, .96, 1.00, 'leather', .015)
-    for a in (60, 180, 300): h.beam((-1.10, 0, 1.12), (-1.10 + .28 * cos(radians(a)), .28 * sin(radians(a)), .70), .03, .03, 'steel')
-    t = g.part('turret', (-1.10, 0, .98), 'hull', turn=180, arc=[-75, 75])                                        # the gun turns a half circle over the tail
-    t.lathe([(0, .10), (.05, .09), (.05, .035), (.34, .035)], 8, 'steel', at(-1.10, 0, .98, ry=-90))
-    e = g.part('gun', (-1.10, 0, 1.36), 'turret', turn=180, arc=[-10, 30])
-    with e.at(at(-1.10, 0, 1.36, rz=180)): browning(e)
-    g.place('muzzle', (-1.93, 0, 1.40), (-1, 0, 0), 'gun'); g.place('seat_1', (.98, .22, 1.075)); g.place('seat_2', (.98, -.22, 1.075)); g.place('crew_1', (-.45, 0, .70), (-1, 0, 0)); g.place('crew_2', (-.3, .3, .70), (-1, 0, 0))
+    """Taczanka wz. 36, as in the military museum at Bialystok (Commons, six pictures): a fore cart with the driver's bench and a hind cart joined to it, wooden wheels under large mudguards,
+    a curved leather bench round the front of the hind cart, and behind it the Browning wz. 30 on its tripod, firing back over the tail. Measures read off the pictures."""
+    g = Model('PolishCart', stuffs(mats.POLISH))
+    h = g.part('hull'); R, TR = .54, .70
+    def guard(x):                                               # a broad arch over the wheel with a side wall inside
+        for s in (-1, 1):
+            for n, levels in ((7, (0, 1)), (4, (2,)), (3, (3,))):
+                r = R + .09
+                a = [(x + r * cos(radians(8 + 164 * k / n)), R + r * sin(radians(8 + 164 * k / n))) for k in range(n + 1)]
+                v = [(q[0], s * y, q[1]) for q in a for y in (TR - .10, TR + .13)]
+                with h.levels(*levels):
+                    h.sheet(v, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) if s < 0 else (2 * i + 1, 2 * i + 3, 2 * i + 2, 2 * i) for i in range(n)], .010, 'paint')
+                    if n > 3: h.prism(a, s * (TR - .11), s * (TR - .095), 'paint')
+    # hind cart: a low frame of channel iron, footboards, the bench
+    X = -.75
+    h.tube((X, -TR + .08, R), (X, TR - .08, R), .035, 'steel', n=7)
+    for s in (-1, 1): h.box(X - .95, X + .62, s * .46 - .03, s * .46 + .03, R - .10, R + .0, 'paint', .008); h.beam((X + .60, s * .42, R - .05), (.55, 0, R - .02), .06, .07, 'paint')
+    for x in (X - .92, X - .30, X + .58): h.box(x - .03, x + .03, -.46, .46, R - .09, R - .02, 'paint')
+    h.box(X - .20, X + .58, -.46, .46, R - .02, R + .0, 'oldwoody'); guard(X)
+    def bench_(level):
+        n = (9, 6, 4, 3)[level]; v, f = [], []
+        for k in range(n):
+            t = radians(-78 + 156 * k / (n - 1))
+            for q, z in ((.34, .74), (.56, .74), (.56, .94), (.34, .94)): v.append((X + .02 + q * cos(t), q * sin(t) * 1.02, z))
+        for k in range(n - 1): f += [(4 * k + 4 + j, 4 * k + 4 + (j + 1) % 4, 4 * k + (j + 1) % 4, 4 * k + j) for j in range(4)]
+        return v, f + [(0, 1, 2, 3), tuple(4 * (n - 1) + j for j in (3, 2, 1, 0))]
+    h.item(bench_, 'leather', None, True)
+    h.sweep([(X + .02 + .60 * cos(radians(t)), .62 * sin(radians(t)), 1.20) for t in range(-75, 76, 25)], .03, 'canvas', 4)
+    for t in (-75, 0, 75): c, q = cos(radians(t)), sin(radians(t)); h.beam((X + .02 + .57 * c, .59 * q, R), (X + .02 + .60 * c, .62 * q, 1.20), .025, .025, 'steel')
+    # fore cart: the driver's bench between the guards, belts in boxes, the pole
+    F = 1.05
+    h.tube((F, -TR + .08, R), (F, TR - .08, R), .035, 'steel', n=7); guard(F)
+    for s in (-1, 1): h.box(F - .55, F + .50, s * .44 - .03, s * .44 + .03, R - .06, R + .04, 'paint', .008); h.box(F - .42, F + .02, s * .22 - .18, s * .22 + .18, R + .02, R + .30, 'paint2', .01)
+    h.box(F - .45, F + .55, -.46, .46, R + .0, R + .02, 'oldwoody'); h.box(F - .36, F + .04, -.50, .50, 1.00, 1.08, 'leather', .015); h.box(F - .43, F - .39, -.55, .55, 1.16, 1.36, 'paint', .008)
+    for s in (-1, 1): h.beam((F - .40, s * .48, R), (F - .41, s * .48, 1.36), .03, .03, 'steel')
+    h.beam((.50, 0, R - .02), (F, 0, R - .04), .08, .08, 'steel'); h.lathe([(0, .07), (.16, .07)], 8, 'steel', at(.52, 0, R - .10, ry=-90))
+    tip, xs = V((3.92, 0, .95)), 3.0 - TRACE - .01; a = V((F + .1, 0, R - .02))
+    h.beam(a, tip, .085, .085, 'woodpaint', .055, .055); h.ring(tip - V((.02, 0, 0)), (1, 0, 0), .035, .012, 'steel', 8, 4); swingletrees(g, h, xs, HIGH - .03); h.box(xs - .20, xs - .14, -.05, .05, a.z + (tip.z - a.z) * (xs - .17 - a.x) / (tip.x - a.x), HIGH - .06, 'woodpaint')
+    for s in (-1, 1): h.beam((F + .4, s * .42, R - .02), (xs - .17, s * .55, HIGH - .06), .045, .05, 'woodpaint'); g.place(f'horse_{1 if s > 0 else 2}', (3.0, s * SIDE, 0))
+    g.place('pole', tip)
+    G = X - .42                                                 # the gun
+    for y, x in ((0, G + .42), (-.36, G - .46), (.36, G - .46)): h.tube((G, 0, 1.02), (x, y, R), .020, 'paint', n=6)
+    t = g.part('turret', (G, 0, 1.02), 'hull', turn=180, arc=[-60, 60]); t.lathe([(0, .09), (.03, .09), (.05, .045), (.14, .04)], 10, 'paint', at(G, 0, 1.01, ry=-90))
+    e = g.part('gun', (G, 0, 1.20), 'turret', turn=180, arc=[-10, 30])
+    with e.at(at(G, 0, 1.20, rz=180)): browning(e)
+    for n, x in ((1, F), (2, X)):
+        w = g.part(f'wheel_l{n}', (x, TR, R), 'hull'); wood_wheel(w, R, .055, 'woodpaint', 12, .075, .26, four=True); g.copy(w, f'wheel_r{n}', (x, -TR, R), 180)
+    g.place('muzzle', (G - .83, 0, 1.245), (-1, 0, 0), 'gun'); g.place('seat_1', (F - .15, .22, 1.08)); g.place('seat_2', (X + .45, 0, .94), (-1, 0, 0)); g.place('crew_1', (X + .10, 0, .54), (-1, 0, 0)); g.place('crew_2', (X + .1, .30, .54), (-1, -.2, 0))
     return g.build('vehicle')
 
 
@@ -307,7 +336,8 @@ def browning(e):
     """The wz. 30 machine gun: receiver, water jacket, muzzle cone, pistol grip; pinned at the origin, firing along x."""
     e.box(-.30, .06, -.045, .045, -.03, .12, 'steel', .008)
     e.box(-.26, -.06, -.05, .05, .12, .14, 'steel'); e.box(-.20, -.04, -.10, -.04, .02, .08, 'steel')
-    e.lathe([(.06, .035), (.07, .046), (.66, .046), (.68, .036), (.72, .020), (.76, .020), (.83, .030)], 10, 'steel', at(0, 0, .045))
+    e.lathe([(.06, .040), (.07, .052), (.67, .052), (.68, .056), (.70, .056), (.705, .018), (.77, .018), (.83, .026)], 12, 'steel', at(0, 0, .045))
+    e.prism([(-.27, -.03), (-.27, -.08), (-.12, -.13), (.05, -.13), (.13, -.06), (.13, -.01), (-.02, .02)], -.052, .052, 'paint')                            # the green cradle that everybody remembers
     e.beam((-.31, 0, .06), (-.42, 0, -.04), .03, .035, 'wood'); e.box(-.10, .02, .045, .16, -.05, .08, 'paint2', .01)
     e.beam((.60, 0, .09), (.60, 0, .14), .008, .02, 'steel'); e.beam((-.18, 0, .14), (-.18, 0, .20), .03, .01, 'steel')
 

@@ -1,7 +1,7 @@
 // Shared by the shaders of src/render/models.cpp; the structures are those of models.cpp, models.hpp and pack.hpp there.
-struct Instance { V3 at; float yaw; uint up; float scale; uint tint, paint, pose; float roll; uint aim, state, model; };      // aim: and pitch, snorm16; state: recoil, stow, burnt
+struct Instance { V3 at; float yaw; uint up; float scale; uint tint, paint, pose; float roll; uint aim, state, model, pose2, lost; };      // aim: and pitch, snorm16; state: recoil, stow, burnt
 struct Vertex { uint a, b, normal, uv, tone; };             // a, b: place in the model's box, and two bones
-struct Shape { V3 lo, ext; uint kind, part, bones, pose; V3 low, high; };      // low, high: what the finest level fills
+struct Shape { V3 lo, ext; uint kind, part, bones, pose; V3 low, high; uint joints, spine, head; };      // low, high: what the finest level fills
 struct Level { uint index, indices, solid; int vertex; uint vertices, page; vec2 corner, size; };
 struct Part { vec3 pivot; uint moves; vec3 axis; int parent; vec3 ahead; float size; vec4 stowTurn; vec3 stowMove; float least, most; uint name; float pad0, pad1; };
 layout(set = 1, binding = 1, std430) readonly buffer Vertices { Vertex v[]; } vertices;

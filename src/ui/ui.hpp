@@ -23,9 +23,8 @@ public:
     void update(app::View&, app::Game&) override;
     void under(app::View&, app::Game&) override;
     void overlay(app::View&, app::Game&) override;
-    void begin(app::Game&) override;
+    void take(app::Game&, const app::Opening&) override;
     void save(app::Game&, savefile::File&) override;
-    bool load(app::Game&, const savefile::File&) override;
 
 private:
     // ui.cpp: input and state

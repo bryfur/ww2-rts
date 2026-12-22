@@ -168,7 +168,7 @@ void App::render(float dt, bool text) {
     gpu_.constants(hdr_.height < gpu_.target.height ? 1.0f : 0.0f);           // fewer pixels than the screen has: draw them out finely
     gpu_.draw(3);
     if (text) {
-        labels_.follow(game_.war);
+        labels_.follow(game_.war, game_.wars);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
         game_.names.clear();
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});

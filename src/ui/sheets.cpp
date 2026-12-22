@@ -770,7 +770,8 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     y = y0 + h - 44 * s;
     button(p, {x, y, x + 150 * s, y + 26 * s}, "Fight it again", 0, false, [this, &g, &world = p.v.world] {
         if (g.war && !parting(g)) return;                       // the day belongs to a war: that begins again with it, and the one so far is kept
-        g.war ? g.newWar() : void(g.startMokra(world)), day_ = false, g.paused = true, lastTick_ = 1 << 30;
+        if (g.war) g.newWar(); else g.startMokra(world);
+        day_ = false, g.paused = true, lastTick_ = 1 << 30;
     }, kInk, "day:again");
     button(p, {e - 150 * s, y, e, y + 26 * s}, "Carry on", 0, false, [this] { day_ = false; }, kBlue);
 }

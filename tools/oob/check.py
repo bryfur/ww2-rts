@@ -119,7 +119,8 @@ COLUMNS = {
     "mobilise": "nation start wave days divisions men_from source confidence note",
     "purge_1937": "rank in_1936 shot died_in_prison suicides came_back victims source confidence note",
     "spain_armies": "side date men volunteers formations aircraft tanks guns source confidence note",
-    "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost source confidence note",
+    "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost needs source confidence note",
+    "spain_contingents": "to giver unit kind formed months place lat lon men aircraft tanks guns equipment out_of becomes until needs source confidence note",
     "spain_1936-07": "place lat lon unit parent kind side how day source confidence",
     "overseas_1936": "nation where men what source confidence note",
     "units_1938-10-01": "id parent nation level type name commander lat lon strength_pct available source confidence",
@@ -967,6 +968,17 @@ def check_growth(units, units36):
         for k in ("men", "volunteers", "most_at_once", "aircraft", "tanks", "guns", "trucks"):
             span(r, k, w) if k in r else None
         words(r, w, confidence=" ".join(CONFIDENCE), **({"side": "government rebels"} if "side" in r else {"to": "government rebels"}))
+        sources_known(r, keys, w)
+    for r in table("spain_aid") + table("spain_contingents"):
+        causes(r["needs"], f"Spain, {r['giver']}") if r["needs"] else errors.append(f"Spain, {r['giver']}: help without a cause")
+    for r in table("spain_contingents"):
+        w = f"Spain, {r['giver']}, {r['unit']}"
+        day, until = date(r, "formed", w), date(r, "until", w) if r["until"] else None
+        months, _ = number(r, "months", w, 0, 32), [span(r, k, w, 13000) for k in ("men", "aircraft", "tanks", "guns")]
+        if day and abs((day - datetime.date(1936, 7, 18)).days / 30.4 - months) > 0.6 or day and until and until < day:
+            errors.append(f"{w}: formed {r['formed']}, {r['months']} months after the rising, until {r['until']}")
+        number(r, "lat", w, 35, 44), number(r, "lon", w, -10, 5)
+        words(r, w, to="government rebels", confidence=" ".join(CONFIDENCE))
         sources_known(r, keys, w)
     for r in table("purge_1937"):
         if sum(float(r[k]) for k in ("shot", "died_in_prison", "suicides", "came_back")) != float(r["victims"]):

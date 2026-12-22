@@ -8,7 +8,7 @@ ger_l_1f122	1.(F)/122	reconnaissance	stood	1934-05-01	Prenzlau	53.317	13.864		1.
 ger_l36_j132_1	I./JG 132	fighter	stood	1934-05-01	Döberitz	52.530	13.050	Ar 65, He 51		1938-11-01 I./JG 131; 1939-05-01 I./JG 2	ger_l_ijg2	ger_air		0	ww2dk2	high	
 ger_l36_k154_1	I./KG 154	bomber	stood	1934-05-01	Fassberg	52.900	10.170	Ju 52, Do 11, Do 23		1937-04-01 I./KG 157; 1939-05-01 I./KG 27	ger_l_ikg27	ger_air		0	ww2dk2	high	
 ger_l_1f124	1.(F)/124	reconnaissance	stood	1935-04-01	Kassel	51.317	9.500		1./Aufkl.Gr. 424	1937-10-01 1.(F)/24; 1938-11-01 1.(F)/22	ger_l_1f22	ger_air		0	ww2dk2	high	
-ger_l36_j132_2	II./JG 132	fighter	stood	1935-04-01	Jüterbog-Damm	52.000	13.020	He 51, Bf 109B/D	parts of Fliegergruppe Döberitz	1938-11-01 I./JG 141; 1939-01-01 I./ZG 141		ger_air		0	ww2dk2	high	
+ger_l36_j132_2	II./JG 132	fighter	stood	1935-04-01	Jüterbog-Damm	52.000	13.020	He 51, Bf 109B/D	parts of Fliegergruppe Döberitz	1938-11-01 I./JG 141; 1939-01-01 I./ZG 141; 1939-05-01 I./ZG 1	ger_l_izg1	ger_air		0	ww2dk2,memory	medium	
 ger_l36_a125_1	1.(F)/125	reconnaissance	stood	1935-07-01	Würzburg	49.794	9.951		1./Aufkl.Gr. 525	1937-10-01 1.(F)/25; 1938-11-01 1.(F)/123	ger_l_1f123	ger_air		0	ww2dk2	high	
 ger_l36_a121_2	2.(F)/121	reconnaissance	stood	1935-10-01	Neuhausen	54.740	20.640			1937-10-01 long-range squadrons; our source gives their new numbers to 2. and 3.(H)/111 as well		ger_air		0	ww2dk2	high	Its fate after October 1937 is not clear
 ger_l36_k152_2	II./KG 152	bomber	stood	1935-10-01	Greifswald	54.089	13.402	Do 23		1937-04-01 III./LG Greifswald; 1938-11-01 III./LG 1	ger_l_iiilg1	ger_air		0	ww2dk2	high	
@@ -126,7 +126,7 @@ ger_l_ijlg2	I./LG Greifswald	fighter	out of	1938-02-01	Garz	53.880	14.150	He 51B
 ger_l_ijg76	I./JG 138	fighter	new	1938-04-01	Wien-Aspern	48.220	16.480	CR.32, He 51, Bf 109C/D		1938-11-01 I./JG 134; 1939-05-01 I./JG 76	ger_l_ijg76	ger_airaustria	held:austria	6	ww2dk2	high	
 ger_l_stabkg26	Stab/KG 257	staff	new	1938-04-01	Lüneburg	53.251	10.415			1939-05-01 Stab/KG 26	ger_l_stabkg26	ger_air37	augustprogramme	1	ww2dk2	high	
 ger_lr_stabaufklgr52	Stab/Aufkl.Gr. 52	staff	new	1938-05-01	Cottbus	51.758	14.329	He 45, He 46		1938-11-01 Stab/Aufkl.Gr. 41		ger_air37	augustprogramme	1	ww2dk2	high	
-ger_lr_iiijg132	III./JG 132	fighter	new	1938-07-01	Jüterbog-Damm	52.000	13.020	Ar 68, He 112B		1938-11-01 II./JG 141; 1939-01-01 II./ZG 141		ger_air38	augustprogramme,open:sudetenland	6	ww2dk2	high	
+ger_l_izg76	III./JG 132	fighter	new	1938-07-01	Jüterbog-Damm	52.000	13.020	Ar 68, He 112B		1938-11-01 II./JG 141; 1939-01-01 II./ZG 141; 1939-05-01 I./ZG 76 at Pardubice	ger_l_izg76	ger_air38	augustprogramme,open:sudetenland	6	ww2dk2,memory	medium	
 ger_l_ijg77	IV./JG 132	fighter	out of	1938-07-01	Werneuchen	52.633	13.734	Bf 109D	Fighter School Werneuchen	1938-11-01 I./JG 331; 1939-05-01 I./JG 77	ger_l_ijg77	ger_air38	augustprogramme,open:sudetenland	1	ww2dk2	high	
 ger_l_jgr126iiizg26	IV./JG 134	fighter	new	1938-07-01	Dortmund	51.515	7.466	Ar 68, Bf 109D		1938-11-01 III./JG 142; 1939-01-01 III./ZG 142; 1939-05-01 III./ZG 26 (JGr 126)	ger_l_jgr126iiizg26	ger_air38	augustprogramme,open:sudetenland	6	ww2dk2,memory	medium	
 ger_l_ijg70	II./JG 135	fighter	new	1938-07-01	Bad Aibling	47.864	12.011	He 51		1938-11-01 I./JG 333; 1939-05-01 I./JG 54; 1939-07-15 I./JG 70	ger_l_ijg70	ger_air38	augustprogramme,open:sudetenland	6	ww2dk2,memory	medium	

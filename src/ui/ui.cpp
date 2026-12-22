@@ -893,7 +893,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     if (aloft_) {
-        warOverlay(p, g), lessonSlip(p, g), leaving(p);
+        warOverlay(p, g), lessonSlip(p, g), leadSlip(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
@@ -911,7 +911,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        lessonSlip(p, g), tag(p, g);
+        lessonSlip(p, g), leadSlip(p, g), tag(p, g);
         modals(p, g);
     }
     leaving(p);

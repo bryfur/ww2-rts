@@ -3,6 +3,7 @@
 #include "paint.hpp"
 #include "words.hpp"
 #include "account.hpp"
+#include "foresee.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "navy/layer/sea.hpp"
@@ -394,6 +395,24 @@ private:
     bool taught_ = false;
     int approved_ = 0, ran_ = 0, seenApproved_ = 0, seenOn_ = 0;      // plans signed, and N pressed, so far
     double stepAt_ = 0, seenX_ = 0, seenY_ = 0, seenDist_ = 0, seenMinute_ = 0;
+    // lead.cpp: a battle worth seeing, and the way down to it and back
+    struct Flight { Spot a{}, b{}; double w0 = 1, w1 = 1, far = 0, r0 = 0, all = 0, begun = 0, lasts = 1; bool on = false; static constexpr double kBend = 1.3; void go(Spot, double, Spot, double, double now), where(double now, Spot&, double& high) const; };
+    struct Leading {
+        enum Stage { Quiet, Asked, Called, Coming, There, Over } stage = Quiet;         // Called: he comes, the battle is being opened; Coming: the clock runs on to its hour
+        Meeting meeting;
+        std::string say, below, who, place;
+        double since = 0, from = 0, high = 0;                   // seconds of the program; the minute he came
+        int table = -1, men = 0, tanks = 0, prisoners = 0, company = -1;        // company: the one the map goes with
+        Flight flight;
+        Spot eye{};
+        bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
+    } lead_;
+    void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);
+    bool leadYes(app::View&, app::Game&);
+    Spot leadPlace(const app::Game&, int& company) const;
+    std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago
+    int leadHour_ = 0, leadGap_ = 0, leadSeen_ = -1, leadWar_ = -1;
+    bool leadOn_ = true;                                        // he wants to be asked
     // calls.cpp
     void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);
     std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."

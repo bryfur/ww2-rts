@@ -1,5 +1,6 @@
 // What docs/physics.md claims, as far as it needs neither map nor graphics card.
 #include "drive.hpp"
+#include "earth.hpp"
 #include "flight.hpp"
 #include "going.hpp"
 #include "harm.hpp"
@@ -300,10 +301,47 @@ void record() {
     check(*std::min_element(one, one + 8) > 1800 && *std::max_element(one, one + 8) < 2200, "    all over it alike", *std::min_element(one, one + 8));
     check(pits[0] > 1200 && pits[0] < 2000 && pits[1] == 4000 && pits[3] == 4000, "    light ones often only scratch the turf", pits[0]);
 }
+void earth() {
+    using namespace physics;
+    const double x = 12345.6, y = -23456.7;
+    Earth e;
+    e.init(512);
+    e.look(x, y);
+    std::vector<Dig> pits;
+    for (int k = 0; k < 400; ++k) pits.push_back({.x = x + (k * 37 % 113) - 56, .y = y + (k * 53 % 109) - 54, .r = 0.7f + float(k % 5) * 0.4f, .depth = 0.4f + float(k % 5) * 0.2f, .id = uint32_t(k)});
+    e.set(1, pits), e.set(2, {{.x = x + 5, .y = y, .ax = 8, .r = 0.6f, .depth = 1.5f, .rim = 0.3f, .wall = 1}});
+    const auto t0 = std::chrono::steady_clock::now();
+    check(e.work(1e9), "sheets of 512 are filled at once, ms", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+    float deepest = 0, highest = 0;
+    for (double a = -20; a < 20; a += 0.1) for (double b = -20; b < 20; b += 0.1) { const float h = e.at(x + a, y + b); deepest = std::min(deepest, h), highest = std::max(highest, h); }
+    check(deepest < -1.3f && deepest > -1.7f && highest > 0.05f && highest < 0.4f, "a trench of a metre and a half is as deep", double(deepest));
+    check(e.at(x + 5, y) < -1.2f && e.at(x + 12, y) < -1.2f && e.at(x + 300, y) == 0, "    all along it", double(e.at(x + 12, y)));
+    check(e.dug(x + 5, y, 0.5f) && !e.dug(x + 500, y, 3), "    and can be asked after");
+    // Given in another order, a piece at a time, and with the sheets having wandered there from elsewhere: the same to the last value.
+    Earth f;
+    f.init(512);
+    f.look(x - 700, y + 300), f.work(1e9);
+    f.set(2, {{.x = x + 5, .y = y, .ax = 8, .r = 0.6f, .depth = 1.5f, .rim = 0.3f, .wall = 1}});
+    for (size_t k = pits.size(); k-- > 0;) f.add(1, pits[k]);
+    for (int k = 0; k <= 70; ++k) f.look(x - 700 + k * 10, y + 300 - k * 300.0 / 70), f.work(0.05);
+    int waits = 0;
+    while (!f.work(0.05)) ++waits;
+    bool same = true;
+    for (int l = 0; l < Earth::kLevels; ++l) same &= e.heights(l) == f.heights(l) && e.skin(l) == f.skin(l);
+    check(same && f.good(0) > 50, "whichever way they came there, the sheets are the same; bits of work", waits);
+    const auto tile = [](double v, double from) { return uint32_t(std::floor((v - from) / 500)); };
+    const auto* q = e.quads(tile(x + 5, map::kX0), tile(y, map::kY0));
+    check(q && std::any_of(q->begin(), q->end(), [](uint16_t n) { return n > 0; }), "squares with holes are known");
+    e.set(1, {}), e.set(2, {}), e.work(1e9);
+    bool flat = true;
+    for (int l = 0; l < Earth::kLevels; ++l) for (uint16_t h : e.heights(l)) flat &= h == 32768;
+    q = e.quads(tile(x + 5, map::kX0), tile(y, map::kY0));
+    check(flat && q && std::none_of(q->begin(), q->end(), [](uint16_t n) { return n > 0; }), "taken away again, the land is as it was");
+}
 }  // namespace
 
 int main() {
-    flights(), riding(), driving(), ground(), record(), breaking();
+    flights(), riding(), driving(), ground(), record(), earth(), breaking();
     printf(failures ? "%d FAILED\n" : "all well\n", failures);
     return failures != 0;
 }

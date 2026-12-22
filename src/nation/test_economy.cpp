@@ -502,6 +502,13 @@ int main(int, char** argv) {
         std::printf("September 1939 out of 1936, beside the start of the war: army %.2f and %.2f million, divisions %d and %d, steel %.0f and %.0f kt a month, shells %.0f and %.0f kt.\n", double(now.service[Army]) / 1e6, double(then.service[Army]) / 1e6, now.divisions, then.divisions,
             at(e, "steel"), double(start.data->capacity[Steelworks]) / 1e6, at(e, "shells"), double(std::accumulate(std::begin(then.shellStock), std::end(then.shellStock), int64_t(0))) / 1e6);
         check(!e.peace() && std::fabs(double(now.service[Army]) / double(then.service[Army]) - 1) < .2 && std::abs(now.divisions - then.divisions) < 15, "the army that mobilises is about that of history");
+        // Whatever raises a figure and was somebody else's stands in the report with its owner: arms and gold as well as goods.
+        for (auto& [year, m, what, whose] : std::vector<std::tuple<int, int, const char*, const char*>>{{1939, 3, "1,090,000 rifles", "from Czechoslovakia"}, {1939, 4, "gold and foreign currency worth 107 million", "from Czechoslovakia"}, {1938, 4, "gold and foreign currency worth 43 million", "from Austria"}}) {
+            std::string line;
+            for (auto& l : e.report(*e.month(monthOf(dayOf({year, m, 1}))))) if (l.rfind("Plunder:", 0) == 0) line = l;
+            check(line.find(what) != std::string::npos && line.find(whose) != std::string::npos, "the report names what was taken: " + line);
+        }
+        for (auto& m : e.months()) for (auto& l : e.report(m)) check(l.find("took  ") == std::string::npos && l.find("took from") == std::string::npos, "nothing is taken without a name in " + monthName(m.month));
         double debt = 0, idle = 0;
         value(e, *e.month(monthOf(dayOf({1938, 3, 1}))), "debt", debt), value(e, *e.month(monthOf(dayOf({1936, 1, 1}))), "idle", idle);
         check(debt > 7 && debt < 14, say("owed by March 1938, thousand million: %.1f; bills of Mefo for 12 were out", debt));

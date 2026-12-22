@@ -229,7 +229,12 @@ void Economy::seize(int i, int64_t pieces, int from) {
     if (from < 0) return;
     now_.robbed |= int64_t(1) << from;
     if (k == Wagon) now_.wagons += pieces, looted_[0] += pieces;
-    if (k == Locomotive) now_.locomotives += pieces, looted_[1] += pieces;
+    else if (k == Locomotive) now_.locomotives += pieces, looted_[1] += pieces;
+    else now_.arms[k] += pieces;
+}
+void Economy::gain(int64_t exchange, int from) {
+    peace_.exchange += exchange;
+    if (from >= 0) now_.gold += exchange, now_.robbed |= int64_t(1) << from;
 }
 void Economy::bomb(Plant p, int t) { bombed_[p] = std::min(950, bombed_[p] + t); }
 void Economy::bomb(Shop s, int t) { bombedShop_[s] = std::min(950, bombedShop_[s] + t); }

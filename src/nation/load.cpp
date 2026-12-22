@@ -101,7 +101,7 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
         return m >= 0 || g >= 0;
     }
     if (a == "gain") {                                          // what a country brings: thousands of RM, or thousands of people
-        if (e) b == "exchange" ? e->gain(v) : e->join(b == "workers" ? v * 1000 : 0, b == "men" ? v * 1000 : 0, b == "trained" ? v * 1000 : 0);
+        if (e) b == "exchange" ? e->gain(v, from) : e->join(b == "workers" ? v * 1000 : 0, b == "men" ? v * 1000 : 0, b == "trained" ? v * 1000 : 0);
         return b == "exchange" || b == "workers" || b == "men" || b == "trained";
     }
     if (a == "cause") {                                         // of the plan; the campaign asks its governments instead

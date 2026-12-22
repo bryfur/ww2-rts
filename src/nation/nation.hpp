@@ -258,6 +258,7 @@ struct Month {                                  // the books of one month, the s
     int64_t hands[2] = {};                      // workers the metal industries need; mines, steel and chemicals
     int64_t weak = 0;                           // called up too young or too old for the front
     int64_t seized[kMats] = {}, wagons = 0, locomotives = 0;    // taken from others this month; railway stock in pieces
+    int64_t arms[kKinds] = {}, gold = 0;        // the same: weapons in pieces; gold and foreign currency, thousands of Reichsmark
     int64_t robbed = 0;                         // from whom: bits by Data::robbed
     int64_t lootedWagons = 0, lootedLocomotives = 0;            // since the war began
     int64_t occupied[kPlants] = {};             // thousandths of the capacity that stands in works taken from others
@@ -335,7 +336,7 @@ public:
     void hold(const std::string& key, int until);
     bool his(const std::string& key) const;
     std::vector<std::string> release();         // those whose day has come: they follow history again
-    void gain(int64_t exchange) { peace_.exchange += exchange; }            // gold and foreign exchange that comes with a country, thousands of RM
+    void gain(int64_t exchange, int from = -1);                 // gold and foreign exchange, thousands of RM; from: whose, in Data::robbed
     void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
 

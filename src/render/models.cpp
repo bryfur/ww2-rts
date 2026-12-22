@@ -15,19 +15,16 @@
 namespace render {
 namespace {
 struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot[6]; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
-struct Tables { VkDeviceAddress shapes, levels, parts, poses, vertices; };
 const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
-size_t up16(size_t n) { return (n + 15) / 16 * 16; }
 }  // namespace
 
-bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples, int skip, std::string& error) {
+bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error) {
     if (!pack_.open(file, error)) return false;
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);
-    constexpr auto usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-    base_ = gpu.image(side, side, pack_.pages, VK_FORMAT_BC7_SRGB_BLOCK, usage, VK_SAMPLE_COUNT_1_BIT, true, mips);
-    surface_ = gpu.image(side, side, pack_.pages, VK_FORMAT_BC7_UNORM_BLOCK, usage, VK_SAMPLE_COUNT_1_BIT, true, mips);
+    base_ = gpu.image({.width = side, .height = side, .layers = pack_.pages, .mips = mips, .format = Format::Bc7S, .array = true});
+    surface_ = gpu.image({.width = side, .height = side, .layers = pack_.pages, .mips = mips, .format = Format::Bc7, .array = true});
 
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
@@ -35,79 +32,52 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
         if (m.skeleton != 0xffff) s.bones = pack_.skeletons[m.skeleton].bones, s.pose = pack_.skeletons[m.skeleton].pose;
         shapes.push_back(s);
     }
-    const size_t vb = pack_.size(Pack::Vertices), ib = pack_.size(Pack::Indices), pb = pack_.size(Pack::Poses);
-    const size_t mb = shapes.size() * sizeof(Shape), lb = pack_.levels.size() * sizeof(Pack::Level), ob = pack_.parts.size() * sizeof(Pack::Part);
-    const size_t am = up16(sizeof(Tables)), al = am + up16(mb), ao = al + up16(lb), ap = ao + up16(ob), tb = ap + up16(pb + 16);
-    constexpr auto store = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-    vertices_ = gpu.buffer(vb, store, false), indices_ = gpu.buffer(ib, VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false), tables_ = gpu.buffer(tb, store, false);
-
     std::atomic<bool> good = true;
-    {
-        const size_t vi = up16(vb), vt = vi + up16(ib);
-        Buffer s = gpu.buffer(vt + tb, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-        // Unpacking reads what it has just written, and staging memory is very slow to read: so by way of ordinary memory.
-        std::vector<uint8_t> own(std::max({vb, ib, pb}));
-        auto get = [&](Pack::Large l, size_t n, size_t to) { return !n || (pack_.read(l, 0, own.data()) && std::memcpy(s.map + to, own.data(), n)); };
-        good = get(Pack::Vertices, vb, 0) && get(Pack::Indices, ib, vi) && get(Pack::Poses, pb, vt + ap);
-        const Tables t{tables_.address + am, tables_.address + al, tables_.address + ao, tables_.address + ap, vertices_.address};
-        std::memcpy(s.map + vt, &t, sizeof t), std::memcpy(s.map + vt + am, shapes.data(), mb), std::memcpy(s.map + vt + al, pack_.levels.data(), lb), std::memcpy(s.map + vt + ao, pack_.parts.data(), ob);
-        gpu.now([&](VkCommandBuffer c) {
-            gpu.toGeneral(base_), gpu.toGeneral(surface_);
-            VkBufferCopy a{0, 0, vb}, b{vi, 0, ib}, d{vt, 0, tb};
-            vkCmdCopyBuffer(c, s.handle, vertices_.handle, 1, &a), vkCmdCopyBuffer(c, s.handle, indices_.handle, 1, &b), vkCmdCopyBuffer(c, s.handle, tables_.handle, 1, &d);
-        });
-        gpu.destroy(s);
-    }
+    auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
+    auto large = [&](Pack::Large l) {
+        std::vector<uint8_t> own((pack_.size(l) + 3) / 4 * 4);
+        good = good && (own.empty() || pack_.read(l, 0, own.data()));
+        return table(own.data(), own.size());
+    };
+    vertices_ = large(Pack::Vertices), indices_ = large(Pack::Indices), poses_ = large(Pack::Poses);
+    shapes_ = table(shapes.data(), shapes.size() * sizeof(Shape)), levels_ = table(pack_.levels.data(), pack_.levels.size() * sizeof(Pack::Level)), parts_ = table(pack_.parts.data(), pack_.parts.size() * sizeof(Pack::Part));
+
     // The pages, a few at a time, by several threads.
-    const uint64_t room = up16(pack_.pageBytes());
+    const uint64_t room = pack_.pageBytes();
     const uint32_t both = pack_.pages * 2, some = std::min(both, 16u);
-    Buffer s = gpu.buffer(room * some, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
+    std::vector<uint8_t> pages(room * some);
     for (uint32_t from = 0; from < both && good; from += some) {
         const uint32_t n = std::min(some, both - from);
         std::atomic<uint32_t> next = 0;
-        auto work = [&] {
-            std::vector<uint8_t> own(room);
-            for (uint32_t k; (k = next++) < n;)
-                if (pack_.read((from + k) & 1 ? Pack::Surface : Pack::Base, (from + k) / 2, own.data())) std::memcpy(s.map + room * k, own.data(), room);
-                else good = false;
-        };
+        auto work = [&] { for (uint32_t k; (k = next++) < n;) if (!pack_.read((from + k) & 1 ? Pack::Surface : Pack::Base, (from + k) / 2, pages.data() + room * k)) good = false; };
         std::vector<std::thread> crew;
         for (uint32_t i = 1; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 8u); ++i) crew.emplace_back(work);
         work();
         for (auto& t : crew) t.join();
-        gpu.now([&](VkCommandBuffer c) {
-            for (uint32_t k = 0; k < n; ++k) {
-                std::vector<VkBufferImageCopy> r;
-                uint64_t at = room * k;
-                for (uint32_t m = 0; m < pack_.mips; ++m) {
-                    const uint32_t w = pack_.side >> m;
-                    if (int(m) >= skip) r.push_back({at, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, m - uint32_t(skip), (from + k) / 2, 1}, {0, 0, 0}, {w, w, 1}});
-                    at += uint64_t(w) * w;
-                }
-                vkCmdCopyBufferToImage(c, s.handle, ((from + k) & 1 ? surface_ : base_).handle, VK_IMAGE_LAYOUT_GENERAL, uint32_t(r.size()), r.data());
+        for (uint32_t k = 0; k < n && good; ++k) {
+            const uint8_t* at = pages.data() + room * k;
+            for (uint32_t m = 0; m < pack_.mips; ++m) {
+                const uint32_t w = pack_.side >> m;
+                if (int(m) >= skip) gpu.write((from + k) & 1 ? surface_ : base_, {.layer = (from + k) / 2, .mip = m - uint32_t(skip), .width = w, .height = w}, at, uint64_t(w) * w);
+                at += uint64_t(w) * w;
             }
-        });
+        }
     }
-    gpu.destroy(s);
     if (!good) { error = file + ": damaged", shutdown(); return false; }
 
-    setLayout_ = gpu.setLayout(2), set_ = gpu.set(setLayout_);
-    gpu.write(set_, 0, base_, Gpu::Slanted), gpu.write(set_, 1, surface_, Gpu::Slanted);
-    layout_ = gpu.layout(32, land, setLayout_);
-    PipelineInfo p{models_vert, models_frag, layout_, colour, depth, samples};
+    set_ = gpu.textures({&base_, &surface_});
+    PipelineInfo p{.vert = models_vert, .frag = models_frag, .buffers = 6, .textures = {land, set_}, .colour = colour, .depth = depth, .samples = samples};
     solid_ = gpu.pipeline(p);
     p.frag = models_cut_frag;
     cut_ = gpu.pipeline(p);
-    PipelineInfo g{models_contact_vert, models_contact_frag, layout_, colour, depth, samples};
-    g.write = false, g.blend = true;
+    PipelineInfo g = p;
+    g.vert = models_contact_vert, g.frag = models_contact_frag, g.write = false, g.blend = true;
     contact_ = gpu.pipeline(g);
-    PipelineInfo d{models_vert, {}, layout_, VK_FORMAT_UNDEFINED, VK_FORMAT_D32_SFLOAT};
-    d.compare = VK_COMPARE_OP_LESS_OR_EQUAL, d.bias = 1.5f;
+    PipelineInfo d{.vert = models_vert, .buffers = 6, .textures = {{}, set_}, .depth = Format::Depth, .compare = Compare::Less, .bias = 1.5f};
     solidShadow_ = gpu.pipeline(d);
     d.frag = models_shade_frag;
     cutShadow_ = gpu.pipeline(d);
-    thingLayout_ = gpu.layout(56, land, setLayout_);
-    p.vert = d.vert = models_things_vert, p.layout = d.layout = thingLayout_;
+    p.vert = d.vert = models_things_vert;
     thing_[0][1] = gpu.pipeline(p), thing_[1][1] = gpu.pipeline(d);
     p.frag = models_frag, d.frag = {};
     thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
@@ -117,12 +87,11 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
 
 void Models::shutdown() {
     if (!gpu_) return;
-    gpu_->waitIdle();
-    for (auto* b : {&vertices_, &indices_, &tables_}) gpu_->destroy(*b);
+    for (auto* b : {&vertices_, &indices_, &shapes_, &levels_, &parts_, &poses_}) gpu_->destroy(*b);
     for (auto* i : {&base_, &surface_}) gpu_->destroy(*i);
-    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) vkDestroyPipeline(gpu_->device, *p, nullptr), *p = VK_NULL_HANDLE;
-    vkDestroyPipelineLayout(gpu_->device, layout_, nullptr), vkDestroyPipelineLayout(gpu_->device, thingLayout_, nullptr), vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
-    layout_ = thingLayout_ = VK_NULL_HANDLE, setLayout_ = VK_NULL_HANDLE, gpu_ = nullptr;
+    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) gpu_->destroy(*p);
+    gpu_->destroy(set_);
+    gpu_ = nullptr;
     list_.clear(), key_.clear(), count_.clear(), batches_.clear(), pack_.close();
 }
 
@@ -147,35 +116,38 @@ void Models::add(const Instance& i, float dist) {
 }
 void Models::end() {
     if (list_.empty()) return;
-    Slice s = gpu_->alloc(list_.size() * sizeof(Instance));
-    instances_ = s.address;
+    const auto s = gpu_->alloc<Instance>(list_.size());
+    instances_ = s.buffer;
     std::vector<uint32_t> at(count_.size());
     uint32_t n = 0;
     for (size_t k = 0; k < count_.size(); ++k) {
         at[k] = n;
         if (count_[k]) {
-            batches_.push_back({uint32_t(k / 4), uint32_t(k % 4), n, count_[k]});
+            batches_.push_back({uint32_t(k / 4), uint32_t(k % 4), s.first + n, count_[k]});
             stats.triangles += int(pack_.levels[pack_.models[k / 4].level + k % 4].indices / 3 * count_[k]);
         }
         n += count_[k];
     }
-    for (size_t i = 0; i < list_.size(); ++i) std::memcpy(s.map + sizeof(Instance) * at[key_[i]]++, &list_[i], sizeof(Instance));
+    for (size_t i = 0; i < list_.size(); ++i) s.map[at[key_[i]]++] = list_[i];
     stats.things = int(list_.size()), stats.draws = int(batches_.size());
 }
 
-void Models::draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun) {
+// The bindings of shaders/models.glsl. In the sun's pass `land` is empty: the shadow map may not be bound while it is drawn.
+void Models::use(const Pipeline& p, const Buffer& instances, Textures land) const {
+    gpu_->use(p, {&instances, &vertices_, &shapes_, &levels_, &parts_, &poses_}, {land, set_});
+}
+
+void Models::draw(Textures land, bool sun) {
     if (batches_.empty()) return;
-    VkCommandBuffer c = gpu_->cmd;
-    const VkDescriptorSet sets[2] = {land, set_};
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 0, 2, sets, 0, nullptr);
-    vkCmdBindIndexBuffer(c, indices_.handle, 0, VK_INDEX_TYPE_UINT16);
-    struct { VkDeviceAddress frame, instances, tables; uint32_t level, sun; } push{frame, instances_, tables_.address, 0, sun};
+    if (sun) land = {};
+    gpu_->indices(indices_, true);
+    struct { uint32_t level, sun; } push{0, sun};
     if (!sun) {                                                         // the ground first, dark under what stands on it
-        vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, contact_);
-        vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+        use(contact_, instances_, land);
+        gpu_->constants(push);
         for (const Batch& b : batches_) {
             const auto kind = pack_.models[b.model].kind;
-            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree) vkCmdDraw(c, 6, b.count, 0, b.first);
+            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree) gpu_->draw(6, b.count, 0, b.first);
         }
     }
     for (int holes = 0; holes < 2; ++holes) {
@@ -186,9 +158,9 @@ void Models::draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun) {
             const Pack::Level& l = pack_.levels[push.level];
             const uint32_t count = holes ? l.indices - l.solid : l.solid;
             if (!count) continue;
-            if (!bound) vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, sun ? holes ? cutShadow_ : solidShadow_ : holes ? cut_ : solid_), bound = true;
-            vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-            vkCmdDrawIndexed(c, count, b.count, l.index + (holes ? l.solid : 0), l.vertex, b.first);
+            if (!bound) use(sun ? holes ? cutShadow_ : solidShadow_ : holes ? cut_ : solid_, instances_, land), bound = true;
+            gpu_->constants(push);
+            gpu_->drawIndexed(count, b.count, l.index + (holes ? l.solid : 0), l.vertex, b.first);
         }
     }
 }
@@ -234,23 +206,19 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
         }
     }
     if (runs_.empty()) return;
-    VkCommandBuffer c = gpu_->cmd;
-    const VkDescriptorSet sets[2] = {v.land, set_};
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, thingLayout_, 0, 2, sets, 0, nullptr);
-    vkCmdBindIndexBuffer(c, indices_.handle, 0, VK_INDEX_TYPE_UINT16);
-    struct { VkDeviceAddress frame, things, tables; uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; } push{v.frame, 0, tables_.address, 0, v.sun, 0, 0, 0, 0, 1, 0};
-    static_assert(sizeof push == 56);
+    gpu_->indices(indices_, true);
+    struct { uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; } push{0, v.sun, 0, 0, 0, 0, 1, 0};
     for (int holes = 0; holes < 2; ++holes) {
         bool bound = false;
         for (const Run& r : runs_) {
             const Pack::Level& l = pack_.levels[pack_.models[r.model].level + r.level];
             const uint32_t count = holes ? l.indices - l.solid : l.solid;
             if (!count) continue;
-            if (!bound) vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, thing_[v.sun][holes]), bound = true;
+            if (!bound) use(thing_[v.sun][holes], v.things, v.sun ? Textures{} : v.land), bound = true;
             const ThingTile& t = tiles[r.tile];
-            push.things = t.things, push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = pack_.models[r.model].level + r.level, push.model = r.model, push.fit = r.fit;
-            vkCmdPushConstants(c, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-            vkCmdDrawIndexed(c, count, r.count, l.index + (holes ? l.solid : 0), l.vertex, r.first);
+            push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = pack_.models[r.model].level + r.level, push.model = r.model, push.fit = r.fit;
+            gpu_->constants(push);
+            gpu_->drawIndexed(count, r.count, l.index + (holes ? l.solid : 0), l.vertex, t.first + r.first);
             stats.mapTriangles += int(count / 3 * r.count), ++stats.mapDraws;
         }
     }

@@ -53,20 +53,18 @@ private:
     struct Batch { uint32_t model, level, first, count; };
     Pack pack_;
     Gpu* gpu_ = nullptr;
-    Buffer vertices_, indices_, tables_;
+    Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
     Image base_, surface_;
-    VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
-    VkDescriptorSet set_ = VK_NULL_HANDLE;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline solid_ = VK_NULL_HANDLE, cut_ = VK_NULL_HANDLE, solidShadow_ = VK_NULL_HANDLE, cutShadow_ = VK_NULL_HANDLE, contact_ = VK_NULL_HANDLE;
-    VkPipeline thing_[2][2] = {};                       // [sun][with holes]
-    VkPipelineLayout thingLayout_ = VK_NULL_HANDLE;
+    Textures set_;                                      // the two above
+    Pipeline solid_, cut_, solidShadow_, cutShadow_, contact_;
+    Pipeline thing_[2][2];                              // [sun][with holes]
     struct Run { uint32_t tile, model, level, first, count; float fit; };
     std::vector<Run> runs_;
     std::vector<Instance> list_;
     std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
     std::vector<Batch> batches_;
-    VkDeviceAddress instances_ = 0;
+    Buffer instances_;                                  // of this frame
+    void use(const Pipeline& p, const Buffer& instances, Textures land) const;
     float far_ = 1;                                     // metres at 1080 lines for a metre here
 };
 static_assert(sizeof(Models::Instance) == 52);

@@ -1,8 +1,7 @@
 #include "common.glsl"
-#include "models.glsl"
-layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
-layout(set = 1, binding = 0) uniform sampler2DArray base;   // colour, opacity
-layout(set = 1, binding = 1) uniform sampler2DArray surface;    // roughness, metal, shadow in the corners, how far it may be recoloured
+#include "land.glsl"
+layout(set = 3, binding = 0) uniform texture2DArray base;   // colour, opacity
+layout(set = 3, binding = 1) uniform texture2DArray surface;    // roughness, metal, shadow in the corners, how far it may be recoloured
 layout(location = 0) in vec3 vPos;
 layout(location = 1) in vec3 vNormal;
 layout(location = 2) in vec3 vUv;
@@ -10,11 +9,12 @@ layout(location = 3) in vec4 vTone;
 layout(location = 4) flat in uvec4 vWhat;                   // kind | burnt << 8, tint, paint
 layout(location = 0) out vec4 outColour;
 
+const uint HOUSE = 5u, TREE = 6u;
 vec3 dyed(vec3 c, vec4 t) { return mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))), t.a) * pow(t.rgb * (255.0 / 128.0), vec3(2.2)); }
 
 void main() {
     uint kind = vWhat.x & 0xffu;
-    vec4 b = texture(base, vUv), s = texture(surface, vUv);
+    vec4 b = texture(sampler2DArray(base, SLANTED), vUv), s = texture(sampler2DArray(surface, SLANTED), vUv);
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
@@ -49,7 +49,7 @@ void main() {
     }
 
     // The same light as shaders/things.frag, and what a surface throws back of it.
-    float reached = cloudShade(frame, vPos) * sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
+    float reached = cloudShade(vPos) * sunlight(vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
     float nl = dot(n, frame.sun), lit = max(nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
     vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
     vec3 h = normalize(v + frame.sun), f0 = mix(vec3(0.035), c, metal);
@@ -63,5 +63,5 @@ void main() {
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.40, 0.42, 0.12) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif
-    outColour = vec4(haze(col, vPos, frame, kind >= HOUSE ? 1.0 : 0.45), 1.0);
+    outColour = vec4(haze(col, vPos, kind >= HOUSE ? 1.0 : 0.45), 1.0);
 }

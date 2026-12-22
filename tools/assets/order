@@ -1,0 +1,15 @@
+# What the player meets first, as patterns of "family/script arguments": tools/assets/make works through these before the rest.
+men/men
+build/(tex|leaves|trees|farm_pl|yard)
+axis/vehicle.py (Pz1|Pz2|Pz4|GermanTruck|Tks|Tk3|HalfTrack|Motorcycle)$
+guns/at.py (pak36|bofors)
+guns/field.py m1897
+guns/infantry.py (mg34|ckm30|grw34|brandt)
+guns/limbers.py (german|polish|kitchen)
+guns/wagons.py (hf1|hf7|polish)
+guns/lefh18
+axis/vehicle.py (Pz|Car222|Tp7|Vickers|Wz34|PolishTruck|GermanTruck|Bicycle)
+build/(farm_west|farm_east|towns|sacred|public|field|ruins)
+guns/
+axis/
+allies/(t26|bt|ba|t28|t37|trucks_su)

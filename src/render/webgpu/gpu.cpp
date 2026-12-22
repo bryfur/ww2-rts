@@ -410,7 +410,8 @@ Pipeline Gpu::pipeline(const PipelineInfo& p) {
         i.bufferSet[p.buffers] = e.empty() ? i.nothing : i.layoutOf(e);
     }
     std::vector<wgpu::BindGroupLayout> sets{i.commonSet, i.bufferSet[p.buffers]};
-    for (auto& t : p.textures) if (t) sets.push_back(static_cast<WTextures*>(t.handle)->layout);
+    const int last = p.textures[1] ? 2 : p.textures[0] ? 1 : 0;
+    for (int k = 0; k < last; ++k) sets.push_back(p.textures[k] ? static_cast<WTextures*>(p.textures[k].handle)->layout : i.nothing);
     std::vector<WGPUBindGroupLayout> key;
     for (auto& s : sets) key.push_back(s.Get());
     auto& layout = i.layouts[key];
@@ -420,7 +421,7 @@ Pipeline Gpu::pipeline(const PipelineInfo& p) {
         layout = i.device.CreatePipelineLayout(&d);
     }
     wgpu::RenderPipelineDescriptor d;
-    d.layout = layout, d.vertex.module = m[0], d.vertex.entryPoint = "main", d.multisample.count = uint32_t(p.samples);
+    d.layout = layout, d.vertex.module = m[0], d.vertex.entryPoint = "main", d.multisample.count = uint32_t(p.samples), d.primitive.frontFace = wgpu::FrontFace::CW;
     wgpu::BlendState blend;                             // premultiplied alpha
     blend.color.srcFactor = blend.alpha.srcFactor = wgpu::BlendFactor::One, blend.color.dstFactor = blend.alpha.dstFactor = wgpu::BlendFactor::OneMinusSrcAlpha;
     wgpu::ColorTargetState colour;
@@ -480,7 +481,7 @@ void Gpu::use(const Pipeline& p, std::initializer_list<const Buffer*> buffers, s
         i.pass.SetBindGroup(1, g);
     } else i.pass.SetBindGroup(1, i.empty);
     uint32_t n = 2;
-    for (auto& t : textures) { if (t) i.pass.SetBindGroup(n, static_cast<WTextures*>(t.handle)->group); ++n; }
+    for (auto& t : textures) i.pass.SetBindGroup(n++, t ? static_cast<WTextures*>(t.handle)->group : i.empty);
 }
 void Gpu::constants(const void* data, size_t bytes) {
     const Raw r = take(kConstants, 256);

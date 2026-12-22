@@ -46,12 +46,17 @@ for f in families:
     for line in open(f'tools/assets/{f}/list'):
         w = line.split('#')[0].split()
         if w: jobs.append([f'tools/assets/{f}/{w[0]}'] + w[1:])
+order = [l.strip() for l in open('tools/assets/order') if l.strip() and l[0] != '#']
+def rank(job):
+    name = ' '.join([job[0][len('tools/assets/'):]] + job[1:])
+    return next((i for i, p in enumerate(order) if re.search('^' + p, name)), len(order))
+jobs.sort(key=rank)                                             # keeps the order of the lists within a rank
 todo = [] if '--pack' in flags else [j for j in jobs if '--force' in flags or not fresh(j)]
 if '--borrow' in flags:
     got = [j for j in todo if borrow(j)]
     print(f'{len(got)} taken from the trees beside this one'); todo = [j for j in todo if j not in got]
 print(f'{len(jobs)} scripts, {len(todo)} to run', flush=True)
-with concurrent.futures.ThreadPoolExecutor(2) as pool: ok = all(list(pool.map(make, todo)))
+with concurrent.futures.ThreadPoolExecutor(int(os.environ.get('JOBS', 2))) as pool: ok = all(list(pool.map(make, todo)))
 wm = sorted({o for d, _, fs in os.walk('out/assets/made') for f in fs for m in [json.load(open(f'{d}/{f}'))] for o in m['outputs'] if m['script'].split('/')[2] in families and not m['draft'] and os.path.exists(o)})
 if not wm: sys.exit('nothing to pack')
 if subprocess.run(['tools/dev/run', 'python3', 'tools/assets/common/pack.py', os.path.abspath('out/assets/models.pack'), *wm]).returncode: sys.exit('not packed')

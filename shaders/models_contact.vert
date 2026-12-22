@@ -8,9 +8,10 @@ layout(location = 1) out vec2 vAt;                          // -1..1 over the pa
 layout(location = 2) flat out vec2 vCore;                   // where it begins to fade
 void main() {
     Instance i = instances.i[gl_InstanceIndex];
-    Shape m = tables.shapes.s[i.model];
+    Shape m = shapes.s[i.model];
     vec2 c = vec2[6](vec2(-1, -1), vec2(1, -1), vec2(1, 1), vec2(-1, -1), vec2(1, 1), vec2(-1, 1))[gl_VertexIndex];
-    vec2 half_ = 0.5 * (m.high.xy - m.low.xy), mid = 0.5 * (m.high.xy + m.low.xy);
+    vec3 low = v3(m.low), high = v3(m.high), at = v3(i.at);
+    vec2 half_ = 0.5 * (high.xy - low.xy), mid = 0.5 * (high.xy + low.xy);
     if (m.bones > 0u) half_ = m.kind == 0u ? vec2(0.27) : vec2(0.85, 0.28), mid = vec2(0.0);        // feet, not outstretched arms
     if (m.kind == 2u) half_ = min(half_, vec2(0.8, 0.9)), mid = vec2(0.0);      // a gun's wheels, not its trails
     float soft = m.bones > 0u ? 0.28 : 0.45;
@@ -18,7 +19,7 @@ void main() {
     up.z = sqrt(max(0.05, 1.0 - dot(up.xy, up.xy)));
     vec3 left = normalize(cross(up, vec3(cos(i.yaw), sin(i.yaw), 0.0))), ahead = cross(left, up);
     vec2 p = mid + c * (half_ + soft);
-    vPos = i.at + (ahead * p.x + left * p.y) * i.scale + up * (0.03 + 0.0012 * length(i.at));
+    vPos = at + (ahead * p.x + left * p.y) * i.scale + up * (0.03 + 0.0012 * length(at));
     vAt = c, vCore = half_ / (half_ + soft) * 0.8;
     gl_Position = frame.viewProj * vec4(vPos, 1.0);
 }

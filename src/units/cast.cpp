@@ -6,27 +6,7 @@
 namespace units {
 namespace {
 using sim::Branch;
-bool has(const char* s, const char* part) { return s && std::strstr(s, part); }
-
-Model vehicleModel(const char* name, bool german) {
-    if (has(name, "Panzer IV")) return Pz4;
-    if (has(name, "Panzer II")) return Pz2;                      // and III, until there is one
-    if (has(name, "Panzer I")) return Pz1;
-    if (has(name, "command")) return PzCommand;
-    if (has(name, "TK")) return Tks;
-    if (has(name, "wz. 34")) return Wz34;
-    if (has(name, "train")) return TrainGuns;
-    return has(name, "car") ? (german ? Car222 : Wz34) : german ? Pz1 : Tks;
-}
-// What a weapon group looks like when it is more than something a man carries.
-bool heavy(const char* name, bool german, Model& m, Model& tow, int& crew, float& reach) {
-    if (has(name, "heavy machine")) { m = tow = german ? GermanHmg : PolishHmg, crew = 4, reach = 0; return true; }
-    if (has(name, "mortar")) { m = tow = Mortar, crew = 4, reach = 0; return true; }
-    if (has(name, "37 mm") || has(name, "anti-tank gun")) { m = german ? Pak36 : Bofors37, tow = german ? Pak36Tow : Bofors37Tow, crew = 5, reach = 2.1f; return true; }
-    if (has(name, "105") || has(name, "150") || has(name, "howitzer")) { m = Howitzer105, tow = Howitzer105Tow, crew = 7, reach = 3.3f; return true; }
-    if (has(name, "field gun") || has(name, "75 mm")) { m = Field75, tow = Field75Tow, crew = 7, reach = 2.7f; return true; }
-    return false;
-}
+bool has(const std::string& s, const char* part) { return s.find(part) != std::string::npos; }
 
 struct Maker {
     Cast& c;
@@ -35,10 +15,62 @@ struct Maker {
     int add(Item i) { c.items.push_back(i); return int(c.items.size()) - 1; }
 };
 
-void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
+}  // namespace
+
+Model vehicleModel(const std::string& name, Nation nation, bool& own) {
+    static const struct { const char* part; Model model; } known[] = {     // the first that fits
+        {"Panzer IV", Pz4}, {"Panzer III", Pz3}, {"Panzer II", Pz2}, {"Panzer I", Pz1}, {"command", PzCommand}, {"35(t)", Pz35}, {"38(t)", Pz38}, {"half-track", HalfTrack},
+        {"TK-3", Tk3}, {"TK", Tks}, {"7TP twin", VickersTwin}, {"7TP", Tp7}, {"Vickers 6-ton twin", VickersTwin}, {"Vickers", Vickers47}, {"wz. 34", Wz34},
+        {"T-26", T26}, {"BT-", Bt7}, {"T-28", T28}, {"T-37", T37}, {"T-38", T37}, {"BA-", Ba10}, {"artillery wagon", TrainGuns}, {"assault wagon", TrainAssault}, {"train", TrainGuns}};
+    own = true;
+    for (auto& k : known) if (has(name, k.part)) return k.model;
+    if (name == "armoured car" && nation == German) return Car222;
+    own = false;                                                // something of the same side and sort
+    if (has(name, "car")) return nation == German ? Car222 : nation == Polish ? Wz34 : Ba10;
+    return nation == German ? Pz2 : nation == Polish ? Tp7 : T26;
+}
+
+bool weaponModel(const std::string& name, Nation nation, Heavy& out, bool& own) {
+    static const struct { const char* part; int nation; Heavy heavy; } known[] = {      // nation -1: any
+        {"heavy machine", German, {GermanHmg, 4, 0, true}}, {"heavy machine", Polish, {PolishHmg, 4, 0, true}}, {"heavy machine", Soviet, {SovietHmg, 4, 0, true}},
+        {"50 mm mortar", -1, {Mortar50, 2, 0, true}}, {"81 mm mortar", -1, {Mortar, 4, 0, false}},
+        {"20 mm anti-aircraft", -1, {Flak20, 5, 1.9f, false}}, {"40 mm anti-aircraft", -1, {Flak40, 7, 3.3f, false}}, {"76 mm anti-aircraft", -1, {Flak76, 7, 3.0f, false}},
+        {"37 mm Bofors", -1, {Bofors37, 5, 2.1f, true}}, {"37 mm Pak", -1, {Pak36, 5, 2.1f, true}}, {"45 mm", -1, {At45, 5, 2.1f, true}},
+        {"75 mm infantry gun", -1, {InfGun75, 5, 1.6f, true}}, {"150 mm infantry gun", -1, {InfGun150, 7, 2.6f, false}}, {"75 mm mountain", -1, {Mountain75, 7, 1.9f, false}},
+        {"75 mm field", German, {German75, 7, 2.5f, false}}, {"75 mm field", -1, {Field75, 7, 2.7f, false}},
+        {"76 mm regimental", -1, {Regimental76, 5, 2.0f, true}}, {"76 mm field", -1, {Field76, 7, 3.1f, false}},
+        {"105 mm howitzer", -1, {Howitzer105, 7, 3.3f, false}}, {"105 mm gun", -1, {Gun105, 7, 3.8f, false}}, {"100 mm howitzer", -1, {Howitzer100, 7, 2.7f, false}},
+        {"122 mm howitzer", -1, {Howitzer122, 7, 2.4f, false}}, {"150 mm howitzer", -1, {Howitzer150, 7, 3.8f, false}}, {"152 mm howitzer", -1, {Howitzer152, 7, 2.9f, false}}, {"155 mm howitzer", -1, {Howitzer155, 7, 3.0f, false}}};
+    own = true;
+    for (auto& k : known) if (has(name, k.part) && (k.nation < 0 || k.nation == nation)) { out = k.heavy; return true; }
+    if (has(name, "rifle") || has(name, "light machine") || has(name, "sub-machine") || has(name, "carbine")) return false;
+    own = false;
+    if (has(name, "mortar")) { out = {Mortar, 4, 0, false}; return true; }
+    if (has(name, "machine gun")) { out = {nation == German ? GermanHmg : nation == Polish ? PolishHmg : SovietHmg, 4, 0, true}; return true; }
+    if (has(name, "anti-tank gun") || has(name, "37 mm") || has(name, "47 mm")) { out = {nation == German ? Pak36 : nation == Polish ? Bofors37 : At45, 5, 2.1f, true}; return true; }
+    if (has(name, "howitzer") || has(name, "gun") || has(name, "mm")) { out = nation == German ? Heavy{Howitzer105, 7, 3.3f, false} : nation == Polish ? Heavy{Field75, 7, 2.7f, false} : Heavy{Field76, 7, 3.1f, false}; return true; }
+    return false;                                               // whatever it is, a man carries it
+}
+
+Kit kitOf(int type, sim::Side side) {
+    const sim::CompanyType& t = sim::types[type];
+    Kit k;
+    k.name = t.name, k.branch = t.branch, k.men = t.men, k.march = t.march;
+    for (int g = 0; g < sim::kGroups; ++g) if (t.group[g].weapon >= 0) k.weapons.push_back({sim::weapons[t.group[g].weapon].name, t.group[g].count, g});
+    for (int g = 0; g < sim::kKinds; ++g) if (t.vehicles[g].vehicle >= 0) k.vehicles.push_back({sim::vehicles[t.vehicles[g].vehicle].name, t.vehicles[g].count, g});
+    bool soviet = has(k.name, "Soviet");                        // the battle has only two sides; the third army is known by its things
+    for (auto& v : k.vehicles) soviet |= v.name.rfind("T-", 0) == 0 || v.name.rfind("BT-", 0) == 0 || v.name.rfind("BA-", 0) == 0;
+    k.nation = soviet ? Soviet : side == sim::Side::Germany ? German : Polish;
+    return k;
+}
+
+Cast make(const Kit& t, uint32_t seed) {
+    Cast c;
     Maker k{c, seed};
-    const Model rifle = german ? GermanRifle : PolishRifle, lmg = german ? GermanLmg : PolishLmg, bare = german ? GermanBare : PolishBare;
-    const bool armour = t.vehicles[0].vehicle >= 0;
+    c.nation = t.nation;
+    const bool german = t.nation == German, armour = !t.vehicles.empty();
+    const bool rides = !armour && (t.branch == Branch::Cavalry || has(t.name, "cavalry") || has(t.name, "uhlan") || has(t.name, "sabre") || has(t.name, "horse artillery") || has(t.name, "mounted"));
+    const Model rifle = german ? GermanRifle : t.nation == Polish ? (rides ? UhlanRifle : PolishRifle) : rides ? SovietRiderRifle : SovietRifle, lmgun = Model(rifle + 1), bare = Model(rifle + 2);
     if (t.branch == Branch::Train) {
         c.travel = Travel::Rail, c.room = 40;
         // Guns at both ends, the engine in the middle, flat wagons in front and behind. The engine and flats count for nothing.
@@ -48,26 +80,28 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
         int wagon[2] = {};                                      // artillery wagons, assault wagons
         for (int i = 0; i < 7; ++i) {
             const bool counts = m[i] == TrainGuns || m[i] == TrainAssault;
-            const int kind = m[i] == TrainAssault && t.vehicles[1].vehicle >= 0;
+            const int kind = m[i] == TrainAssault && t.vehicles.size() > 1;
             s -= len[i] / 2;
             Item it{counts ? Item::Fighting : Item::Transport, m[i], m[i]};
             it.group = int8_t(counts ? kind : -1), it.index = int16_t(counts ? wagon[kind]++ : 0);
             for (Spot& p : it.at) p = {s, 0};
             k.add(it), s -= len[i] / 2;
         }
-        return;
+        return c;
     }
     if (armour) {
         c.travel = Travel::Own;
         struct One { Model m; int kind, index; };
         std::vector<One> v, rear;
-        int left[sim::kKinds] = {}, total = 0;
-        for (int i = 0; i < sim::kKinds; ++i) if (t.vehicles[i].vehicle >= 0) total += left[i] = t.vehicles[i].count;
-        for (int n = 0, more = 1; more; ++n) {
-            more = 0;
-            for (int i = 0; i < sim::kKinds; ++i) if (left[i] > 0) {
-                Model m = vehicleModel(sim::vehicles[t.vehicles[i].vehicle].name, german);
-                ((m == Pz4 || m == PzCommand) ? rear : v).push_back({m, i, t.vehicles[i].count - left[i]--}), more = 1;
+        std::vector<int> left;
+        int total = 0;
+        for (auto& p : t.vehicles) left.push_back(p.count), total += p.count;
+        for (bool more = true; more;) {
+            more = false;
+            for (size_t i = 0; i < t.vehicles.size(); ++i) if (left[i] > 0) {
+                bool own;
+                const Model m = vehicleModel(t.vehicles[i].name, t.nation, own);
+                ((m == Pz4 || m == PzCommand) ? rear : v).push_back({m, t.vehicles[i].group, t.vehicles[i].count - left[i]--}), more = true;
             }
         }
         v.insert(v.end(), rear.begin(), rear.end());
@@ -83,19 +117,22 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
             k.add(it);
         }
         c.column = float(total) * 17;
-        return;
+        return c;
     }
 
-    c.travel = has(t.name, "motorcycle") ? Travel::Cycle : t.branch == Branch::Cavalry || (t.march >= 130 && t.march < 230) ? Travel::Horse : t.march >= 230 ? Travel::Truck : Travel::Foot;
-    const bool horses = c.travel == Travel::Horse, trucks = c.travel == Travel::Truck, cycles = c.travel == Travel::Cycle, guns = t.branch == Branch::Artillery || t.branch == Branch::AntiTank;
+    c.travel = has(t.name, "motorcycle") ? Travel::Cycle : has(t.name, "bicycle") ? Travel::Bicycle : t.branch == Branch::Cavalry || (t.march >= 130 && t.march < 230) ? Travel::Horse : t.march >= 230 ? Travel::Truck : Travel::Foot;
+    const bool horses = c.travel == Travel::Horse, trucks = c.travel == Travel::Truck, cycles = c.travel == Travel::Cycle, bikes = c.travel == Travel::Bicycle, guns = t.branch == Branch::Artillery || t.branch == Branch::AntiTank;
     int men = t.men;
 
     // Transport first, since others keep to it.
     std::vector<int> carriers;
+    int towing = 0;                                             // the first trucks pull the guns
+    for (auto& w : t.weapons) { Heavy h; bool own; if (weaponModel(w.name, t.nation, h, own) && h.reach > 0) towing += w.count; }
     if (trucks || cycles) {
         const int n = trucks ? std::max(2, (men + 12) / 14) : (men + 2) / 3, row = trucks ? 7 : 15;
         for (int i = 0; i < n; ++i) {
-            Item it{Item::Transport, trucks ? GermanTruck : Motorcycle, trucks ? GermanTruck : Motorcycle};
+            const Model lorry = german ? (guns && i < towing ? HalfTrack : GermanTruck) : t.nation == Polish ? PolishTruck : SovietTruck;
+            Item it{Item::Transport, trucks ? lorry : Motorcycle, trucks ? lorry : Motorcycle};
             it.index = int16_t(i);
             const float gap = trucks ? 14.0f : 4.5f;
             it.at[Line] = {(guns ? -170.0f : -215.0f) - float(i / row) * gap * 1.1f + k.r(2), (float(i % row) - float(row - 1) / 2) * gap + k.r(1.5f)};
@@ -109,27 +146,28 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
 
     // Heavy weapons and their crews.
     int heavies = 0, placed = 0;
-    for (int g = 0; g < sim::kGroups; ++g) {
-        Model m, tow; int crew; float reach;
-        if (t.group[g].weapon >= 0 && heavy(sim::weapons[t.group[g].weapon].name, german, m, tow, crew, reach)) heavies += t.group[g].count;
-    }
-    const float spanGuns = t.branch == Branch::Artillery ? 105.0f : heavies <= 2 ? 90.0f : 225.0f;
+    Heavy h{};
+    bool own;
+    for (auto& w : t.weapons) if (weaponModel(w.name, t.nation, h, own)) heavies += w.count;
+    const float spanGuns = guns && heavies <= 4 && t.branch == Branch::Artillery ? 105.0f : heavies <= 2 ? 90.0f : 225.0f;
     float tail = 0;                                             // how far down the column the guns reach
     std::vector<int> riders;                                    // items that find a horse of their own
-    for (int g = 0; g < sim::kGroups; ++g) {
-        Model m, tow; int crew; float reach;
-        if (t.group[g].weapon < 0 || !heavy(sim::weapons[t.group[g].weapon].name, german, m, tow, crew, reach)) continue;
-        for (int i = 0; i < t.group[g].count && men > 0; ++i, ++placed) {
+    for (auto& w : t.weapons) {
+        if (!weaponModel(w.name, t.nation, h, own)) continue;
+        const Model m = h.model, tow = gun(m) ? Model(m + 1) : m;
+        const int crew = h.crew, g = w.group;
+        const float reach = h.reach;
+        for (int i = 0; i < w.count && men > 0; ++i, ++placed) {
             const float u = heavies > 1 ? (float(placed) / float(heavies - 1) - 0.5f) * spanGuns : 0;
             Item it{Item::Weapon, m, tow};
-            it.group = int8_t(g), it.index = int16_t(i);
+            it.group = int8_t(g), it.index = int16_t(i), it.direct = h.direct;
             it.at[Line] = {(m == Mortar ? -85.0f : t.branch == Branch::Artillery ? 8.0f : placed % 2 ? -22.0f : 6.0f) + k.r(5), u + k.r(4)};
             if (m == Mortar) it.at[Line].y *= 0.4f;
             it.at[Rest] = guns ? it.at[Line] : Spot{16 + k.r(1), (float(placed) - float(heavies - 1) / 2) * 4.5f};
             if (reach == 0) it.inside = true;                   // on a truck, a pack horse or a shoulder
             int limber = -1;
             if (reach > 0 && trucks) it.host = int16_t(carriers[size_t(i) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = {-2.95f - reach, 0};
-            if (reach > 0 && horses) {
+            if (reach > 0 && !trucks) {               // six horses to a gun, whoever else walks
                 Item l{Item::Transport, Limber, Limber};
                 l.at[Line] = {-145 + k.r(4), u * 0.7f + k.r(3)}, l.at[Rest] = {-34, u * 0.5f};
                 l.at[Column] = {-tail - 8, 0}, tail += 20;
@@ -142,15 +180,15 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
                 }
                 it.host = int16_t(limber), it.hosted = 1 << Column, it.at[Column] = {-0.7f - reach, 0};
             }
-            const int gun = k.add(it);
+            const int piece = k.add(it);
             static const Spot big[7] = {{-0.75f, 0.55f}, {-0.95f, -0.6f}, {-1.9f, -0.35f}, {-2.6f, 0.9f}, {-3.4f, -1.1f}, {-4.4f, 0.4f}, {-3.0f, 2.8f}};
             static const Spot small[5] = {{-0.75f, 0.25f}, {-0.7f, -0.42f}, {-1.55f, -0.5f}, {-1.9f, 0.8f}, {-2.8f, -1.4f}};
             static const Spot low[4] = {{-0.72f, 0.05f}, {-0.35f, 0.62f}, {-1.5f, -0.75f}, {-2.4f, 0.9f}};
             for (int q = 0; q < crew && men > 0; ++q, --men) {
                 Item n{Item::Crew, bare, bare};
-                n.host = int16_t(gun), n.hosted = 1 << Line | 1 << Rest, n.index = int16_t(q), n.group = int8_t(g);
+                n.host = int16_t(piece), n.hosted = 1 << Line | 1 << Rest, n.index = int16_t(q), n.group = int8_t(g);
                 n.at[Line] = n.at[Rest] = crew == 7 ? big[q] : crew == 5 ? small[q] : low[q];
-                if (limber >= 0 && q < 3) n.host = int16_t(gun), n.at[Column] = {-1000, float(q)};       // drives the team; see below
+                if (limber >= 0 && q < 3) n.at[Column] = {-1000, float(q)}, n.seat = Ride;       // drives the team; see below
                 k.add(n);
             }
         }
@@ -158,8 +196,27 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
 
     // The rest of the men: squads of riflemen, a few leaders, and those who stay with the horses and trucks.
     int arms = 0, light = 0;
-    for (auto& g : t.group) if (g.weapon >= 0) { if (has(sim::weapons[g.weapon].name, "rifles") && !arms) arms = g.count; if (has(sim::weapons[g.weapon].name, "light machine")) light = g.count; }
-    int behind = horses ? men / 4 : trucks || cycles ? men / 12 : 0, leaders = std::min(men, 4), line = std::max(0, men - behind - leaders);
+    for (auto& w : t.weapons) { if (has(w.name, "rifles") && !arms) arms = w.count; if (has(w.name, "light machine")) light = w.count; }
+    const int carts = trucks || cycles || bikes || men < 45 ? 0 : t.men > 120 ? 3 : 2;       // the last one is the kitchen
+    int behind = horses ? men / 4 : trucks || cycles ? men / 12 : 0;
+    std::vector<int> wagons;
+    for (int i = 0; i < carts; ++i, --men) {                    // two horses and a driver each
+        const Model m = i == carts - 1 ? Kitchen : Wagon;
+        Item v{Item::Transport, m, m};
+        v.at[Line] = {-250 + k.r(5), (float(i) - float(carts - 1) / 2) * 16 + k.r(3)}, v.at[Rest] = {-46 + k.r(1), (float(i) - float(carts - 1) / 2) * 9};
+        const int wagon = k.add(v);
+        wagons.push_back(wagon);
+        for (int q = 0; q < 2; ++q) {
+            Item e{Item::Team, Horse, Horse};
+            e.host = int16_t(wagon), e.hosted = 7, e.index = int16_t(q);
+            for (Spot& p : e.at) p = {3.0f, q ? -0.55f : 0.55f};
+            k.add(e);
+        }
+        Item d{Item::Holder, bare, bare};
+        d.host = int16_t(wagon), d.hosted = 7, d.seat = Drive, d.at[Line] = d.at[Rest] = {1.2f, 1.7f}, d.at[Column] = {1.15f, 0}, d.index = int16_t(-1);
+        k.add(d);
+    }
+    int leaders = std::min(men, 4), line = std::max(0, men - behind - leaders);
     const int squads = std::max(1, std::min(9, line / 6)), per = (line + squads - 1) / squads;
     for (int i = 0; i < leaders; ++i, --men) {
         Item n{Item::Leader, i ? rifle : bare, rifle};
@@ -175,7 +232,7 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
         if (guns || t.branch == Branch::MachineGun) pv -= 48;               // they carry ammunition for the crews in front
         const float u = pu + (float(inP) - float(squadsHere - 1) / 2) * 39 + (float(p) - float(per - 1) / 2) * 2.5f;
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
-        Item n{Item::Rifleman, gunner ? lmg : rifle, gunner ? lmg : rifle};
+        Item n{Item::Rifleman, gunner ? lmgun : rifle, gunner ? lmgun : rifle};
         n.index = int16_t(s);
         n.at[Line] = {pv + (p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads
@@ -196,6 +253,7 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
     for (size_t i = 0; i < n; ++i) {
         Item& it = c.items[i];
         if (it.role != Item::Rifleman && it.role != Item::Leader && it.role != Item::Crew && it.role != Item::Holder) continue;
+        if (it.seat == Drive) continue;
         if (it.at[Column].x == -1000) {                         // rides the left horses of the gun's team
             const Item& gun = c.items[size_t(it.host)];
             it.at[Column] = {2.3f + it.at[Column].y * 2.7f, 0.55f};
@@ -211,18 +269,20 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
             it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], ++j;
             continue;
         }
-        const int files = horses ? 3 : 4;
-        const float step = horses ? 3.4f : 1.5f;
-        it.at[Column] = {-float(j / files) * step - tail + k.r(0.15f), (float(j % files) - float(files - 1) / 2) * (horses ? 1.25f : 0.95f) + k.r(0.1f)};
+        const int files = horses ? 3 : bikes ? 2 : 4;
+        const float step = horses ? 3.4f : bikes ? 3.0f : 1.5f;
+        it.at[Column] = {-float(j / files) * step - tail + k.r(0.15f), (float(j % files) - float(files - 1) / 2) * (horses ? 1.25f : bikes ? 1.4f : 0.95f) + k.r(0.1f)};
+        it.seat = horses ? uint8_t(Ride) : bikes ? uint8_t(Pedal) : it.seat;
         ++j;
-        if (horses) riders.push_back(int(i));
+        if (horses || bikes) riders.push_back(int(i));
     }
     if (!trucks && !cycles) {                                   // centre the column on the company
-        const int files = horses ? 3 : 4;
-        c.column = tail + float(j / files) * (horses ? 3.4f : 1.5f);
+        const int files = horses ? 3 : bikes ? 2 : 4;
+        c.column = tail + float(j / files) * (horses ? 3.4f : bikes ? 3.0f : 1.5f) + 3;
+        for (int w : wagons) c.items[size_t(w)].at[Column] = {-c.column - 7, 0}, c.column += 11;
         for (Item& it : c.items) if (!(it.hosted & 1 << Column)) it.at[Column].x += c.column / 2;
         for (size_t i = 0; i < riders.size(); ++i) {
-            Item m{Item::Mount, Horse, Horse};
+            Item m{horses ? Item::Mount : Item::Transport, horses ? Horse : Bicycle, horses ? Horse : Bicycle};
             m.index = int16_t(riders[i]), m.at[Column] = c.items[size_t(riders[i])].at[Column];
             const int row = 34, bunch = int(i) % 3, there = int(i) / 3;                  // each platoon's horses by themselves
             m.at[Line] = {-196 - float(bunch % 2) * 34 - float(there / 12) * 5.5f + k.r(1.6f), (float(bunch) - 1) * 52 + (float(there % 12) - 5.5f) * 2.7f + k.r(0.9f)};
@@ -230,8 +290,8 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
             k.add(m);
         }
     }
+    return c;
 }
-}  // namespace
 
 Mouths mouthsOf(int type, const Item& it) {
     if (it.role != Item::Fighting || it.group < 0) return {false, false, 0};
@@ -243,7 +303,7 @@ Mouths mouthsOf(int type, const Item& it) {
 const Cast& castOf(int type, sim::Side side) {
     static std::map<std::pair<int, int>, Cast> all;
     auto [it, fresh] = all.try_emplace({type, int(side)});
-    if (fresh) make(it->second, sim::types[type], side == sim::Side::Germany, hashOf(uint32_t(type), uint32_t(side), 99));
+    if (fresh) it->second = make(kitOf(type, side), hashOf(uint32_t(type), uint32_t(side), 99));
     return it->second;
 }
 }  // namespace units

@@ -16,8 +16,11 @@ private:
     struct Sprite { Vec3 at; float size; Vec3 axis; float glow; uint32_t colour, kind; float seed, spin; };
     void add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis = {0, 0, 0});
     void puff(Vec3 at, float size, float r, float g, float b, float a, uint32_t hash, float glow = 0);
-    void company(app::Game& g, Field& field, const Moment& m, int i);
-    void bursts(app::Game& g, Field& field, const Moment& m);
+    static bool visible(float share, int company, size_t item, const Item& it);
+    void dust(app::Game& g, Field& field, const Moment& m, int i);
+    void shots(app::Game& g, Field& field, const Moment& m);
+    void muzzle(const Round& r, const Track& t, const Moment& m, float age, float flight, uint32_t hash, bool seen);
+    void strike(const sound::Shot& s, const Moment& m, float since, uint32_t hash);
     void blast(Vec3 at, float age, float size, float last, uint32_t hash);
     void plume(Vec3 at, float size, float age, float left, bool black, uint32_t hash, double clock);
     void flames(Vec3 at, float size, float wide, int many, uint32_t hash, double clock);

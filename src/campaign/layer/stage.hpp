@@ -30,7 +30,7 @@ private:
     struct News {                                               // what the war says of a division at an hour
         campaign::Unit unit;
         int hour = -1, seen = 1000, paper = 1;                  // paper: men at full strength
-        bool contact = false;
+        bool contact = false, fortress = false;
     };
     struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; };
     struct Show {

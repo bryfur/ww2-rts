@@ -118,15 +118,55 @@ Hulls::Laid Hulls::lay(const Navy& n, const std::vector<int>& salvoes, int calib
     return o;
 }
 
-// The guns of a battery stand in a row along the shore and look out to sea.
+// Haze and fog at sea, as far as the ships themselves can see in it. It lies on the water and a little way into the land behind the shore.
+void Hulls::mist(app::View& v, const Navy& n) {
+    auto& m = v.terrain.mist;
+    m.much = 0;
+    const Water& w = n.book->water;
+    const double x = (v.camera.x - map::kX0) / Water::kSquare - 0.5, y = (v.camera.y - map::kY0) / Water::kSquare - 0.5, x0 = std::floor(x), y0 = std::floor(y);
+    float wet = 0;
+    for (int k = 0; k < 4; ++k) if (w.sea(w.at({int32_t(map::kX0 + (x0 + (k & 1) + 0.5) * Water::kSquare), int32_t(map::kY0 + (y0 + (k >> 1) + 0.5) * Water::kSquare)}))) wet += float((k & 1 ? x - x0 : 1 - x + x0) * (k & 2 ? y - y0 : 1 - y + y0));
+    if (wet <= 0) return;
+    const float seen = n.seen(v.camera.x, v.camera.y, second_);
+    m.floor = 0, m.deep = 45, m.much = 0.48f * std::pow(std::clamp((10000 - seen) / 8500, 0.0f, 1.0f), 2.6f) * std::min(1.0f, wet * 2);
+}
+
+// The guns of a battery stand where the lists have them, or in a row along the shore, and look out to sea.
 Pose Hulls::pit(const Navy& n, const Battery& b, int gun) const {
     double sx = 0, sy = 0;
     const Water& w = n.book->water;
     for (int y = -3; y <= 3; ++y) for (int x = -3; x <= 3; ++x) if ((x || y) && w.sea(w.at({b.at.x + x * Water::kSquare, b.at.y + y * Water::kSquare}))) sx += x / double(x * x + y * y), sy += y / double(x * x + y * y);
-    const double front = sx || sy ? std::atan2(sy, sx) : 0, along = (gun - (b.guns.number - 1) * 0.5) * (b.guns.calibre > 180 ? 60 : b.guns.calibre > 130 ? 45 : 28), back = gun & 1 ? 0 : -6;
+    const double front = b.facing >= 0 ? kPi_ / 2 - b.facing * kPi_ / 180 : sx || sy ? std::atan2(sy, sx) : 0;
+    if (size_t(gun) < b.pits.size()) return {double(b.pits[size_t(gun)].x), double(b.pits[size_t(gun)].y), float(front), 0, true};
+    const double along = (gun - (b.guns.number - 1) * 0.5) * (b.guns.calibre > 180 ? 60 : b.guns.calibre > 130 ? 45 : 28), back = gun & 1 ? 0 : -6;
     return {b.at.x - std::sin(front) * along + std::cos(front) * back, b.at.y + std::cos(front) * along + std::sin(front) * back, float(front), 0, true};
 }
+// No tree stands on a gun or close before it: the wood was felled there.
+void Hulls::fell(app::View& v, const Navy& n) {
+    std::unordered_map<uint64_t, std::vector<Pose>> now;
+    constexpr double kAhead = 55;
+    const double size = map::tileSize(map::kThings);
+    for (const Battery& b : n.batteries) for (int gun = 0; gun < std::min<int>(b.guns.number, 8); ++gun) {
+        const Pose p = pit(n, b, gun);
+        std::unordered_set<uint64_t> tiles;
+        for (int k = 0; k < 4; ++k) tiles.insert(uint64_t(std::floor((p.y + (k & 2 ? kAhead : -kAhead) - map::kY0) / size)) << 32 | uint64_t(std::floor((p.x + (k & 1 ? kAhead : -kAhead) - map::kX0) / size)));
+        for (uint64_t t : tiles) now[t].push_back(p);
+    }
+    std::swap(felled_, now);
+    if (!std::exchange(fells_, true)) v.terrain.worn = [this, before = v.terrain.worn](uint32_t x, uint32_t y, std::vector<map::Thing>& things) {
+        if (before) before(x, y, things);
+        const auto f = felled_.find(uint64_t(y) << 32 | x);
+        if (f == felled_.end()) return;
+        const double side = map::tileSize(map::kThings);
+        for (map::Thing& t : things) if (map::kindInfo(map::kindOf(t)).plant) for (const Pose& p : f->second) {
+            const double dx = map::kX0 + (x + t.x / 65536.0) * side - p.x, dy = map::kY0 + (y + t.y / 65536.0) * side - p.y, far = std::hypot(dx, dy);
+            if (far < 15 || (far < kAhead && std::abs(wrap(float(std::atan2(dy, dx)) - p.heading)) < 0.7f)) t.scale = 0;
+        }
+    };
+    for (auto* l : {&now, &felled_}) for (auto& [t, p] : *l) v.terrain.reworn(t);
+}
 void Hulls::batteries(app::View& v, const Navy& n) {
+    if (std::exchange(shore_, n.batteries.size()) != n.batteries.size()) fell(v, n);
     for (size_t k = 0; k < n.batteries.size(); ++k) {
         const Battery& b = n.batteries[k];
         const double far = std::hypot(b.at.x - m_.ex, b.at.y - m_.ey);
@@ -393,57 +433,69 @@ void Hulls::lamp(Vec3 at, float size, Vec3 colour, float strength) {
 }
 
 // In the dark a ship that fires at another near by keeps her searchlights on her. Whoever is at peace carries the lights of the sea, and has some behind her portholes.
-// What lies farther off, or on the shore, is lit by star shell: one every half minute, hanging over the target on its parachute.
-void Hulls::stars(const Navy& n) {
-    const float dark = fire_.dark();
-    if (dark < 0.15f) return;
+// What lies farther off, or on the shore, is lit by star shell: one every half minute, hanging over the target on its parachute. Worked out before
+// the ships, for the light falls on them.
+void Hulls::lights(const Navy& n) {
+    beams_.clear(), stars_.clear();
+    if (fire_.dark() < 0.15f) return;
     for (size_t who = 0; who < std::min(by_.size(), n.ships.size()); ++who) for (int i : by_[who]) {
-        const Salvo& s = fired(n, i);
-        const double second = s.second - (i < 0 ? 3600 : 0);
-        if (s.what != Salvo::Gun || s.calibre < 90 || second > second_ + 8 || second < second_ - 45) continue;
-        double x = s.x.x, y = s.x.y;
-        if (s.at >= 0) { const Pose p = n.at(s.at, second_); x = p.x, y = p.y; }
-        const Pose from = n.at(int(who), second_);
-        const Vec3 to{float(x - m_.ex), float(y - m_.ey), -float(m_.ez)};
-        if (length(to) > 30000 || (s.at >= 0 && std::hypot(x - from.x, y - from.y) < 5000)) break;
-        const uint32_t w = hashOf(uint32_t(who), 312);
-        for (int k = 0; k < 3; ++k) {
-            const double turn = std::floor(now_ / 30) - k;
-            const uint32_t h = hashOf(w, uint32_t(int64_t(turn)), 22);
-            const auto a = float(now_ - turn * 30) - 6 * chance(hashOf(h, 21));
-            if (a < 0 || a > 55) continue;                      // it burns for most of a minute
-            const Vec3 e{to.x + 260 * (chance(h) - 0.5f) + wind_[0] * a, to.y + 260 * (chance(hashOf(h, 1)) - 0.5f) + wind_[1] * a, to.z + 330 - 4.2f * a};
-            const float on = ramp(0, 0.8f, a) * ramp(55, 48, a) * (0.85f + 0.15f * std::sin(a * 23));
-            lamp(e, 3, {1, 0.96f, 0.84f}, 2.0f * on);
-            const float land = land_->groundAt(m_.ex + double(e.x), m_.ey + double(e.y));
-            fire_.add(units::Fire::Ground, {e.x, e.y, to.z + (land > 0.5f ? land + 14 : 1.5f)}, land > 0.5f ? 350 : 620, rgba(0.78f, 0.86f, 0.80f, (land > 0.5f ? 0.022f : 0.055f) * dark * on), 1, h);
-            for (uint32_t c = 0; c < 6; ++c) fire_.puff({e.x - wind_[0] * 0.8f * float(c), e.y - wind_[1] * 0.8f * float(c), e.z + 5 + 7 * float(c)}, 2.5f + 1.6f * float(c), 0.75f, 0.74f, 0.70f, 0.16f * on * (1 - float(c) / 6), hashOf(h, c, 23));
-        }
-        break;
-    }
-}
-void Hulls::night(app::Game& g, const Seen& q) {
-    const float dark = fire_.dark();
-    if (dark < 0.15f || q.far > 40000) return;
-    const Navy& n = g.war->sea;
-    if (q.o->key >= 0 && size_t(q.o->key) < by_.size() && !q.wreck) for (int i : by_[size_t(q.o->key)]) {
         const Salvo& s = fired(n, i);
         const double second = s.second - (i < 0 ? 3600 : 0);
         if (s.what != Salvo::Gun || second > second_ + 8 || second < second_ - 45) continue;
         double x = s.x.x, y = s.x.y;
         if (s.at >= 0) { const Pose p = n.at(s.at, second_); x = p.x, y = p.y; }
-        const Vec3 to{float(x - m_.ex), float(y - m_.ey), 6 - float(m_.ez)};
-        const float range = std::hypot(to.x - q.at.x, to.y - q.at.y);
-        if (range < 7000 && s.at >= 0) {
-            const Vec3 from = q.of(q.k->lights.empty() ? Vec3{q.k->length * 0.05f, 0, q.k->high * 0.55f} : q.k->lights[size_t(q.hash) % q.k->lights.size()]);
-            const float wave = 0.004f * std::sin(float(std::fmod(now_, 3600.0)) * 0.7f) * range;
-            const Vec3 way{to.x - from.x - q.s * wave, to.y - from.y + q.c * wave, to.z - from.z};
-            const float reach = std::min(1.25f, 9000 / std::max(range, 1.0f));
-            splashes_.push_back({from, 0.028f * range * reach, 0.9f, 0, 0, Beam, {way.x * reach, way.y * reach, way.z * reach}, 0.55f * dark});
-            lamp(from, 2.2f, {1, 0.97f, 0.88f}, 1.4f);
-            fire_.add(units::Fire::Ground, {to.x, to.y, float(-m_.ez) + 1.5f}, 0.03f * range + 25, rgba(0.85f, 0.92f, 0.86f, 0.13f * dark), 1, q.hash);
+        const Pose from = n.at(int(who), second_);
+        const Vec3 to{float(x - m_.ex), float(y - m_.ey), -float(m_.ez)};
+        if (length(to) > 30000) break;
+        const double range = std::hypot(x - from.x, y - from.y);
+        if (s.at >= 0 && range < 7000) beams_.push_back({int(who), s.at, {float(from.x - x), float(from.y - y), 14}, to});
+        if (s.calibre >= 90 && (s.at < 0 || range >= 5000)) for (int k = 0; k < 3; ++k) {
+            const double turn = std::floor(now_ / 30) - k;
+            const uint32_t h = hashOf(hashOf(uint32_t(who), 312), uint32_t(int64_t(turn)), 22);
+            const auto a = float(now_ - turn * 30) - 6 * chance(hashOf(h, 21));
+            if (a < 0 || a > 55) continue;                      // it burns for most of a minute
+            stars_.push_back({{to.x + 260 * (chance(h) - 0.5f) + wind_[0] * a, to.y + 260 * (chance(hashOf(h, 1)) - 0.5f) + wind_[1] * a, to.z + 330 - 4.2f * a}, ramp(0, 0.8f, a) * ramp(55, 48, a) * (0.85f + 0.15f * std::sin(a * 23)), h});
         }
         break;
+    }
+}
+void Hulls::stars() {
+    for (const Star& t : stars_) {
+        const Vec3 e = t.at;
+        lamp(e, 3, {1, 0.96f, 0.84f}, 2.0f * t.on);
+        const float land = land_->groundAt(m_.ex + double(e.x), m_.ey + double(e.y)), sea = -float(m_.ez);
+        fire_.add(units::Fire::Ground, {e.x, e.y, sea + (land > 0.5f ? land + 14 : 1.5f)}, land > 0.5f ? 350 : 620, rgba(0.78f, 0.86f, 0.80f, (land > 0.5f ? 0.022f : 0.055f) * fire_.dark() * t.on), 1, t.hash);
+        for (uint32_t c = 0; c < 6; ++c) fire_.puff({e.x - wind_[0] * 0.8f * float(c), e.y - wind_[1] * 0.8f * float(c), e.z + 5 + 7 * float(c)}, 2.5f + 1.6f * float(c), 0.75f, 0.74f, 0.70f, 0.16f * t.on * (1 - float(c) / 6), hashOf(t.hash, c, 23));
+    }
+}
+// What falls on a ship of all that, and of the flash of her own guns.
+uint32_t Hulls::thrown(const Seen& q) const {
+    const float dark = fire_.dark();
+    if (dark < 0.15f) return 0;
+    using I = render::Models::Instance;
+    uint32_t beam = 0;
+    for (const Beam_& b : beams_) if (b.at == q.o->key) { beam = I::thrown(b.from, dark * std::clamp(1.15f - std::hypot(b.from.x, b.from.y) / 14000, 0.4f, 1.0f)); break; }
+    float most = 0;
+    Vec3 from{0, 0, 1};
+    for (const Star& t : stars_) {
+        const Vec3 d{t.at.x - q.at.x, t.at.y - q.at.y, t.at.z - q.at.z};
+        if (const float s = t.on * std::min(1.0f, 160000 / std::max(1.0f, d.x * d.x + d.y * d.y + d.z * d.z)); s > most) most = s, from = d;
+    }
+    if (q.kick > 0.75f && (q.kick - 0.6f) * 2.5f > most) most = (q.kick - 0.6f) * 2.5f, from = {std::cos(q.aim + q.o->heading), std::sin(q.aim + q.o->heading), 0.35f};
+    return beam | I::thrown(from, most * dark) << 16;
+}
+
+void Hulls::night(app::Game& g, const Seen& q) {
+    const float dark = fire_.dark();
+    if (dark < 0.15f || q.far > 40000) return;
+    const Navy& n = g.war->sea;
+    if (!q.wreck) for (const Beam_& b : beams_) if (b.by == q.o->key) {
+        const Vec3 to{b.to.x, b.to.y, b.to.z + 6}, from = q.of(q.k->lights.empty() ? Vec3{q.k->length * 0.05f, 0, q.k->high * 0.55f} : q.k->lights[size_t(q.hash) % q.k->lights.size()]);
+        const float range = std::hypot(to.x - q.at.x, to.y - q.at.y), wave = 0.004f * std::sin(float(std::fmod(now_, 3600.0)) * 0.7f) * range, reach = std::min(1.25f, 9000 / std::max(range, 1.0f));
+        const Vec3 way{to.x - from.x - q.s * wave, to.y - from.y + q.c * wave, to.z - from.z};
+        splashes_.push_back({from, 0.028f * range * reach, 0.9f, 0, 0, Beam, {way.x * reach, way.y * reach, way.z * reach}, 0.55f * dark});
+        lamp(from, 2.2f, {1, 0.97f, 0.88f}, 1.4f);
+        fire_.add(units::Fire::Ground, {to.x, to.y, float(-m_.ez) + 1.5f}, 0.03f * range + 25, rgba(0.85f, 0.92f, 0.86f, 0.13f * dark), 1, q.hash);
     }
     if (g.war->war(q.o->nation) || q.o->sunk > 0) return;
     if (const int k = q.ship->squadron; q.o->key >= 0 && k >= 0) if (const Order o = n.squadrons[size_t(k)].task.order; o != Order::Stay && o != Order::Train) return;       // on her way to something: dark
@@ -498,6 +550,8 @@ void Hulls::update(app::View& v, app::Game& g) {
     }
     static const char* const follow = std::getenv("WW2_FOLLOW");       // for pictures: the camera stays with the ship of this name
     if (follow) for (size_t i = 0; i < n.ships.size(); ++i) if (n.ships[i].name == follow && n.there(int(i))) { const Pose p = n.at(int(i), second_); v.camera.x = p.x, v.camera.y = p.y; if (static int k = 0; ++k % 60 == 0) printf("follow %s: second %.1f, %.1f m/s, %.1f times\n", follow, second_, p.speed, g.speed * 60); break; }
+    mist(v, n);
+    lights(n);
     for (const app::Vessel& o : g.vessels) {
         if (o.model < 0) continue;
         static const Ship trader = [] { Ship t; t.kind = Kind::Merchant; return t; }();      // merchants are no ships of the navy's: they only have a course and a speed
@@ -554,6 +608,7 @@ void Hulls::update(app::View& v, app::Game& g) {
         const bool torn = o.sunk > 0 && (ship.cause == Cause::Torpedo || ship.cause == Cause::Mine || ship.cause == Cause::Scuttled);       // no fire has gone over her
         i.burnt = q.wreck ? 0 : uint8_t(std::clamp(o.harm * 1.5f - 0.5f, 0.0f, 1.0f) * (torn ? 0.12f : 0.55f) * 255);
         i.aim = int16_t(q.aim / kPi_ * 32767), i.pitch = int16_t(q.pitch / kPi_ * 32767), i.stow = uint8_t((1 - q.ready) * 255 + 0.5f), i.recoil = uint8_t(q.kick * 255);
+        i.pose2 = thrown(q);
         i.roll = float(std::fmod(now_ * std::min(q.speed, 12.0f) * 1.2, 6.2831853)), i.model = uint32_t(model);
         v.models.add(i, q.far / std::clamp(q.k->length / 32, 1.0f, 5.0f));      // levels of detail are made for things as large as a lorry
         seen_.push_back(q);
@@ -561,7 +616,7 @@ void Hulls::update(app::View& v, app::Game& g) {
     for (const Seen& q : seen_) if (m_.sees(q.at.x, q.at.y, q.at.z, 2800)) {
         water(q), funnels(q), fires(q), night(g, q), signals(g, q);
     }
-    stars(n), batteries(v, n);
+    stars(), batteries(v, n);
     for (const Torn& t : torn_) {                               // a magazine, or the boilers
         const Vec3 e{t.at.x + t.c * t.length * 0.24f, t.at.y + t.s * t.length * 0.24f, float(-m_.ez) + 3};
         fire_.blast(e, t.age, t.length * 0.055f, 2.6f, t.hash), splash({e.x, e.y, float(-m_.ez)}, 0.45f * t.length + 15, 0.10f * t.length, t.age, hashOf(t.hash, 5));

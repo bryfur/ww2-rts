@@ -53,10 +53,12 @@ void Battle::offshore() {
                 const Company& c = companies[size_t(j)];
                 const float dx = float(q.x) / 10 - float(fx), dy = float(q.y) / 10 - float(fy), near = std::exp(-(dx * dx + dy * dy) / (wide * wide));
                 if (near < 0.04f) return false;
-                const float open = (c.moving ? 1.25f : 0.5f - 0.43f * float(c.dug) / 1000) * near * one;
+                const float open = (c.moving ? 1.25f : 0.5f - 0.43f * float(c.dug) / 1000) * near * one * std::min(1.0f, float(c.men) / 120);      // a post of ten men is not a company
+                const float in = open * through(c, w);          // works: works.cpp
+                if (c.works) shellAt(j, w, std::sqrt(dx * dx + dy * dy), g.id, k);
                 Harm& h = harm(j);
-                h.noise += int32_t(near * one * 3.8f * kPart);
-                if (!(q.flags & fHard)) h.men += int32_t(open * kPart), g.heavy += int(open * 1000), tally[size_t(g.weapon)].men[int(c.side)] += double(open);
+                h.noise += int32_t(near * one * 3.8f * dulled(c, w) * kPart);
+                if (!(q.flags & fHard)) h.men += int32_t(in * kPart), g.heavy += int(in * 1000), tally[size_t(g.weapon)].men[int(c.side)] += double(in);
                 else if (unit(c.id, pPart, int(g.id % 4096) * 256 + k) < near * 0.02f * std::min(4.0f, w.shell / 45)) h.broken[0]++;
                 return false;
             });

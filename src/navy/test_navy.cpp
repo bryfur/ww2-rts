@@ -7,6 +7,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <set>
+#include <map>
+#include <tuple>
 using namespace navy;
 
 static int failed = 0;
@@ -109,6 +111,46 @@ int main() {
     std::vector<Merchant> all;
     c.sea.merchants({0, 0}, 5e6, 0, all);
     check(all.size() > 200 && all.size() < 6000, "merchant ships under way", double(all.size()));
+    std::set<int> kinds;
+    for (auto& m : all) kinds.insert(m.look);
+    check(kinds.size() >= 4 && !kinds.count(-1), "kinds of merchant ships to be seen", double(kinds.size()));
+    // Convoys: ships that sail together at one speed, with their escorts beside them, without a leap when the clock strikes.
+    while (c.hour < c.start + 9 * 24) c.step();
+    std::map<std::tuple<int, int, bool>, std::vector<Merchant>> convoys, later;
+    auto gather = [&](double second, auto& into) { all.clear(), into.clear(), c.sea.merchants({0, 0}, 5e6, second, all); for (auto& m : all) if (m.convoy >= 0) into[{m.route, m.convoy, m.back}].push_back(m); };
+    size_t most = 0, watched = 0, coast = 0;
+    double spread = 0, leap = 0, near = 0;
+    for (int h = 0; h < 48; ++h) {
+        gather(3600, later), c.step(), gather(0, convoys);
+        for (auto& [key, ships] : convoys) {
+            most = std::max(most, ships.size());
+            for (auto& m : ships) {
+                spread = std::max(spread, std::hypot(m.x - ships[0].x, m.y - ships[0].y));
+                for (auto& o : later[key]) if (o.number == m.number) leap = std::max(leap, std::hypot(m.x - o.x, m.y - o.y));
+            }
+            if (c.sea.book->routes[size_t(std::get<0>(key))].id != "uk_east_coast" || ships.size() < 10) continue;
+            ++coast;
+            double d = 1e9;
+            for (size_t k = 0; k < c.sea.squadrons.size(); ++k) if (const Squadron& q = c.sea.squadrons[k]; q.sea() && !c.sea.convoyed(q).empty()) { const Pose p = c.sea.lead(int(k), 0); for (auto& m : ships) d = std::min(d, std::hypot(p.x - m.x, p.y - m.y)); }
+            if (d < 4000) ++watched, near = std::max(near, d);
+        }
+    }
+    // Nobody lies stopped at sea on his way into port, as squadrons did that had lost their way in a fight.
+    int idle = 0, moving = 0;
+    std::vector<int> still(c.sea.squadrons.size(), 0);
+    for (int h = 0; h < 24 * 6; ++h) {
+        c.step();
+        for (size_t k = 0; k < c.sea.squadrons.size(); ++k) if (const Squadron& q = c.sea.squadrons[k]; q.sea() && !q.ships.empty() && c.sea.fit(q) && (q.task.order == Order::Stay || q.task.order == Order::Move)) { ++moving; still[k] = c.sea.lead(int(k), 1800).speed < 0.3 ? still[k] + 1 : 0; if (still[k] > 3) ++idle; } else still[k] = 0;
+    }
+    check(moving > 200 && idle * 100 < moving, "hours stopped on the way home, of so many", double(idle));
+    campaign::Campaign later_ = war, on = c;
+    check(later_.load(c.save()) && later_.hash() == c.hash(), "a war with convoys at sea is saved and opened again");
+    for (int h = 0; h < 30; ++h) later_.step(), on.step();
+    check(later_.hash() == on.hash(), "and goes the same way");
+    check(most >= 15 && most <= 40, "ships in the largest convoy", double(most));
+    check(spread < 14000, "they keep together: metres between two at most", spread);
+    check(leap < 5, "and do not leap at the full hour: metres", leap);
+    check(coast > 40 && watched * 10 > coast * 6, "hours of convoys off the east coast of England with escorts in sight, per cent", double(watched) * 100 / double(std::max<size_t>(1, coast)));
     printf("%d failures\n", failed);
     return failed != 0;
 }

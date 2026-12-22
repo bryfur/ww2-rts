@@ -386,7 +386,7 @@ static void saving() {
         Headquarters h;
         h.name = "staff", h.side = side, h.mission = side == Side::Germany ? Mission::Attack : Mission::Hold, h.goalX = 9500, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 600, h.delay = 15, h.plays = true;
         h.lines = {{6500, 2000, 6500, 10000}};
-        for (int k = 2; k < 10; ++k) if (b.battalions[size_t(k)].side == side) h.battalions.push_back(k);
+        for (int k = 2; k < 10; ++k) if (b.battalions[size_t(k)].side == side) h.battalions.push_back(k), b.battalions[size_t(k)].hq = int(b.headquarters.size());
         b.headquarters.push_back(h);
     }
     bool weighing = false;

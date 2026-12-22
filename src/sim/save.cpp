@@ -84,6 +84,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             if constexpr (std::is_same_v<A, Writer>) b = *p;
             b.visit(a, false);
             if (a.version < 2) b.beats = 1;
+            for (Battalion& n : b.battalions) n.hq = -1;        // on the staff's map nobody stands above them
             a.ok &= b.sound();
             p = std::make_shared<Battle>(std::move(b));
         };

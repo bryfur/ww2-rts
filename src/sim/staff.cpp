@@ -80,6 +80,7 @@ Battle Battle::believed(Side side) const {
     Headquarters any;
     any.side = side;
     for (const Headquarters& h : headquarters) if (h.side == side) { if (any.guesses.empty()) any = h; else any.guesses.insert(any.guesses.end(), h.guesses.begin(), h.guesses.end()); }
+    for (Battalion& n : b.battalions) n.hq = -1;
     for (Battalion& n : b.battalions) if (n.side != side) n.companies.clear(), n.plan.clear(), n.triggers.clear(), n.task = -1;
     for (Company& c : b.companies) if (c.side != side) {
         Company empty;

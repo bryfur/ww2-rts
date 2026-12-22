@@ -14,7 +14,7 @@ def applied(o):
     d = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(d), preserve_all_data_layers=True, depsgraph=d)
     for m in off: m.show_viewport = True
-    for k in ('way', 'wide', 'thick'):
+    for k in ('way', 'wide', 'thick', 'link'):
         if k in o.data: me[k] = o.data[k]
     if any(s.material and s.link == 'OBJECT' for s in o.material_slots):
         for i, s in enumerate(o.material_slots): me.materials[i] = s.material
@@ -95,6 +95,7 @@ def bake(target, sources, size, reach, cage=0.025, samples=24, ground=True):
     """Colour and surface of `target` (its UV layer `atlas`), from itself or from `sources` lying just above it.
     What else is visible in the scene throws its shadow. Returns two (size, size, 4) float arrays, the first row at the bottom."""
     s = bpy.context.scene
+    if scene.slow(): samples = min(samples, 12)
     s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', samples, False
     s.cycles.use_adaptive_sampling = False
     emission.reach = reach
@@ -131,6 +132,22 @@ def bake(target, sources, size, reach, cage=0.025, samples=24, ground=True):
     surf = np.concatenate([np.clip(got['surface'][..., :3], 0, 1), np.clip(got['mask'][..., :1], 0, 1)], 2)
     return base.astype(np.float32), surf.astype(np.float32)
 
+def links(me):
+    """How many links a track has, if it says how one is made and they all are alike; else 0."""
+    if 'link' not in me or 'to_next' not in me.attributes: return 0
+    v, f = me['link']
+    return len(me.polygons) // f if f and len(me.polygons) % f == 0 and len(me.vertices) == len(me.polygons) // f * v and len(me.loops) % (len(me.polygons) // f) == 0 else 0
+
+def one_link(me, m):
+    """Only the foremost link of a track, where light and dust reach it."""
+    n, f = links(me), me['link'][1]
+    front = max(range(n), key=lambda k: (m @ me.polygons[k * f].center).x)
+    me = me.copy()
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[q for q in bm.faces if q.index // f != front], context='FACES')
+    bm.to_mesh(me); bm.free()
+    return me
+
 def corners(me):
     """Triangles of a mesh as arrays: points (n, 3, 3), corner normals (n, 3, 3), UVs (n, 3, 2)."""
     me.calc_loop_triangles()
@@ -152,11 +169,17 @@ def sample(img, uv):
     fx, fy = f[:, :1], f[:, 1:]
     return (img[y0, x0] * (1 - fx) + img[y0, x1] * fx) * (1 - fy) + (img[y1, x0] * (1 - fx) + img[y1, x1] * fx) * fy
 
-def project(far, near, base, surf, size, reach):
-    """The far texture: every texel of the coarse meshes looks for the near model just above or below it. far, near: joined meshes."""
-    P, N, U = corners(near)
-    tree = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P) * 3).reshape(-1, 3).tolist(), all_triangles=True)
+def project(far, whose, nears, base, surf, size, reach):
+    """The far texture: every texel of the coarse meshes looks for the near model just above or below it. far: a joined mesh;
+    whose: for each of its loops which of `nears` it belongs to; nears: joined meshes of whole near models."""
+    P, U, trees, start = [], [], [], [0]
+    for q in nears:
+        a, _, b = corners(q)
+        trees.append(BVHTree.FromPolygons(a.reshape(-1, 3).tolist(), np.arange(len(a) * 3).reshape(-1, 3).tolist(), all_triangles=True))
+        P.append(a), U.append(b), start.append(start[-1] + len(a))
+    P, U = np.concatenate(P), np.concatenate(U)
     p, n, u = corners(far)
+    lt = np.empty(len(p) * 3, np.int32); far.loop_triangles.foreach_get('loops', lt); whose = np.asarray(whose)[lt[::3]]
     out = [np.zeros((size, size, 4), np.float32), np.zeros((size, size, 4), np.float32)]
     have = np.zeros((size, size), bool)
     at, hits = [], []
@@ -178,13 +201,14 @@ def project(far, near, base, surf, size, reach):
         g = np.cross(p[t][1] - p[t][0], p[t][2] - p[t][0]); l = np.linalg.norm(g)
         if l < 1e-12: continue
         g /= l
+        tree, offset = trees[whose[t]], start[whose[t]]
         pts = p[t][0] + (p[t][1] - p[t][0]) * v[:, None] + (p[t][2] - p[t][0]) * w[:, None]
         for x, (cx, cy) in zip(pts, c):
             d = Vector(-g)
             hit = tree.ray_cast(Vector(x) + Vector(g) * reach, d, reach * 2.5)
-            if hit[0] is None or hit[1].dot(d) > 0.2: hit = tree.find_nearest(Vector(x)) 
+            if hit[0] is None or hit[1].dot(d) > 0.2: hit = tree.find_nearest(Vector(x))
             if hit[0] is None: continue
-            at.append((cy, cx)), hits.append((hit[2], *hit[0]))
+            at.append((cy, cx)), hits.append((hit[2] + offset, *hit[0]))
     at, hits = np.array(at), np.array(hits, np.float64)
     f = hits[:, 0].astype(int); x = hits[:, 1:]
     a, b, c = P[f][:, 0].astype(np.float64), P[f][:, 1].astype(np.float64), P[f][:, 2].astype(np.float64)

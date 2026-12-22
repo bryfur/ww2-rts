@@ -72,5 +72,5 @@ private:
     std::vector<Section> sections_;
     std::unordered_map<std::string, int> byName_;
 };
-static_assert(sizeof(Pack::Model) == 72 && sizeof(Pack::Level) == 40 && sizeof(Pack::Part) == 96 && sizeof(Pack::Place) == 32 && sizeof(Pack::Vertex) == 20 && sizeof(Pack::Section) == 32);
+static_assert(sizeof(Pack::Model) == 76 && sizeof(Pack::Level) == 40 && sizeof(Pack::Part) == 96 && sizeof(Pack::Place) == 32 && sizeof(Pack::Vertex) == 20 && sizeof(Pack::Section) == 32);
 }  // namespace render

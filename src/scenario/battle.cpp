@@ -136,12 +136,7 @@ int main(int argc, char** argv) {
         else if (a == "--what-if") whatIf = true;
         else if (a == "--threads" && i + 1 < argc) threads = unsigned(atoi(argv[++i]));
         else if (a == "--hours") byHour = true;
-        else if (a == "--without" && i + 1 < argc) {
-            static const std::pair<const char*, uint32_t> names[] = {{"gaps", sim::Battle::Gaps}, {"digging", sim::Battle::Digging}, {"woods", sim::Battle::Woods}, {"stealth", sim::Battle::Stealth},
-                                                                      {"fear", sim::Battle::Fear}, {"ammunition", sim::Battle::Ammunition}, {"weariness", sim::Battle::Weariness}, {"recovery", sim::Battle::Recovery}, {"shells", sim::Battle::Shells}, {"racks", sim::Battle::Racks}};
-            const std::string n = argv[++i];
-            for (auto& [name, bit] : names) if (n == name) without |= bit;
-        }
+        else if (a == "--without" && i + 1 < argc) without |= sim::Battle::rule(argv[++i]);
         else if (a == "--at" && i + 1 < argc) { int h = 0, m = 0; sscanf(argv[++i], "%d:%d", &h, &m), look = h * 60 + m, log = true; }
         else if (a == "--beats" && i + 1 < argc) beats = std::clamp(atoi(argv[++i]), 1, 60);
         else if (a == "--options") weighed = true;

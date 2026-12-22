@@ -220,10 +220,11 @@ void main() {
     }
 
     // What the weather has done. Snow lies thinner on the plough's ridges, under trees and on steep slopes, and thicker up the hills.
-    vec4 sky = texture(skies, (vec2(w - MAP_ORIGIN) + f) / 8192000.0);
+    vec2 stray = vec2(noise(w, f, 90000, 41u, foot) + 0.5 * noise(w, f, 31000, 42u, foot), noise(w, f, 90000, 43u, foot) + 0.5 * noise(w, f, 31000, 44u, foot)) - 0.75;      // the squares it is known by should not show
+    vec4 sky = texture(skies, (vec2(w - MAP_ORIGIN) + f) / 8192000.0 + stray * 0.03);
     float hill = clamp((high_ - 400.0) / 900.0, 0.0, 2.5);
-    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5);
-    float white = smoothstep(0.0, 5.0, depth_) * step(0.004, sky.r);
+    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot);
+    float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
     float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
@@ -329,12 +330,9 @@ void main() {
         col = mix(col, srgb(vec3(0.24, 0.38, 0.49)), river * 0.85 * smoothstep(40.0, 60.0, foot));
         float half_ = max(2.6, px * 0.55);
         float rail = (1.0 - smoothstep(half_, half_ + px * 0.9, near.z)) * (1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot)));
-        vec3 railCol = srgb(foot < 0.8 ? vec3(0.38, 0.35, 0.32) : vec3(0.17, 0.15, 0.14));
-        col = mix(col, railCol * (foot < 0.8 ? light : vec3(1)), rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
-        if (foot < 0.35) {                                          // the two rails themselves
-            float r = abs(near.z - 0.72);
-            col = mix(col, vec3(0.10), (1.0 - smoothstep(0.06, 0.06 + px, r)) * 0.8);
-        }
+        float chartRail = smoothstep(0.5, 2.5, foot);               // close up the ballast, from higher up a dark line; sleepers and rails: src/render/bridges.cpp
+        vec3 railCol = mix(srgb(vec3(0.38, 0.35, 0.32)) * light, srgb(vec3(0.17, 0.15, 0.14)), chartRail);
+        col = mix(col, railCol, rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
     }
 
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);

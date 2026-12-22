@@ -25,6 +25,12 @@ bool armoured(const Company& c) {
 }
 bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank; }
 
+uint32_t Battle::rule(const std::string& n) {
+    static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
+    for (auto& [name, bit] : names) if (n == name) return bit;
+    return 0;
+}
+
 float Battle::unit(uint32_t id, int purpose, int k) const {
     return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(tick) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
 }

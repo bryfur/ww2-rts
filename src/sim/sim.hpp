@@ -294,6 +294,7 @@ public:
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
     enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
     uint32_t without = 0;
+    static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();                                                // to the end of the minute

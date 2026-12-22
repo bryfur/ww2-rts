@@ -222,6 +222,7 @@ R-1 tankette	*	R1
 OA vz. 30	*	OA30
 lorry	Soviet Union	SovietTruck ZIS5
 lorry	France	Citroen23
+# Italy's lorries are of 1938 and 1939 (Lancia 3 Ro, Fiat 626); before that they stand in for the older ones (Lancia Ro, Fiat 18 BL, SPA 25, OM Autocarretta), of which there is no model yet
 lorry	Italy	ItalianTruck
 lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
@@ -528,7 +529,17 @@ Fi 156	*	Fi156		1939-12-01
 Fi 156	*	Fi156Wide	1939-12-01	
 He 51	*	He51		1939-12-01
 He 51	*	He51Wide	1939-12-01	
-# Italy's aircraft (tools/assets/guns/planes7.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
+# Spain (tools/assets/guns/planes9.py): the Breguet and the Nieuport in the Republic's marks, with which both sides began; Italian types in those of Franco's side.
+SM.81	Spain	SM81_National
+SM.79	Spain	SM79_National
+BR.20	Spain	BR20_National
+G.50	Spain	G50_National
+Z.501	Spain	Z501_National
+Z.506	Spain	Z506_National
+Ro.37	Spain	Ro37_National
+Breguet 19	*	Breguet19
+NiD 52	*	NiD52
+# Italy's aircraft (tools/assets/guns/planes7.py, planes8.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
 CR.32, G.50	Italy	CR32Italian CR32Italian G50		1940-06-11
 CR.32, G.50	Italy	CR32Italian_1940 CR32Italian_1940 G50_1940	1940-06-11	
 CR.32	Italy	CR32Italian		1940-06-11
@@ -542,6 +553,20 @@ G.50	*	G50		1940-06-11
 G.50	*	G50_1940	1940-06-11	
 BR.20	*	BR20		1940-06-11
 BR.20	*	BR20_1940	1940-06-11	
+SM.81	*	SM81		1940-06-11
+SM.81	*	SM81_1940	1940-06-11	
+Ro.37	*	Ro37		1940-06-11
+Ro.37	*	Ro37_1940	1940-06-11	
+Z.501	*	Z501		1940-06-11
+Z.501	*	Z501_1940	1940-06-11	
+Ba.65	*	Ba65		1940-06-11
+Ba.65	*	Ba65_1940	1940-06-11	
+Z.506	*	Z506		1940-06-11
+Z.506	*	Z506_1940	1940-06-11	
+Ca.133	*	Ca133		1940-06-11
+Ca.133	*	Ca133_1940	1940-06-11	
+MC.200	*	MC200		1940-06-11
+MC.200	*	MC200_1940	1940-06-11	
 Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
 Ar 68	*	Ar68		1939-12-01

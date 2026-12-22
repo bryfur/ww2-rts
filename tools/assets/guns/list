@@ -273,3 +273,27 @@ planes7.py cr42_1940
 planes7.py g50_1940
 planes7.py br20_1940
 planes7.py cr32it_1940
+planes8.py sm81
+planes8.py ro37
+planes8.py z501
+planes8.py ba65
+planes8.py z506
+planes8.py ca133
+planes8.py mc200
+planes8.py sm81_1940
+planes8.py ro37_1940
+planes8.py z501_1940
+planes8.py ba65_1940
+planes8.py z506_1940
+planes8.py ca133_1940
+planes8.py mc200_1940
+# a-axis: Spain's aircraft
+planes9.py breguet19
+planes9.py nid52
+planes9.py sm81_national
+planes9.py sm79_national
+planes9.py br20_national
+planes9.py g50_national
+planes9.py z501_national
+planes9.py z506_national
+planes9.py ro37_national

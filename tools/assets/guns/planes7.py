@@ -1,6 +1,6 @@
 """Italy's aircraft, by a-axis with a-guns' tools. Length and span from the tables of the English Wikipedia (read December 2026), forced on the shape at the end (air.exact).
 CR.42 and BR.20: measured off the three-view drawings of MLWatts on Commons ("Fiat C.R.42 Falco 3-view.svg", "Fiat B.R.20 3-view.svg", CC0). SM.79: the side view "SM-79 RYAF.jpg" (public domain) and photographs ("Lebanese sm79 haifa1",
-public domain; "SM79 193", CC BY-SA, only looked at); its plan from memory. G.50: photographs "Fiat G50.jpg" and "FIAT G.50 finlandese.jpg" (public domain), heights and chords by eye.
+public domain; "SM79 193", CC BY-SA, only looked at); its plan is FROM MEMORY (the numbers of Wing and tailplane() in sm79(): replace them when a drawing turns up). G.50: photographs "Fiat G50.jpg" and "FIAT G.50 finlandese.jpg" (public domain), heights and chords by eye.
 Colours: ochre with green and red-brown clouds, pale grey below, after the same pictures; how large the clouds are is ours. Marks: Italy's aircraft carried three fasces in a ring on the wings, the badge of the ruling party: it is left out, the
 white disc with its black ring stays. Rudder: green, white and red until 1940, from the entry into the war in June 1940 the white cross of Savoy (NAME_1940); the arms in the middle of both are left out. The white band round the body came in the
 winter of 1940 and belongs to the _1940 as well: a little early."""

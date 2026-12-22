@@ -1,8 +1,8 @@
 """Italy's lorries and staff cars: tools/assets/blender tools/assets/axis/italy.py ItalianTruck [look|check ...]; `wreck` before a name: burnt out. A script of its own, so that vehicle.py and all that hangs on it stays as it is.
 ItalianTruck, .1: Lancia 3 Ro of 1938, the army's heavy lorry: 7.084 by 2.30 by 3.00 m (en.wikipedia); shape measured off a side view of the army's handbook, "Lancia 3 ro 05.JPG" (Commons, public domain): wheelbase 4.33 m, wheels 1.08 m.
-ItalianTruck.2, .3: Fiat 626 NM of 1939, the cab over its engine: 6.21 by 2.18 by 2.675 m (en.wikipedia); shape off "Fiat 626 NM, Pritsche und Plane.jpg" (Commons, public domain): wheelbase 3.3 m, wheels .94 m. Fronts of both: from memory.
+ItalianTruck.2, .3: Fiat 626 NM of 1939, the cab over its engine: 6.21 by 2.18 by 2.675 m (en.wikipedia); shape off "Fiat 626 NM, Pritsche und Plane.jpg" (Commons, public domain): wheelbase 3.3 m, wheels .94 m. Fronts of both: FROM MEMORY (the grille's frame in lancia() and in fiat626(), and the cab's `rings`): replace them when a picture turns up.
 Before 1938 the army had older ones (Lancia Ro, Fiat 18, SPA 25, OM Autocarretta); these stand in for them. ItalianCar: the army's Fiat 508 Balilla of 1932, a small open two-seater with its spare wheel on the mudguard: 3.14 by 1.40 by 1.53 m (en.wikipedia, Fiat 508); shape after "Fiat 508 Ballila Spider Militare 1932.jpg" there, a small picture.
-ItalianCar.1: the open four-seater on the Fiat 508 C and 1100 of 1938 and after: 3.5 by 1.45 m, all of it from memory. Colour: grey-green, by eye."""
+ItalianCar.1: the open four-seater on the Fiat 508 C and 1100 of 1938 and after: 3.5 by 1.45 m, all of it FROM MEMORY (K1100): replace it when a drawing turns up. Colour: grey-green, by eye."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from parts import *

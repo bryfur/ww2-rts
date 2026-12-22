@@ -245,8 +245,9 @@ void Navy::think(const Shore& s, int k) {
                 break;
             }
         }
-        // Mines before the enemy's harbours: small submarines at any time, destroyers in the long nights of winter. How often is ours.
-        if (q.port >= 0 && c.mines > 0 && hull > 850 && (q.kind == Kind::Submarine ? lot(k, 110, hour / 48) < 0.14 + 0.22 * std::min(1.0, (hour - std::max(0, q.war)) / 1800.0) : q.kind == Kind::Destroyer && c.knots >= 33 && does(me, Conduct::ShipMines) && (calendar::monthOf(hour / 24) % 12 >= 9 || calendar::monthOf(hour / 24) % 12 <= 1) && ours > 15 && lot(k, 110, hour / 72) < 0.25f)) {
+        // Mines before the enemy's harbours: small submarines at any time, destroyers in the long nights of winter. How often was set by the number of fields:
+        // submarines laid some thirty in the four months, destroyers eight or nine.
+        if (q.port >= 0 && c.mines > 0 && hull > 850 && (q.kind == Kind::Submarine ? lot(k, 110, hour / 48) < 0.14 + 0.22 * std::min(1.0, (hour - std::max(0, q.war)) / 1800.0) : q.kind == Kind::Destroyer && c.knots >= 33 && does(me, Conduct::ShipMines) && (calendar::monthOf(hour / 24) % 12 >= 9 || calendar::monthOf(hour / 24) % 12 <= 1) && ours > 15 && lot(k, 110, hour / 72) < 0.10f)) {
             int best = -1; double v = 0;
             for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > std::min(q.kind == Kind::Submarine ? 900 : 340, c.range * 3 / 10) || (b >= 0 && b != sea && book->basins[size_t(b)].closed)) continue; if (const double w = (0.4 + lot(k, 111, int(p) + hour / 72 * 512)) * e.size; w > v) v = w, best = int(p); }
             // On the ways that lead there; and by night, so that who rules the sea by day is feared less.

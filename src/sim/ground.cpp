@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cmath>
 #include <functional>
+#include <memory>
 #include <utility>
 
 namespace sim {
@@ -83,59 +84,109 @@ void Ground::regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) co
     out.assign(r, n);
 }
 
+namespace { std::atomic<uint32_t> stamps{0}; }
 void Ground::prepare() {
     const int W = w / S, H = h / S;
     const size_t n = size_t(W) * size_t(H);
-    static std::atomic<uint32_t> stamps{0};
-    stamp_ = ++stamps;
+    stamp_ = waysStamp_ = ++stamps;
     auto &walk = cost_[size_t(Mover::Men)], &light = cost_[size_t(Mover::Light)], &heavy = cost_[size_t(Mover::Heavy)];
     walk.assign(n, 0), light.assign(n, 0), heavy = {}, gap_.assign(n, 0);
     if (!n) return;
     uint8_t *a = &walk[0], *b = &light[0], *g = &gap_[0];
     for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) a[y * W + x] = uint8_t(squareCost(x, y, false)), b[y * W + x] = uint8_t(squareCost(x, y, true));
-    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x)
-        if (std::as_const(edge)[at(x, y)] == Crossing)
-            for (int j = std::max(0, y / S - 1); j <= std::min(H - 1, y / S + 1); ++j) for (int i = std::max(0, x / S - 1); i <= std::min(W - 1, x / S + 1); ++i) g[j * W + i] = 1;
     // Crossings: cells of one lie within a few of each other.
     ways_.clear();
     std::vector<int> count;
-    struct Part { int square; size_t way; };
-    std::vector<Part> parts;
+    auto parts = std::make_shared<std::vector<Part>>();
     for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
         if (std::as_const(edge)[at(x, y)] != Crossing) continue;
+        for (int j = std::max(0, y / S - 1); j <= std::min(H - 1, y / S + 1); ++j) for (int i = std::max(0, x / S - 1); i <= std::min(W - 1, x / S + 1); ++i) g[j * W + i] = 1;
         const int32_t px = x * cell + cell / 2, py = y * cell + cell / 2;
         size_t k = 0;
         while (k < ways_.size() && std::abs(ways_[k].first / count[k] - px) + std::abs(ways_[k].second / count[k] - py) > 10 * cell) ++k;
         if (k == ways_.size()) ways_.push_back({0, 0}), count.push_back(0);
         ways_[k].first += px, ways_[k].second += py, ++count[k];
-        if (x / S < W && y / S < H) parts.push_back({y / S * W + x / S, k});
+        if (x / S < W && y / S < H) parts->push_back({y / S * W + x / S, int32_t(k)});
     }
     for (size_t k = 0; k < ways_.size(); ++k) ways_[k].first /= count[k], ways_[k].second /= count[k];
+    std::sort(parts->begin(), parts->end(), [](const Part& p, const Part& q) { return p.square != q.square ? p.square < q.square : p.way < q.way; });
+    parts->erase(std::unique(parts->begin(), parts->end(), [](const Part& p, const Part& q) { return p.square == q.square && p.way == q.way; }), parts->end());
+    auto squares = std::make_shared<std::vector<int32_t>>();
+    for (const Part& p : *parts) if (squares->empty() || squares->back() != p.square) squares->push_back(p.square);
+    parts_ = std::move(parts), squares_ = std::move(squares);
     // What each of them carries: as the nearest point that was given for it says.
     carry_.assign(ways_.size(), Carry::All);
-    Carry least = Carry::All;
     for (size_t k = 0; k < ways_.size(); ++k) {
         int32_t best = 10 * cell;
         for (const Load& l : loads) if (const int32_t d = std::abs(l.x - ways_[k].first) + std::abs(l.y - ways_[k].second); d < best) best = d, carry_[k] = l.carry;
-        least = std::min(least, carry_[k]);
     }
-    // A square is open if one of its crossings is.
-    std::vector<uint8_t> open;
-    auto shut = [&](Shared<uint8_t>& cost, Mover who) {
-        if (carries(least, who)) return;
-        open.assign(n, 0);
-        for (const Part& p : parts) if (carries(carry_[p.way], who)) open[size_t(p.square)] = 1;
-        for (const Part& p : parts) if (!open[size_t(p.square)]) cost[size_t(p.square)] = uint8_t(squareCost(p.square % W, p.square / W, who != Mover::Men, true));
-    };
-    heavy = light;
-    shut(walk, Mover::Men), shut(light, Mover::Light), shut(heavy, Mover::Heavy);
-    auto &walks = region_[size_t(Mover::Men)], &lights = region_[size_t(Mover::Light)], &heavies = region_[size_t(Mover::Heavy)];
-    regions(walk, walks, false), regions(light, lights, true);
-    if (carries(least, Mover::Heavy)) heavies = lights; else regions(heavy, heavies, true);
-    // The same with every crossing shut.
+    // Who can reach whom with every crossing shut; and then with those that are open to him.
     Shared<uint8_t> foot = walk, wheels = light;
-    for (const Part& p : parts) foot[size_t(p.square)] = wheels[size_t(p.square)] = 255;
-    regions(foot, side_[size_t(Mover::Men)], false), regions(wheels, side_[size_t(Mover::Light)], true), side_[size_t(Mover::Heavy)] = side_[size_t(Mover::Light)];
+    for (const int32_t s : *squares_) foot[size_t(s)] = wheels[size_t(s)] = 255;
+    regions(foot, side_[0], false), regions(wheels, side_[1], true);
+    heavy = light;
+    for (const Mover who : {Mover::Men, Mover::Light, Mover::Heavy}) open(who), link(who);
+}
+
+void Ground::carry(size_t way, Carry c) {
+    const Carry was = std::exchange(carry_[way], c);
+    if (was == c) return;
+    const Load now{ways_[way].first, ways_[way].second, c};
+    if (auto l = std::find_if(loads.begin(), loads.end(), [&](const Load& o) { return o.x == now.x && o.y == now.y; }); l != loads.end()) *l = now; else loads.push_back(now);
+    for (const Mover who : {Mover::Men, Mover::Light, Mover::Heavy}) if (carries(was, who) != carries(c, who)) open(who), link(who);
+    waysStamp_ = ++stamps;
+}
+
+// A square is open if one of its crossings is.
+void Ground::open(Mover who) {
+    const int W = w / S;
+    const bool vehicle = who != Mover::Men;
+    auto& cost = cost_[size_t(who)];
+    for (size_t i = 0; i < parts_->size();) {
+        const int32_t s = (*parts_)[i].square;
+        bool passes = false;
+        for (; i < parts_->size() && (*parts_)[i].square == s; ++i) passes |= carries(carry_[size_t((*parts_)[i].way)], who);
+        const auto c = uint8_t(squareCost(s % W, s / W, vehicle, !passes));
+        if (std::as_const(cost)[size_t(s)] != c) cost[size_t(s)] = c;
+    }
+}
+void Ground::link(Mover who) {
+    const int W = w / S, H = h / S;
+    const bool vehicle = who != Mover::Men;
+    const auto& cost = cost_[size_t(who)];
+    const Regions& side = side_[kind(who)];
+    const size_t sides = size_t(side.most()) + 1;
+    std::vector<int32_t> top(sides + squares_->size());         // of each side and square, the least one it hangs together with
+    for (size_t i = 0; i < top.size(); ++i) top[i] = int32_t(i);
+    auto root = [&](int32_t a) { while (top[size_t(a)] != a) a = top[size_t(a)] = top[size_t(top[size_t(a)])]; return a; };
+    auto node = [&](size_t s) {
+        if (const int32_t n = side[s]) return n;
+        const auto it = std::lower_bound(squares_->begin(), squares_->end(), int32_t(s));
+        return it != squares_->end() && size_t(*it) == s ? int32_t(sides + size_t(it - squares_->begin())) : 0;
+    };
+    for (size_t i = 0; i < squares_->size(); ++i) {
+        const int s = (*squares_)[i], x = s % W, y = s / W;
+        if (cost[size_t(s)] == 255) continue;
+        for (int k = 0; k < 8; ++k) {
+            const int u = x + kDx[k], v = y + kDy[k];
+            if (u < 0 || v < 0 || u >= W || v >= H || cost[size_t(v * W + u)] == 255) continue;
+            if (k > 3 && vehicle && (cost[size_t(y * W + u)] == 255 || cost[size_t(v * W + x)] == 255)) continue;
+            const int32_t p = root(int32_t(sides + i)), q = root(node(size_t(v * W + u)));
+            if (p != q) top[size_t(std::max(p, q))] = std::min(p, q);
+        }
+    }
+    auto links = std::make_shared<Links>();
+    links->side.resize(sides), links->square.resize(squares_->size());
+    for (size_t i = 1; i < sides; ++i) links->side[i] = root(int32_t(i));
+    for (size_t i = 0; i < squares_->size(); ++i) links->square[i] = cost[size_t((*squares_)[i])] == 255 ? 0 : root(int32_t(sides + i));
+    links_[size_t(who)] = std::move(links);
+}
+int32_t Ground::region(Mover who, size_t s) const {
+    const Links& links = *links_[size_t(who)];
+    if (const int32_t n = side_[kind(who)][s]) return links.side[size_t(n)];
+    if (!gap_[s]) return 0;                                     // no crossing near
+    const auto it = std::lower_bound(squares_->begin(), squares_->end(), int32_t(s));
+    return it != squares_->end() && size_t(*it) == s ? links.square[size_t(it - squares_->begin())] : 0;
 }
 
 bool Ground::gap(int32_t x, int32_t y) const {
@@ -148,7 +199,6 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std
     out.clear();
     const int W = w / S, H = h / S, size = cell * S;
     const Shared<uint8_t>& cost = cost_[size_t(who)];
-    const Regions& region = region_[size_t(who)];
     if (cost.empty()) return false;
     int sx = std::clamp(int(x0 / size), 0, W - 1), sy = std::clamp(int(y0 / size), 0, H - 1);
     int gx = std::clamp(int(x1 / size), 0, W - 1), gy = std::clamp(int(y1 / size), 0, H - 1);
@@ -161,17 +211,17 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std
                 const int step = std::abs(j - cy) == d ? 1 : std::max(1, 2 * d);
                 for (int i = cx - d; i <= cx + d; i += step) {
                     if (i < 0 || i >= W) continue;
-                    const int32_t q = region[size_t(j * W + i)];
+                    const int32_t q = region(who, size_t(j * W + i));
                     const int64_t l = int64_t(i - cx) * (i - cx) + int64_t(j - cy) * (j - cy);
                     if (q && (!r || q == r) && l < best) best = l, x = i, y = j;
                 }
             }
         return best != INT64_MAX;
     };
-    if (!region[size_t(sy * W + sx)] && !nearest(sx, sy, 0)) return false;
+    if (!region(who, size_t(sy * W + sx)) && !nearest(sx, sy, 0)) return false;
     bool whole = true;
-    if (region[size_t(gy * W + gx)] != region[size_t(sy * W + sx)]) {
-        nearest(gx, gy, region[size_t(sy * W + sx)]);
+    if (const int32_t here = region(who, size_t(sy * W + sx)); region(who, size_t(gy * W + gx)) != here) {
+        nearest(gx, gy, here);
         x1 = gx * size + size / 2, y1 = gy * size + size / 2, whole = false;
     }
     if (sx == gx && sy == gy) { out = {x1, y1}; return whole; }
@@ -182,8 +232,8 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std
     const int start = sy * W + sx, goal = gy * W + gx;
     uint64_t key = (uint64_t(uint32_t(start)) << 32 | uint32_t(goal)) * 0x9e3779b97f4a7c15ull + uint64_t(who);
     Known& k = table[(key ^ key >> 29) * 0xbf58476d1ce4e5b9ull >> 52];
-    if (k.ground != stamp_ || k.from != start || k.to != goal || k.who != who) {
-        k.ground = stamp_, k.from = start, k.to = goal, k.who = who, k.way.clear();
+    if (k.ground != waysStamp_ || k.from != start || k.to != goal || k.who != who) {
+        k.ground = waysStamp_, k.from = start, k.to = goal, k.who = who, k.way.clear();
         k.found = search(start, goal, who, k.way);
     }
     if (!k.found) return false;
@@ -210,7 +260,7 @@ bool Ground::search(int start, int goal, Mover who, std::vector<int32_t>& out) c
     // A little more than the least it can cost: not always the very best way, but found sooner. If the goal lies across a
     // bank or river, the way leads over one of the crossings, and the guess knows it.
     auto far = [](int x, int y, int u, int v) { int a = std::abs(x - u), b = std::abs(y - v); return 12 * std::max(a, b) + 5 * std::min(a, b); };
-    const Regions& side = side_[size_t(who)];
+    const Regions& side = side_[kind(who)];
     const int32_t over = side[size_t(goal)];
     struct Way { int x, y, rest; };
     static thread_local std::vector<Way> ways;

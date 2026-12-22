@@ -75,14 +75,16 @@ private:
 class Regions {
 public:
     void assign(const std::vector<int32_t>& v, int32_t most) {
-        small_ = {}, large_ = {};
+        small_ = {}, large_ = {}, most_ = most;
         if (most <= 0xffff) { small_.assign(v.size(), 0); uint16_t* o = v.empty() ? nullptr : &small_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = uint16_t(v[i]); }
         else { large_.assign(v.size(), 0); int32_t* o = &large_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = v[i]; }
     }
+    int32_t most() const { return most_; }
     int32_t operator[](size_t i) const { return large_.empty() ? int32_t(small_[i]) : large_[i]; }
 private:
     Shared<uint16_t> small_;
     Shared<int32_t> large_;
+    int32_t most_ = 0;
 };
 
 // Who wants to pass, and whom a bridge lets over. Light: vehicles up to ten tonnes, or whose weight nobody knows. Whoever carries Heavy carries all.
@@ -107,6 +109,9 @@ struct Ground {
     struct Load { int32_t x, y; Carry carry; };
     std::vector<Load> loads;                                    // what crossings carry, by a point in the middle; one that is not here carries all. Given before prepare()
     void prepare();                                             // after the cells or the loads were changed; the battle does it once by itself
+    // What this way of ways() carries from now on: a bridge is blown, or mended. Between two minutes; it takes well under a millisecond.
+    void carry(size_t way, Carry c);
+    Carry carried(size_t way) const { return carry_[way]; }
     bool prepared() const { return !cost_[0].empty(); }
     uint32_t stamp() const { return stamp_; }                   // the same number, the same ground
 private:
@@ -120,9 +125,20 @@ private:
     void regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const;
     static constexpr size_t kMovers = size_t(Mover::kMovers);
     Shared<uint8_t> cost_[kMovers], gap_;                       // cost of a square by who goes, 255 for no way; near a crossing
-    // By who goes. Light and heavy vehicles share theirs as long as every crossing carries both.
-    Regions region_[kMovers];                                   // squares with the same number can reach each other
-    Regions side_[kMovers];                                     // and here, without using any crossing; 0: a crossing itself
+    // Squares with the same number can reach each other without using any crossing: men, and vehicles. 0: a crossing, or no way.
+    Regions side_[2];
+    // The crossings' own squares, in order, and which way each belongs to: a square may be part of two.
+    struct Part { int32_t square; int32_t way; };
+    std::shared_ptr<const std::vector<Part>> parts_;
+    std::shared_ptr<const std::vector<int32_t>> squares_;
+    // Which sides the crossings join for whom: a number for each side, and for each of squares_; the same number, and there is a way.
+    struct Links { std::vector<int32_t> side, square; };
+    std::shared_ptr<const Links> links_[kMovers];
+    uint32_t waysStamp_ = 0;                                   // another one after every change of what crossings carry
+    static size_t kind(Mover who) { return who != Mover::Men; }
+    int32_t region(Mover who, size_t square) const;
+    void open(Mover who);                                       // costs of the crossings' squares, by carry_
+    void link(Mover who);
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------

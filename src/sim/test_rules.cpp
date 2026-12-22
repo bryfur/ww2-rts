@@ -68,6 +68,15 @@ static void ground() {
     check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "each goes where he is carried, or not at all");
     b.ground.loads = {{4100, 3000, Carry::None}, {4100, 6000, Carry::None}}, b.ground.prepare();
     check(over(Mover::Men) == -1 && over(Mover::Light) == -1, "over broken bridges nobody goes");
+    // The same by a change on the spot; and what has been remembered of ways is forgotten.
+    const size_t near = std::abs(b.ground.ways()[0].second - 3000) < 200 ? 0 : 1;
+    b.ground.carry(near, Carry::All);
+    check(std::abs(over(Mover::Heavy) - 3000) < 100, "mended, it carries again");
+    b.ground.carry(1 - near, Carry::Light), b.ground.carry(near, Carry::None);
+    check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100, "blown, one goes round by the next that carries him");
+    const uint32_t views = b.ground.stamp();
+    b.ground.carry(near, Carry::Men);
+    check(b.ground.stamp() == views && std::abs(over(Mover::Men) - 3000) < 100, "and what one sees has not changed by it");
 }
 
 static void shooting() {

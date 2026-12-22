@@ -1049,21 +1049,52 @@ Buf slide(Rng& r) {                                             // a sheet pushe
 }  // namespace
 
 const char* name(Kind k) { return names[k]; }
+
+// At how many samples a second a sound is kept: the fewest with which, 50 m away, less than a six-hundredth of what the ear
+// weighs is lost (28 dB down, A-weighted), and 32,000 where that would ask for more. test_sound measures it again.
+int kept(Kind k) {
+    switch (k) {
+    case kMg34Far: case kMg13Far: case kWz30Far: case kWz28Far: case kHotchkissFar: case kGun20Far: case kGun37Far: case kGun75Far: case kGun105Far: case kBurstFar:
+    case kCrackle: case kThunder: case kBarrage: case kBomber: case kPigeon: case kOwl: case kDog: case kBell: case kCow: case kShipGunFar: case kShip: case kFoghorn:
+    case kMurmur: case kCheer: case kSong: return 12000;
+    case kRifleFar: case kSteamWhistle: case kWater: case kCrow: case kHen: case kTelephone: case kGroan: case kCity: case kTram: return 16000;
+    case kGun20: case kGun37: case kGun75: case kGun105: case kMortar: case kBurst75: case kBurst105: case kWhistle: case kDive: case kRicochet: case kWreck:
+    case kEngineLight: case kEngineHeavy: case kEngineCar: case kMotorcycle: case kIdle: case kWagon: case kCamp: case kLorries: case kSteam: case kFire: case kNeigh:
+    case kWindField: case kWindHigh: case kCrickets: case kSea: case kRobin: case kTit: case kLark: case kRooster: case kRainRoof: case kRainCanvas: case kMud:
+    case kBlaze: case kKitchen: case kCrates: case kShunt: case kAero: case kShipGun: case kHull: case kHarbour: case kGull: case kTurret: return 24000;
+    case kSnap: case kGrasshoppers: case kPaper: case kTypewriter: case kTelegram: return 48000;
+    default: return 32000;
+    }
+}
 size_t Bank::bytes() const { size_t n = 0; for (auto& k : sounds_) for (auto& s : k) n += s.pcm.size() * 2; return n; }
 
-void Bank::make(int threads, bool voices) {
+void Bank::make(int threads, bool voices, Size size) {
     // A list of sounds to make, each with its own seed, so that it does not matter which thread makes which.
     struct Job { Kind kind; size_t slot; bool loop; uint64_t seed; std::function<Buf(Rng&)> make; };
     std::vector<Job> jobs;
     uint64_t seed = 1939;
     auto many = [&](Kind k, int n, std::function<Buf(Rng&)> make, bool loop = false) {
-        for (int i = 0; i < n; ++i) jobs.push_back({k, sounds_[k].size(), loop, seed++, make}), sounds_[k].emplace_back();
+        const size_t most = size == Small ? size_t(n + 1) / 2 : size_t(n);
+        for (int i = 0; i < n; ++i, ++seed) if (size_t(i) < most) jobs.push_back({k, sounds_[k].size(), loop, seed, make}), sounds_[k].emplace_back();
     };
-    auto finish = [](Sound& s, Buf b, bool loop) {
+    auto finish = [size](Kind k, Sound& s, Buf b, bool loop) {
         if (loop) { float m = 0; for (float v : b) m += v; m /= float(b.size()); for (float& v : b) v -= m; }
         else filter(b, High, 18), fade(b, 0, std::min(0.25f, float(b.size()) / kRate * 0.15f));
         toPeak(b, 0.9f);
-        s.loop = loop, s.rms = level(b), s.pcm.resize(b.size());
+        s.loop = loop, s.rms = level(b);
+        if (size != Whole) {
+            if (!loop) {                                        // what comes 60 dB after the rest is not heard
+                double all = 0, left = 0;
+                for (float v : b) all += double(v) * v;
+                size_t n = b.size();
+                while (n > 1 && left < all * 1e-6) --n, left += double(b[n]) * b[n];
+                if (n + samples(0.03f) < b.size()) b.resize(n + samples(0.03f)), fade(b, 0, 0.03f);
+            }
+            const int rate = size == Small ? std::min(kept(k), 24000) : kept(k);
+            if (rate < kRate) b = fewer(b, rate, loop, s.step);
+            for (float& v : b) v = std::clamp(v, -1.0f, 1.0f);
+        }
+        s.pcm.resize(b.size());
         for (size_t i = 0; i < b.size(); ++i) s.pcm[i] = int16_t(std::lround(b[i] * 32767));
     };
 
@@ -1131,7 +1162,7 @@ void Bank::make(int threads, bool voices) {
     auto work = [&] {
         for (size_t i; !stop_ && (i = next++) < jobs.size();) {
             Rng r(jobs[i].seed);
-            finish(sounds_[jobs[i].kind][jobs[i].slot], jobs[i].make(r), jobs[i].loop);
+            finish(jobs[i].kind, sounds_[jobs[i].kind][jobs[i].slot], jobs[i].make(r), jobs[i].loop);
         }
     };
     std::vector<std::thread> others;

@@ -17,6 +17,11 @@ namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
 float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f, 1, 0}, overall = 1;
 uint8_t turn = 0;
+#ifdef __EMSCRIPTEN__
+constexpr sound::Bank::Size kSize = sound::Bank::Small;
+#else
+constexpr sound::Bank::Size kSize = sound::Bank::Usual;
+#endif
 uint64_t last[size_t(sound::Cue::Count)] = {};                                          // when each cue was heard, milliseconds
 }  // namespace
 
@@ -50,7 +55,7 @@ public:
         // For --play and its films, which have no window.
         if (const char* f = std::getenv("WW2_HEAR")) {
             if (std::getenv("WW2_VOICES")) volumes[size_t(sound::Bus::Voices)] = 1;
-            file_ = f, bank_.make(3, volumes[size_t(sound::Bus::Voices)] > 0), mixer_.master(overall);
+            file_ = f, bank_.make(3, volumes[size_t(sound::Bus::Voices)] > 0, kSize), mixer_.master(overall);
             for (size_t b = 0; b < size_t(sound::Bus::Count); ++b) mixer_.volume(sound::Bus(b), volumes[b]);
             survey_ = std::make_unique<sound::Survey>(v.world), playing = &mixer_;
             return;
@@ -182,7 +187,7 @@ private:
         }
     }
     void help(bool men) {                                               // makes the sounds, then looks at the land when asked
-        bank_.make(3, men);
+        bank_.make(3, men, kSize);
         std::unique_lock l(mutex_);
         while (true) {
             wake_.wait(l, [&] { return asked_ || stop_; });

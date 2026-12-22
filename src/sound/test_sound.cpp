@@ -1,11 +1,12 @@
 // The mixer without a sound device: renders known things and a known minute of Mokra into memory and measures them.
-//   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]
+//   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share] [--whole | --small]
 // --bank writes every sound as a WAV file, --wav a stretch of the battle; TIMES is speed against real time;
-// --share also says how loud each kind of sound is in it by itself.
+// --whole keeps every sound at 48 kHz, --small as for a browser; --share also says how loud each kind of sound is in it by itself.
 #include "calendar.hpp"
 #include "director.hpp"
 #include "ground.hpp"
 #include "scenario/mokra.hpp"
+#include "synth.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -65,10 +66,10 @@ double corner(const Pcm& b) {                                   // sharpest corn
     for (size_t i = 4; i < b.size(); ++i) c = std::max(c, std::fabs(double(b[i]) - 2 * double(b[i - 2]) + double(b[i - 4])));
     return c;
 }
-void wav(const std::string& file, const float* s, size_t frames, int channels, float gain = 1) {
+void wav(const std::string& file, const float* s, size_t frames, int channels, float gain = 1, int hz = kRate) {
     FILE* f = fopen(file.c_str(), "wb");
     if (!f) { perror(file.c_str()); exit(1); }
-    uint32_t bytes = uint32_t(frames * size_t(channels) * 2), rate = kRate, per = uint32_t(kRate * channels * 2), sixteen = 16, riff = bytes + 36;
+    uint32_t bytes = uint32_t(frames * size_t(channels) * 2), rate = uint32_t(hz), per = uint32_t(hz * channels * 2), sixteen = 16, riff = bytes + 36;
     uint16_t one = 1, ch = uint16_t(channels), align = uint16_t(channels * 2), bits = 16;
     fwrite("RIFF", 1, 4, f), fwrite(&riff, 4, 1, f), fwrite("WAVEfmt ", 1, 8, f), fwrite(&sixteen, 4, 1, f), fwrite(&one, 2, 1, f), fwrite(&ch, 2, 1, f);
     fwrite(&rate, 4, 1, f), fwrite(&per, 4, 1, f), fwrite(&align, 2, 1, f), fwrite(&bits, 2, 1, f), fwrite("data", 1, 4, f), fwrite(&bytes, 4, 1, f);
@@ -230,6 +231,34 @@ void mixerAlone(const Bank& bank) {
     }
 }
 
+// Every sound as it is kept against the same at 48 kHz: as loud, and nothing left out that an ear would miss.
+void keptWell(const Bank& bank) {
+    Bank whole;
+    whole.make(3, true, Bank::Whole);
+    double off = 0, out = -200;
+    const char *which = "", *whose = "";
+    size_t bytes = 0;
+    for (int k = 0; k < kSounds; ++k) for (size_t v = 0; v < bank.of(Kind(k)).size(); ++v) {
+        const Sound &a = whole.of(Kind(k))[v], &b = bank.of(Kind(k))[v];
+        auto energy = [](const auto& pcm) { double e = 0; for (auto x : pcm) e += double(x) * double(x); return e; };
+        double d = 10 * std::log10(energy(b.pcm) / b.step / energy(a.pcm));
+        if (std::fabs(d) > std::fabs(off)) off = d, which = name(Kind(k));
+        bytes += b.pcm.size() * 2;
+        if (b.step > 0.99) continue;
+        // What lies above, after 50 m of air, against what the ear weighs of the whole; it hears little under some 300 Hz.
+        Buf all(a.pcm.begin(), a.pcm.end());
+        filter(all, Low, 14000, 0.5f), filter(all, High, 300, 0.5f);
+        Buf top = all;
+        const float f = float(b.step) * kRate * 0.45f;
+        for (float q : {0.54f, 1.31f}) filter(top, High, f, q);
+        const double o = 10 * std::log10(energy(top) / energy(all));
+        if (o > out) out = o, whose = name(Kind(k));
+    }
+    check(std::fabs(off) < 0.5, (std::string("kept at fewer samples, as loud as before; most off: ") + which).c_str(), off, "dB");
+    check(out < -20, (std::string("what is left out against the whole; most: ") + whose).c_str(), out, "dB");
+    check(bytes < 62e6, "kept in all", double(bytes) / 1e6, "MB");
+}
+
 void bankAlone(const Bank& bank) {
     puts("-- the sounds");
     double worst = 0, seam = 0, start = 0;
@@ -241,7 +270,7 @@ void bankAlone(const Bank& bank) {
             for (int16_t v : s.pcm) mean += v, p = std::max(p, std::fabs(double(v)));
             mean /= double(s.pcm.size()) * 32768;
             if (std::fabs(mean) > worst) worst = std::fabs(mean), which = name(Kind(k));
-            if (p < 29000 || p > 30000) check(false, name(Kind(k)), p / 32768);
+            if (p < 18000) check(false, name(Kind(k)), p / 32768);
             if (s.loop) {                                       // the step across the seam against the usual steps
                 double usual = 0;
                 for (size_t i = 1; i < s.pcm.size(); ++i) usual = std::max(usual, std::fabs(double(s.pcm[i]) - s.pcm[i - 1]));
@@ -254,9 +283,10 @@ void bankAlone(const Bank& bank) {
     struct Rate { Kind k; size_t v; double rpm; };
     for (Rate q : {Rate{kMg34, 3, 850}, Rate{kMg13, 3, 600}, Rate{kWz30, 3, 600}, Rate{kWz28, 3, 600}, Rate{kHotchkiss, 3, 450}, Rate{kGun20, 3, 260}}) {
         const Sound& s = bank.of(q.k)[q.v];
-        std::vector<double> e(s.pcm.size() / 48, 0);            // a value a millisecond: how sharply it rises
+        const size_t ms = size_t(std::lround(48 * s.step));
+        std::vector<double> e(s.pcm.size() / ms, 0);            // a value a millisecond: how sharply it rises
         double low = 0;
-        for (size_t i = 0; i < e.size(); ++i) { double p = 0; for (size_t j = 0; j < 48; ++j) p += std::fabs(double(s.pcm[i * 48 + j])); e[i] = std::max(0.0, p - 1.3 * low), low += (p - low) * 0.4; }
+        for (size_t i = 0; i < e.size(); ++i) { double p = 0; for (size_t j = 0; j < ms; ++j) p += std::fabs(double(s.pcm[i * ms + j])); e[i] = std::max(0.0, p - 1.3 * low), low += (p - low) * 0.4; }
         double fit[300] = {}, best = 0;
         for (size_t l = 50; l < 300 && l < e.size(); ++l) { double c = 0; for (size_t i = 0; i + l < e.size(); ++i) c += e[i] * (e[i + l] + 0.5 * (e[i + l - 1] + (i + l + 1 < e.size() ? e[i + l + 1] : 0))); fit[l] = c, best = std::max(best, c); }
         size_t lag = 50;                                        // two and three rounds fit as well as one: the first good fit, at its top
@@ -275,17 +305,20 @@ int main(int argc, char** argv) {
     std::string data = getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME") ? getenv("HOME") : ".") + "/ww2-data", bankDir;
     std::vector<std::string> wavs;
     bool share = false;
+    Bank::Size size = Bank::Usual;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--data" && i + 1 < argc) data = argv[++i];
         else if (a == "--bank" && i + 1 < argc) bankDir = argv[++i];
         else if (a == "--wav" && i + 1 < argc) wavs.push_back(argv[++i]);
         else if (a == "--share") share = true;
-        else return fprintf(stderr, "test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]\n"), 2;
+        else if (a == "--whole") size = Bank::Whole;
+        else if (a == "--small") size = Bank::Small;
+        else return fprintf(stderr, "test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share] [--whole | --small]\n"), 2;
     }
     auto t = std::chrono::steady_clock::now();
     Bank bank;
-    bank.make(3, true);
+    bank.make(3, true, size);
     double made = seconds(t);
     if (!bankDir.empty()) {
         std::filesystem::create_directories(bankDir);
@@ -293,7 +326,7 @@ int main(int argc, char** argv) {
             const Sound& s = bank.of(Kind(k))[v];
             Pcm f(s.pcm.size());
             for (size_t i = 0; i < f.size(); ++i) f[i] = float(s.pcm[i]) / 32767;
-            wav(bankDir + "/" + name(Kind(k)) + "_" + std::to_string(v) + (s.loop ? "_loop" : "") + ".wav", f.data(), f.size(), 1);
+            wav(bankDir + "/" + name(Kind(k)) + "_" + std::to_string(v) + (s.loop ? "_loop" : "") + ".wav", f.data(), f.size(), 1, 1, int(std::lround(kRate * s.step)));
         }
     }
 
@@ -338,6 +371,7 @@ int main(int argc, char** argv) {
 
     printf("%zu kB of sounds made in %.2f s\n", bank.bytes() / 1024, made);
     bankAlone(bank);
+    if (size == Bank::Usual) keptWell(bank);
     mixerAlone(bank);
 
     puts("-- the land");

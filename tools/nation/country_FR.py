@@ -59,7 +59,7 @@ made = {  # pieces a month in these ten months, by accounts.tsv, straight lines 
 'b1': [9, 10, 12, 15, 20, 24, 28, 32, 35, 35],
 'amd178': [150, 160, 170, 180, 200, 210, 220, 230, 240, 240],
 'tractor': [161, 200, 250, 300, 380, 460, 547, 560, 580, 580],
-'citroen': [2500, 2700, 3000, 3500, 4300, 5000, 6300, 6500, 6700, 6700],
+'citroen': [1900, 2000, 2400, 3000, 3900, 4600, 6000, 6200, 6400, 6400],
 'ms406': [150, 165, 175, 180, 170, 165, 170, 180, 180, 180],
 'd520': [0, 0, 0, 0, 5, 20, 45, 85, 120, 150],
 'potez63': [15, 15, 15, 10, 5, 0, 0, 0, 0, 0],
@@ -78,30 +78,30 @@ fighting = ('ms406', 'd520', 'potez63', 'leo45', 'br693')
 steel, coal, ore = 763, 4400, 450
 pop, works = 0.52, 0.40
 own = {
-'stock.coal': (2600, 'borrowed', 'Two weeks of use, as in Germany'), 'stock.ore': (900, OURS, 'Lorraine lies beside it'), 'stock.steel': (240, 'borrowed', 'By the size of the works'),
+'stock.coal': (c.k('stock.coal', '1939-09')[0], c.k('stock.coal', '1939-09')[1], 'At the mines in July 1939; what users held is not counted'), 'stock.ore': (900, OURS, 'Lorraine lies beside it'), 'stock.steel': (240, 'borrowed', 'By the size of the works'),
 'stock.copper': (45, OURS, 'Five months of what came in, BGS'), 'stock.aluminium': (9, OURS, 'Two months of output'), 'stock.rubber': (12, OURS, ''), 'stock.explosive': (20, OURS, ''),
 'stock.avgas': (267, 'SENAT_AIR39', '221 with the forces and 46 in refineries and depots on 30 September 1939'),
-'stock.petrol': (900, OURS, 'Of some 3 million cubic metres of crude and products on the lower Seine in March 1940 (SENAT_ARMY40)'), 'stock.diesel': (330, OURS, ''), 'stock.fueloil': (900, OURS, ''),
-'stock.grain': (12500, OURS, 'A good harvest just brought in'),
+'stock.petrol': (800, OURS, 'With the next two and aviation spirit about the 1,930 kt that importers had to hold by law (accounts_more.tsv), and some more'), 'stock.diesel': (300, OURS, ''), 'stock.fueloil': (700, OURS, ''),
+'stock.grain': (16500, 'ASF51', 'All grain: the harvest of 1939, 15.3 Mt, and 2.6 of wheat carried over, less what August ate'),
 'shells.small': (70, OURS, 'Cartridges and mortar bombs'), 'shells.light': (117, SEC, '13 million of 75 mm, 9 kg a round'), 'shells.heavy': (220, SEC, '5.6 million heavy ones; weights ours'),
 'shells.armour': (6, OURS, ''), 'shells.flak': (18, OURS, ''), 'shells.bombs': (30, SEC, '40,000 t in store in March 1940'),
-'capacity.mines': (coal, BGS, 'Hard coal and lignite; 50.2 Mt in 1939, before the mines lost their men'), 'capacity.oremines': (ore, BGS, 'Iron in the ore that was not sold abroad: 33.0 Mt less 13.6 in 1939, at 31 per cent (ours), and some more'),
+'capacity.mines': (coal, BGS, 'Hard coal and lignite; 50.2 Mt in 1939, before the mines lost their men'), 'capacity.oremines': (480, 'ASF45', 'Iron in the ore that was not sold: 10.2 Mt a year less four tenths, and some more'),
 'capacity.steelworks': (steel, 'NBER_STEEL', 'The best months of 1939'), 'capacity.synthetic': (.6, OURS, 'Next to nothing'), 'capacity.refinery': (6, BGS, 'Own wells at Pechelbronn, 70 kt a year. What is refined of crude from abroad comes in as products, by the routes'),
 'capacity.buna': (.01, OURS, 'None'), 'capacity.smelters': (4.6, BGS, '52.7 kt in 1939'), 'capacity.powder': (6.5, OURS, 'So that the shells of spring 1940 find it'),
 'floor.ammo': (62, OURS, 'From what was made, as all floors here'), 'floor.guns': (17, OURS, ''), 'floor.tanks': (24, OURS, ''), 'floor.trucks': (42, OURS, ''), 'floor.planes': (72, OURS, ''), 'floor.ships': (32, OURS, ''),
 'floor.rail': (10, OURS, ''), 'floor.civil': (330, OURS, ''),
-'men.farm': (2700, OURS, 'After the call-up of 5 million; people at work by branch are not in accounts.tsv yet'), 'men.base': (490, OURS, 'So that coal and steel of autumn 1939 come out'), 'men.arms': (1330, OURS, '1.33 million in armament in March 1940, men and women, without aircraft and ships (SENAT_SECRET)'),
-'men.build': (550, OURS, ''), 'men.transport': (650, OURS, ''), 'men.civil': (1900, OURS, ''), 'women.farm': (2900, OURS, ''), 'women.base': (20, OURS, ''), 'women.arms': (420, OURS, ''), 'women.build': (5, OURS, ''),
-'women.transport': (60, OURS, ''), 'women.civil': (3300, OURS, ''),
-'service.army': (4500, SEC, 'More than five million were called up, with the air force and the navy'), 'service.air': (190, OURS, ''), 'service.navy': (180, OURS, ''),
+'men.farm': (2700, OURS, '4.2 million at the census of 1936 (ASF45), after the call-up; which branch gave how many is ours, here and below'), 'men.base': (440, OURS, 'Mines 0.28 and ironworks 0.13 million in 1936 (ASF45), chemicals and power; so that coal and steel of autumn 1939 come out'), 'men.arms': (900, OURS, '1.25 million worked metal in 1936 (ASF45). In March 1940 there were 1.33 in armament and 0.25 in aircraft (SENAT_SECRET, CHAPMAN): they came back from the army and out of other trades, month by month'),
+'men.build': (450, OURS, '0.73 million in 1936 (ASF45)'), 'men.transport': (690, OURS, '0.9 million in 1936 (ASF45)'), 'men.civil': (2300, OURS, ''), 'women.farm': (2919, 'ASF45', 'Census of 1936'), 'women.base': (20, OURS, ''), 'women.arms': (200, OURS, '0.13 million in 1936 (ASF45)'), 'women.build': (5, OURS, ''),
+'women.transport': (130, 'ASF45', ''), 'women.civil': (3550, OURS, ''),
+'service.army': (4500, SEC, 'More than five million were called up, with the air force and the navy'), 'service.air': (190, OURS, '82 thousand on a peace footing (LON_ARMS40)'), 'service.navy': (180, OURS, '83 thousand in peace (LON_ARMS40)'),
 'export_steel': (45, OURS, 'Finished steel; much less than in peace'), 'ore_flow': (480, OURS, ''), 'lean_ore': (1000, OURS, 'The furnaces of Lorraine are built for their own poor ore: no loss for it'),
 'coal_railway': (900, OURS, ''), 'coal_power': (1350, OURS, 'Power, gas and industry'), 'coal_homes': (1000, OURS, ''), 'coal_export': (60, OURS, ''),
 'copper_home': (2, OURS, 'Scrap'), 'copper_civil': (4.5, OURS, ''), 'rubber_civil': (3, OURS, ''),
 'chemists': (190000, OURS, ''), 'chemists_more': (20000, OURS, ''), 'miners_per_mt': (56000, OURS, '0.24 million miners for 4.3 Mt a month'),
-'wagons': (400000, OURS, 'Not found yet'), 'locomotives': (15500, OURS, 'Not found yet'), 'loads_army': (170000, OURS, ''), 'transport_workers': (690, OURS, ''),
-'upkeep_steel': (55, OURS, ''), 'new_men': (1000, OURS, 'The hollow classes'), 'farm_workers': (6900, OURS, 'Men and women on the farms before the call-up'), 'foreign_peace': (0, OURS, 'Two million foreigners lived in France and are counted among its workers'),
+'wagons': (c.k('railway.wagons', '1939-09')[0], c.k('railway.wagons', '1939-09')[1], '31 December 1938'), 'locomotives': (17075, 'ASF51', 'In service on the mean of 1938'), 'loads_army': (170000, OURS, ''), 'transport_workers': (690, OURS, ''),
+'upkeep_steel': (55, OURS, ''), 'new_men': (1000, OURS, 'The hollow classes'), 'farm_workers': (7141, 'ASF45', 'Census of 1936'), 'foreign_peace': (0, OURS, 'Two million foreigners lived in France and are counted among its workers'),
 'trained_reserve': (900000, OURS, 'Men with the colours who are in no division'), 'recruits_in_training': (120000, OURS, ''), 'civil_workers': (6900, OURS, ''), 'civil_goods_1939': (150000, OURS, ''),
-'grain_need': (1200, OURS, ''), 'harvest': (15500, OURS, ''), 'petrol_home_army': (18, OURS, ''), 'diesel_home_army': (3, OURS, ''), 'petrol_air_force': (6, OURS, ''),
+'grain_need': (1330, OURS, 'Bread and fodder: harvests of the thirties and what came in, 16 Mt a year'), 'harvest': (15500, OURS, ''), 'petrol_home_army': (18, OURS, ''), 'diesel_home_army': (3, OURS, ''), 'petrol_air_force': (6, OURS, ''),
 'avgas_training': (9, OURS, ''), 'fueloil_navy': (50, OURS, ''), 'diesel_navy': (2, OURS, ''), 'petrol_civil': (170, OURS, 'Three quarters of peace'), 'diesel_civil': (50, OURS, ''), 'fueloil_civil': (90, OURS, ''),
 'squadrons_fighters': (640, OURS, 'What stood in the squadrons on 1 September, and the plan'), 'squadrons_heavy_fighters': (100, OURS, ''), 'squadrons_bombers': (420, OURS, ''), 'squadrons_dive_bombers': (110, OURS, ''), 'squadrons_transports': (80, OURS, ''),
 'cohort_fit': (400, OURS, ''),
@@ -110,21 +110,21 @@ sizes = [(['loads_industry', 'loads_food'], .36, 'size'), (['floor_grow_least', 
 c.begin(own, sizes, 'France on 1 September 1939. Written by tools/nation/country_FR.py; keys as in data/nation/start.tsv. source: a key of ../sources.tsv; ours; borrowed: Germany\'s figure.')
 extra = [
 ('at_war', 1, '', OURS, 'low', 'It begins at war'), ('buys_in_war', 1, '', OURS, 'low', 'The sea is open: France goes on buying'), ('fit_until', 194012, '', OURS, 'low', 'How far out/economy --fit follows the lists'),
-('exchange', 6000, 'MRM', 'BMS41', 'medium', '97,266 million francs of gold on 31 August 1939, at 16 francs'), ('exchange_kept', 3000, 'MRM', OURS, 'low', 'What the Bank of France will not touch'), ('idle', 300, 'thousand', OURS, 'low', ''),
-('export_free', 550, '', OURS, 'low', 'Thousandths of the exports that bring dollars, gold or what is as good; the rest is trade with the empire and the lands of the franc'), ('export_dumped', 300, '', OURS, 'low', ''),
-('abroad_metals', 18, 'MRM', OURS, 'low', ''), ('abroad_food', 60, 'MRM', OURS, 'low', ''), ('abroad_fibres', 55, 'MRM', OURS, 'low', ''), ('abroad_rest', 45, 'MRM', OURS, 'low', ''), ('abroad_grows', 0, '', OURS, 'low', ''),
-('free_metals', 500, '', OURS, 'low', ''), ('free_food', 150, '', OURS, 'low', 'Most of it comes from the empire'), ('free_fibres', 700, '', OURS, 'low', 'Cotton and wool'), ('free_rest', 400, '', OURS, 'low', ''),
+('exchange', 6000, 'MRM', 'BMS41', 'medium', '97,266 million francs of gold on 31 August 1939, at 16 francs'), ('exchange_kept', 2500, 'MRM', OURS, 'low', 'What the Bank of France will not touch'), ('idle', 300, 'thousand', OURS, 'low', ''),
+('export_free', 640, '', 'ASF51', 'medium', 'Thousandths of the exports that did not go to the empire in 1940'), ('export_dumped', 300, '', OURS, 'low', ''),
+('abroad_metals', 35, 'MRM', OURS, 'low', ''), ('abroad_food', 75, 'MRM', OURS, 'low', ''), ('abroad_fibres', 75, 'MRM', OURS, 'low', ''), ('abroad_rest', 80, 'MRM', OURS, 'low', 'Machine tools from America above all. In all about 330 a month: 43,786 million francs were bought in 1939 and 45,770 in 1940, nearly all before July (ASF51)'), ('abroad_grows', 0, '', OURS, 'low', ''),
+('free_metals', 700, '', OURS, 'low', ''), ('free_food', 300, '', OURS, 'low', 'Most of it comes from the empire'), ('free_fibres', 800, '', OURS, 'low', 'Cotton and wool'), ('free_rest', 850, '', OURS, 'low', ''),
 ('swap_dearer', 1200, '', 'borrowed', 'low', ''), *[(f'swap_{k}', v, '', OURS, 'low', '') for k, v in (('food', 700), ('fibres', 200), ('ore', 300), ('oil', 0), ('metals', 200), ('rubber', 300), ('rest', 300))],
 ]
 with open(c.out + '/start.tsv', 'a', encoding='utf8') as f:
     for r in extra: f.write('\t'.join(map(str, r)) + '\n')
 
-# ---- Regions: what is lost together. The shares are ours until accounts.tsv has them.
+# ---- Regions: what is lost together
 R = [   # mines oremines steelworks synthetic refinery buna smelters powder floor
-('north', 'The North and the Pas-de-Calais', 640, 0, 230, 0, 0, 0, 0, 100, 130), ('lorraine', 'Lorraine', 130, 930, 660, 0, 0, 0, 0, 30, 60), ('alsace', 'Alsace and the Vosges', 0, 0, 0, 0, 1000, 0, 0, 0, 40),
-('paris', 'Paris and the lower Seine', 0, 20, 20, 0, 0, 500, 0, 350, 430), ('centre', 'The Loire, Le Creusot and Lyon', 180, 10, 80, 1000, 0, 500, 250, 270, 210), ('south', 'The west and the south', 50, 40, 10, 0, 0, 0, 750, 250, 130)]
+('north', 'The North and the Pas-de-Calais', 594, 0, 197, 0, 0, 0, 0, 100, 130), ('lorraine', 'Lorraine', 142, 935, 657, 0, 0, 0, 0, 30, 70), ('alsace', 'Alsace and the Vosges', 0, 0, 0, 0, 1000, 0, 0, 0, 45),
+('paris', 'Paris and the lower Seine', 0, 0, 7, 0, 0, 500, 0, 350, 330), ('west', 'Normandy and the west', 0, 60, 57, 0, 0, 0, 0, 80, 110), ('centre', 'The Loire, Le Creusot and Lyon', 170, 0, 64, 1000, 0, 500, 250, 240, 190), ('south', 'The south', 94, 5, 18, 0, 0, 0, 750, 200, 125)]
 rh = ['id', 'name', 'mines', 'oremines', 'steelworks', 'synthetic', 'refinery', 'buna', 'smelters', 'powder', 'floor', 'held', 'working', 'taken_from', 'own_ore', 'source', 'note']
-c.write('regions.tsv', 'Where France works, in thousandths of the whole of 1939; columns as in data/nation/regions.tsv. All shares ours.', rh, [[*r, 1000, 1000, '', 0, OURS, ''] for r in R])
+c.write('regions.tsv', 'Where France works, in thousandths of the whole of 1939; columns as in data/nation/regions.tsv. Coal, ore and steel by accounts_more.tsv (ASF45, IBRD49); the shares of metalworking ours, but for Paris.', rh, [[*r, 1000, 1000, '', 0, OURS, ''] for r in R])
 
 # ---- What comes in
 mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
@@ -134,18 +134,18 @@ route('coal_britain', 'British coal', 'coal', 1000, 22, 0, 'coal_uk_france', 'ac
 route('petrol', 'Petrol and crude from overseas', 'petrol', 240, 62, 900, 'uk_atlantic', BGS, 'Refined at home 2,644 kt in 1939, and more brought in; from America and the Gulf'),
 route('oil_iraq', 'Oil from Iraq', 'fueloil', 130, 30, 300, 'iraq_oil', BGS, 'Crude from Kirkuk by Tripoli; 1,794 kt of fuel oil made in 1939'),
 route('gasoil', 'Gas oil', 'diesel', 70, 46, 900, 'uk_atlantic', OURS, ''), route('avgas', 'Aviation spirit from America', 'avgas', 22, 130, 1000, 'uk_atlantic', 'SENAT_AIR39', '650 kt a year were planned; what came is ours'),
-route('copper', 'Copper', 'copper', 9.4, 449, 700, 'uk_atlantic', BGS, '112 kt in 1939, 160 in the first half of 1940 and after'), route('rubber', 'Rubber from Indochina', 'rubber', 5, 800, 200, 'uk_south', OURS, ''),
-route('grain', 'Grain from North Africa', 'grain', 110, 95, 100, 'fra_africa', OURS, ''),
+route('copper', 'Copper', 'copper', 9.4, 449, 700, 'uk_atlantic', BGS, '112 kt in 1939, 160 in the first half of 1940 and after'), route('rubber', 'Rubber from Indochina', 'rubber', 6.3, 800, 200, 'uk_south', 'ASF45', '75.7 kt in 1939, three tenths of it from the empire'),
+route('grain', 'Grain from North Africa', 'grain', 84, 95, 160, 'fra_africa', 'ASF45', '1,012 kt in 1939, 84 per cent from the empire'),
 route('curtiss', 'Curtiss fighters', 'hawk75', 20, 120000, 1000, 'uk_atlantic', 'CHAPMAN', '650 ordered (SENAT_AIR40)', '1939-09'), route('martin', 'American bombers', 'db7', 30, 300000, 1000, 'uk_atlantic', 'CHAPMAN', '341 Martin and 370 Douglas ordered; 170 aircraft of all kinds a month in May 1940 (KIRKLAND)', '1939-11'),
 ]
 c.write('routes.tsv', 'What France buys abroad, thousand tonnes a month, weapons in pieces; columns as in data/nation/1936-01-01/routes.tsv. price: Reichsmark a tonne or a piece. free: thousandths to be paid in dollars or gold. sea: the ships\' route in data/oob/sea_routes.tsv.',
     ['id', 'name', 'good', 'from', 'until', *mon, 'price', 'free', 'pay', 'open', 'sea', 'blockade', 'source', 'note'], RT)
 
 # ---- Curves
-C = [('productivity', '1939-09', 600, '', 'fit', 'The call-up had taken the skilled men; they came back in the winter, new models were learnt. Fitted to the shells and aircraft of accounts.tsv'), ('productivity', '1939-12', 700, '', 'fit', ''), ('productivity', '1940-03', 1000, '', 'fit', ''), ('productivity', '1940-06', 1200, '', 'fit', ''), ('steel_shell', '1939-09', 3400, '', 'borrowed', ''), ('copper_shell', '1939-09', 40, '', 'borrowed', ''), ('copper_arms', '1939-09', 21.4, '', 'borrowed', ''),
+C = [('productivity', '1939-09', 1000, '', OURS, 'That output rose until June 1940 comes from the workers who return, in these books'), ('steel_shell', '1939-09', 3400, '', 'borrowed', ''), ('copper_shell', '1939-09', 40, '', 'borrowed', ''), ('copper_arms', '1939-09', 21.4, '', 'borrowed', ''),
 ('foreign', '1939-09', 0, 'million', OURS, 'Nobody is brought by force in these books; the workers drafted in the colonies are in the record'), ('camps', '1939-09', 0, 'thousand', OURS, ''),
 ('harvest', '1939-08', 1000, '', OURS, ''), ('harvest', '1940-08', 750, '', OURS, 'With the men away'), ('harvest', '1941-08', 750, '', OURS, ''),
-('exports', '1939-09', 150, 'MRM', OURS, 'Not in accounts.tsv yet'), ('exports', '1940-06', 130, 'MRM', OURS, ''), ('invisibles', '1939-09', 0, 'MRM', OURS, ''), ('invisibles_free', '1939-09', 0, 'MRM', OURS, '')]
+('exports', '1939-09', 165, 'MRM', 'ASF51', '31,590 million francs in 1939 at 39.84 to the dollar'), ('exports', '1940-06', 145, 'MRM', OURS, '17,511 million in 1940, nearly all of it before July'), ('invisibles', '1939-09', 0, 'MRM', OURS, ''), ('invisibles_free', '1939-09', 0, 'MRM', OURS, '')]
 _, gc = c.germany('curves.tsv')
 C += [(r['id'], r['month'], r['value'], r['unit'], 'borrowed', '') for r in gc if r['id'] == 'rail_weather']
 c.write('curves.tsv', 'Columns as in data/nation/curves.tsv.', ['id', 'month', 'value', 'unit', 'source', 'note'], C)
@@ -175,7 +175,7 @@ H = [('1939-09-01', k, v, '', 'borrowed', '') for k, v in (('fuel.avgas.air', 10
     *[(f'fuel.{a}.{b}', 0) for a, bs in (('avgas', 'army navy civil'), ('petrol', 'navy'), ('diesel', 'air'), ('fueloil', 'army air')) for b in bs.split()],
     ('release', 70), ('avgas', 0), ('petrol', 600), ('front.east', 700), ('front.west', 50), ('front.north', 100), ('front.south', 100), ('front.home', 50), ('rail.army', 400), ('rail.coal', 250), ('rail.industry', 200), ('rail.food', 150), ('railtroops', 5),
     *[(f'air.{f}.{m}', v) for f in ('east', 'west', 'north', 'south', 'home') for m, v in zip(('superiority', 'support', 'interdiction', 'strategic'), (1000, 0, 0, 0) if f == 'home' else (450, 250, 250, 50))])]
-H += [('1939-09-01', k, v, '', OURS, '') for k, v in (('callup.army', 9000), ('callup.air', 2500), ('callup.navy', 1000), ('youngest', 1920), ('oldest', 1900), ('protect', 700), ('freeexport', 550),
+H += [('1939-09-01', k, v, '', OURS, '') for k, v in (('callup.army', 9000), ('callup.air', 2500), ('callup.navy', 1000), ('youngest', 1920), ('oldest', 1900), ('protect', 700), ('freeexport', 640),
     ('shells.small', 160), ('shells.light', 380), ('shells.heavy', 270), ('shells.armour', 30), ('shells.flak', 60), ('shells.bombs', 100), ('abroad.food', 20), ('abroad.fibres', 14), ('abroad.ore', 0), ('abroad.oil', 25), ('abroad.metals', 14), ('abroad.rubber', 5), ('abroad.rest', 7), ('abroad.arms', 15),
     ('invest.mines', 40), ('invest.oremines', 0), ('invest.steelworks', 40), ('invest.synthetic', 0), ('invest.refinery', 0), ('invest.buna', 0), ('invest.smelters', 60), ('invest.powder', 160), ('invest.floor', 700))]
 last = None
@@ -211,6 +211,9 @@ for i, m in enumerate(M[:9]):
 for m in ('1940-06', '1940-12'): pass
 s('ammo', '1940-06', '1940-12', kt[8], 'kt', OURS, 'What would have been made: the level of May held'); s('tanks', '1940-06', '1940-12', 205, 'pieces', OURS, 'The same'); s('aircraft', '1940-06', '1940-12', sum(made[k][9] for k in (*fighting, 'transport', 'recon')), 'pieces', OURS, 'The same')
 c.write('history.tsv', 'What history made, a month. From June 1940 on it is what the last month before the campaign would have gone on to make: ours, for the shares, and no measure.', ['series', 'from', 'to', 'per_month', 'unit', 'source', 'confidence', 'note'], h)
+
+# ---- Names
+c.write('names.tsv', 'How the books of France are written. rate: francs for a Reichsmark, 2.51 cents and 40.', ['key', 'text'], [('land', 'France'), ('people', 'French men and women'), ('books', 'France'), ('money', 'francs'), ('bank', 'The Bank of France'), ('boats', 'Submarines'), ('builders', 'Builders'), ('rate', '16')])
 
 # ---- The record
 _, rec = read(os.path.join(c.root, 'data/countries/FR/record.tsv') if os.path.exists(os.path.join(c.root, 'data/countries/FR/record.tsv')) else os.path.join(c.root, '../countries/data/countries/FR/record.tsv'))

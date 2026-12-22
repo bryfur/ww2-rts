@@ -286,6 +286,16 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     for (int i = 0; i < kPlants; ++i) if (d.capacity[i] <= 0) { error = folder + "/start.tsv: capacity of " + kPlantId[i] + " must be more than nothing"; return false; }
     for (int i = 0; i < kPlants; ++i) if (!d.norm[i]) d.norm[i] = d.capacity[i];
 
+    if (std::filesystem::exists(folder + "/names.tsv")) {
+        if (!open("names.tsv")) return false;
+        d.names = {}, d.names.german = false;
+        for (size_t i = 0; i < t.rows.size(); ++i) {
+            const std::string key = t.at(i, "key"), text = t.at(i, "text");
+            std::string* to = key == "land" ? &d.names.land : key == "people" ? &d.names.people : key == "books" ? &d.names.books : key == "money" ? &d.names.money : key == "bank" ? &d.names.bank : key == "boats" ? &d.names.boats : key == "builders" ? &d.names.builders : nullptr;
+            if (to) *to = text; else if (key == "rate") d.names.rate = std::max(1e-6, std::atof(text.c_str())); else return fail(t, i, "unknown name " + key);
+        }
+    }
+
     if (!open("designs.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Design g;
@@ -316,6 +326,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         const int m = pick(kMatId, t.at(i, "good"));
         r.design = m < 0 ? d.design(t.at(i, "good")) : -1;
         if (m < 0 && r.design < 0) return fail(t, i, "unknown good");
+        if (r.design >= 0) d.designs[size_t(r.design)].abroad = true;
         r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(std::max(0, m));
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");

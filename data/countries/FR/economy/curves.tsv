@@ -1,9 +1,6 @@
 # Columns as in data/nation/curves.tsv.
 id	month	value	unit	source	note
-productivity	1939-09	600		fit	The call-up had taken the skilled men; they came back in the winter, new models were learnt. Fitted to the shells and aircraft of accounts.tsv
-productivity	1939-12	700		fit	
-productivity	1940-03	1000		fit	
-productivity	1940-06	1200		fit	
+productivity	1939-09	1000		ours	That output rose until June 1940 comes from the workers who return, in these books
 steel_shell	1939-09	3400		borrowed	
 copper_shell	1939-09	40		borrowed	
 copper_arms	1939-09	21.4		borrowed	
@@ -12,8 +9,8 @@ camps	1939-09	0	thousand	ours
 harvest	1939-08	1000		ours	
 harvest	1940-08	750		ours	With the men away
 harvest	1941-08	750		ours	
-exports	1939-09	150	MRM	ours	Not in accounts.tsv yet
-exports	1940-06	130	MRM	ours	
+exports	1939-09	165	MRM	ASF51	31,590 million francs in 1939 at 39.84 to the dollar
+exports	1940-06	145	MRM	ours	17,511 million in 1940, nearly all of it before July
 invisibles	1939-09	0	MRM	ours	
 invisibles_free	1939-09	0	MRM	ours	
 rail_weather	1939-09	1000		borrowed	

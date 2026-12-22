@@ -627,6 +627,43 @@ int main(int, char** argv) {
         check(sum(on, "steel", 1942) > sum(old, "steel", 1942) * .6, "the works go on in the war");
     }
 
+    // Other countries on the same engine (docs/accounts.md). That they make what history made is fitted: shares of steel and floor, and the men of the first
+    // day. What counts is what they do when the war leaves history.
+    for (const char* id : {"FR"}) {
+        Files c;
+        std::string why;
+        const std::string at = folder + "/../countries/" + id + "/economy";
+        check(load(at, c, why), std::string(id) + ": " + why);
+        if (!why.empty()) continue;
+        const Data& D = *c.data;
+        const int may = dayOf({1940, 6, 1});
+        const Economy e = run(c, may);
+        const auto sum = [&](const Economy& x, const char* series, int from, int to) { double v = 0, all = 0; for (int m = from; m <= to; ++m) if (auto* q = x.month(m)) value(x, *q, series, v), all += v; return all; };
+        const int first = monthOf(D.begins), last = monthOf(may) - 1;
+        for (const char* series : {"steel", "ammo", "tanks", "aircraft"}) {
+            double was = 0;
+            for (int m = first; m <= last; ++m) for (auto& h : c.history) if (h.id == series && m >= h.from && m <= h.to) { was += h.value; break; }
+            const double is = sum(e, series, first, last);
+            check(std::fabs(is / was - 1) < .25, std::string(id) + ", fitted: " + series + say(" to May 1940 %.0f, in history %.0f", is, was));
+        }
+        check(e.trades() && !e.peace() && e.now().exchange < D.get("exchange") && e.currency() < 99, std::string(id) + say(" buys abroad while it is at war, and its gold goes: months left %.0f", e.currency()));
+        const auto other = [&](auto&& what) { return run(c, may, what); };
+        const Economy shut = other([&](Economy& x) { for (size_t i = 0; i < D.routes.size(); ++i) if (D.routes[i].mat == Petrol || D.routes[i].design >= 0) x.flow(int(i), 100); });
+        check(shut.stock(Petrol) < e.stock(Petrol) / 2, std::string(id) + say(" with its tankers sunk: petrol in store %.0f, not %.0f thousand tonnes", double(shut.stock(Petrol)) / 1e6, double(e.stock(Petrol)) / 1e6));
+        int64_t came = 0, come = 0;
+        for (int m = first; m <= last; ++m) for (size_t i = 0; i < D.designs.size(); ++i) came += e.month(m)->shipped[i], come += shut.month(m)->shipped[i];
+        check(came > 50000 && come * 4 < came, std::string(id) + say(" and hardly an aircraft from America: %.0f, not %.0f", double(come) / 1000, double(came) / 1000));
+        const Economy lost = other([&](Economy& x) { if (x.today() > dayOf({1939, 12, 1})) x.hold(D.region("lorraine"), 0); });
+        check(sum(lost, "steel", last - 3, last) < sum(e, "steel", last - 3, last) * .5, std::string(id) + say(" without Lorraine: steel of four months %.0f, not %.0f", sum(lost, "steel", last - 3, last), sum(e, "steel", last - 3, last)));
+        const Economy tanks = other([&](Economy& x) { x.policy.urgent = 1 << UrgentTanks; });
+        check(sum(tanks, "tanks", first, last) > sum(e, "tanks", first, last) * 1.1, std::string(id) + say(" tanks before all else: %.0f, not %.0f", sum(tanks, "tanks", first, last), sum(e, "tanks", first, last)));
+        Economy copy;
+        check(copy.load(e.save(), c.data) && copy.hash() == e.hash(), std::string(id) + ": saved");
+        std::string all;
+        for (auto& l : e.report(*e.month(last))) { if (l.rfind("From the record", 0) == 0) break; all += l + "\n"; }
+        check(all.find("German") == std::string::npos && all.find("Reichsmark") == std::string::npos && all.find("U-boat") == std::string::npos, std::string(id) + ": its report speaks of itself");
+    }
+
     // The other powers.
     {
         int64_t planes = 0, half = 0, armoured = 0;

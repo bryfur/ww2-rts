@@ -21,6 +21,8 @@ class Country:
         path = os.path.join(root, 'data/countries', ident, 'accounts.tsv')
         if not os.path.exists(path): path = os.path.join(root, '../countries/data/countries', ident, 'accounts.tsv')
         self.accounts = read(path)[1]
+        more = path.replace('accounts.tsv', 'accounts_more.tsv')    # rows by the keys of ACCOUNTS.md
+        self.keyed = [r for r in (read(more)[1] if os.path.exists(more) else []) + self.accounts if r.get('key')]
         self.borrowed = 0
 
     # A row of the accounts by the researcher's name and the beginning of its date; its value and its source.
@@ -29,6 +31,11 @@ class Country:
             if r['what'] == what and r['date'].startswith(date): return float(r['value'].replace(',', '')), r['source']
         raise SystemExit(f'{self.id}: accounts.tsv has no {what} at {date}')
     def v(self, what, date): return self.a(what, date)[0]
+    # The same by the key of ACCOUNTS.md.
+    def k(self, key, date):
+        for r in self.keyed:
+            if r['key'] == key and r['date'].startswith(date): return float(r['value'].replace(',', '')), r['source']
+        raise SystemExit(f'{self.id}: the accounts have no {key} at {date}')
 
     def germany(self, name):
         own = os.path.join(self.german, self.start, name)

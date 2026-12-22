@@ -70,6 +70,7 @@ struct Design {                                 // a model that can be put in pr
     int64_t price = 0;                          // thousandths of a thousand RM: Reichsmark
     int64_t steel = 0, aluminium = 0, rubber = 0;       // kilograms, waste included
     int build = 0;                              // months from laying down to delivery
+    bool abroad = false;                        // bought, not made here
     int learn = 0;                              // pieces after which the extra work of a new model has halved; 0: none
     int64_t stock = 0, fielded = 0;             // pieces at the start, in depots and with the troops
 };
@@ -131,7 +132,14 @@ struct Planned {
     std::vector<int> parents;                                   // rows of the plan that give it its cadre
     std::vector<std::string> made;                              // ids of brigades and regiments that become it and are no more
 };
+// How a country's books are written: names.tsv of its folder. Without one they are Germany's.
+struct Names {
+    std::string land = "Germany", people = "Germans", books = "the Reich", money = "Reichsmark", bank = "The Reichsbank", boats = "U-boats", builders = "German builders";
+    double rate = 1;                            // of its money for a Reichsmark, in which the engine reckons
+    bool german = true;                         // what only Germany's report has to say
+};
 struct Data {
+    Names names;
     bool buys = false;                          // it goes on buying abroad when there is war: whoever rules the sea, and whoever stays out
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe

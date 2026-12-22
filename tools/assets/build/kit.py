@@ -27,7 +27,7 @@ def clip(poly, key, lo):                                                # keep t
 def linear(c): return tuple((x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for x in c)
 
 class Mesh:
-    def __init__(self, page=0): self.tri, self.page = [], page          # tri: three corners (position, normal, uv, rgba)
+    def __init__(self, page=0): self.tri, self.page, self.coarse = [], page, False    # tri: three corners (position, normal, uv, rgba); coarse: from afar a face wears one stretched repeat, uncut
     def white(self): x, y, w, h = PAGES[self.page][1]['white']; return ((x + w / 2) / tex.W, self.v(y + h / 2))
     def v(self, row): return (self.page * tex.H + row) / (2 * tex.H)
     # ---- faces
@@ -45,6 +45,7 @@ class Mesh:
         up = cross(n, along); base = base or (0, 0, 0)
         y0, k = PAGES[self.page][0][mat]; tall = k / tex.PPM; f = lambda q: dot(sub(q, base), up)
         lo, hi = min(map(f, p)), max(map(f, p)); i = math.floor(lo / tall + 1e-4)
+        if self.coarse: g = min(1, tall / max(hi - lo, 1e-6)); return self.fan([(r, smooth(r) if smooth else n, ((dot(r, along) + shift) * tex.PPM / tex.W, self.v(y0 + (f(r) - lo) * g * tex.PPM)), (*c, a)) for r in p])
         while i * tall < hi - 1e-4:
             q = clip(p, f, i * tall)
             if len(q) > 2: q = clip(q, lambda r: -f(r), -(i + 1) * tall)
@@ -163,3 +164,9 @@ def export_atlas(name, cut=False):
     f.finish_sheet(name, 'build', f'{FOLDER}/{name}_base.png', f'{FOLDER}/{name}_surface.png', cut)
 def start():
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from common import scene; scene.clean()
+def cycles(samples, bounces=2):
+    """Pictures on the processor, few samples, cleaned afterwards."""
+    import bpy
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.use_denoising = bounces > 0; c.max_bounces = bounces; c.diffuse_bounces = bounces; c.glossy_bounces = 0; c.transmission_bounces = 0; c.transparent_max_bounces = 24
+    if bounces: c.denoiser = 'OPENIMAGEDENOISE'
+    s.render.use_persistent_data = True

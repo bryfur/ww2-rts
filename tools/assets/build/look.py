@@ -3,14 +3,14 @@
 import sys, os, math, importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector
-from kit import Mesh, material
+from kit import Mesh, material, cycles
 OUT = os.getcwd() + '/shots/look'
 
 def stage(sky=.75, sun=3.6):
     s = bpy.context.scene
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    s.render.engine = 'BLENDER_EEVEE'; s.eevee.taa_render_samples = 32; s.eevee.use_raytracing = False; s.view_settings.view_transform = 'Standard'; s.render.film_transparent = False
-    s.eevee.shadow_ray_count = 2; s.render.image_settings.file_format = 'PNG'; s.render.resolution_percentage = 100
+    cycles(14, 1); s.view_settings.view_transform = 'Standard'; s.render.film_transparent = False
+    s.render.image_settings.file_format = 'PNG'; s.render.resolution_percentage = 100
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (.60, .72, .90, 1); b.inputs[1].default_value = sky
     l = bpy.data.lights.new('sun', 'SUN'); l.energy = sun; l.color = (1, .945, .85); l.angle = .012; o = bpy.data.objects.new('sun', l); o.rotation_euler = (math.radians(48), 0, math.radians(38)); s.collection.objects.link(o)
     c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); s.camera = o; c.clip_end = 20000

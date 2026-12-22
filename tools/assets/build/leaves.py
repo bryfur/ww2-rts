@@ -27,13 +27,13 @@ LEAF = {   # outline, length, how many on a card, twig length share, colours dar
 def scene():
     s = bpy.context.scene
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    s.render.engine = 'BLENDER_EEVEE'; s.eevee.taa_render_samples = 24; s.view_settings.view_transform = 'Raw'; s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.resolution_percentage = 100
-    s.render.filter_size = .9; c = bpy.data.cameras.new('cam'); c.type = 'ORTHO'; c.clip_end = 200; o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); s.camera = o
+    cycles(12, 0); s.view_settings.view_transform = 'Raw'; s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.resolution_percentage = 100
+    s.cycles.filter_width = .9; c = bpy.data.cameras.new('cam'); c.type = 'ORTHO'; c.clip_end = 200; o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); s.camera = o
 def glow(name, build):
     """A material that shines in exactly the numbers it is given; build(nodes, links) returns (colour socket, opacity socket)."""
     m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); c, a = build(N, L)
     e, t, x, o = N.new('ShaderNodeEmission'), N.new('ShaderNodeBsdfTransparent'), N.new('ShaderNodeMixShader'), N.new('ShaderNodeOutputMaterial'); g = N.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .5
-    L.new(c, e.inputs[0]); L.new(a, g.inputs[0]); L.new(g.outputs[0], x.inputs[0]); L.new(t.outputs[0], x.inputs[1]); L.new(e.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); m.surface_render_method = 'DITHERED'; return m
+    L.new(c, e.inputs[0]); L.new(a, g.inputs[0]); L.new(g.outputs[0], x.inputs[0]); L.new(t.outputs[0], x.inputs[1]); L.new(e.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); return m
 def attr(N, name): a = N.new('ShaderNodeAttribute'); a.attribute_name = name; return a
 def mul(N, L, a, b): x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; L.new(a, x.inputs[6]); L.new(b, x.inputs[7]); return x.outputs[2]
 def photo(objs, passes, w, h, cx, cy, wide, up=(0, 0)):

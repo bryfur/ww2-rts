@@ -13,6 +13,7 @@ OPEN = {   # cell, width, height, sill (None: on the floor), furthest level
 SHUTTERS = {'s': ('shutter', .46), 'S': ('shutterw', .50)}
 
 def openings(h, side, text, storey, sill, swap={}):
+    if h.l == 2 and side == 'b' and text.count('/') > 1: return           # the yard side of a tall house is seldom seen from afar
     for i, row in enumerate(text.split('/')):
         q = []
         for c in row.replace(' ', ''):
@@ -34,7 +35,7 @@ def dwelling(l, page=0, size=(11.5, 7, 2.7), pitch=45, ends=('gable', 'gable'), 
     m = Mesh(page); r = random.Random(seed); L, D, H = size; soft = roof[0] == 'thatch'; T = thick or (.28 if soft else .07)
     R = Roof(L, D, H, pitch, ends, over[0], over[1], T, front=frontpitch, mansard=mansard); h = House(m, l, L, D, H, *wall)
     h.roofing = roof if not soft else ('shingle', .95) if page == 0 else ('plain', .9)
-    if upper:                                                           # another material from this height up: brick below, timber frame above ...
+    if upper and l < 3:                                                 # another material from this height up: brick below, timber frame above ...
         z, *u = upper; h.plate = z; h.walls(); k = House(m, l, L, D, H, *u); k.walls(roof=R, gable=gable and gable[0], gtint=gable and gable[1], z0=z); h.plate = H
         if l == 0: m.box(-L / 2 - .05, -D / 2 - .05, z - .10, L / 2 + .05, D / 2 + .05, z + .08, 'boards', .55)
     else: h.walls(roof=R, gable=gable and gable[0], gtint=gable and gable[1])
@@ -85,7 +86,7 @@ def porch(h, R, l, r, share=0.0, wide=2.6, deep=1.7, mat=None, side=-1, open_=Tr
     f = [(x - wide / 2, y, z - .02), (x + wide / 2, y, z - .02), (x, y, z + t - .12)]; m.poly(f if side < 0 else f[::-1], 'boards', .95)
 def dormer(h, R, l, r, x=0.0, wide=1.5, high=1.25, mat=None, side=-1, face=None, cell='window4', out=1.1, tint=1.0):
     """A window standing in the roof, gabled."""
-    if l == 3: return
+    if l == 3 or l == 2 and h.plate > 8: return
     m = h.m; mat, tint = (mat, tint) if mat else h.roofing; y = side * (h.D / 2 - out); z0 = R.under(x, y) + R.thick - .05; z1 = z0 + high; t = wide * .42; yb = lambda z: next(q for q in np.linspace(y, R.yr, 60) if R.under(x, q) + R.thick >= z - .02 or abs(q - R.yr) < .02)
     a, b = x - wide / 2, x + wide / 2; F = lambda p: p if side < 0 else p[::-1]; yb1, yb2 = yb(z1), yb(z1 + t); face = face or h.wall
     m.poly(F([(a, y, z0 - .3), (b, y, z0 - .3), (b, y, z1), (x, y, z1 + t), (a, y, z1)]), face, h.tint, h.a)
@@ -138,12 +139,12 @@ def leanto(h, R, l, r, wide=5.0, deep=2.2, share=0.0, side=1, mat='boards', roof
     e = side * .3; m.poly(F([(b + .2, y1 + e, z1 - .03), (a - .2, y1 + e, z1 - .03), (a - .2, y0, z0 + .08), (b + .2, y0, z0 + .08)]), roof or 'felt', 1.0, .5, (1, 0, 0), **k)
 def firewall(h, R, l, r, up=.45, mat='brick', tint=.9, sides='lr', steps=0, thick=.32):
     """The end walls carried up over the roof, against fire; steps: a stepped gable."""
-    if l > 2: return
+    if l > 1: return
     m = h.m; y0, y1 = h.cy - h.D / 2, h.cy + h.D / 2; e = R.thick
     for k in sides:
         sg = -1 if k == 'l' else 1; xo = sg * (h.L / 2 + .03); xi = sg * (h.L / 2 - thick)
         if steps:
-            n = steps; P = [(y0, h.plate - .3)]
+            n = steps if l == 0 else min(steps, 4); P = [(y0, h.plate - .3)]
             for i in range(n): y = y0 + (h.cy - y0) * i / n; z = R.under(0, y0 + (h.cy - y0) * (i + 1) / n) + e + .25; P += [(y, z), (y0 + (h.cy - y0) * (i + 1) / n - (.35 if i == n - 1 else 0), z)]
             P = P + [(2 * h.cy - y, z) for y, z in reversed(P)]
         else:

@@ -539,6 +539,7 @@ void Division::plan(int hour) {
         for (auto& q : now_) q.at = ramp;
     }
     for (int i = 0; i < n; ++i) {                               // everybody walks over, one battalion after the other
+        if (was.kind == Post::March && rails(roll_.companies[size_t(i)])) now_[size_t(i)].at = at[size_t(i)];        // an armoured train has come along its line meanwhile
         send(i, at[size_t(i)], was.kind == Post::March ? 0 : roll_.companies[size_t(i)].group * 2 + i % 3);
         now_[size_t(i)].here = true;
     }

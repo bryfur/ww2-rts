@@ -404,7 +404,8 @@ The three dates are those of the worlds in which it happens. That war begins ove
 | War between them | 30 Nov, always | 82 %: 21 / 25 / 28 Nov | 82 %: 22 / 25 Nov / 1 Dec | 30 Nov |
 | Karelia lost: overrun, or given up in a peace | not in it | 42 %, 4 Jan; 22 %, 22 Jan | 52 %, 6 Jan; 25 %, 22 Jan | peace on 12 March |
 
-10 % / middle / 90 % of the wars in which it happens. The column of the timeline was measured some hours earlier, on the map before this one. The declarations and the Soviet entry lie where they lay; what was one day now has a spread, and nobody marches because a date has come. Poland holds out two days longer than with the timeline,
+10 % / middle / 90 % of the wars in which it happens. The column of the timeline was measured some hours earlier, on the map before this one. **What was put in:** a power that will fight waits two days before it declares war, so the 3rd of September is chosen; that Britain and France come in at all follows from the sums. The aims for the Soviet entry, the bases and Finland were fitted to history's dates. What came out is the spread, and that it holds with the leaning at 0.
+The declarations and the Soviet entry lie where they lay; what was one day now has a spread, and nobody marches because a date has come. Poland holds out two days longer than with the timeline,
 since the Soviet Union comes a day later in the middle. The leaning moves the Soviet entry by three days and hardly anything else. **Finland falls too fast:** that is the theatre's winter, forest and works (campaign), not the governments. For the same reason Moscow seldom comes to the point of talks.
 
 **What this proves, and what not**
@@ -478,6 +479,7 @@ On the real map (`out/govern --west 252`: 12 wars of 350 days, the attack in the
 | Armistice with France | 50 % | 15 June / 2 / 28 July | 22 June |
 | Bessarabia given up without a war / war over it | 58 % / 25 % | 1 July in the middle | 28 June |
 
+**What was put in:** the day of the attack; the prices 60, 45 and 30, the 6 and 12 points and the 60 days, all chosen by us knowing how 1940 went, though not moved afterwards to hit a date. Agreement with history here proves little.
 In the other half of the wars France still holds in the middle of August. Why the attack stops there so often is a question to the theatre (campaign), not to this rule. Two mistakes came out in the first of these runs, and are mended: the player's own state declared war on Moscow for Estonia's sake in 58 % of the wars
 (it never declares war by itself now, and the secret protocol binds Berlin as well as Moscow), and Romania trusted in the word of a France that was losing its own war (a friend who is losing helps nobody).
 

@@ -803,8 +803,6 @@ tur_k_aydınreis	Turkey	Aydın Reis	gunboat	Aydın Reis	502		1912		İzmir	38.43	
 tur_k_dogan	Turkey	Doğan	motor torpedo boat	Doğan	32		1931		Gölcük	40.73	29.82	ready	Built in Italy			enwiki,memory	low	1
 tur_k_martı	Turkey	Martı	motor torpedo boat	Doğan	32		1931		Gölcük	40.73	29.82	ready	Built in Italy			enwiki,memory	low	1
 tur_k_denizkusu	Turkey	Denizkuşu	motor torpedo boat	Doğan	32		1931		Gölcük	40.73	29.82	ready	Built in Italy			enwiki,memory	low	1
-tur_k_sultanhisar	Turkey	Sultanhisar	torpedo boat	Demirhisar	97		1907		Gölcük	40.73	29.82	ready	Hardly fit for sea			enwiki,memory	low	1
-tur_k_sivrihisar	Turkey	Sivrihisar	torpedo boat	Demirhisar	97		1907		Gölcük	40.73	29.82	ready	Hardly fit for sea			enwiki,memory	low	1
 tur_k_nusret	Turkey	Nusret	minelayer	Nusret	365		1913		Gölcük	40.73	29.82	ready				enwiki,memory	low	1
 tur_k_intibah	Turkey	İntibah	minelayer	Nusret	365		1886		Gölcük	40.73	29.82	ready	616 tons			enwiki,memory	low	1
 tur_k_atak	Turkey	Atak	minelayer	Nusret	365		1938		Gölcük	40.73	29.82	ready	350 tons			enwiki,memory	low	1
@@ -845,44 +843,44 @@ hun_k_gyor	Hungary	Győr	river gunboat	patrol boats	133		1918	River Guard	Budape
 hun_k_debrecen	Hungary	Debrecen	river gunboat	patrol boats	133		1918	River Guard	Budapest	47.52	19.04	ready	Armoured boats of the Austro-Hungarian Danube fleet, two guns of 70 mm			huwiki,memory	low	1
 hun_k_kecskemet	Hungary	Kecskemét	river gunboat	patrol boats	133		1918	River Guard	Budapest	47.52	19.04	ready	Armoured boats of the Austro-Hungarian Danube fleet, two guns of 70 mm			huwiki,memory	low	1
 hun_k_sopron	Hungary	Sopron	river gunboat	patrol boats	133		1918	River Guard	Budapest	47.52	19.04	ready	Armoured boats of the Austro-Hungarian Danube fleet, two guns of 70 mm			huwiki,memory	low	1
-ned_k_z5	Netherlands	Z 5	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_z6	Netherlands	Z 6	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_z7	Netherlands	Z 7	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_z8	Netherlands	Z 8	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_z3	Netherlands	Z 3	torpedo boat	Z 5	263		1919		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_g13	Netherlands	G 13	torpedo boat	G 13	180		1914		Vlissingen	51.44	3.57	ready				enwiki,memory	medium	1
-ned_k_g15	Netherlands	G 15	torpedo boat	G 13	180		1914		Vlissingen	51.44	3.57	ready				enwiki,memory	medium	1
-ned_k_g16	Netherlands	G 16	torpedo boat	G 13	180		1914		Vlissingen	51.44	3.57	ready				enwiki,memory	medium	1
-ned_k_tm51	Netherlands	TM 51	motor torpedo boat	TM 51	30		1939		Den Helder	52.96	4.78	ready				memory	low	1
-ned_k_flores	Netherlands	Flores	sloop	Flores	1457		1926		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_johanmauritsvannassau	Netherlands	Johan Maurits van Nassau	sloop	Flores	1457		1933		Den Helder	52.96	4.78	ready	1,520 tons			enwiki,memory	medium	1
-ned_k_friso	Netherlands	Friso	gunboat	Brinio	540		1914		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_brinio	Netherlands	Brinio	gunboat	Brinio	540		1914		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_gruno	Netherlands	Gruno	gunboat	Brinio	540		1915		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_willemvanderzaan	Netherlands	Willem van der Zaan	minelayer	Willem van der Zaan	1267		1939-08-21		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_janvanbrakel	Netherlands	Jan van Brakel	minelayer	Willem van der Zaan	1267		1936		Vlissingen	51.44	3.57	ready	740 tons			enwiki,memory	medium	1
-ned_k_nautilus	Netherlands	Nautilus	minelayer	Willem van der Zaan	1267		1930		Hellevoetsluis	51.82	4.13	ready	800 tons			enwiki,memory	medium	1
-ned_k_douweaukes	Netherlands	Douwe Aukes	minelayer	Douwe Aukes	687		1922		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_vanmeerlant	Netherlands	Van Meerlant	minelayer	Douwe Aukes	687		1922		Hellevoetsluis	51.82	4.13	ready				enwiki,memory	medium	1
-ned_k_medusa	Netherlands	Medusa	minelayer	Hydra	593		1911		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_hydra	Netherlands	Hydra	minelayer	Hydra	593		1912		Vlissingen	51.44	3.57	ready				enwiki,memory	medium	1
-ned_k_abrahamvanderhulst	Netherlands	Abraham van der Hulst	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_pieterflorisz	Netherlands	Pieter Florisz	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_janvangelder	Netherlands	Jan van Gelder	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready				enwiki,memory	medium	1
-ned_k_willemvanewijck	Netherlands	Willem van Ewijck	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready	Lost on a Dutch mine on 8 September 1939			enwiki,memory	medium	1
-ned_k_m1	Netherlands	M 1	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				memory	medium	1
-ned_k_m2	Netherlands	M 2	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				memory	medium	1
-ned_k_m3	Netherlands	M 3	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				memory	medium	1
-ned_k_m4	Netherlands	M 4	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				memory	medium	1
-ned_k_balder	Netherlands	Balder	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_braga	Netherlands	Braga	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_freyr	Netherlands	Freyr	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_hadda	Netherlands	Hadda	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_hefring	Netherlands	Hefring	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
+ned_k_z5	Netherlands	Z 5	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_z6	Netherlands	Z 6	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_z7	Netherlands	Z 7	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_z8	Netherlands	Z 8	torpedo boat	Z 5	263		1915		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_z3	Netherlands	Z 3	torpedo boat	Z 5	263		1919		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_g13	Netherlands	G 13	torpedo boat	G 13	180		1914		Vlissingen	51.44	3.57	ready				nlwiki,enwiki,memory	medium	1
+ned_k_g15	Netherlands	G 15	torpedo boat	G 13	180		1914		Vlissingen	51.44	3.57	ready				nlwiki,enwiki,memory	medium	1
+ned_k_g16	Netherlands	G 16	torpedo boat	G 13	180		1914		Vlissingen	51.44	3.57	ready				nlwiki,enwiki,memory	medium	1
+ned_k_tm51	Netherlands	TM 51	motor torpedo boat	TM 51	30		1939		Den Helder	52.96	4.78	ready				nlwiki,memory	medium	1
+ned_k_flores	Netherlands	Flores	sloop	Flores	1457		1926		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_johanmauritsvannassau	Netherlands	Johan Maurits van Nassau	sloop	Flores	1457		1933		Den Helder	52.96	4.78	ready	1,520 tons			nlwiki,enwiki,memory	medium	1
+ned_k_friso	Netherlands	Friso	gunboat	Brinio	540		1914		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_brinio	Netherlands	Brinio	gunboat	Brinio	540		1914		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_gruno	Netherlands	Gruno	gunboat	Brinio	540		1915		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_willemvanderzaan	Netherlands	Willem van der Zaan	minelayer	Willem van der Zaan	1267		1939-08-21		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_janvanbrakel	Netherlands	Jan van Brakel	minelayer	Willem van der Zaan	1267		1936		Vlissingen	51.44	3.57	ready	740 tons			nlwiki,enwiki,memory	medium	1
+ned_k_nautilus	Netherlands	Nautilus	minelayer	Willem van der Zaan	1267		1930		Hellevoetsluis	51.82	4.13	ready	800 tons			nlwiki,enwiki,memory	medium	1
+ned_k_douweaukes	Netherlands	Douwe Aukes	minelayer	Douwe Aukes	687		1922		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_vanmeerlant	Netherlands	Van Meerlant	minelayer	Douwe Aukes	687		1922		Hellevoetsluis	51.82	4.13	ready				nlwiki,enwiki,memory	medium	1
+ned_k_medusa	Netherlands	Medusa	minelayer	Hydra	593		1911		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_hydra	Netherlands	Hydra	minelayer	Hydra	593		1912		Vlissingen	51.44	3.57	ready				nlwiki,enwiki,memory	medium	1
+ned_k_abrahamvanderhulst	Netherlands	Abraham van der Hulst	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_pieterflorisz	Netherlands	Pieter Florisz	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_janvangelder	Netherlands	Jan van Gelder	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready				nlwiki,enwiki,memory	medium	1
+ned_k_willemvanewijck	Netherlands	Willem van Ewijck	minesweeper	Jan van Amstel	460		1937		Den Helder	52.96	4.78	ready	Lost on a Dutch mine on 8 September 1939			nlwiki,enwiki,memory	medium	1
+ned_k_m1	Netherlands	M 1	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				nlwiki,memory	medium	1
+ned_k_m2	Netherlands	M 2	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				nlwiki,memory	medium	1
+ned_k_m3	Netherlands	M 3	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				nlwiki,memory	medium	1
+ned_k_m4	Netherlands	M 4	minesweeper	M (tugs)	195		1918		Hellevoetsluis	51.82	4.13	ready				nlwiki,memory	medium	1
+ned_k_balder	Netherlands	Balder	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
+ned_k_braga	Netherlands	Braga	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
+ned_k_freyr	Netherlands	Freyr	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
+ned_k_hadda	Netherlands	Hadda	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
+ned_k_hefring	Netherlands	Hefring	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
 ned_k_njord	Netherlands	Njord	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_thor	Netherlands	Thor	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_tyr	Netherlands	Tyr	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
-ned_k_vidar	Netherlands	Vidar	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
+ned_k_thor	Netherlands	Thor	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
+ned_k_tyr	Netherlands	Tyr	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
+ned_k_vidar	Netherlands	Vidar	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			nlwiki,memory	medium	1
 ned_k_vali	Netherlands	Vali	river gunboat	Balder	200		1880		Dordrecht	51.82	4.67	ready	Iron gunboats of the seventies, one gun of 120 mm			memory	low	1
 bel_k_zinnia	Belgium	Zinnia	patrol vessel	Zinnia	1200		1920		Oostende	51.23	2.92	ready	Fishery protection, a British sloop of 1915			enwiki,memory	medium	1
 bel_k_boatsofthecorpsdemarine	Belgium	Boats of the Corps de Marine	patrol vessel	pilot and fishing boats				Corps de Marine	Zeebrugge	51.33	3.20	later	Corps set up on 15 September 1939 with trawlers and pilot boats			memory	low	9
@@ -909,6 +907,21 @@ lat_k_customsvesselsatliepaja	Latvia	Customs vessels at Liepāja	patrol vessel	c
 lat_k_customsvesselsatventspils	Latvia	Customs vessels at Ventspils	patrol vessel	customs vessels				Customs Service	Ventspils	57.40	21.55	ready	Under the navy on mobilisation			niehorster_org	medium	2
 lit_k_prezidentassmetona	Lithuania	Prezidentas Smetona	gunboat	Prezidentas Smetona	525		1927		Šventoji	56.03	21.08	ready	The German minesweeper M 59; Klaipėda was lost in March 1939			niehorster_org,enwiki	high	1
 lit_k_boatsoftheseaborderguard	Lithuania	Boats of the Sea Border Guard	patrol vessel	border guard boats				Sea Border Guard	Šventoji	56.03	21.08	ready	Aitvaras, Partizanas and others			niehorster_org	medium	9
-swe_k_swedishtorpedoboatsofthe1stclass	Sweden	Swedish torpedo boats of the 1st class	torpedo boat	1st class	110		1909		Karlskrona	56.16	15.59	ready	Vega, Vesta, Iris, Thetis, Spica, Astrea, Castor and sisters, half of them laid up			svwiki,memory	low	7
+swe_k_altair	Sweden	Altair	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_antares	Sweden	Antares	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_arcturus	Sweden	Arcturus	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_argo	Sweden	Argo	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_astrea	Sweden	Astrea	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_castor	Sweden	Castor	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_iris	Sweden	Iris	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_perseus	Sweden	Perseus	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_polaris	Sweden	Polaris	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_pollux	Sweden	Pollux	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_regulus	Sweden	Regulus	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_rigel	Sweden	Rigel	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_spica	Sweden	Spica	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_thetis	Sweden	Thetis	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_vega	Sweden	Vega	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
+swe_k_vesta	Sweden	Vesta	patrol vessel	1st class torpedo boats	110		1909		Karlskrona	56.16	15.59	ready	Torpedo boat, a guard boat since about 1930			svwiki,memory	medium	1
 swe_k_jagarenclass	Sweden	Jägaren class	patrol vessel	guard boats	135		1934		Karlskrona	56.16	15.59	ready	Submarine chasers of 150 tons			svwiki,memory	medium	4
 swe_k_oldtorpedoboatsasguardboats	Sweden	Old torpedo boats as guard boats	patrol vessel	guard boats	85		1906		Stockholm	59.32	18.10	ready				svwiki,memory	low	12

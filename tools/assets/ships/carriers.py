@@ -1,8 +1,9 @@
 """Aircraft carriers of the Royal Navy, 1939 and 1940. carriers.py NAME [--look]; SPEC below.
 
 ArkRoyal 243.8 x 28.9 x 8.5 m;  Courageous 239.8 x 27.6 x 8.4 m (Courageous, Glorious; near enough for Furious, Eagle, Bearn)      en.wikipedia
-Illustrious 225.6 x 29.2 x 8.8 m (from May 1940)     memory
-where the island, funnel, lifts and guns stand: memory of photographs, +-4 m; heights of the flight decks: memory, +-1 m. No aircraft on deck, no marks except the plain white lines
+Illustrious 229.6 x 29.2 x 8.8 m (from May 1940): read off the side and deck views in ONI 201, "Recognition manual, United Kingdom naval vessels", US Navy, Division of Naval Intelligence
+(public domain; scan at ibiblio.org/hyperwar), 5.2 pixels a metre, +-0.4 m
+the other two: where the island, funnel, lifts and guns stand: memory of photographs, +-4 m; heights of the flight decks: memory, +-1 m. No aircraft on deck: place `load` takes CarrierDeckload (deckload.py). No marks except the plain white lines
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from capital import *
@@ -10,7 +11,7 @@ from royal_navy import HOME
 from ship import funnel as stack
 
 
-def carrier(name, L, B, T, hull, deck, island, chimney, mast_, lifts, guns, flak=(), low=None, bow_step=None, rake=(3.0, 4.0, 4.0)):
+def carrier(name, L, B, T, hull, deck, island, chimney, mast_, lifts, guns, flak=(), low=None, legs=True, rake=(3.0, 4.0, 4.0)):
     """hull: sheer of the hull proper; deck: (x0, x1, half breadth, z) of the flight deck; low: (x0, x1, half breadth, z) of a second one below its fore end; island: boxes (x0, x1, half breadth, z0, z1) about y = -its distance"""
     s = Ship(name, L, B, T, hull, HOME, 'plate', fore=(1.9, 1.5), aft=(2.4, 2.0), stern=(.55, .2), mid=(-.18, .12), rake=rake, big=True, boot=(-.7, .6), rows=[(-L * .46, L * .42, 6.2, 2.3, .2), (-L * .42, L * .40, 9.4, 2.3, .2)], upper_rows=[(-L * .4, L * .4, 14.6, 4.0, .4)],
              extra={'flight': sea.steel_deck('flight', (.27, .285, .29))}); m = s.m
@@ -18,7 +19,7 @@ def carrier(name, L, B, T, hull, deck, island, chimney, mast_, lifts, guns, flak
     s.block(x0 + L * .07, x1 - L * .09, B * .47, None, z - .5, cut=3.0, roof='plate')                         # the hangar's sides
     half = [(x1, w * .55), (x1 - L * .05, w * .82), (x1 - L * .14, w), (x0 + L * .08, w), (x0, w * .80)]
     block(m, half, z - .7, z, 0, 'paint', 'flight', bottom=True); s.note(x0, x1 - L * .05, w * .94, z - .8, z, mat='flight', weight=5)
-    for q in (.10, .055, .02):                                                                                    # legs under the two ends
+    for q in (.10, .055, .02) if legs else ():                                                                                    # legs under the two ends
         for sg in (1, -1): xa, xb = x0 + L * q, x1 - L * q; pipe(m, [(xa, sg * w * .6, s.top(xa)), (xa, sg * w * .7, z - .6)], .3, 5); pipe(m, [(xb, sg * w * .35, s.top(min(xb, L * .47))), (xb, sg * w * .5, z - .6)], .3, 5)
     with m.of('white'):
         for y in (0.0,): m.quad((x0 + 4, y - .3, z + .03), (x1 - 4, y - .3, z + .03), (x1 - 4, y + .3, z + .03), (x0 + 4, y + .3, z + .03))
@@ -40,7 +41,7 @@ def carrier(name, L, B, T, hull, deck, island, chimney, mast_, lifts, guns, flak
         for k in (1.6, -1.6) if legs else (): mast(m, q - 3.0, z, z + (h - z) * .6, r * .7, r * .5, y=k, core=1, n=6); m.tube([(q - 1.5, k * .5, z + (h - z) * .3), (q, 0, z + (h - z) * .3)], .1, 3)
         with m.at((boxes[-1][1] - 3.5, 0, boxes[-1][4])): m.cyl(1.2, 0, 2.0, 9); m.box(-.4, .4, -2.6, 2.6, .8, 1.5, True, .1)
         s.light(a + c + 2.0, z + 6.0, 0, .8)
-    s.poles.append((q, z, h, r * 1.6)); s.M.place('smoke', (a, y, b + .4)); m.mark('island')
+    s.poles.append((q, z, h, r * 1.6)); s.M.place('smoke', (a, y, b + .4)); s.M.place('load', (x0 + 70.0, 0, z + .04)); m.mark('island')
     for x, gz, k, b in guns:
         for sg in (1, -1):
             yy = w * .90; r_ = KINDS[k][1]
@@ -58,8 +59,8 @@ SPEC = dict(
                   guns=[(64, 16.2, '11D', 60), (54, 16.2, '11D', 80), (-56, 16.2, '11D', 100), (-67, 16.2, '11D', 120)], flak=[(-24, 19.7, .04, 100), (40, 19.7, .04, 80)]),
     Courageous=dict(L=239.8, B=27.6, T=8.4, hull=[(-120, 7.4), (0, 8.6), (62, 9.4), (120, 11.6)], deck=(-120, 58, 15.0, 18.4), low=(56, 100, 9.0, 13.2), island=(-13.6, [(2, 30, 2.4, 18.4, 23.4), (12, 28, 2.2, 23.4, 27.4), (16, 26, 1.9, 27.4, 30.4)]), chimney=(5.6, 32.0, 4.4, 2.4), mast_=(14.6, 46.0, .5, True), lifts=[(46, 14, 14), (-46, 14, 14)],
                     guns=[(-34, 12.6, '13D', 90), (-74, 12.6, '13D', 110), (70, 9.8, '13D', 70)], flak=[(20, 18.5, .04, 80), (-60, 18.5, .04, 100)]),
-    Illustrious=dict(L=225.6, B=29.2, T=8.8, hull=[(-113, 9.4), (0, 9.8), (74, 10.6), (113, 14.4)], deck=(-113, 104, 14.6, 17.4), island=(-12.8, [(-10, 38, 2.3, 17.4, 21.6), (6, 34, 2.2, 21.6, 25.8), (18, 32, 1.9, 25.8, 29.4)]), chimney=(3.0, 31.0, 4.0, 2.2), mast_=(12.0, 46.0, .5, True), lifts=[(66, 14, 7), (-72, 14, 7)],
-                     guns=[(60, 15.8, '11D', 60), (49, 15.8, '11D', 80), (-58, 15.8, '11D', 100), (-69, 15.8, '11D', 120)], flak=[(-22, 17.5, .04, 100), (34, 17.5, .04, 80)]),
+    Illustrious=dict(L=229.6, B=29.2, T=8.8, hull=[(-114.8, 9.4), (0, 9.6), (60, 9.8), (92, 11.4), (114.8, 12.0)], deck=(-114, 104, 14.6, 12.4), island=(-13.0, [(-4.2, 35, 2.4, 12.4, 17.6), (2.0, 34.6, 2.3, 17.6, 19.6), (26, 34.6, 2.4, 19.6, 21.6)]), chimney=(13.8, 27.6, 5.0, 2.2), mast_=(23.2, 44.0, .5, True), lifts=[(72, 14, 7), (-85, 14, 7)],
+                     guns=[(75.0, 10.6, '11D', 60), (67.6, 10.6, '11D', 80), (-81.6, 10.6, '11D', 100), (-89.0, 10.6, '11D', 120)], flak=[(-14, 12.5, .04, 100), (44, 12.5, .04, 80)], legs=False),
 )
 
 

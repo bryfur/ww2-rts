@@ -39,7 +39,7 @@ def triangles(m, level):
         q = p.same or p
         if keep is not None and q.name not in keep: continue
         T, C = [], []
-        shift = Matrix.Translation(p.origin) @ Matrix.Rotation(math.radians(p.turn), 4, 'Z') @ Matrix.Translation(-q.origin) if p.same else Matrix.Identity(4)
+        shift = Matrix.Translation(p.origin) @ Matrix.Rotation(math.radians(p.turn - q.turn), 4, 'Z') @ Matrix.Translation(-q.origin) if p.same else Matrix.Identity(4)
         for i, (draw, mat, F, smooth, shown) in enumerate(q.items):
             if level not in shown or keep is not None and i not in keep[q.name]: continue
             v, f = draw(level)

@@ -15,6 +15,9 @@ import mats, check
 def shield(h, rows, slot, join, bend=None, t=.006, mat='paint', far=True, studs=(.3, .8)):
     """A shield of two halves that meet above the barrel. rows: (z, x, half width) from below; slot: half width of the gap for the barrel, up to height `join`;
     bend: (y, k): beyond y the plate goes back by k for every metre."""
+    if rows[0][0] < join < rows[-1][0] and not any(abs(r[0] - join) < 1e-6 for r in rows):         # both halves need a row where they meet
+        i = next(i for i, r in enumerate(rows) if r[0] > join); a, b = rows[i - 1], rows[i]; u = (join - a[0]) / (b[0] - a[0])
+        rows = rows[:i] + [tuple(p + (q - p) * u for p, q in zip(a, b))] + rows[i:]
     def put(x, y, z): return (x - (max(0, y - bend[0]) * bend[1] if bend else 0), y, z)
     for s in (-1, 1):
         def half(rs, inner):
@@ -170,9 +173,9 @@ def fk16():
     return g.build()
 
 
-def skoda():
+def skoda(name='Howitzer100', coat=None):
     """100 mm howitzer wz. 14/19, Skoda's of 1914 with a longer barrel: the recoil gear lies on top of it."""
-    g = Model('Howitzer100', stuffs(mats.POLISH), crew=7)
+    g = Model(name, coat or stuffs(mats.POLISH), crew=7)
     R, TR, Z = .65, .765, 1.08
     h = g.part('hull')
     axle(h, R, TR, .055); h.box(-.20, .18, -.24, .24, R - .10, R + .12, 'paint', .02)
@@ -249,12 +252,11 @@ def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, w
     h = g.part('hull')
     axle(h, R, TR, .038); h.box(-.14, .12, -.18, .18, R - .06, R + .09, 'paint', .02)
     for s in (-1, 1): h.prism([(-.28, R + .04), (.14, R + .04), (.07, Z - .03), (-.10, Z - .03), (-.26, Z - .16)], s * .14, s * .16, 'paint'); h.tube((-.02, s * .12, Z - .08), (-.02, s * .19, Z - .08), .045, 'steel', n=8)
-    shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85))
-    x1, z1 = rows[0][1], rows[0][0]
-    h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
+    if rows: shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85)); x1, z1 = rows[0][1], rows[0][0]
+    if rows: h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
     for s in (-1, 1) if ears else ():                           # the upper edge dips between two corners
         z, x, w = rows[-1]; h.sheet([(x, s * ears[0], z), (x, s * w, z), (x - .05, s * (w - .02), ears[1]), (x - .05, s * (ears[0] + .10), ears[1])], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')
-    for s in (-1, 1): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
+    for s in (-1, 1) if rows else (): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
     wheels_of_hand(h, -.36, .27, Z - .22, .09); sight(h, -.28, .21, Z - .02, Z + .30)
     e = g.part('gun', (-.02, 0, Z - .08), 'hull', arc=list(arc))
     c0, c1, cw, z0, z1 = cradle
@@ -273,13 +275,13 @@ def m1927():
     R = .60
     return small_gun('Regimental76', stuffs(mats.SOVIET), R, .74, .98, .78, 1.25, [(-.22, .085), (.10, .082), (.14, .068), (.74, .054), (.78, .056)], .038, 2.35, [(.42, .30, .55), (.80, .27, .60), (1.06, .24, .60), (1.18, .20, .60)], None,
                      lambda w: cast_wheel(w, R, .085, spokes=12, tyre=.04, hub=.13, cap=.08, wide=.07, narrow=.05), (-.50, .52, .09, -.25, -.08), (-6, 25), ears=(.28, 1.30))
-def geb15():
+def geb15(name='Mountain75', coat=None):
     R = .46
-    return small_gun('Mountain75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.1)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),
+    return small_gun(name, coat or stuffs(mats.GREY, [(mats.BROWN, .33, 1.1)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),
                      lambda w: wood_wheel(w, R, .055, 'woodpaint', 10, .075, .26, felloe=.06, spoke=.045), (-.45, .50, .095, -.23, -.08), (-10, 50), spade=(.16, .18))
 
 
-ALL = dict(m1910=m1910, m1909=m1909, m1927=m1927, geb15=geb15, m1897=m1897, f1897=lambda: m1897('Canon75', mats.FRENCH), t1897=lambda: m1897('Canon75Tyres', mats.FRENCH, True), wz0226=wz0226, m0230=m0230, fk16=fk16, skoda=skoda, wz17=wz17, wz13=wz13,
+ALL = dict(geb15sk=lambda: geb15('Mountain75Slovak', stuffs(*mats.CZECH)), skodask=lambda: skoda('Howitzer100Slovak', stuffs(*mats.CZECH)), skodade=lambda: skoda('Howitzer100German', stuffs(mats.GREY)), g1897=lambda: m1897('Field75German', mats.GREY, True), m1910=m1910, m1909=m1909, m1927=m1927, geb15=geb15, m1897=m1897, f1897=lambda: m1897('Canon75', mats.FRENCH), t1897=lambda: m1897('Canon75Tyres', mats.FRENCH, True), wz0226=wz0226, m0230=m0230, fk16=fk16, skoda=skoda, wz17=wz17, wz13=wz13,
            c155=lambda: wz17('Howitzer155French', mats.FRENCH), c105=lambda: wz13('Canon105', mats.FRENCH))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

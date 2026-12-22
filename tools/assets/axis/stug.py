@@ -2,6 +2,7 @@
 Ausf. C, tank-afv.com). 7.5 cm StuK 37 L/24 in the front plate, to the right of the middle."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 from panzer3 import E_ as K
 up = (1, 0, 0); F = 1.225; HW = .92
@@ -83,5 +84,5 @@ def build(v, pods='both'):
     cable(h, [(-1.7, -.80, 1.49), (-1.0, -.84, 1.46), (-.75, -.80, 1.44)], .013); antenna(v, 'antenna', (-.56, 1.02, 1.66), 1.7)
 
 
-KINDS = {'StuG3': (lambda v: build(v.of('A')), 'german1940', (3, 9, 1)), 'StuG3.1': (lambda v: loaded(v), 'german1940', (6, 2, 7))}
+KINDS = {'StuG3': (lambda v: build(v.of('A')), 'german1939', (3, 9, 1)), 'StuG3.1': (lambda v: loaded(v), 'german1940', (6, 2, 7))}
 def loaded(v): build(v.of('A')); stowage(v.part('hull'), T(-1.18, 0, 1.445) @ R('Y', 3), 1.5, .85, 4)

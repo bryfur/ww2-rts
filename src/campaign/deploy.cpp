@@ -598,4 +598,15 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     out.push_back(std::move(sh)), out.insert(out.end(), extra.begin(), extra.end());
     return out;
 }
+
+Extent extent(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute) {
+    std::vector<std::string> notes;
+    const Unit& u = c.units[size_t(unit)];
+    Division d(chart, c.ground, unfold(l, c, u, notes), u);
+    d.to(minute);
+    const double x = c.ground->mapX(u.cell), y = c.ground->mapY(u.cell);
+    Extent e{x, y, x, y};
+    for (auto& b : d.bodies()) if (b.here) e = {std::min(e.x0, b.at.x), std::min(e.y0, b.at.y), std::max(e.x1, b.at.x), std::max(e.y1, b.at.y)};
+    return e;
+}
 }  // namespace deploy

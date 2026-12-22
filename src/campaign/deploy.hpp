@@ -12,6 +12,7 @@
 #pragma once
 #include "battlefield.hpp"
 #include "campaign.hpp"
+#include <atomic>
 #include <mutex>
 #include <unordered_map>
 
@@ -27,10 +28,10 @@ struct Way {                                                    // a line on the
     double nearest(Point q, double from, double to, double* off = nullptr) const;
 };
 
-// Cover, roads and villages at 32 m, read from the map when they are needed and kept. Any thread.
+// Cover, roads and villages at 31 m, read from the map when they are needed and kept. Any thread.
 class Chart {
 public:
-    explicit Chart(map::World& world) : world_(world) {}
+    explicit Chart(map::World& world) : world_(world), serial_(++made_) {}
     sim::Cover cover(double x, double y);
     bool road(double x, double y);
     std::vector<Point> villages(double x0, double y0, double x1, double y1);        // the largest first
@@ -44,11 +45,14 @@ public:
     std::vector<int32_t> trainLine(const sim::Ground& g, const scenario::Scene& at) const;       // x y pairs, metres on that ground; empty if there is none
 
 private:
-    static constexpr int N = 256;                               // cells of 32 m along a sheet
+    static constexpr int N = 256;                               // cells along a sheet: a map tile of 8 km
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
     struct Sheet { std::vector<int16_t> height; std::vector<uint8_t> cover; std::vector<int32_t> piece; std::vector<Piece> pieces; };      // piece: the best road in a cell, or -1
     std::shared_ptr<const Sheet> sheet(int x, int y);
+    const Sheet& here(double x, double y, size_t& cell);
+    static std::atomic<uint64_t> made_;
     map::World& world_;
+    const uint64_t serial_;
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
@@ -144,4 +148,8 @@ struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Si
 // minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
 // the battle's ground comes in at the edge.
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& at, const campaign::Campaign& c, const battlefield::Layout& l, int unit, const Aim& aim, std::vector<std::string>& notes);
+// Where its companies are at a minute, from corner to corner, for choosing the ground of a battle: whoever is outside it when
+// put() is called appears at its edge, and that can be seen.
+struct Extent { double x0, y0, x1, y1; };
+Extent extent(Chart& chart, const campaign::Campaign& c, const battlefield::Layout& l, int unit, int minute);
 }  // namespace deploy

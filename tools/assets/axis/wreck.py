@@ -1,5 +1,5 @@
 """Burnt-out vehicles, from the living ones: NAME_wreck. Cloth, wood, glass and tyres are gone, the paint is ash, soot and rust, the turret stands askew with its gun hanging,
-and what had tyres sits on its rims. Half the texture of the living.
+and what had tyres sits on its rims. A quarter of the texture of the living.
   tools/assets/blender tools/assets/axis/wreck.py Pz4 [more names]     (options as in vehicle.py; a script of its own, so that a change here bakes nothing else again)"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib, math, random
@@ -82,4 +82,4 @@ def wreck(build, seed):
 if __name__ == '__main__':
     import vehicle_names as V
     for n in V.asked():
-        b, scheme, seed, *kind = V.find(n); kit.make(n.split('.')[0] + '_wreck' + n[len(n.split('.')[0]):], wreck(b, n), scheme, seed, *kind, size=512)
+        b, scheme, seed, *kind = V.find(n); kit.make(n.split('.')[0] + '_wreck' + n[len(n.split('.')[0]):], wreck(b, n), scheme, seed, *kind, size=256)

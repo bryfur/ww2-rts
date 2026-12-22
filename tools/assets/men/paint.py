@@ -623,7 +623,7 @@ def _(ch):                                      # a collar with a dark pointed p
 
 
 # ---- Civil clothes ----
-def open_jacket(ch, seed, vest=False, tie=True):
+def open_jacket(ch, seed, vest=False, tie='#3b3530', shirt_is='#c9c4b4', pockets=None, buttons=(1.06, 1.13, 1.20), metal='#3a332c'):
     """A man's jacket or waistcoat, open at the breast: shirt, tie, lapels."""
     c = Cloth(ch, CHEST_W, *UPPER_Z, seed=seed)
     drape(c, seed, amount=0.8)
@@ -633,12 +633,19 @@ def open_jacket(ch, seed, vest=False, tie=True):
     if not vest:
         lap = np.abs(np.abs(c.x) - v - 0.040 * np.clip((c.z - 1.20) / 0.20, 0, 1))
         c.dark *= 1 - 0.30 * np.exp(-(lap / 0.003) ** 2) * (c.z > 1.21)
-        c.patch(0.110, 1.275, 1.290, 0.090, 1.6), c.patch(0, 0.9, 0.91, 0.01, 0)
-    c.stain(shirt, srgb('#c9c4b4'))
+        if pockets:                             # an army's: two breast pockets with flaps
+            wide, low, high = pockets
+            for s in (-1, 1):
+                c.patch(s * 0.112, low, high, wide, 2.0), c.fold(s * 0.112, low, s * 0.112, high - 0.03, 2.0, 0.009, False)
+                c.patch(s * 0.112, high - 0.040, high + 0.010, wide + 0.006, 2.6, 0.010), c.button(s * 0.112, high - 0.028, colour=metal)
+        else:
+            c.patch(0.110, 1.275, 1.290, 0.090, 1.6)
+        c.patch(0, 0.9, 0.91, 0.01, 0)
+    c.stain(shirt, srgb(shirt_is))
     if tie:
-        c.stain(smooth(0.002, -0.002, np.abs(c.x) - 0.018 + 0.05 * np.clip(1.46 - c.z, 0, 0.1)) * shirt * (c.z < 1.475), srgb('#3b3530'))
-    for z in (1.06, 1.13, 1.20) if not vest else (1.05, 1.10, 1.15, 1.20):
-        c.button(0.012, z, 0.008, '#3a332c')
+        c.stain(smooth(0.002, -0.002, np.abs(c.x) - 0.018 + 0.05 * np.clip(1.46 - c.z, 0, 0.1)) * shirt * (c.z < 1.475), srgb(tie))
+    for z in buttons if not vest else (1.05, 1.10, 1.15, 1.20):
+        c.button(0.012, z, 0.008, metal)
     c.seam(0.012, 1.02, 0.012, 1.20, 1.6)
     return c
 
@@ -650,7 +657,12 @@ def _(ch):
 
 @chart('vest_upper', 768, 512)
 def _(ch):                                      # a waistcoat over the shirt, no tie
-    return open_jacket(ch, 122, True, False).finish()
+    return open_jacket(ch, 122, True, None).finish()
+
+
+@chart('italian_upper', 768, 512)
+def _(ch):                                      # the Italian tunic: open, shirt and tie of its own grey green, two breast pockets, three buttons
+    return open_jacket(ch, 141, tie='#565c4f', shirt_is='#7d8272', pockets=(0.105, 1.150, 1.275), metal='#77735f').finish()
 
 
 @chart('suit_skirt', 768, 320)

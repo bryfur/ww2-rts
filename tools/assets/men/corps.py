@@ -36,15 +36,24 @@ arm_tied = lambda side: lambda m, q, d: g.armband(m, q, tone(WHITE), side)
 in_sling = lambda m, q, d: g.lace(m, q, tone(WHITE))
 linen = ('head_bandage', tone(WHITE))
 
-for land, (d, cap, rifle, belt) in LANDS.items():
-    bare = dict(d, belt=None)
-    LOOKS[land + 'Medic'] = [look(d, None, (satchel, satchel_r, armband(WHITE)), None, 2, 1), look(d, None, (satchel, armband(WHITE)), cap, 1, 0)]
+RADIO = {'German': '#5d6250', 'Polish': '#6a6749', 'Soviet': '#5e6147', 'French': '#5a5d45', 'British': '#585b42', 'Italian': '#666a5c'}
+
+
+def crafts(land, d, cap, rifle, belt):
+    """The medical orderlies, the hurt, engineers and signallers of a country, from its rifleman's dress."""
+    bare, out = dict(d, belt=None), {}
+    out[land + 'Medic'] = [look(d, None, (satchel, satchel_r, armband(WHITE)), None, 2, 1), look(d, None, (satchel, armband(WHITE)), cap, 1, 0)]
     # Who is hurt lays his gear down: no helmet, no pouches, a bandage. Nothing more is shown.
-    LOOKS[land + 'Wounded'] = [look(bare, None, (), linen, 0, 1), look(bare, None, (in_sling,), cap, 1, 2), look(d, None, (arm_tied(1),), linen, 2, 0), look(bare, None, (arm_tied(0),), cap, 0, 3)]
-    LOOKS[land + 'Engineer'] = [look(d, rifle, belt + (cutters, long_spade), None, i, i + 1) for i in (0, 1)]
-    LOOKS[land + 'EngineerBare'] = [look(d, None, (tools, cutters), None, 1, 3), look(bare, None, (), cap, 2, 0)]
-    LOOKS[land + 'Signaller'] = [look(d, None, (reel, tools), None, 0, 2), look(d, None, (wireless({'German': '#5d6250', 'Polish': '#6a6749', 'Soviet': '#5e6147', 'French': '#5a5d45', 'British': '#585b42'}[land]), tools), None, 1, 1), look(d, None, (phone_box,), cap, 2, 0)]
-    LOOKS[land + 'Wireless'] = [look(bare, None, (), ('headset', cap[1]), 1, 2)]
+    out[land + 'Wounded'] = [look(bare, None, (), linen, 0, 1), look(bare, None, (in_sling,), cap, 1, 2), look(d, None, (arm_tied(1),), linen, 2, 0), look(bare, None, (arm_tied(0),), cap, 0, 3)]
+    out[land + 'Engineer'] = [look(d, rifle, belt + (cutters, long_spade), None, i, i + 1) for i in (0, 1)]
+    out[land + 'EngineerBare'] = [look(d, None, (tools, cutters), None, 1, 3), look(bare, None, (), cap, 2, 0)]
+    out[land + 'Signaller'] = [look(d, None, (reel, tools), None, 0, 2), look(d, None, (wireless(RADIO.get(land, '#5f6250')), tools), None, 1, 1), look(d, None, (phone_box,), cap, 2, 0)]
+    out[land + 'Wireless'] = [look(bare, None, (), ('headset', cap[1]), 1, 2)]
+    return out
+
+
+for land, parts in LANDS.items():
+    LOOKS.update(crafts(land, *parts))
 
 coat = lambda d, c, **k: dict(d, coat=tone(c), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.36, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(c), 'cloth'), straps=None, **k)
 LOOKS.update(

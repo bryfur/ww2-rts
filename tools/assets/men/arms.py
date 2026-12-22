@@ -401,6 +401,11 @@ def _(m, q):
     pistol(m, q, 0.205, 0.032)
 
 
+@gun('Beretta34', 0.152, 0.094, 'Beretta M1934: overall 152 mm, barrel 94 mm (usual tables, from memory)', right=PISTOL)
+def _(m, q):
+    pistol(m, q, 0.152, 0.030)
+
+
 @gun('Nagant95', 0.235, 0.114, 'revolver 1895: overall 235 mm, barrel 114 mm (from memory)', right=PISTOL)
 def _(m, q):
     pistol(m, q, 0.235, 0.020, grip=WOOD, drum=True)

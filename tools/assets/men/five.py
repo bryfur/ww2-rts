@@ -1,0 +1,79 @@
+"""For the five countries one can lead besides Germany (France, the United Kingdom, the Soviet Union, Italy, Spain): Italy's officers, orderlies, engineers and drivers, and the crews of the tanks.
+Loaded by dress.py.
+
+  Italy     TM-E 30-420, "Handbook on the Italian Military Forces", US War Department 1943 (archive.org), paragraphs 180 to 193: what is said beside ITALIAN in dress.py. Orderlies wear a plain white
+            band, the cross is left off as everywhere. Tools of the engineers, and the brown belt of officers: general knowledge.
+  Italian crews    a double-breasted three-quarter coat of leather over breeches, overalls with pockets on breast and thighs, a domed helmet with a roll round the brow and a neck guard, or the side cap; the
+            bandolier of the cavalry with the pistol at its right; leather leggings (Plastic Soldier Review 2963). Helmet and coat black: Australian War Memorial C1278319 and collectors' descriptions found by
+            search; the overalls are called blue there, khaki elsewhere: blue taken.
+  French crews     the helmet of 1935 with a pad before and a rim behind, the leather jacket of 1935, one row of buttons, overalls under it, a scarf, a holster at the belt, officers with breeches, leggings
+            and a shoulder strap (Plastic Soldier Review 2958). Khaki helmet by 1940 (collectors, Das Panzermuseum). The jacket's brown: general knowledge.
+  British crews    the black beret of the Royal Tank Regiment since 1924 (1rtr.net). In France mostly battledress, or overalls of denim (collectors' talk, weak). Black overalls were worn from the King's
+            review of July 1935 until the war (search result on the regiment's customs): BritishEarlyTanker. The denim's light brown: a guess.
+  Spanish crews    NO SOURCE FOUND for either side. A guess: blue overalls with a black beret, a leather jacket, and for those who drove Soviet tanks the padded Soviet helmet.
+"""
+from kit import V, ring
+import body as b
+import gear as g
+from kit import loft
+from paint import C
+from body import X, Y
+from skel import CHEST, HEAD
+from corps import crafts, coat
+from dress import (tone, look, on, bandolier, pistol_l, pistol_r, glasses, maps, bread, twin, tools, neck_strap, webbing, i_mask, i_bottle, ITALIAN, I_BELT, I_FIGHT, I_SHOE, BLACK_CLOTH, BLACK_BOOT, P_BOOT, S_BOOT,
+                   F_BOOT, FRENCH, BRITISH, SOVIET, S_TANK)
+from early import SPANISH, MONO
+
+LOOKS = {}
+LEATHER = tone('#2b2826')
+
+
+def scarf(colour):
+    """Wound round the neck, over the collar."""
+    def put(m, q, d):
+        if q <= 1:
+            m.kind = 'cloth'
+            rows = [ring(V(0.002, 0, z), X, Y, f, w, 10 if q == 0 else 6) + V(0.0, 0, 0) for z, f, w in ((1.468, 0.088, 0.094), (1.490, 0.100, 0.102), (1.516, 0.090, 0.092), (1.524, 0.072, 0.074))]
+            for r in rows:
+                r[:, 2] -= 0.16 * (r[:, 0] + 0.02)
+            loft(m, rows, C['cloth'], tone(colour), (CHEST, HEAD, 0.8), crease=70, close=False)
+    return put
+
+
+eyes = lambda m, q, d: g.goggles(m, q)
+
+# ---- Italy ----
+I_CAP = ('side_cap', tone('#6b7062'))
+LOOKS.update(crafts('Italian', ITALIAN, I_CAP, 'Carcano91', I_BELT))
+FINE = tone('#7b7f73')                          # the officers' lighter and greyer cloth
+I_STRAP = tone('#5a4334')
+I_OFFICER = dict(ITALIAN, coat=FINE, legs=tone('#777b6f'), collar=(tone('#80857a'), 'cloth'), straps=(FINE, 'cloth'), stripe=BLACK_CLOTH, flare=0.036, boots=('tall', BLACK_BOOT, None), belt=(I_STRAP, '#8a7a55'), leather=I_STRAP)
+I_PEAK = ('peaked_cap', FINE, FINE * 0.93, tone('#1d1b1a'))
+I_WORK = dict(ITALIAN, belt=None, coat=tone('#74787a'), legs=tone('#707476'), lapels=tone('#74787a'))
+LOOKS.update(
+    ItalianOfficer=[look(I_OFFICER, None, (pistol_r, glasses, maps, bandolier(1)), I_PEAK, 1, 1), look(I_OFFICER, None, (pistol_r, maps), ('side_cap', FINE), 2, 0)],
+    ItalianLeader=[look(I_OFFICER, 'Beretta34', (pistol_r, glasses, maps, bandolier(1)), None, i, i) for i in (0, 1)],
+    ItalianStaffOfficer=[look(I_OFFICER, None, (maps,), I_PEAK, 2, 3), look(dict(I_OFFICER, belt=None), None, (), I_PEAK, 1, 0)],
+    ItalianDriver=[look(coat(ITALIAN, '#666b5e', lapels=None) | dict(boots=('tall', BLACK_BOOT, None), belt=None), None, (), I_CAP, 1, 1), look(dict(ITALIAN, boots=('tall', BLACK_BOOT, None), belt=None), None, (), I_CAP, 2, 2)],
+    ItalianRest=[look(dict(ITALIAN, belt=None), None, (), I_CAP, 1, 1), look(ITALIAN, None, (bread,), I_CAP, 2, 2), look(I_WORK, None, (), I_CAP, 0, 0)])       # gray for work: the handbook
+
+# ---- The crews of the tanks ----
+overalls = lambda c, **k: dict(MONO, **dict(dict(coat=tone(c), legs=tone(c), collar=(tone(c), 'cloth'), boots=('low', BLACK_BOOT, None), belt=None, lapels=None, stripe=None), **k))
+I_HELMET, I_BLUE = ('tank_helmet', LEATHER), '#4c5362'
+breast = lambda m, q, d: g.bandolier_pouches(m, q, tone('#6f7460'))
+holster_r = on(lambda q, d: g.holster(q, tone('#6f7460')), -74, 1.06, 0.010)
+I_COAT = dict(ITALIAN, coat=LEATHER, upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.58, z0=0.34, flare=0.030, thick=0.012), sleeve=1.10, stuff='leather', collar=(tone('#747969'), 'cloth'), lapels=LEATHER, straps=None, belt=None, boots=('tall', BLACK_BOOT, None))
+F_LEATHER, F_KHAKI = tone('#4a372b'), tone('#80764f')
+F_JACKET = dict(FRENCH, hat=('f35', tone('#565a41'), tone('#4a3323')), coat=F_LEATHER, upper='capote_upper', skirt='suit_skirt', cut=dict(hem=0.76, thick=0.010), sleeve=1.08, stuff='leather', collar=(F_LEATHER, 'cloth'), straps=None, legs=F_KHAKI, flare=0.0, boots=('low', F_BOOT, None))
+B_BERET, B_WEB = ('beret', tone('#262627'), False), dict(belt=BRITISH['belt'], leather=BRITISH['leather'], canvas=BRITISH['canvas'])
+S_PADDED = ('tank_helmet', tone('#3a332d'), 4)
+LOOKS.update(
+    ItalianTanker=[look(I_COAT, None, (breast, holster_r, eyes), I_HELMET, 1, 1), look(overalls(I_BLUE, lapels=tone(I_BLUE)), None, (breast, holster_r), I_HELMET, 2, 2), look(overalls(I_BLUE), None, (), I_CAP, 1, 0)],
+    FrenchTanker=[look(F_JACKET, None, (pistol_r, scarf('#b0a57f')), None, 0, 1), look(overalls('#80764f', hat=F_JACKET['hat'], belt=FRENCH['belt'], leather=FRENCH['leather'], boots=('low', F_BOOT, None)), None, (pistol_r, eyes), None, 1, 0),
+                  look(dict(F_JACKET, legs=FRENCH['legs'], flare=0.032, boots=('tall', F_BOOT, None)), None, (pistol_r, bandolier(1), scarf('#a79b78')), None, 2, 2)],
+    BritishTanker=[look(BRITISH, None, (pistol_l,), B_BERET, 0, 1), look(overalls('#8a7d5c', **B_WEB), None, (pistol_l,), B_BERET, 1, 0), look(dict(BRITISH, belt=None), None, (scarf('#6f6a55'),), B_BERET, 2, 2)],
+    BritishEarlyTanker=[look(overalls('#333436', **B_WEB), None, (pistol_l,), B_BERET, 0, 0), look(overalls('#333436'), None, (), B_BERET, 2, 1)],
+    SovietTanker=[look(S_TANK, None, (pistol_r,), S_PADDED), look(S_TANK, None, (eyes,), S_PADDED, 1)],
+    SpanishTanker=[look(overalls('#474d5e', boots=('low', P_BOOT, None), belt=SPANISH['belt'], leather=SPANISH['leather']), None, (pistol_r,), B_BERET, 1, 0),
+                   look(dict(SPANISH, coat=tone('#3f3129'), upper='capote_upper', skirt='suit_skirt', cut=dict(hem=0.76, thick=0.010), stuff='leather', collar=(tone('#3f3129'), 'cloth')), None, (pistol_r,), B_BERET, 2, 1),
+                   look(overalls('#474d5e', boots=('low', P_BOOT, None)), None, (eyes,), S_PADDED, 1, 2)])

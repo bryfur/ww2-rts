@@ -463,9 +463,20 @@ def budenovka(m, q, tint):
 
 
 def beret(m, q, tint, stiff=True):
-    """The German tank crew's padded beret of 1934 to 1940 (stiff), or a soft one."""
-    g = 0.016 if stiff else 0.0
-    dome(m, q, tint, [(1.695, 0.102, 0.107, 0.082), (1.715, 0.106, 0.110, 0.086), (1.760, 0.116 + g, 0.130 + g, 0.112 + g), (1.792, 0.080 + g, 0.097 + g, 0.082 + g)], 1.800 + g)
+    """The German tank crew's padded beret of 1934 to 1940 (stiff), or a soft one, pulled down to the right."""
+    if stiff:
+        return dome(m, q, tint, [(1.695, 0.102, 0.107, 0.082), (1.715, 0.106, 0.110, 0.086), (1.760, 0.132, 0.146, 0.128), (1.792, 0.096, 0.113, 0.098)], 1.816)
+    m.kind = 'cloth'
+    n = (12, 7, 5, 4)[q]
+    rows = [(1.694, 0.102, 0.108, 0.083, 0.0, 0.0), (1.716, 0.104, 0.110, 0.085, 0.0, 0.0), (1.752, 0.124, 0.128, 0.112, -0.016, 0.24), (1.776, 0.110, 0.116, 0.100, -0.012, 0.22)]       # height, front, back, half width, how far to the right, how much lower there
+    rows = rows if q <= 1 else [rows[0], rows[3]] if q == 2 else rows[2:3]
+    r = []
+    for z, f, bk, w, y, k in rows:
+        o = ring(V(0.008, y, z), X, Y, f, w, n, back=bk, start=math.pi)
+        o[:, 2] += k * (o[:, 1] - y)
+        r.append(o)
+    loft(m, r, C['cloth'] if q <= 1 else C['plain'], tint if q <= 1 else tint * 0.88, ON, (False, True), tips=(None, V(0.008, -0.004, 1.794)), crease=60, close=False)
+    upward(m)
 
 
 def ushanka(m, q, tint, fur):
@@ -475,7 +486,60 @@ def ushanka(m, q, tint, fur):
 
 
 # hat -> (function, height above which the head need not be built)
-HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), vz32=(vz32, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
+def goggles(m, q, glass=srgb('#5d6468') / 0.8, x=0.104, z=1.735):
+    """Pushed up on the helmet."""
+    if q == 0:
+        m.kind = 'leather'
+        for s in (1, -1):
+            tube(m, V(x, s * 0.034, z), V(x + 0.022, s * 0.036, z + 0.005), 0.027, 0.024, 7, C['plain'], glass, ON)
+
+
+def padded_ring(m, q, tint, z, out, r, a0=0.0, a1=360.0, f=0.112, bk=0.118, w=0.093):
+    """A roll of leather round the head, or a part of it."""
+    m.kind = 'leather'
+    whole = a1 - a0 >= 360
+    n = (12 if q == 0 else 7) if whole else (7 if q == 0 else 4)
+    a = np.radians(np.linspace(a0, a1, n, endpoint=not whole))
+    pts = [V(0.008 + (f if math.cos(k) > 0 else bk) * math.cos(k) + out * math.cos(k), (w + out) * math.sin(k), z) for k in a]
+    rows, k = [], 5 if q == 0 else 3
+    for c, t in zip(pts, a):
+        o = V(math.cos(t), math.sin(t), 0)
+        rows.append(ring(c, o, Z, r, r * 1.15, k, start=0.3))
+    loft(m, rows + rows[:1] if whole else rows, C['leather'], tint, ON, (not whole, not whole), crease=70)
+
+
+def tank_helmet(m, q, tint, seams=0):
+    """The crash helmet of the Italian crews, 1935: a high dome of black leather over felt, a padded roll round it, a skirt of leather over the neck (collectors' descriptions; the
+    Australian War Memorial's C1278319). seams: the Soviet one instead, with so many padded ridges from front to back (shape from memory)."""
+    if q >= 2:
+        return dome(m, q, tint, [(1.63, 0.110, 0.125, 0.105)], 1.815, kind='leather')
+    nape(m, q, tint, ((1.545, 0.100, 0.082, 98), (1.640, 0.112, 0.094, 84), (1.702, 0.116, 0.096, 60)), 'leather', 'leather', 0.102)
+    dome(m, q, tint, [(1.695, 0.111, 0.117, 0.094), (1.750, 0.109, 0.115, 0.093), (1.794, 0.084, 0.092, 0.072)], 1.826 if not seams else 1.814, chart='leather', kind='leather')
+    if not seams:
+        padded_ring(m, q, tint * 1.25, 1.733, 0.003, 0.013)
+        return
+    m.kind = 'leather'
+    for i in range(seams):
+        y = (i / (seams - 1) - 0.5) * 0.122
+        k = math.sqrt(max(0.0, 1 - (y / 0.105) ** 2))
+        pts = [V(0.008 + 0.122 * k * math.cos(t), y, 1.695 + 0.118 * k * math.sin(t)) for t in np.radians(np.linspace(8, 146, 6 if q == 0 else 4))]
+        path(m, pts, [0.012] * len(pts), 4 if q == 0 else 3, C['leather'], tint * 1.10, ON)
+    padded_ring(m, q, tint * 1.10, 1.712, 0.004, 0.012, -70, 70)
+
+
+def f35(m, q, tint, pad):
+    """The French helmet of 1935 for motor troops and tanks: no comb and no brim before, a pad of leather over the brow, a short rim behind (shape: Plastic Soldier Review 2958)."""
+    def rim(a):
+        b = max(0.0, -math.cos(a))
+        return (0.122 if math.cos(a) > 0 else 0.128 + 0.022 * b ** 2, 0.101 + 0.003 * b, 1.690 - 0.012 * abs(math.sin(a)) - 0.022 * b)
+    def step(a):
+        return (0.118 if math.cos(a) > 0 else 0.123, 0.099, 1.708)
+    shell(m, q, tint, 1.806, rim, step, 0.66)
+    if q <= 1:
+        padded_ring(m, q, pad, 1.712, 0.004, 0.016, -66, 66)
+
+
+HATS = dict(tank_helmet=(tank_helmet, 1.70), f35=(f35, 1.70), stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), vz32=(vz32, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
             budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74), m18=(m18, 1.70), m26=(m26, 1.70), stiff_cap=(stiff_cap, 1.74), sailor_cap=(sailor_cap, 1.74),
             pompom_cap=(pompom_cap, 1.74), tassel_cap=(tassel_cap, 1.74), flying_helmet=(flying_helmet, 1.73), fire_helmet=(fire_helmet, 1.71), coif=(coif, 1.74))
 
@@ -672,6 +736,66 @@ def holster(q, tint, long=0.20):
     m.kind = 'leather'
     box(m, V(0, -0.055, -long), V(0.040, 0.055, 0.03), C['pouch'], tint, B, taper=(1, 1.15), skip='b' if q == 0 else 'bd')
     return m
+
+
+def neck_strap(m, q, tint):
+    """From the pouches up round the neck, as the Italians carried them."""
+    if q > 0:
+        return
+    m.kind = 'leather'
+    half = [surf(24, z, 0.012) for z in (1.06, 1.16, 1.28, 1.38)] + [(V(0.035, 0.088, 1.478 + body_.THICK), V(0.4, 0.3, 1)), (V(-0.045, 0.082, 1.496 + body_.THICK), V(-0.2, 0.3, 1)), (V(-0.090, 0.0, 1.482 + body_.THICK), V(-0.7, 0, 1))]
+    line = half + [(p * V(1, -1, 1), n * V(1, -1, 1)) for p, n in half[-2::-1]]
+    since = len(m.b0)
+    ribbon(m, [p for p, _ in line], [n for _, n in line], 0.020, C['strap'], tint, B, 0.004, sides=False)
+    by_cloth(m, since)
+
+
+def lying_collar(m, q, tint):
+    """The collar of a tunic worn open: from behind the neck down to the lapels."""
+    if q > 1:
+        return
+    m.kind = 'cloth'
+    n = 11 if q == 0 else 7
+    a = np.radians(np.linspace(38, 322, n))
+    t = body_.THICK
+    rows = [ring(V(-0.006, 0, 1.512), X, Y, 0.078, 0.078, back=0.082, phis=a), ring(V(-0.006, 0, 1.508), X, Y, 0.090, 0.092, back=0.096, phis=a), ring(V(-0.006, 0, 1.487 + t), X, Y, 0.112 + t, 0.116, back=0.116 + t, phis=a)]
+    for r, k in zip(rows, (0.16, 0.18, 0.24)):  # lower in front
+        r[:, 2] -= k * np.clip(r[:, 0] + 0.02, 0, 1)
+    P = np.concatenate(rows)
+    F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(2) for j in range(n - 1)]
+    f = F[(n - 1) + n // 2]
+    if np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])[2] < 0:
+        F = [k[::-1] for k in F]
+    m.add(P, C['cloth'].at(np.tile(np.linspace(0, 1, n), 3), np.repeat((0, 0.4, 1.0), n)), F, tint, (CHEST, HEAD, 0.9), 60, close=False)
+
+
+def bandolier_pouches(m, q, tint):
+    """The mounted men's bandolier: pouches on a broad strap across the breast."""
+    cross_strap(m, q, tint, 1, 0.045)
+    if q <= 1:
+        for a, z in ((-30, 1.16), (-4, 1.29)):
+            body_.hang(m, pouch(q, tint, 0.090, 0.080, 0.032), a, z, 0.012, 28)
+
+
+def stripes(m, q, tint, flare=0.0, grow=1.0, wide=0.030):
+    """Broad stripes down the outer seams of an officer's breeches."""
+    if q > 1:
+        return
+    m.kind = 'cloth'
+    zs = (0.93, 0.83, 0.75, 0.66, 0.565, 0.505, 0.45) if q == 0 else (0.90, 0.56, 0.44)
+    for s in (0, 1):
+        g_, P, w = 1 - 2 * s, [], []
+        for z in zs:
+            out = flare * math.exp(-((z - 0.76) / 0.13) ** 2)
+            o = V(-0.004, HIP[1] * g_ + g_ * out * 0.8, z)
+            rx, ry = (np.interp(-z, -body_.LEGS[:, 0], body_.LEGS[:, k]) * grow + out * (0.5 if k == 1 else 1) for k in (1, 2))
+            for a in (-1, 1):
+                t = a * wide / rx
+                P.append(o + V(math.sin(t) * rx, g_ * (math.cos(t) * ry + 0.011), 0)), w.append(body_.leg_w(z, s))
+        F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(zs) - 1)]
+        if np.cross(P[1] - P[0], P[3] - P[0])[1] * g_ < 0:
+            F = [f[::-1] for f in F]
+        m.add(P, C['cloth'].at(np.tile((0.4, 0.6), len(zs)), np.repeat(np.linspace(1, 0, len(zs)), 2)), F, tint, w, 60, close=False)
 
 
 def armband(m, q, tint, side=0):

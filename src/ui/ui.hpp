@@ -96,7 +96,7 @@ private:
     void warBegin(app::Game&);
     void warUpdate(app::Game&);
     void hear(app::Game&, const campaign::Event&);
-    void warHappens(app::Game&, WarHappening, const std::string& text, Spot at);
+    void warHappens(app::Game&, WarHappening, const std::string& text, Spot at, const std::string& why = {});
     bool warDown(float x, float y, int button, app::View&, app::Game&);
     bool warUp(float x, float y, int button, int clicks, app::View&, app::Game&);
     bool letGo(app::Game&);
@@ -167,6 +167,13 @@ private:
     bool morning_ = false, end_ = false, endShown_ = false;
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
+
+    // crisis.cpp: governments: what the Chancellery asks, and a crisis while it lasts
+    void governments(app::Game&);
+    std::vector<std::string> reported(const campaign::Campaign&, int question) const;
+    void crisisSheet(Paint&, app::Game&, const app::Paper&);
+    std::map<int, int> turns_;                                  // [question]: the stage and the day it was last told of
+    int forcing_ = -1;                                         // asked once whether to march now
 
     // air.cpp: the air force: its commands, their orders, and where they fly
     struct AirRow { int hq, depth, ready, planes, start; };

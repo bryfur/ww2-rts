@@ -74,6 +74,21 @@ public:
                 run(0.2);
                 const bool there = std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); });
                 printf("%s %s\n", there ? "THERE  " : "ok      no", a[0].c_str()), good_ &= !there;
+            } else if (what == "still") {                       // nothing that has a name moves by itself: with the clock and the camera at rest
+                std::vector<std::pair<std::string, std::pair<float, float>>> was;
+                std::string worst;
+                float most = 0;
+                for (int i = 0; i < 40; ++i) {
+                    if (i) for (auto& o : was) {
+                        float near = 1e9f;                      // several may bear one name
+                        for (auto& t : g.targets) if (t.name == o.first) near = std::min(near, std::hypot(t.x - o.second.first, t.y - o.second.second));
+                        if (near < 1e9f && near > most) most = near, worst = o.first;
+                    }
+                    was.clear();
+                    for (auto& t : g.targets) if (t.name != "clock:now") was.push_back({t.name, {t.x, t.y}});
+                    run(i % 2 ? 0.5 : 1 / 60.0);                // slow pictures and fast ones
+                }
+                printf("%s still: %s by %.2f\n", most < 0.6f ? "ok     " : "MOVES  ", worst.c_str(), most), good_ &= most < 0.6f;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {

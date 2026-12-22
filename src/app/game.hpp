@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "render/models.hpp"
 #include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
@@ -23,6 +24,7 @@ namespace app {
 struct View {                               // valid during one frame
     Gpu& gpu;
     Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
+    render::Models& models;                 // made in Blender; add() to it in Layer::update, it draws by itself
     Text& text;
     Camera& camera;
     map::World& world;
@@ -79,7 +81,9 @@ struct Transport {
 
 class Game {
 public:
-    // The battle now, and as it was a minute ago; draw positions between() them. Null when no battle is loaded.
+    // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
+    // faster than a minute a second; draw positions between() them. An order is given to now(), so it is late by a beat at most.
+    // Null when no battle is loaded.
     const sim::Battle* now() const { return now_.get(); }
     const sim::Battle* before() const { return before_.get(); }
     float between() const { return float(fraction_); }          // 0 = before(), 1 = now()
@@ -92,16 +96,17 @@ public:
     bool paused = true;
     int stopAt = 0;                                             // pause once this tick has been shown; 0 for never. onMinute may pause too
     void advance(double realSeconds);                           // called once a frame, before drawing
-    // Brings the whole war to this minute, one after the last: the campaign layer sets it. False: its divisions are still being
-    // placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
-    std::function<bool(int tick)> runner;
+    // Brings the whole war to this second, a beat or a full minute after the last: the campaign layer sets it. False: its divisions
+    // are still being placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
+    std::function<bool(int seconds)> runner;
     std::function<void()> settle;                               // the fields being made are finished first: an order must not go to a battle that is about to be replaced
     bool companies = false;                                     // a new war is fought by companies everywhere (ww2 --companies); else by the theatre's rules, with one battle led in person
     bool patient = false;                                       // for scripts and pictures: no frame to be kept, and the same war every time
-    int tick() const { return tick_; }                          // the minute the war has been brought to; what is shown lies in the minute before it
-    // Called after every minute with before() and now(), for layers that remember what happened. That minute is only about
-    // to be shown: whoever tells the player of it tells what before() knows, which he has seen.
-    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
+    int seconds() const { return seconds_; }                    // to where the war has been brought; what is shown lies in the beat or minute before it
+    int tick() const { return seconds_ / 60; }
+    // Called whenever before() and now() have moved on, with both; and once more when a minute has been completed. What lies
+    // between them is only about to be shown: whoever tells the player of it tells what before() knows, which he has seen.
+    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onBeat, onMinute;
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.
@@ -141,14 +146,14 @@ public:
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
     void newWar();                                              // back to the eve of it
-    void clock(int tick) { leave(), tick_ = tick, fraction_ = 1; }
+    void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
     float paper = 1;                                            // size of papers, counters and letters
 
     bool startMokra(map::World& world);
     // One battle of companies at a time lies on the table. The campaign layer opens it out of the war and books its
     // result; the interface only asks: for the fight a division of ours is in, or to give a battle back to the staffs.
-    void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);
+    void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);        // as the first battle of a war, which is its number from then on
     void leave();                                               // the clock runs on
     // Another battle on the table, or the same as it stands now: nothing is copied, stepped or stopped by it. Both must stay as they are
     // until this is called again. Null: an empty table.
@@ -202,17 +207,26 @@ public:
     int pointed = -1;                                           // key of the counter under the pointer
     // Whether the camera is down at the battle, or looks at the war.
     bool atBattle(const Camera& c) const { return now_ && c.dist < 100000 && std::hypot(c.x - scene.x - 11000, c.y - scene.y - 11000) < 45000; }
-    // The shots of the minute shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
-    // that what is seen and what is heard are the same thing. For the minute that ends at shotsTick.
+    // What there is to hear near the camera: one entry for each stand that is drawn, under its key, the battle on the table
+    // first. Where nobody fights by the battle's rules shots are empty and both ends 0. Shots and raids are in metres from (x, y), the corner of its ground on the map, and shots are
+    // counted from `from`; both ends in seconds since midnight, 1 September. A new `until` is a new beat; within a beat the
+    // muzzles may move once more, when somebody comes near enough to see them, but no shot comes or goes.
+    // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
+    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; };
+    std::vector<Heard> heard;
+    // The same for the table's battle alone; to go when src/sound reads `heard`.
+    // The shots being shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
+    // that what is seen and what is heard are the same thing. For the time from before() to now(), if that is at shotsUntil, seconds.
     std::vector<sound::Shot> shots;
     std::vector<sound::Raid> raids;
-    int shotsTick = -1;
+    int shotsUntil = -1;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
-    struct Shown { int stand; Mark mark; double x, y; };                   // the same for companies that are not fought; stand: its key, not its index
+    struct Shown { int stand; Mark mark; double x, y; bool vague; };                   // the same for companies that are not fought; stand: its key, not its index. vague: we do not know who that is, so he has no name
     std::vector<Shown> others;
+    bool everything = false;                                    // F7: whatever is there is shown, known or not; for looking at the war, not for playing it
 
 private:
     void present();                                             // puts the battle on the table first among `stands`
@@ -220,7 +234,7 @@ private:
     std::shared_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
     int stopped_ = -1;
-    int tick_ = 285, key_ = -1;                                 // it began at a quarter to five
+    int seconds_ = 285 * 60, span_ = 60, key_ = -1;             // it began at a quarter to five; the last step was a minute, or a beat
 };
 
 class Layer {
@@ -242,6 +256,7 @@ public:
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
+std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/
 std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others

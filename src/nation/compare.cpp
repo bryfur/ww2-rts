@@ -43,6 +43,7 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "people.women") for (int p = 0; p < kPools; ++p) v += double(m.women[p]) / 1e6;
     else if (s == "people.farm") v = double(m.men[Farm] + m.women[Farm]) / 1e6;
     else if (a == "service") v = double(m.service[b == "army" ? Army : b == "air" ? Air : Navy]) / 1e6;
+    else if (s == "people.foreign") for (int p = 0; p < kPools; ++p) v += double(m.foreign[p]) / 1e6;
     else if (s == "called") v = double(m.called) / 1e3;
     else if (s == "comfort") v = m.comfort;
     else if (s == "divisions") v = m.divisions;
@@ -58,6 +59,12 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "short.avgas") v = double(m.fuelAsked[0][ClaimAir] - m.fuel[0][ClaimAir]) / 1e6;
     else if (a == "held") { int i = d.design(b); if (i < 0) return false; v = double(m.held[i]) / 1000; }
     else return false;
+    return true;
+}
+
+// Output of the works follows shares we fitted, imports and fuel made follow tables of the same sources. The rest comes out of the rules.
+bool follows(const std::string& s) {
+    for (const char* in : {"ammo", "tanks", "aircraft", "kind.", "imported.", "made.avgas", "made.petrol", "made.diesel", "civil.petrol", "service.", "held.", "divisions"}) if (s.rfind(in, 0) == 0) return false;
     return true;
 }
 
@@ -80,6 +87,11 @@ Comparison compare(const Economy& e, const Files& f) {
         std::snprintf(b, sizeof b, "%-22s %-16s %12.2f %12.2f %+6.0f%%  %s%s\n", "", when.c_str(), r.history, r.run, r.history ? 100 * (r.run / r.history - 1) : 0.0, h.source.c_str(), h.confidence == "low" ? " (low confidence)" : "");
         c.text += b;
     }
+    // What the score is worth: a figure we put in, or fitted shares until it came out, proves nothing.
+    int in[3] = {}, all[3] = {};
+    for (auto& r : c.rows) { const int k = r.source->source == "ours" ? 2 : follows(r.series) ? 1 : 0; ++all[k], in[k] += std::fabs(r.run / r.history - 1) <= .20; }
+    std::snprintf(b, sizeof b, "\nWithin 20 %%: %d of %d figures that were put in or fitted; %d of %d that follow from the rules; %d of %d that are ours.\n", in[0], all[0], in[1], all[1], in[2], all[2]);
+    c.text += b;
     return c;
 }
 
@@ -111,17 +123,31 @@ bool fit(const std::string& folder, const Files& f) {
     { Policy p = f.start; size_t c = 0; for (int m = 0; m < months; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mixes[size_t(m)] = p; } }
     for (int m = 0; m < months; ++m) {
         double ammo = series("ammo", m);
+        // 1944 has one figure for the year. Shells follow steel, so the year is spread half by the sourced steel of each month: ours.
+        if (const double steel = series("steel", m); ammo > 0 && steel > 0 && m >= monthOf(dayOf({1944, 1, 1})) && m <= monthOf(dayOf({1944, 12, 1}))) {
+            double year = 0;
+            for (int k = monthOf(dayOf({1944, 1, 1})), i = 0; i < 12; ++i) year += series("steel", k + i) / 12;
+            ammo *= .5 + .5 * steel / std::max(1.0, year);
+        }
         want[AmmoShop][size_t(m)] = (ammo < 0 ? 100 : ammo) * double(shell(m));
         steelWant[AmmoShop][size_t(m)] = (ammo < 0 ? 100 : ammo) * 1e6 * double(D.steelShell(m)) / 1000;
         for (int s = GunShop; s <= RailShop; ++s) {             // the mix rows are already thousands of marks a month
             double rm = 0, steel = 0;
             for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s) rm += mixes[size_t(m)].mix[i], steel += double(mixes[size_t(m)].mix[i]) * 1000 / double(D.designs[i].price) * double(D.designs[i].steel);
+            // New models weigh more in the mix than their price, for the extra work; over the period of a series its pieces count.
+            for (auto& h : f.history) if (h.id == (s == TankShop ? "tanks" : s == PlaneShop ? "aircraft" : "") && m >= h.from && m <= h.to) {
+                double pieces = 0;
+                for (int k = h.from; k <= std::min(h.to, months - 1); ++k) for (size_t i = 0; i < D.designs.size(); ++i)
+                    if (D.designs[i].shop == s && (s == PlaneShop || (D.designs[i].kind >= LightTank && D.designs[i].kind <= TankHunter))) pieces += double(mixes[size_t(k)].mix[i]) * 1000 / double(D.designs[i].price) / (h.to - h.from + 1);
+                if (pieces > 0) rm *= h.value / pieces, steel *= h.value / pieces;
+            }
             want[size_t(s)][size_t(m)] = rm, steelWant[size_t(s)][size_t(m)] = steel;
         }
     }
-    std::vector<std::vector<double>> push(kShops, std::vector<double>(size_t(months), 1));
-    std::vector<Policy> plan(size_t(months), f.start);
-    std::vector<int64_t> comb(size_t(months), 40000);
+    std::vector<std::vector<double>> push(kShops, std::vector<double>(size_t(months), 1)), more = push;        // of floor, of steel
+    std::vector<Policy> plan(size_t(months), f.start), best;
+    std::vector<int64_t> comb(size_t(months), 40000), bestComb;
+    double least = 1e9;
     std::vector<double> total(size_t(months), 1.2e6), under(size_t(months), 6e6), made(size_t(months), 1.4e9);
     const int lead = int(D.get("floor_move_months"));
     Economy e;
@@ -136,20 +162,28 @@ bool fit(const std::string& folder, const Files& f) {
                 p.floor[s] = int(std::lround(std::clamp(floor / total[now] * 1000, 1.0, 600.0))), used += p.floor[s];
             }
             // The civilian branch must at least keep the machines and the forces' own stores going.
-            const double least = std::clamp(1150 * (total[now] * double(D.get("machine_need")) / 1000 + under[now] * double(D.get("stores_per_man")) / 1000) / (double(D.productivity(m)) / 1000) / total[now], 60.0, 500.0);
-            if (used > 1000 - least) for (int s = 0; s <= RailShop; ++s) p.floor[s] = int(p.floor[s] * (1000 - least) / used);
-            p.floor[CivilShop] = int(std::max(least, 1000 - used));
+            const double keep = std::clamp(1150 * (total[now] * double(D.get("machine_need")) / 1000 + under[now] * double(D.get("stores_per_man")) / 1000) / (double(D.productivity(m)) / 1000) / total[now], 60.0, 500.0);
+            if (used > 1000 - keep) for (int s = 0; s <= RailShop; ++s) p.floor[s] = int(p.floor[s] * (1000 - keep) / used);
+            p.floor[CivilShop] = int(std::max(keep, 1000 - used));
             double steel = 0;
-            for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * 1.05 * std::min(1.0, push[size_t(s)][now]) / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
-            double rest = std::max(150.0, 1000 - steel);
-            p.steel[ForExport] = int(std::min(double(D.get("export_steel")) / made[now] * 1000, rest * .25)), p.steel[ForCivil] = int(rest * .4), p.steel[ForBuilding] = int(rest) - p.steel[ForExport] - p.steel[ForCivil];
+            for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * 1.05 * more[size_t(s)][now] / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
+            const double rest = std::max(150.0, 1000 - steel);
+            // Machines, tools and parts need their steel before anything is built or sold.
+            const auto& goods = *std::find_if(D.designs.begin(), D.designs.end(), [](const Design& g) { return g.shop == CivilShop; });
+            const double parts = keep / 1000 * total[now] * double(D.productivity(m)) * double(goods.steel) / double(goods.price) * 1000 / made[now];
+            p.steel[ForCivil] = int(std::max(rest * .4, std::min(parts, 300.0)));
+            const double left = std::max(0.0, rest - p.steel[ForCivil]);
+            p.steel[ForExport] = int(std::min(double(D.get("export_steel")) / made[now] * 1000, left * .4)), p.steel[ForBuilding] = int(left) - p.steel[ForExport];
+            int all = 0;
+            for (int x : p.steel) all += x;
+            for (int& x : p.steel) x = int(int64_t(x) * 1000 / std::max(1, all));
         }
         e = run(f, dayOf({1945, 5, 1}), [&](Economy& x) {
             const int m = std::min(months - 1, monthOf(x.today()));
             auto& p = plan[size_t(m)];
             std::copy(p.steel, p.steel + kUses, x.policy.steel), std::copy(p.floor, p.floor + kShops, x.policy.floor), x.policy.comb = comb[size_t(m)];
         });
-        double worst = 0;
+        double worst = 0, off = 0;
         for (int m = 0; m < months; ++m) {
             auto& b = e.months()[size_t(m)];
             double all = 0;
@@ -164,12 +198,17 @@ bool fit(const std::string& folder, const Files& f) {
                 if (s == AmmoShop) { for (int64_t x : b.shells) got += double(x) / 1e6 * double(shell(m)); }
                 else for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s) got += double(s == Shipyard ? b.begun[i] : b.built[i]) / 1000 * double(D.designs[i].price) / 1000;
                 double q = std::clamp(want[size_t(s)][size_t(m)] / std::max(1.0, got), .6, 1.6);
-                if (m > 6 && m < 60) worst = std::max(worst, std::fabs(q - 1));
+                if (m > 6 && m < 60) worst = std::max(worst, std::fabs(q - 1)), off += std::fabs(q - 1) / 53 / (RailShop + 1);
                 push[size_t(s)][size_t(m)] = std::clamp(push[size_t(s)][size_t(m)] * std::pow(q, .4), .4, 2.2);
+                // Where steel holds a branch back, floor does not help it.
+                more[size_t(s)][size_t(m)] = std::clamp(more[size_t(s)][size_t(m)] * std::pow(q, b.tightest(Shop(s)) == BySteel && q > 1 ? .5 : q < 1 ? .3 : 0), .4, 2.0);
             }
         }
-        std::printf("round %d: the worst month of any branch is %.0f %% off\n", round + 1, worst * 100);
+        if (off < least) least = off, best = plan, bestComb = comb;
+        if (round % 10 == 0 || round == 39) std::printf("round %d: the branches are %.1f %% off in the mean, %.0f %% at worst (60 is the most this counts)\n", round + 1, off * 100, worst * 100);
     }
+    plan = best, comb = bestComb;
+    std::printf("kept the best round: %.1f %% off in the mean\n", least * 100);
     // Rewrite the file: everything but the old fitted rows, then the new ones, a value only where it changes.
     std::ifstream in(folder + "/choices_history.tsv");
     std::vector<std::string> keep;

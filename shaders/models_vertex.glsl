@@ -1,0 +1,97 @@
+#include "common.glsl"
+#include "models.glsl"
+// Models made in Blender. One instance is a whole tank: each vertex knows its part, and goes up the chain of parts that carry it.
+layout(location = 0) out vec3 vPos;
+layout(location = 1) out vec3 vNormal;
+layout(location = 2) out vec3 vUv;                          // and the page
+layout(location = 3) out vec4 vTone;
+layout(location = 4) flat out uvec4 vWhat;                  // kind | burnt << 8, tint, paint
+
+const uint TURRET = 1u, GUN = 2u, BARREL = 3u, WHEEL = 4u, TRACK = 5u, SCREW = 6u, HATCH = 8u;
+vec3 turn(vec3 v, vec3 a, float t) { float c = cos(t), s = sin(t); return v * c + cross(a, v) * s + a * (dot(a, v) * (1.0 - c)); }
+vec3 turn(vec3 v, vec4 q) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
+vec4 row(uint at, uvec2 steps, float k) { return mix(poses.row[steps.x + at], poses.row[steps.y + at], k); }
+
+#ifdef THINGS
+// A house or tree of the map as an instance: a little larger or smaller, paler or darker than the next.
+Instance instanceOf(Thing t, Shape m) {
+    Instance i;
+    vec3 at = vec3(origin + vec2(t.xy & 0xffffu, t.xy >> 16) / 65535.0 * size, t.z * frame.exag - frame.camZ);
+    i.at = V3(at.x, at.y, at.z);
+    i.yaw = float((t.look >> 8) & 0xffu) * (6.28318 / 256.0), i.up = 0u, i.pose = 0u, i.aim = 0u, i.state = 0u, i.model = model;
+    float grow = clamp((frame.reach13 - length(at)) / (frame.reach13 * 0.18), 0.0, 1.0) * fade, k = float((t.look >> 16) & 0xffu) / 255.0;      // they grow in at the far edge
+    i.scale = float(t.look & 0xffu) / 128.0 * fit * grow, i.roll = frame.time * 0.6;
+    i.tint = i.paint = 0x00808080u;
+    if (m.kind == TREE) i.scale *= 0.88 + 0.26 * fract(k * 7.3), i.tint = packUnorm4x8(vec4(0.5 * mix(vec3(0.84, 0.90, 0.92), vec3(1.14, 1.08, 0.96), k), 0.0));
+    else i.paint = packUnorm4x8(vec4(0.5 * DYES[(t.look >> 16) & 15u] * (0.93 + 0.14 * fract(k * 3.7)), 0.0));
+    return i;
+}
+#endif
+
+void main() {
+    Vertex v = vertices.v[gl_VertexIndex];
+#ifdef THINGS
+    Shape m = shapes.s[model];
+    Instance i = instanceOf(things.t[gl_InstanceIndex], m);
+#else
+    Instance i = instances.i[gl_InstanceIndex];
+    Shape m = shapes.s[i.model];
+#endif
+    Level l = levels.l[level];
+    vec3 at = v3(i.at), ext = v3(m.ext), p = v3(m.lo) + ext * (vec3(v.a & 0xffffu, v.a >> 16, v.b & 0xffffu) / 65535.0);
+    vec2 o = unpackSnorm2x16(v.normal);
+    vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y));
+    if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+    vTone = unpackUnorm4x8(v.tone);
+    uint one = v.b >> 16 & 0xffu, two = v.b >> 24;
+    if (m.bones > 0u) {                                     // men and horses: two bones, between two steps of a movement
+        uvec2 steps = (m.pose + uvec2(i.pose & 0xfffu, i.pose >> 12 & 0xfffu) * m.bones) * 3u;
+        float k = float(i.pose >> 24) / 255.0, w = vTone.a;
+        vec4 x = mix(row(two * 3u, steps, k), row(one * 3u, steps, k), w), y = mix(row(two * 3u + 1u, steps, k), row(one * 3u + 1u, steps, k), w), z = mix(row(two * 3u + 2u, steps, k), row(one * 3u + 2u, steps, k), w);
+        p = vec3(dot(x, vec4(p, 1.0)), dot(y, vec4(p, 1.0)), dot(z, vec4(p, 1.0)));
+        n = vec3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n));
+        vTone = vec4(srgb(vTone.rgb), 1.0);                 // the colour of their cloth, as it looks
+    } else {
+        vec2 aim = unpackSnorm2x16(i.aim) * 3.14159265;
+        vec4 state = unpackUnorm4x8(i.state);               // recoil, stow, burnt
+        int k = int(one);
+        for (int up = 0; up < 6 && k >= 0; ++up) {
+            Part q = parts.p[m.part + uint(k)];
+            if (q.moves == TRACK && up == 0) {              // every link on its way to where the next one stands
+                if (q.size > 0.0) p += unpackSnorm4x8(v.tone).xyz * 1.25 * q.size * fract(i.roll / q.size);
+                vTone = vec4(1.0);
+            }
+            p -= q.pivot;
+            float a = 0.0;
+            if (q.moves == TURRET) a = clamp(aim.x, q.least, q.most) * (1.0 - state.y);
+            else if (q.moves == GUN) a = clamp(aim.y, q.least, q.most) * (1.0 - state.y);
+            else if (q.moves == WHEEL) a = i.roll / max(q.size, 0.05);
+            else if (q.moves == SCREW) a = i.roll;
+            else if (q.moves == BARREL) p -= q.ahead * (q.size * state.x);
+            if (a != 0.0) p = turn(p, q.axis, a), n = turn(n, q.axis, a);
+            float moved = q.moves == HATCH ? float(i.state >> 28) / 15.0 : state.y;
+            if (moved > 0.0) {                              // on the road; or a hatch open
+                vec4 t = moved > 0.995 ? q.stowTurn : normalize(mix(vec4(0, 0, 0, 1), q.stowTurn, moved));
+                p = turn(p, t) + q.stowMove * moved, n = turn(n, t);
+            }
+            p += q.pivot;
+            k = q.parent;
+        }
+    }
+    vec3 up = vec3(unpackSnorm2x16(i.up), 0.0);
+    up.z = sqrt(max(0.05, 1.0 - dot(up.xy, up.xy)));
+    vec3 left = normalize(cross(up, vec3(cos(i.yaw), sin(i.yaw), 0.0)));
+    mat3 r = mat3(cross(left, up), left, up);
+    if (m.kind == TREE) {                                   // twigs in the wind
+        p.xy += vTone.a * 0.10 * vec2(sin(frame.time * 1.3 + at.x * 0.05 + p.z), cos(frame.time * 1.1 + at.y * 0.05 + p.x));
+        vTone.a = 1.0;
+    }
+    vPos = at + r * p * i.scale;
+    // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
+    if (sun == 1u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(ext.x, ext.y), 0.0, 0.10));
+    vNormal = r * n;
+    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page));       // below 0: its textures have not come yet
+    if (m.kind == 2u || m.kind == 3u) vTone.a = p.z;        // for the dirt, how high on the thing
+    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, 0u);
+    gl_Position = (sun == 1u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);
+}

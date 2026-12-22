@@ -101,10 +101,12 @@ fell, which weapons are gone and what the depots of each front lack, and gets ba
 - *Men* sent to a front fill its resting divisions, at most `replace` a day. *Tanks, guns and aircraft* go where they are missing.
   Squadrons without spirit stay on the ground; the shares of the sheet's page Air weigh their tasks.
 - *Divisions* the economy has formed take the names of `units_later.tsv` in turn, whatever date stands there, then new ones. One
-  broken up leaves the map. One destroyed is struck off, and its men are lost to the economy.
+  given up in history or on the sheet leaves the map, and its men and weapons go back to the depots; one sent home on leave gives its men to the works until they are called again; neither counts as losses. The light
+  divisions of 1939 become the 6th to 9th Panzer Divisions from October. One destroyed is struck off, and its men are lost to the economy.
 - *Railway troops* set how fast lines are repaired.
-- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken when its region falls. Trade and bombing still
+- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. Trade and bombing still
   follow the calendar.
+- *The diary* says each quarter how the steel was divided and who comes away worst, and each month that the record of what was done behind the fronts is on the page Report.
 
 Until the player signs a plan of his own on the sheet (key E), history's decisions are taken day by day. `out/campaign --log` ends with the
 economy's books by month. `WW2_NO_ECONOMY=1` leaves it out.
@@ -177,14 +179,12 @@ program: refused, and what is running stays as it is.
 
 `out/campaign --runs 60` prints the middle run, the spread, history and the ratio of the two for 26 marks. The ranges are set around history.
 
-**By the theatre's rules** (30 runs from seed 3000; fitted on seeds 1 to 60): Warsaw falls on the 26th (28th), resistance ends on the 30th (6 October), in weeks 4 to 7 in 83 % of runs. Germany
-41,000 dead and wounded (45,000), Poland 200,000 (200,000). Failing marks:
+**By the theatre's rules** (30 runs from seed 3000; fitted on seeds 1 to 60) 23 marks hold. Warsaw falls on the 26th (28th), Modlin on the 23rd (29th), resistance ends on the 30th (6 October), in
+weeks 4 to 7 in 80 % of runs. Germany 42,000 dead and wounded (45,000) and 304 tanks lost for good (227), Poland 197,000 (200,000). Three fail:
 
 - **Radom.** Hardly anybody is lost there by 16 September; about 60,000 men were taken. The pocket closes, but its divisions are destroyed later and farther east.
 - **First Germans before Warsaw** between the 8th and 15th in half of the runs instead of 60 %.
-- **Modlin** falls on the 23rd in the middle run, the 27th at the latest, against the 29th.
-- **Crowding.** Fifteen divisions on one square at the worst moment, round Warsaw.
-- **Tanks.** 299 lost for good, against 227.
+- **Crowding.** Fourteen divisions on one square at the worst moment, round Warsaw.
 
 **By companies** (one run, seed 3000, rules of the battle as of 21 December): the front moves too slowly and at too high a price. Germany 111,000 dead and wounded by 1 October, 408 tanks;
 Poland 230,000 and 284,000 prisoners; Łódź on the 27th (9th), Warsaw still holding. Companies fire in 1 to 6 % of the hours they are in contact.

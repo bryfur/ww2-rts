@@ -1,0 +1,135 @@
+# All .wm files into one file for the game: tools/dev/run python3 tools/assets/common/pack.py OUT [FILES...]
+# Needs numpy and zstd, not Blender. The format is written down in src/render/pack.hpp; both must change together.
+import sys, os, json, re, struct, math
+import numpy as np
+try:
+    from compression import zstd                                # Python 3.14
+    def pack(b): return zstd.compress(b, options={zstd.CompressionParameter.compression_level: 9, zstd.CompressionParameter.checksum_flag: 1})
+except ImportError:
+    import zstandard
+    def pack(b): return zstandard.ZstdCompressor(level=9, write_checksum=True).compress(b)
+
+VERSION = 2
+PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
+KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big'))}
+NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE = range(1, 14)
+VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
+
+def main(out, files):
+    names, where = bytearray(), {}
+    def name(s):
+        if s not in where: where[s] = len(names); names.extend(s.encode() + b'\0')
+        return where[s]
+    files = [(f, np.load(f)) for f in sorted(files)]
+    heads = [json.loads(bytes(a['header']).decode()) for _, a in files]
+    fail = []
+
+    # Textures into pages: squares sorted by size fill the pages along a Z curve without gaps.
+    # Pages are read one by one while the game runs, so what is met together lies together: by the lines of tools/assets/groups.
+    groups = [l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'groups')) if l.strip() and l[0] != '#']
+    def group(h):
+        n = f"{h['family']}/{h['name']}"
+        return next((i for i, g in enumerate(groups) if re.search('^' + g[1], n)), len(groups))
+    squares, shared, less = [], {}, {}
+    for k, h in enumerate(heads):
+        for i, t in enumerate(h['textures']):
+            if t['width'] != t['height'] or t['width'] not in (256, 512, 1024, 2048): fail.append(f"{h['name']}: texture of {t['width']} x {t['height']}")
+            # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
+            # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
+            t['drop'] = 0
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            t['width'] >>= t['drop']
+            squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
+        if h.get('shared'): shared[h['atlas']] = k
+    squares.sort()
+    spot, at, last, full = {}, 0, None, (PAGE // 256) ** 2
+    for g, w, k, i in squares:
+        n = (-w // 256) ** 2                                    # in cells of 256
+        if g != last and at % full > full // 2: at = -(-at // full) * full                      # a group begins a page of its own, unless it only finds a corner used
+        at = -(-at // n) * n; last = g
+        page, c = divmod(at, (PAGE // 256) ** 2)
+        x = sum((c >> 2 * b & 1) << b for b in range(4)); y = sum((c >> 2 * b + 1 & 1) << b for b in range(4))
+        spot[k, i] = (page, x * 256, y * 256, -w); at += n
+    pages = math.ceil(at / (PAGE // 256) ** 2)
+    base = [[np.zeros((PAGE >> m + 2, PAGE >> m + 2, 16), np.uint8) for m in range(MIPS)] for _ in range(pages)]
+    surf = [[np.zeros((PAGE >> m + 2, PAGE >> m + 2, 16), np.uint8) for m in range(MIPS)] for _ in range(pages)]
+    for (k, i), (page, x, y, w) in spot.items():
+        for m in range(MIPS):
+            s, u, v = w >> m + 2, x >> m + 2, y >> m + 2
+            base[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_base_{m + less[k, i]}']; surf[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_surf_{m + less[k, i]}']
+
+    skeletons, clips, poses, known, posed = bytearray(), bytearray(), [], {}, 0
+    nclips = 0
+    for k, h in enumerate(heads):
+        for i, s in enumerate(h['skeletons']):
+            if s['name'] in known:
+                if heads[known[s['name']][1]]['skeletons'][known[s['name']][2]]['bones'] != s['bones']: fail.append(f"{h['name']}: skeleton {s['name']} has other bones than in {heads[known[s['name']][1]]['name']}")
+                continue
+            known[s['name']] = (len(known), k, i)
+            m = files[k][1][f's{i}'].astype(np.float32)
+            skeletons += struct.pack('<5I', name(s['name']), len(s['bones']), nclips, len(s['clips']), posed)
+            for c in s['clips']: clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
+            nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))
+
+    models, levels, parts, places, vertices, indices = [], bytearray(), bytearray(), bytearray(), [], []
+    nl = np_ = npl = nv = ni = 0
+    seen = {}
+    for k, h in enumerate(heads):
+        a = files[k][1]
+        for j, m in enumerate(h['models']):
+            if m['name'] in seen: fail.append(f"{m['name']} is made twice: {seen[m['name']]} and {files[k][0]}"); continue
+            seen[m['name']] = files[k][0]
+            lo, hi = np.array(m['lo']), np.array(m['hi'])
+            rec = (name(m['name']), KINDS[m['kind']], len(m['levels']), known[m['skeleton']][0] if m['skeleton'] else 0xffff, nl, np_, len(m['parts']), npl, len(m['places']), *lo, *np.maximum(hi - lo, 1e-3), *m['footprint'], int(m.get('weight', 10)))
+            models.append((m['name'], struct.pack('<IBBH5I3f3f6fI', *rec)))
+            for i, l in enumerate(m['levels']):
+                v, idx = a[f'm{j}_v{i}'], a[f'm{j}_i{i}']
+                uv = v['uv'].astype(np.float64)
+                if h['atlas']:
+                    if h['atlas'] not in shared: fail.append(f"{m['name']}: no atlas {h['atlas']}"); continue
+                    q, count = shared[h['atlas']], len(heads[shared[h['atlas']]]['textures'])
+                    half = min(count - 1, max(0, int(uv[:, 1].mean() * count)))
+                    uv[:, 1] = uv[:, 1] * count - half
+                    if uv[:, 1].min() < -0.01 or uv[:, 1].max() > 1.01: fail.append(f"{m['name']}_{i}: uses both halves of atlas {h['atlas']}")
+                    page, x, y, w = spot[q, half]
+                else: page, x, y, w = spot[k, l['texture']]
+                uv = np.stack([(x + uv[:, 0] * w) / PAGE, (y + (1 - uv[:, 1]) * w) / PAGE], 1)
+                o, s = uv.min(0), np.maximum(np.ptp(uv, 0), 1e-6)
+                q = np.zeros(len(v), VERTEX)
+                for f in ('p', 'b', 'n', 'c'): q[f] = v[f]
+                q['uv'] = np.round((uv - o) / s * 65535)
+                levels += struct.pack('<3Ii2I4f', ni, len(idx), l['solid'], nv, len(v), page, *o, *s)
+                vertices.append(q); indices.append(idx.astype('<u2')); nl += 1; nv += len(v); ni += len(idx)
+            for p in m['parts']:
+                rx, ry, rz = [math.radians(v) / 2 for v in p['stow'][3:]]
+                cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)      # turn about x, then y, then z
+                turn = (sx * cy * cz - cx * sy * sz, cx * sy * cz + sx * cy * sz, cx * cy * sz - sx * sy * cz, cx * cy * cz + sx * sy * sz)
+                parts += struct.pack('<3fI3fi3ff4f3f2fI2f', *p['pivot'], p['kind'], *p['axis'], p['parent'], *p['ahead'], p['size'], *turn, *p['stow'][:3], *[math.radians(v) for v in p['arc']], name(p['name']), 0, 0)
+                np_ += 1
+            for p in m['places']:
+                bone = -1
+                if m['skeleton']:
+                    _, q, i = known[m['skeleton']]; b = heads[q]['skeletons'][i]['bones']
+                    bone = b.index(p['bone']) if p['bone'] in b else 0
+                places += struct.pack('<Ii3f3f', name(p['name']), bone if m['skeleton'] else p['part'], *p['at'], *p['ahead']); npl += 1
+    if fail:
+        for f in fail: print('BAD: ' + f)
+        sys.exit(1)
+
+    sections = [(NAMES, 0, bytes(names)), (MODELS, 0, b''.join(b for _, b in models)), (LEVELS, 0, bytes(levels)), (PARTS, 0, bytes(parts)), (PLACES, 0, bytes(places)), (SKELETONS, 0, bytes(skeletons)),
+                (CLIPS, 0, bytes(clips)), (VERTICES, 0, b''.join(v.tobytes() for v in vertices)), (INDICES, 0, b''.join(i.tobytes() for i in indices)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
+                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS))]
+    for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
+    body = [pack(s) if s else b'' for _, _, s in sections]
+    where = 32 + 32 * len(sections)
+    table = b''
+    for (kind, index, s), b in zip(sections, body): table += struct.pack('<2I3Q', kind, index, where, len(b), len(s)); where += len(b)
+    with open(out + '.new', 'wb') as f: f.write(struct.pack('<8s2IQQ', b'WW2MODEL', VERSION, len(sections), where, 0) + table + b''.join(body))
+    os.replace(out + '.new', out)
+    print('%s: %.1f MB, %d models, %d vertices, %d triangles, %d movements, %d texture pages (%d%% full, %.0f MB on the graphics card)' %
+          (out, where / 1e6, len(models), nv, ni // 3, nclips, pages, 100 * at / max(1, pages * 64), pages * 2 * sum((PAGE >> m) ** 2 for m in range(MIPS)) / 1e6))
+
+if __name__ == '__main__':
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+    root = os.path.join(os.getcwd(), 'out', 'assets')
+    main(a[0], a[1:] or [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith('.wm') and not d.endswith('/common')])

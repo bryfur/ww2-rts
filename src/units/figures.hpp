@@ -9,10 +9,11 @@ namespace units {
 struct Moment {
     double ex, ey, ez;                          // the eye, map metres
     double ox, oy;                              // the battle's corner on the map
-    float f;                                    // share of the minute
+    float f;                                    // share of the beat
     double t;                                   // game time in seconds
     const app::Reel* reel;                      // seconds on screen: everything with an age or a beat runs by this
     float hurry;                                // game seconds in one on screen, over how much larger than life things are drawn here
+    float secs = 60;                            // how long the beat is, game seconds
     float people = 1;                           // 0 when the clock runs so fast that counters stand for men and vehicles, 1 when they are drawn
     // Seconds on screen since a minute of the game's clock.
     float since(double minute) const { return float(reel->since(minute * 60)); }
@@ -29,16 +30,20 @@ struct Stage {
     virtual ~Stage() = default;
     int key = -1;                               // whatever the game calls it
     bool open = false;                          // the battle on the table: the one the player leads and hears
-    std::shared_ptr<const sim::Battle> before, now;     // a minute apart
+    std::shared_ptr<const sim::Battle> before, now;     // a beat or a minute apart
     float f = 1;                                // how much of it has been shown
     double ox = 0, oy = 0;                      // the ground's corner on the map
     bool fought = true;                         // by the battle's rules
     Field field;
     std::vector<app::Game::Spot> drawn;         // where each company is seen, map metres
+    std::shared_ptr<const sim::Battle> watched; // `now` when eyes[1] was made
+    std::vector<int16_t> eyes[2];               // what our side knows of each at both ends, as Company::seen; of a stand that is not fought
     Moment m;                                   // this frame, for this ground
-    double minutes() const { return before->tick + double(f) * (now->tick - before->tick); }
+    double minutes() const { return (before->seconds() + double(f) * (now->seconds() - before->seconds())) / 60; }
 };
-// How much of a company the player sees: 0 none, 1 all of it.
+// What the player's side knows of a company, as Company::seen. EVERYTHING that shows or names one asks here.
+float knows(const Stage& s, sim::Side player, int company);
+// How much of it he sees: 0 none, 1 all of it.
 float known(const Stage& s, sim::Side player, int company);
 
 constexpr float kSkyReach = 14000;
@@ -60,17 +65,26 @@ private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
     // other models for it takes over there.
+    static constexpr float kNoShot = 1e9f;
     struct Pose {
         uint8_t clip = Still;
         float phase = 0;                        // of the movement, 0..1 and round again
         float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
         bool aims = false;
         float recoil = 0;                       // 1 at the shot, 0 at rest
+        float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+        uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        uint8_t act = NoAct;                    // what he does more exactly than `clip`, which stands in for it
+        uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
     void show(Model m, float dist, Figure f, const Pose& p);
+    void usePack(app::View& v);                 // packed.cpp: what the file of models from Blender has
+    bool packed(Model m, float dist, const Figure& f, const Pose& p);        // drawn from there; false if it is not in it
+    render::Models* pack_ = nullptr;
+    double clock_ = 0;                          // seconds on screen
     void add(Model m, float dist, const Figure& f);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);
@@ -87,5 +101,6 @@ private:
     float pixel_ = 0.001f;
     int frame_ = 0;
     bool review_ = false;
+    std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };
 }  // namespace units

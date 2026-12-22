@@ -60,7 +60,7 @@ bool Game::load(const std::string& path, std::string& error) {
 
 void Game::newWar() {
     leave();
-    clock(285), paused = true, formations.clear();
+    clock(285 * 60), paused = true, formations.clear();
     for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);
     if (world) startMokra(*world);
     report("new war");

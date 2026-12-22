@@ -3,6 +3,7 @@
 #include "codec.hpp"
 #include "land.hpp"
 #include "net.hpp"
+#include "source.hpp"
 #include <atomic>
 #include <list>
 #include <map>
@@ -118,7 +119,6 @@ struct Base {
 class World {
 public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
-    ~World();
     void load(int level, uint32_t x, uint32_t y, Tile& out);     // any thread
     void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only, rivers cut in: no lines, trees or raised woods
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
@@ -189,13 +189,13 @@ private:
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 
-    const uint8_t* file_ = nullptr;
-    size_t size_ = 0;
+    std::unique_ptr<Source> file_;
+    std::vector<uint8_t> index_;                // holds the entries if the file is not in memory
     const Entry* entries_ = nullptr;
     uint32_t count_ = 0;
     int leaf_ = kLeaf;
 
-    struct Net { const uint8_t* file = nullptr; size_t size = 0; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;
+    struct Net { std::unique_ptr<Source> file; std::vector<uint8_t> index; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;
     mutable std::mutex netMutex_;
     mutable std::list<uint64_t> netOrder_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;

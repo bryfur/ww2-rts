@@ -46,12 +46,13 @@ void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Batt
     }
     for (Raid& r : raids) if (r.tick <= before.tick && r.state == Raid::Coming) r.state = Raid::Nothing;                 // unless they flew
     for (const auto& s : now.bombed) {
+        if (std::any_of(raids.begin(), raids.end(), [&](const Raid& r) { return r.state == Raid::Hits && r.tick == s.tick && r.side == s.side && r.x == float(s.x) && r.y == float(s.y); })) continue;       // seen in an earlier beat
         Raid* best = nullptr;
         auto off = [&](const Raid& r) { return std::hypot(r.px - float(s.x), r.py - float(s.y)); };
         for (Raid& r : raids) if (r.tick == s.tick && r.side == s.side && r.state == Raid::Nothing && (!best || off(r) < off(*best))) best = &r;
         if (!best) raids.push_back({float(s.x), float(s.y), 0, 0, heading(s.side, s.tick), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
         best->x = float(s.x), best->y = float(s.y), best->state = Raid::Hits;
     }
-    std::erase_if(raids, [&](const Raid& r) { return float(now.tick - 1 - r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });
+    std::erase_if(raids, [&](const Raid& r) { return float(now.seconds()) / 60 - 1 - float(r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });
 }
 }  // namespace sound

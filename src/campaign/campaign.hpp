@@ -314,9 +314,13 @@ struct Country {
         int64_t dayShells = 0, dayFuel = 0, dayAvgas = 0;       // a usual day
     } depot[nation::kFronts];
     int64_t tanks = 0, guns = 0, planes[4] = {};                // arrived and not yet handed out, thousandths; planes by Role
-    int32_t countedTanks = 0, countedPlanes = 0, countedGuns = 0;       // written off so far; guns with the troops yesterday
+    int32_t countedTanks = 0, countedTaken = 0;                 // written off so far; prisoners, interned and scattered so far
+    int32_t countedGuns = 0, countedPlanes[4] = {};             // with the troops and by Role with the squadrons, yesterday
+    int64_t onLeave = 0;                                        // men of divisions on furlough
+    std::vector<int32_t> since;                                 // [region]: day it was taken, -1 before
+    std::vector<int32_t> waiting;                               // formations that are ready and have no place to stand
     int32_t metres = 0;                                         // of track the railway troops can relay in a day
-    nation::Demand asked;                                       // on a usual day lately; for forecasts, not saved
+    nation::Demand asked;                                       // on a usual day lately; for forecasts
     explicit operator bool() const { return files != nullptr; }
 };
 
@@ -455,7 +459,11 @@ private:
     // economy.cpp
     void muster();                                              // ties the divisions of the first morning to the economy's
     void account();                                             // once a day
-    void recruit(const nation::Supply::Arrival& a);
+    bool recruit(int formation, int quality);                   // false: no place for it today
+    void equip(Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them
+    bool ends(Unit& u, const Change& c);                        // before a division of home.nation is given up; false: not yet
+    void inherit();                                             // those that go on under another name
+    std::vector<std::pair<int, int>> heirs_;                    // [later], formation; within one call of arrivals()
     bool besieged(const Unit& u) const;                         // enemy troops on six of the eight sides
     bool stronghold(int cell) const { const int k = ground->city[size_t(cell)]; return k >= 0 && ground->cities[size_t(k)].strong; }
     bool raised(const Unit& u) const { return home && u.nation == home.nation && !home.kinds[size_t(u.type)].empty(); }      // by the economy, not by the calendar

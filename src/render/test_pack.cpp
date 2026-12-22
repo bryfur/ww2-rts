@@ -1,0 +1,84 @@
+// The file of models: that a damaged one is refused, and that a whole one is sound. Usage: test_pack [FILE]; without a file it
+// looks where the game looks, and passes if there is none, since the game runs without it too.
+#include "pack.cpp"
+#include <cstdio>
+#include <cstdlib>
+
+int main(int argc, char** argv) {
+    using render::Pack;
+    if (argc == 3 && std::string(argv[1]) == "--names") {       // for tools/assets/state
+        Pack p;
+        std::string error;
+        if (!p.open(argv[2], error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+        for (auto& m : p.models) {
+            printf("%s", p.text(m.name));
+            for (uint32_t l = 0; l < m.levels; ++l) printf("\t%u", p.levels[m.level + l].indices / 3);
+            printf("\n");
+        }
+        return 0;
+    }
+    int bad = 0;
+    auto fail = [&](const std::string& s) { printf("FAIL %s\n", s.c_str()), ++bad; };
+    std::string error;
+    Pack none;
+    if (none.open("/nowhere/models.pack", error) || none.find("Pz4") >= 0) fail("a file that is not there was opened");
+    const char* e = std::getenv("WW2_MODELS");
+    const char* d = std::getenv("WW2_DATA");
+    const std::string file = argc > 1 ? argv[1] : e ? e : std::string(d ? d : ".") + "/models.pack";
+    Pack p;
+    if (!p.open(file, error)) {
+        printf("%s\n", error.c_str());
+        return bad || error.find("not there") == std::string::npos;
+    }
+    // Cut short, or with a byte changed: refused or, in a texture, noticed when it is read.
+    {
+        FILE* f = fopen(file.c_str(), "rb");
+        std::vector<char> all;
+        for (char b[65536]; size_t n = fread(b, 1, sizeof b, f);) all.insert(all.end(), b, b + n);
+        fclose(f);
+        const std::string tmp = "/tmp/test_pack." + std::to_string(getpid());
+        auto broken = [&](size_t length, size_t at) {
+            std::vector<char> c(all.begin(), all.begin() + long(length));
+            if (at < c.size()) c[at] = char(c[at] ^ 0x5a);
+            FILE* o = fopen(tmp.c_str(), "wb");
+            fwrite(c.data(), 1, c.size(), o), fclose(o);
+            Pack q;
+            if (!q.open(tmp, error)) return true;
+            std::vector<uint8_t> b;
+            bool good = true;
+            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) b.resize(q.size(l)), good &= b.empty() || q.read(l, 0, b.data());
+            b.resize(q.pageBytes());
+            for (uint32_t k = 0; k < q.pages; ++k) good &= q.read(Pack::Base, k, b.data()) && q.read(Pack::Surface, k, b.data());
+            return !good;
+        };
+        if (!broken(all.size() / 2, ~size_t(0))) fail("half a file was taken for a whole one");
+        for (size_t k = 1; k < 24; ++k) if (!broken(all.size(), all.size() * k / 24 + 7)) fail("a changed byte at " + std::to_string(all.size() * k / 24 + 7) + " went unnoticed");
+        std::remove(tmp.c_str());
+    }
+    std::vector<uint16_t> index(p.size(Pack::Indices) / 2);
+    std::vector<Pack::Vertex> vertex(p.size(Pack::Vertices) / sizeof(Pack::Vertex));
+    if (!p.read(Pack::Indices, 0, index.data()) || !p.read(Pack::Vertices, 0, vertex.data())) fail("meshes cannot be read");
+    size_t triangles[4] = {};
+    for (auto& m : p.models) {
+        const std::string name = p.text(m.name);
+        const uint32_t bones = m.skeleton == 0xffff ? m.parts : p.skeletons[m.skeleton].bones;
+        for (uint32_t l = 0; l < m.levels; ++l) {
+            const auto& q = p.levels[m.level + l];
+            triangles[l] += q.indices / 3;
+            if (l && q.indices > p.levels[m.level + l - 1].indices) fail(name + ": level " + std::to_string(l) + " is finer than the one before");
+            for (uint32_t k = 0; k < q.indices; ++k) if (index[q.index + k] >= q.vertices) { fail(name + ": an index points outside"); break; }
+            for (uint32_t k = 0; k < q.vertices; ++k) if (vertex[size_t(q.vertex) + k].bone[0] >= bones || vertex[size_t(q.vertex) + k].bone[1] >= bones) { fail(name + ": a part or bone that is not there"); break; }
+        }
+        const float w = m.foot[3] - m.foot[0], h = m.foot[5] - m.foot[2];
+        if (!(w > 0.05f && w < 120 && h > 0.02f && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
+        float at[3], ahead[3], up[3];
+        bool fires = false;                                     // limbers and nets are of the same class
+        for (uint32_t k = 0; k < m.parts; ++k) fires |= p.parts[m.part + k].moves == Pack::Elevates || p.parts[m.part + k].moves == Pack::Barrel;
+        if (!fires) continue;
+        if (m.kind == Pack::Gun && !p.place(p.find(name), "muzzle", {}, at, ahead)) fail(name + " is a gun without a muzzle");
+        else if (m.kind == Pack::Gun && ahead[0] < 0.2f) fail(name + " does not point forward");
+        else if (m.kind == Pack::Gun && p.place(p.find(name), "muzzle", {0, 0.3f, 0, 0}, up, nullptr) && up[2] < at[2] - 0.001f) fail(name + ": its muzzle sinks when it should rise");
+    }
+    printf("%zu models, %zu, %zu, %zu and %zu triangles by level, %zu movements, %u texture pages: %s\n", p.models.size(), triangles[0], triangles[1], triangles[2], triangles[3], p.clips.size(), p.pages, bad ? "BAD" : "good");
+    return bad > 0;
+}

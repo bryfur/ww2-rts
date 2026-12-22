@@ -1,0 +1,15 @@
+#!/bin/bash
+# Build the game for a browser, into out/web/ (docs/webgpu.md). Of the native build it needs the shaders only, and makes those first.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+D=/home/bryan/ww2-data; N=$(basename "$PWD"); B=$D/build-$N-web; H=$D/build-$N S=
+if [ "$N" = ww2-rts ]; then H=$D/build
+else for l in SDL3 VulkanHeaders volk vma stb; do S="$S -DFETCHCONTENT_SOURCE_DIR_${l^^}=$D/build/_deps/${l,,}-src"; done; fi
+tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders web CMakeLists.txt -type f -exec cat {} + > /dev/null
+pick() { grep -E 'error|ERROR|warning|undefined|^ +[0-9]+ \||FAILED|CMake|ssertion' | grep -vE '^\[[0-9]+/' | awk 'NR <= 80'; }
+[ -f $H/build.ninja ] && grep -q WW2_WEBGPU:BOOL=ON $H/CMakeCache.txt || cmake -DWW2_WEBGPU=ON -G Ninja -S . -B $H -Wno-dev $S > $H.log 2>&1 || { tail -20 $H.log; exit 1; }
+cmake --build $H -j ${JOBS:-4} --target wgsl_headers 2>&1 | pick; [ \${PIPESTATUS[0]} = 0 ] || exit 1
+. $D/web/emsdk/emsdk_env.sh > /dev/null 2>&1
+[ -f $B/build.ninja ] || emcmake cmake -G Ninja -S . -B $B -Wno-dev -DCMAKE_BUILD_TYPE=Release -DHOST=$H -DFETCHCONTENT_SOURCE_DIR_SDL3=$D/build/_deps/sdl3-src -DFETCHCONTENT_SOURCE_DIR_STB=$D/build/_deps/stb-src > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
+cmake --build $B -j ${JOBS:-4} 2>&1 | pick; [ \${PIPESTATUS[0]} = 0 ] || exit 1
+mkdir -p out/web && cp $B/web/ww2.* web/index.html out/web/ && echo built"

@@ -5,6 +5,12 @@ click @menu:Settings
 wait 0.2
 shot desk2
 click @button:Back
+click @menu:Sources
+wait 0.2
+mousemove @credits
+wheel -3
+shot desk12
+click @button:Back
 click @menu:New_war
 wait 3
 shot desk3
@@ -47,6 +53,7 @@ wait 0.3
 shot desk5
 click @save:1
 expect loaded, (3[1-9]|[4-9][0-9])[0-9]
+expect on the table: Mokra
 wait 2
 shot desk6
 # Down to the fighting: the paper that says what it is for lies on the table, and comes back with a click on the name.
@@ -58,6 +65,10 @@ click @brief:away
 click @brief
 meet @brief:goal
 shot desk10
+click @brief:away
+click @row:I./Panzer_35
+key ctrl+1
+meet @group:1
 key Home
 wait 3
 key Escape
@@ -66,6 +77,8 @@ wait 0.3
 click @menu:New_war
 expect new war
 wait 3
+# What was prepared for the last war is not in this one.
+no @group:1
 click @decide:no
 expect decision no
 wait 1

@@ -404,3 +404,19 @@ def _(m, q):
 @gun('Nagant95', 0.235, 0.114, 'revolver 1895: overall 235 mm, barrel 114 mm (from memory)', right=PISTOL)
 def _(m, q):
     pistol(m, q, 0.235, 0.020, grip=WOOD, drum=True)
+
+
+# ---- For the years before the war ----
+@gun('Mannlicher95', 1.272, 0.765, 'Mannlicher M1895, long rifle: overall 1272 mm, barrel 765 mm (usual tables, from memory)')
+def _(m, q):
+    bolt_rifle(m, q, -0.335, 0.937, 0.800, wood=srgb('#74502f'), handguard=(0.24, 0.62), bolt=(0.0, 'out'), magazine=(0.050, 0.125, -0.085), bands=(0.46, 0.76), hood=False)
+
+
+@gun('Mauser93', 1.235, 0.738, 'Spanish Mauser of 1893: overall 1235 mm, barrel 738 mm (usual tables, from memory)')
+def _(m, q):
+    bolt_rifle(m, q, -0.330, 0.905, 0.790, wood=srgb('#75502f'), handguard=(0.27, 0.52), bolt=(0.045, 'out'), bands=(0.46, 0.76), hood=False)
+
+
+@gun('Zb26', 1.161, 0.672, 'ZB vz. 26: overall 1161 mm, barrel 672 mm (usual tables, from memory)', right=PISTOL)
+def _(m, q):
+    top_fed(m, q, -0.335, 0.826, srgb('#70492d'), (0.015, 0.012))

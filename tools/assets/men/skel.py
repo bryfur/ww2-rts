@@ -213,6 +213,18 @@ def solve(p, warn=None):
         moved = unit(arm + shift) * np.linalg.norm(arm)
         r[c] = r[CHEST] @ frame(moved, V(1, 0, 0)) @ frame(arm, V(1, 0, 0)).T
         at[u] = at[c] + r[c] @ arm
+        far = np.linalg.norm(wrist - at[u]) - (UPPER_L + FORE_L) * 0.9985
+        if far > 0:                             # out of reach: the left hand slides back along the weapon, then the shoulder goes with the arm a little farther
+            if s == 0 and p.hold[0] is not None and not p.onprop[0]:
+                x = r[WEAPON] @ V(1, 0, 0)
+                along = (wrist - at[u]) @ x
+                gone = wrist - at[u] - x * along                        # the least distance left if he slid all the way
+                room = (UPPER_L + FORE_L) ** 2 * 0.997 - gone @ gone
+                wrist = wrist - x * np.clip(abs(along) - math.sqrt(max(0.0, room)), 0, 0.12) * np.sign(along)
+                far = max(0.0, np.linalg.norm(wrist - at[u]) - (UPPER_L + FORE_L) * 0.9985)
+            moved = unit(moved + r[CHEST].T @ unit(wrist - at[u]) * min(1.35 * far, 0.055)) * np.linalg.norm(arm)
+            r[c] = r[CHEST] @ frame(moved, V(1, 0, 0)) @ frame(arm, V(1, 0, 0)).T
+            at[u] = at[c] + r[c] @ arm
         a, b, lack = limb(at[u], wrist, UPPER_L, FORE_L, p.elbow[s])
         if warn is not None and lack > 0.012:
             warn.append(f'arm {"LR"[s]} short by {lack * 100:.1f} cm')

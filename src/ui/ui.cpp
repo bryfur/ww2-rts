@@ -906,7 +906,7 @@ void Ui::publish(app::View& v, app::Game& g) {
     }
     for (auto& o : g.others) if (const app::Stand* s = stand(g, o.stand); s && s->before && size_t(o.mark.company) < s->before->companies.size()) {
         const float x = (o.mark.x0 + o.mark.x1) / 2, y = (o.mark.y0 + o.mark.y1) / 2;
-        if (x > 0 && y > 0 && x < v.w && y < v.h && !hot(x, y)) put("other:" + s->before->companies[size_t(o.mark.company)].name, x, y);
+        if (x > 16 && y > 16 && x < v.w - 16 && y < v.h - 16 && !hot(x, y)) put("other:" + s->before->companies[size_t(o.mark.company)].name, x, y);
     }
     Paint p(v);
     if (aloft_) for (auto& k : g.war->ground->cities) if (k.people >= 100)

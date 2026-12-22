@@ -470,11 +470,14 @@ public:
         bool rail = false, dud = false, battle = false;         // battle: it lies on the ground of a battle by companies, which decides about it
         int16_t length = 0, delay = 60, sure = 900, work = 0;   // metres; minutes from the first sign of the enemy; of a thousand; hours of work on it
         int32_t since = -1, fuse = -1;                          // minutes of the calendar: when it came to that; when it is to go
+        bool told = false;                                      // the player's country knows that it is blown, though not by its own hand
     };
     std::vector<Bridge> bridges;
+    bool knows(const Bridge& b, uint8_t nation) const { return friends(nation, b.nation) || (nation == player && b.told); }        // what has been done to it
     struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
     std::vector<Charge> charges;
     void lend(std::vector<sim::Bridge>& to, const std::vector<uint8_t>& camp) const;         // what is known of the bridges on a battle's ground; camp: battlefield::camps()
+    void hearOf(Bridge& b);                                     // its loss, when his troops are there to see it
     void giveBack(const std::vector<sim::Bridge>& from, double x, double y, uint8_t first, uint8_t second, bool over);         // hourly, and at its end; whose bridges its two sides blow
     const std::vector<Shelled::Spot>* shelledAt(int cell) const;                // null: nothing fell there
     void shell(const std::vector<sim::Torn>& from, double x, double y);         // a battle's, its ground's south-west corner in map metres

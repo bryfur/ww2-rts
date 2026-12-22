@@ -194,6 +194,38 @@ int main(int, char** argv) {
         there.since = 160, e.giveBack({there}, 0, 0, 1, 2, false);
         check(stands && e.bridges[0].state == Campaign::Bridge::Spent, "charges that failed in a battle are gone in the war too", e.bridges[0].state);
     }
+    {   // The enemy blows a bridge: the player hears of it when somebody of his is there, and not before (findings 41, 44).
+        Campaign c = war();
+        c.player = 1, c.step(), c.step();                       // the war has begun
+        int far = -1, near = -1;
+        for (int q : c.ground->landCells) if (c.owner[size_t(q)] == 2) {
+            bool close = false, free = c.at(q).empty();
+            for (int d = 0; d < 8; ++d) if (const int o = c.ground->step(q, d); o >= 0) {
+                close |= c.owner[size_t(o)] == 1;
+                for (int i : c.at(o)) close |= c.friends(1, c.units[size_t(i)].nation);
+            }
+            if (free && !close && far < 0) far = q;
+            if (close && near < 0) near = q;
+        }
+        for (int where = 0; where < 2; ++where) {
+            Campaign w = c;
+            Campaign::Bridge b;
+            b.id = 5, b.cell = where ? near : far, b.nation = 2, b.length = 50, b.battle = true;
+            w.bridges = {b};
+            const size_t had = w.events.size();
+            sim::Bridge there;
+            there.id = 5, there.state = sim::Bridge::Blown, there.since = w.hour * 60 + 5, there.by = sim::Side::Poland, there.known = 2;
+            w.giveBack({there}, 0, 0, 1, 2, false);
+            int heard = 0;
+            for (size_t i = had; i < w.events.size(); ++i) heard += w.hears(1, w.events[i]);
+            check(far >= 0 && near >= 0 && w.bridges[0].state == Campaign::Bridge::Blown && w.knows(w.bridges[0], 1) == bool(where) && heard == where, where ? "    next to his troops he hears of it at once, and once" : "a bridge the enemy blows far from everybody of his: he hears nothing", heard);
+            if (!where) {
+                there.known = 3, w.giveBack({there}, 0, 0, 1, 2, false);
+                for (size_t i = had; i < w.events.size(); ++i) heard += w.hears(1, w.events[i]);
+                check(w.knows(w.bridges[0], 1) && heard == 1, "    until somebody in the battle has seen it", heard);
+            }
+        }
+    }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
         bool same = true, on = true;

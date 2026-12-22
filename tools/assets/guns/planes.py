@@ -355,4 +355,4 @@ def rwd14():
 
 ALL = dict(ju87=ju87, he111=he111, do17=do17, bf109=bf109, bf110=bf110, hs123=hs123, hs126=hs126, fi156=fi156, ju52=ju52, pzl11=pzl11, pzl23=pzl23, pzl37=pzl37, rwd14=rwd14)
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='aircraft', size=2048)
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='aircraft')

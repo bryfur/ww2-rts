@@ -5,7 +5,7 @@
 
 namespace app {
 namespace {
-constexpr double kNear = 14e3, kReach = 11e3;                   // the camera's distance; how far round it anybody is shown
+constexpr double kNear = 14e3, kReach = 7600;                   // the camera's distance; how far round it anybody is shown: src/units draws nobody beyond 7.2 km
 }
 
 void Behind::init(deploy::Chart& chart, const battlefield::Layout& layout, Game& g) {
@@ -20,13 +20,13 @@ void Behind::stop() {
 }
 void Behind::clear() {
     std::lock_guard lock(mutex_);
-    streams_.clear(), ready_.clear(), fresh_ = anew_ = true, wanted_ = -1, hour_ = -1, x_ = 1e18, losses_ = {}, stand_ = {};
+    news_.reset(), ready_.clear(), fresh_ = anew_ = true, wanted_ = -1, hour_ = -1, x_ = 1e18, losses_ = {}, stand_ = {};
 }
 
 void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known) {
     if (!chart_) return;
     const bool hour = hour_ != c.hour;
-    if (hour) losses_.hear(c), hour_ = c.hour;
+    hour_ = c.hour;
     if (v.camera.dist > kNear) {                                // nobody could be seen
         std::lock_guard lock(mutex_);
         wanted_ = -1, ready_.clear(), stand_ = {}, x_ = 1e18;
@@ -35,13 +35,10 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     const double minutes = g.minutes();
     const int tick = int(std::floor(minutes));
     const bool moved = std::hypot(v.camera.x - x_, v.camera.y - y_) > 4000;
-    std::vector<deploy::Stream> s;
-    if (hour || moved) {
-        s = deploy::behind(c, *layout_, losses_, v.camera.x, v.camera.y, kReach + 8000), x_ = v.camera.x, y_ = v.camera.y;
-        std::erase_if(s, [&](const deploy::Stream& q) { return q.unit >= 0 && q.kind != deploy::Stream::Prisoners && known(q.unit) < 600; });
-    }
+    std::shared_ptr<const deploy::Glimpse> news;                // only taken down here: who goes where is worked out by the thread
+    if (hour || moved) news = std::make_shared<const deploy::Glimpse>(deploy::glimpse(c, losses_, v.camera.x, v.camera.y, known)), x_ = v.camera.x, y_ = v.camera.y;
     std::lock_guard lock(mutex_);
-    if (hour || moved) streams_ = std::move(s), fresh_ = true, heard_ = c.hour * 60 + 59;
+    if (news) news_ = std::move(news), fresh_ = true;
     ground_ = c.ground, player_ = c.player, friends_ = c.nations[c.player].friends, wanted_ = tick, atX_ = v.camera.x, atY_ = v.camera.y;
     size_t at = ready_.size();
     for (size_t k = 0; k + 1 < ready_.size(); ++k) if (ready_[k].battle->tick == tick && ready_[k + 1].battle->tick == tick + 1 && ready_[k].made == ready_[k + 1].made) at = k;
@@ -66,14 +63,13 @@ void Behind::work() {
         const int next = last < 0 || last < wanted_ - 2 || last > wanted_ + kAhead + 2 ? wanted_ : last + 1;
         if (wanted_ < 0 || !ground_ || (next > wanted_ + kAhead && !anew_)) { wake_.wait(lock); continue; }
         const bool fresh = fresh_, anew = anew_ || !rear_;
-        std::vector<deploy::Stream> s;
-        if (fresh) s = streams_;
+        const auto news = news_;
         const auto ground = ground_;
         const double x = atX_, y = atY_;
         fresh_ = anew_ = false;
         lock.unlock();
         if (anew) rear_ = std::make_unique<deploy::Rear>(*chart_, ground);
-        if (fresh || anew) rear_->hear(std::move(s), next);
+        if ((fresh || anew) && news) rear_->hear(deploy::behind(*news, *layout_, kReach + 9000), next);
         minute(next, x, y);
         Frame f{std::make_shared<const sim::Battle>(battle_), scene_, made_, {}, {}, {}};
         for (auto& q : slots_) f.ids.push_back(-1 - made_), f.outfits.push_back(int16_t(q.look < 0 ? outfit_ : outfit_ + q.look / 256)), f.nations.push_back(uint8_t(q.look < 0 ? 0 : q.look % 256));
@@ -104,7 +100,7 @@ void Behind::minute(int tick, double x, double y) {
     std::vector<const deploy::Rear::Party*> without;
     for (auto* p : all) if (auto it = has.find(p->id); it != has.end()) who[size_t(it->second)] = p; else without.push_back(p);
     const double side = b.ground.w * b.ground.cell;
-    bool deal = slots_.empty() || std::fabs(x - scene_.x - side / 2) > 5000 || std::fabs(y - scene_.y - side / 2) > 5000;
+    bool deal = slots_.empty() || std::fabs(x - scene_.x - side / 2) > 4400 || std::fabs(y - scene_.y - side / 2) > 4400;
     if (deal) chart_->ground(x, y, 3, b.ground, scene_), b.rail.clear();
     for (size_t i = 0; i < slots_.size(); ++i) if (!who[i] && slots_[i].id) slots_[i].id = 0, slots_[i].free = tick + 2;
     if (!deal) for (auto* p : without) {
@@ -121,10 +117,13 @@ void Behind::minute(int tick, double x, double y) {
         for (auto& [k, n] : count) for (int i = 0; i < n + std::max(4, n / 4); ++i) slots_.push_back({0, k, 0}), who.push_back(nullptr);
         while (slots_.size() < 8) slots_.push_back({}), who.push_back(nullptr);
         for (auto* p : all) for (size_t i = 0; i < slots_.size(); ++i) if (!slots_[i].id && slots_[i].look == look(*p)) { slots_[i].id = p->id, who[i] = p; break; }
-        b.companies.clear(), b.battalions.assign(1, {}), ++made_;
-        b.battalions[0].name = "Behind the front";
+        b.companies.clear(), b.battalions.assign(slots_.size(), {}), ++made_;     // each by itself: rear.cpp keeps them apart, and src/units looks at every pair of a battalion
         static const int type = [] { for (int i = 0; i < sim::typeCount(); ++i) if (sim::types[i].branch == sim::Branch::Rifle) return i; return 0; }();
-        for (auto& s : slots_) b.add(sim::types[type].name, s.look < 0 ? "" : deploy::folk[s.look / 256].name, 0, 0, 0, 500, 0);
+        for (size_t i = 0; i < slots_.size(); ++i) {
+            const Slot& s = slots_[i];
+            b.battalions[i].name = s.look < 0 ? "" : deploy::folk[s.look / 256].name;
+            b.add(sim::types[type].name, b.battalions[i].name, int(i), 0, 0, 500, 0);
+        }
         b.seed = 7;
     }
     b.tick = tick;

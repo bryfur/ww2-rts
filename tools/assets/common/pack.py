@@ -88,6 +88,7 @@ def main(out, files):
             known[s['name']] = (len(known), k, i)
             m = files[k][1][f's{i}'].astype(np.float32)
             skeletons += struct.pack('<5I', name(s['name']), len(s['bones']), nclips, len(s['clips']), posed)
+            if m.shape[0] > 8192: fail.append(f"{h['name']}: {m.shape[0]} steps of movement for skeleton {s['name']}; 8192 at most, or the game shows the wrong ones (Models::step)")
             for c in s['clips']: kicks += struct.pack('<f', c.get('kick', -1)); chain += struct.pack('<2I', name(c.get('from', '')), name(c.get('to', ''))); clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
             for j in s.get('joints') or [[0, 0, 0, 0]] * len(s['bones']): joints += struct.pack('<3fI', *j)
             nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))

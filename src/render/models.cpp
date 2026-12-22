@@ -307,7 +307,7 @@ uint32_t Models::step(int clip, float phase) const {
     const Pack::Clip& c = pack_.clips[size_t(clip)];
     const float f = c.loop ? (phase - std::floor(phase)) * float(c.count) : std::clamp(phase, 0.0f, 1.0f) * float(c.count - 1);
     const uint32_t a = std::min(uint32_t(f), c.count - 1), b = c.loop ? (a + 1) % c.count : std::min(a + 1, c.count - 1);
-    return (c.first + a) | (c.first + b) << 12 | uint32_t(std::clamp(f - float(a), 0.0f, 1.0f) * 255) << 24;
+    return (c.first + a) | (c.first + b) << 13 | uint32_t(std::clamp(f - float(a), 0.0f, 1.0f) * 63 + 0.5f) << 26;      // 8192 steps a skeleton: tools/assets/common/pack.py watches it
 }
 
 uint32_t Models::rides(float steer, float up, float roll, float rise) {

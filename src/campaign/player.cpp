@@ -179,7 +179,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
     if (!r) return r;
     for (auto& a : o.arrows) if (a.to >= 0) {
         if (size_t(a.to) >= ground->size() || !ground->land[size_t(a.to)]) return r.answer = Answer::Water, r;
-        if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !enemies(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
+        if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !against(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
         if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
     }
     Hq& q = hqs[size_t(h)];
@@ -188,7 +188,14 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
 }
 
 std::vector<Hq::Option> Campaign::weigh(int h) const {
-    if (h < 0 || size_t(h) >= hqs.size() || !war(hqs[size_t(h)].nation)) return {};
+    if (h < 0 || size_t(h) >= hqs.size()) return {};
+    const uint8_t n = hqs[size_t(h)].nation;
+    if (!war(n)) {                                              // on the eve of an attack staffs plan for the morning: as if it had begun
+        if (n >= eve_.size() || !eve_[n]) return {};
+        Campaign next = *this;
+        for (int k = 0; k < 24 && !next.war(n) && next.eve_[n]; ++k) next.step();
+        return next.war(n) ? next.weigh(h) : std::vector<Hq::Option>{};
+    }
     Force f = gather(h);
     return f.units.empty() ? std::vector<Hq::Option>{} : options(h, f);
 }

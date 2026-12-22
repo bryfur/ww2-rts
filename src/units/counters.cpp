@@ -63,6 +63,8 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
         o.shown = v.project(x, y, z, o.x, o.y), o.vague = known < 600, o.moving = t.moving && m.f < 1;
         float hx, hy;
         if (t.moving && v.project(x + (t.mx - s.mx) * 5, y + (t.my - s.my) * 5, z, hx, hy)) o.hx = std::atan2(hy - o.y, hx - o.x);
+        // Columns with bread and shells are many, and seldom what one looks for: from higher up only when chosen or pointed at.
+        if (field.tracks[i].cast->service && dist > 7000 && !chosen(int(i)) && !(open && g.hovered == int(i))) o.shown = false;
         o.shown = o.shown && o.x > -200 && o.y > -200 && o.x < v.w + 200 && o.y < v.h + 200;
     }
     auto strengthOf = [&](const sim::Battle& w, int i) {
@@ -127,8 +129,10 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
         for (int i : o.companies) o.fx += seen[size_t(i)].x / float(o.companies.size()), o.fy += seen[size_t(i)].y / float(o.companies.size());
         const sim::Side side = b.companies[size_t(o.companies[0])].side;
         Node* into = nullptr;
-        if (dist > 20000) for (Node& c : clusters)
-            if (b.companies[size_t(c.companies[0])].side == side && std::fabs(c.fx - o.fx) < wide * 0.75f && std::fabs(c.fy - o.fy) < high * 0.85f) { into = &c; break; }
+        // The higher one looks from, the wider the ground one of them speaks for: at 9 km only those that touch, at 40 km a regiment's front.
+        const float reach = 0.95f + 0.75f * ramp(9000, 42000, dist);
+        if (dist > 6000) for (Node& c : clusters)
+            if (b.companies[size_t(c.companies[0])].side == side && std::fabs(c.fx - o.fx) < wide * reach && std::fabs(c.fy - o.fy) < high * 1.25f * reach) { into = &c; break; }
         if (!into) { o.chit.pad = 1, clusters.push_back(o); continue; }
         into->chit.pad += 1, into->key = of | (kClusters + (into->key & (kBattalions - 1)));
         const float k = 1 / into->chit.pad;                     // the pin stands in the middle of them
@@ -156,7 +160,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
         const auto count = int(o.chit.pad);
         const uint32_t rank = count >= 5 ? 4 : count >= 2 ? 3 : 2;
         o.chit = {0, 0, o.fx, o.fy, high * (rank == 2 ? 1.08f : rank == 3 ? 1.16f : 1.3f) * (sel || hov ? 1.08f : 1.0f), 1, colour(o.companies[0]),
-                  sign | rank << 8 | state << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(unknown) << 18 | uint32_t(moving * 2 > int(o.companies.size())) << 19, full > 0 ? men / full : 0, std::atan2(hy, hx), alarm, 0};
+                  sign | rank << 8 | state << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(unknown) << 18 | uint32_t(moving * 2 > int(o.companies.size())) << 19, full > 0 ? men / full : 0, std::atan2(hy, hx), alarm, float(count)};
         nodes_.push_back(std::move(o));
     }
 }
@@ -227,6 +231,14 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         if (!(o.look & 0x40000u)) continue;
         Text::Style q{o.size * 0.80f, 0x00d3ebf2u | uint32_t(o.alpha * 255) << 24, 0, 0};
         v.text.add(o.x - v.text.width("?", q) / 2, o.y + o.size * 0.29f, "?", q);
+    }
+    for (size_t i = 0; i < nodes_.size(); ++i) if (const int many = int(nodes_[i].chit.pad); many > 1 && int(nodes_[i].key & 0xffffffff) >= kClusters && chits[i].alpha > 0.3f) {       // how many battalions it speaks for
+        const Chit& o = chits[i];
+        const std::string number = std::to_string(many);
+        const uint32_t a = uint32_t(o.alpha * 255) << 24;
+        Text::Style t{11 * S, 0x0014110eu | a, 0, 0};
+        const float w = v.text.width(number, t) + 6 * S, x = o.x + o.size * 0.72f - w * 0.5f, y = o.y + o.size * 0.5f - 7 * S;
+        v.text.box(x, y, x + w, y + 14 * S, 0x00c4dfeau | a), v.text.frame(x, y, x + w, y + 14 * S, std::max(1.0f, S), 0x0022282cu | a), v.text.add(x + 3 * S, y + 11 * S, number, t);
     }
     // Names for what the player points at, or has picked alone.
     for (size_t i = 0; i < nodes_.size(); ++i) {

@@ -24,6 +24,7 @@ ger_bcav1	1. Kavallerie-Brigade	Friedrichshof	covers the left flank of the 3rd A
 ger_gmedem	Gruppe Medem	Marienburg	seizes the Dirschau bridges from the east
 ger_geberhardt	Gruppe Eberhardt (Brigade Danzig)	Danzig	two police regiments and a home guard battalion inside the Free City
 ger_ssdanzig	SS-Heimwehr Danzig	Danzig	1,550 men, counted in Group Eberhardt; Polish Post Office and Westerplatte. War crime: 33 Polish civilians killed at Książki on 8 September. Joined the SS Totenkopf Division on 30 September
+ger_mstosstrupp	Marine-Stoßtrupp-Kompanie	Danzig-Neufahrwasser	sailors of the Memel garrison, hidden on board the Schleswig-Holstein
 ger_a4	4. Armee	Jastrow	
 ger_c2	II. Armeekorps	Tarnowke	
 ger_d3	3. Infanterie-Division	Zakrzewo	
@@ -184,6 +185,8 @@ pol_d9	9 Dywizja Piechoty	Tuchola	holds the line west of the Brda, about 70 km w
 pol_d15	15 Dywizja Piechoty	Bydgoszcz	field works west of Bydgoszcz
 pol_d27	27 Dywizja Piechoty	Osie	of the disbanded Intervention Corps, marching south out of the Corridor
 pol_lowyb	Lądowa Obrona Wybrzeża	Gdynia	
+pol_westerplatte	Wojskowa Składnica Tranzytowa na Westerplatte	Danzig	the military transit depot in the harbour of the Free City
+pol_hel	Rejon Umocniony Hel	Hel	
 pol_a_poz	Armia „Poznań”	Gniezno	headquarters at Gniezno from 29 August
 pol_d14	14 Dywizja Piechoty	Poznań	west of Poznań
 pol_d17	17 Dywizja Piechoty	Kostrzyn	between Gniezno and Poznań

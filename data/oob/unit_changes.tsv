@@ -1,233 +1,234 @@
-id	date	change	into	name	type	ready	source	confidence	note
+id	date	change	into	name	type	ready	source	confidence	note	needs
 # What became of the formations of units.tsv and units_later.tsv to 22 June 1941. date: the old state ends. change: rename (name), convert (same id, new type and name),
 # into (it ends and becomes the units named in `into`, which have their own rows), furlough (sent home, a cadre stays, until `ready`), disband. ready: when it can be used
 # again, empty = at once; for `into` see the new unit's `available`. This is history, for units that history left whole: a campaign may have lost them first.
-ger_ceifel	1939-09-17	into	ger_c23				tessin	medium	
-ger_coberrh	1939-09-17	rename		XXV Corps			tessin	high	
-ger_csaarpf	1939-09-17	rename		XXIV Corps			tessin	high	
-ger_gtrier	1939-09-19	into	ger_d72				tessin	medium	
-ger_ssdanzig	1939-09-30	into	ger_sst				dewiki	high	
-ger_cwodrig	1939-10-01	into	ger_c26				tessin	high	
-ger_pzkempf	1939-10-07	disband					memory	low	the tank regiment went to the 10th Panzer Division, the SS units to the new SS division
-ger_a10	1939-10-10	rename		6th Army			tessin	high	
-ger_ag_n	1939-10-12	rename		Army Group B			memory	medium	
-ger_a14	1939-10-13	rename		12th Army			memory	medium	
-fra_a6	1939-10-15	rename		Army of the Alps			memory	medium	
-ger_g13	1939-10-15	into	ger_c35				tessin	high	
-ger_g2	1939-10-15	into	ger_c32				tessin	high	
-ger_geberhardt	1939-10-15	into	ger_d60				tessin	high	
-svk_bmob	1939-10-15	disband					memory,ours	low	
-svk_d1	1939-10-15	furlough				1941-06-22	memory,ours	low	peace garrisons in between
-svk_d2	1939-10-15	furlough				1941-06-22	memory,ours	low	peace garrisons in between
-svk_d3	1939-10-15	disband					memory,ours	low	the army went home after the Polish campaign
-ger_le3	1939-10-16	into	ger_pz8				tessin	high	
-ger_le1	1939-10-18	into	ger_pz6				tessin	high	
-ger_le2	1939-10-18	into	ger_pz7				tessin	high	
-ger_a8	1939-10-20	rename		2nd Army			tessin	high	
-ger_a3	1939-10-22	rename		16th Army			tessin	high	
-ger_g30	1939-10-23	into	ger_c37				tessin	high	
-ger_bcav1	1939-10-25	convert		1st Cavalry Division	German cavalry division	1940-02-01	tessin	high	the ready date is ours
-ger_ag_s	1939-10-26	rename		Army Group A			memory	medium	
-ger_bgoldap	1939-11-01	into	ger_d311				tessin	low	
-ger_bloetzen	1939-11-01	into	ger_d311				tessin	high	
-ger_cbrand	1939-11-01	into	ger_d311				tessin	high	
-ger_d13m	1939-11-01	convert		13th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours
-ger_d20m	1939-11-01	convert		20th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours
-ger_d29m	1939-11-01	convert		29th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours
-ger_d2m	1939-11-01	convert		2nd Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours
-ger_fl7	1939-11-01	convert		7th Air Division	German airborne division		memory	low	grew to two parachute regiments by May 1940
-ger_g15	1939-11-01	into	ger_d395				memory,ours	low	
-ger_gaachen	1939-11-01	into	ger_d526				memory,ours	low	
-ger_a5	1939-11-04	rename		18th Army			tessin	high	Frontier Command Centre in Poland from 13 October
-ger_g1	1939-11-07	into	ger_c31				tessin	high	
-sov_uf	1939-11-14	rename		Kiev Special Military District			memory	medium	
-ger_bkoenigsberg	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_bnetze	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_g12	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_g14	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_g1b	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_g3	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_g9	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_gmedem	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-ger_gwendel	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours
-fin_ck	1939-12-15	disband					ours	low	the covering troops joined the divisions behind them
-fin_fr	1939-12-19	disband					niehorster,ours	low	used up for the 21st, 22nd and 23rd Divisions
-fra_sfard	1940-01-01	into	fra_dif102				frwiki	medium	the date is from memory
-ger_d14lw	1940-01-01	into	ger_d205				tessin	high	
-sov_sd192	1940-01-01	convert		192nd Mountain Rifle Division	Soviet mountain rifle division		rkka	high	date: the first table that calls it a mountain division
-sov_sd96	1940-01-01	convert		96th Mountain Rifle Division	Soviet mountain rifle division		rkka	high	date: the first table that calls it a mountain division
-ger_le4	1940-01-03	into	ger_pz9				tessin	high	
-sov_mb1	1940-01-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_mb20	1940-01-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tk10	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent
-sov_tk15	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent
-sov_tk25	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent
-sov_sd1	1940-02-01	convert		1st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-sov_sd15	1940-02-01	convert		15th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-sov_sd29	1940-02-01	convert		29th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-sov_sd81	1940-02-01	convert		81st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-fra_dc1	1940-02-10	into	fra_dlc1 fra_dlc4				frwiki	medium	light cavalry divisions formed from it and units of the corps
-fra_dc2	1940-02-10	into	fra_dlc2 fra_dlc5				frwiki	medium	light cavalry divisions formed from it and units of the corps
-fra_dc3	1940-02-10	into	fra_dlc3				frwiki	medium	light cavalry divisions formed from it and units of the corps
-ger_c21	1940-03-01	rename		Group XXI			tessin	high	army of the landing in Norway
-ger_c22	1940-03-05	rename		Panzer Group Kleist			tessin	high	
-fra_sfbr	1940-03-15	into	fra_dif103				frwiki	medium	the date is from memory
-fra_sfco	1940-03-15	into	fra_dif104				frwiki	medium	the date is from memory
-fra_sfe	1940-03-15	into	fra_dif101				memory	low	put under the same command
-fra_sfm	1940-03-15	into	fra_dif101				frwiki	medium	the date is from memory
-fra_sfmu	1940-03-15	into	fra_dif105				frwiki	medium	the date is from memory
-ger_rderfuehrer	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division
-ger_rdeutschland	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division
-ger_rgermania	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division
-ger_rssart	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division
-sov_gsd104	1940-04-04	convert		104th Rifle Division	Soviet rifle division		rkka	high	
-sov_gsd20	1940-04-04	convert		20th Rifle Division	Soviet rifle division		rkka	medium	a rifle division on the table of 4 April 1940; the mountain divisions of 1941 have these numbers again
-sov_gsd54	1940-04-04	convert		54th Rifle Division	Soviet rifle division		rkka	high	
-sov_gsd63	1940-04-04	convert		63rd Rifle Division	Soviet rifle division		rkka	medium	a rifle division on the table of 4 April 1940; the mountain divisions of 1941 have these numbers again
-fin_d1	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Paavo Paalu, about Tohmajärvi
-fin_d10	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Jussi Sihvo, about Savitaipale
-fin_d11	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Kaarlo Heiskanen, about Kitee
-fin_d12	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Einar Vihma, about Taavetti
-fin_d13	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941
-fin_d21	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941
-fin_d22	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941
-fin_d23	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941
-fin_d4	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Kaarlo Viljanen, about Lappeenranta
-fin_d5	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Eino Koskimies, about Joensuu
-fin_d6	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Verner Viikla, about Kemijärvi
-fin_d8	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Claës Winell, about Mikkeli
-fin_d9	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941
-fin_pr4	1940-05-01	disband					ours	low	
-fra_dlch2	1940-06-01	into	fra_dli40				memory	medium	
-ger_c19	1940-06-01	rename		Panzer Group Guderian			tessin	high	
-sov_sd163	1940-06-02	convert		163rd Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-gbr_d51	1940-06-12	disband					memory	high	taken prisoner at Saint-Valery-en-Caux, but for one brigade: a loss of the campaign, here because of the next row
-gbr_d66	1940-06-23	disband					memory	high	its battalions filled other divisions
-fra_ga1	1940-06-25	disband					memory	high	with the armistice the whole army went home but for 100,000 men and the troops overseas
-gbr_d23	1940-06-30	disband					memory	high	its battalions filled other divisions
-sov_kd7	1940-06-30	into	sov_td2				ruwiki	high	
-sov_tb1	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb13	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb20	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb21	1940-06-30	into	sov_td2				ruwiki	high	
-sov_sd180	1940-07-01	disband					rkka	medium	not on the tables of the summer; the number went to a new division
-sov_sd182	1940-07-01	disband					rkka	medium	not on the tables of the summer; the number went to a new division
-sov_tb4	1940-07-10	into	sov_td11				ruwiki	high	
-gbr_d12	1940-07-11	disband					memory	high	its battalions filled other divisions
-sov_bf	1940-07-11	rename		Western Special Military District			memory	medium	
-sov_kalvo	1940-07-11	disband					memory	medium	part of it became the Baltic Special Military District
-ger_d212	1940-07-15	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d246	1940-07-15	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-sov_kd25	1940-07-15	disband					memory	low	cavalry division given up for the armoured forces
-sov_kk3	1940-07-15	disband					memory	low	its staff became one of a mechanised corps
-sov_kk4	1940-07-15	disband					memory	low	its staff became one of a mechanised corps
-sov_tb10	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb2	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb24	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb5	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb6	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-ger_d205	1940-07-17	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-sov_sd7	1940-07-30	convert		7th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-ger_d231	1940-07-31	disband					dewiki	medium	
-ger_d206	1940-08-01	furlough				1941-04-30	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d207	1940-08-01	furlough				1941-03-15	tessin	high	sent home on leave but for a cadre
-ger_d209	1940-08-01	disband					tessin	medium	
-ger_d213	1940-08-01	furlough				1941-03-15	tessin	high	sent home on leave but for a cadre
-ger_d218	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d221	1940-08-01	furlough				1941-03-15	tessin	high	sent home on leave but for a cadre
-ger_d228	1940-08-01	disband					tessin	high	
-ger_d365	1940-08-01	disband					tessin	high	
-ger_d393	1940-08-01	disband					dewiki	high	
-ger_d395	1940-08-01	disband					memory	low	
-ger_d81	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d82	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d83	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d88	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d93	1940-08-01	furlough				1941-03-01	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d94	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d95	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d96	1940-08-01	furlough				1941-02-12	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d98	1940-08-01	furlough				1941-02-28	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_rb11	1940-08-01	into	ger_pz11				tessin	high	
-ger_d16	1940-08-06	into	ger_pz16 ger_d16m				tessin	high	divided in two
-ger_lssah	1940-08-06	convert		Leibstandarte SS (motorised brigade)	German SS motorised brigade	1940-12-01	dewiki	medium	strengthened at Metz after the campaign in France. War crime: on 28 May 1940 its men murdered 80 to 100 British prisoners at Wormhout
-gbr_d9	1940-08-07	rename		51st (Highland) Infantry Division			memory	high	took the name of the division lost in France
-ger_d311	1940-08-07	disband					dewiki	high	
-ger_d399	1940-08-08	disband					dewiki	high	
-ger_d386	1940-08-13	disband					dewiki	high	
-ger_d554	1940-08-13	disband					dewiki	high	
-ger_d556	1940-08-13	disband					dewiki	high	
-ger_d557	1940-08-13	disband					dewiki	medium	
-ger_d379	1940-08-15	disband					dewiki	high	
-ger_d4	1940-08-15	into	ger_pz14				tessin	high	
-ger_d60	1940-08-15	convert		60th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-01-01	tessin,ours	high	the ready date is ours
-est_d1	1940-08-17	into	sov_sd180n				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-est_d2	1940-08-17	into	sov_sd180n				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-est_d3	1940-08-17	into	sov_sd182n				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-ger_d372	1940-08-20	disband					dewiki	high	
-ger_d351	1940-08-21	disband					tessin	high	
-ger_d358	1940-08-23	disband					tessin	high	
-lat_bt	1940-08-29	disband					memory	low	after the Soviet annexation
-lat_d1	1940-08-29	into	sov_sd181				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-lat_d2	1940-08-29	into	sov_sd181				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-lat_d3	1940-08-29	into	sov_sd183				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-lat_d4	1940-08-29	into	sov_sd183				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-lit_bk	1940-08-29	disband					memory	low	after the Soviet annexation
-lit_d1	1940-08-29	into	sov_sd179				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-lit_d2	1940-08-29	into	sov_sd184				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-lit_d3	1940-08-29	into	sov_sd184				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory
-ger_d555	1940-08-31	disband					dewiki	high	
-ger_d239	1940-09-01	furlough				1941-03-20	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month
-ger_d526	1940-10-01	disband					memory	low	
-ger_d2m	1940-10-05	into	ger_pz12				tessin	high	
-ger_d13m	1940-10-11	into	ger_pz13				tessin	high	
-ger_d14	1940-10-15	convert		14th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-03-01	tessin,ours	medium	the ready date is ours
-sov_sd84	1940-10-25	convert		84th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-ger_d3	1940-10-27	convert		3rd Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-03-01	tessin,ours	high	the ready date is ours
-ger_d18	1940-11-01	convert		18th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	medium	the ready date is ours
-ger_d19	1940-11-01	into	ger_pz19				tessin	high	
-ger_d27	1940-11-01	into	ger_pz17				tessin	high	
-ger_d33	1940-11-01	into	ger_pz15				tessin	high	
-ger_d36	1940-11-01	convert		36th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	high	the ready date is ours
-ger_pz1	1940-11-01	convert		1st Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours
-ger_pz10	1940-11-01	convert		10th Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours
-ger_pz2	1940-11-01	convert		2nd Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours
-ger_pz3	1940-11-01	convert		3rd Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours
-ger_pz4	1940-11-01	convert		4th Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours
-ger_pz5	1940-11-01	convert		5th Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours
-ger_d10	1940-11-15	convert		10th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	high	the ready date is ours
-ger_d25	1940-11-15	convert		25th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	medium	the ready date is ours
-ger_c15	1940-11-16	rename		Panzer Group 3			memory	medium	
-ger_c19	1940-11-16	rename		Panzer Group 2			tessin	high	
-ger_c22	1940-11-16	rename		Panzer Group 1			tessin	high	
-gbr_d56	1940-11-18	rename		56th (London) Infantry Division			memory	high	
-gbr_d47	1940-11-21	rename		47th (London) Infantry Division			memory	high	
-ger_c21	1941-01-01	rename		Army of Norway			tessin	medium	
-sov_sd131	1941-01-01	convert		131st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised
-sov_tb27	1941-02-15	into	sov_td28				ruwiki	high	
-ger_c16	1941-02-17	rename		Panzer Group 4			memory	medium	
-ger_d207	1941-03-15	into	ger_s207 ger_s281 ger_s285				tessin	high	divided in three
-ger_d213	1941-03-15	into	ger_s213 ger_s286 ger_s403				tessin	high	divided in three
-ger_d221	1941-03-15	into	ger_s221 ger_s444 ger_s454				tessin	high	divided in three
-sov_kd10	1941-03-15	into	sov_td56				ruwiki	high	
-sov_kd11	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces
-sov_kd12	1941-03-15	into	sov_td56				ruwiki	high	
-sov_kd16	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces
-sov_kd34	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces
-sov_kd4	1941-03-15	into	sov_td27				ruwiki	high	
-sov_mb15	1941-03-15	into	sov_md215				ruwiki	high	
-sov_sd103	1941-03-15	convert		103rd Motorised Division	Soviet motorised division, 1941		ruwiki	medium	with the mechanised corps of the spring
-sov_sd185	1941-03-15	convert		185th Motorised Division	Soviet motorised division, 1941		ruwiki	medium	with the mechanised corps of the spring
-sov_tb14	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb22	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb23	1941-03-15	into	sov_td47				ruwiki	high	
-sov_tb25	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb26	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb29	1941-03-15	into	sov_td22				ruwiki	high	
-sov_tb32	1941-03-15	into	sov_td30				ruwiki	high	
-sov_tb34	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established
-sov_tb35	1941-03-15	into	sov_td43				ruwiki	high	
-sov_tb36	1941-03-15	into	sov_td41				ruwiki	high	
-sov_tb38	1941-03-15	into	sov_td41				ruwiki	high	
-sov_tb39	1941-03-15	into	sov_td40				ruwiki	medium	Russian Wikipedia says the second brigade of this number
-sov_tb40	1941-03-15	into	sov_td21				ruwiki	high	
+# needs: what must have happened first when the row is the result of a war: fallen NATION, invaded NATION, peace NATION, or lost UNIT. Empty: a staff's decision, on its day. The Baltic armies wait for the annexation, which is their governments' and the Soviet Union's affair.
+ger_ceifel	1939-09-17	into	ger_c23				tessin	medium		
+ger_coberrh	1939-09-17	rename		XXV Corps			tessin	high		
+ger_csaarpf	1939-09-17	rename		XXIV Corps			tessin	high		
+ger_gtrier	1939-09-19	into	ger_d72				tessin	medium		
+ger_ssdanzig	1939-09-30	into	ger_sst				dewiki	high		fallen Poland
+ger_cwodrig	1939-10-01	into	ger_c26				tessin	high		fallen Poland
+ger_pzkempf	1939-10-07	disband					memory	low	the tank regiment went to the 10th Panzer Division, the SS units to the new SS division	fallen Poland
+ger_a10	1939-10-10	rename		6th Army			tessin	high		fallen Poland
+ger_ag_n	1939-10-12	rename		Army Group B			memory	medium		fallen Poland
+ger_a14	1939-10-13	rename		12th Army			memory	medium		fallen Poland
+fra_a6	1939-10-15	rename		Army of the Alps			memory	medium		
+ger_g13	1939-10-15	into	ger_c35				tessin	high		fallen Poland
+ger_g2	1939-10-15	into	ger_c32				tessin	high		fallen Poland
+ger_geberhardt	1939-10-15	into	ger_d60				tessin	high		fallen Poland
+svk_bmob	1939-10-15	disband					memory,ours	low		fallen Poland
+svk_d1	1939-10-15	furlough				1941-06-22	memory,ours	low	peace garrisons in between	fallen Poland
+svk_d2	1939-10-15	furlough				1941-06-22	memory,ours	low	peace garrisons in between	fallen Poland
+svk_d3	1939-10-15	disband					memory,ours	low	the army went home after the Polish campaign	fallen Poland
+ger_le3	1939-10-16	into	ger_pz8				tessin	high		fallen Poland
+ger_le1	1939-10-18	into	ger_pz6				tessin	high		fallen Poland
+ger_le2	1939-10-18	into	ger_pz7				tessin	high		fallen Poland
+ger_a8	1939-10-20	rename		2nd Army			tessin	high		fallen Poland
+ger_a3	1939-10-22	rename		16th Army			tessin	high		fallen Poland
+ger_g30	1939-10-23	into	ger_c37				tessin	high		fallen Poland
+ger_bcav1	1939-10-25	convert		1st Cavalry Division	German cavalry division	1940-02-01	tessin	high	the ready date is ours	
+ger_ag_s	1939-10-26	rename		Army Group A			memory	medium		fallen Poland
+ger_bgoldap	1939-11-01	into	ger_d311				tessin	low		fallen Poland
+ger_bloetzen	1939-11-01	into	ger_d311				tessin	high		fallen Poland
+ger_cbrand	1939-11-01	into	ger_d311				tessin	high		fallen Poland
+ger_d13m	1939-11-01	convert		13th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours	
+ger_d20m	1939-11-01	convert		20th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours	
+ger_d29m	1939-11-01	convert		29th Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours	
+ger_d2m	1939-11-01	convert		2nd Infantry Division (motorised)	German motorised infantry division, 1940 pattern		memory,ours	low	lost its third regiment in the winter; the date is ours	
+ger_fl7	1939-11-01	convert		7th Air Division	German airborne division		memory	low	grew to two parachute regiments by May 1940	
+ger_g15	1939-11-01	into	ger_d395				memory,ours	low		fallen Poland
+ger_gaachen	1939-11-01	into	ger_d526				memory,ours	low		
+ger_a5	1939-11-04	rename		18th Army			tessin	high	Frontier Command Centre in Poland from 13 October	
+ger_g1	1939-11-07	into	ger_c31				tessin	high		fallen Poland
+sov_uf	1939-11-14	rename		Kiev Special Military District			memory	medium		
+ger_bkoenigsberg	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_bnetze	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_g12	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_g14	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_g1b	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_g3	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_g9	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	
+ger_gmedem	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	fallen Poland
+ger_gwendel	1939-11-15	disband					memory,ours	low	frontier guards and Landwehr broken up in the autumn, mostly into the divisions of the 7th wave; the date is ours	
+fin_ck	1939-12-15	disband					ours	low	the covering troops joined the divisions behind them	invaded Finland
+fin_fr	1939-12-19	disband					niehorster,ours	low	used up for the 21st, 22nd and 23rd Divisions	invaded Finland
+fra_sfard	1940-01-01	into	fra_dif102				frwiki	medium	the date is from memory	
+ger_d14lw	1940-01-01	into	ger_d205				tessin	high		
+sov_sd192	1940-01-01	convert		192nd Mountain Rifle Division	Soviet mountain rifle division		rkka	high	date: the first table that calls it a mountain division	
+sov_sd96	1940-01-01	convert		96th Mountain Rifle Division	Soviet mountain rifle division		rkka	high	date: the first table that calls it a mountain division	
+ger_le4	1940-01-03	into	ger_pz9				tessin	high		
+sov_mb1	1940-01-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_mb20	1940-01-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tk10	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent	
+sov_tk15	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent	
+sov_tk25	1940-01-15	disband					memory	medium	ordered on 21 November 1939; its brigades became independent	
+sov_sd1	1940-02-01	convert		1st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+sov_sd15	1940-02-01	convert		15th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+sov_sd29	1940-02-01	convert		29th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+sov_sd81	1940-02-01	convert		81st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+fra_dc1	1940-02-10	into	fra_dlc1 fra_dlc4				frwiki	medium	light cavalry divisions formed from it and units of the corps	
+fra_dc2	1940-02-10	into	fra_dlc2 fra_dlc5				frwiki	medium	light cavalry divisions formed from it and units of the corps	
+fra_dc3	1940-02-10	into	fra_dlc3				frwiki	medium	light cavalry divisions formed from it and units of the corps	
+ger_c21	1940-03-01	rename		Group XXI			tessin	high	army of the landing in Norway	
+ger_c22	1940-03-05	rename		Panzer Group Kleist			tessin	high		
+fra_sfbr	1940-03-15	into	fra_dif103				frwiki	medium	the date is from memory	
+fra_sfco	1940-03-15	into	fra_dif104				frwiki	medium	the date is from memory	
+fra_sfe	1940-03-15	into	fra_dif101				memory	low	put under the same command	
+fra_sfm	1940-03-15	into	fra_dif101				frwiki	medium	the date is from memory	
+fra_sfmu	1940-03-15	into	fra_dif105				frwiki	medium	the date is from memory	
+ger_rderfuehrer	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division	
+ger_rdeutschland	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division	
+ger_rgermania	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division	
+ger_rssart	1940-04-01	into	ger_ssv				dewiki	high	the regiment lives on in the division	
+sov_gsd104	1940-04-04	convert		104th Rifle Division	Soviet rifle division		rkka	high		
+sov_gsd20	1940-04-04	convert		20th Rifle Division	Soviet rifle division		rkka	medium	a rifle division on the table of 4 April 1940; the mountain divisions of 1941 have these numbers again	
+sov_gsd54	1940-04-04	convert		54th Rifle Division	Soviet rifle division		rkka	high		
+sov_gsd63	1940-04-04	convert		63rd Rifle Division	Soviet rifle division		rkka	medium	a rifle division on the table of 4 April 1940; the mountain divisions of 1941 have these numbers again	
+fin_d1	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Paavo Paalu, about Tohmajärvi	peace Finland
+fin_d10	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Jussi Sihvo, about Savitaipale	peace Finland
+fin_d11	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Kaarlo Heiskanen, about Kitee	peace Finland
+fin_d12	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Einar Vihma, about Taavetti	peace Finland
+fin_d13	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941	peace Finland
+fin_d21	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941	peace Finland
+fin_d22	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941	peace Finland
+fin_d23	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941	peace Finland
+fin_d4	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Kaarlo Viljanen, about Lappeenranta	peace Finland
+fin_d5	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Eino Koskimies, about Joensuu	peace Finland
+fin_d6	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Verner Viikla, about Kemijärvi	peace Finland
+fin_d8	1940-05-01	furlough				1941-06-20	memory,ours	low	the field army went home; raised again in June 1941 under Claës Winell, about Mikkeli	peace Finland
+fin_d9	1940-05-01	disband					memory,ours	low	the field army went home; no division of this number in 1941	peace Finland
+fin_pr4	1940-05-01	disband					ours	low		peace Finland
+fra_dlch2	1940-06-01	into	fra_dli40				memory	medium		invaded France
+ger_c19	1940-06-01	rename		Panzer Group Guderian			tessin	high		
+sov_sd163	1940-06-02	convert		163rd Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+gbr_d51	1940-06-12	disband					memory	high	taken prisoner at Saint-Valery-en-Caux, but for one brigade: a loss of the campaign, here because of the next row	lost gbr_d51
+gbr_d66	1940-06-23	disband					memory	high	its battalions filled other divisions	
+fra_ga1	1940-06-25	disband					memory	high	with the armistice the whole army went home but for 100,000 men and the troops overseas	fallen France
+gbr_d23	1940-06-30	disband					memory	high	its battalions filled other divisions	
+sov_kd7	1940-06-30	into	sov_td2				ruwiki	high		
+sov_tb1	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb13	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb20	1940-06-30	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb21	1940-06-30	into	sov_td2				ruwiki	high		
+sov_sd180	1940-07-01	disband					rkka	medium	not on the tables of the summer; the number went to a new division	
+sov_sd182	1940-07-01	disband					rkka	medium	not on the tables of the summer; the number went to a new division	
+sov_tb4	1940-07-10	into	sov_td11				ruwiki	high		
+gbr_d12	1940-07-11	disband					memory	high	its battalions filled other divisions	
+sov_bf	1940-07-11	rename		Western Special Military District			memory	medium		
+sov_kalvo	1940-07-11	disband					memory	medium	part of it became the Baltic Special Military District	
+ger_d212	1940-07-15	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d246	1940-07-15	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+sov_kd25	1940-07-15	disband					memory	low	cavalry division given up for the armoured forces	
+sov_kk3	1940-07-15	disband					memory	low	its staff became one of a mechanised corps	
+sov_kk4	1940-07-15	disband					memory	low	its staff became one of a mechanised corps	
+sov_tb10	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb2	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb24	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb5	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb6	1940-07-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+ger_d205	1940-07-17	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+sov_sd7	1940-07-30	convert		7th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+ger_d231	1940-07-31	disband					dewiki	medium		fallen France
+ger_d206	1940-08-01	furlough				1941-04-30	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d207	1940-08-01	furlough				1941-03-15	tessin	high	sent home on leave but for a cadre	fallen France
+ger_d209	1940-08-01	disband					tessin	medium		fallen France
+ger_d213	1940-08-01	furlough				1941-03-15	tessin	high	sent home on leave but for a cadre	fallen France
+ger_d218	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d221	1940-08-01	furlough				1941-03-15	tessin	high	sent home on leave but for a cadre	fallen France
+ger_d228	1940-08-01	disband					tessin	high		fallen France
+ger_d365	1940-08-01	disband					tessin	high		fallen France
+ger_d393	1940-08-01	disband					dewiki	high		fallen France
+ger_d395	1940-08-01	disband					memory	low		fallen France
+ger_d81	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d82	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d83	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d88	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d93	1940-08-01	furlough				1941-03-01	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d94	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d95	1940-08-01	furlough				1941-02-15	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d96	1940-08-01	furlough				1941-02-12	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d98	1940-08-01	furlough				1941-02-28	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_rb11	1940-08-01	into	ger_pz11				tessin	high		
+ger_d16	1940-08-06	into	ger_pz16 ger_d16m				tessin	high	divided in two	
+ger_lssah	1940-08-06	convert		Leibstandarte SS (motorised brigade)	German SS motorised brigade	1940-12-01	dewiki	medium	strengthened at Metz after the campaign in France. War crime: on 28 May 1940 its men murdered 80 to 100 British prisoners at Wormhout	
+gbr_d9	1940-08-07	rename		51st (Highland) Infantry Division			memory	high	took the name of the division lost in France	lost gbr_d51
+ger_d311	1940-08-07	disband					dewiki	high		fallen France
+ger_d399	1940-08-08	disband					dewiki	high		fallen France
+ger_d386	1940-08-13	disband					dewiki	high		fallen France
+ger_d554	1940-08-13	disband					dewiki	high		fallen France
+ger_d556	1940-08-13	disband					dewiki	high		fallen France
+ger_d557	1940-08-13	disband					dewiki	medium		fallen France
+ger_d379	1940-08-15	disband					dewiki	high		fallen France
+ger_d4	1940-08-15	into	ger_pz14				tessin	high		
+ger_d60	1940-08-15	convert		60th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-01-01	tessin,ours	high	the ready date is ours	
+est_d1	1940-08-17	into	sov_sd180n				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+est_d2	1940-08-17	into	sov_sd180n				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+est_d3	1940-08-17	into	sov_sd182n				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+ger_d372	1940-08-20	disband					dewiki	high		fallen France
+ger_d351	1940-08-21	disband					tessin	high		fallen France
+ger_d358	1940-08-23	disband					tessin	high		fallen France
+lat_bt	1940-08-29	disband					memory	low	after the Soviet annexation	
+lat_d1	1940-08-29	into	sov_sd181				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+lat_d2	1940-08-29	into	sov_sd181				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+lat_d3	1940-08-29	into	sov_sd183				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+lat_d4	1940-08-29	into	sov_sd183				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+lit_bk	1940-08-29	disband					memory	low	after the Soviet annexation	
+lit_d1	1940-08-29	into	sov_sd179				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+lit_d2	1940-08-29	into	sov_sd184				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+lit_d3	1940-08-29	into	sov_sd184				memory	low	only after the Soviet annexation: the national armies were made territorial corps of the Red Army. That they were is certain; which division went where, and the day, is from memory	
+ger_d555	1940-08-31	disband					dewiki	high		fallen France
+ger_d239	1940-09-01	furlough				1941-03-20	tessin	high	sent home on leave but for a cadre; ready is the recall. Tessin gives the month	fallen France
+ger_d526	1940-10-01	disband					memory	low		
+ger_d2m	1940-10-05	into	ger_pz12				tessin	high		
+ger_d13m	1940-10-11	into	ger_pz13				tessin	high		
+ger_d14	1940-10-15	convert		14th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-03-01	tessin,ours	medium	the ready date is ours	
+sov_sd84	1940-10-25	convert		84th Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+ger_d3	1940-10-27	convert		3rd Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-03-01	tessin,ours	high	the ready date is ours	
+ger_d18	1940-11-01	convert		18th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	medium	the ready date is ours	
+ger_d19	1940-11-01	into	ger_pz19				tessin	high		
+ger_d27	1940-11-01	into	ger_pz17				tessin	high		
+ger_d33	1940-11-01	into	ger_pz15				tessin	high		
+ger_d36	1940-11-01	convert		36th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	high	the ready date is ours	
+ger_pz1	1940-11-01	convert		1st Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours	
+ger_pz10	1940-11-01	convert		10th Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours	
+ger_pz2	1940-11-01	convert		2nd Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours	
+ger_pz3	1940-11-01	convert		3rd Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours	
+ger_pz4	1940-11-01	convert		4th Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours	
+ger_pz5	1940-11-01	convert		5th Panzer Division	German panzer division, 1940 pattern	1941-03-01	memory,ours	low	gave up one of its two tank regiments, or battalions, for the new panzer divisions; dates are ours	
+ger_d10	1940-11-15	convert		10th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	high	the ready date is ours	
+ger_d25	1940-11-15	convert		25th Infantry Division (motorised)	German motorised infantry division, 1940 pattern	1941-04-01	tessin,ours	medium	the ready date is ours	
+ger_c15	1940-11-16	rename		Panzer Group 3			memory	medium		
+ger_c19	1940-11-16	rename		Panzer Group 2			tessin	high		
+ger_c22	1940-11-16	rename		Panzer Group 1			tessin	high		
+gbr_d56	1940-11-18	rename		56th (London) Infantry Division			memory	high		
+gbr_d47	1940-11-21	rename		47th (London) Infantry Division			memory	high		
+ger_c21	1941-01-01	rename		Army of Norway			tessin	medium		
+sov_sd131	1941-01-01	convert		131st Motorised Division	Soviet motorised division, 1941		rkka	high	date: the first table of the archive that calls it motorised	
+sov_tb27	1941-02-15	into	sov_td28				ruwiki	high		
+ger_c16	1941-02-17	rename		Panzer Group 4			memory	medium		
+ger_d207	1941-03-15	into	ger_s207 ger_s281 ger_s285				tessin	high	divided in three	
+ger_d213	1941-03-15	into	ger_s213 ger_s286 ger_s403				tessin	high	divided in three	
+ger_d221	1941-03-15	into	ger_s221 ger_s444 ger_s454				tessin	high	divided in three	
+sov_kd10	1941-03-15	into	sov_td56				ruwiki	high		
+sov_kd11	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces	
+sov_kd12	1941-03-15	into	sov_td56				ruwiki	high		
+sov_kd16	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces	
+sov_kd34	1941-03-15	disband					memory	low	cavalry division given up for the armoured forces	
+sov_kd4	1941-03-15	into	sov_td27				ruwiki	high		
+sov_mb15	1941-03-15	into	sov_md215				ruwiki	high		
+sov_sd103	1941-03-15	convert		103rd Motorised Division	Soviet motorised division, 1941		ruwiki	medium	with the mechanised corps of the spring	
+sov_sd185	1941-03-15	convert		185th Motorised Division	Soviet motorised division, 1941		ruwiki	medium	with the mechanised corps of the spring	
+sov_tb14	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb22	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb23	1941-03-15	into	sov_td47				ruwiki	high		
+sov_tb25	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb26	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb29	1941-03-15	into	sov_td22				ruwiki	high		
+sov_tb32	1941-03-15	into	sov_td30				ruwiki	high		
+sov_tb34	1941-03-15	disband					memory	low	used up for the tank and motorised divisions; into which one is not established	
+sov_tb35	1941-03-15	into	sov_td43				ruwiki	high		
+sov_tb36	1941-03-15	into	sov_td41				ruwiki	high		
+sov_tb38	1941-03-15	into	sov_td41				ruwiki	high		
+sov_tb39	1941-03-15	into	sov_td40				ruwiki	medium	Russian Wikipedia says the second brigade of this number	
+sov_tb40	1941-03-15	into	sov_td21				ruwiki	high		

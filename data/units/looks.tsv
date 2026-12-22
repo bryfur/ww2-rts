@@ -240,6 +240,22 @@ scrape	*	Scrape_1
 foxhole	*	Foxhole_1
 gun nest	*	Nest_1
 gun pit	*	GunPit_1
+# People of the invaded country on the roads: src/units/cast.cpp, onFoot().
+fleeing man	Poland	PolishFarmMan PolishTownMan
+fleeing man	Soviet Union	EasternFarmMan
+fleeing man	Germany	GermanFarmMan GermanTownMan
+fleeing man	*	FrenchFarmMan FrenchTownMan
+fleeing woman	Poland	PolishFarmWoman PolishTownWoman
+fleeing woman	Soviet Union	EasternFarmWoman
+fleeing woman	Germany	GermanFarmWoman GermanTownWoman
+fleeing woman	*	FrenchFarmWoman FrenchTownWoman
+fleeing old man	*	PolishOldMan
+fleeing old woman	*	PolishOldWoman
+fleeing boy	Germany	GermanBoy
+fleeing boy	*	PolishBoy
+fleeing girl	Germany	GermanGirl
+fleeing girl	*	PolishGirl
+cart of a family	*	PeasantCart.2 PeasantCart
 75 mm mountain	Slovakia	Mountain75Slovak
 100 mm howitzer	Slovakia	Howitzer100Slovak
 100 mm howitzer	Germany	Howitzer100German

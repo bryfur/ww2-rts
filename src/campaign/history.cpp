@@ -30,7 +30,7 @@ constexpr int kLeave = 10 * 24;                                 // hours Germany
 bool Campaign::meets(const Turn& t) const {
     std::string s = low(t.condition);
     if (t.choice) return t.choice > 0;
-    if (contains(s, {"player's choice"})) return false;
+    if (contains(s, {"player's choice"})) return !playerDecides || t.nation != player;
     std::vector<uint8_t> who;
     for (int i = 1; i < kNations; ++i) {
         std::string n = low(nations[size_t(i)].name);
@@ -55,6 +55,7 @@ void Campaign::happen(size_t index) {
     say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? 3 : 1, a.name + ": " + t.text, contains(low(t.text), {"hidden", "secret", "without announcement"})).other = t.against;
     if (!war_) return;
     Nation& b = nations[t.against];
+    const bool busy = b.foes;                                   // at war with somebody else before this
     for (Nation* n : {&a, &b}) if (!n->foes) {
         n->warSince = hour;
         auto& k = known[size_t(n - nations.data())];
@@ -77,7 +78,12 @@ void Campaign::happen(size_t index) {
         // Its small partners do not count: the others judge the one who leads the attack.
         bool partner = false;
         for (int n : at_war_) partner |= friends(t.nation, uint8_t(n)) && n != t.nation && enemies(uint8_t(n), t.against) && nations[size_t(n)].start > a.start;
-        if (t.what == Turn::Enter && !partner) cabinets.states.attacked(cabinets.power[t.nation], cabinets.power[t.against]);
+        if (t.what == Turn::Enter && !partner) {
+            const int by = cabinets.power[t.nation], him = cabinets.power[t.against];
+            // Some do not take up arms at all, as Denmark did not: then nobody is shot, and the other marches in.
+            if (by >= 0 && him >= 0 && t.against != player && !busy && !cabinets.states.resists(him, by)) stops(t.against, true, false, nations[t.against].name + ": gives way within hours, and its army stays in barracks");
+            cabinets.states.attacked(by, him);
+        }
         rebuild();
         return;
     }
@@ -129,7 +135,7 @@ void Campaign::history() {
         }
         happen(i);
     }
-    if (cabinets && hour % 24 == 6) govern();
+    if (cabinets && hour % 24 == 6) grow(), govern();
     pact();
 }
 

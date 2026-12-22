@@ -3,7 +3,7 @@
 #include <cmath>
 
 namespace sim {
-enum { pBombX = 45, pBombY };                        // beside 40 to 44, which stand as numbers below
+enum { pBombX = 45, pBombY, pFlak };                        // beside 40 to 44, which stand as numbers below
 
 float Battle::light() const {
     const int t = tick % 1440;                                  // half an hour or so of twilight on either side
@@ -33,17 +33,15 @@ float Battle::clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const {
 }
 
 void Battle::sky() {
-    bombed.clear(), bursts.clear(), blown.clear();
+    bombed.clear(), bursts.clear(), blown.clear(), downed.clear();
     if (!bridges.empty()) notice(), demolitions();
     std::erase_if(smokes, [&](const Smoke& s) { return s.until <= tick; });
     for (Smoke& s : smokes) if (!s.fixed) s.x += weather.windX, s.y += weather.windY;
     std::erase_if(fires, [&](const FireTask& f) { return f.end <= tick; });
 }
 
-// Ju 87s, each with one 250 kg and four 50 kg bombs. The fewer they can see, the wider they fall. Houses catch fire.
-// Effects are ours: most of the fifteen raids at Mokra hit nothing much but frightened horses and columns.
-void Battle::bomb(const Strike& s) {
-    if (!weather.flying || light() < 0.5f || visibility() < 1500) return;
+// The mark is picked when they come into sight, not when the bombs fall: a column that has left the road by then is lucky.
+void Battle::pick(Strike& s) {
     // Towards the enemy troops seen nearest to where they were sent.
     int32_t x = s.x * 10, y = s.y * 10;
     uint32_t whom = 0;
@@ -58,6 +56,33 @@ void Battle::bomb(const Strike& s) {
     const uint32_t key = uint32_t(s.x * 7919 + s.y);
     const float turn = unit(key, 40, 0) * 6.2832f, off = unit(key, 40, 1) * (best == INT64_MAX ? 4500 : 2000);
     x += int32_t(std::cos(turn) * off), y += int32_t(std::sin(turn) * off);
+    s.sentX = s.x, s.sentY = s.y, s.x = x / 10, s.y = y / 10, s.picked = true;
+}
+
+// Whoever has a weapon that reaches them fires. How well one gun does in a minute stands in weapons.tsv and is ours; the heavier ones have them under fire for some
+// two minutes, on the way in and out, machine guns only while they dive and pull out. They are hit after they have dropped: nobody turns back.
+void Battle::flak(const Strike& s) {
+    float hits = 0;
+    for (const Company& c : companies) {
+        if (c.side == s.side || c.gone() || c.state == State::Routed || c.state == State::Withdrawing) continue;
+        const CompanyType& ty = types[c.type];
+        const float d = std::hypot(float(c.x) / 10 - float(s.x), float(c.y) / 10 - float(s.y)), skill = (0.6f + 0.8f * float(c.experience) / 1000) * (1 - 0.85f * float(c.suppression) / 1000) * (c.moving ? 0.3f : 1.0f);
+        auto gun = [&](int w, int n, int store) { if (w >= 0 && n > 0 && c.ammo[store] > 0 && weapons[w].air > 0 && d < weapons[w].airRange) hits += float(n) * weapons[w].air * skill * (weapons[w].airRange >= 2000 ? 2.0f : 0.5f); };
+        for (int g = 0; g < kGroups; ++g) gun(ty.group[g].weapon, c.arms[g], g);
+    }
+    const int n = std::min(s.aircraft, draw(hits, uint32_t(s.x * 7919 + s.y), pFlak, int(s.side)));
+    if (!n) return;
+    planes[int(s.side)] += n, downed.push_back({s.side, tick, s.x, s.y, n});
+    events.push_back({tick, n == 1 ? std::string("A dive bomber is shot down") : std::to_string(n) + " dive bombers are shot down", -1, -1, int(s.side), s.x, s.y});
+}
+
+// Ju 87s, each with one 250 kg and four 50 kg bombs. The fewer they can see, the wider they fall. Houses catch fire.
+// Effects are ours: most of the fifteen raids at Mokra hit nothing much but frightened horses and columns.
+void Battle::bomb(const Strike& s) {
+    if (!weather.flying || light() < 0.5f || visibility() < 1500) return;
+    if (!s.picked) return;
+    const int32_t x = s.x * 10, y = s.y * 10;
+    const uint32_t key = uint32_t(s.x * 7919 + s.y);
     events.push_back({tick, std::to_string(s.aircraft) + " dive bombers attack", -1, -1, int(s.side), x / 10, y / 10});
     nearby(x, y, 5000, 5000, [&](int j, const Quick& q) {
         if (q.flags & fGone) return false;
@@ -72,7 +97,8 @@ void Battle::bomb(const Strike& s) {
         else for (int k = 0, n = draw(near * 0.05f, c.id, 41, int(key % 1000)); k < n; ++k) h.broken[int(unit(c.id, 42, k) * kKinds)]++;
         return false;
     });
-    bombed.push_back({s.side, tick, x / 10, y / 10, s.aircraft});
+    flak(s);
+    bombed.push_back(s);
     if (beats > 1) for (int k = 0; k < s.aircraft; ++k) {       // each its own aim, some hundred metres off
         auto off = [&](int purpose) { return int32_t((unit(key, purpose, k) + unit(key, purpose, k + 100) + unit(key, purpose, k + 200) - 1.5f) * 210); };
         tear(-1, -1, Torn::Load, x / 10 + off(pBombX), y / 10 + off(pBombY));

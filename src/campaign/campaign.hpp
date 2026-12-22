@@ -110,7 +110,7 @@ enum class Reason : uint8_t { None, Worn, Tired, NoSupply, TooStrong, NoWay, Nei
 // Where a division was and what it did at the end of an hour: what src/campaign/deploy.* needs to know to say where each of its
 // companies is now. Kept until it no longer matters: some hours after it has settled down.
 struct Post {
-    enum Kind : uint8_t { Rest, Line, Assault, March, Loading, Riding, Unloading, Battle, Gone } kind = Rest;
+    enum Kind : uint8_t { Rest, Line, Assault, March, Loading, Riding, Unloading, Battle, Gone, Garrison } kind = Rest;        // Garrison: at peace, in the barracks of its towns
     int8_t facing = 0;
     uint8_t slot = 0, slots = 1;                                // several of one side share a square's width: the how manieth of how many
     uint8_t shut = 0;                                           // the land behind it is not its own: staffs and columns stay close
@@ -370,6 +370,14 @@ struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; st
 // Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
 struct Deployment { int32_t hour = -1; uint8_t nation = 0; uint64_t against = 0; std::vector<int32_t> hqs, place; };       // hour of the attack, -1: none; each army, and the square at the border it goes to
 struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
+// A division that does not stand on the first day of a start in peace (growth.cpp). wave < 0: it is raised for good when `needs` hold; else it comes with that wave of the call-up.
+struct Growth {
+    Unit unit;
+    std::string from;                                           // id of the one that gives it its cadre
+    states::Facts needs;
+    int16_t after = 0, takes = 0;                               // days: from the last of them until the order, in history; from the order until it stands
+    int16_t wave = -1, days = 0, arms = 100;                    // days from the call-up until it can march; per cent of its weapons then
+};
 struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
 struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
 
@@ -392,6 +400,8 @@ public:
     std::vector<Change> changes;                                // what became of formations, in order of date
     std::vector<uint8_t> changed, joined;                       // [changes], [later]: 0 to come, 1 done, 2 not any more
     std::map<std::string, int32_t> left;                        // strength of units at the end of their life, thousandths, for those raised from them
+    std::vector<Growth> growth;                                 // nor this
+    std::vector<int32_t> grown;                                 // [growth]: -1 to come, then the day it stands; -2 it is there
     std::vector<Unit> later;                                    // divisions raised after the start; they join `units` when ready
     std::vector<TroopType> troopTypes;                          // nor these
     std::vector<Troop> troops;                                  // of corps and armies, lent to divisions
@@ -491,6 +501,9 @@ public:
     bool resting(int unit) const;                               // at that, or being turned into another kind
     Progress progress(int unit) const;
     // Treaties (terms.cpp). settle() ends a war between the two if there is one, and hands the areas over; it asks nobody.
+    // This country fights no more: its men go home (`home`) or into captivity, and what each side holds it keeps.
+    // truce: its enemies are at peace with it from now on. Without it the enemy goes on taking the country, which nobody defends.
+    void stops(uint8_t nation, bool home, bool truce, const std::string& text);
     void settle(const Terms& t);
     void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
@@ -505,6 +518,12 @@ public:
     // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
     void callUp(uint8_t nation, int upTo);
     void standDown(uint8_t nation);                             // everybody home again in two weeks, with the men he has in peace
+    void grow();                                                // once a day: what the others raise
+    bool join(Growth& g, bool called);
+    void muster(uint8_t nation, int upTo);
+    void disperse(Unit& u);
+    int lists(uint8_t nation) const;
+    int64_t listed(uint8_t nation, int days) const;             // men of divisions that are only lists of names, and could stand so soon after an order
     int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
     void assignWaves(uint8_t nation, bool mobilised);           // for whoever makes a start: the best trained divisions are in the first waves
@@ -533,10 +552,13 @@ public:
     states::View view() const;                                  // what governments are shown
     std::vector<states::Act> acts;                              // what governments did in the last week, the newest last
     std::vector<states::States::Paper> asks() const { return cabinets ? cabinets.states.asks() : std::vector<states::States::Paper>(); }        // what the player's own state wants of him
-    void answer(int row, states::Reply r, int days = 0) { if (cabinets) cabinets.states.answer(row, r, days); }
-    void setDay(int question, int32_t day) { if (cabinets) cabinets.states.set(question, day); }       // his moves in a crisis of his state; what comes of them is seen in the morning
-    void drop(int question) { if (cabinets) cabinets.states.drop(question); }
-    void force(int question) { if (cabinets) cabinets.states.force(question); }
+    void answer(int row, states::Reply r, int days = 0) { if (cabinets && playerDecides) cabinets.states.answer(row, r, days); }
+    // Who decides on war and peace is open (docs/prewar.md, section 2, question 1; the proposal is the player). False: his government does as it means to and
+    // he is told; his orders in its crises are not heard, and an attack it decides on is not laid before him.
+    static inline bool playerDecides = true;
+    void setDay(int question, int32_t day) { if (cabinets && playerDecides) cabinets.states.set(question, day); }       // his moves in a crisis of his state; what comes of them is seen in the morning
+    void drop(int question) { if (cabinets && playerDecides) cabinets.states.drop(question); }
+    void force(int question) { if (cabinets && playerDecides) cabinets.states.force(question); }
     std::string place(int cell) const;                          // "Radom", "north of Radom"
 
     // Open a sector as a company battle: its units stand still here until the result comes back.
@@ -730,7 +752,7 @@ struct Start {                                                  // one line of d
 };
 std::vector<Start> readStarts(const Files& f);                  // the first is the usual one; there is always one
 // start: Start::id, or "" for the usual one.
-bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "");
+bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "", const std::string& country = "");       // country: whose player it is, as the map calls it; empty: Germany
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder
 
 }  // namespace campaign

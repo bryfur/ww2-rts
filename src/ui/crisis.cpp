@@ -1,5 +1,6 @@
 // Governments on the desk: what the Chancellery wants to do and asks for, and a crisis between states while it lasts. Shown is only
 // what our diplomats report and what everybody can see; what a government is ready for behind its doors stays there.
+#include "campaign/chancellery.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
 #include "calendar.hpp"
@@ -15,22 +16,19 @@ static int question(const Campaign& c, const std::string& id) { return c.cabinet
 static bool lasts(const States::Crisis& k) { return k.stage > States::Quiet && k.stage < States::Settled; }
 
 // One switch for all of it. Until the campaign has it, the player decides.
-template <class C> static bool playerDecides() { if constexpr (requires { C::playerDecides; }) return C::playerDecides; else return true; }
-bool Ui::decides() { static const bool governed = std::getenv("WW2_GOVERNED") != nullptr; return !governed && playerDecides<Campaign>(); }       // the variable is for tests of the other way
+bool Ui::decides() { return Campaign::playerDecides; }
 
-// The papers that the governments bring, made anew every hour; answers go to where they are decided.
+bool Ui::calm(const app::Game& g) {
+    const Campaign& c = *g.war;
+    if (c.war(g.nation)) return false;
+    if (!c.cabinets) return true;
+    const int me = c.cabinets.power[g.nation];
+    for (size_t i = 0; i < c.cabinets.data->questions.size(); ++i) if (const auto& k = c.cabinets.states.crisis(int(i)); k.stage >= States::Talks && lasts(k) && (k.claimant == me || c.cabinets.data->questions[i].target == me)) return false;
+    return true;
+}
+// The crises of the player's state, made anew every hour. What his own government asks of him is written in src/campaign/chancellery.cpp.
 void Ui::governments(app::Game& g) {
     Campaign& c = *g.war;
-    for (size_t k = 0; k < g.answers.size();) {
-        const app::PaperAnswer a = g.answers[k];
-        if (!a.id.starts_with("ask:")) { ++k; continue; }
-        g.answers.erase(g.answers.begin() + long(k)), std::erase_if(g.papers, [&](auto& q) { return q.id == a.id; });
-        if (!c.cabinets) continue;
-        const int row = c.cabinets.data->row(a.id.substr(4, a.id.find('@') - 4));
-        if (row < 0) continue;
-        c.answer(row, a.answer == 0 ? states::Reply::Go : a.answer == 1 ? states::Reply::Later : states::Reply::No, 90), wroteAt_ = -1;
-        g.report("chancellery " + c.cabinets.data->acts[size_t(row)].id + (a.answer == 0 ? ": yes" : a.answer == 1 ? ": not yet" : ": no"));
-    }
     if (!c.cabinets || c.hour * 2 + (endShown_ && !end_) == wroteAt_) return;
     const auto& d = *c.cabinets.data;
     std::vector<std::string> open;
@@ -39,22 +37,6 @@ void Ui::governments(app::Game& g) {
         for (auto& o : g.papers) if (o.id == q.id) { q.hour = o.hour; o = std::move(q); return; }
         g.papers.push_back(std::move(q));
     };
-    if (g.front) for (auto& a : c.asks()) {
-        const auto& r = d.acts[size_t(a.row)];
-        const std::string act = "act:" + std::to_string(a.row) + ":", named = "act:" + r.id + ":";          // the war economy writes it, with prices: then this one is not wanted
-        if (std::any_of(g.papers.begin(), g.papers.end(), [&](auto& o) { return o.id.starts_with(act) || o.id.starts_with(named); })) continue;
-        app::Paper q;
-        q.id = "ask:" + r.id + "@" + std::to_string(a.due), q.from = "Reich Chancellery", q.title = r.text, q.hour = c.hour, q.due = a.due * 24;
-        if (r.what == states::Row::Claim) for (int about : r.about) {
-            const auto& w = d.questions[size_t(about)];
-            q.text += (q.text.empty() ? "" : "\n") + capital(w.title) + (w.target >= 0 ? ", in " + d.powers[size_t(w.target)].name + "." : ".");
-            for (auto& line : reported(c, about)) q.text += "\n" + line;
-        }
-        if (q.text.empty()) q.text = "The Chancellery asks for the consent of the High Command.";
-        q.answers = {{"Agreed", "On " + dateOf(a.due) + "."}, {"Not yet", "It comes back after three months."}, {"No", "The claim rests for four to nine months, then it is raised again."}};
-        if (!decides()) q.kind = app::Paper::Notice, q.state = true, q.answers.clear(), q.text += "\nThe Chancellery has decided it, for " + dateOf(a.due) + ".";
-        put(std::move(q));
-    }
     for (size_t i = 0; i < d.questions.size(); ++i) {
         const auto& k = c.cabinets.states.crisis(int(i));
         const auto& w = d.questions[i];
@@ -70,6 +52,7 @@ void Ui::governments(app::Game& g) {
         if (!mine || !g.front) continue;                                    // of what others have with one another the diary tells
         app::Paper q;
         q.id = "crisis:" + w.id + "@" + std::to_string(k.opened), q.kind = app::Paper::Notice, q.from = "Foreign Office", q.title = capital(w.title), q.hour = c.hour, q.due = c.hour + 48;
+        q.placed = campaign::placeOf(c, int(i), q.x, q.y);
         put(std::move(q));
         // A turn in it is worth a slip.
         const int turn = int(k.stage) * 100000 + (k.due < 0 ? 0 : k.due);
@@ -78,7 +61,7 @@ void Ui::governments(app::Game& g) {
             call(g, capital(w.title) + ": " + kStage[int(k.stage)] + ".", k.due >= c.hour / 24 ? "Until " + dateOf(k.due) + "." : "", {}, DeskPaper), wirePaper_ = open.back(), g.report("crisis " + w.id + ": " + kStage[int(k.stage)]), sound::play(sound::Cue::Telephone);
         }
     }
-    std::erase_if(g.papers, [&](auto& q) { return (q.id.starts_with("ask:") || q.id.starts_with("crisis:")) && std::find(open.begin(), open.end(), q.id) == open.end(); });
+    std::erase_if(g.papers, [&](auto& q) { return q.id.starts_with("crisis:") && std::find(open.begin(), open.end(), q.id) == open.end(); });
 }
 // One line for each government of whom more than words is to be expected, the most dangerous first.
 std::vector<std::string> Ui::reported(const Campaign& c, int about) const {
@@ -164,6 +147,7 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     }
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 212 * s, y0 + high - 44 * s, e - 108 * s, y0 + high - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
-    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this] { open_.clear(), forcing_ = -1; }, kInk, "read:away");
+    if (q.placed) button(p, {x, y0 + high - 44 * s, x + 104 * s, y0 + high - 18 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
+    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1; }, kInk, "read:away");
 }
 }  // namespace ui

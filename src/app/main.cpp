@@ -35,6 +35,7 @@ struct Options {
     double rain = -1;                                   // so many mm an hour from a low sky, whatever the weather is, for pictures
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     std::string start;                                  // an id of data/starts.tsv
+    std::string country;                                // whose player, by the map's name; empty: Germany
     int owners = -1;                                    // whose land it is, as history had it on this day (see src/calendar.hpp); -1: as the map has it
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     bool hashes = false;                                // print the war's hash hour by hour
@@ -141,6 +142,7 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
+    world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
     terrain_.patient = game_.patient;
@@ -327,6 +329,7 @@ int App::play() {                                       // sixty frames to the s
         struct Seen { double at; std::vector<uint8_t> px; };
         std::vector<Seen> seen;                         // written when all is over: that takes longer than a picture may
         std::filesystem::create_directories("shots/film");
+        const bool patient = std::exchange(game_.patient, false);      // scripts wait for ruins and craters; a player does not, and it is his picture that is wanted
         const auto begin = Clock::now();
         double last = 0, still = -1, worst = 0, before = 0;
         std::vector<double> parts;                      // of the longest frame, as WW2_SLOW prints them
@@ -342,6 +345,7 @@ int App::play() {                                       // sixty frames to the s
             printf("%s %.2f s, from %.0f m: %s%s, %d tiles, %d things, %.2f + %.2f million triangles, longest frame %.0f ms, %.0f of it before drawing\n", name.c_str(), now, cam_.dist, settled() ? "settled" : "land coming in", game_.loading ? ", troops being worked out" : "", terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, worst * 1000, before * 1000);
             gpu_.waitIdle(), seen.push_back({now, gpu_.readBack()}), ++k;
         }
+        game_.patient = patient;
         printf("%s: at rest after %.2f s; parts of the longest frame, ms worked", name.c_str(), still);
         for (double q : parts) printf(" %.1f", q);
         puts("");
@@ -365,7 +369,7 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) {
+        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < (opt_.still ? 150 : 25); ++n) {        // a still picture is for comparing: on a busy machine it needs its time
             time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
             if (n > 40 && game_.loading) std::this_thread::sleep_for(std::chrono::milliseconds(15));       // leave the processor to those who are being waited for: drawing may be in software
         }
@@ -497,7 +501,8 @@ int App::run(const Options& o) {
         for (auto& x : all) if (x.id == o.start) s = x;
         game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
     }
-    if (o.battle && game_.start.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    game_.country = o.country == "Germany" ? "" : o.country;
+    if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
@@ -606,6 +611,7 @@ int main(int argc, char** argv) {
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
         else if (a == "--start") o.start = value();
+        else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
@@ -650,6 +656,7 @@ int main(int argc, char** argv) {
                 "[--advance MINUTES] "
                 "[--hashes] "
                 "[--companies] "
+                "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
                 "[--no-hud] "
                 "[--bare] "

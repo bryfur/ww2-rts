@@ -271,7 +271,7 @@ def paints(top, under, spots=None, line=None, engine=None, **k):
     m = mats.mat
     c = mats.coats(top)
     c.update(paint=lambda: skin(top, under, spots, line=line, **k), paint2=lambda: skin(top, under, None, 'plain', line), blade=lambda: m.paint((.20, .22, .20), 'blade', .3, .05, mud=0), black=lambda: m.marking((.09, .09, .09), 'black', .15), white=lambda: m.marking((.88, .88, .85), 'white', .15),
-             yellow=lambda: m.marking((.78, .62, .16), 'yellow', .15), blue=lambda: m.marking((.13, .20, .38), 'blue', .15), paleblue=lambda: m.marking((.22, .36, .60), 'paleblue', .15), orange=lambda: m.marking((.82, .42, .12), 'orange', .15), wire=lambda: m.steel((.20, .20, .20), 'wire', .6, 0, 0, 0), star=lambda: m.marking((.70, .13, .10), 'star', .15), red=lambda: m.marking((.62, .14, .11), 'red', .15), canopy=lambda: m.glass((.30, .36, .40), 'canopy'), steel=lambda: m.steel((.24, .24, .25), 'steel', .45, .1, .05, .1), engine=lambda: m.steel((.17, .165, .16), 'engine', .6, .05, .1, .1),
+             yellow=lambda: m.marking((.78, .62, .16), 'yellow', .15), blue=lambda: m.marking((.13, .20, .38), 'blue', .15), paleblue=lambda: m.marking((.22, .36, .60), 'paleblue', .15), orange=lambda: m.marking((.82, .42, .12), 'orange', .15), wire=lambda: m.steel((.20, .20, .20), 'wire', .6, 0, 0, 0), star=lambda: m.marking((.70, .13, .10), 'star', .15), red=lambda: m.marking((.62, .14, .11), 'red', .15), canopy=lambda: m.glass((.30, .36, .40), 'canopy'), screen=lambda: m.glass((.155, .19, .21), 'screen'), steel=lambda: m.steel((.24, .24, .25), 'steel', .45, .1, .05, .1), engine=lambda: m.steel((.17, .165, .16), 'engine', .6, .05, .1, .1),
              soot=lambda: m.steel((.10, .095, .09), 'soot', .8, .1, 0, .1), rubber=lambda: m.rubber(dust=.3, mud=.1), bare=lambda: m.steel((.60, .61, .62), 'bare', .35, .02, .05, .1))
     return c
 
@@ -472,8 +472,11 @@ def leg(h, x, y, r, w, top, rear=None, mat='paint2'):
 
 def windscreen(h, x, z, w=.20, t=.32):
     """Before an open cockpit, whose dark hole lies behind it."""
-    h.sheet([(x, -w, z), (x, w, z), (x - .22, w * .8, z + t), (x - .22, -w * .8, z + t)], [(0, 1, 2, 3)], .01, 'canopy'); h.lathe([(0, w * 1.45), (.012, w * 1.3)], 12, 'soot', at(x - .45, 0, z - .015, ry=-90))
-    for s in (-1, 1): h.sheet([(x, s * w, z), (x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], [(0, 1, 2) if s > 0 else (2, 1, 0)], .01, 'canopy')
+    h.sheet([(x, -w, z), (x, w, z), (x - .22, w * .8, z + t), (x - .22, -w * .8, z + t)], [(0, 1, 2, 3)], .01, 'screen'); h.lathe([(0, w * 1.45), (.012, w * 1.3)], 12, 'soot', at(x - .45, 0, z - .015, ry=-90))
+    for s in (-1, 1): h.sheet([(x, s * w, z), (x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], [(0, 1, 2) if s > 0 else (2, 1, 0)], .01, 'screen')
+    with h.levels(0, 1):                                        # its frame: round the edge, and a post on each side
+        h.sweep([(x + .004, -w, z), (x - .216, -w * .8, z + t), (x - .216, w * .8, z + t), (x + .004, w, z)], .010, 'paint', 4)
+        for s in (-1, 1): h.sweep([(x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], .009, 'paint', 4)
 
 
 def turret(h, x, z, r, height, guns=1, back=True, y=0):

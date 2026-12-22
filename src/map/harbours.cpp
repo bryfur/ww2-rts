@@ -9,6 +9,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
+#include <sstream>
 #include <unordered_map>
 #include <zstd.h>
 
@@ -170,6 +172,69 @@ void World::shapeHarbours(int level, double X, double Y, Tile& t) const {
             if (wet) o[0] = Water | Water << 4, o[1] = 0;
             else if (quays && s > 0 && (s < 34 || (o[0] & 15) == Water)) o[0] = Built | Built << 4, o[1] = 0;
         }
+    }
+}
+
+void World::openShores(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    const std::string all(std::istreambuf_iterator<char>(f), {});
+    if (all.empty()) return;
+    add(all.data(), all.size());
+    std::istringstream in(all);
+    for (std::string l; std::getline(in, l);) {
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (l.empty() || l[0] == '#' || c.size() < 3 || c[0] == "kind") continue;
+        Patch p{c[0] == "water" ? int(Water) : c[0] == "beach" ? int(Bare) : c[0] == "sea" ? int(kOpenSea) : c[0] == "river" ? int(kRiverPort) : int(Grass), {}, 1e18, 1e18, -1e18, -1e18};
+        for (const char* s = c[2].c_str(); *s;) {
+            char* e;
+            const double lon = std::strtod(s, &e), lat = std::strtod(e, &e);
+            if (e == s) break;
+            double x, y;
+            project(lon, lat, x, y), p.xy.push_back(x), p.xy.push_back(y);
+            p.x0 = std::min(p.x0, x), p.x1 = std::max(p.x1, x), p.y0 = std::min(p.y0, y), p.y1 = std::max(p.y1, y);
+            s = *e == ';' ? e + 1 : e;
+        }
+        if (p.xy.size() >= 6) patches_.push_back(std::move(p));
+    }
+}
+
+namespace {
+template <class P> bool holds(const P& p, double x, double y) {
+    if (x < p.x0 || y < p.y0 || x > p.x1 || y > p.y1) return false;
+    bool in = false;
+    for (size_t i = 0, n = p.xy.size() / 2, j = n - 1; i < n; j = i++)
+        if ((p.xy[2 * i + 1] > y) != (p.xy[2 * j + 1] > y) && x < (p.xy[2 * j] - p.xy[2 * i]) * (y - p.xy[2 * i + 1]) / (p.xy[2 * j + 1] - p.xy[2 * i + 1]) + p.xy[2 * i]) in = !in;
+    return in;
+}
+}  // namespace
+int World::shoreAt(double x, double y) const {
+    for (size_t k = patches_.size(); k--;) if (patches_[k].as < kCovers && holds(patches_[k], x, y)) return patches_[k].as;
+    return -1;
+}
+bool World::patchAt(int as, double x, double y) const {
+    for (auto& p : patches_) if (p.as == as && holds(p, x, y)) return true;
+    return false;
+}
+
+// Land stays what it is, but for water in it; sand and sea are made.
+void World::shapeShores(int level, double X, double Y, Tile& t) const {
+    const double size = tileSize(level), c = size / kCells;
+    if (level < 8) return;
+    bool any = false;
+    for (auto& p : patches_) any |= p.as < kCovers && p.x1 + c > X && p.y1 + c > Y && p.x0 - c < X + size && p.y0 - c < Y + size;
+    if (!any) return;
+    for (int v = 0; v < kCoverN; ++v) for (int u = 0; u < kCoverN; ++u) {
+        const int k = shoreAt(X + (u - 0.5) * c, Y + (v - 0.5) * c);
+        uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+        if (k < 0 || (k == Grass && (o[0] & 15) != Water && (o[0] >> 4 != Water || !o[1]))) continue;
+        o[0] = uint8_t(k | k << 4), o[1] = 0;
+    }
+    for (int j = 0; j < kHeightN; ++j) for (int i = 0; i < kHeightN; ++i) {
+        const int k = shoreAt(X + (i - 1) * c, Y + (j - 1) * c);
+        if (k < 0) continue;
+        uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+        if (k == Water) h = kSea; else h = std::max<uint16_t>(h, uint16_t(kSea + (k == Bare ? 8 : 18)));
     }
 }
 

@@ -14,22 +14,24 @@ constexpr size_t kArms = size_t(Arm::Count);
 // Sources: English Wikipedia, read on 22 December 2026, by article and number of the version. Speeds and ranges stand there unless said otherwise.
 //   Rifle       Karabiner 98k, 1390401364: 760 m/s, 4,700 m with the s.S. ball; 7.92x57mm Mauser, 1390125841: 12.8 g at 760
 //   Mg34        MG 34, 1387414438: 765 m/s with s.S., 4,700 m. The MG 13 fired the same: taken as equal
-//   Wz30        Ciezki karabin maszynowy wz. 30, 1379701953: 845 m/s. Wz28: Rkm wz. 28, 1392446831: 853 m/s. Their ball of 10 g from memory
-//   AtRifle     Wz. 35 anti-tank rifle, 1379746812: 1,275 m/s. The bullet of 14.6 g from memory
+//   Wz30        Ciezki karabin maszynowy wz. 30, 1379701953: 845 m/s. Wz28: Rkm wz. 28, 1392446831: 853 m/s. Their ball: 7.92x57mm Mauser, as above,
+//               has 9.9 g for the standard cartridge made in Poland between the wars
+//   AtRifle     Wz. 35 anti-tank rifle, 1379746812: 1,275 m/s; 7.92x107mm DS, 1282173732: 14.6 g
 //   Mortar      8 cm Granatwerfer 34, 1387530940: 3.5 kg, 174 m/s, 2,400 m; Brandt Mle 27/31, 1372083536: 174 m/s
-//   Gun37       3.7 cm Pak 36, 1392545013: 745 m/s; Bofors 37 mm, 1367505723: 739 to 810 by model and shot. One gun for both, in between
-//   Gun75Short  7.5 cm KwK 37, 1390104411: 385 m/s, 6,200 m
-//   Gun75       Canon de 75 modele 1897, 1374298072: 500 m/s, 11,000 m
-//   Gun105      10.5 cm leFH 18, 1390853483: 470 m/s with the greatest charge, 10,675 m
-// Still from memory: the tankette's Hotchkiss (735 m/s), the 2 cm gun (780 m/s, 148 g; the article on the KwK 30 has its explosive shells only, at 888 and more),
-// and the weights of the shells of 37, 75 and 105 mm.
+//   Gun20       2 cm KwK 30, 1332475757: Panzergranatpatrone 39, 148 g at 780 m/s
+//   Gun37       3.7 cm Pak 36, 1392545013: 745 m/s, 0.685 kg; Bofors 37 mm, 1367505723: 739 to 810 by model and shot. Its shell 0.70 kg: Polish Wikipedia, 37 mm armata przeciwpancerna Bofors, 81083500. One gun for both, in between
+//   Gun75Short  7.5 cm KwK 37, 1390104411: 385 m/s, 6,200 m, 6.80 kg
+//   Gun75       Canon de 75 modele 1897, 1374298072: 500 m/s, 11,000 m; its shells 5.4 kg (high explosive), 7.24 (shrapnel); 6.2 is ours, between them
+//   Gun105      10.5 cm leFH 18, 1390853483: 470 m/s with the greatest charge, 10,675 m, 14.81 kg (high explosive)
+// The articles on the leFH 18, the canon de 75, the KwK 37 and the 7.92x57 were read a second time that day for the weights, without the number of the version.
+// Still from memory: the speed of the tankette's Hotchkiss, 735 m/s, and that it fired the heavy ball. Hotchkiss Mle 1914, 1379961600, has 724 m/s for the French gun.
 // `drag` is ours: set so that the greatest ranges come out as above (test_physics).
 const Gun guns[] = {
     /* Rifle      */ {760, 0.0128f, 0.00792f, 1.05f, 1, false},
     /* Mg34       */ {765, 0.0128f, 0.00792f, 1.05f, 1, false},
     /* Mg13       */ {765, 0.0128f, 0.00792f, 1.05f, 1, false},
-    /* Wz30       */ {845, 0.0100f, 0.00792f, 1.15f, 1, false},
-    /* Wz28       */ {853, 0.0100f, 0.00792f, 1.15f, 1, false},
+    /* Wz30       */ {845, 0.0099f, 0.00792f, 1.15f, 1, false},
+    /* Wz28       */ {853, 0.0099f, 0.00792f, 1.15f, 1, false},
     /* Hotchkiss  */ {735, 0.0128f, 0.00792f, 1.05f, 1, false},
     /* AtRifle    */ {1275, 0.0146f, 0.00792f, 1.15f, 1, false},
     /* Mortar     */ {174, 3.5f, 0.081f, 0.85f, 0.38f, true},

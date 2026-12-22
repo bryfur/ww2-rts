@@ -287,11 +287,6 @@ void Models::begin(float pixel) {
     std::fill(pixels_.begin(), pixels_.end(), 0.0f);
     if (gpu_) arrive();
 }
-// How many pixels it covers, roughly: a ball around it, seen from so far.
-float Models::covers(const Pack::Model& m, float scale, float dist) const {
-    const float across = std::hypot(m.ext[0], m.ext[1], m.ext[2]) * 0.5f * scale / (std::max(dist, 5.0f) * pixel_);
-    return across * across;
-}
 uint32_t Models::Instance::thrown(Vec3 d, float strength) {       // as shaders/models_light.glsl reads it
     const auto much = uint32_t(std::clamp(strength, 0.0f, 1.0f) * 15 + 0.5f);
     const float l = std::fabs(d.x) + std::fabs(d.y) + std::fabs(d.z);
@@ -299,6 +294,11 @@ uint32_t Models::Instance::thrown(Vec3 d, float strength) {       // as shaders/
     float x = d.x / l, y = d.y / l;
     if (d.z < 0) { const float w = x; x = (1 - std::fabs(y)) * (x >= 0 ? 1.0f : -1.0f), y = (1 - std::fabs(w)) * (y >= 0 ? 1.0f : -1.0f); }
     return uint32_t((x + 1) * 31.5f + 0.5f) | uint32_t((y + 1) * 31.5f + 0.5f) << 6 | much << 12;
+}
+// How many pixels it covers, roughly: a ball around it, seen from so far.
+float Models::covers(const Pack::Model& m, float scale, float dist) const {
+    const float across = std::hypot(m.ext[0], m.ext[1], m.ext[2]) * 0.5f * scale / (std::max(dist, 5.0f) * pixel_);
+    return across * across;
 }
 void Models::add(const Instance& i, float dist, bool broken) {
     const Pack::Model& m = pack_.models[i.model];

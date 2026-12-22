@@ -14,12 +14,14 @@ wait 0.6
 shot save-2-group
 key 4                               # sixty times real time
 wait 6
+key Escape                          # takes back what is drafted for him, then lets go of him, then opens the menu
+wait 0.4
 key Escape
-wait 0.7
+wait 0.4
 key Escape
 wait 0.7
 shot save-4-menu
-click 469 385                       # Save
+click 469 380                       # Save
 wait 2
 shot save-5-saved
 reload
@@ -27,7 +29,7 @@ wait 1
 key Escape
 wait 1
 shot save-6-reloaded
-click 469 428                       # Open
+click 469 422                       # Open
 wait 1
 shot save-7-list
 click 520 270

@@ -63,10 +63,9 @@ def gate(l, ruin=False):                                                # guard 
         for a, b, y0, y1 in ((1.45, 4.4, -2.95, .2), (7.55, 4.7, -2.95, .2)): [m.beam((a, y0, z), (b, y1, z), .06, .08, 'flat', STEEL, ends=False) for z in (.3, 1.2, 2.3)]; [m.beam((a + (b - a) * t, y0 + (y1 - y0) * t, .2), (a + (b - a) * t, y0 + (y1 - y0) * t, 2.5), .04, .04, 'flat', STEEL, ends=False) for t in np.linspace(0, 1, 13 if l == 0 else 5)] if l < 2 else None
         m.box(8.45, -3.05, .2, 9.95, -2.9, 2.2, 'boards', .8); w = House(m, l, 1.3, 1.2, 2.4, 'boards', (1.3, 1.3, 1.25), 0, 2.4, -4.6); w.walls(); m.poly([(*p, 2.4) for p in around(2.4, -4.6, .95, 4, math.pi / 4)], 'felt', .9); w.cell('f', 0, .1, .8, 2.0, 'dark', 1)     # sentry box
     m.shadow(rays=18 if l < 2 else 8); return m
-def square(l):                                                          # 40 x 40 of rolled cinders, for drill; several side by side
-    m = Mesh(1); m.coarse = l > 1; n = (4, 2, 1, 1)[l]; r = random.Random(4)
-    for i in range(n):
-        for j in range(n): x, y, s = -20 + 40 * i / n, -20 + 40 * j / n, 40 / n; m.poly([(x, y, .05), (x + s, y, .05), (x + s, y + s, .05), (x, y + s, .05)], 'flat', dim((.155, .145, .135), r.uniform(.93, 1.07)))
+def square(l):                                                          # 10 x 10 of rolled cinders, for drill; many side by side, each lying on the ground as it finds it, with a skirt for where the next lies lower
+    m = Mesh(1); q = [(-5.1, -5.1, .12), (5.1, -5.1, .12), (5.1, 5.1, .12), (-5.1, 5.1, .12)]; m.poly(q, 'flat' if l else 'dirt', (.155, .145, .135) if l else (.80, .84, .92))
+    if l < 2: [m.poly([(a[0] * 1.03, a[1] * 1.03, -.5), (b[0] * 1.03, b[1] * 1.03, -.5), b, a], 'flat', (.14, .13, .115)) for a, b in zip(q, q[1:] + q[:1])]
     return m
 def butt(l):                                                            # end of a rifle range: 30 m of earth wall 5.5 m high, sleepers in front, the pit with targets on poles
     m = Mesh(0); m.coarse = l > 1; n = (12, 7, 4, 2)[l]; r = random.Random(8); X = [-15 + 30 * i / n for i in range(n + 1)]; P = [(-3.2, 0), (-1.6, 5.5), (1.2, 5.6), (7.5, 0)]; Z = [r.uniform(.94, 1.04) for _ in X]

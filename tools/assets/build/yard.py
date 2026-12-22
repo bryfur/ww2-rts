@@ -60,15 +60,7 @@ def haystack(l, v=0):                                                   # hay ro
     m = Mesh(0)
     if v == 0: mound(m, l, [(1.45, -.2), (1.70, .5), (1.62, 1.4), (1.20, 2.4), (.55, 3.2), (.02, 3.55)], 12, 'thatch', (1.0, .98, .72), 3, .05)
     elif v == 1: mound(m, l, [(1.15, -.2), (1.25, .4), (1.05, 1.2), (.6, 1.9), (.02, 2.3)], 10, 'thatch', (1.05, 1.0, .75), 5, .07)
-    else:
-        L, D = 9.0, 4.2
-        r = random.Random(8); X = max(3 - (l == 3), round(9 / (1, 2.2, 4.5, 9)[l])); prof = [(2.0, -.3), (2.2, 1.2), (2.25, 2.3), (1.5, 3.5), (.7, 4.2), (0, 4.45)]; prof = prof if l < 2 else [prof[0], prof[2], prof[-1]]
-        def at(i, s, k): x = -4.5 + 9.0 * i / X; y, z = prof[k]; e = 1 - .18 * (abs(x) / 4.5) ** 6; j = random.Random(i * 31 + k * 7 + (s > 0)); return (x * (1 - .05 * z / 4.4) + j.uniform(-.08, .08), s * y * e * (1 + j.uniform(-.04, .04)), z * e + j.uniform(-.05, .05) * (k > 0))
-        for s in (-1, 1):
-            for i in range(X):
-                for k in range(len(prof) - 1): f = [at(i, s, k), at(i + 1, s, k), at(i + 1, s, k + 1), at(i, s, k + 1)]; f = f if s < 0 else f[::-1]; [m.poly([f[0], *t], 'thatch', (1.12, 1.06, .80), .3, (1, 0, 0), plain=l > 2) for t in ((f[1], f[2]), (f[2], f[3])) if len({tuple(round(c, 3) for c in p) for p in (f[0], *t)}) == 3]
-        for e, i in ((-1, 0), (1, X)):
-            P = [at(i, -1, k) for k in range(len(prof))] + [at(i, 1, k) for k in range(len(prof) - 2, -1, -1)]; P = P if e < 0 else P[::-1]; m.poly(P, 'thatch', (1.05, 1.0, .76), .3, (0, e, 0), plain=l > 2)
+    else: return rick(l)
     if l == 0 and v < 2: m.pole((0, 0, 2), (0, 0, (4.1, 2.8)[v]), .05, .04, 4, 'boards', .8)
     m.shadow(rays=24, dirt=0); return m
 def brog(l):                                                            # hay under a roof that slides on four poles
@@ -88,10 +80,65 @@ def woodpile(l, v=0):
         r = random.Random(12)
         for i in range((14, 7)[l]): a = 6.283 * i / (14, 7)[l]; m.pole((1.15 * math.cos(a), 1.15 * math.sin(a), -.1), (r.uniform(-.12, .12), r.uniform(-.12, .12), r.uniform(2.6, 3.4)), .07, .035, 4 if l == 0 else 3, 'boards', r.uniform(.75, 1.05), cap=False)
     m.shadow(rays=16, dirt=.1); return m
-def dung(l):                                                            # straw and dung, forked up square and steaming
-    m = Mesh(0); mound(m, l, [(2.05, -.15), (1.95, .30), (1.55, .85), (.8, 1.1), (.02, 1.15)], 14, 'thatch', (.36, .29, .22), 21, .16, 1.35)
-    if l == 0: r = random.Random(5); [mound(m, 1, [(.55, .2), (.35, 1.0 + .3 * i), (.02, 1.15 + .3 * i)], 7, 'thatch', (.62, .54, .38), 30 + i, .10) for i in range(1)]
+import kit                                                              # its cross() is hidden here by the wooden one
+def cloth(m, l, R, mat, tint, along='up', cap=True):
+    """A body of rings (lists of as many points each, from the ground up, against the clock), its normals soft, the picture laid round it without a break. along: 'up' the fibres run round the body, 'round' they run upwards."""
+    n = len(R[0]); mid = [tuple(sum(p[i] for p in r) / n for i in range(3)) for r in R]; N = {}; near = lambda p: tuple(round(x, 4) for x in p); F = []
+    for a, b in zip(R, R[1:]):
+        for k in range(n):
+            j = (k + 1) % n; q = [a[k], a[j], b[j], b[k]]
+            for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                if math.dist(t[0], t[1]) > 1e-3 and math.dist(t[1], t[2]) > 1e-3 and math.dist(t[2], t[0]) > 1e-3:
+                    w = kit.cross(sub(t[1], t[0]), sub(t[2], t[0])); [N.__setitem__(near(p), add(N.get(near(p), (0, 0, 0)), w)) for p in t]
+    for p in R[-1]: N[near(p)] = add(N.get(near(p), (0, 0, 0)), (0, 0, .5 * math.sqrt(dot(N.get(near(p), (0, 0, 0)), N.get(near(p), (0, 0, 0))))))
+    def soft(q):
+        def f(p): W = [(1 / (math.dist(p, c) ** 2 + 1e-6), unit(N.get(near(c), (0, 0, 1)))) for c in q]; return unit(tuple(sum(w * v[i] for w, v in W) for i in range(3)))
+        return f
+    u = [0.0]                                                           # how far round, measured on the widest ring
+    wide = max(R, key=lambda r: sum(math.dist(r[k], r[k - 1]) for k in range(n)))
+    for k in range(n): u.append(u[-1] + math.dist(wide[k], wide[(k + 1) % n]))
+    up = 0.0
+    for a, b in zip(R, R[1:]):
+        tall = sum(math.dist(p, q) for p, q in zip(a, b)) / n
+        for k in range(n):
+            j = (k + 1) % n; q = [a[k], a[j], b[j], b[k]]; g = lambda p: up + tall * min(1, max(0, (p[2] - (a[k][2] + a[j][2]) / 2) / max(.05, (b[k][2] + b[j][2] - a[k][2] - a[j][2]) / 2)))
+            r = unit(sub(q[1], q[0])); w = normal([p for i, p in enumerate(q) if math.dist(p, q[i - 1]) > 1e-3]); e = unit(kit.cross(w, r))
+            al, base, sh = (e, add(q[0], kit.cross(w, e), -u[k] * dot(kit.cross(w, e), kit.cross(w, e))), up - dot(q[0], e)) if along == 'up' else (r, q[0], u[k] - dot(q[0], r))
+            for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                if math.dist(t[0], t[1]) > 1e-3 and math.dist(t[1], t[2]) > 1e-3 and math.dist(t[2], t[0]) > 1e-3: m.poly(list(t), mat, tint, .3, al, base, sh, smooth=soft(q), plain=l > 2)
+        up += tall
+    if cap: m.poly(R[-1], mat, tint, .3, (1, 0, 0), smooth=soft(R[-1]), plain=l > 2)
+def tufts(m, r, P, L, tint):                                            # loose straw sticking out: P = [(place, way)]
+    for p, d in P:
+        for _ in range(3): g = unit(add(d, (r.gauss(0, .5), r.gauss(0, .5), r.gauss(0, .4)))); s = unit(kit.cross(g, (.3, .2, 1))); k = L * r.uniform(.6, 1.3); w = .035; q = [add(p, s, -w), add(p, s, w), add(p, g, k)]; m.poly(q, 'flat', dim(tint, r.uniform(.8, 1.15))); m.poly(q[::-1], 'flat', dim(tint, r.uniform(.6, .9)))
+def dung(l, size=1.0, seed=21):                                         # straw and dung, thrown up flat by the fork: wet and black below and in patches, dry straw on top
+    m = Mesh(0); m.coarse = l > 1; n = (18, 12, 8, 6)[l]; r = random.Random(seed); w = [r.uniform(0, 6.28) for _ in range(6)]; bump = lambda x, y: .5 * math.sin(x * 2.3 + w[0]) * math.sin(y * 2.7 + w[1]) + .35 * math.sin(x * 4.1 + y * 1.7 + w[2]) + .25 * math.sin(y * 5.3 - x * 2 + w[3])
+    prof = [(2.15, -.15), (2.05, .18), (1.80, .52), (1.38, .74), (.80, .84), (.30, .86)]; prof = prof if l < 2 else [prof[0], prof[2], prof[4]] if l == 2 else [prof[0], prof[3]]; fit = (1, .99, .94, .90)[l]
+    R = [[(x * size, y * size, z * size + .13 * bump(x, y) * (z > .1) * (l < 2)) for k in range(n) for a in (6.2832 * k / n,) for q in (q0 * fit * (1 + .10 * math.sin(2 * a + w[4]) + .06 * math.sin(3 * a + w[5]) + .05 * math.sin(7 * a) * (l < 2)),) for x, y in ((q * 1.32 * math.cos(a), q * math.sin(a)),)] for q0, z in prof]
+    def tint(p): x, y, z = p[0] / size, p[1] / size, p[2] / size; t = min(1, max(0, .62 * z / .85 + .55 * bump(x * .9 + 2, y * .9) - .02)); return tuple(a + (b - a) * t for a, b in zip((.115, .078, .05), (.60, .47, .28)))
+    cloth(m, l, R, 'thatch', tint)
+    if l == 0: tufts(m, r, [(R[i][k], (R[i][k][0], R[i][k][1], .6 * size)) for _ in range(16) for i, k in ((r.randrange(1, 5), r.randrange(n)),)], .30, (.50, .40, .22)); m.beam((-.4 * size, -.5 * size, .75 * size), (.25 * size, -.9 * size, 1.75 * size), .04, .04, 'boards', .9)
     m.shadow(rays=16, dirt=0); return m
+def rick(l):                                                            # straw built up in layers: 9 x 4.4 m, eaves wider than the foot, the top rounded off
+    m = Mesh(0); m.coarse = l > 1; r = random.Random(8); M = (40, 20, 12, 6)[l]; fit = (1, .985, .95, .92)[l]
+    prof = [(1.86, -.3), (1.96, .35), (2.00, .85), (2.12, 1.35), (2.16, 1.85), (2.24, 2.35), (2.08, 2.85), (1.70, 3.35), (1.18, 3.82), (.55, 4.18), (.08, 4.32)]; prof = prof if l == 0 else [prof[i] for i in ((0, 2, 4, 5, 7, 9, 10), (0, 5, 8, 10), (0, 5, 10))[l - 1]]; w = [r.uniform(0, 6.28) for _ in range(5)]
+    def ring(i, b, z):
+        a = (4.5 - (2.24 - b) * .62) * fit; b = b * fit; q = min(1.15, b * .96); S = [(2 * (a - q), 0), (q * 1.5708, 1), (2 * (b - q), 0), (q * 1.5708, 1)] * 2; C = [(a - q, -b + q), (a - q, b - q), (-a + q, b - q), (-a + q, -b + q)]; total = 4 * (a - q) + 4 * (b - q) + 6.2832 * q; out = []
+        for k in range(M):
+            s = total * k / M; x = -a + q; y = -b; d = 0; side = 0
+            for side in range(4):
+                L = 2 * (a - q) if side % 2 == 0 else 2 * (b - q); g = side * 1.5708; t = (math.cos(g), math.sin(g)); o = (t[1], -t[0]); c = C[side]
+                if s <= L: x, y = c[0] + o[0] * q - t[0] * (L - s), c[1] + o[1] * q - t[1] * (L - s); break
+                s -= L
+                if s <= q * 1.5708: h = s / q; x, y = c[0] + q * (o[0] * math.cos(h) + t[0] * math.sin(h)), c[1] + q * (o[1] * math.cos(h) + t[1] * math.sin(h)); break
+                s -= q * 1.5708
+            e = 1 + ((.035 * math.sin(x * 1.3 + w[0] + z) + .022 * math.sin(x * 2.9 + y * 2 + w[1] - z * 2.3) + r.gauss(0, .012) + .018 * (-1) ** i) * (z > 0) if l < 2 else 0); out.append((x * (1 + (e - 1) * .35), y * e, z + (.07 * math.sin(x * .9 + w[2]) + .05 * math.sin(x * 2.3 + w[3])) * (z > .1) * (l < 2) - .16 * (abs(x) / 4.5) ** 4 * z / 4))
+        return out
+    R = [ring(i, *p) for i, p in enumerate(prof)]
+    def tint(p): t = min(1, max(0, .5 + .30 * math.sin(p[0] * 1.1 + w[4] + p[2] * .8) * math.sin(p[2] * 2.1 + p[0] * .4) + .16 * (p[2] - 2.2))); g = max(0, 1 - max(0, p[2]) / .8); return tuple((a + (b - a) * t) * (1 - .30 * g) for a, b in zip((.84, .76, .50), (1.16, 1.08, .80)))
+    cloth(m, l, R, 'thatch', tint)
+    if l == 0: tufts(m, r, [(R[i][k], (R[i][k][0] * .1, R[i][k][1] * .5, .25 if i > 8 else -.15)) for _ in range(46) for i, k in ((r.choice((5, 5, 9, 9, 9, 10, 7, 3)), r.randrange(M)),)], .30, (.62, .52, .30)); [m.pole((x, -.45, 4.12), (x + .1, .5, 4.5), .04, .03, 4, 'boards', .8, cap=False) for x in (-2.6, -.9, .8, 2.4)]
+    m.shadow(rays=24, dirt=0); return m
 def cellar(l):                                                          # a root cellar under turf, its front of logs
     m = Mesh(0); mound(m, l, [(2.5, -.3), (2.35, .4), (1.7, 1.25), (.7, 1.75), (.02, 1.85)], 12, 'dirt', (.62, .74, .38), 23, .05, 1.0); m.box(-1.05, -2.65, -.3, 1.05, -1.6, 1.75, 'logs', .95, top='boards', plain=l > 2)
     if l < 2: m.cell((-.45, -2.70, .02), (1, 0, 0), (0, 0, 1), .9, 1.45, 'door')

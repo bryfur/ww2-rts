@@ -30,10 +30,10 @@ Point Water::middle(int s) const {
     return {int32_t(map::kX0 + (s % kSide + (part % kParts + off) / kParts) * kSquare), int32_t(map::kY0 + (s / kSide + (part / kParts + off) / kParts) * kSquare)};
 }
 
-bool Water::read(map::World& world, const std::string& file) {
+bool Water::read(map::World& world, const std::vector<std::string>& files) {
     const size_t n = size_t(kSide) * kSide;
     links_.assign(n, 0), place_.assign(n, 0), door_.assign(n, -1);
-    if (!file.empty()) {
+    for (const std::string& file : files) {
         std::ifstream f(file, std::ios::binary);
         const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
         Head h;

@@ -147,7 +147,8 @@ def net():
     h.item(cover, 'net', None, True)
     for a, b, c in poles: h.tube((a, b, 0), (a, b, c + .03), .03, 'oldwood', n=6)
     for x, y in ((X, Y), (X, 0), (X, -Y), (0, Y), (0, -Y), (-X, Y), (-X, 0), (-X, -Y)): h.tube((x * 1.02, y * 1.02, .16), (x * 1.0, y * 1.0, 0), .018, 'wood', n=4)
-    return g.build('gun')
+    r = g.build('gun'); getattr(g, 'collection', {})['net'] = True               # seen from both sides, and through: no check for the backs of faces
+    return r
 
 
 def bomb250():

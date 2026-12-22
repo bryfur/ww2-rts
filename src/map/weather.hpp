@@ -50,6 +50,7 @@ public:
     void start(uint32_t seed, int real, int day);
     // hours: on the calendar, by German time. x, y: map metres.
     Sky at(double hours, double x, double y) const;
+    Sky broad(double hours, double x, double y) const;  // the same, but the rain as a mean over some hundred kilometres: for maps
     // What the weather men say at `now` about a later hour. About four in five first days come out right, half of the third.
     Sky forecast(double now, double then, double x, double y) const;
     // How fast somebody gets on, per cent of dry summer ground. Surface::Count: across country.
@@ -64,7 +65,7 @@ private:
     float raw(Field f, int day, int cell) const;        // day: of the table
     int source(int day, int& other, float& mix) const;  // the table's day behind a day of the war, and one to blend in
     std::shared_ptr<const Ground> ground(int day) const;
-    Sky look(double hours, double x, double y, int slip) const;
+    Sky look(double hours, double x, double y, int slip, bool bands = true) const;
     mutable std::vector<uint8_t> data_;
     static constexpr int kPart = 64;                    // days
     struct Part { uint64_t at; uint32_t packed, pad; };

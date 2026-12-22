@@ -10,14 +10,17 @@ namespace app {
 // field and one for the map, and closeness only ever brakes them. docs/design.md, section 3; all numbers are to be tuned.
 class Pace {
 public:
-    static constexpr double kWish[2][4] = {{1, 3, 10, 60}, {720, 2880, 8640, 17280}};       // the map's: a day in 2 minutes, 30, 10 and 5 seconds
+    // The map's: a day in 2 minutes, 30, 10 and 5 seconds. In the calm years before a war: in 30, 8, 3 and 1 (docs/prewar.md, section 3).
+    static constexpr double kWish[3][4] = {{1, 3, 10, 60}, {720, 2880, 8640, 17280}, {2880, 10800, 28800, 86400}};
     static constexpr double kField = 20000, kMap = 30000;       // metres of camera distance: below the one the field's speed, above the other the map's
-    int notch[2] = {2, 0};                                      // the player's two speeds
+    int notch[3] = {2, 0, 2};                                   // the player's speeds, one for each row
+    bool peace = false;                                         // no war of ours and no crisis: whoever knows sets it, once a frame
+    int row() const { return map ? peace ? 2 : 1 : 0; }
     bool map = true, locked = false;                            // which of them counts; locked: that one, and no brake, wherever one looks from
 
     static double brake(double dist) { return dist <= kField ? std::max(3.0, dist / 120) : kField / 120 * std::pow(dist / kField, 2.5); }
-    double wish() const { return kWish[map][notch[map]]; }
-    void set(int n) { notch[map] = std::clamp(n, 0, 3), held_ = 0, run = 0; }                      // the player knows best: a call lets go
+    double wish() const { return kWish[row()][notch[row()]]; }
+    void set(int n) { notch[row()] = std::clamp(n, 0, 3), held_ = 0, run = 0; }                      // the player knows best: a call lets go
     // Something happened: no faster than this for some real seconds, then on as before. Not again for twenty: false.
     bool hold(double most, double seconds = 5) {
         if (rest_ > 0) return false;

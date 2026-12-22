@@ -251,8 +251,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             o.z = ground(v, m, x, y), o.placed = !moving;
             if (!foot) slope(v, m, x, y, 1.0f, o.nx, o.ny);
         }
-        // Who sits in it, or on it, leans with it.
-        const bool aboard = foot && it.host >= 0 && o.march0 && o.march1 && it.seat != kClips && !horse(cast.items[size_t(it.host)].model) && !man(cast.items[size_t(it.host)].model) && !rail;
+        // Who sits in it, or on it, leans with it; not a gunner who rides a horse of his own far behind his gun.
+        const bool aboard = foot && it.host >= 0 && it.hosted >> Column & 1 && o.march0 && o.march1 && it.seat != kClips && !horse(cast.items[size_t(it.host)].model) && !man(cast.items[size_t(it.host)].model) && !rail;
         if (aboard) {
             const Body& w = t.bodies[size_t(it.host)];
             const physics::Pose q = poseOf(t, size_t(it.host), m.f, size);
@@ -436,8 +436,9 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (builds >= 0) p.act = called[it.index == 0 ? SetsMount : it.index == 1 ? SetsGun : SetsBelt], p.phase = builds, p.timed = true;
         }
        
-        // Kneel is a rifleman's, ready to fire. Whoever has no weapon kneels as one does who waits.
-        static const uint16_t easy = actOf("KneelEasy"), aims = actOf("Kneel.0");
+        // Kneel and Stand are a rifleman's, ready to fire. Whoever has no weapon kneels and stands as one does who waits.
+        static const uint16_t easy = actOf("KneelEasy"), aims = actOf("Kneel.0"), stands = actOf("StandEasy");
+        if (foot && !p.act && p.clip == Stand && it.seat == kClips && !(o.march0 && o.march1 && cast.travel != Travel::Foot) && bareAs(it.model) == it.model) p.act = stands;
         if (foot && (p.act == aims || (!p.act && p.clip == Kneel)) && bareAs(it.model) == it.model) p.act = easy;
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim;

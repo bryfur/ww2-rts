@@ -1,0 +1,39 @@
+# The Channel ports of 1940, in the columns of harbours.tsv: drawn by hand on the land cover of 2021 and from general knowledge, measured from no plan; good to 50 or 100 m.
+kind	harbour	model	points	turn	length	depth	year	source
+line	Calais	Jetty_1	1.84190 50.96808;1.84004 50.97014;1.83790 50.97233					west jetty, from general knowledge
+line	Calais	Jetty_1	1.84721 50.96773;1.84467 50.97018;1.84149 50.97314					east jetty, from general knowledge
+line	Calais	Quay_1	1.86105 50.95734;1.85946 50.96147;1.85762 50.96349					Bassin Carnot, west side
+berth	Calais	quay left	1.860314 50.959260	89.4	140	9		ours: along the quay
+berth	Calais	quay left	1.858925 50.962062	105.6	120	9		ours: along the quay
+line	Calais	Quay_1	1.86012 50.96388;1.86278 50.95762					Bassin Carnot, east side
+berth	Calais	quay left	1.860918 50.962005	-89.2	140	9		ours: along the quay
+berth	Calais	quay left	1.861984 50.959500	-89.2	140	9		ours: along the quay
+line	Calais	Quay_1	1.85526 50.96348;1.85176 50.96412;1.85027 50.96231					Avant-port, Gare Maritime
+berth	Calais	quay left	1.852949 50.963901	149.4	110	7		ours: along the quay
+line	Calais	Quay_1	1.83370 50.95985;1.84043 50.96148;1.84847 50.96313					Bassin Ouest, north side
+berth	Calais	quay left	1.841022 50.961601	3.9	80	5		ours: along the quay
+line	Boulogne	Breakwater_1	1.57208 50.71691;1.56885 50.71998;1.56316 50.72496;1.56244 50.72909;1.56444 50.73358;1.56881 50.73729					Digue Carnot, from general knowledge
+line	Boulogne	Jetty_1	1.59072 50.72678;1.58743 50.72855;1.58431 50.72989					south-west jetty of the Liane, from general knowledge
+line	Boulogne	Jetty_1	1.59180 50.73028;1.58835 50.73170;1.58546 50.73285					north-east jetty of the Liane, from general knowledge
+line	Boulogne	Quay_1	1.60009 50.72322;1.59845 50.72619;1.59658 50.72773;1.59487 50.72814					Gare Maritime, left bank
+berth	Boulogne	quay left	1.599114 50.724989	94.9	110	7		ours: along the quay
+berth	Boulogne	quay left	1.596968 50.727407	113.0	110	7		ours: along the quay
+line	Boulogne	Quay_1	1.59500 50.72563;1.59661 50.72312;1.59809 50.72271					Bassin Loubet
+berth	Boulogne	quay left	1.595887 50.724245	-82.4	120	8		ours: along the quay
+line	Dunkerque	Jetty_1	2.36195 51.05308;2.35859 51.05625;2.35368 51.06065					west jetty, from general knowledge
+line	Dunkerque	Mole_1	2.36772 51.05103;2.36419 51.05490;2.35812 51.05986;2.35298 51.06334					east mole, 1,400 m; from here most of the army left in 1940
+line	Dunkerque	Quay_1	2.35397 51.04241;2.35722 51.04557					Freycinet basin
+berth	Dunkerque	quay left	2.355597 51.043991	43.5	140	9		ours: along the quay
+line	Dunkerque	Quay_1	2.35782 51.04102;2.36127 51.04457					Freycinet basin
+berth	Dunkerque	quay left	2.359546 51.042797	45.0	150	9		ours: along the quay
+line	Dunkerque	Quay_1	2.36204 51.04020;2.36527 51.04401					Freycinet basin
+berth	Dunkerque	quay left	2.363653 51.042106	48.4	150	9		ours: along the quay
+line	Dunkerque	Quay_1	2.36446 51.03762;2.36778 51.04182					Freycinet basin
+berth	Dunkerque	quay left	2.366119 51.039724	50.0	150	9		ours: along the quay
+line	Dunkerque	Quay_1	2.36769 51.04807;2.37272 51.04517;2.37802 51.04068					Trystram and outer harbour, east side
+berth	Dunkerque	quay left	2.371167 51.046067	-56.6	130	8		ours: along the quay
+berth	Dunkerque	quay left	2.375210 51.043061	-67.4	130	8		ours: along the quay
+line	Dover	Breakwater_1	1.31361 51.11399;1.31627 51.11247;1.31858 51.11148;1.32412 51.11143;1.32760 51.11163					Admiralty Pier
+line	Dover	Breakwater_1	1.31387 51.11965;1.31689 51.11738;1.32055 51.11502					Prince of Wales Pier
+line	Dover	Breakwater_1	1.33065 51.11213;1.33788 51.11472;1.34371 51.11856					Southern Breakwater, from its length and general knowledge
+line	Dover	Breakwater_1	1.34231 51.13060;1.34290 51.12663;1.34342 51.12210					Eastern Arm

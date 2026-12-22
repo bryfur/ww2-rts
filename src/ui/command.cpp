@@ -209,6 +209,7 @@ void Ui::warDrag(app::Game& g, Spot to) {
         const double dx = b.x - a.x, dy = b.y - a.y, l = std::hypot(dx, dy) + 1;
         bounds(g, h, d, std::clamp(std::fabs((to.x - a.x) * dy - (to.y - a.y) * dx) / l * 2, 16e3, 240e3));
     } else if (wide > 0) bounds(g, h, d, wide);                // the boundaries follow the axis
+    if (d.line.empty() && (grip_ == LineStart || grip_ == LineEnd || grip_ == LineBend)) { grip_ = NoGrip; return; }      // the line he held is gone
     if (grip_ == LineStart) d.line.front() = c;
     if (grip_ == LineEnd) d.line.back() = c;
     if (grip_ == LineBend) { if (d.line.size() > 2) d.line[d.line.size() / 2] = c; else d.line.insert(d.line.begin() + 1, c); }

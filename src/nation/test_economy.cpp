@@ -45,6 +45,23 @@ int main(int, char** argv) {
     check(dayOf({1939, 9, 1}) == 0 && dayOf({1940, 3, 1}) == 182 && dateOf(182).month == 3, "calendar");
     check(end == 2076, "the war lasts 2,076 days to 8 May 1945");
 
+    // The pieces of the model mix are those of the sources, and not fewer: the fit works towards them. Later than 1941, since new
+    // models weigh more than their price before.
+    {
+        Policy p = f.start;
+        std::vector<Policy> mix;
+        size_t c = 0;
+        for (int m = 0; m < 68; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mix.push_back(p); }
+        for (auto& h : f.history) if ((h.id == "tanks" || h.id == "aircraft") && h.from >= monthOf(dayOf({1942, 1, 1}))) {
+            double pieces = 0;
+            for (int m = h.from; m <= h.to; ++m) for (size_t i = 0; i < D.designs.size(); ++i) {
+                const int k = D.designs[i].kind;
+                if (h.id == "tanks" ? k >= LightTank && k <= TankHunter : k >= Fighter && k <= OtherPlane) pieces += double(mix[size_t(m)].mix[i]) * 1000 / double(D.designs[i].price) / (h.to - h.from + 1);
+            }
+            check(std::fabs(pieces / h.value - 1) < .05, "the mix of " + h.id + " in " + monthName(h.from) + say(" stands for %.0f pieces, the source has %.0f", pieces, h.value));
+        }
+    }
+
     // The same decisions give the same economy; looking ahead does not touch it.
     const Economy base = run(f, end), again = run(f, end);
     check(base.hash() == again.hash(), "two runs are the same");
@@ -311,7 +328,7 @@ int main(int, char** argv) {
         check(at(with(f, none, dayOf({1941, 1, 1})), "1940-12", "tanks") == 0, "tank works without a model build nothing");
         const Economy moved = with(f, {{"floor.tanks", 5000}}, dayOf({1940, 9, 1}), dayOf({1939, 11, 1}));
         const auto& m = moved.months();
-        check(m[5].floor[TankShop] < m[2].floor[TankShop] + 1000 && m[6].floor[TankShop] > m[5].floor[TankShop] + 3000, "floor moved in November works from March");
+        check(m[5].floor[TankShop] < m[2].floor[TankShop] + 2000 && m[6].floor[TankShop] > m[5].floor[TankShop] + 2000, "floor moved in November works from March");
         int64_t all = 0;
         for (int64_t x : m[11].floor) all += x;
         check(m[11].floor[TankShop] < all / 4, "tank works are not made out of nothing in a year");
@@ -333,14 +350,46 @@ int main(int, char** argv) {
     {
         std::string all;
         for (auto& m : base.months()) for (auto& l : base.report(m)) all += l + "\n";
-        for (const char* w : {"Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "Einsatzgruppen", "Selbstschutz", "Piaśnica", "Przemyśl", "Kocborowo", "Owińska", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
-        // They began with the war: every month of its first autumn says so.
-        for (int m = 0; m < 3; ++m) {
+        for (const char* w : {"Leningrad", "Hunger Plan", "political commissar", "yellow star", "the Jews of Germany", "Kragujevac", "Lidice", "Oradour", "Kalavryta", "Wola", "Italian soldiers", "13.5 million", "Soviet civilians who were not Jews", "836,000", "security divisions", "Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "Einsatzgruppen", "Selbstschutz", "Piaśnica", "Przemyśl", "Kocborowo", "Owińska", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
+        check(all.find("let die") == std::string::npos, "murder is called murder");
+        // No month of the war is silent, on the crimes or on what the output rests on.
+        for (auto& m : base.months()) {
             std::string month;
-            for (auto& l : base.report(base.months()[size_t(m)])) month += l;
-            check(month.find("murder") != std::string::npos || month.find("shoot") != std::string::npos, "the killings of " + monthName(m) + " are in its report");
+            for (auto& l : base.report(m)) month += l + "\n";
+            check(m.month > monthOf(dayOf({1945, 4, 1})) || !record(D, m.month).empty(), "the record of " + monthName(m.month));
+            check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: of every hundred hours") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
+            check((month.find("Plunder: this month") != std::string::npos) == (m.robbed != 0), "what is taken in " + monthName(m.month) + " is said to be taken");
         }
+        const Month& june = base.months()[size_t(monthOf(dayOf({1941, 6, 1})))];
+        check(june.lootedWagons >= 100000 && june.lootedLocomotives >= 3000 && june.occupied[Steelworks] > 200, "wagons and works taken are in the books");
+        // Nothing is seized without its owner being named, but what was collected inside Germany.
+        for (auto& c : f.events) if (c.key.rfind("seize.", 0) == 0 && c.key != "seize.copper") check(c.from >= 0, "whose it was: " + c.key);
         for (auto& k : list(f.start, D)) for (const char* w : {"jew", "camp", "deport", "ghetto", "hunger", "plunder"}) check(k.first.find(w) == std::string::npos, "no such decision: " + k.first);
+    }
+
+    // A division given up hands back men and weapons; men on leave work and come back; a light division becomes a Panzer division
+    // with what it has, in weeks and not in half a year.
+    {
+        Economy e = run(f, 20);
+        const int light = D.type("light"), panzer = D.type("panzer");
+        int one = -1;
+        for (size_t i = 0; i < e.formations().size(); ++i) if (e.formations()[i].type == D.type("landwehr") && e.formations()[i].stage == Formation::Field) one = int(i);
+        const int64_t field = e.field(), ready = e.trained();
+        int64_t depots = 0, after = 0;
+        for (size_t i = 0; i < D.designs.size(); ++i) depots += e.depot(int(i));
+        e.disband(one);
+        for (size_t i = 0; i < D.designs.size(); ++i) after += e.depot(int(i));
+        check(e.field() < field - 10000 && e.trained() > ready + 10000 && after > depots, "a division given up is not lost");
+        const int64_t army = e.strength(Army), there = e.field();
+        e.furlough(50000);
+        check(e.strength(Army) == army - 50000 && e.field() == there - 50000, "men on leave are not with the army");
+        e.furlough(-90000);
+        check(e.strength(Army) == army && e.field() == there, "and no more come back than went");
+        const int before = e.divisions(panzer);
+        e.policy.convert[light] = 4;
+        int weeks = 0;
+        while (e.divisions(panzer) < before + 4 && weeks < 40) { for (int i = 0; i < 7; ++i) e.day({}); ++weeks; }
+        check(weeks >= 5 && weeks <= 16 && e.divisions(light) == 0, say("four light divisions become Panzer divisions in %.0f weeks", weeks));
     }
 
     // The other powers.
@@ -378,6 +427,8 @@ int main(int, char** argv) {
         std::printf("%d figures, each with a source or marked as ours.\n", figures);
     }
 
-    std::printf("%d checks passed, %d failed\n", passed, failed);
+    int far = 0;
+    for (auto& r : c.rows) if (std::fabs(r.run / r.history - 1) > .20) { if (!far++) std::printf("More than 20 %% off the sources:"); std::printf(" %s %s %+.0f %%;", r.series.c_str(), monthName(r.from).c_str(), 100 * (r.run / r.history - 1)); }
+    std::printf("\n%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

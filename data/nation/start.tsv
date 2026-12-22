@@ -52,7 +52,7 @@ women.arms	620	thousand	OVERY	medium
 women.build	20	thousand	OVERY	medium	
 women.transport	120	thousand	OVERY	medium	
 women.civil	7600	thousand	OVERY	medium	
-foreign.farm	460		HERBERT	medium	Thousandths of the foreign workers and prisoners who worked there: 46 per cent in farming in 1944
+foreign.farm	460		ours	low	Thousandths of the foreign workers and prisoners who worked there; DHM_ZWANG: about half of all forced workers were on farms. The 46 per cent of HERBERT p. 199 is another thing: of every hundred people employed in farming 46 were foreign (BPB_IZPB). Farm families are among our farm workers, so our share is lower
 foreign.base	160		ours	low	Split of the rest is ours
 foreign.arms	250		ours	low	
 foreign.build	70		ours	low	

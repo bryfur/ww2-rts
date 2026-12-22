@@ -80,20 +80,20 @@ const char* const kNeedId[NPart] = {"shells", "petrol", "diesel", "avgas", "dead
 bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
-        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : nullptr;
+        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});
     return true;
 }
-bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t v) {       // with nulls: is the key known?
+bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t v, int from = -1) {       // with nulls: is the key known?
     size_t dot = key.find('.');
     std::string a = key.substr(0, dot), b = dot == std::string::npos ? "" : key.substr(dot + 1);
     if (a == "region") { int i = d.region(b); if (i >= 0 && e) e->hold(i, int(v)); return i >= 0; }
     if (a == "route") { int i = d.route(b); if (i >= 0 && e) e->route(i, v != 0); return i >= 0; }
     if (a == "seize") {                                         // tonnes, or pieces
         int m = pick(kMatId, b), g = d.design(b);
-        if (e && m >= 0) e->seize(Mat(m), v * 1000); else if (e && g >= 0) e->seize(g, v);
+        if (e && m >= 0) e->seize(Mat(m), v * 1000, from); else if (e && g >= 0) e->seize(g, v, from);
         return m >= 0 || g >= 0;
     }
     if (a == "bomb") {
@@ -171,7 +171,7 @@ bool load(const std::string& folder, Files& f, std::string& error) {
         Region r;
         r.id = t.at(i, "id"), r.name = t.at(i, "name");
         for (int p = 0; p <= kPlants; ++p) r.share[p] = int(t.number(i, kPlantId[p]));
-        r.held = int(t.number(i, "held")), r.work = int(t.number(i, "working"));
+        r.held = int(t.number(i, "held")), r.work = int(t.number(i, "working")), r.taken = t.at(i, "taken_from");
         d.regions.push_back(r);
     }
 
@@ -211,6 +211,7 @@ bool load(const std::string& folder, Files& f, std::string& error) {
         if (int n = int(t.number(i, "start"))) d.army.push_back({int(i), n});
     }
     if (d.types.size() > 16) { error = "too many types of division"; return false; }
+    for (size_t i = 0; i < t.rows.size(); ++i) if (const std::string b = t.at(i, "becomes"); !b.empty() && (d.types[i].becomes = d.type(b)) < 0) return fail(t, i, "becomes an unknown type " + b);
 
     if (!open("pipeline.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -230,7 +231,10 @@ bool load(const std::string& folder, Files& f, std::string& error) {
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day;
         if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
-        d.facts.push_back({monthOf(day), t.at(i, "text"), t.at(i, "source")});
+        Fact x{monthOf(day), t.at(i, "text"), t.at(i, "source"), t.at(i, "confidence")};
+        std::istringstream place(t.at(i, "place"));
+        if (place >> x.lon >> x.lat) x.placed = true; else if (!t.at(i, "place").empty()) return fail(t, i, "place is not a longitude and a latitude");
+        d.facts.push_back(x);
     }
 
     for (int which = 0; which < 2; ++which) {
@@ -238,6 +242,11 @@ bool load(const std::string& folder, Files& f, std::string& error) {
         auto& list = which ? f.events : f.choices;
         for (size_t i = 0; i < t.rows.size(); ++i) {
             Change c{0, t.at(i, "key"), t.scaled(i), t.at(i, "source"), which ? t.at(i, "needs") : ""};
+            if (const std::string whose = which ? t.at(i, "from") : ""; !whose.empty()) {
+                auto at = std::find(d.robbed.begin(), d.robbed.end(), whose);
+                c.from = int(at - d.robbed.begin());
+                if (at == d.robbed.end()) d.robbed.push_back(whose);
+            }
             if (!c.needs.empty() && d.region(c.needs) < 0) return fail(t, i, "unknown region " + c.needs);
             if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
             Policy probe;
@@ -296,7 +305,12 @@ std::string findData(const std::string& program) {
 void decide(const Files& f, Economy& e) {
     for (auto& c : f.choices) if (c.day == e.today()) set(e.policy, *e.data, c.key, c.value);
 }
-bool happen(const Change& c, Economy& e) { return event(&e, nullptr, *e.data, c.key, c.value); }
+bool happen(const Change& c, Economy& e) { return event(&e, nullptr, *e.data, c.key, c.value, c.from); }
+std::vector<const Fact*> record(const Data& d, int month) {
+    std::vector<const Fact*> out;
+    for (auto& f : d.facts) if (f.month == month) out.push_back(&f);
+    return out;
+}
 void ask(const Economy& e, Demand& q, const int64_t (&weight)[kFronts]) {
     const Data& d = *e.data;
     int64_t need[kKinds] = {}, have[kKinds] = {}, all = 0;
@@ -313,7 +327,7 @@ Demand Replay::day(Economy& e) {
     const int today = e.today();
     for (; choice < files.choices.size() && files.choices[choice].day <= today; ++choice)
         if (choices) nation::set(e.policy, d, files.choices[choice].key, files.choices[choice].value);
-    for (; event < files.events.size() && files.events[event].day <= today; ++event) nation::event(&e, this, d, files.events[event].key, files.events[event].value);
+    for (; event < files.events.size() && files.events[event].day <= today; ++event) nation::event(&e, this, d, files.events[event].key, files.events[event].value, files.events[event].from);
 
     Demand q;
     const Date t = dateOf(today);

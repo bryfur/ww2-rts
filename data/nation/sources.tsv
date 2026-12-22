@@ -40,6 +40,46 @@ USHMM_POLES	USHMM, Holocaust Encyclopedia: Polish Victims	encyclopedia.ushmm.org
 USHMM_BERGA	USHMM, Holocaust Encyclopedia: Berga-Elster ("Schwalbe V"): prisoners in the Geilenberg programme. Encyclopedia of Camps and Ghettos (muse.jhu.edu/document/1981): about 15,000 in all	encyclopedia.ushmm.org/content/en/article/berga-elster-schwalbe-v	facts only	high
 USHMM_GHETTOS	USHMM, Holocaust Encyclopedia: Ghettos	encyclopedia.ushmm.org/content/en/article/ghettos	facts only	high
 USHMM_MARCHES	USHMM, Holocaust Encyclopedia: Death Marches	encyclopedia.ushmm.org/content/en/article/death-marches-1	facts only	high
+USHMM_BARB	USHMM, Holocaust Encyclopedia: Invasion of the Soviet Union, June 1941	encyclopedia.ushmm.org/content/en/article/invasion-of-the-soviet-union-june-1941	facts only	high
+USHMM_POW	USHMM, Holocaust Encyclopedia: Nazi Persecution of Soviet Prisoners of War	encyclopedia.ushmm.org/content/en/article/nazi-persecution-of-soviet-prisoners-of-war	facts only	high
+USHMM_POWTREAT	USHMM, Holocaust Encyclopedia: The Treatment of Soviet POWs: Starvation, Disease, and Shootings, June 1941-January 1942	encyclopedia.ushmm.org/content/en/article/the-treatment-of-soviet-pows-starvation-disease-and-shootings-june-1941january-1942	facts only	high
+USHMM_COMMISSAR	USHMM, Holocaust Encyclopedia: Commissar Order	encyclopedia.ushmm.org/content/en/article/commissar-order	facts only	high
+USHMM_WEHR	USHMM, Holocaust Encyclopedia: The German Military and the Holocaust	encyclopedia.ushmm.org/content/en/article/the-german-military-and-the-holocaust	facts only	high
+USHMM_GERJEWS	USHMM, Holocaust Encyclopedia: German Jews during the Holocaust	encyclopedia.ushmm.org/content/en/article/german-jews-during-the-holocaust	facts only	high
+USHMM_LIDICE	USHMM, Holocaust Encyclopedia: Lidice	encyclopedia.ushmm.org/content/en/article/lidice	facts only	high
+USHMM_ORADOUR	USHMM, Holocaust Encyclopedia: Oradour-sur-Glane	encyclopedia.ushmm.org/content/en/article/oradour-sur-glane	facts only	high
+USHMM_SALONIKA	USHMM, Holocaust Encyclopedia: Salonika	encyclopedia.ushmm.org/content/en/article/salonika	facts only	high
+USHMM_GREECE	USHMM, Holocaust Encyclopedia: Greece	encyclopedia.ushmm.org/content/en/article/greece	facts only	high
+USHMM_ARDEATINE	USHMM, Holocaust Encyclopedia: Ardeatine Caves Massacre	encyclopedia.ushmm.org/content/en/article/ardeatine-caves-massacre	facts only	high
+USHMM_FORCED	USHMM, Holocaust Encyclopedia: Forced Labor: An Overview	encyclopedia.ushmm.org/content/en/article/forced-labor-an-overview	facts only	high
+USHMM_DORA	USHMM, Holocaust Encyclopedia: Dora-Mittelbau: Overview	encyclopedia.ushmm.org/content/en/article/dora-mittelbau-overview	facts only	high
+USHMM_BELSEN	USHMM, Holocaust Encyclopedia: Bergen-Belsen	encyclopedia.ushmm.org/content/en/article/bergen-belsen	facts only	high
+USHMM_1939	USHMM, Holocaust Encyclopedia: 1939: Key Dates	encyclopedia.ushmm.org/content/en/article/1939-key-dates	facts only	high
+USHMM_1940	USHMM, Holocaust Encyclopedia: 1940: Key Dates	encyclopedia.ushmm.org/content/en/article/1940-key-dates	facts only	high
+USHMM_1941	USHMM, Holocaust Encyclopedia: 1941: Key Dates	encyclopedia.ushmm.org/content/en/article/1941-key-dates	facts only	high
+USHMM_1943	USHMM, Holocaust Encyclopedia: 1943: Key Dates	encyclopedia.ushmm.org/content/en/article/1943-key-dates	facts only	high
+USHMM_1944	USHMM, Holocaust Encyclopedia: 1944: Key Dates	encyclopedia.ushmm.org/content/en/article/1944-key-dates	facts only	high
+USHMM_KRAG	USHMM, photo archives: caption to the mass execution at Kragujevac, October 1941	collections.ushmm.org/search/catalog/pa1140017	facts only	high
+USHMM_CTX	USHMM: Resources on the German Military and the Holocaust, context sheets (after W. W. Beorn, Marching into Darkness, 2014)	ushmm.org/m/pdfs/German-military-context-sheets.pdf	facts only	high
+DHM_LENIN	Deutsches Historisches Museum, LeMO: Belagerung von Leningrad	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/belagerung-von-leningrad	facts only	high
+DHM_WARSAW	DHM, LeMO: Der Warschauer Aufstand 1944; the lower counts for Wola as noted in our review, not opened	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/warschauer-aufstand-1944	facts only	high
+DHM_EUROPE	DHM, LeMO: Europa unter deutscher Besatzung	dhm.de/lemo/kapitel/zweiter-weltkrieg/kriegsverlauf/europa-unter-deutscher-besatzung	facts only	high
+DHM_MURDER	DHM, LeMO: Völkermord	dhm.de/lemo/kapitel/zweiter-weltkrieg/voelkermord	facts only	high
+DHM_POLAND	DHM, LeMO: Das deutsche Besatzungsregime in Polen	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/besatzungsregime-in-polen	facts only	high
+DHM_COLONY	DHM, LeMO: Kolonisierung und Vertreibung in Polen	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/kolonisierung-und-vertreibung-in-polen	facts only	high
+DHM_POW	DHM, LeMO: Kriegsgefangenschaft	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/kriegsgefangenschaft	facts only	high
+DHM_OST	DHM, LeMO: Der Partisanenkrieg im Osten	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-im-osten	facts only	high
+DHM_YUGO	DHM, LeMO: Der Partisanenkrieg in Jugoslawien	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-in-jugoslawien	facts only	high
+DHM_GREECE	DHM, LeMO: Der Partisanenkrieg in Griechenland	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-in-griechenland	facts only	high
+DHM_ZWANG	DHM, LeMO: Zwangsarbeit	dhm.de/lemo/kapitel/der-zweite-weltkrieg/industrie-und-wirtschaft/zwangsarbeit	facts only	high
+BARCH_ZWANG	Bundesarchiv: Zwangsarbeit im NS-Staat, Begriffe und Zahlen (after M. Spoerer, Zwangsarbeit unter dem Hakenkreuz)	bundesarchiv.de/zwangsarbeit/geschichte/auslaendisch/begriffe	facts only	high
+BPB_ZWANG	Bundeszentrale für politische Bildung: Kriegswirtschaft und Zwangsarbeit	bpb.de/themen/nationalsozialismus-zweiter-weltkrieg/der-zweite-weltkrieg/199405	facts only	high
+BPB_IZPB	Bundeszentrale für politische Bildung, Informationen zur politischen Bildung: foreigners were 46 per cent of those employed in farming, almost 40 per cent in industry	bpb.de/shop/zeitschriften/izpb/239456	facts only	high
+NSZA	Nazi Forced Labour Documentation Centre, Berlin: Italian military internees. Their dead: about 50,000, 50,000 to 60,000 or 25,000 in three German institutions, seen as search extracts	ns-zwangsarbeit.de/en/italian-military-internees	facts only	medium
+MONTESOLE	NS-Täter in Italien: the Monte Sole massacre	ns-taeter-italien.org/en/massacres/monte-sole	facts only	high
+KARLSHORST	Museum Berlin-Karlshorst and partners: burnt villages of Belarus, teaching material 2 (2022); quotes the jurisdiction decree of 13 May 1941	museum-karlshorst.de	facts only	high
+SIKORA	M. Sikora, Institute of National Remembrance: the army and the new rules of war, the massacre of civilians in Częstochowa (Polish)	ipn.gov.pl/pl/historia-z-ipn/229251	facts only	high
+BACHELIER	C. Bachelier: La SNCF sous l'Occupation allemande 1940-1944, documentary report (1996), summary	ahicf.com (Rails et histoire, online 2015)	facts only	high
 IPN_POMERANIA	Institute of National Remembrance: The Pomeranian Crime (exhibition book, Warsaw 2018); its figures by region after J. Böhler	przystanekhistoria.ipn.gov.pl/download/166/147596/Zbrodniapomorskaeng.pdf	facts only	high
 IPN_TANNENBERG	Institute of National Remembrance, Poznań: Operation Tannenberg, Einsatzgruppen in Poland 1939, five charts	eng.ipn.gov.pl/download/2/47692/INFOGRAPHICSOTEN05.pdf	facts only	high
 YV_EG	Yad Vashem, Shoah Resource Center: Einsatzgruppen	wwv.yadvashem.org/yv/pdf-drupal/Einsatzgruppen.pdf	facts only	high

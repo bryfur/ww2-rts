@@ -152,9 +152,17 @@ int64_t Economy::civilians(int born) const {
     for (size_t i = 0; i < cohort_.size(); ++i) if (data->cohorts[i].born == born) return cohort_[i];
     return 0;
 }
-void Economy::seize(int i, int64_t pieces) {
+void Economy::seize(Mat m, int64_t kg, int from) {
+    stock_[m] += kg, now_.imported[m] += kg;
+    if (from >= 0) now_.seized[m] += kg, now_.robbed |= int64_t(1) << from;
+}
+void Economy::seize(int i, int64_t pieces, int from) {
     const Kind k = data->designs[size_t(i)].kind;
     if (k == Wagon) wagons_ += pieces; else if (k == Locomotive) locomotives_ += pieces; else depot_[i] += pieces * 1000;
+    if (from < 0) return;
+    now_.robbed |= int64_t(1) << from;
+    if (k == Wagon) now_.wagons += pieces, looted_[0] += pieces;
+    if (k == Locomotive) now_.locomotives += pieces, looted_[1] += pieces;
 }
 void Economy::bomb(Plant p, int t) { bombed_[p] = std::min(950, bombed_[p] + t); }
 void Economy::bomb(Shop s, int t) { bombedShop_[s] = std::min(950, bombedShop_[s] + t); }
@@ -332,20 +340,15 @@ void Economy::monthBegins() {
             formations_.push_back(f);
         }
         for (int64_t n = policy.disband[t]; n > 0; --n)
-            for (auto f = formations_.rbegin(); f != formations_.rend(); ++f) if (f->type == int(t) && f->stage == Formation::Field) {
-                // It brings home its share of the men and weapons that are really there.
-                int64_t full[kKinds] = {};
-                const int64_t men = establishment(full), back = D.types[t].air ? 0 : mul(field_, D.types[t].men, std::max<int64_t>(1, men));
-                field_ -= back, ready_ += part(back, 900);
-                for (size_t i = 0; i < D.designs.size(); ++i) {
-                    const int k = D.designs[i].kind;
-                    const int64_t n1 = std::min(fielded_[i], mul(fielded_[i], int64_t(D.types[t].need[k]) * 1000, std::max<int64_t>(1, full[k])));
-                    fielded_[i] -= n1, depot_[i] += n1;
-                }
-                f->stage = Formation::Gone;
+            for (size_t i = formations_.size(); i-- > 0;) if (formations_[i].type == int(t) && formations_[i].stage == Formation::Field) { disband(int(i)); break; }
+        // Turned into another kind, a division keeps its men, its weapons and what it has learnt, and waits at home for the rest.
+        for (int64_t n = D.types[t].becomes >= 0 ? policy.convert[t] : 0; n > 0; --n)
+            for (size_t i = 0; i < formations_.size(); ++i) if (formations_[i].type == int(t) && formations_[i].stage == Formation::Field) {
+                refit(int(i), int(establishment() > 0 ? std::min<int64_t>(1000, mul(1000, field_, establishment())) : 1000));
+                formations_[i].type = int16_t(D.types[t].becomes), formations_[i].number = int16_t(++raised_[D.types[t].becomes]);
                 break;
             }
-        policy.raise[t] = policy.disband[t] = 0;
+        policy.raise[t] = policy.disband[t] = policy.convert[t] = 0;
     }
 }
 
@@ -497,7 +500,10 @@ void Economy::shops(int dim) {
             continue;
         }
         int64_t want = 0, best = 0;
+        // The branch's steel goes to its models by what they would need: a goods wagon is nearly all steel, an engine half of it work.
         const int64_t pot = use_[s];
+        int64_t heavy = 0;
+        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && tooled_[i] > 0) heavy += tooled_[i] * D.designs[i].steel * 100 / std::max<int64_t>(1, D.designs[i].price);
         Limit why = idle;
         for (size_t i = 0; i < D.designs.size(); ++i) {
             auto& g = D.designs[i];
@@ -507,8 +513,8 @@ void Economy::shops(int dim) {
             int64_t copper = part(g.steel, D.copperArms(now_.month)) / (s == CivilShop || s == RailShop ? 4 : 1);
             Limit l = idle;
             auto cap = [&](int64_t have, int64_t each, Limit by) { if (each > 0 && part(n, each) > have) n = mul(std::max<int64_t>(0, have), 1000, each), l = by; };
-            // Each model may draw on its share of the branch's steel; metals are common to all.
-            cap(mul(pot, tooled_[i], 1000), g.steel, BySteel), cap(stock_[Copper] / 10, copper, ByCopper);
+            // Metals are common to all.
+            cap(mul(pot, tooled_[i] * g.steel * 100 / std::max<int64_t>(1, g.price), std::max<int64_t>(1, heavy)), g.steel, BySteel), cap(stock_[Copper] / 10, copper, ByCopper);
             cap(stock_[Aluminium] / 10, g.aluminium, ByAluminium), cap(stock_[Rubber] / 10, g.rubber, ByRubber);
             want += full, best += n;
             if (n * 100 < full * 97 && full * price > 0) why = l;
@@ -650,7 +656,8 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
     for (auto& p : shipments_) if (p.day <= day_) s.front[p.front].pieces[p.design] += p.amount; else shipments_[keep++] = p;
     shipments_.resize(keep);
 
-    s.railMetres = int32_t(mul(part(workers(Build), policy.railTroops), D.get("rail_metres_per_1000"), 1000));
+    // Only German builders: whose work foreigners and prisoners must do is in nobody's hand here.
+    s.railMetres = int32_t(mul(part(men_[Build] + women_[Build], policy.railTroops), D.get("rail_metres_per_1000"), 1000));
 }
 
 // ---- Divisions at home ----------------------------------------------------------------------------------------
@@ -686,6 +693,28 @@ void Economy::troops(const Demand&, Supply& s, int) {
         if (!t.air) field_ += f.men;
         s.ready.push_back({int(n), f.type, f.quality});
     }
+}
+void Economy::disband(int n) {
+    Formation& f = formations_[size_t(n)];
+    if (f.stage == Formation::Gone) return;
+    const Type& t = data->types[size_t(f.type)];
+    if (f.stage == Formation::Field) {                          // it brings home its share of what is really there
+        int64_t full[kKinds] = {};
+        const int64_t men = establishment(full), back = t.air ? 0 : mul(field_, t.men, std::max<int64_t>(1, men));
+        field_ -= back, ready_ += part(back, 900);
+        for (size_t i = 0; i < data->designs.size(); ++i) {
+            const int k = data->designs[i].kind;
+            const int64_t n1 = std::min(fielded_[i], mul(fielded_[i], int64_t(t.need[k]) * 1000, std::max<int64_t>(1, full[k])));
+            fielded_[i] -= n1, depot_[i] += n1;
+        }
+    } else if (!t.air) ready_ += f.men;                         // and one at home hands in what it has got; its weapons are found among those with the troops
+    f.stage = Formation::Gone;
+}
+// Half to the works, half to the farms: where the furloughed divisions of the summer of 1940 were wanted. The split is ours.
+void Economy::furlough(int64_t men) {
+    men = std::clamp(men, -onLeave_, field_);
+    onLeave_ += men, field_ -= men, service_[Army] -= men;
+    men_[Arms] += men / 2, men_[Farm] += men - men / 2;
 }
 void Economy::refit(int n, int strength) {
     Formation& f = formations_[size_t(n)];
@@ -754,6 +783,14 @@ void Economy::fill(Month& m) const {
     std::copy(service_, service_ + kServices, m.service);
     m.railWant /= 1000, m.railDone /= 1000, m.ration = ration_, m.comfort = comfort_, m.machines = int32_t(machines_), m.stores = int32_t(stores_);
     m.hands[0] = needFloor(), m.hands[1] = needBase();
+    m.lootedWagons = looted_[0], m.lootedLocomotives = looted_[1];
+    m.seizedWorks = 0;
+    for (size_t r = 0; r < work_.size() && r < 63; ++r) if (!D.regions[r].taken.empty() && work_[r] >= 50) m.seizedWorks |= int64_t(1) << r;
+    for (int p = 0; p < kPlants; ++p) {
+        int64_t s = 0;
+        for (size_t r = 0; r < work_.size(); ++r) if (!D.regions[r].taken.empty()) s += int64_t(D.regions[r].share[p]) * work_[r] / 1000;
+        m.occupied[p] = std::min<int64_t>(1000, mul(1000, part(part(D.capacity[p], s), 1000 - bombed_[p]), std::max<int64_t>(1, m.capacity[p])));
+    }
     m.divisions = m.forming = m.waiting = 0;
     int64_t days = 0, wantDays = 0;
     for (auto& f : formations_) {
@@ -828,7 +865,7 @@ template <class A> void Economy::visit(A& a) {
     auto all = [&](auto&... x) { (a.raw(&x, 1), ...); };        // plain integers and arrays of them: no gaps between
     all(day_, stock_, use_, shells_, capacity_, coming_, floor_, floorComing_, tooled_, tooling_, made_, depot_, fielded_, building_, repair_, bombed_, bombedShop_);
     all(men_, women_, foreign_, green_, service_, training_, ready_, hospital_, field_, railShare_, power_, comfort_, ration_, paid_, wagons_, locomotives_);
-    all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_);
+    all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_, looted_, onLeave_);
     a.list(held_), a.list(work_), a.list(route_), a.list(cohort_);
     std::vector<int64_t> flat;                                  // what has gaps goes out number by number
     for (auto& x : ::nation::list(policy, *data)) flat.push_back(x.second);
@@ -902,6 +939,7 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     f("railtroops", p.railTroops, 0, 1000);
     for (int i = 0; i < kFronts; ++i) for (int m = 0; m < kMissions; ++m) f(std::string("air.") + kFrontId[i] + "." + kMissionId[m], p.air[i][m], 0, kMost);
     for (size_t i = 0; i < d.types.size() && i < 16; ++i) f("raise." + d.types[i].id, p.raise[i], 0, 100), f("disband." + d.types[i].id, p.disband[i], 0, 100);
+    for (size_t i = 0; i < d.types.size() && i < 16; ++i) if (d.types[i].becomes >= 0) f("convert." + d.types[i].id, p.convert[i], 0, 100);
     int half = p.half;
     f("half", half, 0, 1), p.half = half != 0;
 }

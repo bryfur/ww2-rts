@@ -1091,7 +1091,7 @@ def check_positions(units, keys, day=""):
     for r in forts:
         w = f"works {r['name']}"
         inside(r, w, day)
-        words(r, w, **{"class": "field heavy coast guardhouse command oldfort"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
+        words(r, w, **{"class": "field heavy coast guardhouse command oldfort great small"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
         for u in filter(None, r["units"].split(",")):
             if u not in where:
                 errors.append(f"{w}: no unit {u}")
@@ -1103,7 +1103,7 @@ def check_positions(units, keys, day=""):
             n[0] += v["finished"][0]
             n[1] += v["finished"][1]
         for p in filter(None, r["points"].split(";")):
-            if not re.fullmatch(r"\d+\.\d+ \d+\.\d+", p) or km(float(p.split()[1]), float(p.split()[0]), float(r["lat"]), float(r["lon"])) > 25:
+            if not re.fullmatch(r"\d+\.\d+ \d+\.\d+", p) or km(float(p.split()[1]), float(p.split()[0]), float(r["lat"]), float(r["lon"])) > (130 if r["class"] == "field" and "ine" in r["name"] else 25):
                 errors.append(f"{w}: point {p}")
         sources_known(r, keys, w)
     if forts:

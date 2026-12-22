@@ -53,3 +53,37 @@ ned_ghq	Garrison of Rotterdam	garrison	line			Rotterdam	51.922	4.479	180		garris
 ned_ghq	28th Infantry Regiment, Group Kil	group	line			Dordrecht	51.810	4.674	180	12	garrison	the Kil			bunkers	woh	high	39	Five batteries and two companies on the island, most guns without men
 ned_ghq	45th Infantry Regiment and 21st Frontier Battalion	group	line			Den Helder	52.960	4.759	0	15	garrison	Den Helder, Texel, Terschelling	52.960	4.759	bunkers	woh	high	102	
 ned_ghq	Garrison of Kornwerderzand	garrison	line			Kornwerderzand	53.075	5.335	60	1	hold	the dike			bunkers	woh,nlwiki	high	130	225 to 230 men in 17 works of concrete up to 3 m thick; never taken
+bel_d7	2nd Carabiniers	regiment	line	2		Veldwezelt	50.868	5.631	60	6	hold	the bridges of Gellik, Briegden and Veldwezelt			bunkers	18daagse	high	5	All three regiments in line on 16 km; each keeps one battalion close behind
+bel_d7	18th Line Regiment	regiment	line	3		Vroenhoven	50.826	5.640	60	4	hold	the bridge of Vroenhoven			bunkers	18daagse	high	1	
+bel_d7	2nd Grenadiers	regiment	line	1		Kanne	50.813	5.669	60	6	hold	Kanne to Lixhe, with the fort Eben-Emael			bunkers	18daagse	high	3	
+bel_d7	Fort Eben-Emael	garrison	guns			Eben-Emael	50.797	5.680	0	1	garrison	the bridges of the Albert Canal			bunkers	enwiki,18daagse	high	4	Some 1,000 men, of whom about 650 were in the fort. Blinded by 85 men within the first quarter of an hour, gives up on the 11th
+bel_d4	15th Line Regiment	regiment	line	3		Diepenbeek	50.908	5.419	30	6	hold	the Albert Canal			bunkers	18daagse	high	2	From west to east 15th, 7th and 11th
+bel_d4	7th Line Regiment	regiment	line	1		Beverst	50.891	5.475	30	5	hold	the Albert Canal			bunkers	18daagse	high	2	
+bel_d4	11th Line Regiment	regiment	line	2		Eigenbilzen	50.875	5.576	30	5	hold	the Albert Canal			bunkers	18daagse	high	9	Its I battalion is the division's reserve
+bel_d1	3rd, 4th and 24th Line Regiments	group	line	1		Hasselt	50.931	5.338	20	14	hold	the Albert Canal from Stokrooie to Diepenbeek			bunkers	18daagse	high	1	24th at Hasselt, 3rd at Godsheide, 4th behind
+bel_d14	35th, 36th and 38th Line Regiments	group	line	1		Beringen	51.050	5.226	20	18	hold	the Albert Canal from Beringen to Stokrooie			bunkers	18daagse	high	8	Command post at Herk-de-Stad
+bel_d6	1st Grenadiers, 1st Carabiniers, 9th Line Regiment	group	line	1		Tessenderlo	51.065	5.089	20	16	hold	the Albert Canal from Eindhout to Beringen			bunkers	18daagse	high	10	Command post at Diest
+bel_d9	8th, 16th and 17th Line Regiments	group	line	1		Geel	51.166	4.989	10	18	hold	the Albert Canal from Herentals to Eindhout			bunkers	18daagse	high	8	Command post at Wiekevorst
+bel_d15	31st, 42nd and 43rd Line Regiments	group	line	1		Grobbendonk	51.190	4.736	10	16	hold	the Albert Canal from Massenhoven to Herentals			bunkers	18daagse	high	5	Command post at Kessel
+bel_d12	22nd Line Regiment	regiment	line	2		's-Gravenwezel	51.263	4.561	45	5	hold	the forts of Antwerp			bunkers	18daagse	high	4	From the canal to the fort of 's-Gravenwezel
+bel_d12	2nd Line Regiment	regiment	line	1		Schilde	51.241	4.583	60	4	hold	the forts of Antwerp			bunkers	18daagse	high	3	
+bel_d12	23rd Line Regiment	regiment	line	3		Oelegem	51.213	4.598	60	5	hold	the forts of Antwerp			bunkers	18daagse	high	4	Down to the Albert Canal
+bel_d13	32nd, 33rd and 34th Line Regiments	group	line	1		Brasschaat	51.291	4.492	20	12	hold	the forts of Antwerp from Kapellen to the canal			bunkers	18daagse	high	4	
+bel_d17	7th, 8th and 9th Foot Rifles	group	line	1		Stabroek	51.332	4.371	350	12	hold	the forts of Antwerp from the Scheldt to Kapellen			bunkers	18daagse	high	5	Command post at Ekeren
+bel_d18	3rd Carabiniers and others	group	line	1		Turnhout	51.323	4.945	0	40	screen	the canal Dessel-Turnhout-Schoten			bunkers	18daagse	high	2	In front of IV Corps. Its 39th Regiment is with the corps, its 3rd Grenadiers on the coast
+bel_d11	14th, 20th and 29th Line Regiments	group	line	1		Leopoldsburg	51.117	5.250	0		reserve				none	18daagse	high	1	In training at the camp of Beverlo, north of the canal
+bel_d3	2nd Frontier Cyclists, fortress troops	group	line	3		Visé	50.738	5.699	80	12	screen	the Maas from Lixhe to Chertal			bunkers	18daagse	high	9	Outposts in front of the forts
+bel_d3	1st, 12th and 25th Line Regiments	group	line	1		Fléron	50.615	5.681	90	18	hold	the forts of Liège from Chertal to Chaudfontaine			bunkers	18daagse	high	5	Command post La Chartreuse in Liège
+bel_d2	5th, 6th and 28th Line Regiments	group	line	1		Embourg	50.590	5.607	180	22	hold	the forts of Liège from Chaudfontaine to Engis			bunkers	18daagse	high	4	
+bel_ca2	6th Ardennes Rifles	regiment	line	3		Huy	50.519	5.233	140	6	hold	the Meuse, Huy to Wanze			field	18daagse	high	8	Each of the three regiments lacks its I battalion
+bel_ca2	5th Ardennes Rifles	regiment	line	2		Bas-Oha	50.527	5.192	140	6	hold	the Meuse, Wanze to Reppe			field	18daagse	high	6	
+bel_ca2	4th Ardennes Rifles	regiment	line	1		Andenne	50.489	5.095	140	6	hold	the Meuse, Reppe to Landenne			field	18daagse	high	12	
+bel_d8	13th, 19th and 21st Line Regiments	group	line	1		Namur	50.467	4.867	90	30	hold	the forts of Namur			bunkers	18daagse	high	1	
+bel_d5	1st, 2nd and 4th Foot Rifles	group	line	1		Halle	50.734	4.235	200	18	hold	the line from Halle to Ninove			field	18daagse	high	8	South-west of Brussels, facing France's side: Belgium was neutral to all
+bel_d10	3rd, 5th and 6th Foot Rifles	group	line	1		Leuven	50.880	4.701	90	18	hold	the K.W. line at Leuven			bunkers	18daagse	high	11	Command post at Kortenberg
+bel_d16	41st and 44th Line Regiments	group	line	1		Gent	51.050	3.717	90	30	garrison	the bridgehead of Ghent			bunkers	18daagse	high	0	The 37th is on the coast
+bel_k2	2nd Carabinier Cyclists and parts	group	scouts	1		Zoutleeuw	50.833	5.104	90		reserve	the Gete			none	18daagse	medium	8	Three of its regiments are lent to others; command post at Leuven. The place is ours
+bel_k1	1st Guides, 2nd Lancers, 2nd Mounted Rifles, 3rd Carabinier Cyclists	group	scouts	1		Saint-Hubert	50.027	5.374	90	70	screen	the Ardennes, behind the rifles			obstacles	18daagse	high	3	With Group Keyaerts: blow up the roads and go back to the Meuse
+bel_ca1	1st Ardennes Rifles	regiment	line	1		Martelange	49.832	5.737	90	35	screen	the frontier of Luxembourg, Arlon to Bastogne			obstacles	18daagse,enwiki	medium	22	Its 5th company at Bodange holds the 1st Panzer Division for eight hours. The place is ours
+bel_ca1	2nd Ardennes Rifles	regiment	line	2		Bastogne	50.003	5.718	90	30	screen	the frontier at Bastogne			obstacles	18daagse,enwiki	medium	28	The place is ours
+bel_ca1	3rd Ardennes Rifles	regiment	line	3		Vielsalm	50.284	5.915	90	35	screen	the Salm			bunkers	18daagse,enwiki	medium	60	Lent to Group Keyaerts

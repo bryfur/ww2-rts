@@ -243,8 +243,8 @@ bel_d6	bel_c2	Belgium	division	Belgian infantry division	6th Infantry Division	�
 bel_d9	bel_c2	Belgium	division	Belgian reserve division	9th Infantry Division	Richard Vander Hofstadt	51.240	4.970	90	1939-09-05	niehorster,18daagse	high
 bel_d14	bel_c2	Belgium	division	Belgian reserve division	14th Infantry Division	Armand Massart	50.980	5.200	85	1939-10-01	niehorster,18daagse	medium
 bel_c3	bel_hq	Belgium	corps		III Corps	Joseph de Krahe	50.630	5.570			18daagse	high
-bel_d2	bel_c3	Belgium	division	Belgian infantry division	2nd Infantry Division	Auguste Colpin	50.670	5.520	95	1939-09-01	niehorster,18daagse	medium
-bel_d3	bel_c3	Belgium	division	Belgian infantry division	3rd Infantry Division	Gaston Lozet	50.620	5.610	95	1939-09-01	niehorster,18daagse	high
+bel_d2	bel_c3	Belgium	division	Belgian infantry division	2nd Infantry Division	Auguste Colpin	50.590	5.550	95	1939-09-01	18daagse	high
+bel_d3	bel_c3	Belgium	division	Belgian infantry division	3rd Infantry Division	Gaston Lozet	50.660	5.650	95	1939-09-01	18daagse	high
 bel_vl	bel_c3	Belgium	brigade	Belgian fortress brigade	Fortified Position Liège		50.650	5.670	100	1939-09-01	niehorster	medium
 bel_c4	bel_hq	Belgium	corps		IV Corps	André Bogaerts	51.130	4.570			18daagse	high
 bel_d12	bel_c4	Belgium	division	Belgian reserve division	12th Infantry Division	Constant De Wulf	51.230	4.550	90	1939-09-05	niehorster,18daagse	high
@@ -266,7 +266,7 @@ bel_k2	bel_cc	Belgium	division	Belgian cavalry division	2nd Cavalry Division	Bee
 bel_ck	bel_hq	Belgium	corps		Group K	Maurice Keyaerts	50.030	5.380			18daagse	high
 bel_k1	bel_ck	Belgium	division	Belgian cavalry division	1st Cavalry Division	Maurice Keyaerts	50.050	5.400	90	1939-09-01	niehorster,18daagse	medium
 bel_ca1	bel_ck	Belgium	division	Belgian Ardennes Rifles division	1st Division of Ardennes Rifles	Victor Descamps	49.840	5.430	95	1939-09-01	niehorster,18daagse	high
-bel_d11	bel_hq	Belgium	division	Belgian reserve division	11th Infantry Division	Ivan Lebert	50.980	4.890	90	1939-09-02	niehorster,18daagse	high
+bel_d11	bel_hq	Belgium	division	Belgian reserve division	11th Infantry Division	Ivan Lebert	51.120	5.260	90	1939-09-02	18daagse	high
 bel_d16	bel_hq	Belgium	division	Belgian reserve division	16th Infantry Division	Georges Van Egroo	51.050	3.720	85	1939-10-07	niehorster,18daagse	high
 ned_ghq		Netherlands	army_group		General Headquarters	Henri Winkelman	52.080	4.320			enwiki	high
 ned_hq	ned_ghq	Netherlands	army		Field Army	Jan van Voorst tot Voorst	52.090	5.230			enwiki,memory,ours	high

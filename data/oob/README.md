@@ -41,6 +41,7 @@ ready on 1 September; outline: later).
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
+| `positions_1940-05-10.tsv`, `positions_forts_1940-05-10.tsv` | The same for the west on 10 May 1940, from the Dutch coast to the Swiss border; Dutch and Belgian lines and forts, the works of the Maginot line and of the Alps one by one |
 | `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
@@ -194,6 +195,11 @@ steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts wo
 
 - Field works were counted on the ground by the survey `schrony`, and what the war or later building took away may be missing. The Silesian works come from a list of every object (`fortpl`). `points` are coordinates taken at the works where the survey has them, else villages.
 - 381 to 385 field works and 138 heavy ones, without Sarny, whose number our source does not give.
+
+- In 1940 three more classes occur: `great` and `small` works of the Maginot line (gros and petit ouvrage) and `oldfort`. A row there is one work; the casemates between them are one row for each sector, at the
+  sector's place, with their number in `finished`. Guns of the great works were counted by a program from the description of each block and can be a few short; two were read by hand. Works without a coordinate in
+  the source are left out (five, listed by the program that made the table: Ancien Camp, Cave-à-Canon, Chatelard, Fontvive, Saint Ours Nord-est).
+- Belgian dead by day and division in `battles_1940.tsv` were counted by us from the lists of names of the site `18daagse`; no names are kept. The lists hold some three quarters of all the dead.
 
 Coordinates of villages in these three files are from GeoNames (CC BY 4.0), which the game's credits must name.
 

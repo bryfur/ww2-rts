@@ -7,8 +7,9 @@ import bpy
 from mathutils import Matrix, Vector
 import kit, paint
 
-GONE = {'glass', 'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat'}
-TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'faded', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty'}
+GONE = {'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat', 'hoop'}
+TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'faded', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty', 'glass': 'gap',          # empty windows are black holes
+    **{k: 'scorched' for k in ('roof', 'second', 'maroon', 'warn', 'brass', 'blue', 'milkcan')}, **{k: 'char' for k in ('plank', 'oldplank', 'log', 'ply')}, **{k: 'rusty' for k in ('galvan', 'bridge')}}
 
 LOOK = {'faded': ((.340, .325, .305), .95, 0, .2), 'char': ((.150, .135, .125), .97, 0, .3), 'rusty': ((.370, .245, .175), .93, .2, .5), 'scorched': ((.330, .290, .260), .93, .15, .5)}
 

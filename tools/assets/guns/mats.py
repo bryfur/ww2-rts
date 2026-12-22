@@ -27,7 +27,7 @@ def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.30, dust=.12, mud=
         glass=lambda: mat.glass(), straw=lambda: mat.cloth((.66, .57, .36), 'straw', folds=1.6))
 
 
-def garnish(name='net', colours=((.36, .39, .22), (.40, .33, .22)), width=.045):
+def garnish(name='net', colours=((.36, .39, .22), (.40, .33, .22)), width=.028):
     """Strips of cloth wandering through a net, with the sky between them: the lines where a slow noise has its middle value. The mesh itself is too fine to be seen."""
     n = mat.Nodes(name)
     c = n.mix(colours[0], colours[1], n.step(n.noise(.9, 1, .4, n.at((1, 1, 1), (31, 7, 3))), .50, .56))

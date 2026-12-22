@@ -2,6 +2,7 @@
 #include "counters.hpp"
 #include "eyes.hpp"
 #include "fire.hpp"
+#include "relics.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -62,6 +63,7 @@ private:
     struct Ground : units::Stage {
         std::future<std::shared_ptr<units::Roads>> reading;
         bool asked = false, level = false;
+        std::vector<int32_t> ids;                               // who its companies are
         float floor = 0;                                        // where mist lies
     };
     // Whoever is on the ground near the camera. A stand keeps its stage as long as it is there and in reach, whether it is
@@ -69,21 +71,35 @@ private:
     void gather(View& v, Game& g) {
         std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
         stages_.clear();
+        if (g.minutes() < last_ - 1) relics_.clear();           // another war, or an earlier day of this one
+        last_ = g.minutes();
+        bool anew = false;
+        // Others on this ground than before, by number or by name: it begins anew.
+        auto same = [](const units::Stage& s, const Stand& t) { return s.key == t.key && s.ox == t.scene.x && s.oy == t.scene.y && s.now->companies.size() == t.now->companies.size() && static_cast<const Ground&>(s).ids == t.ids; };
         for (const Stand& t : g.stands) {
             if (!t.before || !t.now || t.before->companies.size() != t.now->companies.size()) continue;
             const bool open = g.now() && t.now.get() == g.now();
-            auto it = std::find_if(had.begin(), had.end(), [&](auto& s) { return s && s->key == t.key && s->ox == t.scene.x && s->oy == t.scene.y; });
+            auto it = std::find_if(had.begin(), had.end(), [&](auto& s) { return s && same(*s, t); });
             const double w = t.now->ground.w * t.now->ground.cell, h = t.now->ground.h * t.now->ground.cell;
             const double off = std::hypot(std::max({t.scene.x - v.camera.x, v.camera.x - t.scene.x - w, 0.0}), std::max({t.scene.y - v.camera.y, v.camera.y - t.scene.y - h, 0.0}));
             const double reach = std::max(12000.0, v.camera.dist * 1.2) * (it != had.end() ? 1.3 : 1.0);
             if (!open && (off > reach || v.camera.dist > Game::kHandOverFar)) continue;
             std::unique_ptr<units::Stage> s;
             if (it != had.end()) s = std::move(*it);
-            else s = std::make_unique<Ground>(), s->key = t.key, s->ox = t.scene.x, s->oy = t.scene.y, dress(v, g, t, s->field);
+            else {
+                auto n = std::make_unique<Ground>();
+                n->ids = t.ids, n->key = t.key, n->ox = t.scene.x, n->oy = t.scene.y, dress(v, g, t, n->field), s = std::move(n), anew = true;
+            }
             s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
             stages_.push_back(std::move(s));
         }
         std::stable_partition(stages_.begin(), stages_.end(), [](auto& s) { return s->open; });
+        // What lay on the ground of those that are gone stays where it is on the map; first whoever fights there has it.
+        for (auto& s : had) if (s) relics_.bury(s->field, s->key, s->ox, s->oy, static_cast<Ground&>(*s).ids), anew = true;
+        if (anew && !relics_.empty()) for (bool fought : {true, false}) for (auto& s : stages_) if (s->fought == fought) {
+            const auto& b = *s->now;
+            relics_.adopt(s->field, s->key, s->ox, s->oy, double(b.ground.w) * b.ground.cell, double(b.ground.h) * b.ground.cell, static_cast<Ground&>(*s).ids, b.companies.size());
+        }
         // What we see of those who are in no battle: anew every ten seconds of the game, or when somebody comes near.
         const int beat = int(g.minutes() * 6);
         const bool look = beat != looked_ || g.stands.size() != watched_;
@@ -130,6 +146,8 @@ private:
         }
     }
     units::Eyes eyes_;
+    units::Relics relics_;
+    double last_ = 0;                                           // minutes, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
     std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by nation

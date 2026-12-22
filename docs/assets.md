@@ -48,6 +48,7 @@ projects their small far texture from the near model, checks everything, writes 
   Any part may have `stow` = [x, y, z, turn x, y, z]: metres and degrees from firing to the road. A towed gun is the same model with stow at 1.
 - Variants: `GermanTruck`, `GermanTruck.1`, `GermanTruck.2` (one or two digits): the game picks one by chance and stays with it.
 - `thin` = 1 on a collection: fences, wire, railings; the outlines of its levels are not compared.
+- `aside` = 1: a thing that rightly does not stand in the middle, such as a motorcycle with its sidecar.
 - `weight` on a collection (10 if none): how often the map takes this house or tree among its like; 1 is rare.
 - Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `hatch_commander` (the rim he looks out of), `exhaust`, `smoke`.
 - Materials are procedural and end in a Principled BSDF. Base colour, roughness, metallic and alpha are baked. The property `mask` (0 to 1), or a reroute node labelled `mask`, says how far the game may recolour it.

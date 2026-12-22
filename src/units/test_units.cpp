@@ -742,12 +742,18 @@ int main() {
         size_t foot = 0;
         while (foot < r.companies.size() && units::castOf(r.companies[foot].type, r.companies[foot].side).travel != units::Travel::Foot) ++foot;
         if (foot == r.companies.size()) foot = 0;               // riders then: men and horses
-        int hamlets = 0;
+        int hamlets = 0, asked = 0;
+        float offBy = 0;
+        double sumOff = 0;
         size_t thickest = 0;
         units::Land ground;
         ground.ox = scene.x, ground.oy = scene.y;
         for (int y = 2000; y < r.ground.h * r.ground.cell - 2000 && hamlets < 12; y += 700) for (int x = 2000; x < r.ground.w * r.ground.cell - 2000 && hamlets < 12; x += 700) {
             for (int q = 0; q < 9; ++q) ground.load(world, scene.x + x + (q % 3 - 1) * 200, scene.y + y + (q / 3 - 1) * 200);
+            for (int k = 0; k < 4000; ++k) {                    // the chart for vehicles against the things themselves
+                const float u = float(x) + 350 * std::sin(float(k) * 12.9898f), v = float(y) + 350 * std::sin(float(k) * 78.233f), exact = ground.clearance(u, v, 4), rough = ground.space(u, v, 4);
+                if (exact > -0.5f) { offBy = std::max(offBy, std::fabs(exact - rough)), sumOff += double(std::fabs(exact - rough)), ++asked; }
+            }
             const size_t yards = ground.yards(float(x), float(y), 130, 24).size();
             if (!yards || yards > 3) continue;
             ++hamlets;
@@ -766,6 +772,8 @@ int main() {
             }
         }
         printf("quarters in %d hamlets: at most %zu men and horses within 4.5 m of one\n", hamlets, thickest);
+        printf("room for vehicles out of the chart: off by %.2f m at most, %.3f on the whole, of %d\n", double(offBy), sumOff / std::max(1, asked), asked);
+        if (offBy > 0.75f || sumOff / std::max(1, asked) > 0.06) fail("the chart for vehicles is wrong");
         if (hamlets < 5 || thickest > 26) fail("a company at rest stands in a heap");
     }
 

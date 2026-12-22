@@ -683,7 +683,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
                 if (size_t(t.driven) == t.drives.size()) t.drives.emplace_back();
                 physics::Drive& d = t.drives[size_t(t.driven)];
                 const bool known = land.tiles() > 0;
-                physics::plan({it.role == Item::Fighting && !spins ? 5.5f : 6.5f, spins, wide * 0.8f}, {me.x, me.y, w.h}, guide, !b.moving && !road, q.h, [&](float x, float y, float cap) { return known ? land.clearance(x, y, cap) : cap; }, d);
+                physics::plan({it.role == Item::Fighting && !spins ? 5.5f : 6.5f, spins, wide * 0.8f}, {me.x, me.y, w.h}, guide, !b.moving && !road, q.h, [&](float x, float y, float cap) { return known ? land.space(x, y, cap) : cap; }, d);
                 if (!d.empty()) o.drive = int16_t(t.driven++), far = d.length;
             }
         }

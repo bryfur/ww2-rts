@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <thread>
 #include <tuple>
 #include <vector>
 
@@ -251,7 +252,7 @@ void breaking() {
         Harm slow;                                              // a little at a time
         for (auto& p : fell) slow.past(p);
         int steps = 0;
-        while (!slow.idle() && ++steps < 200000) slow.step(90000, load, false, 0.01);
+        while (!slow.idle() && ++steps < 200000) { slow.step(90000, load, false, 0.01); if (steps % 100 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
         check(of(slow) == x, "    also if it is worked out bit by bit, steps", steps);
     }
     a.clear();

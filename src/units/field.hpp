@@ -45,6 +45,8 @@ struct Stance {
     Way road;
     float was = 0;                              // where along it the middle was when the minute began
     float off = 0;                              // 1: they halt, and have left the road to others
+    Way street;                                 // of a company at rest near one: its vehicles stand along it, from `kerb` on
+    float kerb = 0;
 };
 // One figure during the minute between two stances.
 struct Body {
@@ -165,7 +167,7 @@ public:
     bool shows(const Fallen& f, sim::Side to) const;            // does this side know of it?
     // Who fights in the open has room to be drawn large. On the road, at rest and among the parked trucks there is less,
     // and wagons are coupled.
-    static constexpr float kClose = 3.2f, kCoupled = 1.5f;
+    static constexpr float kClose = 3.2f, kParked = 2.1f, kCoupled = 1.5f;
     static float drawnAs(const Track& t, size_t item, float f, float size);
     static float drawnAs(const Fallen& f, float size) { return std::min(size, f.most); }
 
@@ -190,6 +192,7 @@ private:
     void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out, const sim::Battle* after = nullptr);
     void begin(const sim::Battle& b, const sim::Battle* after, bool keep);
     void spread(const sim::Battle& b);
+    void lodge(const sim::Battle& b, int company, Stance& o, const Stance* p);
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);

@@ -8,7 +8,7 @@ sys.path.append(os.path.join(here, '..'))
 import bpy
 from common import scene, finish, atlas
 from common.finish import folder
-import kit, skel, moves, paint, dress
+import kit, skel, moves, paint, dress, horse
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 only = args[args.index('--only') + 1] if '--only' in args else ''
@@ -16,18 +16,33 @@ scene.clean()
 arm = skel.armature()
 for name, variants in moves.MOVES.items():
     for i, m in enumerate(variants):
-        skel.action(arm, name if i == 0 else f'{name}.{i}', m.solve(), {'metres': m.metres, 'seconds': m.seconds}, loop=m.loop)
+        skel.action(arm, name if i == 0 else f'{name}.{i}', m.solve(), {'metres': m.metres, 'seconds': m.seconds, 'of': 'Man'}, loop=m.loop)
 mat = bpy.data.materials.new('men')
-out = []
-for name, build in dress.LOOKS.items():
-    if not name.startswith(only):
-        continue
-    c = scene.collection(name)
-    for q in range(4):
-        l = scene.collection(f'{name}_{q}', c)
-        o = kit.to_blender(build(q), f'{name}.body.{q}', {'men': mat}, skel.BONES, l, game=True)
-        o['part'] = 'body'
-        o.modifiers.new('Man', 'ARMATURE').object = arm
-    out.append(c)
-finish(out, family='men', name='men' + only, kind='man', atlas='men', sheet=False)
+
+
+def export(kind, looks, arm, bones):
+    """Every variant is a model of its own: Name, Name.1, Name.2..."""
+    out = []
+    for name, variants in looks.items():
+        if not name.startswith(only):
+            continue
+        for i, build in enumerate(variants):
+            full = name if i == 0 else f'{name}.{i}'
+            c = scene.collection(full)
+            for q in range(4):
+                l = scene.collection(f'{full}_{q}', c)
+                o = kit.to_blender(build(q), f'{full}.body.{q}', {'men': mat}, bones, l, game=True)
+                o['part'] = 'body'
+                o.modifiers.new(arm.name, 'ARMATURE').object = arm
+            out.append(c)
+    if out:
+        finish(out, family='men', name={'man': 'men', 'horse': 'horses'}[kind] + only, kind=kind, atlas='men', sheet=False)
+
+
+export('man', dress.LOOKS, arm, skel.BONES)
+stable = skel.armature('Horse', horse.BONES, horse.PARENT, horse.JOINT, horse.TAILS)
+for name, variants in horse.MOVES.items():
+    for i, m in enumerate(variants):
+        act = skel.action(stable, name if i == 0 else f'{name}.{i}', m.solved, {'metres': m.metres, 'seconds': m.seconds, 'of': 'Horse'}, horse.BONES, horse.PARENT, horse.JOINT, loop=m.loop)
+export('horse', horse.LOOKS, stable, horse.BONES)
 atlas('men', 'men', *paint.atlas(folder('men')))

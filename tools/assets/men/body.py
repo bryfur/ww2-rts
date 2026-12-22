@@ -56,33 +56,48 @@ def around(n):
     return math.pi + np.arange(n) * TAU / n
 
 
-def jacket(m, q, coat, upper, skirt, hem=0.735, chart_far='plain'):
-    """A belted jacket: upper part and skirt."""
+def jacket(m, q, coat, upper, skirt, hem=0.735, z0=None, flare=0.0, thick=0.0):
+    """A belted jacket: upper part and skirt. skirt None: it ends at the waist. z0: the lower edge of the skirt's chart; flare: how much wider the hem is."""
     m.kind = 'cloth'
+    z0 = SKIRT_Z[0] if z0 is None else z0
+    top = [1.02, 1.05, 1.12, 1.23, 1.34, 1.405, 1.445, 1.472, 1.497] if q == 0 else [1.03, 1.14, 1.30, 1.42, 1.495]
+    if hem < 0.6:
+        low = [hem, (hem + 0.80) / 2, 0.80, 0.92, 1.04] if q == 0 else [hem, 0.80, 1.04]
+    else:
+        low = [hem, hem + 0.075, 0.92, 1.04] if q == 0 else [hem, 0.88, 1.04]
+    def rg(z, ph, grow=0.0):
+        r = torso_ring(max(z, 0.735), ph, grow + thick + (flare * float(smooth(1.0, hem, z)) if hem < 0.99 else 0.0))
+        r[:, 2] = z
+        return r
     if q <= 1:
         ph = around(14 if q == 0 else 8)
-        zs = [1.02, 1.05, 1.12, 1.23, 1.34, 1.405, 1.445, 1.472, 1.497] if q == 0 else [1.03, 1.14, 1.30, 1.42, 1.495]
-        r = [torso_ring(z, ph) for z in zs]
-        loft(m, r, C[upper], coat, torso_w, vs=[(z - UPPER_Z[0]) / (UPPER_Z[1] - UPPER_Z[0]) for z in zs])
-        zs = [hem, 0.81, 0.92, 1.04] if q == 0 else [hem, 0.88, 1.04]
-        r = [torso_ring(z, ph) for z in zs]
+        loft(m, [rg(z, ph) for z in top], C[upper], coat, torso_w, vs=[(z - UPPER_Z[0]) / (UPPER_Z[1] - UPPER_Z[0]) for z in top])
+        if skirt is None:
+            return
+        r = [rg(z, ph) for z in low]
         if q == 0:                              # the hem is not a circle: folds
-            for i, amp in ((0, 0.007), (1, 0.005), (2, 0.002)):
-                k = 1 + amp * 8 * np.sin(np.arange(len(ph)) * 2.6 + 0.7) * np.abs(np.sin(np.arange(len(ph)) * 1.1))
-                r[i][:, :2] *= k[:, None]
-        loft(m, r, C[skirt], coat, torso_w, vs=[(z - SKIRT_Z[0]) / (SKIRT_Z[1] - SKIRT_Z[0]) for z in zs])
+            k = np.sin(np.arange(len(ph)) * 2.6 + 0.7) * np.abs(np.sin(np.arange(len(ph)) * 1.1))
+            for i, amp in ((0, 0.056), (1, 0.040), (2, 0.016)):
+                r[i][:, :2] *= (1 + amp * k)[:, None]
+        loft(m, r, C[skirt], coat, torso_w, vs=[(z - z0) / (SKIRT_Z[1] - z0) for z in low])
     else:
         ph = around(6 if q == 2 else 4)
-        zs = [hem, 1.04, 1.40] if q == 2 else [hem + 0.03, 1.42]
-        r = [torso_ring(z, ph, 0.012 if q == 2 else 0.02) for z in zs]
+        hem = (1.0 if q == 2 else 0.80) if skirt is None else hem
+        zs = [hem] + ([1.04] if hem < 0.95 else []) + [1.40] if q == 2 else [hem + 0.03, 1.42]
+        r = [rg(z, ph, 0.012 if q == 2 else 0.02) for z in zs]
         if q == 3:
             r[-1][:, 1] *= 1.35
         loft(m, r, C['plain'], coat * 0.92, torso_w, (False, True), tips=(None, V(0, 0, 1.47 if q == 2 else 1.60)))
 
 
-def pelvis(m, q, cloth):
-    """The seat of the trousers, seen when he sits or kneels."""
+def pelvis(m, q, cloth, full=False):
+    """The seat of the trousers, seen when he sits or kneels; full: under a jacket that ends at the waist."""
     m.kind = 'cloth'
+    if full and q < 3:
+        rows = [(0.80, 0.06, 0.06, 0.10), (0.84, 0.125, 0.130, 0.178), (0.93, 0.132, 0.145, 0.186), (1.03, 0.122, 0.124, 0.170)] if q <= 1 else [(0.82, 0.12, 0.13, 0.17), (1.04, 0.13, 0.13, 0.17)]
+        n = (10, 7, 5, 4)[q]
+        r = [ring(V(0, 0, z), X, Y, f, w, back=b, phis=around(n)) for z, f, b, w in (rows if q != 1 else rows[1:])]
+        return loft(m, r, C['cloth'] if q <= 1 else C['plain'], cloth * (1 if q <= 1 else 0.88), (HIPS, HIPS, 1), (q == 0, q == 3))
     if q > 1:
         return
     ph = around(8 if q == 0 else 6)
@@ -234,11 +249,13 @@ def leg_w(z, s):
     return (THIGH + LEG[s], SHIN + LEG[s], float(smooth(KNEE[2] - 0.055, KNEE[2] + 0.055, z)))
 
 
-def trousers(m, q, cloth, low=0.388, grow=1.0, chart='trouser', shins=None):
+def trousers(m, q, cloth, low=0.388, grow=1.0, chart='trouser', shins=None, flare=0.0):
+    """flare: how far the thighs of breeches stand out."""
     m.kind = 'cloth'
     for s in (0, 1):
         o = V(-0.004, HIP[1] * (1 - 2 * s), 0)
-        rg = lambda z, n, turn=0.0: ring(o + V(-0.006 * float(smooth(0.5, 0.2, z)), 0, z), -X, Y, *(np.interp(-z, -LEGS[:, 0], LEGS[:, k]) * grow for k in (1, 2)), n, start=turn)
+        out = lambda z: flare * math.exp(-((z - 0.76) / 0.13) ** 2)
+        rg = lambda z, n, turn=0.0: V(0, (1 - 2 * s) * out(z) * 0.8, 0) + ring(o + V(-0.006 * float(smooth(0.5, 0.2, z)), 0, z), -X, Y, *(np.interp(-z, -LEGS[:, 0], LEGS[:, k]) * grow + out(z) * (0.5 if k == 1 else 1) for k in (1, 2)), n, start=turn)
         if q <= 1:
             zs = [z for z in ([0.935, 0.75, 0.565, 0.505, 0.45, 0.410, 0.388] if q == 0 else [0.90, 0.56, 0.43, 0.388]) if z > low - 0.001]
             r = [rg(z, 8 if q == 0 else 5) for z in zs]
@@ -250,8 +267,8 @@ def trousers(m, q, cloth, low=0.388, grow=1.0, chart='trouser', shins=None):
             loft(m, r[::-1], C[chart], cloth, [leg_w(z, s) for z in zs][::-1], (False, False), vs=[(z - low) / 0.60 for z in zs][::-1])
         elif q == 2:
             zs = [0.90, 0.505, 0.36]
-            loft(m, [rg(z, 4, math.pi / 4) for z in zs[:2]], C['plain'], cloth * 0.88, [leg_w(z, s) for z in zs[:2]])
-            loft(m, [rg(0.505, 4, math.pi / 4), ring(o + V(-0.01, 0, 0.09), -X, Y, 0.055, 0.050, 4, start=math.pi / 4)], C['plain'], (cloth if shins is None else shins) * 0.8, [leg_w(0.505, s), (SHIN + LEG[s], SHIN + LEG[s], 1)])
+            loft(m, [rg(z, 3, math.pi) for z in zs[:2]], C['plain'], cloth * 0.88, [leg_w(z, s) for z in zs[:2]])
+            loft(m, [rg(0.505, 3, math.pi), ring(o + V(-0.01, 0, 0.09), -X, Y, 0.062, 0.056, 3, start=math.pi)], C['plain'], (cloth if shins is None else shins) * 0.8, [leg_w(0.505, s), (SHIN + LEG[s], SHIN + LEG[s], 1)])
         else:
             loft(m, [rg(0.90, 3, math.pi), ring(o + V(0.0, 0, 0.02), -X, Y, 0.09, 0.05, 3, start=math.pi)], C['plain'], (cloth * 0.5 + (cloth if shins is None else shins) * 0.4), [(THIGH + LEG[s], THIGH + LEG[s], 1), (SHIN + LEG[s], SHIN + LEG[s], 1)])
 

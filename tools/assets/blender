@@ -1,11 +1,26 @@
 #!/bin/bash
-# Run a Blender script without a window on fpga, in the current directory (all machines share it):
+# Run a Blender script without a window, in the current directory (all machines share it):
 #   tools/assets/blender tools/assets/axis/panzer4.py [ARGS...]
-# On the processor only: Cycles, no Eevee. Four threads each, two at once for the whole team (others wait their turn), below everything else there.
-# (Opening every script first makes the shared disk ask for its latest state.)
-set -e
+# Here on bryan-cc, or on fpga when this machine has no place or too little memory free; BLENDER_HOST=fpga or bryan-cc says which. Never on bryan-ld.
+# Four threads each and two runs at once on either machine, for the whole team: others wait their turn, and are told so once.
+# Cycles on the processor, on both: few samples and denoising. Eevee works on bryan-cc only and is no faster there.
 s=$1; shift
-D=/home/bryan/ww2-data/blender
-in="set -e; for ((;;)); do for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then
-cd $(printf %q "$PWD"); find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 10 $D/blender-5.3.1-linux-x64/blender --background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- $(printf '%q ' "$@"); fi; done; sleep 1; done"
-if [ "$(hostname)" = fpga ]; then exec bash -c "$in"; else exec ssh -o ControlMaster=no -o ControlPath=none fpga "$in"; fi
+D=/home/bryan/ww2-data/blender; B=$D/blender-5.3.1-linux-x64/blender
+line="--background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- $(printf '%q ' "$@")"
+free() { awk '/^MemAvailable/ { print int($2 / 1024) }' /proc/meminfo; }
+# On fpga: 75 if there is no place, or if it is swamped. (Opening every script first makes the shared disk ask for its latest state.)
+there="for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then read l _ < /proc/loadavg; [ \${l%.*} -lt 24 ] || exit 75
+cd $(printf %q "$PWD") && find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 10 $B $line; fi; done; exit 75"
+[ "$(hostname)" = bryan-cc ] || BLENDER_HOST=fpga
+for ((n = 0;; ++n)); do
+  if [ "${BLENDER_HOST:-bryan-cc}" = bryan-cc ] && [ "$(free)" -ge 2500 ]; then
+    for i in 1 2; do exec 9> $D/lock.$i; if flock -n 9; then eval "exec nice -n 10 $B $line"; fi; done
+    exec 9>&-
+  fi
+  if [ "${BLENDER_HOST:-fpga}" = fpga ]; then
+    if [ "$(hostname)" = fpga ]; then bash -c "$there"; else ssh -o ControlMaster=no -o ControlPath=none fpga "$there"; fi
+    r=$?; [ $r = 75 ] || exit $r
+  fi
+  [ $n != 0 ] || echo "waiting for a place: two runs at once on each machine, at least 2.5 GB free here ($(free) MB now)" >&2
+  sleep 5
+done

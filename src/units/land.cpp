@@ -164,6 +164,32 @@ Land::Shelter Land::shelter(float& x, float& y, float dir, float reach, std::vec
     return what;
 }
 
+std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) const {
+    std::vector<std::pair<float, Yard>> found;
+    for (int tj = -1; tj <= 1; ++tj) for (int ti = -1; ti <= 1; ++ti) {
+        const double wx = ox + x + ti * double(reach), wy = oy + y + tj * double(reach);
+        const double cx = map::kX0 + std::floor((wx - map::kX0) / kSide) * kSide, cy = map::kY0 + std::floor((wy - map::kY0) / kSide) * kSide;
+        // each tile once: only from the corner of the square that is in it first
+        bool again = false;
+        for (int q = 0; q < (tj + 1) * 3 + ti + 1; ++q) again |= key(ox + x + (q % 3 - 1) * double(reach), oy + y + (q / 3 - 1) * double(reach)) == key(wx, wy);
+        const Tile* t = again ? nullptr : tile(wx, wy);
+        if (t) for (const House& h : t->houses) {
+            if (h.low) continue;
+            const float hx = float(cx + double(h.x) - ox), hy = float(cy + double(h.y) - oy), d = std::hypot(hx - x, hy - y);
+            if (d > reach) continue;
+            const float side = (int(hx) + int(hy)) % 2 ? 1.0f : -1.0f, off = h.w + 4.2f;      // to one side of its long wall
+            found.push_back({d, {hx - h.s * off * side, hy + h.c * off * side, std::atan2(h.s, h.c)}});
+        }
+    }
+    std::sort(found.begin(), found.end(), [](auto& a, auto& b) { return a.first < b.first; });
+    std::vector<Yard> out;
+    for (auto& [d, q] : found) {
+        if (out.size() >= most) break;
+        if (!water(q.x, q.y) && clearance(q.x, q.y, 2.0f) >= 1.6f && std::none_of(out.begin(), out.end(), [&](const Yard& o) { return std::hypot(o.x - q.x, o.y - q.y) < 7; })) out.push_back(q);
+    }
+    return out;
+}
+
 bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector<float>& out) const {
     const float dx = x1 - x0, dy = y1 - y0, len = std::hypot(dx, dy);
     if (len < 1 || !has(x0, y0)) return false;

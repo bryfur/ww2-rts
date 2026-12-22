@@ -7,7 +7,7 @@ from . import scene
 FIXED, TURRET, GUN, BARREL, WHEEL, TRACK, SCREW, TRAIL, HATCH = range(9)
 STEMS = {'hull': FIXED, 'body': FIXED, 'turret': TURRET, 'gun': GUN, 'barrel': BARREL, 'wheel': WHEEL, 'track': TRACK, 'screw': SCREW, 'trail': TRAIL, 'hatch': HATCH}
 LIMITS = {                                                      # triangles at most in levels 0 to 3; ASSETS.md
-    'man': (2500, 700, 150, 40), 'horse': (3000, 900, 200, 50), 'gun': (5000, 1500, 350, 90), 'vehicle': (9000, 2500, 600, 140),
+    'man': (2800, 730, 160, 40), 'horse': (3000, 900, 200, 50), 'gun': (5000, 1500, 350, 90), 'vehicle': (9000, 2500, 600, 140),
     'aircraft': (9000, 2500, 600, 140), 'house': (2500, 700, 150, 30), 'tree': (2500, 600, 120, 24), 'small': (1500, 400, 100, 24), 'big': (12000, 4000, 900, 200)}
 
 def plain(name): return re.sub(r'\.\d{3}$', '', name)

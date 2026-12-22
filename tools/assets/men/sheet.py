@@ -11,7 +11,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 W = 1920
 mats = paint.materials(paint.to_blender())
 s = view.scene(W, 100, 64, sun=(48, 300), sky=0.75, ground='#6d6b48')
-obs = [kit.to_blender(dress.LOOKS[a[0]](q), f'{a[0]}_{q}', mats, skel.BONES) for q in range(4)]
+obs = [kit.to_blender(dress.LOOKS[a[0]][0](q), f'{a[0]}_{q}', mats, skel.BONES) for q in range(4)]
 tris = [len(o.data.polygons) for o in obs]
 for o in obs:
     o.hide_render = True

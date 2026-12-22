@@ -197,3 +197,11 @@ planes4.py ar68_wide
 planes4.py he46_wide
 planes4.py ju88_wide
 planes4.py he115_wide
+wagons.py haycart
+market.py stall1
+market.py stall2
+market.py stall3
+market.py potatoes
+market.py sacks
+market.py bench
+market.py harrow

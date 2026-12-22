@@ -410,6 +410,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
             if (r.odds > 0) note += " " + capital(odds(r.odds)) + ".";
         }
     } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
+    else if (q.chosen.plan != Hq::None && c.hour < q.chosenUntil) note = "Approved: " + q.chosen.name + ".";       // it goes on until that is done, four days at most
     else note = q.held ? "By your order." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
     const auto notes = p.wrap(note, 12.5f, inner);
     const bool attack = d.stance == Stance::Attack, lines = lined(d.stance);

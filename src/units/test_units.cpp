@@ -13,6 +13,8 @@
 #include "field.cpp"
 #include "land.cpp"
 #include "models.cpp"
+#include "roads.cpp"
+#include <chrono>
 #include <fstream>
 #include <sstream>
 
@@ -344,6 +346,68 @@ int main() {
     if (wet * 1000 > places) fail("too many stand in water");
     if (brushed * 200 > passes) fail("too many go through trees or houses");
     if (edges < 60000) fail("nobody uses the edge of a wood");
+    // Columns keep to the roads: every figure of one, all along its bends, and none jumps from one minute to the next. They
+    // stay near where the battle has them, cross water on bridges, and make room when they halt.
+    {
+        auto roads = std::make_shared<units::Roads>();
+        sim::Battle r;
+        scenario::mokra(world, r, scene, {});
+        auto clock = std::chrono::steady_clock::now();
+        auto ms = [&] { const auto t = std::chrono::steady_clock::now(); const double v = std::chrono::duration<double, std::milli>(t - clock).count(); clock = t; return v; };
+        roads->read(world, scene.x, scene.y, float(r.ground.w * r.ground.cell), float(r.ground.h * r.ground.cell));
+        printf("the roads of the battlefield read in %.0f ms\n", ms());
+        units::Field g;
+        g.land.ox = scene.x, g.land.oy = scene.y, g.roads = roads;
+        g.sync(r, r, false);
+        for (size_t i = 0; i < r.companies.size(); ++i) g.attend(r, r, int(i), true);
+        std::vector<std::vector<std::array<float, 2>>> ends(r.companies.size());
+        size_t marching = 0, onRoad = 0, jumped = 0, wet = 0, halted = 0, clear = 0, minutes = 0;
+        double astray = 0, most = 0, slowest = 0, spent = 0;
+        std::string whoMost;
+        for (int minute = 0; minute < 480; ++minute) {
+            const sim::Battle was = r;
+            r.step(), ms(), g.minute(was, r);
+            const double took = ms();
+            slowest = std::max(slowest, took), spent += took;
+            for (size_t i = 0; i < r.companies.size(); ++i) {
+                const units::Track& t = g.tracks[i];
+                if (r.companies[i].gone() || t.cast->travel == units::Travel::Rail) { ends[i].clear(); continue; }
+                const auto& bodies = g.bodies(int(i));
+                std::vector<std::array<float, 2>> now(bodies.size());
+                const bool on = t.s[1].form == units::Column && t.s[2].form == units::Column;
+                if (on && !t.s[2].led) fail(r.companies[i].name + " does not look for a road");
+                if (on) {
+                    const units::Spot m = g.middle(int(i), 1);
+                    const double d = std::hypot(m.x - float(r.companies[i].x) / 10, m.y - float(r.companies[i].y) / 10) - double(t.lag);
+                    ++minutes, astray += std::max(0.0, d);
+                    if (d > most) most = d, whoMost = r.companies[i].name + ", minute " + std::to_string(r.tick);
+                }
+                for (size_t k = 0; k < bodies.size(); ++k) {
+                    float x, y, h;
+                    bool go;
+                    g.at(int(i), k, 0, 1, x, y, h, go);
+                    if (!ends[i].empty() && !t.out[k] && std::hypot(ends[i][k][0] - x, ends[i][k][1] - y) > 0.3f) { if (++jumped < 4) fail(r.companies[i].name + " jumps " + std::to_string(std::hypot(ends[i][k][0] - x, ends[i][k][1] - y)) + " m, minute " + std::to_string(r.tick)); }
+                    if (on && !(t.cast->items[k].hosted >> units::Column & 1) && !t.cast->items[k].inside) for (float f : {0.25f, 0.6f, 1.0f}) {
+                        g.at(int(i), k, f, 1, x, y, h, go);
+                        units::Spot q;
+                        float half = 0;
+                        const bool road = roads->near({x, y}, 12, q, &half) && std::hypot(q.x - x, q.y - y) < half + 1.2f;
+                        if (t.s[2].off > 0) { if (f == 1) ++halted, clear += !road; }
+                        else if (roads->near({float(r.companies[i].x) / 10, float(r.companies[i].y) / 10}, 100, q) && roads->near({float(was.companies[i].x) / 10, float(was.companies[i].y) / 10}, 100, q)) ++marching, onRoad += road, wet += !road && r.ground.coverAt(int32_t(x), int32_t(y)) == sim::Water;
+                    }
+                    g.at(int(i), k, 1, 1, x, y, h, go), now[k] = {x, y};
+                }
+                ends[i] = std::move(now);
+            }
+        }
+        printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a minute takes %.1f ms, at most %.0f\n",
+            100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / 480, slowest);
+        if (onRoad * 100 < marching * 80) fail("columns march across country");
+        if (most > 420 || astray / double(minutes) > 130) fail("columns stray too far for the sake of a road");
+        if (wet * 500 > marching) fail(std::to_string(wet) + " march through water");
+        if (jumped) fail(std::to_string(jumped) + " figures jump on the road");
+    }
+
     // Nobody skates: whoever is drawn at a pace between life and twenty times that seems to move as fast as such a thing can,
     // from any height. And while the pace and the height change nobody jumps, turns back or is late.
     {

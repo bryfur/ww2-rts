@@ -76,7 +76,7 @@ std::vector<int> Ui::unitsAt(app::View& v, const app::Game& g, float x, float y)
 
 // ---- Selecting ----------------------------------------------------------------------------------------------------
 void Ui::select(app::Game& g, std::vector<int> who, bool add) {
-    std::erase_if(who, [&](int i) { auto& c = g.now()->companies[size_t(i)]; return c.side != g.player || c.gone(); });
+    std::erase_if(who, [&](int i) { auto& c = g.before()->companies[size_t(i)]; return c.side != g.player || c.gone(); });
     if (!add) { g.selected = std::move(who); return; }
     bool all = !who.empty();                                    // picking the same again takes them out
     for (int i : who) all &= std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end();
@@ -141,7 +141,7 @@ int Ui::openBattalion(const app::Game& g) const {
     int b = g.now()->companies[size_t(g.selected[0])].battalion;
     if (b < 0) return -1;
     size_t alive = 0;
-    for (int i : g.now()->battalions[size_t(b)].companies) alive += !g.now()->companies[size_t(i)].gone();
+    for (int i : g.now()->battalions[size_t(b)].companies) alive += !g.before()->companies[size_t(i)].gone();
     for (int i : g.selected) if (g.now()->companies[size_t(i)].battalion != b) return -1;
     return g.selected.size() == alive && alive > 0 ? b : -1;
 }
@@ -463,7 +463,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (g.battles != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
-    std::erase_if(g.selected, [&](int i) { return g.now()->companies[size_t(i)].gone(); });
+    std::erase_if(g.selected, [&](int i) { return g.before()->companies[size_t(i)].gone(); });
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing
         if (b >= 0) sound::play(sound::Cue::Paper);
         planOf_ = b, task_ = b < 0 ? -1 : std::min(std::max(0, g.now()->battalions[size_t(b)].task), int(plan(g, b).size()) - 1);

@@ -629,3 +629,10 @@ Stranraer	*	London
 Hector	*	Hind
 Hind	*	Hind
 Vildebeest	*	Gladiator
+# Mules, led by a man (cast.cpp, mulesOf). Before the pack has them they are horses in harness. The one word "mule" stands last: it is in all the others.
+mule with a gun barrel	*	MulePack.2
+mule with gun wheels	*	MulePack.3
+mule with ammunition	*	MulePack.4
+mule with sacks	*	MulePack.1
+mule with hay	*	MulePack.6
+mule	*	Mule

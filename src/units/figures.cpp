@@ -365,7 +365,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
-        p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
+        p.act = called[act], p.who = h, p.look = it.rests && (it.role == Item::Team ? a.form != Column && b.form != Column : idle && act != Sentry) ? it.rests : it.look;      // a mule is unloaded where the company stays
         bool loads = it.index == 2;
         uint16_t named = 0;                                     // what he does at the shot, if his gun's model says it
         if (still && it.role == Item::Crew && b.form != Column && a.form != Column) {

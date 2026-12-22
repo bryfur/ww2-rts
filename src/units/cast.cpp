@@ -310,6 +310,21 @@ Cast make(const Kit& t, uint32_t seed) {
     if (!c.crew && !own) c.crew = c.plain;                      // better one of his own in the wrong coat than a stranger
     return c;
 }
+// Where carts cannot go everything is on mules, each led by a man: mountain troops of every country but Germany, whose mountain guns have teams here.
+// Italy's other companies on foot have some for their ammunition. How many there are is ours, about a third of the horses in
+// data/oob/company_types.tsv; that a mountain gun makes seven loads is generally known.
+struct Mules { int stores = 0; bool guns = false, alone = false; };          // alone: no carts besides, but the kitchen of those who are not in the mountains
+static Mules mulesOf(const Kit& t, const std::string& country) {
+    if (t.march >= 230 || !t.train.empty() || !t.vehicles.empty() || country == "Germany") return {};
+    const bool high = has(t.name, "mountain") || has(t.name, "Alpine") || t.special == "alpine ";
+    if (high) {
+        for (auto& w : t.weapons) if (has(w.name, "mountain gun")) return {8, true, true};
+        for (auto& w : t.weapons) if (!has(w.name, "mortar") && !has(w.name, "rifle") && !has(w.name, "machine")) return {};       // mountain howitzers and the like go behind teams
+        return {t.branch == Branch::Rifle || t.branch == Branch::MachineGun ? 20 : 10, false, true};
+    }
+    if (country != "Italy" || t.men < 45 || has(t.name, "bicycle")) return {};
+    return {t.branch == Branch::Rifle ? 4 : t.branch == Branch::MachineGun ? 10 : 0, false, false};
+}
 static Cast put(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
@@ -385,6 +400,8 @@ static Cast put(const Kit& t, uint32_t seed) {
     }
 
     c.travel = has(t.name, "motorcycle") ? Travel::Cycle : has(t.name, "bicycle") ? Travel::Bicycle : t.branch == Branch::Cavalry || (t.march >= 130 && t.march < 230) ? Travel::Horse : t.march >= 230 ? Travel::Truck : Travel::Foot;
+    Mules mules = rides ? Mules{} : mulesOf(t, country);
+    if (mules.stores) c.travel = Travel::Foot;                  // nobody rides beside a mule
     const bool horses = c.travel == Travel::Horse, trucks = c.travel == Travel::Truck, cycles = c.travel == Travel::Cycle, bikes = c.travel == Travel::Bicycle, guns = t.branch == Branch::Artillery || t.branch == Branch::AntiTank || t.branch == Branch::AntiAir;
     int men = t.men;
 
@@ -436,7 +453,8 @@ static Cast put(const Kit& t, uint32_t seed) {
             if (reach == 0) it.inside = true;                   // on a truck, a pack horse or a shoulder
             int limber = -1;
             if (reach > 0 && trucks) it.host = int16_t(carriers[size_t(i) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = {-2.95f - reach, 0};
-            if (reach > 0 && !trucks) {               // six horses to a gun, whoever else walks
+            if (mules.guns && reach > 0) it.packed = true;
+            if (reach > 0 && !trucks && !it.packed) {               // six horses to a gun, whoever else walks
                 Item l{Item::Transport, Limber, Limber};
                 l.look = look("limber");
                 l.at[Line] = {-145 + k.r(4), u * 0.7f + k.r(3)}, l.at[Rest] = {-34, u * 0.5f};
@@ -474,6 +492,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         for (auto& v : t.train) if (has(v.name, "kitchen")) kitchens += v.count, carts += v.count; else if (has(v.name, "wagon")) carts += v.count;
         carts = std::min(carts, std::max(0, men - 8)), kitchens = std::min(kitchens, carts);
     }
+    if (mules.stores && t.train.empty()) carts = mules.alone ? 0 : std::min(carts, 1);
     int behind = horses ? men / 4 : trucks || cycles ? men / 12 : 0;
     std::vector<int> wagons;
     for (int i = 0; i < carts; ++i, --men) {                    // two horses and a driver each
@@ -494,6 +513,28 @@ static Cast put(const Kit& t, uint32_t seed) {
         Item d{Item::Holder, bare, bare};
         d.host = int16_t(wagon), d.hosted = 7, d.seat = Drive, d.at[Line] = d.at[Rest] = {1.2f, 1.7f}, d.at[Column] = {1.15f, 0}, d.index = int16_t(-1);
         k.add(d);
+    }
+    // Mules, each with the man who leads it; he keeps it by the halter wherever they are.
+    struct Load { const char* look; int gun; };                 // gun: it lies on this one when it is taken apart
+    std::vector<Load> loads;
+    std::vector<int> led;                                       // the men who lead them, in the order of the column
+    static const uint16_t leads = actOf("LeadHorse");
+    static const char* const stores[] = {"mule with ammunition", "mule with sacks", "mule with ammunition", "mule with hay"};
+    for (size_t i = 0; mules.guns && i < c.items.size(); ++i) if (c.items[i].packed)
+        for (const char* what : {"mule with a gun barrel", "mule with gun wheels", "mule with ammunition", "mule with ammunition", "mule with ammunition", "mule with ammunition", "mule with ammunition"}) loads.push_back({what, loads.size() % 7 ? -1 : int(i)});
+    for (int i = 0; i < mules.stores; ++i) loads.push_back({stores[i % 4], -1});
+    if (int(loads.size()) > men / 2) loads.resize(size_t(men / 2));
+    for (size_t i = 0; i < loads.size(); ++i, --men) {
+        const int wide = 12, row = int(i) / wide, there = int(i) % wide;
+        Item d{Item::Holder, bare, bare};
+        d.walks = leads, d.hides = actOf("Hug"), d.index = int16_t(i), d.rests = rests;
+        d.at[Line] = {-236 - float(row) * 7 + k.r(1.5f), (float(there) - float(wide - 1) / 2) * 4.5f + k.r(0.8f)}, d.at[Rest] = {-42 - float(row) * 4.5f + k.r(0.4f), (float(there) - float(wide - 1) / 2) * 2.6f + k.r(0.2f)};
+        d.at[Column] = {0, 0.2f};
+        led.push_back(k.add(d));
+        Item e{Item::Team, HorseDraught, HorseDraught};
+        e.host = int16_t(led.back()), e.hosted = 7, e.index = int16_t(i), e.look = look(loads[i].look), e.rests = look("mule");
+        for (Spot& p : e.at) p = {-1.0f, -0.4f};                // as the movement LeadHorse has it
+        k.add(e);
     }
     int leaders = std::min(men, 4), line = std::max(0, men - behind - leaders);
     const int squads = std::max(1, std::min(9, line / 6)), per = (line + squads - 1) / squads;
@@ -536,7 +577,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     for (size_t i = 0; i < n; ++i) {
         Item& it = c.items[i];
         if (it.role != Item::Rifleman && it.role != Item::Leader && it.role != Item::Crew && it.role != Item::Holder) continue;
-        if (it.seat == Drive && it.at[Column].x != -1000) continue;
+        if ((it.seat == Drive && it.at[Column].x != -1000) || it.walks == leads) continue;
         if (it.at[Column].x == -1000) {                         // rides the left horses of the gun's team
             const Item& gun = c.items[size_t(it.host)];
             it.at[Column] = it.place >= 0 ? Spot{0.1f, 0.4f * float(1 - it.place)} : Spot{2.3f + it.at[Column].y * 2.7f, 0.55f};
@@ -569,6 +610,10 @@ static Cast put(const Kit& t, uint32_t seed) {
         const int files = horses ? 3 : bikes ? 2 : 4;
         c.column = tail + float(j / files) * (horses ? 3.4f : bikes ? 3.0f : 1.5f) + 3;
         for (int w : wagons) c.items[size_t(w)].at[Column] = {-c.column - 7, 0}, c.column += 11;
+        for (size_t i = 0; i < led.size(); ++i, c.column += 3.5f) {
+            c.items[size_t(led[i])].at[Column].x = -c.column - 1;
+            if (loads[i].gun >= 0) c.items[size_t(loads[i].gun)].at[Column] = {-c.column - 2, 0};        // there they put it together, or take it apart
+        }
         for (Item& it : c.items) if (!(it.hosted & 1 << Column)) it.at[Column].x += c.column / 2;
         for (size_t i = 0; i < riders.size(); ++i) {
             Item m{horses ? Item::Mount : Item::Transport, horses ? Horse : Bicycle, horses ? Horse : Bicycle};

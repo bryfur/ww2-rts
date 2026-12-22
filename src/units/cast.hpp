@@ -23,6 +23,7 @@ struct Item {
     int16_t host = -1;                                          // an earlier item it keeps to, in the formations of hosted
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
+    bool packed = false;                                        // a mountain gun: in a column it is in pieces on mules
     bool trench = false;                                        // his place is in the trench, once there is one: works.hpp
     float front = 0;                                            // and that lies so many metres ahead of the company's middle
     bool pierces = false;                                       // his is an anti-tank rifle

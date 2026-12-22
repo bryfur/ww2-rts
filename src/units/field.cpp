@@ -516,7 +516,7 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         const uint32_t h = hashOf(seed, uint32_t(i), 3);
         const float wobble = (chance(h) - 0.5f) * 2;
         Spot a = it.at[s.form];
-        p.hide = it.inside && s.form == Column;
+        p.hide = (it.inside || it.packed) && s.form == Column;
         if (it.hosted >> s.form & 1) {
             const Place& q = places_[size_t(it.host)];
             if (it.walks && it.seat == kClips && s.suppression > 600) a = {0.35f, 0};      // the child that is led: before her, under her arms

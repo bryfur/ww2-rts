@@ -838,6 +838,29 @@ int main() {
             const units::Cast hurt = units::make(yard, 1);
             if (named(hurt, "Wounded") + named(hurt, "Nurse") + named(hurt, "Medic") != count(hurt, men)) fail("soldiers in full gear among a hospital's wounded");
         }
+        // Mules in the mountains: one man to each, no carts and no teams, and a gun in a column is nowhere but on them. Not in Germany, and not for howitzers.
+        {
+            auto made = [](const char* name, sim::Branch branch, units::Nation nation, const char* country, int men, const char* weapons) {
+                units::Kit k = units::kitOf(name, branch, nation, men, weapons, "");
+                k.country = country, k.special = units::specialDress(name, country);
+                if (branch == sim::Branch::Artillery) k.march = 130;
+                return units::make(k, 1);
+            };
+            auto check = [&](const units::Cast& c, int men, int mules, int carts, const char* what) {
+                int has = 0, on = 0, packs = 0;
+                for (auto& it : c.items) {
+                    has += units::man(it.model), on += it.role == units::Item::Transport;
+                    if (it.role == units::Item::Team && it.host >= 0 && units::man(c.items[size_t(it.host)].model)) ++packs;
+                    if (it.packed && std::fabs(it.at[units::Column].x) > c.column / 2 + 1) fail(std::string(what) + ": a gun lies beyond its column");
+                }
+                if (has != men || packs != mules || on != carts) fail(std::string(what) + ": " + std::to_string(has) + " men, " + std::to_string(packs) + " mules, " + std::to_string(on) + " carts and limbers");
+            };
+            check(made("Italian mountain battery", sim::Branch::Artillery, units::Polish, "Italy", 145, "75 mm mountain guns:4,light machine guns:2"), 145, 36, 0, "a mountain battery");
+            check(made("Italian Alpine company", sim::Branch::Rifle, units::Polish, "Italy", 220, "rifles:155,light machine guns:9,heavy machine guns:3,50 mm mortars:3"), 220, 20, 0, "an Alpine company");
+            check(made("Italian rifle company", sim::Branch::Rifle, units::Polish, "Italy", 145, "rifles:100,light machine guns:12"), 145, 4, 1, "an Italian rifle company");
+            check(made("75 mm mountain battery", sim::Branch::Artillery, units::German, "Germany", 140, "75 mm mountain guns:4,light machine guns:2"), 140, 0, 7, "a German mountain battery");
+            check(made("Greek mountain howitzer battery", sim::Branch::Artillery, units::Polish, "Greece", 175, "105 mm howitzers:4"), 175, 0, 7, "a battery of howitzers");
+        }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;
         const units::Cast ranger = units::make(units::kitOf("Polish machine-gun company of 1939", sim::Branch::MachineGun, units::Polish, 200, "rifles:120,heavy machine guns:12,81 mm mortars:2", ""), 1);

@@ -541,6 +541,8 @@ private:
     void forget(int company);
     void burn(int32_t x, int32_t y);
     void notice();                                              // who sees that a bridge is gone
+    void demolitions();                                         // whoever holds or goes back has them blown: demolition.cpp
+    std::pair<float, float> post(const Headquarters& h, const Bridge& b) const;
     void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
     void tear(const Volley& v);                                 // this beat's shells of a volley
     void kindle(int32_t x, int32_t y);

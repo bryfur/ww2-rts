@@ -183,6 +183,7 @@ struct Headquarters {                                           // of a regiment
     enum Step : uint8_t { Watching, Weighing, Telling, Leaving } step = Watching;     // Telling: the orders are on their way down
     Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
+    int failed = 0;                                             // attacks in a row that took nothing
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------

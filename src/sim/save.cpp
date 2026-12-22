@@ -70,7 +70,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             a.text(o.name), all(o.quick, o.score, o.games, o.start, o.price), shells(o.fires);
             a.list(o.tasks, [&](std::pair<int, Task>& t) { a.number(t.first), task(t.second); });
         });
-        if (a.version >= 2) a.number(h.plays);
+        if (a.version >= 2) all(h.plays, h.failed);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);

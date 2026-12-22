@@ -38,7 +38,7 @@ public:
         on_ = v.terrain.planting() && !v.models.pack().models.empty() && !std::getenv("WW2_WHOLE");
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
-    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), dugX_ = 1e18, emptied_ = true; }
+    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), ruts_.clear(), rutted_.clear(), dugX_ = 1e18, emptied_ = true; }
     void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
     bool load(Game& g, const savefile::File& f) override {
         begin(g), last_ = g.minutes() * 60, heardTo_ = last_;
@@ -84,7 +84,10 @@ private:
                 for (const sound::Shot& s : h.shots) if (s.mark) lands(s.mark, h.from + double(s.at) + double(s.flight));
             for (const sound::Raid& r : h.raids) for (size_t k = 0; k < r.marks.size(); ++k) if (r.since(int(k), g.reel) >= 0) lands(r.marks[k], now);
         }
-        for (const auto& t : g.tracks) harm_.press({t.at, t.x0, t.y0, t.x1, t.y1, t.half, t.tonnes});
+        for (const auto& t : g.tracks) {
+            harm_.press({t.at, t.x0, t.y0, t.x1, t.y1, t.half, t.tonnes});
+            if (!t.road && v.camera.dist < 2500 && std::hypot(t.x0 - v.camera.x, t.y0 - v.camera.y) < 700) ruts_.push_back(t);
+        }
         g.tracks.clear();
         // To look at it: WW2_SHELL=LONGITUDE:LATITUDE:RADIUS:SHELLS:KILOGRAMS lets so many fall there over half a minute.
         static const char* const trial = std::getenv("WW2_SHELL");
@@ -109,6 +112,9 @@ private:
     std::vector<std::pair<double, uint64_t>> todo_;             // and those that are to be, the nearest last
     std::vector<uint64_t> again_;                               // something new in them
     std::vector<Blow> trials_;
+    static constexpr uint64_t kRuts = uint64_t(1) << 61;
+    std::vector<Game::Track> ruts_;                             // vehicles on their way
+    std::deque<uint64_t> rutted_;                               // owners in the earth, the oldest first
     double dugX_ = 1e18, dugY_ = 0;
     bool fresh_ = false;
     struct Seen { double x = 1e18, y = 0; int hour = -1; uint64_t beats = 0; } seen_;       // when the record was last read
@@ -162,6 +168,22 @@ private:
             for (auto& q : d) earth.add(~0ull, q);
             it = trials_.erase(it);
         }
+        // Where vehicles have left the road: two strips of crushed grass, and ruts where it is soft. Only the picture remembers them, and not for ever.
+        const float soft = v.terrain.fair ? 0 : std::clamp(v.terrain.sky.mud, 0.0f, 1.0f);
+        std::erase_if(ruts_, [&](const Game::Track& t) {
+            if (t.at > last_) return false;
+            const double dx = t.x1 - t.x0, dy = t.y1 - t.y0, l = std::hypot(dx, dy);
+            if (l < 0.3) return true;
+            const uint64_t owner = kRuts | uint64_t(uint32_t(cellOf(t.x0, true))) << 20 | uint32_t(cellOf(t.y0, true));
+            if (!earth.has(owner)) rutted_.push_back(owner);
+            for (const double side : {-1.0, 1.0}) {
+                Dig d{.x = (t.x0 + t.x1) / 2 - dy / l * side * double(t.apart), .y = (t.y0 + t.y1) / 2 + dx / l * side * double(t.apart), .ax = float(dx / 2), .ay = float(dy / 2)};
+                d.r = t.chains ? 0.22f : 0.14f, d.depth = soft * (t.chains ? 0.18f : 0.14f), d.rim = soft * 0.05f, d.bare = (t.chains ? 0.50f : 0.32f) + 0.4f * soft;
+                earth.add(owner, d);
+            }
+            return true;
+        });
+        while (rutted_.size() > 260) earth.set(rutted_.front(), {}), rutted_.pop_front();
         const double reach = earth.side() * 2 + 100, x = v.camera.x, y = v.camera.y;
         if (std::hypot(x - dugX_, y - dugY_) > 60 || fresh_) {
             dugX_ = x, dugY_ = y, fresh_ = false, todo_.clear();

@@ -78,7 +78,7 @@ public:
                     for (int q = 0; q <= n; ++q, x0 = x, y0 = y) {
                         const float f = b.t0 + b.dt * float(q) / float(n);
                         units::Field::at(t, k, f, 1, x, y, h, go);
-                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes});
+                        if (q) g.tracks.push_back({s->before->seconds() + double(f - b.dt / float(n)) * double(t.secs), s->ox + double(x0), s->oy + double(y0), s->ox + double(x), s->oy + double(y), c.wide, c.tonnes, c.half, c.tracks, b.led});
                     }
                 }
             }

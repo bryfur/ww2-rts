@@ -122,10 +122,11 @@ bool Pack::place(int model, std::string_view name, const Pose& q, float at[3], f
                 const float b = o.size * q.recoil;
                 v = {v.x - o.ahead[0] * b, v.y - o.ahead[1] * b, v.z - o.ahead[2] * b};
             }
-            if (q.stow > 0) {
+            const float moved = o.moves == Hatch ? q.hatch : q.stow;
+            if (moved > 0) {
                 const float half = std::acos(std::clamp(o.stowTurn[3], -1.0f, 1.0f)), s = std::sin(half), axis[3] = {s > 1e-6f ? o.stowTurn[0] / s : 0, s > 1e-6f ? o.stowTurn[1] / s : 0, s > 1e-6f ? o.stowTurn[2] / s : 1};
-                v = turned(v, axis, 2 * half * q.stow), d = turned(d, axis, 2 * half * q.stow);
-                v = {v.x + o.stowMove[0] * q.stow, v.y + o.stowMove[1] * q.stow, v.z + o.stowMove[2] * q.stow};
+                v = turned(v, axis, 2 * half * moved), d = turned(d, axis, 2 * half * moved);
+                v = {v.x + o.stowMove[0] * moved, v.y + o.stowMove[1] * moved, v.z + o.stowMove[2] * moved};
             }
             v = {v.x + o.pivot[0], v.y + o.pivot[1], v.z + o.pivot[2]};
             i = o.parent;

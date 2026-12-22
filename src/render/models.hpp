@@ -22,7 +22,8 @@ public:
         uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step()
         float roll = 0;                 // metres made, or radians for a propeller
         int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
-        uint8_t recoil = 0, stow = 0, burnt = 0, spare = 0;     // 255: all the way back; on the road; burnt out
+        uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
+        uint8_t use = 0;                // low four bits: dirt of the road, 15 is plastered; high four: hatches, 15 is open
         uint32_t model = 0;
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.

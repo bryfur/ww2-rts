@@ -153,7 +153,9 @@ def ridge_tent(L, W, H, wall, c, hip=False):                              # two 
         return m.shadow(rays=12, reach=1.5, dirt=.25)
     return f
 TENTS = {'TentBritish': round_tent(2.0, 3.0, .35, (.56, .53, .43)), 'TentFrench': round_tent(2.9, 3.3, .55, (.46, .42, .31), n0=16), 'TentItalian': ridge_tent(3.6, 2.2, 1.45, 0.0, (.20, .215, .15)), 'TentSoviet': ridge_tent(4.0, 4.0, 2.7, .8, (.40, .385, .28), True), 'TentSpanish': round_tent(2.6, 3.2, .25, (.58, .54, .43), n0=14)}
+COOK = lambda wall, roof, pitch, seed, trim, ends=HIP(26), corner=None: block(48, 14, 5.3, 5.3, 13, 1, wall, roof, pitch, seed, 'T', ends, trim=trim, corner=corner, chim=(20, 8.6, 14))
+THIRD = {'Barracks_Prussian': COOK(RB, ('felt', .95), 20, 104, BR, GAB), 'Barracks_Polish': COOK(('plaster', SAND, 1), ('pan', .95), 30, 105, ('plaster', 1.06)), 'Barracks_Russian': COOK(('brick', .92, 0), ('sheet', (.72, .84, .76)), 24, 106, ('plaster', 1.0)), 'Barracks_Czech': COOK(('plaster', (1.0, .93, .78), 1), ('plain', .95), 32, 107, ('plaster', 1.06))}       # cookhouses for those of barracks.py and garrison.py
 ALL = {**HOUSES5, **HANGARS}
-MODELS = {f'{k}_{i + 1}': f for k, v in ALL.items() for i, f in enumerate(v)} | {f'{k}_Ruin_{i + 1}': (lambda l, f=f: f(l, True)) for k, v in ALL.items() for i, f in enumerate(v)} | TENTS
+MODELS = {f'{k}_{i + 1}': f for k, v in ALL.items() for i, f in enumerate(v)} | {f'{k}_Ruin_{i + 1}': (lambda l, f=f: f(l, True)) for k, v in ALL.items() for i, f in enumerate(v)} | {f'{k}_3': f for k, f in THIRD.items()} | {f'{k}_Ruin_3': (lambda l, f=f: f(l, True)) for k, f in THIRD.items()} | TENTS
 def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n in TENTS), kind='small' if n in TENTS else 'big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('quarters', build().values(), 'big')

@@ -12,6 +12,10 @@ def clean():
     gpu()
     return s
 
+def slow():
+    """Whether pictures are worked out on the processor: then fewer samples."""
+    return bpy.context.scene.cycles.device == 'CPU'
+
 def gpu():
     """Cycles on the graphics card if there is one."""
     s = bpy.context.scene

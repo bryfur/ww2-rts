@@ -154,6 +154,8 @@ struct Policy {
     int64_t disband[16] = {};
     int64_t convert[16] = {};                   // divisions of this type to turn into Type::becomes
     int urgent = 0;                             // programmes that go before all others: bits by Programme
+    int olds = 0;                               // thousandths of what the field army lacks that is kept back from new divisions
+    bool cadre = false;                         // a new division gets a tenth of its men from old ones: it learns faster, they lose their best
     bool half = false;                          // send divisions to the front before training is finished
 };
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value);        // by name, as in choices_history.tsv; brought into bounds
@@ -180,6 +182,7 @@ struct Supply {                                 // what reached the fronts today
     } front[kFronts];
     struct Arrival { int formation; int type; int quality; };   // quality: training and equipment together, thousandths
     std::vector<Arrival> ready;                 // divisions that finished forming or refitting
+    int64_t cadre = 0;                          // men taken out of the divisions in the field for new ones
     int32_t railMetres = 0;                     // track in the east relaid to the German gauge or repaired
 };
 
@@ -249,7 +252,8 @@ public:
     void seize(int design, int64_t pieces, int from = -1);
     // A division comes home to be rebuilt; its men and weapons come with it. One that is destroyed is only struck off the
     // list: its dead and lost weapons must be in Demand. To break one up at home and keep its men, use Policy::disband.
-    void refit(int formation, int men, int arms = -1);         // thousandths of its men and weapons it still has
+    void refit(int formation, int men, int guns = -1, int tanks = -1);     // thousandths it still has; guns: and all other weapons
+    int daysLeft(int formation) const;          // of drill before it can be ready, if men and weapons come in time; 0: it is in the field
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     void disband(int formation);                // its men and weapons go back to the depots
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
@@ -329,6 +333,7 @@ private:
     int64_t homeCoal_ = 1000, civilGoods_ = 1000, civilPetrol_ = 400, civilDiesel_ = 600, machines_ = 1000, stores_ = 1000;
     int64_t field_ = 0;
     int32_t raised_[16] = {};
+    int64_t cadre_ = 0;                         // on their way out of the old divisions; none is left when a day is over
     int64_t looted_[2] = {}, onLeave_ = 0;
     Month now_;
     std::vector<Month> months_;

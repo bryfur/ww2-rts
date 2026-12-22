@@ -448,6 +448,30 @@ int main(int, char** argv) {
         for (const char* w : {"Katyn", "Odessa", "Jasenovac", "Volhynia", "Treblinka"}) check(rest.find(w) != std::string::npos, std::string("the reckoning does not say what others did: ") + w);
     }
 
+    // New divisions from the cadres of old ones are ready sooner, and the field army pays for them; old ones first means later new ones.
+    {
+        const Data& D = *f.data;
+        const int infantry = D.type("infantry");
+        auto days = [&](bool cadre, int olds, int64_t& field) {
+            Economy e = run(f, dayOf({1939, 12, 1}));
+            const int have = e.divisions(infantry);
+            e.policy.cadre = cadre, e.policy.olds = olds, e.policy.raise[infantry] = 3;
+            int n = 0;
+            for (; n < 400 && e.divisions(infantry) < have + 3; ++n) { e.day({}); if (n == 35) field = e.field(); }
+            return n;
+        };
+        int64_t plain = 0, less = 0, x = 0;
+        const int a = days(false, 0, plain), b = days(true, 0, less);
+        std::printf("Three infantry divisions ordered in December 1939 take %d days, with cadres %d.\n", a, b);
+        check(b < a - 10 && less < plain, "cadres save time and cost men");
+        check(days(false, 1000, x) >= a, "old ones first does not make new ones faster");
+        // The real establishments, added up as tools/oob/structure.py adds them.
+        const Pattern& w = D.patterns[size_t(D.pattern(infantry, 0))];
+        check(w.name == "German infantry division, 1st wave" && w.need[Rifle] == 12528 && w.need[FieldGun] == 36 && w.need[HeavyHowitzer] == 12 && w.need[MachineGun] == 487, "the first wave by its companies");
+        check(D.patterns[size_t(D.pattern(D.type("landwehr"), 5))].name == "German infantry division, 5th and 6th wave", "a later pattern from its day on");
+        for (auto& q : D.patterns) check(q.men > 0, "a pattern without men");
+    }
+
     // The other powers.
     {
         int64_t planes = 0, half = 0, armoured = 0;

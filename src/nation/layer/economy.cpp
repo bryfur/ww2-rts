@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <functional>
+#include <map>
 
 namespace {
 using namespace nation;
@@ -50,6 +51,8 @@ class EconomyLayer : public app::Layer {
     size_t tab_ = 0;
     Policy draft_, seen_, held_;                // on the table; in force when last looked at; as it was when a dial of the allotment was gripped
     int month_ = -1;
+    int kind_ = 0;                              // the type of division under the pointer
+    float choices_ = 0;
     bool figures_ = false;                      // the second leaf of a long month
     int leaf_ = -1;                             // of the closing reckoning; -1: not open
     bool closed_ = false;                       // it has been shown
@@ -259,11 +262,8 @@ private:
         tabs_.push_back(fuel);
         tabs_.push_back({"Men", "Every man called up leaves a farm, a pit or a lathe. Men combed out of shops and offices need months to learn.",
             {{"Called up in a month", false, {{"Army", "callup.army", 400000, 1000, ""}, {"Air force", "callup.air", 150000, 1000, ""}, {"Navy", "callup.navy", 60000, 500, ""}}},
-             {"Who is taken", false, {{"Oldest, born in", "oldest", 1927, 1, "y"}, {"Youngest, born in", "youngest", 1927, 1, "Y"}, {"Skilled men kept at work", "protect", 1000, 10, "‰"}, {"Moved to arms works", "comb", 160000, 1000, ""}}}}});
-        Tab army{"Divisions", "Raising begins on the first of the month and takes two to six months. The army's security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here.", {{"Raise", false, {}}, {"Give up", false, {}}}};
-        for (size_t i = 0; i < d.types.size(); ++i) if (d.types[i].division && d.types[i].id != "garrison") army.groups[0].dials.push_back({d.types[i].name, "raise." + d.types[i].id, 20, 1, ""}), army.groups[1].dials.push_back({d.types[i].name, "disband." + d.types[i].id, 20, 1, ""});
-        for (auto& t : d.types) if (t.becomes >= 0) army.groups[1].dials.push_back({t.name + " to " + d.types[size_t(t.becomes)].name, "convert." + t.id, 4, 1, ""});
-        army.groups[0].dials.push_back({"Send them half trained", "half", 1, 1, ""});
+             {"Who is taken", false, {{"Oldest, born in (age)", "oldest", 1927, 1, "y"}, {"Youngest, born in (age)", "youngest", 1927, 1, "Y"}, {"Skilled men kept at work", "protect", 1000, 10, "‰"}, {"Moved to arms works", "comb", 160000, 1000, ""}}}}});
+        Tab army{"Divisions", "Raising begins on the first of the month. Security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here.", {{"Divisions", false, {}}}};
         tabs_.push_back(army);
         tabs_.push_back({"Railway", "Who goes first when there are not wagons enough, and which front gets what is short.",
             {all("Railway", "rail.", load, kLoadName, kLoads), {"The east", false, {{"German builders relaying track", "railtroops", 1000, 10, "‰"}}}, all("Fronts", "front.", front, kFrontName, kFronts)}});
@@ -489,7 +489,7 @@ private:
         if (tab.groups.empty()) { words(p, r, beside, y - 10 * s); return; }
         for (auto& q : p.wrap(tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y += 10 * s;
-        if (tab.groups[0].dials.empty()) { allotment(p, r, y), planButtons(p, r); return; }
+        if (tab.groups[0].dials.empty()) { std::string_view(tab.name) == "Allotment" ? allotment(p, r, y) : divisions(p, r, y - 8 * s), planButtons(p, r); return; }
         size_t rows = 0;
         for (auto& g : tab.groups) { rows += 2; for (auto& d : g.dials) rows += available(d.key); }
         const float step = std::min(33.0f, float(r.y1 - 60 * s - y) / s / float(std::max<size_t>(1, rows))) * s;
@@ -523,7 +523,7 @@ private:
                     p.sign(r.x1 - 46 * s, y, say("now %.0f", here * 100), 10.5f, kFaint, Right);
                 }
                 p.t.box(at - 2.5f * s, bar.y0 - 3 * s, at + 2.5f * s, bar.y1 + 3 * s, grip_ == d.key ? kRed : moved ? kBlue : kInk);
-                std::string t = g.shares ? say(a < 0.0995 ? "%.1f %%" : "%.0f %%", a * 100) : low > 0 ? say("%.0f, aged %.0f", v, dateOf(eco().today()).year - v) : d.most == 1 ? (v > 0 ? "yes" : "no") : std::string_view(d.unit) == "‰" ? say("%.0f %%", v / 10) : thousands(v);
+                std::string t = g.shares ? say(a < 0.0995 ? "%.1f %%" : "%.0f %%", a * 100) : low > 0 ? say("%.0f (%.0f)", v, dateOf(eco().today()).year - v) : d.most == 1 ? (v > 0 ? "yes" : "no") : std::string_view(d.unit) == "‰" ? say("%.0f %%", v / 10) : thousands(v);
                 p.type(r.x1, y, t, 14, moved ? kBlue : kInk, Right);
                 const Group* gp = &g;
                 hots_.push_back({{bar.x0 - 6 * s, y - step * 0.5f, bar.x1 + 6 * s, y + step * 0.4f}, [this, gp, bar, full, key = d.key](float mx) { move(*gp, key, std::clamp(double((mx - bar.x0) / (bar.x1 - bar.x0)), 0.0, 1.0) * full); }, d.key});
@@ -539,6 +539,99 @@ private:
         button(p, {r.x0, by, r.x0 + 150 * s, by + 32 * s}, "Sign the plan", can, kRed, [this](float) { sign(); });
         button(p, {r.x0 + 162 * s, by, r.x0 + 290 * s, by + 32 * s}, "Tear it up", can, kInk, [this](float) { draft_ = eco().policy, stale_ = true; });
         button(p, {r.x0 + 302 * s, by, r.x1, by + 32 * s}, "As history had it", !following(), kInk, [this](float) { followAgain(); });
+    }
+
+    // The divisions by kind: what there is, what is ordered, what one of them takes. Below, those that need a rest.
+    void step(ui::Paint& p, float x, float y, const std::string& key, int64_t v, int64_t most) {
+        const float s = p.s;
+        const bool moved = v != get(eco().policy, key);
+        for (int way : {-1, 1}) {
+            const Rect b{x + (way < 0 ? 0 : 42) * s, y - 11 * s, x + (way < 0 ? 16 : 58) * s, y + 5 * s};
+            const bool can = way < 0 ? v > 0 : v < most;
+            p.type((b.x0 + b.x1) / 2, y + 1 * s, way < 0 ? "-" : "+", 15, alpha(b.has(mx_, my_) && can ? kRed : kInk, can ? 1 : 0.3f), Centre);
+            if (can) hots_.push_back({b, [this, key, to = v + way](float) { set(draft_, *files_.data, key, to), stale_ = true; }, ""});
+        }
+        p.type(x + 29 * s, y, std::to_string(v), 14, moved ? kBlue : v ? kInk : kFaint, Centre);
+    }
+    void divisions(ui::Paint& p, Rect r, float y) {
+        const Data& d = *files_.data;
+        const float s = p.s, c1 = r.x0 + 236 * s, c2 = r.x0 + 296 * s, c3 = r.x0 + 312 * s, c4 = r.x0 + 384 * s;
+        p.sign(c1, y, "in the field", 11, kFaint, Right), p.sign(c2, y, "at home", 11, kFaint, Right), p.sign(c3 + 29 * s, y, "raise", 11, kFaint, Centre), p.sign(c4 + 29 * s, y, "give up", 11, kFaint, Centre);
+        for (size_t i = 0; i < d.types.size(); ++i) {
+            const Type& t = d.types[i];
+            if (!t.division) continue;
+            int field = 0, home = 0;
+            for (auto& f : eco().formations()) if (f.type == int(i)) field += f.stage == Formation::Field, home += f.stage == Formation::Forming || f.stage == Formation::Refit;
+            y += 19 * s;
+            const Rect row{r.x0, y - 14 * s, c2, y + 5 * s};
+            if (row.has(mx_, my_)) kind_ = int(i);
+            if (kind_ == int(i)) p.t.box(row.x0 - 4 * s, row.y0, r.x1, row.y1, alpha(kInk, 0.07f));
+            p.sign(r.x0, y, t.name, 13.5f);
+            p.type(c1, y, field ? std::to_string(field) : "-", 14, field ? kInk : kFaint, Right), p.type(c2, y, home ? std::to_string(home) : "-", 14, home ? kInk : kFaint, Right);
+            if (t.id == "garrison") continue;
+            step(p, c3, y, "raise." + t.id, get(draft_, "raise." + t.id), 20);
+            step(p, c4, y, "disband." + t.id, get(draft_, "disband." + t.id), field);
+        }
+        for (auto& t : d.types) if (t.becomes >= 0 && eco().divisions(int(&t - d.types.data())) > 0) {
+            y += 19 * s;
+            p.sign(r.x0, y, t.name + " into " + d.types[size_t(t.becomes)].name, 13.5f);
+            step(p, c3, y, "convert." + t.id, get(draft_, "convert." + t.id), eco().divisions(int(&t - d.types.data())));
+        }
+        // What one of them takes, from the companies it is built of, and how many the depots would fit out today.
+        const Pattern& w = d.patterns[size_t(d.pattern(kind_, eco().today()))];
+        std::map<int, int64_t> have;
+        for (size_t i = 0; i < d.designs.size(); ++i) have[d.designs[i].kind] += eco().depot(int(i)) / 1000;
+        static const std::pair<int, const char*> goods[] = {{Rifle, "rifles"}, {MachineGun, "machine guns"}, {Mortar, "mortars"}, {AntiTank, "anti-tank guns"}, {FieldGun, "field guns"}, {HeavyHowitzer, "heavy howitzers"}, {LightTank, "light tanks"}, {MediumTank, "medium tanks"}, {SupportTank, "support tanks"}, {Carrier, "armoured cars"}, {Truck, "lorries"}};
+        std::string takes, least;
+        int64_t fit = 99;
+        for (auto& [k, name] : goods) if (w.need[k]) {
+            takes += ", " + thousands(double(w.need[k])) + " " + name;
+            if (const int64_t n = have[k] / w.need[k]; n < fit) fit = n, least = name;
+        }
+        y += 30 * s;
+        p.type(r.x0, y, d.types[size_t(kind_)].name, 16);
+        std::string text = (w.name.empty() ? "Built as we reckon it" : "Built after the " + w.name) + ": " + thousands(w.men) + " men, " + (w.horses ? thousands(w.horses) + " horses" : "no horses") + takes + ". " + std::to_string(d.types[size_t(kind_)].weeks) + " weeks of training. The depots could fit out "
+            + (fit > 0 ? std::to_string(fit) : std::string("none")) + " today" + (least.empty() ? "." : fit < 99 ? "; it is " + least + " that end first." : ".");
+        for (auto& l : p.wrap(text, 11.5f, r.x1 - r.x0)) p.type(r.x0, y += 14.5f * s, l, 11.5f);
+        y += 26 * s;
+        auto choice = [&](const char* key, const char* name, int64_t on) {
+            const bool is = get(draft_, key) > 0;
+            const float w1 = p.t.width(name, {13 * s, 0, 0, 0, Text::Typewriter}) + 14 * s;
+            if (is) p.t.box(choices_, y - 13 * s, choices_ + w1, y + 9 * s, alpha(kRed, 0.18f));
+            button(p, {choices_, y - 13 * s, choices_ + w1, y + 9 * s}, name, true, is ? kRed : kInk, [this, key = std::string(key), to = is ? int64_t(0) : on](float) { set(draft_, *files_.data, key, to), stale_ = true; });
+            choices_ += w1 + 6 * s;
+        };
+        choices_ = r.x0;
+        choice("olds", "Old ones first", 800), choice("cadre", "Cadres from old", 1), choice("half", "Half trained", 1);
+        y += 24 * s;
+        const char* hint = get(draft_, "olds") ? "New divisions get only what the field army can do without." : get(draft_, "cadre") ? "A tenth of a new division comes from old ones: it is ready a quarter sooner, and they lose their best men." : get(draft_, "half") ? "They go after half their training, with half their weapons." : "New divisions and old ones share what the depots hold.";
+        for (auto& l : p.wrap(hint, 11.5f, r.x1 - r.x0)) p.type(r.x0, y, l, 11.5f, kFaint), y += 14 * s;
+        if (!war_) return;
+        // Divisions that are worn, the worst first. Resting is an order to the troops, not a part of the plan: it goes out at once.
+        std::vector<std::pair<int, int>> worn;
+        for (size_t i = 0; i < war_->units.size(); ++i) {
+            auto& u = war_->units[i];
+            if (u.nation != war_->home.nation || u.formation < 0 || u.gone_()) continue;
+            if (war_->resting(int(i))) { worn.push_back({-1, int(i)}); continue; }
+            auto& t = war_->types[size_t(u.type)];
+            const int left = std::min({u.men * 100 / std::max(1, u.start), t.tanks ? (u.tanks + u.broken) * 100 / t.tanks : 100, t.guns ? u.guns * 100 / t.guns : 100});
+            if (left < 80) worn.push_back({left, int(i)});
+        }
+        std::sort(worn.begin(), worn.end());
+        y += 14 * s;
+        p.type(r.x0, y, "Worn, and at rest", 16), p.sign(r.x1, y, "men, tanks, guns: per cent", 11, kFaint, Right);
+        if (worn.empty()) p.sign(r.x0, y + 20 * s, "No division has lost a fifth of what it needs.", 12.5f, kFaint);
+        for (auto& [left, i] : worn) {
+            if ((y += 22 * s) > r.y1 - 44 * s) break;
+            auto& u = war_->units[size_t(i)];
+            auto& t = war_->types[size_t(u.type)];
+            p.sign(r.x0, y, u.name, 13);
+            if (left < 0) { p.sign(r.x1, y, say("back in %d days", std::max(1, (u.ready - war_->hour) / 24)), 12.5f, kBlue, Right); continue; }
+            p.type(r.x0 + 282 * s, y, std::to_string(u.men * 100 / std::max(1, u.start)) + ", " + (t.tanks ? std::to_string((u.tanks + u.broken) * 100 / t.tanks) : "-") + ", " + (t.guns ? std::to_string(u.guns * 100 / t.guns) : "-"), 13, kInk, Right);
+            const campaign::Reply a = war_->considerRest(i);
+            if (a) button(p, {r.x1 - 150 * s, y - 13 * s, r.x1, y + 6 * s}, say("Rest %d weeks", (a.march + 84) / 168), true, kInk, [this, i = i](float) { war_->rest(i), stale_ = true; });
+            else p.sign(r.x1, y, campaign::words(a.answer), 12, kFaint, Right);
+        }
     }
 
     // The steel conference on one page: what each office asks, what the plan on the table gives it, and what it then cannot do.

@@ -95,6 +95,7 @@ fell, which weapons are gone and what the depots of each front lack, and gets ba
 - *Divisions* the economy has formed take the names of `units_later.tsv` in turn, whatever date stands there, then new ones. One
   given up in history or on the sheet leaves the map, and its men and weapons go back to the depots; one sent home on leave gives its men to the works until they are called again; neither counts as losses. The light
   divisions of 1939 become the 6th to 9th Panzer Divisions from October. One destroyed is struck off, and its men are lost to the economy.
+- *A worn division* can be sent to rest (`rest()`): by a railway of ours, 50 km from the enemy. It comes back after weeks, full, built after the pattern of the day, and less experienced.
 - *Railway troops* set how fast lines are repaired.
 - What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. Trade and bombing still
   follow the calendar.

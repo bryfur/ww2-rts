@@ -14,7 +14,7 @@ def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False, f
             d, t = V((cos(a), 0, sin(a))), V((-sin(a), 0, cos(a))) * wd / 2
             n = len(v)
             a0, a1 = c + d * (-q if two else hub * .8), c + d * q
-            o = d.cross(t).normalized() * h * .8 if two else V((0, 0, 0))                                       # on the outer sides, where the paint is to be taken from
+            o = d.cross(t).normalized() * h * (.8 if two else .3)                                      # on the outer sides, where the paint is to be taken from
             v += [a0 - t + o, a1 - t + o, a1 + t + o, a0 + t + o, a0 - t - o, a1 - t - o, a1 + t - o, a0 + t - o]; f += [(n, n + 1, n + 2, n + 3), (n + 7, n + 6, n + 5, n + 4)]
         return v, f
     with p.levels(1):

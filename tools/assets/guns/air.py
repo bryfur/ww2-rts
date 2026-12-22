@@ -212,3 +212,56 @@ def wheel_of(p, c, r, w):
     M = look(c, V(c) + V((0, 1, 0)))
     p.lathe([(-w * .36, r * .55), (-w * .5, r * .80), (-w * .28, r), (w * .28, r), (w * .5, r * .80), (w * .36, r * .55)], 16, 'rubber', M, caps=(0, 0))
     p.lathe([(-w * .30, 0), (-w * .34, r * .57)], 12, 'steel', M, caps=(0, 0)); p.lathe([(w * .34, r * .57), (w * .30, 0)], 12, 'steel', M, caps=(0, 0))
+
+
+def stands(h, wheel, tail):
+    """The attitude on the ground for a tail wheel: nose up by `tail` degrees about where the wheels touch (`wheel` metres before the origin)."""
+    h.props['stow'] = [0, 0, -sin(radians(tail)) * wheel, 0, -tail, 0]
+
+
+def gear(g, y, pivot, leg, r, w, back=100, out=0, strut='paint2', name=None, parent='hull', fork=.0):
+    """A wheel on a leg that is folded away in the air and comes down on the ground. pivot: its hinge; leg: from there to the hub, (dx, dz); back: degrees it turns up to the rear; out: sideways instead."""
+    s = 1 if y > 0 else -1
+    P = V((pivot[0], y, pivot[1]))
+    p = g.part(name or f"hatch_gear_{'l' if s > 0 else 'r'}", P, parent, stow=[0, 0, 0, -s * out, -back if not out else 0, 0])
+    up = Matrix.Translation(P) @ (Matrix.Rotation(radians(s * out), 4, 'X') if out else Matrix.Rotation(radians(back), 4, 'Y')) @ Matrix.Translation(-P)
+    with p.at(up):
+        hub = P + V((leg[0], 0, leg[1]))
+        for q in ((-fork, fork) if fork else (0,)): p.tube(P + V((0, q, 0)), hub + V((0, q, 0)), .055 if r > .35 else .04, strut, n=7)
+        if fork: p.tube(hub + V((0, -fork, 0)), hub + V((0, fork, 0)), .04, 'steel', n=6)
+        wheel_of(p, hub + V((0, 0 if fork else s * (w * .5 + .05), 0)), r, w)
+    return p
+
+
+def radial(h, x, y, z, r, l, cowl='paint2', n=16, cyl=9, open_=True):
+    """A round cowling with its nine or so cylinders showing in front. x: its front."""
+    M = Matrix.Translation((x, y, z))
+    h.lathe([(-l, r * .93), (-l * .75, r), (-l * .25, r), (-.04, r * .93), (0, r * .84), (-.03, r * .74), (-l * .35, r * .74)], n, cowl, M, caps=(1, 0))
+    h.lathe([(-l * .35, r * .76), (-l * .34, 0)], n, 'soot', M, caps=(0, 0)); h.lathe([(-l * .34, r * .30), (-.02, r * .24), (.03, r * .12), (.03, 0)], 10, 'steel', M, caps=(0, 0))
+    with h.levels(0, 1):
+        for k in range(cyl): a = tau * k / cyl; h.beam((x - l * .24, y + cos(a) * r * .28, z + sin(a) * r * .28), (x - l * .24, y + cos(a) * r * .72, z + sin(a) * r * .72), r * .20, r * .22, 'engine')
+
+
+def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
+    """Frames round a canopy given as loft sections; rails along it are added by hand."""
+    for x in xs:
+        for a, b in zip(can, can[1:]):
+            if a[0] <= x <= b[0]:
+                t = (x - a[0]) / (b[0] - a[0]); z, w, u = [a[k] + (b[k] - a[k]) * t for k in (1, 2, 3)]
+                e = a[5] if len(a) > 5 else 2.0
+                pts = []
+                for k in range(9):
+                    c, q = cos(pi * k / 8), sin(pi * k / 8); m = (abs(c) ** e + abs(q) ** e) ** (-1 / e); pts.append((x, c * m * w * over, z + q * m * u * over))
+                h.sweep(pts, r, mat, 4); break
+
+
+def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
+    w = Wing([(.03, x, c0, z, t), (y * .82, x - (c0 - c1) * .45, c0 + (c1 - c0) * .8, z + dihedral * .82, t * .9), (y, x - (c0 - c1) * .9, c1 * .72, z + dihedral, t * .8)])
+    w.draw(h, 'paint')
+    for s in (-1, 1) if struts else (): h.beam((x - c0 * .4, s * y * .55, z - .035 + dihedral * .55), (x - c0 * .4, s * .12, z + struts), .06, .03, 'paint2')
+    return w
+
+
+def poland(h, wing, x, y, r, sides=(1, -1)):
+    """Chequers on a wing, above and below; Poland's pilots put them unevenly on the two wings of a fighter, which a caller does with two calls."""
+    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r)

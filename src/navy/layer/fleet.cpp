@@ -54,7 +54,19 @@ private:
             }
             g.vessels.push_back(std::move(o));
         }
+        // Trade: under way on its routes, whoever may be looking. An enemy's ships are not told from others at sight.
+        if (v.camera.dist > 45000) return;
+        trade_.clear(), n.merchants({int32_t(v.camera.x), int32_t(v.camera.y)}, std::min(reach, 40000.0), t, trade_);
+        for (const Merchant& m : trade_) {
+            Vessel o;
+            o.nation = m.flag, o.x = m.x, o.y = m.y, o.heading = m.heading, o.speed = m.speed, o.name = "merchant ship " + std::to_string(m.route) + "." + std::to_string(m.number) + (m.back ? "b" : "");
+            if (m.look >= 0) { const Model& k = n.book->models[size_t(m.look)]; o.model = find(v, k.name), o.length = k.length; }
+            const double d = std::hypot(m.x - v.camera.x, m.y - v.camera.y) + v.camera.dist;
+            o.size = float(std::clamp(d * Camera::pixel(v.h) * 12 / o.length, 1.0, 5.0));
+            g.vessels.push_back(std::move(o));
+        }
     }
+    std::vector<Merchant> trade_;
     int find(View& v, const std::string& name) {
         for (auto& [n, i] : models_) if (n == name) return i;
         models_.push_back({name, v.models.find(name)});

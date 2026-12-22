@@ -1,7 +1,7 @@
 # What a naval command means to do with a squadron: its first inclination, which it leaves when the war looks different (src/navy/staff.cpp weighs it against what else there is to do). Never what will happen.
 # when: war with `against`, or threat: `against` is about to attack or stands ready. hours: from that moment. order, at (lon lat), to (Lay: the other end of the line), reach km, port. weight: 50 is an idea like others, 100 is firmly meant.
 nation	squadron	when	against	from	until	order	at	to	reach	port	weight	source	note
-Germany	Schleswig-Holstein	war	Poland	0	900	Support	18.670 54.408		0		100	enwiki	fires on Westerplatte while it holds; after that wherever the army on the coast wants it, by the rule of Support
+Germany	Schleswig-Holstein	war	Poland	0	900	Support	18.6705 54.4062		0		100	enwiki	fires on Westerplatte while it holds; after that wherever the army on the coast wants it, by the rule of Support
 Germany	Schlesien	war	Poland	360	900	Support	18.75 54.63		0		60	enwiki	from 21 September before Hel and Jastarnia: when it is still needed there
 Germany	Destroyer Flotilla 1	war	Poland	0	72	Block	18.95 54.88		25		80	navhist	the bay of Danzig, until the west calls
 Germany	Destroyer Flotilla 2	war	Poland	0	72	Block	19.05 54.75		20		80	navhist	

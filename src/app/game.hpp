@@ -84,7 +84,7 @@ struct Transport {
 
 // A ship to be seen near the camera, in this frame. src/navy/layer/fleet.cpp fills Game::vessels out of Campaign::sea and draws them.
 struct Vessel {
-    int key = -1;                                               // navy::Navy::ships
+    int key = -1;                                               // navy::Navy::ships; -1: a merchant ship, one of many, which has neither past nor fate
     std::string name;
     int model = -1;                                             // in View::models; -1: the file of models has none for it
     float length = 100;                                         // metres

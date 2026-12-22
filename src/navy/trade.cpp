@@ -143,7 +143,7 @@ void Navy::trade(const Shore& s) {
             const bool guarded = book->routes[size_t(m.route)].kind == Route::Convoy || book->routes[size_t(m.route)].kind == Route::Ocean;
             // Convoys were formed in the first two weeks: a guarded ship is a third as easy to come at. The shares are ours, fitted to the first four months.
             const bool convoy = guarded && s.war(m.flag) && q.war >= 0 && hour - q.war > 14 * 24;
-            if (chance(k, 121, m.number + m.route * 7) > (convoy ? 0.05 : 0.17)) continue;
+            if (chance(k, 121, m.number + m.route * 7) > (convoy ? 0.055 : 0.28)) continue;
             Ship& a = will(boat);
             const int second = 200 + int(chance(k, 122, m.number) * 3200);
             const bool torpedo = a.torpedoes > 0 && (convoy || chance(k, 123, m.number) < 0.65f);
@@ -170,7 +170,7 @@ void Navy::trade(const Shore& s) {
             const double hit = 0.5 * f.left * (16 + 4) / l * std::min(1.0, l / 9000) * (known ? 0.03 : 1);
             if (chance(m.number, 127, int(i)) > hit) continue;
             f.left = int16_t(f.left - 1);
-            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n;       // then they know, or think of a torpedo
+            if (chance(m.number, 128, int(i)) < (f.magnetic ? 0.12f : 0.5f)) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n;       // then they know, or think of a torpedo
             sink(m, f.nation, Cause::Mine, int(chance(m.number, 129, int(i)) * 3500), "");
         }
     }

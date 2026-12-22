@@ -308,7 +308,16 @@ bool Navy::head(const Shore& s, int k, Point to, int port) {
     const Point goal = in && !in->lane.empty() ? in->lane.front() : to;
     std::vector<Point> way;
     // Inside a harbour the lane is the only way out: a squadron that is in one at sea goes back to its mouth first.
-    way = book->water.way(path.back(), goal, a, &used);
+    {
+        uint64_t key = 1469598103934665603ull;
+        auto add = [&](uint64_t v) { key = (key ^ v) * 1099511628211ull, key ^= key >> 29; };
+        add(uint32_t(path.back().x)), add(uint32_t(path.back().y)), add(uint32_t(goal.x)), add(uint32_t(goal.y)), add(uint64_t(a.length) << 32 | uint32_t(a.draught)), add(a.shut);
+        for (auto& [p, r] : avoid) add(uint64_t(uint32_t(p.x)) << 32 | uint32_t(p.y)), add(uint64_t(r));
+        if (ways_.size() > 3000) ways_.clear();
+        auto [it, fresh] = ways_.try_emplace(key);
+        if (fresh) it->second.first = book->water.way(path.back(), goal, a, &it->second.second);
+        way = it->second.first, used = it->second.second;
+    }
     if (way.empty()) return false;
     Squadron n = q;
     n.path = std::move(path), n.limit = std::move(limit), n.gone = int32_t(gone);
@@ -384,7 +393,7 @@ void Navy::sail(const Shore& s, int k) {
         head(s, k, t.at, -1);
         return;
     default: {                                                  // up and down about the place
-        const double a = chance(k, 2) * 2 * kPi, r = t.reach * (0.45 + 0.5 * chance(k, 3));
+        const double a = int(chance(k, 2) * 8) * kPi / 4, r = t.reach * 0.75;
         const Point here = along(q, q.gone);
         bool hot = false;
         for (int n = 0; n < 8; ++n) {

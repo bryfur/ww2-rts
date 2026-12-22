@@ -17,6 +17,8 @@ def shell(m, l, L, D, H, mat, tint, seed, cx=0.0, cy=0.0, thick=.45, low=.35):
             m.poly([q(u0, -1.5, 0), q(u1, -1.5, 0), q(u1, Z[i + 1], 0), q(u0, Z[i], 0)], mat, tint, 0, plain=l > 2); m.poly([q(u1, -1.5, thick), q(u0, -1.5, thick), q(u0, Z[i], thick), q(u1, Z[i + 1], thick)], mat, dim(tint, .55), 0, plain=l > 2)
             if l < 2: m.poly([q(u0, Z[i], 0), q(u1, Z[i + 1], 0), q(u1, Z[i + 1], thick), q(u0, Z[i], thick)], mat, dim(tint, 1.1), 0, n=(0, 0, 1))
     if l < 3: s = Mesh(m.page); rubble(s, l, L * .42, D * .40, min(2.2, H * .4), seed + 1, mat, .75, 40); m.put(s, 0, (cx, cy, 0))
+    P = [(-L / 2, -D / 2), (0, -D / 2), (L / 2, -D / 2), (L / 2, 0), (L / 2, D / 2), (0, D / 2), (-L / 2, D / 2), (-L / 2, 0)]; g = dim(linear(tex.mean(mat, m.page)), .42 if isinstance(tint, float) else .30)
+    for a, b in zip(P, P[1:] + P[:1]): m.poly([(cx + a[0], cy + a[1], .12), (cx + b[0], cy + b[1], .12), (cx, cy, min(1.3, H * .22))], 'flat', g)       # the floor lies under broken plaster, brick and ash
     return tops                                                         # how high each wall still is, by the place along it
 def hallbay(l, ruin=False):                                             # one bay, 11 x 40 x 10: glass to the north, slope to the south; end walls of its own
     m = Mesh(1); m.coarse = l > 1; a, b, h, t = 5.5, 20.0, 6.8, 10.0
@@ -32,9 +34,9 @@ def hallbay(l, ruin=False):                                             # one ba
     m.shadow(rays=24 if l < 2 else 10); return m
 from sacred import buttress
 def stack(l, ruin=False):                                               # 4.8 x 4.8 x 50
-    m = Mesh(1); m.coarse = l > 1; n = (14, 10, 7, 5)[l]
+    m = Mesh(1); m.coarse = l > 1; n = (14, 10, 8, 6)[l]
     if ruin: m.pole((0, 0, -1), (0, 0, 15.5), 2.2, 1.9, n, 'brick', .7); s = Mesh(1); rubble(s, l, 5.5, 5.5, 2.4, 9, 'brick', .75, 40); m.put(s); m.shadow(rays=12); return m
-    if l < 3: m.box(-2.4, -2.4, -1.5, 2.4, 2.4, 3.4, 'brick', .85, top='ashlar')
+    m.box(-2.4, -2.4, -1.5, 2.4, 2.4, 3.4, 'brick', .85, top='ashlar', plain=l > 2)
     Z = [0, 12, 25, 38, 49] if l < 2 else [0, 49]; R = lambda z: 2.1 - .95 * z / 49
     for a, b in zip(Z, Z[1:]): m.pole((0, 0, a), (0, 0, b), R(a), R(b), n, 'brick', .92 - .35 * max(0, a - 20) / 49, cap=False, plain=l > 2)
     m.pole((0, 0, 48), (0, 0, 50), 1.32, 1.42, n, 'brick', .5, cap=False, plain=l > 2); m.poly([(1.3 * math.cos(6.283 * k / n), 1.3 * math.sin(6.283 * k / n), 49.6) for k in range(n)], 'flat', .008)

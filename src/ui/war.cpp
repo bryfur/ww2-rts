@@ -157,7 +157,12 @@ void Ui::hear(app::Game& g, const Event& e) {
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
     }
+    if (t.find("Historical date of the attack") != std::string::npos) {       // a note of whoever made the table
+        if (!e.other) return;
+        t = whose + " attacks " + the(c.nations[e.other].name);
+    }
     n.text = t;
+    if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);

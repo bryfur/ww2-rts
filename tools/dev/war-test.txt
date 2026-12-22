@@ -26,6 +26,7 @@ clear
 key Escape
 drag @division:8th_Infantry_Division @city:Kraków
 shot war3
+click @army:14th_Army
 key Escape
 # A setback at Mokra does not slow the war; the war's own events do, as they are told to.
 click @holds

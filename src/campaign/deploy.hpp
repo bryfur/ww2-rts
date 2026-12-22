@@ -103,7 +103,7 @@ public:
 
 private:
     // column: marches with the others once it has come to the road, at `enter` along it. wait: minutes before it sets out.
-    struct Walker { std::shared_ptr<const Way> way; double gone = 0, enter = 0; int wait = 0; bool column = false; };
+    struct Walker { std::shared_ptr<const Way> way; double gone = 0, enter = 0; int wait = 0; bool column = false; int since = -1; };      // since: when it set out, if it had to wait
     struct Lane {                                               // one of the roads it marches on
         std::vector<int> cells, which;                          // squares, and which crossroads of each: see crossing()
         std::vector<std::shared_ptr<const Way>> legs;           // between them

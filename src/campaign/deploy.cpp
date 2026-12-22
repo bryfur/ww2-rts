@@ -197,9 +197,14 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             }
         }
     }
-    // On dry land, at rest in the open, and nobody on top of somebody else.
+    // On dry land, at rest in the open, and nobody on top of somebody else. On a narrow strip of coast they come together where there is land.
+    const Point land = chart.dry(own.x, own.y, 9000, false);
     for (int round = 0; round < 3; ++round) {
-        for (auto& q : companies) q = chart.dry(q.x, q.y, 2500, rest);
+        for (size_t i = 0; i < companies.size(); ++i) {
+            Point& q = companies[i];
+            q = chart.dry(q.x, q.y, 2500, rest);
+            if (chart.cover(q.x, q.y) == sim::Water) { const double a = double(i) * 2.399963, d = 90 * std::sqrt(double(i)); q = chart.dry(land.x + std::cos(a) * d, land.y + std::sin(a) * d, 9000, rest); }
+        }
         for (int pass = 0; pass < 12; ++pass) {
             bool any = false;
             for (size_t i = 0; i < companies.size(); ++i) for (size_t j = i + 1; j < companies.size(); ++j) {
@@ -213,7 +218,7 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             if (!any) break;
         }
     }
-    for (auto& q : companies) if (chart.cover(q.x, q.y) == sim::Water) q = chart.dry(q.x, q.y, 2500, false);
+    for (auto& q : companies) if (chart.cover(q.x, q.y) == sim::Water) q = chart.dry(q.x, q.y, 9000, false);
 }
 
 // ---- Marching -------------------------------------------------------------------------------------------------
@@ -374,6 +379,10 @@ void Division::plan(int hour) {
         }
         return;
     }
+    if (ground_->apart(was.cell, b.cell) > 2) {                  // the theatre put it down somewhere else: it gets off a train there
+        const Point ramp = chart_.station(ground_->mapX(b.cell), ground_->mapY(b.cell));
+        for (auto& q : now_) q.at = ramp;
+    }
     for (int i = 0; i < n; ++i) {                               // everybody walks over, one battalion after the other
         send(i, at[size_t(i)], was.kind == Post::March ? 0 : roll_.companies[size_t(i)].group * 2 + i % 3);
         now_[size_t(i)].here = true;
@@ -386,18 +395,18 @@ void Division::step(int minute) {
     minute_ = minute;
     if (post_.kind == Post::Battle || post_.kind == Post::Gone || post_.kind == Post::Riding) return;
     const double f = double(t - hour * 60 + 1) / 60;
-    const int age = minute - since_;
     for (size_t i = 0; i < walk_.size(); ++i) {
         Walker& w = walk_[i];
         Body& b = now_[i];
         b.moving = b.column = false;
         if (!w.way) { b.settled = true; continue; }
+        const int age = minute - std::max(since_, w.since);
         const double own = w.way->length(), pace = roll_.companies[i].pace * (age > kHurry ? 4 : 1);
         double goal = own;
         if (w.column) {
             const size_t k = size_t(lane_[i]);
             goal = own + std::min(from_[k] + (to_[k] - from_[k]) * f - behind_[i], lanes_[k].at.back()) - w.enter;
-        } else if (w.wait > 0) { --w.wait; continue; }
+        } else if (w.wait > 0) { --w.wait, w.since = minute; continue; }
         if (post_.kind == Post::Unloading) b.here = true;
         const double gone = std::max(w.gone, age > kSettled ? goal : std::min(w.gone + pace, goal));
         b.moving = gone > w.gone + 1, b.column = w.column && (gone > own || b.moving), b.settled = !w.column && gone >= own - 0.5;

@@ -50,7 +50,7 @@ public:
         news_ = false;
         figures_.begin(v, base), fire_.begin(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
-        figures_.end(v), fire_.end(v);
+        figures_.end(v), fire_.end(v, figures_.marks);
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
     void draw(View& v, Game&) override { figures_.draw(v), fire_.draw(v); }

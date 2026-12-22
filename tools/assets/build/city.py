@@ -26,7 +26,7 @@ def wing(l, length, wide, n, st, wall, roof=(FE, .95), seed=1):         # its ro
     return m
 def paving(m, l, x0, y0, x1, y1, seed=1):
     if l > 2: return
-    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'dirt', .82 if seed % 2 else 1.05)
+    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'rubble', (.60, .575, .54) if seed % 2 else (.72, .68, .62))
     if l: return
     r = random.Random(seed); X, Y = lambda: r.uniform(x0 + 1.2, x1 - 1.2), lambda: r.uniform(y0 + 1.2, y1 - 1.2)
     x, y = X(), Y(); m.box(x - 1.1, y - .7, 0, x + 1.1, y + .7, 1.3, 'boards', .5)                       # the ash bin
@@ -60,6 +60,7 @@ def lot(total=40.0, front={}, side=1, wings=(4, 3.2, 5.6), rear=None, yard=OCHRE
             for a, b, q in ((-total / 2, y0, front), *(((y1, total / 2, rear),) if rear else ())):
                 H = q.get('st', 3.4) * q.get('n', 5) + .6
                 for s in (-1, 1): x = s * (W / 2 + .02); v = [(x, a, -1), (x, b, -1), (x, b, H), (x, a, H)]; m.poly(v if s > 0 else v[::-1], 'brick', (.80, .76, .72), 0)
+            for s in ((side, -side) if both else (side,)): x = s * (W / 2 + .02); v = [(x, y0, -1), (x, y1, -1), (x, y1, st * n + .9), (x, y0, st * n + .9)]; m.poly(v if s > 0 else v[::-1], 'brick', (.74, .69, .64), 0)
         paving(m, l, -W / 2 + .1, y0 - .2, W / 2 - .1, y1 + (.2 if rear else 0), seed)
         if l < 3 and not rear: m.box(-W / 2, y1 - .3, -1, W / 2, y1, 2.4, 'brick', .8)
         m.shadow(rays=(26, 16, 10, 8)[l], reach=7.0, strength=.60); return m
@@ -152,5 +153,24 @@ MODELS |= set_('Nordic', (OCHRE, (1.0, .88, .62), ROSE), (SH, .80), 5, 3.2, 30, 
 MODELS |= set_('British', (.86, .78, CREAM), (SL, .92), 4, 3.3, 34, yard=.80, other='W W W W W', wroof=(SL, .85), villa_=(SL, .95))       # London stock brick gone dark with soot
 MODELS |= set_('Russian', ((1.0, .86, .58), (.98, .80, .70), (.84, .92, .82)), (SH, (.72, .84, .76)), 4, 3.7, 22, yard=(.96, .90, .78), wroof=(SH, (.88, .62, .55)))      # sheet painted green and red
 MODELS |= set_('Mediterranean', ((1.0, .84, .58), (.98, .76, .62), (1.02, .98, .90)), (PN, 1.0), 5, 3.5, 17, yard=(.98, .88, .70), wroof=(PN, .95), other='S S S S S', villa_=(PN, 1.0))
+# Old towns: a plot of 15.8 m holds two or three narrow houses, each with its own height, colour and roof. Old: Warsaw, Lublin, Lwow, Krakow; Hanse: Danzig, Thorn, Koenigsberg, Luebeck, with their gables to the street.
+import west
+P_ = lambda r, g, b: ('plaster', (r, g, b))
+def old_(*u): return west.terrace(*u, D=11.6, total=15.8)
+def e_(w, H, front, wall, roof=(PN, .92), pitch=38, **k): return west.s(w, H, front, wall=wall, roof=roof, pitch=pitch, st=3.0, **k)
+def g_(w, H, front, wall, steps=0, roof=(PN, .95), pitch=58, **k): return west.g(w, H, front, wall=wall, roof=roof, pitch=pitch, st=3.1, steps=steps, **k)
+o3, o4 = 'P D/T T/T T/w w', 'P D/T T/T T/T T/w w'; t3, t4 = 'D P/T T T/T T T/w w w', 'P D P/T T T/T T T/T T T/w w w'
+MODELS |= {
+ 'Tenement_Old_1': old_(e_(5.0, 12.6, o3, P_(1.0, .80, .66)), e_(6.0, 15.4, t4, P_(1.02, .92, .66), pitch=30), e_(4.8, 12.2, o3, P_(.78, .86, .76))),
+ 'Tenement_Old_2': old_(e_(7.6, 15.6, t4, P_(.92, .88, .80), pitch=26), e_(8.2, 12.5, t3, P_(1.0, .74, .58), pitch=42)),
+ 'Tenement_Old_3': old_(g_(5.2, 12.2, o3, P_(1.02, .95, .78), pitch=50), e_(5.4, 12.8, o3, P_(.86, .70, .60)), e_(5.2, 15.2, o4, P_(.96, .90, .82), pitch=32)),
+ 'Tenement_Old_4': old_(e_(8.4, 12.4, t3, P_(.84, .86, .84), pitch=36), e_(7.4, 12.0, t3, P_(1.04, .84, .54), pitch=44)),
+ 'Tenement_Old_5': old_(e_(5.4, 9.6, 'D P/T T/w w', P_(1.0, .90, .74), pitch=46), e_(5.0, 12.4, o3, P_(.94, .66, .56)), g_(5.4, 9.8, 'P D/T T/w w', P_(.98, .96, .90), pitch=52)),
+ 'Tenement_Hanse_1': old_(g_(5.2, 12.4, 'P D/T T/T T/w w', ('brick', .95), 6), g_(5.4, 12.8, 'P D/T T/T T/w w', P_(1.02, .94, .78)), g_(5.2, 12.0, 'D P/T T/T T/w w', P_(.90, .74, .62), 5)),
+ 'Tenement_Hanse_2': old_(g_(7.8, 12.4, 'P D P/T T T/T T T/w w w', P_(1.0, .84, .60), 0, pitch=54), g_(8.0, 12.6, 'P D P/T T T/T T T/w w w', ('brick', .86), 7, pitch=54)),
+ 'Tenement_Hanse_3': old_(g_(5.4, 15.4, o4, P_(.88, .90, .86), 0), g_(5.0, 12.4, o3, ('brick', 1.0), 5), g_(5.4, 12.6, o3, P_(1.0, .92, .84))),
+ 'Tenement_Hanse_4': old_(g_(5.0, 9.4, 'D P/T T/w w', P_(1.02, .98, .88), 0), g_(5.6, 12.6, 'P D/T T/T T/w w', P_(.86, .62, .52), 6), g_(5.2, 9.6, 'P D/T T/w w', P_(.96, .86, .62), 0)),
+}
+for _n, _h in (('Old_1', 13), ('Old_2', 14), ('Old_3', 13), ('Old_4', 12.4), ('Old_5', 11), ('Hanse_1', 12.4), ('Hanse_2', 12.5), ('Hanse_3', 13), ('Hanse_4', 11)): MODELS['Tenement_' + _n].bodies = [(-7.9, 7.9, -5.8, 5.8, _h, 4)]
 def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=1, kind='house' if n.startswith('Villa') else 'big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('city', build().values(), 'house')

@@ -70,7 +70,8 @@ expect directive 10th Army: released
 clear
 # A box over the land takes what is ours in it.
 key Escape
-drag @division:8th_Infantry_Division @city:Kraków
+drag 330 330 720 610
+meet @member:*
 shot war3
 click @army:14th_Army
 key Escape

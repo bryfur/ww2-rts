@@ -3,6 +3,7 @@
 #include "render/terrain.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 namespace units {
 namespace {
@@ -17,6 +18,8 @@ bool Digger::fine(const app::View& v, double x, double y) {
 void Digger::begin(app::View&) { ++frame_, count = 0; }
 
 void Digger::draw(app::View& v, Field& field, const Moment& m, Track& t, uint64_t key) {
+    static const bool flat = std::getenv("WW2_FLAT");         // leaves the ground uncut: to see what the holes cost
+    if (flat) return;
     const Stance &a = t.s[1], &b = t.s[2];
     if (std::hypot(m.ox + double(b.x) - v.camera.x, m.oy + double(b.y) - v.camera.y) > kReach) return;
     const uint64_t owner = kOurs | (key & (kLeft - 1));
@@ -62,19 +65,48 @@ void Digger::draw(app::View& v, Field& field, const Moment& m, Track& t, uint64_
     v.terrain.earth.set(owner, s.digs);
 }
 
-void Digger::wire(app::View& v, const Moment& m, Track& t, Figures& f) {
+void Digger::wire(app::View& v, Stage& stage, int company, Figures& f) {
+    Field& field = stage.field;
+    const Moment& m = stage.m;
+    Track& t = field.tracks[size_t(company)];
     if (t.works.wire.empty() || t.s[2].form != Line || t.s[2].moving) return;
     const uint16_t look = named("Wire_1", "", 0);
     if (!look) return;
+    // Whoever of the other side is near enough to come through.
+    const float cd = std::cos(t.s[2].dir), sd = std::sin(t.s[2].dir);
+    static thread_local std::vector<Spot> men;
+    men.clear();
+    const auto& all = stage.now->companies;
+    for (size_t i = 0; i < all.size() && i < field.tracks.size(); ++i) {
+        if (all[i].side == all[size_t(company)].side || all[i].gone()) continue;
+        const Track& o = field.tracks[i];
+        const float dx = o.s[2].x - t.s[2].x, dy = o.s[2].y - t.s[2].y, ahead = cd * dx + sd * dy, left = cd * dy - sd * dx;
+        if (std::fabs(left) > 320 || ahead > 300 || ahead < -300) continue;
+        for (size_t k = 0; k < o.bodies.size(); ++k) if (!o.left(k, m.f)) {
+            float x, y, h;
+            bool go;
+            Field::at(o, k, m.f, 1, x, y, h, go), men.push_back({x, y});
+        }
+        // Nobody has looked at them until now, and they are past it: some lanes there must be.
+        if (o.bodies.empty() && ahead < 60) for (int k = -4; k <= 4; ++k) men.push_back({t.s[2].x + cd * 80 - sd * (left + 26.0f * float(k)), t.s[2].y + sd * 80 + cd * (left + 26.0f * float(k))});
+    }
+    const double now = m.reel->now();
     const float exag = v.terrain.frame.exag;
     for (size_t q = 0; q < t.works.wire.size(); ++q) for (size_t k = 1; k < t.works.wire[q].size(); ++k) {
         const Spot &a = t.works.wire[q][k - 1], &b = t.works.wire[q][k];
         const double x = m.ox + double(a.x + b.x) / 2, y = m.oy + double(a.y + b.y) / 2;
         const float za = v.terrain.groundAt(m.ox + double(a.x), m.oy + double(a.y)), zb = v.terrain.groundAt(m.ox + double(b.x), m.oy + double(b.y)), l = std::hypot(b.x - a.x, b.y - a.y), yaw = std::atan2(b.y - a.y, b.x - a.x), rise = (zb - za) * exag / l;
         Figures::Figure o{float(x - m.ex), float(y - m.ey), (za + zb) / 2 * exag - float(m.ez), yaw, 0, 0, l / 5, 0x00808080};
+        const uint64_t place = uint64_t(int64_t(x * 2)) << 32 ^ uint64_t(int64_t(y * 2));
+        auto it = cut_.find(place);
+        if (it == cut_.end()) for (const Spot& q : men) {
+            const float dx = q.x - (a.x + b.x) / 2, dy = q.y - (a.y + b.y) / 2, along = std::cos(yaw) * dx + std::sin(yaw) * dy, over = std::cos(yaw) * dy - std::sin(yaw) * dx, ahead = cd * dx + sd * dy;
+            if (std::fabs(along) < l / 2 + 0.6f && (std::fabs(over) < 4 || (ahead < 0 && ahead > -36 && std::fabs(over) < 36))) { it = cut_.emplace(place, now).first; break; }
+        }
         const float d = std::hypot(o.x, o.y, o.z);
         if (d > 2500 || !m.sees(o.x, o.y, o.z, 10)) continue;
         o.up = uint32_t(uint16_t(int16_t(std::clamp(-rise * std::cos(yaw), -1.0f, 1.0f) * 32767))) | uint32_t(uint16_t(int16_t(std::clamp(-rise * std::sin(yaw), -1.0f, 1.0f) * 32767))) << 16;
+        if (it != cut_.end()) o.z -= 0.92f * float(std::clamp((now - it->second) / 1.2, 0.0, 1.0));      // trodden down: only the lowest strands are left above the ground
         Figures::Pose p;
         p.look = look, p.who = hashOf(t.seed, uint32_t(q * 64 + k), 78);
         f.show(Crates, d, o, p);
@@ -82,6 +114,7 @@ void Digger::wire(app::View& v, const Moment& m, Track& t, Figures& f) {
 }
 
 void Digger::end(app::View& v) {
+    if (cut_.size() > 4000) cut_.clear();
     size_t old = 0;
     for (auto& e : sites_) old += e.second.left;
     for (auto it = sites_.begin(); it != sites_.end();) {

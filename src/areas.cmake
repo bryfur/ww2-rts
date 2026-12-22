@@ -2,7 +2,9 @@
 # nowhere else. Set before: ZSTD, the library; OUR_FLAGS, the flags for our own code. After it: AREAS, what a program without a window links; APP, the
 # sources of the game itself but for src/render/vulkan or webgpu.
 include(src/maths/maths.cmake)                   # before all that works out the war
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/harbours.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
+file(GLOB MAP CONFIGURE_DEPENDS src/map/*.cpp)
+list(FILTER MAP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$|/maptest\\.cpp$")
+add_library(worldmap STATIC ${MAP})
 target_link_libraries(worldmap PUBLIC maths ${ZSTD})
 target_include_directories(worldmap PUBLIC src)
 target_compile_options(worldmap PRIVATE ${OUR_FLAGS})
@@ -21,14 +23,16 @@ area(scenario)                                  # joins the battle to the map
 target_link_libraries(scenario PUBLIC sim worldmap)
 area(nation)                                    # an economy: depends on nothing but maths
 target_link_libraries(nation PUBLIC maths)
+area(navy)                                      # ships and the sea: knows the map and nothing of the war on land
+target_link_libraries(navy PUBLIC worldmap maths)
 area(states)                                    # governments that decide: depends on nothing
 target_link_libraries(states PUBLIC maths)
 area(campaign)                                  # the whole theatre
-target_link_libraries(campaign PUBLIC scenario sim nation states worldmap)
+target_link_libraries(campaign PUBLIC scenario sim nation states navy worldmap)
 area(physics)                                   # what follows from a battle to be seen: docs/physics.md
 target_link_libraries(physics PUBLIC sim worldmap maths)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
 target_link_libraries(sound PUBLIC physics sim worldmap)
-set(AREAS sound physics campaign states nation scenario sim worldmap)
+set(AREAS sound physics campaign navy states nation scenario sim worldmap)
 file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/*/layer/*.cpp)
-list(FILTER APP EXCLUDE REGEX "/main_[^/]*\.cpp$|/test_[^/]*\.cpp$")
+list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")

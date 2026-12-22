@@ -69,6 +69,7 @@ date	key	value	unit	source	note
 1936-01-01	callup.air	6500		ours	
 1938-01-01	callup.air	9000		ours	
 1936-01-01	callup.navy	1100		ours	
+1936-01-01	spares	100		ours	A tenth of the aircraft works, as the prices reckon
 1936-01-01	freeexport	90		ours	
 1936-10-01	courses	24000		OOB	808,000 half-trained men by August 1939 (growth_1936_1939.tsv)
 1936-01-01	cadets	1600		OOB	Cadets a year (officers.tsv)
@@ -105,7 +106,7 @@ date	key	value	unit	source	note
 1936-01-01	invest.powder	30		ours	
 1936-01-01	invest.floor	600		ours	
 1936-11-01	invest.mines	110		ours	
-1936-11-01	invest.oremines	60		ours	
+1936-11-01	invest.oremines	40		ours	
 1936-11-01	invest.steelworks	50		ours	
 1936-11-01	invest.synthetic	230		ours	
 1936-11-01	invest.refinery	20		ours	
@@ -114,7 +115,7 @@ date	key	value	unit	source	note
 1936-11-01	invest.powder	50		ours	
 1936-11-01	invest.floor	440		ours	
 1938-07-01	invest.mines	110		ours	
-1938-07-01	invest.oremines	90		ours	
+1938-07-01	invest.oremines	60		ours	
 1938-07-01	invest.steelworks	60		ours	
 1938-07-01	invest.synthetic	240		ours	
 1938-07-01	invest.refinery	20		ours	
@@ -126,13 +127,7 @@ date	key	value	unit	source	note
 1939-08-01	cadre	0		ours	
 1936-08-01	half	1		ours	The new divisions of 1936 had to begin with a part of their weapons
 1936-12-01	half	0		ours	
-1936-08-01	raise.infantry	12		WP_WELLE	24 divisions became 36 in the autumn of 1936
-1937-07-01	raise.motor	4		WP_WELLE	
-1937-08-01	raise.light	3		WP_WELLE	
-1938-04-01	raise.light	1		WP_WELLE	
-1938-07-01	raise.panzer	2		WP_WELLE	
-1938-04-01	raise.mountain	3		WP_WELLE	
-1938-04-01	raise.infantry	4		WP_WELLE	
+1936-08-01	programme	1		OOB	The August programme: decisions.tsv, augustprogramme
 1936-09-01	raise.flak	3		ours	
 1937-09-01	raise.flak	5		ours	
 1938-06-01	raise.flak	7		ours	
@@ -141,10 +136,6 @@ date	key	value	unit	source	note
 1937-09-01	raise.corps	4		ours	
 1938-09-01	raise.corps	5		ours	
 1939-05-01	raise.corps	5		ours	
-1937-01-01	raise.reserve	10		WP_WELLE	
-1938-01-01	raise.reserve	10		WP_WELLE	
-1939-01-01	raise.reserve	10		WP_WELLE	The waves of the reserve: their weapons lay ready before the war
-1938-06-01	raise.landwehr	21		WP_WELLE	
 1936-01-01	steel.ammo	52		ours	
 1936-01-01	steel.guns	14		ours	
 1936-01-01	steel.tanks	3		ours	
@@ -227,8 +218,8 @@ date	key	value	unit	source	note
 1936-01-01	mix.heavy	500		ours	
 1936-01-01	mix.flak38	420		ours	
 1936-01-01	mix.flak36	1100		ours	
-1936-01-01	mix.pz1	900		ours	
-1936-01-01	mix.pz2	60		ours	
+1936-01-01	mix.pz1	800		ours	
+1936-01-01	mix.pz2	75		ours	
 1936-01-01	mix.sdkfz251	260		ours	
 1936-01-01	mix.opel	30000		ours	
 1936-01-01	mix.sdkfz7	2200		ours	

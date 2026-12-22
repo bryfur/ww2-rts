@@ -44,8 +44,16 @@ def main():
     files = [f"{a.src}/depth/gebco_{la}.nc" for la in range(34, 72, 2)]
     side = 8192
     # The deepest things matter less than the shoals: the mean over the square, of what is sea in it.
-    kw = dict(format="MEM", srcSRS="EPSG:4326", dstSRS=build.WKT, outputBounds=(build.X0, build.Y0, build.X0 + build.ROOT, build.Y0 + build.ROOT), width=side, height=side, dstNodata=32767, outputType=gdal.GDT_Float32)
-    h = gdal.Warp("", files, resampleAlg="average", **kw).ReadAsArray()[::-1]
+    kw = dict(format="MEM", srcSRS="EPSG:4326", srcNodata=32767, dstSRS=build.WKT, outputBounds=(build.X0, build.Y0, build.X0 + build.ROOT, build.Y0 + build.ROOT), width=side, height=side, dstNodata=32767, outputType=gdal.GDT_Float32)
+    sea = []
+    for f in files:
+        d = gdal.Open(f)
+        m = gdal.GetDriverByName("MEM").Create("", d.RasterXSize, d.RasterYSize, 1, gdal.GDT_Float32)
+        e = d.ReadAsArray().astype(np.float32)
+        e[e >= 0] = 32767
+        m.SetGeoTransform(d.GetGeoTransform()), m.SetProjection("EPSG:4326"), m.GetRasterBand(1).SetNoDataValue(32767), m.GetRasterBand(1).WriteArray(e)
+        sea.append(m)
+    h = gdal.Warp("", sea, resampleAlg="average", **kw).ReadAsArray()[::-1]
     deep = np.where((h < 0) & (h > -12000), -h, 0)
     v = np.clip(np.ceil(np.sqrt(deep * 16)), 0, 255).astype(np.uint8)
     z = zstandard.compress(v.tobytes(), 19)
@@ -56,7 +64,7 @@ def main():
     fwd = Transformer.from_crs(4326, build.PROJ, always_xy=True)
     for n, lo, la in (("Danzig Bay", 19.0, 54.6), ("off Gdynia", 18.62, 54.53), ("German Bight", 7.5, 54.3), ("Dover Strait", 1.5, 50.95), ("Norwegian Sea", 3, 66), ("Great Belt", 11.0, 55.3), ("Sognefjord", 6.0, 61.1), ("Black Sea", 34, 43)):
         x, y = fwd.transform(lo, la)
-        print(f"  {n}: {v[int((y - build.Y0) / 1000), int((x - build.X0) / 1000)] ** 2 / 16:.0f} m")
+        print(f"  {n}: {int(v[int((y - build.Y0) / 1000), int((x - build.X0) / 1000)]) ** 2 / 16:.0f} m")
 
 
 if __name__ == "__main__":

@@ -257,12 +257,14 @@ std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Optio
         for (auto& k : groups) o.arrows.push_back({k.hq, from(k), from(k)});
         return tasks;
     }
-    if (o.plan == Hq::Broad) {                                  // everybody against what is in front of him, but no more against each than it takes
-        std::vector<uint8_t> ours(units.size());
-        for (int i : f.units) ours[size_t(i)] = 1;
-        std::vector<float> sent(seen_[me].size());              // three times its strength, from whichever army
-        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !ours[i] && friends(me, u.nation) && u.inField() && u.mission == Mission::Attack && u.target >= 0)
-            for (size_t k = 0; k < sent.size(); ++k) if (g.apart(u.target, seen_[me][k].first) <= 1) sent[k] += power(u, true);
+    // What has been sent against each enemy square it knows of, by other armies too: three times his strength is enough.
+    std::vector<uint8_t> ours(units.size());
+    for (int i : f.units) ours[size_t(i)] = 1;
+    std::vector<float> sent(seen_[me].size());
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !ours[i] && friends(me, u.nation) && u.inField() && u.mission == Mission::Attack && u.target >= 0)
+        for (size_t k = 0; k < sent.size(); ++k) if (g.apart(u.target, seen_[me][k].first) <= 1) sent[k] += power(u, true);
+    auto free = [&](size_t j) { const auto& s = seen_[me][j]; return !beyond(me, s.first) && within(bounds, s.first) && sent[j] < 3 * worth(me, s.first) + 10; };
+    if (o.plan == Hq::Broad) {                                  // everybody against what is in front of him
         for (auto& k : groups) {
             double tx = 0, ty = 0; int n = 0;
             for (int i : k.units) {
@@ -270,7 +272,7 @@ std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Optio
                 int to = -1;
                 float best = 1e9f;
                 size_t whom = 0;
-                for (size_t j = 0; j < sent.size(); ++j) if (auto& s = seen_[me][j]; !beyond(me, s.first) && within(bounds, s.first) && (given || sent[j] < 3 * worth(me, s.first) + 10)) if (float d = float(g.apart(u.cell, s.first)) + 0.2f * float(s.second) / 10; d < best && d < kFront) best = d, to = s.first, whom = j;
+                for (size_t j = 0; j < sent.size(); ++j) if (auto& s = seen_[me][j]; free(j) || (given && !beyond(me, s.first) && within(bounds, s.first))) if (float d = float(g.apart(u.cell, s.first)) + 0.2f * float(s.second) / 10; d < best && d < kFront) best = d, to = s.first, whom = j;
                 if (to >= 0) sent[whom] += power(u, true);
                 if (given) for (auto& a : old) if (a.hq == k.hq && a.to >= 0) to = a.to;
                 if (to < 0) for (auto& l : q.legs) if (to < 0 && enemies(me, owner[size_t(l.cell)]) && !beyond(me, l.cell) && !provided(index, l.cell)) to = l.cell;
@@ -299,6 +301,18 @@ std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Optio
         if (o.plan == Hq::Trap && !own && r.fast < 0.4f * r.power) {      // infantry presses from the front while the others go round
             float best = 1e9f;
             for (auto& s : seen_[me]) if (g.apart(s.first, o.objective) <= 9 && within(bounds, s.first)) if (float d = float(std::hypot(r.x - g.x(s.first), r.y - g.y(s.first))); d < best) best = d, to = s.first;
+        }
+        // Infantry whose own goals lie behind the motorised corps by now does not march past an enemy to a far one: first the strongest
+        // group within a few days before it. Pockets are closed by the fast troops and emptied by those who follow.
+        if (!own && !q.held && r.hq >= 0 && r.hq != index && !hqs[size_t(r.hq)].legs.empty() && r.fast < 0.4f * r.power) {
+            float best = 0;
+            size_t whom = 0;
+            for (size_t j = 0; j < sent.size(); ++j) if (auto& s = seen_[me][j]; free(j)) {
+                const float d = float(std::hypot(r.x - g.x(s.first), r.y - g.y(s.first)));
+                if (d > float(kFront)) continue;
+                if (float v = float(s.second) / 10 + 8 - 1.2f * d; v > best) best = v, to = s.first, own = true, whom = j;
+            }
+            if (best > 0) sent[whom] += r.power;
         }
         if (given) for (auto& a : old) if (a.hq == r.hq && a.to >= 0) to = a.to, own = true;
         o.arrows.push_back({r.hq, from(r), to});

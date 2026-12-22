@@ -1,10 +1,12 @@
-"""French soft-skinned vehicles: Laffly S 15 T tractor (6 x 6), Citroën 23 lorry, Citroën-Kégresse P 19 half-track of the dragoons.
-Run: tools/assets/blender tools/assets/allies/trucks_fr.py [Citroen23|P19]
+"""French soft-skinned vehicles: Laffly S 15 T tractor (6 x 6), Citroën 23 lorry, Citroën-Kégresse P 17 half-track, the light tractor of guns and the staff car of the field.
+Run: tools/assets/blender tools/assets/allies/trucks_fr.py [Citroen23|P17]
 
 Laffly S 15: length 4.64, width 1.85, height 2.15 with the hood; two little wheels under the bow      en.wikipedia (Laffly S15),
   shape after photographs of the S 15 R and V 15 T at Saumur (landmarkscout.com)
-Citroën 23: 5.40 x 2.00 x 2.30, wheelbase 3.40, 1.5 to 2 t; P 19: 4.95 x 1.80 x 2.20                       both from memory: guesses of +-10 cm,
-  to be checked against a source before anybody relies on them
+Citroën 23: 5.08 x 1.96, wheelbase 3.38 (1935 to 1940)                   en.wikipedia (Citroën U23); shape after its photograph of a
+  U 23 with the old grille; height of the canvas and the drop-side body are guesses of +-10 cm
+P 17: 4.38 x 1.69 x 2.09                                                 truck-encyclopedia.com; places measured on the five-view drawing
+  shown there, +-3 cm
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *; from gear import *; from fit import *; from wheeled import *; from french import GREEN, BROWN, OCHRE, tricolour; import mats, sheet
@@ -69,71 +71,106 @@ def laffly(M):
 
 
 def citroen(M):
-    m = M.part('hull'); R = .43; XF, XR = 1.86, -1.54
-    chassis(m, -2.55, 2.45, .66, [(XF, R), (XR, R)], 1.4)
-    bonnet(m, 2.22, 1.26, .31, .52, .66, 1.30, 1.38, louvres=9, round_=.10)
-    cab(m, 1.26, .30, .70, .72, 1.40, 1.98); bed(m, -2.70, .20, .99, 1.02, .46, 3)
+    """the tall leaning grille with its two chevrons, round mudguards, a small round cab, a drop-side body with canvas"""
+    m = M.part('hull'); R = .43; XF, XR = 1.88, -1.50
+    chassis(m, -2.42, 2.34, .66, [(XF, R), (XR, R)], 1.4)
+    full = lambda h: h + [(-y, z) for y, z in h[-2::-1]]
+    a = full([(.12, .58), (.24, .72), (.295, .98), (.275, 1.20), (.17, 1.31), (0, 1.345)]); b = full([(.50, .66), (.58, .84), (.61, 1.06), (.58, 1.29), (.36, 1.43), (0, 1.465)])
+    lean = lambda z: 2.40 - (z - .58) * .25                             # the grille leans back
+    with m.core(2):
+        A = m.add([(lean(z), y, z) for y, z in a]); B = m.add([(1.10, y, z) for y, z in b])
+        for i in range(len(a) - 1): m.face([B[i], B[i + 1], A[i + 1], A[i]], True)
+        m.face(A)
+    with m.of('steel'): m.poly([(lean(.95 + (z - .95) * .93) + .006, y * .88, .95 + (z - .95) * .93) for y, z in a])
+    with m.drawn(), m.of('dark'):
+        for i in range(-6, 7):
+            y = i * .038; z0, z1 = .64 + abs(y) * .75, 1.28 - abs(y) * .35; m.poly([(lean(z0) + .012, y - .009, z0), (lean(z0) + .012, y + .009, z0), (lean(z1) + .012, y + .009, z1), (lean(z1) + .012, y - .009, z1)])
+    with m.drawn(), m.of('paint'):
+        for z in (.86, 1.00):                                           # the two chevrons
+            for s in (1, -1): p = [(0, z + .16), (s * .24, z - .04), (s * .24, z - .08), (0, z + .11)]; m.poly([(lean(q) + .018, y, q) for y, q in p], flip=s > 0)
+    with m.drawn():
+        for s in (1, -1):
+            for i in range(15):
+                x = 2.0 - .045 * i; t = (2.24 - x) / 1.14; y = s * (.287 + (.60 - .287) * t + .004)
+                with m.of('dark'): m.poly([(x, y, 1.02 + .05 * t), (x - .016, y, 1.02 + .05 * t), (x - .016, y, 1.18 + .06 * t), (x, y, 1.18 + .06 * t)], flip=s < 0)
+    m.mark('bonnet')
+    cab(m, 1.12, .20, .74, .70, 1.44, 1.94, lean=.12, screen=1); m.poly([(1.12, y, z) for y, z in ((-.74, .70), (.74, .70), (.74, 1.16), (-.74, 1.16))])
+    bed(m, -2.54, .10, .97, 1.02, .46, 3); tilt(m, -2.54, .10, .95, 1.48, 2.36, back=False)
     with m.both():
-        yo = .94; arch(m, XF, R + .03, R + .10, .58, yo, 4, 150, 7, .06, [(XF - .66, .56)]); m.box(.28, XF - .72, .68, yo, .48, .52)
-        m.box(XR - .62, XR - .59, .56, .94, .50, .92)
-    headlamp(m, 2.28, .46, 1.04, .10); headlamp(m, 2.28, -.46, 1.04, .10)
-    with m.core(1): m.tube([(2.44, -.82, .58), (2.58, -.5, .58), (2.58, .5, .58), (2.44, .82, .58)], .035, 5)
-    m.box(2.40, 2.56, .30, .36, .56, .62); m.box(2.40, 2.56, -.36, -.30, .56, .62)
-    tilt(m, -2.70, .20, .97, 1.48, 2.42, back=False)
+        arch(m, XF, R + .02, R + .11, .36, .93, 12, 148, 8, .11, [(XF - .60, .56), (XF - .78, .50)]); m.box(.24, XF - .78, .62, .92, .47, .50)
+        with m.of('wood'), m.fine(): m.box(.28, XF - .84, .66, .90, .50, .512)
+        m.box(XR - .62, XR - .59, .56, .92, .50, .92)
+    headlamp(m, 2.20, .47, 1.04, .12, (2.10, .36, .92)); headlamp(m, 2.20, -.47, 1.04, .12, (2.10, -.36, .92))
+    m.box(2.50, 2.54, -.88, .88, .50, .61)
+    for y in (.36, -.36): m.box(2.32, 2.50, y - .03, y + .03, .52, .60)
+    with m.frame((2.542, .58, .555), (0, 1, 0), (1, 0, 0)), m.of('white'), m.drawn(): m.poly([(x, y, .004) for x, y in ((-.22, -.05), (.22, -.05), (.22, .05), (-.22, .05))])
     crates(m, -1.0, 0, 1.02, [(0, .3, .8, .6, .5, 0), (-.9, -.2, .7, .6, .45, 4)])
     with m.at((-2.35, 0, .66)): hook(m, 1.1)
-    m.box(.35, .95, .58, .88, .56, .80); m.box(.35, .95, -.88, -.58, .56, .80)
+    for s in (1, -1): m.box(-.62, -.05, *sorted((s * .58, s * .90)), .56, .84)
     pipe(m, [(.4, -.30, .52), (-2.2, -.34, .52)], .03, 6)
-    wheels(M, lambda q: tyre(q, R, .165, .58, 16, disc='dish'), [(1, XF, R)], .72); wheels(M, lambda q: tyre(q, R, .165, .58, 16, dual=True, disc='deep'), [(2, XR, R)], .70)
-    M.place('hitch', (-2.45, 0, .66), turn=math.pi); M.place('seat_driver', (.75, .34, 1.05)); M.place('smoke', (1.7, 0, 1.4)); M.place('exhaust', (-2.2, -.34, .52), turn=math.pi)
+    m.mark('body')
+    wheels(M, lambda q: tyre(q, R, .165, .60, 16, disc='dish'), [(1, XF, R)], .70); wheels(M, lambda q: tyre(q, R, .165, .60, 16, dual=True, disc='deep'), [(2, XR, R)], .68)
+    M.place('hitch', (-2.45, 0, .66), turn=math.pi); M.place('seat_driver', (.60, .34, 1.05)); M.place('smoke', (1.7, 0, 1.4)); M.place('exhaust', (-2.2, -.34, .52), turn=math.pi)
 
 
-def p19(M):
-    """bonnet, open body for the section on benches, rubber tracks on a rocking bogie"""
-    m = M.part('hull'); R = .40; XF = 1.62
-    chassis(m, -2.20, 2.05, .66, [(XF, R)], 1.3)
-    bonnet(m, 1.98, .98, .29, .48, .68, 1.24, 1.34, louvres=9, round_=.09)
-    with m.core(2):
-        a = m.add([(.98, y, z) for y, z in ((.48, .68), (.48, 1.24), (.38, 1.34), (-.38, 1.34), (-.48, 1.24), (-.48, .68))]); b = m.add([(.72, y, z) for y, z in ((.74, .70), (.74, 1.32), (.60, 1.42), (-.60, 1.42), (-.74, 1.32), (-.74, .70))])
-        for i in range(5): m.face([b[i], b[i + 1], a[i + 1], a[i]])
-        for s in (1, -1):
-            o = [(.72, .72), (-2.40, .72), (-2.40, 1.34), (-.35, 1.34), (-.28, 1.05), (.50, 1.05), (.58, 1.32), (.72, 1.32)]
-            m.poly([(x, s * .82, z) for x, z in o], flip=s < 0); m.poly([(x, s * .795, z) for x, z in o], flip=s > 0)
-            for (x0, z0), (x1, z1) in zip(o[2:], o[3:] + o[:1]): m.poly([(x0, s * .82, z0), (x0, s * .795, z0), (x1, s * .795, z1), (x1, s * .82, z1)], flip=s < 0)
-        m.box(-2.42, .72, -.81, .81, .70, .76); m.box(-2.42, -2.38, -.81, .81, .76, 1.34)
-    with m.of('dark'), m.at((.71, 0, 0)): m.poly([(0, -.70, .76), (0, -.70, 1.30), (0, -.58, 1.40), (0, .58, 1.40), (0, .70, 1.30), (0, .70, .76)])
-    m.mark('body'); screen(m, .78, .70, 1.41, 1.86)
-    for y in (.38, -.38): seat(m, .20, y, .90)
-    with m.at((.46, .38, 1.26), ry=-55), m.of('black'), m.fine(): m.lathe([(.17, -.01), (.185, .0), (.17, .012), (.155, .0), (.17, -.01)], 12, caps=False); m.tube([(0, 0, 0), (0, 0, -.35)], .015, 4)
-    with m.of('wood'):
-        for s in (1, -1): m.box(-2.30, -.45, *sorted((s * .78, s * .42)), 1.10, 1.15)
-    hood_down(m, -2.36, .80, 1.44)
-    with m.at((-.38, 0, .76)): m.box(-.03, .03, -.79, .79, 0, .50, False)
-    crates(m, -1.3, 0, .76, [(0, 0, .6, .36, .28, 3)]); 
-    for s in (1, -1): tarp(m, -1.35, s * .90, 1.5, .08, z=1.18)
-    with m.both(): arch(m, XF, R + .02, R + .10, .54, .92, 4, 150, 7, .06, [(XF - .64, .52), (XF - .92, .50)]); m.quad((-2.15, .82, .80), (-.05, .82, .80), (-.05, .92, .74), (-2.15, .92, .74))
-    headlamp(m, 2.02, .44, .98, .10); headlamp(m, 2.02, -.44, .98, .10)
-    with m.at((2.28, 0, .52)), m.of('steel'): m.lathe([(.14, -.42), (.17, -.38), (.17, .38), (.14, .42)], 10, 'y')      # drum that climbs out of ditches
-    for y in (.44, -.44): m.box(2.0, 2.30, y - .03, y + .03, .48, .64)
-    with m.at((-2.46, 0, .74)): hook(m, 1.1)
-    with m.both():
-        m.prism([(-1.95, .34), (-.42, .34), (-.60, .50), (-1.10, .62), (-1.30, .62), (-1.80, .50)], .60, .66, (False, True))
-    m.mark('fittings')
-    W = [-.62, -.92, -1.38, -1.68]
-    path = belt([(-2.02, .36, .20), (-1.2, .64, .06), (-.28, .46, .29)] + [(x, .15, .12) for x in W])
-    tracks(M, path, .74, .22, .085, thick=.03)
-    wheels(M, lambda q: tyre(q, R, .16, .58, 16, disc='dish'), [(1, XF, R)], .70)
-    wheels(M, lambda q: road_wheel(q, .115, .18, .025, dish=.012, hub=.4, hub_out=.015, n=9), [(i + 2, x, .15) for i, x in enumerate(W)], .74)
-    wheels(M, lambda q: idler_or_sprocket(q, .275, .16, .05, .10, .04, 6, 16, plate=True), [(6, -.28, .46)], .74); wheels(M, lambda q: idler_or_sprocket(q, .185, .16, .04, .06, .03, 5, 12, plate=True), [(7, -2.02, .36)], .74)
-    M.place('hitch', (-2.55, 0, .74), turn=math.pi); M.place('seat_driver', (.22, .38, 1.02)); M.place('seat_2', (.22, -.38, 1.02)); M.place('smoke', (1.4, 0, 1.35)); M.place('exhaust', (-2.2, -.4, .5), turn=math.pi); n = 3
+def p17(M):
+    """bonnet, open front seats, a boxed body with a canvas hood behind, rubber tracks on Kégresse's rocking bogie"""
+    m = M.part('hull'); R = .42; XF = 1.60
+    chassis(m, -2.0, 1.86, .60, [(XF, R)], 1.3)
+    bonnet(m, 1.86, .80, .31, .48, .72, 1.17, 1.28, louvres=14, round_=.10)
+    with m.core(2):                                                      # the front body widens from the scuttle to the box behind the seats
+        P = [(.80, .48, 1.28), (.54, .56, 1.32), (.26, .67, 1.26), (-.20, .80, 1.26), (-.34, .84, 1.26)]
+        for (x0, w0, z0), (x1, w1, z1) in zip(P, P[1:]):
+            for s in (1, -1): m.poly([(x0, s * w0, .62), (x1, s * w1, .62), (x1, s * w1, z1), (x0, s * w0, z0)], flip=s < 0); m.poly([(x0, s * (w0 - .025), .66), (x1, s * (w1 - .025), .66), (x1, s * (w1 - .025), z1), (x0, s * (w0 - .025), z0)], flip=s > 0) if x0 < .7 else None; m.poly([(x0, s * w0, z0), (x1, s * w1, z1), (x1, s * (w1 - .03), z1), (x0, s * (w0 - .03), z0)], flip=s < 0) if x0 < .7 else None
+        m.poly([(.80, -.48, .62), (.80, .48, .62), (.80, .48, 1.28), (.80, -.48, 1.28)])
+        m.quad((.80, -.48, 1.28), (.80, .48, 1.28), (.54, .56, 1.32), (.54, -.56, 1.32)); m.quad((.54, -.54, .66), (.54, .54, .66), (-.34, .82, .66), (-.34, -.82, .66))
+        m.box(-2.02, -.34, -.86, .86, .87, 1.46)
+    with m.of('dark'), m.at((.535, 0, 0)): m.poly([(0, .54, .70), (0, -.54, .70), (0, -.54, 1.31), (0, .54, 1.31)])
+    m.box(-2.03, -.33, -.875, .875, .86, .93)
     for s in (1, -1):
-        for i in range(4): M.place(f'seat_{n}', (-.68 - .46 * i, s * .60, 1.15), turn=-s * math.pi / 2); n += 1
+        for x in (-.92, -1.46): m.box(x - .02, x + .02, *sorted((s * .86, s * .872)), .93, 1.46)
+        with m.frame((-1.36, s * .861, 1.23), (1, 0, 0), (0, s, 0)): m.disc(.06, .012, 10); m.handle(0, 0, .09, .03)
+        with m.frame((-.80, s * .861, 1.2), (1, 0, 0), (0, s, 0)): m.handle(0, 0, .10, .035, 90)
+        with m.frame((.10, s * .735, 1.0), (1, 0, -.0), (.28, s, 0)): m.panel(-.22, .20, -.26, .24, .012)
+    m.mark('body')
+    tilt(m, -2.02, -.36, .86, 1.45, 2.04, hoops=4, arch_h=.16)
+    with m.of('glass'):                                                  # two little windows behind
+        for y in (.36, -.36): m.poly([(-2.026, y + .24, 1.66), (-2.026, y - .24, 1.66), (-2.026, y - .24, 1.82), (-2.026, y + .24, 1.82)])
+    screen(m, .54, .50, 1.32, 1.78, .0)
+    for y in (.36, -.36): seat(m, -.02, y, .88, .44, .55)
+    with m.at((.32, .27, 1.38), ry=-52), m.of('black'), m.fine(): m.lathe([(.17, -.01), (.185, .0), (.17, .012), (.155, .0), (.17, -.01)], 12, caps=False); m.tube([(0, 0, 0), (0, 0, -.35)], .015, 4)
+    m.mark('hood')
+    with m.both():
+        arch(m, XF, R + .01, R + .15, .52, .87, 10, 140, 7, .05, [(.98, .52), (.84, .40), (.60, .385)]); m.box(.02, .62, .50, .86, .365, .385)
+        line = [(.04, .39), (-.02, .60), (-.14, .78), (-.36, .865)]
+        for (x0, z0), (x1, z1) in zip(line, line[1:]): m.quad((x1, .50, z1), (x0, .50, z0), (x0, .87, z0), (x1, .87, z1)); m.quad((x0, .50, z0 - .01), (x1, .50, z1 - .01), (x1, .87, z1 - .01), (x0, .87, z0 - .01))
+        line = [(-2.02, .865), (-2.10, .74), (-2.16, .42)]
+        for (x0, z0), (x1, z1) in zip(line, line[1:]): m.quad((x1, .52, z1), (x0, .52, z0), (x0, .87, z0), (x1, .87, z1)); m.quad((x0 + .012, .52, z0), (x1 + .012, .52, z1), (x1 + .012, .87, z1), (x0 + .012, .87, z0))
+    headlamp(m, 1.90, .46, .94, .115, (1.80, .40, .84)); headlamp(m, 1.90, -.46, .94, .115, (1.80, -.40, .84))
+    with m.at((2.08, 0, .48)), m.of('steel'), m.core(2): m.lathe([(.17, -.33), (.20, -.31), (.20, .31), (.17, .33)], 12, 'y')      # drum that climbs out of ditches
+    for y in (.36, -.36): m.box(1.80, 2.12, y - .02, y + .02, .46, .58)
+    with m.at((.42, .765, .88)):                                         # spare wheel on the left
+        m.box(-.05, .05, -.20, -.05, -.05, .05); tyre(m, R, .14, .62, 14, disc='dish', tread=False)
+    with m.at((-2.06, 0, .60)): hook(m, 1.1)
+    m.box(-2.05, -1.95, -.42, .42, .50, .665)
+    with m.both():
+        m.prism([(-1.92, .33), (-1.05, .36), (-.60, .47), (-.60, .54), (-1.05, .53), (-1.92, .43)], .835, .855, (False, True))
+        for x in (-.875, -1.325): m.prism([(x - .19, .15), (x + .19, .15), (x + .19, .21), (x + .05, .27), (x - .05, .27), (x - .19, .21)], .84, .86, (False, True))
+        m.prism([(-.90, .24), (-1.30, .24), (-1.16, .44), (-1.06, .44)], .82, .845, (False, True))
+    m.mark('fittings')
+    W = [-.73, -1.02, -1.18, -1.47]
+    path = belt([(-1.79, .385, .27), (-1.12, .60, .07), (-.37, .43, .31)] + [(x, .165, .125) for x in W])
+    tracks(M, path, .69, .27, .085, thick=.035)
+    wheels(M, lambda q: tyre(q, R, .15, .62, 16, disc='dish'), [(1, XF, R)], .72)
+    wheels(M, lambda q: road_wheel(q, .10, .24, .025, dish=.012, hub=.4, hub_out=.015, n=9), [(i + 2, x, .16) for i, x in enumerate(W)], .69)
+    wheels(M, lambda q: idler_or_sprocket(q, .295, .20, .035, .075, .04, 8, 16, spoke=(.045, .035)), [(6, -.37, .43)], .69); wheels(M, lambda q: idler_or_sprocket(q, .255, .20, .03, .05, .03, 5, 14, plate=True), [(7, -1.79, .385)], .69)
+    M.place('hitch', (-2.14, 0, .60), turn=math.pi); M.place('seat_driver', (0, .36, 1.0)); M.place('seat_2', (0, -.36, 1.0)); M.place('smoke', (1.3, 0, 1.28)); M.place('exhaust', (-2.05, -.4, .5), turn=math.pi)
 
 
 def make(kind='LafflyS15'):
-    kind = kind if kind in ('Citroen23', 'P19') else 'LafflyS15'
+    kind = kind if kind in ('Citroen23', 'P17') else 'LafflyS15'
     M = Model(kind, mats.common({'paint': mats.camo([FRENCH, BROWN], seed=51.0, size=1.1, share=[.38], wear=.35, dust=.55, mud_top=.8) if kind != 'Citroen23' else mats.paint(FRENCH, wear=.35, dust=.6, mud_top=.8)}))
-    {'LafflyS15': laffly, 'Citroen23': citroen, 'P19': p19}[kind](M)
+    {'LafflyS15': laffly, 'Citroen23': citroen, 'P17': p17}[kind](M)
     M.most = {('hull', 1): 1500, ('hull', 2): 420}
     return M
 

@@ -98,11 +98,11 @@ bool Cast::serves(const Item& it, int g, const char* weapon) const {
 
 // Those on the roads who do not fight. Sober and as it was: families with what they could carry and drive, of every age, mixed by
 // chance and nobody singled out; prisoners in fours, tired, with a few men beside them. How they are mixed is ours.
-static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, int men, Model body, const std::vector<Kit::Part>& train) {
+static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, bool cold, int men, Model body, const std::vector<Kit::Part>& train) {
     auto act = [](const char* n) { return actOf(n); };
     auto one = [&](const char* who, float x, float y, const char* walks, const char* waits, const char* hides) {
         Item n{Item::Rifleman, body, body};
-        n.look = who ? lookOf(who, country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
+        n.look = who ? lookOf((cold ? "winter " : "") + std::string(who), country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
         for (Spot& p : n.at) p = {x, y};
         n.index = int16_t(c.items.size() / 8);
         return k.add(n);
@@ -199,14 +199,15 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
     };
     auto one = [&](Model m, uint16_t look, const char* does) { float x, y; next(x, y), put(m, look, x, y, k.r(kPi), does); };
     if (service == "hospital") {                                // the lightly wounded wait before the tents, some are seen to
+        const uint16_t hurt = lookOf("wounded man", country, day);
         for (int i = 0; i < 3; ++i) {
             const float x = float(i) * 2.6f - 2.6f, y = -3;
-            put(body, 0, x, y, kPi / 2, "Wounded");
+            put(body, hurt, x, y, kPi / 2, "Wounded");
             // Bandage belongs to Wounded: 0.75 m to his left, facing him.
-            put(body, i == 1 ? lookOf("medic", country, day) : nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
+            put(body, i == 1 || !nurse ? lookOf("medic", country, day) : nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
         }
-        pair(body, nurse), pair(body, 0);
-        for (int i = 0; men > 0; ++i) one(body, i % 5 == 4 ? nurse : uint16_t(0), i % 5 == 4 ? "StandEasy" : i % 3 ? "SitDown" : "Queue");
+        pair(body, nurse), pair(body, hurt);
+        for (int i = 0; men > 0; ++i) one(body, i % 5 == 4 ? nurse : hurt, i % 5 == 4 ? "StandEasy" : i % 3 ? "SitDown" : "Queue");
         return;
     }
     if (service == "staff") {
@@ -282,7 +283,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         return c;
     }
     if (c.unarmed || c.escort) {
-        onFoot(c, k, t.service, country, t.day, t.men, c.escort ? rifle : bare, t.train);
+        onFoot(c, k, t.service, country, t.day, t.winter, t.men, c.escort ? rifle : bare, t.train);
         return c;
     }
     if (t.branch == Branch::Train) {
@@ -393,7 +394,7 @@ static Cast put(const Kit& t, uint32_t seed) {
                 limber = k.add(l);
                 for (int h = 0; h < 6; ++h) {
                     Item e{Item::Team, HorseDraught, HorseDraught};
-                    e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h);
+                    e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h), e.look = h > 1 ? lookOf(h % 2 ? "horse in front" : "near horse in front", "", t.day) : h ? uint16_t(0) : lookOf("near horse at the pole", "", t.day);
                     for (Spot& p : e.at) p = {2.3f + float(h / 2) * 2.7f, h % 2 ? -0.55f : 0.55f};
                     k.add(e);
                 }
@@ -476,6 +477,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     }
 
     // Places on the march.
+    std::map<size_t, int8_t> aboard;                            // how many each lorry has already
     const size_t n = c.items.size();
     int j = 0;
     for (size_t i = 0; i < n; ++i) {
@@ -490,11 +492,17 @@ static Cast put(const Kit& t, uint32_t seed) {
             it.at[Column].x -= gun.at[Column].x, it.hosted = 7;
             continue;
         }
-        if (trucks) { it.host = it.host >= 0 ? it.host : int16_t(carriers[size_t(j) % carriers.size()]), it.hosted |= 1 << Column, it.at[Column] = {-1, 0}, it.inside = true, ++j; continue; }
+        if (trucks) {
+            it.host = it.host >= 0 ? it.host : int16_t(carriers[size_t(j) % carriers.size()]), it.hosted |= 1 << Column, it.at[Column] = {-1, 0}, it.inside = true, ++j;
+            size_t on = size_t(it.host);                        // a gun's crew goes on what draws it
+            if (c.items[on].role == Item::Weapon && c.items[on].host >= 0) on = size_t(c.items[on].host);
+            if (c.items[on].role == Item::Transport) it.ride = aboard[on]++;
+            continue;
+        }
         if (cycles) {
             if (it.role == Item::Crew) { it.at[Column] = {k.r(60), 0}, it.inside = true; continue; }
             static const Spot seat[3] = {{0.0f, 0}, {-0.62f, 0}, {-0.18f, -0.72f}};
-            it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], ++j;
+            it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], it.ride = int8_t(j % 3), ++j;      // these places are for models that name none
             continue;
         }
         const int files = horses ? 3 : bikes ? 2 : 4;

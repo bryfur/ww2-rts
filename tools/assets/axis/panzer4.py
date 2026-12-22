@@ -2,6 +2,7 @@
 (bin behind the turret; F: one flat front plate again, tracks 400 mm, two silencers). 5.92 by 2.84 by 2.68 m for D to F too (historyofwar.org)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 
 # length 5.92, width 2.83, height 2.68, clearance 0.40 m: the first three from historyofwar.org (Ausf. C), the clearance and the next line from memory.
@@ -112,7 +113,7 @@ def hull(v):
     muffler(h, (-2.56, .74 if M != 'F' else .40, 1.10), (-2.56, 1.02 if M != 'F' else .86, 1.10), .075 if M != 'F' else .11, 1, lod=0, n=7)
     h.tube([(-2.60, -.20, 1.19), (-2.62, -.20, 1.33), (-2.70, -.20, 1.38)], .035, 6, 'rust', 0)
     with h.at(frame((-2.302, 0, 1.55), (-1, 0, 0))):
-        with h.at(T(.62, .02, 0)): h.cross(.30)
+        with h.at(T(.62, .02, 0)): h.cross(.30, of=1940)
         h.box(-.95, -.45, -.10, .05, 0, .10, 'paint', 0, 'z-'); [h.lathe([(0, .035), (.012, .035), (.012, 0)], 8, (-.88 + .09 * i, -.03, .10), lod=-1) for i in range(5)]
         h.row((-1.1, .16), (1.1, .16), 20, r=.009)
     with h.at(frame((-2.421, 0, .93), (-1, 0, 0))):
@@ -200,6 +201,7 @@ def turret(v):
     for x, y in ((.36, .60), (-.42, .64)):
         for s in (1, -1):
             with t.at(frame((x, s * y, z(.50)), (0, s * .9, .4))): t.lathe([(0, .025), (.05, .02), (.05, .035), (.065, .035), (.065, 0)], 6, lod=-1)
+    with t.at(plate((-.93, .44, z(0)), (-1.00, 0, z(0)), (-.80, .36, z(.575)), (.5, .24))): t.cross(.25, z=.020, of=1939)
     n = outward((.62, .605, z(.10)), (-.03, .95, z(0)), (.42, .58, z(.51)))
     for a, s in (('d', 1), ('e', -1)): v.place(f'number_{a}_18_0', (.20, s * .790, z(.105)), (n.x, s * n.y, n.z), 'turret')                   # on the turret: some regiments only (memory)
     v.place('hatch_commander', (-.57, 0, z(.912)), (1, 0, 0), 'turret')
@@ -210,5 +212,5 @@ def build(v, extra=0):
     if extra: stowage(h, T(-1.72, 0, ROOF), 1.9, .95, extra)
 
 
-KINDS = {'Pz4D': (lambda v: build(v.of('D')), 'german1940', (1, 1, 1)), 'Pz4D.1': (lambda v: build(v.of('D'), 2), 'german1940', (4, 1, 1)), 'Pz4E': (lambda v: build(v.of('E')), 'german1940', (2, 5, 1)), 'Pz4F': (lambda v: build(v.of('F')), 'german1940', (3, 2, 4)),
+KINDS = {'Pz4D': (lambda v: build(v.of('D')), 'german1939', (1, 1, 1)), 'Pz4D.1': (lambda v: build(v.of('D'), 2), 'german1939', (4, 1, 1)), 'Pz4E': (lambda v: build(v.of('E')), 'german1940', (2, 5, 1)), 'Pz4F': (lambda v: build(v.of('F')), 'german1940', (3, 2, 4)),
     'Pz4': (build, 'german1939', (3.1, .7, 0)), 'Pz4.1': (lambda v: build(v, 1), 'german1939', (7.2, 4.1, .4)), 'Pz4.2': (lambda v: build(v, 2), 'german1939', (12.4, 1.8, .7))}

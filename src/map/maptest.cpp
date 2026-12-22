@@ -141,6 +141,24 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < before.size(); ++i) off += before[i] != w.owner[i];
         check(!off, "owners of 1 September 1939 come back, square km that do not", double(off));
     } else printf("      no europe.areas: owners before 1939 not tested\n");
+    if (w.hasNet()) {   // Streets of 1939 over today's.
+        double x, y;
+        project(18.8122, 54.0928, x, y);
+        int road = 0, rail = 0;
+        for (auto& b : w.bridges(x - 200, y - 200, x + 200, y + 200, 900)) (b.kind == CrossingKind::RoadBridge ? road : rail) += b.length < 1100;
+        check(road == 1 && rail == 1, "both long bridges at Tczew stand", road + 10 * rail);
+        project(20.9905, 52.2465, x, y);
+        double along = 1e9, was = 1e9;
+        for (auto& l : w.roads(x - 300, y - 300, x + 300, y + 300)) for (size_t i = 0; i + 1 < l.size(); ++i) {
+            const double turn = std::remainder(std::atan2(l.xy[2 * i + 3] - l.xy[2 * i + 1], l.xy[2 * i + 2] - l.xy[2 * i]), 3.14159265), d = std::hypot((l.xy[2 * i] + l.xy[2 * i + 2]) / 2 - x, (l.xy[2 * i + 1] + l.xy[2 * i + 3]) / 2 - y);
+            if (l.id >= 0xE0000000u) along = std::min(along, d); else if (l.cls <= uint8_t(RoadClass::Main) && std::fabs(turn) > 1) was = std::min(was, d);
+        }
+        check(along < 200 && was > 200, "Warsaw: Pawia and Dzielna, not the avenue of the fifties", along);
+        w.load(kThings, uint32_t((x - kX0) / tileSize(kThings)), uint32_t((y - kY0) / tileSize(kThings)), *a);
+        int lots = 0, homes = 0;
+        for (auto& t : a->things) lots += t.kind == Lot || t.kind == Lotshort || t.kind == Corner || t.kind == Tenement, homes += t.kind == Cottage || t.kind == Barn || t.kind == TownHouse;
+        check(lots > 500 && homes < 20, "    closed blocks there, houses to the square kilometre", lots);
+    }
     {   // Harbours and depths.
         check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));
         size_t dry = 0;
@@ -202,15 +220,15 @@ int main(int argc, char** argv) {
             check(who.find(q.of) != std::string::npos, (std::string(q.n) + ": " + who).c_str(), o);
         }
     }
-    for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
+    for (bool city : {false, true}) for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;
-        project(19.5, 50.8, x, y);
+        city ? project(21.0, 52.23, x, y) : project(19.5, 50.8, x, y);
         auto t0 = std::chrono::steady_clock::now();
         int n = 24;
         for (int i = 0; i < n; ++i)
             w.load(level, uint32_t((x - kX0) / tileSize(level)) + i % 6, uint32_t((y - kY0) / tileSize(level)) + i / 6, *a);
         double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / n;
-        printf("      level %2d loads in %.2f ms, %zu things in the last\n", level, ms, a->things.size());
+        printf("      %s level %2d loads in %.2f ms, %zu things in the last\n", city ? "Warsaw:" : "       ", level, ms, a->things.size());
     }
     printf("%zu countries, %zu places, %d failures\n", w.countries.size(), w.places.size(), failures);
     return failures != 0;

@@ -13,7 +13,9 @@ date	key	value	unit	source	note	needs	from	war
 1937-10-01	gain.exchange	65000		RITSCHL				
 1937-11-01	gain.exchange	65000		RITSCHL				
 1937-12-01	gain.exchange	65000		RITSCHL				
+1936-03-07	cause.held:rhineland	1		OOB	Causes of the plan (causes.tsv), on their days; the campaign asks its governments			
 # Austria. What comes with a country comes if it is held, whenever that is: needs names the region
+1938-03-13	cause.held:austria	1		OOB				
 1938-03-13	region.austria	1000		RITSCHL	A date of history; the campaign holds the region itself			
 1938-04-01	gain.exchange	43333		ours	Gold and exchange of Austria's national bank: 78,267 kg of gold (its own history, seen as an extract), and foreign money by our guess. RITSCHL has 1,000 million from all such sources in 1938; the rest was squeezed out of people, Jews above all, and is in no sum of this economy	austria	Austria	
 1938-05-01	gain.exchange	43333		ours		austria	Austria	
@@ -28,10 +30,12 @@ date	key	value	unit	source	note	needs	from	war
 1938-03-20	gain.men	400		ours	thousand without work	austria		
 1938-04-01	gain.trained	55		ours	Thousand soldiers of the Austrian army	austria		
 # The Sudeten lands
+1938-10-01	cause.held:sudetenland	1		OOB				
 1938-10-05	region.sudeten	1000		ours				
 1938-10-15	gain.workers	1450		ours		sudeten		
 1938-10-15	gain.men	190		SJB39	196,076 unemployed in January 1939	sudeten		
 # The Czech lands
+1939-03-15	cause.held:prague	1		OOB				
 1939-03-16	region.bohemia	1000		ours				
 1939-04-01	gain.exchange	107000		RITSCHL	From 321 million in 1939, the state bank of Prague: what was robbed from Jews is not counted	bohemia	Czechoslovakia	
 1939-05-01	gain.exchange	107000		RITSCHL	From 321 million in 1939, the state bank of Prague: what was robbed from Jews is not counted	bohemia	Czechoslovakia	

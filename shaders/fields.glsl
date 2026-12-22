@@ -1,7 +1,7 @@
 // Fields: the land is divided into blocks, each cut into strips lying its own way. src/map/land.hpp plants hedges and
 // walls along the same edges, so the two must stay alike.
 const float FIELDS[4][5] = float[4][5](float[5](620, 16, 75, 170, 420), float[5](760, 45, 170, 180, 480), float[5](430, 55, 130, 90, 200), float[5](1500, 240, 620, 700, 1400));
-struct Field { uint id; float edge; vec2 at; };                     // number, metres to its edge, position across and along it
+struct Field { uint id; float edge; vec2 at; uint id_; };           // number, metres to its edge, position across and along it; number of its block
 
 Field fieldAt(ivec2 w, vec2 f, int layout_) {
     int C = int(FIELDS[layout_][0]);
@@ -21,5 +21,5 @@ Field fieldAt(ivec2 w, vec2 f, int layout_) {
     float x = rel.x / wide, sx = floor(x);
     float y = rel.y / len + unit(hash(ivec2(int(sx), int(id & 0xffffu)), 9u)) * 0.6, sy = floor(y);
     float ex = min(fract(x), 1.0 - fract(x)) * wide, ey = min(fract(y), 1.0 - fract(y)) * len;
-    return Field(hash(ivec2(int(sx) + int(id & 0xfffu) * 64, int(sy)), id), min(min(ex, ey), (next - best) * 0.5), rel);
+    return Field(hash(ivec2(int(sx) + int(id & 0xfffu) * 64, int(sy)), id), min(min(ex, ey), (next - best) * 0.5), rel, id);
 }

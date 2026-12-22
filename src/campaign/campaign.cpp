@@ -38,6 +38,7 @@ void Campaign::begin() {
     if (home) muster();
     record(), record();
     if (player) for (int n = 1; n < kNations; ++n) if (!nations[size_t(n)].name.empty() && !friends(player, uint8_t(n))) peacetime(player, uint8_t(n));
+    sail(true);
 }
 
 Event& Campaign::say(Event::What what, uint8_t nation, int cell, int weight, std::string text, bool secret) {
@@ -138,6 +139,7 @@ void Campaign::step() {
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
+    broadside();
     if (hour % 6 == 0 || hour == start) supplies();
     if (hour % 3 == 0 || hour == start) look();
     else believe();
@@ -154,6 +156,7 @@ void Campaign::step() {
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});
     }
     ++hour;
+    sail();
     record();
 }
 

@@ -20,3 +20,7 @@ barracks.py
 sites.py
 broken.py
 west.py
+stooks.py
+city.py
+mill.py
+city_broken.py

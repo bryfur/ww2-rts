@@ -1,0 +1,50 @@
+# Naval ports that data/map/bases.tsv does not have. station: beyond the map; ships there come home by the gate (lon lat at the edge of the map's sea) after so many sea miles.
+kind	name	nation	lon	lat	size	miles	note
+port	Bizerta	France	9.87	37.27	4		
+port	Oran	France	-0.65	35.71	4		Mers-el-Kébir
+port	Algiers	France	3.07	36.775	4		
+port	Casablanca	France	-7.61	33.61	4		
+port	Beirut	France	35.52	33.905	3		
+port	Brunsbüttel	Germany	9.13	53.89	2		roads at the western end of the Kiel Canal
+port	Neustadt	Germany	10.815	54.10	1		submarine school
+port	Flensburg	Germany	9.435	54.80	2		
+port	Cuxhaven	Germany	8.715	53.87	2		
+port	Sassnitz	Germany	13.65	54.515	1		
+port	Leros	Italy	26.85	37.13	2		
+port	Siracusa	Italy	15.29	37.06	2		
+port	Augusta	Italy	15.22	37.225	3		
+port	Tobruk	Italy	23.98	32.08	2		
+port	Tripoli	Italy	13.185	32.905	3		
+port	Rhodes	Italy	28.23	36.45	2		
+port	Leith	United Kingdom	-3.17	55.985	3		
+port	Blyth	United Kingdom	-1.495	55.12	1		
+port	Dundee	United Kingdom	-2.95	56.46	2		
+port	Immingham	United Kingdom	-0.19	53.635	3		
+port	Portland	United Kingdom	-2.43	50.575	3		
+port	Invergordon	United Kingdom	-4.17	57.68	3		
+port	Alexandria	Egypt	29.87	31.18	4		British Mediterranean Fleet
+port	Port Said	Egypt	32.31	31.27	3		
+port	Haifa	Palestine	35.00	32.83	3		
+port	Gölcük	Turkey	29.80	40.73	3		
+port	Constantine Bay	Greece	24.08	35.50	2		Suda, Crete
+port	Hvalfjord	Iceland	-21.60	64.36	2		
+port	Loch Ewe	United Kingdom	-5.60	57.80	2		
+port	Hårsfjärden	Sweden	18.13	59.07	3		
+port	Harstad	Norway	16.55	68.80	2		
+station	Freetown	United Kingdom	-11.5	30.5	3	1700	
+station	Dakar	France	-11.5	30.5	3	1250	
+station	Port Stanley	United Kingdom	-12.5	30.5	2	5200	
+station	Bermuda	United Kingdom	-24	45	2	2300	
+station	Halifax	Canada	-24	50	4	1600	
+station	Esquimalt	Canada	-24	45	2	9500	
+station	New York	United States	-24	47	5	2300	
+station	Simonstown	United Kingdom	-12.5	30.5	3	4600	
+station	Massawa	Italy	32.4	31.4	2	1150	through the Suez Canal
+station	Colombo	United Kingdom	32.4	31.4	3	3600	through the Suez Canal
+station	Hong Kong	United Kingdom	32.4	31.4	3	6700	through the Suez Canal
+station	Sydney	Australia	32.4	31.4	3	8300	through the Suez Canal
+station	Auckland	New Zealand	32.4	31.4	2	9400	through the Suez Canal
+station	Soerabaja	Netherlands	32.4	31.4	3	6000	through the Suez Canal
+station	Saigon	France	32.4	31.4	3	6300	through the Suez Canal
+station	Vladivostok	Soviet Union	32.4	31.4	3	8500	
+station	Atlantic Ocean	Germany	-24	42	5	900	cruising, with a supply ship

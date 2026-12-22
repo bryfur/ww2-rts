@@ -184,6 +184,20 @@ void World::openDepth(const std::string& path) {
     else deepSide_ = side;
 }
 
+// From GEBCO alone. Between the middles of the squares; land counts as no depth, so it shoals towards the shore.
+float World::seaDepth(double x, double y) const {
+    float sea = 0;
+    if (!deepSide_) return sea;
+    const double u = (x - kX0) / 1000 - 0.5, v = (y - kY0) / 1000 - 0.5, fu = std::floor(u), fv = std::floor(v);
+    for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
+        const double a = fu + i, c = fv + j;
+        if (a < 0 || c < 0 || a >= deepSide_ || c >= deepSide_) continue;
+        const float q = deep_[size_t(c) * deepSide_ + size_t(a)];
+        sea += float((i ? u - fu : 1 - u + fu) * (j ? v - fv : 1 - v + fv)) * q * q / 16;
+    }
+    return sea;
+}
+
 float World::depth(double x, double y) const {
     if (cover(x, y) != Water) {
         // Beside a quay the cover may still show land where the wall is; a river of the network is no wider than its line says.
@@ -192,17 +206,7 @@ float World::depth(double x, double y) const {
         for (auto& l : rivers(x - 300, y - 300, x + 300, y + 300, 6)) if (const float d = distance(l, x, y); d < l.width / 2) river = std::max(river, riverDepth(l.width));
         return river;
     }
-    float sea = 0;
-    if (deepSide_) {
-        // Between the middles of the squares; land counts as no depth, so it shoals towards the shore.
-        const double u = (x - kX0) / 1000 - 0.5, v = (y - kY0) / 1000 - 0.5, fu = std::floor(u), fv = std::floor(v);
-        for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
-            const double a = fu + i, c = fv + j;
-            if (a < 0 || c < 0 || a >= deepSide_ || c >= deepSide_) continue;
-            const float q = deep_[size_t(c) * deepSide_ + size_t(a)];
-            sea += float((i ? u - fu : 1 - u + fu) * (j ? v - fv : 1 - v + fv)) * q * q / 16;
-        }
-    }
+    float sea = seaDepth(x, y);
     // What was dredged: round the berths as deep as they need it, with half a metre to spare.
     for (auto& b : berths) if (std::hypot(b.x - x, b.y - y) < b.length + 250) sea = std::max(sea, b.depth + 0.5f);
     if (sea < 2) for (auto& l : rivers(x - 600, y - 600, x + 600, y + 600, 6)) if (distance(l, x, y) < l.width / 2 + 60) sea = std::max(sea, riverDepth(l.width));

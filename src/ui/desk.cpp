@@ -21,7 +21,7 @@ void Ui::begin(app::Game& g) {
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
-    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
+    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
 void Ui::save(app::Game&, savefile::File& f) {
     std::ostringstream o;
@@ -201,7 +201,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
 // Where one can begin: a leaf of the calendar each. One that is not ready yet lies there in pale ink.
 void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
     struct Start { const char *month, *day, *weekday, *year, *title; bool ready; const char* name; };
-    static const Start all[] = {{"JANUARY", "1", "Wednesday", "1936", "The road to war", false, "menu:Before_the_war"}, {"SEPTEMBER", "1", "Friday", "1939", "The attack on Poland", true, "menu:New_war"}};
+    static const Start all[] = {{"JANUARY", "1", "Wednesday", "1936", "The road to war", true, "menu:Before_the_war"}, {"SEPTEMBER", "1", "Friday", "1939", "The attack on Poland", true, "menu:New_war"}};
     const float s = p.s, w = 138 * s, h = 172 * s, gap = std::min(40 * s, (r.x1 - r.x0 - 2 * w) / 2), x = (r.x0 + r.x1) / 2 - w - gap / 2, y = r.y0 + 14 * s;
     for (int i = 0; i < 2; ++i) {
         const Start& k = all[i];
@@ -216,8 +216,8 @@ void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
         p.sign(mid, t.y0 + 134 * s - up, k.weekday, 13, alpha(kFaint, k.ready ? 1 : 0.6f), Centre);
         p.type(mid, t.y0 + 158 * s - up, k.year, 18, alpha(kInk, a), Centre);
         p.type(mid, t.y1 + 30 * s, k.title, 14, k.ready ? hot ? kBlue : kInk : alpha(kFaint, 0.7f), Centre);
-        if (!k.ready) p.sign(mid, t.y1 + 47 * s, "not yet", 12.5f, alpha(kFaint, 0.8f), Centre);
-        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g] { autosave(g, "auto-left"), begun_ = true, g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
+        if (!k.ready || i == 0) p.sign(mid, t.y1 + 47 * s, k.ready ? "a first attempt" : "not yet", 12.5f, alpha(kFaint, k.ready ? 1 : 0.8f), Centre);
+        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { autosave(g, "auto-left"), begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
     }
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.
@@ -489,6 +489,7 @@ void Ui::decisions(app::Game& g) {
             g.leave();
         }
     }
+    governments(g);
     const int state = c.hour * 2 + (endShown_ && !end_);        // they are written anew every hour, and when the end of the campaign has been read
     if (state == wroteAt_) { desk(g); return; }
     wroteAt_ = state;
@@ -496,9 +497,16 @@ void Ui::decisions(app::Game& g) {
     // What is open
     if (g.front) for (auto& d : c.decisions()) if (!d.taken && !d.refused && d.hour - c.hour <= 14 * 24 && !answered(d.turn)) {        // a scripted game goes as history went
         const auto l = sameDay(c, g.nation, d.turn);
-        if (!l.empty() && l[0] == d.turn) put(attackPaper(g, l));
+        if (l.empty() || l[0] != d.turn) continue;
+        app::Paper q = attackPaper(g, l);
+        if (!decides()) {                                       // it is told, and the army has its orders
+            for (int i : l) c.decide(i, true), decided_.push_back(i);
+            q.id = say("decided:%d", d.turn), q.kind = app::Paper::Notice, q.answers.clear(), q.due = std::max(d.hour, c.hour + 24), q.text += "\nThe Chancellery has decided it. The army attacks on " + dateOf(d.hour / 24) + ".";
+            g.report("decided: " + q.title);
+        }
+        put(std::move(q));
     }
-    if (g.front && endShown_ && !end_ && !answered(kWestDecided) && !westward(c, g.nation).empty()) put(westPaper(g));
+    if (g.front && decides() && endShown_ && !end_ && !answered(kWestDecided) && !westward(c, g.nation).empty()) put(westPaper(g));
     std::erase_if(g.papers, [&](auto& q) {                      // too late: what was not ordered does not happen, and the army rests
         if (q.id.starts_with("turn:")) { const int i = std::atoi(q.id.c_str() + 5); return size_t(i) >= c.timeline.size() || c.timeline[size_t(i)].done || c.timeline[size_t(i)].choice != 0; }
         if (q.kind != app::Paper::Question && c.hour >= q.due) return true;
@@ -546,7 +554,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     size_t at = 0;
     while (at < g.papers.size() && g.papers[at].id != open_) ++at;
     if (at == g.papers.size()) { open_.clear(); return; }
-    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; readSheet(p, g, copy); return; }
+    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : readSheet(p, g, copy); return; }
     const app::Paper& q = g.papers[at];
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;
@@ -662,7 +670,7 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     p.t.box(x, y0 + 56 * s, e, y0 + 56 * s + l, alpha(kInk, 0.7f));
     float y = y0 + 84 * s;
     for (auto& q : body) p.type(x, y, q, 14), y += 18 * s;
-    button(p, {x, y0 + h - 50 * s, x + 150 * s, y0 + h - 24 * s}, "Declare war", 0, false, [this, &g] {
+    button(p, {x, y0 + h - 50 * s, x + 150 * s, y0 + h - 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this, &g] {
         const Answer a = g.war->declare(g.nation, uint8_t(attack_));
         g.report("declare " + g.war->nations[size_t(attack_)].name + ": " + campaign::words(a));
         if (a != Answer::Yes) refusal_ = capital(campaign::words(a)), refusedAt_ = -1;

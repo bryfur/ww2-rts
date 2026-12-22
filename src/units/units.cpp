@@ -7,6 +7,7 @@
 #include "relics.hpp"
 #include "packed.hpp"
 #include "dig.hpp"
+#include <utility>
 #include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
@@ -68,7 +69,7 @@ public:
             if (s->field.tracks[i].cached >= 0 && !s->before->companies[i].gone() && units::known(*s, g.player, int(i)) > 0.5f) digger_.draw(v, s->field, s->m, s->field.tracks[i], uint64_t(uint32_t(s->key)) << 16 | i);
         digger_.end(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
-        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (!s->field.tracks[i].works.wire.empty() && units::known(*s, g.player, int(i)) > 0.5f) digger_.wire(v, s->m, s->field.tracks[i], figures_);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (!s->field.tracks[i].works.wire.empty() && units::known(*s, g.player, int(i)) > 0.5f) digger_.wire(v, *s, int(i), figures_);
         trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {
@@ -168,7 +169,9 @@ private:
         };
         const int day = int(std::floor(g.minutes() / 1440));
         const int month = calendar::dateOf(day).month;
-        const bool winter = month == 12 || month <= 2;          // coats from December to February: ours
+        const bool frost = month == 12 || month <= 2, cold = month >= 11 || month <= 3;        // coats from December to February, on the road from November to March: ours
+        for (size_t i = t.nations.size(); i-- > 0;) if (i < t.now->companies.size() && t.nations[i])
+            for (auto& c : v.world.countries) if (c.id == t.nations[i]) f.lands[t.now->companies[i].side == sim::Side::Germany ? 0 : 1] = c.name;
         f.dress.assign(t.now->companies.size(), nullptr);
         for (size_t i = 0; i < f.dress.size(); ++i) {
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
@@ -177,7 +180,8 @@ private:
             if (!own && t.nations.empty()) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
-            const int kind = own && g.outfits[size_t(look)].service == "refugees" ? int(i % 8) : 0;       // no two groups one behind the other are made up alike
+            const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
+            const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
             auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
@@ -200,10 +204,11 @@ private:
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {
         auto& m = v.terrain.mist;
-        m.much = 0;
-        units::Stage* at = nullptr;                             // of the ground one looks at
-        for (auto& s : stages_) if (!at && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        units::Stage* at = nullptr;                             // of the battle one looks at
+        for (auto& s : stages_) if (!at && s->fought && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        if (std::exchange(misty_, at != nullptr) && !at) m.much = 0;    // only what was put there from here: at sea the fleet's layer sets it
         if (!at) return;
+        m.much = 0;
         auto& s = static_cast<Ground&>(*at);
         if (!s.level) {
             s.level = true;
@@ -260,6 +265,7 @@ private:
     units::Trains trains_;
     units::Things things_;
     units::Digger digger_;
+    bool misty_ = false;                                        // the mist is a battlefield's
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

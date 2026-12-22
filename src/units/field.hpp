@@ -172,9 +172,11 @@ struct Fallen {
     uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
     uint32_t who = 0;
     bool settled = false;                       // its place has been looked at for trees and water
+    float px = 0, py = 0;                       // a burst has thrown him so far, metres: where he lies, less where he stood
     float z = 0, nx = 0, ny = 0;
     int placed = -100;
 };
+constexpr float kThrown = 0.7f;                 // seconds on screen that it takes
 constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell smoke hangs
 // A shot of src/sound's list, tied to who is seen to fire it. The muzzle is at (s.x + ox * size, s.y + oy * size), `up * size`
 // above the ground; what it strikes at (s.tx, s.ty).
@@ -182,6 +184,7 @@ struct Round {
     sound::Shot s;
     float ox = 0, oy = 0, up = 1, aim = 0, lift = 0;      // lift: of the barrel above level
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
+    bool unseen = false;                        // its gun is on somebody's shoulder at that moment, but where it falls is counted: no flash
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
 
@@ -195,6 +198,7 @@ public:
     std::vector<const Cast*> dress;
     bool heir = false;                          // `fallen` come from whoever drew this ground before: beginning anew leaves them
     bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
+    std::string lands[2] = {"Germany", "Poland"};              // whose aircraft come for either side, as the map calls them
     void beat(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
     std::vector<Body>& bodies(Track& t, uint32_t seed);

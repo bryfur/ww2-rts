@@ -26,6 +26,13 @@ float dugBy(vec2 pos) {                                             // metres
 }
 
 #ifndef SHADOW
+float bareBy(vec2 pos) {                                            // 0: as the map has it; 1: nothing but fresh earth
+    for (int l = 0; l < 3; ++l) {
+        vec2 q = abs(pos - frame.earth[l].xy);
+        if (max(q.x, q.y) < frame.earth[l].z) return textureLod(sampler2DArray(soils, REPEAT), vec3(digAt(pos, l), l), 0.0).r;
+    }
+    return 0.0;
+}
 // How much sun reaches a point: 1 in the open, 0 in shadow.
 float sunlight(vec3 pos, vec3 n, float texel, float strength) {
     if (strength <= 0.0) return 1.0;

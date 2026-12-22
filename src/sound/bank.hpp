@@ -27,8 +27,14 @@ enum Kind : uint8_t {
     kRainGrass, kRainLeaves, kRainRoof, kRainCanvas, kMud, kSnow,
     // What a shell does besides bursting: passing over, and what gives way under it; fires; tracks on what is left
     kRush, kRoof, kWall, kTree, kFence, kSplinters, kTiles, kBlaze, kRubble,
+    // Behind the front: feet that drag, people with prams and handcarts, a field kitchen, a dump, a railhead, an airfield
+    kFeet, kPeople, kCow, kKitchen, kCrates, kShunt, kAero,
+    // The sea: heavy guns over water, what they throw up, and ships
+    kShipGun, kShipGunFar, kColumn, kShip, kHull, kHarbour, kFoghorn, kGroan, kGull,
+    // A town that lives; the last of a tank; the desk
+    kCity, kTram, kTurret, kTelegram, kSlide,
     // Many men together, without words: only made if asked for. A single one shouting was tried and left out: too clean, a machine's voice
-    kCheer, kSong,
+    kMurmur, kCheer, kSong,
     kSounds
 };
 const char* name(Kind k);

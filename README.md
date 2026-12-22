@@ -53,7 +53,7 @@ The watch on the war diary opens the list of events that slow or stop the clock.
     tools/dev/build             # compile; programs land in out/
 
 `tools/dev/run CMD` runs anything in that container. `WW2_BUILD_HOST=bryan-ld` in front of either uses the
-faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map39 out/ww2 ...` runs the game on its RTX 5090. Building the map data is described in [docs/map.md](docs/map.md).
+faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 out/ww2 ...` runs the game on its RTX 5090. Building the map data is described in [docs/map.md](docs/map.md).
 
 `tools/dev/release` puts a playable copy of the last commit on bryan-ld: `/mnt/games/WW2/play`, also in its menu.
 

@@ -261,6 +261,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && !cast.unarmed && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
         else if (moving && it.role == Item::Crew && b.form == Line && it.host >= 0 && gun(cast.items[size_t(it.host)].model) && !b.fleeing) act = PullsGun;
         else if (moving && it.role == Item::Crew && it.index < 2 && b.form == Line && it.host >= 0 && cast.items[size_t(it.host)].inside && !man(cast.items[size_t(it.host)].model) && !b.fleeing && it.seat == kClips) act = Carries;
+        else if (moving && o.crawls) act = Crawls;
         else if (moving && clip == Ride) act = rate < 1.9f ? NoAct : rate < 4.8f ? Trots : Gallops;
         if (act) clip = actIs(act).like;
         // Who has dug in is in his hole: a scrape after half an hour, a foxhole or a pit for the gun after an hour and a half. The
@@ -291,7 +292,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         o.way = covered, o.roll = std::fmod(o.roll + made, 4000.0f);
         if (moving && clip != Still) {
             struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker
-            const Gait gait = clip == Run ? Gait{2.3f, 2.1f} : clip == HorseWalk || (clip == Ride && !act) ? Gait{1.75f, 1.6f} : clip == HorseTrot || act == Trots ? Gait{2.6f, 1.9f} : clip == HorseGallop || act == Gallops ? Gait{4.6f, 2.3f} : act == PullsGun ? Gait{1.2f, 1.9f} : act == Carries ? Gait{1.4f, 2.0f} : Gait{1.55f, 1.9f};
+            const Gait gait = clip == Run ? Gait{2.3f, 2.1f} : clip == HorseWalk || (clip == Ride && !act) ? Gait{1.75f, 1.6f} : clip == HorseTrot || act == Trots ? Gait{2.6f, 1.9f} : clip == HorseGallop || act == Gallops ? Gait{4.6f, 2.3f} : act == PullsGun ? Gait{1.2f, 1.9f} : act == Carries ? Gait{1.4f, 2.0f} : act == Crawls ? Gait{0.7f, 0.9f} : Gait{1.55f, 1.9f};
             const float round = own_ ? gaitOf(own_).metres * sizeOf(it.model, it.look, h) : 0;       // the file knows how long his steps are
             o.stride = std::fmod(o.stride + std::min(made / (round > 0 ? round : gait.length), gait.most * v.dt), 1.0f), phase += o.stride;
         } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
@@ -336,7 +337,16 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             else if (last.moved) last.moved = false, last.arrived = m.reel->now();
             auto low = [](uint8_t c) { return c == Prone || c == Hug; };
             auto does = [&](Act a, float at) { if (at >= 0 && at < 1) p.act = called[a], p.phase = at, p.timed = true; };
-            const bool goes = o.far > 0.6f && !b.fleeing;
+            const bool goes = o.far > 0.6f && !b.fleeing && !o.crawls;
+            // Under fire they flinch, each when it is too close for him; the harder they are pressed the more often. A leader lifts his arm before they go.
+            if (still && b.suppression > 150 && b.form == Line && std::fabs(p.shot) > 1.3f && it.role != Item::Crew) {
+                const double turn = m.reel->now() / (4.5 + 5 * double(chance(hashOf(h, 91)))) + double(chance(hashOf(h, 92)));
+                const float u = float(turn - std::floor(turn)) * (4.5f + 5 * chance(hashOf(h, 91)));
+                if (chance(hashOf(h, uint32_t(int64_t(turn) & 0xffffff), 93)) < 0.25f + float(b.suppression) / 1400) {
+                    if (low(clip)) does(Flinches, u / 1.7f);
+                    else if (clip == Stand) does(Ducks, u / 1.5f);
+                }
+            }
             const auto set = goes ? float(m.reel->since(began + double(o.t0 * m.secs))) : -99.0f, end = goes && o.t0 + o.dt < 0.999f ? float(m.reel->since(began + double((o.t0 + o.dt) * m.secs))) : -99.0f;
             if (still && m.f > o.t0) {
                 const auto e = float(m.reel->now() - last.arrived);
@@ -345,6 +355,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             } else if (still && set < 0) {
                 if (low(clip)) does(GetsUp, (set + 0.57f) / 1.1f);
                 else if (clip == Kneel) does(KneelsUp, (set + 0.9f) / 0.9f);
+                if (it.leads && b.assault && set > -3.4f && set < -1.1f) does(Signals, (set + 3.4f) / 2.3f);
             } else if (moving && low(o.clip0) && o.t0 > 0 && set < 0.53f) does(GetsUp, (set + 0.57f) / 1.1f);
             else if (moving && low(o.clip1) && end > -0.55f) does(GoesProne, 0.55f + end);
         }

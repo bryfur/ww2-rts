@@ -54,8 +54,22 @@ foreach(s terrain terrain_dug things)          # the same vertices, seen from th
   list(APPEND SPV_H ${SPV}/${s}_shadow.h)
 endforeach()
 
+# Our own code, watched while it runs: tools/dev/asan. "address,undefined" or "thread".
+set(WW2_SANITIZE "" CACHE STRING "sanitizers for our own code")
+set(OPT -O2)
+if(WW2_SANITIZE)
+  set(OPT -O1 -g -fno-omit-frame-pointer -fsanitize=${WW2_SANITIZE} -D_GLIBCXX_ASSERTIONS)
+  if(WW2_SANITIZE MATCHES undefined)           # and numbers that do not fit where they go: every processor makes something else of them. What nobody has set is full of rubbish, not of zeros by luck
+    list(APPEND OPT -ftrivial-auto-var-init=pattern -fsanitize=float-cast-overflow -fsanitize-recover=undefined,float-cast-overflow)
+    add_link_options(-static-libasan -static-libubsan)
+  else()
+    add_link_options(-static-libtsan)
+  endif()
+  add_link_options(-fsanitize=${WW2_SANITIZE})
+endif()
+
 include(src/maths/maths.cmake)                   # before all that works out the war
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/harbours.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
 target_link_libraries(worldmap PUBLIC maths libzstd.a)
 target_include_directories(worldmap PUBLIC src)
 
@@ -105,7 +119,7 @@ target_link_libraries(ww2 PRIVATE sound campaign nation scenario sim worldmap SD
 target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
 
 foreach(t worldmap sim scenario nation states campaign physics sound ww2 ${PROGRAMS})
-  target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
+  target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers ${OPT})
 endforeach()
 install(TARGETS ww2 ${PROGRAMS} DESTINATION .)
 

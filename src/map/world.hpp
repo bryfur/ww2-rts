@@ -28,7 +28,10 @@ enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, 
                            Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker,
                            Stable, Shed, Yard, Well, Rick, Fence, Synagogue, Mosque, Watermill, PostMill, School, Inn, FireStation, TownHall, Manor, Cross,
                            Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks, by `variant`
-                           Willow, Alder, Lime, Hedge, Thicket, Fern, Reed, kThingKinds };
+                           Willow, Alder, Lime, Hedge, Thicket, Fern, Reed,
+                           Stook, Haycock, Hayrack,       // stand for some weeks after the harvest: see Thing::region and Thing::style
+                           Fixture,        // of a harbour: the model World::fixtureModels[region], always the size it was made
+                           kThingKinds };
 constexpr size_t kThingMost = 26000;    // per tile
 
 struct Reader;
@@ -36,10 +39,10 @@ struct Thing {                          // 16 bytes, read as is by the shaders
     uint16_t x, y;                      // position in the tile, 0..65535
     float z;                            // ground height, metres
     uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; ThingKind
-    uint8_t region = 0;                 // index into World::regions: which models are built there
+    uint8_t region = 0;                 // index into World::regions: which models are built there. Of stooks and hay: when they are set up, as FrameData::season * 16
     uint8_t variant = 0;                // any number: which of the models of that kind and region, modulo how many there are
     uint8_t state = 0;                  // bit 0: a ruin (nobody sets it yet)
-    uint8_t style = 0;                  // Style, for the colours of the shapes in src/render/shapes.cpp
+    uint8_t style = 0;                  // Style, for the colours of the shapes in src/render/shapes.cpp. Of stooks and hay: when they are carted off, likewise
 };
 static_assert(sizeof(Thing) == 16);
 
@@ -61,7 +64,8 @@ inline constexpr KindInfo kKindInfos[kThingKinds] = {
         {"Synagogue", {20, 15}, false, 0, Tenement}, {"Mosque", {16, 12}, false, 0, EastChurch}, {"Watermill", {14, 10}, false, 0, Barn}, {"PostMill", {7, 7}, false, 0, Windmill}, {"School", {22, 10}, false, 0, TownHouse}, {"Inn", {18, 9}, false, 0, Cottage},
         {"Firestation", {10, 7}, false, 0, Barn}, {"Townhall", {22, 16}, false, 0, Tenement}, {"Manor", {28, 13}, false, 0, TownHouse}, {"Cross", {1, 1}, false, 0, kNoShape},
         {"Station", {24, 10}, false, 0, TownHouse}, {"Goodsshed", {20, 9}, false, 0, Barn}, {"Watertower", {8, 8}, false, 0, kNoShape}, {"Signalbox", {6, 4}, false, 0, kNoShape}, {"Monument", {}, false, 0, kNoShape},
-        {"Willow", {}, true, 0, Broadleaf}, {"Alder", {}, true, 0, Broadleaf}, {"Lime", {}, true, 13, Broadleaf}, {"Hedge", {}, true, 0, Bush}, {"Thicket", {}, true, 0, Bush}, {"Fern", {}, true, 0, kNoShape}, {"Reed", {}, true, 0, kNoShape}};
+        {"Willow", {}, true, 0, Broadleaf}, {"Alder", {}, true, 0, Broadleaf}, {"Lime", {}, true, 13, Broadleaf}, {"Hedge", {}, true, 0, Bush}, {"Thicket", {}, true, 0, Bush}, {"Fern", {}, true, 0, kNoShape}, {"Reed", {}, true, 0, kNoShape},
+        {"Stook", {}, false, 0, kNoShape}, {"Haycock", {}, false, 0, kNoShape}, {"Hayrack", {}, false, 0, kNoShape}, {"Fixture", {}, false, 0, kNoShape}};
 constexpr const KindInfo& kindInfo(ThingKind k) { return kKindInfos[k]; }
 constexpr Footprint footprint(ThingKind k) { return kindInfo(k).foot; }
 
@@ -109,6 +113,17 @@ struct Area {
     std::string name;
     std::vector<uint8_t> owners;        // a country's id from each of World::areaDays on, as history had it
 };
+
+// Where a ship may lie (data/map/harbours.tsv).
+struct Berth {
+    enum Side : uint8_t { QuayLeft, QuayRight, Buoy } side = Buoy;          // of the ship, looking to her bow
+    std::string harbour;
+    int base = -1;                      // of World::bases, the port it belongs to
+    double x = 0, y = 0;                // at a quay: its edge, by the ship's middle, so she lies half her beam and half a metre off; at a buoy her middle
+    float heading = 0;                  // of the bow, radians from east
+    float length = 0, depth = 0;        // the longest ship; metres of water
+};
+constexpr float kPaving = 2.2f;         // a quay over the water, metres
 
 // Single buildings known by name, and bridges with parts of their own (data/map/landmarks.tsv).
 struct Landmark {
@@ -202,6 +217,14 @@ public:
 
     uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
 
+    // The water. Depth in metres under mean level, 0 on land. The sea's from GEBCO, about a kilometre fine; harbours as deep as their berths need; rivers
+    // by a rule of ours from their width. The sea lies at 0 m, lakes and rivers at height(). Any thread.
+    float depth(double x, double y) const;
+    bool floats(double x, double y, float draught) const;                   // is there water enough under a ship here, with half a metre to spare
+    std::vector<Berth> berths;
+    struct Fixture_ { double x, y; float turn, length, across; uint8_t model, on; };       // a piece of a harbour; on: 0 the paving, 1 the land as it is, 2 the water
+    std::vector<Fixture_> fixtures;
+    std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::vector<Country> countries;
@@ -242,6 +265,17 @@ private:
     void openRegions(const std::string& path);
     void openAreas(const std::string& path, const std::string& table);
     void openEarlier(const std::string& path);
+    void openHarbours(const std::string& path);
+    void openDepth(const std::string& path);
+    void shapeHarbours(int level, double X, double Y, Tile& t) const;
+    double fromQuay(double x, double y, double far) const;                  // metres inland of the nearest quay, below 0 in the water before it; `far` if there is none nearer
+    bool inHarbour(double x, double y) const;                               // in the water along a quay or a mole of the table
+    static float riverDepth(float width);
+    static float distance(const Line& l, double x, double y);
+    struct Shore { std::vector<double> xy; bool quay; double x0, y0, x1, y1; };             // a line of quay, the land on its left; or a mole
+    std::vector<Shore> shores_;
+    std::vector<uint8_t> deep_;                                             // by square of the sea: see tools/map/depth.py
+    uint32_t deepSide_ = 0;
     struct Earlier { uint32_t place; uint8_t area; std::string then, now; };
     std::vector<Earlier> earlier_;                                          // names of places on land that changed hands: its first owner's, and those of 1939
     void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);

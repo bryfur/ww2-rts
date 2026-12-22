@@ -549,7 +549,7 @@ void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at, in
     if (late_ || g.paused || (holds_[k] == 1 && aloft_)) return;
     if (holds_[k] == 2) g.paused = true;
     else if (!g.pace.hold(3)) return;
-    sound::play(sound::Cue::Telephone);
+    sound::play(sound::Cue::Telegram);
     call(g, text, follows(g, battalion), at);
     g.report("held: " + text);
 }

@@ -84,10 +84,12 @@ struct Rough {
     }
     void fight(int a, int b) {                                  // a attacks b
         if (!(contact(a) >> b & 1)) return;
-        const bool west = a == DE && (b == p("FR") || b == p("GB"));
-        if (west && !(view.side[p("BE")].beaten || view.side[p("BE")].foes >> DE & 1)) return;            // nobody gets through the works
+        // Between Germany and the West stand the works: nobody gets through them before Belgium is in it, and whoever sits behind them is no help to those who fight elsewhere.
+        const auto behind = [&](int o) { return o == p("FR") || o == p("GB"); };
+        const bool shut = !(view.side[p("BE")].beaten || view.side[p("BE")].foes >> DE & 1), west = a == DE && behind(b);
+        if (shut && (west || (b == DE && behind(a)))) return;
         int64_t mine = strength[a], his = strength[b];
-        for (size_t o = 0; o < data->powers.size(); ++o) if (int(o) != a && (view.side[o].foes >> b & 1) && (contact(int(o)) >> b & 1)) mine += strength[o];
+        for (size_t o = 0; o < data->powers.size(); ++o) if (int(o) != a && (view.side[o].foes >> b & 1) && (contact(int(o)) >> b & 1) && !(shut && b == DE && behind(int(o)))) mine += strength[o];
         if (west) his += std::min<int64_t>(strength[p("GB")], 13000);          // what Britain had in France by May 1940
         const int64_t odds = mine * 1000 / std::max<int64_t>(1, his);
         if (odds < 1050) return;
@@ -95,7 +97,10 @@ struct Rough {
         Side& s = view.side[b];
         s.lost = int16_t(std::min(1000, s.lost + 1000 / days));
         if (s.lost >= 550) s.capital = false;
-        if (s.lost >= 990) s.beaten = true, view.side[a].foes &= ~(Bits(1) << b), s.foes = 0;
+        if (s.lost >= 990) {                                    // and it is over for everybody who fought it
+            s.beaten = true, s.foes = 0;
+            for (auto& o : view.side) o.foes &= ~(Bits(1) << b);
+        }
     }
     void apply(const Act& a) {
         auto level = [&](int who, Level l) { if (who >= 0 && view.side[who].level < l) view.side[who].level = l; };

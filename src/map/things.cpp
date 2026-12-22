@@ -5,6 +5,7 @@
 // house, tree, field and hedge, and the rules below for which kind goes where.
 #include "world.hpp"
 #include <cmath>
+#include <unordered_set>
 
 namespace map {
 
@@ -108,6 +109,11 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         return true;
     };
 
+    // The first 140 m behind a quay are the harbour's: no homes there, only what the table puts there.
+    bool port = false;
+    for (auto& s : shores_) port |= s.quay && s.x1 + 200 > X && s.y1 + 200 > Y && s.x0 - 200 < X + size && s.y0 - 200 < Y + size;
+    auto docks = [&](float x, float y) { if (!port) return false; const double d = fromQuay(X + x, Y + y, 140); return d < 140; };
+
     std::vector<std::shared_ptr<const Chunk>> near;
     if (net_.count) {
         const double side = tileSize(kNetLevels[0]);
@@ -144,6 +150,20 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const Footprint z = footprint(k);
         taken.take(x, y, turn, z.x * scale + 4, z.y * scale + 4);
         put(k, x, y, k == Church || k == EastChurch || k == Castle ? scale : 1, turn, uint8_t(h >> 24));
+    }
+
+    // Harbours: the quays first, or a shed would keep them away.
+    for (auto& f : fixtures) {
+        const auto x = float(f.x - X), y = float(f.y - Y);
+        if (!inside(x, y, std::max(f.length, f.across) / 2 + 30)) continue;
+        taken.take(x, y, f.turn, f.length + 2, f.across + (f.on == 0 ? 16.0f : 4.0f));
+        if (!inside(x, y, 0) || x >= size || y >= size) continue;
+        const size_t before = kinds[Fixture].size();
+        put(Fixture, x, y, 1, f.turn, 128, 0);
+        if (kinds[Fixture].size() == before) continue;
+        Thing& t_ = kinds[Fixture].back();
+        t_.region = f.model;
+        if (f.on != 1) t_.z = f.on == 0 ? kPaving : 0;
     }
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
@@ -259,7 +279,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 const float deep = (gable ? z.x : z.y) * scale;
                 const float off = float(side) * (l.width / 2 + set + deep / 2), along = s + (T <= 2 ? (r2 - 0.5f) * step * 0.4f : 0);
                 const float x = x0 + ux * along - uy * off, y = y0 + uy * along + ux * off;
-                if (!inside(x, y, 24)) continue;
+                if (!inside(x, y, 24) || docks(x, y)) continue;
                 // Is this built-up ground? The land cover knows to some 10 m; looked at only inside the tile.
                 bool built = false, wood = false, crop = false;
                 for (int a = -1; a <= 1; ++a) for (int b = -1; b <= 1; ++b) { int q = coverAt(std::clamp(x + float(a) * 13, 0.0f, size - 1), std::clamp(y + float(b) * 13, 0.0f, size - 1)); built |= q == Built, wood |= q == Tree, crop |= q == Crop; }
@@ -315,7 +335,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     for (int j = 0; j < H; ++j) for (int i = 0; i < H; ++i) {
         const uint32_t h = mix32(int32_t(tx * H + uint32_t(i)), int32_t(ty * H + uint32_t(j)), 50), g = mix32(int32_t(h), j, 51);
         const float x = (float(i) + 0.2f + 0.6f * unit32(h)) / H * size, y = (float(j) + 0.2f + 0.6f * unit32(g)) / H * size;
-        if (coverAt(x, y) != Built) continue;
+        if (coverAt(x, y) != Built || docks(x, y)) continue;
         const int T = townAt(x, y);
         // Round the great works the land cover's buildings are sheds and halls, not homes.
         bool plant = false;
@@ -384,6 +404,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (rim || u < 0.09f) put(rim ? Thicket : Fern, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
             } else if ((c == Wetland && u < 0.22f) || ((c == Grass || c == Crop) && u < 0.35f && beside(9, Water))) put(Reed, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
         }
+        if (c != Tree && docks(x, y)) continue;                  // no shade trees among the cranes
         const float p = c == Tree ? 0.92f : c == Shrub ? 0.30f : c == Crop ? 0.0012f : c == Grass ? 0.007f : c == Built ? 0.045f : c == Wetland ? 0.06f : c == Moss ? 0.01f : 0.0f;
         if (unit32(mix32(int32_t(g), j, 42)) >= p || edge(Rail, x, y) < 8 || edge(Road, x, y) < 1.8f || edge(River, x, y) < 0.8f || taken.at(x, y)) continue;
         const double wx = ox + x, wy = oy + y;
@@ -405,13 +426,43 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         put(k, x, y, s, unit32(h * 5) * 6.28f, uint8_t(g >> 24));
     }
 
+    // Stooks on the stubble and haycocks on the meadows: by the rule of shaders/terrain.frag, tilled() and sheaves(), so that the drawn dark spots
+    // lie under them. They stand for some weeks only; the months go with each, and whoever draws them hides them at other times.
+    const std::string& stem = home < regions.size() ? regions[home].stems[0] : std::string("Polish");
+    const bool racks = stem == "Carpathian" || stem == "Alpine" || stem == "Nordic";
+    const float ahead = style == Style::South ? 0.8f : style == Style::North ? -0.6f : 0.0f;
+    for (int hay = 0; hay < 2; ++hay) {
+        const float w = hay ? 11.0f : 9.0f, d = hay ? 11.0f : 13.0f;
+        const auto n = int(size / 4.5f);                        // finer than the cells, so that every one is met; its middle is then worked out exactly
+        std::unordered_set<uint64_t> met;
+        for (int j = 0; j < n; ++j) for (int i = 0; i < n; ++i) {
+            const float x0 = (float(i) + 0.5f) / float(n) * size, y0 = (float(j) + 0.5f) / float(n) * size;
+            if (coverAt(x0, y0) != (hay ? Grass : Crop)) continue;
+            const Field f = fieldAt(X + x0, Y + y0, here.layout());
+            const float gx = std::floor(f.across / w), gy = std::floor(f.along / d);
+            const float du = (gx + 0.5f) * w - f.across, dv = (gy + 0.5f) * d - f.along, c = std::cos(f.lie), s = std::sin(f.lie);
+            const float x = x0 + c * du - s * dv, y = y0 + s * du + c * dv;         // the middle of the cell
+            if (x < 0 || y < 0 || x >= size || y >= size || !met.insert(uint64_t(uint32_t(int(x * 4))) << 32 | uint32_t(int(y * 4))).second) continue;
+            const Field q = fieldAt(X + x, Y + y, here.layout());
+            if (hay ? unit32(q.id * 911u) >= 0.33f || here.layout() == Layout::Huge : unit32(q.id) >= 0.64f) continue;
+            const uint32_t h = mix32(int32_t(gx), int32_t(gy), q.id);
+            if (unit32(h) < 0.25f || q.edge < 2 || coverAt(x, y) != (hay ? Grass : Crop) || edge(Road, x, y) < 2 || edge(Rail, x, y) < 4 || edge(River, x, y) < 3 || taken.at(x, y)) continue;
+            const float v = 0.5f * (unit32(q.id * 7919u) - 0.5f) + ahead;
+            const float cut = (hay ? unit32(q.id * 1933u) < 0.6f ? 6.2f : 8.6f : unit32(q.id) < 0.44f ? 7.9f : 8.3f) - v;
+            const float gone = cut + (hay ? cut + v < 7 ? 1.2f : 0.6f : 0.5f + 0.9f * unit32(q.id * 53u));
+            const ThingKind k = !hay ? Stook : racks && unit32(q.id * 77u) < 0.8f ? Hayrack : Haycock;
+            put(k, x, y, 0.9f + 0.2f * unit32(h * 5), q.lie + kPi / 2, uint8_t(h >> 24));
+            kinds[k].back().region = uint8_t(std::clamp(cut * 16, 16.0f, 255.0f)), kinds[k].back().style = uint8_t(std::clamp(gone * 16, 16.0f, 255.0f));
+        }
+    }
+
     t.things.clear();
     size_t room = kThingMost;
-    for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && (k != Fern && k != Reed && k != Thicket)) {     // buildings before trees, should there ever be too many
+    for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && k != Fern && k != Reed && k != Thicket && k != Stook && k != Haycock && k != Hayrack) {     // buildings before trees, should there ever be too many
         if (kinds[k].size() > room) kinds[k].resize(room);
         room -= kinds[k].size();
     }
-    for (int k : {int(Thicket), int(Reed), int(Fern)}) { if (kinds[k].size() > room) kinds[k].resize(room); room -= kinds[k].size(); }
+    for (int k : {int(Stook), int(Hayrack), int(Haycock), int(Thicket), int(Reed), int(Fern)}) { if (kinds[k].size() > room) kinds[k].resize(room); room -= kinds[k].size(); }
     for (int k = 0; k < kThingKinds; ++k) {
         t.count[k] = uint32_t(kinds[k].size());
         t.things.insert(t.things.end(), kinds[k].begin(), kinds[k].end());

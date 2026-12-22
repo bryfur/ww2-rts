@@ -82,6 +82,21 @@ struct Transport {
     enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
+// A ship to be seen near the camera, in this frame. src/navy/layer/fleet.cpp fills Game::vessels out of Campaign::sea and draws them.
+struct Vessel {
+    int key = -1;                                               // navy::Navy::ships
+    std::string name;
+    int model = -1;                                             // in View::models; -1: the file of models has none for it
+    float length = 100;                                         // metres
+    uint8_t nation = 0;
+    double x = 0, y = 0;                                        // map metres, her middle
+    float heading = 0, speed = 0;                               // radians from east; metres a second
+    float size = 1;                                             // drawn so much larger than life
+    float sunk = 0, list = 0;                                   // 0 afloat, 1 on the bottom; how far she leans to port, radians
+    float harm = 0;                                             // 0 whole, 1 a wreck
+    bool moored = false;
+};
+
 class Game {
 public:
     // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
@@ -204,6 +219,8 @@ public:
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
+    std::vector<Vessel> vessels;                                // near the camera, and only those the player's side knows of
+    int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
@@ -266,6 +283,7 @@ std::unique_ptr<Layer> makeUnits();                             // src/units/
 std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/
 std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
+std::unique_ptr<Layer> makeFleet();                             // src/navy/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others
 
 }  // namespace app

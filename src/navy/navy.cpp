@@ -153,7 +153,7 @@ bool Navy::there(int i) const {
     return s.home >= 0 && !book->ports[size_t(s.home)].station;
 }
 
-Pose Navy::at(int i, double second) const {
+Pose Navy::astern(int i, double second, double metres) const {
     const Ship& s = ships[size_t(i)];
     const Class& c = book->classes[size_t(s.type)];
     auto berth = [&](int port) {
@@ -174,7 +174,7 @@ Pose Navy::at(int i, double second) const {
     }
     int place = 0;
     for (int o : q.ships) { if (o == i) break; place += ships[size_t(o)].fit(); }
-    way -= double(place) * gap(q.kind);
+    way -= double(place) * gap(q.kind) + metres;
     const double all = span(q);
     auto between = [&](const Pose& b, Point p, double share, bool in) {       // from the berth to the lane, or from the lane to the berth
         const double e = share * share * (3 - 2 * share), dx = in ? b.x - p.x : p.x - b.x, dy = in ? b.y - p.y : p.y - b.y;

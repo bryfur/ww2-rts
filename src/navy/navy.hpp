@@ -247,7 +247,8 @@ public:
 
     // For whoever looks, at a second of the hour laid out.
     Pose lead(int squadron, double second) const;               // where the first of it is
-    Pose at(int ship, double second) const;
+    Pose at(int ship, double second) const { return astern(ship, second, 0); }
+    Pose astern(int ship, double second, double metres) const;  // where it was so many metres ago, or will be for less than none: for wakes and smoke. In port it stands still
     bool there(int ship) const;                                 // on the map, afloat or on the bottom of a harbour
     std::vector<Point> ahead(int squadron) const;               // the way it still has to go
     // The player's orders. It arrives after some hours: by radio at sea at once, in port when steam is up.

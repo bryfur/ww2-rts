@@ -18,6 +18,7 @@ public:
     std::function<void(const SDL_Event&)> send;
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
+    std::function<bool(double x, double y, float& sx, float& sy)> project;     // where a place of the map is in the picture
     std::function<void(int&, int&, int&)> rooms;                // pieces and pages of models that the last picture wanted, and how many had no room
     std::function<void(double dist)> zoom;                      // glide
     std::function<void(const std::string&, int, int, double, double)> film;
@@ -337,6 +338,30 @@ public:
                     move(x, y), run(0.05), press(b, true, 1);
                     for (int i = 1; i <= 8; ++i) move(x + (u - x) * float(i) / 8, y + (v - y) * float(i) / 8), run(0.03);
                     press(b, false, 1), run(0.1);
+                }
+            } else if (what == "stroke" || what == "lift") {    // stroke PLACE PLACE ... [3] [held]: the pencil through all of these without being lifted; a place is @NAME or LONGITUDE:LATITUDE. 3: with the right button. held: it stays down until `lift`
+                const bool lift = what == "lift";
+                int b = 1;
+                bool held = false;
+                std::vector<std::pair<float, float>> way;
+                for (; !lift && at < a.size();) {
+                    double lon, lat, u, v;
+                    if (a[at] == "3") b = 3, ++at;
+                    else if (a[at] == "held") held = true, ++at;
+                    else if (std::sscanf(a[at].c_str(), "%lf:%lf", &lon, &lat) == 2) { map::project(lon, lat, u, v); if (project(u, v, x, y)) way.push_back({x, y}); ++at; }
+                    else if (place(x, y)) way.push_back({x, y}); else break;
+                }
+                if (lift) press(buttons_ & SDL_BUTTON_RMASK ? 3 : 1, false, 1), run(0.1);
+                else if (way.size() < 2) printf("NOWHERE stroke %s\n", rest().c_str()), good_ = false;
+                else {
+                    move(way[0].first, way[0].second), run(0.05), press(b, true, 1);
+                    for (size_t k = 1; k < way.size(); ++k) {
+                        const float dx = way[k].first - way[k - 1].first, dy = way[k].second - way[k - 1].second;
+                        const int n = std::max(2, int(std::hypot(dx, dy) / 9));
+                        for (int i = 1; i <= n; ++i) move(way[k - 1].first + dx * float(i) / float(n), way[k - 1].second + dy * float(i) / float(n)), run(1 / 60.0);
+                    }
+                    if (!held) press(b, false, 1);
+                    run(0.1);
                 }
             } else if (what == "wheel") {                       // notches up
                 SDL_Event e{};

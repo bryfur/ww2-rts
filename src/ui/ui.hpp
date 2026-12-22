@@ -3,6 +3,7 @@
 #include "paint.hpp"
 #include "words.hpp"
 #include "account.hpp"
+#include "stroke.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "navy/layer/sea.hpp"
@@ -156,6 +157,25 @@ private:
     const battlefield::Clash* fight(const app::Game&, int unit) const;     // the one it is in, or will be within hours
     std::vector<battlefield::Clash> clashes_;
     std::map<int, Directive> pencils_;
+    // brush.cpp: orders painted for all armies in hand
+    struct Share { int hq = -1; double from = 0, to = 0; Directive order; };        // of a stroke, and what it became for that army
+    struct Painted { Stroke::Kind kind = Stroke::Goal; std::vector<Spot> line; std::vector<Share> parts; std::string say = {}, why = {}; };      // say: for the pointer; why: what is wrong with it
+    std::vector<Corps> inHand(const app::Game&) const;
+    Field field(const app::Game&) const;
+    Painted propose(const app::Game&, const std::vector<Spot>& raw, bool holds, double metresPerPixel) const;
+    void remember();                                            // before a pencil mark is made or rubbed out
+    bool undo();
+    void paintBegin(app::Game&, Spot), paintOn(app::View&, app::Game&, Spot), paintEnd(app::Game&);
+    bool signHand(app::Game&), dropHand(const app::Game&);
+    std::string stretch(const app::Game&, const Painted&) const;        // "Attack to the line from Lodz to Tarnow."
+    const Painted* paintedFor(const app::Game&, int hq) const;
+    void drawPainted(Paint&, app::Game&, const Painted&, bool live);
+    void brushStrip(Paint&, app::Game&), handSheet(Paint&, app::Game&);
+    void savePencils(std::ostream&) const, readPencil(std::istream&, bool stroke), provePencils(const app::Game&);
+    Stroke stroke_;
+    Painted live_;                                              // what it would be if he let go now
+    std::vector<Painted> painted_;                              // the strokes, as long as somebody follows them
+    std::vector<std::pair<std::map<int, Directive>, std::vector<Painted>>> undo_;
     int course_ = -1, courseOf_ = -1;                          // the staff's option being looked at, and whose
     campaign::Hq::Option courseCopy_;                          // as the player has changed it
     std::vector<campaign::Hq::Option> weighed_;

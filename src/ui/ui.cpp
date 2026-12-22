@@ -689,8 +689,8 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
-        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
-        return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
+        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine)) paintOn(v, g, at); else to_ = at; }
+        return drawing_ || (mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0);
     }
     case SDL_EVENT_MOUSE_BUTTON_DOWN: return mine_ = down(e.button.x * k, e.button.y * k, e.button.button, v, g);
     case SDL_EVENT_MOUSE_BUTTON_UP: return up(e.button.x * k, e.button.y * k, e.button.button, e.button.clicks, v, g);

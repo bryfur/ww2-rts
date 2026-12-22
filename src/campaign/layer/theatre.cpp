@@ -209,7 +209,7 @@ void Theatre::battles(View& v, Game& g) {
     };
     if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
         if (c.hour < 5) return;
-        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), tied_ = g.battles, shot_ = g.now()->tick;
+        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), deploy::recognise(tie_, c, unfold_, *g.now()), stage_.dress(g.stands[0], tie_, c), tied_ = g.battles, shot_ = g.now()->tick;
         g.report("battle " + g.place + " joined");
     }
     if (g.now()) {

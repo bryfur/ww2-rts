@@ -35,16 +35,16 @@ bool tanks(const sim::CompanyType& t) { return t.branch == sim::Branch::Tank || 
 // same nation if there is one, with as many weapons as it should have.
 std::string nearest(const Layout& l, const Campaign& c, const std::string& name, uint8_t nation, float& scale) {
     scale = 1;
-    if (sim::typeByName(name.c_str()) >= 0) return name;
-    const Kind* k = nullptr;
-    for (auto& q : l.kinds) if (q.name == name) k = &q;
-    if (!k) return "";
+    const auto at = l.kindOf.find(name);
+    if (at == l.kindOf.end()) return sim::typeByName(name.c_str()) >= 0 ? name : "";
+    const Kind* k = &l.kinds[size_t(at->second)];
+    if (k->type >= 0) return name;
     const sim::Branch b = branch(k->branch);
     std::string best;
     int score = -1;
-    for (auto& q : l.kinds) {
-        int t = sim::typeByName(q.name.c_str());
-        if (t < 0 || sim::types[t].branch != b) continue;
+    for (int i : l.known) {
+        const Kind& q = l.kinds[size_t(i)];
+        if (sim::types[q.type].branch != b) continue;
         int s = (q.nation == nation ? 4 : c.friends(q.nation, nation) ? 2 : 0) + (std::abs(q.men - k->men) < 40 ? 1 : 0);
         // German riflemen on foot are nearest to the Polish company in the battle's list, not to the motorised one: they march.
         if (s > score) score = s, best = q.name;
@@ -109,7 +109,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
     const Type& t = c.types[size_t(u.type)];
     std::map<std::string, std::vector<const Row*>> roles;
     std::vector<std::string> order;
-    for (auto& r : l.rows) if (r.type == t.id) { if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
+    if (const auto own = l.rowsOf.find(t.id); own != l.rowsOf.end()) for (int i : own->second) { const Row& r = l.rows[size_t(i)]; if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
     std::vector<Row> made;
     if (roles.empty()) {
         notes.push_back("no company layout for " + t.name + ": companies of the same kind from other armies, by its battalions, guns and tanks");
@@ -150,7 +150,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             if (m.type < 0) continue;
             const auto& ct = sim::types[m.type];
             int men = ct.men;
-            if (kind != type) for (size_t k = 0; k < l.kinds.size(); ++k) if (l.kinds[k].name == kind) m.kind = int(k), men = l.kinds[k].men, m.fights = l.kinds[k].branch != "AntiAir";
+            if (const auto k = l.kindOf.find(kind); kind != type && k != l.kindOf.end()) m.kind = k->second, men = l.kinds[size_t(m.kind)].men, m.fights = l.kinds[size_t(m.kind)].branch != "AntiAir";
             m.name = std::to_string(s.g.companies.size() + 1) + "./" + s.g.name + " " + u.name, m.group = int(r.groups.size()), m.length = lengthOf(ct, men), m.pace = ct.march;
             s.g.companies.push_back(int(r.companies.size()));
             if (m.fights) {
@@ -390,21 +390,22 @@ double Division::along(const Lane& l, const Post& p) const {
 void Division::march(const Post& p) {
     const int d = ground_->direction(p.cell, p.next);
     // Marching north-east, the corners south-east and north-west lie side by side; the other two would lie one behind the other.
-    auto pick = [&](size_t lane, int before) { return !lane ? 0 : d == 1 || d == 5 ? int(lane) : d == 3 || d == 7 ? int(lane) + 2 : before > 0 ? before : int(lane); };
+    // It is a matter of the leg alone: what lies further back is forgotten in time, and must not matter.
+    auto pick = [&](size_t lane) { return !lane ? 0 : d == 3 || d == 7 ? int(lane) + 2 : int(lane); };
     for (size_t k = 0; k < lanes_.size(); ++k) {
         Lane& l = lanes_[k];
         int i = int(l.cells.size()) - 1;
         while (i >= 0 && l.cells[size_t(i)] != p.cell) --i;
-        if (i < 0) l = {}, l.cells = {p.cell}, l.which = {pick(k, 0)}, l.at = {0}, i = 0;
+        if (i < 0) l = {}, l.cells = {p.cell}, l.which = {pick(k)}, l.at = {0}, i = 0;
         else if (size_t(i) + 1 < l.cells.size() && l.cells[size_t(i) + 1] == p.next) continue;
         l.cells.resize(size_t(i) + 1), l.which.resize(size_t(i) + 1), l.at.resize(size_t(i) + 1), l.legs.resize(size_t(i));
-        const int to = pick(k, l.which.back());
+        const int to = pick(k);
         l.legs.push_back(chart_.way(crossing(p.cell, l.which.back()), crossing(p.next, to)));
         l.cells.push_back(p.next), l.which.push_back(to), l.at.push_back(l.at.back() + l.legs.back()->length());
     }
 }
 
-void Division::send(int i, Point to, int wait) { walk_[size_t(i)] = {chart_.way(now_[size_t(i)].at, to), 0, 0, wait, false}; }
+void Division::send(int i, Point to, int wait) { walk_[size_t(i)] = {rails(roll_.companies[size_t(i)]) ? chart_.line(now_[size_t(i)].at, to) : chart_.way(now_[size_t(i)].at, to), 0, 0, wait, false}; }
 void Division::join(int i) {
     Walker& w = walk_[size_t(i)];
     const Lane& l = lanes_[size_t(lane_[size_t(i)])];
@@ -460,7 +461,12 @@ void Division::begin(int minute) {
     for (size_t i = 0; i < now_.size(); ++i) now_[i] = {at[i], faces_[i], true, false, true};
     post_ = p, hour_ = -(1 << 20), minute_ = std::min(minute, next), since_ = minute_ - kSettled;
     if (p.kind == Post::Battle) {
-        for (auto& q : unit_.stood) if (q.number >= 0 && size_t(q.number) < now_.size()) now_[size_t(q.number)] = {{double(q.x), double(q.y)}, {q.faceX / 1000.0, q.faceY / 1000.0}, true, false, true};
+        for (auto& q : unit_.stood) for (size_t i = q.troop < 0 ? size_t(std::max<int>(0, q.number)) : 0; i < now_.size(); ++i) {
+            const Company& m = roll_.companies[i];
+            if (q.troop < 0 ? int(i) != q.number : m.troop != q.troop || m.number != q.number) { if (q.troop < 0) break; continue; }
+            now_[i] = {{double(q.x), double(q.y)}, {q.faceX / 1000.0, q.faceY / 1000.0}, true, false, true}, now_[i].men = q.men;
+            break;
+        }
     } else if (p.kind == Post::March) {                         // on the road already
         minute_ = std::min(minute, p.hour * 60), march(p);
         for (size_t i = 0; i < now_.size(); ++i) {
@@ -522,7 +528,7 @@ void Division::plan(int hour) {
         }
         return;
     }
-    if (ground_->apart(was.cell, b.cell) > 2) {                  // the theatre put it down somewhere else: it gets off a train there
+    if ((was.kind == Post::Unloading || was.kind == Post::Riding) && ground_->apart(was.cell, b.cell) > 2) {       // the theatre put it down further on: it gets off there
         const Point ramp = chart_.station(ground_->mapX(b.cell), ground_->mapY(b.cell));
         for (auto& q : now_) q.at = ramp;
     }
@@ -552,11 +558,7 @@ void Division::step(int minute) {
             goal = own + std::min(from_[k] + (to_[k] - from_[k]) * f - behind_[i], lanes_[k].at.back()) - w.enter;
         } else if (w.wait > 0) { --w.wait, w.since = minute; continue; }
         if (post_.kind == Post::Unloading) b.here = true;
-        if (rails(roll_.companies[i])) {                        // an armoured train keeps to its line: it is there when the others have arrived
-            b.here = !w.column;
-            if (b.here) b.at = w.way->point(own), b.face = faces_[i], b.settled = true;
-            continue;
-        }
+        if (rails(roll_.companies[i])) { b.here = !w.column; if (w.column) continue; }      // an armoured train keeps to its line, and is there when the others have arrived
         const double gone = std::max(w.gone, std::min(w.gone + pace, goal));
         if (gone >= goal - 1) w.since = minute;                 // only those who are late hurry
         b.moving = gone > w.gone + 1, b.column = w.column && (gone > own || b.moving), b.settled = !w.column && gone >= own - 0.5;
@@ -568,11 +570,17 @@ void Division::step(int minute) {
 void Division::see() {
     for (size_t i = 0; i < walk_.size(); ++i) {
         const Walker& w = walk_[i];
-        if (!w.way || w.gone <= 0 || rails(roll_.companies[i])) continue;
+        if (!w.way || w.gone <= 0 || (w.column && rails(roll_.companies[i]))) continue;
         const double own = w.way->length();
         now_[i].at = w.column && w.gone > own ? lanes_[size_t(lane_[i])].point(w.enter + w.gone - own, &now_[i].face) : w.way->point(w.gone, &now_[i].face);
         if (now_[i].settled) now_[i].face = faces_[i];
     }
+    for (auto& b : now_) if (!b.men) b.here = false;            // nobody is left of it
+}
+// Half a day after a battle a division has sorted itself out: posts.cpp forgets what each company had left.
+void Division::hear(const Unit& u) {
+    if (!unit_.stood.empty() && u.stood.empty()) for (auto& b : now_) { if (!b.men) b.here = true; b.men = -1; }
+    unit_ = u;
 }
 
 void Division::to(int minute) {
@@ -676,7 +684,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     sh.unit = index;
     const float have = std::clamp(float(u.men) / float(std::max(1, t.men)), 0.1f, 1.0f), armour = r.tanks ? std::clamp(float(u.tanks) / float(r.tanks), 0.0f, 1.0f) : 0.0f;
     std::map<int, int> left;                                    // men a battle left each company
-    for (auto& q : u.stood) left[q.number] = q.men;
+    for (auto& q : u.stood) if (q.troop < 0) left[q.number] = q.men;
     std::vector<size_t> fighting;
     for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && (r.groups[i].job == Group::Line || r.groups[i].job == Group::Tanks)) fighting.push_back(i);
     const size_t ahead = std::max<size_t>(1, aim.attacks ? (fighting.size() + 1) / 2 : (fighting.size() * 2 + 2) / 3);
@@ -756,24 +764,28 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     return out;
 }
 
-void leave(Campaign& c, const Layout& l, const battlefield::Tie& t, const sim::Battle& b) {
-    for (auto& s : t.shares) if (s.troop < 0 && s.unit >= 0 && size_t(s.unit) < c.units.size()) {
+void recognise(battlefield::Tie& t, const Campaign& c, const Layout& l, const sim::Battle& b) {
+    for (auto& s : t.shares) if (s.troop < 0 && s.numbers.empty() && s.unit >= 0 && size_t(s.unit) < c.units.size()) {
         std::vector<std::string> notes;
         const Roll r = unfold(l, c, s.unit, notes);
-        std::vector<Place> stood;
         std::vector<uint8_t> used(r.companies.size(), 0);
-        for (size_t k = 0; k < s.companies.size(); ++k) {
-            const int i = s.companies[k];
-            if (i < 0 || size_t(i) >= b.companies.size()) continue;
-            const sim::Company& m = b.companies[size_t(i)];
-            int number = k < s.numbers.size() ? s.numbers[k] : -1;
-            for (int same = 1; same >= 0 && number < 0; --same) for (size_t q = 0; q < r.companies.size() && number < 0; ++q)
-                if (const Company& o = r.companies[q]; !used[q] && o.fights && o.troop < 0 && (same ? o.type == m.type : sim::types[o.type].branch == sim::types[m.type].branch)) number = int(q);
-            if (number < 0 || size_t(number) >= used.size() || used[size_t(number)]) continue;
-            used[size_t(number)] = 1;
-            stood.push_back({int16_t(number), int32_t(std::lround(t.x + m.x / 10.0)), int32_t(std::lround(t.y + m.y / 10.0)), int16_t(m.gone() ? 0 : m.men), int16_t(std::clamp(m.faceX, -1000, 1000)), int16_t(std::clamp(m.faceY, -1000, 1000))});
+        s.numbers.assign(s.companies.size(), -1);
+        for (int same = 1; same >= 0; --same) for (size_t k = 0; k < s.companies.size(); ++k) for (size_t q = 0; q < used.size() && s.numbers[k] < 0; ++q) {
+            const sim::Company& m = b.companies[size_t(s.companies[k])];
+            const Company& o = r.companies[q];
+            if (!used[q] && o.fights && o.troop < 0 && (same ? o.type == m.type : sim::types[o.type].branch == sim::types[m.type].branch)) s.numbers[k] = int16_t(q), used[q] = 1;
         }
-        c.units[size_t(s.unit)].stood = std::move(stood);
+    }
+}
+
+void leave(Campaign& c, const Layout& l, const battlefield::Tie& tie, const sim::Battle& b) {
+    battlefield::Tie t = tie;
+    recognise(t, c, l, b);
+    for (auto& s : t.shares) if (s.unit >= 0 && size_t(s.unit) < c.units.size()) c.units[size_t(s.unit)].stood.clear();
+    for (auto& s : t.shares) if (s.unit >= 0 && size_t(s.unit) < c.units.size()) for (size_t k = 0; k < s.companies.size() && k < s.numbers.size(); ++k) {
+        if (s.companies[k] < 0 || size_t(s.companies[k]) >= b.companies.size() || s.numbers[k] < 0) continue;
+        const sim::Company& m = b.companies[size_t(s.companies[k])];
+        c.units[size_t(s.unit)].stood.push_back({s.numbers[k], int32_t(std::lround(t.x + m.x / 10.0)), int32_t(std::lround(t.y + m.y / 10.0)), int16_t(m.gone() ? 0 : std::max<int>(1, m.men)), int16_t(std::clamp(m.faceX, -1000, 1000)), int16_t(std::clamp(m.faceY, -1000, 1000)), s.troop});
     }
 }
 

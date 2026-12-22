@@ -473,6 +473,15 @@ int main() {
         if (formed * 100 < companies * 90 || right * 100 < moving * 95) fail("whoever is seen for the first time stands wrong");
         if (wrong) fail(std::to_string(wrong) + " companies have the wrong strength when first seen");
         if (jumped) fail(std::to_string(jumped) + " figures jump in the minute after they are first seen");
+        // Those behind the line: as many carts, lorries and men as the table says, and nobody in armour.
+        {
+            const units::Cast carts = units::make(units::kitOf("supply column", sim::Branch::Rifle, units::German, 120, "rifles:120", "horse wagon:30,field kitchen:1"), 1), staff = units::make(units::kitOf("division staff", sim::Branch::MotorRifle, units::German, 90, "rifles:90", "staff car:12,lorry:14"), 1);
+            auto count = [](const units::Cast& c, auto&& f) { return int(std::count_if(c.items.begin(), c.items.end(), f)); };
+            auto carries = [](const units::Item& it) { return it.role == units::Item::Transport; };
+            auto men = [](const units::Item& it) { return units::man(it.model); };
+            if (!carts.service || !staff.service || count(carts, carries) != 31 || count(staff, carries) != 26 || count(carts, men) != 120 || count(staff, men) != 90 || carts.travel != units::Travel::Foot || staff.travel != units::Travel::Truck) fail("a supply column or a staff is dressed wrong");
+            if (count(carts, [](auto& it) { return it.role == units::Item::Fighting; }) + count(staff, [](auto& it) { return it.role == units::Item::Fighting; })) fail("lorries fight");
+        }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;
         const units::Cast ranger = units::make(units::kitOf("Polish machine-gun company of 1939", sim::Branch::MachineGun, units::Polish, 200, "rifles:120,heavy machine guns:12,81 mm mortars:2", ""), 1);

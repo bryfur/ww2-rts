@@ -41,7 +41,7 @@ class Layer;
 
 // A kind of company as history had it: a line of data/oob/company_types.tsv. The battle's rules know fewer kinds than the
 // armies had, so a company fights as the nearest one they know (sim::Company::type) and is drawn as what it was.
-struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids
+struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; std::string service; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids; service: "staff", "supply", "medical" and so on, empty for those who fight
 
 // Troops to be seen on the ground, company by company: a battle that is being fought, led by the player or not, or one division
 // that is in no battle, where it lines up, rests or marches. All are drawn by the same code. Divisions in no battle are never
@@ -64,6 +64,17 @@ struct Stand {
     // count the outfit's men and vehicles, in its order; when fewer run than it should have, the others are not there.
     std::vector<int16_t> outfits;
     std::vector<uint8_t> nations;                               // whose uniform, by the map's ids. Empty: Germany's and Poland's, by side
+};
+
+// A train with troops, standing or under way: an engine and what it draws behind it along a line.
+struct Transport {
+    int key = -1;                                               // the division * 64 + the how manieth of its trains
+    std::string name;                                           // the division
+    std::shared_ptr<const std::vector<std::pair<double, double>>> line;        // map metres
+    double before = 0, now = 0;                                 // metres along it: the engine's front, a minute apart
+    float between = 1;
+    uint8_t nation = 0;
+    enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
 class Game {
@@ -172,6 +183,7 @@ public:
     // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
+    std::vector<Transport> transports;                          // near the camera; filled as the stands are
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp

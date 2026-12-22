@@ -62,7 +62,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     for (auto& c : world.countries) if (c.id < kNations) byName[c.name] = c.id, book->nations[c.id] = c.name;
     auto nation = [&](const std::string& n) { auto it = byName.find(n); return it == byName.end() ? uint8_t(0) : it->second; };
 
-    if (!book->water.read(world)) { error = "no sea on the map"; return false; }
+    if (!book->water.read(world, f.navy + "/europe.sea")) { error = "no sea on the map"; return false; }
     Table lanes, passages, bases, ports, berths;
     if (!open(lanes, f.navy + "/lanes.tsv") || !open(passages, f.navy + "/passages.tsv") || !open(bases, f.navy + "/../map/bases.tsv") || !open(ports, f.navy + "/ports.tsv") || !open(berths, f.navy + "/berths.tsv")) return false;
     std::map<std::string, const Row*> lane;

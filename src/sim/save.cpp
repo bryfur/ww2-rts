@@ -7,11 +7,11 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 6;
+    int version = 7;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -74,6 +74,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         });
         if (a.version >= 2) all(h.plays, h.failed);
         if (a.version >= 3) a.number(h.rest);
+        if (a.version >= 7) all(h.wish, h.counted, h.morning, h.judged);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);
@@ -163,13 +164,13 @@ std::vector<uint8_t> Battle::save() const {
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '6') return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '7') return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '6') return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '7') return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;

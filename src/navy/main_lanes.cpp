@@ -1,5 +1,5 @@
 // lanes [--data DIR] [--check] [--port NAME]: writes data/navy/lanes.tsv, the ways into harbours and through passages on the map's own
-// water with places to anchor beside them, and DIR/europe.sea, the grid of the sea. Again after every change of the map or of ports.tsv, passages.tsv.
+// water with places to anchor beside them, and data/navy/europe.sea, the grid of the sea. Again after every change of the map or of ports.tsv, passages.tsv.
 #include "map/world.hpp"
 #include "table.hpp"
 #include "water.hpp"
@@ -44,10 +44,10 @@ int main(int argc, char** argv) {
     using Clock = std::chrono::steady_clock;
     const auto t = Clock::now();
     Water sea;
-    sea.read(world, true);
+    sea.read(world);
     printf("the sea from the tiles: %.1f s\n", std::chrono::duration<double>(Clock::now() - t).count());
-    if (check) { Water file; const auto u = Clock::now(); file.read(world); const double s = std::chrono::duration<double>(Clock::now() - u).count(); printf("from the file: %.2f s\n", s); return s > 0.5; }
-    if (!sea.store(world)) return fprintf(stderr, "cannot write %s/europe.sea\n", data.c_str()), 1;
+    if (check) { Water file; const auto u = Clock::now(); file.read(world, "data/navy/europe.sea"); const double s = std::chrono::duration<double>(Clock::now() - u).count(); printf("from the file: %.2f s\n", s); return s > 0.5; }
+    if (!sea.store(world, "data/navy/europe.sea")) return fprintf(stderr, "cannot write data/navy/europe.sea\n"), 1;
 
     struct Job { std::string kind, name; std::vector<Point> through; std::vector<Point> way, anchors; };
     std::vector<Job> jobs;

@@ -578,6 +578,32 @@ static void staffs() {
     int back = 0;
     for (const Company& c : b.companies) back += c.side == Side::Germany && c.x < 40000;
     check(back == 4, "told to go back, all of it goes");
+    // The evening of whoever holds: after a bad day he asks to go, after a quiet one not; he goes when he is told to, not before.
+    for (int bad = 0; bad < 2; ++bad) {
+        Battle e = field(384);
+        e.tick = e.tick / 1440 * 1440 + e.weather.dawn - 30;
+        for (int k = 0; k < 3; ++k) e.add("Polish rifle company", "p", 1, 6000, 5400 + 400 * k, 500, 700);
+        e.add("German rifle company", "g", 0, 4900, 5800, 500, 0);
+        e.companies[3].ammo[0] = e.companies[3].ammo[1] = 0, e.companies[3].reserve = 0, e.companies[3].seen = 1000;
+        for (Company& c : e.companies) for (auto& a : c.ammo) a = 0, c.reserve = 0;             // nobody shoots
+        e.battalions[1].plan = {Task{e.tick, Mission::Hold, 6000, 5800, 0, 0, 1200, 0}}, e.battalions[1].hq = 0;
+        Headquarters q;
+        q.name = "div", q.side = Side::Poland, q.battalions = {1}, q.goalX = 6500, q.goalY = 5800, q.end = e.tick + 3000;
+        q.lines = {{6000, 5200, 6000, 6400}};
+        e.headquarters.push_back(q);
+        while (e.tick % 1440 < 12 * 60) e.step();
+        if (bad) for (int k = 0; k < 3; ++k) e.companies[size_t(k)].men = int16_t(e.companies[size_t(k)].men * 8 / 10);
+        while (e.tick % 1440 < e.weather.dusk - 60) e.companies[3].seen = 1000, e.step();
+        check((e.headquarters[0].wish >= 0) == bool(bad), bad ? "after a bad day a staff asks to break off" : "after a quiet one it stays");
+        if (!bad) continue;
+        const int go = e.tick / 1440 * 1440 + e.weather.dusk;
+        e.direct(0, Mission::Withdraw, 10000, 5800, {}, go, go + 600);
+        check(e.headquarters[0].wish == -1 && e.headquarters[0].lines.size() == 1, "the answer ends the asking, and the line is held until then");
+        while (e.tick < go - 5) e.step();
+        const int stayed = e.companies[0].x;
+        for (int k = 0; k < 90; ++k) e.step();
+        check(std::abs(stayed - 60000) < 3000 && e.companies[0].x > 70000, "it stays until the hour and goes then");
+    }
     b.leave({0, 1});
     const int men = b.companies[0].men, x = b.companies[0].x;
     for (int k = 0; k < 60; ++k) b.step();

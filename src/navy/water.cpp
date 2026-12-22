@@ -30,11 +30,11 @@ Point Water::middle(int s) const {
     return {int32_t(map::kX0 + (s % kSide + (part % kParts + off) / kParts) * kSquare), int32_t(map::kY0 + (s / kSide + (part / kParts + off) / kParts) * kSquare)};
 }
 
-bool Water::read(map::World& world, bool afresh) {
+bool Water::read(map::World& world, const std::string& file) {
     const size_t n = size_t(kSide) * kSide;
     links_.assign(n, 0), place_.assign(n, 0), door_.assign(n, -1);
-    if (!afresh) {
-        std::ifstream f(world.folder + "europe.sea", std::ios::binary);
+    if (!file.empty()) {
+        std::ifstream f(file, std::ios::binary);
         const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
         Head h;
         if (b.size() >= sizeof h) {
@@ -100,12 +100,11 @@ bool Water::read(map::World& world, bool afresh) {
     return true;
 }
 
-bool Water::store(const map::World& world) const {
+bool Water::store(const map::World& world, const std::string& path) const {
     std::vector<uint8_t> all = links_, z;
     all.insert(all.end(), place_.begin(), place_.end());
     z.resize(ZSTD_compressBound(all.size())), z.resize(ZSTD_compress(z.data(), z.size(), all.data(), all.size(), 19));
     const Head h{{'W', 'W', '2', 'S', 'E', 'A', '0', '1'}, kSurvey, uint32_t(z.size()), world.sum()};
-    const std::string path = world.folder + "europe.sea";
     std::ofstream f(path + ".new", std::ios::binary);
     f.write(reinterpret_cast<const char*>(&h), sizeof h), f.write(reinterpret_cast<const char*>(z.data()), long(z.size())), f.close();
     return f && !std::rename((path + ".new").c_str(), path.c_str());

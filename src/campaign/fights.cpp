@@ -252,17 +252,17 @@ void Fights::part(Campaign& c) {
         // Where everybody is, battalion by battalion: near enough to say who is in touch with whom.
         struct Spot { double x, y; int side; };
         std::vector<Spot> spots;
-        std::vector<std::pair<int, size_t>> whose;              // share, spot
+        std::vector<std::pair<int, size_t>> whose;              // division, spot; not the share, for whoever leaves below takes his out of the list
         for (size_t k = 0; k < f.tie.shares.size(); ++k) for (size_t i = 0; i < f.tie.shares[k].companies.size(); i += 2) {
             const auto& q = f.battle->companies[size_t(f.tie.shares[k].companies[i])];
-            if (!q.gone()) whose.push_back({int(k), spots.size()}), spots.push_back({q.x / 10.0, q.y / 10.0, int(q.side)});
+            if (!q.gone()) whose.push_back({f.tie.shares[k].unit, spots.size()}), spots.push_back({q.x / 10.0, q.y / 10.0, int(q.side)});
         }
         bool sides[2] = {};
         for (auto& m : f.members) if (m.here) {
             const Unit& u = c.units[size_t(m.unit)];
             double near = 1e9;
             bool pressed = false;
-            for (auto& [k, i] : whose) if (f.tie.shares[size_t(k)].unit == m.unit) for (auto& o : spots) if (o.side != spots[i].side) near = std::min(near, std::hypot(o.x - spots[i].x, o.y - spots[i].y));
+            for (auto& [who, i] : whose) if (who == m.unit) for (auto& o : spots) if (o.side != spots[i].side) near = std::min(near, std::hypot(o.x - spots[i].x, o.y - spots[i].y));
             for (auto& s : f.tie.shares) if (s.unit == m.unit) for (int i : s.companies) pressed |= !f.battle->companies[size_t(i)].gone() && f.battle->companies[size_t(i)].suppression > 60;
             // An attack that has been ordered needs its hours of preparation, and one ordered in the evening waits for the morning:
             // so long both sides stay, he who is to attack and he who will be attacked.

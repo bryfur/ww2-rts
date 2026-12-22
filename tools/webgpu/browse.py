@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Play the browser build without a screen:  uv run --with playwright tools/webgpu/browse.py [--args "..."] [--software] [--script FILE] [--out DIR]
 Starts tools/webgpu/serve.py and a Chromium with a profile of its own, waits for the game, then follows a script, a step a line:
-  wait SECONDS | shot NAME | move X Y | click X Y [left|right|middle] | wheel X Y NOTCHES | drag X Y X2 Y2 [button] | key NAME | hold KEY SECONDS | size W H | war SECONDS (and Space whenever a paper has stopped the clock) | canvas | memory | spent | reload
+  wait SECONDS | shot NAME | move X Y | click X Y [left|right|middle] | wheel X Y NOTCHES | drag X Y X2 Y2 [button] | key NAME | hold KEY SECONDS | size W H | war SECONDS (and Space whenever a paper has stopped the clock) | hear SECONDS NAME (NAME.wav: what the page plays; tools/webgpu/hear.py) | canvas | memory | spent | reload
 Prints what the game says. Ends with 1 if the game stops, does not start, or WebGPU complains."""
-import argparse, glob, os, pathlib, subprocess, sys, tempfile, time, urllib.parse
+import argparse, base64, glob, os, pathlib, subprocess, sys, tempfile, time, urllib.parse, wave
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
@@ -16,6 +16,7 @@ a.add_argument("--size", default="1280x720")
 a.add_argument("--out", type=pathlib.Path, default=pathlib.Path("shots/web"))
 a.add_argument("--port", type=int, default=8900)
 a.add_argument("--map", default=os.environ.get("WW2_DATA", str(pathlib.Path.home() / "ww2-data")))
+a.add_argument("--quiet-first", action="store_true", help="no sound before a click or a key, as in a browser as delivered")
 a.add_argument("--nvidia", action="store_true", help="what an NVIDIA card on Linux needs without a screen")
 a.add_argument("--line", type=float, default=0, help="as if over the internet: megabits a second")
 a.add_argument("--patience", type=float, default=180)
@@ -23,7 +24,7 @@ a = a.parse_args()
 a.out.mkdir(parents=True, exist_ok=True)
 w, h = map(int, a.size.split("x"))
 browser = os.environ.get("CHROMIUM") or sorted(glob.glob(str(pathlib.Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome")))[-1]
-flags = ["--enable-unsafe-webgpu", "--autoplay-policy=no-user-gesture-required", "--mute-audio"]
+flags = ["--enable-unsafe-webgpu", "--mute-audio"] + ([] if a.quiet_first else ["--autoplay-policy=no-user-gesture-required"])
 flags += ["--use-webgpu-adapter=swiftshader"] if a.software else ["--use-angle=vulkan", "--ignore-gpu-blocklist"] + ([] if a.nvidia else ["--enable-features=Vulkan"])
 import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # so that the browser and the server end with us
 server = subprocess.Popen([sys.executable, here / "serve.py", "--port", str(a.port), "--map", a.map, "--line", str(a.line), *(["--models", os.environ["WW2_MODELS"]] if "WW2_MODELS" in os.environ else [])], stdout=subprocess.DEVNULL)
@@ -56,6 +57,7 @@ try:
         c = p.chromium.launch_persistent_context(home, executable_path=browser, headless=True, args=flags, viewport={"width": w, "height": h}, device_scale_factor=a.density)
         cdp = c.browser.new_browser_cdp_session() if c.browser else None
         page = c.pages[0]
+        page.add_init_script(path=str(here / "hear.js"))
         page.on("console", hear)
         page.on("response", lambda r: r.status >= 400 and print(f"{r.status} {r.url}"))
         page.on("pageerror", lambda e: hear(type("M", (), {"text": "Uncaught " + str(e)})))
@@ -98,6 +100,11 @@ try:
                 print(f"{time.time() - t0:6.1f}  memory, MB: {memory(cdp) if cdp else '?'}; game's heap {page.evaluate('Module.HEAPU8 ? Module.HEAPU8.length / 1048576 : wasmMemory.buffer.byteLength / 1048576'):.0f}")
 
             elif s[0] == "size": page.set_viewport_size({"width": int(n[0]), "height": int(n[1])})
+            elif s[0] == "hear":
+                print(f"{time.time() - t0:6.1f}  sound: {page.evaluate('ww2Ear.state()')}")
+                page.evaluate("ww2Ear.on = true"); page.wait_for_timeout(n[0] * 1000); page.evaluate("ww2Ear.on = false")
+                rate = page.evaluate("ww2Ear.context ? ww2Ear.context.sampleRate : 48000")
+                with wave.open(str(a.out / (s[2] + ".wav")), "wb") as w: w.setparams((2, 2, int(rate), 0, "NONE", "")); w.writeframes(base64.b64decode(page.evaluate("ww2Tape()")))
             elif s[0] == "canvas": print(f"{time.time() - t0:6.1f}  canvas {page.evaluate('(() => { const r = canvas.getBoundingClientRect(); return [canvas.width, canvas.height, r.width, r.height, devicePixelRatio, !!document.fullscreenElement].join(\' \') })()')}")
             elif s[0] == "spent":
                 got = page.request.get(f"http://127.0.0.1:{a.port}/spent").json()

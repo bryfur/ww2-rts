@@ -50,6 +50,7 @@ struct Cast {
     bool service = false;                                       // staff, supply, workshops: not there to fight
     bool unarmed = false;                                       // wounded, prisoners, refugees
     bool works = false;                                         // on an airfield, in a hospital, at a station: they stay where they are put, Item::at[Rest]
+    bool housed = false;                                        // in a barracks or a house: nobody lights a fire
     bool escort = false;                                        // guards beside prisoners
     bool nameless = false;                                      // nobody's troops: no counter
     int men = 0;                                                // at full strength, those inside vehicles too

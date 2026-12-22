@@ -4,6 +4,7 @@
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 namespace deploy {
 using namespace campaign;
@@ -340,6 +341,32 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24;
     const calendar::Date date = calendar::dateOf(day);
     const bool young = date.month >= 11 || date.month <= 2;
+    // In peace a staff works in a house of its garrison: a division's before the staff's house of its own barracks nearest to where the war has it, that of a corps or an army in the
+    // nearest of any division within eight kilometres that has none yet. Which house it was is not looked up.
+    std::map<const battlefield::Quarter*, int> offices;         // and how many cars stand before it
+    auto peace = [&](uint8_t nation) { return !c.side(nation); };             // Glimpse has sides only of those at war
+    auto ofHome = [&](const Glimpse::Home& h) -> const std::vector<battlefield::Quarter>* {
+        if (!h.own.empty()) return &h.own;
+        const auto it = l.quarters.find(h.id);
+        return it == l.quarters.end() ? nullptr : &it->second;
+    };
+    auto nearest = [&](Point p, const std::vector<battlefield::Quarter>& all, const battlefield::Quarter*& best, double& least) {
+        for (auto& w : all) if (const double d = off({w.x, w.y}, p) + w.place * 0.01; d < least && !offices.count(&w)) least = d, best = &w;
+    };
+    for (auto& h : c.homes) if (const auto* all = ofHome(h); all && h.cell >= 0 && peace(h.nation)) {
+        const battlefield::Quarter* best = nullptr;
+        double least = 1e18;
+        nearest(middle(h.cell), *all, best, least);
+        if (best) offices[best] = 2;
+    }
+    std::vector<uint8_t> housed(c.staffs.size(), 0);
+    for (size_t i = 0; i < c.staffs.size(); ++i) if (const auto& s = c.staffs[i]; peace(s.nation)) {
+        const battlefield::Quarter* best = nullptr;
+        double least = 8000;
+        for (auto& h : c.homes) if (h.nation == s.nation) if (const auto* all = ofHome(h)) nearest(middle(s.cell), *all, best, least);
+        if (best) offices[best] = 2 + s.level, housed[i] = 1;
+    }
+    const Folk office = hour >= 8 && hour < 18 ? Office : Watch;
     auto yard = [&](const std::string& id, const battlefield::Quarter& w) {
         if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) return;
         const Chart::Yard y = chart.yard(w.x, w.y, w.place);
@@ -370,9 +397,16 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 at.put(name.c_str(), p.forward, p.left, p.turn, 0), each(p);
             }
         };
+        const auto staff = offices.find(&w);
+        auto works = [&](Layer& at, double forward, double left) {          // before its door: the sentries, the cars to one side, the rider's motorcycle to the other
+            at.men(office, forward, left);
+            for (int k = 0; k < staff->second; ++k) at.put("staff car", forward + 5, left + 9 + k * 6.5, kPi / 2);
+            at.put("motorcycle", forward + 3, left - 8, kPi / 2);
+        };
         const bool lives = home != c.homes.end(), beasts = hour == 6 || hour == 11 || hour == 17;       // fed and groomed three times a day, on Sundays too
         lay(q, motors ? "motor" : horse ? "horse" : "foot", [&](const battlefield::Piece& p) {
             if (!lives) return;
+            if (staff != offices.end() && !away && p.model == "HOUSE_2") works(q, p.forward + 9, p.left);
             const Point front{std::sin(p.turn), -std::cos(p.turn)}, side{std::cos(p.turn), std::sin(p.turn)};
             if (p.model == "HorseRail_1" && beasts) q.men(Grooms, p.forward, p.left, -1, p.turn - kPi / 2);
             if (p.model != "BarracksGarage_1" || !motors) return;
@@ -395,6 +429,12 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         }
         if (!lives) return;                                     // empty, or nobody may look
         q.men(Gate, horse || motors ? 160 : 142, 0);
+        if (staff != offices.end() && away) {                   // with its regiment under canvas, before the three tents that camp() puts there
+            const auto* all = ofHome(*home);
+            const Chart::Yard t = campOf(chart, *all, w);
+            Layer s{out, chart, mix(seed, 5), nation, t.at, t.ahead, 0};
+            works(s, 97, 0);
+        }
         if (!work || away) return;
         // Recruits by squads, three to six on the square; from March on one or two, the others are in the field.
         const uint32_t today = mix(seed, uint32_t(day), uint32_t(hour / 6));
@@ -429,7 +469,9 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     for (auto& h : c.homes) if (h.own.empty()) { if (const auto it = l.quarters.find(h.id); it != l.quarters.end()) camp(h, it->second); } else camp(h, h.own);
 
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them
-    for (auto& s : c.staffs) {
+    for (size_t i = 0; i < c.staffs.size(); ++i) {
+        const auto& s = c.staffs[i];
+        if (housed[i]) continue;
         // In a square of its own if there is one next to it, off the line: among a division's foxholes and billets nobody would find it.
         auto cost = [&](int cell) {
             const int i = c.at(cell);
@@ -447,6 +489,23 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const uint32_t seed = mix(uint32_t(s.hq), 71);
         const Point h = homes.empty() ? m : homes[seed % std::min<size_t>(homes.size(), 3)], road = chart.street(h.x, h.y, 800);
         Layer q{out, chart, seed, s.nation, roomy(chart, road, 260, 40, 24), {1, 0}, 0};
+        if (peace(s.nation)) {                                  // no barracks near: a house of the town, and nobody camps before it
+            Point house = road, door = road;
+            double near = 1e9;
+            for (int k = 1; k < 260 && near > 1e8; ++k) {       // the nearest house to the street, and where one steps out of it towards the street
+                const double a = k * 2.399963, d = 140 * std::sqrt(k / 260.0);
+                if (const Point p{road.x + std::cos(a) * d, road.y + std::sin(a) * d}; chart.cover(p.x, p.y) == sim::Buildings) house = p, near = d;
+            }
+            if (near > 1e8) house = {road.x + 12, road.y};
+            const double long_ = std::max(1.0, off(house, road));
+            const Point ahead{(road.x - house.x) / long_, (road.y - house.y) / long_};
+            for (double d = 0; d <= long_; d += 1) if (door = {house.x + ahead.x * d, house.y + ahead.y * d}; chart.cover(door.x, door.y) != sim::Buildings) break;
+            Layer o{out, chart, seed, s.nation, {door.x + ahead.x * 1.5, door.y + ahead.y * 1.5}, ahead, 0};
+            o.men(office, 0, 0);
+            for (int k = 0; k < 1 + s.level; ++k) o.put("staff car", 3, 9 + k * 6.5, kPi / 2);
+            o.put("motorcycle", 2, -8, kPi / 2);
+            continue;
+        }
         for (int k = 0; k < 3 + s.level * 2; ++k) q.put("staff car", (k % 5) * 6.5, (k / 5) * 9.0, kPi / 2);
         for (int k = 0; k < 2; ++k) q.put("motorcycle", -8 - k * 2.5, 2, kPi / 2);
         q.men(Clerks, 0, 14);

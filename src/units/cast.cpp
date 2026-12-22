@@ -1,6 +1,7 @@
 #include "cast.hpp"
 #include "packed.hpp"
 #include "looks.hpp"
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -233,6 +234,16 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
         for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, i % 3 == 1 ? officer : wire, i % 3 == 1 ? "MapRead" : i % 6 == 2 ? "Phone" : "StandEasy");
         return;
     }
+    if (service == "office") {                                  // a staff in a house: two at the door, and by day a few who come and go. The origin is a step before the door
+        const uint16_t staff = lookOf("staff officer", country, day), officer = staff ? staff : lookOf("officer", country, day), driver = lookOf("driver in uniform", country, day);
+        put(armed, 0, 0, 1.7f, 0, "Sentry"), put(armed, 0, 0, -1.7f, 0, "Sentry");
+        if (men > 0) put(body, driver, 2.2f, -6.8f, kPi / 2, "StandEasy");           // the rider beside his motorcycle
+        if (men > 0) put(body, driver, 3.0f, 7.0f, -kPi / 2, "StandEasy");           // and the general's driver
+        if (men > 1) put(body, officer, 5.0f, -1.6f, kPi / 2, "Talk"), put(body, officer, 5.0f, -0.5f, -kPi / 2, "StandEasy");
+        if (men > 0) put(body, officer, 2.6f, 2.8f, 0, "MapRead");
+        if (men > 1) put(body, officer, 9.5f, 3.0f, kPi / 2, "Talk"), put(body, lookOf("signaller", country, day), 9.5f, 4.1f, -kPi / 2, "StandEasy");
+        return;
+    }
     if (service == "gate") {                                    // two at the posts, one who walks up and down in thought, the sergeant of the guard with whoever wants in
         put(armed, 0, 5.5f, 4.2f, 0, "Sentry"), put(armed, 0, 5.5f, -4.2f, 0, "Sentry");
         put(body, lookOf("leader", country, day), 1.5f, -6.5f, kPi / 2, "Talk"), put(body, 0, 1.5f, -5.4f, -kPi / 2, "StandEasy"), put(armed, 0, -3, 5, kPi, "Sentry");
@@ -370,7 +381,8 @@ static Cast put(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
-    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "gate" || t.service == "drill" || t.service == "stables" || t.service == "garage" || t.service == "range" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
+    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "gate" || t.service == "office" || t.service == "drill" || t.service == "stables" || t.service == "garage" || t.service == "range" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
+    for (const char* in : {"gate", "office", "drill", "stables", "garage", "range"}) c.housed |= t.service == in;
     c.nameless = c.escort || c.works || (c.unarmed && t.service != "wounded");
     Maker k{c, seed};
     c.nation = t.nation;
@@ -396,6 +408,18 @@ static Cast put(const Kit& t, uint32_t seed) {
         // Guns at both ends, the engine in the middle, flat wagons in front and behind. The engine and flats count for nothing.
         std::vector<Coach> wagons = coachesOf(t.special, country);
         if (wagons.empty()) wagons = {{TrainFlat, 0, false, 8.8f}, {TrainGuns, 0, false, 10.8f}, {TrainAssault, 0, false, 9.6f}, {TrainEngine, 0, false, 10.4f}, {TrainAssault, 0, false, 9.6f}, {TrainGuns, 0, false, 10.8f}, {TrainFlat, 0, false, 8.8f}};
+        // What the battle can lose must be there: a wagon that trains.tsv does not have goes behind the engine, turned, of the same model.
+        for (size_t kind = 0; kind < 2 && kind < t.vehicles.size(); ++kind) {
+            const Model like = kind ? TrainAssault : TrainGuns;
+            const auto first = std::find_if(wagons.begin(), wagons.end(), [&](const Coach& w) { return w.like == like; });
+            if (first == wagons.end()) continue;
+            Coach more = *first;
+            more.turned = true;
+            for (auto n = std::count_if(wagons.begin(), wagons.end(), [&](const Coach& w) { return w.like == like; }); n < t.vehicles[kind].count; ++n) {
+                const auto engine = std::find_if(wagons.begin(), wagons.end(), [](const Coach& w) { return w.like == TrainEngine; });
+                wagons.insert(engine == wagons.end() ? wagons.end() : engine + 1, more);
+            }
+        }
         float s = 0;
         for (auto& w : wagons) s += w.length / 2;
         int wagon[2] = {};                                      // artillery wagons, assault wagons

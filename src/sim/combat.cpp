@@ -817,7 +817,30 @@ void Battle::pulse() {
 
 // ---- What it does to the ground -------------------------------------------------------------------------------
 // How many rounds one gun keeps up in a minute: as in data/oob/weapons.tsv, where its effect was worked out from the same.
-static float rounds(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
+static float keptUp(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
+
+int Battle::rounds(int company, int slot) const {
+    const Company& a = companies[size_t(company)];
+    if (!a.fired || a.gone()) return 0;
+    const CompanyType& ty = types[a.type];
+    int weapon = -1, n = 0;
+    if (slot < kGroups) weapon = ty.group[slot].weapon, n = weapon >= 0 ? a.arms[slot] : 0;
+    else if (const int k = (slot - kGroups) / 2; k < kKinds && ty.vehicles[k].vehicle >= 0) { const Vehicle& v = vehicles[ty.vehicles[k].vehicle]; weapon = (slot - kGroups) % 2 ? v.gun : v.weapon, n = a.running[k]; }
+    if (weapon < 0 || n <= 0) return 0;
+    const Weapon& w = weapons[weapon];
+    float d = 0;                                                // to whom it fires; a battery that follows the fire plan has nobody
+    if (a.target >= 0) { const Company& t = companies[size_t(a.target)]; d = std::hypot(float(t.x - a.x), float(t.y - a.y)) / 10; }
+    else if (ty.branch != Branch::Artillery) return 0;
+    if (d > float(w.range)) return 0;
+    // The same shares as in aim(): under fire himself, on the move, told to keep down.
+    float share = (1 - 0.85f * float(a.suppression) / 1000) * (a.moving ? a.order == Order::Assault ? 0.55f : 0.2f : 1.0f) * (a.under(Word::Down, tick) ? 0.6f : 1.0f), rate = w.rate;
+    // Nobody keeps his practical rate up for minutes, he has not the cartridges: half of it at arm's length, a fifth at 400 m, less
+    // and less beyond. No source gives a rate by range: this line is ours.
+    if (rate > 0) share *= d < 400 ? 0.5f - 0.3f * d / 400 : 0.2f - 0.12f * std::min(1.0f, (d - 400) / 800);
+    else rate = w.indirect ? keptUp(w) : w.shots;
+    const float all = float(n) * rate * share;                  // of the minute; so split that its beats add up to it
+    return int(all * float(beat + 1) / float(beats)) - int(all * float(beat) / float(beats));
+}
 
 void Battle::tear(const Volley& v) {
     const Weapon& w = weapons[v.weapon];
@@ -836,7 +859,7 @@ void Battle::tear(const Volley& v) {
     for (int g = 0; g < kGroups; ++g) if (ty.group[g].weapon == v.weapon) guns += a.arms[g];
     for (int k = 0; k < kKinds; ++k) if (ty.vehicles[k].vehicle >= 0 && (vehicles[ty.vehicles[k].vehicle].gun == v.weapon || vehicles[ty.vehicles[k].vehicle].weapon == v.weapon)) guns += a.running[k];
     // Who is under fire himself fires less.
-    const float all = float(guns) * rounds(w) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
+    const float all = float(guns) * keptUp(w) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
     const int salt = (v.weapon << 14) ^ int((v.target < 0 ? 0 : companies[size_t(v.target)].id + 1) & 0xff) << 6, n = int(all) + (unit(a.id, pRounds, salt) < all - float(int(all)));
     for (int k = 0; k < std::min(n, 64); ++k) {
         auto off = [&](int purpose) { return (unit(a.id, purpose, salt | k) + unit(a.id, purpose, salt | k | 1 << 22) - 1) * spread; };

@@ -233,6 +233,29 @@ static void orders() {
         check(b.companies[1].seen < 300 && b.companies[1].men == b.companies[1].start, "nobody shoots at what a patrol reported");
     }
     check(found == 1, "patrols find an enemy nobody can see, and only patrols do");
+    // The table of weapons is read by the names of its columns, and several hands add some: here one sees if they were mixed up.
+    auto gun = [](const char* n) { for (int i = 0; i < weaponCount(); ++i) if (std::string(weapons[i].name) == n) return weapons[i]; return Weapon{}; };
+    check(gun("rifles").rate == 10 && gun("light machine guns").rate == 100 && gun("heavy machine guns").rate == 250 && gun("105 mm howitzers").rate == 0, "small arms have their rate of fire, and only they");
+    check(gun("rifles").shell == 0 && std::abs(gun("105 mm howitzers").shell - 14.8f) < 0.01f && gun("rifles").range == 500, "and the weight of a shell is not taken for it");
+    // Rounds, for whoever draws and sounds the fight: more the nearer, none from who is silent, and the beats add up to the minute.
+    int fired[2] = {};
+    for (int far = 0; far < 2; ++far) {
+        b = field();
+        b.add("German rifle company", "g", 0, 2000, 4000, 500, 0), b.add("Polish rifle company", "p", 1, far ? 2450 : 2150, 4000, 500, 0);
+        b.companies[0].seen = b.companies[1].seen = 1000;
+        b.step(), b.step();
+        Company& g = b.companies[0];
+        check(g.fired && b.rounds(0, 0) >= 0, "a company in a fight fires");
+        g.suppression = 0;
+        for (b.beat = 0; b.beat < b.beats; ++b.beat) fired[far] += b.rounds(0, 0);
+        b.beat = 0;
+        const float d = float(b.companies[1].x - g.x) / 10, want = float(g.arms[0]) * weapons[types[g.type].group[0].weapon].rate * (d < 400 ? 0.5f - 0.3f * d / 400 : 0.2f - 0.12f * (d - 400) / 800);
+        check(std::abs(float(fired[far]) - want) <= 1, "the beats of a minute add up to it");
+        g.fired = false;
+        check(b.rounds(0, 0) == 0, "who does not fire has no rounds");
+    }
+    check(fired[0] > fired[1] * 3 / 2, "and at 150 m more than at 450");
+    printf("     a rifle company's rifles: %d rounds a minute at 150 m, %d at 450\n", fired[0], fired[1]);
     // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
     for (Order o : {Order::Move, Order::Assault}) {
         b = field();
@@ -431,7 +454,8 @@ static void promises() {
 static void beats() {
     // Six short steps make a minute, and a minute of six beats comes to much the same as a minute at once.
     double men[2] = {}, tanks[2] = {}, scared[2] = {};
-    for (uint64_t s = 1; s <= 24; ++s) for (int six = 0; six < 2; ++six) {
+    constexpr int kFights = 120;
+    for (uint64_t s = 1; s <= kFights; ++s) for (int six = 0; six < 2; ++six) {
         Battle b = brawl(s);
         b.beats = six ? 6 : 1;
         for (int k = 0; k < 200; ++k) {
@@ -440,7 +464,7 @@ static void beats() {
         }
         for (const Company& c : b.companies) { men[six] += c.start - c.men - c.captured; for (int k = 0; k < kKinds; ++k) tanks[six] += c.broken[k] + c.wrecked[k]; }
     }
-    printf("     24 fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", men[0] / 24, men[1] / 24, tanks[0] / 24, tanks[1] / 24, scared[0] / 1e5, scared[1] / 1e5);
+    printf("     %d fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", kFights, men[0] / kFights, men[1] / kFights, tanks[0] / kFights, tanks[1] / kFights, scared[0] / 1e5, scared[1] / 1e5);
     check(std::fabs(men[1] / men[0] - 1) < 0.2 && std::fabs(tanks[1] / tanks[0] - 1) < 0.2, "beats change little of what a fight costs");
 
     Battle b = field();
@@ -489,13 +513,14 @@ static void words() {
     check(east(b) > x + 500, "ten minutes later it goes on by itself");
 
     int up = 0, down = 0;
-    for (uint64_t s = 1; s <= 12; ++s) for (Word w : {Word::Halt, Word::Down}) {
+    for (uint64_t s = 1; s <= 60; ++s) for (Word w : {Word::Halt, Word::Down}) {
         b = near(Order::Move), b.seed = s;
         b.add("cavalry machine-gun squadron", "guns", 1, 3850, 4100, 600, 800);
         b.call(0, w);
         for (int k = 0; k < 9; ++k) b.step();
         (w == Word::Down ? down : up) += b.companies[0].start - b.companies[0].men;
     }
+    printf("     sixty times nine minutes before machine guns: %d men hit standing, %d lying\n", up, down);
     check(down * 4 < up * 3, "men who lie down lose fewer");
 
     b = near(Order::Move);

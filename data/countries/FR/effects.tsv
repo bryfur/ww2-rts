@@ -10,6 +10,10 @@
 #          dial KEY N%      a dial of our economy (nation::set) at so many per cent of what it is; =N: at N. Asked only while France keeps books
 # act, ID, 2   the answer between yes and no to one of our acts (papers.tsv, `later`): another course, or `wait DAYS`. `instead`: this in place of the act. Without a row it is "Not yet", and comes back in three months
 quarter	topic	choice	needs	effects	note
+1936Q2	The strikes	1	from:1936-05-04,!war:FR		
+1936Q2	The strikes	2		dial week =45 for 10	To leave it to employers and unions is missing: no rule says how long works stand still
+1936Q3	The gold franc	1	!war:FR		
+1936Q3	The gold franc	3		dial money =1000 for 8	Control of capital and trade is missing: gold that is taken out of the country is no figure of its own here
 1936Q3	Credits for arms	1	!war:FR	dial floor.tanks 150% for 8;dial steel.tanks 150% for 8;dial floor.planes 85% for 8	
 1936Q3	Credits for arms	2		dial floor.planes 140% for 8;dial steel.planes 140% for 8;dial floor.tanks 75% for 8	
 1936Q3	Credits for arms	3		dial invest.floor 170% for 8;dial floor.tanks 80% for 8;dial floor.planes 85% for 8	Concrete is missing: works do not grow out of steel yet (campaign)
@@ -25,6 +29,9 @@ quarter	topic	choice	needs	effects	note
 1938Q4	American aircraft	1	!war:FR		
 1938Q4	American aircraft	2		dial abroad.arms 50% for 6;dial invest.floor 120% for 4	
 1938Q4	American aircraft	3		dial abroad.arms 10% for 6	
+1938Q4	The forty hours	1	!war:FR		
+1938Q4	The forty hours	2		dial week =43 for 4	
+1938Q4	The forty hours	3		dial week =41 for 6	
 1939Q1	Beyond the plan	1	!war:FR		
 1939Q1	Beyond the plan	3		dial floor.planes 80% for 4;dial spares 160% for 4	Crews are missing: aircraft fly here as long as there are aircraft
 1939Q2	Moscow	1	broken:DE,!pactberlin,!alliance,!moscow,!war:FR	offer alliance 12;alarm PL 6	

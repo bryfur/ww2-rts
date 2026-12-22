@@ -235,7 +235,7 @@ private:
     campaign::Country& mine() const { campaign::Country* k = war_->books(nation_); return k ? *k : war_->home; }        // what is not kept is not shown either: others_
     const Names& names() const { return book().data->names; }
     std::string boats(const char* n) const { return std::string_view(n) == "U-boats" ? names().boats : n; }       // only Germany's are called so
-    std::string money(double thousandMillions, int digits = 0) const { return say("%.*f", digits, thousandMillions * names().rate); }
+    std::string money(double thousandMillions, int digits = 0) const { return say("%.*f", digits, thousandMillions * names().rate * 1000 / double(eco().policy.money)); }
     Economy& eco() { return war_ ? mine().economy : own_; }
     const Economy& eco() const { return war_ ? mine().economy : own_; }
     bool following() const { return war_ ? mine().following != 0 : history_->choices; }      // history's decisions are taken as they come
@@ -387,7 +387,7 @@ private:
         const Date t = dateOf(eco().today());
         p.type(x, y, (eco().peace() ? "Economy of " : "War economy of ") + names().books, 24);
         p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
-        p.sign(x, y + 22 * s, following() ? "Following the decisions " + the(names().land) + " took" : "By your own plan", 13, following() ? kFaint : kBlue);
+        p.sign(x, y + 22 * s, (following() ? "Following the decisions " + the(names().land) + " took" : "By your own plan") + (names().weak.empty() ? "" : ". Much is borrowed or estimated"), 13, following() ? kFaint : kBlue);
         const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
         if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[dateOfMonth(m->month).month - 1], dateOfMonth(m->month).year), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
@@ -438,7 +438,7 @@ private:
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        if (!first) for (auto* f : record(*book().data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
+        if (!first) for (auto* f : record(*book().data, m.month)) if (f->by.empty()) tell.push_back(f->text + cited(*book().data, *f));
         for (const char* w : {"Foreign exchange", "The forces cost", "Without work", "Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
@@ -513,7 +513,7 @@ private:
         const float top = r.y0 + 84 * s, foot = r.y1 - 60 * s;
         if (leaf_) {
             std::vector<std::string> lines = {"#" + names().land}, others;
-            auto told = [](const Fact& f) { return std::string(kMonths[dateOfMonth(f.month).month - 1]) + ". " + (f.by.empty() ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f.source + "]"; };
+            auto told = [&d = *book().data](const Fact& f) { return std::string(kMonths[dateOfMonth(f.month).month - 1]) + ". " + (f.by.empty() ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + cited(d, f); };
             for (auto* f : recordOf(*book().data, year_)) (f->by.empty() ? lines : others).push_back(told(*f));
             lines.push_back("This record is not complete.");
             if (!others.empty()) lines.push_back("#Others"), lines.insert(lines.end(), others.begin(), others.end());
@@ -586,7 +586,7 @@ private:
             out.push_back("#The forces");
             out.push_back(names().land + " has built an army of " + std::to_string(m.divisions) + " divisions, " + thousands(double(m.armour)) + " tanks and " + thousands(double(m.squadrons)) + " aircraft that fight, with " + thousands(double(m.men)) + " men under arms." + (names().german ? " They were built to attack its neighbours." : ""));
             const auto& last = eco().months().empty() ? eco().now() : eco().months().back();
-            out.push_back("It has cost " + thousands(double(last.debt) / 1e6 * names().rate) + " thousand million " + names().money + " of debt" + (names().german ? ", and there is no peace in which that could be paid back. This is no victory." : ".") + " You can play on.");
+            out.push_back("It has cost " + thousands(double(last.debt) / 1e6 * names().rate * 1000 / double(last.money)) + " thousand million " + names().money + " of debt" + (names().german ? ", and there is no peace in which that could be paid back. This is no victory." : ".") + " You can play on.");
         } else if (war_) {
             const auto& c = *war_;
             out.push_back("#The armies");
@@ -614,7 +614,7 @@ private:
             lines.push_back("What " + the(names().land) + (names().german ? " and its helpers did in the war, in all" : " did in these years"));
             int end = 0;
             for (auto& f : book().data->facts) end = std::max(end, f.month);
-            for (auto* f : record(*book().data, end)) lines.push_back(f->text + " [" + f->source + "]");
+            for (auto* f : record(*book().data, end)) lines.push_back(f->text + cited(*book().data, *f));
         } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
         // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
         const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record of", 0) == 0; });

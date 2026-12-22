@@ -101,6 +101,8 @@ struct Desk {
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
             for (auto& [id, word] : names) if (key == id) name = word;
+            if (key == "week") { t += " Men work " + std::to_string(e.value) + " hours a week" + time(e) + "."; break; }
+            if (key == "money") { t += " Our money keeps " + (e.value >= 1000 ? std::string("its worth in gold") : std::to_string(e.value / 10) + " parts in a hundred of its worth in gold") + time(e) + "."; break; }
             t += " " + name + ": " + (e.key[0] == '=' ? "set anew" : more(e.value - 100)) + time(e) + ".";
         }
         }

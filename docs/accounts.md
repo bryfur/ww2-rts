@@ -1,6 +1,6 @@
 # A war economy for each playable country
 
-Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France at war from September 1939, for its player** (`tools/nation/country_FR.py`, `data/countries/FR/economy`, `data/countries/economies.tsv`).
+Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France and Britain at war from September 1939, for their player** (`tools/nation/country_FR.py`, `country_GB.py`, `data/countries/<ID>/economy`, `data/countries/economies.tsv`).
 
 **One engine, not two.** Step A is `nation::Economy`, the engine of Germany, on a small folder of data. A script makes that folder out of `accounts.tsv` and Germany's: what the accounts give (steel, coal, oil, currency, men, floors, stocks) takes the place of
 Germany's figure; what they do not give (steel in a rifle, months to build a plant, hands to a tonne) is physics or borrowed, and every borrowed row says `borrowed`. Step B replaces borrowed rows by the country's own, one table after another. So nothing built for A is thrown away, and
@@ -44,4 +44,8 @@ of its capital, by the capitals of its neighbours. `Economy::trades()`: it buys 
 
 **France, what is put in and what comes out.** Fitted to `accounts.tsv`: the shares of steel and floor, the floors and the workers of the first day. So that tanks, shells and aircraft of September 1939 to May 1940 are within a quarter of history says nothing about the engine. That output triples by May comes from workers who
 come back into the works month by month; history had that, and more shells in March than the books can follow. What counts (`test_economy`): without tankers half the petrol is gone by June, without Lorraine half the steel, and tanks put before all else are a tenth more.
-Weak: 90 of 160 rows of `start.tsv` are borrowed; stocks of oil and steel, field guns and shells before the war are ours.
+Weak: of 206 rows of `start.tsv` some 90 are borrowed and 97 ours or worked out by us (the report says so: `weak` in names.tsv); stocks of oil and steel, field guns and shells before the war are ours.
+
+**Britain, what is put in and what comes out.** Fitted to `accounts.tsv` and `accounts_more.tsv`: the shares of steel and floor, the floors and workers of the first day, and the part of the food that is paid in dollars (`free_food`), so that the gold is nearly gone by the end of 1940. 75 of 85 of these figures are within
+20 per cent, which says nothing about the engine; the great summer of aircraft of 1940 is a third too low even so. Lend-Lease comes by its date (row `invisibles_free`) and not by what Britain or America does. What counts (`test_economy`): without tankers the petrol goes, without its greatest steel region the steel,
+tanks before all else are more tanks, and people eat what comes in month by month. Weak: the yards know submarines only, so the ships Britain builds are steel without a number; 86 of 206 rows of `start.tsv` are borrowed.

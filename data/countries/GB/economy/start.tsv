@@ -1,0 +1,208 @@
+# The United Kingdom on 1 September 1939. Written by tools/nation/country_GB.py; keys as in data/nation/start.tsv. source: a key of ../sources.tsv; ours; borrowed: Germany's figure.
+key	value	unit	source	confidence	note
+stock.coal	14783	kt	DIGEST	medium	The first count, at the end of 1939: with users and dealers, without the households
+stock.ore	1460	kt	HANCOCK	medium	2.4 million long tons, at 60 per cent of iron
+stock.steel	762	kt	HANCOCK	medium	1.0 million long tons of ingots, 3 September 1939
+stock.copper	80	kt	ours	low	A quarter of a year; the law of 1937 let the Board of Trade lay in stores
+stock.aluminium	15	kt	ours	low	
+stock.rubber	71.1	kt	ours	low	accounts_more.tsv: between two ends of a year (ABS84)
+stock.explosive	30	kt	ours	low	
+stock.avgas	600	kt	ours	low	Of 6.8 Mt of oil in all (HANCOCK); how it divides is ours, here and in the next three
+stock.petrol	1800	kt	ours	low	
+stock.diesel	900	kt	ours	low	
+stock.fueloil	3200	kt	BROWN_RN	medium	Half of it abroad
+stock.grain	8000	kt	ours	low	Wheat in the ports and mills 1.43 Mt (HANCOCK) and the harvest just brought in, 6.4 of all grain
+shells.small	45	kt	ours	low	Shells in store: not found
+shells.light	60	kt	ours	low	
+shells.heavy	70	kt	ours	low	Much of it left from 1918
+shells.armour	6	kt	ours	low	
+shells.flak	35	kt	ours	low	
+shells.bombs	55	kt	ours	low	
+capacity.mines	19900	kt	DIGEST	medium	231.3 million long tons in 1939
+capacity.oremines	365	kt	ABS84	medium	14.5 million long tons of ore in 1939, at some 30 per cent
+capacity.steelworks	1180	kt	DIGEST	medium	259 thousand long tons a week in September 1939, and a little more
+capacity.synthetic	12	kt	PAYTON	medium	Billingham
+capacity.refinery	38	kt	PAYTON	medium	Benzole and home crude: 0.55 to 0.67 Mt a year with Billingham. Crude from abroad comes in as products, by the routes
+capacity.buna	0.01	kt	ours	low	None
+capacity.smelters	2.1	kt	ours	low	Fort William; the rest comes from Canada
+capacity.powder	6.2	kt	DIGEST	medium	65.5 thousand short tons of propellants and high explosives in 1939
+floor.ammo	46	MRM	ours	low	From what was made, as all floors here
+floor.guns	12	MRM	ours	low	
+floor.tanks	12	MRM	ours	low	
+floor.trucks	74	MRM	ours	low	
+floor.planes	100	MRM	ours	low	
+floor.ships	76	MRM	ours	low	
+floor.rail	21	MRM	ours	low	
+floor.civil	470	MRM	ours	low	
+men.farm	880	thousand	ABS84	medium	0.95 million at work, June 1939; men and women by branch ours, here and below
+men.base	1240	thousand	ours	low	0.87 million in mines (ABS84), ironworks, chemicals and power
+men.arms	2300	thousand	ours	low	2.81 million worked metal in June 1939 (ABS84)
+men.build	1290	thousand	ABS84	medium	
+men.transport	1150	thousand	ABS84	medium	
+men.civil	6300	thousand	ours	low	What is left of 14.66 million men at work, without work or serving
+women.farm	70	thousand	ours	low	
+women.base	10	thousand	ours	low	
+women.arms	480	thousand	ours	low	
+women.build	20	thousand	ours	low	
+women.transport	80	thousand	ours	low	
+women.civil	4180	thousand	ours	low	5.09 million women at work or looking for it (ABS84)
+foreign.farm	460		borrowed	low	As in Germany
+foreign.base	160		borrowed	low	As in Germany
+foreign.arms	250		borrowed	low	As in Germany
+foreign.build	70		borrowed	low	As in Germany
+foreign.transport	40		borrowed	low	As in Germany
+foreign.civil	20		borrowed	low	As in Germany
+service.army	897	thousand	DIGEST	medium	30 September 1939
+service.air	193	thousand	DIGEST	medium	
+service.navy	180	thousand	DIGEST	medium	
+rm_per_worker	290		borrowed	low	As in Germany
+shell_price	3300		borrowed	low	As in Germany
+powder_per_shell	260		borrowed	low	As in Germany
+copper_home	6	kt	ours	low	Scrap
+copper_civil	12	kt	ours	low	
+rubber_civil	6	kt	ours	low	
+ore_per_steel	540		ours	low	Much scrap goes into the furnaces
+lean_ore	650		ours	low	Half the iron comes from lean home ore, for which the works are built
+lean_loss	600		borrowed	low	As in Germany
+rolled	720		borrowed	low	As in Germany
+ore_flow	640	kt	ours	low	
+ore_days	20		borrowed	low	As in Germany
+steel_returned	700		borrowed	low	As in Germany
+steel_buffer_days	35		borrowed	low	As in Germany
+export_steel	75	kt	ABS84	medium	1.17 Mt in 1939, finished
+synthetic_liquid	833		borrowed	low	As in Germany
+refinery_avgas	12		borrowed	low	As in Germany
+refinery_petrol	215		borrowed	low	As in Germany
+refinery_diesel	115		borrowed	low	As in Germany
+refinery_fueloil	250		borrowed	low	As in Germany
+mines_own_coal	65		ours	low	
+coal_railway	1200	kt	ours	low	
+coal_power	8100	kt	ours	low	Power, gas and industry
+coal_homes	3900	kt	ours	low	
+coal_export	3000	kt	DIGEST	medium	47 Mt in 1939, 27 in 1940; it ends with France
+coal_per_steel	1700		borrowed	low	As in Germany
+coal_per_oil	4500		borrowed	low	As in Germany
+miners_per_mt	39400		ours	low	773 thousand miners in coal
+steelmen_per_mt	195000		ours	low	
+chemists	250000		ours	low	
+chemists_more	25000		ours	low	
+wagons	634500		ABS84	medium	1,269,000 at half the load of a German one
+locomotives	19600		ours	low	
+wagon_turn	5000		borrowed	low	As in Germany
+loads_per_locomotive	5250		borrowed	low	As in Germany
+loads_army	120000		ours	low	
+loads_industry	511500		borrowed	low	Germany's by size, 0.55
+loads_food	566500		borrowed	low	Germany's by size, 0.55
+coal_by_rail	560		borrowed	low	
+front_turn	4600		borrowed	low	As in Germany
+transport_workers	1230	thousand	ABS84	medium	
+wagon_wear	1500		borrowed	low	As in Germany
+locomotive_wear	2000		borrowed	low	As in Germany
+rail_metres_per_1000	500		borrowed	low	As in Germany
+region_recovery	80		borrowed	low	As in Germany
+avgas_reserve	1400		borrowed	low	As in Germany
+diesel_reserve	800		borrowed	low	As in Germany
+bomb_repair	12		borrowed	low	As in Germany
+steel_per_builder	190		borrowed	low	As in Germany
+upkeep_steel	90	kt	ours	low	
+cost_mines	900		borrowed	low	As in Germany
+cost_oremines	2500		borrowed	low	As in Germany
+cost_steelworks	7000		borrowed	low	As in Germany
+cost_synthetic	11000		borrowed	low	As in Germany
+cost_refinery	3000		borrowed	low	As in Germany
+cost_buna	45000		borrowed	low	As in Germany
+cost_smelters	18000		borrowed	low	As in Germany
+cost_powder	9000		borrowed	low	As in Germany
+cost_floor	3300		borrowed	low	As in Germany
+lead_mines	12		borrowed	low	As in Germany
+lead_oremines	10		borrowed	low	As in Germany
+lead_steelworks	18		borrowed	low	As in Germany
+lead_synthetic	18		borrowed	low	As in Germany
+lead_refinery	9		borrowed	low	As in Germany
+lead_buna	15		borrowed	low	As in Germany
+lead_smelters	12		borrowed	low	As in Germany
+lead_powder	10		borrowed	low	As in Germany
+lead_floor	9		borrowed	low	As in Germany
+floor_grow_most	80		borrowed	low	As in Germany
+floor_grow_least	3200		borrowed	low	Germany's by size, 0.8
+floor_useful_most	380		borrowed	low	As in Germany
+machine_wear	22		borrowed	low	As in Germany
+machine_need	50		borrowed	low	As in Germany
+stores_per_man	12		borrowed	low	As in Germany
+parts_share	420		borrowed	low	As in Germany
+floor_move_most	90		borrowed	low	As in Germany
+floor_move_kept	880		borrowed	low	As in Germany
+floor_move_months	4		borrowed	low	As in Germany
+retool_months	2		borrowed	low	As in Germany
+ships_under_construction	420		borrowed	low	As in Germany
+comfort_floor	760		borrowed	low	As in Germany
+civil_fuel_least	190		borrowed	low	As in Germany
+civil_fuel_loss	160		borrowed	low	As in Germany
+farm_diesel_least	270		borrowed	low	As in Germany
+farm_diesel_loss	250		borrowed	low	As in Germany
+armed_enough	800		borrowed	low	As in Germany
+supplied_enough	800		borrowed	low	As in Germany
+new_men	6000		ours	low	
+farm_exempt	560		borrowed	low	As in Germany
+farm_workers	950	thousand	ABS84	medium	
+shells_wasted	12		borrowed	low	As in Germany
+urgent_share	500		borrowed	low	As in Germany
+grain_head	31		borrowed	low	As in Germany
+foreign_peace	0	thousand	ours	low	
+foreign_food	650		borrowed	low	As in Germany
+forces_food	500		borrowed	low	As in Germany
+asked_over	1150		borrowed	low	As in Germany
+training_months	3		borrowed	low	As in Germany
+trades_need	120		borrowed	low	As in Germany
+trained_reserve	380000		ours	low	Territorials and reservists who are in no division of the field army
+recruits_in_training	120000		ours	low	
+comb_to_base	250		borrowed	low	As in Germany
+wounded_return	700		borrowed	low	As in Germany
+wounded_discharged	87		borrowed	low	As in Germany
+civil_workers	10400	thousand	ours	low	
+civil_goods_1939	230000		ours	low	
+cohort_fit	360		ours	low	
+grain_need	1240	kt	ours	low	Bread and fodder: harvests and what came in, some 15 Mt a year
+harvest	6370	kt	ABS84	medium	1939: wheat 1.67, all grain 6.4 Mt
+nitrogen_to_powder	90		borrowed	low	As in Germany
+petrol_home_army	14	kt	ours	low	
+diesel_home_army	3	kt	ours	low	
+petrol_air_force	8	kt	ours	low	
+avgas_training	16	kt	ours	low	0.4 Mt for all flying in 1940 (PAYTON)
+fueloil_navy	205	kt	PAYTON	medium	2.6 Mt in 1940
+diesel_navy	8	kt	ours	low	
+petrol_civil	270	kt	PAYTON	medium	3.8 Mt on the roads in 1940
+diesel_civil	120	kt	ours	low	
+fueloil_civil	80	kt	ours	low	
+avgas_per_sortie	1100		borrowed	low	As in Germany
+sorties_per_plane	500		borrowed	low	As in Germany
+squadrons_fighters	900		ours	low	What stood on 1 September, and the plan
+squadrons_heavy_fighters	0		ours	low	
+squadrons_bombers	1050		ours	low	
+squadrons_dive_bombers	0		ours	low	
+squadrons_transports	60		ours	low	
+at_war	1		ours	low	
+buys_in_war	1		ours	low	
+fit_until	194112		ours	low	How far out/economy --fit follows the lists
+exchange	5065	MRM	FINPOL	high	503 million pounds of gold and dollars on 31 August 1939
+exchange_kept	600	MRM	ours	low	70 million pounds were left in spring 1941
+idle	1200	thousand	ABS84	high	August 1939
+export_free	200		ours	medium	Thousandths of the exports that bring dollars, Canadian ones among them
+export_dumped	400		ours	low	Whisky and cloth to America below cost, in the export drive of 1940
+abroad_metals	50	MRM	ours	low	
+abroad_food	260	MRM	ours	low	Meat, butter, sugar, tea, fruit; grain by its route
+abroad_fibres	170	MRM	ours	low	Cotton, wool, timber
+abroad_rest	90	MRM	ours	low	All together some 740 a month: 885.5 million pounds in 1939 (ABS84)
+abroad_grows	0		ours	low	
+free_metals	400		ours	low	
+free_food	340		ours	low	Chosen so that the gold goes as it went: a thousand million Reichsmark left in December 1940
+free_fibres	300		ours	low	
+free_rest	350		ours	low	
+swap_dearer	1150		ours	low	From the sterling area in place of America, dearer or farther
+swap_food	700		ours	low	
+swap_fibres	400		ours	low	
+swap_ore	500		ours	low	
+swap_oil	350		ours	low	
+swap_metals	400		ours	low	
+swap_rubber	900		ours	low	
+swap_rest	300		ours	low	

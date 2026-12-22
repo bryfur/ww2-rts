@@ -119,9 +119,17 @@ machine-gun wagon	Germany	WagonMg	1939-01-01
 machine-gun wagon	Germany	WagonMg_1936		1937-07-12
 machine-gun wagon	Germany	WagonMg_1936 WagonMg	1937-07-12	1939-01-01
 # Engineers' gear and what other armies had of these types: no dates known.
-LT vz. 35	*	Pz35_1937
-R-2 tank	*	Pz35_1937
-Swiss Panzerwagen	*	Pz38_1937
+# Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
+heavy machine	Slovakia	SlovakHmg
+20 mm anti-aircraft	Slovakia	Flak20Oerlikon
+75 mm mountain	Germany	Mountain75Gebg36	1938-06-01	
+75 mm mountain	Germany	Mountain75		1938-06-01
+old heavy MG 08	Germany	GermanHmg08
+100 mm vz. 30	Germany	Howitzer100Skoda30
+150 mm vz. 25	Germany	Howitzer150Skoda25
+LT vz. 35	*	Lt35
+R-2 tank	*	R2
+Swiss Panzerwagen	*	SwissLth
 rubber boat, small	*	BoatSmall
 rubber boat	*	BoatLarge
 assault boat	*	AssaultBoat

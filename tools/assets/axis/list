@@ -226,6 +226,9 @@ vehicle.py Car231_1940.1
 vehicle.py Pz4_1940
 vehicle.py Kfz13_1937
 vehicle.py Kfz13_1940
+vehicle.py Lt35
+vehicle.py R2
+vehicle.py SwissLth
 digits.py
 # Burnt out: one for every mark, repaint and shape of its own; NAME.2 leaves NAME_wreck.2, or NAME_wreck if there is none
 wreck.py Pz1
@@ -308,6 +311,8 @@ wreck.py PzCommand_1940.1
 wreck.py Pz2_1940
 wreck.py Pz4_1940
 wreck.py Kfz13_1940
+wreck.py Lt35
+wreck.py R2
 wreck.py Pz35_1940
 wreck.py Car222_1940
 wreck.py Car222_1940.1

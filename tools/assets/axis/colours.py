@@ -7,6 +7,8 @@ paint.SCHEMES.update({
     # The army's coat from 1927 to 1937, 'Buntfarbenanstrich': RAL 17 earth yellow, 18 brown, 28 green, sprayed in waves, another pattern on each vehicle, the borders feathered or drawn in black; the sheets left unpainted
     # (C. Ankerstjerne, 'German Armor Camouflage', panzerworld.com/german-armor-camouflage). Here feathered. Shades and shares: ours.
     'german1936': dict(c=((.335, .378, .305), (.530, .460, .325), (.368, .290, .235)), share=(.36, .30), size=2.2, soft=.045),
+    # Czech tanks: green, brown and ochre in patches, as a-guns' CZECH; Romania's R-2 in one green; the Swiss ones grey-green. Shades from memory.
+    'czech': dict(c=((.345, .375, .240), (.565, .490, .335), (.330, .245, .185)), share=(.33, .30), size=2.0, soft=.03), 'romanian': one((.370, .370, .250)), 'swiss': one((.350, .375, .330)),
     # Civil: guesses after colour photographs of streets before the war. Most cars were dark.
     'black': one((.135, .135, .140)), 'maroon': one((.315, .125, .120)), 'navy': one((.140, .180, .265)), 'bottle': one((.150, .235, .190)), 'cream': one((.735, .690, .560)), 'mouse': one((.470, .465, .440)),
     'bus_ivory': one((.760, .715, .580)), 'bus_red': one((.560, .190, .150)), 'fire_red': one((.500, .105, .090)), 'fire_green': one((.170, .260, .195)), 'machine': one((.300, .355, .330)), 'iron': one((.250, .250, .245)), 'lanz': one((.330, .380, .400)),

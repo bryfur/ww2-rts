@@ -59,8 +59,8 @@ set(WW2_SANITIZE "" CACHE STRING "sanitizers for our own code")
 set(OPT -O2)
 if(WW2_SANITIZE)
   set(OPT -O1 -g -fno-omit-frame-pointer -fsanitize=${WW2_SANITIZE} -D_GLIBCXX_ASSERTIONS)
-  if(WW2_SANITIZE MATCHES undefined)           # and numbers that do not fit where they go: every processor makes something else of them
-    list(APPEND OPT -fsanitize=float-cast-overflow -fsanitize-recover=undefined,float-cast-overflow)
+  if(WW2_SANITIZE MATCHES undefined)           # and numbers that do not fit where they go: every processor makes something else of them. What nobody has set is full of rubbish, not of zeros by luck
+    list(APPEND OPT -ftrivial-auto-var-init=pattern -fsanitize=float-cast-overflow -fsanitize-recover=undefined,float-cast-overflow)
     add_link_options(-static-libasan -static-libubsan)
   else()
     add_link_options(-static-libtsan)

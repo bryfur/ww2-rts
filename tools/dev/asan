@@ -1,5 +1,5 @@
 #!/bin/bash
-# Our own code watched while it runs: past the end of lists, freed memory, overflow, numbers that do not fit; on the graphics card too.
+# Our own code watched while it runs: past the end of lists, freed memory, what nobody has set (filled with rubbish), overflow, numbers that do not fit; on the graphics card too.
 #   tools/dev/asan [NAME...]            the tests and all play scripts, or only these (test_sim, war, hashes ...)
 #   tools/dev/asan --thread [NAME...]   two threads at one thing without a lock
 #   tools/dev/asan --built ...          with the programs of the last time
@@ -23,7 +23,7 @@ tests= plays=
 for n in "$@"; do [ -x "out/$K/$n" ] && [ "$n" != ww2 ] && tests="$tests $n" || plays="$plays $n"; done
 [ $# -gt 0 ] || { tests=$(cd out/$K && ls -d test_* hashes); plays=$(for f in tools/dev/*-test.txt; do f=${f##*/}; echo "${f%-test.txt}"; done); }
 # The driver is not built for this: it keeps what it has (no search for leaks), and what it does among its own threads is its affair.
-options="ASAN_OPTIONS=detect_leaks=0:protect_shadow_gap=0:handle_abort=1:detect_stack_use_after_return=1 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=suppressions=$PWD/tools/dev/tsan.txt:history_size=4:second_deadlock_stack=1:report_signal_unsafe=0"
+options="ASAN_OPTIONS=detect_leaks=0:protect_shadow_gap=0:handle_abort=1:malloc_fill_byte=254:max_malloc_fill_size=268435456:detect_stack_use_after_return=1 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=suppressions=$PWD/tools/dev/tsan.txt:history_size=4:second_deadlock_stack=1:report_signal_unsafe=0"
 logs=$(mktemp)
 if [ -n "$tests" ]; then
   ssh -o ControlMaster=no -o ControlPath=none bryan-ld "cd $PWD || exit; pgrep -x Wow.exe > /dev/null && { echo 'somebody is playing there: not now'; exit 3; }

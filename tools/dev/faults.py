@@ -20,7 +20,7 @@ for folder in sys.argv[1:]:
         for i, l in enumerate(lines):
             if m := re.match(r"(\S+?):(\d+):\d+: runtime error: (.*)", l):
                 what = re.sub(r"0x[0-9a-fN]+", "0x..", re.sub(r"(?<![a-z_])-?\d+(\.\d+)?(e[+-]?\d+)?", "N", re.sub(r"0x[0-9a-f]+", "0xN", m[3])))
-stack = []
+                stack = []
                 for k in lines[i + 1:i + 40]:
                     if not re.match(r"\s+#", k): break
                     stack.append(k)

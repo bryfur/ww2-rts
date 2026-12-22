@@ -566,7 +566,11 @@ void Ui::watch(app::Game& g) {
             const Company& c = b.companies[size_t(e.company)];
             Spot at{};
             g.toMap(c, at.x, at.y);
-            if (own(g, e.company)) note(e.tick, e.text, 2, at), happens(g, CompanyBreaks, e.text, at, c.battalion);
+            if (own(g, e.company)) {
+                std::string text = e.text;                      // whose it is stands above the order of battle
+                if (text.starts_with(c.name)) text.replace(0, c.name.size(), Words::bare(g, c));
+                note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
+            }
             else if (c.side != g.player && c.seen >= 600 && !late_) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
             continue;
         }
@@ -575,12 +579,15 @@ void Ui::watch(app::Game& g) {
         const Spot at = middle(n);
         auto has = [&](const char* w) { return e.text.find(w, n.name.size()) != std::string::npos; };
         const bool bad = has("back") || has("off"), good = has("takes");
-        std::string text = e.text;                              // "2. Tanks, 1st Panzer Division attacks"
-        if (n.hq >= 0) if (const std::string& h = b.headquarters[size_t(n.hq)].name; n.name.size() > h.size() + 1 && n.name.compare(n.name.size() - h.size(), h.size(), h) == 0) text.insert(n.name.size() - h.size() - 1, ",");
+        std::string text = e.text;                              // "2. Tanks attacks"; with its division where there are several here
+        int staffs = 0;
+        for (size_t h = 0; h < b.headquarters.size(); ++h) staffs += ownStaff(g, int(h));
+        const std::string name = Words::bare(g, n);
+        if (text.starts_with(n.name)) text.replace(0, n.name.size(), staffs > 1 && n.hq >= 0 && name != n.name ? name + ", " + b.headquarters[size_t(n.hq)].name.substr(0, b.headquarters[size_t(n.hq)].name.find(" (")) : name);
         note(e.tick, text, bad ? 2 : good ? 1 : 0, at);
-        if (has("attacks")) happens(g, AttackBegins, e.text, at, e.battalion);
-        if (bad) happens(g, ThrownBack, e.text, at, e.battalion);
-        if (good) happens(g, ObjectiveTaken, e.text, at, e.battalion);
+        if (has("attacks")) happens(g, AttackBegins, text, at, e.battalion);
+        if (bad) happens(g, ThrownBack, text, at, e.battalion);
+        if (good) happens(g, ObjectiveTaken, text, at, e.battalion);
     }
     late_ = false;
     known_.resize(b.companies.size(), 0), idle_.resize(b.battalions.size(), 1);
@@ -626,6 +633,7 @@ void Ui::update(app::View& v, app::Game& g) {
     tableSize_ = g.now()->companies.size(), tableFirst_ = g.now()->companies.empty() ? "" : g.now()->companies[0].name;        // it grows when somebody joins
     known_.resize(tableSize_, 0);
     std::erase_if(g.selected, [&](int i) { return size_t(i) >= tableSize_ || g.before()->companies[size_t(i)].gone(); });
+    if (briefing_ && !g.selected.empty() && g.selected != selection_) briefing_ = false;         // read, and on to work
     selection_ = g.selected;
     for (auto& [b, p] : drafts_) if (const auto& c = g.now()->battalions[size_t(b)].companies; !c.empty()) first_[b] = c[0];
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing

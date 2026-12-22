@@ -253,7 +253,7 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
 void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), marks.clear(), count = 0, ++frame_;
-    pixel_ = v.terrain.frame.pixel, clock_ = m.reel ? m.reel->now() : v.time;
+    pixel_ = float(Camera::pixel(v.h)), clock_ = m.reel ? m.reel->now() : v.time;
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);
 }

@@ -311,17 +311,17 @@ void Terrain::skies(const Weather& w, double hours) {
     gpu_->write(skies_, {.width = uint32_t(N), .height = uint32_t(N)}, pixels.data(), pixels.size());
 }
 
-void Terrain::prepare(const Camera& cam, float aspect, float height, double time, double dt) {
+void Terrain::prepare(const Camera& cam, float width, float height, float share, double time, double dt) {
     ++tick_, now_ = time;
     cam.eye(camX_, camY_, camZ_);
-    cam.matrices(aspect, frame.viewProj, frame.invViewProj);
+    cam.matrices(width / height, frame.viewProj, frame.invViewProj);
     double ex = cam.exaggeration();
     frame.exag = float(ex), frame.camZ = float(camZ_), frame.time = float(std::fmod(time, 3600.0));
-    frame.screen[0] = height * aspect, frame.screen[1] = height;
-    frame.pixel = float(2 * std::tan(Camera::kFov / 2) / height), frame.dist = float(cam.dist);
+    frame.screen[0] = width * share, frame.screen[1] = height * share;
+    frame.pixel = float(Camera::pixel(height * share)), frame.dist = float(cam.dist);
     light(cam, dt);
-    // A level is good until its cells grow past about 1.4 pixels.
-    for (int l = 0; l <= kFinest + 1; ++l) reach_[l] = float(tileSize(l) / kCells / (1.4 * frame.pixel));
+    // A level is good until its cells grow past about 1.4 pixels of the screen: nothing may jump when the share changes.
+    for (int l = 0; l <= kFinest + 1; ++l) reach_[l] = float(tileSize(l) / kCells / (1.4 * Camera::pixel(height)));
     frame.reach13 = reach_[kThings];
 
     // The shadow map: a square around what the camera looks at, in steps of whole texels so shadows don't crawl.

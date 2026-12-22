@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""A server for testing the game in a browser on this machine: tools/webgpu/serve.py [--port 8900] [--map DIR]
-Serves out/web/ with the two headers threads need, data/, and the map's folder as map/, by ranges. Listens on 127.0.0.1 only."""
-import argparse, http.server, json, os, pathlib, re, shutil, urllib.parse
+"""A server for testing the game in a browser on this machine: tools/webgpu/serve.py [--port 8900] [--map DIR] [--line MBITS]
+Serves out/web/ with the two headers threads need, data/, and the map's folder as map/, by ranges. Listens on 127.0.0.1 only.
+--line: as if over the internet, so many megabits a second for all requests together and 30 ms to the server; /spent tells what has gone over it."""
+import argparse, collections, gzip, http.server, json, os, pathlib, re, threading, time, urllib.parse
 
 root = pathlib.Path(__file__).resolve().parents[2]
 a = argparse.ArgumentParser()
@@ -9,11 +10,19 @@ a.add_argument("--port", type=int, default=8900)
 a.add_argument("--map", type=pathlib.Path, default=pathlib.Path(os.environ.get("WW2_DATA", pathlib.Path.home() / "ww2-data")))
 a.add_argument("--models", type=pathlib.Path, help="another file of models than the map folder's models.pack")
 a.add_argument("--kept", action="store_true", help="serve the copy that tools/webgpu/keep made")
+a.add_argument("--line", type=float, default=0, help="megabits a second")
 a = a.parse_args()
 page = root / ("out/play" if a.kept else "out/web")
 if a.kept: root = page
 PIECES = {"europe.map", "europe8.map", "europe.net", "models.pack"}            # read by ranges; the other files of the map go to the browser whole
 WHOLE = {"europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
+
+lock, free, spent, packed = threading.Lock(), 0.0, collections.Counter(), {}
+def pack(f):
+    """The file as a real server would send it, if that is less."""
+    k = (str(f), f.stat().st_mtime)
+    if k not in packed: b = f.read_bytes(); z = gzip.compress(b, 6); packed[k] = z if len(z) < len(b) * 0.95 else None
+    return packed[k]
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -34,23 +43,44 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         for k, v in more.items(): self.send_header(k.replace("_", "-"), v)
         self.end_headers()
 
+    def body(self, name, chunks):
+        """Send it, no faster than the line."""
+        global free
+        for b in chunks:
+            if a.line:
+                with lock: free = max(free, time.monotonic()) + len(b) * 8 / a.line / 1e6; until = free
+                time.sleep(max(0, until - time.monotonic()))
+            with lock: spent[name] += len(b)
+            self.wfile.write(b)
+
     def do_GET(self):
+        if self.path == "/spent":
+            b = json.dumps(spent).encode()
+            self.send(200, "application/json", len(b)); self.wfile.write(b)
+            return
+        if a.line: time.sleep(0.03)
         if self.path == "/files.json":
             some = [{"path": f.relative_to(root).as_posix(), "size": f.stat().st_size} for f in sorted((root / "data").rglob("*")) if f.is_file()]
             some += [{"path": "map/" + n, "size": (a.map / n).stat().st_size} for n in sorted(WHOLE) if (a.map / n).is_file()]
             b = json.dumps(some).encode()
-            self.send(200, "application/json", len(b)); self.wfile.write(b)
+            self.send(200, "application/json", len(b)); self.body("files.json", [b])
             return
         f = self.find()
         if not f or not f.is_file(): self.send(404, "text/plain", 0); return
         size, kind = f.stat().st_size, self.guess_type(str(f))
+        name = f.name if f.name in PIECES | WHOLE or f.parent == page else "data"
+        pieces = lambda o, n: iter(lambda: o.read(min(1 << 16, n - o.tell())), b"")
         with open(f, "rb") as o:
             m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
-            if not m: self.send(200, kind, size); shutil.copyfileobj(o, self.wfile, 1 << 20); return
+            if not m:
+                z = pack(f) if "gzip" in self.headers.get("Accept-Encoding", "") else None
+                if z: self.send(200, kind, len(z), Content_Encoding="gzip"); self.body(name, (z[i:i + 65536] for i in range(0, len(z), 65536)))
+                else: self.send(200, kind, size); self.body(name, pieces(o, size))
+                return
             lo = int(m[1]); hi = min(int(m[2] or size - 1), size - 1)
             if lo > hi: self.send(416, kind, 0, Content_Range=f"bytes */{size}"); return
             self.send(206, kind, hi - lo + 1, Content_Range=f"bytes {lo}-{hi}/{size}")
-            o.seek(lo); self.wfile.write(o.read(hi - lo + 1))
+            o.seek(lo); self.body(name, pieces(o, hi + 1))
 
     def log_message(self, *_): pass
 

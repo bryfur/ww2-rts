@@ -87,7 +87,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         Text::Style st, small;
         const std::string n = capitals(c.name);
         if (d <= 0) { c.shown = std::max(0.0f, c.shown - step); return; }
-        const float px = c.reach / d / terrain.frame.pixel;     // radius of the land on screen
+        const float px = c.reach / d / float(Camera::pixel(h));     // radius of the land on screen
         st.size = std::clamp(px * 0.20f, 0.0f, 34.0f * scale), st.spacing = 0.22f;
         float tw = text.width(n, st);
         if (tw > px * 2.1f) st.size *= px * 2.1f / tw, tw = px * 2.1f;

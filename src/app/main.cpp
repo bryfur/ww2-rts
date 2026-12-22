@@ -2,6 +2,7 @@
 #include "game.hpp"
 #include "labels.hpp"
 #include "play.hpp"
+#include "sharp.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdio>
@@ -33,6 +34,7 @@ struct Options {
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots, look;                      // look: where to begin, one at most
     int after = 90;                                     // with --still: frames drawn after everything has come in
+    double share = 1;                                   // of the screen's pixels each way, for the land; 0: as many as the card can do in time
     double tell = 0;                                    // print how long frames take, every so many seconds
     std::string view;                                   // show these models instead of the war; see src/app/viewer.cpp
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
@@ -75,7 +77,9 @@ private:
         float w = float(gpu_.target.width), h = float(gpu_.target.height);
         return {gpu_, terrain_, models_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080) * game_.paper, time_, dt, Format::Hdr, Format::Depth, opt_.samples};
     }
-    Image colour_, depth_, hdr_;
+    app::Sharp sharp_;
+    double share() const { return opt_.share > 0 ? opt_.share : sharp_.share(); }
+    Image colour_, depth_, hdr_;                        // the land's, `share` of the screen's size
     Textures postSet_;
     Pipeline post_;
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
@@ -90,10 +94,11 @@ private:
 };
 
 void App::targets() {
-    if (hdr_.width == gpu_.target.width && hdr_.height == gpu_.target.height) return;
+    auto part = [&](uint32_t n) { return std::max(1u, uint32_t(std::lround(n * share()))); };
+    const uint32_t w = part(gpu_.target.width), h = part(gpu_.target.height);
+    if (hdr_.width == w && hdr_.height == h) return;
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
     gpu_.destroy(postSet_);
-    const uint32_t w = std::max(1u, gpu_.target.width), h = std::max(1u, gpu_.target.height);
     if (opt_.samples > 1) colour_ = gpu_.image({.width = w, .height = h, .format = Format::Hdr, .samples = opt_.samples, .target = true});
     depth_ = gpu_.image({.width = w, .height = h, .format = Format::Depth, .samples = opt_.samples, .target = true});
     hdr_ = gpu_.image({.width = w, .height = h, .format = Format::Hdr, .target = true});
@@ -114,10 +119,10 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     const double hours = opt_.hour >= 0 ? opt_.hour : game_.minutes() / 60;
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
-    terrain_.prepare(cam_, w / h, h, time_, dt);
+    terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt);
     gpu_.stamp("stream");
     app::View v = view(dt);
-    models_.begin(terrain_.frame.pixel);
+    models_.begin(float(Camera::pixel(h)));
     for (auto& l : layers_) l->update(v, game_);
     models_.end();
     terrain_.shadows([&] { models_.draw(terrain_.land(), true); for (auto& l : layers_) l->shadow(v, game_); });
@@ -131,6 +136,7 @@ void App::render(float dt, bool text) {
 
     gpu_.pass({.colour = &gpu_.target, .clear = false});
     gpu_.use(post_, {}, {postSet_});
+    gpu_.constants(hdr_.height < gpu_.target.height ? 1.0f : 0.0f);           // fewer pixels than the screen has: draw them out finely
     gpu_.draw(3);
     if (text) {
         labels_.follow(game_.war);
@@ -156,7 +162,7 @@ void App::hud(float w, float h) {
     double lon, lat;
     map::unproject(cam_.x, cam_.y, lon, lat);
     snprintf(b, sizeof b, "%.4f° %s  %.4f° %s", std::fabs(lat), lat < 0 ? "S" : "N", std::fabs(lon), lon < 0 ? "W" : "E"), line(b);
-    snprintf(b, sizeof b, "frame %.1f ms   cpu %.2f   gpu %.2f", frameMs_, cpuMs_, gpu_.gpuMs), line(b);
+    snprintf(b, sizeof b, "frame %.1f ms   cpu %.2f   gpu %.2f   land at %.0f %%", frameMs_, cpuMs_, gpu_.gpuMs, share() * 100), line(b);
     for (auto& t : gpu_.timings) snprintf(b, sizeof b, "   %s %.2f ms", t.name, t.ms), line(b);
     auto& st = terrain_.stats;
     snprintf(b, sizeof b, "tiles %d of %d, waiting for %d", st.tiles, st.resident, st.pending), line(b);
@@ -418,6 +424,7 @@ bool App::step() {                                      // of the real game, wit
     quit |= game_.quit;
     go(dt);
     render(float(dt), true);
+    if (opt_.share <= 0 && time_ > 2 && sharp_.step(wholeMs_ / 1000, gpu_.gpuMs / 1000, cpuMs_ / 1000) && opt_.tell > 0) printf("%.1f s: the land at %.0f %%\n", time_, share() * 100);
     if (!opt_.targets.empty() && time_ > told_ + 0.1) {
         told_ = time_;
         if (FILE* f = fopen((opt_.targets + ".new").c_str(), "w")) {
@@ -434,7 +441,7 @@ void App::tell() {
     spent_[0].push_back(wholeMs_), spent_[1].push_back(cpuMs_), spent_[2].push_back(gpu_.gpuMs);
     if (time_ < toldAt_ + opt_.tell) return;
     auto at = [](std::vector<double>& v, double q) { std::sort(v.begin(), v.end()); return v[size_t(q * double(v.size() - 1))]; };
-    printf("%.0f s, from %.0f m, %ux%u: %.1f frames a second; frame median %.1f ms, 99%% %.1f; processor %.1f, %.1f; graphics card %.1f, %.1f (", time_, cam_.dist, gpu_.target.width, gpu_.target.height, double(spent_[0].size()) / (time_ - toldAt_),
+    printf("%.0f s, from %.0f m, %ux%u, land at %.0f %%: %.1f frames a second; frame median %.1f ms, 99%% %.1f; processor %.1f, %.1f; graphics card %.1f, %.1f (", time_, cam_.dist, gpu_.target.width, gpu_.target.height, share() * 100, double(spent_[0].size()) / (time_ - toldAt_),
            at(spent_[0], .5), at(spent_[0], .99), at(spent_[1], .5), at(spent_[1], .99), at(spent_[2], .5), at(spent_[2], .99));
     for (auto& t : gpu_.timings) printf("%s %.1f  ", t.name, t.ms);
     printf(") %d tiles, waiting for %d\n", terrain_.stats.tiles, terrain_.stats.pending), fflush(stdout);
@@ -454,6 +461,7 @@ void App::finish() {
 
 int main(int argc, char** argv) {
     Options o;
+    bool shared = false;
     const char* home = std::getenv("HOME");
     const char* data = std::getenv("WW2_DATA");
     o.data = data ? data : std::string(home ? home : ".") + "/ww2-data";
@@ -481,6 +489,7 @@ int main(int argc, char** argv) {
         else if (a == "--still") o.still = true;                       // pictures that can be compared bit by bit
         else if (a == "--windowed") o.windowed = true;
         else if (a == "--after") o.after = std::max(1, std::atoi(value()));
+        else if (a == "--share") o.share = std::clamp(std::atof(value()) / 100, 0.25, 1.0), shared = true;
         else if (a == "--tell") o.tell = std::atof(value());
         else if (a == "--look") {
             Shot s;
@@ -497,10 +506,11 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--share PERCENT] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }
+    if (!shared && o.shots.empty() && !o.bench && o.play.empty()) o.share = 0;       // on a screen it goes by the card
     if (o.samples != 1 && o.samples != 2 && o.samples != 4) o.samples = 4;
 #ifdef __EMSCRIPTEN__
     // Asking for the graphics card takes turns of the browser's loop, so the game begins when it has come: src/web/device.cpp.

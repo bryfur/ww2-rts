@@ -48,7 +48,7 @@ def heavy_hull(M, kind):
     for y in (.42, -.42): shackle(m, y, .66, 2.74); shackle(m, y, .70, -2.70, -1)
     m.mark('front')
     for s in (1, -1):
-        for i in range(5):                                                # broad horizontal slats of the air intakes
+        for i in range(4):                                                # broad horizontal slats of the air intakes
             z = 1.12 + .085 * i; y = 1.20 - .055 * max(0, i - 1)
             m.hexa([(-.52, s * .80, z), (-.52, s * y, z), (-1.64 + .05 * i, s * y, z), (-1.64 + .05 * i, s * .80, z)][::s], [(-.52, s * .80, z + .055), (-.52, s * (y - .03), z + .055), (-1.64 + .05 * i, s * (y - .03), z + .055), (-1.64 + .05 * i, s * .80, z + .055)][::s])
     with m.of('dark'):

@@ -18,7 +18,7 @@ def make():
     # floor low between the tracks, sponsons over them; the walls are thin and seen from both sides
     with m.core():
         m.poly([(.92, -.70, .50), (.92, .70, .50), (-1.52, .70, .50), (-1.52, -.70, .50)])
-        for s in (1, -1): m.box(-1.60, .92, *sorted((s * .68, s * 1.02)), .775, .80); m.box(-1.52, .92, *sorted((s * .68, s * .70)), .50, .78, False)
+        for s in (1, -1): m.box(-1.60, .92, *sorted((s * .68, s * 1.02)), .775, .80); m.box(-1.52, .92, *sorted((s * .67, s * .692)), .50, .78, False)
     m.box(-1.58, -1.51, -.70, .70, .50, .82, False); m.box(.90, .95, -.70, .70, .50, .86, False)
     def wall(a, b, z0a, z0b, z1a, z1b, rv=.09):
         """a plate from a to b (x, y), foot heights and top heights at either end, with thickness"""

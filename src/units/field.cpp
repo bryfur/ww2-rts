@@ -374,6 +374,24 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
     const bool quarters = known && s.form == Rest && !s.moving;
     const std::vector<Land::Yard> yards = quarters ? land.yards(s.x, s.y, 130, 24) : std::vector<Land::Yard>{};
     int parked = 0;
+    // Two squads to a yard. In a hamlet the others find themselves a place outside, apart from one another and under trees if there are any.
+    std::vector<std::pair<int, Spot>> camps;
+    auto camp = [&](int squad) {
+        for (auto& [who, at] : camps) if (who == squad) return at;
+        Spot at;
+        if (camps.size() < yards.size() * 2) {
+            const Land::Yard& y = yards[(camps.size() + size_t(seed % 5)) % yards.size()];
+            const float half = camps.size() < yards.size() ? -5.5f : 5.5f;       // one along this half of the wall, one along the other
+            at = {y.x + std::cos(y.along) * half, y.y + std::sin(y.along) * half};
+        } else for (uint32_t k = 0; k < 14; ++k) {
+            const uint32_t q = hashOf(seed, uint32_t(squad), 6 + k);
+            at = {s.x + (chance(q) - 0.5f) * 130, s.y + (chance(hashOf(q, 1)) - 0.5f) * 130};
+            land.edge(at.x, at.y, chance(hashOf(q, 2)) * 6.2832f);
+            if (std::none_of(camps.begin(), camps.end(), [&](auto& c) { return hyp(c.second.x - at.x, c.second.y - at.y) < 13; })) break;
+        }
+        camps.push_back({squad, at});
+        return at;
+    };
     const float cd = std::cos(s.dir), sd = std::sin(s.dir);
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Item& it = c.items[i];
@@ -434,16 +452,8 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             // A squad to a yard; without houses, spread out and in among the trees.
             const int squad = it.role == Item::Mount ? 40 + it.index / 10 : it.role == Item::Rifleman ? it.index : it.role == Item::Leader ? 30 : it.role == Item::Holder ? 31 + it.index / 6 : it.role == Item::Weapon ? 34 : -1;
             if (squad >= 0) {
-                const uint32_t q = hashOf(seed, uint32_t(squad), 6);
-                const float turn = chance(hashOf(h, 11)) * 6.2832f, out = (it.role == Item::Mount ? 1.5f : 1.2f) + 2.6f * std::sqrt(chance(hashOf(h, 12)));
-                Spot at;
-                if (!yards.empty()) {
-                    const Land::Yard& y = yards[(size_t(squad) * 7 + size_t(seed % 5)) % yards.size()];
-                    at = {y.x, y.y};
-                } else {
-                    at = {s.x + (chance(q) - 0.5f) * 110, s.y + (chance(hashOf(q, 1)) - 0.5f) * 110};
-                    land.edge(at.x, at.y, chance(hashOf(q, 2)) * 6.2832f);
-                }
+                const float turn = chance(hashOf(h, 11)) * 6.2832f, out = (it.role == Item::Mount ? 1.8f : 1.5f) + 3.9f * std::sqrt(chance(hashOf(h, 12)));
+                const Spot at = camp(squad);
                 p.x = at.x + std::cos(turn) * out, p.y = at.y + std::sin(turn) * out, p.h = it.role == Item::Mount ? turn : turn + kPi;
                 stand(i, p.x, p.y, 0, false, false);
                 continue;

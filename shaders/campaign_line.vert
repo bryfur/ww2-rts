@@ -3,8 +3,8 @@
 #include "common.glsl"
 // Fronts, arrows and washes over the map: triangles already in pixels.
 struct Corner { vec2 at; vec2 uv; uint a; uint b; float soft; uint kind; };
-layout(buffer_reference, scalar) readonly buffer Corners { Corner c[]; };
-layout(push_constant, scalar) uniform Push { Corners corners; vec2 screen; };
+layout(set = 1, binding = 0, std430) readonly buffer Corners { Corner c[]; } corners;
+CONSTANTS { vec2 screen; };
 layout(location = 0) out vec2 vUv;
 layout(location = 1) flat out vec4 vA;
 layout(location = 2) flat out vec4 vB;

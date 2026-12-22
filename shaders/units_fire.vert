@@ -3,8 +3,7 @@
 #include "common.glsl"
 // Smoke, dust, flashes and tracers: flat pieces turned to the camera.
 struct Sprite { vec3 at; float size; vec3 axis; float glow; uint colour; uint kind; float seed; float spin; };
-layout(buffer_reference, scalar) readonly buffer Sprites { Sprite s[]; };
-layout(push_constant, scalar) uniform Push { Frame frame; Sprites sprites; };
+layout(set = 1, binding = 0, std430) readonly buffer Sprites { Sprite s[]; } sprites;
 layout(location = 0) out vec2 vUv;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) flat out vec4 vColour;

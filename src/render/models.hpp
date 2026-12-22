@@ -26,7 +26,7 @@ public:
         uint32_t model = 0;
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
-    bool init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples, int skip, std::string& error);
+    bool init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error);
     void shutdown();
     ~Models() { shutdown(); }
 
@@ -39,10 +39,10 @@ public:
     void begin(float pixel);                            // radians per pixel
     void add(const Instance& i, float dist);
     void end();
-    void draw(VkDeviceAddress frame, VkDescriptorSet land, bool sun = false);
+    void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
-    struct ThingTile { VkDeviceAddress things; const Planted* plan; float x, y, size, fade, z0, z1; };      // corner and heights from the eye
-    struct ThingView { VkDeviceAddress frame; VkDescriptorSet land; const float (*planes)[4]; float farthest; bool sun; };
+    struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; };
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};

@@ -241,7 +241,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (inside(x, y, 0) && plain(coverAt(x, y)) != Built) return false;
             return build(k, x, y, turn, scale, uint8_t(h >> 24), -1.5f);
         };
-        for (auto& f : fronts(X, Y, size, cores)) {
+        const std::vector<Front> all = fronts(X, Y, size, cores);
+        for (auto& f : all) {
             const Core* c = coreAt(cores, X + f.x, Y + f.y);
             if (c && c->kind == Core::Square) continue;
             home = c && c->region >= 0 ? uint8_t(c->region) : around;
@@ -260,11 +261,14 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 } else if (!(f.room > 44 && up(Lotshort, scale))) up(Tenement, scale);
                 break;
             case Core::Old:                                     // one model holds two or three narrow houses; behind them, if there is room, one across the yard
-                if (up(Tenement, std::clamp(f.wide / 15.8f, 0.9f, 1.1f)) && f.room > 50 && r1 < 0.7f) up(Tenement, 0.85f, 19);
+                if (up(Tenement, std::clamp(f.wide / 15.8f, 0.75f, 1.25f)) && f.room > 50 && r1 < 0.7f) up(Tenement, 0.85f, 19);
                 break;
             case Core::Rows: if (r < 0.94f) { if (r1 < 0.25f) up(Tenement, std::clamp(f.wide / 15.8f, 0.7f, 0.85f)); else up(TownHouse, std::clamp(f.wide / 12.3f, 0.85f, 1.1f)); if (f.room > 60 && r1 > 0.6f) up(Barn, 0.55f, 18); } break;
             case Core::Villas: if (r < 0.9f) up(Villa, 0.92f + 0.12f * r1, 4 * r1); break;
-            default: if (r < 0.75f) up(Factory, 0.75f + 0.3f * r1);
+            default:                                            // works: shoulder to shoulder too, a second row behind, a tenement here and there
+                if (r > 0.95f) break;
+                if (r1 < 0.16f) { up(f.room > 44 ? Lotshort : Tenement, 1); break; }
+                if (up(Factory, std::clamp(f.wide / 52, 0.8f, 1.08f)) && f.room > 74 && r1 < 0.8f) up(Factory, 0.9f, 35);
             }
         }
         // Where a block is so great that houses found room only along its rim, streets are missing: rows of lots on the quarter's own grid.
@@ -280,6 +284,29 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 const auto x = float(c->x + u * gu - v * gv - X), y = float(c->y + u * gv + v * gu - Y);
                 if (!inside(x, y, 24) || coreAt(cores, X + x, Y + y) != c) continue;
                 lot(Lot, x, y, c->grid + (j & 1 ? kPi : 0.0f), 1, mix32(int32_t(i), int32_t(j), 85));
+            }
+        }
+        // What is still empty is filled plot by plot, turned as it fits: yards were seldom more than 15 m across.
+        float cx = 0, cy = 0;                                   // the main direction of the streets here, four times its angle
+        for (auto& f : all) if (!f.corner && f.x > 0 && f.y > 0 && f.x < size && f.y < size) cx += std::cos(4 * f.turn), cy += std::sin(4 * f.turn);
+        const float lie = std::atan2(cy, cx) / 4;
+        const auto n = int(size / 16);
+        for (int j = 0; j < n; ++j) for (int i = 0; i < n; ++i) {
+            const float x = (float(i) + 0.5f) * 16, y = (float(j) + 0.5f) * 16;
+            if (taken.at(x, y) || street.at(x, y)) continue;
+            const Core* c = coreAt(cores, X + x, Y + y);
+            if (!c || (c->kind > Core::Inner && c->kind != Core::Works)) continue;
+            home = c->region >= 0 ? uint8_t(c->region) : around;
+            const uint32_t h = mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 86);
+            if (c->kind == Core::Works) {                       // halls in the yards behind, with room for carts and rails between them
+                if (i % 4 == 1 && j % 3 == 1 && unit32(h) < 0.7f && street.free(x, y, lie, 60, 38) && taken.free(x, y, lie, 60, 38)) lot(Factory, x, y, lie + (h & 1 ? kPi : 0), 0.8f + 0.2f * unit32(h * 5), h);
+                continue;
+            }
+            bool done = false;
+            for (ThingKind k : {Lot, Lotshort, Tenement}) {
+                if (k == Lot && c->kind == Core::Old) continue;
+                for (int q = 0; q < 4 && !done; ++q) { const float turn = lie + float((q + int(h & 3)) & 3) * kPi / 2; const Footprint z = footprint(k); done = street.free(x, y, turn, z.x + 5, z.y + 5) && lot(k, x, y, turn, 1, h * 31 + uint32_t(q)); }
+                if (done) break;
             }
         }
         home = around;

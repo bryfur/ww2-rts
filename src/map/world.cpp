@@ -100,7 +100,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -766,6 +766,7 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 around(x0, y0, x1, y1, kLineReach, [&](int x, int y, float e) { put(s.kind, x, y, e); });
             }
 
+    const uint16_t shallow = toHeight(0.25f);
     const double c = cell / 10, X = ox / 10, Y = oy / 10;                                   // the same in metres
     auto close = std::make_unique<float[]>(size_t(kCoverN) * kCoverN);                      // to the edge of the nearest road, not rounded
     std::fill_n(close.get(), size_t(kCoverN) * kCoverN, 1e9f);
@@ -780,6 +781,12 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             const uint16_t bank = l.kind == River && level >= 10 ? bankOf(l, i) : 65535;      // not from afar: it reads the ground there
             around(float((l.xy[2 * i] - X) / c) + 0.5f, float((l.xy[2 * i + 1] - Y) / c) + 0.5f, float((l.xy[2 * i + 2] - X) / c) + 0.5f, float((l.xy[2 * i + 3] - Y) / c) + 0.5f, r,
                    [&](int x, int y, float e) {
+                       // In a harbour or off the coast there is no river, though mappers draw one through.
+                       if (l.kind == River && e < half && t.height[size_t(y) * kHeightN + size_t(x)] < shallow) {
+                           bool open = true;
+                           for (auto [a, b] : {std::pair{0, 0}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}}) open &= (t.cover[(size_t(std::clamp(y + b, 0, kCoverN - 1)) * kCoverN + size_t(std::clamp(x + a, 0, kCoverN - 1))) * 2] & 15) == Water;
+                           if (open) return;
+                       }
                        // The bank's height counts as distance, a metre up as six along: so the edge stays even.
                        const float up = bank == 65535 ? -1e9f : (float(t.height[size_t(y) * kHeightN + size_t(x)]) - float(bank)) * kHeightScale * 6 / float(c);
                        put(l.kind, x, y, std::max(e - half, up));

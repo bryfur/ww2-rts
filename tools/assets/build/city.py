@@ -149,5 +149,8 @@ MODELS |= set_('German', (CREAM, SAND, STONE), (PL, .88), 5, 3.6, 66, mans=(3.0,
 MODELS |= set_('French', ((1.0, .96, .86), (.98, .94, .84), STONE), (SL, .98), 6, 3.0, 70, mans=(2.9, 12), yard=STONE, wroof=(SH, .95), other='S S S S S S', over=.25, cornermans=2.9, rise=1.0, villa_=(SL, 1.0))
 MODELS |= set_('Dutch', (.92, .86, CREAM), (PN, .92), 4, 3.2, 38, yard=.90, other='W W W W W', wroof=(PN, .85))
 MODELS |= set_('Nordic', (OCHRE, (1.0, .88, .62), ROSE), (SH, .80), 5, 3.2, 30, yard=OCHRE)
+MODELS |= set_('British', (.86, .78, CREAM), (SL, .92), 4, 3.3, 34, yard=.80, other='W W W W W', wroof=(SL, .85), villa_=(SL, .95))       # London stock brick gone dark with soot
+MODELS |= set_('Russian', ((1.0, .86, .58), (.98, .80, .70), (.84, .92, .82)), (SH, (.72, .84, .76)), 4, 3.7, 22, yard=(.96, .90, .78), wroof=(SH, (.88, .62, .55)))      # sheet painted green and red
+MODELS |= set_('Mediterranean', ((1.0, .84, .58), (.98, .76, .62), (1.02, .98, .90)), (PN, 1.0), 5, 3.5, 17, yard=(.98, .88, .70), wroof=(PN, .95), other='S S S S S', villa_=(PN, 1.0))
 def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=1, kind='house' if n.startswith('Villa') else 'big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('city', build().values(), 'house')

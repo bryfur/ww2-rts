@@ -36,8 +36,8 @@ C = {
 'London': [('rows', -0.110, 51.5130, 11000, 8500, 90, None), ('inner', -0.125, 51.5130, 4300, 2300, 85, None), ('inner', -0.090, 51.5140, 1500, 900, 85, None)], 'Milano': [('inner', 9.190, 45.4650, 2500, 2300, 0, None)], 'Roma': [('inner', 12.487, 41.8990, 3000, 2400, 0, None), ('old', 12.474, 41.8980, 1100, 850, 0, None)],
 'Beograd': [('inner', 20.463, 44.8140, 1500, 950, 135, None)], 'București': [('inner', 26.099, 44.4360, 1900, 1500, 0, None)], 'Moskva': [('inner', 37.617, 55.7550, 2900, 2600, 0, None)], 'Leningrad': [('inner', 30.335, 59.9330, 3700, 2900, 0, None)], 'Kyiv': [('inner', 30.516, 50.4490, 1700, 1000, 0, None)],
 }
-STEMS = {'Polish': 'Warszawa Łódź Kraków Lwów Wilno Lublin Częstochowa Gdynia Kaunas Riga Moskva Leningrad Kyiv Beograd București', 'Prussian': 'Poznań Danzig Toruń Bydgoszcz Königsberg Stettin', 'Silesian': 'Katowice', 'German': 'Berlin Wien Praha Budapest Breslau Hamburg München Leipzig Dresden Köln Frankfurt_am_Main',
-         'French': 'Paris Bruxelles Milano Roma', 'Dutch': 'Amsterdam Rotterdam Antwerpen London', 'Nordic': 'København Oslo'}
+STEMS = {'Polish': 'Warszawa Łódź Kraków Lwów Wilno Lublin Częstochowa Gdynia Kaunas Beograd București', 'Prussian': 'Poznań Danzig Toruń Bydgoszcz Königsberg Stettin', 'Silesian': 'Katowice', 'German': 'Berlin Wien Praha Budapest Breslau Hamburg München Leipzig Dresden Köln Frankfurt_am_Main',
+         'French': 'Paris Bruxelles', 'Mediterranean': 'Milano Roma', 'Russian': 'Moskva Leningrad Kyiv', 'British': 'London', 'Dutch': 'Amsterdam Rotterdam Antwerpen', 'Nordic': 'København Oslo Riga'}
 STEM = {c.replace('_', ' '): k for k, v in STEMS.items() for c in v.split()}
 def turn(lon, lat, az): return round((90 - az + (lon - 20) * math.sin(math.radians(lat))) % 180, 1)          # the map's north leans away from true north to either side of 20 degrees east
 rows = ['# How cities were built about 1939: ellipses in which the map builds as it was then. Written by tools/assets/build/cores_table.py; all of it is ours, from general knowledge, measured from no plan. Later rows win over earlier ones.',

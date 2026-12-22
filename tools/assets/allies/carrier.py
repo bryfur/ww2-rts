@@ -19,6 +19,7 @@ def make():
     with m.core():
         m.poly([(.92, -.70, .50), (.92, .70, .50), (-1.52, .70, .50), (-1.52, -.70, .50)])
         for s in (1, -1): m.box(-1.60, .92, *sorted((s * .68, s * 1.02)), .775, .80); m.box(-1.52, .92, *sorted((s * .68, s * .70)), .50, .78, False)
+    m.box(-1.58, -1.51, -.70, .70, .50, .82, False); m.box(.90, .95, -.70, .70, .50, .86, False)
     def wall(a, b, z0a, z0b, z1a, z1b, rv=.09):
         """a plate from a to b (x, y), foot heights and top heights at either end, with thickness"""
         A, B = V((a[0], a[1], 0)), V((b[0], b[1], 0)); n = V((0, 0, 1)).cross(B - A).normalized() * t

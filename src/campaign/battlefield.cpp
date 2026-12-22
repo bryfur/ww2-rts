@@ -168,8 +168,25 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     };
     if (std::ifstream f(oob + "/../map/forts.tsv"); f) for (std::string l; std::getline(f, l);) {
         const auto v = cut(l);
-        if (l.empty() || l[0] == '#' || v.size() < 8 || v[2] != "line" || v[5] == "old" || v[5] == "disarmed") continue;
+        if (l.empty() || l[0] == '#' || v.size() < 8 || v[5] == "disarmed") continue;
         const uint8_t who = nation(v[1]);
+        const int stands = v.size() > 9 ? std::atoi(v[9].c_str()) : 0;
+        if (v[2] != "line") {                                   // works round a point look away from it; of old forts only the casemates count
+            double lon, lat;
+            map::Fort fort;
+            fort.kind = map::Fort::Area, fort.width = float(std::atof(v[3].c_str())), fort.strength = float(std::atof(v[4].c_str())), fort.xy = {0, 0};
+            if (!stands || std::sscanf(v[7].c_str(), "%lf %lf", &lon, &lat) != 2) continue;
+            map::project(lon, lat, fort.xy[0], fort.xy[1]);
+            if (v[5] == "old") { auto& r = out.rings[who]; if (!r) r = std::make_shared<std::vector<Layout::Ring>>(); r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands}); continue; }
+            auto& each = out.concrete[who];
+            if (!each) each = std::make_shared<std::vector<Works::At>>();
+            for (auto& q : map::pillboxes(fort)) {
+                const double dx = q.x - fort.xy[0], dy = q.y - fort.xy[1], far = std::max(1.0, std::hypot(dx, dy));
+                each->push_back({q.x, q.y, dx / far, dy / far, stands});
+            }
+            continue;
+        }
+        if (v[5] == "old") continue;
         std::vector<std::pair<double, double>> p;
         for (const char* s = v[7].c_str(); s && *s; s = std::strchr(s, ';') ? std::strchr(s, ';') + 1 : nullptr) if (double lon, lat, x, y; std::sscanf(s, "%lf %lf", &lon, &lat) == 2) map::project(lon, lat, x, y), p.push_back({x, y});
         for (size_t i = 0; i + 1 < p.size(); ++i) {
@@ -186,7 +203,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         auto& each = out.concrete[who];
         if (!each) each = std::make_shared<std::vector<Works::At>>();
         for (auto& q : map::pillboxes(fort)) {
-            Works::At a{q.x, q.y, 1, 0};
+            Works::At a{q.x, q.y, 1, 0, stands};
             size_t k = 0;                                       // it faces as the piece of line it belongs to
             double far = 1e18;
             for (size_t i = 0; i + 1 < p.size(); ++i) for (double t = 0; t <= 1; t += 0.05) if (const double e = std::hypot(p[i].first + (p[i + 1].first - p[i].first) * t - q.x, p[i].second + (p[i + 1].second - p[i].second) * t - q.y); e < far) far = e, k = i;
@@ -202,7 +219,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         const auto v = cut(l);
         if (l.empty() || l[0] == '#' || v.size() < 11 || (v[5] != "great" && v[5] != "small")) continue;
         for (auto& g : all) if (g.u->id == v[1]) {
-            Works::At a{0, 0, 1, 0};
+            Works::At a{0, 0, 1, 0, v[5] == "great" ? 420 : 240};      // French: ours, see forts.tsv
             map::project(std::atof(v[3].c_str()), std::atof(v[2].c_str()), a.x, a.y);
             Works& w = out.works[v[1]];
             const Works::At* by = nullptr;

@@ -55,7 +55,7 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
         const int type = c.knownAs >= 0 ? c.knownAs : plain;
         const Branch b = types[type].branch;
         const bool hard = b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette || b == Branch::Train;
-        out.push_back({float(c.knownX) / 10, float(c.knownY) / 10, worthOf(type, 0.85f, 850), type, h.mission == Mission::Attack && !hard ? 500 : 0, hard});
+        out.push_back({float(c.knownX) / 10, float(c.knownY) / 10, worthOf(type, 0.85f, 850), type, h.mission == Mission::Attack && !hard ? 500 : 0, hard, c.knownAs >= 0 ? c.knownWorks : 0});
     }
     for (const Guess& g : h.guesses) if (!g.dropped) {
         const Branch b = types[g.type].branch;
@@ -105,6 +105,7 @@ Battle Battle::believed(Side side) const {
         const int i = b.add(types[s.type].name, {}, n, int32_t(s.x), int32_t(s.y), 550, s.dug);
         Company& c = b.companies[size_t(i)];
         c.id = id++, c.men = int16_t(c.men * 9 / 10), c.updated = tick;
+        if (s.works) shelter(c, s.works), c.knownWorks = c.works;
         c.knownX = c.x, c.knownY = c.y, c.knownTick = tick, c.knownAs = c.type;
     }
     if (!b.battalions[size_t(n)].companies.empty()) {

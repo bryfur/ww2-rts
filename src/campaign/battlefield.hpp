@@ -28,9 +28,12 @@ struct Support { std::string type; int kind = 0, count = 0; };                 /
 struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; cell: where the war has the division then
 // The fortified line a garrison holds, from one end to the other, in steps of half a kilometre, and its great works with guns. A frontier guard or a
 // fortress sector keeps thirty kilometres and more, though the war has it on one square.
-struct Works { struct At { double x, y, faceX, faceY; }; int cell = -1; std::vector<At> line, great; };
+struct Works { struct At { double x, y, faceX, faceY; int stands = 0; };       // stands: sim::Company::works, 0 for a place without concrete
+    int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
     std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
+    struct Ring { double x, y, reach; int stands; };             // old forts round a town, whose casemates still stand something
+    std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
     std::map<std::string, std::vector<int>> rowsOf;

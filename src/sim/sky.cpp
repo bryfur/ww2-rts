@@ -63,9 +63,10 @@ void Battle::bomb(const Strike& s) {
         const Company& c = companies[size_t(j)];
         const float dx = float(q.x - x) / 10, dy = float(q.y - y) / 10, near = std::exp(-(dx * dx + dy * dy) / (180.0f * 180)) * float(s.aircraft);
         if (near < 0.05f) return false;
-        const float open = c.moving ? 1.0f : 0.8f - 0.65f * float(c.dug) / 1000;
+        const float open = (c.moving ? 1.0f : 0.8f - 0.65f * float(c.dug) / 1000) * (1 - 0.9f * roofed(c));
+        if (c.works) bombs(j, near, key);
         Harm& h = harm(j);
-        h.noise += int32_t(near * 3 * kPart);
+        h.noise += int32_t(near * 3 * (1 - 0.75f * roofed(c)) * kPart);
         if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart), besides[byBombs].men[int(c.side)] += double(near * 0.8f * open);
         else for (int k = 0, n = draw(near * 0.05f, c.id, 41, int(key % 1000)); k < n; ++k) h.broken[int(unit(c.id, 42, k) * kKinds)]++;
         return false;

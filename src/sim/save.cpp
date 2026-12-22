@@ -7,11 +7,11 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 the evenings of staffs
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 the evenings of staffs, 8 works, wire and mines
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 6;
+    int version = 8;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -56,6 +56,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         for (int k = 0; k < kKinds; ++k) all(c.running[k], c.broken[k], c.wrecked[k]);
         all(c.told.order, c.told.x, c.told.y, c.told.at), way(c.told.path), way(c.path);
         if (a.version >= 2) all(c.press, c.since.lost, c.since.machines, c.since.noise, c.since.flank, c.word, c.wordUntil, c.wordAt, c.resume.order, c.resume.x, c.resume.y, c.candles, c.call.word, c.call.at, c.call.target);
+        if (a.version >= 8) all(c.works, c.posts, c.wire, c.mines, c.knownWorks);
     });
     a.list(battalions, [&](Battalion& b) {
         a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);
@@ -127,6 +128,7 @@ bool Battle::sound() const {
     for (const Company& c : companies) {
         ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Left) && uint8_t(c.order) <= uint8_t(Order::FallBack);
         ok &= uint8_t(c.word) <= uint8_t(Word::Back) && uint8_t(c.call.word) <= uint8_t(Word::Back) && uint8_t(c.resume.order) <= uint8_t(Order::FallBack) && in(c.wordAt, -1, nc);
+        ok &= in(c.works, 0, 5001) && in(c.posts, 0, 101) && (c.posts > 0) == (c.works > 0) && in(c.wire, 0, 1001) && in(c.mines, 0, 1001);
         ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= 0 && c.updated <= tick + 1));
     }
     for (const Battalion& b : battalions) {
@@ -162,13 +164,13 @@ std::vector<uint8_t> Battle::save() const {
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '6') return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '8') return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '6') return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '8') return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include <functional>
+#include <string>
 using namespace sim;
 
 static int failed = 0, passed = 0;
@@ -595,8 +596,96 @@ static void staffs() {
     check(b.battalions[0].plan.empty() && b.companies[0].x == 15000, "what the player holds, the staff does not touch");
 }
 
+// Works, the men in them, and the wire before them: works.cpp.
+static void works() {
+    auto weapon = [](const char* n) { for (int i = 0; i < weaponCount(); ++i) if (!std::string(n).compare(weapons[i].name)) return punch(weapons[i]); return -1.0f; };
+    // The bands of the Polish table, single hits: 45 cm of concrete stands mortars and no field gun; class B a light howitzer; no field piece breaks D.
+    check(weapon("rifles") == 0 && weapon("heavy machine guns") == 0, "bullets do not break walls");
+    check(weapon("81 mm mortars") < 40 && weapon("75 mm field guns") > 57, "a mortar does not break a guardhouse, a field gun can");
+    check(weapon("105 mm howitzers") > 57 && weapon("105 mm howitzers") < 155, "a light howitzer breaks half a metre of concrete, not class B");
+
+    // A dozen men, dug in as deep as can be, under fire for ten minutes: without walls and with them. Losses, and how much their heads are kept down.
+    auto fire = [](const char* type, int far, int stands, int minutes, int& lost, int& down, int& left, uint32_t without = 0) {
+        lost = down = left = 0;
+        for (uint64_t s = 1; s <= 40; ++s) {
+            Battle b = field();
+            b.seed = s, b.without = without;
+            b.add(type, "fire", 0, 4000 - far, 4000, 500, 0), b.add("Polish fortress company", "post", 1, 4000, 4000, 600, 900);
+            Company& c = b.companies[1];
+            c.men = c.start = 12, c.arms[0] = c.arms[1] = c.arms[2] = c.arms[3] = 0;
+            if (stands) shelter(c, stands, 1);
+            b.fires.push_back({Side::Germany, b.tick, b.tick + minutes, 4000, 4000});
+            for (int k = 0; k < minutes; ++k) b.companies[1].seen = 900, b.companies[1].cohesion = 1000, b.changed(), b.step();
+            lost += 12 - b.companies[1].men, down += b.companies[1].suppression, left += b.companies[1].posts;
+        }
+    };
+    int lost[2], down[2], left[2];
+    fire("German machine-gun company", 600, 0, 20, lost[0], down[0], left[0]), fire("German machine-gun company", 600, 57, 20, lost[1], down[1], left[1]);
+    printf("     a dozen men under eight machine guns for twenty minutes: %.2f lost in a trench, %.2f behind walls; heads down %d and %d\n", lost[0] / 40.0, lost[1] / 40.0, down[0] / 40, down[1] / 40);
+    check(lost[1] * 2 < lost[0] && lost[1] > 0, "bullets come through the loopholes only, but some do");
+    check(down[1] < down[0] && left[1] == 40, "behind walls heads are up sooner, and the walls stand");
+    fire("German machine-gun company", 600, 57, 20, lost[1], down[1], left[1], Battle::Works);
+    check(lost[1] == lost[0], "without the rule walls are a trench");
+    int thin, stout, close, a, d;
+    fire("105 mm battery", 3500, 57, 20, a, d, thin), fire("105 mm battery", 3500, 250, 60, a, d, stout), fire("105 mm battery", 800, 57, 20, a, d, close);
+    printf("     four light howitzers on call: of 40 works with 45 cm %d stand after twenty minutes, %d where the guns see them; with two metres %d after an hour\n", thin, close, stout);
+    check(stout == 40 && thin < 36 && thin > 8, "in twenty minutes a battery finds some thin walls, and in an hour does nothing to two metres of concrete");
+    check(close < thin / 2, "and most of those it can see");
+
+    // Little heart left. In the field they run; in works they stay, until storming riflemen are at the door.
+    auto worn = [](int stands, bool door, int wire) {
+        Battle b = field();
+        b.add("Polish fortress company", "post", 1, 4000, 4000, 500, 900), b.add("German rifle company", "door", 0, door ? 3900 : 2500, 4000, 500, 0);
+        Company& c = b.companies[0];
+        c.men = c.start = 12, c.cohesion = 100, c.arms[0] = c.arms[1] = c.arms[2] = c.arms[3] = 0, c.wire = int16_t(wire);
+        if (stands) shelter(c, stands);
+        b.order(1, Order::Assault, door ? 3905 : 2505, 4000, 0);
+        b.step(), b.step();
+        return b.companies[0];
+    };
+    check(worn(0, false, 0).state == State::Routed, "worn out in the field, men run");
+    check(worn(57, false, 0).state == State::Ready && worn(57, false, 0).x == 40000, "in works they stay");
+    const Company gave = worn(57, true, 0);
+    check(gave.state == State::Gone && gave.men == 0 && gave.captured > 6, "with the enemy at the door they give up, all together");
+    check(worn(57, true, 1000).state == State::Ready, "not while there is wire between them");
+
+    // Wire: the same assault, without it, with it, and engineers before it. Minutes until somebody is within 60 m.
+    auto assault = [](const char* type, int wire, int mines, int& dead) {
+        Battle b = field();
+        b.add(type, "assault", 0, 3700, 4000, 500, 0), b.add("Polish fortress company", "post", 1, 4000, 4000, 500, 850);
+        Company& c = b.companies[1];
+        c.arms[0] = c.arms[1] = c.arms[2] = c.arms[3] = 0, c.wire = int16_t(wire), c.mines = int16_t(mines);
+        b.order(0, Order::Assault, 4000, 4000, 0);
+        int k = 0;
+        for (; k < 120 && b.companies[1].x - b.companies[0].x > 600 && !b.companies[1].gone(); ++k) b.companies[1].suppression = 0, b.companies[1].cohesion = 1000, b.companies[1].path.clear(), b.companies[1].x = 40000, b.changed(), b.step();
+        dead = b.companies[0].start - b.companies[0].men;
+        return k;
+    };
+    int free = 0, held = 0, mined = 0, sapped = 0;
+    const int t0 = assault("German rifle company", 0, 0, free), t1 = assault("German rifle company", 1000, 0, held), t2 = assault("German rifle company", 0, 1000, mined), t3 = assault("German engineer company, on foot", 1000, 0, sapped);
+    printf("     an assault over 300 m: %d minutes, %d through wire, %d for engineers; %d men lost in the last bounds without mines, %d with\n", t0, t1, t3, free, mined);
+    check(t1 >= t0 + 5 && t1 < 60, "wire holds an assault up for minutes, not for ever");
+    check(t3 < t1 && t3 >= t0, "engineers are through it sooner");
+    check(mined > free, "mines cost men"), (void)t2;
+
+    // Who marches off leaves works and wire behind; a battle with works comes back from a save as it was; what days have dug has wire.
+    Battle b = field();
+    b.add("Polish fortress company", "post", 1, 4000, 4000, 500, 1000), b.add("German rifle company", "far", 0, 2000, 4000, 500, 0);
+    check(b.companies[0].wire == 1000 && b.companies[1].wire == 0, "whoever has dug for days has wire before him");
+    shelter(b.companies[0], 155);
+    check(b.companies[0].posts > 3, "a company needs several works");
+    for (int k = 0; k < 5; ++k) b.step();
+    Battle c = field();
+    check(c.load(b.save()) && c.hash() == b.hash() && c.companies[0].works == 155 && c.companies[0].posts == b.companies[0].posts, "works are saved");
+    c.companies[0].works = 100;
+    check(c.hash() != b.hash(), "and count in the hash");
+    b.order(0, Order::Move, 5000, 4000, 0);
+    for (int k = 0; k < 5; ++k) b.step();
+    check(b.companies[0].works == 0 && b.companies[0].posts == 0 && b.companies[0].wire == 0, "nobody carries a bunker with him");
+}
+
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), shelled(), saving(), staffs();
+    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), shelled(), saving(), staffs(), works();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

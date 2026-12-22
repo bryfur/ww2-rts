@@ -270,10 +270,16 @@ void Fire::strike(const sound::Shot& s, const Moment& m, float since, uint32_t h
             if (!small && since < 1.2f) puff({e.x, e.y, e.z + (1.1f + since) * size}, (0.4f + since) * size, 0.6f, 0.58f, 0.55f, 0.4f * (1 - since / 1.2f), h);
             return;
         }
-        for (int q = 0; q < std::min<int>(s.rounds, 9); q += 2) if (const float a = since - 0.075f * float(q); a >= 0 && a < 0.7f) {
+        // Every round throws up its own spurt, in a long narrow patch along the line of fire, and the dust of them hangs a moment. [the patch is ours]
+        const float fx = s.tx - s.x, fy = s.ty - s.y, far = std::max(1.0f, std::hypot(fx, fy)), ux = fx / far, uy = fy / far, deep = s.rounds > 1 ? 2.5f + 0.014f * far : 0.0f;
+        const float wet = std::max(powder_, 1 - dry_);
+        for (int q = 0; q < std::min<int>(s.rounds, small_ ? 6 : 14); ++q) if (const float a = since - 0.075f * float(q); a >= 0 && a < 1.6f) {
             const uint32_t p = hashOf(h, uint32_t(q), 17);
-            Vec3 o = from(m, s.tx + (chance(p) - 0.5f) * 5, s.ty + (chance(hashOf(p, 1)) - 0.5f) * 5, 0);
-            add(Spray, o, (small ? 0.75f : 1.8f) * size * (0.5f + 0.6f * std::sqrt(a / 0.7f)), rgba(0.50f, 0.42f, 0.30f, (1 - a / 0.7f) * 0.8f), 0, p);
+            const float along = (chance(p) + chance(hashOf(p, 2)) - 1) * deep, over = (chance(hashOf(p, 1)) + chance(hashOf(p, 3)) - 1) * deep * 0.22f;
+            const Vec3 o = from(m, s.tx + ux * along - uy * over, s.ty + uy * along + ux * over, 0);
+            const float tall = (small ? 0.75f : 1.8f) * (0.7f + 0.7f * chance(hashOf(p, 4)));
+            if (a < 0.6f) add(Spray, o, tall * size * (0.6f + 0.7f * std::sqrt(a / 0.6f)), rgba(0.58f, 0.49f, 0.35f, (1 - a / 0.6f) * 0.95f), 0, p);
+            if (a < 1.6f && wet < 0.9f) puff({o.x + wind_.x * a, o.y + wind_.y * a, o.z + (0.25f + 0.5f * a) * tall * size}, (0.35f + 0.45f * std::sqrt(a)) * tall * size, 0.74f, 0.66f, 0.50f, 0.34f * (1 - wet) * (1 - a / 1.6f), p);
         }
         return;
     }

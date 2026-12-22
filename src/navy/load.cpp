@@ -306,7 +306,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         static const std::map<std::string, Route::Kind> kinds = {{"bulk", Route::Bulk}, {"trade", Route::Trade}, {"ocean", Route::Ocean}, {"convoy", Route::Convoy}, {"coast", Route::Coast}, {"ferry", Route::Ferry}, {"supply", Route::Supply}};
         for (auto& r : t.rows) {
             Route w;
-            w.id = t.text(r, "id"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
+            w.id = t.text(r, "id"), w.names[0] = t.text(r, "from"), w.names[1] = t.text(r, "to"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
             auto it = lane.find("route:" + w.id);
             if (it == lane.end()) { notes.push_back("lanes.tsv has no way for the route " + w.id); continue; }
             if (auto k = kinds.find(t.text(r, "kind")); k != kinds.end()) w.kind = k->second;
@@ -338,6 +338,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             book->routes.push_back(std::move(w));
         }
     } else notes.push_back("no merchant routes");
+    if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))
+        w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9;
     out.traffic.assign(book->routes.size(), {});
     // How each makes war on trade, and from when. The line of * for whoever has none of his own.
     {

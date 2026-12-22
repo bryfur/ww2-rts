@@ -112,8 +112,9 @@ void Navy::think(const Shore& s, int k) {
         if (shells < 200 && q.kind != Kind::Submarine) return set(k, {}, Why::Fuel, 0);
         // No two submarines come home on the same day: two to four weeks, by the captain and his luck [ours].
         const int stay = q.kind == Kind::Submarine ? 24 * (14 + int(14 * lot(q.ships[0], 132, q.sailed / 24))) : patience(q.kind);
-        if (out > stay && q.task.order != Order::Lay && q.task.order != Order::Support) return set(k, {}, Why::Home, 0);
+        if (out > stay && q.task.order != Order::Lay && q.task.order != Order::Support && !(q.task.order == Order::Escort && q.task.squadron < -1)) return set(k, {}, Why::Home, 0);
     }
+    if (q.task.order == Order::Escort && q.task.squadron < -1) return;      // a convoy is not left alone
 
     if (q.sea() && q.task.order == Order::Stay && q.path.size() > 1 && hour != s.first()) return;        // on its way home: that stands
 

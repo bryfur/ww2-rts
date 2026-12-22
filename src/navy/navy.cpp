@@ -412,6 +412,7 @@ void Navy::sail(const Shore& s, int k) {
         return;
     }
     case Order::Escort:
+        if (t.squadron < -1) { if (q.port >= 0) shepherd(s, k); return; }
         if (t.squadron >= 0 && size_t(t.squadron) < squadrons.size()) {
             const Squadron& o = squadrons[size_t(t.squadron)];
             if (o.port >= 0) { if (q.port < 0 && q.port != o.port) { q.task.port = o.port; head(s, k, book->ports[size_t(o.port)].at, o.port); } return; }
@@ -592,6 +593,7 @@ void Navy::plan(const Shore& s) {
     join(s);
     for (size_t i = 0; i < batteries.size(); ++i) if (Battery& b = batteries[i]; !b.given && !s.stands(b.unit, b.nation, b.at)) b.given = true;
     staffs(s);
+    if (!book->routes.empty()) escorts(s);
     for (size_t k = 0; k < squadrons.size(); ++k) {
         Squadron& q = squadrons[k];
         if (q.ships.empty()) continue;
@@ -613,7 +615,7 @@ void Navy::plan(const Shore& s) {
             sail(s, int(k));
         }
         else if (q.sea() && q.path.size() < 2) sail(s, int(k));
-        lay(s, int(k));
+        if (q.port >= 0 || !shepherd(s, int(k))) lay(s, int(k));
     }
     minefields(s);
     meetings(s);

@@ -197,7 +197,7 @@ public:
 
 // ---- Trade: src/navy/trade.cpp -----------------------------------------------------------------------------------
 struct Route {                                                  // data/oob/sea_routes.tsv; its way from lanes.tsv
-    std::string id, cargo;
+    std::string id, cargo, names[2];                            // names: of its ends
     enum Kind : uint8_t { Bulk, Trade, Ocean, Convoy, Coast, Ferry, Supply } kind = Trade;
     std::vector<Point> way;
     std::vector<double> along;                                  // metres at each point
@@ -210,11 +210,17 @@ struct Route {                                                  // data/oob/sea_
     int16_t ends[2] = {-1, -1};                                 // ports; -1: beyond the map
     uint8_t nations[2] = {0, 0};                                // whose trade it is, at either end
     int16_t looks[3] = {-1, -1, -1};                            // Book::models: what sails there
+    // data/navy/convoys.tsv: from which day of a war they sail together (-1: never), how often, in how many columns; where the escorts lie and how far they go
+    int16_t convoys = -1, gap = 48, columns = 2;
+    bool home = false;                                          // at the end of the way, not its beginning
+    double escorted = 0;                                        // metres from there
+    int many() const { return std::clamp(ships * gap / 730, 8, 40); }      // ships in a convoy
 };
-struct Traffic { int16_t open = 1000; uint8_t why = 0; int32_t sunk = 0, passed = 0; };       // thousandths of a route's ships that sail these days; Stop; so far
+constexpr double kColumns = 900, kAstern = 350;                 // metres between columns, and between ships in one
+struct Traffic { int16_t open = 1000; uint8_t why = 0; int32_t sunk = 0, passed = 0, convoys = -1; };       // thousandths of a route's ships that sail these days; Stop; so far
 enum class Stop : uint8_t { None, Ice, War, Blockade, Lost, Danger, kStops };
 const char* words(Stop s);
-struct Merchant { int route = -1, number = 0; double x = 0, y = 0; float heading = 0, speed = 0; int32_t tons = 0; uint8_t flag = 0; int16_t look = -1; bool back = false; };     // one of the many: nobody keeps her, she follows from the route and the hour
+struct Merchant { int route = -1, number = 0; double x = 0, y = 0; float heading = 0, speed = 0; int32_t tons = 0; uint8_t flag = 0; int16_t look = -1; bool back = false; int32_t convoy = -1; };     // one of the many: nobody keeps her, she follows from the route and the hour. convoy: its number on the route; -1: she sails alone
 struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to be seen any more
 
 struct Plan {                                                   // data/navy/plans.tsv: what a command means to do with a squadron when a war begins or threatens
@@ -368,6 +374,21 @@ private:
     void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who);
     bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
     Merchant merchant(int route, int64_t number, bool back, double hours) const;
+public:
+    std::string convoyed(const Squadron& q) const;             // "a convoy from Southend to Methil"; empty if it is with none
+private:
+    // A convoy: sails() is its hour of departure; station() where its middle column's head is, or a place beside that: metres ahead, metres to port.
+    // The way it has made may be negative or longer than the route.
+    struct Convoy { int route = -1; int64_t number = 0; bool back = false; };
+    double sails(const Convoy& c) const;
+    double made(const Convoy& c, double hours) const { return (hours - sails(c)) * 3600 * pace(c.route); }
+    double pace(int route) const { return book->routes[size_t(route)].knots * 0.95 * 1852 / 3600; }        // metres a second
+    Pose station(const Convoy& c, double way, double port) const;
+    static int32_t code(const Convoy& c) { return int32_t(-(2 + (c.number * 2 + c.back) * 128 + c.route)); }     // as Task::squadron of an escort
+    static Convoy convoy(int32_t code) { const int v = -code - 2; return {v % 128, v / 256, (v / 128) % 2 == 1}; }
+    bool guarded(const Convoy& c, double hours) const;          // is it where escorts go along
+    void escorts(const Shore& s);                               // finds some for the convoys that need them
+    bool shepherd(const Shore& s, int q);                       // their hour, if they are to keep station on a convoy: false when it goes its own way there
     std::vector<std::vector<int32_t>> needs_;                   // [nation][sea]: the enemy's strength at home there, looked at twice a day
     struct Shared { std::vector<Point> theirs; std::vector<double> mine; int war = -1; };        // of a nation: harbours of its enemies that count; strength of its side by sea; the hour its war began
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved

@@ -126,7 +126,7 @@ private:
     double heardTo_ = 0;
 
     // Which models stand for a broken thing: as it was, and what it can become. -1: there is none.
-    struct Look { int whole = -1, holed = -1, burning = -1, ruin = -1, flat = -1, torn = -1; float fit = 1; };
+    struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
     std::vector<Look> looks_;
     Look find(View& v, const Broken& b) {
         const render::Pack& p = v.models.pack();
@@ -146,10 +146,11 @@ private:
         if (info.plant) {
             const std::string tree = name.substr(0, name.find('_'));
             const bool needles = tree == "Pine" || tree == "Spruce" || tree == "Fir" || tree == "Larch";
-            for (const std::string& t : {tree, std::string(needles ? "Pine" : "Oak")}) { if (l.torn < 0) l.torn = any(t + "_torn"); if (l.flat < 0) l.flat = any(t + "_felled"); }
+            for (const std::string& t : {tree, std::string(needles ? "Pine" : "Oak")}) { if (l.torn < 0) l.torn = any(t + "_torn"); if (l.flat < 0) l.flat = any(t + "_thrown"); }
+            if (l.flat < 0) l.flat = any((needles ? "Pine" : "Oak") + std::string("_felled")), l.sawn = l.flat >= 0;
             return l;
         }
-        l.holed = any(stem + "_Holed"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
+        l.holed = any(stem + "_Holed"), l.half = any(stem + "_Half"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
         if (l.ruin < 0) l.ruin = any(std::string(info.name) + "_Polish_Ruin");
         if (l.ruin < 0 && info.foot.x > 9) l.ruin = any("TownHouse_Polish_Ruin");
         return l;
@@ -195,7 +196,8 @@ private:
                 return;
             }
             const auto& m = v.models.pack().models[size_t(l.flat)];
-            o.model = uint32_t(l.flat), o.yaw = b.turn, o.scale = std::clamp(tall / std::max(3.0f, m.foot[3] - m.foot[0]), 0.35f, 1.6f);
+            o.model = uint32_t(l.flat), o.yaw = b.turn, o.scale = std::clamp(tall / std::max(3.0f, l.sawn ? m.foot[3] - m.foot[0] : m.foot[3]), 0.2f, 1.8f);
+            if (l.sawn) o.at.x += std::cos(b.turn) * tall / 2, o.at.y += std::sin(b.turn) * tall / 2;
             v.models.add(o, d);
             if (const float past = age - lasts; past < 6) g.embers.push_back({b.x + std::cos(b.turn) * double(tall) * 0.6, b.y + std::sin(b.turn) * double(tall) * 0.6, 0.4f, tall * 0.35f, 1, past, b.id, Game::Ember::Dust});
             return;
@@ -228,6 +230,7 @@ private:
             return;
         }
         if (burnt > 0.12f && l.burning >= 0) put(l.burning, burnt > 0.6f, burnt - 0.5f);
+        else if (b.borne > 0.62f && l.half >= 0 && burnt < 0.12f) put(l.half, false, 0);
         else if (b.borne > 0.2f && l.holed >= 0 && burnt < 0.12f) put(l.holed, false, 0);
         else put(l.whole, true, std::max(0.20f + 0.75f * b.borne, burnt * 1.1f));
     }

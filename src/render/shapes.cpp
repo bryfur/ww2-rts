@@ -389,3 +389,31 @@ void makeWork(const Work& w, const std::function<float(float, float)>& ground, s
     }
     }
 }
+
+void makeAirfield(const Base& f, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out) {
+    Builder b{out};
+    auto place = [&](float x, float y, auto&& make) {
+        const size_t from = out.size();
+        make();
+        const float z = ground(x, y);
+        for (size_t i = from; i < out.size(); ++i) out[i].p.x += x, out[i].p.y += y, out[i].p.z += z;
+    };
+    const float edge = f.reach() * 0.74f;
+    const int sheds = f.size * 2;
+    for (int i = 0; i < sheds; ++i) place((float(i) - float(sheds - 1) / 2) * 58, edge - 14 * std::fabs(float(i) - float(sheds - 1) / 2) * 0.3f, [&] {
+        // A shed with a bowed roof and a wide door to the south.
+        const float w = 22, d = 17, h = 6;
+        b.box(-w, -d, w, d, -2, h, Boards, false);
+        const int n = 8;
+        auto arc = [&](int k) { const float a = 3.14159f * float(k) / float(n); return Vec3{-w * 1.03f * std::cos(a), 0, h + 4.6f * std::sin(a)}; };
+        for (int k = 0; k < n; ++k) {
+            const Vec3 p = arc(k), q = arc(k + 1);
+            b.face({{p.x, -d - 0.6f, p.z}, {q.x, -d - 0.6f, q.z}, {q.x, d + 0.6f, q.z}, {p.x, d + 0.6f, p.z}}, Roof, {0, 0, h - 3}, false);
+            for (float y : {-d, d}) b.face({{p.x, y, h}, {q.x, y, h}, {q.x, y, q.z}, {p.x, y, p.z}}, Boards, {0, 0, h});
+        }
+        b.box(-w + 3, -d - 0.15f, w - 3, -d, -1, h - 0.4f, Dark, false);
+    });
+    place(float(sheds) * 29 + 26, edge - 30, [&] { b.box(-7, -6, 7, 6, -2, 7, Wall1, true), b.box(-4, -4, 4, 4, 7, 11, Wall1, true), b.beam({0, 0, 11}, {0, 0, 19}, 0.2f, 0.2f, Steel); });
+    for (int i = 0; i < 2 + f.size; ++i) place(-float(sheds) * 29 - 30 - 22 * float(i % 3), edge + 6 - 16 * float(i / 3), [&] { b.house(17, 7, 2.8f, 5, Boards, 0.3f); });
+    place(-float(sheds) * 29 - 40, edge - 46, [&] { b.drum(0, 0, 4, 4, -1, 5, 10, Steel, true), b.drum(11, 0, 4, 4, -1, 5, 10, Steel, true); });         // fuel
+}

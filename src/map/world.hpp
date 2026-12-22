@@ -91,6 +91,15 @@ struct Work {
     uint8_t output = 100, damage = 0;   // per cent; set by whoever runs the economy, drawn as smoke and ruins
 };
 
+// Airfields and ports of 1939 (data/map/bases.tsv).
+struct Base {
+    bool port = false;
+    std::string name, nation, note;
+    double x = 0, y = 0;                // map metres
+    int size = 1;                       // 1 small to 5 greatest
+    float reach() const { return port ? 0.0f : 380.0f + 110.0f * float(size); }        // the field's half width, metres
+};
+
 class World {
 public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
@@ -128,6 +137,7 @@ public:
     std::vector<uint8_t> owner;                 // country id per kilometre
     uint32_t ownerSide = 0;
     std::vector<Fort> forts;
+    std::vector<Base> bases;
     std::vector<Work> works;                    // change them only through setWork()
     std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer
     uint32_t landSide = 0;
@@ -156,6 +166,7 @@ private:
     void openLand(const std::string& path);
     void openForts(const std::string& path);
     void openWorks(const std::string& path);
+    void openBases(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 

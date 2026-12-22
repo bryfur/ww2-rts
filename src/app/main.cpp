@@ -21,6 +21,7 @@ struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, windowed = false, battle = true;
+    double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots;
@@ -47,6 +48,7 @@ private:
     Options opt_;
     SDL_Window* window_ = nullptr;
     map::World world_;
+    map::Weather weather_;
     Gpu gpu_;
     Terrain terrain_;
     Text text_;
@@ -97,6 +99,8 @@ void App::render(float dt, bool text) {
     cam_.eye(ex, ey, ez);
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
+    const double hours = opt_.hour >= 0 ? opt_.hour : game_.minutes() / 60;
+    if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     terrain_.prepare(cam_, w / h, h, time_, dt);
     gpu_.stamp("stream");
     app::View v = view(dt);
@@ -337,6 +341,7 @@ int App::run(const Options& o) {
     std::string terrain = o.data + "/europe.map";
     if (!fs::exists(terrain)) terrain = o.data + "/europe8.map";
     if (!world_.open(terrain, o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -419,6 +424,8 @@ int main(int argc, char** argv) {
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
+        else if (a == "--hour") o.hour = std::atof(value());
+        else if (a == "--fair") o.hour = -2;
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--no-battle") o.battle = false;
         else if (a == "--windowed") o.windowed = true;
@@ -428,7 +435,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

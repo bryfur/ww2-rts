@@ -17,12 +17,15 @@ terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
+| `europe.sky` | The weather of every day from 1939 to 1945, by squares of 256 km | `weather.py` | Public domain |
 | `font.bin` | The letters the names need | `font.py` | |
 
 All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only when `europe.map` is missing. Without
 `europe.net`, `europe.land` or `forts.tsv` the game runs and simply lacks what is in them.
 
-Also in `data/map/`: `bases.tsv` (airfields and ports), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
+`data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
+
+Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
 ## Asking the map
 
@@ -39,8 +42,21 @@ Also in `data/map/`: `bases.tsv` (airfields and ports), `people_1939.tsv`, `mine
 | `height(x, y)`, `cover(x, y)` | The stored ground at a point |
 | `look(x, y)` | Building style, field layout, hedges, conifers |
 | `forts` | The fortifications |
+| `bridges(box, shortest)`, `bridge(id, out)` | Bridges: type, spans, deck and clearance, the load they carry, their state |
+| `setBridge(id, state)`, `bridgeStates()`, `setBridgeStates(all)` | Blow one, lay charges, build a bridge of boats; save and restore |
+| `works`, `setWork(index, output, damage)` | Great works and coalfields, their smoke and their ruins |
+| `bases` | Airfields and ports of 1939; an airfield is a meadow with its sheds on the map too |
 
 A long line comes in pieces, cut at 8 km squares; pieces of one line share an `id`, and `start` says how far along it a piece begins.
+
+`src/map/weather.hpp`: `Weather::at(hours, x, y)` gives a `Sky`: rain, low cloud, wind, temperature, mud, frost, snow, ice, and where the sun
+stands; `forecast()` what the weather men say; `Weather::going(sky, surface, mover)` how fast lorries, horses, tracks and men get on. Hours count from
+midnight before 1 September 1939 by German time. `start(seed)`: two weeks as they were, then weeks of the same season drawn from 1939–45.
+
+**Bridges.** A bridge's `id` comes from its place, so the battle and the campaign can keep states by id without knowing the map; it holds
+as long as the same `europe.net` is used. `Prepared` has charges on it, `Damaged` lets men and carts over, `Blown` nobody, `Military` is a blown bridge with a
+bridge of boats beside it (16 t). `carries()` gives tonnes for the state. Type and load are rules by length, class and region, not records.
+Over the Vistula below Kraków and the Rhine below Basel only road bridges of 1939 stand (`data/map/bridges_1939.tsv`); elsewhere later ones may.
 
 ## How it works
 
@@ -96,6 +112,7 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
 `N` below is `~/ww2-data/network`, `S` is `~/ww2-data/src`, `O` is `~/ww2-data/out`; prefix each line but the first with `tools/dev/run`.
 
     tools/map/fetch.py S                                          # plain python, no container
+    tools/map/hilda.sh S/history
     python3 tools/map/corrections.py S
     python3 tools/map/towns.py --src S --out N
     python3 tools/map/peat.py --src S --out N/peat.tif
@@ -108,12 +125,14 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
     tools/map/tools.sh N                                          # compiles osm, net and netview
     python3 tools/map/motorways.py S N/motorways.txt
     N/osm N/eu 5 S/osm-europe/*.osm.pbf                           # 5 minutes; then the .pbf files can go
-    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 5 N/towns39.tsv       # 15 minutes, 20 GB of memory
+    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 5 N/towns39.tsv data/map/bridges_1939.tsv       # 15 minutes, 20 GB of memory
+    python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
 
 `net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
 `netview` draws a piece of the network as a picture, `preview.py` the borders and names, and `check_data.py` checks `data/map/`.
-Check the result with `out/maptest O/europe.map O/europe.vec`.
+Check the result with `out/maptest O/europe.map O/europe.vec` and `out/test_weather`.
+Pictures of any hour: `out/ww2 --hour N --shot ...`; `--fair` gives a clear afternoon at the end of August.
 
 ## Sources
 
@@ -126,6 +145,7 @@ Check the result with `out/maptest O/europe.map O/europe.vec`.
 | Dams and reservoirs | Global Dam Watch 1.0 (Lehner et al. 2024) | CC BY 4.0 |
 | Land use 1939 and 2019, kinds of forest | HILDA+ 1.0 (Winkler et al. 2020) | CC BY 4.0 |
 | Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | CC BY 4.0 |
+| Weather 1939–1945 | Twentieth Century Reanalysis 3 (NOAA, CIRES, DOE) | Public domain; rain cut to 65 % by us, as the model rains too much |
 | Peat | PEATMAP (Xu et al. 2018, University of Leeds) | CC BY 4.0 |
 | People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |
 | Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
@@ -141,7 +161,7 @@ from OpenStreetMap's places. Railways with share-alike terms have their own two 
 ## Still not 1939, or not sure
 
 - **Roads** that are later but show no sign of it stay; a few old ones go with their by-pass. Nobody has checked them against
-  period maps road by road. Bridges over the great rivers are today's, less those of the roads that went.
+  period maps road by road. Bridges over other rivers than the Vistula and the Rhine are today's, less those of the roads that went.
 - **Surfaces, widths, avenues** are rules, not records.
 - **Woods** by region follow a reconstruction that is weakest before 1960. Clearings and single woods may be wrong anywhere.
 - **Towns** are circles filled with today's streets. Quarters destroyed in the war and rebuilt have their new streets.

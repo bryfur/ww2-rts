@@ -33,9 +33,9 @@ void main() {
         vec3 q = normalize(vec3(vUv * 0.9 - g * 0.55, sqrt(max(0.06, 1.0 - r * r))));
         vec3 w = normalize(vRight * q.x + vUp * q.y + cross(vRight, vUp) * q.z);
         float lit = max(dot(w, frame.sun) * 0.6 + 0.4, 0.0);
-        vec3 c = srgb(vColour.rgb) * (vec3(1.35, 1.22, 1.0) * lit + vec3(0.32, 0.38, 0.46) * (0.6 + 0.4 * w.z));
+        vec3 c = srgb(vColour.rgb) * (frame.sunlit * lit + frame.skylit * (0.6 + 0.4 * w.z));
         c += vec3(5.0, 1.5, 0.25) * glow * smoothstep(0.75, 0.1, r + (n - 0.5));
-        outColour = vec4(haze(c, vPos, frame.fog, frame.sun) * a, a);
+        outColour = vec4(haze(c, vPos, frame) * a, a);
     } else if (kind == 1u) {                    // muzzle flash
         float t = atan(vUv.y, vUv.x), spikes = 0.35 + 0.65 * noise(vec2(cos(t), sin(t)) * 2.6 + 9.0, s);
         float a = smoothstep(spikes, 0.0, r);
@@ -54,7 +54,7 @@ void main() {
         float n = cloud(vUv * 2.6 + 11.0, s), a = smoothstep(1.0, 0.25, r) * smoothstep(0.25, 0.75, n) * vColour.a;
         a *= 1.0 - exp(-length(vPos) / 250.0);  // with a kilometre of sight, a man 50 m away is still plain
         vec3 c = srgb(vColour.rgb) * 1.05;
-        outColour = vec4(haze(c, vPos, frame.fog, frame.sun) * a, a);
+        outColour = vec4(haze(c, vPos, frame) * a, a);
     } else {                                    // earth thrown up in spikes
         vec2 p = vec2(vUv.x, vUv.y * 0.5 + 0.5);
         float fan = p.x / max(0.12, 0.18 + p.y * 0.85);
@@ -63,7 +63,7 @@ void main() {
         a *= 0.55 + 0.45 * smoothstep(0.35, 0.65, cloud(vUv * vec2(5.0, 3.0) + 9.0, s + 9u));
         a *= vColour.a;
         if (a < 0.01) return;
-        vec3 c = srgb(vColour.rgb) * (vec3(1.35, 1.22, 1.0) * (0.55 + 0.35 * fan * dot(vRight, frame.sun)) + vec3(0.32, 0.38, 0.46) * 0.7);
-        outColour = vec4(haze(c, vPos, frame.fog, frame.sun) * a, a);
+        vec3 c = srgb(vColour.rgb) * (frame.sunlit * (0.55 + 0.35 * fan * dot(vRight, frame.sun)) + frame.skylit * 0.7);
+        outColour = vec4(haze(c, vPos, frame) * a, a);
     }
 }

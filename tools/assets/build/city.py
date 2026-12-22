@@ -48,7 +48,7 @@ def lot(total=40.0, front={}, side=1, wings=(4, 3.2, 5.6), rear=None, yard=OCHRE
                     H = q.get('st', 3.4) * q.get('n', 5) + .7; R = H + (q['mans'][0] + 1.0 if q.get('mans') else (b - a) / 2 * math.tan(math.radians(q.get('pitch', 17)))) ; far(m, (-W / 2, a, W / 2, b, H, R, (a + b) / 2), q.get('wall', CREAM), q.get('roof', (SH, .88)))
             else:
                 m.put(house(l, **front), 0, (0, -total / 2 + fd / 2, 0))
-                if rear: m.put(house(l, **{**dict(deep=9.6, blind=True, first='w w d w w', other='w w w w w', flues=(-6.9, 6.9), fire=.3, over=.25), **rear, **(dict(other='w w w') if l == 2 else {})}), 0, (0, y1 + rd / 2, 0))
+                if rear: m.put(house(l, **{**dict(deep=9.6, blind=True, first='w w d w w', other='w w w w w', flues=(-6.9, 6.9), fire=.3, over=.25), **rear, **(dict(other='w w' if both else 'w w w') if l == 2 else {})}), 0, (0, y1 + rd / 2, 0))
             for s in ((side, -side) if both else (side,)):
                 L = y1 - y0
                 if l == 3:

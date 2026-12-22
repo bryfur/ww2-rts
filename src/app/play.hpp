@@ -52,6 +52,11 @@ public:
                 int h = 0, m = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
+            } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
+                const std::string n = a.at(0).substr(1);
+                auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == n; }); };
+                for (int i = 0; i < 60 * 600 && !there() && !g.paused; ++i) run(1 / 60.0);
+                if (!there()) printf("NEVER %s\n", a[0].c_str()), good_ = false;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {
@@ -59,12 +64,14 @@ public:
                 std::replace(who.begin(), who.end(), '_', ' ');
                 size_t i = 0;
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
-                if (g.now() && (who == "attack" || who == "tanks")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country
+                if (g.now() && (who == "attack" || who == "tanks" || who == "march")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;
                     for (size_t k = 0; k < g.now()->companies.size(); ++k) {
                         const auto &c = g.now()->companies[k], &b = g.before()->companies[k];
+                        const int far = std::abs(c.x - b.x) + std::abs(c.y - b.y);
+                        if (who == "march") { if (!c.gone() && !c.fired && c.suppression < 20 && c.order != sim::Order::Assault && far > 500 && far > best) best = far, i = k; continue; }
                         const bool tanks = sim::types[c.type].vehicles[0].vehicle >= 0;
-                        if (c.gone() || c.order != sim::Order::Assault || tanks != (who == "tanks") || std::abs(c.x - b.x) + std::abs(c.y - b.y) < 100 || g.now()->ground.coverAt(c.x / 10, c.y / 10) != sim::Open) continue;
+                        if (c.gone() || c.order != sim::Order::Assault || tanks != (who == "tanks") || far < 100 || g.now()->ground.coverAt(c.x / 10, c.y / 10) != sim::Open) continue;
                         if (c.suppression > best) best = c.suppression, i = k;
                     }
                     if (best >= 0) printf("%s, %02d:%02d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60);

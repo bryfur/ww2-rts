@@ -136,7 +136,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float gx = r.x1 - 12 * s;
     for (int i = 9; i >= 1; --i) {                              // control groups, as tabs
-        std::erase_if(groups_[i], [&](int c) { return g.now()->companies[size_t(c)].gone(); });
+        std::erase_if(groups_[i], [&](int c) { return g.before()->companies[size_t(c)].gone(); });
         if (groups_[i].empty()) continue;
         Rect tab{gx - 14 * s, r.y0 + 12 * s, gx, r.y0 + 29 * s};
         bool on = groups_[i] == g.selected;
@@ -177,11 +177,11 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         int alive = 0, held = 0, bad = 0, firing = 0;
         sim::Branch kind = Branch::Rifle;
         for (int i : n.companies) {
-            const Company& c = g.now()->companies[size_t(i)];
+            const Company& c = g.before()->companies[size_t(i)];
             if (i == n.companies[0]) kind = types[c.type].branch;
             share += strength(c) / float(n.companies.size());
             if (c.gone()) continue;
-            ++alive, held += c.held, bad += c.state == State::Routed || c.state == State::Withdrawing, firing += c.fired;
+            ++alive, held += g.now()->companies[size_t(i)].held, bad += c.state == State::Routed || c.state == State::Withdrawing, firing += c.fired;
             fine += float(c.cohesion) / 1000;
         }
         const uint32_t ink = alive ? kInk : alpha(kFaint, 0.6f);
@@ -241,7 +241,7 @@ void Ui::unitSheet(Paint& p, app::Game& g) {
 }
 
 void Ui::companySheet(Paint& p, app::Game& g, int i) {
-    const Company& c = g.now()->companies[size_t(i)];
+    const Company& c = g.before()->companies[size_t(i)];        // the minute that has been seen: a loss is not written down before it happens
     const CompanyType& t = types[c.type];
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s;
     int lines = 1;
@@ -257,7 +257,7 @@ void Ui::companySheet(Paint& p, app::Game& g, int i) {
     p.unit(x + 14 * s, y0 + 27 * s, 20 * s, t.branch, kInk, alpha(kPaper, 0));
     p.type(x + 38 * s, y, c.name, 17);
     p.sign(x + 38 * s, y + 16 * s, capital(t.name), 12.5f, kFaint);
-    if (c.held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
+    if (g.now()->companies[size_t(i)].held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     y = y0 + 50 * s;
     p.t.box(x, y, r, y + l, alpha(kInk, 0.6f));
     y += 17 * s;
@@ -296,12 +296,12 @@ void Ui::companySheet(Paint& p, app::Game& g, int i) {
 void Ui::groupSheet(Paint& p, app::Game& g) {
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s;
     const int open = openBattalion(g);
-    const Battle& b = *g.now();
+    const Battle &b = *g.now(), &seen = *g.before();
     const size_t show = std::min<size_t>(g.selected.size(), 10);
     std::string title = open >= 0 ? b.battalions[size_t(open)].name : say("%zu companies", g.selected.size());
     int men = 0, start = 0, run = 0, broken = 0, burnt = 0;
     for (int i : open >= 0 ? b.battalions[size_t(open)].companies : g.selected) {
-        const Company& c = b.companies[size_t(i)];
+        const Company& c = seen.companies[size_t(i)];
         men += c.men, start += c.start;
         for (int k = 0; k < kKinds; ++k) run += c.running[k], broken += c.broken[k], burnt += c.wrecked[k];
     }
@@ -329,13 +329,13 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
     for (auto& q : words) p.type(x, y, q, 13.5f, kBlue), y += 16 * s;
     for (size_t k = 0; k < show; ++k) {
         const int i = g.selected[k];
-        const Company& c = b.companies[size_t(i)];
+        const Company& c = seen.companies[size_t(i)];
         const Rect row{x0 + 5 * s, y - 13 * s, r + 7 * s, y + 7 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         p.unit(x + 9 * s, y - 3 * s, 11 * s, types[c.type].branch, kInk, alpha(kPaper, 0));
         p.sign(x + 25 * s, y + 1.5f * s, c.name, 13);
         const bool bad = c.state != State::Ready;
-        if (c.held) p.t.frame(x + 103 * s, y - 6 * s, x + 110 * s, y + 1 * s, 1.2f * s, kBlue);
+        if (b.companies[size_t(i)].held) p.t.frame(x + 103 * s, y - 6 * s, x + 110 * s, y + 1 * s, 1.2f * s, kBlue);
         p.type(x + 184 * s, y + 1.5f * s, state(c), 12, bad ? kRed : kInk, Right);
         p.gauge({r - 62 * s, y - 7 * s, r, y + 1 * s}, strength(c), strength(c) < 0.55f ? kRed : alpha(kInk, 0.75f));
         hots_.push_back({row, [this, &g, i] { select(g, {i}, false); }, {}, "company:" + c.name});
@@ -639,7 +639,7 @@ void Ui::tag(Paint& p, app::Game& g) {
     uint32_t ink = kInk;
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
     else if (g.hovered >= 0 && !marked(g, g.hovered)) {
-        const Company& c = g.now()->companies[size_t(g.hovered)];
+        const Company& c = g.before()->companies[size_t(g.hovered)];
         if (c.side == g.player) a = c.name, b = state(c);
         else if (c.seen >= 600) a = capital(types[c.type].name), b = state(c), ink = kRed;
         else a = "Unidentified", ink = kRed;

@@ -87,7 +87,7 @@ Every row names a key from `sources.tsv`; `ours` means we made the figure up to 
 
 ## How close it comes, and what that is worth
 
-Steel, ammunition, tanks and aircraft stay within 20 % of the sourced yearly figures up to 1943 (aircraft of 1944 are 24 % under). This is no proof:
+Steel, ammunition, tanks and aircraft stay within 20 % of the sourced yearly figures up to 1943 (aircraft of 1944 are 25 % under). This is no proof:
 our constants and the shares marked `fit` were chosen so that it would. It shows that the rules can carry the
 historical war with one set of shares that add up to a whole, and gives a base from which other decisions depart.
 
@@ -101,7 +101,7 @@ is better than another in everything.
 
 ## Known faults
 
-- Ore stocks run 30 to 55 % under the sourced figures up to 1942, stocks of aviation spirit 37 to 47 % under from late 1941 (74 % at the end of 1944).
+- Ore stocks run 30 to 55 % under the sourced figures up to 1942 and are three times too high at the end of 1944, stocks of aviation spirit 37 to 47 % under from late 1941 (74 % at the end of 1944).
 - About 600,000 t of copper came from occupied countries (SCHERNER, our reckoning). The report says so; the rules do not follow it, so copper is tighter here than it was.
 - Too much ammunition is left over: 3.3 million tonnes at the end of 1944. Output has a source, the use by the army from 1942 has one; what flak and bombers used is ours and probably too low.
 - The field army is short of a third of its men from autumn 1944; how short it really was we have not sourced.

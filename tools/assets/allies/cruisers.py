@@ -4,7 +4,8 @@ A9:  length 5.79, width 2.50, height 2.65; track 0.271 with 78 links      onwar.
 A10: length 5.51 (5.59), width 2.54, height 2.59 (2.65)                   en.wikipedia (Cruiser Mk II)
 A13: length 6.02, width 2.54, height 2.59; track 0.246 with 119 links     onwar.com (Cruiser Tank Mk. III), en.wikipedia
 places of everything on A9 and A13: measured on the four-view drawings shown at onwar.com (A13 by K. Musgrave)
-A10: drawn on the A9's measures without the two machine-gun turrets, with its plain front and bolted plates: the difference is a guess of +-8 cm
+A10: on the A9's measures; its broad front, the steps of the bow, lamps and machine gun after a photograph of the one at Bovington and one on the
+  move (en.wikipedia, Cruiser Mk II), +-6 cm
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *; from gear import *; from fit import *; from british import *; import mats, sheet
@@ -22,7 +23,7 @@ def heavy_hull(M, kind):
         if a9:
             m.hexa([(2.18, -.27, 1.08), (2.18, .27, 1.08), (.90, .27, 1.08), (.90, -.27, 1.08)], [(1.84, -.23, 1.56), (1.84, .23, 1.56), (.90, .23, 1.56), (.90, -.23, 1.56)], False)
         else:
-            with m.of(rivet=.10): m.hexa([(1.86, -.86, 1.08), (1.86, .86, 1.08), (.90, .88, 1.08), (.90, -.88, 1.08)], [(1.72, -.80, 1.60), (1.72, .80, 1.60), (.90, .84, 1.62), (.90, -.84, 1.62)], False)
+            with m.of(rivet=.10): m.hexa([(.90, -.99, 1.09), (1.66, -.99, 1.09), (2.02, -.72, 1.09), (2.02, .72, 1.09), (1.66, .99, 1.09), (.90, .99, 1.09)], [(.90, -.93, 1.625), (1.62, -.93, 1.60), (1.95, -.68, 1.585), (1.95, .68, 1.585), (1.62, .93, 1.60), (.90, .93, 1.625)], False)      # wide, its corners cut off
         # engine room: louvred cheeks over the tracks, roof falling to the rear
         m.hexa([(-.50, -.82, 1.09), (-.50, .82, 1.09), (-1.66, .82, 1.09), (-1.66, -.82, 1.09)], [(-.50, -.80, 1.56), (-.50, .80, 1.56), (-1.36, .80, 1.56), (-1.36, -.80, 1.56)], False)
         m.prism([(-1.60, 1.10), (-1.36, 1.55), (-1.50, 1.52), (-2.12, 1.22), (-2.14, 1.10)], -.62, .62)
@@ -34,17 +35,21 @@ def heavy_hull(M, kind):
             with m.of('dark'), m.drawn(): m.box(-.075, .075, -.015, .01, .055, .059)
         with m.at((1.45, 0, 1.56)): m.panel(-.42, .32, -.20, .20, .015); m.handle(.1, 0)
     else:
-        with m.frame((1.79, .12, 1.34), (0, 1, 0), (.52, 0, .14)):
-            m.box(-.20, .20, -.14, .16, 0, .03, False, .01); m.box(-.10, .10, -.04, .07, .028, .055, False, .01)
-            with m.of('dark'), m.drawn(): m.box(-.075, .075, .0, .025, .055, .059)
-        with m.frame((1.79, -.45, 1.34), (0, 1, 0), (.52, 0, .14)): ball(m, .08, .13, .03, .28, 10)
-        with m.at((1.30, .12, 1.61)): m.panel(-.25, .28, -.22, .22, .02); m.handle(.1, .1)
-        with m.at((1.30, -.45, 1.61)): m.panel(-.25, .28, -.22, .22, .02); m.handle(.1, .1)
+        n = (.50, 0, .07)
+        with m.frame((1.985, .02, 1.35), (0, 1, 0), n):                 # driver's flap in the middle, a second look-out left, the machine gun right
+            m.box(-.18, .18, -.12, .14, 0, .03, False, .01); m.box(-.10, .10, -.03, .06, .028, .055, False, .01); m.box(.36, .56, -.05, .07, 0, .03, False, .01); m.hinge(-.1, .15, .1, .016); m.hinge(.1, .15, .1, .016)
+            with m.of('dark'), m.drawn(): m.box(-.075, .075, .0, .025, .055, .059); m.box(.39, .53, .0, .02, .03, .034)
+            for y in (-.21, .21): m.rivets((-.64, y, 0), (.62, y, 0), (0, 0, 1), .09, .05)
+        with m.frame((1.985, -.46, 1.35), (0, 1, 0), n): ball(m, .09, .15, .03, .32, 12); M.place('muzzle_hull', (2.38, -.46, 1.41))
+        with m.at((1.45, .10, 1.605)): m.panel(-.25, .28, -.22, .22, .02); m.handle(.1, .1)
+        with m.at((1.45, -.45, 1.605)): m.panel(-.25, .28, -.22, .22, .02); m.handle(.1, .1)
+        with m.frame((2.48, 0, .955), (-.56, 0, .30), (.30, 0, .56)):   # four steps across the whole bow
+            for i in range(4): m.box(-.25 + .15 * i, -.17 + .15 * i, -.76, .76, 0, .045, False, .015)
         for s in (1, -1):
             for x in (.72, .20, -.32): m.rivets((x, s * .905, 1.14), (x, s * .905, 1.62), (0, s, 0), .11, .06)
     with m.frame((2.48, 0, .955), (-.56, 0, .30), (.30, 0, .56)):         # cooling slits in the bow
-        for i in range(3): m.box(-.14 + .13 * i, -.09 + .13 * i, -.28, .28, 0, .03, False, .012)
-    for y in (.62, -.62): headlamp(m, 2.44, y, 1.12, .125, (2.30, y, .98))
+        for i in range(3) if a9 else (): m.box(-.14 + .13 * i, -.09 + .13 * i, -.28, .28, 0, .03, False, .012)
+    for y in (.62, -.62) if a9 else (.98, -.98): headlamp(m, 2.44 if a9 else 2.20, y, 1.12 if a9 else 1.27, .125, (2.30 if a9 else 2.10, y, .98 if a9 else 1.14))
     for y in (.42, -.42): shackle(m, y, .66, 2.74); shackle(m, y, .70, -2.70, -1)
     m.mark('front')
     for s in (1, -1):

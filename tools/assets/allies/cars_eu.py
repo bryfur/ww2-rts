@@ -1,12 +1,16 @@
-"""Armoured cars of the smaller armies: Landsverk L-180 family (Netherlands M 36 and M 38, Ireland) and the Hungarian 39 M Csaba.
-Run: tools/assets/blender tools/assets/allies/cars_eu.py [Csaba]
+"""Armoured cars of the smaller armies: Landsverk L-180 family (Netherlands M 36 and M 38, Ireland) and the Hungarian 39 M Csaba and
+the Slovak OA vz. 30.
+Run: tools/assets/blender tools/assets/allies/cars_eu.py [Csaba|OA30]
 
 Landsverk: 5.86 x 2.24 x 2.28                                                        en.wikipedia (Landsverk L-180)
   places: read off a side photograph of an L-181 of Lithuania and photographs of a Dutch M 38 in a museum (the same page), scaled by the
   length; the picture is a little askew, so +-10 cm
 Csaba: 4.52 x 2.10 x 2.27                                                            tanks-encyclopedia.com (as quoted by a search page)
   shape after two photographs of 1941 (en.wikipedia, Fortepan); wheelbase, the bow and most measures between are a guess of +-10 cm
-paint: Dutch and Irish cars plain dark green; Hungary dark green with red-brown and ochre patches; the tones are ours; no emblems
+OA vz. 30: 4.02 x 1.52 x 2.02                                                         en.wikipedia (OA vz. 30)
+  shape after a photograph of a Slovak column in Ukraine (the same page); wheelbase, stern and mudguards behind a guess of +-10 cm
+paint: Dutch and Irish cars plain dark green; Hungary and Slovakia dark green with
+  red-brown and ochre patches; the tones are ours; Slovakia's white double cross as on that photograph
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *; from gear import *; from fit import *; from wheeled import *; import mats, sheet
@@ -168,9 +172,77 @@ def csaba(M):
     M.place('exhaust', (-2.34, -.62, .62), turn=math.pi); M.place('hitch', (-2.32, 0, .72), turn=math.pi); M.place('smoke', (-1.6, 0, 1.35))
 
 
+def oa30(M):
+    """a tall plated body on Tatra's light six-wheeled lorry: short sloping bonnet over an air-cooled engine, broad round mudguards"""
+    m = M.part('hull'); R = .385; XF, X1, X2 = 1.34, -.62, -1.44
+    stations(m, [(1.94, [(.30, .50), (.33, .74)]), (1.02, [(.50, .44), (.52, 1.10)]), (.92, [(.60, .44), (.62, 1.14)]), (.62, [(.69, .44), (.63, 1.47)]), (-1.36, [(.69, .44), (.63, 1.47)]), (-1.88, [(.56, .56), (.47, 1.32)])], .085)
+    m.mark('body')
+    with m.frame((.77, 0, 1.305), (0, 1, 0), (.33, 0, .30)):                          # driver right, gunner left; y runs up
+        m.box(-.42, -.10, -.07, .09, 0, .03, False, .01); m.hinge(-.26, .10, .12, .018)
+        with m.of('dark'), m.drawn(): m.box(-.37, -.15, -.02, .03, .03, .034)
+        with m.at((.28, -.01, 0)): m.disc(.13, .02, 12); m.dome(.085, .07, 10, 2, .012)
+    with m.at((.83, .28, 1.33)): mg(m, .40, .013, .020)
+    with m.frame((1.48, 0, .927), (-.92, 0, .36), (.36, 0, .92)): m.panel(-.36, .40, -.30, .30, .014); m.handle(-.2, 0); m.hinge(.41, .2, .1, .014, 90); m.hinge(.41, -.2, .1, .014, 90); m.rivets((-.40, -.33, 0), (.40, -.46, 0), (0, 0, 1), .08, .03); m.rivets((-.40, .33, 0), (.40, .46, 0), (0, 0, 1), .08, .03)
+    with m.frame((1.94, 0, .62), (0, 1, 0), (1, 0, 0)): m.disc(.06, .035, 9)
+    for s in (1, -1):
+        for i in range(4):                                                             # gills of the engine
+            with m.frame((1.45 - .11 * i, s * (.42 + .022 * i), .72), (1, -s * .21, 0), (.21, s, 0)): m.box(-.03, .03, -.12, .12, 0, .02, False, .008)
+        for x in (.60, -.28, -1.34): m.rivets((x, s * .688, .50), (x, s * .638, 1.42), (0, s, .06), .09, .035)
+        with m.frame((.18, s * .665, 1.22), (1, 0, 0), (0, s, .06)): m.box(-.07, .07, -.03, .03, 0, .03, False, .008)
+        with m.frame((-.75, s * .665, 1.22), (1, 0, 0), (0, s, .06)): m.box(-.07, .07, -.03, .03, 0, .03, False, .008)
+        headlamp(m, 1.02, s * .56, .98, .07, (.98, s * .53, .92))
+    with m.both():
+        arch(m, XF, R + .01, R + .12, .34, .77, 6, 150, 8, .07, [(.86, .50), (.70, .44)])
+        g = [(-.10, .48), (-.16, .70), (-.32, .86), (-.60, .92), (-1.46, .92), (-1.76, .84), (-1.92, .64), (-1.95, .48)]
+        for (xa, za), (xb, zb) in zip(g, g[1:]):
+            with m.core(2): m.quad((xb, .56, zb), (xa, .56, za), (xa, .77, za), (xb, .77, zb))
+            m.quad((xb, .77, zb), (xa, .77, za), (xa, .775, za - .05), (xb, .775, zb - .05)); m.quad((xa, .56, za - .02), (xb, .56, zb - .02), (xb, .77, zb - .02), (xa, .77, za - .02))
+        m.box(-.10, .74, .60, .76, .42, .45)
+        for x in (XF, X1, X2):
+            with m.at((x, 0, R)): m.cyl(.045, .12, .60, 6, 'y')
+    m.tube([(1.5, 0, .40), (-1.6, 0, .40)], .07, 7)                                     # the backbone tube
+    with m.frame((-1.882, 0, .95), (0, -1, 0), (-1, 0, 0)): m.panel(-.30, .30, -.33, .32, .02); m.handle(.18, 0, rz=90); m.hinge(-.31, .2, .11, .016, 90); m.hinge(-.31, -.22, .11, .016, 90)      # the door is behind
+    with m.fine(): m.tube([(.55, .46, 1.47), (.55, .46, 1.54), (.62, 0, 1.55), (.55, -.46, 1.54), (.55, -.46, 1.47)], .012, 4)                   # rail before the turret
+    m.box(1.99, 2.04, -.62, .62, .44, .53)
+    for y in (.3, -.3): m.box(1.86, 2.0, y - .025, y + .025, .45, .52)
+    with m.frame((2.042, -.42, .485), (0, 1, 0), (1, 0, 0)), m.of('white'), m.drawn(): m.poly([(x, y, .004) for x, y in ((-.14, -.04), (.14, -.04), (.14, .04), (-.14, .04))])
+    with m.at((-1.05, .665, .925)): box(m, -.28, .28, -.08, .09, .14, 2)
+    with m.at((-1.05, -.665, .925)): m.shovel(-.1, .0, .8)
+    tarp(m, -1.12, 0, .8, .08, 'y', z=1.47); pipe(m, [(.6, -.40, .40), (-1.2, -.44, .40), (-1.98, -.46, .42)], .026, 6)
+    with m.at((-1.92, 0, .60)): hook(m, .9)
+    m.mark('fittings')
+    wheels(M, lambda q: tyre(q, R, .15, .66, 16, disc='flat', bolts=5), [(1, XF, R), (2, X1, R), (3, X2, R)], .655)
+    cx, zb, zr = -.30, 1.475, 1.97
+    t = M.part('turret', (cx, 0, zb), 'hull')
+    with t.at((cx, 0, 0)):
+        with t.core(): t.lathe([(.53, zb), (.53, zb + .03), (.445, zr - .02), (.42, zr), (0, zr + .012)], 18)
+        for a in (30, 90, 150, 210, 270, 330): q = math.radians(a); t.rivets((.525 * math.cos(q), .525 * math.sin(q), zb + .06), (.452 * math.cos(q), .452 * math.sin(q), zr - .05), (math.cos(q), math.sin(q), .17), .08, .03)
+        for a in (-28, 28, 100, -100, 180):
+            q = math.radians(a)
+            with t.frame((.482 * math.cos(q), .482 * math.sin(q), 1.79), (-math.sin(q), math.cos(q), 0), (math.cos(q), math.sin(q), .17)):
+                t.box(-.075, .075, -.03, .03, 0, .02, False, .006)
+                with t.of('dark'), t.drawn(): t.box(-.05, .05, -.008, .008, .02, .024)
+        with t.at((-.04, 0, zr + .010)): o = [(x * .30, y * .30) for x, y in circle(1.0, 14)]; opening(t, [(x * .9, y * .9) for x, y in o]); lid(t, o, -.31, -78, .02, more=lambda h: h.handle(.15, 0, rz=90))
+        for s in (1, -1):                                                              # Slovakia's double cross
+            q = math.radians(62 * s)
+            with t.frame((.492 * math.cos(q), .492 * math.sin(q), 1.70), (-math.sin(q), math.cos(q), 0), (math.cos(q), math.sin(q), .17)), t.of('white'), t.drawn():
+                for x0, x1, y0, y1 in ((-.018, .018, -.115, .125), (-.065, .065, -.045, -.010), (-.050, .050, .045, .078)): t.poly([(x0, y0, .012), (x1, y0, .012), (x1, y1, .012), (x0, y1, .012)])
+    tx, tz = cx + .47, 1.70
+    with t.frame((cx + .487, 0, tz), (0, 1, 0), (1, 0, .17)): t.disc(.125, .025, 12, .01)
+    g = M.part('gun', (tx, 0, tz), 'turret', arc=[-10, 40])
+    with g.at((tx, 0, tz)):
+        with g.core(2): g.lathe([(.095, .03), (.08, .075), (.04, .10), (0, .105)], 11, 'x', caps=False)
+        with g.at((.08, 0, 0)): mg(g, .46, .012, .019)
+        with g.of('steel'): g.box(.06, .10, -.012, .012, .02, .16)                       # its magazine stands up
+        g.far_tube((.06, 0, 0), (.54, 0, 0), .03, .02)
+    M.place('muzzle', (tx + .55, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .55, 0, tz), 'gun'); M.place('muzzle_hull', (1.24, .28, 1.33)); M.place('hatch_commander', (cx - .04, 0, zr + .015), 'turret')
+    M.place('exhaust', (-1.98, -.46, .42), turn=math.pi); M.place('hitch', (-1.98, 0, .60), turn=math.pi); M.place('smoke', (1.5, 0, 1.0))
+    M.most = {('hull', 2): 235, ('hull', 3): 40, ('turret', 3): 18, ('wheel', 3): 4}
+
+
 def make(kind='Landsverk'):
-    M = Model(kind, mats.common({'paint': mats.paint(DUTCH, wear=.35, dust=.5, mud_top=.8) if kind == 'Landsverk' else mats.camo(HUNGARY, seed=171.0, size=1.0, share=[.30, .24], wear=.35, dust=.5, mud_top=.7)}))
-    {'Landsverk': landsverk, 'Csaba': csaba}[kind](M)
+    M = Model(kind, mats.common({'paint': mats.paint(DUTCH, wear=.35, dust=.5, mud_top=.8) if kind == 'Landsverk' else mats.camo(HUNGARY, seed=171.0 if kind == 'Csaba' else 191.0, size=1.0, share=[.30, .24], wear=.35, dust=.5, mud_top=.7)}))
+    {'Landsverk': landsverk, 'Csaba': csaba, 'OA30': oa30}[kind](M)
     return M
 
 

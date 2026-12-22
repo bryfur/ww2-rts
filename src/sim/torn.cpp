@@ -15,6 +15,7 @@ Torn& Battle::cell(int32_t x, int32_t y) {
     return at != torn.end() && at->x == t.x && at->y == t.y ? *at : *torn.insert(at, t);
 }
 void Battle::tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y) {
+    if (!bunkers.empty()) stray(weapon < 0 ? nullptr : &weapons[weapon], x, y);
     Torn& t = cell(x, y);
     if (t.count[k] == 65535) return;
     bursts.push_back({shooter, weapon, k, t.x, t.y, t.count[k]++, seconds()});

@@ -25,20 +25,20 @@ std::pair<float, float> Battle::post(const Headquarters& h, const Bridge& b) con
 // The player's word for it. The engineers who can be there first go, or the company he names; they lay the charges when they are there, like those a staff sends. -1: nobody can.
 int Battle::charge(size_t bridge, Side by, int company) {
     if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return -1;
-    const int who = sappers(bridges[bridge], by, company);
+    const int who = sappers(bridges[bridge].x, bridges[bridge].y, by, company);
     if (who < 0) return -1;
     const auto [x, y] = bank(bridges[bridge], companies[size_t(who)]);
     tell(who, Order::Move, int32_t(x), int32_t(y), 5);
-    companies[size_t(who)].bridge = bridges[bridge].id;
+    companies[size_t(who)].bridge = bridges[bridge].id, companies[size_t(who)].work = 0;
     return who;
 }
-int Battle::sappers(const Bridge& b, Side by, int company) const {
+int Battle::sappers(int32_t x, int32_t y, Side by, int company) const {
     float best = 1e9f;
     int who = -1;
     for (size_t i = 0; i < companies.size(); ++i) {
         const Company& c = companies[i];
         if (c.side != by || !effective(c) || types[c.type].branch != Branch::Engineer || (company >= 0 && int(i) != company)) continue;
-        if (const float d = std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)); d < best) best = d, who = int(i);
+        if (const float d = std::hypot(float(c.x) / 10 - float(x), float(c.y) / 10 - float(y)); d < best) best = d, who = int(i);
     }
     return who;
 }
@@ -64,22 +64,26 @@ bool Battle::spare(size_t bridge, Side by, bool yes) {
     return true;
 }
 
+// As move() has it, on open ground; woods and fire make it longer.
+std::pair<float, int> Battle::walk(const Company& c, float x, float y) const {
+    std::vector<int32_t> way;
+    float metres = 0;
+    if (std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y) >= 40) ground.path(c.x / 10, c.y / 10, int32_t(x), int32_t(y), moverOf(c), way);
+    float px = float(c.x) / 10, py = float(c.y) / 10;
+    for (size_t q = way.size(); q >= 2; q -= 2) { const float nx = float(way[q - 2]), ny = float(way[q - 1]); metres += std::hypot(nx - px, ny - py), px = nx, py = ny; }
+    return {metres, int(metres / std::max(5.0f, float(types[c.type].march) * (0.5f + 0.5f * light()) * (1 - 0.3f * float(c.fatigue) / 1000)) + 0.5f)};
+}
+
 // What an order would come to, for the slip on which he gives it. Nothing is changed; asked for when the slip is opened, not for every picture.
 Battle::Charging Battle::wouldCharge(size_t bridge, Side by, int company) const {
     Charging r;
     if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return r;
-    r.company = sappers(bridges[bridge], by, company);
+    r.company = sappers(bridges[bridge].x, bridges[bridge].y, by, company);
     if (r.company < 0) return r;
     const Company& c = companies[size_t(r.company)];
-    const CompanyType& ty = types[c.type];
     const auto [x, y] = bank(bridges[bridge], c);
-    std::vector<int32_t> way;
-    if (std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y) >= 40) ground.path(c.x / 10, c.y / 10, int32_t(x), int32_t(y), moverOf(c), way);
-    float px = float(c.x) / 10, py = float(c.y) / 10;
-    for (size_t q = way.size(); q >= 2; q -= 2) { const float nx = float(way[q - 2]), ny = float(way[q - 1]); r.metres += std::hypot(nx - px, ny - py), px = nx, py = ny; }
-    // As move() has it, on open ground; woods and fire make it longer.
-    const float pace = std::max(5.0f, float(ty.march) * (0.5f + 0.5f * light()) * (1 - 0.3f * float(c.fatigue) / 1000));
-    r.minutes = 5 + int(r.metres / pace + (45 + float(bridges[bridge].length) / 3) * 170 / float(std::max<int>(20, c.men)) + 0.5f);
+    const auto [metres, minutes] = walk(c, x, y);
+    r.metres = metres, r.minutes = 5 + int(minutes + (45 + float(bridges[bridge].length) / 3) * 170 / float(std::max<int>(20, c.men)) + 0.5f);
     r.underFire = c.suppression >= 250;
     return r;
 }

@@ -114,6 +114,10 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
 Battle Battle::believed(Side side) const {
     Battle b;
     b.ground = ground, b.companies = companies, b.battalions = battalions, b.rail = rail, b.weather = weather, b.smokes = smokes;
+    if (!bunkers.empty()) {                                     // the works are on his map; of those in which the enemy sits he knows what has been seen of the enemy
+        const std::vector<Bunker> all = bunkersAs(side);
+        for (size_t k = 0; k < all.size(); ++k) if (bunkers[k].holder < 0 || all[k].holder >= 0) b.bunkers.push_back(all[k]);
+    }
     b.bridges = bridgesAs(side), b.span();                      // on a ground of its own from here on, if it knows less than there is
     b.tick = tick, b.begins = begins, b.seed = seed, b.without = without, b.beats = 1;                          // map games are played in whole minutes
     for (const FireTask& f : fires) if (f.side == side) b.fires.push_back(f);

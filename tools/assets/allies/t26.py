@@ -13,7 +13,7 @@ Red stars: the tank at Saumur has one, repainted; photographs of 1939 rarely sho
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *; from gear import *; from fit import mg, lid, opening; import mats, sheet
 
-GREEN = (.375, .405, .255)          # 4BO, a little lighter than fresh paint so that it stands out from the ground
+GREEN = (.325, .355, .215)          # 4BO, a little lighter than fresh paint; mats.field() bleaches and dirties it
 WHEELS = [1.47, 1.09, .67, .28, -.12, -.52, -.95, -1.33]
 
 
@@ -233,7 +233,7 @@ def flame(M, tx, cy, tz):
 
 def make(kind='T26'):
     import soviet
-    M = Model(kind, mats.common({'paint': mats.paint(GREEN, wear=.45, dust=.5)})); old = kind != 'T26'
+    M = Model(kind, mats.common({'paint': mats.field(GREEN, wear=.5, seed=0.0 if kind == 'T26' else 5.0)})); old = kind != 'T26'
     h = hull(M, old); stowage(h); h.mark('stowage'); running_gear(M)
     if not old: turret(M)
     else:
@@ -243,6 +243,7 @@ def make(kind='T26'):
             with h.at((-1.05, .30, 1.13)): h.lathe([(.05, -.02), (.05, .05), (0, .05)], 8)      # filler of the fuel for the thrower
         else: soviet.gun45(M, .03 + .45, .18, gz, .30)
     M.place('exhaust', (-2.12, -.68, .94), turn=math.pi); M.place('hitch', (-2.0, 0, .62), turn=math.pi); M.place('smoke', (-1.4, 0, 1.2))
+    if kind == 'T26': import stow; stow.more(M, kind)
     return M
 
 

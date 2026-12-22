@@ -65,10 +65,10 @@ template <class F> void Campaign::ashore(F f) {
     // Bombers by day. Those the armies have work for spare a third of their aircraft.
     if (!night()) for (size_t i = 0; i < wings.size(); ++i) {
         const Wing& w = wings[i];
-        if ((w.role != Role::Dive && w.role != Role::Bomber) || !v.foes[w.nation] || w.planes < 5 || w.cell < 0) continue;
+        if ((w.role != Role::Dive && w.role != Role::Bomber) || !v.foes[w.nation] || w.ready < 5 || w.cell < 0 || airOrder(w)) continue;       // one with an order does that
         // One group in eight is given to the sea on a day; more, and the armies would miss them [ours].
         if (seaDay(int(i)) > 0.125f) continue;
-        const int spare = w.sortie == Sortie::Rest ? w.planes : w.planes / 2;
+        const int spare = w.sortie == Sortie::Rest ? w.ready : w.ready / 2;
         if (spare >= 4) v.planes.push_back({int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.reach, int16_t(spare), w.quality, w.role == Role::Dive, false});
     }
     f(v);
@@ -108,7 +108,11 @@ void Campaign::broadside() {                                    // the hour that
     ashore([&](navy::Shore& v) {
         const auto shot = sea.shot;
         sea.settle(v);
-        for (auto& [i, n] : shot) if (size_t(i) < wings.size()) { const int lost = std::min<int>(n, wings[size_t(i)].planes); wings[size_t(i)].planes = int16_t(wings[size_t(i)].planes - lost), nations[wings[size_t(i)].nation].planesLost += lost; }
+        for (auto& [i, n] : shot) if (size_t(i) < wings.size()) {
+            Wing& w = wings[size_t(i)];
+            const int lost = std::min<int>(n, w.ready);
+            w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost), w.today.lost += lost, nations[w.nation].planesLost += lost;
+        }
     });
     for (auto& n : sea.news) {
         auto& e = say(Event::Sea, n.nation, ground->cellAt(n.at.x, n.at.y), n.weight, n.text, n.secret);

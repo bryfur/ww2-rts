@@ -49,8 +49,10 @@ private:
         Piece piece{};
         std::string label;
         std::vector<int> units;
+        int stack = 1;                                          // counters that lie here
     };
-    struct Memory { float ox = 0, oy = 0; bool fresh = true; };
+    struct Memory { float ox = 0, oy = 0; bool fresh = true; float alpha = 0, px = 0, py = 0; };      // px, py: where it was on the screen
+    std::vector<uint8_t> opened_;                               // [Hq]: shown by its parts, not as one counter
     static constexpr int kStaff = Game::kStaffKey;
 
     void owners(View& v);
@@ -548,17 +550,21 @@ std::string Theatre::shortName(const std::string& n) const {
     return o.substr(0, cut);
 }
 
+// Never more on the map than one can read. A headquarters is one counter until its parts have room to stand side by side; then
+// it opens into them: army groups into armies, armies into corps, corps into divisions. What still coincides is a stack.
 void Theatre::counters(View& v, Game& g) {
     const Campaign& c = *war_;
     const Ground& gr = *ground_;
     const float dist = float(v.camera.dist), S = v.scale;
+    const double pixel = v.camera.dist * v.terrain.frame.pixel;                 // metres on the land
     shown_.clear();
-    // How high up each size is drawn: divisions to about 550 km, corps to 1,300 km, armies above.
-    const float divisions = 1 - ramp(480e3f, 620e3f, dist), corps = ramp(480e3f, 620e3f, dist) * (1 - ramp(1150e3f, 1450e3f, dist)), armies = ramp(1150e3f, 1450e3f, dist) * (1 - ramp(5.8e6f, 6.8e6f, dist));
     // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
     sighted();
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };
     std::vector<Place> place(c.units.size());
+    std::vector<uint8_t> below(c.units.size());                 // its companies are on the map themselves
+    for (auto& t : g.stands) if (t.key >= 0 && size_t(t.key) < below.size()) below[size_t(t.key)] = 1;
+    for (auto& f : g.fights) for (auto* side : {&f.ours, &f.theirs}) for (int i : *side) below[size_t(i)] = 1;
     for (size_t i = 0; i < c.units.size(); ++i) {
         const Unit& u = c.units[i];
         Place& p = place[i];
@@ -573,96 +579,144 @@ void Theatre::counters(View& v, Game& g) {
         if (cell < 0) continue;
         p.x = gr.mapX(cell), p.y = gr.mapY(cell), p.shown = true;
         if (next >= 0) { double f = double(u.gone) / 1000; p.x += (gr.mapX(next) - p.x) * f, p.y += (gr.mapY(next) - p.y) * f; }
+        // Close up its companies take over.
+        if (below[i] && !p.told) p.alpha *= ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist);
+        else if (below[i]) p.alpha *= ramp(16e3f, 32e3f, dist);   // of an enemy we may know that he is there and none of his companies
+        else if (g.now()) p.alpha *= std::max(ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist), ramp(30e3f, 45e3f, float(std::hypot(p.x - g.scene.x - 11000, p.y - g.scene.y - 11000))));
+        if (p.alpha < 0.01f) p.shown = false;
     }
     auto kindOf = [&](size_t i) -> uint32_t {
         switch (place[i].told ? seen_[i].kind : c.types[size_t(c.units[i].type)].kind) { case Type::Cavalry: return 1; case Type::Mountain: return 2; case Type::Motor: return 3; case Type::Panzer: return 4; case Type::Fortress: return 5; default: return 0; }
     };
-    if (divisions > 0.01f) {
-        std::unordered_map<int64_t, size_t> square;             // several on one square share a stack
-        for (size_t i = 0; i < c.units.size(); ++i) {
-            const Unit& u = c.units[i];
-            if (!place[i].shown) continue;
-            float a = divisions * place[i].alpha;
-            // Close up, the companies of the battle that is being fought take over.
-            if (g.now()) a *= std::max(ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist), ramp(30e3f, 45e3f, float(std::hypot(place[i].x - g.scene.x - 11000, place[i].y - g.scene.y - 11000))));
-            if (a < 0.01f) continue;
-            int64_t key = int64_t(gr.cellAt(place[i].x, place[i].y)) << 8 | u.nation;
-            if (auto it = square.find(key); it != square.end() && (place[i].told || u.next < 0)) { shown_[it->second].units.push_back(int(i)); continue; }
-            Shown s{int(i), place[i].x, place[i].y};
-            s.alpha = a, s.units = {int(i)}, square[key] = shown_.size();
-            shown_.push_back(std::move(s));
+    // One division, or a stack of them.
+    auto division = [&](int i, float alpha) {
+        const Unit& u = c.units[size_t(i)];
+        const Type& t = c.types[size_t(u.type)];
+        const Place& at = place[size_t(i)];
+        const Sighting& k = seen_[size_t(i)];
+        const bool war = c.war(u.nation), fresh = at.told && !k.peacetime && c.hour - k.hour <= 3;
+        Shown s{i, at.x, at.y};
+        s.alpha = alpha * at.alpha, s.units = {i};
+        const uint32_t state = at.told ? 0 : u.state == State::OnTrain || u.train >= Rail::Loading ? 5 : u.cut >= 24 ? 4 : u.state == State::Routed ? 3 : u.state == State::Withdrawing ? 2 : war && u.cohesion < 560 && u.state == State::Ready ? 1 : 0;
+        float hx = 0;
+        const int from = at.told ? k.cell : u.cell, to = at.told ? (fresh && k.heading >= 0 ? gr.step(k.cell, k.heading) : -1) : u.next;
+        const bool moving = to >= 0 && war, big = at.told ? !k.brigade : t.men >= 9000 || t.name.find("ivision") != std::string::npos;
+        if (moving) { float ax, ay, bx, by; if (project(v, gr.mapX(from), gr.mapY(from), ax, ay) && project(v, gr.mapX(to), gr.mapY(to), bx, by)) hx = std::atan2(by - ay, bx - ax); }
+        s.piece.look = kindOf(size_t(i)) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(at.vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!war) << 21;
+        s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(c.stores(u)) / 1000, s.piece.heading = hx;
+        s.piece.size = 25 * S * (0.76f + 0.24f * (1 - ramp(220e3f, 480e3f, dist)));
+        if (dist < 420e3f || !war) s.label = shortName(at.told ? k.name : u.name);
+        if (!war) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
+        shown_.push_back(std::move(s));
+    };
+    // Where the sign of a headquarters stands: on ground its own side holds and not at the very front, beside its troops. Those of
+    // army groups where they are, as long as that is near; a supreme command in its capital.
+    auto ours = [&](uint8_t n, int cell) { return cell >= 0 && gr.land[size_t(cell)] && c.friends(n, c.owner[size_t(cell)]); };
+    auto seat = [&](const Hq& q, bool told, double& x, double& y, double ax, double ay) {
+        const double clearOf = 25 * S * pixel;                  // above the town it is in: the name is to be read
+        if (q.level >= 3 && q.cell >= 0) for (auto& t : gr.cities) if (t.capital && t.country == q.nation && gr.apart(t.cell, q.cell) <= 2 && ours(q.nation, t.cell)) { x = gr.mapX(t.cell), y = gr.mapY(t.cell) + clearOf; return; }       // everybody knows that
+        if (q.level >= 3 && !told && ours(q.nation, q.cell) && std::hypot(gr.mapX(q.cell) - ax, gr.mapY(q.cell) - ay) < 200e3) { x = gr.mapX(q.cell), y = gr.mapY(q.cell) + clearOf; return; }
+        auto behind = [&](int cell) {
+            if (!ours(q.nation, cell)) return false;
+            for (int dy = -1; dy <= 1; ++dy) for (int dx = -1; dx <= 1; ++dx) if (const int k = cell + dy * gr.w + dx; k >= 0 && size_t(k) < gr.size() && gr.land[size_t(k)] && c.against(q.nation, c.owner[size_t(k)])) return false;
+            return true;
+        };
+        if (behind(gr.cellAt(x, y))) return;
+        const int from = gr.cellAt(ax, ay);                     // from its nearest division outwards, until there is a place
+        for (int r = 0; from >= 0 && r <= 20; ++r) {
+            double best = 1e18, bx = 0, by = 0;
+            for (int dy = -r; dy <= r; ++dy) for (int dx = -r; dx <= r; dx += std::abs(dy) == r ? 1 : std::max(1, 2 * r)) {
+                const int cx = gr.x(from) + dx, cy = gr.y(from) + dy;
+                if (cx < 0 || cy < 0 || cx >= gr.w || cy >= gr.h || !behind(cy * gr.w + cx)) continue;
+                const double px = gr.mapX(cy * gr.w + cx), py = gr.mapY(cy * gr.w + cx);
+                if (const double d = std::hypot(px - x, py - y); d < best) best = d, bx = px, by = py;
+            }
+            if (best < 1e17) { x = bx, y = by; return; }
         }
-        for (Shown& s : shown_) {
-            const Unit& u = c.units[size_t(s.key)];
-            const Type& t = c.types[size_t(u.type)];
-            const Place& at = place[size_t(s.key)];
-            const Sighting& k = seen_[size_t(s.key)];
-            const bool fresh = at.told && !k.peacetime && c.hour - k.hour <= 3;
-            uint32_t state = at.told ? 0 : u.state == State::OnTrain || u.train >= Rail::Loading ? 5 : u.cut >= 24 ? 4 : u.state == State::Routed ? 3 : u.state == State::Withdrawing ? 2 : c.war(u.nation) && u.cohesion < 560 && u.state == State::Ready ? 1 : 0;
-            float hx = 0;
-            const int from = at.told ? k.cell : u.cell, to = at.told ? (fresh && k.heading >= 0 ? gr.step(k.cell, k.heading) : -1) : u.next;
-            const bool moving = to >= 0 && c.war(u.nation);
-            if (moving) { float ax, ay, bx, by; if (project(v, gr.mapX(from), gr.mapY(from), ax, ay) && project(v, gr.mapX(to), gr.mapY(to), bx, by)) hx = std::atan2(by - ay, bx - ax); }
-            const bool big = at.told ? !k.brigade : t.men >= 9000 || t.name.find("ivision") != std::string::npos;
-            s.piece.look = kindOf(size_t(s.key)) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(at.vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!c.war(u.nation)) << 21 | uint32_t(std::min<size_t>(2, s.units.size() - 1)) << 24;
-            s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(c.stores(u)) / 1000, s.piece.heading = hx;
-            s.piece.size = 25 * S * (0.72f + 0.28f * (1 - ramp(220e3f, 480e3f, dist)));
-            if (dist < 380e3f || !c.war(u.nation)) s.label = shortName(at.told ? k.name : u.name);
-            if (!c.war(u.nation)) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
+        x = ax, y = ay;                                         // shut in: among its troops
+    };
+    // A headquarters by all of its troops, or by those it holds itself while its parts stand beside them.
+    auto staff = [&](int h, std::vector<int> units, float alpha) {
+        const Hq& q = c.hqs[size_t(h)];
+        Shown s{kStaff + h, 0, 0};
+        double w = 0; float men = 0, start = 0, sup = 0, coh = 0; int votes[7] = {}, vague = 0;
+        for (int i : units) {
+            const Unit& u = c.units[size_t(i)];
+            const double m = place[size_t(i)].told ? place[size_t(i)].size * 28 : std::max(1.0f, c.power(u, false));
+            s.x += place[size_t(i)].x * m, s.y += place[size_t(i)].y * m, w += m;
+            men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(size_t(i))], vague += place[size_t(i)].vague;
+        }
+        s.x /= w, s.y /= w;
+        double best = 1e18, bx = s.x, by = s.y;                 // rather on a division's ground than in the empty middle
+        for (int i : units) if (double d = std::hypot(place[size_t(i)].x - s.x, place[size_t(i)].y - s.y); d < best) best = d, bx = place[size_t(i)].x, by = place[size_t(i)].y;
+        s.x = s.x * 0.5 + bx * 0.5, s.y = s.y * 0.5 + by * 0.5;
+        seat(q, place[size_t(units[0])].told, s.x, s.y, bx, by);
+        int kind = int(std::max_element(votes, votes + 6) - votes);
+        if ((votes[4] + votes[3]) * 2 >= int(units.size())) kind = votes[4] ? 4 : 3;
+        if (place[size_t(units[0])].told) { men = 0, start = float(units.size()), sup = coh = float(w) * 1000; for (int i : units) men += place[size_t(i)].size; }
+        const bool calm = !c.war(q.nation), dim = vague * 2 > int(units.size());
+        s.piece.look = uint32_t(kind) | uint32_t(std::min(q.level + 2, 5)) << 8 | uint32_t(dim) << 18 | uint32_t(supply_) << 20 | uint32_t(calm) << 21;
+        s.piece.strength = men / std::max(1.0f, start) * (0.4f + 0.6f * coh / float(w) / 1000), s.piece.supply = sup / float(w) / 1000;
+        s.piece.size = (q.level >= 3 ? 30.0f : q.level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? 0.75f * (1 - ramp(3.0e6f, 4.0e6f, dist)) : 1);
+        if (!calm || dist < 1.6e6f) s.label = shortName(q.name);
+        if (s.label.size() > 22) s.label.clear();
+        s.units = std::move(units), shown_.push_back(std::move(s));
+    };
+    // Who is under whom, and where the middle of it lies.
+    const size_t nh = c.hqs.size();
+    std::vector<std::vector<int>> held(nh), all(nh), parts(nh);
+    std::vector<int> strangers;
+    for (size_t i = 0; i < c.units.size(); ++i) if (place[i].shown) {
+        const int h = place[i].told ? seen_[i].hq : c.units[i].hq;
+        if (h >= 0) held[size_t(h)].push_back(int(i)); else if (place[i].told && c.war(c.units[i].nation)) strangers.push_back(int(i)); else if (!place[i].told) division(int(i), 1 - ramp(480e3f, 620e3f, dist));
+    }
+    for (size_t h = 0; h < nh; ++h) for (int k = int(h), deep = 0; k >= 0 && deep < 8; k = c.hqs[size_t(k)].parent, ++deep) all[size_t(k)].insert(all[size_t(k)].end(), held[h].begin(), held[h].end());
+    for (size_t h = 0; h < nh; ++h) if (const int k = c.hqs[h].parent; k >= 0 && !all[h].empty()) parts[size_t(k)].push_back(int(h));
+    struct Spot { double x = 0, y = 0; };
+    auto middle = [&](const std::vector<int>& units) { Spot m; for (int i : units) m.x += place[size_t(i)].x / double(units.size()), m.y += place[size_t(i)].y / double(units.size()); return m; };
+    // How far apart things lie: each to its nearest, on average. Those that share a square count once.
+    auto apart = [&](const std::vector<Spot>& at) {
+        double sum = 0; int n = 0;
+        for (size_t i = 0; i < at.size(); ++i) {
+            double near = 1e18;
+            for (size_t k = 0; k < at.size(); ++k) if (const double d = std::hypot(at[i].x - at[k].x, at[i].y - at[k].y); k != i && d > 100) near = std::min(near, d);
+            if (near < 1e17) sum += near, ++n;
+        }
+        return n ? sum / n : 0.0;
+    };
+    opened_.resize(nh);
+    auto show = [&](int h, auto&& self) -> void {
+        const Hq& q = c.hqs[size_t(h)];
+        std::vector<Spot> at;
+        for (int k : parts[size_t(h)]) at.push_back(middle(all[size_t(k)]));
+        const bool leaf = parts[size_t(h)].empty();
+        if (leaf) for (int i : held[size_t(h)]) at.push_back({place[size_t(i)].x, place[size_t(i)].y});
+        else if (!held[size_t(h)].empty()) at.push_back(middle(held[size_t(h)]));
+        // One part only: as if its like stood a usual way off. Countries at peace open later: they are only the background.
+        const double room = at.size() > 1 ? apart(at) : leaf ? 14e3 : 70e3, need = (leaf ? 42 : 60) * S * (c.war(q.nation) ? 1 : 1.5) * (opened_[size_t(h)] ? 0.84 : 1);
+        const bool open = room > need * pixel && (!leaf || dist < 900e3f);
+        opened_[size_t(h)] = open;
+        if (!open) { staff(h, all[size_t(h)], 1); return; }
+        if (leaf) { for (int i : held[size_t(h)]) division(i, 1); return; }
+        for (int k : parts[size_t(h)]) self(k, self);
+        // Those it holds itself open by the same measure as a corps.
+        std::vector<Spot> own;
+        for (int i : held[size_t(h)]) own.push_back({place[size_t(i)].x, place[size_t(i)].y});
+        if (own.size() == 1 && dist > 900e3f) return;           // one that strayed is no army: from high up it is left out
+        if (own.size() <= 2 || (dist < 900e3f && apart(own) > 42 * S * pixel)) for (int i : held[size_t(h)]) division(i, 1); else staff(h, held[size_t(h)], 1);
+    };
+    for (size_t h = 0; h < nh; ++h) if (!all[h].empty() && (c.hqs[h].parent < 0 || all[size_t(c.hqs[h].parent)].empty())) show(int(h), show);
+    // Somebody, but nobody knows whose: neighbours share a counter.
+    {
+        std::unordered_map<int64_t, size_t> area;
+        const double wide = std::max(9e3, 60 * S * pixel);
+        for (int i : strangers) {
+            const Place& at = place[size_t(i)];
+            const int64_t key = int64_t(at.x / wide + 4000) << 20 | int64_t(at.y / wide + 4000) << 8 | c.units[size_t(i)].nation;
+            if (auto [it, fresh] = area.try_emplace(key, shown_.size()); fresh) division(i, 1);
+            else shown_[it->second].units.push_back(i), shown_[it->second].piece.look = 3u << 8 | 1u << 18, shown_[it->second].label.clear();
         }
     }
-    auto staffs = [&](int level, float alpha) {
-        std::unordered_map<int, size_t> at;
-        std::unordered_map<int64_t, size_t> strangers;
-        for (size_t i = 0; i < c.units.size(); ++i) {
-            const Unit& u = c.units[i];
-            if (!place[i].shown) continue;
-            int h = place[i].told ? seen_[i].hq : u.hq;         // the corps, or the army over it; divisions held by an army show as that army's group
-            while (h >= 0 && c.hqs[size_t(h)].level < level && c.hqs[size_t(h)].parent >= 0 && c.hqs[size_t(c.hqs[size_t(h)].parent)].level <= level) h = c.hqs[size_t(h)].parent;
-            if (h < 0) {                                        // somebody, but nobody knows whose: neighbours share a counter
-                if (!place[i].told || !c.war(u.nation)) continue;
-                const int64_t area = int64_t(place[i].x / 90e3 + 1000) << 20 | int64_t(place[i].y / 90e3 + 1000) << 8 | u.nation;
-                if (auto [it, fresh] = strangers.try_emplace(area, shown_.size()); fresh) {
-                    Shown s{int(i), place[i].x, place[i].y};
-                    s.alpha = alpha * place[i].alpha, s.units = {int(i)};
-                    s.piece.look = 2u << 8 | 1u << 18, s.piece.strength = place[i].size, s.piece.supply = 1, s.piece.size = 19 * S;
-                    shown_.push_back(std::move(s));
-                } else shown_[it->second].units.push_back(int(i)), shown_[it->second].piece.look = 3u << 8 | 1u << 18;
-                continue;
-            }
-            if (c.hqs[size_t(h)].level > 2 && c.war(u.nation)) continue;
-            auto [it, fresh] = at.try_emplace(h, shown_.size());
-            if (fresh) shown_.push_back({kStaff + h, 0, 0});
-            shown_[it->second].units.push_back(int(i));
-        }
-        for (auto& [h, k] : at) {
-            Shown& s = shown_[k];
-            const Hq& q = c.hqs[size_t(h)];
-            double w = 0; float men = 0, start = 0, sup = 0, coh = 0; int votes[7] = {}, vague = 0;
-            for (int i : s.units) {
-                const Unit& u = c.units[size_t(i)];
-                double m = place[size_t(i)].told ? place[size_t(i)].size * 28 : std::max(1.0f, c.power(u, false));
-                s.x += place[size_t(i)].x * m, s.y += place[size_t(i)].y * m, w += m;
-                men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(size_t(i))], vague += place[size_t(i)].vague;
-            }
-            s.x /= w, s.y /= w;
-            // On its strongest division's ground rather than in the empty middle.
-            double best = 1e18, bx = s.x, by = s.y;
-            for (int i : s.units) if (double d = std::hypot(place[size_t(i)].x - s.x, place[size_t(i)].y - s.y); d < best) best = d, bx = place[size_t(i)].x, by = place[size_t(i)].y;
-            s.x = s.x * 0.5 + bx * 0.5, s.y = s.y * 0.5 + by * 0.5;
-            int kind = int(std::max_element(votes, votes + 6) - votes);
-            if ((votes[4] + votes[3]) * 2 >= int(s.units.size())) kind = votes[4] ? 4 : 3;
-            if (place[size_t(s.units[0])].told) { men = 0, start = float(s.units.size()), sup = coh = float(w) * 1000; for (int i : s.units) men += place[size_t(i)].size; }
-            const bool calm = !c.war(q.nation), dim = vague * 2 > int(s.units.size());
-            s.piece.look = uint32_t(kind) | uint32_t(q.level + 2) << 8 | uint32_t(dim) << 18 | uint32_t(supply_) << 20 | uint32_t(calm) << 21;
-            s.piece.strength = men / std::max(1.0f, start) * (0.4f + 0.6f * coh / float(w) / 1000), s.piece.supply = sup / float(w) / 1000;
-            s.piece.size = (level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? 0.75f * (1 - ramp(3.6e6f, 4.6e6f, dist)) : 1);
-            if (!calm || dist < 1.6e6f) s.label = shortName(q.name);         // from far up, only those at war are named
-            if (s.label.size() > 22) s.label.clear();
-        }
-    };
-    if (corps > 0.01f) staffs(1, corps);
-    if (armies > 0.01f) staffs(2, armies);
 
     // To the screen, then apart: counters push each other aside a little and keep a pin on their true place.
     size_t n = 0;
@@ -671,13 +725,35 @@ void Theatre::counters(View& v, Game& g) {
         s.alpha *= 1 - ramp(3 * dist + 12e3f, 5 * dist + 25e3f, float(std::hypot(s.x - v.camera.x, s.y - v.camera.y)));
         if (s.alpha < 0.01f) continue;
         if (!project(v, s.x, s.y, s.sx, s.sy) || s.sx < -80 || s.sy < -80 || s.sx > v.w + 80 || s.sy > v.h + 80) continue;
-        Memory& m = memory_[s.key];
-        s.px = s.sx + m.ox, s.py = s.sy + m.oy;
-        if (m.fresh) s.py = s.sy;
         if (&s != &shown_[n]) shown_[n] = std::move(s);
         ++n;
     }
     shown_.resize(n);
+    // Counters of one country that would cover each other are one stack: the strongest on top, and how many there are.
+    std::sort(shown_.begin(), shown_.end(), [](const Shown& a, const Shown& b) { return a.piece.size != b.piece.size ? a.piece.size > b.piece.size : a.piece.strength != b.piece.strength ? a.piece.strength > b.piece.strength : a.key < b.key; });
+    auto nation = [&](const Shown& k) { return k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.key)].nation; };
+    n = 0;
+    for (size_t i = 0; i < shown_.size(); ++i) {
+        Shown& a = shown_[i];
+        size_t on = n;
+        for (size_t k = 0; k < n && on == n; ++k) {
+            const Shown& b = shown_[k];
+            const float w = (a.piece.size + b.piece.size) * 0.5f;
+            if (nation(a) == nation(b) && (a.piece.look >> 8 & 15) == (b.piece.look >> 8 & 15) && std::fabs(a.sx - b.sx) < w * 0.80f && std::fabs(a.sy - b.sy) < w * 0.62f) on = k;
+        }
+        if (on < n) { Shown& b = shown_[on]; b.units.insert(b.units.end(), a.units.begin(), a.units.end()), ++b.stack; continue; }
+        if (i != n) shown_[n] = std::move(a);
+        ++n;
+    }
+    shown_.resize(n);
+    // One that is new comes out of the headquarters it belongs to, or that had it until now.
+    for (Shown& s : shown_) {
+        Memory& m = memory_[s.key];
+        if (m.fresh) for (int h = s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].parent : place[size_t(s.key)].told ? seen_[size_t(s.key)].hq : c.units[size_t(s.key)].hq, deep = 0; h >= 0 && deep < 6; h = c.hqs[size_t(h)].parent, ++deep)
+            if (auto it = memory_.find(kStaff + h); it != memory_.end() && !it->second.fresh) { m.ox = std::clamp(it->second.px - s.sx, -160 * S, 160 * S), m.oy = std::clamp(it->second.py - s.sy, -160 * S, 160 * S), m.fresh = false; break; }
+        s.px = s.sx + m.ox, s.py = s.sy + m.oy;
+        if (m.fresh) s.py = s.sy;
+    }
     const int rounds = memory_.empty() ? 40 : 14;
     std::vector<std::vector<int>> grid;
     const float cell = 90 * S;
@@ -714,6 +790,9 @@ void Theatre::counters(View& v, Game& g) {
         if (m.fresh) m.ox = ox, m.oy = oy, m.fresh = false;
         else m.ox += (ox - m.ox) * follow, m.oy += (oy - m.oy) * follow;
         s.px = s.sx + m.ox, s.py = s.sy + m.oy;
+        m.alpha += (1 - m.alpha) * std::min(1.0f, v.dt * 10), m.px = s.px, m.py = s.py;
+        s.alpha *= g.trace ? 1 : m.alpha;
+        s.piece.look |= uint32_t(std::min(2, s.stack - 1)) << 24;
         next[s.key] = m;
     }
     memory_ = std::move(next);
@@ -742,9 +821,30 @@ void Theatre::counters(View& v, Game& g) {
         v.gpu.constants(push);
         v.gpu.draw(6, uint32_t(pieces.size()) * 2, 0, s.first * 2);
     }
-    for (const Shown& s : shown_) if (!s.label.empty()) {
-        Text::Style st{11.5f * S, fade(0xff14110eu, s.alpha), fade(0xd8ecf2f5u, s.alpha)};
-        v.text.add(s.px + s.piece.size * 0.76f, s.py + 4 * S, s.label, st);
+    // Names where there is room for them: not across a counter, not across another name. Ours and the greater first.
+    struct Box { float x0, y0, x1, y1; };
+    std::vector<Box> taken;
+    for (auto& t : g.names) taken.push_back({t.x0, t.y0, t.x1, t.y1});                  // the towns were there first
+    for (const Shown& s : shown_) if (s.alpha > 0.3f) taken.push_back({s.px - s.piece.size * 0.72f, s.py - s.piece.size * 0.5f, s.px + s.piece.size * 0.72f, s.py + s.piece.size * 0.5f});
+    auto clear = [&](const Box& b) { return std::none_of(taken.begin(), taken.end(), [&](const Box& o) { return b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0; }); };
+    std::vector<const Shown*> order;
+    for (const Shown& s : shown_) order.push_back(&s);
+    std::stable_sort(order.begin(), order.end(), [&](auto* a, auto* b) { const bool x = nation(*a) == player_, y = nation(*b) == player_; return x != y ? x : a->piece.size > b->piece.size; });
+    for (const Shown* q : order) {
+        const Shown& s = *q;
+        const float half = s.piece.size * 0.72f;
+        if (s.stack > 1) {                                      // how many, on the corner
+            const std::string many = std::to_string(s.stack);
+            Text::Style st{11 * S, fade(0xff14110eu, s.alpha), 0};
+            const float w = v.text.width(many, st) + 6 * S, x = s.px + half - w * 0.5f, y = s.py + s.piece.size * 0.5f - 7 * S;
+            v.text.box(x, y, x + w, y + 14 * S, fade(0xffc4dfeau, s.alpha)), v.text.frame(x, y, x + w, y + 14 * S, std::max(1.0f, S), fade(0xff22282cu, s.alpha));
+            v.text.add(x + 3 * S, y + 11 * S, many, st);
+        }
+        if (s.label.empty()) continue;
+        Text::Style st{12 * S, fade(0xff14110eu, s.alpha), fade(0xd8ecf2f5u, s.alpha)};
+        const float w = v.text.width(s.label, st);
+        const Box places[] = {{s.px + half + 3 * S, s.py - 6 * S, s.px + half + 3 * S + w, s.py + 7 * S}, {s.px - half - 3 * S - w, s.py - 6 * S, s.px - half - 3 * S, s.py + 7 * S}, {s.px - w / 2, s.py + s.piece.size * 0.5f + 2 * S, s.px + w / 2, s.py + s.piece.size * 0.5f + 15 * S}};
+        for (const Box& b : places) if (clear(b)) { taken.push_back(b), v.text.add(b.x0, b.y1 - 3 * S, s.label, st); break; }
     }
 }
 

@@ -120,6 +120,9 @@ def vectors(dest):
     ids = [e["id"] for e in tags if alive(e["tags"])]
     print("countries alive on", DATE, len(ids))
     ohm(f"[out:json][timeout:600];relation(id:{','.join(map(str, ids))});out geom;", d + "/ohm_countries.json")
+    # And every version of every state from 1936 on, for areas.py.
+    ids = [e["id"] for e in tags if e["tags"].get("start_date", "0000") <= DATE and e["tags"].get("end_date", "9999") > "1935-12-31"]
+    ohm(f"[out:json][timeout:600];relation(id:{','.join(map(str, ids))});out geom;", d + "/ohm_states.json")
     return ok
 
 

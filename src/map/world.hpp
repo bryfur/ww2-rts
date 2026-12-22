@@ -77,7 +77,7 @@ struct Tile {
 };
 
 struct Country { uint8_t id, r, g, b; float x, y, reach; std::string name; };
-struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; };
+struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; uint32_t row = 0; };      // row: its number in europe.vec; owner: on 1 September 1939
 
 // Fortifications of 1939 (data/map/forts.tsv, read from forts.tsv next to europe.vec).
 struct Fort {
@@ -89,6 +89,10 @@ struct Fort {
     float doubt = 1;                    // how far the position may be out, km
     std::vector<double> xy;             // map metres
 };
+
+// The works of such a line one by one: as many as there were, but each one's place is made up, always the same.
+struct Pillbox { double x, y; float turn, scale; uint8_t seed; };
+std::vector<Pillbox> pillboxes(const Fort& f);
 
 // How people build, by region (data/map/regions.tsv). `stems` are the names under which its models go, best first: a
 // cottage of this region is Cottage_<stem>_1, _2, ...; the next stem is taken where the first has none.
@@ -190,6 +194,7 @@ public:
     // it was in history, for a start. Days are those of src/calendar.hpp: 1 January 1936 is 0.
     std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
+    bool holdsLand(uint8_t country) const;                                  // does it own any area now; without europe.areas every country does
     uint8_t areaAt(double x, double y) const;                               // 0 sea or nobody's, 255 off the map
     uint32_t ownerChanges() const { return ownerChanges_; }
     std::vector<Area> areas;            // [0] unused
@@ -236,8 +241,11 @@ private:
     void openBases(const std::string& path);
     void openRegions(const std::string& path);
     void openAreas(const std::string& path, const std::string& table);
+    void openEarlier(const std::string& path);
+    struct Earlier { uint32_t place; uint8_t area; std::string then, now; };
+    std::vector<Earlier> earlier_;                                          // names of places on land that changed hands: its first owner's, and those of 1939
     void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);
-    std::vector<uint8_t> area_, asOf1939_;                                  // by kilometre: area; the owner on 1 September 1939, for how people build
+    std::vector<uint8_t> area_;                                             // by kilometre; empty without europe.areas
     std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_
     mutable std::mutex areaMutex_;
     std::atomic<uint32_t> ownerChanges_ = 0;

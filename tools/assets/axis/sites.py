@@ -84,7 +84,7 @@ def derrick(v):
 
 def steam_roller(v):
     """The steam roller: a wide front roll in a fork, two great wheels behind, boiler, tall funnel with a brass rim, a roof over the driver."""
-    h = v.part('hull'); L = v.level; fx, fr, rx, rr = 1.95, .58, -1.05, .86; n = v.seg(24) if L < 3 else 7; n4 = 4 if L == 0 else 3
+    h = v.part('hull'); L = v.level; fx, fr, rx, rr = 1.95, .58, -1.05, .86; n = v.seg(24) if L < 3 else 6; n4 = 4 if L == 0 else 3
     p = v.part('wheel_l1', (fx, 0, fr), radius=fr); p.lathe([(-.62, 0), (-.62, fr), (-.02, fr), (-.02, fr - .03), (.02, fr - .03), (.02, fr), (.62, fr), (.62, 0)] if L == 0 else [(-.62, 0), (-.62, fr), (.62, fr), (.62, 0)], n, (fx, 0, fr), 'y', 'steel', 3)
     p = v.part('wheel_l2', (rx, .84, rr), radius=rr)
     with p.at(T(rx, .84, rr)):

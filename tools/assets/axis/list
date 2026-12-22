@@ -176,6 +176,43 @@ vehicle.py FieldLoco
 vehicle.py FieldRail
 vehicle.py SandHeap
 vehicle.py GravelHeap
+# The army before the war
+vehicle.py Pz1_1936
+vehicle.py Pz1_1937
+vehicle.py Pz1_1936.1
+vehicle.py Pz1_1937.1
+vehicle.py PzCommand_1936
+vehicle.py PzCommand_1937
+vehicle.py PzCommand_1937.1
+vehicle.py Pz2_1937
+vehicle.py Pz3_1937
+vehicle.py Pz3_1937.1
+vehicle.py Pz4_1937
+vehicle.py Pz35_1937
+vehicle.py Pz38_1937
+vehicle.py Car222_1937
+vehicle.py Car222_1936
+vehicle.py Car222_1937.1
+vehicle.py Car231_1936
+vehicle.py Car231_1937
+vehicle.py Car231_1937.1
+vehicle.py SdKfz251_1937
+vehicle.py HalfTrack_1936
+vehicle.py SdKfz7_1936
+vehicle.py GermanTruck_1936
+vehicle.py GermanTruck_1936.1
+vehicle.py GermanTruck_1936.2
+vehicle.py GermanTruck_1936.3
+vehicle.py SixWheeler
+vehicle.py CrewCar
+vehicle.py CrewCar_1936
+vehicle.py Kfz13
+vehicle.py Kfz13.1
+vehicle.py Kfz13_1936
+vehicle.py DummyTank
+vehicle.py DummyTank.1
+vehicle.py WagonMg
+vehicle.py WagonMg_1936
 digits.py
 # Burnt out
 wreck.py Pz1

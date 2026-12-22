@@ -1,0 +1,234 @@
+# What a ship of each class can do. class as in data/oob/ships.tsv, submarines.tsv and small_craft.tsv; where those give none, the ship's name. nation *: any. The first row that fits counts; the last rows, by kind, are for whatever has none.
+# length, beam, draught: metres. knots; range: sea miles at `cruise` knots. belt, deck: armour, millimetres. main, second: number x calibre in mm, /range in metres where it is not the usual of that calibre.
+# flak: barrels, a 37 or 40 mm counting one, 20 mm a half, 75 to 127 mm three. tubes: torpedo tubes that fire; of a submarine: tubes, and torpedoes on board after the slash. mines, asw: how well it finds and hunts submarines, 0 to 5 (ours). men.
+# All from general histories, by memory of the usual handbooks (Conway, Gröner, Whitley), as in the summer of 1939; to be checked against them. asw is ours.
+nation	class	length	beam	draught	knots	cruise	range	belt	deck	main	second	flak	tubes	mines	asw	men
+Germany	Scharnhorst	235	30	9.9	31	19	7100	350	50	9x283/40900	12x150	54	6	0	1	1840
+Germany	Bismarck	251	36	9.9	30	19	8500	320	95	8x380/36500	12x150	70	0	0	0	2065
+Germany	Graf Zeppelin	263	36	8.5	34	19	8000	100	60	16x150		60	0	0	0	1720
+Germany	Schleswig-Holstein	127.6	22.2	8.25	17	12	5900	240	40	4x280/25600	10x150/13500	24	0	0	0	1197
+Germany	Schlesien	127.6	22.2	8.25	17	12	5900	240	40	4x280/25600	6x105	24	0	0	0	1197
+Germany	Deutschland	186	21.7	7.3	28	19	10000	80	40	6x283/36500	8x150	26	8	0	0	951
+Germany	Admiral Hipper	205	21.3	7.7	32	19	6800	80	30	8x203/33500		58	12	100	1	1600
+Germany	Königsberg	174	15.3	6.3	32	14	5700	50	40	9x150/25700		26	12	120	1	850
+Germany	Leipzig	177	16.3	5.7	32	14	5700	50	20	9x150/25700		26	12	120	1	850
+Germany	Emden	155	14.3	5.9	29	14	6700	50	40	8x150/17600		13	4	120	0	683
+Germany	Gazelle	105	12.2	5.4	16	10	3500	0	50	2x105		20	0	0	0	280
+Germany	Type 1934	119	11.3	4.2	36	19	1825	0	0	5x127		10	8	60	3	325
+Germany	Type 1934A	121	11.3	4.2	36	19	1825	0	0	5x127		10	8	60	3	325
+Germany	Type 1936	125	11.8	4.5	36	19	2050	0	0	5x127		11	8	60	3	323
+Germany	Type 1936A ("Narvik")	127	12	4.6	36	19	2240	0	0	5x150/21900		11	8	60	3	332
+Germany	Type 1923	87.7	8.3	2.8	32	17	1800	0	0	3x105		3	6	30	2	122
+Germany	Type 1924	92.6	8.7	2.8	33	17	2000	0	0	3x105		3	6	30	2	129
+Germany	Type 1935	84.3	8.6	2.6	35	19	1200	0	0	1x105		3	6	30	2	119
+Germany	S-boat	34.6	5.3	1.7	38	30	700	0	0			1	2	0	0	21
+Germany	R-boat	37	5.6	1.5	21	15	900	0	0			1	0	10	1	34
+Germany	M35	68.4	8.7	2.6	18	12	3000	0	0	2x105		3	0	30	3	104
+Germany	M15	59.6	7.4	2.2	16	10	2000	0	0	1x105		2	0	30	2	74
+Germany	F-boat	76	8.8	2.6	28	20	1500	0	0	2x105		4	0	60	3	121
+Germany	Bremse	103.6	9.5	2.8	27	13	8000	0	0	4x127		6	0	150	1	192
+Germany	Brummer	113	13.5	4	20	13	2400	0	0	4x105		9	0	200	1	182
+Germany	Grille	135	13.5	4.2	26	19	9500	0	0	3x127		8	0	228	1	248
+Germany	minelayer	120	15	4.5	18	12	3000	0	0	2x88		6	0	300	0	150
+Germany	tender	110	14	4.5	17	12	8000	0	0	2x105		8	0	0	0	200
+Germany	tanker	176	22	9.3	21	15	12500	0	0	3x150		10	0	0	0	130
+Germany	old torpedo boat	74	7.9	3	26	12	1200	0	0	2x88		1	2	0	1	84
+Germany	Braunschweig	127.7	22.2	8.1	16	10	5000	225	40			0	0	0	0	200
+Germany	Wittelsbach	126.8	22.8	8	13	10	5000	225	50			0	0	0	0	200
+United Kingdom	Queen Elizabeth	195	31.7	10	24	10	13500	330	100	8x381/29700	8x152	80	0	0	0	1200
+United Kingdom	Revenge	189	31.2	10	21	12	7000	330	50	8x381/26500	12x152	60	0	0	0	1150
+United Kingdom	Nelson	216	32.3	9.6	23	12	14500	356	159	9x406/36400	12x152	60	2	0	0	1314
+United Kingdom	King George V	227	31.4	10	28	10	15600	374	136	10x356/35300	16x133	90	0	0	0	1420
+United Kingdom	Admiral	262	31.7	9.8	30	14	7500	305	76	8x381/27600	10x140	66	4	0	0	1420
+United Kingdom	Renown	242	31.3	9.6	30	10	12000	229	102	6x381/27600	8x114	60	8	0	0	1200
+United Kingdom	Iron Duke	190	27.4	9	18	10	7800	150	38	6x343	6x152	12	0	0	0	600
+United Kingdom	Ark Royal	244	28.9	8.7	31	20	7600	114	89	16x114		90	0	0	0	1600
+United Kingdom	Courageous	240	27.6	8.5	30	16	5900	75	25	16x120		60	0	0	0	1216
+United Kingdom	Hermes	183	21.4	6.8	25	18	6000	76	25	6x140		20	0	0	0	700
+United Kingdom	Almirante Latorre	203	28	8	24	16	4800	114	38	9x152		30	0	0	0	950
+United Kingdom	Illustrious	230	29.2	8.8	30	14	11000	114	76	16x114		90	0	0	0	1200
+United Kingdom	County (Kent)	192	20.8	6.3	31	12	13300	114	35	8x203/28000		32	0	0	0	700
+United Kingdom	County (London)	193	20.1	6.4	32	12	12500	25	35	8x203/28000		32	8	0	0	700
+United Kingdom	County (Norfolk)	193	20.1	6.4	32	12	12500	25	35	8x203/28000		32	8	0	0	710
+United Kingdom	York	175	17.7	6.1	32	14	10000	76	38	6x203/28000		20	6	0	0	630
+United Kingdom	Hawkins	184	19.8	6.3	30	14	5400	76	25	7x190		16	4	0	0	750
+United Kingdom	Town (Southampton)	180	19.7	6.2	32	13	7700	114	32	12x152/23300		36	6	0	1	750
+United Kingdom	Town (Gloucester)	180	19.7	6.2	32	13	7700	114	32	12x152/23300		36	6	0	1	800
+United Kingdom	Town (Edinburgh)	187	19.3	6.6	32	13	8600	114	76	12x152/23300		56	6	0	1	850
+United Kingdom	Crown Colony (Fiji)	169	18.9	6	31	13	6500	89	50	12x152/23300		40	6	0	1	733
+United Kingdom	Leander	169	17	6	32	13	5700	102	32	8x152/23300		28	8	0	1	570
+United Kingdom	Leander (Amphion)	171	17.3	6	32	13	7000	102	32	8x152/23300		28	8	0	1	570
+United Kingdom	Arethusa	154	15.5	5	32	15	5300	70	25	6x152/23300		28	6	0	1	500
+United Kingdom	Dido	156	15.4	5.1	32	16	4240	76	25	10x133		36	6	0	1	480
+United Kingdom	Emerald	174	16.6	5.6	33	15	6700	76	25	7x152		12	16	0	0	572
+United Kingdom	Danae	144	14.2	5	28	15	6700	76	25	6x152		12	12	0	0	462
+United Kingdom	Birmingham	139	15.2	4.9	25	14	4000	76	19	9x140		6	2	0	0	480
+United Kingdom	C (Caledon)	137	13	4.9	28	10	5900	76	25	5x152		9	8	0	0	400
+United Kingdom	C (Carlisle)	137	13.3	4.9	28	10	5900	76	25	8x102		40	0	0	1	400
+United Kingdom	C (Ceres)	137	13.3	4.9	28	10	5900	76	25	5x152		10	8	0	0	400
+United Kingdom	C (Caroline)	136	12.6	4.9	20	10	4000	76	25			0	0	0	0	320
+United Kingdom	Adventure	158	18	5.8	27	12	4500	0	0	4x120		12	0	280	0	400
+United Kingdom	Abdiel	127	12.2	4.5	38	15	1000	0	0	6x102		14	0	156	2	242
+United Kingdom	Pegasus	112	15.5	4.6	11	8	3000	0	0	2x76		4	0	0	0	140
+United Kingdom	Albatross	135	18.6	5.2	21	10	4280	0	50	4x120		8	0	0	0	450
+United Kingdom	Tribal	115	11.1	3.9	36	15	5700	0	0	8x120		6	4	0	4	190
+United Kingdom	J	108.7	10.9	4.2	36	15	5500	0	0	6x120		6	10	0	4	183
+United Kingdom	K	108.7	10.9	4.2	36	15	5500	0	0	6x120		6	10	0	4	183
+United Kingdom	N	108.7	10.9	4.2	36	15	5500	0	0	6x120		6	10	0	4	183
+United Kingdom	L	110.5	11.2	4.4	36	15	5500	0	0	6x120		8	8	0	4	190
+United Kingdom	M	110.5	11.2	4.4	36	15	5500	0	0	6x120		8	8	0	4	190
+United Kingdom	O	105	10.7	4.1	36	20	3850	0	0	4x120		8	8	60	5	175
+United Kingdom	P	105	10.7	4.1	36	20	3850	0	0	5x102		10	8	60	5	176
+United Kingdom	A	98.5	9.8	3.7	35	15	4800	0	0	4x120		2	8	0	3	138
+United Kingdom	B	98.5	9.8	3.7	35	15	4800	0	0	4x120		2	8	0	4	138
+United Kingdom	D	100	10.1	3.8	35	15	5870	0	0	4x120		3	8	0	4	145
+United Kingdom	E	100	10.1	3.8	35	15	6350	0	0	4x120		2	8	60	4	145
+United Kingdom	F	100	10.1	3.8	35	15	6350	0	0	4x120		2	8	0	4	145
+United Kingdom	G	98.5	10.1	3.8	35	15	5530	0	0	4x120		2	8	0	4	145
+United Kingdom	H	98.5	10.1	3.8	35	15	5530	0	0	4x120		2	8	0	4	145
+United Kingdom	I	98.5	10.1	3.8	35	15	5530	0	0	4x120		2	10	60	4	145
+United Kingdom	Havant	98.5	10.1	3.8	35	15	5530	0	0	3x120		2	8	0	4	145
+United Kingdom	River	99.4	10	3.8	35	15	5500	0	0	4x120		3	8	0	4	175
+United Kingdom	S (Admiralty)	84	8.1	3.2	32	15	2750	0	0	3x102		1	0	40	3	90
+United Kingdom	R (Admiralty)	84	8.1	3	32	15	2750	0	0	2x102		1	0	0	3	90
+United Kingdom	V (Admiralty)	95	9	3.4	31	15	3500	0	0	4x102		3	3	60	4	134
+United Kingdom	V (Admiralty leader)	95	9	3.6	31	15	3500	0	0	4x102		3	6	60	4	134
+United Kingdom	V (Thornycroft)	95	9.3	3.3	32	15	3500	0	0	4x102		3	6	0	4	134
+United Kingdom	W (Admiralty)	95	9	3.4	31	15	3500	0	0	4x102		3	6	0	4	134
+United Kingdom	W (Thornycroft)	95	9.3	3.3	32	15	3500	0	0	4x120		3	6	0	4	134
+United Kingdom	Admiralty type	101.3	9.7	3.8	32	15	5000	0	0	5x120		3	6	0	4	164
+United Kingdom	Thornycroft type	100	9.7	3.8	32	15	5000	0	0	5x120		3	6	0	4	164
+United Kingdom	Town	95.7	9.4	2.8	28	14	4300	0	0	3x102		2	3	0	3	146
+France	Dunkerque	214.5	31.1	8.7	30	15	7500	225	115	8x330/41700	16x130	50	0	0	0	1381
+France	Richelieu	248	33	9.7	32	15	8500	330	150	8x380/41700	9x152	70	0	0	0	1569
+France	Bretagne	166	26.9	9.8	20	10	4700	270	40	8x340/26600	14x138	32	0	0	0	1190
+France	Courbet	166	27	9	20	10	4200	270	30	12x305/26000	22x138	24	0	0	0	1100
+France	Danton	146.6	25.8	9.2	15	10	3000	250	45			0	0	0	0	500
+France	Béarn	182.6	35.2	9.3	21	10	7000	83	24	8x155		24	4	0	0	865
+France	Normandie	182.6	35.2	9.3	21	10	7000	83	24	8x155		24	4	0	0	865
+France	Algérie	186	20	6.2	31	15	8700	110	80	8x203/31400		44	6	0	0	748
+France	Suffren	194	19.3	6.5	31	15	4600	60	25	8x203/31400		36	6	0	0	773
+France	Duquesne	191	19	6.3	34	15	4500	0	24	8x203/31400		32	6	0	0	605
+France	Duguay-Trouin	181.3	17.5	5.2	33	15	4500	0	20	8x155/26100		14	12	0	0	578
+France	Émile Bertin	177	15.8	5.4	34	15	6000	0	25	9x152/26500		20	6	200	0	567
+France	La Galissonnière	179	17.5	5.35	31	12	7000	105	38	9x152/26500		28	4	0	0	540
+France	La Galissonniere	179	17.5	5.35	31	12	7000	105	38	9x152/26500		28	4	0	0	540
+France	Jeanne d'Arc	170	17.5	6.3	25	11	5200	0	20	8x155/26100		16	2	0	0	505
+France	Pluton	152.5	15.6	5.2	30	14	4500	0	0	4x138		14	0	290	0	424
+France	Commandant Teste	167	27	6.9	20	10	6000	50	36	12x100		44	0	0	0	686
+France	Mogador	137.5	12.7	4.6	39	18	4000	0	0	8x138		6	10	0	2	264
+France	Le Fantasque	132.4	12.4	4.5	40	15	4000	0	0	5x138		6	9	40	2	210
+France	Vauquelin	129.3	11.8	4.7	36	14	3400	0	0	5x138		5	7	40	2	230
+France	Aigle	128.5	11.8	4.7	36	14	3650	0	0	5x138		5	7	0	2	227
+France	Guépard	130.2	11.8	4.5	35	14	3600	0	0	5x138		5	6	0	2	230
+France	Chacal	126.8	11.1	4.1	35	13	3900	0	0	5x130		3	6	0	2	221
+France	Le Hardi	117.2	11.1	3.8	37	15	3100	0	0	6x130		4	7	0	3	187
+France	L'Adroit	107	9.8	3.5	33	15	3000	0	0	4x130		3	6	0	2	142
+France	Bourrasque	106	9.7	3.5	33	15	3000	0	0	4x130		3	6	0	2	145
+Poland	Wicher	106.9	10.2	3.5	33	15	3500	0	0	4x130/18700		4	6	60	2	162
+Poland	Grom	114	11.3	3.3	39	15	3500	0	0	7x120/19500		6	6	44	3	190
+Poland	N	108.7	10.9	4.2	36	15	5500	0	0	6x120		6	10	0	4	183
+Poland	Gryf	103.2	13.1	3.6	20	14	9500	0	0	6x120/19500		5	0	600	1	205
+Poland	Generał Haller	55	7	2.9	15	10	2300	0	0	2x75		1	0	30	1	60
+Poland	Haller	55	7	2.9	15	10	2300	0	0	2x75		1	0	30	1	60
+Poland	Jaskółka	45	5.5	1.7	17	12	3500	0	0	1x75		1	0	20	2	30
+Poland	Mazur	63	6.2	2.4	20	12	1000	0	0	3x75		1	0	0	0	80
+Poland	Bałtyk	121	16.4	6.5	0	0	0	0	0			0	0	0	0	300
+Soviet Union	Gangut	184.5	26.9	9.3	24	10	3500	225	75	12x305/29300	16x120	30	4	0	0	1286
+Soviet Union	Kirov (Project 26)	191.3	17.7	6	35	18	3750	50	50	9x180/37600		24	6	100	1	872
+Soviet Union	Kirov (Project 26bis)	191.4	17.5	6.3	35	18	4880	70	50	9x180/37600		24	6	100	1	963
+Soviet Union	Admiral Nakhimov	163.2	15.7	5.6	29	14	3500	75	25	15x130		24	12	100	0	850
+Soviet Union	Svetlana	158.4	15.3	5.6	29	14	3500	75	20	15x130		24	6	100	0	850
+Soviet Union	Bogatyr	134	16.6	6.5	19	12	3000	0	35	14x130		10	2	100	0	590
+Soviet Union	Leningrad	127.5	11.7	4.1	40	20	2100	0	0	5x130		5	8	68	2	250
+Soviet Union	Tashkent	139.7	13.7	3.7	42	20	5030	0	0	6x130		8	9	80	2	250
+Soviet Union	Gnevny	112.8	10.2	4.8	37	19	2640	0	0	4x130		6	6	56	2	197
+Soviet Union	Storozhevoy	112.5	10.2	3.9	37	19	2700	0	0	4x130		6	6	58	2	207
+Soviet Union	Orfey	98	9.3	3	28	16	1680	0	0	4x102		2	9	80	1	150
+Soviet Union	Novik	102.4	9.5	3.5	30	16	1800	0	0	4x102		2	9	80	1	168
+Soviet Union	Fidonisy	92.5	9.1	3.2	28	16	1500	0	0	4x102		2	12	80	1	136
+Italy	Littorio	237.8	32.8	9.6	30	16	4580	350	162	9x381/42300	12x152	80	0	0	0	1830
+Italy	Conte di Cavour	186	28	10	27	12	6400	250	135	10x320/28600	12x120	48	0	0	0	1236
+Italy	Andrea Doria	187	28	9.4	26	12	4250	250	135	10x320/28600	12x135	50	0	0	0	1485
+Italy	Zara	182.8	20.6	6.2	32	16	5400	150	70	8x203/31500		44	0	0	0	841
+Italy	Trento	197	20.6	6.8	35	16	4160	70	50	8x203/31300		44	8	0	0	781
+Italy	Bolzano	197	20.6	6.8	35	16	4432	70	50	8x203/31500		44	8	0	0	725
+Italy	San Giorgio	140.9	21	7.3	18	10	3100	200	45	4x254	8x190	36	0	0	0	700
+Italy	Condottieri (Alberto di Giussano)	169.3	15.5	5.3	36	18	3800	24	20	8x152/28400		18	4	0	0	520
+Italy	Condottieri (Cadorna)	169.3	15.5	5.5	36	18	2930	24	20	8x152/28400		18	4	80	0	544
+Italy	Condottieri (Montecuccoli)	182.2	16.6	5.6	37	18	4120	60	30	8x152/28400		18	4	0	0	648
+Italy	Condottieri (Duca d'Aosta)	187	17.5	6.1	36	14	3900	70	35	8x152/28400		18	6	0	0	694
+Italy	Condottieri (Duca degli Abruzzi)	187	18.9	6.8	34	14	4125	100	40	10x152/28400		28	6	0	0	640
+Italy	Soldati	106.7	10.2	4.4	38	14	2340	0	0	4x120		6	6	48	2	187
+Italy	Oriani	106.7	10.2	4.3	38	18	2190	0	0	4x120		4	6	56	2	207
+Italy	Maestrale	106.7	10.2	4.3	38	12	4000	0	0	4x120		4	6	56	2	191
+Italy	Navigatori	107	10.2	4.2	34	18	3800	0	0	6x120		3	6	56	1	224
+Italy	Leone	113.4	10.4	3.5	31	15	2000	0	0	8x120		3	4	60	1	206
+Netherlands	De Ruyter	170.9	15.7	5.1	32	12	6800	50	30	7x150		10	0	0	0	435
+Netherlands	Java	155.3	16	6.1	30	12	4800	75	37	10x150		8	0	12	0	526
+Netherlands	Tromp	131.9	12.4	4.3	33	15	4000	16	25	6x150		8	6	0	2	309
+Netherlands	Admiralen	98.2	9.5	3	36	15	3300	0	0	4x120		5	6	24	2	149
+Norway	Eidsvold	94.6	15.7	5.4	15	10	3500	152	50	2x209/16500	6x150	6	2	0	0	270
+Norway	Tordenskjold	92.7	14.8	5.1	14	10	3000	178	50	2x209/14000	6x120	4	2	0	0	245
+Norway	Sleipner	74.3	7.8	2.1	32	15	3500	0	0	3x102		1	2	0	1	75
+Norway	Draug	69	7.3	2.9	26	15	1200	0	0	6x76		1	3	0	0	76
+Denmark	Niels Juel	90	16.3	5	16	9	6000	195	55	10x149/16500		12	2	0	0	369
+Denmark	Herluf Trolle	82.6	15.1	4.9	15	10	2600	195	50	2x240	4x149	4	4	0	0	250
+Sweden	Sverige	120	18.6	6.8	23	14	2720	200	45	4x283/22000	6x152	20	0	0	0	443
+Sweden	Gotland	134.8	15.4	5.5	28	12	4000	28	28	6x152		12	6	100	1	480
+Sweden	Göteborg	94.6	9	3.8	39	20	1200	0	0	3x120		4	6	20	2	130
+Finland	Väinämöinen	93	16.9	4.5	15	10	700	55	20	4x254/30000	8x105	16	0	0	0	403
+Spain	Canarias	194	19.5	5.4	33	15	8700	50	38	8x203/29500		30	12	0	0	780
+Spain	Almirante Cervera	176.6	16.5	5	33	15	5000	76	25	8x152		14	12	0	0	564
+Spain	Churruca	101.5	9.7	3.3	36	14	4500	0	0	5x120		3	6	0	1	175
+Turkey	Moltke	186.6	29.4	9.2	20	14	4000	280	50	10x283/21700	10x150	20	0	0	0	1053
+# Submarines
+Germany	Type IA	72.4	6.2	4.3	17	10	7900	0	0	1x105		1	6/14	0	0	43
+Germany	Type IIA	40.9	4.1	3.8	13	8	1600	0	0			1	3/5	8	0	25
+Germany	Type IIB	42.7	4.1	3.9	13	8	3100	0	0			1	3/5	8	0	25
+Germany	Type IIC	43.9	4.1	3.8	12	8	3800	0	0			1	3/5	8	0	25
+Germany	Type IID	44	4.9	3.9	12	8	5650	0	0			1	3/5	8	0	25
+Germany	Type VIIA	64.5	5.9	4.4	17	10	6200	0	0	1x88		1	5/11	22	0	44
+Germany	Type VIIB	66.5	6.2	4.7	17	10	8700	0	0	1x88		1	5/14	26	0	44
+Germany	Type VIIC	67.1	6.2	4.7	17	10	8500	0	0	1x88		1	5/14	26	0	44
+Germany	Type IXA	76.5	6.5	4.7	18	10	10500	0	0	1x105		2	6/22	44	0	48
+Germany	Type IXB	76.5	6.8	4.7	18	10	12000	0	0	1x105		2	6/22	44	0	48
+Germany	Type IXC	76.8	6.8	4.7	18	10	13450	0	0	1x105		2	6/22	44	0	48
+Poland	Orzeł	84	6.7	4.2	19	10	7000	0	0	1x105		1	12/20	0	0	60
+Poland	Wilk	78.5	5.9	4.2	14	10	3500	0	0	1x100		1	6/10	40	0	54
+United Kingdom	T	84.3	8	4.8	15	10	4500	0	0	1x102		1	10/16	0	0	59
+United Kingdom	S (First Group)	61.7	7.3	3.2	13	10	3700	0	0	1x76		1	6/12	0	0	38
+United Kingdom	S (Second Group)	63.6	7.3	3.2	13	10	3800	0	0	1x76		1	6/12	0	0	39
+United Kingdom	U	58.2	4.9	4.4	11	10	3800	0	0	1x76		0	6/10	0	0	31
+United Kingdom	H	52	4.7	3.9	11	10	2000	0	0			0	4/8	0	0	22
+France	Redoutable	92.3	8.1	4.4	17	10	10000	0	0	1x100		1	9/11	0	0	61
+Italy	Adua	60.2	6.5	4.7	14	10	3180	0	0	1x100		1	6/12	0	0	45
+Soviet Union	Shchuka	57	6.2	4.3	13	9	4500	0	0	2x45		0	6/10	0	0	38
+Soviet Union	Malyutka	37.5	3.1	2.6	11	8	1880	0	0	1x45		0	2/2	0	0	19
+Soviet Union	Srednyaya (IX-bis series)	77.8	6.4	4.4	19	9	9500	0	0	1x100		1	6/12	0	0	45
+# By kind, for whatever is not named above
+*	battleship	185	27	9	20	10	5000	250	50	8x305	10x140	20	0	0	0	1000
+*	battlecruiser	210	29	9	28	12	5000	229	50	8x305	10x140	24	0	0	0	1100
+*	aircraft carrier	210	28	8	26	16	6000	80	40	8x120		40	0	0	0	1000
+*	escort carrier	160	21	7	17	14	8000	0	0	2x102		20	0	0	0	400
+*	seaplane carrier	120	15	5	14	10	4000	0	0	2x102		6	0	0	0	250
+*	heavy cruiser	185	19	6	31	15	5000	60	30	8x203		24	6	0	0	700
+*	armoured cruiser	130	19	7	18	10	3000	150	40	4x234	8x190	12	0	0	0	600
+*	light cruiser	150	15	5	28	14	4000	50	25	6x152		14	6	0	0	450
+*	cruiser	120	13	5	20	12	3000	20	20	6x120		6	0	0	0	350
+*	minelaying cruiser	120	14	5	22	12	3500	0	0	4x120		8	0	150	0	300
+*	coastal defence ship	90	15.5	5	15	10	2500	175	45	2x210	6x150	6	0	0	0	270
+*	destroyer	98	9.6	3.6	33	15	3000	0	0	4x120		3	6	30	2	140
+*	escort destroyer	95	9.2	3.5	30	15	3500	0	0	4x102		4	0	0	4	140
+*	torpedo boat	78	8	2.8	30	15	1800	0	0	3x100		2	4	20	2	110
+*	submarine	65	6	4	14	10	4000	0	0	1x76		1	6/10	0	0	40
+*	motor torpedo boat	22	4.5	1.3	38	25	350	0	0			1	2	0	0	10
+*	minesweeper	60	8	2.4	16	11	2500	0	0	1x100		2	0	20	2	75
+*	motor minesweeper	35	5.6	1.5	18	14	800	0	0			1	0	8	1	30
+*	minelayer	100	13	4	17	12	3000	0	0	2x100		5	0	200	0	150
+*	escort	80	9	3	18	12	4500	0	0	2x102		3	0	0	4	95
+*	sloop	81	11	3.2	17	12	7000	0	0	2x120		4	0	0	4	100
+*	gunboat	60	8.5	3	14	10	3000	0	0	2x100		2	0	20	1	80
+*	auxiliary	110	14	5	15	11	7000	0	0	2x100		4	0	0	0	160
+*	training ship	90	12	4	14	10	4000	0	0	2x100		4	0	0	0	160
+*	merchant	120	16	7	10	9	8000	0	0			0	0	0	0	38

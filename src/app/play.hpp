@@ -85,6 +85,7 @@ public:
                 auto look = [&] {
                     for (auto& [id, due] : open) if (std::none_of(g.papers.begin(), g.papers.end(), [&, id = id](auto& q) { return q.id == id; })) {
                         if (g.war && g.war->hour >= due) printf("PAST    %s, which waited until hour %d\n", id.c_str(), due), ++past, good_ = false;
+                        else printf("gone: %s, %d hours before its time\n", id.c_str(), g.war ? due - g.war->hour : 0);        // its matter came to an end before
                     }
                     open.clear();
                     for (auto& q : g.papers) if (q.kind == Paper::Question) open[q.id] = q.due;

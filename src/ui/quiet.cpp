@@ -67,6 +67,7 @@ void Ui::everyHour(app::Game& g) {
     if (!open_.empty()) return endDays(g, "A paper", -1, true);
     // Two slips stop nothing: the page of the record, and a morning's report that he has not asked to be stopped for (the page Calls).
     const bool record = (wireOpens_ == MorningPaper && g.pace.calls == held) || (wireOpens_ == DeskPaper && std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == wirePaper_ && q.kind == app::Paper::Record; }));
+    if (g.paused && (record || rings_ == rang)) return endDays(g, why ? why.text : "The books lie open", why.cell);         // the page of a year, an account
     if (g.paused || g.pace.calls != held || (rings_ != rang && !record)) return rings_ != rang ? endDays(g, "", -1, true) : endDays(g, why ? why.text : great ? great->text : "Something has happened", why.cell);
     if (!g.word.empty()) return endDays(g, g.word, -1, true);
     if (why) return endDays(g, why.text, why.cell);

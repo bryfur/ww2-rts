@@ -169,7 +169,7 @@ private:
         };
         const int day = int(std::floor(g.minutes() / 1440));
         const int month = calendar::dateOf(day).month;
-        const bool winter = month == 12 || month <= 2;          // coats from December to February: ours
+        const bool frost = month == 12 || month <= 2, cold = month >= 11 || month <= 3;        // coats from December to February, on the road from November to March: ours
         for (size_t i = t.nations.size(); i-- > 0;) if (i < t.now->companies.size() && t.nations[i])
             for (auto& c : v.world.countries) if (c.id == t.nations[i]) f.lands[t.now->companies[i].side == sim::Side::Germany ? 0 : 1] = c.name;
         f.dress.assign(t.now->companies.size(), nullptr);
@@ -180,7 +180,8 @@ private:
             if (!own && t.nations.empty()) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
-            const int kind = own && g.outfits[size_t(look)].service == "refugees" ? int(i % 8) : 0;       // no two groups one behind the other are made up alike
+            const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
+            const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
             auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);

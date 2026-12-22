@@ -98,11 +98,11 @@ bool Cast::serves(const Item& it, int g, const char* weapon) const {
 
 // Those on the roads who do not fight. Sober and as it was: families with what they could carry and drive, of every age, mixed by
 // chance and nobody singled out; prisoners in fours, tired, with a few men beside them. How they are mixed is ours.
-static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, int men, Model body, const std::vector<Kit::Part>& train) {
+static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, bool cold, int men, Model body, const std::vector<Kit::Part>& train) {
     auto act = [](const char* n) { return actOf(n); };
     auto one = [&](const char* who, float x, float y, const char* walks, const char* waits, const char* hides) {
         Item n{Item::Rifleman, body, body};
-        n.look = who ? lookOf(who, country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
+        n.look = who ? lookOf((cold ? "winter " : "") + std::string(who), country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
         for (Spot& p : n.at) p = {x, y};
         n.index = int16_t(c.items.size() / 8);
         return k.add(n);
@@ -282,7 +282,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         return c;
     }
     if (c.unarmed || c.escort) {
-        onFoot(c, k, t.service, country, t.day, t.men, c.escort ? rifle : bare, t.train);
+        onFoot(c, k, t.service, country, t.day, t.winter, t.men, c.escort ? rifle : bare, t.train);
         return c;
     }
     if (t.branch == Branch::Train) {

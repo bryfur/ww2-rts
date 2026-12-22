@@ -34,7 +34,7 @@ def folded_top(p, x, z, hw, l=.45, mat='canvas'):
     """The hood of an open car, laid back over the stern."""
     p.convex([(x + a, s * hw, z + b) for s in (1, -1) for a, b in ((0, 0), (l * .2, .11), (-l * .8, .16), (-l, .06), (-l * .7, -.05))], mat, 2)
     for s in (1, -1):
-        for i in range(3): p.tube([(x - l * .15 * i, s * (hw + .01), z + .05 + .03 * i), (x - l * (.6 + .1 * i), s * (hw + .01), z + .02 + .05 * i)], .012, 4, 'steel', 0)
+        for i in range(3): p.tube([(x - l * .15 * i, s * (hw + .01), z + .05 + .03 * i), (x - l * (.6 + .1 * i), s * (hw + .01), z + .02 + .05 * i)], .012, 4, 'hoop', 0)
 
 
 def car(v, k):

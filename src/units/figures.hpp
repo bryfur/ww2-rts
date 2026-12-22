@@ -100,6 +100,9 @@ private:
     render::Models* pack_ = nullptr;
     double clock_ = 0;                          // seconds on screen
     void add(Model m, float dist, const Figure& f);
+    void tread(Model m, const Figure& f, const Pose& p) const;      // the grass and corn under it: render/trodden.hpp
+    render::Trodden* trodden_ = nullptr;
+    double ex_ = 0, ey_ = 0;                    // the eye, map metres
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);
     float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y); }

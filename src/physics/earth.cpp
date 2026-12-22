@@ -174,9 +174,10 @@ bool Earth::fill(int l, int bi, int bj) {
         }
     } else std::fill_n(rag, kBlock * kBlock, 0.0f);
     for (const Dig* d : near) {
-        // What is smaller than a square of the sheet is spread over it, and so much shallower.
-        const float r = std::max(d->r, cell * 0.9f), share = square_(d->r / r), length = std::sqrt(d->ax * d->ax + d->ay * d->ay);
-        const float depth = d->depth * share, rim = d->rim * share, full = d->bare * share, black = d->soot * share, out = 2.4f * r, steep = 1 + 5 * d->wall;
+        // What is smaller than a square of the sheet is spread over it, and so much shallower: a hole both ways, a trench only across. Its colour fades
+        // less than its depth, for that is what one sees from above; in the widest sheet it fades alike, or a field with some holes would be bare.
+        const float r = std::max(d->r, cell * 0.9f), length = std::sqrt(d->ax * d->ax + d->ay * d->ay), share = length > r ? d->r / r : square_(d->r / r), seen = l == 2 ? share : std::sqrt(share);
+        const float depth = d->depth * share, rim = d->rim * share, full = d->bare * seen, black = d->soot * seen, out = 2.4f * r, steep = 1 + 5 * d->wall;
         const float ox = float(x0 - d->x) + cell * 0.5f, oy = float(y0 - d->y) + cell * 0.5f, ex = length > 0 ? d->ax / length : 1, ey = length > 0 ? d->ay / length : 0;
         const float wx = std::fabs(d->ax) + out, wy = std::fabs(d->ay) + out;
         const int u0 = std::max(0, int((-wx - ox) / cell)), u1 = std::min(kBlock - 1, int((wx - ox) / cell) + 1), v0 = std::max(0, int((-wy - oy) / cell)), v1 = std::min(kBlock - 1, int((wy - oy) / cell) + 1);

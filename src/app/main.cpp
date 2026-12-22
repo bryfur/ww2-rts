@@ -26,7 +26,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 double seconds(Clock::duration d) { return std::chrono::duration<double>(d).count(); }
 
-constexpr double kField[2] = {18.9203, 50.9699};        // open fields south of Mokra, where --view shows models
+double kField[2] = {18.9203, 50.9699};            // open fields south of Mokra, where --view shows models; --field LON:LAT for another place, ships at sea
 struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
@@ -164,7 +164,7 @@ void App::render(float dt, bool text) {
         labels_.follow(game_.war);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
         game_.names.clear();
-        for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1});
+        for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
         for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
         for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
@@ -579,6 +579,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%lf:%lf:%lf:%lf:%lf", &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 3) { fprintf(stderr, "--look LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             o.look = {s};
         }
+        else if (a == "--field") { if (sscanf(value(), "%lf:%lf", &kField[0], &kField[1]) != 2) { fprintf(stderr, "--field LON:LAT\n"); return 2; } }
         else if (a == "--view") { o.view = value(), o.battle = false; if (o.hour == -1) o.hour = -2; }
         else if (a == "--shot") {
             Shot s;
@@ -589,7 +590,33 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--share PERCENT] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--hashes] [--companies] [--no-battle] [--no-hud] [--bare] [--owners DATE] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 "
+                "[--data DIR] "
+                "[--size WxH] "
+                "[--samples 1|2|4] "
+                "[--share PERCENT] "
+                "[--windowed] "
+                "[--bench] "
+                "[--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... "
+                "[--look LON:LAT:DISTANCE[:YAW[:TILT]]] "
+                "[--tell SECONDS] "
+                "[--seconds N] "
+                "[--advance MINUTES] "
+                "[--hashes] "
+                "[--companies] "
+                "[--no-battle] "
+                "[--no-hud] "
+                "[--bare] "
+                "[--owners DATE] "
+                "[--hour N | --fair] "
+                "[--still "
+                "[--after FRAMES]] "
+                "[--validate] "
+                "[--trace] "
+                "[--staff] "
+                "[--front] "
+                "[--play SCRIPT] "
+                "[--targets FILE]\n");
             return 2;
         }
     }

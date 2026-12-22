@@ -190,7 +190,8 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     const Rect foot{r.x0 + 12 * s, r.y1 - 28 * s, r.x1 - 12 * s, r.y1 - 7 * s};
     if (const auto* f = battle(g)) {                            // who gives the orders; the battle goes on either way
         const bool mine = f->mine;
-        button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
+        if (!ownFight(g, *f) && g.war && !f->ours.empty()) p.sign(foot.x0, foot.y1 - 6 * s, "Fought by the " + g.war->nations[g.war->units[size_t(f->ours[0])].nation].name, 13, kFaint);       // friends: one may look on
+        else button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
     } else button(p, foot, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
     const float wide = (r.x1 - r.x0 - 14 * s) / kAcross;
     for (int at = forceTop_; at < int(rows.size()) && y + high(rows[size_t(at)]) <= bottom + 1; y += high(rows[size_t(at)]), ++at) {

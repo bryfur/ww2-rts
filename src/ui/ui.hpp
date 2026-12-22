@@ -12,6 +12,7 @@ namespace ui {
 std::string odds(int percent);                                  // of our strength against his, in words
 std::string hours(int h);
 Spot midway(Spot a, Spot b, int seed);                          // of an arrow that is bent a little
+std::string the(const std::string& name);                       // "the Netherlands"
 std::string thousands(int64_t n);                               // 12,345
 
 class Ui : public app::Layer {
@@ -379,7 +380,8 @@ private:
     void writeSettings(const app::Game&) const;
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
     app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
-    app::Paper westPaper(app::Game&) const;
+    app::Paper westPaper(app::Game&);
+    int westAt_ = -1, west_[2] = {}, westThere_[2] = {}, westAll_ = 0;       // the days it offers, and how many divisions are there by then
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
     void traySheet(Paint&, app::Game&);
     // record.cpp: papers that are only read

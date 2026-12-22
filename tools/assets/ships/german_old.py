@@ -13,16 +13,16 @@ paint: light grey, the hull a little darker; tones ours. No flag: the ensign of 
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ship import *; import sea
 
-LIGHT, HULL = (.62, .645, .65), (.50, .525, .535)
-DECK = [(-63.6, 2.6), (-62, 4.0), (-57, 5.7), (-50, 7.4), (-42, 9.0), (-32, 10.3), (-20, 11.0), (-5, 11.1), (10, 11.1), (22, 10.6), (32, 9.5), (41, 7.8), (49, 5.7), (56, 3.4), (61, 1.3), (63, .25)]
-WATER = [(-63.6, 1.2), (-60, 3.0), (-54, 5.2), (-46, 7.6), (-36, 9.6), (-22, 10.9), (-5, 11.1), (10, 11.1), (22, 10.4), (32, 8.9), (41, 6.8), (49, 4.5), (56, 2.4), (61, .9), (63.8, .1)]
+LIGHT, HULL = (.55, .575, .58), (.50, .525, .535)
+DECK = [(-63.6, .2), (-63.3, 1.5), (-62.6, 2.8), (-61.2, 4.0), (-57, 5.7), (-50, 7.4), (-42, 9.0), (-32, 10.3), (-20, 11.0), (-5, 11.1), (10, 11.1), (22, 10.6), (32, 9.5), (41, 7.8), (49, 5.7), (56, 3.4), (61, 1.3), (63, .25)]
+WATER = [(-63.6, .1), (-62.8, 1.3), (-60, 3.0), (-54, 5.2), (-46, 7.6), (-36, 9.6), (-22, 10.9), (-5, 11.1), (10, 11.1), (22, 10.4), (32, 8.9), (41, 6.8), (49, 4.5), (56, 2.4), (61, .9), (63.8, .1)]
 SHEER = [(-64, 5.8), (-40, 5.7), (0, 5.7), (30, 5.8), (50, 6.1), (64, 6.6)]
 
 
 def ship(M):
     m = M.part('hull')
     h = Hull(DECK, WATER, SHEER, 7.9, [(-7.9, 57.0), (-4.5, 62.6), (-1.5, 63.9), (.5, 63.4), (6.6, 62.2)], [(-7.9, -50.0), (-3.4, -56.5), (-.6, -61.8), (2.5, -63.0), (5.8, -63.6)]).make(m, side='hull')
-    h.keel(m, [(-52.5, 0, -4.9), (-49.0, 4.8, -4.6), (-49.0, -4.8, -4.6)], (-59.5, -54.5, -7.6, -1.8))
+    M.lines = h; h.keel(m, [(-52.5, 0, -4.9), (-49.0, 4.8, -4.6), (-49.0, -4.8, -4.6)], (-59.5, -54.5, -7.6, -1.8))
     m.mark('hull')
     # the battery: a bulge of the side amidships with the 15 cm guns looking out of it
     top = lambda x: at(SHEER, x)
@@ -125,9 +125,17 @@ def lower(M, x0=-10.0, z0=10.45, k=.827):
     M.places = [(n, f(p), *q) for n, p, *q in M.places]
 
 
+def living(M):
+    """what shipwreck.py wants to know of a ship, as the builder in yard.py knows it of its own"""
+    import types
+    f = lambda x, z: 10.45 + (z - 10.45) * .827 if x > -10 and z > 10.45 else z; S = types.SimpleNamespace(L=127.6, B=22.2, T=7.9, big=True, colours=dict(hull=HULL, upper=LIGHT), h=M.lines); S.top = lambda x, ahead=True: at(SHEER, x); S.width = lambda x, z, z1=None: M.lines.y(x, z)
+    S.stacks = [(7.8, 2.65, 1.75, 8.0, f(0, 24.4), 0, 'black'), (-1.5, 1.75, 1.55, 8.0, f(0, 24.4), 0, 'black')]; S.poles = [(21.2, 12.0, f(20, 41.5), .8), (-16.2, 13.0, 39.5, .5)]
+    S.rough = [(1, (x0, x1, w, f(x1, z0), f(x1, z1), w, 'paint', 0.0, 1.0)) for x0, x1, w, z0, z1 in ((-28.5, 26.8, 8.2, 5.7, 8.0), (-28, -5.6, 7.2, 8.0, 10.45), (10.8, 26.4, 7.2, 8.0, 10.45), (14.2, 27.4, 5.8, 12.6, 14.0), (13.2, 27.0, 6.6, 16.0, 17.4))]; M.ship = S
+
+
 def make(kind='SchleswigHolstein'):
     rows = [(-61, 58, 4.55, 1.9, .20), (30, 57, 2.6, 2.4, .20), (-60, -30, 2.6, 2.1, .20)]; up = [(-28, 26, 7.1, 1.7, .22), (11, 26, 9.4, 1.7, .22), (-28, -6, 9.4, 1.7, .22)]
-    M = Model(kind, sea.common(HULL, LIGHT, rows, up)); ship(M); lower(M); quota(M, ('1', '2')); return M
+    M = Model(kind, sea.common(HULL, LIGHT, rows, up)); ship(M); lower(M); living(M); quota(M, ('1', '2')); return M
 
 
 if __name__ == '__main__':

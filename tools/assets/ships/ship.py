@@ -210,7 +210,7 @@ def winches(m, places, z):
 def round_turret(M, n, x, z, r, h, plan, guns, arc, up=(-6, 30), roof=None, bearing=0.0, y=0.0, sight=True, recoil=.9, gun_z=None, face=None):
     """an armoured turret on its barbette. plan: half its outline about the middle of the ring, front to rear; guns: (y of each, length from the trunnion, calibre, trunnion x)
     bearing: where it points at rest, 180 for the after ones"""
-    s = '' if n == 1 else f'_{n}'; T = f'turret{s}'; t = M.part(T, (x, y, z), 'hull', arc=list(arc)); turn = math.radians(bearing); gz = z + (gun_z or h * .52)
+    s = '' if n == 1 else f'_{n}'; T = f'turret{s}'; turn = math.radians(bearing); t = M.part(T, (x, y, z), 'hull', arc=list(arc), turn=turn); gz = z + (gun_z or h * .52)
     ys, L, cal, tx = guns
     with t.at((x, y, z), rz=bearing):
         with t.core(1): t.lathe([(r, -.4), (r, .05)], 18, caps=False)
@@ -225,7 +225,7 @@ def round_turret(M, n, x, z, r, h, plan, guns, arc, up=(-6, 30), roof=None, bear
             for q in (r * .45, -r * .45):
                 with t.at((-r * .1, q, h + .1)): t.box(-.35, .35, -.25, .25, 0, .45, False, .06)
         with t.at((-r * .55, 0, h + .1)): t.lathe([(.5, 0), (.45, .35), (0, .4)], 8)
-    c, d = math.cos(turn), math.sin(turn); o = (x + tx * c, y + tx * d, gz); G = M.part(f'gun{s}', o, T, arc=list(up)); B = M.part(f'barrel{s}', o, f'gun{s}', recoil=recoil)
+    c, d = math.cos(turn), math.sin(turn); o = (x + tx * c, y + tx * d, gz); G = M.part(f'gun{s}', o, T, arc=list(up), turn=turn); B = M.part(f'barrel{s}', o, f'gun{s}', recoil=recoil, turn=turn)
     with G.at(o, rz=bearing):
         for q in ys:
             with G.at((0, q, 0)): G.lathe([(cal * 2.6, 0), (cal * 2.4, L * .10), (cal * 1.75, L * .11)], 9, 'x', caps=False)
@@ -240,7 +240,7 @@ def round_turret(M, n, x, z, r, h, plan, guns, arc, up=(-6, 30), roof=None, bear
 
 def flak(M, n, x, y, z, bearing=0.0, cal=.105, L=5.0, shield=True, twin=False, arc=(-150, 150), r=1.2, up=(-8, 80)):
     """an open gun mount: pedestal, shield, barrel; it turns and lifts"""
-    s = '' if n == 1 else f'_{n}'; T = f'turret{s}'; t = M.part(T, (x, y, z), 'hull', arc=list(arc)); turn = math.radians(bearing); c, d = math.cos(turn), math.sin(turn); hz = z + max(1.0, L * .33)
+    s = '' if n == 1 else f'_{n}'; T = f'turret{s}'; turn = math.radians(bearing); t = M.part(T, (x, y, z), 'hull', arc=list(arc), turn=turn); c, d = math.cos(turn), math.sin(turn); hz = z + max(1.0, L * .33)
     with t.at((x, y, z), rz=bearing):
         with t.core(1): t.lathe([(r, 0), (r, .12), (r * .45, .25), (r * .32, hz - z)], 9, caps=False)
         t.box(-r * .5, r * .3, -r * .35, r * .35, hz - z - .25, hz - z + .25)
@@ -249,7 +249,7 @@ def flak(M, n, x, y, z, bearing=0.0, cal=.105, L=5.0, shield=True, twin=False, a
                 w = r * 1.0; p = [(r * .75, -w * .55), (r * .75, w * .55), (r * .15, w), (-r * .5, w)]
                 for a, b in (((r * .75, -w * .6), (r * .75, w * .6)), ((r * .75, w * .6), (-r * .35, w)), ((-r * .35, -w), (r * .75, -w * .6))):
                     q = [(a[0], a[1], hz - z - .7), (b[0], b[1], hz - z - .7), (b[0] - .15, b[1] * .95, hz - z + 1.0), (a[0] - .15, a[1] * .95, hz - z + 1.0)]; t.poly(q); t.poly([(e - .05, f * .98, g) for e, f, g in q[::-1]])
-    o = (x, y, hz); G = M.part(f'gun{s}', o, T, arc=list(up))
+    o = (x, y, hz); G = M.part(f'gun{s}', o, T, arc=list(up), turn=turn)
     with G.at(o, rz=bearing):
         for q in ((-.35, .35) if twin else (0,)):
             with G.at((0, q, 0)), G.core(1): G.lathe([(cal * 1.6, -L * .12), (cal * 1.5, L * .3), (cal * .95, L * .45), (cal * .75, L)], 7, 'x', caps=False)
@@ -272,13 +272,19 @@ def quota(M, big):
 
 def done(M, length, size=2048):
     """--look: pictures of the shape; else bake and export into out/assets/ships"""
+    if getattr(M, 'ship', None) and '_' not in M.name:                      # her outline on the water from stem to stern, closer together at the ends: foam lies along it (shaders/navy_sea.frag)
+        for i in range(12):
+            u = .5 - .5 * math.cos(math.pi * i / 11); x = length * (.5 - u); w = 0.0
+            try: w = abs(M.ship.width(x, 0.0) or 0)
+            except (ValueError, IndexError, ZeroDivisionError): pass
+            M.place(f'line_{i}', (x, w, 0))
     M.build(); print('TRIANGLES', M.name, M.triangles(), {k: m.triangles() for k, m in M.parts.items()})
     if '--look' in sys.argv: return look(M, length)
     sys.path.insert(0, os.path.join(H, '..'))
     from common import finish, parts
     if not bpy.context.scene.world: bpy.context.scene.world = bpy.data.worlds.new('world')
     kind = M.kind if M.kind in parts.LIMITS else 'big'
-    M.root['kind'] = kind; finish([M.name], 'ships', kind=kind, size=size, ground=False)
+    M.root['kind'] = kind; finish([M.name], 'ships', kind=kind, size=min(size, 256 if '_' in M.name else 1024 if length > 60 else 512), far=256, ground=False)
 
 
 def look(M, L, out='shots/assets'):

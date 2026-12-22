@@ -44,7 +44,7 @@ float Ground::sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const {
     return float(n) / 3;
 }
 
-int Ground::squareCost(int x, int y, bool vehicle) const {
+int Ground::squareCost(int x, int y, bool vehicle, bool shut) const {
     int c = 10, water = 0;
     bool bank = false, crossing = false;
     for (int j = 0; j < S; ++j) for (int i = 0; i < S; ++i) {
@@ -52,7 +52,7 @@ int Ground::squareCost(int x, int y, bool vehicle) const {
         water += cover[a] == Water;
         if (cover[a] == Wood) c += vehicle ? 7 : 2;
         if (cover[a] == Buildings) c += 1;
-        bank |= edge[a] == Bank, crossing |= edge[a] == Crossing;
+        bank |= edge[a] == Bank, crossing |= edge[a] == Crossing && !shut, bank |= edge[a] == Crossing && shut && cover[a] != Water;
     }
     if (crossing) return c;
     if (water * 2 > S * S) return 255;                          // too wide to wade
@@ -88,9 +88,10 @@ void Ground::prepare() {
     const size_t n = size_t(W) * size_t(H);
     static std::atomic<uint32_t> stamps{0};
     stamp_ = ++stamps;
-    walk_.assign(n, 0), drive_.assign(n, 0), gap_.assign(n, 0);
+    auto &walk = cost_[size_t(Mover::Men)], &light = cost_[size_t(Mover::Light)], &heavy = cost_[size_t(Mover::Heavy)];
+    walk.assign(n, 0), light.assign(n, 0), heavy = {}, gap_.assign(n, 0);
     if (!n) return;
-    uint8_t *a = &walk_[0], *b = &drive_[0], *g = &gap_[0];
+    uint8_t *a = &walk[0], *b = &light[0], *g = &gap_[0];
     for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) a[y * W + x] = uint8_t(squareCost(x, y, false)), b[y * W + x] = uint8_t(squareCost(x, y, true));
     for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x)
         if (std::as_const(edge)[at(x, y)] == Crossing)
@@ -98,6 +99,8 @@ void Ground::prepare() {
     // Crossings: cells of one lie within a few of each other.
     ways_.clear();
     std::vector<int> count;
+    struct Part { int square; size_t way; };
+    std::vector<Part> parts;
     for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
         if (std::as_const(edge)[at(x, y)] != Crossing) continue;
         const int32_t px = x * cell + cell / 2, py = y * cell + cell / 2;
@@ -105,15 +108,34 @@ void Ground::prepare() {
         while (k < ways_.size() && std::abs(ways_[k].first / count[k] - px) + std::abs(ways_[k].second / count[k] - py) > 10 * cell) ++k;
         if (k == ways_.size()) ways_.push_back({0, 0}), count.push_back(0);
         ways_[k].first += px, ways_[k].second += py, ++count[k];
+        if (x / S < W && y / S < H) parts.push_back({y / S * W + x / S, k});
     }
     for (size_t k = 0; k < ways_.size(); ++k) ways_[k].first /= count[k], ways_[k].second /= count[k];
-    regions(walk_, walkRegion_, false), regions(drive_, driveRegion_, true);
+    // What each of them carries: as the nearest point that was given for it says.
+    carry_.assign(ways_.size(), Carry::All);
+    Carry least = Carry::All;
+    for (size_t k = 0; k < ways_.size(); ++k) {
+        int32_t best = 10 * cell;
+        for (const Load& l : loads) if (const int32_t d = std::abs(l.x - ways_[k].first) + std::abs(l.y - ways_[k].second); d < best) best = d, carry_[k] = l.carry;
+        least = std::min(least, carry_[k]);
+    }
+    // A square is open if one of its crossings is.
+    std::vector<uint8_t> open;
+    auto shut = [&](Shared<uint8_t>& cost, Mover who) {
+        if (carries(least, who)) return;
+        open.assign(n, 0);
+        for (const Part& p : parts) if (carries(carry_[p.way], who)) open[size_t(p.square)] = 1;
+        for (const Part& p : parts) if (!open[size_t(p.square)]) cost[size_t(p.square)] = uint8_t(squareCost(p.square % W, p.square / W, who != Mover::Men, true));
+    };
+    heavy = light;
+    shut(walk, Mover::Men), shut(light, Mover::Light), shut(heavy, Mover::Heavy);
+    auto &walks = region_[size_t(Mover::Men)], &lights = region_[size_t(Mover::Light)], &heavies = region_[size_t(Mover::Heavy)];
+    regions(walk, walks, false), regions(light, lights, true);
+    if (carries(least, Mover::Heavy)) heavies = lights; else regions(heavy, heavies, true);
     // The same with every crossing shut.
-    Shared<uint8_t> foot = walk_, wheels = drive_;
-    uint8_t *f = &foot[0], *r = &wheels[0];
-    for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) for (int j = 0; j < S; ++j) for (int i = 0; i < S; ++i)
-        if (std::as_const(edge)[at(x * S + i, y * S + j)] == Crossing) f[y * W + x] = r[y * W + x] = 255;
-    regions(foot, walkSide_, false), regions(wheels, driveSide_, true);
+    Shared<uint8_t> foot = walk, wheels = light;
+    for (const Part& p : parts) foot[size_t(p.square)] = wheels[size_t(p.square)] = 255;
+    regions(foot, side_[size_t(Mover::Men)], false), regions(wheels, side_[size_t(Mover::Light)], true), side_[size_t(Mover::Heavy)] = side_[size_t(Mover::Light)];
 }
 
 bool Ground::gap(int32_t x, int32_t y) const {
@@ -122,11 +144,11 @@ bool Ground::gap(int32_t x, int32_t y) const {
 }
 
 // Vehicles cannot cross a railway bank except at a crossing, nobody a wide water except at a bridge or ford.
-bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const {
+bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std::vector<int32_t>& out) const {
     out.clear();
     const int W = w / S, H = h / S, size = cell * S;
-    const Shared<uint8_t>& cost = vehicle ? drive_ : walk_;
-    const Regions& region = vehicle ? driveRegion_ : walkRegion_;
+    const Shared<uint8_t>& cost = cost_[size_t(who)];
+    const Regions& region = region_[size_t(who)];
     if (cost.empty()) return false;
     int sx = std::clamp(int(x0 / size), 0, W - 1), sy = std::clamp(int(y0 / size), 0, H - 1);
     int gx = std::clamp(int(x1 / size), 0, W - 1), gy = std::clamp(int(y1 / size), 0, H - 1);
@@ -155,14 +177,14 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, 
     if (sx == gx && sy == gy) { out = {x1, y1}; return whole; }
 
     // Ways are remembered by square, by this thread: battalions, and staffs playing one attack many times, ask again and again.
-    struct Known { uint32_t ground = 0; int32_t from = -1, to = -1; bool vehicle = false, found = false; std::vector<int32_t> way; };
+    struct Known { uint32_t ground = 0; int32_t from = -1, to = -1; Mover who = Mover::Men; bool found = false; std::vector<int32_t> way; };
     static thread_local std::vector<Known> table(1 << 12);
     const int start = sy * W + sx, goal = gy * W + gx;
-    uint64_t key = (uint64_t(uint32_t(start)) << 32 | uint32_t(goal)) * 0x9e3779b97f4a7c15ull + vehicle;
+    uint64_t key = (uint64_t(uint32_t(start)) << 32 | uint32_t(goal)) * 0x9e3779b97f4a7c15ull + uint64_t(who);
     Known& k = table[(key ^ key >> 29) * 0xbf58476d1ce4e5b9ull >> 52];
-    if (k.ground != stamp_ || k.from != start || k.to != goal || k.vehicle != vehicle) {
-        k.ground = stamp_, k.from = start, k.to = goal, k.vehicle = vehicle, k.way.clear();
-        k.found = search(start, goal, vehicle, k.way);
+    if (k.ground != stamp_ || k.from != start || k.to != goal || k.who != who) {
+        k.ground = stamp_, k.from = start, k.to = goal, k.who = who, k.way.clear();
+        k.found = search(start, goal, who, k.way);
     }
     if (!k.found) return false;
     out.reserve(k.way.size() + 2), out = {x1, y1}, out.insert(out.end(), k.way.begin(), k.way.end());
@@ -170,9 +192,10 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, 
 }
 
 // The squares between two, the last first.
-bool Ground::search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const {
+bool Ground::search(int start, int goal, Mover who, std::vector<int32_t>& out) const {
     const int W = w / S, H = h / S, size = cell * S, gx = goal % W, gy = goal / W, sx = start % W, sy = start / W;
-    const Shared<uint8_t>& cost = vehicle ? drive_ : walk_;
+    const bool vehicle = who != Mover::Men;
+    const Shared<uint8_t>& cost = cost_[size_t(who)];
     // The search keeps its arrays between calls; a square belongs to this search if it carries its number. Eight bytes each, for every
     // thread keeps as many as its largest ground has squares: the number, the direction in which it was entered, and whether it is settled.
     struct Node { uint32_t search : 28, step : 3, done : 1; int32_t best; };
@@ -187,13 +210,13 @@ bool Ground::search(int start, int goal, bool vehicle, std::vector<int32_t>& out
     // A little more than the least it can cost: not always the very best way, but found sooner. If the goal lies across a
     // bank or river, the way leads over one of the crossings, and the guess knows it.
     auto far = [](int x, int y, int u, int v) { int a = std::abs(x - u), b = std::abs(y - v); return 12 * std::max(a, b) + 5 * std::min(a, b); };
-    const Regions& side = vehicle ? driveSide_ : walkSide_;
+    const Regions& side = side_[size_t(who)];
     const int32_t over = side[size_t(goal)];
     struct Way { int x, y, rest; };
     static thread_local std::vector<Way> ways;
     ways.clear();
     if (over && side[size_t(start)] && side[size_t(start)] != over)
-        for (auto [x, y] : ways_) ways.push_back({x / size, y / size, far(x / size, y / size, gx, gy)});
+        for (size_t k = 0; k < ways_.size(); ++k) if (carries(carry_[k], who)) { const auto [x, y] = ways_[k]; ways.push_back({x / size, y / size, far(x / size, y / size, gx, gy)}); }
     auto guess = [&](int x, int y) {
         const int32_t here = side[size_t(y * W + x)];
         if (ways.empty() || !here || here == over) return far(x, y, gx, gy);

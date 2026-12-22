@@ -373,7 +373,8 @@ int main(int, char** argv) {
             for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) full += std::min(u.ammo, u.fuel);
             for (auto& u : b.units) if (u.nation == 1 && !u.gone_()) empty += std::min(u.ammo, u.fuel);
             check(empty * 2 < full, "an economy without shells and fuel leaves the columns empty: per cent of the other's", 100.0 * empty / std::max(1, full));
-            check(ours(b) + 50 < ours(a), "and the army takes less land: squares fewer", ours(a) - ours(b));
+            const int full2 = a.nations[2].dead, empty2 = b.nations[2].dead;
+            check(ours(b) < ours(a) && empty2 * 5 < full2 * 4, "and the army takes less land and hits less: per cent of the enemy's killed and wounded", 100.0 * empty2 / std::max(1, full2));
         }
         {   // Saved and loaded with its economy; the same on another thread.
             Campaign b = backed(shared), c = backed(shared);

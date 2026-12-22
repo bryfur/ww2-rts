@@ -108,7 +108,7 @@ def spread(rng, P, ends, count, apart):
     return out
 class Crown:
     """What a tree's four levels share: the lumps, the skeleton, and where the light falls."""
-    def __init__(s, seed, kind, h, base, wide, r0, trunk, lum=None, lean=(0, 0), N=700, card=1.35, droop=.25, up=.12, step=.55, sway=1.0, dark=.42, limb=.035, face=.25, skirt=.38, clump=True, torn=None, top='top', count=(850, 250, 48), **shape):
+    def __init__(s, seed, kind, h, base, wide, r0, trunk, lum=None, lean=(0, 0), N=700, card=1.35, droop=.25, up=.12, step=.55, sway=1.0, dark=.62, limb=.035, face=.25, skirt=.38, clump=True, torn=None, top='top', count=(850, 250, 48), **shape):
         s.rng = random.Random(seed); s.kind, s.h, s.base, s.wide, s.card, s.droop, s.sway, s.dark, s.limb, s.face, s.top, s.count, s.skirt, s.clump = kind, h, base, wide, card, droop, sway, dark, limb, face, top, count, skirt, clump
         s.skeleton(lum, trunk, lean, N, up, step, r0, shape)
         if torn: s.tear(*torn)

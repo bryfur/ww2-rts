@@ -9,14 +9,15 @@ STEEL, RUSTY, DARKBRICK = (.085, .082, .076), (.15, .085, .055), ('brick', .72)
 def frame(m, l, P, w, col=STEEL): [m.beam(a, b, w, w, 'flat', col, ends=False) for a, b in P]
 def shell(m, l, L, D, H, mat, tint, seed, cx=0.0, cy=0.0, thick=.45, low=.35):
     """What a fire leaves of four walls: their tops broken, rubble inside."""
-    r = random.Random(seed); n = max(2, round(max(L, D) / (3.2, 5, 9, 20)[l]))
+    r = random.Random(seed); n = max(2, round(max(L, D) / (3.2, 5, 9, 20)[l])); tops = {}
     for k in 'fbrl':
-        al, o = SIDES[k]; S = (L if k in 'fb' else D); h = (D if k in 'fb' else L) / 2; Z = [H * r.uniform(low, 1.0) for _ in range(n + 1)]; Z[0] = Z[-1] = H * .92
+        al, o = SIDES[k]; S = (L if k in 'fb' else D); h = (D if k in 'fb' else L) / 2; Z = [H * r.uniform(low, 1.0) for _ in range(n + 1)]; Z[0] = Z[-1] = H * .92; tops[k] = lambda u, Z=Z, S=S: float(np.interp(u, [-S / 2 + S * i / n for i in range(n + 1)], Z))
         for i in range(n):
             u0, u1 = -S / 2 + S * i / n, -S / 2 + S * (i + 1) / n; q = lambda u, z, d: (cx + al[0] * u + o[0] * (h - d), cy + al[1] * u + o[1] * (h - d), z)
             m.poly([q(u0, -1.5, 0), q(u1, -1.5, 0), q(u1, Z[i + 1], 0), q(u0, Z[i], 0)], mat, tint, 0, plain=l > 2); m.poly([q(u1, -1.5, thick), q(u0, -1.5, thick), q(u0, Z[i], thick), q(u1, Z[i + 1], thick)], mat, dim(tint, .55), 0, plain=l > 2)
             if l < 2: m.poly([q(u0, Z[i], 0), q(u1, Z[i + 1], 0), q(u1, Z[i + 1], thick), q(u0, Z[i], thick)], mat, dim(tint, 1.1), 0, n=(0, 0, 1))
     if l < 3: s = Mesh(m.page); rubble(s, l, L * .42, D * .40, min(2.2, H * .4), seed + 1, mat, .75, 40); m.put(s, 0, (cx, cy, 0))
+    return tops                                                         # how high each wall still is, by the place along it
 def hallbay(l, ruin=False):                                             # one bay, 11 x 40 x 10: glass to the north, slope to the south; end walls of its own
     m = Mesh(1); m.coarse = l > 1; a, b, h, t = 5.5, 20.0, 6.8, 10.0
     if ruin: shell(m, l, 11, 40, h, 'brick', .72, 5); (frame(m, l, [((-a + 1, y, h - .4 - abs(y) * .1), (a - 1, y + 3, 1.4 + (i % 3))) for i, y in enumerate(range(-16, 18, 6))], .22, RUSTY) if l < 2 else None); m.shadow(rays=16); return m

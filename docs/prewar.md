@@ -404,7 +404,8 @@ The three dates are those of the worlds in which it happens. That war begins ove
 | War between them | 30 Nov, always | 82 %: 21 / 25 / 28 Nov | 82 %: 22 / 25 Nov / 1 Dec | 30 Nov |
 | Karelia lost: overrun, or given up in a peace | not in it | 42 %, 4 Jan; 22 %, 22 Jan | 52 %, 6 Jan; 25 %, 22 Jan | peace on 12 March |
 
-10 % / middle / 90 % of the wars in which it happens. The column of the timeline was measured some hours earlier, on the map before this one. The declarations and the Soviet entry lie where they lay; what was one day now has a spread, and nobody marches because a date has come. Poland holds out two days longer than with the timeline,
+10 % / middle / 90 % of the wars in which it happens. The column of the timeline was measured some hours earlier, on the map before this one. **What was put in:** a power that will fight waits two days before it declares war, so the 3rd of September is chosen; that Britain and France come in at all follows from the sums. The aims for the Soviet entry, the bases and Finland were fitted to history's dates. What came out is the spread, and that it holds with the leaning at 0.
+The declarations and the Soviet entry lie where they lay; what was one day now has a spread, and nobody marches because a date has come. Poland holds out two days longer than with the timeline,
 since the Soviet Union comes a day later in the middle. The leaning moves the Soviet entry by three days and hardly anything else. **Finland falls too fast:** that is the theatre's winter, forest and works (campaign), not the governments. For the same reason Moscow seldom comes to the point of talks.
 
 **What this proves, and what not**
@@ -430,6 +431,11 @@ since the Soviet Union comes a day later in the middle. The leaning moves the So
 
 So the eight fitted numbers are not needed for the war: one number does nearly the same. But that one number carries it. How strongly the Chancellery wants what it wants is put in, not found: at 10 there is mostly peace until 1942, at 25 war comes a year too early. What the rules add is over what the war breaks out,
 who comes in, and that a state which goes on claiming meets it sooner or later. "95 %" is therefore a statement about this Chancellery, not about Europe.
+
+**And about these armies.** On the real map of 1936, with nation's economy and the others' armies growing out of their causes (`out/peace`, nation's 12 runs to 1 July 1940, in its branch), France could put 88 divisions into the field in thirty days in January 1936 and Poland 50, where rough.hpp has 72 and 37; Germany 30 against 38.
+The order of things is the same (the Rhineland in March 1936 in most, Austria in 11 of 12, the Czech border lands by agreement in 9), but war with the West had come in 4 of 12 by July 1940, where rough.hpp has it in seven worlds of ten by May 1940. Nation's next 24 runs, to the end of 1940: war with the West in 14, over Poland 8, over Czechoslovakia 5, over the Rhineland 1. Small numbers; but that the 95 % does not carry over is plain. The marks
+of section 8 belong to the rough armies until they have been run on the map, and no aim is to be fitted before that.
+**Open:** on that map Moscow hardly ever makes its pact, and mostly declares war on Germany days after France, also over Poland. The size of its army is not the reason: rough.hpp with the armies of the real map (Soviet Union 92 divisions, France 88, Poland 50, Italy 30) still gives the pact in 43 % of 1,000 worlds, against 45 %.
 
 **What building changed in 5.1 and 5.2**
 
@@ -473,6 +479,7 @@ On the real map (`out/govern --west 252`: 12 wars of 350 days, the attack in the
 | Armistice with France | 50 % | 15 June / 2 / 28 July | 22 June |
 | Bessarabia given up without a war / war over it | 58 % / 25 % | 1 July in the middle | 28 June |
 
+**What was put in:** the day of the attack; the prices 60, 45 and 30, the 6 and 12 points and the 60 days, all chosen by us knowing how 1940 went, though not moved afterwards to hit a date. Agreement with history here proves little.
 In the other half of the wars France still holds in the middle of August. Why the attack stops there so often is a question to the theatre (campaign), not to this rule. Two mistakes came out in the first of these runs, and are mended: the player's own state declared war on Moscow for Estonia's sake in 58 % of the wars
 (it never declares war by itself now, and the secret protocol binds Berlin as well as Moscow), and Romania trusted in the word of a France that was losing its own war (a friend who is losing helps nobody).
 
@@ -579,6 +586,11 @@ Each step is played, tested and merged by itself, and the 1939 start passes all 
 - prewar: Rhineland with France, Britain, Belgium, Poland and Italy; papers; echoes. nation: purse, start of 1936, idle men, the autumn order; the record January to June. campaign: cases, call-ups, sealed orders, `readiness()` for TONIGHT. ui: year strip, TONIGHT, imports, autumn order, crisis sheet.
 - units and assets: men of 1936, Panzer I, barracks. sound: barracks, station, telephone; no triumphal music.
 - *Done when* two people who do not know the game play it without help and want to know what happens in July. **If it is dull we change it before going on.** No version goes to a player without its months of the record.
+
+- *Read in the log of nation's branch, 22 December 2026* (`out/peace --events --papers`, 1 January to 15 October 1936, seeds 1 to 3, nobody answering; not yet played in the window): **the player is asked twice in nine and a half months,** about the Rhineland and about Spain. From 1 January to the first paper lie about 45, 47 and 93 days, and
+  after the end of May comes nothing at all until October, though three divisions get ready and the axis is spoken of. The mark is 21 days. What the others do is told, but only as lines, and nothing asks for an answer to it. Missing, by weight: the purse and the autumn order as papers with a price (4.4, 4.6); what he can do of his own accord in
+  a quiet month (cases, exercises, works: 4.8, 4.9); something between the paper and the march (ten days in which the missions report again); a consequence of Spain after the yes. And noise to be taken out: Lithuanian ships entering harbour every few days, an act told in the diary on the day it is proposed as if it were done,
+  eighteen Italian divisions in eighteen lines.
 
 **Step 3. The army year, to December 1937.** *Playable:* two years.
 - nation: classes, officers, reservists, quotas and arrears, synthetic works, spares, patterns and older models. campaign: works as state, training grounds, war game on a copy. combat: umpires, drills as behaviour, or the fallback. prewar: Spain as a line and a paper, Belgium, the Soviet purge, programmes of the others.

@@ -371,7 +371,7 @@ void States::go(int q) {
     const int by = c.claimant, t = k.target, today = last_.day, n = int(data->powers.size());
     auto name = [&](int p) { return The(p); };
     auto home = [&] {                                           // everybody sends his men home
-        for (int p = 0; p < n; ++p) if (c.did[p] >= Covers && !last_.side[p].foes) act(What::StandDown, p, by, q, -1, name(p) + " sends its reservists home");
+        for (int p = 0; p < n; ++p) if (c.did[p] >= Covers && !last_.side[p].foes && !(p == t && c.stage == Taken)) act(What::StandDown, p, by, q, -1, name(p) + " sends its reservists home");
         if (!last_.side[by].foes && (c.called || k.form != Question::Demand)) act(What::StandDown, by, t, q, -1, name(by) + " sends its reservists home");
     };
     auto rest = [&](int days) { home(), c.stage = Dropped, c.moved = today, c.from = today + days; };

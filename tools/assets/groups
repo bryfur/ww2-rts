@@ -1,12 +1,23 @@
-# Which models share texture pages: a page is read when something on it is first seen, so what is met together stands together.
-# name, pattern of family/file (tools/assets/<family>, name of the .wm); the first that fits. Order: as the war brings them.
+# What is met together: it shares pages of textures and pieces of shapes, which are read when something in them is first seen.
+# name, pattern of family/file:kind (tools/assets/<family>, name of the .wm, kind of its first model); the first that fits.
 men	men/
 trees	build/atlas_trees
-houses	build/
-engineers	axis/(Pontoon|Boat|Bridge|Ferry|Mine|Wire|Sign|Trestle|Raft)
-traffic	axis/(Civil|Tram|Bus|Site|Crane|Mixer|Roller|Lorry)
-germany	axis/(Pz|German|Car|HalfTrack|SdKfz|Motor|Bicycle|Kubel|Kfz|Staff|Opel|Krupp)
-germany	guns/(Pak|German|Howitzer105|Howitzer150|InfGun|Gun105|Mortar|Flak20|Flak88|Wagon|WagonHf7|Limber|Kitchen|Caisson|Shell|Ju87|Hs|Do17|He|Bf|Ju52)
+houses	build/atlas
+wrecks	(axis|allies|guns)/.*_wreck
+hulks	ships/.*_(sunk|side|broken)
+country	build/(trees|farm|field|yard|stook|sacred)
+towns	build/(towns|city:|public|parts)
+ruins	build/(broken|city_broken|ruins)
+works	build/
+engineers	axis/(Pontoon|Boat|AssaultBoat|TowBoat|Raft|Bridge|Ferry|Mine|Wire|Sign|Trestle|Footbridge|PileDriver|Trailer|WagonPontoon|Spanish|Road)
+traffic	axis/(Civil|Tram|Bus|PostBus|Taxi|Delivery|TankTruck|FireEngine|Tractor|CoalCart|MilkCart|BeerCart|Excavator|TowerCrane|Derrick|SteamRoller|Concrete|TipWagon|Field|SandHeap|GravelHeap)
+peace	(axis|guns)/.*_193[67]
+later	guns/.*Wide
+later	axis/(.*_194|Pz3[FGHJ]|Pz4[DEF]|Pz38[BE]|StuG|PzJager|SIG33|SdKfz250|SdKfz251_|Kubelwagen82)
+airgerman	guns/(Ju|He|Bf|Do|Hs|Fi|Ar)[0-9]
+air	.*:aircraft
+germany	axis/(Pz|German|Car|HalfTrack|SdKfz|Motor|Bicycle|Kubel|Kfz|Staff|Crew|Six|Ambulance)
+germany	guns/(Pak|German|Howitzer105|Howitzer150|InfGun|Gun105|Mortar210|Flak20|Flak88|Wagon|Limber|Kitchen|Caisson|Shell|Mountain75)
 poland	(axis|guns)/
 soviet	allies/(T|KV|B[Tt]|Ba|Ot|Soviet|ZIS|STZ|Komsom)
 west	allies/

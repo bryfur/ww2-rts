@@ -68,6 +68,8 @@ def soldier(q, d, weapon=None, hat=None, gear=(), skin=0, build=0):
     if d.get('straps') is not None:
         b.shoulder_straps(m, q, d['straps'][0], d['straps'][1])
     put(m, q, *tints)
+    if name in g.HELMETS:
+        g.chin_strap(m, q, tone('#8a8262') if name in ('mk1', 'ssh36') else d['leather'])
     if d.get('belt') is not None:
         b.belt(m, q, d['belt'][0], buckle=d['belt'][1])
     for f in gear:

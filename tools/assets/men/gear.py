@@ -288,6 +288,21 @@ def m26(m, q, tint):
     shell(m, q, tint, 1.810, rim, step, 0.66)
 
 
+def chin_strap(m, q, tint):
+    """From the rim down the cheeks and under the chin."""
+    if q > 0:
+        return
+    m.kind = 'leather'
+    pts = [V(0.018, 0.092, 1.690), V(0.030, 0.0855, 1.630), V(0.050, 0.066, 1.572), V(0.072, 0.034, 1.538), V(0.078, 0.0, 1.530)]
+    pts += [p * V(1, -1, 1) for p in pts[-2::-1]]
+    nrm = [V(0.1, 1, 0), V(0.2, 1, -0.1), V(0.4, 0.8, -0.5), V(0.4, 0.4, -0.8), V(0.5, 0, -0.85)]
+    nrm += [n * V(1, -1, 1) for n in nrm[-2::-1]]
+    ribbon(m, pts, nrm, 0.015, C['strap'], tint, ON, 0.002, sides=False)
+
+
+HELMETS = ('stahlhelm', 'wz31', 'adrian', 'ssh36', 'mk1', 'm27', 'm33', 'vz32', 'm18', 'm26')
+
+
 # ---- Caps of services ----
 def stiff_cap(m, q, tint, visor, band=None):
     """The Austrian cap: a stiff drum with a small peak, its flaps buttoned in front."""
@@ -1070,5 +1085,81 @@ def prop_hammer(q):
     return m
 
 
-PROPS.update(Prop_Map=prop_map, Prop_Phone=prop_phone, Prop_Mine=prop_mine, Prop_Paddle=prop_paddle, Prop_Cutter=prop_cutter, Prop_Beam=prop_beam, Prop_Hammer=prop_hammer, Prop_Tripod=prop_tripod, Prop_Gun=prop_gun, Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)
+def prop_plough(q):
+    """A light plough of iron and wood for one or two horses: its handles over the origin at 0.93 m, share and mouldboard 0.75 m ahead in the ground, the hook at 1.9 m."""
+    m, w = held(q, PROP)
+    wood, iron = srgb('#7a6248') / 0.75, srgb('#5a5650') / 0.8
+    if q >= 2:
+        m.kind = 'wood'
+        tube(m, V(-0.05, 0, 0.93), V(0.75, 0, 0.10), 0.05, 0.03, 3, C['plain'], wood, w), tube(m, V(0.55, 0, 0.40), V(1.90, 0, 0.42), 0.035, 0.03, 3, C['plain'], iron, w)
+        return m
+    n = 5 if q == 0 else 3
+    m.kind = 'wood'
+    for s in (1, -1):
+        path(m, [V(-0.06, s * 0.25, 0.95), V(0.10, s * 0.235, 0.88), V(0.62, s * 0.06, 0.28)], [0.020, 0.021, 0.024], n, C['wood'], wood, w)
+    tube(m, V(0.20, -0.21, 0.76), V(0.20, 0.21, 0.76), 0.014, 0.014, n, C['wood'], wood, w)
+    m.kind = 'steel'
+    path(m, [V(0.55, 0, 0.30), V(0.90, 0, 0.47), V(1.40, 0, 0.45), V(1.90, 0, 0.42)], [(0.022, 0.034)] * 4, 4, C['steel'], iron, w)
+    P = [V(0.98, 0.02, -0.08), V(0.62, -0.02, -0.06), V(0.42, -0.24, 0.05), V(0.36, -0.30, 0.26), V(0.62, -0.05, 0.24), V(0.92, 0.02, 0.10)]
+    f = [(0, 1, 4, 5), (1, 2, 3, 4)]
+    m.add(P, C['steel'].at([0, 0.4, 1, 1, 0.4, 0], [0, 0, 0, 1, 1, 1]), f, iron * 1.2, w, 60, close=False), m.add(P, C['steel'].at([0, 0.4, 1, 1, 0.4, 0], [0, 0, 0, 1, 1, 1]), [k[::-1] for k in f], iron, w, 60, close=False)
+    cart_wheel(m, q, 1.45, 0.10, 0.20, w, iron)
+    return m
+
+
+def prop_flail(q):
+    """A flail: a staff of 1.5 m along z, held 0.35 m from its end; at its head the swipple hangs on a thong, lying ahead."""
+    m, w = held(q, PROP)
+    wood = srgb('#8a6a45') / 0.75
+    if q >= 2:
+        return tip_only(m, w, wood, V(0, 0, -0.35), V(0, 0, 1.15))
+    m.kind = 'wood'
+    n = 5 if q == 0 else 3
+    tube(m, V(0, 0, -0.35), V(0, 0, 1.15), 0.016, 0.015, n, C['wood'], wood, w)
+    tube(m, V(0.02, 0, 1.20), V(0.12, 0, 1.78), 0.022, 0.026, n, C['wood'], wood * 0.9, w)
+    return m
+
+
+def prop_rake(q):
+    """A wooden hay rake: its head of 0.7 m at the origin, the teeth down, the handle along z."""
+    m, w = held(q, PROP)
+    wood = srgb('#96764e') / 0.75
+    if q >= 2:
+        return tip_only(m, w, wood, V(0, 0, 0), V(0, 0, 1.9))
+    m.kind = 'wood'
+    n = 5 if q == 0 else 3
+    tube(m, V(0, 0, 0), V(0, 0, 1.95), 0.015, 0.014, n, C['wood'], wood, w), tube(m, V(0, -0.35, 0), V(0, 0.35, 0), 0.018, 0.018, n, C['wood'], wood, w)
+    if q == 0:
+        for y in np.linspace(-0.32, 0.32, 9):
+            tube(m, V(0, y, 0), V(-0.075, y, -0.015), 0.007, 0.004, 3, C['wood'], wood, w)
+    return m
+
+
+def prop_fork(q):
+    """A potato fork: four tines at the origin pointing to -z, the handle along z to 1.1 m."""
+    m, w = held(q, PROP)
+    wood = srgb('#8a6a45') / 0.75
+    if q >= 2:
+        return tip_only(m, w, wood, V(0, 0, -0.2), V(0, 0, 1.1))
+    m.kind = 'wood'
+    n = 5 if q == 0 else 3
+    tube(m, V(0, 0, 0.10), V(0, 0, 1.08), 0.016, 0.017, n, C['wood'], wood, w), tube(m, V(0, -0.055, 1.08), V(0, 0.055, 1.08), 0.015, 0.015, n, C['wood'], wood, w)
+    m.kind, iron = 'steel', srgb('#55534e') / 0.8
+    for y in (-0.09, -0.03, 0.03, 0.09) if q == 0 else (-0.07, 0.07):
+        path(m, [V(0, y * 0.3, 0.12), V(0.01, y, 0.06), V(0.03, y, -0.22)], [0.008, 0.008, 0.004], 3, C['steel'], iron, w)
+    return m
+
+
+def prop_sheaf(q):
+    """A sheaf of corn 1.1 m long along x, its ears ahead."""
+    m, w = held(q, PROP)
+    m.kind = 'cloth'
+    n = 8 if q == 0 else 5 if q == 1 else 3
+    rows = [(-0.50, 0.17), (-0.20, 0.115), (0.0, 0.095), (0.28, 0.14), (0.55, 0.19)]
+    rows = rows if q == 0 else rows[::2]
+    loft(m, [ring(V(x, 0, 0), Y, Z, r, r, n) for x, r in rows], C['straw'] if q <= 1 else C['plain'], srgb('#b49a5f') / 0.8, w, (True, True))
+    return m
+
+
+PROPS.update(Prop_Plough=prop_plough, Prop_Flail=prop_flail, Prop_Rake=prop_rake, Prop_Fork=prop_fork, Prop_Sheaf=prop_sheaf, Prop_Map=prop_map, Prop_Phone=prop_phone, Prop_Mine=prop_mine, Prop_Paddle=prop_paddle, Prop_Cutter=prop_cutter, Prop_Beam=prop_beam, Prop_Hammer=prop_hammer, Prop_Tripod=prop_tripod, Prop_Gun=prop_gun, Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)
 HATS.update(head_bandage=(head_bandage, 9.0), headset=(headset, 1.74))

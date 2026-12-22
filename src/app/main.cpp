@@ -32,6 +32,7 @@ struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
+    double rain = -1;                                   // so many mm an hour from a low sky, whatever the weather is, for pictures
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     std::string start;                                  // an id of data/starts.tsv
     int owners = -1;                                    // whose land it is, as history had it on this day (see src/calendar.hpp); -1: as the map has it
@@ -141,6 +142,7 @@ void App::render(float dt, bool text) {
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
+    if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
     terrain_.patient = game_.patient;
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
@@ -304,6 +306,7 @@ int App::play() {                                       // sixty frames to the s
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
+    p.rooms = [&](int& a, int& b, int& c) { a = models_.stats.pieces, b = models_.stats.pages, c = models_.stats.starved; };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every, double dx, double dy) {      // and flies so many metres east and north meanwhile
         std::filesystem::create_directories("shots/film");
@@ -372,7 +375,7 @@ int App::shots() {
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         if (!ms.empty()) std::sort(ms.begin(), ms.end()), printf("median %.2f, least %.2f; ", ms[ms.size() / 2], ms[0]);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
-        printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
+        printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws, %d pieces and %d pages wanted, %d without room\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws, models_.stats.pieces, models_.stats.pages, models_.stats.starved);
         if (!terrain_.fair) printf("   sun %.0f degrees, cloud %.0f%%, rain %.1f mm/h, snow %.0f cm\n", terrain_.sky.sun * 57.3f, terrain_.sky.cloud * 100, terrain_.sky.rain, terrain_.sky.snow);
         fflush(stdout);
     }
@@ -607,6 +610,7 @@ int main(int argc, char** argv) {
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
+        else if (a == "--rain") o.rain = std::atof(value());
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--companies") o.companies = true;
         else if (a == "--hashes") o.hashes = true;
@@ -650,7 +654,7 @@ int main(int argc, char** argv) {
                 "[--no-hud] "
                 "[--bare] "
                 "[--owners DATE] "
-                "[--hour N | --fair] "
+                "[--hour N | --fair] [--rain MM] "
                 "[--still "
                 "[--after FRAMES]] "
                 "[--validate] "

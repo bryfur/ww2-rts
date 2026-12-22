@@ -10,7 +10,7 @@ from skel import WEAPON, STRAP, STRAP_AT, BILEG
 
 W = (WEAPON, WEAPON, 1)
 X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
-WOOD, WOOD_DARK, BLUED, PARK, LEATHER, BAKELITE = srgb('#7a5233'), srgb('#5d3d27'), srgb('#5c5f63'), srgb('#6a6c68'), srgb('#5b4030'), srgb('#4a3226')
+WOOD, WOOD_DARK, BLUED, PARK, LEATHER, BAKELITE = srgb('#6c4d37'), srgb('#523a2a'), srgb('#5c5f63'), srgb('#6a6c68'), srgb('#5b4030'), srgb('#4a3226')
 GUNS, HOLD, MEASURE = {}, {}, {}
 
 
@@ -116,12 +116,12 @@ def _(m, q):
 
 @gun('Kb29', 1.100, 0.600, 'wz. 29: overall 1100 mm, barrel 600 mm, straight bolt handle for the infantry (Wikipedia, Karabinek wz. 1929)')
 def _(m, q):
-    bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#6d4a30'), bolt=(0.045, 'out'))
+    bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#634836'), bolt=(0.045, 'out'))
 
 
 @gun('Kbk29', 1.100, 0.600, 'the same with the handle turned down, for the cavalry (Wikipedia)')
 def _(m, q):
-    bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#6d4a30'))
+    bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#634836'))
 
 
 @gun('Mosin', 1.232, 0.730, 'rifle 1891/30: overall 1232 mm, barrel 730 mm (Wikipedia, Mosin-Nagant)')
@@ -151,7 +151,7 @@ def _(m, q):
 
 @gun('Wz35', 1.760, 1.200, 'karabin przeciwpancerny wz. 35: overall 1760 mm, barrel 1200 mm (Wikipedia)')
 def _(m, q):
-    bolt_rifle(m, q, -0.330, 1.430, 0.450, wood=srgb('#6d4a30'), handguard=(0.27, 0.30), bolt=(0.045, 'down'), magazine=(0.070, 0.150, -0.070), bands=(0.36,), hood=False, barrel_r=(0.017, 0.011), nose=0.004, straps=None)
+    bolt_rifle(m, q, -0.330, 1.430, 0.450, wood=srgb('#634836'), handguard=(0.27, 0.30), bolt=(0.045, 'down'), magazine=(0.070, 0.150, -0.070), bands=(0.36,), hood=False, barrel_r=(0.017, 0.011), nose=0.004, straps=None)
     if q <= 1:
         pipe(m, V(1.36, 0, 0.040), V(1.43, 0, 0.040), 0.017, 0.017, 6 if q == 0 else 3, caps=(True, True))
     bipod(m, q, 0.30, 0.12)

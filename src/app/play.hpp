@@ -18,6 +18,7 @@ public:
     std::function<void(const SDL_Event&)> send;
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
+    std::function<void(int&, int&, int&)> rooms;                // pieces and pages of models that the last picture wanted, and how many had no room
     std::function<void(double dist)> zoom;                      // glide
     std::function<void(const std::string&, int, int, double, double)> film;
     std::function<void(const std::string&, double x, double y, double dist, double yaw, double tilt, double from)> arrive;
@@ -98,6 +99,12 @@ public:
                 }
                 printf("%s still: %s by %.2f\n", most < 0.6f ? "ok     " : "MOVES  ", worst.c_str(), most), good_ &= most < 0.6f;
             } else if (what == "shot") shot(a.at(0));
+            else if (what == "models") {                        // all in the picture is as fine as it should be; `models loose` only says it
+                int pieces = 0, pages = 0, starved = 0;
+                run(1), rooms(pieces, pages, starved);
+                printf("%s models: %d pieces and %d pages wanted, %d without room\n", starved ? "COARSE " : "ok     ", pieces, pages, starved);
+                good_ &= !starved || (!a.empty() && a[0] == "loose");
+            }
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {
                 std::string who = a.at(0);

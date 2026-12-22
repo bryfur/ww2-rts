@@ -1,5 +1,7 @@
 #include "common.glsl"
 #include "land.glsl"
+layout(set = 3, binding = 2) uniform texture2DArray smallBase;   // of every page, for what waits for its own
+layout(set = 3, binding = 3) uniform texture2DArray smallSurface;
 layout(set = 3, binding = 0) uniform texture2DArray base;   // colour, opacity
 layout(set = 3, binding = 1) uniform texture2DArray surface;    // roughness, metal, shadow in the corners, how far it may be recoloured
 layout(location = 0) in vec3 vPos;
@@ -53,7 +55,12 @@ void main() {
     uint kind = vWhat.x & 0xffu;
     vec3 at = vec3(vUv.xy, max(vUv.z, 0.0));
     vec4 b = texture(sampler2DArray(base, SLANTED), at), s = texture(sampler2DArray(surface, SLANTED), at);
-    if (vUv.z < 0.0) b = vec4(kind == TREE ? vec3(0.05, 0.08, 0.03) : vec3(0.20, 0.19, 0.16), 1.0), s = vec4(0.85, 0.0, 0.9, kind < 2u ? 1.0 : 0.0);      // no textures yet: plain
+    vec2 dx = dFdx(vUv.xy), dy = dFdy(vUv.xy);              // not within a branch: WebGPU wants it so
+    if (vUv.z < 0.0) {
+        at.z = floor(-vUv.z);
+        b = textureGrad(sampler2DArray(smallBase, SLANTED), at, dx, dy), s = textureGrad(sampler2DArray(smallSurface, SLANTED), at, dx, dy);
+    }
+    if (vUv.z < -1e5) b = vec4(kind == TREE ? vec3(0.05, 0.08, 0.03) : vec3(0.20, 0.19, 0.16), 1.0), s = vec4(0.85, 0.0, 0.9, kind < 2u ? 1.0 : 0.0);      // no textures yet: plain
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
 #ifdef BROKEN

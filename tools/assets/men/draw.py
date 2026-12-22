@@ -113,28 +113,35 @@ def figure(what, q, clip, t, at, yaw, size=None):
     """A posed figure; what: 'GermanRifle.1'."""
     name, _, v = what.partition('.')
     man = name in dress.LOOKS
+    fowl = name in horse.yard.BIRDS
     if (what, q) not in CACHE:
-        a = (dress if man else horse).LOOKS[name][int(v or 0)](q).arrays()
+        a = (horse.yard.BIRDS if fowl else (dress if man else horse).LOOKS)[name][int(v or 0)](q).arrays()
         CACHE[what, q] = a, kit.corner_normals(a)
     a, n = CACHE[what, q]
     c, _, v = clip.partition('.')
-    mv = (moves if man else horse).MOVES[c][int(v or 0)]
+    mv = (horse.yard.FLOCK if fowl else (moves if man else horse).MOVES)[c][int(v or 0)]
     s = mv.solve()
     r, o = s[int(t * (len(s) - (not mv.loop)) + 0.5) % len(s)]
-    J = skel.JOINT if man else horse.JOINT
+    J = horse.yard.JOINT if fowl else skel.JOINT if man else horse.JOINT
     off = o - np.einsum('bij,bj->bi', r, J)
     w = a['w'][:, None]
     p = (np.einsum('vij,vj->vi', r[a['b0']], a['p']) + off[a['b0']]) * w + (np.einsum('vij,vj->vi', r[a['b1']], a['p']) + off[a['b1']]) * (1 - w)
     f = a['f']
     M = r[a['b0'][f]] * a['w'][f][..., None, None] + r[a['b1'][f]] * (1 - a['w'][f])[..., None, None]
     nn = unit(np.einsum('tcij,tcj->tci', M, n))
-    p = p * (dress.SIZE.get(name, 1.0) if size is None else size)           # children and women are drawn smaller, as the game does
+    p = p * ({**dress.SIZE, **horse.SIZE}.get(name, 1.0) if size is None else size)           # children and women are drawn smaller, as the game does
     y = math.radians(yaw)
     Z = np.array([[math.cos(y), -math.sin(y), 0], [math.sin(y), math.cos(y), 0], [0, 0, 1]])
     return p @ Z.T + np.asarray(at, float), nn @ Z.T, a['uv'], a['tint'], f
 
 
 def default(name):
+    if name in horse.yard.BIRDS:
+        return 'BirdStand'
+    if name == 'Dog':
+        return 'DogStand'
+    if name in horse.cattle.LOOKS:
+        return 'CowStand'
     if name.startswith('Horse'):
         return 'HorseStand'
     if name in dress.civil.PEOPLE:

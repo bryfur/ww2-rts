@@ -1,0 +1,46 @@
+type	arm	moves	men	horses	lorries	guns	gun	tanks	tank	source	confidence	note
+# What each kind of the troops in corps_troops_1940-05-10.tsv holds, columns as in corps_troop_types.tsv.
+German heavy howitzer battalion, 15 cm	artillery	motor	520	0	120	12	15 cm sFH 18	0		niehorster,ours	medium	calibre from the charts; twelve pieces are the establishment, men and lorries ours; the fourth battalions of the new divisions were horse-drawn
+German heavy artillery battalion, mixed, 1940	artillery	motor	520	0	120	12	8x 15 cm sFH 18, 4x 10 cm K 18	0		niehorster,ours	medium	batteries from the charts, men and lorries ours
+German gun battalion, 10 cm	artillery	motor	500	0	120	12	10 cm K 18	0		niehorster,ours	medium	calibre from the charts, men and lorries ours
+German light artillery battalion of the army, 1940	artillery	motor	500	0	100	12	10.5 cm leFH 18	0		niehorster,ours	medium	calibre from the charts, men and lorries ours
+German gun battalion, 15 cm	artillery	motor	400	0	90	9	15 cm K 16, K 18 and K 39	0		niehorster,ours	low	calibre from the charts, the number of guns ours
+German howitzer battalion, 21 cm	artillery	motor	500	0	110	9	21 cm Mrs 18	0		niehorster,ours	medium	calibre from the charts; three batteries of three, men and lorries ours
+German howitzer battalion, 24 cm	artillery	motor	500	0	110	6	24 cm H 39	0		niehorster,ours	low	calibre from the charts, the number ours
+German gun battalion, 24 cm	artillery	motor	500	0	130	4	24 cm K 3 and 24 cm K(t)	0		niehorster,ours	low	calibre from the charts, the number ours
+German gun battery, 24 cm	artillery	motor	180	0	50	2	24 cm K 3	0		niehorster,ours	low	calibre from the charts, the number ours
+German mortar battery, 30.5 cm	artillery	motor	200	0	45	2	30.5 cm Mrs(t)	0		niehorster,ours	low	calibre from the charts, the number ours
+German mortar battalion, 30.5 and 21 cm	artillery	motor	550	0	120	7	4x 30.5 cm Mrs(t), 3x 21 cm Mrs	0		niehorster,ours	low	two batteries of 30.5 cm and one of 21 cm on the chart; the number ours
+German mortar battalion, 30.5 cm	artillery	motor	550	0	120	6	30.5 cm Mrs(t)	0		niehorster,ours	low	calibre from the charts, the number ours
+German howitzer battery, 35.5 cm	artillery	motor	220	0	50	1	35.5 cm H M1	0		niehorster,ours	medium	the chart; one gun to the battery
+German howitzer battery, 42 cm	artillery	motor	220	0	50	1	42 cm howitzer	0		niehorster,ours	medium	the chart; one gun to the battery
+German railway battery, 24 cm, 1940	artillery	rail	250	0	0	2	24 cm Theodor	0		niehorster,ours	medium	as in 1939
+German railway battery, 28 cm	artillery	rail	280	0	0	2	28 cm Bruno or K 5	0		niehorster,ours	low	calibre from the charts, the number ours
+German observation battalion, 1940	artillery	motor	500	0	130	0		0		niehorster,ours	medium	sound and flash ranging; men and lorries ours
+German smoke battalion, 1940	artillery	motor	600	0	130	18	10 cm Nebelwerfer 35	0		niehorster,ours	medium	three batteries of six are the establishment; men and lorries ours
+German machine gun battalion, motorised, 1940	infantry	motor	900	0	200	12	3.7 cm Pak	0		niehorster,ours	low	that it was there from the charts; strength ours
+German anti-tank battalion of the army, 1940	antitank	motor	550	0	130	36	3.7 cm Pak	0		niehorster,ours	medium	calibre from the charts
+German anti-tank company of the army	antitank	motor	150	0	40	12	3.7 cm Pak	0		niehorster,ours	medium	calibre from the charts
+German self-propelled anti-tank battalion, 4.7 cm	antitank	tracks	300	0	60	18	4.7 cm Pak(t) on Panzer I	0		niehorster,memory	medium	18 guns in the battle of France, 27 by the establishment
+German heavy anti-tank battalion, 8.8 cm	antitank	motor	600	0	140	24	8.8 cm Flak	0		niehorster,ours	low	the charts have the calibre; the number ours
+German heavy anti-tank company, 8.8 cm	antitank	motor	150	0	30	6	8.8 cm Flak	0		niehorster,ours	low	of Battalion 8: on half-tracks, ten built; the number ours
+German army flak battalion, 2 cm	antiaircraft	motor	650	0	120	36	2 cm Flak 30	0		niehorster,ours	medium	three companies of twelve; men ours
+German army flak company, 2 cm	antiaircraft	motor	190	0	40	12	2 cm Flak 30	0		niehorster,ours	medium	twelve guns are the establishment
+German mixed flak battalion	antiaircraft	motor	900	0	180	36	12x 8.8 cm Flak, 24x 2 cm Flak	0		niehorster,ours	medium	three batteries of 8.8 cm and two of 2 cm on the charts; four and twelve guns to a battery, men and lorries ours
+German light flak battalion	antiaircraft	motor	650	0	130	33	24x 2 cm Flak, 9x 3.7 cm Flak	0		niehorster,ours	medium	two batteries of 2 cm and one of 3.7 cm on the charts; twelve and nine guns to a battery, men and lorries ours
+German static flak battalion, 8.3 cm	antiaircraft	static	400	0	10	12	8.3 cm Flak(t)	0		niehorster,ours	low	calibre from the charts, the number ours
+German assault gun battery	armour	tracks	120	0	30	0		6	StuG III Ausf. A	niehorster,memory	medium	six guns are the establishment
+German heavy infantry gun company, self-propelled	armour	tracks	100	0	20	0		6	15 cm sIG 33 on Panzer I	niehorster,memory	high	six companies with 38 vehicles in all
+German reconnaissance demonstration battalion, 1940	reconnaissance	motor	700	0	150	4	light guns	22	Sd.Kfz. 221, 222, 231	niehorster,ours	low	as in 1939
+German engineer battalion of the corps, 1940	engineer	motor	650	0	150	0		0		niehorster,ours	low	that it was there from the charts; strength ours
+German bridging columns	engineer	motor	300	0	120	0		0		niehorster,ours	low	all columns of the formation in one row, their numbers in the name; men and lorries of about three
+German armoured train, 1940	armoured_train	rail	150	0	0	4	7.5 cm and 10 cm guns, varying	0		niehorster,ours	low	as in 1939
+German frontier battalion	infantry	static	700	150	10	0		0		niehorster,ours	low	strength ours
+German garrison battalion	infantry	static	600	50	5	0		0		niehorster,ours	low	strength ours
+German static anti-tank battalion	antitank	static	350	0	10	27	3.7 cm Pak and 4.7 cm Pak(t)	0		niehorster,ours	low	guns and strength ours
+German position artillery battalion	artillery	horse	450	250	10	12	guns of the World War and Czech ones	0		ldw,ours	low	the source has only the numbers of the battalions; guns and strength ours
+German static battery, 10.5 cm	artillery	static	120	0	5	4	10.5 cm K	0		niehorster,ours	medium	calibre from the charts, the number ours
+German static battery, 17 cm	artillery	static	120	0	5	3	17 cm K in pivot mounts	0		niehorster,ours	medium	calibre from the charts, the number ours
+German static battery, 24 cm	artillery	static	120	0	5	2	24 cm H	0		niehorster,ours	low	calibre from the charts, the number ours
+German static battery, 28 cm	artillery	static	120	0	5	2	28 cm coast howitzer	0		niehorster,ours	low	calibre from the charts, the number ours
+German static battery, 30.5 cm	artillery	static	120	0	5	2	30.5 cm Mrs	0		niehorster,ours	low	calibre from the charts, the number ours

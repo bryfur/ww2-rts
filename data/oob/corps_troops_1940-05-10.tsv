@@ -1,0 +1,404 @@
+id	parent	nation	type	name	lat	lon	available	source	confidence	note
+# Troops of the German corps, armies and army groups in the west on 10 May 1940, and the flak of the Luftwaffe that went with them, as the measure. After the charts of the day (niehorster), many held against the lists of the Lexikon der Wehrmacht. Types: corps_troop_types_1940.tsv.
+# lat, lon: the parent's headquarters in units_1940-05-10.tsv. note: the division a battalion or company was given to. Staffs, building troops, signals and services are left out; of the 1st Army's artillery only the numbers are known, of the 7th's railway guns nothing.
+ger_c2_m1	ger_c2	Germany	German heavy anti-tank battalion, 8.8 cm	Anti-tank Battalion 525 without its 1st company	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m2	ger_c2	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 59	50.330	6.450	1940-05-10	niehorster,ldw	medium	With the 7th Panzer Division
+ger_c2_m3	ger_c2	Germany	German heavy infantry gun company, self-propelled	Heavy Infantry Gun Company 705	50.330	6.450	1940-05-10	niehorster,ldw	medium	With the 7th Panzer Division
+ger_c2_m4	ger_c2	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 38	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m5	ger_c2	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 39	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m6	ger_c2	Germany	German gun battalion, 10 cm	Artillery Battalion 436	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m7	ger_c2	Germany	German observation battalion, 1940	Observation Battalion 32	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m8	ger_c2	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 45	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m9	ger_c2	Germany	German bridging columns	Bridging columns T 45, T 178, B 1/402, 2/402, 656	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m10	ger_c2	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 13	50.330	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c2_m11	ger_c2	Germany	German light flak battalion	Light Flak Battalion 86	50.330	6.450	1940-05-10	niehorster,ldw	medium	Behind the 7th Panzer Division
+ger_c3_m1	ger_c3	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 66	50.140	6.600	1940-05-10	niehorster,ldw	medium	With the 23rd Division
+ger_c3_m2	ger_c3	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 48	50.140	6.600	1940-05-10	niehorster,ldw	medium	With the 3rd Division
+ger_c3_m3	ger_c3	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 526	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m4	ger_c3	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 47	50.140	6.600	1940-05-10	niehorster,ldw	medium	With the 3rd Division
+ger_c3_m5	ger_c3	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 506	50.140	6.600	1940-05-10	niehorster,ldw	medium	With the 23rd Division
+ger_c3_m6	ger_c3	Germany	German gun battalion, 15 cm	Artillery Battalion 620	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m7	ger_c3	Germany	German gun battalion, 15 cm	II. Battalion, Artillery Regiment 57	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m8	ger_c3	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 621	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m9	ger_c3	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 630	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m10	ger_c3	Germany	German observation battalion, 1940	Observation Battalion 3	50.140	6.600	1940-05-10	niehorster,ldw	medium	With the 3rd Division
+ger_c3_m11	ger_c3	Germany	German observation battalion, 1940	Observation Battalion 9	50.140	6.600	1940-05-10	niehorster,ldw	medium	With the 23rd Division
+ger_c3_m12	ger_c3	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 85	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m13	ger_c3	Germany	German bridging columns	Bridging columns B 85, 1/422	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m14	ger_c3	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 5	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c3_m15	ger_c3	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 38	50.140	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c5_m1	ger_c5	Germany	German machine gun battalion, motorised, 1940	Frontier Machine-gun Battalion	50.580	6.300	1940-05-10	niehorster	medium	
+ger_c5_m2	ger_c5	Germany	German heavy howitzer battalion, 15 cm	IV. Battalion, Artillery Regiment 251	50.580	6.300	1940-05-10	niehorster	medium	
+ger_c5_m3	ger_c5	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 607	50.580	6.300	1940-05-10	niehorster	medium	
+ger_c5_m4	ger_c5	Germany	German observation battalion, 1940	Observation Battalion 12	50.580	6.300	1940-05-10	niehorster	medium	
+ger_c5_m5	ger_c5	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 52	50.580	6.300	1940-05-10	niehorster	medium	
+ger_c6_m1	ger_c6	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 46	50.050	6.750	1940-05-10	niehorster,ldw	medium	With the 16th Division
+ger_c6_m2	ger_c6	Germany	German army flak company, 2 cm	6th Company, Fla Battalion 47	50.050	6.750	1940-05-10	niehorster,ldw	medium	With the 24th Division
+ger_c6_m3	ger_c6	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 37	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c6_m4	ger_c6	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 42	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c6_m5	ger_c6	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 62	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c6_m6	ger_c6	Germany	German observation battalion, 1940	Observation Battalion 16	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c6_m7	ger_c6	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 70	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c6_m8	ger_c6	Germany	German bridging columns	Bridging column B 70	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c6_m9	ger_c6	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 4	50.050	6.750	1940-05-10	niehorster,ldw	medium	
+ger_c7_m1	ger_c7	Germany	German army flak company, 2 cm	2nd Company, Fla Battalion 46	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m2	ger_c7	Germany	German smoke battalion, 1940	Smoke Battalion 4	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m3	ger_c7	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 43	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m4	ger_c7	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 63	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m5	ger_c7	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 72	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m6	ger_c7	Germany	German gun battalion, 10 cm	Artillery Battalion 408	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m7	ger_c7	Germany	German observation battalion, 1940	Observation Battalion 26	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m8	ger_c7	Germany	German bridging columns	Bridging column B 1/430	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c7_m9	ger_c7	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 26	49.800	6.700	1940-05-10	niehorster	medium	
+ger_c8_m1	ger_c8	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 1	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m2	ger_c8	Germany	German heavy anti-tank company, 8.8 cm	1st Company, Anti-tank Battalion 525	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m3	ger_c8	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 44	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m4	ger_c8	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 64	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m5	ger_c8	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 604	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m6	ger_c8	Germany	German observation battalion, 1940	Observation Battalion 28	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m7	ger_c8	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 48	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m8	ger_c8	Germany	German bridging columns	Bridging columns B 48, 657	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c8_m9	ger_c8	Germany	German mixed flak battalion	I. Battalion, Flak Demonstration Regiment	50.500	6.450	1940-05-10	niehorster,ldw	medium	
+ger_c13_m1	ger_c13	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 5	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m2	ger_c13	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 561	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m3	ger_c13	Germany	German army flak battalion, 2 cm	Fla Battalion 603	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m4	ger_c13	Germany	German army flak company, 2 cm	5th Company, Fla Battalion 59	49.800	6.850	1940-05-10	niehorster	medium	With the 15th Division
+ger_c13_m5	ger_c13	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 628	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m6	ger_c13	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 643	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m7	ger_c13	Germany	German light artillery battalion of the army, 1940	III. Battalion, Artillery Regiment 697	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m8	ger_c13	Germany	German gun battalion, 10 cm	Artillery Battalion 759	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m9	ger_c13	Germany	German observation battalion, 1940	Observation Battalion 6	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m10	ger_c13	Germany	German observation battalion, 1940	Observation Battalion 17	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m11	ger_c13	Germany	German bridging columns	Bridging columns B 9, 33	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c13_m12	ger_c13	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 14	49.800	6.850	1940-05-10	niehorster	medium	
+ger_c14_m1	ger_c14	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 59	50.000	7.200	1940-05-10	niehorster	medium	With the 29th Motorised Division
+ger_c14_m2	ger_c14	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 66	50.000	7.200	1940-05-10	niehorster	medium	With the 13th Motorised Division
+ger_c15_m1	ger_c15	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 8	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m2	ger_c15	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 652 without its 3rd company	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m3	ger_c15	Germany	German army flak company, 2 cm	2nd Company, Fla Battalion 55	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m4	ger_c15	Germany	German army flak company, 2 cm	6th Company, Fla Battalion 48	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m5	ger_c15	Germany	German heavy infantry gun company, self-propelled	Heavy Infantry Gun Company 704	50.420	6.520	1940-05-10	niehorster	medium	With the 5th Panzer Division
+ger_c15_m6	ger_c15	Germany	German smoke battalion, 1940	Smoke Battalion 5	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m7	ger_c15	Germany	German light artillery battalion of the army, 1940	II. Battalion, Artillery Regiment 77	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m8	ger_c15	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 48	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m9	ger_c15	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 68	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m10	ger_c15	Germany	German observation battalion, 1940	Observation Battalion 44	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m11	ger_c15	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 627	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m12	ger_c15	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 635	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m13	ger_c15	Germany	German bridging columns	Bridging columns B 627, 635	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m14	ger_c15	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 33	50.420	6.520	1940-05-10	niehorster	medium	
+ger_c15_m15	ger_c15	Germany	German light flak battalion	Light Flak Battalion 93	50.420	6.520	1940-05-10	niehorster	medium	Behind the 5th Panzer Division
+ger_c18_m1	ger_c18	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 47	50.220	6.850	1940-05-10	niehorster	medium	Of the 2nd Mountain Division
+ger_c18_m2	ger_c18	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 55	50.220	6.850	1940-05-10	niehorster	medium	With the 5th Division
+ger_c18_m3	ger_c18	Germany	German army flak company, 2 cm	6th Company, Fla Battalion 55	50.220	6.850	1940-05-10	niehorster	medium	With the 1st Mountain Division
+ger_c18_m4	ger_c18	Germany	German assault gun battery	Assault Gun Battery 659	50.220	6.850	1940-05-10	niehorster	medium	With the 1st Mountain Division
+ger_c18_m5	ger_c18	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 41	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m6	ger_c18	Germany	German gun battalion, 10 cm	IV. Battalion, Artillery Regiment 253	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m7	ger_c18	Germany	German gun battalion, 10 cm	IV. Battalion, Artillery Regiment 263	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m8	ger_c18	Germany	German gun battalion, 10 cm	IV. Battalion, Artillery Regiment 269	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m9	ger_c18	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 101	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m10	ger_c18	Germany	German heavy howitzer battalion, 15 cm	III. Battalion, Artillery Regiment 111	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m11	ger_c18	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 601	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m12	ger_c18	Germany	German howitzer battalion, 21 cm	II. Battalion, Artillery Regiment 109	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m13	ger_c18	Germany	German howitzer battalion, 21 cm	III. Battalion, Artillery Regiment 109	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m14	ger_c18	Germany	German light artillery battalion of the army, 1940	I. Battalion, Artillery Regiment 231	50.220	6.850	1940-05-10	niehorster	medium	With the 1st Mountain Division
+ger_c18_m15	ger_c18	Germany	German light artillery battalion of the army, 1940	Artillery Battalion 745	50.220	6.850	1940-05-10	niehorster	medium	With the 1st Mountain Division
+ger_c18_m16	ger_c18	Germany	German observation battalion, 1940	Observation Battalion 38	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m17	ger_c18	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 85 (mountain corps)	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m18	ger_c18	Germany	German bridging columns	Bridging columns B 442, 664, 667, 668	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c18_m19	ger_c18	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 361	50.220	6.850	1940-05-10	niehorster	medium	
+ger_c19_m1	ger_c19	Germany	German reconnaissance demonstration battalion, 1940	Reconnaissance Demonstration Battalion	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m2	ger_c19	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 11	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m3	ger_c19	Germany	German army flak company, 2 cm	2nd Company, Fla Battalion 47	49.950	6.400	1940-05-10	niehorster	medium	With the 2nd Panzer Division
+ger_c19_m4	ger_c19	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 55	49.950	6.400	1940-05-10	niehorster	medium	With the 10th Panzer Division
+ger_c19_m5	ger_c19	Germany	German army flak company, 2 cm	2nd Company, Fla Battalion 59	49.950	6.400	1940-05-10	niehorster	medium	With the 1st Panzer Division
+ger_c19_m6	ger_c19	Germany	German heavy anti-tank company, 8.8 cm	1st Company, Heavy Anti-tank Battalion 8, self-propelled	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m7	ger_c19	Germany	German heavy infantry gun company, self-propelled	Heavy Infantry Gun Company 702	49.950	6.400	1940-05-10	niehorster	medium	With the 1st Panzer Division
+ger_c19_m8	ger_c19	Germany	German heavy infantry gun company, self-propelled	Heavy Infantry Gun Company 703	49.950	6.400	1940-05-10	niehorster	medium	With the 2nd Panzer Division
+ger_c19_m9	ger_c19	Germany	German heavy infantry gun company, self-propelled	Heavy Infantry Gun Company 706	49.950	6.400	1940-05-10	niehorster	medium	With the 10th Panzer Division
+ger_c19_m10	ger_c19	Germany	German assault gun battery	Assault Gun Battery 640	49.950	6.400	1940-05-10	niehorster	medium	With the regiment Großdeutschland
+ger_c19_m11	ger_c19	Germany	German heavy artillery battalion, mixed, 1940	II. Battalion, Artillery Regiment 45	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m12	ger_c19	Germany	German howitzer battalion, 21 cm	Artillery Battalion 616	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m13	ger_c19	Germany	German observation battalion, 1940	Observation Battalion 1	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m14	ger_c19	Germany	German engineer battalion of the corps, 1940	Assault Engineer Battalion 43	49.950	6.400	1940-05-10	niehorster	medium	With the regiment Großdeutschland
+ger_c19_m15	ger_c19	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 505	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m16	ger_c19	Germany	German bridging columns	Bridging columns B 1/505, 2/505	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m17	ger_c19	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 36	49.950	6.400	1940-05-10	niehorster	medium	
+ger_c19_m18	ger_c19	Germany	German light flak battalion	Light Flak Battalion 71	49.950	6.400	1940-05-10	niehorster	medium	Behind the 10th Panzer Division
+ger_c19_m19	ger_c19	Germany	German light flak battalion	Light Flak Battalion 83	49.950	6.400	1940-05-10	niehorster	medium	Behind the 1st Panzer Division
+ger_c19_m20	ger_c19	Germany	German light flak battalion	Light Flak Battalion 92	49.950	6.400	1940-05-10	niehorster	medium	Behind the 2nd Panzer Division
+ger_c41_m1	ger_c41	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 46	49.970	6.750	1940-05-10	niehorster	medium	With the 6th Panzer Division
+ger_c41_m2	ger_c41	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 48	49.970	6.750	1940-05-10	niehorster	medium	With the 8th Panzer Division
+ger_c41_m3	ger_c41	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 52	49.970	6.750	1940-05-10	niehorster	medium	With the 2nd Motorised Division
+ger_c41_m4	ger_c41	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 605	49.970	6.750	1940-05-10	niehorster	medium	With the 6th Panzer Division
+ger_c41_m5	ger_c41	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 645	49.970	6.750	1940-05-10	niehorster	medium	With the 8th Panzer Division
+ger_c41_m6	ger_c41	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 3	49.970	6.750	1940-05-10	niehorster	medium	
+ger_c41_m7	ger_c41	Germany	German light flak battalion	Light Flak Battalion 76	49.970	6.750	1940-05-10	niehorster	medium	Behind the 6th Panzer Division
+ger_c41_m8	ger_c41	Germany	German light flak battalion	Light Flak Battalion 84	49.970	6.750	1940-05-10	niehorster	medium	Behind the 8th Panzer Division
+ger_c22_m1	ger_c22	Germany	German army flak battalion, 2 cm	Fla Battalion 604	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m2	ger_c22	Germany	German self-propelled anti-tank battalion, 4.7 cm	Anti-tank Battalion 521, self-propelled	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m3	ger_c22	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 69	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m4	ger_c22	Germany	German smoke battalion, 1940	Smoke Battalion 2	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m5	ger_c22	Germany	German assault gun battery	Assault Gun Battery 660	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m6	ger_c22	Germany	German observation battalion, 1940	Observation Battalion 29	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m7	ger_c22	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 41	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m8	ger_c22	Germany	German bridging columns	Bridging columns B 1/41, 2/41	49.970	6.520	1940-05-10	niehorster	medium	
+ger_c22_m9	ger_c22	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 18	49.970	6.520	1940-05-10	niehorster	medium	Flak Regiment 102 of the I Flak Corps
+ger_c22_m10	ger_c22	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 38 (102)	49.970	6.520	1940-05-10	niehorster	medium	Drawn under III Corps too
+ger_c22_m11	ger_c22	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 38	49.970	6.520	1940-05-10	niehorster	medium	Flak Regiment 102
+ger_c22_m12	ger_c22	Germany	German light flak battalion	Light Flak Battalion 91	49.970	6.520	1940-05-10	niehorster	medium	Flak Regiment 102
+ger_c23_m1	ger_c23	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 2	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m2	ger_c23	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 3	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m3	ger_c23	Germany	German army flak battalion, 2 cm	Fla Battalion 602	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m4	ger_c23	Germany	German army flak company, 2 cm	2nd Company, Fla Battalion 66	49.660	6.620	1940-05-10	niehorster	medium	With the 34th Division
+ger_c23_m5	ger_c23	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 559	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m6	ger_c23	Germany	German self-propelled anti-tank battalion, 4.7 cm	Anti-tank Battalion 616, self-propelled	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m7	ger_c23	Germany	German heavy howitzer battalion, 15 cm	IV. Battalion, Artillery Regiment 267	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m8	ger_c23	Germany	German heavy howitzer battalion, 15 cm	IV. Battalion, Artillery Regiment 268	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m9	ger_c23	Germany	German gun battalion, 10 cm	Artillery Battalion 757	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m10	ger_c23	Germany	German gun battalion, 10 cm	Artillery Battalion 758	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m11	ger_c23	Germany	German observation battalion, 1940	Observation Battalion 5	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m12	ger_c23	Germany	German observation battalion, 1940	Observation Battalion 27	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m13	ger_c23	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 666	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c23_m14	ger_c23	Germany	German bridging columns	Bridging columns B 6, 1/403, 666	49.660	6.620	1940-05-10	niehorster	medium	
+ger_c40_m1	ger_c40	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 46	50.120	7.300	1940-05-10	niehorster	medium	With the 9th Division
+ger_c40_m2	ger_c40	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 59	50.120	7.300	1940-05-10	niehorster	medium	With the 6th Division
+ger_c40_m3	ger_c40	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 66	50.120	7.300	1940-05-10	niehorster	medium	With the 33rd Division
+ger_c1_m1	ger_c1	Germany	German self-propelled anti-tank battalion, 4.7 cm	Anti-tank Battalion 670, self-propelled	51.250	6.600	1940-05-16	niehorster,ldw	medium	At Wünsdorf until 15 May
+ger_c1_m2	ger_c1	Germany	German army flak battalion, 2 cm	Fla Battalion 601	51.250	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c1_m3	ger_c1	Germany	German howitzer battalion, 24 cm	I. Battalion, Artillery Regiment 814	51.250	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c1_m4	ger_c1	Germany	German mortar battery, 30.5 cm	Battery 779	51.250	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c1_m5	ger_c1	Germany	German howitzer battery, 35.5 cm	Battery 810	51.250	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c1_m6	ger_c1	Germany	German howitzer battery, 42 cm	Battery 830, 42 cm Czech howitzer	51.250	6.600	1940-05-10	niehorster,ldw	medium	
+ger_c4_m1	ger_c4	Germany	German army flak company, 2 cm	2nd Company, Fla Battalion 48	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m2	ger_c4	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 66 (IV Corps)	51.000	6.200	1940-05-10	niehorster,ldw	medium	Drawn under XIV Corps too
+ger_c4_m3	ger_c4	Germany	German army flak company, 2 cm	5th Company, Fla Battalion 66	51.000	6.200	1940-05-10	niehorster,ldw	medium	With the 4th Panzer Division
+ger_c4_m4	ger_c4	Germany	German heavy anti-tank battalion, 8.8 cm	Anti-tank Battalion 605	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m5	ger_c4	Germany	German smoke battalion, 1940	Smoke Battalion 1	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m6	ger_c4	Germany	German heavy artillery battalion, mixed, 1940	II. Battalion, Artillery Regiment 40	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m7	ger_c4	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 602	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m8	ger_c4	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 50	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m9	ger_c4	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 55	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m10	ger_c4	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 93	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m11	ger_c4	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 422	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m12	ger_c4	Germany	German gun battalion, 10 cm	Artillery Battalion 611	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m13	ger_c4	Germany	German gun battalion, 10 cm	Artillery Battalion 631	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m14	ger_c4	Germany	German gun battalion, 10 cm	Artillery Battalion 634	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m15	ger_c4	Germany	German gun battalion, 15 cm	Artillery Battalion 731	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m16	ger_c4	Germany	German howitzer battalion, 21 cm	Artillery Battalion 733	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m17	ger_c4	Germany	German observation battalion, 1940	Observation Battalion 7	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m18	ger_c4	Germany	German observation battalion, 1940	Observation Battalion 18	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m19	ger_c4	Germany	German observation battalion, 1940	Observation Battalion 20	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m20	ger_c4	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 44	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m21	ger_c4	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 51	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m22	ger_c4	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 215	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m23	ger_c4	Germany	German bridging columns	Bridging columns A 215, B 44, 51, 2/62, 2/407, 1/413, 2/413, 1/427, 2/427, 606, 653	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m24	ger_c4	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 43	51.000	6.200	1940-05-10	niehorster,ldw	medium	
+ger_c4_m25	ger_c4	Germany	German light flak battalion	Light Flak Battalion 77	51.000	6.200	1940-05-10	niehorster,ldw	medium	Behind the 4th Panzer Division
+ger_c9_m1	ger_c9	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 6	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m2	ger_c9	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 52	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m3	ger_c9	Germany	German army flak company, 2 cm	6th Company, Fla Battalion 46	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m4	ger_c9	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 563	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m5	ger_c9	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 67	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m6	ger_c9	Germany	German heavy howitzer battalion, 15 cm	IV. Battalion, Artillery Regiment 206	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m7	ger_c9	Germany	German gun battalion, 10 cm	Artillery Battalion 445	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m8	ger_c9	Germany	German observation battalion, 1940	Observation Battalion 19	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m9	ger_c9	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 47	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m10	ger_c9	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 255	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m11	ger_c9	Germany	German bridging columns	Bridging columns B 47, 1/405, 2/405, 1/411, 2/411, 644	51.450	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c9_m12	ger_c9	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 231	51.450	6.300	1940-05-10	niehorster,ldw	medium	The corps chart has it as 213
+ger_c10_m1	ger_c10	Germany	German armoured train, 1940	Armoured Train 3	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m2	ger_c10	Germany	German armoured train, 1940	Armoured Train 4	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m3	ger_c10	Germany	German armoured train, 1940	Armoured Train 7	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m4	ger_c10	Germany	German heavy howitzer battalion, 15 cm	IV. Battalion, Artillery Regiment 256	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m5	ger_c10	Germany	German light artillery battalion of the army, 1940	I. Battalion, Artillery Regiment 697	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m6	ger_c10	Germany	German railway battery, 24 cm, 1940	Railway Battery 674	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m7	ger_c10	Germany	German observation battalion, 1940	Observation Battalion 30	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m8	ger_c10	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 651	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m9	ger_c10	Germany	German bridging columns	Bridging columns B 1/410, 2/410, 1/412, 2/412, 612, 651	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c10_m10	ger_c10	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 241	52.320	7.250	1940-05-10	niehorster,ldw	medium	
+ger_c11_m1	ger_c11	Germany	German army flak company, 2 cm	6th Company, Fla Battalion 52	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m2	ger_c11	Germany	German heavy anti-tank battalion, 8.8 cm	Anti-tank Battalion 560	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m3	ger_c11	Germany	German armoured train, 1940	Armoured Train 5	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m4	ger_c11	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 46	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m5	ger_c11	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 58	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m6	ger_c11	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 53	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m7	ger_c11	Germany	German gun battalion, 10 cm	II. Battalion, Artillery Regiment 60	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m8	ger_c11	Germany	German smoke battalion, 1940	Smoke Battalion 3	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m9	ger_c11	Germany	German observation battalion, 1940	Observation Battalion 2	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m10	ger_c11	Germany	German observation battalion, 1940	Observation Battalion 14	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m11	ger_c11	Germany	German engineer battalion of the corps, 1940	Engineer Demonstration Battalion	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m12	ger_c11	Germany	German bridging columns	Bridging columns B Lehr, 260, 401, 2/430, 602, 603, 636, 639	51.170	6.300	1940-05-10	niehorster,ldw	medium	
+ger_c11_m13	ger_c11	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 14 (6th Army)	51.170	6.300	1940-05-10	niehorster,ldw	medium	Drawn under XIII Corps too
+ger_c16_m1	ger_c16	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 9 without its 4th company	50.800	6.420	1940-05-10	niehorster,ldw	medium	
+ger_c16_m2	ger_c16	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 654	50.800	6.420	1940-05-10	niehorster,ldw	medium	
+ger_c16_m3	ger_c16	Germany	German army flak company, 2 cm	6th Company, Fla Battalion 59	50.800	6.420	1940-05-10	niehorster,ldw	medium	With the 3rd Panzer Division
+ger_c16_m4	ger_c16	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 49	50.800	6.420	1940-05-10	niehorster,ldw	medium	
+ger_c16_m5	ger_c16	Germany	German bridging columns	Bridging column K 3/62	50.800	6.420	1940-05-10	niehorster,ldw	medium	
+ger_c16_m6	ger_c16	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 23	50.800	6.420	1940-05-10	niehorster,ldw	medium	
+ger_c16_m7	ger_c16	Germany	German mixed flak battalion	II. Battalion, Flak Demonstration Regiment	50.800	6.420	1940-05-10	niehorster,ldw	medium	Behind the 3rd Panzer Division
+ger_c26_m1	ger_c26	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 15	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m2	ger_c26	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 543	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m3	ger_c26	Germany	German army flak battalion, 2 cm	Fla Battalion 605	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m4	ger_c26	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 47	51.660	6.250	1940-05-10	niehorster	medium	With the 9th Panzer Division
+ger_c26_m5	ger_c26	Germany	German heavy infantry gun company, self-propelled	Heavy Infantry Gun Company 701	51.660	6.250	1940-05-10	niehorster	medium	With the 9th Panzer Division
+ger_c26_m6	ger_c26	Germany	German armoured train, 1940	Armoured Train 1	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m7	ger_c26	Germany	German heavy artillery battalion, mixed, 1940	II. Battalion, Artillery Regiment 54	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m8	ger_c26	Germany	German heavy artillery battalion, mixed, 1940	Artillery Battalion 629	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m9	ger_c26	Germany	German heavy howitzer battalion, 15 cm	I. Battalion, Artillery Regiment 58	51.660	6.250	1940-05-10	niehorster	medium	Of the 22nd Division
+ger_c26_m10	ger_c26	Germany	German light artillery battalion of the army, 1940	II. Battalion, Artillery Regiment 677	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m11	ger_c26	Germany	German gun battalion, 15 cm	Artillery Battalion 698	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m12	ger_c26	Germany	German howitzer battalion, 21 cm	Artillery Battalion 735	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m13	ger_c26	Germany	German railway battery, 24 cm, 1940	Railway Battery 664	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m14	ger_c26	Germany	German observation battalion, 1940	Observation Battalion 4	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m15	ger_c26	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 52	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m16	ger_c26	Germany	German bridging columns	Bridging columns B 22, 52, 1/404, 2/404, 1/409, 2/409, 610, 615, 626, 645	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m17	ger_c26	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 49	51.660	6.250	1940-05-10	niehorster	medium	
+ger_c26_m18	ger_c26	Germany	German light flak battalion	Light Flak Battalion 94	51.660	6.250	1940-05-10	niehorster	medium	Behind the 9th Panzer Division
+ger_c27_m1	ger_c27	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 7	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m2	ger_c27	Germany	German machine gun battalion, motorised, 1940	Frontier Machine-gun Battalion (XXVII)	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m3	ger_c27	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 59	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m4	ger_c27	Germany	German heavy howitzer battalion, 15 cm	II. Battalion, Artillery Regiment 66	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m5	ger_c27	Germany	German heavy howitzer battalion, 15 cm	Artillery Battalion 536	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m6	ger_c27	Germany	German gun battalion, 10 cm	Artillery Battalion 427	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m7	ger_c27	Germany	German mortar battalion, 30.5 and 21 cm	Artillery Battalion 624	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m8	ger_c27	Germany	German mortar battalion, 30.5 and 21 cm	Artillery Battalion 641	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m9	ger_c27	Germany	German howitzer battalion, 21 cm	Artillery Battalion 736	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m10	ger_c27	Germany	German mortar battalion, 30.5 cm	Artillery Battalion 815	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m11	ger_c27	Germany	German observation battalion, 1940	Observation Battalion 11	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m12	ger_c27	Germany	German observation battalion, 1940	Observation Battalion 13	50.780	6.170	1940-05-10	niehorster	medium	
+ger_c27_m13	ger_c27	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 29	50.780	6.170	1940-05-10	niehorster	medium	
+ger_a10_m1	ger_a10	Germany	German gun battalion, 24 cm	I. Battalion, Artillery Regiment 84 without one battery	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m2	ger_a10	Germany	German gun battalion, 24 cm	II. Battalion, Artillery Regiment 84	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m3	ger_a10	Germany	German howitzer battery, 42 cm	Battery 820, 42 cm howitzer	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m4	ger_a10	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 42	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m5	ger_a10	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 46	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m6	ger_a10	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 50	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m7	ger_a10	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 62	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a10_m8	ger_a10	Germany	German bridging columns	Bridging columns B 42, 46, 50, 1/62, 649, 661	51.220	6.780	1940-05-10	niehorster	medium	
+ger_a5_m1	ger_a5	Germany	German armoured train, 1940	Armoured Train 6	51.840	6.610	1940-05-10	niehorster	medium	
+ger_a4_m1	ger_a4	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 31	50.660	6.790	1940-05-10	niehorster	medium	
+ger_a4_m2	ger_a4	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 48 (4th Army)	50.660	6.790	1940-05-10	niehorster	medium	
+ger_a4_m3	ger_a4	Germany	German army flak company, 2 cm	5th Company, Fla Battalion 46	50.660	6.790	1940-05-10	niehorster	medium	With the 211th Division
+ger_a4_m4	ger_a4	Germany	German anti-tank company of the army	3rd Company, Anti-tank Battalion 652	50.660	6.790	1940-05-10	niehorster	medium	
+ger_a4_m5	ger_a4	Germany	German engineer battalion of the corps, 1940	Engineer Battalion 630	50.660	6.790	1940-05-10	niehorster	medium	
+ger_a4_m6	ger_a4	Germany	German bridging columns	Bridging columns B 1/408, 2/408, 609, 616, 624, 630, 652	50.660	6.790	1940-05-10	niehorster	medium	
+ger_a14_m1	ger_a14	Germany	German self-propelled anti-tank battalion, 4.7 cm	Anti-tank Battalion 643, self-propelled	50.330	7.220	1940-05-16	niehorster	medium	Changing its guns, not ready before 16 May
+ger_a14_m2	ger_a14	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 12	50.330	7.220	1940-05-10	niehorster	medium	Flak Regiment 101 of the I Flak Corps
+ger_a14_m3	ger_a14	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 22	50.330	7.220	1940-05-10	niehorster	medium	Flak Regiment 101
+ger_a14_m4	ger_a14	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 51	50.330	7.220	1940-05-10	niehorster	medium	Flak Regiment 101
+ger_a14_m5	ger_a14	Germany	German light flak battalion	Light Flak Battalion 85	50.330	7.220	1940-05-10	niehorster	medium	Flak Regiment 101
+ger_a3_m1	ger_a3	Germany	German machine gun battalion, motorised, 1940	Machine-gun Battalion 10	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m2	ger_a3	Germany	German army flak battalion, 2 cm	Fla Battalion 606	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m3	ger_a3	Germany	German anti-tank battalion of the army, 1940	Anti-tank Battalion 611	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m4	ger_a3	Germany	German armoured train, 1940	Armoured Train 15, rail cars	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m5	ger_a3	Germany	German armoured train, 1940	Armoured Train 25	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m6	ger_a3	Germany	German heavy artillery battalion, mixed, 1940	II. Battalion, Artillery Regiment 65	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m7	ger_a3	Germany	German gun battery, 24 cm	1st Battery, Artillery Regiment 84	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m8	ger_a3	Germany	German gun battalion, 10 cm	Artillery Battalion 103	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m9	ger_a3	Germany	German howitzer battalion, 21 cm	II. Battalion, Artillery Regiment 115	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m10	ger_a3	Germany	German howitzer battalion, 21 cm	Artillery Battalion 615	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m11	ger_a3	Germany	German gun battalion, 15 cm	Artillery Battalion 511	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m12	ger_a3	Germany	German railway battery, 28 cm	Railway Battery 689, heavy Bruno	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m13	ger_a3	Germany	German railway battery, 28 cm	Railway Battery 710, K 5	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m14	ger_a3	Germany	German railway battery, 28 cm	Railway Battery 712, K 5	49.760	6.640	1940-05-10	niehorster	medium	
+ger_a3_m15	ger_a3	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 8	49.760	6.640	1940-05-10	niehorster	medium	Flak Regiment 104 of the I Flak Corps
+ger_a3_m16	ger_a3	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 11	49.760	6.640	1940-05-10	niehorster	medium	Flak Regiment 104
+ger_a3_m17	ger_a3	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 11	49.760	6.640	1940-05-10	niehorster	medium	Flak Regiment 104
+ger_a3_m18	ger_a3	Germany	German light flak battalion	Light Flak Battalion 75	49.760	6.640	1940-05-10	niehorster	medium	Flak Regiment 104
+ger_ag_n_m1	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment General Göring	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 103 of the II Flak Corps
+ger_ag_n_m2	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 7	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 103
+ger_ag_n_m3	ger_ag_n	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 43	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 103
+ger_ag_n_m4	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 6	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 201
+ger_ag_n_m5	ger_ag_n	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 26	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 201
+ger_ag_n_m6	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 64	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 201
+ger_ag_n_m7	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 23	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 202
+ger_ag_n_m8	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 37	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 202
+ger_ag_n_m9	ger_ag_n	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 61	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 202
+ger_ag_n_m10	ger_ag_n	Germany	German light flak battalion	II. Battalion, Flak Regiment General Göring	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 103
+ger_ag_n_m11	ger_ag_n	Germany	German light flak battalion	IV. Battalion, Flak Regiment General Göring	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 103
+ger_ag_n_m12	ger_ag_n	Germany	German light flak battalion	Light Flak Battalion 73	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 201
+ger_ag_n_m13	ger_ag_n	Germany	German light flak battalion	Light Flak Battalion 74	51.430	7.130	1940-05-10	niehorster	medium	Flak Regiment 202
+ger_ag_n_m14	ger_ag_n	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 52	51.430	7.130	1940-05-10	niehorster	medium	With the 20th Motorised Division
+ger_ag_s_m1	ger_ag_s	Germany	German army flak company, 2 cm	5th Company, Fla Battalion 55	50.360	7.590	1940-05-10	niehorster	medium	With the 27th Division
+ger_ag_c_m1	ger_ag_c	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 31	50.110	8.680	1940-05-10	niehorster	medium	
+ger_ag_c_m2	ger_ag_c	Germany	German army flak company, 2 cm	3rd Company, Fla Battalion 31	50.110	8.680	1940-05-10	niehorster	medium	
+ger_ag_c_m3	ger_ag_c	Germany	German army flak company, 2 cm	4th Company, Fla Battalion 47	50.110	8.680	1940-05-10	niehorster	medium	
+ger_ag_c_m4	ger_ag_c	Germany	German army flak company, 2 cm	5th Company, Fla Battalion 47	50.110	8.680	1940-05-10	niehorster	medium	
+ger_ag_c_m5	ger_ag_c	Germany	German army flak company, 2 cm	1st Company, Fla Battalion 48	50.110	8.680	1940-05-10	niehorster	medium	
+ger_ag_c_m6	ger_ag_c	Germany	German army flak company, 2 cm	5th Company, Fla Battalion 52	50.110	8.680	1940-05-10	niehorster	medium	
+ger_c12_m1	ger_c12	Germany	German frontier battalion	I. Battalion, Frontier Regiment 125	49.400	6.900	1940-05-10	niehorster	medium	
+ger_c12_m2	ger_c12	Germany	German frontier battalion	III. Battalion, Frontier Regiment 125	49.400	6.900	1940-05-10	niehorster	medium	
+ger_c12_m3	ger_c12	Germany	German frontier battalion	I. Battalion, Frontier Regiment 126	49.400	6.900	1940-05-10	niehorster	medium	
+ger_c12_m4	ger_c12	Germany	German frontier battalion	I. Battalion, Frontier Regiment 127	49.400	6.900	1940-05-10	niehorster	medium	
+ger_c12_m5	ger_c12	Germany	German frontier battalion	Field Recruit Battalion 125	49.400	6.900	1940-05-10	niehorster	medium	
+ger_c12_m6	ger_c12	Germany	German static anti-tank battalion	Static Anti-tank Battalion 545	49.400	6.900	1940-05-10	niehorster	medium	
+ger_c12_m7	ger_c12	Germany	German garrison battalion	Garrison Battalion 2	49.400	6.900	1940-05-10	niehorster	medium	
+ger_csaarpf_m1	ger_csaarpf	Germany	German frontier battalion	I. Battalion, Frontier Regiment 128	49.330	7.150	1940-05-10	niehorster	medium	
+ger_csaarpf_m2	ger_csaarpf	Germany	German frontier battalion	Field Recruit Battalion 127	49.330	7.150	1940-05-10	niehorster	medium	
+ger_csaarpf_m3	ger_csaarpf	Germany	German static anti-tank battalion	Static Anti-tank Battalion 511	49.330	7.150	1940-05-10	niehorster	medium	
+ger_csaarpf_m4	ger_csaarpf	Germany	German static anti-tank battalion	Static Anti-tank Battalion 672	49.330	7.150	1940-05-10	niehorster	medium	
+ger_csaarpf_m5	ger_csaarpf	Germany	German garrison battalion	Garrison Battalion 3	49.330	7.150	1940-05-10	niehorster	medium	
+ger_c30_m1	ger_c30	Germany	German frontier battalion	II. Battalion, Frontier Regiment 125	49.280	7.450	1940-05-10	niehorster	medium	
+ger_c30_m2	ger_c30	Germany	German frontier battalion	Field Recruit Battalion 132	49.280	7.450	1940-05-10	niehorster	medium	
+ger_c30_m3	ger_c30	Germany	German static anti-tank battalion	Static Anti-tank Battalion 645	49.280	7.450	1940-05-10	niehorster	medium	
+ger_c30_m4	ger_c30	Germany	German garrison battalion	Garrison Battalion 1	49.280	7.450	1940-05-10	niehorster	medium	
+ger_c37_m1	ger_c37	Germany	German frontier battalion	I. Battalion, Frontier Regiment 129	49.120	7.900	1940-05-10	niehorster	medium	
+ger_c37_m2	ger_c37	Germany	German frontier battalion	Field Recruit Battalion 129	49.120	7.900	1940-05-10	niehorster	medium	
+ger_c37_m3	ger_c37	Germany	German static anti-tank battalion	Static Anti-tank Battalion 625	49.120	7.900	1940-05-10	niehorster	medium	
+ger_c37_m4	ger_c37	Germany	German garrison battalion	Garrison Battalion 4	49.120	7.900	1940-05-10	niehorster	medium	
+ger_coberrh_m1	ger_coberrh	Germany	German heavy artillery battalion, mixed, 1940	II. Battalion, Artillery Regiment 71	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m2	ger_coberrh	Germany	German static battery, 17 cm	Static Artillery Battery 217	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m3	ger_coberrh	Germany	German static battery, 17 cm	Static Artillery Battery 218	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m4	ger_coberrh	Germany	German static battery, 24 cm	Static Artillery Battery 224	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m5	ger_coberrh	Germany	German static battery, 30.5 cm	Static Artillery Battery 230	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m6	ger_coberrh	Germany	German static battery, 10.5 cm	Frontier Guard Battery, XXV Corps 1	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m7	ger_coberrh	Germany	German static battery, 10.5 cm	Frontier Guard Battery, XXV Corps 2	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m8	ger_coberrh	Germany	German static anti-tank battalion	Static Anti-tank Battalion 303	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m9	ger_coberrh	Germany	German static anti-tank battalion	Static Anti-tank Battalion 304	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m10	ger_coberrh	Germany	German static flak battalion, 8.3 cm	Flak Battalion 806, static	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m11	ger_coberrh	Germany	German garrison battalion	Garrison Battalion 5	48.700	8.200	1940-05-10	niehorster	medium	
+ger_coberrh_m12	ger_coberrh	Germany	German observation battalion, 1940	Observation Battalion 554	48.700	8.200	1940-05-10	niehorster	medium	
+ger_c33_m1	ger_c33	Germany	German static battery, 17 cm	Static Artillery Battery 237	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m2	ger_c33	Germany	German static battery, 17 cm	Static Artillery Battery 247	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m3	ger_c33	Germany	German static battery, 17 cm	Static Artillery Battery 257	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m4	ger_c33	Germany	German static battery, 10.5 cm	Static Artillery Battery 220	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m5	ger_c33	Germany	German static battery, 10.5 cm	Static Artillery Battery 715	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m6	ger_c33	Germany	German static battery, 28 cm	Static Artillery Battery 799	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m7	ger_c33	Germany	German static anti-tank battalion	Static Anti-tank Battalion 305	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m8	ger_c33	Germany	German static anti-tank battalion	Static Anti-tank Battalion 306	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m9	ger_c33	Germany	German static flak battalion, 8.3 cm	Flak Battalion 807, static	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m10	ger_c33	Germany	German garrison battalion	Garrison Battalion 6	48.000	7.850	1940-05-10	niehorster	medium	
+ger_c33_m11	ger_c33	Germany	German observation battalion, 1940	Observation Battalion 556	48.000	7.850	1940-05-10	niehorster	medium	
+ger_a7_m1	ger_a7	Germany	German frontier battalion	Field Recruit Battalion 140	48.460	8.410	1940-05-10	niehorster	medium	
+ger_a7_m2	ger_a7	Germany	German frontier battalion	V. Battalion, Frontier Regiment 182	48.460	8.410	1940-05-10	niehorster	medium	
+ger_a7_m3	ger_a7	Germany	German static battery, 10.5 cm	Static Artillery Battery 272	48.460	8.410	1940-05-10	niehorster	medium	
+ger_a7_m4	ger_a7	Germany	German static battery, 10.5 cm	Static Artillery Battery 282	48.460	8.410	1940-05-10	niehorster	medium	
+ger_a1_m1	ger_a1	Germany	German position artillery battalion	Artillery Battalion 212	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m2	ger_a1	Germany	German position artillery battalion	Artillery Battalion 222	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m3	ger_a1	Germany	German position artillery battalion	Artillery Battalion 232	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m4	ger_a1	Germany	German position artillery battalion	Artillery Battalion 242	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m5	ger_a1	Germany	German position artillery battalion	Artillery Battalion 252	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m6	ger_a1	Germany	German position artillery battalion	Artillery Battalion 262	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m7	ger_a1	Germany	German position artillery battalion	Artillery Battalion 719	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m8	ger_a1	Germany	German position artillery battalion	Artillery Battalion 724	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m9	ger_a1	Germany	German position artillery battalion	Artillery Battalion 734	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m10	ger_a1	Germany	German position artillery battalion	Artillery Battalion 739	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m11	ger_a1	Germany	German position artillery battalion	Artillery Battalion 769	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m12	ger_a1	Germany	German position artillery battalion	Artillery Battalion 771	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m13	ger_a1	Germany	German position artillery battalion	Artillery Battalion 772	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m14	ger_a1	Germany	German position artillery battalion	Artillery Battalion 773	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m15	ger_a1	Germany	German position artillery battalion	Artillery Battalion 774	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m16	ger_a1	Germany	German position artillery battalion	Artillery Battalion 784	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m17	ger_a1	Germany	German position artillery battalion	Artillery Battalion 789	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m18	ger_a1	Germany	German position artillery battalion	Artillery Battalion 904	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m19	ger_a1	Germany	German position artillery battalion	Artillery Battalion 905	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m20	ger_a1	Germany	German position artillery battalion	Artillery Battalion 913	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m21	ger_a1	Germany	German position artillery battalion	Artillery Battalion 915	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m22	ger_a1	Germany	German position artillery battalion	Mountain Artillery Battalion 118	49.850	7.860	1940-05-10	ldw	low	
+ger_a1_m23	ger_a1	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 4	49.850	7.860	1940-05-10	niehorster	medium	
+ger_a1_m24	ger_a1	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 24	49.850	7.860	1940-05-10	niehorster	medium	
+ger_a1_m25	ger_a1	Germany	German mixed flak battalion	II. Battalion, Flak Regiment 24	49.850	7.860	1940-05-10	niehorster	medium	
+ger_a1_m26	ger_a1	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 411	49.850	7.860	1940-05-10	niehorster	medium	
+ger_a1_m27	ger_a1	Germany	German mixed flak battalion	I. Battalion, Flak Regiment 701	49.850	7.860	1940-05-10	niehorster	medium	
+ger_a1_m28	ger_a1	Germany	German light flak battalion	Light Flak Battalion 761	49.850	7.860	1940-05-10	niehorster	medium	

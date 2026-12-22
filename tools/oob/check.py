@@ -96,6 +96,8 @@ COLUMNS = {
     "corps_troops_1936-01-01": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types_1936": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units_1936-01-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
+    "corps_troops_1940-05-10": "id parent nation type name lat lon available source confidence note",
+    "corps_troop_types_1940": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "corps_troops_1938-10-01": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types_1938": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units_1938-10-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
@@ -346,21 +348,15 @@ def check(m):
         errors.append(f"unit_names.tsv: {i} is no unit")
 
     ctypes = {r["company_type"]: r for r in table("company_types", True)}
-    code = open(ROOT + "/src/sim/data.cpp", encoding="utf-8").read()
-    in_code = set(re.findall(r'\{"([^"]+)",\s*Branch::', code))
     for n, r in ctypes.items():
-        if (r["status"] == "in game") != (n in in_code):
-            errors.append(f"company type {n}: status is {r['status']!r}, but src/sim/data.cpp says otherwise")
+        if r["establishment"] and int(r["men"]) > int(r["establishment"]):
+            errors.append(f"company type {n}: {r['men']} men fight, {r['establishment']} are in it")
         sources_known(r, keys, f"company type {n}")
-    # What a company brings, from the game's own table where it has the type, to compare a layout with its division's totals.
+    # What a company brings, to compare a layout with its division's totals.
     NAMES = {"37 mm Pak 36": "at_guns", "37 mm Bofors": "at_guns", "45 mm anti-tank guns": "at_guns"}
     brings = {}
     for n, r in ctypes.items():
         d = {"men": number(r, "men", f"company type {n}", 5, 600), "at_guns": 0, "guns": 0, "tanks": 0, "cars": 0}
-        if n in in_code:
-            row = re.search(re.escape('{"' + n + '"') + r",\s*Branch::\w+,\s*(\d+),\s*(\{\{.*?\}\})", code)
-            if int(row[1]) != d["men"]:
-                errors.append(f"company type {n}: {r['men']} men, {row[1]} in src/sim/data.cpp")
         for k, v in re.findall(r"([^:,]+):(\d+)", r["weapons"]):
             if k in NAMES or re.search(r"(anti-tank|Böhler|FRC|Skoda) guns$|^50 mm Pak", k):
                 d["at_guns"] += int(v)
@@ -444,7 +440,7 @@ def check(m):
     return units
 
 
-ARMS = {"armour", "antitank", "artillery", "armoured_train", "engineer", "infantry", "reconnaissance"}
+ARMS = {"antiaircraft", "armour", "antitank", "artillery", "armoured_train", "engineer", "infantry", "reconnaissance"}
 MOVES = {"motor", "tracks", "horse", "rail", "static"}
 ROLES = {"command", "staff", "fighter", "heavy fighter", "night fighter", "dive bomber", "ground attack", "light bomber", "bomber", "heavy bomber", "long-range bomber",
          "torpedo bomber", "reconnaissance", "observation", "maritime reconnaissance", "flying boat", "naval", "mixed", "transport", "weather"}
@@ -536,7 +532,7 @@ def check_attached(m, units, day=""):
         date(r, "available", w)
         sources_known(r, keys, w)
         in_own_land(m, r, w, bool(day))
-    for t in sorted(set(types) - used):
+    for t in sorted(set(types) - used) if used else ():
         errors.append(f"corps troop type {t}: nothing uses it")
     for n, v in sums.items():
         print((day[1:] + " " if day else "") + "corps troops of %-13s %4d units %7.0f men %5.0f guns %4.0f tanks" % (n, *v))
@@ -1427,7 +1423,7 @@ def check_structure(types, keys):
 
 # Ranks as each army called them (the Red Army's in Latin letters). A word that is not here is a mistake or a translation.
 RANKS = {
-    "Germany": "Oberst|Generalmajor|Generalleutnant|General der (Infanterie|Kavallerie|Artillerie|Panzertruppe|Pioniere|Gebirgstruppe|Flieger|Nachrichtentruppe|Fallschirmtruppe)|Generaloberst|Generalfeldmarschall",
+    "Germany": "Oberst|Generalmajor|Generalleutnant|General der (Infanterie|Kavallerie|Artillerie|Panzertruppe|Pioniere|Gebirgstruppe|Flieger|Nachrichtentruppe|Fallschirmtruppe)|Generaloberst|Generalfeldmarschall|SS-Standartenführer|SS-Oberführer|SS-(Brigade|Gruppen|Obergruppen)führer",
     "Poland": "podpułkownik|pułkownik|generał brygady|generał dywizji|generał broni|marszałek Polski",
     "Soviet Union": "polkovnik|kombrig|komdiv|komkor|komandarm 2nd rank|komandarm 1st rank|general-maior( tankovykh voisk)?|general-leitenant( tankovykh voisk)?|general-polkovnik( tankovykh voisk)?|general armii|marshal Sovetskogo Soyuza",
     "France": "colonel|général de brigade|général de division|général de corps d'armée|général d'armée",

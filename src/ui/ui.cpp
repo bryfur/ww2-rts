@@ -20,12 +20,12 @@ void Ui::init(app::View& v, app::Game& g) {
 void Ui::reset(app::View& v, app::Game& g) {
     notes_.clear(), drafts_.clear(), g.selected.clear();
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = dayShown_ = crossed_ = false, scroll_ = 0;
-    wire_.clear(), idle_.clear();
+    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra", scroll_ = forceTop_ = 0;
+    wire_.clear(), idle_.clear(), battle_ = g.battles;
     if (!g.now()) return;
     words_.init(v.world, g);
     known_.assign(g.now()->companies.size(), 0);
-    lastTick_ = g.now()->tick, g.stopAt = scenario::kEnd;
+    lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
     if (n > 0) g.lookAt(x / n, y / n, 14000);
@@ -420,7 +420,9 @@ void Ui::watch(app::Game& g) {
         const Spot at = middle(n);
         auto has = [&](const char* w) { return e.text.find(w, n.name.size()) != std::string::npos; };
         const bool bad = has("back") || has("off"), good = has("takes");
-        note(e.tick, e.text, bad ? 2 : good ? 1 : 0, at);
+        std::string text = e.text;                              // "2. Tanks, 1st Panzer Division attacks"
+        if (n.hq >= 0) if (const std::string& h = b.headquarters[size_t(n.hq)].name; n.name.size() > h.size() + 1 && n.name.compare(n.name.size() - h.size(), h.size(), h) == 0) text.insert(n.name.size() - h.size() - 1, ",");
+        note(e.tick, text, bad ? 2 : good ? 1 : 0, at);
         if (has("attacks")) happens(g, AttackBegins, e.text, at);
         if (bad) happens(g, ThrownBack, e.text, at);
         if (good) happens(g, ObjectiveTaken, e.text, at);
@@ -452,8 +454,10 @@ void Ui::update(app::View& v, app::Game& g) {
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     warUpdate(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
+    if (!g.now() && fought_ && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
+    fought_ = g.now() != nullptr;
     if (!g.now()) return;
-    if (g.now()->tick < lastTick_) reset(v, g);
+    if (g.battles != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
     if (notes_.empty() && heard_ < g.now()->events.size()) watch(g);            // it had begun before we were here
     std::erase_if(g.selected, [&](int i) { return g.now()->companies[size_t(i)].gone(); });
@@ -466,10 +470,10 @@ void Ui::update(app::View& v, app::Game& g) {
     int t;
     auto under = inside_ && !busy() && !hot(mx_, my_) && !gripAt(v, g, mx_, my_, t) ? unitsAt(v, g, mx_, my_) : std::vector<int>{};
     g.hovered = under.empty() ? -1 : under[0];
-    for (auto& c : g.now()->companies)
+    if (g.place == "Mokra") for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.now()->tick >= scenario::kEnd) {
-        dayShown_ = true;
+        dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
         if (aloft_) wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
@@ -708,6 +712,7 @@ void Ui::publish(app::View& v, app::Game& g) {
     Paint p(v);
     if (aloft_) for (auto& k : g.war->ground->cities) if (k.people >= 100)
         if (Pixel q = p.at({g.war->ground->mapX(k.cell), g.war->ground->mapY(k.cell)}); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put("city:" + k.name, q.x, q.y);
+    if (aloft_) for (size_t i = 0; i < clashes_.size(); ++i) if (Pixel q = p.at(spot(g, clashes_[i].cell)); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put(say("fight:%zu", i + 1), q.x, q.y);
     if (const int h = aloft_ ? openHq(g) : -1; h >= 0) {
         const Directive d = directive(g, h);
         auto grip = [&](const char* name, Spot s) { if (Pixel q = p.at(s); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put(name, q.x, q.y); };

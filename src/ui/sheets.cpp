@@ -41,9 +41,13 @@ bool Ui::button(Paint& p, Rect r, const char* word, char key, bool on, std::func
 
 void Ui::layout(app::View& v, app::Game& g) {
     const float s = v.scale, e = kEdge * s, w = kWide * s;
-    int rows = 0;
-    if (g.now()) for (auto& b : g.now()->battalions) rows += b.side == g.player;
-    force_ = {e, e, e + w, e + (48 + float(rows) * 24) * s};
+    int rows = 0, staffs = 0;
+    if (g.now()) {
+        for (auto& b : g.now()->battalions) rows += b.side == g.player;
+        for (auto& h : g.now()->headquarters) staffs += h.side == g.player;
+    }
+    rows = std::min(rows + (staffs > 1 ? staffs : 0), std::max(6, int((v.h * 0.60f / s - 84) / 24)));
+    force_ = {e, e, e + w, e + (76 + float(rows) * 24) * s};
     diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
 }
 
@@ -103,7 +107,12 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     p.sheet(r, 2);
     hots_.push_back({r, {}, {}});
     const float x = r.x0 + 12 * s;
-    p.type(x, r.y0 + 26 * s, "4th Panzer Division", 16);
+    std::vector<int> staffs;                                    // of ours: a heading each when there are several
+    for (size_t h = 0; h < g.now()->headquarters.size(); ++h) if (g.now()->headquarters[h].side == g.player) staffs.push_back(int(h));
+    std::string title = staffs.size() == 1 ? g.now()->headquarters[size_t(staffs[0])].name : g.place;
+    title = title.substr(0, title.find(" ("));
+    if (!title.empty() && title[0] >= 'a' && title[0] <= 'z') title[0] = char(title[0] - 32);
+    p.type(x, r.y0 + 26 * s, title, 16);
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float gx = r.x1 - 12 * s;
     for (int i = 9; i >= 1; --i) {                              // control groups, as tabs
@@ -119,9 +128,28 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     }
     const int open = openBattalion(g);
     float y = r.y0 + 38 * s;
-    for (int b = 0; b < int(g.now()->battalions.size()); ++b) {
+    std::vector<int> lines;                                     // battalions; a staff's heading as -1 - its number
+    for (int h : staffs) {
+        if (staffs.size() > 1) lines.push_back(-1 - h);
+        for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (g.now()->battalions[size_t(b)].side == g.player && g.now()->battalions[size_t(b)].hq == h) lines.push_back(b);
+    }
+    for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (g.now()->battalions[size_t(b)].side == g.player && std::find(lines.begin(), lines.end(), b) == lines.end()) lines.push_back(b);
+    const int room = int((r.y1 - y - 30 * s) / (24 * s) + 0.5f);
+    forceTop_ = std::clamp(forceTop_, 0, std::max(0, int(lines.size()) - room));
+    hots_.push_back({r, {}, [this](int d) { forceTop_ -= d * 2; }});
+    if (int(lines.size()) > room) {                             // how much there is above and below
+        const float h = (r.y1 - y - 34 * s), top = y + h * float(forceTop_) / float(lines.size());
+        p.t.box(r.x1 - 4 * s, top, r.x1 - 2 * s, top + h * float(room) / float(lines.size()), alpha(kInk, 0.35f));
+    }
+    button(p, {r.x0 + 12 * s, r.y1 - 27 * s, r.x1 - 12 * s, r.y1 - 6 * s}, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
+    for (int at = forceTop_; at < std::min(int(lines.size()), forceTop_ + room); ++at) {
+        const int b = lines[size_t(at)];
+        if (b < 0) {
+            const std::string& name = g.now()->headquarters[size_t(-1 - b)].name;
+            p.sign(x, y + 17 * s, name.substr(0, name.find(" (")), 12.5f, kFaint), y += 24 * s;
+            continue;
+        }
         const Battalion& n = g.now()->battalions[size_t(b)];
-        if (n.side != g.player) continue;
         const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 24 * s};
         if (b == open) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
         else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
@@ -138,7 +166,10 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         }
         const uint32_t ink = alive ? kInk : alpha(kFaint, 0.6f);
         p.unit(x + 11 * s, y + 12 * s, 13 * s, kind, ink, alpha(kPaper, 0));
-        p.sign(x + 28 * s, y + 16.5f * s, n.name, 13.5f, ink);
+        std::string name = n.name;                              // "I. Battalion, 12th Regiment 4th Panzer Division": whose it is stands above
+        if (n.hq >= 0) if (const std::string& h = g.now()->headquarters[size_t(n.hq)].name; name.size() > h.size() + 1 && name.compare(name.size() - h.size(), h.size(), h) == 0) name.resize(name.size() - h.size() - 1);
+        while (name.size() > 4 && p.t.width(name, {13.5f * s, 0, 0, 0.012f, Text::Sign}) > r.x1 - 74 * s - (x + 28 * s)) chop(name);
+        p.sign(x + 28 * s, y + 16.5f * s, name, 13.5f, ink);
         // At a glance: what it is about, and how much of it is left.
         const float gy = y + 12 * s, bx = r.x1 - 48 * s, mx = bx - 23 * s;
         const Mission m = n.task >= 0 ? n.plan[size_t(n.task)].mission : Mission::Reserve;
@@ -332,7 +363,7 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     }
 }
 
-// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch.
+// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights.
 bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
     const float s = p.s;
     const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
@@ -341,6 +372,9 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
     if (icon == 1) {
         p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
         p.t.line(x, y, x, y - 4.5f * s, 1.4f * s, ink), p.t.line(x, y, x + 3.2f * s, y + 1.5f * s, 1.4f * s, ink);
+    } else if (icon == 2) {
+        if (on) p.t.disc(x, y, 9 * s, ground, 0);
+        p.cross(x, y, 6 * s, 2.2f * s, on ? ink : kRed);
     } else {
         p.t.box(x - 6 * s, y - 7.5f * s, x + 6 * s, y + 7.5f * s, ground), p.t.frame(x - 6 * s, y - 7.5f * s, x + 6 * s, y + 7.5f * s, 1.2f * s, kInk);
         p.t.line(x, y - 5 * s, x, y + 5 * s, 1.8f * s, ink), p.t.line(x - 3 * s, y - 1.5f * s, x + 3 * s, y - 1.5f * s, 1.8f * s, ink);
@@ -597,8 +631,7 @@ void Ui::tag(Paint& p, app::Game& g) {
 
 // ---- The end of the day -------------------------------------------------------------------------------------------
 void Ui::daySheet(Paint& p, app::Game& g) {
-    scenario::Result r{};
-    scenario::finish(*g.now(), r);
+    const scenario::Result& r = result_;
     const float s = p.s, l = std::max(1.0f, s), w = 520 * s, h = 368 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});

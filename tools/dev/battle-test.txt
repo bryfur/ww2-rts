@@ -1,0 +1,27 @@
+# Battles inside the war, for ww2 --play and tools/dev/drive.
+wait 2
+key Home
+wait 2
+# The battle at Mokra belongs to the war; and another fight, led in person down to its companies and given back.
+key 5
+key space
+until 32:05
+key space
+expect battle Mokra over, quiet; 4th Panzer Division
+clear
+click @fights
+wait 0.3
+click @clash:1
+wait 3
+click @button:Lead
+expect battle .*: [0-9]+ companies
+wait 4
+shot war9
+key 3
+key space
+wait 5
+key space
+click @handover
+expect battle .* over, handed over
+wait 3
+shot war10

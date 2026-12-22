@@ -52,15 +52,26 @@ void Game::guns(std::vector<sim::FireTask> fires) {
 void Game::report(const std::string& line) {
     if (!trace) return;
     log.push_back(line);
-    printf("%d %s\n", now_ ? now_->tick : 0, line.c_str()), fflush(stdout);
+    printf("%d %s\n", int(minutes()), line.c_str()), fflush(stdout);
 }
 
 bool Game::startMokra(map::World& world) {
     auto b = std::make_unique<sim::Battle>();
-    if (!scenario::mokra(world, *b, scene, {})) return false;
+    scenario::Scene s;
+    if (!scenario::mokra(world, *b, s, {})) return false;
     if (staff) for (auto& h : b->headquarters) if (h.side == player) h.automatic = h.asks = true;
-    before_ = std::make_unique<sim::Battle>(*b), now_ = std::move(b), fraction_ = 1;
+    enter(std::move(b), s, "Mokra");
     return true;
+}
+void Game::enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name) {
+    before_ = std::make_unique<sim::Battle>(*b), now_ = std::move(b), scene = where, place = std::move(name), ++battles;
+    fraction_ = 1, selected.clear(), marks.clear(), drawn.clear(), hovered = -1;
+}
+void Game::leave() {
+    if (!now_) return;
+    clock_ = minutes();
+    now_.reset(), before_.reset();
+    selected.clear(), marks.clear(), drawn.clear(), hovered = -1, handOver = false, stopAt = 0, fraction_ = 1;
 }
 bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     if (!now_ || company < 0 || size_t(company) >= now_->companies.size()) return false;

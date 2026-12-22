@@ -2,6 +2,7 @@
 #pragma once
 #include "paint.hpp"
 #include "words.hpp"
+#include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include <unordered_map>
 #include <functional>
@@ -95,6 +96,7 @@ private:
     void armySheet(Paint&, app::Game&);
     void warDiary(Paint&, app::Game&);
     void lossesPage(Paint&, app::Game&);
+    void fightsPage(Paint&, app::Game&);
     void warEventsPage(Paint&, app::Game&);
     void formationSheet(Paint&, app::Game&);
     void morningSheet(Paint&, app::Game&);
@@ -128,6 +130,8 @@ private:
     void drawDivisions(Paint&, app::Game&);
     void drawWarGrips(Paint&, app::Game&);
     void orderSheet(Paint&, app::Game&);
+    const battlefield::Clash* fight(const app::Game&, int unit) const;     // the one it is in, or will be within hours
+    std::vector<battlefield::Clash> clashes_;
     std::map<int, Directive> pencils_;
     int course_ = -1, courseOf_ = -1;                          // the staff's option being looked at, and whose
     campaign::Hq::Option courseCopy_;                          // as the player has changed it
@@ -136,7 +140,7 @@ private:
     int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
     int previewCell_ = -1, previewUnit_ = -1;
     campaign::Reply preview_;
-    int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock
+    int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock, 3 the fights
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;
     size_t warHeard_ = 0;
@@ -218,6 +222,10 @@ private:
     std::string refusal_;                                       // a word at the pointer, for a moment
     double refusedAt_ = -10;
     int lastTick_ = -1;
+    bool fought_ = false;
+    int battle_ = 0;                                            // Game::battles, of the one these papers are about
+    int forceTop_ = 0;                                          // first line of the order of battle that is shown
+    scenario::Result result_{};                                 // of the day at Mokra
     bool day_ = false, dayShown_ = false, leave_ = false, crossed_ = false;
     Rect force_{}, unit_{}, diary_{}, slip_{};
     std::vector<Rect> taken_;                                   // by labels on the map

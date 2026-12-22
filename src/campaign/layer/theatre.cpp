@@ -2,12 +2,14 @@
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
 //   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
 #include "app/game.hpp"
+#include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <unordered_map>
+#include <utility>
 #include "campaign_counter_frag.h"
 #include "campaign_counter_vert.h"
 #include "campaign_line_frag.h"
@@ -46,6 +48,7 @@ private:
     static constexpr int kStaff = Game::kStaffKey;
 
     void owners(View& v);
+    void battles(View& v, Game& g);
     void fronts();
     void counters(View& v, Game& g);
     void ribbon(const std::vector<std::pair<float, float>>& p, float half, uint32_t a, uint32_t b, uint32_t kind, bool taper = false);
@@ -67,6 +70,9 @@ private:
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
     int seenHour_ = -1;
     bool all_ = false, supply_ = false;
+    battlefield::Layout unfold_;                                // how divisions unfold into companies
+    battlefield::Tie tie_;                                      // the open battle and its sector of the war; sector 0: none
+    int tied_ = -1, shot_ = 0;                                  // Game::battles it belongs to; the last minute somebody fired
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
     VkPipelineLayout layout_ = VK_NULL_HANDLE;
     VkPipeline counter_ = VK_NULL_HANDLE, line_ = VK_NULL_HANDLE;
@@ -89,6 +95,7 @@ void Theatre::init(View& v, Game& g) {
     if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
     for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
     start_ = war->save();
+    if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
     war_ = std::move(war);
     drawn_ = ground_->home;
     g.war = war_.get(), g.nation = player_;
@@ -111,11 +118,56 @@ void Theatre::update(View& v, Game& g) {
     if (!war_) return;
     // Catch up with the clock: at once when far behind (a screenshot, a long jump), a slice of a frame at a time otherwise.
     const int due = int(g.minutes() / 60);
-    if (due < war_->hour - 1) war_->load(start_), version_ = -1, memory_.clear(), g.formations.clear();       // the clock was put back: begin again
+    if (due < war_->hour - 1) war_->load(start_), version_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1;       // the clock was put back: begin again
     const bool jump = due - war_->hour > 24;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
+    battles(v, g);
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
+}
+
+// ---- Battles of companies ------------------------------------------------------------------------------------
+// A battle belongs to the war: its divisions are away there while it is fought, and come back with what is left of them.
+void Theatre::battles(View& v, Game& g) {
+    Campaign& c = *war_;
+    auto finish = [&](const char* why) {
+        if (g.now() && tie_.sector && tied_ == g.battles) {
+            const Outcome o = battlefield::settle(c, tie_, *g.now());
+            c.close(o);
+            std::string line = "battle " + g.place + " over, " + why;
+            for (auto& l : o.lines) line += "; " + c.units[size_t(l.unit)].name + " " + std::to_string(l.men) + " men, " + std::to_string(l.tanks) + " tanks";
+            g.report(line);
+        }
+        g.leave(), tie_ = {}, tied_ = -1;
+    };
+    if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
+        if (c.hour < 5) return;
+        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), tied_ = g.battles, shot_ = g.now()->tick;
+        g.report("battle " + g.place + " joined");
+    }
+    if (g.now()) {
+        for (auto& k : g.now()->companies) if (k.fired) { shot_ = g.now()->tick; break; }
+        if (g.handOver) finish("handed over");
+        else if (g.now()->tick - shot_ > 6 * 60) finish("quiet");           // six hours without a shot: the night, or nobody left
+    }
+    g.handOver = false;
+    if (g.takeOver >= 0) {
+        const int who = std::exchange(g.takeOver, -1);
+        for (auto& k : battlefield::clashes(c, player_)) {
+            auto in = [&](const std::vector<int>& l) { return std::find(l.begin(), l.end(), who) != l.end(); };
+            if (!in(k.attackers) && !in(k.defenders)) continue;
+            if (g.now()) finish("left");
+            std::string error;
+            battlefield::Field f = battlefield::raise(v.world, unfold_, c, k, error);
+            if (!f.battle) { g.report("no battle: " + error); return; }
+            f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
+            tie_ = std::move(f.tie), shot_ = f.battle->tick;
+            g.enter(std::move(f.battle), f.scene, c.place(k.cell)), tied_ = g.battles;
+            g.report("battle " + g.place + ": " + std::to_string(g.now()->companies.size()) + " companies");
+            return;
+        }
+        g.report("no battle: that division is in no fight");
+    }
 }
 
 // ---- Whose land -----------------------------------------------------------------------------------------------

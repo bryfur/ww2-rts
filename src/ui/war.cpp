@@ -98,6 +98,10 @@ std::vector<int> Ui::under(const app::Game& g, int hq) const {
     }
     return out;
 }
+const battlefield::Clash* Ui::fight(const app::Game&, int unit) const {
+    for (auto& k : clashes_) if (std::find(k.attackers.begin(), k.attackers.end(), unit) != k.attackers.end() || std::find(k.defenders.begin(), k.defenders.end(), unit) != k.defenders.end()) return &k;
+    return nullptr;
+}
 Spot Ui::middle(const app::Game& g, const std::vector<int>& units) const {
     Spot s{};
     double n = 0;
@@ -172,6 +176,7 @@ void Ui::warUpdate(app::Game& g) {
     if (seenHour_ != c.hour) {
         seen_.clear(), seenHour_ = c.hour;
         for (auto& k : c.sightings(g.nation)) seen_[k.unit] = k;
+        clashes_ = battlefield::clashes(c, g.nation);
     }
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
@@ -277,7 +282,13 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         }
         return true;
     }
-    if (on < 0) { if (!add) chosen.clear(); return true; }
+    if (on < 0) {
+        if (!add) chosen.clear();
+        Paint p(v);                                             // a cross on the map: whoever of ours fights there
+        if (v.camera.dist < 900e3) for (auto& k : clashes_) if (const Pixel q = p.at(spot(g, k.cell)); q.ok && std::hypot(q.x - x, q.y - y) < 14 * v.scale)
+            for (auto* l : {&k.attackers, &k.defenders}) for (int i : *l) if (chosen.empty() && commanded(g, i)) chosen = {i};
+        return true;
+    }
     const auto& k = g.counters[size_t(on)];
     if (k.key >= kStaff) {
         if (add) toggle(k.key); else chosen = {k.key};
@@ -481,9 +492,13 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         supply += float(u.supply) / 1000, sound += float(u.cohesion) / 1000, rest += 1 - float(u.fatigue) / 1000;
     }
     const float n = float(std::max<size_t>(1, one ? 1 : all.size()));
+    // A division that fights can be led in person: down to its companies.
+    const bool away = one && !foe && one->state == State::Away;
+    const battlefield::Clash* clash = one && !foe && one->nation == g.nation && !away ? fight(g, first) : nullptr;
+    const bool battle = away || clash;
     const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 3 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 3 * 16 + 38 + (one ? 16 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 3 * 16 + 38 + (one ? 16 : 0) + (battle ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     p.sheet(unit_, 3);
@@ -524,7 +539,14 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);
     if (foe) return;
-const bool led = !one && g.formations.size() == 1 && first >= kStaff;
+    if (battle) {
+        const std::string word = away ? "Down to the battle" : clash->hours > 0 ? "Lead it at " + c.place(clash->cell) + say(", in %d h", clash->hours) : "Lead it " + at(c.place(clash->cell));
+        button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, word.c_str(), 0, false, [&g, away, first] {
+            if (away && g.now()) g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000);
+            else g.takeOver = first;
+        }, kRed, "button:Lead");
+    }
+    const bool led = !one && g.formations.size() == 1 && first >= kStaff;
     if (led) {                                                  // a headquarters gets its orders on the slip opposite
         const bool mine = c.hqs[size_t(first - kStaff)].held || held;
         button(p, {r - 80 * s, y0 + h - 34 * s, r, y0 + h - 11 * s}, "Release", 'l', false, mine ? std::function<void()>([this, &g] { letGo(g); }) : std::function<void()>{}, kBlue);
@@ -546,14 +568,16 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     const Rect r = diary_;
     p.sheet(r, 5);
     hots_.push_back({r, {}, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }});
-    static const char* const title[] = {"War diary", "Losses", "The clock"};
+    static const char* const title[] = {"War diary", "Losses", "The clock", "The fighting"};
     const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
     p.type(x, r.y0 + 26 * s, title[page_], 16);
+    pageIcon(p, r.x1 - 70 * s, r.y0 + 21 * s, 2, page_ == 3, [this] { page_ = page_ == 3 ? 0 : 3; }, "fights");
     pageIcon(p, r.x1 - 46 * s, r.y0 + 21 * s, 0, page_ == 1, [this] { page_ = page_ == 1 ? 0 : 1; }, "losses");
     pageIcon(p, r.x1 - 22 * s, r.y0 + 21 * s, 1, page_ == 2, [this] { page_ = page_ == 2 ? 0 : 2; }, "holds");
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     if (page_ == 1) return lossesPage(p, g);
     if (page_ == 2) return warEventsPage(p, g);
+    if (page_ == 3) return fightsPage(p, g);
     p.t.box(rule, r.y0 + 34 * s, rule + l, r.y1 - 10 * s, alpha(kRed, 0.35f));
 
     // From high up only what shakes Europe; lower down what the theatre hears, and close by what the neighbours do.
@@ -615,6 +639,46 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
     }
     p.t.box(x, y, r, y + l, kRule);
     p.sign(x, diary_.y1 - 12 * s, "The enemy's are our estimate.", 11.5f, kFaint);
+}
+
+// Where divisions of ours are fighting, the greatest first; any of them can be led in person.
+void Ui::fightsPage(Paint& p, app::Game& g) {
+    const Campaign& c = *g.war;
+    const float s = p.s, l = std::max(1.0f, s), x = diary_.x0 + 12 * s, r = diary_.x1 - 12 * s;
+    float y = diary_.y0 + 38 * s;
+    auto short_ = [&](std::string t, float size, float room) { while (t.size() > 4 && p.t.width(t, {size * s, 0, 0, 0, Text::Typewriter}) > room) chop(t); return t; };
+    auto row = [&](const std::string& place, const std::string& who, const std::string& when, bool on, std::function<void()> click, const std::string& name) {
+        if (y + 38 * s > diary_.y1 - 6 * s) return;
+        const Rect box{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 37 * s};
+        if (over(box)) p.t.box(box.x0, box.y0, box.x1, box.y1, alpha(kInk, 0.07f));
+        p.cross(x + 5 * s, y + 13 * s, 4 * s, 1.8f * s, on ? kRed : alpha(kRed, 0.45f));
+        p.type(x + 18 * s, y + 17 * s, short_(capital(place), 13.5f, r - x - 74 * s), 13.5f), p.sign(r, y + 17 * s, when, 12, kFaint, Right), p.sign(x + 18 * s, y + 31 * s, who, 12, kFaint);
+        p.t.box(x, y + 37 * s, r, y + 37 * s + l, kRule);
+        hots_.push_back({box, std::move(click), {}, name});
+        y += 38 * s;
+    };
+    auto names = [&](const std::vector<int>& all) {
+        std::string t;
+        int n = 0;
+        for (int i : all) if (commanded(g, i) && ++n <= 2) t += (t.empty() ? "" : ", ") + bare(c.units[size_t(i)].name);
+        if (n > 2) t += say(" and %d more", n - 2);
+        while (t.size() > 4 && p.t.width(t, {12 * s, 0, 0, 0.012f, Text::Sign}) > r - x - 18 * s) chop(t);
+        return t;
+    };
+    if (g.now()) {
+        std::vector<int> ours;
+        for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].state == State::Away) ours.push_back(int(i));
+        row(g.place, names(ours), "led by you", true, [&g] { g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000); }, "fight:here");
+    }
+    int n = 0;
+    for (auto& k : clashes_) {
+        std::vector<int> ours;
+        for (auto* side : {&k.attackers, &k.defenders}) for (int i : *side) if (commanded(g, i)) ours.push_back(i);
+        if (ours.empty()) continue;
+        const Spot at = spot(g, k.cell);
+        row(c.place(k.cell), names(ours), k.hours ? say("in %d hours", k.hours) : "now", !k.hours, [&g, at, one = ours[0]] { g.formations = {one}, g.lookAt(at.x, at.y, 180e3); }, say("clash:%d", ++n));
+    }
+    if (y < diary_.y0 + 40 * s) p.type(x, y + 17 * s, "All quiet.", 13);
 }
 
 void Ui::warEventsPage(Paint& p, app::Game&) {

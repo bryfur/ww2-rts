@@ -53,6 +53,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/maptest ~/ww2-data/europe.map ~/ww2-data/europe.vec     # the map against itself and known places
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
+    out/ww2 --size 1280x720 --play tools/dev/battle-test.txt    # Mokra inside the war, and another fight led in person
     out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window

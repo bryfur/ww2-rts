@@ -339,6 +339,10 @@ void Ui::drawWar(Paint& p, app::Game& g) {
         } else if (open >= 0) drawDirective(p, g, open, directive(g, open), 2, !pencils_.count(open) && c.hqs[size_t(open)].orderIn < 0);
     }
     drawDivisions(p, g);
+    if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
+        const Pixel q = p.at(spot(g, k.cell));
+        if (q.ok) for (float w : {4.5f, 2.2f}) p.cross(q.x, q.y, 7 * p.s, w * p.s, alpha(w > 3 ? kHalo : kRed, k.hours > 0 ? 0.45f : 1));
+    }
     if (drawing_ && moved_ && tool_ == Tool::WarAttack && open >= 0) p.arrow(p.path({from_, to_}), 3 * p.s, 8 * p.s, 21 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});
     if (drawing_ && moved_ && tool_ == Tool::WarLine) p.stroke(p.path({from_, to_}), 3 * p.s, 3 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});
     if (preview_ && previewCell_ >= 0 && (tool_ == Tool::Move || tool_ == Tool::Attack || tool_ == Tool::Rail) && previewUnit_ >= 0 && previewUnit_ < int(c.units.size())) {

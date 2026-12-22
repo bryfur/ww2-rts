@@ -79,6 +79,14 @@ public:
     bool quit = false;                                          // the player wants to leave
 
     bool startMokra(map::World& world);
+    // One battle of companies at a time lies on the table. The campaign layer opens it out of the war and books its
+    // result; the interface only asks: for the fight a division of ours is in, or to give a battle back to the staffs.
+    void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);
+    void leave();                                               // the clock runs on
+    std::string place;                                          // where it is fought: "Mokra"
+    int battles = 0;                                            // so far; layers notice a new one by it
+    int takeOver = -1;                                          // a campaign division
+    bool handOver = false;
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;

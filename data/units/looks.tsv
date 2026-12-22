@@ -356,12 +356,12 @@ Lublin R	*	LublinR13
 Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
 Ju 87	*	Ju87
 He 111	*	He111
-Ju 88	*	He111
+Ju 88	*	Ju88
 Ju 52 bomber	*	Ju52Bomber
 Ju 52	*	Ju52
 He 45	*	Hs126
-He 46	*	Hs126
-He46	*	Hs126
+He 46	*	He46
+He46	*	He46
 Do 17	*	Do17
 Bf 109	*	Bf109
 Bf 110	*	Bf110
@@ -372,13 +372,13 @@ He 51	*	He51
 CR.32	*	CR32
 Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
-Ar 68	*	He51
+Ar 68	*	Ar68
 I-15bis and	*	I15bis R5
 SB and I-15	*	SB SB I15bis
 SB and R-5	*	SB SB R5
 I-16	*	I16 I16 I15bis
 I-15bis	*	I15bis
-DI-6	*	I15
+DI-6	*	DI6
 DB-3	*	DB3
 TB-3	*	TB3
 R-10	*	R5
@@ -387,19 +387,19 @@ SB	*	SB
 Morane	*	MS406
 Curtiss	*	H75
 Bloch 15	*	Bloch152
-Dewoitine	*	MS406
-Nieuport 62	*	MS406
+Dewoitine	*	D510 MS406
+Nieuport 62	*	NiD62
 Potez 63	*	Potez63
 Mureaux	*	Mureaux115
 Breguet 27	*	Breguet27
 Potez 25	*	R5
-Potez 39	*	Lysander
-Potez 540	*	LeO451
+Potez 39	*	Potez39
+Potez 540	*	Potez540
 Amiot 143	*	Amiot143
 Bloch 131	*	Bloch131
 Bloch 210	*	Bloch210
 Bloch 2	*	LeO451
-Farman 22	*	LeO451
+Farman 22	*	Farman222
 LeO 45	*	LeO451
 LeO 25	*	LeO451
 Anson I and Battle	*	Battle Battle Anson
@@ -419,10 +419,18 @@ Battle	*	Battle
 Wellington	*	Wellington
 Whitley	*	Whitley
 Hampden	*	Hampden
-Hudson	*	Blenheim
+Hudson	*	Hudson
 Anson	*	Anson
 Lysander	*	Lysander
 Gladiator	*	Gladiator
-Hector	*	Gladiator
-Hind	*	Gladiator
+Potez 25 & 39	*	Potez39
+Sunderland	*	Sunderland
+He 115	*	He115
+Do 18	*	Do18
+He 59	*	He59
+He 60	*	He60
+London	*	London
+Stranraer	*	London
+Hector	*	Hind
+Hind	*	Hind
 Vildebeest	*	Gladiator

@@ -1,6 +1,7 @@
 #include "chancellery.hpp"
 #include "calendar.hpp"
 #include <algorithm>
+#include <cmath>
 
 namespace campaign {
 namespace {
@@ -71,6 +72,19 @@ struct Desk {
 const states::Data::Text* text(const states::Data& d, const std::string& id) { for (auto& t : d.papers) if (t.id == id) return &t; return nullptr; }
 }  // namespace
 
+// The middle of the land it is about, on land of it; else the capital of whoever it is asked of.
+bool placeOf(const Campaign& c, int question, double& x, double& y) {
+    if (!c.cabinets || !c.ground || question < 0 || size_t(question) >= c.cabinets.gives.size()) return false;
+    const auto& gives = c.cabinets.gives[size_t(question)];
+    double n = 0, sx = 0, sy = 0, best = 1e18;
+    auto ours = [&](int k) { return !c.ground->area.empty() && std::find(gives.begin(), gives.end(), c.ground->area[size_t(k)]) != gives.end(); };
+    if (!gives.empty()) for (int k : c.ground->landCells) if (ours(k)) sx += c.ground->mapX(k), sy += c.ground->mapY(k), ++n;
+    if (n > 0) { for (int k : c.ground->landCells) if (ours(k)) if (const double d = std::hypot(c.ground->mapX(k) - sx / n, c.ground->mapY(k) - sy / n); d < best) best = d, x = c.ground->mapX(k), y = c.ground->mapY(k); return true; }
+    const int target = c.cabinets.data->questions[size_t(question)].target;
+    if (target >= 0) for (auto& t : c.ground->cities) if (t.capital && t.country == c.cabinets.nation[size_t(target)]) return x = c.ground->mapX(t.cell), y = c.ground->mapY(t.cell), true;
+    return false;
+}
+
 std::vector<Memo> memos(const Campaign& c) {
     std::vector<Memo> out;
     if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0 || !c.home || c.home.nation != c.player) return out;
@@ -95,6 +109,7 @@ std::vector<Memo> memos(const Campaign& c) {
         std::vector<int> who;
         std::string yes = "On " + calendar::words(a.due) + ".", no = claims ? "The claim rests. It is raised again after four to nine months." : "It is asked for again after four to nine months.";
         if (claims) {
+            for (int q : r.about) if (!m.placed) m.placed = placeOf(c, q, m.x, m.y);
             for (int q : r.about) m.text += "\n" + k.missions(q, false, who);
             const auto& q = k.d.questions[size_t(r.about[0])];
             if (q.form == states::Question::Demand) {
@@ -116,7 +131,7 @@ std::vector<Memo> memos(const Campaign& c) {
         static const char* const kind[] = {"day", "offer", "back", "terms"};
         const states::Data::Text* t = text(k.d, std::string("order.") + kind[a.kind]);
         Memo m;
-        m.id = "order:" + q.id + ":" + kind[a.kind] + ":" + std::to_string(a.due), m.due = a.due * 24, m.standing = a.force ? 0 : 1;
+        m.id = "order:" + q.id + ":" + kind[a.kind] + ":" + std::to_string(a.due), m.due = a.due * 24, m.standing = a.force ? 0 : 1, m.placed = placeOf(c, a.question, m.x, m.y);
         if (a.kind == States::Choice::Terms) {
             // What our staff is content with is settled by the table (data/states/terms.tsv): an armistice, or arms laid down.
             auto ending = states::Data::Ending::Title;

@@ -106,10 +106,11 @@ void Ui::writeSettings(const app::Game& g) const {
 }
 
 std::string the(const std::string& name) { return name.starts_with("United ") || name.starts_with("Soviet ") || name == "Netherlands" ? "the " + name : name; }
-static void overPoland(app::Game& g) {
+static void overPoland(app::Game& g) {                         // or, in the years before the war, over Germany and its neighbours
     double x, y;
-    map::project(20.0, 51.9, x, y);
-    g.lookAt(x, y, 1.15e6);
+    const bool peace = g.start.starts_with("1936");
+    map::project(peace ? 11.0 : 20.0, peace ? 50.6 : 51.9, x, y);
+    g.lookAt(x, y, peace ? 1.7e6 : 1.15e6);
 }
 // ---- The front page, which is also the menu ---------------------------------------------------------------------------------
 bool Ui::menuKey(int k, app::Game& g) {
@@ -141,7 +142,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 56 * s;
     static const char* const titles[] = {"", "", "Saved wars", "Settings", "Sources and licences", "Keys", "Begin a war"};
-    p.type(x, y, menu ? begun_ ? "The war stands still" : "The War in Europe" : titles[menu_], menu && !begun_ ? 30 : 24);
+    p.type(x, y, menu ? begun_ ? g.war && !g.war->war(g.nation) ? "The clock stands still" : "The war stands still" : "The War in Europe" : titles[menu_], menu && !begun_ ? 30 : 24);
     if (menu && begun_) p.sign(x, y + 21 * s, dateOf(int(g.minutes()) / 1440), 14, kFaint);
     y += (menu && begun_ ? 34 : 22) * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 14 * s;
     if (!saidSaved_.empty() && saidSaved_ != "saved" && menu_ != Settings) {
@@ -217,7 +218,7 @@ void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
         p.type(mid, t.y0 + 158 * s - up, k.year, 18, alpha(kInk, a), Centre);
         p.type(mid, t.y1 + 30 * s, k.title, 14, k.ready ? hot ? kBlue : kInk : alpha(kFaint, 0.7f), Centre);
         if (!k.ready || i == 0) p.sign(mid, t.y1 + 47 * s, k.ready ? "a first attempt" : "not yet", 12.5f, alpha(kFaint, k.ready ? 1 : 0.8f), Centre);
-        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { autosave(g, "auto-left"), begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
+        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { autosave(g, "auto-left"), begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), g.pace.notch[1] = i ? 0 : 1, g.pace.notch[2] = 2, menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
     }
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.
@@ -607,7 +608,8 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 21 * s, plain ? q.answers[0].word : "Sign", 16, ink, Centre);
     hots_.push_back({ok, ready ? std::function<void()>([this, sign, plain] { sign(plain ? 0 : choice_); }) : std::function<void()>{}, {}, "decide:yes"});
     if (plain) button(p, {e - 150 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, q.answers[1].word.c_str(), 0, false, [sign] { sign(1); }, kInk, "decide:no");
-    else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this] { open_.clear(); }, kInk, "decide:later");
+    else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this] { sound::play(sound::Cue::Slide), open_.clear(); }, kInk, "decide:later");
+    if (q.placed && !plain) button(p, {e - 88 * s, y0 + 58 * s, e, y0 + 80 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
     if (!plain && g.papers.size() > 1) button(p, {e - 212 * s, y0 + h - 55 * s, e - 108 * s, y0 + h - 29 * s}, "Next paper", 0, false, [this, next = g.papers[(at + 1) % g.papers.size()].id] { open_ = next, choice_ = -1; }, kBlue, "papers:next");
 }
 

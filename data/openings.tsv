@@ -1,0 +1,6 @@
+# The first paper of a start (data/starts.tsv): what kind of state this is, before anything is played. One paragraph a row; ui shows it with the titles
+# of the sources (keys: data/nation/sources.tsv). Text after docs/prewar.md, section 3. No start opens with praise.
+start	text	source
+1936-01-01	Germany is ruled by a dictatorship that arms for a war of conquest. You lead its armed forces and its war economy.	
+1936-01-01	Since September the Nuremberg Laws have made its Jews people without rights. Parties and unions are crushed, and tens of thousands have been through its camps.	USHMM_ANTIJ; USHMM_CAMPS
+1936-01-01	What it does to people from now on stands in the record every month. You cannot order it, and you cannot stop it.	

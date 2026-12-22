@@ -171,6 +171,7 @@ private:
 
     // crisis.cpp: governments: what the Chancellery asks, and a crisis while it lasts
     static bool decides();                                     // whether war and peace are the player's to decide: Campaign::playerDecides
+    static bool calm(const app::Game&);                        // no war of ours, and nobody pressed by us or pressing us
     void governments(app::Game&);
     std::vector<std::string> reported(const campaign::Campaign&, int question) const;
     void crisisSheet(Paint&, app::Game&, const app::Paper&);
@@ -179,10 +180,12 @@ private:
 
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
+    std::map<int, std::string> helps_;                         // [country]: who would fight for it
+    int helpsAt_ = -1;
 
     // sea.cpp: the navy: its harbours and squadrons, and their orders
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
-    int seaAt(const app::Game&, float x, float y) const;
+    int seaAt(const app::Game&, float x, float y, bool pick = false) const;       // pick: the next of several on one counter
     void chooseSea(app::Game&, int squadron);
     bool seaPoint(app::Game&, float x, float y);
     bool signSea(app::Game&);

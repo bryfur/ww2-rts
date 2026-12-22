@@ -1,5 +1,6 @@
 // Governments on the desk: what the Chancellery wants to do and asks for, and a crisis between states while it lasts. Shown is only
 // what our diplomats report and what everybody can see; what a government is ready for behind its doors stays there.
+#include "campaign/chancellery.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
 #include "calendar.hpp"
@@ -17,6 +18,14 @@ static bool lasts(const States::Crisis& k) { return k.stage > States::Quiet && k
 // One switch for all of it. Until the campaign has it, the player decides.
 bool Ui::decides() { return Campaign::playerDecides; }
 
+bool Ui::calm(const app::Game& g) {
+    const Campaign& c = *g.war;
+    if (c.war(g.nation)) return false;
+    if (!c.cabinets) return true;
+    const int me = c.cabinets.power[g.nation];
+    for (size_t i = 0; i < c.cabinets.data->questions.size(); ++i) if (const auto& k = c.cabinets.states.crisis(int(i)); k.stage >= States::Talks && lasts(k) && (k.claimant == me || c.cabinets.data->questions[i].target == me)) return false;
+    return true;
+}
 // The crises of the player's state, made anew every hour. What his own government asks of him is written in src/campaign/chancellery.cpp.
 void Ui::governments(app::Game& g) {
     Campaign& c = *g.war;
@@ -43,6 +52,7 @@ void Ui::governments(app::Game& g) {
         if (!mine || !g.front) continue;                                    // of what others have with one another the diary tells
         app::Paper q;
         q.id = "crisis:" + w.id + "@" + std::to_string(k.opened), q.kind = app::Paper::Notice, q.from = "Foreign Office", q.title = capital(w.title), q.hour = c.hour, q.due = c.hour + 48;
+        q.placed = campaign::placeOf(c, int(i), q.x, q.y);
         put(std::move(q));
         // A turn in it is worth a slip.
         const int turn = int(k.stage) * 100000 + (k.due < 0 ? 0 : k.due);
@@ -137,6 +147,7 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     }
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 212 * s, y0 + high - 44 * s, e - 108 * s, y0 + high - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
-    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this] { open_.clear(), forcing_ = -1; }, kInk, "read:away");
+    if (q.placed) button(p, {x, y0 + high - 44 * s, x + 104 * s, y0 + high - 18 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
+    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1; }, kInk, "read:away");
 }
 }  // namespace ui

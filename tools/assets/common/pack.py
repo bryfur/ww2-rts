@@ -14,7 +14,7 @@ PAGE, MIPS = 2048, 7                                            # texture pages,
 KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
 KINDS['landmark'] = KINDS['big']
 KINDS['broken'] = KINDS['house']                                  # takes the colour of the house that was hit
-NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SIZES, SHADES, CHUNKS = range(1, 22)
+NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SIZES, SHADES, CHUNKS, SMALL = range(1, 23)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
 
 def shade(p, idx, kind, height=0.8, cell=0.12):
@@ -167,6 +167,8 @@ def main(out, files):
                 (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths)), (KICKS, 0, bytes(kicks)), (CHAIN, 0, bytes(chain)), (JOINTS, 0, bytes(joints)), (SIZES, 0, bytes(sizes)), (SHADES, 0, bytes(shades))]
     sections.append((CHUNKS, 0, bytes(chunks)))
     for i, q in enumerate(pieces): sections += [(VERTICES, i, b''.join(v.tobytes() for v in q[0])), (INDICES, i, b''.join(v.tobytes() for v in q[1]).ljust(q[3] * 2, b'\0'))]
+    # Every page as a picture of 128 x 128 and below, colour and surface: they always stay on the card, for what waits for its page.
+    sections.append((SMALL, 0, b''.join(m.tobytes() for p in range(pages) for t in (base, surf) for m in t[p][4:])))
     for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
     body = [pack(s) if s else b'' for _, _, s in sections]
     where = 32 + 32 * len(sections)

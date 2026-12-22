@@ -76,7 +76,7 @@ struct Pack {
     uint32_t under(int model, int part) const;
     int part(int model, std::string_view name) const;                   // counted in its model; -1: none
     // Large things, unpacked where they are wanted. Vertices and indices are read by `chunks` and have a size() in all, as poses have; pages are pageBytes() long. May be called from several threads.
-    enum Large : uint32_t { Vertices = 8, Indices = 9, Poses = 10, Base = 12, Surface = 13 };
+    enum Large : uint32_t { Vertices = 8, Indices = 9, Poses = 10, Base = 12, Surface = 13, Tiny = 22 };        // Tiny: each page from its fifth level on, colour and then surface; older files have none
     uint64_t size(Large l) const;
     uint64_t pageBytes() const;
     bool read(Large l, uint32_t index, void* to) const;

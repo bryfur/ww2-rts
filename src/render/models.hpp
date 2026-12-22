@@ -92,8 +92,11 @@ private:
     int frames_ = 0;
     static constexpr int kFirst = 30;                   // frames before anything is fetched that is not in the picture
     std::vector<Pack::Level> shown_;                    // levels as the graphics card has them: page kNoPage until it is there
-    static constexpr uint32_t kNoPage = ~0u;
-    // The graphics card keeps so many pages and no more, 11 MB each: 246 MB; half of it on a small card, which takes its memory from the machine's.
+    static constexpr uint32_t kNoPage = ~0u, kSmall = 0x80000000;       // the page is not here: no picture; or its small one, by its number in the file
+    uint32_t none(uint32_t page) const { return small_ ? kSmall | page : kNoPage; }
+    bool small_ = false;
+    static constexpr uint32_t kFifth = 4;               // the level at which the small pictures begin
+    // The graphics card keeps so many pages and no more, 11 MB each: 246 MB; half of it on a small card, which takes its memory from the machine's: there pages come at half their size, four for one.
     static constexpr uint32_t kRoom = 22;
     uint32_t room_ = 0;
     std::vector<bool> hay_;                             // of each model: a stook or hay, which ends at 700 m
@@ -105,7 +108,7 @@ private:
     bool stop_ = false;
     int skip_ = 0, missing_ = 0;
     Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
-    Image base_, surface_;
+    Image base_, surface_, smallBase_, smallSurface_;
     Textures set_;                                      // the two above
     Pipeline broken_, solid_, cut_, solidShadow_, cutShadow_, contact_;
     Pipeline thing_[2][2];                              // [sun][with holes]

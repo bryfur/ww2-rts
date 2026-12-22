@@ -24,7 +24,8 @@ const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 bool Models::readShapes(std::vector<std::vector<uint8_t>>& raw) const {
     // The far levels of everything; the rest comes in pieces, see bring().
     const auto& c = pack_.chunks[0];
-    raw.resize(3);
+    raw.resize(4), raw[3].resize(pack_.size(Pack::Tiny));
+    if (!raw[3].empty() && !pack_.read(Pack::Tiny, 0, raw[3].data())) return raw.clear(), false;
     raw[0].resize(c.vertices * sizeof(Pack::Vertex)), raw[1].resize((c.indices * 2ull + 3) / 4 * 4), raw[2].resize(pack_.size(Pack::Poses));
     if (!pack_.read(Pack::Vertices, 0, raw[0].data()) || !pack_.read(Pack::Indices, 0, raw[1].data()) || !pack_.read(Pack::Poses, 0, raw[2].data())) return raw.clear(), false;
     for (auto& j : pack_.joints) {                                      // the joints lie behind the poses
@@ -44,13 +45,21 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     auto no = [&](const char* why) { error = std::string(why) + ": the simple shapes stay", raw_.clear(), pack_.close(); return false; };
     if (!gpu.bc7) return no("this graphics card cannot read the textures of the models (BC7)");
     const char* few = std::getenv("WW2_PAGES");                          // for tests: how it goes with less room
-    room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : gpu.small ? kRoom / 2 : kRoom);
+    room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : gpu.small ? kRoom / 2 << 2 * skip : kRoom);
     if (room_ > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);
     base_ = gpu.image({.width = side, .height = side, .layers = room_, .mips = mips, .format = Format::Bc7S, .array = true});
     surface_ = gpu.image({.width = side, .height = side, .layers = room_, .mips = mips, .format = Format::Bc7, .array = true});
+
+    // A small picture of every page, which always stays.
+    uint64_t pixels = 0;
+    for (uint32_t m = kFifth; m < pack_.mips; ++m) pixels += uint64_t(pack_.side >> m) * (pack_.side >> m);
+    small_ = pixels && pack_.size(Pack::Tiny) == pixels * 2 * pack_.pages && pack_.pages <= gpu.mostLayers;
+    const uint32_t little = small_ ? pack_.side >> kFifth : 4, few_ = small_ ? pack_.mips - kFifth : 1, layers = small_ ? pack_.pages : 1;
+    smallBase_ = gpu.image({.width = little, .height = little, .layers = layers, .mips = few_, .format = Format::Bc7S, .array = true});
+    smallSurface_ = gpu.image({.width = little, .height = little, .layers = layers, .mips = few_, .format = Format::Bc7, .array = true});
 
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
@@ -91,10 +100,10 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     for (auto& l : pack_.levels) chunkOf_.push_back(uint16_t(pack_.chunk(l)));
     if (!raw_.empty()) shape();
     shown_ = pack_.levels;
-    for (auto& l : shown_) l.page = kNoPage;
+    for (auto& l : shown_) l.page = none(l.page);
     shapes_ = table(shapes.data(), shapes.size() * sizeof(Shape)), levels_ = table(shown_.data(), shown_.size() * sizeof(Pack::Level)), parts_ = table(pack_.parts.data(), pack_.parts.size() * sizeof(Pack::Part));
 
-    set_ = gpu.textures({&base_, &surface_});
+    set_ = gpu.textures({&base_, &surface_, &smallBase_, &smallSurface_});
     PipelineInfo p{.vert = models_vert, .frag = models_frag, .buffers = 6, .textures = {land, set_}, .colour = colour, .depth = depth, .samples = samples};
     solid_ = gpu.pipeline(p);
     p.frag = models_broken_frag;
@@ -124,6 +133,11 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
 void Models::shape() {
     const Buffer* to[] = {&vertices_, &indices_, &poses_};
     for (size_t i = 0; i < 3; ++i) if (!raw_[i].empty()) gpu_->write(*to[i], 0, raw_[i].data(), raw_[i].size());
+    uint64_t at = 0;
+    if (small_) for (uint32_t p = 0; p < pack_.pages; ++p) for (const Image* i : {&smallBase_, &smallSurface_}) for (uint32_t m = kFifth; m < pack_.mips; ++m) {
+        const uint32_t w = pack_.side >> m;
+        gpu_->write(*i, {.layer = p, .mip = m - kFifth, .width = w, .height = w}, raw_[3].data() + at, uint64_t(w) * w), at += uint64_t(w) * w;
+    }
     raw_.clear(), shaped_ = true;
 }
 
@@ -181,7 +195,7 @@ bool Models::place(Page& p) {
     int32_t old;
     if (!textures_.put(p.page, old)) return false;
     if (old >= 0) {
-        for (size_t i = 0; i < shown_.size(); ++i) if (pack_.levels[i].page == uint32_t(old)) shown_[i].page = kNoPage;
+        for (size_t i = 0; i < shown_.size(); ++i) if (pack_.levels[i].page == uint32_t(old)) shown_[i].page = none(uint32_t(old));
         gpu_->write(levels_, 0, shown_.data(), shown_.size() * sizeof(Pack::Level));
     }
     return p.begun = true;
@@ -246,7 +260,7 @@ void Models::shutdown() {
     for (auto& t : loaders_) t.join();
     loaders_.clear(), come_.clear();
     for (auto* b : {&vertices_, &indices_, &shapes_, &levels_, &parts_, &poses_}) gpu_->destroy(*b);
-    for (auto* i : {&base_, &surface_}) gpu_->destroy(*i);
+    for (auto* i : {&base_, &surface_, &smallBase_, &smallSurface_}) gpu_->destroy(*i);
     for (auto* p : {&broken_, &solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) gpu_->destroy(*p);
     gpu_->destroy(set_);
     gpu_ = nullptr;

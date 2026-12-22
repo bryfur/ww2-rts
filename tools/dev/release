@@ -12,8 +12,9 @@ set -e
 src=$1 v=$2 to=/mnt/games/WW2 map=/mnt/games/ww2-data/out
 for p in $(pgrep -x ww2); do [ "$(readlink /proc/$p/exe)" != "$to/ww2" ] || { echo "the game is being played there: close it first"; exit 1; }; done
 rm -rf "$to.new"; mkdir -p "$to.new/map"
-cp "$src/out/ww2" "$to.new/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"
+cp "$src/out/ww2" "$to.new/"; [ ! -f "$src/out/assets/models.pack" ] || cp "$src/out/assets/models.pack" "$to.new/map/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"
 ln "$map/europe.map" "$to.new/map/"; for f in europe.sky europe.vec europe.net europe.land rail-odbl.lin rail-bysa.lin forts.tsv font.bin; do cp "$map/$f" "$to.new/map/"; done
+cp "$map/rail-gaps.lin" "$to.new/map/" 2>/dev/null || echo "without rail-gaps.lin: it comes with the next road network"
 echo "$v" > "$to.new/VERSION"
 printf '#!/bin/bash\ncd "$(dirname "$(readlink -f "$0")")" && WW2_DATA="$PWD/map" exec ./ww2 "$@"\n' > "$to.new/play"; chmod +x "$to.new/play"
 rm -rf "$to.old"; [ ! -d "$to" ] || mv "$to" "$to.old"; mv "$to.new" "$to"; rm -rf "$to.old"

@@ -43,6 +43,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     std::vector<Thing> kinds[kThingKinds];
     const Look here = look(X + size / 2, Y + size / 2);
     const Style style = here.style();
+    const uint8_t home = region(X + size / 2, Y + size / 2);
     auto cellAt = [&](float x, float y) {
         int i = std::clamp(int(x / size * kCells) + 1, 0, kCoverN - 1), j = std::clamp(int(y / size * kCells) + 1, 0, kCoverN - 1);
         return size_t(j) * kCoverN + size_t(i);
@@ -58,7 +59,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const uint16_t* p = &t.height[size_t(j) * kHeightN + size_t(i)];
         float a = p[0] + (p[1] - p[0]) * fx, b = p[kHeightN] + (p[kHeightN + 1] - p[kHeightN]) * fx;
         kinds[k].push_back({uint16_t(x / size * 65535), uint16_t(y / size * 65535), (a + (b - a) * fy) * kHeightScale + kHeightBase,
-                            uint8_t(std::clamp(scale * 128, 1.0f, 255.0f)), uint8_t(int(std::floor(turn / (2 * kPi) * 256 + 0.5f)) & 255), tint, uint8_t(k | int(style) << 5)});
+                            uint8_t(std::clamp(scale * 128, 1.0f, 255.0f)), uint8_t(int(std::floor(turn / (2 * kPi) * 256 + 0.5f)) & 255), tint, uint8_t(k),
+                            home, uint8_t(mix32(int32_t(ox + x), int32_t(oy + y), 72) >> 24), 0, uint8_t(style)});
     };
     Taken taken;
     auto inside = [&](float x, float y, float m) { return x > -m && y > -m && x < size + m && y < size + m; };

@@ -22,7 +22,7 @@ enum Model : uint8_t {
     Regimental76, Regimental76Tow, Field76, Field76Tow, Howitzer122, Howitzer122Tow, Howitzer152, Howitzer152Tow, Flak20, Flak20Tow, Flak40, Flak40Tow, Flak76, Flak76Tow,
     GermanHmg, PolishHmg, SovietHmg, Mortar, Mortar50,
     TrainGuns, TrainTurret, TrainAssault, TrainEngine, TrainFlat,
-    Foxhole, GunPit, Crater, Crates, ArmsStack, Ju87, Bomb, kModels
+    Foxhole, GunPit, Crater, Crates, ArmsStack, Ju87, Bomb, HorseDraught, kModels
 };
 constexpr int kParts = 12, kFrames = 16;        // parts of a body; steps in one round of a movement
 
@@ -43,6 +43,7 @@ struct Models {
     Models();
 };
 constexpr bool man(Model m) { return m < Horse; }
+constexpr bool horse(Model m) { return m == Horse || m == HorseDraught; }         // under a rider; in harness
 constexpr bool lmg(Model m) { return man(m) && m % 3 == 1; }
 constexpr Model bareAs(Model m) { return Model(m / 3 * 3 + 2); }        // the same man without his weapon
 constexpr Model bareOf(Nation n) { return n == German ? GermanBare : n == Polish ? PolishBare : SovietBare; }

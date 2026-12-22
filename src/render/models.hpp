@@ -84,7 +84,7 @@ private:
     static constexpr uint32_t kNoPage = ~0u;
     // The graphics card keeps so many pages and no more, 11 MB each: 246 MB. When all places are taken, a page that is wanted gets that of
     // the one nobody has seen for longest, if it has been out of sight for a while.
-    static constexpr uint32_t kRoom = 22;
+    static constexpr uint32_t kRoom = 22;               // half of it on a small card, which takes its memory from the machine's
     static constexpr double kLinger = 3;                // seconds
     uint32_t room_ = 0, used_ = 0, spare_ = 0;          // places; those taken or promised; those that could be given away
     std::vector<uint32_t> layer_;                       // of each page here

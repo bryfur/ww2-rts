@@ -1139,20 +1139,20 @@ ger_d337	337. Infanterie-Division	Kempten	formed 1940-11-16; the ready date is o
 ger_d339	339. Infanterie-Division	Meiningen	formed 1940-12-15; the ready date is ours
 ger_d340	340. Infanterie-Division	Schleswig	formed 1940-11-16; the ready date is ours
 ger_d342	342. Infanterie-Division	Koblenz	formed 1940-11-19; the ready date is ours
-ger_pz6	6. Panzer-Division	Wuppertal	formed 1939-10-18 from the 1st Light Division, which ends; the ready date is ours
-ger_pz7	7. Panzer-Division	Gera	formed 1939-10-18 from the 2nd Light Division, which ends; the ready date is ours
-ger_pz8	8. Panzer-Division	Cottbus	formed 1939-10-16 from the 3rd Light Division, which ends; the ready date is ours
-ger_pz9	9. Panzer-Division	Wien	formed 1940-01-03 from the 4th Light Division, which ends; the ready date is ours
+ger_pz6	6. Panzer-Division	Wuppertal	formed 1939-10-18 from the 1st Light Division, which ends
+ger_pz7	7. Panzer-Division	Gera	formed 1939-10-18 from the 2nd Light Division, which ends; its tanks came during the winter
+ger_pz8	8. Panzer-Division	Cottbus	formed 1939-10-16 from the 3rd Light Division, which ends; its tanks came during the winter
+ger_pz9	9. Panzer-Division	Wien	formed 1940-01-03 from the 4th Light Division, which ends; its tanks came during the winter
 ger_pz11	11. Panzer-Division	Breslau	formed 1940-08-01 from the 11th Rifle Brigade, which ends; the ready date is ours
 ger_pz12	12. Panzer-Division	Stettin	formed 1940-10-05 from the 2nd Infantry Division (motorised), which ends; the ready date is ours
 ger_pz13	13. Panzer-Division	Wien	formed 1940-10-11 from the 13th Infantry Division (motorised), which ends; the ready date is ours
 ger_pz14	14. Panzer-Division	Dresden	formed 1940-08-15 from the 4th Infantry Division, which ends; the ready date is ours
 ger_pz15	15. Panzer-Division	Darmstadt	formed 1940-11-01 from the 33rd Infantry Division, which ends; the ready date is ours
-ger_pz16	16. Panzer-Division	Münster	formed 1940-11-01 from the 16th Infantry Division, which ends; the ready date is ours
+ger_pz16	16. Panzer-Division	Münster	formed 1940-08-06 from half of the 16th Infantry Division, which ends; the ready date is ours
 ger_pz17	17. Panzer-Division	Augsburg	formed 1940-11-01 from the 27th Infantry Division, which ends; the ready date is ours
-ger_pz18	18. Panzer-Division	Chemnitz	formed 1940-10-26 from parts of the 4th and 14th Infantry Divisions, which ends; the ready date is ours
+ger_pz18	18. Panzer-Division	Chemnitz	formed 1940-10-26 from parts of the 4th and 14th Infantry Divisions; the ready date is ours
 ger_pz19	19. Panzer-Division	Hannover	formed 1940-11-01 from the 19th Infantry Division, which ends; the ready date is ours
-ger_pz20	20. Panzer-Division	Erfurt	formed 1940-10-15 from parts of the 19th Infantry Division, which ends; the ready date is ours
+ger_pz20	20. Panzer-Division	Erfurt	formed 1940-10-15 from parts of the 19th Infantry Division; the ready date is ours
 fra_dcr1	1re division cuirassée	Suippes	
 fra_dcr2	2e division cuirassée	Mourmelon	
 fra_dcr3	3e division cuirassée	Reims	
@@ -1166,3 +1166,382 @@ fra_dmar1	1re division marocaine	Metz
 fra_d44	44e division d'infanterie	Arcis-sur-Aube	formed on 1 March 1940
 gbr_can1	1st Canadian Infantry Division	Aldershot	landed on 17 December 1939
 gbr_ad2	2nd Armoured Division	Northampton	formed 15 December 1939
+ger_c26	XXVI Armeekorps	Königsberg	formed 1939-10-01; from Corps Wodrig
+ger_c23	XXIII Armeekorps	Wittlich	formed 1939-09-17; from Frontier Guard Command Eifel
+ger_c31	XXXI Höheres Kommando z.b.V.	Danzig	formed 1939-11-07; from Frontier Guard Command 1; Denmark from April 1940
+ger_c32	XXXII Höheres Kommando z.b.V.	Lublin	formed 1939-10-15; from Frontier Guard Command 2
+ger_c33	XXXIII Höheres Kommando z.b.V.	Freiburg	formed 1939-10-15
+ger_c34	XXXIV Höheres Kommando z.b.V.	Łańcut	formed 1939-10-15
+ger_c35	XXXV Höheres Kommando z.b.V.	Siennica	formed 1939-10-15; from Frontier Guard Command 13
+ger_c36	XXXVI Höheres Kommando z.b.V.	Radom	formed 1939-10-19; to Norway in autumn 1940
+ger_c37	XXXVII Höheres Kommando z.b.V.	Kaiserslautern	formed 1939-10-23; from Frontier Guard Command 30
+ger_c38	XXXVIII Armeekorps	Stettin	formed 1940-01-27
+ger_c39	XXXIX Armeekorps (mot.)	Gotha	formed 1940-01-27
+ger_c40	XXXX Armeekorps	Lübeck	formed 1940-01-26; motorised from 15 September 1940
+ger_c41	XXXXI Armeekorps (mot.)	Breslau	formed 1940-02-24
+ger_c42	XXXXII Armeekorps	Nürnberg	formed 1940-01-29
+ger_c43	XXXXIII Armeekorps	Hannover	formed 1940-04-15
+ger_c44	XXXXIV Armeekorps	Wien	formed 1940-04-15
+ger_c45	XXXXV Höheres Kommando z.b.V.	Warschau	formed 1939-10-15
+ger_c28	XXVIII Armeekorps	Berlin	formed 1940-05-20
+ger_c29	XXIX Armeekorps	Naumburg	formed 1940-05-20
+ger_c20	XX Armeekorps	Brandenburg	formed 1940-10-17
+ger_c46	XXXXVI Armeekorps (mot.)	Breslau	formed 1940-10-25
+ger_c47	XXXXVII Armeekorps (mot.)	Hannover	formed 1940-11-25
+ger_c48	XXXXVIII Armeekorps (mot.)	Koblenz	formed 1940-12-15
+ger_c49	XXXXIX Gebirgskorps	Besançon	formed 1940-10-25
+ger_c50	L Armeekorps	Stuttgart	formed 1940-10-15
+ger_c51	LI Armeekorps	Znaim	formed 1940-11-25
+ger_c52	LII Armeekorps	Köln	formed 1940-10-25; bore cover names until April 1941
+ger_c53	LIII Armeekorps	Innsbruck	formed 1941-02-15
+ger_c54	LIV Armeekorps	Bukarest	formed 1941-06-01; from the Army Mission in Romania
+ger_c55	LV Armeekorps	Stuttgart	formed 1941-01-06
+ger_c56	LVI Armeekorps (mot.)	Bad Salzuflen	formed 1941-03-01
+ger_c57	LVII Armeekorps (mot.)	Augsburg	formed 1941-02-15
+ger_c59	LIX Höheres Kommando z.b.V.	Lübeck	formed 1940-10-10
+ger_c60	LX Höheres Kommando z.b.V.	Prag	formed 1940-10-15
+ger_c65	LXV Höheres Kommando z.b.V.	Stettin	formed 1941-05-21; Serbia from June 1941
+ger_c70	LXX Höheres Kommando z.b.V.	Königsberg	formed 1941-05-04; for Norway
+ger_cmn	Gebirgskorps Norway	Narvik	formed 1940-07-01; from parts of Group XXI and the 3rd Mountain Division
+ger_a9	9. Armee	Spała	from the staff of the Commander-in-Chief East, itself formed 1 November 1939
+ger_a11	11. Armee	Leipzig	staff formed in October 1940; Romania in 1941
+ger_a17	17. Armee	Zakopane	
+ger_a15	15. Armee	Tourcoing	occupation of the Channel coast
+ger_d311	311. Infanterie-Division	Arys	formed 1939-11-01; from Group Brand and the Lötzen Brigade
+ger_d372	372. Infanterie-Division	Radom	formed 1940-03-20; the ready date is ours
+ger_d379	379. Infanterie-Division	Lublin	formed 1940-03-15; the ready date is ours
+ger_d386	386. Infanterie-Division	Siennica	formed 1940-04-01; the ready date is ours
+ger_d393	393. Infanterie-Division	Warschau	formed 1940-03-15; the ready date is ours
+ger_d395	395. Infanterie-Division	Treuburg	formed 1940-03-16; from the 521st Infantry Division, formed 1 November 1939 from frontier guards; the ready date is ours
+ger_d399	399. Infanterie-Division	Zichenau	formed 1940-03-15; the ready date is ours
+ger_d526	526. Infanterie-Division	Aachen	formed 1939-11-01; from Frontier Guard Command Aachen
+ger_d554	554. Infanterie-Division	Freiburg	formed 1940-02-15; for the positions on the upper Rhine; the ready date is ours
+ger_d555	555. Infanterie-Division	Offenburg	formed 1940-02-10; for the positions on the upper Rhine; the ready date is ours
+ger_d556	556. Infanterie-Division	Müllheim	formed 1940-02-11; for the positions on the upper Rhine; the ready date is ours
+ger_d557	557. Infanterie-Division	Rastatt	formed 1940-02-15; for the positions on the upper Rhine; the ready date is ours
+ger_d199	199. Infanterie-Division	Drammen	formed 1 November 1940 in Norway from parts of the 69th, 163rd, 181st, 196th and 214th
+ger_d205	205. Infanterie-Division	Freiburg	the 14th Landwehr Division renamed and brought to the 3rd wave's establishment
+ger_d4m	4. Gebirgs-Division	Heuberg	formed 23 October 1940 from parts of the 25th and 27th
+ger_d5m	5. Gebirgs-Division	Salzburg	formed 25 October 1940 from parts of the 1st Mountain and 10th
+ger_d6m	6. Gebirgs-Division	Heuberg	formed 1 June 1940
+ger_d16m	16. Infanterie-Division (mot.)	Sennelager	formed 6 August 1940 from half of the 16th and the staff of the 228th
+ger_s207	207. Sicherungs-Division	Groß-Born	formed 1941-03-15 from a third of the 207th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s281	281. Sicherungs-Division	Groß-Born	formed 1941-03-15 from a third of the 207th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s285	285. Sicherungs-Division	Groß-Born	formed 1941-03-15 from a third of the 207th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s213	213. Sicherungs-Division	Neuhammer	formed 1941-03-15 from a third of the 213th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s286	286. Sicherungs-Division	Neuhammer	formed 1941-03-15 from a third of the 213th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s403	403. Sicherungs-Division	Neuhammer	formed 1941-03-15 from a third of the 213th Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s221	221. Sicherungs-Division	Breslau	formed 1941-03-15 from a third of the 221st Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s444	444. Sicherungs-Division	Ratibor	formed 1941-03-15 from a third of the 221st Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_s454	454. Sicherungs-Division	Oppeln	formed 1941-03-15 from a third of the 221st Infantry Division with guard and Landesschützen battalions, for the ground behind the front; the ready date is ours. The security divisions took part in mass murder in the occupied Soviet Union from the first weeks
+ger_d702	702. Infanterie-Division	Stettin	formed 1941-04-15; for Norway; the ready date is ours
+ger_d704	704. Infanterie-Division	Dresden	formed 1941-04-15; for Serbia; the ready date is ours
+ger_d707	707. Infanterie-Division	München	formed 1941-05-02; the ready date is ours
+ger_d708	708. Infanterie-Division	Mörchingen	formed 1941-05-03; in occupied Lorraine; for France; the ready date is ours
+ger_d709	709. Infanterie-Division	Kassel	formed 1941-05-03; for France; the ready date is ours
+ger_d710	710. Infanterie-Division	Hamburg	formed 1941-05-03; for Norway; the ready date is ours
+ger_d711	711. Infanterie-Division	Braunschweig	formed 1941-05-01; for France; the ready date is ours
+ger_d712	712. Infanterie-Division	Trier	formed 1941-05-03; for France; the ready date is ours
+ger_d713	713. Infanterie-Division	Karlsbad	formed 1941-05-01; for Greece; the ready date is ours
+ger_d714	714. Infanterie-Division	Prag	formed 1941-05-01; for Serbia; the ready date is ours
+ger_d715	715. Infanterie-Division	Stuttgart	formed 1941-05-03; for France; the ready date is ours
+ger_d716	716. Infanterie-Division	Bielefeld	formed 1941-05-02; for France; the ready date is ours
+ger_d717	717. Infanterie-Division	Bruckneudorf	formed 1941-04-11; for Serbia; the ready date is ours
+ger_d718	718. Infanterie-Division	Salzburg	formed 1941-04-30; for Croatia; the ready date is ours
+ger_d719	719. Infanterie-Division	Potsdam	formed 1941-05-03; for the Netherlands; the ready date is ours
+ger_ssv	SS-Verfügungs-Division	Münster	staff formed 10 October 1939, division 1 April 1940, from the SS regiments Deutschland, Germania and Der Führer and the SS artillery; SS Division Reich from January 1941
+ger_sst	SS-Totenkopf-Division	Dachau	formed 16 October 1939 from guards of the concentration camps and the SS Home Guard Danzig. War crime: on 27 May 1940 its men murdered 97 British prisoners at Le Paradis
+ger_polizei	Polizei-Division	Wandern	formed from 1 October 1939 from uniformed police, horse-drawn; under the SS from 1942. The type is the nearest one
+ger_ssw	SS-Division Wiking (mot.)	Heuberg	formed 20 November 1940 around SS Regiment Germania with volunteers from the Netherlands, Flanders, Denmark and Norway; the ready date is ours
+ger_ssnord	SS-Kampfgruppe Nord	Kirkenes	from the 6th and 7th SS Death's Head Regiments; a division from September 1941
+ger_rgd	Infanterie-Regiment (mot.) Großdeutschland	Grafenwöhr	formed 14 June 1939 from the Berlin guard regiment, four battalions; not in the field in September 1939
+ger_rb11	11. Schützen-Brigade (mot.)	Hannover	formed 1 December 1939; Denmark in April 1940
+sov_mc1	1-й механизированный корпус	Pskov	formation began in 1940-06
+sov_td1	1-я танковая дивизия	Pskov	370 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td3	3-я танковая дивизия	Porkhov	338 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc2	2-й механизированный корпус	Tiraspol	formation began in 1940-07
+sov_td11	11-я танковая дивизия	Kishinev	360 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td16	16-я танковая дивизия	Kotovsk	120 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc3	3-й механизированный корпус	Wilno	formation began in 1940-07
+sov_td2	2-я танковая дивизия	Ukmergė	252 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td5	5-я танковая дивизия	Alytus	268 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc4	4-й механизированный корпус	Lwów	formation began in 1940-07
+sov_td8	8-я танковая дивизия	Gródek Jagielloński	325 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td32	32-я танковая дивизия	Lwów	323 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc6	6-й механизированный корпус	Białystok	formation began in 1940-07
+sov_td4	4-я танковая дивизия	Białystok	452 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td7	7-я танковая дивизия	Choroszcz	364 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc7	7-й механизированный корпус	Moskva	formation began in 1940-07
+sov_td14	14-я танковая дивизия	Naro-Fominsk	276 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td18	18-я танковая дивизия	Kaluga	275 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc8	8-й механизированный корпус	Drohobycz	formation began in 1940-07
+sov_td12	12-я танковая дивизия	Stryj	456 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td34	34-я танковая дивизия	Drohobycz	330 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc9	9-й механизированный корпус	Novograd-Volynsky	formation began in 1940-11
+sov_td20	20-я танковая дивизия	Shepetovka	36 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td35	35-я танковая дивизия	Novograd-Volynsky	142 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc10	10-й механизированный корпус	Leningrad	formation began in 1941-03; far from complete in June 1941
+sov_td21	21-я танковая дивизия	Sertolovo	224 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td24	24-я танковая дивизия	Pushkin	174 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md198	198-я моторизованная дивизия	Oranienbaum	number of tanks not known; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc11	11-й механизированный корпус	Wołkowysk	formation began in 1941-03; far from complete in June 1941
+sov_td29	29-я танковая дивизия	Grodno	66 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td33	33-я танковая дивизия	Sokółka	118 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md204	204-я моторизованная дивизия	Wołkowysk	57 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc12	12-й механизированный корпус	Šiauliai	formation began in 1941-02; far from complete in June 1941
+sov_td23	23-я танковая дивизия	Telšiai	381 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td28	28-я танковая дивизия	Riga	314 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md202	202-я моторизованная дивизия	Kelmė	105 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc13	13-й механизированный корпус	Bielsk Podlaski	formation began in 1941-03; far from complete in June 1941
+sov_td25	25-я танковая дивизия	Łapy	228 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td31	31-я танковая дивизия	Boćki	40 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md208	208-я моторизованная дивизия	Hajnówka	27 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc14	14-й механизированный корпус	Kobryń	formation began in 1941-03; far from complete in June 1941
+sov_td22	22-я танковая дивизия	Brześć	256 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td30	30-я танковая дивизия	Prużana	211 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md205	205-я моторизованная дивизия	Bereza Kartuska	61 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc15	15-й механизированный корпус	Brody	formation began in 1941-03; far from complete in June 1941
+sov_td10	10-я танковая дивизия	Złoczów	368 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td37	37-я танковая дивизия	Krzemieniec	316 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md212	212-я моторизованная дивизия	Brody	54 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc16	16-й механизированный корпус	Kamenets-Podolsky	formation began in 1941-03; far from complete in June 1941
+sov_td15	15-я танковая дивизия	Stanisławów	347 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td39	39-я танковая дивизия	Czernowitz	209 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md240	240-я моторизованная дивизия	Kamenets-Podolsky	112 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc17	17-й механизированный корпус	Baranowicze	formation began in 1941-03; far from complete in June 1941
+sov_td27	27-я танковая дивизия	Nowogródek	9 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td36	36-я танковая дивизия	Nieśwież	27 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md209	209-я моторизованная дивизия	Iwie	number of tanks not known; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc18	18-й механизированный корпус	Akkerman	formation began in 1941-03; far from complete in June 1941
+sov_td44	44-я танковая дивизия	Tarutino	213 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td47	47-я танковая дивизия	Akkerman	22 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md218	218-я моторизованная дивизия	Akkerman	45 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc19	19-й механизированный корпус	Berdichev	formation began in 1941-03; far from complete in June 1941
+sov_td40	40-я танковая дивизия	Zhitomir	158 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td43	43-я танковая дивизия	Berdichev	237 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md213	213-я моторизованная дивизия	Kazatin	55 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc20	20-й механизированный корпус	Borisov	formation began in 1941-03; far from complete in June 1941
+sov_td26	26-я танковая дивизия	Minsk	44 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td38	38-я танковая дивизия	Borisov	43 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md210	210-я моторизованная дивизия	Osipovichi	6 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc21	21-й механизированный корпус	Idritsa	formation began in 1941-04; far from complete in June 1941
+sov_td42	42-я танковая дивизия	Idritsa	50 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td46	46-я танковая дивизия	Opochka	48 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc22	22-й механизированный корпус	Równe	formation began in 1941-03; far from complete in June 1941
+sov_td19	19-я танковая дивизия	Równe	163 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td41	41-я танковая дивизия	Włodzimierz	415 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md215	215-я моторизованная дивизия	Równe	129 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc23	23-й механизированный корпус	Oryol	formation began in 1941-04; far from complete in June 1941
+sov_td48	48-я танковая дивизия	Voronezh	105 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td51	51-я танковая дивизия	Oryol	60 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md220	220-я моторизованная дивизия	Yelets	40 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc24	24-й механизированный корпус	Proskurov	formation began in 1941-03; far from complete in June 1941
+sov_td45	45-я танковая дивизия	Yarmolintsy	120 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td49	49-я танковая дивизия	Starokonstantinov	90 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md216	216-я моторизованная дивизия	Proskurov	20 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc25	25-й механизированный корпус	Kharkov	formation began in 1941-04; far from complete in June 1941
+sov_td50	50-я танковая дивизия	Kharkov	160 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td55	55-я танковая дивизия	Chuguyev	130 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md219	219-я моторизованная дивизия	Kharkov	10 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc26	26-й механизированный корпус	Armavir	formation began in 1941-04; far from complete in June 1941
+sov_td52	52-я танковая дивизия	Mineralnye Vody	90 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td56	56-я танковая дивизия	Armavir	70 tanks on 22 June 1941; town from Russian Wikipedia. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_mc28	28-й механизированный корпус	Yerevan	formation began in 1941-04; far from complete in June 1941
+sov_td6	6-я танковая дивизия	Yerevan	300 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_td54	54-я танковая дивизия	Tbilisi	200 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_md236	236-я моторизованная дивизия	Yerevan	100 tanks on 22 June 1941; town from memory. Strength is ours: the mean of its tanks and of three quarters of its men
+sov_a8n	8-я армия	Bubiai	the towns and dates are from memory
+sov_a11n	11-я армия	Kaunas	the towns and dates are from memory
+sov_a27	27-я армия	Riga	the towns and dates are from memory
+sov_a23	23-я армия	Viborg	the towns and dates are from memory
+sov_a7n	7-я армия	Suoyarvi	the towns and dates are from memory
+sov_a14	14-я армия	Murmansk	the towns and dates are from memory
+sov_a26	26-я армия	Sambor	the towns and dates are from memory
+sov_a9n	9-я армия	Odessa	the towns and dates are from memory
+sov_a13n	13-я армия	Mogilyov	the towns and dates are from memory
+sov_sd37	37-я стрелковая дивизия	Lida	from Omsk; date: the first table that lists it there
+sov_sd42	42-я стрелковая дивизия	Bereza Kartuska	formed for the war with Finland, then to the Bug; listed for the Kiev district on 4 September 1939 and struck off again; date: the first table that lists it there
+sov_sd71	71-я стрелковая дивизия	Petrozavodsk	from Kemerovo; at Suoyarvi in 1941, then largely Karelians and Finns; date: the first table that lists it there
+sov_sd73	73-я стрелковая дивизия	Kalinin, Rzhev	date: the first table that lists it there
+sov_sd85	85-я стрелковая дивизия	Grodno	from Chelyabinsk; date: the first table that lists it there
+sov_sd89	89-я стрелковая дивизия	Kursk	date: the first table that lists it there
+sov_sd102	102-я стрелковая дивизия	Kremenchug	another division of this number was at Kansk; date: the first table that lists it there
+sov_sd106	106-я стрелковая дивизия	Krasnodar	to the Crimea in 1941; date: the first table that lists it there
+sov_sd108	108-я стрелковая дивизия	Vyazma	date: the first table that lists it there
+sov_sd110	110-я стрелковая дивизия	Tula	date: the first table that lists it there
+sov_sd127	127-я стрелковая дивизия	Kharkov	date: the first table that lists it there
+sov_sd128	128-я стрелковая дивизия	Kalvarija	from Sverdlovsk; date: the first table that lists it there
+sov_sd154	154-я стрелковая дивизия	Kazan	date: the first table that lists it there
+sov_sd160	160-я стрелковая дивизия	Gorky	date: the first table that lists it there
+sov_sd161	161-я стрелковая дивизия	Mogilyov	date: the first table that lists it there
+sov_sd165	165-я стрелковая дивизия	Grozny	date: the first table that lists it there
+sov_sd167	167-я стрелковая дивизия	Balashov	date: the first table that lists it there
+sov_sd175	175-я стрелковая дивизия	Prokhladny	date: the first table that lists it there
+sov_sd176	176-я стрелковая дивизия	Krivoy Rog	at full strength on the Prut in 1941; date: the first table that lists it there
+sov_sd181	181-я стрелковая дивизия	Gulbene	from the Latvian army, XXIV Territorial Corps; date: the first table that lists it there
+sov_sd183	183-я стрелковая дивизия	Cēsis	from the Latvian army, XXIV Territorial Corps; date: the first table that lists it there
+sov_sd179	179-я стрелковая дивизия	Švenčionėliai	from the Lithuanian army, XXIX Territorial Corps; date: the first table that lists it there
+sov_sd184	184-я стрелковая дивизия	Varėna	from the Lithuanian army, XXIX Territorial Corps; date: the first table that lists it there
+sov_sd188	188-я стрелковая дивизия	Kazlų Rūda	raised in the spring of 1941; the town and the month are from memory
+sov_sd237	237-я стрелковая дивизия	Petrozavodsk	raised in the spring of 1941; the town and the month are from memory
+sov_sd177	177-я стрелковая дивизия	Luga	raised in the spring of 1941; the town and the month are from memory
+sov_sd191	191-я стрелковая дивизия	Kingisepp	raised in the spring of 1941; the town and the month are from memory
+sov_sd193	193-я стрелковая дивизия	Korosten	raised in the spring of 1941; the town and the month are from memory
+sov_sd195	195-я стрелковая дивизия	Zvyagel	raised in the spring of 1941; the town and the month are from memory
+sov_sd200	200-я стрелковая дивизия	Dubrovitsa	raised in the spring of 1941; the town and the month are from memory
+sov_sd190	190-я стрелковая дивизия	Cherkassy	raised in the spring of 1941; the town and the month are from memory
+sov_sd197	197-я стрелковая дивизия	Korsun	raised in the spring of 1941; the town and the month are from memory
+sov_sd199	199-я стрелковая дивизия	Belaya Tserkov	raised in the spring of 1941; the town and the month are from memory
+sov_sd228	228-я стрелковая дивизия	Zhitomir	raised in the spring of 1941; the town and the month are from memory
+sov_sd189	189-я стрелковая дивизия	Vinnitsa	raised in the spring of 1941; the town and the month are from memory
+sov_sd196	196-я стрелковая дивизия	Dnepropetrovsk	raised in the spring of 1941; Odessa district; the town and the month are from memory
+sov_sd206	206-я стрелковая дивизия	Pavlograd	raised in the spring of 1941; Odessa district; the town and the month are from memory
+sov_sd227	227-я стрелковая дивизия	Slavyansk	raised in the spring of 1941; the town and the month are from memory
+sov_sd232	232-я стрелковая дивизия	Chernigov	raised in the spring of 1941; the town and the month are from memory
+sov_sd229	229-я стрелковая дивизия	Ivanovo	raised in the spring of 1941; the town and the month are from memory
+sov_sd233	233-я стрелковая дивизия	Naro-Fominsk	raised in the spring of 1941; the town and the month are from memory
+sov_ab1	1-я воздушно-десантная бригада	Belaya Tserkov	1st Airborne Corps in June 1941; towns from memory
+sov_ab204	204-я воздушно-десантная бригада	Kiev	1st Airborne Corps in June 1941; existed in 1939, when it stood elsewhere; towns from memory
+sov_ab211	211-я воздушно-десантная бригада	Chernobyl	1st Airborne Corps in June 1941; towns from memory
+sov_ab2	2-я воздушно-десантная бригада	Kharkov	2nd Airborne Corps in June 1941; towns from memory
+sov_ab3	3-я воздушно-десантная бригада	Chuguyev	2nd Airborne Corps in June 1941; towns from memory
+sov_ab4	4-я воздушно-десантная бригада	Pavlograd	2nd Airborne Corps in June 1941; towns from memory
+sov_ab5	5-я воздушно-десантная бригада	Pervomaisk	3rd Airborne Corps in June 1941; towns from memory
+sov_ab6	6-я воздушно-десантная бригада	Pervomaisk	3rd Airborne Corps in June 1941; towns from memory
+sov_ab212	212-я воздушно-десантная бригада	Pervomaisk	3rd Airborne Corps in June 1941; towns from memory
+sov_ab7	7-я воздушно-десантная бригада	Maryina Gorka	4th Airborne Corps in June 1941; towns from memory
+sov_ab8	8-я воздушно-десантная бригада	Pukhovichi	4th Airborne Corps in June 1941; towns from memory
+sov_ab214	214-я воздушно-десантная бригада	Maryina Gorka	4th Airborne Corps in June 1941; existed in 1939, when it stood elsewhere; towns from memory
+sov_ab9	9-я воздушно-десантная бригада	Dvinsk	5th Airborne Corps in June 1941; towns from memory
+sov_ab10	10-я воздушно-десантная бригада	Dvinsk	5th Airborne Corps in June 1941; towns from memory
+sov_ab201	201-я воздушно-десантная бригада	Dvinsk	5th Airborne Corps in June 1941; existed in 1939, when it stood elsewhere; towns from memory
+sov_tb34	34-я легкотанковая бригада	Olonets	from the Moscow district; 8th Army in the Winter War
+sov_tb39	39-я легкотанковая бригада	Leningrad	came to the 7th Army on 5 December 1939
+sov_sd180n	180-я стрелковая дивизия	Võru	from the Estonian army, XXII Territorial Corps; the second division of this number; town from memory
+sov_sd182n	182-я стрелковая дивизия	Tapa	from the Estonian army, XXII Territorial Corps; the second division of this number; town from memory
+fra_dlc1	1re division légère de cavalerie	Charleville	formed in February 1940 from the 1st Cavalry Division: one horsed and one motorised brigade; the ready date is ours
+fra_dlc2	2e division légère de cavalerie	Montmédy	formed in February 1940 from the 2nd Cavalry Division: one horsed and one motorised brigade; the ready date is ours
+fra_dlc3	3e division légère de cavalerie	Aumetz	formed in February 1940 from the 3rd Cavalry Division: one horsed and one motorised brigade; the ready date is ours
+fra_dlc4	4e division légère de cavalerie	Hirson	formed in February 1940 from the 1st Cavalry Division: one horsed and one motorised brigade; the ready date is ours
+fra_dlc5	5e division légère de cavalerie	Sedan	formed in February 1940 from the 2nd and 3rd Cavalry Divisions: one horsed and one motorised brigade; the ready date is ours
+fra_dlc6	6e division légère de cavalerie	Tunis	in Tunisia; the date is ours
+fra_dif101	101e division d'infanterie de forteresse	Maubeuge	the Maubeuge fortified sector made into a division; the date is from memory
+fra_dif102	102e division d'infanterie de forteresse	Charleville	the Ardennes fortified sector made into a division; the date is from memory
+fra_dif103	103e division d'infanterie de forteresse	Strasbourg	the Lower Rhine fortified sector made into a division; the date is from memory
+fra_dif104	104e division d'infanterie de forteresse	Colmar	the Colmar fortified sector made into a division; the date is from memory
+fra_dif105	105e division d'infanterie de forteresse	Mulhouse	the Mulhouse fortified sector made into a division; the date is from memory
+fra_bs1	1re brigade de spahis	Longwy	the date is from memory
+fra_bs2	2e brigade de spahis	Altkirch	the date is from memory
+fra_bs3	3e brigade de spahis	Laval-Dieu	raised in Algeria after mobilisation; the date is from memory
+fra_bc1	1re brigade de cavalerie	Stenay	horsed; the date is ours, the type the nearest
+fra_d8	8e division d'infanterie	Metz	reserve of the 3rd Army in May 1940; the date is ours
+fra_d8c	8e division d'infanterie coloniale	Grenoble	in the Alps in May 1940; the date is ours
+fra_d7na	7e division d'infanterie nord-africaine	Valdahon	formed 16 March 1940; the ready date is ours
+fra_d87af	87e division d'infanterie d'Afrique	Constantine	to France in the winter; the date is ours
+fra_d82af	82e division d'infanterie d'Afrique	Alger	to France in the winter; the date is ours
+fra_d83af	83e division d'infanterie d'Afrique	Tunis	left behind to hold North Africa; town and date are ours
+fra_d88af	88e division d'infanterie d'Afrique	Sfax	left behind to hold North Africa; town and date are ours
+fra_d86af	86e division d'infanterie d'Afrique	Alger	left behind to hold North Africa; town and date are ours
+fra_d180af	180e division d'infanterie d'Afrique	Sousse	left behind to hold North Africa; town and date are ours
+fra_d181af	181e division d'infanterie d'Afrique	Oran	left behind to hold North Africa; town and date are ours
+fra_d182af	182e division d'infanterie d'Afrique	Alger	left behind to hold North Africa; town and date are ours
+fra_d183af	183e division d'infanterie d'Afrique	Constantine	left behind to hold North Africa; town and date are ours
+fra_dlch1	1re division légère de chasseurs	Brest	for Finland, then Norway: the 5th demi-brigade at Namsos, the 27th and the 13th of the Foreign Legion at Narvik
+fra_dlch2	2e division légère de chasseurs	Brest	for Norway, never sent
+fra_dli3	1re, plus tard 3e division légère d'infanterie	Rennes	for Norway, never sent; on the Somme and Bresle in June
+fra_dli17	17e division légère d'infanterie	Vernon	raised in haste after Dunkirk; place and date are ours
+fra_dli40	40e division légère d'infanterie	Blangy-sur-Bresle	from the 2nd Light Division of Chasseurs; raised in haste after Dunkirk; place and date are ours
+fra_dli59	59e division légère d'infanterie	Beaumont-sur-Oise	raised in haste after Dunkirk; place and date are ours
+fra_dli235	235e division légère d'infanterie	Orléans	raised in haste after Dunkirk; place and date are ours
+fra_dli236	236e division légère d'infanterie	Bernay	raised in haste after Dunkirk; place and date are ours
+fra_dli237	237e division légère d'infanterie	Vernon	raised in haste after Dunkirk; place and date are ours
+fra_dli238	238e division légère d'infanterie	Meaux	raised in haste after Dunkirk; place and date are ours
+fra_dli239	239e division légère d'infanterie	Montmirail	raised in haste after Dunkirk; place and date are ours
+fra_dli240	240e division légère d'infanterie	Nogent-sur-Seine	raised in haste after Dunkirk; place and date are ours
+fra_dli241	241e division légère d'infanterie	Paris	raised in haste after Dunkirk; place and date are ours
+fra_a10	10e armée	Lyons-la-Forêt	the date is from memory
+fra_a6n	6e armée	Reims	from the reserve army; the date is from memory
+fra_c41	XLIe corps d'armée de forteresse	Signy-l'Abbaye	the date is from memory
+fra_c42	XLIIe corps d'armée de forteresse	Briey	the date is from memory
+fra_c43	XLIIIe corps d'armée de forteresse	Ingwiller	the date is from memory
+fra_c44	XLIVe corps d'armée de forteresse	Dannemarie	the date is from memory
+fra_c45	XLVe corps d'armée de forteresse	Ornans	the date is from memory
+fra_cc	Corps de cavalerie	Le Cateau	2nd and 3rd Light Mechanised Divisions; the date is from memory
+fra_dcz1	1. československá pěší divize	Agde	raised from January 1940; two regiments went to the front in June
+pol_dip1	1 Dywizja Grenadierów	Colombey-les-Belles	raised at Coëtquidan from the winter of 1939, 16,000 men
+pol_dip2	2 Dywizja Strzelców Pieszych	Parthenay	interned in Switzerland on 20 June 1940
+pol_dip3	3 Dywizja Piechoty	Coëtquidan	half raised at the armistice
+pol_dip4	4 Dywizja Piechoty	Parthenay	half raised at the armistice; part of it reached Britain
+pol_podhale	Samodzielna Brygada Strzelców Podhalańskich	Coëtquidan	Harstad from 8 May 1940, then Brittany
+pol_bk10n	10 Brygada Kawalerii Pancernej	Bollène	only part of it had its tanks when it went to the front
+pol_karp	Samodzielna Brygada Strzelców Karpackich	Homs	raised in French Syria from 12 April 1940; over to Palestine at the end of June
+pol_c1uk	I Korpus Polski	Moffat	guards the east coast of Scotland
+pol_bs1	1 Brygada Strzelców	Cupar	the coast of Fife
+pol_bk10g	10 Brygada Kawalerii Pancernej	Forfar	at first without tanks; Angus
+gbr_bef	British Expeditionary Force	Habarcq	Arras
+gbr_c1	I Corps	Douai	Michael Barker from April 1940
+gbr_c2	II Corps	Phalempin	
+gbr_c3	III Corps	Béthune	
+gbr_b24g	24th Guards Brigade	London	formed December 1939 for Finland; Harstad from 15 April to 8 June 1940
+gbr_arb1	1st Armoured Reconnaissance Brigade	Arras	two regiments of divisional cavalry
+gbr_arb2	2nd Armoured Reconnaissance Brigade	Lille	two regiments of divisional cavalry
+gbr_ad6	6th Armoured Division	Cottesmore	formed 12 September 1940; the ready date is ours
+gbr_ad8	8th Armoured Division	Cheltenham	formed 4 November 1940; the ready date is ours
+gbr_ad9	9th Armoured Division	Northampton	formed 1 December 1940; the ready date is ours
+gbr_ad11	11th Armoured Division	York	formed 9 March 1941; the ready date is ours
+gbr_can2	2nd Canadian Infantry Division	Aldershot	in Britain from the summer of 1940; VII, later the Canadian Corps
+gbr_nz	2nd New Zealand Division	Katerini	formed in Egypt, which lies south of the map; landed at Piraeus from 7 March 1941
+gbr_aus6	6th Australian Division	Veroia	from Libya, south of the map; landed at Piraeus from the end of March 1941
+gbr_ab1	1st Armoured Brigade	Edessa	of the 2nd Armoured Division; a light and a cruiser regiment. The type is the nearest
+gbr_gad	Guards Armoured Division	Warminster	ordered in June 1941 from Guards battalions, ready in 1942
+gbr_co_devon	Devon and Cornwall County Division	Okehampton	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_dorset	Dorset County Division	Dorchester	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_essex	Essex County Division	Chelmsford	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_hamps	Hampshire County Division	Winchester	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_lincs	Lincolnshire County Division	Sleaford	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_norfolk	Norfolk County Division	Norwich	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_northd	Northumberland County Division	Morpeth	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_yorks	Yorkshire County Division	Beverley	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_durham	Durham and North Riding County Division	Darlington	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_co_sussex	West Sussex County Division	Arundel	battalions raised in 1940, for the defence of the beaches; no guns of its own
+gbr_czb	1. československá smíšená brigáda	Leamington Spa	from the division raised in France; camp at Cholmondeley at first
+gbr_nob	Den norske brigade	Dumfries	General Fleischer led the Norwegian army in Britain
+gbr_irb	Koninklijke Nederlandse Brigade "Prinses Irene"	Wolverhampton	the name Princess Irene from August 1941
+nor_a6	6. brigade	Bardufoss	part of the 6th Division, counted there
+nor_a7	7. brigade	Lavangen	part of the 6th Division, counted there
+ned_peel	Peeldivisie	Eindhoven	thirteen battalions along the Peel-Raam position, not a field division; the date is ours
+bel_c5	Ve corps d'armée	Antwerpen	the date is ours
+bel_c6	VIe corps d'armée	Bruxelles	the date is ours
+bel_c7	VIIe corps d'armée	Namur	the date is ours
+bel_ck	Groupement K	Saint-Hubert	the date is ours
+fin_d1	1. divisioona	Leipäsuo	reserve of II Corps behind Muolaa
+fin_pr4	4. prikaati	Uusikirkko	reserve of II Corps
+fin_fr	Kenttätäydennysprikaati	Lahti	nine battalions, broken up in December for the new divisions; the town is ours
+fin_d21	21. divisioona	Pyhäjärvi	from one of the three replacement divisions; hardly any guns or signals; place from memory
+fin_d22	22. divisioona	Vaasa	from one of the three replacement divisions; hardly any guns or signals; place from memory
+fin_d23	23. divisioona	Sortavala	from one of the three replacement divisions; hardly any guns or signals; place from memory
+fin_n2	2. divisioona	Parikkala	mobilised in June 1941; the place is a guess at its assembly area
+fin_n3	3. divisioona	Suomussalmi	mobilised in June 1941; the place is a guess at its assembly area
+fin_n7	7. divisioona	Värtsilä	mobilised in June 1941; the place is a guess at its assembly area
+fin_n14	14. divisioona	Nurmes	mobilised in June 1941; the place is a guess at its assembly area
+fin_n15	15. divisioona	Imatra	mobilised in June 1941; the place is a guess at its assembly area
+fin_n17	17. divisioona	Tammisaari	mobilised in June 1941; the place is a guess at its assembly area
+fin_n18	18. divisioona	Simpele	mobilised in June 1941; the place is a guess at its assembly area
+fin_n19	19. divisioona	Onkamo	mobilised in June 1941; the place is a guess at its assembly area
+fin_j1	1. jääkäriprikaati	Joensuu	bicycles, lorries and the tank battalion
+fin_j2	2. jääkäriprikaati	Ilomantsi	bicycles; under Group Oinonen
+rom_dbl	Divizia 1 blindată	Târgoviște	formed 17 April 1941 from the motorised brigade; from memory
+rom_fr	Divizia de grăniceri	Vaslui	place and date are ours
+rom_d35	Divizia 35 infanterie rezervă	Bârlad	place and date are ours
+ita_ar133	133ª Divisione corazzata Littorio	Parma	from the 4th Infantry Division Littorio, back from Spain
+svk_fast	Rýchla skupina, neskôr Rýchla brigáda	Medzilaborce	crossed into the Soviet Union on 24 June 1941
+gre_d15	XV Μεραρχία	Florina	raised during the war with Italy; place and date are ours
+gre_d16	XVI Μεραρχία	Kozani	raised during the war with Italy; place and date are ours
+gre_d17	XVII Μεραρχία	Grevena	raised during the war with Italy; place and date are ours
+gre_d18	XVIII Μεραρχία	Sidirokastro	raised during the war with Italy; place and date are ours
+gre_d19	XIX Μεραρχία	Kilkis	raised during the war with Italy; place and date are ours; captured Italian lorries and carriers, 2,000 men
+gre_d20	XX Μεραρχία	Amyntaio	raised during the war with Italy; place and date are ours
+hun_c9	IX. hadtest	Kolozsvár	raised in northern Transylvania after the award of 30 August 1940
+hun_b25	25. gyalogdandár	Nagyvárad	raised in northern Transylvania; town and date are ours
+hun_b26	26. gyalogdandár	Szatmárnémeti	raised in northern Transylvania; town and date are ours
+hun_b27	27. gyalogdandár	Marosvásárhely	raised in northern Transylvania; town and date are ours

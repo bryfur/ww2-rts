@@ -108,7 +108,7 @@ def turret(M):
                 t.box(-.15, .13, -.06, .06, -.01, .035, False, .012)
                 with t.of('dark'), t.drawn(): t.box(-.10, .08, -.01, .01, .035, .039)
             with t.frame((.40, s * .46, 2.23), (.69, -s * .40, 0), (.35, s * .6, .30)): eye(t, .03)
-        with t.frame((-.62, -.35, 2.15), (.28, -.50, 0), (-.50, -.28, .22)):  # the door in the rear
+        with t.frame((-.585, -.33, 2.15), (.28, -.50, 0), (-.50, -.28, .22)):  # the door in the rear
             t.panel(-.19, .19, -.22, .20, .02); t.handle(.11, 0, rz=90); t.hinge(-.19, -.13, rz=90); t.hinge(-.19, .12, rz=90)
     tx, tz = cx + .66, 2.03
     g = M.part('gun', (tx, cy, tz), 'turret')

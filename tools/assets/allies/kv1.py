@@ -139,7 +139,7 @@ def make():
     def road(m): road_wheel(m, .30, .56, .035, dish=.05, hub=.36, hub_out=.0, n=11, double=.22, tyre_mat='steel', holes=0); holes(m, .215, .024, 12, .245); holes(m, .16, .02, 6, .245)
     wheels(M, road, [(i + 1, x, .36) for i, x in enumerate(WHEELS)], 1.36)
     wheels(M, lambda m: road_wheel(m, .21, .30, .045, dish=.03, hub=.42, hub_out=.02, n=10), [(i + 7, x, 1.07) for i, x in enumerate((1.73, -.13, -1.90))], 1.36)
-    wheels(M, lambda m: idler_or_sprocket(m, .365, .40, .055, .13, .02, 8, 12, spoke=(.12, .08)), [(10, 2.95, .91)], 1.36)
+    wheels(M, lambda m: idler_or_sprocket(m, .365, .40, .055, .13, .02, 8, 10, spoke=(.12, .08)), [(10, 2.95, .91)], 1.36)
     wheels(M, lambda m: idler_or_sprocket(m, .39, .40, .06, .26, .05, 6, 12, tooth=12, tooth_out=.06, plate=True), [(11, -2.97, .88)], 1.36)
     turret(M)
     for s, n in ((1, 'exhaust'), (-1, 'exhaust_2')): M.place(n, (-2.05, .45 * s, 1.92), turn=math.pi)

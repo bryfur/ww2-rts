@@ -320,6 +320,10 @@ public:
     // weighing and thinks again. The same task as before changes nothing, so it can be given every hour.
     void direct(int headquarters, Mission m, int32_t goalX, int32_t goalY, const std::vector<Line>& lines, int start, int end);
     void leave(const std::vector<int>& companies);              // they march off the field with what is left of them
+    // join.cpp. The same battle on other ground, every place shifted by so many metres; and another battle, on the same ground at
+    // the same minute, whose troops come behind ours. False if it cannot be done; both drop what the staffs were weighing.
+    bool move(Ground to, int32_t dx, int32_t dy);
+    bool absorb(Battle&& other);
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.

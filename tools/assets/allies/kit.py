@@ -378,7 +378,7 @@ class Model:
             for k, x in self.props.get(n, {}).items(): obs[n][k] = x
             if n in self.parts and -1 in self.parts[n].deep:
                 ob = put(n, self.parts[n].data(self.materials, -1), c, '_baked'); ob['bake_only'] = 1; ob.parent = obs[n]; ob['part'] = n
-            if n.startswith('wheel_'): obs[n]['radius'] = max(math.hypot(v.co.x, v.co.z) for v in obs[n].data.vertices)
+            if n.startswith(('wheel_', 'spare_')): obs[n]['radius'] = max(math.hypot(v.co.x, v.co.z) for v in obs[n].data.vertices)
         for n, o, p, turn in self.places:
             e = bpy.data.objects.new(n, None); c.objects.link(e); e.empty_display_size = .2
             e.parent = obs[p]; e.location = o - origin[p]; e.rotation_euler = (0, 0, turn)
@@ -388,15 +388,15 @@ class Model:
             for n, m in self.parts.items():
                 if n.startswith('track_') and self.slab and level == 1:
                     me = self.far_band(n, most['track'], 1 if n == 'track_l' else -1).data(self.materials)
-                elif n.startswith('wheel_') and (level == 1 or not self.slab): me = self.far_wheel(m, most['wheel'], level).data(self.materials)
+                elif n.startswith(('wheel_', 'spare_')) and (level == 1 or not self.slab): me = self.far_wheel(m, most['wheel'], level).data(self.materials)
                 elif n.startswith('track_') and self.slab:
                     s = self.far_track(n, most['track'], 1 if n == 'track_l' else -1); me = s.data(self.materials)
-                elif n.startswith('wheel_') and level > 1: continue
+                elif n.startswith(('wheel_', 'spare_')) and level > 1: continue
                 elif any(d >= level for d in m.deep): me = m.data(self.materials, level, self.most.get((n, level), most.get(n)))
                 else: continue
                 ob = put(n, me, f, f'_lod{level}'); ob.location = origin[n]; count[n] = sum(len(p.vertices) - 2 for p in me.polygons)
                 for n2, of, o, turn, p in self.copies:
-                    if of == n and (level == 1 or n.startswith('wheel_') and not self.slab): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
+                    if of == n and (level == 1 or n.startswith(('wheel_', 'spare_')) and not self.slab): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
             print(f'   level {level}: {sum(count.values())}', count)
         return root
 

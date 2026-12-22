@@ -3,7 +3,7 @@ struct Instance { V3 at; float yaw; uint up; float scale; uint tint, paint, pose
 struct Vertex { uint a, b, normal, uv, tone; };             // a, b: place in the model's box, and two bones
 struct Shape { V3 lo, ext; uint kind, part, bones, pose; V3 low, high; };      // low, high: what the finest level fills
 struct Level { uint index, indices, solid; int vertex; uint vertices, page; vec2 corner, size; };
-struct Part { vec3 pivot; uint moves; vec3 axis; int parent; vec3 ahead; float size; vec4 stowTurn; vec3 stowMove; float least, most; uint name; float pad0, pad1; };
+struct Part { vec3 pivot; uint moves; vec3 axis; int parent; vec3 ahead; float size; vec4 stowTurn; vec3 stowMove; float least, most; uint name; float steers, side; };     // steers: a front wheel; side: metres it stands to the left of the middle
 layout(set = 1, binding = 1, std430) readonly buffer Vertices { Vertex v[]; } vertices;
 layout(set = 1, binding = 2, std430) readonly buffer Shapes { Shape s[]; } shapes;
 layout(set = 1, binding = 3, std430) readonly buffer Levels { Level l[]; } levels;

@@ -138,6 +138,11 @@ uint32_t Models::step(int clip, float phase) const {
     return (c.first + a) | (c.first + b) << 12 | uint32_t(std::clamp(f - float(a), 0.0f, 1.0f) * 255) << 24;
 }
 
+uint32_t Models::rides(float steer, float up, float roll, float rise) {
+    auto q = [](float v, float most) { return uint32_t(uint8_t(int8_t(std::lround(std::clamp(v / most, -1.0f, 1.0f) * 127)))); };
+    return q(steer, 0.7f) | q(up, 0.15f) << 8 | q(roll, 0.15f) << 16 | q(rise, 0.3f) << 24;          // as in shaders/models_vertex.glsl
+}
+
 void Models::begin(float pixel) {
     list_.clear(), key_.clear(), batches_.clear(), stats = {};
     std::fill(count_.begin(), count_.end(), 0u);

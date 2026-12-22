@@ -148,6 +148,17 @@ static void orders() {
     check(b.companies[0].x == 20000, "an order takes its time to arrive");
     b.step();
     check(b.companies[0].x > 20000, "and is then obeyed");
+    // Who breaks gets away, even if the place to gather is the one he is driven from, or behind the enemy.
+    for (int rally : {4000, 6500}) {
+        b = field();
+        b.add("Polish rifle company", "broken", 1, 4000, 4000, 500, 0);
+        for (int k = 0; k < 2; ++k) b.add("German rifle company", "enemy", 0, 4400, 3800 + 400 * k, 500, 500);
+        b.battalions[1].rallyX = rally, b.battalions[1].rallyY = 4000;
+        for (int k = 1; k < 3; ++k) b.companies[size_t(k)].seen = 1000;
+        b.companies[0].cohesion = 300;
+        for (int k = 0; k < 45; ++k) b.step();
+        check(b.companies[0].x < 33000 || std::abs(b.companies[0].y - 40000) > 10000, "who breaks runs from the enemy, not to him");
+    }
     // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
     for (Order o : {Order::Move, Order::Assault}) {
         b = field();

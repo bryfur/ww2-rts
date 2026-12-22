@@ -416,6 +416,7 @@ private:
     float clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;      // what smoke leaves of a view
     bool supplied(int company) const;
     bool cutOff(const Company& c) const;
+    std::pair<int32_t, int32_t> haven(const Company& c) const;      // where it goes when it breaks
     void bomb(const Strike& s);
     void sky();
     void salvage();

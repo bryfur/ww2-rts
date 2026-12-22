@@ -460,11 +460,38 @@ bool Battle::supplied(int i) const {
     return !nearby(c.x, c.y, 9000, 9000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; });
 }
 
-// Does an enemy who can still shoot stand across the way from a company to where its battalion gathers?
+// Where men go who have had enough: to where their battalion gathers, if that lies away from the enemy. Battalions move on and
+// the place where they gathered this morning may be in his hands, or be the very line they are driven from. Then two
+// kilometres off to wherever there is most room between them and him, rather back than sideways. In metres.
+std::pair<int32_t, int32_t> Battle::haven(const Company& c) const {
+    const Battalion& b = battalions[size_t(c.battalion)];
+    const float px = float(c.x) / 10, py = float(c.y) / 10;
+    std::vector<std::pair<float, float>> foes;
+    nearby(c.x, c.y, 45000, 45000, [&](int, const Quick& q) { if (q.side != uint8_t(c.side) && q.flags & fEffective && q.seen >= 300) foes.push_back({float(q.x) / 10, float(q.y) / 10}); return false; });
+    auto room = [&](float x, float y) { float d = 1e9f; for (auto& f : foes) d = std::min(d, std::hypot(f.first - x, f.second - y)); return d; };
+    const float rx = float(b.rallyX), ry = float(b.rallyY), here = room(px, py), far = std::hypot(rx - px, ry - py);
+    if (foes.empty() && far < 5000) return {b.rallyX, b.rallyY};
+    if (far < 5000 && room(rx, ry) > std::max(1200.0f, here)) {
+        bool past = false;                                      // him, on the way there
+        for (float d = 200; d < far && !past; d += 200) past = room(px + (rx - px) * d / far, py + (ry - py) * d / far) < std::min(0.9f * here, 500.0f);
+        if (!past) return {b.rallyX, b.rallyY};
+    }
+    const float w = float(ground.w * ground.cell), h = float(ground.h * ground.cell);
+    float best = -1e9f, bx = px, by = py;
+    for (int k = 0; k < 16; ++k) {
+        const float a = float(k) * 0.39269908f, ux = std::cos(a), uy = std::sin(a), x = px + ux * 2000, y = py + uy * 2000;
+        if (x < 100 || y < 100 || x > w - 100 || y > h - 100 || ground.coverAt(int32_t(x), int32_t(y)) == Water) continue;
+        const float v = std::min(room(x, y), 3000.0f) + 2 * std::min(room(px + ux * 700, py + uy * 700), 1000.0f) - 600 * (ux * float(b.faceX) + uy * float(b.faceY)) / 1000;
+        if (v > best) best = v, bx = x, by = y;
+    }
+    return {int32_t(std::lround(bx)), int32_t(std::lround(by))};
+}
+
+// Does an enemy who can still shoot stand across the way from a company to where it would go back to?
 bool Battle::cutOff(const Company& c) const {
     if (c.battalion < 0) return false;
-    const Battalion& b = battalions[size_t(c.battalion)];
-    const float dx = float(b.rallyX) * 10 - float(c.x), dy = float(b.rallyY) * 10 - float(c.y), l = std::sqrt(dx * dx + dy * dy);
+    const auto [hx, hy] = haven(c);
+    const float dx = float(hx) * 10 - float(c.x), dy = float(hy) * 10 - float(c.y), l = std::sqrt(dx * dx + dy * dy);
     for (float d = 10000; d < std::min(l, 60000.0f); d += 8000)
         if (nearby(c.x + int32_t(dx / l * d), c.y + int32_t(dy / l * d), 5000, 5000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && q.suppression < 500; })) return true;
     return false;
@@ -601,13 +628,19 @@ void Battle::waver(int i) {
     else if (c.order == Order::Assault && (c.cohesion < stall || c.suppression > 700 + spur)) c.state = State::Stalled;
     else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350 + spur) c.state = State::Ready; }
     else c.state = State::Ready;
+    // Got there, and he is there too: on.
+    if (c.state == was && (c.state == State::Withdrawing || c.state == State::Routed) && c.path.empty() && c.battalion >= 0 && types[c.type].branch != Branch::Train
+        && nearby(c.x, c.y, 8000, 8000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && q.seen >= 300; })) {
+        const auto [x, y] = haven(c);
+        order(i, Order::FallBack, x, y, 0);
+    }
     if (c.state == was) return;
     if (c.state == State::Gone) forget(i);
     if (c.state == State::Routed || c.state == State::Gone) say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"), c.battalion, i);
     if ((c.state == State::Withdrawing || c.state == State::Routed) && was != State::Routed && c.battalion >= 0) {
-        const Battalion& b = battalions[size_t(c.battalion)];
         c.word = Word::None;
-        order(i, Order::FallBack, b.rallyX, b.rallyY, 0);
+        const auto [x, y] = haven(c);
+        order(i, Order::FallBack, x, y, 0);
     }
 }
 

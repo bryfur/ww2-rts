@@ -1,0 +1,489 @@
+#include "fights.hpp"
+#include "map/world.hpp"
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstring>
+#include <sstream>
+#include <thread>
+
+namespace battlefield {
+using namespace campaign;
+
+namespace {
+// All of these are ours. A battle of eight divisions on 48 km is about what the rules can still run quickly, and about a corps' front.
+constexpr int kMostMen = 8 * 16000, kMostSquares = 5;           // no battle grows beyond this: the front is cut there
+constexpr double kTile = 8192;                                  // of the map at 32 m a cell; grounds are cut on whole ones
+constexpr int kMostTiles = 9;
+constexpr double kMargin = 9000, kEdge = 2500;                  // metres of ground around the squares; no company closer to the edge than that
+constexpr double kNear = 4500;                                  // an enemy this close is contact
+constexpr int kQuiet = 5 * 60;                                  // minutes without a shot after which a battle is over
+
+bool tank(const sim::Company& m) { const auto b = sim::types[size_t(m.type)].branch; return b == sim::Branch::Tank || b == sim::Branch::Tankette; }
+int magazine(const sim::Company& m) { return sim::types[size_t(m.type)].branch == sim::Branch::Artillery ? 1000 : 2000; }
+
+Fight::Count count(const sim::Battle& b, const Share& s) {
+    Fight::Count n;
+    for (int i : s.companies) {
+        const auto& m = b.companies[size_t(i)];
+        n.men += m.men, n.taken += m.captured;
+        if (m.gone()) continue;
+        n.shells += m.reserve;
+        if (sim::types[size_t(m.type)].branch == sim::Branch::Artillery) n.guns += m.arms[0];
+    }
+    // Tanks put out of action are counted for as long as the battle lasts, also of companies that are no more.
+    for (int i : s.companies) if (const auto& m = b.companies[size_t(i)]; tank(m)) { n.tanks += m.gone() ? 0 : m.vehiclesRunning(); for (int k = 0; k < sim::kKinds; ++k) n.broken += m.broken[k], n.wrecked += m.wrecked[k]; }
+    return n;
+}
+struct Middle { double x = 0, y = 0, cohesion = 0, fatigue = 0, dug = 0, moving = 0; bool any = false; };      // map metres
+Middle middle(const sim::Battle& b, const Tie& t, const Share& s) {
+    Middle v;
+    double weight = 0, on = 0;
+    for (int i : s.companies) {
+        const auto& m = b.companies[size_t(i)];
+        // A division's spirit is that of its companies by their size at the start; those that ran or are gone weigh as broken.
+        const double w = std::max<int>(1, m.start);
+        v.cohesion += w * (m.gone() ? 0 : m.state == sim::State::Routed ? std::min<int>(150, m.cohesion) : m.cohesion), v.fatigue += w * m.fatigue, weight += w;
+        if (m.gone() || m.state == sim::State::Routed) continue;
+        v.x += w * m.x / 10.0, v.y += w * m.y / 10.0, v.dug += w * m.dug, v.moving += m.moving ? w : 0, on += w;
+    }
+    if (weight > 0) v.cohesion /= weight, v.fatigue /= weight;
+    if (on > 0) v.x = t.x + v.x / on, v.y = t.y + v.y / on, v.dug /= on, v.moving /= on, v.any = true;
+    return v;
+}
+}  // namespace
+
+std::vector<uint8_t> camps(const Campaign& c) {
+    std::vector<uint8_t> camp(c.nations.size(), 2);
+    std::vector<int> queue;
+    auto from = [&](int n) { if (camp[size_t(n)] < 2) return; camp[size_t(n)] = 0, queue = {n}; for (size_t k = 0; k < queue.size(); ++k) for (size_t j = 0; j < camp.size(); ++j) if (camp[j] == 2 && c.enemies(uint8_t(queue[k]), uint8_t(j))) camp[j] = uint8_t(1 - camp[size_t(queue[k])]), queue.push_back(int(j)); };
+    for (size_t n = 0; n < camp.size(); ++n) if (c.nations[n].name == "Germany") from(int(n));
+    for (size_t n = 0; n < camp.size(); ++n) if (c.war(uint8_t(n))) from(int(n));        // the Soviet Union and Finland, say
+    for (auto& v : camp) if (v == 2) v = 0;
+    return camp;
+}
+
+// ---- Time -----------------------------------------------------------------------------------------------------
+void Fights::until(int tick, int threads) {
+    // The slowest first, so that nobody waits for one that was begun last.
+    std::vector<std::pair<int, size_t>> work;
+    for (size_t i = 0; i < list.size(); ++i) if (list[i].battle->tick < tick) work.push_back({-list[i].battle->toil(), i});
+    std::sort(work.begin(), work.end());
+    std::atomic<size_t> next{0};
+    auto run = [&] {
+        for (size_t k; (k = next++) < work.size();) {
+            Fight& f = list[work[k].second];
+            while (f.battle->tick < tick) {
+                f.battle->step();
+                if (f.battle->inContact()) for (auto& m : f.battle->companies) if (m.fired) { f.shot = f.battle->tick; break; }
+            }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int t = 1; t < std::min(threads, int(work.size())); ++t) pool.emplace_back(run);
+    run();
+    for (auto& t : pool) t.join();
+}
+int Fights::minute(int threads) {
+    int tick = 0;
+    for (auto& f : list) tick = std::max(tick, f.battle->tick);
+    until(tick + 1, threads);
+    return tick + 1;
+}
+
+void Fights::hour(Campaign& c) {
+    book(c);
+    part(c);
+    meet(c);
+    for (auto& f : list) serve(c, f);
+    int companies = 0;
+    for (auto& f : list) for (auto& m : f.battle->companies) companies += !m.gone();
+    tally.most = std::max(tally.most, int(list.size())), tally.companies = std::max(tally.companies, companies);
+}
+
+// ---- Books ----------------------------------------------------------------------------------------------------
+void Fights::recount(const Campaign& c, Fight& f) {
+    f.counts.clear();
+    for (auto& s : f.tie.shares) f.counts.push_back(count(*f.battle, s));
+    f.tie.hour = c.hour, f.tie.start = f.battle->tick;
+    for (auto& s : f.tie.shares) { const auto& n = f.counts[size_t(&s - f.tie.shares.data())]; s.men = n.men, s.tanks = n.tanks, s.guns = n.guns; }
+    f.tie.forces.clear();
+    for (auto& m : f.members) if (m.here) {
+        const Unit& u = c.units[size_t(m.unit)];
+        f.tie.forces.push_back({m.unit, u.men, u.tanks, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.facing, u.mission, u.cell, u.assault, u.target, u.ammo, u.fuel});
+        m.ammo = u.ammo, m.menNow = u.men, m.tanksNow = u.tanks;
+    }
+}
+
+void Fights::book(Campaign& c) {
+    Outcome all;                                                // of every battle at once: the theatre is told in one go
+    struct Mark { int unit; int16_t dug; };
+    std::vector<Mark> marks;
+    for (auto& f : list) {
+        const size_t first = all.lines.size();
+        for (size_t k = 0; k < f.tie.shares.size(); ++k) {
+            const Share& s = f.tie.shares[k];
+            const Fight::Count now = count(*f.battle, s), &was = f.counts[k];
+            const int lost = std::max(0, was.men - now.men), taken = std::clamp(now.taken - was.taken, 0, lost), broken = now.broken - was.broken, wrecked = now.wrecked - was.wrecked;
+            if (s.troop >= 0) {                                 // lent troops: their own account
+                const Troop& t = c.troops[size_t(s.troop)];
+                all.troops.push_back({s.troop, std::max(0, t.men - lost), std::max(0, t.guns - std::max(0, was.guns - now.guns)), std::max(0, t.tanks - wrecked - broken / 2), taken});
+                continue;
+            }
+            const Unit& u = c.units[size_t(s.unit)];
+            if (u.gone_()) continue;                            // the theatre has seen its end: hunger
+            const Middle v = middle(*f.battle, f.tie, s);
+            Outcome::Line l;
+            l.unit = s.unit, l.men = std::max(0, u.men - lost), l.prisoners = taken;
+            l.broken = std::max(0, u.broken + broken), l.tanks = std::max(0, u.tanks - broken - wrecked), l.guns = std::max(0, u.guns - std::max(0, was.guns - now.guns));
+            // Men behind the line steady the rest a little.
+            l.cohesion = int(v.cohesion * 0.9 + u.cohesion * 0.1), l.fatigue = int(v.fatigue), l.supply = u.supply;
+            int full = 0;
+            for (int i : s.companies) if (!f.battle->companies[size_t(i)].gone()) full += magazine(f.battle->companies[size_t(i)]);
+            l.ammo = std::clamp(u.ammo - (full ? int(int64_t(std::max(0, was.shells - now.shells)) * 1000 / full) : 0), 0, 1000);
+            l.fuel = std::max(0, u.fuel - int((c.types[size_t(u.type)].motorised ? 22 : 10) * v.moving));
+            l.cell = v.any ? c.ground->cellAt(v.x, v.y) : u.cell;
+            // Not over the sea, not on a neutral's land, and no more than one square an hour.
+            if (l.cell < 0 || !c.ground->land[size_t(l.cell)] || (!c.friends(u.nation, c.owner[size_t(l.cell)]) && !c.enemies(u.nation, c.owner[size_t(l.cell)]))) l.cell = u.cell;
+            marks.push_back({s.unit, int16_t(v.dug)});
+            all.lines.push_back(l);
+        }
+        // On the map of the war two enemies do not stand on one square: who has more left keeps it, the other is next to it.
+        for (size_t a = first; a < all.lines.size(); ++a) for (size_t d = first; d < all.lines.size(); ++d) {
+            Outcome::Line &x = all.lines[a], &y = all.lines[d];
+            if (a == d || x.cell != y.cell || !c.enemies(c.units[size_t(x.unit)].nation, c.units[size_t(y.unit)].nation) || int64_t(x.cohesion) * x.men > int64_t(y.cohesion) * y.men) continue;
+            const Unit &w = c.units[size_t(x.unit)], &s = c.units[size_t(y.unit)];
+            if (w.cell != y.cell) { x.cell = w.cell; continue; }
+            if (s.cell != y.cell) { y.cell = s.cell; continue; }             // it holds on there
+        }
+    }
+    c.book(all);
+    for (auto& m : marks) if (Unit& u = c.units[size_t(m.unit)]; !u.gone_()) u.dug = m.dug;
+}
+
+// ---- Who goes, and when it is over ------------------------------------------------------------------------------
+void Fights::dismiss(Campaign& c, Fight& f, Fight::Member& m, Outcome& home) {
+    Unit& u = c.units[size_t(m.unit)];
+    u.stood.clear();
+    std::vector<int> away;
+    for (auto& s : f.tie.shares) if (s.unit == m.unit) {
+        if (s.troop < 0 && !u.gone_()) for (size_t k = 0; k < s.companies.size() && k < s.numbers.size(); ++k) {
+            const auto& q = f.battle->companies[size_t(s.companies[k])];
+            u.stood.push_back({s.numbers[k], int32_t(f.tie.x + q.x / 10), int32_t(f.tie.y + q.y / 10), int16_t(q.gone() ? 0 : q.men), int16_t(q.faceX), int16_t(q.faceY)});
+        }
+        away.insert(away.end(), s.companies.begin(), s.companies.end());
+    }
+    f.battle->leave(away);
+    std::erase_if(f.tie.shares, [&](const Share& s) { return s.unit == m.unit; });
+    m.here = false, m.menNow = u.men, m.tanksNow = u.tanks;
+    if (!u.gone_()) home.lines.push_back({m.unit, u.men, u.tanks, u.broken, u.guns, u.cohesion, u.supply, u.fatigue, u.cell, 0, u.ammo, u.fuel});
+}
+
+void Fights::part(Campaign& c) {
+    Outcome home;
+    for (auto& f : list) {
+        // Where everybody is, battalion by battalion: near enough to say who is in touch with whom.
+        struct Spot { double x, y; int side; };
+        std::vector<Spot> spots;
+        std::vector<std::pair<int, size_t>> whose;              // share, spot
+        for (size_t k = 0; k < f.tie.shares.size(); ++k) for (size_t i = 0; i < f.tie.shares[k].companies.size(); i += 2) {
+            const auto& q = f.battle->companies[size_t(f.tie.shares[k].companies[i])];
+            if (!q.gone()) whose.push_back({int(k), spots.size()}), spots.push_back({q.x / 10.0, q.y / 10.0, int(q.side)});
+        }
+        bool sides[2] = {};
+        for (auto& m : f.members) if (m.here) {
+            const Unit& u = c.units[size_t(m.unit)];
+            double near = 1e9;
+            bool pressed = false;
+            for (auto& [k, i] : whose) if (f.tie.shares[size_t(k)].unit == m.unit) for (auto& o : spots) if (o.side != spots[i].side) near = std::min(near, std::hypot(o.x - spots[i].x, o.y - spots[i].y));
+            for (auto& s : f.tie.shares) if (s.unit == m.unit) for (int i : s.companies) pressed |= !f.battle->companies[size_t(i)].gone() && f.battle->companies[size_t(i)].suppression > 60;
+            m.quiet = near < kNear || pressed ? 0 : m.quiet + 1;
+            const bool elsewhere = u.assault < 0 && (!u.path.empty() || u.mission == Mission::Withdraw || u.mission == Mission::Refuge);
+            const bool ran = u.cohesion < 200 && near > 2500;
+            if (u.gone_() || ran || (m.quiet >= 2 && elsewhere) || m.quiet >= 4) dismiss(c, f, m, home);
+            else sides[size_t(m.side)] = true;
+        }
+        // Over when one side has left, or nobody has fired for hours. By night both sides sleep, and it goes on in the morning.
+        if (sides[0] && sides[1] && (f.battle->tick - f.shot < kQuiet || c.night())) continue;
+        for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
+        ++tally.closed;
+    }
+    c.book(home, true);
+    std::erase_if(list, [](const Fight& f) { return std::none_of(f.members.begin(), f.members.end(), [](const Fight::Member& m) { return m.here; }); });
+    for (auto& f : list) recount(c, f);
+}
+
+// ---- Who comes ------------------------------------------------------------------------------------------------
+bool Fights::stage(const Campaign& c, Fight& f, const std::vector<int>& cells) {
+    double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
+    auto add = [&](double x, double y, double m) { x0 = std::min(x0, x - m), x1 = std::max(x1, x + m), y0 = std::min(y0, y - m), y1 = std::max(y1, y + m); };
+    for (int q : cells) add(c.ground->mapX(q), c.ground->mapY(q), kMargin);
+    if (f.battle) for (auto& m : f.battle->companies) if (!m.gone()) add(f.scene.x + m.x / 10.0, f.scene.y + m.y / 10.0, kEdge);
+    if (f.battle && x0 >= f.scene.x && y0 >= f.scene.y && x1 <= f.scene.x + f.battle->ground.w * 32.0 && y1 <= f.scene.y + f.battle->ground.h * 32.0) return true;
+    int tx = int(std::floor((x0 - map::kX0) / kTile)), ty = int(std::floor((y0 - map::kY0) / kTile)), w = int(std::floor((x1 - map::kX0) / kTile)) - tx + 1, h = int(std::floor((y1 - map::kY0) / kTile)) - ty + 1;
+    if (w > kMostTiles) tx += (w - kMostTiles) / 2, w = kMostTiles;
+    if (h > kMostTiles) ty += (h - kMostTiles) / 2, h = kMostTiles;
+    char name[64];
+    std::snprintf(name, sizeof name, "tiles:%d:%d:%d:%d", tx, ty, w, h);
+    if (name == f.tie.scene) return true;
+    sim::Battle stage;
+    scenario::Scene at;
+    if (!battlefield::ground(world_, name, stage, at)) return false;
+    if (f.battle) f.battle->move(stage.ground, int32_t(std::lround(f.scene.x - at.x)), int32_t(std::lround(f.scene.y - at.y)));
+    else f.battle = std::make_shared<sim::Battle>(), f.battle->ground = stage.ground;
+    f.scene = at, f.battle->scene = f.tie.scene = name, f.tie.x = at.x, f.tie.y = at.y;
+    return true;
+}
+
+void Fights::enter(Campaign& c, Fight& f, const std::vector<int>& units) {
+    const auto camp = camps(c);
+    const Sector s = c.open(units);
+    for (auto& q : s.forces) {
+        Unit& u = c.units[size_t(q.unit)];
+        u.sector = int16_t(f.id);
+        // The foe: whom it attacks, or who comes at it, or the nearest.
+        int foe = q.assault;
+        double far = 1e18;
+        if (foe < 0) for (auto& o : c.units) if (o.inField() && c.enemies(u.nation, o.nation)) if (double m = c.ground->metres(o.cell, u.cell) - (o.assault == u.cell ? 1e6 : 0); m < far) far = m, foe = o.cell;
+        if (foe < 0) foe = u.cell;
+        const deploy::Aim aim{q.assault >= 0, c.ground->mapX(foe), c.ground->mapY(foe), camp[u.nation] ? sim::Side::Poland : sim::Side::Germany};
+        for (auto& sh : deploy::put(chart_, *f.battle, f.scene, c, layout_, q.unit, aim, notes)) f.tie.shares.push_back(std::move(sh));
+        Fight::Member m;
+        m.unit = q.unit, m.side = aim.side, m.came = c.hour, m.men = m.menNow = q.men, m.tanks = m.tanksNow = q.tanks;
+        std::erase_if(f.members, [&](const Fight::Member& o) { return o.unit == q.unit && !o.here && (m.men = o.men, m.tanks = o.tanks, true); });      // back again: one account
+        f.members.push_back(m);
+    }
+    for (auto& h : f.battle->headquarters) h.study = {}, h.options.clear();
+    f.battle->changed();
+    f.shot = f.battle->tick;                                    // begun anew
+}
+
+void Fights::meet(Campaign& c) {
+    // Pairs that are about to fight: an attacker and everybody on the square he goes for.
+    const int n = int(c.units.size());
+    std::vector<int> in(size_t(n), -1);                         // index into list
+    for (size_t k = 0; k < list.size(); ++k) for (auto& m : list[k].members) if (m.here) in[size_t(m.unit)] = int(k);
+    struct Group { std::vector<int> units, fights; int men = 0, x0, y0, x1, y1; };
+    std::vector<Group> groups;
+    std::vector<int> of(size_t(n), -1);
+    auto box = [&](Group& g, int cell) { g.x0 = std::min(g.x0, c.ground->x(cell)), g.x1 = std::max(g.x1, c.ground->x(cell)), g.y0 = std::min(g.y0, c.ground->y(cell)), g.y1 = std::max(g.y1, c.ground->y(cell)); };
+    auto fresh = [&] { groups.push_back({{}, {}, 0, 1 << 20, 1 << 20, -1, -1}); return int(groups.size()) - 1; };
+    for (size_t k = 0; k < list.size(); ++k) {
+        const int g = fresh();
+        groups[size_t(g)].fights = {int(k)};
+        for (auto& m : list[k].members) if (m.here) of[size_t(m.unit)] = g, groups[size_t(g)].men += c.units[size_t(m.unit)].men, box(groups[size_t(g)], c.units[size_t(m.unit)].cell);
+    }
+    auto group = [&](int i) {
+        if (of[size_t(i)] < 0) { const int g = fresh(); of[size_t(i)] = g, groups[size_t(g)].units = {i}, groups[size_t(g)].men = c.units[size_t(i)].men, box(groups[size_t(g)], c.units[size_t(i)].cell); }
+        return of[size_t(i)];
+    };
+    for (int i = 0; i < n; ++i) {
+        const Unit& u = c.units[size_t(i)];
+        if (!u.inField() || !c.war(u.nation)) continue;
+        std::vector<int> foes;
+        if (u.assault >= 0) for (int j : c.at(u.assault)) if (c.enemies(u.nation, c.units[size_t(j)].nation)) foes.push_back(j);
+        for (int j : c.at(u.cell)) if (j > i && c.enemies(u.nation, c.units[size_t(j)].nation)) foes.push_back(j);        // ran into each other
+        for (int j : foes) {
+            const int a = group(i), b = group(j);
+            if (a == b) continue;
+            Group &x = groups[size_t(std::min(a, b))], &y = groups[size_t(std::max(a, b))];
+            // Two battles only become one on ground cut from the map; Mokra's was made by hand.
+            bool can = x.men + y.men <= kMostMen && std::max(x.x1, y.x1) - std::min(x.x0, y.x0) < kMostSquares && std::max(x.y1, y.y1) - std::min(x.y0, y.y0) < kMostSquares;
+            if (x.units.size() + y.units.size() == 2 && x.fights.empty() && y.fights.empty()) can = true;       // two alone always may
+            for (auto* g : {&x, &y}) for (int k : g->fights) can &= list[size_t(k)].tie.scene.rfind("tiles:", 0) == 0;
+            if (!can) { ++tally.refused; if (u.state != State::Away) c.units[size_t(i)].reason = Reason::Neighbours; continue; }
+            for (int k : y.units) of[size_t(k)] = std::min(a, b);
+            for (auto& v : of) if (v == std::max(a, b)) v = std::min(a, b);
+            x.units.insert(x.units.end(), y.units.begin(), y.units.end()), x.fights.insert(x.fights.end(), y.fights.begin(), y.fights.end());
+            x.men += y.men, x.x0 = std::min(x.x0, y.x0), x.x1 = std::max(x.x1, y.x1), x.y0 = std::min(x.y0, y.y0), x.y1 = std::max(x.y1, y.y1);
+            y = {{}, {}, 0, 1 << 20, 1 << 20, -1, -1};
+        }
+    }
+    std::vector<Fight> made;
+    for (auto& g : groups) {
+        std::sort(g.units.begin(), g.units.end()), std::sort(g.fights.begin(), g.fights.end());
+        if (g.fights.empty() && g.units.size() < 2) continue;
+        std::vector<int> cells;
+        for (int i : g.units) { cells.push_back(c.units[size_t(i)].cell); if (c.units[size_t(i)].assault >= 0) cells.push_back(c.units[size_t(i)].assault); }
+        Fight* f = nullptr;
+        if (g.fights.empty()) {
+            Fight q;
+            q.id = ++c.sectors, q.hour = c.hour, q.cell = c.units[size_t(g.units[0])].assault >= 0 ? c.units[size_t(g.units[0])].assault : c.units[size_t(g.units[0])].cell;
+            for (int i : g.units) if (c.units[size_t(i)].assault >= 0) { q.cell = c.units[size_t(i)].assault; break; }
+            q.name = c.place(q.cell), q.tie.sector = q.id;
+            if (!stage(c, q, cells)) { notes.push_back("no ground for a battle " + q.name); continue; }
+            q.battle->tick = c.hour * 60, q.battle->seed = c.seed ^ uint64_t(c.hour) * 1000003u ^ uint64_t(q.cell);
+            made.push_back(std::move(q)), f = &made.back(), ++tally.opened;
+        } else {
+            f = &list[size_t(g.fights[0])];
+            // The older battle keeps its number and its ground grows; the other's troops come over as they stand.
+            for (size_t k = 1; k < g.fights.size(); ++k) {
+                Fight& o = list[size_t(g.fights[k])];
+                std::vector<int> all;
+                for (Fight* q : {f, &o}) for (auto& m : q->members) if (m.here) all.push_back(c.units[size_t(m.unit)].cell);
+                all.insert(all.end(), cells.begin(), cells.end());
+                // Both on one ground, that of the first; the second is cut to the same.
+                for (auto& m : o.battle->companies) if (!m.gone()) all.push_back(std::max(0, c.ground->cellAt(o.scene.x + m.x / 10.0, o.scene.y + m.y / 10.0)));
+                stage(c, *f, all);
+                o.battle->move(f->battle->ground, int32_t(std::lround(o.scene.x - f->scene.x)), int32_t(std::lround(o.scene.y - f->scene.y)));
+                const int nc = int(f->battle->companies.size()), nh = int(f->battle->headquarters.size());
+                f->battle->absorb(std::move(*o.battle));
+                for (auto s : o.tie.shares) { for (int& i : s.companies) i += nc; if (s.hq >= 0) s.hq += nh; f->tie.shares.push_back(std::move(s)); }
+                for (auto& m : o.members) { if (m.here) c.units[size_t(m.unit)].sector = int16_t(f->id); f->members.push_back(m); }
+                f->shot = std::max(f->shot, o.shot);
+                o.members.clear(), ++tally.merged;
+            }
+            if (!g.units.empty()) ++tally.joined;
+            else if (g.fights.size() < 2) {                     // nobody new; but its troops may be near the edge
+                stage(c, *f, {});
+                continue;
+            }
+            stage(c, *f, cells);
+        }
+        enter(c, *f, g.units);
+        recount(c, *f);
+    }
+    std::erase_if(list, [](const Fight& f) { return f.members.empty(); });
+    for (auto& f : made) list.push_back(std::move(f));
+    std::sort(list.begin(), list.end(), [](const Fight& a, const Fight& b) { return a.id < b.id; });
+}
+
+bool Fights::join(Campaign& c, std::shared_ptr<sim::Battle> mokra, const scenario::Scene& at) {
+    Fight f;
+    f.tie = joinMokra(c, *mokra, at);
+    if (!f.tie.sector) return false;
+    f.id = f.tie.sector, f.name = "Mokra", f.hour = c.hour, f.scene = at, f.battle = std::move(mokra), f.shot = f.battle->tick;
+    f.battle->scene = f.tie.scene;
+    for (auto& q : f.tie.forces) {
+        if (f.cell < 0) f.cell = q.cell;
+        Fight::Member m;
+        m.unit = q.unit, m.came = c.hour, m.men = m.menNow = q.men, m.tanks = m.tanksNow = q.tanks;
+        for (auto& s : f.tie.shares) if (s.unit == q.unit && !s.companies.empty()) m.side = f.battle->companies[size_t(s.companies[0])].side;
+        f.members.push_back(m);
+    }
+    recount(c, f);
+    list.push_back(std::move(f));
+    std::sort(list.begin(), list.end(), [](const Fight& a, const Fight& b) { return a.id < b.id; });
+    return true;
+}
+
+// ---- Orders and supply from the war above ------------------------------------------------------------------------
+void Fights::serve(Campaign& c, Fight& f) {
+    sim::Battle& b = *f.battle;
+    const Ground& g = *c.ground;
+    const double w = b.ground.w * b.ground.cell, h = b.ground.h * b.ground.cell;
+    auto here = [&](double x, double y, int32_t& ox, int32_t& oy) { ox = int32_t(std::clamp(x - f.scene.x, 200.0, w - 200)), oy = int32_t(std::clamp(y - f.scene.y, 200.0, h - 200)); };
+    for (auto& m : f.members) if (m.here) {
+        const Unit& u = c.units[size_t(m.unit)];
+        const Share* s = nullptr;
+        for (auto& q : f.tie.shares) if (q.unit == m.unit && q.troop < 0) s = &q;
+        if (!s) continue;
+        // What came up by road since the last hour goes to the companies' columns, to those that lack most.
+        if (const int up = u.ammo - m.ammo; up > 0) for (int i : s->companies) if (auto& q = b.companies[size_t(i)]; !q.gone()) q.reserve = int16_t(std::min<int>(magazine(q), q.reserve + (magazine(q) - q.reserve) * up / std::max(1, 1000 - m.ammo)));
+        m.ammo = u.ammo;
+        if (s->hq < 0 || f.tie.scene == "mokra") continue;     // Mokra's staffs have their orders from history
+        const sim::Headquarters& q = b.headquarters[size_t(s->hq)];
+        sim::Mission want = sim::Mission::Hold;
+        int to = -1;
+        if (u.mission == Mission::Withdraw || u.mission == Mission::Refuge) want = sim::Mission::Withdraw;
+        else if (u.assault >= 0) want = sim::Mission::Attack, to = u.assault;
+        else if (u.mission == Mission::Attack && !u.path.empty()) want = sim::Mission::Attack;
+        if (to < 0 && want != sim::Mission::Hold) to = u.path.size() >= 2 ? u.path[u.path.size() - 2] : u.path.size() == 1 ? u.path[0] : -1;
+        if (to < 0) want = sim::Mission::Hold;                  // nowhere to go yet
+        if (want == sim::Mission::Hold) {
+            if (q.mission == sim::Mission::Hold && !q.lines.empty()) { b.direct(s->hq, q.mission, q.goalX, q.goalY, std::vector<sim::Line>(q.lines), q.start, b.tick + 24 * 60); continue; }
+            // Where it stands now, towards the enemy next to it.
+            const Middle v = middle(b, f.tie, *s);
+            if (!v.any) continue;
+            double ex = 0, ey = 0, near = 1e18;
+            for (auto& o : f.tie.shares) if (o.troop < 0 && o.unit != m.unit) for (auto& e : f.members) if (e.unit == o.unit && e.here && e.side != m.side) if (const Middle t = middle(b, f.tie, o); t.any) if (double d = std::hypot(t.x - v.x, t.y - v.y); d < near) near = d, ex = t.x, ey = t.y;
+            double fx = near < 1e17 ? (ex - v.x) / std::max(1.0, near) : 1, fy = near < 1e17 ? (ey - v.y) / std::max(1.0, near) : 0;
+            const double rx = fy, ry = -fx, half = std::clamp(double(u.men) / 16000, 0.35, 1.0) * 3700;
+            std::vector<sim::Line> lines;
+            for (double deep : {1500.0, -1200.0}) {
+                sim::Line l{};
+                here(v.x + fx * deep - rx * half, v.y + fy * deep - ry * half, l.x0, l.y0), here(v.x + fx * deep + rx * half, v.y + fy * deep + ry * half, l.x1, l.y1);
+                lines.push_back(l);
+            }
+            int32_t x, y;
+            here(v.x, v.y, x, y);
+            b.direct(s->hq, want, x, y, lines, b.tick, b.tick + 24 * 60);
+            continue;
+        }
+        int32_t x, y;
+        here(g.mapX(to), g.mapY(to), x, y);
+        // An attack ordered at night begins at first light.
+        const int day = b.tick / 1440 * 1440, dawn = b.tick % 1440 < b.weather.dawn ? day + b.weather.dawn : b.tick % 1440 > b.weather.dusk ? day + 1440 + b.weather.dawn : b.tick + 60;
+        b.direct(s->hq, want, x, y, {}, want == sim::Mission::Attack ? dawn : b.tick, b.tick + 24 * 60);
+    }
+    // Aircraft over this part of the front: the theatre's missions, as strikes on troops their side knows of. A tenth of support
+    // is a flight of nine an hour. Invented.
+    if (c.night() || c.zones().empty()) return;
+    const auto& zone = c.zones()[size_t(c.zoneOf(f.cell))];
+    for (int side = 0; side < 2; ++side) {
+        int have = 0;
+        for (auto& m : f.members) if (m.here && int(m.side) == side) if (int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) have = zone.support[k];
+        std::vector<int> marks;
+        for (size_t i = 0; i < b.companies.size(); ++i) if (const auto& q = b.companies[i]; !q.gone() && int(q.side) != side && q.knownTick >= b.tick - 120) marks.push_back(int(i));
+        for (int k = 0; k < std::min(4, have / 10) && !marks.empty(); ++k) {
+            const uint64_t r = (c.seed ^ uint64_t(c.hour) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 8 + side * 4 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull;
+            const auto& q = b.companies[size_t(marks[size_t((r >> 20) % marks.size())])];
+            b.strikes.push_back({sim::Side(side), b.tick + 1 + int((r >> 52) % 58), q.knownX / 10, q.knownY / 10, 9});
+        }
+    }
+}
+
+// ---- On disk --------------------------------------------------------------------------------------------------
+void Fights::save(savefile::File& file) const {
+    for (auto& f : list) {
+        std::ostringstream o;
+        o << "fight1 " << f.id << ' ' << f.cell << ' ' << f.hour << ' ' << f.shot << ' ' << f.members.size() << ' ' << f.counts.size() << '\n';
+        for (auto& m : f.members) o << m.unit << ' ' << int(m.side) << ' ' << m.here << ' ' << m.came << ' ' << m.quiet << ' ' << m.men << ' ' << m.tanks << ' ' << m.menNow << ' ' << m.tanksNow << ' ' << m.ammo << '\n';
+        for (auto& n : f.counts) o << n.men << ' ' << n.tanks << ' ' << n.broken << ' ' << n.wrecked << ' ' << n.guns << ' ' << n.taken << ' ' << n.shells << '\n';
+        const auto tie = f.tie.save(), battle = f.battle->save();
+        o << tie.size() << ' ' << battle.size() << ' ' << f.name << '\n';
+        std::string s = o.str();
+        std::vector<uint8_t> bytes(s.begin(), s.end());
+        bytes.insert(bytes.end(), tie.begin(), tie.end()), bytes.insert(bytes.end(), battle.begin(), battle.end());
+        file.parts.push_back({"fight:" + std::to_string(f.id), std::move(bytes)});
+    }
+}
+
+bool Fights::load(const savefile::File& file) {
+    std::vector<Fight> all;
+    for (auto& p : file.parts) {
+        if (p.name.rfind("fight:", 0) != 0) continue;
+        Fight f;
+        std::istringstream i(std::string(p.bytes.begin(), p.bytes.end()));
+        std::string magic;
+        size_t members = 0, counts = 0, tie = 0, battle = 0;
+        if (!(i >> magic >> f.id >> f.cell >> f.hour >> f.shot >> members >> counts) || magic != "fight1" || members > 1000 || counts > 5000) return false;
+        for (size_t k = 0; k < members; ++k) { Fight::Member m; int side = 0; i >> m.unit >> side >> m.here >> m.came >> m.quiet >> m.men >> m.tanks >> m.menNow >> m.tanksNow >> m.ammo, m.side = sim::Side(side & 1), f.members.push_back(m); }
+        for (size_t k = 0; k < counts; ++k) { Fight::Count n; i >> n.men >> n.tanks >> n.broken >> n.wrecked >> n.guns >> n.taken >> n.shells, f.counts.push_back(n); }
+        i >> tie >> battle, i.get(), std::getline(i, f.name);
+        if (!i) return false;
+        const size_t at = size_t(i.tellg());
+        if (at > p.bytes.size() || tie > p.bytes.size() - at || battle != p.bytes.size() - at - tie) return false;
+        const auto from = p.bytes.begin() + long(at);
+        f.battle = std::make_shared<sim::Battle>();
+        if (!f.tie.load({from, from + long(tie)}) || f.tie.shares.size() != counts || !battlefield::ground(world_, f.tie.scene, *f.battle, f.scene) || !f.battle->load({from + long(tie), p.bytes.end()})) return false;
+        for (auto& s : f.tie.shares) for (int k : s.companies) if (k < 0 || size_t(k) >= f.battle->companies.size()) return false;
+        all.push_back(std::move(f));
+    }
+    list = std::move(all);
+    return true;
+}
+
+uint64_t Fights::hash(const Campaign& c) const {
+    uint64_t h = c.hash();
+    auto mix = [&](uint64_t v) { h = (h ^ v) * 0x100000001b3ull, h ^= h >> 29; };
+    for (auto& f : list) {
+        mix(uint64_t(f.id)), mix(uint64_t(f.shot)), mix(f.battle->hash());
+        const auto t = f.tie.save();
+        mix(savefile::hash(t.data(), t.size()));
+        for (auto& m : f.members) mix(uint64_t(m.unit) << 32 ^ uint64_t(m.men)), mix(uint64_t(m.here) << 40 ^ uint64_t(m.quiet) << 20 ^ uint64_t(m.ammo));
+        for (auto& n : f.counts) mix(uint64_t(n.men) << 32 ^ uint64_t(n.shells));
+    }
+    return h;
+}
+}  // namespace battlefield

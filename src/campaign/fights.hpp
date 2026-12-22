@@ -46,6 +46,7 @@ struct Fight {
     int64_t contact = 0, firing = 0;                // company-minutes in touch with an enemy, and with weapons going: for measuring, not saved
     int led = -1;                                   // the country a player commands here: its staffs give no orders of their own, nor do those of divisions that come later
     int attacks = 0;                                // battalion-hours under orders to attack
+    int down[2] = {};                               // aircraft of each side shot down over it, as last booked
 };
 
 class Fights {

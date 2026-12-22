@@ -192,13 +192,15 @@ public:
 
     // What the battle and the campaign may ask about the ground. Any thread. All in map metres; whole lines come cut at
     // 8 km squares, each piece with the `id` of its line. Empty when europe.net is missing.
-    std::vector<Line> roads(double x0, double y0, double x1, double y1, RoadClass least = RoadClass::Track) const;      // pieces that touch the box
+    // `day`: what was open on that day of the calendar. A simulation always says it; kShown is the day of setDay(), which is the picture's.
+    static constexpr int kShown = -1000000;
+    std::vector<Line> roads(double x0, double y0, double x1, double y1, RoadClass least = RoadClass::Track, int day = kShown) const;      // pieces that touch the box
     std::vector<Line> rivers(double x0, double y0, double x1, double y1, float narrowest = 0) const;
     std::vector<Line> railBeds(double x0, double y0, double x1, double y1) const;    // with z: above height() the line runs on a bank, below it in a cutting
     std::vector<Crossing> crossings(double x0, double y0, double x1, double y1) const;      // bridges, fords, level crossings in the box
     // Bridges, their state included. The battle and the campaign set states here for the map to show; whoever keeps the
     // war saves bridgeStates() and gives it back. Slabs over brooks (under 6 m) are bridges too: ask for `shortest` to skip them.
-    std::vector<Bridge> bridges(double x0, double y0, double x1, double y1, float shortest = 0) const;
+    std::vector<Bridge> bridges(double x0, double y0, double x1, double y1, float shortest = 0, int day = kShown) const;
     bool bridge(uint64_t id, Bridge& out) const;
     void setBridge(uint64_t id, BridgeState s);
     std::vector<std::pair<uint64_t, BridgeState>> bridgeStates() const;                    // all that are not whole, by id
@@ -247,6 +249,7 @@ public:
     int day() const { return day_; }
     float built(const Fort& f) const { return share(f.from, f.to); }        // 0 to 1: times `strength`
     bool stands(uint8_t quarter) const { return !quarter || quarter <= quarter_; }       // of Line::opened
+    uint8_t quarter(int day = kShown) const;    // which of them have been opened by then
     std::vector<Base> bases;
     std::vector<Work> works;                    // change them only through setWork()
     std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer

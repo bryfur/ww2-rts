@@ -72,7 +72,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campa
 // The hand-made battle of Mokra as a sector of the war: 4th Panzer Division and the Volhynian brigade.
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.
-bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
+bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, int day, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
 // At any time, also in the middle. The divisions' men behind the line are counted in.
 campaign::Outcome settle(const campaign::Campaign& c, const Tie& t, const sim::Battle& b);
 

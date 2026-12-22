@@ -181,6 +181,18 @@ int main(int, char** argv) {
         most = std::max(most, int(fights->list.size()));
     }
     check(most > 3, "battles at once", most);
+    {   // Machines that a battle has seen fall are missing from the groups that flew there, and from the country's account.
+        Campaign w = a;
+        const uint8_t de = w.units[size_t(fights->list.front().members.front().unit)].nation;
+        int zone = -1, had = 0;
+        for (auto& q : w.wings) if (q.nation == de && q.sortie == Sortie::Support && q.zone >= 0 && q.planes > 5) { zone = q.zone; break; }
+        for (auto& q : w.wings) had += q.nation == de ? q.planes : 0;
+        const int lost_ = w.nations[de].planesLost;
+        w.shotDown({zone}, w.side(de), 3);
+        int has = 0;
+        for (auto& q : w.wings) has += q.nation == de ? q.planes : 0;
+        check(zone >= 0 && had - has == 3 && w.nations[de].planesLost - lost_ == 3, "aircraft shot down over a battle are missing afterwards", had - has);
+    }
     check(!twice, "no division is in two battles", twice);
     check(!shut, "every battle can be opened again from its file, at every hour: those that cannot", shut);
     check(!leaps, "no division in a battle leaps over a square", leaps);

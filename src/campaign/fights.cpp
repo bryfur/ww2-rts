@@ -124,6 +124,7 @@ void Fights::command(const Campaign& c, int id, uint8_t nation, bool yes) {
 }
 
 void Fights::begin(Campaign& c) {
+    chart_.on(c.hour / 24);
     book(c);
     part(c);
     meet(c);
@@ -191,12 +192,26 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
 }
 
+// The zones of the air war a battle lies in, and which of the theatre's sides one of its two is.
+static std::vector<int> sky(const Campaign& c, const Fight& f) {
+    std::vector<int> zones;
+    for (auto& m : f.members) if (m.here) zones.push_back(c.zoneOf(c.units[size_t(m.unit)].cell));
+    std::sort(zones.begin(), zones.end()), zones.erase(std::unique(zones.begin(), zones.end()), zones.end());
+    return zones;
+}
+static int flies(const Campaign& c, const Fight& f, int side) {
+    int whose = -1;
+    for (auto& m : f.members) if (m.here && int(m.side) == side) if (const int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) whose = k;
+    return whose;
+}
+
 void Fights::book(Campaign& c) {
     for (auto& f : list) bridges(c, f, false);
     Outcome all;                                                // of every battle at once: the theatre is told in one go
     struct Mark { int unit; int16_t dug; };
     std::vector<Mark> marks;
     for (auto& f : list) {
+        for (int s = 0; s < 2; ++s) if (const int n = f.battle->planes[s] - f.down[s]; n > 0) f.down[s] = f.battle->planes[s], c.shotDown(sky(c, f), flies(c, f, s), n);
         const size_t first = all.lines.size();
         for (size_t k = 0; k < f.tie.shares.size(); ++k) {
             const Share& s = f.tie.shares[k];
@@ -335,6 +350,7 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why) {
 
 int Fights::lead(Campaign& c, int unit, int tick) {
     if (int id = of(unit)) return id;
+    chart_.on(c.hour / 24);
     for (auto& k : clashes(c, c.units[size_t(unit)].nation)) {
         std::vector<int> all = k.attackers;
         all.insert(all.end(), k.defenders.begin(), k.defenders.end());
@@ -393,7 +409,7 @@ bool Fights::stage(const Campaign& c, Fight& f, const std::vector<int>& cells, c
     if (name == f.tie.scene) return true;
     sim::Battle stage;
     scenario::Scene at;
-    if (!battlefield::ground(world_, name, stage, at, &chart_)) return false;
+    if (!battlefield::ground(world_, name, stage, at, c.hour / 24, &chart_)) return false;
     if (f.battle) f.battle->move(stage.ground, int32_t(std::lround(f.scene.x - at.x)), int32_t(std::lround(f.scene.y - at.y)));
     else f.battle = std::make_shared<sim::Battle>(), f.battle->ground = stage.ground;
     c.lend(stage.bridges, camps(c)), f.battle->add(stage.bridges), f.battle->span();
@@ -521,6 +537,7 @@ void Fights::meet(Campaign& c) {
                     if (!known) job.f.members.push_back(m);
                 }
                 if (o.led >= 0) job.f.led = o.led;
+                for (int s = 0; s < 2; ++s) job.f.down[s] += o.down[s];         // absorb() adds up what the battles have counted
                 job.others.push_back(o.battle), job.ties.push_back(o.tie), job.shots.push_back(o.shot), ++tally.merged;
                 o.members.clear();                              // it goes when the hour is finished
             }
@@ -649,12 +666,10 @@ void Fights::serve(Campaign& c, Fight& f) {
     // Aircraft over this part of the front: those that fly in support of the zones it lies in, as strikes on troops their side knows
     // of. Two or three flights a day for each machine, in nines, over fourteen hours of light.
     if (c.night() || c.zones().empty()) return;
-    std::vector<int> zones;
-    for (auto& m : f.members) if (m.here) zones.push_back(c.zoneOf(c.units[size_t(m.unit)].cell));
-    std::sort(zones.begin(), zones.end()), zones.erase(std::unique(zones.begin(), zones.end()), zones.end());
+    const std::vector<int> zones = sky(c, f);
     for (int side = 0; side < 2; ++side) {
-        int whose = -1, planes = 0;
-        for (auto& m : f.members) if (m.here && int(m.side) == side) if (const int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) whose = k;
+        const int whose = flies(c, f, side);
+        int planes = 0;
         if (whose >= 0) for (int z : zones) planes += c.zones()[size_t(z)].planes[whose];
         std::vector<int> marks;
         for (size_t i = 0; i < b.companies.size(); ++i) if (const auto& q = b.companies[i]; !q.gone() && int(q.side) != side && q.knownTick >= b.tick - 120) marks.push_back(int(i));
@@ -663,7 +678,7 @@ void Fights::serve(Campaign& c, Fight& f) {
         for (int k = 0; k < flights && !marks.empty(); ++k) {
             const uint64_t r = chance(k);
             const auto& q = b.companies[size_t(marks[size_t((r >> 20) % marks.size())])];
-            b.strikes.push_back({sim::Side(side), b.tick + 1 + int((r >> 52) % 58), q.knownX / 10, q.knownY / 10, 9});
+            b.strikes.push_back({sim::Side(side), b.tick + 12 + int((r >> 52) % 47), q.knownX / 10, q.knownY / 10, 9});
         }
     }
 }
@@ -672,7 +687,7 @@ void Fights::serve(Campaign& c, Fight& f) {
 void Fights::save(savefile::File& file) const {
     for (auto& f : list) {
         std::ostringstream o;
-        o << "fight3 " << f.id << ' ' << f.cell << ' ' << f.hour << ' ' << f.shot << ' ' << f.led << ' ' << f.members.size() << ' ' << f.counts.size() << '\n';
+        o << "fight4 " << f.id << ' ' << f.cell << ' ' << f.hour << ' ' << f.shot << ' ' << f.led << ' ' << f.down[0] << ' ' << f.down[1] << ' ' << f.members.size() << ' ' << f.counts.size() << '\n';
         for (auto& m : f.members) o << m.unit << ' ' << int(m.side) << ' ' << m.here << ' ' << m.came << ' ' << m.quiet << ' ' << m.men << ' ' << m.tanks << ' ' << m.menNow << ' ' << m.tanksNow << ' ' << m.ammo << '\n';
         for (auto& n : f.counts) o << n.men << ' ' << n.tanks << ' ' << n.broken << ' ' << n.wrecked << ' ' << n.guns << ' ' << n.taken << ' ' << n.shells.size(), [&] { for (int v : n.shells) o << ' ' << v; o << '\n'; }();
         const auto tie = f.tie.save(), battle = f.battle->save();
@@ -692,7 +707,7 @@ bool Fights::load(const savefile::File& file) {
         std::istringstream i(std::string(p.bytes.begin(), p.bytes.end()));
         std::string magic;
         size_t members = 0, counts = 0, tie = 0, battle = 0;
-        if (!(i >> magic >> f.id >> f.cell >> f.hour >> f.shot >> f.led >> members >> counts) || magic != "fight3" || members > 1000 || counts > 5000) return false;
+        if (!(i >> magic >> f.id >> f.cell >> f.hour >> f.shot >> f.led >> f.down[0] >> f.down[1] >> members >> counts) || magic != "fight4" || members > 1000 || counts > 5000) return false;
         for (size_t k = 0; k < members; ++k) { Fight::Member m; int side = 0; i >> m.unit >> side >> m.here >> m.came >> m.quiet >> m.men >> m.tanks >> m.menNow >> m.tanksNow >> m.ammo, m.side = sim::Side(side & 1), f.members.push_back(m); }
         for (size_t k = 0; k < counts; ++k) { Fight::Count n; i >> n.men >> n.tanks >> n.broken >> n.wrecked >> n.guns >> n.taken; size_t k2 = 0; i >> k2; if (k2 > 100000) return false; for (int v; k2 && i >> v; --k2) n.shells.push_back(int16_t(v)); f.counts.push_back(std::move(n)); }
         i >> tie >> battle, i.get(), std::getline(i, f.name);
@@ -701,7 +716,7 @@ bool Fights::load(const savefile::File& file) {
         if (at > p.bytes.size() || tie > p.bytes.size() - at || battle != p.bytes.size() - at - tie) return false;
         const auto from = p.bytes.begin() + long(at);
         f.battle = std::make_shared<sim::Battle>();
-        if (!f.tie.load({from, from + long(tie)}) || f.tie.shares.size() != counts || !battlefield::ground(world_, f.tie.scene, *f.battle, f.scene, &chart_) || !f.battle->load({from + long(tie), p.bytes.end()})) return false;
+        if (!f.tie.load({from, from + long(tie)}) || f.tie.shares.size() != counts || !battlefield::ground(world_, f.tie.scene, *f.battle, f.scene, f.hour / 24, &chart_) || !f.battle->load({from + long(tie), p.bytes.end()})) return false;
         for (auto& s : f.tie.shares) for (int k : s.companies) if (k < 0 || size_t(k) >= f.battle->companies.size()) return false;
         all.push_back(std::move(f));
     }

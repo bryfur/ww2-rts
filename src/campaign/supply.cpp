@@ -69,6 +69,21 @@ bool Campaign::besieged(const Unit& u) const {
     return closed >= 6;
 }
 
+int Campaign::laying(uint8_t n) const { return n == soviet_ ? 9 : home && n == home.nation ? std::clamp(20 + home.metres / kMetres, 20, 60) : nations[n].skill > 0 ? 30 : 15; }
+
+// Where nobody shoots any more the lines are put back all the same: once a day, from every sound end of a line, as fast as behind a front without an enemy.
+void Campaign::relay() {
+    const Ground& g = *ground;
+    std::vector<int> next;
+    for (int c : g.landCells) if (const uint8_t o = owner[size_t(c)]; g.rail[size_t(c)] && track[size_t(c)] < 100 && o && !war(o))
+        for (int d = 0; d < 8; ++d) if (const int q = g.rail[size_t(c)] >> d & 1 ? g.step(c, d) : -1; q >= 0 && track[size_t(q)] >= 100 && !enemies(o, owner[size_t(q)])) { next.push_back(c); break; }
+    for (int c : next) {
+        auto down = std::find_if(bridges.begin(), bridges.end(), [&](const Bridge& b) { return b.cell == c && b.rail && b.state == Bridge::Blown && !b.battle; });
+        if (down != bridges.end()) mend(*down, 24);
+        else track[size_t(c)] = uint8_t(std::min(100, track[size_t(c)] + laying(owner[size_t(c)]) * 2 * 4));
+    }
+}
+
 void Campaign::supplies() {
     const Ground& g = *ground;
     const int age = warAge();
@@ -120,7 +135,7 @@ void Campaign::supplies() {
                     // First the bridge, if one is down there. Only while they are there does it go on.
                     if (auto down = std::find_if(bridges.begin(), bridges.end(), [&](const Bridge& b) { return b.cell == q && b.rail && b.state == Bridge::Blown && !b.battle; }); down != bridges.end()) { mend(*down, 6); continue; }
                     // the Soviet Union also has to change the gauge. Without an enemy left they get on twice as fast.
-                    int rate = (o2 == soviet_ ? 9 : home && o2 == home.nation ? std::clamp(20 + home.metres / kMetres, 20, 60) : nations[o2].skill > 0 ? 30 : 15) * (quiet_[o2] ? 2 : 1);
+                    int rate = laying(o2) * (quiet_[o2] ? 2 : 1);
                     track[size_t(q)] = uint8_t(std::min(100, track[size_t(q)] + rate));
                 }
             }

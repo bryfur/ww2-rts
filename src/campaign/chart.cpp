@@ -49,7 +49,8 @@ std::atomic<uint64_t> Chart::made_{0};
 
 // ---- Sheets ---------------------------------------------------------------------------------------------------
 std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
-    const uint64_t key = uint64_t(uint32_t(y)) << 32 | uint32_t(x);
+    const uint8_t open = world_.quarter(day_);
+    const uint64_t key = (uint64_t(uint32_t(y)) << 32 | uint32_t(x)) ^ uint64_t(open) << 55;
     {
         std::lock_guard lock(mutex_);
         if (auto it = sheets_.find(key); it != sheets_.end()) return it->second.used = ++clock_, it->second.sheet;
@@ -66,7 +67,7 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
             s->cover[size_t(j * N + i)] = k == map::Tree ? sim::Wood : k == map::Built ? sim::Buildings : k == map::Water ? sim::Water : sim::Open;
         }
         const double x0 = map::kX0 + x * kSheet, y0 = map::kY0 + y * kSheet;
-        for (const map::Line& l : world_.roads(x0, y0, x0 + kSheet, y0 + kSheet)) for (size_t i = 0; i + 1 < l.size(); ++i) {
+        for (const map::Line& l : world_.roads(x0, y0, x0 + kSheet, y0 + kSheet, map::RoadClass::Track, day_)) for (size_t i = 0; i + 1 < l.size(); ++i) {
             const Piece p{float(l.xy[2 * i] - x0), float(l.xy[2 * i + 1] - y0), float(l.xy[2 * i + 2] - x0), float(l.xy[2 * i + 3] - y0), l.cls};
             const double len = std::hypot(p.x1 - p.x0, p.y1 - p.y0);
             if (len < 0.1) continue;
@@ -106,10 +107,11 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
 }
 // The sheet a place is on, without a lock when this thread has just been there.
 const Chart::Sheet& Chart::here(double x, double y, size_t& cell) {
-    static thread_local struct Held { uint64_t of = 0; int x = 0, y = 0; std::shared_ptr<const Sheet> s; } held[16];
+    static thread_local struct Held { uint64_t of = 0; int x = 0, y = 0, open = 0; std::shared_ptr<const Sheet> s; } held[16];
     const int i = sheetOf(x, map::kX0), j = sheetOf(y, map::kY0);
     Held& h = held[(i & 3) + 4 * (j & 3)];
-    if (h.of != serial_ || h.x != i || h.y != j) h = {serial_, i, j, sheet(i, j)};
+    const int open = world_.quarter(day_);
+    if (h.of != serial_ || h.x != i || h.y != j || h.open != open) h = {serial_, i, j, open, sheet(i, j)};
     cell = size_t(std::clamp(int((y - map::kY0 - j * kSheet) / kCell), 0, N - 1) * N + std::clamp(int((x - map::kX0 - i * kSheet) / kCell), 0, N - 1));
     return *h.s;
 }
@@ -258,7 +260,7 @@ std::vector<int32_t> Chart::trainLine(const sim::Ground& g, const scenario::Scen
 std::shared_ptr<const Way> Chart::way(Point a, Point b) { return find(a, b, false); }
 std::shared_ptr<const Way> Chart::line(Point a, Point b) { return find(a, b, true); }
 std::shared_ptr<const Way> Chart::find(Point a, Point b, bool rails) {
-    const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y), rails};
+    const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y), rails, world_.quarter(day_)};
     {
         std::lock_guard lock(mutex_);
         if (auto it = ways_.find(key); it != ways_.end()) return it->second.used = ++clock_, it->second.way;

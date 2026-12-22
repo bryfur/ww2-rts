@@ -10,9 +10,9 @@ namespace campaign {
 void Campaign::rights() {
     const Ground& g = *ground;
     law = g.home;
+    edge_.clear();                                              // borders may be somewhere else now
     if (holders.empty() || g.area.size() != g.size()) return;
     for (int c : g.landCells) if (const uint8_t a = g.area[size_t(c)]; a < holders.size() && holders[a] != kAsBegun) law[size_t(c)] = holders[a];
-    edge_.clear();                                              // borders are somewhere else now
 }
 
 void Campaign::allow(uint8_t land, uint8_t guest, bool yes) {
@@ -32,20 +32,25 @@ void Campaign::peace(uint8_t a, uint8_t b) {
     }
     allow(a, b, true), allow(b, a, true);                       // until everybody has marched home
     guests.push_back({hour + 24 * 30, a, b});
-    for (Unit& u : units) if ((u.nation == a || u.nation == b) && !u.gone_() && !war(u.nation)) {
-        u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
-        if (u.inField() && law[size_t(u.cell)] != u.nation) goHome(u);
+    // Whoever stands on the other's land goes home, whatever other wars his country has: an enemy beaten long ago stays one on paper.
+    for (Unit& u : units) if ((u.nation == a || u.nation == b) && !u.gone_()) {
+        const bool his = u.inField() && law[size_t(u.cell)] == (u.nation == a ? b : a);
+        if (!war(u.nation) || his) u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
+        if (his || (u.inField() && !war(u.nation) && law[size_t(u.cell)] != u.nation)) goHome(u);
     }
     rebuild();
+}
+
+// Sent home: neither killed nor taken.
+void Campaign::disband(Unit& u) {
+    u.men = 0, u.tanks = u.broken = u.guns = 0, u.lost = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;
+    u.train = Rail::None, u.state = State::Disbanded;
 }
 
 void Campaign::stops(uint8_t nation, bool home, bool truce, const std::string& text) {
     Nation& a = nations[nation];
     if (a.fallen) return;
-    if (home) for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.state != State::Away) {
-        u.men = 0, u.tanks = u.broken = u.guns = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;
-        u.train = Rail::None, u.state = State::Disbanded;
-    }
+    if (home) for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.state != State::Away) disband(u);     // who is in a battle, when he comes out of it: rest()
     if (home) for (Wing& w : wings) if (w.nation == nation) w.planes = w.ready = 0;
     a.fallen = true;                                            // whoever has not gone home is taken prisoner within the hour
     if (home) a.rearLeft = 0; else rearGoes(nation, a.rearLeft, false);
@@ -101,9 +106,7 @@ void Campaign::handOver() {
                 u.nation = h.to, u.hq = int16_t(hq), u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.held = false;
             } else if (h.army == Terms::Keeps && left) goHome(u);
             else {                                              // sent home: neither killed nor taken, and the weapons stay where the land is
-                a.start -= u.start;
-                u.men = 0, u.tanks = u.broken = u.guns = 0, u.lost = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;
-                u.train = Rail::None, u.state = State::Disbanded;
+                a.start -= u.start, disband(u);
             }
         }
         if (!left) {

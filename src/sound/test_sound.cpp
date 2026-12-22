@@ -256,7 +256,7 @@ void keptWell(const Bank& bank) {
     }
     check(std::fabs(off) < 0.5, (std::string("kept at fewer samples, as loud as before; most off: ") + which).c_str(), off, "dB");
     check(out < -20, (std::string("what is left out against the whole; most: ") + whose).c_str(), out, "dB");
-    check(bytes < 62e6, "kept in all", double(bytes) / 1e6, "MB");
+    check(bytes < 64e6, "kept in all, with the voices", double(bytes) / 1e6, "MB");
 }
 
 void bankAlone(const Bank& bank) {

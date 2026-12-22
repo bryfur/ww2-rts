@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iterator>
+#include <tuple>
 
 namespace physics {
 namespace {
@@ -55,9 +57,25 @@ void Earth::enter(uint64_t owner, const Owner& o, bool in) {
             if (list.empty()) index_.erase(name(i, j));
         }
     }
-    soil(o.x0, o.y0, o.x1, o.y1);
 }
+void Earth::soil(const Dig& d) {
+    const double r = double(reach(d)), a = double(std::fabs(d.ax)) + r, b = double(std::fabs(d.ay)) + r;
+    soil(d.x - a, d.y - b, d.x + a, d.y + b);
+}
+// What it had already and has again stays as it is: a company that digs one hole more costs one hole.
 void Earth::set(uint64_t owner, std::vector<Dig> digs) {
+    auto name_ = [](const Dig& d) { return std::tie(d.x, d.y, d.ax, d.ay, d.r, d.depth, d.rim, d.wall, d.bare, d.soot, d.id); };
+    auto before = [&](const Dig& a, const Dig& b) { return name_(a) < name_(b); };
+    std::sort(digs.begin(), digs.end(), before);
+    {
+        static const std::vector<Dig> none;
+        const auto it = owners_.find(owner);
+        std::vector<Dig> had = it == owners_.end() ? none : it->second.digs, changed;
+        std::sort(had.begin(), had.end(), before);
+        std::set_symmetric_difference(had.begin(), had.end(), digs.begin(), digs.end(), std::back_inserter(changed), before);
+        if (changed.empty()) return;
+        for (const Dig& d : changed) soil(d);
+    }
     if (const auto it = owners_.find(owner); it != owners_.end()) {
         for (const Dig& d : it->second.digs) mark(d, -1);
         enter(owner, it->second, false), owners_.erase(it);
@@ -75,10 +93,10 @@ void Earth::add(uint64_t owner, const Dig& d) {
     const auto it = owners_.find(owner);
     if (it == owners_.end()) { set(owner, {d}); return; }
     Owner& o = it->second;
-    if (d.x - a >= o.x0 && d.x + a <= o.x1 && d.y - b >= o.y0 && d.y + b <= o.y1) o.digs.push_back(d), mark(d, 1), soil(d.x - a, d.y - b, d.x + a, d.y + b);
+    if (d.x - a >= o.x0 && d.x + a <= o.x1 && d.y - b >= o.y0 && d.y + b <= o.y1) o.digs.push_back(d), mark(d, 1), soil(d);
     else {                                                      // it reaches further than the others
         enter(owner, o, false);
-        o.digs.push_back(d), mark(d, 1);
+        o.digs.push_back(d), mark(d, 1), soil(d);
         o.x0 = std::min(o.x0, d.x - a), o.x1 = std::max(o.x1, d.x + a), o.y0 = std::min(o.y0, d.y - b), o.y1 = std::max(o.y1, d.y + b);
         enter(owner, o, true);
     }

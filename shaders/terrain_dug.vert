@@ -4,7 +4,7 @@
 #include "land.glsl"
 #include "tiles.glsl"
 #include "ground.glsl"
-// One square of the land's mesh in which something is dug, in 16 x 16 or fewer pieces. It lies on the same two triangles, so that it joins its neighbours.
+// One square of the land's mesh in which something is dug, in 32 x 32 or fewer pieces. It lies on the same two triangles, so that it joins its neighbours.
 layout(set = 1, binding = 2, std430) readonly buffer Squares { uint s[]; } squares;       // tile | column << 12 | row << 18 | how many pieces << 24
 CONSTANTS { uint first; } from;                                     // where this frame's tiles begin
 layout(location = 0) out vec2 vP;

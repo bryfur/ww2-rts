@@ -56,6 +56,7 @@ private:
     struct Owner { std::vector<Dig> digs; double x0, y0, x1, y1; };
     void mark(const Dig& d, int by);                            // quads_
     void soil(double x0, double y0, double x1, double y1);      // to be made anew
+    void soil(const Dig& d);
     void enter(uint64_t owner, const Owner& o, bool in);
     void fill(int level, int bx, int by);                       // a block, counted from kShift
     static float reach(const Dig& d) { return d.r * 2.4f + 0.3f; }

@@ -44,7 +44,7 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
         for (int x = 0; x + 1 < W; ++x) ::square(idx, x, y, W);
     indexCount_ = uint32_t(idx.size());
     std::vector<uint32_t> pieces;
-    for (int k = 0; k < 3; ++k) {
+    for (int k = 0; k < 4; ++k) {
         pieceFirst_[k] = uint32_t(pieces.size());
         for (int y = 0; y < kPieces[k] + 2; ++y) for (int x = 0; x < kPieces[k] + 2; ++x) ::square(pieces, x, y, kPieces[k] + 3);
         pieceCount_[k] = uint32_t(pieces.size()) - pieceFirst_[k];
@@ -478,7 +478,7 @@ void Terrain::dig(const Camera& cam) {
         const float g = d.size / 8;
         for (int k = 0; k < 64; ++k) {
             const float x = d.origin[0] + g * float(k % 8), y = d.origin[1] + g * float(k / 8), q = distance(x, y, x + g, y + g, z0, z1);
-            pieces[k] = uint8_t(q < far * 0.25f ? 1 : q < far * 0.5f ? 2 : q < far ? 3 : 0);
+            pieces[k] = uint8_t(q < far * 0.125f ? 1 : q < far * 0.25f ? 2 : q < far * 0.5f ? 3 : q < far ? 4 : 0);
         }
         const bool same = t.key == key && t.changes == earth.changes() && std::equal(pieces, pieces + 64, t.pieces, [](uint8_t a, uint8_t b) { return !a == !b; });
         std::copy(pieces, pieces + 64, t.pieces);
@@ -522,7 +522,7 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     if (!cuts) return;
     gpu_->indices(cutIndex_);
     for (uint32_t k = 0; k < cuts; ++k) if (const Cut& t = cuts_[cut_[k]]; t.count) gpu_->drawIndexed(t.count, 1, uint32_t(cut_[k]) * kMesh, 0, s.first + k);
-    for (int k = 0; k < 3; ++k) if (!squares_[k].empty()) {
+    for (int k = 0; k < 4; ++k) if (!squares_[k].empty()) {
         auto q = gpu_->alloc<uint32_t>(squares_[k].size());
         std::memcpy(q.map, squares_[k].data(), squares_[k].size() * 4);
         gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land});

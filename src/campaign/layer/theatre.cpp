@@ -4,6 +4,7 @@
 #include "app/game.hpp"
 #include "stage.hpp"
 #include "campaign/battlefield.hpp"
+#include "campaign/fights.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/savefile.hpp"
 #include <SDL3/SDL.h>
@@ -53,7 +54,16 @@ private:
     static constexpr int kStaff = Game::kStaffKey;
 
     void owners(View& v);
-    void battles(View& v, Game& g);
+    // The war fought by companies: campaign/fights.hpp
+    bool run(Game& g, int to);                                  // brings everything to this second; false: come back, fields are being made
+    bool hours(Game& g, int hour);
+    void told(Game& g);                                         // what Fights has to say
+    void still(Game& g);                                        // waits for those
+    void lay(Game& g);                                          // the table: which battle the interface wants on it
+    void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
+    void obey(Game& g);                                         // commands taken and given back
+    void list(Game& g);
+    void afresh(Game& g);                                       // another war: forget what was drawn of the last
     void fronts();
     void sighted();
     void counters(View& v, Game& g);
@@ -78,8 +88,10 @@ private:
     bool all_ = false, supply_ = false;
     battlefield::Layout unfold_;                                // how divisions unfold into companies
     Stage stage_;                                               // the divisions near the camera, company by company
-    battlefield::Tie tie_;                                      // the open battle and its sector of the war; sector 0: none
-    int tied_ = -1, shot_ = 0;                                  // Game::battles it belongs to; the last minute somebody fired
+    std::unique_ptr<battlefield::Fights> fights_;
+    bool eve_ = false, asked_ = false;                          // Mokra stands ready and is not joined to the war yet; the interface says by Game::focus what it wants
+    int hands_ = 4;                                             // threads for the battles
+    std::unordered_map<int, Stand> names_;                      // [Fight::id]: who its companies are; no more of it is filled in
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
     Pipeline counter_, line_;
 };
@@ -98,10 +110,16 @@ void Theatre::init(View& v, Game& g) {
     if (!ground_ || !readStart(findFiles("."), v.world, ground_, *war, error, notes)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
     if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
     for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
-    start_ = war->save();
     if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
     else stage_.init(v.world, unfold_, g);
+    war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
+    start_ = war->save();
     war_ = std::move(war);
+    fights_ = std::make_unique<battlefield::Fights>(v.world, unfold_);
+    hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8), fights_->threads = hands_;
+    eve_ = g.now() != nullptr;
+    g.runner = [this, &g](int to) { return run(g, to); };
+    g.settle = [this, &g] { still(g), lay(g); };
     drawn_ = ground_->home;
     g.war = war_.get(), g.nation = player_;
 }
@@ -121,14 +139,11 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 void Theatre::update(View& v, Game& g) {
     g.war = war_.get();
     if (!war_) return;
-    // Catch up with the clock: at once when far behind (a screenshot, a long jump), a slice of a frame at a time otherwise.
-    int due = int(g.minutes() / 60);
-    if (due < war_->hour - 1) war_->load(start_), version_ = -1, seenHour_ = -1, stage_.clear(g), memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1;       // the clock was put back: begin again
-    if (g.front && g.paused && war_->hour <= 4) due = war_->hour;               // the eve lasts until the player lets the clock run
-    const bool jump = due - war_->hour > 24;
-    auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
-    while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
-    battles(v, g);
+    if ((g.seconds() - 1) / 3600 < war_->hour - 1) begin(g);         // the clock was put back: begin again
+    if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
+    if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
+    if (fights_ && !fights_->busy()) obey(g);
+    lay(g), near(v, g);
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
@@ -136,106 +151,176 @@ void Theatre::update(View& v, Game& g) {
         return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
     }, [&](int i) {                                             // Mokra stands on the table before the war has begun and its two divisions are told
         const Unit& u = war_->units[size_t(i)];
-        return u.state == State::Away || (g.now() && tied_ != g.battles && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
+        return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }
 
 // ---- On disk ---------------------------------------------------------------------------------------------------
+void Theatre::afresh(Game& g) {
+    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
+    g.fights.clear(), g.commands.clear(), g.focus = -1, asked_ = false;
+}
 void Theatre::begin(Game& g) {
     if (!war_) return;
-    war_->load(start_);
-    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
+    still(g);
+    war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
+    afresh(g), eve_ = true;                                     // Mokra is laid on the table after this
 }
-// A battle that can write itself down goes into the file as it stands. One that cannot is booked as if it ended now: its
-// divisions are back in the line when the file is opened, and can be led again.
 void Theatre::save(Game& g, savefile::File& f) {
     if (!war_) return;
-    if (!g.now() || !tie_.sector) {
-        f.parts.push_back({"theatre", war_->save()});
-        if (g.now()) f.parts.push_back({"eve", {1}});           // Mokra stands ready, and the war has not begun
-        return;
-    }
-    auto keep = [&](const auto& battle) {
-        if constexpr (requires { battle.save(); }) {
-            f.parts.push_back({"theatre", war_->save()}), f.parts.push_back({"battle", battle.save()}), f.parts.push_back({"tie", tie_.save()});
-            f.parts.push_back({"place", std::vector<uint8_t>(g.place.begin(), g.place.end())});
-            return true;
-        } else return false;
-    };
-    if (keep(*g.now())) return;
-    Campaign c = *war_;
-    c.close(battlefield::settle(c, tie_, *g.now()));
-    f.parts.push_back({"theatre", c.save()});
+    still(g);
+    const int now = g.seconds();
+    f.parts.push_back({"theatre", war_->save()}), fights_->save(f);
+    f.parts.push_back({"clock", {uint8_t(now), uint8_t(now >> 8), uint8_t(now >> 16), uint8_t(now >> 24)}});
+    if (eve_ && g.now()) f.parts.push_back({"eve", {1}});       // Mokra stands ready, and the war has not begun
 }
 bool Theatre::load(Game& g, const savefile::File& f) {
-    const savefile::Part* p = f.find("theatre");
+    const savefile::Part *p = f.find("theatre"), *clock = f.find("clock");
     if (!war_ || !p) return !war_;
-    auto resume = [&](auto battle, battlefield::Tie& tie, scenario::Scene& at) {        // before anything is changed: can the battle be read?
-        if constexpr (requires { battle->load(f.find("battle")->bytes); }) {
-            if (!g.world || !f.find("tie") || !tie.load(f.find("tie")->bytes) || !battlefield::ground(*g.world, tie.scene, *battle, at) || !battle->load(f.find("battle")->bytes)) battle.reset();
-        } else battle.reset();
-        return battle;
-    };
-    battlefield::Tie tie;
-    scenario::Scene at;
-    std::unique_ptr<sim::Battle> battle;
-    if (f.find("battle") && !(battle = resume(std::make_unique<sim::Battle>(), tie, at))) return false;
+    if (!clock || clock->bytes.size() != 4 || !g.world) return false;
+    auto fights = std::make_unique<battlefield::Fights>(*g.world, unfold_);
+    if (!fights->load(f)) return false;
+    still(g);
     if (!war_->load(p->bytes)) return false;
+    fights_ = std::move(fights), fights_->threads = hands_;
     g.leave();                                                  // whatever was being fought belongs to the war that was on the table
-    g.clock(double(f.head.minutes));
-    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
-    if (battle) {
-        const savefile::Part* name = f.find("place");
-        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles, stage_.dress(g.stands[0], tie_, *war_);
-    } else if (f.find("eve") && g.world) g.startMokra(*g.world);
+    const auto& b = clock->bytes;
+    g.clock(b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24);
+    afresh(g), eve_ = f.find("eve") != nullptr;
+    if (eve_) g.startMokra(*g.world);
+    list(g);
     return true;
 }
 
 // ---- Battles of companies ------------------------------------------------------------------------------------
-// A battle belongs to the war: its divisions are away there while it is fought, and come back with what is left of them.
-void Theatre::battles(View& v, Game& g) {
+// The war up to this full hour: its staffs first, then who fights whom. False when fields are being made and nobody is to wait.
+bool Theatre::hours(Game& g, int hour) {
     Campaign& c = *war_;
-    auto finish = [&](const char* why) {
-        if (g.now() && tie_.sector && tied_ == g.battles) {
-            const Outcome o = battlefield::settle(c, tie_, *g.now());
-            deploy::leave(c, unfold_, tie_, *g.now());
-            c.close(o);
-            std::string line = "battle " + g.place + " over, " + why;
-            for (auto& l : o.lines) line += "; " + c.units[size_t(l.unit)].name + " " + std::to_string(l.men) + " men, " + std::to_string(l.tanks) + " tanks";
-            g.report(line);
+    for (;;) {
+        if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
+        if (c.hour >= hour) return true;
+        c.step();
+        if (c.hour < 5) continue;                               // war is declared in the hour before
+        if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
+            eve_ = false;
+            if (auto b = g.laid()) {
+                if (fights_->join(c, b, g.scene)) g.report("battle " + g.place + " joined"); else g.leave();
+            }
         }
-        g.leave(), tie_ = {}, tied_ = -1;
-    };
-    if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
-        if (c.hour < 5) return;
-        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), deploy::recognise(tie_, c, unfold_, *g.now()), stage_.dress(g.stands[0], tie_, c), tied_ = g.battles, shot_ = g.now()->tick;
-        g.report("battle " + g.place + " joined");
+        fights_->begin(c);
     }
-    if (g.now()) {
-        for (auto& k : g.now()->companies) if (k.fired) { shot_ = g.now()->tick; break; }
-        if (g.handOver) finish("handed over");
-        else if (g.now()->tick - shot_ > 6 * 60) finish("quiet");           // six hours without a shot: the night, or nobody left
+}
+bool Theatre::run(Game& g, int to) {
+    if (!war_ || !fights_) return true;
+    if (!hours(g, (to - 1) / 3600)) return false;
+    if (eve_) if (auto b = g.laid()) while (b->seconds() < to) { *g.laid(true) = *b; if (!b->beat && to - b->seconds() >= 60) b->step(); else b->pulse(); }
+    fights_->reach(to, hands_);
+    hours(g, to / 3600);                                        // a full hour at once, though the next minute may have to wait for the fields
+    lay(g);
+    return true;
+}
+void Theatre::still(Game& g) {
+    if (!fights_ || !fights_->busy()) return;
+    fights_->finish(*war_), names_.clear();
+    told(g);
+}
+void Theatre::told(Game& g) {
+    for (auto& w : fights_->journal) g.report(w);
+    for (auto& w : fights_->notes) g.report(w);
+    fights_->journal.clear(), fights_->notes.clear(), list(g);
+}
+
+void Theatre::lay(Game& g) {
+    if (!fights_ || eve_) return;
+    if (g.focus >= 0) asked_ = true;
+    const int want = g.focus >= 0 ? g.focus : asked_ ? -1 : g.tableKey();      // as long as nobody has asked for one, the first stays
+    auto* f = want >= Stand::kBattle ? fights_->find(want - Stand::kBattle) : nullptr;
+    if (!f) {                                                   // it is over, or nothing is wanted
+        g.focus = -1, g.leave();
+        return;
     }
-    g.handOver = false;
-    if (g.takeOver >= 0) {
+    f->watched = true;
+    if (!f->before || f->before->companies.size() != f->battle->companies.size()) f->before = std::make_shared<sim::Battle>(*f->battle);
+    g.table(want, f->before, f->battle, f->scene, f->name);
+}
+
+void Theatre::near(const View& v, Game& g) {
+    std::erase_if(g.stands, [&](const Stand& s) { return s.fought && s.key != g.tableKey(); });
+    if (!fights_ || eve_) return;
+    size_t place = g.now() ? 1 : 0;
+    for (auto& f : fights_->list) {
+        const double w = f.battle->ground.w * 32.0, h = f.battle->ground.h * 32.0;
+        const double off = std::hypot(std::max(0.0, std::abs(v.camera.x - f.scene.x - w / 2) - w / 2), std::max(0.0, std::abs(v.camera.y - f.scene.y - h / 2) - h / 2));
+        const bool laid = Stand::kBattle + f.id == g.tableKey();
+        f.watched = laid || (v.camera.dist < Game::kHandOverFar && off < 30000 + v.camera.dist);
+        if (!f.watched) { f.before.reset(); continue; }
+        if (!f.before || f.before->companies.size() != f.battle->companies.size()) f.before = std::make_shared<sim::Battle>(*f.battle);
+        // Who its companies are and what they wear: worked out again when somebody has come.
+        Stand& known = names_[f.id];
+        if (known.ids.size() != f.battle->companies.size()) known.now = f.battle, stage_.dress(known, f.tie, *war_), known.now.reset();
+        auto wear = [&](Stand& s) { s.ids = known.ids, s.outfits = known.outfits, s.nations = known.nations; };
+        if (laid) { if (!g.stands.empty()) wear(g.stands[0]); continue; }
+        Stand s;
+        s.key = Stand::kBattle + f.id, s.before = f.before, s.now = f.battle, s.between = g.between(), s.scene = f.scene, s.fought = true, s.name = f.name, wear(s);
+        g.stands.insert(g.stands.begin() + long(place++), std::move(s));
+    }
+}
+
+void Theatre::obey(Game& g) {
+    if (g.takeOver >= 0) {                                      // the older way to ask: the fight this division is in
         const int who = std::exchange(g.takeOver, -1);
-        for (auto& k : battlefield::clashes(c, player_)) {
-            auto in = [&](const std::vector<int>& l) { return std::find(l.begin(), l.end(), who) != l.end(); };
-            if (!in(k.attackers) && !in(k.defenders)) continue;
-            if (g.now()) finish("left");
-            std::string error;
-            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error, int(g.minutes()));
-            if (!f.battle) { g.report("no battle: " + error); return; }
-            f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
-            tie_ = std::move(f.tie), shot_ = f.battle->tick;
-            g.enter(std::move(f.battle), f.scene, c.place(k.cell)), tied_ = g.battles;
-            stage_.dress(g.stands[0], tie_, c);
-            g.report("battle " + g.place + ": " + std::to_string(g.now()->companies.size()) + " companies");
-            return;
+        int id = fights_->of(who);
+        if (!war_->companies && !id) {                          // one at a time: the one on the table goes back to the theatre
+            if (g.now()) fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave();
+            if ((id = fights_->lead(*war_, who, g.tick()))) {
+                auto* f = fights_->find(id);
+                f->watched = true, f->before = std::make_shared<sim::Battle>(*f->battle);
+                g.table(Stand::kBattle + id, f->before, f->battle, f->scene, f->name);
+                g.report("battle " + f->name + ": " + std::to_string(f->battle->companies.size()) + " companies");
+            }
+            names_.clear(), told(g);
+            if (id) return;
         }
-        g.report("no battle: that division is in no fight");
+        if (id) g.focus = Stand::kBattle + id, g.commands.push_back({g.focus, true});
+        else g.report("no battle: that division is in no fight");
     }
+    if (std::exchange(g.handOver, false) && g.now()) {
+        if (war_->companies) g.commands.push_back({g.tableKey(), false});
+        else fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave(), told(g);
+    }
+    for (auto& k : std::exchange(g.commands, {})) {
+        auto* f = fights_->find(k.key - Stand::kBattle);
+        if (!f) continue;                                       // it is over
+        auto& b = *f->battle;
+        if (!k.mine) {                                          // what he held goes back to its battalions, and they to their staffs
+            std::vector<int> held;
+            for (size_t i = 0; i < b.companies.size(); ++i) if (b.companies[i].side == g.player && b.companies[i].held) held.push_back(int(i));
+            b.release(held);
+            for (auto& n : b.battalions) if (n.side == g.player) n.held = false;
+        }
+        fights_->command(f->id, int(g.player), k.mine);
+        g.report((k.mine ? "command taken: " : "command given back: ") + f->name);
+        list(g);
+    }
+}
+
+void Theatre::list(Game& g) {
+    g.fights.clear();
+    if (!war_->companies) return;                               // one battle at a time: the interface asks for it by the older way, takeOver and handOver
+    for (auto& f : fights_->list) {
+        Game::Fight q;
+        q.key = Stand::kBattle + f.id, q.name = f.name, q.cell = f.cell, q.hour = f.hour;
+        for (auto& m : f.members) {
+            const bool ours = m.side == g.player;
+            if (m.here) (ours ? q.ours : q.theirs).push_back(m.unit);
+            auto& s = ours ? q.us : q.them;
+            s.men += m.men, s.tanks += m.tanks, s.menNow += m.menNow, s.tanksNow += m.tanksNow;
+        }
+        q.mine = f.led == int(g.player);
+        g.fights.push_back(std::move(q));
+    }
+    std::stable_sort(g.fights.begin(), g.fights.end(), [](const Game::Fight& a, const Game::Fight& b) { return a.us.menNow + a.them.menNow > b.us.menNow + b.them.menNow; });
 }
 
 // ---- Whose land -----------------------------------------------------------------------------------------------

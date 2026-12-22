@@ -376,7 +376,7 @@ class Model:
     FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 26, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14, 'wheel': 9}, 3: {'hull': 58, 'turret': 26, 'track': 8, 'wheel': 5}}
 
     def build(self):
-        root = bpy.data.collections.new(self.name); root['kind'] = self.kind; bpy.context.scene.collection.children.link(root)
+        root = bpy.data.collections.new(self.name); root['kind'] = self.kind; [root.__setitem__(k, v) for k, v in self.flags.items()]; bpy.context.scene.collection.children.link(root)
         c = bpy.data.collections.new(self.name + '_0'); root.children.link(c)
         parent, origin, obs = dict(self.parent), {n: m.origin for n, m in self.parts.items()}, {}
         def put(n, data, coll, suffix=''):
@@ -399,7 +399,8 @@ class Model:
             f = bpy.data.collections.new(f'{self.name}_{level}'); root.children.link(f); self.levels[level] = f; count = {}
             for n, m in self.parts.items():
                 if n.startswith('spare_') and level == 3: continue
-                if n.startswith('track_') and self.slab and level == 1:
+                if n == self.thrown and level == 1: me = m.data(self.materials, 1, 60)
+                elif n.startswith('track_') and self.slab and level == 1:
                     me = self.far_band(n, most['track'], 1 if n == 'track_l' else -1).data(self.materials)
                 elif n.startswith(('wheel_', 'spare_')) and (level == 1 or not self.slab or n in self.free): me = self.far_wheel(m, self.most.get(('wheel', level), most['wheel']), level).data(self.materials)
                 elif n.startswith('track_') and self.slab:
@@ -417,7 +418,7 @@ class Model:
             print(f'   level {level}: {sum(count.values())}', count)
         return root
 
-    kind = 'vehicle'
+    kind, flags, size, thrown = 'vehicle', {}, None, None        # flags: properties of the collection; size of the texture, if not the usual; thrown: a track that lies on the ground
     slab, most, free = None, {}, ()        # free: wheels on tyres beside a track
 
     def far_wheel(self, m, n, level=1):

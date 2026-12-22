@@ -15,14 +15,18 @@ const uint HOUSE = 5u, TREE = 6u;
 // that share of the points is drawn, so that a bare crown becomes a grey haze through which the ground shows. Returns 1 or 0.
 float twigs(float a, vec2 uv) {
     float coarse = log2(max(length(dFdx(uv)), length(dFdy(uv))) * 2048.0);
-    return step(mix(0.5, 0.04 + 0.92 * unit(hash(ivec2(gl_FragCoord.xy), 6u)), smoothstep(0.3, 1.6, coarse)), a * (1.0 + 0.5 * smoothstep(0.3, 1.6, coarse)));
+    vec2 p = floor(gl_FragCoord.xy) + 5.0 * floor(uv * 8.0);         // an even grain, not a random one, which looks like pepper; another on each of the pictures behind one another
+    float grain = fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+    return step(mix(0.5, 0.04 + 0.92 * grain, smoothstep(0.3, 1.6, coarse)), a * (1.0 + 0.5 * smoothstep(0.3, 1.6, coarse)));
 }
 #endif
 vec3 dyed(vec3 c, vec4 t) { return mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))), t.a) * pow(t.rgb * (255.0 / 128.0), vec3(2.2)); }
 
 void main() {
     uint kind = vWhat.x & 0xffu;
-    vec4 b = texture(sampler2DArray(base, SLANTED), vUv), s = texture(sampler2DArray(surface, SLANTED), vUv);
+    vec3 at = vec3(vUv.xy, max(vUv.z, 0.0));
+    vec4 b = texture(sampler2DArray(base, SLANTED), at), s = texture(sampler2DArray(surface, SLANTED), at);
+    if (vUv.z < 0.0) b = vec4(kind == TREE ? vec3(0.05, 0.08, 0.03) : vec3(0.20, 0.19, 0.16), 1.0), s = vec4(0.85, 0.0, 0.9, kind < 2u ? 1.0 : 0.0);      // no textures yet: plain
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt

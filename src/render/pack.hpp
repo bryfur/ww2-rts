@@ -3,7 +3,9 @@
 // Layout: "WW2MODEL", version, number of sections, length of the file, 0; then for each section its kind, index, place, packed
 // and full length; then the sections, each packed by zstd with a checksum. All numbers little-endian.
 #pragma once
+#include "map/source.hpp"
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -45,6 +47,11 @@ struct Pack {
     std::vector<Skeleton> skeletons;
     std::vector<Clip> clips;
     std::vector<uint32_t> tasks;                                        // for each place the name of what a man does there (Serve, LoadHigh ...), or an empty one
+    struct Joint { float at[3]; uint32_t group; };                      // of each bone, all skeletons one after the other; group: 0 legs, 1 what turns with the chest, 2 the head
+    std::vector<Joint> joints;
+    struct Chain { uint32_t from, to; };                                // for each movement the names of those it begins and ends in, or empty ones
+    std::vector<Chain> chain;
+    std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
     std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
 
@@ -57,6 +64,9 @@ struct Pack {
     int find(std::string_view name) const;                              // -1: not here
     const char* text(uint32_t name) const { return names.data() + name; }
     int clip(int skeleton, std::string_view name) const;                // counted from 0 in `clips`; -1: none
+    // One bit for a part and each that hangs on it (bit 31: all from the 32nd on); for Models::Instance::lost.
+    uint32_t under(int model, int part) const;
+    int part(int model, std::string_view name) const;                   // counted in its model; -1: none
     // Large things, unpacked where they are wanted. Vertices, indices and poses have a size(); pages are pageBytes() long. May be called from several threads.
     enum Large : uint32_t { Vertices = 8, Indices = 9, Poses = 10, Base = 12, Surface = 13 };
     uint64_t size(Large l) const;
@@ -70,8 +80,7 @@ struct Pack {
 private:
     const Section* section(uint32_t kind, uint32_t index) const;
     template <class T> bool table(uint32_t kind, std::vector<T>& out);
-    const uint8_t* data_ = nullptr;
-    uint64_t length_ = 0;
+    std::unique_ptr<map::Source> file_;
     std::vector<Section> sections_;
     std::unordered_map<std::string, int> byName_;
 };

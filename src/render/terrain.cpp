@@ -161,7 +161,8 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     const auto x0 = float(kX0 + x * size - camX_), y0 = float(kY0 + y * size - camY_);
     const float x1 = x0 + float(size), y1 = y0 + float(size), ex = frame.exag;
     const float z0 = t.lo * ex - float(camZ_) - 20, z1 = t.hi * ex - float(camZ_) + 30;
-    if (outside(x0, y0, x1, y1, z0, z1)) return;
+    const float beside = level <= kThings ? 90.0f : 0.0f;       // what stands on it may be large: a monastery on its hill, a tower of a hundred metres
+    if (outside(x0 - beside, y0 - beside, x1 + beside, y1 + beside, z0, z1 + beside)) return;
     const float dist = distance(x0, y0, x1, y1, z0, z1);
     const float fade = std::clamp(float((now_ - t.born) / 0.35), 0.0f, 1.0f);
     if (fade < 1) ++fading_;

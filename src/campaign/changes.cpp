@@ -60,6 +60,8 @@ void Campaign::arrivals() {
         if (u.gone_()) { changed[i] = 2; continue; }
         if (c.what == Change::Rename) { u.name = c.name, changed[i] = 1; continue; }
         if (!calm(u, hour - c.hour) && u.state != State::Mobilising) continue;                          // tomorrow, then
+        if (c.what >= Change::Into && c.what != Change::Furlough && home && u.nation == home.nation && !ends(u, c)) continue;
+        const int guns = u.guns;
         if (c.what == Change::Convert) {
             const float full = float(u.men) / float(std::max(1, u.start)), machines = types[size_t(u.type)].tanks ? std::min(1.0f, float(u.tanks + u.broken) / float(types[size_t(u.type)].tanks)) : full;
             const int men = u.men, start = u.start;
@@ -76,8 +78,10 @@ void Campaign::arrivals() {
             nations[u.nation].start -= u.start;
             u.endCell = u.cell, u.endHour = hour, put(n, -1), u.state = State::Disbanded, u.men = 0, u.tanks = u.broken = u.guns = 0, u.next = u.assault = -1, u.path.clear(), u.nextTarget = -1;
         }
+        if (home && u.nation == home.nation && !u.gone_()) home.countedGuns += u.guns - guns;          // another establishment is no loss
         changed[i] = 1;
     }
+    inherit();
     rebuild();
 
     for (size_t k = 0; k < later.size(); ++k) {

@@ -45,10 +45,13 @@ struct Stage {
 float knows(const Stage& s, sim::Side player, int company);
 // How much of it he sees: 0 none, 1 all of it.
 float known(const Stage& s, sim::Side player, int company);
+// Every company as it is drawn, for src/sound: hearing.cpp.
+void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out);
 
 constexpr float kSkyReach = 14000;
 
 class Figures {
+    friend class Trains;
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
@@ -65,19 +68,22 @@ private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
     // other models for it takes over there.
+    static constexpr float kNoShot = 1e9f;
+    // What a man did last, kept by whoever keeps the man, so that one movement can fade into the next.
+    struct Memory { int16_t clip = -1, was = -1; float phase = 0, wasPhase = 0; double since = -1; };
     struct Pose {
         uint8_t clip = Still;
         float phase = 0;                        // of the movement, 0..1 and round again
         float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
         bool aims = false;
         float recoil = 0;                       // 1 at the shot, 0 at rest
+        float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
-        float shot = -1;                        // seconds on screen since his last shot, if whoever fills this in knows; -1: not lately
-        bool shots = false;                     // shot is kept: without it men with a target fire now and then on their own
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
     void show(Model m, float dist, Figure f, const Pose& p);
@@ -101,5 +107,6 @@ private:
     float pixel_ = 0.001f;
     int frame_ = 0;
     bool review_ = false;
+    std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };
 }  // namespace units

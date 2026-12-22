@@ -94,8 +94,10 @@ struct Stage {                                                  // the battle, r
         for (int i = 0; i < int(secs * 60); ++i) {
             if (!paused) for (f += times / 3600; f >= 1; f -= 1) a = b, b.step();
             Moment m;
-            m.before = &a, m.now = &b, m.between = float(f), m.speed = times / 60, m.paused = paused;
-            m.sceneX = scene.x, m.sceneY = scene.y, m.minutes = a.tick + f * (b.tick - a.tick) + shift, m.land = land;
+            Ground w;
+            w.key = 1, w.before = &a, w.now = &b, w.between = float(f), w.x = scene.x, w.y = scene.y;
+            m.grounds = {w}, m.speed = times / 60, m.paused = paused;
+            m.minutes = a.tick + f * (b.tick - a.tick) + shift, m.land = land;
             m.camera.x = x, m.camera.y = y, m.camera.dist = dist, m.camera.yaw = yaw, m.camera.ground = 240;
             each(i, m, *mix);
             auto t = std::chrono::steady_clock::now();
@@ -407,6 +409,85 @@ int main(int argc, char** argv) {
     check(db(measure(quiet, 3).all) < -30 && db(measure(quiet, 3).all) > -65, "paused: only the land, level", db(measure(quiet, 3).all), "dBFS");
     Pcm high = play(20, 1, 2.0e6);
     check(db(measure(high, 3).all) < -34 && db(measure(high, 3).all) > -65, "from 2,000 km: wind, level", db(measure(high, 3).all), "dBFS");
+
+    puts("-- several grounds, and what must not be told");
+    {
+        // An empty battlefield, on which a test puts one company, its fire and what the player knows of it.
+        sim::Battle a = st.now;
+        for (auto& c : a.companies) c.men = 0, c.fired = false, c.moving = false, c.state = sim::State::Gone, c.running[0] = c.running[1] = c.running[2] = 0;
+        a.hulks.clear(), a.bombed.clear(), a.strikes.clear(), a.volleys.clear();
+        sim::Battle b = a;
+        b.step();
+        const double cx = (std::floor(mx / 2000) + 0.5) * 2000, cy = (std::floor(my / 2000) + 0.5) * 2000;
+        double worst = 0, sum = 0;
+        int rumbles = 0, loops = 0, most = 0;
+        // `set` fills in the grounds before every frame.
+        auto run = [&](double secs, double dist, auto set, bool land = false) {
+            auto mix = std::make_unique<Mixer>(bank);
+            Director d(bank);
+            Pcm out(size_t(secs * 60) * 800 * 2);
+            worst = sum = 0, rumbles = loops = 0;
+            for (int i = 0; i < int(secs * 60); ++i) {
+                Moment m;
+                m.speed = 1.0 / 60, m.paused = false, m.minutes = a.tick + i / 3600.0, m.camera.x = cx, m.camera.y = cy, m.camera.dist = dist, m.camera.ground = 240, m.land = here;
+                set(i, m);
+                mix->ride(false);
+                if (!land) mix->volume(Bus::Ambience, 0);
+                auto t = std::chrono::steady_clock::now();
+                d.update(m, *mix);
+                const double took = seconds(t) * 1000;
+                worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops);
+                mix->render(&out[size_t(i) * 1600], 800);
+            }
+            most = mix->stats().most;
+            return out;
+        };
+        auto ground = [&](int key, double x, double y) { Ground g; g.key = key, g.before = &a, g.now = &b, g.x = x, g.y = y; return g; };
+        // A battery of theirs firing at somebody 4 km away, near to where we look.
+        std::vector<Shot> shots;
+        std::vector<Troop> troops(b.companies.size());
+        const std::vector<Raid> none;
+        auto battery = [&](float known, double offX, double offY) {
+            shots.clear();
+            for (int k = 0; k < 12; ++k) { Shot s{}; s.at = 1 + float(k) * 1.5f, s.x = float(cx + offX - st.scene.x), s.y = float(cy + offY - st.scene.y), s.tx = float(cx - 4000 - st.scene.x), s.ty = float(cy - st.scene.y), s.flight = 90, s.arm = Arm::Gun75, s.rounds = 1, s.chance = 0.01f * float(k); shots.push_back(s); }
+            troops.assign(troops.size(), {});
+            troops[0].id = 7, troops[0].men = 150, troops[0].known = known, troops[0].x = shots[0].x, troops[0].y = shots[0].y;
+            return run(22, 500, [&](int i, Moment& m) { Ground g = ground(5, st.scene.x, st.scene.y); g.between = float(i / 3600.0), g.shots = &shots, g.from = a.seconds(), g.until = b.seconds(), g.raids = &none, g.troops = &troops; m.grounds = {g}; });
+        };
+        Pcm seen = battery(1, 150, 100), dim = battery(0, 150, 100), moved = battery(0, -700, 800);
+        check(db(measure(seen).peak) > db(measure(dim).peak) + 12, "a battery beside us that nobody has seen, against one that is seen", db(measure(dim).peak) - db(measure(seen).peak), "dB");
+        check(measure(dim).peak > 1e-3, "but it is heard: peak", db(measure(dim).peak), "dBFS");
+        check(hash(dim) == hash(moved), "and sounds the same wherever it stands within 2 km", 1);
+        // Troops on the move, seen and not, in no battle.
+        auto troop = [&](Troop::Way way, float known, float pace, int light, int carts, bool ours = false) {
+            troops.assign(troops.size(), {});
+            Troop& t = troops[0];
+            t.id = 7, t.way = way, t.men = 160, t.known = known, t.ours = ours, t.pace = pace, t.length = pace > 0 ? 300 : 0, t.light = uint8_t(light), t.carts = uint8_t(carts), t.running = light > 0, t.x = float(cx + 120 - st.scene.x), t.y = float(cy + 60 - st.scene.y);
+            return run(8, 300, [&](int i, Moment& m) { Ground g = ground(6, st.scene.x, st.scene.y); g.fought = false, g.between = float(i / 3600.0), g.troops = &troops; m.grounds = {g}; });
+        };
+        const Pcm empty = run(8, 300, [&](int, Moment&) {});
+        struct Case { const char* what; Troop::Way way; float pace; int light, carts; } cases[] = {{"a company on foot", Troop::Foot, 75, 0, 0}, {"with its carts", Troop::Foot, 75, 0, 8}, {"cavalry", Troop::Horse, 130, 0, 0}, {"lorries", Troop::Truck, 350, 0, 0}, {"motorcycles", Troop::Cycle, 400, 0, 0}, {"tanks", Troop::Own, 200, 15, 0}, {"at rest", Troop::Foot, 0, 0, 0}};
+        for (auto& c : cases) {
+            const double l = db(measure(troop(c.way, 1, c.pace, c.light, c.carts), 2).all);
+            check(l > -70 && l < -28, (std::string("marching past, or lying there: ") + c.what).c_str(), l, "dBFS");
+            check(hash(troop(c.way, 0, c.pace, c.light, c.carts)) == hash(empty), "   unseen: not a sound", 1);
+        }
+        // Forty battles in every direction, each the busiest minute of Mokra.
+        const sim::Battle fa = st.now;
+        sim::Battle fb = fa;
+        fb.step();
+        for (double dist : {900.0, 30000.0}) {
+            Pcm all = run(20, dist, [&](int i, Moment& m) {
+                for (int k = 0; k < 40; ++k) { Ground g; g.key = 100 + k, g.before = &fa, g.now = &fb, g.between = float(i / 1200.0), g.x = st.scene.x + (k % 7 - 3) * 24600.0, g.y = st.scene.y + (k / 7 - 3) * 20500.0; m.grounds.push_back(g); }
+            });
+            Measure q = measure(all, 1);
+            char s[90];
+            snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -45 && db(q.all) < -10, s, db(q.all), "dBFS");
+            check(most <= Mixer::kVoices + Mixer::kSpare, "   most voices", most);
+            check(rumbles <= 60 && loops <= 44, "   loops asked for at once", loops);
+            printf("      deciding takes %.3f ms a frame, at worst %.2f\n", sum / 1200, worst);
+        }
+    }
 
     puts("-- the hour and the land");
     const Land field{0.1f, 0.9f, 0, 0, 0}, wood{1, 0, 0, 0, 0}, coast{0, 0.2f, 0, 0, 0.8f};

@@ -21,5 +21,5 @@ void main() {
     vec2 p = mid + c * (half_ + soft);
     vPos = at + (ahead * p.x + left * p.y) * i.scale + up * (0.03 + 0.0012 * length(at));
     vAt = c, vCore = half_ / (half_ + soft) * 0.8;
-    gl_Position = frame.viewProj * vec4(vPos, 1.0);
+    gl_Position = (i.lost & 1u) != 0u ? vec4(2.0, 2.0, 2.0, 1.0) : frame.viewProj * vec4(vPos, 1.0);        // a piece that flies off throws none
 }

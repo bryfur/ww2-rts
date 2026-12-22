@@ -99,7 +99,7 @@ def skeleton(arm):
         a, b = act.frame_range
         loop = bool(act.get('loop', not act.name.startswith(('Fall', 'HorseFall'))))
         n = int(min(FRAMES, max(1, round(b - a) + (0 if loop else 1))))
-        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
+        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'kick': float(act.get('kick', -1)), 'from': str(act.get('from', '')), 'to': str(act.get('to', '')), 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
         for i in range(n):
             f = a + (b - a) * (i / n if loop else i / max(1, n - 1))
             s.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
@@ -107,7 +107,11 @@ def skeleton(arm):
     arm.animation_data.action = None
     for q in arm.pose.bones: q.matrix_basis = Matrix.Identity(4)
     parent = [index.get(b.parent.name, -1) if b.parent else -1 for b in bones]
-    return {'name': arm.name, 'bones': [b.name for b in bones], 'parent': parent, 'clips': clips}, np.array(mats or [[np.eye(4)[:3]] * len(bones)], np.float32)
+    def group(b):                                               # what turns with the chest, what with the head, what stays on the ground
+        g = b.get('group') or ('legs' if b.name.lower().startswith(('hips', 'pelvis', 'thigh', 'shin', 'foot', 'toe')) else 'head' if b.name.lower().startswith('head') else 'chest')
+        return {'legs': 0, 'chest': 1, 'head': 2}[g]
+    joints = [[*map(float, b.matrix_local.translation), group(b)] for b in bones]
+    return {'name': arm.name, 'bones': [b.name for b in bones], 'parent': parent, 'joints': joints, 'clips': clips}, np.array(mats or [[np.eye(4)[:3]] * len(bones)], np.float32)
 
 def silhouette(p, axis, lo, size, n=96):
     """Which of n x n cells a set of triangles covers, seen along an axis."""

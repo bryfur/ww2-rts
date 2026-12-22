@@ -145,6 +145,9 @@ public:
     // until release(). False if it cannot obey, or there is no way there.
     sim::Side player = sim::Side::Germany;                      // on which side of the battles his country and its friends stand: the first is Germany's, whoever he is
     bool order(int company, sim::Order o, double mapX, double mapY);
+    // Bridges of the battle on the table: engineers go and lay charges, they are fired, the bridge is to stand. false: it cannot be done.
+    enum class Demolition { Charge, Fire, Spare, Unspare };
+    bool demolish(size_t bridge, Demolition what, int company = -1);
     void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
     // A new plan for a battalion, which takes command of all its companies again. It arrives after planDelay() minutes.

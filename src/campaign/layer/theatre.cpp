@@ -438,6 +438,7 @@ uint32_t Theatre::fill(uint8_t n) const {
     if (s == "United Kingdom") return 0xff3f6c8cu;
     if (s == "Slovakia") return 0xff7a6a50u;
     if (s == "Italy") return 0xff4a6e3au;
+    if (s == "Spain") return 0xff2f6fb0u;
     return 0xff5e6468u;
 }
 std::string Theatre::shortName(const std::string& n) const {

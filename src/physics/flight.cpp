@@ -11,15 +11,24 @@ using sound::Arm;
 constexpr float kPull = 9.81f, kSound = 340;
 constexpr size_t kArms = size_t(Arm::Count);
 
-// Muzzle speeds, weights and calibres from memory of the usual tables, to be confirmed: 7.92 mm s.S. 12.8 g at 755 m/s, the Polish
-// ball somewhat faster; wz. 35 rifle 14.6 g at 1,275; 81 mm mortar 3.5 kg at up to 174; 2 cm KwK 30 780; Pak 36 745 and Bofors 800;
-// 7.5 cm KwK 37 6.8 kg at 385; 75 mm wz. 1897 6.2 kg at 530; leFH 18 14.8 kg at 200 to 470 by charge.
-// `drag` is ours: set so that the greatest ranges come out as the handbooks have them (test_physics).
+// Sources: English Wikipedia, read on 22 December 2026, by article and number of the version. Speeds and ranges stand there unless said otherwise.
+//   Rifle       Karabiner 98k, 1390401364: 760 m/s, 4,700 m with the s.S. ball; 7.92x57mm Mauser, 1390125841: 12.8 g at 760
+//   Mg34        MG 34, 1387414438: 765 m/s with s.S., 4,700 m. The MG 13 fired the same: taken as equal
+//   Wz30        Ciezki karabin maszynowy wz. 30, 1379701953: 845 m/s. Wz28: Rkm wz. 28, 1392446831: 853 m/s. Their ball of 10 g from memory
+//   AtRifle     Wz. 35 anti-tank rifle, 1379746812: 1,275 m/s. The bullet of 14.6 g from memory
+//   Mortar      8 cm Granatwerfer 34, 1387530940: 3.5 kg, 174 m/s, 2,400 m; Brandt Mle 27/31, 1372083536: 174 m/s
+//   Gun37       3.7 cm Pak 36, 1392545013: 745 m/s; Bofors 37 mm, 1367505723: 739 to 810 by model and shot. One gun for both, in between
+//   Gun75Short  7.5 cm KwK 37, 1390104411: 385 m/s, 6,200 m
+//   Gun75       Canon de 75 modele 1897, 1374298072: 500 m/s, 11,000 m
+//   Gun105      10.5 cm leFH 18, 1390853483: 470 m/s with the greatest charge, 10,675 m
+// Still from memory: the tankette's Hotchkiss (735 m/s), the 2 cm gun (780 m/s, 148 g; the article on the KwK 30 has its explosive shells only, at 888 and more),
+// and the weights of the shells of 37, 75 and 105 mm.
+// `drag` is ours: set so that the greatest ranges come out as above (test_physics).
 const Gun guns[] = {
     /* Rifle      */ {760, 0.0128f, 0.00792f, 1.05f, 1, false},
-    /* Mg34       */ {755, 0.0128f, 0.00792f, 1.05f, 1, false},
-    /* Mg13       */ {755, 0.0128f, 0.00792f, 1.05f, 1, false},
-    /* Wz30       */ {735, 0.0128f, 0.00792f, 1.05f, 1, false},
+    /* Mg34       */ {765, 0.0128f, 0.00792f, 1.05f, 1, false},
+    /* Mg13       */ {765, 0.0128f, 0.00792f, 1.05f, 1, false},
+    /* Wz30       */ {845, 0.0100f, 0.00792f, 1.15f, 1, false},
     /* Wz28       */ {853, 0.0100f, 0.00792f, 1.15f, 1, false},
     /* Hotchkiss  */ {735, 0.0128f, 0.00792f, 1.05f, 1, false},
     /* AtRifle    */ {1275, 0.0146f, 0.00792f, 1.15f, 1, false},
@@ -27,7 +36,7 @@ const Gun guns[] = {
     /* Gun20      */ {780, 0.148f, 0.020f, 1.35f, 1, false},
     /* Gun37      */ {770, 0.70f, 0.037f, 1.25f, 1, false},
     /* Gun75Short */ {385, 6.8f, 0.075f, 1.15f, 1, false},
-    /* Gun75      */ {530, 6.2f, 0.075f, 1.00f, 1, false},
+    /* Gun75      */ {500, 6.2f, 0.075f, 1.00f, 1, false},
     /* Gun105     */ {470, 14.8f, 0.105f, 0.95f, 0.43f, false},
 };
 static_assert(sizeof guns / sizeof *guns == kArms);

@@ -910,8 +910,8 @@ Buf shunt(Rng& r) {
     return b;
 }
 Buf aero(Rng& r) {                                              // one engine, twelve cylinders, close by; and its airscrew, which is the louder of the two
-    Buf b = engine({6, 12, r.in(1850, 2050), 120, 0.9f, 0.16f, 0, 0, 0.12f}, r), p = engine({6, 3, r.in(2400, 2560), 85, 1.0f, 0.10f, 0, 0, 0.12f}, r), w = hiss(r, b.size(), 180, 2200, true);
-    toLevel(w, 0.10f), times(w, sway(r, w.size(), 20, 0.25f));
+    Buf b = engine({13, 12, r.in(1850, 2050), 120, 0.9f, 0.16f, 0, 0, 0.12f}, r), p = engine({13, 3, r.in(2400, 2560), 85, 1.0f, 0.10f, 0, 0, 0.12f}, r), w = hiss(r, b.size(), 180, 2200, true);
+    toLevel(w, 0.10f), times(w, sway(r, w.size(), 43, 0.25f));
     for (size_t i = 0; i < b.size(); ++i) b[i] = 0.6f * b[i] + p[i] + w[i];
     return b;
 }
@@ -1054,9 +1054,9 @@ const char* name(Kind k) { return names[k]; }
 // weighs is lost (28 dB down, A-weighted), and 32,000 where that would ask for more. test_sound measures it again.
 int kept(Kind k) {
     switch (k) {
-    case kMg34Far: case kMg13Far: case kWz30Far: case kWz28Far: case kHotchkissFar: case kGun20Far: case kGun37Far: case kGun75Far: case kGun105Far: case kBurstFar:
-    case kCrackle: case kThunder: case kBarrage: case kBomber: case kPigeon: case kOwl: case kDog: case kBell: case kCow: case kShipGunFar: case kShip: case kFoghorn:
-    case kMurmur: case kCheer: case kSong: return 12000;
+    case kGun105Far: case kThunder: case kBarrage: case kBomber: case kPigeon: case kOwl: case kBell: case kCow: case kShipGunFar: case kMurmur: case kCheer: return 8000;
+    case kMg34Far: case kMg13Far: case kWz30Far: case kWz28Far: case kHotchkissFar: case kGun20Far: case kGun37Far: case kGun75Far: case kBurstFar: case kCrackle:
+    case kDog: case kShip: case kFoghorn: case kSong: return 12000;
     case kRifleFar: case kSteamWhistle: case kWater: case kCrow: case kHen: case kTelephone: case kGroan: case kCity: case kTram: return 16000;
     case kGun20: case kGun37: case kGun75: case kGun105: case kMortar: case kBurst75: case kBurst105: case kWhistle: case kDive: case kRicochet: case kWreck:
     case kEngineLight: case kEngineHeavy: case kEngineCar: case kMotorcycle: case kIdle: case kWagon: case kCamp: case kLorries: case kSteam: case kFire: case kNeigh:
@@ -1073,8 +1073,8 @@ void Bank::make(int threads, bool voices, Size size) {
     struct Job { Kind kind; size_t slot; bool loop; uint64_t seed; std::function<Buf(Rng&)> make; };
     std::vector<Job> jobs;
     uint64_t seed = 1939;
-    auto many = [&](Kind k, int n, std::function<Buf(Rng&)> make, bool loop = false) {
-        const size_t most = size == Small ? size_t(n + 1) / 2 : size_t(n);
+    auto many = [&](Kind k, int n, std::function<Buf(Rng&)> make, bool loop = false, int kept = 99) {
+        const size_t most = size_t(size == Small ? std::min(kept, (n + 1) / 2) : std::min(kept, n));
         for (int i = 0; i < n; ++i, ++seed) if (size_t(i) < most) jobs.push_back({k, sounds_[k].size(), loop, seed, make}), sounds_[k].emplace_back();
     };
     auto finish = [size](Kind k, Sound& s, Buf b, bool loop) {
@@ -1121,7 +1121,7 @@ void Bank::make(int threads, bool voices, Size size) {
     many(kEngineHeavy, 2, [](Rng& r) { return engine({5, 6, r.in(1900, 2100), 88, 0.60f, 0.15f, 520, 0.16f, 0.5f}, r); }, true);
     many(kEngineCar, 2, [](Rng& r) { return engine({5, 8, r.in(1900, 2200), 120, 0.45f, 0.08f, 900, 0.10f, 0.4f}, r); }, true);
     many(kMotorcycle, 2, [](Rng& r) { return engine({5, 2, r.in(2500, 2900), 150, 0.75f, 0.20f, 0, 0, 0.6f}, r); }, true);
-    many(kIdle, 2, [](Rng& r) { return engine({6, 6, r.in(560, 660), 80, 0.35f, 0.14f, 400, 0.08f, 0.3f}, r); }, true);
+    many(kIdle, 2, [](Rng& r) { return engine({13, 6, r.in(560, 660), 80, 0.35f, 0.14f, 400, 0.08f, 0.3f}, r); }, true);
     many(kTracks, 3, tracks, true), many(kHooves, 2, hooves, true), many(kMarch, 1, march, true);
     many(kSteam, 1, [](Rng& r) { return steam(r, true); }, true), many(kSteamIdle, 1, [](Rng& r) { return steam(r, false); }, true);
     many(kBomber, 1, bomber, true), many(kDive, 3, dive), many(kFire, 2, fire, true);
@@ -1141,22 +1141,32 @@ void Bank::make(int threads, bool voices, Size size) {
     many(kPaper, 4, paper), many(kPencil, 5, pencil), many(kStamp, 2, stamp), many(kTelephone, 1, telephone);
 
     // Later additions go here, at the end, so that the others keep their seeds and stay as they were.
-    many(kWagon, 2, wagon, true), many(kCamp, 2, camp, true);
+    many(kWagon, 2, wagon, true), many(kCamp, 2, camp, true, 1);         // of these one is enough: each voice begins somewhere else in it
     many(kTypewriter, 4, typewriter);
     for (int k = 0; k < 4; ++k) many(Kind(kRainGrass + k), 1, [k](Rng& r) { return rain(r, k); }, true);
     many(kMud, 1, mud, true), many(kSnow, 1, snow, true), many(kRush, 3, rush), many(kRoof, 3, roof), many(kWall, 3, wall), many(kTree, 4, tree), many(kFence, 3, fence);
     many(kSplinters, 4, splinters), many(kTiles, 4, tiles), many(kBlaze, 2, blaze, true), many(kRubble, 1, rubble, true);
-    many(kLorries, 3, lorries, true);
+    many(kLorries, 3, lorries, true, 2);
     if (voices) {
         many(kCheer, 3, cheer);
         for (int k = 0; k < 2; ++k) many(kSong, 1, [k](Rng& r) { return song(r, k); }, true);
     }
     // From here on with seeds of their own, whether there are voices or not.
     seed = 5000;
-    many(kFeet, 2, feet, true), many(kPeople, 2, people, true), many(kCow, 3, cow), many(kKitchen, 1, kitchen, true), many(kCrates, 2, crates, true), many(kShunt, 4, shunt), many(kAero, 2, aero, true);
+    many(kFeet, 2, feet, true), many(kPeople, 2, people, true), many(kCow, 3, cow), many(kKitchen, 1, kitchen, true), many(kCrates, 2, crates, true, 1), many(kShunt, 4, shunt), many(kAero, 2, aero, true);
     many(kShipGun, 4, shipGun), many(kShipGunFar, 4, shipGunFar), many(kColumn, 5, column), many(kShip, 1, ship, true), many(kHull, 1, hull, true), many(kHarbour, 1, harbour, true);
     many(kFoghorn, 2, foghorn), many(kGroan, 3, groan), many(kGull, 4, gull), many(kCity, 1, city, true), many(kTram, 3, tram), many(kTurret, 3, turret), many(kTelegram, 3, telegram), many(kSlide, 3, slide);
     if (voices) seed = 7000, many(kMurmur, 2, murmur, true);
+    // More takes of what is heard dozens of times a minute from afar, or one knows a shot again. The guns' in the order of their lengths.
+    if (size != Small) {
+        seed = 9000;
+        many(kRifleFar, 10, [](Rng& r) { return distant(0.6f, r.in(1100, 1700), 0.45f, 1.3f, 0.12f, r); });
+        for (const Gun& g : guns) for (int t = 0; t < 2; ++t) for (int n : g.rounds)
+            many(Kind(g.near + 1), 1, [=](Rng& r) { return machineGun(g.rpm, n, true, g.low, r); });
+        for (int t = 0; t < 2; ++t) for (int n : {1, 2, 3, 4}) many(kGun20Far, 1, [=](Rng& r) { return autocannon(n, true, r); });
+        many(kCrackle, 6, crackle), many(kBurstSmall, 4, [](Rng& r) { return burst(kHeSmall, 1.8f, 14, r); }), many(kMortar, 3, [](Rng& r) { return shot(kTube, 1.6f, r); });
+        many(kGun37Far, 2, [](Rng& r) { return distant(1.8f, 950, 1.0f, 2.6f, 0.14f, r); });
+    }
 
     std::atomic<size_t> next{0};
     auto work = [&] {

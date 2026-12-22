@@ -76,7 +76,7 @@ class Director {
 public:
     explicit Director(const Bank& bank) : bank_(bank) {}
     void update(const Moment& m, Mixer& mix);
-    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0; } stats;
+    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0, work = 0; } stats;       // work: for beats begun in this picture, in companies
 
 private:
     struct Impact { double due; Shot shot; bool whistled; float speed; };       // speed: when it strikes, metres a second
@@ -133,6 +133,7 @@ private:
     float due(double t, double t0) const { return float(std::max(0.0, t - t0) / double(times_)); }
     bool chance(float perSecond) { return u() < perSecond * dt_; }
     float u();
+    void strike(Play p, Mixer& mix);                               // plays it, but not the same recording again
 
     const Bank& bank_;
     Listener ear_;
@@ -159,5 +160,7 @@ private:
     float wingX_ = 0, wingY_ = 0, wingDx_ = 0, wingDy_ = 0;
     bool wingUp_ = false;
     uint64_t dice_ = 1;
+    uint8_t turn_ = 0;
+    uint8_t takes_[kSounds][3] = {};                            // the last ones played, plus one
 };
 }  // namespace sound

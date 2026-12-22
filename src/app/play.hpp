@@ -52,7 +52,19 @@ public:
             else if (what == "until") {                         // run until the clock shows this minute, or it stops
                 int h = 0, m = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
-                for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
+                // "until H:M later": papers of state that stop the clock are put off or refused, whichever come: what governments ask for, and when, is not for a script to know.
+                const bool later = a.size() > 1 && a[1] == "later";
+                for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m; ++i) {
+                    if (g.paused) {
+                        auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "decide:later" || t.name == "decide:no"; }); };
+                        for (int k = 0; later && k < 120 && shown() == g.targets.end(); ++k) run(1 / 60.0);        // it is laid on the table in the next pictures
+                        const auto put = shown();
+                        if (!later || put == g.targets.end()) break;
+                        const float px = put->x, py = put->y;
+                        move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3), tap("space", held_, true), tap("space", held_, false), run(0.1);
+                    }
+                    run(1 / 60.0);
+                }
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
@@ -62,6 +74,21 @@ public:
                 run(0.2);
                 const bool there = std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); });
                 printf("%s %s\n", there ? "THERE  " : "ok      no", a[0].c_str()), good_ &= !there;
+            } else if (what == "still") {                       // nothing that has a name moves by itself: with the clock and the camera at rest
+                std::vector<std::pair<std::string, std::pair<float, float>>> was;
+                std::string worst;
+                float most = 0;
+                for (int i = 0; i < 40; ++i) {
+                    if (i) for (auto& o : was) {
+                        float near = 1e9f;                      // several may bear one name
+                        for (auto& t : g.targets) if (t.name == o.first) near = std::min(near, std::hypot(t.x - o.second.first, t.y - o.second.second));
+                        if (near < 1e9f && near > most) most = near, worst = o.first;
+                    }
+                    was.clear();
+                    for (auto& t : g.targets) if (t.name != "clock:now") was.push_back({t.name, {t.x, t.y}});
+                    run(i % 2 ? 0.5 : 1 / 60.0);                // slow pictures and fast ones
+                }
+                printf("%s still: %s by %.2f\n", most < 0.6f ? "ok     " : "MOVES  ", worst.c_str(), most), good_ &= most < 0.6f;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {
@@ -142,6 +169,17 @@ public:
                     }
                     if (found) look(hx, hy, opt(1), opt(2), opt(3));
                     else printf("NOBODY kill\n"), good_ = false;
+                    continue;
+                }
+                if (who == "thrown") {                          // where a shell of the record is about to come down among men; two hours of the game at most
+                    const double until = g.minutes() + 120;
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        for (auto& h : g.heard) for (auto& q : h.shots) if (const double in = h.from + double(q.at) + double(q.flight) - g.minutes() * 60; !found && q.mark && in > 1.5 && in < 9 && g.now())
+                            for (auto& c : g.now()->companies) if (!found && !c.gone() && !c.vehiclesRunning() && c.men > 40 && std::hypot(h.x + double(q.tx) - g.scene.x - c.x / 10.0, h.y + double(q.ty) - g.scene.y - c.y / 10.0) < 14) { found = true, look(h.x + double(q.tx), h.y + double(q.ty), opt(1), opt(2), opt(3)); break; }
+                        if (!found) run(1 / 60.0);
+                    }
+                    if (!found) printf("NOBODY thrown\n"), good_ = false;
                     continue;
                 }
                 if (who == "raid") {                            // where dive bombers are about to drop, two seconds before they do; three hours of the game at most

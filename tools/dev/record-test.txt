@@ -39,14 +39,15 @@ wait 0.3
 shot record2
 click @read:away
 no @read:away
-# Papers belong to their war: in the save of the first morning, under the three it made by itself, there are none.
+# Papers belong to their war: in the save of the first morning, under the three it made by itself, there are none of the later ones.
 key Escape
 wait 0.3
 click @menu:Open
 wait 0.3
 shot record3
+clear
 click @save:4
 expect loaded, 300
 wait 1
-no @papers
+refuse paper: (September|The army)
 no @read

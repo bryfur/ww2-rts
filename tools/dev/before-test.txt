@@ -1,0 +1,37 @@
+# From the pale leaf of the calendar into 1936: the first papers, the march, a saved peace opened again. ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+wait 3
+shot before1
+key 4
+key space
+until 1464:00 later
+expect paper: The autumn order of 1936
+wait 0.5
+click @papers
+wait 0.3
+shot before2
+click @answer:2
+wait 0.3
+click @decide:yes
+expect paper autumn:1936
+until 3300:00 later
+wait 0.5
+shot before3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+key space
+until 4500:00 later
+expect paper: The army of October 1939
+wait 0.5
+key e
+wait 1
+shot before4

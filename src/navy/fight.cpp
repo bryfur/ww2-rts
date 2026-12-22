@@ -66,7 +66,7 @@ struct Tactics {
         if (below || where > 0.85f) t.flood = int16_t(std::min(2000.0, t.flood + h * (below ? 0.9 : 0.5)));
         t.dead = int16_t(std::min<int>(c.men, t.dead + draw(c.men * h / 1000 * 0.35, target, 42, k)));
         blow(cause == Cause::Mine ? Blow::Mine : cause == Cause::Torpedo ? Blow::Torpedoed : cause == Cause::Bombs ? Blow::Bombed : Blow::Hit, second, target, at);
-        if (h > 160 && !below) blow(Blow::Fire, second, target, at);
+        if (h > 160 && !below) blow(Blow::Fire, second, target, at), t.burns = std::max(t.burns, n.hour * 60 + second / 60 + 15 + int(n.chance(target, 54, k) * 90));
         if (t.hull > 0 && t.flood < 1000) return;
         static const char* how[] = {"sunk by gunfire", "torpedoed", "mined", "bombed", "sunk by depth charges"};
         n.give(target, State::Sunk, cause, by, at, second, std::string(how[std::min(int(cause), 4)]) + ", " + n.place(at));
@@ -289,6 +289,15 @@ void Navy::meetings(const Shore& s) {
     for (int k = 0; k < count; ++k) if (const Squadron& q = squadrons[size_t(k)]; s.war(q.nation) && q.station < 0 && fit(q) && !(q.port >= 0 && q.kind == Kind::Submarine)) { const Pose p = lead(k, 0); at[size_t(k)] = {int32_t(p.x), int32_t(p.y)}, field.push_back(k); }
     struct Contact { int second, a, b; };                       // b < 0: a battery, -1 - index
     std::vector<Contact> found;
+    // Where each is, twelve times in the hour, worked out when it is asked for.
+    std::vector<int32_t> page(size_t(count), -1);
+    std::vector<std::array<Point, 12>> way;
+    auto where = [&](int k, int step) {
+        int32_t& p = page[size_t(k)];
+        if (p < 0) { p = int32_t(way.size()), way.emplace_back(); for (int t = 0; t < 12; ++t) { const Pose x = lead(k, t * 300); way.back()[size_t(t)] = {int32_t(x.x), int32_t(x.y)}; } }
+        return way[size_t(p)][size_t(step)];
+    };
+    const int opens = hour == s.first() ? s.firstMinute() * 60 : 0;           // nobody fires before the war begins
     for (int a : field) {
         const Squadron& q = squadrons[size_t(a)];
         if (q.kind == Kind::Submarine) continue;
@@ -296,15 +305,16 @@ void Navy::meetings(const Shore& s) {
             const Squadron& o = squadrons[size_t(b)];
             if (!q.sea() || (o.sea() && b < a) || apart(at[size_t(a)], at[size_t(b)]) > 150000) continue;
             if (!o.sea() && q.task.order != Order::Strike) continue;      // ships in harbour are left alone by whoever only passes
-            for (int t = 0; t <= 3300; t += 300) {
-                const Pose x = lead(a, t), y = lead(b, t);
-                const Point p{int32_t(x.x), int32_t(x.y)}, r{int32_t(y.x), int32_t(y.y)};
-                const double d = apart(p, r), clear = std::min(sight(p, hour), 24000) * (dark(p, t) ? 0.25 : 1.0);
-                if (d < clear * (!o.sea() ? 0.75 : 1.0)) { found.push_back({t, a, b}); break; }
+            for (int t = opens / 300 * 300; t <= 3300; t += 300) {
+                const Point p = where(a, t / 300), r = where(b, t / 300);
+                const double d = apart(p, r);
+                if (d > 24000) continue;
+                const double clear = std::min(sight(p, hour), 24000) * (dark(p, t) ? 0.25 : 1.0);
+                if (d < clear * (!o.sea() ? 0.75 : 1.0)) { found.push_back({std::max(t, opens + 60), a, b}); break; }
             }
         }
-        if (q.sea() || q.task.order == Order::Support) for (size_t b = 0; b < batteries.size(); ++b) if (const Battery& w = batteries[b]; !w.given && w.left > 60 && w.shells > 0 && s.enemies(q.nation, w.nation) && apart(at[size_t(a)], w.at) < 100000)
-            for (int t = 0; t <= 3300; t += 300) { const Pose x = lead(a, t); const Point p{int32_t(x.x), int32_t(x.y)}; if (!dark(p, t) && apart(p, w.at) < std::min(Tactics::reach(w), double(sight(p, hour)))) { found.push_back({t, a, -1 - int(b)}); break; } }
+        if (q.sea()) for (size_t b = 0; b < batteries.size(); ++b) if (const Battery& w = batteries[b]; !w.given && w.left > 60 && w.shells > 0 && s.enemies(q.nation, w.nation) && apart(at[size_t(a)], w.at) < 100000)
+            for (int t = opens / 300 * 300; t <= 3300; t += 300) if (const Point p = where(a, t / 300); apart(p, w.at) < std::min(Tactics::reach(w), double(sight(p, hour))) && !dark(p, t)) { found.push_back({std::max(t, opens + 60), a, -1 - int(b)}); break; }
     }
     std::stable_sort(found.begin(), found.end(), [](const Contact& a, const Contact& b) { return a.second < b.second; });
     for (const Contact& c : found) {
@@ -329,7 +339,7 @@ void Navy::meetings(const Shore& s) {
             if (d > (q.sea() ? 16000 : 13000)) continue;
             const bool with = s.allied(q.nation, na) && s.enemies(q.nation, nb), against = s.allied(q.nation, nb) && s.enemies(q.nation, na);
             if (with && q.sea()) enter(k, 0);
-            else if (against && (q.sea() || (c.b >= 0 && !squadrons[size_t(c.b)].sea()))) enter(k, 1);
+            else if (against && (q.sea() || (c.b >= 0 && !squadrons[size_t(c.b)].sea() && q.task.order != Order::Support))) enter(k, 1);
         }
         for (size_t b = 0; b < batteries.size(); ++b) if (const Battery& w = batteries[b]; !w.given && w.left > 60 && apart(w.at, here) < Tactics::reach(w) + 4000) {
             if (s.enemies(w.nation, na)) t.works.push_back(int(b)), t.side.push_back(1);
@@ -342,7 +352,8 @@ void Navy::meetings(const Shore& s) {
         const Squadron& o = squadrons[size_t(b)];
         if (!o.sea() || std::abs(at[size_t(a)].x - at[size_t(b)].x) > 90000 || !s.enemies(u.nation, o.nation) || apart(at[size_t(a)], at[size_t(b)]) > 90000) continue;
         double near = 1e18; int when = 0;
-        for (int t = 150; t < 3600; t += 300) { const Pose x = lead(a, t), y = lead(b, t); if (const double d = std::hypot(x.x - y.x, x.y - y.y); d < near) near = d, when = t; }
+        for (int t = 0; t < 12; ++t) if (const double d = apart(where(a, t), where(b, t)); d < near) near = d, when = t * 300 + 30;
+        if (when < opens) continue;
         if (near > 9000) continue;
         const bool night = dark(at[size_t(a)], when);
         Tactics t{*this, s, {}, {}, {}, 0, 0, false};

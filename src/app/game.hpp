@@ -94,6 +94,7 @@ struct Vessel {
     float size = 1;                                             // drawn so much larger than life
     float sunk = 0, list = 0;                                   // 0 afloat, 1 on the bottom; how far she leans to port, radians
     float harm = 0;                                             // 0 whole, 1 a wreck
+    float fire = 0;                                             // how much of her burns
     bool moored = false;
 };
 

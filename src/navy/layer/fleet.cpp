@@ -44,6 +44,8 @@ private:
             const double d = std::hypot(p.x - v.camera.x, p.y - v.camera.y) + v.camera.dist;
             o.size = float(std::clamp(d * Camera::pixel(v.h) * 16 / o.length, 1.0, 5.0));       // never less than some sixteen pixels long
             o.harm = 1 - float(s.hull) / 1000, o.list = float(s.flood) / 1000 * 0.12f * (i % 2 ? 1 : -1);
+            o.fire = float(std::clamp((s.burns - g.minutes()) / 25, 0.0, 1.0));
+            for (const Blow& b : n.blows) if (b.ship == i && b.what == Blow::Fire && t > b.second) o.fire = 1;
             double down = s.gone() ? (n.hour - s.endHour) * 3600.0 + t - s.endSecond : 0;
             for (const Blow& b : n.blows) if (b.ship == i && b.what == Blow::Sunk && t > b.second) down = t - b.second;
             if (down > 0 && (s.gone() ? s.state == navy::State::Sunk || s.state == navy::State::Scuttled : true)) {

@@ -31,7 +31,7 @@ template <class A> void Navy::visit(A& a) {
     auto task = [&](Task& t) { all(t.order), point(t.at), all(t.reach, t.port, t.squadron, t.from, t.until); };
     auto ship = [&](Ship& s) {
         a.text(s.id), a.text(s.name), a.text(s.fate), point(s.end);
-        all(s.type, s.look, s.nation, s.kind, s.state, s.tons, s.due, s.squadron, s.home, s.berth, s.hull, s.engine, s.guns, s.flood, s.miles, s.shells, s.small, s.torpedoes, s.mines, s.charges, s.skill, s.dead, s.endHour, s.endSecond, s.shallow);
+        all(s.type, s.look, s.nation, s.kind, s.state, s.tons, s.due, s.squadron, s.home, s.berth, s.hull, s.engine, s.guns, s.flood, s.burns, s.miles, s.shells, s.small, s.torpedoes, s.mines, s.charges, s.skill, s.dead, s.endHour, s.endSecond, s.shallow);
     };
     auto guns = [&](Guns& g) { all(g.number, g.calibre, g.range); };
     auto battery = [&](Battery& b) { a.text(b.name), a.text(b.unit), all(b.nation), point(b.at), guns(b.guns), all(b.left, b.shells, b.dug, b.given); };

@@ -67,7 +67,7 @@ if(WW2_SANITIZE)
 endif()
 
 include(src/maths/maths.cmake)                   # before all that works out the war
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/harbours.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/harbours.cpp src/map/streets.cpp src/map/city.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
 target_link_libraries(worldmap PUBLIC maths libzstd.a)
 target_include_directories(worldmap PUBLIC src)
 

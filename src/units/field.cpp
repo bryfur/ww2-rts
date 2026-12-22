@@ -569,9 +569,13 @@ static float drawnOut(const Item& it, float hurry) {
 static void timing(Body& o, float longer) {
     if (o.timing == Body::Whole) return;
     if (o.timing == Body::Settle) { o.dt = std::min(1.0f, o.need * longer), o.t0 = o.lot * (1 - o.dt) * 0.6f; return; }
-    const float half = o.lot >= 0.5f ? 1.0f : 0.0f, luck = o.lot * 2 - half;            // one half of the men runs while the other fires
+    // Group after group, as many as the time has room for, so that somebody is always on his feet and the others fire. The men of a
+    // group do not rise as one, their leader first.
     o.dt = std::min(0.84f, o.need * longer);
-    o.t0 = o.dt <= 0.5f ? half * 0.5f + luck * (0.5f - o.dt) : half * (1 - o.dt);
+    const int n = std::clamp(int(1 / o.dt), 1, 4);
+    const float slack = 1 - o.dt, late = std::min(slack * 0.5f, 0.12f * o.dt) * o.lot;
+    const int k = std::max(n, 3);                               // what is left of the time parts those who go together
+    o.t0 = std::clamp(float(o.wave % k) / float(k - 1) * (slack - 0.12f * o.dt) + late, 0.0f, slack);
 }
 bool Field::retime(Track& t, float f) {
     if (t.cached != clock || std::fabs(hurry / t.brisk - 1) < 0.12f) return false;
@@ -745,12 +749,13 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const Body* host = hosted ? &t.bodies[size_t(it.host)] : nullptr;
         if (host && host->reach > 0) o.reach = host->reach, o.t0 = host->t0, o.dt = host->dt, o.up = host->up, o.down = host->down, o.timing = Body::Whole;
         else if (o.reach > 0) {
-            const float longer = drawnOut(it, t.brisk), squad = float((it.index + clock / std::max(1, int(secs))) % 2);
+            const float longer = drawnOut(it, t.brisk);
+            const int turns = bounds && 3 * company * longer < own * 0.9f ? 3 : 2, squad = (it.index + clock / std::max(1, int(secs))) % turns;        // one group of each platoon runs while the other two fire, if there is time for it
             o.need = std::clamp(far * o.reach / (own * secs), 0.04f, 1.0f);
-            if (bounds && secs > 30) o.timing = Body::Bounds, o.need = std::min(0.5f, std::max(0.2f, o.need)), o.lot = (it.index % 2 ? 0.5f : 0.0f) + chance(h) * 0.499f;
-            else if (bounds && 2 * company * longer < own) {    // by turns: half of the squads run in one beat, the others in the next
-                if (squad > 0) o.reach = 0;
-                else o.timing = Body::Settle;
+            if (bounds && secs > 30) o.timing = Body::Bounds, o.need = std::min(0.5f, std::max(0.2f, o.need)), o.wave = uint8_t((it.index * 5 + clock / 60) % 12), o.lot = it.leads ? 0 : 0.25f + 0.75f * o.lot;
+            else if (bounds && float(turns) * company * longer < own) {    // by turns: half of the squads run in one beat, the others in the next
+                if (squad != 0) o.reach = 0;
+                else o.timing = Body::Bounds, o.wave = uint8_t(it.index / turns), o.lot = it.leads ? 0 : 0.25f + 0.75f * o.lot;
             } else if (!b.moving) o.timing = Body::Settle, o.lot = going || o.reach < 1 ? 0 : o.lot;
             else if (!going && !t.anew && !o.led && secs < 30) o.t0 = 0.35f * o.lot, o.dt = 1 - o.t0;       // they do not all get up at once
             timing(o, longer);
@@ -767,6 +772,12 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
                     if (o.down > 0) push((o.t0 + o.dt * (1 - o.down)) * secs, o.down * lasts, -most / (o.down * lasts));
                 }
             }
+        }
+        // Whoever is pinned down finds himself a better place a metre away now and then, flat on the ground. How often is ours.
+        if (!b.moving && a.form == Line && b.form == Line && it.role == Item::Rifleman && !t.anew && secs < 30 && b.suppression > 250 && b.dug < 100 && !it.walks && !c.unarmed && far < 1.4f && o.reach <= 0 && chance(hashOf(h, uint32_t(clock / 10), 51)) < 0.09f) {
+            const float to = b.dir + (chance(hashOf(h, uint32_t(clock / 10), 52)) - 0.5f) * 3.6f, by = 0.7f + 0.6f * chance(hashOf(h, uint32_t(clock / 10), 53)), nx = w.x + w.ox + std::cos(to) * by, ny = w.y + w.oy + std::sin(to) * by;
+            if (hyp(nx - q.x - q.ox, ny - q.y - q.oy) < 1.35f && (land.tiles() <= 0 || land.clearance(nx, ny, 1) > 0.4f))
+                o.x1 = nx - o.ox1, o.y1 = ny - o.oy1, far = by, o.reach = 1, o.crawls = true, o.timing = Body::Whole, o.dt = std::min(0.9f, by / 0.41f / secs), o.t0 = chance(hashOf(h, uint32_t(clock / 10), 54)) * (1 - o.dt);
         }
         if (t.late > 0) o.timing = Body::Whole, o.t0 = t.late, o.dt = 1 - t.late;
         const bool moving = o.reach > 0 && far > 0.6f;

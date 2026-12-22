@@ -72,6 +72,8 @@ struct Body {
     float a0 = 0, a1 = 0, l0 = 0, l1 = 0, hx = 0, hy = 0;
     // When it moves within the beat, if that is ours to say: all the time, by bounds, or once to its new place.
     enum Timing : uint8_t { Whole, Bounds, Settle } timing = Whole;
+    uint8_t wave = 0;                           // in bounds: with whom he goes, group after group
+    bool crawls = false;                        // a metre or so, flat on the ground
     float need = 1, lot = 0;                    // the share of the beat it takes at its natural speed; its luck
     // Vehicles: how fast they came into this beat (metres a second), and the shares of dt they take to set off and to stop.
     float came = 0, up = 0, down = 0;

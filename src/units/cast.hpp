@@ -23,6 +23,7 @@ struct Item {
     int16_t host = -1;                                          // an earlier item it keeps to, in the formations of hosted
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
+    bool leads = false;                                         // of his group: first up, a few steps ahead
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit
     uint16_t look = 0;                                          // looks.hpp: its model from Blender, if that has a name of its own; `model` stands in for it and says how it behaves

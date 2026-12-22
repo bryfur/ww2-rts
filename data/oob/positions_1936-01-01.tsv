@@ -667,6 +667,66 @@ sov_kosob	63rd Cavalry Regiment	regiment	scouts	3		Moscow	55.750	37.620			garris
 sov_k17	Armenian Cavalry Regiment	regiment	scouts	1		Vagarshapat	40.170	44.290			garrison				none	rkka35 (1 July 1935)	high	176	
 sov_k17	Georgian Cavalry Regiment	regiment	scouts	2		Tiflis	41.700	44.800			garrison				none	rkka35 (1 July 1935)	high	4	
 sov_k17	65th Caucasian Cavalry Regiment	regiment	scouts	3		Leninakan	40.790	43.850			garrison				none	rkka35 (1 July 1935)	high	131	
+rom_d1	5th Rifle (Vânători) Regiment	regiment	line	1		Timișoara	45.753	21.230			garrison				none	rra	high	1	
+rom_d1	85th Infantry Regiment	regiment	line	2		Arad	46.183	21.313			garrison				none	rra,memory	medium	48	Division as in 1939; town from the name of the regiment
+rom_d1	93rd Infantry Regiment	regiment	line	3		Ineu	46.426	21.837			garrison				none	rra	high	88	
+rom_d2	1st Infantry Regiment	regiment	line	1		Craiova	44.319	23.800			garrison				none	rra,memory	medium	2	Division as in 1939; town from the name of the regiment
+rom_d2	26th Infantry Regiment	regiment	line	2		Craiova	44.319	23.800			garrison				none	rra,memory	medium	2	Division as in 1939; town from the name of the regiment
+rom_d2	31st Infantry Regiment	regiment	line	3		Calafat	43.991	22.933			garrison				none	rra,memory	medium	80	Division as in 1939; town from the name of the regiment
+rom_d3	4th Infantry Regiment	regiment	line	1		Pitești	44.857	24.872			garrison				none	rra	high	0	
+rom_d3	30th Infantry Regiment	regiment	line	2		Câmpulung	45.268	25.046			garrison				none	rra	high	48	
+rom_d3	1st Rifle (Vânători) Regiment	regiment	line	3		Curtea de Argeș	45.143	24.679			garrison				none	rra	high	35	
+rom_d4	5th Infantry Regiment	regiment	line	1		Giurgiu	43.904	25.970			garrison				none	rra,memory	medium	56	Division as in 1939; town from the name of the regiment
+rom_d4	20th Infantry Regiment	regiment	line	2		Turnu Măgurele	43.752	24.870			garrison				none	rra,memory	medium	126	Division as in 1939; town from the name of the regiment
+rom_d4	21st Infantry Regiment	regiment	line	3		Bucharest	44.436	26.090			garrison				none	rra,memory	medium	8	Division as in 1939; town from the name of the regiment
+rom_d5	8th Infantry Regiment	regiment	line	1		Buzău	45.150	26.820			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d5	9th Infantry Regiment	regiment	line	2		Râmnicu Sărat	45.380	27.060			garrison				none	rra,memory	medium	32	Division as in 1939; town from the name of the regiment
+rom_d5	32nd Infantry Regiment	regiment	line	3		Mizil	45.017	26.440			garrison				none	rra,memory	low	33	Division as in 1939; town is a guess
+rom_d6	10th Infantry Regiment	regiment	line	1		Focșani	45.697	27.187			garrison				none	rra,memory	medium	100	Division as in 1939; town from the name of the regiment
+rom_d6	15th Infantry Regiment	regiment	line	2		Piatra Neamț	46.927	26.371			garrison				none	rra,memory	medium	57	Division as in 1939; town from the name of the regiment
+rom_d6	27th Infantry Regiment	regiment	line	3		Bacău	46.567	26.914			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d7	14th Infantry Regiment	regiment	line	1		Roman	46.921	26.930			garrison				none	rra,memory	medium	0	Division as in 1939; town from the name of the regiment
+rom_d7	16th Infantry Regiment	regiment	line	2		Fălticeni	47.460	26.300			garrison				none	rra,memory	medium	76	Division as in 1939; town from the name of the regiment
+rom_d7	37th Infantry Regiment	regiment	line	3		Botoșani	47.748	26.669			garrison				none	rra,memory	medium	94	Division as in 1939; town from the name of the regiment
+rom_d8	29th Infantry Regiment	regiment	line	1		Dorohoi	47.956	26.399			garrison				none	rra,memory	medium	48	Division as in 1939; town from the name of the regiment
+rom_d8	7th Rifle (Vânători) Regiment	regiment	line	2		Cernăuți	48.292	25.935			garrison				none	rra,memory	low	3	Division as in 1939; town is a guess
+rom_d8	8th Rifle (Vânători) Regiment	regiment	line	3		Cernăuți	48.292	25.935			garrison				none	rra,memory	medium	3	Division as in 1939; town from the name of the regiment
+rom_d9	34th Infantry Regiment	regiment	line	1		Constanța	44.173	28.638			garrison				none	rra,memory	medium	4	Division as in 1939; town from the name of the regiment
+rom_d9	36th Infantry Regiment	regiment	line	2		Medgidia	44.250	28.271			garrison				none	rra,memory	low	28	Division as in 1939; town is a guess
+rom_d9	40th Infantry Regiment	regiment	line	3		Bazargic	43.572	27.827			garrison				none	rra,memory	medium	94	Division as in 1939; town from the name of the regiment
+rom_d10	23rd Infantry Regiment	regiment	line	1		Călărași	44.200	27.333			garrison				none	rra,memory	medium	130	Division as in 1939; town from the name of the regiment
+rom_d10	33rd Infantry Regiment	regiment	line	2		Tulcea	45.179	28.805			garrison				none	rra,memory	medium	68	Division as in 1939; town from the name of the regiment
+rom_d10	38th Infantry Regiment	regiment	line	3		Brăila	45.270	27.960			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d11	2nd Infantry Regiment	regiment	line	1		Râmnicu Vâlcea	45.100	24.369			garrison				none	rra,memory	medium	74	Division as in 1939; town from the name of the regiment
+rom_d11	3rd Infantry Regiment	regiment	line	2		Slatina	44.430	24.371			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d11	19th Infantry Regiment	regiment	line	3		Caracal	44.113	24.347			garrison				none	rra,memory	medium	36	Division as in 1939; town from the name of the regiment
+rom_d12	28th Infantry Regiment	regiment	line	1		Ismail	45.351	28.836			garrison				none	rra	high	0	
+rom_d12	35th Infantry Regiment	regiment	line	2		Cetatea Albă	46.195	30.350			garrison				none	rra	high	151	
+rom_d12	3rd Rifle (Vânători) Regiment	regiment	line	3		Bolgrad	45.674	28.614			garrison				none	rra	high	40	
+rom_d12	68th Infantry Regiment	regiment	line	4		Cahul	45.904	28.199			garrison				none	rra	high	79	
+rom_d13	7th Infantry Regiment	regiment	line	1		Ploiești	44.944	26.022			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d13	22nd Infantry Regiment	regiment	line	2		Târgoviște	44.925	25.457			garrison				none	rra,memory	medium	46	Division as in 1939; town from the name of the regiment
+rom_d13	89th Infantry Regiment	regiment	line	3		Brașov	45.642	25.588			garrison				none	rra,memory	medium	85	Division as in 1939; town from the name of the regiment
+rom_d14	13th Infantry Regiment	regiment	line	1		Iași	47.158	27.590			garrison				none	rra,memory	medium	4	Division as in 1939; town from the name of the regiment
+rom_d14	39th Infantry Regiment	regiment	line	2		Bălți	47.762	27.929			garrison				none	rra,memory	low	69	Division as in 1939; town is a guess
+rom_d14	6th Rifle (Vânători) Regiment	regiment	line	3		Bălți	47.762	27.929			garrison				none	rra,memory	low	69	Division as in 1939; town is a guess
+rom_d15	25th Infantry Regiment	regiment	line	1		Vaslui	46.638	27.729			garrison				none	rra,memory	medium	97	Division as in 1939; town from the name of the regiment
+rom_d15	10th Rifle (Vânători) Regiment	regiment	line	2		Tighina	46.830	29.480			garrison				none	rra	high	53	
+rom_d16	87th Infantry Regiment	regiment	line	1		Satu Mare	47.792	22.885			garrison				none	rra	high	104	
+rom_d16	81st Infantry Regiment	regiment	line	2		Dej	47.142	23.875			garrison				none	rra	high	1	
+rom_d17	86th Infantry Regiment	regiment	line	1		Oradea	47.047	21.919			garrison				none	rra	high	1	
+rom_d17	83rd Infantry Regiment	regiment	line	2		Cluj	46.770	23.590			garrison				none	rra	high	130	
+rom_d18	18th Infantry Regiment	regiment	line	1		Târgu Jiu	45.035	23.275			garrison				none	rra,memory	medium	111	Division as in 1939; town from the name of the regiment
+rom_d18	90th Infantry Regiment	regiment	line	2		Sibiu	45.793	24.152			garrison				none	rra,memory	medium	3	Division as in 1939; town from the name of the regiment
+rom_d18	92nd Infantry Regiment	regiment	line	3		Sibiu	45.793	24.152			garrison				none	rra,memory	low	3	Division as in 1939; town is a guess
+rom_d19	94th Infantry Regiment	regiment	line	1		Caransebeș	45.415	22.222			garrison				none	rra,memory	low	92	Division as in 1939; town is a guess
+rom_d19	95th Infantry Regiment	regiment	line	2		Lugoj	45.690	21.903			garrison				none	rra,memory	low	131	Division as in 1939; town is a guess
+rom_d19	96th Infantry Regiment	regiment	line	3		Caransebeș	45.415	22.222			garrison				none	rra,memory	low	92	Division as in 1939; town is a guess
+rom_d20	82nd Infantry Regiment	regiment	line	1		Târgu Mureș	46.545	24.562			garrison				none	rra,memory	medium	1	Division as in 1939; town from the name of the regiment
+rom_d20	91st Infantry Regiment	regiment	line	2		Alba Iulia	46.067	23.580			garrison				none	rra,memory	medium	94	Division as in 1939; town from the name of the regiment
+rom_d21	11th Infantry Regiment	regiment	line	1		Galați	45.440	28.040			garrison				none	rra,memory	medium	2	Division as in 1939; town from the name of the regiment
+rom_d21	12th Infantry Regiment	regiment	line	2		Bârlad	46.231	27.669			garrison				none	rra,memory	medium	91	Division as in 1939; town from the name of the regiment
+rom_d21	24th Infantry Regiment	regiment	line	3		Tecuci	45.850	27.428			garrison				none	rra,memory	medium	65	Division as in 1939; town from the name of the regiment
 ita_d1	91st Infantry Regiment	regiment	line	1		Torino	45.070	7.687			garrison				none	enwiki	medium	2	
 ita_d1	92nd Infantry Regiment	regiment	line	2		Torino	45.070	7.687			garrison				none	enwiki	medium	2	
 ita_d1	90th Infantry Regiment	regiment	line	3		Torino	45.070	7.687			garrison				none	enwiki	low	2	Town ours; at Genoa in 1939

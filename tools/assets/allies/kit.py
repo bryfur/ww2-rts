@@ -392,7 +392,11 @@ class Model:
                 elif n.startswith('track_') and self.slab:
                     s = self.far_track(n, most['track'], 1 if n == 'track_l' else -1); me = s.data(self.materials)
                 elif n.startswith(('wheel_', 'spare_')) and level > 1: continue
-                elif any(d >= level for d in m.deep): me = m.data(self.materials, level, self.most.get((n, level), most.get(n)))
+                elif any(d >= level for d in m.deep):
+                    q = most.get(n)
+                    if n == 'hull' and level == 3 and not self.slab:    # wheels take their share
+                        q = min(q, 130 - 15 * (len([1 for c in self.copies if c[0].startswith('wheel_')]) + len([1 for k in self.parts if k.startswith('wheel_')])) - (32 if 'turret' in self.parts else 0))
+                    me = m.data(self.materials, level, self.most.get((n, level), q))
                 else: continue
                 ob = put(n, me, f, f'_lod{level}'); ob.location = origin[n]; count[n] = sum(len(p.vertices) - 2 for p in me.polygons)
                 for n2, of, o, turn, p in self.copies:

@@ -103,7 +103,7 @@ def bonnet(m, x0, x1, w0, w1, zb, z0, z1, louvres=8, round_=.07, grille='wire', 
     with m.core(2):
         a = m.add([(x0, y, z) for y, z in prof(w0, z0)]); b = m.add([(x1, y, z) for y, z in prof(w1, z1)])
         for i in range(7): m.face([b[i], b[i + 1], a[i + 1], a[i]], True)
-        m.face(a[::-1])
+        m.face(a)
     q = prof(w0 * .86, z0 - .05); q[0] = (w0 * .86, zb + .06); q[-1] = (-w0 * .86, zb + .06)
     m.poly([(x0 + .004, y, z) for y, z in q])                    # shell, then the core
     with m.of('steel' if grille == 'wire' else 'dark'): m.poly([(x0 + .010, y * .96, z) for y, z in q])

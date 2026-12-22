@@ -17,7 +17,7 @@ TOP = .665
 def hull(M, old):
     m = M.part('hull'); w = .60
     low = [(-1.72, .40), (1.62, .38), (1.98, .50), (2.09, .68), (2.04, .86), (1.90, .97), (1.02, 1.07), (-1.88, 1.02), (-1.94, .80)]
-    with m.core(): m.shell(low, w, {})
+    with m.core(): m.shell(low, w, {}, skip=(5,))
     with m.core():                                                    # the nose spreads over the tracks behind the sprockets
         for s in (1, -1): m.poly([(1.90, s * .60, .97), (1.70, s * .72, .985), (1.02, s * .76, 1.03), (1.02, s * .60, 1.07)], flip=s < 0)
         m.quad((1.90, -.60, .97), (1.90, .60, .97), (1.02, .60, 1.07), (1.02, -.60, 1.07))
@@ -42,7 +42,7 @@ def hull(M, old):
     # engine cover
     z = lambda x: 1.42 if x > -.5 else 1.42 + (e[1] - 1.42) * (x + .5) / (e[0] + .5)
     sl = (z(-1.4) - z(-.6)) / .8
-    with m.frame((-.55, 0, z(-.55)), (-1, 0, -sl), (-sl, 0, 1)):
+    with m.frame((-.55, 0, z(-.55)), (-1, 0, sl), (sl, 0, 1)):
         for s in (1, -1): m.box(.10, .92, *sorted((s * .06, s * .47)), -.01, .02, False, .01)
         with m.at((0, 0, .02)): m.grille(.16, .52, .12, .42, 8, 0, .02); m.grille(.16, .86, -.42, -.12, 14, 0, .02)
         m.handle(.72, .27); m.hinge(.10, .2, .1, .014, 90); m.hinge(.10, -.2, .1, .014, 90)

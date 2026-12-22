@@ -9,14 +9,16 @@ STEEL, RUSTY, DARKBRICK = (.085, .082, .076), (.15, .085, .055), ('brick', .72)
 def frame(m, l, P, w, col=STEEL): [m.beam(a, b, w, w, 'flat', col, ends=False) for a, b in P]
 def shell(m, l, L, D, H, mat, tint, seed, cx=0.0, cy=0.0, thick=.45, low=.35):
     """What a fire leaves of four walls: their tops broken, rubble inside."""
-    r = random.Random(seed); n = max(2, round(max(L, D) / (3.2, 5, 9, 20)[l])); tops = {}
+    r = random.Random(seed); n = max(2, round(max(L, D) / (3.2, 3.2, 6, 20)[l])); tops = {}
     for k in 'fbrl':
-        al, o = SIDES[k]; S = (L if k in 'fb' else D); h = (D if k in 'fb' else L) / 2; Z = [H * r.uniform(low, 1.0) for _ in range(n + 1)]; Z[0] = Z[-1] = H * .92; tops[k] = lambda u, Z=Z, S=S: float(np.interp(u, [-S / 2 + S * i / n for i in range(n + 1)], Z))
+        al, o = SIDES[k]; S = (L if k in 'fb' else D); h = (D if k in 'fb' else L) / 2; N = max(3, round(S / 3.2)); V = [H * r.uniform(low, 1.0) for _ in range(N + 1)]; V[0] = V[-1] = H * .92; Z = [float(np.interp(i / n, [j / N for j in range(N + 1)], V)) for i in range(n + 1)]; tops[k] = lambda u, Z=Z, S=S: float(np.interp(u, [-S / 2 + S * i / n for i in range(n + 1)], Z))
         for i in range(n):
             u0, u1 = -S / 2 + S * i / n, -S / 2 + S * (i + 1) / n; q = lambda u, z, d: (cx + al[0] * u + o[0] * (h - d), cy + al[1] * u + o[1] * (h - d), z)
             m.poly([q(u0, -1.5, 0), q(u1, -1.5, 0), q(u1, Z[i + 1], 0), q(u0, Z[i], 0)], mat, tint, 0, plain=l > 2); m.poly([q(u1, -1.5, thick), q(u0, -1.5, thick), q(u0, Z[i], thick), q(u1, Z[i + 1], thick)], mat, dim(tint, .55), 0, plain=l > 2)
             if l < 2: m.poly([q(u0, Z[i], 0), q(u1, Z[i + 1], 0), q(u1, Z[i + 1], thick), q(u0, Z[i], thick)], mat, dim(tint, 1.1), 0, n=(0, 0, 1))
     if l < 3: s = Mesh(m.page); rubble(s, l, L * .42, D * .40, min(2.2, H * .4), seed + 1, mat, .75, 40); m.put(s, 0, (cx, cy, 0))
+    P = [(-L / 2, -D / 2), (0, -D / 2), (L / 2, -D / 2), (L / 2, 0), (L / 2, D / 2), (0, D / 2), (-L / 2, D / 2), (-L / 2, 0)]; g = dim(linear(tex.mean(mat, m.page)), .42 if isinstance(tint, float) else .30)
+    for a, b in zip(P, P[1:] + P[:1]): m.poly([(cx + a[0], cy + a[1], .12), (cx + b[0], cy + b[1], .12), (cx, cy, min(1.3, H * .22))], 'flat', g)       # the floor lies under broken plaster, brick and ash
     return tops                                                         # how high each wall still is, by the place along it
 def hallbay(l, ruin=False):                                             # one bay, 11 x 40 x 10: glass to the north, slope to the south; end walls of its own
     m = Mesh(1); m.coarse = l > 1; a, b, h, t = 5.5, 20.0, 6.8, 10.0
@@ -32,9 +34,9 @@ def hallbay(l, ruin=False):                                             # one ba
     m.shadow(rays=24 if l < 2 else 10); return m
 from sacred import buttress
 def stack(l, ruin=False):                                               # 4.8 x 4.8 x 50
-    m = Mesh(1); m.coarse = l > 1; n = (14, 10, 7, 5)[l]
+    m = Mesh(1); m.coarse = l > 1; n = (14, 10, 8, 6)[l]
     if ruin: m.pole((0, 0, -1), (0, 0, 15.5), 2.2, 1.9, n, 'brick', .7); s = Mesh(1); rubble(s, l, 5.5, 5.5, 2.4, 9, 'brick', .75, 40); m.put(s); m.shadow(rays=12); return m
-    if l < 3: m.box(-2.4, -2.4, -1.5, 2.4, 2.4, 3.4, 'brick', .85, top='ashlar')
+    m.box(-2.4, -2.4, -1.5, 2.4, 2.4, 3.4, 'brick', .85, top='ashlar', plain=l > 2)
     Z = [0, 12, 25, 38, 49] if l < 2 else [0, 49]; R = lambda z: 2.1 - .95 * z / 49
     for a, b in zip(Z, Z[1:]): m.pole((0, 0, a), (0, 0, b), R(a), R(b), n, 'brick', .92 - .35 * max(0, a - 20) / 49, cap=False, plain=l > 2)
     m.pole((0, 0, 48), (0, 0, 50), 1.32, 1.42, n, 'brick', .5, cap=False, plain=l > 2); m.poly([(1.3 * math.cos(6.283 * k / n), 1.3 * math.sin(6.283 * k / n), 49.6) for k in range(n)], 'flat', .008)
@@ -88,8 +90,8 @@ def tank(r, h, c=(.30, .295, .27)):
     def f(l, ruin=False):
         m = Mesh(1); n = (24, 16, 9, 6)[l]
         if ruin:
-            g = random.Random(int(r * 9)); Z = [h * g.uniform(.25, .8) for _ in range(n)]; P = [(r * math.cos(6.283 * k / n) * g.uniform(.88, 1.06), r * math.sin(6.283 * k / n) * g.uniform(.88, 1.06)) for k in range(n)]
-            for k in range(n): j = (k + 1) % n; q = [(*P[k], -1), (*P[j], -1), (*P[j], Z[j]), (*P[k], Z[k])]; m.poly(q, 'flat', RUSTY); m.poly(q[::-1], 'flat', (.02, .018, .016))
+            g = random.Random(int(r * 9)); Z = [h * g.uniform(.25, .8) for _ in range(n)]; P = [(r * math.cos(6.283 * k / n) * g.uniform(.95, 1.03), r * math.sin(6.283 * k / n) * g.uniform(.95, 1.03)) for k in range(n)]
+            for k in range(n): j = (k + 1) % n; q = [(*P[k], -1), (*P[j], -1), (*P[j], Z[j]), (*P[k], Z[k])]; m.poly(q, 'flat', RUSTY); m.poly([(x * .96, y * .96, z) for x, y, z in q][::-1], 'flat', (.02, .018, .016)); m.poly([q[3], q[2], tuple(v * w for v, w in zip(q[2], (.96, .96, 1))), tuple(v * w for v, w in zip(q[3], (.96, .96, 1)))], 'flat', dim(RUSTY, 1.2))
             m.poly([(p[0] * .97, p[1] * .97, .4) for p in P], 'flat', (.015, .014, .013))
         else: m.pole((0, 0, -1), (0, 0, h * .93), r, r, n, 'flat', c, cap=False); m.pole((0, 0, h * .93), (0, 0, h), r * 1.01, .3, n, 'flat', dim(c, .9)); [m.pole((0, 0, z), (0, 0, z + .12), r + .07, r + .07, n, 'flat', dim(c, .7), cap=False) for z in (h * .3, h * .62, h * .92)] if l < 2 else None; [m.beam((r * math.cos(a) * 1.05, r * math.sin(a) * 1.05, h * a / 1.6), (r * math.cos(a + .2) * 1.05, r * math.sin(a + .2) * 1.05, h * (a + .2) / 1.6), .6, .10, 'flat', STEEL, ends=False) for a in np.arange(0, 1.5, .2)] if l == 0 else None
         m.shadow(rays=12); return m
@@ -128,5 +130,5 @@ def hut(l, ruin=False):                                                 # 17 x 7
     return dwelling(l, 0, (17, 7, 2.9), 28, ('gable', 'gable'), (.35, .3), ('boards', (1.05, 1.05, .9), 0), None, ('felt', 1.0), None, 'w w w d w w w w', 'w w w w w d w w', 'd', 'w', 2.9, .95, ((-4, .02, .8), (4, .02, .8)), (), 507)
 B = {'BlastFurnace': furnace, 'Stack': stack, 'HallBay': hallbay, 'Tank': tank(9, 10), 'Column': column, 'WindingTower': winding, 'EngineHouse': brickhouse(20, 13, 10.6, 9.0, 'T T A T T', 20), 'Office': brickhouse(16, 44, 14.6, 3.5, 'T T D T/T T T T/T T T T/T T T T', 14, .98), 'Hangar': hangar, 'ControlTower': tower, 'Hut': hut, 'FuelTank': tank(4, 5, (.16, .18, .13))}
 MODELS = {f'{n}_1': (lambda l, f=f: f(l)) for n, f in B.items()} | {f'{n}_Ruin_1': (lambda l, f=f: f(l, True)) for n, f in B.items()} | {'Heap_1': lambda l: heap(l, 0), 'Heap_2': lambda l: heap(l, 1)}
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], kind='big') for n, f in MODELS.items() if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n in ('Stack_Ruin_1', 'BlastFurnace_Ruin_1', 'Tank_Ruin_1', 'FuelTank_Ruin_1')), kind='big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('works', build().values(), 'big')

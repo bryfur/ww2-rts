@@ -228,7 +228,7 @@ def m11(M):
     with m.at((.4, .56, zr)): m.cyl(.03, 0, .04, 6)
     lamps(m, .72, .93, 1.52)
     m.mark('box')
-    g = M.part('gun_2', (.78, -.46, 1.37), 'hull', arc=[-15, 15])
+    g = M.part('gun_2', (.78, -.46, 1.37), 'hull', arc=[-8, 12])
     with g.at((.78, -.46, 1.37)):
         with g.core(2): g.lathe([(0, -.13), (.17, -.13), (.245, -.09), (.245, .11), (.17, .14), (0, .14)], 9, 'z', a0=math.radians(-80), a1=math.radians(80))
         g.lathe([(.055, .22), (.055, .52), (.045, .53)], 9, 'x', caps=False)
@@ -275,6 +275,7 @@ def make(kind='M13'):
     m13(M) if kind == 'M13' else m11(M)
     gear(M, K[kind])
     M.place('hitch', (-2.06, 0, .76), turn=math.pi); M.place('smoke', (-1.7, 0, 1.36))
+    M.most = {('hull', 1): 860, ('hull', 3): 56}
     return M
 
 

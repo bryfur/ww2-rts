@@ -1068,8 +1068,9 @@ void Field::beat(const sim::Battle& before, const sim::Battle& now) {
         ++looked;
         float x, y;
         lies(f, 1, x, y);
-        const auto& own = now.companies[size_t(f.company)];
-        f.known = own.seen >= 600 && !own.gone() && hyp(float(own.x) / 10 - x, float(own.y) / 10 - y) < 400;
+        const sim::Company* own_ = f.company >= 0 ? &now.companies[size_t(f.company)] : nullptr;
+        const sim::Company& own = own_ ? *own_ : now.companies[0];
+        f.known = own_ && own.seen >= 600 && !own.gone() && hyp(float(own.x) / 10 - x, float(own.y) / 10 - y) < 400;
         for (const auto& c : now.companies) if (!f.known && c.side != f.side && !c.gone()) f.known = hyp(float(c.x) / 10 - x, float(c.y) / 10 - y) < 700;
     }
 }
@@ -1085,7 +1086,8 @@ void Field::show(const sim::Battle& before, const sim::Battle& now) {
 
 void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
     tracks.assign(now.companies.size(), {}), volleys.clear(), parties.clear(), raids.clear();
-    if (!keep) fallen.clear(), holes.clear();
+    if (!keep && !heir) fallen.clear(), holes.clear();
+    heir = false;
     clock = -1, span_ = 1, secs_ = 60, from_ = now.seconds();
     for (size_t i = 0; i < tracks.size(); ++i) {
         const sim::Company& c = now.companies[i];

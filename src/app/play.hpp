@@ -58,6 +58,10 @@ public:
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
                 for (int i = 0; i < 60 * (g.paused ? 10 : 600) && !there(); ++i) run(1 / 60.0);
                 if (!there()) printf("NEVER %s\n", a[0].c_str()), good_ = false;
+            } else if (what == "no") {                          // the interface shows nothing of that name
+                run(0.2);
+                const bool there = std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); });
+                printf("%s %s\n", there ? "THERE  " : "ok      no", a[0].c_str()), good_ &= !there;
             } else if (what == "shot") shot(a.at(0));
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {
@@ -87,7 +91,7 @@ public:
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
             } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
             else if (what == "state") { if (g.now()) printf("state %d %016llx\n", g.now()->tick, (unsigned long long)g.now()->hash()); }       // of the battle: it must not depend on where one looks
-            else if (what == "unseen") {                        // nobody of the enemy's outside a battle has a counter, unless one of ours is near enough to see him
+            else if (what == "unseen") {                        // nobody but ours has a counter outside a battle, unless one of ours is near enough to see him
                 const app::Stand* open = nullptr;
                 int shown = 0, wrong = 0, there = 0;
                 for (auto& s : g.stands) { if (s.fought && !open) open = &s; if (!s.fought) for (auto& c : s.now->companies) there += c.side != g.player && !c.gone(); }
@@ -100,7 +104,7 @@ public:
                     ++shown, wrong += !near;
                 }
                 printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
-                if (wrong || !there) good_ = false;
+                if (wrong || !there || (!a.empty() && a[0] == "none" && shown)) good_ = false;       // none: while there is no war
             } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
             else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }

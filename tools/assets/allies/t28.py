@@ -53,12 +53,12 @@ def hull28(M):
     # upper works: the driver's cab between the small turrets, the wide middle, the engine room
     with m.core():
         with m.of(rivet=.10): m.hexa([(2.64, -.30, 1.54), (2.64, .30, 1.54), (1.20, .30, 1.54), (1.20, -.30, 1.54)], [(2.56, -.29, 1.97), (2.56, .29, 1.97), (1.20, .29, 1.99), (1.20, -.29, 1.99)], False)
-        mid = [(1.42, -.30), (1.42, .30), (1.18, 1.0), (.75, 1.0), (.75, 1.40), (-.36, 1.40), (-.36, 1.0), (-2.22, .945), (-2.22, -.945), (-.36, -1.0), (-.36, -1.40), (.75, -1.40), (.75, -1.0), (1.18, -1.0)]
+        mid = [(1.42, -.30), (1.42, .30), (1.18, 1.0), (.75, 1.0), (.75, 1.40), (-.36, 1.40), (-.36, 1.0), (-.361, 1.0), (-2.22, .945), (-2.22, -.945), (-.361, -1.0), (-.36, -1.0), (-.36, -1.40), (.75, -1.40), (.75, -1.0), (1.18, -1.0)]
         a = m.add([(x, y, 1.50) for x, y in mid]);
-        b = m.add([(x, y, 2.02 if x > -.4 else 1.90) for x, y in mid])
+        b = m.add([(x, y, 2.02 if x > -.3605 else 1.90) for x, y in mid])
         for i in range(len(mid)):
             with m.of(rivet=.10): m.face([a[i], a[(i + 1) % len(mid)], b[(i + 1) % len(mid)], b[i]])
-        m.poly([(x, y, 2.02) for x, y in mid[:7]] + [(x, y, 2.02) for x, y in mid[9:]]); m.quad((-2.22, -.945, 1.90), (-.36, -1.0, 1.90), (-.36, 1.0, 1.90), (-2.22, .945, 1.90)); m.quad((-.36, 1.0, 1.90), (-.36, -1.0, 1.90), (-.36, -1.0, 2.02), (-.36, 1.0, 2.02))
+        m.poly([(x, y, 2.02) for x, y in mid[:7]] + [(x, y, 2.02) for x, y in mid[11:]]); m.quad((-2.22, -.945, 1.90), (-.36, -1.0, 1.90), (-.36, 1.0, 1.90), (-2.22, .945, 1.90)); m.quad((-.36, 1.0, 1.90), (-.36, -1.0, 1.90), (-.36, -1.0, 2.02), (-.36, 1.0, 2.02))
     m.mark('body')
     with m.frame((2.60, 0, 1.755), (0, 1, 0), (1, 0, .19)):            # driver's door
         m.panel(-.20, .20, -.17, .16, .03, .01); m.box(-.10, .10, .0, .05, .025, .045, False, .006)
@@ -90,7 +90,7 @@ def hull28(M):
         for y0, y1 in ((-.49, -.02), (.02, .49)): m.grille(-.38, .40, y0, y1, 12, .03, .02)
     m.mark('deck')
     guard = [(3.62, 1.26), (3.55, 1.42), (3.38, 1.49), (3.1, 1.50), (-3.25, 1.38), (-3.52, 1.28), (-3.68, 1.12)]
-    with m.both(): fender(m, guard, .94, 1.42, under=False)
+    with m.both(): fender(m, guard, .94, 1.42)
     with m.at((0, 1.21, 1.47), ry=1.1): m.shovel(1.95, .05, 1.0); m.crowbar(1.8, -.10, 1.4); box(m, -3.0, -2.45, -.16, .16, .16, 2)
     with m.at((0, -1.21, 1.47), ry=1.1):
         box(m, 1.45, 2.10, -.15, .15, .15, 2)
@@ -173,19 +173,19 @@ def small_gun_turret(M, n, cx, cy, zb, arc, back):
 def make(kind='T28'):
     kind = 'T35' if kind == 'T35' else 'T28'
     M = Model(kind, mats.common({'paint': paint(mud_top=.9)}))
-    small = lambda r: (lambda m: road_wheel(m, r, .22, .03, dish=.02, hub=.4, hub_out=.02, n=9))
+    small = lambda r: (lambda m: road_wheel(m, r, .22, .03, dish=.02, hub=.4, hub_out=.02, n=8))
     if kind == 'T28':
         hull28(M); W = [2.80 - .477 * i for i in range(12)]
         path = belt([(-3.25, .82, .38), (-2.58, 1.08, .14), (-.65, 1.13, .15), (.88, 1.16, .15), (2.20, 1.18, .15), (3.25, .93, .36)] + [(W[0], .21, .17), (W[-1], .21, .17)])
         tracks(M, path, 1.21, .39, .133, thick=.04)
         wheels(M, small(.165), [(i + 1, x, .21) for i, x in enumerate(W)], 1.19)
-        wheels(M, lambda m: road_wheel(m, .145, .20, .03, dish=.02, hub=.4, hub_out=.02, n=9), [(13, 2.20, 1.17), (14, .88, 1.15), (15, -.65, 1.12), (16, -2.58, 1.07)], 1.23)
-        wheels(M, lambda m: (idler_or_sprocket(m, .355, .26, .06, .10, .04, 8, 14, plate=True), holes(m, .20, .045, 8, .132)), [(17, 3.25, .93)], 1.21)
-        wheels(M, lambda m: (idler_or_sprocket(m, .37, .26, .06, .22, .05, 6, 14, tooth=14, tooth_out=.045, plate=True), holes(m, .15, .015, 10, .185)), [(18, -3.25, .82)], 1.21)
+        wheels(M, lambda m: road_wheel(m, .145, .20, .03, dish=.02, hub=.4, hub_out=.02, n=8), [(13, 2.20, 1.17), (14, .88, 1.15), (15, -.65, 1.12), (16, -2.58, 1.07)], 1.23)
+        wheels(M, lambda m: (idler_or_sprocket(m, .355, .26, .06, .10, .04, 8, 12, plate=True), holes(m, .20, .045, 8, .132)), [(17, 3.25, .93)], 1.21)
+        wheels(M, lambda m: (idler_or_sprocket(m, .37, .26, .06, .22, .05, 6, 12, tooth=12, tooth_out=.045, plate=True), holes(m, .15, .015, 10, .185)), [(18, -3.25, .82)], 1.21)
         main_turret(M, .72, 2.06, 2.69)
         mg_turret(M, 2, 2.05, .68, 1.58, [-10, 155]); mg_turret(M, 3, 2.05, -.68, 1.58, [-155, 10])
         M.place('exhaust', (-2.42, .66, 2.08), turn=math.pi); M.place('exhaust_2', (-2.42, -.66, 2.08), turn=math.pi); M.place('hitch', (-3.5, 0, .9), turn=math.pi); M.place('smoke', (-2.0, 0, 2.1))
-        M.most = {('turret_2', 1): 90, ('turret_3', 1): 90, ('turret_2', 2): 34, ('turret_3', 2): 34, ('turret_2', 3): 12, ('turret_3', 3): 12, ('hull', 3): 44, ('turret', 3): 22, ('turret', 1): 340, ('hull', 1): 780, ('hull', 2): 240}
+        M.most = {('turret_2', 1): 90, ('turret_3', 1): 90, ('turret_2', 2): 34, ('turret_3', 2): 34, ('turret_2', 3): 12, ('turret_3', 3): 12, ('hull', 3): 44, ('turret', 3): 22, ('turret', 1): 340, ('hull', 1): 640, ('hull', 2): 240}
     else:
         hull35(M); W = [3.55 - .95 * i for i in range(8)]
         path = belt([(-4.35, .84, .42), (-3.2, 1.33, .14), (3.2, 1.35, .14), (4.32, .90, .42)] + [(W[0], .33, .28), (W[-1] - .15, .33, .28)])
@@ -200,7 +200,7 @@ def make(kind='T28'):
         small_gun_turret(M, 2, 2.45, -.72, 1.86, [-150, 60], False); small_gun_turret(M, 3, -1.95, .72, 1.86, [30, 240], True)
         mg_turret(M, 4, 2.35, .88, 1.86, [-60, 150]); mg_turret(M, 5, -1.85, -.88, 1.86, [-240, -30])
         M.place('exhaust', (-3.4, .5, 2.2), turn=math.pi); M.place('hitch', (-4.7, 0, .9), turn=math.pi); M.place('smoke', (-3.2, 0, 2.3))
-        M.most = {(f'turret_{n}', l): {1: 80, 2: 26, 3: 8}[l] for n in (2, 3, 4, 5) for l in (1, 2, 3)}; M.most.update({('hull', 3): 40, ('turret', 3): 18, ('turret', 1): 300, ('hull', 1): 640, ('hull', 2): 200, ('turret', 2): 110, **{(f'gun_{n}', 1): 40 for n in (2, 3)}, **{(f'barrel_{n}', 1): 24 for n in (2, 3)}})
+        M.most = {(f'turret_{n}', l): {1: 80, 2: 26, 3: 8}[l] for n in (2, 3, 4, 5) for l in (1, 2, 3)}; M.most.update({('hull', 3): 28, ('turret', 3): 18, ('turret', 1): 300, ('hull', 1): 640, ('hull', 2): 200, ('turret', 2): 110, **{(f'gun_{n}', 1): 40 for n in (2, 3)}, **{(f'barrel_{n}', 1): 24 for n in (2, 3)}})
     return M
 
 

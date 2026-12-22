@@ -21,10 +21,10 @@ def running_gear(M, y=1.09):
     path = belt([(-1.91, .555, .335), (-1.12, .90, .13), (-.30, .90, .13), (.51, .90, .13), (1.33, .90, .13), (1.89, .80, .345)]
                 + [(x, .185, .15) for x in WHEELS])
     M.links = tracks(M, path, y, .26, .092, thick=.03)
-    wheels(M, lambda m: road_wheel(m, .15, .21, .035, dish=.025, hub=.36, hub_out=.02, n=10, double=.05), [(i + 1, x, .185) for i, x in enumerate(WHEELS)], y)
-    wheels(M, lambda m: road_wheel(m, .13, .16, .03, dish=.02, hub=.42, hub_out=.03, n=8), [(i + 9, x, .90) for i, x in enumerate((1.33, .51, -.30, -1.12))], y + .02)
-    wheels(M, lambda m: idler_or_sprocket(m, .345, .16, .055, .10, .06, 6, 14, tooth=14, tooth_out=.045, spoke=(.10, .06)), [(13, 1.89, .80)], y)
-    wheels(M, lambda m: idler_or_sprocket(m, .335, .16, .05, .09, .05, 5, 14, spoke=(.085, .06)), [(14, -1.91, .555)], y)
+    wheels(M, lambda m: road_wheel(m, .15, .21, .035, dish=.025, hub=.36, hub_out=.02, n=9, double=.05), [(i + 1, x, .185) for i, x in enumerate(WHEELS)], y)
+    wheels(M, lambda m: road_wheel(m, .13, .16, .03, dish=.02, hub=.42, hub_out=.03, n=7), [(i + 9, x, .90) for i, x in enumerate((1.33, .51, -.30, -1.12))], y + .02)
+    wheels(M, lambda m: idler_or_sprocket(m, .345, .16, .055, .10, .06, 5, 12, tooth=12, tooth_out=.045, spoke=(.10, .06)), [(13, 1.89, .80)], y)
+    wheels(M, lambda m: idler_or_sprocket(m, .335, .16, .05, .09, .05, 5, 12, spoke=(.085, .06)), [(14, -1.91, .555)], y)
 
 
 def bogie(m, x, way, y=1.09):
@@ -39,7 +39,7 @@ def bogie(m, x, way, y=1.09):
             with m.of('steel'): m.prism([(-.02, .42 + k * .022), (-.02, .438 + k * .022), (-L * .6, .40 + k * .022), (-L, .335 + k * .022), (-L, .317 + k * .022), (-L * .6, .382 + k * .022)], y - .06, y + .06, (False, True))
         m.prism([(-.56, .15), (-.20, .15), (-.25, .24), (-.38, .32), (-.52, .30)], y - .115, y + .135, (False, True))
         for px in (.62, .24, -.18, -.58):
-            with m.at((px, 0, .185)): m.lathe([(.045, y + .10), (.04, y + .15), (0, y + .15)], 6, 'y', caps=False)
+            with m.at((px, 0, .185)): m.lathe([(.045, y + .10), (.04, y + .15), (0, y + .15)], 5, 'y', caps=False)
 
 
 def hull(M, old=False):
@@ -85,6 +85,7 @@ def fender(m):
     for x, z in ((1.75, 1.235), (-.72, 1.165), (-1.5, 1.09)):       # stays
         m.quad((x - .02, .79, z + .10), (x + .02, .79, z + .10), (x + .02, 1.21, z + .012), (x - .02, 1.21, z + .012))
         m.quad((x + .02, .79, z + .085), (x - .02, .79, z + .085), (x - .02, 1.21, z), (x + .02, 1.21, z))
+        for d, f in ((.02, 0), (-.02, 1)): m.poly([(x + d, .79, z + .085), (x + d, 1.21, z), (x + d, 1.21, z + .012), (x + d, .79, z + .10)], flip=bool(f))
 
 
 def box(m, old=False):

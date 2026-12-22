@@ -608,6 +608,8 @@ def _(ch):                                      # a horse's body: u round about 
         out[..., :3] *= (1 - 0.16 * np.exp(-((v - at - 0.05 * (up[None] - 0.5)) / wide) ** 2) * side)[..., None]
     k = np.exp(-((up - 0.99) / 0.010) ** 2)
     out[..., :3] *= (1 - 0.25 * k)[None, :, None]
+    out[..., :3] *= (1 + 0.16 * noise((ch.h, ch.w), 3, 87, 2) + 0.07 * noise((ch.h, ch.w), 13, 88, 2))[..., None]      # no coat is even
+    lay(out, np.clip((smooth(0.34, 0.02, up)[None] + 0.35 * smooth(0.90, 1.0, up)[None]) * (0.6 + 0.8 * noise((ch.h, ch.w), 9, 89, 3)), 0, 1) * 0.30, srgb('#7a6a50'), 0.08)    # dust below and along the back
     return np.clip(out, 0, 1)
 
 

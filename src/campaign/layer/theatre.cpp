@@ -130,7 +130,7 @@ void Theatre::update(View& v, Game& g) {
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
     battles(v, g);
     sighted(), g.everything = all_;
-    stage_.update(v, g, *war_, [&](int i) {                     // what one may see of them: ours and neutrals; of an enemy, those who are where he is reported
+    stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
         if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
         return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
@@ -187,7 +187,7 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
     if (battle) {
         const savefile::Part* name = f.find("place");
-        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles;
+        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles, stage_.dress(g.stands[0], tie_, *war_);
     } else if (f.find("eve") && g.world) g.startMokra(*g.world);
     return true;
 }
@@ -209,7 +209,7 @@ void Theatre::battles(View& v, Game& g) {
     };
     if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
         if (c.hour < 5) return;
-        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), tied_ = g.battles, shot_ = g.now()->tick;
+        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), deploy::recognise(tie_, c, unfold_, *g.now()), stage_.dress(g.stands[0], tie_, c), tied_ = g.battles, shot_ = g.now()->tick;
         g.report("battle " + g.place + " joined");
     }
     if (g.now()) {
@@ -230,6 +230,7 @@ void Theatre::battles(View& v, Game& g) {
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;
             g.enter(std::move(f.battle), f.scene, c.place(k.cell)), tied_ = g.battles;
+            stage_.dress(g.stands[0], tie_, c);
             g.report("battle " + g.place + ": " + std::to_string(g.now()->companies.size()) + " companies");
             return;
         }

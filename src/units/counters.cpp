@@ -205,7 +205,7 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         if (k.alpha > 0.4f) for (int i : n.companies) {
             const app::Game::Mark mark{i, c.x - n.w / 2, c.y - n.h / 2, c.x + n.w / 2, c.y + n.h / 2};
             if (n.stage->open) g.marks.push_back(mark);
-            else g.others.push_back({n.stage->key, mark, n.stage->drawn[size_t(i)].x, n.stage->drawn[size_t(i)].y});
+            else g.others.push_back({n.stage->key, mark, n.stage->drawn[size_t(i)].x, n.stage->drawn[size_t(i)].y, knows(*n.stage, g.player, i) < 600});
         }
     }
     if (memory_.size() > 4000) std::erase_if(memory_, [&](const auto& e) { return e.second.used + 200 < frame; });
@@ -234,9 +234,11 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         const sim::Battle& b = *n.stage->now;
         const sim::Company& co = b.companies[size_t(n.speaks)];
         const auto key = int(n.key & 0xffffffff);
-        std::string name = o.look & 0x40000u ? "unknown" : key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
+        // Of an enemy one sees what kind of troops that is, not its number in the army list, and not how many have fallen.
+        const bool foreign = co.side != g.player && !seeAll();
+        std::string name = o.look & 0x40000u ? "unknown" : foreign ? sim::types[co.type].name : key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
         if (key >= kClusters) name += " and others";
-        if (key < kBattalions && !(o.look & 0x40000u)) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");
+        if (key < kBattalions && !(o.look & 0x40000u) && !foreign) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");
         Text::Style t{13 * S, 0xf0f0f4f6u, 0, 0};
         const float w = v.text.width(name, t), x = o.x - w / 2, y = o.y + o.size * 0.5f + 17 * S;
         v.text.box(x - 7 * S, y - 13.5f * S, x + w + 7 * S, y + 5 * S, 0xc8201c18u), v.text.add(x, y, name, t);

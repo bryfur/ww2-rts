@@ -8,7 +8,7 @@ def ring(m, r0, r1, y0, y1, n=20, bevel=0.0):
     m.lathe(p, n, 'y', caps=False)
 
 
-def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, double=0.0, bolts=0, holes=0, tyre_mat='rubber'):
+def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, double=0.0, bolts=0, holes=0, tyre_mat='rubber', back=False):
     """a disc wheel with a tyre; double: the gap between two of them, width is over both. Of the inner one only the tread is there."""
     y1 = width / 2; w = (width - double) / 2 if double else width; ri = r - tyre
     with m.of(tyre_mat):
@@ -18,6 +18,7 @@ def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, doubl
     if r < .2: del prof[1]
     if r > .38: prof.insert(1, (ri * .93, y1 - .004))
     m.lathe(prof, n, 'y', caps=False)
+    if back: m.lathe([(0, -y1 + dish), (r, -y1 + dish)], n, 'y', caps=False)                  # its inner side, where one can see it
     for i in range(holes):
         a = TAU * (i + .5) / holes; q = ri * .62
         with m.of('dark'), m.drawn(), m.at((q * math.sin(a), y1 - dish + .006, q * math.cos(a)), rx=-90): m.lathe([(ri * .15, 0), (0, .0003)], 8, caps=False)
@@ -52,7 +53,7 @@ def idler_or_sprocket(m, r, width, rim=.06, hub=.09, hub_out=.05, count=6, n=20,
     y = width / 2
     for k, e in enumerate((y, -y + thick) if rims == 2 else (thick / 2,)):
         if k == 0: ring(m, r - rim, r, e - thick, e, n)
-        else: m.lathe([(r - rim, e), (r - rim if not plate else hub * .8, e - thick), (r, e - thick), (r, e), (r - rim, e)] if not plate else [(hub * .8, e - thick), (r, e - thick), (r, e), (r - rim, e)], n, 'y', caps=False)
+        else: m.lathe([(r - rim, e), (r - rim if not plate else hub * .8, e - thick), (r, e - thick), (r, e), (r - rim, e)] if not plate else [(hub * .8, e - thick), (r, e - thick), (r, e), (hub * .8, e)], n, 'y', caps=False)
         if tooth and k == 0: teeth(m, r - .004, r + tooth_out, e - thick / 2, thick * .8, tooth, base=TAU * r / tooth * .55)
         if plate and k == 0: m.lathe([(r - rim, e - thick * .3), (hub * .88, e - thick * .3)] if e > 0 else [(hub * .88, e - thick * .7), (r - rim, e - thick * .7)], n, 'y', caps=False)
         elif k == 0: spokes(m, hub * .8, r - rim + .004, e - thick * 1.4, e - thick * .1, count, *spoke, back=True)
@@ -66,9 +67,9 @@ def holes(m, at, r, count, y, turn=0.0, n=7):
         with m.of('dark'), m.drawn(), m.at((at * math.sin(a), y, at * math.cos(a)), rx=-90): m.lathe([(r, 0), (0, .0005)], n, caps=False)
 
 
-def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, both=False, bulge=0.0):
+def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, both=True, bulge=0.0):
     """The chain, every link with its own corners; m.next says where the next link has the same corner, so that the game can let it run.
-    side: the edge that is seen, +1 left. inner: up to what height the side towards the wheels is made; above that fenders and hull hide it. The inner edge is left out. Local y = 0 is the middle. The paint draws the link from the plate's own measure."""
+    side: the outer edge, +1 left; both: the inner edge too, which one sees before the bow and behind the stern. Local y = 0 is the middle. The paint draws the link from the plate's own measure."""
     L = [0.0]; pts = outline + outline[:1]
     for a, b in zip(pts, pts[1:]): L.append(L[-1] + math.dist(a, b))
     n = round(L[-1] / pitch); real = L[-1] / n; at = []; k = 0
@@ -85,7 +86,7 @@ def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.0
     elif both: faces.append([4, 0, 1, 5] if side > 0 else [6, 2, 3, 7])
     for hy in (horn_y if horn else ()):
         b = len(corners); corners += [(-h * .5, hy - horn_w, 0), (-h * .5, hy + horn_w, 0), (h * .5, hy + horn_w, 0), (h * .5, hy - horn_w, 0), (0, hy, -horn)]
-        faces += [[b, b + 1, b + 4], [b + 1, b + 2, b + 4], [b + 2, b + 3, b + 4], [b + 3, b, b + 4]]
+        faces += [[b + 1, b + 2, b + 4], [b + 3, b, b + 4]]            # its two flanks; the narrow ends are left out
     frames = []
     for i in range(n):
         (x0, z0), (x1, z1) = at[i - 1], at[(i + 1) % n]; d = math.hypot(x1 - x0, z1 - z0); frames.append((at[i], (x1 - x0) / d, (z1 - z0) / d))

@@ -72,7 +72,11 @@ std::string Ui::doing(const app::Game& g, int hq) const {
     const Campaign& c = *g.war;
     const Hq& q = c.hqs[size_t(hq)];
     const std::string goal = q.objective >= 0 ? to(near(g, c.ground->mapX(q.objective), c.ground->mapY(q.objective))) : "";
-    if (!c.war(q.nation)) return "At peace.";
+    if (!c.war(q.nation)) {                                     // the order may have been signed, and the clock not have run yet
+        for (auto& t : c.timeline) if (!t.done && t.choice >= 0 && t.nation == q.nation && t.against && t.hour <= c.hour + 24 && t.what != Turn::Note && q.stance == Stance::Attack)
+            return "Ready to attack" + (q.legs.empty() ? std::string() : " towards " + c.place(q.legs[0].cell)) + ".";
+        return "At peace.";
+    }
     switch (q.plan) {
     case Hq::Drive: return goal.empty() ? "Advancing." : "Driving on " + goal + ".";
     case Hq::Trap: return goal.empty() ? "Closing a pocket." : "Closing a pocket behind " + goal + ".";
@@ -276,7 +280,8 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
     boxing_ = false;
     const bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
     auto& chosen = g.formations;
-    auto toggle = [&](int k) { if (auto it = std::find(chosen.begin(), chosen.end(), k); it != chosen.end()) chosen.erase(it); else chosen.push_back(k); };
+    // Several at once only of our own country: of the others we have a report each, and no sum.
+    auto toggle = [&](int k) { if (!commanded(g, k)) { chosen = {k}; return; } std::erase_if(chosen, [&](int o) { return !commanded(g, o); }); if (auto it = std::find(chosen.begin(), chosen.end(), k); it != chosen.end()) chosen.erase(it); else chosen.push_back(k); };
     if (moved_) {
         const Rect r{std::min(x, pressX_), std::min(y, pressY_), std::max(x, pressX_), std::max(y, pressY_)};
         if (!add) chosen.clear();
@@ -301,7 +306,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         if (add) toggle(k.key); else chosen = {k.key};
         return true;
     }
-    if (clicks >= 2 && k.units.size() > 1) { chosen.assign(k.units.begin(), k.units.end()); return true; }          // the whole stack
+    if (clicks >= 2 && k.units.size() > 1 && commanded(g, k.units[0])) { chosen.assign(k.units.begin(), k.units.end()); return true; }          // the whole stack
     if (add) { toggle(k.units[0]); return true; }
     // The next one of the stack, each time it is clicked.
     size_t next = 0;
@@ -474,6 +479,8 @@ void Ui::armySheet(Paint& p, app::Game& g) {
 }
 
 void Ui::formationSheet(Paint& p, app::Game& g) {
+    if (g.formations.size() > 1) std::erase_if(g.formations, [&](int k) { return !commanded(g, k); });       // however they came together
+    if (g.formations.empty()) return;
     const Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     const int first = g.formations[0];
@@ -706,6 +713,7 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
     };
     int k_ = 0;
     for (auto& f : g.fights) {                                  // every one goes on, whether we look or not
+        if (!ownFight(g, f)) continue;
         const int lost = f.us.men - f.us.menNow, tanks = f.us.tanks - f.us.tanksNow;
         std::string when = lost > 0 ? thousands(lost) + " men" : "";
         if (tanks > 0) when += (when.empty() ? "" : ", ") + say("%d tanks", tanks);

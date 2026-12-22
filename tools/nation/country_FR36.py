@@ -63,7 +63,7 @@ own = {
 'export_free': (640, OURS, 'What did not go to the empire (ASF51: 33 per cent did in 1936)'), 'export_dumped': (300, OURS, ''), 'free_metals': (700, OURS, ''), 'free_food': (300, OURS, 'Most of it comes from the empire'), 'free_fibres': (800, OURS, ''), 'free_rest': (850, OURS, ''), 'swap_dearer': (1200, 'borrowed', ''),
 **{f'swap_{k}': (v, OURS, '') for k, v in (('food', 700), ('fibres', 200), ('ore', 300), ('oil', 0), ('metals', 200), ('rubber', 300), ('rest', 300))},
 'exchange': (10940, BMS, '66,296 million francs of gold on 27 December 1935, 4,376 million dollars'), 'exchange_kept': (2500, OURS, 'What the Bank of France will not touch'), 'abroad_metals': (35, OURS, ''), 'abroad_food': (78, OURS, ''), 'abroad_fibres': (72, OURS, ''), 'abroad_rest': (62, OURS, 'So that with the routes 3,880 million Reichsmark are bought in 1936 (ASF51: 25,398 million francs)'), 'abroad_grows': (0, OURS, ''),
-'soldier_costs': (170, OURS, 'So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)'), 'fort_costs': (500, OURS, 'Reichsmark of work for the forces with each tonne of steel for building: one of many builders'), 'credit': (60, OURS, ''),
+'soldier_costs': (300, OURS, 'So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)'), 'fort_costs': (500, OURS, 'Reichsmark of work for the forces with each tonne of steel for building: one of many builders'), 'credit': (60, OURS, ''),
 }
 for r in c.germany('start.tsv')[1]:                               # what holds once war has come: the figures of 1939
     k = r['key']
@@ -74,11 +74,11 @@ c.extra([('buys_in_war', 1, '', OURS, L, 'The sea stays open'), ('fit_until', 19
 c.regions(R, 'Where France works, in thousandths of the whole, as in 1939.')
 
 c.routes([
-('coal_britain', 'British, Polish and Belgian coal', 'coal', 900, 22, 300, 'coal_uk_france', 'BGS', '18.6 Mt of coal and 2.6 of coke in 1936 from all; how it divides is ours'),
+('coal_britain', 'British, Polish and Belgian coal', 'coal', 900, 22, 300, 'uk_france', 'BGS', '18.6 Mt of coal and 2.6 of coke in 1936 from all; how it divides is ours'),
 ('coal_ruhr', 'Coal and coke of the Ruhr', 'coal', 880, 24, 0, '', 'BGS', 'The furnaces of Lorraine live on it; paid in goods, by clearing. It ends with a war against Germany'),
-('petrol', 'Petrol and crude from overseas', 'petrol', 240, 62, 900, 'uk_atlantic', 'BGS', '6,009 kt of crude and 584 of petrol in 1936'), ('oil_iraq', 'Oil from Iraq', 'fueloil', 145, 30, 300, 'iraq_oil', 'BGS', ''), ('gasoil', 'Gas oil', 'diesel', 70, 46, 900, 'uk_atlantic', OURS, ''), ('avgas', 'Aviation spirit from America', 'avgas', 5, 130, 1000, 'uk_atlantic', OURS, ''),
-('copper', 'Copper', 'copper', 10.3, 449, 700, 'uk_atlantic', 'BGS', '123 kt in 1936, 108 in 1938'), ('rubber', 'Rubber from Indochina', 'rubber', 5.6, 800, 200, 'uk_south', 'STJB57', '67 kt in 1936'), ('grain', 'Grain from North Africa', 'grain', 136, 95, 160, 'fra_africa', 'STJB57', '1,635 kt in 1936'),
-('curtiss', 'Curtiss fighters', 'hawk75', 20, 120000, 1000, 'uk_atlantic', 'CHAPMAN', '100 ordered in May 1938, more in December', '1938-12'), ('martin', 'American bombers', 'db7', 30, 300000, 1000, 'uk_atlantic', 'CHAPMAN', '341 Martin and 370 Douglas ordered', '1939-10'),
+('petrol', 'Petrol and crude from overseas', 'petrol', 240, 62, 900, 'fra_atlantic', 'BGS', '6,009 kt of crude and 584 of petrol in 1936'), ('oil_iraq', 'Oil from Iraq', 'fueloil', 145, 30, 300, 'iraq_oil', 'BGS', ''), ('gasoil', 'Gas oil', 'diesel', 70, 46, 900, 'fra_atlantic', OURS, ''), ('avgas', 'Aviation spirit from America', 'avgas', 5, 130, 1000, 'fra_atlantic', OURS, ''),
+('copper', 'Copper', 'copper', 10.3, 449, 700, 'fra_atlantic', 'BGS', '123 kt in 1936, 108 in 1938'), ('rubber', 'Rubber from Indochina', 'rubber', 5.6, 800, 200, 'fra_east', 'STJB57', '67 kt in 1936'), ('grain', 'Grain from North Africa', 'grain', 136, 95, 160, 'fra_africa', 'STJB57', '1,635 kt in 1936'),
+('curtiss', 'Curtiss fighters', 'hawk75', 20, 120000, 1000, 'fra_atlantic', 'CHAPMAN', '100 ordered in May 1938, more in December', '1938-12'), ('martin', 'American bombers', 'db7', 30, 300000, 1000, 'fra_atlantic', 'CHAPMAN', '341 Martin and 370 Douglas ordered', '1939-10'),
 ], 'What France buys abroad, as ../routes.tsv.')
 
 rate = {1936: 16.36, 1937: 24.72, 1938: 34.75, 1939: 39.84}
@@ -87,7 +87,7 @@ out = {1936: 0, 1937: 0, 1938: 0, 1939: 0}
 gold = {1936: 6340 - 9360, 1937: 0, 1938: 0, 1939: 0}
 C = [('productivity', '1936-01', 950, '', OURS, ''), ('productivity', '1939-08', 1000, '', OURS, ''), ('harvest', '1935-08', 940, '', 'ASF51', '14.6 Mt of all grain'), ('harvest', '1936-08', 863, '', 'ASF51', ''), ('harvest', '1937-08', 880, '', 'ASF51', ''), ('harvest', '1938-08', 1157, '', 'ASF51', ''), ('harvest', '1939-08', 987, '', 'ASF51', ''), ('harvest', '1940-08', 750, '', OURS, 'With the men away'),
 ('money', '1936-01', 1000, '', BMS, 'The franc against the dollar, mean of the year; the days between are ours'), ('money', '1936-09', 1000, '', BMS, '6.34 cents'), ('money', '1936-10', 708, '', BMS, '4.67 cents: the devaluation of 1 October'), ('money', '1937-06', 690, '', BMS, ''), ('money', '1937-07', 575, '', BMS, ''), ('money', '1938-04', 480, '', BMS, ''), ('money', '1938-05', 420, '', BMS, ''), ('money', '1939-08', 400, '', BMS, ''),
-('labour_service', '1936-01', 0, 'thousand', OURS, 'There was none'), ('income', '1936-01', 175, 'MRM', OURS, 'What the taxes left for the forces'), ('income', '1938-01', 175, 'MRM', OURS, ''), ('income', '1939-01', 300, 'MRM', OURS, ''), ('income', '1939-08', 400, 'MRM', OURS, '')]
+('labour_service', '1936-01', 0, 'thousand', OURS, 'There was none'), ('income', '1936-01', 215, 'MRM', OURS, 'What the taxes left for the forces'), ('income', '1938-01', 215, 'MRM', OURS, ''), ('income', '1939-01', 300, 'MRM', OURS, ''), ('income', '1939-08', 400, 'MRM', OURS, '')]
 for y in rate:
     for m in ('01', '12' if y < 1939 else '08'): C += [('exports', f'{y}-{m}', round(rm('exports', y), 1), 'MRM', 'ASF51', f'{c39.k("exports", str(y))[0]:.0f} million francs in the year'), ]
     s = c39.k('import.grain', str(y))[0] / 1635 * 1000 if y > 1936 else 1000
@@ -126,6 +126,6 @@ for y, r in YEAR.items():
 h += [('exchange', m, m, v, 'MRM', BMS, 'By the weight of the franc of that month') for m, v in (('1936-09', 8270), ('1936-12', 7450), ('1937-12', 6385), ('1938-12', 6075), ('1939-08', 6440))]
 h += [('service.army', '1938-06', '1938-06', .563, 'million', 'OOB'), ('service.army', '1939-08', '1939-08', .629, 'million', 'LON_ARMS40')]
 c.history(h, 'What history made, a month.')
-c.record({'France', 'French', 'FR', ''}, '1936-01', '1939-08')
+c.record({'France', 'French', 'FR', 'France (Vichy)', ''}, '1936-01', '1939-08')
 print(f'FR 1936: {c.borrowed} rows of start.tsv borrowed')
 c.names('How the books of France are written in peace. rate: francs for a Reichsmark on the first day, 15.15 to the dollar; it falls with the dial `money`.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=6.06)

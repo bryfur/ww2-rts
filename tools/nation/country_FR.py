@@ -123,13 +123,13 @@ c.regions(R, 'Where France works, in thousandths of the whole of 1939; columns a
 
 # ---- What comes in
 c.routes([
-('coal_britain', 'British coal', 'coal', 1000, 22, 0, 'coal_uk_france', 'accounts.tsv: rate.coal_imports', 'Britain has to give what came from Germany and Poland; paid within the alliance'),
-('petrol', 'Petrol and crude from overseas', 'petrol', 240, 62, 900, 'uk_atlantic', BGS, 'Refined at home 2,644 kt in 1939, and more brought in; from America and the Gulf'),
+('coal_britain', 'British coal', 'coal', 1000, 22, 0, 'uk_france', 'accounts.tsv: rate.coal_imports', 'Britain has to give what came from Germany and Poland; paid within the alliance'),
+('petrol', 'Petrol and crude from overseas', 'petrol', 240, 62, 900, 'fra_atlantic', BGS, 'Refined at home 2,644 kt in 1939, and more brought in; from America and the Gulf'),
 ('oil_iraq', 'Oil from Iraq', 'fueloil', 130, 30, 300, 'iraq_oil', BGS, 'Crude from Kirkuk by Tripoli; 1,794 kt of fuel oil made in 1939'),
-('gasoil', 'Gas oil', 'diesel', 70, 46, 900, 'uk_atlantic', OURS, ''), ('avgas', 'Aviation spirit from America', 'avgas', 22, 130, 1000, 'uk_atlantic', 'SENAT_AIR39', '650 kt a year were planned; what came is ours'),
-('copper', 'Copper', 'copper', 9.4, 449, 700, 'uk_atlantic', BGS, '112 kt in 1939, 160 in the first half of 1940 and after'), ('rubber', 'Rubber from Indochina', 'rubber', 6.3, 800, 200, 'uk_south', 'ASF45', '75.7 kt in 1939, three tenths of it from the empire'),
+('gasoil', 'Gas oil', 'diesel', 70, 46, 900, 'fra_atlantic', OURS, ''), ('avgas', 'Aviation spirit from America', 'avgas', 22, 130, 1000, 'fra_atlantic', 'SENAT_AIR39', '650 kt a year were planned; what came is ours'),
+('copper', 'Copper', 'copper', 9.4, 449, 700, 'fra_atlantic', BGS, '112 kt in 1939, 160 in the first half of 1940 and after'), ('rubber', 'Rubber from Indochina', 'rubber', 6.3, 800, 200, 'fra_east', 'ASF45', '75.7 kt in 1939, three tenths of it from the empire'),
 ('grain', 'Grain from North Africa', 'grain', 84, 95, 160, 'fra_africa', 'ASF45', '1,012 kt in 1939, 84 per cent from the empire'),
-('curtiss', 'Curtiss fighters', 'hawk75', 20, 120000, 1000, 'uk_atlantic', 'CHAPMAN', '650 ordered (SENAT_AIR40)', '1939-09'), ('martin', 'American bombers', 'db7', 30, 300000, 1000, 'uk_atlantic', 'CHAPMAN', '341 Martin and 370 Douglas ordered; 170 aircraft of all kinds a month in May 1940 (KIRKLAND)', '1939-11'),
+('curtiss', 'Curtiss fighters', 'hawk75', 20, 120000, 1000, 'fra_atlantic', 'CHAPMAN', '650 ordered (SENAT_AIR40)', '1939-09'), ('martin', 'American bombers', 'db7', 30, 300000, 1000, 'fra_atlantic', 'CHAPMAN', '341 Martin and 370 Douglas ordered; 170 aircraft of all kinds a month in May 1940 (KIRKLAND)', '1939-11'),
 ], 'What France buys abroad, thousand tonnes a month, weapons in pieces; columns as in data/nation/1936-01-01/routes.tsv. price: Reichsmark a tonne or a piece. free: thousandths to be paid in dollars or gold. sea: the ships\' route in data/oob/sea_routes.tsv.')
 
 # ---- Curves
@@ -184,5 +184,5 @@ c.history(h, 'What history made, a month. From June 1940 on it is what the last 
 c.names('How the books of France are written. rate: francs for a Reichsmark, 2.51 cents and 40.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=16)
 
 # ---- The record
-c.record({'France', 'French', 'FR', ''})
+c.record({'France', 'French', 'FR', 'France (Vichy)', ''})
 print(f'FR: {c.borrowed} rows of start.tsv borrowed')

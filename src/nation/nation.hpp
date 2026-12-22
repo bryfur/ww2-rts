@@ -107,7 +107,7 @@ struct Pattern {
     int men = 0, horses = 0, need[kKinds] = {};
     std::vector<std::pair<std::string, int>> companies;         // what fights in it, by kind of company
 };
-struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; std::string by{}; };    // the record: what was done; by: the state whose forces did it, where it was not Germany. The rules never read it
+struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; std::string by{}; bool own = true; };    // the record: what was done; by: whose forces did it, where that was not the country of these books alone; own: it had its part in it. The rules never read it
 struct Pipeline { int plant; int month; int64_t amount; };                    // capacity already being built when the war starts
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
 // Food taken from others, by whose it was: grain's worth a month, by harvest year (August to July) from 1939 on. No decision touches it.
@@ -355,6 +355,7 @@ public:
     bool answered(int code) const { return std::find(settled_.begin(), settled_.end(), code) != settled_.end(); }
     void settle(int code) { settled_.push_back(code); }
     void hold(const std::string& key, int until, int64_t before);
+    void sign(const Policy& p);                 // the plan he signs. What he changes in it is his from now on, whatever an answer had settled for a time
     bool his(const std::string& key) const;
     std::vector<std::pair<std::string, int64_t>> release();         // those whose day has come: they follow history again
     void gain(int64_t exchange, int from = -1);                 // gold and foreign exchange, thousands of RM; from: whose, in Data::robbed
@@ -551,6 +552,7 @@ std::vector<const Fact*> record(const Data& d, int month);      // what was done
 // Before the war it is the record of these years, to the day on which history's war began.
 // "HERBERT p. 194; YAHAD" with the titles in the places of the keys, out of the sources.tsv of a country's folder and of data/nation.
 std::string titles(const std::string& keys, const std::string& country, const std::string& common);
+std::string told(const Data& d, const Fact& f);                 // the entry as a page has it: who, where that has to be said; what; and its source
 std::string cited(const Data& d, const Fact& f);                // " [its source]", as the reader of a page gets it
 std::vector<std::string> reckoning(const Economy& e, bool others);
 std::vector<const Fact*> recordOf(const Data& d, int year);     // what was done in a year, by whomever

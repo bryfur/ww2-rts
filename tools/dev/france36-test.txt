@@ -1,0 +1,28 @@
+# France of 1936: its books in peace, in the francs of those years, and nothing of Germany's. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+key space
+until 800:00
+try @decide:later
+key space
+until 800:00
+key space
+until 800:00
+key Escape
+wait 0.3
+key e
+wait 0.8
+expect books of France
+shot france36a
+key Left
+wait 0.4
+shot france36b

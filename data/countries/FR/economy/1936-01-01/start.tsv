@@ -225,7 +225,7 @@ abroad_food	78	MRM	ours	low
 abroad_fibres	72	MRM	ours	low	
 abroad_rest	62	MRM	ours	low	So that with the routes 3,880 million Reichsmark are bought in 1936 (ASF51: 25,398 million francs)
 abroad_grows	0		ours	low	
-soldier_costs	170		ours	low	So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)
+soldier_costs	300		ours	low	So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)
 fort_costs	500		ours	low	Reichsmark of work for the forces with each tonne of steel for building: one of many builders
 credit	60	MRM	ours	low	
 price_weight	30000000		borrowed	low	As in Germany

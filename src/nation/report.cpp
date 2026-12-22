@@ -160,11 +160,11 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.month < monthOf(day_)) {
         const auto told = record(D, m.month);
         say(m.month < kBase ? "From the record of these years as they were:" : "From the record of the war as it was:");
-        auto tell = [&](bool others) { for (auto* f : told) if (f->by.empty() != others) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + cited(D, *f)); };
+        auto tell = [&](bool others) { for (auto* f : told) if (f->own != others) say(nation::told(D, *f)); };
         tell(false);
         if (!N.german) say("This record is not complete.");
         else say(m.month < kBase ? "This record is not complete. In every month German officials, police, party men and SS persecuted, locked up and robbed people in their own country, and many others looked on or gained by it." : "This record is not complete. In every month of the war Germans murdered, starved, deported and robbed people in the lands they held.");
-        if (std::any_of(told.begin(), told.end(), [](auto* f) { return !f->by.empty(); })) say(N.german ? "What the forces and the police of others did:" : "What others did:"), tell(true);
+        if (std::any_of(told.begin(), told.end(), [](auto* f) { return !f->own; })) say(N.german ? "What the forces and the police of others did:" : "What others did:"), tell(true);
     }
     return out;
 }
@@ -205,6 +205,9 @@ std::string titles(const std::string& keys, const std::string& country, const st
     }
     return out;
 }
+std::string told(const Data& d, const Fact& f) {
+    return (f.by.empty() || d.names.german ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + cited(d, f);
+}
 std::string cited(const Data& d, const Fact& f) {
     const std::string s = d.names.german ? f.source : titles(f.source, d.folder + "/..", d.folder + "/../../../nation");
     return s.empty() ? s : " [" + s + "]";
@@ -217,19 +220,19 @@ std::vector<std::string> reckoning(const Economy& e, bool others) {
     if (others) {
         out.push_back(e.peace() ? "#What others did in these years" : "#What others did in the lands of this war");
         std::string whose;
-        for (auto& f : D.facts) if (!f.by.empty() && (!e.peace() || f.month < kBase)) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ", " + f.by + ". " + told(f));
+        for (auto& f : D.facts) if (!f.own && (!e.peace() || f.month < kBase)) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ", " + f.by + ". " + told(f));
         return out;
     }
     int end = 0;
     for (auto& f : D.facts) end = std::max(end, f.month);
     out.push_back("#What " + D.names.land + (D.names.german ? " and its helpers did" : " did"));
     if (e.peace() || !D.names.german) {
-        for (auto& f : D.facts) if (f.by.empty() && (!e.peace() || f.month < kBase)) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ". " + told(f));
+        for (auto& f : D.facts) if (f.own && (!e.peace() || f.month < kBase)) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ". " + told(f));
         if (!e.peace()) { out.push_back("It is not complete."); return out; }
         out.push_back(std::string("It is not complete. ") + (D.names.german ? "In history a war followed that Germany began on 1 September 1939, and in it the murder of millions of people. That record is on the page Report." : "In history a war followed that Germany began on 1 September 1939."));
         return out;
     }
-    for (auto* f : record(D, end)) if (f->by.empty()) out.push_back(told(*f));
+    for (auto* f : record(D, end)) if (f->own) out.push_back(told(*f));
     out.push_back("It is written month by month on the page Report. It is not complete.");
     // What this economy took, whoever led it.
     out.push_back("#What this war economy took");

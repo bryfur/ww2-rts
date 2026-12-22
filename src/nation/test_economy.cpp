@@ -668,6 +668,17 @@ int main(int, char** argv) {
         check(sum(tanks, "tanks", first, last) > sum(e, "tanks", first, last) * 1.1, std::string(id) + say(" tanks before all else: %.0f, not %.0f", sum(tanks, "tanks", first, last), sum(e, "tanks", first, last)));
         Economy copy;
         check(copy.load(e.save(), c.data) && copy.hash() == e.hash(), std::string(id) + ": saved");
+        // What an answer had settled for a time does not come back over a plan that was signed after it.
+        Economy later = e;
+        decree(later, "steel.tanks", 222, later.today() + 20);
+        Policy plan = later.policy;
+        set(plan, D, "steel.tanks", 333), set(plan, D, "steel.guns", 44), later.sign(plan);
+        for (int i = 0; i < 40; ++i) lapse(c, later), later.day({});
+        check(later.policy.steel[ForTanks] == 333 && later.policy.steel[ForGuns] == 44, std::string(id) + ": what he signs after an answer stays");
+        int named = 0, own = 0;
+        for (auto& x : D.facts) named += !x.by.empty(), own += x.own && !x.by.empty();
+        check(own >= 5 && own < named, std::string(id) + say(": %.0f entries of the record are its own though others are named beside it", own));
+        for (auto& l : conference(e, e.policy).office) check(l.without.find("U-boat") == std::string::npos && l.without.find("neutral") == std::string::npos, std::string(id) + ": the conference speaks of its own ships and trade");
         std::string all;
         for (auto& l : e.report(*e.month(last))) { if (l == D.names.weak) continue; if (l.rfind("From the record", 0) == 0) break; all += l + "\n"; }
         check(all.find("German") == std::string::npos && all.find("Reichsmark") == std::string::npos && all.find("U-boat") == std::string::npos, std::string(id) + ": its report speaks of itself");

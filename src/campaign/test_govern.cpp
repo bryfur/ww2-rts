@@ -192,6 +192,15 @@ int main(int, char** argv) {
             Campaign again = saved;
             const bool read = again.load(f.save());
             check(read && again.hash() == f.hash(), "saved with both books", 1);
+            {                                                   // A division he raises comes besides those the calendar brings.
+                Campaign more = f;
+                Country* its = more.books(me);
+                const int type = its->files->data->type(me == fr ? "seriesb" : "garrison");
+                its->following = false, its->economy.policy.raise[type] = 1;
+                while (f.since() < 45 * 24 + 24 * 160) f.step(), more.step();
+                auto count = [&](const Campaign& c, bool raised) { return std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == me && (!raised || u.id.starts_with("raised:")); }); };
+                check(count(more, true) == 1 && count(f, true) == 0 && count(more, false) == count(f, false) + 1, "a division he raises comes besides those that were coming anyway", double(count(more, false)));
+            }
             Campaign g2 = start;
             check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
         }

@@ -20,9 +20,9 @@ ger_d12	Infantry Regiment 48	regiment	line	3		Neustrelitz	53.360	13.073			garris
 ger_d3	Infantry Regiment 8	regiment	line	1		Frankfurt (Oder)	52.347	14.551			garrison				none	ldw,dewiki	high	0	I, II and III there
 ger_d3	Infantry Regiment 29	regiment	line	2		Crossen	52.045	15.090			garrison				none	ldw,dewiki	high	50	I at Cottbus, II there, III at Guben
 ger_d3	Infantry Regiment 50	regiment	line	3		Küstrin	52.585	14.630			garrison				none	ldw,dewiki	high	27	I at Landsberg an der Warthe, II and III there; no regimental staff yet
-ger_d23	Infantry Regiment 9	regiment	line	1		Potsdam	52.399	13.066			garrison				none	ldw,dewiki,memory	high	0	I, II and III there, III of Landespolizei
-ger_d23	Infantry Regiment 67	regiment	line	2		Berlin-Spandau	52.535	13.200			garrison				none	ldw,dewiki,memory	high	18	I, II and III there
-ger_d23	Infantry Regiment 68	regiment	line	3		Brandenburg an der Havel	52.417	12.550			garrison				none	ldw,dewiki,memory	high	35	I and II there, of Landespolizei and the 8th Regiment; no III
+ger_d23	Infantry Regiment 9	regiment	line	1		Potsdam	52.399	13.066			garrison				none	ldw,dewiki	high	0	I, II and III there, III of Landespolizei
+ger_d23	Infantry Regiment 67	regiment	line	2		Berlin-Spandau	52.535	13.200			garrison				none	ldw,dewiki	high	18	I, II and III there
+ger_d23	Infantry Regiment 68	regiment	line	3		Brandenburg an der Havel	52.417	12.550			garrison				none	ldw,dewiki	high	35	I and II there, of Landespolizei and the 8th Regiment; no III
 ger_pz3	Tank Regiment 5	regiment	tanks	1		Wünsdorf	52.170	13.470			garrison				none	ldw,dewiki	high	0	Out of the instruction command at Zossen
 ger_pz3	Tank Regiment 6	regiment	tanks	2		Neuruppin	52.928	12.803			garrison				none	ldw,dewiki	medium	96	From four squadrons of the 4th Cavalry and the instruction command; at Zossen first
 ger_pz3	Rifle Regiment 3	regiment	line	1		Eberswalde	52.835	13.820			garrison				none	ldw,dewiki	medium	78	
@@ -45,10 +45,10 @@ ger_d24	Infantry Regiment 103	regiment	line	3		Ohrdruf	50.828	10.730			garrison	
 ger_pz1	Tank Regiment 1	regiment	tanks	1		Erfurt	50.977	11.035			garrison				none	ldw,dewiki	high	21	
 ger_pz1	Tank Regiment 2	regiment	tanks	2		Eisenach	50.981	10.315			garrison				none	ldw,dewiki	high	71	Moved in on 20 October 1935; one battalion from the instruction command at Ohrdruf, one from the 7th Cavalry
 ger_pz1	Rifle Regiment 1	regiment	line	1		Weimar	50.980	11.329			garrison				none	ldw,dewiki	high	0	The 11th Cavalry with a battalion of the 14th Infantry
-ger_d5	Infantry Regiment 14	regiment	line	1		Konstanz	47.660	9.176			garrison				none	ldw,dewiki,memory	high	102	I and III there; II and the training battalion went to the 75th
-ger_d5	Infantry Regiment 35	regiment	line	2		Tübingen	48.523	9.052			garrison				none	ldw,dewiki,memory	high	71	I, II and III there, III of Landespolizei, later at Reutlingen
-ger_d5	Infantry Regiment 56	regiment	line	3		Ulm	48.398	9.992			garrison				none	ldw,dewiki,memory	high	0	I, II and III there
-ger_d5	Infantry Regiment 75	regiment	line	4		Donaueschingen	47.955	8.497			garrison				none	ldw,dewiki,memory	high	121	I at Villingen, II there
+ger_d5	Infantry Regiment 14	regiment	line	1		Konstanz	47.660	9.176			garrison				none	ldw,dewiki,memory	medium	102	I and III there; II and the training battalion went to the 75th
+ger_d5	Infantry Regiment 35	regiment	line	2		Tübingen	48.523	9.052			garrison				none	ldw,dewiki,memory	medium	71	I, II and III there, III of Landespolizei, later at Reutlingen
+ger_d5	Infantry Regiment 56	regiment	line	3		Ulm	48.398	9.992			garrison				none	ldw,dewiki,memory	medium	0	I, II and III there
+ger_d5	Infantry Regiment 75	regiment	line	4		Donaueschingen	47.955	8.497			garrison				none	ldw,dewiki,memory	medium	121	I at Villingen, II there
 ger_d15	Infantry Regiment 13	regiment	line	1		Ludwigsburg	48.897	9.192			garrison				none	ldw,dewiki	high	114	I at Ulm, II at Stuttgart-Bad Cannstatt, III at Stuttgart, IV at Schwäbisch Gmünd
 ger_d15	Infantry Regiment 34	regiment	line	2		Heilbronn	49.140	9.221			garrison				none	ldw,dewiki	high	90	I and II there, III at Ludwigsburg of Landespolizei
 ger_d15	Infantry Regiment 55	regiment	line	3		Würzburg	49.794	9.951			garrison				none	ldw,dewiki	high	0	I and II there, III at Bad Mergentheim
@@ -64,9 +64,9 @@ ger_d16	Infantry Regiment 64	regiment	line	3		Soest	51.576	8.106			garrison				n
 ger_d7	Infantry Regiment 19	regiment	line	1		München	48.137	11.575			garrison				none	ldw,dewiki	high	0	I and II there, II of Landespolizei, III at Freising
 ger_d7	Infantry Regiment 40	regiment	line	2		Augsburg	48.372	10.899			garrison				none	ldw,dewiki	high	56	I there of Landespolizei, II there, III at Erlangen
 ger_d7	Infantry Regiment 61	regiment	line	3		München	48.137	11.575			garrison				none	ldw,dewiki	high	0	I, II and III there; III of Landespolizei
-ger_d10	Infantry Regiment 20	regiment	line	1		Regensburg	49.015	12.102			garrison				none	ldw,dewiki,memory	high	0	I and II there, III at Deggendorf
-ger_d10	Infantry Regiment 41	regiment	line	2		Amberg	49.443	11.863			garrison				none	ldw,dewiki,memory	high	51	I and II there, III at Weiden of Landespolizei
-ger_d10	Infantry Regiment 62	regiment	line	3		Landshut	48.530	12.162			garrison				none	ldw,dewiki,memory	high	54	I and II there, some companies at Passau, III at Passau
+ger_d10	Infantry Regiment 20	regiment	line	1		Regensburg	49.015	12.102			garrison				none	ldw,dewiki,memory	medium	0	I and II there, III at Deggendorf
+ger_d10	Infantry Regiment 41	regiment	line	2		Amberg	49.443	11.863			garrison				none	ldw,dewiki,memory	medium	51	I and II there, III at Weiden of Landespolizei
+ger_d10	Infantry Regiment 62	regiment	line	3		Landshut	48.530	12.162			garrison				none	ldw,dewiki,memory	medium	54	I and II there, some companies at Passau, III at Passau
 ger_d17	Infantry Regiment 21	regiment	line	1		Nürnberg	49.454	11.078			garrison				none	ldw,dewiki	high	0	I and II there, III at Fürth of Landespolizei
 ger_d17	Infantry Regiment 42	regiment	line	2		Bayreuth	49.948	11.579			garrison				none	ldw,dewiki	high	66	I and III there, II at Coburg
 ger_d17	Infantry Regiment 63	regiment	line	3		Ingolstadt	48.765	11.424			garrison				none	ldw,dewiki	high	81	I and II there, III at Neuburg an der Donau
@@ -256,10 +256,10 @@ cze_d5	Infantry Regiment 11	regiment	line	2		Písek	49.309	14.148			garrison				
 cze_d5	Infantry Regiment 29	regiment	line	3		Jindřichův Hradec	49.144	15.003			garrison				none	cswiki,memory	medium	43	
 cze_d6	Infantry Regiment 10	regiment	line	1		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
 cze_d6	Infantry Regiment 43	regiment	line	2		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
-cze_d6	Infantry Regiment 24	regiment	line	3		Znojmo	48.855	16.049			garrison				none	cswiki,memory	high	56	
+cze_d6	Infantry Regiment 24	regiment	line	3		Znojmo	48.855	16.049			garrison				none	valka	high	56	
 cze_d6	Infantry Regiment 31	regiment	line	4		Jihlava	49.396	15.591			garrison				none	cswiki,memory	medium	77	III at Znojmo from September 1935
 cze_d7	Infantry Regiment 6	regiment	line	1		Olomouc	49.596	17.252			garrison				none	cswiki,memory	medium	0	
-cze_d7	Infantry Regiment 13	regiment	line	2		Šumperk	49.965	16.971			garrison				none	cswiki,memory	high	46	
+cze_d7	Infantry Regiment 13	regiment	line	2		Šumperk	49.965	16.971			garrison				none	valka	high	46	
 cze_d7	Infantry Regiment 3	regiment	line	3		Kroměříž	49.298	17.393			garrison				none	cswiki,memory	medium	35	
 cze_d7	Infantry Regiment 27	regiment	line	4		Uherské Hradiště	49.070	17.460			garrison				none	cswiki,memory	medium	60	
 cze_d8	Infantry Regiment 34	regiment	line	1		Hranice	49.548	17.735			garrison				none	cswiki,memory	medium	0	
@@ -392,7 +392,7 @@ fra_dc1	1st Battalion of Motorised Dragoons	battalion	line	3		Saint-Germain-en-L
 fra_dc2	3rd Cavalry Brigade	regiment	scouts	1		Lyon	45.749	4.848			garrison				none	frwiki	high	340	9th Cuirassiers there, 18th Chasseurs at Saint-Avold
 fra_dc2	4th Cavalry Brigade	regiment	scouts	2		Lunéville	48.593	6.494			garrison				none	frwiki	high	0	8th and 31st Dragoons
 fra_dc2	3rd Battalion of Motorised Dragoons	battalion	line	3		Lunéville	48.593	6.494			garrison				none	frwiki	high	0	
-fra_dora	1st Foreign Infantry Regiment	regiment	line	1		Sidi Bel Abbès	35.190	-0.631			garrison				none	memory	high	57	Depot of the Foreign Legion
+fra_dora	1st Foreign Infantry Regiment	regiment	line	1		Sidi Bel Abbès	35.190	-0.631			garrison				none	memory	medium	57	Depot of the Foreign Legion
 bel_d1	2nd Line Regiment	regiment	line	1		Gent	51.050	3.717			garrison				none	enwiki,memory	medium	0	
 bel_d1	3rd Line Regiment	regiment	line	2		Oostende	51.216	2.927			garrison				none	enwiki,memory	medium	58	
 bel_d1	4th Line Regiment	regiment	line	3		Brugge	51.209	3.224			garrison				none	enwiki,memory	medium	39	
@@ -424,6 +424,53 @@ gbr_d5	13th Infantry Brigade	regiment	line	1		Catterick Garrison	54.377	-1.722		
 gbr_d5	15th Infantry Brigade	regiment	line	2		York	53.958	-1.083			garrison				none	enwiki,memory	low	63	
 gbr_dc	1st Cavalry Brigade	regiment	scouts	1		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	63	
 gbr_dc	2nd Cavalry Brigade	regiment	scouts	2		Tidworth	51.231	-1.663			garrison				none	enwiki,memory	medium	0	
+esp_o1	Infantry Regiment 1 Wad-Ras	regiment	line	1		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
+esp_o1	Infantry Regiment 2 León	regiment	line	2		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
+esp_o1	Infantry Regiment 3 Castilla	regiment	line	3		Badajoz	38.878	-6.971			garrison				none	eswiki	high	328	
+esp_o1	Infantry Regiment 4 Covadonga	regiment	line	4		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
+esp_o2	Infantry Regiment 5 Lepanto	regiment	line	1		Granada	37.188	-3.607			garrison				none	eswiki	high	210	
+esp_o2	Infantry Regiment 6 Granada	regiment	line	2		Sevilla	37.383	-5.973			garrison				none	eswiki	high	0	
+esp_o2	Infantry Regiment 7 Pavía	regiment	line	3		Algeciras	36.133	-5.451			garrison				none	eswiki	high	147	
+esp_o2	Infantry Regiment 8 Vitoria	regiment	line	4		Málaga	36.720	-4.420			garrison				none	eswiki	high	156	
+esp_o3	Infantry Regiment 9 Otumba	regiment	line	1		Valencia	39.474	-0.380			garrison				none	eswiki	high	0	
+esp_o3	Infantry Regiment 10 Guadalajara	regiment	line	2		Valencia	39.474	-0.380			garrison				none	eswiki	high	0	
+esp_o3	Infantry Regiment 11 Tarifa	regiment	line	3		Alicante	38.345	-0.481			garrison				none	eswiki	high	126	
+esp_o3	Infantry Regiment 12 Vizcaya	regiment	line	4		Alcoy	38.705	-0.474			garrison				none	eswiki	high	86	
+esp_o4	Infantry Regiment 13 Badajoz	regiment	line	1		Barcelona	41.389	2.159			garrison				none	eswiki	high	0	
+esp_o4	Infantry Regiment 14 Alcántara	regiment	line	2		Barcelona	41.389	2.159			garrison				none	eswiki	high	0	
+esp_o4	Infantry Regiment 15 Almansa	regiment	line	3		Tarragona	41.119	1.245			garrison				none	eswiki	high	82	
+esp_o4	Infantry Regiment 16 Albuera	regiment	line	4		Lleida	41.617	0.622			garrison				none	eswiki	high	130	
+esp_o5	Infantry Regiment 17 Aragón	regiment	line	1		Zaragoza	41.656	-0.877			garrison				none	eswiki	high	0	
+esp_o5	Infantry Regiment 18 Gerona	regiment	line	2		Zaragoza	41.656	-0.877			garrison				none	eswiki	high	0	
+esp_o5	Infantry Regiment 19 Galicia	regiment	line	3		Jaca	42.569	-0.550			garrison				none	eswiki	high	105	
+esp_o5	Infantry Regiment 20 Valladolid	regiment	line	4		Huesca	42.136	-0.409			garrison				none	eswiki	high	66	
+esp_o6	Infantry Regiment 21 Valencia	regiment	line	1		Santander	43.466	-3.805			garrison				none	eswiki	high	125	
+esp_o6	Infantry Regiment 22 San Marcial	regiment	line	2		Burgos	42.341	-3.702			garrison				none	eswiki	high	0	
+esp_o6	Infantry Regiment 23 América	regiment	line	3		Pamplona	42.817	-1.643			garrison				none	eswiki	high	177	
+esp_o6	Infantry Regiment 24 Bailén	regiment	line	4		Logroño	42.466	-2.451			garrison				none	eswiki	high	104	
+esp_o7	Infantry Regiment 25 San Quintín	regiment	line	1		Valladolid	41.655	-4.724			garrison				none	eswiki	high	0	
+esp_o7	Infantry Regiment 26 Toledo	regiment	line	2		Zamora	41.506	-5.745			garrison				none	eswiki	high	87	
+esp_o7	Infantry Regiment 27 Argel	regiment	line	3		Cáceres	39.476	-6.372			garrison				none	eswiki	high	279	
+esp_o7	Infantry Regiment 28 La Victoria	regiment	line	4		Salamanca	40.965	-5.664			garrison				none	eswiki	high	110	
+esp_o8	Infantry Regiment 29 Zamora	regiment	line	1		A Coruña	43.371	-8.396			garrison				none	eswiki	high	0	
+esp_o8	Infantry Regiment 30 Zaragoza	regiment	line	2		Lugo	43.010	-7.556			garrison				none	eswiki	high	79	
+esp_o8	Infantry Regiment 31 Burgos	regiment	line	3		León	42.600	-5.570			garrison				none	eswiki	high	245	
+esp_o8	Infantry Regiment 32 Milán	regiment	line	4		Oviedo	43.360	-5.845			garrison				none	eswiki	high	206	
+esp_k1	Cavalry Regiment 1 Villarrobledo	regiment	scouts	1		Palencia	42.010	-4.524			garrison				none	eswiki	high	196	
+esp_k1	Cavalry Regiment 2 Calatrava	regiment	scouts	2		Salamanca	40.965	-5.664			garrison				none	eswiki	high	201	
+esp_k1	Cavalry Regiment 3 Santiago	regiment	scouts	3		Barcelona	41.389	2.159			garrison				none	eswiki	high	474	
+esp_k1	Cavalry Regiment 4 Montesa	regiment	scouts	4		Barcelona	41.389	2.159			garrison				none	eswiki	high	474	
+esp_k1	Cavalry Regiment 5 España	regiment	scouts	5		Burgos	42.341	-3.702			garrison				none	eswiki	high	209	
+esp_k1	Cavalry Regiment 6 Numancia	regiment	scouts	6		Vitoria-Gasteiz	42.850	-2.673			garrison				none	eswiki	high	269	
+esp_k1	Cyclist Battalion	battalion	line	6		Alcalá de Henares	40.482	-3.360			garrison				none	eswiki	high	0	
+esp_mw	2nd Tercio of the Foreign Legion	regiment	line	1		Tetuán	35.571	-5.374			garrison				none	eswiki	high	35	
+esp_mw	Regulares 1 Tetuán	regiment	line	2		Tetuán	35.571	-5.374			garrison				none	eswiki	high	35	
+esp_mw	Regulares 3 Ceuta, light battalions, artillery, sappers	group	line	3		Ceuta	35.888	-5.316			garrison				none	eswiki	high	2	
+esp_mw	Regulares 4 Larache	regiment	line	4		Larache	35.191	-6.157			garrison				none	eswiki	high	107	
+esp_me	1st Tercio of the Foreign Legion	regiment	line	1		Chauen	35.171	-5.270			garrison				none	eswiki	high	212	
+esp_me	Regulares 2 Melilla and 5 Alhucemas, light battalions, artillery, sappers	group	line	2		Melilla	35.294	-2.938			garrison				none	eswiki	high	0	
+esp_bal	Infantry Regiment 36 Palma, mixed artillery and engineer groups	group	line	1		Palma	39.569	2.650			garrison				none	eswiki	high	0	
+esp_bal	Infantry Regiment 37 Baleares, Coast Artillery Regiment 4	group	line	2		Mahón	39.889	4.265			garrison				none	eswiki	high	143	
 fin_p1	Finnish White Guard	regiment	line	1		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Uusimaa Regiment	regiment	line	2		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Turku Regiment	regiment	line	3		Turku	60.451	22.269			garrison				none	enwiki,memory	medium	150	
@@ -433,9 +480,9 @@ fin_p3	Savo Rifle Regiment	regiment	line	1		Mikkeli	61.689	27.272			garrison				
 fin_p3	Northern Savo Regiment	regiment	line	2		Kuopio	62.892	27.677			garrison				none	enwiki,memory	medium	135	
 fin_kv	Uusimaa Dragoons	regiment	scouts	1		Lappeenranta	61.059	28.189			garrison				none	enwiki,memory	medium	0	
 fin_kv	Häme Cavalry Regiment	regiment	scouts	2		Lappeenranta	61.059	28.189			garrison				none	enwiki,memory	medium	0	
-est_d2	7th Infantry Regiment	regiment	line	1		Võru	57.834	27.019			garrison				none	etwiki,memory	high	64	Also at Petseri, cover of the border
-est_d3	6th Single Infantry Battalion	battalion	line	1		Pärnu	58.386	24.497			garrison				none	etwiki,memory	high	113	
-est_d3	Sakala Single Infantry Battalion	battalion	line	2		Viljandi	58.363	25.592			garrison				none	etwiki,memory	high	127	
+est_d2	7th Infantry Regiment	regiment	line	1		Võru	57.834	27.019			garrison				none	etwiki	high	64	Also at Petseri, cover of the border
+est_d3	6th Single Infantry Battalion	battalion	line	1		Pärnu	58.386	24.497			garrison				none	etwiki	high	113	
+est_d3	Sakala Single Infantry Battalion	battalion	line	2		Viljandi	58.363	25.592			garrison				none	etwiki	high	127	
 lat_d1	1st Liepāja Infantry Regiment	regiment	line	1		Liepāja	56.505	21.011			garrison				none	lvwiki,memory	low	1	The regiments of the division are certain, their towns are from memory
 lat_d1	2nd Ventspils Infantry Regiment	regiment	line	2		Ventspils	57.395	21.561			garrison				none	lvwiki,memory	low	104	The regiments of the division are certain, their towns are from memory
 lat_d1	3rd Jelgava Infantry Regiment	regiment	line	3		Jelgava	56.650	23.713			garrison				none	lvwiki,memory	low	166	The regiments of the division are certain, their towns are from memory

@@ -1,14 +1,14 @@
 nation	date	kind	officers	ncos	men	schools_a_year	source	confidence	note
 # Officers and sergeants of the armies, and how many new officers the schools gave in a year. kind: regular, war (with the reserve), territorial, air force, needed (posts), shortfall, dismissed.
-Germany	1933-01-30	regular	3800	18000-20000	100000	180-200	dewiki,memory	high	Treaty: 4,000. By rank 3 Generale, 14 Generalleutnante, 24 Generalmajore, 105 Obersten, 189 Oberstleutnante, 373 Majore, 1,098 Hauptleute, 1,274 Oberleutnante, 637 Leutnante; 80 special officers, 202 officials
-Germany	1935-10-01	regular	6553	30000-40000	400000	1000-1500	dewiki,memory	high	72 in 100 more than in 1933: old officers called back, police officers, sergeants made lieutenants
+Germany	1933-01-30	regular	3800		100000		dewiki	high	Treaty: 4,000. By rank 3 Generale, 14 Generalleutnante, 24 Generalmajore, 105 Obersten, 189 Oberstleutnante, 373 Majore, 1,098 Hauptleute, 1,274 Oberleutnante, 637 Leutnante; 80 special officers, 202 officials
+Germany	1935-10-01	regular	6553		400000		dewiki	high	72 in 100 more than in 1933: old officers called back, police officers, sergeants made lieutenants
 Germany	1935-10-01	needed	9000		400000		dewiki	low	73 of 100 places filled, as the design for 1936 reckons it
 Germany	1941-10-01	shortfall	13150				dewiki	high	Reckoned in 1935 for the end of the build-up; balance not before 1950
 Germany	1939-08-31	regular	22000-25000	100000-120000	730000	3000	memory	low	Four war schools, each class ten months from 1937. One officer in six or seven of the war army is a regular
 Germany	1939-09-15	war	85000-100000		4556000		dewiki,memory	low	Field and replacement army; an infantry division of the first wave has 518 officers and 2,573 sergeants
-Germany	1933-01-30	air force	250		2000		dewiki	high	
+Germany	1933-10-31	air force	228		2000		murray,dewiki	high	Moved over from the army and navy, up to the rank of colonel
 Germany	1935-10-01	air force	1100		17000		dewiki	high	
-Germany	1939-09-01	air force	15000		370000	3000-4000	dewiki,memory	high	Two years of training in place of three
+Germany	1939-09-01	air force	15000		370000		dewiki,murray	high	Two years of training in place of three
 Austria	1936-01-01	regular	1800-2200	4000-6000	30000-36000	80-120	dewiki,memory	low	Academy of three years since 1928, school of two years for sergeants. 55 of 100 generals, 40 of 100 colonels, 14 of 100 others turned away in 1938
 Poland	1921-06-01	regular	20038				plwiki	high	With officials
 Poland	1934-12-31	dismissed	6032				plwiki	high	Sent home since the coup of May 1926
@@ -31,7 +31,7 @@ Italy	1936-01-01	regular	15000-18000	20000-25000	900000-1100000	800-1200	memory	
 Hungary	1936-01-01	regular	3500-4500		70000-80000		huwiki,memory	low	1,750 allowed by the treaty; more under civil names
 Spain	1931-04-14	regular	20576		118000		eswiki	high	190 generals
 Spain	1932-12-31	regular	12373				eswiki	high	90 generals; Azaña's law let the others go on full pay
-Spain	1936-07-17	regular	15000-17000	15500	133000-250000		eswiki,enwiki	high	8,000 found themselves on the government's side and 9,000 on the other; of those only about 4,000 stood by the government. Sergeants: 7,500 and 8,000
+Spain	1936-07-17	regular	11668	9373	169819		eswiki	high	Establishment with the colonies and airmen; 96 generals. The police forces have 2,642 officers and 3,785 sergeants more. 8,000 found themselves on the government's side and 9,000 on the other; of those only about 4,000 stood by the government. Sergeants: 7,500 and 8,000
 Greece	1935-03-31	dismissed	1500				memory	low	After the rising of Venizelos' friends
 Estonia	1936-01-01	regular	1200-1500		11000-14000		memory	low	
 Latvia	1936-01-01	regular	2000-2300		20000-25000		lvwiki,memory	low	1,886 in December 1920

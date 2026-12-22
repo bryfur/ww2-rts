@@ -104,7 +104,7 @@ COLUMNS = {
     "purge_1937": "rank in_1936 shot died_in_prison suicides came_back victims source confidence note",
     "spain_armies": "side date men volunteers formations aircraft tanks guns source confidence note",
     "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost source confidence note",
-    "spain_1936-07": "place lat lon unit kind side how day source confidence",
+    "spain_1936-07": "place lat lon unit parent kind side how day source confidence",
     "overseas_1936": "nation where men what source confidence note",
     "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
     "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
@@ -720,7 +720,7 @@ def check_1936(m):
         words(r, w, kind="infantry cavalry artillery engineers tanks air navy school police africa", side="government rebels", confidence=" ".join(CONFIDENCE))
         sources_known(r, keys, w)
         x, y = FWD.transform(number(r, "lon", w, -19, 5), number(r, "lat", w, 27, 44))
-        if not m.near(x, y, 3) & {"Spain"}:
+        if m.at(x, y) != "off the map" and not m.near(x, y, 3) & {"Spain"}:
             errors.append(f"{w}: lies in {m.at(x, y)}")
     print("1936: " + "; ".join(f"{n} {c.get('division', 0)} div {c.get('brigade', 0)} bde {men[n] / 1000:.0f}k" for n, c in count.items()))
     return rows

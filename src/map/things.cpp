@@ -73,7 +73,7 @@ struct Taken {
 };
 }  // namespace
 
-void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plots* plots) const {
+void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plots* plots, const std::vector<uint64_t>* ruins) const {
     const auto size = float(tileSize(level));
     const double ox = tx * tileSize(level), oy = ty * tileSize(level), X = kX0 + ox, Y = kY0 + oy;       // ox, oy: counted from the map's corner, never below 0
     std::vector<Thing> kinds[kThingKinds];
@@ -180,7 +180,10 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         for (size_t i = 0; i < f.xy.size(); i += 2) x0 = std::min(x0, f.xy[i]), x1 = std::max(x1, f.xy[i]), y0 = std::min(y0, f.xy[i + 1]), y1 = std::max(y1, f.xy[i + 1]);
         const double deep = f.width * 1000;
         if (x1 + deep < X || x0 - deep > X + size || y1 + deep < Y || y0 - deep > Y + size) continue;
-        for (auto& b : pillboxes(f)) if (done >= 1 || unit32(mix32(int32_t(b.x), int32_t(b.y), 87)) < done) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
+        for (auto& b : pillboxes(f)) if (done >= 1 || unit32(mix32(int32_t(b.x), int32_t(b.y), 87)) < done) {
+            const size_t had = kinds[Bunker].size();
+            if (build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2) && ruins && kinds[Bunker].size() > had && std::binary_search(ruins->begin(), ruins->end(), placeId(b.x, b.y))) kinds[Bunker].back().state = 1;
+        }
     }
 
     // A town hall in each town, a manor by one village in four, a station where the railway passes a place. Where exactly is made up.

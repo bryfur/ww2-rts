@@ -44,7 +44,7 @@ struct Thing {                          // 16 bytes, read as is by the shaders
     uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; ThingKind
     uint8_t region = 0;                 // index into World::regions: which models are built there. Of stooks and hay: when they are set up, as FrameData::season * 16
     uint8_t variant = 0;                // any number: which of the models of that kind and region, modulo how many there are
-    uint8_t state = 0;                  // bit 0: a ruin (nobody sets it yet)
+    uint8_t state = 0;                  // bit 0: a ruin: World::setRuins()
     uint8_t style = 0;                  // Style, for the colours of the shapes in src/render/shapes.cpp. Of stooks and hay: when they are carted off, likewise
 };
 static_assert(sizeof(Thing) == 16);
@@ -258,6 +258,8 @@ public:
     std::shared_ptr<const Plots> plan(const std::vector<Plot>& all, const std::shared_ptr<const Plots>& last) const;
     void setPlots(std::shared_ptr<const Plots> all);                        // null: none
     uint32_t plotChanges() const { return plotChanges_; }
+    // Works that are broken or blown up, by placeId(), in order: drawn as ruins, for the picture alone. On the thread that draws.
+    void setRuins(std::vector<uint64_t> all);
 
     // The water. Depth in metres under mean level, 0 on land. The sea's from GEBCO, about a kilometre fine; harbours as deep as their berths need; rivers
     // by a rule of ours from their width. The sea lies at 0 m, lakes and rivers at height(). Any thread.
@@ -296,11 +298,12 @@ public:
     uint32_t landSide = 0;
 
 private:
-    void load(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots);
+    void load(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots, const std::vector<uint64_t>* ruins);
     std::shared_ptr<const Plots> plots() const;
     void layPlots(const Plots& all, int level, uint32_t x, uint32_t y, Tile& t) const;
     bool cleared(const Plots& all, double x, double y) const;               // inside one of them
     std::atomic<uint32_t> plotChanges_ = 0;
+    std::shared_ptr<const std::vector<uint64_t>> ruins_;                    // under plotMutex_
     std::shared_ptr<const Plots> plots_;                                    // under plotMutex_
     mutable std::mutex plotMutex_;
     std::atomic<int> day_ = 100000;
@@ -323,7 +326,7 @@ private:
     // Calls f(line, width of its square's overlap) for every line of europe.net that may come within `reach` of the box.
     template <class F> void netLines(int level, double x0, double y0, double x1, double y1, double reach, F f) const;
     void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;
-    void placeThings(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots) const;
+    void placeThings(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots, const std::vector<uint64_t>* ruins) const;
     void readLines(Reader& r);
     bool readVectors(const std::string& path, std::string& error);
     void openNet(const std::string& path);

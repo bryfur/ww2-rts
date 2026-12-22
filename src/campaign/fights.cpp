@@ -184,7 +184,7 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     uint8_t whose[2] = {};
     for (auto& m : f.members) if (!whose[size_t(m.side)]) whose[size_t(m.side)] = c.units[size_t(m.unit)].nation;
     c.giveBack(f.battle->bridges, f.scene.x, f.scene.y, whose[0], whose[1], over);
-    if (over) return;
+    if (over) return c.wear(f.battle->bunkers);
     const auto camp = camps(c);
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
@@ -413,6 +413,7 @@ bool Fights::stage(const Campaign& c, Fight& f, const std::vector<int>& cells, c
     if (f.battle) f.battle->move(stage.ground, int32_t(std::lround(f.scene.x - at.x)), int32_t(std::lround(f.scene.y - at.y)));
     else f.battle = std::make_shared<sim::Battle>(), f.battle->ground = stage.ground;
     c.lend(stage.bridges, camps(c)), f.battle->add(stage.bridges), f.battle->span();
+    f.battle->add(battlefield::works(layout_, c, at.x, at.y, f.battle->ground.w * f.battle->ground.cell, f.battle->ground.h * f.battle->ground.cell));
     f.scene = at, f.battle->scene = f.tie.scene = name, f.tie.x = at.x, f.tie.y = at.y;
     return true;
 }

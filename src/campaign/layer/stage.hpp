@@ -39,6 +39,7 @@ private:
         Stand stand;                                            // as last shown
         std::vector<Stand> former;                              // how the division was shown before this: until this one is ready, and its battle is drawn
         double waits = 0;                                       // seconds of that
+        bool parted = false;                                    // only those who do not fight are left in it
         // Under the lock:
         News news;
         bool fresh = false;                                     // news not yet looked at

@@ -290,7 +290,7 @@ void Battle::aim(int i, float share, int only) {
                 // salvoes and a look at what they did: one minute in three.
                 if (big && m.d > 1500 && !(serving && wanted(a.side, t.x, t.y)) && ((!(t.flags & fFired) && !companies[size_t(m.j)].moving) || (uint32_t(tick) + a.id) % 3)) continue;
                 const float dug = float(companies[size_t(m.j)].dug) / 1000;
-                const float walls = through(companies[size_t(m.j)], wp);
+                const float walls = through(companies[size_t(m.j)], wp, behind(companies[size_t(m.j)], a));
                 const float onArmour = arms[g].n * wp.shots * wp.hit500 * reach(m.d) * s * (m.indirect ? 0.15f : 1.0f), onMen = arms[g].n * wp.soft * s;
                 // Batteries save their shells for shots worth taking, the more so the fewer they have.
                 if (big && (m.hard ? onArmour : onMen * (1.0f - 0.7f * dug)) < (m.hard ? 0.30f : m.indirect ? 0.35f : 0.15f) * thrift) continue;
@@ -334,11 +334,12 @@ void Battle::aim(int i, float share, int only) {
                 float open = t.state == State::Routed ? 0.6f : t.moving ? 1.25f : 0.5f - (wp.indirect ? 0.43f : 0.35f) * float(t.dug) / 1000;     // those who run scatter, those who lie find a fold in the ground
                 if (c == Wood && !(without & Woods)) open *= 0.6f;
                 if (c == Buildings) open *= 0.5f;
-                open *= through(t, wp);
+                const bool back = behind(t, a);
+                open *= through(t, wp, back);
                 float crowd = std::min(1.0f, float(t.men) / 120);
                 float fire = force * wp.soft * fall;
                 if (t.under(Word::Down, tick)) open *= 0.6f;
-                shot(best->j, arms[g].weapon, fire * open * crowd, fire * wp.noise * (0.35f + 0.65f * std::min(1.0f, open)) * dulled(t, wp), flank && !best->indirect ? fire * wp.noise : 0);
+                shot(best->j, arms[g].weapon, fire * open * crowd, fire * wp.noise * (0.35f + 0.65f * std::min(1.0f, open)) * dulled(t, wp, back), flank && !best->indirect ? fire * wp.noise : 0);
             }
             if (only < 0 && !(spent & 1 << arms[g].ammo)) spent |= uint8_t(1 << arms[g].ammo), a.ammo[arms[g].ammo] = int16_t(std::max(0, a.ammo[arms[g].ammo] - (a.moving && armoured(a) ? 5 : 10)));       // short bursts on the move
             a.fired = true, busy = true;
@@ -548,6 +549,7 @@ void Battle::suffer() {
     }
     w.hush = false;
     for (int i : w.active) sync(size_t(i));
+    if (!w.dents.empty()) crumble();
 }
 
 // What came down on a company in this beat.
@@ -557,6 +559,7 @@ void Battle::strike(int i, const Harm& h) {
     int lost = h.men || h.crew ? std::min<int>(c.men, draw(float(h.men) / kPart * kBlood, c.id, pMen, 0) + h.crew) : 0, machines = 0, had = c.vehiclesRunning();
     if (c.works && (h.breached || h.wear)) lost = std::min<int>(c.men, lost + bury(i, h));
     if (h.cut || h.swept) c.wire = int16_t(std::max(0, c.wire - h.cut)), c.mines = int16_t(std::max(0, c.mines - h.swept));
+    if ((h.cut || h.swept) && c.works) for (const int q : heldBy(i)) { Bunker& b = bunkers[size_t(q)]; b.wire = int16_t(std::max(0, b.wire - h.cut)), b.mines = int16_t(std::max(0, b.mines - h.swept)); }
     c.men = int16_t(c.men - lost), c.since.lost = int16_t(c.since.lost + lost);
     for (int k = 0; k < kKinds; ++k) {
         int w = std::min<int>(c.running[k], h.wrecked[k]);
@@ -822,6 +825,7 @@ void Battle::pulse() {
     if (!ground.prepared()) ground.prepare();
     if (tally.size() < size_t(weaponCount())) tally.resize(size_t(weaponCount()));
     sort();
+    if (!beat) garrison();
     if (!beat) sky();
     w.turn.clear();
     for (int i : w.active) if (int(companies[size_t(i)].id % uint32_t(beats)) == beat) w.turn.push_back(i);
@@ -935,6 +939,11 @@ uint64_t Battle::hash(bool shelled) const {
     for (const Bridge& b : bridges) if (b.state != Bridge::Whole || b.spared) {
         uint64_t h = 4;
         for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since), int64_t(b.fuse) * 2 + b.spared}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        sum += h;
+    }
+    for (const Bunker& b : bunkers) if (b.state != Bunker::Whole || b.holder >= 0 || b.left >= 0 || b.stands != b.built || b.spared || b.laid) {
+        uint64_t h = 5;
+        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.side), int64_t(b.by), int64_t(b.stands), int64_t(b.wire), int64_t(b.mines), int64_t(id(b.holder)), int64_t(b.left), int64_t(b.since), int64_t(b.laid) * 2 + b.spared, int64_t(b.known)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     if (shelled) for (const Torn& t : torn) {

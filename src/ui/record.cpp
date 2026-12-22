@@ -53,6 +53,13 @@ static const std::vector<std::vector<std::string>>& needs() {
     return all_;
 }
 static bool belongs(const Campaign& c, const std::string& id, const std::string& of, const std::vector<std::string>& line, std::string& told) {
+    static bool read = false;                                   // a word nobody knows is said at once, not in the month in which it is needed
+    if (!read && c.cabinets) for (auto& f : needs()) {
+        read = true;
+        states::Facts facts;
+        std::string error;
+        if (f[5] != "never" && !states::parse(*c.cabinets.data, f[5], facts, error)) fprintf(stderr, "error in record_needs.tsv: %s\n", error.c_str());
+    }
     told = of;
     bool any = false, yes = false;
     for (auto& f : needs()) {

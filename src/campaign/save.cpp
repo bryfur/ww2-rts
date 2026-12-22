@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'A'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'd'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -102,6 +102,7 @@ template <class A> void Campaign::visit(A& a) {
     if (ships != bool(sea)) a.ok = false;                       // begun with navies, or without
     if (sea && a.ok) {
         std::vector<uint8_t> bytes;
+        a.list(voyageTo_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
         if (!A::reading) bytes = sea.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !sea.load(bytes)) a.ok = false;
@@ -138,7 +139,8 @@ template <class A> void Campaign::visit(A& a) {
     a.list(guests, [&](Guest& g) { all(g.until, g.a, g.b); });
     a.list(deployments, [&](Deployment& d) { all(d.hour, d.nation, d.against), a.list(d.hqs, [&](int32_t& h) { a.number(h); }), a.list(d.place, [&](int32_t& c) { a.number(c); }); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
-    a.list(bridges, [&](Bridge& b) { all(b.id, b.cell, b.state, b.nation, b.mender, b.rail, b.dud, b.battle, b.length, b.delay, b.sure, b.work, b.since, b.fuse); });
+    a.list(bridges, [&](Bridge& b) { all(b.id, b.cell, b.state, b.nation, b.mender, b.rail, b.dud, b.battle, b.length, b.delay, b.sure, b.work, b.since, b.fuse, b.told); });
+    a.list(worn, [&](Worn& w) { all(w.id, w.x, w.y, w.since, w.stands, w.wire, w.mines, w.state); });
     a.list(shelled, [&](Shelled& t) {                           // packed: most cells saw a few shells of one kind
         std::vector<Shelled::Spot> spots;
         if (!A::reading) spots = *t.spots;                      // what was there before loading is not to shine through
@@ -216,6 +218,7 @@ bool Campaign::sound() const {
     }
     for (auto& k : claims) ok &= cell(k.cell) && k.nation < kNations;
     for (size_t i = 0; i < bridges.size(); ++i) ok &= on(bridges[i].cell) && bridges[i].state < Bridge::kStates && bridges[i].nation < kNations && bridges[i].mender < kNations && bridges[i].length >= 0 && (!i || bridges[i - 1].id < bridges[i].id);
+    for (size_t i = 0; i < worn.size(); ++i) ok &= worn[i].state < Worn::kStates && worn[i].stands > 0 && worn[i].stands <= 5000 && worn[i].wire >= 0 && worn[i].wire <= 1000 && worn[i].mines >= 0 && worn[i].mines <= 1000 && (!i || worn[i - 1].id < worn[i].id);
     for (size_t i = 0; i < shelled.size(); ++i) {
         const auto& t = *shelled[i].spots;
         ok &= on(shelled[i].cell) && (!i || shelled[i - 1].cell < shelled[i].cell);

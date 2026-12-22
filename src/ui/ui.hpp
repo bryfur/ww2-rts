@@ -8,6 +8,8 @@
 #include <map>
 
 namespace ui {
+std::string odds(int percent);                                  // of our strength against his, in words
+std::string hours(int h);
 
 class Ui : public app::Layer {
 public:
@@ -19,8 +21,8 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke };
-    enum Grip { NoGrip, Objective, Start, Width, Watch, Fire };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine };
+    enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
     bool down(float x, float y, int button, app::View&, app::Game&);
@@ -102,6 +104,38 @@ private:
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
     std::unordered_map<int, campaign::Sighting> seen_;
     int seenHour_ = -2;
+    // command.cpp: orders to divisions, corps, armies and army groups; the same hands as a battalion's plan
+    using Directive = campaign::Directive;
+    int openHq(const app::Game&) const;                        // the one headquarters of ours that is selected, or -1
+    Directive directive(const app::Game&, int hq) const;       // the player's pencil copy, else his order, else what its staff is about
+    Directive& pencil(const app::Game&, int hq);
+    struct Base { Spot at; double wide = 0; int divisions = 0; };
+    Base base(const app::Game&, int hq) const;                 // the middle of its troops, and how widely they stand
+    Spot spot(const app::Game&, int cell) const;
+    int square(const app::Game&, Spot) const;                  // land only, else -1
+    void bounds(const app::Game&, int hq, Directive&, double width) const;      // boundaries that far apart; 0 takes them away
+    double width(const app::Game&, const Directive&) const;
+    void setStance(app::Game&, campaign::Stance);
+    std::string sentence(const app::Game&, const Directive&) const;
+    const std::vector<campaign::Hq::Option>& options(const app::Game&, int hq);
+    bool sign(app::Game&);                                     // send the pencilled directive, or approve the option looked at
+    Grip warGripAt(app::View&, const app::Game&, float x, float y);
+    void warDrag(app::Game&, Spot);
+    void sendDivisions(app::Game&, campaign::Mission, Spot, bool rail);
+    void haltDivisions(app::Game&);
+    void drawWar(Paint&, app::Game&);
+    void drawDirective(Paint&, app::Game&, int hq, const Directive&, int weight, bool running);
+    void drawDivisions(Paint&, app::Game&);
+    void drawWarGrips(Paint&, app::Game&);
+    void orderSheet(Paint&, app::Game&);
+    std::map<int, Directive> pencils_;
+    int course_ = -1, courseOf_ = -1;                          // the staff's option being looked at, and whose
+    campaign::Hq::Option courseCopy_;                          // as the player has changed it
+    std::vector<campaign::Hq::Option> weighed_;
+    int weighedFor_ = -1, weighedAt_ = -1, arrowEnd_ = -1;
+    int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
+    int previewCell_ = -1, previewUnit_ = -1;
+    campaign::Reply preview_;
     int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;
@@ -109,7 +143,7 @@ private:
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};

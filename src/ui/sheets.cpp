@@ -380,6 +380,10 @@ void Ui::telegram(Paint& p, app::Game& g) {
         if (wireOpens_ == DayReport) day_ = true;
         else if (wireOpens_ == MorningPaper) morning_ = true;
         else if (wireOpens_ == EndPaper) end_ = true;
+        else if (wireOpens_ == StaffPaper && asking_ >= 0) {
+            g.formations = {app::Game::kStaffKey + asking_};
+            if (const Base b = base(g, asking_); b.divisions) g.lookAt(b.at.x, b.at.y, std::clamp(double(far > 0 ? far : 500e3), 250e3, 700e3));
+        }
         else if (wireAt_.x != 0 || wireAt_.y != 0) g.lookAt(wireAt_.x, wireAt_.y, far);
     }, {}, "wire"});
 }
@@ -414,7 +418,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
         else p.type(x, y + 15 * s, "if", 13, ink), k.cue.when == Cue::Enemy ? p.t.disc(x + 26 * s, y + 11 * s, 4 * s, kRed, 0) : p.unit(x + 27 * s, y + 11 * s, 9 * s, Branch::Tank, k.cue.when == Cue::Taken ? kBlue : kRed, alpha(kPaper, 0));
         std::string what = std::string(kMissions[std::min<size_t>(size_t(k.mission), 5)]) + "  " + words_.near(g, k.x, k.y);
         const float room = r - x - 46 * s;                      // cut to one line
-        while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign}) > room) { do what.pop_back(); while ((what.back() & 0xc0) == 0x80); }
+        while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign}) > room) chop(what);
         p.sign(x + 46 * s, y + 15 * s, what, 13, ink);
         if (past) p.t.box(x - 2 * s, y + 11 * s, std::min(r, x + 48 * s + p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign})), y + 11 * s + line, alpha(kInk, 0.5f));
         else hots_.push_back({row, [this, &g, i, k] { if (task_ == i) g.lookAt(g.scene.x + k.x, g.scene.y + k.y); task_ = i; }, {}, say("line:%d", i + 1)});
@@ -426,7 +430,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
             const float px = wide ? r - 48 * s : x + 170 * s;
             const Rect f{wide ? x + 84 * s : x + 98 * s, y, px - 6 * s, y + 21 * s};
             p.sign(x, y + 15 * s, name, 13, kFaint);
-            while (value.size() > 3 && p.t.width(value, {(wide ? 12 : 14) * s, 0, 0, 0, Text::Typewriter}) > f.x1 - f.x0) { do value.pop_back(); while ((value.back() & 0xc0) == 0x80); }
+            while (value.size() > 3 && p.t.width(value, {(wide ? 12 : 14) * s, 0, 0, 0, Text::Typewriter}) > f.x1 - f.x0) chop(value);
             p.t.box(f.x0, f.y1 - 2 * s, f.x1, f.y1 - 2 * s + line, alpha(kInk, 0.5f));
             p.type((f.x0 + f.x1) / 2, y + 15 * s, value, wide ? 12 : 14, bad ? kRed : kInk, Centre);
             hots_.push_back({f, {}, change});

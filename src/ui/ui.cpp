@@ -488,7 +488,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (std::hypot(mx_ - pressX_, my_ - pressY_) > 5 * v.scale) moved_ = true;
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
-        if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) drag(g, at);
+        if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
         if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
         return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
     }
@@ -651,8 +651,13 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 
 void Ui::under(app::View& v, app::Game& g) {
     taken_.clear();
-    if (!g.now() || aloft_) return;
     Paint p(v);
+    if (aloft_) {
+        for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
+        drawWar(p, g);
+        return;
+    }
+    if (!g.now()) return;
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
     if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g);
     drawOrders(p, g);
@@ -703,6 +708,13 @@ void Ui::publish(app::View& v, app::Game& g) {
     Paint p(v);
     if (aloft_) for (auto& k : g.war->ground->cities) if (k.people >= 100)
         if (Pixel q = p.at({g.war->ground->mapX(k.cell), g.war->ground->mapY(k.cell)}); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put("city:" + k.name, q.x, q.y);
+    if (const int h = aloft_ ? openHq(g) : -1; h >= 0) {
+        const Directive d = directive(g, h);
+        auto grip = [&](const char* name, Spot s) { if (Pixel q = p.at(s); q.ok && q.x > 0 && q.y > 0 && q.x < v.w && q.y < v.h && !hot(q.x, q.y)) put(name, q.x, q.y); };
+        if (d.objective >= 0) grip("grip:objective", spot(g, d.objective)), d.axis.empty() ? void() : grip("grip:via", spot(g, d.axis[0]));
+        if (d.line.size() > 1) grip("grip:line", spot(g, d.line.front()));
+        if (course_ >= 0) for (size_t i = 0; i < courseCopy_.arrows.size(); ++i) if (courseCopy_.arrows[i].to >= 0) grip(say("grip:arrow%zu", i + 1).c_str(), spot(g, courseCopy_.arrows[i].to));
+    }
     if (!g.now() || aloft_) return;
     auto free = [&](float x, float y) { return x > 0 && y > 0 && x < v.w && y < v.h && !hot(x, y); };
     for (size_t i = 0; i < g.now()->companies.size(); ++i) {

@@ -48,7 +48,6 @@ private:
     void owners(View& v);
     void fronts();
     void counters(View& v, Game& g);
-    void arrows(View& v);
     void ribbon(const std::vector<std::pair<float, float>>& p, float half, uint32_t a, uint32_t b, uint32_t kind, bool taper = false);
     void flush(View& v);
     uint32_t fill(uint8_t nation) const;
@@ -318,8 +317,8 @@ std::string Theatre::shortName(const std::string& n) const {
         for (auto [w, l] : {std::pair{" Panzer", " Pz"}, {" Light", " L"}, {" Mountain", " Mt"}, {" Motor", " M"}, {" Cavalry", " C"}}) if (n.find(w) != std::string::npos) return n.substr(0, d) + l;
         return n.substr(0, d);
     }
-    std::string o = n;
-    for (const char* w : {"Independent Operational Group ", "Operational Group ", "Field Army ", "Army ", "Corps ", "Group ", "Frontier Guard Command "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
+    std::string o = n.substr(0, n.find(" ("));
+    for (const char* w : {"SS Regiment ", "Motorised Regiment ", "Frontier Guard ", "Independent Operational Group ", "Operational Group ", "Field Army ", "Army ", "Corps ", "Group ", "Frontier Guard Command "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
     size_t cut = std::string::npos;
     for (const char* w : {" Cavalry", " Corps", " Army", " Brigade", " Mountain", " Division", " garrison", " Armoured", " Infantry", " Motor"}) cut = std::min(cut, o.find(w));
     return o.substr(0, cut);
@@ -528,59 +527,6 @@ void Theatre::counters(View& v, Game& g) {
     }
 }
 
-// ---- Where they are going ------------------------------------------------------------------------------------
-void Theatre::arrows(View& v) {
-    const Campaign& c = *war_;
-    const Ground& g = *ground_;
-    const float dist = float(v.camera.dist);
-    const float a = ramp(110e3f, 220e3f, dist) * (1 - ramp(2.4e6f, 3.4e6f, dist));
-    if (a < 0.01f) return;
-    for (size_t h = 0; h < c.hqs.size(); ++h) {
-        const Hq& q = c.hqs[h];
-        if (q.level < 1 || q.level > 2 || !c.war(q.nation) || c.nations[q.nation].fallen || q.objective < 0) continue;
-        const bool ours = c.friends(player_, q.nation), third = !ours && !c.enemies(player_, q.nation);
-        if (!ours && !all_) continue;                           // the plans of others are their own
-        if (q.stance != Stance::Attack && q.plan != Hq::Strike && q.plan != Hq::FallBack) continue;
-        if (q.plan == Hq::Halt || q.plan == Hq::Line || q.plan == Hq::None) continue;
-        // Its divisions on the attack: from their middle towards the objective, no further than three days would take them.
-        double x = 0, y = 0; int n = 0;
-        bool corps = false;
-        for (size_t i = 0; i < c.units.size(); ++i) {
-            const Unit& u = c.units[i];
-            if (u.hq != int(h) || !u.inField() || u.held || (u.mission != Mission::Attack && u.mission != Mission::Withdraw)) continue;
-            x += g.mapX(u.cell), y += g.mapY(u.cell), ++n;
-        }
-        for (const Hq& k : c.hqs) corps |= k.parent == int(h);
-        if (n < 2 || (q.level == 2 && corps && dist < 1.3e6f && n < 3)) continue;
-        x /= n, y /= n;
-        double tx = g.mapX(q.objective), ty = g.mapY(q.objective), dx = tx - x, dy = ty - y, l = std::hypot(dx, dy);
-        const double most = std::clamp(double(dist) * 0.16, 40e3, 130e3);
-        if (l < 14e3) continue;
-        if (l > most) dx *= most / l, dy *= most / l, l = most;
-        std::vector<std::pair<float, float>> p;
-        const double bend = (h % 2 ? 0.09 : -0.09);
-        for (int i = 0; i <= 14; ++i) {
-            double f = 0.10 + 0.90 * i / 14, s = 4 * f * (1 - f) * bend;
-            float sx, sy;
-            if (!project(v, x + dx * f - dy * s, y + dy * f + dx * s, sx, sy)) { p.clear(); break; }
-            p.push_back({sx, sy});
-        }
-        if (p.size() < 5) continue;
-        const float S = v.scale, half = 6.0f * S;
-        float hx = p.back().first - p[p.size() - 3].first, hy = p.back().second - p[p.size() - 3].second, hl = std::max(1e-3f, std::hypot(hx, hy));
-        hx /= hl, hy /= hl;
-        const uint32_t body = fade(ours ? kOurs : third ? 0xff24247au : kTheirs, 0.78f * a), rim = fade(0xffe8f0f4u, 0.7f * a);
-        ribbon(p, half, body, rim, 2, true);
-        const auto [ex, ey] = p.back();                         // the head: rim first, then the colour
-        for (int k = 0; k < 2; ++k) {
-            const float w = (k ? 12.0f : 14.5f) * S, f = (k ? 17.0f : 20.0f) * S, b = k ? 0.0f : 1.6f * S;
-            const uint32_t col = k ? body : rim;
-            auto put = [&](float x_, float y_) { corners_.push_back({x_, y_, 1, 0, col, col, 100, 0}); };
-            put(ex - hy * w - hx * b, ey + hx * w - hy * b), put(ex + hy * w - hx * b, ey - hx * w - hy * b), put(ex + hx * f, ey + hy * f);
-        }
-    }
-}
-
 void Theatre::overlay(View& v, Game& g) {
     if (!war_) return;
     const Campaign& c = *war_;
@@ -615,7 +561,6 @@ void Theatre::overlay(View& v, Game& g) {
         }
         end();
     }
-    arrows(v);
     flush(v);
     v.text.draw(v.w, v.h);                                      // names go under the counters
     counters(v, g);

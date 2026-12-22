@@ -5,6 +5,7 @@
 // drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, gap (metres), count (a block of so many),
 // with (what he holds: PolishTownMan/clip=PushCart/with=Prop_Handcart).
 // crew=NAME (GermanBare): that man at each of its places crew_* and seat_*, in the movement the place names; on the ground those he stands on, not on the mount, as in the game.
+// bank (degrees to its left) and high (metres above the ground): an aircraft in a turn, to see it from below.
 // circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
@@ -15,7 +16,7 @@
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -50,6 +51,8 @@ public:
                 else if (k == "nose") i.nose = r;
                 else if (k == "lean") i.lean = r;
                 else if (k == "circle") i.circle = f;
+                else if (k == "bank") i.bank = r;
+                else if (k == "high") i.high = f;
                 else if (k == "tow") i.tow = p.find(a);
                 else if (k == "phase") i.phase = f;
                 else if (k == "scale") i.scale = f;
@@ -108,6 +111,8 @@ public:
                 const double x = x_ + i.x + (k % n - (n - 1) * 0.5) * step, y = y_ + i.y + (k / n - (n - 1) * 0.5) * step;
                 render::Models::Instance o{};
                 o.at = {float(x - ex), float(y - ey), groundOf(v, i, x, y) - float(ez)};
+                if (i.high > 0) o.at.z += i.high;
+                if (i.bank != 0) o.up = units::leanOf(-std::sin(i.yaw) * std::sin(i.bank), std::cos(i.yaw) * std::sin(i.bank));       // to its left
                 o.yaw = i.yaw, o.scale = i.scale, o.tint = o.paint = 0x00808080, o.model = uint32_t(i.model);
                 o.roll = i.roll + i.drive * float(std::fmod(v.time, 600));
                 o.aim = int16_t(std::clamp(i.aim / 3.14159265f, -1.0f, 1.0f) * 32767), o.pitch = int16_t(std::clamp(i.pitch / 3.14159265f, -1.0f, 1.0f) * 32767);

@@ -157,13 +157,23 @@ heavy machine	Germany	GermanHmg08 GermanHmg GermanHmg	1938-07-01	1939-03-01
 88 mm anti-aircraft	Germany	Flak88_1936 Flak88	1937-07-12	1939-01-01
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
-# The Breda 37 came to the troops in the course of 1938 (assumed); before it Italy had its Fiat of 1914 and the Schwarzlose taken from Austria, whose model stands for both.
+# The Breda 37 was adopted in 1937, fought in Albania in April 1939 and never drove out the older guns (oob); half and half from 1938 is assumed. The older ones, Fiat's of 1914 and the Schwarzlose taken from Austria, both show as the latter.
 heavy machine	France	FrenchHmg
 heavy machine	United Kingdom	BritishHmg
-heavy machine	Italy	ItalianHmg	1938-01-01	
+heavy machine	Italy	ItalianHmg SlovakHmg	1938-01-01	
 heavy machine	Italy	SlovakHmg		1938-01-01
+heavy machine	Spain	SpanishHmg
+# Who else had the Schwarzlose, the Hotchkiss or the Vickers for his chief heavy machine gun: from memory.
+heavy machine	Austria	SlovakHmg
+heavy machine	Czechoslovakia	SlovakHmg
+heavy machine	Hungary	SlovakHmg
+heavy machine	Netherlands	SlovakHmg
+heavy machine	Greece	FrenchHmg
+heavy machine	Norway	FrenchHmg
+heavy machine	Ireland	BritishHmg
 lorry	Slovakia	SlovakTruck
 20 mm anti-aircraft	Slovakia	Flak20Oerlikon
+20 mm anti-aircraft	Italy	Flak20Breda
 75 mm mountain	Germany	Mountain75Gebg36	1938-06-01	
 75 mm mountain	Germany	Mountain75		1938-06-01
 old heavy MG 08	Germany	GermanHmg08
@@ -247,10 +257,18 @@ motorcycle	Poland	Sokol1000
 25 mm anti-tank	*	AntiTank25
 47 mm anti-tank	France	AntiTank47
 40 mm anti-tank	*	AntiTank2pdr
+# Britain's field batteries, which the orders of battle all give 25-pounders. The gun on its own carriage was in no regiment before the summer of 1940 (oob: 78 barrels and not one carriage by 1 September 1939, tankarchives.com); in
+# September 1939 many still had 18-pounders and 4.5-inch howitzers (53rd, 86th, 90th Field Regiments), others the new barrel on the 18-pounder's carriage; that grew. The shares, and 1938 for the rubber tyres, are assumed.
+25-pounder	United Kingdom	Field1825pdr Field18pdrTyres Howitzer114Tyres	1939-01-01	1940-04-01
+25-pounder	United Kingdom	Field18pdr Field18pdrTyres Howitzer114		1938-01-01
+25-pounder	United Kingdom	Field18pdrTyres Field18pdrTyres Howitzer114Tyres	1938-01-01	1939-01-01
+25-pounder	United Kingdom	Field1825pdr Field1825pdr Field1825pdr Field18pdrTyres	1940-04-01	1940-07-01
 25-pounder	*	Gun25pdr
 120 mm mortar	*	Mortar120
 75 mm field	France	Canon75 Canon75Tyres
 75 mm field	Poland	Field75 Field75Putilov
+75 mm field	Italy	Field75Italian
+75 mm field	Ireland	Field18pdr
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
 75 mm anti-aircraft	Poland	Flak75Platform Flak75Platform Flak75
@@ -288,6 +306,12 @@ hospital coach	*	CoachHospital
 76 mm field	Soviet Union	Field76 Gun76F22
 50 mm mortar	Poland	Mortar46
 81 mm mortar	Poland	MortarPolish
+81 mm mortar	France	MortarFrench
+81 mm mortar	United Kingdom	MortarBritish
+81 mm mortar	Italy	MortarItalian
+# Spain made a mortar of Brandt's kind of its own (Valero): its model is the French one.
+81 mm mortar	Spain	MortarFrench
+50 mm mortar	Italy	Mortar45Italian
 25 mm anti-aircraft	*	Flak25
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
@@ -337,7 +361,10 @@ fleeing girl	Germany	GermanGirl
 fleeing girl	*	PolishGirl
 cart of a family	*	PeasantCart.2 PeasantCart
 75 mm mountain	Slovakia	Mountain75Slovak
+75 mm mountain	France	Mountain75French
+75 mm mountain	Italy	Mountain75Italian
 100 mm howitzer	Slovakia	Howitzer100Slovak
+100 mm howitzer	Italy	Howitzer100Italian
 100 mm howitzer	Germany	Howitzer100German
 81 mm mortar	Slovakia	MortarSlovak
 60 mm mortar	Romania	Mortar60Romanian

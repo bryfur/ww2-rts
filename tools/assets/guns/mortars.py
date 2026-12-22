@@ -1,6 +1,6 @@
-"""The battalions' mortars of France, Britain and Italy, all three children of Brandt's of 1927, told apart by paint, length and by how the bombs come: French wooden cases, British steel tubes three by three, Italian chests.
+"""The battalions' mortars of France, Britain and Italy, all three children of Brandt's of 1927, told apart by paint, length and by how the bombs come: French wooden cases, British steel tubes three by three, in stacks, Italian chests.
 Brandt Mle 27/31, 81 mm: 56 kg, barrel 1.26 m, +45 to +85 degrees. British 3-inch Mk II, 81 mm in truth: barrel 1.19 m, whole 1.30, base plate 16.8 kg. (English Wikipedia.) Mortaio da 81/14 Mod. 35: barrel 1.15 m, 59 kg (from memory).
-Base plate, clamp, springs and legs by eye after the pictures of the Polish wz. 31 looked at for infantry.py; the British plate and the tubes from memory, no picture to hand."""
+Base plate, clamp, springs, legs and the yellow bombs by eye after pictures on Commons (the gun of Hackenberg, "Brandt Mle 27(31)", "Senegalese Tirailleurs with mortars"); the British plate and stacks after "H5454", "H25882" and "8th Royal Scots" (Imperial War Museums, on Commons); the Italian gun drawn like the French."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from pieces import *
@@ -8,19 +8,19 @@ from infantry import light_
 import mats, check
 
 
-def shell(h, M, r=.0405, mat='paint2'):
+def shell(h, M, r=.0405, mat='paint2', body=None):
     """A bomb of 3.3 kg: pear-shaped, a stem with six fins."""
     l = r * 7.8
-    h.lathe([(-l * .5, r * .42), (-l * .20, r * .42), (-l * .12, r * .55), (l * .05, r), (l * .20, r), (l * .40, r * .55), (l * .42, r * .36), (l * .50, r * .22)], 9, mat, M)
+    h.lathe([(-l * .5, r * .42), (-l * .20, r * .42), (-l * .12, r * .55), (l * .05, r), (l * .20, r), (l * .40, r * .55), (l * .42, r * .36), (l * .50, r * .22)], 9, body or mat, M)
     with h.levels(0, 1):
         for k in range(3): h.box(-l * .5, -l * .27, -r * .95, r * .95, -.0012, .0012, mat, 0, M @ at(0, 0, 0, rx=60 * k))
 
 
-def chest(h, M, n, mat, l=.52, w=.36, t=.15, lid=True):
+def chest(h, M, n, mat, body=None, l=.52, w=.36, t=.15, lid=True):
     """An open case, bombs lying side by side in it with their heads to the front."""
     h.box(-l / 2, l / 2, -w / 2, w / 2, 0, t, mat, .006, M); h.box(-l / 2 + .015, l / 2 - .015, -w / 2 + .015, w / 2 - .015, t - .004, t + .001, 'shade', 0, M)
     if lid: h.hexa([(-l / 2, w / 2, t - .01), (l / 2, w / 2, t - .01), (l / 2, w / 2 + .016, t - .01), (-l / 2, w / 2 + .016, t - .01)], [(-l / 2, w / 2 + .10, t + w * .85), (l / 2, w / 2 + .10, t + w * .85), (l / 2, w / 2 + .116, t + w * .85), (-l / 2, w / 2 + .116, t + w * .85)], mat, 0, M)
-    for i in range(n): shell(h, M @ at(.01, -w / 2 + .055 + i * (w - .11) / max(1, n - 1), t + .012))
+    for i in range(n): shell(h, M @ at(.01, -w / 2 + .055 + i * (w - .11) / max(1, n - 1), t + .012), body=body)
     for q in (-l * .32, l * .32): h.box(q - .014, q + .014, -w / 2 - .005, -w / 2, .006, t - .006, 'steel', 0, M)
     h.sweep([M @ V(p) for p in ((-l / 2, -.06, t - .05), (-l / 2 - .025, -.05, t - .07), (-l / 2 - .025, .05, t - .07), (-l / 2, .06, t - .05))], .008, 'canvas', 4)
 
@@ -39,20 +39,24 @@ def tubes(h, M, full=3, mat='paint2'):
 
 def stokes(name, rgb, length, tilt, british=False, bombs='wood'):
     """Base plate, smooth barrel with a ball for a foot, two legs that carry it by a clamp with a pair of springs; the wheels: height below, side at the left, level at the leg."""
-    g = Model(name, light_(rgb), crew=4); h = g.part('hull')
+    g = Model(name, light_(rgb), crew=4); g.materials['bomb'] = lambda: mats.mat.paint((.60, .47, .17), 'bomb', .25, .35, .5); h = g.part('hull')
     f = V((-.22, 0, .075)); d = V((cos(radians(tilt)), 0, sin(radians(tilt)))); n = V((-d.z, 0, d.x)); M = look(f, f + d)       # n: back and up from the barrel
     T = at(-.24, 0, .035, ry=-7)
-    if british:                                                 # a plain oblong plate, deep ribs under it, a socket in the middle, handles of rope
-        h.box(-.18, .18, -.29, .29, -.012, .0, 'paint', .006, T)
-        for y in (-.20, .20): h.box(-.17, .17, y - .010, y + .010, 0, .028, 'paint', 0, T)
-        for x in (-.12, .12): h.box(x - .010, x + .010, -.28, .28, 0, .028, 'paint', 0, T)
-    else:                                                       # Brandt's: the corners cut off, a web of ribs to the socket
-        h.prism([(-.21, -.18), (-.12, -.29), (.13, -.29), (.20, -.21), (.20, .21), (.13, .29), (-.12, .29), (-.21, .18)], -.012, .0, 'paint', 'z', T)
-        for a in (-52, 52, -128, 128): c, s = cos(radians(a)), sin(radians(a)); h.beam(T @ V((.04 * c, .04 * s, .020)), T @ V((.24 * c, .24 * s, .008)), .016, .034, 'paint', .014, .014)
-        h.beam(T @ V((-.18, 0, .012)), T @ V((.17, 0, .012)), .016, .030, 'paint')
-        h.sweep([T @ V(p) for p in ((-.20, -.09, 0), (-.29, -.08, .025), (-.29, .08, .025), (-.20, .09, 0))], .011, 'steel', 5)
+    if british:                                                 # a small oblong plate, ribs crossing on it from corner to corner, turned-up edges, handles of rope
+        h.box(-.165, .165, -.25, .25, -.012, .0, 'paint', .006, T)
+        for y, q in ((-.244, 1), (.244, 1)): h.box(-.165, .165, y - .006, y + .006, 0, .022, 'paint', 0, T)
+        for x in (-.159, .159): h.box(x - .006, x + .006, -.25, .25, 0, .022, 'paint', 0, T)
+        for x, y in ((-1, -1), (-1, 1), (1, -1), (1, 1)): h.beam(T @ V((x * .02, y * .04, .016)), T @ V((x * .150, y * .236, .010)), .014, .034, 'paint', .014, .022)
+        h.box(-.060, .070, -.060, .060, .0, .030, 'paint', .010, T)
+    else:                                                       # Brandt's, pressed out of one sheet: round corners, a raised rim, two shallow ribs to the socket, handles behind
+        def plate(x, y, c): return [(-x + c, -y), (x - c, -y), (x, -y + c), (x, y - c), (x - c, y), (-x + c, y), (-x, y - c), (-x, -y + c)]
+        h.prism(plate(.20, .29, .05), -.012, .004, 'paint', 'z', T); O, I = plate(.20, .29, .05), plate(.178, .268, .042)
+        with h.levels(0, 1): h.sheet([T @ V((x, y, .020)) for x, y in O] + [T @ V((x, y, .020)) for x, y in I], [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)], .016, 'paint')
+        for y in (-.10, .10): h.box(-.16, .16, y - .014, y + .014, .0, .014, 'paint', .004, T)
+        h.box(-.06, .09, -.065, .065, .0, .026, 'paint', .010, T)
+        for s in (-1, 1): h.sweep([T @ V(p) for p in ((-.19, s * .20, .01), (-.245, s * .19, .018), (-.245, s * .09, .018), (-.19, s * .08, .01))], .009, 'steel', 5)
     if british:
-        for s in (-1, 1): h.sweep([T @ V(p) for p in ((-.08, s * .28, .01), (-.05, s * .35, .015), (.05, s * .35, .015), (.08, s * .28, .01))], .010, 'canvas', 4)
+        for s in (-1, 1): h.sweep([T @ V(p) for p in ((-.08, s * .245, .01), (-.05, s * .315, .015), (.05, s * .315, .015), (.08, s * .245, .01))], .010, 'canvas', 4)
     h.lathe([(0, .062), (.03, .058), (.045, .040)], 10, 'steel', T @ at(.02, 0, 0, ry=-90))
     h.lathe([(-.012, .012), (-.006, .024), (.010, .030), (.028, .024), (.034, .048), (.075, .050), (.080, .0465), (length - .05, .0455), (length - .048, .049), (length, .049), (length, .0408), (length - .16, .0408)], 16, 'steel', M, caps=(1, 0)); h.lathe([(length - .12, .0385), (length - .118, 0)], 10, 'bore', M, caps=(0, 0))
     # Clamp round the barrel, the two springs under it, the cross piece with the screw for the side
@@ -66,7 +70,7 @@ def stokes(name, rgb, length, tilt, british=False, bombs='wood'):
     feet = [V((knee.x + .16, s * (.30 if british else .33), .030)) for s in (-1, 1)]
     for s, p in zip((-1, 1), feet):
         o = knee + V((0, s * .030, -.015)); h.turned(o, p, [(0, .021), (.10, .024), (.13, .0185), (.90, .0185), (.92, .024), (1, .012)], 'paint', 7); h.tube(o - V((.0, 0, .0)) + V((-.020, 0, 0)), o + V((.020, 0, 0)), .028, 'paint', n=8)
-        h.box(p.x - .045, p.x + .045, p.y - .040, p.y + .040, .0, .014, 'paint', .004); h.lathe([(0, .012), (.03, .012)], 6, 'steel', at(p.x, p.y, .012, ry=-90))
+        h.lathe([(0, .056), (.008, .058), (.020, .030), (.036, .016)], 10, 'paint', at(p.x, p.y, 0, ry=-90))
     a, b = [knee.lerp(p, .62) for p in feet]; m = (a + b) / 2 - V((0, 0, .055)); h.sweep([a, a.lerp(m, .6) - V((0, 0, .012)), m, b.lerp(m, .6) - V((0, 0, .012)), b], .0055, 'steel', 4)                               # chain between the legs
     l = feet[1].lerp(knee, .52); h.tube(l, y + V((.0, .075, -.01)), .0095, 'steel', n=6); h.lathe([(-.015, .020), (.015, .020)], 8, 'steel', look(l, y + V((0, .075, 0))))                                  # the rod that levels it
     z = y + V((-.03, .085, .02)); h.box(z.x - .012, z.x + .012, z.y - .010, z.y + .010, z.z, z.z + .10, 'steel', .003); h.box(z.x - .035, z.x + .025, z.y - .022, z.y + .022, z.z + .09, z.z + .15, 'steel', .008); h.tube(z + V((-.055, 0, .165)), z + V((.045, 0, .165)), .013, 'steel', n=7)      # the sight
@@ -74,10 +78,12 @@ def stokes(name, rgb, length, tilt, british=False, bombs='wood'):
     with h.levels(2): h.beam(knee - V((0, 0, .05)), y, .045, .045, 'paint'); h.beam(y, c - n * .055, .08, .03, 'paint')
     e = f + d * length; g.place('muzzle', e, d)
     if bombs == 'tubes':
-        tubes(h, at(-.60, .62, 0, rz=20)); tubes(h, at(-.74, .40, 0, rz=-12), 1); tubes(h, at(-1.30, .42, 0, rz=8))
+        P = lambda x, y, z, a: at(x, y, z, rz=a) @ at(0, 0, 0, ry=90)
+        for x, y, z, a, n in ((-1.00, .50, .050, 4, 3), (-1.01, .49, .150, -3, 3), (-1.42, .28, .050, 62, 3)): tubes(h, P(x, y, z, a), n)                                            # they lie in stacks, bombs to the front
+        tubes(h, at(-.56, .70, 0, rz=20), 1)
     else:
-        mat = 'wood' if bombs == 'wood' else 'paint2'; chest(h, at(-.76, .52, 0, rz=196), 4, mat); chest(h, at(-1.42, .36, 0, rz=-8), 0, mat, lid=False); h.box(-.262, .262, -.182, .182, .148, .160, mat, .003, at(-1.42, .36, 0, rz=-8))
-        for i, (x, w, r) in enumerate(((-.20, 1.02, 70), (-.09, 1.05, 82))): shell(h, at(x, w, .042, rz=r))
+        mat = 'wood' if bombs == 'wood' else 'paint2'; body = 'bomb' if bombs == 'wood' else None; chest(h, at(-.76, .52, 0, rz=196), 4, mat, body); chest(h, at(-1.42, .36, 0, rz=-8), 0, mat, lid=False); h.box(-.262, .262, -.182, .182, .148, .160, mat, .003, at(-1.42, .36, 0, rz=-8))
+        for i, (x, w, r) in enumerate(((-.20, 1.02, 70), (-.09, 1.05, 82))): shell(h, at(x, w, .042, rz=r), body=body)
     mortar_crew(g, e, (-1.02, 1.02, -48), (-1.6, -.7, 10), load='LoadLow' if e.z < .85 else 'Load'); return g.build()
 
 

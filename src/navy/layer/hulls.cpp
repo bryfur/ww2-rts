@@ -139,7 +139,7 @@ void Hulls::batteries(app::View& v, const Navy& n) {
             const Pose p = pit(n, b, gun);
             const Laid l = gun < whole && !b.given && n.ships.size() + k < by_.size() ? lay(n, by_[n.ships.size() + k], b.guns.calibre, b.guns.range, p.x, p.y, p.heading, second_) : Laid{};
             render::Models::Instance i;
-            i.at = {float(p.x - m_.ex), float(p.y - m_.ey), land_->groundAt(p.x, p.y) * land_->frame.exag - float(m_.ez)};
+            i.at = {float(p.x - m_.ex), float(p.y - m_.ey), land_->groundAt(p.x, p.y) * land_->frame.exag + 0.3f - float(m_.ez)};
             i.yaw = p.heading, i.scale = std::clamp(float(b.guns.calibre) / (heavy ? 280 : 152), 0.62f, 1.1f), i.model = uint32_t(model), i.burnt = gun < whole ? 0 : 200;
             i.aim = int16_t(l.aim / kPi_ * 32767), i.pitch = int16_t(l.pitch / kPi_ * 32767), i.stow = uint8_t((1 - l.ready) * 255 + 0.5f), i.recoil = uint8_t(l.kick * 255);
             if (m_.sees(i.at.x, i.at.y, i.at.z, 20)) v.models.add(i, length(i.at));
@@ -476,7 +476,7 @@ void Hulls::signals(app::Game& g, const Seen& q) {
     if (!on || std::fmod(turn, 1.0) > 0.92) return;
     const Seen* to = find(ships[slot & 1 ? a : b]);
     const float side = to ? (to->at.x - q.at.x) * -q.s + (to->at.y - q.at.y) * q.c > 0 ? 1.0f : -1.0f : 1.0f;
-    lamp(q.of({q.k->length * 0.13f, side * q.k->half * 0.6f, q.k->high * 0.42f}), 1.5f, {0.92f, 0.96f, 1}, 1.6f);
+    lamp(q.of({q.k->length * 0.13f, side * q.k->half * 0.55f, q.k->high * 0.60f}), 1.0f, {0.95f, 0.97f, 1}, 2.2f);       // on the wing of the bridge, high enough to be seen over it
 }
 
 void Hulls::update(app::View& v, app::Game& g) {

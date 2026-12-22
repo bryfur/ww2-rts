@@ -27,13 +27,17 @@ public:
     void settle(float& x, float& y, float room, bool wade) const;
     // From open ground or deep wood to just inside the wood's edge on the side of `dir`, if that is no more than 42 m away.
     bool edge(float& x, float& y, float dir) const;
+    // Behind the nearest house or wall, seen from `dir`, no more than `reach` away: at a corner of the one, along the other.
+    // `taken`: where others are already. It adds this one.
+    enum Shelter : uint8_t { None, Corner, Wall, Ditch };
+    Shelter shelter(float& x, float& y, float dir, float reach, std::vector<std::pair<float, float>>& taken) const;
     // A way from one place to another round what stands between: how far to the left to keep at evenly spaced points.
     // False if the straight line is clear.
     bool route(float x0, float y0, float x1, float y1, float room, std::vector<float>& left) const;
 
 private:
     static constexpr int kGrid = 128, kBlocks = 32;             // cells for trees and for houses along a tile
-    struct House { float x, y, l, w, c, s; };
+    struct House { float x, y, l, w, c, s; bool low; };        // low: a wall
     struct Tile {
         std::vector<uint32_t> first, block;                     // where a cell's trees and houses start
         std::vector<std::pair<float, float>> trees;             // metres in the tile

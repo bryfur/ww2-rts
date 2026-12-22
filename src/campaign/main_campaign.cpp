@@ -5,6 +5,7 @@
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
 #include "battlefield.hpp"
 #include "campaign.hpp"
+#include "deploy.hpp"
 #include "savefile.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -296,6 +297,7 @@ int main(int argc, char** argv) {
     // rules make of the same divisions over the same hours.
     if (sectors) {
         battlefield::Layout layout;
+        deploy::Chart chart(world);
         if (!battlefield::readLayout(files.oob, start, layout, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
         Campaign c = start;
         c.seed = seed;
@@ -308,7 +310,7 @@ int main(int argc, char** argv) {
                 auto& k = all[i];
                 Campaign here = c, theirs = c;
                 t0 = Clock::now();
-                auto f = battlefield::raise(world, layout, here, k, error);
+                auto f = battlefield::raise(world, chart, layout, here, k, error);
                 if (!f.battle) { printf("%s\n", error.c_str()); continue; }
                 double build = since(t0);
                 size_t companies = f.battle->companies.size();

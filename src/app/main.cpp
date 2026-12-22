@@ -20,7 +20,7 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
-    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
@@ -135,9 +135,10 @@ void App::render(float dt, bool text) {
     vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, postLayout_, 0, 1, &postSet_, 0, nullptr);
     vkCmdDraw(c, 3, 1, 0, 0);
     if (text) {
+        labels_.follow(game_.war);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
-        for (auto& l : layers_) l->under(v, game_);
-        for (auto l = layers_.rbegin(); l != layers_.rend(); ++l) (*l)->overlay(v, game_);          // the interface goes on top
+        for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
+        for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
     text_.draw(w, h);
@@ -255,13 +256,13 @@ int App::play() {                                       // sixty frames to the s
     p.run = [&](double s) { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) frame(true); };
     p.send = [&](const SDL_Event& e) { event(e, quit); };
     p.shot = [&](const std::string& n) {
-        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled()); ++i) frame(false);      // the land may take a while to come in
+        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in
         save("shots/" + n + ".png");
     };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
-        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled()); ++i) frame(false);
+        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled() || game_.loading); ++i) frame(false);
     };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every) {
@@ -287,7 +288,7 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !terrain_.settled()) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(1 / 60.0f, true);
+        for (; n < 6000 && (n < 40 || !terrain_.settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(1 / 60.0f, true);
         save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
@@ -424,6 +425,7 @@ int main(int argc, char** argv) {
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
+        else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
         else if (a == "--advance") o.advance = std::atof(value());
@@ -435,7 +437,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

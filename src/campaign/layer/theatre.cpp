@@ -2,6 +2,7 @@
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
 //   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
 #include "app/game.hpp"
+#include "stage.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/savefile.hpp"
@@ -54,6 +55,7 @@ private:
     void owners(View& v);
     void battles(View& v, Game& g);
     void fronts();
+    void sighted();
     void counters(View& v, Game& g);
     void ribbon(const std::vector<std::pair<float, float>>& p, float half, uint32_t a, uint32_t b, uint32_t kind, bool taper = false);
     void flush(View& v);
@@ -75,6 +77,7 @@ private:
     int seenHour_ = -1;
     bool all_ = false, supply_ = false;
     battlefield::Layout unfold_;                                // how divisions unfold into companies
+    Stage stage_;                                               // the divisions near the camera, company by company
     battlefield::Tie tie_;                                      // the open battle and its sector of the war; sector 0: none
     int tied_ = -1, shot_ = 0;                                  // Game::battles it belongs to; the last minute somebody fired
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
@@ -100,12 +103,14 @@ void Theatre::init(View& v, Game& g) {
     for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
     start_ = war->save();
     if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
+    else stage_.init(v.world, unfold_, g);
     war_ = std::move(war);
     drawn_ = ground_->home;
     g.war = war_.get(), g.nation = player_;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
+    stage_.stop();
     if (!layout_) return;
     vkDestroyPipeline(gpu.device, counter_, nullptr), vkDestroyPipeline(gpu.device, line_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
     layout_ = VK_NULL_HANDLE;
@@ -123,12 +128,18 @@ void Theatre::update(View& v, Game& g) {
     if (!war_) return;
     // Catch up with the clock: at once when far behind (a screenshot, a long jump), a slice of a frame at a time otherwise.
     int due = int(g.minutes() / 60);
-    if (due < war_->hour - 1) war_->load(start_), version_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1;       // the clock was put back: begin again
+    if (due < war_->hour - 1) war_->load(start_), version_ = -1, seenHour_ = -1, stage_.clear(g), memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1;       // the clock was put back: begin again
     if (g.front && g.paused && war_->hour <= 4) due = war_->hour;               // the eve lasts until the player lets the clock run
     const bool jump = due - war_->hour > 24;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
     battles(v, g);
+    sighted();
+    stage_.update(v, g, *war_, [&](int i) {                     // what one may see of them: ours and neutrals; of an enemy, those who are where he is reported
+        const Unit& u = war_->units[size_t(i)];
+        if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
+        return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+    });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }
 
@@ -136,7 +147,7 @@ void Theatre::update(View& v, Game& g) {
 void Theatre::begin(Game& g) {
     if (!war_) return;
     war_->load(start_);
-    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1;
+    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
 }
 // A battle that can write itself down goes into the file as it stands. One that cannot is booked as if it ended now: its
 // divisions are back in the line when the file is opened, and can be led again.
@@ -175,7 +186,7 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     if (!war_->load(p->bytes)) return false;
     g.leave();                                                  // whatever was being fought belongs to the war that was on the table
     g.clock(double(f.head.minutes));
-    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1;
+    version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
     if (battle) {
         const savefile::Part* name = f.find("place");
         shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles;
@@ -215,7 +226,7 @@ void Theatre::battles(View& v, Game& g) {
             if (!in(k.attackers) && !in(k.defenders)) continue;
             if (g.now()) finish("left");
             std::string error;
-            battlefield::Field f = battlefield::raise(v.world, unfold_, c, k, error);
+            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error);
             if (!f.battle) { g.report("no battle: " + error); return; }
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;
@@ -407,6 +418,12 @@ void Theatre::flush(View& v) {
     corners_.clear();
 }
 
+void Theatre::sighted() {
+    if (seenHour_ == war_->hour && seen_.size() == war_->units.size()) return;
+    seen_.assign(war_->units.size(), {}), seenHour_ = war_->hour;
+    for (auto& k : war_->sightings(player_)) seen_[size_t(k.unit)] = k;
+}
+
 // ---- Counters ------------------------------------------------------------------------------------------------
 uint32_t Theatre::fill(uint8_t n) const {
     const std::string& s = war_->nations[n].name;
@@ -441,10 +458,7 @@ void Theatre::counters(View& v, Game& g) {
     // How high up each size is drawn: divisions to about 550 km, corps to 1,300 km, armies above.
     const float divisions = 1 - ramp(480e3f, 620e3f, dist), corps = ramp(480e3f, 620e3f, dist) * (1 - ramp(1150e3f, 1450e3f, dist)), armies = ramp(1150e3f, 1450e3f, dist) * (1 - ramp(5.8e6f, 6.8e6f, dist));
     // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
-    if (seenHour_ != c.hour || seen_.size() != c.units.size()) {
-        seen_.assign(c.units.size(), {}), seenHour_ = c.hour;
-        for (auto& k : c.sightings(player_)) seen_[size_t(k.unit)] = k;
-    }
+    sighted();
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };
     std::vector<Place> place(c.units.size());
     for (size_t i = 0; i < c.units.size(); ++i) {

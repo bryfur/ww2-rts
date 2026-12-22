@@ -88,7 +88,7 @@ private:
     void serve(campaign::Campaign& c, Fight& f);    // orders, shells and aircraft for the next hour
     void recount(const campaign::Campaign& c, Fight& f);
     bool roomy(const Fight& f) const;
-    std::string over(campaign::Campaign& c, Fight& f);          // tells both sides, and in one line what it was
+    std::string over(campaign::Campaign& c, Fight& f, const char* why);          // tells both sides, and in one line what it was
     bool stage(const campaign::Campaign& c, Fight& f, const std::vector<int>& cells);        // the ground under it, or a larger one
     struct Job {                                    // a field to be made or enlarged this hour
         Fight f;                                    // as it will be

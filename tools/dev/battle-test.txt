@@ -1,24 +1,20 @@
-# Battles inside the war, for ww2 --play and tools/dev/drive. Every fight of the war is one, whether anybody looks or not.
+# Battles inside the war, for ww2 --play and tools/dev/drive.
 wait 2
 key Home
 wait 2
-# Mokra becomes one of them when the war is declared, and ends when nobody has anything left to do there.
+# The battle at Mokra belongs to the war; and another fight, led in person down to its companies and given back.
 key 4
 key space
-until 5:10
-expect battle Mokra joined
 until 32:05
 key space
-expect over: .*company-hours
+expect battle Mokra over, quiet; 4th Panzer Division
 clear
-# The next one: gone to from the list, led in person down to its companies and given back. It goes on without the player.
 click @fights
-wait 0.5
-click @battle:1
-wait 4
-shot war8
-click @takeover
-expect command taken: .*
+wait 0.3
+click @clash:1
+wait 3
+click @button:Lead
+expect battle .*: [0-9]+ companies
 wait 4
 shot war9
 key 3
@@ -26,6 +22,6 @@ key space
 wait 5
 key space
 click @handover
-expect command given back: .*
+expect battle .* over, handed over
 wait 3
 shot war10

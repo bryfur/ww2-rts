@@ -227,7 +227,7 @@ void Theatre::still(Game& g) {
     told(g);
 }
 void Theatre::told(Game& g) {
-    for (auto& w : fights_->journal) g.report("over: " + w);
+    for (auto& w : fights_->journal) g.report(w);
     for (auto& w : fights_->notes) g.report(w);
     fights_->journal.clear(), fights_->notes.clear(), list(g);
 }
@@ -305,7 +305,7 @@ void Theatre::obey(Game& g) {
     }
     if (std::exchange(g.handOver, false) && g.now()) {
         if (war_->companies) g.commands.push_back({g.tableKey(), false});
-        else g.report("battle " + g.place + " over, handed over"), fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave(), told(g);
+        else fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave(), told(g);
     }
     for (auto& k : std::exchange(g.commands, {})) {
         auto* f = fights_->find(k.key - Stand::kBattle);

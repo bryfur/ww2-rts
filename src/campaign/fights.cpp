@@ -274,10 +274,12 @@ void Fights::part(Campaign& c) {
         }
         // Over when one side has left, or nobody has fired for hours. By night both sides sleep, and it goes on in the morning.
         const int dawn = f.battle->tick / 1440 * 1440 + 5 * 60, shot = c.hour % 24 >= 5 ? std::max(f.shot, dawn) : f.shot;       // the night's quiet does not count
-        if (sides[0] && sides[1] && (f.battle->tick - shot < kQuiet || c.night() || c.hour - f.hour < 14)) continue;
+        // One that was opened by hand ends after six hours without a shot, by day or night.
+        const bool on = c.companies ? f.battle->tick - shot < kQuiet || c.night() || c.hour - f.hour < 14 : f.battle->tick - f.shot <= 6 * 60;
+        if (sides[0] && sides[1] && on) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         ++tally.closed;
-        journal.push_back(over(c, f));
+        journal.push_back(over(c, f, "quiet"));
     }
     c.book(home, true);
     for (auto& f : list) for (auto& m : f.members) if (!m.here && m.beaten) c.giveWay(m.unit), m.beaten = false;
@@ -285,7 +287,7 @@ void Fights::part(Campaign& c) {
     for (auto& f : list) recount(c, f);
 }
 
-std::string Fights::over(Campaign& c, Fight& f) {
+std::string Fights::over(Campaign& c, Fight& f, const char* why) {
     int any = 0;
     for (auto& m : f.members) any += m.men - m.menNow;
     for (int s = 0; s < 2 && any; ++s) {                    // each side hears of its own losses, if there were any
@@ -298,9 +300,11 @@ std::string Fights::over(Campaign& c, Fight& f) {
     char line[400];
     int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};
     for (auto& m : f.members) { const int s = int(m.side); ++n[s], men[s] += m.men, lost[s] += m.men - m.menNow, tanks[s] += m.tanks - m.tanksNow; }
-    std::snprintf(line, sizeof line, "%s, %d hours to %02d:00: %zu companies; %lld company-hours in contact, %lld firing, %d battalion-hours attacking; %d divisions lost %d of %d men, %d tanks; %d lost %d of %d, %d tanks", f.name.c_str(), c.hour - f.hour, c.hour % 24,
+    std::snprintf(line, sizeof line, "%d hours to %02d:00: %zu companies; %lld company-hours in contact, %lld firing, %d battalion-hours attacking; %d divisions lost %d of %d men, %d tanks; %d lost %d of %d, %d tanks", c.hour - f.hour, c.hour % 24,
         f.battle->companies.size(), (long long)f.contact / 60, (long long)f.firing / 60, f.attacks, n[0], lost[0], men[0], tanks[0], n[1], lost[1], men[1], tanks[1]);
-    std::string say = line;
+    std::string say = "battle " + f.name + " over, " + why;
+    for (auto& m : f.members) say += "; " + c.units[size_t(m.unit)].name + " " + std::to_string(m.menNow) + " men, " + std::to_string(m.tanksNow) + " tanks";
+    say += std::string("; ") + line;
     double hurt[2] = {};
     for (auto& t : f.battle->tally) for (int s = 0; s < 2; ++s) hurt[s] += t.men[s];
     int left[2] = {}, gone[2] = {}, states[2][6] = {}, start[2] = {};
@@ -338,7 +342,7 @@ void Fights::give(Campaign& c, int id) {
     book(c);
     Outcome home;
     for (auto& m : f->members) if (m.here) dismiss(c, *f, m, home);
-    c.book(home, true), journal.push_back(over(c, *f)), ++tally.closed;
+    c.book(home, true), journal.push_back(over(c, *f, "handed over")), ++tally.closed;
     std::erase_if(list, [&](const Fight& o) { return o.id == id; });
 }
 

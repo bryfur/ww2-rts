@@ -29,6 +29,7 @@ def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.30, dust=.12, mud=
 
 def garnish(name='net', colours=((.36, .39, .22), (.40, .33, .22)), width=.028):
     """Strips of cloth wandering through a net, with the sky between them: the lines where a slow noise has its middle value. The mesh itself is too fine to be seen."""
+    if not hasattr(mat, 'Nodes') or type(mat.Nodes).__name__ == 'function': return colours[0]            # the preview without Blender
     n = mat.Nodes(name)
     c = n.mix(colours[0], colours[1], n.step(n.noise(.9, 1, .4, n.at((1, 1, 1), (31, 7, 3))), .50, .56))
     c = n.tone(c, n.add(.78, n.mul(n.noise(11, 2), .44)))

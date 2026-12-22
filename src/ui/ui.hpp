@@ -2,6 +2,7 @@
 #pragma once
 #include "paint.hpp"
 #include "words.hpp"
+#include "account.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "navy/layer/sea.hpp"
@@ -173,10 +174,10 @@ private:
     enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
-    uint64_t foesHad_ = 0;                                     // against whom his war was, by country; warFrom_: since which hour
-    int warFrom_ = -1;
+    Account account_;                                          // of the war he fights, or the last one he fought
+    bool accountDue_ = false;                                   // it has just ended, and he has not been told
     void toStarts(app::Game&);                                  // the front page, from inside a war
-    bool overShown_ = false, over_all_ = false;                // his own war is at an end, by his fall or his enemies'; over_all_: that is what the end sheet speaks of
+    bool over_all_ = false;                                    // the end sheet speaks of his whole war, not of Poland
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
 

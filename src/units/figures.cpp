@@ -175,6 +175,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     if (share <= 0 || m.people <= 0 || d - reach > kFigureReach || !m.sees(px, py, pz, reach + 60)) return;
     if (d < 3500) field.land.want(v.world, m.ox + cx, m.oy + cy);
     field.bodies(t, seed);
+    if (t.held && m.f < 1) {                                    // as the last beat left them
+        Moment last = m;
+        last.f = 1;
+        return draw(v, field, last, t, seed, share);
+    }
     auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
     const Cast& cast = *t.cast;
     const bool rail = cast.travel == Travel::Rail;
@@ -360,7 +365,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
-        p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
+        p.act = called[act], p.who = h, p.look = it.rests && (it.role == Item::Team ? a.form != Column && b.form != Column : idle && act != Sentry) ? it.rests : it.look;      // a mule is unloaded where the company stays
         bool loads = it.index == 2;
         uint16_t named = 0;                                     // what he does at the shot, if his gun's model says it
         if (still && it.role == Item::Crew && b.form != Column && a.form != Column) {
@@ -458,24 +463,25 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float to = lift_[k] >= 0 ? lift_[k] : now >= 0 ? now : it.direct ? 0.0f : 0.17f;
             now = now < 0 ? to : now + std::clamp(to - now, -0.09f * v.dt, 0.09f * v.dt), p.lift = now;
         }
-        p.nation = cast.nation, p.rides = o.rides;
+        p.nation = cast.nation, p.crew = cast.crew, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
         if (!cut && (hole != None || sink != 0)) f.z -= v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) * exag;      // the model with its dark floor lies on the land as it was, not in the hole
         const float ground_ = f.z;
-        if (const float afar = std::clamp((dist - 120) / 100, 0.0f, 1.0f); afar > 0 && (foot || horse(it.model))) {       // proposals, see Figures::trial()
-            if (trial('t') && foot) {
-                const map::Field w = map::fieldAt(m.ox + double(x), m.oy + double(y), map::Layout::Strips);
-                const float u = map::unit32(w.id);
-                if (u < 0.44f && w.edge > 0.6f && stubble_) { const uint32_t c = f.tint; auto less = [&](int k) { return uint32_t(float(c >> k & 255) * (1 - 0.3f * afar)) << k; }; f.tint = less(0) | less(8) | less(16) | (c & 0xff000000u); }
+        // From 120 m on they are made easier to see, wholly from 220 m: a quarter larger, a soft dark place under each, cloth darker on pale ground.
+        // The owner chose it from pictures (22 December); the numbers are ours.
+        if (const float afar = std::clamp((dist - 120) / 100, 0.0f, 1.0f); afar > 0 && (foot || horse(it.model))) {
+            if (foot && !v.terrain.fair) {
+                if (o.dark < 0 || (uint32_t(frame_) + uint32_t(k)) % 15 == 0) o.dark = v.terrain.sky.snow > 3 || field.land.pale(x, y, v.terrain.season) ? 1 : 0;
+                const uint32_t cloth_ = f.tint;
+                auto less = [&](int by) { return uint32_t(float(cloth_ >> by & 255) * (1 - 0.3f * afar * std::max(0.0f, o.dark))) << by; };
+                f.tint = less(0) | less(8) | less(16) | (cloth_ & 0xff000000u);
             }
-            if (trial('s')) marks.push_back({f.x, f.y, f.z, (foot ? 0.95f : 1.5f) * f.scale, -0.42f * afar * std::clamp((1400 - dist) / 500, 0.0f, 1.0f), cast.nation});
-            if (trial('l')) f.scale *= 1 + 0.25f * afar;
+            marks.push_back({f.x, f.y, f.z, (foot ? 0.95f : 1.5f) * f.scale, -0.42f * afar * std::clamp((1400 - dist) / 500, 0.0f, 1.0f), cast.nation});
+            f.scale *= 1 + 0.25f * afar;
         }
-        if (trial('o') && dist < 900 && it.role == Item::Rifleman && foot) members.push_back({m.ox + double(x), m.oy + double(y), o.z, size, &t, it.index});
+        if (dist < 900 && it.role == Item::Rifleman && foot) members.push_back({m.ox + double(x), m.oy + double(y), o.z, size, &t, it.index});
         f.z -= cut ? 0.0f : sink * f.scale, show(model, dist, f, p), f.z = ground_;
-        static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
-        if (way != 'a' && dist > 250 && (foot || way == 'b') && it.role != Item::Holder && it.role != Item::Mount && it.role != Item::Team) marks.push_back({f.x, f.y, f.z, (foot ? 1.5f : 4.2f) * f.scale, (way == 'b' ? 0.26f : 0.15f) * std::clamp((dist - 300) / (way == 'b' ? 300 : 700), 0.0f, 1.0f), cast.nation});
         // The holes themselves. Their models have the enemy at -y; they face the front, a gun's pit goes with the gun.
         if (hole && !cut && dist < 2600) {
             Figure u = f;
@@ -505,15 +511,17 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
 
 void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     // The battle does not say yet which squadron flies: for every air force the type one would most likely have seen over a battlefield. [ours]
-    static const struct { const char *nation, *type; } usual[] = {{"Germany", "Ju 87"}, {"Poland", "PZL.23"}, {"Soviet Union", "SB"}, {"France", "Potez 63"}, {"United Kingdom", "Battle I"}, {"Slovakia", "Š-328"}};
+    static const struct { const char *nation, *type; } usual[] = {
+        {"Germany", "Ju 87"}, {"Poland", "PZL.23"}, {"Soviet Union", "SB"}, {"France", "Potez 63"}, {"United Kingdom", "Battle I"}, {"Italy", "SM.79"}, {"Italy", "CR.32"}, {"Spain", "R-5"}, {"Slovakia", "Š-328"},
+        {"Czechoslovakia", "Š-328"}, {"Austria", "CR.32"}, {"Romania", "PZL.23"}, {"Hungary", "CR.32"}, {"Finland", "Blenheim I"}, {"Yugoslavia", "Blenheim I"}, {"Netherlands", "Fokker G"}, {"Greece", "Potez 63"}, {"Belgium", "Battle I"},
+        {"", "Battle I"}, {"", "Potez 63"}};                    // of two the first there is a model of; without a name: anybody else's
     const int day = int(std::floor(m.t / 86400));
     for (const sound::Raid& r : field.raids) {
         const std::string& whose = field.lands[r.side == sim::Side::Germany ? 0 : 1];
-        const char* type = whose == "Poland" ? "PZL.23" : "Ju 87";
-        for (auto& u : usual) if (whose == u.nation) type = u.type;
-        const bool dives = !std::strcmp(type, "Ju 87");
+        const char* type = "";
         Pose flown;
-        flown.look = named(type, whose, day);
+        for (const bool any : {false, true}) for (auto& u : usual) if (!flown.look && u.nation == (any ? std::string() : whose)) type = u.type, flown.look = named(type, whose, day);
+        const bool dives = !std::strcmp(type, "Ju 87");
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;
@@ -540,11 +548,10 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     }
 }
 
-// Round the section that is pointed at, and what it is and does: one of three proposals, see trial().
-void Figures::outline(app::View& v, const std::vector<std::unique_ptr<Stage>>& stages) const {
-    if (members.empty()) return;
-    float px = v.w / 2, py = v.h / 2;
-    if (!trial('c')) SDL_GetMouseState(&px, &py);               // c: in scripts, the middle of the picture
+// Round the section that is pointed at, and what it is and does.
+void Figures::outline(app::View& v, const app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages) const {
+    const float px = g.pointX, py = g.pointY;
+    if (members.empty() || px < 0) return;
     const Member* best = nullptr;
     float least = 60 * v.scale;
     for (auto& m : members) if (float x, y; v.project(m.x, m.y, double(m.z) + 0.9 * double(m.size), x, y)) if (const float d = hypotf(x - px, y - py); d < least) least = d, best = &m;
@@ -574,17 +581,18 @@ void Figures::outline(app::View& v, const std::vector<std::unique_ptr<Stage>>& s
         x0 = x, y0 = y, low = k ? std::max(low, y) : y, middle += k ? x / float(hull.size()) : 0;
     }
     std::string words;
-    for (auto& s : stages) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (&s->field.tracks[i] == best->of) words = s->now->companies[i].name;
+    for (auto& s : stages) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (&s->field.tracks[i] == best->of) words = s->now->companies[i].side == g.player || s->now->companies[i].seen >= 600 || g.everything ? s->now->companies[i].name : "The enemy";
     const Stance& s = best->of->s[2];
-    words += ", " + std::to_string(best->squad + 1) + ". section: " + std::to_string(men) + (men == 1 ? " man " : " men ") + (s.fleeing ? "running away" : s.suppression > 550 ? "pinned down" : s.assault && s.moving ? "attacking" : s.form == Column && s.moving ? "on the march" : s.moving ? "advancing" : s.form == Rest ? "at rest" : s.firing ? "firing" : s.dug > 300 ? "dug in" : "waiting");
-    Text::Style t{13 * v.scale, 0xff1c2022u, 0xd8f2f6f8u};
-    v.text.add(middle - v.text.width(words, t) / 2, low + 18 * v.scale, words, t);
+    words += ", " + std::to_string(best->squad + 1) + ". section: " + std::to_string(men) + (men == 1 ? " man, " : " men, ") + (s.fleeing ? "running away" : s.suppression > 550 ? "pinned down" : s.assault && s.moving ? "attacking" : s.form == Column && s.moving ? "on the march" : s.moving ? "advancing" : s.form == Rest ? "at rest" : s.firing ? "firing" : s.dug > 300 ? "dug in" : "waiting");
+    const float S = v.scale;                                    // as the names under the counters
+    Text::Style t{14 * S, 0xfff0f4f6u};
+    const float w = v.text.width(words, t), x = middle - w / 2, y = low + 20 * S;
+    v.text.box(x - 7 * S, y - 13.5f * S, x + w + 7 * S, y + 5 * S, 0xc8201c18u), v.text.add(x, y, words, t);
 }
 
 void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), marks.clear(), members.clear(), count = 0, ++frame_;
-    stubble_ = v.terrain.season > 7.9f && v.terrain.season < 10;       // of winter corn, as tilled() in shaders/terrain.frag has it
     pixel_ = float(Camera::pixel(v.h)), clock_ = m.reel ? m.reel->now() : v.time;
     trodden_ = &v.terrain.trodden, ex_ = m.ex, ey_ = m.ey;
     static const bool review = std::getenv("WW2_PARADE");

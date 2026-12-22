@@ -1,0 +1,193 @@
+date	key	what	value	unit	source	confidence	note
+# What accounts.tsv of France did not have, for step A of docs/countries.md. Keys are those of ACCOUNTS.md; a key that is not there is ours and stands in this list: export.steel, export.pigiron, region.paris.aircraft, exports.empire, imports.empire (per cent), harvest.grain.all, held.trucks, bought.trucks, made.guns.*.sum (a whole period, not a year), made.steel.outside (without Moselle and Alsace), region.*.industry, region.west.*, unemployed.census, work.steel, work.army_industry, railway.staff, stock.oil.after, stock.grain.carried (1 August, before the new harvest).
+# A level holds on its day; a row with a year alone is what was made or traded in that year. Tonnes are metric; old values stand in the note where we converted. Source "ours": we reckoned it, and the note says how.
+# ASF45 and ASF51: from June 1940 the figures leave out Moselle, Bas-Rhin and Haut-Rhin (87 departments) unless the note says otherwise.
+# Not found: steel in store at either start; oil in store as a count (what stands here is the floor the law asked for); field and heavy guns by year; shells by year 1936 to 1938; steel sold abroad in 1935; lorries made in 1939; the shares of the north and of Lorraine in metalworking.
+# Read by a second person on 22 December 2026 against the sources, but for DOWNS_S and GARRAUD_S. stock.grain is what lay in the country on the day, farms with it; what was carried over in August stands under stock.grain.carried.
+# ==== 1. Men
+1936-01-01	service.army	Land army, officers and men, home and overseas	545.3	thousand men	ASF34	high	Mean strength in the budget of 1935: 28,024 officers, 74,867 NCOs, 442,394 men; 350.0 of them in France itself, 59.5 on the budget of the colonies. The two-year service of March 1935 adds men during 1936. OOB has 512.4 for 1936, which seems to leave out the officers
+1936-01-01	service.air	Air force, officers and men	31.9	thousand men	ASF34	high	Mean strength in the budget of 1935; 26.6 in France
+1936-01-01	service.navy	Navy, all corps with the colours	67.4	thousand men	ASF34	high	Added up by us from the budget of 1935: crews of the fleet 57.4, with officers, shore corps, engineers and technical agents
+1939-09-01	service.army	Land army on a peace footing, officers and men	629.0	thousand men	LON_ARMS40	high	Draft budget of 1939: 29,451 officers and 599,570 others, 462.0 at home and 167.0 overseas. General mobilisation began on 2 September. 1938: 591.5, of them 563.4 other ranks, the number OOB gives for the whole
+1939-09-01	service.air	Air force on a peace footing, officers and men	82.1	thousand men	LON_ARMS40	high	4,432 officers, of them 3,421 flying, and 77,700 others, as fixed for 1939
+1939-09-01	service.navy	Navy, officers and seamen	82.5	thousand men	LON_ARMS40	high	Budget of 1939; 85.0 planned for 1940
+1936-01-01	reserve.trained	Men trained since the war and back in civil life	3400	thousand men	ours	low	Sum of the young soldiers taken in from 1920 to 1934 (ASF51: 3,652), less some 7 per cent dead or gone. The older men who served in the World War come on top; OOB has 4,500 with them
+1939-09-01	reserve.trained	Reservists called up in September 1939	4200	thousand men	ours	low	More than 5,000 under arms on 20 September by the word of the prime minister (SENAT_SECRET) less the 794 of the peace strength. Those left in the works are not in it. In April 1940 Daladier spoke of 5,600 called up in all
+1936-01-01	class	One year of recruits: men born in 1915	130	thousand men	ours	low	Boys born in 1915: 198 in the 77 departments not occupied, 198 to 235 in all; six in ten taken in, as in 1934 (230.5 of the 382 boys born in 1913, ASF51). OOB has 120
+1939-09-01	class	One year of recruits: men born in 1919	135	thousand men	ours	low	Reckoned as for 1936: 207 boys born in 1919 in 77 departments. Boys born in 1920: 430, so the class that comes in from 1940 is twice as large, about 255
+1936-01-01	population	Population of France, 90 departments	41907	thousand people	LON_SY40	high	Census of 8 March 1936
+1939-09-01	population	Population of France, 90 departments	41960	thousand people	ASF51	high	Middle of 1938. LON_SY40 has 41,980 for June and December 1938
+1936-01-01	work.all	People with an occupation	20260	thousand people	ASF45	high	Census of 8 March 1936; 864 out of work and 508 of the army are in it. The census rows below count owners, clerks, workers, those working alone and those out of work
+1936-01-01	women.work	Women with an occupation	7320	thousand people	ASF45	high	36 per cent of all; census of March 1936. 2,919 of them on farms, 738 in clothing, 663 in domestic service, 404 in textiles
+1936-01-01	work.farm	Farming and forests	7141	thousand people	ASF45	high	2,919 women; census of March 1936
+1936-01-01	work.mines	Mines	275.9	thousand people	ASF45	high	5.3 women; quarries, 64.4, not counted; census of March 1936
+1939-09-01	work.mines	Mines, workers and overseers	259.1	thousand people	ASF45	high	Mean of 1939: 241.1 workers, 165.0 of them below ground, 9.6 overseers, 8.4 in the works beside the pits. Coal alone 220.4
+1936-01-01	work.metal	Iron and steel works and metalworking	1386.5	thousand people	ASF45	high	Iron and steel 134.1 (5.3 women) and the working of common metals, with machines, vehicles and arms, 1,252.3 (132.2 women); 93.3 of these were out of work; census of March 1936
+1936-01-01	work.steel	Workers in ironworks	129.9	thousand workers	ASF51	high	1935; 1936: 141.1
+1939-09-01	work.steel	Workers in ironworks	155.9	thousand workers	ASF51	high	1939; 1937: 160.7, 1938: 155.4, 1940: 156.3, 1941: 127.4
+1936-01-01	work.army_industry	Workers in metal for the defence works	100	thousand workers	NID_FR3	medium	Beginning of 1936; 50 of them should have been skilled, 5 were missing, and 15 by the end of 1936
+1936-01-01	work.build	Building and earthworks	745.3	thousand people	ASF45	high	11.7 women; 89.9 out of work; census of March 1936
+1936-01-01	work.transport	Transport and the handling of goods	1036.2	thousand people	ASF45	high	131.8 women; transport 723.2, handling 313.0, of whom 128.7 were out of work; census of March 1936
+1936-01-01	railway.staff	Railwaymen, main lines	429.5	thousand people	ASF51	high	31 December 1935; 511.6 at the end of 1937, after the 40-hour week
+1939-09-01	railway.staff	Railwaymen, SNCF	500.8	thousand people	ASF51	high	31 December 1938
+1936-01-01	unemployed	People asking the labour offices for work	465.9	thousand people	LON_SY40	high	Mean of 1935; 426.9 drew relief. Next to nobody outside the towns could register
+1936-01-01	unemployed.census	Employees and workers who said they had no work	864.2	thousand people	ASF45	high	Census of March 1936: 624.7 men and 239.4 women. The better measure of idle hands
+1939-09-01	unemployed	People asking the labour offices for work	333.2	thousand people	LON_SY40	high	End of August 1939; 302.5 drew relief
+1940-10	unemployed	People asking the labour offices for work	878.7	thousand people	ASF45	high	Beginning of October 1940: 583.4 men and 295.3 women; 87 departments
+1941-10	unemployed	People asking the labour offices for work	240.1	thousand people	ASF45	high	Beginning of October 1941: 95.7 men and 144.5 women
+# ==== 2. Trade in francs of the day, special trade, gold not counted. Empire: colonies, protectorates and mandates
+1935	imports	Imports	20974	million francs a year	ASF51	high	
+1935	exports	Exports	15496	million francs a year	ASF51	high	
+1935	imports.empire	Imports from the empire	25.8	per cent of imports	ASF51	high	5,407 million francs
+1935	exports.empire	Exports to the empire	31.6	per cent of exports	ASF51	high	4,891 million francs
+1936	imports	Imports	25398	million francs a year	ASF51	high	Another table of the same volume has 25,414
+1936	exports	Exports	15453	million francs a year	ASF51	high	Another table of the same volume has 15,492
+1936	imports.empire	Imports from the empire	28.5	per cent of imports	ASF51	high	7,250 million francs
+1936	exports.empire	Exports to the empire	33.4	per cent of exports	ASF51	high	5,159 million francs
+1937	imports	Imports	42390	million francs a year	ASF51	high	
+1937	exports	Exports	23938	million francs a year	ASF51	high	
+1937	imports.empire	Imports from the empire	24.4	per cent of imports	ASF51	high	10,349 million francs
+1937	exports.empire	Exports to the empire	28.3	per cent of exports	ASF51	high	6,776 million francs
+1938	imports	Imports	46064	million francs a year	ASF51	high	
+1938	exports	Exports	30590	million francs a year	ASF51	high	
+1938	imports.empire	Imports from the empire	27.1	per cent of imports	ASF51	high	12,491 million francs
+1938	exports.empire	Exports to the empire	27.4	per cent of exports	ASF51	high	8,390 million francs
+1939	imports	Imports	43786	million francs a year	ASF51	high	
+1939	exports	Exports	31590	million francs a year	ASF51	high	
+1939	imports.empire	Imports from the empire	27.8	per cent of imports	ASF51	high	12,191 million francs
+1939	exports.empire	Exports to the empire	28.3	per cent of exports	ASF51	high	8,929 million francs
+1940	imports	Imports	45770	million francs a year	ASF51	high	The whole year; the months are not given apart
+1940	exports	Exports	17511	million francs a year	ASF51	high	
+1940	imports.empire	Imports from the empire	25.6	per cent of imports	ASF51	high	11,721 million francs
+1940	exports.empire	Exports to the empire	36.4	per cent of exports	ASF51	high	6,369 million francs
+1941	imports	Imports	24936	million francs a year	ASF51	high	87 departments
+1941	exports	Exports	15777	million francs a year	ASF51	high	87 departments
+1941	imports.empire	Imports from the empire	57.3	per cent of imports	ASF51	high	14,290 million francs
+1941	exports.empire	Exports to the empire	33.7	per cent of exports	ASF51	high	5,317 million francs
+1935	rate	Francs to the dollar, mean of the year	15.15	francs a dollar	BMS41	high	Turned round from 6.6013 cents a franc
+1936	rate	Francs to the dollar, mean of the year	16.36	francs a dollar	BMS41	high	Turned round from 6.1141 cents a franc; devalued on 1 October 1936
+1937	rate	Francs to the dollar, mean of the year	24.72	francs a dollar	BMS41	high	Turned round from 4.0460 cents a franc
+1938	rate	Francs to the dollar, mean of the year	34.75	francs a dollar	BMS41	high	Turned round from 2.8781 cents a franc
+1939	rate	Francs to the dollar, mean of the year	39.84	francs a dollar	BMS41	high	Turned round from 2.5103 cents a franc
+1940	rate	Francs to the dollar, mean of the year	48.01	francs a dollar	BMS41	high	Turned round from 2.0827 cents a franc; January to 15 June
+# What the state spent on the forces, asked for in ACCOUNTS.md and missing in accounts.tsv
+1935	budget.forces	Money for army, navy, air force and colonial troops	12961	million francs a year	LON_ARMS40	high	Closed accounts 10,983, and 1,978 from two special Treasury accounts for works and arms
+1936	budget.forces	Money for army, navy, air force and colonial troops	15025	million francs a year	LON_ARMS40	high	Closed accounts 8,277, and 6,748 from the fund for armament and works
+1937	budget.forces	Money for army, navy, air force and colonial troops	19023	million francs a year	LON_ARMS40	medium	Closed accounts 9,523, and credits of 9,501 for investment. For the air force 3,689 in all; CHAPMAN has 3,900
+1938	budget.forces	Money for army, navy, air force and colonial troops	27118	million francs a year	LON_ARMS40	medium	Credits, not outlay: 11,187 and 15,931 for investment, with the decrees of the year. For the air force 7,058; CHAPMAN has 6,700
+1939	budget.forces	Money for army, navy, air force and colonial troops	97495	million francs a year	LON_ARMS40	medium	Credits opened up to 2 September, not outlay: 31,754 and 65,741 for investment. War 54,273, air 29,525, navy 11,324
+# ==== 3. Brought in and sold
+1935	import.rubber	Raw rubber	59	thousand tonnes a year	STJB57	high	With gutta-percha and balata
+1936	import.rubber	Raw rubber	67	thousand tonnes a year	STJB57	high	
+1937	import.rubber	Raw rubber	72	thousand tonnes a year	STJB57	high	
+1938	import.rubber	Raw rubber	68.1	thousand tonnes a year	ASF45	high	24 per cent from the empire; Indochina 15.1 (NID_FR3). 680,691 quintals
+1939	import.rubber	Raw rubber	75.7	thousand tonnes a year	ASF45	high	29 per cent from the empire. 756,962 quintals
+1940	import.rubber	Raw rubber	67.4	thousand tonnes a year	ASF45	high	37 per cent from the empire. 674,388 quintals
+1941	import.rubber	Raw rubber	9.7	thousand tonnes a year	ASF45	high	85 per cent from the empire. 96,987 quintals
+1935	import.grain	Wheat, rye, barley, oats and maize	1519	thousand tonnes a year	STJB57	high	Added up by us: wheat 704, rye 1, barley 170, oats 18, maize 626. Sellers by share only from 1938 on
+1936	import.grain	Wheat, rye, barley, oats and maize	1635	thousand tonnes a year	STJB57	high	Added up by us: wheat 526, rye 1, barley 339, oats 57, maize 712. Sellers by share only from 1938 on
+1937	import.grain	Wheat, rye, barley, oats and maize	1416	thousand tonnes a year	STJB57	high	Added up by us: wheat 462, rye 1, barley 125, oats 79, maize 749. Sellers by share only from 1938 on
+1938	import.grain	Grain, flour and malt	1314	thousand tonnes a year	ASF45	high	80 per cent from the empire. 13,140,869 quintals. Maize from Indochina 569; more than half of the wheat from Algeria, Morocco and Tunisia (NID_FR3). STJB58 has 1,267 without flour and malt
+1939	import.grain	Grain, flour and malt	1012	thousand tonnes a year	ASF45	high	84 per cent from the empire. 10,117,533 quintals.
+1940	import.grain	Grain, flour and malt	775	thousand tonnes a year	ASF45	high	87 per cent from the empire. 7,746,156 quintals.
+1941	import.grain	Grain, flour and malt	517	thousand tonnes a year	ASF45	high	91 per cent from the empire. 5,167,655 quintals.
+1936	export.steel	Steel sold abroad and to the empire	1260	thousand tonnes a year	IBRD49	medium	970 finished and 290 crude and half-finished; taken together by us
+1937	export.steel	Steel sold abroad and to the empire	1520	thousand tonnes a year	IBRD49	medium	1,242 finished and 278 crude and half-finished
+1938	export.steel	Steel sold abroad and to the empire	1212	thousand tonnes a year	IBRD49	medium	1,030 finished and 182 crude and half-finished. ASF45 has 1,603 with some 379 of scrap, of it 222 to the empire
+1939	export.steel	Steel sold abroad and to the empire	1461	thousand tonnes a year	ours	medium	ASF45: 1,640 iron and steel, 236 of it to the empire, less 179 of scrap (BGS, 176,223 long tons)
+1940	export.steel	Steel sold abroad and to the empire	258	thousand tonnes a year	ours	medium	ASF45: 275, of it 103 to the empire, less 16 of scrap (BGS)
+1941	export.steel	Steel sold abroad and to the empire	298	thousand tonnes a year	ours	medium	ASF45: 306, of it 43 to the empire, less 8 of scrap (BGS); 87 departments
+1938	export.pigiron	Pig iron sold	528	thousand tonnes a year	ASF45	high	
+1939	export.pigiron	Pig iron sold	449	thousand tonnes a year	ASF45	high	
+1940	export.pigiron	Pig iron sold	86	thousand tonnes a year	ASF45	high	
+1941	export.pigiron	Pig iron sold	124	thousand tonnes a year	ASF45	high	
+# ==== 4. In store at both starts
+1936-01-01	stock.coal	Coal at the mines	4154	thousand tonnes	STJB55	high	End of December 1935. What gasworks, railways and dealers held is not counted
+1939-09-01	stock.coal	Coal at the mines	2266	thousand tonnes	STJB58	high	End of July 1939, the last month given; 2,377 in March. What users held is not counted
+1936-01-01	stock.oil	All oil: the least that importers had to hold by law	1570	thousand tonnes	ours	low	Not a count. The law of 1925 asked every importer for a quarter of the last twelve months (REVENERGIE16); a quarter of the net imports of 1935, 6,266 (STJB57). The stores of the forces come on top
+1939-09-01	stock.oil	All oil: the least that importers had to hold by law	1920	thousand tonnes	ours	low	Not a count. A quarter of the net imports of 1938, 7,694 (STJB58: 8,077 brought in, 383 sold). The forces held 221 of aviation fuel besides (SENAT_AIR39). The depots on the lower Seine held or could hold 3 million cubic metres in March 1940 (SENAT_ARMY40)
+1940-07	stock.oil.after	Petrol and heavy oil left after the armistice	400	thousand tonnes	NID_FR3	medium	About 250 of petrol and 150 of heavy oil; a British estimate of 1942. The month is ours
+1936-01-01	stock.grain	Wheat in the country	7700	thousand tonnes	ours	low	Reckoned: 3,157 carried over on 1 August 1935 (FRI_WHEAT39) and the harvest of 7,755, less five months of a yearly use of 7,200 and of 371 sold abroad beyond what came in (ASF51). By the 1,700 that the minister named as carried over it is 6,250. Farms hold most of it
+1935-08-01	stock.grain.carried	Wheat carried over from the harvest before	3157	thousand tonnes	FRI_WHEAT39	medium	116.0 million bushels of 60 pounds. The minister said 17 million quintals, 1,700 (PROUST36), 6 of them stored by the State
+1939-09-01	stock.grain	Wheat in the country	9200	thousand tonnes	ours	low	Reckoned: 2,558 carried over on 1 August 1939 (FRI_WHEAT39) and the harvest of 7,308 without Moselle and Alsace (ASF51), less a month of a yearly use of 7,200. By the early official count of what was carried over, 1,742, it is 8,400
+1939-08-01	stock.grain.carried	Wheat carried over from the harvest before	2558	thousand tonnes	FRI_WHEAT39	medium	94.0 million bushels, an estimate, and the authors trust French stock figures little; an early official one was 64 million, 1,742. 27.0 million bushels, 735, a year before
+# ==== 5. Lorries and guns
+1935	made.trucks	Lorries and buses made, for everybody	20000	vehicles a year	LON_SY39	medium	Rounded to the thousand; from Michelin; the source warns that estimates differ widely and that the line between cars and lorries is rough
+1936	made.trucks	Lorries and buses made, for everybody	23000	vehicles a year	LON_SY39	medium	Rounded to the thousand; from Michelin; the source warns that estimates differ widely and that the line between cars and lorries is rough
+1937	made.trucks	Lorries and buses made, for everybody	23000	vehicles a year	LON_SY39	medium	Rounded to the thousand; from Michelin; the source warns that estimates differ widely and that the line between cars and lorries is rough
+1938	made.trucks	Lorries and buses made, for everybody	23000	vehicles a year	LON_SY39	medium	Rounded to the thousand; from Michelin; the source warns that estimates differ widely and that the line between cars and lorries is rough
+1935	bought.trucks	New lorries registered	21300	vehicles a year	ASF51	high	Rounded to the hundred
+1936	bought.trucks	New lorries registered	21700	vehicles a year	ASF51	high	Rounded to the hundred
+1937	bought.trucks	New lorries registered	21000	vehicles a year	ASF51	high	Rounded to the hundred
+1938	bought.trucks	New lorries registered	22551	vehicles a year	ASF45	high	Those of the forces are not registered here
+1939	bought.trucks	New lorries registered	23105	vehicles a year	ASF45	high	18,628 of them from January to August; 1,419 of foreign make
+1940	bought.trucks	New lorries registered	11600	vehicles a year	ASF51	high	Rounded to the hundred
+1941	bought.trucks	New lorries registered	12100	vehicles a year	ASF51	high	Rounded to the hundred
+1936-01-01	held.trucks	Lorries in use	458000	vehicles	ASF51	high	Taxed in 1935
+1939-09-01	held.trucks	Lorries in use	448000	vehicles	ASF51	medium	1938, an estimate of the statistical office; its round figure for 1939 is 500,000
+1936-06	made.guns.antitank.sum	Anti-tank guns of 25 and 47 mm	2950	pieces from June 1936 to August 1939	ours	medium	Not a year: 1,200 of 25 mm in June 1936 (by Daladier) and 3,821 on 1 September 1939, and 329 of 47 mm, all SENAT_SECRET. Daladier has 3,400 for September in the same debate. About 900 a year
+1936	made.guns.heavy.sum	Long guns of 105 mm, model 1936	500	pieces from 1936 to June 1940	GARRAUD_S	low	Not a year. Made at Le Havre and Le Creusot; seen only as an extract
+1936	made.guns.sum	Guns of all calibres, with those for tanks and forts	24000	pieces from 1936 to June 1940	GARRAUD_S	low	Not a year. An estimate of the author, seen only as an extract; another copy of the text reads 4,000. 6,000 to 7,000 of them against tanks, 2,600 for tanks, 1,000 for forts. Field guns: the 75 of 1897 on new wheels rather than new guns
+# ==== 6. Harvest, bread, railways
+1935	harvest.grain	Wheat	7755	thousand tonnes a year	ASF51	high	77,552 thousand quintals; with imports of 545 and exports of 916 there were 7,385 for the year, stocks not counted
+1936	harvest.grain	Wheat	6930	thousand tonnes a year	ASF51	high	69,296 thousand quintals; with imports of 438 and exports of 400 there were 6,968 for the year, stocks not counted
+1937	harvest.grain	Wheat	7017	thousand tonnes a year	ASF51	high	70,172 thousand quintals; with imports of 326 and exports of 87 there were 7,255 for the year, stocks not counted
+1938	harvest.grain	Wheat	9801	thousand tonnes a year	ASF51	high	98,010 thousand quintals; with imports of 413 and exports of 134 there were 10,080 for the year, stocks not counted
+1939	harvest.grain	Wheat	7308	thousand tonnes a year	ASF51	high	73,081 thousand quintals; with imports of 526 and exports of 801 there were 7,033 for the year, stocks not counted; 87 departments
+1940	harvest.grain	Wheat	5061	thousand tonnes a year	ASF51	high	50,606 thousand quintals; with imports of 662 and exports of 305 there were 5,418 for the year, stocks not counted; 87 departments
+1941	harvest.grain	Wheat	5577	thousand tonnes a year	ASF51	high	55,766 thousand quintals; with imports of 427 and exports of 19 there were 5,984 for the year, stocks not counted; 87 departments
+1935	harvest.grain.all	Wheat, rye, barley, oats and maize	14570	thousand tonnes a year	ASF51	high	Added up by us: rye 750, barley 1030, oats 4460, maize 570. LON_SY40 has 1,050 of barley and 510 of maize
+1936	harvest.grain.all	Wheat, rye, barley, oats and maize	13380	thousand tonnes a year	ASF51	high	Added up by us: rye 710, barley 1000, oats 4210, maize 530
+1937	harvest.grain.all	Wheat, rye, barley, oats and maize	13640	thousand tonnes a year	ASF51	high	Added up by us: rye 740, barley 1020, oats 4350, maize 510
+1938	harvest.grain.all	Wheat, rye, barley, oats and maize	17940	thousand tonnes a year	ASF51	high	Added up by us: rye 810, barley 1290, oats 5460, maize 580
+1939	harvest.grain.all	Wheat, rye, barley, oats and maize	15300	thousand tonnes a year	ASF51	high	Added up by us: rye 750, barley 1360, oats 5270, maize 610; 87 departments
+1940	harvest.grain.all	Wheat, rye, barley, oats and maize	10160	thousand tonnes a year	ASF51	high	Added up by us: rye 540, barley 920, oats 3230, maize 410; 87 departments
+1941	harvest.grain.all	Wheat, rye, barley, oats and maize	9720	thousand tonnes a year	ASF51	high	Added up by us: rye 360, barley 780, oats 2700, maize 300; 87 departments
+1936-01-01	need.grain	Wheat used in a year, with seed	7200	thousand tonnes a year	ours	medium	Mean of what was there in 1935, 1936 and 1937: 7,385, 6,968 and 7,255 (ASF51). Feed grain not counted
+1939-09-01	need.grain	Wheat used in a year, with seed	7200	thousand tonnes a year	ours	medium	As in 1936; the people had not grown in number
+1936-01-01	railway.wagons	Goods wagons, main lines	505000	wagons	ours	medium	545,663 coaches and wagons on 31 December 1935 (ASF51) less some 41,000 coaches and vans, by the 38,721 of 1938
+1939-09-01	railway.wagons	Goods wagons, SNCF	449708	wagons	ASF45	high	31 December 1938: 180,675 covered, 190,299 open, 78,734 flat; 434,138 a year later. Private wagons not counted
+1936-01-01	railway.locomotives	Locomotives, main lines	19618	locomotives	ASF51	high	31 December 1935
+1939-09-01	railway.locomotives	Locomotives and railcars, SNCF	19096	locomotives	ASF51	high	31 December 1938; 17,075 in service on the mean of the year. 18,675 and 16,259 in 1939
+# Capacity, and what the lost provinces take out
+1939-09-01	capacity.refinery	Oil refineries, crude in a year	9000	thousand tonnes a year	NID_FR3	medium	Fifteen works, thirteen of them at or near the coast, two of the largest on the lower Seine
+1936-01-01	capacity.steel	Raw steel	9700	thousand tonnes a year	ours	medium	The most ever made, 9,711 in 1929 (IBRD49), when the works ran near their limit; the coke came from the Ruhr
+1935	made.ore	Iron in the ore mined	9832	thousand tonnes a year	STJB58	medium	In 32,046 of ore; the yearbook marks it as an estimate
+1936	made.ore	Iron in the ore mined	10240	thousand tonnes a year	ours	medium	33,302 of ore (BGS) at the 30.8 per cent of 1938. STJB58 has 10,186, an estimate too
+1937	made.ore	Iron in the ore mined	11640	thousand tonnes a year	ours	medium	37,850 of ore (BGS) at the 30.8 per cent of 1938. STJB58 has 11,582, an estimate too
+1938	made.ore	Iron in the ore mined	10203	thousand tonnes a year	ASF45	high	In 33,176 of ore
+1939	made.ore	Iron in the ore mined	10161	thousand tonnes a year	ASF45	high	In 32,993 of ore
+1940	made.ore	Iron in the ore mined	4113	thousand tonnes a year	ASF45	high	In 12,731 of ore; Moselle until 10 June
+1941	made.ore	Iron in the ore mined	3467	thousand tonnes a year	ASF45	high	In 10,570 of ore, without Moselle
+1940	made.steel.outside	Raw steel without Moselle and Alsace from mid-June	4107	thousand tonnes a year	ASF45	high	4,413 with them for the whole year, BGS and ASF51
+1941	made.steel.outside	Raw steel without Moselle and Alsace	2437	thousand tonnes a year	ASF45	high	4,310 with them, BGS and ASF51: what Vichy France could count on is little more than half of that
+# ==== 7. By region. The north: Lille; Lorraine: Metz and Nancy; Paris; the centre and south: Saint-Étienne; the west, ours: Caen
+1938	region.north.coal	Coal and lignite of Nord and Pas-de-Calais	59.4	per cent of the country	ASF45	high	28,238 of 47,562 thousand tonnes; town: Lens. 63.6 in 1939
+1938	region.lorraine.coal	Coal of Moselle	14.2	per cent of the country	ASF45	high	6,739 thousand tonnes; town: Forbach, on the German border; three of the four pits stopped in September 1939
+1938	region.south.coal	Coal and lignite of the centre and south	26.5	per cent of the country	ASF45	high	All the rest: Loire 3,274, Saône-et-Loire 2,289, Gard 2,252, Tarn 960, Bouches-du-Rhône 633 thousand tonnes; towns: Saint-Étienne, Montceau, Alès
+1938	region.paris.coal	Coal of the Paris region	0	per cent of the country	ASF45	high	None
+1938	region.lorraine.ore	Iron ore of Meurthe-et-Moselle, Moselle and Meuse	93.5	per cent of the country	ASF45	high	31,028 of 33,176 thousand tonnes, 13,773 of it in Moselle; town: Briey
+1938	region.west.ore	Iron ore of Normandy, Anjou and Brittany	6.0	per cent of the country	ASF45	high	2,000 thousand tonnes, better ore; town: Caen
+1938	region.south.ore	Iron ore of the Pyrenees and the rest	0.4	per cent of the country	ASF45	high	
+1938	region.north.ore	Iron ore of the north	0	per cent of the country	ASF45	high	None
+1936	region.lorraine.steel	Raw steel of the east	68.5	per cent of the country	IBRD49	high	4,596 of 6,708 thousand tonnes, 2,208 of it in Moselle and Alsace. With a little from Ardennes, Haute-Marne and Doubs; towns: Longwy, Hayange
+1936	region.north.steel	Raw steel of the north	18.6	per cent of the country	IBRD49	high	1,249 thousand tonnes; Aisne, Oise and the outskirts of Paris counted in; towns: Valenciennes, Denain
+1936	region.south.steel	Raw steel of the centre and south	7.0	per cent of the country	IBRD49	high	Centre 367, south-west 35, south-east 68 thousand tonnes: little, but the special steels; towns: Le Creusot, Saint-Étienne
+1936	region.west.steel	Raw steel of the west	5.9	per cent of the country	IBRD49	high	393 thousand tonnes; town: Caen
+1938	region.lorraine.steel	Raw steel of the east	67.4	per cent of the country	IBRD49	high	4,196 of 6,221 thousand tonnes, 2,051 of it in Moselle and Alsace. With a little from Ardennes, Haute-Marne and Doubs; towns: Longwy, Hayange
+1938	region.north.steel	Raw steel of the north	18.5	per cent of the country	IBRD49	high	1,148 thousand tonnes; Aisne, Oise and the outskirts of Paris counted in; towns: Valenciennes, Denain
+1938	region.south.steel	Raw steel of the centre and south	7.9	per cent of the country	IBRD49	high	Centre 370, south-west 44, south-east 77 thousand tonnes: little, but the special steels; towns: Le Creusot, Saint-Étienne
+1938	region.west.steel	Raw steel of the west	6.2	per cent of the country	IBRD49	high	386 thousand tonnes; town: Caen
+1939	region.lorraine.steel	Raw steel of the east	66.4	per cent of the country	IBRD49	high	5,281 of 7,950 thousand tonnes, 2,573 of it in Moselle and Alsace. With a little from Ardennes, Haute-Marne and Doubs; towns: Longwy, Hayange
+1939	region.north.steel	Raw steel of the north	19.7	per cent of the country	IBRD49	high	1,565 thousand tonnes; Aisne, Oise and the outskirts of Paris counted in; towns: Valenciennes, Denain
+1939	region.south.steel	Raw steel of the centre and south	8.2	per cent of the country	IBRD49	high	Centre 505, south-west 54, south-east 95 thousand tonnes: little, but the special steels; towns: Le Creusot, Saint-Étienne
+1939	region.west.steel	Raw steel of the west	5.7	per cent of the country	IBRD49	high	450 thousand tonnes; town: Caen
+1932	region.paris.steel	Raw steel of the department of Seine	0.7	per cent of the country	ASF34	medium	38 of 5,638 thousand tonnes, electric and castings. IBRD49 does not name the department
+1921	region.paris.metal	Metalworkers of the Paris region	30	per cent of the country	DOWNS_S	low	More than 400,000 of some 1.37 million in 1921, seen only as an extract; the year is far off, but by 1939 all large motor works but one stood there (NID_FR3)
+1935	region.paris.aircraft	Aircraft frames of the Paris region	60	per cent of the country	CHAPMAN	high	40 in 1938, after works were moved to the west and south-west; the engine works stayed in Paris
+1942	region.south.metal	Metallurgy of the centre, people at work	7	per cent of the country	NID_FR3	low	One fourteenth, by a British handbook of 1942 on older numbers; the centre alone, with the arsenals of Le Creusot and Saint-Étienne; the south is not in it
+1936-01-01	region.paris.industry	People in industry and transport: Seine and Seine-et-Oise	21.5	per cent of the country	ASF45	high	1,594 of 7,415 thousand; census of March 1936. Stands in for metalworking where that is missing
+1936-01-01	region.north.industry	People in industry and transport: Nord and Pas-de-Calais	10.8	per cent of the country	ASF45	high	803 thousand; textiles and coal more than metal
+1936-01-01	region.lorraine.industry	People in industry and transport: Meurthe-et-Moselle, Moselle, Meuse, Vosges	5.4	per cent of the country	ASF45	high	400 thousand; Alsace 3.5 per cent more
+1936-01-01	region.south.industry	People in industry and transport: the centre and south	31.0	per cent of the country	ours	high	2,299 thousand in 43 departments from Allier, Nièvre and Côte-d'Or southwards, added up from ASF45: Bouches-du-Rhône 246, Rhône 230, Loire 167, Gironde 151, Isère 122
+1936-01-01	region.rest.industry	People in industry and transport: everywhere else	31.3	per cent of the country	ours	high	What is left: Normandy, the lower Seine and the Loire, Brittany, Picardy, Champagne, Franche-Comté and Alsace

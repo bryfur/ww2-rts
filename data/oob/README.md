@@ -33,7 +33,7 @@ ready on 1 September; outline: later).
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
-| `air_units.tsv` | Air forces of Germany, Poland, the Soviet Union, France and Britain: unit, base, aircraft, strength, serviceable; 663 rows |
+| `air_units.tsv` | Air forces of Germany, Poland, Slovakia, the Soviet Union, France, Britain, Italy and Spain: unit, base, aircraft, strength, serviceable |
 | `air_moves.tsv` | British squadrons that went to France in September 1939 |
 | `division_types.tsv` | Establishments. Columns in `docs/areas.md` |
 | `company_layout.tsv` | Which companies a division type has: `type company_type count role source` |
@@ -55,7 +55,7 @@ ready on 1 September; outline: later).
 | `positions_1940-05-10.tsv`, `positions_forts_1940-05-10.tsv` | The same for the west on 10 May 1940, from the Dutch coast to the Swiss border; Dutch and Belgian lines and forts, the works of the Maginot line and of the Alps one by one |
 | `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
 | `units_1936-01-01.tsv`, `positions_1936-01-01.tsv`, `division_types_1936.tsv` | The armies of Europe in peace on 1 January 1936, their garrisons and their war establishments; 640 rows, 739 garrisons. See "1936" |
-| `air_units_1936-01-01.tsv`, `corps_troops_1936-01-01.tsv`, `corps_troop_types_1936.tsv` | Air units and corps troops of that day for Germany, France, Britain, the Soviet Union, Czechoslovakia and Poland; columns as in the files of 1939 |
+| `air_units_1936-01-01.tsv`, `corps_troops_1936-01-01.tsv`, `corps_troop_types_1936.tsv` | Air units and corps troops of that day for Germany, France, Britain, the Soviet Union, Italy, Spain (air units only for these two), Czechoslovakia and Poland; columns as in the files of 1939 |
 | `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
 | `spain_1936-07.tsv` | The garrisons of Spain in July 1936 by regiment, the brigade or division above each (`parent`), and the side each ended on |
 | `corps_troops_1940-05-10.tsv`, `corps_troop_types_1940.tsv` | Army artillery, observation, engineer, machine-gun, anti-tank and flak battalions of the Germans in the west on 10 May 1940 under corps, army and army group; 401 rows of 44 kinds, with the two flak corps |
@@ -191,6 +191,14 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
 come mostly from "Guns vs Armour" and Wikipedia. Effect on men, noise, rate of aimed fire and the chance to hit are ours, by the rules in the head of the file, so that new
 weapons agree with the ones the battle at Mokra was fitted with. The first rows of the first two files keep their place.
 
+## Air fields
+
+- **Italy, 1 September 1939.** Which wing had which groups and aircraft is good (their own pages; with the wings in Libya they come close to the air staff's count of squadrons on 30 June: 36 of SM.79 and four more when the 8th Wing was set up next day, 20 of SM.81, 12 of BR.20 and four more on 1 July, 40 of CR.32 where we have 38). How many
+  aircraft a group had is the type's total with the units, halfway between 30 June and 1 November 1939, shared out evenly; six in ten ready is ours, after a figure of 1,190 fit of 2,586 for that autumn (mhv, quoted by a search engine). Stations marked low are those of June 1940 or ours.
+  Libya, with four wings, and East Africa lie outside the map.
+- **Italy, 1 January 1936.** Half the bombers and much of the observation force were in East Africa. At home stood second halves of the same wings under the same numbers. Establishments, not counts. Stations of the sea reconnaissance are those of 1940.
+- **Spain, 1936** is the order of July 1936 at twelve aircraft a squadron; in truth some 50 Nieuports and 100 Breguets could fly. **Spain, 1939** has the types' totals of September or December 1939, shared out among the groups by us. Some 300 more were in schools.
+
 ## Battles
 
 `battles.tsv` is what the battle and the campaign are to be held to. One row is one side on one day, or on the days from `day` to `until`; the rows called "Whole campaign" give
@@ -250,7 +258,9 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
   Norway, Denmark and Finland: names good, the stations of the old Norwegian torpedo boats and minelayers are ours. Soviet Union: guard ships and minesweepers by name and fleet; motor torpedo boats, submarine chasers and slow minesweepers as sums, the
   40 boats of the Baltic from a source, the others `low`. French auxiliary minesweepers: the number is ours. Gun and speed in `small_craft_classes.tsv` are from memory for half of the classes.
 - **`ships_1936-01-01.tsv`**: which ship was there follows from its dates; the station is that of 1939 set back, British cruisers, destroyers and submarines have none. Of the ships gone by 1939 the British S class, the French and the Spanish ones are complete as far as
-  the class articles go; Italian and Dutch submarines and Soviet submarines are missing.
+  the class articles go; Italian and Dutch submarines are missing.
+- **Soviet submarines** (`submarines.tsv`, `ships_1936-01-01.tsv`): launching, commissioning and loss after the class tables of the Russian Wikipedia; 99 in service on 1 January 1936 and 43 more in the year. That makes 142 at its end against 126 in rkka37; nine of them joined
+  only in December 1936 and nine are boats of the first war, the rest of the gap is not explained. Fleets follow from the numbers of the names. Ours: which Baltic boats were in refit in September 1939 (those the chart of November does not name), one base for each fleet, and the day when M-43 to M-48 went to the Pacific (none found).
 - **`merchant_fleets.tsv`**: Lloyd's Register, the smaller flags from memory. **`sea_losses.tsv`**: Roskill's Appendix R; the sums of causes, theatres and totals agree, two misprints of the book are put right and noted. German merchant losses are only one sum to April 1940.
 - **`sea_routes.tsv`**: Germany's trade by sea is counted (tons of 1937, ships of 1936). Coal, ferries, the Mediterranean and the oceans are from memory, the number of ships there is ours. The ore of Luleå, Narvik and Oxelösund is from the shipments of the winter of 1939.
 - **Small craft of the south and of the small navies.** Italy: the divisions and stations are Niehorster's of June 1940 set back to 1939, names and classes sure, years of service partly from memory. Baltic states, Yugoslavia, Romania: his charts. Greece, Turkey, Bulgaria, Hungary, the Dutch river gunboats and the old Swedish torpedo boats lean on memory (`low`, `medium`).

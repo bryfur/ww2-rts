@@ -1,6 +1,7 @@
 // The war on the map: who holds the land, the front, divisions, corps and armies, where they are going, and on request
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
 //   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
+#include "app/cloth.hpp"
 #include "app/game.hpp"
 #include "borders.hpp"
 #include "stage.hpp"
@@ -8,6 +9,7 @@
 #include "campaign/fights.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
+#include "ui/ui.hpp"
 #include "campaign/war.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
@@ -88,7 +90,8 @@ private:
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
     std::unordered_map<int, Memory> memory_;
-    int version_ = -1, desk_ = -1;                              // desk_: the day the papers of state were last written
+    int version_ = -1;
+    uint64_t desk_ = ~0ull;                                         // day and state of affairs when the papers of state were last written
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
@@ -158,17 +161,31 @@ void Theatre::chancellery(Game& g) {
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (!his(a.id)) { ++k; continue; }
-        g.answers.erase(g.answers.begin() + long(k)), desk_ = -1;
+        g.answers.erase(g.answers.begin() + long(k)), desk_ = ~0ull;
         if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
+        else g.word = "Too late: the matter is settled, and the paper changes nothing", g.report("paper too late: " + a.id);
     }
-    if (desk_ == war_->hour / 24) return;
-    desk_ = war_->hour / 24;
+    // Anew once a day, and whenever something is asked, done, moved or dropped: a paper whose matter is over does not lie there until midnight.
+    uint64_t stamp = uint64_t(war_->hour / 24);
+    auto mix = [&](int64_t v) { stamp = (stamp ^ uint64_t(v)) * 1099511628211ull; };
+    if (war_->cabinets) {
+        for (auto& a : war_->asks()) mix(a.row), mix(a.due);
+        for (auto& a : war_->cabinets.states.choices()) mix(a.question), mix(a.kind), mix(a.with), mix(a.due);        // also what others begin: a war he may stand by
+        for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
+    }
+    if (desk_ == stamp) return;
+    desk_ = stamp;
+    const std::string desk = ui::office(g, "government", "The government");
     const auto open = memos(*war_);
-    std::erase_if(g.papers, [&](auto& q) { return his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; }); });
+    std::erase_if(g.papers, [&](auto& q) {
+        const bool over = his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; });
+        if (over) g.report("chancellery: over, " + q.title);
+        return over;
+    });
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = "Reich Chancellery", p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
         for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away
@@ -203,7 +220,8 @@ void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
     if (unfolds && all_of_it_->layout) stage_.init(*g.world, *all_of_it_->layout, g);
     g.war = war_, g.nation = player_ = war_->player, g.start = all_of_it_->start, g.country = all_of_it_->country, g.begins = war_->midnight() * 60;
     g.player = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany;
-    version_ = desk_ = seenHour_ = -1, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
+    g.word.clear();
+    version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
     if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
 }
 void Theatre::take(Game& g, const Opening&) {
@@ -413,17 +431,7 @@ void Theatre::sighted() {
 }
 
 // ---- Counters ------------------------------------------------------------------------------------------------
-uint32_t Theatre::fill(uint8_t n) const {
-    const std::string& s = war_->nations[n].name;
-    if (s == "Germany") return 0xff4b5548u;                     // the units layer's field grey and Polish red
-    if (s == "Poland") return 0xff2d24b8u;
-    if (s == "Soviet Union") return 0xff24247au;
-    if (s == "France") return 0xff8a4a2cu;
-    if (s == "United Kingdom") return 0xff3f6c8cu;
-    if (s == "Slovakia") return 0xff7a6a50u;
-    if (s == "Italy") return 0xff4a6e3au;
-    return 0xff5e6468u;
-}
+uint32_t Theatre::fill(uint8_t n) const { return app::clothOf(war_->nations[n].name); }
 std::string Theatre::shortName(const std::string& n) const {
     size_t d = 0;
     while (d < n.size() && std::isdigit(static_cast<unsigned char>(n[d]))) ++d;
@@ -446,6 +454,7 @@ void Theatre::counters(View& v, Game& g) {
     const float dist = float(v.camera.dist), S = v.scale;
     const double pixel = v.camera.dist * v.terrain.frame.pixel;                 // metres on the land
     shown_.clear();
+    if (g.veiled) { g.counters.clear(); return; }
     // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
     sighted();
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };

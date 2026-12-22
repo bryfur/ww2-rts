@@ -21,7 +21,7 @@ public:
 
 private:
     struct Item { double x, y; float size; uint32_t first, count; uint64_t id = 0; bool field = false; };
-    struct Built { double x = 0, y = 0, reach = 0; uint32_t changes = 0, land = 0; std::vector<Item> items; std::vector<map::Thing> things; std::vector<ShapeVertex> vertices; };
+    struct Built { double x = 0, y = 0, reach = 0; uint32_t changes = 0, plots = 0; std::vector<Item> items; std::vector<map::Thing> things; std::vector<ShapeVertex> vertices; };
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
     std::future<Built> busy_;

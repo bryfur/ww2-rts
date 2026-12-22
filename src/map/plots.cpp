@@ -81,9 +81,7 @@ void World::setPlots(std::shared_ptr<const Plots> all) {
     { std::lock_guard lock(plotMutex_); was = std::exchange(plots_, all); }
     static const std::vector<std::shared_ptr<const Plots::Bed>> none;
     const auto &a = was ? was->beds : none, &b = all ? all->beds : none;
-    bool other = false;
-    for (auto [p, q] : {std::pair{&a, &b}, std::pair{&b, &a}}) for (auto& bed : *p) other |= std::find(q->begin(), q->end(), bed) == q->end();
-    if (other) ++ownerChanges_;                                 // until each tile has a number of its own: every tile is made anew
+    for (auto [p, q] : {std::pair{&a, &b}, std::pair{&b, &a}}) for (auto& bed : *p) if (std::find(q->begin(), q->end(), bed) == q->end()) renew(bed->x0, bed->y0, bed->x1, bed->y1), ++plotChanges_;
 }
 
 std::shared_ptr<const World::Plots> World::plots() const { std::lock_guard lock(plotMutex_); return plots_; }

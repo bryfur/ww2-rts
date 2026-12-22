@@ -143,7 +143,9 @@ Economy run(const Files& f, int until, const std::function<void(Economy&)>& each
 bool fit(const std::string& folder, const Files& f) {
     static const char* const uses[kUses] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil", "building", "export"};
     const Data& D = *f.data;
-    const int first = monthOf(D.begins), months = monthOf(dayOf({1945, 5, 1})) - first;        // the lists below begin with the first month
+    int end = monthOf(dayOf({1945, 5, 1}));                 // or the month of the row fit_until, year times a hundred and month
+    for (auto& [key, v] : D.tune) if (key == "fit_until") end = monthOf(dayOf({int(v / 100), int(v % 100), 1}));
+    const int first = monthOf(D.begins), months = end - first;     // the lists below begin with the first month
     // What each branch should turn out in a month, in thousands of marks: pieces of the series times prices.
     std::vector<std::vector<double>> want(kShops, std::vector<double>(size_t(months), 0)), steelWant = want;
     auto series = [&](const char* id, int m) { m += first; double v = -1; for (auto& h : f.history) if (h.id == id && m >= h.from && m <= h.to) v = h.value; return v; };
@@ -207,7 +209,7 @@ bool fit(const std::string& folder, const Files& f) {
             for (int x : p.steel) all += x;
             for (int& x : p.steel) x = int(int64_t(x) * 1000 / std::max(1, all));
         }
-        e = run(f, dayOf({1945, 5, 1}), [&](Economy& x) {
+        e = run(f, dayOf(dateOfMonth(end)), [&](Economy& x) {
             const int m = std::min(months - 1, monthOf(x.today()) - first);
             auto& p = plan[size_t(m)];
             std::copy(p.steel, p.steel + kUses, x.policy.steel), std::copy(p.floor, p.floor + kShops, x.policy.floor), x.policy.comb = comb[size_t(m)];

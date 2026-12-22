@@ -147,7 +147,7 @@ public:
                         if (life && (c.gone() || k >= t.outfits.size() || t.outfits[k] < 0 || g.outfits[size_t(t.outfits[k])].service != who)) continue;
                         if (who == "trench") {                  // whoever has dug for days, wherever that is within the view
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
-                            if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
+                            if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug) + ", " + std::to_string(c.posts) + " works, wire " + std::to_string(c.wire) + ", " + std::to_string(c.men) + " men";
                             continue;
                         }
                         if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun or vehicle, or called so, by a part of the name in the lists: battery:150_mm, battery:motorcycle_company

@@ -81,17 +81,76 @@ int main(int, char** argv) {
         check(g.load(bytes), "and out of a file", 1);
         for (int h = 0; h < 72; ++h) g.step();
         check(g.hash() == f.hash() && !f.enemies(fr, de), "it stays so", 1);
+        b.declare(de, id("Belgium"));                          // arms are laid down before an enemy
+        for (int h = 0; h < 6; ++h) b.step();
         b.stops(id("Belgium"), false, false, "Belgium lays down its arms");
         for (int h = 0; h < 2; ++h) b.step();
         left = 0;
         for (auto& u : b.units) left += u.nation == be && !u.gone_();
         check(!left && b.nations[be].prisoners > 100000, "whoever lays down his arms is taken prisoner: men", b.nations[be].prisoners);
     }
+    {   // Somebody else leads France, or the United Kingdom. Silence keeps his country's word on the day it would have been kept without him; he can stay out, and the others act on it.
+        Campaign alone = start;
+        while (alone.since() < 4 * 24) alone.step();
+        for (const char* name : {"France", "United Kingdom"}) {
+            auto land = readGround(world, error);
+            Campaign mine;
+            std::vector<std::string> n;
+            if (!land || !readStart(findFiles(argv[0]), world, land, mine, error, n, "", name)) { check(false, error.c_str(), 0); continue; }
+            const uint8_t me = id(name), other = me == fr ? gb : fr;
+            Campaign quiet = mine, out = mine;
+            std::string title;
+            int asked = -1, war = -1, unled = -1;
+            for (auto& e : alone.events) if (e.what == Event::War && e.nation == me && e.other == de) unled = (e.hour - alone.midnight()) / 24;
+            while (quiet.since() < 6 * 24 && war < 0) {
+                if (asked < 0) for (auto& m : memos(quiet)) if (m.id.find(":stand:") != std::string::npos) asked = quiet.since(), title = m.title, printf("      %s\n      %s\n", m.title.c_str(), m.text.c_str()), [&] { for (auto& a : m.answers) printf("        - %s: %s\n", a.word.c_str(), a.price.c_str()); }();
+                quiet.step();
+                if (quiet.enemies(me, de)) war = (quiet.hour - quiet.midnight()) / 24;
+            }
+            check(asked >= 0 && war == unled && war == 2, (std::string(name) + " led by a player who is silent: asked on the first day, war on day (0: 1 September)").c_str(), war);
+            bool told = false;
+            while (out.since() < 12 * 24) {
+                for (auto& m : memos(out)) if (m.id.find(":stand:") != std::string::npos) told |= sign(out, m.id, int(m.answers.size()) - 1);
+                out.step();
+            }
+            check(told && !out.enemies(me, de) && out.enemies(other, de), (std::string(name) + " stays out: at peace twelve days later, and the other fights").c_str(), told);
+            check(out.declare(me, de) == Answer::Yes, "he can change his mind", 1);
+            for (int h = 0; h < 3; ++h) out.step();
+            check(out.enemies(me, de) && !out.enemies(me, su) && !out.enemies(me, it), "and is at war with Germany alone", 1);
+        }
+    }
     {   // The leaning towards history is one number, and the game runs without it.
         Campaign b = start;
         b.cabinets.states.leaning = 0;
         while (b.since() < 40 * 24) b.step();
         check(b.enemies(fr, de) && (b.enemies(su, pl) || b.nations[pl].fallen) && b.hash() != a.hash(), "with the leaning at 0 the same powers come in: day of the Soviet entry", b.pactHour < 0 ? -1 : (b.pactHour - b.midnight()) / 24 + 1);
+    }
+    {   // France played: its own books beside Germany's, which go on by themselves. Its divisions are the ones the books man and arm.
+        auto land = readGround(world, error);
+        Campaign f;
+        if (!land || !readStart(findFiles(argv[0]), world, land, f, error, notes, "", "France")) return printf("FAIL  %s\n", error.c_str()), 1;
+        const Country* own = f.books(fr);
+        check(own && f.home.nation == de && f.books(de) == &f.home && !f.books(gb) && start.lands.empty(), "France keeps books when it is played, Germany always, Britain not yet", double(f.lands.size()));
+        if (own) {
+            int linked = 0, all = 0;
+            for (auto& u : f.units) if (u.nation == fr && !u.gone_()) ++all, linked += u.formation >= 0;
+            check(linked == all && all > 80, "every French division is one of the books'", linked);
+            const int64_t before = own->economy.shells(nation::LightGun);
+            const int first = own->economy.now().divisions;
+            Unit& u = *std::find_if(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == fr && x.men > 12000; });
+            u.men -= 3000, u.toll += 3000, u.guns = int16_t(u.guns - 10);
+            const int hurt = int(&u - f.units.data()), men = u.men;
+            f.declare(fr, de);                                  // what he signs; nobody else declares his war
+            const Campaign saved = f;
+            while (f.since() < 45 * 24) f.step();
+            check(f.units[size_t(hurt)].men > men + 1000, "a division that lost men gets them out of the depots", f.units[size_t(hurt)].men - men);
+            check(own->economy.shells(nation::LightGun) != before && own->economy.months().size() == 1 && own->economy.now().divisions >= first, "its works and depots move; divisions that joined are in its books", own->economy.now().divisions);
+            Campaign again = saved;
+            const bool read = again.load(f.save());
+            check(read && again.hash() == f.hash(), "saved with both books", 1);
+            Campaign g2 = start;
+            check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
+        }
     }
     {   // 1936: what the own government wants lies on the desk before it is done.
         auto land = readGround(world, error);

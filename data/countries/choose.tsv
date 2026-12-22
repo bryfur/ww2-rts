@@ -1,0 +1,16 @@
+# Who can be played, in the order of the front page, and one sentence for each start: what kind of rule it is, and what is hard about being this country then.
+# Shown when a country is chosen. Sentences ours, after docs/countries.md, section 2; none may contradict <ID>/opening.tsv. The kind of rule stands in all or in none.
+# id as in data/states/powers.tsv, name as the map has it. lacks: what this country cannot do yet, said before one begins; empty when it is whole. later: why it cannot be begun yet; then there is no Begin.
+id	name	start	line	lacks	later
+DE	Germany	1936-01-01	A dictatorship that arms for a war of conquest and has no trained reserves yet.	The years before the war are a first attempt.
+DE	Germany	1939-09-01	A dictatorship that attacks Poland this morning, with little left in the west.	
+FR	France	1936-01-01	A republic with a strong army, slow to call up, and promises to keep in the east.	No war economy yet: lost tanks and aircraft are not replaced.
+FR	France	1939-09-01	A republic that calls up behind its forts. It has given Poland its word.	Many figures of its war economy are estimated or borrowed from Germany's.
+GB	United Kingdom	1936-01-01	A democracy with an empire it rules without asking. A great fleet, few divisions, and a Treasury that says no.	No war economy yet: lost tanks and aircraft are not replaced.
+GB	United Kingdom	1939-09-01	A democracy whose weapon is the sea. Every division has to be shipped. It has given Poland its word.	No war economy yet: lost tanks and aircraft are not replaced.
+SU	Soviet Union	1936-01-01	A dictatorship that rules by terror, with the largest army of all.	No war economy yet: lost tanks and aircraft are not replaced.
+SU	Soviet Union	1939-09-01	A dictatorship that has killed or jailed thousands of its own officers. It has just divided Poland with Germany on paper.	No war economy yet: lost tanks and aircraft are not replaced.
+IT	Italy	1936-01-01	A dictatorship at war in Ethiopia, short of coal, oil and money.	No war economy yet: lost tanks and aircraft are not replaced. Ethiopia lies outside the map.
+IT	Italy	1939-09-01	A dictatorship, neutral and not ready. When to enter, or whether?	No war economy yet: lost tanks and aircraft are not replaced.
+ES	Spain	1936-01-01	A republic. Part of its army is preparing to rise against it.		Not yet: its civil war cannot be fought on the map so far. Spain can be led from September 1939.
+ES	Spain	1939-09-01	A dictatorship over a land ruined by its civil war, courted by both sides.	No war economy yet: lost tanks and aircraft are not replaced.

@@ -1,0 +1,45 @@
+# What history made, a month. From June 1940 on it is what the last month before the campaign would have gone on to make: ours, for the shares, and no measure.
+series	from	to	per_month	unit	source	confidence	note
+steel	1939-09	1939-12	640.0	kt	BGS	medium	
+steel	1940-01	1940-05	635.47	kt	BGS	medium	4,413 kt in 1940; that seven tenths were made by the end of May is ours
+made.coal	1939-09	1939-12	4060.0	kt	BGS	medium	
+made.aluminium	1939-09	1939-12	4.39	kt	BGS	medium	
+ammo	1939-09	1939-09	7.2	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1939-09	1939-09	99	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1939-09	1939-09	334	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1939-09	1939-09	120	pieces	SENAT_SECRET	medium	
+ammo	1939-10	1939-10	7.2	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1939-10	1939-10	105	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1939-10	1939-10	368	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1939-10	1939-10	136	pieces	SENAT_SECRET	medium	
+ammo	1939-11	1939-11	9.7	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1939-11	1939-11	113	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1939-11	1939-11	404	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1939-11	1939-11	182	pieces	SENAT_SECRET	medium	
+ammo	1939-12	1939-12	12.2	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1939-12	1939-12	109	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1939-12	1939-12	425	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1939-12	1939-12	225	pieces	SENAT_SECRET	medium	
+ammo	1940-01	1940-01	14.8	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1940-01	1940-01	135	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1940-01	1940-01	438	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1940-01	1940-01	265	pieces	SENAT_SECRET	medium	
+ammo	1940-02	1940-02	16.9	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1940-02	1940-02	154	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1940-02	1940-02	464	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1940-02	1940-02	350	pieces	SENAT_SECRET	medium	
+ammo	1940-03	1940-03	26.6	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1940-03	1940-03	174	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1940-03	1940-03	516	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1940-03	1940-03	432	pieces	SENAT_SECRET	medium	
+ammo	1940-04	1940-04	32.1	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1940-04	1940-04	195	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1940-04	1940-04	603	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1940-04	1940-04	470	pieces	SENAT_SECRET	medium	
+ammo	1940-05	1940-05	37.1	kt	SENAT_SECRET	medium	By our weights of a round
+tanks	1940-05	1940-05	205	pieces	WP_FRAFV	medium	Lines between the figures ours
+aircraft	1940-05	1940-05	678	pieces	SENAT_SECRET	medium	Combat aircraft by the source, the others ours
+kind.at_gun	1940-05	1940-05	510	pieces	SENAT_SECRET	medium	
+ammo	1940-06	1940-12	37.1	kt	ours	medium	What would have been made: the level of May held
+tanks	1940-06	1940-12	205	pieces	ours	medium	The same
+aircraft	1940-06	1940-12	708	pieces	ours	medium	The same

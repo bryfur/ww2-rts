@@ -177,7 +177,7 @@ void Campaign::move() {
         }
     }
     // Trains clear the line: two an hour on every square.
-    if (!at_war_.empty()) for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));
+    for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));
 }
 
 void Campaign::arrive(Unit& u, int i) {

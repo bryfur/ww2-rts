@@ -1,0 +1,208 @@
+# France on 1 September 1939. Written by tools/nation/country_FR.py; keys as in data/nation/start.tsv. source: a key of ../sources.tsv; ours; borrowed: Germany's figure.
+key	value	unit	source	confidence	note
+stock.coal	2266	kt	STJB58	medium	At the mines in July 1939; what users held is not counted
+stock.ore	900	kt	ours	low	Lorraine lies beside it
+stock.steel	240	kt	borrowed	low	By the size of the works
+stock.copper	45	kt	ours	low	Five months of what came in, BGS
+stock.aluminium	9	kt	ours	low	Two months of output
+stock.rubber	12	kt	ours	low	
+stock.explosive	20	kt	ours	low	
+stock.avgas	267	kt	SENAT_AIR39	medium	221 with the forces and 46 in refineries and depots on 30 September 1939
+stock.petrol	800	kt	ours	low	With the next two and aviation spirit about the 1,930 kt that importers had to hold by law (accounts_more.tsv), and some more
+stock.diesel	300	kt	ours	low	
+stock.fueloil	700	kt	ours	low	
+stock.grain	16500	kt	ASF51	medium	All grain: the harvest of 1939, 15.3 Mt, and 2.6 of wheat carried over, less what August ate
+shells.small	70	kt	ours	low	Cartridges and mortar bombs
+shells.light	117	kt	SENAT_SECRET	medium	13 million of 75 mm, 9 kg a round
+shells.heavy	220	kt	SENAT_SECRET	medium	5.6 million heavy ones; weights ours
+shells.armour	6	kt	ours	low	
+shells.flak	18	kt	ours	low	
+shells.bombs	30	kt	SENAT_SECRET	medium	40,000 t in store in March 1940
+capacity.mines	4400	kt	BGS	medium	Hard coal and lignite; 50.2 Mt in 1939, before the mines lost their men
+capacity.oremines	480	kt	ASF45	medium	Iron in the ore that was not sold: 10.2 Mt a year less four tenths, and some more
+capacity.steelworks	763	kt	NBER_STEEL	medium	The best months of 1939
+capacity.synthetic	0.6	kt	ours	low	Next to nothing
+capacity.refinery	6	kt	BGS	medium	Own wells at Pechelbronn, 70 kt a year. What is refined of crude from abroad comes in as products, by the routes
+capacity.buna	0.01	kt	ours	low	None
+capacity.smelters	4.6	kt	BGS	medium	52.7 kt in 1939
+capacity.powder	6.5	kt	ours	low	So that the shells of spring 1940 find it
+floor.ammo	62	MRM	ours	low	From what was made, as all floors here
+floor.guns	17	MRM	ours	low	
+floor.tanks	24	MRM	ours	low	
+floor.trucks	42	MRM	ours	low	
+floor.planes	72	MRM	ours	low	
+floor.ships	32	MRM	ours	low	
+floor.rail	10	MRM	ours	low	
+floor.civil	330	MRM	ours	low	
+men.farm	2700	thousand	ours	low	4.2 million at the census of 1936 (ASF45), after the call-up; which branch gave how many is ours, here and below
+men.base	440	thousand	ours	low	Mines 0.28 and ironworks 0.13 million in 1936 (ASF45), chemicals and power; so that coal and steel of autumn 1939 come out
+men.arms	900	thousand	ours	low	1.25 million worked metal in 1936 (ASF45). In March 1940 there were 1.33 in armament and 0.25 in aircraft (SENAT_SECRET, CHAPMAN): they came back from the army and out of other trades, month by month
+men.build	450	thousand	ours	low	0.73 million in 1936 (ASF45)
+men.transport	690	thousand	ours	low	0.9 million in 1936 (ASF45)
+men.civil	2300	thousand	ours	low	
+women.farm	2919	thousand	ASF45	medium	Census of 1936
+women.base	20	thousand	ours	low	
+women.arms	200	thousand	ours	low	0.13 million in 1936 (ASF45)
+women.build	5	thousand	ours	low	
+women.transport	130	thousand	ASF45	medium	
+women.civil	3550	thousand	ours	low	
+foreign.farm	460		borrowed	low	As in Germany
+foreign.base	160		borrowed	low	As in Germany
+foreign.arms	250		borrowed	low	As in Germany
+foreign.build	70		borrowed	low	As in Germany
+foreign.transport	40		borrowed	low	As in Germany
+foreign.civil	20		borrowed	low	As in Germany
+service.army	4500	thousand	SENAT_SECRET	medium	More than five million were called up, with the air force and the navy
+service.air	190	thousand	ours	low	82 thousand on a peace footing (LON_ARMS40)
+service.navy	180	thousand	ours	low	83 thousand in peace (LON_ARMS40)
+rm_per_worker	290		borrowed	low	As in Germany
+shell_price	3300		borrowed	low	As in Germany
+powder_per_shell	260		borrowed	low	As in Germany
+copper_home	2	kt	ours	low	Scrap
+copper_civil	4.5	kt	ours	low	
+rubber_civil	3	kt	ours	low	
+ore_per_steel	620		borrowed	low	As in Germany
+lean_ore	1000		ours	low	The furnaces of Lorraine are built for their own poor ore: no loss for it
+lean_loss	600		borrowed	low	As in Germany
+rolled	720		borrowed	low	As in Germany
+ore_flow	480	kt	ours	low	
+ore_days	20		borrowed	low	As in Germany
+steel_returned	700		borrowed	low	As in Germany
+steel_buffer_days	35		borrowed	low	As in Germany
+export_steel	45	kt	ours	low	Finished steel; much less than in peace
+synthetic_liquid	833		borrowed	low	As in Germany
+refinery_avgas	12		borrowed	low	As in Germany
+refinery_petrol	215		borrowed	low	As in Germany
+refinery_diesel	115		borrowed	low	As in Germany
+refinery_fueloil	250		borrowed	low	As in Germany
+mines_own_coal	125		borrowed	low	As in Germany
+coal_railway	900	kt	ours	low	
+coal_power	1350	kt	ours	low	Power, gas and industry
+coal_homes	1000	kt	ours	low	
+coal_export	60	kt	ours	low	
+coal_per_steel	1700		borrowed	low	As in Germany
+coal_per_oil	4500		borrowed	low	As in Germany
+miners_per_mt	56000		ours	low	0.24 million miners for 4.3 Mt a month
+steelmen_per_mt	177000		borrowed	low	As in Germany
+chemists	190000		ours	low	
+chemists_more	20000		ours	low	
+wagons	449708		ASF45	medium	31 December 1938
+locomotives	17075		ASF51	medium	In service on the mean of 1938
+wagon_turn	5000		borrowed	low	As in Germany
+loads_per_locomotive	5250		borrowed	low	As in Germany
+loads_army	170000		ours	low	
+loads_industry	334800		borrowed	low	Germany's by size, 0.36
+loads_food	370800		borrowed	low	Germany's by size, 0.36
+coal_by_rail	560		borrowed	low	As in Germany
+front_turn	4600		borrowed	low	As in Germany
+transport_workers	690	thousand	ours	low	
+wagon_wear	1500		borrowed	low	As in Germany
+locomotive_wear	2000		borrowed	low	As in Germany
+rail_metres_per_1000	500		borrowed	low	As in Germany
+region_recovery	80		borrowed	low	As in Germany
+avgas_reserve	1400		borrowed	low	As in Germany
+diesel_reserve	800		borrowed	low	As in Germany
+bomb_repair	12		borrowed	low	As in Germany
+steel_per_builder	190		borrowed	low	As in Germany
+upkeep_steel	55	kt	ours	low	
+cost_mines	900		borrowed	low	As in Germany
+cost_oremines	2500		borrowed	low	As in Germany
+cost_steelworks	7000		borrowed	low	As in Germany
+cost_synthetic	11000		borrowed	low	As in Germany
+cost_refinery	3000		borrowed	low	As in Germany
+cost_buna	45000		borrowed	low	As in Germany
+cost_smelters	18000		borrowed	low	As in Germany
+cost_powder	9000		borrowed	low	As in Germany
+cost_floor	3300		borrowed	low	As in Germany
+lead_mines	12		borrowed	low	Germany's by nothing, 1
+lead_oremines	10		borrowed	low	Germany's by nothing, 1
+lead_steelworks	18		borrowed	low	Germany's by nothing, 1
+lead_synthetic	18		borrowed	low	Germany's by nothing, 1
+lead_refinery	9		borrowed	low	Germany's by nothing, 1
+lead_buna	15		borrowed	low	Germany's by nothing, 1
+lead_smelters	12		borrowed	low	Germany's by nothing, 1
+lead_powder	10		borrowed	low	Germany's by nothing, 1
+lead_floor	9		borrowed	low	Germany's by nothing, 1
+floor_grow_most	80		borrowed	low	As in Germany
+floor_grow_least	4000		borrowed	low	Germany's by nothing, 1
+floor_useful_most	380		borrowed	low	As in Germany
+machine_wear	22		borrowed	low	As in Germany
+machine_need	50		borrowed	low	As in Germany
+stores_per_man	12		borrowed	low	As in Germany
+parts_share	420		borrowed	low	As in Germany
+floor_move_most	90		borrowed	low	As in Germany
+floor_move_kept	880		borrowed	low	As in Germany
+floor_move_months	4		borrowed	low	As in Germany
+retool_months	2		borrowed	low	As in Germany
+ships_under_construction	420		borrowed	low	As in Germany
+comfort_floor	760		borrowed	low	As in Germany
+civil_fuel_least	190		borrowed	low	As in Germany
+civil_fuel_loss	160		borrowed	low	As in Germany
+farm_diesel_least	270		borrowed	low	As in Germany
+farm_diesel_loss	250		borrowed	low	As in Germany
+armed_enough	800		borrowed	low	As in Germany
+supplied_enough	800		borrowed	low	As in Germany
+new_men	1000		ours	low	The hollow classes
+farm_exempt	560		borrowed	low	As in Germany
+farm_workers	7141	thousand	ASF45	medium	Census of 1936
+shells_wasted	12		borrowed	low	As in Germany
+urgent_share	500		borrowed	low	As in Germany
+grain_head	31		borrowed	low	As in Germany
+foreign_peace	0	thousand	ours	low	Two million foreigners lived in France and are counted among its workers
+foreign_food	650		borrowed	low	As in Germany
+forces_food	500		borrowed	low	As in Germany
+asked_over	1150		borrowed	low	As in Germany
+training_months	3		borrowed	low	As in Germany
+trades_need	120		borrowed	low	As in Germany
+trained_reserve	900000		ours	low	Men with the colours who are in no division
+recruits_in_training	120000		ours	low	
+comb_to_base	250		borrowed	low	As in Germany
+wounded_return	700		borrowed	low	As in Germany
+wounded_discharged	87		borrowed	low	As in Germany
+civil_workers	6900	thousand	ours	low	
+civil_goods_1939	150000		ours	low	
+cohort_fit	400		ours	low	
+grain_need	1330	kt	ours	low	Bread and fodder: harvests of the thirties and what came in, 16 Mt a year
+harvest	15500	kt	ours	low	
+nitrogen_to_powder	90		borrowed	low	As in Germany
+petrol_home_army	18	kt	ours	low	
+diesel_home_army	3	kt	ours	low	
+petrol_air_force	6	kt	ours	low	
+avgas_training	9	kt	ours	low	
+fueloil_navy	50	kt	ours	low	
+diesel_navy	2	kt	ours	low	
+petrol_civil	170	kt	ours	low	Three quarters of peace
+diesel_civil	50	kt	ours	low	
+fueloil_civil	90	kt	ours	low	
+avgas_per_sortie	1100		borrowed	low	As in Germany
+sorties_per_plane	500		borrowed	low	As in Germany
+squadrons_fighters	640		ours	low	What stood in the squadrons on 1 September, and the plan
+squadrons_heavy_fighters	100		ours	low	
+squadrons_bombers	420		ours	low	
+squadrons_dive_bombers	110		ours	low	
+squadrons_transports	80		ours	low	
+at_war	1		ours	low	It begins at war
+buys_in_war	1		ours	low	The sea is open: France goes on buying
+fit_until	194012		ours	low	How far out/economy --fit follows the lists
+exchange	6000	MRM	BMS41	medium	97,266 million francs of gold on 31 August 1939, at 16 francs
+exchange_kept	2500	MRM	ours	low	What the Bank of France will not touch
+idle	300	thousand	ours	low	
+export_free	640		ASF51	medium	Thousandths of the exports that did not go to the empire in 1940
+export_dumped	300		ours	low	
+abroad_metals	35	MRM	ours	low	
+abroad_food	75	MRM	ours	low	
+abroad_fibres	75	MRM	ours	low	
+abroad_rest	80	MRM	ours	low	Machine tools from America above all. In all about 330 a month: 43,786 million francs were bought in 1939 and 45,770 in 1940, nearly all before July (ASF51)
+abroad_grows	0		ours	low	
+free_metals	700		ours	low	
+free_food	300		ours	low	Most of it comes from the empire
+free_fibres	800		ours	low	Cotton and wool
+free_rest	850		ours	low	
+swap_dearer	1200		borrowed	low	
+swap_food	700		ours	low	
+swap_fibres	200		ours	low	
+swap_ore	300		ours	low	
+swap_oil	0		ours	low	
+swap_metals	200		ours	low	
+swap_rubber	300		ours	low	
+swap_rest	300		ours	low	

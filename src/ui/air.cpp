@@ -12,7 +12,13 @@ constexpr float kWide = 280, kEdge = 12;
 static const char* const kFlights[] = {"Rest", "Protect", "Support", "Columns", "Scout", "Railways", "Airfields", "Supply"};        // campaign::Sortie
 static std::string point(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? "a point " + place : place; }
 static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos) s.resize(i); return s; }
-static std::string theHq(const std::string& hq) { return hq.empty() || hq.find("Luftflotte") == 0 ? hq : "the " + hq; }
+// In a list of nothing else: "Leningrad" for the Air Force of the Leningrad Military District.
+static std::string listed(const std::string& name) {
+    static const std::string before = "Air Force of the ", after = " Military District";
+    std::string s = bare(name);
+    return s.size() > before.size() + after.size() && s.rfind(before, 0) == 0 && s.compare(s.size() - after.size(), after.size(), after) == 0 ? s.substr(before.size(), s.size() - before.size() - after.size()) : s;
+}
+static std::string theHq(const std::string& hq) { return hq.empty() || hq.find("Luftflotte") == 0 || hq == "Fighter Command" || hq == "Bomber Command" || hq == "Coastal Command" ? hq : "the " + hq; }
 
 // An aircraft from above, nose up.
 static void aircraft(Paint& p, float x, float y, float h, uint32_t c, uint32_t halo = 0) {
@@ -177,7 +183,7 @@ void Ui::airList(Paint& p, app::Game& g, Rect sheet) {
         if (w.hq == openAir(g)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
         else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
         const float bx = sheet.x1 - 48 * s, cy = y + step / 2, tx = x + float(w.depth) * 13 * s;
-        const std::string name = bare(q.name);
+        const std::string name = listed(q.name);
         float size = w.depth ? 13 : 13.5f;                      // the long names of 1939 in a smaller hand
         while (size > 10.5f && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > bx - 34 * s - tx) size -= 0.5f;
         p.sign(tx, y + 15.5f * s, name, size, q.held ? kBlue : kInk);

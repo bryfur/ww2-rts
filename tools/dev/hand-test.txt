@@ -2,6 +2,7 @@
 # real window (tools/dev/drive SIZE this --front) and for ww2 --front --play, with WW2_SAVES naming an empty folder.
 wait 2
 click @menu:New_war
+click @choose:begin
 wait 3
 click @decide:yes
 wait 1

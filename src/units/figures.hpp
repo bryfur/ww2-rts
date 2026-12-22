@@ -2,8 +2,6 @@
 #pragma once
 #include "app/game.hpp"
 #include "field.hpp"
-#include <cstdlib>
-#include <cstring>
 #include <memory>
 
 namespace units {
@@ -70,14 +68,10 @@ public:
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
     struct Mark { float x, y, z, size, light; Nation nation; };
-    std::vector<Mark> marks;                    // lighter ground under whoever stands on it; light below 0: darker
-    // Three ways to make a company clearer from 150 to 900 m, for the owner to choose from; none is on. WW2_MEN with any of these letters:
-    // l men and horses a quarter larger; s a soft dark place under each; t cloth darker on pale ground; o the section one points at has an outline and a line of words.
-    static bool trial(char letter) { static const char* on = std::getenv("WW2_MEN"); return on && std::strchr(on, letter); }
+    std::vector<Mark> marks;                    // a dark place under whoever stands there; light below 0
     struct Member { double x, y; float z, size; const Track* of; int16_t squad; };
-    bool stubble_ = false;                      // the corn is in and not yet ploughed under
     std::vector<Member> members;                // riflemen near the camera, only for the outline
-    void outline(app::View& v, const std::vector<std::unique_ptr<Stage>>& stages) const;
+    void outline(app::View& v, const app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages) const;
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
@@ -97,6 +91,7 @@ private:
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring ...
         float flung = 1e9f;                     // ... so many seconds ago on the screen
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
+        uint16_t crew = 0;                      // looks.hpp: who looks out of its hatch; 0: his nation's
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
         int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()

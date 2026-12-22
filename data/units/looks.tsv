@@ -223,6 +223,12 @@ OA vz. 30	*	OA30
 lorry	Soviet Union	SovietTruck ZIS5
 lorry	France	Citroen23
 lorry	United Kingdom	BedfordOY BedfordMW
+# Until Italy and Spain have lorries and cars of their own: civil ones, and the Soviet ones the Republic had.
+lorry	Italy	CivilTruck
+lorry	Spain	ZIS5 CivilTruck		1939-04-01
+lorry	Spain	CivilTruck	1939-04-01	
+staff car	Italy	CivilCar
+staff car	Spain	CivilCar
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
@@ -286,8 +292,11 @@ hospital coach	*	CoachHospital
 25 mm anti-aircraft	*	Flak25
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
-field kitchen	Poland	KitchenPolish
-horse wagon	Poland	WagonPolish
+# In the colours of nobody in particular until the others have their own.
+field kitchen	Germany	Kitchen
+field kitchen	*	KitchenPolish
+horse wagon	Germany	Wagon
+horse wagon	*	WagonPolish
 staff officer	Germany	GermanStaffOfficer
 staff officer	Poland	PolishStaffOfficer
 officer	Germany	GermanOfficer
@@ -388,11 +397,17 @@ bare engineer	United Kingdom	BritishEngineerBare
 armed engineer	United Kingdom	BritishEngineer
 signaller	United Kingdom	BritishSignaller BritishWireless
 medic	United Kingdom	BritishMedic
+man with an anti-tank rifle	Germany	GermanAtRifle
+man with an anti-tank rifle	Poland	PolishAtRifle
+man with an anti-tank rifle	United Kingdom	BritishAtRifle
 winter rifleman	Germany	GermanWinter
 winter rifleman	Poland	PolishWinter
 winter rifleman	Soviet Union	SovietWinter
 winter rifleman	Austria	AustrianWinter
 winter rifleman	Czechoslovakia	CzechWinter
+winter rifleman	France	FrenchWinter
+winter rifleman	United Kingdom	BritishWinter
+winter rifleman	Italy	ItalianWinter
 rifleman	Germany	GermanEarlyRifle		1937-07-01
 rifleman	Germany	GermanEarlyRifle GermanRifle GermanRifle	1937-07-01	1938-10-01
 rifleman	Germany	GermanRifle GermanRifle GermanRifle GermanEarlyRifle.2	1938-10-01	1941-01-01
@@ -402,7 +417,12 @@ rifleman	Czechoslovakia	CzechRifle
 rifleman	France	FrenchRifle
 rifleman	United Kingdom	BritishRifle
 rifleman	Slovakia	SlovakRifle
-rifleman	Spain	NationalRifle
+# "Spain" is the Republic until its end on 1 April 1939 and Franco's state after it. From the rising in July 1936 its first defenders were militias; that two in three wore no uniform until the end of the year is assumed.
+rifleman	Italy	ItalianRifle
+rifleman	Spain	RepublicRifle		1936-07-20
+rifleman	Spain	MilitiaRifle MilitiaRifle RepublicRifle	1936-07-20	1936-12-01
+rifleman	Spain	RepublicRifle	1936-12-01	1939-04-01
+rifleman	Spain	NationalRifle	1939-04-01	
 light gunner	Germany	GermanEarlyLmg		1937-07-01
 light gunner	Germany	GermanEarlyLmg GermanLmg GermanLmg	1937-07-01	1938-10-01
 light gunner	Germany	GermanLmg GermanLmg GermanLmg GermanEarlyLmg	1938-10-01	1941-01-01
@@ -412,7 +432,11 @@ light gunner	Czechoslovakia	CzechLmg
 light gunner	France	FrenchLmg
 light gunner	United Kingdom	BritishLmg
 light gunner	Slovakia	SlovakLmg
-light gunner	Spain	NationalLmg
+light gunner	Italy	ItalianLmg
+light gunner	Spain	RepublicLmg		1936-07-20
+light gunner	Spain	MilitiaLmg MilitiaLmg RepublicLmg	1936-07-20	1936-12-01
+light gunner	Spain	RepublicLmg	1936-12-01	1939-04-01
+light gunner	Spain	NationalLmg	1939-04-01	
 unarmed soldier	Germany	GermanEarlyBare		1937-07-01
 unarmed soldier	Germany	GermanEarlyBare GermanBare GermanBare	1937-07-01	1938-10-01
 unarmed soldier	Germany	GermanBare GermanBare GermanBare GermanEarlyBare	1938-10-01	1941-01-01
@@ -422,13 +446,18 @@ unarmed soldier	Czechoslovakia	CzechBare
 unarmed soldier	France	FrenchBare
 unarmed soldier	United Kingdom	BritishBare
 unarmed soldier	Slovakia	SlovakBare
-unarmed soldier	Spain	NationalBare
+unarmed soldier	Italy	ItalianBare
+unarmed soldier	Spain	RepublicBare		1936-07-20
+unarmed soldier	Spain	MilitiaBare MilitiaBare RepublicBare	1936-07-20	1936-12-01
+unarmed soldier	Spain	RepublicBare	1936-12-01	1939-04-01
+unarmed soldier	Spain	NationalBare	1939-04-01	
 officer	Austria	AustrianOfficer
 officer	Czechoslovakia	CzechOfficer
 officer	France	FrenchOfficer
 officer	United Kingdom	BritishOfficer
 officer	Slovakia	SlovakOfficer
-officer	Spain	NationalOfficer
+officer	Spain	RepublicBare		1939-04-01
+officer	Spain	NationalOfficer	1939-04-01	
 officer	Poland	PolishOfficer
 officer	Soviet Union	SovietOfficer
 leader	France	FrenchLeader
@@ -444,6 +473,9 @@ groundman	Belgium	FrenchGroundman
 groundman	Netherlands	FrenchGroundman
 groundman	United Kingdom	BritishGroundman
 groundman	Soviet Union	SovietGroundman
+groundman	Italy	ItalianBare
+groundman	Spain	RepublicBare		1939-04-01
+groundman	Spain	NationalBare	1939-04-01	
 groundman	*	GermanGroundman
 nurse	Poland	PolishNurse
 nurse	France	FrenchNurse
@@ -635,3 +667,10 @@ CR.30	*	CR32
 I-5	*	I15
 SSS	*	R5
 TB-1	*	TB3
+# Mules, led by a man (cast.cpp, mulesOf). Before the pack has them they are horses in harness. The one word "mule" stands last: it is in all the others.
+mule with a gun barrel	*	MulePack.2
+mule with gun wheels	*	MulePack.3
+mule with ammunition	*	MulePack.4
+mule with sacks	*	MulePack.1
+mule with hay	*	MulePack.6
+mule	*	Mule

@@ -1,6 +1,7 @@
 # Governments on the desk, for ww2 --front --play with WW2_SAVES naming an empty folder: the crisis over Danzig as a sheet; called off, it ends and says so.
 wait 1
 click @menu:New_war
+click @choose:begin
 wait 3
 expect paper: Danzig
 click @decide:no
@@ -29,6 +30,7 @@ key Escape
 wait 0.3
 click @menu:Begin_anew
 click @menu:New_war
+click @choose:begin
 wait 3
 click @decide:yes
 key Home

@@ -167,6 +167,7 @@ public:
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
+    std::string word;                                           // of another layer to the player, a sentence: the interface shows it once and empties it
     struct Target { std::string name; float x, y; };
     std::vector<Target> targets;
     bool quit = false;                                          // the player wants to leave
@@ -231,6 +232,7 @@ public:
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;
+    float pointX = -1, pointY = -1;                             // the pointer, pixels of the picture; below 0 while it is elsewhere or on a part of the interface
     // Where the units layer draws each company this frame, map metres; empty when it draws none. Formations and road
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
@@ -248,6 +250,7 @@ public:
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
+    bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;

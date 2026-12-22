@@ -88,14 +88,14 @@ private:
         float lo = 0, hi = 0;
         bool sea = false;
         uint32_t count[map::kThingKinds] = {};
-        uint32_t owners = 0;            // World::ownerChanges() when its borders were drawn
+        uint32_t made = 0;              // World::changes() when it was made
         int things = -1;                // slot in the thing buffer
         bool bare = false;              // it has houses and trees, and there was no slot for them
         std::vector<map::Thing> kept, shown;        // as the map has them, and as the buffer does, if anything may wear them
         render::Planted planted;        // those of them drawn as models from Blender
         float ground[kSide * kSide];    // the heights of its mesh, for the CPU
     };
-    struct Gone { uint32_t owners; uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
+    struct Gone { uint32_t made; uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
     struct Drawn {                      // matches Tile in shaders/common.glsl
         float origin[2]; float size, reach;
         int32_t world[2];
@@ -106,6 +106,7 @@ private:
     void visit(int level, uint32_t x, uint32_t y, int parent);
     void want(int level, uint32_t x, uint32_t y, float dist);
     void upload(double time);
+    void fill(int slot, Gone& g);                   // a tile, whole, into its slot
     void light(const Camera& cam, double dt);
     void work();
     void drawThings(const Pipeline& p, Textures land, float farthest);

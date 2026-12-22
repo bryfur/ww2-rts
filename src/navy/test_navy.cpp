@@ -3,6 +3,7 @@
 #include "campaign/campaign.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -107,10 +108,44 @@ int main() {
         c.releaseSea(fleet);
         check(!c.sea.squadrons[size_t(fleet)].held, "given back");
     }
+    // Mines: whoever can carry them takes them on board in port, for the player too.
+    int layer = -1;
+    for (int k = 0; k < int(c.sea.squadrons.size()) && layer < 0; ++k) if (const Squadron& q = c.sea.squadrons[size_t(k)]; q.nation == c.player && q.port >= 0 && c.sea.fit(q) > 0 && (q.kind == Kind::Destroyer || q.kind == Kind::Submarine) && c.sea.book->classes[size_t(c.sea.ships[size_t(q.ships[0])].type)].mines > 0) layer = k;
+    if (layer >= 0) {
+        Task t;
+        t.order = Order::Lay, t.at = lane("Swinemünde"), t.at.y += 60000;
+        const auto r = c.considerSea(layer, t);
+        check(r.ok, r.ok ? "a squadron in port can be sent to lay mines" : r.no.c_str(), r.arrives);
+        const size_t fields = c.sea.mines.size();
+        c.orderSea(layer, t);
+        campaign::Campaign d = c;
+        bool laid = false;
+        for (int h = 0; h < 24 * 25 && !laid; ++h) { d.step(); for (auto& m : d.sea.mines) laid |= apart(m.a, t.at) < 9000 && m.nation == d.player; }
+        check(laid, "and they lie where he wanted them", double(fields));
+        c.releaseSea(layer);
+    }
+    // Guns on the shore keep their pits when a war is opened again that was saved in the middle of a fight of theirs.
+    {
+        campaign::Campaign d = war;
+        int fights = 0, lost = 0;
+        for (int h = 0; h < 24 * 6; ++h) {
+            d.step();
+            if (std::none_of(d.sea.clashes.begin(), d.sea.clashes.end(), [](const Clash& x) { return !x.batteries.empty(); })) continue;
+            campaign::Campaign e = war;
+            check(e.load(d.save()), "opened in the middle of a fight with the shore"), e.step(), ++fights;
+            for (size_t i = 0; i < e.sea.batteries.size(); ++i) lost += e.sea.batteries[i].pits.size() != war.sea.batteries[i].pits.size() || e.sea.batteries[i].facing != war.sea.batteries[i].facing;
+            if (fights >= 2) break;
+        }
+        check(fights > 0 && !lost, "batteries that lose their pits by that", lost);
+    }
     // Trade: some hundred ships are under way, and routes shut by ice or war are shut.
     std::vector<Merchant> all;
     c.sea.merchants({0, 0}, 5e6, 0, all);
     check(all.size() > 200 && all.size() < 6000, "merchant ships under way", double(all.size()));
+    check(c.sea.flow("ore_narvik") > 800 && c.sea.flow("ger_usa") < 400 && c.sea.flow("nowhere") == -1, "ore comes from Narvik, and little from America: thousandths", c.sea.flow("ger_usa"));
+    int dry = 0;
+    for (auto& m : all) dry += !c.sea.book->water.sea(c.sea.book->water.at({int32_t(m.x), int32_t(m.y)}));
+    printf("      %d of %zu merchants are where the grid of the sea has none\n", dry, all.size());
     std::set<int> kinds;
     for (auto& m : all) kinds.insert(m.look);
     check(kinds.size() >= 4 && !kinds.count(-1), "kinds of merchant ships to be seen", double(kinds.size()));
@@ -147,10 +182,60 @@ int main() {
     check(later_.load(c.save()) && later_.hash() == c.hash(), "a war with convoys at sea is saved and opened again");
     for (int h = 0; h < 30; ++h) later_.step(), on.step();
     check(later_.hash() == on.hash(), "and goes the same way");
+    int interned = 0, astray = 0;
+    for (auto& i : c.sea.ships) if (i.state == State::Interned) { ++interned; bool port = false; for (auto& p : c.sea.book->ports) port |= !p.station && (apart(p.at, i.end) < 20000 || (!p.lane.empty() && apart(p.lane.back(), i.end) < 20000)); astray += !port; }
+    printf("      %d ships interned\n", interned);
+    check(!astray, "interned ships that are not in a harbour", astray);
     check(most >= 15 && most <= 40, "ships in the largest convoy", double(most));
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);
     check(coast > 40 && watched * 10 > coast * 6, "hours of convoys off the east coast of England with escorts in sight, per cent", double(watched) * 100 / double(std::max<size_t>(1, coast)));
+    // A British player: his fleet does not run off to one harbour, he can call ships home from overseas, send some with a convoy, and watch a harbour.
+    campaign::Campaign uk;
+    notes.clear();
+    if (campaign::readStart(campaign::findFiles("."), world, ground, uk, error, notes, "", "United Kingdom")) {
+        int away = -1, sloop = -1;
+        for (int k = 0; k < int(uk.sea.squadrons.size()); ++k) { const Squadron& q = uk.sea.squadrons[size_t(k)]; if (q.nation != uk.player || q.ships.empty()) continue; if (q.station >= 0 && uk.sea.book->ports[size_t(q.station)].name == "Freetown" && away < 0) away = k; }
+        Task t;
+        t.order = Order::Move, t.port = uk.sea.book->port("Plymouth");
+        const auto r = away >= 0 ? uk.orderSea(away, t) : Navy::Reply{};
+        check(r.ok && r.hours > 48 && r.hours < 24 * 14, "ships on a station overseas can be called home: hours", r.hours);
+        // He goes to war of his own accord, on the day of history.
+        const uint8_t foe = war.player;
+        if (!uk.enemies(uk.player, foe)) uk.propose(uk.player, foe, uk.start / 24 + 2, "for Poland"), uk.decide(int(uk.timeline.size()) - 1, true);
+        while (uk.hour < uk.start + 24 * 12) uk.step();
+        check(uk.enemies(uk.player, foe), "Britain is at war");
+        check(away >= 0 && uk.sea.squadrons[size_t(away)].port == t.port, "and come");
+        int crowd = 0, all_ = 0;
+        for (auto& q : uk.sea.squadrons) if (q.nation == uk.player && !q.ships.empty() && q.kind == Kind::Destroyer && q.station < 0) ++all_, crowd += q.home >= 0 && uk.sea.book->ports[size_t(q.home)].name == "Glasgow";
+        check(crowd * 3 < all_, "destroyer squadrons gone to Glasgow, of forty", crowd);
+        // A convoy, and somebody to go with it.
+        std::vector<Merchant> at_sea;
+        for (int h = 0; h < 72 && std::none_of(at_sea.begin(), at_sea.end(), [&](const Merchant& m) { return m.convoy >= 0 && uk.sea.book->routes[size_t(m.route)].id == "uk_east_coast"; }); ++h) uk.step(), at_sea.clear(), uk.sea.merchants({0, 0}, 5e6, 0, at_sea);
+        for (auto& m : at_sea) if (m.convoy >= 0 && uk.sea.book->routes[size_t(m.route)].id == "uk_east_coast") {
+            Task e;
+            e.order = Order::Escort, e.squadron = uk.sea.convoyNear({int32_t(m.x), int32_t(m.y)}, 5000);
+            for (int k = 0; k < int(uk.sea.squadrons.size()) && sloop < 0 && e.squadron; ++k) if (const Squadron& q = uk.sea.squadrons[size_t(k)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Destroyer && uk.considerSea(k, e).ok) sloop = k, uk.orderSea(k, e);
+            if (sloop >= 0) break;
+        }
+        bool with = false;
+        for (int h = 0; h < 40 && sloop >= 0 && !with; ++h) { uk.step(); const Squadron& q = uk.sea.squadrons[size_t(sloop)]; if (!q.sea() || uk.sea.convoyed(q).empty()) continue; const Pose p = uk.sea.lead(sloop, 0); with = uk.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 4000) == q.task.squadron; }
+        check(sloop >= 0 && with, "a squadron is sent with a convoy and finds it");
+        int hears = 0, foreign = 0;
+        for (auto& e : uk.events) if (e.what == campaign::Event::Sea && uk.hears(uk.player, e)) { ++hears; foreign += e.weight < 2 && !uk.friends(uk.player, e.nation) && !uk.friends(uk.player, e.other); }
+        check(hears > 20 && !foreign, "news from the sea he hears, none of them the small news of strangers", hears);
+    } else check(false, error.c_str());
+    // The other start has the ships of its own year.
+    campaign::Campaign early;
+    notes.clear();
+    if (campaign::readStart(campaign::findFiles("."), world, ground, early, error, notes, "1936-01-01")) {
+        auto count = [&](const char* who, Kind kind) { int n = 0; for (auto& s : early.sea.ships) n += early.nations[s.nation].name == who && s.kind == kind && s.state == State::Ready; return n; };
+        check(count("Germany", Kind::Destroyer) == 0 && count("Germany", Kind::Submarine) == 14, "January 1936: Germany has no destroyer yet, and submarines", count("Germany", Kind::Submarine));
+        check(count("United Kingdom", Kind::Destroyer) > 120 && count("France", Kind::Submarine) > 55 && count("Spain", Kind::Submarine) == 14, "the others have theirs", count("United Kingdom", Kind::Destroyer));
+        for (int h = 0; h < 24 * 20; ++h) early.step();
+        campaign::Campaign again = early;
+        check(again.load(early.save()) && again.hash() == early.hash(), "twenty days of peace at sea, saved and opened");
+    } else check(false, error.c_str());
     printf("%d failures\n", failed);
     return failed != 0;
 }

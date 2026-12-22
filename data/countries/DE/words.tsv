@@ -1,0 +1,16 @@
+from	until	key	text
+# How Germany speaks. Forms: docs/countries.md, section 5. Dates YYYY-MM-DD; empty: from the beginning, for ever. Only what the interface asks for so far.
+		ours	German
+		people	the Germans
+		state.short	Germany
+		government	the Reich Chancellery
+		foreign	the Foreign Office
+		highcommand	the High Command
+		staff	the Army High Command
+		airstaff	the High Command of the Luftwaffe
+		admiralty	the High Command of the Navy
+		airfleet	Luftflotte
+		army.name	the army
+		navy.name	the navy
+		airforce.name	the Luftwaffe
+		currency	Reichsmark

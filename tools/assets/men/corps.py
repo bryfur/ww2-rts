@@ -36,7 +36,7 @@ arm_tied = lambda side: lambda m, q, d: g.armband(m, q, tone(WHITE), side)
 in_sling = lambda m, q, d: g.lace(m, q, tone(WHITE))
 linen = ('head_bandage', tone(WHITE))
 
-RADIO = {'German': '#5d6250', 'Polish': '#6a6749', 'Soviet': '#5e6147', 'French': '#5a5d45', 'British': '#585b42', 'Italian': '#666a5c'}
+RADIO = {'German': '#5d6250', 'Polish': '#6a6749', 'Soviet': '#5e6147', 'French': '#5a5d45', 'British': '#585b42', 'Italian': '#666a5c', 'BritishEarly': '#585b42'}
 
 
 def crafts(land, d, cap, rifle, belt):
@@ -56,6 +56,8 @@ for land, parts in LANDS.items():
     LOOKS.update(crafts(land, *parts))
 
 coat = lambda d, c, **k: dict(d, coat=tone(c), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.36, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(c), 'cloth'), straps=None, **k)
+SHIRT = tone('#998d6b')
+F_OPEN = dict(F_TUNIC, upper='officer_upper', collar=(SHIRT, 'cloth'), lapels=tone('#7a6f50'))
 LOOKS.update(
     GermanDriver=[look(coat(GERMAN, '#5f6256'), None, (), G_CAP, 1, 1), look(dict(GERMAN, belt=None), None, (), G_CAP, 0, 2)],
     PolishDriver=[look(P_TANK, None, (), ('rogatywka', tone('#7a7150')), 1, 1), look(dict(POLISH, belt=None), None, (), P_CAP, 0, 2)],
@@ -63,11 +65,11 @@ LOOKS.update(
     FrenchDriver=[look(coat(FRENCH, '#4b4037', boots=('low', S_BOOT, None)), None, (), F_CAP, 1, 1)],
     BritishDriver=[look(coat(BRITISH, '#6f6349'), None, (), B_CAP, 1, 1), look(dict(BRITISH, belt=None), None, (), B_CAP, 2, 0)],
     # officers: open tunic, breeches and high boots or leggings, the tall round cap of the French, the flat one of the British
-    FrenchOfficer=[look(dict(F_TUNIC, coat=tone('#80755a'), boots=('tall', P_BOOT, None), flare=0.034, belt=(tone('#7a5536'), '#8a7a55')), None, (pistol_r, glasses, maps, bandolier(1)), ('stiff_cap', tone('#80755a'), tone('#2a2420'), tone('#6b5f45')), 0, 1),
-                   look(dict(F_TUNIC, boots=('tall', P_BOOT, None), flare=0.034), None, (pistol_r, maps), None, 1, 0)],
-    FrenchLeader=[look(dict(F_TUNIC, boots=('tall', P_BOOT, None), flare=0.034), 'Vis35', (pistol_r, glasses, maps, bandolier(1)), None, i, i) for i in (0, 1)],
+    FrenchOfficer=[look(dict(F_OPEN, coat=tone('#80755a'), lapels=tone('#80755a'), boots=('tall', P_BOOT, None), flare=0.034, belt=(tone('#7a5536'), '#8a7a55')), None, (pistol_r, glasses, maps, bandolier(1)), ('stiff_cap', tone('#80755a'), tone('#2a2420'), tone('#6b5f45')), 0, 1),
+                   look(dict(F_OPEN, boots=('tall', P_BOOT, None), flare=0.034), None, (pistol_r, maps), None, 1, 0)],
+    FrenchLeader=[look(dict(F_OPEN, boots=('tall', P_BOOT, None), flare=0.034), 'Vis35', (pistol_r, glasses, maps, bandolier(1)), None, i, i) for i in (0, 1)],
     FrenchRest=[look(dict(F_TUNIC, belt=None), None, (), F_CAP, 0, 1), look(F_TUNIC, None, (bread,), F_CAP, 1, 2), look(dict(FRENCH, belt=None, cut=dict(FRENCH['cut'], turned=False)), None, (), F_CAP, 2, 0)],
-    BritishOfficer=[look(dict(BRITISH, coat=tone('#74684a'), upper='polish_upper', skirt='polish_skirt', legs=tone('#8d8464'), flare=0.026, boots=('tall', P_BOOT, None), belt=(tone('#6a4630'), '#a08d5a'), leather=tone('#6a4630')), None, (pistol_l, maps, bandolier(1)), ('peaked_cap', tone('#74684a'), tone('#74684a'), tone('#5d5139')), 2, 1),
+    BritishOfficer=[look(dict(BRITISH, coat=tone('#74684a'), upper='officer_upper', collar=(SHIRT, 'cloth'), lapels=tone('#74684a'), skirt='polish_skirt', legs=tone('#8d8464'), flare=0.026, boots=('tall', P_BOOT, None), belt=(tone('#6a4630'), '#a08d5a'), leather=tone('#6a4630')), None, (pistol_l, maps, bandolier(1)), ('peaked_cap', tone('#74684a'), tone('#74684a'), tone('#5d5139')), 2, 1),
                     look(BRITISH, None, (pistol_l, glasses, maps, b_mask), None, 1, 0)],
     BritishLeader=[look(BRITISH, 'Nagant95', (pistol_l, glasses, maps, b_mask), None, i, i) for i in (0, 1)],
     BritishRest=[look(dict(BRITISH, belt=None), None, (), B_CAP, 0, 1), look(BRITISH, None, (b_mask,), B_CAP, 1, 2)],

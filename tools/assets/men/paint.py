@@ -19,15 +19,18 @@ def chart(name, w, h):
 
 
 def layout():
-    """Lays the charts out in rows, the highest first."""
-    x = y = row = 0
+    """Lays the charts out in rows, the highest first, each in the first row that has room for it."""
+    rows, low = [], 0                           # a row: [its top, how far it is filled]
     for name in sorted(C, key=lambda k: (-C[k].h, -C[k].w, k)):
         c = C[name]
-        if x + c.w > ATLAS:
-            x, y, row = 0, y + row + 4, 0
-        c.x, c.y = x, y
-        x, row = x + c.w + 4, max(row, c.h)
-    assert y + row <= ATLAS, f'the picture is full: {y + row} rows'
+        row = next((r for r in rows if r[1] + c.w <= ATLAS), None)
+        if row is None:
+            row = [low, 0]
+            rows.append(row)
+            low += c.h + 4
+        c.x, c.y = row[1], row[0]
+        row[1] += c.w + 4
+    assert low - 4 <= ATLAS, f'the picture is full: {low - 4} rows'
 
 
 # ---- Noise and light ----
@@ -663,6 +666,11 @@ def _(ch):                                      # a waistcoat over the shirt, no
 @chart('italian_upper', 768, 512)
 def _(ch):                                      # the Italian tunic: open, shirt and tie of its own grey green, two breast pockets, three buttons
     return open_jacket(ch, 141, tie='#565c4f', shirt_is='#7d8272', pockets=(0.105, 1.150, 1.275), metal='#77735f').finish()
+
+
+@chart('officer_upper', 768, 320)
+def _(ch):                                      # the officers' open tunic of the west: khaki shirt and tie, two breast pockets
+    return open_jacket(ch, 142, tie='#5d5138', shirt_is='#998d6b', pockets=(0.110, 1.150, 1.290), metal='#8a7747').finish()
 
 
 @chart('suit_skirt', 768, 320)

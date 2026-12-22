@@ -254,6 +254,23 @@ def _(m, q):
     bipod(m, q, 0.32, 0.12)
 
 
+@gun('Lewis', 1.283, 0.666, 'Lewis Mk I: overall 1283 mm, barrel 666 mm (usual tables, from memory); jacket about 75 mm thick and pan about 215 mm across are guesses', right=(V(-0.02, 0, 0), unit(V(0.5, 0, 0.87)), unit(V(0, 1, 0.15))))
+def _(m, q):
+    b, wood = 0.050, srgb('#754c2e')
+    if q >= 2:
+        return far(m, q, -0.370, 0.913, wood)
+    body(m, q, [(-0.370, b - 0.030, b - 0.165, 0.021), (-0.340, b - 0.026, b - 0.168, 0.023), (-0.180, b - 0.018, b - 0.100, 0.021), (-0.070, b - 0.010, b - 0.062, 0.020), (-0.010, b - 0.008, b - 0.052, 0.020)], wood, 'wood', 'wood')
+    body(m, q, [(-0.020, b + 0.022, b - 0.046, 0.022), (0.270, b + 0.022, b - 0.040, 0.024)], BLUED)
+    pipe(m, V(0.265, 0, b - 0.008), V(0.790, 0, b - 0.008), 0.0375, 0.0375, 10 if q == 0 else 5)            # the thick jacket that drew air along the barrel, narrower at its mouth
+    pipe(m, V(0.790, 0, b - 0.008), V(0.913, 0, b - 0.008), 0.030, 0.030, 8 if q == 0 else 4)
+    o = V(0.150, 0, b + 0.026)
+    loft(m, [ring(o + Z * h, X, Y, r, r, 12 if q == 0 else 7) for h, r in (((0.0, 0.106), (0.036, 0.107), (0.044, 0.085)) if q == 0 else ((0.0, 0.107), (0.042, 0.100)))], C['steel'], BLUED, W, (q == 0, True), crease=30)
+    if q == 0:
+        guard(m, q, 0.010, 0.080, b - 0.046, b - 0.083)
+        sling(m, [(-0.27, 0.024, -0.05), (0.0, 0.030, -0.02), (0.36, 0.036, 0.02)], srgb('#8a8760'))
+    bipod(m, q, 0.32, 0.13)
+
+
 def top_fed(m, q, butt, muzzle, wood, barrel):
     """FM 24/29 and Bren: a magazine that stands on top."""
     b = 0.070

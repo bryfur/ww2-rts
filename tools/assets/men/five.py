@@ -10,6 +10,10 @@ Loaded by dress.py.
             and a shoulder strap (Plastic Soldier Review 2958). Khaki helmet by 1940 (collectors, Das Panzermuseum). The jacket's brown: general knowledge.
   British crews    the black beret of the Royal Tank Regiment since 1924 (1rtr.net). In France mostly battledress, or overalls of denim (collectors' talk, weak). Black overalls were worn from the King's
             review of July 1935 until the war (search result on the regiment's customs): BritishEarlyTanker. The denim's light brown: a guess.
+  British early    until battledress came in 1939 (first parts of the army in France still went in it) the service dress: a khaki tunic with a turned down collar and two breast pockets, trousers and
+            puttees; web gear of 1908 (Wikipedia, "British Battledress", "Service Dress"; a dealer's note on the tunic "of 1922"). Two sets of five small pouches, haversack at the left, bottle at the
+            right, the brass, the stiff cap: general knowledge. Lewis guns until the Bren came: its making began in September 1937, the regular infantry had all theirs by June 1939 (Hansard,
+            27 June 1939).
   Spanish crews    NO SOURCE FOUND for either side. A guess: blue overalls with a black beret, a leather jacket, and for those who drove Soviet tanks the padded Soviet helmet.
 """
 from kit import V, ring
@@ -19,9 +23,10 @@ from kit import loft
 from paint import C
 from body import X, Y
 from skel import CHEST, HEAD
+import corps
 from corps import crafts, coat
 from dress import (tone, look, on, bandolier, pistol_l, pistol_r, glasses, maps, bread, twin, tools, neck_strap, webbing, i_mask, i_bottle, ITALIAN, I_BELT, I_FIGHT, I_SHOE, BLACK_CLOTH, BLACK_BOOT, P_BOOT, S_BOOT,
-                   F_BOOT, FRENCH, BRITISH, SOVIET, S_TANK)
+                   F_BOOT, FRENCH, BRITISH, SOVIET, S_TANK, b_mask, s_bottle, ystraps, gas_bag, hip, pack)
 from early import SPANISH, MONO
 
 LOOKS = {}
@@ -77,3 +82,32 @@ LOOKS.update(
     SpanishTanker=[look(overalls('#474d5e', boots=('low', P_BOOT, None), belt=SPANISH['belt'], leather=SPANISH['leather']), None, (pistol_r,), B_BERET, 1, 0),
                    look(dict(SPANISH, coat=tone('#3f3129'), upper='capote_upper', skirt='suit_skirt', cut=dict(hem=0.76, thick=0.010), stuff='leather', collar=(tone('#3f3129'), 'cloth')), None, (pistol_r,), B_BERET, 2, 1),
                    look(overalls('#474d5e', boots=('low', P_BOOT, None)), None, (eyes,), S_PADDED, 1, 2)])
+
+# ---- Britain before battledress ----
+SERVICE = dict(BRITISH, coat=tone('#756848'), upper='polish_upper', skirt='suit_skirt', legs=tone('#716546'), collar=(tone('#756848'), 'cloth'), straps=(tone('#756848'), 'cloth'), flare=0.012)
+STIFF = ('peaked_cap', tone('#756848'), tone('#706344'), tone('#61553a'))
+
+
+def ten(m, q, d):
+    """The ten pouches of the web gear of 1908: five on either side."""
+    for s in (1, -1):
+        on(lambda q, d: g.three_pouches(q, d['canvas']), s * 36, 1.040, 0.008)(m, q, d)
+        if q == 0:
+            on(lambda q, d: g.two_pouches(q, d['canvas']), s * 36, 1.125, 0.012)(m, q, d)
+
+
+haversack = on(lambda q, d: g.side_bag(q, d['canvas'], 0.27, 0.24, 0.07), 100, 1.01, 0.008, weight=hip(0))
+E_OFFICER = dict(SERVICE, coat=tone('#7a6d4e'), upper='officer_upper', skirt='polish_skirt', collar=(corps.SHIRT, 'cloth'), lapels=tone('#7a6d4e'), legs=tone('#8d8464'), flare=0.030, boots=('tall', P_BOOT, None), belt=(tone('#6a4630'), '#a08d5a'), leather=tone('#6a4630'))
+E_KIT = (ten, ystraps, haversack, s_bottle)
+E_MARCH = E_KIT + (pack('#8a8760', None, wide=0.37, high=0.35, deep=0.13),)
+LOOKS.update(
+    BritishEarlyRifle=[look(SERVICE, 'LeeEnfield', E_KIT, None, 0, 0), look(SERVICE, 'LeeEnfield', E_MARCH, None, 1, 1), look(SERVICE, 'LeeEnfield', E_KIT, STIFF, 2, 2)],
+    BritishEarlyLmg=[look(SERVICE, 'Lewis', (pistol_r, tools, ystraps, haversack), None, 1, 1), look(SERVICE, 'Lewis', (pistol_r, tools, ystraps, haversack), STIFF, 2, 3)],
+    BritishEarlyBren=[look(SERVICE, 'Bren', (pistol_r, tools, ystraps, haversack), h, i, i + 1) for i, h in ((1, None), (2, STIFF))],
+    BritishEarlyBare=[look(SERVICE, None, (ten, haversack), None, 0, 2), look(SERVICE, None, (), STIFF, 1, 0)],
+    BritishEarlyOfficer=[look(E_OFFICER,
+                              None, (pistol_l, maps, bandolier(1)) + ((glasses,) if i else ()), None if i else ('peaked_cap', tone('#7a6d4e'), tone('#756848'), tone('#5d5139')), i + 1, i) for i in (0, 1)],
+    BritishEarlyLeader=[look(E_OFFICER, 'Nagant95', (pistol_l, glasses, maps, bandolier(1)), None, i, i) for i in (0, 1)],
+    BritishEarlyRest=[look(dict(SERVICE, belt=None), None, (), STIFF, 0, 1), look(SERVICE, None, (haversack,), STIFF, 1, 2)],
+    BritishEarlyDriver=[look(coat(SERVICE, '#6f6349'), None, (), STIFF, 1, 1), look(dict(SERVICE, belt=None), None, (), STIFF, 2, 0)])
+LOOKS.update(crafts('BritishEarly', SERVICE, STIFF, 'LeeEnfield', (ten, ystraps, haversack)))

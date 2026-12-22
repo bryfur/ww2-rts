@@ -414,6 +414,7 @@ void Hulls::night(app::Game& g, const Seen& q) {
         break;
     }
     if (g.war->war(q.o->nation) || q.o->sunk > 0) return;
+    if (const int k = q.ship->squadron; q.o->key >= 0 && k >= 0) if (const Order o = n.squadrons[size_t(k)].task.order; o != Order::Stay && o != Order::Train) return;       // on her way to something: dark
     const float up = q.k->high * 0.62f;
     lamp(q.of({q.k->length * 0.18f, 0, up}), 1.2f, {1, 0.95f, 0.8f}, 0.8f * dark);
     if (q.far > 9000) return;
@@ -549,6 +550,6 @@ void Hulls::draw(app::View& v, app::Game&) {
         v.gpu.draw(6 * (kSteps - 1), uint32_t(hulls_.size()), 0, hullsAt_.first);
     }
     if (!splashes_.empty()) v.gpu.use(spray_, {&splashesAt_.buffer}), v.gpu.draw(6, uint32_t(splashes_.size()), 0, splashesAt_.first);
-    if (!seen_.empty() || !splashes_.empty()) fire_.draw(v);
+    fire_.draw(v);                                              // also when no ship is near: a battery on the shore fires alone
 }
 }  // namespace navy

@@ -32,6 +32,7 @@ struct Stance {
     Form form = Line;
     bool moving = false, firing = false, alert = false, assault = false, fleeing = false;
     int16_t suppression = 0, dug = 0, seen = 0;
+    int16_t wire = 0, posts = 0;                // before it, thousandths of what was laid; works that stand and have room for sixteen men each
     float step = 0;                             // metres a minute, in the beat that ended here
     std::vector<Spot> way;                      // the road a column stands on, from the rear forwards
     float here = 0;                             // how far along it the company's middle is
@@ -246,7 +247,7 @@ public:
     std::shared_ptr<const Roads> roads;         // none: straight across country
 
 private:
-    struct Member { Model model; Item::Role role; float x, y, heading; };
+    struct Member { Model model; Item::Role role; float x, y, heading; uint16_t look = 0; };
     Party* send(const sim::Battle& b, sim::Side side, std::vector<Member> who, int home, std::vector<int> lent, float toX, float toY, float pace, bool vehicle, float late = 0, float haste = 0);
     void walk(const sim::Battle& b);
     void bail(const sim::Battle& b, int company, int item, float when, int crew);

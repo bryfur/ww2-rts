@@ -1,6 +1,7 @@
 // The war on the map: who holds the land, the front, divisions, corps and armies, where they are going, and on request
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
 //   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
+#include "app/cloth.hpp"
 #include "app/game.hpp"
 #include "borders.hpp"
 #include "stage.hpp"
@@ -430,17 +431,7 @@ void Theatre::sighted() {
 }
 
 // ---- Counters ------------------------------------------------------------------------------------------------
-uint32_t Theatre::fill(uint8_t n) const {
-    const std::string& s = war_->nations[n].name;
-    if (s == "Germany") return 0xff4b5548u;                     // the units layer's field grey and Polish red
-    if (s == "Poland") return 0xff2d24b8u;
-    if (s == "Soviet Union") return 0xff24247au;
-    if (s == "France") return 0xff8a4a2cu;
-    if (s == "United Kingdom") return 0xff3f6c8cu;
-    if (s == "Slovakia") return 0xff7a6a50u;
-    if (s == "Italy") return 0xff4a6e3au;
-    return 0xff5e6468u;
-}
+uint32_t Theatre::fill(uint8_t n) const { return app::clothOf(war_->nations[n].name); }
 std::string Theatre::shortName(const std::string& n) const {
     size_t d = 0;
     while (d < n.size() && std::isdigit(static_cast<unsigned char>(n[d]))) ++d;

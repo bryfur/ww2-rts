@@ -305,9 +305,10 @@ int App::play() {                                       // sixty frames to the s
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
-    p.film = [&](const std::string& name, int n, int every) {
+    p.film = [&](const std::string& name, int n, int every, double dx, double dy) {      // and flies so many metres east and north meanwhile
         std::filesystem::create_directories("shots/film");
         for (int i = 0; i < n * every; ++i) {
+            cam_.x += dx / (n * every), cam_.y += dy / (n * every);
             frame(true);
             char at[160];
             snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f, cpu %.2f gpu %.2f ms", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now(), cpuMs_, gpu_.gpuMs);

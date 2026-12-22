@@ -333,10 +333,12 @@ void Field::spread(const sim::Battle& b) {
                 int ahead = 0;                                  // two abreast, the next two behind them
                 float wait = 0;
                 if (s.led) {                                    // there is room for one on a road: all behind one another, whoever they belong to
-                    for (int v = 0; v < i; ++v) {
-                        const Track& q = tracks[size_t(v)];
-                        if (t.cast->escort || q.cast->escort) continue;
-                        if (q.s[2].form == Column && q.s[2].led && b.companies[size_t(v)].side == bn.side && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && std::cos(q.s[2].face - s.face) > 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
+                    for (size_t v = 0; v < tracks.size(); ++v) {
+                        const Track& q = tracks[v];
+                        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != bn.side || std::cos(q.s[2].face - s.face) <= 0) continue;
+                        // Whoever is in front by the war's count stays there; of two in one place the first in the list. As far behind him as both are long.
+                        const float dx = q.s[2].x - s.x, dy = q.s[2].y - s.y, on = dx * std::cos(s.face) + dy * std::sin(s.face), apart = hyp(dx, dy), need = (q.cast->column + t.cast->column) / 2 + 25;
+                        if (apart < need && (apart < 1 ? int(v) < i : on > 0 || (on == 0 && int(v) < i))) wait = std::max(wait, need - apart + q.lag);
                     }
                     t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -ahead_, first ? 1000.0f : ahead_);
                     if (t.cast->escort) {                       // they go beside those they guard, who come before them in the list
@@ -483,7 +485,8 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         }
         if (s.form == Column && s.led) {
             p.arc = s.here + (s.back ? -a.x : a.x);
-            const float wide = s.road.width(p.arc), right = std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
+            const float wide = s.road.width(p.arc), right = c.unarmed || c.escort ? std::min(wide * 0.75f, 2.6f) : std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
+            // Right of the middle; those who have to make way for the army keep to the very edge. [ours]
             const bool walks = man(it.model) && it.seat == kClips, attacked = s.suppression > 600;
             // From aircraft: into the ditch, or some way into the field beside it; carts and beasts stay where they are. How far is ours.
             if (attacked && walks && (!it.walks || it.hides != it.walks)) {
@@ -1348,6 +1351,7 @@ void Field::place(const sim::Battle& now, int i) {
         if (r.item < 0) continue;                               // his weapon has just fallen silent for good
         if (ill == 2 && !r.s.kill && !r.s.mark) r.s.chance = 2; // all of them are on the way: it is neither seen nor heard
         const Item& it = cast.items[size_t(r.item)];
+        if (ill < 3) r.unseen = ill == 2 && r.s.mark && it.role == Item::Weapon && it.inside;
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;
         if (foe && !r.s.kill) {                                 // somebody or something in the other company

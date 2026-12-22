@@ -516,13 +516,13 @@ int main(int argc, char** argv) {
         b.step();
         const double cx = (std::floor(mx / 2000) + 0.5) * 2000, cy = (std::floor(my / 2000) + 0.5) * 2000;
         double worst = 0, sum = 0;
-        int rumbles = 0, loops = 0, most = 0;
+        int rumbles = 0, loops = 0, most = 0, work = 0;
         // `set` fills in the grounds before every frame.
         auto run = [&](double secs, double dist, auto set, bool land = false) {
             auto mix = std::make_unique<Mixer>(bank);
             Director d(bank);
             Pcm out(size_t(secs * 60) * 800 * 2);
-            worst = sum = 0, rumbles = loops = 0;
+            worst = sum = 0, rumbles = loops = work = 0;
             for (int i = 0; i < int(secs * 60); ++i) {
                 Moment m;
                 m.speed = 1.0 / 60, m.paused = false, m.minutes = a.tick + i / 3600.0, m.camera.x = cx, m.camera.y = cy, m.camera.dist = dist, m.camera.ground = 240, m.land = here;
@@ -532,7 +532,7 @@ int main(int argc, char** argv) {
                 const double t = worked();
                 d.update(m, *mix);
                 const double took = worked() - t;
-                worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops);
+                worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops), work = std::max(work, d.stats.work);
                 mix->render(&out[size_t(i) * 1600], 800);
             }
             most = mix->stats().most;
@@ -696,7 +696,7 @@ int main(int argc, char** argv) {
             snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -48 && db(q.all) < -10, s, db(q.all), "dBFS");
             check(most <= Mixer::kVoices + Mixer::kSpare, "   most voices", most);
             check(rumbles <= 60 && loops <= 44, "   loops asked for at once", loops);
-            check(worst < 3, "   deciding takes a picture at worst, of a processor", worst, "ms");
+            printf("      deciding takes a picture at worst %.2f ms of a processor\n", worst), check(work <= 460, "   companies looked through at once when a beat begins", work);
         }
     }
 

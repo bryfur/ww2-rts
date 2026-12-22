@@ -60,6 +60,8 @@ def weights(o, me, vt, bones):
     if lost: bad(f'{o.name}: {lost} vertices without a bone')
     return b[vt], np.round(w[vt] * 255).astype(np.uint8)
 
+def near_one(P, given): return 1 not in given and not any(p.kind == parts.TRACK for p in P)        # whether level 1 keeps the near texture
+
 problems = []
 def bad(text): problems.append(text); print('BAD: ' + text)
 
@@ -121,6 +123,28 @@ def silhouette(p, axis, lo, size, n=96):
         grid[a[1]:b[1], a[0]:b[0]] |= ((e >= -0.6).all(0) | (e <= 0.6).all(0))[:n, :n]
     return grid
 
+def inside_out(p):
+    """Share of the surface that belongs to closed pieces whose faces look inwards."""
+    v = np.round(p.reshape(-1, 3) * 2000).astype(np.int64)
+    _, ids = np.unique(v[:, 0] << 42 ^ (v[:, 1] & 0x1fffff) << 21 ^ (v[:, 2] & 0x1fffff), return_inverse=True)
+    t = ids.reshape(-1, 3); root = np.arange(ids.max() + 1)
+    for _ in range(64):                                         # pieces: every point takes the least number among its neighbours
+        low = root[t].min(1); new = root.copy()
+        for k in range(3): np.minimum.at(new, t[:, k], low)
+        new = new[new]
+        if (new == root).all(): break
+        root = new
+    piece = root[t[:, 0]]
+    q = p.reshape(-1, 3, 3).astype(np.float64)
+    g = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+    n = piece.max() + 1
+    area, open_ = np.bincount(piece, np.linalg.norm(g, axis=1), n), np.zeros(n)
+    for k in range(3): open_ += np.bincount(piece, g[:, k], n) ** 2
+    mid = np.stack([np.bincount(piece, q[:, :, k].mean(1), n) for k in range(3)], 1) / np.maximum(np.bincount(piece, minlength=n), 1)[:, None]
+    volume = np.bincount(piece, ((q[:, 0] - mid[piece]) * g).sum(1), n)
+    wrong = (volume < 0) & (np.sqrt(open_) < 0.05 * area)       # closed: its faces add up to nothing
+    return area[wrong].sum() / max(area.sum(), 1e-9)
+
 def wider(g): return g | np.roll(g, 1, 0) | np.roll(g, -1, 0) | np.roll(g, 1, 1) | np.roll(g, -1, 1)
 
 def check(m, raws):
@@ -136,6 +160,7 @@ def check(m, raws):
         size = np.linalg.norm(g, axis=1)
         off = ((g * r['n'].reshape(-1, 3, 3).sum(1)).sum(1) < 0) & (size > 1e-7)
         if off.mean() > (0.02 if i < 2 else 0.1) and kind != 'tree': bad(f'{name}_{i}: {off.mean():.0%} of the triangles face against their normals')
+        if i < 2 and kind != 'tree' and (w := inside_out(r['p'])) > 0.01: bad(f'{name}_{i}: {w:.0%} of the surface is inside out (turn its faces outwards)')
         if (size < 1e-9).mean() > 0.03: bad(f'{name}_{i}: {(size < 1e-9).sum()} empty triangles')
     whole = [silhouette(raws[0]['p'], a, lo, (hi - lo).max()) for a in range(3)]
     for i, least in ((1, 0.94), (2, 0.87), (3, 0.72)):
@@ -158,12 +183,13 @@ def texture(arrays, i, base, surf, cut=False):
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}
 
 def remember(outputs):
-    """Which files this script used, so that tools/assets/build runs it again only when one of them changed."""
+    """Which files this script used, so that tools/assets/make runs it again only when one of them changed."""
     root = os.getcwd()
     script = os.path.abspath(sys.argv[sys.argv.index('--python') + 1])
     used = {script} | {os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, '__file__', None) and '/tools/assets/' in os.path.abspath(m.__file__)}
     used |= set(remember.more)
-    path = os.path.join(root, 'out', 'assets', 'made', os.path.relpath(script, os.path.join(root, 'tools', 'assets')).replace('/', '.') + '.json')
+    own = [a for a in arguments() if a not in ('--draft', '--no-sheet')]
+    path = os.path.join(root, 'out', 'assets', 'made', '.'.join([os.path.relpath(script, os.path.join(root, 'tools', 'assets')).replace('/', '.')] + own) + '.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     remember.outputs += [os.path.relpath(o, root) for o in outputs]
     with open(path, 'w') as f:
@@ -178,7 +204,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
     t0 = time.time()
     models = [bpy.data.collections[m] if isinstance(m, str) else m for m in (models if isinstance(models, (list, tuple)) else [models])]
     name = name or models[0].name
-    if DRAFT: size, far = min(size, 256), 128
+    if DRAFT: size, far = min(size, 256), 256
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     mine = {o for m in models for o in m.all_objects}
@@ -231,11 +257,13 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for k, (coll, P, lod, *_ ) in enumerate(work):
             for me, part, m in lod[0]:
                 if me.name not in seen: seen[me.name] = len(unique); unique.append((me, part, m)); owner.append(k)
+        whole = unique
+        unique = [(bake.one_link(me, m) if bake.links(me) else me, part, m) for me, part, m in whole]
         J, spans = joined(unique, 'near')
         bake.unwrap(J, size)
         uv = np.empty(len(J.data.loops) * 2, np.float32); J.data.uv_layers[bake.UV].data.foreach_get('uv', uv)
-        for (me, _, _), (a, b) in zip(unique, spans):
-            (me.uv_layers.get(bake.UV) or me.uv_layers.new(name=bake.UV)).data.foreach_set('uv', uv[a * 2:b * 2])
+        for (me, _, _), (a, b) in zip(whole, spans):            # a track repeats the UVs of its one link
+            (me.uv_layers.get(bake.UV) or me.uv_layers.new(name=bake.UV)).data.foreach_set('uv', np.tile(uv[a * 2:b * 2], bake.links(me) or 1))
         near_base, near_surf, had = None, None, np.zeros((size, size), bool)
         for k, (coll, P, lod, details, arm, given) in enumerate(work):
             own = [u for u, w in zip(unique, owner) if w == k]
@@ -264,7 +292,6 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             near_base, near_surf = bake.spread(near_base, here, size // 48), bake.spread(near_surf, here, size // 48)
         cut = any(m and m.get('cut') for m in J.data.materials)
         header['textures'].append(texture(arrays, 0, near_base, near_surf, cut))
-        near_mesh = J.data
 
         # Coarser levels.
         flat = []
@@ -276,19 +303,22 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
                 if i in lod: flat += [(k, i, it) for it in lod[i]]
                 else:
                     lod[i] = levels.reduce_level(lod[i - 1], parts.LIMITS[q][i], reach, i, [p.kind for p in P])
-                    if i > 1 or 1 in given: flat += [(k, i, it) for it in lod[i]]
-        far = far or (512 if any(1 in w[5] for w in work) else 256)
+                    if i > 1 or not near_one(P, given): flat += [(k, i, it) for it in lod[i]]
+        far = far or (256 if all(near_one(w[1], w[5]) for w in work) else 512)
         done, use = {}, []
         for k, i, (me, part, m) in flat:
-            if me.name not in done: done[me.name] = 1; use.append((me, part, m))
-        F, spans = joined(use, 'far')
+            if me.name not in done: done[me.name] = 1; use.append((me, part, m, k))
+        F, spans = joined([u[:3] for u in use], 'far')
+        whose = np.repeat([u[3] for u in use], [b - a for a, b in spans])
         for u in list(F.data.uv_layers):
             if u.name == bake.UV: F.data.uv_layers.remove(u)
         bake.unwrap(F, far, 66, 0.4)
         uv = np.empty(len(F.data.loops) * 2, np.float32); F.data.uv_layers[bake.UV].data.foreach_get('uv', uv)
-        fb, fs = bake.project(F.data, near_mesh, near_base, near_surf, far, reach * 0.05)
+        nears = [joined(lod[0], 'whole')[0] for _, _, lod, *_ in work]
+        fb, fs = bake.project(F.data, whose, [o.data for o in nears], near_base, near_surf, far, reach * 0.05)
+        for o in nears: bpy.data.objects.remove(o)
         header['textures'].append(texture(arrays, 1, fb, fs, cut))
-        for (me, _, _), (a, b) in zip(use, spans):
+        for (me, *_), (a, b) in zip(use, spans):
             u = me.uv_layers.get('far') or me.uv_layers.new(name='far')
             u.data.foreach_set('uv', uv[a * 2:b * 2])
         bpy.data.objects.remove(F)
@@ -299,7 +329,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         bones = {b: i for i, b in enumerate(sk['bones'])} if sk else None
         raws = []
         for i in sorted(lod):
-            layer = 'uv' if atlas else 'far' if (i > 1 or 1 in given) and i > 0 else bake.UV
+            layer = 'uv' if atlas else bake.UV if i == 0 or (i == 1 and near_one(P, given)) else 'far'
             rows = []
             for me, part, m in lod[i]:
                 c = me.copy()
@@ -334,7 +364,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for i, r in enumerate(raws):
             v, idx, solid = weld(r, lo, ext)
             if len(v) > 65535: bad(f'{coll.name}_{i}: {len(v)} vertices')
-            tex = 0 if atlas or i == 0 or (i == 1 and 1 not in given) else 1
+            tex = 0 if atlas or i == 0 or (i == 1 and near_one(P, given)) else 1
             m['levels'].append({'texture': tex, 'vertices': len(v), 'indices': len(idx), 'solid': solid, 'triangles': len(idx) // 3})
             arrays[f'm{j}_v{i}'], arrays[f'm{j}_i{i}'] = v, idx.astype(np.uint16)
         for p in P:

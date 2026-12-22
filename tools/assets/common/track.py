@@ -58,6 +58,7 @@ def chain(points, width, pitch, material, link=None, thick=0.03):
     out.from_pydata([spot(k, p) for k in range(n) for p in base], [], [[k * len(base) + i for i in f] for k in range(n) for f in faces])
     out.materials.append(material)
     out['way'], out['wide'], out['thick'] = [float(c) for p in points for c in p], float(width), float(max(p.z for p in base))      # for the far levels
+    out['link'] = [len(base), len(faces)]                       # all links are alike: they share one place in the texture
     a = out.attributes.new('to_next', 'FLOAT_VECTOR', 'POINT')
     a.data.foreach_set('vector', [c for k in range(n) for p in base for c in (spot(k + 1, p) - spot(k, p))])
     bm = bmesh.new(); bm.from_mesh(out); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(out); bm.free()

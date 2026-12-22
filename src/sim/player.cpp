@@ -12,16 +12,71 @@ void Battle::tell(int i, Order o, int32_t x, int32_t y, int delay) {
     Company& c = companies[size_t(i)];
     c.held = true, c.told = {o, x, y, tick + delay, {}};
     if (std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400 && !ground.path(c.x / 10, c.y / 10, x, y, types[c.type].vehicles[0].vehicle >= 0, c.told.path)) c.told.path.clear();
+    if (size_t(i) < work_.quick.size()) sync(size_t(i));
 }
 void Battle::hear() {
-    for (size_t i = 0; i < companies.size(); ++i) {
-        Company& c = companies[i];
-        if (c.told.at >= 0 && tick >= c.told.at) {
-            c.told.at = -1, c.told.path.clear();
-            if (effective(c)) order(int(i), c.told.order, c.told.x, c.told.y, 0);
-        }
-        if (c.held && c.state == State::Ready && c.path.empty()) c.order = Order::Hold;         // arrived: dig in
+    for (size_t i = 0; i < work_.quick.size(); ++i) if (work_.quick[i].heed & 1) heed(int(i));
+}
+void Battle::heed(int i) {
+    Company& c = companies[size_t(i)];
+    if (c.told.at >= 0 && tick >= c.told.at) {
+        c.told.at = -1, c.told.path.clear();
+        if (effective(c)) order(i, c.told.order, c.told.x, c.told.y, 0);
     }
+    if (c.word != Word::None && tick >= c.wordUntil) {          // worn off
+        const bool back = c.word == Word::Back;
+        c.word = Word::None;
+        if (back && !c.held && effective(c)) order(i, c.resume.order, c.resume.x, c.resume.y, 0);
+    }
+    if (c.call.at >= 0 && seconds() >= c.call.at) {
+        const Word w = c.call.word;
+        c.call.at = -1;
+        if (effective(c)) {
+            c.word = w, c.wordUntil = tick + kWordLasts, c.wordAt = c.call.target;
+            if (w == Word::Smoke) {
+                c.word = Word::None;
+                if (c.candles > 0) --c.candles, smokes.push_back({(c.x + c.faceX * 8 / 10) / 10, (c.y + c.faceY * 8 / 10) / 10, 80, tick + 6});       // 80 m ahead
+            }
+            if (w == Word::Back) backToCover(i);
+        }
+    }
+    if (c.held && c.state == State::Ready && c.path.empty()) c.order = Order::Hold;         // arrived: dig in
+    sync(size_t(i));
+}
+
+// Tank and armoured car companies have radio; the rest shout and send runners. Invented, like the seconds.
+int Battle::callDelay(int i) const {
+    const Company& c = companies[size_t(i)];
+    return (types[c.type].vehicles[0].vehicle >= 0 ? 10 : 20) + c.suppression / 200 * 10;
+}
+void Battle::call(int i, Word w, int target) {
+    Company& c = companies[size_t(i)];
+    c.call.word = w, c.call.target = target, c.call.at = seconds() + callDelay(i);
+    if (size_t(i) < work_.quick.size()) sync(size_t(i));
+}
+// The nearest wood, village or fold in the ground from which none of the enemies we know of can be seen, and not towards them.
+void Battle::backToCover(int i) {
+    Company& c = companies[size_t(i)];
+    c.resume.order = c.order, c.resume.x = c.goalX / 10, c.resume.y = c.goalY / 10;
+    std::vector<std::pair<int32_t, int32_t>> foes;
+    nearby(c.x, c.y, 15000, 15000, [&](int, const Quick& q) { if (q.side != uint8_t(c.side) && !(q.flags & fGone) && q.seen >= 300) foes.push_back({q.x / 10, q.y / 10}); return false; });
+    std::sort(foes.begin(), foes.end());
+    const int32_t px = c.x / 10, py = c.y / 10;
+    float best = 1e9f;
+    int32_t bx = px - c.faceX * 300 / 1000, by = py - c.faceY * 300 / 1000;       // nothing better: straight back
+    for (int v = -8; v <= 8; ++v) for (int u = -8; u <= 8; ++u) {
+        const int32_t x = px + u * 64, y = py + v * 64;
+        if (!ground.inside(x / ground.cell, y / ground.cell) || ground.coverAt(x, y) == Water) continue;
+        float cost = std::hypot(float(u), float(v)) * 64;
+        const bool hidden = ground.coverAt(x, y) != Open;
+        for (auto [fx, fy] : foes) {
+            const float now = std::hypot(float(fx - px), float(fy - py)), then = std::hypot(float(fx - x), float(fy - y));
+            if (then < now - 60) cost += 2000;
+            if (ground.view(fx, fy, x, y) > 0) cost += hidden ? 60 : 400;
+        }
+        if (cost < best) best = cost, bx = x, by = y;
+    }
+    order(i, Order::FallBack, bx, by, 0);
 }
 
 // Back to their battalions: to where the rest of it is, or if all of it was away, to where its task wants it.
@@ -63,7 +118,7 @@ void Battle::lead(Battalion& b, int index) {
         say(b.name + " is committed", index);
     }
     const std::vector<int> all = b.companies;
-    std::erase_if(b.companies, [&](int c) { return companies[size_t(c)].held; });
+    std::erase_if(b.companies, [&](int c) { return companies[size_t(c)].held || companies[size_t(c)].under(Word::Back, tick); });
     struct Was { Order order; int32_t x, y; int16_t wait; std::vector<int32_t> path; };
     std::vector<Was> was;
     if (b.held) for (int i : b.companies) { const Company& c = companies[size_t(i)]; was.push_back({c.order, c.goalX, c.goalY, c.wait, c.path}); }
@@ -124,5 +179,35 @@ void Battle::adopt(int index, const Option& plan) {
     if (chosen.name == "fall back to the next line") ++h.line;
     carryOut(index, chosen);
     h.options.clear(), h.study = {};
+}
+
+void Battle::take(int index, bool player) {
+    Headquarters& h = headquarters[size_t(index)];
+    if (h.automatic == !player) return;
+    h.automatic = !player, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
+    if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching;       // orders still on their way down are called back
+}
+
+void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vector<Line>& lines, int start, int end) {
+    Headquarters& h = headquarters[size_t(index)];
+    auto same = [&] {
+        if (h.mission != m || std::abs(h.goalX - x) + std::abs(h.goalY - y) > 300 || h.lines.size() != lines.size()) return false;
+        for (size_t k = 0; k < lines.size(); ++k) if (std::abs(h.lines[k].x0 - lines[k].x0) + std::abs(h.lines[k].y0 - lines[k].y0) + std::abs(h.lines[k].x1 - lines[k].x1) + std::abs(h.lines[k].y1 - lines[k].y1) > 600) return false;
+        return true;
+    };
+    h.end = end;
+    if (same()) return;
+    h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0;
+    h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
+}
+
+void Battle::leave(const std::vector<int>& who) {
+    for (int i : who) {
+        Company& c = companies[size_t(i)];
+        if (c.gone()) continue;
+        c.state = State::Left, c.path.clear(), c.moving = c.fired = false, c.target = -1, c.held = false, c.told.at = c.call.at = -1, c.word = Word::None;
+        forget(i);
+    }
+    changed();                                                  // fire of theirs, or at them, ends by itself
 }
 }  // namespace sim

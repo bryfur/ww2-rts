@@ -81,6 +81,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         for (auto j = int64_t(std::floor((Y - 60 - kY0) / side)); j <= int64_t(std::floor((Y + size + 60 - kY0) / side)); ++j)
             for (auto i = int64_t(std::floor((X - 60 - kX0) / side)); i <= int64_t(std::floor((X + size + 60 - kX0) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
     }
+    if (net_.count) for (auto& b : bridges(X - 300, Y - 300, X + size + 300, Y + size + 300, 6)) taken.take(float(b.x - X), float(b.y - Y), b.turn, b.length + 8, b.width + 5);
     // Landmarks first: they stand where they stand.
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);

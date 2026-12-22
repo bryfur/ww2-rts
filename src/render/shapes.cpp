@@ -5,7 +5,7 @@
 using namespace map;
 
 namespace {
-enum Material { Wall1 = 1, Roof, Dark, Boards, Blank, Stone };          // wall with windows, roof, chimney, timber, wall without windows, masonry
+enum Material { Wall1 = 1, Roof, Dark, Boards, Blank, Stone, Steel, Way, Rust };     // wall with windows, roof, chimney, timber, wall without windows, masonry; iron, the road on a bridge, rails
 Vec3 sub(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 Vec3 cross(Vec3 u, Vec3 w) { return {u.y * w.z - u.z * w.y, u.z * w.x - u.x * w.z, u.x * w.y - u.y * w.x}; }
 float dot3(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -86,6 +86,13 @@ struct Builder {
             if (hip > 0) face({{x + s * (a + over), y - b - over, eaves - drop}, {x + s * (a + over), y + b + over, eaves - drop}, {x + s * (a + over - hip), y, ridge}}, Roof, c, false);
             else face({{x + s * a, y - b, eaves}, {x + s * a, y + b, eaves}, {x + s * a, y, ridge - 0.15f}}, gable ? gable : wall, c);
         }
+    }
+    void beam(Vec3 a, Vec3 c, float w, float h, int mat) {      // a bar between two points, w across and h high
+        const Vec3 d = norm(sub(c, a)), s = std::fabs(d.z) > 0.98f ? Vec3{1, 0, 0} : norm(cross({0, 0, 1}, d)), u = cross(d, s), m{(a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2};
+        auto at = [&](Vec3 p, float i, float j) { return Vec3{p.x + s.x * w / 2 * i + u.x * h / 2 * j, p.y + s.y * w / 2 * i + u.y * h / 2 * j, p.z + s.z * w / 2 * i + u.z * h / 2 * j}; };
+        static const float r[5][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {-1, -1}};
+        for (int k = 0; k < 4; ++k) face({at(a, r[k][0], r[k][1]), at(c, r[k][0], r[k][1]), at(c, r[k + 1][0], r[k + 1][1]), at(a, r[k + 1][0], r[k + 1][1])}, mat, m, false);
+        face({at(a, -1, -1), at(a, 1, -1), at(a, 1, 1), at(a, -1, 1)}, mat, m, false), face({at(c, -1, -1), at(c, 1, -1), at(c, 1, 1), at(c, -1, 1)}, mat, m, false);
     }
     void chimney(float x, float y, float z0, float z1, float r = 0.4f) { box(x - r, y - r, x + r, y + r, z0, z1, Dark); }
     void spire(float x, float y, float r, float z0, float z1, int n = 4) {
@@ -187,4 +194,110 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[kThingKinds][
     };
     shape(Bunker, bunker, bunker);
     shape(Castle, [&] { castle(true); }, [&] { castle(false); });
+}
+
+void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out) {
+    const size_t first = out.size();
+    Builder b{out};
+    const bool rail = br.kind == CrossingKind::RailBridge || br.kind == CrossingKind::RailOverRoad, gone = br.state == BridgeState::Blown || br.state == BridgeState::Military;
+    const float L = br.length, W = br.width / 2 + (rail ? 0.2f : 0.5f), clear = std::max(0.8f, br.deck - br.below), foot = -clear - 2.5f;
+    const int n = br.spans;
+    const float span = L / float(n);
+    const bool timber = br.type == BridgeType::Timber, stone = br.type == BridgeType::StoneArch || br.type == BridgeType::Slab, truss = br.type == BridgeType::Truss, concrete = br.type == BridgeType::Concrete;
+    const float thick = timber ? 0.35f : stone ? 0.7f : truss ? 0.8f : concrete ? 0.9f : 0.5f;
+    const int body = timber ? Boards : stone || concrete ? Stone : Steel, top = rail ? Boards : timber ? Boards : Way;
+    // Spans that are down: the middle third, at least one.
+    const int lost = gone ? std::max(1, n / 3) : 0, l0 = (n - lost) / 2, l1 = l0 + lost;
+
+    auto deck = [&](float x0, float x1) {
+        b.box(x0, -W, x1, W, -thick, 0, body, false);
+        b.face({{x0, -W, 0.02f}, {x1, -W, 0.02f}, {x1, W, 0.02f}, {x0, W, 0.02f}}, top, {0, 0, -1}, false);
+        if (rail) for (float y : {-0.72f, 0.72f}) b.box(x0, y - 0.05f, x1, y + 0.05f, 0.02f, 0.2f, Rust, false), b.face({{x0, y - 0.05f, 0.2f}, {x1, y - 0.05f, 0.2f}, {x1, y + 0.05f, 0.2f}, {x0, y + 0.05f, 0.2f}}, Rust, {0, 0, -1}, false);
+        for (float s : {-1.0f, 1.0f}) {
+            const float y = s * (W - 0.15f);
+            if (stone || concrete) b.box(x0, y - 0.17f, x1, y + 0.17f, 0, 0.95f, Stone, false), b.face({{x0, y - 0.17f, 0.95f}, {x1, y - 0.17f, 0.95f}, {x1, y + 0.17f, 0.95f}, {x0, y + 0.17f, 0.95f}}, Stone, {0, 0, 0}, false);
+            else if (!truss) {                                  // a hand rail on posts
+                const int m = std::max(1, int((x1 - x0) / (timber ? 2.4f : 2.0f)));
+                for (int i = 0; i <= m; ++i) { const float x = x0 + (x1 - x0) * float(i) / float(m); b.beam({x, y, 0}, {x, y, 1.0f}, 0.1f, 0.1f, body); }
+                b.beam({x0, y, 1.0f}, {x1, y, 1.0f}, 0.1f, 0.12f, body), b.beam({x0, y, 0.5f}, {x1, y, 0.5f}, 0.07f, 0.07f, body);
+            }
+        }
+    };
+    auto under = [&](float x0, float x1) {                      // what carries one span
+        const float len = x1 - x0;
+        if (br.type == BridgeType::StoneArch) {
+            const float rise = std::min(clear * 0.85f, len * 0.42f), spring = -thick - rise - 0.1f;
+            const int k = 10;
+            auto arch = [&](int i) { const float t = float(i) / float(k), x = x0 + 0.8f + (len - 1.6f) * t; return Vec3{x, 0, spring + rise * std::sqrt(std::max(0.0f, 1 - (2 * t - 1) * (2 * t - 1)))}; };
+            for (int i = 0; i < k; ++i) {
+                const Vec3 p = arch(i), q = arch(i + 1);
+                for (float y : {-W, W}) b.face({{p.x, y, p.z}, {q.x, y, q.z}, {q.x, y, -thick}, {p.x, y, -thick}}, Stone, {p.x, 0, p.z}, false);
+                b.face({{p.x, -W, p.z}, {q.x, -W, q.z}, {q.x, W, q.z}, {p.x, W, p.z}}, Stone, {p.x, 0, p.z + 5}, false);
+            }
+            for (float x : {x0, x1 - 0.8f}) b.box(x, -W, x + 0.8f, W, foot, -thick, Stone, false);
+        } else if (truss) {
+            const float h = std::clamp(len / 7.5f, 5.5f, 10.0f);
+            const int m = std::max(4, int(std::lround(len / h)));
+            for (float y : {-W - 0.3f, W + 0.3f}) {
+                b.beam({x0, y, -0.2f}, {x1, y, -0.2f}, 0.5f, 0.7f, Steel);
+                auto top_ = [&](int i) { return Vec3{x0 + len * float(i) / float(m), y, h * (i == 1 || i == m - 1 ? 0.82f : 1)}; };
+                b.beam({x0, y, 0}, top_(1), 0.45f, 0.45f, Steel), b.beam({x1, y, 0}, top_(m - 1), 0.45f, 0.45f, Steel);
+                for (int i = 1; i < m; ++i) {
+                    const Vec3 t = top_(i);
+                    b.beam({t.x, y, 0}, t, 0.3f, 0.3f, Steel);
+                    if (i + 1 < m) b.beam(t, top_(i + 1), 0.45f, 0.45f, Steel), i * 2 < m ? b.beam(t, {x0 + len * float(i + 1) / float(m), y, 0}, 0.25f, 0.25f, Steel) : b.beam({t.x, y, 0}, top_(i + 1), 0.25f, 0.25f, Steel);
+                }
+            }
+            for (int i = 1; i < m; ++i) { const float x = x0 + len * float(i) / float(m), z = h * (i == 1 || i == m - 1 ? 0.82f : 1); b.beam({x, -W - 0.3f, z}, {x, W + 0.3f, z}, 0.3f, 0.35f, Steel); }
+        } else if (timber) for (float y : {-W * 0.7f, 0.0f, W * 0.7f}) b.beam({x0, y, -thick - 0.15f}, {x1, y, -thick - 0.15f}, 0.25f, 0.3f, Boards);
+        else if (br.type == BridgeType::Girder) for (float y : {-W + 0.3f, W - 0.3f}) b.beam({x0, y, -thick - len * 0.03f}, {x1, y, -thick - len * 0.03f}, 0.4f, 0.3f + len * 0.06f, Steel);
+        else if (concrete) for (float y : {-W * 0.6f, W * 0.6f}) b.beam({x0, y, -thick - 0.5f}, {x1, y, -thick - 0.5f}, 0.7f, 1.0f, Stone);
+    };
+    // Piers between the spans, and the walls the ends rest on.
+    for (int i = 1; i < n; ++i) {
+        const float x = -L / 2 + span * float(i), cap = i > l0 && i < l1 ? -clear + 0.5f : -thick;       // piers under what fell are stumps
+        if (timber) {
+            for (float y : {-W * 0.8f, 0.0f, W * 0.8f}) b.beam({x, y * 1.15f, foot}, {x, y, cap}, 0.3f, 0.3f, Boards);
+            if (cap > -clear) b.beam({x, -W, -thick - 0.4f}, {x, W, -thick - 0.4f}, 0.3f, 0.3f, Boards), b.beam({x, -W * 0.85f, -clear * 0.8f - 0.3f}, {x, W * 0.85f, -thick - 0.5f}, 0.15f, 0.2f, Boards);
+        } else {
+            const float t = truss ? 1.7f : br.type == BridgeType::StoneArch ? 0.9f : 0.8f;
+            b.box(x - t, -W - 0.8f, x + t, W + 0.8f, foot, cap, Stone, true);
+            if (clear > 2.5f) for (float s : {-1.0f, 1.0f}) b.face({{x - t, s * (W + 0.8f), foot}, {x, s * (W + 2.2f), foot}, {x, s * (W + 2.2f), -clear + 1.6f}, {x - t, s * (W + 0.8f), -clear + 1.6f}}, Stone, {x, 0, foot}), b.face({{x + t, s * (W + 0.8f), foot}, {x, s * (W + 2.2f), foot}, {x, s * (W + 2.2f), -clear + 1.6f}, {x + t, s * (W + 0.8f), -clear + 1.6f}}, Stone, {x, 0, foot});    // cutwaters
+        }
+        if (br.state == BridgeState::Prepared) for (float s : {-1.0f, 1.0f}) b.box(x - 0.5f, s * W * 0.6f - 0.35f, x + 0.5f, s * W * 0.6f + 0.35f, -thick - 0.75f, -thick - 0.1f, Dark);
+    }
+    if (br.state == BridgeState::Prepared && n == 1) for (float x : {-L * 0.3f, L * 0.3f}) for (float s : {-1.0f, 1.0f}) b.box(x - 0.45f, s * W * 0.7f - 0.3f, x + 0.45f, s * W * 0.7f + 0.3f, 0, 0.5f, Dark);
+    for (float s : {-1.0f, 1.0f}) b.box(s * L / 2 - (s < 0 ? 2.5f : 0), -W - 0.3f, s * L / 2 + (s < 0 ? 0 : 2.5f), W + 0.3f, foot, -0.05f, timber ? Boards : Stone, false);
+    for (int i = 0; i < n; ++i) {
+        const float x0 = -L / 2 + span * float(i), x1 = x0 + span;
+        if (i < l0 || i >= l1) {
+            if (br.state == BridgeState::Damaged && i == n / 2) {       // a hole blown or burnt in one span
+                const float a = x0 + span * 0.42f, c = x0 + span * 0.58f;
+                deck(x0, a), deck(c, x1);
+                b.box(a, W * 0.35f, c, W, -thick, 0, body, false), b.face({{a, W * 0.35f, 0.02f}, {c, W * 0.35f, 0.02f}, {c, W, 0.02f}, {a, W, 0.02f}}, top, {0, 0, -1}, false);
+            } else deck(x0, x1);
+            under(x0, x1);
+            continue;
+        }
+        // Fallen: each half hangs from its end into the water, or lies there as rubble.
+        const float m = (x0 + x1) / 2, low = -clear - 0.4f, z0 = i == l0 ? -0.2f : low + 1, z1 = i == l1 - 1 ? -0.2f : low + 1;
+        if (stone && !rail) {
+            for (int k = 0; k < 6; ++k) { const float x = x0 + span * (0.15f + 0.14f * float(k)), r = 0.9f + unit32(mix32(i, k, 92)) * 1.4f, y = (unit32(mix32(k, i, 93)) - 0.5f) * W; b.beam({x - r, y, -clear - 0.6f}, {x + r, y + r * 0.5f, -clear + 0.5f}, r * 1.5f, r, Stone); }
+        } else {
+            b.beam({x0, 0, z0}, {m - span * 0.06f, 0.5f, low}, 2 * W, thick, body), b.beam({x1, 0, z1}, {m + span * 0.06f, -0.4f, low}, 2 * W, thick, body);
+            if (truss) for (float s : {-1.0f, 1.0f}) {
+                b.beam({x0, s * W, z0}, {m, s * W * 1.5f, low + 2.5f}, 0.45f, 0.45f, Steel), b.beam({x1, s * W, z1}, {m - 2, s * W * 0.4f, low + 3.5f}, 0.45f, 0.45f, Steel);
+                b.beam({(x0 + m) / 2, s * W, (z0 + low) / 2}, {(x0 + m) / 2 + 3, s * W * 1.6f, low + 4}, 0.35f, 0.35f, Steel), b.beam({(x1 + m) / 2, s * W, (z1 + low) / 2}, {(x1 + m) / 2 - 2, s * W * 0.2f, low + 5}, 0.35f, 0.35f, Steel);
+            }
+        }
+    }
+    if (br.state == BridgeState::Military) {                    // planks on boats, a little downstream
+        const float y = W + 9, z = -clear + 0.75f;
+        const int m = std::max(2, int(L / 5));
+        for (int i = 0; i < m; ++i) { const float x = -L / 2 + L * (float(i) + 0.5f) / float(m); b.box(x - 0.85f, y - 3.8f, x + 0.85f, y + 3.8f, -clear - 0.35f, z - 0.25f, Dark, false), b.face({{x - 0.85f, y - 3.8f, z - 0.3f}, {x + 0.85f, y - 3.8f, z - 0.3f}, {x + 0.85f, y + 3.8f, z - 0.3f}, {x - 0.85f, y + 3.8f, z - 0.3f}}, Boards, {0, y, -9}, false); }
+        b.beam({-L / 2 - 1, y, z}, {L / 2 + 1, y, z}, 3.4f, 0.22f, Boards);
+        for (float s : {-1.0f, 1.0f}) b.beam({s * (L / 2 + 1), y, z}, {s * (L / 2 + 9), y, std::max(z, -1.0f)}, 3.4f, 0.22f, Boards), b.beam({-L / 2, y + s * 1.8f, z + 0.25f}, {L / 2, y + s * 1.8f, z + 0.25f}, 0.15f, 0.2f, Boards);
+    }
+    const float c = std::cos(br.turn), s = std::sin(br.turn);
+    for (size_t i = first; i < out.size(); ++i) for (Vec3* q : {&out[i].p, &out[i].n}) *q = {q->x * c - q->y * s, q->x * s + q->y * c, q->z};
 }

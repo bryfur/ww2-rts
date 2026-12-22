@@ -149,4 +149,20 @@ void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uin
             if (v != was) ++tally[was * 16 + v];
         }
 }
+
+// Shift patches drawn on coarser cells about a little, so their steps do not show. Cells without a value stay so, and lend none.
+void jitter(uint8_t* c, int n, double x0, double y0, double r) {
+    int top = n, end = 0;
+    for (int y = 0; y < n; ++y) if (std::any_of(c + size_t(y) * n, c + size_t(y + 1) * n, [](uint8_t v) { return v != 0; })) top = std::min(top, y), end = y + 1;
+    if (top >= end) return;
+    const std::vector<uint8_t> from(c, c + size_t(n) * n);
+    for (int y = top; y < end; ++y) for (int x = 0; x < n; ++x) {
+        uint8_t& v = c[size_t(y) * n + x];
+        if (!v) continue;
+        const double px = x0 + (x + 0.5) * r, py = y0 + (y + 0.5) * r;
+        const int j = y + int(std::lround((smooth(px / 150, py / 150, 11) - 0.5f) * 9 + (smooth(px / 50, py / 50, 12) - 0.5f) * 4));
+        const int i = x + int(std::lround((smooth(px / 150, py / 150, 13) - 0.5f) * 9 + (smooth(px / 50, py / 50, 14) - 0.5f) * 4));
+        if (uint8_t m = from[size_t(std::clamp(j, 0, n - 1)) * n + std::clamp(i, 0, n - 1)]) v = m;
+    }
+}
 }

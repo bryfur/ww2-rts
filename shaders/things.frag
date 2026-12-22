@@ -37,6 +37,7 @@ void main() {
         shine = glass * fine;
     } else if (m == 2) base *= 1.0 - 0.14 * (1.0 - smoothstep(0.08, 0.3, foot)) * step(0.55, fract(vWall.z / 0.34));        // rows of tiles
     else if (m == 4) base *= 1.0 - 0.22 * (1.0 - smoothstep(0.05, 0.2, foot)) * step(0.82, fract(vWall.y / 0.3));             // boards
+    if (m == 6 && foot < 0.2) base *= 0.90 + 0.16 * lumps(vec3(vWall.y * 1.7, vWall.z * 3.1, 0.5)) * (1.0 - foot / 0.2) + 0.08 * foot / 0.2;      // courses of stone
     float lit = max(dot(n, frame.sun) * 0.8 + 0.2, 0.0);
     lit *= sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * 0.85);
     vec3 c = base * (vec3(1.35, 1.22, 1.0) * lit + vec3(0.32, 0.38, 0.46) * (0.55 + 0.45 * n.z));

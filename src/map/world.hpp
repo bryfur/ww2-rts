@@ -3,7 +3,9 @@
 #include "codec.hpp"
 #include "land.hpp"
 #include "net.hpp"
+#include <atomic>
 #include <list>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -63,6 +65,23 @@ struct Fort {
     std::vector<double> xy;             // map metres
 };
 
+// A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
+enum class BridgeType : uint8_t { Slab, StoneArch, Timber, Girder, Truss, Concrete, Count };
+enum class BridgeState : uint8_t { Whole, Prepared, Damaged, Blown, Military, Count };    // Prepared: charges laid. Damaged: men and carts only. Military: blown, with a bridge of boats beside it
+struct Bridge {
+    uint64_t id = 0;                    // from its place and kind: the same in every game made with the same europe.net
+    CrossingKind kind = CrossingKind::RoadBridge;       // RoadBridge and RailBridge stand over water; RoadOverRail; RailOverRoad
+    BridgeType type = BridgeType::Slab;
+    BridgeState state = BridgeState::Whole;
+    uint8_t cls = 0;                    // RoadClass of the road
+    uint8_t spans = 1;
+    double x = 0, y = 0;                // middle of the deck
+    float turn = 0, length = 0, width = 0;              // along the deck, radians from east; metres between the banks
+    float deck = 0, below = 0;          // height of the deck, and of the water, rail or road under it, above sea level
+    float tonnes = 0;                   // the heaviest vehicle it carries when whole
+    float carries() const { return state <= BridgeState::Prepared ? tonnes : state == BridgeState::Damaged ? 2.0f : state == BridgeState::Military ? 16.0f : 0.0f; }
+};
+
 class World {
 public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
@@ -78,9 +97,17 @@ public:
     std::vector<Line> rivers(double x0, double y0, double x1, double y1, float narrowest = 0) const;
     std::vector<Line> railBeds(double x0, double y0, double x1, double y1) const;    // with z: above height() the line runs on a bank, below it in a cutting
     std::vector<Crossing> crossings(double x0, double y0, double x1, double y1) const;      // bridges, fords, level crossings in the box
+    // Bridges, their state included. The battle and the campaign set states here for the map to show; whoever keeps the
+    // war saves bridgeStates() and gives it back. Slabs over brooks (under 6 m) are bridges too: ask for `shortest` to skip them.
+    std::vector<Bridge> bridges(double x0, double y0, double x1, double y1, float shortest = 0) const;
+    bool bridge(uint64_t id, Bridge& out) const;
+    void setBridge(uint64_t id, BridgeState s);
+    std::vector<std::pair<uint64_t, BridgeState>> bridgeStates() const;                    // all that are not whole, by id
+    void setBridgeStates(const std::vector<std::pair<uint64_t, BridgeState>>& all);         // replaces every state
+    uint32_t bridgeChanges() const { return bridgeChanges_; }                               // goes up with every change
     std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
-    float height(double x, double y);                                       // metres, from the stored heights
-    Cover cover(double x, double y);                                        // the main class there, from the stored cover
+    float height(double x, double y) const;                                    // metres, from the stored heights
+    Cover cover(double x, double y) const;                                     // the main class there, from the stored cover
     std::vector<Line> rails() const;                                        // every railway, whole
     bool hasNet() const { return net_.count > 0; }
 
@@ -103,7 +130,7 @@ private:
     struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; };
     const Entry* find(int level, int64_t x, int64_t y) const;
     void decode(const Entry* e, Leaf& out) const;
-    std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y);
+    std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y) const;
     void stored(const Entry* e, int level, uint32_t x, uint32_t y, Tile& out);
     void generated(int level, uint32_t x, uint32_t y, Tile& out);
     void drawLines(int level, uint32_t x, uint32_t y, Tile& out) const;
@@ -131,10 +158,18 @@ private:
     mutable std::list<uint64_t> netOrder_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
     std::vector<Line> rails_;
+    Bridge shape(const Chunk& c, const Crossing& o) const;
+    bool spanned(double x, double y, double ux, double uy) const;      // water, or the deck of a bridge in direction u with water on both sides
+    std::shared_ptr<const std::vector<Bridge>> chunkBridges(int64_t x, int64_t y) const;   // in one square, all as if whole
+    void approaches(double x0, double y0, double cell, const std::vector<std::shared_ptr<const Chunk>>& near, int64_t cx0, int64_t cy0, int64_t cx1, int64_t cy1, Tile& t) const;
+    mutable std::mutex bridgeMutex_;
+    mutable std::unordered_map<uint64_t, std::shared_ptr<const std::vector<Bridge>>> bridgeCache_;
+    std::map<uint64_t, BridgeState> bridgeStates_;
+    std::atomic<uint32_t> bridgeChanges_ = 0;
 
-    std::mutex mutex_;
-    std::list<uint64_t> order_;
-    std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Leaf>, std::list<uint64_t>::iterator>> cache_;
+    mutable std::mutex mutex_;
+    mutable std::list<uint64_t> order_;
+    mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Leaf>, std::list<uint64_t>::iterator>> cache_;
 
     // Line segments by square, thinned out for the coarse levels.
     struct Detail { int level; double thin; std::vector<std::vector<Segment>> squares; };

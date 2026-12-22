@@ -129,7 +129,7 @@ def history(a, c, box, tally):
     then, now = (warp([h + f"hilda{y}.tif"], box, m, "near", gdal.GDT_Byte, 99) // 10 for y in (1939, 2019))
     for g in (then, now):
         g[(g == 7) | (g == 9)] = 0
-    built = warp(["/vsizip/" + h + "ghs1975.zip/GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.tif"], box, m, "bilinear", gdal.GDT_Float32, -1)
+    built = warp([h + "GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.tif"], box, m, "bilinear", gdal.GDT_Float32, -1)
     built = np.clip(np.nan_to_num(built) / 100, 0, 100).astype(np.uint8)            # m2 built in 100 x 100 m
     towns, villages = places(a.hist)
     X, Y = box[0] + (np.arange(m) + 0.5) * R, box[1] + (np.arange(m) + 0.5) * R
@@ -196,29 +196,31 @@ def drained(a, hbox, hn, cbox, cn):
     global DRAINED
     if DRAINED is None:
         DRAINED = json.load(open(a.hist + "/res/list.json")) + json.load(open(a.hist + "/res/mines.json"))
-    files = [f"{a.hist}/res/{q['id']}.tif" for q in DRAINED if q["box"][0] < hbox[2] and q["box"][2] > hbox[0] and q["box"][1] < hbox[3] and q["box"][3] > hbox[1]]
-    if not files:
+    near = [q for q in DRAINED if q["box"][0] < hbox[2] and q["box"][2] > hbox[0] and q["box"][1] < hbox[3] and q["box"][3] > hbox[1]]
+    if not near:
         return None, None
     h, c = np.full((hn, hn), -9999, np.float32), np.zeros((cn, cn), np.uint8)
-    for f in files:                                        # one by one: they have cells of different sizes and may overlap
+    for q in near:                                          # one by one: they have cells of different sizes and may overlap
+        f = f"{a.hist}/res/{q['id']}.tif"
+
         def band(k, box, n, how, typ, nodata):
+            """The part of the grid this one covers: (rows and columns, values)."""
+            r = (box[2] - box[0]) / n
+            i0, i1 = (int(np.clip(math.floor((q["box"][k] - box[0]) / r) + d, 0, n)) for k, d in ((0, -2), (2, 3)))
+            j0, j1 = (int(np.clip(math.floor((q["box"][k] - box[1]) / r) + d, 0, n)) for k, d in ((1, -2), (3, 3)))
+            if i1 <= i0 or j1 <= j0:
+                return np.s_[0:0, 0:0], np.zeros((0, 0))
             v = gdal.Translate("", f, format="VRT", bandList=[k])
-            return gdal.Warp("", v, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how, outputType=typ, dstNodata=nodata,
-                             multithread=False, errorThreshold=0, warpOptions=SAME).ReadAsArray()[::-1]
-        g = band(1, hbox, hn, "bilinear", gdal.GDT_Float32, -9999)
-        h = np.where(g > -9000, g, h)
-        g = band(2, cbox, cn, "near", gdal.GDT_Byte, 255)
-        c = np.where((g > 0) & (g < 255), g, c)
-    # The patches were drawn on coarser cells: shift them about a little so their steps do not show.
-    ys, xs = np.nonzero(c)
-    if len(ys):
-        r = (cbox[2] - cbox[0]) / cn
-        w = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        J, I = np.mgrid[w]
-        X, Y = cbox[0] + (I + 0.5) * r, cbox[1] + (J + 0.5) * r
-        wave = lambda s: (smooth(X, Y, 150, s) - 0.5) * 9 + (smooth(X, Y, 50, s + 1) - 0.5) * 4
-        moved = c[np.clip(J + np.rint(wave(11)).astype(int), 0, cn - 1), np.clip(I + np.rint(wave(13)).astype(int), 0, cn - 1)]
-        c[w] = np.where((c[w] > 0) & (moved > 0), moved, c[w])
+            part = (box[0] + i0 * r, box[1] + j0 * r, box[0] + i1 * r, box[1] + j1 * r)
+            return np.s_[j0:j1, i0:i1], gdal.Warp("", v, format="MEM", dstSRS=WKT, outputBounds=part, width=i1 - i0, height=j1 - j0, resampleAlg=how, outputType=typ, dstNodata=nodata,
+                                                  multithread=False, errorThreshold=0, warpOptions=SAME).ReadAsArray()[::-1]
+        w, g = band(1, hbox, hn, "bilinear", gdal.GDT_Float32, -9999)
+        h[w] = np.where(g > -9000, g, h[w])
+        w, g = band(2, cbox, cn, "near", gdal.GDT_Byte, 255)
+        c[w] = np.where((g > 0) & (g < 255), g, c[w])
+    f = kernels().jitter
+    f.argtypes = [ctypes.c_void_p, ctypes.c_int] + [ctypes.c_double] * 3
+    f(ptr(c), cn, cbox[0], cbox[1], (cbox[2] - cbox[0]) / cn)
     return h, c
 
 

@@ -24,7 +24,7 @@ const vec3 ROOFS[32] = vec3[32](
     vec3(.44,.40,.35), vec3(.37,.31,.26), vec3(.47,.42,.36), vec3(.42,.36,.30),   vec3(.53,.47,.35), vec3(.43,.40,.34), vec3(.39,.36,.32), vec3(.47,.42,.33));
 const vec3 PLASTER[4] = vec3[4](vec3(.72,.67,.57), vec3(.63,.58,.50), vec3(.74,.67,.53), vec3(.60,.52,.44));
 const vec3 CITYROOF[4] = vec3[4](vec3(.40,.27,.22), vec3(.34,.33,.34), vec3(.44,.29,.23), vec3(.37,.35,.34));
-const int COTTAGE = 8, BARN = 9, TOWNHOUSE = 10, TENEMENT = 11, CHURCH = 12, EASTCHURCH = 13, FACTORY = 14, CASTLE = 16;
+const int COTTAGE = 8, BARN = 9, TOWNHOUSE = 10, TENEMENT = 11, CHURCH = 12, EASTCHURCH = 13, FACTORY = 14, CASTLE = 16, BRIDGE = 18;
 
 void main() {
     Thing t = things.t[gl_InstanceIndex];
@@ -40,7 +40,7 @@ void main() {
     vec3 p = v.p * scale;
     float k = float(tint) / 255.0;
     if (v.sway < 0.0) {
-        p.z *= grow;
+        if (kind != BRIDGE) p.z *= grow;
         uint pick = tint & 3u;
         vec3 wall = WALLS[style * 4 + int(pick)], roof = ROOFS[style * 4 + int(tint >> 2 & 3u)];
         if (kind >= TOWNHOUSE) {
@@ -53,6 +53,10 @@ void main() {
         if (kind == FACTORY) wall = (tint & 1u) != 0u ? vec3(.50,.29,.23) : vec3(.56,.40,.31);
         int m = int(v.c.x + 0.5);
         vec3 col = m == 2 ? roof : m == 3 ? vec3(.36,.27,.23) : m == 4 ? mix(vec3(.36,.31,.26), vec3(.48,.42,.34), k) : m == 6 && kind != CHURCH && kind != 17 ? vec3(.56,.54,.49) : wall;
+        if (m == 7) col = mix(vec3(.36,.40,.37), vec3(.46,.42,.37), k * step(0.5, fract(k * 9.0)));       // painted iron, some of it rusty
+        if (m == 8) col = vec3(.44,.42,.39);
+        if (m == 9) col = vec3(.33,.27,.23);
+        if (kind == BRIDGE && m == 6) col = mix(vec3(.55,.51,.43), vec3(.50,.47,.42), k);
         vColour = col * (0.88 + 0.24 * float(tint >> 4) / 15.0);
         vWall = vec4(v.c.x, v.c.yz * scale, 0.0);
     } else {

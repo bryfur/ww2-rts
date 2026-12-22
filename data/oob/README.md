@@ -46,15 +46,19 @@ ready on 1 September; outline: later).
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
 | `positions_1940-05-10.tsv`, `positions_forts_1940-05-10.tsv` | The same for the west on 10 May 1940, from the Dutch coast to the Swiss border; Dutch and Belgian lines and forts, the works of the Maginot line and of the Alps one by one |
 | `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
-| `units_1936-01-01.tsv`, `positions_1936-01-01.tsv`, `division_types_1936.tsv` | The armies of Europe in peace on 1 January 1936, their garrisons and their war establishments; 621 rows, 448 garrisons. See "1936" |
+| `units_1936-01-01.tsv`, `positions_1936-01-01.tsv`, `division_types_1936.tsv` | The armies of Europe in peace on 1 January 1936, their garrisons and their war establishments; 640 rows, 739 garrisons. See "1936" |
+| `air_units_1936-01-01.tsv`, `corps_troops_1936-01-01.tsv`, `corps_troop_types_1936.tsv` | Air units and corps troops of that day for Germany, France, Britain, the Soviet Union, Czechoslovakia and Poland; columns as in the files of 1939 |
 | `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
-| `spain_1936-07.tsv` | The garrisons of Spain in July 1936 and the side each ended on |
+| `spain_1936-07.tsv` | The garrisons of Spain in July 1936 by regiment, the brigade or division above each (`parent`), and the side each ended on |
 | `spain_armies.tsv`, `spain_aid.tsv` | The two armies of the civil war at seven moments; foreign help, giver by giver |
 | `raising.tsv` | Every German division and infantry regiment to September 1939: when raised, where, and which formations gave the cadre |
 | `growth_1936_1939.tsv` | What the armies took to grow, step by step: men, officers, arms, months, law |
 | `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
 | `officers.tsv`, `purge_1937.tsv` | Officers and sergeants of the armies and what the schools gave; the Soviet purge by rank |
-| `forts_years.tsv` | The fortified lines by date: planned, finished, begun |
+| `forts_years.tsv` | The fortified lines by date: planned, finished, begun; the Czechoslovak works zone by zone |
+| `units_1938-10-01.tsv`, `positions_1938-10-01.tsv`, `positions_forts_1938-10-01.tsv`, `division_types_1938.tsv`, `armies_1938.tsv` | Germany, Czechoslovakia and France on 1 October 1938. See "1938" |
+| `company_types_1938.tsv`, `company_layout_1938.tsv` | The companies of the Czechoslovak formations |
+| `air_units_1938-10-01.tsv`, `corps_troops_1938-10-01.tsv`, `corps_troop_types_1938.tsv` | The German and Czechoslovak air force of that day; the Czechoslovak troops of corps and armies |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |
@@ -243,11 +247,30 @@ Files of their own beside those of 1939; no program reads them yet. `tools/oob/c
   is `ger_d2` in 1936. `raising.tsv` uses the ids of 1939 and gives parents in those of 1936.
 - **strength_pct** is what the division has with the colours, of its war establishment in `division_types_1936.tsv`. For the British Territorials it is the men on the roll, for the Swiss next to nothing. The sum of divisions stays under
   `peace_men`: the rest are corps troops, schools, air force and overseas.
-- **How sure.** Germany: garrisons and cadres of every regiment from the Lexikon der Wehrmacht. Soviet rifle divisions: district and establishment from the archive's table for that very day, towns of July 1935. Poland, Austria: Wikipedia's pages of the units, good.
+- **How sure.** Germany: garrisons and cadres of every regiment from the Lexikon der Wehrmacht. Soviet Union: district and establishment of the rifle divisions from the archive's table for that very day; corps, staffs and the garrison of every regiment
+  from the army's own list of 1 July 1935 (`rkka35`). What moved in the half year between is known for the 18th Rifle and the 11th and 16th Cavalry Divisions only. Poland, Austria: Wikipedia's pages of the units, good.
   France: the peace lists of about half the divisions, the rest from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
   Romania, Bulgaria, Greece, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
 - **Dates in `raising.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand.
-- **Not there:** air units and ships of 1936, corps troops, the Czechoslovak army of 1938 below the division, the formations of the civil war in Spain by name, company tables of 1936.
+- **Air units.** `strength` is what a unit of its kind should have, not a count. Germany: base, commander and aircraft of every group and squadron from the unit histories of ww2.dk. Poland: the squadrons of each regiment, sure.
+  Britain: squadrons and aircraft from Wikipedia, a dozen stations from memory (`medium`, `low`). France: fighter, bomber and most reconnaissance groups from the pages of the aircraft types; observation and Africa in sums. Czechoslovakia: `low`, by the numbers
+  the squadrons had in 1938. **Soviet Union: only eight of 32 brigades are in a source by name**; of the others the number of each kind is known for the whole country (63 brigades, 1 January 1937), the places are airfields of 1939 and the share of the west is ours.
+- **Corps troops.** Sure: the German heavy battalions (the light guns alone are in `division_types_1936.tsv`), Polish heavy regiments and armoured battalions, French tank regiments, Soviet corps artillery. `low`: French heavy artillery (the peace list of 1939 set back),
+  British medium artillery (three rows that stand for brigades we cannot name), Czechoslovak heavy artillery. The German tank regiments are all in the three panzer divisions, the cavalry regiments in brigades of `units_1936-01-01.tsv`.
+- **Not there:** ships of 1936, the Soviet artillery of the High Command, engineers and signals of the corps, anti-aircraft regiments, the British Fleet Air Arm, the formations of the civil war in Spain by name, company tables of 1936.
+
+## 1938
+
+The morning of 1 October 1938 as it would have been without Munich, for a test of the bridge between 1936 and 1939 (`docs/prewar.md`). Borders: those of 1936, with Austria in the Reich.
+
+- **Germany.** 46 active and 7 reserve divisions with their men and commanders; the armies of Case Green and how many divisions each had are from the files of the high command (`imt388`) and Haugland. Which division stood in which army is
+  named for a part only; the rest is ours (`low`). 2,608 tanks; the panzer brigade, three regiments and two battalions outside the divisions have no rows. The single-engined fighters are a count of 26 September 1938, of the other groups the
+  number is the sum of all shared out; the bases are those of peace, not the fields of the deployment, except where the histories give them.
+- **Czechoslovakia.** Mobilised and in place: 21 infantry and 4 fast divisions, 12 border sectors, their corps and armies, commanders and seats. Sure for about half of the divisions; for border sectors 33, 36, 37, 39 to 42, Group 2, the 3rd, 9th, 10th, 11th,
+  15th, 17th, 21st and 3rd Fast Division and IV and VII Corps the seat or the regiments are ours (`low`). Men and arms of the companies are ours by the establishment and the sums. The light tank vz. 33 and the armoured car vz. 27 have no row in
+  `vehicles.tsv`. Works: finished ones by zone at a few dates, not month by month. Squadrons: army, corps and aircraft sure, the fields ours.
+- **France.** The garrisons of peace with the men raised after the call-up of 24 September: 38 divisions and 3 fortified regions. No air force, no corps troops.
+- `vojenstvi.cz`, `valka.cz` and `armedconflicts.com` reserve automated reading and were not used.
 
 ## Missing
 

@@ -21,14 +21,14 @@ double at(const Economy& e, const char* month, const char* series) {
     int day = 0;
     readDate(month, day);
     double v = 0;
-    check(size_t(monthOf(day)) < e.months().size() && value(e, e.months()[size_t(monthOf(day))], series, v), std::string("series ") + series);
+    check(e.month(monthOf(day)) && value(e, *e.month(monthOf(day)), series, v), std::string("series ") + series);
     return v;
 }
 double total(const Economy& e, const char* from, const char* to, const char* series) {
     int a = 0, b = 0;
     readDate(from, a), readDate(to, b);
     double s = 0, v = 0;
-    for (int m = monthOf(a); m <= monthOf(b); ++m) value(e, e.months()[size_t(m)], series, v), s += v;
+    for (int m = monthOf(a); m <= monthOf(b); ++m) value(e, *e.month(m), series, v), s += v;
     return s;
 }
 }  // namespace

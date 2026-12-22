@@ -21,7 +21,7 @@ bool gun(int k) { return k == FieldGun || k == HeavyHowitzer; }
 int role(int k) { return k == Fighter || k == Heavyfighter ? int(Role::Fighter) : k == Bomber ? int(Role::Bomber) : k == DiveBomber ? int(Role::Dive) : k == OtherPlane ? int(Role::Recon) : -1; }
 std::string month(int m) {
     static const char* const names[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-    return std::string(names[(m + 8) % 12]) + " " + std::to_string(1939 + (m + 8) / 12);
+    return std::string(names[nation::dateOfMonth(m).month - 1]) + " " + std::to_string(nation::dateOfMonth(m).year);
 }
 constexpr int kDays = 8;                                        // of usual use the depots at the railheads aim to hold. Invented
 constexpr int kFresh = 350;                                    // experience of men from the depots, where a division of 1939 has 500. Invented

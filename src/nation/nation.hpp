@@ -21,7 +21,8 @@ namespace nation {
 struct Date { int year, month, day; };
 int dayOf(Date d);                              // days since 1 September 1939
 Date dateOf(int day);
-int monthOf(int day);                           // months since September 1939
+int monthOf(int day);                           // months since September 1939; before it they are negative
+Date dateOfMonth(int month);                    // its first day
 int daysIn(int year, int month);
 bool readDate(std::string_view text, int& day); // YYYY-MM-DD or YYYY-MM; nothing else
 
@@ -105,6 +106,7 @@ struct Cohort { int born; int64_t men; };       // men of military age and fitne
 constexpr int kLands = 4, kHarvests = 6;
 struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; };       // region: taken as far as this one is held
 struct Data {
+    int begins = 0;                             // the day the files describe: 0 for the war, before it for a start in peace
     std::vector<Land> lands;
     std::vector<Design> designs;
     std::vector<Region> regions;
@@ -259,7 +261,8 @@ public:
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
 
     // To read.
-    const std::vector<Month>& months() const { return months_; }                // finished ones
+    const std::vector<Month>& months() const { return months_; }                // finished ones; the first is that of Data::begins
+    const Month* month(int m) const { const int i = m - monthOf(data->begins); return i >= 0 && size_t(i) < months_.size() ? &months_[size_t(i)] : nullptr; }
     Month now() const { Month m = now_; fill(m); return m; }    // the running one, with what there is today
     const std::vector<Formation>& formations() const { return formations_; }
     int64_t stock(Mat m) const { return stock_[m]; }
@@ -379,7 +382,8 @@ struct Files {
     std::vector<Series> history;
     Schedule others;
 };
-bool load(const std::string& folder, Files& f, std::string& error);
+// start: another beginning than 1 September 1939, "1936-01-01". Its files are in a folder of that name; those it lacks are the same as for the war.
+bool load(const std::string& folder, Files& f, std::string& error, const std::string& start = "");
 std::string findData(const std::string& program);               // data/nation beside the program or above the current folder
 
 // History's decisions of today, and one event. The campaign uses these; what the fronts do and which regions are held it knows itself.

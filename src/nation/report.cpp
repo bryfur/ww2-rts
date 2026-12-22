@@ -29,8 +29,8 @@ std::vector<std::string> Economy::report(const Month& m) const {
     const Data& D = *data;
     std::vector<std::string> out;
     auto say = [&](std::string s) { out.push_back(std::move(s)); };
-    const int year = 1939 + (m.month + 8) / 12, mon = (m.month + 8) % 12 + 1;
-    const Month* before = m.month > 0 && size_t(m.month) <= months_.size() ? &months_[size_t(m.month) - 1] : nullptr;
+    const int year = dateOfMonth(m.month).year, mon = dateOfMonth(m.month).month;
+    const Month* before = month(m.month - 1);
     auto change = [&](int64_t now, int64_t then) -> std::string {
         if (!before || then <= 0) return "";
         int64_t c = (now - then) * 100 / then;
@@ -138,7 +138,7 @@ std::vector<std::string> reckoning(const Economy& e, bool others) {
     if (others) {
         out.push_back("#What others did in the lands of this war");
         std::string whose;
-        for (auto& f : D.facts) if (!f.by.empty()) out.push_back(std::string(kMonth[(f.month + 8) % 12 + 1]) + " " + std::to_string(1939 + (f.month + 8) / 12) + ", " + f.by + ". " + told(f));
+        for (auto& f : D.facts) if (!f.by.empty()) out.push_back(std::string(kMonth[dateOfMonth(f.month).month]) + " " + std::to_string(dateOfMonth(f.month).year) + ", " + f.by + ". " + told(f));
         return out;
     }
     int end = 0;

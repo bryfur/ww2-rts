@@ -321,7 +321,7 @@ private:
         p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
         p.sign(x, y + 22 * s, following() ? "Following the decisions Germany took" : "By your own plan", 13, following() ? kFaint : kBlue);
         const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
-        if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[(m->month + 8) % 12], 1939 + (m->month + 8) / 12), 13, kFaint, Right);
+        if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[dateOfMonth(m->month).month - 1], dateOfMonth(m->month).year), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
     }
 

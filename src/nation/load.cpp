@@ -117,7 +117,7 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
     return false;
 }
 // The establishments that history had, added up from the companies of data/oob: the same that stand on the battlefield.
-bool patterns(const std::string& folder, Data& d, Table& t, std::string& error) {
+bool patterns(const std::string& folder, const std::string& own, Data& d, Table& t, std::string& error) {
     const std::string oob = folder + "/../oob/";
     std::map<std::string, std::vector<std::array<std::string, 3>>> parts;                       // owner: part, its kind, count
     std::map<std::string, std::string> goods[2], kind;          // equipment of a company and of a support unit; economy's kind of a weapon
@@ -133,7 +133,7 @@ bool patterns(const std::string& folder, Data& d, Table& t, std::string& error) 
     for (size_t i = 0; i < t.rows.size(); ++i) kind[t.at(i, "id")] = t.at(i, "kind");
     if (!open(oob + "division_types.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) types[t.at(i, "type")] = {int(t.number(i, "men")), int(t.number(i, "horses")), int(t.number(i, "trucks"))};
-    if (!open(folder + "/establishments.tsv")) return false;
+    if (!open(own)) return false;
     std::vector<uint8_t> real(d.types.size());
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Pattern w;
@@ -177,12 +177,14 @@ bool patterns(const std::string& folder, Data& d, Table& t, std::string& error) 
 }
 }  // namespace
 
-bool load(const std::string& folder, Files& f, std::string& error) {
+bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
     Data& d = *f.data;
+    if (!start.empty() && !readDate(start, d.begins)) { error = "no such start: " + start; return false; }
+    auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
     Table t;
     // Before the next file is read, the last one must have been sound.
-    auto open = [&](const char* name) { if (!t.wrong.empty()) { error = t.wrong; return false; } t = Table(); return !*name || t.read(folder + "/" + name, error); };
+    auto open = [&](const char* name) { if (!t.wrong.empty()) { error = t.wrong; return false; } t = Table(); return !*name || t.read(at(name), error); };
     std::vector<const int64_t*> given;
 
     if (!open("start.tsv")) return false;
@@ -279,13 +281,13 @@ bool load(const std::string& folder, Files& f, std::string& error) {
     if (d.types.size() > 16) { error = "too many types of division"; return false; }
     for (size_t i = 0; i < t.rows.size(); ++i) if (const std::string b = t.at(i, "becomes"); !b.empty() && (d.types[i].becomes = d.type(b)) < 0) return fail(t, i, "becomes an unknown type " + b);
 
-    if (!patterns(folder, d, t, error)) return false;
+    if (!patterns(folder, at("establishments.tsv"), d, t, error)) return false;
 
     if (!open("pipeline.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day, p = pick(kPlantId, t.at(i, "plant"));
         if (p < 0 || p >= kPlants || !readDate(t.at(i, "month"), day)) return fail(t, i, "bad plant or date");
-        if (monthOf(day) < 1 || monthOf(day) > 23) return fail(t, i, "works on the way must be finished between October 1939 and August 1941");
+        if (const int m = monthOf(day) - monthOf(d.begins); m < 1 || m > 23) return fail(t, i, "works on the way must be finished in the two years after the start");
         d.pipeline.push_back({p, monthOf(day), t.scaled(i)});
     }
 
@@ -330,7 +332,7 @@ bool load(const std::string& folder, Files& f, std::string& error) {
             if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
             Policy probe;
             if (which ? !event(nullptr, nullptr, d, c.key, 0) : !set(probe, d, c.key, 0)) return fail(t, i, "unknown key " + c.key);
-            if (!which && c.day <= 0) set(f.start, d, c.key, c.value);
+            if (!which && c.day <= d.begins) set(f.start, d, c.key, c.value);
             list.push_back(c);
         }
         std::stable_sort(list.begin(), list.end(), [](auto& a, auto& b) { return a.day < b.day; });

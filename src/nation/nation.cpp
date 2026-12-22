@@ -55,10 +55,12 @@ int dayOf(Date d) { return serial(d.year, d.month, d.day) - kStart; }
 int daysIn(int y, int m) { return serial(m == 12 ? y + 1 : y, m == 12 ? 1 : m + 1, 1) - serial(y, m, 1); }
 Date dateOf(int day) {
     Date d{1939, 9, day + 1};
+    while (d.day < 1) { if (--d.month < 1) d.month = 12, --d.year; d.day += daysIn(d.year, d.month); }
     while (d.day > daysIn(d.year, d.month)) { d.day -= daysIn(d.year, d.month); if (++d.month > 12) d.month = 1, ++d.year; }
     return d;
 }
 int monthOf(int day) { Date d = dateOf(day); return (d.year - 1939) * 12 + d.month - 9; }
+Date dateOfMonth(int m) { m += 8 + 12 * 200; return {1939 - 200 + m / 12, m % 12 + 1, 1}; }
 bool readDate(std::string_view t, int& day) {
     auto num = [&](size_t at, size_t n) { int v = 0; for (size_t i = at; i < at + n && i < t.size(); ++i) { if (t[i] < '0' || t[i] > '9') return -1; v = v * 10 + t[i] - '0'; } return v; };
     if ((t.size() != 7 && (t.size() != 10 || t[7] != '-')) || t[4] != '-') return false;
@@ -104,20 +106,21 @@ void Economy::begin(std::shared_ptr<const Data> d) {
     *this = Economy();
     policy = keep, data = std::move(d);
     const Data& D = *data;
+    day_ = D.begins, now_.month = monthOf(day_);
     std::copy(D.stock, D.stock + kMats, stock_);
     std::copy(D.shells, D.shells + kShells, shells_);
     std::copy(D.capacity, D.capacity + kPlants, capacity_);
     std::copy(D.floor, D.floor + kShops, floor_);
     std::copy(D.men, D.men + kPools, men_), std::copy(D.women, D.women + kPools, women_);
     std::copy(D.service, D.service + kServices, service_);
-    for (auto& p : D.pipeline) if (p.month >= 1 && p.month < kAhead) coming_[p.month][p.plant] += p.amount;
+    for (auto& p : D.pipeline) if (const int m = p.month - monthOf(D.begins); m >= 1 && m < kAhead) coming_[m][p.plant] += p.amount;
     for (auto& r : D.regions) held_.push_back(r.held), work_.push_back(r.work);
     for (auto& r : D.routes) route_.push_back(r.open);
     for (auto& c : D.cohorts) cohort_.push_back(c.men);
     for (int s = 0; s < kShops; ++s) {                          // each shop laid out as the first plan asks
         int64_t w = 0;
-        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= 0) w += policy.mix[i];
-        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= 0) tooled_[i] = int32_t(mul(1000, policy.mix[i], w));
+        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= D.begins) w += policy.mix[i];
+        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= D.begins) tooled_[i] = int32_t(mul(1000, policy.mix[i], w));
     }
     int64_t yards = D.get("ships_under_construction");          // months of today's output already on the slips
     for (size_t i = 0; i < D.designs.size(); ++i) {
@@ -137,7 +140,7 @@ void Economy::begin(std::shared_ptr<const Data> d) {
         if (!D.types[size_t(w.type)].air) field_ += f.men;
         formations_.push_back(f);
     }
-    for (int p = 0; p < kPools; ++p) foreign_[p] = part(D.foreign(0), D.foreignShare[p]);
+    for (int p = 0; p < kPools; ++p) foreign_[p] = part(D.foreign(monthOf(D.begins)), D.foreignShare[p]);
 }
 
 int Economy::region(int plant) const {
@@ -219,7 +222,7 @@ void Economy::monthBegins() {
     std::fill(coming_[kAhead - 1], coming_[kAhead - 1] + kPlants, 0), std::fill(floorComing_[kAhead - 1], floorComing_[kAhead - 1] + kShops, 0);
 
     // The month's building: steel, and hands to put it up. First what keeps the works standing, then new ones.
-    if (day_ > 0) {
+    if (day_ > D.begins) {
         int64_t hands = part(workers(Build), 1000 - policy.railTroops) * D.get("steel_per_builder");
         int64_t s = std::min(use_[ForBuilding], hands), upkeep = D.get("upkeep_steel");
         use_[ForBuilding] -= s, now_.steelTo[ForBuilding] = s;
@@ -236,7 +239,7 @@ void Economy::monthBegins() {
     }
 
     // Machines wear out, and the shops that make new ones are counted with the civilian branch.
-    if (day_ > 0 && machines_ < 1000) {
+    if (day_ > D.begins && machines_ < 1000) {
         const int64_t lost = part(1000 - machines_, D.get("machine_wear"));                   // thousandths a month
         for (auto& f : floor_) f -= part(f, lost);
         for (auto& c : capacity_) c -= part(c, lost / 2);
@@ -285,7 +288,7 @@ void Economy::monthBegins() {
     }
 
     // People. Soldiers finish training, the wounded return, recruits leave their work.
-    if (day_ > 0) {
+    if (day_ > D.begins) {
         for (auto& x : shells_) x -= part(x, D.get("shells_wasted"));
         ready_ += training_[0];
         for (int k = 0; k < 5; ++k) training_[k] = training_[k + 1];

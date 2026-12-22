@@ -215,12 +215,6 @@ public:
     // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
     struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; };       // troops: one for each company
     std::vector<Heard> heard;
-    // The same for the table's battle alone; to go when src/sound reads `heard`.
-    // The shots being shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
-    // that what is seen and what is heard are the same thing. For the time from before() to now(), if that is at shotsUntil, seconds.
-    std::vector<sound::Shot> shots;
-    std::vector<sound::Raid> raids;
-    int shotsUntil = -1;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.

@@ -1,5 +1,6 @@
 // The file of models: that a damaged one is refused, and that a whole one is sound. Usage: test_pack [FILE]; without a file it
 // looks where the game looks, and passes if there is none, since the game runs without it too.
+#include <algorithm>
 #include "pack.cpp"
 #include <cstdio>
 #include <cstdlib>
@@ -69,8 +70,8 @@ int main(int argc, char** argv) {
             for (uint32_t k = 0; k < q.indices; ++k) if (index[q.index + k] >= q.vertices) { fail(name + ": an index points outside"); break; }
             for (uint32_t k = 0; k < q.vertices; ++k) if (vertex[size_t(q.vertex) + k].bone[0] >= bones || vertex[size_t(q.vertex) + k].bone[1] >= bones) { fail(name + ": a part or bone that is not there"); break; }
         }
-        const float w = m.foot[3] - m.foot[0], h = m.foot[5] - m.foot[2];
-        if (!(w > 0.05f && w < 120 && h > 0.02f && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
+        const float w = std::max(m.foot[3] - m.foot[0], m.foot[4] - m.foot[1]), h = m.foot[5] - m.foot[2];
+        if (!(w > 0.05f && w < (m.kind == Pack::Ship || m.kind == Pack::Big ? 300 : 120) && h > 0.02f && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
         float at[3], ahead[3], up[3];
         bool fires = false;                                     // limbers and nets are of the same class
         for (uint32_t k = 0; k < m.parts; ++k) fires |= p.parts[m.part + k].moves == Pack::Elevates || p.parts[m.part + k].moves == Pack::Barrel;

@@ -1,9 +1,12 @@
 #include "weather.hpp"
+#include "calendar.hpp"
 #include "codec.hpp"
 #include "land.hpp"
 #include "world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
 
 namespace map {
@@ -12,20 +15,72 @@ namespace { constexpr int kPool = 7 * 365; }                // days of the table
 bool Weather::open(const std::string& path, std::string& error) {
     std::ifstream f(path, std::ios::binary);
     std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    if (b.empty() && (file_ = openSource(path + ".parts"))) {
+        std::vector<uint8_t> room;
+        uint32_t h[6];                                  // two words of magic, the side, the days, the first of them, days to a part
+        const uint8_t* p = file_->read(0, sizeof h, room);
+        if (p) std::memcpy(h, p, sizeof h);
+        if (!p || std::memcmp(h, "WW2SKYP", 8) || h[2] != uint32_t(kSide) || h[4] != 19390101 || h[3] < 2500 || h[3] > 100000 || h[5] != kPart) { file_.reset(), error = path + ".parts is not a weather file of this version"; return false; }
+        parts_.resize((h[3] + kPart - 1) / kPart);
+        if (!(p = file_->read(sizeof h, parts_.size() * sizeof(Part), room))) { file_.reset(), error = path + ".parts is cut short"; return false; }
+        std::memcpy(parts_.data(), p, parts_.size() * sizeof(Part));
+        data_.resize(size_t(h[3]) * kSide * kSide * kFields), here_ = std::make_unique<std::atomic<bool>[]>(parts_.size());
+        days_ = int(h[3]), first_ = -calendar::dayOf(1939, 1, 1);
+        return true;
+    }
     if (b.size() < 24 || std::memcmp(b.data(), "WW2SKY1", 8)) { error = "cannot read " + path; return false; }
     uint32_t h[4];
     std::memcpy(h, b.data() + 8, 16);
     data_.resize(size_t(h[1]) * kSide * kSide * kFields);
     if (h[0] != uint32_t(kSide) || h[2] != 19390101 || h[1] < 2500 || ZSTD_decompress(data_.data(), data_.size(), b.data() + 24, h[3]) != data_.size()) { data_.clear(), error = path + " is not a weather file of this version"; return false; }
-    days_ = int(h[1]), first_ = 243;
+    days_ = int(h[1]), first_ = -calendar::dayOf(1939, 1, 1);
     return true;
 }
-void Weather::start(uint32_t seed, int real) {
+bool Weather::split(const std::string& path, const std::string& to, std::string& error) {
+    Weather w;
+    if (!w.open(path, error) || w.file_) return false;
+    const size_t day = size_t(kSide) * kSide, n = size_t(w.days_ + kPart - 1) / kPart;
+    std::vector<Part> parts(n);
+    std::vector<uint8_t> all;
+    const uint32_t h[4] = {uint32_t(kSide), uint32_t(w.days_), 19390101, kPart};
+    for (size_t k = 0; k < n; ++k) {
+        const size_t from = k * kPart, days = std::min<size_t>(kPart, size_t(w.days_) - from);
+        std::vector<uint8_t> raw, z;
+        for (int f = 0; f < kFields; ++f) { const auto a = w.data_.begin() + long((size_t(f) * size_t(w.days_) + from) * day); raw.insert(raw.end(), a, a + long(days * day)); }
+        z.resize(ZSTD_compressBound(raw.size())), z.resize(ZSTD_compress(z.data(), z.size(), raw.data(), raw.size(), 19));
+        parts[k] = {8 + sizeof h + n * sizeof(Part) + all.size(), uint32_t(z.size()), 0}, all.insert(all.end(), z.begin(), z.end());
+    }
+    std::ofstream f(to, std::ios::binary);
+    f.write("WW2SKYP", 8), f.write(reinterpret_cast<const char*>(h), sizeof h), f.write(reinterpret_cast<const char*>(parts.data()), long(n * sizeof(Part))), f.write(reinterpret_cast<const char*>(all.data()), long(all.size())), f.close();
+    Weather back;
+    const auto end = to.rfind(".parts");
+    if (!f || end == std::string::npos || !back.open(to.substr(0, end), error) || !back.file_) return false;
+    back.rest();
+    return back.data_ == w.data_;
+}
+void Weather::need(int k) const {
+    if (here_[size_t(k)].load(std::memory_order_acquire)) return;
+    const size_t day = size_t(kSide) * kSide, from = size_t(k) * kPart, days = std::min<size_t>(kPart, size_t(days_) - from);
+    std::vector<uint8_t> room, raw(days * day * kFields);
+    const Part& p = parts_[size_t(k)];
+    const uint8_t* b = file_->read(p.at, p.packed, room);
+    if (!b || ZSTD_decompress(raw.data(), raw.size(), b, p.packed) != raw.size()) { fprintf(stderr, "the weather of days %zu to %zu is damaged\n", from, from + days); abort(); }       // a war with other weather would be another war
+    static std::mutex one;
+    std::lock_guard l(one);
+    if (here_[size_t(k)]) return;
+    for (size_t f = 0; f < kFields; ++f) std::memcpy(data_.data() + (f * size_t(days_) + from) * day, raw.data() + f * days * day, days * day);
+    here_[size_t(k)].store(true, std::memory_order_release);
+}
+void Weather::rest() const {
+    if (file_) for (size_t k = 0; k < parts_.size(); ++k) need(int(k));
+}
+void Weather::start(uint32_t seed, int real, int day) {
     std::lock_guard l(mutex_);
-    seed_ = seed, real_ = real, grounds_.clear();
+    seed_ = seed, real_ = real, begin_ = day, grounds_.clear();
 }
 
 float Weather::raw(Field f, int day, int cell) const {
+    if (file_) need(std::clamp(day, 0, days_ - 1) / kPart);
     const auto v = float(data_[size_t(f) * size_t(days_) * kSide * kSide + size_t(std::clamp(day, 0, days_ - 1)) * kSide * kSide + size_t(cell)]);
     switch (f) {
         case Mean: case Least: return v / 2 - 60;
@@ -39,16 +94,17 @@ float Weather::raw(Field f, int day, int cell) const {
 
 // Weeks of eight days, each from a year of its own, run into each other over two days.
 int Weather::source(int day, int& other, float& mix) const {
-    const int own = first_ + day;
+    const int own = first_ + day, late = day - begin_;
+    const bool known = own >= 0 && own < days_;
     other = own, mix = 0;
-    if (day < real_ && own < days_) return own;
+    if (late < real_ && known) return own;
     auto drawn = [&](int week) {
         const uint32_t h = mix32(week, 0, seed_ * 2 + 1);
-        const int season = own % 365 + int(h >> 8) % 11 - 5;
+        const int season = (own % 365 + 365) % 365 + int(h >> 8) % 11 - 5;
         return ((int(h % 7) * 365 + season) % kPool + kPool) % kPool;
     };
-    const int since = day - real_, week = since / 8, in = since % 8;
-    if (in < 2) other = week ? drawn(week - 1) : own < days_ ? own : drawn(week), mix = in ? 0.33f : 0.67f;
+    const int since = late - real_, week = since >= 0 ? since / 8 : -((7 - since) / 8), in = since - week * 8;
+    if (in < 2) other = week ? drawn(week - 1) : known ? own : drawn(week), mix = in ? 0.33f : 0.67f;
     return drawn(week);
 }
 float Weather::value(Field f, int day, int cell) const {
@@ -67,7 +123,7 @@ std::shared_ptr<const Weather::Ground> Weather::ground(int day) const {
         for (auto& g : grounds_) if (g.first == day) return g.second;
     }
     auto g = std::make_shared<Ground>();
-    const int from = std::max(day - 100, -first_);
+    const int from = day - begin_ > 100 || begin_ < -first_ ? day - 100 : std::max(day - 100, -first_);        // not from before the table, unless the war itself begins there
     for (size_t c = 0; c < g->mud.size(); ++c) {
         const int cell = int(c);
         float wet = std::clamp((value(Soil, from, cell) - 0.27f) * 220, 0.0f, 30.0f), frost = 0, cold = 0, snow = value(Snow, from, cell);
@@ -91,14 +147,13 @@ std::shared_ptr<const Weather::Ground> Weather::ground(int day) const {
 }
 
 float Weather::month(double hours) {
-    double d = std::fmod(hours / 24 + 243, 365.25);
-    static constexpr int length[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    for (int m = 0; m < 12; ++m) { if (d < length[m]) return float(m + 1 + d / length[m]); d -= length[m]; }
-    return 12.99f;
+    const int day = int(std::floor(hours / 24));
+    const calendar::Date d = calendar::dateOf(day);
+    return float(d.month + (d.day - 1 + hours / 24 - day) / calendar::daysIn(d.year, d.month));
 }
 
 void Weather::sunAt(double hours, double lon, double lat, float& height, float& turn) {
-    const double rad = 3.14159265358979 / 180, date = 243 + hours / 24, dip = -23.44 * std::cos((date + 10) * 360 / 365.25 * rad) * rad;
+    const double rad = 3.14159265358979 / 180, date = calendar::dayOfYear(int(std::floor(hours / 24))) + hours / 24 - std::floor(hours / 24), dip = -23.44 * std::cos((date + 10) * 360 / 365.25 * rad) * rad;
     const double b = (date - 81) * 360 / 364 * rad, late = 9.87 * std::sin(2 * b) - 7.53 * std::cos(b) - 1.5 * std::sin(b);       // minutes the sundial is fast
     const double noon = hours - 1 + lon / 15 + late / 60, a = (noon - 12) * 15 * rad, l = lat * rad;                             // German time is an hour ahead of Greenwich
     const double s = std::sin(l) * std::sin(dip) + std::cos(l) * std::cos(dip) * std::cos(a);
@@ -129,7 +184,7 @@ Sky Weather::look(double hours, double x, double y, int slip) const {
     const int quarter = std::clamp(int(h / 6), 0, 3);
     auto share = [&](int c, int d, int q) {
         float sum = 0, mine = 0;
-        for (int k = 0; k < 4; ++k) { const float r = unit32(mix32(c, (d + slip) * 4 + k, seed_ + 77)); const float w = r * r * r; sum += w, mine = k == q ? w : mine; }
+        for (int k = 0; k < 4; ++k) { const float r = unit32(mix32(c, (d + slip - begin_) * 4 + k, seed_ + 77)); const float w = r * r * r; sum += w, mine = k == q ? w : mine; }
         return mine / (sum + 1e-4f);
     };
     auto fall = [&](int q) { const int d = q < 0 ? day - 1 : q > 3 ? day + 1 : day; return over([&](int c) { return std::max(0.0f, value(Rain, d + slip, c) - 0.6f) * share(c, d, (q + 4) % 4) / 6; }); };
@@ -149,7 +204,7 @@ Sky Weather::at(double hours, double x, double y) const { return look(hours, x, 
 Sky Weather::forecast(double now, double then, double x, double y) const {
     // A wrong forecast is the right weather a day or two early or late, which is how they mostly went wrong.
     const int lead = std::max(0, int(std::ceil((then - now) / 24)));
-    const auto issued = int(std::floor(now / 24));
+    const auto issued = int(std::floor(now / 24)) - begin_;
     const int region = int((x - kX0) / kRoot * 8) * 8 + int((y - kY0) / kRoot * 8);
     const uint32_t h = mix32(issued * 16 + lead, region, seed_ + 501);
     static constexpr float right[] = {1, 0.8f, 0.65f, 0.5f, 0.4f, 0.33f};

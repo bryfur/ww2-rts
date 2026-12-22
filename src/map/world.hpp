@@ -5,6 +5,7 @@
 #include "net.hpp"
 #include "source.hpp"
 #include <atomic>
+#include <condition_variable>
 #include <list>
 #include <map>
 #include <memory>
@@ -22,8 +23,12 @@ constexpr int kLineReach = 8;           // distances to lines are kept from this
 constexpr int kLineInside = 4;          // ... to this many inside it
 
 enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased = kLineKinds };    // Erased: a road built later, whose trace is wiped off the land
+// New kinds go before kThingKinds; shaders/things.vert knows some of them by number. What each is: kindInfo() below.
 enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, Wall,
-                           Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker, kThingKinds };
+                           Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker,
+                           Stable, Shed, Yard, Well, Rick, Fence, Synagogue, Mosque, Watermill, PostMill, School, Inn, FireStation, TownHall, Manor, Cross,
+                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks, by `variant`
+                           Willow, Alder, Lime, Hedge, Thicket, Fern, Reed, kThingKinds };
 constexpr size_t kThingMost = 26000;    // per tile
 
 struct Reader;
@@ -40,11 +45,25 @@ static_assert(sizeof(Thing) == 16);
 
 inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind); }
 struct Footprint { float x, y; };       // whole length and width on the ground at scale 1, metres, along the shape's own axes
-// What a shape in src/render/shapes.cpp covers; {0, 0} for trees and hedges, which only have a trunk.
-constexpr Footprint footprint(ThingKind k) {
-    constexpr Footprint f[kThingKinds] = {{}, {}, {}, {}, {}, {}, {}, {5.2f, 0.7f}, {11.5f, 7}, {17, 9}, {12.3f, 10}, {15.8f, 13}, {38, 17}, {27, 14}, {50, 28}, {8, 8}, {38, 32}, {11.2f, 8.8f}};
-    return f[k];
-}
+struct KindInfo {
+    const char* name;                   // the first half of a model's name: Cottage_Polish_1
+    Footprint foot;                     // {0, 0} for plants, which only have a trunk
+    bool plant;
+    float tall;                         // of plants: metres at scale 1. 0: the model's own size is right
+    ThingKind like;                     // the older shape of src/render/shapes.cpp that stands in for it; kThingKinds: none, it is only seen as a model
+};
+constexpr ThingKind kNoShape = kThingKinds;
+inline constexpr KindInfo kKindInfos[kThingKinds] = {
+        {"Spruce", {}, true, 17, Spruce}, {"Pine", {}, true, 15.5f, Pine}, {"Broadleaf", {}, true, 13, Broadleaf}, {"Birch", {}, true, 13, Birch}, {"Poplar", {}, true, 21, Poplar}, {"Olive", {}, true, 5.5f, Olive}, {"Bush", {}, true, 2.2f, Bush},
+        {"Wall", {5.2f, 0.7f}, false, 0, Wall}, {"Cottage", {11.5f, 7}, false, 0, Cottage}, {"Barn", {17, 9}, false, 0, Barn}, {"TownHouse", {12.3f, 10}, false, 0, TownHouse}, {"Tenement", {15.8f, 13}, false, 0, Tenement},
+        {"Church", {38, 17}, false, 0, Church}, {"EastChurch", {27, 14}, false, 0, EastChurch}, {"Factory", {50, 28}, false, 0, Factory}, {"Windmill", {8, 8}, false, 0, Windmill}, {"Castle", {38, 32}, false, 0, Castle}, {"Bunker", {11.2f, 8.8f}, false, 0, Bunker},
+        {"Stable", {13, 7}, false, 0, Barn}, {"Shed", {5, 3.5f}, false, 0, kNoShape}, {"Yard", {7, 6}, false, 0, kNoShape}, {"Well", {2, 2}, false, 0, kNoShape}, {"Rick", {5, 5}, false, 0, kNoShape}, {"Fence", {5, 0.3f}, false, 0, kNoShape},
+        {"Synagogue", {20, 15}, false, 0, Tenement}, {"Mosque", {16, 12}, false, 0, EastChurch}, {"Watermill", {14, 10}, false, 0, Barn}, {"PostMill", {7, 7}, false, 0, Windmill}, {"School", {22, 10}, false, 0, TownHouse}, {"Inn", {18, 9}, false, 0, Cottage},
+        {"Firestation", {10, 7}, false, 0, Barn}, {"Townhall", {22, 16}, false, 0, Tenement}, {"Manor", {28, 13}, false, 0, TownHouse}, {"Cross", {1, 1}, false, 0, kNoShape},
+        {"Station", {24, 10}, false, 0, TownHouse}, {"Goodsshed", {20, 9}, false, 0, Barn}, {"Watertower", {8, 8}, false, 0, kNoShape}, {"Signalbox", {6, 4}, false, 0, kNoShape}, {"Monument", {}, false, 0, kNoShape},
+        {"Willow", {}, true, 0, Broadleaf}, {"Alder", {}, true, 0, Broadleaf}, {"Lime", {}, true, 13, Broadleaf}, {"Hedge", {}, true, 0, Bush}, {"Thicket", {}, true, 0, Bush}, {"Fern", {}, true, 0, kNoShape}, {"Reed", {}, true, 0, kNoShape}};
+constexpr const KindInfo& kindInfo(ThingKind k) { return kKindInfos[k]; }
+constexpr Footprint footprint(ThingKind k) { return kindInfo(k).foot; }
 
 struct Tile {
     uint16_t height[kHeightN * kHeightN];
@@ -81,6 +100,22 @@ struct Region {
     float above = -1000;                // the country around is at least this high, metres
 };
 
+// Land that changed hands before the war, and all other land: an area always has one owner (data/map/areas.tsv, europe.areas).
+struct Area {
+    std::string name;
+    std::vector<uint8_t> owners;        // a country's id from each of World::areaDays on, as history had it
+};
+
+// Single buildings known by name, and bridges with parts of their own (data/map/landmarks.tsv).
+struct Landmark {
+    std::string name, model;            // of a bridge: the stem of its spans, SpanX; its piers are PierX
+    bool bridge = false;
+    double x = 0, y = 0;                // map metres, the middle
+    float turn = 0, clear = 0;          // radians from east; metres from the middle kept free of invented things
+    float length = 0, depth = 0, height = 0;
+    int spans = 0;
+};
+
 // A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
 enum class BridgeType : uint8_t { Slab, StoneArch, Timber, Girder, Truss, Concrete, Count };
 enum class BridgeState : uint8_t { Whole, Prepared, Damaged, Blown, Military, Count };    // Prepared: charges laid. Damaged: men and carts only. Military: blown, with a bridge of boats beside it
@@ -95,6 +130,7 @@ struct Bridge {
     float turn = 0, length = 0, width = 0;              // along the deck, radians from east; metres between the banks
     float deck = 0, below = 0;          // height of the deck, and of the water, rail or road under it, above sea level
     float tonnes = 0;                   // the heaviest vehicle it carries when whole
+    const Landmark* known = nullptr;    // the row of World::landmarks that gives its parts, if it is one of those
     float carries() const { return state <= BridgeState::Prepared ? tonnes : state == BridgeState::Damaged ? 2.0f : state == BridgeState::Military ? 16.0f : 0.0f; }
 };
 
@@ -123,6 +159,8 @@ public:
     void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only, rivers cut in: no lines, trees or raised woods
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
+    uint64_t sum() const { return sum_; }                       // of the tables of all files that shape the land: another map, another number
+    std::string folder;                                         // where its files lie, with the slash
 
     // What the battle and the campaign may ask about the ground. Any thread. All in map metres; whole lines come cut at
     // 8 km squares, each piece with the `id` of its line. Empty when europe.net is missing.
@@ -147,8 +185,19 @@ public:
 
     Look look(double x, double y) const;                                    // building style, field layout, trees; from europe.land
 
+
+    // Who holds the land in peace. An area belongs to a state because somebody set it so, never because a date has come; `ownersOn` only says how
+    // it was in history, for a start. Days are those of src/calendar.hpp: 1 January 1936 is 0.
+    std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
+    void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
+    uint8_t areaAt(double x, double y) const;                               // 0 sea or nobody's, 255 off the map
+    uint32_t ownerChanges() const { return ownerChanges_; }
+    std::vector<Area> areas;            // [0] unused
+    std::vector<int> areaDays;
+
     uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
 
+    std::vector<Landmark> landmarks;
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::vector<Country> countries;
     std::vector<Place> places;                  // most important first
@@ -166,7 +215,7 @@ private:
         std::vector<uint8_t> pair, frac;
         int n = 0;                              // cover cells along the side, without the border
     };
-    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; };
+    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank, one = 0, other = 0; };     // one, other: of a border, the areas it parts
     const Entry* find(int level, int64_t x, int64_t y) const;
     void decode(const Entry* e, Leaf& out) const;
     std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y) const;
@@ -186,6 +235,13 @@ private:
     void openWorks(const std::string& path);
     void openBases(const std::string& path);
     void openRegions(const std::string& path);
+    void openAreas(const std::string& path, const std::string& table);
+    void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);
+    std::vector<uint8_t> area_, asOf1939_;                                  // by kilometre: area; the owner on 1 September 1939, for how people build
+    std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_
+    mutable std::mutex areaMutex_;
+    std::atomic<uint32_t> ownerChanges_ = 0;
+    void openLandmarks(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 
@@ -194,10 +250,14 @@ private:
     const Entry* entries_ = nullptr;
     uint32_t count_ = 0;
     int leaf_ = kLeaf;
+    uint64_t sum_ = 0;
+    void add(const void* data, size_t bytes);       // to sum_
 
     struct Net { std::unique_ptr<Source> file; std::vector<uint8_t> index; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;
     mutable std::mutex netMutex_;
     mutable std::list<uint64_t> netOrder_;
+    mutable std::vector<uint64_t> netComing_;           // being read
+    mutable std::condition_variable netCame_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
     std::vector<Line> rails_;
     Bridge shape(const Chunk& c, const Crossing& o) const;

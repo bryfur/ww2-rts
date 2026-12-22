@@ -1,6 +1,7 @@
 // Checks the map file against itself: neighbours agree along their edges, generated tiles sit on stored ones,
 // known places are at the right height, and the projection inverts. Prints the cost of loading a tile.
 #include "world.hpp"
+#include "calendar.hpp"
 #include "parts.hpp"
 #include <algorithm>
 #include <chrono>
@@ -75,7 +76,8 @@ int main(int argc, char** argv) {
             {"roads by Stalingrad, km", 44.5, 48.7, 8000, RoadClass::Secondary, 10, 400}, {"no roads in the North Sea, km", 3, 56, 9000, RoadClass::Track, 0, 0}};
         for (auto& q : road) { double km = at(q.lon, q.lat, q.r, [&](double a0, double b0, double a1, double b1) { return length(w.roads(a0, b0, a1, b1, q.least)); }); check(km >= q.lo && km <= q.hi, q.n, km); }
         struct { const char* n; double lon, lat, r, lo, hi; } river[] = {{"Vistula at Warsaw, width m", 21.03, 52.24, 1200, 200, 900}, {"Rhine at Cologne, width m", 6.965, 50.94, 900, 250, 600},
-            {"Volga at Ulyanovsk without its reservoir, width m", 48.50, 54.32, 6000, 300, 1200}, {"Liswarta by Krzepice, width m", 18.73, 50.975, 2500, 2, 30}};
+            {"Volga at Ulyanovsk without its reservoir, width m", 48.50, 54.32, 6000, 300, 1200}, {"Dnieper under the later Kremenchuk reservoir, width m", 32.8, 49.2, 6000, 250, 1300}, {"Vistula at Plock without its reservoir, width m", 19.69, 52.535, 1500, 200, 900},
+            {"Danube at the Iron Gate without its dam, width m", 22.3, 44.65, 5000, 200, 1200}, {"Rhine at Breisach, width m", 7.575, 48.03, 2500, 60, 400}, {"Liswarta by Krzepice, width m", 18.73, 50.975, 2500, 2, 30}};
         for (auto& q : river) { double wide = 0; for (auto& l : at(q.lon, q.lat, q.r, [&](double a0, double b0, double a1, double b1) { return w.rivers(a0, b0, a1, b1); })) wide = std::max(wide, double(l.width)); check(wide >= q.lo && wide <= q.hi, q.n, wide); }
         size_t kinds[int(CrossingKind::Count)] = {};
         for (auto& c : at(18.95, 50.95, 20000, [&](double a0, double b0, double a1, double b1) { return w.crossings(a0, b0, a1, b1); })) ++kinds[int(c.kind)];
@@ -118,6 +120,20 @@ int main(int argc, char** argv) {
         check(pieces > 0 && bed < 16, "railway beds by Mokra: furthest from the ground, m", bed);
         check(pieces > 0 && off / double(pieces) < 3, "railway beds by Mokra: mean distance from the ground, m", off / double(std::max<size_t>(1, pieces)));
     } else printf("      no europe.net: roads not tested\n");
+    constexpr int kWar = calendar::dayOf(1939, 9, 1);           // the days below count from here
+    if (!w.areas.empty()) {     // Who held what before the war, and that putting it back gives September 1939 again.
+        auto who = [&](double lon, double lat) { double x, y; project(lon, lat, x, y); const uint8_t o = w.owner[size_t((y - kY0) / 1000) * w.ownerSide + size_t((x - kX0) / 1000)]; for (auto& c : w.countries) if (c.id == o) return c.name; return std::string("nobody"); };
+        struct { const char* n; double lon, lat; int day; const char* of; } was[] = {{"Vienna, January 1936", 16.37, 48.21, -1339, "Austria"}, {"Vienna, 14 March 1938", 16.37, 48.21, -536, "Germany"}, {"Prague, January 1936", 14.42, 50.09, -1339, "Czechoslovakia"},
+            {"Reichenberg, January 1938", 15.06, 50.77, -608, "Czechoslovakia"}, {"Reichenberg, October 1938", 15.06, 50.77, -325, "Germany"}, {"Teschen beyond the Olza, September 1938", 18.60, 49.68, -345, "Czechoslovakia"}, {"Teschen beyond the Olza, October 1938", 18.60, 49.68, -320, "Poland"},
+            {"Kaschau, October 1938", 21.26, 48.72, -320, "Czechoslovakia"}, {"Kaschau, December 1938", 21.26, 48.72, -260, "Hungary"}, {"Uzhok, January 1939", 23.2, 48.6, -230, "Czechoslovakia"}, {"Uzhok, April 1939", 23.2, 48.6, -140, "Hungary"},
+            {"Brno, February 1939", 16.61, 49.20, -200, "Czechoslovakia"}, {"Brno, April 1939", 16.61, 49.20, -140, "Germany"}, {"Sillein, April 1939", 18.74, 49.22, -140, "Slovakia"}, {"Memel, January 1939", 21.14, 55.71, -230, "Lithuania"}, {"Memel, April 1939", 21.14, 55.71, -140, "Germany"}, {"Danzig, January 1936", 18.65, 54.35, -1339, "Danzig"}};
+        const auto before = w.owner;
+        for (auto& q : was) { w.setOwners(w.ownersOn(kWar + q.day)); const std::string is = who(q.lon, q.lat); check(is == q.of, (std::string(q.n) + ": " + is).c_str(), 0); }
+        w.setOwners(w.ownersOn(kWar));
+        size_t off = 0;
+        for (size_t i = 0; i < before.size(); ++i) off += before[i] != w.owner[i];
+        check(!off, "owners of 1 September 1939 come back, square km that do not", double(off));
+    } else printf("      no europe.areas: owners before 1939 not tested\n");
     {   // Bridges, works and airfields in parts: spans fill the bridge from end to end, whatever its state, and every size is sane.
         double wx, wy, gap = 0;
         project(21.02, 52.25, wx, wy);

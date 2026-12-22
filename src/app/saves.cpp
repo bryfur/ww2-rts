@@ -54,14 +54,14 @@ bool Game::load(const std::string& path, std::string& error) {
     // The campaign comes first: if it refuses, nothing has been touched yet.
     for (size_t i = layers.size(); i-- > 0;) if (!layers[i]->load(*this, f)) return error = "it is from another version", false;
     paused = true;
-    report("loaded, " + std::to_string(int(minutes())));
+    report("loaded, " + std::to_string(int(minutes()) - begins));
     return true;
 }
 
 void Game::newWar() {
     leave();
-    clock(285 * 60), paused = true, formations.clear();
-    for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);
+    clock((begins + 285) * 60), paused = true, formations.clear();
+    for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);       // the campaign sets the clock to the eve of its start
     if (world) startMokra(*world);
     report("new war");
 }

@@ -147,8 +147,8 @@ def kitchen_polish(): return kitchen('KitchenPolish', mats.POLISH, True)
 
 
 def ambulance():
-    """Horse ambulance: a sprung wagon with a high canvas roof for stretchers, red crosses on white; German."""
-    g = Model('Ambulance', stuffs(mats.GREY))
+    """Horse ambulance: a sprung wagon with a high canvas roof for stretchers; German. Plain white panels, no red cross: its use is protected by law (as on axis/ambulances.py)."""
+    g = Model('AmbulanceHorse', stuffs(mats.GREY))
     g.materials['cover'] = lambda: mats.mat.cloth((.60, .585, .50), 'cover', folds=.8)
     h = g.part('hull')
     running_gear(g, h, 1.02, -1.05, .50, .58, .78, lambda w, r: wood_wheel(w, r, .065, 'woodpaint', 12, .08, .30, four=True), bed=.84)
@@ -157,8 +157,7 @@ def ambulance():
     for s in (-1, 1):
         q = .685
         h.box(-.70, -.10, s * q, s * (q + .012), 1.42, 2.0, 'white')
-        h.box(-.48, -.32, s * (q + .012), s * (q + .018), 1.48, 1.94, 'red'); h.box(-.63, -.17, s * (q + .012), s * (q + .018), 1.63, 1.79, 'red')
-    h.box(-.70, -.10, -.30, .30, 2.262, 2.268, 'white'); h.box(-.48, -.32, -.23, .23, 2.268, 2.273, 'red'); h.box(-.63, -.17, -.08, .08, 2.268, 2.273, 'red')
+    h.box(-.70, -.10, -.30, .30, 2.262, 2.268, 'white')
     bench(h, 1.20, 1.28, .54)
     h.box(1.38, 1.62, -.46, .46, .86, .885, 'oldwoody')
     h.box(-2.02, -1.80, -.40, .40, .60, .625, 'oldwoody')

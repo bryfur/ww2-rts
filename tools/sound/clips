@@ -1,0 +1,58 @@
+#!/bin/bash
+# Half a minute each of what the game sounds like, into shots/clip_*.wav, with a picture of where one looks: out of the game
+# itself, played by script, so without a window. On a machine with a graphics card, from the tree's folder:
+#   WW2_DATA=... tools/sound/clips [NAME...]        dawn march village rumble battle voices
+cd "$(dirname "$(readlink -f "$0")")/../.."
+clip() {                                                        # NAME, then the script up to the half minute
+  local n=$1 s; s=$(mktemp)
+  { cat; echo "wait 30"; echo "shot clip_$n"; } > "$s"
+  WW2_HEAR=shots/clip_$n.wav nice -n 19 out/ww2 --size 1280x720 --bare --play "$s" 2>&1 | grep -E "NOBODY|, [0-9][0-9]:|wav:"
+  python3 - "shots/clip_$n.wav" <<'P'
+import sys, wave
+with wave.open(sys.argv[1]) as w: p, d = w.getparams(), w.readframes(w.getnframes())
+n = 30 * p.framerate * 4                                        # the last half minute, faded at both ends
+import array
+a = array.array("h", d[-n - 4 * 2400:-4 * 2400] if len(d) > n + 9600 else d)
+f = p.framerate
+for i in range(f):
+    for c in (0, 1): a[2 * i + c] = a[2 * i + c] * i // f; a[-2 * i - 1 - c] = a[-2 * i - 1 - c] * i // f
+with wave.open(sys.argv[1], "wb") as w: w.setparams(p); w.writeframes(a.tobytes())
+P
+  rm "$s"
+}
+begin="wait 1
+look 19:51 400000
+key 4
+key space"
+for n in ${*:-dawn march village rumble battle voices}; do case $n in
+  dawn) clip dawn <<< "$begin
+until 4:59
+pace 2
+look 18.905:50.966 450
+wait 6" ;;
+  march) clip march <<< "$begin
+until 33:00
+pace 1
+look 18.8027:50.1245 230
+wait 6" ;;
+  village) clip village <<< "$begin
+until 22:40
+pace 1
+look 18.937:50.905 260
+wait 5" ;;
+  rumble) clip rumble <<< "$begin
+until 10:50
+pace 1
+look 19.065:50.975 1500
+wait 4" ;;
+  battle) clip battle <<< "$begin
+until 10:24
+pace 1
+look attack 420
+wait 3" ;;
+  voices) WW2_VOICES=1 clip voices <<< "$begin
+until 33:00
+pace 1
+look 18.8027:50.1245 230
+wait 6" ;;
+esac; done

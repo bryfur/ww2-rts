@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Play the browser build without a screen:  uv run --with playwright tools/webgpu/browse.py [--args "..."] [--software] [--script FILE] [--out DIR]
 Starts tools/webgpu/serve.py and a Chromium with a profile of its own, waits for the game, then follows a script, a step a line:
-  wait SECONDS | shot NAME | move X Y | click X Y [left|right|middle] | wheel X Y NOTCHES | drag X Y X2 Y2 [button] | key NAME | hold KEY SECONDS | size W H | canvas | memory | reload
+  wait SECONDS | shot NAME | move X Y | click X Y [left|right|middle] | wheel X Y NOTCHES | drag X Y X2 Y2 [button] | key NAME | hold KEY SECONDS | size W H | war SECONDS (and Space whenever a paper has stopped the clock) | canvas | memory | spent | reload
 Prints what the game says. Ends with 1 if the game stops, does not start, or WebGPU complains."""
 import argparse, glob, os, pathlib, subprocess, sys, tempfile, time, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -16,22 +16,24 @@ a.add_argument("--size", default="1280x720")
 a.add_argument("--out", type=pathlib.Path, default=pathlib.Path("shots/web"))
 a.add_argument("--port", type=int, default=8900)
 a.add_argument("--map", default=os.environ.get("WW2_DATA", str(pathlib.Path.home() / "ww2-data")))
+a.add_argument("--nvidia", action="store_true", help="what an NVIDIA card on Linux needs without a screen")
+a.add_argument("--line", type=float, default=0, help="as if over the internet: megabits a second")
 a.add_argument("--patience", type=float, default=180)
 a = a.parse_args()
 a.out.mkdir(parents=True, exist_ok=True)
 w, h = map(int, a.size.split("x"))
 browser = os.environ.get("CHROMIUM") or sorted(glob.glob(str(pathlib.Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome")))[-1]
 flags = ["--enable-unsafe-webgpu", "--autoplay-policy=no-user-gesture-required", "--mute-audio"]
-flags += ["--use-webgpu-adapter=swiftshader"] if a.software else ["--enable-features=Vulkan", "--use-angle=vulkan", "--ignore-gpu-blocklist"]
+flags += ["--use-webgpu-adapter=swiftshader"] if a.software else ["--use-angle=vulkan", "--ignore-gpu-blocklist"] + ([] if a.nvidia else ["--enable-features=Vulkan"])
 import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # so that the browser and the server end with us
-server = subprocess.Popen([sys.executable, here / "serve.py", "--port", str(a.port), "--map", a.map], stdout=subprocess.DEVNULL)
+server = subprocess.Popen([sys.executable, here / "serve.py", "--port", str(a.port), "--map", a.map, "--line", str(a.line), *(["--models", os.environ["WW2_MODELS"]] if "WW2_MODELS" in os.environ else [])], stdout=subprocess.DEVNULL)
 bad, said = [], []
 t0 = time.time()
 def hear(m):
     t = m.text
     said.append(t)
     if "validation:" in t or t.startswith("ww2: ") or "is lost" in t or "Uncaught" in t: bad.append(t)
-    if len(said) < 400: print(f"{time.time() - t0:6.1f}  {t[:400]}", flush=True)
+    if len(said) < 4000: print(f"{time.time() - t0:6.1f}  {t[:400]}", flush=True)
 def kinds(pid):
     """A process's resident memory by the names its mappings carry, MB; shared files with /dev/shm or memfd are the game's heap and what goes to the graphics card."""
     by, name = {}, ""
@@ -63,8 +65,8 @@ try:
             said.clear()
             page.goto(url)
             until = time.time() + a.patience
-            while not any(s.startswith("playing") for s in said) and not bad and time.time() < until: page.wait_for_timeout(200)
-            if not any(s.startswith("playing") for s in said): bad.append("the game did not start: " + page.inner_text("#word"))
+            while not any(s.startswith("shown") for s in said) and not bad and time.time() < until: page.wait_for_timeout(200)
+            if not any(s.startswith("shown") for s in said): bad.append("the game did not start: " + page.inner_text("#word"))
         for _ in range(50):
             try: page.request.get(f"http://127.0.0.1:{a.port}/index.html"); break
             except Exception: time.sleep(0.1)
@@ -75,6 +77,12 @@ try:
             if not s or bad: continue
             n = [float(x) if x.replace(".", "", 1).lstrip("-").isdigit() else x for x in s[1:]]
             if s[0] == "wait": page.wait_for_timeout(n[0] * 1000)
+            elif s[0] == "war":
+                until, seen = time.time() + n[0], len(said)
+                while time.time() < until and not bad:
+                    page.wait_for_timeout(200)
+                    if any(t.split(" ", 1)[-1].startswith("war held") for t in said[seen:]): page.wait_for_timeout(500); page.keyboard.press("Space")
+                    seen = len(said)
             elif s[0] == "shot": page.screenshot(path=str(a.out / (s[1] + ".png"))); print(f"{time.time() - t0:6.1f}  picture {a.out / (s[1] + '.png')}")
             elif s[0] == "move": page.mouse.move(n[0], n[1])
             elif s[0] == "click": page.mouse.click(n[0], n[1], button=s[3] if len(s) > 3 else "left")
@@ -91,6 +99,9 @@ try:
 
             elif s[0] == "size": page.set_viewport_size({"width": int(n[0]), "height": int(n[1])})
             elif s[0] == "canvas": print(f"{time.time() - t0:6.1f}  canvas {page.evaluate('(() => { const r = canvas.getBoundingClientRect(); return [canvas.width, canvas.height, r.width, r.height, devicePixelRatio, !!document.fullscreenElement].join(\' \') })()')}")
+            elif s[0] == "spent":
+                got = page.request.get(f"http://127.0.0.1:{a.port}/spent").json()
+                print(f"{time.time() - t0:6.1f}  over the line, MB: {sum(got.values()) / 1e6:.1f}: " + ", ".join(f"{k} {v / 1e6:.1f}" for k, v in sorted(got.items(), key=lambda e: -e[1])))
             elif s[0] == "reload": start()
         page.screenshot(path=str(a.out / "last.png"))
         c.close()

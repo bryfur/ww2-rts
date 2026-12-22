@@ -5,6 +5,7 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/deploy.hpp"
+#include "map/memory.hpp"
 #if __has_include("campaign/fights.hpp")
 #include "campaign/fights.hpp"
 #define FIGHTS
@@ -67,7 +68,7 @@ int main(int argc, char** argv) {
     const Campaign start = c;
     uint8_t germany = 0;
     for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") germany = uint8_t(i);
-    while (c.hour < 6) c.step(), say("war", c.hour, c.hash());
+    while (c.since() < 6) c.step(), say("war", c.since(), c.hash());
     auto all = battlefield::clashes(c, germany);
     for (int k = 0; k < std::min(wanted, int(all.size())); ++k) {
         Campaign here = c;
@@ -81,7 +82,7 @@ int main(int argc, char** argv) {
         }
     }
     took("battles of the war");
-    while (c.hour < days * 24) c.step(), say("war", c.hour, c.hash());
+    while (c.since() < days * 24) c.step(), say("war", c.since(), c.hash());
     took("theatre");
 #ifdef FIGHTS
     if (companies) {
@@ -89,13 +90,13 @@ int main(int argc, char** argv) {
         battlefield::Fights fights(world, layout);
         fights.threads = threads;
         size_t most = 0, men = 0;
-        while (c.hour < companies * 24) {
+        while (c.since() < companies * 24) {
             c.step(), fights.until(c.hour * 60, threads), fights.hour(c);
-            say("companies", c.hour, fights.hash(c));
+            say("companies", c.since(), fights.hash(c));
             size_t n = 0;
             for (auto& f : fights.list) n += f.battle->companies.size();
             most = std::max(most, fights.list.size()), men = std::max(men, n);
-            if (c.hour % 24 == 0) printf("  day %d: %zu battles, %zu companies\n", c.hour / 24, fights.list.size(), n), took("a day by companies");
+            if (c.hour % 24 == 0) printf("  day %d: %zu battles, %zu companies, %.0f MB in use\n", c.since() / 24, fights.list.size(), n, memoryInUse()), took("a day by companies");
         }
         printf("  at most %zu battles at once, %zu companies in them\n", most, men);
     }

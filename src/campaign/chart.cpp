@@ -3,6 +3,7 @@
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <queue>
 
 namespace deploy {
@@ -54,12 +55,13 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
         if (auto it = sheets_.find(key); it != sheets_.end()) return it->second.used = ++clock_, it->second.sheet;
     }
     auto s = std::make_shared<Sheet>();
-    s->cover.assign(size_t(N) * N, sim::Water), s->piece.assign(size_t(N) * N, kNone);
+    s->height.assign(size_t(N) * N, 0), s->cover.assign(size_t(N) * N, sim::Water), s->piece.assign(size_t(N) * N, kNone);
     if (x >= 0 && y >= 0 && x < 1 << 10 && y < 1 << 10) {
         static thread_local std::unique_ptr<map::Tile> t;
         if (!t) t = std::make_unique<map::Tile>();
         world_.bare(10, uint32_t(x), uint32_t(y), *t);
         for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
+            s->height[size_t(j * N + i)] = int16_t(t->height[(j + 1) * map::kHeightN + i + 1] - 5000);
             const int k = t->cover[((j + 1) * map::kCoverN + i + 1) * 2] & 15;
             s->cover[size_t(j * N + i)] = k == map::Tree ? sim::Wood : k == map::Built ? sim::Buildings : k == map::Water ? sim::Water : sim::Open;
         }
@@ -113,42 +115,32 @@ const Chart::Sheet& Chart::here(double x, double y, size_t& cell) {
 }
 sim::Cover Chart::cover(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return sim::Cover(s.cover[c]); }
 bool Chart::road(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.piece[c] != kNone; }
-void Chart::ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at) {
-    const int tx = sheetOf(x, map::kX0) - (tiles - 1) / 2, ty = sheetOf(y, map::kY0) - (tiles - 1) / 2;
+void Chart::cut(int tx, int ty, int wide, int high, sim::Ground& g, scenario::Scene& at) {
     at.x = map::kX0 + tx * kSheet, at.y = map::kY0 + ty * kSheet;
-    g.w = g.h = int(tiles * kSheet / 32), g.cell = 32;
+    constexpr int per = int(kSheet / 32);                       // the battle's cells are 32 m; each takes what lies at its middle
+    g.w = wide * per, g.h = high * per, g.cell = 32;
     const size_t n = size_t(g.w) * size_t(g.h);
     g.height.assign(n, 0), g.cover.assign(n, sim::Open), g.edge.assign(n, sim::None);
     int16_t* h = &g.height[0];
-    uint8_t *c = &g.cover[0], *e = &g.edge[0];
-    for (int v = 0; v < g.h; ++v) for (int u = 0; u < g.w; ++u) {
-        size_t from;
-        const Sheet& s = here(at.x + (u + 0.5) * 32, at.y + (v + 0.5) * 32, from);
-        const size_t to = size_t(v) * size_t(g.w) + size_t(u);
-        c[to] = s.cover[from];
-        if (s.cover[from] == sim::Water && s.piece[from] != kNone) e[to] = sim::Crossing;
-    }
-    const int per = g.w / tiles;
-    for (int j = 0; j < tiles; ++j) for (int i = 0; i < tiles; ++i) {
-        const auto high = heights(tx + i, ty + j);
-        for (int v = 0; v < per; ++v) for (int u = 0; u < per; ++u) h[size_t(j * per + v) * size_t(g.w) + size_t(i * per + u)] = (*high)[size_t(int((v + 0.5) * N / per) * N + int((u + 0.5) * N / per))];
+    uint8_t* c = &g.cover[0];
+    int from[per];
+    for (int k = 0; k < per; ++k) from[k] = int((k + 0.5) * 32 * N / kSheet);
+    for (int j = 0; j < high; ++j) for (int i = 0; i < wide; ++i) {
+        const auto s = sheet(tx + i, ty + j);
+        for (int v = 0; v < per; ++v) {
+            const size_t row = size_t(j * per + v) * size_t(g.w) + size_t(i * per), of = size_t(from[v]) * N;
+            for (int u = 0; u < per; ++u) h[row + size_t(u)] = s->height[of + size_t(from[u])], c[row + size_t(u)] = s->cover[of + size_t(from[u])];
+        }
     }
 }
-std::shared_ptr<const Chart::Heights> Chart::heights(int x, int y) {
-    const uint64_t key = uint64_t(uint32_t(y)) << 32 | uint32_t(x);
-    {
-        std::lock_guard lock(mutex_);
-        if (auto it = heights_.find(key); it != heights_.end()) return it->second;
+void Chart::ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at) {
+    const int tx = sheetOf(x, map::kX0) - (tiles - 1) / 2, ty = sheetOf(y, map::kY0) - (tiles - 1) / 2;
+    cut(tx, ty, tiles, tiles, g, at);
+    uint8_t* e = &g.edge[0];
+    for (int v = 0; v < g.h; ++v) for (int u = 0; u < g.w; ++u) {        // roads cross water on bridges
+        const size_t to = size_t(v) * size_t(g.w) + size_t(u);
+        if (std::as_const(g.cover)[to] == sim::Water && road(at.x + (u + 0.5) * 32, at.y + (v + 0.5) * 32)) e[to] = sim::Crossing;
     }
-    auto h = std::make_shared<Heights>(size_t(N) * N, int16_t(0));
-    if (x >= 0 && y >= 0 && x < 1 << 10 && y < 1 << 10) {
-        auto t = std::make_unique<map::Tile>();
-        world_.bare(10, uint32_t(x), uint32_t(y), *t);
-        for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) (*h)[size_t(j * N + i)] = int16_t(t->height[(j + 1) * map::kHeightN + i + 1] - 5000);       // as scenario::Field::cut() has it
-    }
-    std::lock_guard lock(mutex_);
-    if (heights_.size() > 90) heights_.clear();
-    return heights_[key] = h;
 }
 
 // ---- Places ---------------------------------------------------------------------------------------------------
@@ -274,7 +266,12 @@ std::shared_ptr<const Way> Chart::find(Point a, Point b, bool rails) {
     auto out = std::make_shared<Way>();
     out->add(a);
     const double far = dist(a, b);
-    if (far > 60) {
+    bool straight = far <= 60;
+    if (!rails && far < 900) {                                  // across the fields, unless there is water in between
+        straight = true;
+        for (double q = 0; q < far && straight; q += 25) straight = cover(a.x + (b.x - a.x) * q / far, a.y + (b.y - a.y) * q / far) != sim::Water;
+    }
+    if (!straight) {
         const double margin = std::min(4000.0, 500 + far * 0.35);
         const int F = rails || far < 700 ? 1 : 2, M = N / F;     // short ways over cells of 31 m, longer ones of 62
         const double C = kCell * F;
@@ -313,7 +310,7 @@ std::shared_ptr<const Way> Chart::find(Point a, Point b, bool rails) {
         auto cell = [&](Point q) { return int32_t(std::floor((q.y - map::kY0) / C) - double(gy0)) * W + int32_t(std::floor((q.x - map::kX0) / C) - double(gx0)); };
         const int32_t start = cell(a), goal = cell(b);
         const int bx = goal % W, by = goal / W;
-        auto guess = [&](int x, int y) { const int u = std::abs(x - bx), v = std::abs(y - by); return 115 * std::max(u, v) + 47 * std::min(u, v); };        // a little too much: not always the very best way, but found sooner
+        auto guess = [&](int x, int y) { const int u = std::abs(x - bx), v = std::abs(y - by); return 150 * std::max(u, v) + 62 * std::min(u, v); };        // more than the least it can cost: not always the very best way, but found much sooner
         const auto later = std::greater<>();
         sum[size_t(start)] = 0, open.push_back({guess(start % W, start / W), start});
         while (!open.empty()) {

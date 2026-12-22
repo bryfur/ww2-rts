@@ -9,11 +9,29 @@ except ImportError:
     import zstandard
     def pack(b): return zstandard.ZstdCompressor(level=9, write_checksum=True).compress(b)
 
-VERSION = 2
+VERSION = 2                                                     # a section more needs no new number: readers pass over what they do not know
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
-KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big'))}
-NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE = range(1, 14)
+KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
+KINDS['landmark'] = KINDS['big']
+KINDS['broken'] = KINDS['house']                                  # takes the colour of the house that was hit
+NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SIZES, SHADES = range(1, 21)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
+
+def shade(p, idx, kind, height=0.8, cell=0.12):
+    """Where a thing darkens the ground under it: a box, and how much of the box is really covered by what lies low."""
+    t = p[idx.reshape(-1, 3)]
+    low = t[(t[:, :, 2].min(1) < height)]
+    if kind in ('man', 'horse', 'aircraft', 'ship', 'house', 'broken', 'tree', 'landmark') or not len(low): return (0, 0, 0, 0, 0)
+    a, b = low[:, :, :2].min((0, 1)), low[:, :, :2].max((0, 1))
+    n = np.clip(np.ceil((b - a) / cell).astype(int), 1, 400)
+    grid = np.zeros(n + 1, bool)
+    lo, hi = np.floor((low[:, :, :2].min(1) - a) / cell).astype(int), np.ceil((low[:, :, :2].max(1) - a) / cell).astype(int)
+    for (x0, y0), (x1, y1) in zip(lo, hi): grid[x0:max(x1, x0 + 1), y0:max(y1, y0 + 1)] = True
+    # Poles, trails and spades stick out thinly: the box shrinks to the rows and columns that are filled.
+    fx, fy = grid.mean(1), grid.mean(0)
+    xs, ys = np.nonzero(fx > 0.35 * fx.max())[0], np.nonzero(fy > 0.35 * fy.max())[0]
+    x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
+    return (a[0] + x0 * cell, a[1] + y0 * cell, a[0] + x1 * cell, a[1] + y1 * cell, float(np.clip(grid[x0:x1, y0:y1].mean() * 1.5, 0.15, 1)))
 
 def main(out, files):
     names, where = bytearray(), {}
@@ -37,7 +55,7 @@ def main(out, files):
             # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
             # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
             t['drop'] = 0
-            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] not in ('men', 'ships') and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k
@@ -59,7 +77,7 @@ def main(out, files):
             base[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_base_{m + less[k, i]}']; surf[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_surf_{m + less[k, i]}']
 
     skeletons, clips, poses, known, posed = bytearray(), bytearray(), [], {}, 0
-    nclips = 0
+    nclips, kicks, chain, joints = 0, bytearray(), bytearray(), bytearray()
     for k, h in enumerate(heads):
         for i, s in enumerate(h['skeletons']):
             if s['name'] in known:
@@ -68,18 +86,22 @@ def main(out, files):
             known[s['name']] = (len(known), k, i)
             m = files[k][1][f's{i}'].astype(np.float32)
             skeletons += struct.pack('<5I', name(s['name']), len(s['bones']), nclips, len(s['clips']), posed)
-            for c in s['clips']: clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
+            for c in s['clips']: kicks += struct.pack('<f', c.get('kick', -1)); chain += struct.pack('<2I', name(c.get('from', '')), name(c.get('to', ''))); clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
+            for j in s.get('joints') or [[0, 0, 0, 0]] * len(s['bones']): joints += struct.pack('<3fI', *j)
             nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))
 
     models, levels, parts, places, vertices, indices = [], bytearray(), bytearray(), bytearray(), [], []
     nl = np_ = npl = nv = ni = 0
+    tasks, depths, shades, sizes = bytearray(), bytearray(), bytearray(), bytearray()
     seen = {}
     for k, h in enumerate(heads):
         a = files[k][1]
         for j, m in enumerate(h['models']):
             if m['name'] in seen: fail.append(f"{m['name']} is made twice: {seen[m['name']]} and {files[k][0]}"); continue
             seen[m['name']] = files[k][0]
+            depths += struct.pack('<f', m.get('depth', 0)); sizes += struct.pack('<f', m.get('size', 1))
             lo, hi = np.array(m['lo']), np.array(m['hi'])
+            shades += struct.pack('<5f', *shade(lo + a[f'm{j}_v0']['p'] / 65535.0 * np.maximum(hi - lo, 1e-3), a[f'm{j}_i0'], m['kind']))
             rec = (name(m['name']), KINDS[m['kind']], len(m['levels']), known[m['skeleton']][0] if m['skeleton'] else 0xffff, nl, np_, len(m['parts']), npl, len(m['places']), *lo, *np.maximum(hi - lo, 1e-3), *m['footprint'], int(m.get('weight', 10)))
             models.append((m['name'], struct.pack('<IBBH5I3f3f6fI', *rec)))
             for i, l in enumerate(m['levels']):
@@ -111,6 +133,7 @@ def main(out, files):
                 if m['skeleton']:
                     _, q, i = known[m['skeleton']]; b = heads[q]['skeletons'][i]['bones']
                     bone = b.index(p['bone']) if p['bone'] in b else 0
+                tasks += struct.pack('<I', name(p.get('clip', '')))
                 places += struct.pack('<Ii3f3f', name(p['name']), bone if m['skeleton'] else p['part'], *p['at'], *p['ahead']); npl += 1
     if fail:
         for f in fail: print('BAD: ' + f)
@@ -118,7 +141,7 @@ def main(out, files):
 
     sections = [(NAMES, 0, bytes(names)), (MODELS, 0, b''.join(b for _, b in models)), (LEVELS, 0, bytes(levels)), (PARTS, 0, bytes(parts)), (PLACES, 0, bytes(places)), (SKELETONS, 0, bytes(skeletons)),
                 (CLIPS, 0, bytes(clips)), (VERTICES, 0, b''.join(v.tobytes() for v in vertices)), (INDICES, 0, b''.join(i.tobytes() for i in indices)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
-                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS))]
+                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths)), (KICKS, 0, bytes(kicks)), (CHAIN, 0, bytes(chain)), (JOINTS, 0, bytes(joints)), (SIZES, 0, bytes(sizes)), (SHADES, 0, bytes(shades))]
     for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
     body = [pack(s) if s else b'' for _, _, s in sections]
     where = 32 + 32 * len(sections)

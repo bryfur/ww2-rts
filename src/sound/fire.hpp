@@ -22,6 +22,7 @@ struct Shot {
     bool vehicle;                                               // fired by one
     int8_t group;                                               // of the company's weapons, or kind of its vehicles
     uint8_t gun;                                                // which one of those: whoever draws them can say where it stands
+    bool kill = false;                                          // puts a vehicle out of action: set by whoever draws the battle
 };
 Arm armOf(const sim::Weapon& w, sim::Side side, const char* vehicle);       // vehicle: its name, or null for men on foot
 bool small(Arm a);                                              // bullets, not shells

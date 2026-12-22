@@ -4,20 +4,22 @@ cd "$(dirname "$(readlink -f "$0")")/../.."
 WW2_WEBGPU=1 tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
 D=/home/bryan/ww2-data/${MAPS:-out}                  # MAPS=other tries another set of map files
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
-run() { local n=$1; shift; sleep 0.5; { $R timeout "${LIMIT:-170}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
+run() { local n=$1; shift; sleep 0.5; { $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
 for t in out/test_*; do run "$(basename "$t")" "$t"; done
 run battle out/battle --runs 200
 run maptest out/maptest $D/europe.map $D/europe.vec
 LIMIT=400 run ui-test env WW2_MODELS=/none tools/dev/ui-test                  # draws in software: slow when the machine is busy
-run window-test tools/dev/window-test
 run same-maths tools/dev/same-maths                       # nobody uses the system's sine
-run webgpu-test tools/dev/webgpu-test
+LIMIT=400 run webgpu-test tools/dev/webgpu-test
+run squares out/squares --data $D --check                # europe.squares says what the map says; if not, out/squares --data DIR makes it
 run hashes out/hashes --days 2                          # that it runs; against WebAssembly: tools/webgpu/same-war
+wait
+run window-test tools/dev/window-test                      # alone: it draws every model in software, which takes minutes beside the others
 wait
 bad=0
 for e in "$L"/*.exit; do
   n=$(basename "$e" .exit); r=$(cat "$e")
-  [ "$r" = 0 ] && echo "ok    $n" || { bad=1; echo "FAIL  $n ($r)"; tail -8 "$L/$n" | cut -c1-200 | sed 's/^/      /'; }
+  [ "$r" = 0 ] && echo "ok    $n$(grep -m1 -h '^NOTE' "$L/$n" | sed 's/^NOTE:/   NOTE:/')" || { bad=1; echo "FAIL  $n ($r)"; tail -8 "$L/$n" | cut -c1-200 | sed 's/^/      /'; }
 done
 rm -r "$L"
 exit $bad

@@ -15,7 +15,7 @@ const std::map<std::string, std::pair<int, int>> kGroups = {{"kind.rifle", {Rifl
     {"kind.locomotive", {Locomotive, Locomotive}}, {"kind.wagon", {Wagon, Wagon}}, {"tanks", {LightTank, TankHunter}}, {"aircraft", {Fighter, OtherPlane}}};
 }  // namespace
 
-std::string monthName(int m) { char b[32]; std::snprintf(b, sizeof b, "%04d-%02d", 1939 + (m + 8) / 12, (m + 8) % 12 + 1); return b; }
+std::string monthName(int m) { char b[32]; std::snprintf(b, sizeof b, "%04d-%02d", dateOfMonth(m).year, dateOfMonth(m).month); return b; }
 
 bool atEnd(const std::string& s) { return s.rfind("stock.", 0) == 0 || s.rfind("people.", 0) == 0 || s.rfind("service.", 0) == 0 || s.rfind("held.", 0) == 0 || s == "divisions"; }
 
@@ -46,6 +46,8 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "people.foreign") for (int p = 0; p < kPools; ++p) v += double(m.foreign[p]) / 1e6;
     else if (s == "called") v = double(m.called) / 1e3;
     else if (s == "comfort") v = m.comfort;
+    else if (s == "ration") v = m.ration;
+    else if (s == "food.taken") { for (int64_t x : m.food) v += double(x) / 1e6; }
     else if (s == "divisions") v = m.divisions;
     else if (s == "power") v = m.power;
     else if (s == "manned") v = m.manned / 10.0;
@@ -74,11 +76,12 @@ Comparison compare(const Economy& e, const Files& f) {
     std::string last;
     c.text = "The run beside the sourced figures: means by month, or the value at the end of the period for stocks and strengths.\n";
     for (auto& h : f.history) {
-        int to = std::min(h.to, int(e.months().size()) - 1), from = atEnd(h.id) ? to : h.from;
-        if (h.to >= int(e.months().size()) && (atEnd(h.id) || h.from > to)) continue;
+        const int ends = e.months().empty() ? h.from - 1 : e.months().back().month;
+        int to = std::min(h.to, ends), from = atEnd(h.id) ? to : h.from;
+        if (h.from < monthOf(e.data->begins) || (h.to > ends && (atEnd(h.id) || h.from > to))) continue;
         double sum = 0, v = 0;
         bool known = true;
-        for (int m = from; m <= to && known; ++m) known = value(e, e.months()[size_t(m)], h.id, v), sum += v;
+        for (int m = from; m <= to && known; ++m) known = value(e, *e.month(m), h.id, v), sum += v;
         if (!known) { c.text += "no such series: " + h.id + "\n"; continue; }
         Row r{h.id, h.from, h.to, h.value, sum / std::max(1, to - from + 1), &h};
         c.rows.push_back(r);
@@ -114,30 +117,30 @@ Economy run(const Files& f, int until, const std::function<void(Economy&)>& each
 bool fit(const std::string& folder, const Files& f) {
     static const char* const uses[kUses] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil", "building", "export"};
     const Data& D = *f.data;
-    const int months = monthOf(dayOf({1945, 5, 1}));
+    const int first = monthOf(D.begins), months = monthOf(dayOf({1945, 5, 1})) - first;        // the lists below begin with the first month
     // What each branch should turn out in a month, in thousands of marks: pieces of the series times prices.
     std::vector<std::vector<double>> want(kShops, std::vector<double>(size_t(months), 0)), steelWant = want;
-    auto series = [&](const char* id, int m) { double v = -1; for (auto& h : f.history) if (h.id == id && m >= h.from && m <= h.to) v = h.value; return v; };
-    auto shell = [&](int m) { return D.get("shell_price") * D.steelShell(m) / D.steelShell(0); };        // thousands of marks for a thousand tonnes
+    auto series = [&](const char* id, int m) { m += first; double v = -1; for (auto& h : f.history) if (h.id == id && m >= h.from && m <= h.to) v = h.value; return v; };
+    auto shell = [&](int m) { return D.get("shell_price") * D.steelShell(first + m) / D.steelShell(kBase); };        // thousands of marks for a thousand tonnes
     std::vector<Policy> mixes{size_t(months)};
-    { Policy p = f.start; size_t c = 0; for (int m = 0; m < months; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mixes[size_t(m)] = p; } }
+    { Policy p = f.start; size_t c = 0; for (int m = 0; m < months; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= first + m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mixes[size_t(m)] = p; } }
     for (int m = 0; m < months; ++m) {
         double ammo = series("ammo", m);
         // 1944 has one figure for the year. Shells follow steel, so the year is spread half by the sourced steel of each month: ours.
-        if (const double steel = series("steel", m); ammo > 0 && steel > 0 && m >= monthOf(dayOf({1944, 1, 1})) && m <= monthOf(dayOf({1944, 12, 1}))) {
+        if (const double steel = series("steel", m); ammo > 0 && steel > 0 && first + m >= monthOf(dayOf({1944, 1, 1})) && first + m <= monthOf(dayOf({1944, 12, 1}))) {
             double year = 0;
-            for (int k = monthOf(dayOf({1944, 1, 1})), i = 0; i < 12; ++i) year += series("steel", k + i) / 12;
+            for (int k = monthOf(dayOf({1944, 1, 1})) - first, i = 0; i < 12; ++i) year += series("steel", k + i) / 12;
             ammo *= .5 + .5 * steel / std::max(1.0, year);
         }
         want[AmmoShop][size_t(m)] = (ammo < 0 ? 100 : ammo) * double(shell(m));
-        steelWant[AmmoShop][size_t(m)] = (ammo < 0 ? 100 : ammo) * 1e6 * double(D.steelShell(m)) / 1000;
+        steelWant[AmmoShop][size_t(m)] = (ammo < 0 ? 100 : ammo) * 1e6 * double(D.steelShell(first + m)) / 1000;
         for (int s = GunShop; s <= RailShop; ++s) {             // the mix rows are already thousands of marks a month
             double rm = 0, steel = 0;
             for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s) rm += mixes[size_t(m)].mix[i], steel += double(mixes[size_t(m)].mix[i]) * 1000 / double(D.designs[i].price) * double(D.designs[i].steel);
             // New models weigh more in the mix than their price, for the extra work; over the period of a series its pieces count.
-            for (auto& h : f.history) if (h.id == (s == TankShop ? "tanks" : s == PlaneShop ? "aircraft" : "") && m >= h.from && m <= h.to) {
+            for (auto& h : f.history) if (h.id == (s == TankShop ? "tanks" : s == PlaneShop ? "aircraft" : "") && first + m >= h.from && first + m <= h.to) {
                 double pieces = 0;
-                for (int k = h.from; k <= std::min(h.to, months - 1); ++k) for (size_t i = 0; i < D.designs.size(); ++i)
+                for (int k = h.from - first; k <= std::min(h.to - first, months - 1); ++k) for (size_t i = 0; i < D.designs.size(); ++i)
                     if (D.designs[i].shop == s && (s == PlaneShop || (D.designs[i].kind >= LightTank && D.designs[i].kind <= TankHunter))) pieces += double(mixes[size_t(k)].mix[i]) * 1000 / double(D.designs[i].price) / (h.to - h.from + 1);
                 if (pieces > 0) rm *= h.value / pieces, steel *= h.value / pieces;
             }
@@ -158,11 +161,11 @@ bool fit(const std::string& folder, const Files& f) {
             double used = 0;
             for (int s = 0; s <= RailShop; ++s) {               // growing takes months, giving floor up does not
                 double floor = 0;
-                for (size_t k = now; k <= then; ++k) floor = std::max(floor, want[size_t(s)][k] * push[size_t(s)][k] / (double(D.productivity(int(k))) / 1000));
+                for (size_t k = now; k <= then; ++k) floor = std::max(floor, want[size_t(s)][k] * push[size_t(s)][k] / (double(D.productivity(first + int(k))) / 1000));
                 p.floor[s] = int(std::lround(std::clamp(floor / total[now] * 1000, 1.0, 600.0))), used += p.floor[s];
             }
             // The civilian branch must at least keep the machines and the forces' own stores going.
-            const double keep = std::clamp(1150 * (total[now] * double(D.get("machine_need")) / 1000 + under[now] * double(D.get("stores_per_man")) / 1000) / (double(D.productivity(m)) / 1000) / total[now], 60.0, 500.0);
+            const double keep = std::clamp(1150 * (total[now] * double(D.get("machine_need")) / 1000 + under[now] * double(D.get("stores_per_man")) / 1000) / (double(D.productivity(first + m)) / 1000) / total[now], 60.0, 500.0);
             if (used > 1000 - keep) for (int s = 0; s <= RailShop; ++s) p.floor[s] = int(p.floor[s] * (1000 - keep) / used);
             p.floor[CivilShop] = int(std::max(keep, 1000 - used));
             double steel = 0;
@@ -170,7 +173,7 @@ bool fit(const std::string& folder, const Files& f) {
             const double rest = std::max(150.0, 1000 - steel);
             // Machines, tools and parts need their steel before anything is built or sold.
             const auto& goods = *std::find_if(D.designs.begin(), D.designs.end(), [](const Design& g) { return g.shop == CivilShop; });
-            const double parts = keep / 1000 * total[now] * double(D.productivity(m)) * double(goods.steel) / double(goods.price) * 1000 / made[now];
+            const double parts = keep / 1000 * total[now] * double(D.productivity(first + m)) * double(goods.steel) / double(goods.price) * 1000 / made[now];
             p.steel[ForCivil] = int(std::max(rest * .4, std::min(parts, 300.0)));
             const double left = std::max(0.0, rest - p.steel[ForCivil]);
             p.steel[ForExport] = int(std::min(double(D.get("export_steel")) / made[now] * 1000, left * .4)), p.steel[ForBuilding] = int(left) - p.steel[ForExport];
@@ -179,13 +182,13 @@ bool fit(const std::string& folder, const Files& f) {
             for (int& x : p.steel) x = int(int64_t(x) * 1000 / std::max(1, all));
         }
         e = run(f, dayOf({1945, 5, 1}), [&](Economy& x) {
-            const int m = std::min(months - 1, monthOf(x.today()));
+            const int m = std::min(months - 1, monthOf(x.today()) - first);
             auto& p = plan[size_t(m)];
             std::copy(p.steel, p.steel + kUses, x.policy.steel), std::copy(p.floor, p.floor + kShops, x.policy.floor), x.policy.comb = comb[size_t(m)];
         });
         double worst = 0, off = 0;
         for (int m = 0; m < months; ++m) {
-            auto& b = e.months()[size_t(m)];
+            auto& b = *e.month(first + m);
             double all = 0;
             for (int64_t x : b.floor) all += double(x);
             under[size_t(m)] = double(b.service[0] + b.service[1] + b.service[2]), total[size_t(m)] = all, made[size_t(m)] = double(b.made[Steel]) * double(D.get("rolled")) / 1000;
@@ -220,7 +223,7 @@ bool fit(const std::string& folder, const Files& f) {
     out << "# Fitted by out/economy --fit\n";
     std::map<std::string, int64_t> was;
     for (int m = 0; m < months; ++m) {
-        auto put = [&](const std::string& key, int64_t v) { auto w = was.find(key); if (w != was.end() && w->second == v) return; was[key] = v; out << monthName(m) << "-01\t" << key << "\t" << v << "\t\tfit\t\n"; };
+        auto put = [&](const std::string& key, int64_t v) { auto w = was.find(key); if (w != was.end() && w->second == v) return; was[key] = v; out << monthName(first + m) << "-01\t" << key << "\t" << v << "\t\tfit\t\n"; };
         for (int u = 0; u < kUses; ++u) put(std::string("steel.") + uses[u], plan[size_t(m)].steel[u]);
         for (int s = 0; s < kShops; ++s) put(std::string("floor.") + uses[s], plan[size_t(m)].floor[s]);
         put("comb", comb[size_t(m)]);

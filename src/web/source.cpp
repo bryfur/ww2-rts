@@ -1,5 +1,6 @@
 // The big map files in a browser: pieces fetched by HTTP ranges, in blocks, with the newest kept in memory; the browser's own cache keeps
 // more on disk. The game runs in a worker and its helpers in more of them, and a worker may wait.
+#include "map/less.hpp"
 #include "map/source.hpp"
 #include <algorithm>
 #include <atomic>
@@ -47,6 +48,7 @@ constexpr uint64_t kBlock = 256 << 10;                  // four or five tiles, n
 constexpr size_t kKeep = 256;                           // blocks in memory: 64 MB
 
 struct Fetched : Source {
+    bool far() const override { return true; }
     std::string path;
     struct Block { std::vector<uint8_t> bytes; bool ready = false; std::list<uint64_t>::iterator place; };
     mutable std::mutex mutex;
@@ -56,6 +58,16 @@ struct Fetched : Source {
 
     // The war is worked out from the same map everywhere, so a piece that does not come may not be left out: ask again, then give up aloud.
     double fetch(uint64_t from, uint64_t to, uint8_t* into) const {
+        static std::atomic<int> urgent = 0;
+        if (!later) { ++urgent; const double n = whole(from, to, into); --urgent; return n; }
+        double n = 0;
+        for (constexpr uint64_t kStep = 1 << 20; from < to; into += std::min(kStep, to - from), from += std::min(kStep, to - from)) {
+            while (urgent) emscripten_thread_sleep(10);
+            n = whole(from, std::min(to, from + kStep), into);
+        }
+        return n;
+    }
+    double whole(uint64_t from, uint64_t to, uint8_t* into) const {
         for (int k = 0;; ++k) {
             const double n = fetched(path, from, to, into);
             if (n >= 0) return n;
@@ -88,7 +100,11 @@ struct Fetched : Source {
     const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>& room) const override {
         if (at > size_ || n > size_ - at) return nullptr;
         room.resize(n);
-        if (n > 4 * kBlock) { fetch(at, at + n, room.data()); return room.data(); }        // an index: once, and not through the blocks
+        if (n > 4 * kBlock) {                                                               // an index, or all the models: once, and not through the blocks
+            if (const auto less = map::readWhole(path + ".index.less"); !less.empty()) if (std::vector<uint8_t> all; less::restore(less, all, at, size_) && all.size() == n) return room = std::move(all), room.data();
+            fetch(at, at + n, room.data());
+            return room.data();
+        }
         for (uint64_t done = 0; done < n;) {
             const uint64_t k = (at + done) / kBlock, in = (at + done) % kBlock, m = std::min<uint64_t>(n - done, kBlock - in);
             const auto b = block(k);

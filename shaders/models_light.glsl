@@ -15,7 +15,23 @@ const uint HOUSE = 5u, TREE = 6u;
 // that share of the points is drawn, so that a bare crown becomes a grey haze through which the ground shows. Returns 1 or 0.
 float twigs(float a, vec2 uv) {
     float coarse = log2(max(length(dFdx(uv)), length(dFdy(uv))) * 2048.0);
-    return step(mix(0.5, 0.04 + 0.92 * unit(hash(ivec2(gl_FragCoord.xy), 6u)), smoothstep(0.3, 1.6, coarse)), a * (1.0 + 0.5 * smoothstep(0.3, 1.6, coarse)));
+    vec2 p = floor(gl_FragCoord.xy) + 5.0 * floor(uv * 8.0);         // an even grain, not a random one, which looks like pepper; another on each of the pictures behind one another
+    float grain = fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+    float far = smoothstep(0.3, 1.6, coarse);
+    return step(mix(0.5, 0.04 + 0.92 * grain, far), mix(a, min(a * 1.5, 0.66), far));       // never a closed crown
+}
+#endif
+#ifdef BROKEN
+// Lumps in space, fixed to the place: smooth noise with knots `cell` metres apart.
+float lump(vec3 p, float cell, uint s) {
+    p /= cell;
+    ivec3 i = ivec3(floor(p)); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    float v[2];
+    for (int k = 0; k < 2; ++k) {
+        uint q = s + uint(i.z + k) * 977u;
+        v[k] = mix(mix(unit(hash(i.xy, q)), unit(hash(i.xy + ivec2(1, 0), q)), f.x), mix(unit(hash(i.xy + ivec2(0, 1), q)), unit(hash(i.xy + ivec2(1, 1), q)), f.x), f.y);
+    }
+    return mix(v[0], v[1], f.z);
 }
 #endif
 vec3 dyed(vec3 c, vec4 t) { return mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))), t.a) * pow(t.rgb * (255.0 / 128.0), vec3(2.2)); }
@@ -27,6 +43,16 @@ void main() {
     if (vUv.z < 0.0) b = vec4(kind == TREE ? vec3(0.05, 0.08, 0.03) : vec3(0.20, 0.19, 0.16), 1.0), s = vec4(0.85, 0.0, 0.9, kind < 2u ? 1.0 : 0.0);      // no textures yet: plain
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
+#ifdef BROKEN
+    // The higher the easier it goes: tiles and straw before walls, and nothing below the sills.
+    float up = vPos.z - uintBitsToFloat(vWhat.w), harm = float(vWhat.x >> 16 & 0xfu) / 15.0;
+    vec3 where = vec3(frame.eye + vPos.xy, up);
+    float hole = lump(where, 2.6, 5u) * 0.62 + lump(where, 0.9, 6u) * 0.27 + lump(where, 0.3, 7u) * 0.11;
+    float open = 0.80 - 0.42 * harm * smoothstep(0.6, 3.2, up);
+    if (hole > open) discard;
+    b.rgb *= mix(0.16, 1.0, smoothstep(0.0, 0.09, open - hole));       // broken edges, sooty
+    if (gl_FrontFacing) b.rgb *= 0.22;                      // the dark inside of it
+#endif
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
     float boughs = 1.0;                                     // bare twigs hold less snow
 #ifdef CUT
@@ -60,7 +86,8 @@ void main() {
     float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
         float k = smoothstep(0.35, 0.75, corner * 0.6 + rough * 0.4);
-        c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
+        if (kind == HOUSE) c = mix(c, c * 0.16 + vec3(0.004), burnt * (0.65 + 0.35 * k));       // walls keep their colour under the soot
+        else c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
         rough = mix(rough, 0.95, burnt), metal *= 1.0 - burnt;
     }
     // What is wet is darker and shines; snow lies on what faces up.

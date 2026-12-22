@@ -99,7 +99,7 @@ def skeleton(arm):
         a, b = act.frame_range
         loop = bool(act.get('loop', not act.name.startswith(('Fall', 'HorseFall'))))
         n = int(min(FRAMES, max(1, round(b - a) + (0 if loop else 1))))
-        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
+        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'kick': float(act.get('kick', -1)), 'from': str(act.get('from', '')), 'to': str(act.get('to', '')), 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
         for i in range(n):
             f = a + (b - a) * (i / n if loop else i / max(1, n - 1))
             s.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
@@ -107,7 +107,11 @@ def skeleton(arm):
     arm.animation_data.action = None
     for q in arm.pose.bones: q.matrix_basis = Matrix.Identity(4)
     parent = [index.get(b.parent.name, -1) if b.parent else -1 for b in bones]
-    return {'name': arm.name, 'bones': [b.name for b in bones], 'parent': parent, 'clips': clips}, np.array(mats or [[np.eye(4)[:3]] * len(bones)], np.float32)
+    def group(b):                                               # what turns with the chest, what with the head, what stays on the ground
+        g = b.get('group') or ('legs' if b.name.lower().startswith(('hips', 'pelvis', 'thigh', 'shin', 'foot', 'toe')) else 'head' if b.name.lower().startswith('head') else 'chest')
+        return {'legs': 0, 'chest': 1, 'head': 2}[g]
+    joints = [[*map(float, b.matrix_local.translation), group(b)] for b in bones]
+    return {'name': arm.name, 'bones': [b.name for b in bones], 'parent': parent, 'joints': joints, 'clips': clips}, np.array(mats or [[np.eye(4)[:3]] * len(bones)], np.float32)
 
 def silhouette(p, axis, lo, size, n=96):
     """Which of n x n cells a set of triangles covers, seen along an axis."""
@@ -179,6 +183,7 @@ def texture(arrays, i, base, surf, cut=False):
     """Compress a base and a surface map into the file. Rows from the top, as the graphics card wants them."""
     b8, s8 = [(np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1] for x in (base, surf)]
     if not cut: b8[..., 3] = 255
+    if b8[..., :3].std() < 1 or (cut and (b8[..., 3] > 127).mean() < 0.01): bad('a texture with nothing on it')
     bm, sm = bc7.mips(b8, True, cut), bc7.mips(s8, False)
     for k, (b, s) in enumerate(zip(bm, sm)): arrays[f't{i}_base_{k}'], arrays[f't{i}_surf_{k}'] = bc7.compress(b), bc7.compress(s)
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}
@@ -198,8 +203,9 @@ def remember(outputs):
                    'files': {os.path.relpath(u, root): hashlib.sha256(open(u, 'rb').read()).hexdigest() for u in sorted(used)}}, f, indent=1)
 remember.outputs, remember.more = [], []
 
-def fingerprint(models, settings):
-    """A number of everything that goes into the bake: shapes, places, properties, materials. The same number, the same file."""
+def fingerprint(models, settings, paint=False):
+    """A number of everything that goes into the bake: shapes, places, properties, materials. The same number, the same file.
+    paint: only of what the textures depend on; places and how parts move are left out."""
     h = hashlib.sha256(json.dumps([VERSION, settings], sort_keys=True, default=str).encode())
     def value(v):
         if isinstance(v, (str, set)): return str(sorted(v)) if isinstance(v, set) else v
@@ -219,9 +225,11 @@ def fingerprint(models, settings):
         return out, sorted((at[l.from_node.name], l.from_socket.identifier, at[l.to_node.name], l.to_socket.identifier) for l in t.links)
     mats = {}
     for coll in models:
-        h.update(json.dumps([coll.name, props(coll)], default=str).encode())
+        h.update(json.dumps([coll.name, coll.get('kind') if paint else props(coll)], default=str).encode())
         for o in sorted(coll.all_objects, key=lambda o: o.name):
-            h.update(json.dumps([o.name, [c.name for c in o.users_collection], o.parent.name if o.parent else '', o.parent_bone, value([x for r in scene.world(o) for x in r]), props(o), [(m.type, m.name) for m in o.modifiers]], default=str).encode())
+            if paint and o.type != 'MESH': continue
+            own = {k: v for k, v in props(o).items() if k in ('part', 'bake_only', 'bake_for', 'cage')} if paint else props(o)
+            h.update(json.dumps([o.name, [c.name for c in o.users_collection], o.parent.name if o.parent and not paint else '', o.parent_bone, value([x for r in scene.world(o) for x in r]), own, [(m.type, m.name) for m in o.modifiers]], default=str).encode())
             if o.type != 'MESH': continue
             me = o.data
             for item, name, kind, n in ((me.vertices, 'co', np.float32, 3), (me.loops, 'vertex_index', np.int32, 1), (me.polygons, 'loop_total', np.int32, 1), (me.polygons, 'material_index', np.int32, 1), (me.corner_normals, 'vector', np.float32, 3)):
@@ -256,6 +264,11 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             remember([path])
             print('%s: nothing has changed, kept (%.0f s)' % (path, time.time() - t0))
             return path
+    # Textures already baked from the very same shapes and materials serve again; only places, joints and the like are written anew.
+    paint, baked = '' if skins or DRAFT or atlas else fingerprint(models, [size, far, kind, ground], True), None
+    if paint and os.path.exists(path) and '--again' not in arguments():
+        a = np.load(path); old = json.loads(bytes(a['header']).decode())
+        if old.get('paint') == paint and len(old['textures']) == 2: baked = ({k: a[k] for k in a.files if k[0] == 't'}, old['textures'])
     mine = {o for m in models for o in m.all_objects}
     header = {'version': VERSION, 'name': name, 'family': family, 'atlas': atlas or '', 'textures': [], 'models': [], 'skeletons': []}
     arrays, work, seen = {}, [], {}
@@ -317,10 +330,12 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         uv = np.empty(len(J.data.loops) * 2, np.float32); J.data.uv_layers[bake.UV].data.foreach_get('uv', uv)
         for (me, _, _), (a, b) in zip(whole, spans):            # a track repeats the UVs of its one link
             (me.uv_layers.get(bake.UV) or me.uv_layers.new(name=bake.UV)).data.foreach_set('uv', np.tile(uv[a * 2:b * 2], bake.links(me) or 1))
+        for (me, _, _), (a, b) in zip(unique, spans): (me.uv_layers.get(bake.UV) or me.uv_layers.new(name=bake.UV)).data.foreach_set('uv', uv[a * 2:b * 2]) if len(me.loops) == b - a else None
+        if baked: arrays.update(baked[0]); header['textures'] = baked[1]
         near_base, near_surf, had = None, None, np.zeros((size, size), bool)
         for k, (coll, P, lod, details, arm, given) in enumerate(work):
             own = [u for u, w in zip(unique, owner) if w == k]
-            if not own: continue
+            if not own or baked: continue
             T = J if len(work) == 1 else joined(own, 'part')[0]
             if len(work) > 1: J.hide_render = True
             rest = []                                           # what is not baked here but throws its shadow
@@ -334,17 +349,17 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             all_p = np.concatenate([bake.corners(T.data)[0].reshape(-1, 3)])
             tall = float(all_p[:, 2].max() - all_p[:, 2].min())
             cage = max([o.get('cage', 0) for o in coll.all_objects] + [0]) or 0.025
-            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft',))
+            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft', 'ship'))
             if near_base is None: near_base, near_surf = b, s
             else:
                 here = cover(T.data, size)
                 near_base[here], near_surf[here] = b[here], s[here]
             for o in rest + src + ([T] if T is not J else []): bpy.data.objects.remove(o)
-        if len(work) > 1:
+        if len(work) > 1 and not baked:
             here = cover(J.data, size, 0)
             near_base, near_surf = bake.spread(near_base, here, size // 48), bake.spread(near_surf, here, size // 48)
         cut = any(m and m.get('cut') for m in J.data.materials)
-        header['textures'].append(texture(arrays, 0, near_base, near_surf, cut))
+        if not baked: header['textures'].append(texture(arrays, 0, near_base, near_surf, cut))
 
         # Coarser levels.
         flat = []
@@ -367,10 +382,10 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             if u.name == bake.UV: F.data.uv_layers.remove(u)
         bake.unwrap(F, far, 66, 0.4)
         uv = np.empty(len(F.data.loops) * 2, np.float32); F.data.uv_layers[bake.UV].data.foreach_get('uv', uv)
-        nears = [joined(lod[0], 'whole')[0] for _, _, lod, *_ in work]
-        fb, fs = bake.project(F.data, whose, [o.data for o in nears], near_base, near_surf, far, reach * 0.05)
+        nears = [] if baked else [joined(lod[0], 'whole')[0] for _, _, lod, *_ in work]
+        if not baked: fb, fs = bake.project(F.data, whose, [o.data for o in nears], near_base, near_surf, far, reach * 0.05)
         for o in nears: bpy.data.objects.remove(o)
-        header['textures'].append(texture(arrays, 1, fb, fs, cut))
+        if not baked: header['textures'].append(texture(arrays, 1, fb, fs, cut))
         for (me, *_), (a, b) in zip(use, spans):
             u = me.uv_layers.get('far') or me.uv_layers.new(name='far')
             u.data.foreach_set('uv', uv[a * 2:b * 2])
@@ -411,7 +426,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
-             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
+             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'depth': float(coll.get('depth', 0)), 'size': float(coll.get('size', 1)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
              'parts': [{'name': p.name, 'kind': p.kind, 'parent': p.parent, 'pivot': list(p.pivot), 'axis': list(p.axis), 'ahead': list(p.ahead), 'size': float(p.size),
                         'stow': [float(v) for v in p.stow], 'arc': [float(v) for v in p.arc]} for p in P], 'places': parts.places_of(coll, P)}
         for i, r in enumerate(raws):
@@ -429,12 +444,12 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         arrays[f's{len(header["skeletons"])}'] = mats; header['skeletons'].append(sk)
         print('%s: %d bones, %d movements' % (n, len(sk['bones']), len(sk['clips'])))
 
-    header['mark'], header['remarks'], header['good'] = mark, remarks, not problems
+    header['mark'], header['paint'], header['remarks'], header['good'] = mark, paint, remarks, not problems
     if problems: header['mark'] = ''
     arrays['header'] = np.frombuffer(json.dumps(header).encode(), np.uint8)
     with open(path + '.new', 'wb') as f: np.savez(f, **arrays)
     os.replace(path + '.new', path)
-    if not atlas:
+    if not atlas and not baked:
         for i, (b, s) in enumerate(((near_base, near_surf), (fb, fs))): picture(os.path.join(folder(family), f'{name}.base{i}.png'), b), picture(os.path.join(folder(family), f'{name}.surface{i}.png'), s[..., :3])
     print('%s: %.0f kB, %.0f s' % (path, os.path.getsize(path) / 1e3, time.time() - t0))
     if sheet and not NOSHEET and not (sheet == 'auto' and atlas):
@@ -470,6 +485,7 @@ def cover(me, size, grow=6):
     have = np.zeros((size, size), bool)
     for t in u * size:
         a, b = np.maximum(np.floor(t.min(0)), 0).astype(int), np.minimum(np.ceil(t.max(0)) + 1, size).astype(int)
+        if (b <= a).any(): continue                             # in a draft the margins may push an island over the edge
         ys, xs = np.mgrid[a[1]:b[1], a[0]:b[0]]
         x, y = xs + 0.5, ys + 0.5
         d = lambda i, j: (t[j, 0] - t[i, 0]) * (y - t[i, 1]) - (t[j, 1] - t[i, 1]) * (x - t[i, 0])

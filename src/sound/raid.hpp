@@ -17,6 +17,7 @@ struct Raid {
     // Real seconds since the bombs of one aircraft struck. They dive one after another over most of a minute.
     float since(int plane, const app::Reel& reel) const { return float(reel.since(tick * 60.0)) - 2.5f - float(plane) * std::max(50 / (float(aircraft) * float(reel.stretch(tick * 60.0))), 0.28f); }
     Point target(int plane) const;                              // from where the raid as a whole falls
+    Point small(int plane, uint32_t which) const;               // from its target: where the four small bombs of a plane fall
     Point aim(const app::Reel& reel) const;                     // where it is flying to, as well as anybody can tell at the moment
     // Until its minute has come an aircraft is where it must be to arrive in time at today's pace. While the pace changes
     // it would race or fly backwards, so it is out of sight then: 0 gone, 1 there.

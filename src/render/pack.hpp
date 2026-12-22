@@ -15,7 +15,7 @@ namespace render {
 
 struct Pack {
     static constexpr uint32_t kVersion = 2;
-    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big };
+    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big, Ship };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
         uint32_t name; uint8_t kind, levels; uint16_t skeleton;         // name: a place in `names`; skeleton 0xffff: none
@@ -31,7 +31,8 @@ struct Pack {
         float ahead[3]; float size;     // size: radius of a wheel, length of a track's link, metres of recoil
         float stowTurn[4], stowMove[3]; // from firing to the road
         float least, most;              // how far a turret or gun turns, radians
-        uint32_t name; float pad[2];
+        uint32_t name;
+        float steers, side;             // not in the file, worked out when it is read: 1 for a wheel that steers; metres to the left of the middle
     };
     struct Place { uint32_t name; int32_t part; float at[3], ahead[3]; };       // part: or the bone, for men
     struct Skeleton { uint32_t name, bones, clip, clips, pose; };       // pose: its first matrix
@@ -46,6 +47,16 @@ struct Pack {
     std::vector<Place> places;
     std::vector<Skeleton> skeletons;
     std::vector<Clip> clips;
+    std::vector<uint32_t> tasks;                                        // for each place the name of what a man does there (Serve, LoadHigh ...), or an empty one
+    struct Joint { float at[3]; uint32_t group; };                      // of each bone, all skeletons one after the other; group: 0 legs, 1 what turns with the chest, 2 the head
+    std::vector<Joint> joints;
+    struct Chain { uint32_t from, to; };                                // for each movement the names of those it begins and ends in, or empty ones
+    std::vector<Chain> chain;
+    std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
+    struct Shade { float box[4], much; };                               // where each model darkens the ground under it: least x, y, most x, y
+    std::vector<Shade> shades;
+    std::vector<float> sizes;                                           // for each model how large it is drawn, with what it holds: women and children share the men's skeleton
+    std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
 
     Pack() = default;
@@ -54,9 +65,13 @@ struct Pack {
     // Reads the tables. False with a reason if there is no such file or it is not ours; then nothing is in it.
     bool open(const std::string& file, std::string& error);
     void close();
+    bool far() const { return file_ && file_->far(); }                  // see map::Source
     int find(std::string_view name) const;                              // -1: not here
     const char* text(uint32_t name) const { return names.data() + name; }
     int clip(int skeleton, std::string_view name) const;                // counted from 0 in `clips`; -1: none
+    // One bit for a part and each that hangs on it (bit 31: all from the 32nd on); for Models::Instance::lost.
+    uint32_t under(int model, int part) const;
+    int part(int model, std::string_view name) const;                   // counted in its model; -1: none
     // Large things, unpacked where they are wanted. Vertices, indices and poses have a size(); pages are pageBytes() long. May be called from several threads.
     enum Large : uint32_t { Vertices = 8, Indices = 9, Poses = 10, Base = 12, Surface = 13 };
     uint64_t size(Large l) const;
@@ -66,10 +81,15 @@ struct Pack {
     // How a thing stands that has no skeleton: what shaders/models.vert does, for one place on it.
     struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians
     bool place(int model, std::string_view name, const Pose& p, float at[3], float ahead[3]) const;
+    // What it stands on: the foremost and rearmost wheels that touch the ground, metres ahead of its middle, and how far out they
+    // are; false if it has none.
+    struct Feet { float front = 0, rear = 0, half = 0; bool tracks = false, steers = false; };
+    bool feet(int model, Feet& out) const;
 
 private:
     const Section* section(uint32_t kind, uint32_t index) const;
     template <class T> bool table(uint32_t kind, std::vector<T>& out);
+    void sides();                                                       // Part::steers and side
     std::unique_ptr<map::Source> file_;
     std::vector<Section> sections_;
     std::unordered_map<std::string, int> byName_;

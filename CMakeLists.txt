@@ -55,8 +55,9 @@ foreach(s terrain things)                      # the same vertices, seen from th
 endforeach()
 
 include(src/maths/maths.cmake)                   # before all that works out the war
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
 target_link_libraries(worldmap PUBLIC maths libzstd.a)
+target_include_directories(worldmap PUBLIC src)
 
 function(area name)                             # a library from src/<name>/
   file(GLOB f CONFIGURE_DEPENDS src/${name}/*.cpp)
@@ -66,14 +67,17 @@ function(area name)                             # a library from src/<name>/
 endfunction()
 area(sim)                                       # the battle: depends on nothing but maths
 target_link_libraries(sim PUBLIC maths)
+include(src/sim/target.cmake)
 area(scenario)                                  # joins the battle to the map
 target_link_libraries(scenario PUBLIC sim worldmap)
 area(nation)                                    # an economy: depends on nothing but maths
 target_link_libraries(nation PUBLIC maths)
 area(campaign)                                  # the whole theatre
 target_link_libraries(campaign PUBLIC scenario sim nation worldmap)
+area(physics)                                   # what follows from a battle to be seen: docs/physics.md
+target_link_libraries(physics PUBLIC sim worldmap maths)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
-target_link_libraries(sound PUBLIC sim worldmap)
+target_link_libraries(sound PUBLIC physics sim worldmap)
 
 # Programs without a window: src/<area>/main_<program>.cpp, and tests: src/<area>/test_<program>.cpp
 set(PROGRAMS battle maptest)
@@ -91,14 +95,14 @@ foreach(m ${mains})
   list(APPEND PROGRAMS ${p}_program)
 endforeach()
 
-file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/vulkan/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp)
+file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/vulkan/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp src/physics/layer/*.cpp)
 list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")
 add_executable(ww2 ${APP} ${SPV_H})
 target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
 target_link_libraries(ww2 PRIVATE sound campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
 target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
 
-foreach(t worldmap sim scenario nation campaign sound ww2 ${PROGRAMS})
+foreach(t worldmap sim scenario nation campaign physics sound ww2 ${PROGRAMS})
   target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
 endforeach()
 install(TARGETS ww2 ${PROGRAMS} DESTINATION .)

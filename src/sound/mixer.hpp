@@ -22,6 +22,7 @@ struct Play {
     float x = 0, y = 0, z = 0;                                  // map metres
     float gain = 1;                                             // peak at 100 m, or as heard if not placed
     float rate = 1;                                             // speed of the recording, and so its pitch
+    float hurry = 1;                                            // divides the time on the way: of a clock that runs fast
     float after = 0;                                            // seconds from now, before it leaves the gun
     float near = 25;                                            // metres: no louder than from here
     float fall = 1;                                             // 1: half as loud at twice the distance; less carries farther
@@ -34,7 +35,7 @@ public:
     // ---- The asking side: one thread ----
     bool play(const Play& p);                                   // false: the ring is full, the sound is lost
     // A continuous sound with a name of its own. Say it every frame it should go on; gain 0 lets it fade and end.
-    bool loop(uint32_t id, const Play& p);
+    bool loop(uint64_t id, const Play& p);
     bool listen(const Listener& l);
     bool hold(bool still);                                      // the battle stands still: its sounds stop where they are
     void volume(Bus b, float v) { volume_[size_t(b)].store(v * v, std::memory_order_relaxed); }     // v is loudness; squared, power
@@ -54,11 +55,11 @@ public:
     static constexpr size_t kBlock = 128;
 
 private:
-    struct Command { enum Op : uint8_t { Start, Loop, Listen, Hold } op; bool still; uint32_t id; Play play; Listener ear; };
+    struct Command { enum Op : uint8_t { Start, Loop, Listen, Hold } op; bool still; uint64_t id; Play play; Listener ear; };
     struct Voice {
         const Sound* sound = nullptr;                           // null: free
         Play p;
-        uint32_t id = 0;                                        // of a loop, 0 for a single sound
+        uint64_t id = 0;                                        // of a loop, 0 for a single sound
         double at = 0;                                          // where in the recording
         double start = 0;                                       // on the clock of its bus, seconds
         bool running = false, dying = false;
@@ -94,7 +95,8 @@ private:
     bool still_ = false;
     float held_ = 0;                                            // 0 battle silent, 1 heard
     float busGain_[size_t(Bus::Count)] = {}, masterGain_ = 0;
-    float level_ = 0, ride_ = 1, power_ = 0;                                // the ear gets used to a loud battle
+    float own_[size_t(Bus::Count)] = {};                        // volumes that count for each voice: the battle's, the troops', the men's
+    float ride_ = 1, power_ = 0;                                // the ear gets used to a loud battle
 
     static constexpr int kLines = 8;
     std::array<std::vector<float>, kLines> line_;               // echo

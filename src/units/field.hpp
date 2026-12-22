@@ -3,6 +3,7 @@
 #pragma once
 #include "cast.hpp"
 #include "land.hpp"
+#include "physics/drive.hpp"
 #include "roads.hpp"
 #include "sim/sim.hpp"
 #include "sound/fire.hpp"
@@ -60,8 +61,10 @@ struct Body {
     bool grooms = false;                        // stands at a horse's flank
     float z = 0, nx = 0, ny = 0;
     bool placed = false;
+    uint32_t rides = 0;                         // render::Models::Instance::pose, of a vehicle
     int16_t host = -1;                          // moves with this item both at the start and at the end
     int32_t route = -1, steps = 0;              // offsets to the left in Track::routes, when something stands in the way
+    int16_t drive = -1;                         // of a vehicle off the road: its way, in Track::drives
     float gone = 0;                             // metres it has moved before this beat, for dust
     float far = 0;                              // and in it
     float reach = 1;                            // the share of the way to its place that it makes in this beat
@@ -70,8 +73,21 @@ struct Body {
     // When it moves within the beat, if that is ours to say: all the time, by bounds, or once to its new place.
     enum Timing : uint8_t { Whole, Bounds, Settle } timing = Whole;
     float need = 1, lot = 0;                    // the share of the beat it takes at its natural speed; its luck
+    // Vehicles: how fast they came into this beat (metres a second), and the shares of dt they take to set off and to stop.
+    float came = 0, up = 0, down = 0;
+    struct Push { float at, lasts, pull; } push[4] = {{-99, 0, 0}, {-99, 0, 0}, {-99, 0, 0}, {-99, 0, 0}};       // setting off and stopping, the last first: seconds of the beat, below 0 before it; metres a second in a second
+    // How much of its way in this beat it has made at f: 0..1.
+    float share(float f) const { const float v = std::clamp((f - t0) / dt, 0.0f, 1.0f); return up > 0 || down > 0 ? physics::eased(v, up, down) : v; }
     // Kept by whoever draws it: legs and wheels turn by the way made on screen, so nobody slides at any pace or size.
     float stride = 0, roll = 0, way = 0;        // steps, metres rolled at its size, and how much of this beat's way that covers
+};
+// What a man did last, on the screen: kept by whoever draws him, so that one movement goes over into the next.
+struct Memory {
+    int16_t clip = -1, was = -1;                // movements of the file: this one, and the one it came from
+    float phase = 0, wasPhase = 0;
+    double since = -1;                          // seconds on screen
+    bool moved = false;                         // he was on the move in the last picture
+    double arrived = -100;                      // when he came to a stop
 };
 // Where a figure was left, at the end of the last beat it was worked out for.
 struct Left {
@@ -97,10 +113,16 @@ struct Track {
     float secs = 60;                            // how long the beat is
     std::vector<Body> bodies;
     std::vector<Left> left_;
+    Spot seen0{0, 0}, seen1{0, 0};              // the middle of its men or fighting vehicles as they are drawn, when the beat begins and ends
+    std::vector<Memory> memory;                 // by item; empty until somebody draws it
     std::vector<float> routes;
+    std::vector<physics::Drive> drives;
+    int driven = 0;                             // how many of them count in this beat
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when
+    int16_t number = 0;                         // of a German tank company: painted on its tanks, before platoon and vehicle
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
+    int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known
     bool anew = true;                           // they were put in their places then, and did not come from where they were left
     int turn = 0;                               // of `kept`
@@ -135,7 +157,7 @@ struct Fallen {
     float most = 1e9f;                          // it is drawn no larger than this
     float x, y, ox, oy;                         // lies at x + ox * drawn size: beside its gun, or along its train
     float heading, aim;
-    float born;                                 // minutes since midnight, 1 September
+    double born;                                // minutes on the calendar
     uint32_t hash;
     uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
     uint32_t who = 0;
@@ -152,7 +174,7 @@ struct Round {
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
-struct Hole { float x, y, size, born; float z = 0; int placed = -100; };
+struct Hole { float x, y, size; double born; float z = 0; int placed = -100; };
 
 class Field {
 public:
@@ -196,8 +218,9 @@ public:
     std::deque<Volley> volleys;                 // the last beats', newest last
     std::vector<Hole> holes;
     std::vector<Party> parties;
+    std::vector<size_t> driven;                 // companies whose vehicles' ways have been worked out anew: whoever wants them takes them and clears this
     std::vector<sound::Raid> raids;
-    int clock = -1;                             // the end of the beat being shown, seconds since midnight, 1 September
+    int clock = -1;                             // the end of the beat being shown, seconds of the calendar
     Land land;
     std::shared_ptr<const Roads> roads;         // none: straight across country
 
@@ -216,6 +239,12 @@ private:
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
+    // Whose shot put which vehicle out of action, and when: verdict.cpp.
+    struct Verdict { int target, kind; bool wrecked; float f; size_t volley; uint32_t shot; };
+    std::vector<Verdict> verdicts_;
+    void judge(const sim::Battle& before, const sim::Battle& now);
+    Round* sentence(int company, int kind, bool wrecked, float& f);
+    void giveWay(Track& t);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
 public:

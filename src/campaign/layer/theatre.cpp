@@ -59,6 +59,7 @@ private:
     bool hours(Game& g, int hour);
     void told(Game& g);                                         // what Fights has to say
     void still(Game& g);                                        // waits for those
+    void put(Game& g, battlefield::Fight& f);                   // this battle on the table
     void lay(Game& g);                                          // the table: which battle the interface wants on it
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
     void obey(Game& g);                                         // commands taken and given back
@@ -76,7 +77,7 @@ private:
     std::unique_ptr<Campaign> war_;
     std::shared_ptr<Ground> ground_;
     std::vector<uint8_t> drawn_;                                // owners already on the map's texture
-    std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, 1939
+    std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, as at the start
     std::vector<Line> lines_;
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
@@ -121,7 +122,7 @@ void Theatre::init(View& v, Game& g) {
     g.runner = [this, &g](int to) { return run(g, to); };
     g.settle = [this, &g] { still(g), lay(g); };
     drawn_ = ground_->home;
-    g.war = war_.get(), g.nation = player_;
+    g.war = war_.get(), g.nation = player_, g.begins = war_->midnight() * 60;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
@@ -165,7 +166,7 @@ void Theatre::begin(Game& g) {
     if (!war_) return;
     still(g);
     war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
-    afresh(g), eve_ = true;                                     // Mokra is laid on the table after this
+    g.eve(war_->start), afresh(g), eve_ = true;                 // Mokra is laid on the table after this
 }
 void Theatre::save(Game& g, savefile::File& f) {
     if (!war_) return;
@@ -173,6 +174,7 @@ void Theatre::save(Game& g, savefile::File& f) {
     const int now = g.seconds();
     f.parts.push_back({"theatre", war_->save()}), fights_->save(f);
     f.parts.push_back({"clock", {uint8_t(now), uint8_t(now >> 8), uint8_t(now >> 16), uint8_t(now >> 24)}});
+    if (!eve_ && g.now()) if (const int id = g.tableKey() - Stand::kBattle; id > 0) f.parts.push_back({"table", {uint8_t(id), uint8_t(id >> 8), uint8_t(id >> 16), uint8_t(id >> 24)}});
     if (eve_ && g.now()) f.parts.push_back({"eve", {1}});       // Mokra stands ready, and the war has not begun
 }
 bool Theatre::load(Game& g, const savefile::File& f) {
@@ -186,10 +188,16 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     fights_ = std::move(fights), fights_->threads = hands_;
     g.leave();                                                  // whatever was being fought belongs to the war that was on the table
     const auto& b = clock->bytes;
+    g.begins = war_->midnight() * 60;
     g.clock(b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24);
     afresh(g), eve_ = f.find("eve") != nullptr;
     if (eve_) g.startMokra(*g.world);
     list(g);
+    // The battle that lay on the table lies there again.
+    if (const savefile::Part* t = f.find("table"); t && t->bytes.size() == 4) if (auto* q = fights_->find(t->bytes[0] | t->bytes[1] << 8 | t->bytes[2] << 16 | t->bytes[3] << 24)) {
+        put(g, *q);
+        g.report("on the table: " + q->name);
+    }
     return true;
 }
 
@@ -201,15 +209,12 @@ bool Theatre::hours(Game& g, int hour) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
         c.step();
-        if (c.hour < 5) continue;                               // war is declared in the hour before
+        if (c.hour <= c.start) continue;                        // war is declared in the first hour
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
             eve_ = false;
             if (auto b = g.laid()) {
-                if (fights_->join(c, b, g.scene)) {             // it stays on the table, under the number it has from now on: until here the key was only a count of tables
-                    auto& f = *std::find_if(fights_->list.begin(), fights_->list.end(), [&](auto& q) { return q.battle == b; });
-                    if (!f.before) f.before = std::make_shared<sim::Battle>(*f.battle);
-                    g.table(Stand::kBattle + f.id, f.before, f.battle, f.scene, g.place), g.report("battle " + g.place + " joined");
-                } else g.leave();
+                if (fights_->join(c, b, g.scene)) put(g, *fights_->find(c.sectors)), g.report("battle " + g.place + " joined");
+                else g.leave();
             }
         }
         fights_->begin(c);
@@ -235,6 +240,11 @@ void Theatre::told(Game& g) {
     fights_->journal.clear(), fights_->notes.clear(), list(g);
 }
 
+void Theatre::put(Game& g, battlefield::Fight& f) {
+    f.watched = true;
+    if (!f.before || f.before->companies.size() != f.battle->companies.size()) f.before = std::make_shared<sim::Battle>(*f.battle);
+    g.table(Stand::kBattle + f.id, f.before, f.battle, f.scene, f.name);
+}
 void Theatre::lay(Game& g) {
     if (!fights_ || eve_) return;
     if (g.focus >= 0) asked_ = true;
@@ -244,9 +254,7 @@ void Theatre::lay(Game& g) {
         g.focus = -1, g.leave();
         return;
     }
-    f->watched = true;
-    if (!f->before || f->before->companies.size() != f->battle->companies.size()) f->before = std::make_shared<sim::Battle>(*f->battle);
-    g.table(want, f->before, f->battle, f->scene, f->name);
+    put(g, *f);
 }
 
 void Theatre::near(const View& v, Game& g) {
@@ -279,8 +287,7 @@ void Theatre::obey(Game& g) {
             if (g.now()) fights_->give(*war_, g.tableKey() - Stand::kBattle), g.leave();
             if ((id = fights_->lead(*war_, who, g.tick()))) {
                 auto* f = fights_->find(id);
-                f->watched = true, f->before = std::make_shared<sim::Battle>(*f->battle);
-                g.table(Stand::kBattle + id, f->before, f->battle, f->scene, f->name);
+                put(g, *f);
                 g.report("battle " + f->name + ": " + std::to_string(f->battle->companies.size()) + " companies");
             }
             names_.clear(), told(g);
@@ -303,7 +310,7 @@ void Theatre::obey(Game& g) {
             b.release(held);
             for (auto& n : b.battalions) if (n.side == g.player) n.held = false;
         }
-        fights_->command(f->id, int(g.player), k.mine);
+        fights_->command(*war_, f->id, player_, k.mine);
         g.report((k.mine ? "command taken: " : "command given back: ") + f->name);
         list(g);
     }
@@ -318,10 +325,11 @@ void Theatre::list(Game& g) {
         for (auto& m : f.members) {
             const bool ours = m.side == g.player;
             if (m.here) (ours ? q.ours : q.theirs).push_back(m.unit);
+            if (ours && war_->units[size_t(m.unit)].nation != player_) continue;          // friends fight for themselves
             auto& s = ours ? q.us : q.them;
             s.men += m.men, s.tanks += m.tanks, s.menNow += m.menNow, s.tanksNow += m.tanksNow;
         }
-        q.mine = f.led == int(g.player);
+        q.mine = f.led == int(player_);
         g.fights.push_back(std::move(q));
     }
     std::stable_sort(g.fights.begin(), g.fights.end(), [](const Game::Fight& a, const Game::Fight& b) { return a.us.menNow + a.them.menNow > b.us.menNow + b.them.menNow; });
@@ -329,7 +337,7 @@ void Theatre::list(Game& g) {
 
 // ---- Whose land -----------------------------------------------------------------------------------------------
 // The map keeps owners by the kilometre, the war by 8 km. Conquered squares are drawn with soft edges, and never spill
-// over a border of 1939 that has not been crossed.
+// over a border of the start that has not been crossed.
 void Theatre::owners(View& v) {
     const Ground& g = *ground_;
     const int side = int(v.world.ownerSide), k = kCell / 1000;

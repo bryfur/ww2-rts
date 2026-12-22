@@ -22,6 +22,7 @@ uint32_t signOf(sim::Branch b) {
     case Branch::Tankette: return 8;
     case Branch::Engineer: return 9;
     case Branch::Train: return 10;
+    case Branch::AntiAir: return 12;                            // 11: those behind the line
     }
     return 0;
 }
@@ -51,6 +52,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     auto chosen = [&](int i) { return open && std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
+        if (field.tracks[i].cast->nameless) continue;            // people on the road, nobody's troops
         if (m.f < 1 ? p.gone() : c.gone()) continue;             // it goes when the picture has shown it go
         const float known = knows(stage, g.player, int(i));
         if (known < 300) continue;

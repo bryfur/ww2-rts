@@ -5,6 +5,7 @@
 // The soft dark place under whatever stands on the ground: finer than the shadow map can be. Six corners for each instance.
 layout(location = 0) out vec3 vPos;
 layout(location = 1) out vec2 vAt;                          // -1..1 over the patch
+layout(location = 3) flat out float vMuch;
 layout(location = 2) flat out vec2 vCore;                   // where it begins to fade
 void main() {
     Instance i = instances.i[gl_InstanceIndex];
@@ -13,7 +14,7 @@ void main() {
     vec3 low = v3(m.low), high = v3(m.high), at = v3(i.at);
     vec2 half_ = 0.5 * (high.xy - low.xy), mid = 0.5 * (high.xy + low.xy);
     if (m.bones > 0u) half_ = m.kind == 0u ? vec2(0.27) : vec2(0.85, 0.28), mid = vec2(0.0);        // feet, not outstretched arms
-    if (m.kind == 2u) half_ = min(half_, vec2(0.8, 0.9)), mid = vec2(0.0);      // a gun's wheels, not its trails
+    vMuch = m.bones > 0u ? 1.0 : v3(m.low).z;                // how much of the box is really covered
     float soft = m.bones > 0u ? 0.28 : 0.45;
     vec3 up = vec3(unpackSnorm2x16(i.up), 0.0);
     up.z = sqrt(max(0.05, 1.0 - dot(up.xy, up.xy)));
@@ -21,5 +22,5 @@ void main() {
     vec2 p = mid + c * (half_ + soft);
     vPos = at + (ahead * p.x + left * p.y) * i.scale + up * (0.03 + 0.0012 * length(at));
     vAt = c, vCore = half_ / (half_ + soft) * 0.8;
-    gl_Position = frame.viewProj * vec4(vPos, 1.0);
+    gl_Position = (i.lost & 1u) != 0u ? vec4(2.0, 2.0, 2.0, 1.0) : frame.viewProj * vec4(vPos, 1.0);        // a piece that flies off throws none
 }

@@ -13,7 +13,8 @@ int failures = 0;
 void check(bool ok, const char* what, double got) { printf("%s  %-66s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
 
 // 90 by 50 squares: country 1 in the west, 2 in the east, neutral 3 along the north. A railway runs through the middle.
-Campaign land() {
+// `day` of the calendar: when its war begins. Nothing but dates may hang on that.
+Campaign land(int day = 0) {
     auto g = std::make_shared<Ground>();
     g->w = 90, g->h = 50;
     const size_t n = 90 * 50;
@@ -39,8 +40,9 @@ Campaign land() {
     type("infantry division", 2, 16500, 0, 48, 27, 30, false, false, Type::Infantry);
     type("cavalry brigade", 2, 7184, 21, 16, 18, 50, false, false, Type::Cavalry);
     c.stock.assign(g->cities.size(), 240);
+    c.start = day * 24 + 4;
     Turn t;
-    t.nation = 1, t.against = 2, t.what = Turn::Enter, t.text = "Invades East";
+    t.hour = day * 24, t.nation = 1, t.against = 2, t.what = Turn::Enter, t.text = "Invades East";
     c.timeline.push_back(t);
     return c;
 }
@@ -113,8 +115,8 @@ int main(int, char** argv) {
         while (c.hour < 400 && !(c.units[size_t(d)].train == Rail::None && c.units[size_t(d)].cell == 25 * 90 + 40)) c.step();
         check(c.hour > 24 && c.hour < 110, "an infantry division goes 300 km by rail in (hours)", c.hour);
     }
-    auto war = [] {                                             // a small war run by its own staffs
-        Campaign c = land();
+    auto war = [](int day = 0) {                                        // a small war run by its own staffs
+        Campaign c = land(day);
         for (int s = 0; s < 2; ++s) {
             Hq h;
             h.name = s ? "Army East" : "Army West", h.nation = uint8_t(s + 1), h.level = 2, h.stance = s ? Stance::Hold : Stance::Attack, h.cell = 25 * 90 + (s ? 50 : 40);
@@ -145,6 +147,20 @@ int main(int, char** argv) {
         int taken = 0;
         for (int c : a.ground->landCells) taken += a.ground->home[size_t(c)] == 2 && a.owner[size_t(c)] == 1;
         check(taken > 60, "the stronger army gains ground in twelve days: squares", taken);
+    }
+    {   // Whenever it is dated: chance and rhythms count from its first day. 1339 is 1 September 1939; 17 divides by nothing.
+        auto told = [](const Campaign& c) {
+            std::vector<int64_t> v;
+            for (auto& u : c.units) v.insert(v.end(), {u.cell, u.men, u.tanks, u.guns, u.cohesion, u.supply, u.ammo, u.fatigue, u.dug, u.cut, int64_t(u.state), int64_t(u.mission), u.endHour < 0 ? -1 : u.endHour - c.midnight()});
+            for (auto& w : c.wings) v.insert(v.end(), {w.planes, w.cell, w.zone});
+            for (auto& e : c.events) v.push_back(e.hour - c.midnight()), v.push_back(int64_t(e.text.size()));
+            for (uint8_t o : c.owner) v.push_back(o);
+            return v;
+        };
+        Campaign a = war(0), b = war(1339), d = war(17);
+        for (int i = 0; i < 24 * 12; ++i) a.step(), b.step(), d.step();
+        check(told(a) == told(b) && told(a) == told(d), "the same war whenever it is dated: numbers compared", double(told(a).size()));
+        check(b.hour == 1339 * 24 + 4 + 24 * 12 && dateOf(b.hour / 24) == "13 September 1939", "twelve days after 1 September 1939 it is the 13th", b.hour / 24);
     }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
@@ -368,7 +384,7 @@ int main(int, char** argv) {
     if (!nation::load(nation::findData(argv[0]), files, why)) check(false, ("the war economy's files: " + why).c_str(), 0);
     else {
         auto backed = [&](std::shared_ptr<const nation::Files> f, bool strong = false) {
-            Campaign c = war();
+            Campaign c = war(f->data->begins);                  // the economy begins on the same morning
             for (int y = 14; strong && y < 38; y += 3) c.units[size_t(add(c, 2, 48, y, 350))].hq = 1;
             c.types[0].trucks = 1400, c.types[1].trucks = 600;
             c.home.files = std::move(f), c.home.nation = 1;
@@ -381,7 +397,7 @@ int main(int, char** argv) {
             return c;
         };
         auto shared = std::make_shared<const nation::Files>(files);
-        auto run = [](Campaign& c, int days) { while (c.hour < days * 24) c.step(); };
+        auto run = [](Campaign& c, int days) { while (c.since() < days * 24) c.step(); };
         Campaign a = backed(shared);
         run(a, 35);
         const auto& m = a.home.economy.months();
@@ -427,8 +443,8 @@ int main(int, char** argv) {
             b.timeline.clear();
             b.units[0].id = "goes", b.units[1].id = "leave";
             Change go, leave;
-            go.hour = 24 * 10, go.what = Change::Disband, go.id = "goes";
-            leave.hour = 24 * 10, leave.what = Change::Furlough, leave.id = "leave", leave.ready = 24 * 80;
+            go.hour = b.midnight() + 24 * 10, go.what = Change::Disband, go.id = "goes";
+            leave.hour = b.midnight() + 24 * 10, leave.what = Change::Furlough, leave.id = "leave", leave.ready = b.midnight() + 24 * 80;
             b.changes = {go, leave};
             run(b, 9);
             const int64_t field = b.home.economy.field();
@@ -441,6 +457,28 @@ int main(int, char** argv) {
             check(guns == 0 && sent == 0, "no gun is written off and no replacement sent: pieces, men", double(guns + sent));
             run(b, 90);
             check(!b.units[1].home && b.units[1].men == b.units[1].start && b.home.onLeave == 0, "and the men on leave come back: men away", double(b.home.onLeave));
+        }
+        {   // A worn division is made up again behind the front, by the establishment of the day; what is new in it has seen nothing.
+            Campaign b = backed(shared);
+            b.timeline.clear(), b.changes.clear(), b.home.following = 0;
+            run(b, 2);
+            int one = -1;
+            for (size_t i = 0; i < b.units.size() && one < 0; ++i) if (b.units[i].nation == 1 && b.units[i].formation >= 0 && b.considerRest(int(i))) one = int(i);
+            check(one >= 0, "a division stands where it can rest", one);
+            if (one >= 0) {
+                auto& u = b.units[size_t(one)];
+                const int formation = u.formation, full = u.start;
+                u.men /= 2, u.guns /= 2, u.experience = 700;
+                b.home.countedGuns -= u.guns;                   // lost some time ago, and booked
+                const Reply r = b.rest(one);
+                check(r && b.resting(one) && !b.considerRest(one), "it goes to rest: days", r.march / 24.0);
+                check(b.home.economy.formations()[size_t(formation)].stage == nation::Formation::Refit, "and the economy has it", 1);
+                int days = 2;
+                while (b.resting(one) && days < 140) run(b, ++days);
+                const auto& v = b.units[size_t(one)];
+                check(v.state != State::Mobilising && v.men > full * 9 / 10 && days > 20 && days < 90, "it is back, filled up: days", days - 2);
+                check(v.experience < 640 && v.experience > 400, "and knows less than it did: experience", v.experience);
+            }
         }
         {   // Divisions raised arrive; one given up leaves, and is not counted as lost.
             Campaign b = backed(shared);

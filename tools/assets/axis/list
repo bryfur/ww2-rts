@@ -377,5 +377,8 @@ italy.py ItalianTruck
 italy.py ItalianTruck.1
 italy.py ItalianTruck.2
 italy.py ItalianTruck.3
+italy.py ItalianCar
+italy.py ItalianCar.1
 italy.py wreck ItalianTruck
 italy.py wreck ItalianTruck.2
+italy.py wreck ItalianCar

@@ -584,7 +584,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         const Rect lead{x, y0 + h - 62 * s, r, y0 + h - 40 * s};
         if (!away && g.now() && lead.has(mx_, my_)) hint_ = g.place + " goes back to its staff";       // one battle at a time
         button(p, lead, word.c_str(), 0, false, [&g, away, first] {
-            if (away && g.now()) g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000);
+            if (away && g.now()) g.lookAt(extent(g).x + extent(g).w / 2, extent(g).y + extent(g).h / 2, 14000);
             else g.takeOver = first;
         }, kRed, "button:Lead");
     }
@@ -722,7 +722,7 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
     if (g.now() && g.fights.empty()) {
         std::vector<int> ours;
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].state == State::Away) ours.push_back(int(i));
-        row(g.place, names(ours), "open", true, [&g] { g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000); }, "fight:here");
+        row(g.place, names(ours), "open", true, [&g] { g.lookAt(extent(g).x + extent(g).w / 2, extent(g).y + extent(g).h / 2, 14000); }, "fight:here");
     }
     int n = 0;
     for (auto& k : clashes_) {

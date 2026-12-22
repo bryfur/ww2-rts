@@ -10,6 +10,7 @@ namespace sim {
 namespace {
 constexpr int kKept = 6;
 constexpr int kThink = 25, kPrepare = 60;                      // minutes a staff takes to make up its mind; for its first plan
+constexpr int kDear = 5;                                        // a battalion of foot breaks its attack off after so many of a hundred. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
 Branch branchOf(const Battle& b, const Battalion& n) {          // of most of its companies
@@ -322,9 +323,9 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
     }
     for (const Axis& x : axes) defence.push_back(against(x.x, x.y));
     const float atGoal = against(float(h.goalX), float(h.goalY));
-    // Room at the front: three rifle battalions side by side on one axis, some 700 m each, and no more; two tank battalions.
+    // Room at the front: two rifle battalions, a regiment's, side by side on one axis, some 700 m each, and no more; two tank battalions.
     // Who finds no room stands behind them and goes on to the goal. Left and right as they stand now, so that nobody crosses.
-    constexpr size_t kAbreast = 3;
+    constexpr size_t kAbreast = 2;
     constexpr int kFront = 700;
     auto left = [&](int n) { for (const Place& p : stand) if (p.battalion == n) return -(p.x - cx) * uy + (p.y - cy) * ux; return 0.0f; };
     std::sort(men.begin(), men.end(), [&](int a, int b) { const float x = left(a), y = left(b); return x != y ? x < y : a < b; });
@@ -405,6 +406,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
                 Task f = attack(x, m == TanksAlone ? T + 30 : T, t.front.size() == 1 ? 1300 : kFront + 200);
                 const float side = (float(k) - float(t.front.size() - 1) / 2) * float(kFront);
                 f.x += int32_t(-uy * side), f.y += int32_t(ux * side), f.fromX += int32_t(-uy * side), f.fromY += int32_t(ux * side);
+                f.limit = kDear;
                 o.tasks.push_back({t.front[k], f});
                 if (t.behind.size() >= 2) stay.push_back(t.front[k]);
             }
@@ -427,7 +429,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             const float back = spare ? 0.0f : 200.0f;
             t.fromX = t.x - int32_t(ux * back), t.fromY = t.y - int32_t(uy * back);
             t.mission = Mission::Attack, t.x = h.goalX, t.y = h.goalY;
-            t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200;
+            t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200, t.limit = foot ? kDear : 0;
             if (t.start < h.end - 20) o.tasks.push_back({o.tasks[k].first, t});
         }
         o.quick = quick;

@@ -40,7 +40,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     auto way = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
     auto indices = [&](std::vector<int>& v) { a.list(v, [&](int& c) { a.number(c); }); };
-    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); };
+    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); };
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
     auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
@@ -59,6 +59,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     a.list(battalions, [&](Battalion& b) {
         a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);
         all(b.side, b.rallyX, b.rallyY, b.delay, b.task, b.phase, b.since, b.tries, b.heart, b.faceX, b.faceY, b.taken, b.stopped, b.hq, b.wake, b.held, b.arrives);
+        if (a.version >= 3) a.number(b.began);
         a.list(b.triggers, [&](Trigger& t) { all(t.x, t.y, t.reach, t.used), task(t.then); });
     });
     a.list(headquarters, [&](Headquarters& h) {

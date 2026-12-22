@@ -73,10 +73,12 @@ void Battle::run(Battalion& b, int index) {
     const Task& t = b.plan[size_t(b.task)];
     int fit = 0, whole = 0, arrived = 0, there = 0;
     float heart = 0, filled = 0;
+    int men = 0;
     bool tanks = false;
     for (int i : b.companies) {
         const Company& c = companies[size_t(i)];
         if (c.gone()) continue;
+        men += c.men;
         filled += c.reserve > 0 ? float(c.ammo[c.vehiclesRunning() ? 0 : 1]) / float(std::max(1, capacity(c, c.vehiclesRunning() ? 0 : 1))) : 1;
         ++whole, heart += c.cohesion, tanks |= types[c.type].branch == Branch::Tank;
         if (effective(c)) fit += (c.state == State::Ready || c.cohesion > 640) && armed(c), arrived += c.path.empty();
@@ -108,7 +110,7 @@ void Battle::run(Battalion& b, int index) {
         if (tick < t.start || fit * 2 < whole) break;
         if (tick < t.start + 45 && filled < 0.6f * float(whole)) break;     // nobody goes in again with half-empty racks
         if (arrived >= whole - 1 || tick - b.since > 60) {
-            b.phase = Attacking, b.since = tick, ++b.tries;
+            b.phase = Attacking, b.since = tick, ++b.tries, b.began = men;
             say(b.name + (b.tries > 1 ? " attacks again" : " attacks"), index);
             place(b, t.x, t.y, t.width, Order::Assault, 3, true);
         }
@@ -126,7 +128,8 @@ void Battle::run(Battalion& b, int index) {
             int side = (int(k) % 3 - 1) * t.width / 4;
             order(b.companies[k], Order::Assault, t.x + b.faceY * side / 1000, t.y - b.faceX * side / 1000, 2);
         }
-        if (fit * 2 < whole || tick > t.end) {
+        const bool dear = t.limit && (b.began - men) * 100 > b.began * t.limit;       // not worth more
+        if (fit * 2 < whole || tick > t.end || dear) {
             b.phase = PullingBack, b.since = tick;
             say(b.name + (tick > t.end ? " breaks off" : " is stopped and pulls back"), index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);

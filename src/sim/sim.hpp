@@ -113,6 +113,7 @@ struct Task {                                                   // one line of a
     int end;                                                    // give up after this tick
     bool go = false;                                            // march there, even if it is a reserve or the first line
     int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
+    int limit = 0;                                              // break the attack off when so many of a hundred are lost; 0: go on
     bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
@@ -136,7 +137,7 @@ struct Battalion {                                              // or a regiment
     int32_t rallyX = 0, rallyY = 0;
     int delay = 15;                                             // minutes from decision to movement
     // How the current task goes
-    int task = -1, phase = 0, since = 0, tries = 0, heart = 0;      // heart: mean cohesion when the objective was taken
+    int task = -1, phase = 0, since = 0, tries = 0, heart = 0, began = 0;    // began: men when the attack went in; heart: mean cohesion when the objective was taken
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
     std::vector<Cue> cues;
     int taken = -1, stopped = -1;                               // when it last took an objective, or was thrown back

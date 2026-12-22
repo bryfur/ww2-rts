@@ -11,12 +11,13 @@ until 32:05
 key space
 expect over: .*company-hours
 clear
-# Another fight, led in person down to its companies and given back; it goes on without the player.
+# The next one: gone to from the list, led in person down to its companies and given back. It goes on without the player.
 click @fights
-wait 0.3
-click @clash:1
-wait 3
-click @button:Lead
+wait 0.5
+click @battle:1
+wait 4
+shot war8
+click @takeover
 expect command taken: .*
 wait 4
 shot war9

@@ -462,7 +462,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
         }
 
         // The dead, the wrecks and the holes in the ground.
-        const float minute = float(stage.minutes());
+        const double minute = stage.minutes();
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};
@@ -489,7 +489,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);
             if (o.kind == Fallen::Gun) f.tint = tintOf(0.6f, 0.58f, 0.55f, 0.3f), f.up = snorm2(o.nx + 0.28f * (chance(o.hash) - 0.5f), o.ny + 0.4f);
             Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
-            p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
+            p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0, p.flung = age - 0.15f;
             show(o.model, d, f, p);
         }
         for (Hole& o : field.holes) {

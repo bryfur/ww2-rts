@@ -49,7 +49,7 @@ void Campaign::bases() {
         Wing& w = wings[i];
         if (w.planes <= 0) continue;
         const bool lost = !passes(w.nation, owner[size_t(w.cell)]);
-        if (!lost && (!war(w.nation) || seen_[w.nation].empty() || (hour / 24 + int(i)) % 3 || hour < 48)) continue;
+        if (!lost && (!war(w.nation) || seen_[w.nation].empty() || (since() / 24 + int(i)) % 3 || warAge() < 48)) continue;
         auto front = [&](int c) { float f = 1e9f; for (auto& s : seen_[w.nation]) f = std::min(f, float(g.metres(s.first, c))); return f; };
         float best = lost ? 1e18f : front(w.cell) < 60000 ? 1e17f : front(w.cell) - 20000;      // moving costs days: only for something
         int to = lost ? -1 : w.cell;

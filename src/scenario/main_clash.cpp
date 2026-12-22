@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
     Campaign c = start;
     c.seed = 1;
     for (int d = 0; int(cases.size()) < wanted && d < 20; ++d) {
-        while (c.hour < 24 * d + 6) c.step();
+        while (c.since() < 24 * d + 6) c.step();
         auto all = battlefield::clashes(c, germany);
         for (size_t i = 0; i < all.size() && i < 3 && int(cases.size()) < wanted; ++i) {
             Campaign here = c;

@@ -187,7 +187,7 @@ public:
 
 
     // Who holds the land in peace. An area belongs to a state because somebody set it so, never because a date has come; `ownersOn` only says how
-    // it was in history, for a start. Days are counted from 1 September 1939, so 1 January 1936 is -1339.
+    // it was in history, for a start. Days are those of src/calendar.hpp: 1 January 1936 is 0.
     std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
     uint8_t areaAt(double x, double y) const;                               // 0 sea or nobody's, 255 off the map

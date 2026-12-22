@@ -44,7 +44,7 @@ int main(int argc, char** argv) {
     double worst = 0, asked = 0, thought = 0, stepped = 0;
     int total[5] = {}, wrong = 0, late = 0, pairs = 0, through = 0;
     for (auto& l : looks) {
-        while (c.hour < (l.day - 1) * 24 + l.hour) c.step(), losses.hear(c);
+        while (c.since() < (l.day - 1) * 24 + l.hour) c.step(), losses.hear(c);
         double x, y;
         map::project(l.lon, l.lat, x, y);
         deploy::Rear r(chart, c.ground);

@@ -219,12 +219,12 @@ def stands(h, wheel, tail):
     h.props['stow'] = [0, 0, -sin(radians(tail)) * wheel, 0, -tail, 0]
 
 
-def gear(g, y, pivot, leg, r, w, back=100, out=0, strut='paint2', name=None, parent='hull', fork=.0):
-    """A wheel on a leg that is folded away in the air and comes down on the ground. pivot: its hinge; leg: from there to the hub, (dx, dz); back: degrees it turns up to the rear; out: sideways instead."""
+def gear(g, y, pivot, leg, r, w, back=100, out=0, strut='paint2', name=None, parent='hull', fork=.0, slide=0.):
+    """A wheel on a leg that is folded away in the air and comes down on the ground. pivot: its hinge; leg: from there to the hub, (dx, dz); back: degrees it turns up to the rear; out: sideways instead; slide: metres it also goes back, to lie inside the wing."""
     s = 1 if y > 0 else -1
     P = V((pivot[0], y, pivot[1]))
-    p = g.part(name or f"hatch_gear_{'l' if s > 0 else 'r'}", P, parent, stow=[0, 0, 0, -s * out, -back if not out else 0, 0])
-    up = Matrix.Translation(P) @ (Matrix.Rotation(radians(s * out), 4, 'X') if out else Matrix.Rotation(radians(back), 4, 'Y')) @ Matrix.Translation(-P)
+    p = g.part(name or f"hatch_gear_{'l' if s > 0 else 'r'}", P - V((slide, 0, 0)), parent, stow=[slide, 0, 0, -s * out, -back if not out else 0, 0])
+    up = Matrix.Translation(P - V((slide, 0, 0))) @ (Matrix.Rotation(radians(s * out), 4, 'X') if out else Matrix.Rotation(radians(back), 4, 'Y')) @ Matrix.Translation(-P)
     with p.at(up):
         hub = P + V((leg[0], 0, leg[1]))
         for q in ((-fork, fork) if fork else (0,)): p.tube(P + V((0, q, 0)), hub + V((0, q, 0)), .055 if r > .35 else .04, strut, n=7)

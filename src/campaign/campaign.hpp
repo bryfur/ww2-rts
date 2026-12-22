@@ -752,7 +752,7 @@ struct Start {                                                  // one line of d
 };
 std::vector<Start> readStarts(const Files& f);                  // the first is the usual one; there is always one
 // start: Start::id, or "" for the usual one.
-bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "");
+bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "", const std::string& country = "");       // country: whose player it is, as the map calls it; empty: Germany
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder
 
 }  // namespace campaign

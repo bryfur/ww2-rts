@@ -91,6 +91,7 @@ private:
     int version_ = -1, desk_ = -1;                              // desk_: the day the papers of state were last written
     std::set<std::string> told_;
     uint8_t player_ = 0;
+    std::string whose_;                                         // as whose player this war was begun: Game::country
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
     int seenHour_ = -1;
     bool all_ = false, supply_ = false;
@@ -127,11 +128,11 @@ bool Theatre::prepare(map::World& world, Game& g) {
     auto ground = std::make_shared<Ground>(*base_);
     auto war = std::make_unique<Campaign>();
     std::vector<std::string> notes;
-    if (!readStart(findFiles("."), world, ground, *war, error, notes, g.start)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return false; }
+    if (!readStart(findFiles("."), world, ground, *war, error, notes, g.start, g.country)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return false; }
     if (war_) still(g), fights_.reset(), stage_.clear(g), stage_.stop(), unfold_ = {};
-    ground_ = std::move(ground), which_ = g.start;
+    ground_ = std::move(ground), which_ = g.start, whose_ = g.country;
     if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
-    for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
+    player_ = war->player;
     if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
     else stage_.init(world, unfold_, g);
     war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
@@ -163,6 +164,8 @@ void Theatre::update(View& v, Game& g) {
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
+    // On which side of the battles his country stands follows from who is at war with whom, and changes with it.
+    if (const auto side = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany; side != g.player) g.player = side, stage_.clear(g);
     lay(g), near(v, g), spans(g);
     if (g.front && !(fights_ && fights_->busy())) chancellery(g);
     sighted(), g.everything = all_;
@@ -213,7 +216,7 @@ void Theatre::afresh(Game& g) {
 void Theatre::begin(Game& g) {
     if (!war_) return;
     still(g);
-    if (g.start != which_ && g.world && !prepare(*g.world, g)) g.start = which_;
+    if ((g.start != which_ || g.country != whose_) && g.world && !prepare(*g.world, g)) g.start = which_, g.country = whose_;
     war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
     g.eve(war_->start), afresh(g), eve_ = !war_->timeline.empty();       // Mokra is laid on the table after this, where the war begins with it
     g.begins = war_->midnight() * 60;
@@ -224,6 +227,7 @@ void Theatre::save(Game& g, savefile::File& f) {
     const int now = g.seconds();
     f.parts.push_back({"theatre", war_->save()}), fights_->save(f);
     if (!which_.empty()) f.parts.push_back({"start", {which_.begin(), which_.end()}});
+    if (!whose_.empty()) f.parts.push_back({"country", {whose_.begin(), whose_.end()}});
     f.parts.push_back({"clock", {uint8_t(now), uint8_t(now >> 8), uint8_t(now >> 16), uint8_t(now >> 24)}});
     if (!eve_ && g.now()) if (const int id = g.tableKey() - Stand::kBattle; id > 0) f.parts.push_back({"table", {uint8_t(id), uint8_t(id >> 8), uint8_t(id >> 16), uint8_t(id >> 24)}});
     if (eve_ && g.now()) f.parts.push_back({"eve", {1}});       // Mokra stands ready, and the war has not begun
@@ -234,9 +238,10 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     if (!clock || clock->bytes.size() != 4 || !g.world) return false;
     {
         const savefile::Part* of = f.find("start");
-        const std::string was = g.start;
-        g.start = of ? std::string(of->bytes.begin(), of->bytes.end()) : "";
-        if (g.start != which_ && !prepare(*g.world, g)) { g.start = was; return false; }
+        const savefile::Part* as = f.find("country");
+        const std::string was = g.start, who = g.country;
+        g.start = of ? std::string(of->bytes.begin(), of->bytes.end()) : "", g.country = as ? std::string(as->bytes.begin(), as->bytes.end()) : "";
+        if ((g.start != which_ || g.country != whose_) && !prepare(*g.world, g)) { g.start = was, g.country = who; return false; }
     }
     auto fights = std::make_unique<battlefield::Fights>(*g.world, unfold_);
     if (!fights->load(f)) return false;

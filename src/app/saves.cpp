@@ -70,7 +70,7 @@ void Game::newWar() {
     leave();
     clock((begins + 285) * 60), paused = true, formations.clear();
     for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);       // the campaign sets the clock to the eve of its start
-    if (world && war && !war->timeline.empty()) startMokra(*world);         // a start in peace has no battle on the table
+    if (world && war && country.empty() && !war->timeline.empty()) startMokra(*world);         // a start in peace has no battle on the table
     report("new war");
 }
 }  // namespace app

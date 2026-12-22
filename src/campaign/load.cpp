@@ -118,7 +118,7 @@ std::vector<Start> readStarts(const Files& f) {
     return out;
 }
 
-bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which) {
+bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which, const std::string& country) {
     Start at;
     { auto all = readStarts(f); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
     c.start = c.hour = at.day * 24 + at.hour;
@@ -673,7 +673,8 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
-    c.player = nation("Germany");
+    c.player = nation(country.empty() ? "Germany" : country);
+    if (!c.player) { error = "no such country at this start: " + country; return false; }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
     return true;

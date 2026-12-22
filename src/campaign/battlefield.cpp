@@ -348,10 +348,10 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     c.lend(b->bridges, camps(c)), b->span();
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
-    // Germany and its friends are the battle's first side, whoever attacks.
+    // Germany and its friends are the battle's first side, whoever attacks; in a war without them whoever camps() names first.
     const uint8_t a0 = c.units[size_t(k.attackers[0])].nation, d0 = c.units[size_t(k.defenders[0])].nation;
-    uint8_t first = a0;
-    for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") first = c.friends(uint8_t(i), d0) ? d0 : a0;
+    const auto camp = camps(c);
+    const uint8_t first = camp[a0] && !camp[d0] ? d0 : a0;
     std::vector<int> who = k.attackers;
     who.insert(who.end(), k.defenders.begin(), k.defenders.end());
     const Sector s = c.open(who);

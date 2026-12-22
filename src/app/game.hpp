@@ -140,7 +140,7 @@ public:
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.
-    sim::Side player = sim::Side::Germany;
+    sim::Side player = sim::Side::Germany;                      // on which side of the battles his country and its friends stand: the first is Germany's, whoever he is
     bool order(int company, sim::Order o, double mapX, double mapY);
     void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
@@ -247,6 +247,7 @@ public:
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
+    std::string country;                                        // whom the next war is begun as, by the map's name; empty: Germany. Beside `start`
     uint8_t nation = 0;                                         // the player's country, by the map's ids
     // Divisions' and headquarters' counters as drawn last frame, topmost last. Key: a division, or a headquarters + kStaffKey.
     static constexpr int kStaffKey = 1 << 20;

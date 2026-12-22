@@ -1,4 +1,5 @@
 #include "stage.hpp"
+#include "campaign/fights.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <chrono>
@@ -97,7 +98,8 @@ std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit, 
     auto s = std::make_shared<Show>();
     std::vector<std::string> notes;
     s->unit = unit, s->type = u.type, s->away = away, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, unit, notes), s->lent = lent(c, unit);
-    s->side = u.nation == c.player || c.friends(u.nation, c.player) ? sim::Side::Germany : sim::Side::Poland;
+    const auto ours = battlefield::camps(c)[c.player] ? sim::Side::Poland : sim::Side::Germany;
+    s->side = u.nation == c.player || c.friends(u.nation, c.player) ? ours : ours == sim::Side::Germany ? sim::Side::Poland : sim::Side::Germany;
     s->stand.key = unit, s->stand.name = u.name;
     for (size_t k = 0; k < s->roll.companies.size(); ++k) {
         const deploy::Company& m = s->roll.companies[k];

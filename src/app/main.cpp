@@ -35,6 +35,7 @@ struct Options {
     double rain = -1;                                   // so many mm an hour from a low sky, whatever the weather is, for pictures
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     std::string start;                                  // an id of data/starts.tsv
+    std::string country;                                // whose player, by the map's name; empty: Germany
     int owners = -1;                                    // whose land it is, as history had it on this day (see src/calendar.hpp); -1: as the map has it
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     bool hashes = false;                                // print the war's hash hour by hour
@@ -500,7 +501,8 @@ int App::run(const Options& o) {
         for (auto& x : all) if (x.id == o.start) s = x;
         game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
     }
-    if (o.battle && game_.start.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    game_.country = o.country == "Germany" ? "" : o.country;
+    if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
@@ -609,6 +611,7 @@ int main(int argc, char** argv) {
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
         else if (a == "--start") o.start = value();
+        else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
@@ -653,6 +656,7 @@ int main(int argc, char** argv) {
                 "[--advance MINUTES] "
                 "[--hashes] "
                 "[--companies] "
+                "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
                 "[--no-hud] "
                 "[--bare] "

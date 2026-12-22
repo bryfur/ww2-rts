@@ -221,6 +221,7 @@ struct Route {                                                  // data/oob/sea_
     int16_t convoys = -1, gap = 48, columns = 2;
     bool home = false;                                          // at the end of the way, not its beginning
     double escorted = 0;                                        // metres from there
+    double leaves = 0;                                          // outward bound, from home, they part after so many metres and go on alone; 0: they do not
     int many() const { return std::clamp(ships * gap / 730, 8, 40); }      // ships in a convoy
 };
 constexpr double kColumns = 900, kAstern = 350;                 // metres between columns, and between ships in one

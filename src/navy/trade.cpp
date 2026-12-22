@@ -71,6 +71,14 @@ Merchant Navy::merchant(int route, int64_t number, bool back, double hours) cons
             if (way < 0 || way > r.length) return m;
             const Pose p = station(c, way, (column - (r.columns - 1) * 0.5) * kColumns);
             m.x = p.x, m.y = p.y, m.heading = p.heading, m.speed = p.speed, m.convoy = int32_t(c.number);
+            // Outward bound they part where the escorts turn back, each to a way of her own.
+            if (r.leaves > 0 && r.home == back && way > r.leaves) {
+                const double at = back ? r.length - way : way;
+                size_t i = std::clamp<size_t>(size_t(std::upper_bound(r.along.begin(), r.along.end(), at) - r.along.begin()), 1, r.way.size() - 1);
+                const double k = (at - r.along[i - 1]) / std::max(1.0, r.along[i] - r.along[i - 1]), own = 2 * part(mix(h, 2)) - 1, apart_ = std::clamp((way - r.leaves) / 200000, 0.0, 1.0), e = apart_ * apart_ * (3 - 2 * apart_);
+                const auto a = r.beside(i - 1, own), b = r.beside(i, own);
+                m.x += (a.first + (b.first - a.first) * k - m.x) * e, m.y += (a.second + (b.second - a.second) * k - m.y) * e, m.convoy = -1;
+            }
             m.route = route, m.number = int(number), m.back = back;
             m.tons = int32_t(r.tons * (0.5 + 1.1 * part(mix(h, 3)))), m.flag = r.flags[mix(h, 4) % r.flags.size()], m.look = r.looks[mix(h, 5) % 3];
             return m;
@@ -317,6 +325,8 @@ void Navy::submarines(const Shore& s) {
         const int sea = book->basin(here);
         if (sea >= 0 && q.nation < shared_.size() && size_t(sea) < shared_[q.nation].mine.size() && !needs_.empty() && shared_[q.nation].mine[size_t(sea)] > needs_[q.nation][size_t(sea)]) continue;
         const int boat = q.ships[0];
+        const Ship& a_ = ships[size_t(boat)];
+        const bool ocean = book->classes[size_t(a_.type)].torpedoes > 8;
         if (!ships[size_t(boat)].fit() || will(boat).gone()) continue;
         // In a gale nobody can stand at the tower's sights or keep a boat at periscope depth: from strength 7 on, a mean of 14 metres a second.
         double wind = 0;
@@ -365,7 +375,8 @@ void Navy::submarines(const Shore& s) {
             if (std::hypot(now.x - p.x, now.y - p.y) > many || std::hypot(was.x - p.x, was.y - p.y) <= many || !prey(s, q.nation, m)) continue;
             int by = 0;                                         // ships that watch over it
             for (auto& e : squadrons) if (e.sea() && e.task.order == Order::Escort && e.task.squadron == code(c) && std::hypot(along(e, e.gone).x - now.x, along(e, e.gone).y - now.y) < 20000) by += fit(e);
-            if (chance(k, 121, m.convoy + m.route * 7) > kConvoy * (1 - std::min(0.6f, 0.12f * float(by)))) continue;
+            if (ocean) tell(second, here, q.nation, m.flag, 0, a_.name + " sights a convoy " + place(here), k, boat, true);
+            if (chance(k, 121, m.convoy + m.route * 7) > kConvoy * (coast ? kCoast / kOpen : 1) * (1 - std::min(0.6f, 0.12f * float(by)))) continue;
             // From one place two of its ships can be fired at, seldom more, before it is past.
             int done = 0;
             for (const Merchant& o : near) if (o.route == m.route && o.convoy == m.convoy && o.back == m.back && done < 2 && will(boat).torpedoes > 0 && std::hypot(o.x - now.x, o.y - now.y) < 6000 && chance(k, 128, o.number) < 0.25f) if (fire(o, ++done, o.number)) sink(o, q.nation, Cause::Torpedo, second + done * 40, ships[size_t(boat)].name);

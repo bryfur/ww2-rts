@@ -704,9 +704,9 @@ void Navy::arrive(const Shore& s, int k) {
     // Fuel, shells and small repairs. A destroyer coals in some ten hours, a battleship in a day; large harbours are quicker. Invented.
     int worst = 1000, empty = 0;
     for (int i : q.ships) if (const Ship& a = ships[size_t(i)]; a.fit()) worst = std::min({worst, int(a.hull), int(a.engine), int(a.guns)}), empty = std::max(empty, 1000 - a.miles * 1000 / std::max(1, book->classes[size_t(a.type)].range));
-    // A submarine's crew and engines need as long ashore as they were out, and a week more [ours: of 57 boats some ten were at sea on a day of autumn 1939].
+    // Between two patrols an ocean boat lay in port for 32 days in the mean, 17 to 57 (Dönitz's war log, 20 cases of autumn 1939); a small one for some twelve [ours].
     const int was_ = q.sailed >= 0 ? hour - q.sailed : 0;
-    q.rest = hour + (q.kind == Kind::Submarine && s.war(q.nation) ? std::max(was_, 24 * 5) + 24 * 7 : 4) + empty / 60 + (worst < 900 ? (1000 - worst) / 3 : 0);
+    q.rest = hour + (q.kind == Kind::Submarine && s.war(q.nation) && was_ > 48 ? 24 * (book->classes[size_t(ships[size_t(q.ships[0])].type)].torpedoes > 8 ? 17 + int(30 * lot(q.ships[0], 145, hour / 24)) : 8 + int(8 * lot(q.ships[0], 145, hour / 24))) : 4) + empty / 60 + (worst < 900 ? (1000 - worst) / 3 : 0);
     q.sailed = -1;
     if (was == Order::Move || was == Order::Escape) tell(3500, port.at, q.nation, 0, s.war(q.nation) && q.kind <= Kind::Destroyer ? 1 : 0, q.name + " has come to " + port.name, k, -1, true);
 }

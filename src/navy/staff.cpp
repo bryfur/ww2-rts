@@ -111,8 +111,9 @@ void Navy::think(const Shore& s, int k) {
         if (miles(q) < back + c.range * 12 / 100) return set(k, {}, Why::Fuel, 0);
         if (q.kind == Kind::Submarine && ships[size_t(q.ships[0])].torpedoes <= 0 && c.torpedoes > 0 && q.task.order != Order::Lay) return set(k, {}, Why::Fuel, 0);
         if (shells < 200 && q.kind != Kind::Submarine) return set(k, {}, Why::Fuel, 0);
-        // No two submarines come home on the same day: two to four weeks, by the captain and his luck [ours].
-        const int stay = q.kind == Kind::Submarine ? 24 * (14 + int(14 * lot(q.ships[0], 132, q.sailed / 24))) : patience(q.kind);
+        // Dönitz's war log for autumn 1939: ocean boats were out for 33 days in the mean, 20 to 44, the last week of it on the way home. The small ones for some ten days [ours].
+        const bool ocean = c.range > 5000 && c.torpedoes > 8;
+        const int stay = q.kind == Kind::Submarine ? 24 * ((ocean ? 18 : 6) + int((ocean ? 16 : 7) * lot(q.ships[0], 132, q.sailed / 24))) : patience(q.kind);
         if (out > stay && q.task.order != Order::Lay && q.task.order != Order::Support && !(q.task.order == Order::Escort && q.task.squadron < -1)) return set(k, {}, Why::Home, 0);
     }
     if (q.task.order == Order::Escort && q.task.squadron < -1) return;      // a convoy is not left alone

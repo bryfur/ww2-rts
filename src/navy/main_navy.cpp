@@ -96,6 +96,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         size_t told = 0, heard = 0;
         while (c.hour < end) {
             c.step();
+            for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == campaign::Event::Sea && c.nations[c.events[k].nation].name == "Germany" && c.events[k].text.find(" sights a convoy") != std::string::npos) means[size_t(r)][calendar::monthOf(c.events[k].hour / 24)]["convoys met by ocean submarines"] += 1;
             for (size_t k = heard; k < c.events.size(); ++k) if (const auto& e = c.events[k]; e.what == campaign::Event::Sea && e.text.find(" ship of ") != std::string::npos && e.text.find(" sunk by U-") != std::string::npos && e.text.find("A German") != 0) {
                 auto& m = means[size_t(r)][calendar::monthOf(e.hour / 24)];
                 m[e.text.find("in convoy") != std::string::npos ? "sunk by U-boats in convoy" : "sunk by U-boats alone"] += 1;

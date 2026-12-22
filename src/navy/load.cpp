@@ -273,7 +273,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         for (auto& [k, v] : groups) std::erase_if(v, [&](int i) { return std::find(list.begin(), list.end(), i) != list.end(); });
         Squadron& q = out.squadrons[size_t(form(t.text(r, "squadron"), list))];
         for (int i : list) q.kind = std::min(q.kind, out.ships[size_t(i)].kind);
-        q.port = q.station = -1, q.sailed = now - (t.text(r, "order") == "Raid" ? 24 * 6 : 48);       // the submarines in the Atlantic had left between 19 and 23 August; six days are counted, since they were told to stay
+        q.port = q.station = -1, q.sailed = now - (t.text(r, "order") == "Raid" ? 24 * 11 : 48);       // the submarines in the Atlantic had left between 19 and 23 August (Dönitz's war log)
         q.path = {at(t.number(r, "lon"), t.number(r, "lat"))}, q.limit = {0};
         q.task.order = orderOf(t.text(r, "order")), q.task.reach = int(t.number(r, "reach")) * 1000;
         q.task.port = book->port(t.text(r, "to"));
@@ -393,7 +393,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         }
     } else notes.push_back("no merchant routes");
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))
-        w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9;
+        w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9, w.leaves = t.number(r, "parts") * 1000;
     out.traffic.assign(book->routes.size(), {});
     // How each makes war on trade, and from when. The line of * for whoever has none of his own.
     {

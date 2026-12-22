@@ -106,6 +106,13 @@ COLUMNS = {
     "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost source confidence note",
     "spain_1936-07": "place lat lon unit parent kind side how day source confidence",
     "overseas_1936": "nation where men what source confidence note",
+    "units_1938-10-01": "id parent nation level type name commander lat lon strength_pct available source confidence",
+    "positions_1938-10-01": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
+    "positions_forts_1938-10-01": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
+    "division_types_1938": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
+    "armies_1938": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
+    "company_types_1938": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
+    "company_layout_1938": "type company_type count role source",
     "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
     "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
 }
@@ -652,20 +659,21 @@ LAND_1936 = {
 }
 
 
-def check_1936(m):
-    """The start of 1936: files of their own, with their own types and on the borders of that year."""
-    day, keys, types = "1936-01-01", {r["key"] for r in table("sources")}, {}
-    for r in table("division_types_1936"):
-        w = f"1936, type {r['type']}"
+def check_peace(m, day="1936-01-01"):
+    """The start of 1936 and the autumn of 1938: files of their own, with their own types and on the borders of 1936."""
+    year = day[:4]
+    keys, types = {r["key"] for r in table("sources")}, {}
+    for r in table("division_types_" + year):
+        w = f"{year}, type {r['type']}"
         if (r["type"], r["nation"]) in types:
             errors.append(f"{w}: twice")
         types[r["type"], r["nation"]] = r
         for k, high in (("men", 36000), ("horses", 9000), ("trucks", 3000), ("tanks", 600), ("guns", 130), ("at_guns", 80), ("battalions", 20), ("speed_km_day", 160), ("motorised", 1), ("armoured", 1)):
             number(r, k, w, 1 if k in ("men", "battalions", "speed_km_day") else 0, high)
         sources_known(r, keys, w)
-    rows, here, count = table("units_1936-01-01"), {}, {}
+    rows, here, count = table("units_" + day), {}, {}
     for r in rows:
-        w = f"1936, {r['id']} ({r['name']})"
+        w = f"{year}, {r['id']} ({r['name']})"
         if r["id"] in here:
             errors.append(f"{w}: twice")
         here[r["id"]] = r
@@ -689,32 +697,33 @@ def check_1936(m):
     for i, a in enumerate(low):
         p = here.get(a["parent"])
         if a["parent"] and not p or p and (p["nation"] != a["nation"] or LEVELS.index(p["level"]) > LEVELS.index(a["level"])):
-            errors.append(f"1936, {a['id']}: cannot stand under {a['parent']!r}")
+            errors.append(f"{year}, {a['id']}: cannot stand under {a['parent']!r}")
         for b in low[i + 1:]:
             if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < 1000 * CLOSEST_KM:
-                errors.append(f"1936: {a['id']} and {b['id']} stand on one spot")
+                errors.append(f"{year}: {a['id']} and {b['id']} stand on one spot")
     check_positions(rows, keys, day)
     men = {}
     for r in low:
         if (r["type"], r["nation"]) in types:
             men[r["nation"]] = men.get(r["nation"], 0) + float(types[r["type"], r["nation"]]["men"]) * float(r["strength_pct"]) / 100
-    for r in table("armies_1936"):
-        w = f"1936, army of {r['nation']}"
+    for r in table("armies_" + year):
+        w = f"{year}, army of {r['nation']}"
         if r["nation"] not in count:
             errors.append(f"{w}: it has no units")
         v = {k: span(r, k, w, high) for k, high in (("peace_men", 2e6), ("service_months", 60), ("class", 1.6e6), ("trained", 1e7), ("war_men", 1e7), ("war_divisions", 200), ("days", 200), ("tanks", 12000), ("aircraft", 7000))}
         words(r, w, confidence=" ".join(CONFIDENCE))
         sources_known(r, keys, w)
-        if v["peace_men"] and men.get(r["nation"], 0) > v["peace_men"][1]:
-            errors.append(f"{w}: {men[r['nation']]:.0f} men in its divisions and brigades, the whole army is {r['peace_men']}")
+        most = "peace_men" if year == "1936" else "war_men"
+        if v[most] and men.get(r["nation"], 0) > v[most][1]:
+            errors.append(f"{w}: {men[r['nation']]:.0f} men in its divisions and brigades, the whole army is {r[most]}")
         if v["peace_men"] and v["war_men"] and v["war_men"][1] < v["peace_men"][0]:
             errors.append(f"{w}: smaller at war than in peace")
-    for r in table("overseas_1936"):
-        w = f"1936, {r['nation']} overseas, {r['where']}"
+    for r in table("overseas_" + year, optional=True):
+        w = f"{year}, {r['nation']} overseas, {r['where']}"
         span(r, "men", w)
         words(r, w, confidence=" ".join(CONFIDENCE))
         sources_known(r, keys, w)
-    for r in table("spain_1936-07"):
+    for r in table("spain_1936-07") if year == "1936" else ():
         w = f"Spain in July 1936, {r['place']}"
         date(r, "day", w)
         words(r, w, kind="infantry cavalry artillery engineers tanks air navy school police africa", side="government rebels", confidence=" ".join(CONFIDENCE))
@@ -722,8 +731,44 @@ def check_1936(m):
         x, y = FWD.transform(number(r, "lon", w, -19, 5), number(r, "lat", w, 27, 44))
         if m.at(x, y) != "off the map" and not m.near(x, y, 3) & {"Spain"}:
             errors.append(f"{w}: lies in {m.at(x, y)}")
-    print("1936: " + "; ".join(f"{n} {c.get('division', 0)} div {c.get('brigade', 0)} bde {men[n] / 1000:.0f}k" for n, c in count.items()))
+    print(year + ": " + "; ".join(f"{n} {c.get('division', 0)} div {c.get('brigade', 0)} bde {men[n] / 1000:.0f}k" for n, c in count.items()))
     return rows
+
+
+def check_companies_1938():
+    """The Czechoslovak companies of 1938: known weapons and vehicles, and as many of them as their divisions have."""
+    keys, arms, cars = ({r[k] for r in table(n)} for n, k in (("sources", "key"), ("weapons", "name"), ("vehicles", "name")))
+    kinds, have = {r["company_type"]: r for r in table("company_types_1938")}, {}
+    for r in kinds.values():
+        w = f"1938, {r['company_type']}"
+        sources_known(r, keys, w)
+        for column, known in (("weapons", arms), ("vehicles", cars)):
+            for p in filter(None, r[column].split(",")):
+                if p.rsplit(":", 1)[0] not in known:
+                    errors.append(f"{w}: no {p!r} in {column}.tsv")
+        if number(r, "men", w, 1, 400) > number(r, "establishment", w, 1, 500):
+            errors.append(f"{w}: more men in battle than on paper")
+    for r in table("company_layout_1938"):
+        c = kinds.get(r["company_type"])
+        if not c:
+            errors.append(f"1938, {r['type']}: no company {r['company_type']!r}")
+            continue
+        n = have.setdefault(r["type"], {"men": 0, "guns": 0, "at_guns": 0, "tanks": 0, "horses": 0})
+        n["men"] += int(r["count"]) * int(c["establishment"])
+        n["horses"] += int(r["count"]) * int(c["horses"])
+        for p in filter(None, (c["weapons"] + "," + c["vehicles"]).split(",")):
+            a, k = p.rsplit(":", 1)
+            for column, rule in (("guns", "field guns|howitzers"), ("at_guns", "Skoda guns"), ("tanks", "LT vz")):
+                n[column] += int(r["count"]) * int(k) if re.search(rule, a) else 0
+    for r in table("division_types_1938"):
+        n = have.get(r["type"])
+        if not n:
+            continue
+        for k in ("guns", "at_guns", "tanks"):
+            if abs(n[k] - float(r[k])) > max(2, 0.12 * float(r[k])):
+                errors.append(f"1938, {r['type']}: {n[k]} {k} in its companies, {r[k]} in its type")
+        if not 0.5 * float(r["men"]) < n["men"] < float(r["men"]):
+            errors.append(f"1938, {r['type']}: {n['men']} men in its companies of {r['men']}")
 
 
 def check_growth(units, units36):
@@ -1210,7 +1255,7 @@ def words(row, where, **allowed):
             errors.append(f"{where}: {k} is {row[k]!r}")
 
 
-BOX = {"1936-01-01": (25, 72, -30, 60), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+BOX = {"1936-01-01": (25, 72, -30, 60), "1938-10-01": (33, 56, -9, 25), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
 
 
 def inside(row, where, day="", lat="lat", lon="lon"):
@@ -1285,7 +1330,7 @@ def check_positions(units, keys, day=""):
     for r in forts:
         w = f"works {r['name']}"
         inside(r, w, day)
-        words(r, w, **{"class": "field heavy coast guardhouse command oldfort great small"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
+        words(r, w, **{"class": "field heavy coast guardhouse command oldfort great small light"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
         for u in filter(None, r["units"].split(",")):
             if u not in where:
                 errors.append(f"{w}: no unit {u}")
@@ -1319,7 +1364,9 @@ def main():
     over = check_changes(units)
     check_rebuilt(units)
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
-    check_growth(units, check_1936(m))
+    check_growth(units, check_peace(m))
+    check_peace(m, "1938-10-01")
+    check_companies_1938()
     check_ships(m)
     check_navy(m)
     keys = {r["key"] for r in table("sources")}

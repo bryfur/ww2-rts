@@ -1,15 +1,21 @@
 nation	date	kind	officers	ncos	men	schools_a_year	source	confidence	note
-# Officers and sergeants of the armies, and how many new officers the schools gave in a year. kind: regular, war (with the reserve), territorial, air force, needed (posts), shortfall, dismissed.
-Germany	1933-01-30	regular	3800		100000		dewiki	high	Treaty: 4,000. By rank 3 Generale, 14 Generalleutnante, 24 Generalmajore, 105 Obersten, 189 Oberstleutnante, 373 Majore, 1,098 Hauptleute, 1,274 Oberleutnante, 637 Leutnante; 80 special officers, 202 officials
-Germany	1935-10-01	regular	6553		400000		dewiki	high	72 in 100 more than in 1933: old officers called back, police officers, sergeants made lieutenants
-Germany	1935-10-01	needed	9000		400000		dewiki	low	73 of 100 places filled, as the design for 1936 reckons it
-Germany	1941-10-01	shortfall	13150				dewiki	high	Reckoned in 1935 for the end of the build-up; balance not before 1950
-Germany	1939-08-31	regular	22000-25000	100000-120000	730000	3000	memory	low	Four war schools, each class ten months from 1937. One officer in six or seven of the war army is a regular
-Germany	1939-09-15	war	85000-100000		4556000		dewiki,memory	low	Field and replacement army; an infantry division of the first wave has 518 officers and 2,573 sergeants
+# Officers and sergeants of the armies, and how many new officers the schools gave in a year. kind: regular, recalled (old officers called back), reserve, war (all together), territorial, air force, shortfall, dismissed. schools_a_year: cadets taken in or commissions, as the note says.
+Germany	1933-01-30	regular	3800		100000	120-180	dewiki,richhardt	high	Treaty: 4,000. By rank 3 Generale, 14 Generalleutnante, 24 Generalmajore, 105 Obersten, 189 Oberstleutnante, 373 Majore, 1,098 Hauptleute, 1,274 Oberleutnante, 637 Leutnante; 80 special officers, 202 officials
+Germany	1934-10-01	regular	5202		250000	800	richhardt	high	A quarter more than in spring while the men more than doubled. schools: our reckoning from the cadets doubled and doubled again
+Germany	1935-10-15	regular	6553		400000		dewiki,richhardt	high	2.4 officers to 100 men where the personnel office thought 3 the least and 7 right. About 2,500 officers and 40,000 sergeants came over from the barracked police, those from the Rhineland in 1936
+Germany	1935-11-01	recalled	3073				richhardt	high	Ergänzungsoffiziere: old officers for staffs, offices and the replacement battalions; 4,595 on 12 October 1937, 5,435 on 10 November 1938, 6,009 in 1939
+Germany	1936-06-24	shortfall	13150		763000	1600	richhardt	high	The General Staff's reckoning for 1941: 33,950 needed, 20,800 there, with 1,600 cadets a year and 200 lost. Closed only in 1950
+Germany	1937-10-12	regular	11500-12500		550000	2000	richhardt	medium	7,843 lieutenants to captains by count, the majors and up reckoned by us. About 2,000 cadets a year, two years to a commission instead of four
+Germany	1938-11-10	regular	15377		570000-600000	2200	haugland,richhardt	high	With 5,435 recalled ones 20,812. 1,600 are Austrians, of 3,100 in their army. Lieutenants to captains on 1 October: 16,504 with the special branches. 5,000 cadets a year were asked for
+Germany	1939-08-01	reserve	48756				richhardt	high	Lieutenants to captains of the reserve
+Germany	1939-08-01	regular	15469		730000		richhardt	high	Only lieutenants (6,061), first lieutenants (3,176) and captains (6,232), special branches counted; staff officers and generals come on top, some 4,000 to 5,000 by our reckoning
+Germany	1939-09-15	war	89075		4556000		richhardt	high	Regular, recalled and reserve: 1.97 to 100 men, against 3.1 in 1914. The mobilisation plan had 99,000. 4,074 lost by 31 August 1940
 Germany	1933-10-31	air force	228		2000		murray,dewiki	high	Moved over from the army and navy, up to the rank of colonel
-Germany	1935-10-01	air force	1100		17000		dewiki	high	
-Germany	1939-09-01	air force	15000		370000		dewiki,murray	high	Two years of training in place of three
-Austria	1936-01-01	regular	1800-2200	4000-6000	30000-36000	80-120	dewiki,memory	low	Academy of three years since 1928, school of two years for sergeants. 55 of 100 generals, 40 of 100 colonels, 14 of 100 others turned away in 1938
+Germany	1935-10-01	air force	1100		17000		murray,dewiki	high	900 flying, 200 of the anti-aircraft arm
+Germany	1937-10-01	air force	3298				richhardt	high	Flying, anti-aircraft and signals officers
+Germany	1938-12-31	air force	6300				richhardt	high	
+Germany	1939-08-31	air force	12000-15000		370000		richhardt,murray	high	12,000 regular ones; 15,000 with the others
+Austria	1938-03-12	regular	3100		60000		richhardt	high	Academy of three years since 1928, school of two years for sergeants. 1,600 were taken over; 55 of 100 generals, 40 of 100 colonels, 14 of 100 others were not
 Poland	1921-06-01	regular	20038				plwiki	high	With officials
 Poland	1934-12-31	dismissed	6032				plwiki	high	Sent home since the coup of May 1926
 Poland	1936-01-01	regular	17500-18500	37000-40000	241000-270000	600-800	plwiki,memory	medium	

@@ -35,6 +35,11 @@ void main() {
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
     c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : 0.62);        // the game's picture is brighter than the light they are painted in
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
+    float dirt = float(vWhat.x >> 16 & 0xfu) / 15.0;
+    if (dirt > 0.0 && (kind == 2u || kind == 3u)) {         // dust and mud of the road: from below, on what faces up, and in the corners
+        float lies = dirt * clamp(0.95 * smoothstep(1.5, 0.1, vTone.a) + 0.35 * smoothstep(0.4, 1.0, n.z) + 0.7 * (1.0 - corner), 0.0, 1.0) * 0.8;
+        c = mix(c, mix(vec3(0.155, 0.125, 0.080), vec3(0.055, 0.040, 0.026), frame.wet), lies), rough = mix(rough, 0.95, lies), metal *= 1.0 - lies;
+    }
     float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
         float k = smoothstep(0.35, 0.75, corner * 0.6 + rough * 0.4);

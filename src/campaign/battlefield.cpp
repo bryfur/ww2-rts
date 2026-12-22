@@ -158,13 +158,25 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             const double dx = p[i + 1].first - p[i].first, dy = p[i + 1].second - p[i].second, len = std::max(1.0, std::hypot(dx, dy));
             for (double s = 0; s < len; s += 500) {
                 Works::At a{p[i].first + dx * s / len, p[i].second + dy * s / len, 1, 0};
-                if (const Garrison* g = nearest(who, a.x, a.y)) {
-                    face(a, -dy / len, dx / len, *g), out.works[g->u->id].line.push_back(a);
-                    auto& all_ = out.concrete[who];
-                    if (!all_) all_ = std::make_shared<std::vector<Works::At>>();
-                    all_->push_back(a);
-                }
+                if (const Garrison* g = nearest(who, a.x, a.y)) face(a, -dy / len, dx / len, *g), out.works[g->u->id].line.push_back(a);
             }
+        }
+        map::Fort fort;
+        fort.width = float(std::atof(v[3].c_str())), fort.strength = float(std::atof(v[4].c_str()));
+        for (auto& q : p) fort.xy.push_back(q.first), fort.xy.push_back(q.second);
+        if (fort.strength <= 0 || p.size() < 2) continue;
+        auto& each = out.concrete[who];
+        if (!each) each = std::make_shared<std::vector<Works::At>>();
+        for (auto& q : map::pillboxes(fort)) {
+            Works::At a{q.x, q.y, 1, 0};
+            size_t k = 0;                                       // it faces as the piece of line it belongs to
+            double far = 1e18;
+            for (size_t i = 0; i + 1 < p.size(); ++i) for (double t = 0; t <= 1; t += 0.05) if (const double e = std::hypot(p[i].first + (p[i + 1].first - p[i].first) * t - q.x, p[i].second + (p[i + 1].second - p[i].second) * t - q.y); e < far) far = e, k = i;
+            const double dx = p[k + 1].first - p[k].first, dy = p[k + 1].second - p[k].second, len = std::max(1.0, std::hypot(dx, dy));
+            campaign::Unit none;
+            none.nation = who;
+            const Garrison* g = nearest(who, a.x, a.y);
+            face(a, -dy / len, dx / len, g ? *g : Garrison{&none, a.x, a.y}), each->push_back(a);
         }
     }
     // The French works by name; those of the Alps are all the line there is.

@@ -373,7 +373,7 @@ void Stage::minute(Show& s, int tick) {
             for (size_t k = way.size(); k-- > 0;) m.path.push_back(int32_t(std::lround(way[k].x - s.scene.x))), m.path.push_back(int32_t(std::lround(way[k].y - s.scene.y)));
             if (!m.path.empty()) m.goalX = m.path[0] * 10, m.goalY = m.path[1] * 10;
         }
-        m.dug = int16_t(q.settled && line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
+        m.dug = int16_t(!q.settled ? 0 : r.origin == u.cell && size_t(c.group) < r.stations.size() && r.stations[size_t(c.group)].line ? std::max<int>(u.dug, 800) : line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
         // The hour's losses show one company after the other.
         if (back || int(luck % 60) == tick % 60) {
             const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;

@@ -30,7 +30,7 @@ struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x =
 // fortress sector keeps thirty kilometres and more, though the war has it on one square.
 struct Works { struct At { double x, y, faceX, faceY; }; int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
-    std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: all its lines, for whoever holds the front there
+    std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
     std::map<std::string, std::vector<int>> rowsOf;

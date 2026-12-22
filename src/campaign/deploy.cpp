@@ -357,6 +357,23 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             faces[k] = s.face, quarters[k] = !s.line;
         }
     }
+    // Every company of a garrison, and of a defender's first line, takes one of the works near its place.
+    if (r.concrete && !attacks) {
+        std::vector<uint8_t> taken(r.concrete->size(), 0);
+        for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == Group::Line && (kept[i] ? r.stations[i].line : !rest)) for (int k : r.groups[i].companies) {
+            Point& q = companies[size_t(k)];
+            size_t best = taken.size();
+            double near = 700;
+            for (size_t j = 0; j < taken.size(); ++j) if (!taken[j]) {
+                const auto& w = (*r.concrete)[j];
+                if (std::fabs(w.x - q.x) > near || std::fabs(w.y - q.y) > near) continue;
+                if (const double e = std::hypot(w.x - q.x, w.y - q.y); e < near) near = e, best = j;
+            }
+            if (best == taken.size()) continue;
+            const auto& w = (*r.concrete)[best];
+            taken[best] = 1, q = {w.x - w.faceX * 25, w.y - w.faceY * 25}, faces[size_t(k)] = {w.faceX, w.faceY};
+        }
+    }
     // On dry land, at rest beside a street, and nobody on top of somebody else. On a narrow strip of coast they come together where there is land.
     const Point land = chart.dry(own.x, own.y, 9000, false);
     for (int round = 0; round < 4; ++round) {

@@ -54,7 +54,7 @@ for f, T in (('ships', SHIPS), ('submarines', SUBS)):
     done = set()
     for r in table(f):
         n, c = r['nation'], r['class']; k = T.get(n, {})
-        if f == 'ships' and r['name'] in NAMES and (not c or r['name'] in ('Admiral Graf Spee', 'Admiral Scheer', 'Schleswig-Holstein', 'Schlesien', 'Barham', 'Malaya')): row(f, n, c, r['name'], NAMES[r['name']]); continue
+        if f == 'ships' and r['name'] in NAMES and (not c or r['name'] in ('Admiral Graf Spee', 'Admiral Scheer', 'Schleswig-Holstein', 'Schlesien', 'Barham', 'Malaya', 'Krasny Kavkaz')): row(f, n, c, r['name'], NAMES[r['name']]); continue
         if (n, c) in done: continue
         done.add((n, c)); m = k.get(c) or k.get('*')
         if m: row(f, n, c, '', m)

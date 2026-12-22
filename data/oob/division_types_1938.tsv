@@ -1,0 +1,23 @@
+type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	motorised	armoured	source
+# Formations of 1938 at war strength, columns as in division_types.tsv. The companies of the Czechoslovak ones: company_layout_1938.tsv.
+German infantry division, 1938	Germany	German infantry division, 1938	17000	5000	900	0	48	75	9	32	0	0	haugland (75 anti-tank guns; only anti-tank, gun, scout and staff units have engines); ours
+German reserve division, 1938	Germany	German reserve division, 1938	16000	5000	700	0	48	50	9	28	0	0	haugland; ours
+German motorised infantry division, 1938	Germany	German motorised infantry division, 1938	16500	0	2800	0	48	75	9	110	1	0	ours (three infantry regiments on lorries)
+German panzer division, 1938	Germany	German panzer division, 1938	13000	0	2300	448	24	48	5	130	1	1	haugland (a brigade of 448 tanks, a rifle brigade, an artillery regiment, engineers); ours
+German light division, 1938	Germany	German light division, 1938	10500	0	2000	90	24	48	5	130	1	1	haugland (a quarter of the tanks of a panzer division); ours
+German light division, 4th, 1938	Germany	German light division, 4th, 1938	9500	0	1600	72	24	36	5	100	1	1	haugland (72 Italian CV 33 and CV 35 of the Austrian army); ours
+German mountain division, 1938	Germany	German mountain division, 1938	15000	4800	700	0	32	48	6	28	0	0	ours
+German cavalry brigade, 1938	Germany	German cavalry brigade, 1938	6500	4600	200	0	8	9	3	50	0	0	ours
+Czechoslovak infantry division, 1938	Czechoslovakia	Czechoslovak infantry division, 1938	16500	4600	150	3	36	18	9	28	0	0	haugland (three regiments, one of artillery, 18 anti-tank guns on paper); cswiki (18th Division: 108 heavy and 326 light machine guns, 18 mortars, 30 guns, 3 tanks); ours (men: 9,547 were 60 in 100 in the 20th)
+Czechoslovak border sector, 1938	Czechoslovakia	Czechoslovak border sector, 1938	19000	3500	200	6	40	24	10	15	0	0	cswiki (four or five regiments' worth of infantry and border battalions; 18,856 men in Sector 35); ours
+Czechoslovak group for securing works, 1938	Czechoslovakia	Czechoslovak group for securing works, 1938	12000	1500	80	0	16	0	8	12	0	0	cswiki (regiments "ZLO" of two battalions of older men behind light works); ours
+Czechoslovak fast division, 1938	Czechoslovakia	Czechoslovak fast division, 1938	11500	2900	950	110	24	36	7	90	1	1	cswiki (4th: 10,397 men, 2,775 horses, 917 cars and lorries, 232 motorcycles, 73 tanks and 5 armoured cars, 34 anti-tank guns, 24 guns); haugland (98 tanks on paper)
+French infantry division, 1938	France	French infantry division, 1938	17500	5300	450	0	60	40	9	28	0	0	frwiki (north-east type: three regiments, two of artillery); memory; ours
+French motorised infantry division, 1938	France	French motorised infantry division, 1938	17000	0	1700	0	60	52	9	110	1	0	frwiki (seven divisions, motorised in 1935); memory; ours
+French alpine division, 1938	France	French alpine division, 1938	16500	5000	350	0	60	12	9	25	0	0	memory; ours
+French North African division, 1938	France	French North African division, 1938	16500	5300	400	0	48	12	9	28	0	0	memory; ours
+French colonial division, 1938	France	French colonial division, 1938	16500	5300	400	0	48	12	9	28	0	0	memory; ours
+French cavalry division, 1938	France	French cavalry division, 1938	9500	5000	500	20	24	8	5	60	0	0	frwiki (two brigades of two regiments, a battalion of motorised dragoons, a group of armoured cars); ours
+French light mechanised division, 1938	France	French light mechanised division, 1938	10000	0	1600	200	36	24	6	130	1	1	frwiki; memory; ours
+French fortified region, 1938	France	French fortified region, 1938	16000	3000	200	0	100	40	10	10	0	0	ours (fortress regiments raised from 1933 to 1935, on a war footing by reservists from the villages)
+French African division, 1938	France	French African division, 1938	14000	4500	150	0	36	0	9	28	0	0	ours

@@ -50,4 +50,12 @@ uint16_t lookOf(const std::string& name, const std::string& nation, int day) {
 int looksAge(int day) { auto& d = table().days; return int(std::upper_bound(d.begin(), d.end(), day) - d.begin()); }
 const std::string& lookName(uint16_t look) { return table().names[look < table().names.size() ? look : 0]; }
 int looks() { return int(table().names.size()); }
+std::vector<std::string>& actNames() { static std::vector<std::string> names{""}; return names; }
+uint16_t actOf(const std::string& name) {
+    auto& n = actNames();
+    for (size_t k = 1; k < n.size(); ++k) if (n[k] == name) return uint16_t(k);
+    n.push_back(name);
+    return uint16_t(n.size() - 1);
+}
+
 }  // namespace units

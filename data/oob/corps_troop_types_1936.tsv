@@ -1,0 +1,23 @@
+type	arm	moves	men	horses	lorries	guns	gun	tanks	tank	source	confidence	note
+# What each kind of corps troops of 1936 holds, columns as in corps_troop_types.tsv.
+German heavy artillery battalion, horse-drawn, 1936	artillery	horse	600	480	10	12	15 cm sFH 18	0		ldw,ours	medium	three batteries by ldw; four guns each, men and horses ours. On mobilisation it becomes the heavy battalion of a division, whose type counts light guns only
+German heavy artillery battalion, mixed, 1936	artillery	motor	520	0	120	12	8x 15 cm sFH 18, 4x 10 cm K 18	0		ldw,ours	high	one battery of guns, two of howitzers, motorised (ldw); men and lorries ours
+Polish heavy artillery regiment, 1936	artillery	horse	1200	900	0	24	12x 105 mm wz. 13, 12x 155 mm wz. 17	0		plwiki,ours	medium	three battalions of a battery of 105 mm guns and one or two of 155 mm howitzers; men and horses ours
+Polish heavy artillery regiment with 120 mm guns, 1936	artillery	horse	1200	900	0	32	8x 105 mm, 12x 155 mm, 12x 120 mm wz. 78/09/31	0		plwiki,ours	low	the guns of 120 mm came from the heaviest regiment in 1934, how many is ours
+Polish heaviest artillery regiment, 1936	artillery	motor	900	0	180	18	220 mm wz. 32	0		plwiki,niehorster,ours	low	number after the mortars of 1939
+Polish motorised artillery regiment, 1936	artillery	motor	900	0	150	24	75 mm wz. 97	0		plwiki,ours	low	guns before the reform of September 1938 are ours
+Polish armoured battalion, 1936	armour	tracks	600	0	110	0		46	TK-3 or TKS	plwiki,ours	medium	46 small tanks and 9 armoured cars in several battalions; the year of that count is not given. In war the tanks go to divisions and cavalry brigades, whose types count them
+Polish armoured battalion with light tanks, 1936	armour	tracks	650	0	120	0		38	Vickers 6-ton, first 7TP	plwiki,ours	low	the 38 Vickers bought in 1932; how they were shared out is ours
+Polish armoured training centre, 1936	armour	tracks	400	0	70	0		13	TK-3	plwiki,ours	low	
+Polish armoured train group, 1936	armoured_train	rail	400	0	10	8	75 mm and 100 mm guns, varying	12	TK-3 and FT-17 on rail trolleys	plwiki,ours	medium	two trains manned, three more in store
+French tank regiment with Renault FT, 1936	armour	tracks	1100	0	130	0		90	Renault FT	frwiki,ours	medium	two battalions of 45 tanks: ours. The FT of 1918 are not counted as fit to fight in armies_1936.tsv
+French tank regiment with D1, 1936	armour	tracks	1200	0	160	0		100	Renault D1	frwiki,ours	medium	the three battalions with the D1 lay together at Nancy from July 1935 (150 to 160 D1 built); one of them is counted with the 507th here
+French heavy tank battalion, 1936	armour	tracks	500	0	60	0		20	3x Char 2C, 12x Renault FT, 5x B1	frwiki	high	counted in April 1936
+French corps heavy artillery regiment, 1936	artillery	horse	1200	1000	15	36	24x 105 mm L 13, 12x 155 mm	0		nafziger,ours	low	the regiments of the peace list of 1939; what they were armed with in 1936 is ours
+French army heavy artillery regiment, motorised, 1936	artillery	motor	1100	0	180	24	155 mm GPF	0		nafziger,ours	low	the same
+British armoured car regiment, one squadron, 1936	reconnaissance	motor	180	0	40	0		12	Lanchester 6x4 armoured car	enwiki,ours	medium	the regiment had 34 cars; two squadrons with 29 sailed for Egypt on 31 December 1935, some cars of the depot added
+British medium artillery brigade, 1936	artillery	motor	650	0	110	16	8x 60-pounder, 8x 6-inch howitzer	0		ours	low	four batteries of four guns, mostly drawn by Dragon tractors
+Czechoslovak heavy artillery regiment, 1936	artillery	horse	1300	1000	20	24	12x 10.5 cm vz. 35 or older, 12x 15 cm vz. 25	0		cswiki,ours	low	four regiments of the armies are ours, after the numbers of 1938
+Czechoslovak heaviest artillery regiment, 1936	artillery	motor	1200	0	200	18	21 cm vz. 18, 24 cm vz. 16, 30.5 cm vz. 16	0		cswiki,ours	low	by the numbers of 1938 (301 to 305)
+Czechoslovak armoured train, 1936	armoured_train	rail	150	0	2	4	7.5 cm and 8 cm guns	0		cswiki,ours	low	
+Soviet corps artillery regiment, 1936	artillery	motor	1500	0	180	24	12x 107 mm guns, 12x 152 mm howitzers	0		rkka35 (the regiments),ours	low	guns, men and tractors ours

@@ -118,6 +118,11 @@ def skirt_w(p):
     return (THIGH + LEG[s], SHIN + LEG[s], 1 - 0.75 * float(smooth(0.60, 0.40, p[2])))
 
 
+def ahead(r, z):
+    """Wider before the shins, which would else come through at every step."""
+    r[:, 0] += 0.030 * float(smooth(0.80, 0.45, z)) * np.clip(r[:, 0] / 0.12, 0, 1)
+
+
 def skirt(m, q, tint, hem=0.36, flare=0.055, chart='long_skirt'):
     """A long skirt from the waist to the calf; it goes along with both legs."""
     m.kind = 'cloth'
@@ -133,22 +138,30 @@ def skirt(m, q, tint, hem=0.36, flare=0.055, chart='long_skirt'):
         if q == 0 and z < 0.9:                  # deep folds
             k = 1 + 0.045 * float(smooth(0.9, hem, z)) * np.sin(np.arange(len(ph)) * 2.9)
             r[:, :2] *= k[:, None]
+        ahead(r, z)
         r[:, 2] = z
         rows.append(r)
     loft(m, rows, C[chart] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.9), lambda p: skirt_w(p) if p[2] < 1.0 else torso_w(p), vs=[(z - 0.34) / 0.715 for z in zs])
 
 
 def apron(m, q, tint, low=0.50):
+    """Laid over the skirt point for point, so that it folds with it: the same angles, heights and folds."""
     if q > 1:
         return
     m.kind = 'cloth'
-    a, zs = np.linspace(-46, 46, 5 if q == 0 else 3), (low, 0.72, 0.92, 1.05) if q == 0 else (low, 1.05)
-    P, U = [], []
+    n, side = (14, 2) if q == 0 else (8, 1)
+    ph, zs = around(n), (0.40, 0.52, 0.70, 0.88, 1.0, 1.055) if q == 0 else (0.42, 0.75, 1.05)
+    mid = int(np.argmin(np.abs(np.angle(np.exp(1j * ph)))))
+    pick, P, U = [(mid + k) % n for k in range(-side, side + 1)], [], []
     for z in zs:
-        for t in a:
-            p, n = surf(t, max(z, 0.735), 0.012 + 0.060 * float(smooth(1.0, 0.36, z)))
-            P.append(V(p[0], p[1], z)), U.append(C['canvas'].at((t + 46) / 92, (z - low) / (1.05 - low)))
-    k = len(a)
+        r = torso_ring(max(z, 0.735), ph, 0.019 + 0.058 * float(smooth(1.0, 0.36, z)))
+        if q == 0 and z < 0.9:
+            r[:, :2] *= (1 + 0.045 * float(smooth(0.9, 0.36, z)) * np.sin(np.arange(n) * 2.9))[:, None]
+        ahead(r, z)
+        r[:, 2] = z
+        P += [r[k] for k in pick]
+        U += list(C['canvas'].at(np.linspace(0, 1, len(pick)), np.full(len(pick), (z - 0.40) / 0.66)))
+    k = len(pick)
     F = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(zs) - 1) for j in range(k - 1)]
     p, t = np.array(P), F[k // 2]
     if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]])[0] < 0:

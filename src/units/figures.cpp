@@ -1,5 +1,6 @@
 #include "figures.hpp"
 #include <cstring>
+#include <string>
 #include "units_figure_vert.h"
 #include "units_figure_frag.h"
 
@@ -25,7 +26,7 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     Moment m;
     v.camera.eye(m.ex, m.ey, m.ez);
     m.ox = g.scene.x, m.oy = g.scene.y, m.f = g.between(), m.t = g.minutes() * 60;
-    m.stretch = float(std::clamp(g.speed * 60, 1.0, double(kStretch)));
+    m.stretch = sound::hurry(g.speed);
     const float* q = v.terrain.frame.viewProj.m;
     for (int i = 0; i < 4; ++i) {
         float w = q[i * 4 + 3], x = q[i * 4], y = q[i * 4 + 1];
@@ -76,7 +77,7 @@ void Figures::slope(const app::View& v, const Moment& m, float x, float y, float
 }
 
 // Everybody in one company, or in a party on its own.
-void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share, sim::Side side) {
+void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share) {
     const Stance &a = t.s[1], &b = t.s[2];
     const float exag = v.terrain.frame.exag;
     const auto [cx, cy] = Field::middle(t, m.f);
@@ -124,7 +125,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             phase += float(std::fmod(m.t / m.stretch * (clip == Load ? 0.55 : 0.12), 1000.0));
         Model model = it.model;
         if (o.march0 && o.march1) model = it.marching;
-        const bool towed = model == Pak36Tow || model == Bofors37Tow || model == Field75Tow || model == Howitzer105Tow;
+        const bool towed = units::towed(model);
         if (towed) f.yaw += kPi;
         const bool foot = man(it.model);
         if (!foot) {                                    // wheels and tracks go round
@@ -150,18 +151,18 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         // The commander looks out unless somebody shoots at him.
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) {
-            const bool open = it.model != Tks;
+            const bool open = it.model != Tks && it.model != Tk3;
             Mount on2;
             float up = turretOf(it.model, 0, on2) ? on2.at.z - (it.model == Pz4 ? 0.05f : 0.45f) : 0.35f;
             if (!open) up = 0.12f;
             Figure u = f;
-            const float bx = it.model == Pz4 ? -0.52f : it.model == Tks ? -0.3f : on2.at.x - 0.15f, by = it.model == Tks ? 0.25f : it.model == Pz4 ? 0 : on2.at.y;
+            const float bx = it.model == Pz4 ? -0.52f : !open ? -0.3f : on2.at.x - 0.15f, by = !open ? 0.25f : it.model == Pz4 ? 0 : on2.at.y;
             const float sx = bx * std::cos(yaw) - by * std::sin(yaw), sy = bx * std::sin(yaw) + by * std::cos(yaw);
             u.x += (sx + o.nx * up) * f.scale, u.y += (sy + o.ny * up) * f.scale, u.z += (up - o.nx * sx - o.ny * sy) * f.scale;
             u.pose = frameOf(chance(h) < 0.5f ? Observe : Drive, 0.2f), u.up = 0;
             if (chance(h) >= 0.5f) u.z += 0.1f * f.scale;
             u.tint = tintOf(0.45f, 0.45f, 0.48f, 0.4f);
-            if (it.model == Pz4 || it.model == Pz1 || it.model == Pz2 || it.model == Tks) add(side == sim::Side::Germany ? GermanBare : PolishBare, dist, u);
+            if (it.model != PzCommand && it.model != Car222 && it.model != Wz34 && it.model != Ba10) add(bareOf(t.cast->nation), dist, u);
         }
         // Earthworks: a scrape for every man, a pit for every gun.
         const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
@@ -179,47 +180,26 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     }
 }
 
-Spot raidPoint(const Raid& r, double minute, float stretch) {
-    const float k = r.state == Raid::Hits ? std::clamp(float((minute - r.tick) * 60 / stretch) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
-    return {r.px + (r.x - r.px) * s, r.py + (r.y - r.py) * s};
-}
-// In level at 760 m, down at nearly seventy degrees, bombs away at 200, and off over the trees. Real dives began at
-// several thousand metres and released at about 450 [from memory]; this is lower and shorter, so that it can be seen.
-Plane planeAt(float t, bool dives) {
-    if (!dives) return {t * 85, 760, 0};
-    static const float key[][3] = {{-24, -1780, 760}, {-15, -1010, 760}, {-7.2f, -345, 758}, {-6, -262, 700}, {-1.4f, -62, 205}, {-0.2f, 10, 92}, {1.4f, 150, 62}, {4, 395, 100}, {9, 850, 290}, {18, 1650, 620}};
-    constexpr int n = int(sizeof key / sizeof *key);
-    auto at = [&](float u, int c) {                             // smooth through the keys, however they are spaced
-        int i = 0;
-        while (i < n - 2 && u > key[i + 1][0]) ++i;
-        auto slope = [&](int k) { const int p = std::max(k - 1, 0), q = std::min(k + 1, n - 1); return (key[q][c] - key[p][c]) / (key[q][0] - key[p][0]); };
-        const float h = key[i + 1][0] - key[i][0], s = (u - key[i][0]) / h, s2 = s * s, s3 = s2 * s;
-        return (2 * s3 - 3 * s2 + 1) * key[i][c] + (s3 - 2 * s2 + s) * h * slope(i) + (3 * s2 - 2 * s3) * key[i + 1][c] + (s3 - s2) * h * slope(i + 1);
-    };
-    const float dx = at(t + 0.1f, 1) - at(t - 0.1f, 1), dz = at(t + 0.1f, 2) - at(t - 0.1f, 2);
-    return {at(t, 1), at(t, 2), std::atan2(-dz, dx)};
-}
-
 void Figures::aircraft(app::View& v, app::Game& g, Field& field, const Moment& m) {
     const double minute = g.minutes();
-    for (const Raid& r : field.raids) {
-        const Spot c = raidPoint(r, minute, m.stretch);
+    for (const sound::Raid& r : field.raids) {
+        const sound::Point c = r.aim(minute, m.stretch);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, minute, m.stretch);
-            if (t < -22 || t > 16) continue;
-            const Plane p = planeAt(t, r.state != Raid::Nothing);
-            const Spot at = r.target(k);
-            const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir + (h - 0.5f) * 0.35f, cy = std::cos(yaw), sy = std::sin(yaw);
+            if (t < sound::kComes || t > sound::kGone) continue;
+            const sound::Plane p = sound::planeAt(t, r.state != sound::Raid::Nothing);
+            const sound::Point at = r.target(k);
+            const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir, cy = std::cos(yaw), sy = std::sin(yaw);
             const float x = c.x + at.x + cy * p.ahead, y = c.y + at.y + sy * p.ahead, base = ground(v, m, c.x + at.x, c.y + at.y) * v.terrain.frame.exag - float(m.ez);
             Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), base + p.up, yaw, 0, frameOf(Still, 0), 1, tintOf(1, 1, 1), float(std::fmod(m.t / m.stretch * 40, 6.2832 * 100))};
             const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), roll = t > 1 ? 0.5f * std::sin(std::min(t - 1, 6.28f) * 0.5f) * (h < 0.5f ? 1 : -1) : 0;
             if (d > kSkyReach || !m.sees(f.x, f.y, f.z, 60)) continue;
-            f.scale = std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t + 22) / 2, 0.0f, 1.0f) * std::clamp((16 - t) / 3, 0.0f, 1.0f);
+            f.scale = std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t - sound::kComes) / 2, 0.0f, 1.0f) * std::clamp((sound::kGone - t) / 3, 0.0f, 1.0f);
             const float su = std::sin(p.pitch) * std::cos(roll), sr = std::sin(roll);
             f.up = snorm2(cy * su - sy * sr, sy * su + cy * sr);
             add(Ju87, d, f);
-            if (r.state != Raid::Hits || t < -1.4f || t > 0) continue;          // the bomb, from the aircraft to the ground
-            const Plane from = planeAt(-1.4f, true);
+            if (r.state != sound::Raid::Hits || t < -1.4f || t > 0) continue;          // the bomb, from the aircraft to the ground
+            const sound::Plane from = sound::planeAt(-1.4f, true);
             const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
             Figure b = f;
             b.x = float(m.ox + c.x + at.x + cy * ahead - m.ex), b.y = float(m.oy + c.y + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
@@ -238,8 +218,8 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
         const float exag = v.terrain.frame.exag;
         auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
         for (size_t i = 0; i < field.tracks.size(); ++i)
-            if (!g.before()->companies[i].gone()) draw(v, field, m, field.tracks[i], uint32_t(i), known(g, int(i), m.f), g.now()->companies[i].side);
-        for (Party& p : field.parties) draw(v, field, m, p.t, p.id, 1, p.side);
+            if (!g.before()->companies[i].gone()) draw(v, field, m, field.tracks[i], uint32_t(i), known(g, int(i), m.f));
+        for (Party& p : field.parties) draw(v, field, m, p.t, p.id, 1);
 
         // The dead, the wrecks and the holes in the ground.
         const float minute = float(g.minutes());
@@ -336,6 +316,22 @@ void Figures::parade(app::View& v, const Moment& m) {
         }
     };
     const float a = -2.2f;
+    static const bool more = std::string(std::getenv("WW2_PARADE")) == "2";
+    if (more) {                                                 // the armies to come
+        const Model men[] = {GermanRifle, PolishRifle, UhlanRifle, SovietRifle, SovietRiderRifle};
+        const uint8_t clips[] = {Stand, March, Kneel, Prone};
+        for (int i = 0; i < 5; ++i) for (int k = 0; k < 4; ++k) put(men[i], clips[k], 0.2f, (float(i) - 2) * 7 + (float(k) - 1.5f) * 1.6f, -4, a);
+        for (int i = 0; i < 3; ++i) put(Horse, HorseTrot, 0.3f * float(i), -14 + float(i) * 4, -0.5f, a), put(i == 1 ? SovietRiderRifle : i ? GermanRifle : UhlanRifle, Ride, 0.3f * float(i), -14 + float(i) * 4, -0.5f, a);
+        for (int i = 0; i < 2; ++i) put(Bicycle, Still, 0, 1 + float(i) * 3, -0.5f, a), put(i ? PolishRifle : GermanRifle, Pedal, 0.3f * float(i), 1 + float(i) * 3, -0.5f, a);
+        put(SovietHmg, Still, 0, 9, -0.5f, a), put(Mortar50, Still, 0, 12, -0.5f, a), put(Mortar, Still, 0, 14, -0.5f, a);
+        const Model v[] = {Pz3, Pz35, Pz38, Tk3, Tp7, VickersTwin, Vickers47, T26, Bt7, T28, T37, Ba10};
+        for (int i = 0; i < 12; ++i) put(v[i], Still, 0, (float(i % 6) - 2.5f) * 7.5f, 5 + float(i / 6) * 7.5f, a);
+        const Model t[] = {HalfTrack, PolishTruck, SovietTruck, Wagon, Kitchen};
+        for (int i = 0; i < 5; ++i) put(t[i], Still, 0, (float(i) - 2) * 8, 21, a);
+        int i = 0;
+        for (int g = At45; g <= Flak76Tow; g += 2) if (g != Field75 && g != Howitzer105) put(Model(g), Still, 0, (float(i % 8) - 3.5f) * 7, 29 + float(i / 8) * 8, a), ++i;
+        return;
+    }
     int n = 0;
     for (uint8_t c = Stand; c <= FallSide; ++c, ++n) {
         put(GermanRifle, c, c >= FallBack_ ? 0.9f : 0.15f, (float(n) - 7.5f) * 2.2f, -4, a), put(PolishRifle, c, c >= FallBack_ ? 0.9f : 0.35f, (float(n) - 7.5f) * 2.2f, -1.5f, a);

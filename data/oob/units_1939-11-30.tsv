@@ -1,0 +1,73 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence
+# Finland and the Leningrad Military District on 30 November 1939, the first day of the Winter War. Of the Soviet army only the four armies on the Finnish border.
+# Same ids as units.tsv and units_later.tsv; staffs and brigades that stood only here are new. To check the campaign against history and for later starts, not a
+# script.
+sov_a7	sov_lvo	Soviet Union	army		7th Army	Vsevolod Yakovlev	59.980	30.300			niehorster	high
+sov_lvo		Soviet Union	front		Leningrad Military District	Kirill Meretskov	59.940	30.310			niehorster,memory	high
+sov_sk19	sov_a7	Soviet Union	corps		XIX Rifle Corps	Filipp Starikov	60.120	30.130			niehorster	high
+sov_sd70	sov_sk19	Soviet Union	division	Soviet rifle division	70th Rifle Division	Mikhail Kirponos	60.110	30.020	95	1939-09-01	niehorster,memory	medium
+sov_sd24	sov_sk19	Soviet Union	division	Soviet rifle division	24th Rifle Division	Pyotr Veshchev	60.200	30.120	95	1939-09-01	niehorster,memory	medium
+sov_sd43	sov_sk19	Soviet Union	division	Soviet rifle division	43rd Rifle Division	Vladimir Kirpichnikov	60.270	30.220	95	1939-09-01	niehorster,memory	medium
+sov_sd123	sov_sk19	Soviet Union	division	Soviet rifle division	123rd Rifle Division	Filipp Alyabushev	60.120	30.250	95	1939-09-01	niehorster,memory	medium
+sov_tb40	sov_sk19	Soviet Union	brigade	Soviet tank brigade, T-26	40th Light Tank Brigade		60.140	30.100	95	1939-09-01	niehorster,ours	medium
+sov_tb20	sov_sk19	Soviet Union	brigade	Soviet heavy tank brigade, T-28	20th Heavy Tank Brigade		60.080	30.180	90	1939-09-01	niehorster,ours	medium
+sov_sk50	sov_a7	Soviet Union	corps		L Rifle Corps	Filipp Gorelenko	60.300	30.500			niehorster	high
+sov_sd49	sov_sk50	Soviet Union	division	Soviet rifle division	49th Rifle Division	Pyotr Vorobyov	60.450	30.620	95	1939-09-01	niehorster,memory	medium
+sov_sd90	sov_sk50	Soviet Union	division	Soviet rifle division	90th Rifle Division		60.320	30.380	95	1939-09-01	niehorster,ours	medium
+sov_sd142	sov_sk50	Soviet Union	division	Soviet rifle division	142nd Rifle Division		60.380	30.480	95	1939-09-01	niehorster,ours	medium
+sov_tb35	sov_sk50	Soviet Union	brigade	Soviet tank brigade, T-26	35th Light Tank Brigade		60.270	30.350	95	1939-09-01	niehorster,ours	medium
+sov_tk10	sov_a7	Soviet Union	corps		10th Tank Corps	Prokofy Romanenko	60.200	30.380			niehorster,memory	high
+sov_tb1	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	1st Light Tank Brigade		60.230	30.420	95	1939-09-01	niehorster,ours	medium
+sov_tb13	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	13th Light Tank Brigade		60.160	30.360	95	1939-09-01	niehorster,ours	medium
+sov_mb15	sov_tk10	Soviet Union	brigade	Soviet motorised rifle brigade	15th Motorised Rifle and Machine-gun Brigade		60.180	30.450	95	1939-09-01	niehorster,ours	medium
+sov_sd138	sov_a7	Soviet Union	division	Soviet rifle division	138th Rifle Division		60.200	30.620	90	1939-09-01	niehorster,ours	low
+sov_sd150	sov_a7	Soviet Union	division	Soviet rifle division	150th Rifle Division		60.050	30.450	90	1939-12-08	niehorster,ours	low
+sov_sd136	sov_a7	Soviet Union	division	Soviet rifle division	136th Rifle Division		59.980	30.600	90	1939-12-13	niehorster,ours	medium
+sov_tb39	sov_a7	Soviet Union	brigade	Soviet tank brigade, T-26	39th Light Tank Brigade		60.020	30.100	90	1939-12-05	niehorster,ours	medium
+sov_a8	sov_lvo	Soviet Union	army		8th Army	Ivan Khabarov	61.790	34.330			niehorster	high
+sov_sk1	sov_a8	Soviet Union	corps		I Rifle Corps	Roman Panin	62.100	33.900			niehorster	high
+sov_sd155	sov_sk1	Soviet Union	division	Soviet rifle division	155th Rifle Division	Pyotr Alexandrov	62.850	31.950	90	1939-09-01	niehorster,memory	medium
+sov_sd139	sov_sk1	Soviet Union	division	Soviet rifle division	139th Rifle Division	Nikolai Belyaev	62.250	32.950	90	1939-09-26	niehorster,memory	medium
+sov_sk56	sov_a8	Soviet Union	corps		LVI Rifle Corps	Alexander Cherepanov	61.400	33.000			niehorster	high
+sov_sd56	sov_sk56	Soviet Union	division	Soviet rifle division	56th Rifle Division		61.950	32.900	90	1939-09-01	niehorster,memory	medium
+sov_sd18	sov_sk56	Soviet Union	division	Soviet rifle division	18th Rifle Division	Grigory Kondrashov	61.600	32.800	90	1939-09-01	niehorster,memory	medium
+sov_sd168	sov_sk56	Soviet Union	division	Soviet rifle division	168th Rifle Division	Andrei Bondarev	61.050	32.700	90	1939-09-01	niehorster,memory	medium
+sov_tb34	sov_sk56	Soviet Union	brigade	Soviet tank brigade, BT	34th Light Tank Brigade	Stepan Kondratyev	61.500	32.880	80	1939-11-30	niehorster,memory	medium
+sov_sd75	sov_a8	Soviet Union	division	Soviet rifle division	75th Rifle Division		61.900	33.800	90	1939-12-08	niehorster,ours	low
+sov_a9w	sov_lvo	Soviet Union	army		9th Army	Mikhail Dukhanov	64.950	34.780			niehorster	high
+sov_sk47	sov_a9w	Soviet Union	corps		XLVII Rifle Corps	Ivan Dashichev	65.200	31.600			niehorster	high
+sov_sd122	sov_sk47	Soviet Union	division	Soviet rifle division	122nd Rifle Division	Pyotr Shevchenko	66.950	30.750	90	1939-09-23	niehorster,memory	medium
+sov_sd163	sov_sk47	Soviet Union	division	Soviet rifle division	163rd Rifle Division	Andrei Zelentsov	65.150	30.350	90	1939-09-01	niehorster,memory	high
+sov_sks	sov_a9w	Soviet Union	corps		Special Rifle Corps	Shmyrov	63.850	31.600			niehorster	high
+sov_gsd54	sov_sks	Soviet Union	division	Soviet mountain rifle division	54th Mountain Rifle Division	Nikolai Gusevsky	63.850	30.950	90	1939-09-01	niehorster,memory	high
+sov_sd44	sov_sks	Soviet Union	division	Soviet rifle division	44th Rifle Division	Alexei Vinogradov	64.980	34.700	85	1939-12-09	niehorster,memory	high
+sov_a14w	sov_lvo	Soviet Union	army		14th Army	Valerian Frolov	68.970	33.080			niehorster	high
+sov_gsd104	sov_a14w	Soviet Union	division	Soviet mountain rifle division	104th Mountain Rifle Division	Stepan Morozov	69.400	32.400	90	1939-09-01	niehorster,memory	medium
+sov_sd52	sov_a14w	Soviet Union	division	Soviet rifle division	52nd Rifle Division	Nikolai Nikishin	68.900	32.800	90	1939-09-18	niehorster,memory	medium
+sov_sd14	sov_a14w	Soviet Union	division	Soviet rifle division	14th Rifle Division		69.100	33.400	90	1939-09-01	niehorster,memory	medium
+fin_hq		Finland	army_group		Defence Council	Carl Gustaf Mannerheim	61.690	27.270			niehorster	high
+fin_ka	fin_hq	Finland	army		Army of the Isthmus	Hugo Österman	61.190	28.780			niehorster	high
+fin_c2	fin_ka	Finland	corps		II Corps	Harald Öhquist	60.750	28.780			niehorster,memory	high
+fin_d4	fin_c2	Finland	division	Finnish infantry division	4th Infantry Division	Albert Puroma	60.400	28.650	95	1939-10-14	niehorster,memory	high
+fin_d5	fin_c2	Finland	division	Finnish infantry division	5th Infantry Division	Selim Isakson	60.530	28.930	95	1939-10-14	niehorster,memory	high
+fin_d11	fin_c2	Finland	division	Finnish infantry division	11th Infantry Division	Eino Koskimies	60.620	29.100	95	1939-10-17	niehorster,memory	high
+fin_d1	fin_c2	Finland	division	Finnish infantry division	1st Division	Taavetti Laatikainen	60.700	29.050	95	1939-10-20	niehorster,memory	medium
+fin_pr4	fin_c2	Finland	brigade	Finnish brigade	4th Brigade		60.580	28.800	90	1939-10-20	niehorster,ours	low
+fin_kv	fin_c2	Finland	brigade	Finnish brigade	Cavalry Brigade	Hans Kaustell	60.600	29.450	60	1939-09-01	niehorster,ours	low
+fin_gu	fin_c2	Finland	brigade	Finnish brigade	Uusikirkko Group		60.300	29.450	110	1939-10-12	niehorster,ours	medium
+fin_gm	fin_c2	Finland	brigade	Finnish brigade	Muolaa Group		60.420	29.620	110	1939-10-12	niehorster,ours	medium
+fin_gl	fin_c2	Finland	brigade	Finnish brigade	Lipola Group		60.400	29.850	90	1939-10-12	niehorster,ours	medium
+fin_c3	fin_ka	Finland	corps		III Corps	Erik Heinrichs	61.030	29.600			niehorster,memory	high
+fin_d8	fin_c3	Finland	division	Finnish infantry division	8th Infantry Division	Claës Winell	60.850	29.950	95	1939-10-17	niehorster,memory	high
+fin_d10	fin_c3	Finland	division	Finnish infantry division	10th Infantry Division	Viljo Kauppila	60.630	30.350	95	1939-10-17	niehorster,memory	high
+fin_gr	fin_c3	Finland	brigade	Finnish brigade	Rautu Group		60.560	30.220	90	1939-10-12	niehorster,ours	medium
+fin_c4	fin_hq	Finland	corps		IV Corps	Juho Heiskanen	61.700	30.700			niehorster,memory	high
+fin_d12	fin_c4	Finland	division	Finnish infantry division	12th Infantry Division	Lauri Tiainen	62.050	32.000	95	1939-10-17	niehorster,memory	high
+fin_d13	fin_c4	Finland	division	Finnish infantry division	13th Infantry Division	Hannu Hannuksela	61.650	31.400	95	1939-10-17	niehorster,memory	high
+fin_dr	fin_c4	Finland	brigade	Finnish brigade	Räsänen Detachment	Veikko Räsänen	62.200	32.400	60	1939-10-12	niehorster,memory	medium
+fin_d6	fin_hq	Finland	division	Finnish infantry division	6th Infantry Division	Paavo Paalu	60.930	27.600	90	1939-10-20	niehorster,memory	high
+fin_d9	fin_hq	Finland	division	Finnish infantry division	9th Infantry Division	Jussi Rissanen	65.000	25.470	75	1939-10-25	niehorster,memory	high
+fin_fr	fin_hq	Finland	brigade	Finnish brigade	Field Replacement Brigade		60.980	25.660	95	1939-11-01	niehorster,ours	low
+fin_nf	fin_hq	Finland	brigade	Finnish brigade	North Finland Group	Wiljo Tuompo	64.230	27.730	70	1939-10-12	niehorster	high
+fin_lp	fin_hq	Finland	brigade	Finnish brigade	Lapland Group	Oiva Willamo	66.500	25.720	60	1939-10-12	niehorster	medium
+fin_nk	fin_hq	Finland	brigade	Finnish brigade	North Karelia Group		63.310	30.020	60	1939-10-12	niehorster	medium

@@ -1,6 +1,7 @@
 // Draws the land: picks tiles by distance, streams them in, draws ground, trees and houses.
 #pragma once
 #include "gpu.hpp"
+#include "shapes.hpp"
 #include "view.hpp"
 #include "map/world.hpp"
 #include <condition_variable>
@@ -72,12 +73,12 @@ private:
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
     static constexpr uint32_t kShadow = 4096;
-    static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = 136 * 136 + 38 * 38;
+    static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = int(map::kThingMost);
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
-    Image heights_, covers_, lines_, owners_, noise_, shadow_;
+    Image heights_, covers_, lines_, marks_, lands_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
-    struct Mesh { uint32_t first, count; } mesh_[map::kThingKinds][2];
+    ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
     VkDescriptorSet set_ = VK_NULL_HANDLE;

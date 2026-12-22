@@ -28,6 +28,10 @@ Now: the map, and the Battle of Mokra on it.
 | Ctrl+M | Sound off and on |
 | Esc | Step back: the tool in hand, a changed plan, the selection, the battle |
 
+Above about 100 km, or away from the battle, the papers are the war's: the armies, the war diary, losses, the morning report.
+There a click takes a division or a headquarters, a second click the next of a stack, a double click all of it, and a right click
+sends the divisions chosen somewhere. F6 shows supply.
+
 A battalion's orders open when all of it is selected. Its start line, the end of that line and its objective can be dragged;
 times change with the buttons or the wheel. Nothing is sent until it is approved, and then it takes time to arrive.
 A line can wait for something instead of a time: an enemy seen near a place, another battalion's success or failure.
@@ -50,6 +54,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
     out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
+    out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear

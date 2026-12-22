@@ -1,0 +1,29 @@
+# Who answers when a country is attacked, and history has no line of its own for it: treaties, guarantees and spheres of interest in force in autumn 1939.
+# attacker: empty for anybody. days: from the attack to the answer. answer: war, or note (told, nothing happens). "ours": our judgement, not a treaty.
+nation	victim	attacker	days	answer	text	source
+United Kingdom	Poland		2	war		Treaty of mutual assistance, 25 August 1939
+France	Poland		2	war		Alliance of 1921 and the protocol of 19 May 1939
+Poland	France	Germany	1	war		Franco-Polish alliance
+United Kingdom	France	Germany	1	war		Entente; staff talks of 1939
+France	United Kingdom	Germany	1	war		the same
+United Kingdom	Belgium		1	war		Guarantee of 24 April 1937
+France	Belgium		1	war		Guarantee of 24 April 1937
+United Kingdom	Netherlands		1	war		British cabinet, February 1939: an attack on the Netherlands is a cause of war
+France	Netherlands		2	war		the same, through the alliance
+Belgium	Netherlands	Germany	1	war		ours: Germany could not stop at the Meuse
+France	Luxembourg		1	war		ours: it lies on the way to France
+France	Switzerland		2	war		staff agreement of 1939-40
+United Kingdom	Romania		3	war		Guarantee of 13 April 1939
+France	Romania		3	war		Guarantee of 13 April 1939
+United Kingdom	Greece		3	war		Guarantee of 13 April 1939
+France	Greece		3	war		Guarantee of 13 April 1939
+Yugoslavia	Romania	Hungary	3	war		Little Entente
+Turkey	Greece	Bulgaria	3	war		Balkan Entente, 1934
+Soviet Union	Lithuania	Germany	10	war		ours: from the protocol of 28 September it is the Soviet sphere; before that a protest would be likelier
+Soviet Union	Latvia	Germany	5	war		ours: Soviet sphere in the secret protocol of 23 August 1939
+Soviet Union	Estonia	Germany	5	war		ours: the same
+Soviet Union	Finland	Germany	15	war		ours: the same
+United Kingdom	Norway	Germany	1	war		ours: as in April 1940
+France	Norway	Germany	2	war		ours: as in April 1940
+United Kingdom	Denmark	Germany	2	war		ours: as in April 1940
+Italy	Germany	France	30	note	Declares that it is not ready to fight	Ciano-Ribbentrop talks, August 1939

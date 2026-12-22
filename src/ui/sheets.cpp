@@ -42,7 +42,7 @@ bool Ui::button(Paint& p, Rect r, const char* word, char key, bool on, std::func
 void Ui::layout(app::View& v, app::Game& g) {
     const float s = v.scale, e = kEdge * s, w = kWide * s;
     int rows = 0;
-    for (auto& b : g.now()->battalions) rows += b.side == g.player;
+    if (g.now()) for (auto& b : g.now()->battalions) rows += b.side == g.player;
     force_ = {e, e, e + w, e + (48 + float(rows) * 24) * s};
     diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
 }
@@ -81,9 +81,8 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     else p.t.box(cx - 6 * s, cy - 8 * s, cx - 2 * s, cy + 8 * s, kInk), p.t.box(cx + 2 * s, cy - 8 * s, cx + 6 * s, cy + 8 * s, kInk);
     hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
     p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);
-    int day = int(g.minutes()) / 1440, date = day < 30 ? day + 1 : day - 29;
-    const std::string sky = g.now() ? weather(*g.now()) : "";
-    p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, say("%d %s 1939", date, day < 30 ? "September" : "October"), 14, kFaint);
+    const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
+    p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
     if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
     int at = 0;
     for (int i = 0; i < 6; ++i) if (std::fabs(std::log(g.speed / kSpeeds[i])) < std::fabs(std::log(g.speed / kSpeeds[at]))) at = i;
@@ -303,12 +302,7 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     hots_.push_back({r, {}, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }});
     const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
     p.type(x, r.y0 + 26 * s, choosing_ ? "The clock" : "War diary", 16);
-    const Rect turn{r.x1 - 34 * s, r.y0 + 10 * s, r.x1 - 10 * s, r.y0 + 32 * s};           // a small watch: what may hold the clock
-    const float wx = (turn.x0 + turn.x1) / 2, wy = (turn.y0 + turn.y1) / 2;
-    if (over(turn)) p.t.box(turn.x0, turn.y0, turn.x1, turn.y1, alpha(kInk, 0.10f));
-    p.t.disc(wx, wy, 7.5f * s, kInk, 0), p.t.disc(wx, wy, 6 * s, choosing_ ? kBlue : kPaper, 0);
-    p.t.line(wx, wy, wx, wy - 4.5f * s, 1.4f * s, choosing_ ? kPaper : kInk), p.t.line(wx, wy, wx + 3.2f * s, wy + 1.5f * s, 1.4f * s, choosing_ ? kPaper : kInk);
-    hots_.push_back({turn, [this] { choosing_ = !choosing_; }, {}, "holds"});
+    pageIcon(p, r.x1 - 22 * s, r.y0 + 21 * s, 1, choosing_, [this] { choosing_ = !choosing_; }, "holds");           // a small watch: what may hold the clock
     if (choosing_) { p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f)); eventsPage(p, g); return; }
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     p.t.box(rule, r.y0 + 34 * s, rule + l, r.y1 - 10 * s, alpha(kRed, 0.35f));
@@ -338,24 +332,41 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     }
 }
 
+// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch.
+bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
+    const float s = p.s;
+    const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f));
+    const uint32_t ground = on ? kBlue : kPaper, ink = on ? kPaper : kInk;
+    if (icon == 1) {
+        p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
+        p.t.line(x, y, x, y - 4.5f * s, 1.4f * s, ink), p.t.line(x, y, x + 3.2f * s, y + 1.5f * s, 1.4f * s, ink);
+    } else {
+        p.t.box(x - 6 * s, y - 7.5f * s, x + 6 * s, y + 7.5f * s, ground), p.t.frame(x - 6 * s, y - 7.5f * s, x + 6 * s, y + 7.5f * s, 1.2f * s, kInk);
+        p.t.line(x, y - 5 * s, x, y + 5 * s, 1.8f * s, ink), p.t.line(x - 3 * s, y - 1.5f * s, x + 3 * s, y - 1.5f * s, 1.8f * s, ink);
+    }
+    hots_.push_back({r, std::move(click), {}, name});
+    return over(r);
+}
+void Ui::holdRow(Paint& p, float& y, const char* what, int& level, const std::string& name) {
+    static const char* const how[] = {"goes on", "slows", "stops"};
+    const float s = p.s, l = std::max(1.0f, s), x = diary_.x0 + 12 * s, r = diary_.x1 - 12 * s;
+    const Rect row{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 25 * s};
+    if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+    p.sign(x, y + 17 * s, what, 13.5f), p.type(r, y + 17 * s, how[level], 13, level == 2 ? kRed : level ? kBlue : kFaint, Right);
+    p.t.box(x, y + 25 * s, r, y + 25 * s + l, kRule);
+    hots_.push_back({row, [&level] { level = (level + 1) % 3; }, {}, name});
+    y += 26 * s;
+}
 // What may hold the clock, and how firmly.
 void Ui::eventsPage(Paint& p, app::Game&) {
     static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion awaits orders"};
-    static const char* const how[] = {"goes on", "slows", "stops"};
-    const float s = p.s, l = std::max(1.0f, s), x = diary_.x0 + 12 * s, r = diary_.x1 - 12 * s;
-    float y = diary_.y0 + 42 * s;
-    for (int i = 0; i < kHappenings; ++i) {
-        const Rect row{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 25 * s};
-        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        p.sign(x, y + 17 * s, what[i], 13.5f), p.type(r, y + 17 * s, how[holds_[i]], 13, holds_[i] == 2 ? kRed : holds_[i] ? kBlue : kFaint, Right);
-        p.t.box(x, y + 25 * s, r, y + 25 * s + l, kRule);
-        hots_.push_back({row, [this, i] { holds_[i] = (holds_[i] + 1) % 3; }, {}, say("hold:%d", i)});
-        y += 26 * s;
-    }
+    float y = diary_.y0 + 42 * p.s;
+    for (int i = 0; i < kHappenings; ++i) holdRow(p, y, what[i], holds_[i], say("hold:%d", i));
 }
 // Why the clock was held: a slip under it, for a while.
 void Ui::telegram(Paint& p, app::Game& g) {
-    if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9) || g.now()->tick > wireTick_ + 15) return;
+    if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9) || (wireOpens_ == Nothing && int(g.minutes()) > wireTick_ + (aloft_ ? 600 : 15))) return;
     const float s = p.s, w = p.t.width(wire_, {14 * s, 0, 0, 0, Text::Typewriter}) + 44 * s, x = std::floor(p.v.w / 2 - w / 2);
     const Rect r{x, 50 * s, x + w, 76 * s};
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
@@ -364,7 +375,13 @@ void Ui::telegram(Paint& p, app::Game& g) {
     p.type(x + 14 * s, 68 * s, wire_, 14);
     const float ax = r.x1 - 20 * s, ay = 63 * s;
     p.t.line(ax, ay, ax + 7 * s, ay, 1.8f * s, kBlue), p.t.line(ax + 6 * s, ay, ax + 13 * s, ay, 8 * s, 0, {kBlue});
-    hots_.push_back({r, [this, &g, far = p.v.camera.dist > 9000 ? 6000.0 : 0.0] { g.lookAt(wireAt_.x, wireAt_.y, far), wire_.clear(); }, {}, "wire"});
+    hots_.push_back({r, [this, &g, far = aloft_ ? (p.v.camera.dist > 400e3 ? 250e3 : 0.0) : p.v.camera.dist > 9000 ? 6000.0 : 0.0] {
+        wire_.clear();
+        if (wireOpens_ == DayReport) day_ = true;
+        else if (wireOpens_ == MorningPaper) morning_ = true;
+        else if (wireOpens_ == EndPaper) end_ = true;
+        else if (wireAt_.x != 0 || wireAt_.y != 0) g.lookAt(wireAt_.x, wireAt_.y, far);
+    }, {}, "wire"});
 }
 
 // ---- A battalion's orders -----------------------------------------------------------------------------------------

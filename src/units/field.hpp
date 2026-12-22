@@ -4,6 +4,9 @@
 #include "cast.hpp"
 #include "land.hpp"
 #include "sim/sim.hpp"
+#include "sound/fire.hpp"
+#include "sound/raid.hpp"
+#include <deque>
 #include <functional>
 #include <memory>
 
@@ -50,13 +53,14 @@ struct Track {
     int quiet = 99, men = 0;                    // minutes since it was last in contact; men as drawn
     std::vector<Body> bodies;
     std::vector<float> routes;
+    float late = 0;                             // of somebody who sets out in the middle of a minute: when
     int cached = -1, tiles = -1;                // the minute the bodies are for, and how much of the land was known
     struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; };
     std::vector<Kept> kept[3];                  // places found for each item in the last minutes, so as not to look again
     // Has this item gone for good, f of the way through the minute?
     bool left(size_t item, float f) const {
         if (out[item] == 2) for (auto& [k, when] : leaving) if (k == int(item) && f >= when) return true;
-        return out[item] == Gone || out[item] == Away;
+        return out[item] == Gone || out[item] == Away || f < late;
     }
 };
 // People and vehicles on their own: prisoners led off, their guards going back, a mended tank driving home.
@@ -68,18 +72,9 @@ struct Party {
     std::vector<int> lent;
     std::vector<Spot> way;
     float gone = 0, length = 0, pace = 0;       // metres, metres, metres a minute
+    float haste = 0;                            // runs this far first
     bool prisoners = false, over = false;
     uint32_t id = 0;
-};
-// Dive bombers. When and where they are sent is known beforehand; where the bombs fall only when they do.
-struct Raid {
-    float px, py, x, y, dir;                    // sent to; hit; flight direction
-    int tick, aircraft;
-    sim::Side side;
-    enum State : uint8_t { Coming, Hits, Nothing } state = Coming;
-    // Seconds on screen since the bombs of one aircraft struck. They dive one after another over most of a minute.
-    float since(int plane, double minute, float stretch) const { return float((minute - tick) * 60 / stretch) - 2.5f - float(plane) * std::max(50 / (float(aircraft) * stretch), 0.28f); }
-    Spot target(int plane) const;               // from where the raid as a whole falls
 };
 struct Fallen {
     enum Kind : uint8_t { Man, Beast, Burnt, Broken, Gun } kind;
@@ -96,8 +91,15 @@ struct Fallen {
     float z = 0, nx = 0, ny = 0;
     int placed = -100;
 };
-constexpr float kStretch = 90, kSmokeLife = 6.7f;         // game seconds in a second on screen, at most; seconds shell smoke hangs
-struct Burst { float x, y, born, size; int from; bool smoke; };         // a shell coming down; size 1 is a 105 mm
+constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell smoke hangs
+// A shot of src/sound's list, tied to who is seen to fire it. The muzzle is at (s.x + ox * size, s.y + oy * size), `up * size`
+// above the ground; what it strikes at (s.tx, s.ty).
+struct Round {
+    sound::Shot s;
+    float ox = 0, oy = 0, up = 1, aim = 0;
+    int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
+};
+struct Volley { int tick = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a minute's fire, by company
 struct Hole { float x, y, size, born; float z = 0; int placed = -100; };
 
 class Field {
@@ -110,6 +112,7 @@ public:
     // bodies() must have been called. Everything that draws asks here, so that fire comes from where the gun is seen.
     static void at(const Track& t, size_t item, float f, float size, float& x, float& y, float& heading, bool& moving);
     void at(int company, size_t item, float f, float size, float& x, float& y, float& h, bool& moving) const { at(tracks[size_t(company)], item, f, size, x, y, h, moving); }
+    void place(const sim::Battle& now, int company);            // ties a company's newest shots to its figures; bodies of both sides are worked out
     static Spot middle(const Track& t, float f);                // of a company as drawn
     Spot middle(int company, float f) const { return middle(tracks[size_t(company)], f); }
     void lies(const Fallen& f, float size, float& x, float& y) const;
@@ -119,25 +122,25 @@ public:
 
     std::vector<Track> tracks;
     std::vector<Fallen> fallen;
-    std::vector<Burst> bursts;
+    std::deque<Volley> volleys;                 // the last minutes', newest last
     std::vector<Hole> holes;
     std::vector<Party> parties;
-    std::vector<Raid> raids;
+    std::vector<sound::Raid> raids;
     int tick = -1;
     Land land;
 
 private:
     struct Member { Model model; Item::Role role; float x, y, heading; };
-    Party* send(const sim::Battle& b, sim::Side side, std::vector<Member> who, int home, std::vector<int> lent, float toX, float toY, float pace, bool vehicle);
+    Party* send(const sim::Battle& b, sim::Side side, std::vector<Member> who, int home, std::vector<int> lent, float toX, float toY, float pace, bool vehicle, float late = 0, float haste = 0);
     void walk(const sim::Battle& b);
+    void bail(const sim::Battle& b, int company, int item, float when, int crew);
     void captives(const sim::Battle& b, int company, const std::vector<int>& items);
     int recall(int company, const std::function<bool(const Item&)>& fits);           // a lent item is wanted back
     void release(Party& p);
-    void raid(const sim::Battle& before, const sim::Battle& now);
     void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out);
     void spread(const sim::Battle& b);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
-    void shells(const sim::Battle& before, const sim::Battle& now, int company);
+    void shoot(const sim::Battle& before, const sim::Battle& now);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
     struct Place { float x, y, ox, oy, h; bool hide; };

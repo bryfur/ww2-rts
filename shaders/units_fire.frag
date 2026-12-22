@@ -52,6 +52,7 @@ void main() {
         outColour = vec4(c * a, a);
     } else if (kind == 5u) {                    // mist
         float n = cloud(vUv * 2.6 + 11.0, s), a = smoothstep(1.0, 0.25, r) * smoothstep(0.25, 0.75, n) * vColour.a;
+        a *= 1.0 - exp(-length(vPos) / 250.0);  // with a kilometre of sight, a man 50 m away is still plain
         vec3 c = srgb(vColour.rgb) * 1.05;
         outColour = vec4(haze(c, vPos, frame.fog, frame.sun) * a, a);
     } else {                                    // earth thrown up in spikes

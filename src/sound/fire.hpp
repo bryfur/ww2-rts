@@ -19,9 +19,16 @@ struct Shot {
     int16_t company;
     bool armour;                                                // at a vehicle
     bool smoke;                                                 // the shell makes smoke, not splinters
+    bool vehicle;                                               // fired by one
+    int8_t group;                                               // of the company's weapons, or kind of its vehicles
+    uint8_t gun;                                                // which one of those: whoever draws them can say where it stands
 };
 Arm armOf(const sim::Weapon& w, sim::Side side, const char* vehicle);       // vehicle: its name, or null for men on foot
 bool small(Arm a);                                              // bullets, not shells
+
+// Faster than real time only some of the shots are played and drawn: those with a chance below this. Sixty times as fast
+// is then four times as busy. `times`: game seconds in a real one.
+float share(double times);
 
 // Adds the shots of one company in the minute from `before` to `now`, in no particular order.
 void fire(const sim::Battle& before, const sim::Battle& now, int company, std::vector<Shot>& out);

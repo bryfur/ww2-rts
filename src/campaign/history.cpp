@@ -1,0 +1,160 @@
+// The timeline, and what happens when somebody leaves it: declarations of war, guarantees, the German-Soviet line.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cctype>
+
+namespace campaign {
+
+namespace {
+std::string low(std::string s) {
+    for (char& c : s) c = char(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+bool contains(const std::string& s, std::initializer_list<const char*> w) {
+    for (auto* q : w) if (s.find(q) != std::string::npos) return true;
+    return false;
+}
+constexpr int kLeave = 10 * 24;                                 // hours Germany has to clear the land beyond the line. Invented
+}  // namespace
+
+// Conditions are plain words. What can be judged from this war is: whether the countries named are at war (with each other,
+// when two are named) and whether one is not an enemy. The player's own choices never happen by themselves. The rest is taken
+// as history had it.
+bool Campaign::meets(const Turn& t) const {
+    std::string s = low(t.condition);
+    if (t.choice) return t.choice > 0;
+    if (contains(s, {"player's choice"})) return false;
+    std::vector<uint8_t> who;
+    for (int i = 1; i < kNations; ++i) {
+        std::string n = low(nations[size_t(i)].name);
+        if (n.empty() || s.find(n) == std::string::npos) continue;
+        if (s.find("no war with " + n) != std::string::npos) { if (enemies(t.nation, uint8_t(i))) return false; continue; }
+        if (i != t.nation) who.push_back(uint8_t(i));
+    }
+    if (who.empty() || !contains(s, {"at war", "invaded", "attacks", "fighting"})) return true;
+    if (who.size() == 1) return nations[who[0]].foes != 0 && !nations[who[0]].fallen;
+    for (uint8_t a : who) for (uint8_t b : who) if (enemies(a, b) && !nations[a].fallen && !nations[b].fallen) return true;
+    return false;
+}
+
+void Campaign::happen(size_t index) {
+    Turn t = timeline[index];                                   // a copy: answers to it lengthen the list
+    timeline[index].done = 1;
+    Nation& a = nations[t.nation];
+    // What the notes tell of a country at war (a capital that falls, an army that gives up) is for this war to decide.
+    if (t.what == Turn::Note && a.foes) return;
+    const bool war_ = (t.what == Turn::War || t.what == Turn::Enter) && t.against;
+    if (war_ && enemies(t.nation, t.against)) return;           // already so
+    say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? 3 : 1, a.name + ": " + t.text).other = t.against;
+    if (!war_) return;
+    Nation& b = nations[t.against];
+    for (Nation* n : {&a, &b}) if (!n->foes) {
+        n->warSince = hour;
+        auto& k = known[size_t(n - nations.data())];
+        if (k.size() != units.size()) k.assign(units.size(), {});
+    }
+    a.foes |= 1ull << t.against, b.foes |= 1ull << t.nation;
+    a.friends &= ~(1ull << t.against), b.friends &= ~(1ull << t.nation);
+    for (auto [me, it] : {std::pair{t.nation, t.against}, {t.against, t.nation}}) if (me != player) peacetime(me, it);
+    else for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == it && known[me][i].cell >= 0) known[me][i].hour = hour;      // his files are what he has
+    if (t.nation == soviet_ && pactHour < 0) {
+        bool line = false;                                      // the line was agreed about this country
+        for (int c : ground->landCells) line |= ground->pact[size_t(c)] && ground->home[size_t(c)] == t.against;
+        if (line) pactHour = hour;
+    }
+    rebuild();
+    // Those who had given their word to the one attacked.
+    if (t.what == Turn::Enter) for (auto& g : answers) {
+        if (g.victim != t.against || (g.by && g.by != t.nation) || g.nation == t.nation || enemies(g.nation, t.nation) || friends(g.nation, t.nation)) continue;
+        bool planned = false;                                   // history has its own line for this
+        for (auto& o : timeline) planned |= !o.done && o.nation == g.nation && o.against == t.nation && (o.what == Turn::War || o.what == Turn::Enter) && o.hour <= hour + 15 * 24;
+        if (planned) continue;
+        Turn r;
+        r.hour = hour + g.days * 24 - (g.war ? 11 : 4), r.nation = g.nation, r.against = t.nation, r.what = g.war ? Turn::War : Turn::Note;
+        r.text = g.text.empty() ? "Declares war on " + a.name : g.text;
+        timeline.push_back(r);
+    }
+}
+
+void Campaign::history() {
+    for (size_t i = 0; i < timeline.size(); ++i) {
+        Turn& t = timeline[i];
+        if (t.done) continue;
+        // The war begins before dawn; notes were delivered later in the day.
+        int due = t.hour + (t.what == Turn::War ? 11 : 4);
+        bool early = false;
+        if (hour < due && t.what == Turn::Enter && t.against && contains(low(t.fallback), {"at once", "early", "collapse", "falls"}) && t.hour - hour < 40 * 24) {
+            int64_t left = 0;                                   // the victim is already beaten
+            for (auto& u : units) if (u.nation == t.against && !u.gone_()) left += u.men;
+            early = nations[t.against].foes && nations[t.against].start > 0 && left * 100 < int64_t(nations[t.against].start) * 35;
+            // Or its capital has been lost for two days.
+            for (auto& q : ground->cities) if (q.capital && q.country == t.against && enemies(q.country, owner[size_t(q.cell)]))
+                for (auto& e : events) early |= e.what == Event::TownFalls && e.cell == q.cell && e.hour <= hour - 48 && e.nation != q.country;
+        }
+        if (hour < due && !early) continue;
+        if ((t.what == Turn::War || t.what == Turn::Enter) && !early && !meets(t)) {
+            t.done = 2;
+            if (low(t.condition).find("player's choice") == std::string::npos) say(Event::Note, t.nation, -1, 2, nations[t.nation].name + (t.choice < 0 ? " does not: " : " does not act, for the condition does not hold: ") + t.text);
+            continue;
+        }
+        happen(i);
+    }
+    pact();
+}
+
+// Germany and the Soviet Union had agreed on a line. When the Soviet Union has marched, German staffs take their troops back
+// behind it and the land goes over as Soviet troops come up. Divisions the player holds stay where he keeps them; after ten
+// days the Soviet Union takes that for a breach of the pact, and it is war if it feels strong enough on the spot.
+void Campaign::pact() {
+    if (pactHour < 0 || !soviet_ || nations[soviet_].fallen) return;
+    const Ground& g = *ground;
+    uint8_t other = 0;                                          // the other party: whoever fights the same enemy and is not one
+    for (int n : at_war_) if (n != soviet_ && (nations[size_t(n)].foes & nations[soviet_].foes) && !enemies(uint8_t(n), soviet_) && !friends(uint8_t(n), soviet_) && (!other || nations[size_t(n)].start > nations[other].start)) other = uint8_t(n);
+    if (!other || enemies(other, soviet_)) return;
+    if (hour % 6 == 0) {
+        int left = 0, near = 0, where = -1;
+        for (size_t i = 0; i < units.size(); ++i) {
+            Unit& u = units[i];
+            if (!u.inField() || u.state == State::Mobilising || u.state == State::Away || !friends(other, u.nation) || !g.pact[size_t(u.cell)]) continue;
+            if (u.held) { ++left, where = u.cell; continue; }
+            if (u.detached > hour && u.mission == Mission::Withdraw) continue;
+            int back = -1;                                      // the nearest square behind it that is not full, counting those on their way
+            for (int r = 1; r < 40 && back < 0; ++r) for (int d = 0; d < 8 && back < 0; ++d) {
+                int x = g.x(u.cell) + kDx[d] * r, y = g.y(u.cell) + kDy[d] * r;
+                if (x < 0 || y < 0 || x >= g.w || y >= g.h) continue;
+                if (int c = y * g.w + x; g.land[size_t(c)] && !g.pact[size_t(c)] && friends(other, owner[size_t(c)]) && std::count_if(units.begin(), units.end(), [&](const Unit& o) { return o.nextTarget == c || (o.target == c && !o.gone_()); }) < 3) back = c;
+            }
+            if (back >= 0) u.detached = hour + 24 * 12, u.assault = -1, send(u, Mission::Withdraw, back, nations[u.nation].planHours);
+        }
+        if (left && (hour - pactHour) / 24 == 1 && hour % 24 == 0) {
+            auto& e = say(Event::Demand, soviet_, where, 3, "The Soviet Union asks for the land beyond the agreed line to be cleared by " + dateOf((pactHour + kLeave) / 24));
+            e.other = other;
+        }
+        if (left && hour >= pactHour + kLeave && hour % 24 == 0) {
+            float ours = 0, theirs = 0;
+            for (auto& u : units) if (u.inField() && u.cell >= 0 && g.apart(u.cell, where) <= 12) { if (u.nation == soviet_) theirs += power(u, true); else if (friends(other, u.nation)) ours += power(u, false); }
+            near = int(theirs);
+            if (near > 0 && theirs > 1.5f * ours) {
+                Turn t;
+                t.hour = hour - 24, t.nation = soviet_, t.against = other, t.what = Turn::Enter, t.choice = 1, t.text = "Takes German troops beyond the line for a breach of the pact, and attacks";
+                timeline.push_back(t);
+                return;
+            }
+            if ((hour - pactHour) / 24 % 7 == 3) say(Event::Demand, soviet_, where, 2, "The Soviet Union protests: German troops still stand beyond the line").other = other;
+        }
+    }
+    // The land goes over where Soviet troops are within a day's march and no others stand on it.
+    if (hour % 3 != 2) return;
+    std::vector<int> over;
+    for (int c : g.landCells) if (g.pact[size_t(c)] && friends(other, owner[size_t(c)]) && at(c).empty()) {
+        bool near = false, held_ = false;
+        for (int y = -4; y <= 4; ++y) for (int x = -4; x <= 4; ++x) {
+            int qx = g.x(c) + x, qy = g.y(c) + y;
+            if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+            for (int j : at(qy * g.w + qx)) { const Unit& u = units[size_t(j)]; near |= u.nation == soviet_; held_ |= friends(other, u.nation) && std::max(std::abs(x), std::abs(y)) <= 1; }
+        }
+        if ((near && !held_) || hour > pactHour + kLeave + 24 * 5) if (!held_) over.push_back(c);
+    }
+    for (int c : over) take(c, soviet_);
+}
+}  // namespace campaign

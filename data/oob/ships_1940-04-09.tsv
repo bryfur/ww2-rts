@@ -1,0 +1,82 @@
+group	target	ship	class	commander	troops	lat	lon	position	fate	source	confidence
+# The ships of the landings in Norway and Denmark, with the two Norwegian ironclads and the ships that met them, on the morning of 9 April 1940.
+# lat, lon: about where. position: target (off the port it was to take, or at it), port, sea. troops: on the whole group, named with its first ship; the numbers are rounded and
+# as usually given. Motor boats, R-boats, whalers and trawlers are left out.
+1	Narvik	Wilhelm Heidkamp	destroyer	Hans Erdmenger; Commodore Friedrich Bonte	139th Mountain Regiment, 2,000 men, with General Dietl	68.42	17.36	target	sunk 1940-04-11, hit on 1940-04-10	enwiki,niehorster	high
+1	Narvik	Anton Schmitt	destroyer	Friedrich Böhme		68.43	17.36	target	sunk 1940-04-10	enwiki,niehorster	high
+1	Narvik	Hans Lüdemann	destroyer	Herbert Friedrichs		68.44	17.36	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Hermann Künne	destroyer	Friedrich Kothe		68.46	17.36	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Diether von Roeder	destroyer	Erich Holtorf		68.42	17.38	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Georg Thiele	destroyer	Max-Eckart Wolff		68.43	17.38	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Wolfgang Zenker	destroyer	Gottfried Pönitz		68.44	17.38	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Bernd von Arnim	destroyer	Curt Rechel		68.46	17.38	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Erich Giese	destroyer	Karl Smidt		68.42	17.40	target	lost 1940-04-13	enwiki,niehorster	high
+1	Narvik	Erich Koellner	destroyer	Alfred Schulze-Hinrichs		68.43	17.40	target	lost 1940-04-13	enwiki,niehorster	high
+2	Trondheim	Admiral Hipper	heavy cruiser	Hellmuth Heye	138th Mountain Regiment, 1,700 men	63.45	10.38	target	returned 1940-04-12	enwiki,niehorster	high
+2	Trondheim	Paul Jacobi	destroyer	Hans-Georg Zimmer		63.46	10.38	target	returned	enwiki,niehorster	high
+2	Trondheim	Theodor Riedel	destroyer	Gerhard Böhmig		63.47	10.38	target	returned	enwiki,niehorster	high
+2	Trondheim	Bruno Heinemann	destroyer	Hermann Alberts		63.49	10.38	target	returned	enwiki,niehorster	high
+2	Trondheim	Friedrich Eckoldt	destroyer	Alfred Schemmel		63.45	10.40	target	returned	enwiki,niehorster	high
+3	Bergen	Köln	light cruiser	Ernst Kratzenberg; Rear Admiral Hubert Schmundt	159th Infantry Regiment, 69th Division, 1,900 men	60.39	5.28	target	returned	enwiki,niehorster	high
+3	Bergen	Königsberg	light cruiser	Heinrich Ruhfus		60.40	5.28	target	sunk 1940-04-10 by British dive bombers	enwiki,niehorster	high
+3	Bergen	Bremse	gunnery training ship	Jakob Förschner		60.41	5.28	target	damaged, repaired	enwiki,niehorster	high
+3	Bergen	Karl Peters	motor boat tender			60.43	5.28	target	returned	enwiki,niehorster	high
+3	Bergen	Leopard	torpedo boat			60.39	5.30	target	lost 1940-04-30 in collision	enwiki,niehorster	high
+3	Bergen	Wolf	torpedo boat			60.40	5.30	target	returned	enwiki,niehorster	high
+4	Kristiansand	Karlsruhe	light cruiser	Friedrich Rieve	310th Infantry Regiment, 163rd Division, 1,100 men	58.12	8.00	target	sunk 1940-04-09 after a torpedo of the British submarine Truant	enwiki,niehorster	high
+4	Kristiansand	Luchs	torpedo boat			58.13	8.00	target	returned	enwiki,niehorster	high
+4	Kristiansand	Seeadler	torpedo boat			58.14	8.00	target	returned	enwiki,niehorster	high
+4	Kristiansand	Tsingtau	motor boat tender			58.16	8.00	target	returned	enwiki,niehorster	high
+4	Arendal	Greif	torpedo boat	Wilhelm Verlohr	a bicycle squadron of the 163rd Division, 100 men	58.44	8.78	target	returned	enwiki,niehorster	high
+5	Oslo	Blücher	heavy cruiser	Heinrich Woldag; Rear Admiral Oskar Kummetz	307th Infantry Regiment, 163rd Division, 2,000 men, with the staffs of the division and of the group	59.66	10.62	target	sunk 1940-04-09 by the guns and torpedoes of Oscarsborg	enwiki,niehorster	high
+5	Oslo	Lützow	heavy cruiser	August Thiele		59.67	10.62	target	torpedoed 1940-04-11 on the way home	enwiki,niehorster	high
+5	Oslo	Emden	light cruiser	Werner Lange		59.68	10.62	target	stayed at Oslo	enwiki,niehorster	high
+5	Oslo	Möwe	torpedo boat			59.70	10.62	target	returned	enwiki,niehorster	high
+5	Oslo	Albatros	torpedo boat	Siegfried Strelow		59.66	10.64	target	lost 1940-04-10 aground after a fight with Olav Tryggvason	enwiki,niehorster	high
+5	Oslo	Kondor	torpedo boat			59.67	10.64	target	returned	enwiki,niehorster	high
+6	Egersund	M 1	minesweeper	Hans Bartels	a bicycle squadron of the 69th Division, 150 men	58.44	5.98	target	returned	enwiki,niehorster	high
+6	Egersund	M 2	minesweeper			58.45	5.98	target	returned	enwiki,niehorster	high
+6	Egersund	M 9	minesweeper			58.46	5.98	target	returned	enwiki,niehorster	high
+6	Egersund	M 13	minesweeper			58.48	5.98	target	returned	enwiki,niehorster	high
+7	Korsør and Nyborg	Schleswig-Holstein	old battleship	Gustav Kleikamp	parts of the 198th Division, 2,000 men	55.33	11.10	target	grounded, freed	niehorster,enwiki	medium
+7	Korsør and Nyborg	Claus von Bevern	escort			55.34	11.10	target	returned	niehorster,enwiki	medium
+7	Korsør and Nyborg	Nautilus	escort			55.35	11.10	target	returned	niehorster,enwiki	medium
+7	Korsør and Nyborg	Pelikan	escort			55.37	11.10	target	returned	niehorster,enwiki	medium
+8	Copenhagen	Hansestadt Danzig	minelayer	Wilhelm Schroeder	I Battalion, 308th Infantry Regiment, 1,000 men	55.70	12.61	target	returned	enwiki,niehorster	high
+8	Copenhagen	Stettin	icebreaker			55.71	12.61	target	returned	enwiki,niehorster	high
+9	Middelfart	Rugard	command ship	Helmut Leissner	a battalion of the 170th Division, 400 men	55.50	9.73	target	returned	niehorster	medium
+10	Esbjerg	Königin Luise	minelayer	Friedrich Ruge	none	55.46	8.40	target	returned	niehorster	medium
+cover	off the Lofoten	Gneisenau	battleship	Harald Netzbandt; Vice Admiral Günther Lütjens	none	67.70	9.50	sea	returned 1940-04-12, hit by Renown on 1940-04-09	enwiki,niehorster	high
+cover	off the Lofoten	Scharnhorst	battleship	Kurt Caesar Hoffmann		67.71	9.50	sea	returned 1940-04-12	enwiki,niehorster	high
+cover	Kiel	Schlesien	old battleship		none	54.35	10.17	port	went to the Belts	niehorster	medium
+export	Narvik	Alster	transport		equipment, sailed ahead under a merchant flag	67.27	14.38	sea	captured 1940-04-10 by British destroyers	enwiki,niehorster	medium
+export	Narvik	Rauenfels	transport		equipment, sailed ahead under a merchant flag	68.35	16.00	sea	sunk 1940-04-10 by British destroyers	enwiki,niehorster	medium
+export	Narvik	Bärenfels	transport		equipment, sailed ahead under a merchant flag	59.27	5.25	sea	sent to Bergen, sunk 1940-04-14 by aircraft	enwiki,memory	low
+export	Trondheim	Levante	transport		equipment, sailed ahead under a merchant flag	61.00	4.50	sea	arrived 1940-04-13	enwiki,memory	low
+export	Trondheim	São Paulo	transport			61.01	4.50	sea	sunk 1940-04-10 by a mine	enwiki,memory	low
+export	Trondheim	Main	transport			61.02	4.50	sea	captured and sunk 1940-04-09 by Norwegian destroyer Draug	enwiki,memory	low
+export	Stavanger	Roda	transport		equipment, sailed ahead under a merchant flag	58.99	5.70	target	sunk 1940-04-09 by Norwegian destroyer Æger	enwiki,memory	medium
+tanker	Narvik	Jan Wellem	tanker		oil for the destroyers	68.43	17.40	target	arrived 1940-04-08 from the north; sunk 1940-04-13 or after	enwiki	medium
+tanker	Narvik	Kattegat	tanker		oil for the destroyers	67.00	13.50	sea	stopped and sunk 1940-04-09 by Norwegian patrol boat Nordkapp	enwiki	medium
+sea echelon 1	Oslo	Antares	transport		parts of the 163rd and 196th Divisions	58.90	10.70	sea	sunk 1940-04-10 by the British submarine Sunfish	niehorster,memory	low
+sea echelon 1	Oslo	Jonia	transport			58.91	10.70	sea	sunk 1940-04-11 by the British submarine Triad	niehorster,memory	low
+sea echelon 1	Oslo	Itauri	transport			58.92	10.70	sea	arrived	niehorster,memory	low
+sea echelon 1	Oslo	Muansa	transport			58.94	10.70	sea	arrived	niehorster,memory	low
+sea echelon 1	Oslo	Neidenfels	transport			58.90	10.72	sea	arrived	niehorster,memory	low
+sea echelon 1	Kristiansand	Wiegand	transport		parts of the 163rd Division	57.85	8.30	sea	arrived	niehorster,memory	low
+sea echelon 1	Kristiansand	Westsee	transport			57.86	8.30	sea	arrived	niehorster,memory	low
+sea echelon 1	Kristiansand	Kreta	transport			57.87	8.30	sea	sent to Oslo	niehorster,memory	low
+sea echelon 1	Kristiansand	August Leonhardt	transport			57.89	8.30	sea	lost 1940-04-11	niehorster,memory	low
+sea echelon 1	Stavanger	Tübingen	transport		parts of the 69th Division	58.60	5.30	sea	arrived 1940-04-09	niehorster,memory	low
+sea echelon 1	Stavanger	Tijuca	transport			58.61	5.30	sea	arrived 1940-04-09	niehorster,memory	low
+sea echelon 1	Stavanger	Mendoza	transport			58.62	5.30	sea	arrived 1940-04-09	niehorster,memory	low
+sea echelon 1	Bergen	Marie Leonhardt	transport		parts of the 69th Division	59.60	4.90	sea	arrived	niehorster,memory	low
+sea echelon 1	Bergen	Curityba	transport			59.61	4.90	sea	turned to Oslo	niehorster,memory	low
+sea echelon 1	Bergen	Rio de Janeiro	transport		parts of the 69th Division and of the Luftwaffe	58.13	8.48	sea	sunk 1940-04-08 by the Polish submarine Orzeł: not at sea any more on the 9th	enwiki	high
+Norway	Narvik	Eidsvold	coast defence ship	Odd Willoch		68.44	17.40	target	sunk 1940-04-09 by Wilhelm Heidkamp, 175 dead	enwiki	high
+Norway	Narvik	Norge	coast defence ship	Per Askim		68.45	17.40	target	sunk 1940-04-09 by Bernd von Arnim, 101 dead	enwiki	high
+Norway	Horten	Olav Tryggvason	minelayer	Trygve Briseid		59.42	10.49	port	surrendered 1940-04-09	enwiki,memory	medium
+Norway	Oslofjord	Pol III	guard boat	Leif Welding-Olsen		59.10	10.62	sea	captured 1940-04-08, first ship to fire	enwiki	high
+Norway	Stavanger	Æger	destroyer	Niels Bruun		58.99	5.72	target	sunk 1940-04-09 by aircraft	enwiki,memory	medium
+Norway	Haugesund	Draug	destroyer	Thore Horve		59.41	5.26	port	escaped to Britain	enwiki,memory	medium
+Norway	Kristiansund	Sleipner	destroyer	Ernst Ullring		63.11	7.73	port	fought on in the fjords, to Britain on 1940-04-25	memory	low

@@ -409,6 +409,7 @@ private:
     float unit(int who, int purpose, int k = 0) const;          // random 0..1, a function of its arguments and the hour
     int draw(float expected, int who, int purpose, int k = 0) const;
     void leave(Unit& u, State end, int percentCaptured);
+    int rally(const Unit& beaten, int men);
     void rearGoes(uint8_t nation, int men, bool interned);
     void take(int cell, uint8_t nation);
     void put(int unit, int cell);                               // moves it in the index as well

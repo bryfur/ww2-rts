@@ -353,6 +353,12 @@ private:
     app::Paper westPaper(app::Game&) const;
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
     void traySheet(Paint&, app::Game&);
+    // record.cpp: papers that are only read
+    void records(app::Game&);
+    void readSheet(Paint&, app::Game&, const app::Paper&);
+    void drawRecord(Paint&, app::Game&);
+    void recordTag(const app::Game&, std::string& a, std::string& b) const;
+    int readTop_ = 0, remembered_ = -1;                         // the first line shown; the entry of the record under the pointer
     void paperSheet(Paint&, app::Game&);
     std::string open_, wirePaper_;                             // the paper being read; the one the slip under the clock leads to
     std::map<std::string, int> put_;                           // seen: 1 heard of, 2 told that it is due

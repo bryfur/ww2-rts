@@ -1,0 +1,34 @@
+# The record: a paper on the first of the month that is read and put away, with nothing on it to press but the places. For ww2 --front
+# --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 3
+click @decide:yes
+wait 0.5
+key Home
+wait 4
+click @holds
+click @warhold:0
+click @holds
+key 4
+key space
+until 724:00
+expect paper: September 1939
+key space
+wait 0.5
+# Poland may give up on these very days.
+key Return
+wait 0.5
+click @papers
+# What the army does after Poland is a question and lies on top.
+try @papers:next
+meet @read:away
+no @decide:yes
+no @answer:*
+shot record1
+mousemove @read
+wheel -8
+wait 0.3
+shot record2
+click @read:away
+no @read:away

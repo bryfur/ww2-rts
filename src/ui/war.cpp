@@ -910,6 +910,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
         }
         if (c.against(g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
+    else if (remembered_ >= 0) recordTag(g, a, b);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);

@@ -849,7 +849,7 @@ void Ui::under(app::View& v, app::Game& g) {
     Paint p(v);
     if (aloft_) {
         for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
-        drawWar(p, g);
+        drawWar(p, g), drawRecord(p, g);
         return;
     }
     if (!g.now()) return;

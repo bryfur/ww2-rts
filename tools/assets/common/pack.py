@@ -31,7 +31,7 @@ def shade(p, idx, kind, height=0.8, cell=0.12):
     fx, fy = grid.mean(1), grid.mean(0)
     xs, ys = np.nonzero(fx > 0.35 * fx.max())[0], np.nonzero(fy > 0.35 * fy.max())[0]
     x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
-    return (a[0] + x0 * cell, a[1] + y0 * cell, a[0] + x1 * cell, a[1] + y1 * cell, float(np.clip(grid[x0:x1, y0:y1].mean() * 1.5, 0.15, 1)))
+    return (a[0] + x0 * cell, a[1] + y0 * cell, a[0] + x1 * cell, a[1] + y1 * cell, float(np.clip(grid[x0:x1, y0:y1].mean() * 1.2, 0.1, 1)))
 
 def main(out, files):
     names, where = bytearray(), {}

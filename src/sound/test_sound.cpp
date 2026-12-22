@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <new>
 #include <string>
@@ -34,6 +35,13 @@ void check(bool ok, const char* what, double got, const char* unit = "") {
     failures += !ok;
 }
 double db(double v) { return 20 * std::log10(std::max(v, 1e-9)); }
+double worked() {                                               // milliseconds this thread has had a processor
+#ifdef CLOCK_THREAD_CPUTIME_ID
+    timespec t{};
+    if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6;
+#endif
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 double seconds(std::chrono::steady_clock::time_point t) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
 
 using Pcm = std::vector<float>;                                 // stereo
@@ -478,9 +486,9 @@ int main(int argc, char** argv) {
                 set(i, m);
                 mix->ride(false);
                 if (!land) mix->volume(Bus::Ambience, 0);
-                auto t = std::chrono::steady_clock::now();
+                const double t = worked();
                 d.update(m, *mix);
-                const double took = seconds(t) * 1000;
+                const double took = worked() - t;
                 worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops);
                 mix->render(&out[size_t(i) * 1600], 800);
             }
@@ -600,7 +608,7 @@ int main(int argc, char** argv) {
             snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -45 && db(q.all) < -10, s, db(q.all), "dBFS");
             check(most <= Mixer::kVoices + Mixer::kSpare, "   most voices", most);
             check(rumbles <= 60 && loops <= 44, "   loops asked for at once", loops);
-            printf("      deciding takes %.3f ms a frame, at worst %.2f\n", sum / 1200, worst);
+            check(worst < 3, "   deciding takes a picture at worst, of a processor", worst, "ms");
         }
     }
 

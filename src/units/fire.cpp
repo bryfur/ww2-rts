@@ -43,7 +43,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         const Item& it = cast.items[k];
         const Body& o = bodies[k];
         const bool vehicle = it.role == Item::Fighting;
-        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55) continue;
+        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55 * m.secs / 60) continue;
         if (!visible(share, t.seed, uint32_t(k), it)) continue;
         const uint32_t h = hashOf(t.seed, uint32_t(k), 41);
         float x, y, yaw;
@@ -61,7 +61,8 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
             const float back = float(double(q) + phase - whole) * gap + (it.role == Item::Mount ? 1.8f : 3.2f) * size, u = std::min(1.0f, back / (float(n) * gap + 3.2f * size));
             const uint32_t p = hashOf(h, uint32_t(int(whole) - q + 1000));
             if (back < gone) field.at(i, k, o.t0 + o.dt * (gone - back) / far, size, qx, qy, qh, go);
-            else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);          // from the minute before
+            else if (o.led) { const Spot e = Field::behind(t, o, back - gone, size); qx = e.x, qy = e.y; }          // from the beat before
+            else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);
             Vec3 e = from(m, qx, qy, 0);
             e.x += wind_.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += wind_.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.5f + 2.2f * u) * size;
             if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * (1 - u) * ramp(0, 0.15f, u), p);
@@ -142,8 +143,8 @@ void Fire::shots(const app::Game& g, Stage& stage) {
     const Moment& m = stage.m;
     using sound::Arm;
     for (const Volley& v : field.volleys) {
-        const double start = (v.tick - 1) * 60.0;
-        if (m.reel->since(start) < 0 || m.reel->since(start + 60) > double(kSmokeLife) * 1.1 + 1) continue;
+        const double start = v.from;
+        if (m.reel->since(start) < 0 || m.reel->since(double(v.until)) > double(kSmokeLife) * 1.1 + 1) continue;
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
@@ -156,7 +157,7 @@ void Fire::shots(const app::Game& g, Stage& stage) {
                 if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
                 const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
                 const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
-                const uint32_t h = hashOf(uint32_t(c), uint32_t(v.tick), uint32_t(s.chance * 1.6e7f) + s.gun);
+                const uint32_t h = hashOf(uint32_t(c), uint32_t(v.from), uint32_t(s.chance * 1.6e7f) + s.gun);
                 if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]));
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
@@ -311,15 +312,18 @@ void Fire::air(Stage& stage) {
     const sim::Battle &a = *stage.before, &b = *stage.now;
     const float minute = float(stage.minutes());
     const double clock = m.reel->now();
+    // The battle moves smoke once a minute, by all of it, in the first beat; here it drifts there until the minute ends.
+    const int moved = b.beat ? b.tick + 1 : b.tick;
+    const float togo = std::clamp(float(moved) - float(stage.minutes()), 0.0f, 1.0f);
     for (const sim::Smoke& o : b.smokes) {
-        const float was = o.fixed ? 0.0f : 1.0f, x0 = float(o.x) - was * float(b.weather.windX), y0 = float(o.y) - was * float(b.weather.windY);
-        const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { return s.until == o.until && s.radius == o.radius && std::fabs(float(s.x) - x0) < 2 && std::fabs(float(s.y) - y0) < 2; });
-        const float x = old ? x0 + (float(o.x) - x0) * m.f : float(o.x), y = old ? y0 + (float(o.y) - y0) * m.f : float(o.y);
+        const float drift = o.fixed ? 0.0f : 1.0f, wx = drift * float(b.weather.windX), wy = drift * float(b.weather.windY);
+        const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { auto at = [&](float k) { return std::fabs(float(s.x) - float(o.x) + k * wx) < 2 && std::fabs(float(s.y) - float(o.y) + k * wy) < 2; }; return s.until == o.until && s.radius == o.radius && (at(0) || at(1)); });
+        const float x = float(o.x) - wx * togo, y = float(o.y) - wy * togo;
         const float in = old ? 1 : m.f, left = float(o.until) - minute, r = float(o.radius);
         const Vec3 c = from(m, x, y, 0);
         const float d = length(c);
         if (d > kReach || !m.sees(c.x, c.y, c.z, r * 3 + 150)) continue;
-        const uint32_t h = hashOf(uint32_t(o.until), uint32_t(o.radius), uint32_t(o.fixed ? o.x * 7 + o.y : o.until * 3 + int(std::lround(double(o.y) - b.weather.windY * double(b.tick))) + int(std::lround(double(o.x) - b.weather.windX * double(b.tick)))));
+        const uint32_t h = hashOf(uint32_t(o.until), uint32_t(o.radius), uint32_t(o.fixed ? o.x * 7 + o.y : o.until * 3 + int(std::lround(double(o.y) - b.weather.windY * double(moved))) + int(std::lround(double(o.x) - b.weather.windX * double(moved)))));
         if (o.fixed) {                                          // houses on fire
             const float s = 1.9f * std::sqrt(drawnSize(d)), k = in * ramp(0, 15, left);
             for (uint32_t q = 0; q < 4; ++q) {

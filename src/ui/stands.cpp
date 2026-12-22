@@ -14,7 +14,7 @@ const Stand* Ui::stand(const app::Game& g, int key) const {
 }
 static bool ours(const app::Game& g, const Stand& s, int company) {
     if (size_t(company) < s.nations.size()) return g.war ? g.war->friends(g.nation, s.nations[size_t(company)]) : s.nations[size_t(company)] == g.nation;
-    return s.before->companies[size_t(company)].side == g.player;
+    return s.before->companies[size_t(company)].side == g.player;       // Germany's and Poland's
 }
 int Ui::divisionOf(const app::Game& g, const Stand& s, int company) const {
     int unit = s.key < Stand::kBattle ? s.key : -1;
@@ -82,6 +82,8 @@ bool Ui::unfought(const app::Game& g, int unit) const {
     for (auto& s : g.stands) if (!s.fought && s.contact && s.key == unit) return true;
     return false;
 }
+// Whether our side does not know who that is: Game::Shown says so once the units layer works out what our troops see.
+static bool vague(const auto& shown) { if constexpr (requires { shown.vague; }) return shown.vague; else return false; }
 void Ui::otherTag(const app::Game& g, Other o, std::string& a, std::string& b, uint32_t& ink) const {
     const Stand* s = stand(g, o.stand);
     if (!s) return;
@@ -92,7 +94,9 @@ void Ui::otherTag(const app::Game& g, Other o, std::string& a, std::string& b, u
         ink = kInk;
     } else {                                                    // of the others no more than is known
         const auto* k = unit >= 0 ? sighted(unit) : nullptr;
-        a = k && !k->name.empty() ? k->name.substr(0, k->name.find(" (")) : "Unidentified";
+        bool dim = s->fought && c.seen < 600;
+        for (auto& q : g.others) if (q.stand == o.stand && q.mark.company == o.company) dim |= vague(q);
+        a = k && !k->name.empty() && !dim ? k->name.substr(0, k->name.find(" (")) : "Unidentified";
         ink = g.war && unit >= 0 && g.war->against(g.nation, g.war->units[size_t(unit)].nation) ? kRed : kInk;
     }
     if (!s->fought && s->contact) b += std::string(b.empty() ? "" : ", ") + "not fought company by company";

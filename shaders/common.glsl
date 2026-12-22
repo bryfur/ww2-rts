@@ -54,6 +54,7 @@ uint hash(ivec2 p, uint s) {
 float unit(uint h) { return float(h >> 8) * (1.0 / 16777216.0); }
 int floorDiv(int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
 
+float square(float x) { return x * x; }          // pow() of what is below zero is not a number, on some cards
 vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
 vec3 skyColour(vec3 d) {
     vec3 c = mix(frame.horizon, frame.zenith, pow(max(d.z, 0.0), 0.5));

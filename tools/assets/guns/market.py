@@ -145,7 +145,7 @@ def bench_():
     h.box(-.17, .17, -.95, .95, .42, .47, 'oldwoody', .008)
     for s in (-1, 1): h.box(-.13, .13, s * .70 - .06, s * .70 + .06, 0, .42, 'oldwood'); h.beam((-.15, s * .70, .40), (-.24, s * .70, .92), .05, .06, 'oldwood')
     h.beam((-.215, -.95, .80), (-.215, .95, .80), .03, .17, 'oldwoody')
-    for k, y in enumerate((-.60, 0, .60)): g.place(f'seat_{k + 1}', (-.02, y, .47), clip='SitWait' if k != 1 else 'SitSeat')
+    for k, y in enumerate((-.60, 0, .60)): g.place(f'seat_{k + 1}', (.0, y, .47 if k == 1 else .09), clip='SitWait' if k != 1 else 'SitSeat')      # SitWait counts from the ground: it sits .38 above that
     return g.build('small')
 
 

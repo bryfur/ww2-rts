@@ -181,7 +181,8 @@ bool Navy::prey(const Shore& s, uint8_t hunter, const Merchant& m) const {
     // A neutral bound for the enemy counts as his from the first weeks on, more and more; one that has nothing to do with him is let go.
     const Route& r = book->routes[size_t(m.route)];
     bool enemy = false;
-    for (uint8_t n : r.nations) enemy |= n && s.enemies(hunter, n);
+    // It is whoever holds the harbour now that has the cargo; beyond the map, whose trade it is.
+    for (int e = 0; e < 2; ++e) { const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]; enemy |= n && s.enemies(hunter, n); }
     return enemy && !s.allied(hunter, m.flag) && chance(m.number, 120, m.route) < 0.6f;
 }
 
@@ -318,7 +319,9 @@ void Navy::submarines(const Shore& s) {
         const int boat = q.ships[0];
         if (!ships[size_t(boat)].fit() || will(boat).gone()) continue;
         // In a gale nobody can stand at the tower's sights or keep a boat at periscope depth: from strength 7 on, a mean of 14 metres a second.
-        if (book->weather) if (const map::Sky w = book->weather->at(hour + 0.5, here.x, here.y); std::hypot(w.windX, w.windY) > 14) continue;
+        double wind = 0;
+        if (book->weather) { const map::Sky w = book->weather->at(hour + 0.5, here.x, here.y); wind = std::hypot(w.windX, w.windY); }
+        if (wind > 14) continue;
         // From a tower four metres above the water: smoke as far as the air is clear, by night a shadow at a few kilometres. A convoy shows farther.
         const bool night = dark(here, 1800);
         const double eye = night ? 5000 : std::min(20000, sight(here, hour)) * 0.9, many = night ? 8000 : eye * 1.3;
@@ -345,7 +348,7 @@ void Navy::submarines(const Shore& s) {
                 // By prize law she must be stopped, searched and her crew seen into boats. Near the enemy's coast that is "out of the question, owing to the patrols and the
                 // proximity of the enemy bases" (B.d.U., October 1939). A neutral has a right to it for longer than an enemy.
                 const bool warned = !does(q.nation, Conduct::Unwarned) || !s.war(m.flag);
-                if (warned && coast) continue;
+                if (warned && (coast || night || wind > 10)) continue;      // nor by night, nor when no lifeboat can be put out
                 if (chance(k, 121, m.number + m.route * 7) > (coast ? kCoast : kOpen)) continue;
                 Ship& a = will(boat);
                 const bool gun = !night && !coast && a.shells >= 100 && book->classes[size_t(a.type)].guns.number && (a.torpedoes == 0 || chance(k, 123, m.number) < 0.4f);
@@ -428,6 +431,8 @@ void Navy::trade(const Shore& s) {
             uint8_t now[2];
             for (int e = 0; e < 2; ++e) now[e] = r.ends[e] < 0 ? uint8_t(0) : holder(s, book->ports[size_t(r.ends[e])]);
             if (now[0] && now[1] && s.enemies(now[0], now[1])) stop(0, Stop::War);
+            // A harbour with the enemy's squadrons watching before it.
+            for (int e = 0; e < 2; ++e) if (now[e] && s.war(now[e])) for (auto& q : squadrons) if (q.task.order == Order::Block && q.sea() && s.enemies(q.nation, now[e]) && apart(q.task.at, book->ports[size_t(r.ends[e])].at) < 90000) stop(0, Stop::Blockade);
             // Who is at war with a stronger navy between him and the oceans: British and French patrols stop what is for Germany, and nine ships
             // in ten do not even try [ours]. Germany did the same to Poland in the Baltic from the first day. Norway's own waters they do not reach.
             for (int e = 0; e < 2; ++e) if (now[e] && s.war(now[e])) {

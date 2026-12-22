@@ -94,7 +94,11 @@ int main(int argc, char** argv) {
             check(all.size() > 40, "bridges round Warsaw", double(all.size()));
             check(std::unique(ids.begin(), ids.end()) == ids.end() && !lost, "every bridge is found again by its number", double(lost));
             check(!low, "decks lower than what they cross", double(low));
-            check(great >= 2 && great <= 4, "great road bridges at Warsaw (Poniatowski, Kierbedz, Citadel)", double(great));
+// Poniatowski, Kierbedz and the Citadel, each where it stood, and none of the five built since or on the sites of others.
+            size_t there = 0;
+            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0256, 52.2463}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
+            check(there == 3, "the three great road bridges of Warsaw stand", double(there));
+            check(great == 3, "    and no later one", double(great));
             Bridge c;
             const uint32_t before = w.bridgeChanges();
             w.setBridge(all[0].id, BridgeState::Blown), w.setBridge(all[0].id, BridgeState::Blown);
@@ -124,6 +128,20 @@ int main(int argc, char** argv) {
         struct { const char* n; double lon, lat; bool water; } spot[] = {{"Flevoland is water", 5.5, 52.45, true}, {"Tsimlyansk reservoir is land", 42.8, 48.0, false}, {"Kremenchuk reservoir is land", 32.75, 49.25, false},
             {"Rybinsk reservoir is land", 38.4, 58.5, false}, {"Solina reservoir is land", 22.47, 49.36, false}, {"Lake Ladoga is water", 31.5, 60.8, true}, {"Lake Geneva is water", 6.5, 46.45, true}, {"IJsselmeer is water", 5.3, 52.8, true}};
         for (auto& q : spot) { double x, y; project(q.lon, q.lat, x, y); check((w.cover(x, y) == Water) == q.water, q.n, w.cover(x, y)); }
+    }
+    if (w.ownerSide) {
+        // Whose land a place was on 1 September 1939; borders are good to a kilometre or two.
+        struct { const char* n; double lon, lat; const char* of; } spot[] = {{"Hyrsyla is Finnish", 32.597, 61.843, "Finland"}, {"Veshkelitsa is Soviet", 32.813, 61.921, "Soviet Union"}, {"Vyborg is Finnish", 28.75, 60.71, "Finland"},
+            {"Danzig is by itself", 18.65, 54.35, "Danzig"}, {"Wilno is Polish", 25.28, 54.69, "Poland"}, {"Breslau is German", 17.03, 51.11, "Germany"}, {"Lwow is Polish", 24.03, 49.84, "Poland"}, {"Strasbourg is French", 7.75, 48.58, "France"}};
+        for (auto& q : spot) {
+            double x, y;
+            project(q.lon, q.lat, x, y);
+            constexpr double k = 1000;
+            const uint8_t o = w.owner[size_t((y - kY0) / k) * w.ownerSide + size_t((x - kX0) / k)];
+            std::string who;
+            for (auto& c : w.countries) if (c.id == o) who = c.name;
+            check(who.find(q.of) != std::string::npos, (std::string(q.n) + ": " + who).c_str(), o);
+        }
     }
     for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;

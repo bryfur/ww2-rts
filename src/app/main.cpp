@@ -135,6 +135,7 @@ void App::render(float dt, bool text) {
     vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, postLayout_, 0, 1, &postSet_, 0, nullptr);
     vkCmdDraw(c, 3, 1, 0, 0);
     if (text) {
+        labels_.follow(game_.war);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
         for (auto& l : layers_) l->under(v, game_);
         for (auto l = layers_.rbegin(); l != layers_.rend(); ++l) (*l)->overlay(v, game_);          // the interface goes on top

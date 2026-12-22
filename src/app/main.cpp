@@ -20,7 +20,7 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
-    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
@@ -137,8 +137,8 @@ void App::render(float dt, bool text) {
     if (text) {
         labels_.follow(game_.war);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
-        for (auto& l : layers_) l->under(v, game_);
-        for (auto l = layers_.rbegin(); l != layers_.rend(); ++l) (*l)->overlay(v, game_);          // the interface goes on top
+        for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
+        for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
     text_.draw(w, h);
@@ -425,6 +425,7 @@ int main(int argc, char** argv) {
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
+        else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
         else if (a == "--advance") o.advance = std::atof(value());
@@ -436,7 +437,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

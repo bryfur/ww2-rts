@@ -9,6 +9,8 @@ wait 3
 click @read:away
 wait 0.3
 try @tonight:away
+wait 0.3
+try @aims:away
 look 5.2:49.4 700000
 wait 0.5
 click @army:1st_Army

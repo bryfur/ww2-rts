@@ -15,7 +15,8 @@ def picture():
     if not os.path.exists(f):
         os.makedirs(os.path.dirname(f), exist_ok=True)
         p = paint.picture().astype(np.float32).reshape(2048, 2, 2048, 2, 4).mean((1, 3))
-        np.save(f, p.astype(np.float16))
+        np.save(f'{f}.{os.getpid()}.npy', p.astype(np.float16))
+        os.replace(f'{f}.{os.getpid()}.npy', f)
     return np.load(f).astype(np.float32)
 
 

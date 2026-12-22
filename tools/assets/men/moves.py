@@ -1387,3 +1387,29 @@ def pointing():
 
 
 pointing()
+
+
+def emplacing():
+    """Brings a light machine gun into action: out of a run down on the knees, the gun set on its legs, then flat behind it."""
+    run = MOVES['Run'][0].poses[2]
+    a = kneeling(26)
+    a.hips = V(0.02, 0, 0.44)
+    c, r = chest_point(a, V(0.28, -0.10, 1.02))
+    hold(a, c, 20, -12, 4)
+    a.elbow = [V(-0.2, 0.8, -1), V(-0.4, -1, -0.5)]
+    a.head = V(0, 8, 0)
+    d = MOVES['FireLmg'][0].poses[12].copy()
+    b = d.copy()                                # on hands and knees over the gun
+    b.hips, b.hipr = V(-0.40, 0, 0.36), rot(-4, 62)
+    b.spine = V(0, 4, 0)
+    b.headr = rot(0, 6, 4)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        b.footm[s] = None
+        plant(b, s, -0.98, 0.15 * g, pitch=78, yaw=8 * g, on='ball')
+        b.knee[s] = V(1, 0.1 * g, -0.8)
+    b.bipod = 1.0
+    keyed('Emplace', 3.4, [(0, run), (0.22, a, 'fall'), (0.42, a), (0.60, b), (0.68, b), (0.88, d), (1, d)])
+
+
+emplacing()

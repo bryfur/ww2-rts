@@ -68,7 +68,7 @@ def coat(m, q, body, points, mane, heavy=0.0):
     n = (14, 8, 6, 4)[q]
     rows = BODY[{0: range(11), 1: [0, 1, 3, 5, 7, 9, 10], 2: [1, 3, 6, 9], 3: [1, 9]}[q]]
     r = [ring(V(x, 0, (a + b) / 2 + (0.0 if q < 2 else 0)), Z, Y, (a - b) / 2 * (1 + (deep - 1) * 0.6) * (1 if q < 3 else 0.92), w * wide, n, power=2.25, start=math.pi if n != 4 else math.pi / 4) for x, a, b, w in rows]
-    loft(m, r, ch('coat'), body * far, body_w, (True, True), crease=70)
+    loft(m, r, ch('coat'), body * far, body_w, (True, q < 3), crease=70)
     # neck and head
     n = (10, 6, 4, 3)[q]
     def neck_ring(k, n):
@@ -145,9 +145,9 @@ def coat(m, q, body, points, mane, heavy=0.0):
                 wt.append(leg_w(z, front, s))
                 dark.append(float(smooth(0.62, 0.42, z)))
             if q == 3:
-                loft(m, rg, C['plain'], (body + points) * 0.42, [wt[0]], (False, True), tips=(None, V(use[0][1], g * y0, 0.0)))
                 b = (FRONT if front else HIND) + 4 * s + 2
-                m.b0[-1], m.b1[-1], m.w[-1] = b, b, 1
+                low = ring(V(use[0][1] + (0.03 if front else -0.02), g * y0, 0.0), X, Y * g, 0.055, 0.05, 3, start=math.pi)
+                loft(m, [low, rg[0]], C['plain'], (body + points) * 0.42, [(b, b, 1), wt[0]])
                 continue
             at = len(m.p)
             loft(m, rg[::-1], ch('leg'), body * far, wt[::-1], (False, False), vs=[z / 1.30 for z, *_ in use][::-1])
@@ -198,7 +198,7 @@ def band(m, x, tint, wide, heavy=0.0, a0=-180, a1=180, steps=12, off=0.008, lean
 def saddle(m, q, leather, wool, bags=True, roll_=None):
     """After the army saddle 25: blanket, seat, bags in front, a rolled coat behind."""
     m.kind = 'gear'
-    blanket(m, q, wool, -0.40, 0.24, 62, 0.012, steps=8 if q == 0 else 4)
+    blanket(m, q, wool, -0.40, 0.24, 62, 0.012, steps=8 if q == 0 else 4 if q < 3 else 2)
     if q >= 2:
         return
     m.kind = 'leather'
@@ -290,8 +290,8 @@ def harness(m, q, leather, heavy=1.0):
 
 
 # ---- Colours ----  body, legs below the knee, mane and tail
-COATS = {'bay': (srgb('#76523a'), srgb('#2e2520'), srgb('#241d19')), 'chestnut': (srgb('#86603f'), srgb('#6e4e38'), srgb('#8a6847')), 'black': (srgb('#3b322c'), srgb('#2a2421'), srgb('#221d1b')),
-         'grey': (srgb('#a19d94'), srgb('#6d6863'), srgb('#b5b1a7')), 'dun': (srgb('#a08055'), srgb('#4a3a2a'), srgb('#372b20'))}
+COATS = {'bay': (srgb('#6d4f3b'), srgb('#2e2520'), srgb('#241d19')), 'chestnut': (srgb('#7b5b43'), srgb('#6e4e38'), srgb('#83684d')), 'black': (srgb('#3b322c'), srgb('#2a2421'), srgb('#221d1b')),
+         'grey': (srgb('#a19d94'), srgb('#6d6863'), srgb('#b5b1a7')), 'dun': (srgb('#94795a'), srgb('#4a3a2a'), srgb('#372b20'))}
 LEATHER, WOOL_G, WOOL_P, WOOL_S = srgb('#5d4331'), srgb('#6e6f69'), srgb('#7a7050'), srgb('#6b6a55')
 
 

@@ -36,7 +36,7 @@ def shell(m, q, tint, top, rim, step=None, crown=0.62, n=None, inside=True, cent
         rg[:, 2] = base[:, 2] + (top - base[:, 2]) * t
         rings.append(rg), vs.append(0.34 + 0.62 * t)
     if len(rings) == 1:                         # from afar a cone, a little higher so that it looks as big as the dome
-        rings, tip = [(rings[0] - V(centre, 0, 0)) * V(0.92, 0.92, 1) + V(centre, 0, 0.0)], tip + V(0, 0, 0.012)
+        rings, tip = [(rings[0] - V(centre, 0, 0)) * V(1.0, 1.0, 1) + V(centre, 0, 0.0)], tip + V(0, 0, 0.012)
     ch = C[chart] if q <= 1 else C['plain']
     loft(m, rings, ch, tint if q <= 1 else tint * 0.85, ON, (False, True), vs=vs, crease=48, close=False, tips=(None, tip))
     p, f = np.concatenate(m.p), m.f[-1]         # not a closed thing: make sure that the dome faces up
@@ -455,7 +455,8 @@ def held(q, bone):
 def tip_only(m, w, tint, a, b, r=0.02):
     """From afar one triangle."""
     m.kind = 'gear'
-    m.add([a + V(0, 0, r), a - V(0, 0, r), b], C['plain'].at([0.5] * 3, [0.5] * 3), [(0, 1, 2)], tint, w, close=False)
+    d = Z if abs((b - a)[2]) < 0.5 * np.linalg.norm(b - a) else Y
+    m.add([a + d * r, a - d * r, b], C['plain'].at([0.5] * 3, [0.5] * 3), [(0, 1, 2)], tint, w, close=False)
     return m
 
 

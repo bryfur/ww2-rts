@@ -720,14 +720,14 @@ std::vector<States::Choice> States::choices() const {
     }
     for (auto& p : pleas_) if (!p.order) {
         Choice x;
-        x.kind = Choice::Terms, x.with = p.by, x.due = p.due, x.question = data->endings[p.ending].kind == Data::Ending::Title ? data->endings[p.ending].question : data->on(p.by);
+        x.kind = p.by == player ? Choice::Sue : Choice::Terms, x.with = p.by == player ? p.to : p.by, x.force = p.by == player, x.due = p.due, x.question = data->endings[p.ending].kind == Data::Ending::Title ? data->endings[p.ending].question : data->on(p.by);        // Sue: force means ask
         out.push_back(x);
     }
     return out;
 }
 void States::order(int q, Choice::Kind kind, bool force) {
-    if (kind == Choice::Terms) {
-        for (auto& x : choices()) if (x.question == q && x.kind == kind) for (auto& p : pleas_) if (p.by == x.with) p.order = force ? 1 : 2;
+    if (kind == Choice::Terms || kind == Choice::Sue) {
+        for (auto& x : choices()) if (x.question == q && x.kind == kind) for (auto& p : pleas_) if (p.by == (kind == Choice::Sue ? player : x.with)) p.order = force == (kind == Choice::Terms) ? 1 : 2;
         return;
     }
     if (kind == Choice::Raise || kind == Choice::Host) {        // yes is done at once, no holds from now on: he goes no further than the border
@@ -835,10 +835,13 @@ void States::ends() {
     for (const Plea& x : pleas_) {
         if (last_.side[x.by].beaten || !(last_.side[x.by].foes & bit(x.to))) continue;
         if (today < x.due && x.order != 1) { left.push_back(x); continue; }
-        if (x.order == 1) pled_[x.by] = today + 14, act(What::Refuse, x.to, x.by, data->on(x.by), -1, The(x.to) + " grants no terms. " + The(x.by) + " fights on"); else conclude(x.by, x.to, data->endings[x.ending]);
+        if (x.order == 1) {
+            pled_[x.by] = today + 14;
+            if (x.by == player) act(What::Told, player, x.to, -1, -1, The(player) + " fights on"); else act(What::Refuse, x.to, x.by, data->on(x.by), -1, The(x.to) + " grants no terms. " + The(x.by) + " fights on");
+        } else conclude(x.by, x.to, data->endings[x.ending]);
     }
     pleas_ = std::move(left);
-    for (int p = 0; p < n; ++p) if (const Side& me = last_.side[p]; p != player && !me.beaten && atWar_[p] >= 0 && today >= pled_[p]) {
+    for (int p = 0; p < n; ++p) if (const Side& me = last_.side[p]; !me.beaten && atWar_[p] >= 0 && today >= pled_[p]) {
         if (std::any_of(pleas_.begin(), pleas_.end(), [&](const Plea& x) { return x.by == p; })) continue;
         int him = -1;                                           // the strongest of its enemies: with him it has to come to terms
         for (int o = 0; o < n; ++o) if ((me.foes & bit(o)) && !last_.side[o].beaten && (him < 0 || last_.side[o].day30 > last_.side[him].day30)) him = o;
@@ -849,7 +852,8 @@ void States::ends() {
         const E& e = data->endings[k];
         if (e.kind == E::Nothing || today - atWar_[p] < e.after || worn(p) < 60 || !me.land) continue;       // nobody asks while no enemy stands in his country
         if (e.kind == E::Title && crises_[size_t(e.question)].stage != Fighting) continue;
-        if (endures(p, him).firm() - worn(p) >= e.price * 10) continue;
+        if (endures(p, him).firm() - worn(p) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
+        if (p == player) { pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0}); continue; }        // his own government would ask: it is his to sign
         if (him != player) { conclude(p, him, e); continue; }
         pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0});
         act(What::Plea, p, him, e.kind == E::Title ? e.question : data->on(p), -1, The(p) + " asks for terms: " + plight(p, him), today + 3);

@@ -203,6 +203,24 @@ std::vector<Memo> memos(const Campaign& c) {
             out.push_back(std::move(m));
             continue;
         }
+        if (a.kind == States::Choice::Sue) {                    // his own government would ask the enemy for terms
+            const std::string him = k.the(a.with);
+            auto ending = states::Data::Ending::Title;
+            bool word = false;
+            if (size_t(a.question) >= k.d.table) for (auto& e : k.d.endings) if ((e.victor < 0 || e.victor == a.with) && (e.loser < 0 || e.loser == k.me) && e.kind != states::Data::Ending::Title) { ending = e.kind, word = !e.bound.empty() && k.s.holds(e.bound); break; }
+            const states::Data::Text* t = text(k.d, k.me, "order.sue");
+            const auto& side = k.v.side[k.me];
+            Memo m;
+            m.id = "order:" + q.id + ":sue:" + std::to_string(a.due), m.due = a.due * 24, m.standing = 0;
+            m.title = t ? t->title : "Ask " + him + " for terms?";
+            m.text = "Of every hundred men who were called up " + std::to_string(side.lost / 10) + " are dead, taken or gone" + (side.capital ? "" : ", and the capital is lost") + ". " + std::to_string(side.land / 10) + " parts in a hundred of the country are in the enemy's hands." + (word ? " We have given our word not to make peace alone." : "") + (t ? " " + t->text : "");
+            m.text += "\n" + upper(office(k.d, k.me)) + " will ask on " + calendar::words(a.due) + " if nothing else is ordered.";
+            m.answers = {{"Ask for terms", ending == states::Data::Ending::Title ? "Peace, and " + him + " gets what it asked for: " + low(q.title) + "." : ending == states::Data::Ending::Truce ? "The shooting stops. Each stays where he stands, our army goes home, and the war is over for us." : "Our army lays down its arms and goes into captivity, and the country is occupied. The war is over for us."},
+                         {"Fight on", "The army fights with what it has. The question comes back in two weeks."}};
+            if (!Campaign::playerDecides) m.answers.clear();
+            out.push_back(std::move(m));
+            continue;
+        }
         const std::string with = a.with >= 0 ? k.the(a.with) : "", target = q.target >= 0 ? k.the(q.target) : "";
         static const char* const kind[] = {"day", "offer", "back", "terms"};
         const states::Data::Text* t = text(k.d, k.me, std::string("order.") + kind[a.kind]);
@@ -302,7 +320,7 @@ bool sign(Campaign& c, const std::string& id, int answer) {
         if (answer == 2) c.answer(a.row, states::Reply::No);
         return true;
     }
-    static const char* const kind[] = {"day", "offer", "back", "terms", "stand", "raise", "host"};
+    static const char* const kind[] = {"day", "offer", "back", "terms", "stand", "raise", "host", "sue"};
     for (auto& a : c.cabinets.states.choices()) if ("order:" + d.questions[size_t(a.question)].id + ":" + kind[a.kind] + ":" + std::to_string(a.due) == id) {
         if (a.kind == States::Choice::Stand && answer == 1 && !c.cabinets.states.waited(a.question)) c.cabinets.states.wait(a.question);
         else c.cabinets.states.order(a.question, a.kind, answer == 0);

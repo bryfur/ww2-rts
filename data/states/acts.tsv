@@ -64,3 +64,6 @@ romaniajoins	RO	join	SU	0	war:DE-SU,held:bessarabia	held:bessarabia	1941-06	62	0
 hungaryjoins	HU	join	SU	0	war:DE-SU,held:transylvania	held:transylvania	1941-06	54	0		Hungary declares war on the Soviet Union	27 June 1941
 italyjoins	IT	join	SU	0	war:DE-SU,war:IT-GB		1941-06	60	0	3	Italy declares war on the Soviet Union	22 June 1941
 britainjoins	GB	vouch	SU	15	war:DE-SU,war:DE-GB		1941-07	5	0	2	Britain and the Soviet Union act together	12 July 1941
+# ---- Taken from data/countries/FR/new_acts.tsv: those that change something here
+polishconvention	FR	vouch	PL	30	guaranteefr,open:danzig,!war:FR	open:danzig,guarantee	1939-05	46	0	7	France promises Poland an attack from the fifteenth day	Kasprzycki and Gamelin, 19 May 1939. Its word to Poland weighs 30 points instead of 20. Fitted to that month. The attack itself is the staffs' or the player's to order
+nopeacealone	FR	mark		0	war:FR-DE,war:GB-DE	war:FR-DE	1940-03	38	0	7	France and Britain promise each other to make no peace alone	28 March 1940. An armistice is asked for 15 points later (terms.tsv). Fitted to that month

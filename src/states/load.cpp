@@ -212,10 +212,12 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     for (size_t i = 0; i < t.rows.size(); ++i) {
         static const std::map<std::string, Data::Ending::Kind> kinds = {{"title", Data::Ending::Title}, {"truce", Data::Ending::Truce}, {"arms", Data::Ending::Arms}, {"nothing", Data::Ending::Nothing}};
         const std::string v = t.at(i, "victor"), l = t.at(i, "loser"), k = t.at(i, "kind"), q = t.at(i, "question");
-        Data::Ending e{v == "*" ? -1 : d.power(v), l == "*" ? -1 : d.power(l), Data::Ending::Nothing, q.empty() ? -1 : d.question(q), t.number(i, "after"), t.number(i, "price")};
+        Data::Ending e;
+        e.victor = v == "*" ? -1 : d.power(v), e.loser = l == "*" ? -1 : d.power(l), e.question = q.empty() ? -1 : d.question(q), e.after = t.number(i, "after"), e.price = t.number(i, "price");
         if (!kinds.count(k) || (e.victor < 0 && v != "*") || (e.loser < 0 && l != "*")) return fail(i, "victor, loser or kind");
         e.kind = kinds.at(k);
         if ((e.kind == Data::Ending::Title) != (e.question >= 0)) return fail(i, "peace over which question?");
+        if (!t.at(i, "bound").empty()) { if (!facts(i, t.at(i, "bound"), e.bound)) return false; e.less = t.number(i, "less"); }
         d.endings.push_back(e);
     }
     if (d.endings.size() > 255) { error = "too many endings"; return false; }

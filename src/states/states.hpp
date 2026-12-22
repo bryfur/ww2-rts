@@ -83,6 +83,8 @@ struct Data {
     struct Ending {
         int victor = -1, loser = -1;                            // -1: anybody
         enum Kind : uint8_t { Title, Truce, Arms, Nothing } kind = Nothing;     // peace for the land that was asked for; an armistice, each stays where he stands; the army lays down its arms; there is nothing to be had
+        Facts bound;                                            // what makes it harder to ask: the word given to an ally
+        int less = 0;                                           // points off the price while that holds
         int question = -1, after = 0, price = 0;                // Title: over which; days of war before he is content with it; points
     };
     std::vector<Ending> endings;                                // the first that fits counts
@@ -153,7 +155,7 @@ public:
     // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
     struct Choice {
         int question = -1;
-        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference
+        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host, Sue } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference; his own government would ask the enemy for terms: ask, or fight on
         int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
         int32_t due = 0;
         bool force = false;

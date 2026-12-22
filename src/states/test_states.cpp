@@ -140,8 +140,8 @@ int main(int argc, char** argv) {
             Rough w = world(d, s, 0, 100, p("DE"));
             std::vector<std::pair<States::Choice, uint8_t>> given;     // and the stage it was given at
             while (w.view.day < calendar::dayOf(1940, 1, 1)) {
-                for (auto& c : w.states.choices()) if (c.kind != States::Choice::Terms) w.states.order(c.question, c.kind, force), ++seen[c.kind], given.push_back({c, w.states.crisis(c.question).stage});
-                for (auto& c : w.states.choices()) wrong += c.kind != States::Choice::Terms;    // answered, and off his desk
+                for (auto& c : w.states.choices()) if (c.kind <= States::Choice::Back) w.states.order(c.question, c.kind, force), ++seen[c.kind], given.push_back({c, w.states.crisis(c.question).stage});
+                for (auto& c : w.states.choices()) wrong += c.kind <= States::Choice::Back;    // answered, and off his desk
                 w.day();
                 std::erase_if(given, [&](auto& g) {             // carried out on its day, not before
                     const auto now = w.states.crisis(g.first.question).stage;
@@ -279,6 +279,19 @@ int main(int argc, char** argv) {
             if (both) ++cases, fought += shot, dropped += let, march[0] += went[0], march[1] += went[1];
         }
         check(cases > 100 && march[1] < march[0] * 8 / 10, "the border lands given up of " + std::to_string(cases) + ": " + std::to_string(march[0]) + " with a silent player for France, and if he mobilises as soon as they are asked for (then war " + std::to_string(fought) + ", the claim let go " + std::to_string(dropped) + ")", march[1]);
+    }
+    {   // His own government would ask the enemy for terms: silent, as without him; if he fights on, France goes on until it has no army.
+        int unled = 0, silent = 0, on = 0, asked = 0;
+        for (uint64_t s = 1; s <= 60; ++s) for (int led = 0; led < 3; ++led) {
+            Rough w = world(d39, s, calendar::dayOf(1939, 9, 1), 100, led ? p("FR") : -1);
+            bool truce = false;
+            while (w.view.day < calendar::dayOf(1941, 1, 1)) {
+                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Sue) { ++asked; if (led == 2) w.states.order(c.question, c.kind, false); }
+                for (auto& a : w.day()) truce |= a.what == What::Truce && a.by == p("FR");
+            }
+            (led == 0 ? unled : led == 1 ? silent : on) += truce;
+        }
+        check(unled > 30 && std::abs(unled - silent) < 8 && !on && asked, "an armistice with France by the end of 1940, of 60: nobody leads it " + std::to_string(unled) + ", a silent player " + std::to_string(silent) + ", one who fights on", on);
     }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;

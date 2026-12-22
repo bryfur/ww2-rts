@@ -211,7 +211,7 @@ def buoy(name, colour, shape):
             m.lathe([(0, -2.2), (.6, -1.9), (1.5, -.5), (1.5, .55), (.4, .8), (0, .8)], 12)
         elif shape == 'mooring': m.lathe([(0, -1.0), (1.4, -1.0), (1.6, -.8), (1.6, .75), (1.45, .95), (0, .95)], 14)
         elif shape == 'spar': m.lathe([(0, -2.6), (.32, -2.4), (.32, .4), (.14, 3.4), (0, 3.4)], 8)
-        else: m.lathe([(.55 * math.sin(math.pi * i / 8), -.55 * math.cos(math.pi * i / 8) + .12) for i in range(9)], 12)
+        else: m.lathe([(0 if i in (0, 8) else .55 * math.sin(math.pi * i / 8), -.55 * math.cos(math.pi * i / 8) + .12) for i in range(9)], 12)
     if shape == 'light':
         with m.core(1): [m.tube([(1.0 * math.cos(a), 1.0 * math.sin(a), .6), (.35 * math.cos(a), .35 * math.sin(a), 3.6)], .06, 4) for a in (.8, 2.37, 3.94, 5.5)]; m.lathe([(.42, 3.6), (.42, 3.7), (0, 3.72)], 8)
         with m.of('glass'), m.core(2): m.lathe([(.24, 3.7), (.24, 4.2), (0, 4.4)], 8)

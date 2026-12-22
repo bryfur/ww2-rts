@@ -15,10 +15,10 @@ LOST = {'canvas', 'white', 'wood'}
 def burnt(name, rgb, soot=.55, rust=.8):
     """plate after a fire: the old paint in shreds, rust, soot that rises from below, ash on what lies flat"""
     s = mats.Surface(name); c = s.shade(rgb, .62 + .30 * s.noise(.25, 4, 3.0)); side = 1.0 - s.up.abs().step(.5, .85)
-    r = (s.noise(.5, 5, 5.5, (1, 1, .25)).step(.46, .62) * rust).clamp(); c = s.mix(r, c, (.33, .205, .14)); c = s.mix((s.noise(1.7, 4, 9.1).step(.55, .68) * .5 * rust).clamp(), c, (.22, .135, .10))
-    k = (s.noise(.09, 4, 1.7).step(.42, .62) * soot + s.noise(.8, 4, 6.0, (1, 1, .15)).step(.50, .70) * side * soot * .8).clamp(); c = s.mix(k, c, (.055, .05, .048))
+    r = (s.noise(.5, 5, 5.5, (1, 1, .25)).step(.52, .70) * rust).clamp(); c = s.mix(r, c, (.33, .205, .14)); c = s.mix((s.noise(1.7, 4, 9.1).step(.58, .74) * .4 * rust).clamp(), c, (.22, .135, .10))
+    k = (s.noise(.045, 5, 1.7).step(.38, .66) * soot + s.noise(.8, 4, 6.0, (1, 1, .15)).step(.50, .70) * side * soot * .8).clamp(); c = s.mix(k, c, (.055, .05, .048))
     ash = (s.up.step(.75, 1.0) * s.noise(.6, 4, 2.2).step(.45, .65) * .5).clamp(); c = s.mix(ash, c, (.42, .40, .37)); corner = 1.0 - s.ao(1.2).step(.2, .95)
-    return s.done(s.mix((corner * .5).clamp(), c, (.04, .038, .036)), .93, 0.0, 1.0 - s.noise(.5, 5, 5.5).step(.46, .62) * .4)
+    return s.done(s.mix((corner * .5).clamp(), c, (.04, .038, .036)), .93, 0.0, 1.0 - s.noise(.5, 5, 5.5).step(.52, .70) * .4)
 
 
 def fouled(name, rgb=(.30, .15, .115)):
@@ -118,7 +118,7 @@ def wall(M, x, face, deep):
         z = -s.T * .55; top = p[-1][1]
         while z < top - 1.4:
             w = s.width(x, z, top) * .94; e = x + face * deep * random.Random(z).uniform(.4, 1.1)
-            for f in (False, True): m.poly([(x, -w, z), (e, -w * .9, z + .04), (e, w * .85, z + .04), (x, w, z)], flip=f)
+            q = [(x, -w), (e, -w * .9), (e, w * .85), (x, w)][::face]; m.hexa([(a, b, z) for a, b in q], [(a, b, z + .16) for a, b in q])
             z += 2.6
 
 

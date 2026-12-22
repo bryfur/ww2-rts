@@ -11,7 +11,7 @@
 cd "$(dirname "$(readlink -f "$0")")/../.."
 size=$1 script=$2; shift 2
 n=$((1000 + RANDOM % 9000)); log=$(mktemp); at=$(mktemp); bad=0
-export DISPLAY=:$n SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/out}
+export DISPLAY=:$n SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/$(cat tools/dev/map)}
 Xvfb :$n -screen 0 ${size}x24 > /dev/null 2>&1 & X=$!
 sleep 1
 out/ww2 --windowed --validate --samples 1 --trace --targets "$at" "$@" > "$log" 2>&1 & G=$!

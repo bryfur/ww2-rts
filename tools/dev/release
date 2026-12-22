@@ -9,7 +9,7 @@ tools/dev/build
 v="$(git log -1 --format='%h, %ad' --date=format:'%-d %B %Y %H:%M')"
 ssh bryan-ld "bash -s" -- "$(printf %q "$PWD")" "$(printf %q "$v")" <<'R'
 set -e
-src=$1 v=$2 to=/mnt/games/WW2 map=/mnt/games/ww2-data/out
+src=$1 v=$2 to=/mnt/games/WW2 map=/mnt/games/ww2-data/$(cat "$1/tools/dev/map")
 for p in $(pgrep -x ww2); do [ "$(readlink /proc/$p/exe)" != "$to/ww2" ] || { echo "the game is being played there: close it first"; exit 1; }; done
 rm -rf "$to.new"; mkdir -p "$to.new/map"
 cp "$src/out/ww2" "$to.new/"; [ ! -f "$src/out/assets/models.pack" ] || cp "$src/out/assets/models.pack" "$to.new/map/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"

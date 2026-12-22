@@ -99,11 +99,11 @@ void Earth::look(double x, double y) {
     placed_ = true;
 }
 
-bool Earth::work(double budget) {
+bool Earth::work(double budget, int most) {
     if (!side_ || !placed_) return true;
     if (idle_) return true;
     const auto begun = std::chrono::steady_clock::now();
-    auto late = [&] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begun).count() > budget; };
+    auto late = [&] { return most <= 0 || std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begun).count() > budget; };
     const int n = side_ / kBlock, half = n / 2;
     bool all = true;
     for (int l = 0; l < kLevels; ++l) {
@@ -116,7 +116,7 @@ bool Earth::work(double budget) {
             const int64_t want = j << 32 | i;
             if (h == want) continue;
             if (late()) { if ((h & ~kOld) != want) sound = std::min(sound, r); all = false; continue; }
-            fill(l, int(i), int(j)), h = want;
+            fill(l, int(i), int(j)), h = want, --most;
         }
         good_[l] = std::max(0.0f, float(sound) * kBlock * kCell[l] - 2 * kCell[l]);
     }

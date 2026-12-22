@@ -53,6 +53,8 @@ public:
     using Load = std::function<std::vector<map::Thing>(uint32_t x, uint32_t y)>;       // a tile of level map::kThings
     void step(double now, const Load& load, bool wait = false, double budget = 1.2);       // milliseconds, for what is past
 
+    // Metres from there to the nearest wall of a house, no more than `gap` on the way in; false: not known yet.
+    bool gap(double x, double y, float& gap);
     // For whoever draws the map: changes a tile's things to what is left of them. What is Ruin, Torn or Flat is hidden there
     // (scale 0) and drawn from all() instead; what is Holed keeps its place, with its state. Any thread.
     void wear(uint32_t x, uint32_t y, std::vector<map::Thing>& things) const;

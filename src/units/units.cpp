@@ -60,7 +60,7 @@ public:
             own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
-        figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base), figures_.craters(v, g, base);
+        figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
         trains_.draw(v, g, base, figures_, fire_);
         for (auto& s : stages_) {

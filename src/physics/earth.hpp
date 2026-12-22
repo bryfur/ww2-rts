@@ -33,7 +33,8 @@ public:
     void clear();
 
     void look(double x, double y);                              // where the sheets are to lie; before work()
-    bool work(double milliseconds);                             // fills what is new, the nearest first; true when all is done
+    bool work(double milliseconds, int most = 1 << 30);         // fills what is new, the nearest first, no more blocks than that; true when all is done
+    bool done() const { return idle_; }
     float at(double x, double y) const;                         // difference of height there, 0 beyond the sheets
     bool dug(double x, double y, float reach) const;            // is there a hole deeper than a hand within so many metres? Anywhere
     // Metres from the middle of a sheet that are in order.

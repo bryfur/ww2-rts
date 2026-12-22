@@ -56,7 +56,6 @@ public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
     void begin(app::View& v, const Moment& m);  // then add() every stage, then end()
-    void craters(app::View& v, app::Game& g, Moment m);         // once a frame, after begin()
     void add(app::View& v, const app::Game& g, Stage& s);
     void end(app::View& v);
     void shadow(app::View& v) { draw(v, true); }

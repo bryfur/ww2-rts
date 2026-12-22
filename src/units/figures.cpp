@@ -383,24 +383,6 @@ void Figures::begin(app::View& v, const Moment& m) {
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);
 }
-// Where shells have come down: Game::craters.
-void Figures::craters(app::View& v, app::Game& g, Moment m) {
-    m.ox = std::floor(v.camera.x), m.oy = std::floor(v.camera.y);
-    const double now = g.minutes() * 60;
-    for (auto& o : g.craters) {
-        if (o.born > now) continue;
-        const float x = float(o.x - m.ox), y = float(o.y - m.oy);
-        Figure f{float(o.x - m.ex), float(o.y - m.ey), 0, o.radius * 40, 0, 0, o.radius, tintOf(1, 1, 1)};
-        const float d = hypotf(f.x, f.y), far = app::Game::Crater::reach(o.radius);
-        if (d > far) continue;
-        if (frame_ - o.placed > 30) o.z = ground(v, m, x, y), o.placed = frame_ - int(uint32_t(x * 7) % 10);
-        f.z = o.z * v.terrain.frame.exag - float(m.ez);
-        if (!m.sees(f.x, f.y, f.z, 10)) continue;
-        f.scale *= 1 + 0.5f * (drawnSize(d) - 1), f.scale *= std::clamp((far - d) / (0.25f * far), 0.0f, 1.0f);
-        f.z += 0.01f * d / 100;
-        show(Crater, d, f, {});
-    }
-}
 void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
     if (review_) return;
     Field& field = stage.field;

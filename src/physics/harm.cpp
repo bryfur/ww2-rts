@@ -170,6 +170,17 @@ bool Harm::doFire(const Fire& f) {
     return true;
 }
 
+bool Harm::gap(double x, double y, float& gap) {
+    return near(x, y, 26, [&](const map::Thing& t, double tx, double ty) {
+        const map::ThingKind k = map::kindOf(t);
+        if (plant(k) || light(k)) return;
+        const map::Footprint f = map::footprint(k);
+        const float s = float(t.scale) / 128, a = float(t.turn) * (6.2831853f / 256), c = std::cos(a), n = std::sin(a), dx = float(x - tx), dy = float(y - ty);
+        const float u = std::max(std::fabs(dx * c + dy * n) - f.x * 0.5f * s, 0.0f), v = std::max(std::fabs(dy * c - dx * n) - f.y * 0.5f * s, 0.0f);
+        gap = std::min(gap, std::sqrt(u * u + v * v));
+    });
+}
+
 void Harm::clear() {
     if (busy_.valid()) busy_.wait(), busy_ = {};
     std::lock_guard l(mutex_);

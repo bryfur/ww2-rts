@@ -6,9 +6,11 @@
 #include "campaign/savefile.hpp"
 #include "chunks.hpp"
 #include "record.hpp"
+#include "physics/earth.hpp"
 #include "physics/harm.hpp"
 #include "render/planting.hpp"
 #include <cstring>
+#include <chrono>
 #include <map>
 #include <set>
 #include <unordered_map>
@@ -36,7 +38,7 @@ public:
         on_ = v.terrain.planting() && !v.models.pack().models.empty() && !std::getenv("WW2_WHOLE");
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
-    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}; }
+    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), dugX_ = 1e18, emptied_ = true; }
     void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
     bool load(Game& g, const savefile::File& f) override {
         begin(g), last_ = g.minutes() * 60, heardTo_ = last_;
@@ -45,7 +47,7 @@ public:
     }
     void update(View& v, Game& g) override {
         g.embers.clear(), chunks_.begin(v);
-        if (on_) hear(v, g), record(v, g), work(v, g), things(v, g);
+        if (on_) hear(v, g), record(v, g), work(v, g), dig(v, g), things(v, g);
         chunks_.end(v);
     }
     void shadow(View& v, Game&) override { chunks_.draw(v, true); }
@@ -60,7 +62,7 @@ private:
     std::set<std::pair<int, int>> done_;                        // beats whose shots are in: key of the stand, its end
     struct Blow { double at, x, y; float kilos; };
     std::deque<Blow> blows_;                                    // the last bursts, for the earth they throw up
-    bool shelled_ = false;
+    bool shelled_ = false, emptied_ = false;
 
     void hear(View& v, Game& g) {
         const double now = g.minutes() * 60;
@@ -75,7 +77,7 @@ private:
             for (int k = 0; k < n; ++k) {
                 harm_.burst({at, to[k].x, to[k].y, to[k].kilos, idOf(m) + uint32_t(k) * 7919}), blows_.push_back({at, to[k].x, to[k].y, to[k].kilos});
             }
-            pit(g, m, at), landing_[m.key()] = at;
+            landing_[m.key()] = at;
         };
         for (const auto& h : g.heard) {
             if (h.until && done_.insert({h.key, h.until}).second)
@@ -92,7 +94,7 @@ private:
             int many = 40;
             std::sscanf(trial, "%lf:%lf:%lf:%d:%f", &lon, &lat, &radius, &many, &kilos);
             map::project(lon, lat, x, y), shelled_ = true;
-            for (int i = 0; i < many; ++i) { const double a = 6.2832 * double(chance(uint32_t(i), 1)), r = radius * std::sqrt(double(chance(uint32_t(i), 2))); burst(now + 2 + 28.0 * i / many, x + std::cos(a) * r, y + std::sin(a) * r, kilos); }
+            for (int i = 0; i < many; ++i) { const double a = 6.2832 * double(chance(uint32_t(i), 1)), r = radius * std::sqrt(double(chance(uint32_t(i), 2))); burst(now + 2 + 28.0 * i / many, x + std::cos(a) * r, y + std::sin(a) * r, kilos), trials_.push_back(blows_.back()); }
         }
         while (!blows_.empty() && (blows_.size() > 3000 || blows_.front().at < now - 90 * 60)) blows_.pop_front();
         while (done_.size() > 4000) done_.erase(done_.begin());
@@ -102,7 +104,13 @@ private:
     struct Cell { int done[4] = {}; int32_t lit = -1; };
     std::unordered_map<uint64_t, Cell> cells_;                  // cy << 32 | cx
     std::unordered_map<uint64_t, double> coming_;               // Mark::key of those fired in this minute: if no picture lets them land by then, they have
-    std::unordered_map<uint64_t, double> landing_;              // and those it did: when
+    std::unordered_map<uint64_t, double> landing_;              // and those it did let: when they do
+    std::unordered_set<uint64_t> dug_;                          // cells whose craters are in the earth
+    std::vector<std::pair<double, uint64_t>> todo_;             // and those that are to be, the nearest last
+    std::vector<uint64_t> again_;                               // something new in them
+    std::vector<Blow> trials_;
+    double dugX_ = 1e18, dugY_ = 0;
+    bool fresh_ = false;
     struct Seen { double x = 1e18, y = 0; int hour = -1; uint64_t beats = 0; } seen_;       // when the record was last read
     struct Sum { int n[4] = {}, base[4] = {}; int32_t lit = -1; };
     std::unordered_map<uint64_t, Sum> sums_;
@@ -121,19 +129,63 @@ private:
         const int n = strikesOf(m, to);
         for (int k = 0; k < n; ++k) harm_.past({last_ - 1000, to[k].x, to[k].y, to[k].kilos, idOf(m) + uint32_t(k) * 7919});
     }
-    static void pit(Game& g, const Mark& m, double born) {
-        Strike to[5];
-        for (int q = 0, all = strikesOf(m, to); q < all; ++q) if (const float r = craterOf(m, q, to[q].kilos); r > 0) g.craters.push_back({to[q].x, to[q].y, born, r});
+    // A crater, a third as deep as it is wide [from memory of field manuals: a quarter to a third].
+    // False: the houses round there are not known yet, and beside a wall it is shallower, or the house would stand on air.
+    bool pit(std::vector<Dig>& digs, const Strike& s, float r, uint32_t id) {
+        if (r <= 0) return true;
+        float gap = 9;
+        if (!harm_.gap(s.x, s.y, gap)) return false;
+        const float deep = std::clamp((gap - 0.2f * r) / (1.1f * r), 0.0f, 1.0f);
+        digs.push_back({.x = s.x, .y = s.y, .r = r, .depth = r * 0.62f * deep, .rim = r * 0.13f * deep, .soot = 0.25f, .id = id});
+        return true;
     }
-    void pits(Game& g, uint64_t cell, const Cell& c, const int (&from)[4], double ex, double ey) {
-        const double x = cornerOf(int32_t(uint32_t(cell)), false) + 32 - ex, y = cornerOf(int32_t(cell >> 32), true) + 32 - ey, d = std::hypot(x, y) - 45;
-        // Nobody sees a small one from far away.
-        for (int k = 0; k < 4; ++k) if (d < double(Game::Crater::reach(k == 0 ? 0.76f : k == 1 ? 1.4f : 5))) for (int n = from[k]; n < c.done[k]; ++n) {
-            const Mark m = markOf(cell, k, n);
-            if (coming_.count(m.key())) continue;               // it brings its own when it lands
-            const auto at = landing_.find(m.key());
-            pit(g, m, at == landing_.end() ? -1e18 : at->second);
+    bool pit(std::vector<Dig>& digs, const Mark& m) {
+        Strike to[5];
+        bool known = true;
+        for (int q = 0, all = strikesOf(m, to); q < all; ++q) known &= pit(digs, to[q], craterOf(m, q, to[q].kilos), idOf(m) + uint32_t(q));
+        return known;
+    }
+    static double farOf(uint64_t cell, double x, double y) { return std::hypot(cornerOf(int32_t(uint32_t(cell)), false) + 32 - x, cornerOf(int32_t(cell >> 32), true) + 32 - y); }
+    // The craters of the cells round the camera go into the earth, the nearest first, for a millisecond a frame; those of shells on their way when they land.
+    void dig(View& v, const Game& g) {
+        Earth& earth = v.terrain.earth;
+        if (std::exchange(emptied_, false)) earth.clear();
+        for (auto it = landing_.begin(); it != landing_.end();) {
+            if (it->second > last_) { ++it; continue; }
+            int kind, n;
+            const uint64_t cell = unkey(it->first, kind, n);
+            it = landing_.erase(it), again_.push_back(cell);
         }
+        for (auto it = trials_.begin(); it != trials_.end();) {
+            std::vector<Dig> d;
+            if (it->at > last_ || !pit(d, {it->x, it->y, it->kilos}, 0.8f * std::cbrt(it->kilos / 1.4f), 0)) { ++it; continue; }
+            for (auto& q : d) earth.add(~0ull, q);
+            it = trials_.erase(it);
+        }
+        const double reach = earth.side() * 2 + 100, x = v.camera.x, y = v.camera.y;
+        if (std::hypot(x - dugX_, y - dugY_) > 60 || fresh_) {
+            dugX_ = x, dugY_ = y, fresh_ = false, todo_.clear();
+            for (auto it = dug_.begin(); it != dug_.end();) if (farOf(*it, x, y) > reach + 200) earth.set(*it, {}), it = dug_.erase(it); else ++it;
+            for (const auto& [cell, c] : cells_) if (!dug_.count(cell)) if (const double d = farOf(cell, x, y); d < reach) todo_.push_back({d, cell});
+            std::sort(todo_.begin(), todo_.end(), std::greater<>());
+        }
+        std::sort(again_.begin(), again_.end()), again_.erase(std::unique(again_.begin(), again_.end()), again_.end());
+        for (const uint64_t cell : again_) if (farOf(cell, x, y) < reach) todo_.push_back({0, cell});
+        again_.clear();
+        const auto begun = std::chrono::steady_clock::now();
+        std::vector<std::pair<double, uint64_t>> wait;
+        while (!todo_.empty() && (g.patient || std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begun).count() < 1)) {
+            const uint64_t cell = todo_.back().second;
+            const Cell& c = cells_[cell];
+            std::vector<Dig> digs;
+            bool known = true;
+            for (int k = 0; k < 4; ++k) for (int n = 0; n < c.done[k]; ++n)
+                if (const Mark m = markOf(cell, k, n); !coming_.count(m.key()) && !landing_.count(m.key())) known &= pit(digs, m);
+            if (!known) wait.push_back(todo_.back());
+            else earth.set(cell, std::move(digs)), dug_.insert(cell);
+            todo_.pop_back();
+        }
+        todo_.insert(todo_.begin(), wait.begin(), wait.end());
     }
     void record(View& v, Game& g) {
         double ex, ey, ez;
@@ -142,10 +194,9 @@ private:
             if (it->second > last_) { ++it; continue; }
             int kind, n;
             const uint64_t cell = unkey(it->first, kind, n);
-            quietly(markOf(cell, kind, n)), pit(g, markOf(cell, kind, n), -1e18), it = coming_.erase(it);
+            quietly(markOf(cell, kind, n)), it = coming_.erase(it), again_.push_back(cell);
         }
-        std::erase_if(landing_, [&](auto& l) { return l.second < last_ - 60; });
-        if (v.camera.dist > 14000) { g.craters.clear(), seen_ = {}; return; }
+        if (v.camera.dist > 14000) { seen_ = {}; return; }
         uint64_t beats = 0;
         for (const Stand& s : g.stands) if (s.fought && s.now) beats = beats * 1000003 + uint64_t(s.now->seconds()) * 31 + uint64_t(s.key);
         const int hour = g.war ? g.war->hour : 0;
@@ -190,14 +241,12 @@ private:
                 if (const auto c = cells_.find(cell); b.when + 100 > last_ && (c == cells_.end() || c->second.done[b.kind] <= n)) coming_[markOf(cell, b.kind, n).key()] = b.when + 100;
             }
         }
-        if (moved) g.craters.clear();
         for (const auto& [cell, t] : sums_) {
             Cell& c = cells_[cell];
-            int from[4];                                        // craters of the new ones only, unless all are drawn up anew
-            for (int k = 0; k < 4; ++k) from[k] = moved ? 0 : c.done[k];
-            for (int k = 0; k < 4; ++k) for (; c.done[k] < std::min(t.n[k], 65536); ++c.done[k]) if (const Mark m = markOf(cell, k, c.done[k]); !coming_.count(m.key())) quietly(m);
+            bool more = false;
+            for (int k = 0; k < 4; ++k) for (; c.done[k] < std::min(t.n[k], 65536); ++c.done[k]) if (const Mark m = markOf(cell, k, c.done[k]); !coming_.count(m.key())) quietly(m), more = true;
             if (t.lit >= 0 && (c.lit < 0 || t.lit < c.lit)) c.lit = t.lit, harm_.burn({t.lit * 60.0, cornerOf(int32_t(uint32_t(cell)), false) + 32, cornerOf(int32_t(cell >> 32), true) + 32, 32});
-            pits(g, cell, c, from, ex, ey);
+            if (more) again_.push_back(cell);
         }
     }
     void work(View& v, Game& g) {

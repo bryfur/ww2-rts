@@ -85,3 +85,9 @@ wreck.py B1bis
 wreck.py Matilda2
 wreck.py Carrier
 pz39.py Pz39
+
+# Horse carts of France, on the carts of guns/
+horse_fr.py limber
+horse_fr.py wagon
+horse_fr.py wagon_1
+horse_fr.py kitchen

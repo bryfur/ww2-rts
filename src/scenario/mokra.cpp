@@ -110,7 +110,14 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
     // Squadrons by the regimental histories: pl.wikipedia.org, 19/21/12 Pulk Ulanow, 2 Dywizjon Artylerii Konnej.
     int u19 = f.unit("19th Uhlans", P, 51.000, 18.944, 12);
     f.stand(u19, "uhlan squadron", "4/19 Uhlans", 50.996, 18.884, 680, 650), f.stand(u19, "uhlan squadron", "2/19 Uhlans", 51.012, 18.880, 680, 600);
-    f.stand(u19, "uhlan squadron", "3/19 Uhlans", 51.003, 18.932, 680, 300), f.stand(u19, "uhlan squadron", "1/19 Uhlans", 51.036, 18.922, 680, 600);
+    // Captain Skiba's mounted group, the 1st and 3rd squadrons, drove the Germans back from the level crossing at Izbiska after
+    // noon (history of the 19th Uhlans, as above); that it waited there from the start is ours.
+    int skiba = f.unit("Skiba's group, 19th Uhlans", P, 51.004, 18.950, 8);
+    f.stand(skiba, "uhlan squadron", "3/19 Uhlans", 51.003, 18.932, 680, 300), f.stand(skiba, "uhlan squadron", "1/19 Uhlans", 51.036, 18.922, 680, 600);
+    f.plan(skiba, {f.task(at(5), Mission::Reserve, 51.003, 18.934, 1500), f.task(at(10, 30), Mission::Reserve, 50.996, 18.944, 800)});
+    Trigger ride{0, 0, 900, f.task(0, Mission::Attack, 50.987, 18.940, 50.996, 18.945, 700, 24 * 60)};
+    f.place(50.986, 18.938, ride.x, ride.y);
+    b.battalions[size_t(skiba)].triggers.push_back(ride);
     f.stand(u19, "cavalry machine-gun squadron", "MG/19 Uhlans", 50.998, 18.890, 680, 600), f.stand(u19, "cavalry anti-tank platoon", "AT/19 Uhlans", 50.993, 18.888, 680, 600);
     f.plan(u19, {f.task(at(5), Mission::Hold, 51.000, 18.900, 4000), f.task(at(12, 45), Mission::Withdraw, 50.990, 18.942, 1800)});
     int u21 = f.unit("21st Uhlans", P, 50.965, 18.938, 12);
@@ -184,7 +191,7 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
         if (n == recce) p = {f.task(at(5, 30), Mission::Scout, 50.963, 18.885, 3500 )}, p[0].end = at(7, 30);
         else if (p.empty()) p = {Task{at(5), Mission::Reserve, b.battalions[size_t(n)].rallyX, b.battalions[size_t(n)].rallyY, 0, 0, 1000, 0}};
     }
-    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) if (n != u12 && n != u19) b.battalions[size_t(n)].triggers.clear();
+    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) if (n != u12 && n != u19 && n != skiba) b.battalions[size_t(n)].triggers.clear();
     // Patrols of the night before found the positions, and the gunners marked them on their maps.
     if (opt.scouting) for (auto& c : b.companies) if (c.side == P && c.type != typeByName("armoured train")) c.knownX = c.x, c.knownY = c.y, c.knownTick = kStart, c.knownAs = c.type;
     return true;

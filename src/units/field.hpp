@@ -57,6 +57,7 @@ struct Body {
     float t0, dt;                               // when it moves, as shares of the beat
     uint8_t clip0, clip1, clipMove;
     bool hide0, hide1, hideMove, march0, march1;
+    bool grooms = false;                        // stands at a horse's flank
     float z = 0, nx = 0, ny = 0;
     bool placed = false;
     int16_t host = -1;                          // moves with this item both at the start and at the end
@@ -136,6 +137,8 @@ struct Fallen {
     float heading, aim;
     float born;                                 // minutes since midnight, 1 September
     uint32_t hash;
+    uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
+    uint32_t who = 0;
     bool settled = false;                       // its place has been looked at for trees and water
     float z = 0, nx = 0, ny = 0;
     int placed = -100;
@@ -216,7 +219,7 @@ private:
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
 public:
-    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; uint8_t by = 0; };      // by: what shelters him, Land::Shelter
+    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; uint8_t by = 0; bool grooms = false; };      // by: what shelters him, Land::Shelter
     const std::vector<Place>& places() const { return places_; }        // of the company laid out last, at the end of its beat
 private:
     std::vector<Place> places_, p0_, p1_;
@@ -233,7 +236,12 @@ template <class F> int speaker(const std::vector<int>& companies, F vague) {
     for (int i : companies) if (!vague(i)) return i;
     return companies[0];
 }
+// A number of his own for everybody in a company, by which his face, mark or load is chosen, and which half of a half seen company is seen.
+inline uint32_t whoIs(uint32_t company, size_t item) { return hashOf(company, uint32_t(item), 41); }
 float turnBy(float from, float to, float k);    // between two headings, the short way round
 Clip posture(const Item& it, const Stance& s, uint32_t hash);
+// What somebody does who has nothing to do: by the hour, by his squad and by himself, for some forty minutes at a time.
+// `first`: of his squad. NoAct: he just sits or stands.
+Act pastime(const Item& it, uint32_t who, uint32_t squad, bool first, bool grooms, double minute);
 
 }  // namespace units

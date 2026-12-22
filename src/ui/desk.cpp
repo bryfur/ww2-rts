@@ -16,7 +16,7 @@ void Ui::begin(app::Game& g) {
     // Battles are numbered from the beginning in every war: nothing written about the last one may lie under the same number.
     desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
     for (auto& s : groups_) s.clear();
-    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = -1, stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
+    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);

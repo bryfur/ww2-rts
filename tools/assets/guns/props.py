@@ -54,7 +54,8 @@ def cases():
     for x, y, a in ((.9, .3, 0), (1.05, -.05, 0)): basket(h, x, y, 0, a)
     basket(h, .75, -.5, .13, 40, lying=True)
     with h.levels(3): h.box(.78, 1.18, -.18, .43, 0, .62, 'wicker'); h.box(.62, 1.2, -.62, -.10, 0, .26, 'wicker')
-    return g.build('gun')
+    g.build('gun'); getattr(g, 'collection', {})['thin'] = True              # a heap this small may lose cases far off
+    return g
 
 
 def basket(h, x, y, z, a, lying=False, l=.62):
@@ -67,8 +68,10 @@ def baskets():
     g = Model('ShellBaskets', stuff()); h = g.part('hull')
     for i in range(3):
         for j in range(4): basket(h, i * .29 - .29 + (j % 2) * .03, j * .28 - .42, 0, 0)
-    with h.levels(3): h.box(-.42, .42, -.55, .55, 0, .62, 'wicker'); h.box(.55, 1.28, -.48, .34, 0, .26, 'wicker')
-    for j in range(3): basket(h, .62 + .02 * j, -.35 + .28 * j, .13, 88 - 3 * j, True)
+    with h.levels(3):
+        for i in range(3): h.box(i * .29 - .40, i * .29 - .15, -.55, .55, 0, .62, 'wicker')
+        h.box(.48, 1.34, -.36, .29, 0, .25, 'wicker')
+    for j in range(3): basket(h, .62 + .28 * j, -.35 + .03 * j, .13, 90 - 3 * j, True)                 # empty ones, laid down side by side
     return g.build('gun')
 
 
@@ -147,6 +150,30 @@ def net():
     return g.build('gun')
 
 
-ALL = dict(crates=(lambda: crates('Crates', 1, mats.GREY), lambda: crates('Crates.1', 2, mats.GREY), lambda: crates('Crates.2', 3, mats.GREY)), cases=(cases,), baskets=(baskets,), tents=(pyramid, ridge), net=(net,))
+def bomb250():
+    """A 250 kg bomb of the usual German shape (SC 250: body .37 across, about 1.64 m long), nose forward; no lettering."""
+    g = Model('Bomb', stuff()); h = g.part('hull')
+    h.lathe([(-.82, .02), (-.80, .055), (-.40, .160), (-.28, .184), (.30, .184), (.48, .176), (.62, .145), (.73, .095), (.80, .045), (.82, 0)], 14, 'paint2')
+    for k in range(4):
+        T = at(0, 0, 0, rx=45 + 90 * k); h.sheet([T @ V(q) for q in ((-.80, .05, 0), (-.42, .15, 0), (-.55, .255, 0), (-.82, .255, 0))], [(0, 1, 2, 3)], .006, 'paint2')
+        a, b = [at(0, 0, 0, rx=45 + 90 * (k + j)) for j in (0, 1)]; h.tube(a @ V((-.70, .25, 0)), b @ V((-.70, .25, 0)), .010, 'steel', n=5)
+    h.lathe([(-.02, .187), (.02, .187)], 14, 'steel'); h.box(-.05, .05, -.012, .012, .18, .225, 'steel', .005)
+    return g.build('gun')
+
+
+def arms():
+    """Piled arms: four rifles 1.10 m long leaning together, a helmet's height of nothing else. The rifle's outline fits the German, Polish and Soviet ones."""
+    g = Model('ArmsStack', stuff()); h = g.part('hull')
+    for k in range(4):
+        t = tau * k / 4 + .3; a, b = V((cos(t) * .36, sin(t) * .36, .0)), V((-cos(t) * .045, -sin(t) * .045, 1.04)); M = look(a, b) @ at(0, 0, 0, rx=0)
+        h.hexa([(0, -.021, -.055), (.34, -.021, -.018), (.34, .021, -.018), (0, .021, -.055)], [(0, -.021, .065), (.34, -.021, .028), (.34, .021, .028), (0, .021, .065)], 'wood', .004, M)
+        h.beam(M @ V((.33, 0, .003)), M @ V((.95, 0, .012)), .036, .044, 'wood', .026, .030); h.lathe([(.40, .013), (1.10, .0085)], 7, 'steel', M @ at(0, 0, .030))
+        h.box(.34, .52, -.016, .016, .020, .048, 'steel', .003, M); h.tube(M @ V((.40, 0, .035)), M @ V((.40, -.065, .020)), .007, 'steel', n=5); h.box(.36, .44, -.012, .012, -.055, -.015, 'steel', 0, M); h.box(1.06, 1.075, -.003, .003, .035, .058, 'steel', 0, M)
+        for q in (.62, .90): h.box(q, q + .02, -.020, .020, -.014, .040, 'steel', 0, M)
+        h.sweep([M @ V(q) for q in ((.10, 0, -.05), (.30, .012, -.085), (.55, .012, -.075), (.70, 0, -.02))], .008, 'leather', 4)
+    return g.build('gun')
+
+
+ALL = dict(bomb=(bomb250,), arms=(arms,), crates=(lambda: crates('Crates', 1, mats.GREY), lambda: crates('Crates.1', 2, mats.GREY), lambda: crates('Crates.2', 3, mats.GREY)), cases=(cases,), baskets=(baskets,), tents=(pyramid, ridge), net=(net,))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f])

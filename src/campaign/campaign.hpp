@@ -256,7 +256,7 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
@@ -399,6 +399,10 @@ public:
     void close(const Outcome& o);
     // How it stands in the middle: losses, spirit and places are booked, and the divisions stay in their battle.
     void book(const Outcome& o, bool back = false);
+    void giveWay(int unit);                                     // beaten, and out of its battle: back to the best square behind it, or it lays down its arms
+    bool behindWalls(const Unit& u) const;
+    int heart(const Unit& u) const;                             // the most cohesion it can have: less in a country being overrun, and shut in
+    Event& tell(Event::What what, uint8_t nation, int cell, int weight, std::string text, bool secret) { return say(what, nation, cell, weight, std::move(text), secret); }        // news from its battles
     // Every fight is a battle of companies (battlefield::Fights): fight() leaves the assaults to it, and staffs go on giving
     // orders to divisions that are in one.
     bool companies = false;

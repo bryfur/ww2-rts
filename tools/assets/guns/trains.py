@@ -134,13 +134,14 @@ def engine():
 def flat(name='TrainFlat', load='rails'):
     g = Model(name, coat((.42, .38, .30) if load == 'rails' else (.42, .26, .20))); h = g.part('hull'); half = 4.4
     frame(h, half, mat='oxide', two=2.7)
-    for i, x in enumerate((-2.7, 2.7)): axle_pair(g, i + 1, x, .48)
+    for i, x in enumerate((-2.7, 2.7)): axle_pair(g, i + 1, x, .42)       # small, so that they stay under the deck at 1.03 m
     for x in (-2.7, 2.7):
-        for s in (-1, 1): h.box(x - .14, x + .14, s * .98, s * 1.12, RAIL + .34, RAIL + .62, 'grime', .02); h.prism([(x - .62, .80), (x, .72), (x + .62, .80), (x + .62, .74), (x, .64), (x - .62, .74)], s * .99, s * 1.08, 'grime')
+        for s in (-1, 1): h.box(x - .14, x + .14, s * .98, s * 1.12, RAIL + .30, RAIL + .56, 'grime', .02); h.prism([(x - .62, .80), (x, .72), (x + .62, .80), (x + .62, .74), (x, .64), (x - .62, .74)], s * .99, s * 1.08, 'grime')
     h.box(-3.95, 3.95, -1.38, 1.38, .95, 1.03, 'oldwoody')
     for s in (-1, 1):
         h.box(-3.95, 3.95, s * 1.38, s * 1.41, .90, 1.05, 'oxide')
-        for k in range(5): h.beam((-3.6 + 1.8 * k, s * 1.42, .92), (-3.6 + 1.8 * k, s * 1.42, 1.62), .08, .05, 'oxide', up=(1, 0, 0))
+        for k in range(5):                                      # stakes; with vehicles on it they are out, and only their sockets stand
+            x = -3.6 + 1.8 * k; h.beam((x, s * 1.42, .92), (x, s * 1.42, 1.62), .08, .05, 'oxide', up=(1, 0, 0)) if load else h.box(x - .06, x + .06, s * 1.40, s * 1.46, .86, 1.0, 'oxide')
     if load == 'rails':
         for k in range(6): h.box(-3.4, 2.6, -1.0 + .13 * k - .03, -1.0 + .13 * k + .03, 1.03, 1.16, 'grime')
         for q in range(3):
@@ -234,6 +235,6 @@ def tatra():
     return g.build('big')
 
 
-ALL = dict(guns=guns, assault=assault, engine=engine, flat=flat, boxcar=boxcar, locomotive=locomotive, german=german, tatra=tatra)
+ALL = dict(flatcar=lambda: flat('Flatcar', None), guns=guns, assault=assault, engine=engine, flat=flat, boxcar=boxcar, locomotive=locomotive, german=german, tatra=tatra)
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='big', size=2048)
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='big')

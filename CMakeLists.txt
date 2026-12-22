@@ -26,6 +26,10 @@ FetchContent_Declare(VulkanHeaders GIT_REPOSITORY https://github.com/KhronosGrou
 FetchContent_Declare(volk GIT_REPOSITORY https://github.com/zeux/volk GIT_TAG vulkan-sdk-1.4.370.0 GIT_SHALLOW ON SYSTEM)
 FetchContent_Declare(vma GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator GIT_TAG v3.5.0 GIT_SHALLOW ON SYSTEM)
 FetchContent_Declare(stb GIT_REPOSITORY https://github.com/nothings/stb GIT_TAG 21866938dc8288aec83f31bb02e655a0d3847cd7 SYSTEM)
+if(EMSCRIPTEN)                                  # for a browser: docs/webgpu.md, tools/dev/build-web
+  include(web/web.cmake)
+  return()
+endif()
 FetchContent_MakeAvailable(SDL3 VulkanHeaders volk vma stb)
 
 # Shaders become headers holding SPIR-V, so the game is a single file plus its data.
@@ -51,7 +55,7 @@ foreach(s terrain things)                      # the same vertices, seen from th
 endforeach()
 
 include(src/maths/maths.cmake)                   # before all that works out the war
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp)
 target_link_libraries(worldmap PUBLIC maths libzstd.a)
 
 function(area name)                             # a library from src/<name>/
@@ -62,6 +66,11 @@ function(area name)                             # a library from src/<name>/
 endfunction()
 area(sim)                                       # the battle: depends on nothing but maths
 target_link_libraries(sim PUBLIC maths)
+set(TABLES ${CMAKE_BINARY_DIR}/tables)          # its weapons, vehicles and companies, from data/oob into the program
+add_custom_command(OUTPUT ${TABLES}/tables.h COMMAND ${CMAKE_COMMAND} -DOUT=${TABLES}/tables.h -DDIR=${CMAKE_SOURCE_DIR}/data/oob -P ${CMAKE_SOURCE_DIR}/src/sim/tables.cmake
+  DEPENDS data/oob/weapons.tsv data/oob/vehicles.tsv data/oob/company_types.tsv src/sim/tables.cmake VERBATIM)
+target_sources(sim PRIVATE ${TABLES}/tables.h)
+target_include_directories(sim PRIVATE ${TABLES})
 area(scenario)                                  # joins the battle to the map
 target_link_libraries(scenario PUBLIC sim worldmap)
 area(nation)                                    # an economy: depends on nothing but maths
@@ -130,6 +139,7 @@ if(WW2_WEBGPU)
     to_wgsl(${s}_shadow ${s}.vert -DSHADOW)
     list(APPEND WGSL_H ${WGSL}/${s}_shadow.h)
   endforeach()
+  add_custom_target(wgsl_headers DEPENDS ${WGSL_H})              # all that the browser's build takes from this one
   file(GLOB WEBGPU CONFIGURE_DEPENDS src/render/webgpu/*.cpp)
   set(WAPP ${APP} ${WEBGPU})
   list(FILTER WAPP EXCLUDE REGEX "/render/vulkan/")

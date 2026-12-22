@@ -6,9 +6,7 @@
 
 namespace render {
 namespace {
-const char* const kKinds[map::kThingKinds] = {"Spruce", "Pine", "Broadleaf", "Birch", "Poplar", "Olive", "Bush", "Wall", "Cottage", "Barn", "TownHouse", "Tenement", "Church", "EastChurch", "Factory", "Windmill", "Castle", "Bunker"};
-constexpr float kTall[] = {17, 15.5f, 13, 13, 21, 5.5f, 2.2f};       // metres at scale 1 of the plants the map places: those of shapes.cpp
-constexpr int kPlants = 7, kMany = 9;                           // plants in a square of 60 m that make a wood
+constexpr int kMany = 9;                                        // plants in a square of 60 m that make a wood
 void add(const Pack& p, const std::string& stem, std::vector<uint32_t>& out) {
     for (int n = 1; n < 16; ++n) if (const int m = p.find(stem + "_" + std::to_string(n)); m >= 0) out.push_back(uint32_t(m));
 }
@@ -29,25 +27,37 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
     fit_.assign(pack.models.size(), 1.0f), weight_.clear();
     for (auto& m : pack.models) weight_.push_back(m.weight);
     size_t found = 0;
-    for (size_t r = 0; r < world.regions.size() && r < 64; ++r) for (int k = kPlants; k < map::kThingKinds; ++k) {
-        for (auto& s : world.regions[r].stems) if (houses_[k][r].empty()) add(pack, std::string(kKinds[k]) + "_" + s, houses_[k][r]);
+    for (size_t r = 0; r < world.regions.size() && r < 64; ++r) for (int k = 0; k < map::kThingKinds; ++k) {
+        const map::KindInfo& info = map::kindInfo(map::ThingKind(k));
+        if (info.plant || k == map::Monument) continue;
+        for (auto& s : world.regions[r].stems) if (houses_[k][r].empty()) add(pack, std::string(info.name) + "_" + s, houses_[k][r]);
         found += houses_[k][r].size();
     }
+    marks_.clear();
+    for (auto& m : world.landmarks) marks_.push_back(m.bridge ? -1 : pack.find(m.model));
     std::ifstream in(plants);
     for (std::string line; std::getline(in, line);) {
         std::istringstream cells(line);
         std::string kind, where, stems, s;
         if (line.empty() || line[0] == '#' || !std::getline(cells, kind, '\t') || !std::getline(cells, where, '\t') || !std::getline(cells, stems, '\t')) continue;
-        const auto k = std::find(kKinds, kKinds + kPlants, kind) - kKinds;
-        if (k == kPlants) continue;
+        const auto k = std::find_if(map::kKindInfos, map::kKindInfos + map::kThingKinds, [&](auto& i) { return i.name == kind; }) - map::kKindInfos;
+        if (k == map::kThingKinds) continue;
+        if (where == "any") {                                   // buildings that are alike everywhere, where the region has none of its own
+            std::vector<uint32_t> all;
+            std::istringstream list(stems);
+            while (std::getline(list, s, ',')) add(pack, s, all);
+            for (auto& r : houses_[k]) if (r.empty()) r = all;
+            found += all.size();
+            continue;
+        }
         auto& out = plants_[k][where == "wood" ? Wood : where == "field" ? Field : Small_];
         const size_t before = out.size();
         std::istringstream list(stems);
         while (std::getline(list, s, ',')) add(pack, s, out);
-        for (size_t i = before; i < out.size(); ++i) fit_[out[i]] = kTall[k] / std::max(0.5f, pack.models[out[i]].foot[5]);
+        if (const float tall = map::kKindInfos[k].tall; tall > 0) for (size_t i = before; i < out.size(); ++i) fit_[out[i]] = tall / std::max(0.5f, pack.models[out[i]].foot[5]);
         found += out.size();
     }
-    for (int k = 0; k < kPlants; ++k) for (auto w : {Wood, Small_, Field}) if (plants_[k][w].empty()) plants_[k][w] = plants_[k][w == Field ? Wood : Field];
+    for (int k = 0; k < map::kThingKinds; ++k) for (auto w : {Wood, Small_, Field}) if (plants_[k][w].empty()) plants_[k][w] = plants_[k][w == Field ? Wood : Field];
     return found > 0;
 }
 
@@ -58,14 +68,19 @@ void Planting::sort(map::Tile& tile, Planted& out) const {
     // How dense the plants are in each square.
     uint16_t many[Planted::kSquares] = {};
     auto squareOf = [](const map::Thing& t) { return square(uint32_t(t.x) * Planted::kSide >> 16, uint32_t(t.y) * Planted::kSide >> 16); };
-    for (size_t i = 0; i < n; ++i) if (tile.things[i].kind < map::Bush) ++many[squareOf(tile.things[i])];
+    for (size_t i = 0; i < n; ++i) if (tile.things[i].kind < map::Bush || tile.things[i].kind == map::Alder) ++many[squareOf(tile.things[i])];
     constexpr uint32_t kOld = 1u << 31;
     struct Key { uint32_t group, square, from; };               // group: kOld off for the old shapes, by kind; else the model
     std::vector<Key> keys(n);
     for (size_t i = 0; i < n; ++i) {
         const map::Thing& t = tile.things[i];
         const uint32_t q = squareOf(t);
-        const std::vector<uint32_t>& of = t.kind >= kPlants ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many[q] < 4 * kMany ? Small_ : many[q] >= kMany ? Wood : Field];
+        if (t.kind == map::Monument) {
+            const int m = t.variant < marks_.size() ? marks_[t.variant] : -1;
+            keys[i] = m < 0 ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | uint32_t(m), q, uint32_t(i)};
+            continue;
+        }
+        const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many[q] < 4 * kMany ? Small_ : many[q] >= kMany ? Wood : Field];
         const uint32_t chance = uint32_t(t.variant) << 16 | uint32_t(t.x & 0xff) << 8 | (t.y & 0xff);
         keys[i] = of.empty() ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | pick(of, chance), q, uint32_t(i)};
     }

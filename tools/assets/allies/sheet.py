@@ -36,7 +36,7 @@ def done(M, length, extra=()):
     sys.path.insert(0, own if os.path.isdir(os.path.join(own, 'common')) else os.path.join(here, '../../../../assets/tools/assets'))
     from common import finish
     if not bpy.context.scene.world: bpy.context.scene.world = bpy.data.worlds.new('world')
-    finish([M.name], 'allies')
+    finish([M.name], 'allies', kind=M.kind, **({'size': M.size} if M.size else {}))
 
 
 def man(pos):

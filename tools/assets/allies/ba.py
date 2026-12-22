@@ -127,7 +127,8 @@ def ba20(M):
         for s in (1, -1):
             with t.frame((0, s * r, zb + .16), (1, 0, 0), (0, s, 0)): t.box(-.06, .06, -.02, .02, 0, .02, False, .006); 
         with t.at((0, 0, zb + .345)):
-            o = [(x - .03, y) for x, y in circle(.27, 14)]; opening(t, o, .014); lid(t, o, -.30, -75, .02)
+            o = [(x - .03, y) for x, y in circle(.27, 14)]; opening(t, o, .014)
+            with t.at((0, 0, .011)): lid(t, o, -.30, -75, .02)
     g = M.part('gun', (cx + r + .02, 0, zb + .16), 'turret')
     with g.at((cx + r + .02, 0, zb + .16)):
         with g.at((0, 0, 0), ry=90): g.disc(.09, .045, 10); g.dome(.065, .05, 9, 2, .04)

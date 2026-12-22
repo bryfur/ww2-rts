@@ -107,7 +107,7 @@ def m1897(name='Field75', rgb=mats.POLISH, tyres=False):
     if tyres: wheels(g, lambda w: tyre_wheel(w, R, .19, rim=.62, holes=6, cap=.07), TR, R)
     else: wheels(g, lambda w: wood_wheel(w, R, .07, 'woodpaint', 14, .095, .36, spoke=.052), TR, R)
     box_trail(g, R, -.05, 2.62, .20, .11, .20, .11, rise=.62)
-    crew(g, *PLACES)
+    crew(g, *PLACES, clips=('ServeLow', 'ServeLow', 'LoadLow') if tyres else None)
     return g.build()
 
 
@@ -275,7 +275,7 @@ def m1927():
                      lambda w: cast_wheel(w, R, .085, spokes=12, tyre=.04, hub=.13, cap=.08, wide=.07, narrow=.05), (-.50, .52, .09, -.25, -.08), (-6, 25), ears=(.28, 1.30))
 def geb15():
     R = .46
-    return small_gun('Mountain75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.4)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),
+    return small_gun('Mountain75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.1)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),
                      lambda w: wood_wheel(w, R, .055, 'woodpaint', 10, .075, .26, felloe=.06, spoke=.045), (-.45, .50, .095, -.23, -.08), (-10, 50), spade=(.16, .18))
 
 

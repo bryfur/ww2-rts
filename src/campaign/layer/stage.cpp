@@ -1,0 +1,243 @@
+#include "stage.hpp"
+#include "map/world.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+#include <unordered_set>
+
+namespace app {
+namespace {
+constexpr double kNear = 42e3;                                  // no closer, no companies: the divisions' counters say it all
+constexpr size_t kMost = 28;                                    // divisions at a time
+constexpr int kAhead = 10;                                      // minutes worked out in advance
+uint32_t mix(uint32_t h) { h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u; return h ^ h >> 15; }
+bool machines(const sim::CompanyType& t) { return t.vehicles[0].vehicle >= 0; }
+}  // namespace
+
+void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) {
+    chart_ = std::make_unique<deploy::Chart>(world), layout_ = &layout;
+    g.outfits.clear();
+    static constexpr std::pair<const char*, sim::Branch> names[] = {{"Rifle", sim::Branch::Rifle}, {"Cavalry", sim::Branch::Cavalry}, {"MotorRifle", sim::Branch::MotorRifle}, {"MachineGun", sim::Branch::MachineGun}, {"AntiTank", sim::Branch::AntiTank}, {"AntiAir", sim::Branch::AntiTank},
+        {"Artillery", sim::Branch::Artillery}, {"Tank", sim::Branch::Tank}, {"ArmouredCar", sim::Branch::ArmouredCar}, {"Tankette", sim::Branch::Tankette}, {"Engineer", sim::Branch::Engineer}, {"Train", sim::Branch::Train}};
+    for (auto& k : layout.kinds) {
+        Outfit o{k.name, k.weapons, k.vehicles, sim::Branch::Rifle, k.men, k.nation};
+        for (auto& [n, b] : names) if (k.branch == n) o.branch = b;
+        g.outfits.push_back(std::move(o));
+    }
+    thread_ = std::thread([this] { work(); });
+}
+void Stage::stop() {
+    { std::lock_guard lock(mutex_); quit_ = true; }
+    wake_.notify_all();
+    if (thread_.joinable()) thread_.join();
+}
+void Stage::clear(Game& g) {
+    std::lock_guard lock(mutex_);
+    for (auto& s : shows_) s->over = true;
+    shows_.clear(), hour_ = -1;
+    std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
+}
+
+std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit) {
+    const campaign::Unit& u = c.units[size_t(unit)];
+    auto s = std::make_shared<Show>();
+    std::vector<std::string> notes;
+    s->unit = unit, s->type = u.type, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, u, notes);
+    s->side = u.nation == c.player || c.friends(u.nation, c.player) ? sim::Side::Germany : sim::Side::Poland;
+    s->stand.key = unit, s->stand.name = u.name;
+    for (size_t k = 0; k < s->roll.companies.size(); ++k) {
+        const deploy::Company& m = s->roll.companies[k];
+        s->stand.ids.push_back(unit * Stand::kIds + int(k)), s->stand.outfits.push_back(int16_t(m.kind)), s->stand.nations.push_back(u.nation);
+    }
+    return s;
+}
+
+void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known) {
+    if (!chart_) return;
+    if (c.hour < hour_) clear(g);
+    const double minutes = g.minutes();
+    const int tick = int(std::floor(minutes));
+    const auto& gr = *c.ground;
+    // Who is near: by where the theatre has them.
+    struct Near { double d; int unit; };
+    std::vector<Near> near;
+    if (v.camera.dist < kNear) {
+        const double reach = v.camera.dist * 1.3 + 12e3;
+        for (size_t i = 0; i < c.units.size(); ++i) {
+            const campaign::Unit& u = c.units[i];
+            if (u.gone_() || u.state == campaign::State::Away || u.cell < 0 || u.been.empty() || u.train == campaign::Rail::Riding) continue;
+            double x = gr.mapX(u.cell), y = gr.mapY(u.cell);
+            if (u.next >= 0) x += (gr.mapX(u.next) - x) * u.gone / 1000, y += (gr.mapY(u.next) - y) * u.gone / 1000;
+            if (const double d = std::hypot(x - v.camera.x, y - v.camera.y); d < reach) near.push_back({d, int(i)});
+        }
+        std::sort(near.begin(), near.end(), [](const Near& a, const Near& b) { return a.d != b.d ? a.d < b.d : a.unit < b.unit; });
+        if (near.size() > kMost) near.resize(kMost);
+    }
+    std::vector<std::shared_ptr<Show>> next;
+    for (auto& n : near) {
+        std::shared_ptr<Show> s;
+        for (auto& o : shows_) if (o->unit == n.unit && o->type == c.units[size_t(n.unit)].type) s = o;
+        if (!s) s = open(c, n.unit);
+        s->unwanted = 0, next.push_back(std::move(s));
+    }
+    for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) {       // stays a little, in case he comes back
+        const campaign::Unit& u = c.units[size_t(o->unit)];
+        if ((o->unwanted += v.dt) < 6 && !u.gone_() && u.state != campaign::State::Away && u.type == o->type && next.size() < kMost + 8) next.push_back(o);
+    }
+    std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
+    g.loading = false;
+    {
+        std::lock_guard lock(mutex_);
+        for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) o->over = true;
+        shows_ = std::move(next), hour_ = c.hour;
+        for (auto& s : shows_) {
+            const campaign::Unit& u = c.units[size_t(s->unit)];
+            const int seen = known(s->unit);
+            if (s->news.hour != c.hour || s->news.seen != seen) {
+                s->news = {u, c.hour, seen, std::max(1, c.types[size_t(u.type)].men), u.assault >= 0 || u.lost > 0 || (c.war(u.nation) && c.hostileNear(u.cell, u.nation) > 0)}, s->fresh = true;
+            }
+            s->wanted = tick;
+            // The pair around this moment; what was before it is not wanted any more.
+            size_t at = s->ready.size();
+            for (size_t k = 0; k + 1 < s->ready.size(); ++k) if (s->ready[k].battle->tick == tick && s->ready[k + 1].battle->tick == tick + 1) at = k;
+            if (at < s->ready.size()) {
+                if (at) s->ready.erase(s->ready.begin(), s->ready.begin() + long(at));
+                s->stand.before = s->ready[0].battle, s->stand.now = s->ready[1].battle, s->stand.scene = s->ready[1].scene, s->stand.between = float(minutes - tick), s->stand.contact = s->news.contact;
+            } else {
+                while (s->ready.size() > 1 && s->ready.front().battle->tick < tick) s->ready.pop_front();
+                s->stand.between = 1, g.loading = true;         // not ready: whoever was shown stands still
+            }
+            if (s->stand.now) g.stands.push_back(s->stand);
+        }
+    }
+    wake_.notify_one();
+    // WW2_STANDS: who can be seen where, for taking pictures.
+    static const bool tell = std::getenv("WW2_STANDS");
+    static int told = -1;
+    if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
+        told = tick;
+        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : 9) {
+            const sim::Company& m = s.now->companies[i];
+            double lon, lat;
+            map::unproject(s.scene.x + m.x / 10.0, s.scene.y + m.y / 10.0, lon, lat);
+            printf("%02d:%02d %.4f:%.4f %s, %d men, %s%s\n", tick / 60, tick % 60, lon, lat, m.name.c_str(), m.men, m.gone() ? "gone" : m.moving ? "marching" : m.path.empty() ? "standing" : "halted", s.contact ? ", in contact" : "");
+        }
+    }
+}
+
+// ---- The thread ------------------------------------------------------------------------------------------------
+void Stage::work() {
+    std::unique_lock lock(mutex_);
+    while (!quit_) {
+        std::shared_ptr<Show> s;
+        int most = 0;                                           // whoever lacks most; the nearer first
+        for (auto& o : shows_) {
+            const int have = o->ready.empty() ? o->wanted - 1000 : o->ready.back().battle->tick, lack = o->wanted + kAhead - have;
+            const int end = o->ready.empty() ? 1 << 30 : 0;
+            if (lack > most && (end || !o->division || have < o->division->until(o->news.hour))) most = lack, s = o;
+        }
+        if (!s) { wake_.wait(lock); continue; }
+        if (s->fresh) s->now = s->news, s->fresh = false;
+        const int wanted = s->wanted, last = s->ready.empty() ? -1 : s->ready.back().battle->tick;
+        lock.unlock();
+        std::vector<Frame> made;
+        if (!s->division) s->division = std::make_unique<deploy::Division>(*chart_, s->ground, std::move(s->roll), s->now.unit);
+        s->division->hear(s->now.unit);
+        auto keep = [&] { made.push_back({std::make_shared<const sim::Battle>(s->battle), s->scene}); };
+        // Whoever fell behind a fast clock goes there without showing every minute.
+        int tick = last < 0 || last < wanted - 2 ? wanted : last + 1;
+        for (int k = 0; k < 4 && tick <= s->division->until(s->now.hour); ++k, ++tick) {
+            const scenario::Scene was = s->scene;
+            const bool begun = s->placed;
+            minute(*s, tick);
+            if (begun && (was.x != s->scene.x || was.y != s->scene.y) && k) { // the same minute on the old ground closes the old pair
+                sim::Battle there = s->battle;
+                there.ground = made.back().battle->ground;
+                for (auto& m : there.companies) m.x += int32_t((s->scene.x - was.x) * 10), m.y += int32_t((s->scene.y - was.y) * 10);
+                made.push_back({std::make_shared<const sim::Battle>(std::move(there)), was});
+            }
+            keep();
+        }
+        lock.lock();
+        if (!s->over) {
+            if (made.empty() || made.front().battle->tick != last + 1) s->ready.clear();
+            for (auto& f : made) s->ready.push_back(std::move(f));
+            if (made.empty()) wake_.wait(lock);
+        }
+    }
+}
+
+void Stage::minute(Show& s, int tick) {
+    deploy::Division& d = *s.division;
+    d.to(tick);
+    const deploy::Roll& r = d.roll();
+    const campaign::Unit& u = s.now.unit;
+    sim::Battle& b = s.battle;
+    // The ground lies around the middle of those in the field, and moves on with them in steps.
+    double x = 0, y = 0, n = 0;
+    for (auto& q : d.bodies()) if (q.here) x += q.at.x, y += q.at.y, ++n;
+    if (n) x /= n, y /= n;
+    else x = s.ground->mapX(u.cell), y = s.ground->mapY(u.cell);
+    const double side = b.ground.w * b.ground.cell;
+    if (!s.placed || std::fabs(x - s.scene.x - side / 2) > 8000 || std::fabs(y - s.scene.y - side / 2) > 8000) chart_->ground(x, y, 3, b.ground, s.scene);
+    if (!s.placed) {
+        s.placed = true;
+        for (auto& g : r.groups) {
+            sim::Battalion t;
+            t.name = g.name + " " + u.name, t.side = s.side;
+            b.battalions.push_back(std::move(t));
+        }
+        for (auto& c : r.companies) b.add(sim::types[c.type].name, c.name, c.group, 0, 0, u.experience, 0);
+        b.seed = uint64_t(s.unit) + 1;
+    }
+    b.tick = tick;
+    const campaign::Post& p = d.post();
+    const bool line = p.kind == campaign::Post::Line || p.kind == campaign::Post::Assault;
+    const float have = std::clamp(float(u.men) / float(s.now.paper), 0.02f, 1.0f), armour = r.tanks ? std::clamp(float(u.tanks) / float(r.tanks), 0.0f, 1.0f) : 1.0f;
+    std::vector<deploy::Point> way;
+    for (size_t i = 0; i < b.companies.size(); ++i) {
+        sim::Company& m = b.companies[i];
+        const deploy::Company& c = r.companies[i];
+        const deploy::Division::Body& q = d.bodies()[i];
+        const sim::CompanyType& t = sim::types[m.type];
+        const uint32_t luck = mix(uint32_t(s.unit) * 977 + uint32_t(i) + 1), roll = mix(luck ^ uint32_t(tick) * 2654435761u);
+        if (!q.here) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
+        const bool back = m.state == sim::State::Gone || m.men == 0 || !b.companies[i].updated;
+        m.state = sim::State::Ready, m.updated = tick;
+        m.x = int32_t(std::lround((q.at.x - s.scene.x) * 10)), m.y = int32_t(std::lround((q.at.y - s.scene.y) * 10));
+        m.faceX = int32_t(q.face.x * 1000), m.faceY = int32_t(q.face.y * 1000);
+        m.moving = q.moving, m.order = q.moving || q.column ? sim::Order::Move : sim::Order::Hold;
+        m.path.clear(), m.goalX = m.x, m.goalY = m.y;
+        if (q.moving || q.column) {
+            d.ahead(int(i), 2500, way);
+            for (size_t k = way.size(); k-- > 0;) m.path.push_back(int32_t(std::lround(way[k].x - s.scene.x))), m.path.push_back(int32_t(std::lround(way[k].y - s.scene.y)));
+            if (!m.path.empty()) m.goalX = m.path[0] * 10, m.goalY = m.path[1] * 10;
+        }
+        m.dug = int16_t(q.settled && line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
+        // The hour's losses show one company after the other.
+        if (back || int(luck % 60) == tick % 60) {
+            const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;
+            m.men = m.start = int16_t(std::max(4.0f, std::round(float(men) * have)));
+            int kinds[sim::kKinds] = {};
+            if (c.kind >= 0) {                                  // "Panzer II:5,Panzer III:6"
+                const std::string& w = layout_->kinds[size_t(c.kind)].vehicles;
+                size_t at = 0;
+                for (int k = 0; k < sim::kKinds && (at = w.find(':', at)) != std::string::npos; ++k, ++at) kinds[k] = std::atoi(w.c_str() + at + 1);
+            } else for (int k = 0; k < sim::kKinds; ++k) kinds[k] = t.vehicles[k].vehicle >= 0 ? t.vehicles[k].count : 0;
+            const float share = t.branch == sim::Branch::Tank || t.branch == sim::Branch::Tankette ? armour : 1;
+            for (int k = 0; k < sim::kKinds; ++k) m.running[k] = int16_t(std::lround(float(kinds[k]) * share));
+        }
+        // Only until every fight is fought by companies: those in touch with the enemy fire as often as the theatre's hour went.
+        m.fired = m.aimed = false, m.suppression = 0;
+        if (!s.now.contact || !line || !q.settled) continue;
+        const auto job = r.groups[size_t(c.group)].job;
+        const float often = u.assault >= 0 ? 0.4f : u.lost > 0 ? 0.3f : 0.03f;
+        m.suppression = int16_t(often * 300);
+        if (!c.fights || machines(t) != (job == deploy::Group::Tanks) || float(roll >> 8) / 16777216.0f > often) continue;
+        const double far = t.branch == sim::Branch::Artillery ? 5200 : 700, across = (double(roll & 255) / 255 - 0.5) * 600;
+        m.fired = m.aimed = true, m.aimX = int32_t(m.x / 10 + q.face.x * far - q.face.y * across), m.aimY = int32_t(m.y / 10 + q.face.y * far + q.face.x * across);
+        for (auto& a : m.ammo) a = int16_t(a > 1 ? a - 1 : 900);
+    }
+}
+}  // namespace app

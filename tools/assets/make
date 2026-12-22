@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+# Make every model whose script (or anything it uses) has changed, then pack them all for the game:
+#   tools/assets/make                  # all families; the result is out/assets/models.pack
+#   tools/assets/make axis men         # only these
+#   tools/assets/make --install        # and put the file with the map data on bryan-cc, bryan-ld and fpga
+#   tools/assets/make --force axis     # again, changed or not
+#   tools/assets/make --pack           # only pack what is there
+# What a family makes stands in tools/assets/<family>/list: a script and its arguments on each line, # for comments.
+# To look at the result: WW2_MODELS=out/assets/models.pack out/ww2 --view Pz4 --shot a.png:60
+import concurrent.futures, hashlib, json, os, subprocess, sys
+os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..'))
+args = [a for a in sys.argv[1:] if a[0] != '-']
+flags = {a for a in sys.argv[1:] if a[0] == '-'}
+if flags - {'--install', '--force', '--pack'}: sys.exit(f'what is {flags}?')
+families = args or sorted(d for d in os.listdir('tools/assets') if os.path.exists(f'tools/assets/{d}/list'))
+
+def fresh(job):
+    script, *a = job
+    made = f"out/assets/made/{'.'.join([os.path.relpath(script, 'tools/assets').replace('/', '.')] + a)}.json"
+    if not os.path.exists(made): return False
+    m = json.load(open(made))
+    return m['good'] and not m['draft'] and all(os.path.exists(o) for o in m['outputs']) and \
+        all(os.path.exists(f) and hashlib.sha256(open(f, 'rb').read()).hexdigest() == h for f, h in m['files'].items())
+def make(job):
+    r = subprocess.run(['tools/assets/blender', *job], capture_output=True, text=True)
+    lines = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(('BAD', 'Error', 'Traceback', '  File', 'good')) or 'Error' in l and 'UR' not in l]
+    print(' '.join(job), '|', 'ok' if r.returncode == 0 and fresh(job) else 'FAILED\n    ' + '\n    '.join(lines[-12:]), flush=True)
+    return r.returncode == 0
+
+jobs = []
+for f in families:
+    for line in open(f'tools/assets/{f}/list'):
+        w = line.split('#')[0].split()
+        if w: jobs.append([f'tools/assets/{f}/{w[0]}'] + w[1:])
+todo = [] if '--pack' in flags else [j for j in jobs if '--force' in flags or not fresh(j)]
+print(f'{len(jobs)} scripts, {len(todo)} to run', flush=True)
+with concurrent.futures.ThreadPoolExecutor(4) as pool: ok = all(list(pool.map(make, todo)))
+wm = sorted({o for d, _, fs in os.walk('out/assets/made') for f in fs for m in [json.load(open(f'{d}/{f}'))] for o in m['outputs'] if m['script'].split('/')[2] in families and not m['draft'] and os.path.exists(o)})
+if not wm: sys.exit('nothing to pack')
+if subprocess.run(['tools/assets/blender', 'tools/assets/common/pack.py', os.path.abspath('out/assets/models.pack'), *wm]).returncode: sys.exit('not packed')
+if '--install' in flags:
+    for host, to in (('bryan-cc', '/home/bryan/ww2-data'), ('bryan-ld', '/mnt/games/ww2-data/out'), ('fpga', '/home/bryan/ww2-data/out')):
+        r = subprocess.run(['ssh', host, f'cp {os.path.abspath("out/assets/models.pack")} {to}/models.pack.new && mv {to}/models.pack.new {to}/models.pack'] if os.uname().nodename != host
+                           else ['bash', '-c', f'cp out/assets/models.pack {to}/models.pack.new && mv {to}/models.pack.new {to}/models.pack'])
+        print(host, 'has it' if r.returncode == 0 else 'does NOT have it')
+sys.exit(not ok)

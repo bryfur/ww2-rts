@@ -32,6 +32,10 @@ struct Cast {
     Nation nation = German;
     float room = 60;                                            // radius while resting
     float column = 0;                                           // length
+    int men = 0;                                                // at full strength, those inside vehicles too
+    std::vector<std::string> arms;                              // by weapon group, if it is dressed as something the battle does not know; else empty
+    // Does this figure stand for weapon group g of its type in the battle? For somebody dressed as something else, whatever is most like it.
+    bool serves(const Item& it, int g, const char* weapon) const;
 };
 const Cast& castOf(int type, sim::Side side);
 
@@ -46,6 +50,8 @@ struct Kit {
     std::vector<Part> weapons, vehicles;
 };
 Kit kitOf(int type, sim::Side side);
+// From a line of company_types.tsv: "rifles:120,81 mm mortars:6"; vehicles likewise.
+Kit kitOf(const std::string& name, sim::Branch branch, Nation nation, int men, const std::string& weapons, const std::string& vehicles);
 Cast make(const Kit& kit, uint32_t seed);
 // The model for a name. `own`: false if it is only a stand-in for something we have no model of.
 Model vehicleModel(const std::string& name, Nation nation, bool& own);

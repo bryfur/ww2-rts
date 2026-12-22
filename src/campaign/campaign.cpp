@@ -43,6 +43,7 @@ void Campaign::begin() {
     for (auto& w : wings) w.zone = -1;
     rebuild();
     if (home) muster();
+    record(), record();
     if (player) for (int n = 1; n < kNations; ++n) if (!nations[size_t(n)].name.empty() && !friends(player, uint8_t(n))) peacetime(player, uint8_t(n));
 }
 
@@ -104,6 +105,7 @@ void Campaign::rebuild() {
         if (!friends(h, owner[size_t(c.cell)])) gone[h] += v;
     }
     for (int i : at_war_) if (all[size_t(i)] > 0) spirit_[size_t(i)] = int16_t(1000 - 450 * gone[size_t(i)] / all[size_t(i)]);
+    lend();
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));
@@ -143,6 +145,7 @@ void Campaign::step() {
     if (hour % 6 == 0 || hour == 4) supplies();
     if (hour % 3 == 0 || hour == 4) look();
     else believe();
+    if (hour % 24 == 4) allot();
     command();
     fight();
     move();
@@ -154,6 +157,7 @@ void Campaign::step() {
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});
     }
     ++hour;
+    record();
 }
 
 // ---- Holding ground -------------------------------------------------------------------------------------------
@@ -272,7 +276,13 @@ void Campaign::hold() {
 void Campaign::rest() {
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
-        if (u.gone_() || u.state == State::Away) continue;
+        if (u.gone_()) continue;
+        if (u.state == State::Away) {                           // its companies tire, dig and lose heart in their battle; bread is eaten here
+            if (!companies) continue;
+            u.supply = int16_t(std::max(0, u.supply - 6)), u.toll += u.lost, u.lost = 0;
+            if (u.cut > 72 && u.supply == 0 && u.cohesion < 130) leave(u, State::Captured, 85);
+            continue;
+        }
         if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; if (u.home) u.home = false, u.men = u.start; }
         // The date in the data is when it can fight, at the front: it leaves its garrison by rail some days before.
         if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {
@@ -359,6 +369,7 @@ void Campaign::rearGoes(uint8_t who, int men, bool interned) {
 
 void Campaign::leave(Unit& u, State end, int percent) {
     Nation& n = nations[u.nation];
+    if (end != State::Interned) shareLoss(int(&u - units.data()), float(percent) / 100, true);
     rearGoes(u.nation, int(int64_t(n.rear) * u.start / std::max(1, n.start)), end == State::Interned);
     int taken = u.men * percent / 100;
     if (end == State::Interned) n.interned += u.men;

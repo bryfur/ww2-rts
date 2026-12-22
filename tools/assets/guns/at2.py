@@ -183,6 +183,37 @@ def wz29():
     return g.build()
 
 
+def f22():
+    """76 mm divisional gun 1936 (F-22). Wikipedia: 1620 kg, 7.12 m long on the road, 1.93 m wide, 1.71 m high, barrel 3.89 m, -5 to 75 degrees; the shapes after pictures at Hameenlinna, Helsinki and
+    Petersburg: a shield open in the middle, behind it a plate that rises with the gun, two spring cylinders low in front, the hand wheels on both sides. Wheel size and bore height read off the pictures."""
+    R, Z = .54, 1.04
+    g, h = light('Gun76F22', stuffs(mats.SOVIET), R, .86, Z, lambda w: tyre_wheel(w, R, .18, rim=.70, holes=8, cap=.07, bolts=6), 2.92, 3.89, [(-.70, .110), (.28, .105), (.32, .088), (2.70, .056), (2.72, .066), (2.90, .066), (2.92, .058)], .038, 3.80,
+                 (-.16, .30, R + .02), 30, (-.62, 1.28, .115, -.27, -.09), leg_size=(.10, .19), arc=(-5, 75), spade=(.30, .28), breech=(.42, .125))
+    shield(h, [(.44, .42, .57), (1.02, .28, .60), (1.18, .22, .80), (1.66, .05, .84), (1.71, .03, .80)], .15, 1.71, bend=(.50, .16), studs=(.35, .8))
+    for s in (-1, 1):
+        h.tube((.10, s * .13, R + .14), (.60, s * .13, R - .06), .055, 'paint', n=8); h.tube((.58, s * .13, R - .052), (.68, s * .13, R - .092), .045, 'steel', n=8)
+        h.beam((.10, s * .42, 1.45), (-.22, s * .22, R + .10), .03, .03, 'paint'); h.handwheel((-.52, s * .40, Z - .12), (-.2, s, 0), .15, 'steel', 4, 12, rod=.010); h.tube((-.50, s * .38, Z - .12), (-.30, s * .15, Z - .06), .018, 'steel', n=6)
+    h.box(-.24, -.10, .30, .42, Z + .06, Z + .22, 'steel', .01); h.tube((-.16, .36, Z + .22), (-.16, .36, Z + .48), .020, 'steel', n=6); h.box(-.21, -.12, .32, .40, Z + .46, Z + .56, 'steel', .008)
+    h.box(-.06, -.03, -.46, -.26, 1.28, 1.52, 'paint2', .01)
+    e = next(p for p in g.parts if p.name == 'gun')
+    e.sheet([(.10, -.23, Z + .13), (.10, .23, Z + .13), (.02, .23, 1.66), (.0, .13, 1.80), (.0, -.13, 1.80), (.02, -.23, 1.66)], [(0, 1, 2, 3, 4, 5)], .006, 'paint')
+    return g.build()
+
+
+def c105():
+    """Canon de 105 court mle 1935 B (Bourges). Wikipedia: 1627 kg, barrel 16.7 calibres, -6 to 50 degrees, split trail, pressed steel wheels; shapes after the drawing in a German handbook and the gun at Draguignan:
+    a short thick barrel on a long trough, a shield with a broad folding top. All other sizes are judged by eye. (In truth the wheels toe in with the legs; here they stay straight.)"""
+    R, Z = .55, .98
+    g, h = light('Canon105C', stuffs(mats.FRENCH), R, .76, Z, lambda w: tyre_wheel(w, R, .12, rim=.80, holes=8, cap=.08, bolts=8), 1.12, 1.86, [(-.50, .125), (.18, .120), (.22, .100), (.98, .086), (1.0, .096), (1.10, .096), (1.12, .086)], .0525, 2.80,
+                 (-.12, .30, R + .02), 30, (-1.05, .92, .115, -.29, -.10), leg_size=(.09, .13), arc=(-6, 50), spade=(.22, .36), breech=(.30, .135))
+    shield(h, [(.50, .36, .42), (.98, .25, .46), (1.10, .22, .64), (1.24, .17, .68), (1.42, .09, .69), (1.55, -.02, .67)], .17, 1.24, bend=(.36, .35), studs=(.35, .8))
+    h.sheet([(.36, -.40, .22), (.36, .40, .22), (.36, .40, .49), (.36, -.40, .49)], [(0, 1, 2, 3)], .006, 'paint')
+    for s in (-1, 1): h.beam((.10, s * .38, 1.32), (-.20, s * .20, R + .10), .028, .028, 'paint')
+    h.box(0, .006, -.05, .05, -.05, .05, 'bore', M=look((.155, .28, 1.24), (1.155, .28, 1.60)))
+    wheel = [(-.36, .30, Z - .10), (0, 1, 0)]; h.handwheel(*wheel, .13, 'steel', 4, 12)
+    return g.build()
+
+
 def m1938():
     g = Model('Mortar120', stuffs(mats.SOVIET), crew=5)
     h = g.part('hull')
@@ -206,6 +237,6 @@ def m1938():
     return g.build()
 
 
-ALL = dict(hotchkiss=hotchkiss, sa37=sa37, m1937=m1937, two_pounder=two_pounder, pounder25=pounder25, wz29=wz29, m1938=m1938)
+ALL = dict(f22=f22, c105=c105, hotchkiss=hotchkiss, sa37=sa37, m1937=m1937, two_pounder=two_pounder, pounder25=pounder25, wz29=wz29, m1938=m1938)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

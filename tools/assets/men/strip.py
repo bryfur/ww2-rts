@@ -3,9 +3,9 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import numpy as np, view, paint, dress, kit, skel, moves
+import numpy as np, view, paint, dress, kit, skel, moves, horse
 a = sys.argv[sys.argv.index('--') + 1:]
-opt = dict(yaw=40, tilt=15, n=8, q=0, w=1900, gap=1.25, high=2.1)
+opt = dict(yaw=40, tilt=15, n=8, q=0, w=1900, gap=1.25, high=2.1, v=0)
 opt.update({k: float(v) for k, v in (x.split('=') for x in a[2:] if '=' in x)})
 clips = [x for x in a[2:] if '=' not in x]
 mats = paint.materials(paint.to_blender())
@@ -13,13 +13,16 @@ n, w = int(opt['n']), int(opt['w'])
 import math
 up = opt['high']
 h = int(w * (up * len(clips)) / (opt['gap'] * n))
-view.scene(w, h, 32)
-o = kit.to_blender(dress.LOOKS[a[0]](int(opt['q'])), a[0], mats, skel.BONES)
+view.scene(w, h, 12)
+isman = a[0] in dress.LOOKS
+allmoves = moves.MOVES if isman else horse.MOVES
+look = dress.LOOKS[a[0]][int(opt['v'])] if isman else getattr(horse, a[0])
+o = kit.to_blender(look(int(opt['q'])), a[0], mats, skel.BONES if isman else horse.BONES)
 o.hide_render = True
 t = math.radians(opt['tilt'])
 for j, c in enumerate(clips):
     name, _, k = c.partition('.')
-    mv = moves.MOVES[name][int(k or 0)]
+    mv = allmoves[name][int(k or 0)]
     s = mv.solve()
     worst = {}
     for msg in mv.warn:

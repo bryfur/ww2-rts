@@ -1,0 +1,16 @@
+# script and arguments, one run a line (tools/assets/make)
+lefh18.py
+wagons.py hf1
+wagons.py hf7
+wagons.py polish
+wagons.py peasant
+wagons.py biedka
+wagons.py taczanka
+limbers.py german
+limbers.py polish
+limbers.py soviet
+limbers.py caisson
+limbers.py caisson_polish
+limbers.py kitchen
+limbers.py kitchen_polish
+limbers.py ambulance

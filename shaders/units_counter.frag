@@ -36,6 +36,7 @@ float sign_(uint kind, vec2 p) {
         if (kind == 8u) a = max(a, ink(length(p), 0.045));
     }
     if (kind == 9u) a = max(ink(line(m, vec2(0, -0.13), vec2(0.30, -0.13)), w), max(ink(line(p, vec2(0, -0.13), vec2(0, 0.14)), w), ink(line(m, vec2(0.30, -0.13), vec2(0.30, 0.14)), w)));        // engineers
+    if (kind == 11u) a = max(ink(line(p, vec2(-h.x, 0.16), vec2(h.x, 0.16)), w), ink(abs(length(p - vec2(0, -0.10)) - 0.13), w * 0.8));        // those behind the line: a wheel on the road
     if (kind == 10u) {                                                                                                           // armoured train
         a = max(ink(box(p - vec2(0, -0.02), vec2(0.38, 0.095), 0.02), 0.0), ink(box(vec2(abs(p.x) - 0.2, p.y + 0.15), vec2(0.075, 0.06), 0.02), 0.0));
         a = max(a, max(ink(length(vec2(abs(m.x - 0.2) - 0.09, p.y - 0.15)), 0.055), ink(abs(p.y - 0.25) + max(0.0, m.x - 0.5), w * 0.6)));

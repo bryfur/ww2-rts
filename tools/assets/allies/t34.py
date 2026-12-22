@@ -18,8 +18,7 @@ def hull(M):
     # the tub between the tracks
     tub = [(-2.30, .42), (2.30, .42), (2.74, .72), (2.74, .84), (2.20, 1.08), (-2.72, 1.08), (-2.88, .94)]
     with m.core():
-        for y in (w, -w): m.poly([(x, y, z) for x, z in tub], flip=y > 0)
-        for i in (0, 1, 2, 6): (x0, z0), (x1, z1) = tub[i], tub[(i + 1) % 7]; m.quad((x0, w, z0), (x0, -w, z0), (x1, -w, z1), (x1, w, z1))
+        m.shell(tub, w, skip=(3, 4, 5))
     # sloping upper works: glacis, sides, rear, roof
     zf, zt = 1.08, 1.55; yb, yt = 1.30, .885
     F0, F1, R1, R0 = 2.22, 1.40, -2.08, -2.72
@@ -136,7 +135,7 @@ def turret(M):
         with g.at((.27, -.25, .12)): mg(g, .14, .016)
     b = M.part('barrel', (tx, 0, tz), 'gun', recoil=.32)
     with b.at((tx, 0, tz)): barrel(b, [(.50, .062), (.95, .056), (1.52, .052), (1.525, .058), (1.58, .058)], .038)
-    M.place('muzzle', (tx + 1.58, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .4, -.25, tz + .12), 'gun'); M.place('commander', (cx - .14, .19, zb + .6), 'turret'); M.place('hatch', (cx - .2, 0, zb + .6), 'turret')
+    M.place('muzzle', (tx + 1.58, 0, tz), 'gun'); M.place('muzzle_mg', (tx + .4, -.25, tz + .12), 'gun'); M.place('hatch_commander', (cx - .14, .19, zb + .6), 'turret')
 
 
 def make():
@@ -145,7 +144,7 @@ def make():
     path = belt([(-2.62, .63, .30), (2.55, .69, .26)] + [(x, .465, .415) for x in WHEELS], sag=0)
     # the upper run lies on the wheels
     path = belt([(-2.62, .63, .30), (-1.86, .465, .43), (-.99, .465, .425), (-.12, .465, .425), (.88, .465, .43), (2.55, .69, .26)] + [(x, .465, .415) for x in WHEELS])
-    tracks(M, path, 1.21, .55, .172, thick=.05, horn=.10, inner=.5)
+    tracks(M, path, 1.21, .55, .172, thick=.05, horn=.10)
     wheels(M, lambda m: road_wheel(m, .415, .40, .07, dish=.05, hub=.34, hub_out=-.0, n=16, double=.07, holes=8), [(i + 1, x, .465) for i, x in enumerate(WHEELS)], 1.21)
     wheels(M, lambda m: idler_or_sprocket(m, .26, .30, .05, .09, .02, 5, 14, plate=True), [(6, 2.55, .69)], 1.21)
     wheels(M, lambda m: (idler_or_sprocket(m, .30, .34, .04, .11, .02, 6, 14, plate=True), [holes(m, .20, .055, 6, .162)]), [(7, -2.62, .63)], 1.21)

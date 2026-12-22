@@ -267,3 +267,39 @@ def running_gear(v, y, road, drive, idle, tops, track, link=None):
     front, back = (drive, idle) if drive[0] > idle[0] else (idle, drive)
     loop = [back[:3]] + lo + [front[:3]] + [(x, zz, tr) for x, zz in sorted(pts, reverse=True)]
     return gear(v, loop, y, *track, link or link_german)
+
+
+# ---- Angular armoured hulls ---------------------------------------------------------------------------------------------------------
+def faceted(p, stations, mat='paint', lod=3, caps='both', floor=True):
+    """Plates between cross-sections. stations: [(x, [(half width, z), ...])] from the stern forward; each half section from the middle of the roof
+    outwards and down to the belly. Every four corners are cut into flat triangles where they do not lie in one plane."""
+    rings = []
+    for x, half in stations: rings.append([(x, y, z) for y, z in half] + [(x, -y, z) for y, z in reversed(half)])
+    k = len(rings[0]); v = [q for r in rings for q in r]; f = []
+    for a in range(len(rings) - 1):
+        for i in range(k):
+            j = (i + 1) % k
+            if not floor and i == len(stations[0][1]) - 1: continue
+            f.append((a * k + j, a * k + i, (a + 1) * k + i, (a + 1) * k + j))
+    if caps in ('both', 'lo'): f.append(tuple(range(k)))
+    if caps in ('both', 'hi'): f.append(tuple(range(len(rings) * k - 1, (len(rings) - 1) * k - 1, -1)))
+    p.add(v, f, mat, lod=lod)
+
+
+def on(p, a, b, c, at=(.5, .5)):
+    """Work on the plate through a (lower left), b (lower right), c (upper left) as seen from outside."""
+    from kit import plate
+    return p.at(plate(a, b, c, at))
+
+
+def net(p, pts, wires=.055):
+    """A frame with wire mesh, seen from above as dark with fine wires: corners (x, y) in the frame in force, level with it."""
+    p.poly([(x, y, 0) for x, y in pts], 'dark', 0)
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    def inside(x, y): return all((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) > -.001 for a, b in zip(pts, pts[1:] + pts[:1]))
+    n = int((max(xs) - min(xs)) / wires); m = int((max(ys) - min(ys)) / wires)
+    for i in range(n):
+        for j in range(m):
+            x, y = min(xs) + (i + .5) * wires, min(ys) + (j + .5) * wires
+            if inside(x, y): p.box(x - wires / 2, x + wires / 2, y - .005, y + .005, .001, .004, 'steel', -1, 'z-'); p.box(x - .005, x + .005, y - wires / 2, y + wires / 2, .001, .0045, 'steel', -1, 'z-')
+    p.line(pts, .030, 'paint', z=.008)

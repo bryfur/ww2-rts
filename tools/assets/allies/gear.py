@@ -13,7 +13,7 @@ def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, doubl
     y1 = width / 2; w = (width - double) / 2 if double else width; ri = r - tyre
     with m.of(tyre_mat):
         m.lathe([(r, y1 - w), (r, y1 - .012), (r - .012, y1), (ri, y1)] if r > .25 else [(r, y1 - w), (r, y1 - .006), (ri, y1)], n, 'y', caps=False)
-        if double: m.lathe([(r, -y1), (r, -y1 + w), (r * .5, -y1 + w)] if r > .25 else [(r, -y1), (r, -y1 + w)], n, 'y', caps=False)
+        if double: m.lathe([(r, -y1), (r, -y1 + w), (0, -y1 + w)] if r > .25 else [(r, -y1), (r, -y1 + w)], n, 'y', caps=False)
     prof = [(ri, y1 - .004), (ri * .86, y1 - dish), (r * hub, y1 - dish), (r * hub * .8, y1 + hub_out), (0, y1 + hub_out + .004)]
     if r < .2: del prof[1]
     if r > .38: prof.insert(1, (ri * .93, y1 - .004))
@@ -33,8 +33,8 @@ def spokes(m, r0, r1, y0, y1, count, w0, w1, turn=0.0, back=False):
         P = lambda r, o, y: (r * s + o * c, y, r * c - o * s)
         lo = [P(r0, -w0 / 2, y0), P(r1, -w1 / 2, y0), P(r1, w1 / 2, y0), P(r0, w0 / 2, y0)]; hi = [(x, y1, z) for x, _, z in lo]
         b, t = m.add(lo), m.add(hi)
-        m.face(t[::-1]); m.face(b) if back else None
-        m.face([b[0], t[0], t[1], b[1]][::-1]); m.face([b[2], t[2], t[3], b[3]][::-1])
+        m.face(t); m.face(b[::-1]) if back else None
+        m.face([b[0], b[1], t[1], t[0]]); m.face([b[2], b[3], t[3], t[2]])
 
 
 def teeth(m, r0, r1, y, w, count, thick=.02, base=.05):
@@ -44,7 +44,7 @@ def teeth(m, r0, r1, y, w, count, thick=.02, base=.05):
         a0, a1 = P(r0, -base / 2, y - thick / 2), P(r0, base / 2, y - thick / 2); b0, b1 = P(r0, -base / 2, y + thick / 2), P(r0, base / 2, y + thick / 2)
         t0, t1 = P(r1, 0, y - thick / 2), P(r1, 0, y + thick / 2)
         i_ = m.add([a0, a1, b0, b1, t0, t1])
-        for f in ([i_[0], i_[4], i_[1]], [i_[3], i_[5], i_[2]], [i_[0], i_[2], i_[5], i_[4]], [i_[1], i_[4], i_[5], i_[3]]): m.face(f)
+        for f in ([i_[1], i_[4], i_[0]], [i_[2], i_[5], i_[3]], [i_[4], i_[5], i_[2], i_[0]], [i_[3], i_[5], i_[4], i_[1]]): m.face(f)
 
 
 def idler_or_sprocket(m, r, width, rim=.06, hub=.09, hub_out=.05, count=6, n=20, tooth=0, tooth_out=.04, spoke=(.09, .06), rims=2, plate=False, thick=.022):
@@ -66,7 +66,7 @@ def holes(m, at, r, count, y, turn=0.0, n=7):
         with m.of('dark'), m.drawn(), m.at((at * math.sin(a), y, at * math.cos(a)), rx=-90): m.lathe([(r, 0), (0, .0005)], n, caps=False)
 
 
-def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, inner=.4):
+def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, both=False, bulge=0.0):
     """The chain, every link with its own corners; m.next says where the next link has the same corner, so that the game can let it run.
     side: the edge that is seen, +1 left. inner: up to what height the side towards the wheels is made; above that fenders and hull hide it. The inner edge is left out. Local y = 0 is the middle. The paint draws the link from the plate's own measure."""
     L = [0.0]; pts = outline + outline[:1]
@@ -76,12 +76,16 @@ def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.0
         s = L[-1] * i / n
         while L[k + 1] < s: k += 1
         t = (s - L[k]) / (L[k + 1] - L[k]); at.append(tuple(p + (q - p) * t for p, q in zip(pts[k], pts[k + 1])))
-    y = width / 2; h = real * .485
+    y = width / 2; h = real * .497
     corners = [(-h, -y, 0), (h, -y, 0), (h, y, 0), (-h, y, 0), (-h, -y, thick), (h, -y, thick), (h, y, thick), (-h, y, thick)]
     faces = [[4, 5, 6, 7], [3, 2, 1, 0], [6, 2, 3, 7] if side > 0 else [4, 0, 1, 5]]
+    if bulge:                                                           # pressed links, arched outwards
+        corners = [(-h, -y, 0), (h, -y, 0), (h, y, 0), (-h, y, 0), (-h, -y, thick * .3), (-h * .55, -y, thick + bulge), (h * .55, -y, thick + bulge), (h, -y, thick * .3)] + [(-h, y, thick * .3), (-h * .55, y, thick + bulge), (h * .55, y, thick + bulge), (h, y, thick * .3)]
+        faces = [[4, 5, 9, 8], [5, 6, 10, 9], [6, 7, 11, 10], [3, 2, 1, 0]] + ([[3, 8, 9, 10, 11, 2]] if side > 0 or both else []) + ([[0, 1, 7, 6, 5, 4]] if side < 0 or both else [])
+    elif both: faces.append([4, 0, 1, 5] if side > 0 else [6, 2, 3, 7])
     for hy in (horn_y if horn else ()):
         b = len(corners); corners += [(-h * .5, hy - horn_w, 0), (-h * .5, hy + horn_w, 0), (h * .5, hy + horn_w, 0), (h * .5, hy - horn_w, 0), (0, hy, -horn)]
-        faces += [[b + 1, b, b + 4], [b + 2, b + 1, b + 4], [b + 3, b + 2, b + 4], [b, b + 3, b + 4]]
+        faces += [[b, b + 1, b + 4], [b + 1, b + 2, b + 4], [b + 2, b + 3, b + 4], [b + 3, b, b + 4]]
     frames = []
     for i in range(n):
         (x0, z0), (x1, z1) = at[i - 1], at[(i + 1) % n]; d = math.hypot(x1 - x0, z1 - z0); frames.append((at[i], (x1 - x0) / d, (z1 - z0) / d))
@@ -91,8 +95,8 @@ def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.0
     with m.of('track'):
         for i in range(n):
             q = m.add([spot(i, c) for c in corners])
-            for f in faces:
-                if f != [3, 2, 1, 0] or at[i][1] < inner: m.face([q[j] for j in f])
+            for f in faces: m.face([q[j] for j in f])
+    m.link = [len(corners), len(faces)]
     k = len(corners); v = m.v[first:]
     m.next = [v[(i + k) % len(v)] - p for i, p in enumerate(v)]; m.pitch = real
     return n

@@ -7,6 +7,12 @@ always runs, also without the file.
     tools/assets/blender tools/assets/axis/pz4.py            # make one model: out/assets/axis/Pz4.wm, and its sheet Pz4.png
     tools/assets/blender tools/assets/axis/pz4.py --draft    # the same, small and quick, to look at the shape
 
+Blender runs on bryan-cc or fpga, two runs at once on each for everybody; the wrapper waits for a place. Shape with `--draft`; one full run at the end.
+
+    tools/assets/make axis                                   # all of a family's scripts (tools/assets/axis/list) whose source changed, then packed
+    WW2_MODELS=out/assets/models.pack out/ww2 --view 'Pz4/aim=40/drive=5,T26' --shot a.png:40       # in the game's light: src/app/viewer.cpp
+    out/test_pack out/assets/models.pack                     # is the file sound
+
 ## What a script does
 
     import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -40,7 +46,8 @@ projects their small far texture from the near model, checks everything, writes 
   | `trail_l`, `hatch_1`... | only by `stow` | |
 
   Any part may have `stow` = [x, y, z, turn x, y, z]: metres and degrees from firing to the road. A towed gun is the same model with stow at 1.
-- Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `commander`, `exhaust`, `smoke`.
+- Variants: `GermanTruck`, `GermanTruck.1`, `GermanTruck.2` (one or two digits): the game picks one by chance and stays with it.
+- Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `hatch_commander` (the rim he looks out of), `exhaust`, `smoke`.
 - Materials are procedural and end in a Principled BSDF. Base colour, roughness, metallic and alpha are baked. The property `mask` (0 to 1), or a reroute node labelled `mask`, says how far the game may recolour it.
 - `bake_only` = 1 on an object: rivets, seams, crosses a few millimetres above a plate; baked into the plate under it and dropped.
 - Men and horses: an armature of up to 32 bones, vertex groups by bone name, two bones a vertex; every action becomes a movement of that name, with properties `metres`, `seconds` and `loop`.

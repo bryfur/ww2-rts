@@ -9,13 +9,19 @@ SCHEMES = {
     # Germany: dark grey no. 46 with dark brown no. 45 on about a third, blended edges, ordered in 1937, dropped in June 1940 (T. L. Jentz, H. L. Doyle). Shades: ours.
     'german1939': dict(c=((.375, .392, .400), (.375, .325, .285), (0, 0, 0)), share=(.34, 0), size=2.3, soft=.10),
     'german1940': dict(c=((.355, .372, .382), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
+    # Lorries taken from firms and farms: often still in their own colours, or in one coat of grey over them (photographs of 1939). Shades: guesses.
+    'field': dict(c=((.385, .400, .400), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
+    'civil_green': dict(c=((.265, .325, .270), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
+    'civil_brown': dict(c=((.400, .300, .240), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
+    'civil_blue': dict(c=((.285, .330, .390), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
+    'polish_green': dict(c=((.380, .390, .270), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),        # lorries and cars of the Polish army: one coat of khaki green
     # Poland from 1936/37: grey sand, olive green and dark brown, sprayed, soft edges, patches longer than high. Shades: ours.
     'polish1939': dict(c=((.625, .575, .440), (.375, .400, .265), (.345, .270, .210)), share=(.40, .30), size=1.9, soft=.05),
 }
 
 LOOK = {        # colour (sRGB), roughness, metal, how much dust it takes
     'steel': ((.250, .255, .260), .50, .7, .5), 'dark': ((.135, .135, .135), .8, 0, .3), 'track': ((.330, .300, .270), .65, .5, 1.2), 'rubber': ((.150, .148, .145), .92, 0, .75), 'wood': ((.520, .400, .265), .85, 0, .5),
-    'canvas': ((.480, .465, .370), .95, 0, .6), 'leather': ((.270, .200, .150), .75, 0, .4), 'glass': ((.150, .190, .200), .10, 0, .2), 'rust': ((.330, .270, .235), .92, .2, .5), 'gap': ((.110, .110, .108), .95, 0, 0),
+    'canvas': ((.480, .465, .370), .95, 0, .6), 'leather': ((.270, .200, .150), .75, 0, .4), 'glass': ((.150, .190, .200), .10, 0, .2), 'tilt': ((.440, .445, .375), .97, 0, .7), 'boards': ((.430, .370, .290), .90, 0, .8), 'chrome': ((.560, .570, .570), .30, .6, .4), 'sack': ((.560, .490, .360), .97, 0, .4), 'crate': ((.410, .400, .300), .88, 0, .5), 'rust': ((.330, .270, .235), .92, .2, .5), 'gap': ((.110, .110, .108), .95, 0, 0),
     'white': ((.830, .825, .790), .80, 0, .7), 'black': ((.090, .090, .092), .80, 0, .5), 'red': ((.520, .140, .110), .75, 0, .5), 'rope': ((.270, .265, .255), .60, .5, .5), 'cloth': ((.420, .420, .340), .97, 0, .5),
     'lamp': ((.740, .750, .720), .12, .3, .1), 'yellow': ((.780, .640, .200), .80, 0, .5), 'primer': ((.420, .210, .150), .85, 0, .5), 'ash': ((.430, .410, .385), 1.0, 0, 0), 'burnt': ((.230, .170, .140), .95, .2, .3)}
 
@@ -71,6 +77,10 @@ def material(name):
     if name not in ('gap', 'glass', 'lamp', 'dark'):
         streak = n.noise(n.vec('MULTIPLY', pos, (9, 9, .9)), 1.0, 3)             # uneven fading, and streaks down the sides
         col = n.scale(col, n.add(.76, n.add(n.mul(big, .18), n.add(n.mul(mid, .14), n.mul(streak, .16)))))
+        if name in ('tilt', 'canvas'):                                          # folds, stains where the water runs
+            f = n.noise(n.vec('MULTIPLY', pos, (3.0, 1.2, .8)), 1.6, 4, .55, 1.2); col = n.scale(col, n.add(.62, n.mul(f, .74)))
+        if name in ('wood', 'boards', 'crate'):                                  # grain along the boards
+            col = n.scale(col, n.add(.82, n.mul(n.noise(n.vec('MULTIPLY', pos, (2.5, 34, 34)), 1.0, 4), .36)))
         near = n.node('ShaderNodeAmbientOcclusion', 1, {'samples': 12}, {'Distance': .10})
         if own or name in ('white', 'primer', 'yellow'):                       # edges lose paint, and so does what boots tread on
             edge = n.less(n.node('ShaderNodeVectorMath', 1, {'operation': 'DOT_PRODUCT'}, {0: n.node('ShaderNodeBevel', 0, {'samples': 8}, {'Radius': .010}), 1: nor}))

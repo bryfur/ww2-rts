@@ -91,8 +91,7 @@ private:
     std::unique_ptr<battlefield::Fights> fights_;
     bool eve_ = false, asked_ = false;                          // Mokra stands ready and is not joined to the war yet; the interface says by Game::focus what it wants
     int hands_ = 4;                                             // threads for the battles
-    struct Names { size_t companies = 0; std::vector<int32_t> ids; std::vector<int16_t> outfits; std::vector<uint8_t> nations; };
-    std::unordered_map<int, Names> names_;                      // [Fight::id]: who its companies are
+    std::unordered_map<int, Stand> names_;                      // [Fight::id]: who its companies are and what they wear: Stage::dress()
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
     Pipeline counter_, line_;
 };
@@ -249,23 +248,9 @@ void Theatre::lay(Game& g) {
 void Theatre::near(const View& v, Game& g) {
     std::erase_if(g.stands, [&](const Stand& s) { return s.fought && s.key != g.tableKey(); });
     if (!fights_ || eve_) return;
-    auto names = [&](battlefield::Fight& f) -> const Names& {
-        Names& n = names_[f.id];
-        const size_t all = f.battle->companies.size();
-        if (n.companies == all) return n;
-        n = {all, std::vector<int32_t>(all, -1), std::vector<int16_t>(all, -1), std::vector<uint8_t>(all, player_)};
-        for (auto& s : f.tie.shares) {
-            const Unit& u = war_->units[size_t(s.unit)];
-            std::vector<std::string> notes;
-            const deploy::Roll roll = s.troop < 0 && !s.numbers.empty() ? deploy::unfold(unfold_, *war_, s.unit, notes) : deploy::Roll{};
-            for (size_t k = 0; k < s.companies.size(); ++k) {
-                const size_t i = size_t(s.companies[k]);
-                n.nations[i] = u.nation;
-                if (k >= s.numbers.size()) continue;
-                n.ids[i] = (s.troop < 0 ? s.unit : Stand::kTroops + s.troop) * Stand::kIds + s.numbers[k];
-                if (s.troop < 0 && size_t(s.numbers[k]) < roll.companies.size()) n.outfits[i] = int16_t(roll.companies[size_t(s.numbers[k])].kind);
-            }
-        }
+    auto names = [&](battlefield::Fight& f) -> const Stand& {
+        Stand& n = names_[f.id];
+        if (n.ids.size() != f.battle->companies.size()) n.now = f.battle, stage_.dress(n, f.tie, *war_), n.now.reset();
         return n;
     };
     size_t place = g.now() ? 1 : 0;
@@ -276,7 +261,7 @@ void Theatre::near(const View& v, Game& g) {
         f.watched = laid || (v.camera.dist < Game::kHandOverFar && off < 30000 + v.camera.dist);
         if (!f.watched) { f.before.reset(); continue; }
         if (!f.before || f.before->companies.size() != f.battle->companies.size()) f.before = std::make_shared<sim::Battle>(*f.battle);
-        const Names& n = names(f);
+        const Stand& n = names(f);
         if (laid) { if (!g.stands.empty()) g.stands[0].ids = n.ids, g.stands[0].outfits = n.outfits, g.stands[0].nations = n.nations; continue; }
         Stand s;
         s.key = Stand::kBattle + f.id, s.before = f.before, s.now = f.battle, s.between = g.between(), s.scene = f.scene, s.fought = true, s.name = f.name;

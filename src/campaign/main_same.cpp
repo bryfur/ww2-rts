@@ -39,14 +39,24 @@ uint64_t of(const Campaign& c) {
     for (auto& u : c.units) {
         s.text(u.name);
         s.all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.home, u.cell, u.next, u.gone, u.target, u.assault, u.men, u.start, u.tanks, u.broken, u.guns, u.cohesion, u.supply, u.fatigue, u.dug, u.experience);
-        s.all(u.wait, u.nextMission, u.nextTarget, u.nextIn, u.reason, u.facing, u.front, u.cut, u.siege, u.lost, u.ammo, u.fuel, u.formation, u.toll, u.endCell, u.endHour < 0 ? -1 : u.endHour - z, std::max(0, u.ready - c.hour), std::max(0, u.detached - c.hour));
+        s.all(u.wait, u.nextMission, u.nextTarget, u.nextIn, u.reason, u.facing, u.front, u.cut, u.siege, u.lost, u.ammo, u.fuel, u.formation, u.toll, u.endCell, u.endHour < 0 ? -1 : u.endHour - z, u.ready == Campaign::kNever ? -7 : std::max(0, u.ready - c.hour), std::max(0, u.detached - c.hour));
         for (auto x : u.path) s.put(x);
         for (auto& p : u.been) s.all(p.kind, p.facing, p.slot, p.slots, p.hour - z, p.cell, p.next, p.gone);
         for (auto& p : u.stood) s.all(p.number, p.x, p.y, p.men);
     }
     for (auto& n : c.nations) s.all(n.foes, n.friends, n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.scattered, n.start, n.rearLeft, n.fallen, n.warSince < 0 ? -1 : n.warSince - z);
     for (auto& h : c.hqs) { s.all(h.stance, h.leg, h.plan, h.objective, h.score, h.held, h.orderIn, std::max(0, h.until - c.hour), h.options.size()); for (auto& o : h.options) s.text(o.name), s.all(o.objective, o.score, o.chance, o.days); }
-    for (auto& w : c.wings) s.all(w.planes, w.cell, w.zone, w.sortie, w.quality);
+    for (auto& u : c.units) s.all(u.wave, u.dismissed ? u.dismissed - z : 0, u.camp, u.peace);
+    for (auto& w : c.wings) s.all(w.planes, w.air, w.ready, w.cell, w.zone, w.sortie, w.quality);
+    for (auto& q : c.airHqs) s.all(q.held, q.order.what, q.order.hq, q.order.cell);
+    for (auto& m : c.airMoves) s.all(m.hour - z, m.wing, m.cell, m.done);
+    for (auto x : c.holders) s.put(x);
+    for (auto& h : c.handovers) s.all(h.hour - z, h.area, h.from, h.to, h.army);
+    for (auto& g : c.guests) s.all(g.until - z, g.a, g.b);
+    for (auto& k : c.claims) s.all(k.cell, k.nation, k.hours);
+    for (auto x : c.changed) s.put(x);
+    for (auto x : c.joined) s.put(x);
+    for (auto& [k, v] : c.left) s.text(k), s.put(v - (k.rfind("forming ", 0) ? 0 : z));
     for (auto& t : c.troops) s.all(t.men, t.guns, t.tanks, t.with, t.cell, std::max(0, t.there - c.hour));
     for (auto& t : c.timeline) s.all(t.hour - z, t.nation, t.what, t.against, t.done), s.text(t.text);
     for (auto& e : c.events) s.all(e.hour - z, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq), s.text(e.text);

@@ -29,7 +29,7 @@ float Campaign::shield(const Unit& u) const {
     const Ground& g = *ground;
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(u.cell)]], more = 1 + 0.5f * float(u.dug) / 1000;
-    if (friends(u.nation, g.home[size_t(u.cell)])) more += float(g.fort[size_t(u.cell)]) / 100 * 2.0f;
+    if (friends(u.nation, law[size_t(u.cell)])) more += float(g.fort[size_t(u.cell)]) / 100 * 2.0f;
     if (int k = g.city[size_t(u.cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return s * more;
 }
@@ -185,7 +185,7 @@ void Campaign::retreat(int i, int from) {
         int crowd = 0;
         for (int j : at(c)) taken |= enemies(u.nation, units[size_t(j)].nation), ++crowd;
         if (taken || crowd >= 4) continue;
-        float v = float(kDx[d] * away[0] + kDy[d] * away[1]) * 1.5f - 2.5f * float(hostileNear(c, u.nation)) + (friends(u.nation, owner[size_t(c)]) ? 4.0f : -4.0f) + (friends(u.nation, g.home[size_t(c)]) ? 5.0f : 0.0f) + 2 * unit(i, 40, d);
+        float v = float(kDx[d] * away[0] + kDy[d] * away[1]) * 1.5f - 2.5f * float(hostileNear(c, u.nation)) + (friends(u.nation, owner[size_t(c)]) ? 4.0f : -4.0f) + (friends(u.nation, law[size_t(c)]) ? 5.0f : 0.0f) + 2 * unit(i, 40, d);
         if (g.great[size_t(from)] >> d & 1) v -= 1.0f;
         int here = haul[size_t(from)], there = haul[size_t(c)];
         if (there >= 0 && (here < 0 || there < here)) v += 2;

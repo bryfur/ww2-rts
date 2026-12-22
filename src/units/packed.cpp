@@ -3,6 +3,7 @@
 #include "looks.hpp"
 #include "render/models.hpp"
 #include <cstring>
+#include <sstream>
 
 namespace units {
 namespace {
@@ -36,7 +37,7 @@ struct Table {
 
 const Known& known(Model m) { return table.model[m]; }
 void find(const render::Pack& p, const std::string& name, Known& k) {
-    for (int i = 0; i < 16; ++i) if (const int id = p.find(i ? name + "." + std::to_string(i) : name); id >= 0) k.id[k.many++] = id;
+    for (int i = 0; i < 16 && k.many < 16; ++i) if (const int id = p.find(i ? name + "." + std::to_string(i) : name); id >= 0) k.id[k.many++] = id;
 }
 
 render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded ? 1.0f : 0.0f}; }
@@ -81,7 +82,10 @@ void Figures::usePack(app::View& v) {
     movements("FireKneel", table.fires[0]), movements("FireProne", table.fires[1]), movements("FireLmg", table.fires[2]);
     find(p, "Horse", table.mount[German]), find(p, "HorsePolish", table.mount[Polish]), find(p, "HorseSoviet", table.mount[Soviet]);
     table.looks.resize(size_t(looks()));
-    for (int l = 1; l < looks(); ++l) find(p, lookName(uint16_t(l)), table.looks[size_t(l)]);
+    for (int l = 1; l < looks(); ++l) {                         // one name of the orders of battle may stand for several marks
+        std::istringstream some(lookName(uint16_t(l)));
+        for (std::string n; some >> n;) find(p, n, table.looks[size_t(l)]);
+    }
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
         {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}};

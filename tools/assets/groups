@@ -6,7 +6,7 @@ houses	build/atlas
 wrecks	(axis|allies|guns)/.*_wreck
 hulks	ships/.*_(sunk|side|broken)
 country	build/(trees|farm|field|yard|stook|sacred)
-towns	build/(towns|city:|public|parts)
+towns	build/(nations|towns|city:|public|parts)
 ruins	build/(broken|city_broken|ruins)
 works	build/
 engineers	axis/(Pontoon|Boat|AssaultBoat|TowBoat|Raft|Bridge|Ferry|Mine|Wire|Sign|Trestle|Footbridge|PileDriver|Trailer|WagonPontoon|Spanish|Road)

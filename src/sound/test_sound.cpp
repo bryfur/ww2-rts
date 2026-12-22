@@ -149,6 +149,16 @@ void mixerAlone(const Bank& bank) {
         last = db(m.peak), bright = tone;
     }
 
+    // From high up straight down to the ground: nothing that was fired before is heard there.
+    {
+        Mixer m(bank);
+        m.listen({200000, 0, 100000, 0}), renderOnly(m, 1);
+        for (int i = 0; i < 30; ++i) { Play p; p.kind = kDive, p.x = float(i), p.gain = 1, p.fall = 0.9f, p.after = float(i) * 0.7f; m.play(p); }
+        renderOnly(m, 21), m.listen({0, 0, 100, 0});
+        Pcm b = renderOnly(m, 15);
+        check(measure(b, 0.1, 1.5).peak < 1e-3, "a leap from high up brings nothing old along: peak", db(measure(b, 0.1, 1.5).peak), "dBFS");
+    }
+
     // Clicks: with a pure tone for a sound, any jump in the gain shows as a corner that the tone does not have.
     Bank sine;
     Sound s;

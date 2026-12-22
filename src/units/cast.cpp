@@ -68,7 +68,7 @@ Kit kitOf(int type, sim::Side side) {
 Kit kitOf(const std::string& name, Branch branch, Nation nation, int men, const std::string& weapons, const std::string& vehicles) {
     Kit k;
     k.name = name, k.branch = branch, k.nation = nation, k.men = men;
-    k.march = branch == Branch::MotorRifle ? 350 : branch == Branch::Artillery ? 180 : 75;
+    k.march = branch == Branch::MotorRifle || branch == Branch::AntiAir ? 350 : branch == Branch::Artillery ? 180 : 75;
     auto parts = [](const std::string& s, std::vector<Kit::Part>& out) {
         for (size_t at = 0; at < s.size();) {
             const size_t end = std::min(s.find(',', at), s.size()), c = s.rfind(':', end - 1);
@@ -103,12 +103,12 @@ Cast make(const Kit& t, uint32_t seed) {
     Maker k{c, seed};
     c.nation = t.nation;
     const std::string country = !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";
-    auto look = [&](const std::string& name) { return lookOf(name, country); };
+    auto look = [&](const std::string& name) { return lookOf(name, country, t.day); };
     const bool german = t.nation == German, armour = !t.vehicles.empty();
     const bool rides = !armour && (t.branch == Branch::Cavalry || has(t.name, "cavalry") || has(t.name, "uhlan") || has(t.name, "sabre") || has(t.name, "horse artillery") || has(t.name, "mounted"));
     const Model rifle = german ? GermanRifle : t.nation == Polish ? (rides ? UhlanRifle : PolishRifle) : rides ? SovietRiderRifle : SovietRifle, bare = Model(rifle + 2), carries = c.unarmed ? bare : rifle, lmgun = c.unarmed ? bare : Model(rifle + 1);
     const std::string army = t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";       // whose cloth they wear
-    const uint16_t rests = c.unarmed ? uint16_t(0) : lookOf("man at rest", army);
+    const uint16_t rests = c.unarmed ? uint16_t(0) : lookOf("man at rest", army, t.day);
     if (t.branch == Branch::Train) {
         c.travel = Travel::Rail, c.room = 40;
         // Guns at both ends, the engine in the middle, flat wagons in front and behind. The engine and flats count for nothing.
@@ -159,7 +159,7 @@ Cast make(const Kit& t, uint32_t seed) {
     }
 
     c.travel = has(t.name, "motorcycle") ? Travel::Cycle : has(t.name, "bicycle") ? Travel::Bicycle : t.branch == Branch::Cavalry || (t.march >= 130 && t.march < 230) ? Travel::Horse : t.march >= 230 ? Travel::Truck : Travel::Foot;
-    const bool horses = c.travel == Travel::Horse, trucks = c.travel == Travel::Truck, cycles = c.travel == Travel::Cycle, bikes = c.travel == Travel::Bicycle, guns = t.branch == Branch::Artillery || t.branch == Branch::AntiTank;
+    const bool horses = c.travel == Travel::Horse, trucks = c.travel == Travel::Truck, cycles = c.travel == Travel::Cycle, bikes = c.travel == Travel::Bicycle, guns = t.branch == Branch::Artillery || t.branch == Branch::AntiTank || t.branch == Branch::AntiAir;
     int men = t.men;
 
     // Transport first, since others keep to it.
@@ -270,7 +270,7 @@ Cast make(const Kit& t, uint32_t seed) {
     const int squads = std::max(1, std::min(9, line / 6)), per = (line + squads - 1) / squads;
     for (int i = 0; i < leaders; ++i, --men) {
         Item n{Item::Leader, i ? carries : bare, carries};
-        n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf("leader", army) : lookOf("officer", army), n.rests = n.look;
+        n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf("leader", army, t.day) : lookOf("officer", army, t.day), n.rests = n.look;
         n.at[Line] = {-28 - float(i / 2) * 26 + k.r(4), (i % 2 ? 1.0f : -1.0f) * (12 + k.r(6))}, n.at[Rest] = {22 + k.r(2), k.r(6)};
         k.add(n);
     }

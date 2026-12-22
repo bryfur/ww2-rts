@@ -5,16 +5,17 @@
 # WW2_BUILD_HOST picks the machine: fpga (default; it has the map's source data) or bryan-ld (faster).
 # Inside, the data is always at /home/bryan/ww2-data, wherever the machine keeps it.
 set -e
+polite_run=''
 HOST=${WW2_BUILD_HOST:-fpga}
 root=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 # bryan-ld is somebody's desktop: our work gives way to his and leaves two cores alone. Heavy work belongs on fpga.
-case $HOST in bryan-ld) D=/mnt/games/ww2-data; polite="--cpu-shares 64 --cpuset-cpus 2-7,10-15" ;; *) D=/home/bryan/ww2-data; polite="--cpu-shares 64 --cpuset-cpus 0-16 --cpus ${CPUS:-6}" ;; esac
+case $HOST in bryan-ld) D=/mnt/games/ww2-data; polite="--cpu-shares 64 --cpuset-cpus 2-7,10-15"; polite_run="nice -n 19 " ;; *) D=/home/bryan/ww2-data; polite="--cpu-shares 64 --cpuset-cpus 0-16 --cpus ${CPUS:-6}" ;; esac
 # fpga runs other people's services too, and a dozen of us: three cores stay free, each container gets six at most (CPUS=n), and drawing in software four threads.
 if [ "$1" = --image ]; then cmd="docker build -t ww2-dev $root/tools/dev"
 else
   cmd="mkdir -p $D/ccache && docker run --rm --init $polite --network host -u 1000:1000 \
 -v /home/bryan/devel:/home/bryan/devel -v $D:/home/bryan/ww2-data \
--e LP_NUM_THREADS=4 -e CCACHE_DIR=/home/bryan/ww2-data/ccache -e GDAL_NUM_THREADS=1 -w $(printf %q "$PWD") ww2-dev $(printf '%q ' "$@")"
+-e LP_NUM_THREADS=4 -e CCACHE_DIR=/home/bryan/ww2-data/ccache -e GDAL_NUM_THREADS=1 -w $(printf %q "$PWD") ww2-dev $polite_run$(printf '%q ' "$@")"
 fi
 if [ "$(hostname)" = "$HOST" ]; then exec bash -c "$cmd"
 else exec ssh -o ControlMaster=no -o ControlPath=none "$HOST" "$cmd"; fi

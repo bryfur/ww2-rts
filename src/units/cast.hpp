@@ -51,6 +51,7 @@ struct Kit {
     std::string name;
     Nation nation = German;
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
+    int day = 0;                                                // since 1 September 1939, for looks
     std::string country;                                        // as the map calls it, for looks; empty: by nation
     sim::Branch branch = sim::Branch::Rifle;
     int men = 0, march = 75;                                    // metres a minute

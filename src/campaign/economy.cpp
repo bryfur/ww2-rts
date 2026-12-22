@@ -160,7 +160,9 @@ void Campaign::account() {
     // Weapons go to those who are short of them and out of the fight. Broken up at home, a division leaves the map.
     for (auto& u : units) if (u.nation == home.nation && !u.gone_()) {
         const bool quiet = u.inField() && u.state != State::Away && !(war(u.nation) && hostileNear(u.cell, u.nation) > 0);
-        if (quiet && u.formation >= 0 && e.formations()[size_t(u.formation)].stage == Formation::Gone) {
+        // What becomes of the divisions given up in history is written in the changes: they go on their day, not before.
+        const bool leaves = [&] { for (size_t i = 0; i < changes.size(); ++i) if (changes[i].id == u.id && changes[i].what >= Change::Into && changes[i].what != Change::Furlough && (i >= changed.size() || !changed[i])) return true; return false; }();
+        if (quiet && !leaves && u.formation >= 0 && e.formations()[size_t(u.formation)].stage == Formation::Gone) {
             say(Event::Done, u.nation, u.cell, 1, u.name + " is broken up; its men and weapons go to other divisions", true).unit = int(&u - units.data());
             u.men = 0, u.tanks = u.broken = u.guns = 0, u.endCell = u.cell, u.endHour = hour, u.formation = -1;
             put(int(&u - units.data()), -1);
@@ -188,10 +190,11 @@ void Campaign::recruit(const Supply::Arrival& a) {
     const Formation& f = home.economy.formations()[size_t(a.formation)];
     auto fits = [&](const Unit& u) { auto& k = home.kinds[size_t(u.type)]; return u.nation == home.nation && std::find(k.begin(), k.end(), int16_t(a.type)) != k.end(); };
     int best = -1;
-    for (size_t i = 0; i < later.size(); ++i) if (fits(later[i]) && later[i].formation < 0 && std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.id == later[i].id; }) && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
+    joined.resize(later.size());
+    for (size_t i = 0; i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
     for (auto& u : units) if (u.formation == a.formation) return;                      // home from refitting
     Unit u;
-    if (best >= 0) u = later[size_t(best)];
+    if (best >= 0) u = later[size_t(best)], u.cell = room(u.cell, u.nation);
     else {
         for (size_t i = 0; i < types.size() && !fits(u); ++i) u.nation = types[i].nation, u.type = int16_t(i);
         if (!fits(u)) return;                                   // flak, corps troops: the map does not show them
@@ -210,7 +213,8 @@ void Campaign::recruit(const Supply::Arrival& a) {
     u.tanks = int16_t(std::min<int64_t>(t.tanks, tanks / 1000)), u.guns = int16_t(t.guns * guns / std::max<int64_t>(1, needGuns)), u.broken = 0;
     u.experience = int16_t(u.experience * std::clamp(400 + 600 * f.trained / (weeks * 7), 400, 1000) / 1000);
     u.target = u.cell, u.ready = hour, u.state = State::Ready;
-    nations[u.nation].start += u.men;
+    nations[u.nation].start += u.start;
+    if (best >= 0) joined[size_t(best)] = 1;
     const std::string news = u.name + " is ready for the field" + (a.quality < 800 ? ", weak in weapons or training" : "");
     const int cell = u.cell;
     enlist(std::move(u));

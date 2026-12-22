@@ -23,6 +23,8 @@ struct Writer {
         for (size_t i = 0; i < v.size();) { size_t j = i; while (j < v.size() && v[j] == v[i]) ++j; auto k = uint32_t(j - i); number(k), number(v[i]), i = j; }
     }
     template <class T, class F> void list(std::vector<T>& v, F each) { auto n = uint32_t(v.size()); number(n); for (auto& e : v) each(e); }
+    void runs2(std::vector<uint8_t>& v) { list(v, [&](uint8_t& b) { number(b); }); }
+    void words(std::map<std::string, int32_t>& m) { auto n = uint32_t(m.size()); number(n); for (auto& [k, v] : m) { std::string s = k; text(s), number(v); } }
 };
 struct Reader {
     const uint8_t *p, *end;
@@ -37,6 +39,8 @@ struct Reader {
         for (size_t i = 0; i < n && ok;) { uint32_t k = 0; T x{}; number(k), number(x); if (!k || k > n - i) { ok = false; return; } std::fill_n(v.begin() + ptrdiff_t(i), k, x), i += k; }
     }
     template <class T, class F> void list(std::vector<T>& v, F each) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } v.resize(n); for (auto& e : v) each(e); }
+    void runs2(std::vector<uint8_t>& v) { list(v, [&](uint8_t& b) { number(b); }); }
+    void words(std::map<std::string, int32_t>& m) { uint32_t n = 0; number(n); m.clear(); for (; ok && n; --n) { std::string s; int32_t v = 0; text(s), number(v), m[s] = v; } }
 };
 }  // namespace
 
@@ -70,9 +74,11 @@ template <class A> void Campaign::visit(A& a) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
-        all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector);
+        all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
     });
+    a.runs2(changed), a.runs2(joined);
+    a.words(left);
     a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
     a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
@@ -102,7 +108,7 @@ bool Campaign::sound() const {
     bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
     for (auto& u : units) {
         ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cells(u.path);
-        ok &= u.state <= State::Interned && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Interned && u.men >= 0 && u.start >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
+        ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];

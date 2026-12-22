@@ -30,6 +30,10 @@ type	German infantry division, 11th and 12th wave	infantry
 type	German light infantry division	infantry
 type	German garrison division, 13th and 14th wave	static garrison
 type	German panzer division, 1940 pattern	panzer panzer41
+type	German occupation division, 15th wave	static
+type	German motorised infantry division, 1940 pattern	motor
+type	German security division	garrison
+type	German mountain division, 1940 pattern	mountain
 region	ruhr	Essen 7.01 51.45; Dortmund 7.47 51.51; Duisburg 6.76 51.43; Aachen 6.08 50.78
 region	saar	Saarbruecken 7.00 49.23; Neunkirchen 7.18 49.35
 region	rhine	Cologne 6.96 50.94; Frankfurt 8.68 50.11; Ludwigshafen 8.44 49.48; Stuttgart 9.18 48.78

@@ -59,6 +59,15 @@ class Wing:
         for a, b in zip(FOIL, FOIL[1:]):
             if a[0] <= u <= b[0]: h = a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); break
         return z + (h * t * c * .62 if side > 0 else -h * t * c * .62 * s.under)
+    def both(s, p, mat):
+        """For a biplane: the farthest level has this wing too, as a bare sheet from middle to tip."""
+        with p.levels(0, 1, 2): s.draw(p, mat)
+        a, c = s.st[0], s.st[-1]; b = max(s.st[1:-1], key=lambda q: q[0] if q[0] < c[0] * .95 else 0)
+        for sd in (1, -1):
+            v = [(q, sd * y, z) for y, le, ch, z in ((a[0], a[1], a[2], a[3]), (b[0], b[1], b[2], b[3]), (c[0], b[1] * .4 + c[1] * .6, b[2] * .55, c[3])) for q in (le, le - ch)]
+            f = [(0, 2, 3, 1), (2, 4, 5, 3)]
+            with p.levels(3): p.shell(v + v, f + [tuple(k + 6 for k in q[::-1]) for q in f], mat, None, False)
+        return s
     def draw(s, p, mat, sides=(1, -1), M=None):
         for sd in sides:
             def go(level, sd=sd):
@@ -182,7 +191,7 @@ def frames(p, pts, r, mat='paint', n=4):
     for q in pts: p.sweep(q, r, mat, n)
 
 
-def skin(rgb, under, spots=None, name='skin', line=None, size=3.2, share=.46, wear=.25):
+def skin(rgb, under, spots=None, name='skin', line=None, size=3.2, share=.46, wear=.25, wave=None, halves=None):
     """Aircraft paint: hard-edged splinters of a second colour on what faces up, another colour below. line: height under which the sides are light too."""
     from common import mat
     n = mat.Nodes(name)
@@ -191,6 +200,10 @@ def skin(rgb, under, spots=None, name='skin', line=None, size=3.2, share=.46, we
         v = n.at((1 / size, 1.35 / size, .02), (3.1, 1.7, 0))
         f = n.math('GREATER_THAN', n.cells(1.0, v, out='Color'), 1 - share)
         c = n.mix(c, n.tone(spots, n.add(.92, n.mul(n.noise(.8, 4), .16))), f)
+    for i, (c2, part) in enumerate(wave or []):                  # soft-edged bands: more than one further colour
+        f = n.noise(1 / size, .8, .4, n.at((1, 1.25, .5), (i * 17.3, 5.1 + i * 9.7, 2.2)))
+        c = n.mix(c, n.tone(c2, n.add(.92, n.mul(n.noise(.8, 4), .16))), n.step(f, .5 + (.5 - part) * .42, .515 + (.5 - part) * .42))
+    if halves: under = n.mix(halves[0], halves[1], n.math('GREATER_THAN', n.y, 0.0))
     below = n.step(n.nz, -.12, -.30)
     if line is not None: below = n.most(below, n.mul(n.step(n.z, line + .04, line - .04), n.step(n.nz, .50, .30)))       # sides, not the upper side of a low wing
     c = n.mix(c, n.tone(under, n.add(.90, n.mul(n.noise(1.3, 4), .18))), below)
@@ -204,7 +217,7 @@ def paints(top, under, spots=None, line=None, engine=None, **k):
     m = mats.mat
     c = mats.coats(top)
     c.update(paint=lambda: skin(top, under, spots, line=line, **k), paint2=lambda: skin(top, under, None, 'plain', line), blade=lambda: m.paint((.20, .22, .20), 'blade', .3, .05, mud=0), black=lambda: m.marking((.09, .09, .09), 'black', .15), white=lambda: m.marking((.88, .88, .85), 'white', .15),
-             yellow=lambda: m.marking((.78, .62, .16), 'yellow', .15), red=lambda: m.marking((.62, .14, .11), 'red', .15), canopy=lambda: m.glass((.30, .36, .40), 'canopy'), steel=lambda: m.steel((.24, .24, .25), 'steel', .45, .1, .05, .1), engine=lambda: m.steel((.17, .165, .16), 'engine', .6, .05, .1, .1),
+             yellow=lambda: m.marking((.78, .62, .16), 'yellow', .15), blue=lambda: m.marking((.13, .20, .38), 'blue', .15), paleblue=lambda: m.marking((.22, .36, .60), 'paleblue', .15), orange=lambda: m.marking((.82, .42, .12), 'orange', .15), wire=lambda: m.steel((.20, .20, .20), 'wire', .6, 0, 0, 0), star=lambda: m.marking((.70, .13, .10), 'star', .15), red=lambda: m.marking((.62, .14, .11), 'red', .15), canopy=lambda: m.glass((.30, .36, .40), 'canopy'), steel=lambda: m.steel((.24, .24, .25), 'steel', .45, .1, .05, .1), engine=lambda: m.steel((.17, .165, .16), 'engine', .6, .05, .1, .1),
              soot=lambda: m.steel((.10, .095, .09), 'soot', .8, .1, 0, .1), rubber=lambda: m.rubber(dust=.3, mud=.1), bare=lambda: m.steel((.60, .61, .62), 'bare', .35, .02, .05, .1))
     return c
 
@@ -276,3 +289,85 @@ def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
 def poland(h, wing, x, y, r, sides=(1, -1)):
     """Chequers on a wing, above and below; Poland's pilots put them unevenly on the two wings of a fighter, which a caller does with two calls."""
     for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r)
+
+
+# ---- What came later, for the other air forces ----
+def exact(g, length, span):
+    """Stretches the finished shape to the looked-up length and span (guns and masts do not count). Drawn by eye, a shape is some per cent out; more than 9 is a mistake."""
+    v = np.array([T @ V(q) for p in g.parts for draw, mat, T, _, shown in p.items if 0 in shown and mat not in ('steel', 'soot', 'bare', 'wire') for q in draw(0)[0]])
+    lo, hi = v.min(0), v.max(0); k = (length / (hi[0] - lo[0]), span / (hi[1] - lo[1]))
+    if max(abs(q - 1) for q in k) > .09: print(f'LOOK: {g.name} drawn {hi[0] - lo[0]:.2f} long and {hi[1] - lo[1]:.2f} wide, should be {length} and {span}')
+    D = Matrix.Diagonal((*k, 1, 1))
+    for p in g.parts: p.items = [(draw, mat, D @ T, smooth, shown) for draw, mat, T, smooth, shown in p.items]; p.origin = D @ p.origin
+    g.places = [(n, D @ at_, d, parent) for n, at_, d, parent in g.places]
+    return g
+
+
+def patch(p, o, put, mat, up=True, n=3):
+    """A flat figure laid on a curved skin: outline o (u, v) counter-clockwise round its middle, cut into small triangles; put(u, v) gives the place on the skin. up: its face looks along u x v."""
+    c = (sum(q[0] for q in o) / len(o), sum(q[1] for q in o) / len(o)); v, f = [], []
+    for i in range(len(o)):
+        a, b = o[i], o[(i + 1) % len(o)]; k = len(v); row = []
+        for r in range(n + 1):
+            row.append(len(v)); v += [put(*(c[q] + (a[q] - c[q]) * (r - t) / n + (b[q] - c[q]) * t / n for q in (0, 1))) for t in range(r + 1)]
+        for r in range(n):
+            for t in range(r + 1):
+                f.append((row[r] + t, row[r + 1] + t, row[r + 1] + t + 1))
+                if t < r: f.append((row[r] + t, row[r + 1] + t + 1, row[r] + t + 1))
+    with p.levels(0, 1): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
+
+
+def on_wing(wing, side=1, lift=.017): return lambda k: (lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)), side > 0
+def on_body(hw, s, lift=.010): return lambda k: (lambda u, v: (u, s * (hw(u, v) + lift * k), v)), s < 0
+def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * k), v)), s < 0
+
+
+def disc(p, where, c, rings, n=14):
+    """A roundel: rings = [(radius, material)...] from the outside in."""
+    put, up = where
+    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3)
+
+
+def star(p, where, c, r, mat='star', rim=None, turn=0):
+    """The five-pointed star; turn = 90 for one that stands upright on a side."""
+    put, up = where
+    for k, (q, m) in enumerate(([(r * 1.14, rim)] if rim else []) + [(r, mat)]):
+        patch(p, [(c[0] + q * (1 if i % 2 == 0 else .40) * cos(radians(turn + 36 * i)), c[1] + q * (1 if i % 2 == 0 else .40) * sin(radians(turn + 36 * i))) for i in range(10)], put(k + 1), m, up, 2)
+
+
+def biplane(h, up, lo, y, x=(.45, -.65), cabane=(.42, .5, 0.), cross=True, mat='paint2', wide=.11, inner=None, single=False):
+    """Struts between two wings at distance y: two uprights and a slanting one; the short ones that carry the upper wing over the body (x of the front one, height above which they start: z)."""
+    for s in (-1, 1):
+        for yy in (y,) + ((inner,) if inner else ()):
+            if single:                                          # one broad strut that spreads at both ends
+                m = (x[0] + x[1]) / 2; dx = up.section(yy)[1] - lo.section(yy)[1]; z0, z1 = lo.top(m, yy), up.top(m + dx, yy, -1); q = lambda t: m + dx * t
+                h.prism([(q(0) - .42, z0), (q(0) + .42, z0), (q(.12) + .17, z0 + .16), (q(.86) + .17, z1 - .20), (q(1) + .52, z1), (q(1) - .52, z1), (q(.86) - .17, z1 - .20), (q(.12) - .17, z0 + .16)], s * yy - .022, s * yy + .022, mat); continue
+            a = [(q, s * yy, lo.top(q, yy)) for q in x]; dx = up.section(yy)[1] - lo.section(yy)[1]; b = [(q + dx * .9, s * yy * 1.02, up.top(q + dx * .9, yy, -1)) for q in x]
+            for q in (0, 1): h.beam(a[q], b[q], wide, .035, mat)
+            if cross: h.beam(a[1], b[0], wide * .8, .03, mat)
+        cx, cy, cz = cabane; dx = .55
+        for q in (0, -dx): h.beam((cx + q, s * .30, cz), (cx + q * .9 + .08, s * cy, up.top(cx + q, cy, -1)), .08, .03, mat)
+        # wires
+        h.tube((x[0], s * .35, lo.top(x[0], .4)), (x[0] + .1, s * y, up.top(x[0], y, -1)), .008, 'wire', n=3); h.tube((x[0], s * y, lo.top(x[0], y)), (x[0] + .1, s * .4, up.top(x[0], .4, -1)), .008, 'wire', n=3)
+
+
+def leg(h, x, y, r, w, top, rear=None, mat='paint2'):
+    """A fixed leg without a spat. top, rear: (x, y, z) where its struts meet the body."""
+    s = 1 if y > 0 else -1; hub = (x, y - s * (w * .5 + .02), r)
+    with h.levels(3): h.box(x - r * .9, x + r * .9, y - w * .7, y + w * .7, .04, r * 1.9, 'rubber')
+    h.beam(hub, (top[0], s * top[1], top[2]), .09, .055, mat)
+    if rear: h.beam(hub, (rear[0], s * rear[1], rear[2]), .07, .045, mat)
+    wheel_of(h, (x, y, r), r, w)
+
+
+def windscreen(h, x, z, w=.20, t=.32):
+    """Before an open cockpit, whose dark hole lies behind it."""
+    h.sheet([(x, -w, z), (x, w, z), (x - .22, w * .8, z + t), (x - .22, -w * .8, z + t)], [(0, 1, 2, 3)], .01, 'canopy'); h.lathe([(0, w * 1.45), (.012, w * 1.3)], 12, 'soot', at(x - .45, 0, z - .015, ry=-90))
+    for s in (-1, 1): h.sheet([(x, s * w, z), (x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], [(0, 1, 2) if s > 0 else (2, 1, 0)], .01, 'canopy')
+
+
+def turret(h, x, z, r, height, guns=1, back=True, y=0):
+    """A glazed gun turret."""
+    h.lathe([(0, r), (height * .45, r * .98), (height * .8, r * .72), (height, r * .25), (height + .01, 0)], 12, 'canopy', at(x, y, z, ry=-90)); d = -1 if back else 1
+    for k in range(6): a = tau * k / 6; h.sweep([(x + r * q * cos(a), y + r * q * sin(a), z + height * e) for q, e in ((1.01, 0), (1.0, .45), (.75, .8), (.27, 1.0))], .016, 'paint', 4)
+    for k in range(guns): q = (k - (guns - 1) / 2) * .22; h.tube((x + d * r * .5, y + q, z + height * .45), (x + d * (r + .75), y + q, z + height * .60), .022, 'steel', n=5)

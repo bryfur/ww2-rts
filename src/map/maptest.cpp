@@ -119,6 +119,19 @@ int main(int argc, char** argv) {
         check(pieces > 0 && bed < 16, "railway beds by Mokra: furthest from the ground, m", bed);
         check(pieces > 0 && off / double(pieces) < 3, "railway beds by Mokra: mean distance from the ground, m", off / double(std::max<size_t>(1, pieces)));
     } else printf("      no europe.net: roads not tested\n");
+    if (!w.areas.empty()) {     // Who held what before the war, and that putting it back gives September 1939 again.
+        auto who = [&](double lon, double lat) { double x, y; project(lon, lat, x, y); const uint8_t o = w.owner[size_t((y - kY0) / 1000) * w.ownerSide + size_t((x - kX0) / 1000)]; for (auto& c : w.countries) if (c.id == o) return c.name; return std::string("nobody"); };
+        struct { const char* n; double lon, lat; int day; const char* of; } was[] = {{"Vienna, January 1936", 16.37, 48.21, -1339, "Austria"}, {"Vienna, 14 March 1938", 16.37, 48.21, -536, "Germany"}, {"Prague, January 1936", 14.42, 50.09, -1339, "Czechoslovakia"},
+            {"Reichenberg, January 1938", 15.06, 50.77, -608, "Czechoslovakia"}, {"Reichenberg, October 1938", 15.06, 50.77, -325, "Germany"}, {"Teschen beyond the Olza, September 1938", 18.60, 49.68, -345, "Czechoslovakia"}, {"Teschen beyond the Olza, October 1938", 18.60, 49.68, -320, "Poland"},
+            {"Kaschau, October 1938", 21.26, 48.72, -320, "Czechoslovakia"}, {"Kaschau, December 1938", 21.26, 48.72, -260, "Hungary"}, {"Uzhok, January 1939", 23.2, 48.6, -230, "Czechoslovakia"}, {"Uzhok, April 1939", 23.2, 48.6, -140, "Hungary"},
+            {"Brno, February 1939", 16.61, 49.20, -200, "Czechoslovakia"}, {"Brno, April 1939", 16.61, 49.20, -140, "Germany"}, {"Sillein, April 1939", 18.74, 49.22, -140, "Slovakia"}, {"Memel, January 1939", 21.14, 55.71, -230, "Lithuania"}, {"Memel, April 1939", 21.14, 55.71, -140, "Germany"}, {"Danzig, January 1936", 18.65, 54.35, -1339, "Danzig"}};
+        const auto before = w.owner;
+        for (auto& q : was) { w.setOwners(w.ownersOn(q.day)); const std::string is = who(q.lon, q.lat); check(is == q.of, (std::string(q.n) + ": " + is).c_str(), 0); }
+        w.setOwners(w.ownersOn(0));
+        size_t off = 0;
+        for (size_t i = 0; i < before.size(); ++i) off += before[i] != w.owner[i];
+        check(!off, "owners of 1 September 1939 come back, square km that do not", double(off));
+    } else printf("      no europe.areas: owners before 1939 not tested\n");
     {   // Bridges, works and airfields in parts: spans fill the bridge from end to end, whatever its state, and every size is sane.
         double wx, wy, gap = 0;
         project(21.02, 52.25, wx, wy);

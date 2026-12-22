@@ -180,6 +180,21 @@ private:
     void scaleBar(Paint&);
     void clockSheet(Paint&, app::Game&);
     void forceSheet(Paint&, app::Game&);
+    void tile(Paint&, app::Game&, int battalion, Rect, bool on);
+    Rect diaryPaper(Paint&);                                   // draws its sheet, as long as it has to be
+    float diaryNeed_ = 0, diaryShown_ = 0, morningNeed_ = 1e9f;
+    // motion.cpp: papers slide in and settle, and are drawn off when they go; a pencil line takes a moment to draw
+    struct Laid { Ui& ui; Paint& p; int id; float dx, dy; size_t from; ~Laid(); };
+    Laid lay(Paint&, int id);                                   // everything painted until it goes out of scope is this paper
+    float pencilled(const std::string& what);                  // 0..1: how much of it is drawn
+    void leaving(Paint&);                                      // those that are no longer laid
+    struct Lain { double born = 0; int frame = -10; Text::Piece last; double gone = -1; float dx = 0, dy = 0; };
+    std::map<int, Lain> lain_;
+    std::unordered_map<std::string, std::pair<double, int>> strokes_;
+    int frame_ = 0;
+    Rect pressed_{};                                            // the button last pressed, and when
+    double pressedAt_ = -10;
+    bool moves_ = true;                                         // papers slide and settle
     void unitSheet(Paint&, app::Game&);
     void companySheet(Paint&, app::Game&, int company);
     void groupSheet(Paint&, app::Game&);
@@ -233,7 +248,7 @@ private:
     // The ground of a battle: it may be cut anew, larger and with another corner, while the battle goes on.
     struct Extent { double x = 0, y = 0, w = 0, h = 0; bool operator==(const Extent&) const = default; };       // map metres
     // What lay on the table for the battles one is not looking at now, by key: many go on at once.
-    struct Desk { std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::map<int, int> first; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; Extent extent{}; std::vector<int32_t> ids; int heardTick = -1; };
+    struct Desk { int key = -1, into = -1; std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::map<int, int> first; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; Extent extent{}; std::vector<int32_t> ids; int heardTick = -1; };
     std::map<int, Desk> desks_;
     bool late_ = false;                                         // what is being read out happened a while ago
     bool briefed_ = false;                                      // this one has shown its paper
@@ -255,6 +270,7 @@ private:
     std::vector<int> selection_;                                // as it was when the papers were last looked after
     size_t tableSize_ = 0;                                      // companies of the battle these papers are about
     std::string tableName_;
+    std::string tableFirst_;                                    // the name of its first company
     void focus(app::View&, app::Game&);                        // the battle one is at, on the table
     void goTo(app::Game&, const app::Game::Fight&);
     const app::Game::Fight* battle(const app::Game&, int unit) const;           // the open one a division is in
@@ -276,6 +292,15 @@ private:
     Other over_, stood_;                                        // pointed at, clicked
     int want_ = -1;                                             // Stand::ids of the company to choose once its battle is on the table
     bool apart_ = false;                                        // beside the battle, looking at a division that is not in it: the war's papers
+    // lesson.cpp: the first quarter of an hour
+    void teach(app::Game&, int step);                          // -1: that is enough
+    bool learnt(const app::Game&) const;
+    void lessonSlip(Paint&, app::Game&);
+    static constexpr int kSteps = 10;
+    int step_ = -1;
+    bool taught_ = false;
+    int approved_ = 0, ran_ = 0, seenApproved_ = 0, seenOn_ = 0;      // plans signed, and N pressed, so far
+    double stepAt_ = 0, seenX_ = 0, seenY_ = 0, seenDist_ = 0, seenMinute_ = 0;
     // calls.cpp
     void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);
     std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."
@@ -303,11 +328,15 @@ private:
     int lastTick_ = -1;
     bool fought_ = false;
     // desk.cpp: the front page, saving and opening, settings, and decisions of state
-    enum Page { NoPage, Menu, Saves, Settings, Credits };
+    enum Page { NoPage, Menu, Saves, Settings, Credits, KeyPage, Starts };
     void modals(Paint&, app::Game&);                           // whatever waits for an answer, on top of everything
     void menuSheet(Paint&, app::Game&);
     void savesPage(Paint&, app::Game&, Rect);
     void settingsPage(Paint&, app::Game&, Rect);
+    void keysPage(Paint&, app::Game&, Rect);
+    void startsPage(Paint&, app::Game&, Rect);
+    int asks_ = -1;                                            // the key that waits for a new place
+    bool fresh_ = false;                                       // a setting that needs a new start has been changed
     void creditsPage(Paint&, Rect);                            // data/CREDITS.md: whoever's licence asks to be named
     std::vector<std::string> credits_;
     int creditsTop_ = 0;

@@ -385,7 +385,7 @@ class Model:
                 if p.same: continue
                 twins = [q for q in s.parts if q.same is p]
                 for i, (draw, mat, T, smooth, shown) in enumerate(p.items):
-                    if level not in shown: continue
+                    if level not in shown or mat == 'wire': continue            # wires are drawn close by and never count in the outline
                     v, f = draw(level)
                     if not f: continue
                     w = np.array([T @ V(x) for x in v], 'f4')
@@ -446,6 +446,7 @@ class Model:
 
     def coarse(s, level, limit):
         keep = s.choose(level, limit)
+        if any(q[1] == 'wire' for p in s.parts for q in p.items): s.collection['thin'] = True
         col = bpy.data.collections.new(f'{s.name}_{level}'); s.collection.children.link(col)
         col.hide_render = True
         mesh = {}

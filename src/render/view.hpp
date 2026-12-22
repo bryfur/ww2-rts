@@ -15,6 +15,7 @@ struct Camera {
     double ground = 0;                                              // height of that point, exaggeration included
 
     static constexpr double kFov = 0.70;                            // vertical, radians
+    static double pixel(double lines) { return 2 * std::tan(kFov / 2) / lines; }       // radians, on a picture so many lines high
     double pitch() const {                                          // from straight down (far) to a low slant (near)
         double k = std::clamp((std::log10(dist) - 2.6) / (5.9 - 2.6), 0.0, 1.0);
         return std::clamp(0.50 + k * k * (3 - 2 * k) * 1.0 + tilt, 0.12, 1.5);

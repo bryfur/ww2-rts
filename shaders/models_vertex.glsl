@@ -83,20 +83,26 @@ void main() {
         vec2 aim = unpackSnorm2x16(i.aim) * 3.14159265;
         vec4 state = unpackUnorm4x8(i.state);               // recoil, stow, burnt
         int k = int(one);
+        // How the ground and its own gun rock it: the front wheels' turn to the left, nose up, left side up, all of it up. Wheels and tracks stay on the ground.
+        vec4 rides = unpackSnorm4x8(i.pose) * vec4(0.7, 0.15, 0.15, 0.3);
+        bool sprung = i.pose != 0u;
         for (int up = 0; up < 6 && k >= 0; ++up) {
             Part q = parts.p[m.part + uint(k)];
+            float made = i.roll - q.side * i.yaw;           // in a bend the inner side makes less way, or goes back
             if (q.moves == TRACK && up == 0) {              // every link on its way to where the next one stands
-                if (q.size > 0.0) p += unpackSnorm4x8(v.tone).xyz * 1.25 * q.size * fract(i.roll / q.size);
+                if (q.size > 0.0) p += unpackSnorm4x8(v.tone).xyz * 1.25 * q.size * fract(made / q.size);
                 vTone = vec4(1.0);
             }
+            if (q.moves == TRACK || q.moves == WHEEL) sprung = false;
             p -= q.pivot;
             float a = 0.0;
             if (q.moves == TURRET) a = clamp(aim.x, q.least, q.most) * (1.0 - state.y);
             else if (q.moves == GUN) a = clamp(aim.y, q.least, q.most) * (1.0 - state.y);
-            else if (q.moves == WHEEL) a = i.roll / max(q.size, 0.05);
+            else if (q.moves == WHEEL) a = made / max(q.size, 0.05);
             else if (q.moves == SCREW) a = i.roll;
             else if (q.moves == BARREL) p -= q.ahead * (q.size * state.x);
             if (a != 0.0) p = turn(p, q.axis, a), n = turn(n, q.axis, a);
+            if (q.steers > 0.0 && rides.x != 0.0) { mat2 t = mat2(cos(rides.x), sin(rides.x), -sin(rides.x), cos(rides.x)); p.xy = t * p.xy, n.xy = t * n.xy; }
             float moved = q.moves == HATCH ? float(i.state >> 28) / 15.0 : state.y;
             if (moved > 0.0) {                              // on the road; or a hatch open
                 vec4 t = moved > 0.995 ? q.stowTurn : normalize(mix(vec4(0, 0, 0, 1), q.stowTurn, moved));
@@ -104,6 +110,11 @@ void main() {
             }
             p += q.pivot;
             k = q.parent;
+        }
+        if (sprung) {
+            const vec3 mid = vec3(0, 0, 0.4);
+            p -= mid, p = turn(turn(p, vec3(0, -1, 0), rides.y), vec3(1, 0, 0), rides.z) + mid + vec3(0, 0, rides.w);
+            n = turn(turn(n, vec3(0, -1, 0), rides.y), vec3(1, 0, 0), rides.z);
         }
     }
     vec3 up = vec3(unpackSnorm2x16(i.up), 0.0);

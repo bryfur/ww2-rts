@@ -84,7 +84,9 @@ def tilt(m, x0, x1, w, z0, z1, hoops=4, mat='canvas', arch_h=.18, back=True):
         m.face(r[-1])
         if back: m.face(r[0][::-1])
     if not back:
-        with m.of('dark'): m.poly([(x0 + .25, y * .98, z) for y, z in prof[::-1]])
+        with m.of('dark'): m.poly([(x0 + .16, y * .98, z0 + (z - z0) * .965) for y, z in prof[::-1]])
+        with m.of(mat):                                               # its inside, as far as one sees in
+            for (y0, a), (y1, b) in zip(prof, prof[1:]): m.poly([(x0, y0 * .985, a - .015), (x0 + .17, y0 * .975, z0 + (a - z0) * .96), (x0 + .17, y1 * .975, z0 + (b - z0) * .96), (x0, y1 * .985, b - .015)])
         tarp(m, x0 + .02, 0, w * 1.7, .06, 'y', z=z1 - arch_h * .9)
 
 

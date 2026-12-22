@@ -74,7 +74,7 @@ def mw(M):
     tarp(m, 1.52, .0, .9, .09, 'y', z=1.31)
     pipe(m, [(.6, -.40, .52), (-1.9, -.42, .54)], .03, 6)
     wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish', bolts=8), [(1, XF, R)], .80); wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish', bolts=8), [(2, XR, R)], .75)
-    M.place('hitch', (-2.08, 0, .72), turn=math.pi); M.place('seat_driver', (.46, -.38, 1.04)); M.place('seat_2', (.46, .38, 1.04)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.42, .54), turn=math.pi)
+    M.place('hitch', (-2.08, 0, .72), turn=math.pi); M.place('seat_driver', (.40, -.38, 1.04)); M.place('seat_2', (.40, .38, 1.04)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.42, .54), turn=math.pi)
 
 
 def quad(M):

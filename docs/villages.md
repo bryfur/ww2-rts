@@ -69,7 +69,7 @@ The war's squares are 8 km wide; `rear.cpp` knows for each how near an enemy is 
 | later | potatoes and cattle again, since both must be got in; no market or church talk for a week. Men of military age are fewer |
 
 - **Soldiers near:** nobody of them within 400 m of a company that fights or is in touch with the enemy, whatever the stage. From all others (staffs, hospitals, columns on the road) 60 m: else a village on a supply road
-  would be empty for days. While a column passes, people step into their yards. (The 60 m are `units`' proposal; `ground` has yet to agree.)
+  would be empty for days. While a column passes, people step into their yards.
 - **Refugees passing:** the people of the list step aside; the two are not mixed, else they stand in the carts.
 - **A battle laid out from one hour to the next:** the list is empty at once; whoever is in sight walks to the nearest door (Walk) and only then fades.
 - **When a square changed hands** is remembered only while the program runs. A loaded game begins with the quiet stage; no field in the save for this.
@@ -80,7 +80,7 @@ What the occupier did to people in villages belongs to the record (docs/economy.
 
 - `ground`: a list of people near the camera from place, hour, weekday, season, weather and stage: name of the model, place, bearing, movement, prop, home, and a number of its own that stays the same, by which `units` fades.
   Made in the thread of `rear.cpp`, each hour and when the camera has moved a few kilometres.
-  Each entry has: number, model, movement, place, bearing, from and until in minutes; for whoever walks a second place with the two times he leaves and arrives. Those who belong together (the man, his plough and his horse;
+  Each entry has: number, group number, model, movement, place, bearing, from and until in minutes; for whoever walks a second place with the two times he leaves and arrives. Those who belong together (the man, his plough and his horse;
   a mower and his binders; a child led by the hand) are one entry or carry the number of the first, so that they come and go together.
 - `units`: draws them as it draws refugees; what the hands hold follows from the movement, the size from the pack, steps from the way made; fades by `until`, or when an entry goes.
 - a-men: cow and calf, plough, flail, rake, fork, sheaf, prayer and greeting are made (22 December). Still wanted: geese, hens and a dog, a harrow, a flat-bottomed hay cart being loaded.

@@ -7,6 +7,9 @@ from common import mat
 # vehicles (tools/assets/axis/paint.py), so that a gun and its tractor match.
 GREY, BROWN = (.325, .335, .340), (.345, .295, .255)                       # darker than the tanks' (.375, .392, .400): theirs loses to dirt and rows of small things, a shield is one bright plate; the engine adds the dirt
 POLISH_SAND, POLISH, POLISH_BROWN, SOVIET, FRENCH, BRITISH = (.625, .575, .440), (.375, .400, .265), (.345, .270, .210), (.31, .36, .22), (.36, .39, .29), (.40, .39, .27)
+# the smaller armies: shades by eye after colour photographs of pieces in museums and a description or two, no colour charts
+ITALIAN, BELGIAN, DUTCH, ROMANIAN, SWISS, YUGOSLAV, GREEK, NORWEGIAN = (.355, .385, .325), (.405, .395, .285), (.325, .355, .295), (.370, .370, .250), (.350, .375, .330), (.345, .375, .275), (.385, .380, .275), (.340, .370, .310)
+CZECH = ((.345, .375, .240), [((.565, .490, .335), .33, 1.0), ((.330, .245, .185), .30, 1.0)])                 # green, ochre and brown in patches
 
 def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.30, dust=.12, mud=.45):
     dark = tuple(v * .84 for v in rgb)

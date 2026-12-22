@@ -187,7 +187,7 @@ def household(name='Household_Cart', more=False):
             n = len(v); v += [(x, y, z - (z1 - z0) * .35 - .02) for x, y, z in v]; c = lambda i, j: i * (ny + 1) + j
             f = [(c(i, j), c(i + 1, j), c(i + 1, j + 1), c(i, j + 1)) for i in range(nx) for j in range(ny)]; f += [tuple(n + q for q in p[::-1]) for p in f]
             rim = [c(i, 0) for i in range(nx)] + [c(nx, j) for j in range(ny)] + [c(i, ny) for i in range(nx, 0, -1)] + [c(0, j) for j in range(ny, 0, -1)]
-            return v, f + [(rim[q], rim[q - 1], n + rim[q - 1], n + rim[q])[::-1] for q in range(len(rim))]
+            return v, f + [(rim[q], rim[q - 1], n + rim[q - 1], n + rim[q]) for q in range(len(rim))]
         r_ = [r.uniform(-.015, .015) for _ in range(16)]; h.item(draw, mat, at(0, 0, 0, rz=a), True)
     def bundle(x, y, z, q, mat):                                # goods tied up in a sheet, its four corners knotted on top
         h.lathe([(0, q * .55), (q * .25, q * .95), (q * .75, q), (q * 1.25, q * .62), (q * 1.45, q * .18), (q * 1.52, .0)], 9, mat, at(x, y, z, ry=-90))

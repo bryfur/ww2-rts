@@ -211,10 +211,10 @@ def light_(rgb):
     c = stuffs(tuple(v * 1.25 for v in rgb), wear=.75, dust=.10); c['steel'] = lambda: mats.mat.steel((.40, .41, .415), 'steel', .40, .08, .15, .3); return c
 
 
-def tube_mortar(name, rgb, length, tilt=62):
+def tube_mortar(name, rgb, length, tilt=62, k=1.):
     """Stokes-Brandt pattern, 81 mm: base plate, smooth barrel, two legs with the traversing screw between them."""
     g = Model(name, light_(rgb), crew=4)
-    h = g.part('hull')
+    h = g.part('hull'); h.frame = Matrix.Diagonal((k, k, k, 1)); length /= k                 # k: the 60 mm is the same thing, smaller
     f = V((-.22, 0, .06)); d = V((cos(radians(tilt)), 0, sin(radians(tilt))))
     T = at(-.24, 0, .035, ry=-6)
     h.box(-.20, .20, -.27, .27, -.03, .0, 'paint', .01, T)                                                      # base plate with its ribs and handle
@@ -233,7 +233,7 @@ def tube_mortar(name, rgb, length, tilt=62):
     h.tube((knee.x + .10, -.17, .33), (knee.x + .10, .17, .33), .006, 'steel', n=4)
     h.box(top.x - .02, top.x + .06, .06, .12, top.z + .02, top.z + .14, 'steel', .008)                         # sight
     e = f + d * length
-    g.place('muzzle', e, d)
+    g.place('muzzle', e * k, d)
     # bombs in their case and a few laid ready
     K = at(-.55, .75, 0, rz=15)
     h.box(-.25, .25, -.17, .17, 0, .15, 'paint2', .008, K); h.box(-.25, .25, .17, .185, .15, .46, 'paint2', 0, K)
@@ -245,6 +245,11 @@ def tube_mortar(name, rgb, length, tilt=62):
 def bomb(h, M, r, mat='paint2'):
     l = r * 7.6
     h.lathe([(-l * .5, r * .9), (-l * .38, r * .9), (-l * .37, r * .3), (-l * .24, r * .32), (0, r), (l * .22, r), (l * .42, r * .5), (l * .5, 0)], 8, mat, M)
+
+
+def brandt60(name='Mortar60', rgb=mats.FRENCH):
+    """60 mm Brandt mle 1935, one with every French infantry company: barrel 0.724 m, 19.7 kg, 45 to 85 degrees (English Wikipedia)."""
+    return tube_mortar(name, rgb, .724, 60, .66)
 
 
 def grw34(): return tube_mortar('Mortar', mats.GREY, 1.143)
@@ -286,6 +291,6 @@ def wz36():
     return g.build()
 
 
-ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, legrw36=legrw36, wz36=wz36)
+ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, legrw36=legrw36, brandt60=brandt60, brandt60ro=lambda: brandt60('Mortar60Romanian', mats.ROMANIAN), wz36=wz36)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

@@ -101,6 +101,8 @@ leader	Soviet Union	SovietLeader
 man at rest	Germany	GermanRest
 man at rest	Poland	PolishRest
 man at rest	Soviet Union	SovietRest
+60 mm mortar	Romania	Mortar60Romanian
+60 mm mortar	*	Mortar60
 # Aircraft, as data/oob/air_units.tsv names them
 Ju 87	*	Ju87
 He 111	*	He111

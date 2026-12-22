@@ -21,7 +21,7 @@ def look(collection, kind=None):
             p.append((v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])[t])
         p = np.concatenate(p).astype(np.float32); g = np.cross(p[1::3] - p[::3], p[2::3] - p[::3])
         raws.append({'p': p, 'n': np.repeat(g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9), 3, 0)})
-    m = {'name': collection.name, 'kind': kind, 'lo': np.min([r['p'].min(0) for r in raws], 0), 'hi': np.max([r['p'].max(0) for r in raws], 0), 'levels': [{} for _ in raws]}
+    m = {**{k: collection[k] for k in ('aside', 'thin') if k in collection}, 'name': collection.name, 'kind': kind, 'lo': np.min([r['p'].min(0) for r in raws], 0), 'hi': np.max([r['p'].max(0) for r in raws], 0), 'levels': [{} for _ in raws]}
     told, n = io.StringIO(), len(finish.problems)
     with contextlib.redirect_stdout(told): finish.check(m, raws)
     bad = finish.problems[n:]; del finish.problems[n:]
@@ -29,13 +29,17 @@ def look(collection, kind=None):
     return bad
 
 
-if __name__ == '__main__':
+def run(folder):
+    """every line of a family's list whose script has make() and gives a Model of kit.py"""
     import sheet
     only, poor = [a for a in sheet.args() if a and a[0] != '-'], 0
-    for line in open(os.path.join(H, 'list')):
+    for line in open(os.path.join(folder, 'list')):
         w = line.split('#')[0].split()
         if not w: continue
         bpy.ops.wm.read_factory_settings(use_empty=True); told = io.StringIO()
         with contextlib.redirect_stdout(told): M = importlib.import_module(w[0][:-3]).make(*w[1:]); root = M.build() if not only or M.name in only else None
         if root: poor += bool(look(root))
     print('FAR', poor, 'to mend'); sys.exit(poor > 0)
+
+
+if __name__ == '__main__': run(H)

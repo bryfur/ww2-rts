@@ -31,7 +31,8 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> land, wood;                            // class; per cent under trees
     std::vector<uint8_t> river, great;                          // bit d: a river, a large one, lies between here and the neighbour d
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
-    std::vector<uint8_t> home;                                  // country in 1939; 0 is sea
+    std::vector<uint8_t> home;                                  // country when the war's file was written; 0 is sea. Whose it is by right now: Campaign::law
+    std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works built before the war, 0..100
     std::vector<uint8_t> road;                                  // how good the roads are, per cent of western Europe's
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
@@ -84,6 +85,7 @@ struct Nation {
     int16_t boldness = 150;                                     // attacks at this many per cent of the enemy's strength
     int16_t replace = 0;                                        // men a day a division gets back, supplied and at rest
     uint64_t foes = 0, friends = 0;                             // by country id
+    uint64_t opens = 0;                                         // whose troops may cross its land and stand on it, though it is no friend
     int32_t warSince = -1;                                      // hour
     int32_t dead = 0, prisoners = 0, interned = 0, tanksLost = 0, planesLost = 0;      // dead: killed and wounded
     int32_t scattered = 0;                                      // men of broken units who went home or hid
@@ -266,7 +268,7 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
@@ -324,6 +326,16 @@ struct Country {
     explicit operator bool() const { return files != nullptr; }
 };
 
+// A treaty that moves a border. Areas are those of map::World::areas.
+struct Terms {
+    std::vector<uint8_t> areas;                                 // handed over in this order
+    uint8_t from = 0, to = 0;
+    int days = 0;                                               // the last of them so many days from now; 0: all at once
+    enum Army : uint8_t { Keeps, Disbanded, Joins } army = Keeps;       // the troops standing there, and all of them when the country is no more: go home, are sent home, or serve the other
+};
+struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
+struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
+
 class Campaign {
 public:
     std::shared_ptr<const Ground> ground;
@@ -353,6 +365,10 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
+    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them.
+    struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
+    static constexpr int kClaim = 3;
+    std::vector<Claim> claims;
     int32_t hour = 0;                                           // since midnight, 1 September 1939
     int32_t version = 0;                                        // counts changes of ownership, for drawing
     uint64_t seed = 1;
@@ -370,7 +386,23 @@ public:
     Reply order(int unit, Mission m, int cell);
     void release(int unit);
     Reply entrain(int unit, int cell);                          // by rail
+    // Out of the line for three to six weeks, to be made up again: men, guns, tanks and the establishment of the day. It must stand
+    // by a railway of ours, well behind the front. march: hours until it is back, if the depots have what it lacks.
+    Reply considerRest(int unit) const;
+    Reply rest(int unit);
+    bool resting(int unit) const;                               // at that, or being turned into another kind
     Progress progress(int unit) const;
+    // Treaties (terms.cpp). settle() ends a war between the two if there is one, and hands the areas over; it asks nobody.
+    void settle(const Terms& t);
+    void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
+    void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
+    bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
+    std::vector<uint8_t> law;                                   // [square]: whose land by right; `owner` is who holds it
+    std::vector<uint8_t> holders;                               // [area]: who it was given to, or kAsBegun. Empty as long as nothing has changed
+    static constexpr uint8_t kAsBegun = 255;
+    std::vector<Handover> handovers;
+    std::vector<Guest> guests;
+    uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
     bool lendTo(int troop, int unit);                           // corps troops to a division; -1: back to the staff
     const Aid& aid(int unit) const { static const Aid none; return size_t(unit) < aid_.size() ? aid_[size_t(unit)] : none; }
     // A corps, an army or an army group. An army group passes its directive on to its armies.
@@ -422,6 +454,9 @@ private:
     // campaign.cpp
     void rebuild();
     void history();
+    void rights();
+    void handOver();
+    void goHome(Unit& u);
     void happen(size_t turn);
     void rest();
     bool firm(const Unit& u) const { return u.cut == 0 && u.state != State::Withdrawing && u.state != State::Routed; }
@@ -449,6 +484,8 @@ private:
     bool route(Unit& u, int to, bool avoid, int slack = 0) const;
     bool lineTo(int from, int to, uint8_t nation, std::vector<int32_t>& path) const;
     void arrive(Unit& u, int index);
+    bool crowded(int cell, const Unit& u, int most = 3) const;  // three divisions of its side fill a square; brigades count half
+    bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
     void retreat(int index, int from);
@@ -528,7 +565,8 @@ private:
 std::string dateOf(int day);                                    // 0 is 1 September 1939: "1 September 1939"
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
-std::shared_ptr<Ground> readGround(map::World& world, std::string& error);
+std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false);       // afresh: not from europe.squares
+bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes);
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder

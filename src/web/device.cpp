@@ -17,14 +17,15 @@ EM_JS(void, ww2_ask, (), {
             maxStorageBufferBindingSize: Math.min(a.limits.maxStorageBufferBindingSize, 2 ** 30 - 4) } });
         let n = 0;
         d.addEventListener('uncapturederror', e => { if (n++ < 20) err("validation: " + e.error.message); });
-        d.lost.then(l => { if (l.reason != 'destroyed') err('the graphics card is lost: ' + l.message); });
+        d.lost.then(l => { if (l.reason != 'destroyed') err('ww2: The browser has lost the graphics card, or taken it away.\nReload the page; what was saved is kept.\n' + l.message), _ww2_lost(); });
         Module.ww2Device = d;
         Module.ww2Card = ((a.info.description || a.info.device || a.info.architecture) + ' ' + a.info.vendor).trim();
         out('WebGPU: ' + Module.ww2Card + '; ' + want.join(', ') + '; ' + d.limits.maxTextureArrayLayers + ' layers');
         _ww2_start();
-    })().catch(e => err('ww2: ' + (e.message || e) + (e.stack || "")));
+    })().catch(e => { console.error(e); err('ww2: ' + (e.message || e)); });
 });
 
 static void (*start)() = nullptr;
 extern "C" EMSCRIPTEN_KEEPALIVE void ww2_start() { start(); }
+extern "C" EMSCRIPTEN_KEEPALIVE void ww2_lost() { emscripten_cancel_main_loop(); }        // every further frame would only throw
 void ww2Device(void (*then)()) { start = then, ww2_ask(); }

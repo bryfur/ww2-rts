@@ -33,7 +33,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     if (to < 0 || !g.land[size_t(to)]) return -1;
     uint8_t o = owner[size_t(to)];
     bool hostile = against(u.nation, o);
-    if (!hostile && !friends(u.nation, o)) return -1;                                   // neutral ground
+    if (!hostile && !passes(u.nation, o)) return -1;                                    // neutral ground, and nobody has opened it
     if (!u.held && g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
     const Type& t = types[size_t(u.type)];
     float h = 192.0f / float(std::max(5, t.speed)), road = float(std::max<int>(20, g.road[size_t(to)])) / 100;
@@ -48,7 +48,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     }
     h *= wheels ? 1 / road : 1 / std::sqrt(std::sqrt(road));           // men and horses mind bad roads less
     if (hostile) h *= wheels ? 1.7f : 1.08f;                                                            // blown culverts, felled trees, caution
-    if (hostile && enemies(u.nation, g.home[size_t(to)]) && g.fort[size_t(to)] > 20) h += float(g.fort[size_t(to)]) * 0.4f;      // bunkers have crews of their own
+    if (hostile && enemies(u.nation, law[size_t(to)]) && g.fort[size_t(to)] > 20) h += float(g.fort[size_t(to)]) * 0.4f;      // bunkers have crews of their own
     if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
     else if (g.river[size_t(from)] >> d & 1) h += hostile ? (wheels ? 2.5f : 1.5f) : 0.5f;
     return h;
@@ -118,6 +118,12 @@ int Campaign::landing(int cell, uint8_t n) const {
     return -1;
 }
 
+bool Campaign::crowded(int cell, const Unit& u, int most) const {
+    int half = 0;
+    for (int j : at(cell)) if (const Unit& o = units[size_t(j)]; &o != &u && friends(u.nation, o.nation)) half += o.start >= 9000 ? 2 : 1;
+    return half + (u.start >= 9000 ? 2 : 1) > most * 2;
+}
+
 void Campaign::move() {
     const Ground& g = *ground;
     for (size_t i = 0; i < units.size(); ++i) {
@@ -132,7 +138,7 @@ void Campaign::move() {
             if (!blocked) for (int j : at(to)) blocked |= enemies(u.nation, units[size_t(j)].nation);
             if (blocked) { u.path.clear(); continue; }          // the way has changed; its staff will find another
             // Three divisions fill a square; a fourth stops short of it, unless it only passes through.
-            if (u.path.size() == 1 && at(to).size() >= 4 && friends(u.nation, units[size_t(at(to)[0])].nation) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
+            if (u.path.size() == 1 && crowded(to, u) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
             u.next = to, u.gone = 0, u.path.pop_back();
         }
         int d = g.direction(u.cell, u.next);
@@ -151,7 +157,9 @@ void Campaign::move() {
         if (u.state == State::Withdrawing) h *= 0.8f;
         u.gone += int32_t(1000.0f / std::max(0.2f, h));         // thousandths of the step
         if (u.gone >= 1000) {
-            if (u.path.empty() && at(u.next).size() >= 4 && u.mission != Mission::Refuge && !enemies(u.nation, owner[size_t(u.next)])) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
+            // Roads and bridges take so many: behind five divisions the next one waits its turn, now and then one finds a gap.
+            if (!must && crowded(u.next, u, 5) && unit(int(i), 9) > 0.1f) { u.gone = 999; continue; }
+            if (u.path.empty() && crowded(u.next, u) && u.mission != Mission::Refuge) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
             arrive(u, int(i));
         }
     }
@@ -188,7 +196,7 @@ void Campaign::arrive(Unit& u, int i) {
 bool Campaign::lineTo(int from, int to, uint8_t n, std::vector<int32_t>& path) const {
     const Ground& g = *ground;
     path.clear();
-    auto open = [&](int c) { return track[size_t(c)] >= 100 && friends(n, owner[size_t(c)]) && (!war(n) || threat_[n].empty() || !threat_[n][size_t(c)]); };
+    auto open = [&](int c) { return track[size_t(c)] >= 100 && passes(n, owner[size_t(c)]) && (!war(n) || threat_[n].empty() || !threat_[n][size_t(c)]); };
     if (!g.rail[size_t(from)] || !open(from)) return false;
     search.start(g.size());
     search.set(from, 0, -1), search.push(0, from);
@@ -226,7 +234,7 @@ Reply Campaign::entrain(int i, int cell) {
             int qx = g.x(c) + x, qy = g.y(c) + y;
             if (std::max(std::abs(x), std::abs(y)) != r || qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
             int q = qy * g.w + qx;
-            if (g.rail[size_t(q)] && track[size_t(q)] >= 100 && friends(u.nation, owner[size_t(q)]) && !hostileNear(q, u.nation)) return q;
+            if (g.rail[size_t(q)] && track[size_t(q)] >= 100 && passes(u.nation, owner[size_t(q)]) && !hostileNear(q, u.nation)) return q;
         }
         return -1;
     };
@@ -260,7 +268,7 @@ void Campaign::ride(Unit& u) {
             u.gone += 25000 + (night() ? 5000 : 0);             // metres; military trains ran at about 30 km/h with their stops
             while (u.gone >= kCell && !u.path.empty()) {
                 int c = u.path.back();
-                bool open = track[size_t(c)] >= 100 && friends(u.nation, owner[size_t(c)]) && !hostileNear(c, u.nation);
+                bool open = track[size_t(c)] >= 100 && passes(u.nation, owner[size_t(c)]) && !hostileNear(c, u.nation);
                 if (!open || trains[size_t(c)] > 110) {         // cut ahead: get off here. Full: wait
                     u.gone = std::min(u.gone, kCell);
                     if (!open) u.train = Rail::Unloading, u.wait = int16_t(load / 2);

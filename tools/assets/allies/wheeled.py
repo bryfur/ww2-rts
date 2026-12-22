@@ -52,9 +52,13 @@ def boards(m, pts, along, n, mat='dark', w=.008):
             t = i / n; p, q = a.lerp(d, t), b.lerp(c, t); s = (d - a).normalized() * w / 2; m.poly([p - s + nr, q - s + nr, q + s + nr, p + s + nr])
 
 
-def bed(m, x0, x1, w, z, side, planks=3, t=.035, floor_planks=9, front=0.0, mat='paint', posts=3, tail=True):
+BED = 'paint'           # what load beds are made of; a wreck shows the burnt wood (wreck.py)
+
+
+def bed(m, x0, x1, w, z, side, planks=3, t=.035, floor_planks=9, front=0.0, mat=None, posts=3, tail=True):
     """a load bed with drop sides: floor at z, boards `side` high, iron straps. x0 the rear end, x1 the front"""
-    with m.last(): m.box(x0, x1, -w, w, z - .09, z + side, False)
+    mat = mat or BED
+    with m.last(), m.of(mat): m.box(x0, x1, -w, w, z - .09, z + side, False)
     with m.of(mat):
         with m.core(): m.box(x0, x1, -w, w, z - .09, z)
         with m.core(2):

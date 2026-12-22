@@ -19,6 +19,7 @@ class Move:
     def __init__(self, poses, seconds, metres=0.0, loop=True):
         self.poses, self.seconds, self.metres, self.loop = poses, seconds, metres, loop
         self.solved = None
+        self.more = {}                          # further properties: from, to, event...
 
     def solve(self):
         if self.solved is None:
@@ -1666,8 +1667,8 @@ def _(t):                                       # on a knee, takes a round from 
     return p
 
 
-@move('LoadHigh', 4.4)
-def _(t):                                       # standing, lifts a heavy round from the side to a breech at 1.26 m and rams it home
+def lifting(t, high):
+    """Standing, lifts a heavy round from the side to a breech so high and rams it home."""
     p = Pose()
     k = shell_cycle(t)
     low = float(smooth(0.82, 1.0, t) + smooth(0.18, 0.0, t))
@@ -1675,17 +1676,27 @@ def _(t):                                       # standing, lifts a heavy round 
     yaw = -50 * (1 - k)
     plant(p, 0, 0.22 + 0.04 * k, 0.15, yaw=0), plant(p, 1, -0.18, -0.19, yaw=-32)
     p.hips, p.hipr = V(0.02 + 0.10 * push, -0.04, 0.905 - 0.13 * low), rot(yaw * 0.5, 3 + 14 * low + 5 * push)
-    p.spine = V(yaw * 0.5, 4 + 24 * low - 4 * k + 7 * push, 0)
-    p.head = V(yaw, 4 + 16 * low, 0)
+    p.spine = V(yaw * 0.5, 4 + 24 * low - (4 + 22 * (high - 1.26)) * k + 7 * push, 0)
+    p.head = V(yaw, 4 + 16 * low - 30 * (high - 1.26) * k, 0)
     p.knee = [V(1, 0.25, 0), V(1, -0.45, 0)]
     d, l = rot(yaw) @ V(1, 0, 0), rot(yaw) @ V(0, 1, 0)
-    c = d * (0.36 + 0.10 * k + 0.17 * push) + V(0, 0, 1.26 * k + (0.98 - 0.36 * low) * (1 - k))
+    c = d * (0.36 + 0.10 * k + 0.17 * push) + V(0, 0, high * k + (0.98 - 0.36 * low) * (1 - k))
     p.prop, p.propr = c, rot(yaw)
     p.hand = [(c - d * 0.04 + l * 0.085 - V(0, 0, 0.02), d * 0.75 - l * 0.35 - V(0, 0, 0.25), V(0, 0, 1) + d * 0.3), (c - d * 0.17 - l * 0.085, d * 0.85 + l * 0.3, V(0, 0, 1) - l * 0.2)]
     p.elbow = [V(-0.3, 0.8, -1), V(-0.5, -0.9, -0.6)]
     p.open = [0.15, 0.15]
     sling(p, 1)
     return p
+
+
+@move('LoadHigh', 4.4)
+def _(t):
+    return lifting(t, 1.26)
+
+
+@move('LoadUp', 4.6)
+def _(t):                                       # from the ground up to the breech of an 88 mm, 76 mm or 75 mm anti-aircraft gun: 1.42 to 1.62 m
+    return lifting(t, 1.52)
 
 
 @move('ServeLow', 3.0)
@@ -1713,3 +1724,8 @@ def _(t):                                       # standing at the sight, the whe
     p.open = [0.0, 0.0]
     sling(p, 1)
     return p
+
+
+import fight                                    # noqa: E402  more movements, built on these
+import life                                     # noqa: E402
+import work                                     # noqa: E402

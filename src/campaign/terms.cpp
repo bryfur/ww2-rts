@@ -1,0 +1,101 @@
+// What governments agree on, carried out: land that changes its owner by treaty, armies that go home, are disbanded or join
+// another's, peace between two countries, and troops that may cross a country which does not resist. Who agrees to what, and why,
+// is decided elsewhere (src/states); nothing here happens by itself.
+#include "campaign.hpp"
+#include <algorithm>
+
+namespace campaign {
+
+// Whose the land is by right, square by square: as the war began, but for the areas that have changed hands since.
+void Campaign::rights() {
+    const Ground& g = *ground;
+    law = g.home;
+    if (holders.empty() || g.area.size() != g.size()) return;
+    for (int c : g.landCells) if (const uint8_t a = g.area[size_t(c)]; a < holders.size() && holders[a] != kAsBegun) law[size_t(c)] = holders[a];
+    edge_.clear();                                              // borders are somewhere else now
+}
+
+void Campaign::allow(uint8_t land, uint8_t guest, bool yes) {
+    if (land == guest) return;
+    const uint64_t bit = 1ull << guest;
+    nations[land].opens = yes ? nations[land].opens | bit : nations[land].opens & ~bit;
+}
+
+// The two fight no more. What each still holds of the other's goes back, unless it is handed over: say so with settle().
+void Campaign::peace(uint8_t a, uint8_t b) {
+    if (!enemies(a, b)) return;
+    nations[a].foes &= ~(1ull << b), nations[b].foes &= ~(1ull << a);
+    for (uint8_t n : {a, b}) if (!nations[n].foes) nations[n].warSince = -1;
+    for (int c : ground->landCells) {
+        uint8_t& o = owner[size_t(c)];
+        if ((o == a && law[size_t(c)] == b) || (o == b && law[size_t(c)] == a)) o = law[size_t(c)], ++version;
+    }
+    allow(a, b, true), allow(b, a, true);                       // until everybody has marched home
+    guests.push_back({hour + 24 * 30, a, b});
+    for (Unit& u : units) if ((u.nation == a || u.nation == b) && !u.gone_() && !war(u.nation)) {
+        u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
+        if (u.inField() && law[size_t(u.cell)] != u.nation) goHome(u);
+    }
+    rebuild();
+}
+
+// To the nearest square of its own country with room for it.
+void Campaign::goHome(Unit& u) {
+    const Ground& g = *ground;
+    int best = -1;
+    double far = 1e18;
+    for (int c : g.landCells) if (law[size_t(c)] == u.nation && friends(u.nation, owner[size_t(c)]) && !crowded(c, u)) if (const double m = g.metres(c, u.cell); m < far) far = m, best = c;
+    if (best < 0) return;
+    u.mission = Mission::Withdraw, u.target = best, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.detached = std::max(u.detached, hour + 24 * 20);
+}
+
+void Campaign::settle(const Terms& t) {
+    peace(t.from, t.to);
+    if (holders.empty()) holders.assign(256, kAsBegun);
+    allow(t.from, t.to, true), allow(t.to, t.from, true);
+    // Zone by zone in the order given, the last at the end of the time; at once when there is none.
+    const int n = int(t.areas.size()), last = hour + t.days * 24;
+    for (int k = 0; k < n; ++k) handovers.push_back({hour + t.days * 24 * (k + 1) / n, t.areas[size_t(k)], t.from, t.to, t.army});
+    guests.push_back({last + 24 * 30, t.from, t.to});
+    handOver();
+}
+
+void Campaign::handOver() {
+    bool moved = false;
+    std::vector<Handover> later;
+    for (const Handover& h : handovers) {
+        if (hour < h.hour) { later.push_back(h); continue; }
+        moved = true, holders[h.area] = h.to;
+        std::vector<uint8_t> in(ground->size());
+        for (int c : ground->landCells) if (ground->area[size_t(c)] == h.area && law[size_t(c)] == h.from) {
+            in[size_t(c)] = 1, law[size_t(c)] = h.to;
+            if (owner[size_t(c)] == h.from) owner[size_t(c)] = h.to, ++version;        // a third country that holds it by arms goes on holding it
+        }
+        bool left = false;                                      // has the country any land after this?
+        for (int c : ground->landCells) left |= law[size_t(c)] == h.from;
+        for (const Handover& o : handovers) if (&o != &h && o.from == h.from && hour < o.hour) left = true;
+        Nation &a = nations[h.from], &b = nations[h.to];
+        for (Unit& u : units) if (u.nation == h.from && !u.gone_() && u.state != State::Away && (!left || (u.cell >= 0 && in[size_t(u.cell)]))) {
+            if (h.army == Terms::Joins) {
+                a.start -= u.start, b.start += u.start;
+                int hq = -1;                                    // the nearest staff of its new army
+                for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].nation == h.to && hqs[k].level <= 2 && hqs[k].cell >= 0 && (hq < 0 || ground->metres(hqs[k].cell, u.cell) < ground->metres(hqs[size_t(hq)].cell, u.cell))) hq = int(k);
+                u.nation = h.to, u.hq = int16_t(hq), u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.held = false;
+            } else if (h.army == Terms::Keeps && left) goHome(u);
+            else {                                              // sent home: neither killed nor taken, and the weapons stay where the land is
+                a.start -= u.start;
+                u.men = 0, u.tanks = u.broken = u.guns = 0, u.lost = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;
+                u.train = Rail::None, u.state = State::Disbanded;
+            }
+        }
+        if (!left) {
+            for (Wing& w : wings) if (w.nation == h.from) { if (h.army == Terms::Joins) w.nation = h.to; else w.planes = 0; }
+            a.foes = 0, a.friends = 0, a.warSince = -1, a.fallen = true;               // there is no such country any more
+            for (Nation& o : nations) o.foes &= ~(1ull << h.from), o.friends &= ~(1ull << h.from);
+        }
+    }
+    handovers = std::move(later);
+    std::erase_if(guests, [&](const Guest& q) { if (hour < q.until) return false; allow(q.a, q.b, false), allow(q.b, q.a, false); return true; });
+    if (moved) edge_.clear(), rebuild();
+}
+}  // namespace campaign

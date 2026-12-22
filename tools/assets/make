@@ -2,7 +2,7 @@
 # Make every model whose script (or anything it uses) has changed, then pack them all for the game:
 #   tools/assets/make                  # all families; the result is out/assets/models.pack
 #   tools/assets/make axis men         # only these; the result is out/assets/axis+men.pack
-#   tools/assets/make --install        # and put the file with the map data on bryan-cc and fpga (tools/dev/release takes it to bryan-ld)
+#   tools/assets/make --install        # and put the file with the map data on bryan-cc; tools/dev/plays, window-test and release take out/assets/models.pack of their tree
 #   tools/assets/make --force axis     # again, changed or not
 #   tools/assets/make --pack           # only pack what is there
 #   tools/assets/make --borrow         # take over what the same scripts have made already in the trees beside this one (../a-*), then the rest
@@ -73,7 +73,7 @@ pack = f"out/assets/{'+'.join(families) if args else 'models'}.pack"    # some f
 if args and '--install' in flags: sys.exit('only the whole is installed')
 if subprocess.run(['tools/dev/run', 'python3', 'tools/assets/common/pack.py', os.path.abspath(pack), *wm]).returncode: sys.exit('not packed')
 if '--install' in flags:
-    for host, to in (('bryan-cc', '/home/bryan/ww2-data'), ('fpga', '/home/bryan/ww2-data/out')):
+    for host, to in (('bryan-cc', '/home/bryan/ww2-data'),):
         r = subprocess.run(['ssh', host, f'cp {os.path.abspath("out/assets/models.pack")} {to}/models.pack.new && mv {to}/models.pack.new {to}/models.pack'] if os.uname().nodename != host
                            else ['bash', '-c', f'cp out/assets/models.pack {to}/models.pack.new && mv {to}/models.pack.new {to}/models.pack'])
         print(host, 'has it' if r.returncode == 0 else 'does NOT have it')

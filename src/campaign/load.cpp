@@ -174,6 +174,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     std::map<std::string, int> typeAt;
     for (auto& r : d.rows) {
         Type y;
+        y.id = d.text(r, "type");
         y.name = d.text(r, "name").empty() ? d.text(r, "type") : d.text(r, "name"), y.nation = nation(d.text(r, "nation"));
         y.men = int(d.number(r, "men", 0)), y.horses = int(d.number(r, "horses", 0)), y.trucks = int(d.number(r, "trucks", 0)), y.tanks = int(d.number(r, "tanks", 0));
         y.guns = int(d.number(r, "guns", 0)), y.antiTank = int(d.number(r, "at_guns", 0)), y.battalions = int(d.number(r, "battalions", 0));

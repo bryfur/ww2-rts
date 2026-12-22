@@ -62,7 +62,7 @@ area(scenario)                                  # joins the battle to the map
 target_link_libraries(scenario PUBLIC sim worldmap)
 area(nation)                                    # an economy: depends on nothing
 area(campaign)                                  # the whole theatre
-target_link_libraries(campaign PUBLIC sim nation worldmap)
+target_link_libraries(campaign PUBLIC scenario sim nation worldmap)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
 target_link_libraries(sound PUBLIC sim worldmap)
 

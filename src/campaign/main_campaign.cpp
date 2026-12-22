@@ -1,5 +1,7 @@
 // Runs the war in Europe from 1 September 1939 by itself and compares it with history.
+//   campaign --sectors N [--hours H] [--days D]     N sectors as company battles, against the theatre's own rules
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
+#include "battlefield.hpp"
 #include "campaign.hpp"
 #include "savefile.hpp"
 #include "map/world.hpp"
@@ -167,6 +169,7 @@ int main(int argc, char** argv) {
     int runs = 50, days = 63, threads = 5;
     uint64_t seed = 1;
     bool log = false, list = false;
+    int sectors = 0, hours = 12;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -179,6 +182,8 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
         else if (a == "--units") list = true;
+        else if (a == "--sectors") sectors = std::max(1, atoi(value()));
+        else if (a == "--hours") hours = std::max(1, atoi(value()));
         else if (a == "--watch") eye = value(), log = true;
         else if (a == "--map") pictures = value(), log = true;
         else if (a == "--save") save = value(), log = true;
@@ -232,6 +237,50 @@ int main(int argc, char** argv) {
         if (keep) *keep = std::move(c);
     };
     auto day = [](int h) { return h < 0 ? 0 : h / 24 + 1; };    // of September; 31 is 1 October
+
+    // Opens sectors as company battles in the first days of the war, fights them out, and compares each with what the theatre's own
+    // rules make of the same divisions over the same hours.
+    if (sectors) {
+        battlefield::Layout layout;
+        if (!battlefield::readLayout(files.oob, start, layout, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+        Campaign c = start;
+        c.seed = seed;
+        double men[2][2] = {}, held[2] = {};
+        int done = 0;
+        for (int d = 0; done < sectors && c.hour < days * 24; ++d) {
+            while (c.hour < 5 + 24 * d || c.hour % 24 != 6) c.step();
+            auto all = battlefield::clashes(c, places.germany);
+            for (size_t i = 0; i < all.size() && i < 2 && done < sectors; ++i, ++done) {
+                auto& k = all[i];
+                Campaign here = c, theirs = c;
+                t0 = Clock::now();
+                auto f = battlefield::raise(world, layout, here, k, error);
+                if (!f.battle) { printf("%s\n", error.c_str()); continue; }
+                double build = since(t0);
+                size_t companies = f.battle->companies.size();
+                t0 = Clock::now();
+                for (int h = 0; h < hours * 60; ++h) f.battle->step();
+                double fought = since(t0);
+                auto o = battlefield::settle(here, f.tie, *f.battle);
+                for (int h = 0; h < hours; ++h) here.step(), theirs.step();
+                here.close(o);
+                printf("%s, %02d:00, %s: %zu companies, ground %.1f s, %d hours fought in %.1f s\n", dateOf(c.hour / 24).c_str(), c.hour % 24, c.place(k.cell).c_str(), companies, build, hours, fought);
+                for (auto& n : f.notes) printf("    %s\n", n.c_str());
+                bool stood[2] = {};
+                for (auto& q : f.tie.forces) {
+                    const Unit &b = here.units[size_t(q.unit)], &t = theirs.units[size_t(q.unit)];
+                    const bool def = std::find(k.defenders.begin(), k.defenders.end(), q.unit) != k.defenders.end();
+                    printf("  %-34s %6d men %3d tanks  battle: lost %5d men %3d tanks, cohesion %4d%s   theatre: lost %5d men %3d tanks, cohesion %4d%s\n", b.name.c_str(), q.men, q.tanks,
+                        q.men - b.men, q.tanks - b.tanks, b.cohesion, def && b.cell != q.cell ? ", gave way" : "", q.men - t.men, q.tanks - t.tanks, t.cohesion, def && t.cell != q.cell ? ", gave way" : "");
+                    men[def][0] += q.men - b.men, men[def][1] += q.men - t.men;
+                    if (def) stood[0] |= b.cell == q.cell, stood[1] |= t.cell == q.cell;
+                }
+                held[0] += stood[0], held[1] += stood[1];
+            }
+        }
+        printf("%d sectors. Attackers lost %.0f men in the battles and %.0f by the theatre's rules, defenders %.0f and %.0f; the defence stood in %.0f and %.0f\n", done, men[0][0], men[0][1], men[1][0], men[1][1], held[0], held[1]);
+        return 0;
+    }
 
     if (log) {
         Marks m;

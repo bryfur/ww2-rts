@@ -6,7 +6,7 @@ cd "$(dirname "$(readlink -f "$0")")/../.."
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT
 for p in ww2 ww2-webgpu; do
   mkdir "$T/$p"
-  WW2_MODELS=/none timeout 150 out/$p --size 320x180 --samples 4 --fair --still --no-battle --shot "$T/$p/village.png:18.905:50.975:700" --shot "$T/$p/europe.png:20:52:5200000" > "$T/$p.txt" 2>&1 &
+  WW2_MODELS=/none timeout 360 out/$p --size 320x180 --samples 4 --fair --still --no-battle --shot "$T/$p/village.png:18.905:50.975:700" --shot "$T/$p/europe.png:20:52:5200000" > "$T/$p.txt" 2>&1 &
 done
 wait
 grep -h "\.png" "$T"/*.txt | cut -c1-120

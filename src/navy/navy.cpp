@@ -28,8 +28,10 @@ const char* words(Cause c) {
     return w[int(c)];
 }
 
-float Navy::chance(int who, int purpose, int k) const {
-    uint64_t h = seed_ * 0x9e3779b97f4a7c15ull ^ (uint64_t(uint32_t(hour)) << 32 | uint32_t(who)) * 0xbf58476d1ce4e5b9ull ^ (uint64_t(uint32_t(purpose + 7000)) << 32 | uint32_t(k)) * 0x94d049bb133111ebull;
+float Navy::lot(int who, int purpose, int k) const { return roll(0x5ea, who, purpose, k); }
+float Navy::chance(int who, int purpose, int k) const { return roll(uint32_t(hour), who, purpose, k); }
+float Navy::roll(uint32_t when, int who, int purpose, int k) const {
+    uint64_t h = seed_ * 0x9e3779b97f4a7c15ull ^ (uint64_t(when) << 32 | uint32_t(who)) * 0xbf58476d1ce4e5b9ull ^ (uint64_t(uint32_t(purpose + 7000)) << 32 | uint32_t(k)) * 0x94d049bb133111ebull;
     h ^= h >> 30, h *= 0xbf58476d1ce4e5b9ull, h ^= h >> 27, h *= 0x94d049bb133111ebull, h ^= h >> 31;
     return float(h >> 40) / 16777216.0f;
 }
@@ -80,7 +82,7 @@ int Navy::sight(Point p, int h) const {
     const int area = (p.x / 150000 + 100) * 1000 + p.y / 150000 + 100, wide = (p.x / 300000 + 100) * 1000 + p.y / 300000 + 100;
     for (auto& [a, m] : clear_) if (a == area) return m;
     double m = 24000;
-    const float luck = [&] { Navy k; k.seed_ = seed_, k.hour = h / 12 * 12; return k.chance(wide, 1); }();
+    const float luck = lot(wide, 1, h / 12);
     if (book->weather) {
         const map::Sky k = book->weather->at(h + 0.5, (p.x / 150000 + 0.5) * 150000, (p.y / 150000 + 0.5) * 150000);
         if (k.snowing()) m = 3000;
@@ -393,8 +395,8 @@ void Navy::sail(const Shore& s, int k) {
         head(s, k, t.at, -1);
         return;
     default: {                                                  // up and down about the place
-        const double a = int(chance(k, 2) * 8) * kPi / 4, r = t.reach * 0.75;
         const Point here = along(q, q.gone);
+        const double r = t.reach * 0.75, line = int(lot(k, 2, hour / 24) * 8) * kPi / 8, off = std::cos(line) * (double(here.x) - t.at.x) + std::sin(line) * (double(here.y) - t.at.y), a = off > 0 ? line + kPi : line;       // along one line for a day, to its farther end
         bool hot = false;
         for (int n = 0; n < 8; ++n) {
             const double b = a + n * kPi / 4;
@@ -497,7 +499,7 @@ int Navy::haven(const Shore& s, int k, bool neutral) const {
         const bool ours = o == q.nation, friends = s.lets(q.nation, o);
         if (neutral ? friends || s.war(o) : !friends) continue;
         // To a friend's port only when there is none of one's own near by.
-        if (const double d = apart(p.at, here) * (ours ? 1 : 1.6) * (neutral ? 0.6 + 0.8 * chance(k, 9, int(i)) : 1) + (p.size < 2 ? 60000 : 0); d < far) far = d, best = int(i);
+        if (const double d = apart(p.at, here) * (ours ? 1 : 1.6) * (neutral ? 0.6 + 0.8 * lot(k, 9, int(i)) : 1) + (p.size < 2 ? 60000 : 0); d < far) far = d, best = int(i);
     }
     return best;
 }

@@ -302,6 +302,8 @@ public:
 private:
     friend struct Tactics;
     float chance(int who, int purpose, int k = 0) const;        // 0..1, a function of its arguments, the seed and the hour
+    float lot(int who, int purpose, int k = 0) const;           // the same at every hour: put the day into k where it should change with it
+    float roll(uint32_t when, int who, int purpose, int k) const;
     uint64_t seed_ = 1;
     // navy.cpp
     void arrive(const Shore& s, int q);

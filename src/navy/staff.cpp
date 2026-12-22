@@ -66,7 +66,7 @@ void Navy::think(const Shore& s, int k) {
         double way = 1e18;
         if (near >= 0) { Water::Ship a; a.shut = shut(s, me), a.draught = 30, a.length = 80; const auto p = book->water.way(here, book->ports[size_t(near)].lane.empty() ? book->ports[size_t(near)].at : book->ports[size_t(near)].lane.front(), a); way = 0; for (size_t i = 0; i + 1 < p.size(); ++i) way += apart(p[i], p[i + 1]); if (p.empty()) way = 1e18; }
         const bool can = near >= 0 && way / 1852 < miles(q) * 0.8 && hull > 650 && engine > 600;
-        const bool dares = chance(q.ships[0], 100, 0) < 0.55f;  // two of five did
+        const bool dares = lot(q.ships[0], 100, 0) < 0.55f;  // two of five did
         // A submarine at sea does not go because the land behind it is lost: it stays out while it can.
         if (q.sea() && q.kind == Kind::Submarine && hull > 600 && engine > 600 && miles(q) > book->classes[size_t(ships[size_t(q.ships[0])].type)].range * 45 / 100 && hour - q.sailed < 24 * 12) return;
         Task t;
@@ -90,7 +90,7 @@ void Navy::think(const Shore& s, int k) {
         for (auto& p : book->ports) great |= !p.station && p.size >= 3 && holder(s, p) == me && book->basin(p.at) == sea_;
         const bool worn = hull < 750 || engine < 700 || miles(q) < c.range * 45 / 100 || hour - q.sailed > 24 * 9;
         if (sea_ >= 0 && book->basin(here) == sea_ && theirs > 5 * mine && ((!great && worn) || hull < 600)) {
-            const bool dares = hull > 700 && engine > 700 && miles(q) > 1400 && chance(q.ships[0], 100, 0) < 0.6f;
+            const bool dares = hull > 700 && engine > 700 && miles(q) > 1400 && lot(q.ships[0], 100, 0) < 0.6f;
             int friendPort = -1;
             double far = 1e18;
             for (size_t p = 0; dares && p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && holder(s, e) != me && s.allied(me, holder(s, e))) if (const double d = apart(e.at, here); d < far) far = d, friendPort = int(p);
@@ -198,12 +198,12 @@ void Navy::think(const Shore& s, int k) {
         if (q.kind == Kind::Submarine && !(q.sea() && q.task.order != Order::Stay)) {
             int best = -1; double v = 0;
             const int base = book->basin(home.at);
-            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > c.range * 0.3 || (b >= 0 && b != base && (book->basins[size_t(b)].closed || (base >= 0 && book->basins[size_t(base)].closed == 2)))) continue; if (const double w = e.size * (0.5 + chance(k, 102, int(p))) / (1 + d / 900); w > v) v = w, best = int(p); }
+            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > c.range * 0.3 || (b >= 0 && b != base && (book->basins[size_t(b)].closed || (base >= 0 && book->basins[size_t(base)].closed == 2)))) continue; if (const double w = e.size * (0.5 + lot(k, 102, int(p) + hour / 48 * 512)) / (1 + d / 900); w > v) v = w, best = int(p); }
             // Off the ways that lead there, clear of the harbours themselves and of narrow water, where the hunters are.
             const double far = c.range > 5000 ? 380000 : 160000;
             for (int n = 0; best >= 0 && n < 14; ++n) {
                 const Point e = book->ports[size_t(best)].lane.empty() ? book->ports[size_t(best)].at : book->ports[size_t(best)].lane.front();
-                const int w = book->water.nearest({e.x + int32_t((chance(k, 103, n) - 0.5f) * 2 * far), e.y + int32_t((chance(k, 104, n) - 0.5f) * 2 * far)}, 3);
+                const int w = book->water.nearest({e.x + int32_t((lot(k, 103, n + hour / 24 * 16) - 0.5f) * 2 * far), e.y + int32_t((lot(k, 104, n + hour / 24 * 16) - 0.5f) * 2 * far)}, 3);
                 if (w < 0) continue;
                 const Point m = book->water.middle(w);
                 bool clear = true;
@@ -214,20 +214,20 @@ void Navy::think(const Shore& s, int k) {
             }
         }
         // Mines before the enemy's harbours: small submarines at any time, destroyers in the long nights of winter. How often is ours.
-        if (q.port >= 0 && c.mines > 0 && hull > 850 && (q.kind == Kind::Submarine ? chance(k, 110, hour / 48) < 0.22f : q.kind == Kind::Destroyer && c.knots >= 33 && (calendar::monthOf(hour / 24) % 12 >= 9 || calendar::monthOf(hour / 24) % 12 <= 1) && ours > 25 && chance(k, 110, hour / 72) < 0.2f)) {
+        if (q.port >= 0 && c.mines > 0 && hull > 850 && (q.kind == Kind::Submarine ? lot(k, 110, hour / 48) < 0.22f : q.kind == Kind::Destroyer && c.knots >= 33 && (calendar::monthOf(hour / 24) % 12 >= 9 || calendar::monthOf(hour / 24) % 12 <= 1) && ours > 25 && lot(k, 110, hour / 72) < 0.2f)) {
             int best = -1; double v = 0;
-            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > std::min(q.kind == Kind::Submarine ? 900 : 380, c.range * 3 / 10) || (b >= 0 && b != sea && book->basins[size_t(b)].closed)) continue; if (const double w = (0.4 + chance(k, 111, int(p) + hour / 72 * 512)) * e.size; w > v) v = w, best = int(p); }
+            for (size_t p = 0; p < book->ports.size(); ++p) if (const Port& e = book->ports[p]; !e.station && e.size >= 3 && s.enemies(me, holder(s, e))) { const double d = apart(home.at, e.at) / 1852; const int b = book->basin(e.at); if (d > std::min(q.kind == Kind::Submarine ? 900 : 380, c.range * 3 / 10) || (b >= 0 && b != sea && book->basins[size_t(b)].closed)) continue; if (const double w = (0.4 + lot(k, 111, int(p) + hour / 72 * 512)) * e.size; w > v) v = w, best = int(p); }
             if (best >= 0) {
                 const Point e = book->ports[size_t(best)].lane.empty() ? book->ports[size_t(best)].at : book->ports[size_t(best)].lane.front();
-                for (int n = 0; n < 10; ++n) if (const int w = book->water.nearest({e.x + int32_t((chance(k, 112, n) - 0.5f) * 36000), e.y + int32_t((chance(k, 113, n) - 0.5f) * 36000)}, 3); w >= 0) { idea(Order::Lay, book->water.middle(w), 0, Why::Mines, 66); break; }
+                for (int n = 0; n < 10; ++n) if (const int w = book->water.nearest({e.x + int32_t((lot(k, 112, n + hour / 72 * 16) - 0.5f) * 36000), e.y + int32_t((lot(k, 113, n + hour / 72 * 16) - 0.5f) * 36000)}, 3); w >= 0) { idea(Order::Lay, book->water.middle(w), 0, Why::Mines, 66); break; }
             }
         }
         // Otherwise the sea before its own port: two ships' companies of three keep watch, the third rests.
         if (q.kind != Kind::Battleship && q.kind != Kind::Carrier && q.kind != Kind::Submarine && q.kind != Kind::CoastShip && q.kind != Kind::Minelayer && sea >= 0 && !needs_.empty() && needs_[me][size_t(sea)] > 0) {
             const Point mouth = home.lane.empty() ? home.at : home.lane.front();
             const double r = q.kind == Kind::FastBoat ? 25000 : q.kind == Kind::Cruiser ? 90000 : 50000;
-            const double a = chance(k, 105, hour / 96) * 6.2832;
-            if (const int w = book->water.nearest({int32_t(mouth.x + std::cos(a) * r), int32_t(mouth.y + std::sin(a) * r)}, 15); w >= 0) idea(q.kind == Kind::Escort || q.kind == Kind::Minesweeper ? Order::Hunt : Order::Patrol, book->water.middle(w), int(r / 2), Why::Home, (chance(k, 106, hour / 72) < 0.55f ? 36 : 18) * (1.15 - share(sea)));
+            const double a = lot(k, 105, hour / 96) * 6.2832;
+            if (const int w = book->water.nearest({int32_t(mouth.x + std::cos(a) * r), int32_t(mouth.y + std::sin(a) * r)}, 15); w >= 0) idea(q.kind == Kind::Escort || q.kind == Kind::Minesweeper ? Order::Hunt : Order::Patrol, book->water.middle(w), int(r / 2), Why::Home, (lot(k, 106, hour / 72) < 0.55f ? 36 : 18) * (1.15 - share(sea)));
         }
         // To another sea, where his navy is weaker against what is there. Seldom, and only what counts.
         if (major(q.kind) && q.port >= 0 && (hour / 24 + k) % 5 == 0 && (hour + k * 7) % 24 < 3 && sea >= 0 && !needs_.empty()) {
@@ -241,13 +241,13 @@ void Navy::think(const Shore& s, int k) {
         // Peace: a day at sea now and then, by daylight, before its own port.
         const Port& home = book->ports[size_t(q.home)];
         const Point mouth = home.lane.empty() ? home.at : home.lane.front();
-        if (q.port >= 0 && hour % 24 >= 5 && hour % 24 <= 9 && q.kind != Kind::Auxiliary && chance(k, 107, hour / 24) < 0.05f) { const double a = chance(k, 108, hour / 24) * 6.2832; if (const int w = book->water.nearest({int32_t(mouth.x + std::cos(a) * 40000), int32_t(mouth.y + std::sin(a) * 40000)}, 12); w >= 0) idea(Order::Train, book->water.middle(w), 20000, Why::Peace, 60); }
+        if (q.port >= 0 && hour % 24 >= 5 && hour % 24 <= 9 && q.kind != Kind::Auxiliary && lot(k, 107, hour / 24) < 0.05f) { const double a = lot(k, 108, hour / 24) * 6.2832; if (const int w = book->water.nearest({int32_t(mouth.x + std::cos(a) * 40000), int32_t(mouth.y + std::sin(a) * 40000)}, 12); w >= 0) idea(Order::Train, book->water.middle(w), 20000, Why::Peace, 60); }
         if (q.sea() && q.task.order == Order::Train && out < 30) idea(Order::Train, q.task.at, q.task.reach, Why::Peace, 40);
         if (q.sea() && q.task.order != Order::Train && q.task.order != Order::Stay && out < 60) ideas.push_back({q.task, Why::Peace, 50});
     }
     // What it is about already has the advantage: orders cost time, and nobody likes to be sent back and forth.
     for (auto& i : ideas) if (i.task.order == q.task.order && q.task.order != Order::Stay && (apart(i.task.at, q.task.at) < 60000 || i.task.port == q.task.port)) i.value += 12;
-    for (auto& i : ideas) if (i.task.order != Order::Stay) i.value += (chance(q.ships[0], 109, int(i.task.order) + hour / 24 * 16) - 0.5f) * 14;
+    for (auto& i : ideas) if (i.task.order != Order::Stay) i.value += (lot(q.ships[0], 109, int(i.task.order) + hour / 24 * 16) - 0.5f) * 14;
     size_t best = 0;
     for (size_t i = 1; i < ideas.size(); ++i) if (ideas[i].value > ideas[best].value) best = i;
     const Idea& w = ideas[best];

@@ -518,6 +518,7 @@ void Ui::desk(app::Game& g) {
     if (!open_.empty() && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == open_; })) open_.clear();
     for (auto& q : g.papers) {
         if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+        if (q.quiet) { put_[q.id] = 2; continue; }               // he has begun it himself: it lies there, and calls nobody
         if (!put_.count(q.id)) {
             put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);
             call(g, q.id.starts_with("aim:") ? q.title : q.from + ": " + q.title, q.kind == app::Paper::Question ? "Answer by " + dateOf(q.due / 24) + "." : "", {}, DeskPaper), wirePaper_ = q.id;

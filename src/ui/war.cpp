@@ -125,7 +125,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     pencils_.clear(), course_ = asking_ = -1;
-    skies_ = waters_ = tonight_ = false, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    skies_ = waters_ = tonight_ = couldOpen_ = false, couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
@@ -498,7 +498,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
     drawOthers(p, g), drawWarGrips(p, g);
-    clockSheet(p, g), traySheet(p, g), telegram(p, g);
+    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), telegram(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
@@ -524,6 +524,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (end_) endSheet(p, g);
     if (day_) daySheet(p, g);
     if (tonight_) tonightSheet(p, g);
+    if (couldOpen_) couldSheet(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
     if (menu_) menuSheet(p, g);

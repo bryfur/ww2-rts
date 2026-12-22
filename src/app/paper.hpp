@@ -30,6 +30,7 @@ struct Paper {
     struct Entry { std::string text, source; bool placed = false; double x = 0, y = 0; };
     std::vector<Entry> entries;                                 // of a notice or the record: below the text, each with where it is known from and, if it is one place, where that lies
     int standing = 0;                                           // the answer that holds without one
+    bool quiet = false;                                         // begun by himself: it waits in the tray and calls nobody
     bool state = false;                                         // war and peace: it stops the clock and lies on top. All others wait in the tray
     bool placed = false;                                        // it is about a place
     double x = 0, y = 0;                                        // map metres

@@ -256,6 +256,7 @@ public:
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
+    std::string refused;                                        // why what he wanted to begin cannot be done; "" when it is begun
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
     bool veiled = false;                                        // the front page lies over a war: no counters, no fronts

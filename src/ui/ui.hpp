@@ -8,6 +8,7 @@
 #include "quiet.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
+#include "campaign/chancellery.hpp"
 #include "navy/layer/sea.hpp"
 #include <unordered_map>
 #include <functional>
@@ -217,6 +218,13 @@ private:
     bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
     int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with
 
+    // could.cpp: what he could begin by himself, U
+    void coulds(app::Game&);
+    void couldSlip(Paint&, app::Game&);
+    void couldSheet(Paint&, app::Game&);
+    std::vector<campaign::Could> could_;
+    int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;
+    bool couldOpen_ = false;
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
 
@@ -489,7 +497,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || tonight_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || tonight_ || couldOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

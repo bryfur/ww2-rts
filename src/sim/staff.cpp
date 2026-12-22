@@ -5,6 +5,7 @@
 // work is spread over the clock and the result does not depend on the speed of the machine.
 #include "sim.hpp"
 #include <cmath>
+#include <cstring>
 
 namespace sim {
 namespace {
@@ -46,18 +47,31 @@ float share(const Company& c) {
 }  // namespace
 
 // ---- What the staff's map shows ---------------------------------------------------------------------------------
+// With whom it is at war here a staff knows before it has recognised anybody: the army with most companies on the other side.
+const char* Battle::against(Side side) const {
+    std::vector<std::pair<const char*, int>> armies;
+    for (const Company& c : companies) if (c.side != side && c.state != State::Gone) {
+        const char* n = types[c.type].nation;
+        auto at = std::find_if(armies.begin(), armies.end(), [&](auto& a) { return !std::strcmp(a.first, n); });
+        if (at == armies.end()) armies.push_back({n, 1}); else ++at->second;
+    }
+    const std::pair<const char*, int>* most = nullptr;
+    for (auto& a : armies) if (!most || a.second > most->second || (a.second == most->second && std::strcmp(a.first, most->first) < 0)) most = &a;
+    return most ? most->first : "";
+}
+
 std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
     std::vector<Spot> out;
     std::vector<char> vague;                                    // for each: nobody has recognised him
     int plain = -1;                                             // an unidentified enemy is taken for his ordinary infantry
     for (const Guess& g : h.guesses) if (plain < 0 || !g.dropped) plain = plain < 0 ? g.type : plain;
     // Of which country he is one knows from those already recognised.
-    const char* nation = h.side == Side::Germany ? "Poland" : "Germany";
+    const char* nation = against(h.side);
     uint32_t who = UINT32_MAX;
     for (int j : work_.known) if (const Company& c = companies[size_t(j)]; c.side != h.side && c.knownTick >= 0 && c.knownAs >= 0 && c.id < who) who = c.id, nation = types[c.knownAs].nation;
     if (who == UINT32_MAX && plain >= 0) nation = types[plain].nation;
     auto usual = [&](Usual what, const char* other) { const int t = usualType(nation, what); return t >= 0 ? t : typeByName(other); };
-    if (plain < 0) plain = usual(Usual::Rifle, h.side == Side::Germany ? "uhlan squadron" : "motorised rifle company");
+    if (plain < 0) plain = usual(Usual::Rifle, "German rifle company");
     // By number and not as they were found: sums of floats depend on the order, and a battle that was loaded finds them in another.
     std::vector<int> all = work_.known;
     std::sort(all.begin(), all.end(), [&](int a, int b) { return companies[size_t(a)].id < companies[size_t(b)].id; });
@@ -88,7 +102,7 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
         ex /= others, ey /= others;
         const float dx = ex - float(h.goalX), dy = ey - float(h.goalY), l = std::hypot(dx, dy) + 1, deep = h.mission == Mission::Hold ? 4000.0f : 1500.0f;
         const float side = h.mission == Mission::Hold ? 1.0f : -1.0f;       // away from the goal if he is the one coming
-        const int battery = usual(Usual::Gun, h.side == Side::Germany ? "horse artillery battery" : "105 mm battery");
+        const int battery = usual(Usual::Gun, "105 mm battery");
         for (int k = 0; k < int(others / 4 - guns + 0.5f); ++k) out.push_back({ex + side * dx / l * deep - dy / l * float(k * 400), ey + side * dy / l * deep + dx / l * float(k * 400), worthOf(battery, 1, 900), battery, 300, false});
         if (h.mission == Mission::Hold) for (int k = 0; k < int(others / 3); ++k) out.push_back({ex + dx / l * 1200 - dy / l * float(k * 350 - 500), ey + dy / l * 1200 + dx / l * float(k * 350 - 500), worthOf(plain, 1, 1000), plain, 0, false});
     }

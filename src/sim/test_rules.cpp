@@ -4,6 +4,7 @@
 #include <iterator>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <functional>
 #include <string>
 using namespace sim;
@@ -996,6 +997,24 @@ static void mended() {
     }
     printf("     staffs of 60 battles and of the same ones loaded: %d enemies on their maps, %d maps differ\n", told, apart);
     check(told > 300 && !apart, "a loaded battle has the same picture of the enemy");
+
+    // An enemy nobody has recognised is taken for a man of the army one is at war with, whoever stands on which side.
+    static const struct { Side side; const char *mine, *his; } wars[] = {{Side::Germany, "French rifle company", "Italian rifle company"}, {Side::Poland, "French rifle company", "German rifle company"},
+        {Side::Poland, "Soviet rifle company", "Finnish rifle company"}, {Side::Germany, "German rifle company", "Polish rifle company"}};
+    for (auto& w : wars) {
+        Battle b = field(384);
+        const int mine = w.side == Side::Germany ? 0 : 1;
+        b.add(w.mine, "eyes", mine, 6000, 3000, 500, 0);
+        for (int k = 0; k < 6; ++k) { const int i = b.add(w.his, "h", 1 - mine, 3000 + 1000 * k, 6000, 500, 0); Company& c = b.companies[size_t(i)]; c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = -1, c.seen = 400; }
+        Headquarters h;
+        h.name = "d", h.side = w.side, h.battalions = {mine}, h.goalX = 6000, h.goalY = 9000;
+        b.headquarters.push_back(h), b.changed(), b.step();
+        const Battle m = b.believed(w.side);
+        const char* army = types[typeByName(w.his)].nation;
+        int right = 0, wrong = 0, guns = 0;
+        for (const Company& c : m.companies) if (c.side != w.side && !c.gone()) ++(std::strcmp(types[c.type].nation, army) ? wrong : right), guns += types[c.type].branch == Branch::Artillery;
+        check(right >= 6 && !wrong && guns, (std::string("an unknown enemy of the ") + w.mine + " is taken for a soldier of " + army).c_str());
+    }
 
     // Who was pinned down gets up again when nobody is left who pins him.
     {

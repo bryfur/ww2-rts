@@ -603,6 +603,7 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    const char* against(Side side) const;                       // the army it is at war with here
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have
     void holdOptions(int index);

@@ -54,14 +54,20 @@ struct Taken {
     static constexpr int M = 24, N = 512 + 2 * M;
     std::vector<uint8_t> cells = std::vector<uint8_t>(size_t(N) * N, 0);
     template <class F> void each(float x, float y, float turn, float w, float d, F f) const {      // a rectangle around (x, y), metres in the tile
-        const float c = std::cos(turn), s = std::sin(turn), r = std::hypot(w, d) / 2;
+        const float r = std::hypot(w, d) / 2, far = float(N - M) * 2;
+        if (x + r < -2 * M || y + r < -2 * M || x - r > far || y - r > far) return;
+        const float c = std::cos(turn), s = std::sin(turn);
         for (int j = int((y - r) / 2) + M; j <= int((y + r) / 2) + M; ++j) for (int i = int((x - r) / 2) + M; i <= int((x + r) / 2) + M; ++i) {
             if (i < 0 || j < 0 || i >= N || j >= N) continue;
             const float u = (float(i - M) + 0.5f) * 2 - x, v = (float(j - M) + 0.5f) * 2 - y;
             if (std::fabs(u * c + v * s) <= w / 2 && std::fabs(-u * s + v * c) <= d / 2) if (!f(size_t(j) * N + size_t(i))) return;
         }
     }
-    bool free(float x, float y, float turn, float w, float d) const { bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
+    bool free(float x, float y, float turn, float w, float d) const {
+        // Most that is in the way is met at once by looking at a few points inside.
+        const float c = std::cos(turn), s = std::sin(turn);
+        for (auto [a, b] : {std::pair{0.0f, 0.0f}, {-0.3f, -0.3f}, {0.3f, -0.3f}, {0.3f, 0.3f}, {-0.3f, 0.3f}}) if (std::min(w, d) > 9 && at(x + a * w * c - b * d * s, y + a * w * s + b * d * c)) return false;
+        bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
     void take(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { cells[k] = 1; return true; }); }
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
@@ -246,8 +252,11 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             switch (f.kind) {
             case Core::Inner:
                 if (r > 0.985f) break;                          // an empty plot
-                if (f.room > 74 && up(Lot, scale)) {            // deep plots have one yard behind the other
-                    if (f.room > 150) up(Lot, scale, 40 * scale); else if (f.room > 122) up(Lotshort, scale, 40 * scale);
+                if (f.room > 74 && up(Lot, scale)) {            // deep plots have one yard behind the other, up to the middle of the block
+                    for (int k = 1; k < 7; ++k) {
+                        const float deep = 40 * scale * float(k), left = f.room / 2 - deep;
+                        if (left > 34 ? !up(Lot, scale, deep) : left < 21 || !up(Lotshort, scale, deep) || true) break;
+                    }
                 } else if (!(f.room > 44 && up(Lotshort, scale))) up(Tenement, scale);
                 break;
             case Core::Old:                                     // one model holds two or three narrow houses; behind them, if there is room, one across the yard

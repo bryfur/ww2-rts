@@ -255,7 +255,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         for (int h = 0; h < n; ++h) {
             const Footprint b = point(from + (to - from) * float(h + 1) / float(n));
             const float x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-            if (x > -60 && y > -60 && x < size + 60 && y < size + 60) out.push_back({x, y, std::atan2(b.y - a.y, b.x - a.x), std::hypot(b.x - a.x, b.y - a.y), 200, c->kind, false, mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 84)});
+            if (x > -60 && y > -60 && x < size + 60 && y < size + 60) out.push_back({x, y, std::atan2(b.y - a.y, b.x - a.x), std::hypot(b.x - a.x, b.y - a.y), 480, c->kind, false, mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 84)});
             a = b;
         }
     }
@@ -264,6 +264,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         Front& f = out[k];
         const float nx = -std::sin(f.turn), ny = std::cos(f.turn), x = f.x + nx * 2, y = f.y + ny * 2;
         for (auto& e : raw) {
+            if (nx * (e.x0 - x) + ny * (e.y0 - y) < 0 && nx * (e.x1 - x) + ny * (e.y1 - y) < 0) continue;        // before the house
             const float dx = e.x1 - e.x0, dy = e.y1 - e.y0, d = nx * dy - ny * dx;
             if (std::fabs(d) < 1e-3f) continue;
             const float s = ((e.x0 - x) * dy - (e.y0 - y) * dx) / d, r = ((e.x0 - x) * ny - (e.y0 - y) * nx) / d;

@@ -10,6 +10,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
+| `rail-africa.lin` | 6,841 km of railway in Morocco, Algeria and Tunisia about 1939, good to a kilometre; Libya lies south of the map's land | `rail_africa.py` | Natural Earth, public domain |
 | `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
@@ -180,6 +181,7 @@ The folder `~/ww2-data/out` on fpga holds only small files of the first set of 2
     python3 tools/map/vectors.py --src S --towns N/towns39.tsv --areas O/europe.areas --out O/europe.vec     # once more, for names-1936.tsv
     python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
+    python3 tools/map/rail_africa.py --src S --out O             # before net
     out/squares --data O                                          # last: after every change of the .map, .net, .vec or .lin files
 
 `net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
@@ -242,7 +244,7 @@ Looked at on 22 December 2026, on map43 and on map44 with map43's roads. Worst f
 
 | | Where | What is wrong | Mended by |
 |---|---|---|---|
-| 1 | Toulon, Brest, Portsmouth, Plymouth, Chatham, Rosyth, Scapa Flow, Taranto, La Spezia, Kronstadt, Sevastopol, Cartagena, El Ferrol | No dockyard: quays, basins, docks, slips and cranes stand only at Hamburg, Kiel, Wilhelmshaven, Neufahrwasser, Gdynia and Hel and, roughly, at Dunkirk, Calais, Boulogne and Dover. The basins are there as water, with houses beside them; at Barcelona, Marseille and Genoa also those dug after the war | A table for each as `harbours.tsv`, half a day of work each from an old plan. Portsmouth and Toulon first |
+| 1 | Brest, Plymouth, Chatham, Rosyth, Scapa Flow, Taranto, La Spezia, Kronstadt, Sevastopol, Cartagena, El Ferrol | No dockyard: quays, basins, docks, slips and cranes stand only at Hamburg, Kiel, Wilhelmshaven, Neufahrwasser, Gdynia and Hel and, roughly, at Dunkirk, Calais, Boulogne and Dover. The basins are there as water, with houses beside them; at Barcelona, Marseille and Genoa also those dug after the war | A table for each as `harbours.tsv`, half a day of work each from an old plan. Portsmouth and Toulon are done with map44 (`tools/map/harbours_west.py`), from general knowledge |
 | 2 | Every town | Up to map43 a wrong number of people: Toulon, Portsmouth, Genoa, Trieste, Valencia, Liverpool, Sheffield far too small, Bristol, Málaga, Bilbao and Toulouse far too large, dormitory towns of today round Madrid with 45,000 people instead of 1,000 | map44 |
 | 3 | London south of the river, the north of Madrid, all suburbs | Looked like meadow from above 2 km, because only the inner city had roofs from afar | Mended with this version (`suburb()` in `shaders/city.glsl`) |
 | 4 | London, Paris, Moscow, Madrid, Milan, Barcelona, Rome, Leningrad | Streets of today. The inner city is one ellipse, or a few; the shape is ours. Moscow's boulevards and Kremlin, Milan's cathedral, the Eiffel Tower, St Paul's, the Winter Palace are missing: the buildings known by name all stand in Poland or Danzig | Old plans for the quarters (`cores.tsv`), models for the buildings |

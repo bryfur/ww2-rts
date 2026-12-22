@@ -173,6 +173,22 @@ void World::shapeHarbours(int level, double X, double Y, Tile& t) const {
             else if (quays && s > 0 && (s < 34 || (o[0] & 15) == Water)) o[0] = Built | Built << 4, o[1] = 0;
         }
     }
+    // Docks and locks: level ground round them, and a pit where their walls go down.
+    for (auto& f : fixtures) {
+        const std::string& m = fixtureModels[f.model];
+        const bool dock = m.starts_with("DryDock");
+        if ((!dock && !m.starts_with("Lock")) || f.x + 160 < X || f.y + 160 < Y || f.x - 160 > X + size || f.y - 160 > Y + size) continue;
+        const double cs = std::cos(f.turn), sn = std::sin(f.turn), L = dock ? 88 : 54, B = dock ? 15 : 7, deep = dock ? 11 : 4;      // the pit, half its length and width
+        for (int j = std::max(0, int((f.y - 150 - Y) / c)); j <= std::min(kHeightN - 1, int((f.y + 150 - Y) / c) + 2); ++j)
+            for (int i = std::max(0, int((f.x - 150 - X) / c)); i <= std::min(kHeightN - 1, int((f.x + 150 - X) / c) + 2); ++i) {
+                const double dx = X + (i - 1) * c - f.x, dy = Y + (j - 1) * c - f.y, u = std::fabs(dx * cs + dy * sn), v = std::fabs(-dx * sn + dy * cs), out = std::max(u - f.length / 2, v - f.across / 2);
+                if (out > 30) continue;
+                uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+                const double was = double(h) * kHeightScale + kHeightBase, k = std::clamp((out - 6) / 24, 0.0, 1.0);
+                if (out > 0 && was < 0.6) continue;             // the water before its gate
+                h = uint16_t(std::lround(((u < L && v < B ? kPaving - deep : kPaving + (was - kPaving) * k) - kHeightBase) / kHeightScale));
+            }
+    }
 }
 
 void World::openShores(const std::string& path) {
@@ -185,7 +201,7 @@ void World::openShores(const std::string& path) {
         std::vector<std::string> c(1);
         for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
         if (l.empty() || l[0] == '#' || c.size() < 3 || c[0] == "kind") continue;
-        Patch p{c[0] == "water" ? int(Water) : c[0] == "beach" ? int(Bare) : c[0] == "sea" ? int(kOpenSea) : c[0] == "river" ? int(kRiverPort) : int(Grass), {}, 1e18, 1e18, -1e18, -1e18};
+        Patch p{c[0] == "water" ? int(Water) : c[0] == "beach" ? int(Bare) : c[0] == "sea" ? int(kOpenSea) : c[0] == "river" ? int(kRiverPort) : c[0] == "yard" ? int(Built) : int(Grass), {}, 1e18, 1e18, -1e18, -1e18};
         for (const char* s = c[2].c_str(); *s;) {
             char* e;
             const double lon = std::strtod(s, &e), lat = std::strtod(e, &e);
@@ -267,6 +283,7 @@ float World::depth(double x, double y) const {
     if (cover(x, y) != Water) {
         // Beside a quay the cover may still show land where the wall is; a river of the network is no wider than its line says.
         for (auto& b : berths) if (std::hypot(b.x - x, b.y - y) < b.length / 2 + 20) return inHarbour(x, y) ? b.depth : 0;
+        if (!patches_.empty() && shoreAt(x, y) >= 0) return 0;  // land by data/map/shores_1939.tsv, whatever a river's line says
         float river = 0;
         for (auto& l : rivers(x - 300, y - 300, x + 300, y + 300, 6)) if (const float d = distance(l, x, y); d < l.width / 2) river = std::max(river, riverDepth(l.width));
         return river;

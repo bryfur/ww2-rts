@@ -18,8 +18,11 @@ constexpr float kPi = 3.14159265f, kHouse = 15.8f;
 }
 
 void World::openCores(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    const std::string all(std::istreambuf_iterator<char>(f), {});
+    std::string all;
+    for (const std::string& p : {path, std::string("data/map/cores_docks.tsv")}) {       // the second by tools/map/harbours_west.py
+        std::ifstream f(p, std::ios::binary);
+        all.append(std::istreambuf_iterator<char>(f), {});
+    }
     if (all.empty()) return;
     add(all.data(), all.size());
     std::istringstream in(all);

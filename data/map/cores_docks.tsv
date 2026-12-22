@@ -1,0 +1,9 @@
+# Quarters of the towns by those dockyards, in the columns of cores.tsv; a town that has a row here has no other heart. Written by tools/map/harbours_west.py.
+kind	city	lon	lat	half_length	half_width	bearing	grid	people	source	stem
+inner	Portsmouth	-1.095420	50.801038	950	700	80			general knowledge: Landport and Portsea, rough	
+old	Portsmouth	-1.103053	50.791924	330	230	60			general knowledge: Old Portsmouth, rough	
+works	Portsmouth	-1.105506	50.804270	740	430	60			general knowledge: the dockyard within its wall, rough	
+inner	Toulon	5.928952	43.125761	1150	520	0			general knowledge: the town of the 19th century north of the old one, rough	
+old	Toulon	5.932176	43.122780	330	200	0			general knowledge: the old town behind the Darse Vieille, rough	
+works	Toulon	5.921580	43.118789	700	480	0			general knowledge: arsenal, rough	
+works	Toulon	5.886092	43.101491	420	190	0			general knowledge: yard of La Seyne, rough	

@@ -182,6 +182,7 @@ struct Round {
     sound::Shot s;
     float ox = 0, oy = 0, up = 1, aim = 0, lift = 0;      // lift: of the barrel above level
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
+    bool unseen = false;                        // its gun is on somebody's shoulder at that moment, but where it falls is counted: no flash
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
 

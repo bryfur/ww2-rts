@@ -161,7 +161,7 @@ void Fire::shots(const app::Game& g, Stage& stage) {
                 if (since > kSmokeLife) continue;
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.from), uint32_t(s.chance * 1.6e7f) + s.gun);
                 const bool seen = share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]);
-                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, h, seen);
+                if (age < 3.2f && m.people > 0.3f && !r.unseen) muzzle(r, t, m, age, h, seen);
                 if (since < 2.2f && m.people > 0.3f) path(r, t, m, fired, h, seen);
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }

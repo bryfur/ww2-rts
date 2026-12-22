@@ -127,7 +127,7 @@ int main(int, char** argv) {
             int papers = 0, steps = 0, last = c.since(), gap = 0, up = 0;
             std::set<std::string> seen;
             while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes) {
-                for (auto& m : memos(c)) if (seen.insert(m.id).second) {
+                if (c.hour % 24 == 7) for (auto& m : memos(c)) if (seen.insert(m.id).second) {
                     ++papers, gap = std::max(gap, (c.since() - last) / 24), last = c.since();
                     if (m.id.find(":raise:") != std::string::npos) {
                         if (!steps++) { printf("      %s, %s\n      %s\n", dateOf(c.hour / 24).c_str(), m.title.c_str(), m.text.c_str()); for (auto& a : m.answers) printf("        - %s: %s\n", a.word.c_str(), a.price.c_str()); }
@@ -145,7 +145,7 @@ int main(int, char** argv) {
             int listed = 0;
             bool rhine = false, took = false;
             while (r.since() < 200 * 24 && !took) {
-                const auto l = could(r);
+                const auto l = could(r);                        // once a day
                 if (r.since() % (24 * 40) == 0) for (auto& x : l) printf("      %s: could do %s (%d days): %s\n", dateOf(r.hour / 24).c_str(), x.title.c_str(), x.days, x.price.c_str()), ++listed;
                 for (auto& x : l) if (x.id == "mobilise:rhineland") {
                     rhine = true;

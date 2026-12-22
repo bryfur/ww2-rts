@@ -64,6 +64,7 @@ struct Row {                                                    // an act a powe
     int aim = 0;
     bool told = false;                                          // a crime of the state ("deed"): it happens and is told. Nobody is asked, no player can order, hasten or prevent it
     int desk = 0;                                               // days a player who leads this state is asked, if it needs no lead
+    int dice = 0;                                               // which throw is its own
     int lead = 0;                                               // days from the decision to the deed: so long it lies on the player's desk, if it is his state
 };
 struct Offer { std::string id, text; int row; int points; std::vector<std::pair<Facts, int>> more; };        // offers.tsv

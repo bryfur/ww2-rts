@@ -534,7 +534,7 @@ void States::row(int r) {
         const Crisis& c = crises_[size_t(a.about[0])];
         if ((c.stage != Quiet && c.stage != Dropped) || last_.day < c.from) return;
     } else if (done_[size_t(r)] >= 0) return;
-    if (!holds(a.needs, last_) || int(roll(a.power, 40 + r, last_.day - begins_) % 1000000) >= between(kDaily, urge(r).all())) return;
+    if (!holds(a.needs, last_) || int(roll(a.power, 40 + a.dice, last_.day - begins_) % 1000000) >= between(kDaily, urge(r).all())) return;
     const int lead = leadOf(r);
     if (lead <= 0) { carry(r); return; }
     const bool claims = a.what == Row::Claim;
@@ -617,7 +617,7 @@ int States::would(int r) const {
     }
     int64_t all = 0;
     for (auto& [o, p] : table) all += kLess[std::min(70, top - p)];
-    int64_t at = int64_t(roll(data->acts[size_t(r)].power, 40 + r, 1 << 20)) * all >> 32;
+    int64_t at = int64_t(roll(data->acts[size_t(r)].power, 40 + data->acts[size_t(r)].dice, 1 << 20)) * all >> 32;
     for (auto& [o, p] : table) if ((at -= kLess[std::min(70, top - p)]) < 0) return o;
     return -1;
 }

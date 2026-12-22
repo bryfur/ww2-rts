@@ -230,7 +230,7 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
 
 ## Works
 
-`positions_forts.tsv` goes further than `data/map/forts.tsv`, which draws the lines. `class` is `field` (light works for one or two machine guns, proof against 105 to 155 mm), `heavy` (permanent works with
+In `positions_forts.tsv` a row of class `coast` has one point for each gun, in the order of the pits, and `facing` is where they were built to look, in degrees of the compass (empty: not known). `positions_forts.tsv` goes further than `data/map/forts.tsv`, which draws the lines. `class` is `field` (light works for one or two machine guns, proof against 105 to 155 mm), `heavy` (permanent works with
 steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts works whose concrete stood, `begun` foundations, `dummies` walls of concrete that looked like a work. `state` says what the finished ones were worth:
 `ready` with little in them but a table for the gun, `manned` and fought from or waiting, `armed`, `unfitted` without ventilation or domes, `raw` with wet concrete, `partly`, `begun`, `trenches`, `stripped`.
 

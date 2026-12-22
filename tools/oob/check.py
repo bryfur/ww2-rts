@@ -139,7 +139,7 @@ COLUMNS = {
     "company_types_1938": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
     "company_layout_1938": "type company_type count role source",
     "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
-    "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
+    "positions_forts": "name units lat lon points class planned finished begun dummies guns facing state since source confidence note",
 }
 
 errors, notes = [], []
@@ -1688,6 +1688,8 @@ def check_positions(units, keys, day=""):
         w = f"works {r['name']}"
         inside(r, w, day)
         words(r, w, **{"class": "field heavy coast guardhouse command oldfort great small light"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
+        if r.get("facing"):
+            number(r, "facing", w, 0, 359)
         for u in filter(None, r["units"].split(",")):
             if u not in where:
                 errors.append(f"{w}: no unit {u}")

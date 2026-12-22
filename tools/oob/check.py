@@ -1686,7 +1686,7 @@ def check_positions(units, keys, day=""):
         for k in ("regiment", "battalion"):
             if r[k] and not re.fullmatch("[1-6]", r[k]):
                 errors.append(f"{w}: {k} is {r[k]!r}")
-        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison landing airborne", prepared="none field obstacles bunkers",
+        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison landing airborne works", prepared="none field obstacles bunkers",
               job=" line tanks guns scouts anti_tank engineers services", confidence=" ".join(CONFIDENCE))
         u = where[r["unit"]]
         d = km(float(r["lat"]), float(r["lon"]), float(u["lat"]), float(u["lon"]))

@@ -225,7 +225,7 @@ the losses of German divisions from 1 September to the end.
 ## Positions
 
 `positions.tsv` has a row for each regiment (or group of them, or a battalion) with its place, the way it faces in degrees clockwise from north, the width of its front and what it was to do: `attack`
-and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling` (still being called up or leaving trains), `garrison`. `prepared` is what it found dug: `none`, `field` (trenches), `obstacles`
+and `march` towards `target`, `hold` or `screen` a line, `works` (mans its stretch of the fortified line: the game lays such a garrison along its own works, the first regiment at the end where the row has it, and takes the row as `hold` only where the sector has no line of works), `reserve`, `assembling` (still being called up or leaving trains), `garrison`. `prepared` is what it found dug: `none`, `field` (trenches), `obstacles`
 (wire, ditches, mines), `bunkers`. `job` and `regiment`, `battalion` count as `company_layout.tsv` does: the first line regiment of a division is 1.
 
 - `km_from_unit` is the distance to the unit's place in `units.tsv`. More than some 12 km means one of two things: a part really was detached (the 55th Regiment at Leszno, the 7th Mounted Rifles at Oborniki), or

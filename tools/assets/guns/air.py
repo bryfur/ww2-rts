@@ -132,8 +132,9 @@ def cross_(p, put, c, r, long=1., white='white', black='black', wide=.30, rim=.0
 
 
 def balken(p, wing, x, y, r, side=1, bar=None, M=None):
-    """On a wing. Early crosses of 1939 have narrow white edges, on many aircraft of the Polish campaign wide ones."""
-    cross_(p, lambda o, m, k: wing.mark(p, o, m, side, .004 + .004 * k, M), (x, y), r, wide=.42, rim=.11)
+    """On a wing. The cross of 1935 to 1939, in all six places: a black core a quarter as wide as the whole is long, narrow white edges, open ends (photographs of the He 111 dated September 1939, Bundesarchiv 101I-317).
+    Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
+    cross_(p, lambda o, m, k: wing.mark(p, o, m, side, .004 + .004 * k, M), (x, y), r, wide=.70, rim=.10)
 
 
 def body_mark(p, y, o, mat, k=1, s=1):
@@ -223,14 +224,17 @@ def paints(top, under, spots=None, line=None, engine=None, **k):
     return c
 
 
-def chequer(put, c, r):
-    """The Polish chessboard: white and red, a border of the other colour round it, the field towards nose and up is red."""
-    x, z = c
-    R = r * 1.18
-    put([(x - R, z), (x + R, z), (x + R, z + R), (x - R, z + R)], 'white', 1); put([(x - R, z - R), (x + R, z - R), (x + R, z), (x - R, z)], 'white', 1)
-    for a, b in ((0, 0), (-1, -1)): put([(x + a * r, z + b * r), (x + a * r + r, z + b * r), (x + a * r + r, z + b * r + r), (x + a * r, z + b * r + r)], 'red', 2)
-    t = r * .18
-    for q in ([(x - R, z), (x - r, z), (x - r, z + R), (x - R, z + R)], [(x - r, z + r), (x, z + r), (x, z + R), (x - r, z + R)], [(x, z - R), (x + R, z - R), (x + R, z - r), (x, z - r)], [(x + r, z - r), (x + R, z - r), (x + R, z), (x + r, z)]): put(q, 'red', 2)
+def chequer(put, c, r, mu=1, mv=1, white=True):
+    """The Polish chessboard: whoever looks at it with the nose, or on a side the tail's top, upwards sees red above left and below right (decree of 1930); each field has a border of the other colour.
+    (u, v): v is up on a side, to the left on a wing; mu, mv = -1 mirror it for the side on which left and right are changed.
+    white=False: red fields and red border alone, as under the wings of fighters since 1932 (the P.11c in Cracow)."""
+    x, z = c; R = r * 1.18; t = R - r
+    def lay(a0, a1, b0, b1, mat, k):
+        u, v = sorted((x + mu * a0, x + mu * a1)), sorted((z + mv * b0, z + mv * b1)); put([(u[0], v[0]), (u[1], v[0]), (u[1], v[1]), (u[0], v[1])], mat, k)
+    if white: lay(-R, R, 0, R, 'white', 1); lay(-R, R, -R, 0, 'white', 1)
+    lay(0, r, 0, r, 'red', 2); lay(-r, 0, -r, 0, 'red', 2)
+    lay(-R, -r, 0, R, 'red', 2); lay(-r, 0, r, R, 'red', 2); lay(0, R, -R, -r, 'red', 2); lay(r, R, -r, 0, 'red', 2)
+    if not white: lay(0, R, r, R, 'red', 2); lay(r, R, 0, r, 'red', 2); lay(-R, 0, -R, -r, 'red', 2); lay(-R, -r, -r, 0, 'red', 2)
 
 
 def wheel_of(p, c, r, w):
@@ -287,9 +291,9 @@ def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
     return w
 
 
-def poland(h, wing, x, y, r, sides=(1, -1)):
-    """Chequers on a wing, above and below; Poland's pilots put them unevenly on the two wings of a fighter, which a caller does with two calls."""
-    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r)
+def poland(h, wing, x, y, r, sides=(1, -1), white=True):
+    """Chequers on a wing, above (seen from there left is +y) and below (left is -y). On fighters and bombers of the thirties the upper ones were small, half a metre, and one stood further out than the other."""
+    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r, 1, side, white)
 
 
 # ---- What came later, for the other air forces ----
@@ -339,6 +343,7 @@ def star(p, where, c, r, mat='star', rim=None, turn=0):
 def biplane(h, up, lo, y, x=(.45, -.65), cabane=(.42, .5, 0.), cross=True, mat='paint2', wide=.11, inner=None, single=False):
     """Struts between two wings at distance y: two uprights and a slanting one; the short ones that carry the upper wing over the body (x of the front one, height above which they start: z)."""
     for s in (-1, 1):
+        with h.levels(3): m = (x[0] + x[1]) / 2; m1 = m + (up.section(y)[1] - lo.section(y)[1]) * .9; h.beam((m, s * y, lo.top(m, y)), (m1, s * y, up.top(m1, y, -1)), .55, .16, mat)       # stout, so that from two kilometres it is still a biplane
         for yy in (y,) + ((inner,) if inner else ()):
             if single:                                          # one broad strut that spreads at both ends
                 m = (x[0] + x[1]) / 2; dx = up.section(yy)[1] - lo.section(yy)[1]; z0, z1 = lo.top(m, yy), up.top(m + dx, yy, -1); q = lambda t: m + dx * t

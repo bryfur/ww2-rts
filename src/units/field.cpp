@@ -1087,7 +1087,7 @@ Party* Field::send(const sim::Battle& b, sim::Side side, std::vector<Member> who
     std::vector<int32_t> path;
     const auto cell = [&](float v) { return int32_t(v); };
     p.way.push_back({x, y});
-    if (b.ground.path(cell(x), cell(y), cell(toX), cell(toY), vehicle, path))
+    if (b.ground.path(cell(x), cell(y), cell(toX), cell(toY), vehicle ? sim::Mover::Light : sim::Mover::Men, path))
         for (size_t k = path.size(); k >= 2; k -= 2) if (Spot n{float(path[k - 2]), float(path[k - 1])}; hyp(n.x - p.way.back().x, n.y - p.way.back().y) > 20) p.way.push_back(n);
     if (p.way.size() < 2) p.way.push_back({toX, toY});
     if (arc(p.way) < 30) return nullptr;

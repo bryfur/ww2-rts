@@ -39,9 +39,9 @@ int main(int argc, char** argv) {
     deploy::Chart chart(world);
     deploy::Losses losses;
     const uint64_t untouched = c.hash();
-    { auto s = deploy::behind(c, layout, losses, 0, 0, 20e3); check(c.hash() == untouched, "looking changes nothing", double(s.size())); }
+    { auto s = deploy::behind(deploy::glimpse(c, losses, 0, 0), layout, 20e3); check(c.hash() == untouched, "looking changes nothing", double(s.size())); }
 
-    double worst = 0, asked = 0, stepped = 0;
+    double worst = 0, asked = 0, thought = 0, stepped = 0;
     int total[5] = {}, wrong = 0, late = 0, pairs = 0, through = 0;
     for (auto& l : looks) {
         while (c.hour < (l.day - 1) * 24 + l.hour) c.step(), losses.hear(c);
@@ -54,8 +54,10 @@ int main(int argc, char** argv) {
             printf("       [%d] %s (%s), %.0f km off: railhead %d km, supply %d, shells %d, fuel %d, lost %.1f an hour, cut off %d h\n", u.been.empty() ? -1 : int(u.been.back().kind), u.name.c_str(), c.nations[u.nation].name.c_str(), std::hypot(c.ground->mapX(u.cell) - x, c.ground->mapY(u.cell) - y) / 1000, c.haul[size_t(u.cell)], u.supply, u.ammo, u.fuel, double(losses.lately[size_t(&u - c.units.data())]), u.cut);
         for (int h = 0; h < 3; ++h) {
             auto t0 = Clock::now();
-            auto s = deploy::behind(c, layout, losses, x, y, 14e3);
-            asked = std::max(asked, since(t0));
+            const auto news = deploy::glimpse(c, losses, x, y);
+            asked = std::max(asked, since(t0)), t0 = Clock::now();
+            auto s = deploy::behind(news, layout, 14e3);
+            thought = std::max(thought, since(t0));
             for (auto& q : s) {
                 if (!h) ++streams[q.kind];
                 if (!h && argc > 2 && q.kind != deploy::Stream::Refugees) printf("       %s for %s: %zu squares, one every %.0f minutes\n", deploy::folk[q.folk].name, q.unit < 0 ? "" : c.units[size_t(q.unit)].name.c_str(), q.cells.size(), q.every);
@@ -94,7 +96,7 @@ int main(int argc, char** argv) {
     check(worst < 6, "longest way in a minute, in times of a group's pace", worst);
     check(through * 100 <= pairs, "of all pairs, those in one another's place", through);
     check(argc > 1 || (total[0] && total[2] && total[4]), "there are columns, wounded and refugees", total[0] + total[2] + total[4]);
-    printf("  dearest: %.1f ms to ask the war, %.0f ms for a minute\n", asked, stepped);
+    printf("  dearest: %.2f ms to ask the war, in the frame; %.1f ms to see who goes where and %.0f ms for a minute, in a thread\n", asked, thought, stepped);
     printf("%d failures\n", faults);
     return faults > 0;
 }

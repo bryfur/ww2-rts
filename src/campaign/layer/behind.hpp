@@ -33,7 +33,7 @@ private:
     // Under the lock:
     std::mutex mutex_;
     std::condition_variable wake_;
-    std::vector<deploy::Stream> streams_;
+    std::shared_ptr<const deploy::Glimpse> news_;               // what the war says round the camera
     std::shared_ptr<const campaign::Ground> ground_;
     uint8_t player_ = 0;
     uint64_t friends_ = 0;

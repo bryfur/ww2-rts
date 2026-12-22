@@ -39,7 +39,7 @@ struct Dice {
 
 }  // namespace
 
-float share(double times) { return times > 1 ? float(std::pow(times, -0.65)) : 1.0f; }
+float share(double times) { return times > 1 ? float(std::pow(times, -0.45)) : 1.0f; }
 bool small(Arm a) { return a <= Arm::AtRifle; }
 
 Arm armOf(const Weapon& w, Side side, const char* vehicle) {

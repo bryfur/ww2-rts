@@ -27,7 +27,7 @@ Arm armOf(const sim::Weapon& w, sim::Side side, const char* vehicle);       // v
 bool small(Arm a);                                              // bullets, not shells
 
 // Faster than real time only some of the shots are played and drawn: those with a chance below this. Sixty times as fast
-// is then four times as busy. `times`: game seconds in a real one.
+// is then nine times as busy. `times`: game seconds in a real one.
 float share(double times);
 
 // Adds the shots of one company in the minute from `before` to `now`, in no particular order.

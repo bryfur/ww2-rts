@@ -40,7 +40,7 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
     if (!t.s[1].moving && !t.s[2].moving) return;
     const auto [cx, cy] = field.middle(i, m.f);
     const Vec3 mid = from(m, cx, cy, 0);
-    const float d = length(mid), share = known(g, i, m.f), size = drawnSize(d);
+    const float d = length(mid), share = known(g, i, m.f), size = std::min(drawnSize(d), Field::kClose);
     const Cast& cast = *t.cast;
     if (d > 4200 || share <= 0 || cast.travel == Travel::Rail || !m.sees(mid.x, mid.y, mid.z, 700)) return;
     const auto& bodies = field.bodies(i);
@@ -56,9 +56,9 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * size;
+        const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
-        const int n = vehicle ? 10 : it.role == Item::Transport ? 9 : 6;
+        const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;
         bool go;
         field.at(i, k, o.t0, size, sx, sy, sh, go);
@@ -81,12 +81,9 @@ bool Fire::visible(float share, int company, size_t item, const Item& it) {     
 // Everything src/sound plays, at the same moment and from the same place: flash, smoke, tracer, strike.
 void Fire::shots(app::Game& g, Field& field, const Moment& m) {
     using sound::Arm;
-    const float keep = sound::share(g.speed * 60);
-    const double now = m.t;
     for (const Volley& v : field.volleys) {
         const double start = (v.tick - 1) * 60.0;
-        const float oldest = float((now - start) / m.stretch);
-        if (oldest < 0 || oldest - 60 / m.stretch > kSmokeLife * 1.1f + 1) continue;
+        if (m.reel->since(start) < 0 || m.reel->since(start + 60) > double(kSmokeLife) * 1.1 + 1) continue;
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
@@ -94,12 +91,13 @@ void Fire::shots(app::Game& g, Field& field, const Moment& m) {
             for (uint32_t q = v.first[c]; q < v.first[c + 1]; ++q) {
                 const Round& r = v.shots[q];
                 const sound::Shot& s = r.s;
-                if (s.chance >= keep) continue;
-                const float age = float((now - start - double(s.at)) / m.stretch);          // seconds on screen since it was fired
-                if (age < 0) continue;
-                const float flight = std::clamp(s.flight / m.stretch, 0.08f, s.arm == Arm::Mortar ? 30.0f : 25.0f), since = age - (sound::small(s.arm) ? std::min(flight, 1.6f) : s.flight / m.stretch);
+                const double fired = start + double(s.at);
+                const float age = float(m.reel->since(fired));  // seconds on screen
+                if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
+                const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
+                const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.tick), uint32_t(s.chance * 1.6e7f) + s.gun);
-                if (age < 3.2f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, int(c), size_t(r.item), t.cast->items[size_t(r.item)]));
+                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, int(c), size_t(r.item), t.cast->items[size_t(r.item)]));
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
         }
@@ -112,14 +110,15 @@ void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, fl
     const Vec3 base = from(m, s.x, s.y, 0);
     const float d = length(base);
     if (d > kFigureReach) return;
-    const float size = Field::drawnAs(*t.cast, drawnSize(d));
+    const float size = r.item >= 0 ? Field::drawnAs(t, size_t(r.item), m.f, drawnSize(d)) : 1;
     const Vec3 at = from(m, s.x + r.ox * size, s.y + r.oy * size, r.up * size);
     if (!m.sees(at.x, at.y, at.z, 600)) return;
     const float ca = std::cos(r.aim), sa = std::sin(r.aim);
     const bool small = sound::small(s.arm), burst = s.rounds > 1;
+    const float least = 1.6f * land_->frame.pixel * d;             // or nobody would see from 2 km who fires
     const float w = (s.arm == Arm::Gun105 ? 1.5f : s.arm == Arm::Gun75 ? 1.25f : s.arm == Arm::Gun75Short ? 1.1f : s.arm == Arm::Gun37 ? 0.9f : s.arm == Arm::Gun20 ? 0.55f : s.arm == Arm::Mortar ? 0.6f : 0.4f) * size;
     if (seen && small) {
-        for (int q = 0; q < std::min<int>(s.rounds, 14); ++q) if (const float a = age - 0.075f * float(q); a >= 0 && a < 0.05f) add(Flash, at, (burst ? 0.55f : 0.38f) * size * (0.8f + 0.4f * chance(hashOf(h, uint32_t(q)))), 0, 0.8f, hashOf(h, uint32_t(q)));
+        for (int q = 0; q < std::min<int>(s.rounds, 14); ++q) if (const float a = age - 0.075f * float(q); a >= 0 && a < 0.065f) add(Flash, at, std::max((burst ? 0.55f : 0.38f) * size, least * (burst ? 1.4f : 1.0f)) * (0.8f + 0.4f * chance(hashOf(h, uint32_t(q)))), 0, 0.8f, hashOf(h, uint32_t(q)));
         const float life = burst ? 1.7f : 0.9f;
         if (age < life) puff({at.x + kWind.x * age, at.y + kWind.y * age, at.z + 0.35f * age}, ((burst ? 0.32f : 0.22f) + 0.5f * age) * size, 0.77f, 0.76f, 0.72f, (burst ? 0.22f : 0.3f) * (1 - age / life), h);
     } else if (seen) {
@@ -156,7 +155,7 @@ void Fire::strike(const sound::Shot& s, const Moment& m, float since, uint32_t h
     const Vec3 e = from(m, s.tx, s.ty, 0);
     const float d = length(e);
     if (d > kReach || !m.sees(e.x, e.y, e.z, 120)) return;
-    const float size = std::min(drawnSize(d), 2.2f);
+    const float size = std::min(drawnSize(d), 3.2f);
     const bool small = sound::small(s.arm), solid = s.armour && s.arm != Arm::Gun75 && s.arm != Arm::Gun75Short && s.arm != Arm::Gun105 && s.arm != Arm::Mortar;
     if (small || solid) {
         if (d > 3500) return;
@@ -200,19 +199,19 @@ void Fire::blast(Vec3 e, float age, float s, float small, uint32_t h) {
 }
 
 // The bombs of dive bombers: one of 250 kg from each, and four of 50 kg around it.
-void Fire::raids(app::Game& g, Field& field, const Moment& m) {
+void Fire::raids(Field& field, const Moment& m) {
     for (const sound::Raid& r : field.raids) {
         if (r.state != sound::Raid::Hits) continue;
-        const sound::Point c = r.aim(g.minutes(), m.stretch);
+        const sound::Point c = r.aim(*m.reel);
         for (int k = 0; k < r.aircraft; ++k) {
-            const float age = r.since(k, g.minutes(), m.stretch);
+            const float age = r.since(k, *m.reel);
             if (age < 0 || age > kSmokeLife * 1.6f) continue;
             const sound::Point t = r.target(k);
             const uint32_t h = hashOf(uint32_t(r.tick), uint32_t(k), 90);
             const Vec3 e = from(m, c.x + t.x, c.y + t.y, 0);
             const float d = length(e);
             if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
-            const float s = std::min(drawnSize(d), 2.2f);
+            const float s = std::min(drawnSize(d), 2.6f);
             blast(e, age, 2.7f * s, 1.6f, h);
             for (uint32_t q = 0; q < 4; ++q) {
                 const float a = 6.28f * chance(hashOf(h, q)), w = 14 + 16 * chance(hashOf(h, q, 1)), late = age - 0.08f * float(q + 1);
@@ -249,7 +248,7 @@ void Fire::flames(Vec3 e, float s, float wide, int many, uint32_t hash, double c
 void Fire::air(app::View& v, app::Game& g, const Moment& m) {
     const sim::Battle &a = *g.before(), &b = *g.now();
     const float minute = float(g.minutes());
-    const double clock = m.t / m.stretch;
+    const double clock = m.reel->now();
     for (const sim::Smoke& o : b.smokes) {
         const float was = o.fixed ? 0.0f : 1.0f, x0 = float(o.x) - was * float(b.weather.windX), y0 = float(o.y) - was * float(b.weather.windY);
         const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { return s.until == o.until && s.radius == o.radius && std::fabs(float(s.x) - x0) < 2 && std::fabs(float(s.y) - y0) < 2; });
@@ -299,14 +298,14 @@ void Fire::air(app::View& v, app::Game& g, const Moment& m) {
 
 void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
     const float minute = float(g.minutes());
-    const double clock = m.t / m.stretch;
+    const double clock = m.reel->now();
     for (const Fallen& o : field.fallen) {
         if ((o.kind != Fallen::Burnt && o.kind != Fallen::Broken) || o.born > minute) continue;
         if (!field.shows(o, g.player)) continue;
-        const float old = minute - o.born, age = old * 60 / m.stretch, burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
+        const float old = minute - o.born, age = m.since(double(o.born)), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
         if (old > burns) continue;
         float x, y;
-        const float s = field.drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
+        const float s = Field::drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
         field.lies(o, s, x, y);
         Vec3 e = from(m, x, y, 0);
         const float d = length(e);
@@ -327,8 +326,8 @@ void Fire::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
     list_.clear(), count = 0;
     if (!g.now() || v.camera.dist > kReach) return;
     land_ = &v.terrain, exag_ = v.terrain.frame.exag;
-    air(v, g, m), wrecks(g, field, m), shots(g, field, m), raids(g, field, m);
-    if (v.camera.dist < kFigureReach) for (size_t i = 0; i < field.tracks.size(); ++i) dust(g, field, m, int(i));
+    air(v, g, m), wrecks(g, field, m), shots(g, field, m), raids(field, m);
+    if (v.camera.dist < kFigureReach && m.people > 0.3f) for (size_t i = 0; i < field.tracks.size(); ++i) dust(g, field, m, int(i));
     if (list_.empty()) return;
     // The land shrinks smoke out of sight at the end of its reach, and paint goes on from back to front.
     order_.clear();

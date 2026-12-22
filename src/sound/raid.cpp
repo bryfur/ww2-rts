@@ -14,8 +14,8 @@ Point Raid::target(int plane) const {
     const float a = chance(uint32_t(tick), uint32_t(plane), 1) * 6.28318f, r = 105 * std::sqrt(-2 * std::log(std::max(0.03f, chance(uint32_t(tick), uint32_t(plane), 2))));
     return {std::cos(a) * r, std::sin(a) * r};
 }
-Point Raid::aim(double minute, float hurry) const {
-    const float k = state == Hits ? std::clamp(float((minute - tick) * 60 / hurry) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
+Point Raid::aim(const app::Reel& reel) const {
+    const float k = state == Hits ? std::clamp(float(reel.since(tick * 60.0)) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
     return {px + (x - px) * s, py + (y - py) * s};
 }
 

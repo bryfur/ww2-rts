@@ -37,6 +37,7 @@ private:
     void events(bool& quit);
     void event(const SDL_Event& e, bool& quit);
     void move(double dt);
+    void go(double dt);
     void zoom(double factor, double sx, double sy);
     int shots();
     int bench();
@@ -188,6 +189,13 @@ void App::move(double dt) {
     cam_.x = std::clamp(cam_.x, -3.9e6, 3.5e6), cam_.y = std::clamp(cam_.y, -2.0e6, 2.7e6);
 }
 
+// One frame of time: the camera glides, and the clock goes as fast as it may from there.
+void App::go(double dt) {
+    move(dt);
+    game_.pace.step(dt, std::min(cam_.dist, goal_)), game_.speed = game_.pace.times() / 60;
+    game_.advance(dt);
+}
+
 void App::events(bool& quit) {
     for (SDL_Event e; SDL_PollEvent(&e);) event(e, quit);
 }
@@ -229,9 +237,10 @@ void App::save(const std::string& file) {
 int App::play() {                                       // sixty frames to the second, however long they take
     app::Play p;
     bool quit = false;
-    auto frame = [&](bool go) {
-        time_ += 1 / 60.0, move(1 / 60.0);
-        if (go) game_.advance(1 / 60.0);
+    auto frame = [&](bool on) {
+        time_ += 1 / 60.0;
+        if (on) go(1 / 60.0);
+        else move(1 / 60.0);
         render(1 / 60.0f, true);
     };
     p.run = [&](double s) { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) frame(true); };
@@ -239,6 +248,22 @@ int App::play() {                                       // sixty frames to the s
     p.shot = [&](const std::string& n) {
         for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled()); ++i) frame(false);      // the land may take a while to come in
         save("shots/" + n + ".png");
+    };
+    p.look = [&](double x, double y, double dist, double yaw, double tilt) {
+        cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
+        game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
+        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled()); ++i) frame(false);
+    };
+    p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
+    p.film = [&](const std::string& name, int n, int every) {
+        std::filesystem::create_directories("shots/film");
+        for (int i = 0; i < n * every; ++i) {
+            frame(true);
+            char at[160];
+            snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now());
+            puts(at);
+            if (i % every == 0) snprintf(at, sizeof at, "shots/film/%s.%03d.png", name.c_str(), i / every), save(at);
+        }
     };
     const bool ok = p.play(opt_.play, game_);
     puts(ok ? "passed" : "FAILED");
@@ -248,6 +273,7 @@ int App::play() {                                       // sixty frames to the s
 int App::shots() {
     for (auto& s : opt_.shots) {
         map::project(s.lon, s.lat, cam_.x, cam_.y);
+        game_.pace.snap(s.dist), game_.speed = game_.pace.times() / 60;
         cam_.dist = s.dist, cam_.yaw = s.yaw * 0.0174533, cam_.tilt = s.tilt * 0.0174533;
         auto t0 = Clock::now();
         int n = 0;
@@ -327,7 +353,7 @@ int App::run(const Options& o) {
     layers_.push_back(app::makeEconomy());
     layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
-    if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25 / game_.speed); game_.paused = true; }
+    if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
 
@@ -344,8 +370,7 @@ int App::run(const Options& o) {
             last = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
             events(quit);
             quit |= game_.quit;
-            move(dt);
-            game_.advance(dt);
+            go(dt);
             render(float(dt), true);
             if (!o.targets.empty() && time_ > told + 0.1) {
                 told = time_;

@@ -45,6 +45,8 @@ private:
     void publish(app::View&, app::Game&);                       // names of places on the screen, for tests
     void watch(app::Game&);
     void speed(app::Game&, int step);
+    void lock_(app::Game&);
+    static std::string paceWords(double times);
 
     // Plans. A draft is the player's pencil copy; nothing changes until it is approved.
     struct Line : sim::Task { bool cued = false; sim::Cue cue{}; };                 // at a time, or once something has happened; then `end` is minutes
@@ -181,6 +183,8 @@ private:
     Spot wireAt_{};
     double wiredAt_ = -100, time_ = 0;
     int wireTick_ = 0;
+    double paceWas_ = 1;
+    std::string paceSaid_;                                      // for tests
     std::string refusal_;                                       // a word at the pointer, for a moment
     double refusedAt_ = -10;
     int lastTick_ = -1;

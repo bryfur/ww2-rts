@@ -9,7 +9,6 @@ std::unique_ptr<Layer> makeUi() { return std::make_unique<ui::Ui>(); }
 
 namespace ui {
 using namespace sim;
-constexpr double kSpeeds[] = {1 / 60.0, 1 / 6.0, 1, 12, 144, 288};      // docs/design.md, section 3
 
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
@@ -128,10 +127,10 @@ void Ui::fallBack(app::Game& g) {                               // each battalio
 }
 void Ui::release(app::Game& g) { g.release(g.selected); }
 
-void Ui::speed(app::Game& g, int step) {
-    int at = 0;
-    for (int i = 0; i < 6; ++i) if (std::fabs(std::log(g.speed / kSpeeds[i])) < std::fabs(std::log(g.speed / kSpeeds[at]))) at = i;
-    g.speed = kSpeeds[std::clamp(at + step, 0, 5)];
+void Ui::speed(app::Game& g, int step) { g.pace.set(g.pace.notch[g.pace.map] + step); }
+void Ui::lock_(app::Game& g) {                                  // the pace stays as the player set it, however close he looks
+    g.pace.locked = !g.pace.locked;
+    g.report(g.pace.locked ? "locked" : "unlocked");
 }
 
 // ---- Plans --------------------------------------------------------------------------------------------------------
@@ -382,18 +381,19 @@ void Ui::note(int tick, std::string text, int mark, Spot at) {
 }
 
 void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at) {
-    // A battalion does not slow the whole war: only for someone who is there, watching at the battle's own pace.
-    if (!holds_[k] || g.paused || (holds_[k] == 1 && (aloft_ || g.speed >= kSpeeds[3] || g.speed <= kSpeeds[1]))) return;
+    // A battalion does not slow the whole war: only for someone who is there. The clock lets go again by itself.
+    if (!holds_[k] || g.paused || (holds_[k] == 1 && aloft_)) return;
     if (holds_[k] == 2) g.paused = true;
-    else g.speed = kSpeeds[1];
+    else if (!g.pace.hold(3)) return;
     sound::play(sound::Cue::Telephone);
     wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = Nothing;
     g.report("held: " + text);
 }
 
-// Once a minute: what has happened that the player would hear of.
+// Once a minute: what has happened that the player would hear of. Of the minute he has just seen, not of the one that is
+// worked out and about to be shown.
 void Ui::watch(app::Game& g) {
-    const Battle& b = *g.now();
+    const Battle& b = *g.before();
     auto middle = [&](const Battalion& n) {
         Spot at{};
         int k = 0;
@@ -455,7 +455,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
-    if (notes_.empty() && heard_ < g.now()->events.size()) watch(g);            // it had begun before we were here
+    if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     std::erase_if(g.selected, [&](int i) { return g.now()->companies[size_t(i)].gone(); });
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing
         if (b >= 0) sound::play(sound::Cue::Paper);
@@ -468,7 +468,7 @@ void Ui::update(app::View& v, app::Game& g) {
     g.hovered = under.empty() ? -1 : under[0];
     for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
-    if (!dayShown_ && g.now()->tick >= scenario::kEnd) {
+    if (!dayShown_ && g.minutes() >= scenario::kEnd) {
         dayShown_ = true;
         if (aloft_) wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
@@ -609,13 +609,14 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (aloft_ && warKey(code, k, v, g)) return true;
     if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_9) {
         int n = code - SDL_SCANCODE_1 + 1;
-        if (!(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return n <= 6 && (g.speed = kSpeeds[n - 1]) > 0;
+        if (!(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return n <= 4 && (g.pace.set(n - 1), true);
         if (!g.now() || (mod & SDL_KMOD_CTRL ? g.selected : groups_[n]).empty()) return false;
         if (mod & SDL_KMOD_CTRL) groups_[n] = g.selected;
         else select(g, groups_[n], false);
         return true;
     }
     if (mod & SDL_KMOD_CTRL) return false;
+    if (k == SDLK_K) { lock_(g); return true; }
     if (k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS) { speed(g, 1); return true; }
     if (k == SDLK_MINUS || k == SDLK_KP_MINUS) { speed(g, -1); return true; }
     if (!g.now() || aloft_) return false;

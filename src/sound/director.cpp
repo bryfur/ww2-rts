@@ -174,11 +174,12 @@ void Director::land(const Shot& s, float after, const Moment& m, Mixer& mix, flo
 
 // Each aircraft as it is drawn: its engine, its siren on the way down, its bombs.
 void Director::raiding(const Moment& m, double minute, Mixer& mix) {
-    const float h = hurry(m.speed);
+    if (!m.reel) reel_.run(minute * 60, double(times_));
+    const app::Reel& reel = m.reel ? *m.reel : reel_;
     for (const Raid& r : m.raids ? *m.raids : raids_) {
-        const Point c = r.aim(minute, h);
+        const Point c = r.aim(reel);
         for (int k = 0; k < r.aircraft; ++k) {
-            const float t = r.since(k, minute, h);
+            const float t = r.since(k, reel);
             if (t < kComes || t > kGone) continue;
             auto it = std::find_if(planes_.begin(), planes_.end(), [&](const Heard& p) { return p.tick == r.tick && p.px == r.px && p.plane == k; });
             if (it == planes_.end()) planes_.push_back({r.tick, r.px, k, t > -6, t > 0.5f, t}), it = planes_.end() - 1;
@@ -186,7 +187,7 @@ void Director::raiding(const Moment& m, double minute, Mixer& mix) {
             const Plane q = planeAt(t, r.state != Raid::Nothing), next = planeAt(t + 0.1f, r.state != Raid::Nothing);
             const float cd = std::cos(r.dir), sd = std::sin(r.dir), x = c.x + g.x, y = c.y + g.y;
             Play p = at(m, kBomber, x + cd * q.ahead, y + sd * q.ahead, -7, 1.1f);
-            p.z += q.up, p.near = 90, p.variant = 0;
+            p.z += q.up, p.near = 90, p.variant = 0, p.gain *= r.there(k, reel);
             const float d = distance(p), dx = (p.x - ear_.x) / d, dy = (p.y - ear_.y) / d, dz = (p.z - ear_.z) / d;
             const float away = ((next.ahead - q.ahead) * (cd * dx + sd * dy) + (next.up - q.up) * dz) * 10;       // metres a second
             p.rate = (1.25f + 0.05f * float(k % 4)) * kSpeed / (kSpeed + std::clamp(away, -160.0f, 160.0f));       // one engine, not two; and Doppler

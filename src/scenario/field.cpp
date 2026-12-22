@@ -12,17 +12,22 @@ void Field::cut(double lat, double lon, int across, int up) {
     const double tile = map::tileSize(10);
     auto tx = uint32_t((cx - map::kX0) / tile - (across - 1) / 2.0), ty = uint32_t((cy - map::kY0) / tile - (up - 1) / 2.0);
     scene_.x = map::kX0 + tx * tile, scene_.y = map::kY0 + ty * tile;
+    // A tile is 8 km with 256 cells of 31.25 m; the battle's cells are 32 m, so 250 of them fill a tile. Each takes what lies at its middle.
     Ground& g = b.ground;
-    g.w = across * map::kCells, g.h = up * map::kCells, g.cell = 32;
+    const int per = int(tile / 32);
+    g.w = across * per, g.h = up * per, g.cell = 32;
     g.height.assign(size_t(g.w) * size_t(g.h), 0), g.cover.assign(g.height.size(), Open), g.edge.assign(g.height.size(), None);
+    int16_t* high = &g.height[0];
+    uint8_t* cover = &g.cover[0];
     auto t = std::make_unique<map::Tile>();
     for (int j = 0; j < up; ++j) for (int i = 0; i < across; ++i) {
         world_.bare(10, tx + uint32_t(i), ty + uint32_t(j), *t);
-        for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x) {
-            size_t c = g.at(i * map::kCells + x, j * map::kCells + y);
-            g.height[c] = int16_t(t->height[(y + 1) * map::kHeightN + x + 1] - 5000);
-            int k = t->cover[((y + 1) * map::kCoverN + x + 1) * 2] & 15;
-            g.cover[c] = k == map::Tree ? Wood : k == map::Built ? Buildings : k == map::Water ? Water : Open;
+        for (int v = 0; v < per; ++v) for (int u = 0; u < per; ++u) {
+            const size_t c = g.at(i * per + u, j * per + v);
+            const int x = int((u + 0.5) * 32 * map::kCells / tile), y = int((v + 0.5) * 32 * map::kCells / tile);
+            high[c] = int16_t(t->height[(y + 1) * map::kHeightN + x + 1] - 5000);
+            const int k = t->cover[((y + 1) * map::kCoverN + x + 1) * 2] & 15;
+            cover[c] = k == map::Tree ? Wood : k == map::Built ? Buildings : k == map::Water ? Water : Open;
         }
     }
 }

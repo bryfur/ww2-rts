@@ -47,6 +47,7 @@ public:
     Sky forecast(double now, double then, double x, double y) const;
     // How fast somebody gets on, per cent of dry summer ground. Surface::Count: across country.
     static int going(const Sky& s, Surface on, Mover who);
+    static float month(double hours);                   // 1 to 13 through the year: 9.0 at the start of September
     static void sunAt(double hours, double lon, double lat, float& height, float& turn);
 
 private:

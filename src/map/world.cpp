@@ -103,7 +103,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv");
     return true;
 }
 
@@ -155,6 +155,18 @@ void World::openWorks(const std::string& path) {
         project(std::strtod(c[6].c_str(), nullptr), std::strtod(c[7].c_str(), nullptr), w.x, w.y);
         if (!w.share) w.output = 0;                             // not built yet, or worked out
         works.push_back(std::move(w));
+    }
+}
+
+void World::openBases(const std::string& path) {
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l[0] == '#' || c.size() < 7 || (c[0] != "airfield" && c[0] != "port")) continue;
+        Base b;
+        b.port = c[0] == "port", b.name = c[1], b.nation = c[2], b.size = std::clamp(std::atoi(c[5].c_str()), 1, 5), b.note = c[6];
+        project(std::strtod(c[3].c_str(), nullptr), std::strtod(c[4].c_str(), nullptr), b.x, b.y);
+        bases.push_back(std::move(b));
     }
 }
 
@@ -597,6 +609,17 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (level < 8) return;
     const double size = tileSize(level), c = size / kCells, X = kX0 + tx * size, Y = kY0 + ty * size;
     const bool fine = level > leaf_;
+    // An airfield of the time was a wide meadow. The runways and halls of today go under it.
+    if (level >= 9) for (auto& b : bases) {
+        const double r = b.reach();
+        if (b.port || b.x + r < X || b.y + r < Y || b.x - r > X + size || b.y - r > Y + size) continue;
+        const int u0 = std::max(0, int((b.x - r - X) / c)), u1 = std::min(kCoverN - 1, int((b.x + r - X) / c) + 1), v0 = std::max(0, int((b.y - r - Y) / c)), v1 = std::min(kCoverN - 1, int((b.y + r - Y) / c) + 1);
+        for (int v = v0; v <= v1; ++v) for (int u = u0; u <= u1; ++u) {
+            const double x = X + (u - 0.5) * c, y = Y + (v - 0.5) * c, d = std::hypot((x - b.x) * 0.9, y - b.y) / r;
+            uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+            if (d + 0.12 * noise((x - kX0) / 160, (y - kY0) / 160, 47) < 0.86 && (o[0] & 15) != Water) o[0] = Grass | Grass << 4, o[1] = 0;
+        }
+    }
     std::vector<float> cut;                                                                 // metres to dig, per height sample
     std::vector<uint8_t> before;
     auto cell = [&](std::vector<uint8_t>& from, int x, int y) { return from[(size_t(std::clamp(y, 0, kCoverN - 1)) * kCoverN + size_t(std::clamp(x, 0, kCoverN - 1))) * 2] & 15; };

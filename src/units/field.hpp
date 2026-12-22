@@ -257,6 +257,7 @@ private:
     size_t check_ = 0;
     uint32_t serial_ = 0;
     int from_ = 0;                              // when the beat began
+    int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes
 };
 

@@ -240,7 +240,9 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         float off = 0;
         ahead.nearest(end, 0, ahead.length(), &off);
         if (off > 330 || o.turned) o.road.cut(0, std::max(t.mid, o.was) + half + 15);      // its orders lead elsewhere now
-        grow(o.road, std::max(t.mid, o.was) + need + o.step * 2 + 200);
+        // Looking for a road takes half a millisecond, and there may be two hundred on the march: whoever has enough for this step waits for his turn.
+        const float must = std::max(t.mid, o.was) + need + o.step * 2, good = must + 200 + o.step * 4;
+        if (o.road.length() < must || (o.road.length() < good && grown_ < 4)) grow(o.road, good), ++grown_;
         // It looks a minute ahead, or a loop of the road would hold it up; and goes at twice its pace at most.
         t.mid = std::max(t.mid, std::min(o.road.nearest(me, t.mid, t.mid + o.step * 1.6f + 40, &off), t.mid + o.step * span_ * 2 + 12));
         const Spot got = o.road.point(t.mid);
@@ -1264,7 +1266,7 @@ void Field::place(const sim::Battle& now, int i) {
 
 void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     if (before.seconds() != clock || tracks.size() != now.companies.size()) begin(before, &now, false);
-    from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
+    grown_ = 0, from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
     for (size_t i = 0; i < tracks.size(); ++i) {
         Track& t = tracks[i];
         t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_, t.shown = clock;

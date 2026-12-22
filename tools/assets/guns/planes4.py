@@ -48,7 +48,7 @@ def he59():
     for s in (-1, 1):
         balken(h, up, .0, s * 9.2, .90); balken(h, lo, -.2, s * 8.9, .90, -1); cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-5.4, Z + .16), .46, wide=.70, rim=.10)
         with h.at(Matrix.Translation((0, s * 2.35, 0))): loft(h, [(-1.4, Z + .48, .12, .14, .16), (-.4, Z + .45, .38, .40, .46), (1.6, Z + .42, .42, .44, .54), (2.9, Z + .40, .30, .30, .38)], 'paint', 12); h.box(2.88, 2.92, -.22, .22, Z + .05, Z + .30, 'soot')
-        exhausts_side(h, s * 2.35, Z + .60); propeller(g, (2.98, s * 2.35, Z + .42), 1.75, blades=4, spin=(.30, .20), name=f'screw_{1 if s > 0 else 2}', chord=.24, mat='wood', hub='paint', phase=20 if s > 0 else 65)
+        pod(h, 2.9, s * 2.35, Z + .42, .46, 2.2, 4.2); exhausts_side(h, s * 2.35, Z + .60); propeller(g, (2.98, s * 2.35, Z + .42), 1.75, blades=4, spin=(.30, .20), name=f'screw_{1 if s > 0 else 2}', chord=.24, mat='wood', hub='paint', phase=20 if s > 0 else 65)
         for x in (1.1, -.7):
             h.beam((x, s * 2.35, lo.top(x, 2.35)), (x, s * 2.35, Z + .1), .12, .05, 'paint2'); h.beam((x, s * 2.35, Z + .8), (x + .1, s * 2.7, up.top(x, 2.7, -1)), .10, .045, 'paint2')
         pontoon(h, s * 2.55, -4.3, 6.1, 1.25, .60)
@@ -61,7 +61,8 @@ def he59():
 
 def exhausts_side(h, y, z):
     for s in (-1, 1):
-        for k in range(6): x = .9 + .26 * k; h.beam((x, y + s * .38, z), (x - .10, y + s * .47, z - .02), .07, .06, 'soot')
+        with h.levels(0, 1):
+            for k in range(6): x = .9 + .26 * k; h.beam((x, y + s * .38, z), (x - .10, y + s * .47, z - .02), .07, .06, 'soot')
 
 
 def he60():
@@ -156,8 +157,9 @@ def potez540():
     for s in (-1, 1):
         y = s * 2.05; T = Matrix.Translation((0, y, 0)); loft(h, [(-2.1, Z - .46, .06, .08, .10), (-.6, Z - .46, .40, .40, .42), (1.6, Z - .42, .48, .54, .56, 3), (3.4, Z - .38, .44, .48, .60, 3), (4.15, Z - .34, .30, .32, .42)], 'paint', 12, T); h.box(3.95, 4.18, y - .24, y + .24, Z - .90, Z - .66, 'soot')
         for q in (-1, 1):
-            for k in range(6): x = 1.9 + .28 * k; h.beam((x, y + q * .44, Z - .10), (x - .10, y + q * .55, Z - .12), .07, .06, 'soot')
-        h.beam((1.0, s * .5, Z - .45), (1.0, y, Z - .45), 2.6, .22, 'paint'); propeller(g, (4.2, y, Z - .34), 1.62, blades=3, spin=(.36, .22), name=f'screw_{1 if s > 0 else 2}', chord=.24, hub='paint', phase=90 if s > 0 else 35)
+            with h.levels(0, 1):
+                for k in range(6): x = 1.9 + .28 * k; h.beam((x, y + q * .44, Z - .10), (x - .10, y + q * .55, Z - .12), .07, .06, 'soot')
+        h.beam((1.0, s * .5, Z - .45), (1.0, y, Z - .45), 2.6, .22, 'paint'); pod(h, 4.15, y, Z - .40, .54, 2.4, 5.8); propeller(g, (4.2, y, Z - .34), 1.62, blades=3, spin=(.36, .22), name=f'screw_{1 if s > 0 else 2}', chord=.24, hub='paint', phase=90 if s > 0 else 35)
         for x0, x1 in ((1.9, 1.5), (-.2, -.5)): h.beam((x0, s * 2.45, Z - .25), (x1, s * 4.7, W + .02), .20, .07, 'paint2')
         for x in (1.9, .0): h.beam((x, y, Z + .05), (x, s * 1.7, W - .10), .12, .05, 'paint2')
         gear(g, y, (1.6, Z - .72), (.10, -1.15), .56, .30, back=95, fork=.27)
@@ -227,7 +229,7 @@ def farman222():
     W = Z + 1.22; w = Wing([(.0, 3.05, 6.20, W, .16), (7.5, 3.05, 6.20, W + .18, .15), (13.0, 2.15, 4.90, W + .36, .13), (17.0, 1.45, 3.90, W + .50, .11), (17.82, 1.05, 3.10, W + .53, .09)]); w.draw(h, 'paint'); rounds(h, w, hw, .0, 14.0, FR(1.1), FR(1.1))
     for s in (-1, 1):
         y = s * 3.5; N = Z - .30; T = Matrix.Translation((0, y, 0)); loft(h, [(-1.7, N, .55, .55, .55), (-.9, N, .62, .62, .66), (2.2, N, .62, .62, .66), (3.1, N, .58, .58, .58)], 'paint', 14, T); radial(h, 3.95, y, N, .70, .95, 'paint'); h.lathe([(0, .66), (.9, .70), (.92, .52), (.60, .30)], 14, 'paint', at(-1.6, y, N, rz=180))
-        propeller(g, (4.05, y, N), 1.60, blades=3, spin=(.24, .16), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 35); propeller(g, (-2.62, y, N), 1.60, blades=3, spin=(.10, .16), name=f'screw_{3 if s > 0 else 4}', chord=.24, phase=20 if s > 0 else 65)
+        pod(h, 3.95, y, N, .66, 5.4, 6.4, 4); propeller(g, (4.05, y, N), 1.60, blades=3, spin=(.24, .16), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 35); propeller(g, (-2.62, y, N), 1.60, blades=3, spin=(.10, .16), name=f'screw_{3 if s > 0 else 4}', chord=.24, phase=20 if s > 0 else 65)
         h.beam((1.1, s * .7, Z - .75), (1.1, y, N), 2.4, .30, 'paint')
         for x0, x1 in ((2.0, 1.7), (-.3, -.9)): h.beam((x0, s * 4.0, N + .2), (x1, s * 7.6, W + .0), .26, .09, 'paint2'); h.beam((x0, y, N + .5), (x0 - .1, s * 2.7, W - .2), .16, .06, 'paint2')
         gear(g, y, (1.4, N - .62), (.10, -1.62), .78, .38, back=95, fork=.36)
@@ -247,7 +249,7 @@ def sunderland():
         for x, z in ((6.4, .4), (5.2, .4), (4.0, .4), (2.8, .4), (-.6, .5), (-2.0, .5), (-3.4, .55), (5.8, -.75), (4.4, -.75), (2.6, -.75)): disc(h, on_body(hw, s, .02), (x, Z + z), [(.20, 'canopy')])
     W = Z + 1.55; w = Wing([(.3, 3.05, 6.10, W - .02, .18), (4.2, 2.85, 5.55, W + .12, .17), (10.0, 1.95, 4.05, W + .42, .14), (15.4, 1.05, 2.60, W + .72, .11), (17.19, .15, .95, W + .82, .08)]); w.draw(h, 'paint'); rounds(h, w, hw, .05, 13.2, RB(1.05), RWB(.9), -6.2, Z + .75, RWB(.60))
     for i, (s, y, x) in enumerate(((1, 3.75, 4.55), (-1, 3.75, 4.55), (1, 7.7, 4.05), (-1, 7.7, 4.05))):
-        z = W + .06 + (y - 3.75) * .05; y *= s; T = Matrix.Translation((0, y, 0)); loft(h, [(x - 4.2, z, .06, .06, .08), (x - 2.6, z, .50, .48, .55), (x - 1.2, z, .66, .66, .66)], 'paint', 12, T); radial(h, x, y, z, .74, 1.25, 'paint'); propeller(g, (x + .1, y, z), 1.90, blades=3, spin=(.26, .16), name=f'screw_{i + 1}', chord=.26, phase=20 + 40 * i)
+        z = W + .06 + (y - 3.75) * .05; y *= s; T = Matrix.Translation((0, y, 0)); loft(h, [(x - 4.2, z, .06, .06, .08), (x - 2.6, z, .50, .48, .55), (x - 1.2, z, .66, .66, .66)], 'paint', 12, T); radial(h, x, y, z, .74, 1.25, 'paint'); pod(h, x, y, z, .74, 1.5, 3.6, 4); propeller(g, (x + .1, y, z), 1.90, blades=3, spin=(.26, .16), name=f'screw_{i + 1}', chord=.26, phase=20 + 40 * i)
     for s in (-1, 1):
         T = Matrix.Translation((0, s * 12.2, 0)); loft(h, [(-1.9, W - 2.05, .06, .08, .08), (-.6, W - 2.15, .44, .32, .46), (1.3, W - 2.15, .50, .34, .54), (2.7, W - 2.05, .12, .14, .16)], 'paint', 10, T)
         for x in (1.1, -.5): h.beam((x, s * 12.2, W - 1.9), (x, s * 12.2, w.top(x, 12.2, -1) + .05), .14, .06, 'paint2')
@@ -286,7 +288,8 @@ def ju88():
 
 def exhausts_at_(h, y, z):
     for s in (-1, 1):
-        for k in range(6): x = 1.6 + .26 * k; h.beam((x, y + s * .50, z), (x - .10, y + s * .60, z - .02), .07, .06, 'soot')
+        with h.levels(0, 1):
+            for k in range(6): x = 1.6 + .26 * k; h.beam((x, y + s * .50, z), (x - .10, y + s * .60, z - .02), .07, .06, 'soot')
 
 
 def he115():

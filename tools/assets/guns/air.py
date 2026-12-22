@@ -105,6 +105,24 @@ class Wing:
         with p.levels(*levels): p.shell(v, [q if side > 0 else q[::-1] for q in f], mat, M, False)
 
 
+    def afar(s, p, o, mat, side, k):
+        """The same as one or two flat pieces on the wing of level 2, whose upper side has a single crest: the texture of the far levels has a dozen points for a whole cross. o: convex."""
+        def crest(q): _, le, c, _, _ = s.section(q[1]); return le - .32 * c - q[0]          # above 0: behind the crest
+        def high(x, y):
+            _, le, c, z, t = s.section(y); u = max(0, min(1, (le - x) / c)); d = min(u / .32, (1 - u) / .68) * t * c * .62
+            return z + side * ((d if side > 0 else d * s.under) + .010 + .014 * k)
+        if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o = o[::-1]
+        for way in (1, -1):
+            v = []
+            for i in range(len(o)):
+                a, b = o[i - 1], o[i]; ga, gb = crest(a) * way, crest(b) * way
+                if ga * gb < 0: t = ga / (ga - gb); v.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                if gb >= 0: v.append(b)
+            if len(v) < 3 or abs(sum(v[i - 1][0] * v[i][1] - v[i][0] * v[i - 1][1] for i in range(len(v)))) < 1e-3: continue
+            f = [tuple(range(len(v)))]
+            with p.levels(2): p.shell([(x, y, high(x, y)) for x, y in v], f if side > 0 else [q[::-1] for q in f], mat, None, False)
+
+
 def fin(p, pts, t, mat, M=None):
     """An upright surface: an outline (x, z), thick t in the middle, sharp at the edge."""
     n = len(pts)
@@ -134,7 +152,10 @@ def cross_(p, put, c, r, long=1., white='white', black='black', wide=.30, rim=.0
 def balken(p, wing, x, y, r, side=1, bar=None, M=None):
     """On a wing. The cross of 1935 to 1939, in all six places: a black core a quarter as wide as the whole is long, narrow white edges, open ends (photographs of the He 111 dated September 1939, Bundesarchiv 101I-317).
     Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
-    cross_(p, lambda o, m, k: wing.mark(p, o, m, side, .004 + .004 * k, M), (x, y), r, wide=.70, rim=.10)
+    def put(o, m, k):
+        wing.mark(p, o, m, side, .004 + .004 * k, M)
+        if not M and side > 0: wing.afar(p, o, m, side, k)
+    cross_(p, put, (x, y), r, wide=.70, rim=.10)
 
 
 def body_mark(p, y, o, mat, k=1, s=1):
@@ -271,17 +292,30 @@ def radial(h, x, y, z, r, l, cowl='paint2', n=16, cyl=9, open_=True):
         for k in range(cyl): a = tau * k / cyl; h.beam((x - l * .24, y + cos(a) * r * .28, z + sin(a) * r * .28), (x - l * .24, y + cos(a) * r * .72, z + sin(a) * r * .72), r * .20, r * .22, 'engine')
 
 
+def pod(h, x, y, z, r, l, back, n=5):
+    """An engine on a wing for level 2, whose place is sure: from x back by l at full thickness, then to a point `back` behind x."""
+    with h.levels(2): loft_n(h, [(x - back, z, r * .12), (x - l, z, r * .95), (x, z, r * .9)], n, Matrix.Translation((0, y, 0)))
+
+
+def loft_n(h, rings, n, M):
+    v = [(x, r * 1.06 * cos(tau * (k + .5) / n), z + r * 1.06 * sin(tau * (k + .5) / n)) for x, z, r in rings for k in range(n)]
+    f = [(i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n) for i in range(len(rings) - 1) for k in range(n)]
+    f = [q[::-1] for q in f] + [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
+    h.shell(v, f, 'paint', M, False)
+
+
 def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
     """Frames round a canopy given as loft sections; rails along it are added by hand."""
-    for x in xs:
-        for a, b in zip(can, can[1:]):
-            if a[0] <= x <= b[0]:
-                t = (x - a[0]) / (b[0] - a[0]); z, w, u = [a[k] + (b[k] - a[k]) * t for k in (1, 2, 3)]
-                e = a[5] if len(a) > 5 else 2.0
-                pts = []
-                for k in range(9):
-                    c, q = cos(pi * k / 8), sin(pi * k / 8); m = (abs(c) ** e + abs(q) ** e) ** (-1 / e); pts.append((x, c * m * w * over, z + q * m * u * over))
-                h.sweep(pts, r, mat, 4); break
+    with h.levels(0, 1):
+        for x in xs:
+            for a, b in zip(can, can[1:]):
+                if a[0] <= x <= b[0]:
+                    t = (x - a[0]) / (b[0] - a[0]); z, w, u = [a[k] + (b[k] - a[k]) * t for k in (1, 2, 3)]
+                    e = a[5] if len(a) > 5 else 2.0
+                    pts = []
+                    for k in range(9):
+                        c, q = cos(pi * k / 8), sin(pi * k / 8); m = (abs(c) ** e + abs(q) ** e) ** (-1 / e); pts.append((x, c * m * w * over, z + q * m * u * over))
+                    h.sweep(pts, r, mat, 4); break
 
 
 def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
@@ -322,7 +356,9 @@ def patch(p, o, put, mat, up=True, n=3):
     with p.levels(0, 1): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
 
 
-def on_wing(wing, side=1, lift=.017): return lambda k: (lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)), side > 0
+def on_wing(wing, side=1, lift=.017):
+    def put(k): return lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)
+    put.wing = wing; return put, side > 0
 def on_body(hw, s, lift=.010): return lambda k: (lambda u, v: (u, s * (hw(u, v) + lift * k), v)), s < 0
 def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * k), v)), s < 0
 
@@ -331,6 +367,8 @@ def disc(p, where, c, rings, n=14):
     """A roundel: rings = [(radius, material)...] from the outside in."""
     put, up = where
     for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3)
+    if up and hasattr(put, 'wing') and rings[0][0] > .3:
+        for k, (r, mat) in enumerate(rings): put.wing.afar(p, [(c[0] + r * cos(tau * (i + .5) / 8), c[1] + r * sin(tau * (i + .5) / 8)) for i in range(8)], mat, 1 if up else -1, k + 1)
 
 
 def star(p, where, c, r, mat='star', rim=None, turn=0):

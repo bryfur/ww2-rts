@@ -23,7 +23,8 @@ def red_stars(h, wing, hw, x, y, r, bx=None, bz=0, br=0, fx=None, fz=0, fr=0, bo
 def headrest(h, x, z, w=.20, up=.26, l=1.5): loft(h, [(x - l, z - .02, .04, .03, .1), (x - .35, z, w * .85, up, .1), (x, z, w * .9, up * 1.05, .1)], 'paint', 8)
 def exhausts(h, xs, y, z, d=.10):
     for s in (-1, 1):
-        for x in xs: h.beam((x, s * y, z), (x - .10, s * (y + d), z - .02), .06, .06, 'soot')
+        with h.levels(0, 1):
+            for x in xs: h.beam((x, s * y, z), (x - .10, s * (y + d), z - .02), .06, .06, 'soot')
 def tailwheel(h, x, z0, z, r=.13): h.beam((x + .18, 0, z0), (x, 0, z), .05, .05, 'paint2'); wheel_of(h, (x - .02, 0, z - .03), r, r * .6)
 
 
@@ -98,7 +99,7 @@ def sb():
             h.lathe([(-.05, .50), (.06, .47), (.08, .42), (-.10, .40), (-.12, .14)], 14, 'paint', at(2.80, 0, Z - .12), caps=(0, 0)); h.lathe([(-.10, .42), (-.09, 0)], 12, 'soot', at(2.80, 0, Z - .12), caps=(0, 0))
             for k in range(8): a = tau * k / 8; h.beam((2.78, cos(a) * .14, Z - .12 + sin(a) * .14), (2.78, cos(a) * .42, Z - .12 + sin(a) * .42), .03, .02, 'steel')
         exhausts_at(h, y, [1.0 + .22 * k for k in range(5)], .50, Z + .08)
-        propeller(g, (2.90, y, Z - .12), 1.65, spin=(.34, .16), name=f'screw_{1 if s > 0 else 2}', chord=.25, hub='paint', phase=90 if s > 0 else 30); gear(g, y, (1.15, Z - .55), (.25, -1.10), .48, .24, back=100, fork=.20)
+        pod(h, 2.85, y, Z - .16, .52, 2.0, 4.0); propeller(g, (2.90, y, Z - .12), 1.65, spin=(.34, .16), name=f'screw_{1 if s > 0 else 2}', chord=.25, hub='paint', phase=90 if s > 0 else 30); gear(g, y, (1.15, Z - .55), (.25, -1.10), .48, .24, back=100, fork=.20)
     fin(h, [(-5.8, Z + .60), (-6.5, Z + 1.45), (-6.9, Z + 1.75), (-7.4, Z + 1.70), (-7.75, Z + 1.25), (-7.85, Z + .6), (-7.7, Z + .15), (-6.5, Z + .35)], .15, 'paint'); tailplane(h, 2.75, -5.75, 1.75, 1.05, Z + .55); tailwheel(h, -6.9, Z + .05, Z - .42, .18); stands(h, 1.4, 9)
     g.place('muzzle_mg', (5.2, 0, Z)); g.place('muzzle_mg_2', (-3.5, 0, Z + 1.05), (-1, 0, .3)); g.place('bomb', (0, 0, Z - .7)); g.place('seat_1', (1.6, 0, Z))
     return exact(g, 12.57, 20.33).build('aircraft')
@@ -106,7 +107,8 @@ def sb():
 
 def exhausts_at(h, y, xs, d, z):
     for s in (-1, 1):
-        for x in xs: h.beam((x, y + s * d * .92, z), (x - .10, y + s * (d + .08), z - .02), .07, .06, 'soot')
+        with h.levels(0, 1):
+            for x in xs: h.beam((x, y + s * d * .92, z), (x - .10, y + s * (d + .08), z - .02), .07, .06, 'soot')
 
 
 def r5():
@@ -136,7 +138,7 @@ def tb3():
     for i, y in enumerate((4.1, -4.1, 9.0, -9.0)):
         le, z = w.section(y)[1], w.section(y)[3]
         with h.at(Matrix.Translation((0, y, 0))): loft(h, [(le - 2.2, z + .25, .20, .25, .3, 3), (le - .4, z + .10, .46, .62, .60, 3.6), (le + 1.1, z + .06, .46, .58, .62, 3.6), (le + 1.75, z + .02, .30, .36, .42, 3)], 'paint', 12); h.box(le + .45, le + .85, -.34, .34, z - 1.05, z - .45, 'paint2', .06); h.box(le + .851, le + .855, -.30, .30, z - 1.0, z - .5, 'soot')
-        exhausts_at(h, y, [le + .1 + .24 * k for k in range(5)], .47, z + .36); propeller(g, (le + 1.82, y, z + .02), 1.75, blades=2, spin=(.36, .20), name=f'screw_{i + 1}', chord=.30, mat='wood', phase=(80, 20, 130, 60)[i])
+        pod(h, le + 1.75, y, z, .52, 1.6, 2.4, 4); exhausts_at(h, y, [le + .1 + .24 * k for k in range(5)], .47, z + .36); propeller(g, (le + 1.82, y, z + .02), 1.75, blades=2, spin=(.36, .20), name=f'screw_{i + 1}', chord=.30, mat='wood', phase=(80, 20, 130, 60)[i])
     for s in (-1, 1):
         for x in (1.9, .35): wheel_of(h, (x, s * 3.6, .62), .62, .34); h.beam((x, s * 3.38, .62), (1.1, s * 3.38, .82), .10, .10, 'paint2')
         h.beam((1.1, s * 3.40, .75), (1.3, s * 3.9, Z - .75), .22, .16, 'paint2'); h.beam((1.1, s * 3.36, .75), (-.9, s * 1.0, Z - 1.0), .14, .10, 'paint2'); h.beam((1.1, s * 3.36, .75), (2.2, s * 1.0, Z - 1.0), .14, .10, 'paint2')
@@ -299,13 +301,15 @@ def lysander():
 def nacelle(g, h, s, y, x, z, r, l, back, prop, blades=3, spin=(.24, .14), gear_=None, depth=1.0):
     """A radial engine on a wing: its cowling, the body behind it that ends in a point, screw, wheel. x: front of the cowling; back: how far behind that it ends."""
     with h.at(Matrix.Translation((0, y, 0))): loft(h, [(x - back, z + .02, .05, .06, .08), (x - back * .62, z, r * .62, r * .55, r * .75 * depth), (x - l * 1.25, z, r * .90, r * .86, r * .95 * depth), (x - l * .85, z, r * .92, r * .92, r * .92)], 'paint', 14)
-    radial(h, x, y, z, r, l, 'paint'); propeller(g, (x + .10, y, z), prop, blades=blades, spin=spin, name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 35)
+    radial(h, x, y, z, r, l, 'paint'); pod(h, x, y, z, r, l * 1.2, min(back, l * 3.2)); propeller(g, (x + .10, y, z), prop, blades=blades, spin=spin, name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 35)
     if gear_: gear(g, y, *gear_[0], **gear_[1])
 
 
 def glazed(h, nose, bars, n=14, ribs=8, r=.018):
     loft(h, nose, 'canopy', n, smooth=False); hoops(h, nose, bars, r)
-    for k in range(ribs): a = tau * (k + .5) / ribs; h.sweep([(q[0], cos(a) * q[2] * 1.01, q[1] + sin(a) * (q[3] if sin(a) > 0 else q[4]) * 1.01) for q in nose], r * .7, 'paint', 4)
+    for k in range(ribs):
+        a = tau * (k + .5) / ribs
+        with h.levels(0, 1): h.sweep([(q[0], cos(a) * q[2] * 1.01, q[1] + sin(a) * (q[3] if sin(a) > 0 else q[4]) * 1.01) for q in nose], r * .7, 'paint', 4)
 
 
 def potez63():

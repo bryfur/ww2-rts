@@ -22,15 +22,15 @@ namespace app {
 
 struct View {                               // valid during one frame
     Gpu& gpu;
-    Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
     Text& text;
     Camera& camera;
     map::World& world;
     float w, h, scale;                      // pixels; scale is 1 at 1080 lines
     double time;                            // real seconds since start
     float dt;
-    VkFormat colour, depth;                 // of the main pass, for making pipelines
-    VkSampleCountFlagBits samples;
+    Format colour, depth;                   // of the main pass, for making pipelines
+    int samples;
     // Map metres to screen pixels. False if behind the camera. z is height above sea in metres, before exaggeration.
     bool project(double x, double y, double z, float& sx, float& sy) const;
     // Screen pixels to map metres, on the ground. False above the horizon.

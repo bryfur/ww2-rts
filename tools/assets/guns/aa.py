@@ -155,6 +155,7 @@ def heavy(name, coat, Z, muzzle, length, prof, bore, half=2.85, side=2.55, base=
     h.props['stow'] = [0, 0, .34, 0, 0, 0]
     h.lathe([(0, base * 1.35), (.05, base * 1.35), (.07, base), (.55 * Z / 1.6, base * .66), (.58 * Z / 1.6, base * .78), (.64 * Z / 1.6, base * .78)], 16, 'paint', at(0, 0, zc + .11, ry=-90))
     zt = zc + .11 + .64 * Z / 1.6
+    with h.levels(3): h.box(-base * .8, base * .8, -base * .8, base * .8, zc + .1, zt + .1, 'paint', top=(.12, .12, .12, .12))
     for k in range(10): h.lathe([(0, .025), (.03, .02)], 5, 'steel', at(base * 1.18 * cos(k * tau / 10), base * 1.18 * sin(k * tau / 10), zc + .155, ry=-90), caps=(0, 1))
     t = g.part('turret', (0, 0, zt), 'hull')
     t.box(-.55, .45, -.34, .34, zt, zt + .09, 'paint', .02)
@@ -237,6 +238,37 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     return g.build('big')
 
 
-ALL = dict(flak30=flak30, flak36=flak36, flak18=flak18, pl75=pl75, k3=k3, bofors40=bofors40, bofors40uk=lambda: bofors40('Flak40British', (mats.BRITISH, None)))
+def hotchkiss25():
+    """25 mm Hotchkiss mle 1938: about 850 kg, barrel 1.50 m (60 calibres), curved magazine on top, -5 to +80 (remembered, not looked up; the mount is drawn from memory)."""
+    g = Model('Flak25', stuffs(mats.FRENCH), crew=5)
+    Z = 1.05
+    h = g.part('hull', stow=[0, 0, .18, 0, 0, 0])
+    for a in (180, 60, -60):
+        d = V((cos(radians(a)), sin(radians(a)), 0)); h.beam(d * .15 + V((0, 0, .30)), d * 1.35 + V((0, 0, .20)), .16, .14, 'paint', .10, .10, ch=.012); foot(h, d.x * 1.30, d.y * 1.30, .28)
+    h.lathe([(0, .42), (.06, .42), (.10, .30), (.26, .27)], 16, 'paint', at(0, 0, .22, ry=-90))
+    t = g.part('turret', (0, 0, .48), 'hull')
+    t.lathe([(0, .34), (.05, .34)], 14, 'paint2', at(0, 0, .48, ry=-90)); t.box(-1.05, -.25, -.16, .16, .50, .54, 'paint2')
+    for s in (-1, 1): t.prism([(-.30, .52), (.28, .52), (.10, Z + .06), (-.12, Z + .06)], s * .13, s * .16, 'paint'); t.tube((0, s * .11, Z), (0, s * .19, Z), .05, 'steel', n=8)
+    for y in (.38, -.38): seat(t, (-.62, y, .66), .15, 'leather', (-.40, y * .4, .54)); t.handwheel((-.18, y * 1.05, .86), (0, 1 if y > 0 else -1, 0), .13, 'steel', 3, 10); t.tube((-.18, y * .4, .86), (-.18, y * 1.05, .86), .018, 'steel', n=5); t.box(-.12, .20, y - .10, y + .10, .50, .53, 'steel')
+    t.turned((.12, .0, .58), (.46, .0, Z - .10), [(0, .05), (1, .05)], 'paint', 7)
+    e = g.part('gun', (0, 0, Z), 'turret', arc=[-5, 80])
+    e.box(-.66, .34, -.07, .07, Z - .07, Z + .07, 'steel', .015); e.lathe([(.32, .055), (.62, .050), (.64, .036)], 10, 'steel', at(0, 0, Z)); e.lathe([(.36, .03), (.90, .03)], 7, 'steel', at(0, 0, Z - .085))
+    e.sheet([(-.22 + .03 * k * k * .3, y, Z + .07 + .11 * k) for k in range(5) for y in (-.05, .05)] + [(-.02 + .03 * k * k * .3, y, Z + .07 + .11 * k) for k in range(5) for y in (-.05, .05)],
+            [q for k in range(4) for q in ((2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1), (10 + 2 * k + 1, 10 + 2 * k + 3, 10 + 2 * k + 2, 10 + 2 * k), (2 * k + 1, 2 * k + 3, 12 + 2 * k + 1, 10 + 2 * k + 1), (10 + 2 * k, 12 + 2 * k, 2 * k + 2, 2 * k))], .004, 'steel')      # the curved magazine
+    e.beam((-.05, -.10, Z + .05), (-.05, -.30, Z + .30), .025, .025, 'steel'); ring_sight(e, .10, -.30, Z + .42, .11); e.beam((-.30, -.30, Z + .28), (.14, -.30, Z + .28), .02, .02, 'steel')
+    b = g.part('barrel', (0, 0, Z), 'gun', recoil=.12)
+    b.lathe([(.34, .032), (1.55, .022), (1.56, .032), (1.62, .045), (1.80, .048), (1.80, .0125), (1.72, .0125)], 10, 'steel', at(0, 0, Z), caps=(1, 0)); g.place('muzzle', (1.80, 0, Z), parent='barrel')
+    R, TR = .40, .74
+    def draw(p):
+        p.tube((0, -.66, R), (0, .66, R), .04, 'steel', n=7)
+        for s in (-1, 1): p.beam((.35, s * .40, .44), (-1.50, s * .05, .48), .06, .07, 'paint'); p.beam((0, s * .42, R), (0, s * .42, .46), .06, .06, 'paint')
+        p.tube((.35, -.42, .44), (.35, .42, .44), .03, 'paint', n=6); p.box(-1.62, -1.46, -.06, .06, .43, .53, 'paint', .012); p.ring((-1.69, 0, .48), (0, 0, 1), .05, .018, 'steel', 10, 4)
+    trailer(g, (-3.3, -1.6, -20), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .16, rim=.62, holes=6, cap=.05), (-1.69, 0, .48))
+    ammo(h, ((-1.5, -.9, 20), (-1.75, -.5, 35), (-1.2, 1.1, -25)))
+    crew(g, (-.62, .38), (-.62, -.38), (-1.15, .75), (-1.7, -.2), (-2.3, 1.2, 0))
+    return g.build('big')
+
+
+ALL = dict(hotchkiss25=hotchkiss25, flak30=flak30, flak36=flak36, flak18=flak18, pl75=pl75, k3=k3, bofors40=bofors40, bofors40uk=lambda: bofors40('Flak40British', (mats.BRITISH, None)))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

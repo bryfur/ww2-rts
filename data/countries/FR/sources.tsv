@@ -1,0 +1,138 @@
+key	title	where	licence	confidence
+# Where the numbers and facts of this folder come from. Keys not found here are in data/nation/sources.tsv (ours, OOB, WP_BOF, WP_BEF, WP_AIR, WP_FRAFV, HERBERT, DLF_SCHECK, USHMM_STLOUIS, USHMM_GERJEWS, TRUELLE).
+# confidence: of the source as a whole. Names ending in _S were seen only as an extract; FRUS_WEYGAND41, RODET and LUGUERN in part.
+# ==== Opened and read, whole or in the parts used
+SENAT_SECRET	Sénat, comité secret of 16 April 1940 and the days after, printed in the Journal officiel of 2 August 1948: reports on fortification, tanks, ammunition, anti-aircraft guns, the air force and the works; speeches of Daladier, Dautry and Laurent-Eynac (pp. 38-85 used)	www.senat.fr/fileadmin/Fichiers/Images/communication/Autre/16_04_1940senat.pdf	French parliamentary paper, facts only	high
+SENAT_ARMY40	Sénat, Commission de l'Armée, minutes of winter 1939/40, with the report on ammunition of 13 March 1940, on tanks, fuel and the depots on the lower Seine	archives.senat.fr/pdf/01_ArchivesEnLigne/PVcommission_III/69S/FR_SENAT_069S_0102.PDF and _0103.PDF (typescript, read as a scan)	French parliamentary paper, facts only	high
+SENAT_AIR40	Sénat, Commission de l'Air, minutes of 22 February 1940 and after: aircraft in service by month, orders in America, output	archives.senat.fr/pdf/01_ArchivesEnLigne/PVcommission_III/69S/FR_SENAT_069S_0282.PDF (typescript, read as a scan)	French parliamentary paper, facts only	high
+SENAT_AIR39	Sénat, Commission de l'Air, minutes of 26 October to December 1939: aviation fuel	archives.senat.fr/pdf/01_ArchivesEnLigne/PVcommission_III/69S/FR_SENAT_069S_0281.PDF (typescript, read as a scan)	French parliamentary paper, facts only	high
+CHAPMAN	H. Chapman: State Capitalism and Working-Class Radicalism in the French Aircraft Industry (University of California Press, 1991), chapters 3 to 8	publishing.cdlib.org/ucpressebooks (open)	all rights reserved, facts only	high
+KIRKLAND	F. R. Kirkland: The French Air Force in 1940: Was It Defeated by the Luftwaffe or by Politics?, Air University Review, September-October 1985. Its counts for May 1940 have been disputed	web.archive.org copy of airpower.maxwell.af.mil	US Air Force journal, facts only	medium
+NBER_STEEL	National Bureau of Economic Research, Macrohistory Database: raw steel output for France, monthly, 1910 to July 1939	fred.stlouisfed.org, series M01188FRM580NNBR	open data	high
+NBER_COAL	National Bureau of Economic Research, Macrohistory Database: coal and lignite production for France, monthly, to July 1939	fred.stlouisfed.org, series M01191FRM580NNBR	open data	high
+BGS	Imperial Institute and Mineral Resources Department: Statistical Summary of the Mineral Industry, volumes 1936-1938, 1938-1944 and 1941-1947: production, imports and exports by country, long tons	nora.nerc.ac.uk, items 535290, 535289, 535288	official statistics (UK), facts only	high
+BMS41	Board of Governors of the Federal Reserve System: Banking and Monetary Statistics 1914-1941: table 165, Bank of France, and foreign exchange rates	fraser.stlouisfed.org	public domain (US government)	high
+OWID_MIL	Our World in Data: military expenditure as a share of GDP, long run (put together from several data sets)	ourworldindata.org/grapher/military-expenditure-as-a-share-of-gdp-long	CC BY	medium
+CMF_REARM	Cercle Maréchal Foch, Dossier 32: Réarmement 1936-1938: l'effort de défense des gouvernements de Front populaire	theatrum-belli.com	all rights reserved, facts only	medium
+PEYRET	B. Peyret: Le retour de l'or de la Banque de France, Académie des sciences d'outre-mer, 19 December 2024 (after D. Bruneel)	www.academieoutremer.fr	all rights reserved, facts only	high
+AAF_VI	W. F. Craven and J. L. Cate (eds.): The Army Air Forces in World War II, vol. VI (1955), chapter 9	www.ibiblio.org/hyperwar/AAF/VI/AAF-VI-9.html	public domain (US government)	high
+FRUS_DALADIER38	Foreign Relations of the United States 1938, vol. I: Bullitt to the Secretary of State, 8 September 1938	history.state.gov/historicaldocuments/frus1938v01/d561	public domain (US government)	high
+FRUS_WEYGAND41	Foreign Relations of the United States 1941, vol. II: telegram of 20 November 1941 on the recall of Weygand; the documents on the Murphy-Weygand agreement of 26 February seen only as extracts	history.state.gov/historicaldocuments/frus1941v02/d402	public domain (US government)	high
+AVALON_ARMISTICE	Franco-German armistice of 22 June 1940, English text	avalon.law.yale.edu/wwii/frgearm.asp	document, public domain	high
+HANSARD41	House of Commons, 14 May 1941: France and Germany (agreement)	api.parliament.uk/historic-hansard	Open Parliament Licence	high
+IPN_LOAN	Institute of National Remembrance, Przystanek Historia: the Polish-French credit agreement of 1936 (Polish)	przystanekhistoria.pl	all rights reserved, facts only	high
+IPN_WEST	Institute of National Remembrance: Plan West: the plan that never was. It dates the convention with France 13 May 1939; others have 19 May	eng.ipn.gov.pl	all rights reserved, facts only	high
+KH_ABBEVILLE	W. Mazur: Offensive pour la Pologne?, Kwartalnik Historyczny 124 (2017) 4 (Polish)	apcz.umk.pl/KH	all rights reserved, facts only	high
+LOC_VIET	Library of Congress, Country Studies: Vietnam (R. J. Cima, ed., 1987), chapter 1	countrystudies.us/vietnam/18.htm to 20.htm	public domain (US government)	medium
+NVDB_SYRIA	Global Nonviolent Action Database, Swarthmore College: Syrian citizens general strike against France, 1936	nvdatabase.swarthmore.edu	all rights reserved, facts only	medium
+LESCANNE	P. Lescanne: La grève du Dakar-Niger, from thirty telegrams in the Archives nationales d'outre-mer; the author is a son of the railway's deputy director	www.academieoutremer.fr	all rights reserved, facts only	medium
+INKYFADA	A. Labidi: 9 April 1938, an expression of anti-colonial anger, Inkyfada, 9 April 2021, from the National Archives of Tunisia	inkyfada.com	all rights reserved, facts only	medium
+POI_1937	Le POI aux côtés des travailleurs nord-africains, June 1937, with modern notes; a party paper	www.marxists.org/francais/4int/1937/06	see there	low
+ROSSI	B. Rossi (UCL): on slavery and forced labour in Ader, Niger, in The Palgrave Handbook of Global Slavery (2023), chapter 33	discovery.ucl.ac.uk/10145677	CC BY	high
+RODET	M. Rodet: Forced Labor, Resistance, and Masculinities in Kayes, French Sudan, 1919-1946, International Labor and Working-Class History 86 (2014); abstract and archive notes open, the text not	www.cambridge.org	all rights reserved, facts only	medium
+JAURES_REFUGEES	Fondation Jean-Jaurès: Léon Blum, les socialistes français et les réfugiés dans les années 1930	www.jean-jaures.org	all rights reserved, facts only	high
+ONAC_CAMPS	Office national des anciens combattants, Limousin: les structures d'internement 1939-1945, with the texts of the laws	people.math.carleton.ca copy of www.onac-vg.fr	all rights reserved, facts only	high
+DREYFUS_F24	G. Dreyfus-Armand, interview on the Spanish refugees of 1939, France 24	albavolunteer.org, 2019 (reprint)	all rights reserved, facts only	medium
+EGGERS	C. Eggers: L'internement sous toutes ses formes, Le Monde juif 153 (1995)	www.memorialdelashoah.org	all rights reserved, facts only	high
+CAMPGURS	Amicale du camp de Gurs: the history of the camp, headings and counts	www.campgurs.com	all rights reserved, facts only	high
+COE_NOMADES	M.-C. Hubert: Internment in France 1940-1946, Council of Europe, Factsheets on Romani History 5.3	rm.coe.int/16808b1c15	all rights reserved, facts only	high
+POULHES	L. Poulhès: Les exécutions d'otages en France (septembre 1941 - octobre 1943), facts by date	gabrielperi.fr	all rights reserved, facts only	high
+LUGUERN	Liêm-Khê Luguern: Ni civil ni militaire: le travailleur indochinois inconnu de la Seconde Guerre mondiale, Le Mouvement social 219/220 (2007); abstract open, the text not	signal.sciencespo-lyon.fr/article/438789	all rights reserved, facts only	medium
+VP_ASILES	Report to the government on the deaths of mental patients under the Occupation (2015)	www.vie-publique.fr/files/rapport/pdf/154000736.pdf	all rights reserved, facts only	high
+USHMM_GURS	USHMM, Holocaust Encyclopedia: Gurs	encyclopedia.ushmm.org	facts only	high
+USHMM_MILLES	USHMM, Holocaust Encyclopedia: Les Milles Camp	encyclopedia.ushmm.org	facts only	high
+USHMM_DRANCY	USHMM, Holocaust Encyclopedia: Drancy	encyclopedia.ushmm.org	facts only	high
+USHMM_NAFRICA	USHMM, Holocaust Encyclopedia: Labor and Internment Camps in North Africa	encyclopedia.ushmm.org	facts only	high
+USHMM_FRANCE	USHMM, Holocaust Encyclopedia: France	encyclopedia.ushmm.org	facts only	high
+USHMM_EVIAN	USHMM, Holocaust Encyclopedia: The Evian Conference	encyclopedia.ushmm.org	facts only	high
+PESCHANSKI05	D. Peschanski: Morbidité et mortalité dans la France des camps, in I. von Bueltzingsloewen (ed.), Morts d'inanition (Presses universitaires de Rennes, 2005), pp. 201-212	books.openedition.org/pur/20099	all rights reserved, facts only	high
+COQUERY	C. Coquery-Vidrovitch on forced labour in the French colonies, in a brochure of the CGT on the law of 1946. One sentence on the Second World War, without a number	mobile.paris.demosphere.net/files/docs/f-487b779e06-empty-fname.pdf	all rights reserved, facts only	medium
+TIRAILLEURS	E. de Fleurian: a history of the regiments of Algerian and Tunisian riflemen, with one sentence on the mutiny of January 1941	les-tirailleurs.fr, document e42a0dab	all rights reserved, facts only	medium
+FREITAG	Der Freitag, a reader's article on African soldiers in the French army; gives Scheck's estimate of 1,500 to 3,000	www.freitag.de/autoren/wwalkie	all rights reserved, facts only	low
+LE360	Le360: on the water of the Boufekrane, September 1937, and what followed	fr.le360.ma	all rights reserved, facts only	medium
+HERODOTE	Hérodote.net: 21 August 1941 and the special courts	www.herodote.net	all rights reserved, facts only	medium
+# ==== Wikipedia, opened; used to find the way and, where nothing better could be opened, as the source itself. A better one is wanted for each
+WP_GOUV	French Wikipedia: Liste des gouvernements de la France	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DAUTRY	French Wikipedia: Raoul Dautry	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ELECTION36	English Wikipedia: 1936 French legislative election	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_INDIGENAT	English Wikipedia: Indigénat	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MAGINOT	French Wikipedia: Ligne Maginot	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MUNICH	French Wikipedia: Accords de Munich	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_TUNIS38	French Wikipedia: Événements du 9 avril 1938	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BLUMVIOLLETTE	French Wikipedia: Projet Blum-Viollette	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RHINELAND	English Wikipedia: Remilitarisation of the Rhineland	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_NONINTERVENTION	English Wikipedia: Non-intervention in the Spanish Civil War	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MATIGNON	French Wikipedia: Accords Matignon (1936)	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_FRONTPOP	French Wikipedia: Front populaire (France); Popular Front (France)	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DEVALUATIONS	French Wikipedia: Dévaluations du franc français	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SAAR	English Wikipedia: Saar Offensive	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DYLE	English Wikipedia: Dyle Plan	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SWC	English Wikipedia: Anglo-French Supreme War Council	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_UNION40	English Wikipedia: Franco-British Union	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ARMISTICE40	English Wikipedia: Armistice of 22 June 1940	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_POLISH_ALLIANCE	English Wikipedia: Franco-Polish alliance (1921)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PHONEY	French Wikipedia: Drôle de guerre	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PIKE	English Wikipedia: Operation Pike	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_WEYGAND	English Wikipedia: Maxime Weygand	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MERS	English Wikipedia: Attack on Mers-el-Kébir	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DAKAR	English Wikipedia: Battle of Dakar	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_GABON	English Wikipedia: Battle of Gabon	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MONTOIRE	French Wikipedia: Entrevue de Montoire	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ARMISTICE_ARMY	French Wikipedia: Armée d'armistice	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_JAPINDO	English Wikipedia: Japanese invasion of French Indochina	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SYRIA41	English Wikipedia: Syria-Lebanon campaign	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PARIS_PROTOCOLS	English Wikipedia: Paris Protocols	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_FREEFRENCH	English Wikipedia: Free France	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SYRIATREATY	English Wikipedia: Franco-Syrian Treaty of Independence	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SALENGRO	English Wikipedia: Roger Salengro	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ENA	French Wikipedia: Étoile nord-africaine	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MESSALI	French Wikipedia: Messali Hadj	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CLICHY	French Wikipedia: Fusillade de Clichy	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RETIRADA	French Wikipedia: Retirada. Its figure of 15,000 dead has no archive behind it that we could find	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CAGOULE	French Wikipedia: Organisation secrète d'action révolutionnaire nationale	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_FASSI	English Wikipedia: Allal al-Fassi	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BOURGUIBA	English Wikipedia: Habib Bourguiba	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BAGNE	French Wikipedia: Bagne de la Guyane française	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_HATAY	English Wikipedia: Hatay State	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RIEUCROS	English Wikipedia: Rieucros Camp	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_GURS	French Wikipedia: Camp de Gurs	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_VERNET	French Wikipedia: Camp du Vernet	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_STATUTS	French Wikipedia: Lois contre les Juifs et les étrangers pendant le régime de Vichy, with the days of the laws	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_ABBEVILLE	French Wikipedia: Massacre d'Abbeville	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EXODE	French Wikipedia: Exode de 1940 en France	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PLEINSPOUVOIRS	French Wikipedia: Vote des pleins pouvoirs à Philippe Pétain	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_GTE	French Wikipedia: Groupement de travailleurs étrangers	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_HOLOFRANCE	English Wikipedia: The Holocaust in France	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CREMIEUX	French Wikipedia: Décret Crémieux	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_COCHINCHINA	English Wikipedia: 1940 Cochinchina uprising	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RIVESALTES	French Wikipedia: Camp de Rivesaltes	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BILLETVERT	French Wikipedia: Rafle du billet vert	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MINERS41	English Wikipedia: 1941 Nord-Pas-de-Calais miners' strike	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_SECTIONS	English Wikipedia: Special Sections	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_HOTZ	French Wikipedia: Karl Hotz	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MOQUET	English Wikipedia: Guy Môquet	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_MONTREUIL	French Wikipedia: Camp de Montreuil-Bellay	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_NOTABLES	French Wikipedia: Rafle des notables	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DRANCY	French Wikipedia: Camp de Drancy	fr.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EVIAN	English Wikipedia: Évian Conference	en.wikipedia.org	CC BY-SA text, facts only	medium
+# ==== Not opened by us: known only from the extract a search gave. A second reader has to open each before it stands
+ASH_S	C. Bogosian Ash: Free to Coerce: Forced Labor during and after the Vichy Years in French West Africa; and the chapter on the second portion of the contingent in a Springer volume of 2019: more than 10,000 men a year, 1926 to 1950 (seen as an extract)	link.springer.com/chapter/10.1007/978-3-030-27801-4_4	all rights reserved, facts only	low
+ECHENBERG_S	M. Echenberg and J. Filipovich: African Military Labour and the Building of the Office du Niger Installations, 1925-1950, Journal of African History 27 (1986): more than 50,000 men in 25 years (seen as an extract)	www.cambridge.org	all rights reserved, facts only	low
+UCA_SYRIA	University of Central Arkansas, Dynamic Analysis of Dispute Management: French Syria (1919-1946), a chronology. Opened by the second reader	web.archive.org copy of uca.edu/politicalscience/dadm-project	all rights reserved, facts only	medium
+UCA_TUNISIA	University of Central Arkansas, Dynamic Analysis of Dispute Management: French Tunisia (1920-1956), a chronology. It has 122 dead for April 1938 and dates them to the 10th, far from all others. Opened by the second reader	web.archive.org copy of uca.edu/politicalscience/dadm-project	all rights reserved, facts only	low
+METLAOUI_S	Three counts for Métlaoui in March 1937, each seen as an extract: a chronology of Tunisian history, 17 dead; an abstract of the Middle East Studies Association, 18 dead by the fire of colonial soldiers; wire reports in New Zealand newspapers of 8 March 1937, four dead	docs.google.com; my-mesa.org; paperspast.natlib.govt.nz	all rights reserved, facts only	low
+MEKNES_S	"Not a drop for the settlers": reimagining popular protest and anti-colonial nationalism in the Moroccan Protectorate, Journal of North African Studies 2014, a note on the count of the dead (seen as an extract)	doi.org/10.1080/13629387.2014.917586	all rights reserved, facts only	low
+NZP_1937_S	New Zealand newspapers, wire reports of October and November 1937 on Fez and Tunis (seen as an extract)	paperspast.natlib.govt.nz	all rights reserved, facts only	low
+NZP_1938_S	New Zealand newspapers, wire reports of 24 to 26 September 1938: reservists called by poster; more than a million men under arms (seen as an extract)	paperspast.natlib.govt.nz	all rights reserved, facts only	low
+THIES_S	S. Diédhiou on the railway works of Thiès: six dead, 42 wounded (seen as an extract)	fr.allafrica.com	all rights reserved, facts only	low
+LINHTHO_S	Colonial labour in French policy: a case study of the linh tho sent from Vietnam to France, 1939-1950s, Journal of Southeast Asian Studies: 19,272 men shipped from September 1939 to May 1940 (seen as an extract)	www.cambridge.org	all rights reserved, facts only	low
+HATAY	E. Hovhannisyan: on the emigration of the Armenians from the Sanjak of Alexandretta, Armenian Folia Anglistika, special issue 1, 2025. Its figures of 1939 are taken from Demir (2017). Opened by the second reader	journals.ysu.am	CC BY-NC, facts only	medium
+ENEMYALIENS_S	Counts of the German and Austrian refugees interned in 1939; after D. Peschanski, La France des camps (Gallimard 2002), which we could not open (seen as an extract)	wikimonde.com; encyclopedia.ushmm.org	all rights reserved, facts only	low
+TIME_1940_S	Time, 8 April 1940: the trial of 44 Communist ex-deputies in Paris (seen as an extract)	content.time.com	all rights reserved, facts only	low
+SECTIONS_S	Musée de la Résistance en ligne: André Bréchet; Portail universitaire du droit: Vichy et la justice (seen as an extract)	www.museedelaresistanceenligne.org; univ-droit.fr	all rights reserved, facts only	low
+SANCHEZ_S	J.-L. Sanchez on the relegated convicts of Guiana: over 32 per cent dead a year on the mean of 1941 to 1943, near 48 per cent in 1942; about 4 per cent at Saint-Laurent-du-Maroni; no epidemic explains it. The server refused us the paper itself (seen as an extract)	halshs.archives-ouvertes.fr/halshs-01409114	all rights reserved, facts only	low
+FRANCHINI	P. Franchini: Les guerres d'Indochine (Pygmalion 1988), vol. 1, pp. 158-159, as quoted in a file on the rising of 1940, with notes after P. Brocheux and newspaper reports of the executions. The file was opened by the second reader, the book not	www.entreprises-coloniales.fr/inde-indochine/Insurrection_Cochinchine_1940.pdf	all rights reserved, facts only	medium
+# ==== Words of our own
+TREATIES	The treaties of alliance and guarantee of France as they stand, with their days, in data/states/promises.tsv: Belgium, Poland, Czechoslovakia, Romania, Yugoslavia, the Soviet Union (2 May 1935), Locarno	data/states/promises.tsv	ours	medium
+memory	From memory: widely known, not looked up for this file. Waits for a second reader		ours	low
+# ==== Looked for and not opened, so not used: R. Frankenstein, Le prix du réarmement français (1982) and his article of 1980 (persee.fr gives only the first page); R. Jacomet, L'armement de la France 1936-1939 (1945); J. Truelle, La production aéronautique militaire française jusqu'en juin 1940 (1969); P. Garraud, La politique française de réarmement (GMCC 219, closed to us); the finding aids of the Service historique de la Défense and FranceArchives (server closed to us).

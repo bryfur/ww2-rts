@@ -145,7 +145,7 @@ class Country:
         self.write('history.tsv', about, ['series', 'from', 'to', 'per_month', 'unit', 'source', 'confidence', 'note'], [[r[0], r[1], r[2], round(r[3], 2), r[4], r[5], 'medium', r[6] if len(r) > 6 else ''] for r in rows])
 
     def names(self, about, **words):
-        self.write('names.tsv', about, ['key', 'text'], list(words.items()))
+        self.write('names.tsv', about, ['key', 'text'], list(words.items()) + [('weak', "Much in these books is borrowed from Germany's or estimated.")])
 
     def record(self, mine, since='1939-09'):                    # out of record.tsv; whoever is not in `mine` is named
         path = os.path.join(self.root, 'data/countries', self.id, 'record.tsv')

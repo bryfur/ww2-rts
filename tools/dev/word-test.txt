@@ -1,0 +1,51 @@
+# His word to Poland: as France the paper lies on the desk on the first morning, and who stands by it is at war on 3 September. As the United Kingdom he
+# stays out, and is at peace while France fights. ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+key 2
+key space
+until 6:30
+expect chancellery: War for Poland
+wait 0.5
+meet @answer:1
+shot word1
+click @answer:1
+click @decide:yes
+expect paper order:.*stand
+key 4
+key space
+until 60:00
+expect war held: We declare war on Germany
+shot word2
+key Escape
+wait 0.3
+click @menu:Begin_anew
+wait 0.3
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+expect begins as United Kingdom, 1939
+clear
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+key 2
+key space
+until 6:30
+expect chancellery: War for Poland
+wait 0.5
+click @answer:3
+click @decide:yes
+key 4
+key space
+until 60:00
+refuse United Kingdom declares war
+shot word3

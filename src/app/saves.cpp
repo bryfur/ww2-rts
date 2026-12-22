@@ -48,29 +48,39 @@ bool Game::save(const std::string& name, const std::string& line, std::string& e
     return true;
 }
 
+bool Game::open(const Opening& o, std::string& error) {
+    for (size_t i = layers.size(); i-- > 0;) if (!layers[i]->read(*this, o, error)) {
+        for (Layer* l : layers) l->drop(*this);
+        return false;
+    }
+    ++wars, leave(), wipe();
+    for (size_t i = layers.size(); i-- > 0;) layers[i]->take(*this, o);
+    paused = true;
+    return true;
+}
+// Of the player's own settings and of what the graphics card holds nothing is touched.
+void Game::wipe() {
+    stopped_ = -1, stopAt = 0, squadron = -1, focus = -1, takeOver = -1, handOver = false, pointed = hovered = -1, loading = false, sheet = false, place.clear(), look = {};
+    fights.clear(), commands.clear(), papers.clear(), answers.clear(), formations.clear(), selected.clear();
+    counters.clear(), seaCounters.clear(), marks.clear(), others.clear(), drawn.clear(), heard.clear();
+    stands.clear(), table_ = false, transports.clear(), vessels.clear(), things.clear(), embers.clear(), blown.clear(), tracks.clear();
+}
 bool Game::load(const std::string& path, std::string& error) {
     savefile::File f;
     if (!savefile::read(path, f, error)) return false;
     if (!f.find("theatre")) return error = "there is no war in it", false;
-    // A file may be refused half way, or after the other start has been laid out for it. What was running is kept until all have taken the new one,
-    // and put back if one does not.
-    savefile::File was;
-    const auto* running = war;
-    if (war) for (Layer* l : layers) l->save(*this, was);
-    for (size_t i = layers.size(); i-- > 0;) if (!layers[i]->load(*this, f)) {
-        if (running && (war != running || i + 1 < layers.size())) for (size_t k = layers.size(); k-- > 0;) if (!layers[k]->load(*this, was)) report("the war that was running could not be put back");
-        return error = "it is from another version", false;
-    }
-    paused = true;
+    if (!open({"", "", &f}, error)) return false;
     report("loaded, " + std::to_string(int(minutes()) - begins));
     return true;
 }
-
-void Game::newWar() {
-    leave();
-    clock((begins + 285) * 60), paused = true, formations.clear();
-    for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);       // the campaign sets the clock to the eve of its start
-    if (world && war && country.empty() && !war->timeline.empty()) startMokra(*world);         // a start in peace has no battle on the table
+bool Game::newWar(std::string* error) {
+    std::string why;
+    if (!open({start, country, nullptr}, why)) {
+        report("no new war: " + why);
+        if (error) *error = why;
+        return false;
+    }
     report("new war");
+    return true;
 }
 }  // namespace app

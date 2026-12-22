@@ -1,5 +1,7 @@
 // The rules of battle one by one, on small invented fields, and the promises about chance, order and copies.
 #include "sim.hpp"
+#include <fstream>
+#include <iterator>
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -642,6 +644,41 @@ static void staffs() {
     int there = 0;
     for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 900;
     check(b.headquarters[0].decided >= 0 && there >= 3, "it plans an attack and takes the place");
+    // It takes what it has seen for as many as it saw.
+    {
+        int taken[2] = {};
+        for (int small = 0; small < 2; ++small) {
+            Battle v = field(384);
+            v.add("armoured car company", "eyes", 0, 7300, 6000, 500, 0), v.add("Polish rifle company", "post", 1, 8000, 6000, 500, 0);
+            if (small) v.companies[1].men = v.companies[1].start = 20;
+            for (Company& c : v.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0; }
+            Headquarters o;
+            o.name = "d", o.side = Side::Germany, o.battalions = {0}, o.goalX = 8000, o.goalY = 6000, o.automatic = false;
+            v.headquarters.push_back(o);
+            for (int k = 0; k < 12; ++k) v.step();
+            const Battle w = v.believed(Side::Germany);
+            for (const Company& c : w.companies) if (c.side == Side::Poland && !c.gone()) taken[small] += c.men;
+        }
+        printf("     a full company is taken for %d men, twenty men for %d\n", taken[0], taken[1]);
+        check(taken[0] > 120 && taken[1] > 0 && taken[1] < 60, "twenty men are not taken for a company");
+    }
+    // What a loss costs in heart depends on who suffers it.
+    {
+        double cost[2] = {};
+        for (int good = 0; good < 2; ++good) {
+            double fell = 0, lost = 0;
+            for (uint64_t s = 1; s <= 30; ++s) {
+                Battle v = field();
+                v.seed = s;
+                v.add("Polish rifle company", "p", 1, 4000, 4000, good ? 700 : 400, 0), v.add("German machine-gun company, on foot", "g", 0, 3500, 4000, 500, 500);
+                for (int k = 0; k < 6; ++k) { v.companies[0].seen = 1000, v.companies[0].suppression = 0; v.step(); }
+                lost += v.companies[0].start - v.companies[0].men, fell += 1000 - v.companies[0].cohesion;
+            }
+            cost[good] = fell / std::max(1.0, lost);
+        }
+        printf("     each man lost costs a company of recruits %.0f in heart, one of old soldiers %.0f\n", cost[0], cost[1]);
+        check(cost[1] * 1.4 < cost[0], "old soldiers bear more");
+    }
     // By rule of thumb it plans at once, and takes the same place.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);
@@ -932,8 +969,111 @@ static void works() {
     check(b.companies[0].works == 0 && b.companies[0].posts == 0 && b.companies[0].wire == 0, "nobody carries a bunker with him");
 }
 
+// Faults that a review of 22 December 2026 found: each check failed before its cure.
+static void mended() {
+    // A battle that was saved and loaded plans to the last metre what the other plans, in whatever order its enemies were found.
+    int apart = 0, told = 0;
+    for (uint64_t s = 1; s <= 60; ++s) {
+        Battle a = field(512);
+        a.seed = s;
+        // Behind a wood, so that patrols find them one after another and not in the order of the list.
+        for (int y = 236; y < 246; ++y) for (int x = 0; x < 512; ++x) a.ground.cover[size_t(y * 512 + x)] = Wood;
+        a.ground.prepare();
+        for (int k = 0; k < 7; ++k) a.add("German rifle company", "eyes", 0, 2500 + 1500 * k, 7000, 500, 0);
+        for (int k = 0; k < 24; ++k) a.add("Polish rifle company", "p", 1, 2500 + int((s * 977 + uint64_t(k) * 7919) % 9000), 8100 + int((s * 613 + uint64_t(k) * 104729) % 700), 500, 0);
+        for (Company& c : a.companies) { for (auto& m : c.ammo) m = 0; c.reserve = 0; }
+        Headquarters h;
+        h.name = "d", h.side = Side::Germany, h.battalions = {0}, h.goalX = 8000, h.goalY = 12000, h.automatic = false;
+        a.headquarters.push_back(h);
+        for (int k = 0; k < 95; ++k) a.step();
+        Battle b;
+        b.ground = a.ground;
+        if (!b.load(a.save())) { ++apart; continue; }
+        a.step(), b.step();
+        const Battle x = a.believed(Side::Germany), y = b.believed(Side::Germany);
+        for (const Company& c : x.companies) told += c.side == Side::Poland && !c.gone();
+        apart += x.hash() != y.hash();
+    }
+    printf("     staffs of 60 battles and of the same ones loaded: %d enemies on their maps, %d maps differ\n", told, apart);
+    check(told > 300 && !apart, "a loaded battle has the same picture of the enemy");
+
+    // Who was pinned down gets up again when nobody is left who pins him.
+    {
+        Battle b = field(512);
+        b.add("German rifle company", "g", 0, 2000, 4000, 500, 0);
+        b.step(), b.order(0, Order::Assault, 6000, 4000, 0), b.step();
+        b.companies[0].state = State::Stalled, b.companies[0].suppression = 800, b.companies[0].cohesion = 550, b.changed();
+        for (int k = 0; k < 180; ++k) b.step();
+        check(b.companies[0].state == State::Ready && b.companies[0].x > 40000, "a pinned company goes on when the enemy has gone");
+    }
+    // The enemy's wish to have a bridge spared does not bind whoever lays the charges.
+    for (int own = 0; own < 2; ++own) {
+        Battle b = field(512);
+        bank(b, 8000, 6000), b.ground.prepare();
+        Bridge br;
+        br.id = 7, br.x = 8000, br.y = 6000, br.length = 40;
+        b.add({br}), b.span();
+        b.spare(0, own ? Side::Poland : Side::Germany, true), b.prepare(0, Side::Poland);
+        check(b.bridges[0].spared == bool(own), own ? "its own holds" : "one side's wish to spare a bridge ends when the other lays charges");
+    }
+    // The same battle a year later is the same battle.
+    {
+        Battle b = brawl(3), c = brawl(3);
+        const int year = 365 * 1440;
+        c.tick += year, c.begins += year;
+        for (Company& k : c.companies) if (k.updated > 0) k.updated += year;
+        for (Battalion& n : c.battalions) for (Task& t : n.plan) t.start += year, t.end += t.end ? year : 0;
+        int differ = 0;
+        for (int k = 0; k < 300; ++k) { b.step(), c.step(); for (size_t i = 0; i < b.companies.size(); ++i) differ += b.companies[i].x != c.companies[i].x || b.companies[i].men != c.companies[i].men || b.companies[i].knownX != c.companies[i].knownX; }
+        check(!differ, "the date changes nothing in a battle");
+    }
+    // Tables grow, and not always at the end: a battle saved before that has the same companies and guns after it.
+    {
+        auto file = [](const char* n) { std::ifstream f(std::string("data/oob/") + n); return std::string(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>()); };
+        const std::string w = file("weapons.tsv"), v = file("vehicles.tsv"), t = file("company_types.tsv");
+        auto grown = [](const std::string& s, const char* of, const char* as) {        // a copy of one row, under another name, before all others
+            const size_t at = s.find(std::string("\n") + of + "\t") + 1, end = s.find('\n', at), first = s.find('\n', std::min(s.find("\nname\t"), s.find("\ncompany_type\t")) + 1) + 1;
+            return s.substr(0, first) + as + s.substr(at + std::string(of).size(), end + 1 - at - std::string(of).size()) + s.substr(first);
+        };
+        Battle b = brawl(5);
+        for (int k = 0; k < 90; ++k) b.step();
+        const std::vector<uint8_t> kept = b.save();
+        std::vector<std::string> were;
+        for (const Company& c : b.companies) were.push_back(types[c.type].name);
+        const int row = b.companies[0].type;
+        for (int k = 0; k < 60; ++k) b.step();
+        std::string error;
+        const bool other = !w.empty() && define(grown(w, "rifles", "blunderbusses"), v, grown(t, "German rifle company", "landsknechts"), error);
+        check(other && typeByName("landsknechts") == 0, "tables with a row before all others can be read");
+        Battle c = brawl(5);
+        const bool loaded = other && c.load(kept);
+        bool same = loaded && c.companies[0].type != row;
+        for (size_t i = 0; loaded && i < c.companies.size(); ++i) same &= were[i] == types[c.companies[i].type].name;
+        check(same, "a battle saved before finds its companies again");
+        for (int k = 0; loaded && k < 60; ++k) c.step();
+        int differ = loaded ? 0 : 1;
+        for (size_t i = 0; loaded && i < c.companies.size(); ++i) differ += c.companies[i].men != b.companies[i].men || c.companies[i].x != b.companies[i].x;
+        check(!differ, "and goes on as it would have");
+        check(w.empty() || define(w, v, t, error), "and the tables are as they were");
+    }
+    // What bombs did is written down once.
+    {
+        double written = 0, lost = 0;
+        for (uint64_t s = 1; s <= 60; ++s) {
+            Battle b = field(384);
+            b.seed = s;
+            b.add("Polish rifle company", "p", 1, 4000, 6000, 500, 0);
+            b.strikes.push_back({Side::Germany, b.tick + 12, 4000, 6000, 20});
+            for (int k = 0; k < 14; ++k) b.companies[0].seen = 1000, b.step();
+            written += b.besides[Battle::byBombs].men[1], lost += b.companies[0].start - b.companies[0].men;
+        }
+        printf("     sixty raids: %.0f men lost, %.0f written down\n", lost, written);
+        check(lost > 100 && std::abs(written / lost - 1) < 0.15, "as many men are written down for the bombs as were lost by them");
+    }
+}
+
 int main() {
-    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs(), works();
+    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs(), works(), mended();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

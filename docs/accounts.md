@@ -1,6 +1,6 @@
 # A war economy for each playable country
 
-Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France at war from September 1939, for its player** (`tools/nation/country_FR.py`, `data/countries/FR/economy`, `data/countries/economies.tsv`).
+Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France and Britain at war from September 1939, for their player** (`tools/nation/country_FR.py`, `country_GB.py`, `data/countries/<ID>/economy`, `data/countries/economies.tsv`).
 
 **One engine, not two.** Step A is `nation::Economy`, the engine of Germany, on a small folder of data. A script makes that folder out of `accounts.tsv` and Germany's: what the accounts give (steel, coal, oil, currency, men, floors, stocks) takes the place of
 Germany's figure; what they do not give (steel in a rifle, months to build a plant, hands to a tonne) is physics or borrowed, and every borrowed row says `borrowed`. Step B replaces borrowed rows by the country's own, one table after another. So nothing built for A is thrown away, and
@@ -44,4 +44,4 @@ of its capital, by the capitals of its neighbours. `Economy::trades()`: it buys 
 
 **France, what is put in and what comes out.** Fitted to `accounts.tsv`: the shares of steel and floor, the floors and the workers of the first day. So that tanks, shells and aircraft of September 1939 to May 1940 are within a quarter of history says nothing about the engine. That output triples by May comes from workers who
 come back into the works month by month; history had that, and more shells in March than the books can follow. What counts (`test_economy`): without tankers half the petrol is gone by June, without Lorraine half the steel, and tanks put before all else are a tenth more.
-Weak: of 206 rows of `start.tsv` 93 are borrowed and 97 ours or worked out by us; stocks of oil and steel, field guns and shells before the war are ours.
+Weak: of 206 rows of `start.tsv` some 90 are borrowed and 97 ours or worked out by us (the report says so: `weak` in names.tsv); stocks of oil and steel, field guns and shells before the war are ours.

@@ -32,6 +32,10 @@ struct Weapon {
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; };      // km/h; -1 for no gun; tonnes 0: not known
 
+// Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
+// that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
+constexpr float kBlood = 0.5f;
+
 constexpr int kGroups = 4, kKinds = 3;
 enum class Usual : uint8_t { No, Rifle, Gun, Tank };              // the common one of its nation, for guesses about an unknown enemy
 struct CompanyType {
@@ -317,6 +321,7 @@ struct Company {
     int16_t works = 0;                                          // the calibre of which its works stand one hit, in millimetres; 0: a hole in the ground
     int8_t posts = 0;                                           // how many of them stand
     int16_t wire = 0, mines = 0;                                // before it, thousandths of what was laid
+    int8_t knownSize = 0;                                       // how many the enemy took it for when he saw it clearly: tenths of a full company; 0: he has not
     int16_t knownWorks = 0;                                     // what the enemy has seen of them
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
@@ -439,6 +444,7 @@ public:
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);
+    template <class T, class W> void rows(T type, W weapon);    // calls them for every row of the tables of types and weapons this battle names, those of the staffs' maps too
     static std::string sceneOf(const std::vector<uint8_t>& bytes);      // which ground to put there first; empty if it is no battle
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
     // The player's orders: player.cpp
@@ -595,7 +601,7 @@ private:
     void kindle(int32_t x, int32_t y);
     Torn& cell(int32_t x, int32_t y);
     // The staff at work: staff.cpp
-    struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; };          // an enemy as the staff's map has it, metres
+    struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have

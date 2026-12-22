@@ -135,6 +135,7 @@ struct Planned {
 // How a country's books are written: names.tsv of its folder. Without one they are Germany's.
 struct Names {
     std::string land = "Germany", people = "Germans", books = "the Reich", money = "Reichsmark", bank = "The Reichsbank", boats = "U-boats", builders = "German builders";
+    std::string weak;                           // what the reader of the report has to know about its figures, as long as it is so
     double rate = 1;                            // of its money for a Reichsmark, in which the engine reckons
     bool german = true;                         // what only Germany's report has to say
 };

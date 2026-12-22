@@ -47,6 +47,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
     };
 
     say(std::string(kMonth[mon]) + " " + std::to_string(year));
+    if (!N.weak.empty()) say(N.weak);
     say("Steel: " + kt(m.made[Steel]) + " thousand tonnes" + change(m.made[Steel], before ? before->made[Steel] : 0) + ". Held back by " + kLimitName[m.tightestPlant(Steelworks)]
         + ". Coal " + kt(m.made[Coal]) + ", ore in stock for " + std::to_string(m.used[Ore] ? m.stock[Ore] * m.days / m.used[Ore] : 0) + " days.");
     {

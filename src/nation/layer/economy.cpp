@@ -90,19 +90,16 @@ public:
     }
 
     // The campaign's economy is saved and opened with the campaign. Only one that runs alone here is a part of its own.
-    void begin(app::Game&) override {                           // a new war, or an old one opened: from the first day again
+    void take(app::Game&, const app::Opening& o) override {     // a new war, or an old one opened: from the first day again
         if (!history_) return;
         own_ = Economy{}, own_.policy = files_.start, own_.begin(files_.data);
         history_ = std::make_unique<Replay>(files_), last_ = {}, open_ = false, closed_ = false, leaf_ = -1, year_ = lived_ = 0, war_ = nullptr, month_ = -1, stale_ = true;
-        draft_ = seen_ = own_.policy;                           // update() takes the campaign's, if there is one
+        // Update() takes the campaign's, if there is one. Without a part of its own it goes through history again, up to the day.
+        if (const savefile::Part* p = o.file ? o.file->find("economy") : nullptr) if (Economy e = own_; e.load(p->bytes, files_.data)) own_ = std::move(e);
+        draft_ = seen_ = own_.policy;
     }
     void save(app::Game&, savefile::File& f) override {
         if (history_ && !war_) f.parts.push_back({"economy", own_.save()});
-    }
-    bool load(app::Game& g, const savefile::File& f) override {
-        begin(g);                                               // without a part of its own it goes through history again, up to the day
-        if (const savefile::Part* p = f.find("economy"); p && history_ && own_.load(p->bytes, files_.data)) draft_ = seen_ = own_.policy;
-        return true;
     }
 
     void update(app::View&, app::Game& g) override {

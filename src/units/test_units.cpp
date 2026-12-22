@@ -318,6 +318,35 @@ int main() {
         }
         if (led != 115 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of 115 led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
     }
+    {   // A company nobody has located: whoever stands near one of its dead sees him, and nobody sees the others.
+        sim::Battle was;
+        scenario::mokra(world, was, scene, {});
+        size_t train = 0, foe = 0;
+        while (train < was.companies.size() && sim::types[was.companies[train].type].branch != sim::Branch::Train) ++train;
+        while (foe < was.companies.size() && was.companies[foe].side == was.companies[train].side) ++foe;
+        for (size_t i = 0; i < was.companies.size(); ++i) if (i != train) was.companies[i].x = was.companies[i].y = 1000;         // everybody else is far off
+        size_t dead = 0, seen = 0, wrong = 0, middle = 0;
+        float longest = 0;
+        for (int k = 0; k < 36; ++k) {
+            units::Field f;
+            auto& t = was.companies[train];
+            t.seen = 0, t.fired = false, t.target = -1;
+            const float a = float(k) * 0.5236f, d = 690 + float(k / 12) * 50;
+            was.companies[foe].x = t.x + int32_t(std::cos(a) * d * 10), was.companies[foe].y = t.y + int32_t(std::sin(a) * d * 10);
+            f.sync(was, was, false);
+            sim::Battle is = was;
+            ++is.tick, is.companies[train].men = int16_t(is.companies[train].men - 40);
+            f.minute(was, is);
+            for (auto& o : f.fallen) if (o.company == int(train)) {
+                float x, y;
+                f.lies(o, 1, x, y);
+                const bool near = std::hypot(float(is.companies[foe].x) / 10 - x, float(is.companies[foe].y) / 10 - y) < 700, shown = f.shows(o, is.companies[foe].side);
+                longest = std::max(longest, std::hypot(o.ox, o.oy)), ++dead, seen += shown, wrong += near != shown, middle += shown && std::hypot(float(is.companies[foe].x) / 10 - o.x, float(is.companies[foe].y) / 10 - o.y) >= 760;
+            }
+        }
+        printf("dead of a train: %zu, %zu seen, %zu of those further than 760 m from its middle; they lie up to %.0f m from it\n", dead, seen, middle, double(longest));
+        if (wrong || !seen || seen == dead) fail("the dead of a train are seen by the wrong people, " + std::to_string(wrong));
+    }
     if (std::vector<int> two_{3, 7}; units::speaker(two_, [](int i) { return i == 3; }) != 7 || units::speaker(two_, [](int) { return true; }) != 3) fail("the wrong battalion gives its name");
 
     // The morning again among trees, houses and water: nobody stands in any of them, and few brush past one.

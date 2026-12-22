@@ -315,6 +315,7 @@ Cast make(const Kit& t, uint32_t seed) {
                 n.host = int16_t(piece), n.hosted = 1 << Line | 1 << Rest, n.index = int16_t(q), n.group = int8_t(g);
                 n.at[Line] = n.at[Rest] = crew == 7 ? big[q] : crew == 5 ? small[q] : low[q];
                 if (limber >= 0 && q < 3) n.at[Column] = {-1000, float(q)}, n.seat = Ride;       // drives the team; see below
+                else if (limber >= 0 && q < 6) n.at[Column] = {-1000, float(q)}, n.seat = Drive, n.place = int8_t(q - 3), n.walks = actOf("SitSeat");     // on the limber
                 k.add(n);
             }
         }
@@ -386,10 +387,10 @@ Cast make(const Kit& t, uint32_t seed) {
     for (size_t i = 0; i < n; ++i) {
         Item& it = c.items[i];
         if (it.role != Item::Rifleman && it.role != Item::Leader && it.role != Item::Crew && it.role != Item::Holder) continue;
-        if (it.seat == Drive) continue;
+        if (it.seat == Drive && it.at[Column].x != -1000) continue;
         if (it.at[Column].x == -1000) {                         // rides the left horses of the gun's team
             const Item& gun = c.items[size_t(it.host)];
-            it.at[Column] = {2.3f + it.at[Column].y * 2.7f, 0.55f};
+            it.at[Column] = it.place >= 0 ? Spot{0.1f, 0.4f * float(1 - it.place)} : Spot{2.3f + it.at[Column].y * 2.7f, 0.55f};
             it.inside = false;
             // The limber is the host on the march, the gun when deployed: keep the gun and measure from it.
             it.at[Column].x -= gun.at[Column].x, it.hosted = 7;

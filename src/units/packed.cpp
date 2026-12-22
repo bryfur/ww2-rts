@@ -143,7 +143,10 @@ void Figures::usePack(app::View& v) {
     posts.clear();
     crewPosts = [](Model m, uint16_t look) -> const std::vector<Post>& {
         auto [it, fresh] = posts.try_emplace(uint32_t(m) << 16 | look);
-        if (fresh) for (auto& q : postsOf(m, look)) if (!q.seat) it->second.push_back(q);
+        if (fresh) {
+            it->second = postsOf(m, look);
+            std::stable_sort(it->second.begin(), it->second.end(), [](auto& a, auto& b) { return std::atoi(a.name.c_str() + 5) < std::atoi(b.name.c_str() + 5); });      // crew_, seat_: five letters both
+        }
         return it->second;
     };
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
@@ -293,7 +296,7 @@ std::vector<Post> postsOf(Model m, uint16_t look) {
         for (uint32_t i = 0; i < of.places; ++i) {
             const auto& q = p.places[of.place + i];
             const std::string n = p.text(q.name), does = p.text(p.tasks[of.place + i]);
-            if (n.rfind(stem, 0) == 0) out.push_back({n, q.at[0], q.at[1], q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), stem[0] == 's'});
+            if (n.rfind(stem, 0) == 0) out.push_back({n, q.at[0], q.at[1], q.at[2], std::atan2(q.ahead[1], q.ahead[0]), does.empty() ? uint16_t(0) : actOf(does), stem[0] == 's', does.rfind("Load", 0) == 0});
         }
         std::sort(out.begin() + long(from), out.end(), [](auto& a, auto& b) { return a.name.size() != b.name.size() ? a.name.size() < b.name.size() : a.name < b.name; });
     }

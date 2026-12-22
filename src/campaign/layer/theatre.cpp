@@ -80,6 +80,8 @@ private:
     std::shared_ptr<Ground> ground_, base_;                     // base_: as the map has it; a start puts its own owners on a copy
     std::string which_ = "?";                                   // Game::start this war was read for
     bool prepare(map::World& world, Game& g);
+    std::vector<uint8_t> holders_;                              // by map::World::areas: who has them by right
+    bool lands(map::World& world);
     std::vector<uint8_t> drawn_;                                // owners already on the map's texture
     std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, as at the start
     std::vector<Line> lines_;
@@ -363,7 +365,19 @@ void Theatre::list(Game& g) {
 // ---- Whose land -----------------------------------------------------------------------------------------------
 // The map keeps owners by the kilometre, the war by 8 km. Conquered squares are drawn with soft edges, and never spill
 // over a border of the start that has not been crossed.
+// Land that changes hands by treaty or by a start of another year: borders, tints and names of the whole map follow. True if any did.
+bool Theatre::lands(map::World& world) {
+    if (world.areas.empty() || ground_->area.empty()) return false;
+    std::vector<uint8_t> by = world.ownersOn(war_->start / 24);
+    std::vector<std::unordered_map<int, int>> votes(by.size());
+    for (int c : ground_->landCells) if (const size_t a = ground_->area[size_t(c)]; a && a < by.size()) ++votes[a][war_->law[size_t(c)]];
+    for (size_t a = 1; a < by.size(); ++a) { int most = 0; for (auto& [n, k] : votes[a]) if (n && k > most) most = k, by[a] = uint8_t(n); }
+    if (by == holders_) return false;
+    holders_ = by, world.setOwners(by);
+    return true;
+}
 void Theatre::owners(View& v) {
+    if (lands(v.world)) { drawn_ = ground_->home, version_ = -1; return; }        // the picture takes these first; what is occupied goes on top of it in the next one
     const Ground& g = *ground_;
     const int side = int(v.world.ownerSide), k = kCell / 1000;
     const int bx = int((g.x0 - map::kX0) / 1000), by = int((g.y0 - map::kY0) / 1000);

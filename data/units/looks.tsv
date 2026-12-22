@@ -277,6 +277,11 @@ motorcycle	Poland	Sokol1000
 25-pounder	United Kingdom	Field18pdrTyres Field18pdrTyres Howitzer114Tyres	1938-01-01	1939-01-01
 25-pounder	United Kingdom	Field1825pdr Field1825pdr Field1825pdr Field18pdrTyres	1940-04-01	1940-07-01
 25-pounder	*	Gun25pdr
+# The same two by their own names, for the orders of battle that count them apart (oob, from 1936 on).
+18-pounder	*	Field18pdrTyres	1938-01-01	
+18-pounder	*	Field18pdr Field18pdr Field18pdrTyres		1938-01-01
+114 mm howitzer	*	Howitzer114Tyres	1938-01-01	
+114 mm howitzer	*	Howitzer114		1938-01-01
 120 mm mortar	*	Mortar120
 75 mm field	France	Canon75 Canon75Tyres
 75 mm field	Poland	Field75 Field75Putilov

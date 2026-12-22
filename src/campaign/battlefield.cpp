@@ -135,9 +135,27 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     struct Garrison { const campaign::Unit* u; double x, y; };
     std::vector<Garrison> all;
     for (auto& u : c.units) if (u.cell >= 0 && (c.types[size_t(u.type)].kind == campaign::Type::Fortress || u.name.rfind("Frontier Guard", 0) == 0) && u.id.rfind("garrison:", 0) != 0) all.push_back({&u, c.ground->mapX(u.cell), c.ground->mapY(u.cell)});
+    // Who held which piece, as far as it is known (sectors_1939-09.tsv: straight from one end to the other, not the trace of the works); else who is nearest.
+    struct Piece { const Garrison* g; double ax, ay, bx, by; };
+    std::vector<Piece> pieces;
+    if (std::ifstream f(oob + "/sectors_1939-09.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 10) continue;
+        for (auto& g : all) if (g.u->id == v[0]) {
+            Piece p{&g, 0, 0, 0, 0};
+            map::project(std::atof(v[6].c_str()), std::atof(v[5].c_str()), p.ax, p.ay), map::project(std::atof(v[9].c_str()), std::atof(v[8].c_str()), p.bx, p.by);
+            pieces.push_back(p);
+        }
+    }
     auto nearest = [&](uint8_t who, double x, double y) {
         const Garrison* best = nullptr;
-        double far = 45e3;
+        double far = 15e3;
+        for (auto& p : pieces) if (p.g->u->nation == who) {
+            const double dx = p.bx - p.ax, dy = p.by - p.ay, t = std::clamp(((x - p.ax) * dx + (y - p.ay) * dy) / std::max(1.0, dx * dx + dy * dy), 0.0, 1.0);
+            if (const double q = std::hypot(p.ax + dx * t - x, p.ay + dy * t - y); q < far) far = q, best = p.g;
+        }
+        if (best) return best;
+        far = 45e3;
         for (auto& g : all) if (const double q = std::hypot(g.x - x, g.y - y); g.u->nation == who && q < far) far = q, best = &g;
         return best;
     };

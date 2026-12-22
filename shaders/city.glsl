@@ -3,7 +3,7 @@ float ends(float from, float half_, float foot) { return 1.0 - smoothstep(half_ 
 
 vec3 pavement(ivec2 w, vec2 f, float road, float n2, float n3, float foot) {       // road: metres to the edge of the nearest street
     float fine = foot < 0.5 ? grain(w, f, foot) - 0.5 : 0.0;
-    vec3 yard = mix(vec3(0.385, 0.37, 0.35), vec3(0.45, 0.415, 0.36), smoothstep(0.40, 0.62, n2)) * (0.86 + 0.24 * n3 + 0.30 * fine);            // cobbles, cinders, trodden earth
+    vec3 yard = mix(vec3(0.385, 0.37, 0.35), vec3(0.425, 0.40, 0.36), smoothstep(0.35, 0.70, n2)) * (0.86 + 0.24 * n3 + 0.30 * fine);            // cobbles, cinders, trodden earth
     vec3 flags = vec3(0.53, 0.52, 0.49) * (0.92 + 0.14 * n3 + 0.12 * fine);
     float kerb = smoothstep(0.35, 0.10, abs(road - 0.15)) * (1.0 - smoothstep(0.1, 0.4, foot));
     vec3 c = mix(yard, flags, 1.0 - smoothstep(2.9, 3.3 + foot, road));

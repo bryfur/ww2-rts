@@ -95,12 +95,12 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : table<Entry>(*file_, h.index, h.count, index_);
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
-    add(entries_, count_ * sizeof(Entry));
+    add(entries_, count_ * sizeof(Entry)), terrain_ = sum_;
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -363,7 +363,7 @@ void World::openForts(const std::string& path) {
         o.name = c[0], o.nation = c[1];
         o.kind = c[2] == "line" ? Fort::Line : c[2] == "area" ? Fort::Area : Fort::Work;
         o.width = std::strtof(c[3].c_str(), nullptr), o.strength = std::strtof(c[4].c_str(), nullptr), o.doubt = std::strtof(c[6].c_str(), nullptr);
-        if (c.size() > 9) span(c[9], o.from, o.to);
+        if (c.size() > 10) span(c[10], o.from, o.to);
         o.state = c[5] == "ready" ? Fort::Ready : c[5] == "partly" ? Fort::Partly : c[5] == "disarmed" ? Fort::Disarmed : Fort::Old;
         const char* p = c[7].c_str();
         for (;;) {

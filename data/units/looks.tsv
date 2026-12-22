@@ -163,8 +163,9 @@ BA-20	*	Ba20
 Char B1	*	B1bis
 Somua	*	S35
 Hotchkiss H35	*	H35
+Hotchkiss H 35	*	H35
 Hotchkiss H	*	H39 H35
-Renault R35	*	R35
+Renault R	*	R35
 Renault FT	*	FT
 FCM	*	FCM36
 AMC 35	*	AMC35
@@ -193,6 +194,10 @@ gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
 supply carrier	France	UE
+motorcycle	France	ReneGillet
+motorcycle	United Kingdom	NortonBig4
+staff car	France	Traction
+staff car	United Kingdom	Snipe
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
 motorcycle	Germany	Motorcycle MotorcycleSolo

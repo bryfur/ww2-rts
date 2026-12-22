@@ -10,6 +10,7 @@
 #include <sstream>
 
 namespace battlefield {
+std::vector<uint8_t> camps(const campaign::Campaign& c);         // fights.cpp
 using namespace campaign;
 
 // ---- Where ----------------------------------------------------------------------------------------------------
@@ -168,8 +169,28 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     };
     if (std::ifstream f(oob + "/../map/forts.tsv"); f) for (std::string l; std::getline(f, l);) {
         const auto v = cut(l);
-        if (l.empty() || l[0] == '#' || v.size() < 8 || v[2] != "line" || v[5] == "old" || v[5] == "disarmed") continue;
+        if (l.empty() || l[0] == '#' || v.size() < 8 || v[5] == "disarmed") continue;
         const uint8_t who = nation(v[1]);
+        const int stands = v.size() > 9 ? std::atoi(v[9].c_str()) : 0;
+        if (v[2] != "line") {                                   // works round a point look away from it; of old forts only the casemates count
+            double lon, lat;
+            map::Fort fort;
+            fort.kind = map::Fort::Area, fort.width = float(std::atof(v[3].c_str())), fort.strength = float(std::atof(v[4].c_str())), fort.xy = {0, 0};
+            if (!stands || std::sscanf(v[7].c_str(), "%lf %lf", &lon, &lat) != 2) continue;
+            map::project(lon, lat, fort.xy[0], fort.xy[1]);
+            auto& r = out.rings[who];
+            if (!r) r = std::make_shared<std::vector<Layout::Ring>>();
+            r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands, v[5] == "old" ? 4 : 1});
+            if (v[5] == "old") continue;
+            auto& each = out.concrete[who];
+            if (!each) each = std::make_shared<std::vector<Works::At>>();
+            for (auto& q : map::pillboxes(fort)) {
+                const double dx = q.x - fort.xy[0], dy = q.y - fort.xy[1], far = std::max(1.0, std::hypot(dx, dy));
+                each->push_back({q.x, q.y, dx / far, dy / far, stands});
+            }
+            continue;
+        }
+        if (v[5] == "old") continue;
         std::vector<std::pair<double, double>> p;
         for (const char* s = v[7].c_str(); s && *s; s = std::strchr(s, ';') ? std::strchr(s, ';') + 1 : nullptr) if (double lon, lat, x, y; std::sscanf(s, "%lf %lf", &lon, &lat) == 2) map::project(lon, lat, x, y), p.push_back({x, y});
         for (size_t i = 0; i + 1 < p.size(); ++i) {
@@ -186,7 +207,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         auto& each = out.concrete[who];
         if (!each) each = std::make_shared<std::vector<Works::At>>();
         for (auto& q : map::pillboxes(fort)) {
-            Works::At a{q.x, q.y, 1, 0};
+            Works::At a{q.x, q.y, 1, 0, stands};
             size_t k = 0;                                       // it faces as the piece of line it belongs to
             double far = 1e18;
             for (size_t i = 0; i + 1 < p.size(); ++i) for (double t = 0; t <= 1; t += 0.05) if (const double e = std::hypot(p[i].first + (p[i + 1].first - p[i].first) * t - q.x, p[i].second + (p[i + 1].second - p[i].second) * t - q.y); e < far) far = e, k = i;
@@ -202,7 +223,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         const auto v = cut(l);
         if (l.empty() || l[0] == '#' || v.size() < 11 || (v[5] != "great" && v[5] != "small")) continue;
         for (auto& g : all) if (g.u->id == v[1]) {
-            Works::At a{0, 0, 1, 0};
+            Works::At a{0, 0, 1, 0, v[5] == "great" ? 420 : 240};      // French: ours, see forts.tsv
             map::project(std::atof(v[3].c_str()), std::atof(v[2].c_str()), a.x, a.y);
             Works& w = out.works[v[1]];
             const Works::At* by = nullptr;
@@ -265,6 +286,11 @@ bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenari
         made.push_back({bx, by});
     }
     g.prepare();
+    // Whole, all of them: who has the war at hand knows better, Campaign::lend().
+    std::vector<sim::Bridge> all;
+    for (const map::Bridge& q : world.bridges(at.x, at.y, at.x + g.w * g.cell, at.y + g.h * g.cell, 6)) if (q.kind == map::CrossingKind::RoadBridge || q.kind == map::CrossingKind::RailBridge)
+        all.push_back({.id = q.id, .x = int32_t(q.x - at.x), .y = int32_t(q.y - at.y), .length = int32_t(q.length), .rail = q.kind == map::CrossingKind::RailBridge});
+    b.add(all);
     return true;
 }
 
@@ -285,6 +311,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     std::snprintf(scene, sizeof scene, "sector:%.4f:%.4f:4", lat, lon);
     auto b = std::make_unique<sim::Battle>();
     if (!ground(world, scene, *b, f.scene)) return error = "no ground for " + std::string(scene), std::move(f);
+    c.lend(b->bridges, camps(c)), b->span();
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
     // Germany and its friends are the battle's first side, whoever attacks.

@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'k'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'o'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -112,6 +112,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(guests, [&](Guest& g) { all(g.until, g.a, g.b); });
     a.list(deployments, [&](Deployment& d) { all(d.hour, d.nation, d.against), a.list(d.hqs, [&](int32_t& h) { a.number(h); }), a.list(d.place, [&](int32_t& c) { a.number(c); }); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
+    a.list(bridges, [&](Bridge& b) { all(b.id, b.cell, b.state, b.nation, b.mender, b.rail, b.dud, b.battle, b.length, b.delay, b.sure, b.work, b.since, b.fuse); });
     a.list(shelled, [&](Shelled& t) {                           // packed: most cells saw a few shells of one kind
         std::vector<Shelled::Spot> spots;
         if (!A::reading) spots = *t.spots;                      // what was there before loading is not to shine through
@@ -188,6 +189,7 @@ bool Campaign::sound() const {
         for (int32_t c : d.place) ok &= on(c);
     }
     for (auto& k : claims) ok &= cell(k.cell) && k.nation < kNations;
+    for (size_t i = 0; i < bridges.size(); ++i) ok &= on(bridges[i].cell) && bridges[i].state < Bridge::kStates && bridges[i].nation < kNations && bridges[i].mender < kNations && bridges[i].length >= 0 && (!i || bridges[i - 1].id < bridges[i].id);
     for (size_t i = 0; i < shelled.size(); ++i) {
         const auto& t = *shelled[i].spots;
         ok &= on(shelled[i].cell) && (!i || shelled[i - 1].cell < shelled[i].cell);

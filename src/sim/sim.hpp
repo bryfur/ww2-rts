@@ -26,6 +26,8 @@ struct Weapon {
     int least;                      // nearer than this it cannot fire over a hill
     bool smoke;                     // has smoke shells
     float shell = 0;                // kilograms of what it throws; 0: bullets, or not known
+    float calibre = 0, speed = 0;   // millimetres; metres a second at the muzzle; 0: not known
+    float rate = 0;                 // rounds a minute at a good target; small arms only, and only for rounds()
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; };      // km/h; -1 for no gun; tonnes 0: not known
 
@@ -75,14 +77,16 @@ private:
 class Regions {
 public:
     void assign(const std::vector<int32_t>& v, int32_t most) {
-        small_ = {}, large_ = {};
+        small_ = {}, large_ = {}, most_ = most;
         if (most <= 0xffff) { small_.assign(v.size(), 0); uint16_t* o = v.empty() ? nullptr : &small_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = uint16_t(v[i]); }
         else { large_.assign(v.size(), 0); int32_t* o = &large_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = v[i]; }
     }
+    int32_t most() const { return most_; }
     int32_t operator[](size_t i) const { return large_.empty() ? int32_t(small_[i]) : large_[i]; }
 private:
     Shared<uint16_t> small_;
     Shared<int32_t> large_;
+    int32_t most_ = 0;
 };
 
 // Who wants to pass, and whom a bridge lets over. Light: vehicles up to ten tonnes, or whose weight nobody knows. Whoever carries Heavy carries all.
@@ -101,12 +105,16 @@ struct Ground {
     float sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     float view(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;       // the same from cell to cell, remembered
     // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
+    bool passes(int32_t x, int32_t y, Mover who) const;         // is there a way for him over this place, metres? After prepare()
     bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std::vector<int32_t>& out) const;
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
     const std::vector<std::pair<int32_t, int32_t>>& ways() const { return ways_; }     // the middle of every crossing, metres
     struct Load { int32_t x, y; Carry carry; };
     std::vector<Load> loads;                                    // what crossings carry, by a point in the middle; one that is not here carries all. Given before prepare()
     void prepare();                                             // after the cells or the loads were changed; the battle does it once by itself
+    // What this way of ways() carries from now on: a bridge is blown, or mended. Between two minutes; it takes well under a millisecond.
+    void carry(size_t way, Carry c);
+    Carry carried(size_t way) const { return carry_[way]; }
     bool prepared() const { return !cost_[0].empty(); }
     uint32_t stamp() const { return stamp_; }                   // the same number, the same ground
 private:
@@ -120,9 +128,20 @@ private:
     void regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const;
     static constexpr size_t kMovers = size_t(Mover::kMovers);
     Shared<uint8_t> cost_[kMovers], gap_;                       // cost of a square by who goes, 255 for no way; near a crossing
-    // By who goes. Light and heavy vehicles share theirs as long as every crossing carries both.
-    Regions region_[kMovers];                                   // squares with the same number can reach each other
-    Regions side_[kMovers];                                     // and here, without using any crossing; 0: a crossing itself
+    // Squares with the same number can reach each other without using any crossing: men, and vehicles. 0: a crossing, or no way.
+    Regions side_[2];
+    // The crossings' own squares, in order, and which way each belongs to: a square may be part of two.
+    struct Part { int32_t square; int32_t way; };
+    std::shared_ptr<const std::vector<Part>> parts_;
+    std::shared_ptr<const std::vector<int32_t>> squares_;
+    // Which sides the crossings join for whom: a number for each side, and for each of squares_; the same number, and there is a way.
+    struct Links { std::vector<int32_t> side, square; };
+    std::shared_ptr<const Links> links_[kMovers];
+    uint32_t waysStamp_ = 0;                                   // another one after every change of what crossings carry
+    static size_t kind(Mover who) { return who != Mover::Men; }
+    int32_t region(Mover who, size_t square) const;
+    void open(Mover who);                                       // costs of the crossings' squares, by carry_
+    void link(Mover who);
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -287,12 +306,19 @@ struct Company {
     struct { Word word = Word::None; int at = -1, target = -1; } call;       // a word on its way; seconds since midnight
     bool under(Word w, int tick) const { return word == w && tick < wordUntil; }
     bool held = false;                                          // under direct orders: its headquarters leaves it alone
+    // What it lies in and behind: works.cpp. Whoever marches off leaves it all where it is.
+    int16_t works = 0;                                          // the calibre of which its works stand one hit, in millimetres; 0: a hole in the ground
+    int8_t posts = 0;                                           // how many of them stand
+    int16_t wire = 0, mines = 0;                                // before it, thousandths of what was laid
+    int16_t knownWorks = 0;                                     // what the enemy has seen of them
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state >= State::Gone; }           // it takes no more part, lost or not
 };
 
 bool armoured(const Company& c);
+void shelter(Company& c, int stands, int posts = 0);            // puts it into works that stand one hit of so many millimetres; posts 0: one to every dozen men
+float punch(const Weapon& w);                                   // of what calibre a howitzer's shell would do the same to a wall
 Mover moverOf(const Company& c);                                // by the heaviest vehicle that still runs; whoever is not armoured goes as men do
 bool crewed(const Company& c);                                  // lives by its guns
 
@@ -308,6 +334,22 @@ struct Event {
 // here is firing now, and at whom. Where x, y and spread are set it is laid on a place and not on a company.
 struct Volley { int shooter, target, weapon; int32_t men, noise, flank; int left; int32_t x = 0, y = 0; int spread = 0; };      // left: beats
 struct Hit { int shooter, target, weapon, kind; bool wrecked; int crew, in; };  // a vehicle about to be put out of action, in so many beats
+
+// A bridge on the ground of a battle. Blown it carries nobody; what else a whole one carries, and whom not, is not reckoned with yet.
+struct Bridge {
+    enum State : uint8_t { Whole, Prepared, Blown, kStates };
+    uint64_t id = 0;                                            // map::Bridge::id: the same in the war and on the map
+    int32_t x = 0, y = 0;                                       // its middle, metres
+    int32_t length = 0;
+    State state = Whole;
+    Side by = Side::Germany;                                    // who prepared or blew it
+    uint8_t known = 0;                                          // a bit for each side that knows it is blown
+    int32_t since = -1;                                         // the minute in which it came to that; -1: as it always was
+    int32_t fuse = -1;                                          // prepared: the minute in which it is to go, or as soon after as nobody of theirs is on it; -1: none set
+    bool rail = false;
+    Carry carry() const { return state == Blown ? Carry::None : Carry::All; }
+};
+struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second
 
 // Shelled ground, by cells of 64 m from the ground's corner; only those that were hit. It is remembered for whoever draws the
 // field and has no effect on the fighting. Where in its cell the n-th shell of a kind fell follows from the cell and n
@@ -352,6 +394,8 @@ public:
     Weather weather;
     std::vector<Smoke> smokes;
     std::vector<Hulk> hulks;
+    std::vector<Bridge> bridges;                                // by id: src/sim/bridges.cpp. Whoever cuts the ground gives them, with add() and span()
+    std::vector<Blown> blown;                                   // in this minute, for drawing
     std::vector<Torn> torn;                                     // by y, then x: torn.cpp
     std::vector<Burst> bursts;                                  // for drawing, neither saved nor hashed: the shells of this minute as far as it has gone
     std::vector<Event> events;
@@ -369,7 +413,7 @@ public:
     std::string scene;                                          // which ground this is fought on, for loading
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
-    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024 };
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024, Works = 2048, Wire = 4096 };
     uint32_t without = 0;
     static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
@@ -378,6 +422,9 @@ public:
     void pulse();                                               // one beat
     int since() const { return tick - begins; }
     int seconds() const { return tick * 60 + beat * 60 / beats; }
+    // How many rounds one kind of weapon of a company fires in this beat, for the picture and the sound; the fighting does not count
+    // rounds. slot: 0 to kGroups - 1 its weapons on foot, then for each kind of vehicle the machine guns and the gun.
+    int rounds(int company, int slot) const;
     uint64_t hash(bool shelled = true) const;                   // of everything that matters, whatever the order of companies. shelled: `torn` too, which changes nothing
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;
@@ -403,6 +450,14 @@ public:
     // the same minute, whose troops come behind ours. False if it cannot be done; both drop what the staffs were weighing.
     bool move(Ground to, int32_t dx, int32_t dy);
     bool absorb(Battle&& other);
+    // Bridges: src/sim/bridges.cpp. Only between two minutes.
+    void add(const std::vector<Bridge>& more);                  // of ground that is new, or of another battle there; for one that is known the later state counts
+    void span();                                                // the ground lets over them whom they carry: after prepare(), load() and every change
+    bool prepare(size_t bridge, Side by);                       // charges are laid
+    bool blow(size_t bridge, Side by);                          // false while troops of its own are on it or near it: ask again
+    bool clear(const Bridge& b, Side of) const;                 // none of theirs on it, nor within 150 m
+    int wayOf(const Bridge& b) const;                           // which of ground.ways() it is; -1: none
+    std::vector<Bridge> bridgesAs(Side side) const;             // as that side knows them
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.
@@ -418,7 +473,7 @@ public:
 private:
     // Harm is summed in whole numbers, so that it does not matter who shoots first.
     static constexpr float kPart = 4096;
-    struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0; int32_t flank = 0; bool overrun = false; };
+    struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0; int32_t flank = 0; bool overrun = false; int16_t breached = 0, wear = 0, cut = 0, swept = 0; };       // works broken through, worn; wire and mines cleared
     // What the scans over many companies read: 16 bytes instead of a whole company.
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: 1 it is held, or orders or a word are on their way; 2 it attacks
@@ -461,6 +516,21 @@ private:
     void settle(int company, bool alone);
     void feed(int company);
     void waver(int company);
+    // works.cpp
+    float roofed(const Company& c) const;
+    float through(const Company& t, const Weapon& w) const;
+    float dulled(const Company& t, const Weapon& w) const;
+    float fired(const Volley& v) const;                         // rounds in this beat
+    void pound(const Volley& v, float rounds);
+    void hole(int company, float force, bool same);
+    void shellAt(int company, const Weapon& w, float metres, uint32_t key, int k);
+    void bombs(int company, float near, uint32_t key);
+    int bury(int company, const Harm& h);
+    static void leaveWorks(Company& c);
+    bool holds(int company);
+    float tangled(const Company& c) const;
+    void cut(int company, int before);
+    float storm(int company, int target, float heads);
     static void press(Company& c, float suppression);
     void heed(int company);
     void backToCover(int company);
@@ -493,12 +563,15 @@ private:
     void salvage();
     void forget(int company);
     void burn(int32_t x, int32_t y);
+    void notice();                                              // who sees that a bridge is gone
+    void demolitions();                                         // whoever holds or goes back has them blown: demolition.cpp
+    std::pair<float, float> post(const Headquarters& h, const Bridge& b) const;
     void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
     void tear(const Volley& v);                                 // this beat's shells of a volley
     void kindle(int32_t x, int32_t y);
     Torn& cell(int32_t x, int32_t y);
     // The staff at work: staff.cpp
-    struct Spot { float x, y, weight; int type, dug; bool hard; };          // an enemy as the staff's map has it, metres
+    struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; };          // an enemy as the staff's map has it, metres
     void staff(int index);
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have

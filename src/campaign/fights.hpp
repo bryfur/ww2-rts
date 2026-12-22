@@ -84,6 +84,7 @@ public:
 
 private:
     void book(campaign::Campaign& c);
+    void bridges(campaign::Campaign& c, Fight& f, bool over);
     void part(campaign::Campaign& c);               // who has nothing left to do in a battle goes; empty battles close
     void meet(campaign::Campaign& c);               // open, join, merge: decides
     void serve(campaign::Campaign& c, Fight& f);    // orders, shells and aircraft for the next hour

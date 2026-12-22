@@ -267,6 +267,9 @@ public:
     // Fires and clouds of dust that belong to houses and trees: src/physics says where, the units layer draws them with the rest of its smoke.
     struct Ember { double x, y; float up, size, strong, age; uint32_t id; enum Kind : uint8_t { House, Dust, Burst } kind; };      // map metres; metres over the ground and across; 0 to 1; seconds on the screen
     std::vector<Ember> embers;
+    // Bridges that are blown now: by whoever has set their state in the world. src/physics takes them from here and lets them fall.
+    struct Blown { uint64_t id; double at; };                   // map::Bridge::id; seconds of the calendar
+    std::vector<Blown> blown;
     // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
     struct Track { double at, x0, y0, x1, y1; float half, tonnes, apart = 0.8f; bool chains = false, road = false; };        // seconds of the calendar; map metres; apart: from the middle to a wheel or chain
     std::vector<Track> tracks;

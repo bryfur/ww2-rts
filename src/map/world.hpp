@@ -185,6 +185,7 @@ public:
     void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only, rivers cut in: no lines, trees or raised woods
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
+    uint64_t terrain() const { return terrain_; }               // of europe.map alone: heights, sea and cover, without streets, rivers or works
     uint64_t sum() const { return sum_; }                       // of the tables of all files that shape the land: another map, another number
     std::string streetsFrom = "data/map/streets_1939.tsv";      // set it before open(), for tools that want the net as it is
     std::string folder;                                         // where its files lie, with the slash
@@ -334,7 +335,7 @@ private:
     const Entry* entries_ = nullptr;
     uint32_t count_ = 0;
     int leaf_ = kLeaf;
-    uint64_t sum_ = 0;
+    uint64_t sum_ = 0, terrain_ = 0;
     void add(const void* data, size_t bytes);       // to sum_
 
     struct Net { std::unique_ptr<Source> file; std::vector<uint8_t> index; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;

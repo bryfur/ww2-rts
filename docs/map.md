@@ -17,7 +17,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `names-1936.tsv` | Names of 1,576 places as Czechoslovakia and Lithuania wrote them | `vectors.py --areas` | Credits only |
 | `europe.squares` | What the campaign finds in the tiles, worked out beforehand; the game does without it, slower | `out/squares` | As `europe.net` |
 | `europe.depth` | How deep the sea is, by square kilometre | `depth.py` | Public domain |
-| `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
+| `forts.tsv` | Fortified lines and works, with the calibre they stand (a copy of `data/map/forts.tsv`) | by hand | Ours |
 | `europe.sky` | The weather of every day from 1939 to 1945, by squares of 256 km | `weather.py` | Public domain |
 | `font.bin` | The letters the names need | `font.py` | |
 

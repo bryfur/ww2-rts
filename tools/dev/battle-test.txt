@@ -5,7 +5,7 @@ wait 2
 # The battle at Mokra belongs to the war; and another fight, led in person down to its companies and given back.
 key 4
 key space
-until 32:05
+until 36:00
 key space
 expect battle Mokra over, quiet; 4th Panzer Division
 clear

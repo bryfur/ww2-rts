@@ -61,7 +61,7 @@ def scarf(m, q, tint, chart='cloth', under='brown'):
                 off += 0.035 * (1 if (i + j) % 2 else -1)
             c, d = math.cos(f), math.sin(f)
             down = 0.190 - 0.075 * float(smooth(0.35, 1.0, k))
-            P.append(V(0.008 + (0.108 if c > 0 else 0.126) * c * off, (0.106 - 0.026 * float(smooth(0.45, 0.95, -up))) * d * math.sin(t) * off, 1.690 + (0.116 if up > 0 else down) * d * up * off))
+            P.append(V(0.008 + (0.108 if c > 0 else 0.126) * c * off, (0.106 - 0.026 * float(smooth(0.45, 0.95, -up))) * d * math.sin(t) * off * (1 - 0.15 * float(smooth(95, 135, abs(a))) * (1 - k) ** 2), 1.690 + (0.116 if up > 0 else down) * d * up * off))
             U.append(C[chart].at(i / (nt - 1), k))
     F = [(i * nf + j, i * nf + j + 1, (i + 1) * nf + j + 1, (i + 1) * nf + j) for i in range(nt - 1) for j in range(nf - 1)]
     p, t = np.array(P), F[(nt // 2) * (nf - 1) + 1]

@@ -336,7 +336,7 @@ def _(ch):                                      # a printed kerchief: small spri
     x, y = np.meshgrid((np.arange(w) + 0.5) / w * 22, 1 - (np.arange(h) + 0.5) / h)
     b = y * 13
     r, a = np.hypot((x + 0.5 * (np.floor(b) % 2)) % 1 - 0.5, b % 1 - 0.5), np.arctan2(b % 1 - 0.5, (x + 0.5 * (np.floor(b) % 2)) % 1 - 0.5)
-    k = smooth(0.30, 0.22, r / (0.72 + 0.28 * np.cos(4 * a))) * (y > 0.17)
+    k = smooth(0.30, 0.24, r / (0.86 + 0.14 * np.cos(5 * a))) * smooth(0.05, 0.09, r) * (y > 0.17)      # five petals
     line = np.maximum(smooth(0.012, 0.006, np.abs(y - 0.055)), smooth(0.020, 0.012, np.abs(y - 0.110)))
     out[..., :3] *= (0.90 + 0.55 * np.maximum(k, line))[..., None]
     return np.clip(out, 0, 1)

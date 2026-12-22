@@ -231,7 +231,7 @@ void breaking() {
     bool same = a.all().size() == b.all().size();
     for (auto& o : a.all()) same &= at(b, o.x - ox, o.y - oy) == o.state;
     check(same, "the same, whenever the houses came to be known", double(b.all().size()));
-    auto things = load(tx, ty);
+    std::vector<map::Thing> things = load(tx, ty).things;
     a.wear(tx, ty, things);
     int gone = 0, holed = 0;
     for (auto& t : things) gone += t.scale == 0, holed += t.state == Holed;
@@ -270,7 +270,7 @@ void breaking() {
     check(!back.load(cut) && back.all().size() == a.all().size(), "    but not from a damaged file");
     Harm moved;
     moved.load(file);
-    for (int k = 0; k < 9; ++k) moved.step(500, [&](uint32_t x, uint32_t y) { auto v = load(x, y); for (auto& t : v) t.x = uint16_t(t.x + 200); return v; }, true);
+    for (int k = 0; k < 9; ++k) moved.step(500, [&](uint32_t x, uint32_t y) { std::vector<map::Thing> v = load(x, y).things; for (auto& t : v) t.x = uint16_t(t.x + 200); return v; }, true);
     int still = 0;
     for (auto& o : moved.all()) still += o.state != 0;
     check(still == 0, "    and what the map has no more is forgotten", still);

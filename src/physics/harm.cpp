@@ -15,9 +15,10 @@ float chance(uint32_t h) { return float(h >> 8) * (1.0f / 16777216.0f); }
 uint32_t of(const Burst& b) { return b.id ? b.id : hashOf(uint32_t(int64_t(b.x * 16)), uint32_t(int64_t(b.y * 16)), uint32_t(int64_t(b.at * 16))); }
 bool plant(map::ThingKind k) { return map::kindInfo(k).plant; }
 bool tree(map::ThingKind k) { return plant(k) && k != map::Bush && k != map::Hedge && k != map::Thicket && k != map::Fern && k != map::Reed; }
-bool slight(map::ThingKind k) { return k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
+bool stook(map::ThingKind k) { return k == map::Stook || k == map::Haycock || k == map::Hayrack; }
+bool slight(map::ThingKind k) { return stook(k) || k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
 // Straw, shingles and boards: how readily it burns. By kind alone: the towns are of brick, and tiles cannot be told from straw here.
-float tinder(map::ThingKind k) { return k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
+float tinder(map::ThingKind k) { return stook(k) || k == map::Fixture ? 0 : k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
 }  // namespace
 
 // Ours: that two or three shells of a field howitzer finish a cottage and a dozen a block of flats.
@@ -29,7 +30,8 @@ float strengthOf(map::ThingKind k) {
     case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: return 5;
     case map::Tenement: case map::Station: case map::TownHall: case map::Synagogue: case map::WaterTower: return 12;
     case map::Church: case map::EastChurch: case map::Factory: case map::Castle: case map::Monument: return 22;
-    case map::Bunker: return 400;
+    case map::Bunker: case map::Fixture: return 400;
+    case map::Stook: case map::Haycock: case map::Hayrack: return 0.08f;          // blown about: nothing is left to draw
     default: return 1;                                          // trees: see harmOf
     }
 }
@@ -51,9 +53,9 @@ float harmOf(const Burst& b, const map::Thing& t, float x, float y) {
 
 uint64_t Harm::key(double x, double y) { return uint64_t(std::floor((y - map::kY0) / kSide)) << 32 | uint64_t(std::floor((x - map::kX0) / kSide)); }
 
-Harm::Block Harm::sorted(std::vector<map::Thing>&& things) {
+Harm::Block Harm::sorted(Land&& land) {
     Block b;
-    b.things = std::move(things);
+    b.things = std::move(land.things), b.water = std::move(land.water);
     auto cell = [](const map::Thing& t) { return size_t(t.y * kGrid >> 16) * kGrid + size_t(t.x * kGrid >> 16); };
     b.first.assign(size_t(kGrid) * kGrid + 1, 0), b.list.resize(b.things.size());
     for (auto& t : b.things) ++b.first[cell(t) + 1];
@@ -203,10 +205,17 @@ bool Harm::doFire(const Fire& f) {
     return true;
 }
 
+bool Harm::wet(double x, double y) {
+    const auto it = blocks_.find(key(x, y));
+    if (it == blocks_.end() || it->second.water.empty()) return false;
+    const double u = (x - map::kX0) / kSide, v = (y - map::kY0) / kSide;
+    const int i = std::min(map::kCells - 1, int((u - std::floor(u)) * map::kCells)), j = std::min(map::kCells - 1, int((v - std::floor(v)) * map::kCells));
+    return it->second.water[size_t(j) * size_t(map::kCells) + size_t(i)];
+}
 bool Harm::gap(double x, double y, float& gap) {
     return near(x, y, 26, [&](const map::Thing& t, double tx, double ty) {
         const map::ThingKind k = map::kindOf(t);
-        if (plant(k) || slight(k)) return;
+        if (plant(k) || slight(k) || k == map::Fixture) return;
         const map::Footprint f = map::footprint(k);
         const float s = float(t.scale) / 128, a = float(t.turn) * (6.2831853f / 256), c = std::cos(a), n = std::sin(a), dx = float(x - tx), dy = float(y - ty);
         const float u = std::max(std::fabs(dx * c + dy * n) - f.x * 0.5f * s, 0.0f), v = std::max(std::fabs(dy * c - dx * n) - f.y * 0.5f * s, 0.0f);

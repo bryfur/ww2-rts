@@ -503,7 +503,7 @@ int main() {
             now.step();
             if (keep) days.push_back(now);
         }
-        struct Speeds { std::vector<float> men, tanks; } seen;
+        struct Speeds { std::vector<float> men, tanks, march, drive; } seen;
         auto film = [&](std::function<std::pair<double, double>(double)> view, bool steady) {       // times, metres of distance, by seconds
             double backwards = 0;
             size_t late = 0, off = 0, rounds = 0;
@@ -526,14 +526,23 @@ int main() {
                         size = units::drawnSize(float(dist)), f.hurry = float(times) / size;
                         for (size_t i = 0; i < is.companies.size(); ++i) {
                             const units::Track& c = f.tracks[i];
-                            if (was.companies[i].gone() || !c.s[2].assault || !c.s[2].moving || c.s[1].form != units::Line || c.s[2].form != units::Line) continue;
+                            const bool marches = c.s[1].form == units::Column && c.s[2].form == units::Column && c.cast->travel != units::Travel::Rail;
+                            if (was.companies[i].gone() || !c.s[2].moving || (!marches && (!c.s[2].assault || c.s[1].form != units::Line || c.s[2].form != units::Line))) continue;
                             f.bodies(int(i));
                             if (f.retime(f.tracks[i], float(share))) f.volleys.back().placed[i] = 0;
                             f.place(is, int(i));
                             for (size_t m = 0; m < c.bodies.size(); ++m) {
                                 const auto& it = c.cast->items[m];
                                 const units::Body& o = c.bodies[m];
-                                if (c.out[m] || o.host >= 0 || (it.role != units::Item::Rifleman && it.role != units::Item::Fighting)) continue;
+                                if (marches && steady && !c.out[m] && o.host < 0 && m % 5 == 0) {
+                                    float x, y, h;
+                                    bool go;
+                                    f.at(int(i), m, float(share), size, x, y, h, go);
+                                    auto [q, fresh] = last.try_emplace({i, m}, std::array<float, 3>{x, y, 0});
+                                    if (!fresh) (units::man(it.model) && it.seat == units::kClips ? seen.march : seen.drive).push_back(std::hypot(x - q->second[0], y - q->second[1]) / f.drawnAs(c, m, float(share), size) * 30), q->second = {x, y, 0};
+                                    continue;
+                                }
+                                if (marches || c.out[m] || o.host >= 0 || (it.role != units::Item::Rifleman && it.role != units::Item::Fighting)) continue;
                                 float x, y, h;
                                 bool go;
                                 f.at(int(i), m, float(share), size, x, y, h, go);
@@ -570,6 +579,9 @@ int main() {
             film([&](double) { return std::pair{times, dist}; }, true);
             const float men = at(seen.men, 0.99), half = at(seen.men, 0.5), tanks = at(seen.tanks, 0.99), slow = at(seen.tanks, 0.5);
             printf("%3.0f times from %4.0f m: men run at %.1f, at most %.1f m/s; tanks drive at %.0f, at most %.0f km/h\n", times, dist, half, men, slow * 3.6f, tanks * 3.6f);
+            if (!seen.march.empty()) printf("                      on the march: men %.1f, at most %.1f m/s", at(seen.march, 0.5), at(seen.march, 0.99));
+            if (!seen.drive.empty()) printf("%s; riders and vehicles %.0f, at most %.0f km/h", seen.march.empty() ? "                      on the march" : "", at(seen.drive, 0.5) * 3.6f, at(seen.drive, 0.99) * 3.6f);
+            puts("");
             if (seen.men.empty() || men > 7.5f || tanks * 3.6f > 75) fail("they skate");
         }
         film([](double t) { const double d = 1000 * std::exp(1.6 * std::sin(t * 0.7)); return std::pair{std::min(10.0, std::max(3.0, d / 120)), d}; }, false);

@@ -141,16 +141,19 @@ def pak38():
     h.tube((.0, -.72, R), (.0, .72, R), .045, 'steel', n=8); h.box(-.18, .18, -.24, .24, R - .07, R + .10, 'paint', .02)
     for s in (-1, 1):
         h.prism([(-.16, R + .08), (.14, R + .08), (.06, Z + .03), (-.08, Z + .03)], s * .13, s * .155, 'paint')
-        # shield of two plates with a gap: hexagonal from the front
-        def sh(x, t):
-            v = [(x, s * y, z) for y, z in ((.12, .40), (.40, .34), (.62, .56), (.74, .82), (.62, .99), (.30, 1.05), (.12, .98))]
-            for i, (_, y, z) in enumerate(v): v[i] = (x - (z - .4) * .42 - max(0, abs(y) - .36) * .55, y, z)
-            v += [(x - (.8 - .4) * .42, s * .36, .80), (x - .0, s * .36, .40)]
-            f = [(0, 8, 7, 6), (8, 1, 2, 7), (7, 2, 3, 4), (6, 7, 4, 5)]
-            h.sheet(v, f if s > 0 else [q[::-1] for q in f], t, 'paint')
-        sh(.34, .006)
-        with h.levels(0): sh(.30, .006)
-        h.rivets([(.345 - (z - .4) * .42, s * y, z) for z in (.50, .66, .88) for y in (.18, .32)], (.92, 0, .39), .014, 'paint')
+        # one shield, leaning back, its sides bent round the crew; a skirt between the wheels
+        rows = ((.46, .30), (.80, .09), (1.05, -.06))
+        def sh(d):
+            cols = lambda z, x: [(x + d, s * .13, z), (x + d, s * .42, z), (x + d - .10, s * .58, z), (x + d - .28, s * .665, z - (.05 if z > 1 else 0))]
+            v = [q for z, x in rows for q in cols(z, x)]
+            f = [(4 * i + k, 4 * i + k + 1, 4 * i + k + 5, 4 * i + k + 4) for i in range(2) for k in range(3)]
+            h.sheet(v, f if s > 0 else [q[::-1] for q in f], .006, 'paint')
+        sh(0)
+        with h.levels(0): sh(-.04)
+        h.rivets([(.30 - (z - .46) * .61 + .003, s * y, z) for z in (.52, .70, .95) for y in (.17, .37)], (.85, 0, .52), .014, 'paint')
+    h.sheet([(-.02 + .32, -.68, .27), (.32, .68, .27), (.32, .66, .48), (.32, -.66, .48)], [(0, 1, 2, 3)], .008, 'paint')
+    h.sheet([(-.055, -.13, 1.04), (-.055, .13, 1.04), (.02, .13, .91), (.02, -.13, .91)], [(3, 2, 1, 0)], .006, 'paint')
+    h.box(0, .005, -.05, .05, -.05, .05, 'bore', M=look((.052, .25, .87), (.902, .25, 1.39)))
     h.handwheel((-.28, .26, .72), (0, 1, 0), .10, 'steel', 3, 10); h.handwheel((-.34, .30, .88), (-1, .3, 0), .085, 'steel', 3, 10); h.box(-.22, -.12, .16, .24, .88, 1.0, 'steel', .01)
     seat(h, (-.62, .30, .50), .13, 'leather', (-.20, .22, .42))
     e = g.part('gun', (0, 0, Z), 'hull', arc=[-8, 27])
@@ -159,7 +162,7 @@ def pak38():
     barrel(b, 0, Z, [(-.22, .06), (-.20, .075), (.95, .075), (1.0, .060), (2.30, .046), (2.31, .050), (2.33, .062), (2.40, .088), (2.44, .088), (2.47, .060), (2.52, .060), (2.55, .088), (2.60, .088), (2.62, .06)], 'paint', .026, 14)
     b.box(-.567, -.20, -.10, .10, Z - .10, Z + .09, 'paint', .02); b.box(-.50, -.34, -.11, .11, Z - .05, Z + .11, 'steel', .01)
     g.place('muzzle', (2.62, 0, Z), parent='barrel')
-    wheels(g, lambda w: tyre_wheel(w, R, .14, rim=.80, holes=8, cap=.05), TR, R)
+    wheels(g, lambda w: cast_wheel(w, R, .115, spokes=8, tyre=.05, hub=.13, cap=.06, wide=.10, narrow=.055), TR, R)
     L = 2.10
     def leg(t, s):
         t.lathe([(-L + .08, .040), (-.20, .055), (.05, .055)], 8, 'paint', None); t.box(-L - .02, -L + .16, -.055, .055, -.06, .06, 'paint', .012); t.box(-.14, .07, -.065, .065, -.07, .07, 'paint', .012)

@@ -83,7 +83,7 @@ def cloth(h, across, along, mat='canvas', closed=True):
         nx, ny = ((along * 2 - 1, 12), (along, 8), (2, 5), (2, 4))[level]
         v = [across(i / (nx - 1), j / ny, level) for i in range(nx) for j in range(ny + 1)]
         n = ny + 1
-        f = [(i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j, i * n + j)[::-1] for i in range(nx - 1) for j in range(ny)]
+        f = [(i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j, i * n + j) for i in range(nx - 1) for j in range(ny)]
         if closed: f += [list(range(n))[::-1], list(range((nx - 1) * n, nx * n))]
         return v, f
     return h.item(draw, mat, None, True)

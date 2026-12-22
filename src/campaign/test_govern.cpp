@@ -126,7 +126,7 @@ int main(int, char** argv) {
         else {
             int papers = 0, steps = 0, last = c.since(), gap = 0, up = 0;
             std::set<std::string> seen;
-            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes) {
+            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes && !(steps && c.since() > last + 40 * 24)) {
                 if (c.hour % 24 == 7) for (auto& m : memos(c)) if (seen.insert(m.id).second) {
                     ++papers, gap = std::max(gap, (c.since() - last) / 24), last = c.since();
                     if (m.id.find(":raise:") != std::string::npos) {

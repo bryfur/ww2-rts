@@ -26,7 +26,7 @@ bool armoured(const Company& c) {
     Branch b = types[c.type].branch;
     return b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette || b == Branch::Train;
 }
-bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank; }
+bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank || b == Branch::AntiAir; }
 
 uint32_t Battle::rule(const std::string& n) {
     static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
@@ -417,7 +417,7 @@ void Battle::grapple() {
             if (c == Open || crewed(t)) {
                 Harm& h = harm(j);
                 const float crushed = 2 * tanks * (1 - 0.5f * float(t.dug) / 1000) * bit;
-                h.men += part(crushed), tally[byTracks].men[int(t.side)] += double(crushed * kBlood), h.noise += part(6 * tanks * bit);
+                h.men += part(crushed), besides[byTracks].men[int(t.side)] += double(crushed * kBlood), h.noise += part(6 * tanks * bit);
                 if (unit(a.id, pOverrun, int(t.id)) < odds(0.30f * tanks)) h.overrun = true;
             }
             int lost = draw(0.45f * bit * close * float(t.men) / 130 * (1 - float(t.suppression) / 1200), t.id, pAssault, int(a.id));
@@ -443,11 +443,11 @@ void Battle::grapple() {
             int crowd = 0;
             nearby(t.x, t.y, 1500, 1500, [&](int, const Quick& o) { crowd += o.side == uint8_t(a.side) && o.flags & fEffective && !(o.flags & (fHard | fGuns)); return false; });
             const float hurt = 2 * men * (1 - 0.6f * heads) * std::min(1.0f, 2 / float(std::max(1, crowd)));
-            h.men += part(hurt), tally[byStorm].men[int(t.side)] += double(hurt * kBlood), h.noise += part(4 * men);
+            h.men += part(hurt), besides[byStorm].men[int(t.side)] += double(hurt * kBlood), h.noise += part(4 * men);
             if (heads < 0.4f && unit(t.id, pStorm, int(a.id)) < odds(0.25f * float(a.men) / 130)) h.overrun = true;
             Harm& o = harm(i);
             const float back = 5 * heads * float(t.men) / 130 * bit;
-            o.men += part(back), tally[byStorm].men[int(a.side)] += double(back * kBlood), o.noise += part(back);
+            o.men += part(back), besides[byStorm].men[int(a.side)] += double(back * kBlood), o.noise += part(back);
             return false;
         });
     }
@@ -722,6 +722,7 @@ void Battle::step() { do pulse(); while (beat); }
 void Battle::pulse() {
     Work& w = work_;
     if (!ground.prepared()) ground.prepare();
+    if (tally.size() < size_t(weaponCount())) tally.resize(size_t(weaponCount()));
     sort();
     if (!beat) sky();
     w.turn.clear();

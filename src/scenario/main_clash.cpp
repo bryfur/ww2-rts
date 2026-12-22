@@ -6,6 +6,7 @@
 #include "campaign/deploy.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -70,9 +71,10 @@ int main(int argc, char** argv) {
             cases.push_back(std::move(q));
         }
     }
-    const int slots = 20;
-    struct Sum { double weapon[slots][2] = {}, hour[48][2] = {}, attacks = 0, taken = 0, stopped = 0, back = 0, broke[2] = {}, gone[2] = {}, companies[2] = {}; };
+    const int guns = sim::weaponCount(), slots = guns + sim::Battle::kOthers;
+    struct Sum { std::vector<std::array<double, 2>> weapon; double hour[48][2] = {}, attacks = 0, taken = 0, stopped = 0, back = 0, broke[2] = {}, gone[2] = {}, companies[2] = {}; };
     std::vector<Sum> sums(cases.size() * size_t(seeds));
+    for (auto& s : sums) s.weapon.assign(size_t(slots), {});
     std::atomic<size_t> next{0};
     std::vector<std::thread> pool;
     std::vector<std::vector<double>> lost(cases.size() * size_t(seeds), std::vector<double>(4, 0)), cpu(cases.size(), std::vector<double>(size_t(seeds), 0));
@@ -100,7 +102,7 @@ int main(int argc, char** argv) {
                 for (int d : {0, 1}) s.hour[std::min(h, 47)][d] += now[d] - last[d], last[d] = now[d];
             }
             cpu[j / size_t(seeds)][j % size_t(seeds)] = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-            for (int w = 0; w < slots; ++w) for (int d : {0, 1}) s.weapon[w][d] += b.tally[w].men[d ? 1 - side : side];
+            for (int w = 0; w < slots; ++w) for (int d : {0, 1}) s.weapon[size_t(w)][size_t(d)] += (w < guns ? b.tally[size_t(w)] : b.besides[w - guns]).men[d ? 1 - side : side];
             for (size_t i = 0; i < b.companies.size(); ++i) {
                 auto& m = b.companies[i];
                 lost[j][size_t(of[i])] += m.start - m.men, lost[j][size_t(of[i]) + 2] += m.captured;
@@ -131,8 +133,9 @@ int main(int argc, char** argv) {
     printf("all: attackers lost %.0f men (%.1f %%, %.0f of them taken), theatre %.0f; defenders %.0f (%.1f %%, %.0f of them taken), theatre %.0f; the defence stood in %d %%; %.2f ms a minute each\n", total[0][0], total[0][0] * 100 / people[0], taken[0], total[0][1], total[1][0], total[1][0] * 100 / people[1], taken[1], total[1][1],
         held * 100 / int(cases.size() * size_t(seeds)), time / double(cases.size()));
     Sum a;
+    a.weapon.assign(size_t(slots), {});
     for (auto& s : sums) {
-        for (int w = 0; w < slots; ++w) for (int d : {0, 1}) a.weapon[w][d] += s.weapon[w][d] / seeds;
+        for (int w = 0; w < slots; ++w) for (int d : {0, 1}) a.weapon[size_t(w)][size_t(d)] += s.weapon[size_t(w)][size_t(d)] / seeds;
         for (int h = 0; h < 48; ++h) for (int d : {0, 1}) a.hour[h][d] += s.hour[h][d] / seeds;
         a.attacks += s.attacks / seeds, a.taken += s.taken / seeds, a.stopped += s.stopped / seeds, a.back += s.back / seeds;
         for (int d : {0, 1}) a.gone[d] += s.gone[d] / seeds, a.broke[d] += s.broke[d] / seeds, a.companies[d] += s.companies[d] / seeds;
@@ -141,6 +144,7 @@ int main(int argc, char** argv) {
     puts("hour        attackers  defenders");
     for (int h = 0; h < std::min(hours, 48); ++h) printf("  %2d %14.0f %10.0f\n", h + 1, a.hour[h][0], a.hour[h][1]);
     puts("by what     attackers  defenders");
-    for (int w = 0; w < slots; ++w) if (a.weapon[w][0] + a.weapon[w][1] > 1) printf("  %-26s %8.0f %10.0f\n", w == sim::Battle::byBombs ? "bombs" : w == sim::Battle::byTracks ? "tanks over them" : w == sim::Battle::byStorm ? "at close quarters" : sim::weapons[w].name, a.weapon[w][0], a.weapon[w][1]);
+    static const char* const others[] = {"bombs", "tanks over them", "at close quarters"};
+    for (int w = 0; w < slots; ++w) if (auto& q = a.weapon[size_t(w)]; q[0] + q[1] > 1) printf("  %-28s %8.0f %10.0f\n", w < guns ? sim::weapons[w].name : others[w - guns], q[0], q[1]);
     return 0;
 }

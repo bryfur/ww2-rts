@@ -476,8 +476,10 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             }
             for (int n : t.behind) o.tasks.push_back({n, reserve(x, T, 1500)});
         }
+        // Were the gunners given the time? Smoke by the clock needs a plan as well.
+        const bool called = T - (h.gunners >= 0 ? h.gunners : tick) < firePlan(h) && !(without & Gunnery);
         // Blind whoever could fire into the flank.
-        int blinds = 0;
+        int blinds = called ? 2 : 0;
         for (const Spot& e : enemy) {
             const float r = std::hypot(e.x - axes[a].x, e.y - axes[a].y);
             if (blinds >= 2 || r < 900 || r > 2200 || e.hard) continue;
@@ -496,6 +498,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200, t.limit = foot ? dear(*this, battalions[size_t(o.tasks[k].first)]) : 0;
             if (t.start < h.end - 20) o.tasks.push_back({o.tasks[k].first, t});
         }
+        if (called) for (auto& [n, t] : o.tasks) t.called = t.mission == Mission::Attack;
         o.quick = quick;
         h.options.push_back(std::move(o));
     }
@@ -624,6 +627,14 @@ void Battle::carryOut(int index, const Option& o) {
     fires.insert(fires.end(), o.fires.begin(), o.fires.end());
     h.decided = tick, ++h.rounds;
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
+}
+
+// British planning times of 1942, for quick barrages by guns that were in place: 60 to 80 minutes for a regiment's, two hours for a
+// division's. That all armies needed the same, and in 1939 already, is ours.
+int Battle::firePlan(const Headquarters& h) const {
+    int batteries = 0;
+    for (int n : h.battalions) if (branchOf(*this, battalions[size_t(n)]) == Branch::Artillery) batteries += int(battalions[size_t(n)].companies.size());
+    return batteries > 4 ? 120 : 70;
 }
 
 // If nobody we know of or expect stands between us and the goal there is nothing to attack: the division marches for it, two battalions
@@ -863,6 +874,7 @@ void Battle::staff(int index) {
             bool wheels = false;
             for (int n : h.battalions) wheels |= branchOf(*this, battalions[size_t(n)]) == Branch::Tank;
             h.failed = gained ? 0 : h.failed + 1, h.decided = -1;
+            h.gunners = tick;
             h.rest = tick + (wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 180);
         }
         // By day, if the way is free, on at once; and as long as that march meets nobody, let it go on.

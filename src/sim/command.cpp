@@ -228,11 +228,14 @@ void Battle::command() {
         // or over the whole of it if we know of none.
         if (b.phase > Attacking || (b.phase == Forming ? tick < t.start - 12 || tick > t.start + 60 : tick - b.since > 30)) continue;
         auto free = [&](int32_t x, int32_t y, int room) { return !nearby(x, y, room, room, [&](int, const Quick& q) { return q.side == uint8_t(b.side) && !(q.flags & fGone); }); };
+        // For an attack nobody has prepared the guns with a battery to four companies and not to two, and fire only at whom somebody has seen
+        // within the last half hour: there is no plan for the ground in between.
+        const bool called = t.called && !(without & Gunnery);
         const size_t first = wanted_.size();
-        bool any = false;
+        bool any = called;
         for (int j : w.known) {
             const Company& e = companies[size_t(j)];
-            if (e.side == b.side || e.knownTick < 0 || tick - e.knownTick > 720 || std::abs(e.knownX / 10 - t.x) > 900 || std::abs(e.knownY / 10 - t.y) > 900) continue;
+            if (e.side == b.side || e.knownTick < 0 || tick - e.knownTick > (called ? 30 : 720) || std::abs(e.knownX / 10 - t.x) > 900 || std::abs(e.knownY / 10 - t.y) > 900) continue;
             if (e.knownAs >= 0 && armoured(e)) continue;
             any = true;
             if (free(e.knownX, e.knownY, 3000)) wanted_.push_back({b.side, e.knownX / 10, e.knownY / 10, 220, false, 0});
@@ -240,7 +243,7 @@ void Battle::command() {
         if (!any && free(t.x * 10, t.y * 10, 5499)) wanted_.push_back({b.side, t.x, t.y, 350, false, 0});
         int strong = 0;
         for (int c : b.companies) strong += effective(companies[size_t(c)]);
-        for (size_t k = first; k < wanted_.size(); ++k) wanted_[k].share = strong * 100 / int(wanted_.size() - first);
+        for (size_t k = first; k < wanted_.size(); ++k) wanted_[k].share = strong * (called ? 50 : 100) / int(wanted_.size() - first);
     }
     std::sort(wanted_.begin(), wanted_.end(), [](const Fire& a, const Fire& b) { return std::tie(a.x, a.y, a.side) < std::tie(b.x, b.y, b.side); });
     asked_ = int(wanted_.size());

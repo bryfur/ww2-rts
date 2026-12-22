@@ -96,3 +96,13 @@ horse_su.py wagon_1
 horse_su.py wagon_2
 horse_su.py kitchen
 gaz_m1.py
+
+# Aircraft of 1936, on the shapes of guns/air.py
+planes36.py bloch200
+planes36.py potez25
+planes36.py ms225
+planes36.py hart
+planes36.py audax
+planes36.py demon
+planes36.py fury
+planes36.py gauntlet

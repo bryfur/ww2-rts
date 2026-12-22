@@ -279,6 +279,13 @@ passenger coach	*	CoachCompartment CoachCompartment CoachPlatform
 express coach	*	CoachExpress
 hospital coach	Poland	CoachHospitalPolish
 hospital coach	*	CoachHospital
+field kitchen	France	KitchenFrench
+field kitchen	Soviet Union	KitchenSoviet
+horse wagon	France	WagonFrench
+horse wagon	Soviet Union	WagonSoviet
+limber	Poland	LimberPolish
+limber	Soviet Union	LimberSoviet
+limber	France	LimberFrench
 105 mm howitzer	France	Canon105C
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22
@@ -288,14 +295,7 @@ hospital coach	*	CoachHospital
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
-field kitchen	France	KitchenFrench
-field kitchen	Soviet Union	KitchenSoviet
 horse wagon	Poland	WagonPolish
-horse wagon	France	WagonFrench
-horse wagon	Soviet Union	WagonSoviet
-limber	Poland	LimberPolish
-limber	Soviet Union	LimberSoviet
-limber	France	LimberFrench
 staff officer	Germany	GermanStaffOfficer
 staff officer	Poland	PolishStaffOfficer
 officer	Germany	GermanOfficer
@@ -548,9 +548,38 @@ I-15	*	I15
 DI-6	*	DI6
 DB-3	*	DB3
 TB-3	*	TB3
+TB-1	*	TB3
 R-10	*	R5
 R-5	*	R5
 SB	*	SB
+# France and Britain of 1936 (tools/assets/allies/planes36.py). What has no model yet borrows the nearest of its own country and time (ours): LeO 20 and 206 the Farman, Bulldog the Gauntlet, Wallace and Wapiti the Hart, TB-1 the TB-3.
+MB.200, Farman	*	Bloch200 Bloch200 Farman222
+MB.200	*	Bloch200
+Bloch 200	*	Bloch200
+Farman F.22	*	Farman222
+MS.225, NiD	*	MS225 NiD62
+MS.225, Dewoitine	*	MS225 D510
+MS.225	*	MS225
+NiD 622, Dewoitine	*	NiD62 D510
+Dewoitine D.500, NiD	*	D510 NiD62
+Dewoitine D.50	*	D510
+NiD	*	NiD62
+Breguet 27, Potez 25	*	Breguet27 Potez25
+Potez 25 & 39	*	Potez25 Potez39 Potez39
+Potez 25	*	Potez25
+LeO 206, Amiot	*	Farman222 Amiot143
+LeO 20	*	Farman222
+Hart, Demon	*	Hart Demon
+Hart, Bristol Bulldog	*	Hart Hart Gauntlet
+Hart	*	Hart
+Audax	*	Audax
+Demon	*	Demon
+Fury	*	Fury
+Battle I and Gaunt	*	Battle Gauntlet
+Gauntlet	*	Gauntlet
+Bulldog	*	Gauntlet
+Wallace	*	Hart
+Wapiti	*	Hart
 Morane	*	MS406
 Curtiss	*	H75
 Bloch 15	*	Bloch152
@@ -559,14 +588,11 @@ Nieuport 62	*	NiD62
 Potez 63	*	Potez63
 Mureaux	*	Mureaux115
 Breguet 27	*	Breguet27
-Potez 25 & 39	*	Potez39
-Potez 25	*	R5
 Potez 39	*	Potez39
 Potez 540	*	Potez540
 Amiot 143	*	Amiot143
 Bloch 131	*	Bloch131
 Bloch 210	*	Bloch210
-Bloch 2	*	LeO451
 Farman 22	*	Farman222
 LeO 45	*	LeO451
 LeO 25	*	LeO451
@@ -578,7 +604,6 @@ Heyford	*	Whitley
 Harrow	*	Wellington
 Hind and Spitfire	*	Spitfire
 Gladiator II and	*	Gladiator Hurricane
-Battle I and Gaunt	*	Battle Gladiator
 Hurricane	*	Hurricane
 Spitfire	*	Spitfire
 Blenheim IV	*	Blenheim

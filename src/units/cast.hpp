@@ -23,6 +23,9 @@ struct Item {
     int16_t host = -1;                                          // an earlier item it keeps to, in the formations of hosted
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
+    bool trench = false;                                        // his place is in the trench, once there is one: works.hpp
+    float front = 0;                                            // and that lies so many metres ahead of the company's middle
+    bool leads = false;                                         // of his group: first up, a few steps ahead
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit
     uint16_t look = 0;                                          // looks.hpp: its model from Blender, if that has a name of its own; `model` stands in for it and says how it behaves
@@ -56,6 +59,7 @@ struct Kit {
     struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
     std::string name;
     Nation nation = German;
+    bool winter = false;                                        // coats, if the file has them
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
     int day = kWarDay;                                          // of the calendar, for looks
     std::string country;                                        // as the map calls it, for looks; empty: by nation

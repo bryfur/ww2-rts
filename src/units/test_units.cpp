@@ -19,6 +19,7 @@
 #include "relics.hpp"
 #include "roads.cpp"
 #include "verdict.cpp"
+#include "works.cpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -345,6 +346,30 @@ int main() {
         if (run != 1 || lying() != before - 1) fail(c.name + " comes back with " + std::to_string(run) + " vehicles, " + std::to_string(before - lying()) + " fewer on the field");
         if (std::hypot(f.tracks[i].s[1].x, f.tracks[i].s[1].y) < 100) fail(c.name + " comes back from the corner of the map");
         break;
+    }
+    {   // Whoever has dug for days stands in his trench; it runs from man to man without a jump, and the wire lies beyond a grenade's throw.
+        size_t men = 0, off = 0, jumps = 0, near = 0, wires = 0;
+        for (int type = 0; type < sim::typeCount(); ++type) for (const int dug : {600, 700, 880, 1000}) {
+            const units::Cast& c = units::castOf(type, sim::Side::Germany);
+            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, 1234, {});
+            if (dug < units::kLinked && !w.empty()) fail("a trench after an hour");
+            if (dug < units::kLinked) continue;
+            const float cd = std::cos(0.7f), sd = std::sin(0.7f);
+            std::vector<units::Spot> stand;
+            for (const units::Item& it : c.items) if (it.trench) {
+                const float u = it.at[units::Line].y, a = it.front + units::bayAt(u, 1234, dug), x = 500 + cd * a - sd * u, y = 700 + sd * a + cd * u;
+                float best = 1e9f;
+                for (auto& d : w.ditches) for (size_t k = 1; k < d.at.size(); ++k) {
+                    const float dx = d.at[k].x - d.at[k - 1].x, dy = d.at[k].y - d.at[k - 1].y, s = std::clamp(((x - d.at[k - 1].x) * dx + (y - d.at[k - 1].y) * dy) / (dx * dx + dy * dy), 0.0f, 1.0f);
+                    best = std::min(best, std::hypot(d.at[k - 1].x + dx * s - x, d.at[k - 1].y + dy * s - y));
+                }
+                ++men, off += best > 0.3f, stand.push_back({x, y});
+            }
+            for (auto& d : w.ditches) for (size_t k = 1; k < d.at.size(); ++k) jumps += std::hypot(d.at[k].x - d.at[k - 1].x, d.at[k].y - d.at[k - 1].y) > 2.2f;
+            for (auto& l : w.wire) for (auto& p : l) { ++wires; for (auto& q : stand) near += std::hypot(p.x - q.x, p.y - q.y) < 30; }
+        }
+        printf("in the trenches: %zu men, %zu of them beside it; %zu jumps; %zu posts of wire, %zu too near\n", men, off, jumps, wires, near);
+        if (!men || !wires || off || jumps || near) fail("trenches and wire do not fit the men");
     }
     {   // A broken company gives itself up to the riflemen beside it; its guards must be the riflemen's own.
         sim::Battle was;

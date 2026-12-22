@@ -296,7 +296,8 @@ bool Terrain::under(double x, double y, Under& u) const {
     return false;
 }
 
-float Terrain::groundAt(double x, double y) const {
+float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
+float Terrain::landAt(double x, double y) const {
     for (int l = kFinest; l >= 0; --l) {
         double u = (x - kX0) / tileSize(l), v = (y - kY0) / tileSize(l);
         if (u < 0 || v < 0 || u >= (1 << l) || v >= (1 << l)) return 0;
@@ -308,7 +309,7 @@ float Terrain::groundAt(double x, double y) const {
         const int i = std::min(kGrid - 1, int(fx)), j = std::min(kGrid - 1, int(fy));
         const auto p = float(fx - i), q = float(fy - j);
         const float a = c[j * kSide + i], e = c[j * kSide + i + 1], n = c[(j + 1) * kSide + i], z = c[(j + 1) * kSide + i + 1];
-        return (p + q <= 1 ? a + (e - a) * p + (n - a) * q : z + (n - z) * (1 - p) + (e - z) * (1 - q)) + earth.at(x, y);
+        return p + q <= 1 ? a + (e - a) * p + (n - a) * q : z + (n - z) * (1 - p) + (e - z) * (1 - q);
     }
     return 0;
 }
@@ -321,7 +322,7 @@ void Terrain::light(const Camera& cam, double dt) {
     const float s = 1 / std::sqrt(0.62f * 0.62f + 0.42f * 0.42f + 0.62f * 0.62f);
     frame.sun = {-0.62f * s, -0.42f * s, 0.62f * s};                                    // afternoon, from the south-west
     frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
-    frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season;
+    frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
     if (fair) return;
@@ -340,6 +341,7 @@ void Terrain::light(const Camera& cam, double dt) {
     Vec3 far_ = mix({0.030f, 0.042f, 0.070f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.86f, 0.62f, 0.42f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
+    frame.wind[0] = sky.windX, frame.wind[1] = sky.windY;
     frame.rain = (sky.snowing() ? -1.0f : 1.0f) * sky.rain * (1 - map_);
     frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);

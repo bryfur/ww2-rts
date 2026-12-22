@@ -521,6 +521,89 @@ def back_pack(q, tint, wide=0.30, high=0.33, deep=0.12, leather=None, blanket=No
     return m
 
 
+def duffel(q, tint):
+    """The Soviet soldier's sack: soft, tied at its neck with its own strap, no frame."""
+    m = Mesh()
+    m.kind = 'gear'
+    if q >= 2:
+        box(m, V(0, -0.15, -0.34), V(0.12, 0.15, 0.02), C['plain'], tint * 0.85, B, skip='bd')
+        return m
+    n = 8 if q == 0 else 5
+    rows = [(-0.37, 0.055, 0.10), (-0.31, 0.095, 0.165), (-0.16, 0.092, 0.160), (-0.04, 0.060, 0.090), (0.005, 0.024, 0.030), (0.045, 0.040, 0.050)]
+    rows = rows if q == 0 else rows[1::2]
+    loft(m, [ring(V(0.075, 0, z), X, Y, a, c, n) for z, a, c in rows], C['canvas'], tint, B, (True, True))
+    return m
+
+
+def reel(q, tint):
+    """A drum of field cable on a frame on the back."""
+    m = Mesh()
+    m.kind = 'steel'
+    if q >= 2:
+        box(m, V(0.02, -0.15, -0.36), V(0.20, 0.15, -0.02), C['plain'], tint * 0.8, B, skip='bd')
+        return m
+    n = 10 if q == 0 else 6
+    c = V(0.16, 0, -0.18)
+    for y in (-0.13, 0.13):
+        loft(m, [ring(c + V(0, y + d, 0), X, Z, 0.155, 0.155, n) for d in (-0.006, 0.006)], C['steel'], srgb('#4d5148') / 0.7, B, (True, True), crease=30)
+    m.kind = 'gear'
+    loft(m, [ring(c + V(0, y, 0), X, Z, 0.115, 0.115, n) for y in (-0.12, 0.12)], C['canvas'], srgb('#3a3833') / 0.8, B)
+    if q == 0:
+        m.kind = 'steel'
+        for y in (-0.15, 0.15):
+            path(m, [V(0.0, y, 0.02), V(0.05, y, -0.18), c + V(0, y, 0), V(0.05, y, -0.36)], [0.008] * 4, 3, C['steel'], srgb('#4d5148') / 0.7, B)
+    return m
+
+
+def set_box(q, tint):
+    """A pack wireless set: a tall box on the back."""
+    m = Mesh()
+    m.kind = 'steel'
+    box(m, V(0.01, -0.18, -0.38), V(0.20, 0.18, 0.06), C['canvas'] if q <= 1 else C['plain'], tint, B, skip='b')
+    if q == 0:
+        box(m, V(0.200, -0.15, -0.16), V(0.207, 0.15, 0.03), C['tin'].part(0, 1, 0, 0.4), tint * 0.75, B, skip='b')
+        tube(m, V(0.05, 0.15, 0.06), V(0.05, 0.15, 0.95), 0.006, 0.003, 3, C['steel'], srgb('#3a3b38'), B)
+    return m
+
+
+def head_bandage(m, q, tint):
+    """White linen round the forehead and the crown."""
+    dome(m, q, tint, [(1.676, 0.103, 0.108, 0.083), (1.722, 0.103, 0.109, 0.083), (1.757, 0.080, 0.090, 0.068)], 1.782)
+    m.kind = 'leather'
+
+
+def headset(m, q, tint, black=srgb('#26241f')):
+    """A side cap with the telephonist's or wireless man's earphones over it."""
+    side_cap(m, q, tint)
+    if q > 1:
+        return
+    m.kind = 'leather'
+    path(m, [V(0.0, s * y, z) for s, y, z in ((1, 0.095, 1.64), (1, 0.092, 1.73), (1, 0.050, 1.795), (-1, 0.050, 1.795), (-1, 0.092, 1.73), (-1, 0.095, 1.64))], [(0.008, 0.003)] * 6, 4 if q == 0 else 3, C['leather'], black, ON, up=X)
+    for s in (1, -1):
+        tube(m, V(0.004, s * 0.076, 1.632), V(0.004, s * 0.106, 1.632), 0.034, 0.030, 7 if q == 0 else 4, C['leather'], black, ON)
+
+
+def lace(m, q, tint):
+    """The arm in a sling: a triangle of linen from the neck; the movement `WalkSling` carries the left forearm in it."""
+    if q > 1:
+        return
+    m.kind = 'cloth'
+    rows = [(1.445, -24, 36, 0.014), (1.36, -20, 44, 0.030), (1.27, -14, 52, 0.070), (1.17, -8, 62, 0.115), (1.09, 2, 60, 0.105)]
+    rows, n = (rows, 5) if q == 0 else (rows[::2], 3)
+    P = [surf_(a, z, off) for z, a0, a1, off in rows for a in np.linspace(a0, a1, n)]
+    U = [u for i in range(len(rows)) for u in C['cloth'].at(np.linspace(0, 1, n), np.full(n, 1 - i / (len(rows) - 1)))]
+    f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
+    p = np.array(P)
+    if np.cross(p[f[0][1]] - p[f[0][0]], p[f[0][2]] - p[f[0][0]])[0] < 0:
+        f = [k[::-1] for k in f]
+    w = lambda p: torso_w(p) if p[2] > 1.4 else (CHEST, CHEST, 1)
+    m.add(P, U, f, tint, w, 60, close=False), m.add([p - V(0.004, 0, 0) for p in P], U, [k[::-1] for k in f], tint * 0.8, w, 60, close=False)
+
+
+def surf_(angle, z, off):
+    return surf(angle, z, off)[0]
+
+
 def by_cloth(m, since):
     """Everything added since then moves with the jacket under it."""
     p = np.concatenate(m.p)
@@ -907,4 +990,85 @@ def prop_gun(q):
     return m
 
 
-PROPS.update(Prop_Tripod=prop_tripod, Prop_Gun=prop_gun, Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)
+def prop_map(q):
+    """A folded sheet of a map, 0.46 by 0.34 m, held or lying: x to its upper edge."""
+    m, w = held(q, PROP)
+    m.kind = 'cloth'
+    n = 3 if q == 0 else 1
+    ys = np.linspace(-0.23, 0.23, n + 1)
+    P = [V(x, y, 0.012 * (i % 2)) for i, y in enumerate(ys) for x in (-0.17, 0.17)]
+    F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]
+    p = np.array(P)
+    if np.cross(p[1] - p[0], p[3] - p[0])[2] < 0:
+        F = [f[::-1] for f in F]
+    uv = C['cloth'].at([0.5 + p_[1] * 2 for p_ in P], [0.5 + p_[0] * 2 for p_ in P]) if q <= 1 else C['plain'].at([0.5] * len(P), [0.5] * len(P))
+    m.add(P, uv, F, srgb('#c9c2a4') / 0.85, w, 60, close=False), m.add([p_ - V(0, 0, 0.002) for p_ in P], uv, [f[::-1] for f in F], srgb('#a59f88') / 0.85, w, 60, close=False)
+    return m
+
+
+def prop_phone(q):
+    """The handset of a field telephone, along x."""
+    m, w = held(q, PROP)
+    m.kind, black = 'leather', srgb('#262420') / 0.8
+    if q >= 2:
+        return tip_only(m, w, black, V(-0.10, 0, 0), V(0.10, 0, 0))
+    path(m, [V(-0.095, 0, 0.0), V(-0.05, 0, 0.018), V(0.05, 0, 0.018), V(0.095, 0, 0.0)], [(0.012, 0.010)] * 4, 5 if q == 0 else 3, C['leather'], black, w)
+    for x in (-0.095, 0.095):
+        tube(m, V(x, 0, 0.008), V(x, 0, -0.030), 0.024, 0.029, 7 if q == 0 else 4, C['leather'], black, w)
+    return m
+
+
+def prop_mine(q):
+    """An anti-tank mine: a flat drum 0.32 m across, as the German one of 1935."""
+    m, w = held(q, PROP)
+    m.kind = 'helmet'
+    n = (12, 7, 5, 4)[q]
+    loft(m, [ring(V(0, 0, z), X, Y, r, r, n) for z, r in ((-0.045, 0.150), (-0.035, 0.160), (0.020, 0.160), (0.045, 0.105))], C['helmet'] if q <= 1 else C['plain'], srgb('#565b4c') / 0.8, w, (True, True), crease=35)
+    return m
+
+
+def prop_paddle(q):
+    """A paddle, held 0.55 m from its upper end; the blade towards -z."""
+    m, w = held(q, PROP)
+    wood = srgb('#8c6b45') / 0.75
+    if q >= 2:
+        return tip_only(m, w, wood, V(0, 0, 0.55), V(0, 0, -0.95), 0.05)
+    m.kind = 'wood'
+    tube(m, V(0, 0, -0.60), V(0, 0, 0.55), 0.016, 0.016, 6 if q == 0 else 3, C['wood'], wood, w)
+    loft(m, [ring(V(0, 0, z), X, Y, 0.011, b, 6 if q == 0 else 4) for z, b in ((-0.55, 0.020), (-0.66, 0.075), (-0.90, 0.085), (-0.97, 0.05))], C['wood'], wood, w, (True, True))
+    return m
+
+
+def prop_cutter(q):
+    """Wire cutters with long handles, the jaws ahead along x."""
+    m, w = held(q, PROP)
+    m.kind, iron = 'steel', srgb('#4a4c4a')
+    if q >= 2:
+        return tip_only(m, w, iron, V(-0.30, 0, 0), V(0.18, 0, 0))
+    for s in (1, -1):
+        path(m, [V(-0.32, s * 0.11, 0), V(0.02, s * 0.018, 0), V(0.14, s * -0.004 + s * 0.012, 0)], [0.012, 0.012, 0.016], 4 if q == 0 else 3, C['steel'], iron, w)
+    return m
+
+
+def prop_beam(q):
+    """A beam or road plank of 4.0 m for two men, its middle at the origin."""
+    m, w = held(q, PROP)
+    m.kind = 'wood'
+    box(m, V(-2.0, -0.10, -0.05), V(2.0, 0.10, 0.05), C['wood'] if q <= 1 else C['plain'], srgb('#9a7c55') / 0.75, w)
+    return m
+
+
+def prop_hammer(q):
+    """A sledge hammer: the head at the upper end of a shaft of 0.85 m, the origin 0.55 m below it."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#5a4a38'), V(0, 0, -0.30), V(0, 0, 0.55), 0.05)
+    m.kind = 'wood'
+    tube(m, V(0, 0, -0.30), V(0, 0, 0.56), 0.017, 0.017, 6 if q == 0 else 3, C['wood'], srgb('#8a6a45') / 0.75, w)
+    m.kind = 'steel'
+    box(m, V(-0.09, -0.032, 0.50), V(0.09, 0.032, 0.565), C['steel'], srgb('#4a4c4a'), w)
+    return m
+
+
+PROPS.update(Prop_Map=prop_map, Prop_Phone=prop_phone, Prop_Mine=prop_mine, Prop_Paddle=prop_paddle, Prop_Cutter=prop_cutter, Prop_Beam=prop_beam, Prop_Hammer=prop_hammer, Prop_Tripod=prop_tripod, Prop_Gun=prop_gun, Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)
+HATS.update(head_bandage=(head_bandage, 9.0), headset=(headset, 1.74))

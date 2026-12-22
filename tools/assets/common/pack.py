@@ -31,7 +31,7 @@ def shade(p, idx, kind, height=0.8, cell=0.12):
     fx, fy = grid.mean(1), grid.mean(0)
     xs, ys = np.nonzero(fx > 0.35 * fx.max())[0], np.nonzero(fy > 0.35 * fy.max())[0]
     x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
-    return (a[0] + x0 * cell, a[1] + y0 * cell, a[0] + x1 * cell, a[1] + y1 * cell, float(np.clip(grid[x0:x1, y0:y1].mean() * 1.5, 0.15, 1)))
+    return (a[0] + x0 * cell, a[1] + y0 * cell, a[0] + x1 * cell, a[1] + y1 * cell, float(np.clip(grid[x0:x1, y0:y1].mean() * 1.2, 0.1, 1)))
 
 def main(out, files):
     names, where = bytearray(), {}
@@ -56,7 +56,7 @@ def main(out, files):
             # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
             t['drop'] = 0
             # A ship is baked at 2048 x 2048, 11 MB of the card's memory: half of that a side, and boats a quarter.
-            near = 512 if h['family'] != 'ships' or max(h['models'][0]['footprint'][3:5]) - min(h['models'][0]['footprint'][:2]) < 60 else 1024
+            near = 256 if '_wreck' in h['name'] else 512 if h['family'] != 'ships' or max(h['models'][0]['footprint'][3:5]) - min(h['models'][0]['footprint'][:2]) < 60 else 1024
             while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (near if i == 0 else 256): t['drop'] += 1
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
@@ -88,6 +88,7 @@ def main(out, files):
             known[s['name']] = (len(known), k, i)
             m = files[k][1][f's{i}'].astype(np.float32)
             skeletons += struct.pack('<5I', name(s['name']), len(s['bones']), nclips, len(s['clips']), posed)
+            if m.shape[0] > 8192: fail.append(f"{h['name']}: {m.shape[0]} steps of movement for skeleton {s['name']}; 8192 at most, or the game shows the wrong ones (Models::step)")
             for c in s['clips']: kicks += struct.pack('<f', c.get('kick', -1)); chain += struct.pack('<2I', name(c.get('from', '')), name(c.get('to', ''))); clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
             for j in s.get('joints') or [[0, 0, 0, 0]] * len(s['bones']): joints += struct.pack('<3fI', *j)
             nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))

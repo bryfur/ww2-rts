@@ -5,7 +5,10 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <functional>
+#include <map>
+#include <sstream>
 #include <thread>
 using namespace campaign;
 
@@ -711,7 +714,7 @@ int main(int, char** argv) {
                 Campaign c = land(0);
                 add(c, 1, 30, 25, 0), add(c, 1, 30, 20, 0), add(c, 2, 60, 25, 0);
                 c.timeline[0].hour = day * 24;
-                c.home.files = files36, c.home.nation = 1;
+                c.home.files = files36, c.home.nation = 1, c.home.planHours = c.nations[1].planHours;
                 const auto& d = *files36->data;
                 c.home.kinds = {{int16_t(d.type("panzer"))}, {int16_t(d.type("infantry"))}, {}, {}}, c.home.regions.resize(d.regions.size());
                 c.begin();
@@ -720,6 +723,7 @@ int main(int, char** argv) {
             Campaign a = from(60), b = from(5000);
             run(a, 59), run(b, 59);
             check(a.home.economy.peace() && b.home.economy.peace(), "peace in January 1936, and the books are kept", a.home.economy.today());
+            check(a.nations[1].planHours > 6 && a.nations[1].planHours <= 9, "half the officers it needs: hours from an order to the troops, not 6", a.nations[1].planHours);
             const int64_t before = a.home.economy.trained(), listed = a.home.economy.reserve();
             const Campaign saved = a;
             run(a, 63), run(b, 63);
@@ -732,6 +736,30 @@ int main(int, char** argv) {
             run(b, 1200);
             check(b.home.economy.peace(), "nobody goes to war because it is April 1939", b.home.economy.today());
         }
+    }
+    // No start has a division twice: neither in its files of units nor among those the economy raises by its plan.
+    const Files from = findFiles(argv[0]);
+    for (auto& s : readStarts(from)) {
+        std::map<std::string, int> seen;
+        for (auto [part, usual] : {std::pair{"units", "units.tsv"}, {"later", "units_later.tsv"}}) {
+            const std::string name = s.file(part, usual);
+            std::ifstream in(from.oob + "/" + name);
+            std::vector<std::string> head;
+            for (std::string l; !name.empty() && std::getline(in, l);) {
+                if (l.empty() || l[0] == '#') continue;
+                std::vector<std::string> v;
+                std::istringstream row(l + "\t");
+                for (std::string x; std::getline(row, x, '\t');) v.push_back(x);
+                if (head.empty()) { head = v; continue; }
+                ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
+            }
+        }
+        nation::Files books;
+        if (!nation::load(nation::findData(argv[0]), books, why, s.id)) check(false, ("the economy of " + s.id + ": " + why).c_str(), 0);
+        for (auto& p : books.data->plan) if (!p.there && !p.turns) ++seen[p.id];
+        int twice = 0;
+        for (auto& [id, n] : seen) if (n > 1) ++twice, printf("      twice: %s\n", id.c_str());
+        check(seen.size() > 300 && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
     }
     printf("%d failures\n", failures);
     return failures != 0;

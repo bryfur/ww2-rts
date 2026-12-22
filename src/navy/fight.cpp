@@ -407,7 +407,8 @@ void Navy::bombard(const Shore& s) {
         const Squadron& q = squadrons[size_t(k)];
         if (q.task.order != Order::Support || !s.war(q.nation) || q.station >= 0) continue;
         if (std::any_of(clashes.begin(), clashes.end(), [&](const Clash& c) { return std::find(c.squadrons.begin(), c.squadrons.end(), k) != c.squadrons.end(); })) continue;
-        const uint8_t holds = s.owner(q.task.at);
+        // The army goes forward there, or it is the first morning: then with all they may spare, else a seventh of it to keep heads down.
+        const bool pressed = hour == s.first() || std::any_of(s.needs.begin(), s.needs.end(), [&](const Need& n) { return n.nation == q.nation && n.worth >= 600 && apart(n.at, q.task.at) < 4000; });
         Tactics t{*this, s, {}, {}, {}, 0, 0, false};
         for (int i : q.ships) {
             if (!ships[size_t(i)].fit() || will(i).gone()) continue;
@@ -420,9 +421,10 @@ void Navy::bombard(const Shore& s) {
                 const Pose p = at(i, 1800);
                 const double range = apart({int32_t(p.x), int32_t(p.y)}, q.task.at);
                 if (range > g.range) continue;
-                // A few aimed salvoes a gun and hour, not what the breech allows: 90 heavy and 400 medium shells on the first day at Westerplatte. By night a tenth.
+                // A few aimed salvoes a gun and hour, not what the breech allows: 90 heavy and 407 medium shells are told of Westerplatte (Military Wiki, which does not
+                // say clearly for how long; we take it for the first day). The medium ones from one side of the ship. By night a tenth, and the less the emptier the magazines [the shares are ours].
                 const bool night = dark(q.task.at, 1800);
-                const double each = (g.calibre > 200 ? 2.6 : 5) * (night ? 0.1 : 1) * (0.5 + chance(i, 70, size));
+                const double each = (g.calibre > 200 ? 2.9 : size ? 4.8 : 7.0) * (night ? 0.1 : 1) * (pressed ? 1 : 0.15) * (0.3 + store * 0.0007) * (0.5 + chance(i, 70, size));
                 const int shells = t.draw(g.number * each, i, 71, size);
                 if (!shells) continue;
                 store = int16_t(std::max(0, store - t.draw(1000.0 * shells / (g.number * magazine(g.calibre)), i, 72, size)));
@@ -443,7 +445,6 @@ void Navy::bombard(const Shore& s) {
                 }
             }
         }
-        (void)holds;
     }
 }
 
@@ -464,7 +465,7 @@ void Navy::minefields(const Shore& s) {
                 }
                 else if (chance(k, 80, int(m)) < 0.02f) f.known |= 1ull << q.nation;
             }
-            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap
+            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < (f.magnetic ? 0.9f : 0.98f)) continue;                 // goes round it, or through the gap
             // Does the way of this hour cross it?
             for (size_t i = 0; i + 1 < q.path.size(); ++i) {
                 const Point a = q.path[i], b = q.path[i + 1];

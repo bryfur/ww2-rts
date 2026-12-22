@@ -27,6 +27,7 @@ void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) 
         g.outfits.push_back(std::move(o));
     }
     behind_.init(world, *chart_, layout, g);
+    quit_ = false;                                              // it may be the second war of this evening
     thread_ = std::thread([this] { work(); });
 }
 void Stage::stop() {

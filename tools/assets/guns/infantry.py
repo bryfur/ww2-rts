@@ -162,7 +162,7 @@ def mg34():
     e.tube((-.30, .085, Z + .02), (-.30, .085, Z + .17), .013, 'steel', n=6); e.box(-.35, -.26, .065, .105, Z + .15, Z + .20, 'steel', .006)      # sight
     g.place('muzzle', (.70, 0, Z + .008), parent='gun')
     h.box(-.16, .22, .30, .40, 0, .17, 'paint', .008, at(-.1, .22, 0, rz=12)); h.box(-.14, .20, .30, .39, 0, .17, 'paint', .008, at(-.2, .34, 0, rz=20))
-    crew(g, (-.72, .05), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0))
+    crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
@@ -180,7 +180,7 @@ def ckm30():
     h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.05, 0, 0, rz=8)); h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.16, .14, 0, rz=14))
     h.sweep([(-.05, .16, Z), (-.05, .22, Z - .08), (-.05, .27, .30), (-.05, .29, .19)], .012, 'canvas', 4)
     h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.46, .24, 0, ry=-90)); h.sweep([(.10, .0, Z), (.22, .16, .30), (.40, .22, .22), (.46, .24, .22)], .011, 'rubber', 4)     # water can and hose
-    crew(g, (-.72, .05), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0))
+    crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
@@ -202,14 +202,19 @@ def maxim():
     g.place('muzzle', (.73, 0, Z), parent='gun')
     wheels(g, lambda w: wood_wheel(w, R, .035, 'wheel', 8, .035, .09, felloe=.03, spoke=.022, n=14), .25, R)
     h.box(-.13, .13, .32, .44, 0, .20, 'paint2', .006, at(-.08, 0, 0, rz=6)); h.sweep([(-.05, .05, Z), (-.05, .24, Z - .04), (-.07, .34, .28), (-.07, .38, .20)], .014, 'canvas', 4)
-    crew(g, (-.80, .0), (-.30, .66, -80), (-1.5, -.75, 0), (-2.4, .9, 0))
+    crew(g, (-.80, .0, 0), (-.30, .66, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
-def tube_mortar(name, rgb, length, tilt=62):
+def light_(rgb):
+    """For the smallest pieces, a quarter lighter and with worn edges: in the true shade nobody finds them on a field."""
+    c = stuffs(tuple(v * 1.25 for v in rgb), wear=.75, dust=.10); c['steel'] = lambda: mats.mat.steel((.40, .41, .415), 'steel', .40, .08, .15, .3); return c
+
+
+def tube_mortar(name, rgb, length, tilt=62, k=1.):
     """Stokes-Brandt pattern, 81 mm: base plate, smooth barrel, two legs with the traversing screw between them."""
-    g = Model(name, stuffs(rgb), crew=4)
-    h = g.part('hull')
+    g = Model(name, light_(rgb), crew=4)
+    h = g.part('hull'); h.frame = Matrix.Diagonal((k, k, k, 1)); length /= k                 # k: the 60 mm is the same thing, smaller
     f = V((-.22, 0, .06)); d = V((cos(radians(tilt)), 0, sin(radians(tilt))))
     T = at(-.24, 0, .035, ry=-6)
     h.box(-.20, .20, -.27, .27, -.03, .0, 'paint', .01, T)                                                      # base plate with its ribs and handle
@@ -228,12 +233,12 @@ def tube_mortar(name, rgb, length, tilt=62):
     h.tube((knee.x + .10, -.17, .33), (knee.x + .10, .17, .33), .006, 'steel', n=4)
     h.box(top.x - .02, top.x + .06, .06, .12, top.z + .02, top.z + .14, 'steel', .008)                         # sight
     e = f + d * length
-    g.place('muzzle', e, d)
+    g.place('muzzle', e * k, d)
     # bombs in their case and a few laid ready
     K = at(-.55, .75, 0, rz=15)
     h.box(-.25, .25, -.17, .17, 0, .15, 'paint2', .008, K); h.box(-.25, .25, .17, .185, .15, .46, 'paint2', 0, K)
     for i in range(3): bomb(h, K @ at(0, -.10 + .10 * i, .19), .040)
-    crew(g, (-.72, .30), (-.62, -.48), (-1.05, .95), (-1.9, -.7, 0))
+    m = (f + d * length) * k; mortar_crew(g, m, (-.75, .85, -40), (-1.6, -.7, 10), load='LoadLow' if m.z < .85 else 'Load')
     return g.build()
 
 
@@ -242,12 +247,17 @@ def bomb(h, M, r, mat='paint2'):
     h.lathe([(-l * .5, r * .9), (-l * .38, r * .9), (-l * .37, r * .3), (-l * .24, r * .32), (0, r), (l * .22, r), (l * .42, r * .5), (l * .5, 0)], 8, mat, M)
 
 
+def brandt60(name='Mortar60', rgb=mats.FRENCH):
+    """60 mm Brandt mle 1935, one with every French infantry company: barrel 0.724 m, 19.7 kg, 45 to 85 degrees (English Wikipedia)."""
+    return tube_mortar(name, rgb, .724, 60, .66)
+
+
 def grw34(): return tube_mortar('Mortar', mats.GREY, 1.143)
 def brandt(): return tube_mortar('MortarPolish', mats.POLISH, 1.267, 60)
 
 
 def legrw36():
-    g = Model('Mortar50', stuffs(mats.GREY), crew=2)
+    g = Model('Mortar50', light_(mats.GREY), crew=2)
     h = g.part('hull')
     h.box(-.16, .18, -.13, .13, 0, .030, 'paint', .01); h.box(-.12, .10, -.09, .09, .03, .075, 'paint2', .01)
     f, d = V((-.07, 0, .10)), V((cos(radians(58)), 0, sin(radians(58))))
@@ -259,12 +269,12 @@ def legrw36():
     K = at(-.35, .52, 0, rz=20)
     h.box(-.20, .20, -.13, .13, 0, .11, 'paint2', .008, K)
     for i in range(3): bomb(h, K @ at(0, -.07 + .07 * i, .125), .025)
-    crew(g, (-.80, .02), (-.50, .75))
+    mortar_crew(g, f + d * .465, load='LoadLow')
     return g.build()
 
 
 def wz36():
-    g = Model('Mortar46', stuffs(mats.POLISH), crew=2)
+    g = Model('Mortar46', light_(mats.POLISH), crew=2)
     h = g.part('hull')
     h.lathe([(0, .11), (.018, .11), (.03, .06)], 12, 'paint', at(-.20, 0, .0, ry=-90)); h.box(-.32, -.08, -.03, .03, .018, .035, 'paint')
     f, d = V((-.20, 0, .07)), V((.7071, 0, .7071))
@@ -277,10 +287,10 @@ def wz36():
     K = at(-.40, .50, 0, rz=20)
     h.box(-.18, .18, -.12, .12, 0, .11, 'canvas', .02, K)
     for i in range(3): bomb(h, K @ at(0, -.07 + .07 * i, .125), .023)
-    crew(g, (-.80, .02), (-.50, .75))
+    mortar_crew(g, f + d * .648, load='LoadLow')
     return g.build()
 
 
-ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, legrw36=legrw36, wz36=wz36)
+ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, brandtsk=lambda: tube_mortar('MortarSlovak', mats.CZECH[0], 1.165), legrw36=legrw36, brandt60=brandt60, brandt60ro=lambda: brandt60('Mortar60Romanian', mats.ROMANIAN), wz36=wz36)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

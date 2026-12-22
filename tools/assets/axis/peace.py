@@ -1,4 +1,4 @@
-"""The German army before the war. NAME_1936: the coat of three colours, until the summer of 1937, no crosses, no numbers, no wireless in the tanks of the line. NAME_1937: grey and brown, still without the crosses, which came with the war. NAME_1940: grey, the black crosses edged with white.
+"""The German army before the war. NAME_1936: the coat of three colours, until the summer of 1937, no crosses, no numbers, no wireless in the tanks of the line. NAME_1937: grey and brown, still without the crosses, which came with the war. NAME_1940: grey and brown still, the crosses of October 1939.
 New: a six-wheeled army lorry of the early thirties (the kind of the Henschel 33 and Krupp L 3 H; 7.4 by 2.5 m from memory, a free composition), the open crew car of the kind of the Buessing-NAG G 31 (5.35 by 2.25 by 2.35 m,
 wheelbase 2.715 + .95: de.wikipedia), the machine-gun car Kfz. 13 (4.20 by 1.70 m: en.wikipedia), the machine-gun wagon for two horses (If. 5; free), and the dummy tanks the army exercised with: sheets and cloth over a small car
 (Hanomag 2/10, 2.78 by 1.18 m, wheelbase 1.92: de.wikipedia), or pushed by men on two bicycle wheels."""
@@ -9,6 +9,7 @@ from parts import *
 from cars import *
 from lorries import wheels, over, underside, loads, krupp, old
 from carts import *
+import crosses
 import panzer1, panzer2, panzer3, panzer4, panzer_t, armoured_cars, halftracks, small_cars
 up = (1, 0, 0)
 
@@ -74,8 +75,12 @@ def kfz13(v, gun=True):
         if L == 0:
             with on(h, (.35, .54, .48), (-1.55, .52, .50), (.35, .74, 1.04), (.45, .55)): hatch(h, .56, .44, .012, .03, 'left'); h.row((-.9, .24), (.9, .24), 15, r=.008)
             with on(h, (1.72, .42, .86), (.66, .66, 1.00), (1.72, .34, 1.00), (.5, .4)): h.line([(-.4, 0), (.4, 0)], closed=False)
+            with on(h, (.35, .74, 1.04), (-1.55, .66, 1.06), (.35, .60, 1.36), (.70, .5)): h.cross(.26, z=.022)
         h.lathe([(-.06, .20), (-.07, .34), (0, r), (.07, .34), (.05, .15), (.05, 0)] if L == 0 else [(-.07, r), (.07, r), (.05, 0)], v.seg(14), (.62, .78, .74), 'y', ['rubber'] * 3 + ['paint'] * 2 if L == 0 else ['rubber', 'paint'], 1) if s > 0 else None
     for s in (1, -1): headlamp(h, (1.76, s * .56, .96), .09, stalk=.05, lod=1)
+    if L == 0:
+        with on(h, (1.72, -.34, 1.00), (1.72, .34, 1.00), (.66, -.54, 1.12), (.5, .5)): h.cross(.35)
+        with on(h, (-2.05, .36, 1.00), (-2.05, -.36, 1.00), (-1.55, .56, 1.36), (.5, .5)): h.cross(.40)
     if L < 2:
         with on(h, (.66, -.54, 1.12), (.66, .54, 1.12), (.35, -.60, 1.36), (.5, .5)): visor(h, .62, .13, .02)
         steering(h, (.22, .28, 1.22), .17, 45); h.box(-.40, .0, .06, .50, .80, .94, 'leather', 0)
@@ -128,9 +133,11 @@ def years(name, module, only=None):
         KINDS[f'{base}_{year}{dot}{n}'] = (before(f, year), scheme, seed, *kind)
 for n, m, o in (('Pz1', panzer1, 0), ('Pz1.1', panzer1, 0), ('PzCommand', panzer1, 0), ('PzCommand.1', panzer3, 1937), ('Pz2', panzer2, 1937), ('Pz3', panzer3, 1937), ('Pz3.1', panzer3, 1937), ('Pz4', panzer4, 1937), ('Pz35', panzer_t, 1937), ('Pz38', panzer_t, 1937),
                 ('Car222', armoured_cars, 1937), ('Car222.1', armoured_cars, 0), ('Car231', armoured_cars, 0), ('Car231.1', armoured_cars, 1937), ('SdKfz251', halftracks, 1937), ('HalfTrack', halftracks, 1936), ('SdKfz7', halftracks, 1936)): years(n, m, only=o or None)
-for n, m in (('Pz1', panzer1), ('Pz1.1', panzer1), ('PzCommand', panzer1), ('PzCommand.1', panzer3), ('Pz2', panzer2), ('Pz35', panzer_t), ('Car222', armoured_cars), ('Car222.1', armoured_cars), ('Car231', armoured_cars), ('Car231.1', armoured_cars)):       # and after Poland: all grey, black crosses edged with white
-    f, _, seed, *kind = m.KINDS[n]; base, dot, k = n.partition('.'); KINDS[f'{base}_1940{dot}{k}'] = (lambda v, f=f: f(v.of('')), 'german1940', seed, *kind)
+for n, m in (('Pz1', panzer1), ('Pz1.1', panzer1), ('PzCommand', panzer1), ('PzCommand.1', panzer3), ('Pz2', panzer2), ('Pz4', panzer4), ('Pz35', panzer_t), ('Car222', armoured_cars), ('Car222.1', armoured_cars), ('Car231', armoured_cars), ('Car231.1', armoured_cars)):       # and after Poland: open crosses filled with black; the brown stays, since it was dropped only on 31 July 1940
+    f, _, seed, *kind = m.KINDS[n]; base, dot, k = n.partition('.'); KINDS[f'{base}_1940{dot}{k}'] = (lambda v, f=f: f(v.of('')), 'german1939', seed, *kind)
 KINDS['Car222_1936'] = KINDS.pop('Car222_1936.1')                                  # a name begins without a number
 KINDS |= {'GermanTruck_1936': (six_wheeler, 'german1936', (3, 1, 6)), 'GermanTruck_1936.1': (lambda v: six_wheeler(v, 'open'), 'german1936', (6, 1, 6)), 'GermanTruck_1936.2': (lambda v: krupp(v, 'open'), 'german1936', (1, 4, 6)), 'GermanTruck_1936.3': (lambda v: old(v, 'tilt'), 'german1936', (2, 5, 6)),
-    'SixWheeler': (six_wheeler, 'field', (3, 1, 7)), 'CrewCar': (crew_car, 'german1939', (3, 2, 7)), 'CrewCar_1936': (crew_car, 'german1936', (3, 2, 6)), 'Kfz13': (kfz13, 'german1939', (3, 3, 7)), 'Kfz13.1': (lambda v: kfz13(v, False), 'german1939', (3, 4, 7)), 'Kfz13_1936': (kfz13, 'german1936', (3, 3, 6)),
+    'SixWheeler': (six_wheeler, 'field', (3, 1, 7)), 'CrewCar': (crew_car, 'german1939', (3, 2, 7)), 'CrewCar_1936': (crew_car, 'german1936', (3, 2, 6)), 'Kfz13': (kfz13, 'german1939', (3, 3, 7)), 'Kfz13.1': (lambda v: kfz13(v, False), 'german1939', (3, 4, 7)), 'Kfz13_1936': (before(kfz13, 1936), 'german1936', (3, 3, 6)), 'Kfz13_1937': (before(kfz13, 1937), 'german1939', (3, 3, 7)), 'Kfz13_1940': (lambda v: kfz13(v.of('')), 'german1939', (3, 3, 8)),
+    'Lt35': (before(panzer_t.t35, 1937), 'czech', (4, 1, 7)), 'R2': (before(panzer_t.t35, 1937), 'romanian', (4, 2, 7)), 'SwissLth': (before(panzer_t.t38, 1937), 'swiss', (4, 3, 7)),          # the same tanks in the coats of others; their badges are left out
+    'SlovakTruck': (six_wheeler, 'czech', (5, 1, 7)), 'SlovakTruck.1': (lambda v: old(v, 'open'), 'czech', (5, 2, 7)),          # after the Czech army's Praga RV with its six wheels, and older ones: free
     'DummyTank': (dummy, 'german1936', (3, 5, 6)), 'DummyTank.1': (lambda v: dummy(v, True), 'german1936', (3, 6, 6)), 'WagonMg': (mg_wagon, 'german1939', (3, 7, 7)), 'WagonMg_1936': (mg_wagon, 'german1936', (3, 7, 6))}

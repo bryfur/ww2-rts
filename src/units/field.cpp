@@ -1037,6 +1037,17 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         captives(now, i, who);
     }
     std::vector<int> dead(hit.size(), 0);
+    // The shells that come down near them in this beat, each good for one look.
+    struct Burst { float f, x, y, kilos; };
+    std::vector<Burst> bursts;
+    if (lost > 0 && !armour) for (const Volley& w : volleys) for (const Round& r : w.shots) if (r.s.mark) {
+        const double lands = w.from + double(r.s.at) + double(r.s.flight) - from_;
+        if (lands < 0.02 * double(secs_) || lands > 0.97 * double(secs_) || hyp(r.s.tx - t.s[2].mx, r.s.ty - t.s[2].my) > 160 || bursts.size() > 24) continue;
+        physics::Strike to[5];
+        physics::strikesOf(r.s.mark, to), bursts.push_back({float(lands / double(secs_)), r.s.tx, r.s.ty, to[0].kilos});
+    }
+    size_t used = 0;
+    auto strikes = [&]() -> const Burst* { return used < bursts.size() ? &bursts[used++] : nullptr; };
     for (int n = 0; n < lost; ++n) {
         if (armour) {                                           // beside their machine
             int v = !hit.empty() ? hit[size_t(n) % hit.size()] : choose([](const Item& it) { return it.role == Item::Fighting; });
@@ -1049,6 +1060,24 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
             float a = chance(roll()) * 6.28f, r = 2.2f + 2 * chance(roll());
             o.ox += std::cos(a) * r, o.oy += std::sin(a) * r, o.model = bareOf(cast.nation), o.look = 0, o.who = roll();
             continue;
+        }
+        // The battle says how many, not who: if a shell has come down among them in this beat, one who was near it, and it throws him over.
+        if (const Burst* b = strikes(); b) {
+            int who = -1;
+            float best = 3 + 4 * std::cbrt(b->kilos / 1.4f), x, y, h;
+            const float reach = best;
+            bool go;
+            bodies(i);
+            for (size_t k = 0; k < cast.items.size(); ++k) if (!t.out[k] && man(cast.items[k].model)) if (at(i, k, b->f, 1, x, y, h, go); hyp(x - b->x, y - b->y) < best) best = hyp(x - b->x, y - b->y), who = int(k);
+            if (who >= 0) {
+                t.out[size_t(who)] = Track::Going, t.leaving.push_back({who, b->f}), fall(who, Fallen::Man, b->f);
+                Fallen& o = fallen.back();
+                float dx = o.x + o.ox - b->x, dy = o.y + o.oy - b->y;
+                const float d = std::max(hyp(dx, dy), 0.3f), far = 2.4f * (1 - best / reach);
+                dx /= d, dy /= d;
+                o.px = dx * far, o.py = dy * far, o.x += o.px, o.y += o.py, o.heading = std::atan2(-dy, -dx) + (chance(hashOf(o.hash, 6)) - 0.5f) * 0.8f, o.clip = uint8_t(FallBack_), o.settled = false;
+                continue;
+            }
         }
         int v = choose([](const Item& it) { return man(it.model); });
         if (v < 0) v = recall(i, [](const Item& it) { return man(it.model); });
@@ -1087,7 +1116,7 @@ Party* Field::send(const sim::Battle& b, sim::Side side, std::vector<Member> who
     std::vector<int32_t> path;
     const auto cell = [&](float v) { return int32_t(v); };
     p.way.push_back({x, y});
-    if (b.ground.path(cell(x), cell(y), cell(toX), cell(toY), vehicle, path))
+    if (b.ground.path(cell(x), cell(y), cell(toX), cell(toY), vehicle ? sim::Mover::Light : sim::Mover::Men, path))
         for (size_t k = path.size(); k >= 2; k -= 2) if (Spot n{float(path[k - 2]), float(path[k - 1])}; hyp(n.x - p.way.back().x, n.y - p.way.back().y) > 20) p.way.push_back(n);
     if (p.way.size() < 2) p.way.push_back({toX, toY});
     if (arc(p.way) < 30) return nullptr;

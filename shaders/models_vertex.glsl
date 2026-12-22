@@ -46,6 +46,7 @@ Instance instanceOf(Thing t, Shape m) {
     i.yaw = float((t.look >> 8) & 0xffu) * (6.28318 / 256.0), i.up = 0u, i.pose = 0u, i.aim = 0u, i.state = 0u, i.model = model, i.pose2 = 0u, i.lost = 0u;
     float grow = clamp((frame.reach13 - length(at)) / (frame.reach13 * 0.18), 0.0, 1.0) * fade, k = float((t.look >> 16) & 0xffu) / 255.0;      // they grow in at the far edge
     i.scale = float(t.look & 0xffu) / 128.0 * fit * grow, i.roll = frame.time * 0.6;
+    if (t.look >> 24 >= STOOK && t.look >> 24 < STOOK + 3u) { float now = frame.season * 16.0; if (now < float(t.more & 0xffu) || now >= float(t.more >> 24)) i.scale = 0.0; }        // set up and carted off again
     i.tint = i.paint = 0x00808080u;
     if (m.kind == TREE) i.scale *= 0.88 + 0.26 * fract(k * 7.3), i.tint = packUnorm4x8(vec4(0.5 * mix(vec3(0.84, 0.90, 0.92), vec3(1.14, 1.08, 0.96), k), 0.0));
     else i.paint = packUnorm4x8(vec4(0.5 * DYES[(t.look >> 16) & 15u] * (0.93 + 0.14 * fract(k * 3.7)), 0.0));
@@ -70,8 +71,8 @@ void main() {
     vTone = unpackUnorm4x8(v.tone);
     uint one = v.b >> 16 & 0xffu, two = v.b >> 24;
     if (m.bones > 0u) {                                     // men and horses: two bones, between two steps of a movement
-        stepsA = (m.pose + uvec2(i.pose & 0xfffu, i.pose >> 12 & 0xfffu) * m.bones) * 3u, shareA = float(i.pose >> 24) / 255.0;
-        stepsB = (m.pose + uvec2(i.pose2 & 0xfffu, i.pose2 >> 12 & 0xfffu) * m.bones) * 3u, shareB = float(i.pose2 >> 24) / 255.0;
+        stepsA = (m.pose + uvec2(i.pose & 0x1fffu, i.pose >> 13 & 0x1fffu) * m.bones) * 3u, shareA = float(i.pose >> 26) / 63.0;
+        stepsB = (m.pose + uvec2(i.pose2 & 0x1fffu, i.pose2 >> 13 & 0x1fffu) * m.bones) * 3u, shareB = float(i.pose2 >> 26) / 63.0;
         fading = float(i.state & 0xffu) / 255.0;
         vec2 to = unpackSnorm2x16(i.aim) * 3.14159265;      // where he turns to, and how far he leans
         vec2 bend = vec2(clamp(to.x, -0.61, 0.61), 0.0);    // the chest, then the head on it

@@ -1,0 +1,276 @@
+// The inside of cities, as they were built about 1939 (data/map/cores.tsv): closed blocks of tenements along the streets, corner houses at the
+// crossings, rows, villas and works; what lay between is paved, not grass.
+//
+// Real: the streets, and roughly where which kind of quarter was. Invented: every house. The blocks are found from the streets: every bend and crossing
+// is a node, and a house front runs along the left side of a street from one corner to the next, cut into as many houses as fit without a gap.
+#include "world.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <iterator>
+#include <sstream>
+#include <unordered_map>
+
+namespace map {
+namespace {
+constexpr float kPi = 3.14159265f, kHouse = 15.8f;
+}
+
+void World::openCores(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    const std::string all(std::istreambuf_iterator<char>(f), {});
+    if (all.empty()) return;
+    add(all.data(), all.size());
+    std::istringstream in(all);
+    static constexpr const char* names[] = {"old", "inner", "rows", "works", "villas", "square"};
+    for (std::string l; std::getline(in, l);) {
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (l.empty() || l[0] == '#' || c.size() < 8) continue;
+        const auto kind = std::find(std::begin(names), std::end(names), c[0]);
+        if (kind == std::end(names)) continue;
+        Core o;
+        o.kind = Core::Kind(kind - names);
+        project(std::atof(c[2].c_str()), std::atof(c[3].c_str()), o.x, o.y);
+        o.length = std::strtof(c[4].c_str(), nullptr), o.width = std::strtof(c[5].c_str(), nullptr), o.turn = std::strtof(c[6].c_str(), nullptr) * kPi / 180;
+        if (!c[7].empty()) o.grid = std::strtof(c[7].c_str(), nullptr) * kPi / 180;
+        // Whose houses, if not those of the region around: a region of its own that lies nowhere.
+        if (const std::string stem = c.size() > 10 ? c[10] : ""; !stem.empty()) {
+            auto r = std::find_if(regions.begin(), regions.end(), [&](auto& a) { return !a.stems.empty() && a.stems[0] == stem; });
+            if (r == regions.end() && regions.size() < 64) {
+                Region a;
+                a.name = stem + " cities", a.stems = {stem}, a.west = 1, a.east = -1;
+                r = regions.insert(regions.end(), std::move(a));
+            }
+            if (r != regions.end()) o.region = int(r - regions.begin());
+        }
+        if (o.length > 0 && o.width > 0) cores_.push_back(o);
+    }
+    // Great towns without a row: a round heart, by the people who lived there. The size is a rule of ours, set by Warsaw.
+    const size_t listed = cores_.size();
+    std::vector<Core> more;
+    for (auto& p : places) {
+        if (p.people < 60000) continue;
+        const float r = 2600 * std::sqrt(float(p.people) / 1.3e6f);
+        bool near = false;
+        for (size_t i = 0; i < listed && !near; ++i) near = std::hypot(cores_[i].x - p.x, cores_[i].y - p.y) < 6000 + cores_[i].length;
+        for (auto& o : more) near |= std::hypot(o.x - p.x, o.y - p.y) < o.length + r;
+        if (!near) more.push_back({Core::Inner, p.x, p.y, r, r * 0.8f, 0.4f * float(p.row % 8), NAN, -1});
+    }
+    cores_.insert(cores_.begin(), more.begin(), more.end());
+}
+
+std::vector<const World::Core*> World::coresIn(double x0, double y0, double x1, double y1) const {
+    std::vector<const Core*> out;
+    for (auto& c : cores_) if (const double r = std::max(c.length, c.width); c.x + r > x0 && c.x - r < x1 && c.y + r > y0 && c.y - r < y1) out.push_back(&c);
+    return out;
+}
+const World::Core* World::coreAt(const std::vector<const Core*>& near, double x, double y) {
+    for (size_t i = near.size(); i--;) {                        // the last row wins
+        const Core& c = *near[i];
+        const double dx = x - c.x, dy = y - c.y, u = (dx * std::cos(c.turn) + dy * std::sin(c.turn)) / c.length, v = (dy * std::cos(c.turn) - dx * std::sin(c.turn)) / c.width;
+        if (u * u + v * v < 1) return &c;
+    }
+    return nullptr;
+}
+
+// Streets, yards and squares of a city: whatever the land cover shows there that is not water, and not a wood or a meadow some 150 m across.
+// As Built for everybody who asks what the ground is, as City for the tiles that are drawn; there the paving behind a quay is City too.
+void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
+    const double size = tileSize(level), c = size / kCells;
+    if (level < 6) return;
+    const auto near = coresIn(X - c, Y - c, X + size + c, Y + size + c);
+    bool port = false;
+    if (as == City && level >= 12) for (auto& s : shores_) port |= s.quay && s.x1 + 40 > X && s.y1 + 40 > Y && s.x0 - 40 < X + size && s.y0 - 40 < Y + size;
+    if (near.empty() && !port) return;
+    for (int v = 0; v < kCoverN; ++v) for (int u = 0; u < kCoverN; ++u) {
+        uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+        const int main = o[0] & 15;
+        if (main == Water || main == Snow) continue;
+        const double x = X + (u - 0.5) * c, y = Y + (v - 0.5) * c;
+        if (as == City && main != Built) continue;
+        if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
+        const Core* k = coreAt(near, x, y);
+        if (!k || (k->kind != Core::Old && k->kind != Core::Inner && k->kind != Core::Square)) continue;
+        if (main != Built && k->kind != Core::Square) {
+            int open = 0;
+            for (auto [a, b] : {std::pair{60, 0}, {-60, 0}, {0, 60}, {0, -60}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
+            if (open >= 3) continue;
+        }
+        o[0] = uint8_t(as | as << 4), o[1] = 0;
+    }
+}
+
+std::vector<World::Front> World::fronts(double X, double Y, double size, const std::vector<const Core*>& near) const {
+    std::vector<Front> out;
+    // The net of streets, in metres from the tile's corner. It reaches far beyond the tile, so that neighbours cut the same block alike.
+    constexpr double kReach = 420;
+    struct Edge { float x0, y0, x1, y1, half; };
+    std::vector<Edge> raw;
+    for (auto& l : roads(X - kReach, Y - kReach, X + size + kReach, Y + size + kReach, RoadClass::Street)) {
+        if (l.cls == uint8_t(RoadClass::Highway) || l.flags & (kBridge | kTunnel)) continue;
+        for (size_t i = 0; i + 1 < l.size(); ++i) {
+            const Edge e{float(l.xy[2 * i] - X), float(l.xy[2 * i + 1] - Y), float(l.xy[2 * i + 2] - X), float(l.xy[2 * i + 3] - Y), l.width / 2};
+            const float far = float(size + kReach), low = -float(kReach);
+            if (std::max(e.x0, e.x1) < low || std::max(e.y0, e.y1) < low || std::min(e.x0, e.x1) > far || std::min(e.y0, e.y1) > far) continue;
+            if (std::hypot(e.x1 - e.x0, e.y1 - e.y0) > 0.5f) raw.push_back(e);
+        }
+    }
+    // Nodes: ends of the pieces, and where two of them cross.
+    struct Arm { int to; float angle, half; };
+    struct Node { float x, y; std::vector<Arm> arms; };
+    std::vector<Node> nodes;
+    std::unordered_map<uint64_t, int> at;
+    auto node = [&](float x, float y) {
+        const int i = int(std::floor(x / 2)), j = int(std::floor(y / 2));
+        for (int b = -1; b <= 1; ++b) for (int a = -1; a <= 1; ++a)
+            if (auto it = at.find(uint64_t(uint32_t(i + a)) << 32 | uint32_t(j + b)); it != at.end() && std::hypot(nodes[size_t(it->second)].x - x, nodes[size_t(it->second)].y - y) < 1.5f) return it->second;
+        nodes.push_back({x, y, {}});
+        return at[uint64_t(uint32_t(i)) << 32 | uint32_t(j)] = int(nodes.size()) - 1;
+    };
+    // Which pieces may meet: by squares of 64 m.
+    const int N = int((size + 2 * kReach) / 64) + 2;
+    std::vector<std::vector<int>> bins(size_t(N) * size_t(N));
+    auto bin = [&](float v) { return std::clamp(int((v + float(kReach)) / 64), 0, N - 1); };
+    std::vector<std::vector<float>> cuts(raw.size());
+    std::vector<int> seen(raw.size(), -1);
+    for (int k = 0; k < int(raw.size()); ++k) {
+        const Edge& e = raw[size_t(k)];
+        for (int j = bin(std::min(e.y0, e.y1) - 1); j <= bin(std::max(e.y0, e.y1) + 1); ++j) for (int i = bin(std::min(e.x0, e.x1) - 1); i <= bin(std::max(e.x0, e.x1) + 1); ++i) {
+            auto& b = bins[size_t(j) * size_t(N) + size_t(i)];
+            for (int m : b) {
+                if (seen[size_t(m)] == k) continue;
+                seen[size_t(m)] = k;
+                const Edge& f = raw[size_t(m)];
+                const float ax = e.x1 - e.x0, ay = e.y1 - e.y0, bx = f.x1 - f.x0, by = f.y1 - f.y0, d = ax * by - ay * bx, la = std::hypot(ax, ay), lb = std::hypot(bx, by);
+                if (std::fabs(d) < 0.05f * la * lb) continue;
+                const float s = ((f.x0 - e.x0) * by - (f.y0 - e.y0) * bx) / d, r = ((f.x0 - e.x0) * ay - (f.y0 - e.y0) * ax) / d;
+                const float slack = 5;                          // an end that stops this short of the other street is joined to it, metres
+                if (s < -slack / la || s > 1 + slack / la || r < -slack / lb || r > 1 + slack / lb) continue;
+                cuts[size_t(k)].push_back(std::clamp(s, 0.0f, 1.0f)), cuts[size_t(m)].push_back(std::clamp(r, 0.0f, 1.0f));
+            }
+            b.push_back(k);
+        }
+    }
+    for (size_t k = 0; k < raw.size(); ++k) {
+        const Edge& e = raw[k];
+        auto& c = cuts[k];
+        c.push_back(0), c.push_back(1), std::sort(c.begin(), c.end());
+        int last = -1;
+        for (float s : c) {
+            const int n = node(e.x0 + (e.x1 - e.x0) * s, e.y0 + (e.y1 - e.y0) * s);
+            if (last >= 0 && n != last) {
+                bool twice = false;
+                for (auto& a : nodes[size_t(last)].arms) twice |= a.to == n;
+                if (!twice) nodes[size_t(last)].arms.push_back({n, 0, e.half}), nodes[size_t(n)].arms.push_back({last, 0, e.half});
+            }
+            last = n;
+        }
+    }
+    for (auto& n : nodes) {
+        for (auto& a : n.arms) a.angle = std::atan2(nodes[size_t(a.to)].y - n.y, nodes[size_t(a.to)].x - n.x);
+        std::sort(n.arms.begin(), n.arms.end(), [](auto& a, auto& b) { return a.angle < b.angle; });
+    }
+    auto between = [](float from, float to) { float d = to - from; while (d <= 0) d += 2 * kPi; while (d > 2 * kPi) d -= 2 * kPi; return d; };     // anticlockwise
+    auto kindAt = [&](float x, float y) { return coreAt(near, X + double(x), Y + double(y)); };
+    auto pavement = [](Core::Kind k) { return k == Core::Old ? 1.2f : k == Core::Inner ? 3.0f : k == Core::Rows ? 3.5f : k == Core::Villas ? 7.0f : 9.0f; };
+    auto straight = [](float a) { return a > 2.5f && a < 3.8f; };
+    auto square = [](float a) { return a > 1.34f && a < 1.80f; };                           // 77 to 103 degrees
+    // How far from the node, along an arm, the fronts of the two streets meet.
+    auto meet = [](float mine, float other, float angle) { return angle > 3.05f || angle < 0.15f ? 0.0f : std::clamp((other + mine * std::cos(angle)) / std::sin(angle), 0.0f, 60.0f); };
+
+    // Corner houses, in the angle between an arm and the next one anticlockwise.
+    std::vector<std::vector<uint8_t>> house(nodes.size());
+    for (size_t i = 0; i < nodes.size(); ++i) {
+        const Node& n = nodes[i];
+        house[i].assign(n.arms.size(), 0);
+        for (size_t k = 0; k < n.arms.size(); ++k) {
+            const Arm &a = n.arms[k], &b = n.arms[(k + 1) % n.arms.size()];
+            const float angle = n.arms.size() < 2 ? 2 * kPi : between(a.angle, b.angle);
+            if (!square(angle)) continue;
+            const float mid = a.angle + angle / 2, oa = a.half + 3, ob = b.half + 3, u = meet(oa, ob, angle);
+            const float x = n.x + std::cos(a.angle) * u - std::sin(a.angle) * oa + std::cos(mid) * kHouse * 0.7071f, y = n.y + std::sin(a.angle) * u + std::cos(a.angle) * oa + std::sin(mid) * kHouse * 0.7071f;
+            const Core* c = kindAt(x, y);
+            if (!c || c->kind > Core::Inner) continue;
+            if (c->kind == Core::Old) { house[i][k] = 2; continue; }       // no corner house: one of the two rows goes on to the corner
+            house[i][k] = 1;
+            if (x > -40 && y > -40 && x < size + 40 && y < size + 40) out.push_back({x, y, mid - kPi / 4, kHouse, 100, c->kind, true, mix32(int32_t(X + x), int32_t(Y + y), 83)});
+        }
+    }
+    const size_t corners = out.size();
+    // The arm of `n` that leads to `to`; the next one clockwise from it is where a front on the left goes on.
+    auto armTo = [&](int n, int to) { auto& a = nodes[size_t(n)].arms; for (size_t k = 0; k < a.size(); ++k) if (a[k].to == to) return k; return size_t(0); };
+    auto corner = [&](int n, size_t incoming, size_t& next) {                                 // the angle on the left when coming in by that arm
+        auto& a = nodes[size_t(n)].arms;
+        next = (incoming + a.size() - 1) % a.size();
+        return a.size() < 2 ? 2 * kPi : between(a[next].angle, a[incoming].angle);
+    };
+    for (int i = 0; i < int(nodes.size()); ++i) for (size_t k = 0; k < nodes[size_t(i)].arms.size(); ++k) {
+        // A front begins here if the angle on its left is not a straight one.
+        auto& mine = nodes[size_t(i)].arms;
+        const float first = mine.size() < 2 ? 2 * kPi : between(mine[k].angle, mine[(k + 1) % mine.size()].angle);
+        if (straight(first)) continue;
+        std::vector<int> way{i, mine[k].to};
+        std::vector<float> half{mine[k].half};
+        size_t in, next;
+        float last;
+        for (;;) {
+            const int n = way.back();
+            in = armTo(n, way[way.size() - 2]);
+            last = corner(n, in, next);
+            if (!straight(last) || way.size() > 400) break;
+            half.push_back(nodes[size_t(n)].arms[next].half), way.push_back(nodes[size_t(n)].arms[next].to);
+        }
+        // What is built here goes by the middle of the front.
+        const Node &m0 = nodes[size_t(way[way.size() / 2 - (way.size() == 2)])], &m1 = nodes[size_t(way[way.size() / 2])];
+        const Core* c = kindAt((m0.x + m1.x) / 2, (m0.y + m1.y) / 2);
+        if (!c || c->kind == Core::Square) continue;
+        const float set = pavement(c->kind);
+        std::vector<Footprint> line;                            // the front: the street's line moved to its left
+        for (size_t s = 0; s < way.size(); ++s) {
+            const Node& n = nodes[size_t(way[s])];
+            float nx = 0, ny = 0, off = 0, w = 0;
+            for (size_t q : {s - 1, s}) if (q < half.size()) {  // s - 1 of 0 is beyond any size
+                const Node &a = nodes[size_t(way[q])], &b = nodes[size_t(way[q + 1])];
+                const float d = std::hypot(b.x - a.x, b.y - a.y);
+                nx -= (b.y - a.y) / d, ny += (b.x - a.x) / d, off += half[q] + set, w += 1;
+            }
+            const float d = std::hypot(nx, ny), lean = d / w;   // cosine of half the bend
+            off = off / w / std::max(0.6f, lean);
+            line.push_back({n.x + nx / d * off, n.y + ny / d * off});
+        }
+        std::vector<float> run{0};
+        for (size_t s = 1; s < line.size(); ++s) run.push_back(run.back() + std::hypot(line[s].x - line[s - 1].x, line[s].y - line[s - 1].y));
+        auto& other = nodes[size_t(way.back())].arms;
+        float from = first > 2.5f ? 0 : meet(half[0] + set, mine[(k + 1) % mine.size()].half + set, first), to = run.back() - (last > 2.5f ? 0 : meet(half.back() + set, other[next].half + set, last));
+        if (house[size_t(i)][k] == 1) from += kHouse + 0.8f;
+        if (last < 2.5f && house[size_t(way.back())][next]) to -= house[size_t(way.back())][next] == 1 ? kHouse + 0.8f : 13.6f;
+        const float unit = c->kind <= Core::Inner ? kHouse : c->kind == Core::Rows ? 12.3f : c->kind == Core::Villas ? 25.0f : 56.0f;
+        const int n = int((to - from) / unit + 0.42f);
+        if (n < 1) continue;
+        size_t s = 1;
+        auto point = [&](float d) { while (s + 1 < run.size() && run[s] < d) ++s; const float q = (d - run[s - 1]) / std::max(0.01f, run[s] - run[s - 1]); return Footprint{line[s - 1].x + (line[s].x - line[s - 1].x) * q, line[s - 1].y + (line[s].y - line[s - 1].y) * q}; };
+        Footprint a = point(from);
+        for (int h = 0; h < n; ++h) {
+            const Footprint b = point(from + (to - from) * float(h + 1) / float(n));
+            const float x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+            if (x > -60 && y > -60 && x < size + 60 && y < size + 60) out.push_back({x, y, std::atan2(b.y - a.y, b.x - a.x), std::hypot(b.x - a.x, b.y - a.y), 200, c->kind, false, mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 84)});
+            a = b;
+        }
+    }
+    // How far it is from each front to the street behind.
+    for (size_t k = corners; k < out.size(); ++k) {
+        Front& f = out[k];
+        const float nx = -std::sin(f.turn), ny = std::cos(f.turn), x = f.x + nx * 2, y = f.y + ny * 2;
+        for (auto& e : raw) {
+            const float dx = e.x1 - e.x0, dy = e.y1 - e.y0, d = nx * dy - ny * dx;
+            if (std::fabs(d) < 1e-3f) continue;
+            const float s = ((e.x0 - x) * dy - (e.y0 - y) * dx) / d, r = ((e.x0 - x) * ny - (e.y0 - y) * nx) / d;
+            if (s > 0 && r >= 0 && r <= 1) f.room = std::min(f.room, s + 2 - e.half - 3);
+        }
+    }
+    return out;
+}
+
+}  // namespace map

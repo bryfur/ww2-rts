@@ -1,6 +1,7 @@
 """Panzerkampfwagen II Ausf. C (Sd.Kfz. 121; Ausf. A, B and C look alike from outside), as in Poland, September 1939: rounded nose, flat hatch instead of the later cupola."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 
 # 4.81 by 2.22 by 1.99 m, clearance 0.345 m, five road wheels of 550 mm on leaf springs, four rollers of 220 mm, tracks 300 mm wide, pitch 91 to 98 mm, 2 cm KwK 30 and MG 34
@@ -40,11 +41,10 @@ def build(v):
                 h.convex([(x + a, y, z) for y in (.76, .86) for a, z in ((-.03, .36), (.05, .36), (.24, .64), (.30, .72), (.12, .58))], lod=0); h.box(x + .10, x + .56, .77, .84, .66, .71, 'steel', 0, 'z- y-', top=(x + .10, x + .20, .77, .84))
             h.lathe([(0, .26), (.06, .24), (.06, 0)], v.seg(10), (1.884, .74, .677), 'y', lod=0)
         else: h.box(-1.3, 1.6, .76, .84, .55, .70, 'paint', 1, 'y- z-')
-    # Front: a plate across with the driver's flap on the left and a dummy on the right, the cross between; flaps in the cut corners
+    # Front: a plate across with the driver's flap on the left and a dummy on the right, flaps in the cut corners
     with h.at(plate((1.36, -.56, FENDER - .03), (1.36, .56, FENDER - .03), (1.28, -.54, ROOF), (.5, .62))):
         with h.at(T(.22, 0, 0)): visor(h, .34, .13, .045)
         with h.at(T(-.38, 0, 0)): visor(h, .22, .12, .035)
-        with h.at(T(-.10, .0, 0)): h.cross(.20)
         h.row((-.52, .10), (.52, .10), 13, r=.009); h.row((-.52, -.12), (.52, -.12), 13, r=.009)
     for s in h.mirror():
         with h.at(plate((1.36, .56, FENDER), (.92, .86, FENDER), (1.28, .54, ROOF), (.52, .52))): visor(h, .26, .14, .04)
@@ -73,15 +73,15 @@ def build(v):
         with h.at(T(-.62, .56, 0)): h.lathe([(0, .055), (.025, .05), (.03, 0)], v.seg(8), lod=0)
         h.row((-.72, -.62), (.72, -.62), 16, r=.008)
     with h.at(frame((-2.185, 0, 1.17), (-1, 0, .3))): h.row((-.68, .06), (.68, .06), 15, r=.008)
-    with h.at(plate((-.80, .78, 1.08), (-2.20, .74, 1.08), (-.80, .76, ROOF), (.42, .42))): h.cross(.24)
-    with h.at(frame((-2.202, .40, .95), (-1, 0, 0))): h.cross(.22)
+    with h.at(plate((-.80, .78, 1.08), (-2.20, .74, 1.08), (-.80, .76, ROOF), (.42, .42))): h.cross(.24, of=1940)
+    with h.at(frame((-2.202, .40, .95), (-1, 0, 0))): h.cross(.22, of=1940)
     with h.at(frame((-2.175, -.30, 1.0), (-1, 0, .1))): h.box(-.24, .24, -.06, .05, 0, .09, 'paint', 0, 'z-'); [h.lathe([(0, .032), (.01, .032), (.01, 0)], 8, (-.18 + .09 * i, 0, .09), lod=-1) for i in range(5)]
     muffler(h, (-2.32, -.80, 1.10), (-1.62, -.80, 1.20), .080, 2, lod=1, n=8); h.tube([(-2.32, -.80, 1.10), (-2.38, -.80, 1.14)], .03, 5, 'rust', 0)
     # On the fenders: a large box on the right, tools, jack; aerial trough, extinguisher and shovel on the left
     with h.at(frame((.02, -.985, FENDER), (0, 0, 1), (0, -1, 0))):
         chest(h, 1.18, .235, .27); h.line([(0, -.11), (0, .11)], .006, closed=False) if L == 0 else None
         for x in (-.4, 0, .4): h.box(x - .02, x + .02, -.13, -.05, .27, .28, lod=-1)
-    with h.at(frame((.02, -.985 - .1195, 1.27), (0, -1, 0))): h.cross(.23)
+    with h.at(frame((.02, -.985 - .1195, 1.27), (0, -1, 0))): h.cross(.23, of=1940)
     with h.at(frame((1.15, -1.0, FENDER), (0, 0, 1), (0, -1, 0))): jack(h)
     with h.at(frame((-1.15, -1.02, FENDER), (0, 0, 1), (0, -1, 0))): bar(h, 1.0); clamps(h, (-.3, .3), .03)
     with h.at(frame((1.52, .86, FENDER), (0, 0, 1), (0, 1, 0))): extinguisher(h)
@@ -118,11 +118,14 @@ def turret(v):
     with g.at(frame((gx + .096, TY, gz), (1, 0, 0))):
         with g.at(T(.30, .02, 0)): g.lathe([(0, .035), (.02, .03), (.02, 0)], 8, lod=-1)
         for x in (-.40, .40): g.row((x, -.11), (x, .11), 3, r=.009)
+        g.cross(.28, of=1939)                                    # between gun and machine gun
     for s in (1, -1):
         with t.at(T(0, TY, 0), Matrix.Diagonal((1, s, 1, 1))):
             with t.at(plate((TX + .50, .60, z(0)), (TX - .05, .70, z(0)), (TX + .42, .50, z(.475)), (.35, .60))): t.slab(.26, .17, .012, .025, lod=0); t.rect(.275, .185)
+            with t.at(plate((TX + .50, .60, z(0)), (TX - .05, .70, z(0)), (TX + .42, .50, z(.475)), (.60, .52))): t.cross(.34, z=.016, of=1939)
             with t.at(plate((TX - .05, .70, z(0)), (TX - .44, .52, z(0)), (TX - .10, .54, z(.485)), (.52, .56))): t.slab(.28, .18, .012, .03, lod=0); visor(t, .20, .08, .035); t.row((-.06, .12), (.06, .12), 2, r=.01)
     with t.at(plate((TX - .585, TY + .30, z(0)), (TX - .585, TY - .30, z(0)), (TX - .44, TY + .23, z(.485)), (.5, .55))): t.slab(.26, .17, .012, .03, lod=0); visor(t, .18, .08, .03)
+    with t.at(plate((TX - .585, TY + .30, z(0)), (TX - .585, TY - .30, z(0)), (TX - .44, TY + .23, z(.485)), (.26, .64))): t.cross(.28, z=.016, of=1939)
     # The lid: two flaps in a flat ring, and the periscope before it
     with t.at(frame((TX - .08, TY, z(.485)), (0, 0, 1), up)):
         t.slab(.72, .60, .010, .16, lod=1, n=4)

@@ -53,7 +53,7 @@ void Battle::offshore() {
                 const Company& c = companies[size_t(j)];
                 const float dx = float(q.x) / 10 - float(fx), dy = float(q.y) / 10 - float(fy), near = std::exp(-(dx * dx + dy * dy) / (wide * wide));
                 if (near < 0.04f) return false;
-                const float open = (c.moving ? 1.25f : 0.5f - 0.43f * float(c.dug) / 1000) * near * one;
+                const float open = (c.moving ? 1.25f : 0.5f - 0.43f * float(c.dug) / 1000) * near * one * std::min(1.0f, float(c.men) / 120);      // a post of ten men is not a company
                 Harm& h = harm(j);
                 h.noise += int32_t(near * one * 3.8f * kPart);
                 if (!(q.flags & fHard)) h.men += int32_t(open * kPart), g.heavy += int(open * 1000), tally[size_t(g.weapon)].men[int(c.side)] += double(open);

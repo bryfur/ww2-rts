@@ -45,9 +45,10 @@ template <class A> void Navy::visit(A& a) {
     });
     a.list(batteries, battery);
     a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.magnetic, m.number, m.left, m.hour, m.known, m.drawn); });
+    a.list(flights, [&](Flight& f) { a.text(f.name), all(f.nation), point(f.at), all(f.planes, f.reach, f.load); });
     a.list(known, [&](std::vector<Sight>& k) { a.list(k, [&](Sight& f) { all(f.hour), point(f.at), all(f.heading, f.ships, f.kind, f.flags); }); });
     a.list(atFirst, [&](uint8_t& v) { a.number(v); });
-    a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed); });
+    a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed, t.convoys); });
     a.list(gone, [&](Gone& g) { all(g.route, g.number, g.hour, g.back); });
     a.list(losses, [&](Loss& l) { all(l.hour, l.nation, l.by, l.kind, l.tons, l.ship, l.cause); });
     auto salvo = [&](Salvo& v) { all(v.what, v.second, v.by, v.at), point(v.x), all(v.calibre, v.shots, v.hits, v.flight); };

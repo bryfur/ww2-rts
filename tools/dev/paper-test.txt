@@ -9,7 +9,7 @@ click @warhold:0
 click @holds
 key 4
 key space
-until 2400:00
+until 2400:00 later
 expect campaign over
 wait 0.5
 shot paper1

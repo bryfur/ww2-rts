@@ -25,7 +25,7 @@ def chin(h, x0, x1, z, w, d):
 def ar65():
     """Arado Ar 65 F, the first fighter: two wings on N-struts, a long nose over a water-cooled engine, wheels bare on a split axle, the small round fin."""
     g = Model('Ar65', grey(2.6)); h = g.part('hull'); Z = 1.80
-    secs = [(-4.95, Z + .22, .05, .12, .16), (-3.6, Z + .16, .22, .32, .38), (-1.8, Z + .06, .38, .48, .54), (-.4, Z, .44, .54, .60), (1.1, Z - .02, .43, .48, .60), (2.3, Z - .04, .36, .38, .52), (2.9, Z - .05, .27, .28, .36)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    secs = [(-4.95, Z + .22, .05, .12, .16), (-3.6, Z + .16, .22, .32, .38), (-1.8, Z + .06, .38, .48, .54), (-.4, Z, .44, .54, .60), (1.1, Z - .02, .43, .48, .60), (2.3, Z - .04, .37, .38, .56, 2.6), (2.95, Z - .05, .32, .32, .46, 2.6), (3.0, Z - .06, .20, .20, .30)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
     headrest(h, -1.35, Z + .44, .20, .24, 1.8); windscreen(h, -.50, Z + .52, .20, .27); exhausts(h, [1.1 + .24 * k for k in range(6)], .40, Z + .18); chin(h, .55, 1.55, Z - .56, .30, .34)
     up = Wing([(.0, 1.35, 1.65, Z + .98, .11), (3.9, 1.20, 1.60, Z + 1.08, .11), (5.05, .92, 1.15, Z + 1.11, .10), (5.6, .45, .45, Z + 1.12, .08)]); lo = Wing([(.12, .40, 1.40, Z - .54, .11), (3.5, .34, 1.38, Z - .42, .11), (4.55, .08, .98, Z - .38, .10), (5.0, -.28, .38, Z - .37, .08)]); up.both(h, 'paint'); lo.both(h, 'paint'); biplane(h, up, lo, 3.35, (.45, -.55), (.80, .60, Z + .44))
     for s in (-1, 1):
@@ -34,16 +34,16 @@ def ar65():
         h.tube((1.0, s * .90, .42), (1.0, 0, .62), .035, 'paint2', n=6); wheel_of(h, (1.0, s * 1.00, .40), .40, .15)
     crosses(h, hw, -2.8, Z + .10, .28)
     fin(h, [(-4.0, Z + .34), (-4.45, Z + .90), (-4.85, Z + 1.12), (-5.25, Z + 1.02), (-5.5, Z + .65), (-5.5, Z + .05), (-5.25, Z - .15), (-4.4, Z + .1)], .09, 'paint'); tailplane(h, 1.70, -4.0, 1.20, .82, Z + .28, struts=-.36); h.beam((-4.6, 0, Z - .1), (-4.85, 0, Z - .52), .05, .06, 'steel')
-    propeller(g, (2.95, 0, Z - .05), 1.55, blades=2, spin=(.34, .25), chord=.25, mat='wood', hub='paint'); stands(h, 1.0, 12); g.place('muzzle_mg', (1.8, .2, Z + .40)); g.place('seat_1', (-1.0, 0, Z))
+    propeller(g, (3.08, 0, Z - .05), 1.55, blades=2, spin=None, chord=.25, mat='wood'); stands(h, 1.0, 12); g.place('muzzle_mg', (1.8, .2, Z + .40)); g.place('seat_1', (-1.0, 0, Z))
     return exact(g, 8.40, 11.20).build('aircraft')
 
 
 def he45():
     """Heinkel He 45 C, the long-range scout of 1936: two broad wings, a deep water cooler under the nose, two men close behind each other under the wing's rear edge."""
     g = Model('He45', grey()); h = g.part('hull'); Z = 1.95
-    secs = [(-6.2, Z + .22, .05, .14, .18, 2.6), (-4.4, Z + .16, .24, .36, .42, 3), (-2.0, Z + .06, .44, .52, .58, 3), (.2, Z, .50, .58, .64, 3), (1.7, Z, .46, .54, .64, 2.8), (2.9, Z - .02, .38, .42, .54, 2.4), (3.5, Z - .04, .26, .26, .32)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    secs = [(-6.2, Z + .22, .05, .14, .18, 2.6), (-4.4, Z + .16, .24, .36, .42, 3), (-2.0, Z + .06, .44, .52, .58, 3), (.2, Z, .50, .58, .64, 3), (1.7, Z, .46, .54, .64, 2.8), (2.9, Z - .02, .40, .44, .60, 2.6), (3.45, Z - .04, .34, .34, .50, 2.6), (3.52, Z - .05, .20, .20, .30)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
     for x in (-.55, -1.70): windscreen(h, x, Z + .54, .21, .26)
-    h.lathe([(0, .42), (.07, .42)], 12, 'steel', at(-2.15, 0, Z + .54, ry=-90)); h.tube((-2.25, 0, Z + .72), (-3.05, 0, Z + .98), .022, 'steel', n=5); exhausts(h, [1.55 + .26 * k for k in range(6)], .42, Z + .18); chin(h, 1.1, 2.75, Z - .56, .36, .46)
+    h.lathe([(0, .42), (.07, .42)], 12, 'steel', at(-2.15, 0, Z + .54, ry=-90)); h.tube((-2.25, 0, Z + .72), (-3.05, 0, Z + .98), .022, 'steel', n=5); exhausts(h, [1.55 + .26 * k for k in range(6)], .42, Z + .18); chin(h, 1.2, 3.1, Z - .54, .36, .46)
     up = Wing([(.0, 1.55, 1.95, Z + 1.22, .11), (4.2, 1.35, 1.95, Z + 1.32, .11), (5.25, 1.05, 1.45, Z + 1.35, .10), (5.75, .55, .60, Z + 1.36, .08)]); lo = Wing([(.15, .35, 1.75, Z - .60, .11), (3.7, .25, 1.75, Z - .44, .11), (4.6, -.02, 1.25, Z - .40, .10), (5.05, -.45, .50, Z - .38, .08)]); up.both(h, 'paint'); lo.both(h, 'paint'); biplane(h, up, lo, 3.6, (.35, -.85), (.95, .68, Z + .48), cross=False)
     for s in (-1, 1):
         balken(h, up, .40, s * 4.45, .52); balken(h, lo, -.55, s * 3.9, .48, -1)
@@ -51,7 +51,7 @@ def he45():
         h.beam((1.32, s * 1.02, .50), (1.25, s * 1.0, lo.top(.3, 1.0, -1) + .25), .12, .10, 'paint2'); h.tube((1.3, s * .98, .46), (1.3, 0, .72), .035, 'paint2', n=6); wheel_of(h, (1.3, s * 1.10, .46), .46, .17)
     crosses(h, hw, -3.3, Z + .12, .32)
     fin(h, [(-4.9, Z + .38), (-5.45, Z + 1.10), (-5.95, Z + 1.36), (-6.5, Z + 1.25), (-6.85, Z + .80), (-6.85, Z + .02), (-6.55, Z - .16), (-5.4, Z + .1)], .10, 'paint'); tailplane(h, 2.05, -4.9, 1.5, 1.05, Z + .32, struts=-.42); h.beam((-5.6, 0, Z - .1), (-5.9, 0, Z - .56), .06, .07, 'steel')
-    propeller(g, (3.55, 0, Z - .04), 1.65, blades=2, spin=(.38, .25), chord=.26, mat='wood', hub='paint'); stands(h, 1.3, 12); g.place('seat_1', (-.95, 0, Z)); g.place('seat_2', (-2.1, 0, Z), (-1, 0, 0)); g.place('muzzle_mg', (-3.05, 0, Z + .98), (-1, 0, .3))
+    propeller(g, (3.60, 0, Z - .04), 1.65, blades=2, spin=None, chord=.26, mat='wood'); stands(h, 1.3, 12); g.place('seat_1', (-.95, 0, Z)); g.place('seat_2', (-2.1, 0, Z), (-1, 0, 0)); g.place('muzzle_mg', (-3.05, 0, Z + .98), (-1, 0, .3))
     return exact(g, 10.60, 11.50).build('aircraft')
 
 
@@ -148,5 +148,6 @@ def wal():
 
 
 ALL = dict(do23=do23, do11=lambda: do23('Do11', False), he45=he45, he50=he50, he70=he70, ar65=ar65, ju86=ju86, wal=wal)
+for k in ('he45', 'ju86'): ALL[k + '_wide'] = late(ALL[k])
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='aircraft')

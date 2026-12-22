@@ -419,7 +419,27 @@ nurse	*	GermanNurse
 railwayman	Poland	PolishRailwayman
 railwayman	*	GermanRailwayman
 # Aircraft on their fields, by the types of data/oob/air_units.tsv. A type without a model of its own stands there as the nearest one there is (ours): the Mureaux as
-# another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
+# another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims.
+# The German air force of 1936 to 1938 (tools/assets/guns/planes6.py). Where the orders name two or three types for one unit, its aircraft are a mixture; how much of each is ours, the first named the more.
+Ar 65, Ar 68E, Bf 109B/D	*	Ar65 Ar68 Bf109
+Ar 65, He 51	*	Ar65 Ar65 He51
+Ar 65, Hs 123	*	Ar65 Hs123
+He 51, Ar 65	*	He51 He51 Ar65
+He 50, He 51	*	He50 He50 He51
+Ju 52, Do 11, Do 23	*	Ju52Bomber Ju52Bomber Do11 Do23
+Ju 52, Do 11	*	Ju52Bomber Ju52Bomber Do11
+Ju 52, Do 23	*	Ju52Bomber Do23
+Do 23, Ju 52	*	Do23 Do23 Ju52Bomber
+Do 23, Ju 86, Do 17	*	Do23 Ju86 Do17
+Do 11, Ju 86	*	Do11 Ju86
+Ju 86, He 111	*	Ju86 He111		1939-12-01
+Ju 86, Do 17	*	Ju86 Do17		1939-12-01
+He 70, Do 17	*	He70 Do17
+He 45, He 70	*	He45 He45 He70
+He 45, He 46	*	He45 He46
+He 45/He 46	*	He45 He46
+He 46 He 45	*	He46		1939-12-01
+He 46 He 45	*	He46Wide	1939-12-01	
 B-534	*	B534
 Š-328	*	S328
 S-328	*	S328
@@ -442,8 +462,16 @@ Ju 52 bomber	*	Ju52Bomber		1939-12-01
 Ju 52 bomber	*	Ju52BomberWide	1939-12-01	
 Ju 52	*	Ju52		1939-12-01
 Ju 52	*	Ju52Wide	1939-12-01	
-He 45	*	Hs126		1939-12-01
-He 45	*	Hs126Wide	1939-12-01	
+Ar 65	*	Ar65
+He 50	*	He50
+Do 23	*	Do23
+Do 11	*	Do11
+Ju 86	*	Ju86		1939-12-01
+Ju 86	*	Ju86Wide	1939-12-01	
+He 70	*	He70
+Do Wal	*	DoWal
+He 45	*	He45		1939-12-01
+He 45	*	He45Wide	1939-12-01	
 He 46	*	He46		1939-12-01
 He 46	*	He46Wide	1939-12-01	
 He46	*	He46		1939-12-01

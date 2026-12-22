@@ -67,8 +67,8 @@ From July 1940, half a year on: ammunition 63,000 t a month becomes 88,000, besi
 
 ## Before the war
 
-`data/nation/1936-01-01/` holds the Germany of that day; files it lacks are the war's. `load(folder, files, error, "1936-01-01")` reads it, and days before 1 September 1939 have negative
-numbers. The plants, people and rules are the same. `src/nation/peace.cpp` adds what bound Germany then, and all of it ends with `mobilise()`:
+`data/nation/1936-01-01/` holds the Germany of that day; files it lacks are the war's. `load(folder, files, error, "1936-01-01")` reads it. A start is one in peace
+when its `start.tsv` has an `exchange`. The plants, people and rules are the same. `src/nation/peace.cpp` adds what bound Germany then, and all of it ends with `mobilise()`:
 
 - **Foreign exchange.** What exports earn, less interest and clearing debts, pays for five kinds of imports: metals and rubber, oil, food, fibres, the rest. The plan shares it out (page Trade);
   what one does not need goes round again. Exports follow the world's markets, the steel given to them, the fibres bought for them, and prices. As more people have work, more is wanted.

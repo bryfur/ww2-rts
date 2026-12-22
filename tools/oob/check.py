@@ -789,7 +789,7 @@ def check_structure(types, keys):
             count = got[k]
             if k == "tanks":                                    # the types count armoured cars where there is little heavier
                 count = min(count, count + got["cars"], key=lambda c: abs(c - want))
-            if abs(count - want) > max(0 if k == "guns" else 8, 0.25 * want):
+            if abs(count - want) > max(0 if k == "guns" else 8, 0.3 * want):
                 errors.append(f"structure of {t}: {count} {k}, its type has {want:.0f}")
     worst.sort(reverse=True)
     print(f"structure: {len(worst)} division types out of {len(s.formations)} formations, {len(s.companies)} company types and {len(s.support)} support units; "

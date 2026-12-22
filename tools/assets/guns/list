@@ -316,3 +316,8 @@ west.py it10017
 west.py breda20
 west.py brixia
 planes10.py wal
+# a-axis: Italy of 1936, and the Z.1007
+planes11.py cr30
+planes11.py ca111
+planes11.py z1007
+planes11.py z1007_1940

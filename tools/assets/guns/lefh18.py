@@ -129,7 +129,7 @@ def make():
     g.place('hitch', E.frame @ V((-LEG - .25, 0, -.01)), E.frame.to_3x3() @ V((-1, 0, 0)), 'trail_l')
     # Where the crew stands (its simplification of the drill book: layer, elevation, loader, rammer, two carriers, the leader)
     for i, (x, y, dx, dy) in enumerate([(-.80, .62, 1, -.1), (-.62, -.62, 1, .1), (-1.35, -.30, 1, .2), (-1.75, .40, 1, -.2), (-2.6, -.35, 1, 0), (-3.3, .35, 1, -.1), (-3.0, 2.6, 1, -.3)]):
-        g.place(f'crew_{i + 1}', (x, y, 0), (dx, dy, 0), clip=('ServeHigh', 'ServeHigh', 'LoadHigh', '', '', '', '')[i])
+        clip = ('ServeHigh', 'ServeHigh', 'LoadHigh', '', '', '', '')[i]; x, y = within(g, x, y, math.atan2(dy, dx), clip); g.place(f'crew_{i + 1}', (x, y, 0), (dx, dy, 0), clip=clip)
     return g.build()
 
 check.run(make)

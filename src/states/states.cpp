@@ -197,6 +197,16 @@ uint32_t States::news(int q) const {
 }
 
 // ---- The claimant's side -------------------------------------------------------------------------------------------------
+int States::expected(int p, int q, int deed, bool pressed, const View& v) {
+    last_ = v;
+    Crisis c = crises_[size_t(q)];
+    c.claimant = int8_t(data->questions[size_t(q)].claimant), c.pressed = pressed, c.stage = data->questions[size_t(q)].form == Question::Demand ? Talks : Marched;
+    std::fill(std::begin(c.stand), std::end(c.stand), uint8_t(Nothing));
+    uint8_t first[kPowers] = {}, stands[kPowers] = {};
+    int firm[kPowers] = {};
+    judge(q, c, deed, true, first, stands, firm);
+    return firm[p];
+}
 // What is to be expected if he went at it now: where the target will not fight, the others see a march and no war.
 void States::expect(int q, const Crisis& c, bool asking, uint8_t* first, uint8_t* stands, int* firms) const {
     const int t = data->questions[size_t(q)].target;
@@ -309,6 +319,43 @@ void States::taken(int q) {
         break;
     }
 }
+// What the others see has changed: they judge again, and what they do is seen in its turn.
+void States::look(int q) {
+    Crisis& c = crises_[size_t(q)];
+    const int by = c.claimant, n = int(data->powers.size());
+    const uint32_t now = news(q);
+    if (now == c.news) return;
+    c.news = now;
+    uint8_t stands[kPowers] = {};
+    judge(q, c, c.deed, false, c.first, stands, nullptr);
+    std::copy(std::begin(stands), std::end(stands), c.stand);
+    // It does no more than answers what it sees: reservists against reservists, the whole army when a day is named or troops march.
+    const uint8_t most = c.deed ? Fights : last_.side[by].level >= Level::Partial ? CallsUp : Covers;
+    static constexpr What what[] = {What::Protest, What::Protest, What::Cover, What::Partial, What::General, What::General};
+    for (int p = 0; p < n; ++p) if (const uint8_t does = std::min(c.stand[p], most); does > c.did[p]) {
+        c.did[p] = does;
+        if (!(last_.side[p].foes & bit(by)) && (!last_.side[p].foes || does <= Covers)) act(what[does], p, by, q, -1, says(p, q));       // who is at war has called up already
+    }
+}
+bool States::fights(int q, int deed) {                          // would the target, if this were done to it now?
+    Crisis& c = crises_[size_t(q)];
+    const int t = data->questions[size_t(q)].target;
+    if (t < 0) return false;
+    uint8_t first[kPowers] = {}, stands[kPowers] = {};
+    int firm[kPowers] = {};
+    judge(q, c, deed, false, first, stands, firm);
+    std::copy(std::begin(first), std::end(first), c.first);
+    return firm[t] >= kFight;
+}
+void States::strike(int q, int deed) {                          // force, with or without a fight. Where nobody resists the others see a march, not a war
+    Crisis& c = crises_[size_t(q)];
+    const int t = data->questions[size_t(q)].target, by = c.claimant;
+    const bool war_ = fights(q, deed);
+    c.moved = last_.day, c.deed = uint8_t(war_ ? deed : 1);
+    if (war_) c.stage = Fighting, c.fought = 1, war(by, t, q, data->powers[size_t(by)].name + " attacks " + data->powers[size_t(t)].name);
+    else act(What::Yield, t, by, q, -1, data->powers[size_t(t)].name + " does not resist. " + says(t, q)), c.stage = Marched, c.due = last_.day + 12;
+    look(q);
+}
 void States::go(int q) {
     const Question& k = data->questions[size_t(q)];
     Crisis& c = crises_[size_t(q)];
@@ -324,37 +371,9 @@ void States::go(int q) {
         act(What::CallOff, by, t, q, -1, name(by) + (k.form == Question::March ? " takes its troops back: " : " lets its claim rest: ") + k.title);
         rest(120 + int(roll(by, 9, q * 4096 + (c.opened & 4095)) % 150));
     };
-    // What the others see has changed: they judge again, and what they do is seen in its turn.
-    auto look = [&] {
-        const uint32_t now = news(q);
-        if (now == c.news) return;
-        c.news = now;
-        uint8_t now_[kPowers] = {};
-        judge(q, c, c.deed, false, c.first, now_, nullptr);
-        std::copy(std::begin(now_), std::end(now_), c.stand);
-        // It does no more than answers what it sees: reservists against reservists, the whole army when a day is named or troops march.
-        const uint8_t most = c.deed ? Fights : last_.side[by].level >= Level::Partial ? CallsUp : Covers;
-        static constexpr What what[] = {What::Protest, What::Protest, What::Cover, What::Partial, What::General, What::General};
-        for (int p = 0; p < n; ++p) if (const uint8_t now = std::min(c.stand[p], most); now > c.did[p]) {
-            c.did[p] = now;
-            if (!(last_.side[p].foes & bit(by)) && (!last_.side[p].foes || now <= Covers)) act(what[now], p, by, q, -1, says(p, q));       // who is at war has called up already
-        }
-    };
-    auto fights = [&](int deed) {                               // would it, if this were done to it now?
-        if (t < 0) return false;
-        uint8_t first[kPowers] = {}, stands[kPowers] = {};
-        int firm[kPowers] = {};
-        judge(q, c, deed, false, first, stands, firm);
-        std::copy(std::begin(first), std::end(first), c.first);
-        return firm[t] >= kFight;
-    };
-    auto strike = [&](int deed) {                               // force, with or without a fight. Where nobody resists the others see a march, not a war
-        const bool war_ = fights(deed);
-        c.moved = today, c.deed = uint8_t(war_ ? deed : 1);
-        if (war_) c.stage = Fighting, c.fought = 1, war(by, t, q, name(by) + " attacks " + name(t));
-        else act(What::Yield, t, by, q, -1, name(t) + " does not resist. " + says(t, q)), c.stage = Marched, c.due = today + 12;
-        look();
-    };
+    auto look = [&] { this->look(q); };
+    auto fights = [&](int deed) { return this->fights(q, deed); };
+    auto strike = [&](int deed) { this->strike(q, deed); };
     if (c.stage >= Talks && c.stage < Settled && last_.side[by].beaten) { rest(9999); return; }
     switch (c.stage) {
     case Talks: {
@@ -544,8 +563,9 @@ void States::drop(int q) {
 void States::force(int q) {
     Crisis& c = crises_[size_t(q)];
     if (c.stage < Talks || c.stage > Agreed) return;
-    c.deed = uint8_t(c.stage == Agreed ? 3 : 2), c.stage = Marched, c.opened = c.moved = last_.day, c.called = 1, c.due = last_.day + 12;
-    go(q);
+    const int deed = c.stage == Agreed ? 3 : 2;
+    c.stage = Marched, c.moved = last_.day, c.called = 1, c.due = last_.day + 12;
+    strike(q, deed);
 }
 bool States::claim(int q) {
     if (player < 0 || data->questions[size_t(q)].claimant != player) return false;

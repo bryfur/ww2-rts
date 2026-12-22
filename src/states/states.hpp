@@ -139,6 +139,7 @@ public:
     Sum sum(int power, int question) const;                     // as it stands today
     Urge urge(int row) const;
     int chance(int urge) const;                                 // of a week, in millionths
+    int expected(int power, int question, int deed, bool pressed, const View& v);        // the firmness an outsider would reckon with in such a case, tenths: for tests
     std::string says(int power, int question) const;            // "France waits for Britain; a caretaker cabinet"
     std::string why(int power, int question) const;             // every term
     std::string whyRow(int row) const;                          // of an act: its urge, and for a claim who would come in
@@ -181,6 +182,9 @@ private:
     void act(What w, int by, int about, int question, int row, std::string text, int due = 0);
     void open(int question, int claimant, int row);
     void go(int question);                                      // a crisis, one day on
+    void look(int question);
+    bool fights(int question, int deed);
+    void strike(int question, int deed);
     void settle(int question);
     void taken(int question);
     void war(int by, int against, int question, const std::string& text);

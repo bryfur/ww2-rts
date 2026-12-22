@@ -1,0 +1,192 @@
+// Checks the governments: the worked cases of docs/prewar.md, the same world on any thread and out of a file at any moment, nobody who changes his
+// mind when nothing has changed, a leaning that dies when the world has gone another way, and the marks of section 8 over many worlds.
+#include "rough.hpp"
+#include <cstdio>
+#include <functional>
+#include <map>
+#include <thread>
+using namespace states;
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what, double got) { printf("%s  %-92s %.1f\n", ok ? "ok  " : "FAIL", what.c_str(), got), failures += !ok; }
+int64_t strong[kPowers] = {}, grows[kPowers] = {};
+Rough world(std::shared_ptr<const Data> d, uint64_t seed, int from = 0, int leaning = 100, int player = -1) {
+    Rough w;
+    w.states.leaning = leaning, w.states.player = player, w.begin(d, from, seed, strong, grows);
+    return w;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::string folder = argc > 1 ? argv[1] : "data/states", error;
+    auto peace = std::make_shared<Data>(), war = std::make_shared<Data>();
+    if (!read(folder, "1936-01-01", *peace, error) || !read(folder, "1939-09-01", *war, error) || !Rough::numbers(folder, *peace, strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    std::shared_ptr<const Data> d = peace, d39 = war;
+    auto p = [&](const char* id) { return d->power(id); };
+    auto q = [&](const char* id) { return d->question(id); };
+    {   // Words nobody knows stop the program.
+        Facts f;
+        check(!parse(*d, "held:rhinland", f, error) && !parse(*d, "war:DE-XX", f, error) && !parse(*d, "chambre", f, error) && !parse(*d, "from:1936-13-01", f, error), "a misspelt fact is refused", 1);
+        check(parse(*d, "held:rhineland,!war:DE-FR,season:4-9,lost:PL-40,from:1936-04-01", f, error) && f.size() == 5 && f[1].no, "and a right one is read", double(f.size()));
+        int named = 0;
+        for (size_t k = 0; k < d->table; ++k) named += d->questions[k].target >= 0 && d->questions[k].stake[d->questions[k].target] == 0;
+        check(!named, "whoever is asked for something has a stake in it: questions where not", named);
+        for (auto& s : d->shifts) if (s.power < 0) named += s.about < 0;
+        check(!named, "whom an event is about is said", named);
+    }
+    {   // The worked cases of section 5.1, without tempers. The world is made to order; the sums are the rules'.
+        struct Case { const char* what; int day; const char* question; const char* who; int deed; bool pressed; int want; std::function<void(Rough&)> make; };
+        auto put = [&](Rough& w, const std::vector<Data::Begun>& done) { auto x = std::make_shared<Data>(*d); x->done = done; w.states.begin(x, w.view.day, w.seed), w.data = x; };
+        const int march36 = calendar::dayOf(1936, 3, 7), march38 = calendar::dayOf(1938, 3, 12), september = calendar::dayOf(1938, 9, 15), august = calendar::dayOf(1939, 9, 1);
+        const std::vector<Data::Begun> to38 = {{"chamber", 57}, {"held:rhineland", march36}, {"rising", 200}, {"legion", 210}, {"axis", 300}, {"purge", 530}};
+        std::vector<Data::Begun> toMunich = to38, to39;
+        toMunich.push_back({"held:austria", march38});
+        for (auto& b : war->done) to39.push_back(b);
+        const std::vector<Case> cases = {
+            {"France, soldiers in the zone", march36, "rhineland", "FR", 1, false, 40, [&](Rough& w) { put(w, {{"chamber", 57}}); }},
+            {"Austria, March 1938, left alone by Italy", march38, "austria", "AT", 2, false, 45, [&](Rough& w) { put(w, to38), w.strength[0] = 59000; }},
+            {"Britain, demand for the Sudetenland", september, "sudetenland", "GB", 0, false, 21, [&](Rough& w) { put(w, toMunich), w.strength[0] = 72000, w.strength[size_t(p("FR"))] = 81000, w.strength[size_t(p("CZ"))] = 40000; }},
+            {"France, the same, Britain giving way", september, "sudetenland", "FR", 0, false, 46, [&](Rough& w) { put(w, toMunich), w.strength[0] = 72000, w.strength[size_t(p("FR"))] = 81000, w.strength[size_t(p("CZ"))] = 40000; }},
+            {"Prague, border land, pressed by its partners", september, "sudetenland", "CZ", 0, true, 50, [&](Rough& w) { put(w, toMunich), w.strength[0] = 72000, w.strength[size_t(p("FR"))] = 81000, w.strength[size_t(p("CZ"))] = 40000; }},
+            {"France, attack in spite of an accepted offer", september, "sudetenland", "FR", 3, false, 81, [&](Rough& w) { put(w, toMunich), w.strength[0] = 72000, w.strength[size_t(p("FR"))] = 81000, w.strength[size_t(p("CZ"))] = 40000; }},
+            {"Britain, Poland attacked, after Prague and a guarantee", august, "danzig", "GB", 2, false, 126, [&](Rough& w) { put(w, to39), w.strength[0] = 103000, w.strength[size_t(p("FR"))] = 86000; }},
+        };
+        for (auto& c : cases) {
+            Rough w = world(d, 1);
+            w.view.day = c.day;
+            c.make(w);
+            w.show();
+            w.states.data = w.data;
+            const int firm = w.states.expected(p(c.who), q(c.question), c.deed, c.pressed, w.view);
+            check(std::abs(firm - c.want * 10) <= 120, std::string(c.what) + ": points, the design has " + std::to_string(c.want), firm / 10.0);
+        }
+    }
+    {   // Same seed, same world: alone, beside others, and out of a file at every step of a crisis.
+        for (int start : {0, 1339}) {
+            auto x = start ? d39 : d;
+            Rough a = world(x, 7, start);
+            std::vector<uint64_t> h;
+            for (int i = 0; i < 1500; ++i) a.day(), h.push_back(a.states.hash());
+            std::vector<uint64_t> of(6);
+            std::vector<std::thread> crew;
+            for (size_t t = 0; t < of.size(); ++t) crew.emplace_back([&, t] { Rough b = world(x, 7, start); for (int i = 0; i < 1500; ++i) b.day(); of[t] = b.states.hash(); });
+            for (auto& t : crew) t.join();
+            check(std::all_of(of.begin(), of.end(), [&](uint64_t v) { return v == h.back(); }), std::string("the same world on six threads, from ") + x->start, 6);
+            Rough b = world(x, 7, start);
+            int crises = 0;
+            bool same = true, refused = true;
+            for (int i = 0; i < 1500; ++i) {
+                b.day();
+                bool open = false;
+                for (size_t k = 0; k < x->questions.size(); ++k) open |= b.states.crisis(int(k)).stage >= States::Talks && b.states.crisis(int(k)).stage < States::Settled;
+                if (open || i % 50 == 0) { auto bytes = b.states.save(); States s; same &= s.load(bytes, x) && s.save() == bytes; bytes.resize(bytes.size() - 3), refused &= !s.load(bytes, x), b.states = s, ++crises; }
+                same &= b.states.hash() == h[size_t(i)];
+            }
+            check(same && refused, "    and saved and opened again on every day of a crisis: days", crises);
+        }
+    }
+    {   // Nothing changes on the map: nobody changes his mind. Twenty days of the same picture in the middle of the talks.
+        int moved = 0, looked = 0;
+        for (uint64_t s = 1; s <= 40; ++s) {
+            Rough w = world(d, s);
+            const int k = q("sudetenland");
+            while (w.view.day < 1300 && !(w.states.crisis(k).stage == States::Talks && w.states.crisis(k).due - w.view.day == 45)) w.day();
+            if (w.view.day >= 1300) continue;
+            for (int i = 0; i < 3; ++i) w.day();                // what was still on its way
+            uint8_t was[kPowers];
+            std::copy(std::begin(w.states.crisis(k).stand), std::end(w.states.crisis(k).stand), was);
+            View still = w.view;
+            for (int i = 0; i < 4; ++i) { ++still.day; w.states.morning(still); }
+            ++looked;
+            for (int i = 0; i < kPowers; ++i) moved += w.states.crisis(k).stage == States::Talks && w.states.crisis(k).stand[i] != was[i];
+        }
+        check(looked > 10 && !moved, "nothing changes, nobody changes his mind: worlds looked at, " + std::to_string(moved) + " minds changed", looked);
+    }
+    {   // The leaning dies when the world has gone another way: an agreement kept and no new claim, and Britain does not bind itself to Poland.
+        int bound = 0, kept = 0;
+        for (uint64_t s = 1; s <= 200; ++s) {
+            Rough w = world(d, s, 0, 100, p("DE"));
+            const int until = calendar::dayOf(1939, 6, 30);
+            while (w.view.day < until) for (auto& a : w.day()) if (a.what == What::Ask) { const std::string& id = d->acts[size_t(a.row)].id; if (id == "prague" || id == "danzig" || id == "memel") w.states.answer(a.row, Reply::No); }
+            if (w.states.crisis(q("sudetenland")).stage != States::Settled) continue;
+            ++kept, bound += w.states.since("guarantee") >= 0 || w.states.since("guarantee2") >= 0;
+        }
+        check(kept > 60 && bound * 100 < kept * 25, "an agreement kept and no new claim: a British guarantee to Poland by June 1939, per cent of " + std::to_string(kept), 100.0 * bound / std::max(1, kept));
+    }
+    {   // The marks of section 8. Ranges are set around history and are never a target for one world.
+        constexpr int kRuns = 400;
+        struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };
+        std::vector<Marks> m(kRuns);
+        std::vector<std::thread> crew;
+        std::atomic<int> next{0};
+        for (int t = 0; t < 5; ++t) crew.emplace_back([&] {
+            for (int i; (i = next++) < kRuns;) {
+                Rough w = world(d, uint64_t(1000 + i));
+                Marks& x = m[size_t(i)];
+                const int de = p("DE"), fr = p("FR"), gb = p("GB"), cz = p("CZ"), pl = p("PL");
+                while (w.view.day < calendar::dayOf(1942, 1, 1)) {
+                    const int today = w.view.day;
+                    for (auto& a : w.day()) {
+                        if (a.what == What::Settle && a.question == q("rhineland")) x.zone = true;
+                        if (a.what == What::General && a.by == fr && a.question == q("rhineland")) x.france = true;
+                        if (a.what == What::Settle && a.question == q("austria") && today < calendar::dayOf(1939, 1, 1)) x.austria = true;
+                        if (a.what == What::Settle && a.question == q("sudetenland") && w.states.crisis(a.question).stage == States::Settled) x.border = true;
+                        if (a.what == What::War && a.by == de && a.about == cz) x.czech = true;
+                        if (a.what == What::War && a.by == de && a.about == pl && x.west < 0) x.poland = true;
+                        if (a.what == What::War && x.west < 0 && ((a.about == de && (a.by == fr || a.by == gb)) || (a.by == de && (a.about == fr || a.about == gb)))) x.west = today, x.poland = a.question == q("danzig") || a.question == q("on:PL");
+                    }
+                }
+                x.pact = w.states.since("pactberlin") >= 0, x.chose = w.states.since("moscow") >= 0 || w.states.since("moscow2") >= 0;
+            }
+        });
+        for (auto& t : crew) t.join();
+        auto share = [&](auto f) { int n = 0; for (auto& x : m) n += f(x); return 100.0 * n / kRuns; };
+        auto mark = [&](const char* what, double got, double lo, double hi) { char s[120]; snprintf(s, sizeof s, "%s, %% (%.0f to %.0f)", what, lo, hi); check(got >= lo && got <= hi, s, got); };
+        auto between = [&](int a, int b) { return share([&](const Marks& x) { return x.west >= a && x.west < b; }); };
+        mark("the Rhineland entered and kept", share([](auto& x) { return x.zone; }), 88, 100);
+        mark("France mobilises over it", share([](auto& x) { return x.france; }), 1, 8);
+        mark("Austria annexed by the end of 1938", share([](auto& x) { return x.austria; }), 80, 97);
+        mark("the Czech border land by settlement", share([](auto& x) { return x.border; }), 60, 80);
+        mark("war over Czechoslovakia, with or without the West", share([](auto& x) { return x.czech; }), 12, 28);
+        mark("the first war with a Western power is over Poland", share([](auto& x) { return x.west >= 0 && x.poland; }), 55, 75);
+        mark("and begins between April 1939 and May 1940", between(calendar::dayOf(1939, 4, 1), calendar::dayOf(1940, 6, 1)), 50, 70);
+        const double pact = share([](auto& x) { return x.pact; }) / std::max(1.0, share([](auto& x) { return x.chose; })) * 100;
+        mark("a pact between Moscow and Berlin, where Moscow has chosen", pact, 55, 75);
+        mark("war with a Western power before 1939", between(0, calendar::dayOf(1939, 1, 1)), 4, 15);
+        mark("none by the end of 1941", share([](auto& x) { return x.west < 0; }), 4, 14);
+    }
+    {   // No hidden script: without the leaning and with the same aims, later perhaps, but every event keeps its likeliest outcome.
+        int austria = 0, border = 0, force = 0, poland = 0, other = 0, none = 0;
+        for (int i = 0; i < 200; ++i) {
+            Rough w = world(d, uint64_t(5000 + i), 0, 0);
+            std::string over;
+            while (w.view.day < calendar::dayOf(1942, 1, 1)) for (auto& a : w.day()) {
+                if (a.what == What::War && a.by == p("DE") && a.about == p("CZ")) ++force;
+                if (a.what == What::War && over.empty() && a.question >= 0 && (a.about == p("DE")) && (a.by == p("FR") || a.by == p("GB"))) over = d->questions[size_t(a.question)].id;
+            }
+            const auto stage = [&](const char* id) { return w.states.crisis(q(id)).stage; };
+            austria += stage("austria") == States::Taken, border += stage("sudetenland") == States::Settled;
+            (over == "danzig" ? poland : over.empty() ? none : other)++;
+        }
+        check(austria > 100 && border > force && poland > other, "without the leaning: Austria " + std::to_string(austria / 2) + " %, the border land settled " + std::to_string(border / 2) + " and fought for " + std::to_string(force / 2) + ", war over Poland " + std::to_string(poland / 2) + ", over others " + std::to_string(other / 2) + ", none", none / 2.0);
+    }
+    {   // From 1939 on: what the others did, by the state of the war and not by its dates.
+        std::map<std::string, std::vector<int>> when;
+        constexpr int kRuns = 120;
+        for (int i = 0; i < kRuns; ++i) {
+            Rough w = world(d39, uint64_t(3000 + i), 1339);
+            while (w.view.day < calendar::dayOf(1940, 12, 31)) { const int today = w.view.day; for (auto& a : w.day()) if (a.what == What::March || a.what == What::Demand || a.what == What::War) when[(a.what == What::War ? "war " + d39->powers[size_t(a.by)].id + "-" + d39->powers[size_t(a.about)].id : d39->questions[size_t(a.question)].id)].push_back(today); }
+        }
+        auto middle = [&](const char* id, int y, int mo, int da, int days, int least) {
+            auto& v = when[id];
+            std::sort(v.begin(), v.end());
+            const int mid = v.empty() ? -1 : v[v.size() / 2], off = mid - calendar::dayOf(y, mo, da);
+            check(int(v.size()) * 100 >= kRuns * least && std::abs(off) <= days, std::string(id) + ": in " + std::to_string(int(v.size()) * 100 / kRuns) + " %, the middle " + (mid < 0 ? "never" : calendar::words(mid)) + "; days from history's", off);
+        };
+        middle("war FR-DE", 1939, 9, 3, 2, 90), middle("war GB-DE", 1939, 9, 3, 2, 90), middle("polandeast", 1939, 9, 17, 12, 85), middle("estonia", 1939, 9, 24, 45, 85);
+        middle("war SU-FI", 1939, 11, 30, 60, 60), middle("on:BE", 1940, 5, 10, 40, 70), middle("war IT-FR", 1940, 6, 10, 40, 60);
+    }
+    printf("%d failures\n", failures);
+    return failures != 0;
+}

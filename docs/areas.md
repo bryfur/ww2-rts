@@ -11,6 +11,7 @@ the commit message.
 | combat | `src/sim/`, `src/scenario/` | The battle rules, the command AI, Mokra, battle tests |
 | campaign | `src/campaign/` | The whole theatre: divisions, fronts, supply, the timeline, ownership |
 | nation | `src/nation/`, `data/nation/` | Germany's war economy |
+| prewar | `src/states/`, `data/states/`, `docs/prewar.md` | Governments that decide, for every start; the start of 1936 |
 | oob | `data/oob/`, `tools/oob/` | Orders of battle for September 1939, with sources |
 | map | `src/map/`, `tools/map/`, `docs/map.md`, the terrain and tree shaders | Roads, bridges, putting the land back to 1939 |
 | sound | `src/sound/`, `tools/sound/`, `data/sound/` | Battle and ambient sound |
@@ -18,7 +19,7 @@ the commit message.
 
 ## Rules
 
-- `src/sim/`, `src/nation/` and the core of `src/campaign/` know nothing of graphics, files or clocks. Same input, same
+- `src/sim/`, `src/nation/`, `src/states/` and the core of `src/campaign/` know nothing of graphics, files or clocks. Same input, same
   seed: same result, on any number of threads. Stored state is integers.
 - New source files are found by folder; nobody edits `CMakeLists.txt` for that. `src/<area>/main_<name>.cpp` becomes the
   program `out/<name>`; `src/<area>/test_<name>.cpp` becomes `out/test_<name>`, which returns 0 when all is well.

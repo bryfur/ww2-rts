@@ -31,7 +31,7 @@ struct Road {
             if (name == "refuse" || (name == "munich" && !early) || (name == "noprague" && id == "prague")) s.answer(a.row, Reply::No);
         }
         const int q = d.question("sudetenland");
-        if (name == "strike38" && s.crisis(q).stage >= States::Talks && s.crisis(q).stage <= States::Agreed && w.view.day >= calendar::dayOf(1938, 5, 1) && s.crisis(q).due - w.view.day <= 8) s.force(q);
+        if (name == "strike38" && s.crisis(q).stage >= States::Talks && s.crisis(q).stage <= States::Agreed && w.view.day >= calendar::dayOf(1938, 5, 1) && (s.crisis(q).stage > States::Talks || s.crisis(q).due - w.view.day <= 40)) s.force(q);
         if (name == "munich" && w.view.day == calendar::dayOf(1941, 5, 15)) s.claim(d.question("danzig"));      // and then it is ready, as it thinks
     }
 };

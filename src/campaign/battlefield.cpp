@@ -214,6 +214,7 @@ std::vector<int32_t> trainLine(map::World& world, const sim::Battle& b, const sc
 }
 
 bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at) {
+    if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
     int tiles;
     if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) != 3 || tiles < 1 || tiles > 8) return false;
@@ -355,8 +356,8 @@ Field raise(map::World& world, const Layout& layout, Campaign& c, const Clash& k
                 for (auto& w_ : m.arms) if (w_ > 0) w_ = int16_t(std::max(1L, std::lround(float(w_) * have * (ct.branch == sim::Branch::Artillery ? e.scale : 1.0f))));
                 if (ct.branch == sim::Branch::Tank || ct.branch == sim::Branch::Tankette) for (auto& v : m.running) v = int16_t(std::lround(float(v) * armour));
                 m.cohesion = int16_t(std::clamp(q.cohesion, 250, 1000)), m.fatigue = int16_t(q.fatigue), m.faceX = n.faceX, m.faceY = n.faceY;
-                for (auto& a : m.ammo) a = int16_t(int(a) * std::clamp(q.supply + 200, 200, 1000) / 1000);
-                m.reserve = int16_t(int(m.reserve) * std::clamp(q.supply, 0, 1000) / 1000);
+                for (auto& a : m.ammo) a = int16_t(int(a) * std::clamp(q.ammo + 200, 200, 1000) / 1000);
+                m.reserve = int16_t(int(m.reserve) * std::clamp(q.ammo, 0, 1000) / 1000);
                 sh.companies.push_back(id), sh.men += m.men;
                 if (ct.branch == sim::Branch::Tank || ct.branch == sim::Branch::Tankette) sh.tanks += m.vehiclesRunning();
                 if (ct.branch == sim::Branch::Artillery) sh.guns += m.arms[0];
@@ -484,7 +485,7 @@ Outcome settle(const Campaign& c, const Tie& t, const sim::Battle& b) {
         l.guns = std::max(0, q->guns - std::max(0, s.guns - guns));
         // Men behind the line steady the rest a little: a tenth of the way back to what it was.
         l.cohesion = weight > 0 ? int(cohesion / weight * 0.9 + q->cohesion * 0.1) : q->cohesion, l.fatigue = weight > 0 ? int(fatigue / weight) : q->fatigue;
-        l.supply = std::clamp(int(q->supply * (full > 0 ? 0.35 + 0.65 * std::min(1.0, shells / full) : 1.0)) - o.hours * 4, 0, 1000);
+        l.ammo = std::clamp(int(q->ammo * (full > 0 ? 0.35 + 0.65 * std::min(1.0, shells / full) : 1.0)), 0, 1000), l.supply = std::max(0, q->supply - o.hours * 6), l.fuel = std::max(0, q->fuel - o.hours * 10);
         l.cell = on > 0 ? c.ground->cellAt(t.x + x / on, t.y + y / on) : q->cell;
         o.lines.push_back(l);
     }
@@ -509,9 +510,9 @@ Outcome settle(const Campaign& c, const Tie& t, const sim::Battle& b) {
 std::vector<uint8_t> Tie::save() const {
     std::ostringstream o;
     o.precision(17);
-    o << "tie2 " << sector << ' ' << hour << ' ' << start << ' ' << scene << ' ' << x << ' ' << y << ' ' << shares.size() << ' ' << forces.size() << '\n';
+    o << "tie3 " << sector << ' ' << hour << ' ' << start << ' ' << scene << ' ' << x << ' ' << y << ' ' << shares.size() << ' ' << forces.size() << '\n';
     for (auto& s : shares) { o << s.unit << ' ' << s.troop << ' ' << s.hq << ' ' << s.men << ' ' << s.tanks << ' ' << s.guns << ' ' << s.companies.size(); for (int i : s.companies) o << ' ' << i; o << '\n'; }
-    for (auto& f : forces) o << f.unit << ' ' << f.men << ' ' << f.tanks << ' ' << f.guns << ' ' << f.cohesion << ' ' << f.supply << ' ' << f.fatigue << ' ' << f.dug << ' ' << f.experience << ' ' << f.facing << ' ' << int(f.mission) << ' ' << f.cell << ' ' << f.assault << ' ' << f.target << '\n';
+    for (auto& f : forces) o << f.unit << ' ' << f.men << ' ' << f.tanks << ' ' << f.guns << ' ' << f.cohesion << ' ' << f.supply << ' ' << f.fatigue << ' ' << f.dug << ' ' << f.experience << ' ' << f.facing << ' ' << int(f.mission) << ' ' << f.cell << ' ' << f.assault << ' ' << f.target << ' ' << f.ammo << ' ' << f.fuel << '\n';
     std::string s = o.str();
     return {s.begin(), s.end()};
 }
@@ -520,7 +521,7 @@ bool Tie::load(const std::vector<uint8_t>& b) {
     Tie t;
     std::string magic;
     size_t n = 0, m = 0;
-    if (!(i >> magic >> t.sector >> t.hour >> t.start >> t.scene >> t.x >> t.y >> n >> m) || magic != "tie2" || n > 1000 || m > 1000) return false;
+    if (!(i >> magic >> t.sector >> t.hour >> t.start >> t.scene >> t.x >> t.y >> n >> m) || magic != "tie3" || n > 1000 || m > 1000) return false;
     for (size_t k = 0; k < n; ++k) {
         Share s;
         size_t c = 0;
@@ -531,7 +532,7 @@ bool Tie::load(const std::vector<uint8_t>& b) {
     for (size_t k = 0; k < m; ++k) {
         Force f{};
         int mission = 0;
-        if (!(i >> f.unit >> f.men >> f.tanks >> f.guns >> f.cohesion >> f.supply >> f.fatigue >> f.dug >> f.experience >> f.facing >> mission >> f.cell >> f.assault >> f.target)) return false;
+        if (!(i >> f.unit >> f.men >> f.tanks >> f.guns >> f.cohesion >> f.supply >> f.fatigue >> f.dug >> f.experience >> f.facing >> mission >> f.cell >> f.assault >> f.target >> f.ammo >> f.fuel)) return false;
         f.mission = Mission(mission), t.forces.push_back(f);
     }
     *this = std::move(t);

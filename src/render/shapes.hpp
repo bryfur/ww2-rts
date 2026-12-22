@@ -2,6 +2,7 @@
 #pragma once
 #include "map/world.hpp"
 #include "view.hpp"
+#include <functional>
 #include <vector>
 
 struct ShapeVertex {            // matches Vertex in shaders/things.vert
@@ -11,3 +12,7 @@ struct ShapeVertex {            // matches Vertex in shaders/things.vert
 struct ShapeRange { uint32_t first, count; };
 // Fills `out` with every kind at two levels of detail.
 void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[map::kThingKinds][2]);
+// One bridge, already turned its way: x east, y north, z up from the deck, around the middle of the deck.
+void makeBridge(const map::Bridge& b, std::vector<ShapeVertex>& out);
+// A works with its halls, stacks and smoke around (0, 0); `ground` gives the height at a place, metres from the middle of the works.
+void makeWork(const map::Work& w, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out);

@@ -81,7 +81,7 @@ void Campaign::arrivals() {
     rebuild();
 
     for (size_t k = 0; k < later.size(); ++k) {
-        if (joined[k]) continue;
+        if (joined[k] || raised(later[k])) continue;            // its country's economy forms it, when it can
         Unit u = later[k];
         // Raised from others: when the last of them has ended, though it may still be training. Otherwise on its day.
         int from = 0, open = 0, have = 0;

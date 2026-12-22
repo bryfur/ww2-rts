@@ -107,7 +107,7 @@ Campaign::Force Campaign::gather(int index) const {
         const Unit& u = units[size_t(i)];
         if (g.apart(u.cell, f.cell) > 14) continue;
         const float p = power(u, true);
-        f.strength += p, f.supply += float(u.supply), f.cohesion += float(u.cohesion), ++n;
+        f.strength += p, f.supply += float(stores(u)), f.cohesion += float(u.cohesion), ++n;
         if (types[size_t(u.type)].motorised) f.fast += p;
     }
     f.supply /= float(std::max(1, n)), f.cohesion /= float(std::max(1, n)), f.strength = std::max(f.strength, 1.0f);
@@ -521,7 +521,7 @@ void Campaign::defend(int index) {
     bool elsewhere = false;
     for (auto& h : hqs) elsewhere |= h.nation == me && h.level == 2 && h.stance == Stance::Attack;
     const float bold = float(nation.boldness) / 100;
-    auto fit = [&](const Unit& u) { return types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && u.supply > 250; };
+    auto fit = [&](const Unit& u) { return types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && stores(u) > 250; };
     float best = 0, with = 0;
     int at_ = -1;
     if (q.stance == Stance::Hold && fronts == 1 && hour > nation.warSince + 16) for (auto& s : seen_[me]) {
@@ -632,11 +632,11 @@ void Campaign::drill(int i) {
     const bool attacking = u.mission == Mission::Attack, leaving = u.mission == Mission::Withdraw || u.mission == Mission::Refuge;
     if (attacking || leaving || (u.mission == Mission::Hold && hostileNear(u.cell, u.nation))) {
         // Too worn out: rest where it stands. It takes up the order again above 720.
-        const bool spent = u.cohesion < 560 || u.fatigue > 880 || (u.supply < 90 && !u.cut);
+        const bool spent = u.cohesion < 560 || u.fatigue > 880 || (stores(u) < 90 && !u.cut);
         const bool resting = u.assault < 0 && u.path.empty() && u.next < 0 && (u.cohesion < 700 || u.fatigue > 650);
         if (!leaving && (spent || resting)) {
             u.assault = -1, u.path.clear();
-            u.reason = u.supply < 90 && !u.cut ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : Reason::Tired;
+            u.reason = stores(u) < 90 && !u.cut ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : Reason::Tired;
             return;
         }
         // Enemies next to it: attack one if the odds are right, counting every neighbour under the same orders.

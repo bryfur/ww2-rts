@@ -2,6 +2,7 @@
 //   out/economy                     run with the historical decisions and compare with the sourced figures
 //   out/economy --report            print the report of every month;  --month 1940-05  only that one
 //   out/economy --table             the main figures by month, tab-separated
+//   out/economy --series A,B,...    any series of history.tsv or compare.cpp, such as power,manned,armed,supplied,airpower
 //   out/economy --shops             factory floor by branch, its plan and what held each branch back, by month
 //   out/economy --set KEY=VALUE     hold a decision at a value from the first day (repeatable);  --from YYYY-MM-DD  from that day
 //   out/economy --until YYYY-MM-DD  stop early;  --keys  list what can be decided;  --data DIR
@@ -37,7 +38,7 @@ void shopTable(const Economy& e) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    std::string folder = findData(argv[0]), only;
+    std::string folder = findData(argv[0]), only, series;
     bool report = false, rows = false, look = false, keys = false, shops = false;
     int until = dayOf({1945, 5, 8}), from = 0;
     std::vector<std::pair<std::string, int64_t>> held;
@@ -47,6 +48,7 @@ int main(int argc, char** argv) {
         if (a == "--report") report = true;
         else if (a == "--month") only = next(), report = true;
         else if (a == "--table") rows = true;
+        else if (a == "--series") series = next();
         else if (a == "--fit") look = true;
         else if (a == "--shops") shops = true;
         else if (a == "--keys") keys = true;
@@ -68,6 +70,15 @@ int main(int argc, char** argv) {
     if (look) return fit(folder, f) ? 0 : 1;
 
     Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second); });
+    if (!series.empty()) {
+        std::vector<std::string> ids;
+        for (size_t i = 0; i <= series.size();) { size_t c = std::min(series.find(',', i), series.size()); ids.push_back(series.substr(i, c - i)), i = c + 1; }
+        std::printf("month");
+        for (auto& i : ids) std::printf("\t%s", i.c_str());
+        for (auto& m : e.months()) { std::printf("\n%s", monthName(m.month).c_str()); for (auto& i : ids) { double v = 0; if (!value(e, m, i, v)) { std::fprintf(stderr, "no series %s\n", i.c_str()); return 2; } std::printf("\t%.4g", v); } }
+        std::printf("\n");
+        return 0;
+    }
     if (rows) { table(e); return 0; }
     if (shops) { shopTable(e); return 0; }
     if (report) {

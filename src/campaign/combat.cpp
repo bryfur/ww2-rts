@@ -17,7 +17,8 @@ float Campaign::power(const Unit& u, bool attacking) const {
     f *= 0.5f + float(u.experience) / 1000;
     f *= 1 + float(nations[u.nation].skill) / 100;
     f *= 0.25f + 0.75f * float(u.cohesion) / 1000;
-    f *= u.supply >= 300 ? 1.0f : 0.45f + 0.55f * float(u.supply) / 300;
+    const int have = std::min(u.supply, u.ammo);
+    f *= have >= 300 ? 1.0f : 0.45f + 0.55f * float(have) / 300;
     f *= 1 - 0.35f * float(u.fatigue) / 1000;
     if (u.state == State::Mobilising) f *= 0.5f;
     if (t.kind == Type::Fortress && attacking) f *= 0.3f;

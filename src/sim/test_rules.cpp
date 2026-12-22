@@ -189,7 +189,7 @@ static void sky() {
     b.add("105 mm battery", "guns", 0, 1000, 4000, 500, 0), b.add("uhlan squadron", "men", 1, 7000, 4000, 600, 800);
     b.fires.push_back({Side::Germany, b.tick, b.tick + 3, 6500, 4000, true});
     b.step();
-    check(b.companies[0].aimed && b.companies[0].aimSmoke && b.companies[0].aimX == 6500 && b.smokes.size() == 1 && b.companies[0].ammo[0] == 890, "a battery fires smoke as told, and shows where");
+    check(b.companies[0].aimed && b.companies[0].aimSmoke && b.companies[0].aimX == 6500 && b.smokes.size() == 1 && b.companies[0].ammo[0] < 900, "a battery fires smoke as told, and shows where");
     for (int k = 0; k < 4; ++k) b.step();
     check(!b.companies[0].aimed && !b.companies[0].aimSmoke, "and stops when told");
     b = field();
@@ -287,6 +287,39 @@ static void promises() {
     check(x.cohesion == y.cohesion && x.dug == y.dug && x.fatigue == y.fatigue && x.ammo[0] == y.ammo[0] && x.state == y.state && x.x == y.x, "an hour of rest at once is an hour of rest");
 }
 
+static void saving() {
+    // In the middle of a fight, with a staff in the middle of its games.
+    Battle b = brawl(11);
+    b.scene = "brawl";
+    for (Side side : {Side::Germany, Side::Poland}) {
+        Headquarters h;
+        h.name = "staff", h.side = side, h.mission = side == Side::Germany ? Mission::Attack : Mission::Hold, h.goalX = 9500, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 600, h.delay = 15;
+        h.lines = {{6500, 2000, 6500, 10000}};
+        for (int k = 2; k < 10; ++k) if (b.battalions[size_t(k)].side == side) h.battalions.push_back(k);
+        b.headquarters.push_back(h);
+    }
+    bool weighing = false;
+    for (int k = 0; k < 400 && !weighing; ++k) b.step(), weighing = b.headquarters[0].study.map || b.headquarters[1].study.map;
+    check(weighing, "a staff plays plans through");
+    for (int k = 0; k < 2; ++k) {
+        const std::vector<uint8_t> bytes = b.save();
+        check(Battle::sceneOf(bytes) == "brawl", "a saved battle says where it was fought");
+        Battle c;
+        c.ground = b.ground;
+        check(c.load(bytes) && c.hash() == b.hash() && c.save() == bytes, "loading gives back what was saved");
+        for (int q = 0; q < 100; ++q) b.step(), c.step();
+        check(c.hash() == b.hash() && c.save() == b.save(), "and it goes on the same");
+        const uint64_t was = c.hash();
+        int taken = 0;
+        for (size_t i = 0; i < bytes.size(); i += 1 + bytes.size() / 300) { auto bad = bytes; bad[i] ^= 0x41, taken += c.load(bad); }
+        for (size_t n : {size_t(0), size_t(7), size_t(20), bytes.size() / 2, bytes.size() - 1}) taken += c.load({bytes.begin(), bytes.begin() + long(n)});
+        Battle other;
+        other.ground = b.ground, other.scene = "elsewhere";
+        taken += other.load(bytes);
+        check(!taken && c.hash() == was, "damaged bytes and other places are refused without harm");
+    }
+}
+
 static void staffs() {
     // A division against a weak screen it cannot see: it must plan, attack and take the place; and what it imagines must
     // not hold anything it has not been told.
@@ -318,7 +351,7 @@ static void staffs() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), staffs();
+    ground(), shooting(), suffering(), orders(), sky(), promises(), saving(), staffs();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

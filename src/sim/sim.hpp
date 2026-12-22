@@ -39,6 +39,7 @@ extern const Weapon weapons[];
 extern const Vehicle vehicles[];
 extern const CompanyType types[];
 int typeByName(const char* name);
+int typeCount();
 
 // ---- The ground -----------------------------------------------------------------------------------------------
 enum Cover : uint8_t { Open, Wood, Buildings, Water };
@@ -69,18 +70,25 @@ struct Ground {
     Cover coverAt(int32_t x, int32_t y) const;                  // metres
     // Share (0..1) of a company 240 m wide at b that can be seen from a.
     float sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
+    float view(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;       // the same from cell to cell, remembered
     // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
     bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const;
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
+    const std::vector<std::pair<int32_t, int32_t>>& ways() const { return ways_; }     // the middle of every crossing, metres
     void prepare();                                             // after the cells were changed; the battle does it once by itself
     bool prepared() const { return !walk_.empty(); }
+    uint32_t stamp() const { return stamp_; }                   // the same number, the same ground
 private:
+    uint32_t stamp_ = 0;
+    std::vector<std::pair<int32_t, int32_t>> ways_;
     static constexpr int S = 2;                                 // ways are looked for over squares of S x S cells
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
+    bool search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const;
     int squareCost(int x, int y, bool vehicle) const;
     void regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const;
     Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
     Shared<int32_t> walkRegion_, driveRegion_;                  // squares with the same number can reach each other
+    Shared<int32_t> walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -146,6 +154,14 @@ struct Option {                                                 // one plan the 
     std::vector<FireTask> fires;
     float quick = 0, score = 0;                                 // by rule of thumb; by playing it through on the map
     int games = 0;                                              // times played through
+    int start = 0;                                              // when its first attack goes in
+    float price = 0;                                            // of giving something up for it: a reserve, a prepared position
+};
+class Battle;
+struct Study {                                                  // a plan being played through on the staff's map
+    std::shared_ptr<const Battle> base, before;                 // what was believed when the staff sat down; as the game began
+    std::shared_ptr<Battle> map;
+    int option = -1, until = 0;
 };
 struct Headquarters {                                           // of a regiment, brigade or division
     std::string name;
@@ -162,7 +178,8 @@ struct Headquarters {                                           // of a regiment
     std::vector<Guess> guesses;
     // At work
     std::vector<Option> options;                                // the last ones considered, the chosen one first when done
-    enum Step : uint8_t { Watching, Weighing, Leaving } step = Watching;
+    enum Step : uint8_t { Watching, Weighing, Telling, Leaving } step = Watching;     // Telling: the orders are on their way down
+    Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
 };
 
@@ -200,6 +217,7 @@ struct Company {
     // What the enemy believes: where it was last seen, when (-1: never), and as what type (-1: only that it is there).
     int32_t knownX = 0, knownY = 0;
     int knownTick = -1, knownAs = -1;
+    bool cut = false;                                           // the enemy stands across its way back
     State state = State::Ready;
     Order order = Order::Hold;
     int32_t goalX = 0, goalY = 0;
@@ -243,14 +261,24 @@ public:
     std::vector<Hulk> hulks;
     std::vector<Event> events;
     struct Tally { double men[2] = {}; int machines[2] = {}; };         // by the side that lost them; for tuning only
-    Tally tally[20];                                            // by weapon
+    enum { byBombs = 17, byTracks, byStorm };
+    Tally tally[20];                                            // by weapon, then by these
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
     int tick = 0;                                               // minutes since midnight, 1 September 1939
     uint64_t seed = 1;
+    std::string scene;                                          // which ground this is fought on, for loading
+
+    // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
+    uint32_t without = 0;
 
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
+    // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
+    std::vector<uint8_t> save() const;
+    bool load(const std::vector<uint8_t>& bytes);
+    static std::string sceneOf(const std::vector<uint8_t>& bytes);      // which ground to put there first; empty if it is no battle
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
     // The player's orders: player.cpp
     void tell(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);       // held from now on; goes on as before until the order is there
@@ -264,7 +292,9 @@ public:
     // Plays a plan through on that map a few times. For the staffs, and for anyone who wants to know what they would say.
     float judge(int headquarters, const Option& plan, int games) const;
     void changed() { work_ = Work(); }                              // call after writing to companies from outside
+    int capacity(const Company& c, int store) const;            // what ammo[store] is when full
     int inContact() const { return int(work_.active.size()); }  // companies looked after this minute
+    int toil() const;                                           // roughly what this minute cost to work out, the same on every machine
 
 private:
     // Harm is summed in whole numbers, so that it does not matter who shoots first.
@@ -273,7 +303,6 @@ private:
     // What the scans over many companies read: 16 bytes instead of a whole company.
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, spare; };
-    struct Seen { int32_t ax = -1, ay = -1, bx = -1, by = -1; float share = 0; };
     // Scratch space, worked out from the state above. Copies of a battle start without it.
     struct Work {
         std::vector<Quick> quick;
@@ -286,9 +315,8 @@ private:
         std::vector<Smoke> shells;
         std::vector<int8_t> fired;
         std::vector<int> targets;
-        std::vector<Seen> sights;
         std::vector<uint8_t> awake;                             // battalions with a company in contact
-        struct Fire { Side side; int32_t x, y; int spread; bool smoke; };
+        struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
         std::vector<Fire> fires;                                // where shells are wanted this minute; from `asked` on, by order
         size_t asked = 0;
         std::vector<int> known;                                 // companies their enemy has seen
@@ -298,6 +326,8 @@ private:
         Work(Work&&) = default;
         Work& operator=(Work&&) = default;
     } work_;
+    template <class A> void visit(A& a, bool studies);
+    bool sound() const;
     static constexpr int kSquare = 20000, kSector = 60000;      // decimetres
     void sync(size_t company);
     void sort();
@@ -322,10 +352,12 @@ private:
     bool known(Side side, int32_t x, int32_t y, int reach) const;
     bool contested(const Company& c, int32_t x, int32_t y) const;
     float unit(uint32_t id, int purpose, int k) const;          // random 0..1, a function of its arguments only
+    float chance(uint32_t id, int purpose, int k) const;        // the same, but not of the minute
     int draw(float expected, uint32_t id, int purpose, int k) const;    // a whole number with that mean
     float sight(int a, int b);
     float clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;      // what smoke leaves of a view
     bool supplied(int company) const;
+    bool cutOff(const Company& c) const;
     void bomb(const Strike& s);
     void sky();
     void salvage();
@@ -337,11 +369,14 @@ private:
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index);
     void holdOptions(int index);
-    float quickly(const Headquarters& h, const Option& o, const std::vector<Spot>& enemy) const;
     float worth(const Headquarters& h, const Battle& before) const;
+    int lay(const Headquarters& h, int index, const Option& plan, int game);    // puts a plan on this map; when to stop playing
+    void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index);
     const Work::Fire* planned(const Company& battery) const;
+    bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
+    bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres
     // Calls f(index, quick) for companies in squares touching the box, until it returns true. Positions in decimetres.
     template <class F> bool nearby(int32_t x, int32_t y, int32_t rx, int32_t ry, F f) const {
         const Work& w = work_;

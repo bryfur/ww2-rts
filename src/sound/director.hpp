@@ -20,6 +20,7 @@ struct Moment {                                                 // what is shown
     std::vector<std::array<double, 2>> drawn;                   // where each company is on the picture, map metres; may be empty
     const std::vector<Shot>* shots = nullptr;                   // the minute's fire with muzzles and targets where they are drawn, if anybody draws them
     const std::vector<Raid>* raids = nullptr;                   // likewise
+    const app::Reel* reel = nullptr;                            // the clock of the screen; the director keeps its own without one
     double minutes = 300;                                       // since midnight, 1 September 1939
     Camera camera;
     Land land;
@@ -58,6 +59,7 @@ private:
     std::vector<Shot> plan_;                                    // the minute being shown, in order of time
     size_t next_ = 0;
     std::vector<Impact> flying_;
+    app::Reel reel_;
     std::vector<Raid> raids_;                                   // when nobody draws them
     struct Heard { int tick; float px; int plane; bool dive, bombs; float last; };
     std::vector<Heard> planes_;

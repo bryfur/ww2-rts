@@ -453,6 +453,32 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
+
+    // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
+    auto files = std::make_shared<nation::Files>();
+    std::string why;
+    Table link;
+    if (const uint8_t de = nation("Germany"); !std::getenv("WW2_NO_ECONOMY") && de && nation::load(nation::findData(f.own), *files, why) && link.read(f.own + "/economy.tsv")) {
+        const auto& d = *files->data;
+        c.home.nation = de, c.home.kinds.resize(c.types.size()), c.home.regions.resize(d.regions.size());
+        for (auto& r : link.rows) {
+            const std::string what = link.text(r, "what"), key = link.text(r, "key");
+            std::istringstream list(link.text(r, "value"));
+            if (what == "type") {
+                auto at = typeAt.find(plain(key));
+                if (at == typeAt.end()) { notes.push_back("economy.tsv: no type " + key); continue; }
+                for (std::string k; list >> k;) if (int i = d.type(k); i >= 0) c.home.kinds[size_t(at->second)].push_back(int16_t(i)); else notes.push_back("economy.tsv: the economy has no division type " + k);
+            } else if (int i = d.region(key); i >= 0) {
+                for (std::string one; std::getline(list, one, ';');) {
+                    const size_t digit = one.find_first_of("0123456789");
+                    auto v = numbers(digit == std::string::npos ? "" : one.substr(digit));
+                    const int cell = v.size() == 2 ? place(v[0], v[1]) : -1;
+                    if (cell >= 0 && g->land[size_t(cell)]) c.home.regions[size_t(i)].push_back(cell); else notes.push_back("economy.tsv: no land at" + one);
+                }
+            } else notes.push_back("economy.tsv: no region " + key);
+        }
+        c.home.files = std::move(files);
+    } else if (!why.empty()) notes.push_back("no war economy: " + why);
     c.player = nation("Germany");
     c.begin();
     return true;

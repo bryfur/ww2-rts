@@ -10,6 +10,7 @@
 | `combat.cpp` | Division against division |
 | `supply.cpp` | Railheads, roads, pockets, repairing lines |
 | `command.cpp` | Plans of armies, orders of corps, drills of divisions, national reserves |
+| `economy.cpp` | Germany's war economy behind the front: what goes there and what comes back |
 | `air.cpp` | Missions by zones of 128 km |
 | `intel.cpp` | What each nation knows of the others |
 | `player.cpp` | What a player can ask and order |
@@ -76,6 +77,26 @@ as long to unload; each square of line passes three trains an hour, and a line t
 **Supply.** Cities feed whole lines; captured lines are repaired outwards from the railhead, about 10 km a day for
 Germany. By road supply is full to 40 km and gone at 250, sooner for horse columns. An area cut off from its country lives on the
 stores of its towns. Below 30 % of supply a division fights and moves worse; at none it falls apart.
+
+A division carries food and fodder (`supply`), shells (`ammo`) and fuel (`fuel`), each from 0 to 1000. Every hour takes some food,
+a march fodder or petrol, a fight shells; what the road brings is shared by what is lacking. Without shells it fights at half
+strength, without food it loses heart and in the end gives up, without fodder or petrol it crawls. Staffs look at the shortest of them.
+
+**The economy behind it.** `Campaign::home` holds Germany's `nation::Economy` ([economy.md](economy.md)); the other nations have none, and for
+them only transport limits supply. Every evening at eleven `account()` tells it which regions are held (`data/campaign/economy.tsv`), who
+fell, which weapons are gone and what the depots of each front lack, and gets back what left the works' depots some days before:
+
+- *Shells and fuel* go to a depot for each front, which feeds the divisions there. A missing class of shell counts for more than its share.
+- *Men* sent to a front fill its resting divisions, at most `replace` a day. *Tanks, guns and aircraft* go where they are missing.
+  Squadrons without spirit stay on the ground; the shares of the sheet's page Air weigh their tasks.
+- *Divisions* the economy has formed take the names of `units_later.tsv` in turn, whatever date stands there, then new ones. One
+  broken up leaves the map. One destroyed is struck off, and its men are lost to the economy.
+- *Railway troops* set how fast lines are repaired.
+- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken when its region falls. Trade and bombing still
+  follow the calendar.
+
+Until the player signs a plan of his own on the sheet (key E), history's decisions are taken day by day. `out/campaign --log` ends with the
+economy's books by month. `WW2_NO_ECONOMY=1` leaves it out.
 
 **Combat.** Fighting strength = men + 0.11 per thousand for each gun + tanks, times training, cohesion, supply and rest. Ground,
 digging, works and towns multiply the defender. Three divisions fill a square; attacks from several sides count more.
@@ -156,7 +177,9 @@ German dead and wounded are 1.3 times what they were, tanks lost 1.3 times.
 
 
 - No navies. Troops cross the sea only on the dates in `moves.tsv`; nobody can order it.
-- No weather, no fuel or ammunition by class: `supply` is one number.
+- No weather.
+- Only Germany has an economy. The calendar of the other powers (`data/nation/nations.tsv`) is not used yet: they get `replace` men a day and `units_later.tsv`.
+- Italy, the Balkans and Africa share Germany's front "south", the Soviet Union and all neighbours not named in `economy.cpp` the front "east".
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.

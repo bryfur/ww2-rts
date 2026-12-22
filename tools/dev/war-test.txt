@@ -22,6 +22,37 @@ clear
 key l
 expect division 8th Infantry Division: released
 clear
+# An army: its objective moved in pencil and signed; a course its staff proposes; a line to hold; and given back.
+key Escape
+click @army:10th_Army
+click @army:10th_Army
+wait 3
+click @city:Częstochowa 3
+drag @grip:objective @city:Łódź
+click @button:Boundaries
+shot war6
+click @button:Approve
+expect directive 10th Army: Attack Łódź, on a front of .* in 3
+clear
+click @course:2
+shot war7
+key Return
+expect directive 10th Army: .* in 3
+clear
+click @asks
+expect asks yes
+click @stance:Hold
+click @button:Drop
+click @stance:Withdraw
+click @button:Line
+drag @city:Częstochowa @city:Łódź
+shot war8
+key Return
+expect directive 10th Army: Go back at once to the line from Częstochowa to Łódź
+clear
+key l
+expect directive 10th Army: released
+clear
 # A box over the land takes what is ours in it.
 key Escape
 drag @division:8th_Infantry_Division @city:Kraków
@@ -33,7 +64,7 @@ click @holds
 click @warhold:7
 click @warhold:7
 click @holds
-key 5
+key 4
 key space
 expect war held: Morning report, 1 September 1939
 click @wire

@@ -249,13 +249,13 @@ def machine_gun(p, at, l=.45, r=.018, jacket=True, axis='x', mat='steel', lod=1)
     if jacket: p.tube([(x + l * .92, y, z), (x + l, y, z)], r * 1.25, 8, mat, -1)
 
 
-def running_gear(v, y, road, drive, idle, tops, track, link=None):
+def running_gear(v, y, road, drive, idle, tops, track, link=None, first=1):
     """Wheels and tracks on both sides, mirrored. road: (list of x, z, make(name, at)); drive, idle: (x, z, radius of the track's inner face, make);
-    tops: ([(x, z)], radius, make); track: (width, pitch, thickness). make builds the left wheel; the others are copies of it."""
-    xs, z, mk = road; mk('wheel_l1', (xs[0], y, z)); r = v.parts['wheel_l1'].props['radius']
+    tops: ([(x, z)], radius, make); track: (width, pitch, thickness). make builds the left wheel; the others are copies of it. first: number of the first wheel (half-tracks have others before)."""
+    xs, z, mk = road; one = f'wheel_l{first}'; mk(one, (xs[0], y, z)); r = v.parts[one].props['radius']
     for i, x in enumerate(xs):
-        if i: v.copy(f'wheel_l{i + 1}', 'wheel_l1', (x, y, z))
-        v.copy(f'wheel_r{i + 1}', 'wheel_l1', (x, -y, z), True)
+        if i: v.copy(f'wheel_l{i + first}', one, (x, y, z))
+        v.copy(f'wheel_r{i + first}', one, (x, -y, z), True)
     for w, n in ((drive, 'drive'), (idle, 'idler')):
         w[3](f'wheel_l_{n}', (w[0], y, w[1])); v.copy(f'wheel_r_{n}', f'wheel_l_{n}', (w[0], -y, w[1]), True)
     pts, tr, mk = tops

@@ -43,6 +43,7 @@ void Campaign::begin() {
     for (auto& w : wings) w.zone = -1;
     rebuild();
     if (home) muster();
+    record(), record();
     if (player) for (int n = 1; n < kNations; ++n) if (!nations[size_t(n)].name.empty() && !friends(player, uint8_t(n))) peacetime(player, uint8_t(n));
 }
 
@@ -154,6 +155,7 @@ void Campaign::step() {
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});
     }
     ++hour;
+    record();
 }
 
 // ---- Holding ground -------------------------------------------------------------------------------------------

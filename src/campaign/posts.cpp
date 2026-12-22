@@ -23,6 +23,7 @@ void Campaign::record() {
             p.gone = last && last->kind == p.kind ? last->gone : u.wait;                // hours it takes, from when it began
             if (p.kind == Post::Riding && last && last->kind == p.kind) p.cell = last->cell;     // where it got on
         } else if (u.next >= 0) p.kind = Post::March, p.next = u.next, p.gone = u.gone;
+        else if (u.assault < 0 && !u.path.empty() && g.apart(u.path.back(), u.cell) == 1) p.kind = Post::March, p.next = u.path.back();       // through this square and on
         else if (u.assault >= 0) p.kind = Post::Assault, p.facing = int8_t(g.direction(u.cell, u.assault));
         else {
             // In line where an enemy may come: next to him, or on the border he is about to cross.
@@ -31,7 +32,8 @@ void Campaign::record() {
                 line = true;
                 if (!hostileNear(u.cell, u.nation)) p.facing = int8_t(d);
             }
-            if (line) p.kind = Post::Line;
+            // Whoever is to attack stays as close up between two attacks as he was.
+            if (line) p.kind = u.mission == Mission::Attack && hostileNear(u.cell, u.nation) > 0 ? Post::Assault : Post::Line;
         }
         // Who stands on the same square: everybody keeps his part of it, whoever comes takes a free one.
         if (p.kind != Post::March && u.inField() && u.state != State::Away) {
@@ -46,11 +48,11 @@ void Campaign::record() {
             int most = 0;
             for (int k = 0; k < 32; ++k) if (all >> k & 1) most = k + 1;
             p.slot = uint8_t(slot), p.slots = uint8_t(most);
-            if (stays && last->kind == p.kind && p.kind != Post::Assault && p.facing != last->facing && (p.kind == Post::Rest || hour - last->hour < kWheel)) p.facing = last->facing;
+            if (stays && last->kind == p.kind && u.assault < 0 && p.facing != last->facing && (p.kind == Post::Rest || hour - last->hour < kWheel)) p.facing = last->facing;
         }
         if (last && last->hour == hour && !last->same(p)) u.been.back() = p;        // the first morning is looked at twice, for who shares what with whom
         else if (!last || !last->same(p)) u.been.push_back(p);
-        // What nobody will ask for again. On a long march three squares behind it are enough: no column is longer.
+        // What nobody will ask for again. On a long march five squares behind it are enough: no column is longer.
         size_t keep = u.been.size() - 1;
         auto settles = [](const Post& q) { return q.kind != Post::March && q.kind != Post::Loading && q.kind != Post::Unloading; };
         if (hour - u.been.back().hour < kSettled || !settles(u.been.back())) {
@@ -60,7 +62,7 @@ void Campaign::record() {
                 if (b.hour - a.hour >= kSettled && settles(a)) { --keep; break; }
                 if (a.kind == Post::Battle || a.kind == Post::Riding || a.kind == Post::Gone) { --keep; break; }
                 cells += a.cell != b.cell;
-                if (cells > 3 && b.kind == Post::March && hour - b.hour >= 2 * kSettled) break;
+                if (cells > 5 && b.kind == Post::March && hour - b.hour >= 2 * kSettled) break;
                 --keep;
             }
         }

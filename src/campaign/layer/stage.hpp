@@ -30,6 +30,8 @@ private:
     struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; };
     struct Show {
         int unit = -1, type = -1;
+        bool away = false;                                      // in a battle: only those who do not fight are shown here
+        std::vector<int> lent;                                  // Campaign::troops with it
         double unwanted = 0;                                    // seconds since the camera left it
         Stand stand;                                            // as last shown
         // Under the lock:

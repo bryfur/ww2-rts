@@ -19,6 +19,7 @@ class Move:
     def __init__(self, poses, seconds, metres=0.0, loop=True):
         self.poses, self.seconds, self.metres, self.loop = poses, seconds, metres, loop
         self.solved = None
+        self.more = {}                          # further properties: from, to, event...
 
     def solve(self):
         if self.solved is None:
@@ -1723,3 +1724,7 @@ def _(t):                                       # standing at the sight, the whe
     p.open = [0.0, 0.0]
     sling(p, 1)
     return p
+
+
+import fight                                    # noqa: E402  more movements, built on these
+import life                                     # noqa: E402

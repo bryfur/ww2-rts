@@ -280,6 +280,9 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
   Weapons and companies whose name ends in ", 1936" are those of the year. What a source gives stands in the source column; the men, horses and vehicles of a company are ours, chosen so that the division comes to its strength.
   - France: the fortress battalion (four mixed companies, a rifle company, a company of heavy weapons) and the regiments of the light mechanised division are frwiki's; the squadron of 15 AMR 33 and the eight squadrons of Schneider P 16 enwiki's. The machine-gun company with a 37 mm gun of 1916 and two mortars is from memory.
     The 25 mm gun was accepted in 1934: how many had reached the troops by January 1936 was not found, the four in a regiment are ours and may be too many.
+  - United Kingdom: twelve battalions, a cavalry regiment and three field brigades of four six-gun batteries to a division are the 1st Division's of 1937 (bmh) and Evans's (britart); hence 72 guns instead of the 54 we had, and 16,500 men instead of 14,000. The men with the colours stayed as they were, their share was lowered.
+    The battalion is the one of a newspaper of 1934 that a search engine quoted: headquarters wing, a machine-gun company of twelve Vickers, three rifle companies with eight Lewis guns each. Each field brigade has one battery of 4.5-inch howitzers; Evans says that two were as common by then. The light brigade of 3.7-inch howitzers is left out.
+    How the tank brigade's companies were mixed of Medium and light tanks is ours. The 72 guns of the anti-aircraft division no longer count as field guns.
 
 Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
 

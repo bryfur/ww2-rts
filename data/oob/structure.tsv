@@ -2806,3 +2806,68 @@ fra36_fbn	support	fra_bn	1			frwiki	low
 fra36_fbn	company	French mixed fortress company, 1936	4			frwiki	low
 fra36_fbn	company	French rifle company, 1936	1			frwiki	low
 fra36_fbn	company	French fortress gun company, 1936	1			frwiki	low
+British infantry division, 1936	support	uk_div	1	staff		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_bde	3			bmh; britart; ours	low
+British infantry division, 1936	support	uk_ra	1	artillery		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_fb	3	artillery		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_dc	1	divisional cavalry reconnaissance		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_re	1	engineers		bmh; britart; ours	low
+British infantry division, 1936	support	uk_sig	1	signals		bmh; britart; ours	low
+British infantry division, 1936	support	uk_sup	1	services		bmh; britart; ours	low
+British infantry division, 1936	support	uk_med	1	services		bmh; britart; ours	low
+British infantry division, 1936	support	uk_ord	1	services		bmh; britart; ours	low
+British territorial division, 1936	support	uk_div	1	staff		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_bde	3			bmh; britart; ours	low
+British territorial division, 1936	support	uk_ra	1	artillery		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_fb	3	artillery		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_dc	1	divisional cavalry reconnaissance		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_re	1	engineers		bmh; britart; ours	low
+British territorial division, 1936	support	uk_sig	1	signals		bmh; britart; ours	low
+British territorial division, 1936	support	uk_sup	1	services		bmh; britart; ours	low
+British territorial division, 1936	support	uk_med	1	services		bmh; britart; ours	low
+British territorial division, 1936	support	uk_ord	1	services		bmh; britart; ours	low
+British cavalry division, 1936	support	uk_div	1	staff		memory; ours	low
+British cavalry division, 1936	support	uk_bde	2	cavalry regiments		memory; ours	low
+British cavalry division, 1936	formation	uk36_dc	6	cavalry regiments		memory; ours	low
+British cavalry division, 1936	formation	uk36_rha	2	artillery		memory; ours	low
+British cavalry division, 1936	company	British field company, 1936	1	engineers		memory; ours	low
+British cavalry division, 1936	support	uk_sig_s	2	signals		memory; ours	low
+British cavalry division, 1936	support	uk_sup_s	3	services		memory; ours	low
+British cavalry division, 1936	support	uk_med_s	2	services		memory; ours	low
+British tank brigade, 1936	support	uk_bde	1	brigade		memory; ours	low
+British tank brigade, 1936	formation	uk36_tbm	3	tank battalions		memory; ours	low
+British tank brigade, 1936	formation	uk36_tbl	1	light tank battalion		memory; ours	low
+British tank brigade, 1936	support	uk_sig_s	1	signals		memory; ours	low
+British tank brigade, 1936	support	uk_sup_s	1	services		memory; ours	low
+British tank brigade, 1936	support	uk_ord	1	services		memory; ours	low
+British anti-aircraft division, 1936	support	uk_div	1	staff		memory; ours	low
+British anti-aircraft division, 1936	support	uk_rgt	10	anti-aircraft brigades		memory; ours	low
+British anti-aircraft division, 1936	company	British 3-inch anti-aircraft battery, 1936	9	anti-aircraft brigades		memory; ours	low
+British anti-aircraft division, 1936	company	British searchlight company, 1936	20	searchlight battalions		memory; ours	low
+British anti-aircraft division, 1936	support	uk_sig	1	signals		memory; ours	low
+British anti-aircraft division, 1936	support	uk_sup_s	1	services		memory; ours	low
+British garrison brigade, 1936	support	uk_bde	1	brigades		memory; ours	low
+British garrison brigade, 1936	formation	uk36_bn	4	rifle battalions		memory; ours	low
+British garrison brigade, 1936	company	British 18-pounder battery, 1936	2	artillery		memory; ours	low
+British garrison brigade, 1936	company	British field company, 1936	1	engineers		memory; ours	low
+British garrison brigade, 1936	support	uk_med_s	1	services		memory; ours	low
+uk36_bn	support	uk_bn	1			evpost34; ours	low
+uk36_bn	company	British headquarters company, 1936	1			evpost34; ours	low
+uk36_bn	company	British machine-gun company, 1936	1			evpost34; ours	low
+uk36_bn	company	British rifle company, 1936	3			evpost34; ours	low
+uk36_bde	support	uk_bde	1	brigades		bmh	low
+uk36_bde	formation	uk36_bn	4	rifle battalions		bmh	low
+uk36_fb	support	uk_rgt	1			britart; bmh	low
+uk36_fb	company	British 18-pounder battery, 1936	3			britart; bmh	low
+uk36_fb	company	British 4.5-inch howitzer battery, 1936	1			britart; bmh	low
+uk36_dc	support	uk_rgt	1			memory; ours	low
+uk36_dc	company	British cavalry squadron, 1936	3			memory; ours	low
+uk36_dc	company	British cavalry machine-gun squadron, 1936	1			memory; ours	low
+uk36_re	support	uk_eng	1			bmh	low
+uk36_re	company	British field company, 1936	3			bmh	low
+uk36_tbm	support	uk_rgt	1			memory; ours	low
+uk36_tbm	company	British mixed tank company, 1936	3			memory; ours	low
+uk36_tbl	support	uk_rgt	1			memory; ours	low
+uk36_tbl	company	British light tank company, 1936	3			memory; ours	low
+uk36_rha	support	uk_rgt	1			memory; ours	low
+uk36_rha	company	British horse artillery battery, 1936	2			memory; ours	low

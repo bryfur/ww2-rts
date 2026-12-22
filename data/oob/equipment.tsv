@@ -312,3 +312,9 @@ tr37	37 mm infantry gun 1916 TRP	France	infantry_gun		37 mm infantry guns	37		en
 amr33	AMR 33	France	light_tank		AMR 33	7.5	123 built from 1934 to 1935	enwiki
 p16	AMC Schneider P 16	France	light_tank		Schneider P 16	37	half-track, 100 built from 1928 to 1931	enwiki
 laffly	White-Laffly AMD 50 and AMD 80	France	carrier		White-Laffly car	37	98 and 28 built from 1931 to 1934 on old White cars and new frames	enwiki
+lewis	Lewis gun	United Kingdom	mg		light machine guns	7.7	until the Bren came from September 1937 on	enwiki
+g18pdr	18-pounder	United Kingdom	field_gun		18-pounder guns	83.8		enwiki
+h45	4.5-inch howitzer	United Kingdom	field_gun		114 mm howitzers	114		enwiki
+aa3in	3-inch 20 cwt	United Kingdom	flak_heavy		76 mm anti-aircraft guns	76.2		enwiki
+vmed	Vickers Medium Mark I and II	United Kingdom	medium_tank		Vickers Medium	47	in service until 1938	enwiki
+mk2l	Light tanks Mk II to V	United Kingdom	light_tank		light tank Mk II	7.7	two men and one machine gun; the Mk V, of 1935, had three men and two guns	memory

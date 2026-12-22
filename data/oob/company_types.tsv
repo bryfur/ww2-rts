@@ -452,3 +452,16 @@ French AMR squadron, 1936	France	proposed	Tankette	75		AMR 33:15	enwiki	115	0	14
 French AMC squadron, 1936	France	proposed	Tank	80		Schneider P 16:12	enwiki	115	0	14	16	lebel:50 p16:12	Escadron d'automitrailleuses de combat	ours	350	150	
 French mixed fortress company, 1936	France	proposed	MachineGun	170	rifles:125,heavy machine guns:8,light machine guns:6		frwiki	185	8	0	0	lebel:145 fm2429:6 hotch:8	Compagnie mixte de forteresse	ours	75	40	
 French fortress gun company, 1936	France	proposed	AntiTank	115	rifles:70,25 mm anti-tank guns:4,81 mm mortars:6,heavy machine guns:4		frwiki; ours	130	20	2	0	lebel:95 sa34:4 m81f:6 hotch:4	Compagnie d'engins de forteresse	ours	75	30	
+British rifle company, 1936	United Kingdom	proposed	Rifle	150	rifles:125,light machine guns:8		evpost34; ours	168	8	2	0	smle:155 lewis:8	Rifle company	ours	75	50	
+British machine-gun company, 1936	United Kingdom	proposed	MachineGun	130	rifles:80,heavy machine guns:12		evpost34; ours	150	30	10	4	smle:125 vickers_mg:12	Machine-gun company	ours	75	40	
+British headquarters company, 1936	United Kingdom	proposed	MachineGun	160	rifles:130,light machine guns:4,81 mm mortars:2		evpost34; memory; ours	195	24	8	6	smle:175 lewis:4 m3in:2	Headquarters wing	ours	75	40	
+British 18-pounder battery, 1936	United Kingdom	proposed	Artillery	150	18-pounder guns:6,light machine guns:2		britart; ours	175	150	3	3	smle:90 lewis:2 g18pdr:6	Field battery, Royal Artillery	ours	130	20	
+British 4.5-inch howitzer battery, 1936	United Kingdom	proposed	Artillery	150	114 mm howitzers:6,light machine guns:2		britart; ours	175	150	3	3	smle:90 lewis:2 h45:6	Field battery (howitzer), Royal Artillery	ours	130	20	
+British horse artillery battery, 1936	United Kingdom	proposed	Artillery	130	18-pounder guns:4,light machine guns:2		ours	155	170	2	4	smle:80 lewis:2 g18pdr:4	Royal Horse Artillery	ours	180	20	
+British cavalry squadron, 1936	United Kingdom	proposed	Cavalry	140	rifles:120,light machine guns:4		memory; ours	160	175	1	2	smle:150 lewis:4	Sabre squadron	memory; ours	200	55	
+British cavalry machine-gun squadron, 1936	United Kingdom	proposed	Cavalry	120	rifles:75,heavy machine guns:8		memory; ours	145	160	3	3	smle:125 vickers_mg:8	Machine-gun squadron	memory; ours	200	50	
+British field company, 1936	United Kingdom	proposed	Engineer	190	rifles:170,light machine guns:4		memory; ours	220	50	14	8	smle:200 lewis:4	Field company, Royal Engineers	memory; ours	75	50	
+British mixed tank company, 1936	United Kingdom	proposed	Tank	80		Vickers Medium:9,light tank Mk II:7	enwiki; ours	115	0	16	10	smle:30 vmed:9 mk2l:7	Mixed company, Royal Tank Corps	ours	200	130	
+British light tank company, 1936	United Kingdom	proposed	Tank	65		light tank Mk II:18	enwiki; ours	100	0	14	12	smle:30 mk2l:18	Light company, Royal Tank Corps	ours	380	190	
+British 3-inch anti-aircraft battery, 1936	United Kingdom	proposed	AntiAir	150	rifles:110,76 mm anti-aircraft guns:8,light machine guns:4		enwiki; ours	175	0	24	6	smle:130 lewis:4 aa3in:8	Anti-aircraft battery, Royal Artillery	ours	300	30	
+British searchlight company, 1936	United Kingdom	proposed	Engineer	260	rifles:200,light machine guns:24		memory; ours	300	0	30	8	smle:240 lewis:24	Anti-aircraft company, Royal Engineers (searchlights)	memory; ours	300	30	

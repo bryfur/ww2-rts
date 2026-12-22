@@ -457,3 +457,11 @@ fra36_rdp	France	regiment	Motorised dragoon regiment, 1936	Régiment de dragons 
 fra36_ra2	France	battalion	Artillery of a cavalry division, 1936	Artillerie de division de cavalerie		memory; ours	low
 fra36_ra3	France	regiment	Artillery regiment of the light mechanised division, 1936	Régiment d'artillerie tractée		memory; ours	low
 fra36_fbn	France	battalion	Fortress battalion, 1936	Bataillon de forteresse		frwiki	low
+uk36_bn	United Kingdom	battalion	Infantry battalion, 1936	Infantry battalion		evpost34; ours	low
+uk36_bde	United Kingdom	brigade	Infantry brigade, 1936	Infantry brigade		bmh	low
+uk36_fb	United Kingdom	regiment	Field brigade, 1936	Field brigade, Royal Artillery		britart; bmh	low
+uk36_dc	United Kingdom	regiment	Cavalry regiment, 1936	Cavalry regiment		memory; ours	low
+uk36_re	United Kingdom	battalion	Divisional engineers, 1936	Divisional engineers		bmh	low
+uk36_tbm	United Kingdom	battalion	Mixed tank battalion, 1936	Battalion, Royal Tank Corps		memory; ours	low
+uk36_tbl	United Kingdom	battalion	Light tank battalion, 1936	Light battalion, Royal Tank Corps		memory; ours	low
+uk36_rha	United Kingdom	regiment	Horse artillery brigade, 1936	Royal Horse Artillery brigade		memory; ours	low

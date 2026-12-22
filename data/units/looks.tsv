@@ -157,11 +157,11 @@ heavy machine	Germany	GermanHmg08 GermanHmg GermanHmg	1938-07-01	1939-03-01
 88 mm anti-aircraft	Germany	Flak88_1936 Flak88	1937-07-12	1939-01-01
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
-# The Breda 37 was adopted in 1937, fought in Albania in April 1939 and never drove out the older guns (oob); half and half from 1938 is assumed. The older ones, Fiat's of 1914 and the Schwarzlose taken from Austria, both show as the latter.
+# The Breda 37 was adopted in 1937, fought in Albania in April 1939 and never drove out Fiat's guns of 1914 and 1914/35 (oob); the shares, and 1938, are assumed.
 heavy machine	France	FrenchHmg
 heavy machine	United Kingdom	BritishHmg
-heavy machine	Italy	ItalianHmg SlovakHmg	1938-01-01	
-heavy machine	Italy	SlovakHmg		1938-01-01
+heavy machine	Italy	ItalianHmg ItalianHmgFiat ItalianHmgFiat14	1938-01-01	
+heavy machine	Italy	ItalianHmgFiat14 ItalianHmgFiat14 ItalianHmgFiat		1938-01-01
 heavy machine	Spain	SpanishHmg
 # Who else had the Schwarzlose, the Hotchkiss or the Vickers for his chief heavy machine gun: from memory.
 heavy machine	Austria	SlovakHmg
@@ -318,6 +318,8 @@ hospital coach	*	CoachHospital
 # Spain made a mortar of Brandt's kind of its own (Valero): its model is the French one.
 81 mm mortar	Spain	MortarFrench
 50 mm mortar	Italy	Mortar45Italian
+50 mm mortar	United Kingdom	Mortar50British
+50 mm mortar	Soviet Union	Mortar50Soviet
 25 mm anti-aircraft	*	Flak25
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British

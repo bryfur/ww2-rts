@@ -300,9 +300,13 @@ planes9.py g50_national
 planes9.py z501_national
 planes9.py z506_national
 planes9.py ro37_national
+hmg.py fiat35
+hmg.py fiat14
 mortars.py french
 mortars.py british
 mortars.py italian
+mortars.py rm38
+mortars.py two_inch
 hmg.py spain
 west.py m1919
 west.py qf18t

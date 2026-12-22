@@ -63,22 +63,34 @@ date	key	value	unit	source	note
 1936-01-01	comb	0		ours	
 1936-01-01	term	12		ours	A year with the colours
 1936-08-24	term	24		WP_CONSCR	Two years by the decree of 24 August 1936
-1936-01-01	callup.army	22000		ours	Twelve times this many are called up in October, a class at a time; officers and sergeants who stay are among them
-1938-01-01	callup.army	30000		ours	
+1936-01-01	callup.army	19000		ours	Twelve times this many are called up in October, a class at a time; officers and sergeants who stay are among them
+1937-01-01	callup.army	16000		ours	
+1938-01-01	callup.army	19000		ours	
 1936-01-01	callup.air	6500		ours	
 1938-01-01	callup.air	9000		ours	
 1936-01-01	callup.navy	1100		ours	
-1936-01-01	abroad.metals	30		ours	Shares of foreign exchange: the New Plan of 1934
+1936-01-01	freeexport	90		ours	
+1936-10-01	courses	24000		OOB	808,000 half-trained men by August 1939 (growth_1936_1939.tsv)
+1936-01-01	cadets	1600		OOB	Cadets a year (officers.tsv)
+1937-10-01	cadets	2000		OOB	Cadets a year (officers.tsv)
+1938-10-01	cadets	2200		OOB	Cadets a year (officers.tsv)
+1936-01-01	abroad.ore	14		ours	Shares of foreign exchange: the New Plan of 1934
+1936-01-01	abroad.metals	13		ours	
+1936-01-01	abroad.rubber	3		ours	
 1936-01-01	abroad.oil	6		ours	
 1936-01-01	abroad.food	34		ours	
 1936-01-01	abroad.fibres	25		ours	
 1936-01-01	abroad.rest	5		ours	
-1936-10-01	abroad.metals	38		ours	From the autumn of 1936 the Four Year Plan puts raw materials for arms first
+1936-10-01	abroad.ore	18		ours	From the autumn of 1936 the Four Year Plan puts raw materials for arms first
+1936-10-01	abroad.metals	16		ours	
+1936-10-01	abroad.rubber	4		ours	
 1936-10-01	abroad.oil	8		ours	
 1936-10-01	abroad.food	28		ours	
 1936-10-01	abroad.fibres	21		ours	
 1936-10-01	abroad.rest	5		ours	
-1938-01-01	abroad.metals	38		ours	
+1938-01-01	abroad.ore	18		ours	
+1938-01-01	abroad.metals	16		ours	
+1938-01-01	abroad.rubber	4		ours	
 1938-01-01	abroad.oil	9		ours	
 1938-01-01	abroad.food	30		ours	
 1938-01-01	abroad.fibres	18		ours	
@@ -143,36 +155,36 @@ date	key	value	unit	source	note
 1936-01-01	steel.civil	400		ours	
 1936-01-01	steel.building	235		ours	
 1936-01-01	steel.export	200		ours	
-1937-01-01	steel.ammo	66		ours	
+1937-01-01	steel.ammo	74		ours	
 1937-01-01	steel.guns	18		ours	
 1937-01-01	steel.tanks	4		ours	
 1937-01-01	steel.trucks	26		ours	
 1937-01-01	steel.planes	15		ours	
 1937-01-01	steel.ships	55		ours	
 1937-01-01	steel.rail	28		ours	
-1937-01-01	steel.civil	370		ours	
+1937-01-01	steel.civil	362		ours	
 1937-01-01	steel.building	238		ours	
 1937-01-01	steel.export	190		ours	
-1938-01-01	steel.ammo	112		ours	
+1938-01-01	steel.ammo	126		ours	
 1938-01-01	steel.guns	24		ours	
 1938-01-01	steel.tanks	7		ours	
 1938-01-01	steel.trucks	32		ours	
 1938-01-01	steel.planes	18		ours	
 1938-01-01	steel.ships	60		ours	
 1938-01-01	steel.rail	30		ours	
-1938-01-01	steel.civil	313		ours	
+1938-01-01	steel.civil	283		ours	
 1938-01-01	steel.building	262		ours	
-1938-01-01	steel.export	146		ours	
-1939-01-01	steel.ammo	134		ours	
+1938-01-01	steel.export	162		ours	
+1939-01-01	steel.ammo	150		ours	
 1939-01-01	steel.guns	26		ours	
 1939-01-01	steel.tanks	10		ours	
 1939-01-01	steel.trucks	34		ours	
 1939-01-01	steel.planes	22		ours	
 1939-01-01	steel.ships	62		ours	
 1939-01-01	steel.rail	34		ours	
-1939-01-01	steel.civil	288		ours	
+1939-01-01	steel.civil	258		ours	
 1939-01-01	steel.building	260		ours	
-1939-01-01	steel.export	136		ours	
+1939-01-01	steel.export	150		ours	
 1936-01-01	floor.ammo	56		ours	
 1936-01-01	floor.guns	19		ours	
 1936-01-01	floor.tanks	3		ours	
@@ -181,30 +193,30 @@ date	key	value	unit	source	note
 1936-01-01	floor.ships	41		ours	
 1936-01-01	floor.rail	27		ours	
 1936-01-01	floor.civil	763		ours	
-1937-01-01	floor.ammo	85		ours	
+1937-01-01	floor.ammo	95		ours	
 1937-01-01	floor.guns	24		ours	
 1937-01-01	floor.tanks	4		ours	
 1937-01-01	floor.trucks	50		ours	
-1937-01-01	floor.planes	62		ours	
+1937-01-01	floor.planes	64		ours	
 1937-01-01	floor.ships	48		ours	
 1937-01-01	floor.rail	28		ours	
-1937-01-01	floor.civil	699		ours	
-1938-01-01	floor.ammo	158		ours	
+1937-01-01	floor.civil	687		ours	
+1938-01-01	floor.ammo	176		ours	
 1938-01-01	floor.guns	26		ours	
 1938-01-01	floor.tanks	6		ours	
 1938-01-01	floor.trucks	48		ours	
-1938-01-01	floor.planes	64		ours	
+1938-01-01	floor.planes	66		ours	
 1938-01-01	floor.ships	53		ours	
 1938-01-01	floor.rail	30		ours	
-1938-01-01	floor.civil	615		ours	
-1939-01-01	floor.ammo	185		ours	
+1938-01-01	floor.civil	595		ours	
+1939-01-01	floor.ammo	206		ours	
 1939-01-01	floor.guns	24		ours	
 1939-01-01	floor.tanks	9		ours	
 1939-01-01	floor.trucks	46		ours	
 1939-01-01	floor.planes	82		ours	
 1939-01-01	floor.ships	54		ours	
 1939-01-01	floor.rail	33		ours	
-1939-01-01	floor.civil	567		ours	
+1939-01-01	floor.civil	546		ours	
 1936-01-01	mix.k98k	2300		ours	Shares of the work, ours, set so that the numbers of the years come out
 1936-01-01	mix.mg34	900		ours	
 1936-01-01	mix.gw34	330		ours	

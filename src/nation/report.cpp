@@ -100,10 +100,17 @@ std::vector<std::string> Economy::report(const Month& m) const {
             bought += std::string(k ? "; " : " ") + low(kAbroadName[k]) + " " + number(m.spent[k] / 1000);
             if (m.spent[k] * 100 < m.wanted[k] * 93) lacking += (lacking.empty() ? "" : ", ") + low(kAbroadName[k]) + " " + std::to_string(100 - 100 * m.spent[k] / std::max<int64_t>(1, m.wanted[k]));
         }
-        say("Foreign exchange, million Reichsmark: exports earned " + number(m.earned / 1000) + ". It went to" + bought + ". The Reichsbank has " + number(m.exchange / 1000) + " in gold and foreign money." + (lacking.empty() ? "" : " Of every hundred parts that were wanted there was no money for: " + lacking + "."));
+        int64_t dear = 0, had = 0;
+        for (int k = 0; k < kAbroad; ++k) dear += m.freeWanted[k], had += m.freeSpent[k];
+        say("Trade, million Reichsmark: exports earned " + number(m.earned / 1000) + ", but only " + number(m.freeEarned / 1000) + " in currency that buys everywhere; the rest is goods against goods, land by land. It went to" + bought + ". In free currency " + number(dear / 1000) + " were asked for and " + number(had / 1000)
+            + " paid. The Reichsbank has " + number(m.exchange / 1000) + " in gold and foreign money; " + (m.clearing >= 0 ? "other countries owe us " : "we owe other countries ") + number(std::llabs(m.clearing) / 1000) + " in clearing." + (lacking.empty() ? "" : " Of every hundred parts that were wanted nothing came for: " + lacking + "."));
         say("The forces cost " + number(m.outlay / 1000) + " million Reichsmark. What they have cost above the taxes since the start, in bills and loans: " + number(m.debt / 1000000) + " thousand million. Prices stand at " + std::to_string(m.prices / 10) + " per cent of the start, held down by decree.");
         if (m.month >= monthOf(dayOf({1938, 4, 1}))) say("What the state and its helpers take from Jews in these months, the fine, the businesses, the savings of those who flee, is in no figure of this report. The real budget had it, and the arms it paid for were bought with it as well.");
-        say("Without work: " + million(m.idle) + ". Trained men at home who can be called up: " + million(m.reserve) + ".");
+        say("Without work, by the count of the labour exchanges: " + million(m.idle) + ". Not in the count: " + number(m.labour) + " men in the labour service, " + number(m.courses) + " in the short courses of the army, and the soldiers; the women who gave up their work for a marriage loan; and the Jews who were driven out of theirs.");
+        say("At home and to be called up: " + million(m.reserves[Served]) + " who have served, " + million(m.reserves[Half]) + " who had ten weeks, " + million(m.reserves[Old]) + " soldiers of the old war. The army has " + number(m.officers) + " officers, " + percent(m.led) + " of what the General Staff reckons with" + (m.led < 700 ? "; new divisions learn slowly for want of them." : "."));
+        std::string owed;
+        for (int u = 0; u < kUses; ++u) if (m.quota[u] > 0 && m.arrears[u] * 4 > m.quota[u]) owed += (owed.empty() ? "" : ", ") + low(kUseName[u]) + " " + kt(m.arrears[u]);
+        say(m.rationed ? "Steel is given out by quotas." + (owed.empty() ? "" : " Promised and not delivered, thousand tonnes: " + owed + ".") : "Steel is not rationed yet: half of it goes to whoever has ordered, whatever the plan says.");
     }
     say("Army " + million(m.service[Army]) + ", air force " + million(m.service[Air]) + ", navy " + million(m.service[Navy]) + "; " + number(m.divisions) + " divisions, " + number(m.forming) + " forming. Called up "
         + number(m.called) + (m.weak ? " (" + number(m.weak) + " of them under 19 or over 40, half of whom cannot go to the front)" : "") + ", killed or missing " + number(m.dead) + ", wounded " + number(m.hurt) + ".");

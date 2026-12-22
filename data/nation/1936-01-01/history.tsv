@@ -23,7 +23,24 @@ outlay	1937-01	1937-12	904.167	MRM	GHDI	high
 outlay	1938-01	1938-12	1291.667	MRM	GHDI	high	
 idle	1936-01	1936-12	1.593	million	SJB39	high	Mean of the month ends
 idle	1937-01	1937-12	0.912	million	SJB39	high	
-idle	1938-01	1938-12	0.429	million	SJB39	high	
+idle	1936-01	1936-01	2.52	million	SJB39	high	End of the month; the old Reich
+idle	1936-04	1936-04	1.763	million	SJB39	high	End of the month; the old Reich
+idle	1936-07	1936-07	1.17	million	SJB39	high	End of the month; the old Reich
+idle	1936-09	1936-09	1.035	million	SJB39	high	End of the month; the old Reich
+idle	1936-12	1936-12	1.479	million	SJB39	high	End of the month; the old Reich
+idle	1937-01	1937-01	1.853	million	SJB39	high	End of the month; the old Reich
+idle	1937-04	1937-04	0.961	million	SJB39	high	End of the month; the old Reich
+idle	1937-07	1937-07	0.563	million	SJB39	high	End of the month; the old Reich
+idle	1937-09	1937-09	0.469	million	SJB39	high	End of the month; the old Reich
+idle	1937-12	1937-12	0.995	million	SJB39	high	End of the month; the old Reich
+idle	1938-01	1938-01	1.052	million	SJB39	high	End of the month; the old Reich
+idle	1938-02	1938-02	0.946	million	SJB39	high	End of the month; the old Reich
+officers	1937-10	1937-10	16.6	thousand	OOB	medium	12,000 regular ones and 4,595 recalled
+officers	1938-11	1938-11	20.8	thousand	OOB	high	
+held.tanks	1938-09	1938-09	2608	pieces	OOB	medium	1 October 1938
+held.fighting	1938-09	1938-09	3194	pieces	OOB	medium	Combat aircraft on 1 October 1938
+divisions	1938-09	1938-09	46	divisions	OOB	medium	Active divisions on 1 October 1938
+service.army	1939-07	1939-07	0.73	million	OOB	medium	
 exchange	1936-12	1936-12	72.2	MRM	RITSCHL	high	
 exchange	1937-12	1937-12	76.3	MRM	RITSCHL	high	
 exchange	1938-12	1938-12	76.2	MRM	RITSCHL	high	

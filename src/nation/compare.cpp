@@ -31,7 +31,10 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     const std::string a = s.substr(0, dot), b = dot == std::string::npos ? "" : s.substr(dot + 1);
     int mat = -1;
     for (int i = 0; i < kMats; ++i) if (b == kMatId[i]) mat = i;
-    if (s == "steel") v = double(m.made[Steel]) / 1e6;
+    if (s == "held.tanks" || s == "held.fighting") {           // all tanks; the aircraft that fight
+        const bool t = b == "tanks";
+        for (size_t i = 0; i < d.designs.size(); ++i) if (const int k = d.designs[i].kind; t ? k >= LightTank && k <= TankHunter : k >= Fighter && k <= DiveBomber) v += double(m.held[i]) / 1000;
+    } else if (s == "steel") v = double(m.made[Steel]) / 1e6;
     else if (s == "ammo") for (int64_t x : m.shells) v += double(x) / 1e6;
     else if (s == "shells") for (int64_t x : m.shellStock) v += double(x) / 1e6;
     else if (a == "made" && mat >= 0) v = double(m.made[mat]) / 1e6;
@@ -50,6 +53,18 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "food.taken") { for (int64_t x : m.food) v += double(x) / 1e6; }
     else if (s == "idle") v = double(m.idle) / 1e6;
     else if (s == "reserve") v = double(m.reserve) / 1e6;
+    else if (s == "officers") v = double(m.officers) / 1e3;
+    else if (s == "led") v = double(m.led) / 10;
+    else if (s == "courses") v = double(m.courses) / 1e3;
+    else if (s == "rationed") v = double(m.rationed);
+    else if (s == "ordered") v = double(m.ordered) / 1e6;
+    else if (a == "work") {                                     // who works where, Germans and others
+        static const char* const id[kPools] = {"farm", "base", "arms", "build", "transport", "civil"};
+        for (int p = 0; p < kPools; ++p) if (b == id[p]) v = double(m.men[p] + m.women[p] + m.foreign[p]) / 1e6;
+    } else if (a == "need") v = double(m.hands[b == "base"]) / 1e6;
+    else if (s == "arrears") { for (int64_t x : m.arrears) v += double(x) / 1e6; }
+    else if (s == "free") v = double(m.freeEarned) / 1e3;
+    else if (s == "clearing") v = double(m.clearing) / 1e3;
     else if (s == "exports") v = double(m.earned) / 1e3;
     else if (s == "imports") { for (int64_t x : m.spent) v += double(x) / 1e3; }
     else if (s == "exchange") v = double(m.exchange) / 1e3;

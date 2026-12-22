@@ -84,7 +84,7 @@ bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
         : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps
-        : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "income" ? &d.income : nullptr;
+        : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});
@@ -204,6 +204,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (a == "stock" && (n = pick(kMatId, b)) >= 0) to = &d.stock[n];
         if (a == "shells" && (n = pick(kShellId, b)) >= 0) to = &d.shells[n];
         if (a == "capacity" && (n = pick(kPlantId, b)) >= 0 && n < kPlants) to = &d.capacity[n];
+        if (a == "norm" && (n = pick(kPlantId, b)) >= 0 && n < kPlants) to = &d.norm[n];
         if (a == "floor" && (n = pick(kShopId, b)) >= 0) to = &d.floor[n];
         if (a == "men" && (n = pick(kPoolId, b)) >= 0) to = &d.men[n];
         if (a == "women" && (n = pick(kPoolId, b)) >= 0) to = &d.women[n];
@@ -221,6 +222,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!all("stock", d.stock, kMats) || !all("shells", d.shells, kShells) || !all("capacity", d.capacity, kPlants) || !all("floor", d.floor, kShops) || !all("men", d.men, kPools) || !all("women", d.women, kPools)
         || !all("foreign", d.foreignShare, kPools) || !all("service", d.service, kServices)) return false;
     for (int i = 0; i < kPlants; ++i) if (d.capacity[i] <= 0) { error = folder + "/start.tsv: capacity of " + kPlantId[i] + " must be more than nothing"; return false; }
+    for (int i = 0; i < kPlants; ++i) if (!d.norm[i]) d.norm[i] = d.capacity[i];
 
     if (!open("designs.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -255,7 +257,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
         for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * 1e6));
-        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price"));
+        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
         d.routes.push_back(r);
     }
 
@@ -269,7 +271,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!open("types.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Type y;
-        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0, y.wave = t.number(i, "wave") != 0, y.air = t.at(i, "service") == "air";
+        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0, y.wave = int(t.number(i, "wave")), y.air = t.at(i, "service") == "air";
         std::istringstream in(t.at(i, "equipment"));
         for (std::string w; in >> w;) {
             size_t eq = w.find('=');

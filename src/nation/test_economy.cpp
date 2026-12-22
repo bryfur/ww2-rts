@@ -506,10 +506,31 @@ int main(int, char** argv) {
         // No exports, no imports. Metals alone, and people feel it. No army, no divisions.
         auto other = [&](Keys keys, int until) { return run(p, until, [&](Economy& x) { for (auto& k : keys) set(x.policy, D, k.first, k.second); }); };
         const int late = dayOf({1938, 1, 2});
-        const Economy base = run(p, late), none = other({{"steel.export", 0}}, late), metals = other({{"abroad.metals", 900}, {"abroad.oil", 1}, {"abroad.food", 1}, {"abroad.fibres", 1}, {"abroad.rest", 900}}, late), few = other({{"callup.army", 1000}}, late);
+        const Economy base = run(p, late), none = other({{"steel.export", 0}}, late), metals = other({{"abroad.ore", 900}, {"abroad.metals", 900}, {"abroad.oil", 1}, {"abroad.food", 1}, {"abroad.fibres", 1}, {"abroad.rest", 900}}, late), few = other({{"callup.army", 1000}}, late);
         check(sum(none, "imports", 1937) < sum(base, "imports", 1937) * .7, say("without exports: imports %.0f, not %.0f", sum(none, "imports", 1937), sum(base, "imports", 1937)));
         check(sum(metals, "comfort", 1936) < sum(base, "comfort", 1936) - 12 * 8, say("metals and machines first: life %.0f, not %.0f", sum(metals, "comfort", 1936) / 12, sum(base, "comfort", 1936) / 12));
         check(few.strength(Army) < base.strength(Army) - 200000, "who calls up nobody has a small army");
+        // Free currency can be had, at a loss. Officers cannot be had in a hurry. Short courses make the reserve.
+        const Economy dumped = other({{"freeexport", 250}}, late);
+        check(sum(dumped, "free", 1937) > sum(base, "free", 1937) * 1.8 && sum(dumped, "exports", 1937) < sum(base, "exports", 1937) * .92, say("sold for free currency: %.0f million, not %.0f", sum(dumped, "free", 1937), sum(base, "free", 1937)));
+        const int two = dayOf({1938, 3, 2});
+        const Economy school = other({{"cadets", 5000}}, two), usual = run(p, two), untaught = other({{"courses", 0}}, war);
+        check(school.month(monthOf(late) - 2)->officers < usual.month(monthOf(late) - 2)->officers + 100 && school.officers() > usual.officers() + 500, "more cadets are officers two years later, and not before");
+        check(double(e.strength(Army) - untaught.strength(Army)) > 500000, say("without short courses the army that mobilises is smaller by %.0f thousand", double(e.strength(Army) - untaught.strength(Army)) / 1000));
+        // Steel is rationed when there are more orders than steel, whenever that is; and what was promised and did not come is owed.
+        auto rationed = [&](const Economy& x) { for (auto& m : x.months()) if (m.rationed) return m.month; return 999; };
+        Files poor = p;
+        poor.data = std::make_shared<Data>(D), poor.data->capacity[Steelworks] = D.capacity[Steelworks] * 8 / 10;
+        Files rich = p;
+        rich.data = std::make_shared<Data>(D), rich.data->capacity[Steelworks] = D.capacity[Steelworks] * 14 / 10, rich.data->stock[Ore] *= 10;
+        const int a1 = rationed(run(poor, late)), a2 = rationed(base), a3 = rationed(run(rich, late));
+        std::printf("Steel is rationed from %s; with four fifths of the works from %s, with more works and ore from %s.\n", monthName(a2).c_str(), monthName(a1).c_str(), a3 == 999 ? "no month until 1938" : monthName(a3).c_str());
+        check(a1 <= a2 && a2 < a3 && a2 > 4 && a2 < 20, "the rationing of steel follows the orders, not the calendar");
+        const Economy cut = run(p, dayOf({1937, 6, 2}), [&](Economy& x) { if (x.today() > dayOf({1937, 1, 1})) x.route(D.route("lulea"), false), x.route(D.route("narvik"), false); }), whole = run(p, dayOf({1937, 6, 2}));
+        double owed = 0, usually = 0;
+        for (int u = 0; u < kUses; ++u) owed += double(cut.arrears(u)) / 1e6, usually += double(whole.arrears(u)) / 1e6;
+        check(owed > usually, say("Swedish ore stays away: owed in steel, thousand tonnes, %.0f, not %.0f", owed, usually));
+        check(e.month(monthOf(dayOf({1937, 1, 1})))->idle > e.month(monthOf(dayOf({1936, 9, 1})))->idle, "frost puts builders out of work");
         // Every month has its record, and the reckoning of a war that began here knows them.
         std::set<int> told;
         for (auto& x : D.facts) if (x.by.empty()) told.insert(x.month);

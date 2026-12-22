@@ -2,7 +2,7 @@
 # Sources: ../sources.tsv; ours marks figures we made up, most of them by scaling what stood in 1939 to what was made in 1936.
 key	value	unit	source	confidence	note
 stock.coal	12000	kt	ours	low	Invented
-stock.ore	2300	kt	ours	low	Iron content; 2.5 Mt at the end of 1938 (LONG_STEEL), three months of use before that
+stock.ore	1300	kt	ours	low	Iron content; 2.5 Mt at the end of 1938 (LONG_STEEL). What lay there in 1936 is ours: so much that want of ore holds the works back in 1937, as it did
 stock.steel	500	kt	ours	low	Invented
 stock.copper	60	kt	ours	low	Three months of use: ours
 stock.aluminium	15	kt	ours	low	Two months of output: ours
@@ -21,7 +21,7 @@ shells.flak	3	kt	ours	low
 shells.bombs	4	kt	ours	low	
 capacity.mines	19300	kt	SJB39	medium	Hard coal equivalent: ours, from coke and briquettes of 1936 against 1938 (35.8 and 43.6 Mt; 36.1 and 44.1) and 1939/40
 capacity.oremines	180	kt	LONG_STEEL	high	Iron content: 2.26 Mt in 1936
-capacity.steelworks	1800	kt	SJB39	medium	18.8 Mt were made in 1936. In 1937 the works ran at 83 per cent for want of ore (MURRAY)
+capacity.steelworks	1930	kt	MURRAY	medium	In 1937 the works ran at 83 per cent for want of ore (MURRAY): 19.4 Mt made (SJB39), 23.3 Mt a year at full work
 capacity.synthetic	42	kt	PW_FUEL	low	1.6 Mt in 1938 with benzol; how much of it stood in 1936 is ours
 capacity.refinery	150	kt	ours	low	
 capacity.buna	0.1	kt	ours	low	A trial plant: 1 kt in the year
@@ -38,9 +38,9 @@ floor.civil	560	MRM	ours	low
 men.farm	4350	thousand	SJB39	low	Old Reich. 16.19 million insured workers and employees at the end of January 1936, 5.15 million of them women; with farm families and people who work for themselves by our reckoning
 men.base	1050	thousand	ours	low	
 men.arms	2150	thousand	ours	low	
-men.build	1350	thousand	ours	low	In winter
+men.build	700	thousand	ours	low	In winter
 men.transport	1620	thousand	ours	low	
-men.civil	6900	thousand	ours	low	
+men.civil	7550	thousand	ours	low	
 women.farm	4750	thousand	ours	low	
 women.base	80	thousand	ours	low	
 women.arms	370	thousand	ours	low	
@@ -62,7 +62,7 @@ powder_per_shell	260		USSBS_PE	low	Thousandths of the weight. Capacity against o
 copper_home	7.5	kt	SJB39	low	Mines and scrap
 copper_civil	12	kt	ours	low	
 rubber_civil	4.4	kt	ours	low	82.7 kt were imported in 1936 (SJB37)
-ore_per_steel	605		LONG_STEEL	medium	(Imports and ore dug) over steel: 0.57, 0.62 and 0.61 in 1936 to 1938
+ore_per_steel	595		LONG_STEEL	medium	(Imports and ore dug) over steel: 0.57, 0.62 and 0.61 in 1936 to 1938
 lean_ore	330		LONG_STEEL	medium	Thousandths of the ore smelted that came from German mines in 1939. They hold 20 to 30 per cent of iron and take up to half as much coke and furnace again
 lean_loss	600		ours	low	Thousandths of steel output lost for each whole of the burden beyond that; it puts 1940 where it was
 rolled	720		ours	low	Thousandths of raw steel that leave the rolling mills; the rest goes back as scrap
@@ -182,7 +182,37 @@ squadrons_bombers	500		ours	low
 squadrons_dive_bombers	60		ours	low	
 squadrons_transports	150		ours	low	
 idle	2508	thousand	SJB39	high	Unemployed at the end of December 1935; 1,592,655 in the mean of 1936, 912,312 of 1937, 429,461 of 1938
-reserve	1950	thousand	ours	low	Trained men at home: soldiers of the war of 1914 who are not yet 45, and the volunteers of 1933 to 1935 (OVERY and WP_WEHR have 3.7 million in the army in 1939)
+reserve	1450	thousand	ours	low	Soldiers of the war of 1914 who are not yet 45 and can be spared
+reserve_served	150	thousand	OOB	low	Volunteers of the Reichswehr and of 1933 to 1935: 100,000 to 200,000 (armies_1936.tsv)
+officers	9900		OOB	medium	6,553 regular ones on 15 October 1935, 3,073 recalled old ones on 1 November (officers.tsv)
+reserve_officers	44000		ours	low	Officers of the old war who have reported again; 48,756 of the reserve in August 1939 (OOB)
+cadets	1600		OOB	high	A year; two years to a commission
+officers_other	155		ours	low	A month. 65 are old officers recalled: 3,073 in 1935, 6,009 in 1939 (OOB). 90 come from the ranks, the police and the special branches: ours, from what is left between the counts of 1935 and 1937
+officers_lost	17		OOB	high	200 a year
+officers_of_class	35		ours	low	Of a thousand men who go home, those who become officers of the reserve
+officers_joined	29		OOB	medium	Of a thousand soldiers of an annexed country: 1,600 of the 55,000 of Austria
+officers_peace	44		OOB	high	Of a thousand men: the General Staff's reckoning of June 1936, 33,950 for 763,000
+officers_war	22		OOB	high	The mobilisation plan had 99,000 for 4,556,000
+winter_build	650		ours	low	Thousandths of the building that stops in the hardest frost: from the unemployed of January and July (SJB39)
+trades_hire	35		ours	low	Thousandths of those without work
+aircraft_worn	32		ours	low	Thousandths of the combat aircraft that crash or are worn out in a month of peace
+aircraft_retired	45		ours	low	And of a model no longer built that go to the schools
+ration_at	1100		ours	low	Steel is rationed when for two months a tenth more is ordered than there is, thousandths
+hired_of	10		ours	low	One of so many who look for work fits what is offered in a month
+export_free	90		ours	low	Thousandths of the exports that are paid in free currency. 6 to 7 per cent of all trade in 1935 (FRUS35), and sterling under the payments agreement with Britain; ours
+export_dumped	1000		ours	low	What each mark more of it costs
+free_metals	300		ours	low	Thousandths that only free currency buys: nickel, tin, tungsten
+free_food	90		ours	low	Fats and fodder from overseas
+free_fibres	90		ours	low	American cotton, Australian wool
+free_rest	40		ours	low	
+swap_dearer	1250		ours	low	What costs a mark abroad costs so much in clearing, thousandths
+swap_food	700		ours	low	Thousandths that can be had in clearing instead
+swap_fibres	500		ours	low	
+swap_ore	300		ours	low	
+swap_oil	200		ours	low	Romania sells more, at a price
+swap_metals	300		ours	low	
+swap_rubber	100		ours	low	
+swap_rest	800		ours	low	
 class_serving	250	thousand	ours	low	The class of 1914, called up in November 1935
 class_age	2		ours	low	Months it has served
 exchange	87.7	MRM	RITSCHL	high	Gold and foreign exchange of the Reichsbank at the end of 1935; 72.2, 76.3 and 76.2 at the end of the next three years
@@ -193,7 +223,7 @@ abroad_fibres	118	MRM	SJB39	medium	1,208 million in 1936 for textile raw materia
 abroad_rest	68	MRM	ours	low	What is left of 4,218 million
 abroad_grows	420		ours	low	How much more is wanted from abroad when all have work, thousandths: imports rose by 29 per cent in 1937
 soldier_costs	330		ours	low	Reichsmark a month for a man: pay, food, clothing, quarters
-fort_costs	2150		ours	low	Reichsmark of work for the forces with each tonne of steel for building: barracks, airfields, later the Westwall
+fort_costs	2700		ours	low	Reichsmark of work for the forces with each tonne of steel for building: barracks, airfields, later the Westwall
 credit	260	MRM	ours	low	What savings banks, insurance and the money market take up a month without prices moving
 price_weight	30000000		ours	low	
 war.copper_home	8.4	kt	SCHERNER	high	Once war has come: ../start.tsv
@@ -223,3 +253,5 @@ war.squadrons_heavy_fighters	400		ours	low	Once war has come: ../start.tsv
 war.squadrons_bombers	1300		ours	low	Once war has come: ../start.tsv
 war.squadrons_dive_bombers	400		ours	low	Once war has come: ../start.tsv
 war.squadrons_transports	500		ours	low	Once war has come: ../start.tsv
+norm.synthetic	122	kt	USSBS_OIL	high	The works of 1939, by which hands and fertiliser are measured: ../start.tsv
+norm.powder	26.5	kt	USSBS_PE	medium	The works of 1939, by which hands and fertiliser are measured: ../start.tsv

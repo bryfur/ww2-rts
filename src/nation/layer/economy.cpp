@@ -257,7 +257,8 @@ private:
         tabs_.push_back({"Aircraft", "What the aircraft works and the shipyards build. A ship laid down now is handed over in ten months or more.", {models("Aircraft works", {PlaneShop}), models("Shipyards", {Shipyard}), models("Railway works", {RailShop})}});
         tabs_.push_back({"Guns", "What the weapon and vehicle works build.", {models("Weapon works", {GunShop}), models("Vehicle works", {TruckShop})}});
         tabs_.push_back({"Shells", "What the ammunition works fill, by weight.", {all("Ammunition", "shells.", shell, kShellName, kShells)}});
-        tabs_.push_back({"Trade", "Before the war raw materials and food are bought with what exports earn. There is never enough for all. Steel given to exports earns more of it; so does cotton and wool, which go out again as cloth.", {{"Foreign exchange", true, {{"Ore, metals and rubber", "abroad.metals"}, {"Oil", "abroad.oil"}, {"Food", "abroad.food"}, {"Cotton, wool, hides, timber", "abroad.fibres"}, {"Everything else", "abroad.rest"}}}, {"Service", false, {{"Months with the colours", "term", 36, 1, ""}}}}});
+        tabs_.push_back({"Trade", "Before the war raw materials and food are bought with what exports earn. There are two purses: free currency buys everywhere, and there is little of it; all else is goods against goods, land by land. What free currency lacks can in part be had there, dearer.", {{"What is bought first", true, {{"Food and fodder", "abroad.food"}, {"Cotton, wool, hides, timber", "abroad.fibres"}, {"Iron ore", "abroad.ore"}, {"Oil", "abroad.oil"}, {"Copper, other metals", "abroad.metals"}, {"Rubber", "abroad.rubber"}, {"Everything else", "abroad.rest"}}}, {"What is sold", false, {{"For free currency, at a loss", "freeexport", 400, 5, "‰"}}}}});
+        tabs_.push_back({"Service", "Before the war a class is called up each October. Two years make better soldiers and half as many reservists. Short courses make men who can hold a rifle. A cadet is a lieutenant after two years, whatever is ordered later.", {{"The colours", false, {{"Months a class serves", "term", 36, 1, ""}, {"Taught for ten weeks, a month", "courses", 60000, 1000, ""}, {"Cadets taken in, a year", "cadets", 6000, 100, ""}}}}});
         Tab fuel{"Fuel", "Each day's issue of fuel. More for the army is less for farms and lorries at home.", {}};
         fuel.groups.push_back(all("Petrol", "fuel.petrol.", claim, claimName, kClaims));
         fuel.groups.push_back(all("Diesel oil", "fuel.diesel.", claim, claimName, kClaims));
@@ -282,10 +283,10 @@ private:
     bool available(const std::string& key) const {
         if (key.rfind("mix.", 0) != 0) return true;
         int i = book().data->design(key.substr(4));
-        return i >= 0 && book().data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || book().data->designs[size_t(i)].from > -365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
+        return i >= 0 && book().data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || book().data->designs[size_t(i)].from > book().data->begins - 365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
     }
 
-    bool hidden(size_t tab) const { return std::string_view(tabs_[tab].name) == "Trade" && !eco().peace(); }
+    bool hidden(size_t tab) const { return (std::string_view(tabs_[tab].name) == "Trade" || std::string_view(tabs_[tab].name) == "Service") && !eco().peace(); }
 
     // The ends of a dial. Nobody is called up before his seventeenth year is over.
     static int64_t floorOf(const Dial& x) { return x.unit[0] == 'y' || x.unit[0] == 'Y' ? 1890 : 0; }

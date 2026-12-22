@@ -42,7 +42,10 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
     {
         const size_t vi = up16(vb), vt = vi + up16(ib);
         Buffer s = gpu.buffer(vt + tb, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-        good = pack_.read(Pack::Vertices, 0, s.map) && pack_.read(Pack::Indices, 0, s.map + vi) && (!pb || pack_.read(Pack::Poses, 0, s.map + vt + ap));
+        // Unpacking reads what it has just written, and staging memory is very slow to read: so by way of ordinary memory.
+        std::vector<uint8_t> own(std::max({vb, ib, pb}));
+        auto get = [&](Pack::Large l, size_t n, size_t to) { return !n || (pack_.read(l, 0, own.data()) && std::memcpy(s.map + to, own.data(), n)); };
+        good = get(Pack::Vertices, vb, 0) && get(Pack::Indices, ib, vi) && get(Pack::Poses, pb, vt + ap);
         const Tables t{tables_.address + am, tables_.address + al, tables_.address + ao, tables_.address + ap, vertices_.address};
         std::memcpy(s.map + vt, &t, sizeof t), std::memcpy(s.map + vt + am, shapes.data(), mb), std::memcpy(s.map + vt + al, pack_.levels.data(), lb), std::memcpy(s.map + vt + ao, pack_.parts.data(), ob);
         gpu.now([&](VkCommandBuffer c) {
@@ -52,14 +55,19 @@ bool Models::init(Gpu& gpu, const std::string& file, VkDescriptorSetLayout land,
         });
         gpu.destroy(s);
     }
-    // The pages, a few at a time: several threads unpack them straight into one staging buffer.
+    // The pages, a few at a time, by several threads.
     const uint64_t room = up16(pack_.pageBytes());
     const uint32_t both = pack_.pages * 2, some = std::min(both, 16u);
     Buffer s = gpu.buffer(room * some, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
     for (uint32_t from = 0; from < both && good; from += some) {
         const uint32_t n = std::min(some, both - from);
         std::atomic<uint32_t> next = 0;
-        auto work = [&] { for (uint32_t k; (k = next++) < n;) if (!pack_.read((from + k) & 1 ? Pack::Surface : Pack::Base, (from + k) / 2, s.map + room * k)) good = false; };
+        auto work = [&] {
+            std::vector<uint8_t> own(room);
+            for (uint32_t k; (k = next++) < n;)
+                if (pack_.read((from + k) & 1 ? Pack::Surface : Pack::Base, (from + k) / 2, own.data())) std::memcpy(s.map + room * k, own.data(), room);
+                else good = false;
+        };
         std::vector<std::thread> crew;
         for (uint32_t i = 1; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 8u); ++i) crew.emplace_back(work);
         work();

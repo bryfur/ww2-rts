@@ -18,6 +18,7 @@ void main() {
     vec4 b = texture(base, vUv), s = texture(surface, vUv);
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
+    if (!gl_FrontFacing && kind != TREE) n = -n;            // the inside of a shield or a tilt
 #ifdef CUT
     if (kind == TREE) {                                     // leaves fall in their order; what is left are twigs
         float bare = 1.0 - leaves(frame.season + 0.25 * (float(i.tint & 0xffu) / 255.0 - 0.5));
@@ -29,7 +30,7 @@ void main() {
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(i.paint)), mask);
-    c = dyed(c, unpackUnorm4x8(i.tint));
+    c = dyed(c, unpackUnorm4x8(i.tint)) * (kind >= HOUSE && kind <= TREE ? 0.80 : 0.62);        // the game's picture is brighter than the light they are painted in
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
     float burnt = float(i.state >> 16 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
@@ -54,7 +55,7 @@ void main() {
     float g = 0.25 / (mix(l, 1.0, a2 * 0.5 + 0.25) * mix(nv, 1.0, a2 * 0.5 + 0.25));
     col += frame.sunlit * reached * l * f * min(a2 / (d * d) * g, 4.0);
     vec3 mirror = reflect(-v, n);
-    vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, max(mirror.z, 0.0)), 1.0 - rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
+    vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
     col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0)) * corner * 0.8;
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.40, 0.42, 0.12) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves

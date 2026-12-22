@@ -67,6 +67,8 @@ void main() {
         vTone.a = 1.0;
     }
     vPos = i.at + r * p * i.scale;
+    // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
+    if (sun == 1u) vPos -= frame.sun * i.scale * clamp(0.022 * max(m.ext.x, m.ext.y), 0.03, 0.18);
     vNormal = r * n;
     vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), float(l.page));
     vWho = gl_InstanceIndex;

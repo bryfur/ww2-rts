@@ -123,6 +123,28 @@ def silhouette(p, axis, lo, size, n=96):
         grid[a[1]:b[1], a[0]:b[0]] |= ((e >= -0.6).all(0) | (e <= 0.6).all(0))[:n, :n]
     return grid
 
+def inside_out(p):
+    """Share of the surface that belongs to closed pieces whose faces look inwards."""
+    v = np.round(p.reshape(-1, 3) * 2000).astype(np.int64)
+    _, ids = np.unique(v[:, 0] << 42 ^ (v[:, 1] & 0x1fffff) << 21 ^ (v[:, 2] & 0x1fffff), return_inverse=True)
+    t = ids.reshape(-1, 3); root = np.arange(ids.max() + 1)
+    for _ in range(64):                                         # pieces: every point takes the least number among its neighbours
+        low = root[t].min(1); new = root.copy()
+        for k in range(3): np.minimum.at(new, t[:, k], low)
+        new = new[new]
+        if (new == root).all(): break
+        root = new
+    piece = root[t[:, 0]]
+    q = p.reshape(-1, 3, 3).astype(np.float64)
+    g = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+    n = piece.max() + 1
+    area, open_ = np.bincount(piece, np.linalg.norm(g, axis=1), n), np.zeros(n)
+    for k in range(3): open_ += np.bincount(piece, g[:, k], n) ** 2
+    mid = np.stack([np.bincount(piece, q[:, :, k].mean(1), n) for k in range(3)], 1) / np.maximum(np.bincount(piece, minlength=n), 1)[:, None]
+    volume = np.bincount(piece, ((q[:, 0] - mid[piece]) * g).sum(1), n)
+    wrong = (volume < 0) & (np.sqrt(open_) < 0.05 * area)       # closed: its faces add up to nothing
+    return area[wrong].sum() / max(area.sum(), 1e-9)
+
 def wider(g): return g | np.roll(g, 1, 0) | np.roll(g, -1, 0) | np.roll(g, 1, 1) | np.roll(g, -1, 1)
 
 def check(m, raws):
@@ -138,6 +160,7 @@ def check(m, raws):
         size = np.linalg.norm(g, axis=1)
         off = ((g * r['n'].reshape(-1, 3, 3).sum(1)).sum(1) < 0) & (size > 1e-7)
         if off.mean() > (0.02 if i < 2 else 0.1) and kind != 'tree': bad(f'{name}_{i}: {off.mean():.0%} of the triangles face against their normals')
+        if i < 2 and kind != 'tree' and (w := inside_out(r['p'])) > 0.01: bad(f'{name}_{i}: {w:.0%} of the surface is inside out (turn its faces outwards)')
         if (size < 1e-9).mean() > 0.03: bad(f'{name}_{i}: {(size < 1e-9).sum()} empty triangles')
     whole = [silhouette(raws[0]['p'], a, lo, (hi - lo).max()) for a in range(3)]
     for i, least in ((1, 0.94), (2, 0.87), (3, 0.72)):

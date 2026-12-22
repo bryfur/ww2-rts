@@ -73,7 +73,7 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
 Battle Battle::believed(Side side) const {
     Battle b;
     b.ground = ground, b.companies = companies, b.battalions = battalions, b.rail = rail, b.weather = weather, b.smokes = smokes;
-    b.tick = tick, b.seed = seed, b.without = without;
+    b.tick = tick, b.seed = seed, b.without = without, b.beats = 1;                          // map games are played in whole minutes
     for (const FireTask& f : fires) if (f.side == side) b.fires.push_back(f);
     for (const Strike& s : strikes) if (s.side == side && s.tick >= tick) b.strikes.push_back(s);
     // The enemy's own list goes; what is known of him comes back in as strangers.
@@ -139,7 +139,7 @@ int Battle::lay(const Headquarters& h, int index, const Option& plan, int game) 
 
 int Battle::toil() const {
     int shots = 0;
-    for (int8_t f : work_.fired) shots += f;
+    for (int i : work_.active) shots += companies[size_t(i)].fired;
     return 5 + inContact() / 5 + 2 * shots;
 }
 

@@ -196,6 +196,10 @@ struct Hulk { int32_t x, y; int company, kind, number, since; bool wrecked; };  
 
 // ---- A company ------------------------------------------------------------------------------------------------
 enum class State : uint8_t { Ready, Stalled, Withdrawing, Routed, Gone };
+// Words called to a company on the spot. They reach it in seconds, change how it does what it is doing, and wear off by
+// themselves after ten minutes: it does not have to be released.
+enum class Word : uint8_t { None, Halt, Down, Push, FireAt, Smoke, Back };       // Back: to the nearest cover behind it
+constexpr int kWordLasts = 10;                                  // minutes
 
 struct Company {
     std::string name;
@@ -229,7 +233,16 @@ struct Company {
     // For drawing, one minute at a time: where a battery put its shells when that was not simply its target. Metres.
     int32_t aimX = 0, aimY = 0;
     bool aimed = false, aimSmoke = false;
-    int lost = 0;                                               // men lost in the last minute
+    int lost = 0;                                               // men lost in its last minute
+    // The minute under way; its own minutes begin at beat id mod 6.
+    int8_t press = 0;                                           // sixteenths of suppression
+    struct { int16_t lost = 0, machines = 0; int32_t noise = 0, flank = 0; } since;
+    Word word = Word::None;
+    int wordUntil = 0, wordAt = -1;                             // tick; the company to fire at
+    struct { Order order = Order::Hold; int32_t x = 0, y = 0; } resume;      // what it was doing before it was called back, metres
+    int8_t candles = 2;                                         // smoke candles left
+    struct { Word word = Word::None; int at = -1, target = -1; } call;       // a word on its way; seconds since midnight
+    bool under(Word w, int tick) const { return word == w && tick < wordUntil; }
     bool held = false;                                          // under direct orders: its headquarters leaves it alone
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
@@ -246,6 +259,11 @@ struct Event {
     int side = -1;                                              // of a headquarters or aircraft, which are neither; and where, metres
     int32_t x = 0, y = 0;
 };
+
+// Fire in the air. A company aims once a minute; what comes of it lands over the beats that follow, so whoever has a volley
+// here is firing now, and at whom. Where x, y and spread are set it is laid on a place and not on a company.
+struct Volley { int shooter, target, weapon; int32_t men, noise, flank; int left; int32_t x = 0, y = 0; int spread = 0; };      // left: beats
+struct Hit { int shooter, target, weapon, kind; bool wrecked; int crew, in; };  // a vehicle about to be put out of action, in so many beats
 
 class Battle {
 public:
@@ -265,6 +283,9 @@ public:
     Tally tally[20];                                            // by weapon, then by these
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
     int tick = 0;                                               // minutes since midnight, 1 September 1939
+    int beat = 0, beats = 6;                                    // within the minute; ten seconds each
+    std::vector<Volley> volleys;
+    std::vector<Hit> landing;
     uint64_t seed = 1;
     std::string scene;                                          // which ground this is fought on, for loading
 
@@ -273,7 +294,9 @@ public:
     uint32_t without = 0;
 
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
-    void step();
+    void step();                                                // to the end of the minute
+    void pulse();                                               // one beat
+    int seconds() const { return tick * 60 + beat * 60 / beats; }
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;
@@ -282,6 +305,9 @@ public:
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
     // The player's orders: player.cpp
     void tell(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);       // held from now on; goes on as before until the order is there
+    // A word on the spot. It arrives after callDelay() seconds: a runner takes twice as long as the radio, and fire slows both.
+    void call(int company, Word w, int target = -1);
+    int callDelay(int company) const;
     void release(const std::vector<int>& companies);
     void replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay);       // a whole new plan; what has not changed goes on
     void adopt(int headquarters, const Option& plan);           // carry out what the staff has proposed
@@ -302,23 +328,24 @@ private:
     struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0; int32_t flank = 0; bool overrun = false; };
     // What the scans over many companies read: 16 bytes instead of a whole company.
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
-    struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, spare; };
+    struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: it is held, or orders or a word are on their way
+    // Where shells are wanted this minute; from `asked_` on, by order. Worked out as the minute begins, and kept until it ends.
+    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
+    std::vector<Fire> wanted_;
+    int asked_ = 0;
     // Scratch space, worked out from the state above. Copies of a battle start without it.
     struct Work {
         std::vector<Quick> quick;
         std::vector<int> start, list;                           // companies by square of kSquare
         std::vector<uint8_t> sides, near;                       // by sector: who is there; whose enemies are close
         int sw = 0, sh = 0, zw = 0, zh = 0;
+        bool hush = false;
+        std::vector<int> turn;                                  // of the active ones: whose minute begins with this beat
         std::vector<int> active, march, slot;                   // in contact; elsewhere but moving; company to place in active
         std::vector<Harm> harm;                                 // by place in active
         std::vector<int16_t> spotted;
         std::vector<Smoke> shells;
-        std::vector<int8_t> fired;
-        std::vector<int> targets;
         std::vector<uint8_t> awake;                             // battalions with a company in contact
-        struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
-        std::vector<Fire> fires;                                // where shells are wanted this minute; from `asked` on, by order
-        size_t asked = 0;
         std::vector<int> known;                                 // companies their enemy has seen
         Work() = default;
         Work(const Work&) {}
@@ -333,10 +360,18 @@ private:
     void sort();
     void look();
     void shoot();
+    void aim(int company, float share, int only);
+    void grapple();
     Harm& harm(int company);
     void suffer();
-    void suffer(int company, const Harm& h);
-    void rest(Company& c, int minutes);
+    void strike(int company, const Harm& h);
+    void settle(int company, bool alone);
+    void feed(int company);
+    void waver(int company);
+    static void press(Company& c, float suppression);
+    void heed(int company);
+    void backToCover(int company);
+    void rest(Company& c, int minutes, bool alone = true);
     void move();
     void move(int company, bool contact);
     void command();
@@ -374,7 +409,7 @@ private:
     void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index);
-    const Work::Fire* planned(const Company& battery) const;
+    const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
     bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres
     // Calls f(index, quick) for companies in squares touching the box, until it returns true. Positions in decimetres.

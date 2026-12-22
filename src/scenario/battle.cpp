@@ -98,7 +98,7 @@ int main(int argc, char** argv) {
     unsigned threads = std::thread::hardware_concurrency();
     bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false;
     uint32_t without = 0;
-    int look = 0;
+    int look = 0, beats = 6;
     Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -116,6 +116,7 @@ int main(int argc, char** argv) {
             for (auto& [name, bit] : names) if (n == name) without |= bit;
         }
         else if (a == "--at" && i + 1 < argc) { int h = 0, m = 0; sscanf(argv[++i], "%d:%d", &h, &m), look = h * 60 + m, log = true; }
+        else if (a == "--beats" && i + 1 < argc) beats = std::clamp(atoi(argv[++i]), 1, 60);
         else if (a == "--ticks") ticks = true;
         else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
@@ -135,7 +136,7 @@ int main(int argc, char** argv) {
     auto prepare = [&](const Options& o, sim::Battle& b) {
         Scene s;
         if (!mokra(world, b, s, o)) { fprintf(stderr, "no railway at Mokra in the map data\n"); exit(1); }
-        b.without = without;
+        b.without = without, b.beats = beats;
     };
     if (log) {
         sim::Battle b, end;

@@ -22,6 +22,10 @@ const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // Its seats, those on top of what it is laden with after its own; worked out once.
 const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who);
+// Whether a look is a man or a horse, and not a thing.
+bool livesOf(uint16_t look);
+// Whether it is an aircraft: it has an airscrew.
+bool flownBy(uint16_t look);
 // The how manieth of those that a look or a model stands for he is: PolishWounded.1 is 1.
 int variantOf(Model m, uint16_t look, uint32_t who);
 // By how much the file has somebody smaller or larger than its skeleton.

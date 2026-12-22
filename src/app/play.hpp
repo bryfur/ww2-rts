@@ -19,7 +19,7 @@ public:
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
     std::function<void(double dist)> zoom;                      // glide
-    std::function<void(const std::string& name, int pictures, int every)> film;
+    std::function<void(const std::string&, int, int, double, double)> film;
 
     // True if every expectation was met.
     bool play(const std::string& file, Game& g) {
@@ -116,7 +116,7 @@ public:
                     continue;
                 }
                 const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
-                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
+                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
@@ -124,6 +124,19 @@ public:
                         const auto& c = t.now->companies[k];
                         const auto branch = sim::types[c.type].branch;
                         if (life && (c.gone() || k >= t.outfits.size() || t.outfits[k] < 0 || g.outfits[size_t(t.outfits[k])].service != who)) continue;
+                        if (who == "trench") {                  // whoever has dug for days, wherever that is within the view
+                            const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                            if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
+                            continue;
+                        }
+                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun, by a part of its name in the lists: battery:150_mm
+                            const bool own = k < t.outfits.size() && t.outfits[k] >= 0 && size_t(t.outfits[k]) < g.outfits.size();
+                            bool has = own && g.outfits[size_t(t.outfits[k])].weapons.find(who.substr(8)) != std::string::npos;
+                            for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
+                            const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                            if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
+                            continue;
+                        }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
                         if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
                         const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
@@ -239,7 +252,7 @@ public:
                 printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
                 if (wrong || !there || (!a.empty() && a[0] == "none" && shown)) good_ = false;       // none: while there is no war
             } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
-            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
+            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()), a.size() > 3 ? std::atof(a[3].c_str()) : 0, a.size() > 4 ? std::atof(a[4].c_str()) : 0);      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double" || what == "try") {               // try: a click, if the interface shows it
                 if (what == "try" && std::none_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); })) continue;

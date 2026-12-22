@@ -98,11 +98,11 @@ bool Cast::serves(const Item& it, int g, const char* weapon) const {
 
 // Those on the roads who do not fight. Sober and as it was: families with what they could carry and drive, of every age, mixed by
 // chance and nobody singled out; prisoners in fours, tired, with a few men beside them. How they are mixed is ours.
-static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, int men, Model body, const std::vector<Kit::Part>& train) {
+static void onFoot(Cast& c, Maker& k, const std::string& service, const std::string& country, int day, bool cold, int men, Model body, const std::vector<Kit::Part>& train) {
     auto act = [](const char* n) { return actOf(n); };
     auto one = [&](const char* who, float x, float y, const char* walks, const char* waits, const char* hides) {
         Item n{Item::Rifleman, body, body};
-        n.look = who ? lookOf(who, country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
+        n.look = who ? lookOf((cold ? "winter " : "") + std::string(who), country, day) : uint16_t(0), n.walks = act(walks), n.waits = act(waits), n.hides = act(hides);
         for (Spot& p : n.at) p = {x, y};
         n.index = int16_t(c.items.size() / 8);
         return k.add(n);
@@ -282,7 +282,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         return c;
     }
     if (c.unarmed || c.escort) {
-        onFoot(c, k, t.service, country, t.day, t.men, c.escort ? rifle : bare, t.train);
+        onFoot(c, k, t.service, country, t.day, t.winter, t.men, c.escort ? rifle : bare, t.train);
         return c;
     }
     if (t.branch == Branch::Train) {
@@ -476,6 +476,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     }
 
     // Places on the march.
+    std::map<size_t, int8_t> aboard;                            // how many each lorry has already
     const size_t n = c.items.size();
     int j = 0;
     for (size_t i = 0; i < n; ++i) {
@@ -490,7 +491,13 @@ static Cast put(const Kit& t, uint32_t seed) {
             it.at[Column].x -= gun.at[Column].x, it.hosted = 7;
             continue;
         }
-        if (trucks) { it.host = it.host >= 0 ? it.host : int16_t(carriers[size_t(j) % carriers.size()]), it.hosted |= 1 << Column, it.at[Column] = {-1, 0}, it.inside = true, ++j; continue; }
+        if (trucks) {
+            it.host = it.host >= 0 ? it.host : int16_t(carriers[size_t(j) % carriers.size()]), it.hosted |= 1 << Column, it.at[Column] = {-1, 0}, it.inside = true, ++j;
+            size_t on = size_t(it.host);                        // a gun's crew goes on what draws it
+            if (c.items[on].role == Item::Weapon && c.items[on].host >= 0) on = size_t(c.items[on].host);
+            if (c.items[on].role == Item::Transport) it.ride = aboard[on]++;
+            continue;
+        }
         if (cycles) {
             if (it.role == Item::Crew) { it.at[Column] = {k.r(60), 0}, it.inside = true; continue; }
             static const Spot seat[3] = {{0.0f, 0}, {-0.62f, 0}, {-0.18f, -0.72f}};

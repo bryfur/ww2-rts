@@ -129,6 +129,20 @@ int main(int argc, char** argv) {
             {"Rybinsk reservoir is land", 38.4, 58.5, false}, {"Solina reservoir is land", 22.47, 49.36, false}, {"Lake Ladoga is water", 31.5, 60.8, true}, {"Lake Geneva is water", 6.5, 46.45, true}, {"IJsselmeer is water", 5.3, 52.8, true}};
         for (auto& q : spot) { double x, y; project(q.lon, q.lat, x, y); check((w.cover(x, y) == Water) == q.water, q.n, w.cover(x, y)); }
     }
+    if (w.ownerSide) {
+        // Whose land a place was on 1 September 1939; borders are good to a kilometre or two.
+        struct { const char* n; double lon, lat; const char* of; } spot[] = {{"Hyrsyla is Finnish", 32.597, 61.843, "Finland"}, {"Veshkelitsa is Soviet", 32.813, 61.921, "Soviet Union"}, {"Vyborg is Finnish", 28.75, 60.71, "Finland"},
+            {"Danzig is by itself", 18.65, 54.35, "Danzig"}, {"Wilno is Polish", 25.28, 54.69, "Poland"}, {"Breslau is German", 17.03, 51.11, "Germany"}, {"Lwow is Polish", 24.03, 49.84, "Poland"}, {"Strasbourg is French", 7.75, 48.58, "France"}};
+        for (auto& q : spot) {
+            double x, y;
+            project(q.lon, q.lat, x, y);
+            constexpr double k = 1000;
+            const uint8_t o = w.owner[size_t((y - kY0) / k) * w.ownerSide + size_t((x - kX0) / k)];
+            std::string who;
+            for (auto& c : w.countries) if (c.id == o) who = c.name;
+            check(who.find(q.of) != std::string::npos, (std::string(q.n) + ": " + who).c_str(), o);
+        }
+    }
     for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;
         project(19.5, 50.8, x, y);

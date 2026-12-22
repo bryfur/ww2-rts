@@ -832,7 +832,7 @@ void bridges(const std::string& path) {
         for (size_t b = 0; b < r.stood.size(); ++b) {
             printf("    %-28s %zu", r.called[b].c_str(), r.found[b].size());
             for (auto& v : r.found[b]) printf("  %.4f %.4f", v.x, v.y);
-            puts(r.found[b].empty() ? "  NO ROAD TODAY" : "");
+            puts(r.found[b].empty() ? "  no road found on a river of that name" : "");
         }
         if (getenv("WW2_LOOK")) for (auto& v : r.gone) printf("    gone: %.4f %.4f\n", v.x, v.y);
     }
@@ -951,10 +951,12 @@ void laterRoads() {
     say("%zu lines of later roads to wipe out", lines.size() - n0);
 }
 
+std::vector<Line> railGaps;                                    // see railMend
 // The height of each railway's bed: the ground along it, smoothed as builders do with banks and cuttings.
 void railBeds() {
     // Join the pieces first, or every joint would show a step.
     auto pieces = world.rails();
+    pieces.insert(pieces.end(), railGaps.begin(), railGaps.end());
     std::unordered_map<uint64_t, std::vector<uint32_t>> ends;
     auto key = [](double x, double y) { return uint64_t(uint32_t(int32_t(std::lround(x * 2)))) << 32 | uint32_t(int32_t(std::lround(y * 2))); };
     for (uint32_t i = 0; i < pieces.size(); ++i) ends[key(pieces[i].xy[0], pieces[i].xy[1])].push_back(i), ends[key(pieces[i].xy[pieces[i].xy.size() - 2], pieces[i].xy.back())].push_back(i);
@@ -1083,6 +1085,117 @@ void roads(const char* motorways) {
     const char* names[] = {"motorway", "main", "secondary", "minor", "street", "track"};
     say("%zu road lines", lines.size() - n0);
     for (int i = 0; i < int(RoadClass::Count); ++i) printf("    %-10s %8.0f km\n", names[i], km[i]);
+}
+
+// The dated railways have gaps: a bridge nobody drew, a station left out. Where a line stops and today's rails, or the bed of old ones, lead on
+// from there to another dated line within three kilometres, that stretch is added. It goes to a file of its own, rail-gaps.lin (ODbL).
+void railMend(const std::string& out) {
+    graph(osm::Rail);
+    const auto rails = world.rails();
+    struct Seg { double x0, y0, x1, y1; uint32_t line; };
+    std::unordered_map<uint64_t, std::vector<Seg>> cells;
+    auto key = [](double x, double y) { return uint64_t(uint32_t(int(std::floor(x / 250)))) << 32 | uint32_t(int(std::floor(y / 250))); };
+    std::unordered_map<uint64_t, std::vector<std::pair<uint32_t, bool>>> ends;        // to half a metre: line, whether it is its last point
+    auto joint = [](double x, double y) { return uint64_t(uint32_t(int32_t(std::lround(x * 2)))) << 32 | uint32_t(int32_t(std::lround(y * 2))); };
+    for (uint32_t i = 0; i < rails.size(); ++i) {
+        auto& q = rails[i].xy;
+        for (size_t k = 0; k + 3 < q.size(); k += 2) {
+            const int n = int(std::hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / 100) + 1;
+            uint64_t last = 0;
+            for (int m = 0; m <= n; ++m) if (uint64_t c = key(q[k] + (q[k + 2] - q[k]) * m / n, q[k + 1] + (q[k + 3] - q[k + 1]) * m / n); c != last) cells[c].push_back({q[k], q[k + 1], q[k + 2], q[k + 3], i}), last = c;
+        }
+        ends[joint(q[0], q[1])].push_back({i, false}), ends[joint(q[q.size() - 2], q.back())].push_back({i, true});
+    }
+    // Distance from a point to the dated railways, up to 250 m; `but` leaves out the line we come from, near its end.
+    auto away = [&](double x, double y, double bx, double by, Vec* at) {
+        double best = 250;
+        for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) if (auto it = cells.find(key(x + i * 250, y + j * 250)); it != cells.end()) for (auto& s : it->second) {
+            const double dx = s.x1 - s.x0, dy = s.y1 - s.y0, m = dx * dx + dy * dy, k = m > 0 ? std::clamp(((x - s.x0) * dx + (y - s.y0) * dy) / m, 0.0, 1.0) : 0, u = s.x0 + k * dx, v = s.y0 + k * dy, d = std::hypot(x - u, y - v);
+            if (d < best && std::hypot(u - bx, v - by) > 160) { best = d; if (at) *at = {u, v}; }
+        }
+        return best;
+    };
+    Grid g(200, [](const W& w) { return w.kind == osm::Rail && w.state == Kept; });
+    Search s;
+    s.ready();
+    std::unordered_map<uint64_t, bool> done;
+    size_t loose = 0;
+    double km = 0;
+    for (auto& [_, list] : ends) {
+        if (list.size() != 1) continue;
+        auto& q = rails[list[0].first].xy;
+        const size_t n = q.size(), e = list[0].second ? n - 2 : 0, b = list[0].second ? n - 4 : 2;
+        const double x = q[e], y = q[e + 1], hx = x - q[b], hy = y - q[b + 1], h = std::hypot(hx, hy) + 1e-9;
+        if (away(x, y, x, y, nullptr) < 25) continue;           // it does meet another line, only not in the same point
+        ++loose;
+        // Today's rails at that end: go along them, onwards only.
+        uint32_t from = ~0u;
+        double near = 400;
+        g.near(x * 10, y * 10, 400, [&](uint32_t w, uint32_t i) {
+            for (uint32_t k : {i, i + 1}) if (uint32_t v = vert[refs[ways[w].ref + k]]) if (double d = std::hypot(P(w, k).x - x * 10, P(w, k).y - y * 10); d < near) near = d, from = v - 1;
+        });
+        if (from == ~0u) {                                      // no junction near: the nearest end of the stretch it lies on, forwards
+            double best = 400;
+            g.near(x * 10, y * 10, 400, [&](uint32_t w, uint32_t i) {
+                double u, v, d = nearest(x * 10, y * 10, P(w, i), P(w, i + 1), u, v);
+                if (d >= best) return;
+                for (uint32_t k = 0; k < ways[w].n; ++k) if (uint32_t c = vert[refs[ways[w].ref + k]]) if ((P(w, k).x - x * 10) * hx + (P(w, k).y - y * 10) * hy > 0 && std::hypot(P(w, k).x - x * 10, P(w, k).y - y * 10) < 15000) { best = d, from = c - 1; break; }
+            });
+        }
+        if (from == ~0u) continue;
+        s.clear(), s.add(from, 0, ~0u);
+        uint32_t goal = ~0u;
+        s.run([&](uint32_t d) {
+                  const W& w = ways[edges[d].way];
+                  return w.flags & osm::Narrow ? -1.0f : edges[d].len * (w.flags & osm::Gone ? 1.3f : 1.0f);
+              },
+              [&](uint32_t v, float c) {
+                  if (c > 3000) return 2;
+                  const Pt p = pos[nodeOf[v]];
+                  const double px = p.x / 10.0, py = p.y / 10.0, d = std::hypot(px - x, py - y);
+                  if (d > 120 && ((px - x) * hx + (py - y) * hy) / (d * h) < 0.55) return 1;             // not back or off to the side
+                  if (c > 150 && away(px, py, x, y, nullptr) < 45) { goal = v; return 2; }
+                  return 0;
+              });
+        if (goal == ~0u) continue;
+        Line l;
+        l.kind = map::Rail, l.width = 1.4f;
+        std::vector<uint32_t> path;
+        for (uint32_t v = goal; v != from && s.from[v] != ~0u;) { const uint32_t d = s.from[v]; path.push_back(d), v = edges[d].a == v ? edges[d].b : edges[d].a; }
+        l.xy = {x, y};
+        uint32_t v = from;
+        for (size_t k = path.size(); k--;) {
+            const Edge& d = edges[path[k]];
+            const bool fwd = d.a == v;
+            for (uint32_t m = 0; m <= d.to - d.from; ++m) { const Pt p = P(d.way, fwd ? d.from + m : d.to - m); if (std::hypot(p.x / 10.0 - l.xy[l.xy.size() - 2], p.y / 10.0 - l.xy.back()) > 3) l.xy.push_back(p.x / 10.0), l.xy.push_back(p.y / 10.0); }
+            v = fwd ? d.b : d.a;
+        }
+        Vec end{};
+        away(l.xy[l.xy.size() - 2], l.xy.back(), x, y, &end), l.xy.push_back(end.x), l.xy.push_back(end.y);
+        // Most of the way must be where no dated line runs already, or it only doubles one.
+        size_t fresh = 0;
+        for (size_t k = 0; k < l.size(); ++k) fresh += away(l.xy[2 * k], l.xy[2 * k + 1], x, y, nullptr) > 30;
+        if (l.size() < 3 || fresh * 2 < l.size()) continue;
+        double len = 0;
+        for (size_t k = 1; k < l.size(); ++k) len += std::hypot(l.xy[2 * k] - l.xy[2 * k - 2], l.xy[2 * k + 1] - l.xy[2 * k - 1]);
+        // The same gap is found from both its ends.
+        const uint64_t mid = key(l.xy[l.size() / 2 * 2], l.xy[l.size() / 2 * 2 + 1]);
+        bool twice = false;
+        for (auto& o : railGaps) twice |= std::hypot(o.xy[0] - end.x, o.xy[1] - end.y) < 60 && std::hypot(o.xy[o.xy.size() - 2] - x, o.xy.back() - y) < 60;
+        if (twice || !done.try_emplace(mid, true).second) continue;
+        thin(l, 3), km += len / 1000, railGaps.push_back(std::move(l));
+    }
+    FILE* f = fopen((out + ".part").c_str(), "wb");
+    const auto count = uint32_t(railGaps.size());
+    fwrite("WW2LIN1", 1, 8, f), fwrite(&count, 4, 1, f);
+    for (auto& l : railGaps) {
+        const uint8_t kind[2] = {map::Rail, 0};
+        const auto n = uint32_t(l.size());
+        fwrite(kind, 1, 2, f), fwrite(&n, 4, 1, f);
+        for (double v : l.xy) { const auto d = int32_t(std::lround(v * 10)); fwrite(&d, 4, 1, f); }
+    }
+    if (fclose(f) || rename((out + ".part").c_str(), out.c_str())) { perror(out.c_str()); exit(1); }
+    say("%zu loose ends of railway; %zu gaps filled, %.0f km", loose, railGaps.size(), km);
 }
 
 void rivers() {
@@ -1358,6 +1471,8 @@ int main(int argc, char** argv) {
     if (argc < 9) return puts("net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv"), 2;
     const std::string dir = argv[1];
     threads = std::max(1, atoi(argv[6]));
+    // An older rail-gaps.lin would be taken for dated railways if it lay beside the vectors.
+    std::remove((std::string(argv[5]).substr(0, std::string(argv[5]).rfind('/') + 1) + "rail-gaps.lin").c_str());
     std::string error;
     if (!world.open(argv[2], argv[3], error)) return puts(error.c_str()), 1;
     region.fill(South);
@@ -1397,6 +1512,8 @@ int main(int argc, char** argv) {
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
     for (auto* v : {&adj, &first, &vert}) *v = {};
     edges = {}, joins = {}, roundabout = {};
+    const std::string net = argv[5];
+    railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
     rivers();
     edges = {}, ways = {}, refs = {}, pos = {};
     for (auto* v : {&adj, &first, &vert, &nodeOf}) *v = {};

@@ -1,0 +1,5 @@
+# Corrections by hand to the borders of 1 September 1939 taken from OpenHistoricalMap (ODbL).
+# The way's line between its points nearest to the first and the last point given here is replaced by the points given.
+# way: OpenHistoricalMap id.  points: lon lat, separated by semicolons, in the direction of the way.
+way	name	points	reason
+200892787	Hyrsyla salient, Finland-USSR 1920-1940	32.415 62.015;32.50 61.85;32.57 61.81;32.69 61.85;32.735 61.89;32.75 61.94;32.802 62.025	Hyrsyla (32.597 61.843) was Finnish and Veshkelitsa (32.813 61.921) Soviet; the way had both on the wrong side. South edge from about 32.50 61.85 by 32.57 61.81 to 32.69 61.85, east edge between Ignoila (32.675 61.889) and Veshkelitsa. Drawn by hand to about 2 km; how far west the Soviet tongue reaches has no dated source and is left as it was.

@@ -75,7 +75,7 @@ struct Tile {
 };
 
 struct Country { uint8_t id, r, g, b; float x, y, reach; std::string name; };
-struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; };
+struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; uint32_t row = 0; };      // row: its number in europe.vec; owner: on 1 September 1939
 
 // Fortifications of 1939 (data/map/forts.tsv, read from forts.tsv next to europe.vec).
 struct Fort {
@@ -234,6 +234,9 @@ private:
     void openBases(const std::string& path);
     void openRegions(const std::string& path);
     void openAreas(const std::string& path, const std::string& table);
+    void openEarlier(const std::string& path);
+    struct Earlier { uint32_t place; uint8_t area; std::string then, now; };
+    std::vector<Earlier> earlier_;                                          // names of places on land that changed hands: its first owner's, and those of 1939
     void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);
     std::vector<uint8_t> area_, asOf1939_;                                  // by kilometre: area; the owner on 1 September 1939, for how people build
     std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_

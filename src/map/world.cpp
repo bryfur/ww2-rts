@@ -104,7 +104,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -264,7 +264,21 @@ void World::setOwners(const std::vector<uint8_t>& byArea) {
     if (areas.empty() || byArea.size() != areas.size()) return;
     { std::lock_guard lock(areaMutex_); holders_ = std::make_shared<const std::vector<uint8_t>>(byArea); }
     for (size_t i = 0; i < owner.size(); ++i) if (const uint8_t a = area_[i]; a && a != 255) owner[i] = byArea[a];
+    for (auto& e : earlier_) places[e.place].name = byArea[e.area] == areas[e.area].owners[0] ? e.then : e.now;
     ++ownerChanges_;
+}
+
+void World::openEarlier(const std::string& path) {
+    std::ifstream f(path);
+    std::vector<uint32_t> at(places.size());                    // they were sorted since
+    for (uint32_t i = 0; i < places.size(); ++i) at[places[i].row] = i;
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l.empty() || l[0] == '#' || c.size() < 3) continue;
+        const auto row = size_t(std::atoi(c[0].c_str())), i = row < at.size() ? size_t(at[row]) : places.size();
+        if (i >= places.size() || places[i].name != c[1]) { fprintf(stderr, "%s belongs to other vectors\n", path.c_str()); earlier_.clear(); return; }
+        if (const uint8_t a = areaAt(double(places[i].x), double(places[i].y)); a && a < areas.size()) earlier_.push_back({uint32_t(i), a, c[2], c[1]});
+    }
 }
 
 bool World::holdsLand(uint8_t country) const {
@@ -468,6 +482,7 @@ bool World::readVectors(const std::string& path, std::string& error) {
         Place p;
         p.x = r.get<float>(), p.y = r.get<float>(), p.people = r.get<uint32_t>();
         p.rank = r.get<uint8_t>(), p.capital = r.get<uint8_t>(), p.owner = r.get<uint8_t>(), p.name = r.str();
+        p.row = uint32_t(places.size());
         places.push_back(std::move(p));
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) {

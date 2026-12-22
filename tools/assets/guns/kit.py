@@ -205,6 +205,11 @@ class Part:
     def sheet(s, v, faces, t, mat, M=None):
         """Bent plate: the faces (counter-clockwise seen from the front) are its front; t thick behind."""
         v = [V(p) for p in v]
+        whole, faces = faces, []
+        for q in whole:                                         # a twisted face is cut here, front and back along the same line; else each side is cut its own way and one looks out through the other
+            n = (v[q[1]] - v[q[0]]).cross(v[q[2]] - v[q[0]]); n = n.normalized() if n.length else n
+            flat = len(q) < 4 or max(abs(n.dot(v[i] - v[q[0]])) for i in q[3:]) < t * .2
+            faces += [tuple(q)] if flat else [(q[0], q[k], q[k + 1]) for k in range(1, len(q) - 1)]
         nor, own = [V((0, 0, 0)) for _ in v], [[] for _ in v]
         for q in faces:
             n = V((0, 0, 0))

@@ -205,15 +205,16 @@ class Part:
     def sheet(s, v, faces, t, mat, M=None):
         """Bent plate: the faces (counter-clockwise seen from the front) are its front; t thick behind."""
         v = [V(p) for p in v]
-        nor = [V((0, 0, 0)) for _ in v]
+        nor, own = [V((0, 0, 0)) for _ in v], [[] for _ in v]
         for q in faces:
             n = V((0, 0, 0))
             for i in range(len(q)): n += v[q[i - 1]].cross(v[q[i]])
             n.normalize()
-            for i in q: nor[i] += n
+            for i in q: nor[i] += n; own[i].append(n)
         n = len(v)
         back = []
-        for i, p in enumerate(v): back.append(p - nor[i].normalized() * t if nor[i].length else p)
+        for i, p in enumerate(v):                               # at a bend further, so that the plate is t thick on both sides of it
+            u = nor[i].normalized() if nor[i].length else V((0, 0, 0)); back.append(p - u * (t / max(.45, min((u.dot(n) for n in own[i]), default=1))))
         edge = {(q[i - 1], q[i]) for q in faces for i in range(len(q))}
         f = [list(q) for q in faces] + [[n + i for i in q][::-1] for q in faces]
         rim = [(b, a, n + a, n + b) for a, b in edge if (b, a) not in edge]

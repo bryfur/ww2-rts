@@ -1308,7 +1308,7 @@ void Field::place(const sim::Battle& now, int i) {
         }
         if (r.item < 0) r.item = int16_t(best);
         if (r.item < 0) continue;                               // his weapon has just fallen silent for good
-        if (ill == 2 && !r.s.kill) r.s.chance = 2;              // all of them are on the way: it is neither seen nor heard
+        if (ill == 2 && !r.s.kill && !r.s.mark) r.s.chance = 2; // all of them are on the way: it is neither seen nor heard
         const Item& it = cast.items[size_t(r.item)];
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;

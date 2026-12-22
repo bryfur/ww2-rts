@@ -6,6 +6,7 @@
 #include "looks.hpp"
 #include "relics.hpp"
 #include "packed.hpp"
+#include "dig.hpp"
 #include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
@@ -62,6 +63,10 @@ public:
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
+        digger_.begin(v);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i)
+            if (s->field.tracks[i].cached >= 0 && !s->before->companies[i].gone() && units::known(*s, g.player, int(i)) > 0.5f) digger_.draw(v, s->field, s->m, s->field.tracks[i], uint64_t(uint32_t(s->key)) << 16 | i);
+        digger_.end(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
         trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
@@ -253,6 +258,7 @@ private:
     units::Fire fire_;
     units::Trains trains_;
     units::Things things_;
+    units::Digger digger_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

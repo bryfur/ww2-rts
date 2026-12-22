@@ -3,7 +3,7 @@ Lengths, widths, heights, wheelbases from Wikipedia: Opel P4 3.34 by 1.425 by 1.
 Mercedes 260 D 4.55 by 1.63 by 1.60, 3.05; Polski Fiat 508 III 3.515 by 1.40 by 1.51, 2.30; Hanomag 2/10 2.78 by 1.18 by 1.60, 1.92; tram 10.4 by 2.16 by 3.3 m, 3.0 m between its axles (pl.wikipedia, Konstal N; a two-axled car of
 the usual size); Ursus C-45, like the Lanz it copies, 3.43 by 1.80 by 2.26. Buses and carts: free, sizes from memory. Bodies: from memory of photographs; colours are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import colours, lorries, small_cars
+import colours, lorries, paint, small_cars
 from kit import *
 from parts import *
 from cars import *
@@ -277,4 +277,8 @@ add('FireEngine', fire, 'fire_red', (6, 1, 7)); add('FireEngine_1938', fire, 'fi
 add('Tractor', bulldog, 'lanz', (7, 1, 7)); add('Tractor.1', lambda v: bulldog(v, True), 'lanz', (7, 2, 7)); add('TractorPolish', bulldog, 'bottle', (7, 3, 7))
 add('CivilMotorcycle', lambda v: small_cars.motorcycle(v, False), 'black', (8, 1, 7)); add('CivilMotorcycle.1', lambda v: small_cars.motorcycle(v, True), 'maroon', (8, 2, 7))
 add('CoalCart', lambda v: cart(v, 'coal'), 'coal', (9, 1, 7)); add('MilkCart', lambda v: cart(v, 'milk'), 'milk', (9, 2, 7)); add('BeerCart', lambda v: cart(v, 'beer'), 'bottle', (9, 3, 7))
-KINDS = C
+def clear(f):
+    """Windows that mirror the sky: on a dark car the army's dark glass could not be told from the paint, seen from 42 m."""
+    def g(v): paint.LOOK['glass'] = ((.350, .410, .440), .10, 0, .2); f(v)
+    return g
+KINDS = {n: (clear(f), *k) for n, (f, *k) in C.items()}

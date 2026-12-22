@@ -122,6 +122,39 @@ machine-gun wagon	Germany	WagonMg_1936 WagonMg	1937-07-12	1939-01-01
 # Engineers' gear and what other armies had of these types: no dates known.
 # Polish tankettes: both kinds served side by side; two to one is assumed.
 TKS tankette	Poland	Tks Tks Tk3
+# The German army's guns before the war (tools/assets/guns/early_guns.py). _1936: the coat of three colours, given up by the order of 12 July 1937; how long repainting took is assumed, as with the vehicles. Until the leFH 18 came
+# to all, most batteries still had the leFH 16; until the MG 34, every heavy machine gun was an MG 08: that it was so is known, the years in which the mixture turned are assumed.
+105 mm howitzer	Germany	Howitzer105	1939-01-01	
+105 mm howitzer	Germany	Howitzer105Old_1936 Howitzer105Old_1936 Howitzer105_1936		1937-07-12
+105 mm howitzer	Germany	Howitzer105Old_1936 Howitzer105_1936 Howitzer105Old Howitzer105 Howitzer105	1937-07-12	1939-01-01
+heavy machine	Germany	GermanHmg	1939-03-01	
+heavy machine	Germany	GermanHmg08		1937-01-01
+heavy machine	Germany	GermanHmg08 GermanHmg08 GermanHmg	1937-01-01	1938-07-01
+heavy machine	Germany	GermanHmg08 GermanHmg GermanHmg	1938-07-01	1939-03-01
+37 mm Pak 36	Germany	Pak36	1939-01-01	
+37 mm Pak 36	Germany	Pak36_1936		1937-07-12
+37 mm Pak 36	Germany	Pak36_1936 Pak36	1937-07-12	1939-01-01
+75 mm infantry gun	Germany	InfGun75	1939-01-01	
+75 mm infantry gun	Germany	InfGun75_1936		1937-07-12
+75 mm infantry gun	Germany	InfGun75_1936 InfGun75	1937-07-12	1939-01-01
+150 mm infantry gun	Germany	InfGun150	1939-01-01	
+150 mm infantry gun	Germany	InfGun150_1936		1937-07-12
+150 mm infantry gun	Germany	InfGun150_1936 InfGun150	1937-07-12	1939-01-01
+150 mm howitzer	Germany	Howitzer150	1939-01-01	
+150 mm howitzer	Germany	Howitzer150_1936		1937-07-12
+150 mm howitzer	Germany	Howitzer150_1936 Howitzer150	1937-07-12	1939-01-01
+105 mm gun	Germany	Gun105	1939-01-01	
+105 mm gun	Germany	Gun105_1936		1937-07-12
+105 mm gun	Germany	Gun105_1936 Gun105	1937-07-12	1939-01-01
+75 mm field	Germany	German75	1939-01-01	
+75 mm field	Germany	German75_1936		1937-07-12
+75 mm field	Germany	German75_1936 German75	1937-07-12	1939-01-01
+20 mm anti-aircraft	Germany	Flak20	1939-01-01	
+20 mm anti-aircraft	Germany	Flak20_1936		1937-07-12
+20 mm anti-aircraft	Germany	Flak20_1936 Flak20	1937-07-12	1939-01-01
+88 mm anti-aircraft	Germany	Flak88	1939-01-01	
+88 mm anti-aircraft	Germany	Flak88_1936		1937-07-12
+88 mm anti-aircraft	Germany	Flak88_1936 Flak88	1937-07-12	1939-01-01
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
 lorry	Slovakia	SlovakTruck
@@ -212,7 +245,6 @@ motorcycle	Poland	Sokol1000
 25-pounder	*	Gun25pdr
 120 mm mortar	*	Mortar120
 75 mm field	France	Canon75 Canon75Tyres
-75 mm field	Germany	German75
 75 mm field	Poland	Field75 Field75Putilov
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
@@ -423,7 +455,27 @@ nurse	*	GermanNurse
 railwayman	Poland	PolishRailwayman
 railwayman	*	GermanRailwayman
 # Aircraft on their fields, by the types of data/oob/air_units.tsv. A type without a model of its own stands there as the nearest one there is (ours): the Mureaux as
-# another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
+# another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims.
+# The German air force of 1936 to 1938 (tools/assets/guns/planes6.py). Where the orders name two or three types for one unit, its aircraft are a mixture; how much of each is ours, the first named the more.
+Ar 65, Ar 68E, Bf 109B/D	*	Ar65 Ar68 Bf109
+Ar 65, He 51	*	Ar65 Ar65 He51
+Ar 65, Hs 123	*	Ar65 Hs123
+He 51, Ar 65	*	He51 He51 Ar65
+He 50, He 51	*	He50 He50 He51
+Ju 52, Do 11, Do 23	*	Ju52Bomber Ju52Bomber Do11 Do23
+Ju 52, Do 11	*	Ju52Bomber Ju52Bomber Do11
+Ju 52, Do 23	*	Ju52Bomber Do23
+Do 23, Ju 52	*	Do23 Do23 Ju52Bomber
+Do 23, Ju 86, Do 17	*	Do23 Ju86 Do17
+Do 11, Ju 86	*	Do11 Ju86
+Ju 86, He 111	*	Ju86 He111		1939-12-01
+Ju 86, Do 17	*	Ju86 Do17		1939-12-01
+He 70, Do 17	*	He70 Do17
+He 45, He 70	*	He45 He45 He70
+He 45, He 46	*	He45 He46
+He 45/He 46	*	He45 He46
+He 46 He 45	*	He46		1939-12-01
+He 46 He 45	*	He46Wide	1939-12-01	
 B-534	*	B534
 Š-328	*	S328
 S-328	*	S328
@@ -446,8 +498,16 @@ Ju 52 bomber	*	Ju52Bomber		1939-12-01
 Ju 52 bomber	*	Ju52BomberWide	1939-12-01	
 Ju 52	*	Ju52		1939-12-01
 Ju 52	*	Ju52Wide	1939-12-01	
-He 45	*	Hs126		1939-12-01
-He 45	*	Hs126Wide	1939-12-01	
+Ar 65	*	Ar65
+He 50	*	He50
+Do 23	*	Do23
+Do 11	*	Do11
+Ju 86	*	Ju86		1939-12-01
+Ju 86	*	Ju86Wide	1939-12-01	
+He 70	*	He70
+Do Wal	*	DoWal
+He 45	*	He45		1939-12-01
+He 45	*	He45Wide	1939-12-01	
 He 46	*	He46		1939-12-01
 He 46	*	He46Wide	1939-12-01	
 He46	*	He46		1939-12-01

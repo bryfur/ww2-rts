@@ -239,3 +239,26 @@ railway.py smialy_assault
 railway.py pz3_guns
 railway.py pz3_men
 railway.py pz3_engine
+# a-axis: the German air force of 1936
+planes6.py do23
+planes6.py do11
+planes6.py he45
+planes6.py he50
+planes6.py he70
+planes6.py ar65
+planes6.py ju86
+planes6.py wal
+planes6.py he45_wide
+planes6.py ju86_wide
+# a-axis: the German army's guns before the war
+early_guns.py lefh16
+early_guns.py lefh16_1936
+early_guns.py pak36
+early_guns.py lefh18
+early_guns.py leig18
+early_guns.py sig33
+early_guns.py sfh18
+early_guns.py k18
+early_guns.py fk16
+early_guns.py flak30
+early_guns.py flak18

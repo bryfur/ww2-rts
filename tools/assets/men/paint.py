@@ -449,6 +449,62 @@ def _(ch):                                      # the front is the middle; two p
     return out
 
 
+@chart('coat', 768, 512)
+def _(ch):                                      # a horse's body: u round about from under the belly, v from the croup to the breast
+    out = stuff(ch, 81, 5, 0.10, 0.03, (1.5, 1), mean=0.80)
+    u = (np.arange(ch.w) + 0.5) / ch.w
+    up = 0.5 - 0.5 * np.cos(u * TAU)                                    # 0 under the belly, 1 along the back
+    n = noise((ch.h, ch.w), 4, 82, 3)
+    out[..., :3] *= (0.72 + 0.30 * smooth(0.0, 0.55, up)[None] + 0.10 * n)[..., None]
+    v = (1 - (np.arange(ch.h) + 0.5) / ch.h)[:, None]
+    side = np.exp(-((up[None] - 0.5) / 0.28) ** 2)
+    for at, wide in ((0.30, 0.025), (0.74, 0.022), (0.62, 0.02)):       # the lines of flank, shoulder and ribs
+        out[..., :3] *= (1 - 0.16 * np.exp(-((v - at - 0.05 * (up[None] - 0.5)) / wide) ** 2) * side)[..., None]
+    k = np.exp(-((up - 0.99) / 0.010) ** 2)
+    out[..., :3] *= (1 - 0.25 * k)[None, :, None]
+    return np.clip(out, 0, 1)
+
+
+@chart('leg', 256, 768)
+def _(ch):                                      # from the hoof (0) to the hip (1.30 m); u from behind
+    out = stuff(ch, 83, 4, 0.12, 0.03, (1, 3), mean=0.80)
+    z = (1 - (np.arange(ch.h) + 0.5) / ch.h)[:, None] * 1.30
+    u = np.broadcast_to(((np.arange(ch.w) + 0.5) / ch.w)[None], (ch.h, ch.w))
+    f = 0.5 - 0.5 * np.cos(u * TAU)
+    out[..., :3] *= (1 - 0.18 * np.exp(-((f - 0.45) / 0.10) ** 2) * smooth(0.55, 0.45, z) * smooth(0.10, 0.18, z))[..., None]   # sinews
+    out[..., :3] *= (1 - 0.15 * np.exp(-((z - 0.42) / 0.02) ** 2) - 0.20 * np.exp(-((z - 0.135) / 0.02) ** 2))[..., None]
+    hoof = smooth(0.074, 0.066, z + 0.006 * np.cos(u * TAU))[..., None] * np.ones((1, ch.w, 1))
+    out[..., :3] = out[..., :3] * (1 - hoof) + srgb('#4a4138') * hoof
+    out[..., 3:] *= 1 - hoof
+    k = np.clip(smooth(0.45, 0.05, z + 0.12 * noise(u.shape, 5, 84)) * 0.35, 0, 1)[..., None] * (1 - hoof)
+    out[..., :3] = out[..., :3] * (1 - k) + srgb('#6b5a42') * k
+    out[..., 3:] *= 1 - 0.6 * k
+    return np.clip(out, 0, 1)
+
+
+@chart('horsehead', 512, 384)
+def _(ch):                                      # u round about from under the jaw, v from the poll to the muzzle
+    out = stuff(ch, 85, 5, 0.08, 0.03, mean=0.80)
+    v = (1 - (np.arange(ch.h) + 0.5) / ch.h)[:, None] * np.ones((1, ch.w))
+    u = np.ones((ch.h, 1)) * ((np.arange(ch.w) + 0.5) / ch.w)[None]
+    m = np.abs(u - 0.5)                         # 0 along the front of the face
+    g = lambda x, s: np.exp(-(x / s) ** 2)
+    out[..., :3] *= (1 - 0.35 * smooth(0.80, 0.98, v) - 0.22 * g(m - 0.30, 0.03) * g(v - 0.45, 0.25) - 0.25 * g(m - 0.17, 0.05) * g(v - 0.24, 0.07))[..., None]
+    eye = ((m - 0.17) / 0.034) ** 2 + ((v - 0.255) / 0.036) ** 2
+    k = smooth(1.3, 0.8, eye)[..., None]
+    out[..., :3] = out[..., :3] * (1 - k) + srgb('#17110d') * k
+    out[..., 3:] *= 1 - k
+    nose = ((m - 0.115) / 0.028) ** 2 + ((v - 0.93) / 0.030) ** 2
+    out[..., :3] *= (1 - 0.65 * smooth(1.4, 0.7, nose))[..., None]
+    out[..., :3] *= (1 - 0.4 * g(m - 0.24, 0.10) * g(v - 0.955, 0.008))[..., None]
+    return np.clip(out, 0, 1)
+
+
+@chart('mane', 256, 256)
+def _(ch):
+    return stuff(ch, 86, 5, 0.40, 0.08, (5, 0.7), mean=0.74)
+
+
 def picture():
     """The whole picture as rows of rgba, the top row first; rgb as light."""
     out = np.ones((ATLAS, ATLAS, 4), np.float32)
@@ -462,7 +518,7 @@ def picture():
 
 
 # Roughness and metal by chart; cloth is the rest
-SURFACE = {'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'tin': (0.68, 0.1),
+SURFACE = {'coat': (0.62, 0), 'leg': (0.68, 0), 'horsehead': (0.62, 0), 'mane': (0.7, 0), 'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'tin': (0.68, 0.1),
            'steel': (0.45, 0.75), 'wood': (0.55, 0)}
 
 

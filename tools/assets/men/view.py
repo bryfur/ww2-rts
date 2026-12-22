@@ -67,6 +67,9 @@ def shoot(path):
 def posed(ob, rt, at=(0, 0, 0), yaw=0.0, scale=1.0, bones=None, joint=None, name=None):
     """A copy of a figure frozen in a pose, worked out as the game does: two bones to a vertex."""
     import skel
+    if bones is None and 'barrel' in ob.vertex_groups:
+        import horse
+        bones, joint = horse.BONES, horse.JOINT
     joint = skel.JOINT if joint is None else joint
     bones = bones or skel.BONES
     m = ob.data.copy()

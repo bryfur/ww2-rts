@@ -1333,8 +1333,26 @@ for end in (0, 1):                              # a stretcher: the man in front,
             g = 1 - 2 * s
             p.hand[s] = (V(-0.06 if end == 0 else 0.12, 0.27 * g, 0.855), V(-0.08 if end == 0 else 0.15, 0, -1), V(1, 0, 0))
             p.elbow[s] = V(-1, 0.3 * g, 0)
+        p.prop = V(-1.12 if end == 0 else 1.14, 0, 0.855)       # the middle of the stretcher
         sling(p, 1)
     add('StretcherCarry', a, 1.15, 1.30)
+
+def on_stretcher(t):
+    """The man on it: played at the same place and phase as the man in front."""
+    p = Pose()
+    z = 0.855 + 0.008 * K(2 * t)
+    p.hips, p.hipr, p.spine = V(-1.22, 0, z + 0.115), rot(180, -90), V(0, 3, 0)
+    p.headr = rot(180, -84) @ rot(18 + 2 * S(t), 0, 0)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        lay_leg(p, s, V(-1, -0.10 * g, 0), 0.03 + 0.03 * s, toes=V(-0.4, -0.7 * g, 0.6), sole=V(-1, 0, -0.2), z=z + 0.055, knee=V(0, -0.4 * g, 1))
+    p.hand = [(V(-1.10, -0.02, z + 0.26), V(-0.5, 0.8, -0.1), V(0.3, 0, 1)), (V(-1.18, 0.20, z + 0.05), V(-1, 0.1, 0), V(0, 0, 1))]
+    p.elbow = [V(0.2, -1, -0.3), V(0.2, 1, -0.3)]
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+MOVES['OnStretcher'] = [Move([on_stretcher(i / N) for i in range(N)], 1.15, 1.30)]
 
 a = marching(lean=12, crouch=0.035, duty=0.63, ahead=0.37, metres=1.40, sway=0.022, chest=3)
 for i, p in enumerate(a):                       # a machine gun, a tube or a base plate on the right shoulder (`weapon` lies along x there), the left arm out for balance

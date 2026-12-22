@@ -36,6 +36,7 @@ def settle(m):
 def soldier(q, d, weapon=None, hat=None, gear=(), skin=0):
     """d: the dress. hat: (name, tints...) if not that of the dress. gear: functions of (mesh, level, dress)."""
     m = Mesh()
+    b.THICK = d.get('cut', {}).get('thick', 0.0)
     name, *tints = hat or d['hat']
     put, covered = g.HATS[name]
     s = SKINS[skin]
@@ -222,3 +223,4 @@ LOOKS.update(
     SovietTanker=[look(S_TANK, None, (pistol_r,)), look(S_TANK, None, (), None, 1)],
     SovietRest=[look(SOVIET, None, (), S_CAP), look(SOVIET, None, (s_bottle,), S_CAP, 1), look(dict(SOVIET, belt=None), None, (), S_CAP, 2)],
     SovietWinter=[look(S_WINTER, 'Mosin', S_BELT), look(S_QUILT, 'Mosin', S_BELT, None, 1)])
+LOOKS.update({name: [lambda q, f=f: settle(f(q))] for name, f in g.PROPS.items()})

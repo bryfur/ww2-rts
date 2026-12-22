@@ -25,7 +25,11 @@ public:
         // The open battle tells of every beat; the others are looked at when somebody looks.
         g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
+    // Another war, or an earlier day of this one: nobody who fell in the last lies there.
+    void begin(Game&) override { stages_.clear(), relics_.clear(), looked_ = -1, another_ = true; }
+    bool load(Game& g, const savefile::File&) override { begin(g); return true; }
     void update(View& v, Game& g) override {
+        if (std::exchange(another_, false)) v.terrain.trodden.clear();
         gather(v, g);
         const units::Moment base = units::momentOf(v, g);
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
@@ -34,7 +38,7 @@ public:
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
             s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
-            s->field.show(*s->before, *s->now);
+            s->field.picture(g.patient ? 1e9 : 4), s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();
             for (size_t i = 0; i < s->field.tracks.size(); ++i) {
@@ -96,7 +100,7 @@ public:
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
     void draw(View& v, Game&) override { figures_.draw(v), fire_.draw(v); }
-    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); if (units::Figures::trial('o')) figures_.outline(v, stages_); }
+    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); figures_.outline(v, g, stages_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
     // A stage, and what belongs to its ground.
@@ -111,8 +115,6 @@ private:
     void gather(View& v, Game& g) {
         std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
         stages_.clear();
-        if (g.minutes() < last_ - 1) relics_.clear();           // another war, or an earlier day of this one
-        last_ = g.minutes();
         bool anew = false;
         // Others on this ground than before, by number or by name: it begins anew.
         auto same = [](const units::Stage& s, const Stand& t) { return s.key == t.key && s.ox == t.scene.x && s.oy == t.scene.y && s.now->companies.size() == t.now->companies.size() && static_cast<const Ground&>(s).ids == t.ids; };
@@ -196,7 +198,7 @@ private:
     }
     units::Eyes eyes_;
     units::Relics relics_;
-    double last_ = 0;                                           // minutes, when it was looked at last
+    bool another_ = false;                                      // war than in the last picture
     int looked_ = -1;
     size_t watched_ = 0;
     std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears, whose army it is, and the age of looks.tsv

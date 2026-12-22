@@ -95,3 +95,93 @@ def plan(half, z, k=1.0):
 
 
 def between(a, b, t): return [tuple(p + (q - p) * t for p, q in zip(u, v)) for u, v in zip(a, b)]
+
+
+# What crews carry on the outside
+def tarp(m, x, y, length, r=.09, along='x', straps=2, mat='canvas', z=0.0):
+    """a rolled tarpaulin or blanket lying on the plate, a little uneven, tied with straps"""
+    with m.at((x, y, z + r * .9), rz=0 if along == 'x' else 90):
+        with m.of(mat), m.core(2):
+            a = length / 2; m.lathe([(r * .55, -a), (r * .96, -a + .02), (r * 1.04, -a * .4), (r * .95, 0), (r * 1.05, a * .5), (r * .97, a - .02), (r * .55, a)], 8, 'x')
+        with m.of('leather'), m.fine():
+            for i in range(straps):
+                h = -a + length * (i + .5) / straps; m.lathe([(r * 1.09, h - .015), (r * 1.09, h + .015)], 8, 'x', caps=False)
+
+
+def sheet_over(m, x0, x1, y0, y1, h, mat='canvas', seed=0):
+    """a folded cover thrown over something flat"""
+    n = 4; f = lambda i, j: h * (.75 + .25 * math.sin(i * 2.1 + seed) * math.cos(j * 1.7 + seed * 2))
+    with m.of(mat):
+        g = [[(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / 2, f(i, j)) for j in range(3)] for i in range(n + 1)]; q = [m.add(r) for r in g]
+        for i in range(n):
+            for j in range(2): m.face([q[i][j], q[i + 1][j], q[i + 1][j + 1], q[i][j + 1]], True)
+        for j, w in ((0, 1), (2, 0)):
+            for i in range(n):
+                a, b = g[i][j], g[i + 1][j]; p = [(a[0], a[1], 0), (b[0], b[1], 0), b, a]; m.poly(p, flip=not w)
+        for i, w in ((0, 0), (n, 1)):
+            for j in range(2): a, b = g[i][j], g[i][j + 1]; m.poly([(a[0], a[1], 0), (b[0], b[1], 0), b, a], flip=not w)
+
+
+def rope(m, points, r=.013, loop=.05, mat='steel'):
+    """a tow rope along points with an eye at either end"""
+    with m.of(mat), m.fine():
+        m.tube(points, r, 4)
+        for p, q in ((points[0], points[1]), (points[-1], points[-2])):
+            p, q = V(p), V(q); d = (p - q).normalized(); s = d.cross(V((0, 0, 1))).normalized()
+            m.tube([p, p + d * loop + s * loop * .7, p + d * loop * 2.2, p + d * loop - s * loop * .7, p], r * 1.1, 3, False)
+
+
+def bucket(m, r=.12, h=.24):
+    with m.fine(): m.lathe([(r * .75, 0), (r, h), (r * .92, h), (r * .7, .03), (0, .03)], 9)
+
+
+def can(m, w=.32, d=.14, h=.42, mat=None):
+    with m.of(mat), m.fine():
+        m.box(-w / 2, w / 2, -d / 2, d / 2, 0, h, False, .015)
+        with m.at((w * .3, 0, h)): m.cyl(.025, 0, .04, 6)
+
+
+def lid(m, outline, x, angle, t=.03, lining='leather'):
+    """an open hatch: the lid turned up about the line x (along y) by the angle; outline in the closed place"""
+    with m.at((x, 0, 0), ry=angle):
+        a = [(px - x, y) for px, y in outline]
+        m.prism_flat(a, t)
+        with m.of(lining): m.poly([(px, y, -.004) for px, y in a], flip=True)
+
+
+def opening(m, outline, z=.004):
+    """the dark hole a man climbs through, with its rim"""
+    with m.of('dark'): m.poly([(x, y, z) for x, y in outline])
+
+
+
+
+def casting(m, rings, cap=True, bottom=False, core=3, smooth=True):
+    """a cast or bent body from rings of half outlines (x, y, z), front to rear on the left, equally many, from the bottom up;
+    the roof is laid in strips across, so that it may slope"""
+    full = [list(r) + [(x, -y, z) for x, y, z in r[::-1]] for r in rings]; n = len(rings[0])
+    with m.core(core):
+        ids = [m.add(r) for r in full]; k = len(full[0])
+        for a, b in zip(ids, ids[1:]):
+            for i in range(k):
+                j = (i + 1) % k; m.face([a[i], a[j], b[j], b[i]], smooth)
+        def strips(q, up):
+            for i in range(n - 1):
+                f = [q[i], q[i + 1], q[k - 2 - i], q[k - 1 - i]]; m.face(f if up else f[::-1])
+        if cap: strips(ids[-1], True)
+        if bottom: strips(ids[0], False)
+
+
+def shackle(m, y, z, x, way=1):
+    """a towing shackle hanging on the front (way 1) or the stern (-1)"""
+    with m.fine():
+        m.box(*sorted((x, x + .05 * way)), y - .05, y + .05, z - .05, z + .05)
+        m.tube([(x + .05 * way, y - .05, z), (x + .07 * way, y - .06, z - .12), (x + .07 * way, y, z - .17), (x + .07 * way, y + .06, z - .12), (x + .05 * way, y + .05, z)], .015, 4, False)
+
+
+def pipe(m, path, r, n=8, mouth=True, mat='rust', core=1):
+    """a pipe with a dark mouth at its last point"""
+    with m.of(mat), m.core(core): m.tube(path, r, n)
+    if mouth:
+        a, b = V(path[-2]), V(path[-1]); d = (b - a).normalized(); q = r[-1] if isinstance(r, (list, tuple)) else r
+        with m.of('dark'), m.fine(), m.frame(b + d * .003, d.cross(V((0, .3, 1))), d): m.poly([(x, y, 0) for x, y in circle(q * .8, n)])

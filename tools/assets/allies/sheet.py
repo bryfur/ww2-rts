@@ -68,6 +68,10 @@ def shoot(path, target, direction, width, ortho=False, res=(900, 640), lens=70):
 def sheet(name, materials, length=5, out='shots/assets', mid=0.9, extra=()):
     """views into out/name_*.png and all together into out/name.png"""
     os.makedirs(out, exist_ok=True); stage(); L = length
+    for q in materials.values():                                    # what is seen from behind is inside out: magenta
+        t = q.node_tree; o = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+        g, e, x = t.nodes.new('ShaderNodeNewGeometry'), t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeMixShader'); e.inputs[0].default_value = (1, 0, .8, 1); e.inputs[1].default_value = 2
+        t.links.new(g.outputs['Backfacing'], x.inputs[0]); t.links.new(b.outputs[0], x.inputs[1]); t.links.new(e.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], o.inputs[0])
     m = bpy.data.objects.new('man', man((L * .05, L * .5 + .4, 0)).data(materials)); bpy.context.scene.collection.objects.link(m)
     views = [('a', (0, 0, mid * .7), (1, .75, .75), L * 1.25, False), ('b', (0, 0, mid * .7), (-1, -.75, .80), L * 1.25, False),
              ('side', (0, 0, mid), (0, 1, 0.0001), L * 1.12, True), ('front', (0, 0, mid * 1.15), (1, 0, 0.0001), L * .95, True),

@@ -53,8 +53,8 @@ def hull(M):
         for x in (3.05, 2.0, .92, -.22, -1.48, -2.80):                 # brackets under the mudguards' upper side
             a, b = .985 * s, 1.62 * s
             for d in (.018, -.018):
-                p = [(x + d, a, 1.55), (x + d, b, 1.55), (x + d, b, 1.57), (x + d, a, 1.75)]; m.poly(p, flip=(d > 0) != (s > 0))
-            q = [(x + .018, a, 1.75), (x + .018, b, 1.57), (x - .018, b, 1.57), (x - .018, a, 1.75)]; m.poly(q, flip=s > 0)
+                p = [(x + d, a, 1.55), (x + d, b, 1.55), (x + d, b, 1.57), (x + d, a, 1.75)]; m.poly(p, flip=(d > 0) == (s < 0))
+            q = [(x + .018, a, 1.75), (x + .018, b, 1.57), (x - .018, b, 1.57), (x - .018, a, 1.75)]; m.poly(q, flip=s < 0)
     # boxes on the mudguards: two on the left, one on the right behind, tracks before it
     def bin_(x0, x1, s):
         a, b = sorted((s * .99, s * 1.63)); za, zb_ = (1.755, 1.68) if s > 0 else (1.68, 1.755)      # high at the hull, lower outside
@@ -128,17 +128,17 @@ def turret(M):
     b = M.part('barrel', (tx, 0, tz), 'gun', recoil=.35)
     with b.at((tx, 0, tz + .05)): barrel(b, [(.60, .072), (1.0, .066), (1.70, .056), (1.705, .062), (1.80, .062)], .038)
     M.place('muzzle', (tx + 1.8, 0, tz + .05), 'gun'); M.place('muzzle_mg', (tx + .5, -.2, tz + .1), 'gun'); M.place('muzzle_mg_2', (-1.35, 0, 2.38), 'turret', math.pi)
-    M.place('commander', (-.2, 0, 2.72), 'turret'); M.place('hatch', (-.2, 0, 2.72), 'turret')
+    M.place('hatch_commander', (-.2, 0, 2.72), 'turret')
 
 
 def make():
     M = Model('KV1', mats.common({'paint': mats.paint(GREEN, wear=.4, dust=.5, mud_top=1.0)}))
     hull(M)
     path = belt([(-2.97, .88, .40), (-1.90, 1.07, .215), (-.13, 1.07, .215), (1.73, 1.07, .215), (2.95, .91, .37)] + [(x, .36, .30) for x in WHEELS], sag=.012)
-    tracks(M, path, 1.36, .67, .165, thick=.055, horn=.10, inner=.5)
+    tracks(M, path, 1.36, .67, .165, thick=.055, horn=.10)
     def road(m): road_wheel(m, .30, .56, .035, dish=.05, hub=.36, hub_out=.0, n=11, double=.22, tyre_mat='steel', holes=0); holes(m, .215, .024, 12, .245); holes(m, .16, .02, 6, .245)
     wheels(M, road, [(i + 1, x, .36) for i, x in enumerate(WHEELS)], 1.36)
-    wheels(M, lambda m: road_wheel(m, .21, .30, .045, dish=.03, hub=.42, hub_out=.02, n=12), [(i + 7, x, 1.07) for i, x in enumerate((1.73, -.13, -1.90))], 1.36)
+    wheels(M, lambda m: road_wheel(m, .21, .30, .045, dish=.03, hub=.42, hub_out=.02, n=10), [(i + 7, x, 1.07) for i, x in enumerate((1.73, -.13, -1.90))], 1.36)
     wheels(M, lambda m: idler_or_sprocket(m, .365, .40, .055, .13, .02, 8, 12, spoke=(.12, .08)), [(10, 2.95, .91)], 1.36)
     wheels(M, lambda m: idler_or_sprocket(m, .39, .40, .06, .26, .05, 6, 12, tooth=12, tooth_out=.06, plate=True), [(11, -2.97, .88)], 1.36)
     turret(M)

@@ -351,6 +351,9 @@ def check(m):
     for n, r in ctypes.items():
         if r["establishment"] and int(r["men"]) > int(r["establishment"]):
             errors.append(f"company type {n}: {r['men']} men fight, {r['establishment']} are in it")
+        arms = sum(int(x.rsplit(":", 1)[1]) for x in r["weapons"].split(",") if ":" in x)
+        if arms > int(r["men"]):
+            errors.append(f"company type {n}: {arms} weapons for {r['men']} men")
         sources_known(r, keys, f"company type {n}")
     # What a company brings, to compare a layout with its division's totals.
     NAMES = {"37 mm Pak 36": "at_guns", "37 mm Bofors": "at_guns", "45 mm anti-tank guns": "at_guns"}

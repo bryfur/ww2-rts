@@ -1,0 +1,12 @@
+# The closing reckoning, at 1600x900: ww2 --size 1600x900 --play tools/dev/ending-test.txt with WW2_ECONOMY=1945-05-09
+wait 1
+shot ending1
+key Return
+wait 1
+shot ending2
+key Return
+wait 1
+shot ending3
+key Return
+wait 1
+shot ending4

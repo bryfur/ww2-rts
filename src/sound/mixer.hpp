@@ -34,7 +34,7 @@ public:
     // ---- The asking side: one thread ----
     bool play(const Play& p);                                   // false: the ring is full, the sound is lost
     // A continuous sound with a name of its own. Say it every frame it should go on; gain 0 lets it fade and end.
-    bool loop(uint32_t id, const Play& p);
+    bool loop(uint64_t id, const Play& p);
     bool listen(const Listener& l);
     bool hold(bool still);                                      // the battle stands still: its sounds stop where they are
     void volume(Bus b, float v) { volume_[size_t(b)].store(v * v, std::memory_order_relaxed); }     // v is loudness; squared, power
@@ -54,11 +54,11 @@ public:
     static constexpr size_t kBlock = 128;
 
 private:
-    struct Command { enum Op : uint8_t { Start, Loop, Listen, Hold } op; bool still; uint32_t id; Play play; Listener ear; };
+    struct Command { enum Op : uint8_t { Start, Loop, Listen, Hold } op; bool still; uint64_t id; Play play; Listener ear; };
     struct Voice {
         const Sound* sound = nullptr;                           // null: free
         Play p;
-        uint32_t id = 0;                                        // of a loop, 0 for a single sound
+        uint64_t id = 0;                                        // of a loop, 0 for a single sound
         double at = 0;                                          // where in the recording
         double start = 0;                                       // on the clock of its bus, seconds
         bool running = false, dying = false;

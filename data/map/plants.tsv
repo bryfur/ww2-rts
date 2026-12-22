@@ -1,12 +1,12 @@
 # Which trees stand for the plants of the map (src/render/planting.cpp). kind: as the map has them. where: wood (many together), field (alone, in a
-# hedge or an avenue), small (an orchard, a garden: under 0.56 of full size). stems: models Stem_1, Stem_2 ... of the pack, all that exist, by chance.
+# hedge or an avenue), small (an orchard, a garden: under 0.56 of full size); any: a building that is alike in every region without one of its own. stems: models Stem_1, Stem_2 ... of the pack, all that exist, by chance.
 kind	where	stems
 Spruce	wood	Spruce_wood
 Spruce	field	Spruce_field,Spruce_wood
 Pine	wood	Pine_wood
 Pine	field	Pine_field
 Pine	small	Pine_young
-Broadleaf	wood	Oak_wood,Beech_wood,Alder_wood
+Broadleaf	wood	Oak_wood,Beech_wood
 Broadleaf	field	Oak_field,Lime_field,Oak_field
 Broadleaf	small	Apple,Cherry
 Birch	wood	Birch_wood
@@ -15,3 +15,32 @@ Birch	small	Birch_young
 Poplar	field	Poplar
 Olive	field	Olive
 Bush	field	Bush,Willow_bush
+Alder	wood	Alder_wood
+Alder	field	Alder_wood
+Willow	field	Willow_pollard,Willow
+Lime	field	Lime_avenue,Lime_field
+Hedge	field	Hedge
+Thicket	field	Thicket,Bramble
+Fern	field	Fern,Deadwood
+Reed	field	Reed
+Yard	any	Yard
+Well	any	Well_sweep,Well_roof
+Rick	any	Haystack,Rick,Hayroof
+Shed	any	Shed_Polish
+Stable	any	Stable_Polish
+Fence	any	Fence_picket,Fence_board,Fence_rail,Fence_wattle
+Cross	any	Cross,Shrine
+Synagogue	any	Synagogue_Polish
+Mosque	any	Mosque_Log
+Watermill	any	Watermill
+PostMill	any	Windmill_post
+Windmill	any	Windmill_tower
+Manor	any	Manor_Polish
+School	any	School_Prussian
+Inn	any	Inn_Polish
+Firestation	any	Firestation
+Townhall	any	Townhall_German
+Station	any	Station_Prussian
+Goodsshed	any	Goodsshed
+Watertower	any	Watertower
+Signalbox	any	Signalbox

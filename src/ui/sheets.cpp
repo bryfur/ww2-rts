@@ -192,8 +192,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         }
         const uint32_t ink = alive ? kInk : alpha(kFaint, 0.6f);
         p.unit(x + 11 * s, y + 12 * s, 13 * s, kind, ink, alpha(kPaper, 0));
-        std::string name = n.name;                              // "I. Battalion, 12th Regiment 4th Panzer Division": whose it is stands above
-        if (n.hq >= 0) if (const std::string& h = g.now()->headquarters[size_t(n.hq)].name; name.size() > h.size() + 1 && name.compare(name.size() - h.size(), h.size(), h) == 0) name.resize(name.size() - h.size() - 1);
+        std::string name = Words::bare(g, n);                   // whose it is stands above
         while (name.size() > 4 && p.t.width(name, {13.5f * s, 0, 0, 0.012f, Text::Sign}) > r.x1 - 74 * s - (x + 28 * s)) chop(name);
         p.sign(x + 28 * s, y + 16.5f * s, name, 13.5f, ink);
         // At a glance: what it is about, and how much of it is left.
@@ -261,8 +260,11 @@ void Ui::companySheet(Paint& p, app::Game& g, int i) {
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
     float y = y0 + 25 * s;
     p.unit(x + 14 * s, y0 + 27 * s, 20 * s, t.branch, kInk, alpha(kPaper, 0));
-    p.type(x + 38 * s, y, c.name, 17);
-    p.sign(x + 38 * s, y + 16 * s, capital(t.name), 12.5f, kFaint);
+    p.type(x + 38 * s, y, Words::bare(g, c), 17);
+    std::string of = c.battalion >= 0 && g.now()->battalions[size_t(c.battalion)].hq >= 0 ? g.now()->headquarters[size_t(g.now()->battalions[size_t(c.battalion)].hq)].name : "";
+    of = capital(t.name) + (of.empty() ? "" : ", " + of.substr(0, of.find(" (")));
+    while (of.size() > 4 && p.t.width(of, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > w - 64 * s) chop(of);
+    p.sign(x + 38 * s, y + 16 * s, of, 12.5f, kFaint);
     if (g.now()->companies[size_t(i)].held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     y = y0 + 50 * s;
     p.t.box(x, y, r, y + l, alpha(kInk, 0.6f));
@@ -304,7 +306,7 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
     const int open = openBattalion(g);
     const Battle &b = *g.now(), &seen = *g.before();
     const size_t show = std::min<size_t>(g.selected.size(), 10);
-    std::string title = open >= 0 ? b.battalions[size_t(open)].name : say("%zu companies", g.selected.size());
+    std::string title = open >= 0 ? Words::bare(g, b.battalions[size_t(open)]) : say("%zu companies", g.selected.size());
     int men = 0, start = 0, run = 0, broken = 0, burnt = 0;
     for (int i : open >= 0 ? b.battalions[size_t(open)].companies : g.selected) {
         const Company& c = seen.companies[size_t(i)];
@@ -339,7 +341,9 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
         const Rect row{x0 + 5 * s, y - 13 * s, r + 7 * s, y + 7 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         p.unit(x + 9 * s, y - 3 * s, 11 * s, types[c.type].branch, kInk, alpha(kPaper, 0));
-        p.sign(x + 25 * s, y + 1.5f * s, c.name, 13);
+        std::string name = shortName(Words::bare(g, c));
+        while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > 104 * s) chop(name);
+        p.sign(x + 25 * s, y + 1.5f * s, name, 13);
         const bool bad = c.state != State::Ready;
         if (b.companies[size_t(i)].held) p.t.frame(x + 103 * s, y - 6 * s, x + 110 * s, y + 1 * s, 1.2f * s, kBlue);
         p.type(x + 184 * s, y + 1.5f * s, state(c), 12, bad ? kRed : kInk, Right);
@@ -468,7 +472,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, n.name, 13, kFaint, Right);
+    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, Words::bare(g, n), 13, kFaint, Right);
     float y = slip_.y0 + 34 * s;
     p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
     y += 6 * s;
@@ -517,7 +521,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
             int k = openBattalion(g);
             if (k >= 0 && task_ >= 0 && task_ < int(plan(g, k).size())) { int& v = draft(g, k)[size_t(task_)].cue.reach; v = std::clamp(v + d * 100, 200, 2000); }
         }, false, true);
-        else field(t->cue.when == Cue::Taken ? "Success of" : "Failure of", t->cue.battalion >= 0 ? shortName(g.now()->battalions[size_t(t->cue.battalion)].name) : "", [this, &g](int d) {
+        else field(t->cue.when == Cue::Taken ? "Success of" : "Failure of", t->cue.battalion >= 0 ? shortName(Words::bare(g, g.now()->battalions[size_t(t->cue.battalion)])) : "", [this, &g](int d) {
             int k = openBattalion(g), all = int(g.now()->battalions.size());
             if (k < 0 || task_ < 0 || task_ >= int(plan(g, k).size())) return;
             int& v = draft(g, k)[size_t(task_)].cue.battalion;
@@ -648,7 +652,7 @@ void Ui::tag(Paint& p, app::Game& g) {
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
     else if (g.hovered >= 0 && !marked(g, g.hovered)) {
         const Company& c = g.before()->companies[size_t(g.hovered)];
-        if (own(g, g.hovered)) a = c.name, b = state(c);
+        if (own(g, g.hovered)) a = Words::bare(g, c), b = state(c);
         else if (c.side == g.player) a = capital(types[c.type].name), b = "not under our command";
         else if (c.seen >= 600) a = capital(types[c.type].name), b = state(c), ink = kRed;
         else a = "Unidentified", ink = kRed;

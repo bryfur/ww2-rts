@@ -1,4 +1,5 @@
 #include "figures.hpp"
+#include "packed.hpp"
 #include <cstring>
 #include <string>
 #include "units_figure_vert.h"
@@ -165,8 +166,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (idle && (man(it.model) || horse(it.model))) {
             const uint32_t squad = hashOf(seed, uint32_t(it.role) * 64 + uint32_t(it.index));
             const bool first = k > 0 && (cast.items[k - 1].role != it.role || cast.items[k - 1].index != it.index);
-            act = pastime(it, h, squad, first && b.form == Rest, o.grooms, stage_);
-        } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
+            act = pastime(it, h, squad, first && b.form == Rest && !cast.unarmed, o.grooms, stage_);
+        } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && !cast.unarmed && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
         else if (moving && it.role == Item::Crew && b.form == Line && it.host >= 0 && gun(cast.items[size_t(it.host)].model) && !b.fleeing) act = PullsGun;
         else if (moving && clip == Ride) act = rate < 1.9f ? NoAct : rate < 4.8f ? Trots : Gallops;
         if (act) clip = actIs(act).like;
@@ -200,7 +201,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (!foot && !horse(it.model) && !v.terrain.fair && v.terrain.sky.mud > 0.1f) f.tint = tintOf(1 + 0.16f * v.terrain.sky.mud, 1 - 0.02f * v.terrain.sky.mud, 1 - 0.24f * v.terrain.sky.mud, 0.35f * v.terrain.sky.mud);      // plastered
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
-        p.act = act, p.who = h, p.look = it.look, p.shot = shot_[k];
+        static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
+        p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
+        if (still && !act && it.role == Item::Crew && b.form != Column && b.alert && b.suppression <= 550)
+            if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size() && posts[size_t(it.index)].act) p.act = posts[size_t(it.index)].act;
+        p.shot = shot_[k];
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;

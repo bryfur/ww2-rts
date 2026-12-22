@@ -1,7 +1,7 @@
 """Anti-aircraft guns of 1939. In position they stand on jacks or feet and their road wheels wait behind them; on the road (stow) the trailer comes under the mount.
-  2 cm Flak 30: barrel 1.30 m (65 calibres), whole gun 2.30, 450 kg, -12 to +90 (wikipedia, 2 cm Flak 30).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
-  8.8 cm Flak 18: 4.938 m (56 calibres), 5150 kg in action, 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18).
-  40 mm Bofors wz. 36, L/60: barrel 2.25 m, 6.25 long and 1.91 wide on the road, 1981 kg, -5 to +90 (wikipedia, Bofors 40 mm L/60).
+  2 cm Flak 30: barrel 1.30 m (65 calibres), 450 kg, -12 to +90, 1.81 wide, 1.60 high (wikipedia, 2 cm Flak 30; the model is 1.41 high to the top of its sight); whole gun 2.30 (remembered).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
+  8.8 cm Flak 18: 4.938 m (56 calibres), 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18/36/37/41, whose table is of the Flak 36).
+  40 mm Bofors wz. 36, L/60: barrel 2.25 m, -5 to +90 (wikipedia, Bofors 40 mm L/60); 6.25 long and 1.91 wide on the road, 1981 kg (remembered).
   75 mm wz. 36/37 (Starachowice): 50 calibres, 3600 to 3700 kg, -5 to +85 (Polish wikipedia).   76 mm M1931 (3-K): 4.1 m (55 calibres), 3650 kg, -3 to +82 (wikipedia).
 Seen on Commons: Flak 38 in Vienna, Gatow, Fermont (the 30 has the same mount), Flak 18 at Montecarmelo, La Coruna and with the Finns. the Bofors at Malta and with the British army. Heights of trunnions, trailers and platforms are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -65,7 +65,7 @@ def flak30(name='Flak20', k=1., gun=None):
         t.box(-.18, .18, s * .222, s * .228, .52, .74, 'bore')
     t.box(-.46, .42, -.22, .22, .40, .45, 'paint2')
     t.box(-.95, -.40, -.16, .22, .40, .43, 'paint2'); seat(t, (-.72, .05, .62), .17, 'leather', (-.45, .05, .44)); t.beam((-.90, .05, .66), (-1.0, .05, .98), .22, .03, 'leather')
-    t.handwheel((-.42, .24, .92), (-1, .15, 0), .11, 'steel', 3, 10); t.handwheel((-.40, .36, .72), (0, 1, 0), .11, 'steel', 3, 10); t.box(-.46, -.30, .23, .34, .66, .92, 'paint2', .015)
+    t.handwheel((-.38, .23, .95), (-1, .15, 0), .11, 'steel', 3, 10); t.handwheel((-.40, .36, .72), (0, 1, 0), .11, 'steel', 3, 10); t.box(-.46, -.30, .23, .34, .66, .92, 'paint2', .015)
     t.beam((-.50, -.22, .46), (-.35, -.24, .44), .16, .03, 'steel')                                              # pedals
     # shield, in three bent plates each side
     for s in (-1, 1):
@@ -93,7 +93,7 @@ def flak30(name='Flak20', k=1., gun=None):
         p.beam((-1.45, 0, .50), (-1.50, 0, .02), .03, .03, 'steel')
     trailer(g, (-3.4 * k, 1.6 * k, 18), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .17, rim=.62, holes=0, bolts=5, cap=.05), (-1.92, 0, .54))
     ammo(h, [(x * k, y * k, a) for x, y, a in ((-1.25, -.95, 20), (-1.55, -.60, 35), (-1.1, 1.15, -25))])
-    crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))])
+    crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))], clips=('', 'Load' if k < 1.1 else 'LoadHigh'))
     return g.build('big')
 
 
@@ -234,7 +234,7 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     for n, x in ((1, 1.62), (2, -1.62)):
         w = g.part(f'wheel_l{n}', (x, .80, R), 'hull'); tyre_wheel(w, R, .19, rim=.60, holes=6, cap=.05, four=True); g.copy(w, f'wheel_r{n}', (x, -.80, R), 180)
     ammo(h, ((-2.0, 1.45, 10), (-2.3, 1.1, 25), (-2.2, -1.4, -15)), 'paint2', (.48, .30, .34))
-    crew(g, (-.42, .62, 0, zc + .62, 'seat'), (-.42, -.62, 0, zc + .62, 'seat'), (-.86, .40, -40, zc + .305), (-1.6, .8), (-2.3, -.6), (-2.7, .9), (-2.0, 2.4, 0))
+    crew(g, (-.42, .62, 0, zc + .62, 'seat'), (-.42, -.62, 0, zc + .62, 'seat'), (-.86, .40, -40, zc + .305), (-1.6, .8), (-2.3, -.6), (-2.7, .9), (-2.0, 2.4, 0), clips=('', '', 'Load'))
     return g.build('big')
 
 
@@ -265,7 +265,7 @@ def hotchkiss25():
         p.tube((.35, -.42, .44), (.35, .42, .44), .03, 'paint', n=6); p.box(-1.62, -1.46, -.06, .06, .43, .53, 'paint', .012); p.ring((-1.69, 0, .48), (0, 0, 1), .05, .018, 'steel', 10, 4)
     trailer(g, (-3.3, -1.6, -20), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .16, rim=.62, holes=6, cap=.05), (-1.69, 0, .48))
     ammo(h, ((-1.5, -.9, 20), (-1.75, -.5, 35), (-1.2, 1.1, -25)))
-    crew(g, (-.62, .38, 0, .66, 'seat'), (-.62, -.38, 0, .66, 'seat'), (-1.15, .75), (-1.7, -.2), (-2.3, 1.2, 0))
+    crew(g, (-.62, .38, 0, .66, 'seat'), (-.62, -.38, 0, .66, 'seat'), (.05, .80, -90), (-1.7, -.2), (-2.3, 1.2, 0), clips=('', '', 'LoadHigh'))
     return g.build('big')
 
 

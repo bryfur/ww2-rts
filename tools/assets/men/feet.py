@@ -9,7 +9,7 @@ from kit import V
 def slide(book, solve_, joint, feet, marks):
     for name, v in book.items():
         for i, m in enumerate(v):
-            if not m.metres or name in ('Pedal', 'Ride', 'RideTrot', 'RideGallop', 'Carried', 'OnStretcher'):
+            if not m.metres or not m.loop or name in ('Crawl', 'DragWounded', 'Dragged', 'Pedal', 'Ride', 'RideTrot', 'RideGallop', 'Carried', 'OnStretcher'):
                 continue
             s = m.solve() if m.solved is None else m.solved
             n, worst, low = len(s), 0.0, 0.0

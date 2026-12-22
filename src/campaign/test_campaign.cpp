@@ -442,6 +442,28 @@ int main(int, char** argv) {
             run(b, 90);
             check(!b.units[1].home && b.units[1].men == b.units[1].start && b.home.onLeave == 0, "and the men on leave come back: men away", double(b.home.onLeave));
         }
+        {   // A worn division is made up again behind the front, by the establishment of the day; what is new in it has seen nothing.
+            Campaign b = backed(shared);
+            b.timeline.clear(), b.changes.clear(), b.home.following = 0;
+            run(b, 2);
+            int one = -1;
+            for (size_t i = 0; i < b.units.size() && one < 0; ++i) if (b.units[i].nation == 1 && b.units[i].formation >= 0 && b.considerRest(int(i))) one = int(i);
+            check(one >= 0, "a division stands where it can rest", one);
+            if (one >= 0) {
+                auto& u = b.units[size_t(one)];
+                const int formation = u.formation, full = u.start;
+                u.men /= 2, u.guns /= 2, u.experience = 700;
+                b.home.countedGuns -= u.guns;                   // lost some time ago, and booked
+                const Reply r = b.rest(one);
+                check(r && b.resting(one) && !b.considerRest(one), "it goes to rest: days", r.march / 24.0);
+                check(b.home.economy.formations()[size_t(formation)].stage == nation::Formation::Refit, "and the economy has it", 1);
+                int days = 2;
+                while (b.resting(one) && days < 140) run(b, ++days);
+                const auto& v = b.units[size_t(one)];
+                check(v.state != State::Mobilising && v.men > full * 9 / 10 && days > 20 && days < 90, "it is back, filled up: days", days - 2);
+                check(v.experience < 640 && v.experience > 400, "and knows less than it did: experience", v.experience);
+            }
+        }
         {   // Divisions raised arrive; one given up leaves, and is not counted as lost.
             Campaign b = backed(shared);
             b.home.following = 0;

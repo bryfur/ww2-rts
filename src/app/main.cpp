@@ -32,6 +32,7 @@ struct Options {
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots, look;                      // look: where to begin, one at most
+    int after = 90;                                     // with --still: frames drawn after everything has come in
     double tell = 0;                                    // print how long frames take, every so many seconds
     std::string view;                                   // show these models instead of the war; see src/app/viewer.cpp
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
@@ -289,12 +290,18 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
-        if (opt_.still) { time_ = 1000; for (int i = 0; i < 90; ++i) time_ += 1 / 60.0, render(1 / 60.0f, true); }     // the same moment however long the land took to come in
+        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) {
+            time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
+            if (n > 40 && game_.loading) std::this_thread::sleep_for(std::chrono::milliseconds(15));       // leave the processor to those who are being waited for: drawing may be in software
+        }
+        std::vector<double> ms;                                             // of the last sixty frames: one alone says little
+        if (opt_.still) { time_ = 1000; for (int i = 0; i < opt_.after; ++i) { time_ += 1 / 60.0, render(1 / 60.0f, true); if (i >= opt_.after / 3) ms.push_back(gpu_.gpuMs); } }     // the same moment however long the land took to come in
         save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
+        if (!ms.empty()) std::sort(ms.begin(), ms.end()), printf("median %.2f, least %.2f; ", ms[ms.size() / 2], ms[0]);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
         printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
+        if (!terrain_.fair) printf("   sun %.0f degrees, cloud %.0f%%, rain %.1f mm/h, snow %.0f cm\n", terrain_.sky.sun * 57.3f, terrain_.sky.cloud * 100, terrain_.sky.rain, terrain_.sky.snow);
         fflush(stdout);
     }
     return 0;
@@ -474,6 +481,7 @@ int main(int argc, char** argv) {
         else if (a == "--no-battle") o.battle = false;
         else if (a == "--still") o.still = true;                       // pictures that can be compared bit by bit
         else if (a == "--windowed") o.windowed = true;
+        else if (a == "--after") o.after = std::max(1, std::atoi(value()));
         else if (a == "--tell") o.tell = std::atof(value());
         else if (a == "--look") {
             Shot s;
@@ -490,7 +498,7 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

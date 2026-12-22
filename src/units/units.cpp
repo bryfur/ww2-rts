@@ -3,6 +3,7 @@
 #include "eyes.hpp"
 #include "fire.hpp"
 #include "relics.hpp"
+#include "trains.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -52,11 +53,12 @@ public:
                 for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
                 if (s->open) g.shots = h.shots, g.shotsUntil = h.until;
             }
-            own.news = false, h.raids = s->field.raids, g.heard.push_back(std::move(h));
+            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn, g.raids = stages_[0]->field.raids;
         figures_.begin(v, base), fire_.begin(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
+        trains_.draw(v, g, base, figures_, fire_);
         figures_.end(v), fire_.end(v, figures_.marks);
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
@@ -143,7 +145,7 @@ private:
             auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
-                if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles); }
+                if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
                 k.nation = n;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));
@@ -214,6 +216,7 @@ private:
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
     units::Figures figures_;
     units::Fire fire_;
+    units::Trains trains_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

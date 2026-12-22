@@ -116,11 +116,11 @@ int Fights::minute(int threads) {
 }
 
 void Fights::hour(Campaign& c) { begin(c), finish(c); }
-void Fights::command(int id, int side, bool yes) {
-    if (Fight* f = find(id)) {
-        f->led = yes ? side : -1;
-        for (size_t i = 0; i < f->battle->headquarters.size(); ++i) if (int(f->battle->headquarters[i].side) == side) f->battle->take(int(i), yes);
-    }
+static void lead(const Campaign& c, Fight& f, int nation, bool yes) {
+    for (auto& s : f.tie.shares) if (s.troop < 0 && s.hq >= 0 && c.units[size_t(s.unit)].nation == nation) f.battle->take(s.hq, yes);
+}
+void Fights::command(const Campaign& c, int id, uint8_t nation, bool yes) {
+    if (Fight* f = find(id)) f->led = yes ? nation : -1, battlefield::lead(c, *f, nation, yes);
 }
 
 void Fights::begin(Campaign& c) {
@@ -414,7 +414,7 @@ void Fights::build(const Campaign& c, Job& job) {
     for (auto& [unit, aim] : job.aims) for (auto& sh : deploy::put(chart_, *f.battle, f.scene, c, layout_, unit, aim, job.notes)) f.tie.shares.push_back(std::move(sh));
     // A staff cannot go on weighing when the field has changed under its map: it looks again.
     for (auto& h : f.battle->headquarters) { h.study = {}, h.options.clear(); if (h.step != sim::Headquarters::Leaving) h.step = sim::Headquarters::Watching, h.look = f.battle->tick; }
-    for (size_t i = 0; f.led >= 0 && i < f.battle->headquarters.size(); ++i) if (int(f.battle->headquarters[i].side) == f.led) f.battle->take(int(i), true);
+    if (f.led >= 0) battlefield::lead(c, f, f.led, true);
     f.battle->changed();
     f.shot = f.battle->tick;                                    // begun anew
 }
@@ -608,7 +608,7 @@ void Fights::serve(Campaign& c, Fight& f) {
 void Fights::save(savefile::File& file) const {
     for (auto& f : list) {
         std::ostringstream o;
-        o << "fight2 " << f.id << ' ' << f.cell << ' ' << f.hour << ' ' << f.shot << ' ' << f.led << ' ' << f.members.size() << ' ' << f.counts.size() << '\n';
+        o << "fight3 " << f.id << ' ' << f.cell << ' ' << f.hour << ' ' << f.shot << ' ' << f.led << ' ' << f.members.size() << ' ' << f.counts.size() << '\n';
         for (auto& m : f.members) o << m.unit << ' ' << int(m.side) << ' ' << m.here << ' ' << m.came << ' ' << m.quiet << ' ' << m.men << ' ' << m.tanks << ' ' << m.menNow << ' ' << m.tanksNow << ' ' << m.ammo << '\n';
         for (auto& n : f.counts) o << n.men << ' ' << n.tanks << ' ' << n.broken << ' ' << n.wrecked << ' ' << n.guns << ' ' << n.taken << ' ' << n.shells.size(), [&] { for (int v : n.shells) o << ' ' << v; o << '\n'; }();
         const auto tie = f.tie.save(), battle = f.battle->save();
@@ -628,7 +628,7 @@ bool Fights::load(const savefile::File& file) {
         std::istringstream i(std::string(p.bytes.begin(), p.bytes.end()));
         std::string magic;
         size_t members = 0, counts = 0, tie = 0, battle = 0;
-        if (!(i >> magic >> f.id >> f.cell >> f.hour >> f.shot >> f.led >> members >> counts) || magic != "fight2" || members > 1000 || counts > 5000) return false;
+        if (!(i >> magic >> f.id >> f.cell >> f.hour >> f.shot >> f.led >> members >> counts) || magic != "fight3" || members > 1000 || counts > 5000) return false;
         for (size_t k = 0; k < members; ++k) { Fight::Member m; int side = 0; i >> m.unit >> side >> m.here >> m.came >> m.quiet >> m.men >> m.tanks >> m.menNow >> m.tanksNow >> m.ammo, m.side = sim::Side(side & 1), f.members.push_back(m); }
         for (size_t k = 0; k < counts; ++k) { Fight::Count n; i >> n.men >> n.tanks >> n.broken >> n.wrecked >> n.guns >> n.taken; size_t k2 = 0; i >> k2; if (k2 > 100000) return false; for (int v; k2 && i >> v; --k2) n.shells.push_back(int16_t(v)); f.counts.push_back(std::move(n)); }
         i >> tie >> battle, i.get(), std::getline(i, f.name);

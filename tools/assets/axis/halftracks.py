@@ -238,7 +238,7 @@ def room(p, rim, floor_z):
     """An open well under a rim given in the frame in force (z up): walls going down to the height floor_z above the ground, and a floor."""
     top = p.m.translation.z; d = floor_z - top; n = len(rim)
     v = [(x, y, 0) for x, y in rim] + [(x * .97, y, d) for x, y in rim]
-    p.add(v, [(i, (i + 1) % n, n + (i + 1) % n, n + i)[::-1] for i in range(n)] + [tuple(range(n, 2 * n))], ['paint'] * n + ['boards'], lod=0)
+    p.add(v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))], ['paint'] * n + ['boards'], lod=0)        # facing inwards
     p.line(rim, .03, 'paint', z=.006)
 
 

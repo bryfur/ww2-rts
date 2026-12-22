@@ -94,7 +94,10 @@ K508 = dict(fx=1.16, rx=-1.14, y=.60, r=.335, w=.13, z0=.42, hw=.66, bonnet=[(.5
 def spoked_wheel(v, name, at, r, w, spokes=10, rim_mat='paint', hub=.07):
     p = v.part(name, at, radius=r); L = v.level; n = v.seg(16)
     with p.at(T(*at)):
-        if L == 3: p.lathe([(-w / 2, 0), (-w / 2, r), (w / 2, r), (w / 2, 0)] if w > .06 else [(-.01, 0), (-.01, r), (.01, r), (.01, 0)], 5 if w > .06 else 12, axis='y', mat='rubber', lod=3); return p
+        if L == 3:
+            if w > .06: p.lathe([(-w / 2, 0), (-w / 2, r), (w / 2, r), (w / 2, 0)], 5, axis='y', mat='rubber', lod=3)
+            else: p.lathe([(0, r - .07), (0, r)], 7, axis='y', mat='rubber', lod=3); p.lathe([(0, r), (0, r - .07)], 7, axis='y', mat='rubber', lod=3); p.lathe([(-.005, 0), (-.005, r * .62)], 5, axis='y', mat='steel', lod=3); p.lathe([(.005, r * .62), (.005, 0)], 5, axis='y', mat='steel', lod=3); p.lathe([(-w / 2, r), (w / 2, r)], 7, axis='y', mat='rubber', lod=3)
+            return p
         if L == 2:
             q = r - w * .95; p.lathe([(w / 2, q), (0, r), (-w / 2, q)][::-1], 11 if w > .06 else 16, axis='y', mat='rubber', lod=2, smooth=False); p.lathe([(-w * .2, q), (w * .2, q)][::-1], 11 if w > .06 else 16, axis='y', mat='rubber', lod=2, smooth=False)
             n = spokes * 3 // 4 if w > .06 else spokes
@@ -181,13 +184,13 @@ def bicycle(v):
     spoked_wheel(v, 'wheel_l1', (x, 0, r), r, .045, 14, 'steel', .028); v.copy('wheel_l2', 'wheel_l1', (-x, 0, r))
     B, S, H, F, Rr = (-.10, 0, .29), (-.24, 0, .84), (.36, 0, .82), (x, 0, r), (-x, 0, r)
     n = 5 if L == 0 else 3; m = 'black'
-    for a, b in ((B, S), (B, (.39, 0, .72)), ((-.225, 0, .80), H)): h.tube([a, b], .015 if L < 2 else .022, n, m, 3, caps=False)
+    for a, b in ((B, S), (B, (.39, 0, .72)), ((-.225, 0, .80), H)): h.tube([a, b], .015 if L < 2 else .028, n, m, 3, caps=False)
     for s in (1, -1): h.tube([B, (Rr[0], s * .05, Rr[2])], .010, 3, m, 2, caps=False); h.tube([(-.22, 0, .76), (Rr[0], s * .05, Rr[2])], .009, 3, m, 2, caps=False); h.tube([(F[0], s * .05, F[2]), (.42, s * .035, .70)], .012, 3, m, 2, caps=False)
     h.tube([(.44, 0, .66), (.33, 0, .98)], .016, n, m, 2, caps=False)
-    h.tube([(.18, .27, .98), (.30, .22, 1.0), (.35, 0, .99), (.30, -.22, 1.0), (.18, -.27, .98)], .011, 4 if L == 0 else 3, 'steel', 2)
+    h.tube([(.18, .27, .98), (.30, .22, 1.0), (.35, 0, .99), (.30, -.22, 1.0), (.18, -.27, .98)], .011 if L < 2 else .018, 4 if L == 0 else 3, 'steel', 2)
     for s in (1, -1): h.tube([(.18, s * .27, .98), (.09, s * .28, .975)], .016, 4 if L == 0 else 3, 'rubber', 2)
     h.convex([(-.24 + a, q * b, z) for q in (1, -1) for a, b, z in ((.14, .02, .91), (-.10, .10, .92), (-.13, .07, .90), (-.10, .08, .87))] if L < 2 else [(-.10, 0, .91), (-.36, .09, .91), (-.36, -.09, .91), (-.33, 0, .84)], 'leather', 3)
-    if L >= 2: h.box(-.75, -.45, -.05, .05, .735, .85, 'canvas', 3, 'z-'); h.tube([(.25, -.27, .985), (.25, .27, .985)], .022, 3, 'steel', 3, caps=False) if L == 3 else None; h.tube([(-.10, -.15, .29), (-.10, .15, .29)], .03, 3, 'steel', 3, caps=False); h.tube([(.33, 0, .98), (x, 0, r)], .022, 3, m, 3, caps=False)
+    if L >= 2: h.box(-.75, -.45, -.05, .05, .735, .85, 'canvas', 3, 'z- x+ x-'); h.tube([(.25, -.27, .985), (.25, .27, .985)], .022, 3, 'steel', 3, caps=False) if L == 3 else None; h.tube([(-.10, -.15, .29), (-.10, .15, .29)], .03, 3, 'steel', 3, caps=False); h.tube([(.33, 0, .98), (x, 0, r)], .022, 3, m, 3, caps=False)
     if L == 3: h.tube([(-.10, 0, .29), (-x, 0, r)], .02, 3, m, 3, caps=False); h.tube([(-.23, 0, .80), (-x, 0, r)], .02, 3, m, 3, caps=False); h.box(-.18, -.02, -.02, .02, .21, .37, 'steel', 3)
     if L < 3:
         for cx in (x, -x): mudguard(h, over(cx, r + .025, 150 if cx > 0 else 170, 30 if cx > 0 else 40, 6, r)[::-1], -.03, .03, .008, mat='black', keep=(0, 2, 3, 5), lod=2, t=.005)

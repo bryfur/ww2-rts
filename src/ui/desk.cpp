@@ -21,7 +21,7 @@ void Ui::begin(app::Game& g) {
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
-    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
+    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
 void Ui::save(app::Game&, savefile::File& f) {
     std::ostringstream o;
@@ -489,6 +489,7 @@ void Ui::decisions(app::Game& g) {
             g.leave();
         }
     }
+    governments(g);
     const int state = c.hour * 2 + (endShown_ && !end_);        // they are written anew every hour, and when the end of the campaign has been read
     if (state == wroteAt_) { desk(g); return; }
     wroteAt_ = state;
@@ -546,7 +547,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     size_t at = 0;
     while (at < g.papers.size() && g.papers[at].id != open_) ++at;
     if (at == g.papers.size()) { open_.clear(); return; }
-    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; readSheet(p, g, copy); return; }
+    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : readSheet(p, g, copy); return; }
     const app::Paper& q = g.papers[at];
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;

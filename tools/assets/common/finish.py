@@ -99,7 +99,7 @@ def skeleton(arm):
         a, b = act.frame_range
         loop = bool(act.get('loop', not act.name.startswith(('Fall', 'HorseFall'))))
         n = int(min(FRAMES, max(1, round(b - a) + (0 if loop else 1))))
-        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
+        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'kick': float(act.get('kick', -1)), 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
         for i in range(n):
             f = a + (b - a) * (i / n if loop else i / max(1, n - 1))
             s.frame_set(int(math.floor(f)), subframe=f - math.floor(f))

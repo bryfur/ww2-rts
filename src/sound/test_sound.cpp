@@ -120,9 +120,9 @@ struct Stage {                                                  // the battle, r
             each(i, m, *mix);
             double t = worked();
             d.update(m, *mix);
-            think += worked() - t, t = worked();
+            think += (worked() - t) / 1e3, t = worked();
             mix->render(&out[size_t(i) * size_t(frames) * 2], size_t(frames));
-            cost += worked() - t;
+            cost += (worked() - t) / 1e3;
         }
         most = mix->stats().most;
         return out;
@@ -216,7 +216,7 @@ void mixerAlone(const Bank& bank) {
     renderOnly(full, 1);
     const double t = worked();
     renderOnly(full, 5);
-    double load = (worked() - t) / 5 * 100;
+    double load = (worked() - t) / 1e3 / 5 * 100;
     check(full.stats().voices == Mixer::kVoices && load < 60 * kPatience, "all 256 voices at once take, of one processor", load, "%");
     // Two threads, as in the game, and an eye on the heap.
     {

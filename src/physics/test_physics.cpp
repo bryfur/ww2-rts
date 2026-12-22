@@ -231,7 +231,7 @@ void breaking() {
     int gone = 0, holed = 0;
     for (auto& t : things) gone += t.scale == 0, holed += t.state == Holed;
     int want = 0;
-    for (auto& o : a.all()) want += (o.state & (Ruin | Torn | Flat)) != 0;
+    for (auto& o : a.all()) want += o.state != 0;
     check(gone == want && holed >= 1, "the map gives up what is drawn as broken", gone);
     Harm f;
     f.burn({50, 4000, ox + 300, oy + 300, 110}), f.step(60, load, true);

@@ -35,6 +35,11 @@ public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     // Houses and trees from the file of models, where it has them. Before the first prepare().
     void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p; }
+    const render::Planting* planting() const { return planting_; }
+    // What the war has done to houses and trees: `worn` changes the things of a tile of level map::kThings in place, never
+    // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
+    std::function<void(uint32_t x, uint32_t y, std::vector<map::Thing>&)> worn;
+    void reworn(uint64_t tile);
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
@@ -72,6 +77,7 @@ private:
         uint32_t count[map::kThingKinds] = {};
         int things = -1;                // slot in the thing buffer
         bool bare = false;              // it has houses and trees, and there was no slot for them
+        std::vector<map::Thing> kept, shown;        // as the map has them, and as the buffer does, if anything may wear them
         render::Planted planted;        // those of them drawn as models from Blender
         float ground[kSide * kSide];    // the heights of its mesh, for the CPU
     };

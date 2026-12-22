@@ -30,6 +30,8 @@ struct Broken {
     double lit = 0, out = 0;                                    // burning from, until; 0 0: not
     float borne = 0, fast = 0;                                  // harm so far, 1: it is down; how hard the last blow was
     uint32_t id = 0;                                            // of its own, by its place
+    uint16_t many = 0;                                          // trees in its square of a sixteenth of the tile: Planting::modelOf
+    bool drawn = true;                                          // somebody draws it as a thing by itself, so the map leaves it out also where it is only holed
 };
 float strengthOf(map::ThingKind k);                             // in shells of 105 mm
 float harmOf(const Burst& b, const map::Thing& t, float x, float y);    // to one whose middle is (x, y) metres from it, of the whole it bears
@@ -54,6 +56,7 @@ public:
     static uint64_t key(double x, double y);                    // y << 32 | x, tile numbers
 
     const std::vector<Broken>& all() const { return all_; }
+    void undrawn(size_t which) { std::lock_guard l(mutex_); all_[which].drawn = false; }
     // Those that gave way last, oldest first, as places in all(); kept for a minute or so.
     struct Fall { size_t which; double at; };
     const std::deque<Fall>& falls() const { return falls_; }

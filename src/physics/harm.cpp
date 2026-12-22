@@ -96,6 +96,10 @@ Broken& Harm::hold(double x, double y, const map::Thing& t) {
     std::lock_guard l(mutex_);
     here.push_back(uint32_t(all_.size()));
     all_.push_back({x, y, t});
+    if (const auto b = blocks_.find(key(x, y)); b != blocks_.end()) for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
+        const size_t c = size_t((t.y * 16 >> 16) * 2 + j) * kGrid + size_t((t.x * 16 >> 16) * 2 + i);
+        for (uint32_t n = b->second.first[c]; n < b->second.first[c + 1]; ++n) { const auto k = b->second.things[b->second.list[n]].kind; all_.back().many = uint16_t(all_.back().many + (k < map::Bush || k == map::Alder)); }
+    }
     all_.back().id = hashOf(uint32_t(int64_t(x * 8)), uint32_t(int64_t(y * 8)), t.kind);
     return all_.back();
 }
@@ -214,7 +218,7 @@ void Harm::wear(uint32_t x, uint32_t y, std::vector<map::Thing>& things) const {
     for (map::Thing& t : things) if (auto f = at.find(name(t)); f != at.end()) {
         const uint8_t s = all_[f->second].state;
         t.state = s;
-        if (s & (Ruin | Torn | Flat)) t.scale = 0;
+        if (s & (Ruin | Torn | Flat) || all_[f->second].drawn) t.scale = 0;
     }
 }
 }  // namespace physics

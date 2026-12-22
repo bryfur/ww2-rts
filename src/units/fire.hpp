@@ -13,6 +13,7 @@ public:
     void add(app::View& v, const app::Game& g, Stage& s);
     // The smoke of an engine: `at` says where on the ground its chimney was so many metres ago, `gone` how far it has come.
     void chimney(const Moment& m, float up, float size, bool moves, uint32_t hash, const std::function<void(double, float&, float&)>& at, double gone);
+    void embers(const app::Game& g, const Moment& m);           // after begin()
     void end(app::View& v, const std::vector<Figures::Mark>& marks);
     void draw(app::View& v);
     int count = 0;

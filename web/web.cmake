@@ -36,7 +36,7 @@ target_link_libraries(campaign PUBLIC scenario sim nation worldmap)
 target_link_libraries(physics PUBLIC sim worldmap maths)
 target_link_libraries(sound PUBLIC physics sim worldmap)
 
-file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/webgpu/*.cpp src/web/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp)
+file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/webgpu/*.cpp src/web/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp src/physics/layer/*.cpp)
 list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")
 add_executable(ww2 ${APP})
 target_include_directories(ww2 PRIVATE src ${HOST}/wgsl_h ${stb_SOURCE_DIR})

@@ -319,8 +319,9 @@ void Fire::raids(Field& field, const Moment& m) {
             const float s = std::min(drawnSize(d), 2.6f);
             blast(e, age, 2.7f * s, 1.6f, h);
             for (uint32_t q = 0; q < 4; ++q) {
-                const float a = 6.28f * chance(hashOf(h, q)), w = 14 + 16 * chance(hashOf(h, q, 1)), late = age - 0.08f * float(q + 1);
-                if (late > 0 && late < kSmokeLife) blast(from(m, c.x + t.x + std::cos(a) * w, c.y + t.y + std::sin(a) * w, 0), late, 1.1f * s, 1, hashOf(h, q, 2));
+                const sound::Point o = r.small(k, q);
+                const float late = age - 0.08f * float(q + 1);
+                if (late > 0 && late < kSmokeLife) blast(from(m, c.x + t.x + o.x, c.y + t.y + o.y, 0), late, 1.1f * s, 1, hashOf(h, q, 2));
             }
         }
     }
@@ -386,6 +387,36 @@ void Fire::air(Stage& stage) {
             const float tone = 0.84f + 0.10f * chance(hashOf(p, 3));
             puff(from(m, x + std::cos(t) * w, y + std::sin(t) * w, z), r * (0.24f + 0.16f * chance(hashOf(p, 4))), tone, tone, tone * 0.98f, thick, p);
         }
+    }
+}
+
+// Houses on fire, and the dust of what falls down: src/physics.
+void Fire::embers(const app::Game& g, const Moment& m) {
+    const double clock = m.reel->now();
+    for (const auto& o : g.embers) {
+        Moment here = m;
+        here.ox = o.x, here.oy = o.y;
+        const Vec3 e = from(here, 0, 0, o.up);
+        const float d = length(e);
+        if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
+        if (o.kind == app::Game::Ember::Dust) {
+            for (uint32_t q = 0; q < 7; ++q) {
+                const uint32_t p = hashOf(o.id, q, 81);
+                const float life = 4.0f + 8 * chance(p) * std::min(1.0f, o.size / 8), u = o.age / life;
+                if (u >= 1) continue;
+                const float a = 6.28f * chance(hashOf(p, 1)), out = o.size * (0.25f + 0.9f * (1 - std::exp(-o.age * 1.4f))) * (0.4f + 0.6f * chance(hashOf(p, 2)));
+                puff({e.x + std::cos(a) * out + wind_.x * o.age, e.y + std::sin(a) * out + wind_.y * o.age, e.z + 0.5f * o.age * chance(hashOf(p, 3)) + 0.15f * o.size}, o.size * (0.30f + 0.55f * std::sqrt(u)), 0.66f, 0.60f, 0.50f, 0.62f * (1 - u) * ramp(0, 0.04f, u), p);
+            }
+            continue;
+        }
+        const float s = std::clamp(o.size / 9, 0.5f, 1.8f);
+        for (uint32_t q = 0; q < 2; ++q) {
+            const uint32_t p = hashOf(o.id, q, 82);
+            const Vec3 at{e.x + (chance(p) - 0.5f) * o.size * 0.5f, e.y + (chance(hashOf(p, 1)) - 0.5f) * o.size * 0.5f, e.z};
+            plume(at, s * (0.8f + 0.5f * chance(hashOf(p, 2))), o.age, std::max(0.1f, o.strong), true, p, clock + 10 * chance(p));
+            if (o.strong > 0.25f && d < 3000) flames(at, s * (0.6f + 1.3f * o.strong), 3.2f, 4, p, clock);
+        }
+        if (dark_ > 0.1f) add(Ground, {e.x, e.y, e.z - o.up + 0.3f}, 3.5f * o.size, rgba(1, 0.5f, 0.2f, 0.25f * dark_ * o.strong), 1, o.id);
     }
 }
 

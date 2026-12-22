@@ -131,7 +131,7 @@ void main() {
     vNormal = r * n;
     vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page));       // below 0: its textures have not come yet
     if (m.kind == 2u || m.kind == 3u) vTone.a = p.z;        // for the dirt, how high on the thing
-    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, 0u);
+    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, floatBitsToUint(at.z));
     gl_Position = (sun == 1u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);
     if (m.bones == 0u && (i.lost >> min(one, 31u) & 1u) != 0u) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);        // a part that is gone
 }

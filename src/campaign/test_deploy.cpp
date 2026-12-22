@@ -60,6 +60,14 @@ int main(int argc, char** argv) {
     printf("       %zu divisions, %d companies; stand-ins for %zu types:", c.units.size(), companies, without.size());
     for (auto& [n, k] : without) printf(" %s (%d);", n.c_str(), k);
     puts("");
+    for (auto* name : {"31st Infantry Division", "1st Panzer Division", "1st Light Division", "10th Infantry Division", "Volhynian Cavalry Brigade", "5th Rifle Division"}) for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].name == name) {
+        std::vector<std::string> n;
+        const deploy::Division d(chart, c.ground, deploy::unfold(layout, c, int(i), n), c.units[i]);
+        printf("       on the road, %s (%s):", name, c.nations[c.units[i].nation].name.c_str());
+        for (double l : d.columns()) printf(" %.1f km", l / 1000);
+        puts("");
+        break;
+    }
 
     while (c.hour < from * 24) c.step();
     struct Seen { int unit; std::unique_ptr<deploy::Division> live; std::vector<deploy::Division::Body> was; };
@@ -201,6 +209,28 @@ int main(int argc, char** argv) {
         }
         printf("       %s: %d companies, %d of them from beyond its ground, at most %.0f m from where they were seen\n", c.place(k.cell).c_str(), n, out, off);
         check(far * 50 <= n, "of those in their places more than 40 m", far);
+        // It is fought for two hours and given back: they stay where it left them, and walk on from there.
+        for (int m = 0; m < 120; ++m) f.battle->step();
+        for (int h = 0; h < 2; ++h) e.step();
+        deploy::leave(e, layout, f.tie, *f.battle), e.close(battlefield::settle(e, f.tie, *f.battle));
+        double gap = 0, leap = 0;
+        for (auto& s : f.tie.shares) if (s.troop < 0 && !e.units[size_t(s.unit)].gone_()) {
+            std::vector<std::string> none;
+            Campaign later = e;
+            deploy::Division a(chart, later.ground, deploy::unfold(layout, later, s.unit, none), later.units[size_t(s.unit)]);
+            a.to(f.battle->tick);
+            for (size_t j = 0; j < s.companies.size(); ++j) if (const auto& m = f.battle->companies[size_t(s.companies[j])]; !m.gone())
+                gap = std::max(gap, std::hypot(f.tie.x + m.x / 10.0 - a.bodies()[size_t(s.numbers[j])].at.x, f.tie.y + m.y / 10.0 - a.bodies()[size_t(s.numbers[j])].at.y));
+            auto before_ = a.bodies();
+            for (int m = f.battle->tick + 1; m < f.battle->tick + 300; ++m) {
+                if (m % 60 == 0) later.step(), a.hear(later.units[size_t(s.unit)]);
+                a.to(m);
+                for (size_t q = 0; q < before_.size(); ++q) if (before_[q].here && a.bodies()[q].here) leap = std::max(leap, std::hypot(before_[q].at.x - a.bodies()[q].at.x, before_[q].at.y - a.bodies()[q].at.y));
+                before_ = a.bodies();
+            }
+        }
+        check(gap < 2, "metres between where the battle left them and where they are seen after it", gap);
+        check(leap <= 1801, "the longest step in the five hours after it, metres a minute", leap);
     }
     check(c.hash() == before, "looking changes nothing");
     puts(faults ? "FAILED" : "passed");

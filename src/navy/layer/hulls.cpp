@@ -118,12 +118,27 @@ Hulls::Laid Hulls::lay(const Navy& n, const std::vector<int>& salvoes, int calib
     return o;
 }
 
-// The guns of a battery stand in a row along the shore and look out to sea.
+// Haze and fog at sea, as far as the ships themselves can see in it. It lies on the water and a little way into the land behind the shore.
+void Hulls::mist(app::View& v, const Navy& n) {
+    auto& m = v.terrain.mist;
+    m.much = 0;
+    const Water& w = n.book->water;
+    const double x = (v.camera.x - map::kX0) / Water::kSquare - 0.5, y = (v.camera.y - map::kY0) / Water::kSquare - 0.5, x0 = std::floor(x), y0 = std::floor(y);
+    float wet = 0;
+    for (int k = 0; k < 4; ++k) if (w.sea(w.at({int32_t(map::kX0 + (x0 + (k & 1) + 0.5) * Water::kSquare), int32_t(map::kY0 + (y0 + (k >> 1) + 0.5) * Water::kSquare)}))) wet += float((k & 1 ? x - x0 : 1 - x + x0) * (k & 2 ? y - y0 : 1 - y + y0));
+    if (wet <= 0) return;
+    const float seen = n.seen(v.camera.x, v.camera.y, second_);
+    m.floor = 0, m.deep = 45, m.much = 0.48f * std::pow(std::clamp((10000 - seen) / 8500, 0.0f, 1.0f), 2.6f) * std::min(1.0f, wet * 2);
+}
+
+// The guns of a battery stand where the lists have them, or in a row along the shore, and look out to sea.
 Pose Hulls::pit(const Navy& n, const Battery& b, int gun) const {
     double sx = 0, sy = 0;
     const Water& w = n.book->water;
     for (int y = -3; y <= 3; ++y) for (int x = -3; x <= 3; ++x) if ((x || y) && w.sea(w.at({b.at.x + x * Water::kSquare, b.at.y + y * Water::kSquare}))) sx += x / double(x * x + y * y), sy += y / double(x * x + y * y);
-    const double front = sx || sy ? std::atan2(sy, sx) : 0, along = (gun - (b.guns.number - 1) * 0.5) * (b.guns.calibre > 180 ? 60 : b.guns.calibre > 130 ? 45 : 28), back = gun & 1 ? 0 : -6;
+    const double front = b.facing >= 0 ? kPi_ / 2 - b.facing * kPi_ / 180 : sx || sy ? std::atan2(sy, sx) : 0;
+    if (size_t(gun) < b.pits.size()) return {double(b.pits[size_t(gun)].x), double(b.pits[size_t(gun)].y), float(front), 0, true};
+    const double along = (gun - (b.guns.number - 1) * 0.5) * (b.guns.calibre > 180 ? 60 : b.guns.calibre > 130 ? 45 : 28), back = gun & 1 ? 0 : -6;
     return {b.at.x - std::sin(front) * along + std::cos(front) * back, b.at.y + std::cos(front) * along + std::sin(front) * back, float(front), 0, true};
 }
 void Hulls::batteries(app::View& v, const Navy& n) {
@@ -510,6 +525,7 @@ void Hulls::update(app::View& v, app::Game& g) {
     }
     static const char* const follow = std::getenv("WW2_FOLLOW");       // for pictures: the camera stays with the ship of this name
     if (follow) for (size_t i = 0; i < n.ships.size(); ++i) if (n.ships[i].name == follow && n.there(int(i))) { const Pose p = n.at(int(i), second_); v.camera.x = p.x, v.camera.y = p.y; if (static int k = 0; ++k % 60 == 0) printf("follow %s: second %.1f, %.1f m/s, %.1f times\n", follow, second_, p.speed, g.speed * 60); break; }
+    mist(v, n);
     lights(n);
     for (const app::Vessel& o : g.vessels) {
         if (o.model < 0) continue;

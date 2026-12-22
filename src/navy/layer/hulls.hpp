@@ -44,6 +44,7 @@ private:
     Laid lay(const Navy& n, const std::vector<int>& salvoes, int calibre, int range, double x0, double y0, float heading, double t) const;
     Pose pit(const Navy& n, const Battery& b, int gun) const;   // where a gun of a battery on the shore stands
     void batteries(app::View& v, const Navy& n);
+    void mist(app::View& v, const Navy& n);
     void water(const Seen& q);
     void smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash);
     void funnels(const Seen& q);

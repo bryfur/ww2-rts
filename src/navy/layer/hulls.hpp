@@ -9,6 +9,8 @@
 #include "navy/navy.hpp"
 #include "units/fire.hpp"
 #include <unordered_map>
+#include <unordered_set>
+#include <utility>
 
 namespace navy {
 class Hulls {
@@ -44,6 +46,7 @@ private:
     Laid lay(const Navy& n, const std::vector<int>& salvoes, int calibre, int range, double x0, double y0, float heading, double t) const;
     Pose pit(const Navy& n, const Battery& b, int gun) const;   // where a gun of a battery on the shore stands
     void batteries(app::View& v, const Navy& n);
+    void fell(app::View& v, const Navy& n);
     void mist(app::View& v, const Navy& n);
     void water(const Seen& q);
     void smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash);
@@ -76,6 +79,8 @@ private:
     std::vector<Way> ways_;
     std::vector<Splash> splashes_;
     std::vector<std::vector<int>> by_;                          // [ship, then battery]: the salvoes, in order; those of the hour before as ~number
+    std::unordered_map<uint64_t, std::vector<Pose>> felled_;    // [tile of houses and trees]: the guns that no tree may stand before
+    size_t shore_ = 0; bool fells_ = false;                     // how many batteries that was worked out for; the land asks us
     int hour_ = -1; size_t many_ = 0, past_ = 0;
     units::Fire fire_;
     units::Moment m_;

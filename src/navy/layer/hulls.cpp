@@ -141,7 +141,32 @@ Pose Hulls::pit(const Navy& n, const Battery& b, int gun) const {
     const double along = (gun - (b.guns.number - 1) * 0.5) * (b.guns.calibre > 180 ? 60 : b.guns.calibre > 130 ? 45 : 28), back = gun & 1 ? 0 : -6;
     return {b.at.x - std::sin(front) * along + std::cos(front) * back, b.at.y + std::cos(front) * along + std::sin(front) * back, float(front), 0, true};
 }
+// No tree stands on a gun or close before it: the wood was felled there.
+void Hulls::fell(app::View& v, const Navy& n) {
+    std::unordered_map<uint64_t, std::vector<Pose>> now;
+    constexpr double kAhead = 55;
+    const double size = map::tileSize(map::kThings);
+    for (const Battery& b : n.batteries) for (int gun = 0; gun < std::min<int>(b.guns.number, 8); ++gun) {
+        const Pose p = pit(n, b, gun);
+        std::unordered_set<uint64_t> tiles;
+        for (int k = 0; k < 4; ++k) tiles.insert(uint64_t(std::floor((p.y + (k & 2 ? kAhead : -kAhead) - map::kY0) / size)) << 32 | uint64_t(std::floor((p.x + (k & 1 ? kAhead : -kAhead) - map::kX0) / size)));
+        for (uint64_t t : tiles) now[t].push_back(p);
+    }
+    std::swap(felled_, now);
+    if (!std::exchange(fells_, true)) v.terrain.worn = [this, before = v.terrain.worn](uint32_t x, uint32_t y, std::vector<map::Thing>& things) {
+        if (before) before(x, y, things);
+        const auto f = felled_.find(uint64_t(y) << 32 | x);
+        if (f == felled_.end()) return;
+        const double side = map::tileSize(map::kThings);
+        for (map::Thing& t : things) if (map::kindInfo(map::kindOf(t)).plant) for (const Pose& p : f->second) {
+            const double dx = map::kX0 + (x + t.x / 65536.0) * side - p.x, dy = map::kY0 + (y + t.y / 65536.0) * side - p.y, far = std::hypot(dx, dy);
+            if (far < 15 || (far < kAhead && std::abs(wrap(float(std::atan2(dy, dx)) - p.heading)) < 0.7f)) t.scale = 0;
+        }
+    };
+    for (auto* l : {&now, &felled_}) for (auto& [t, p] : *l) v.terrain.reworn(t);
+}
 void Hulls::batteries(app::View& v, const Navy& n) {
+    if (std::exchange(shore_, n.batteries.size()) != n.batteries.size()) fell(v, n);
     for (size_t k = 0; k < n.batteries.size(); ++k) {
         const Battery& b = n.batteries[k];
         const double far = std::hypot(b.at.x - m_.ex, b.at.y - m_.ey);

@@ -603,3 +603,166 @@ def prop_stretcher(q):
 
 
 PROPS = dict(Prop_Spade=prop_spade, Prop_Shell=prop_shell, Prop_Tin=prop_tin, Prop_Bottle=prop_bottle, Prop_Grenade=prop_grenade, Prop_Glasses=prop_glasses, Prop_Rope=prop_rope, Prop_Tube=prop_tube, Prop_Stretcher=prop_stretcher)
+
+
+# ---- What civilians carry ----  on the bone `prop`, one or two on a hand; in the measure of a grown man, drawn at the size of the one who holds it
+def prop_stick(q):
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#6a5036'), V(0, 0, 0), V(0.85, 0, 0), 0.015)
+    m.kind = 'wood'
+    path(m, [V(-0.02, -0.05, 0.02), V(-0.045, 0, 0.0), V(0.03, 0, 0), V(0.86, 0, 0)] if q == 0 else [V(-0.04, 0, 0), V(0.86, 0, 0)], [0.013] * (4 if q == 0 else 2), 5 if q == 0 else 3, C['wood'], srgb('#6a5036') / 0.75, w)
+    return m
+
+
+def shaft(m, w, q, a, b, r=0.016):
+    m.kind = 'wood'
+    tube(m, V(a, 0, 0), V(b, 0, 0), r, r, 6 if q == 0 else 3, C['wood'], srgb('#8a6a45') / 0.75, w)
+
+
+def prop_hoe(q):
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#7d6a4c'), V(-0.2, 0, 0), V(1.05, 0, 0), 0.03)
+    shaft(m, w, q, -0.25, 1.08)
+    m.kind = 'steel'
+    box(m, V(1.05, -0.08, -0.17), V(1.075, 0.08, 0.02), C['steel'], srgb('#5d5a54'), w)
+    return m
+
+
+def prop_scythe(q):
+    """The snath runs down along x to the ground, 1.05 m ahead; the blade lies to the left."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#7d6a4c'), V(-0.3, 0, 0), V(1.05, 0, 0), 0.03)
+    shaft(m, w, q, -0.42, 1.10)
+    m.kind = 'steel'
+    pts = [V(1.08, 0, 0), V(1.12, 0.25, 0.02), V(1.10, 0.50, 0.05), V(1.02, 0.72, 0.09)]
+    path(m, pts if q == 0 else pts[::3], [(0.004, 0.034), (0.004, 0.032), (0.003, 0.024), (0.002, 0.006)] if q == 0 else [(0.005, 0.034), (0.003, 0.01)], 4, C['steel'], srgb('#77746c'), w, up=X)
+    return m
+
+
+def prop_broom(q):
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#7d6a4c'), V(-0.1, 0, 0), V(1.3, 0, 0), 0.04)
+    shaft(m, w, q, -0.18, 1.02, 0.014)
+    m.kind = 'gear'
+    path(m, [V(0.95, 0, 0), V(1.08, 0, 0), V(1.33, 0, 0)], [0.022, 0.045, (0.12, 0.05)], 6 if q == 0 else 4, C['hair'], srgb('#8a6f48') / 0.72, w)
+    return m
+
+
+def prop_basket(q):
+    m, w = held(q, PROP)
+    if q >= 2:
+        return tip_only(m, w, srgb('#8a7048'), V(0, -0.15, 0), V(0, 0.15, 0), 0.08)
+    m.kind = 'gear'
+    n = 9 if q == 0 else 5
+    loft(m, [ring(V(0.05, 0, z), X, Y, a, c, n) for z, a, c in ((-0.13, 0.10, 0.14), (0.02, 0.14, 0.19), (0.015, 0.12, 0.17), (-0.05, 0.11, 0.155))], C['straw'], srgb('#8f744a') / 0.78, w, (True, True), crease=40, close=False)
+    return m
+
+
+def prop_bundle(q):
+    """Bedding in a sheet, tied in a knot, on the back; and a cardboard case in the left hand."""
+    m, w = held(q, PROP)
+    if q >= 2:
+        box(m, V(-0.16, -0.20, -0.20), V(0.12, 0.20, 0.20), C['plain'], srgb('#a39a84') * 0.85, w, skip='df')
+        return m
+    m.kind = 'gear'
+    n = 9 if q == 0 else 5
+    rows = [(-0.25, 0.09, 0.10), (-0.17, 0.17, 0.21), (0.0, 0.19, 0.25), (0.14, 0.14, 0.19), (0.24, 0.05, 0.06)]
+    rows = rows if q == 0 else rows[1:4]
+    loft(m, [ring(V(-0.05, 0.01 * math.sin(9 * z), z), X, Y, a, c, n) for z, a, c in rows], C['long_skirt'], srgb('#a9a08a') / 0.8, w, (True, True))
+    if q == 0:
+        path(m, [V(-0.03, 0, 0.22), V(0.10, -0.03, 0.27), V(0.26, -0.05, 0.22)], [0.030, 0.022, 0.018], 5, C['cloth'], srgb('#a9a08a') / 0.85, w)
+    return case(m, q)
+
+
+def case(m, q, tint='#6b4d34'):
+    """A case in the left hand."""
+    w = (HAND, HAND, 1)
+    m.kind = 'leather'
+    d, o = ARM_DIR, WRIST
+    r = np.stack([X, unit(np.cross(-d, X)), -d], 1)
+    c = o + d * (GRIP + 0.20)
+    box(m, V(-0.24, -0.075, -0.16), V(0.24, 0.075, 0.16), C['leather'], srgb(tint) / 0.72, w, r=r, t=c)
+    if q == 0:
+        path(m, [c + r @ V(-0.06, 0, 0.155), c + r @ V(-0.045, 0, 0.20), c + r @ V(0.045, 0, 0.20), c + r @ V(0.06, 0, 0.155)], [0.008] * 4, 4, C['leather'], srgb('#3a2c20'), w)
+    return m
+
+
+def prop_child(q):
+    """A small child of a year or two, wrapped, sitting on an arm or lying in a lap."""
+    m, w = held(q, PROP)
+    m.kind = 'cloth'
+    n = (9, 6, 4, 3)[q]
+    rows = [(-0.20, 0.07, 0.08), (-0.10, 0.105, 0.11), (0.05, 0.10, 0.105), (0.15, 0.07, 0.085), (0.19, 0.045, 0.045)]
+    rows = rows if q == 0 else rows[1::2] if q < 3 else rows[1:2]
+    loft(m, [ring(V(0, 0, z), X, Y, a, c, n) for z, a, c in rows], C['cloth'] if q <= 1 else C['plain'], srgb('#8f8a80') / 0.8, w, (True, True))
+    if q <= 1:
+        m.kind = 'skin'
+        loft(m, [ring(V(0.01, 0, z), X, Y, a, a * 0.92, 8 if q == 0 else 5) for z, a in ((0.18, 0.045), (0.23, 0.078), (0.30, 0.088), (0.355, 0.055))], C['plain'], srgb('#cfa088') / 0.85, w, (False, True))
+        m.kind = 'cloth'
+        loft(m, [ring(V(-0.008, 0, z), X, Y, a, a * 0.95, 8 if q == 0 else 5) for z, a in ((0.285, 0.097), (0.345, 0.075))], C['cloth'], srgb('#a8a294') / 0.8, w, (False, True), tips=(None, V(-0.01, 0, 0.385)), close=False)
+        upward(m)
+    return m
+
+
+def cart_wheel(m, q, x, y, r, w, tint):
+    n = 14 if q == 0 else 7
+    m.kind = 'wood'
+    loft(m, [ring(V(x, y + d, r), X, Z, a, a, n) for d, a in ((-0.018, r), (0.018, r), (0.018, r * 0.86), (-0.018, r * 0.86), (-0.018, r))], C['wood'], tint, w, close=False, crease=40)
+    if q == 0:
+        for k in range(4):
+            a = math.pi * k / 4
+            tube(m, V(x - r * 0.88 * math.cos(a), y, r - r * 0.88 * math.sin(a)), V(x + r * 0.88 * math.cos(a), y, r + r * 0.88 * math.sin(a)), 0.012, 0.012, 3, C['wood'], tint, w, (False, False))
+
+
+def prop_handcart(q):
+    """A handcart with a family's belongings: its bar at the origin at 0.80 to 0.98 m, the wheels 0.95 m beyond."""
+    m, w = held(q, PROP)
+    wood, load = srgb('#7a6248') / 0.75, [srgb(c) / 0.8 for c in ('#a39a84', '#7f5f4c', '#5f6870')]
+    if q >= 2:
+        box(m, V(0.35, -0.38, 0.55), V(1.65, 0.38, 1.12), C['plain'], srgb('#87795f') * 0.85, w, skip='db')
+        return m
+    m.kind = 'wood'
+    box(m, V(0.38, -0.40, 0.56), V(1.62, 0.40, 0.62), C['wood'], wood, w)
+    for s in (1, -1):
+        box(m, V(0.38, s * 0.40 - 0.015, 0.62), V(1.62, s * 0.40 + 0.015, 0.82), C['wood'], wood, w)
+        tube(m, V(0.45, s * 0.28, 0.60), V(-0.02, s * 0.28, 0.93), 0.020, 0.018, 4 if q == 0 else 3, C['wood'], wood, w)
+        cart_wheel(m, q, 1.0, s * 0.47, 0.40, w, wood * 0.8)
+    tube(m, V(0.0, -0.30, 0.93), V(0.0, 0.30, 0.93), 0.016, 0.016, 5 if q == 0 else 3, C['wood'], wood, w)
+    m.kind = 'gear'
+    for c, a, t in ((V(0.72, 0.05, 0.86), V(0.28, 0.33, 0.24), load[0]), (V(1.25, -0.08, 0.84), V(0.30, 0.28, 0.20), load[2])):
+        n = 8 if q == 0 else 5
+        loft(m, [ring(c + V(0, 0, a[2] * z), X, Y, a[0] * k, a[1] * k, n) for z, k in ((-1, 0.8), (-0.3, 1.0), (0.4, 0.86), (0.9, 0.35))], C['long_skirt'], t, w, (True, True))
+    m.kind = 'leather'
+    box(m, V(1.02, 0.02, 1.02), V(1.50, 0.34, 1.18), C['leather'], load[1], w)
+    return m
+
+
+def prop_pram(q):
+    """A pram of the thirties, its bar at the origin at 0.98 m."""
+    m, w = held(q, PROP)
+    dark = srgb('#3a3c42') / 0.75
+    if q >= 2:
+        box(m, V(0.20, -0.22, 0.45), V(1.0, 0.22, 0.95), C['plain'], srgb('#3a3c42'), w, skip='db')
+        return m
+    m.kind = 'leather'
+    n = 9 if q == 0 else 5
+    loft(m, [ring(V(0.60, 0, z), X, Y, a, c, n, power=2.6) for z, a, c in ((0.44, 0.28, 0.14), (0.54, 0.40, 0.21), (0.74, 0.44, 0.23), (0.73, 0.40, 0.20), (0.62, 0.36, 0.18))], C['leather'], dark, w, (True, True), crease=45, close=False)
+    a = np.radians(np.linspace(0, 100, 5 if q == 0 else 3))
+    P = [V(0.80 + 0.30 * math.cos(t) * k, 0.235 * s, 0.74 + 0.30 * math.sin(t) * k) for t in a for s, k in ((1, 1), (-1, 1))]
+    F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(a) - 1)]
+    uv = C['leather'].at([0.5 + p[1] for p in P], [p[2] - 0.7 for p in P])
+    m.add(P, uv, F, dark, w, 60, close=False), m.add(P, uv, [f[::-1] for f in F], dark * 0.7, w, 60, close=False)
+    m.kind = 'steel'
+    for s in (1, -1):
+        tube(m, V(0.22, s * 0.18, 0.70), V(-0.01, s * 0.18, 0.98), 0.009, 0.009, 4 if q == 0 else 3, C['steel'], srgb('#85857f'), w)
+        for x in (0.36, 0.86):
+            cart_wheel(m, q, x, s * 0.24, 0.17, w, srgb('#4a4a48') / 0.75)
+    tube(m, V(-0.01, -0.20, 0.98), V(-0.01, 0.20, 0.98), 0.012, 0.012, 5 if q == 0 else 3, C['steel'], srgb('#5a4a38'), w)
+    return m
+
+
+PROPS.update(Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)

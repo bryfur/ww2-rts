@@ -33,10 +33,10 @@ void Ui::drawTask(Paint& p, app::Game& g, int b, const Plan& l, int index, int w
     Text::Pen pen{ink, alpha(kHalo, chosen ? 0.75f : weight ? 0.5f : 0.22f), 1.6f * s, 0, true};
     if (!begun) pen.dash = 15 * s;                              // not yet begun, or not yet approved
     const Spot o{g.scene.x + t.x, g.scene.y + t.y}, f{g.scene.x + t.fromX, g.scene.y + t.fromY};
-    const std::string who = open ? "" : shortName(n.name) + "  ";
+    const std::string who = open ? "" : shortName(Words::bare(g, n)) + "  ";
     const double mpp = p.metresPerPixel();
     std::string when = clock(t.start);
-    if (t.cued) when = t.cue.when == Cue::Enemy ? "if they come" : (t.cue.when == Cue::Taken ? "after " : "if stopped: ") + (t.cue.battalion >= 0 ? shortName(g.now()->battalions[size_t(t.cue.battalion)].name) : "");
+    if (t.cued) when = t.cue.when == Cue::Enemy ? "if they come" : (t.cue.when == Cue::Taken ? "after " : "if stopped: ") + (t.cue.battalion >= 0 ? shortName(Words::bare(g, g.now()->battalions[size_t(t.cue.battalion)])) : "");
     if (t.mission == Mission::Attack) {
         double dx = o.x - f.x, dy = o.y - f.y, len = std::hypot(dx, dy) + 1e-6;
         dx /= len, dy /= len;
@@ -91,8 +91,10 @@ void Ui::drawPlans(Paint& p, app::Game& g) {
     }
     if (open >= 0) {
         const Plan l = plan(g, open);
+        p.drawn = pencilled(say("bn:%d:%d", open, int(drafts_.count(open))));
         for (int i = 0; i < int(l.size()); ++i) if (!locked(g, open, i) && i != task_) drawTask(p, g, open, l, i, 1);
         if (task_ >= 0 && task_ < int(l.size()) && !locked(g, open, task_)) drawTask(p, g, open, l, task_, 2);
+        p.drawn = 1;
     }
     if (tool_ == Tool::PlanAttack && drawing_ && moved_) {
         p.arrow(p.path({from_, to_}), 3 * p.s, 7 * p.s, 20 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});

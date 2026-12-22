@@ -14,8 +14,9 @@ ready on 1 September; outline: later).
 |---|---|
 | `units.tsv` | Every formation, 1,085 rows. Columns in `docs/areas.md` |
 | `unit_names.tsv` | For each unit: its name in its own language, the place its position stands for, what is special |
-| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 492 rows. Same columns; a parent where one is known |
+| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 500 rows. Same columns; a parent where one is known |
 | `unit_changes.tsv` | What became of formations by then: renamed, converted, divided, sent home, disbanded, with the date; 229 rows. Its head explains the words |
+| `rebuilt.tsv` | Units of June 1940 that history formed or cut down only because others had been destroyed: what must have happened first |
 | `units_1939-11-30.tsv` | Finland and the four Soviet armies on its border, the first day of the Winter War |
 | `units_1940-04-09.tsv` | Norway and Denmark, before dawn |
 | `ships_1940-04-09.tsv` | The ships of those landings, group by group, with where they were that morning and what became of them |
@@ -40,8 +41,20 @@ ready on 1 September; outline: later).
 | `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 220 rows on 55 battles |
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
+| `positions_1939-11-30.tsv`, `positions_forts_1939-11-30.tsv` | The same for Finland and the four Soviet armies on 30 November 1939; the Mannerheim line sector by sector |
+| `battles_1939-11-30.tsv` | The Winter War to 13 March 1940, columns and words as in `battles.tsv`; 92 rows |
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
+| `positions_1940-05-10.tsv`, `positions_forts_1940-05-10.tsv` | The same for the west on 10 May 1940, from the Dutch coast to the Swiss border; Dutch and Belgian lines and forts, the works of the Maginot line and of the Alps one by one |
 | `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
+| `units_1936-01-01.tsv`, `positions_1936-01-01.tsv`, `division_types_1936.tsv` | The armies of Europe in peace on 1 January 1936, their garrisons and their war establishments; 621 rows, 448 garrisons. See "1936" |
+| `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
+| `spain_1936-07.tsv` | The garrisons of Spain in July 1936 and the side each ended on |
+| `spain_armies.tsv`, `spain_aid.tsv` | The two armies of the civil war at seven moments; foreign help, giver by giver |
+| `raising.tsv` | Every German division and infantry regiment to September 1939: when raised, where, and which formations gave the cadre |
+| `growth_1936_1939.tsv` | What the armies took to grow, step by step: men, officers, arms, months, law |
+| `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
+| `officers.tsv`, `purge_1937.tsv` | Officers and sergeants of the armies and what the schools gave; the Soviet purge by rank |
+| `forts_years.tsv` | The fortified lines by date: planned, finished, begun |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |
@@ -63,6 +76,7 @@ ready on 1 September; outline: later).
   of an old one is named in `unit_changes.tsv` with `into`: a program that reads only `units_later.tsv` counts both.
 - **Changes** are history for units that history left whole. Losses in battle are not in the file, but for the 51st Highland Division, whose name
   passed to another. The Baltic armies end there in 1940, because they were made part of the Red Army after the annexation.
+- **How to use the three days in a war that went another way**: `dated_units.md`, what in them is fact, what a plan, and what to ignore.
 - **The three days** use the ids of `units.tsv` and `units_later.tsv`, with the name and type of the day. Parents may be of another nation
   (the 51st Highland under the French Colonial Corps). check.py wants every division of the armies concerned in the file.
 
@@ -172,6 +186,10 @@ the losses of German divisions from 1 September to the end.
   35th tank regiment on the Bzura, and the "Whole campaign" rows. Tomaszów Mazowiecki has one origin only.
 - Source `forum`: readers' copies of German returns, of which we saw only the extracts a search engine gives, because the sites let no program read them. A row that rests on it alone is never higher than `medium`; to be checked against T-314 and T-315.
 
+- **The Winter War** has several rows for one loss, side by side: what the troops reported (`own`), what lists of names give (`count`) and what the other side said (`claim`). Fit to the `own` rows for a day or a
+  week, to the `count` rows for the whole war: returns miss a quarter of the Soviet dead, most of them men who were never heard of again. Armies' `wounded` include the frostbitten; the sick are in `total` only.
+  Finnish reckonings of Soviet dead are two to six times the returns of the same division, where both are known (Tolvajärvi, Suomussalmi, Raate).
+
 ## Positions
 
 `positions.tsv` has a row for each regiment (or group of them, or a battalion) with its place, the way it faces in degrees clockwise from north, the width of its front and what it was to do: `attack`
@@ -184,6 +202,11 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
   wherever the note says so, and those regiments are set side by side at the division's place.
 
 - In 1940 two more missions occur: `landing` (from ships) and `airborne`; the place is where they came down or ashore. Times are German summer time unless the note says otherwise; clocks in Denmark and Norway were an hour behind.
+- On 30 November 1939 the Finnish divisions are in the main line and the covering groups in front of it. Which Soviet division took which road on the Isthmus is ours; north of Ladoga there was one road for each.
+- On 10 May 1940 the Allied armies of the north have mission `march`: `place` is where they waited, `target` the middle of their sector on the Dyle, the Meuse or the Scheldt (plan D and Breda), which cavalry reached
+  within a day and infantry in two to six. German divisions of the first wave have `attack` with the first big objective; `reserve` marks those that followed. Rows of `level` division stand for the whole division,
+  because our sources do not say which regiment went where; the deep reserves of both sides have no row. The fortress regiments of the Maginot line are sure to the sub-sector, and which field division stood in
+  front of which sub-sector is ours where the note says so. We know of no division for the German line from the Moselle to Saarlouis, nor for Belgium's and France's coast.
 - Norwegian regiments were not there on 9 April: `assembling` marks the place to which the men were called, mostly for the 11th.
 
 ## Works
@@ -194,6 +217,11 @@ steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts wo
 
 - Field works were counted on the ground by the survey `schrony`, and what the war or later building took away may be missing. The Silesian works come from a list of every object (`fortpl`). `points` are coordinates taken at the works where the survey has them, else villages.
 - 381 to 385 field works and 138 heavy ones, without Sarny, whose number our source does not give.
+
+- In 1940 three more classes occur: `great` and `small` works of the Maginot line (gros and petit ouvrage) and `oldfort`. A row there is one work; the casemates between them are one row for each sector, at the
+  sector's place, with their number in `finished`. Guns of the great works were counted by a program from the description of each block and can be a few short; two were read by hand. Works without a coordinate in
+  the source are left out (three: Ancien Camp, Fontvive Nord-ouest, Saint Ours Nord-est); Cave-à-Canon and Chatelard got their sector from their place.
+- Belgian dead by day and division in `battles_1940.tsv` were counted by us from the lists of names of the site `18daagse`; no names are kept. The lists hold some three quarters of all the dead.
 
 Coordinates of villages in these three files are from GeoNames (CC BY 4.0), which the game's credits must name.
 
@@ -206,6 +234,20 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
   15th Infantry Division by Behschnitt.
 - German divisions against Poland: histories count 54 to 60. We have 61, with Panzer Division Kempf, the 7th Air Division and
   the 252nd, 257th and 258th, which took no part in the first days.
+
+## 1936
+
+Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
+
+- **Ids** are those of `units.tsv` where the formation is the same, so a division keeps its id through the years; formations of peace that vanished have new ones (`ger_g1`, `pol_ok1`, `hun_v1`, `fin_p1`). A motorised German division of 1939 (`ger_d2m`)
+  is `ger_d2` in 1936. `raising.tsv` uses the ids of 1939 and gives parents in those of 1936.
+- **strength_pct** is what the division has with the colours, of its war establishment in `division_types_1936.tsv`. For the British Territorials it is the men on the roll, for the Swiss next to nothing. The sum of divisions stays under
+  `peace_men`: the rest are corps troops, schools, air force and overseas.
+- **How sure.** Germany: garrisons and cadres of every regiment from the Lexikon der Wehrmacht. Soviet rifle divisions: district and establishment from the archive's table for that very day, towns of July 1935. Poland, Austria: Wikipedia's pages of the units, good.
+  France: the peace lists of about half the divisions, the rest from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
+  Romania, Bulgaria, Greece, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
+- **Dates in `raising.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand.
+- **Not there:** air units and ships of 1936, corps troops, the Czechoslovak army of 1938 below the division, the formations of the civil war in Spain by name, company tables of 1936.
 
 ## Missing
 

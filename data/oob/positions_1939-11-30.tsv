@@ -1,0 +1,52 @@
+unit	part	level	job	regiment	battalion	place	lat	lon	facing	width_km	mission	target	target_lat	target_lon	prepared	source	confidence	km_from_unit	note
+# Where the parts of divisions stood on the border of Finland on 30 November 1939 at 06:50, when the Soviet guns began. See README.md, "Positions".
+sov_sd70	70th Rifle Division with 40th Tank Brigade's battalions	division	line	1		Beloostrov	60.151	30.002	290	10	attack	Terijoki	60.200	29.702	none	wwar,niehorster,ours	medium	5	Coast road and railway; Terijoki on the first two days. Which division of XIX Corps went where on the first day is ours
+sov_sd24	24th Rifle Division	division	line	1		Beloostrov	60.151	30.002	320	10	attack	Kivennapa	60.359	29.742	none	wwar,niehorster,ours	low	9	
+sov_sd43	43rd Rifle Division	division	line	1		Agalatovo	60.219	30.274	320	12	attack	Lipola	60.485	30.018	none	wwar,niehorster,ours	low	6	
+sov_sd123	123rd Rifle Division	division	line	1		Sertolovo	60.144	30.202	300		reserve	Kivennapa	60.359	29.742	none	wwar,niehorster,ours	medium	4	Before Summa and Lähde from the middle of December
+sov_tb20	20th Heavy Tank Brigade	group	tanks	1		Sertolovo	60.144	30.202	300		reserve				none	wwar	medium	7	Reserve of the army; T-28 tanks
+sov_sd90	90th Rifle Division	division	line	1		Lembolovo	60.314	30.277	330	12	attack	Kiviniemi	60.681	30.007	none	wwar,niehorster,ours	low	6	
+sov_sd142	142nd Rifle Division with 35th Tank Brigade	division	line	1		Vaskelovo	60.396	30.354	340	15	attack	Rautu	60.551	30.214	none	wwar,niehorster,ours	medium	7	
+sov_sd49	49th Rifle Division	division	line	1		Nikulyasy	60.442	30.764	330	15	attack	Taipale	60.627	30.512	none	wwar,enwiki,ours	high	8	At the river Taipale on 6 December, tries to cross at three places
+sov_tb1	1st and 13th Tank Brigades, 15th Rifle Brigade	group	tanks	1		Vaskelovo	60.396	30.354	330		reserve	Kiviniemi	60.681	30.007	none	wwar,niehorster,ours	medium	19	10th Tank Corps, for the bridge at Kiviniemi
+fin_kv	Uusimaa and Häme Cavalry Regiments	group	scouts			Uusikirkko	60.321	29.257	130		screen	the railway to Viipuri			field	wwar,ours	medium	9	Part of the group at Uusikirkko; its strength is counted here and not in the group's
+fin_gu	3rd and 7th Separate and 1st Jäger Battalions	group	line			Uusikirkko	60.321	29.257	120	30	screen	the coast road and the railway			field	wwar,niehorster	high	11	Delays the advance to 6 December; Rajajoki to the main line
+fin_gm	1st and 4th Separate and 3rd Jäger Battalions	group	line			Kivennapa	60.359	29.742	130	20	screen	the road to Viipuri			field	wwar,niehorster	high	10	Its staff at Muolaa; the forward place is ours
+fin_gl	2nd and 5th Separate and 2nd Jäger Battalions	group	line			Lipola	60.485	30.018	140	16	screen	Lipola	60.485	30.018	field	wwar,niehorster	high	13	
+fin_gr	3rd Brigade, 6th Separate and 4th Jäger Battalions, Detachment Metsäpirtti	group	line			Rautu	60.551	30.214	140	30	screen	Rautu and Metsäpirtti	60.551	30.214	field	wwar,niehorster	high	1	
+fin_d4	Infantry Regiments 10, 11 and 12	group	line	1		Karhula	60.473	28.925	150	25	hold	the main line from the Gulf to the river Summa			bunkers	wwar,fiwiki,ours	medium	17	The bounds are ours; fights the 70th Division in December
+fin_d5	Infantry Regiments 13 and 14	group	line	1		Leipäsuo	60.559	29.172	150	8	hold	sectors Lähde and Merkki			bunkers	wwar,fiwiki	high	14	Until 5 January, then the 3rd Division (the 6th until New Year)
+fin_d5	Infantry Regiment 15	regiment	line	3		Summa	60.500	29.017	150	5	hold	the village of Summa			bunkers	wwar,fiwiki	high	6	The strongest sector of the line: 18 concrete works, half of them shelters
+fin_d11	Infantry Regiments 31, 32 and 33	group	line	1		Muolaa	60.553	29.561	150	25	hold	the main line from Lake Muolaa to the Vuoksi			field	wwar,ours	medium	26	Few concrete works on the line itself; the bounds are ours
+fin_d1	1st and 2nd Brigades	group	line	1		Kämärä	60.594	29.038	150		reserve				none	wwar,niehorster,ours	medium	12	Reserve of the Isthmus Army; place ours
+fin_d8	Infantry Regiments 23, 24 and 26	group	line	1		Kiviniemi	60.681	30.007	160	30	hold	the Vuoksi and the Suvanto to Sakkola			bunkers	wwar,ours	medium	19	The bounds are ours
+fin_d10	Infantry Regiment 28	regiment	line	1		Taipale	60.627	30.512	150	6	hold	the bend of the river Taipale			bunkers	wwar,fiwiki	high	9	
+fin_d10	Infantry Regiments 29 and 30	group	line	2		Kelja	60.657	30.336	170	20	hold	the north bank of the Suvanto			bunkers	wwar	high	3	With the forts of Kekinniemi and Patoniemi, four guns each
+fin_d6	Infantry Regiments 16, 17 and 18	group	line	1		Luumäki	60.926	27.581	130		reserve				none	wwar,niehorster	medium	1	Reserve of the commander-in-chief. Regiment 16 goes to Tolvajärvi, the others to Summa on 19 December
+sov_sd168	168th Rifle Division	division	line	1		Vidlitsa	61.190	32.389	310	15	attack	Kitelä	61.680	31.337	none	wwar,niehorster,ours	high	23	The start is ours. By Salmi and Pitkäranta along the lake; before Kitelä on 12 December
+sov_sd18	18th Rifle Division, later 34th Tank Brigade	division	line	1		Vedlozero	61.568	32.838	290	12	attack	Lemetti	61.683	31.500	none	wwar,niehorster,enwiki	high	4	By Käsnäselkä and Uomaa; meets the 13th Division on 12 December. The start is ours
+sov_sd56	56th Rifle Division	division	line	1		Hautavaara	62.009	32.677	280	15	attack	Loimola	61.995	31.695	none	wwar,fiwiki	high	13	By Suojärvi (2 December) to the river Kollaa on the 7th
+sov_sd139	139th Rifle Division	division	line	1		Veshkelitsa	62.060	32.860	300	12	attack	Tolvajärvi	62.281	31.472	none	wwar,fiwiki,ours	high	22	364th, 609th and 718th Regiments; at the strait of Ristisalmi on the 7th. The start is ours
+sov_sd155	155th Rifle Division	division	line	1		Porosozero	62.719	32.727	270	15	attack	Ilomantsi	62.672	30.933	none	wwar,niehorster,ours	medium	42	436th, 659th and 786th Regiments; the start is ours
+sov_sd75	75th Rifle Division	division	line	1		Petrozavodsk	61.785	34.347	270		reserve	Tolvajärvi	62.281	31.472	none	wwar,fiwiki	high	31	Joins the 139th in the middle of December
+fin_d13	Infantry Regiments 37, 38 and 39 with 8th and 9th Separate Battalions	group	line	1		Kitelä	61.680	31.337	110	35	hold	from Ladoga by Lake Syskyjärvi			obstacles	wwar,niehorster	high	5	Delays on the roads from Salmi and Käsnäselkä first; in the line from the 8th
+fin_d12	Infantry Regiments 34, 35 and 36	group	line	1		Loimola	61.995	31.695	90	30	hold	the river Kollaa			field	wwar,fiwiki	high	17	Regiment 34 on the Kollaa from 3 December
+fin_dr	10th and 112th Separate Battalions	group	line			Suojärvi	62.088	32.373	80	15	screen	Suojärvi, then Tolvajärvi	62.088	32.373	field	wwar,enwiki	high	13	Some 4,000 men with a regiment lent; under Colonel Talvela from 6 December
+fin_nk	11th and 12th Separate Battalions	group	line	1		Ilomantsi	62.672	30.933	90	40	screen	the roads to Ilomantsi			field	wwar,ours	medium	85	The 11th is under IV Corps
+fin_nk	13th Separate Battalion	battalion	line	2	1	Lieksa	63.317	30.017	70	60	screen	the road from Repola			field	wwar,ours	medium	1	Which battalion stood where is ours
+fin_nf	14th Separate Battalion	battalion	line	1	1	Kuhmo	64.133	29.517	90	50	screen	the road from Repola			field	enwiki,fiwiki	high	87	Regiment 25 joins it on 8 December
+fin_nf	15th Separate Battalion	battalion	line	2	1	Suomussalmi	64.887	28.908	90	60	screen	the road of Raate and Juntusranta			field	wwar	high	92	One company forward on the road of Raate; had orders to go over the frontier itself
+fin_nf	16th Separate Battalion	battalion	line	3	1	Kuusamo	65.964	29.189	100	60	screen	the frontier of Kuusamo			field	wwar,fiwiki	high	205	Moved to Piispajärvi, north of Suomussalmi
+fin_d9	Infantry Regiments 25 and 27	group	line	1		Oulu	65.012	25.468	0		reserve	Suomussalmi	64.887	28.908	none	wwar	high	1	Reserve of the commander-in-chief, two regiments and an artillery without guns; Regiment 27 goes to Suomussalmi, 25 to Kuhmo
+fin_fr	Nine battalions of the Field Replacement Brigade	group	line	1		Lahti	60.983	25.662	0		reserve				none	wwar,niehorster	medium	0	Used up by the middle of December: three each to Ilomantsi, the north and the Isthmus
+sov_gsd54	118th and 337th Mountain Regiments	group	line	1		Repola	63.830	30.809	290	10	attack	Kuhmo	64.133	29.517	none	wwar,fiwiki,enwiki	high	7	Fights 15 km before the village at New Year; cut off from 28 January to the end
+sov_gsd54	529th Rifle Regiment	regiment	line	3		Repola	63.830	30.809	250	10	attack	Lieksa	63.317	30.017	none	wwar,fiwiki,ours	medium	7	"One regiment farther south towards Lieksa": that it was this one, lent by the 163rd, is ours
+sov_sd163	662nd and 81st Rifle Regiments	group	line	2		Voknavolok	64.960	30.560	290	10	attack	Juntusranta	65.219	29.476	none	wwar,enwiki	high	23	Then 662 north towards Peranka, 81 south to Suomussalmi. The start is ours
+sov_sd163	759th Rifle Regiment	regiment	line	1		Raate	64.814	29.658	280	5	attack	Suomussalmi	64.887	28.908	none	wwar,enwiki	high	50	In the village on 7 and 8 December
+sov_sd44	44th Rifle Division	division	line	1		Kem	64.957	34.592	270		assembling	Raate	64.814	29.658	none	wwar	high	6	Still on the railway; on the road of Raate from the middle of December
+sov_sd122	122nd Rifle Division	division	line	1		Alakurtti	66.967	30.349	270	12	attack	Kemijärvi	66.713	27.431	none	wwar,enwiki	high	18	By Salla (Kuolajärvi); stopped at Pelkosenniemi and Joutsijärvi from the 18th to the 20th
+fin_lp	17th Separate Battalion	battalion	line	1	1	Salla	66.970	29.219	90	40	screen	the road from Kandalaksha			field	enwiki,wwar	high	162	
+fin_lp	10th Separate Company	battalion	line	1	2	Petsamo	69.526	31.170	60	40	screen	Petsamo and the Arctic road	69.526	31.170	field	wwar,enwiki	high	406	With another company and a few old guns, "three companies" in all
+sov_gsd104	95th and 242nd Regiments	group	line	1		Titovka	69.542	32.013	270	15	attack	Petsamo	69.526	31.170	none	wwar,enwiki	high	22	In Parkkina on 1 December, at Nautsi by the 21st; the 217th Regiment on the Fishermen's peninsula, the 273rd with the 9th Army
+sov_sd52	52nd Rifle Division	division	line	1		Murmansk	68.968	33.099	270		reserve	Petsamo	69.526	31.170	none	wwar	high	14	Comes to Petsamo in December
+sov_sd14	14th Rifle Division, less a regiment	division	line	1		Severomorsk	69.069	33.408	0		garrison	the coast of Murman			field	wwar,niehorster	medium	3	

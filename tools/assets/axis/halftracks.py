@@ -109,8 +109,8 @@ KZ7 = dict(y=.92, front=(2.78, .98, .51), drive=(1.246, .62, .40), axles=[(.42, 
     lamp=(3.06, .62, 1.12), nose=3.40, screen=.56, seats=[(.74, .62), (-.16, .62), (-1.10, .62)], lockers=[(-3.26, -1.55, .62)], hood=(-1.72, 0, 2.04), tyre=.20)
 
 
-def spw(v):
-    """The armoured carrier: open on top, sides kinked at the middle, a machine gun in front and one behind."""
+def spw(v, kind='1'):
+    """The armoured carrier: open on top, sides kinked at the middle, a machine gun in front and one behind. kind '10': the platoon leader's with the 3.7 cm Pak and its shield in front; '3': wireless, with a frame aerial over the room."""
     h = v.part('hull'); L = v.level
     half_gear(v, .80, (2.34, .80, .44), (1.143, .55, .32), [(.52, 'i'), (.13, 'o'), (-.24, 'i'), (-.62, 'o'), (-.99, 'i'), (-1.37, 'o'), (-1.84, 'i', .08)], .32, .365, (.28, .14, .045), holes=8, tyre_w=.18)
     kx = 1.35
@@ -146,10 +146,86 @@ def spw(v):
         bumper(h, 2.90, .62, .62, .09, bend=.02); h.box(2.6, 2.9, -.30, .30, .56, .66, 'dark', 0)
         with h.at(T(-2.62, 0, .62)): tow_hook(h)
         antenna(v, 'antenna', (.30, -.80, 1.60), 1.8)
-    g = v.part('gun', (.36, 0, 1.92), 'hull'); g.box(.02, .42, -.03, .03, 1.89, 1.96, 'steel', 1); g.tube([(.42, 0, 1.93), (.92, 0, 1.93)], .018, 5 if L == 0 else 3, 'steel', 2); g.tube([(.92, 0, 1.93), (1.04, 0, 1.93)], .010, 4, 'steel', 0); h.tube([(.36, 0, 1.74), (.36, 0, 1.90)], .02, 5, 'steel', 0)
+    if kind == '10': pak(v, .12, 1.76)
+    else:
+        g = v.part('gun', (.36, 0, 1.92), 'hull'); g.box(.02, .42, -.03, .03, 1.89, 1.96, 'steel', 1); g.tube([(.42, 0, 1.93), (.92, 0, 1.93)], .018, 5 if L == 0 else 3, 'steel', 2); g.tube([(.92, 0, 1.93), (1.04, 0, 1.93)], .010, 4, 'steel', 0); h.tube([(.36, 0, 1.74), (.36, 0, 1.90)], .02, 5, 'steel', 0)
     g2 = v.part('gun_2', (-2.44, 0, 1.92), 'hull'); g2.box(-2.50, -2.10, -.03, .03, 1.96, 2.03, 'steel', 1); g2.tube([(-2.50, 0, 2.0), (-3.0, 0, 2.05)], .018, 5 if L == 0 else 3, 'steel', 2); h.tube([(-2.44, 0, 1.74), (-2.44, 0, 1.98)], .02, 5, 'steel', 0)
-    v.place('muzzle', (1.06, 0, 1.93), (1, 0, 0), 'gun'); v.place('muzzle_mg', (-3.02, 0, 2.05), (-1, 0, 0), 'gun_2'); v.place('seat_driver', (.20, .34, 1.20)); v.place('seat_1', (.20, -.34, 1.20)); v.place('exhaust', (1.0, -.95, .7), (0, -1, 0)); v.place('hitch', (-2.75, 0, .62), (-1, 0, 0)); v.place('smoke', (1.9, 0, 1.4), (0, 0, 1))
+    v.place('muzzle', (1.06, 0, 1.93), (1, 0, 0), 'gun') if kind != '10' else None; v.place('muzzle_mg', (-3.02, 0, 2.05), (-1, 0, 0), 'gun_2'); v.place('seat_driver', (.20, .34, 1.20)); v.place('seat_1', (.20, -.34, 1.20)); v.place('exhaust', (1.0, -.95, .7), (0, -1, 0)); v.place('hitch', (-2.75, 0, .62), (-1, 0, 0)); v.place('smoke', (1.9, 0, 1.4), (0, 0, 1))
     for i in range(8): s = 1 if i < 4 else -1; v.place(f'seat_{i + 2}', (-.70 - (i % 4) * .50, s * .45, 1.22), (0, -s, 0))
+    if kind == '3' and L < 3: frame_aerial(h, [(-2.40, .60), (-2.40, -.60), (.10, -.64), (.10, .64)], 2.36, [(-2.38, .60), (-1.1, .63), (.05, .64)], 1.76)
+
+
+def pak(v, x, z0):
+    """The 3.7 cm Pak 36 on a post at the front of the open room, behind its cut-down shield."""
+    h = v.part('hull'); L = v.level; gz = z0 + .28; t = v.part('turret', (x, 0, z0), 'hull', arc=[-20, 20]); g = v.part('gun', (x, 0, gz), 'turret', arc=[-5, 20]); b = v.part('barrel', (x + .3, 0, gz), 'gun', recoil=.3)
+    q = [(.24, .62, -.10), (.24, -.62, -.10), (.14, -.60, .44), (.14, .60, .44)]; s = lambda d: [(x + a + d, y, z0 + c) for a, y, c in q]
+    t.poly(s(.012)[::-1], 'paint', 3); t.poly(s(0), 'paint', 3)
+    if L < 2:
+        t.poly([(x + .10, .20, z0 - .06), (x + .18, .20, z0 + .20), (x - .06, .18, z0 + .20), (x - .10, .18, z0 - .06)], 'paint', 0); t.box(x - .10, x + .10, -.10, .10, z0 - .30, gz - .08, 'paint', 1)
+        g.box(x - .28, x + .02, -.07, .07, gz - .07, gz + .07, 'steel', 1); g.box(x - .10, x + .70, -.055, .055, gz - .11, gz - .035, lod=1)
+    b.lathe([(-.10, .045), (.62, .040), (.64, .032), (1.20, .026), (1.21, .034), (1.29, .034), (1.29, .019), (1.26, 0)] if L == 0 else [(-.1, .045), (1.29, .03), (1.29, 0)], v.seg(8), (x + .1, 0, gz), 'x', 'steel', 3)
+    v.place('muzzle', (x + 1.41, 0, gz), (1, 0, 0), 'barrel')
+
+
+def frame_aerial(h, corners, z, feet, zf):
+    """The tube aerial of the wireless vehicles, on posts over the open room."""
+    L = h.v.level; n = 5 if L == 0 else 3
+    h.tube([(x, y, z) for x, y in corners], .020, n, 'paint', 2, closed=True)
+    for s in (1, -1):
+        for x, y in feet: h.tube([(x, s * y, zf), (x, s * y, z)], .013, n, 'paint', 1, caps=False)
+    if L == 0:
+        for q in (.33, .67): h.tube([(corners[0][0] + (corners[2][0] - corners[0][0]) * q, .61, z), (corners[0][0] + (corners[2][0] - corners[0][0]) * q, -.61, z)], .012, 4, 'paint', 0, caps=False)
+
+
+# Sd.Kfz. 250/1 Ausf. A, 1941: 4.56 by 1.945 by 1.66 m, half a squad (Wikipedia, Sd.Kfz. 250). Places measured on a side view (tank-afv.com) scaled to 4.56 m; tracks 240 mm from memory.
+def light(v, kind='1'):
+    h = v.part('hull'); L = v.level; Y = .80
+    half_gear(v, Y, (1.736, .80, .385), (.533, .436, .25), [(-.015, 'i'), (-.42, 'o'), (-.76, 'i'), (-1.107, 'o'), (-1.50, 'i', .075)], .24, .335, (.24, .13, .040), holes=6, tyre_w=.16)
+    ST = [(-2.08, [(.44, 1.06), (.46, 1.00), (.42, .62)]), (-1.80, [(.50, 1.53), (.80, 1.10), (.66, .60)]), (-1.20, [(.54, 1.53), (.95, 1.12), (.68, .78)]), (.02, [(.56, 1.53), (.95, 1.15), (.68, .78)]), (.23, [(.56, 1.48), (.92, 1.13), (.66, .78)]), (.36, [(.54, 1.30), (.88, 1.08), (.64, .76)]), (1.15, [(.46, 1.24), (.68, 1.00), (.52, .70)]), (1.94, [(.36, 1.12), (.46, .92), (.38, .62)]), (2.16, [(.32, .78), (.37, .74), (.33, .60)])]
+    if L >= 2: ST = [ST[i] for i in ((0, 1, 4, 5, 7, 8) if L == 2 else (0, 1, 5, 8))]
+    faceted(h, ST, open_=(1, 2) if L == 0 else ()); h.box(-1.8, 1.0, -.60, .60, .42, .80, 'paint', 2, 'z+')
+    for s in h.mirror():
+        if L: h.box(-1.80, .60, .62, .96, .80, .84, 'paint', 2)
+        else: guard_flat(h, [(.86, .62), (.66, .84), (-1.78, .84), (-1.98, .60)], .60, .965)
+        guard_flat(h, [(2.16, .92), (2.02, 1.00), (1.46, 1.00), (1.16, .66)], .44, .96) if L < 3 else None
+    with h.at(frame((0, 0, 1.53), (0, 0, 1), up)):
+        rim = [(-.50, -1.78), (.50, -1.78), (.54, -1.20), (.56, 0), (-.56, 0), (-.54, -1.20)]
+        if L == 0: room(h, rim, .72)
+        else: h.poly([(x, y, .001) for x, y in rim], 'dark', 3)
+    if L < 2:
+        for s in h.mirror():
+            h.box(-1.55, -.40, .22, .50, 1.02, 1.08, 'leather', 0)
+            h.box(-1.55, -.05, .74, .93, .84, 1.06, lod=1, skip='z- y-', top=(-1.55, -.05, .74, .92))
+            for x in (.18, .55):
+                with on(h, (.02, .95, 1.15), (-1.20, .95, 1.12), (.02, .56, 1.53), (x, .5)): visor(h, .20, .10, .03) if x < .5 else h.cross(.26)
+            with on(h, (-1.20, .95, 1.12), (-1.80, .80, 1.10), (-1.20, .54, 1.53), (.5, .5)): h.row((-.22, -.2), (.22, -.2), 5, r=.009)
+            with on(h, (1.15, .68, 1.00), (.36, .88, 1.08), (1.15, .46, 1.24), (.5, .5)): hatch(h, .40, .16, .012, .02, 'up', handle=False)
+        for s in (1, -1): headlamp(h, (2.0, s * .60, 1.10), .085, stalk=.05, lod=1); h.tube([(1.98, s * .94, 1.0), (1.98, s * .94, 1.42)], .008, 3, 'white', 0)
+        with on(h, (.36, -.54, 1.30), (.36, .54, 1.30), (.23, -.56, 1.48), (.5, .5)):
+            for x in (.27, -.27):
+                with h.at(T(x, 0, 0)): visor(h, .28, .11, .035)
+        with on(h, (1.94, -.36, 1.12), (1.94, .36, 1.12), (1.15, -.46, 1.24), (.5, .5)): hatch(h, .52, .56, .014, .04, 'up'); h.line([(0, -.28), (0, .28)], z=.016, closed=False)
+        with on(h, (2.16, -.32, .78), (2.16, .32, .78), (1.94, -.36, 1.12), (.5, .5)): h.row((-.28, -.16), (-.31, .16), 4, r=.009); h.row((.28, -.16), (.31, .16), 4, r=.009); h.cross(.18)
+        with on(h, (-2.08, .44, 1.06), (-2.08, -.44, 1.06), (-1.80, .50, 1.53), (.5, .5)): h.rect(.74, .42); h.box(.24, .34, -.02, .02, 0, .03, 'steel', 0, 'z-')
+        with on(h, (-2.08, .42, .62), (-2.08, -.42, .62), (-2.08, .46, 1.00), (.5, .5)): h.rect(.74, .36); h.cross(.18)
+        bumper(h, 2.24, .52, .56, .08, bend=.02); h.box(2.0, 2.24, -.28, .28, .50, .60, 'dark', 0)
+        with h.at(T(-2.10, 0, .55)): tow_hook(h)
+        antenna(v, 'antenna', (.12, -.76, 1.32), 1.8)
+        with h.at(frame((-1.42, .73, 1.32), (0, .72, .69), up)): stowroll(h)
+    if kind == '10': pak(v, -.10, 1.53)
+    else:
+        g = v.part('gun', (.10, 0, 1.68), 'hull'); g.box(-.24, .16, -.03, .03, 1.66, 1.73, 'steel', 1); g.tube([(.16, 0, 1.70), (.66, 0, 1.70)], .018, 5 if L == 0 else 3, 'steel', 2); g.tube([(.66, 0, 1.70), (.78, 0, 1.70)], .010, 4, 'steel', 0); h.tube([(.10, 0, 1.50), (.10, 0, 1.67)], .02, 5, 'steel', 0)
+        if L < 3:                                                # its small bent shield
+            for s in h.mirror(): h.poly([(.30, .05, 1.52), (.20, .40, 1.52), (.14, .36, 1.88), (.24, .05, 1.88)], 'paint', 2); h.poly([(.292, .05, 1.52), (.232, .05, 1.88), (.132, .36, 1.88), (.192, .40, 1.52)], 'paint', 2)
+        v.place('muzzle', (.80, 0, 1.70), (1, 0, 0), 'gun')
+    if kind == '3' and L < 3: frame_aerial(h, [(-1.74, .50), (-1.74, -.50), (-.10, -.54), (-.10, .54)], 2.05, [(-1.72, .50), (-.12, .54)], 1.53)
+    for i in range(4): s = 1 if i < 2 else -1; v.place(f'seat_{i + 2}', (-.70 - (i % 2) * .55, s * .36, 1.08), (0, -s, 0))
+    v.place('seat_driver', (.0, .28, 1.05)); v.place('seat_1', (.0, -.28, 1.05)); v.place('exhaust', (.8, -.9, .6), (0, -1, 0)); v.place('hitch', (-2.15, 0, .55), (-1, 0, 0)); v.place('smoke', (1.4, 0, 1.2), (0, 0, 1))
+
+
+def stowroll(h):
+    """A rolled canvas strapped on."""
+    h.tube([(0, -.28, .07), (0, .28, .07)], .07, 7, 'canvas', 0)
 
 
 def guard_flat(p, pts, y0, y1):
@@ -166,4 +242,6 @@ def room(p, rim, floor_z):
 
 
 KINDS = {'HalfTrack': (lambda v: tractor(v, KZ11), 'german1939', (3.2, 5.5, .4)), 'SdKfz10': (lambda v: tractor(v, KZ10), 'german1939', (7.4, 2.8, .1)), 'SdKfz7': (lambda v: tractor(v, KZ7), 'german1939', (1.1, 9.3, .7)),
+    'SdKfz251.1': (lambda v: spw(v.of('A'), '10'), 'german1940', (3.3, 6.1, .8)), 'SdKfz251.2': (lambda v: spw(v.of('A'), '3'), 'german1940', (8.1, 3.4, .6)), 'SdKfz251.3': (lambda v: spw(v.of('A')), 'german1940', (2.7, 9.9, .3)),
+    'SdKfz250': (lambda v: light(v.of('A')), 'german1940', (4.2, 7.3, .5)), 'SdKfz250.1': (lambda v: light(v.of('A'), '3'), 'german1940', (6.6, 1.2, .9)), 'SdKfz250.2': (lambda v: light(v.of('A'), '10'), 'german1940', (9.2, 8.3, .1)),
     'SdKfz251': (spw, 'german1939', (5.9, 6.4, .2))}

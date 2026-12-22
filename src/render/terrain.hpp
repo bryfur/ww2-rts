@@ -38,7 +38,7 @@ public:
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
-    void prepare(const Camera& cam, float aspect, float height, double time, double dt);
+    void prepare(const Camera& cam, float width, float height, float share, double time, double dt);
     // Its own pass, before the main one, and the land itself inside the main pass. `more` adds to the same pass.
     void shadows(const std::function<void()>& more = {});
     void draw(const std::function<void()>& more = {});
@@ -46,7 +46,7 @@ public:
     void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: binding 0 only, the heights
-    float groundAt(double x, double y) const;       // metres, from the finest tile loaded there
+    float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
 
     FrameData frame{};
@@ -62,6 +62,7 @@ public:
     float season = 8.98f;                           // see FrameData; with `fair`, the end of August
 
 private:
+    static constexpr int kSide = 65;    // vertices along a tile, as shaders/terrain.vert has them
     struct Slot {
         uint64_t key = ~0ull;
         uint64_t used = 0;
@@ -72,7 +73,7 @@ private:
         int things = -1;                // slot in the thing buffer
         bool bare = false;              // it has houses and trees, and there was no slot for them
         render::Planted planted;        // those of them drawn as models from Blender
-        float coarse[33 * 33];          // heights for the CPU
+        float ground[kSide * kSide];    // the heights of its mesh, for the CPU
     };
     struct Gone { uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
     struct Drawn {                      // matches Tile in shaders/common.glsl

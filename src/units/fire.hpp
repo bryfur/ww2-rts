@@ -2,6 +2,7 @@
 // pace, and a paused battle stands still. At higher paces there are fewer of them.
 #pragma once
 #include "figures.hpp"
+#include <functional>
 
 namespace units {
 class Fire {
@@ -10,6 +11,8 @@ public:
     void shutdown(Gpu& gpu);
     void begin(app::View& v);                   // then add() every stage, then end()
     void add(app::View& v, const app::Game& g, Stage& s);
+    // The smoke of an engine: `at` says where on the ground its chimney was so many metres ago, `gone` how far it has come.
+    void chimney(const Moment& m, float up, float size, bool moves, uint32_t hash, const std::function<void(double, float&, float&)>& at, double gone);
     void end(app::View& v, const std::vector<Figures::Mark>& marks);
     void draw(app::View& v);
     int count = 0;
@@ -23,7 +26,8 @@ private:
     void cold(const app::Game& g, Stage& s, int i);     // breath
     void lights(const app::Game& g, Stage& s, int i);   // of vehicles on the road at night, and camp fires
     void shots(const app::Game& g, Stage& s);
-    void muzzle(const Round& r, const Track& t, const Moment& m, float age, float flight, uint32_t hash, bool seen);
+    void muzzle(const Round& r, const Track& t, const Moment& m, float age, uint32_t hash, bool seen);
+    void path(const Round& r, const Track& t, const Moment& m, double fired, uint32_t hash, bool seen);        // what flies: tracers, shells, and what glances off
     void strike(const sound::Shot& s, const Moment& m, float since, uint32_t hash);
     void blast(Vec3 at, float age, float size, float last, uint32_t hash);
     void plume(Vec3 at, float size, float age, float left, bool black, uint32_t hash, double clock);

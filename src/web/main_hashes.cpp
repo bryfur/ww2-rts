@@ -5,6 +5,7 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/deploy.hpp"
+#include "map/memory.hpp"
 #if __has_include("campaign/fights.hpp")
 #include "campaign/fights.hpp"
 #define FIGHTS
@@ -95,7 +96,7 @@ int main(int argc, char** argv) {
             size_t n = 0;
             for (auto& f : fights.list) n += f.battle->companies.size();
             most = std::max(most, fights.list.size()), men = std::max(men, n);
-            if (c.hour % 24 == 0) printf("  day %d: %zu battles, %zu companies\n", c.hour / 24, fights.list.size(), n), took("a day by companies");
+            if (c.hour % 24 == 0) printf("  day %d: %zu battles, %zu companies, %.0f MB in use\n", c.hour / 24, fights.list.size(), n, memoryInUse()), took("a day by companies");
         }
         printf("  at most %zu battles at once, %zu companies in them\n", most, men);
     }

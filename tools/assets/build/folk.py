@@ -112,7 +112,7 @@ def posts(h, R, l, r, step=2.4, tint=.7, w=.24, mat='boards', sides='fb'):   # p
             p = h.at(k, u, 0); x0, x1 = sorted((p[0] - al[0] * w / 2 - o[0] * .02, p[0] + al[0] * w / 2 + o[0] * .09)); y0, y1 = sorted((p[1] - al[1] * w / 2 - o[1] * .02, p[1] + al[1] * w / 2 + o[1] * .09)); h.m.box(x0, y0, -.4, x1, y1, h.plate, mat, tint, top=False, grain=mat == 'boards', sides={'f': 'frl', 'b': 'brl', 'l': 'lfb', 'r': 'rfb'}[k])
 def gallery(h, R, l, r, deep=1.0, side=-1):                             # posts under the wide eaves in front, with a rail
     if l > 1: return
-    y = side * (h.D / 2 + deep); n = max(3, round(h.L / 2.6)); z = R.under(0, y) if abs(y) < abs(R.y0) else R.under(0, R.y0)
+    deep = min(deep, abs(R.y0) - h.D / 2 - .10); y = side * (h.D / 2 + deep); n = max(3, round(h.L / 2.6)); z = R.under(0, y) if abs(y) < abs(R.y0) else R.under(0, R.y0)
     for i in range(n + 1): x = -h.L / 2 + .1 + (h.L - .2) * i / n; h.m.box(x - .08, y - .08, -.4, x + .08, y + .08, z, 'boards', .9, top=False, grain=True)
     if l == 0: h.m.box(-h.L / 2, y - .04, .8, h.L / 2, y + .04, .9, 'boards', .9); h.m.box(-h.L / 2, min(y, side * h.D / 2), -.4, h.L / 2, max(y, side * h.D / 2), .16, 'boards', .85)
 def band(h, R, l, r, z=.55, mat='flat', col=(.30, .13, .08)):            # the foot of a limed wall painted with red or black clay

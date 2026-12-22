@@ -71,7 +71,7 @@ class Mesh:
         for k in range(4):
             m = (k + 1) % 4; self.poly([P[0][k], P[1][k], P[1][m], P[0][m]], mat, tint, a, d, P[0][k])
         if ends: self.poly(P[0], mat, tint, a); self.poly(P[1][::-1], mat, tint, a)
-    def pole(self, p, q, r0, r1, n, mat, tint=1.0, a=0.0, cap=True, **k):
+    def pole(self, p, q, r0, r1, n, mat, tint=1.0, a=0.0, cap=True, both=False, **k):
         """A round post, stack or log."""
         d = unit(sub(q, p)); s = unit(cross(d, (0, 0, 1) if abs(d[2]) < .9 else (0, 1, 0))); u = cross(d, s); e = sub(q, p)
         ring = lambda o, r: [add(add(o, s, r * math.cos(6.283185 * i / n)), u, r * math.sin(6.283185 * i / n)) for i in range(n)]
@@ -80,6 +80,7 @@ class Mesh:
             j = (i + 1) % n; f = [A[i], A[j], B[j], B[i]] if r1 > 1e-4 else [A[i], A[j], B[i]]
             self.poly(f, mat, tint, a, None, p, smooth=out if r1 > 1e-4 and n > 4 else None, n=normal(f), **k)
         if cap and r1 > 1e-4: self.poly(B, mat, tint, a, **k)
+        if both: self.poly(A[::-1], mat, tint, a, **k)
     # ---- moving and joining
     def put(self, o, turn=0.0, at=(0, 0, 0), size=1.0, mirror=False):
         c, s = math.cos(turn), math.sin(turn); m = -1 if mirror else 1
@@ -147,10 +148,11 @@ def leaf(m, t, b):
     N, L = m.node_tree.nodes, m.node_tree.links; t.image.alpha_mode = 'CHANNEL_PACKED'; g = N.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .4; L.new(t.outputs[1], g.inputs[0]); L.new(g.outputs[0], b.inputs['Alpha'])
     q = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; s.inputs[1].default_value = -2; s.inputs[2].default_value = 1; v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'
     L.new(q.outputs['Backfacing'], s.inputs[0]); L.new(q.outputs['Normal'], v.inputs[0]); L.new(s.outputs[0], v.inputs['Scale']); L.new(v.outputs[0], b.inputs['Normal'])
+WEIGHT = {'Cottage_Polish_4': 2, 'Barn_Polish_3': 2, 'Cottage_Log_3': 4, 'Shed_Polish_2': 5}            # how often a model comes up among its like; 10 where nothing is said
 def model(name, levels, atlas='build', mat=None, **props):
     """A collection with one object for each level of detail."""
     import bpy
-    c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c); c['atlas'] = atlas
+    c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c); c['atlas'] = atlas; c['weight'] = WEIGHT.get(name, 10)
     for k, v in props.items(): c[k] = v
     for i, m in enumerate(levels): d = bpy.data.collections.new(f'{name}_{i}'); c.children.link(d); m.object(f'{name}_{i}', d, mat)
     print(f'{name:28s} triangles ' + ' '.join(f'{m.count():6d}' for m in levels), flush=True); return c

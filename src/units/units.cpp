@@ -169,6 +169,8 @@ private:
         const int day = int(std::floor(g.minutes() / 1440));
         const int month = calendar::dateOf(day).month;
         const bool winter = month == 12 || month <= 2;          // coats from December to February: ours
+        for (size_t i = t.nations.size(); i-- > 0;) if (i < t.now->companies.size() && t.nations[i])
+            for (auto& c : v.world.countries) if (c.id == t.nations[i]) f.lands[t.now->companies[i].side == sim::Side::Germany ? 0 : 1] = c.name;
         f.dress.assign(t.now->companies.size(), nullptr);
         for (size_t i = 0; i < f.dress.size(); ++i) {
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;

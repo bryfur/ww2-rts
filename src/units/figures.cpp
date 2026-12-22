@@ -440,11 +440,20 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
 }
 
 void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
+    // The battle does not say yet which squadron flies: for every air force the type one would most likely have seen over a battlefield. [ours]
+    static const struct { const char *nation, *type; } usual[] = {{"Germany", "Ju 87"}, {"Poland", "PZL.23"}, {"Soviet Union", "SB"}, {"France", "Potez 63"}, {"United Kingdom", "Battle I"}, {"Slovakia", "Š-328"}};
+    const int day = int(std::floor(m.t / 86400));
     for (const sound::Raid& r : field.raids) {
+        const std::string& whose = field.lands[r.side == sim::Side::Germany ? 0 : 1];
+        const char* type = whose == "Poland" ? "PZL.23" : "Ju 87";
+        for (auto& u : usual) if (whose == u.nation) type = u.type;
+        const bool dives = !std::strcmp(type, "Ju 87");
+        Pose flown;
+        flown.look = named(type, whose, day);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;
-            const sound::Plane p = sound::planeAt(t, r.state != sound::Raid::Nothing);
+            const sound::Plane p = sound::planeAt(t, dives && r.state != sound::Raid::Nothing);
             const sound::Point at = r.over(k, *m.reel);
             const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir, cy = std::cos(yaw), sy = std::sin(yaw);
             const float x = at.x + cy * p.ahead, y = at.y + sy * p.ahead, base = ground(v, m, at.x, at.y) * v.terrain.frame.exag - float(m.ez);
@@ -454,10 +463,12 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
             f.scale = r.there(k, *m.reel) * std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t - sound::kComes) / 2, 0.0f, 1.0f) * std::clamp((sound::kGone - t) / 3, 0.0f, 1.0f);
             const float su = std::sin(p.pitch) * std::cos(roll), sr = std::sin(roll);
             f.up = snorm2(cy * su - sy * sr, sy * su + cy * sr);
-            show(Ju87, d, f, {});
-            if (r.state != sound::Raid::Hits || t < -1.4f || t > 0) continue;          // the bomb, from the aircraft to the ground
-            const sound::Plane from = sound::planeAt(-1.4f, true);
-            const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
+            flown.who = hashOf(uint32_t(r.tick), uint32_t(k), 90), show(Ju87, d, f, flown);
+            // The bomb, from the aircraft to the ground: let go low in the dive, or level from 760 m and carried along under the aircraft.
+            const float falls = dives ? 1.4f : 12.45f;
+            if (r.state != sound::Raid::Hits || t < -falls || t > 0) continue;
+            const sound::Plane from = sound::planeAt(-falls, dives);
+            const float u = (t + falls) / falls, ahead = from.ahead * (1 - u), up = from.up * (1 - (dives ? u * (0.75f + 0.25f * u) : u * u));
             Figure b = f;
             b.x = float(m.ox + at.x + cy * ahead - m.ex), b.y = float(m.oy + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
             show(Bomb, d, b, {});

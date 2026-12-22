@@ -77,6 +77,7 @@ private:
         float phase = 0;                        // of the movement, 0..1 and round again
         float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
         bool aims = false;
+        float stow = 0;                         // of an aircraft: 1 standing on its wheels, 0 in the air
         float lift = 0;                         // how far a gun's barrel is raised, radians
         float recoil = 0;                       // 1 at the shot, 0 at rest
         float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come

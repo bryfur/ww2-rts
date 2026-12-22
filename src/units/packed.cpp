@@ -207,7 +207,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         if (hands >= 0 && table.pram >= 0 && hash >> 5 & 1 && !std::strncmp(pack.text(pack.clips[size_t(clip)].name), "PushCart", 8)) hands = table.pram;
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
-    i.aim = int16_t(aim / 3.14159265f * 32767), i.pitch = int16_t(p.lift / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.pitch = int16_t(p.lift / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : uint8_t(std::clamp(p.stow, 0.0f, 1.0f) * 255);
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     if (const int ring = p.thrown && p.flung > 0 ? pack.part(id, "turret") : -1; ring >= 0) {
@@ -354,6 +354,13 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
     return it->second;
 }
 bool livesOf(uint16_t look) { return look < table.looks.size() && table.looks[look].many && table.pack->models[size_t(table.looks[look].id[0])].skeleton != 0xffff; }
+bool flownBy(uint16_t look) {
+    if (look >= table.looks.size() || !table.looks[look].many) return false;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    if (m.skeleton != 0xffff) return false;
+    for (uint32_t k = 0; k < m.parts; ++k) if (!std::strncmp(table.pack->text(table.pack->parts[m.part + k].name), "screw", 5)) return true;
+    return false;
+}
 int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
 uint16_t named(const std::string& name, const std::string& nation, int day) {

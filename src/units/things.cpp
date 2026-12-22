@@ -48,7 +48,7 @@ void Things::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f)
         w.x = t.x, w.y = t.y, w.z = t.z, w.seen = frame_;
         a.travel = w.turned;
         Figures::Pose q;
-        q.look = look, q.who = who;
+        q.look = look, q.who = who, q.stow = flownBy(look) ? 1 - std::clamp((t.z - 4) / 25, 0.0f, 1.0f) : 0;       // its wheels go in as it climbs
         f.show(Crates, d, a, q), ++count;
     }
     if (frame_ % 64 == 0) std::erase_if(was_, [&](auto& e) { return e.second.seen < frame_ - 60; });

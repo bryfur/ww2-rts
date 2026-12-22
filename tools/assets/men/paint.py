@@ -6,22 +6,28 @@ import numpy as np
 from kit import ATLAS, Chart, TAU, smooth, srgb
 
 C = {}                                          # name -> Chart
-_x = _y = _row = 0
 JOBS = []
 
 
 def chart(name, w, h):
-    global _x, _y, _row
-    if _x + w > ATLAS:
-        _x, _y, _row = 0, _y + _row + 4, 0
-    assert _y + h <= ATLAS, 'the picture is full'
-    C[name] = Chart(_x, _y, w, h)
-    _x, _row = _x + w + 4, max(_row, h)
+    C[name] = Chart(0, 0, w, h)                 # its place is given by layout(), once all are known
 
     def keep(f):
         JOBS.append((name, f))
         return f
     return keep
+
+
+def layout():
+    """Lays the charts out in rows, the highest first."""
+    x = y = row = 0
+    for name in sorted(C, key=lambda k: (-C[k].h, -C[k].w, k)):
+        c = C[name]
+        if x + c.w > ATLAS:
+            x, y, row = 0, y + row + 4, 0
+        c.x, c.y = x, y
+        x, row = x + c.w + 4, max(row, c.h)
+    assert y + row <= ATLAS, f'the picture is full: {y + row} rows'
 
 
 # ---- Noise and light ----
@@ -449,6 +455,205 @@ def _(ch):                                      # the front is the middle; two p
     return out
 
 
+# ---- Other armies ----
+@chart('rough', 512, 384)
+def _(ch):                                      # the Polish helmet's paint, mixed with sand
+    out = stuff(ch, 91, 9, 0.10, 0.09, mean=0.80)
+    v = 1 - (np.arange(ch.h) + 0.5) / ch.h
+    out[..., :3] *= (0.86 + 0.14 * smooth(0.0, 0.5, v))[:, None, None]
+    n = noise((ch.h, ch.w), 24, 92, 3)
+    chip = np.clip(smooth(0.10, 0.34, n) * np.exp(-((v - 0.16) / 0.025) ** 2)[:, None] * 0.7, 0, 1)[..., None]
+    out[..., :3] = out[..., :3] * (1 - chip) + srgb('#4a3f33') * chip
+    out[..., 3:] *= 1 - chip
+    return np.clip(out, 0, 1)
+
+
+def upper(ch, seed, pocket=None, closed='row', buttons=5, colour='#8c8f88', fall=1.0):
+    """An upper body: pockets as (width, low, high, flap, pleat), closed by a row of buttons, a placket half way down, two rows, or crossed over."""
+    c = Cloth(ch, CHEST_W, *UPPER_Z, seed=seed)
+    drape(c, seed + 1, amount=fall)
+    zs = np.linspace(1.085, 1.425, buttons)
+    if closed == 'row':
+        c.seam(0.012, 1.02, 0.012, 1.45, 1.8)
+    elif closed == 'placket':                   # to pull over the head: closed below the breast
+        c.patch(0.0, 1.235, 1.46, 0.045, 1.5)
+        c.seam(0.018, 1.24, 0.018, 1.46, 1.4)
+        zs = np.linspace(1.265, 1.435, buttons)
+    elif closed == 'two rows':
+        c.seam(0.085, 1.02, 0.070, 1.45, 2.2)
+    elif closed == 'crossed':
+        c.seam(0.055, 1.02, 0.060, 1.30, 2.2), c.seam(0.060, 1.30, -0.010, 1.43, 2.2)
+        c.patch(0.075, 1.30, 1.42, 0.075, 1.6), c.patch(-0.075, 1.30, 1.42, 0.075, 1.6)
+        zs = zs[:0]
+    if pocket:
+        wide, low, high, flap, pleat = pocket
+        for s in (-1, 1):
+            c.patch(s * 0.105, low, high, wide, 2.0)
+            if pleat:
+                c.fold(s * 0.105, low, s * 0.105, high - 0.03, 2.2, 0.010, False)
+            c.patch(s * 0.105, high - 0.045, high + 0.010, wide + 0.007, 2.6, flap)
+            c.button(s * 0.105, high - 0.032, colour=colour)
+    for z in zs:
+        for x in ((-0.055, 0.060) if closed == 'two rows' else (0,)):
+            c.button(x, z, colour=colour)
+    return c
+
+
+def lower(ch, seed, z0=0.72, pocket=None, closed=True, colour='#8c8f88', fall=1.0, slit=False):
+    """A skirt from z0 to the belt; pocket as (width, low, high, flap)."""
+    c = Cloth(ch, SKIRT_W, z0, SKIRT_Z[1], seed=seed)
+    r = np.random.default_rng(seed)
+    for i in range(22):
+        x = -0.56 + i / 22 * 1.16 + r.normal(0, 0.012)
+        c.fold(x, 1.03, x * 1.02 + r.normal(0, 0.012), z0 + (1.03 - z0) * r.uniform(0.05, 0.55), fall * r.uniform(2, 6), r.uniform(0.010, 0.020))
+    c.seam(-0.6, z0 + 0.015, 0.6, z0 + 0.015, 1.2)
+    c.dark *= (0.86 + 0.14 * smooth(z0, z0 + 0.14, c.z)) * (1 - 0.35 * smooth(0.985, 1.03, c.z))
+    if closed:
+        c.seam(0.012, z0, 0.012, 1.04, 1.8)
+        c.button(0, 0.985, colour=colour)
+    if slit:
+        c.seam(0.575, z0, 0.575, 0.90, 3, 0.005)
+    if pocket:
+        wide, low, high, flap = pocket
+        for s in (-1, 1):
+            c.patch(s * 0.165, low, high, wide, 2.6)
+            c.patch(s * 0.165, high - 0.065, high + 0.010, wide + 0.007, 3.0, flap)
+            c.button(s * 0.165, high - 0.050, colour=colour)
+    return c
+
+
+BRONZE = '#6e6a50'
+
+
+@chart('polish_upper', 1024, 512)
+def _(ch):                                      # field blouse wz. 36: four pockets with pointed flaps, a row of matt buttons
+    return upper(ch, 101, (0.125, 1.170, 1.315, 0.010, True), buttons=6, colour=BRONZE).finish()
+
+
+@chart('polish_skirt', 1024, 320)
+def _(ch):
+    return lower(ch, 102, pocket=(0.170, 0.775, 0.955, 0.010), colour=BRONZE, slit=True).finish()
+
+
+@chart('soviet_upper', 1024, 512)
+def _(ch):                                      # gymnastyorka of 1935: a shirt with a placket and two breast pockets
+    return upper(ch, 103, (0.120, 1.180, 1.320, 0.012, False), 'placket', 3, BRONZE, 1.25).finish(1.1)
+
+
+@chart('soviet_skirt', 1024, 320)
+def _(ch):
+    return lower(ch, 104, closed=False, fall=1.5).finish(1.1)
+
+
+@chart('coat_upper', 1024, 512)
+def _(ch):                                      # a greatcoat with two rows of buttons
+    return upper(ch, 105, None, 'two rows', 4, BRONZE, 0.8).finish(0.9, 0.07)
+
+
+@chart('coat_skirt', 1024, 512)
+def _(ch):                                      # and its long skirt, slit behind
+    return lower(ch, 106, 0.34, (0.180, 0.80, 0.93, 0.0), colour=BRONZE, fall=1.4, slit=True).finish(0.9, 0.07)
+
+
+@chart('tank_upper', 1024, 512)
+def _(ch):                                      # the short black jacket of the armour, crossed over
+    return upper(ch, 107, None, 'crossed', 1, '#2a2a2a').finish(1.1)
+
+
+@chart('battle_upper', 1024, 512)
+def _(ch):                                      # British battledress blouse: buttons hidden, two pleated pockets
+    return upper(ch, 108, (0.135, 1.150, 1.310, 0.0, True), buttons=0).finish(1.1)
+
+
+@chart('quilt_upper', 1024, 512)
+def _(ch):                                      # the padded jacket: quilted from top to bottom
+    c = upper(ch, 109, None, buttons=5, colour=BRONZE, fall=0.5)
+    c.height += 5.0 * np.abs(np.sin(c.x / 0.045 * math.pi)) ** 0.6
+    return c.finish(0.9)
+
+
+@chart('quilt_skirt', 1024, 320)
+def _(ch):
+    c = lower(ch, 110, fall=0.4, colour=BRONZE)
+    c.height += 5.0 * np.abs(np.sin(c.x / 0.045 * math.pi)) ** 0.6
+    return c.finish(0.9)
+
+
+@chart('patches', 256, 64)
+def _(ch):                                      # a collar with a dark pointed patch at each end
+    out = stuff(ch, 111, 4, 0.08, 0.05)
+    u, v = np.meshgrid((np.arange(ch.w) + 0.5) / ch.w, 1 - (np.arange(ch.h) + 0.5) / ch.h)
+    x = np.abs(u - 0.5)
+    k = ((x > 0.03) & (x < 0.15 + 0.03 * np.abs(v - 0.5)) & (np.abs(v - 0.5) < 0.38)).astype(float)[..., None]
+    out[..., :3] = out[..., :3] * (1 - k * 0.55)
+    out[..., :3] *= (1 - 0.6 * np.exp(-(x / 0.012) ** 2))[..., None]
+    return out
+
+
+@chart('coat', 768, 512)
+def _(ch):                                      # a horse's body: u round about from under the belly, v from the croup to the breast
+    out = stuff(ch, 81, 5, 0.10, 0.03, (1.5, 1), mean=0.80)
+    u = (np.arange(ch.w) + 0.5) / ch.w
+    up = 0.5 - 0.5 * np.cos(u * TAU)                                    # 0 under the belly, 1 along the back
+    n = noise((ch.h, ch.w), 4, 82, 3)
+    out[..., :3] *= (0.72 + 0.30 * smooth(0.0, 0.55, up)[None] + 0.10 * n)[..., None]
+    v = (1 - (np.arange(ch.h) + 0.5) / ch.h)[:, None]
+    side = np.exp(-((up[None] - 0.5) / 0.28) ** 2)
+    for at, wide in ((0.30, 0.025), (0.74, 0.022), (0.62, 0.02)):       # the lines of flank, shoulder and ribs
+        out[..., :3] *= (1 - 0.16 * np.exp(-((v - at - 0.05 * (up[None] - 0.5)) / wide) ** 2) * side)[..., None]
+    k = np.exp(-((up - 0.99) / 0.010) ** 2)
+    out[..., :3] *= (1 - 0.25 * k)[None, :, None]
+    return np.clip(out, 0, 1)
+
+
+@chart('leg', 256, 768)
+def _(ch):                                      # from the hoof (0) to the hip (1.30 m); u from behind
+    out = stuff(ch, 83, 4, 0.12, 0.03, (1, 3), mean=0.80)
+    z = (1 - (np.arange(ch.h) + 0.5) / ch.h)[:, None] * 1.30
+    u = np.broadcast_to(((np.arange(ch.w) + 0.5) / ch.w)[None], (ch.h, ch.w))
+    f = 0.5 - 0.5 * np.cos(u * TAU)
+    out[..., :3] *= (1 - 0.18 * np.exp(-((f - 0.45) / 0.10) ** 2) * smooth(0.55, 0.45, z) * smooth(0.10, 0.18, z))[..., None]   # sinews
+    out[..., :3] *= (1 - 0.15 * np.exp(-((z - 0.42) / 0.02) ** 2) - 0.20 * np.exp(-((z - 0.135) / 0.02) ** 2))[..., None]
+    hoof = smooth(0.074, 0.066, z + 0.006 * np.cos(u * TAU))[..., None] * np.ones((1, ch.w, 1))
+    out[..., :3] = out[..., :3] * (1 - hoof) + srgb('#4a4138') * hoof
+    out[..., 3:] *= 1 - hoof
+    k = np.clip(smooth(0.45, 0.05, z + 0.12 * noise(u.shape, 5, 84)) * 0.35, 0, 1)[..., None] * (1 - hoof)
+    out[..., :3] = out[..., :3] * (1 - k) + srgb('#6b5a42') * k
+    out[..., 3:] *= 1 - 0.6 * k
+    return np.clip(out, 0, 1)
+
+
+@chart('horsehead', 512, 384)
+def _(ch):                                      # u round about from under the jaw, v from the poll to the muzzle
+    out = stuff(ch, 85, 5, 0.08, 0.03, mean=0.80)
+    v = (1 - (np.arange(ch.h) + 0.5) / ch.h)[:, None] * np.ones((1, ch.w))
+    u = np.ones((ch.h, 1)) * ((np.arange(ch.w) + 0.5) / ch.w)[None]
+    m = np.abs(u - 0.5)                         # 0 along the front of the face
+    g = lambda x, s: np.exp(-(x / s) ** 2)
+    out[..., :3] *= (1 - 0.35 * smooth(0.80, 0.98, v) - 0.22 * g(m - 0.30, 0.03) * g(v - 0.45, 0.25) - 0.25 * g(m - 0.17, 0.05) * g(v - 0.24, 0.07))[..., None]
+    eye = ((m - 0.17) / 0.034) ** 2 + ((v - 0.255) / 0.036) ** 2
+    k = smooth(1.3, 0.8, eye)[..., None]
+    out[..., :3] = out[..., :3] * (1 - k) + srgb('#17110d') * k
+    out[..., 3:] *= 1 - k
+    nose = ((m - 0.115) / 0.028) ** 2 + ((v - 0.93) / 0.030) ** 2
+    out[..., :3] *= (1 - 0.65 * smooth(1.4, 0.7, nose))[..., None]
+    out[..., :3] *= (1 - 0.4 * g(m - 0.24, 0.10) * g(v - 0.955, 0.008))[..., None]
+    return np.clip(out, 0, 1)
+
+
+@chart('mane', 256, 256)
+def _(ch):
+    return stuff(ch, 86, 5, 0.40, 0.08, (5, 0.7), mean=0.74)
+
+
+layout()
+
+
+def fits():
+    """How far down the picture is used."""
+    return max(c.y + c.h for c in C.values()) / ATLAS
+
+
 def picture():
     """The whole picture as rows of rgba, the top row first; rgb as light."""
     out = np.ones((ATLAS, ATLAS, 4), np.float32)
@@ -462,7 +667,7 @@ def picture():
 
 
 # Roughness and metal by chart; cloth is the rest
-SURFACE = {'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'tin': (0.68, 0.1),
+SURFACE = {'coat': (0.62, 0), 'leg': (0.68, 0), 'horsehead': (0.62, 0), 'mane': (0.7, 0), 'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'rough': (0.90, 0.05), 'tin': (0.68, 0.1),
            'steel': (0.45, 0.75), 'wood': (0.55, 0)}
 
 

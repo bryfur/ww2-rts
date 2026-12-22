@@ -22,6 +22,7 @@ HIP = V(0.0, 0.092, 0.945)
 KNEE = V(0.0, 0.092, 0.505)
 ANKLE = V(0.0, 0.092, 0.090)
 GRIP, CURL = 0.084, 0.028                      # from the wrist to the middle of the fist: along the hand, out of the palm
+BIPOD = V(0.70, 0, 0.060)                      # where the legs of a bipod are fastened, from the grip
 SOLE = V(0.0, 0.0, -0.090)                      # from the ankle to the sole under it
 HEEL, BALL, TOE = -0.070, 0.120, 0.198          # along the sole from there
 MIR = V(1, -1, 1)
@@ -98,7 +99,8 @@ class Pose:
         self.elbow = [V(-0.8, 0.45, -0.5), V(-0.8, -0.45, -0.5)]
         self.shrug = [V(0, 0, 0), V(0, 0, 0)]   # moves the shoulders: forward, out, up
         self.weapon, self.weaponr, self.weapon_on = V(0.2, 0, 1.0), np.eye(3), -1       # -1: in the man's space, else in the space of that bone's rest
-        self.prop, self.propr, self.prop_on = V(0, 0, -0.5), np.eye(3), -1
+        self.prop, self.propr, self.prop_on = None, np.eye(3), -1       # None: the bipod of a machine gun, which hangs on the weapon
+        self.bipod = 0.0                        # 0 folded back under the barrel, 1 standing
 
     def copy(self):
         import copy
@@ -115,7 +117,7 @@ def mix(a, b, t):
     lerp = lambda x, y: x * (1 - t) + y * t
     for k in ('hips', 'spine', 'head', 'heading'):
         setattr(p, k, lerp(getattr(a, k), getattr(b, k)))
-    p.hipr = slerp(a.hipr, b.hipr, t)
+    p.hipr, p.bipod = slerp(a.hipr, b.hipr, t), lerp(a.bipod, b.bipod)
     (ra, pa), (rb, pb) = solve(a), solve(b)
     if a.headr is not None or b.headr is not None:
         p.headr = slerp(ra[HEAD], rb[HEAD], t)
@@ -129,7 +131,8 @@ def mix(a, b, t):
         if not same:
             p.hold[s], p.fixed[s] = None, (lerp(pa[h], pb[h]), slerp(ra[h], rb[h], t))
     p.weapon, p.weaponr, p.weapon_on = lerp(pa[WEAPON], pb[WEAPON]), slerp(ra[WEAPON], rb[WEAPON], t), -1
-    p.prop, p.propr, p.prop_on = lerp(pa[PROP], pb[PROP]), slerp(ra[PROP], rb[PROP], t), -1
+    if a.prop is not None or b.prop is not None:
+        p.prop, p.propr, p.prop_on = lerp(pa[PROP], pb[PROP]), slerp(ra[PROP], rb[PROP], t), -1
     return p
 
 
@@ -152,7 +155,9 @@ def solve(p, warn=None):
     r[HEAD] = p.headr if p.headr is not None else rot(p.heading) @ rot(*p.head)
     place = lambda pos, turn, on: (pos, turn) if on < 0 else (at[on] + r[on] @ (pos - JOINT[on]), r[on] @ turn)
     at[WEAPON], r[WEAPON] = place(p.weapon, p.weaponr, p.weapon_on)
-    if p.prop_on < HAND:
+    if p.prop is None:
+        r[PROP], at[PROP] = r[WEAPON] @ rot(0, 82 * (1 - p.bipod)), at[WEAPON] + r[WEAPON] @ BIPOD
+    elif p.prop_on < HAND:
         at[PROP], r[PROP] = place(p.prop, p.propr, p.prop_on)
     for s in (0, 1):
         k, sign = ARM[s], 1 - 2 * s
@@ -202,7 +207,7 @@ def solve(p, warn=None):
         pole = 2 * a - at[t] - b if bent else p.knee[s]
         r[t], r[sh] = frame(a - at[t], pole) @ frame(d0, V(1, 0, 0)).T, frame(b - a, pole) @ frame(d0, V(1, 0, 0)).T
         at[sh], at[fo] = a, b
-    if p.prop_on >= HAND:
+    if p.prop is not None and p.prop_on >= HAND:
         at[PROP], r[PROP] = place(p.prop, p.propr, p.prop_on)
     return r, at
 

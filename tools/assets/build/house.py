@@ -2,16 +2,19 @@
 from kit import *
 import random
 
+def dim(t, k): return t * k if isinstance(t, (int, float)) else tuple(x * k for x in t)
 SIDES = {'f': ((1, 0, 0), (0, -1, 0)), 'r': ((0, 1, 0), (1, 0, 0)), 'b': ((-1, 0, 0), (0, 1, 0)), 'l': ((0, -1, 0), (-1, 0, 0))}     # the way along each wall seen from outside, and outwards
 
 class Roof:
     """A roof over a rectangle: every slope is a plane, the roof is the lowest of them. `pitch` in degrees. ends: for each of left and right
     'gable', ('hip', degrees) or ('half', how far up the gable goes 0..1, degrees)."""
-    def __init__(s, L, D, plate, pitch, ends=('gable', 'gable'), over=.5, overg=.4, thick=.12, cx=0.0, cy=0.0, front=None):
+    def __init__(s, L, D, plate, pitch, ends=('gable', 'gable'), over=.5, overg=.4, thick=.12, cx=0.0, cy=0.0, front=None, mansard=None):
         s.L, s.D, s.plate, s.over, s.thick, s.cx, s.cy = L, D, plate, over, thick, cx, cy
         t = math.tan(math.radians(pitch)); tf = math.tan(math.radians(front)) if front else t
         yr = (t * D / 2 - tf * D / 2) / (tf + t); s.ridge = plate + tf * (yr + D / 2); s.yr = cy + yr           # an unequal front slope moves the ridge
         s.planes = [('f', 0.0, tf, plate + tf * (D / 2 - cy)), ('b', 0.0, -t, plate + t * (D / 2 + cy))]
+        if mansard:                                                     # (how high the steep part goes, pitch of the flat part above it)
+            hb, p2 = mansard; t2 = math.tan(math.radians(p2)); yb = D / 2 - hb / t; s.planes += [('f', 0.0, t2, plate + hb + t2 * (yb - cy)), ('b', 0.0, -t2, plate + hb + t2 * (yb + cy))]; s.ridge = plate + hb + t2 * yb
         s.x0, s.x1 = cx - L / 2 - overg, cx + L / 2 + overg; s.y0, s.y1 = cy - D / 2 - over, cy + D / 2 + over
         for side, e, m in (('l', ends[0], 1), ('r', ends[1], -1)):
             if e == 'gable': continue
@@ -79,7 +82,7 @@ class Roof:
                 R = s.rim()
                 for i in range(len(R)): (x, y), (u, v) = R[i], R[(i + 1) % len(R)]; p, q = s.under(x, y), s.under(u, v); m.poly([(x, y, p), (u, v, q), (u, v, q + T), (x, y, p + T)], mat, .62, 0, unit((u - x, v - y, q - p)))
             return
-        step = (.62, .60); nx = max(4, round((s.x1 - s.x0) / step[0])); ny = max(2, round((s.y1 - s.y0) / 2 / step[1]))
+        step = (.62, .60) if s.x1 - s.x0 < 15.5 else (.72, .70); nx = max(4, round((s.x1 - s.x0) / step[0])); ny = max(2, round((s.y1 - s.y0) / 2 / step[1]))
         ph = [rng.random() * 6.283 for _ in range(8)]
         def lump(x, y): return .035 * (math.sin(x * 1.3 + ph[0]) + math.sin(x * 2.9 + y * 1.1 + ph[1]) * .6 + math.sin(y * 2.3 - x * .7 + ph[2]) * .7)
         def top(x, y):                                                  # the lowest slope, with soft corners, sagging a little between the ends
@@ -99,15 +102,15 @@ class Roof:
             for j in range(2 * ny):
                 q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; c = ((q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2)
                 k = min(s.planes, key=lambda w: w[1] * c[0] + w[2] * c[1] + w[3])[0]; al = SIDES[k][0]; n = nm((*c, 0)); al = unit(sub(al, tuple(x * dot(al, n) for x in n)))
-                t = tint * (1 + .07 * math.sin(i * 1.9 + j * 2.7 + ph[5]))
+                t = dim(tint, 1 + .07 * math.sin(i * 1.9 + j * 2.7 + ph[5]))
                 for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])) if (i + j) & 1 else ((q[0], q[1], q[3]), (q[1], q[2], q[3])):
                     m.poly(list(tri), mat, t, .5, al, (0, 0, s.plate - 1), n=n, smooth=nm)
         E = [P[i][0] for i in range(nx)] + [P[nx][j] for j in range(2 * ny)] + [P[i][2 * ny] for i in range(nx, 0, -1)] + [P[0][j] for j in range(2 * ny, 0, -1)]
         N = len(E); low = []
         for i, p in enumerate(E): dx, dy = p[0] - s.cx, p[1] - s.cy; low.append((p[0] - .10 * (1 if dx > 0 else -1) * (abs(p[0] - s.x0) < .01 or abs(p[0] - s.x1) < .01), p[1] - .10 * (1 if dy > 0 else -1) * (abs(p[1] - s.y0) < .01 or abs(p[1] - s.y1) < .01), p[2] - T * 1.05 - (rng.random() * .07 if l == 0 else 0)))
-        for i in range(N): j = (i + 1) % N; m.poly([low[i], low[j], E[j], E[i]], mat, .70 * tint, .3, unit(sub(low[j], low[i])), low[i]) if l == 1 else [m.poly(t, mat, .70 * tint, .3, unit(sub(low[j], low[i])), low[i]) for t in ([low[i], low[j], E[j]], [low[i], E[j], E[i]])]
+        for i in range(N): j = (i + 1) % N; m.poly([low[i], low[j], E[j], E[i]], mat, dim(tint, .70), .3, unit(sub(low[j], low[i])), low[i]) if l == 1 else [m.poly(t, mat, dim(tint, .70), .3, unit(sub(low[j], low[i])), low[i]) for t in ([low[i], low[j], E[j]], [low[i], E[j], E[i]])]
         for k, f in s.faces():                                          # the dark underside
-            m.poly([(x, y, z - .06) for x, y, z in f][::-1], 'boards', .4, 0, SIDES[k][0])
+            q = [(min(max(x, s.x0 + .12), s.x1 - .12), min(max(y, s.y0 + .12), s.y1 - .12)) for x, y, _ in f]; m.poly([(x, y, s.under(x, y) - .05) for x, y in q][::-1], 'boards', .4, 0, SIDES[k][0])
         x0, x1 = s.ridgeline()
         if x1 - x0 > .6:                                                # a last layer of straw bent over the ridge, held down by crossed sticks
             n = nx if l == 0 else 4; w = .42; hz = lambda x: top(x, s.yr) + .07; rows = [(x0 - .15 + (x1 - x0 + .3) * i / n) for i in range(n + 1)]
@@ -135,7 +138,8 @@ class House:
         if s.l == 0: Z = [Z[0], .02, .5, s.plate - .55, s.plate]
         for k in sides:
             h = s.span(k) / 2
-            for i in range(len(Z) - 1): m = [s.at(k, -h, Z[i]), s.at(k, h, Z[i]), s.at(k, h, Z[i + 1]), s.at(k, -h, Z[i + 1])]; s.m.poly(m, s.wall, s.tint, s.a, SIDES[k][0], (0, 0, 0), plain=s.l > 2)
+            U = [-h, -h + .8, h - .8, h] if s.l == 0 else [-h, h]       # corners are darker than the middle of a wall
+            for i, j in ((i, j) for i in range(len(Z) - 1) for j in range(len(U) - 1)): m = [s.at(k, U[j], Z[i]), s.at(k, U[j + 1], Z[i]), s.at(k, U[j + 1], Z[i + 1]), s.at(k, U[j], Z[i + 1])]; s.m.poly(m, s.wall, s.tint, s.a, SIDES[k][0], (0, 0, 0), plain=s.l > 2)
             if roof and k in 'rl':
                 x = s.at(k, 0, 0)[0]; Y = {s.cy - h, s.cy + h, roof.yr}
                 P = [(k_, a * x + c, b) for k_, a, b, c in roof.planes]
@@ -144,7 +148,9 @@ class House:
                         if abs(P[i][2] - P[j][2]) > 1e-6: y = (P[j][1] - P[i][1]) / (P[i][2] - P[j][2]); Y |= {y} if abs(y - s.cy) < h and abs(P[i][1] + P[i][2] * y - roof.under(x, y)) < 1e-4 else set()
                 Q = [(x, y, roof.under(x, y)) for y in sorted(Y)]; Q = Q if k == 'l' else Q[::-1]                  # from the right end seen from outside back to the left
                 g = [q for q in Q if q[2] > s.plate + .02]
-                if g: s.m.poly([s.at(k, -h, s.plate), s.at(k, h, s.plate)] + (g if k == 'l' else g), gable or s.wall, gtint or s.tint, 0 if gable else s.a, SIDES[k][0], (0, 0, s.plate if gable else 0), plain=s.l > 2)
+                if g:
+                    q = [s.at(k, -h, s.plate), s.at(k, h, s.plate)] + g; mid = tuple(sum(p[i] for p in q) / len(q) for i in range(3))
+                    for t in ([q] if s.l > 1 else [[mid, q[i], q[(i + 1) % len(q)]] for i in range(len(q))]): s.m.poly(t, gable or s.wall, gtint or s.tint, 0 if gable else s.a, SIDES[k][0], (0, 0, s.plate if gable else 0), n=SIDES[k][1], plain=s.l > 2)
     def plinth(s, h=.28, out=.06, mat='fieldstone', tint=.95):
         if s.l < 2: s.m.box(s.cx - s.L / 2 - out, s.cy - s.D / 2 - out, s.base, s.cx + s.L / 2 + out, s.cy + s.D / 2 + out, h, mat, tint)
     def cell(s, side, u, z, w, h, name, far=1, proud=.05, tint=1.0, flip=False):
@@ -165,7 +171,7 @@ class House:
             for d in (-1, 1):
                 H = s.span(k) / 2; u = d * H; a = s.at(k, u - size / 2 * d - size / 2, 0, out); b = s.at(k, u - size / 2 * d + size / 2, 0, out); a0, b0 = s.at(k, u - size / 2 * d - size / 2, 0), s.at(k, u - size / 2 * d + size / 2, 0)
                 s.m.cell((a[0], a[1], .05), SIDES[k][0], (0, 0, 1), size, h - .05, 'logend')
-                for p, q in ((b, b0), (a0, a)): s.m.poly([(*p[:2], .05), (*q[:2], .05), (*q[:2], h), (*p[:2], h)], s.wall, s.tint * .9, s.a)
+                for p, q in ((b, b0), (a0, a)): s.m.poly([(*p[:2], .05), (*q[:2], .05), (*q[:2], h), (*p[:2], h)], s.wall, dim(s.tint, .9), s.a)
     def joists(s, roof, step=1.1, out=.45, size=.17, sides='fb'):
         if s.l: return
         for k in sides:

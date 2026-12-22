@@ -233,6 +233,10 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for i in (1, 2, 3):
             if i in lv: lod[i] = items(lv[i], lambda o: parts.part_index(P, of, o))
         details = [(bake.applied(o), 0, scene.world(o)) for o in extra]
+        for k, (me, _, _) in enumerate(details):                # two pieces at the very same height would fight for the ray: each lies a hair above the last
+            n = np.empty(len(me.vertices) * 3, np.float32); me.vertex_normals.foreach_get('vector', n)
+            co = np.empty_like(n); me.vertices.foreach_get('co', co)
+            me.vertices.foreach_set('co', co + n * 0.0003 * (k % 8 + 1)); me.update()
         work.append((coll, P, lod, details, arm, [k for k in lv]))
 
     def joined(items, label):

@@ -5,15 +5,10 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 
-def scene(w=1920, h=1080, samples=48, ground='#5b5a3c', sun=(42, 215), strength=3.4, sky=0.55):
+def scene(w=1920, h=1080, samples=16, ground='#5b5a3c', sun=(42, 215), strength=3.4, sky=0.55):
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
-    pr = bpy.context.preferences.addons['cycles'].preferences
-    pr.compute_device_type = 'OPTIX'
-    pr.get_devices()
-    for d in pr.devices:
-        d.use = d.type == 'OPTIX'
-    s.cycles.device = 'GPU'
+    s.cycles.device = 'CPU'
     s.cycles.samples, s.cycles.use_denoising = samples, True
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 100
     s.view_settings.view_transform = 'Standard'
@@ -67,6 +62,9 @@ def shoot(path):
 def posed(ob, rt, at=(0, 0, 0), yaw=0.0, scale=1.0, bones=None, joint=None, name=None):
     """A copy of a figure frozen in a pose, worked out as the game does: two bones to a vertex."""
     import skel
+    if bones is None and 'barrel' in ob.vertex_groups:
+        import horse
+        bones, joint = horse.BONES, horse.JOINT
     joint = skel.JOINT if joint is None else joint
     bones = bones or skel.BONES
     m = ob.data.copy()

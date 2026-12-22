@@ -65,6 +65,11 @@ public:
                     }
                     run(1 / 60.0);
                 }
+            } else if (what == "through") {                     // the same, but where the war stops for some news it is let go on, and at the end it stands still
+                int h = 0, m = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
+                if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
@@ -119,6 +124,7 @@ public:
                 if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
+                    int stand = 0, company = -1;                // whose place it is
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
                     if (who != "train") { for (auto& t : g.stands) if (!t.fought) for (size_t k = 0; k < t.now->companies.size(); ++k) {
                         const auto& c = t.now->companies[k];
@@ -126,7 +132,7 @@ public:
                         if (life && (c.gone() || k >= t.outfits.size() || t.outfits[k] < 0 || g.outfits[size_t(t.outfits[k])].service != who)) continue;
                         if (who == "trench") {                  // whoever has dug for days, wherever that is within the view
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
-                            if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
+                            if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
                             continue;
                         }
                         if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun, by a part of its name in the lists: battery:150_mm
@@ -134,13 +140,13 @@ public:
                             bool has = own && g.outfits[size_t(t.outfits[k])].weapons.find(who.substr(8)) != std::string::npos;
                             for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
-                            if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
+                            if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
                             continue;
                         }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
                         if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
                         const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
-                        if (d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name;
+                        if (d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {
                         double left = t.before + (t.now - t.before) * double(t.between) - 100;
                         const auto& l = *t.line;
@@ -151,6 +157,11 @@ public:
                     }
                     if (best > 1e17) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                     printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
+                    // From near by they keep to the road, which may be 300 m from where the war has them.
+                    for (int twice = 0; twice < 2 && company >= 0; ++twice) {
+                        run(0.3);
+                        for (auto& h : g.heard) if (h.key == stand && size_t(company) < h.troops.size() && h.troops[size_t(company)].id >= 0) look(h.x + double(h.troops[size_t(company)].x) + opt(4), h.y + double(h.troops[size_t(company)].y) + opt(5), opt(1), opt(2), opt(3));
+                    }
                     continue;
                 }
                 if (who == "kill") {                            // where the next vehicle is about to be hit; an hour of the game at most

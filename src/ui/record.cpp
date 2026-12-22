@@ -87,7 +87,7 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         if (r.text.empty()) continue;
         const app::Paper::Entry* k = r.entry >= 0 ? &q.entries[size_t(r.entry)] : nullptr;
         if (r.source) p.sign(x, y + 11 * s, r.text, 12, kFaint);
-        else p.type(x, y + 14 * s, r.text, 14, k ? kInk : kFaint);
+        else p.type(x, y + 14 * s, r.text, 14, k || q.kind != app::Paper::Record ? kInk : kFaint);
         const bool first = i == 0 || rows[i - 1].entry != r.entry;
         if (k && k->placed && first) {                          // where it was
             const Rect pin{x0 + 16 * s, y, x0 + 38 * s, y + 20 * s};

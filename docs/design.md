@@ -286,7 +286,7 @@ Companies out of contact skip all this and update about hourly.
   it down. **Mines** cost whoever walks or drives through them; only engineers clear them fast. The times are ours.
 - **Staffs** know of works what has been seen of them (`knownWorks`), and play their plans through against them. They have no plan yet that takes works one by one with engineers in front.
 
-**Where it was tried:** `out/battle` (Mokra, no works: the same to the last bit), `out/westerplatte`, `out/wgorka` (four works of class D at Węgierska Górka, 2 and 3 September), `out/test_garrison`, and `test_rules`. One number was set by one of these places:
+**Where it was tried:** `out/battle` (Mokra, no works: the same to the last bit, before bombs were made to hit a platoon less than a company; since then 421 and 274 lost for 424 and 278), `out/westerplatte`, `out/wgorka` (four works of class D at Węgierska Górka, 2 and 3 September), `out/test_garrison`, and `test_rules`. One number was set by one of these places:
 the four hours of a platoon of engineers, by Węgierska Górka. `--without works` and `--without wire` take the rules away in `battle` and `wgorka`.
 
 ### What the men on screen are

@@ -94,7 +94,11 @@ int main(int argc, char** argv) {
             check(all.size() > 40, "bridges round Warsaw", double(all.size()));
             check(std::unique(ids.begin(), ids.end()) == ids.end() && !lost, "every bridge is found again by its number", double(lost));
             check(!low, "decks lower than what they cross", double(low));
-            check(great >= 2 && great <= 4, "great road bridges at Warsaw (Poniatowski, Kierbedz, Citadel)", double(great));
+// Poniatowski, Kierbedz and the Citadel, each where it stood, and none of the five built since or on the sites of others.
+            size_t there = 0;
+            for (auto [lon, lat] : {std::pair{21.0400, 52.2358}, {21.0256, 52.2463}, {21.0106, 52.2611}}) { double x, y; project(lon, lat, x, y); for (auto& b : all) if (b.length > 200 && b.kind == CrossingKind::RoadBridge && std::hypot(b.x - x, b.y - y) < 250) { ++there; break; } }
+            check(there == 3, "the three great road bridges of Warsaw stand", double(there));
+            check(great == 3, "    and no later one", double(great));
             Bridge c;
             const uint32_t before = w.bridgeChanges();
             w.setBridge(all[0].id, BridgeState::Blown), w.setBridge(all[0].id, BridgeState::Blown);

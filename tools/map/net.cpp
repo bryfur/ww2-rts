@@ -84,9 +84,17 @@ void load(const std::string& dir) {
         pos[i] = {int32_t(std::lround(x * 10)), int32_t(std::lround(y * 10))};
     });
     size_t km[osm::kClasses] = {}, late = 0;
+    // WW2_BOX="west south east north": only the ways that begin there, to try something out in a minute.
+    double box[4] = {-999, -999, 999, 999};
+    if (const char* t = getenv("WW2_BOX")) sscanf(t, "%lf %lf %lf %lf", box, box + 1, box + 2, box + 3);
     for (const uint8_t *p = file.p, *e = p + file.n; p < e;) {
         Way_ w;
         std::memcpy(&w, p, sizeof w), p += sizeof w;
+        if (box[0] > -999 && w.n) {
+            uint32_t k;
+            std::memcpy(&k, p, 4);
+            if (q[k].lon < box[0] * 1e7 || q[k].lat < box[1] * 1e7 || q[k].lon > box[2] * 1e7 || q[k].lat > box[3] * 1e7) { p += w.n * 4ull + w.text; continue; }
+        }
         W o{refs.size(), w.n, w.flags, 0, 0, w.width, w.kind, w.cls, Kept, 0};
         refs.resize(refs.size() + w.n);
         std::memcpy(&refs[o.ref], p, w.n * 4ull), p += w.n * 4ull;
@@ -778,7 +786,7 @@ void routes() {
 
 // Great rivers whose bridges of 1939 are known: every other road bridge goes (data/map/bridges_1939.tsv).
 void bridges(const std::string& path) {
-    struct River { std::vector<uint32_t> names; double w, s, e, n; std::vector<std::array<double, 3>> stood; size_t gone = 0, kept = 0; std::vector<uint8_t> found; };
+    struct River { std::vector<uint32_t> names; double w, s, e, n; std::vector<std::array<double, 3>> stood; std::vector<std::string> called; std::vector<std::vector<Vec>> found; std::vector<Vec> gone; };
     std::vector<River> rivers;
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
@@ -787,10 +795,10 @@ void bridges(const std::string& path) {
         if (c.size() < 7) continue;
         auto num = [&](size_t i) { return atof(c[i].c_str()); };
         if (c[0] == "river") {
-            River r{{}, num(2), num(3), num(5), num(6), {}, 0, 0, {}};
+            River r{{}, num(2), num(3), num(5), num(6), {}, {}, {}, {}};
             for (size_t a = 0, b; a <= c[1].size(); a = b + 1) { b = std::min(c[1].find('|', a), c[1].size()); r.names.push_back(hashOf(sv(c[1]).substr(a, b - a))); }
             rivers.push_back(r);
-        } else if (c[0] == "bridge" && !rivers.empty()) { double x, y; map::project(num(2), num(3), x, y), rivers.back().stood.push_back({x, y, num(4) * 1000}), rivers.back().found.push_back(0); }
+        } else if (c[0] == "bridge" && !rivers.empty()) { double x, y; map::project(num(2), num(3), x, y), rivers.back().stood.push_back({x, y, num(4) * 1000}), rivers.back().called.push_back(c[1]), rivers.back().found.emplace_back(); }
     }
     if (rivers.empty()) { printf("no rivers in %s\n", path.c_str()); exit(1); }
     auto which = [&](const W& w) { for (size_t i = 0; i < rivers.size(); ++i) if (std::find(rivers[i].names.begin(), rivers[i].names.end(), w.name) != rivers[i].names.end()) return int(i); return -1; };
@@ -813,15 +821,20 @@ void bridges(const std::string& path) {
                 map::unproject(x, y, lon, lat);
                 River& r = rivers[size_t(which(ways[v]))];
                 if (lon < r.w || lon > r.e || lat < r.s || lat > r.n) return;
-                for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { ++r.kept, r.found[b] = 1; return; }
-                off[e] = 1, edges[e].len += 1e6f, ++r.gone;                     // so long that no gap is ever mended with it
+                for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { r.found[b].push_back({lon, lat}); return; }
+                off[e] = 1, edges[e].len += 1e6f, r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
             });
         }
     }
     for (auto& r : rivers) {
-        size_t missing = 0;
-        for (size_t b = 0; b < r.stood.size(); ++b) if (!r.found[b]) { double lon, lat; map::unproject(r.stood[b][0], r.stood[b][1], lon, lat), printf("    no road found for the bridge at %.3f %.3f\n", lon, lat), ++missing; }
-        say("a great river: %zu road crossings later than 1939 removed, %zu kept, %zu bridges of 1939 without a road today", r.gone, r.kept, missing);
+        say("a great river: %zu road crossings later than 1939 removed", r.gone.size());
+        // Every bridge of the list with the crossings taken for it: more than one is worth a look, none is a gap.
+        for (size_t b = 0; b < r.stood.size(); ++b) {
+            printf("    %-28s %zu", r.called[b].c_str(), r.found[b].size());
+            for (auto& v : r.found[b]) printf("  %.4f %.4f", v.x, v.y);
+            puts(r.found[b].empty() ? "  NO ROAD TODAY" : "");
+        }
+        if (getenv("WW2_LOOK")) for (auto& v : r.gone) printf("    gone: %.4f %.4f\n", v.x, v.y);
     }
 }
 

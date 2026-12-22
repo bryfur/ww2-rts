@@ -72,6 +72,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/choose-test.txt  # every country from the front page, in both starts
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/neutral-test.txt # others go to war: told once, and not again when the war is opened from a file
+    WW2_LAST_DAY=1939-09-06 out/ww2 --front --play tools/dev/account-test.txt   # the record of what was done opens on the last day, though the war goes on
     out/ww2 --country Poland --play tools/dev/poland-test.txt   # a war that is lost, its account, and a new one from there
     out/ww2 --companies --play tools/dev/bridge-test.txt        # charges at a bridge: laid, held back and fired
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paper-test.txt   # Poland to its end, and the papers after it

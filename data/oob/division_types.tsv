@@ -101,6 +101,7 @@ Greek infantry division	Greece	Μεραρχία Πεζικού	17000	4500	20	0	2
 Greek cavalry division	Greece	Μεραρχία Ιππικού	7000	4500	60	0	8	0	4	45	0	0	niehorster_org; ours (men, horses, lorries)
 Turkish infantry division	Turkey	Piyade tümeni	14000	4500	30	0	36	4	9	25	0	0	ours
 Turkish cavalry division	Turkey	Süvari tümeni	6000	5500	20	0	12	0	4	45	0	0	ours
+Turkish mountain brigade	Turkey	Dağ tugayı	7800	3000	35	0	16	0	6	22	0	0	ours; yuksel (that it stood)
 Finnish infantry division	Finland	Divisioona	14200	3200	80	0	36	6	9	28	0	0	memory (14,200 men, 36 guns); ours
 Finnish brigade	Finland	Prikaati	5200	1500	40	0	4	0	5	35	0	0	ours
 Estonian infantry division	Estonia	Diviis	13000	3500	60	0	36	12	9	26	0	0	ours

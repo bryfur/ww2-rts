@@ -158,6 +158,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     default: break;
     }
     n.text = t;
+    if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && c.hour - e.hour < 24) typed();

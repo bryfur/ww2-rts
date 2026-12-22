@@ -5,6 +5,7 @@
 #include "looks.hpp"
 #include "relics.hpp"
 #include "packed.hpp"
+#include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
 #include <chrono>
@@ -61,7 +62,7 @@ public:
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
-        trains_.draw(v, g, base, figures_, fire_);
+        trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {
                 const units::Track& t = s->field.tracks[i];
@@ -248,6 +249,7 @@ private:
     units::Figures figures_;
     units::Fire fire_;
     units::Trains trains_;
+    units::Things things_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

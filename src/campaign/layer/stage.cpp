@@ -26,7 +26,7 @@ void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) 
         for (auto& [n, b] : names) if (k.branch == n) o.branch = b;
         g.outfits.push_back(std::move(o));
     }
-    behind_.init(*chart_, layout, g);
+    behind_.init(world, *chart_, layout, g);
     thread_ = std::thread([this] { work(); });
 }
 void Stage::stop() {

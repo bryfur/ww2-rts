@@ -5,6 +5,7 @@
 // house, tree, field and hedge, and the rules below for which kind goes where.
 #include "world.hpp"
 #include <cmath>
+#include <unordered_set>
 
 namespace map {
 namespace {
@@ -396,13 +397,43 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         put(k, x, y, s, unit32(h * 5) * 6.28f, uint8_t(g >> 24));
     }
 
+    // Stooks on the stubble and haycocks on the meadows: by the rule of shaders/terrain.frag, tilled() and sheaves(), so that the drawn dark spots
+    // lie under them. They stand for some weeks only; the months go with each, and whoever draws them hides them at other times.
+    const std::string& stem = home < regions.size() ? regions[home].stems[0] : std::string("Polish");
+    const bool racks = stem == "Carpathian" || stem == "Alpine" || stem == "Nordic";
+    const float ahead = style == Style::South ? 0.8f : style == Style::North ? -0.6f : 0.0f;
+    for (int hay = 0; hay < 2; ++hay) {
+        const float w = hay ? 11.0f : 9.0f, d = hay ? 11.0f : 13.0f;
+        const auto n = int(size / 4.5f);                        // finer than the cells, so that every one is met; its middle is then worked out exactly
+        std::unordered_set<uint64_t> met;
+        for (int j = 0; j < n; ++j) for (int i = 0; i < n; ++i) {
+            const float x0 = (float(i) + 0.5f) / float(n) * size, y0 = (float(j) + 0.5f) / float(n) * size;
+            if (coverAt(x0, y0) != (hay ? Grass : Crop)) continue;
+            const Field f = fieldAt(X + x0, Y + y0, here.layout());
+            const float gx = std::floor(f.across / w), gy = std::floor(f.along / d);
+            const float du = (gx + 0.5f) * w - f.across, dv = (gy + 0.5f) * d - f.along, c = std::cos(f.lie), s = std::sin(f.lie);
+            const float x = x0 + c * du - s * dv, y = y0 + s * du + c * dv;         // the middle of the cell
+            if (x < 0 || y < 0 || x >= size || y >= size || !met.insert(uint64_t(uint32_t(int(x * 4))) << 32 | uint32_t(int(y * 4))).second) continue;
+            const Field q = fieldAt(X + x, Y + y, here.layout());
+            if (hay ? unit32(q.id * 911u) >= 0.33f || here.layout() == Layout::Huge : unit32(q.id) >= 0.64f) continue;
+            const uint32_t h = mix32(int32_t(gx), int32_t(gy), q.id);
+            if (unit32(h) < 0.25f || q.edge < 2 || coverAt(x, y) != (hay ? Grass : Crop) || edge(Road, x, y) < 2 || edge(Rail, x, y) < 4 || edge(River, x, y) < 3 || taken.at(x, y)) continue;
+            const float v = 0.5f * (unit32(q.id * 7919u) - 0.5f) + ahead;
+            const float cut = (hay ? unit32(q.id * 1933u) < 0.6f ? 6.2f : 8.6f : unit32(q.id) < 0.44f ? 7.9f : 8.3f) - v;
+            const float gone = cut + (hay ? cut + v < 7 ? 1.2f : 0.6f : 0.5f + 0.9f * unit32(q.id * 53u));
+            const ThingKind k = !hay ? Stook : racks && unit32(q.id * 77u) < 0.8f ? Hayrack : Haycock;
+            put(k, x, y, 0.9f + 0.2f * unit32(h * 5), q.lie + kPi / 2, uint8_t(h >> 24));
+            kinds[k].back().region = uint8_t(std::clamp(cut * 16, 16.0f, 255.0f)), kinds[k].back().style = uint8_t(std::clamp(gone * 16, 16.0f, 255.0f));
+        }
+    }
+
     t.things.clear();
     size_t room = kThingMost;
-    for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && (k != Fern && k != Reed && k != Thicket)) {     // buildings before trees, should there ever be too many
+    for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && k != Fern && k != Reed && k != Thicket && k != Stook && k != Haycock && k != Hayrack) {     // buildings before trees, should there ever be too many
         if (kinds[k].size() > room) kinds[k].resize(room);
         room -= kinds[k].size();
     }
-    for (int k : {int(Thicket), int(Reed), int(Fern)}) { if (kinds[k].size() > room) kinds[k].resize(room); room -= kinds[k].size(); }
+    for (int k : {int(Stook), int(Hayrack), int(Haycock), int(Thicket), int(Reed), int(Fern)}) { if (kinds[k].size() > room) kinds[k].resize(room); room -= kinds[k].size(); }
     for (int k = 0; k < kThingKinds; ++k) {
         t.count[k] = uint32_t(kinds[k].size());
         t.things.insert(t.things.end(), kinds[k].begin(), kinds[k].end());

@@ -28,7 +28,9 @@ enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, 
                            Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker,
                            Stable, Shed, Yard, Well, Rick, Fence, Synagogue, Mosque, Watermill, PostMill, School, Inn, FireStation, TownHall, Manor, Cross,
                            Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks, by `variant`
-                           Willow, Alder, Lime, Hedge, Thicket, Fern, Reed, kThingKinds };
+                           Willow, Alder, Lime, Hedge, Thicket, Fern, Reed,
+                           Stook, Haycock, Hayrack,       // stand for some weeks after the harvest: see Thing::region and Thing::style
+                           kThingKinds };
 constexpr size_t kThingMost = 26000;    // per tile
 
 struct Reader;
@@ -36,10 +38,10 @@ struct Thing {                          // 16 bytes, read as is by the shaders
     uint16_t x, y;                      // position in the tile, 0..65535
     float z;                            // ground height, metres
     uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; ThingKind
-    uint8_t region = 0;                 // index into World::regions: which models are built there
+    uint8_t region = 0;                 // index into World::regions: which models are built there. Of stooks and hay: when they are set up, as FrameData::season * 16
     uint8_t variant = 0;                // any number: which of the models of that kind and region, modulo how many there are
     uint8_t state = 0;                  // bit 0: a ruin (nobody sets it yet)
-    uint8_t style = 0;                  // Style, for the colours of the shapes in src/render/shapes.cpp
+    uint8_t style = 0;                  // Style, for the colours of the shapes in src/render/shapes.cpp. Of stooks and hay: when they are carted off, likewise
 };
 static_assert(sizeof(Thing) == 16);
 
@@ -61,7 +63,8 @@ inline constexpr KindInfo kKindInfos[kThingKinds] = {
         {"Synagogue", {20, 15}, false, 0, Tenement}, {"Mosque", {16, 12}, false, 0, EastChurch}, {"Watermill", {14, 10}, false, 0, Barn}, {"PostMill", {7, 7}, false, 0, Windmill}, {"School", {22, 10}, false, 0, TownHouse}, {"Inn", {18, 9}, false, 0, Cottage},
         {"Firestation", {10, 7}, false, 0, Barn}, {"Townhall", {22, 16}, false, 0, Tenement}, {"Manor", {28, 13}, false, 0, TownHouse}, {"Cross", {1, 1}, false, 0, kNoShape},
         {"Station", {24, 10}, false, 0, TownHouse}, {"Goodsshed", {20, 9}, false, 0, Barn}, {"Watertower", {8, 8}, false, 0, kNoShape}, {"Signalbox", {6, 4}, false, 0, kNoShape}, {"Monument", {}, false, 0, kNoShape},
-        {"Willow", {}, true, 0, Broadleaf}, {"Alder", {}, true, 0, Broadleaf}, {"Lime", {}, true, 13, Broadleaf}, {"Hedge", {}, true, 0, Bush}, {"Thicket", {}, true, 0, Bush}, {"Fern", {}, true, 0, kNoShape}, {"Reed", {}, true, 0, kNoShape}};
+        {"Willow", {}, true, 0, Broadleaf}, {"Alder", {}, true, 0, Broadleaf}, {"Lime", {}, true, 13, Broadleaf}, {"Hedge", {}, true, 0, Bush}, {"Thicket", {}, true, 0, Bush}, {"Fern", {}, true, 0, kNoShape}, {"Reed", {}, true, 0, kNoShape},
+        {"Stook", {}, false, 0, kNoShape}, {"Haycock", {}, false, 0, kNoShape}, {"Hayrack", {}, false, 0, kNoShape}};
 constexpr const KindInfo& kindInfo(ThingKind k) { return kKindInfos[k]; }
 constexpr Footprint footprint(ThingKind k) { return kindInfo(k).foot; }
 

@@ -680,7 +680,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             o.led = true, o.a0 = w.a, o.a1 = b.moving && !t.anew ? std::max(q.arc, w.a) : q.arc, o.l0 = w.l, o.l1 = q.left, o.hx = q.hx, o.hy = q.hy;
             far = hyp(o.a1 - o.a0, o.l1 - o.l0);
         }
-        if (hosted && b.form == Line && a.form == Line && !o.led && c.items[size_t(it.host)].role == Item::Weapon) if (const Body& piece = t.bodies[size_t(it.host)]; b.moving && piece.reach <= 0) {       // their weapon stays, so they do
+        if (hosted && b.form == a.form && !o.led && !man(c.items[size_t(it.host)].model)) if (const Body& piece = t.bodies[size_t(it.host)]; piece.reach <= 0) {       // what they belong to stays, so they do
             o.x1 = piece.x0, o.y1 = piece.y0;
             far = hyp(o.x1 + o.ox1 - w.x - w.ox, o.y1 + o.oy1 - w.y - w.oy);
         }

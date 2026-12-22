@@ -226,7 +226,7 @@ Cast make(const Kit& t, uint32_t seed) {
             const int piece = k.add(it);
             static const Spot big[7] = {{-0.75f, 0.55f}, {-0.95f, -0.6f}, {-1.9f, -0.35f}, {-2.6f, 0.9f}, {-3.4f, -1.1f}, {-4.4f, 0.4f}, {-3.0f, 2.8f}};
             static const Spot small[5] = {{-0.75f, 0.25f}, {-0.7f, -0.42f}, {-1.55f, -0.5f}, {-1.9f, 0.8f}, {-2.8f, -1.4f}};
-            static const Spot low[4] = {{-0.72f, 0.05f}, {-0.35f, 0.62f}, {-1.5f, -0.75f}, {-2.4f, 0.9f}};
+            static const Spot low[4] = {{-0.72f, 0.05f}, {-0.35f, 0.62f}, {-1.4f, -0.45f}, {-2.4f, 0.9f}};
             for (int q = 0; q < crew && men > 0; ++q, --men) {
                 Item n{Item::Crew, bare, bare};
                 n.host = int16_t(piece), n.hosted = 1 << Line | 1 << Rest, n.index = int16_t(q), n.group = int8_t(g);

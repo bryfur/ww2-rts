@@ -260,6 +260,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 else if (hole == Hole) { const bool stands = b.suppression > 640 || chance(hashOf(h, 61)) < 0.45f; clip = b.suppression > 640 ? uint8_t(Kneel) : stands ? uint8_t(Stand) : uint8_t(Kneel), sink = stands ? 0.95f : 0.45f; }
             } else if (piece.role == Item::Weapon && digs > 300 && !piece.inside && gun(piece.model)) sink = 0.25f, hole = &piece == &it ? Pit : None;
             else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model) && (&piece == &it || it.index < 3)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
+            if (foot_ && piece.role == Item::Weapon && sink > 0 && (clip == Prone || clip == Hug)) clip = Kneel;      // below the ground already: he ducks, and does not lie down
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
         // A rider moves with his horse: by one number, the rider's.
@@ -321,7 +322,14 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const Item& piece = cast.items[size_t(it.host)];
             const float shot = shot_[size_t(it.host)], builds = it.index < 3 ? sets(size_t(it.host)) : -1;
             auto does = [&](Act a, float at, float until) { if (shot < 9 && at >= 0 && at < until) p.act = called[a], p.phase = at, p.timed = true; };
-            if (hmg(piece.model)) { if (it.index < 2) does(it.index ? FeedsHmg : FiresHmg, 0.05f + shot / 3, 0.5f); }
+            // Between the shots they stay at it: the hands on the grips, the belt ready, the next bomb held.
+            const int part = hmg(piece.model) ? (it.index < 2 ? it.index ? FeedsHmg : FiresHmg : 0) : piece.model == Mortar || piece.model == Mortar50 ? (it.index == 0 ? LaysMortar : it.index == (piece.model == Mortar ? 2 : 1) ? DropsBomb : 0) : -1;
+            const bool ducks = b.suppression > 550 && sink <= 0;
+            if (part > 0 && b.alert && !ducks) p.act = called[part], p.phase = part == DropsBomb ? 0.3f : 0.02f, p.timed = true;
+            if (!part && b.alert && !ducks) p.clip = Kneel;
+            // In the nest they kneel on its floor, half a metre lower than the gun: the movements are made for level ground.
+            if (sink > 0 && hmg(piece.model)) p.act = 0, p.timed = false, p.clip = it.index < 2 ? Serve : Kneel;
+            else if (hmg(piece.model)) { if (it.index < 2) does(it.index ? FeedsHmg : FiresHmg, 0.05f + shot / 3, 0.5f); }
             else if (piece.model == Mortar || piece.model == Mortar50) { if (it.index == 0 || it.index == (piece.model == Mortar ? 2 : 1)) does(it.index ? DropsBomb : LaysMortar, 0.5f + shot / 4.6f, 1); }
             else if (it.index == 2) does(Loads, 0.52f + (shot + 1.6f) / 4, 1);          // the round is home a breath before
             if (builds >= 0) p.act = called[it.index == 0 ? SetsMount : it.index == 1 ? SetsGun : SetsBelt], p.phase = builds, p.timed = true;

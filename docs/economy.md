@@ -95,6 +95,9 @@ when its `start.tsv` has an `exchange`. The plants, people and rules are the sam
 - **Countries that are annexed** are regions like any other: `hold()` gives their works, and rows of `events_history.tsv` that need the region bring workers, soldiers, gold and arms
   (`gain.*`, `seize.*`). Nothing comes because a date has come.
 
+- **A page for each year** opens on New Year's morning while there is peace: what it brought and what it cost, beside the year before and history's, what the others have by our staff's count, and on a second leaf the record of the year (`yearly()`, `recordOf()`).
+  If there is no war by January 1942 an account of the six years is offered, with the record first; he may play on.
+
 Rows `war.KEY` of `start.tsv` take the place of KEY with mobilisation: rationing, blockade stocks, the needs of the forces.
 
 **What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 9 % too low in the run, and that may be why.

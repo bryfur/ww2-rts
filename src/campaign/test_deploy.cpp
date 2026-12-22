@@ -18,7 +18,7 @@ int faults = 0;
 void check(bool ok, const char* what, double got = 0) { printf("  %-4s %s (%g)\n", ok ? "ok" : "OFF", what, got), faults += !ok; }
 using Clock = std::chrono::steady_clock;
 double since(Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); }
-const char* const kinds[] = {"rest", "line", "assault", "march", "loading", "riding", "unloading", "battle", "gone"};
+const char* const kinds[] = {"rest", "line", "assault", "march", "loading", "riding", "unloading", "battle", "gone", "garrison"};
 }  // namespace
 
 int main(int argc, char** argv) {

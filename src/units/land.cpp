@@ -15,17 +15,23 @@ const Land::Tile* Land::tile(double x, double y) const {
     return it == tiles_.end() ? nullptr : it->second.get();
 }
 
-std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty) {
-    auto t = std::make_unique<map::Tile>();
-    world.load(map::kThings, uint32_t(tx), uint32_t(ty), *t);
+std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty, std::shared_ptr<const physics::Left> left, std::shared_ptr<const Tile> old) {
     auto out = std::make_shared<Tile>();
     const float side = float(kSide);
-    out->cover.resize(size_t(map::kCells) * map::kCells);
-    for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
-        out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));
+    if (old) out->things = old->things, out->cover = old->cover;
+    else {
+        auto t = std::make_unique<map::Tile>();
+        world.load(map::kThings, uint32_t(tx), uint32_t(ty), *t);
+        out->cover.resize(size_t(map::kCells) * map::kCells);
+        for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
+            out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));
+        out->things = std::move(t->things);
+    }
+    out->left = std::move(left);
     std::vector<std::vector<std::pair<float, float>>> trees(size_t(kGrid) * kGrid);
     std::vector<std::vector<House>> houses(size_t(kBlocks) * kBlocks);
-    for (const map::Thing& h : t->things) {
+    for (const map::Thing& h : out->things) {
+        if (out->left && std::binary_search(out->left->gone.begin(), out->left->gone.end(), physics::Left::Gone{h.x, h.y, h.kind})) continue;
         const float x = float(h.x) / 65535 * side, y = float(h.y) / 65535 * side;
         auto cell = [&](int n) { return size_t(std::min(n - 1, int(y / side * float(n)))) * size_t(n) + size_t(std::min(n - 1, int(x / side * float(n)))); };
         map::Footprint f = map::footprint(map::kindOf(h));
@@ -56,22 +62,94 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
         const float a = std::fabs(dx * h.c + dy * h.s) - h.l, b = std::fabs(dy * h.c - dx * h.s) - h.w, p = std::max(a, 0.0f), q = std::max(b, 0.0f);
         return std::sqrt(p * p + q * q) + std::min(std::max(a, b), 0.0f);
     });
+    if (out->left) ruin(*out);
     return out;
 }
 
-float Land::space(float x, float y, float cap) const {
+// Rubble and trunks: two charts of their own, what one can kneel behind, and which heap lies in which block.
+void Land::ruin(Tile& t) {
+    const physics::Left& l = *t.left;
+    if (l.ruins.empty() && l.trunks.empty()) return;
+    using physics::Heap;
+    const float side = float(kSide), block = side / kBlocks;
+    const int n = int(side) + 1 + 2 * kRim;
+    t.rough.assign(size_t(n) * size_t(n), int8_t(kFar * 16)), t.stands = t.rough;
+    auto stamp = [&](std::vector<int8_t>& to, float x, float y, float radius, bool deep) {       // deep: closed all round, so only the nearest places are its affair
+        const float reach = deep ? 1 : kFar + radius;
+        const int x0 = std::max(0, int(std::ceil(x - reach)) + kRim), x1 = std::min(n - 1, int(std::floor(x + reach)) + kRim), y0 = std::max(0, int(std::ceil(y - reach)) + kRim), y1 = std::min(n - 1, int(std::floor(y + reach)) + kRim);
+        for (int j = y0; j <= y1; ++j) for (int i = x0; i <= x1; ++i) {
+            const float dx = float(i - kRim) - x, dy = float(j - kRim) - y;
+            int8_t& v = to[size_t(j) * size_t(n) + size_t(i)];
+            v = std::min(v, int8_t(std::clamp(std::sqrt(dx * dx + dy * dy) - radius - (deep ? 0.5f : 0), -7.9f, kFar) * 16));
+        }
+    };
+    std::vector<std::vector<Heap::Stub>> stubs(size_t(kBlocks) * kBlocks);
+    auto kneel = [&](float x, float y) { if (x >= 0 && y >= 0 && x < side && y < side) stubs[size_t(y / block) * kBlocks + size_t(x / block)].push_back({x, y}); };
+    for (uint32_t k = 0; k < l.ruins.size(); ++k) {
+        const auto& r = l.ruins[k];
+        const Heap& h = *r.heap;
+        auto at = [&](float u, float v) { u *= r.scale, v *= r.scale; return std::pair{r.x + r.c * u - r.s * v, r.y + r.s * u + r.c * v}; };
+        const float cell = Heap::kCell * r.scale;
+        for (const float least : {Heap::kRough, Heap::kClosed}) {
+            const int floor = int(least / r.scale / Heap::kStep);
+            auto high = [&](int i, int j) { return i >= 0 && j >= 0 && i < h.w && j < h.h && h.top[size_t(j) * size_t(h.w) + size_t(i)] > floor; };
+            for (int j = 0; j < h.h; ++j) for (int i = 0; i < h.w; ++i) if (high(i, j)) {
+                const auto [x, y] = at(h.x0 + (float(i) + 0.5f) * Heap::kCell, h.y0 + (float(j) + 0.5f) * Heap::kCell);
+                stamp(least == Heap::kRough ? t.rough : t.stands, x, y, cell * 0.56f, high(i - 1, j) && high(i + 1, j) && high(i, j - 1) && high(i, j + 1));
+            }
+        }
+        for (const auto& s : h.stubs) { const auto [x, y] = at(s.x, s.y); kneel(x, y); }
+        float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+        for (float u : {h.x0, h.x0 + float(h.w) * Heap::kCell}) for (float v : {h.y0, h.y0 + float(h.h) * Heap::kCell}) { const auto [x, y] = at(u, v); x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y); }
+        for (int j = std::max(0, int(y0 / block)); j <= std::min(kBlocks - 1, int(y1 / block)); ++j) for (int i = std::max(0, int(x0 / block)); i <= std::min(kBlocks - 1, int(x1 / block)); ++i) t.over.push_back({uint32_t(j * kBlocks + i), k});
+    }
+    for (const auto& r : l.trunks) for (float s = 0.5f; s < r.length * 0.7f; s += 1.0f) {        // the crown is no hindrance worth the name
+        const float x = r.x + std::cos(r.turn) * s, y = r.y + std::sin(r.turn) * s;
+        stamp(t.rough, x, y, kTrunk, false);
+        if (int(s) % 2) kneel(x, y);
+    }
+    std::sort(t.over.begin(), t.over.end());
+    for (auto& c : stubs) t.stub.push_back(uint32_t(t.stubs.size())), t.stubs.insert(t.stubs.end(), c.begin(), c.end());
+    t.stub.push_back(uint32_t(t.stubs.size()));
+}
+
+float Land::heap(float x, float y) const {
+    if (!ruined_) return 0;
+    const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
+    const auto tx = int64_t(std::floor(wx / kSide)), ty = int64_t(std::floor(wy / kSide));
+    if (tx < 0 || ty < 0) return 0;
+    const Tile* t = near(tx << 32 | ty);
+    if (!t || t->over.empty()) return 0;
+    const float u = float(wx - double(tx) * kSide), v = float(wy - double(ty) * kSide), block = float(kSide) / kBlocks;
+    const auto c = uint32_t(std::min(kBlocks - 1, int(v / block)) * kBlocks + std::min(kBlocks - 1, int(u / block)));
+    float most = 0;
+    for (auto it = std::lower_bound(t->over.begin(), t->over.end(), std::pair{c, 0u}); it != t->over.end() && it->first == c; ++it) {
+        const auto& r = t->left->ruins[it->second];
+        const float dx = (u - r.x) / r.scale, dy = (v - r.y) / r.scale;
+        most = std::max(most, r.heap->at(dx * r.c + dy * r.s, dy * r.c - dx * r.s) * r.scale);
+    }
+    return most;
+}
+
+float Land::space(float x, float y, float cap, bool tracks) const {
+    const float free = chart(x, y, cap, &Tile::space);
+    if (!ruined_) return free;
+    const float over = chart(x, y, cap, &Tile::rough);
+    // For tracks 1.7 m: enough to pass (physics::plan wants 0.8 of half a width), too little to be chosen where there is another way [set so].
+    return tracks ? std::min({free, chart(x, y, cap, &Tile::stands), std::max(over, 1.7f)}) : std::min(free, over);
+}
+float Land::chart(float x, float y, float cap, std::vector<int8_t> Tile::*of) const {
     const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
     const auto tx = int64_t(std::floor(wx / kSide)), ty = int64_t(std::floor(wy / kSide));
     const int n = int(kSide) + 1 + 2 * kRim;
     float best = std::min(cap, kFar);
     auto ask = [&](int64_t i, int64_t j) {
         if (i < 0 || j < 0) return;
-        if (const int64_t k = i << 32 | j; k != near_) { const auto it = tiles_.find(k); near_ = k, nearest_ = it == tiles_.end() ? nullptr : it->second.get(); }
-        if (!nearest_) return;
+        if (!near(i << 32 | j) || (nearest_->*of).empty()) return;
         const float u = float(wx - double(i) * kSide) + kRim, v = float(wy - double(j) * kSide) + kRim;
         if (u < 0 || v < 0 || u >= float(n - 1) || v >= float(n - 1)) return;
         const int a = int(u), b = int(v);
-        const int8_t* p = &nearest_->space[size_t(b) * size_t(n) + size_t(a)];
+        const int8_t* p = &(nearest_->*of)[size_t(b) * size_t(n) + size_t(a)];
         const float s = u - float(a), t = v - float(b), low = float(p[0]) + (float(p[1]) - float(p[0])) * s, high = float(p[n]) + (float(p[n + 1]) - float(p[n])) * s;
         best = std::min(best, (low + (high - low) * t) / 16);
     };
@@ -83,18 +161,48 @@ float Land::space(float x, float y, float cap) const {
     return best;
 }
 
-void Land::taken(const std::shared_ptr<Tile>& t) {
+std::shared_ptr<const physics::Left> Land::leftOf(int64_t k) const {
+    if (!left || left->empty()) return nullptr;
+    const auto it = left->find(uint64_t(k & 0xffffffff) << 32 | uint64_t(k >> 32));
+    return it == left->end() ? nullptr : it->second;
+}
+int Land::seen(float x, float y) const {
+    int n = tiles();
+    if (fell_.empty()) return n;
+    const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
+    const auto i = int64_t(std::floor(wx / 128)), j = int64_t(std::floor(wy / 128));
+    for (int64_t b = j - 2; b <= j + 2; ++b) for (int64_t a = i - 2; a <= i + 2; ++a) if (const auto it = fell_.find(a << 32 | b); it != fell_.end()) n += it->second;
+    return n;
+}
+void Land::taken(int64_t key, std::shared_ptr<Tile> t) {
     near_ = -1;
+    auto& here = tiles_[key];
+    // Where something has fallen since, or stands again in another war. A tile seen for the first time counts by itself.
+    if (here) {
+        static const std::vector<physics::Left::Gone> none;
+        const auto &a = here->left ? here->left->gone : none, &b = t->left ? t->left->gone : none;
+        std::vector<physics::Left::Gone> other;
+        std::set_symmetric_difference(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(other));
+        std::vector<int64_t> squares;
+        for (const auto& g : other) {
+            const double x = (double(key >> 32) + g.x / 65535.0) * kSide, y = (double(key & 0xffffffff) + g.y / 65535.0) * kSide;
+            squares.push_back(int64_t(x / 128) << 32 | int64_t(y / 128));
+        }
+        std::sort(squares.begin(), squares.end()), squares.erase(std::unique(squares.begin(), squares.end()), squares.end());
+        for (const int64_t s : squares) ++fell_[s];
+    }
+    here = t;
+    ruined_ |= !t->rough.empty();
     for (const House& h : t->houses) widest_ = std::max(widest_, std::sqrt(h.l * h.l + h.w * h.w));
 }
 void Land::load(map::World& world, double x, double y) {
     const int64_t k = key(x, y);
-    if (!tiles_.count(k)) asked_[k] = true, taken(tiles_[k] = read(world, k >> 32, k & 0xffffffff));
+    if (!tiles_.count(k)) asked_[k] = true, taken(k, read(world, k >> 32, k & 0xffffffff, leftOf(k), nullptr));
 }
 void Land::want(map::World& world, double x, double y) {
     if (busy_.valid()) {
         if (busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-        taken(tiles_[coming_] = busy_.get());
+        taken(coming_, busy_.get());
     }
     for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
         const double wx = x + i * 400, wy = y + j * 400;                // whatever a company spreads over
@@ -102,7 +210,17 @@ void Land::want(map::World& world, double x, double y) {
         const int64_t k = key(wx, wy);
         if (!asked_.try_emplace(k, true).second) continue;
         coming_ = k;
-        busy_ = std::async(std::launch::async, [&world, k] { return read(world, k >> 32, k & 0xffffffff); });
+        busy_ = std::async(std::launch::async, [&world, k, l = leftOf(k)] { return read(world, k >> 32, k & 0xffffffff, l, nullptr); });
+        return;
+    }
+    if (left && (!left->empty() || ruined_)) for (int q = 0; q < 9; ++q) {
+        const int64_t k = key(x + (q % 3 - 1) * 400, y + (q / 3 - 1) * 400);
+        const auto it = tiles_.find(k);
+        if (it == tiles_.end()) continue;
+        auto l = leftOf(k);
+        if (l == it->second->left) continue;
+        coming_ = k;
+        busy_ = std::async(std::launch::async, [&world, k, l, old = std::shared_ptr<const Tile>(it->second)] { return read(world, k >> 32, k & 0xffffffff, l, old); });
         return;
     }
 }
@@ -125,8 +243,7 @@ float Land::clearance(float x, float y, float cap) const {
         const auto x0 = int64_t(std::floor((wx - reach) * per)), x1 = int64_t(std::floor((wx + reach) * per)), y0 = int64_t(std::floor((wy - reach) * per)), y1 = int64_t(std::floor((wy + reach) * per));
         for (int64_t j = std::max<int64_t>(y0, 0); j <= y1; ++j) for (int64_t i = std::max<int64_t>(x0, 0); i <= x1; ++i) {
             const int64_t tx = i / n, ty = j / n, k = tx << 32 | ty;
-            if (k != near_) { const auto it = tiles_.find(k); near_ = k, nearest_ = it == tiles_.end() ? nullptr : it->second.get(); }
-            if (nearest_) f(*nearest_, size_t(j - ty * n) * size_t(n) + size_t(i - tx * n), float(wx - double(tx) * kSide), float(wy - double(ty) * kSide));
+            if (near(k)) f(*nearest_, size_t(j - ty * n) * size_t(n) + size_t(i - tx * n), float(wx - double(tx) * kSide), float(wy - double(ty) * kSide));
         }
     };
     float least = (cap + kTrunk) * (cap + kTrunk);
@@ -141,12 +258,13 @@ float Land::clearance(float x, float y, float cap) const {
             best = std::min(best, std::sqrt(p * p + q * q) + std::min(std::max(a, b), 0.0f));
         }
     });
+    if (ruined_) if (const float c = chart(x, y, kFar, &Tile::stands); c < kFar) best = std::min(best, c);
     return best;
 }
 
 void Land::settle(float& x, float& y, float room, bool wade) const {
     if (!has(x, y)) return;
-    auto good = [&](float u, float v) { return (wade || !water(u, v)) && clearance(u, v, room) >= room; };
+    auto good = [&](float u, float v) { return (wade || !water(u, v)) && clearance(u, v, room) >= room && (room < 1 || rubble(u, v, room) >= room); };
     if (good(x, y)) return;
     const bool wet = !wade && water(x, y);
     float bx = x, by = y, most = -99;
@@ -207,6 +325,12 @@ Land::Shelter Land::shelter(float& x, float& y, float dir, float reach, std::vec
             for (int q = 0; q < 3; ++q) offer(h.x + kx - s * side * 0.55f - c * (0.5f + 1.2f * float(q)), h.y + ky + c * side * 0.55f - s * (0.5f + 1.2f * float(q)), Corner);
         }
     }
+    // A stump of a wall or a trunk that lies there: a man kneels a step behind it.
+    if (!t->stubs.empty()) for (int j = j0; j <= j1; ++j) for (int i = i0; i <= i1; ++i) for (uint32_t k = t->stub[size_t(j * kBlocks + i)]; k < t->stub[size_t(j * kBlocks + i) + 1]; ++k) {
+        const float px = t->stubs[k].x - c * 0.9f, py = t->stubs[k].y - s * 0.9f, d = std::hypot(px - u, py - v), gx = x + px - u, gy = y + py - v;
+        if (d >= best || std::any_of(taken.begin(), taken.end(), [&](auto& q) { return std::hypot(q.first - gx, q.second - gy) < 1.0f; }) || water(gx, gy) || clearance(gx, gy, 0.5f) < 0.45f) continue;
+        best = d, bx = gx, by = gy, what = Wall;
+    }
     if (what) x = bx, y = by, taken.push_back({x, y});
     return what;
 }
@@ -232,16 +356,16 @@ std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) 
     std::vector<Yard> out;
     for (auto& [d, q] : found) {
         if (out.size() >= most) break;
-        if (!water(q.x, q.y) && clearance(q.x, q.y, 2.0f) >= 1.6f && std::none_of(out.begin(), out.end(), [&](const Yard& o) { return std::hypot(o.x - q.x, o.y - q.y) < 7; })) out.push_back(q);
+        if (!water(q.x, q.y) && clearance(q.x, q.y, 2.0f) >= 1.6f && rubble(q.x, q.y, 2) >= 1.6f && std::none_of(out.begin(), out.end(), [&](const Yard& o) { return std::hypot(o.x - q.x, o.y - q.y) < 7; })) out.push_back(q);
     }
     return out;
 }
 
-bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector<float>& out) const {
+bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector<float>& out, bool tracks) const {
     const float dx = x1 - x0, dy = y1 - y0, len = std::hypot(dx, dy);
     if (len < 1 || !has(x0, y0)) return false;
     const bool wide = room > 1;                                 // men slip through where the chart is too coarse
-    auto gap = [&](float x, float y) { return wide ? space(x, y, room) : clearance(x, y, room); };
+    auto gap = [&](float x, float y) { return wide ? space(x, y, room, tracks) : clearance(x, y, room); };
     const float step = std::max(1.0f, room * 0.9f), nx = -dy / len, ny = dx / len;
     const int n = std::clamp(int(len / step), 2, 400);
     bool clear = true, house = false;

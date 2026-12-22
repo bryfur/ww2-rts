@@ -1,11 +1,15 @@
-// squares [--data DIR] [--check]: writes DIR/europe.squares, what the campaign knows of the map's tiles (src/campaign/ground.cpp), so that
+// squares [--data DIR] [--check]: writes DIR/europe.squares, what the campaign knows of the map's tiles (src/campaign/ground.cpp), and
+// DIR/europe.sea, where ships can go (src/navy/water.cpp), so that
 // neither the game nor a browser has to go through all of them at the start. A step of the map's build, after europe.map, .net and .vec.
 // --check: only looks whether the file there says the same as the map; 1 if not, or if there is none.
 #include "campaign.hpp"
 #include "map/world.hpp"
+#include "navy/water.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <iterator>
 #include <string>
 
 int main(int argc, char** argv) {
@@ -29,5 +33,13 @@ int main(int argc, char** argv) {
     const bool same = g->land == h->land && g->wood == h->wood && g->river == h->river && g->great == h->great && g->home == h->home && g->rail == h->rail && g->landCells == h->landCells;
     const bool used = quick * 4 < slow;
     printf("%zu squares, %zu of land: %.0f ms from the tiles, %.0f ms %s; %s\n", g->size(), g->landCells.size(), slow, quick, used ? "from the file" : "WITHOUT A FILE OF THIS MAP", same ? "the same" : "DIFFERENT");
-    return !(same && used);
+    // The sea: made again from the tiles, and byte by byte the same file or not.
+    navy::Water sea;
+    const std::string path = data + "/europe.sea", now = std::string(std::getenv("TMPDIR") ? std::getenv("TMPDIR") : "/tmp") + "/europe.sea." + std::to_string(Clock::now().time_since_epoch().count());
+    auto bytes = [](const std::string& p) { std::ifstream f(p, std::ios::binary); return std::string((std::istreambuf_iterator<char>(f)), {}); };
+    if (!sea.read(world) || !sea.store(world, look ? now : path)) return fprintf(stderr, "cannot write into %s\n", data.c_str()), 1;
+    const bool fits = !look || (!bytes(path).empty() && bytes(path) == bytes(now));
+    if (look) std::remove(now.c_str());
+    printf("the sea: %s\n", fits ? look ? "the same" : "written" : "NO FILE OF THIS MAP, OR ANOTHER ONE");
+    return !(same && used && fits);
 }

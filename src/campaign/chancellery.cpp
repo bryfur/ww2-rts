@@ -1,0 +1,190 @@
+#include "chancellery.hpp"
+#include "calendar.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+namespace {
+using states::States;
+constexpr int kLater = 90;                                      // days "not yet" puts an act off. Ours: a season
+std::string thousands(int64_t v) { std::string s = std::to_string(v); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
+std::string listed(const std::vector<std::string>& l) { std::string s; for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }
+std::string upper(std::string s) { if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = char(s[0] - 32); return s; }
+std::string low(std::string s) { if (s.size() > 4 && s.compare(0, 4, "The ") == 0) s[0] = 't'; return s; }
+
+struct Desk {
+    const Campaign& c;
+    const states::Data& d;
+    const States& s;
+    int me;
+    states::View v;
+    int16_t claims(int question) const { return d.questions[size_t(question)].claimant >= 0 ? int16_t(d.questions[size_t(question)].claimant) : int16_t(me); }
+
+    // Whoever does more than protest, and whose land it is, by our diplomats: the most dangerous first, never more than three. One paragraph: the sheet has to fit a small screen.
+    std::string missions(int question, bool now, std::vector<int>& who) const {
+        struct Line { int weight, power; std::string text; };
+        std::vector<Line> l;
+        std::vector<std::string> words;
+        const int target = d.questions[size_t(question)].target;
+        for (int p = 0; p < int(d.powers.size()); ++p) if (p != me && c.cabinets.nation[size_t(p)]) {
+            const States::Report r = now ? s.report(p, question) : s.forecast(p, question);
+            if (r.stand == 1 && p != target) words.push_back(the(p));
+            if (r.stand < 2 && p != target) continue;
+            static const char* const sure[] = {" (a guess).", " (likely).", "."};
+            l.push_back({r.stand * 1000 + (p == target ? 500 : 0) + d.powers[size_t(p)].weight, p, r.text.substr(0, r.text.find_last_not_of('.') + 1) + sure[r.sure]});
+        }
+        std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.weight > b.weight; });
+        if (l.size() > 3) l.resize(3);
+        if (words.size() > 3) words.resize(3), words.back() = "others";
+        std::string t = l.empty() ? "" : "Our missions report:";
+        for (auto& x : l) t += " " + x.text, who.push_back(x.power);
+        if (!words.empty()) t += (t.empty() ? "" : " ") + (t.empty() ? "Our missions expect no more than words, from " + listed(words) : upper(listed(words)) + (words.size() == 1 ? " protests" : " protest")) + ".";
+        return t.empty() ? "Our missions expect no more than words." : t;
+    }
+    // What we have, and what they could have, as our own staff counts it: in divisions of full strength, thirty days after an order.
+    std::string army(const std::vector<int>& who) const {
+        const auto us = nation::might(c.home.economy);
+        const auto now = c.home.economy.now();
+        int raising = 0;
+        for (auto& f : c.home.economy.formations()) if (const auto& type = c.home.economy.data->types[size_t(f.type)]; f.stage == nation::Formation::Forming && type.division && !type.wave) ++raising;
+        int64_t shells = 0;
+        for (int64_t k : now.shellStock) shells += k;
+        std::string t = "The army has " + std::to_string(us.divisions) + " divisions, worth " + std::to_string(us.fit) + " full ones" + (raising ? ", and raises " + std::to_string(raising) + " more" : "") + "; " + thousands(shells / 1000000 * 1000) + " t of shells"
+            + (now.led && now.led < 950 ? "; " + std::to_string(now.led / 10) + " of every hundred officers it needs" : "") + ".";
+        std::vector<std::string> l = {"we could have " + std::to_string(v.side[me].day30 / 10) + " in the field"};
+        for (int p : who) if (l.size() < 4 && !v.side[p].beaten && v.side[p].day30 >= 10) l.push_back(the(p) + " " + std::to_string(v.side[p].day30 * d.powers[size_t(me)].sees / 1000));
+        return t + " Thirty days after an order " + listed(l) + ".";
+    }
+    // Men who have not been called yet, up to this wave: they come out of the works and from the farms.
+    int64_t callable(int upTo) const {
+        int64_t men = 0;
+        for (auto& u : c.units) if (u.nation == c.player && !u.gone_() && u.ready >= Campaign::kNever && u.wave >= 0 && u.wave <= upTo) men += std::max(0, u.start - u.men);
+        return men;
+    }
+    std::string trust(const std::string& event) const {         // who thinks worse of us for it
+        std::vector<std::string> l;
+        for (auto& k : d.shifts) if (k.event == event && k.about == me && k.alarm > 0 && k.power >= 0 && k.power != me) l.push_back(the(k.power));
+        return l.empty() ? "" : " " + upper(listed(l)) + (l.size() == 1 ? " trusts" : " trust") + " us less for it.";
+    }
+    std::string the(int p) const { const std::string& n = d.powers[size_t(p)].name; return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
+    std::string days(int n) const { return n == 1 ? "one day" : std::to_string(n) + " days"; }
+};
+const states::Data::Text* text(const states::Data& d, const std::string& id) { for (auto& t : d.papers) if (t.id == id) return &t; return nullptr; }
+}  // namespace
+
+// The middle of the land it is about, on land of it; else the capital of whoever it is asked of.
+bool placeOf(const Campaign& c, int question, double& x, double& y) {
+    if (!c.cabinets || !c.ground || question < 0 || size_t(question) >= c.cabinets.gives.size()) return false;
+    const auto& gives = c.cabinets.gives[size_t(question)];
+    double n = 0, sx = 0, sy = 0, best = 1e18;
+    auto ours = [&](int k) { return !c.ground->area.empty() && std::find(gives.begin(), gives.end(), c.ground->area[size_t(k)]) != gives.end(); };
+    if (!gives.empty()) for (int k : c.ground->landCells) if (ours(k)) sx += c.ground->mapX(k), sy += c.ground->mapY(k), ++n;
+    if (n > 0) { for (int k : c.ground->landCells) if (ours(k)) if (const double d = std::hypot(c.ground->mapX(k) - sx / n, c.ground->mapY(k) - sy / n); d < best) best = d, x = c.ground->mapX(k), y = c.ground->mapY(k); return true; }
+    const int target = c.cabinets.data->questions[size_t(question)].target;
+    if (target >= 0) for (auto& t : c.ground->cities) if (t.capital && t.country == c.cabinets.nation[size_t(target)]) return x = c.ground->mapX(t.cell), y = c.ground->mapY(t.cell), true;
+    return false;
+}
+
+std::vector<Memo> memos(const Campaign& c) {
+    std::vector<Memo> out;
+    if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0 || !c.home || c.home.nation != c.player) return out;
+    const auto asks = c.asks();
+    const auto choices = c.cabinets.states.choices();
+    if (asks.empty() && choices.empty()) return out;
+    const Desk k{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], c.view()};
+    int then = -1;                                              // divisions fit for war if it waits
+    auto waits = [&] {
+        if (then < 0) then = nation::might(nation::project(c.home.economy, c.home.economy.policy, kLater, nation::usual(c.home.economy, c.home.asked))).fit;
+        const int now = nation::might(c.home.economy).fit;
+        return then > now ? "Our army should be as strong as " + std::to_string(then) + " full divisions by then, instead of " + std::to_string(now) + ". The others arm too." : std::string("Our army will not be stronger by then.");
+    };
+    for (auto& a : asks) {
+        const auto& r = k.d.acts[size_t(a.row)];
+        const bool claims = r.what == states::Row::Claim;
+        const states::Data::Text* t = text(k.d, r.id);
+        Memo m;
+        m.id = "act:" + r.id + ":" + std::to_string(a.due), m.due = a.due * 24;
+        m.title = t ? t->title : claims ? upper(k.d.questions[size_t(r.about[0])].title) : r.text;
+        m.text = t ? t->text : "The Chancellery wants this: " + r.text + ".";
+        std::vector<int> who;
+        std::string yes = "On " + calendar::words(a.due) + ".", no = claims ? "The claim rests. It is raised again after four to nine months." : "It is asked for again after four to nine months.";
+        if (claims) {
+            for (int q : r.about) if (!m.placed) m.placed = placeOf(c, q, m.x, m.y);
+            for (int q : r.about) m.text += "\n" + k.missions(q, false, who);
+            const auto& q = k.d.questions[size_t(r.about[0])];
+            if (q.form == states::Question::Demand) {
+                yes = "The demand is made on " + calendar::words(a.due) + ", and the day set is " + calendar::words(k.s.daySet(r.about[0], a.due)) + ".";
+                if (const int64_t men = k.callable(1); q.days > 10 && men > 1000) yes += " Before that day reservists are called up, " + thousands(men / 1000 * 1000) + " men at first.";
+            } else if (q.form == states::Question::March) yes = "The troops march on " + calendar::words(a.due) + "." + (q.target >= 0 ? " If " + k.the(q.target) + " fights, it is war." : "") + (Campaign::playerDecides ? " If somebody names a day by which they have to go back, you will be asked." : "");
+            m.text += "\n" + k.army(who);
+        } else yes = "It begins on " + calendar::words(a.due) + ".";
+        yes += k.trust(r.id);
+        if (Campaign::playerDecides) m.answers = {{"Let it go ahead", yes}, {"Not yet", "It comes back in three months. " + waits()}, {"No", no}};
+        else m.text += "\n" + yes;
+        out.push_back(std::move(m));
+    }
+    for (auto& a : choices) {
+        // An attack that lies before him already, or that he has ordered, is not asked for twice.
+        if (a.kind == States::Choice::Day && a.with >= 0 && std::any_of(c.timeline.begin(), c.timeline.end(), [&](const Turn& t) { return !t.done && t.nation == c.player && t.what == Turn::Enter && t.against == c.cabinets.nation[size_t(a.with)] && t.choice >= 0; })) continue;
+        const auto& q = k.d.questions[size_t(a.question)];
+        const std::string with = a.with >= 0 ? k.the(a.with) : "", target = q.target >= 0 ? k.the(q.target) : "";
+        static const char* const kind[] = {"day", "offer", "back", "terms"};
+        const states::Data::Text* t = text(k.d, std::string("order.") + kind[a.kind]);
+        Memo m;
+        m.id = "order:" + q.id + ":" + kind[a.kind] + ":" + std::to_string(a.due), m.due = a.due * 24, m.standing = a.force ? 0 : 1, m.placed = placeOf(c, a.question, m.x, m.y);
+        if (a.kind == States::Choice::Terms) {
+            // What our staff is content with is settled by the table (data/states/terms.tsv): an armistice, or arms laid down.
+            auto ending = states::Data::Ending::Title;
+            if (size_t(a.question) >= k.d.table) for (auto& e : k.d.endings) if ((e.victor < 0 || e.victor == k.me) && (e.loser < 0 || e.loser == a.with) && e.kind != states::Data::Ending::Title) { ending = e.kind; break; }
+            m.title = upper(with) + " asks for terms", m.text = t ? t->text : upper(with) + " asks on what terms the fighting may end.";
+            int64_t men = 0;
+            int left = 0;
+            if (const uint8_t n = c.cabinets.nation[size_t(a.with)]) for (auto& r : c.sightings(c.player)) if (r.nation == n) ++left, men += r.men;
+            if (left) m.text += "\nWe still know of " + std::to_string(left) + " of its divisions" + (men > 1000 ? ", with some " + thousands(men / 1000 * 1000) + " men." : ".");
+            m.answers = {{"Fight on", "The war goes on. It may ask again after some weeks."},
+                         {"Grant them", ending == states::Data::Ending::Title ? "Peace, for this: " + low(q.title) + ". The rest of the country is left alone."
+                                        : ending == states::Data::Ending::Arms ? "Its army lays down its arms and goes into captivity, and we occupy the country. Its government may go on abroad."
+                                                                               : "An armistice. Each stays where he stands, and its army goes home."}};
+            if (!Campaign::playerDecides) m.text += std::string("\nThe Chancellery has decided: ") + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
+            out.push_back(std::move(m));
+            continue;
+        }
+        std::vector<int> who;
+        const std::string says = k.missions(a.question, true, who), rests = "The reservists go home. The others have seen it. It can be raised again after four to nine months.";
+        if (a.kind == States::Choice::Day) {
+            m.title = (t ? t->title : std::string("The day has come")) + ": " + low(q.title);
+            m.text = (t ? t->text : upper(target) + " has not given way. The day we have set is " + calendar::words(a.due) + ".") + "\n" + says + "\n" + k.army(who);
+            m.answers = {{"March on that day", "It is war with " + target + ", and with everybody who stands by it."}, {"Let the claim rest", rests}};
+        } else if (a.kind == States::Choice::Offer) {
+            m.title = (t ? t->title : std::string("What the conference offers")) + ": " + low(q.title);
+            m.text = (t ? t->text : upper(target) + " accepts what the conference " + (with.empty() ? "" : "called by " + with + " ") + "offers.") + "\n" + says + "\n" + k.army(who);
+            m.answers = {{"March all the same", "It is war with " + target + " in spite of an offer that it has accepted. Nobody abroad will find an excuse for that."},
+                         {"Accept", q.gives.empty() ? "What was asked is given, without a shot." : "The land is handed over" + (q.zones ? " within " + k.days(q.zones) : std::string(" at once")) + ", without a shot." + (q.signs ? " We sign that this is all we ask." : "")}};
+        } else if (a.kind == States::Choice::Back) {
+            m.title = upper(with) + " demands that we go back";
+            m.text = (t ? t->text : upper(with) + " has mobilised and gives us until " + calendar::words(a.due) + " to withdraw our troops.") + "\n" + says + "\n" + k.army(who);
+            m.answers = {{"Stay", "If they mean it, it is war within a week."}, {"Go back", "The troops march back. " + rests}};
+        }
+        if (!Campaign::playerDecides) m.text += std::string("\nThe Chancellery has decided: ") + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
+        out.push_back(std::move(m));
+    }
+    return out;
+}
+
+bool sign(Campaign& c, const std::string& id, int answer) {
+    if (!Campaign::playerDecides || !c.cabinets) return false;
+    const auto& d = *c.cabinets.data;
+    for (auto& a : c.asks()) if ("act:" + d.acts[size_t(a.row)].id + ":" + std::to_string(a.due) == id) {
+        if (answer == 0) c.answer(a.row, states::Reply::Go);    // done on its day all the same: the preparation takes as long whether he signs early or late
+        if (answer == 1) c.answer(a.row, states::Reply::Later, kLater);
+        if (answer == 2) c.answer(a.row, states::Reply::No);
+        return true;
+    }
+    static const char* const kind[] = {"day", "offer", "back", "terms"};
+    for (auto& a : c.cabinets.states.choices()) if ("order:" + d.questions[size_t(a.question)].id + ":" + kind[a.kind] + ":" + std::to_string(a.due) == id) {
+        c.cabinets.states.order(a.question, a.kind, answer == 0);
+        return true;
+    }
+    return false;
+}
+}  // namespace campaign

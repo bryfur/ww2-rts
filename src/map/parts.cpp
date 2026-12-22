@@ -78,6 +78,7 @@ std::vector<Part> parts(const Bridge& b) {
 
 std::vector<Part> parts(const Work& w, const std::function<float(float, float)>& ground) {
     std::vector<Part> out;
+    if (w.built <= 0) return out;                               // not begun yet
     const uint32_t seed = mix32(int32_t(w.x), int32_t(w.y), 95);
     int throws = 0;
     auto dice = [&] { return unit32(mix32(int32_t(seed), throws++, 96)); };
@@ -94,7 +95,7 @@ std::vector<Part> parts(const Work& w, const std::function<float(float, float)>&
     auto stack = [&](float x, float y, float high, float r, float dark) { const Part p = put(PartKind::Stack, x, y, 2 * r, 2 * r, high); if (p.state == PartState::Whole && dice() < live) smoke(p, high + 1, r * 1.5f + 2, dark); };
     auto hall = [&](float x, float y, float l, float d, float h) { const int n = std::max(2, int(l / 11)); for (int i = 0; i < n; ++i) put(PartKind::HallBay, x - l / 2 + l * (float(i) + 0.5f) / float(n), y, l / float(n), d, h); };
     auto heap = [&](float x, float y, float r, float h) { put(PartKind::Heap, x, y, 2 * r, 2 * r, h).state = PartState::Whole; };
-    const int size = std::clamp(2 + w.share / 90, 2, 6), yards = std::clamp(1 + w.share / 170, 1, 4);
+    const int size = std::clamp(int((2 + float(w.share) / 90) * (0.3f + 0.7f * w.built)), 1, 6), yards = std::clamp(int(float(1 + w.share / 170) * w.built + 0.7f), 1, 4);
     for (int yard = 0; yard < yards; ++yard) {
         ox = yard & 1 ? 390.0f : 0.0f, oy = yard & 2 ? -270.0f : 0.0f;
         switch (w.kind) {

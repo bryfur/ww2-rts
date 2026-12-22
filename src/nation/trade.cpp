@@ -3,6 +3,7 @@
 // How large the first is, is known only as "6 to 7 per cent of the trade" (FRUS35); how the wants divide between the two is ours.
 #include "nation/nation.hpp"
 #include <algorithm>
+#include <numeric>
 
 namespace nation {
 const char* const kAbroadName[kAbroad] = {"Food and fodder", "Cotton, wool, hides and timber", "Iron ore", "Oil", "Copper and other metals", "Rubber", "Everything else"};
@@ -110,5 +111,11 @@ int64_t Economy::ordered(Mat m) const {
     if (months_.empty()) return 1000;
     const int64_t half = months_.back().used[m] * 6;
     return half > 0 ? std::clamp<int64_t>(2000 - mul(1000, stock_[m], half), 0, 1000) : 1000;
+}
+int Economy::currency() const {
+    if (!peace_.on || months_.empty()) return 99;
+    const Month& m = months_.back();
+    const int64_t gap = std::accumulate(std::begin(m.freeWanted), std::end(m.freeWanted), int64_t(0)) - m.freeEarned - data->invisiblesFree(m.month);
+    return gap <= 0 ? 99 : int(std::clamp<int64_t>(std::max<int64_t>(0, m.exchange - data->get("exchange_kept")) / gap, 0, 99));
 }
 }  // namespace nation

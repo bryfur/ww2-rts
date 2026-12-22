@@ -2,8 +2,18 @@
 # files in tools/map/plans; src/map/streets.cpp lays it over europe.net when the map is read. ODbL, because it was fitted to OpenStreetMap's streets.
 # kind: clear: today's roads inside go; gone: today's roads that run along this line go, up to `class`, `width` metres to either side; road, bridge: new.
 # class, surface, town: as in src/map/net.hpp. points: lon lat, with semicolons.
-# spans and deck (metres above the sea) of bridges only; railbridge: one that today's map has, but too short or too low; its rails are brought up to it.
-kind	name	class	surface	width	town	points	source	spans	deck
+# spans, deck (metres above the sea; 0 as the banks are) and kind (timber, else a truss) of bridges only; opened: year and month, empty: long there; railbridge: one that today's map has, but too short or too low; its rails are brought up to it.
+kind	name	class	surface	width	town	points	source	spans	deck	kind	opened
+bridge	Field bridge at Świdry Małe	3	4	5	0	21.173850 52.125210;21.181830 52.125400	general knowledge; places as in data/oob/bridges.tsv	65	0	timber	1939-06
+road	Świdry Małe, west bank	3	4	5	0	21.173850 52.125210;21.172896 52.125156	general knowledge; places as in data/oob/bridges.tsv				1939-06
+road	Świdry Małe, east bank	3	4	5	0	21.181830 52.125400;21.190260 52.125550;21.198654 52.125676	general knowledge; places as in data/oob/bridges.tsv				1939-06
+gone	Doesburg, bridge of 1952	2	0	35	0	6.126680 52.020220;6.129640 52.019310;6.132610 52.018350	general knowledge; places as in data/oob/bridges.tsv
+bridge	Bridge of boats at Doesburg	2	4	5	0	6.125910 52.014650;6.128520 52.014590	general knowledge; places as in data/oob/bridges.tsv	20	0	timber
+road	Doesburg, west bank	2	3	5	0	6.125910 52.014650;6.125450 52.014870	general knowledge; places as in data/oob/bridges.tsv
+road	Doesburg, east bank	2	2	5	2	6.128520 52.014590;6.129903 52.014479	general knowledge; places as in data/oob/bridges.tsv
+bridge	Road bridge at Moerdijk	1	1	9	0	4.634110 51.721970;4.639780 51.712520	general knowledge; places as in data/oob/bridges.tsv	10	12	truss	1936-11
+road	Moerdijk, north side	1	1	8	0	4.634110 51.721970;4.631110 51.728310;4.630260 51.732310;4.633120 51.737993	general knowledge; places as in data/oob/bridges.tsv				1936-11
+road	Moerdijk, south side	1	1	8	0	4.639780 51.712520;4.640200 51.712080;4.640511 51.712088	general knowledge; places as in data/oob/bridges.tsv				1936-11
 bridge	Tczew road bridge	2	2	6.5	0	18.804200 54.092680;18.820200 54.092540	Wikidata Q17680244; pl.wikipedia, Mosty tczewskie	10	13
 railbridge	Tczew railway bridge	0	0	4.5	0	18.804200 54.093030;18.820200 54.093030	Wikidata Q17680244; pl.wikipedia, Mosty tczewskie	10	13.4
 road	Tczew, to the bridge	2	2	7	2	18.804200 54.092680;18.802500 54.092450;18.800800 54.092000;18.799300 54.091800;18.798253 54.091800	Wikidata Q17680244; pl.wikipedia, Mosty tczewskie

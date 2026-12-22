@@ -13,7 +13,7 @@ OPEN = {   # cell, width, height, sill (None: on the floor), furthest level
 SHUTTERS = {'s': ('shutter', .46), 'S': ('shutterw', .50)}
 
 def openings(h, side, text, storey, sill, swap={}):
-    if h.l == 2 and side == 'b' and text.count('/') > 1: return           # the yard side of a tall house is seldom seen from afar
+    if h.l == 2 and side == 'b' and text.count('/') > 1 and h.L < 40: return           # the yard side of a tall house is seldom seen from afar
     for i, row in enumerate(text.split('/')):
         q = []
         for c in row.replace(' ', ''):

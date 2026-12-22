@@ -395,8 +395,7 @@ void Navy::meetings(const Shore& s) {
             for (int k = 0; k < 6; ++k) v.second = int16_t(std::min(3590, when + 120 + k * 90)), v.x = off(p, k, 150 + 60 * k), salvoes.push_back(v);
             if (luck < 0.016f) t.hurt(boat, 5000, 0, true, o.nation, Cause::Charges, p, std::min(3599, when + 300), 800);
             else if (luck < 0.16f) { Ship& x2 = will(boat); x2.hull = int16_t(std::max(100, x2.hull - 120 - int(chance(b, 65, a) * 350))), x2.engine = int16_t(std::max(200, x2.engine - int(chance(b, 66, a) * 400))); tell(when, p, u.nation, o.nation, 1, ships[size_t(boat)].name + " is damaged by depth charges " + place(p), a, boat, true); }
-            Sight& f = known[o.nation][size_t(a)];
-            f = {hour, p, -1, 1, uint8_t(Kind::Submarine), 0};
+            if (auto& files = known[o.nation]; size_t(a) < files.size()) files[size_t(a)] = {hour, p, -1, 1, uint8_t(Kind::Submarine), 0};      // none yet in the first hour of its war
         }
     }
 }

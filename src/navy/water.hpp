@@ -25,8 +25,8 @@ struct Passage {                                                // data/navy/pas
 class Water {
 public:
     static constexpr int kSide = 2048, kSquare = 4000;
-    // From the map's tiles, or from a file, data/navy/europe.sea, when that is of this very map. store(): writes it.
-    bool read(map::World& world, const std::string& file = "");
+    // From the first of these files that is of this very map, or from the map's tiles, all of them. store(): writes such a file.
+    bool read(map::World& world, const std::vector<std::string>& files = {});
     bool store(const map::World& world, const std::string& file) const;
     void join(std::vector<Passage> p);                          // links them to the squares at their ends
     std::vector<Passage> passages;

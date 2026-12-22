@@ -122,7 +122,7 @@ public:
         if (bank_.ready()) director_.update(m, mixer_);
         if (file_.empty()) return;
         const double took = worked() - begun;
-        spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), fought_ = std::max(fought_, int(std::count_if(m.grounds.begin(), m.grounds.end(), [](const sound::Ground& a) { return a.fought; }))), singing_ += director_.stats.singing > 0, loops_ = std::max(loops_, director_.stats.loops), ++pictures_;
+        spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), fought_ = std::max(fought_, int(std::count_if(m.grounds.begin(), m.grounds.end(), [](const sound::Ground& a) { return a.fought; }))), singing_ += director_.stats.singing > 0, loops_ = std::max(loops_, director_.stats.loops), fires_ = std::max(fires_, int(m.fires.size())), ships_ = std::max(ships_, int(m.ships.size())), salvos_ = std::max(salvos_, int(m.salvos.size())), machines_ = std::max(machines_, int(m.machines.size())), ++pictures_;
         due_ += double(v.dt) * sound::kRate;
         std::vector<float> now(size_t(due_) * 2);
         due_ -= double(now.size() / 2), mixer_.render(now.data(), now.size() / 2);
@@ -211,7 +211,7 @@ private:
         if (FILE* f = file_.empty() ? nullptr : fopen(file_.c_str(), "wb")) {
             const uint32_t bytes = uint32_t(tape_.size() * 2), head[] = {0x46464952, bytes + 36, 0x45564157, 0x20746d66, 16, 0x00020001, sound::kRate, sound::kRate * 4, 0x00100004, 0x61746164, bytes};
             fwrite(head, 1, sizeof head, f), fwrite(tape_.data(), 2, tape_.size(), f), fclose(f);
-            printf("%s: %.1f s; at most %d grounds, %d of them fought over, singing in %d pictures, %d loops, %d voices; %.3f ms of processor a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, fought_, singing_, loops_, mixer_.stats().most, spent_ / std::max(1, pictures_), worst_);
+            printf("%s: %.1f s; at most %d grounds, %d of them fought over, singing in %d pictures, %d loops, %d voices; %d houses on fire, %d ships, %d of their salvoes, %d aircraft on the ground; %.3f ms of processor a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, fought_, singing_, loops_, mixer_.stats().most, fires_, ships_, salvos_, machines_, spent_ / std::max(1, pictures_), worst_);
         }
         file_.clear(), tape_.clear();
     }
@@ -239,7 +239,7 @@ private:
     std::string file_;                                          // instead of a device
     std::vector<int16_t> tape_;
     double due_ = 0, spent_ = 0, worst_ = 0;
-    int pictures_ = 0, grounds_ = 0, fought_ = 0, singing_ = 0, loops_ = 0;
+    int pictures_ = 0, grounds_ = 0, fought_ = 0, singing_ = 0, loops_ = 0, fires_ = 0, ships_ = 0, salvos_ = 0, machines_ = 0;
     double frontX_ = 1e30, frontY_ = 0;
 };
 }  // namespace

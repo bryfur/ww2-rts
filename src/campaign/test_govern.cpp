@@ -1,9 +1,12 @@
 // Governments in the war on the real map: who declares war and when, a war called off that brings no other, an attack of the player's own, and
 // all of it out of a file. Needs the map: WW2_DATA.
 #include "campaign.hpp"
+#include "chancellery.hpp"
 #include "map/world.hpp"
 #include <cstdio>
 #include <cstdlib>
+#include <map>
+#include <string>
 using namespace campaign;
 
 namespace {
@@ -58,11 +61,83 @@ int main(int, char** argv) {
         while (b.since() < 27 * 24) b.step();
         check(b.enemies(de, no) && b.enemies(de, gb) && !b.enemies(de, be), "and has Britain against him, not Belgium", 1);
     }
+    {   // How a country leaves the war. Denmark does not take up arms; an armistice leaves everybody where he stands; whoever lays down his arms is gone from the field.
+        Campaign b = start;
+        const uint8_t dk = id("Denmark");
+        while (b.since() < 5 * 24) b.step();
+        b.declare(de, dk);
+        for (int h = 0; h < 48; ++h) b.step();
+        check(b.nations[dk].fallen && b.enemies(de, dk) && b.nations[dk].dead == 0, "Denmark gives way within hours, and nobody there is shot: its dead", b.nations[dk].dead);
+        Campaign f = b;
+        int mine = 0, his = 0, left = 0;
+        for (size_t c = 0; c < f.owner.size(); ++c) mine += f.owner[c] == de, his += f.owner[c] == fr;
+        f.stops(fr, true, true, "France signs an armistice");
+        for (size_t c = 0; c < f.owner.size(); ++c) mine -= f.owner[c] == de, his -= f.owner[c] == fr;
+        for (auto& u : f.units) left += u.nation == fr && !u.gone_();
+        check(!f.enemies(fr, de) && f.nations[fr].fallen && !left && !mine && !his && f.enemies(gb, de), "an armistice with France: at peace, no army, no square changes hands, Britain fights on: divisions left", left);
+        const auto bytes = f.save();
+        Campaign g = start;
+        for (int h = 0; h < 72; ++h) f.step();
+        check(g.load(bytes), "and out of a file", 1);
+        for (int h = 0; h < 72; ++h) g.step();
+        check(g.hash() == f.hash() && !f.enemies(fr, de), "it stays so", 1);
+        b.stops(id("Belgium"), false, false, "Belgium lays down its arms");
+        for (int h = 0; h < 2; ++h) b.step();
+        left = 0;
+        for (auto& u : b.units) left += u.nation == be && !u.gone_();
+        check(!left && b.nations[be].prisoners > 100000, "whoever lays down his arms is taken prisoner: men", b.nations[be].prisoners);
+    }
     {   // The leaning towards history is one number, and the game runs without it.
         Campaign b = start;
         b.cabinets.states.leaning = 0;
         while (b.since() < 40 * 24) b.step();
         check(b.enemies(fr, de) && (b.enemies(su, pl) || b.nations[pl].fallen) && b.hash() != a.hash(), "with the leaning at 0 the same powers come in: day of the Soviet entry", b.pactHour < 0 ? -1 : (b.pactHour - b.midnight()) / 24 + 1);
+    }
+    {   // 1936: what the own government wants lies on the desk before it is done.
+        auto land = readGround(world, error);
+        Campaign peace;
+        if (!land || !readStart(findFiles(argv[0]), world, land, peace, error, notes, "1936-01-01")) return printf("FAIL  %s\n", error.c_str()), 1;
+        auto until = [](Campaign& c, auto&& what, int days) { for (int h = 0; h < days * 24; ++h) { c.step(); if (what()) return true; } return false; };
+        auto on = [](const Campaign& c, const std::string& id) { for (auto& m : memos(c)) if (m.id.starts_with(id)) return m; return Memo{}; };
+        Campaign c = peace;
+        check(until(c, [&] { return !on(c, "act:rhineland").id.empty(); }, 700), "the Chancellery wants to march into the Rhineland: day", c.hour / 24);
+        const Memo m = on(c, "act:rhineland");
+        const uint64_t before = c.hash();
+        check(m.answers.size() == 3 && m.standing == 0 && m.due > c.hour && m.text.find("France") != std::string::npos && memos(c).size() && c.hash() == before, "a paper with three answers; writing it changes nothing: days until then", (m.due - c.hour) / 24);
+        auto marched = [&](Campaign& x) { const auto stage = x.cabinets.states.crisis(x.cabinets.data->question("rhineland")).stage; return stage == states::States::Marched || stage == states::States::Taken; };
+        Campaign silent = c, yes = c, later = c, no = c, told = c;
+        check(sign(yes, m.id, 0) && sign(later, m.id, 1) && sign(no, m.id, 2) && !sign(no, "act:rhineland:0", 2), "signed", 1);
+        check(on(yes, "act:rhineland").id.empty() && on(later, "act:rhineland").id.empty() && on(no, "act:rhineland").id.empty(), "and off the desk", 1);
+        const int wait = m.due - c.hour + 24;
+        for (Campaign* x : {&silent, &yes, &later, &no}) until(*x, [] { return false; }, wait / 24 + 1);
+        check(marched(silent) && marched(yes) && !marched(later) && !marched(no), "without an answer and with a yes it is done on its day, with the others not", 1);
+        Campaign::playerDecides = false;
+        check(on(told, "act:rhineland").answers.empty() && !sign(told, m.id, 2), "the switch: he is told and not asked", 1);
+        told.answer(told.cabinets.data->row("rhineland"), states::Reply::No), until(told, [] { return false; }, wait / 24 + 1);
+        Campaign::playerDecides = true;
+        check(marched(told), "and it is done whatever he says", 1);
+        // The others: a call-up makes divisions that are only lists in peace, and they go home again.
+        const auto count = [](const Campaign& x, uint8_t n) { int k = 0; for (auto& u : x.units) k += u.nation == n && !u.gone_(); return k; };
+        Campaign up = peace;
+        const int was = count(up, fr), could = up.view().side[up.cabinets.power[fr]].day30;
+        up.callUp(fr, 9);
+        check(count(up, fr) > was + 25 && std::abs(up.view().side[up.cabinets.power[fr]].day30 - could) < could / 5, "France called up has more divisions than in peace, as was reckoned", count(up, fr));
+        until(up, [] { return false; }, 40);
+        int ready = 0;
+        for (auto& u : up.units) ready += u.nation == fr && !u.gone_() && u.state == State::Ready && u.men == u.start;
+        check(ready > was + 25, "and forty days later they are there", ready);
+        Campaign again = up;
+        check(again.load(up.save()) && again.hash() == up.hash(), "saved with them", 1);
+        up.standDown(fr), until(up, [] { return false; }, 60);
+        check(count(up, fr) <= was + 2, "sent home they are lists again", count(up, fr));
+        up.callUp(fr, 9);
+        check(count(up, fr) > was + 25, "and can be called again", count(up, fr));
+        // Who grows by himself does so out of causes: years on there are more of them, and no id twice.
+        until(silent, [] { return false; }, 900);
+        std::map<std::string, int> seen;
+        int twice = 0;
+        for (auto& u : silent.units) if (!u.gone_()) twice += seen[u.id]++ == 1;
+        check(count(silent, su) > count(peace, su) && count(silent, pl) > count(peace, pl) && !twice, "Soviet and Polish divisions after two and a half years, none twice", count(silent, su));
     }
     printf("%d failures\n", failures);
     return failures != 0;

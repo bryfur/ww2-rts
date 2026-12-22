@@ -39,7 +39,7 @@ private:
     void raids(Field& field, const Moment& m);
     void air(const app::Game& g, Stage& s);
     void wrecks(const app::Game& g, Stage& s);
-    float ground(const Moment& m, float x, float y) const { return land_->groundAt(m.ox + x, m.oy + y) * exag_ - float(m.ez); }
+    float ground(const Moment& m, float x, float y) const { return (land_->groundAt(m.ox + x, m.oy + y) + (m.land ? m.land->heap(x, y) : 0)) * exag_ - float(m.ez); }
     Vec3 from(const Moment& m, float x, float y, float up) const { return {float(m.ox + x - m.ex), float(m.oy + y - m.ey), ground(m, x, y) + up}; }
     const Terrain* land_ = nullptr;
     float exag_ = 1;

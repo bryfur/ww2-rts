@@ -67,7 +67,7 @@ void Ui::runOn(app::Game& g) {
     onOrders_ = 0;
     if (g.now()) for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) onOrders_ += g.before()->companies[i].told.at >= 0, onLosses_ += g.before()->companies[i].men;
     onTable_ = table(g), onSize_ = g.now() ? g.now()->companies.size() : 0;
-    g.paused = false, g.pace.run = aloft_ ? app::Pace::kWish[1][3] : 600;
+    g.paused = false, g.pace.run = aloft_ ? app::Pace::kWish[g.pace.peace ? 2 : 1][3] : 600;
     g.report("on to the next");
 }
 void Ui::stopRun(app::Game& g, const std::string& why) {
@@ -84,7 +84,7 @@ void Ui::watchRun(app::Game& g) {
             call(g, n.text, "", n.placed ? n.at : Spot{});
             return stopRun(g, n.text);
         }
-        if (gone >= 1440) stopRun(g, "a day");
+        if (gone >= (g.pace.peace ? 31 : 1) * 1440) stopRun(g, g.pace.peace ? "a month" : "a day");
         return;
     }
     if (!g.now()) return stopRun(g, "the battle is over");

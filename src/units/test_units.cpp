@@ -1,3 +1,4 @@
+#include <thread>
 // The picture of the battle against the battle itself: as many men, vehicles and guns as the simulation has, every loss
 // lying somewhere, nobody jumping from one minute to the next, and the same picture every time. Then the same with trees,
 // houses and water known, and a few made-up cases. Needs the map data.
@@ -508,6 +509,82 @@ int main() {
         printf("at five in the mist one sees %d m: %d of 79 companies in a row are shown\n", far, shown);
     }
     if (std::vector<int> two_{3, 7}; units::speaker(two_, [](int i) { return i == 3; }) != 7 || units::speaker(two_, [](int) { return true; }) != 3) fail("the wrong battalion gives its name");
+
+    {   // A village before and after: where its cottages stood lies rubble one can cross, hide in and, on tracks, drive over.
+        physics::Heap h;
+        std::vector<float> box;
+        auto slab = [&](float x0, float y0, float x1, float y1, float z) { for (float c : {x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z}) box.push_back(c); };
+        slab(-5, -3, 5, 3, 0.5f), slab(-5, -3, 5, -2.6f, 0.9f), slab(-0.5f, -0.5f, 0.5f, 0.5f, 6);                 // rubble, the stump of a wall to the south, a chimney
+        const auto heap = std::make_shared<const physics::Heap>(physics::heapOf(box));
+        if (heap->stubs.size() < 5 || heap->at(2.5f, 0) < 0.4f || heap->at(2.5f, 0) > 0.6f || heap->at(0, 0) > 0.7f || heap->at(9, 0) != 0) fail("a heap has the wrong shape");
+        double cx, cy;
+        map::project(18.9047, 50.9565, cx, cy);
+        const double side = map::tileSize(map::kThings), tx = std::floor((cx - map::kX0) / side), ty = std::floor((cy - map::kY0) / side);
+        auto tile = std::make_unique<map::Tile>();
+        world.load(map::kThings, uint32_t(tx), uint32_t(ty), *tile);
+        auto left = std::make_shared<physics::Left>();
+        left->turn = 1;
+        for (const map::Thing& t : tile->things) if (map::kindOf(t) == map::Cottage) {
+            const float a = float(t.turn) * (6.28318f / 256);
+            left->gone.push_back({t.x, t.y, t.kind}), left->ruins.push_back({float(double(t.x) / 65535 * side), float(double(t.y) / 65535 * side), std::cos(a), std::sin(a), 1, heap});
+        }
+        std::sort(left->gone.begin(), left->gone.end());
+        physics::Lefts lefts;
+        units::Land whole, now;
+        whole.ox = now.ox = map::kX0 + tx * side, whole.oy = now.oy = map::kY0 + ty * side, now.left = &lefts;
+        auto ms = [from = std::chrono::steady_clock::now()]() mutable { const auto t = std::chrono::steady_clock::now(); const double d = std::chrono::duration<double, std::milli>(t - from).count(); from = t; return d; };
+        whole.load(world, cx, cy), now.load(world, cx, cy);
+        const float mx = float(cx - now.ox), my = float(cy - now.oy);
+        const int seen = now.seen(mx, my);
+        lefts[uint64_t(ty) << 32 | uint64_t(tx)] = left, ms();
+        double most = 0, sum = 0;
+        for (int k = 0; now.heap(left->ruins[0].x, left->ruins[0].y) <= 0 && k < 4000; ++k) { ms(), now.want(world, cx, cy); const double d = ms(); most = std::max(most, d), sum += d; std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
+        size_t cross = 0, tanks = 0, cars = 0, chimney = 0, lifted = 0, behind = 0, was = 0, n = left->ruins.size();
+        std::vector<std::pair<float, float>> taken;
+        for (const auto& r : left->ruins) {
+            const float x = r.x + 2.5f * r.c, y = r.y + 2.5f * r.s;
+            was += whole.clearance(x, y, 1) < 0;
+            cross += now.clearance(x, y, 0.5f) >= 0.4f, tanks += now.space(x, y, 3, true) >= 1.0f, cars += now.space(x, y, 3) >= 0, chimney += now.clearance(r.x, r.y, 0.5f) < 0.2f, lifted += now.heap(x, y) > 0.4f;
+            float u = x, v = y;
+            behind += now.shelter(u, v, std::atan2(-r.c, r.s), 12, taken) == units::Land::Wall;
+        }
+        printf("%zu cottages in ruins: %zu were closed; %zu can be crossed on foot, %zu on tracks, %zu on wheels; %zu chimneys stand; %zu lift a man; %zu hide one; at most %.2f ms in a frame\n", n, was, cross, tanks, cars, chimney, lifted, behind, most);
+        if (n < 10 || was < n || cross * 10 < n * 9 || tanks * 10 < n * 8 || cars || chimney < n || lifted * 10 < n * 9 || behind * 10 < n * 8) fail("a ruin is not what it looks like");
+        if (now.seen(mx, my) <= seen && now.seen(float(left->ruins[0].x), float(left->ruins[0].y)) <= seen) fail("nobody is told that houses have fallen");
+        for (const auto& far : {std::pair{5000.0f, 5000.0f}}) if (now.seen(far.first, far.second) != now.tiles()) fail("somebody far off hears of it");
+        // One cottage falls beside a company that lies in the village: whoever's own cover stands keeps his place.
+        {
+            sim::Battle b;
+            scenario::Scene at;
+            scenario::mokra(world, b, at, {});
+            int me = -1;
+            for (size_t i = 0; i < b.companies.size(); ++i) if (sim::types[b.companies[i].type].branch == sim::Branch::Rifle && me < 0) me = int(i);
+            for (size_t i = 0; i < b.companies.size(); ++i) if (int(i) != me) b.companies[i].state = sim::State::Gone;
+            sim::Company& c = b.companies[size_t(me)];
+            const auto& r = left->ruins[left->ruins.size() / 2];
+            c.x = int32_t((whole.ox + double(r.x) - at.x) * 10) + 1000, c.y = int32_t((whole.oy + double(r.y) - at.y) * 10), c.goalX = c.x, c.goalY = c.y, c.path.clear(), c.moving = false, c.state = sim::State::Ready, c.dug = 200;
+            units::Field g;
+            physics::Lefts one;
+            g.land.ox = at.x, g.land.oy = at.y, g.land.left = &one;
+            for (int q = 0; q < 9; ++q) g.land.load(world, at.x + c.x / 10 + (q % 3 - 1) * 450, at.y + c.y / 10 + (q / 3 - 1) * 450);
+            auto next = [&] { sim::Battle was = b; ++b.tick; g.beat(was, b); std::vector<std::pair<float, float>> p; for (auto& o : g.bodies(me)) p.push_back({o.x1 + o.ox1, o.y1 + o.oy1}); return p; };
+            next(), next(), next();
+            const auto before = next(), still = next();
+            auto l = std::make_shared<physics::Left>();
+            for (const map::Thing& t : tile->things) if (map::kindOf(t) == map::Cottage && std::fabs(float(double(t.x) / 65535 * side) - r.x) < 0.1f && std::fabs(float(double(t.y) / 65535 * side) - r.y) < 0.1f) l->gone.push_back({t.x, t.y, t.kind});
+            l->ruins.push_back(r), one[uint64_t(ty) << 32 | uint64_t(tx)] = l;
+            const int knew = g.land.seen(float(c.x) / 10, float(c.y) / 10);
+            for (int k = 0; g.land.seen(float(c.x) / 10, float(c.y) / 10) == knew && k < 4000; ++k) g.land.want(world, at.x + c.x / 10, at.y + c.y / 10), std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            const auto after = next();
+            size_t idle = 0, moved = 0;
+            for (size_t k = 0; k < after.size() && k < before.size(); ++k) idle += std::hypot(still[k].first - before[k].first, still[k].second - before[k].second) > 2, moved += std::hypot(after[k].first - still[k].first, after[k].second - still[k].second) > 2;
+            printf("a house falls 100 m from a company of %zu: %zu look for another place, %zu did so before it fell\n", after.size(), moved, idle);
+            if (g.land.seen(float(c.x) / 10, float(c.y) / 10) == knew || moved > idle + 5) fail("a house that falls sends people about who have nothing to do with it");
+        }
+        lefts.clear();
+        for (int k = 0; now.heap(left->ruins[0].x, left->ruins[0].y) > 0 && k < 4000; ++k) now.want(world, cx, cy), std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        for (const auto& r : left->ruins) if (now.clearance(r.x, r.y, 1) >= 0) { fail("in another war the houses do not stand again"); break; }
+    }
 
     // The morning again among trees, houses and water: nobody stands in any of them, and few brush past one.
     sim::Battle w;

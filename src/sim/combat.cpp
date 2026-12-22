@@ -872,7 +872,7 @@ uint64_t Battle::hash(bool shelled) const {
     }
     for (const Bridge& b : bridges) if (b.state != Bridge::Whole) {
         uint64_t h = 4;
-        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since), int64_t(b.fuse)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     if (shelled) for (const Torn& t : torn) {

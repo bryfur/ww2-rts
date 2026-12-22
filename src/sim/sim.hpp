@@ -336,6 +336,8 @@ struct Bridge {
     Side by = Side::Germany;                                    // who prepared or blew it
     uint8_t known = 0;                                          // a bit for each side that knows it is blown
     int32_t since = -1;                                         // the minute in which it came to that; -1: as it always was
+    int32_t fuse = -1;                                          // prepared: the minute in which it is to go, or as soon after as nobody of theirs is on it; -1: none set
+    bool rail = false;
     Carry carry() const { return state == Blown ? Carry::None : Carry::All; }
 };
 struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second

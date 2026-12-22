@@ -110,7 +110,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
     if (a.version >= 5) a.list(torn, [&](Torn& t) { for (uint16_t& n : t.count) a.number(n); all(t.x, t.y, t.lit); });
     if (a.version >= 6) a.list(outside, [&](Outside& g) { all(g.id, g.side, g.weapon, g.guns, g.x, g.y, g.rounds, g.start, g.end, g.aimX, g.aimY, g.spread, g.heavy); });
-    if (a.version >= 9) a.list(bridges, [&](Bridge& b) { all(b.id, b.x, b.y, b.length, b.state, b.by, b.known, b.since); });
+    if (a.version >= 9) a.list(bridges, [&](Bridge& b) { all(b.id, b.x, b.y, b.length, b.state, b.by, b.known, b.since, b.fuse, b.rail); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
     for (Tally& t : tally) count(t);

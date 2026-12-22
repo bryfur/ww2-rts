@@ -30,6 +30,22 @@ int main(int, char** argv) {
     for (int h = 0; h < 6; ++h) c.step();
     auto same = [&](const Unit& a, const Unit& b, int shells) { return a.men == b.men && a.tanks == b.tanks && a.broken == b.broken && a.guns == b.guns && std::abs(a.ammo - b.ammo) <= shells && a.supply == b.supply; };
 
+    {   // Tczew: its two bridges go on the first morning, together, because the enemy stands at the river; by the theatre's rules, and as well where battles are fought.
+        int gone = 0, failed = 0, wrong = 0;
+        for (uint64_t seed = 1; seed <= 16; ++seed) {
+            Campaign w;
+            std::vector<std::string> n;
+            if (!readStart(files, world, ground, w, error, n)) break;
+            w.seed = seed, w.companies = seed % 8 == 0;
+            battlefield::Fights f(world, layout);
+            if (w.companies) f.hour(w);
+            while (w.since() < 20) { if (w.companies) f.until(w.hour * 60 + 60, 4); w.step(); if (w.companies) f.hour(w); }
+            std::vector<int> at;
+            for (auto& b : w.bridges) if (b.state == Campaign::Bridge::Blown) at.push_back(b.since % 1440);
+            gone += at.size() == 2, failed += at.empty(), wrong += at.size() == 1 || (at.size() == 2 && (at[0] != at[1] || at[0] < 5 * 60 || at[0] > 9 * 60));
+        }
+        check(gone >= 12 && gone + failed == 16 && !wrong, "the bridges at Tczew are blown on the first morning, in wars of sixteen", gone);
+    }
     {   // One battle opened by hand and closed at once: nobody is hurt, no tank leaves the workshops, no shell the columns.
         Campaign a = c;
         auto all = battlefield::clashes(a, germany);

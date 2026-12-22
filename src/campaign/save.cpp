@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'A'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'c'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -47,7 +47,7 @@ struct Reader {
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(hour, start, version, seed, player, pactHour, sectors, companies);
-    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
+    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
     bool backed = bool(home);
     a.number(backed);
     if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
@@ -82,24 +82,29 @@ template <class A> void Campaign::visit(A& a) {
     });
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
-        all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
+        all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.wave, u.dismissed, u.camp, u.peace, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
         all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
-        a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.hour, p.cell, p.next, p.gone); });
+        a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.shut, p.hour, p.cell, p.next, p.gone); });
         a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
     });
     a.runs2(changed), a.runs2(joined);
     a.words(left);
     a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
-    a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
+    a.list(airHqs, [&](AirHq& q) { a.text(q.id), a.text(q.name), a.text(q.commander), all(q.nation, q.parent, q.held, q.order.what, q.order.hq, q.order.cell); });
+    a.list(airMoves, [&](AirMove& m) { all(m.hour, m.wing, m.cell, m.done); });
+    a.list(wings, [&](Wing& w) { a.text(w.name), a.text(w.plane), all(w.nation, w.role, w.planes, w.ready, w.air, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
     a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
     a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
+    a.runs2(holders);
+    a.list(handovers, [&](Handover& h) { all(h.hour, h.area, h.from, h.to, h.army); });
+    a.list(guests, [&](Guest& g) { all(g.until, g.a, g.b); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
     a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
-    a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); a.number(z.control); });
+    a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); for (auto& p : z.planes) a.number(p); a.number(z.control); });
 }
 
 std::vector<uint8_t> Campaign::save() const {
@@ -122,9 +127,9 @@ bool Campaign::sound() const {
     bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
     for (auto& u : units) {
         ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cells(u.path);
-        ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
+        ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
-    for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Gone && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && on(p.cell) && cell(p.next);
+    for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Gone && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
         ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans;
@@ -134,9 +139,15 @@ bool Campaign::sound() const {
     }
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }
     for (auto& t : troops) ok &= t.type >= 0 && size_t(t.type) < troopTypes.size() && staff(t.hq) && t.nation < kNations && t.with >= -1 && t.with < int(units.size()) && cell(t.cell) && t.men >= 0 && t.guns >= 0 && t.tanks >= 0;
-    for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0;
+    for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0 && w.ready >= 0 && w.ready <= w.planes && w.role <= Role::Transport && w.air >= -1 && w.air < int(airHqs.size());
+    for (auto& q : airHqs) ok &= q.nation < kNations && q.parent >= -1 && q.parent < int(airHqs.size()) && q.order.what <= Sortie::Supply && q.order.hq >= -1 && q.order.hq < int(hqs.size()) && cell(q.order.cell);
+    for (auto& m : airMoves) ok &= m.wing >= 0 && size_t(m.wing) < wings.size() && on(m.cell);
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;
+    ok &= holders.empty() || holders.size() == 256;
+    for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
+    for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
+    for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
     for (auto& k : claims) ok &= cell(k.cell) && k.nation < kNations;
     for (uint8_t o : owner) ok &= o < kNations;
     for (int16_t t : trains) ok &= t >= 0;
@@ -157,7 +168,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& f : c.dread_) f.clear();
     for (auto& s : c.seen_) s.clear();
     *this = std::move(c);
-    rebuild(), believe();
+    rights(), rebuild(), believe();
     return true;
 }
 

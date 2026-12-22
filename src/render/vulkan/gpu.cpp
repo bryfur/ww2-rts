@@ -163,7 +163,7 @@ struct Gpu::Impl {
     void stage(Gpu& g, const void* data, uint64_t bytes, VkBuffer& from, uint64_t& at) {
         if (inFrame) {
             Frame& f = frames[g.frame % kFrames];
-            if (bytes <= 4 << 20 && f.used + bytes + 64 <= kRing) {
+            if (bytes <= 4 << 20 && f.used + bytes + 64 <= kRing / 2) {       // the rest is for what the frame draws
                 const Raw r = g.take(bytes, 16);
                 std::memcpy(r.map, data, bytes), from = of(r.buffer), at = r.at;
                 return;
@@ -263,7 +263,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
         }
     }
     if (!i.physical) { fprintf(stderr, "no Vulkan 1.3 device\n"); std::exit(1); }
-    name = props.deviceName, small = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, mostLayers = props.limits.maxImageArrayLayers;
+    name = props.deviceName, small = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, mostLayers = props.limits.maxImageArrayLayers, mostBytes = props.limits.maxStorageBufferRange;
     i.tick = props.limits.timestampPeriod;
 
     float prio = 1;

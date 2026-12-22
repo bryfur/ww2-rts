@@ -177,7 +177,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     i.timed = i.device.HasFeature(wgpu::FeatureName::TimestampQuery);
     wgpu::Limits got;
     i.device.GetLimits(&got);
-    mostLayers = got.maxTextureArrayLayers, bc7 = i.device.HasFeature(wgpu::FeatureName::TextureCompressionBC);
+    mostLayers = got.maxTextureArrayLayers, mostBytes = std::min(got.maxStorageBufferBindingSize, got.maxBufferSize), bc7 = i.device.HasFeature(wgpu::FeatureName::TextureCompressionBC);
 
     i.ring = {new WBuffer, kRing};
     wgpu::BufferDescriptor bd;

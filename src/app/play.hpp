@@ -138,7 +138,7 @@ public:
                         if (c.gone() || c.order != sim::Order::Assault || tanks != (who == "tanks") || far < 100 || g.now()->ground.coverAt(c.x / 10, c.y / 10) != sim::Open) continue;
                         if (c.suppression > best) best = c.suppression, i = k;
                     }
-                    if (best >= 0) printf("%s, %02d:%02d, suppression %d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60, g.now()->companies[i].suppression);
+                    if (best >= 0) printf("%s, %02d:%02d, suppression %d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60 % 24, g.now()->tick % 60, g.now()->companies[i].suppression);
                 }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));

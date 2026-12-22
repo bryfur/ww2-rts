@@ -60,7 +60,7 @@ int Ground::squareCost(int x, int y, bool vehicle) const {
     return c + water * (vehicle ? 60 : 30);
 }
 
-void Ground::regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const {
+void Ground::regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const {
     const int W = w / S, H = h / S;
     std::vector<int32_t> r(cost.size(), 0), todo;
     int32_t n = 0;
@@ -80,9 +80,7 @@ void Ground::regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool veh
             }
         }
     }
-    out.assign(r.size(), 0);
-    int32_t* o = &out[0];
-    std::copy(r.begin(), r.end(), o);
+    out.assign(r, n);
 }
 
 void Ground::prepare() {
@@ -128,7 +126,7 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, 
     out.clear();
     const int W = w / S, H = h / S, size = cell * S;
     const Shared<uint8_t>& cost = vehicle ? drive_ : walk_;
-    const Shared<int32_t>& region = vehicle ? driveRegion_ : walkRegion_;
+    const Regions& region = vehicle ? driveRegion_ : walkRegion_;
     if (cost.empty()) return false;
     int sx = std::clamp(int(x0 / size), 0, W - 1), sy = std::clamp(int(y0 / size), 0, H - 1);
     int gx = std::clamp(int(x1 / size), 0, W - 1), gy = std::clamp(int(y1 / size), 0, H - 1);
@@ -175,19 +173,21 @@ bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, 
 bool Ground::search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const {
     const int W = w / S, H = h / S, size = cell * S, gx = goal % W, gy = goal / W, sx = start % W, sy = start / W;
     const Shared<uint8_t>& cost = vehicle ? drive_ : walk_;
-    // The search keeps its arrays between calls; a square belongs to this search if it carries its number.
-    struct Node { uint32_t search; int32_t best, from; bool done; };
+    // The search keeps its arrays between calls; a square belongs to this search if it carries its number. Eight bytes each, for every
+    // thread keeps as many as its largest ground has squares: the number, the direction in which it was entered, and whether it is settled.
+    struct Node { uint32_t search : 28, step : 3, done : 1; int32_t best; };
+    static_assert(sizeof(Node) == 8);
     static thread_local std::vector<Node> nodes;
     static thread_local std::vector<std::pair<int32_t, int32_t>> open;
     static thread_local uint32_t search = 0;
-    if (nodes.size() < size_t(W) * size_t(H)) nodes.assign(size_t(W) * size_t(H), {0, 0, 0, false}), search = 0;
-    if (!++search) { for (Node& n : nodes) n.search = 0; search = 1; }
+    if (nodes.size() < size_t(W) * size_t(H)) nodes.assign(size_t(W) * size_t(H), {0, 0, 0, 0}), search = 0;
+    if (++search >> 28) { for (Node& n : nodes) n.search = 0; search = 1; }
     open.clear();
     const auto later = std::greater<>();
     // A little more than the least it can cost: not always the very best way, but found sooner. If the goal lies across a
     // bank or river, the way leads over one of the crossings, and the guess knows it.
     auto far = [](int x, int y, int u, int v) { int a = std::abs(x - u), b = std::abs(y - v); return 12 * std::max(a, b) + 5 * std::min(a, b); };
-    const Shared<int32_t>& side = vehicle ? driveSide_ : walkSide_;
+    const Regions& side = vehicle ? driveSide_ : walkSide_;
     const int32_t over = side[size_t(goal)];
     struct Way { int x, y, rest; };
     static thread_local std::vector<Way> ways;
@@ -201,14 +201,14 @@ bool Ground::search(int start, int goal, bool vehicle, std::vector<int32_t>& out
         for (const Way& w : ways) best = std::min(best, far(x, y, w.x, w.y) + w.rest);
         return best;
     };
-    nodes[size_t(start)] = {search, 0, -1, false}, open.push_back({guess(sx, sy), start});
+    nodes[size_t(start)] = {search, 0, 0, 0}, open.push_back({guess(sx, sy), start});
     while (!open.empty()) {
         const int n = open.front().second;
         std::pop_heap(open.begin(), open.end(), later), open.pop_back();
         if (n == goal) break;
         const int x = n % W, y = n / W, g = nodes[size_t(n)].best;
         if (nodes[size_t(n)].done) continue;                    // a square is settled once
-        nodes[size_t(n)].done = true;
+        nodes[size_t(n)].done = 1;
         for (int k = 0; k < 8; ++k) {
             const int u = x + kDx[k], v = y + kDy[k];
             if (u < 0 || v < 0 || u >= W || v >= H) continue;
@@ -220,11 +220,12 @@ bool Ground::search(int start, int goal, bool vehicle, std::vector<int32_t>& out
                 c = c * 14 / 10;
             }
             Node& q = nodes[size_t(m)];
-            if (q.search != search || (!q.done && g + c < q.best)) q = {search, g + c, n, false}, open.push_back({g + c + guess(u, v), m}), std::push_heap(open.begin(), open.end(), later);
+            if (q.search != search || (!q.done && g + c < q.best)) q = {search, uint32_t(k), 0, g + c}, open.push_back({g + c + guess(u, v), m}), std::push_heap(open.begin(), open.end(), later);
         }
     }
     if (nodes[size_t(goal)].search != search) return false;
-    for (int n = nodes[size_t(goal)].from; n != start && n >= 0; n = nodes[size_t(n)].from) out.push_back((n % W) * size + size / 2), out.push_back((n / W) * size + size / 2);
+    auto from = [&](int n) { const uint32_t k = nodes[size_t(n)].step; return n - kDy[k] * W - kDx[k]; };
+    for (int n = goal == start ? start : from(goal); n != start; n = from(n)) out.push_back((n % W) * size + size / 2), out.push_back((n / W) * size + size / 2);
     return true;
 }
 

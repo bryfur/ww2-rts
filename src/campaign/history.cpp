@@ -66,7 +66,7 @@ void Campaign::happen(size_t index) {
     else for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == it && known[me][i].cell >= 0) known[me][i].hour = hour;      // his files are what he has
     if (t.nation == soviet_ && pactHour < 0) {
         bool line = false;                                      // the line was agreed about this country
-        for (int c : ground->landCells) line |= ground->pact[size_t(c)] && ground->home[size_t(c)] == t.against;
+        for (int c : ground->landCells) line |= ground->pact[size_t(c)] && law[size_t(c)] == t.against;
         if (line) pactHour = hour;
     }
     rebuild();

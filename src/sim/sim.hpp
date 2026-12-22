@@ -70,6 +70,20 @@ private:
     size_t n_ = 0;
 };
 
+// Numbers of regions, a square each: in 16 bits, for hardly any ground has more than some hundred; in 32 where they do not fit.
+class Regions {
+public:
+    void assign(const std::vector<int32_t>& v, int32_t most) {
+        small_ = {}, large_ = {};
+        if (most <= 0xffff) { small_.assign(v.size(), 0); uint16_t* o = v.empty() ? nullptr : &small_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = uint16_t(v[i]); }
+        else { large_.assign(v.size(), 0); int32_t* o = &large_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = v[i]; }
+    }
+    int32_t operator[](size_t i) const { return large_.empty() ? int32_t(small_[i]) : large_[i]; }
+private:
+    Shared<uint16_t> small_;
+    Shared<int32_t> large_;
+};
+
 struct Ground {
     int w = 0, h = 0, cell = 32;                                // cells; metres
     Shared<int16_t> height;                                     // decimetres
@@ -94,10 +108,10 @@ private:
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     bool search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const;
     int squareCost(int x, int y, bool vehicle) const;
-    void regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const;
+    void regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const;
     Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
-    Shared<int32_t> walkRegion_, driveRegion_;                  // squares with the same number can reach each other
-    Shared<int32_t> walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
+    Regions walkRegion_, driveRegion_;                  // squares with the same number can reach each other
+    Regions walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -194,6 +208,7 @@ struct Headquarters {                                           // of a regiment
     Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
     int failed = 0;                                             // attacks in a row that took nothing
+    int rest = 0;                                               // no new attack before this minute
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -305,7 +320,7 @@ public:
     std::string scene;                                          // which ground this is fought on, for loading
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
-    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024 };
     uint32_t without = 0;
     static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
@@ -438,6 +453,7 @@ private:
     void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index, int32_t x, int32_t y);
+    bool follow(int index);                                     // nobody in the way: on, marching
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
     bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres

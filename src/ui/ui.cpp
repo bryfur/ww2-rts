@@ -279,7 +279,7 @@ void Ui::fallBack(app::Game& g) {                               // each battalio
 }
 void Ui::release(app::Game& g) { g.release(g.selected); }
 
-void Ui::speed(app::Game& g, int step) { g.pace.set(g.pace.notch[g.pace.map] + step); }
+void Ui::speed(app::Game& g, int step) { g.pace.set(g.pace.notch[g.pace.row()] + step); }
 void Ui::lock_(app::Game& g) {                                  // the pace stays as the player set it, however close he looks
     g.pace.locked = !g.pace.locked;
     g.report(g.pace.locked ? "locked" : "unlocked");
@@ -673,7 +673,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
     switch (e.type) {
     case SDL_EVENT_WINDOW_MOUSE_LEAVE: inside_ = false; return false;
-    case SDL_EVENT_QUIT: return false;
+    case SDL_EVENT_QUIT: return !leave(g);                      // the window is closed: as with Leave on the menu
     case SDL_EVENT_MOUSE_MOTION: {
         mx_ = e.motion.x * k, my_ = e.motion.y * k, inside_ = true;
         if (std::hypot(mx_ - pressX_, my_ - pressY_) > 5 * v.scale) moved_ = true;

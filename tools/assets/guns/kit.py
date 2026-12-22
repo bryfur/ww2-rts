@@ -335,10 +335,11 @@ class Part:
         return me
 
 
+SUFFIX = ['']
 class Model:
     """One Blender collection; parts and places in it. materials: name -> function that makes it."""
     def __init__(s, name, materials, **props):
-        s.hubs = []; s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
+        s.hubs = []; name += SUFFIX[0]; s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
 
     def material(s, name):
         if name not in s.made: s.made[name] = s.materials[name]()

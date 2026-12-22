@@ -55,7 +55,7 @@ pol_med	Medical company and field hospitals	Poland	medical	300	120	6	0		Kompania
 pol_med_s	Medical detachment	Poland	medical	70	40	2	0		Kolumna sanitarna	niehorster_org; ours (men)	medium
 pol_oth	Police, post, court and workshops	Poland	other	130	40	4	4	wz98a:100	Żandarmeria, poczta, sąd, warsztaty	niehorster_org; ours (men)	medium
 pol_cav_staff	Cavalry brigade staff and staff squadron	Poland	staff	120	110	6	8	wz98a:95	Dowództwo brygady kawalerii	niehorster_org; ours (men)	medium
-pol_cav_rgt	Cavalry regiment staff, bicycle and signal platoons, train	Poland	staff	150	130	2	2	wz98a:125	Dowództwo pułku, pluton kolarzy, pluton łączności	niehorster_org; ours (men)	medium
+pol_cav_rgt	Cavalry regiment staff, bicycle and signal platoons, train	Poland	staff	231	224	2	2	wz98a:151	Dowództwo pułku, pluton kolarzy, pluton łączności	wolynska (58 with the staff and pioneers, 85 supply squadron, 57 signals, 31 cyclists; horses and carbines are what is left of the regiment's 890 and 711)	medium
 pol_arm	Armoured battalion staff and train	Poland	staff	100	0	20	12	wz98a:80	Dowództwo dywizjonu pancernego	niehorster_org; ours (men)	medium
 pol_cav_sig	Signal squadron	Poland	signals	130	120	4	4	wz98a:110	Szwadron łączności	niehorster_org; ours (men)	medium
 pol_mot_staff	Motorised brigade staff, traffic company	Poland	staff	260	0	40	45	wz98a:200	Dowództwo brygady, kompania regulacji ruchu	niehorster_org; ours (men)	medium

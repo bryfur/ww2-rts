@@ -2,6 +2,9 @@
 #pragma once
 #include "app/game.hpp"
 #include "field.hpp"
+#include <cstdlib>
+#include <cstring>
+#include <memory>
 
 namespace units {
 
@@ -14,6 +17,7 @@ struct Moment {
     const app::Reel* reel;                      // seconds on screen: everything with an age or a beat runs by this
     float hurry;                                // game seconds in one on screen, over how much larger than life things are drawn here
     float secs = 60;                            // how long the beat is, game seconds
+    const Land* land = nullptr;                 // what lies on this ground: a heap of rubble lifts whoever stands on it
     float people = 1;                           // 0 when the clock runs so fast that counters stand for men and vehicles, 1 when they are drawn
     // Seconds on screen since a minute of the game's clock.
     float since(double minute) const { return float(reel->since(minute * 60)); }
@@ -66,7 +70,14 @@ public:
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
     struct Mark { float x, y, z, size, light; Nation nation; };
-    std::vector<Mark> marks;                    // lighter ground under whoever stands on it
+    std::vector<Mark> marks;                    // lighter ground under whoever stands on it; light below 0: darker
+    // Three ways to make a company clearer from 150 to 900 m, for the owner to choose from; none is on. WW2_MEN with any of these letters:
+    // l men and horses a quarter larger; s a soft dark place under each; t cloth darker on pale ground; o the section one points at has an outline and a line of words.
+    static bool trial(char letter) { static const char* on = std::getenv("WW2_MEN"); return on && std::strchr(on, letter); }
+    struct Member { double x, y; float z, size; const Track* of; int16_t squad; };
+    bool stubble_ = false;                      // the corn is in and not yet ploughed under
+    std::vector<Member> members;                // riflemen near the camera, only for the outline
+    void outline(app::View& v, const std::vector<std::unique_ptr<Stage>>& stages) const;
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
@@ -105,7 +116,7 @@ private:
     double ex_ = 0, ey_ = 0;                    // the eye, map metres
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);
-    float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y); }
+    float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y) + (m.land ? m.land->heap(x, y) : 0); }
     void slope(const app::View& v, const Moment& m, float x, float y, float r, float& nx, float& ny) const;
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
     Models models_;

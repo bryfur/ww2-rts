@@ -30,7 +30,7 @@ private:
     struct News {                                               // what the war says of a division at an hour
         campaign::Unit unit;
         int hour = -1, seen = 1000, paper = 1;                  // paper: men at full strength
-        bool contact = false;
+        bool contact = false, fortress = false;
     };
     struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; };
     struct Show {
@@ -46,9 +46,11 @@ private:
         News news;
         bool fresh = false;                                     // news not yet looked at
         int wanted = 0;                                         // minute on the clock
+        double lookX = 0, lookY = 0;                            // where the camera is
         std::deque<Frame> ready;                                // one a minute, in order; where the ground changes, the same minute on both
         // The worker's own:
         News now;
+        double atX = 0, atY = 0;
         std::unique_ptr<deploy::Division> division;
         deploy::Roll roll;                                      // until the division is made of it
         std::shared_ptr<const campaign::Ground> ground;

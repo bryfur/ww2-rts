@@ -1,0 +1,14 @@
+# How trains are made up, front to back, by names of models (tools/assets/guns/railway.py and trains.py); a minus before a name: it stands the other way round. For the reader in src/units.
+# An armoured train is found by a piece of its name in data/oob/corps_troops.tsv; the line without a name is for all others of the nation. Lengths over buffers come from the models.
+# Danuta in 1939: gun wagon, assault wagon, engine, gun wagon (photograph of 1939, and one of 1935 with a flat wagon with tools and motorcycles before it; en.wikipedia.org/wiki/Danuta_(armoured_train)). Poznanczyk: the same gun
+# wagons and the half-round assault wagon that Smialy and Glowacki had (tank-afv.com/armored-trains/ww2/poland/danuta.php). Smialy and Pilsudczyk had gun wagons of one kind (en.wikipedia.org/wiki/Armoured_trains_of_Poland).
+# Glowacki's gun wagons and the order of wagons in Smialy, Pilsudczyk and Panzerzug 3: assumed. The first and last wagon carry rails, sleepers and tools and are pushed over mines.
+name	nation	wagons
+Danuta	Poland	FlatcarRails DanutaGuns DanutaAssault ArmourEngine -DanutaGuns -FlatcarRails
+Poznańczyk	Poland	FlatcarRails DanutaGuns SmialyAssault ArmourEngine -DanutaGuns -FlatcarRails
+Śmiały	Poland	FlatcarRails SmialyGuns SmialyAssault ArmourEngine -SmialyGuns -FlatcarRails
+Piłsudczyk	Poland	FlatcarRails SmialyGuns SmialyAssault ArmourEngine -SmialyGuns -FlatcarRails
+Głowacki	Poland	FlatcarRails SmialyGuns SmialyAssault ArmourEngine -SmialyGuns -FlatcarRails
+	Poland	TrainFlat TrainGuns TrainAssault TrainEngine -TrainAssault -TrainGuns -TrainFlat
+Armoured Train 3	Germany	FlatcarRails Panzerzug3Guns Panzerzug3Men Panzerzug3Engine -Panzerzug3Men -Panzerzug3Guns -FlatcarRails
+	Germany	FlatcarRails TrainGunsGerman Panzerzug3Men Panzerzug3Engine -Panzerzug3Men -TrainGunsGerman -FlatcarRails

@@ -45,7 +45,8 @@ bool Battle::move(Ground to, int32_t dx, int32_t dy) {
     }
     for (FireTask& f : fires) f.x += dx, f.y += dy;
     for (Fire& f : wanted_) f.x += dx, f.y += dy;
-    for (auto* v : {&strikes, &bombed}) for (Strike& s : *v) s.x += dx, s.y += dy;
+    for (auto* v : {&strikes, &bombed}) for (Strike& s : *v) { s.x += dx, s.y += dy; if (s.picked) s.sentX += dx, s.sentY += dy; }
+    downed.clear();
     for (Smoke& s : smokes) s.x += dx, s.y += dy;
     for (Hulk& k : hulks) k.x += X, k.y += Y;
     // Shifts are whole tiles of 8 km. What lies outside of the new ground now is kept, for the battle may grow back over it.
@@ -95,6 +96,7 @@ bool Battle::absorb(Battle&& o) {
     fires.insert(fires.end(), o.fires.begin(), o.fires.end());
     outside.insert(outside.end(), o.outside.begin(), o.outside.end());
     strikes.insert(strikes.end(), o.strikes.begin(), o.strikes.end());
+    for (int k : {0, 1}) planes[k] += o.planes[k];
     bombed.insert(bombed.end(), o.bombed.begin(), o.bombed.end());
     smokes.insert(smokes.end(), o.smokes.begin(), o.smokes.end());
     // Fires asked for by staffs come behind those asked for by the troops: asked_ divides the two.

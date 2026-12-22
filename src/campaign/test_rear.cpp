@@ -1,7 +1,7 @@
 // Life behind the front in September 1939: who is on the roads round some places, that nobody jumps, that people go away from
 // the enemy and columns come from a railway, and what it costs. Needs the map: WW2_DATA or ~/ww2-data.
 //   test_rear [--at LON:LAT:DAY:HOUR]
-//   test_rear --find airfields [COUNTRY]                                # on 5 September at 10:00
+//   test_rear --find airfields [COUNTRY [HOURS]]                        # on 5 September at 10:00, or so many hours after the war began
 //   test_rear --find camps                                              # hospitals, ammunition points, railheads, headquarters
 //   test_rear --find prisoners|wounded|ambulances|refugees|supply      # where some can be seen on each day, for taking pictures: --advance and --shot
 #include "map/world.hpp"
@@ -47,9 +47,9 @@ int main(int argc, char** argv) {
     if (argc > 2 && !std::strcmp(argv[1], "--find")) {
         for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") c.player = uint8_t(i);        // as in the game
         if (!std::strcmp(argv[2], "airfields")) {
-            while (c.since() < 4 * 24 + 10) c.step(), losses.hear(c);
+            while (c.since() < (argc > 4 ? std::atoi(argv[4]) : 4 * 24 + 10)) c.step(), losses.hear(c);
             std::map<int, int> at;
-            for (auto& w : c.wings) if (w.planes > 0 && (argc < 4 || c.nations[w.nation].name == argv[3])) at[w.cell] += w.planes;
+            for (auto& w : c.wings) if (w.planes > 0 && (argc < 4 || !*argv[3] || c.nations[w.nation].name == argv[3])) at[w.cell] += w.planes;
             for (auto [cell, planes] : at) {
                 const double x = c.ground->mapX(cell), y = c.ground->mapY(cell);
                 const auto news = deploy::glimpse(c, losses, x, y);

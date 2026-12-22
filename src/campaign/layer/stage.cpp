@@ -1,4 +1,5 @@
 #include "stage.hpp"
+#include "campaign/fights.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <chrono>
@@ -97,7 +98,8 @@ std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit, 
     auto s = std::make_shared<Show>();
     std::vector<std::string> notes;
     s->unit = unit, s->type = u.type, s->away = away, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, unit, notes), s->lent = lent(c, unit);
-    s->side = u.nation == c.player || c.friends(u.nation, c.player) ? sim::Side::Germany : sim::Side::Poland;
+    const auto ours = battlefield::camps(c)[c.player] ? sim::Side::Poland : sim::Side::Germany;
+    s->side = u.nation == c.player || c.friends(u.nation, c.player) ? ours : ours == sim::Side::Germany ? sim::Side::Poland : sim::Side::Germany;
     s->stand.key = unit, s->stand.name = u.name;
     for (size_t k = 0; k < s->roll.companies.size(); ++k) {
         const deploy::Company& m = s->roll.companies[k];
@@ -122,7 +124,10 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             if (u.gone_() || u.cell < 0 || u.been.empty() || u.train == campaign::Rail::Riding) continue;
             double x = gr.mapX(u.cell), y = gr.mapY(u.cell);
             if (u.next >= 0) x += (gr.mapX(u.next) - x) * u.gone / 1000, y += (gr.mapY(u.next) - y) * u.gone / 1000;
-            if (const double d = std::hypot(x - v.camera.x, y - v.camera.y); d < reach) near.push_back({d, int(i)});
+            double d = std::hypot(x - v.camera.x, y - v.camera.y);
+            // In peace its regiments lie in towns of their own, up to a day's march away.
+            if (u.been.back().kind == campaign::Post::Garrison) if (const auto it = layout_->quarters.find(u.id); it != layout_->quarters.end()) for (auto& q : it->second) d = std::min(d, std::hypot(q.x - v.camera.x, q.y - v.camera.y));
+            if (d < reach) near.push_back({d, int(i)});
         }
         std::sort(near.begin(), near.end(), [](const Near& a, const Near& b) { return a.d != b.d ? a.d < b.d : a.unit < b.unit; });
         if (near.size() > kMost) near.resize(kMost);
@@ -185,9 +190,9 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             const campaign::Unit& u = c.units[size_t(s->unit)];
             const int seen = known(s->unit);
             if (s->news.hour != c.hour || s->news.seen != seen) {
-                s->news = {u, c.hour, seen, std::max(1, c.types[size_t(u.type)].men), u.assault >= 0 || u.lost > 0 || (c.war(u.nation) && c.hostileNear(u.cell, u.nation) > 0)}, s->fresh = true;
+                s->news = {u, c.hour, seen, std::max(1, c.types[size_t(u.type)].men), u.assault >= 0 || u.lost > 0 || (c.war(u.nation) && c.hostileNear(u.cell, u.nation) > 0), c.types[size_t(u.type)].kind == campaign::Type::Fortress}, s->fresh = true;
             }
-            s->wanted = tick;
+            s->wanted = tick, s->lookX = v.camera.x, s->lookY = v.camera.y;
             // The pair around this moment; what was before it is not wanted any more.
             size_t at = s->ready.size();
             for (size_t k = 0; k + 1 < s->ready.size(); ++k) if (s->ready[k].battle->tick == tick && s->ready[k + 1].battle->tick == tick + 1 && s->ready[k].scene.x == s->ready[k + 1].scene.x && s->ready[k].scene.y == s->ready[k + 1].scene.y) at = k;
@@ -243,7 +248,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         map::unproject(t.x, t.y, lon, lat), printf("%02d:%02d %.4f:%.4f %s in flight, %.0f m up\n", tick / 60, tick % 60, lon, lat, t.name.c_str(), t.z);
     }
     if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
-        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife ? 1 : 9) {
+        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife || *std::getenv("WW2_STANDS") == 'a' ? 1 : 9) {
             const sim::Company& m = s.now->companies[i];
             double lon, lat;
             double x = s.scene.x + m.x / 10.0, y = s.scene.y + m.y / 10.0;
@@ -279,6 +284,7 @@ void Stage::work() {
         }
         if (!s) { if (!late) wake_.wait(lock); continue; }
         if (s->fresh) s->now = s->news, s->fresh = false;
+        s->atX = s->lookX, s->atY = s->lookY;
         const int wanted = s->wanted, last = s->ready.empty() ? -1 : s->ready.back().battle->tick;
         lock.unlock();
         std::vector<Frame> made;
@@ -336,7 +342,11 @@ void Stage::minute(Show& s, int tick) {
     sim::Battle& b = s.battle;
     // The ground lies around the middle of those in the field, and moves on with them in steps.
     double x = 0, y = 0, n = 0;
-    for (auto& q : d.bodies()) if (q.here) x += q.at.x, y += q.at.y, ++n;
+    const bool peace = d.post().kind == campaign::Post::Garrison;
+    if (peace) {                                                // of a division in several towns only the one he is looking at
+        double least = 1e18;
+        for (auto& q : d.bodies()) if (const double e = std::hypot(q.at.x - s.atX, q.at.y - s.atY); q.here && e < least) least = e, x = q.at.x, y = q.at.y, n = 1;
+    } else for (auto& q : d.bodies()) if (q.here) x += q.at.x, y += q.at.y, ++n;
     if (n) x /= n, y /= n;
     else x = s.ground->mapX(u.cell), y = s.ground->mapY(u.cell);
     const double side = b.ground.w * b.ground.cell;
@@ -362,12 +372,13 @@ void Stage::minute(Show& s, int tick) {
         const deploy::Division::Body& q = d.bodies()[i];
         const sim::CompanyType& t = sim::types[m.type];
         const uint32_t luck = mix(uint32_t(s.unit) * 977 + uint32_t(i) + 1), roll = mix(luck ^ uint32_t(tick) * 2654435761u);
-        if (!q.here || (b.rail.empty() && t.branch == sim::Branch::Train) || (s.away && c.fights)) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
+        if (!q.here || (peace && std::hypot(q.at.x - x, q.at.y - y) > 16e3) || (b.rail.empty() && t.branch == sim::Branch::Train) || (s.away && c.fights)) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
         const bool back = m.state == sim::State::Gone || m.men == 0 || !b.companies[i].updated;
         m.state = sim::State::Ready, m.updated = tick;
+        const int32_t wasX = m.x, wasY = m.y;
         m.x = int32_t(std::lround((q.at.x - s.scene.x) * 10)), m.y = int32_t(std::lround((q.at.y - s.scene.y) * 10));
         m.faceX = int32_t(q.face.x * 1000), m.faceY = int32_t(q.face.y * 1000);
-        m.moving = q.moving, m.order = q.moving || q.column ? sim::Order::Move : sim::Order::Hold;
+        m.moving = q.moving, m.order = q.drill && q.moving ? sim::Order::Assault : q.moving || q.column ? sim::Order::Move : sim::Order::Hold;
         m.path.clear(), m.goalX = m.x, m.goalY = m.y;
         if (q.moving || q.column) {
             d.ahead(int(i), 2500, way);
@@ -375,6 +386,14 @@ void Stage::minute(Show& s, int tick) {
             if (!m.path.empty()) m.goalX = m.path[0] * 10, m.goalY = m.path[1] * 10;
         }
         m.dug = int16_t(!q.settled ? 0 : r.origin == u.cell && size_t(c.group) < r.stations.size() && r.stations[size_t(c.group)].line ? std::max<int>(u.dug, 800) : line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
+        // Works and wire, as he would have them in a battle: looked for where he comes to stand, and once an hour, for days of digging bring wire.
+        if (!m.dug || p.kind == campaign::Post::Assault) m.works = m.wire = 0, m.posts = 0;
+        else if (back || m.x != wasX || m.y != wasY || int(luck % 60) == tick % 60) {
+            const auto job = r.groups[size_t(c.group)].job;
+            m.works = 0, m.posts = 0, m.wire = m.dug >= 950 && (job == deploy::Group::Line || job == deploy::Group::Machine) ? 1000 : 0;
+            if (c.troop < 0) deploy::behindWalls(m, r, s.now.fortress, r.groups[size_t(c.group)], q.at);
+        }
+        if (m.works) m.dug = std::max<int16_t>(m.dug, 900);
         // The hour's losses show one company after the other.
         if (back || int(luck % 60) == tick % 60) {
             const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;
@@ -388,6 +407,8 @@ void Stage::minute(Show& s, int tick) {
             const float share = t.branch == sim::Branch::Tank || t.branch == sim::Branch::Tankette ? c.troop >= 0 ? 1 : armour : 1;
             for (int k = 0; k < sim::kKinds; ++k) m.running[k] = int16_t(std::lround(float(kinds[k]) * share));
         }
+        // Indoors nobody can see them; src/units shows of a company without men only its sign.
+        if (peace && q.out <= 0) m.men = 0, std::fill(std::begin(m.running), std::end(m.running), int16_t(0));
         // Only until every fight is fought by companies: those in touch with the enemy fire as often as the theatre's hour went.
         m.fired = m.aimed = false, m.suppression = 0;
         if (!s.now.contact || !line || !q.settled) continue;

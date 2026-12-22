@@ -61,10 +61,21 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 - The land belongs to whom `World::ownersOn` says for that day; borders, tints and names of the map follow `Campaign::law` from then on (`Theatre::lands`).
 - Nobody is at war (its timeline is empty), so every army is in its garrisons with the men of `strength_pct`, as `standDown()` would leave it, and is called up by its government.
 - Governments decide, by `src/states`; the economy is the one of peace, and asks them for the causes of its plan. Divisions it raises come with their own name, garrison and parents; at mobilisation the reserve divisions follow after the days of their wave.
-- `types=` names two files, for the divisions of 1936 and those raised later.
-- `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same.
+- **What the player's own government wants** lies on his desk for the days its preparation takes: `memos()` and `sign()` in `chancellery.cpp`, with prewar's texts (`data/states/papers.tsv`), what our missions report, what the army has, and a price under each
+  answer. Silence is yes. The same for four steps of a crisis: the day set, a conference's offer, a demand to go back, an enemy who asks for terms. An attack is laid before him by the desk as in 1939.
+- **Who decides is one switch**, `Campaign::playerDecides`, and the user has not decided it yet. False: the same papers come as notices, and his orders in a crisis are not heard. `WW2_GOVERNED=1` tries it.
+- **The others' armies grow too** (`growth.cpp`). A division of `data/oob/raising.tsv` is begun when what it needs has come about, as long after it as in history, sooner or later by the pace its government arms at; resolutions about armies are rows of
+  `data/oob/decisions.tsv`, which governments of a start before 1939 take as acts of their own. A call-up makes the divisions of `reserves_1936-01-01.tsv` out of the standing ones, each some days after the order; sent home they are lists again. In the
+  forces that governments reckon with, what could stand in thirty days counts. So France has 39 divisions and fortress brigades in January 1936, and reckons with 88 divisions.
+- A call-up in part takes its men out of the works, mines and farms, and gives them back (`Economy::recall`). Brigades of cavalry become the light divisions they were made into.
+- `types=` names three files, for the divisions of 1936 and those raised later.
+- `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same. `--papers` shows every paper, `--answer N` signs them all alike, `--armies` counts divisions.
 
-Not yet: cavalry whose regiments became light divisions stays beside them; a partial call-up takes no men from the works; the player has no paper for what his own government does without force (the Rhineland, Austria), it happens on its day.
+**What comes of it**, 24 worlds from 1 January 1936 to the end of 1940, nobody answering his papers (22 December 2026, `out/peace --seed 1` to `24`): Austria joined without a fight in 21, between January 1937 and July 1938 (history: March 1938), attacked in 2; the Czech border lands
+by agreement in 15; war with France and Britain in 14, over Poland in 8, over Czechoslovakia in 5, over the Rhineland in 1, the first in February 1936, eight of them between September 1938 and July 1939. Ten worlds are still without that war. Nothing here was fitted to these numbers, and 24 worlds show an order of things and no more.
+Until the Chancellery was told that its currency was gone (`Economy::currency()`) there was no war at all by July 1940: that one cause carries much of it.
+
+Not yet: the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (a unit of the Belgian Ardennes Rifles, a Norwegian brigade) that wait for more than a call-up are left out.
 
 ## For the interface
 
@@ -84,7 +95,7 @@ an order starts nothing before it has arrived.** Texts: `words(Answer)`, `words(
 | Show foreign troops | `sightings(player)` and nothing else: place, hour, estimate of men, kind and name if known, from peace files or seen. True for everybody who is not a friend, in peace too. `Sighting::unit` is only a key for the counter |
 | Tell the war | `events`, each with side, square, weight (0 detail, 1 a line, 2 slow down, 3 stop), unit or headquarters. Show those that `hears(player, e)` |
 | Show losses | totals in `nations[n]`; `tolls`, one for each nation at war and day, for graphs |
-| Leave history | `decisions()`: the player's steps still to come, first the invasion itself on 1 September; `decide(turn, no)` before the first `step()` calls it off. `declare(player, n)`: war from the next hour; `answers.tsv` and the timeline say who comes to help |
+| Leave history | `decisions()`: the player's steps still to come, first the invasion itself on 1 September; `decide(turn, no)` before the first `step()` calls it off. `declare(player, n)`: war from the next hour; the governments say who comes to help (`wouldFight()` asks them beforehand) |
 
 Before the first step there is no war yet: orders across the border are accepted because the timeline has it for that morning. After
 the Soviet entry `Event::Demand` tells the player to clear the land beyond the line; divisions he holds there can stay, and may
@@ -154,9 +165,12 @@ three strongest groups it knows of, a broad advance, and a halt, by a quick forc
 neighbour who has gone too far, or falls back to its next line when too many of its divisions are shaken or turned. Orders reach
 the troops after the nation's `plan_hours`. Attackers of `plan_hours` 8 or less go on to the next task without being told.
 
-**History.** The timeline declares wars when its condition holds. Conditions that can be judged from the simulation (is a country
-at war, fallen, an enemy) are; others are taken as met. The Soviet Union enters on 17 September, or early once Poland has lost two thirds
-of its army or, for two days, its capital. Then Polish staffs near a neutral border make for it, and German staffs go back behind the line of 28 September
+**History.** Governments decide (`src/states/`, [prewar.md](prewar.md), section 5; the seam is `src/campaign/states.cpp`). Every morning at six `govern()` shows them the map (`view()`: divisions there in thirty days, losses, who holds what) and carries out what they do: protests, call-ups,
+declarations of war, demands, land handed over, armistices. No date brings anybody in. Of `timeline.tsv` only the first day is played, and rows whose condition begins with "Date", events from outside the map such as the cease-fire at Khalkhin Gol. The leaning towards history is one number,
+`cabinets.states.leaning`, in per cent; at 0 the game runs too. With `WW2_NO_STATES=1` the old rule holds: the timeline declares wars when its condition can be met, `answers.tsv` says who helps, the Soviet Union enters on 17 September or early once Poland has lost two thirds of its army or, for two days, its capital.
+`out/govern --runs 40` puts the dates beside history's, `--why DAY` shows every sum.
+
+A country stops (`stops()`) when its government gives up, before its army is gone: by an armistice, where each keeps what he holds, or by laying down its arms. Whether and when is worked out in `src/states/`. Once the Soviet Union has marched, Polish staffs near a neutral border make for it, and German staffs go back behind the line of 28 September
 (the first line, on the Vistula, is left out), while the land beyond it passes to the Soviet Union as its troops come up.
 
 **Determinism.** Chance comes from (seed, hour, who, purpose). State is integers. The test compares hashes on one and six threads,
@@ -224,7 +238,8 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
   if there is one next to theirs; **heavy batteries** that no division has at the moment near the staff that has them.
 - `Game::things` carries what only stands there and the aircraft, for `src/units/things.cpp`; the men are companies of the same stand as the traffic.
 - **Garrisons:** a fortress sector or a frontier guard is on one square for the war, but lies along its whole line (`data/map/forts.tsv`; the French great works by name from
-  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. Who holds which piece says
+  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. In a battle a company at such a work has its walls (`stands` in
+  `forts.tsv`, docs/design.md, "Works, wire and mines"), together with those within 350 m; a garrison among old forts has casemates to go to. Who holds which piece says
   `data/oob/sectors_1939-09.tsv`; without it, whoever is nearest. A battle before such a garrison takes in the companies whose works lie on its ground, the others stay in theirs: `out/test_garrison` sets two
   divisions before each of five of them.
 

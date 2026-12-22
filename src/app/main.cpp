@@ -32,8 +32,10 @@ struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
+    double rain = -1;                                   // so many mm an hour from a low sky, whatever the weather is, for pictures
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     std::string start;                                  // an id of data/starts.tsv
+    std::string country;                                // whose player, by the map's name; empty: Germany
     int owners = -1;                                    // whose land it is, as history had it on this day (see src/calendar.hpp); -1: as the map has it
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     bool hashes = false;                                // print the war's hash hour by hour
@@ -140,7 +142,9 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
+    world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
+    if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
     terrain_.patient = game_.patient;
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
@@ -304,6 +308,7 @@ int App::play() {                                       // sixty frames to the s
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
+    p.rooms = [&](int& a, int& b, int& c) { a = models_.stats.pieces, b = models_.stats.pages, c = models_.stats.starved; };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every, double dx, double dy) {      // and flies so many metres east and north meanwhile
         std::filesystem::create_directories("shots/film");
@@ -314,6 +319,41 @@ int App::play() {                                       // sixty frames to the s
             snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f, cpu %.2f gpu %.2f ms", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now(), cpuMs_, gpu_.gpuMs);
             puts(at);
             if (i % every == 0) snprintf(at, sizeof at, "shots/film/%s.%03d.png", name.c_str(), i / every), save(at);
+        }
+    };
+    p.arrive = [&](const std::string& name, double x, double y, double dist, double yaw, double tilt, double from) {
+        if (from > 0) p.look(x, y, from, yaw, tilt), goal_ = dist;
+        else cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
+        game_.pace.snap(cam_.dist), game_.speed = game_.pace.times() / 60;
+        static constexpr double kAt[] = {0, 0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 8};
+        struct Seen { double at; std::vector<uint8_t> px; };
+        std::vector<Seen> seen;                         // written when all is over: that takes longer than a picture may
+        std::filesystem::create_directories("shots/film");
+        const bool patient = std::exchange(game_.patient, false);      // scripts wait for ruins and craters; a player does not, and it is his picture that is wanted
+        const auto begin = Clock::now();
+        double last = 0, still = -1, worst = 0, before = 0;
+        std::vector<double> parts;                      // of the longest frame, as WW2_SLOW prints them
+        for (size_t k = 0; k < std::size(kAt);) {
+            const double now = seconds(Clock::now() - begin), dt = std::max(0.001, now - last);
+            if (dt < 1 / 60.0 && last > 0) { std::this_thread::sleep_for(std::chrono::duration<double>(1 / 60.0 - dt)); continue; }
+            last = now, time_ += dt, go(std::min(dt, 0.1));
+            const double gone = seconds(Clock::now() - begin) - now;
+            render(float(std::min(dt, 0.1)), true);
+            if (const double all = seconds(Clock::now() - begin) - now; all > worst) worst = all, before = gone, parts = parts_;
+            if (!settled() || game_.loading) still = -1; else if (still < 0) still = now;
+            if (now < kAt[k]) continue;
+            printf("%s %.2f s, from %.0f m: %s%s, %d tiles, %d things, %.2f + %.2f million triangles, longest frame %.0f ms, %.0f of it before drawing\n", name.c_str(), now, cam_.dist, settled() ? "settled" : "land coming in", game_.loading ? ", troops being worked out" : "", terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, worst * 1000, before * 1000);
+            gpu_.waitIdle(), seen.push_back({now, gpu_.readBack()}), ++k;
+        }
+        game_.patient = patient;
+        printf("%s: at rest after %.2f s; parts of the longest frame, ms worked", name.c_str(), still);
+        for (double q : parts) printf(" %.1f", q);
+        puts("");
+        for (auto& s : seen) {
+            char at[160];
+            snprintf(at, sizeof at, "shots/film/%s.%04d.png", name.c_str(), int(s.at * 100));
+            for (size_t i = 3; i < s.px.size(); i += 4) s.px[i] = 255;
+            stbi_write_png(at, int(gpu_.target.width), int(gpu_.target.height), 4, s.px.data(), int(gpu_.target.width) * 4);
         }
     };
     const bool ok = p.play(opt_.play, game_);
@@ -329,7 +369,7 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) {
+        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < (opt_.still ? 150 : 25); ++n) {        // a still picture is for comparing: on a busy machine it needs its time
             time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
             if (n > 40 && game_.loading) std::this_thread::sleep_for(std::chrono::milliseconds(15));       // leave the processor to those who are being waited for: drawing may be in software
         }
@@ -339,7 +379,7 @@ int App::shots() {
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         if (!ms.empty()) std::sort(ms.begin(), ms.end()), printf("median %.2f, least %.2f; ", ms[ms.size() / 2], ms[0]);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
-        printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
+        printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws, %d pieces and %d pages wanted, %d without room\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws, models_.stats.pieces, models_.stats.pages, models_.stats.starved);
         if (!terrain_.fair) printf("   sun %.0f degrees, cloud %.0f%%, rain %.1f mm/h, snow %.0f cm\n", terrain_.sky.sun * 57.3f, terrain_.sky.cloud * 100, terrain_.sky.rain, terrain_.sky.snow);
         fflush(stdout);
     }
@@ -461,7 +501,8 @@ int App::run(const Options& o) {
         for (auto& x : all) if (x.id == o.start) s = x;
         game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
     }
-    if (o.battle && game_.start.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    game_.country = o.country == "Germany" ? "" : o.country;
+    if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
@@ -570,10 +611,12 @@ int main(int argc, char** argv) {
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
         else if (a == "--start") o.start = value();
+        else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
+        else if (a == "--rain") o.rain = std::atof(value());
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--companies") o.companies = true;
         else if (a == "--hashes") o.hashes = true;
@@ -613,11 +656,12 @@ int main(int argc, char** argv) {
                 "[--advance MINUTES] "
                 "[--hashes] "
                 "[--companies] "
+                "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
                 "[--no-hud] "
                 "[--bare] "
                 "[--owners DATE] "
-                "[--hour N | --fair] "
+                "[--hour N | --fair] [--rain MM] "
                 "[--still "
                 "[--after FRAMES]] "
                 "[--validate] "

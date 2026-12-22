@@ -118,7 +118,7 @@ std::vector<Start> readStarts(const Files& f) {
     return out;
 }
 
-bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which) {
+bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which, const std::string& country) {
     Start at;
     { auto all = readStarts(f); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
     c.start = c.hour = at.day * 24 + at.hour;
@@ -579,9 +579,74 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     if (peace) for (Unit& v : c.units) if (const Type& y = c.types[size_t(v.type)]; v.men < y.men) v.peace = v.men, v.start = y.men, v.tanks = int16_t(y.tanks), v.guns = int16_t(y.guns);
     for (size_t n = 1; n < c.nations.size(); ++n) c.assignWaves(uint8_t(n), !peace);
 
+    std::string why;
+    // What the others raise from then on, and what their call-ups make: growth.cpp.
+    if (const std::string file = oob("growth", ""), lists = oob("reserves", ""); peace && c.cabinets && !file.empty()) {
+        const auto& d = *c.cabinets.data;
+        std::map<std::string, const std::vector<std::string>*> row39;
+        std::map<std::string, int> when;                        // the day on which it was so in history: the zero from which its lead is counted
+        std::set<std::string> made;
+        Table all, done, orders, rise, list;
+        if (all.read(f.oob + "/units.tsv")) for (auto& r : all.rows) row39[all.text(r, "id")] = &r;
+        int day = 0;
+        if (done.read(f.own + "/../states/done.tsv")) for (auto& r : done.rows) if (done.text(r, "start") == "1939-09-01" && calendar::read(done.text(r, "day").c_str(), day)) when[done.text(r, "fact")] = day;
+        if (orders.read(f.oob + "/decisions.tsv")) for (auto& r : orders.rows) if (calendar::read((orders.text(r, "month") + "-15").c_str(), day)) when.try_emplace(orders.text(r, "id"), day);
+        auto waveOf = [&](uint8_t n, int level) { int most = -1; for (auto& w : c.waves) most += w.nation == n; return int16_t(std::min(level, most)); };
+        int strange = 0;
+        auto unitOf = [&](const Table& t, const std::vector<std::string>& r, const std::string& type, const std::string& parent, Growth& q) {
+            Unit& v = q.unit;
+            v.id = t.text(r, "id"), v.name = t.text(r, "name"), q.from = parent;
+            const Unit* near_ = nullptr;
+            for (auto& p : c.units) if (p.id == parent) near_ = &p;
+            auto ty = typeAt.find(plain(type));
+            if (ty == typeAt.end()) { ++strange; return false; }
+            const Type& y = c.types[size_t(v.type = int16_t(ty->second))];
+            v.nation = y.nation, v.start = v.men = y.men, v.tanks = int16_t(y.tanks), v.guns = int16_t(y.guns), v.hq = near_ ? near_->hq : int16_t(-1), v.experience = near_ ? near_->experience : int16_t(500);
+            const double lon = t.number(r, "lon", 999), lat = t.number(r, "lat", 999);
+            v.cell = lon < 900 && lat < 900 ? place(lon, lat) : near_ ? near_->cell : -1;
+            if (v.cell < 0 || !g->land[size_t(v.cell)]) v.cell = near_ ? near_->cell : -1;
+            return v.nation && v.cell >= 0;
+        };
+        if (!lists.empty() && list.read(lists)) for (auto& r : list.rows) {
+            Growth q;
+            int a = 0, b = 0;
+            if (!unitOf(list, r, list.text(r, "type"), list.text(r, "from"), q)) { notes.push_back("reserves: " + list.text(r, "id") + " has no kind or no place"); continue; }
+            if (std::sscanf(list.text(r, "days").c_str(), "%d-%d", &a, &b) < 2) b = a;
+            q.days = int16_t((a + b) / 2), q.arms = int16_t(list.number(r, "arms_pct", 100)), q.wave = waveOf(q.unit.nation, int(list.number(r, "wave", 1)));
+            if (q.wave < 0) continue;
+            made.insert(q.unit.id), c.growth.push_back(std::move(q));
+        }
+        if (rise.read(file)) for (auto& r : rise.rows) if (const std::string id = rise.text(r, "id"); id.rfind("ger_", 0) != 0 && rise.text(r, "level") != "regiment") {
+            // The same formation under a new name or number is no new one: it keeps the name it has.
+            if (rise.number(r, "months", 0) <= 0 || rise.text(r, "made_of").find("old name") != std::string::npos) continue;
+            Growth q;
+            const auto row = row39.find(id);
+            const std::string parents = rise.text(r, "parents"), needs = rise.text(r, "needs");
+            int raised = 0;
+            if (row == row39.end() || !unitOf(rise, r, all.text(*row->second, "type"), parents.substr(0, parents.find(',')), q)) { notes.push_back("raising.tsv: " + id + " has no kind or no place"); continue; }
+            if (!states::parse(d, needs, q.needs, why)) { notes.push_back("raising.tsv: " + id + ": " + why); continue; }
+            q.takes = int16_t(std::lround(rise.number(r, "months", 0) * 30));
+            int level = 0, last = at.day;
+            for (auto& x : q.needs) if (x.kind == states::Fact::Level) level = x.b;
+            if (level) {                                        // it stands because the army is called up: with that wave, unless the list has it already
+                if (made.count(id)) continue;
+                std::erase_if(q.needs, [](auto& x) { return x.kind == states::Fact::Level; });
+                if (!q.needs.empty()) { notes.push_back("raising.tsv: " + id + " waits for more than the call-up: left out"); continue; }
+                q.days = std::max<int16_t>(2, q.takes), q.wave = waveOf(q.unit.nation, level - 1);
+                if (q.wave < 0) continue;
+            } else {
+                std::istringstream in(needs);
+                for (std::string w; std::getline(in, w, ',');) if (const auto k = when.find(w); k != when.end()) last = std::max(last, k->second);
+                if (calendar::read(rise.text(r, "raised").c_str(), raised)) q.after = int16_t(std::max(0, raised - q.takes - last));
+            }
+            c.growth.push_back(std::move(q));
+        }
+        c.grown.assign(c.growth.size(), -1);
+        if (strange) notes.push_back(std::to_string(strange) + " divisions to come are of a kind that no file of types has");
+    }
+
     // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
     auto files = std::make_shared<nation::Files>();
-    std::string why;
     Table link;
     if (const uint8_t de = nation("Germany"); !std::getenv("WW2_NO_ECONOMY") && de && nation::load(nation::findData(f.own), *files, why, at.id) && link.read(own("economy", "economy.tsv"))) {
         const auto& d = *files->data;
@@ -608,7 +673,8 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
-    c.player = nation("Germany");
+    c.player = nation(country.empty() ? "Germany" : country);
+    if (!c.player) { error = "no such country at this start: " + country; return false; }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
     return true;

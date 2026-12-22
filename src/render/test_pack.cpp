@@ -2,11 +2,52 @@
 // looks where the game looks, and passes if there is none, since the game runs without it too.
 #include <algorithm>
 #include "pack.cpp"
+#include "shelf.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
+// Three places for six things: what covers most is there, what is few is told of, nothing goes to and fro.
+static bool shelf() {
+    render::Shelf s;
+    s.start(6, 3);
+    int moves = 0;
+    auto show = [&](const float (&pixels)[6], int pictures) {
+        for (int n = 0; n < pictures; ++n) {
+            for (size_t i = 0; i < 6; ++i) if (pixels[i] > 0) s.see(i, pixels[i]);
+            s.picture(1 / 60.0f, 0);
+            int32_t gone;
+            for (int32_t i; (i = s.take()) >= 0;) moves += s.put(size_t(i), gone);
+        }
+    };
+    bool good = true;
+    auto must = [&](bool b, const char* what) { if (!b) printf("FAIL shelf: %s\n", what), good = false; };
+    show({10, 20, 30, 0, 0, 0}, 5);
+    must(s.here(0) && s.here(1) && s.here(2) && moves == 3 && !s.starved, "what is wanted comes while there is room");
+    show({10, 20, 30, 15, 0, 0}, 100);
+    must(!s.here(3) && s.starved == 1 && moves == 3, "a little more than another is no reason to change places, and it is told");
+    show({10, 20, 30, 0, 100, 0}, 5);
+    must(s.here(4) && !s.here(0) && s.here(2) && moves == 4, "much more takes the place of the least");
+    show({10, 20, 30, 0, 100, 0}, 200);
+    must(moves == 4, "and there it stays");
+    show({0, 0, 0, 0, 0, 1}, 1);
+    must(!s.here(5), "what has just gone out of sight keeps its place for a while");
+    show({0, 0, 0, 0, 0, 1}, 600);
+    must(s.here(5) && !s.starved, "and then gives way");
+    render::Shelf ahead;
+    ahead.start(6, 5, 1);
+    for (int n = 0; n < 50; ++n) {
+        ahead.picture(1 / 60.0f, 4);
+        int32_t gone;
+        for (int32_t i; (i = ahead.take()) >= 0;) ahead.put(size_t(i), gone), must(i > 0, "what stands elsewhere is never fetched");
+    }
+    must(ahead.here(1) && ahead.here(5) && !ahead.here(0), "with nothing asked for the rest is read ahead");
+    return good;
+}
+
 int main(int argc, char** argv) {
+    if (!shelf()) return 1;
+
     using render::Pack;
     if (argc == 3 && std::string(argv[1]) == "--names") {       // for tools/assets/state
         Pack p;

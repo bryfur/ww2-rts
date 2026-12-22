@@ -7,6 +7,7 @@
 #include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
+#include "physics/heap.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
 #include "sound/break.hpp"
@@ -139,7 +140,7 @@ public:
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.
-    sim::Side player = sim::Side::Germany;
+    sim::Side player = sim::Side::Germany;                      // on which side of the battles his country and its friends stand: the first is Germany's, whoever he is
     bool order(int company, sim::Order o, double mapX, double mapY);
     void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
@@ -246,6 +247,7 @@ public:
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
+    std::string country;                                        // whom the next war is begun as, by the map's name; empty: Germany. Beside `start`
     uint8_t nation = 0;                                         // the player's country, by the map's ids
     // Divisions' and headquarters' counters as drawn last frame, topmost last. Key: a division, or a headquarters + kStaffKey.
     static constexpr int kStaffKey = 1 << 20;
@@ -270,6 +272,8 @@ public:
     // Bridges that are blown now: by whoever has set their state in the world. src/physics takes them from here and lets them fall.
     struct Blown { uint64_t id; double at; };                   // map::Bridge::id; seconds of the calendar
     std::vector<Blown> blown;
+    // What the war has left of houses and trees round the camera, by tiles: src/physics writes it, whoever puts men and vehicles there reads it.
+    physics::Lefts left;
     // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
     struct Track { double at, x0, y0, x1, y1; float half, tonnes, apart = 0.8f; bool chains = false, road = false; };        // seconds of the calendar; map metres; apart: from the middle to a wheel or chain
     std::vector<Track> tracks;

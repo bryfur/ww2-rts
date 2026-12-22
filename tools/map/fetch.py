@@ -194,6 +194,33 @@ def history(dest):
                         time.sleep(20 * (turn + 1))
                 time.sleep(2)
         os.replace(f + ".part", f)
+    # The same by the number a place has at GeoNames: sure of the place, where the way above may take a district for its town.
+    f = d + "/wikidata_ids.tsv"
+    if not os.path.exists(f):
+        ids = []
+        with zipfile.ZipFile(d + "/allCountries.zip") as z:
+            for row in io.TextIOWrapper(z.open("allCountries.txt"), encoding="utf-8"):
+                c = row.split("\t")
+                if c[6] == "P" and int(c[14] or 0) >= 15000 and 34 < float(c[4]) < 72 and -25 < float(c[5]) < 60:
+                    ids.append(c[0])
+        with open(f + ".part", "w") as o:
+            for k in range(0, len(ids), 250):
+                ask = ("SELECT ?g ?i ?n ?y WHERE { VALUES ?g { %s } ?i wdt:P1566 ?g; p:P1082 ?s. ?s pq:P585 ?d; ps:P1082 ?n. BIND(YEAR(?d) AS ?y) "
+                       "FILTER(?y >= 1925 && ?y <= 1950) }" % " ".join(f'"{i}"' for i in ids[k:k + 250]))
+                for turn in range(5):
+                    try:
+                        r = urllib.request.Request("https://query.wikidata.org/sparql", data=urllib.parse.urlencode({"query": ask}).encode(),
+                                                   headers={"User-Agent": "map-fetch/1", "Accept": "text/tab-separated-values"})
+                        for l in urllib.request.urlopen(r, timeout=75).read().decode().split("\n")[1:]:
+                            if l:
+                                g, i, n, y = l.split("\t")
+                                o.write("\t".join([g.strip('"'), i.rsplit("/", 1)[-1].strip(">"), n, y]) + "\n")
+                        break
+                    except Exception as e:
+                        print("wikidata", k, e, flush=True)
+                        time.sleep(20 * 2 ** turn)
+                time.sleep(2)
+        os.replace(f + ".part", f)
     return ok
 
 

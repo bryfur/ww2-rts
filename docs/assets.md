@@ -64,6 +64,23 @@ projects their small far texture from the near model, checks everything, writes 
 - Models that share one texture made by hand (trim sheets, leaves): `finish(..., atlas='build')`, UV map `uv`, colours `col`, and once `atlas('build', family, base, surface)`.
 - No swastikas, runes or other insignia of the regime. Nothing downloaded: every model and texture is ours.
 
+## What of it is on the graphics card
+
+The pack is larger than what a card should hold. Always there, about 50 MB: the far levels of every model, and of every page of textures a
+picture of 128 x 128 and below. So anything can be drawn at once, coarse and blurred at worst. The rest comes when it is seen:
+
+- **Shapes**, the first two levels, in pieces of 100,000 vertices at most (2.4 MB with their indices); all of them on a card of its own, up to
+  400 MB, 100 MB on a small one.
+- **Textures**, in pages of 2048 x 2048 (11 MB): 22, or 44 at half the size on a small card. A battle at Mokra wants 5 to 13.
+
+`src/render/shelf.hpp` decides who gets a place: worth is the pixels a thing covers; what is wanted takes the place of something worth less than
+half as much; out of sight, worth halves every 0.7 s. What lies in one piece or on one page is set by `tools/assets/groups`: things that are met
+together stand together, so give a new family of models its line there.
+
+- Each `--shot` says how many pieces and pages it wanted and how many had no room; in a script for `--play`, `models` fails if there was one.
+- `WW2_PAGES=4` tries it with little room, `WW2_FAR=1` as if the file came from a server. `--rain 5` sets a wet sky for pictures.
+- The file has version 3; the engine also reads version 2, whose shapes are one piece.
+
 ## What there is and what is wanted
 
 `tools/assets/state` compares the packed file with what the game asks for: the names in `enum Model`, the weapons and vehicles of the orders of battle

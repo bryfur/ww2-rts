@@ -1,6 +1,6 @@
 // "If it came to war tonight": what could march at once, in four days, in two weeks and in a month, beside what the others could; and what is
-// missing. Ours is counted unit by unit as the order to mobilise would bring them (Campaign::callUp), the others' by what is known of their
-// waves, rounded. Nothing here is a forecast of a war.
+// missing. Counted unit by unit as the order to mobilise would bring them (Campaign::callUp); of the others rounded to five, as our staff
+// reckons them. Whoever would stand by one of them, our diplomats say. Nothing here is a forecast of a war.
 #include "sound/cue.hpp"
 #include "ui.hpp"
 #include <algorithm>
@@ -10,8 +10,9 @@ using namespace campaign;
 constexpr int kDays[] = {0, 4, 14, 30};
 struct Could { float by[4] = {}; float all = 0; };
 
-static float share(const Campaign& c, const Unit& u) { return c.types[size_t(u.type)].men >= 9000 ? 1.0f : 0.5f; }        // two brigades count as one
-static Could ours(const Campaign& c, uint8_t n) {
+static float share(const Campaign& c, const Unit& u) { const int men = c.types[size_t(u.type)].men; return men >= 9000 ? 1.0f : std::clamp(float(men) / 9000, 0.1f, 0.5f); }        // two brigades count as one, a regiment as what it is
+// Who has been called up comes when he is ready; the waves that have not would begin tonight.
+static Could army(const Campaign& c, uint8_t n) {
     Could o;
     std::vector<const Wave*> waves;
     for (auto& w : c.waves) if (w.nation == n) waves.push_back(&w);
@@ -29,31 +30,30 @@ static Could ours(const Campaign& c, uint8_t n) {
     }
     return o;
 }
-static Could theirs(const Campaign& c, uint8_t n) {
-    Could o;
-    const int age = c.war(n) ? std::max(0, c.warAge() / 24) : 0;             // at war the order was given; how far it has come is reckoned from that day
-    for (auto& w : c.waves) if (w.nation == n) {
-        const int first = w.first / 2, last = std::max(first + 1, w.last / 2);
-        o.all += float(w.divisions);
-        for (int k = 0; k < 4; ++k) o.by[k] += float(w.divisions) * std::clamp(float(kDays[k] + age - first) / float(last - first), 0.0f, 1.0f);
-    }
-    return o;
-}
-
 void Ui::tonightSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, s), w = 620 * s;
-    const Could we = ours(c, g.nation);
+    const Could we = army(c, g.nation);
     // Our neighbours and whoever is at war with us; the strongest first.
     struct Row { uint8_t nation; Could could; };
     std::vector<Row> others;
     std::vector<uint8_t> beside(c.nations.size());
     for (int k : c.ground->landCells) if (c.owner[size_t(k)] == g.nation) for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(k, d); q >= 0 && c.owner[size_t(q)] < beside.size()) beside[c.owner[size_t(q)]] = 1;
-    for (size_t n = 1; n < c.nations.size(); ++n) if (int(n) != g.nation && !c.nations[n].fallen && (beside[n] || c.enemies(g.nation, uint8_t(n)) || c.nations[n].name == "United Kingdom" || c.nations[n].name == "Soviet Union")) if (const Could o = theirs(c, uint8_t(n)); o.all > 0) others.push_back({uint8_t(n), o});
+    for (size_t n = 1; n < c.nations.size(); ++n) if (int(n) != g.nation && !c.nations[n].fallen && (beside[n] || c.enemies(g.nation, uint8_t(n)) || c.nations[n].name == "United Kingdom" || c.nations[n].name == "Soviet Union")) if (const Could o = army(c, uint8_t(n)); o.all > 0) others.push_back({uint8_t(n), o});
     std::stable_sort(others.begin(), others.end(), [](auto& a, auto& b) { return a.could.by[2] > b.could.by[2]; });
     if (others.size() > 8) others.resize(8);
     float most = we.all;
     for (auto& o : others) most = std::max(most, o.could.all);
+    // Who would fight for them, asked once an hour.
+    if (helpsAt_ != c.hour) {
+        helpsAt_ = c.hour, helps_.clear();
+        for (auto& o : others) if (!c.enemies(g.nation, o.nation) && !c.friends(g.nation, o.nation)) {
+            std::string who;
+            const auto all = c.wouldFight(g.nation, o.nation);
+            for (size_t i = 0; i < all.size(); ++i) who += (i == 0 ? "" : i + 1 == all.size() ? " and " : ", ") + the(c.nations[all[i]].name);
+            if (!who.empty()) helps_[o.nation] = "If we attack it: war with " + who + " as well.";
+        }
+    }
     // What is missing, by number.
     std::vector<std::pair<std::string, std::string>> lacks;
     int64_t men = 0, full = 0, load = 0, petrol = 0;
@@ -70,7 +70,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
         lacks.push_back({"Shells", say("the depots fill all columns %.1f times", double(shells) / double(load))});
         if (petrol > 0) lacks.push_back({"Petrol", say("the stores fill all tanks and lorries %.0f times", double(fuel) / double(petrol))});
     }
-    const float row = 25 * s, h = (152 + 2) * s + float(others.size() + 1) * row + float(lacks.size()) * 19 * s + 74 * s;
+    const float row = 25 * s, h = (152 + 2) * s + float(others.size() + 1) * row + float(lacks.size()) * 19 * s + 74 * s + float(helps_.size()) * 15 * s;
     const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(std::max(8 * s, p.v.h / 2 - h / 2));
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 45));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
@@ -98,10 +98,13 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     };
     line(c.nations[g.nation].name, we, false, kBlue);
     p.t.box(x, y + 4 * s, e, y + 4 * s + l, kRule), y += 8 * s;
-    for (auto& o : others) line(c.nations[o.nation].name, o.could, true, c.enemies(g.nation, o.nation) ? kRed : kInk);
-    p.sign(x, y + 14 * s, "The others by what is known of their call-up, as if it began tonight. Who has begun already is ahead of it.", 12, kFaint), y += 34 * s;
+    for (auto& o : others) {
+        line(c.nations[o.nation].name, o.could, true, c.enemies(g.nation, o.nation) ? kRed : kInk);
+        if (auto it = helps_.find(o.nation); it != helps_.end()) p.sign(x + 12 * s, y + 7 * s, it->second, 12, kRed), y += 15 * s;
+    }
+    p.sign(x, y + 14 * s, "The others as our staff reckons them. Whoever has not called up yet would begin tonight.", 12, kFaint), y += 34 * s;
     p.t.box(x, y - 10 * s, e, y - 10 * s + l, kRule);
     for (auto& [what, how] : lacks) p.sign(x, y + 8 * s, what, 13.5f), p.type(from, y + 8 * s, how, 13), y += 19 * s;
-    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this] { tonight_ = false; }, kInk, "tonight:away");
+    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this] { sound::play(sound::Cue::Slide), tonight_ = false; }, kInk, "tonight:away");
 }
 }  // namespace ui

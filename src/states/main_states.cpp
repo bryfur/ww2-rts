@@ -6,6 +6,7 @@
 //   states --leaning 0                   without the leaning towards history's months
 //   states --start 1939-09-01            the other start
 //   states --shake 8                      every aim moved by up to so many points, anew for each world: how much hangs on the fitting
+//   states --even 20                      no fitting: every claim of the Chancellery has this same aim
 #include "rough.hpp"
 #include <array>
 #include <atomic>
@@ -83,7 +84,7 @@ std::string date(int day) { const auto d = calendar::dateOf(day); return std::to
 
 int main(int argc, char** argv) {
     std::string folder = "data/states", start = "1936-01-01", why;
-    int shake = 0, runs = 0, threads = 4, until = calendar::dayOf(1942, 1, 1), leaning = 100;
+    int shake = 0, even = -1, runs = 0, threads = 4, until = calendar::dayOf(1942, 1, 1), leaning = 100;
     uint64_t seed = 1;
     bool all = false, series = false;
     Road road;
@@ -99,16 +100,18 @@ int main(int argc, char** argv) {
         else if (a == "--leaning") leaning = std::atoi(value().c_str());
         else if (a == "--start") start = value();
         else if (a == "--data") folder = value();
+        else if (a == "--even") even = std::atoi(value().c_str());
         else if (a == "--shake") shake = std::atoi(value().c_str());
         else if (a == "--all") all = true;
         else if (a == "--series") series = true;
-        else return fprintf(stderr, "states [--runs N [--threads T] [--series]] [--seed S] [--until DATE] [--why DATE] [--road history|refuse|munich|strike38|noprague] [--leaning P] [--start ID] [--all] [--data DIR]\n"), 2;
+        else return fprintf(stderr, "states [--runs N [--threads T] [--series]] [--seed S] [--until DATE] [--why DATE] [--road history|refuse|munich|strike38|noprague] [--leaning P] [--shake N] [--even N] [--start ID] [--all] [--data DIR]\n"), 2;
     }
     auto data = std::make_shared<Data>();
     std::string error;
     int from = 0;
     int64_t strong[kPowers] = {}, grows[kPowers] = {};
     if (!calendar::read(start.c_str(), from) || !read(folder, start, *data, error) || !Rough::numbers(folder, *data, strong, grows, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    if (even >= 0) for (auto& a : data->acts) if (a.what == Row::Claim && a.power == data->power("DE")) a.aim = even;
     std::shared_ptr<const Data> d = data;
 
     if (!why.empty()) {

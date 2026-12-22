@@ -18,8 +18,10 @@ public:
     std::function<void(const SDL_Event&)> send;
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
+    std::function<void(int&, int&, int&)> rooms;                // pieces and pages of models that the last picture wanted, and how many had no room
     std::function<void(double dist)> zoom;                      // glide
     std::function<void(const std::string&, int, int, double, double)> film;
+    std::function<void(const std::string&, double x, double y, double dist, double yaw, double tilt, double from)> arrive;
 
     // True if every expectation was met.
     bool play(const std::string& file, Game& g) {
@@ -97,6 +99,12 @@ public:
                 }
                 printf("%s still: %s by %.2f\n", most < 0.6f ? "ok     " : "MOVES  ", worst.c_str(), most), good_ &= most < 0.6f;
             } else if (what == "shot") shot(a.at(0));
+            else if (what == "models") {                        // all in the picture is as fine as it should be; `models loose` only says it
+                int pieces = 0, pages = 0, starved = 0;
+                run(1), rooms(pieces, pages, starved);
+                printf("%s models: %d pieces and %d pages wanted, %d without room\n", starved ? "COARSE " : "ok     ", pieces, pages, starved);
+                good_ &= !starved || (!a.empty() && a[0] == "loose");
+            }
             // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
             else if (what == "look") {
                 std::string who = a.at(0);
@@ -122,7 +130,7 @@ public:
                     }
                     continue;
                 }
-                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
+                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff" || who == "gate" || who == "drill" || who == "stables" || who == "garage" || who == "range";      // behind the front and in the barracks, whoever is nearest
                 if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
@@ -148,7 +156,7 @@ public:
                         }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
                         if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
-                        const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                        const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]) + (c.men ? 0 : 1e6);       // who is indoors only if nobody is out
                         if (d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {
                         double left = t.before + (t.now - t.before) * double(t.between) - 100;
@@ -159,11 +167,11 @@ public:
                         if (d < best) best = d, bx = l[k - 1].first + (l[k].first - l[k - 1].first) * left / len, by = l[k - 1].second + (l[k].second - l[k - 1].second) * left / len, name = "a train of " + t.name + ", " + (t.now == t.before ? "standing" : "under way");
                     }
                     if (best > 1e17) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
-                    printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
+                    printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3)), there_[0] = bx, there_[1] = by;
                     // From near by they keep to the road, which may be 300 m from where the war has them.
                     for (int twice = 0; twice < 2 && company >= 0; ++twice) {
                         run(0.3);
-                        for (auto& h : g.heard) if (h.key == stand && size_t(company) < h.troops.size() && h.troops[size_t(company)].id >= 0) look(h.x + double(h.troops[size_t(company)].x) + opt(4), h.y + double(h.troops[size_t(company)].y) + opt(5), opt(1), opt(2), opt(3));
+                        for (auto& h : g.heard) if (h.key == stand && size_t(company) < h.troops.size() && h.troops[size_t(company)].id >= 0) there_[0] = h.x + double(h.troops[size_t(company)].x), there_[1] = h.y + double(h.troops[size_t(company)].y), look(h.x + double(h.troops[size_t(company)].x) + opt(4), h.y + double(h.troops[size_t(company)].y) + opt(5), opt(1), opt(2), opt(3));
                     }
                     continue;
                 }
@@ -188,6 +196,26 @@ public:
                         if (!found) run(1 / 60.0);
                     }
                     if (!found) printf("NOBODY thrown\n"), good_ = false;
+                    continue;
+                }
+                if (who == "ruins" || who == "rubble") {        // a company that lies among ruins; rubble: that drives there on tracks. Three hours of the game at most
+                    const double until = g.minutes() + 180, side = map::tileSize(map::kThings);
+                    float best = 1e9f;
+                    double x = 0, y = 0, cx_ = 0, cy_ = 0;
+                    std::string found;
+                    while (best > 1e8f && g.minutes() < until && !g.paused) {
+                        for (int q = 0; q < 30; ++q) run(1 / 60.0);
+                        for (const Stand& t : g.stands) for (const auto& c : t.now->companies) {
+                            if (c.gone() || (c.side != g.player && !g.everything && c.seen < 600) || (who == "rubble") != (sim::types[c.type].branch == sim::Branch::Tank) || (who == "rubble" && !c.moving) || (who == "ruins" && c.moving)) continue;
+                            const double cx = t.scene.x + c.x / 10.0, cy = t.scene.y + c.y / 10.0;
+                            for (const auto& [k, l] : g.left) for (const auto& r : l->ruins) {
+                                const double rx = map::kX0 + double(uint32_t(k)) * side + double(r.x), ry = map::kY0 + double(k >> 32) * side + double(r.y);
+                                if (const float d = float(std::hypot(rx - cx, ry - cy)); d < (a.size() > 4 ? std::atof(a[4].c_str()) : 60) && d < best) best = d, x = rx, y = ry, found = c.name + ", " + std::to_string(c.men) + " men, state " + std::to_string(int(c.state));
+                            }
+                        }
+                    }
+                    if (best > 1e8f) printf("NOBODY among ruins\n"), good_ = false;
+                    else map::unproject(x, y, cx_, cy_), printf("%s, %.0f m from a ruin, at %.4f:%.4f\n", found.c_str(), double(best), cx_, cy_), look(x, y, opt(1), opt(2), opt(3));
                     continue;
                 }
                 if (who == "bridge") {                          // where a bridge has just been blown; a day of the game at most
@@ -280,7 +308,14 @@ public:
                 printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
                 if (wrong || !there || (!a.empty() && a[0] == "none" && shown)) good_ = false;       // none: while there is no war
             } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
-            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()), a.size() > 3 ? std::atof(a[3].c_str()) : 0, a.size() > 4 ? std::atof(a[4].c_str()) : 0);      // so many pictures, one every so many sixtieths of a second
+            else if (what == "arrive") {                        // there at one stroke, and what the player sees of it in the next seconds, by the clock on the wall: NAME LONGITUDE:LATITUDE DISTANCE BEARING TILT [FROM]; "there" is the company looked at last. FROM: glides in from that distance
+                double lon = 0, lat = 0, x_, y_;
+                if (a.size() > 1 && (a[1] == "there" || std::sscanf(a[1].c_str(), "%lf:%lf", &lon, &lat) == 2)) {
+                    auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
+                    if (a[1] == "there") x_ = there_[0], y_ = there_[1]; else map::project(lon, lat, x_, y_);
+                    at_[0] = x_, at_[1] = y_, arrive(a[0], x_, y_, opt(2), opt(3), opt(4), opt(5));
+                }
+            } else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()), a.size() > 3 ? std::atof(a[3].c_str()) : 0, a.size() > 4 ? std::atof(a[4].c_str()) : 0);      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double" || what == "try") {               // try: a click, if the interface shows it
                 if (what == "try" && std::none_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); })) continue;
@@ -354,7 +389,7 @@ private:
     float x_ = 0, y_ = 0;
     SDL_MouseButtonFlags buttons_ = 0;
     SDL_Keymod held_ = SDL_KMOD_NONE;
-    double at_[2] = {};                                         // where "look LONGITUDE:LATITUDE" went last
+    double there_[2] = {}, at_[2] = {};                                         // where "look LONGITUDE:LATITUDE" went last
     bool good_ = true;
 };
 }  // namespace app

@@ -1,6 +1,6 @@
 # finish([collections], family): from modelled objects to a file for the packer: applies modifiers, unwraps, bakes, reduces
 # what levels are missing, checks, writes out/assets/<family>/<name>.wm, and draws the sheet beside it (<name>.png).
-import bpy, os, sys, json, math, time, hashlib
+import bpy, os, sys, json, math, time, hashlib, tempfile
 import numpy as np
 from mathutils import Vector, Matrix
 from . import scene, parts, bake, levels, bc7
@@ -202,10 +202,16 @@ def remember(outputs):
     path = os.path.join(root, 'out', 'assets', 'made', '.'.join([os.path.relpath(script, os.path.join(root, 'tools', 'assets')).replace('/', '.')] + own) + '.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     remember.outputs += [os.path.relpath(o, root) for o in outputs]
+    # A script that somebody changed while this ran was not the one that made it: no number, so that it is made again.
+    def number(u): return hashlib.sha256(open(u, 'rb').read()).hexdigest() if os.path.getmtime(u) < STARTED else 'changed while this was made'
     with open(path, 'w') as f:
         json.dump({'script': os.path.relpath(script, root), 'version': VERSION, 'draft': DRAFT, 'good': not problems, 'remarks': remarks, 'outputs': remember.outputs,
-                   'files': {os.path.relpath(u, root): hashlib.sha256(open(u, 'rb').read()).hexdigest() for u in sorted(used)}}, f, indent=1)
+                   'files': {os.path.relpath(u, root): number(u) for u in sorted(used)}}, f, indent=1)
 remember.outputs, remember.more = [], []
+def started():
+    # by the clock of the disk the scripts are on, which is another machine's
+    with tempfile.NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(__file__)), prefix='.now') as f: f.write(b'0'); f.flush(); os.fsync(f.fileno()); return os.path.getmtime(f.name)
+STARTED = started()
 
 def fingerprint(models, settings, paint=False):
     """A number of everything that goes into the bake: shapes, places, properties, materials. The same number, the same file.

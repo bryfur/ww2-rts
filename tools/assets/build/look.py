@@ -53,11 +53,19 @@ def parade(M, name, gap, across, tilt=30, yaw=-20, w=1900, h=1100, level=0, dist
     with open(f'{OUT}/{name}.txt', 'w') as f:
         for c, q in zip(M, at): v = world_to_camera_view(bpy.context.scene, cam, Vector((q[0], q[1] - gap * .42, 0))); f.write(f'{v.x:.4f} {1 - v.y:.4f} {c.name} {len(bpy.data.objects[c.name + "_0"].data.polygons)}\n')
     clear()
-if __name__ == '__main__':
-    a = sys.argv[sys.argv.index('--') + 1:]; stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(a[0]).build(a[1].split(',') if a[1] != 'all' else None)
+def job(module, names, what):
+    stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(module).build(names.split(',') if names != 'all' else None)
     for c in M.values():
         for o in c.all_objects: o.hide_render = True
-    if 'parade' in a[2]: g = a[2].split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
+    if 'parade' in what: g = what.split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
     for c in M.values():
-        if 'views' in a[2]: views(c)
-        if 'levels' in a[2]: levels(c)
+        if 'views' in what: views(c)
+        if 'levels' in what: levels(c)
+if __name__ == '__main__':                                              # several jobs in one run: MODULE MODELS WHAT + MODULE MODELS WHAT ...
+    a = ' '.join(sys.argv[sys.argv.index('--') + 1:])
+    for q in a.split('+'):
+        w = q.split()
+        if w[0] == 'paint': import tex; tex.paint(os.getcwd() + '/out/assets/build'); [bpy.data.images.remove(i) for i in list(bpy.data.images) if i.name.startswith('build')]
+        elif w[0] == 'run': sys.argv[sys.argv.index('--') + 1:] = w[2:]; exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/' + w[1]).read(), w[1], 'exec'), {'__file__': os.path.abspath(__file__), '__name__': '__main__'})
+        else: bpy.ops.wm.read_factory_settings(use_empty=True); job(*w)
+        print('done', q, flush=True)

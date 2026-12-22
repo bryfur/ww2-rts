@@ -148,32 +148,40 @@ void main() {
     float close = 1.0 - smoothstep(5.0, 20.0, foot), steep = length(g);
     Field field = Field(0u, 99.0, vec2(0));
     if (close > 0.0 && a.z + b.x > 0.01) field = fieldAt(w, f, fieldKind);
-    vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.38, 0.43, 0.21), vec3(0.47, 0.47, 0.26), n1);
-    float dead = 1.0 - smoothstep(3.6, 5.0, frame.season) + smoothstep(10.5, 12.0, frame.season);         // winter grass
-    green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
-    if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
-    if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close);         // each meadow grazed or mown in its own time
-    green = mix(green, vec3(0.47, 0.44, 0.27), smoothstep(0.55, 0.85, n2 * 0.6 + n3 * 0.4) * 0.5 * (1.0 - smoothstep(1.0, 6.0, foot)));      // dry patches
-    float blades = foot < 0.35 ? noise(w, f, 1, 33u, foot) : 0.5;
-    vec3 grass = srgb(green) * vary * (0.86 + 0.28 * blades);
-    // Above the trees: thin turf, then rock and scree on what is steep.
-    float alp = smoothstep(style == NORTH ? 700.0 : 1700.0, style == NORTH ? 1200.0 : 2500.0, high_ + 300.0 * (n1 - 0.5));
-    vec3 rock = srgb(mix(vec3(0.44, 0.42, 0.39), vec3(0.56, 0.54, 0.50), n2)) * (0.8 + 0.4 * n3);
-    grass = mix(grass, srgb(vec3(0.46, 0.44, 0.31)) * vary, alp * 0.7);
-    grass = mix(grass, rock, smoothstep(0.65, 1.1, steep + 0.35 * (n2 - 0.5) + 0.25 * alp) * 0.9);
+    // What has no share in a pixel is not worked out: most have one or two kinds of ground.
+    vec3 rock = vec3(0), grass = vec3(0), wood = vec3(0), crop = vec3(0), town = vec3(0), bare = vec3(0), marsh = vec3(0);
+    if (b.x + b.y > 0.0) rock = srgb(mix(vec3(0.44, 0.42, 0.39), vec3(0.56, 0.54, 0.50), n2)) * (0.8 + 0.4 * n3);
+    if (b.x > 0.0) {
+        vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.38, 0.43, 0.21), vec3(0.47, 0.47, 0.26), n1);
+        float dead = 1.0 - smoothstep(3.6, 5.0, frame.season) + smoothstep(10.5, 12.0, frame.season);         // winter grass
+        green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
+        if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
+        if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close);         // each meadow grazed or mown in its own time
+        green = mix(green, vec3(0.47, 0.44, 0.27), smoothstep(0.55, 0.85, n2 * 0.6 + n3 * 0.4) * 0.5 * (1.0 - smoothstep(1.0, 6.0, foot)));      // dry patches
+        float blades = foot < 0.35 ? noise(w, f, 1, 33u, foot) : 0.5;
+        grass = srgb(green) * vary * (0.86 + 0.28 * blades);
+        // Above the trees: thin turf, then rock and scree on what is steep.
+        float alp = smoothstep(style == NORTH ? 700.0 : 1700.0, style == NORTH ? 1200.0 : 2500.0, high_ + 300.0 * (n1 - 0.5));
+        grass = mix(grass, srgb(vec3(0.46, 0.44, 0.31)) * vary, alp * 0.7);
+        grass = mix(grass, rock, smoothstep(0.65, 1.1, steep + 0.35 * (n2 - 0.5) + 0.25 * alp) * 0.9);
+    }
     // Woods. From afar the crowns; close up the floor under them.
-    float stand = noise(w, f, 700, 9u, foot);
-    vec3 leafy = mix(vec3(0.22, 0.29, 0.13), vec3(0.28, 0.33, 0.15), n1), needle = mix(vec3(0.15, 0.22, 0.13), vec3(0.20, 0.27, 0.15), n1);
-    leafy = mix(leafy, mix(vec3(0.42, 0.33, 0.12), vec3(0.36, 0.22, 0.11), n2), turned(frame.season) * 0.75);
-    leafy = mix(vec3(0.24, 0.215, 0.185), leafy, leaves(frame.season));
-    vec3 wood = srgb(mix(leafy, needle, smoothstep(0.95, 0.05, stand * 0.8 + 0.6 - needles)));
-    float crowns = noise(w, f, 10, 6u, foot) * 0.5 + noise(w, f, 6, 8u, foot) * 0.5;
-    wood *= 0.80 + 0.35 * n2;
-    wood *= mix(1.0, 0.30 + 1.45 * smoothstep(0.28, 0.72, crowns), smoothstep(0.8, 1.5, foot));
-    vec3 floor_ = srgb(mix(vec3(0.26, 0.24, 0.15), vec3(0.24, 0.28, 0.14), n2)) * (0.7 + 0.6 * n3);
-    wood = mix(floor_, wood, smoothstep(0.6, 1.5, foot));
-    float gold = smoothstep(6.4, 7.4, frame.season) * (1.0 - smoothstep(10.0, 11.0, frame.season)), sprout = smoothstep(3.8, 5.0, frame.season) * (1.0 - gold);
-    vec3 crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.52, 0.49, 0.30), vec3(0.57, 0.50, 0.32), n0), gold)) * (0.9 + 0.2 * n1);
+    if (a.y > 0.0) {
+        float stand = noise(w, f, 700, 9u, foot);
+        vec3 leafy = mix(vec3(0.22, 0.29, 0.13), vec3(0.28, 0.33, 0.15), n1), needle = mix(vec3(0.15, 0.22, 0.13), vec3(0.20, 0.27, 0.15), n1);
+        leafy = mix(leafy, mix(vec3(0.42, 0.33, 0.12), vec3(0.36, 0.22, 0.11), n2), turned(frame.season) * 0.75);
+        leafy = mix(vec3(0.24, 0.215, 0.185), leafy, leaves(frame.season));
+        wood = srgb(mix(leafy, needle, smoothstep(0.95, 0.05, stand * 0.8 + 0.6 - needles)));
+        float crowns = noise(w, f, 10, 6u, foot) * 0.5 + noise(w, f, 6, 8u, foot) * 0.5;
+        wood *= 0.80 + 0.35 * n2;
+        wood *= mix(1.0, 0.30 + 1.45 * smoothstep(0.28, 0.72, crowns), smoothstep(0.8, 1.5, foot));
+        vec3 floor_ = srgb(mix(vec3(0.26, 0.24, 0.15), vec3(0.24, 0.28, 0.14), n2)) * (0.7 + 0.6 * n3);
+        wood = mix(floor_, wood, smoothstep(0.6, 1.5, foot));
+    }
+    if (a.z > 0.0) {
+        float gold = smoothstep(6.4, 7.4, frame.season) * (1.0 - smoothstep(10.0, 11.0, frame.season)), sprout = smoothstep(3.8, 5.0, frame.season) * (1.0 - gold);
+        crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.52, 0.49, 0.30), vec3(0.57, 0.50, 0.32), n0), gold)) * (0.9 + 0.2 * n1);
+    }
     float furrow = 0.0;
     if (close > 0.0 && a.z + b.x > 0.01) {
         float baulk = (1.0 - smoothstep(0.6, 0.6 + max(foot, 0.5), field.edge)) * clamp(2.5 / max(foot, 0.01), 0.0, 1.0);
@@ -186,14 +194,20 @@ void main() {
             crop = mix(crop, h, line_ * 0.85); grass = mix(grass, h, line_ * 0.85);
         }
     }
-    float yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3) : 0.45;
-    vec3 town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3), yard);
-    vec3 bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
-    if (style == SOUTH && high_ > 60.0) bare = mix(bare, srgb(vec3(0.60, 0.51, 0.38)) * vary, 0.6);
-    vec3 marsh = srgb(mix(vec3(0.33, 0.37, 0.21), vec3(0.45, 0.43, 0.27), n2 * 0.6 + n1 * 0.4)) * vary;
-    float pool = smoothstep(0.66, 0.72, n2 * 0.55 + n1 * 0.45) * (1.0 - smoothstep(20.0, 60.0, foot));             // open water between the reeds
-    a.x += b.w * pool; b.w *= 1.0 - pool;
-    marsh = mix(marsh, srgb(vec3(0.52, 0.49, 0.30)), smoothstep(0.55, 0.66, n2 * 0.55 + n1 * 0.45) * 0.6);          // reeds round the pools
+    if (a.w > 0.0) {
+        float yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3) : 0.45;
+        town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3), yard);
+    }
+    if (b.y > 0.0) {
+        bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
+        if (style == SOUTH && high_ > 60.0) bare = mix(bare, srgb(vec3(0.60, 0.51, 0.38)) * vary, 0.6);
+    }
+    if (b.w > 0.0) {
+        marsh = srgb(mix(vec3(0.33, 0.37, 0.21), vec3(0.45, 0.43, 0.27), n2 * 0.6 + n1 * 0.4)) * vary;
+        float pool = smoothstep(0.66, 0.72, n2 * 0.55 + n1 * 0.45) * (1.0 - smoothstep(20.0, 60.0, foot));             // open water between the reeds
+        a.x += b.w * pool; b.w *= 1.0 - pool;
+        marsh = mix(marsh, srgb(vec3(0.52, 0.49, 0.30)), smoothstep(0.55, 0.66, n2 * 0.55 + n1 * 0.45) * 0.6);          // reeds round the pools
+    }
     vec3 snow = vec3(0.86, 0.89, 0.93) * (0.93 + 0.1 * n1);
     vec3 ground = a.y * wood + a.z * crop + a.w * town + b.x * grass + b.y * bare + b.z * snow + b.w * marsh;
     float landShare = 1.0 - a.x;

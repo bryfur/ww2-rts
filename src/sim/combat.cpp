@@ -35,7 +35,7 @@ uint32_t Battle::rule(const std::string& n) {
 }
 
 float Battle::unit(uint32_t id, int purpose, int k) const {
-    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(tick) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
+    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(since()) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
 }
 float Battle::chance(uint32_t id, int purpose, int k) const {
     return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + 77) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
@@ -163,7 +163,7 @@ void Battle::look() {
         if (t.knownTick < 0) w.known.push_back(w.turn[k]);
         t.knownTick = tick;
         if (t.seen >= 600) { t.knownX = t.x, t.knownY = t.y, t.knownAs = t.type; continue; }
-        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));     // suspected: within a few hundred metres
+        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(since() / 30));     // suspected: within a few hundred metres
         t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
     }
     // Patrols: who lies within two or three kilometres of the enemy for hours, by night as well, sends some men to find out where

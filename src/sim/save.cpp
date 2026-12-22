@@ -7,11 +7,11 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 shelled ground
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 4;
+    int version = 5;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -47,6 +47,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); }); };
 
     a.text(scene), all(tick, seed, without);
+    if (a.version >= 4) a.number(begins);
     a.list(companies, [&](Company& c) {
         a.text(c.name);
         all(c.id, c.type, c.battalion, c.side, c.x, c.y, c.faceX, c.faceY, c.men, c.start, c.reserve, c.captured, c.kills, c.suppression, c.cohesion, c.fatigue, c.experience, c.dug, c.seen);
@@ -105,7 +106,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         a.list(landing, [&](Hit& t) { all(t.shooter, t.target, t.weapon, t.kind, t.wrecked, t.crew, t.in); });
     }
     auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
-    if (a.version >= 4) a.list(torn, [&](Torn& t) { all(t.x, t.y, t.count[0], t.count[1], t.count[2], t.lit); });
+    if (a.version >= 5) a.list(torn, [&](Torn& t) { all(t.x, t.y, t.count[0], t.count[1], t.count[2], t.lit); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
     for (Tally& t : tally) count(t);
@@ -160,13 +161,13 @@ std::vector<uint8_t> Battle::save() const {
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '4') return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '5') return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '4') return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '5') return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;

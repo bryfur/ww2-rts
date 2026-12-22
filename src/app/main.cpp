@@ -1,5 +1,6 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
 #include "game.hpp"
+#include "campaign/campaign.hpp"
 #include "labels.hpp"
 #include "map/memory.hpp"
 #include "play.hpp"
@@ -30,7 +31,7 @@ struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
-    double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
+    double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
@@ -88,7 +89,7 @@ private:
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
-    bool details_ = false;
+    bool details_ = false, shown_ = false;
     Clock::time_point last_{};
     double told_ = 0;                                   // when `targets` was written
     void tell();
@@ -120,7 +121,7 @@ void App::render(float dt, bool text) {
     cam_.eye(ex, ey, ez);
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
-    const double hours = opt_.hour >= 0 ? opt_.hour : game_.minutes() / 60;
+    const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt);
     gpu_.stamp("stream");
@@ -286,7 +287,7 @@ int App::play() {                                       // sixty frames to the s
         for (int i = 0; i < n * every; ++i) {
             frame(true);
             char at[160];
-            snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now());
+            snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f, cpu %.2f gpu %.2f ms", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now(), cpuMs_, gpu_.gpuMs);
             puts(at);
             if (i % every == 0) snprintf(at, sizeof at, "shots/film/%s.%03d.png", name.c_str(), i / every), save(at);
         }
@@ -389,9 +390,10 @@ int App::run(const Options& o) {
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
+    { const campaign::Start s = campaign::readStarts(campaign::findFiles("."))[0]; game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day); }
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
-    else layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
+    else layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
@@ -412,7 +414,7 @@ int App::run(const Options& o) {
     else if (!o.play.empty()) result = play();
     else {
 #ifdef __EMSCRIPTEN__
-        puts("playing");                                // the page takes its curtain away
+        puts("playing");
         // The browser calls us for each frame, so that it can show the last one and hand over keys and clicks between them.
         emscripten_set_main_loop_arg([](void* a) { if (static_cast<App*>(a)->step()) emscripten_cancel_main_loop(), puts("over"); }, this, 0, false);
         return 0;
@@ -441,7 +443,10 @@ bool App::step() {                                      // of the real game, wit
             fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
-    if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { weather_.rest(); });
+#ifdef __EMSCRIPTEN__
+    if (!shown_ && gpu_.frame > 3 && (terrain_.settled() || time_ > 15)) shown_ = true, puts("shown"), fflush(stdout);          // the page takes its curtain away
+#endif
+    if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { map::later = true, weather_.rest(); });
     if (opt_.tell > 0) tell();
     if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
     return quit;

@@ -317,7 +317,7 @@ def patch(p, o, put, mat, up=True, n=3):
     with p.levels(0, 1): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
 
 
-def on_wing(wing, side=1, lift=.012): return lambda k: (lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)), side > 0
+def on_wing(wing, side=1, lift=.017): return lambda k: (lambda u, v: (u, v, wing.top(u, v, side) + side * lift * k)), side > 0
 def on_body(hw, s, lift=.010): return lambda k: (lambda u, v: (u, s * (hw(u, v) + lift * k), v)), s < 0
 def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * k), v)), s < 0
 
@@ -325,7 +325,7 @@ def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * 
 def disc(p, where, c, rings, n=14):
     """A roundel: rings = [(radius, material)...] from the outside in."""
     put, up = where
-    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2)
+    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3)
 
 
 def star(p, where, c, r, mat='star', rim=None, turn=0):

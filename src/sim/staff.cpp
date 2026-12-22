@@ -80,7 +80,7 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
 Battle Battle::believed(Side side) const {
     Battle b;
     b.ground = ground, b.companies = companies, b.battalions = battalions, b.rail = rail, b.weather = weather, b.smokes = smokes;
-    b.tick = tick, b.seed = seed, b.without = without, b.beats = 1;                          // map games are played in whole minutes
+    b.tick = tick, b.begins = begins, b.seed = seed, b.without = without, b.beats = 1;                          // map games are played in whole minutes
     for (const FireTask& f : fires) if (f.side == side) b.fires.push_back(f);
     for (const Strike& s : strikes) if (s.side == side && s.tick >= tick) b.strikes.push_back(s);
     // The enemy's own list goes; what is known of him comes back in as strangers.
@@ -114,7 +114,7 @@ Battle Battle::believed(Side side) const {
 }
 
 int Battle::lay(const Headquarters& h, int index, const Option& plan, int game) {
-    seed = seed * 1000003 + uint64_t(tick) * 31 + uint64_t(index * 64 + game);      // the same luck for every plan
+    seed = seed * 1000003 + uint64_t(since()) * 31 + uint64_t(index * 64 + game);      // the same luck for every plan
     int until = tick + 120;
     for (size_t k = 0; k < plan.tasks.size(); ++k) {
         auto& [n, t] = plan.tasks[k];

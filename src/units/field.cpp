@@ -103,7 +103,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     o.aim = c.target >= 0 ? std::atan2(float(b.companies[size_t(c.target)].y - c.y), float(b.companies[size_t(c.target)].x - c.x)) : before && t.quiet < 8 ? p.aim : o.face;
 
     const Travel how = t.cast->travel;
-    const bool guns = ty.branch == Branch::Artillery || ty.branch == Branch::AntiTank;
+    const bool guns = ty.branch == Branch::Artillery || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir;
     if (how == Travel::Rail) o.form = Line;
     else if (o.moving && !o.assault && !o.fleeing && c.state == State::Ready && (before && p.form == Column ? t.quiet > 0 : (o.step > float(ty.assault) * 1.2f && t.quiet > 0.99f) || t.quiet > 12)) o.form = Column;
     else if (!o.moving && !c.path.empty() && t.quiet > 3 && (quiet || (before && p.form == Column))) o.form = Column;       // a halt on the way
@@ -227,8 +227,10 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
     const bool again = p;
     if (p) {
         o.road = p->road, o.back = p->back, o.was = p->here;
-        float along;
-        o.road.point(t.mid, &along);
+        // Where the road leads, over the next two hundred metres: in a hairpin it points backwards for a moment, and nobody turns about for that.
+        const Spot at = o.road.point(t.mid), on = o.road.point(t.mid + 220);
+        float along = std::atan2(on.y - at.y, on.x - at.x);
+        if (hyp(on.x - at.x, on.y - at.y) < 60) o.road.point(t.mid, &along);
         if (std::cos(o.face - along) < -0.4f) {                 // about turn: the rear leads
             const float l = o.road.length();
             o.road.turn(), o.was = l - o.was, t.mid = l - t.mid, t.lag = -t.lag, o.back = !o.back, o.turned = true;
@@ -238,8 +240,10 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         ahead.nearest(end, 0, ahead.length(), &off);
         if (off > 330 || o.turned) o.road.cut(0, std::max(t.mid, o.was) + half + 15);      // its orders lead elsewhere now
         grow(o.road, std::max(t.mid, o.was) + need + o.step * 2 + 200);
-        t.mid = std::max(t.mid, o.road.nearest(me, t.mid, t.mid + o.step * span_ * 1.6f + 40, &off));
-        if (off > 400) p = nullptr;                             // it has lost its way: begin again
+        // It looks a minute ahead, or a loop of the road would hold it up; and goes at twice its pace at most.
+        t.mid = std::max(t.mid, std::min(o.road.nearest(me, t.mid, t.mid + o.step * 1.6f + 40, &off), t.mid + o.step * span_ * 2 + 12));
+        const Spot got = o.road.point(t.mid);
+        if (off > 300 || hyp(got.x - me.x, got.y - me.y) > 360) p = nullptr;                             // it has lost its way: begin again
     }
     if (!p) {
         if (!o.moving) o.off = 1, t.halted = 2;
@@ -745,6 +749,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         o.hideMove = carried ? true : w.hide && q.hide;
     }
     if (fresh) giveWay(t);
+    if (const auto at_ = size_t(&t - tracks.data()); fresh && &t >= tracks.data() && at_ < tracks.size() && !t.anew) driven.push_back(at_);
     // Where this leaves them.
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Body& o = t.bodies[i];
@@ -757,6 +762,19 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         w.going = o.reach > 0 && o.far > 0.6f && (o.reach < 1 || b.moving), w.hide = w.going && o.reach < 1 ? o.hideMove : o.reach > 0 || o.far <= 0.6f ? o.hide1 : o.hide0;
         w.clip = o.clip1;
     }
+    // Where one sees the company: whoever has just left the road is still on his way to his place.
+    const bool was = fresh && !t.anew;
+    if (was) t.seen0 = t.seen1;
+    Spot from{0, 0}, to{0, 0};
+    float n = 0;
+    for (size_t i = 0; i < c.items.size(); ++i) if (!t.out[i] && (man(c.items[i].model) || c.items[i].role == Item::Fighting)) {
+        const Left& w = t.left_[i];
+        const Body& o = t.bodies[i];
+        from.x += o.x0 + o.ox0, from.y += o.y0 + o.oy0, to.x += w.x + w.ox, to.y += w.y + w.oy, ++n;
+    }
+    if (n) t.seen1 = {to.x / n, to.y / n};
+    else t.seen1 = {b.mx, b.my};
+    if (!was) t.seen0 = n && !(a.led && b.led) ? Spot{from.x / n, from.y / n} : Spot{a.mx, a.my};
     return t.bodies;
 }
 
@@ -836,6 +854,7 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
 Spot Field::middle(const Track& t, float f) {
     const Stance &a = t.s[1], &b = t.s[2];
     if (a.form == Column && b.form == Column && a.led && b.led && !b.turned) return b.road.point(b.was + (b.here - b.was) * f);
+    if (t.bodies.size() && t.cached == t.shown) return {t.seen0.x + (t.seen1.x - t.seen0.x) * f, t.seen0.y + (t.seen1.y - t.seen0.y) * f};
     return {a.mx + (b.mx - a.mx) * f, a.my + (b.my - a.my) * f};
 }
 void Field::lies(const Fallen& f, float size, float& x, float& y) const {
@@ -871,7 +890,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         o.most = drawnAs(t, size_t(item), f, 5.5f);
         o.kind = kind, o.model = it.model, o.look = it.look, o.who = whoIs(t.seed, size_t(item)), o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
         o.clip = kind == Fallen::Man ? uint8_t(FallBack_ + h % 3) : kind == Fallen::Beast ? uint8_t(HorseFall) : uint8_t(Still);
-        o.born = (float(from_) + f * secs_) / 60, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
+        o.born = (from_ + double(f) * secs_) / 60, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
         if (kind == Fallen::Man) o.heading += (chance(hashOf(h, 6)) - 0.5f) * 2;
         fallen.push_back(o);
     };
@@ -1195,7 +1214,7 @@ void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
     for (size_t i = 0; i < tracks.size(); ++i) {
         Track& t = tracks[i];
-        t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_;
+        t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_, t.shown = clock;
         if (now.companies[i].gone() && before.companies[i].gone()) continue;
         if (before.companies[i].gone()) {                       // back in the fight, with something repaired
             t.quiet = 99, t.trail.clear(), t.push = {0, 0}, t.lag = 0, t.cached = -1;
@@ -1208,7 +1227,7 @@ void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     for (size_t i = 0; i < tracks.size(); ++i) casualties(before, now, int(i));
     walk(now), sound::follow(raids, before, now);
     if (!before.beat) for (const sound::Raid& r : raids) if (r.state == sound::Raid::Hits && std::any_of(now.bombed.begin(), now.bombed.end(), [&](auto& s) { return float(s.x) == r.x && float(s.y) == r.y; }))
-        for (int k = 0; k < r.aircraft; ++k) holes.push_back({r.x + r.target(k).x, r.y + r.target(k).y, 3.4f, float(before.tick) + 0.9f});
+        for (int k = 0; k < r.aircraft; ++k) holes.push_back({r.x + r.target(k).x, r.y + r.target(k).y, 3.4f, before.tick + 0.9});
     if (holes.size() > 6000) holes.erase(holes.begin(), holes.begin() + 1000);
     // The other side finds the dead when it comes near them, or when it can see the company they belong to beside them.
     for (size_t k = 0, looked = 0; k < fallen.size() && looked < size_t(400 * std::clamp(span_, 0.25f, 1.0f)); ++k) {
@@ -1244,6 +1263,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         t.cast = i < dress.size() && dress[i] ? dress[i] : &castOf(c.type, c.side), t.out.assign(t.cast->items.size(), 0), t.men = t.cast->men;
         t.seed = 2166136261u;
         for (const char ch : c.name) t.seed = (t.seed ^ uint8_t(ch)) * 16777619u;
+        if (t.cast->travel == Travel::Own && t.cast->nation == German) t.number = int16_t(std::clamp(std::atoi(c.name.c_str()), 0, 9));
         stand(now, nullptr, int(i), t.s[2], after);
     }
     spread(now);
@@ -1264,7 +1284,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
                 Fallen o{};
                 const uint32_t h = hashOf(uint32_t(i), k, 72);
                 const float back = 60 + 500 * chance(h), side = (chance(hashOf(h, 1)) - 0.5f) * 260;
-                o.kind = kind, o.model = t.cast->items[v].model, o.look = t.cast->items[v].look, o.who = whoIs(t.seed, v), o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = float(now.tick) - 20 - 60 * chance(hashOf(h, 2));
+                o.kind = kind, o.model = t.cast->items[v].model, o.look = t.cast->items[v].look, o.who = whoIs(t.seed, v), o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = now.tick - 20 - 60.0 * chance(hashOf(h, 2));
                 o.x = t.s[2].x - std::cos(t.s[2].dir) * back - std::sin(t.s[2].dir) * side, o.y = t.s[2].y - std::sin(t.s[2].dir) * back + std::cos(t.s[2].dir) * side;
                 o.heading = o.aim = t.s[2].dir, o.known = c.seen >= 600;
                 fallen.push_back(o);

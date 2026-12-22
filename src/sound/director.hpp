@@ -38,7 +38,8 @@ struct Moment {                                                 // what is shown
     double speed = 1.0 / 60;                                    // game minutes a real second
     bool paused = true;
     const app::Reel* reel = nullptr;                            // the clock of the screen; the director keeps its own without one
-    double minutes = 300;                                       // since midnight, 1 September 1939
+    double minutes = 300;                                       // on the calendar
+    double begins = 0;                                          // midnight of the war's first day
     Camera camera;
     Land land;
     const map::Sky* sky = nullptr;                              // the weather where one looks; null: a fair day, as light as the battle says

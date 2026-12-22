@@ -379,11 +379,11 @@ app::Paper Ui::attackPaper(app::Game& g, const std::vector<int>& turns) const {
     for (int i : turns) for (auto& a : c.answers) if (a.war && a.victim == c.timeline[size_t(i)].against && (!a.by || a.by == g.nation) && a.nation != g.nation && !is(a.nation) && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation) && help.find(c.nations[a.nation].name) == std::string::npos && joins.find(c.nations[a.nation].name) == std::string::npos)
         joins += (joins.empty() ? "" : ", ") + the(c.nations[a.nation].name);
     if (!joins.empty()) q.text += "\nIt would also bring us war with " + joins + ".";
-    q.answers = {{"Give the order", ""}, {c.hour < 5 ? "Call it off" : "Not now", ""}};
+    q.answers = {{"Give the order", ""}, {c.hour <= c.start ? "Call it off" : "Not now", ""}};
     return q;
 }
 // The west after Poland: before winter, or in spring. History's date was put off 29 times.
-constexpr int kWest = 72 * 24 + 4;                              // 12 November 1939, 04:00
+constexpr int kWest = calendar::dayOf(1939, 11, 12) * 24 + 4;
 app::Paper Ui::westPaper(app::Game& g) const {
     const Campaign& c = *g.war;
     app::Paper q;
@@ -432,8 +432,8 @@ void Ui::decisions(app::Game& g) {
             g.report(std::string("decision ") + (a.answer == 0 ? "yes: " : "no: ") + c.timeline[size_t(i)].text);
             decided_.push_back(i), c.decide(i, a.answer == 0);
         }
-        if (a.answer != 0 && c.hour < 5) {                      // no war: whatever Germany was to do this morning is called off with it, and nobody fights at Mokra
-            for (auto& d : c.decisions()) if (d.hour <= 24 && !answered(d.turn)) c.decide(d.turn, false), decided_.push_back(d.turn);
+        if (a.answer != 0 && c.hour <= c.start) {                      // no war: whatever Germany was to do this morning is called off with it, and nobody fights at Mokra
+            for (auto& d : c.decisions()) if (d.hour <= c.midnight() + 24 && !answered(d.turn)) c.decide(d.turn, false), decided_.push_back(d.turn);
             g.leave();
         }
     }

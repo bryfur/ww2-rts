@@ -314,7 +314,8 @@ public:
     enum Other { byBombs, byTracks, byStorm, kOthers };
     Tally besides[kOthers];                                     // and by what is none
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
-    int tick = 0;                                               // minutes since midnight, 1 September 1939
+    int tick = 0;                                               // minutes on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
+    int begins = 0;                                             // midnight of the war's first day: chance counts from there, so that the same war is fought whenever it is dated
     int beat = 0, beats = 6;                                    // within the minute; ten seconds each
     std::vector<Volley> volleys;
     std::vector<Hit> landing;
@@ -329,6 +330,7 @@ public:
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();                                                // to the end of the minute
     void pulse();                                               // one beat
+    int since() const { return tick - begins; }
     int seconds() const { return tick * 60 + beat * 60 / beats; }
     uint64_t hash(bool shelled = true) const;                   // of everything that matters, whatever the order of companies. shelled: `torn` too, which changes nothing
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.

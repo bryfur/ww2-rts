@@ -7,7 +7,7 @@
 namespace campaign {
 
 float Campaign::unit(int who, int purpose, int k) const {
-    uint64_t h = seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(uint32_t(hour)) << 32 | uint32_t(who)) * 0xbf58476d1ce4e5b9ull ^ (uint64_t(uint32_t(purpose)) << 32 | uint32_t(k)) * 0x94d049bb133111ebull;
+    uint64_t h = seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(uint32_t(since())) << 32 | uint32_t(who)) * 0xbf58476d1ce4e5b9ull ^ (uint64_t(uint32_t(purpose)) << 32 | uint32_t(k)) * 0x94d049bb133111ebull;
     h ^= h >> 30, h *= 0xbf58476d1ce4e5b9ull, h ^= h >> 27, h *= 0x94d049bb133111ebull, h ^= h >> 31;
     return float(h >> 40) / 16777216.0f;
 }
@@ -17,24 +17,13 @@ int Campaign::draw(float e, int who, int purpose, int k) const {        // round
     return int(f) + (unit(who, purpose, k) < e - f);
 }
 
-std::string dateOf(int day) {
-    static const char* names[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-    static const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    int m = 8, y = 1939;
-    for (;;) {
-        int n = days[m] + (m == 1 && y % 4 == 0);
-        if (day < n) return std::to_string(day + 1) + " " + names[m] + " " + std::to_string(y);
-        day -= n;
-        if (++m == 12) m = 0, ++y;
-    }
-}
-
 void Campaign::begin() {
     const size_t n = ground->size();
     owner = ground->home;
     track.assign(n, 100), trains.assign(n, 0), flow.assign(n, 0), haul.assign(n, 0);
     known.assign(kNations, {});
-    hour = 4;                                                   // the first shots fell at a quarter to five
+    hour = start;
+    for (auto& h : hqs) h.until = std::max(h.until, midnight()), h.hold = std::max(h.hold, midnight());
     for (auto& u : units) {
         u.target = u.cell, u.wait = 0;
         u.state = u.ready > hour ? State::Mobilising : State::Ready;
@@ -142,8 +131,8 @@ void Campaign::step() {
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
-    if (hour % 6 == 0 || hour == 4) supplies();
-    if (hour % 3 == 0 || hour == 4) look();
+    if (hour % 6 == 0 || hour == start) supplies();
+    if (hour % 3 == 0 || hour == start) look();
     else believe();
     if (hour % 24 == 4) allot();
     command();

@@ -18,6 +18,7 @@ public:
     virtual const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>& room) const = 0;
     uint64_t size_ = 0;                         // set by openSource()
 };
+inline thread_local bool later = false;     // set by a thread that reads what nobody waits for: on a line to a server it lets everybody else go first
 std::unique_ptr<Source> openSource(const std::string& path);       // null if there is no such file
 std::vector<uint8_t> readWhole(const std::string& path);           // a small file, or what `path`.less holds instead (map/less.hpp); empty if there is neither
 

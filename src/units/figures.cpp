@@ -116,11 +116,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
         if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
         // At an attack's pace on screen men run; a brisk walk would look like skating.
-        const bool runs = moving && o.clipMove == Advance && hypotf(o.x1 - o.x0, o.y1 - o.y0) / (o.dt * 60) * m.hurry > 2.3f;
+        const bool runs = moving && o.clipMove == Advance && o.far / (o.dt * 60) * m.hurry > 2.3f;
         const uint8_t clip = runs ? uint8_t(Run) : moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
         float phase = chance(h);
         // Legs and wheels go by the way made on the screen since the last picture.
-        const float covered = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), made = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0) * std::max(0.0f, covered - o.way) / size;
+        const float covered = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), made = o.far * std::max(0.0f, covered - o.way) / size;
         o.way = covered, o.roll = std::fmod(o.roll + made, 4000.0f);
         if (moving && clip != Still) {
             struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker

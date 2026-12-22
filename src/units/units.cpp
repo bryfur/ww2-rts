@@ -1,7 +1,10 @@
 #include "app/game.hpp"
 #include "counters.hpp"
 #include "fire.hpp"
+#include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <future>
 
 namespace app {
 namespace {
@@ -14,7 +17,7 @@ public:
     }
     void update(View& v, Game& g) override {
         field_.land.ox = g.scene.x, field_.land.oy = g.scene.y;
-        if (g.now()) field_.sync(*g.before(), *g.now(), false);
+        if (g.now()) field_.sync(*g.before(), *g.now(), false), roads(v, g);
         g.drawn.clear();
         if (g.now()) for (size_t i = 0; i < field_.tracks.size(); ++i) {
             const auto& c = g.now()->companies[i];
@@ -22,6 +25,7 @@ public:
             if (!g.before()->companies[i].gone()) { units::Spot s = field_.middle(int(i), g.between()); p = {g.scene.x + s.x, g.scene.y + s.y}; }
             g.drawn.push_back(p);
         }
+        mist(v, g);
         moment_ = units::momentOf(v, g);
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
         shown_ = g.paused || moment_.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
@@ -50,6 +54,47 @@ public:
     void overlay(View& v, Game& g) override { counters_.draw(v, g, field_, moment_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
+    // Morning mist, as thick as the battle says one can see; it lies on the lower third of the ground. The land draws it.
+    void mist(View& v, const Game& g) {
+        auto& m = v.terrain.mist;
+        m.much = 0;
+        if (!g.now()) return;
+        if (g.battles != foggy_) {
+            foggy_ = g.battles;
+            const auto& h = g.now()->ground.height;
+            std::vector<int16_t> some;
+            for (size_t i = 0; i < h.size(); i += 97) some.push_back(h[i]);
+            if (some.empty()) return;
+            std::nth_element(some.begin(), some.begin() + long(some.size() / 5), some.end());
+            m.floor = float(some[some.size() / 5]) / 10;
+        }
+        const float sight = float(g.before()->visibility()) + float(g.now()->visibility() - g.before()->visibility()) * g.between();
+        m.much = 0.50f * std::clamp((4200 - sight) / 3300, 0.0f, 1.0f);
+    }
+    int foggy_ = -1;
+    // The roads of the battle's ground are read in the background; whoever may be looked at keeps to them.
+    void roads(View& v, Game& g) {
+        const auto& b = *g.now();
+        if (g.battles != of_ || g.scene.x != atX_ || g.scene.y != atY_) {
+            of_ = g.battles, atX_ = g.scene.x, atY_ = g.scene.y, field_.roads = nullptr;
+            const float w = float(b.ground.w * b.ground.cell), h = float(b.ground.h * b.ground.cell);
+            if (reading_.valid()) reading_.wait();
+            reading_ = std::async(std::launch::async, [&world = v.world, x = atX_, y = atY_, w, h] { auto r = std::make_shared<units::Roads>(); r->read(world, x, y, w, h); return r; });
+        }
+        if (reading_.valid() && reading_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            field_.roads = reading_.get();
+            for (auto& t : field_.tracks) t.near = false;
+        }
+        if (!field_.roads) return;
+        for (size_t i = 0; i < field_.tracks.size(); ++i) {     // out of sight sooner than into it, so that nobody waits at the edge
+            const auto& c = b.companies[i];
+            const double d = std::max(v.camera.dist, std::hypot(g.scene.x + c.x / 10.0 - v.camera.x, g.scene.y + c.y / 10.0 - v.camera.y));
+            field_.attend(*g.before(), b, int(i), d < (field_.tracks[i].near ? 16000 : 12000));
+        }
+    }
+    std::future<std::shared_ptr<units::Roads>> reading_;
+    int of_ = -1;
+    double atX_ = 0, atY_ = 0;
     units::Field field_;
     units::Figures figures_;
     units::Fire fire_;

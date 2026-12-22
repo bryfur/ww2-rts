@@ -12,7 +12,7 @@ import mats, check
 
 
 def leig18():
-    g = Model('InfGun75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.6)]), crew=5)
+    g = Model('InfGun75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.0)]), crew=5)
     R, TR, Z = .45, .71, .76
     h = g.part('hull')
     h.tube((0, -.62, R), (0, .62, R), .035, 'steel', n=8); h.box(-.12, .14, -.22, .22, R - .05, R + .07, 'paint', .015)
@@ -78,7 +78,7 @@ def leig18():
 
 
 def sig33():
-    g = Model('InfGun150', mats.coats(mats.GREY, mats.BROWN, seed=3), crew=7)
+    g = Model('InfGun150', mats.coats(mats.GREY, mats.BROWN, size=1.4, seed=3), crew=7)
     R, TR, Z = .56, .90, 1.02
     h = g.part('hull')
     h.tube((0, -.80, R), (0, .80, R), .055, 'steel', n=8); h.box(-.20, .20, -.42, .42, R - .09, R + .10, 'paint', .02)

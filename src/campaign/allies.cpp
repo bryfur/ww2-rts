@@ -114,6 +114,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
         list.push_back({-(int64_t(u.experience / 20) * 1000 + std::min(100, full) * 4 - u.ready / 24 % 100000 / 400), int(i)});
     }
     w.keep = int16_t(std::max(0, w.keep - w.raw / kRaw - forming / kForming - (old ? old->extra : 0)));
+    w.forming = int16_t(std::min(forming, 30000));
     std::stable_sort(list.begin(), list.end());
     for (auto& l : list) w.fit.push_back(l.second);
     // What the harbours that hang together with his capital can feed.
@@ -372,10 +373,12 @@ void Campaign::answerAlly(Overseas& f) {
             const Type& k = types[size_t(u.type)];
             fit += !k.local && k.kind != Type::Fortress && k.men >= 9000 && u.men * 100 >= k.men * kBarPressed && u.experience >= kSchooled;
         }
+        int32_t next = -1;                                      // when the next of its divisions is trained
+        for (auto& u : units) if (u.nation == n && u.state == State::Mobilising && u.ready > hour && u.ready < kNever && u.start * 100 >= types[size_t(u.type)].men * kBar && u.experience >= kSchooled && types[size_t(u.type)].men >= 9000 && (next < 0 || u.ready < next)) next = u.ready;
         const int spare_ = std::max(0, fit - std::max(0, w.keep - kKeepsPressed) / 10), room_ = std::max(0, (std::min(w.want, w.harbours) - w.there - w.coming) / 10), give = std::min({spare_, room_, 3});
         if (w.lost) t += " sends no more: the front is lost.";
         else if (w.word < 10) t += " sends nobody: it has promised us nothing.";
-        else if (give <= 0) t += room_ <= 0 && w.harbours <= w.want ? " says no: our harbours feed no more." : room_ <= 0 ? " says no: our front needs no more, by its reckoning." : w.raw >= 10 ? " says no: it has " + std::to_string(w.raw / 10) + " divisions at home that are not trained yet, and needs the others there." : " says no: what it has left is needed at home.";
+        else if (give <= 0) t += room_ <= 0 && w.harbours <= w.want ? " says no: our harbours feed no more." : room_ <= 0 ? " says no: our front needs no more, by its reckoning." : w.home < 10 && next >= 0 ? " says no: whoever is trained is with us already. The next is ready about " + dateOf(next / 24) + "." : " says no: what it has left is needed at home.";
         else {
             f.promised = int16_t(give), f.extra = int16_t(std::min(400, f.extra + std::max(0, give * 10 - std::max(0, w.home - w.keep)))), f.by = hour + (30 + 5 * give) * 24;
             t += std::string(give < 3 ? " says yes, in part: " : " says yes: ") + std::to_string(give) + (give == 1 ? " division more sails" : " divisions more sail") + " by " + dateOf(f.by / 24) + ", out of what guards its own coast.";

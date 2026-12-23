@@ -780,9 +780,9 @@ public:
     std::vector<Resolve> resolves;                              // of nations the computer leads, in the order in which they came
     std::vector<Deployment> deployments;
     // allies.cpp. What a government weighs, in tenths of divisions: its word to him in points, how strong the enemy is against him (per cent), what it would have there, has there and on the way, has trained at
-    // home and must keep, has untrained; what harbours and depots there can feed. more: divisions that could go; fit: the best first.
+    // home and must keep, has untrained, has only called up; what harbours and depots there can feed. more: divisions that could go; fit: the best first.
     std::vector<Overseas> overseas;
-    struct Weighed { int word = 0, need = 0; int16_t want = 0, there = 0, coming = 0, home = 0, keep = 0, raw = 0, harbours = 0, base = 0, more = 0; bool pressed = false, lost = false; Overseas::Why why = Overseas::Peace; std::vector<int> fit; };
+    struct Weighed { int word = 0, need = 0; int16_t want = 0, there = 0, coming = 0, home = 0, keep = 0, raw = 0, forming = 0, harbours = 0, base = 0, more = 0; bool pressed = false, lost = false; Overseas::Why why = Overseas::Peace; std::vector<int> fit; };
     bool sends = true;                                          // set by out/allies alone, to see what hangs on it: nobody sends anybody
     Weighed weighAlly(uint8_t nation, uint8_t host) const;
     static constexpr int kAgain = 60;                           // days

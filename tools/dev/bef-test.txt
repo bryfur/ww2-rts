@@ -16,7 +16,7 @@ wait 0.5
 shot bef1
 days 1110:00
 expect slip: The British Expeditionary Force is ashore in France.*
-look 2.7 50.5 420
+look 2.8:50.4 330000
 wait 2
 shot bef2
 clear
@@ -29,7 +29,7 @@ click @could:begin
 wait 0.5
 expect begun more:.*
 click @could:away
-days 1170:00
+days 1300:00
 expect slip: London says .*
 wait 0.5
 shot bef4
@@ -40,7 +40,7 @@ click @could:1
 wait 0.3
 click @could:begin
 wait 0.3
-look 4.2 50.0 400
+look 4.2:50.0 300000
 wait 1
 mousemove 4.2:49.97
 wait 0.5
@@ -48,9 +48,9 @@ shot bef5
 click 4.2:49.97
 wait 0.5
 expect begun place:.*
-days 1240:00
+days 1420:00
 expect slip: London says .*
-days 1500:00
-look 3.8 50.1 420
+days 1700:00
+look 3.9:50.0 330000
 wait 2
 shot bef6

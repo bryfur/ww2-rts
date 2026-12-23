@@ -127,6 +127,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     size_t seen = size_t(g.war->hour) * 1000003;
     for (auto& q : g.papers) seen = (seen ^ std::hash<std::string>()(q.id)) * 1099511628211ull;
     for (size_t i = 0; i < g.war->hqs.size(); ++i) if (auto& q = g.war->hqs[i]; q.nation == g.nation && q.orderIn > 0) seen = (seen ^ (i * 512 + size_t(q.orderIn))) * 1099511628211ull;
+    for (auto& f : g.war->overseas) if (f.host == g.nation || f.nation == g.nation) seen = (seen ^ (f.bound.size() * 64 + size_t(f.plea) * 8 + size_t(std::max<int>(0, f.promised)))) * 1099511628211ull;       // campaign/allies.cpp
     if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars || seen != weeksSeen_) weeks(g), weeksSeen_ = seen;
     const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 45 * s, h = 43 * s;
     const Rect r{x, y, x + w, y + h};

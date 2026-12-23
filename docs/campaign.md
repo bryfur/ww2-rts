@@ -343,7 +343,7 @@ After the goal the phase is none, and `ended` stays until he has answered.
 **What is what**
 - An attack of this kind (`assault()`) is one out of a front (`Directive::against`, `from`, `to` as in the order to hold), or, where his armies wait for him, any he has painted: then the whole army goes and nobody stays, and at the goal it waits for the next word as ever (`onward()`). `direct()` fills in the front an army holds, or is about to hold; so an attack prepared in peace goes out of the front its army holds when it begins, also of one he has signed since the war came. A line, a course, "wait here" or its staff's plan signed after it ends the preparation (`test_station`). Without a player, and without a front, nothing of this file runs: `out/same` prints the same lines.
 - **Who belongs to it** (`with()`, `whose()`): told off for it, and not in his own hand, not on a train, not under a corps with a word of its own.
-- **One account for each attack** (`Account`, made new by `turn()`): nothing of it outlives the attack, no loss, no question, no answer. What a division has paid and how far it had to go stands with the division (`Unit::paid`, `left`): whoever leaves takes his losses along, whoever comes brings none. Nearer is who has come nearer since the last look, measured along the way that is left; whoever has only just come counts from then on. So nobody ends an attack by joining it.
+- **One account for each attack** (`Account`, made new by `turn()`): nothing of it outlives the attack, no loss, no question, no answer. What a division has paid and how far it had to go stands with the division (`Unit::paid`, `left`): whoever leaves takes his losses along, whoever comes brings none. Nearer is who has come nearer since the last look, measured along the way that is left; whoever has only just come counts from then on, and whoever still marches up behind them does not count at all. So nobody ends an attack by joining it.
 - **Latecomers** (`closed()`): those who are more than eight squares behind the third nearest to the goal are on their way to it. The others do not wait for them, and the width and the leash are counted without them.
 - **The staff goes along** (`follow()`) where a whole army attacks: whoever is sent to it, by rail too, gets off where it is. While such an army is halted, rests or has stopped it closes its gaps as one that waits (`await()`).
 - **Who goes** (`sending()`): the reserve, then of the line those whose neighbours have least to take over and who are near the goal, fast ones sooner. The price says how many: a battalion of those who stay may get 2.5, 3.5 or 6 km (as `shared()` counts them, enemies known there as more), at least 30, 40 or 50 of a hundred divisions go, at most 50, 67 or 75. Or he says it himself with - and + (`Directive::many`).
@@ -351,7 +351,7 @@ After the goal the phase is none, and `ended` stays until he has answered.
 - **How hard** (`Directive::price`): careful attacks at the odds its country's staffs ask for and stops when a twentieth of the men who go are lost; steady at two thirds of those odds and a tenth; at any price at any odds, and never. `limit()` is the number the slip shows and the rule uses.
 - **The hour** (`begins`). Nothing but being there and rested is gained by waiting. The same attack signed at another price or hour is the same attack (`amend()`): nobody turns round, and a rest goes on.
 - **On the way he is asked** (`question()`), each once and only when it is so; when it is so no longer the question is gone, and may come again a day later. The way is open: nobody known for up to 48 km before the foremost on wheels, and those on foot two squares or more behind: the fast ones through it, or all together. A flank is bare: beside the attack a stretch hardly anybody holds, and an enemy before it who is half as strong again: the nearest of those who go turns aside and holds it, or on all the same, or halt.
-- **It ends** (`endStrike()`, `Hq::ended`) for one reason: at its goal; the price is paid; most have had nothing to shoot or drive with for a day; no nearer for one, two or four days, by price; a quarter of them (at any price half) cut off; nobody there any more; or nobody could be told off, and it cannot begin. (`Alone`, a spearhead without followers, is in the list and never given.) They hold where they stand and he is asked (`wants`), on a slip of its own.
+- **It ends** (`endStrike()`, `Hq::ended`) for one reason: at its goal; the price is paid; most have had nothing to shoot or drive with for a day; no nearer for one and a half, two or four days, by price; a quarter of them (at any price half) cut off; nobody there any more; or nobody could be told off, and it cannot begin. (`Alone`, a spearhead without followers, is in the list and never given.) They hold where they stand and he is asked (`wants`), on a slip of its own.
 - **His answers** (`answer()`): go on at the next price, or at any; rest two days and go on (offered when there is something to recover); send more of those who hold the front, a third of those who go, up to 6 km a battalion; hold this line. At the goal: hold, or on to one of two towns.
 - What its staff thinks (`reckon()`) is worked out by the rules of `fight()` from whom its country knows of on the way. The slip gives that and two and a half times that, and says before he signs, and when it has stopped, if there is a place on the way where the enemy is too strong for that price or for anybody. All numbers are ours.
 - In the save: the part that begins with a 3, only if there is an attack.
@@ -361,15 +361,15 @@ After the goal the phase is none, and `ended` stays until he has answered.
 
 | Where | Price | Go / hold | Ended | Days | Lost by those who went | Enemies lost near them |
 |---|---|---|---|---|---|---|
-| Germany, 10th Army to Kielce, 3 September | careful | 5 / 10 | price paid, 80 km before it | 4.2 | 3,000 | 5,200 |
+| Germany, 10th Army to Kielce, 3 September | careful | 5 / 10 | held up, 40 km before it | 6.2 | 2,300 | 8,900 |
 | | steady | 8 / 7 | there | 4.5 | 1,900 | 10,200 |
 | | any | 10 / 5 | there | 4.4 | 3,700 | 25,900 |
-| France, 4th Army to Kaiserslautern, 11 September | careful | 2 / 8 | enemy too strong | 2.1 | 0 | 70 |
-| | steady | 3 / 7 | enemy too strong | 3.4 | 0 | 70 |
-| | any | 6 / 4 | worn out | 9.8 | 22,300 | 3,600 |
-| Poland, Army Poznań towards Landsberg, 4 September | careful | 2 / 5 | held up, 48 km before it | 3.6 | 140 | 1,800 |
-| | steady | 3 / 4 | there | 5.4 | 60 | 1,400 |
-| | any | 4 / 3 | there | 6.0 | 130 | 3,600 |
+| France, 4th Army to Kaiserslautern, 11 September | careful | 2 / 8 | enemy too strong | 3.8 | 0 | 70 |
+| | steady | 3 / 7 | enemy too strong | 4.2 | 0 | 70 |
+| | any | 6 / 4 | worn out | 8.5 | 19,200 | 2,000 |
+| Poland, Army Poznań towards Landsberg, 4 September | careful | 2 / 5 | held up, 40 km before it | 3.0 | 450 | 2,100 |
+| | steady | 3 / 4 | there | 3.2 | 450 | 1,600 |
+| | any | 5 / 2 | there | 3.7 | 480 | 1,100 |
 
 No price is best everywhere: at any price is the most costly mistake before the Westwall, careful is too little against Poland. One war each is no measurement of small differences.
 
@@ -377,26 +377,28 @@ No price is best everywhere: at any price is the most costly mistake before the 
 
 | Where | Hold | At any price | Rest two days | More divisions |
 |---|---|---|---|---|
-| Kielce, price paid | stays 80 km off, nothing lost | there in 2.4 days, 740 lost | there in 4.3 days, 380 lost | there in 2.7 days, 690 lost |
-| Kaiserslautern, too strong | nothing lost | no nearer, 8,400 lost | no nearer, nothing lost | no nearer, nothing lost |
-| Poznań, held up in a country that is being overrun | nothing lost | cut off after 3 days, 24 km from it | cut off after 3 days, 32 km from it | no nearer (nobody to send) |
+| Kielce, held up 48 km before it | nothing lost | there in 1.4 days, 1,400 lost | 32 km before it, 2,700 lost | 32 km before it, 2,400 lost |
+| Kaiserslautern, too strong | nothing lost | no nearer, 8,000 lost | no nearer, nothing lost | no nearer, nothing lost |
+| Poznań, half worn out | nothing lost | there in 0.8 days, nothing lost | 32 km before it, 700 lost | (nobody to send) |
 
 **The questions on the way** (`test_line way`, steady, six days more):
 
 | Where | Answer | Goal | Lost by those who go |
 |---|---|---|---|
-| 10th Army to Radom, the way is open | the fast ones through | 16 km before it | 2,800 |
-| | as before | 64 km before it | 1,800 |
-| 10th Army to Radom, flank bare at Piotrków | covered | 56 km | 1,400 |
-| | as before | 56 km | 1,600 |
-| Army Łódź towards Oels, flank bare south of Łódź | covered | price paid | 1,000 |
-| | as before | price paid | 2,700 |
+| 10th Army to Radom, the way is open | the fast ones through | 24 km before it, held up | 2,600 |
+| | as before | 48 km before it, goes on | 2,000 |
+| 3rd Army to Warsaw, the way is open | the fast ones through | 24 km before it | 5,400 |
+| | as before | 24 km before it | 3,700 |
+| 10th Army to Radom, flank bare at Piotrków | covered | 56 km | 1,900 |
+| | as before | 48 km | 2,000 |
+| Army Łódź towards Oels, flank bare at Łódź | covered | price paid within hours, 64 km before it | 750 |
+| | as before | held up after a day, 56 km before it | 1,500 |
 
-**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 8.5 days, 1,300 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
+**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 8.0 days, 1,300 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
 
 **Not there yet:** one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
 
-- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`) are saved and nobody reads them; `own` and `settled` belong to groups.cpp.
+- `ahead`, `onward` and `after` of a directive are saved and nobody reads them.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## Armies of his own (`groups.cpp`, `src/ui/groups.cpp`; step 4 of docs/orders.md)

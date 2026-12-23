@@ -75,8 +75,8 @@ struct Walk {
             auto& t = trail[h];
             if (q.phase == Hq::Goes) t.push_back(c.togo(h));
             else if (q.phase == Hq::Stands && q.ended == Hq::Held && !t.empty()) {
-                const size_t look = std::min<size_t>(t.size(), q.running.price == Directive::Careful ? 24 : q.running.price == Directive::Steady ? 48 : 96);
-                if (look >= 24 && t[t.size() - look] - t.back() >= 4 && t.back() >= 0) fault(c, h, "held up, though the foremost have come nearer: ", std::to_string(t[t.size() - look]) + " to " + std::to_string(t.back()));
+                const size_t look = std::min<size_t>(t.size(), q.running.price == Directive::Careful ? 36 : q.running.price == Directive::Steady ? 48 : 96);
+                if (look >= 36 && t[t.size() - look] - t.back() >= 4 && t.back() >= 0) fault(c, h, "held up, though the foremost have come nearer: ", std::to_string(t[t.size() - look]) + " to " + std::to_string(t.back()));
                 t.clear();
             } else if (q.phase != Hq::Stands) t.clear();
             // Its staff is where it is.

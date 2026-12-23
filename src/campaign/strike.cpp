@@ -14,7 +14,7 @@ constexpr float kFurther = 6.0f;                                // the same when
 constexpr int kLook = 3;                                        // hours between two looks of its staff
 constexpr int kStep = 3;                                        // squares ahead of a division its next task lies; of one on wheels twice that
 constexpr int kLeash[] = {3, 5, 99};                            // squares nobody goes further than the last quarter of them, by price
-constexpr int kStuckFor[] = {24, 48, 96};                       // hours without coming nearer after which it is held up, by price
+constexpr int kStuckFor[] = {36, 48, 96};                       // hours without coming nearer after which it is held up, by price
 constexpr float kWants = 2.5f;                                  // times what an enemy is worth where he stands: so much goes at him, the others go on
 constexpr int kRestFor = 48;
 
@@ -345,6 +345,7 @@ void Campaign::strikes() {
         advance(h);
         // Nearer is who has come nearer since the last look. Whoever has only just come is counted from then on, so nobody makes the way longer by joining, or by leaving.
         const float n = float(std::max<size_t>(1, go.size()));
+        const auto first = closed(h);
         double metres = 0;
         int counted = 0;
         for (int i : go) if (Unit& u = units[size_t(i)]; u.inField()) {
@@ -352,7 +353,7 @@ void Campaign::strikes() {
             int at_ = u.cell;
             for (size_t l = size_t(q.leg); l < q.legs.size(); ++l) way += ground->metres(at_, q.legs[l].cell), at_ = q.legs[l].cell;
             const int left = int(way);
-            if (u.left >= 0) metres += u.left - left, ++counted;
+            if (u.left >= 0 && std::find(first.begin(), first.end(), i) != first.end()) metres += u.left - left, ++counted;          // and who still marches up behind them brings the attack no nearer
             u.left = left;
         }
         if (counted) q.gain += int(metres / counted);
@@ -589,7 +590,7 @@ std::string Campaign::stopped(int h, Hq::End why) const {
             int all = 0, by[9] = {}, most = 0;
             for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField()) ++all, ++by[u.cohesion < kStalled ? size_t(Reason::Worn) : size_t(u.reason)];
             for (int k = 1; k < 9; ++k) if (by[k] > by[most] || !most) most = k;
-            const std::string w = by[most] ? words(Reason(most)) : "", since = "no nearer for " + days(kStuckFor[q.running.price] / 24);
+            const std::string w = by[most] * 3 >= all ? words(Reason(most)) : "", since = "no nearer for " + days(kStuckFor[q.running.price] / 24);
             s += since + (w.empty() ? "." : ": " + w + (all == 1 ? "." : ", say " + (by[most] < all ? std::to_string(by[most]) + " of its " + std::to_string(all) + " divisions." : all == 2 ? "both its divisions." : "all its " + std::to_string(all) + " divisions.")));
         }
     }

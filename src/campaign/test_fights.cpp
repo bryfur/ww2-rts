@@ -233,6 +233,25 @@ int main(int, char** argv) {
         check(!torn.empty() && there == torn.size(), "what was shelled in it is on the map now, at the same places: cells", double(there));
         check(f.list.empty() && std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.state == State::Away; }), "given back, nobody is away any more", 1);
     }
+    for (const bool his : {true, false}) {                      // What is won on the field is won on the map: in a game with a player, and only there.
+        Campaign a = c;
+        a.player = his ? uint8_t(germany) : 0;
+        battlefield::Fights f(world, layout);
+        const auto all = battlefield::clashes(a, germany);
+        const int who = all.empty() ? -1 : all[0].attackers[0], id = who >= 0 ? f.lead(a, who, a.hour * 60) : 0, cell = who >= 0 ? all[0].cell : -1;
+        auto* q = f.find(id);
+        check(q != nullptr, "a battle to win", id);
+        if (!q) break;
+        sim::Battle& b = *q->battle;
+        int32_t x = 0, y = 0;
+        for (auto& h : b.headquarters) if (h.mission == sim::Mission::Attack) x = h.goalX, y = h.goalY;
+        const sim::Side side = a.nations[a.units[size_t(who)].nation].name == "Germany" ? sim::Side::Germany : sim::Side::Poland;
+        for (size_t i = 0; i < b.companies.size(); ++i) { auto& k = b.companies[i]; if (k.side == side) k.x = x * 10 + int32_t(i % 10) * 500, k.y = y * 10, k.path.clear(); else k.x = 3000, k.y = 3000, k.cohesion = 400, k.path.clear(); }
+        b.changed();
+        const bool before = a.friends(germany, a.owner[size_t(cell)]);
+        f.give(a, id);
+        check(!before && a.friends(germany, a.owner[size_t(cell)]) == his, his ? "he holds the place when he gives the battle back: the square is his" : "in a war without a player nothing of that", cell);
+    }
     // Two days of the war, looked at every hour.
     Campaign a = c;
     a.companies = true;

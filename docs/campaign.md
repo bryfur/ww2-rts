@@ -520,7 +520,7 @@ So a reserve that is put somewhere and forgotten is worth nothing. Led to a real
 Any government at war sends divisions to any ally it cannot walk to. Nothing in the code knows Britain or France, and no date brings anybody: the rows of `data/oob/moves.tsv` that cross the sea are
 what the weights were fitted to and no longer happen (`changes.cpp`: only who can go by land goes by them). Three parts, kept apart, because the first is to be asked by a supreme command later:
 
-1. **How much help, and to whom:** `weighAlly(nation, host)`, const. It sees what the general staff knows and answers with a `Weighed`; `Weighed::why` is the reason in one word, `words(why)` in a sentence.
+1. **How much help, and to whom:** `weighAlly(nation, host)`, const. It sees every enemy division where it really stands, not only what has been reported (that changes for all staffs with step 3 of PLAN-strategy.md), and answers with a `Weighed`; `Weighed::why` is the reason in one word, `words(why)` in a sentence.
 2. **Over the sea:** `resolveAllies`, `sendMore`, `chooseQuay`, `ashoreThere`, `goHomeOver`. Ordinary voyages of `sea.cpp`: steamers that load for a day and a half, sail in convoy, can be sunk, unload, and trains from there.
 3. **What leads them there:** `leadThere`. An army staff with corps on a stretch of the ally's front, as a painted front (`front.cpp`), so it goes with the front.
 
@@ -532,7 +532,7 @@ what the weights were fitted to and no longer happen (`changes.cpp`: only who ca
 | Need | the enemy near his land (320 km; farther off four tenths) against him and his other friends, 0.2 to 1.5 |
 | Wanted | 32 divisions x word / 20 x need. The 32 are the British plan of February 1940 |
 | Fit | trained (`experience` 500), with 60 per cent of its men; 45 when his front breaks (15 thousandths of his land lost) or when it has promised |
-| Kept at home | 4 divisions, 2 when his front breaks; the untrained count a third, those only called up a fifth. 8 more once the enemy holds a coast within 160 km of its own, and half of what he has there |
+| Kept at home | 4 divisions, 2 when his front breaks; the untrained count a third, those only called up a fifth. 8 more once the enemy holds a coast within 160 km of its own, and half of what he has there. Two stay when an ally begs, reckoned without what was lent before |
 | Harbours | of his that hang together with his capital: a division for each size of a harbour |
 | Depots | none for 12 days, then room for one division every 6 days up to four, then one every 28 days; three more go without when his front breaks |
 | The way | the admirals' reckoning (`Passage_::men`): over 25 men of a thousand nobody sails, over 120 when his front breaks. Of all his harbours the one with the least danger is taken |
@@ -546,9 +546,10 @@ It grows with each division and goes with the front. The staff strikes back by t
 it can reach and is taken off as ships come; whoever has none fights on where he is. In peace whoever has found no ship after 45 days is put home. If he still fights they may come again, from the beginning.
 
 **The player as the ally** asks with `beg()`: for more divisions, or for a place (`around()` makes a stretch of a point). The answer comes after two days as `Event::Word`: yes (three divisions), in part, or no with the
-reason. What is promised has a day; if it cannot be kept that is said. The same request again within 60 days is not taken, unless his front has broken since; a place not twice in two weeks. A place over
+reason. What is promised has a day, and no more is promised than the depots over there will carry by then; a division that has to turn back is owed again; what cannot be kept is taken back, with the reason. A no
+that names a day ("the next is ready about ...") holds until that day. The same request again within 60 days is not taken, unless his front has broken since; a place not twice in two weeks. A place over
 450 km from a harbour is refused, and of one that is too long they take what they can hold.
-**The player as the one who could send** is asked by paper (`Overseas::wants`, `agree()`): nothing of his goes over the sea without his word. What has landed is an army of his that has been told to hold its stretch.
+**The player as the one who could send** is asked by paper (`Overseas::wants`, `agree()`): nothing of his goes over the sea without his word, and nobody whom no paper has named: brigades stay at home. What he has signed for and cannot sail he hears, with the reason; after 45 days without a ship his yes is no longer taken for one. What has landed is an army of his that has been told to hold its stretch.
 
 Saved as an optional part that begins with an 8. `out/allies --runs 8 --days 300` prints the table below, `--log --why 20` tells one war, `--war Germany --start 1936-01-01` makes one that never was,
 `--without` keeps everybody at home. `out/test_allies SEED DAYS` is the random walk.

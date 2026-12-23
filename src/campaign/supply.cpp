@@ -201,10 +201,10 @@ void Campaign::supplies() {
         if (guest) u.cut = 0, u.supply = int16_t(std::min(1000, u.supply + 100));
         else if (a && main[size_t(a)]) {
             u.cut = 0;
-            const int over = landed_.empty() ? -1 : expedition(u.hq);
+            const int over = landed_.empty() ? -1 : this->guest(u);
             feed(u, over < 0 ? road(u) : road(u) * landed_[size_t(over)]);
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
-        } else if (const int over = landed_.empty() ? -1 : expedition(u.hq); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {
+        } else if (const int over = landed_.empty() ? -1 : this->guest(u); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {
             u.cut = 0;
             feed(u, 60 * landed_[size_t(over)]);
         } else {

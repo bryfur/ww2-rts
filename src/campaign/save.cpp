@@ -269,7 +269,7 @@ template <class A> void Campaign::visit(A& a) {
     if (abroad) {
         uint8_t mark = 8;
         a.number(mark);
-        a.list(overseas, [&](Overseas& f) { all(f.nation, f.host, f.hq, f.since, f.saidAt, f.why, f.told, f.against, f.from, f.to, f.place, f.quay, f.chosen, f.many, f.asked, f.leaves, f.over, f.left, f.strikes, f.goal, f.corps, f.plea, f.due, f.first, f.last, f.promised, f.extra, f.by, f.wants, f.agreed, f.until, f.wantedAt, f.wantedBroken); for (int k = 0; k < Overseas::kPleas; ++k) all(f.heard[k], f.broken[k]); a.text(f.said), a.list(f.bound, [&](int32_t& i) { a.number(i); }), a.list(f.lands, [&](int32_t& i) { a.number(i); }); });
+        a.list(overseas, [&](Overseas& f) { all(f.nation, f.host, f.hq, f.since, f.saidAt, f.why, f.told, f.against, f.from, f.to, f.place, f.quay, f.chosen, f.many, f.asked, f.leaves, f.over, f.left, f.strikes, f.goal, f.corps, f.plea, f.due, f.first, f.last, f.promised, f.extra, f.by, f.wants, f.agreed, f.until, f.wantedAt, f.agreedAt, f.wantedBroken); for (int k = 0; k < Overseas::kPleas; ++k) all(f.heard[k], f.again[k], f.broken[k]); a.text(f.said), a.list(f.bound, [&](int32_t& i) { a.number(i); }), a.list(f.lands, [&](int32_t& i) { a.number(i); }), a.list(f.given, [&](uint8_t& i) { a.number(i); }); });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -350,7 +350,7 @@ bool Campaign::sound() const {
     for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
     for (auto& f : overseas) {
         ok &= f.nation > 0 && f.nation < kNations && f.host > 0 && f.host < kNations && staff(f.hq) && cell(f.from) && cell(f.to) && cell(f.place) && cell(f.quay) && f.why < Overseas::kWhys && f.told < Overseas::kWhys && f.plea < Overseas::kPleas && cell(f.first) && cell(f.last) && cell(f.goal);
-        ok &= f.lands.size() == f.bound.size();
+        ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();
         for (int32_t i : f.bound) ok &= i >= 0 && size_t(i) < units.size();
     }
     for (auto& d : deployments) {

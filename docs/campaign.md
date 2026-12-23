@@ -190,6 +190,29 @@ Where enemies lie next to each other and nobody attacks, `patrols.cpp` takes a f
 times as many on the first day in a square of the enemy's zone. The first number is fitted to the Saar in September and October 1939 (about 2,000 French, 666 Germans with the missing); the others are ours. By
 18 October the French lose 1,400 to 1,960 and the Germans in the west 310 to 430 in three wars. It tires nobody and opens no battle.
 
+**Who holds a front does not go on attacking** (`restraint.cpp`, `demonstrate()` and `defend()` in `command.cpp`; 23 December 2026). With the railways of map45 the west caught fire in 5 of 16 wars. Four things were wrong, none of them about the Saar:
+
+- A demonstration made to relieve an ally lasted while any friend was at war who had declared it earlier, so France's went on for Britain's sake. Now: while an ally fights whose own land the enemy holds.
+- Its divisions could not go home: the nearest square of their own was full of fortress troops. They take the nearest one with room.
+- A counter-attack that was over went on for the divisions its order had reached after that; they attacked again whenever they had rested, some ten days apart, for months.
+- An army that holds crossed the border in its counter-attacks. It does not now, as one that holds and is not attacking never did.
+
+And a rule that is new: **an army remembers what counter-attacks cost that gained nothing** (`Hq::bled`). One man in 50 lost so doubles the odds it asks for before the next one, three times is the most, half of it is forgotten in ten days, and all of it when the
+ground is its own again. A demonstration that has cost one man in 200 goes no further. The numbers are ours. No army is bound by it that is to conquer something, nor one that has an order of the player's.
+
+| 16 wars of 120 days, nobody a player | map45, before | after | history |
+|---|---|---|---|
+| French lost by the end of December, prisoners too: middle; most | 8,900; 240,000 | 6,700; 13,700 | some thousands |
+| wars with over 40,000 | 5 | 0 | |
+| French dead and wounded by 18 October, 8 wars | | 1,300 to 7,900, mean 3,800 | about 2,000 |
+| Germans dead and wounded, Poland and west together | 91,100 | 49,300 | |
+| First Germans before Warsaw; Warsaw taken; Poland's end, days | 7.5; 24.9; 30.8 | 8.1; 25.2; 30.9 | 8; 28; 36 |
+| Poland's dead and wounded; prisoners | 211,300; 611,600 | 211,500; 606,600 | |
+| 6 wars, five German armies ordered into France on day 40: French dead and wounded; prisoners in 160 days | 46,300; 42,500 | 46,500; 154,900 | |
+| the same: Germans dead and wounded; squares of France they hold | 103,000; 1,590 | 90,500; 3,990 | |
+
+France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. The wars with an order into France are too few and too different to say more than that such an order still opens a campaign.
+
 ## Agreement with the company battle
 
 The theatre's rules and the battle's share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division

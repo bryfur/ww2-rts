@@ -279,8 +279,8 @@ Narlı - Gaziantep (its station is of the 1950s), Erzincan - Erzurum (October 19
 | 16 wars of 120 days: wars with a great battle in the west by December (over 40,000 French lost) | 1 | 5 |
 
 Poland is the same war. **The west is not, and is out of its historical range oftener than before:** France and Germany lost some thousands of men each on the Saar in the autumn of 1939, here in 5 of 16 wars 45,000 to 240,000 French, prisoners included.
-The Saar and the Palatinate had no railway on the old map. Now both sides are supplied there, the French stay in Saarbrücken, and the German 1st Army strikes back at it week after week. The railways are right; what is wrong is
-that nobody in the west holds back. That belongs to the staffs (`command.cpp`), not to a number here.
+The Saar and the Palatinate had no railway on the old map. Now both sides are supplied there, the French stay in Saarbrücken, and the German 1st Army strikes back at it week after week. The railways were right; what was wrong was
+that nobody in the west held back. **Mended the same night:** docs/campaign.md, "A quiet front", has the wars after it.
 
 **Known to be wrong still:** a line that runs in its own country along the border, through squares of which the neighbour has more, is cut in peace: Vigo - Orense along the Miño (Vigo has a net of 18 squares), Lörrach by Basel. (Tried: to give each kilometre to the country that owns it, as at the shore. The border is known to a kilometre only and jumps across such a river, so the line fell to pieces. It would have to be decided for each line as a whole.) And
 the southern net of Bosnia's narrow gauge about Trebinje (55 squares) hangs on nothing in Yugoslavia. Every gauge counts as the same: a train goes through from Paris to Madrid and from Warsaw to Moscow where it may cross at all.

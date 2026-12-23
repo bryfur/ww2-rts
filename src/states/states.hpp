@@ -312,7 +312,7 @@ private:
     int nerve(int question, bool offered) const;                // of the claimant, tenths: from kFight on he uses force
     int risk(int claimant, int question, bool asking) const;    // what he is told he would meet, tenths: if he puts his demand, or if he goes at it
     int heeds(int claimant, int risk) const;
-    int unready(int claimant, int question) const;
+    int unready(int claimant, int question, Bits whole = 0) const;        // whole: whom it is made to get at
     int calm(int by, int of) const;
     struct Plea { int32_t due = 0; int8_t by = -1, to = -1; uint8_t ending = 0, order = 0; };
     void ends();                                                // who can fight no longer asks for terms

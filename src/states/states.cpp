@@ -248,12 +248,12 @@ int States::heeds(int by, int risk) const {
 }
 bool States::vouched(int p, int q, int by) const { const int t = data->questions[size_t(q)].target; return t >= 0 && p != t && promised(p, t, by) >= 12; }
 // What he would need against what he has: the defender and a third, and for his other borders as much as half of those it concerns; a quarter of those he fights
-// already, since the troops against them stand there.
-int States::unready(int by, int q) const {
+// already, since the troops against them stand there. But an attack that is made to get at somebody it is at war with, through a neutral country, meets him whole.
+int States::unready(int by, int q, Bits whole) const {
     const int t = data->questions[size_t(q)].target;
     if (t < 0) return 0;
     int64_t need = int64_t(seen(by, t)) * 13 / 10;
-    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != t && !last_.side[p].beaten) need += int64_t(seen(by, p)) * ((last_.side[by].foes & bit(p)) ? 10 : std::min(20, stake(p, q) / 10)) / 40;
+    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != t && !last_.side[p].beaten) need += int64_t(seen(by, p)) * ((whole & bit(p)) ? 40 : (last_.side[by].foes & bit(p)) ? 10 : std::min(20, stake(p, q) / 10)) / 40;
     return std::clamp(log2of(need, int64_t(last_.side[by].day30) * (1000 - std::min<int>(900, last_.side[by].lost)) / 1000), 0, 300);
 }
 int States::nerve(int q, bool offered) const {
@@ -507,7 +507,9 @@ Urge States::urge(int r) const {
         u.want += std::min(100, data->powers[size_t(a.power)].haste * 10 * (last_.day - last) / 365);
         u.chance = (alone ? 40 : 0) + (t >= 0 && last_.side[t].foes ? std::min(400, last_.side[t].lost * 6 / 10 + (last_.side[t].capital ? 0 : 60)) : 0);
         u.fear = heeds(a.power, risk(a.power, q, true));
-        u.unready = unready(a.power, q);
+        Bits whole = 0;                                         // the war without which nobody would do this
+        for (auto& f : a.needs) if (f.kind == Fact::War && !f.no) for (int p : {int(f.a), int(f.b)}) if (p >= 0 && p != a.power && (f.a == a.power || f.b == a.power)) whole |= bit(p);
+        u.unready = unready(a.power, q, whole);
         // One thing at a time.
         for (size_t o = 0; o < crises_.size(); ++o) if (const Crisis& c = crises_[o]; c.claimant == a.power && std::find(a.about.begin(), a.about.end(), int(o)) == a.about.end()) {
             if (c.stage >= Talks && c.stage < Settled && c.stage != Fighting) u.burden = std::max(u.burden, 250);

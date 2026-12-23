@@ -1,0 +1,27 @@
+# start: --front
+# An army asks and new divisions wait: he opens the slip of those from "Your orders", gives them all away, and the question of the army lies there again (finding 353). For ww2 --front --play
+# with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @decide:yes
+wait 0.5
+key 4
+through 30:00
+wait 0.5
+meet @ask:wait
+click @hud:orders
+wait 0.3
+click @orders:pool
+wait 0.3
+no @ask:wait
+shot pool1
+click @pool:to:*
+expect given: .* divisions? go(es)? to
+wait 0.5
+meet @ask:wait
+shot pool2
+click @ask:wait
+expect answer: .* waits where it is

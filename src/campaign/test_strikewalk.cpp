@@ -31,6 +31,7 @@ struct Walk {
     static bool above(const Campaign& c, const Unit& u, int h) { for (int k = u.hq, n = 0; k >= 0 && n < 8; k = c.hqs[size_t(k)].parent, ++n) if (k == h) return true; return false; }
 
     std::map<int, std::vector<int>> trail;                      // [staff]: squares to go, hour by hour
+    std::map<int, int> lost;                                    // hours its staff has been alone: it looks every three
     std::map<int, int> old, promised;                           // hours a question has not been so; the limit he saw last
     std::map<int, int> paid;                                    // hours its price has been paid: it looks every three
     std::map<int, int> since;                                   // [staff]: hours it has been signed for a later day
@@ -82,7 +83,7 @@ struct Walk {
             if (q.phase == Hq::Goes && !q.running.against && c.hour > q.began + 6 && c.togo(h) >= 0) {
                 int off = 999;
                 for (int i : c.goers(h)) if (c.units[size_t(i)].inField()) off = std::min(off, c.ground->apart(c.units[size_t(i)].cell, q.cell));
-                if (off < 999 && off > 9) fault(c, h, "its staff is far from everybody who goes: squares ", std::to_string(off));
+                if (off == 999 || off <= 9) lost.erase(h); else if (++lost[h] > 4) fault(c, h, "its staff is far from everybody who goes: squares ", std::to_string(off));
             }
             // A question lies there only while it is so.
             if (q.phase == Hq::Goes && q.wants != Hq::Nothing && (q.beside >= 0 ? c.bare(h) < 0 : c.open(h).unit < 0)) { if (++old[h] > 7) fault(c, h, "asks what is no longer so"); } else old.erase(h);

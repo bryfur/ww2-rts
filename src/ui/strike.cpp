@@ -32,6 +32,17 @@ std::vector<int> Ui::attackers(const app::Game& g) const {
     return out;
 }
 
+// How his attack stands, for a row: "72 km to go, 1,200 men lost".
+std::string Ui::strikeState(const app::Game& g, int h) const {
+    const Campaign& c = *g.war;
+    const Hq& q = c.hqs[size_t(h)];
+    if (!c.striking(q)) return "";
+    if (q.began < 0) return q.stopped ? "Halted by your order" : q.running.begins > c.hour ? "Begins on " + day(q.running.begins) : "About to begin";
+    int near = 999;
+    for (int i : c.goers(h)) if (const Unit& u = c.units[size_t(i)]; u.inField()) near = std::min(near, c.ground->apart(u.cell, q.running.objective));
+    return (q.stopped ? "Halted, " : q.ended ? "Has stopped, " : q.running.begins > c.hour ? "Rests, " : "") + (near >= 999 ? std::string("nobody left") : near <= 1 ? "before it" : say("%d km to go", near * 8)) + (q.total >= 50 ? ", " + thousands(about(q.total)) + " men lost" : "");
+}
+
 // ---- What it means ---------------------------------------------------------------------------------------------------
 // Worked out once for an hour and an order: the picture asks every time it is drawn.
 const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::vector<int>& list, float width) {
@@ -77,12 +88,14 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
         }
     }
     if (!go) return strikeWords_;
+    if (!pencil && list.size() > 1 && stay) return add(say("%d divisions attack, %d hold the front: a battalion for %.1f km.", go, stay, after), after > 6), strikeWords_;        // how each gets on is on its row
     const bool war = c.war(g.nation);
     int rest_ = -go - stay;                                     // new ones, some on a train, some he has sent elsewhere himself
     for (int h : list) for (int i : under(g, h)) rest_ += !c.types[size_t(c.units[size_t(i)].type)].local;
-    if (stay) add((go == 1 ? "One division goes, " : say("%d divisions go, ", go)) + say("%d hold the front: a battalion for %.1f km now, then for %.1f.", stay, before, after) + (rest_ > 0 && open == 0 ? say(" %d more are not with it yet, or elsewhere.", rest_) : ""), after > 6);
+    if (stay && !war) add("Some of them keep the front they hold, the others go: the more, the higher the price.");
+    else if (stay) add((go == 1 ? "One division goes, " : say("%d divisions go, ", go)) + say("%d hold the front: a battalion for %.1f km now, then for %.1f.", stay, before, after) + (rest_ > 0 && open == 0 ? say(" %d more are not with it yet, or elsewhere.", rest_) : ""), after > 6);
     else if (open && war) add(go == 1 ? "Its one division goes, nobody stays." : say("All %d divisions go, nobody stays. With Z they hold a front first, and part of them keeps it.", go));
-    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. Its staff thinks of " + days(longest) + " and " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + "." : "nobody known on the way: about " + days(longest) + "."));
+    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. " + (list.size() > 1 ? "Their staffs think of " : "Its staff thinks of ") + days(longest) + " and " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + "." : "nobody known on the way: about " + days(longest) + "."));
     if (war) add((ready < go ? say("%d of the %d are near by. ", ready, go) : std::string("They are near by. ")) + say("Shells and bread %d %%, order %d %%.", int(shells / go / 10), int(rest / go / 10)));
     return strikeWords_;
 }

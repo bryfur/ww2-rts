@@ -141,7 +141,7 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
     if (pencils_.count(h)) return "in pencil, not signed";
     if (q.orderIn >= 0) return "on its way, there in " + hours(q.orderIn);
     if (!c.war(g.nation)) return "begins with the war";
-    if (c.striking(q) && (q.stopped || q.ended)) return q.stopped ? "halted by you" : "has stopped";
+    if (c.striking(q) && (q.stopped || q.ended)) return strikeState(g, h);
     if (c.striking(q) && q.running.begins > c.hour) return std::string(q.began < 0 ? "begins " : "goes on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + ", " + clock(q.running.begins % 24 * 60);
     const int goal = q.runs ? q.running.objective : q.leave == Hq::ByCourse ? q.chosen.objective : -1;
     if (goal < 0) return q.runs ? "holds" : "under way";

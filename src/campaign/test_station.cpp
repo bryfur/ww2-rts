@@ -278,6 +278,11 @@ int main(int argc, char** argv) {
             const bool waits = q.prepared && !q.asks && q.wants == Hq::Nothing;
             int began = -1, asked = 0, stay = 0;
             for (int h = 0; h < 40 * 24 && began < 0; ++h) { hours(a, 1); asked += a.hqs[size_t(staffs[0])].wants == Hq::Begins; if (const Hq& k = a.hqs[size_t(staffs[0])]; k.runs && k.running.stance == Stance::Attack && k.running.objective == goal) began = h + 48; }
+            int go = 0, hold = 0;                               // out of the front they hold: strike.cpp
+            for (int h = 0; h < 48 && !go; ++h) { hours(a, 1); for (int i : under(a, staffs[0])) if (const Unit& u = a.units[size_t(i)]; u.inField()) go += u.goes; }
+            for (int i : under(a, staffs[0])) if (const Unit& u = a.units[size_t(i)]; u.inField()) hold += u.post >= 0;
+            const Hq& f = a.hqs[size_t(staffs[0])];
+            check(a.hqs[size_t(staffs[0])].ended || !f.running.against || (go > 0 && hold > 0), "and some of them keep the front they held: divisions", hold);
             hours(a, 20 * 24);
             for (auto& u : a.units) if (u.nation == me && u.afoot && !u.gone_()) { ++stay; if (talk) printf("        without its men: %s at %s, post %d, bound %d, train %d, state %d, ready in %d h\n", u.name.c_str(), a.place(u.cell).c_str(), u.post, u.bound, int(u.train), int(u.state), u.ready - a.hour); }
             if (talk) printf("        waits %d, asked %d, still out %d\n", waits, asked, stay);

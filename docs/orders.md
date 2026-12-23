@@ -157,7 +157,7 @@ Cut to fit the few hours asked for. It needs no new save format and no new rule 
 
 **Known limits, to be told him:** no Z yet. An army covers about 100 km at most and closes in towards the middle of its piece (`corps()`). A line painted with C is manned once. Attacks still go in at any odds.
 
-### Step 2: Start, Stop, how hard
+### Step 2: Start, Stop, how hard (built, 23 December 2026, out of a front: docs/campaign.md, "An attack out of a front")
 
 - **campaign:** `campaign.hpp`, `player.cpp`, `command.cpp` (`drill`, `:709`, `:739`, `:752`), `save.cpp`. A field of its own for the order on its way; start hour; price; men at the start.
 - **Save format:** put the fields of steps 2 to 5 in **at once**, with one new letter agreed with the integrator (the prewar branch already uses B). It costs old saves, so do it once. `sound()` must also refuse longer circles of parents and bad boundaries.

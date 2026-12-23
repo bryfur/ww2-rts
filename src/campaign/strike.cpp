@@ -323,7 +323,8 @@ void Campaign::endStrike(int h, Hq::End why) {
     for (int i : goers(h)) if (Unit& u = units[size_t(i)]; u.inField() && !u.held) { near = std::min(near, ground->apart(u.cell, goal)); if (why != Hq::AtGoal) send(u, Mission::Hold, u.cell, delay, true); }
     const std::string at_ = place(goal), where = near >= 999 || near <= 1 ? "before " + at_ : std::to_string(near * 8) + " km from " + at_;
     std::string s = q.name;
-    if (why == Hq::AtGoal) s += " has reached " + at_ + " and holds its front from there.";
+    if (why == Hq::AtGoal && near > 3) s = at_ + " has been taken before " + q.name + " was there. It holds its front.";
+    else if (why == Hq::AtGoal) s += " has reached " + at_ + " and holds its front from there.";
     else {
         s += " has stopped " + where + ": ";
         s += why == Hq::Paid ? "it has paid the price you set, " + count(about(q.spent)) + " men." : why == Hq::Dry ? "for a day most of its divisions have had nothing to shoot or drive with." : why == Hq::CutOff ? "its divisions are cut off." : why == Hq::Nobody ? "there is no enemy there any more." : "";

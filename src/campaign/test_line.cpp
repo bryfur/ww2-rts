@@ -305,6 +305,29 @@ int main(int argc, char** argv) {
     auto squares = [&](const Campaign& c, uint8_t n) { int k = 0; for (int q : g.landCells) k += c.owner[size_t(q)] == n; return k; };
     static const char* const prices[] = {"careful", "steady", "at any price"};
     static const char* const ends[] = {"goes on", "goal reached", "price paid", "nothing to shoot with", "held up", "alone", "cut off", "nobody there"};
+    if (only == "hours") {                                      // the same attack at once, at dawn, and three dawns later
+        std::vector<int> armies;
+        const Place& p = places[0];
+        const Campaign first = hold(p, armies);
+        const uint8_t me = id(first, p.country);
+        for (const int late : {-1, 0, 3}) {
+            Campaign c = first;
+            for (int i = 0; i < 15; ++i) c.step();              // it is the afternoon
+            const int h = armies[0], then = c.hour, begins = late < 0 ? -1 : (c.hour / 24 + 1 + late) * 24 + 5;
+            attack(c, h, p, Directive::Steady, begins);
+            int64_t theirs = 0;
+            std::vector<int> went;
+            for (int i = 0; i < 15 * 24 && !c.hqs[size_t(h)].ended; ++i) {
+                if (went.empty()) went = c.goers(h);
+                std::vector<std::pair<size_t, int>> faced;
+                for (size_t e = 0; e < c.units.size(); ++e) if (const Unit& u = c.units[e]; u.inField() && c.enemies(me, u.nation)) for (int w : went) if (g.apart(c.units[size_t(w)].cell, u.cell) <= 2) { faced.push_back({e, u.men}); break; }
+                c.step();
+                for (auto [e, m] : faced) theirs += std::max(0, m - c.units[e].men);
+            }
+            const Hq& q = c.hqs[size_t(h)];
+            printf("      %-18s %-14s %.1f days after the order, %.1f after the first shot, %d men lost, enemies near them %lld\n", late < 0 ? "at once, at 15:00" : late ? "in four days" : "at dawn", ends[q.ended], (c.hour - then) / 24.0, (c.hour - q.began) / 24.0, q.total, (long long)theirs);
+        }
+    }
     if (only == "prices") for (auto& p : places) {              // the same attack at each price: for the table in docs/campaign.md
         std::vector<int> armies;
         const Campaign first = hold(p, armies);

@@ -254,6 +254,7 @@ void Campaign::arriveOrder(int h) {
     if (striking(q) && q.menThen && !q.ended && q.order.stance == Stance::Attack && q.order.objective == q.running.objective && q.order.axis == q.running.axis && q.order.against == q.running.against) {
         q.orderIn = -1, q.running = q.order;
         if (q.began >= 0 || q.running.begins <= hour) q.running.begins = q.order.begins = -1;
+        if (q.stopped) resume(h);                               // he has pressed Start
         return;
     }
     const bool out = q.order.stance == Stance::Attack && q.order.against;

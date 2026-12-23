@@ -211,6 +211,7 @@ private:
     float strikeRows(Paint&, app::Game&, const std::vector<int>& hqs, float x, float r, float y);           // where it ends
     bool strikeButton(Paint&, app::Game&, const std::vector<int>& hqs, Rect);       // Stop, or Start again
     void strikeSheet(Paint&, app::Game&);
+    std::string strikeState(const app::Game&, int hq) const;
     void strikeAnswer(app::Game&, int hq, Campaign::After);
     StrikeWords strikeWords_;
     std::vector<int64_t> strikeFor_;

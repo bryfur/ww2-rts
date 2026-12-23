@@ -486,7 +486,10 @@ void Campaign::man(const std::vector<int>& staffs) {
         send(u, what, u.post, u.target == u.post || u.told ? 2 : (nations[me].planHours + 1) / 2, true);
     }
     // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.
-    if (speaks < 0) return;                                     // they all attack: how thin it is behind them is on the slip he signed, and on the map
+    if (speaks < 0) {                                           // they all attack: no place to remember a hole in, so every two days at most
+        if (Hq& q = hqs[size_t(staffs[0])]; open >= 0 && hour >= q.hold + 48) q.hold = hour, say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + " while it attacks", true).hq = whose;
+        return;
+    }
     Hq& q = hqs[size_t(speaks)];
     if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4 || hour >= q.hold + 72) && hour >= q.hold + 24) {
         q.hold = hour, q.objective = open;

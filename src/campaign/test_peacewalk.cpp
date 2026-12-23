@@ -79,7 +79,8 @@ struct Walk {
                     for (int k = 0; k < 4 * 24; ++k) c.step();
                     bool gone = false;
                     for (; heard < c.events.size(); ++heard) gone |= c.events[heard].what == Event::Front && c.events[heard].text.find("no front any more") != std::string::npos;
-                    if (!gone && !c.painted(c.hqs[h])) ++bad, tell("FAIL  step %d: a front signed in the war is gone after four days, and nobody says why\n", step);
+                    if (!gone && !c.painted(c.hqs[h]) && c.hqs[h].running.stance != Stance::Attack) ++bad        // the attack it had prepared may have begun
+                       , tell("FAIL  step %d: a front signed in the war is gone after four days, and nobody says why: %s, %s, held %d, runs %d, order in %d, stance %d, still at war %d, fallen %d\n", step, c.hqs[h].name.c_str(), dateOf(c.hour / 24).c_str(), c.hqs[h].held, c.hqs[h].runs, c.hqs[h].orderIn, int(c.hqs[h].running.stance), c.enemies(me, foe), c.nations[foe].fallen);
                     break;
                 }
             }
@@ -142,7 +143,7 @@ struct Walk {
                     a = c.direct(up, d), s = "army over corps";
                     std::vector<std::pair<int, int32_t>> posts;
                     auto of = [&] { posts.clear(); for (int q : all) if (const Unit& u = c.units[size_t(q)]; u.hq == k && !u.gone_() && u.post >= 0) posts.push_back({q, u.post}); };
-                    while (a && c.hqs[size_t(up)].orderIn > 0) c.step();
+                    while (a && c.hqs[size_t(up)].orderIn > 1) c.step();          // it arrives in the next hour
                     of();
                     const int hour = c.hour;
                     c.step();

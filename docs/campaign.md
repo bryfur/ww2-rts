@@ -320,7 +320,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- `ahead`, `onward`, `after` and `settled` are saved and nobody reads them. Save mark WW2CAMQr.
+- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQr.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## An attack out of a front (`strike.cpp`, `src/ui/strike.cpp`; steps 2 and 3 of docs/orders.md)
@@ -398,7 +398,6 @@ No price is best everywhere: at any price is the most costly mistake before the 
 
 **Not there yet:** one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
 
-- `ahead`, `onward` and `after` of a directive are saved and nobody reads them.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## Armies of his own (`groups.cpp`, `src/ui/groups.cpp`; step 4 of docs/orders.md)

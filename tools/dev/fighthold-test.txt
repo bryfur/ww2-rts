@@ -1,0 +1,39 @@
+# start: --country Poland
+# As Poland, at a brigade that is attacked: he is asked when they come, and has them held at any cost; guns on them; the line behind; and what he does not answer lapses with a line in the diary.
+wait 2
+key 4
+key space
+expect war held: Germany invades.*
+wait 1
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 16
+clear
+pace 60
+meet @fight:stand
+wait 1
+shot hold1
+click @fight:guns
+expect guns.*
+wait 1
+shot hold2
+click @fight:hold
+expect held at any cost
+click @fight:hold
+expect may give way
+pace 300
+clear
+expect asks: .*
+expect lapsed: .*
+key space
+clear
+click @fight:line
+expect back a line
+wait 1
+shot hold3
+key space
+pace 60
+wait 12
+shot hold4

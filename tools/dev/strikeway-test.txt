@@ -1,0 +1,55 @@
+# start: --front
+# What an attack asks on its way (docs/campaign.md): 10th Army to Radom out of the front it holds with the 8th; how many go, by - and +; then the first question, answered.
+# front gets, what it costs and when it begins; Stop and Start; at the end why it has stopped. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @decide:yes
+wait 0.5
+try @ask:later
+look 18.9:51.1 520000
+wait 0.5
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+keyup shift
+wait 0.4
+key z
+stroke 17.75:51.65 18.4:51.2 18.7:50.55
+expect painted: front, 2 armies
+key Return
+expect directive 10th Army: Hold the front from .*, wherever it moves
+wait 0.3
+key 4
+key space
+orders 24:00 wait
+click @army:10th_Army
+wait 0.3
+key x
+stroke 18.6:50.9 19.6:51.1 21.15:51.4
+expect painted: arrow, 10th Army to Radom
+wait 0.3
+meet @many:more
+click @many:less
+click @many:less
+wait 0.3
+shot strikeway1
+click @many:more
+key Return
+expect directive 10th Army: Attack Radom
+wait 0.3
+key 4
+key space
+orders 400:00 wait asked
+wait 0.5
+shot strikeway2
+meet @strike:leave
+try @strike:through
+try @strike:cover
+expect answer: 10th Army
+wait 0.5
+click @army:10th_Army
+wait 0.4
+shot strikeway3

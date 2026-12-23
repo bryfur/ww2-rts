@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$(readlink -f "$0")")/../.."
 [ -z "$(git status --porcelain)" ] || { echo "commit first: a release is of a commit"; exit 1; }
+! tools/dev/playing || { echo "not now"; exit 1; }
 export WW2_BUILD_HOST=bryan-ld
 tools/dev/build
 v="$(git log -1 --format='%h, %ad' --date=format:'%-d %B %Y %H:%M')"

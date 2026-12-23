@@ -15,7 +15,9 @@ click @takeover
 expect command taken
 wait 1
 click @row:Engineer_Battalion_79
-wait 0.5
+mousemove 640 380
+wheel -3
+wait 1.5
 click @span:1.5_km_SE_of_Walenczów
 wait 0.4
 shot bridge1

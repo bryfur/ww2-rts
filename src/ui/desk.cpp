@@ -15,14 +15,15 @@ using namespace campaign;
 // ---- The desk's own part of a save ---------------------------------------------------------------------------------
 void Ui::take(app::Game& g, const app::Opening& o) {
     // Battles are numbered from the beginning in every war: nothing written about the last one may lie under the same number.
-    desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
+    watching_ = {}, lead_ = {}, desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
     for (auto& s : groups_) s.clear();
     battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1, span_ = 0, spanAt_ = -1, spanSent_ = -1, spans_.clear();
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, run_ = {}, savedAt_ = -1, signed_.clear(), g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
-    if (!o.file) { if (g.front && g.war && !std::getenv("WW2_LED")) g.war->setWaits(waitOn_); return; }       // WW2_LED: for scripts about something else
+    slips_.clear(), found_.clear(), lullSeen_ = -1;
+    if (!o.file) { if (g.front && g.war) { g.war->setCalm(true); if (!std::getenv("WW2_LED")) g.war->setWaits(waitOn_); } return; }       // WW2_LED: for scripts about something else
     if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
         for (std::string line; std::getline(in, line);) {
@@ -37,6 +38,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "pencil" || what == "painted") readPencil(w, what == "painted");
             if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
             if (what == "west") w >> westFrom_;
+            if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "aim" && g.war) book_.load(line, *g.war);
             if (what == "aimseen") for (std::string id; w >> id;) aimsSeen_.insert(id);
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
@@ -58,6 +60,7 @@ void Ui::save(app::Game& g, savefile::File& f) {
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
     if (westFrom_ >= 0) o << "west " << westFrom_ << "\n";
     for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
+    for (auto& q : found_) o << "found " << q.hour << ' ' << q.cell << ' ' << q.hq << ' ' << q.warned << ' ' << q.thin << ' ' << q.text << "\n";         // from the line, and not read yet
     o << book_.save();                                          // his own aims: here and not with the war, which must not know of them
     if (!aimsSeen_.empty()) { o << "aimseen"; for (auto& id : aimsSeen_) o << ' ' << id; o << "\n"; }
     const std::string s = o.str();
@@ -310,7 +313,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     rule();
     line("Speed of the map", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
     const bool wait = begun_ && g.war ? g.war->waits : waitOn_;
-    line("Your armies", wait ? "wait for your orders" : "are led by their staffs", -1, [this, &g, wait](int) { waitOn_ = !wait; if (begun_ && g.war) g.war->setWaits(waitOn_), ask_ = pool_ = false; });
+    line("Your armies", wait ? "wait for your orders" : "are led by their staffs", -1, [this, &g, wait](int) { waitOn_ = !wait; if (begun_ && g.war) g.war->setWaits(waitOn_), askClose(g); });
     line("Ask me to battles worth seeing", leadOn_ ? "yes" : "no", -1, [this](int) { leadOn_ = !leadOn_; });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
     button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");

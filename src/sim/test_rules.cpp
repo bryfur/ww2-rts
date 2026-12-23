@@ -1469,8 +1469,133 @@ static void answers() {
     check(b.throwIn(0, other[0], other[1], {2, 3}).empty(), "and if nobody is, it says so");
 }
 
+// What stands behind the line (reserve.cpp), and what the player says to a staff. Three Polish battalions: 1 in the line at 6 km, 2 in the line beside it, 3 behind it; and Germans before it.
+static void hands() {
+    auto held = [](bool keen, bool spare) {
+        Battle b = field(384);
+        b.tick = 9 * 60, b.keen = keen;
+        b.battalions[1].name = "line";
+        for (const char* n : {"beside", "behind"}) { b.battalions.push_back(b.battalions[1]); b.battalions.back().name = n; }
+        for (int k = 0; k < 3; ++k) b.add("Polish rifle company", "l", 1, 6000, 5200 + 400 * k, 500, 700), b.add("Polish rifle company", "s", 2, 6000, 9000 + 400 * k, 500, 700), b.add("Polish rifle company", "r", 3, 8000, 5200 + 400 * k, 500, 0);
+        for (int k = 0; k < 2; ++k) b.add("German rifle company", "g", 0, 5400, 5400 + 300 * k, 500, 0);
+        for (int n : {1, 2}) b.battalions[size_t(n)].plan = {{b.tick, Mission::Hold, 6000, n == 1 ? 5600 : 9400, 0, 0, 1200, 0}};
+        b.battalions[3].plan = {{b.tick, spare ? Mission::Reserve : Mission::Hold, 8000, 5600, 0, 0, 1200, 0}};
+        Headquarters h;
+        h.name = "division", h.side = Side::Poland, h.mission = Mission::Hold, h.goalX = 9000, h.goalY = 5600, h.lines = {{6000, 4000, 6000, 10500}, {8500, 4000, 8500, 10500}}, h.battalions = {1, 2, 3}, h.look = b.tick + 5000;
+        for (int n : h.battalions) b.battalions[size_t(n)].hq = 0, b.battalions[size_t(n)].delay = 5;
+        b.headquarters.push_back(h);
+        b.step();
+        return b;
+    };
+    auto shake = [](Battle& b) {                                // they lie stopped before the line, seen by everybody
+        for (Company& c : b.companies) if (c.side == Side::Germany) c.seen = 900, c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = c.type, c.state = State::Stalled, c.suppression = 600, c.cohesion = 560, c.men = 70;
+        b.changed();
+    };
+    auto says = [](const Battle& b, const char* end) { int n = 0; for (auto& e : b.events) n += e.text.ends_with(end); return n; };
+    Battle b = held(true, true);
+    check(b.inHand(0) == std::vector<int>({3, 2}) || b.inHand(0) == std::vector<int>({3}), "in hand is who stands behind; of the line at most one of three");
+    b.headquarters[0].quick = b.tick + 3, shake(b), b.step(), shake(b), b.step();
+    const Chance c = b.chance(0, {3});
+    check(c.kind == Chance::Spent && c.who == std::vector<int>{3} && c.x < 6000, "they lie stopped: the battalion behind the line can use it");
+    for (int k = 0; k < 6; ++k) shake(b), b.step();
+    check(says(b, " lie stopped") == 1 && b.battalions[3].plan.size() > 1 && b.battalions[3].plan[1].mission == Mission::Attack, "and goes by itself, without a plan of the staff's");
+    check(b.callBack(0, 3) && b.headquarters[0].kept == std::vector<int>{3} && (b.step(), b.battalions[3].plan[size_t(b.battalions[3].task)].mission != Mission::Attack), "called back it stays in hand");
+    for (int k = 0; k < 40; ++k) shake(b), b.step();
+    check(says(b, " lie stopped") == 1, "and is not used again without a word");
+    const Sent s = b.sendIn(0, 5400, 5500, 3);
+    check(s.battalion == 3 && s.attacks && s.at > b.tick && b.headquarters[0].kept.empty(), "he sends it in: it attacks where they are known");
+    b = held(false, true);
+    for (int k = 0; k < 20; ++k) shake(b), b.step();
+    check(!says(b, " lie stopped"), "in a war without a player nobody does");
+    b = held(true, false), b.battalions[2].companies.clear(), b.battalions[3].companies.clear();
+    for (int k = 0; k < 20; ++k) shake(b), b.step();
+    check(!says(b, " lie stopped"), "and nobody can who has nobody behind him");
+
+    // Where one has run and he is near.
+    b = held(true, true);
+    for (int i : b.battalions[1].companies) b.companies[size_t(i)].cohesion = 60, b.companies[size_t(i)].state = State::Routed;
+    for (int k = 0; k < 8; ++k) { for (Company& q : b.companies) if (q.side == Side::Germany) q.seen = 900, q.knownX = q.x, q.knownY = q.y, q.knownTick = b.tick, q.knownAs = q.type; b.changed(), b.step(); }
+    check(says(b, " goes into the gap") + says(b, " closes the gap") + says(b, " lie stopped") == 1, "where a company has run somebody from behind the line goes into the gap");
+
+    // At any cost.
+    for (const bool stands : {false, true}) {
+        b = held(false, true);
+        b.stand(0, stands);
+        Company& q = b.companies[size_t(b.battalions[1].companies[0])];
+        q.cohesion = 270, q.dug = 700, b.changed(), b.step();
+        check((q.state == State::Withdrawing) == !stands, stands ? "told to hold at any cost a company lies where others slip back" : "a company with little heart slips back");
+        check(b.nextLine(0).tasks.size() == 2, "there is a line behind for the two in front");
+    }
+    // Back a line while the staff has other orders on their way down: his count, and nothing is left of the others.
+    b = held(true, true);
+    b.headquarters[0].options = {b.nextLine(0)}, b.headquarters[0].step = Headquarters::Telling, b.headquarters[0].look = b.tick + 1;
+    b.adopt(0, b.nextLine(0));
+    for (int k = 0; k < 40; ++k) b.step();
+    check(b.headquarters[0].line == 1, "back a line, once, whatever the staff was about to say");
+    // At any cost, while the staff weighs whether to go back: it does not, and what of the last step back has not begun is called off.
+    b = held(true, true);
+    b.headquarters[0].options = {b.nextLine(0)}, b.headquarters[0].options[0].score = 900, b.headquarters[0].step = Headquarters::Weighing, b.headquarters[0].look = b.tick + 3;
+    b.stand(0, true);
+    for (int k = 0; k < 90; ++k) b.step();
+    check(!b.headquarters[0].line && std::none_of(b.battalions.begin(), b.battalions.end(), [](const Battalion& m) { return !m.plan.empty() && m.plan.back().mission == Mission::Withdraw && !m.plan.back().home; }), "no step back that was being weighed when he said so");
+    b = held(true, true), b.adopt(0, b.nextLine(0)), b.stand(0, true);
+    check(!b.headquarters[0].line && b.battalions[1].plan.size() == 1, "nor one that was ordered and has not begun");
+    // His word stands against a plan of the staff's that is on its way down, and against his neighbour's fires.
+    b = held(true, true), shake(b);
+    Option other;
+    other.name = "behind counter-attacks", other.tasks = {{3, Task{b.tick + 30, Mission::Attack, 5400, 7000, 6500, 7000, 900, b.tick + 130, false, 0}}};
+    b.headquarters[0].options = {other}, b.headquarters[0].step = Headquarters::Telling, b.headquarters[0].look = b.tick + 2;
+    b.fires.push_back({Side::Poland, b.tick + 10, b.tick + 30, 5000, 8000, false, -1, true}), b.fires.push_back({Side::Poland, b.tick + 10, b.tick + 30, 5000, 9000, false, 0});
+    check(b.sendIn(0, 9000, 9000, 3).battalion == 3, "sent to a place where nobody is");
+    for (int k = 0; k < 5; ++k) b.step();
+    check(b.told(3) && std::none_of(b.battalions[3].plan.begin(), b.battalions[3].plan.end(), [](const Task& t) { return t.mission == Mission::Attack; }), "it goes there, and not where its staff was about to send it");
+    b.breakOff(0, 60), check(b.fires.size() == 1 && b.fires[0].his, "broken off: the fire he asked for falls all the same, the staff's does not");
+    // Broken off, and put off.
+    b = held(false, true);
+    Headquarters g = b.headquarters[0];
+    g.name = "attackers", g.side = Side::Germany, g.mission = Mission::Attack, g.battalions = {0}, g.start = b.tick, g.end = b.tick + 600, g.lines.clear();
+    b.battalions[0].hq = 1, b.headquarters.push_back(g);
+    const int start = b.tick + 60;
+    b.battalions[0].plan = {{start, Mission::Attack, 6000, 5600, 4500, 5600, 900, start + 100, false, 1}};
+    const size_t fires = b.fires.size();
+    check(b.postpone(1, 40, {0}) == start + 40 && b.battalions[0].plan[0].start == start + 40 && b.fires.size() > fires && b.fires.back().end == start + 40, "put off by forty minutes, and the guns fire until then");
+    check(b.breakOff(1, 180) && b.headquarters[1].calm == b.tick + 180, "broken off");
+    int attacks = 0;
+    for (int k = 0; k < 170; ++k) { b.step(); for (auto& t : b.battalions[0].plan) attacks += t.mission == Mission::Attack && t.start > b.tick; }
+    check(!attacks, "nobody attacks before the hour that was said");
+    b = held(true, true), b.headquarters[0].quick = b.tick + 500, b.headquarters[0].calm = b.tick + 200, shake(b), b.step(), shake(b), b.step();
+    check(b.chance(0, {3}).kind == Chance::None, "nor goes at them while they lie stopped, once it is broken off");
+
+    // A crowd is a mark for every gun.
+    b = held(true, true);
+    b.battalions.push_back(b.battalions[1]), b.battalions.back().name = "guns", b.battalions.back().companies.clear(), b.battalions.back().plan = {{b.tick, Mission::Support, 9500, 6000, 0, 0, 900, 0}};
+    b.add("105 mm battery", "guns", 4, 9500, 6000, 500, 0);
+    b.headquarters[0].battalions.push_back(4);
+    for (int k = 0; k < 6; ++k) b.add("German rifle company", "m", 0, 4600 + 60 * k, 7600, 500, 0);
+    for (int k = 0; k < 25; ++k) { for (Company& q : b.companies) if (q.side == Side::Germany) q.seen = 900, q.knownX = q.x, q.knownY = q.y, q.knownTick = b.tick, q.knownAs = q.type; b.changed(), b.step(); }
+    check(says(b, " stand thick") >= 1 && !b.fires.empty() && std::hypot(b.fires[0].x - 4750, b.fires[0].y - 7600) < 500, "five companies in one place draw every gun in reach");
+    // Who fires on from one place is found by their guns; a few minutes tell nobody anything.
+    b = held(true, true);
+    for (int n : {0, 1}) { b.battalions.push_back(b.battalions[size_t(n)]), b.battalions.back().companies.clear(), b.battalions.back().plan = {{b.tick, Mission::Support, n ? 10500 : 1500, 9000, 0, 0, 900, 0}}, b.battalions.back().triggers.clear(); }
+    b.add("105 mm battery", "theirs", 4, 1500, 9000, 500, 0);
+    const int loud = b.add("horse artillery battery", "ours", 5, 7500, 9000, 500, 0);
+    int early = 0, most = 0;
+    for (int k = 0; k < 60; ++k) {
+        if (k == 20) b.fires.push_back({Side::Poland, b.tick, b.tick + 40, 2500, 7000});
+        b.step();
+        (k < 30 ? early : most) = std::max<int>(k < 30 ? early : most, b.companies[size_t(loud)].seen);
+    }
+    check(early < 600 && most >= 600, "a battery that fires for half an hour from one place is found, one that has just begun is not");
+    // And all of it is saved.
+    b.stand(0, true), b.keep(0, {3}), b.headquarters[0].calm = 700;
+    Battle o;
+    o.ground = b.ground;
+    check(o.load(b.save()) && o.keen && o.headquarters[0].stands && o.headquarters[0].kept == std::vector<int>{3} && o.headquarters[0].calm == 700 && o.save() == b.save(), "what he said is in the save");
+    check(o.load(b.save(16)) && !o.keen && !o.headquarters[0].stands && o.headquarters[0].kept.empty(), "a save from before has none of it");
+}
+
 int main() {
-    answers(), meetings(), ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), gunners(), shelled(), saving(), staffs(), works(), places(), mended();
+    hands(), answers(), meetings(), ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), gunners(), shelled(), saving(), staffs(), works(), places(), mended();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

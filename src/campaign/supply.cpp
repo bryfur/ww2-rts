@@ -37,19 +37,39 @@ void Campaign::rations(Country& home) const {
 }
 
 // `points` arrive by road; bread, shells and fuel share them by what is lacking.
-void Campaign::feed(Unit& u, float points) {
+Campaign::Loads Campaign::loads(const Unit& u, float points) const {
     const Type& t = types[size_t(u.type)];
     // In a pocket there is the town's bread. Shells are what was inside when it closed, and in a fortified town a little from its
     // arsenal; petrol there is none, and the depots of the front are outside.
-    Country* k0 = books(u.nation);
+    const Country* k0 = books(u.nation);
     const bool shut = u.cut > 0, ours = k0 && !shut;
     const nation::Front f = ours ? k0->frontOf(u.cell) : nation::East;
     const float fuel = t.motorised ? kFuel : kLittleFuel;
     float food = float(1000 - u.supply) * kFood, ammo = float(1000 - u.ammo) * kAmmo * (ours ? k0->share[f][0] : 1), drive = float(1000 - u.fuel) * fuel * (ours ? k0->share[f][1] : 1);
     if (shut) ammo = stronghold(u.cell) ? std::min(ammo, points / 4) : 0, drive = 0;
     const float all = food + ammo + drive, k = all > points ? points / all : 1;
-    const int a = int(ammo * k / kAmmo), d = int(drive * k / fuel);
-    u.supply = int16_t(std::min(1000, u.supply + int(food * k / kFood))), u.ammo = int16_t(u.ammo + a), u.fuel = int16_t(u.fuel + d);
+    return {int(food * k / kFood), int(ammo * k / kAmmo), int(drive * k / fuel)};
+}
+// What the road brings to a square in six hours. Horse columns reach less far than lorries.
+float Campaign::road(const Unit& u) const {
+    int f = flow[size_t(u.cell)];
+    if (!types[size_t(u.type)].motorised) f = std::max(0, f - std::max(0, int(haul[size_t(u.cell)]) - 60) / 4);
+    return float(f) * 1.3f;
+}
+int Campaign::shellsIn(const Unit& u, int ammo, int hours) const {
+    if (u.cut > 0) return 0;
+    Unit v = u;
+    v.ammo = int16_t(std::clamp(ammo, 0, 1000));
+    for (int h = 0; h + 6 <= hours; h += 6) { const Loads l = loads(v, road(v)); v.supply = int16_t(std::min(1000, v.supply + l.food)), v.ammo = int16_t(v.ammo + l.ammo), v.fuel = int16_t(v.fuel + l.fuel); }
+    return v.ammo - std::clamp(ammo, 0, 1000);
+}
+void Campaign::feed(Unit& u, float points) {
+    const Type& t = types[size_t(u.type)];
+    Country* k0 = books(u.nation);
+    const bool ours = k0 && u.cut <= 0;
+    const nation::Front f = ours ? k0->frontOf(u.cell) : nation::East;
+    const auto [bread, a, d] = loads(u, points);
+    u.supply = int16_t(std::min(1000, u.supply + bread)), u.ammo = int16_t(u.ammo + a), u.fuel = int16_t(u.fuel + d);
     if (!ours) return;
     auto& q = k0->depot[f];
     const int64_t shells = shellLoad(t) * a / 1000, petrol = std::min(q.fuel, fuelLoad(t) * d / 1000);
@@ -172,17 +192,13 @@ void Campaign::supplies() {
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (u.gone_() || !war(u.nation) || u.state == State::OnTrain || u.state == State::OnShip || (u.state == State::Away && !companies)) continue;       // away in a battle opened by hand: it comes back with what it has
-        const Type& t = types[size_t(u.type)];
         int a = area[size_t(u.cell)];
         if (!friends(u.nation, owner[size_t(u.cell)])) a = 0;
         const bool guest = !a && passes(u.nation, owner[size_t(u.cell)]) && !war(owner[size_t(u.cell)]);        // an ally at peace, Malta say, feeds it
         if (guest) u.cut = 0, u.supply = int16_t(std::min(1000, u.supply + 100));
         else if (a && main[size_t(a)]) {
             u.cut = 0;
-            // Horse columns reach less far than lorries.
-            int f = flow[size_t(u.cell)];
-            if (!t.motorised) f = std::max(0, f - std::max(0, int(haul[size_t(u.cell)]) - 60) / 4);
-            feed(u, float(f) * 1.3f);
+            feed(u, road(u));
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
         } else {
             u.cut = int16_t(std::min(9999, u.cut + 6));

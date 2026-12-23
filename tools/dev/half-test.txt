@@ -1,0 +1,28 @@
+# start: WW2_LED=1 --front
+# Half of those who have not been in go at once, the rest stays in his hand, and he is asked when there is work for it. A question whose matter he settles another way goes without a word.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 14
+pace 300
+meet @lead:half
+wait 1
+shot half1
+click @lead:half
+expect half in, half kept
+clear
+expect asks: .*
+meet @fight:look
+clear
+click @fight:break
+expect broken off
+wait 2
+shot half2

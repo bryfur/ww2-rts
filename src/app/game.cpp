@@ -51,6 +51,10 @@ std::vector<int> Game::throwIn(int hq, int32_t x, int32_t y, const std::vector<i
     report((go.empty() ? "nobody can go: " : "all in: ") + now_->headquarters[size_t(hq)].name);
     return go;
 }
+sim::Battle* Game::orders() {
+    if (settle) settle();
+    return now_.get();
+}
 void Game::guns(std::vector<sim::FireTask> fires) {
     if (settle) settle();
     if (!now_) return;

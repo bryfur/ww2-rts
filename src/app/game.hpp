@@ -159,6 +159,7 @@ public:
     // The guns' plan, whole: every fire of ours that is still to come or going on. Nothing new starts for kGunDelay minutes.
     std::vector<int> throwIn(int hq, int32_t x, int32_t y, const std::vector<int>& only);                                // everybody of this division who has not been in: sim::Battle::everybody()
     void guns(std::vector<sim::FireTask> fires);
+    sim::Battle* orders();                                      // for what he says to a staff (src/sim/reserve.cpp): the battle as it can take an order now; null without one
     // The staff above the battalions. Off by default: its planning still makes the game stutter. With it on, before
     // startMokra(), it lays its options before the player (Headquarters::options), and adopt() takes one.
     bool staff = false;

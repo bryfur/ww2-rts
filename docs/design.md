@@ -341,6 +341,55 @@ Before, in eight wars, 30 % of 7,700 German attacks never fired and 68 % went at
 
 New numbers, all ours: 900 m, the worth of places, 105 minutes, 960 minutes, two thirds. Nothing was fitted to a mark but the two rules on failures, which were chosen looking at the Westerplatte. Not done: works taken one by one, guns going forward (below).
 
+### Something to do in a battle (23 December 2026, night)
+
+Played before: led to 1st Panzer Division on 2 September, twenty-eight quarters of an hour with a picture of each. One question in five hours, and it lay there for five hours of the battle; from the third minute on nobody in
+the picture. As Poland at a brigade that was attacked: nine squadrons ran, and nothing was said or asked until dusk. Now (`src/ui/fight.cpp`, `src/sim/reserve.cpp`):
+
+- **The strip at the foot of a battle**: up to four lines, what happens now and what has its hour. A click takes the map there and it goes with those men; until he moves it himself it goes on by itself when nothing happens there
+  any more and something elsewhere. **N** runs on to three minutes before the next line with an hour, or to what comes sooner. Whom he keeps in his own hand stands there too, with the way to give them back.
+- **At any time**: guns on a place, a battalion in hand sent in, broken off for three hours, held at any cost, back to the next line.
+- **Questions**, one at a time: an attack goes in soon; one was thrown back; they come at one of ours; the staff is about to spend its reserve; there is work for a battalion he keeps. Unanswered they lapse, with what happens instead in the diary; if the
+  matter settles itself they go without a word. With the papers put away the question alone is drawn.
+- **Whose is this battalion?** One answer, `Battle::duty()`: gone, led by him, told by him, fighting, sent, spent, kept, in the line, free. Staffs, rules and interface ask it. **What he has ordered (`Task::his`, `FireTask::his`) no plan of a staff touches** until it is done or
+  he takes it back; an order to hold a place lasts three hours. A battalion taken out of the line goes back to it, whatever came of its attack (`Task::home`). What he said about one order ends with that order, and with his taking or giving back the command.
+  `out/test_orderwalk` gives random orders to both sides of random battles, with saves in between, and asks after each minute whether they still stand.
+
+**The strip reckons nothing for itself.** `src/sim/outlook.cpp` gives it as data what stands in hand, whom he keeps and what they are at, the lines with their hours, the batteries that will really fire on a place (laid by then, not pinned, with shells for it), until when it is quiet,
+and who would go back; `src/ui/fight.cpp` puts that into words. The walk takes the same data, lets the battle go on and looks: four batteries promised, four fired there, or were pinned, had moved, or were held back because one of ours came too near; called back, did not attack;
+counted in hand, can be sent; sent, was there; and whoever belongs to the line belongs to the one that is held now. A line goes back whole, those he keeps too; a reserve that has counter-attacked is a reserve again.
+
+**Rules for both sides, only in battles he plays** (`Battle::keen`: those he asked for, Mokra, and those he takes the command of; a war nobody plays stays the same to the bit). All numbers are ours.
+
+- What stands in hand goes at once at the enemy who is seen to lie stopped or pinned, if it is 1.4 times as strong; of a division that holds also into a gap where one of ours has run. Of a line where nobody has been seen for two hours one battalion of three can be spared.
+- Five companies on foot seen within 380 m draw every battery in reach for a quarter of an hour. This gives "all in at once" its price.
+- **The guns.** A battery laid on a place by his word, or on a crowd, answers nobody else for that time. One that has fired from one place for a quarter of an hour is found, if they have guns that reach it; if it is hit it changes position, which costs the better part of
+  an hour. And staffs do not leave their guns silent any more: on whoever is nearest, as long as they have two thirds of their shells. That limit was chosen looking at Mokra: with half the shells the railway was held in 56 % of 200 runs, with two thirds in 60, without the rule in 73, all three before the last mends.
+- At any cost: no company slips back while it still could; it lies until it breaks, and then runs under fire.
+
+**Two days, twelve seeds**: seven hours or so of the first day, the night, in which 300 thousandths of the column's shells come up, and the next day until six. Worth to the staff that was asked, men lost, times of twelve in which it had the place at the end:
+
+| | staff | all in | half in, half kept | guns every 2 h | guns without a pause | at any cost | back before they are there | back when two have run |
+|---|---|---|---|---|---|---|---|---|
+| 21st Division attacks, 4 Sept | 585, 240, 1 | 532, 339, 1 | 664, 297, 2 | 671, 266, 0 | **736**, 246, 1 | | | |
+| 5th Panzer attacks, 6 Sept | **1075**, 168, 7 | 1015, 119, 8 | 857, 119, 6 | 921, 135, 9 | 931, 119, 9 | | | |
+| 5th Panzer attacks, 8 Sept | 912, 105, 8 | **1235**, 117, 11 | 382, 76, 3 | 889, 103, 5 | 991, 107, 8 | | | |
+| Nowogródek Brigade is attacked, 4 Sept | -671, 540, 9 | -591, 519, 8 | | -481, 429, 10 | -523, 445, 9 | **-378**, 352, 11 | -671, 545, 9 | -645, 501, 10 |
+| Kraków Brigade is attacked, 6 Sept | -2205, 1231, 0 | -2201, 1227, 0 | | -2186, 1245, 0 | -2259, 1329, 0 | -2125, 1187, 0 | **-2057**, 1117, 0 | -2171, 1211, 0 |
+
+- **Guns without a pause** were best in four fights of six before the staffs used theirs and the batteries were bound to their task; now in one of five. In seven hours alone they still look better than they are: what they fire is missing the next day.
+- **Back a line** pays before they are at the line and when they are far too strong (some hundred men of 1,200 saved, and it is still lost); once somebody has run it hardly helps. So the question offers it only while they are more than 600 m off and nobody has run in the last hour.
+- Nowogródek with guns and "at any cost" together: -276, 299 men. That is the best we found for it.
+- Mokra, 200 runs: as it happened 80 %, both staffs 66 %; with the rules 78 and 71 % (60 before a reserve that has counter-attacked became a reserve again).
+
+**What the columns carry, and what we could not find.** While a battle he has opened goes on nothing comes up; afterwards a division gets up to 200 thousandths in six hours on the best road (`Campaign::feed`), horse columns less, so a night brings two shoots of twenty minutes for each battery. The slip says so, from
+`Campaign::shellsIn()`. A battery is reckoned at 2.5 rounds a minute for each gun, and 190 minutes of it lie with it and in the column: 475 rounds a gun. The rate is not the quick one: American manuals give the 105 mm howitzer 10 rounds a minute at most and 3 sustained, for the short M3 2 a minute
+over longer times (fas.org, TM 9-1326). The **stock** looks too large for all armies: the 61,000 t of shells of the whole campaign in Poland, from which our load of 12 t a gun was drawn, are for five weeks. We found no table of the German first issue of ammunition for a light howitzer
+(searched: the usual pages and TM-E 30-451); 225 rounds a gun is what we remember and could not confirm. Not changed: the war is fitted to it.
+
+**The Westerplatte's garrison** has five loads of ammunition behind it in `out/westerplatte`, not two. **This is fitted and has no source**: we looked for what lay in the depot and found nothing, neither that it ran short nor that it did not. It was fitted to two marks of history, that somebody still fought on the 7th at 10:15 and that 155 to 185 men
+then gave themselves up; with two loads 24 men are left in the middle of 40 runs, with five 153. The other marks then come to 60 Poles lost (history 54 to 70) and 213 Germans (136 to 200: too many), and were not fitted. In the war itself the garrison has what every company has.
+
 ### Does it matter who leads?
 
 `src/scenario/hand.hpp` is a plain player: he takes the command, brings everybody against the nearest enemy, lays the guns on him first, and does not rest. `out/battle --led`, and `out/test_lead --led SEEDS --log` for the fights that

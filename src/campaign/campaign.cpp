@@ -104,6 +104,9 @@ void Campaign::rebuild() {
     lend();
     stirred_ = false;
     for (auto& u : units) stirred_ |= !u.gone_() && (u.afoot || u.bound >= 0);
+    regrouped_ = false;
+    for (auto& u : units) regrouped_ |= u.origin >= 0;
+    for (auto& q : hqs) regrouped_ |= q.own || q.was != Hq::kNever;
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));
@@ -156,10 +159,12 @@ void Campaign::step() {
     command();
     fight();
     patrols();
+    if (calms) calmly();
     move();
     hold();
     if (waits) tally();
     remember();
+    spend();
     rest();
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
@@ -317,7 +322,7 @@ bool Campaign::behindWalls(const Unit& u) const {
     const int k = ground->city[size_t(u.cell)];
     return fort(u.cell) > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
 }
-int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
+int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - u.weary / 2 - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
 
 // ---- Rest, wear and supply used ------------------------------------------------------------------------------
 void Campaign::rest() {

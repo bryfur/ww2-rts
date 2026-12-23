@@ -47,8 +47,8 @@ static std::string without(std::string name, const app::Game& g, int hq) {
 }
 std::string Words::bare(const app::Game& g, const sim::Battalion& b) { return without(b.name, g, b.hq); }
 std::string Words::bare(const app::Game& g, const sim::Company& c) { return without(c.name, g, c.battalion >= 0 && g.now() ? g.now()->battalions[size_t(c.battalion)].hq : -1); }
-std::string Words::at(double x, double y) const { auto s = near(x, y); return s[0] <= '9' ? s : "at " + s; }
-std::string Words::goal(const app::Game& g, int32_t x, int32_t y) const { auto s = near(g, x, y); return s[0] <= '9' ? "a point " + s : s; }
+std::string Words::at(double x, double y) const { auto s = near(x, y); return s[0] >= '0' && s[0] <= '9' ? s : "at " + s; }
+std::string Words::goal(const app::Game& g, int32_t x, int32_t y) const { auto s = near(g, x, y); return s[0] >= '0' && s[0] <= '9' ? "a point " + s : s; }
 const char* state(const sim::Company& c) {
     switch (c.state) {
     case sim::State::Gone: return "lost";

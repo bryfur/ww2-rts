@@ -413,6 +413,7 @@ int Fights::lead(Campaign& c, int unit, int tick) {
         build(c, job);
         notes.insert(notes.end(), job.notes.begin(), job.notes.end());
         if (!job.f.battle) { for (auto& m : job.f.members) c.units[size_t(m.unit)].state = c.units[size_t(m.unit)].was; return 0; }
+        job.f.battle->keen = c.player != 0;                     // both sides use what stands behind them at once: src/sim/reserve.cpp
         recount(c, job.f);
         list.push_back(std::move(job.f)), ++tally.opened;
         return list.back().id;

@@ -480,7 +480,7 @@ void Ui::setGuns(app::Game& g, std::vector<FireTask> l, int chosen) {
 }
 void Ui::addFire(app::Game& g, Spot at, bool smoke) {
     const Battle& b = *g.now();
-    FireTask f{g.player, (b.tick + app::Game::kGunDelay + 4) / 5 * 5, 0, int32_t(at.x - g.scene.x), int32_t(at.y - g.scene.y), smoke};
+    FireTask f{g.player, (b.tick + app::Game::kGunDelay + 4) / 5 * 5, 0, int32_t(at.x - g.scene.x), int32_t(at.y - g.scene.y), smoke, -1, true};
     int best = 1 << 30;                                         // for an attack that goes in there: just before it, or with it
     for (size_t k = 0; k < b.battalions.size(); ++k) {
         if (!ownBattalion(g, int(k))) continue;
@@ -500,6 +500,7 @@ void Ui::shiftFire(app::Game& g, bool end, int minutes) {
     if (!end && f.start <= now) return;
     if (end) f.end = std::max({f.end + minutes, now + 1, f.start + 5});
     else { int s = std::max((f.start + minutes) / 5 * 5, (now + app::Game::kGunDelay + 4) / 5 * 5); f.end += s - f.start, f.start = s; }
+    f.his = true, f.by = -1;                                    // the hour is his now
     setGuns(g, l, fire_);
 }
 
@@ -513,7 +514,7 @@ void Ui::drag(app::Game& g, Spot to) {
     if (grip_ == Fire) {
         auto l = guns(g);
         if (fire_ < 0 || fire_ >= int(l.size())) return;
-        l[size_t(fire_)].x = int32_t(to.x - g.scene.x), l[size_t(fire_)].y = int32_t(to.y - g.scene.y);
+        l[size_t(fire_)].x = int32_t(to.x - g.scene.x), l[size_t(fire_)].y = int32_t(to.y - g.scene.y), l[size_t(fire_)].his = true, l[size_t(fire_)].by = -1;
         setGuns(g, l, fire_);
         return;
     }
@@ -574,7 +575,7 @@ void Ui::watch(app::Game& g) {
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos || e.text.ends_with("stand thick") ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {
@@ -588,6 +589,7 @@ void Ui::watch(app::Game& g) {
                 if (laid) text += ", " + words_.near(g, e.x, e.y);
                 if (laid) note(e.tick, text, 0, {g.scene.x + e.x, g.scene.y + e.y});
                 else note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
+                if (!late_ && text.ends_with(" breaks and runs")) watching_.ran.push_back({e.tick, e.company, at});
             }
             // Of the enemy's only what one can see, and that begins with his name: not what he does at a bridge.
             else if (c.side != g.player && c.seen >= 600 && !late_ && e.text.starts_with(c.name) && e.text.find("at a bridge") == std::string::npos) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(c.name.size()), 1, at);
@@ -649,7 +651,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
-    gather(g), land(g), wanted(g);
+    fightAway(g), gather(g), land(g), wanted(g);
     if (g.front && !aloft_ && g.war && g.war->hour > g.war->start && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
@@ -763,6 +765,11 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (grip_) { grip_ = NoGrip; return true; }
     if (drawing_) {
         drawing_ = false;
+        if (tool_ == Tool::SendIn || tool_ == Tool::GunsOn) {   // from the strip at the foot of the battle
+            const bool guns = tool_ == Tool::GunsOn;
+            tool_ = Tool::None, guns ? gunsOn(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y)) : sendReserve(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y));
+            return true;
+        }
         if (tool_ >= Tool::Shells) { addFire(g, to_, tool_ == Tool::Smoke), tool_ = Tool::None; return true; }
         Mission m = tool_ == Tool::PlanAttack ? Mission::Attack : tool_ == Tool::PlanHold ? Mission::Hold : Mission::Reserve;
         if (m == Mission::Attack && !moved_) {                  // only the objective: form up a little short of it, on our side
@@ -889,7 +896,7 @@ void Ui::under(app::View& v, app::Game& g) {
     if (!g.now()) return;
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
     if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g), drawGoals(p, g);
-    drawOrders(p, g);
+    drawOrders(p, g), drawMoments(p, g);
 }
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
@@ -915,7 +922,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     clockSheet(p, g), traySheet(p, g), hudBar(p, g), hudViews(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;
-        bridgeSlip(p, g), telegram(p, g);
+        fightStrip(p, g), bridgeSlip(p, g), telegram(p, g);     // a slip he opens himself lies over the strip
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
             if (briefing_) briefSheet(p, g);
@@ -946,6 +953,7 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
         else for (int i : k.units) if (g.war->friends(g.nation, g.war->units[size_t(i)].nation)) put("division:" + g.war->units[size_t(i)].name, x, y); else put(say("foe:%d", ++foes), x, y);
     }
+    if (aloft_ && g.war) for (auto& k : posts_) if (const float x = (k.r.x0 + k.r.x1) / 2, y = (k.r.y0 + k.r.y1) / 2; !hot(x, y)) put("post:" + g.war->units[size_t(k.unit)].name, x, y);
     if (aloft_ && g.war) for (auto& k : g.seaCounters) if (const float x = (k.x0 + k.x1) / 2, y = (k.y0 + k.y1) / 2; !hot(x, y)) put("sea:" + g.war->sea.squadrons[size_t(k.squadron)].name, x, y);
     for (auto& o : g.others) if (const app::Stand* s = stand(g, o.stand); s && s->before && size_t(o.mark.company) < s->before->companies.size()) {
         const float x = (o.mark.x0 + o.mark.x1) / 2, y = (o.mark.y0 + o.mark.y1) / 2;

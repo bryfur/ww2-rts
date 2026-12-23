@@ -22,6 +22,7 @@ float Campaign::power(const Unit& u, bool attacking) const {
     f *= 1 - 0.35f * float(u.fatigue) / 1000;
     if (u.state == State::Mobilising) f *= 0.5f;
     if (t.kind == Type::Fortress && attacking) f *= 0.3f;
+    if (u.away) f *= 1 - float(u.away) / 1000;                  // quiet.cpp: at school behind the line
     return f;
 }
 
@@ -30,6 +31,7 @@ float Campaign::shield(const Unit& u) const {
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(u.cell)]], more = 1 + 0.5f * float(u.dug) / 1000;
     if (friends(u.nation, law[size_t(u.cell)])) more += float(fort(u.cell)) / 100 * 2.0f;
+    if (!earth.empty()) more += kField * float(made(u.cell, u.nation)) / 1000;
     if (int k = g.city[size_t(u.cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return s * more;
 }
@@ -108,6 +110,7 @@ void Campaign::fight() {
             shield_ += (bare + (full - bare) * (1 - std::min(0.4f, heavy * 0.006f + sappers * 0.07f))) * stand[k], defence += stand[k], guns += float(types[size_t(u.type)].antiTank) * float(u.men) / float(std::max(1, u.start)) + 0.4f * float(u.guns);
         }
         shield_ /= std::max(0.01f, defence);
+        if (const float open = opened(cell, first.nation); open > 0) if (const float bare = 1.2f * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f); shield_ > bare) shield_ -= (shield_ - bare) * open;       // quiet.cpp
         const Aid ships = fromSea(cell, who), theirs = fromSea(units[size_t(attacks[a].second)].cell, first.nation);        // guns from the sea, on either side
         attack += ships.guns * 0.11f, shield_ *= 1 - std::min(0.25f, ships.heavy * 0.004f), guns += theirs.guns * 0.4f;
         float usable = 0;

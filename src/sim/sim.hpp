@@ -164,6 +164,8 @@ struct Task {                                                   // one line of a
     int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
     int limit = 0;                                              // break the attack off when so many of a hundred are lost; 0: go on
     bool called = false;                                        // an attack for which the guns had no time to prepare: they fire only at what is seen
+    bool his = false;                                           // the player's word to a staff: no plan of the staff's touches it until it is done (Battle::told)
+    bool home = false;                                          // back to its own place after it, whatever came of what was before
     bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
@@ -200,7 +202,7 @@ struct Battalion {                                              // or a regiment
 };
 
 // Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
-struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; };
+struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; int by = -1; bool his = false, firm = false; };       // by: the headquarters that asked for it; his: the player did, and nobody but he takes it away; firm, or his: the batteries fire there and answer nobody else
 // Dive bombers over a point at a certain minute.
 struct Strike {                                                  // a raid of dive bombers
     Side side; int tick; int32_t x, y; int aircraft;            // where they were sent; once they have picked their mark, that
@@ -223,6 +225,15 @@ struct Option {                                                 // one plan the 
     int start = 0;                                              // when its first attack goes in
     float price = 0;                                            // of giving something up for it: a reserve, a prepared position
 };
+// What a battalion in hand could be used for this minute, and who would go: reserve.cpp.
+struct Chance {
+    enum Kind : uint8_t { None, Spent, Gap, Close } kind = None;       // at him while he lies stopped; at him where nobody of ours stands any more; there, to hold
+    bool dug = false;                                           // Spent: not stopped in the open, but pinned in his holes
+    int32_t x = 0, y = 0;                                       // metres
+    std::vector<int> who;                                       // battalions
+    int at = 0;                                                 // when they can be there
+};
+struct Sent { int battalion = -1; bool attacks = false; int at = 0; };         // -1: nobody could go
 class Battle;
 struct Study {                                                  // a plan being played through on the staff's map
     std::shared_ptr<const Battle> base, before;                 // what was believed when the staff sat down; as the game began
@@ -256,6 +267,11 @@ struct Headquarters {                                           // of a regiment
     // the night; he moves nobody without an answer, which is a Mission::Withdraw. Whoever answers, or says no, sets it to -1.
     int wish = -1;                                              // the minute he asked; -1: he will stay
     int counted = -1, morning = 0, judged = -1;                 // the day of the count, his men that morning, the day last judged
+    // What the player has said to it (reserve.cpp); a staff left alone never sets these.
+    bool stands = false;                                        // at any cost: no step back, neither by the staff nor by a company that could still slip away
+    int calm = 0;                                               // broken off: no attack before this minute, but for what reserves() does
+    std::vector<int> kept;                                      // battalions the player keeps in his own hand: neither plan nor reserves() uses them, he is asked
+    int quick = 0;                                              // when reserves() looks again
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -329,6 +345,7 @@ struct Company {
     int16_t worksX = 0, worksY = 0;                             // where its works look, thousandths; 0 0: all round
     uint64_t work = 0;                                          // of engineers: the work the player has sent them to blow up, by Bunker::id; 0: none
     uint64_t bridge = 0;                                        // of engineers: the bridge at which the player has sent them to lay charges, by Bridge::id; 0: none
+    int8_t loud = 0;                                            // of a battery, in keen battles: minutes it has fired from this place, less those it was silent: who fires long is found by ear and by its flashes
     int found = -10000, halted = -10000;                        // the minute the enemy last made out where it is; the minute it last moved
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
@@ -455,6 +472,7 @@ public:
     std::vector<Hit> landing;
     uint64_t seed = 1;
     std::string scene;                                          // which ground this is fought on, for loading
+    bool keen = false;                                          // both sides use at once what stands behind their line: reserve.cpp. Set for the battles a player has asked for; without one the war is fought as before
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
     enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024, Works = 2048, Wire = 4096, Gunnery = 8192 };
@@ -491,6 +509,63 @@ public:
     Option everybody(int headquarters, int which = 0, int32_t* at = nullptr) const;
     Option everybodyAt(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {}) const;
     std::vector<int> throwIn(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {});        // the battalions that go; none: nobody can
+    // reserve.cpp. Whose is this battalion now, and what is it at? The one answer, for staffs, rules and the interface alike.
+    enum class Duty : uint8_t {
+        Gone,                                                   // nobody left who could obey
+        His,                                                    // he leads it himself, by its companies or with a plan of his own
+        Told,                                                   // he has told its staff what it is to do, and it is not done
+        Fighting,                                               // it attacks, or has the enemy before it
+        Sent,                                                   // an attack or an errand of its staff's lies before it
+        Spent,                                                  // it rests from an attack, or is too worn to go
+        Kept,                                                   // it stands ready, and he has kept it for himself
+        Line,                                                   // it holds a stretch of the line
+        Free                                                    // it stands ready
+    };
+    Duty duty(int battalion) const;
+    // All that is said to the player of a staff, and what he could tell it now: outlook.cpp. The interface puts it into words and reckons nothing of it for itself, and test_orderwalk looks whether it comes true.
+    struct Outlook {
+        bool leads = false, attacks = false, stands = false;    // its staff gives orders; it attacks, or it holds; at any cost
+        int quiet = -1;                                         // none of it attacks before this minute; -1: nothing was broken off
+        std::vector<int> hand;                                  // whom he can send now, those he keeps too
+        struct Kept { int battalion; Duty duty; };
+        std::vector<Kept> kept;                                 // whom he keeps, as long as there is somebody left, and what it is at
+        std::vector<int> back;                                  // who would go if he said: back a line
+        bool stepping = false;                                  // some of it are on the way back to the next line, or are to go
+    };
+    Outlook outlook(int headquarters) const;
+    struct Shoot {                                              // fire on one place
+        std::vector<int> guns;                                  // batteries that will fire there: in reach, laid by then, with shells for it
+        int late = 0;                                           // in reach too, but moving, pinned, or not laid in time
+        int minutes = 0;                                        // of fire each of them has left
+        int near = -1;                                          // a company of ours that lies too near: then nobody fires
+        int others = 0;                                         // places on which the same batteries have been laid for these minutes too: they turn between them
+        bool can() const { return near < 0 && !guns.empty(); }
+    };
+    Shoot shoot(Side side, int32_t x, int32_t y, int start, int end) const;
+    struct Happening {
+        enum Kind : uint8_t { Attack, Next, Forming, Shaking, Coming, UnderFire } kind = Attack;       // Next: it has its hour; Forming: that is past, and it is not ready
+        int at = -1;                                            // the hour it was given; -1: it goes on now
+        std::vector<int> who;                                   // battalions of one staff; the first is the one it is about
+        int company = -1;                                       // the foremost, or the one it is about
+        int32_t x = 0, y = 0;                                   // the place it goes against, or where the enemy is: metres
+        int metres = 0, coming = 0;                             // to there; companies of theirs that come
+    };
+    std::vector<Happening> happenings(const std::vector<int>& battalions) const;
+    static constexpr int kLay = 15;                             // minutes until a battery that has halted fires at what others see. Ours
+    bool told(int battalion) const;                             // an order of his is not done yet
+    bool plans(int battalion) const;                            // may its staff plan with it?
+    // Who stands in hand: the free ones, and of a line before which nobody has been seen for two hours one battalion of three; his: those he keeps as well. What there is for them to do; and the order for it.
+    std::vector<int> inHand(int headquarters, bool his = false) const;
+    Chance chance(int headquarters, const std::vector<int>& battalions) const;
+    std::vector<int> seize(int headquarters, const Chance& c, bool his = false);     // those that go: whoever cannot any more does not
+    Sent sendIn(int headquarters, int32_t x, int32_t y, int battalion = -1);       // the nearest in hand, or this one: at whoever is known near the place, else to hold it
+    bool callBack(int headquarters, int battalion);             // it stays in hand; false: it has gone in already
+    int postpone(int headquarters, int minutes, const std::vector<int>& battalions);   // the next attack of these goes in so much later, with the guns on the place until then. When; -1: there is none
+    int tooNear(Side side, int32_t x, int32_t y) const;         // a company of theirs so near to this place that no gun fires on it; -1: none
+    void stand(int headquarters, bool yes);                     // at any cost
+    void keep(int headquarters, std::vector<int> battalions);   // these he keeps in his own hand; none: the staff plans with all again
+    bool breakOff(int headquarters, int minutes);               // whoever attacks comes back to where he set out, and nobody attacks again for so long. False: nobody was about to
+    Option nextLine(int headquarters, bool his = false) const;                    // back to the next line; no tasks: there is none, or nobody to go. adopt() carries it out
     static constexpr const char* kByHand = "led by hand";       // an event of a battalion the player gave orders to: not for his diary
     // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
     // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.
@@ -553,7 +628,7 @@ private:
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: 1 it is held, or orders or a word are on their way; 2 it attacks
     // Where shells are wanted this minute; from `asked_` on, by order. Worked out as the minute begins, and kept until it ends.
-    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
+    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; uint8_t firm = 0; };       // firm: 2 by the player's word, 1 by a staff's for good; batteries go by the greater       // share: attacking companies, hundredths
     std::vector<Fire> wanted_;
     int asked_ = 0;
     // Scratch space, worked out from the state above. Copies of a battle start without it.
@@ -667,6 +742,8 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    void homes(int index);                                      // whoever is out before the line comes back into the one that holds now
+    void reserves(int index), barrage(int index), busy(int index);               // reserve.cpp
     void byHand(int battalion);
     Option everybodyAt(int index, int32_t x, int32_t y, const std::vector<int>& only, int32_t* place) const;
     bool occupy(int index);

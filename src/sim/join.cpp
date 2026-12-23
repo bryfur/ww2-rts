@@ -86,6 +86,7 @@ bool Battle::absorb(Battle&& o) {
     }
     for (Headquarters& h : o.headquarters) {
         for (int& i : h.battalions) i += nb;
+        for (int& i : h.kept) i += nb;
         headquarters.push_back(std::move(h));
     }
     for (Headquarters& h : headquarters) rethink(h, tick);
@@ -94,7 +95,8 @@ bool Battle::absorb(Battle&& o) {
     std::stable_sort(events.begin(), events.end(), [](const Event& a, const Event& b) { return a.tick < b.tick; });
     for (Volley& v : o.volleys) on(v.shooter, nc), on(v.target, nc), volleys.push_back(v);
     for (Hit& t : o.landing) t.shooter += nc, t.target += nc, landing.push_back(t);
-    fires.insert(fires.end(), o.fires.begin(), o.fires.end());
+    for (FireTask& f : o.fires) on(f.by, nh), fires.push_back(f);
+    keen |= o.keen;
     outside.insert(outside.end(), o.outside.begin(), o.outside.end());
     strikes.insert(strikes.end(), o.strikes.begin(), o.strikes.end());
     for (int k : {0, 1}) planes[k] += o.planes[k];

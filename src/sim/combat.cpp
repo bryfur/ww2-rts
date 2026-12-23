@@ -16,7 +16,8 @@ enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCr
 // How far a weapon's hits on tanks fall off with distance.
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
 float reach(float d) { return std::exp(-(d - 500) / 480); }
-constexpr int kLay = 15, kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
+constexpr int kLoud = 15;                                       // minutes a battery fires from one place until their guns know where it stands: by sound and flash. Ours
+constexpr int kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
 }  // namespace
 
@@ -162,6 +163,13 @@ void Battle::look() {
             const Quick& q = w.quick[size_t(t.target)];
             if (std::abs(q.x - t.x) < 15000 && std::abs(q.y - t.y) < 15000) seen = std::min(450, int(t.seen) + 100), w.spotted[k] = std::max<int16_t>(w.spotted[k], 1);
         }
+        // Whoever fires long from one place is found, if they have guns that reach him to listen and to answer: both sides, in the battles a player has asked for.
+        if (keen && types[t.type].branch == Branch::Artillery) {
+            t.loud = t.moving ? int8_t(0) : int8_t(std::clamp(int(t.loud) + (t.fired ? 1 : -1), 0, 2 * kLoud));
+            if (t.loud >= kLoud && std::any_of(companies.begin(), companies.end(), [&](const Company& e) {
+                    return e.side != t.side && effective(e) && !e.moving && e.arms[0] > 0 && types[e.type].branch == Branch::Artillery && std::hypot(float(e.x - t.x), float(e.y - t.y)) < 10 * float(weapons[types[e.type].group[0].weapon].range); }))
+                seen = std::max(seen, 640), w.spotted[k] = std::max<int16_t>(w.spotted[k], 1);
+        }
         if (t.seen < 600 && seen >= 600) t.found = tick;
         t.seen = int16_t(std::clamp(seen, 0, 1000));
         w.quick[size_t(w.turn[k])].seen = t.seen;
@@ -273,6 +281,10 @@ void Battle::aim(int i, float share, int only) {
         const int shells = ty.branch == Branch::Artillery ? 0 : ty.branch == Branch::Train ? 1 : -1;       // their store
         const float left = shells >= 0 ? float(a.ammo[shells]) / float(sim::capacity(ty, shells)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
         const bool ready = ty.branch != Branch::Artillery || laid(a), serving = ty.branch == Branch::Artillery && ready && serves(a);
+        // A battery that has been laid on a place by name fires there, in the battles a player has asked for, and answers nobody else who calls: whoever comes at another battalion meanwhile comes without its shells.
+        // Only what it sees itself, near by, it still fires at.
+        bool laidOn = false;
+        if (keen && serving && !a.moving && a.ammo[0] > 0) for (size_t k = size_t(asked_); k < wanted_.size() && !laidOn; ++k) if (const Fire& f = wanted_[k]; f.side == a.side && f.firm) laidOn = std::hypot(float(f.x - a.x / 10), float(f.y - a.y / 10)) < float(weapons[ty.group[0].weapon].range) && (!f.smoke || weapons[ty.group[0].weapon].smoke);
         uint8_t spent = 0;                                      // stores fired from this minute
         for (int g = 0; g < n; ++g) {
             const Weapon& wp = weapons[arms[g].weapon];
@@ -285,6 +297,7 @@ void Battle::aim(int i, float share, int only) {
                 if (m.hard && wp.pierce100 < 9 && !wp.indirect) continue;
                 // Hidden anti-tank guns wait until they cannot miss.
                 if (m.hard && (ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir) && m.d > 750 && a.dug > 300 && !a.fired) continue;
+                if (laidOn && m.d > 1500) continue;
                 if (!m.asked) m.asked = true, m.sight = sight(i, m.j), m.indirect = m.sight <= 0;
                 float s = m.sight;
                 if (m.indirect) {
@@ -682,10 +695,12 @@ void Battle::waver(int i) {
     const int spur = c.under(Word::Push, tick) ? 80 : 0;         // and men who are shouted at, for a while
     const int stall = 600 + slack - spur, leave = 400 + slack - spur / 2, rout = 190 + slack / 2;
     const State was = c.state;
+    // Told to hold at any cost they lie until they run: nobody slips back in time, and whoever runs from there runs under his fire.
+    const bool told = c.order == Order::Hold && c.battalion >= 0 && battalions[size_t(c.battalion)].hq >= 0 && headquarters[size_t(battalions[size_t(c.battalion)].hq)].stands;
     if (c.men < c.start / 8 || (armoured(c) && !c.vehiclesRunning())) c.state = State::Gone;
     else if (c.cohesion < rout) c.state = State::Routed;
     else if (c.state == State::Routed) { if (c.cohesion > leave + 80) c.state = State::Withdrawing; }
-    else if (c.cohesion < (c.order == Order::Hold && c.dug > 400 ? leave - 90 : leave)) c.state = State::Withdrawing;
+    else if (c.cohesion < (told ? rout : c.order == Order::Hold && c.dug > 400 ? leave - 90 : leave)) c.state = State::Withdrawing;
     else if (c.state == State::Withdrawing) { if (c.cohesion > stall + 20 && c.path.empty()) c.state = State::Ready; }
     else if (c.order == Order::Assault && (c.cohesion < stall || c.suppression > 700 + spur)) c.state = State::Stalled;
     else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350 + spur) c.state = State::Ready; }

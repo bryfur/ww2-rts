@@ -1,0 +1,70 @@
+# start: --front
+# An attack out of a front (docs/orders.md, steps 2 and 3): two German armies hold the border with Poland, then one of them is sent ahead with X. The slip says how many go and how thin the
+# front gets, what it costs and when it begins; Stop and Start; at the end why it has stopped. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @decide:yes
+wait 0.5
+try @ask:later
+look 18.9:51.1 520000
+wait 0.5
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+keyup shift
+wait 0.4
+key z
+stroke 17.75:51.65 18.4:51.2 18.7:50.55
+expect painted: front, 2 armies
+key Return
+expect directive 10th Army: Hold the front from .*, wherever it moves
+wait 0.3
+key 4
+key space
+orders 24:00 wait
+click @army:10th_Army
+wait 0.3
+key x
+stroke 18.6:50.9 19.6:51.0 20.63:50.87
+expect painted: arrow, 10th Army to Kielce
+wait 0.3
+meet @hard:1
+meet @when:dawn
+shot strike1
+click @hard:0
+wait 0.3
+shot strike2
+click @hard:1
+click @when:dawn
+wait 0.3
+shot strike3
+key Return
+expect directive 10th Army: Attack Kielce
+wait 0.3
+key 4
+key space
+orders 60:00 wait
+click @army:10th_Army
+wait 0.3
+shot strike4
+click @button:Stop
+expect stopped: 10th Army
+wait 0.3
+shot strike5
+click @button:Again
+expect started: 10th Army
+key 4
+key space
+orders 300:00 wait stopped
+wait 0.5
+shot strike6
+meet @strike:hold
+click @strike:on:*
+expect answer: 10th Army: Attack
+wait 0.3
+click @army:10th_Army
+wait 0.5
+shot strike7

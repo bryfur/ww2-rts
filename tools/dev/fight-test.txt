@@ -1,0 +1,51 @@
+# start: WW2_LED=1 --front
+# Led to an attack: the strip at the foot says what happens and what comes. N runs on to it and the map goes there; he keeps in his hand whom the staff would send;
+# he lays guns on a place, sends a battalion in, breaks off, and lets them go on again. A question he does not answer lapses, and the next one comes.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 14
+meet @fight:next
+shot fight1
+clear
+click @fight:next
+expect next: .*
+wait 4
+shot fight2
+pace 60
+meet @fight:keep
+clear
+click @fight:keep
+expect called back
+wait 1
+shot fight6
+pace 300
+shot fight3
+clear
+meet @fight:look
+expect lapsed: .*
+key space
+wait 1
+shot fight4
+clear
+click @fight:shells
+click 640 330
+expect guns.*
+click @fight:reserve
+click 640 330
+expect reserve.*
+wait 1
+shot fight5
+clear
+click @fight:break
+expect broken off
+click @fight:break
+expect on again

@@ -25,8 +25,14 @@ void Campaign::patrols() {
         const int ours = friends(u.nation, owner[size_t(u.cell)]) && ground->home[size_t(u.cell)] && friends(u.nation, ground->home[size_t(u.cell)]) ? fort(u.cell) : 0;
         float rate = kQuiet + (kWorks - kQuiet) * float(std::max(ours, theirs)) / 100;
         if (theirs > 0 && !u.been.empty() && u.been.back().cell == u.cell && hour - u.been.back().hour < kDay && !friends(u.nation, ground->home[size_t(u.cell)])) rate *= kMines;
+        if (calms) {                                            // quiet.cpp: who goes over every night pays for it, and so does he who is visited
+            bool visited = false;
+            for (int d = 0; d < 8 && !visited; ++d) if (const int c = ground->step(u.cell, d); c >= 0) for (int j : at(c)) visited |= enemies(u.nation, units[size_t(j)].nation) && dutyOf(units[size_t(j)]) == Duty::Patrol;
+            rate += (dutyOf(u) == Duty::Patrol ? 0.006f : 0.0f) + (visited ? 0.003f : 0.0f);
+        }
         const int n = std::min<int>(u.men, draw(rate * float(u.men) / 1000, int(i), 210));
         u.men -= n, u.toll += n, nations[u.nation].dead += n;
+        if (calms && n) if (const int h = ends(u.hq); h >= 0) hqs[size_t(h)].week.lost += n;
     }
 }
 }  // namespace campaign

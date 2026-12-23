@@ -1,0 +1,75 @@
+# start: --front
+# France holds its front from the Moselle to the Rhine and attacks out of it, once at a careful price: the staff says why it stopped, and he answers. Then the hour: at dawn, and a day later.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+key 4
+key space
+orders 96:00 wait
+look 7.1:49.2 420000
+wait 0.5
+click @army:4th_Army
+keydown shift
+click @army:3rd_Army
+keyup shift
+wait 0.4
+key z
+stroke 6.45:49.45 6.9:49.2 7.5:49.1 7.9:49.0
+expect painted: front, 2 armies
+key Return
+expect directive 4th Army: Hold the front from
+wait 0.3
+key 4
+key space
+orders 168:00 wait
+look 7.1:49.2 420000
+click @army:4th_Army
+wait 0.3
+shot strikefr1
+key x
+stroke 7.1:49.1 7.4:49.3 7.77:49.44
+expect painted: arrow, 4th Army to
+wait 0.3
+click @hard:2
+wait 0.3
+shot strikefr2
+click @hard:1
+click @when:dawn
+click @when:more
+wait 0.3
+shot strikefr3
+key Return
+expect directive 4th Army: Attack
+wait 0.3
+key 4
+key space
+orders 192:00 wait
+click @army:4th_Army
+wait 0.3
+shot strikefr4
+key 4
+key space
+orders 480:00 wait stopped
+wait 0.5
+shot strikefr5
+meet @strike:hold
+click @strike:on
+expect answer: 4th Army goes on, at any price
+wait 0.3
+key 4
+key space
+orders 640:00 wait stopped
+wait 0.5
+shot strikefr6
+click @strike:hold
+expect answer: 4th Army holds this line
+wait 0.3
+click @army:4th_Army
+wait 0.3
+shot strikefr7

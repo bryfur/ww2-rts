@@ -1,0 +1,27 @@
+# start: WW2_LED=1 --front
+# Led to an attack that is about to go in, he is asked: he has the guns fire forty minutes longer first, and is not asked the same again.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:no
+click @lead:no
+through 72:00
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 14
+pace 300
+clear
+meet @fight:later
+wait 1
+shot later1
+click @fight:later
+expect postponed: \d\d:\d\d
+wait 2
+shot later2

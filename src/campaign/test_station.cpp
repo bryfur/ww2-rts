@@ -299,10 +299,37 @@ void country(const Campaign& begun, const Who w) {
         const bool waits = q.prepared && !q.asks && q.wants == Hq::Nothing;
         int began = -1, asked = 0, stay = 0;
         for (int h = 0; h < 40 * 24 && began < 0; ++h) { hours(a, 1); asked += a.hqs[size_t(staffs[0])].wants == Hq::Begins; if (const Hq& k = a.hqs[size_t(staffs[0])]; k.runs && k.running.stance == Stance::Attack && k.running.objective == goal) began = h + 48; }
+        int go = 0, hold = 0;                                   // out of the front they hold: strike.cpp
+        for (int h = 0; h < 48 && !go; ++h) { hours(a, 1); for (int i : under(a, staffs[0])) if (const Unit& u = a.units[size_t(i)]; u.inField()) go += u.goes; }
+        for (int i : under(a, staffs[0])) if (const Unit& u = a.units[size_t(i)]; u.inField()) hold += u.post >= 0;
+        if (const Hq& f = a.hqs[size_t(staffs[0])]; began > 0 && f.running.against && !f.ended) check(go > 0 && hold > 0, "some of them go, and some keep the front they held: divisions", hold);
         hours(a, 20 * 24);
         for (auto& u : a.units) if (u.nation == me && u.afoot && !u.gone_()) { ++stay; if (talk) tell("        without its men: %s at %s, post %d, bound %d, train %d, state %d, ready in %d h\n", u.name.c_str(), a.place(u.cell).c_str(), u.post, u.bound, int(u.train), int(u.state), u.ready - a.hour); }
         if (talk) tell("        waits %d, asked %d, still out %d\n", waits, asked, stay);
         check(waits && began > 48 && !asked && !stay, std::string(his ? "we attack" : "he attacks") + ": called up first, then what was prepared begins by itself: days", began / 24.0);
+    }
+    for (const bool front : {true, false}) {                    // Prepared by an army without a front. In the war he gives it one, or tells it to wait: what he says last counts.
+        Campaign a = c;
+        const int h = staffs[0];
+        const Directive plan_ = a.hqs[size_t(h)].plan_, line_ = a.hqs[size_t(h)].order;
+        a.setWaits(true), a.releaseHq(h);
+        const bool kept = bool(a.direct(h, plan_)) && a.hqs[size_t(h)].prepared;
+        Turn t;
+        t.hour = a.hour / 24 * 24 + 24, t.nation = me, t.against = him, t.what = Turn::Enter, t.text = "Attacks", t.choice = 1;
+        a.timeline.push_back(t);
+        hours(a, 48);
+        if (front) a.direct(h, line_); else a.stay(h);
+        bool out = false, any = false;
+        int hold = 0;
+        for (int k = 0; k < 30 * 24 && !out && a.war(me); ++k) {
+            hours(a, 1);
+            const Hq& q = a.hqs[size_t(h)];
+            any |= q.runs && q.running.stance == Stance::Attack;
+            if (a.toldOff(q) && q.running.against) { out = true; for (int i : under(a, h)) hold += a.units[size_t(i)].post >= 0; }
+        }
+        if (front && !out && a.friends(me, a.owner[size_t(goal)])) tell("      %s was taken before the prepared attack could begin: nothing to see\n", a.place(goal).c_str());          // France 1936: its covering troops are in Saarbrücken on the third day
+        else if (front) check(kept && out && hold > 0, "a front signed in the war stays manned when the prepared attack begins: divisions that hold it", hold);
+        else check(kept && !any && !a.hqs[size_t(h)].prepared, "told to wait after all, it does not begin what was prepared", any);
     }
 }
 

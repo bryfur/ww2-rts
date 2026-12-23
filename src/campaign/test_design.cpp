@@ -75,6 +75,16 @@ int main(int, char** argv) {
         check(two.horses == 0 && two.speed >= 80 && two.trucks >= c.types[size_t(first)].trucks, "on wheels: no horses, more lorries, quicker");
         for (const Design* q : {(const Design*)&one, &two}) { printf("     "); for (auto& r : q->rows) printf(" %d %s;", r.count, r.company.c_str()); printf("\n"); }
         const uint64_t before = c.hash();
+        {   // More of something by his word, on top of what holds without him: the plan goes on under it, and taken back nothing is left of it.
+            nation::Economy e = b.economy, plain = b.economy;
+            const auto at0 = e.dial("steel.tanks");
+            e.lean("steel.tanks", 4, 133), e.lean("floor.tanks", 5, 0, 77), e.lean("steel.tanks", 5, 200);
+            check(e.dial("steel.tanks").first == at0.first * 2 && e.dial("steel.tanks").second == at0.first && e.dial("floor.tanks").first == 77 && e.leaning("steel.tanks") == 5, "twice the steel for tanks, by his word", double(e.dial("steel.tanks").first));
+            e.rule("steel.tanks", at0.first + 10);
+            check(e.dial("steel.tanks").first == (at0.first + 10) * 2, "and twice of what the staff changes later");
+            e.rule("steel.tanks", at0.first), e.lean("steel.tanks", 0, 0), e.lean("floor.tanks", 0, 0);
+            check(e.hash() == plain.hash(), "taken back, nothing is left of it");
+        }
         const int at = c.draw(one);
         check(at == 0 && c.draw(one) == -1 && c.draw(two) == 1, "drawn once each");
         nation::Work w;

@@ -8,12 +8,15 @@ cd "$(dirname "$(readlink -f "$0")")/../.."
 export WW2_BUILD_HOST=${WW2_BUILD_HOST:-fpga}      # built there and copied: bryan-ld is somebody's desktop
 tools/dev/build
 v="$(git log -1 --format='%h, %ad' --date=format:'%-d %B %Y %H:%M')"
-ssh bryan-ld "bash -s" -- "$(printf %q "$PWD")" "$(printf %q "$v")" <<'R'
+# Everything goes over by ssh: bryan-ld may not have ~/devel mounted.
+S=/mnt/games/ww2-data/tmp/release; ssh bryan-ld "mkdir -p $S/map"
+rsync -a --delete data README.md out/ww2 tools/dev/first-test.txt bryan-ld:$S/ --exclude /map; [ ! -f out/assets/models.pack ] || rsync -aL out/assets/models.pack bryan-ld:$S/map/
+ssh bryan-ld "bash -s" -- "$S" "$(printf %q "$v")" "$(cat tools/dev/map)" <<'R'
 set -e
-src=$1 v=$2 to=/mnt/games/WW2 map=/mnt/games/ww2-data/$(cat "$1/tools/dev/map")
+src=$1 v=$2 to=/mnt/games/WW2 map=/mnt/games/ww2-data/$3
 for p in $(pgrep -x ww2); do [ "$(readlink /proc/$p/exe)" != "$to/ww2" ] || { echo "the game is being played there: close it first"; exit 1; }; done
 rm -rf "$to.new"; mkdir -p "$to.new/map"
-cp "$src/out/ww2" "$to.new/"; [ ! -f "$src/out/assets/models.pack" ] || cp "$src/out/assets/models.pack" "$to.new/map/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"
+cp "$src/ww2" "$to.new/"; [ ! -f "$src/map/models.pack" ] || cp "$src/map/models.pack" "$to.new/map/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"
 ln "$map/europe.map" "$to.new/map/"; for f in europe.sky europe.vec europe.net europe.land europe.areas europe.depth names-1936.tsv europe.squares europe.sea rail-odbl.lin rail-gaps.lin rail-africa.lin rail-missing.lin rail-bysa.lin forts.tsv font.bin; do cp "$map/$f" "$to.new/map/"; done
 echo "$v" > "$to.new/VERSION"
 printf '#!/bin/bash\ncd "$(dirname "$(readlink -f "$0")")" && WW2_DATA="$PWD/map" exec ./ww2 "$@"\n' > "$to.new/play"; chmod +x "$to.new/play"
@@ -23,11 +26,11 @@ printf '[Desktop Entry]\nType=Application\nName=WW2 (working title)\nComment=Eur
 echo "installed $v in $to"; ls -la "$to" "$to/map"
 R
 # The installed copy starts once, as the owner would start it, for some seconds. No more: the owner wants no long tests (23 December 2026).
-ssh bryan-ld "bash -s" -- "$(printf %q "$PWD")" <<'R'
+ssh bryan-ld "bash -s" -- "$S" <<'R'
 T=$(mktemp -d -p /mnt/games/ww2-data/tmp trial.XXXX); bad=0
 for f in first; do
   x=; case $f in first|desk) x=--front;; esac; mkdir "$T/$f"
-  WW2_TRIAL=1 WW2_SAVES=$T/$f timeout 90 nice -n 19 /mnt/games/WW2/play --size 1280x720 $x --play "$1/tools/dev/$f-test.txt" > "$T/$f/log" 2>&1 && echo "installed copy: $f ok" || { echo "installed copy: $f FAILED, $T/$f/log"; bad=1; }
+  WW2_TRIAL=1 WW2_SAVES=$T/$f timeout 90 nice -n 19 /mnt/games/WW2/play --size 1280x720 $x --play "$1/$f-test.txt" > "$T/$f/log" 2>&1 && echo "installed copy: $f ok" || { echo "installed copy: $f FAILED, $T/$f/log"; bad=1; }
 done
 exit $bad
 R

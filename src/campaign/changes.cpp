@@ -74,6 +74,7 @@ void Campaign::arrivals() {
                 if (to.parent < 0 && q.parent != n) to.parent = q.parent;
                 to.stance = q.stance, to.legs = q.legs, to.leg = q.leg, to.cell = q.cell, to.plan = q.plan, to.objective = q.objective;
                 to.held = q.held, to.asks = q.asks, to.order = q.order, to.running = q.running, to.runs = q.runs, to.orderIn = q.orderIn, to.ownStance = q.ownStance, to.ownLegs = q.ownLegs;
+                if (q.prepared) to.prepared = true, to.plan_ = q.plan_, q.prepared = false;
                 to.leave = q.leave, to.wants = q.wants, to.asked = q.asked, to.since = q.since, to.due = q.due, to.cost = q.cost, to.near = q.near, to.nearAt = q.nearAt, to.said = q.said;
                 if (waits) to.chosen = q.chosen, to.chosenUntil = q.chosenUntil, q.wants = Hq::Nothing;
                 for (Unit& u : units) if (u.hq == h) u.hq = int16_t(n);

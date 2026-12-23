@@ -77,6 +77,10 @@ bool Ui::signLodge(app::Game& g) {
     if (!lodge_.open) return false;
     Campaign& c = *g.war;
     int sent = 0;
+    if (!lodge_.exercise) for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.painted(c.hqs[size_t(k - kStaff)])) {       // the whole army goes: nobody is left for the front it held. What is prepared for the war stays
+        const Hq was = c.hqs[size_t(k - kStaff)];
+        c.releaseHq(k - kStaff), c.hqs[size_t(k - kStaff)].prepared = was.prepared, c.hqs[size_t(k - kStaff)].plan_ = was.plan_;
+    }
     for (size_t k = 0; k < lodge_.units.size(); ++k) if (c.station(lodge_.units[k], lodge_.cells[k], 24 * (int(k) / 4), lodge_.exercise)) ++sent;
     if (sent) {
         sound::play(sound::Cue::Stamp);
@@ -106,7 +110,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     const auto words = p.wrap(who + " to " + (c.place(lodge_.to)[0] >= 'a' ? "a place " : "") + c.place(lodge_.to) + (n > 1 ? " and the towns about it." : ".") , 14, inner);
     std::vector<std::pair<std::string, std::string>> rows;
     rows.push_back({"There", lodge_.first / 24 == lodge_.last / 24 ? day(lodge_.first) : day(lodge_.first) + " to " + day(lodge_.last)});
-    if (lodge_.trains) rows.push_back({"Trains", say("%d", lodge_.trains) + (c.books(g.nation) ? say(", %d wagon-days", lodge_.wagons) : std::string())});
+    if (lodge_.trains) rows.push_back({"Trains", say("%d", lodge_.trains) + (c.books(g.nation) ? ", " + thousands(lodge_.wagons) + " wagon-days" : std::string())});
     if (lodge_.exercise) rows.push_back({"Home again", "from " + day(lodge_.first + Campaign::kExercise) + " on"});
     if (lodge_.exercise) rows.push_back({"What it learns", lodge_.better < 5 ? "nothing new" : say("fights %d %% better", (lodge_.better + 5) / 10)});
     else rows.push_back({"Roof", lodge_.barracks == n ? "barracks" : !lodge_.barracks ? "tents, requisitioned houses" : say("%d in barracks, %d in tents", lodge_.barracks, n - lodge_.barracks)});
@@ -126,8 +130,8 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     if (season) {
         const float half = (r - x - 4 * s) / 2;
         const Spot to = spot(g, lodge_.to);
-        button(p, {x, y - 12 * s, x + half, y + 8 * s}, "For good", 0, !lodge_.exercise, [this, &g, to] { lodge(g, to, false); }, kBlue, "lodge:good");
-        button(p, {r - half, y - 12 * s, r, y + 8 * s}, "Two weeks", 0, lodge_.exercise, [this, &g, to] { const Lodge was = lodge_; lodge(g, to, true); if (!lodge_.open) lodge_ = was; }, kBlue, "lodge:exercise");
+        button(p, {x, y - 12 * s, x + half, y + 8 * s}, "New garrison", 0, !lodge_.exercise, [this, &g, to] { lodge(g, to, false); }, kBlue, "lodge:good");
+        button(p, {r - half, y - 12 * s, r, y + 8 * s}, "Manoeuvre", 0, lodge_.exercise, [this, &g, to] { const Lodge was = lodge_; lodge(g, to, true); if (!lodge_.open) lodge_ = was; }, kBlue, "lodge:exercise");
         y += 28 * s;
     }
     for (auto& t : words) p.type(x, y, t, 14, kBlue), y += 17 * s;

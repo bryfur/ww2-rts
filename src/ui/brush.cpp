@@ -269,16 +269,18 @@ void Ui::brushStrip(Paint& p, app::Game& g) {
     const float s = p.s, y1 = p.v.h - 12 * s, y0 = std::floor(y1 - 30 * s);
     struct Item { const char* key; const char* word; const char* name; bool on, live; std::function<void()> click; };
     auto pick = [this](Tool t) { return [this, t] { tool_ = tool_ == t ? Tool::None : t; }; };
-    const Item all[] = {{"Z", "Front", "brush:front", tool_ == Tool::WarFront, true, pick(Tool::WarFront)}, {"X", "Attack", "brush:attack", tool_ == Tool::WarAttack, true, pick(Tool::WarAttack)}, {"C", "Line", "brush:line", tool_ == Tool::WarLine, true, pick(Tool::WarLine)}, {"Ctrl Z", "Undo", "brush:undo", false, !undo_.empty(), [this] { undo(); }}};
+    std::vector<Item> all = {{"Z", "Front", "brush:front", tool_ == Tool::WarFront, true, pick(Tool::WarFront)}, {"X", "Attack", "brush:attack", tool_ == Tool::WarAttack, true, pick(Tool::WarAttack)}, {"C", "Line", "brush:line", tool_ == Tool::WarLine, true, pick(Tool::WarLine)}, {"Ctrl Z", "Undo", "brush:undo", false, !undo_.empty(), [this] { undo(); }}};
+    if (!g.war->war(g.nation) && std::any_of(g.war->units.begin(), g.war->units.end(), [&](const Unit& u) { return u.nation == g.nation && g.war->cadre(u); })) all.insert(all.begin() + 3, Item{"M", "Garrison", "brush:garrison", tool_ == Tool::Move, true, pick(Tool::Move)});         // in peace
     auto wide = [&](const char* t, float size) { return p.t.width(t, {size * s, 0, 0, 0.012f, Text::Sign}); };
-    float w = 6 * s, at[5] = {};
-    for (int i = 0; i < 4; ++i) at[i] = w, w += wide(all[i].key, 12) + wide(all[i].word, 13.5f) + 32 * s;
-    at[4] = w;
+    float w = 6 * s, at[6] = {};
+    const int n = int(all.size());
+    for (int i = 0; i < n; ++i) at[i] = w, w += wide(all[size_t(i)].key, 12) + wide(all[size_t(i)].word, 13.5f) + 32 * s;
+    at[n] = w;
     const Rect r{std::floor(p.v.w / 2 - w / 2), y0, std::floor(p.v.w / 2 + w / 2), y1};
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 7 * s, s, 24);
     hots_.push_back({r, {}, {}});
-    for (int i = 0; i < 4; ++i) {
-        const Item& k = all[i];
+    for (int i = 0; i < n; ++i) {
+        const Item& k = all[size_t(i)];
         const Rect q{r.x0 + at[i], y0 + 4 * s, r.x0 + at[i + 1] - 6 * s, y1 - 4 * s};
         if (k.on) p.t.box(q.x0, q.y0, q.x1, q.y1, alpha(kBlue, 0.85f));
         else if (k.live && over(q)) p.t.box(q.x0, q.y0, q.x1, q.y1, alpha(kBlue, 0.13f));

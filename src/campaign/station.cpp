@@ -9,7 +9,6 @@
 namespace campaign {
 namespace {
 // Ours, all of them.
-constexpr int kADay = 4;                                        // divisions a day that begin to load, as in assemble.cpp
 constexpr int kWalk = 8;                                        // squares: no train for less, 64 km are two or three days on foot
 constexpr int kMarch = 12 * 24;                                 // hours: nobody walks for longer to another garrison
 constexpr int kNear = 10;                                       // squares behind a border, 80 km: who lies there is at that border, for whoever looks from the other side
@@ -187,7 +186,7 @@ void Campaign::stationed() {
         if (u.exercise == Unit::AtIt && u.post < 0 && !u.spare) {               // marches, bridges, an attack by the whole division: what no barracks square teaches
             if (hour % 24 == 12 && u.experience < kLearnt) u.experience = int16_t(std::min(kLearnt, u.experience + kLearns));
             if (hour < u.leaves) continue;
-            u.exercise = Unit::NoExercise, u.leaves = 0;
+            u.exercise = Unit::NoExercise, u.leaves = 0, u.lodged = false;             // and back to its army's front, if there is one
         }
         if (u.post >= 0 || u.spare || u.next >= 0 || !u.path.empty()) continue;
         const int to = u.bound >= 0 ? u.bound : u.camp;
@@ -198,6 +197,7 @@ void Campaign::stationed() {
             u.exercise = Unit::AtIt, u.bound = -1, u.leaves = hour + kExercise, u.drilled = int16_t(calendar::dateOf(hour / 24).year);
             continue;
         }
+        if (u.exercise == Unit::Going && hour > u.leaves + 40 * 24) { u.exercise = Unit::NoExercise, u.bound = -1, u.leaves = 0; continue; }           // it never got there
         if (far <= 1 || (u.target == u.cell && far <= 5 && hour > u.leaves + 48) || hour > u.leaves + 40 * 24) { settle(i); continue; }      // or as near as it could get
         travel(i, to);
     }

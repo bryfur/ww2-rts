@@ -51,12 +51,14 @@ static void card(Paint& p, float x, float y, float h, uint32_t c, float a = 1) {
 // Over the player's own country, where its army stands.
 void Ui::overOwn(app::Game& g) const {
     if (g.nation && g.war && g.war->nations[g.nation].name != "Germany") {
-        double x = 0, y = 0, n = 0, wide = 0;
-        for (auto& u : g.war->units) if (u.nation == g.nation && u.cell >= 0 && !u.gone_()) { const Spot s = spot(g, u.cell); x += s.x, y += s.y, ++n; }
-        if (n > 0) {
-            x /= n, y /= n;
-            for (auto& u : g.war->units) if (u.nation == g.nation && u.cell >= 0 && !u.gone_()) { const Spot s = spot(g, u.cell); wide += std::hypot(s.x - x, s.y - y) / n; }
-            g.lookAt(x, y, std::clamp(wide * 4.5, 1.1e6, 2.6e6));
+        // Where the middle of them is, whatever stands far off in Africa or on an island; somewhat to the right, for the papers lie at the left.
+        std::vector<double> xs, ys;
+        for (auto& u : g.war->units) if (u.nation == g.nation && u.cell >= 0 && !u.gone_()) { const Spot s = spot(g, u.cell); xs.push_back(s.x), ys.push_back(s.y); }
+        if (!xs.empty()) {
+            std::sort(xs.begin(), xs.end()), std::sort(ys.begin(), ys.end());
+            const size_t n = xs.size();
+            const double wide = std::max((xs[n * 9 / 10] - xs[n / 10]) * 1.4, (ys[n * 9 / 10] - ys[n / 10]) * 2.1), far = std::clamp(wide, 1.0e6, 2.6e6);
+            g.lookAt(xs[n / 2] - far * 0.04, ys[n / 2], far);
             return;
         }
     }

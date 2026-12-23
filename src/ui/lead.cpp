@@ -11,6 +11,7 @@ namespace ui {
 using namespace campaign;
 namespace {
 constexpr int kGap = 44, kAfterYes = 24, kAfterNo = 68;         // hours of the war between two slips. Ours
+constexpr double kOften = 100, kRefused = 240;                  // and seconds of the running clock, however fast the days go by: since the last one, and since he has said no. Ours
 constexpr double kLand = 330, kAbove = 4200, kRun = 900, kSlow = 10, kFollow = 15;         // metres of camera distance, in the end and while the clock runs on; game seconds a second on the way to the hour, and while he flies; seconds the map goes with the company
 std::string foes(const Sighting* s) {
     if (!s || !s->known) return "an enemy we know little of";
@@ -109,14 +110,14 @@ bool Ui::leadYes(app::View& v, app::Game& g) {
     return true;
 }
 void Ui::leadNo(app::Game& g) {
-    lead_.stage = Leading::Quiet, leadGap_ = kAfterNo;
+    lead_.stage = Leading::Quiet, leadGap_ = kAfterNo, leadWait_ = kRefused, g.pace.release();
     g.report("lead: no");
 }
 
 // Once a frame, after everybody else has said where to look.
 void Ui::leadWatch(app::View& v, app::Game& g) {
     const Campaign& c = *g.war;
-    if (leadWar_ != g.wars) leadWar_ = g.wars, lead_ = {}, leadHour_ = c.hour - kGap / 2, leadGap_ = kGap, leadWas_.clear(), leadSeen_ = -1;
+    if (leadWar_ != g.wars) leadWar_ = g.wars, lead_ = {}, leadHour_ = c.hour - kGap / 2, leadGap_ = kGap, leadRan_ = -1e9, leadWas_.clear(), leadSeen_ = -1;
     Leading& l = lead_;
     if (leadSeen_ != c.hour) {
         auto all = foresee(c, g.nation, seen_, leadWas_);
@@ -124,10 +125,11 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         if (!c.companies) dropIdle(all, c, g.nation);
         leadWas_.clear(), leadSeen_ = c.hour;
         for (auto& u : c.units) leadWas_.push_back(u.assault);
-        const bool free = l.stage == Leading::Quiet && leadOn_ && c.war(g.nation) && !g.paused && !fronts() && !modal() && !g.sheet && (c.companies ? aloft_ : !g.now());        // not away from a battle he is at
-        if (const Meeting* m = free ? worthACall(all, c.hour, leadHour_, all.empty() || !all[0].his ? leadGap_ : std::min(leadGap_, kGap / 2)) : nullptr) {
+        const bool free = l.stage == Leading::Quiet && leadOn_ && !teaching(g) && c.war(g.nation) && !g.paused && !fronts() && !modal() && !g.sheet && (c.companies ? aloft_ : !g.now());        // not away from a battle he is at
+        const bool soon = clockRan_ - leadRan_ < (!all.empty() && all[0].his ? kOften / 2 : leadWait_);
+        if (const Meeting* m = free && !soon ? worthACall(all, c.hour, leadHour_, all.empty() || !all[0].his ? leadGap_ : std::min(leadGap_, kGap / 2)) : nullptr) {
             const std::string who = whole(c.units[size_t(m->unit)].name), place = at(c.place(m->cell)), foe = foes(sighted(m->foe));
-            l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour;
+            l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour, leadRan_ = clockRan_, leadWait_ = kOften;
             l.place = place, l.who = who;
             l.say = m->attacked ? who + " expects an attack " + place + " at any time, by " + foe + "." : who + " attacks " + foe + " " + place + " in about two hours.";
             l.below = m->his ? "It is on the way you drew." : "The staff can manage it. Or you see for yourself.";

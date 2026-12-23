@@ -61,7 +61,7 @@ void Ui::lullTell(app::Game& g, int hq, Duty d) {
     Campaign& c = *g.war;
     std::string who;
     int n = 0;
-    for (int h : lulls(g)) if (hq < 0 || h == hq) if (d != Duty::Patrol || calmOf(g, h).faced) c.tell(h, d), ++n, who = c.hqs[size_t(h)].name;
+    for (int h : lulls(g)) if (hq < 0 || h == hq) if (d != Duty::Patrol || calmOf(g, h).faced) c.tell(h, d), dutyOf_[h] = d, ++n, who = c.hqs[size_t(h)].name;
     if (!n) { refusal_ = "Nobody of theirs lies before it", refusedAt_ = -1; return; }
     sound::play(sound::Cue::Pencil);
     static const char* const all[] = {"do as their staffs like", "dig", "train", "patrol", "rest"};
@@ -78,14 +78,23 @@ void Ui::lullHour(app::Game& g) {
     if (!c.calms || fronts()) { slips_.close(kLull, around(g)); return; }
     const auto all = lulls(g);
     if (all.empty()) { slips_.close(kLull, around(g)); return; }
-    if (lull_ || !aloft_ || !g.front || modal() || ask_ || pool_ || drawing_ || tool_ != Tool::None || slips_.his() || !pencils_.empty() || lead_.stage != Leading::Quiet) return;
-    const auto n = std::count_if(all.begin(), all.end(), [&](int h) { return c.hqs[size_t(h)].wish != Hq::Content; });
-    if (!n) return;
+    // An army he has told what to do with quiet weeks goes back to it when its front is quiet again: he is not asked twice.
+    for (int h : all) if (c.hqs[size_t(h)].wish == Hq::Idle) if (const auto it = dutyOf_.find(h); it != dutyOf_.end() && it->second != Duty::Usual) g.war->tell(h, it->second), calmsAt_ = -1, g.report("as he said: " + c.hqs[size_t(h)].name);
+    if (lull_ || !aloft_ || !g.front || modal() || ask_ || pool_ || drawing_ || tool_ != Tool::None || slips_.his() || (!pencils_.empty() && g.paused) || teaching(g) || lead_.stage != Leading::Quiet) return;
+    // Who has the enemy before him and does not know what to do, or can no more. While he attacks somewhere, not for two weeks: until then they do as ever.
+    int n = 0, oldest = c.hour;
+    for (int h : all) if (const Hq& q = c.hqs[size_t(h)]; q.wish != Hq::Content && calmOf(g, h).faced) ++n, oldest = std::min<int>(oldest, q.wished);
+    bool attacks = false;
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && !under(g, int(h)).empty()) attacks |= (q.runs && q.running.stance == Stance::Attack) || q.leave == Hq::ByCourse || (q.leave == Hq::ByStaff && q.stance == Stance::Attack);
+    if (!n || (attacks && c.hour < oldest + 14 * 24) || (poolHour_ != c.hour && askHour_ != c.hour && !evening_.due(oldest, c.hour, clockRan_))) return;
+    evening_.came(clockRan_);
     ++rings_, lullLay(g, true);
-    sound::play(sound::Cue::Paper), g.report(say("lull: %d armies ask", int(n)));
+    sound::play(sound::Cue::Paper), g.report(say("lull: %d %s", n, n == 1 ? "army asks" : "armies ask"));
 }
 void Ui::lullHear(app::Game& g, const Event& e) {
     if (e.weight < 2) return;
+    const Matter m = fromTheLine(e.text);
+    if (heed(m) == Heed::Noted && e.text.find(": a thin place in their line") == std::string::npos) return;       // it stands in the diary
     const bool warned = e.hq >= 0 && g.war->hqs[size_t(e.hq)].warned == e.hour;
     found_.push_back({e.hour, e.cell, e.hq, warned, e.hq >= 0 && e.cell >= 0 && g.war->hqs[size_t(e.hq)].shown == e.hour && g.war->hqs[size_t(e.hq)].thin == e.cell, e.text}), sound::play(warned ? sound::Cue::Telephone : sound::Cue::Telegram), g.report("found: " + e.text);
 }
@@ -107,7 +116,7 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         const Hq& q = c.hqs[size_t(all[size_t(i)])];
         const auto k = calmOf(g, all[size_t(i)]);
         std::string t = q.word;
-        if (q.wish == Hq::Idle) t = "Its front is quiet. Nobody has told it what to do.";
+        if (q.wish == Hq::Idle) t = "Its front is quiet. What shall it do?";
         else if (q.wish == Hq::Worn) t = k.faced ? "Its men have had enough of the line: rest, or they lose heart." : "Its men are tired of the work: rest, or they lose heart.";
         else if (q.wish == Hq::Finished) t = q.duty == Duty::Dig ? "There is hardly anything left to build here." : q.duty == Duty::Train ? "It knows what can be learnt behind a front." : "It is rested.";
         else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : q.duty == Duty::Dig ? say("Some %.0f %% more works each week%s.", std::max(1.0f, c.pace(all[size_t(i)], Duty::Dig).works / 10), calendar::dateOf(c.hour / 24).month <= 2 ? " while the ground is frozen" : "") : q.duty == Duty::Train ? say("Its divisions will fight some %.1f %% better each week; less, the more they know.", c.pace(all[size_t(i)], Duty::Train).better) : q.duty == Duty::Patrol ? "In two weeks it knows most of those who lie opposite." : say("Rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());

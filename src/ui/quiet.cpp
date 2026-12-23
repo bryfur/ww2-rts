@@ -12,6 +12,7 @@ static std::string days(int hours) { return hours < 24 ? hours < 2 ? "An hour ha
 void Ui::runDays(app::Game& g) {
     const Campaign& c = *g.war;
     if (ask_ || pool_) { refusal_ = ask_ ? "First your armies: a course, or wait here" : "First the new divisions", refusedAt_ = -1, g.report("next: first " + std::string(ask_ ? "the armies" : "the divisions")); return; }
+    if (!pencils_.empty()) { refusal_ = "First what is in pencil: Start, or rub it out", refusedAt_ = -1, g.report("next: first the pencil"); return; }
     if (const auto all = lulls(g); lull_ && std::any_of(all.begin(), all.end(), [&](int h) { return c.hqs[size_t(h)].wish != Hq::Content; })) { refusal_ = "First your quiet fronts", refusedAt_ = -1, g.report("next: first the quiet fronts"); return; }
     slips_.close(kLull, around(g));                             // he had it open by himself
     // What must be answered within the hour comes first. Everything else that lies open he knows of, and it stops the clock a day before its time and once more in the last hour.
@@ -37,7 +38,7 @@ void Ui::endDays(app::Game& g, const std::string& why, int cell, bool said) {
     const int gone = g.war->hour - run_.from;
     if (!said && !why.empty()) {
         const Spot at = cell >= 0 ? Spot{g.war->ground->mapX(cell), g.war->ground->mapY(cell)} : Spot{};
-        call(g, why, run_.byDay && gone >= 24 ? "While a front of ours moves it goes a day at a time." : gone >= 28 * 24 ? "F8 shows what there is to do." : days(gone), at);
+        call(g, why, run_.byDay && gone >= 24 ? "While a front of ours moves it goes a day at a time." : gone >= 28 * 24 && !could_.empty() ? say("%zu thing%s you could begin yourself: Choices, or %s.", could_.size(), could_.size() == 1 ? "" : "s", "U") : days(gone), at);
     }
     g.report("next: " + (why.empty() ? wire_ : why) + say(" (%s, %02d:00, after %d hours)", dateOf(g.war->hour / 24).c_str(), g.war->hour % 24, gone));
 }

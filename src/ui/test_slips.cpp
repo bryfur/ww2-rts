@@ -1,4 +1,5 @@
 // Slips on the table (slips.hpp): who stops the clock and who may start it, what outlives what, and what Return signs.
+#include "saying.hpp"
 #include "slips.hpp"
 #include <cstdio>
 #include <string>
@@ -34,6 +35,19 @@ int main() {
     { Play p; p.lay(Group), p.about = false, p.slips.tend(p.t()); check(!p.slips.has(Group), "what it was about is no more: it goes"); }
     { Play p; p.lay(Group), p.modal = true, p.slips.close(Group, p.t()); check(p.paused, "nothing runs under a page"); }
     { Play p; p.lay(Group), p.slips.clear(); check(p.gone == 1 && p.paused, "another war: all of them go, and the clock is that war's"); }
+    // What waits comes in the evening, all of it together.
+    using ui::Evening;
+    { Evening e; check(!e.due(9, 12, 0) && !e.due(9, 19, 0) && e.due(9, 20, 0), "an army that asks at nine is heard at eight in the evening"); check(!e.due(21, 23, 0) && !e.due(21, 43, 0) && e.due(21, 44, 0), "and one that asks at nine in the evening the evening after"); }
+    { Evening e; e.came(100); check(!e.due(9, 20, 110) && e.due(9, 23, 100 + Evening::kBreath), "a day in ten seconds: he has some time between two of them"); check(e.due(9, 9 + Evening::kLongest, 101), "but nobody waits longer than so many hours of the war"); e.anew(); check(e.due(9, 20, 0), "another war: nothing has come yet"); }
+    { Play p; p.paused = true; p.slips.lay({.which = Question, .ran = true}, p.t()); p.picture(), p.slips.close(Question, p.t()); check(!p.paused, "news stopped the clock and brought the question: when it is answered the clock goes on"); }
+    // Said shorter, and rightly.
+    using ui::plain, ui::shares;
+    check(plain("10th Army is held up 24 km from south-west of Modlin: no nearer") == "10th Army is held up 24 km from a point south-west of Modlin: no nearer", "from a point south-west of Modlin");
+    check(plain("3rd Army has reached south-west of Warszawa, two days later") == "3rd Army has reached a point south-west of Warszawa, two days later", "reached a point");
+    check(plain("held up before Warszawa. It comes from north by rail, from South Tyrol, before Easter of 1940") == "held up before Warszawa. It comes from north by rail, from South Tyrol, before Easter of 1940", "names stay names");
+    check(shares("Works for tanks: 25 parts in a hundred less for three years. Steel for tanks: 25 parts in a hundred less for three years. Works for guns: 20 parts in a hundred less for three years. Steel for guns: 20 parts in a hundred less for three years.") == "25 % less for three years: works for tanks, steel for tanks. 20 % less for three years: works for guns, steel for guns.", "shares of the same measure are told together");
+    check(shares("Slower, and without orders for ours. Poland raises its divisions 12 parts in a hundred more slowly for three years. Works for guns: 15 parts in a hundred more for two years.") == "Slower, and without orders for ours. Poland raises its divisions 12 % more slowly for three years. 15 % more for two years: works for guns.", "and the rest stays as it was");
+    check(shares("Done on 16 April 1936.") == "Done on 16 April 1936.", "nothing to say shorter");
     printf("%s\n", failures ? "FAILED" : "all right");
     return failures != 0;
 }

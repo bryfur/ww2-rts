@@ -1,6 +1,7 @@
 // What a unit is doing, in the words of a report.
 #pragma once
 #include "paint.hpp"
+#include "saying.hpp"
 
 namespace ui {
 // The private phases of a battalion's task (src/sim/command.cpp).

@@ -6,10 +6,52 @@
 //   shows(which, f)   asked by whoever draws it: true if it is the one on top; then it has been seen in this picture
 //   signs(which, f)   Return: only what he sees
 #pragma once
+#include <cstddef>
 #include <functional>
 #include <vector>
 
 namespace ui {
+// What comes before him, and when. The one table for slips, news and "run on": whoever tells him something looks here how much it matters to him.
+//   Stops   at once, and the clock stands
+//   Waits   with the evening's reports, all that waits together: class Evening
+//   Noted   in the diary or under its button. It stops nothing, "run on" neither
+enum class Heed : unsigned char { Noted, Waits, Stops };
+enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, Gathering, ArmyAsks, HeldUp, NewDivisions, QuietFront, Raid, PatrolNews, DivisionReady, StrangersArmy, kAll };
+constexpr Heed kHeed[] = {
+    Heed::Stops,        // WarOnUs        somebody declares war on us, or we on him
+    Heed::Stops,        // StatePaper     a paper for his signature
+    Heed::Stops,        // CapitalFalls   of a country in this war
+    Heed::Stops,        // CountryFalls   it gives up
+    Heed::Stops,        // AimDecided     an aim he has signed is reached or missed
+    Heed::Stops,        // ShutIn         an army of his is cut off
+    Heed::Stops,        // Gathering      patrols: many of them have come up opposite, an attack may come
+    Heed::Waits,        // ArmyAsks       it is where he sent it, or has not carried it through, or sees a chance
+    Heed::Waits,        // HeldUp         and is not asked again while he has said "Go on": Ui::settle
+    Heed::Waits,        // NewDivisions   a week between two of these
+    Heed::Waits,        // QuietFront     what its men are to do with the weeks
+    Heed::Noted,        // Raid           by night, a few men on either side
+    Heed::Noted,        // PatrolNews     who lies opposite
+    Heed::Noted,        // DivisionReady  "run on" goes past it; the slip of the new divisions tells it
+    Heed::Noted,        // StrangersArmy  how a neighbour orders his army in peace
+};
+static_assert(sizeof kHeed == size_t(Matter::kAll));
+constexpr Heed heed(Matter m) { return kHeed[size_t(m)]; }
+
+// When what waits may come: in the evening, when armies report, for the next morning. No sooner than so many seconds of the running clock after the last time, however fast
+// the days go by, and no later than two days after the first of them has asked.
+class Evening {
+public:
+    static constexpr int kHour = 20, kLongest = 48;             // of the day; hours
+    static constexpr double kBreath = 24;                       // seconds at the table
+    static bool between(int from, int to) { return (to + 24 - kHour) / 24 > (from + 24 - kHour) / 24; }        // an evening lies after the first and not after the second
+    bool due(int asked, int now, double ran) const { return between(asked, now) && (ran - last_ >= kBreath || now - asked >= kLongest); }
+    void came(double ran) { last_ = ran; }
+    void anew() { last_ = -1e9; }
+
+private:
+    double last_ = -1e9;
+};
+
 class Slips {
 public:
     struct Slip {
@@ -18,7 +60,7 @@ public:
         std::vector<int> hand = {};
         std::function<bool()> about = {};                       // false: what it was about is no more
         std::function<void()> gone = {};                        // whoever has laid it forgets what was on it
-        bool ran = false;                                       // the clock ran, and this has stopped it
+        bool ran = false;                                       // the clock ran, and this has stopped it, or the news that brought it an instant before
         double minute = 0;
         int drawn = -10;
     };
@@ -26,7 +68,7 @@ public:
 
     void lay(Slip s, Table t) {
         look(t);
-        s.ran = !t.paused, s.minute = t.minute, s.drawn = -10;
+        s.ran |= !t.paused, s.minute = t.minute, s.drawn = -10;
         for (size_t i = lying_.size(); i-- > 0;) if (lying_[i].which == s.which || (s.his && lying_[i].his)) s.ran |= take(i).ran;
         t.paused = t.papers = true;
         lying_.push_back(std::move(s));

@@ -32,6 +32,13 @@ std::vector<int> Ui::attackers(const app::Game& g) const {
     return out;
 }
 
+// "4th Army: the way is open. ..." under a slip that says "4th Army" already; and what the two answers say anyway.
+static std::string shorter(std::string t) {
+    if (const size_t i = t.find(": "); i < 40 && t.find('.') > i) t = capital(t.substr(i + 2));
+    if (const size_t i = t.find(", and it does not go far without them"); i != t.npos) t.erase(i, 37);
+    return t;
+}
+
 // How his attack stands, for a row: "72 km to go, 1,200 men lost". By its phase alone.
 std::string Ui::strikeState(const app::Game& g, int h) const {
     const Campaign& c = *g.war;
@@ -120,10 +127,10 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     const int others = all - w.go - stay;                       // new ones, some on a train, some he has sent elsewhere himself
     if (stay && !war) add("Some of them keep the front they hold, the others go: the more, the higher the price.");
     else if (stay) add((w.go == 1 ? "One division goes, " : say("%d divisions go, ", w.go)) + say("%d hold the front: a battalion for %.1f km now, then for %.1f.", stay, before, after) + (others > 0 && !open ? say(" %d more are not with it yet, or elsewhere.", others) : ""), after > 6);
-    else if (open && war) add(w.go == 1 ? "Its one division goes, nobody stays." : say("All %d divisions go, nobody stays. With Z they hold a front first, and part of them keeps it.", w.go));
-    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. " + (one ? "Its staff thinks of " : "Their staffs think of ") + days(longest) + " and " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + "." : "nobody known on the way: about " + days(longest) + "."));
+    else if (open && war) add(w.go == 1 ? "Its one division goes, nobody stays." : say("All %d divisions go, nobody stays behind.", w.go));
+    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. " + capital(days(longest)) + ", " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + (one ? ", its staff thinks." : ", their staffs think.") : "nobody known on the way: about " + days(longest) + "."));
     if (!bad.empty()) add(bad, true);
-    if (war) add((ready < w.go ? say("%d of the %d are near by. ", ready, w.go) : std::string("They are near by. ")) + say("Shells and bread %d %%, order %d %%.", int(shells / w.go / 10), int(rest / w.go / 10)));
+    if (war && (ready < w.go || shells / w.go < 800 || rest / w.go < 800)) add((ready < w.go ? say("%d of the %d are near by. ", ready, w.go) : std::string()) + (shells / w.go < 800 || rest / w.go < 800 ? say("Shells and bread %d %%, order %d %%.", int(shells / w.go / 10), int(rest / w.go / 10)) : std::string()));         // only what is not as it should be
     return w;
 }
 
@@ -243,7 +250,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     const bool way = q.phase == Hq::Goes, there = !way && q.phase != Hq::Stands;           // a question on its way; over: it holds its front
     const auto list = askers(g);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;
-    const auto said = p.wrap(q.said, 13.5f, inner);
+    const auto said = p.wrap(shorter(plain(q.said)), 13.5f, inner);
     // What it cost against what was thought, and how those are who went.
     const auto who = there ? under(g, a) : c.goers(a);
     int n = 0;
@@ -254,8 +261,8 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     const auto most = c.reckon(a, [&] { Directive d = q.running; d.price = Directive::Any; return d; }(), there ? std::vector<int>{} : who);
     const int took = q.began > 0 ? std::max(1, (c.hour - q.began + 12) / 24) : 1;
     std::string cost = q.began < 0 ? "" : "In " + days(took) + " " + (q.total < 50 ? "hardly a man" : thousands(about(q.total)) + " men") + " lost.";
-    if (q.by >= 0 && q.began >= 0) cost += " Its staff had thought of " + (q.reckoned < 100 ? std::string("few") : thousands(about(q.reckoned)) + " to " + thousands(about(q.reckoned * 5 / 2))) + ", and of " + day(q.by).substr(0, day(q.by).find(',')) + ".";
-    if (some) cost += say(" Shells and bread %d %%, order %d %%.", int(shells / n / 10), int(rest / n / 10));
+    if (q.by >= 0 && q.began >= 0 && !way) cost += " Its staff had thought of " + (q.reckoned < 100 ? std::string("few") : thousands(about(q.reckoned)) + " to " + thousands(about(q.reckoned * 5 / 2))) + ", and of " + day(q.by).substr(0, day(q.by).find(',')) + ".";
+    if (some && (!way || shells / n < 700 || rest / n < 700)) cost += say(" Shells and bread %d %%, order %d %%.", int(shells / n / 10), int(rest / n / 10));
     if (!there && !way && some) {                                       // who stands before them, as far as anybody has told him
         int foe = 0, small = 0;
         bool works = false;
@@ -269,8 +276,8 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     std::vector<Choice> all;
     auto say_ = [this, &g, a](Campaign::After what) { return [this, &g, a, what] { strikeAnswer(g, a, what); }; };
     if (way && q.wants == Hq::Chance) {
-        all.push_back({"The fast ones through it", "Those on wheels go ahead by themselves. Whoever is alone out there can be cut off.", "strike:through", say_(Campaign::After::Through)});
-        all.push_back({"They wait for the others", "Nobody goes far ahead. The enemy has time to close it.", "strike:leave", say_(Campaign::After::Leave)});
+        all.push_back({"The fast ones through it", "Those on wheels go ahead. Alone out there they can be cut off.", "strike:through", say_(Campaign::After::Through)});
+        all.push_back({"They wait for the others", "Nobody is cut off, and he has time to close it.", "strike:leave", say_(Campaign::After::Leave)});
     } else if (way) {
         if (const int i = c.coverer(a); i >= 0) all.push_back({"Cover it", c.units[size_t(i)].name + " turns aside and holds there. The attack goes on without it.", "strike:cover", say_(Campaign::After::Cover)});
         all.push_back({"Go on all the same", "Nobody turns aside. If he comes through there he stands behind them.", "strike:leave", say_(Campaign::After::Leave)});

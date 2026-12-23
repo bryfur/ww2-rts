@@ -39,6 +39,9 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
             if (what == "west") w >> westFrom_;
             if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
+            if (what == "tostaffs") toStaffs_ = true;
+            if (what == "duty" && g.war) if (int h = -1, d = 0; w >> h >> d && h >= 0 && h < int(g.war->hqs.size()) && d >= 0 && d < int(Duty::kDuties)) dutyOf_[h] = Duty(d);
+            if (what == "wenton" && g.war) if (WentOn k; true) if (int h = -1; w >> h >> k.goal >> k.hour >> k.cost && h >= 0 && h < int(g.war->hqs.size()) && k.goal < int(g.war->ground->size())) std::getline(w >> std::ws, k.said), wentOn_[h] = k;
             if (what == "aim" && g.war) book_.load(line, *g.war);
             if (what == "aimseen") for (std::string id; w >> id;) aimsSeen_.insert(id);
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
@@ -60,6 +63,10 @@ void Ui::save(app::Game& g, savefile::File& f) {
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
     if (westFrom_ >= 0) o << "west " << westFrom_ << "\n";
     for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
+    // What he has said once and holds: new divisions, quiet weeks, armies that go on.
+    if (toStaffs_) o << "tostaffs\n";
+    for (auto& [h, d] : dutyOf_) o << "duty " << h << ' ' << int(d) << "\n";
+    for (auto& [h, k] : wentOn_) o << "wenton " << h << ' ' << k.goal << ' ' << k.hour << ' ' << k.cost << ' ' << k.said << "\n";
     for (auto& q : found_) o << "found " << q.hour << ' ' << q.cell << ' ' << q.hq << ' ' << q.warned << ' ' << q.thin << ' ' << q.text << "\n";         // from the line, and not read yet
     o << book_.save();                                          // his own aims: here and not with the war, which must not know of them
     if (!aimsSeen_.empty()) { o << "aimseen"; for (auto& id : aimsSeen_) o << ' ' << id; o << "\n"; }
@@ -120,6 +127,7 @@ void Ui::readSettings(app::Game& g) {
         if (what == "armieswait" && !g.trace) waitOn_ = v > 0;
         if (what == "lead" && !g.trace) leadOn_ = v > 0;
         if (what == "taught" && !g.trace) taught_ = v > 0;
+        if (what == "striptaught" && !g.trace) stripTaught_ = v > 0;
         if (what == "travel") g.travel = std::clamp(v, 0.3f, 2.5f);
         if (what == "quality") g.quality = std::clamp(int(v), -1, 2);
         if (what == "yellow") g.clearColours = v > 0;
@@ -136,7 +144,7 @@ void Ui::writeSettings(const app::Game& g) const {
     std::error_code e;
     std::filesystem::create_directories(g.folder(), e);
     std::ofstream o(settingsFile(g));
-    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\narmieswait " << waitOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
+    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nstriptaught " << stripTaught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\narmieswait " << waitOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
     for (int i = 0; i < app::Keys::kAll; ++i) if (g.keys.now[i] != app::Keys::of(i).usual) o << "key-" << app::Keys::of(i).id << ' ' << int64_t(g.keys.now[i]) << "\n";
     for (int i = 0; i < int(sound::Bus::Count); ++i) o << "volume" << i << ' ' << sound::volume(sound::Bus(i)) << "\n";
     if (SDL_Window* w = window()) o << "screen " << ((SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN) != 0) << "\n";
@@ -317,7 +325,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     line("Ask me to battles worth seeing", leadOn_ ? "yes" : "no", -1, [this](int) { leadOn_ = !leadOn_; });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
     button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");
-    if (begun_ && g.war && idOf(*g.war, g.nation) == "DE") button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
+    if (begun_ && g.war) button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
 }
 // Every key and what it is for. Click one and press another: they change places if that one was taken.
 void Ui::keysPage(Paint& p, app::Game& g, Rect r) {
@@ -527,7 +535,8 @@ void Ui::decisions(app::Game& g) {
 void Ui::desk(app::Game& g) {
     if (!open_.empty() && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == open_; })) open_.clear();
     for (auto& q : g.papers) {
-        if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+        const bool aim = q.id.starts_with("aim:") && heed(Matter::AimDecided) == Heed::Stops && aloft_ && !ask_ && !pool_;          // he has set it himself, and is told so when it is decided
+        if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (q.quiet) { put_[q.id] = 2; continue; }               // he has begun it himself: it lies there, and calls nobody
         if (!put_.count(q.id)) {
             put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);
@@ -541,6 +550,10 @@ void Ui::desk(app::Game& g) {
             }
         }
     }
+}
+// It has been signed or put away: the clock goes on, if it ran when the paper was laid there.
+void Ui::paperDone(app::Game& g) {
+    if (std::exchange(paperRan_, false) && g.paused && paperAt_ == g.minutes() && open_.empty() && !ask_ && !pool_) g.paused = false;
 }
 // The tray beside the clock.
 void Ui::traySheet(Paint& p, app::Game& g) {
@@ -578,7 +591,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     std::vector<std::vector<std::string>> prices, names;
     if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) names.push_back(p.wrap(q.answers[i].word, 14.5f, inner - 34 * s - (int(i) == q.standing ? 130 * s : 0)));
     float rows = 0;
-    if (!plain) for (auto& a : q.answers) prices.push_back(a.price.empty() ? std::vector<std::string>{} : p.wrap(a.price, 12.5f, inner - 34 * s)), rows += (30 + float(prices.back().size()) * 15 + float(names[prices.size() - 1].size() - 1) * 17) * s;
+    if (!plain) for (auto& a : q.answers) prices.push_back(a.price.empty() ? std::vector<std::string>{} : p.wrap(shares(a.price), 12.5f, inner - 34 * s)), rows += (30 + float(prices.back().size()) * 15 + float(names[prices.size() - 1].size() - 1) * 17) * s;
     const std::vector<std::string> head = p.wrap(q.title, 22, inner - 110 * s);
     // What does not fit is read on; the answers are always in sight.
     const float bare = (168 + float(head.size() - 1) * 24) * s + rows;
@@ -606,7 +619,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     y -= 14 * s;
     auto sign = [this, &g, id = q.id](int n) {
         g.answers.push_back({id, n}), g.report(say("answer %d: ", n + 1) + id), open_.clear(), choice_ = -1;
-        sound::play(sound::Cue::Stamp);
+        sound::play(sound::Cue::Stamp), paperDone(g);
     };
     if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) {
         const Rect row{x - 8 * s, y, e + 8 * s, y + (26 + float(prices[i].size()) * 15 + float(names[i].size() - 1) * 17) * s};
@@ -630,7 +643,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 21 * s, plain ? q.answers[0].word : "Sign", 16, ink, Centre);
     hots_.push_back({ok, ready ? std::function<void()>([this, sign, plain] { sign(plain ? 0 : choice_); }) : std::function<void()>{}, {}, "decide:yes"});
     if (plain) button(p, {e - 150 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, q.answers[1].word.c_str(), 0, false, [sign] { sign(1); }, kInk, "decide:no");
-    else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this] { sound::play(sound::Cue::Slide), open_.clear(); }, kInk, "decide:later");
+    else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), paperDone(g); }, kInk, "decide:later");
     if (q.placed && !plain) button(p, {e - 88 * s, y0 + 58 * s, e, y0 + 80 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
     if (!plain && g.papers.size() > 1) button(p, {e - 212 * s, y0 + h - 55 * s, e - 108 * s, y0 + h - 29 * s}, "Next paper", 0, false, [this, next = g.papers[(at + 1) % g.papers.size()].id] { open_ = next, choice_ = -1; }, kBlue, "papers:next");
 }

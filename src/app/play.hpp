@@ -29,6 +29,7 @@ public:
     bool play(const std::string& file, Game& g) {
         std::ifstream in(file);
         if (!in) { fprintf(stderr, "cannot read %s\n", file.c_str()); return false; }
+        run = [this, let = run](double s) { let(s), sat_ += s; };
         run(1);
         int lines = 0;
         size_t from = 0;                                        // of the log: since the last "clear"
@@ -133,6 +134,29 @@ public:
                 const double gone = (g.minutes() - from) / 1440;
                 if (g.minutes() - g.begins < h * 60 + m) printf("STUCK   after %.0f days\n", gone), good_ = false;
                 printf("%s days: %.0f in %d pictures and %.0f s of this machine, N %d times, %d answers, the longest run %.1f days, %d decisions passed\n", past ? "PAST   " : "ok     ", gone, int(seconds * 60), real, presses, asked, longest / 1440, past);
+            } else if (what == "say") say(g);                   // what is written on the papers now and was not when it was last asked, from the top down, and how many words
+            else if (what == "sit") {                           // sit SECONDS [H:M]: at the table so long, or until that minute of the war, or until the clock stops, or something new is offered or asked of him: a button on a slip. Then says what
+                int h = 1 << 20, m = 0;
+                if (a.size() > 1) sscanf(a[1].c_str(), "%d:%d", &h, &m);
+                const double from = sat_, began = g.minutes();
+                std::string why;
+                const auto had = asks(g);
+                const bool stood = g.paused;
+                while (why.empty() && sat_ - from < std::atof(a.at(0).c_str()) && g.minutes() - g.begins < h * 60.0 + m) {
+                    run(1 / 60.0);
+                    for (auto& n : asks(g)) if (std::find(had.begin(), had.end(), n) == had.end()) why += " " + n;
+                    if (!stood && g.paused) why += " the clock stands";
+                }
+                run(0.3);
+                const int now = int(g.minutes() - g.begins);
+                printf("sat %.0f s (%.1f min at the table), %d:%02d gone by, now day %d %02d:%02d;%s\n", sat_ - from, sat_ / 60, int(g.minutes() - began) / 60, int(g.minutes() - began) % 60, now / 1440, int(g.minutes()) / 60 % 24, int(g.minutes()) % 60, why.c_str());
+                say(g);
+            } else if (what == "names") {                       // what can be clicked now
+                run(1 / 60.0);
+                for (auto& t : g.targets) puts(t.name.c_str());
+            } else if (what == "go") {                          // let the clock run, if it stands and nothing lies there that wants an answer
+                if (g.paused && asks(g).empty()) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+                puts(g.paused ? "stands" : "runs");
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
@@ -457,6 +481,27 @@ public:
     }
 
 private:
+    static std::vector<std::string> asks(const Game& g) {       // the buttons of whatever slip or paper wants an answer
+        std::vector<std::string> n;
+        for (auto& t : g.targets) for (const char* k : {"ask:", "strike:on", "strike:leave", "strike:hold", "pool:", "read:", "tonight:", "end:", "decide:", "found:", "lull:done", "lead:", "lesson:", "raid:", "fight:here", "fight:give", "fight:yes", "over:", "day:", "aims:sign", "west:", "bridge:blow"}) if (t.name.starts_with(k) && std::find(n.begin(), n.end(), t.name) == n.end()) n.push_back(t.name);
+        return n;
+    }
+    void say(const Game& g) {
+        auto now = g.said;
+        std::stable_sort(now.begin(), now.end(), [](auto& p, auto& q) { return int(p.y / 4) < int(q.y / 4); });
+        std::vector<std::string> all;
+        int words = 0;
+        for (auto& t : now) {
+            all.push_back(t.name);
+            if (std::find(said_.begin(), said_.end(), t.name) != said_.end()) continue;
+            printf("  | %d,%d %s\n", int(t.x), int(t.y), t.name.c_str());
+            std::istringstream in(t.name);
+            for (std::string w; in >> w;) words += std::isalpha(uint8_t(w[0])) != 0;
+        }
+        said_ = all, printf("  = %d words that are new\n", words);
+    }
+    std::vector<std::string> said_;                             // the last time it was asked
+    double sat_ = 0;                                            // seconds at the table, clock running or not
     static bool called(const std::string& name, const std::string& n) { return n.ends_with('*') ? name.starts_with(n.substr(0, n.size() - 1)) : name == n; }       // "other:*": the first of them
     void move(float x, float y) {
         SDL_Event e{};

@@ -17,7 +17,7 @@ enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCr
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
 float reach(float d) { return std::exp(-(d - 500) / 480); }
 constexpr int kLoud = 15;                                       // minutes a battery fires from one place until their guns know where it stands: by sound and flash. Ours
-constexpr int kLay = 15, kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
+constexpr int kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
 }  // namespace
 

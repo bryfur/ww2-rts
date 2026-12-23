@@ -480,7 +480,7 @@ void Ui::setGuns(app::Game& g, std::vector<FireTask> l, int chosen) {
 }
 void Ui::addFire(app::Game& g, Spot at, bool smoke) {
     const Battle& b = *g.now();
-    FireTask f{g.player, (b.tick + app::Game::kGunDelay + 4) / 5 * 5, 0, int32_t(at.x - g.scene.x), int32_t(at.y - g.scene.y), smoke};
+    FireTask f{g.player, (b.tick + app::Game::kGunDelay + 4) / 5 * 5, 0, int32_t(at.x - g.scene.x), int32_t(at.y - g.scene.y), smoke, -1, true};
     int best = 1 << 30;                                         // for an attack that goes in there: just before it, or with it
     for (size_t k = 0; k < b.battalions.size(); ++k) {
         if (!ownBattalion(g, int(k))) continue;
@@ -500,6 +500,7 @@ void Ui::shiftFire(app::Game& g, bool end, int minutes) {
     if (!end && f.start <= now) return;
     if (end) f.end = std::max({f.end + minutes, now + 1, f.start + 5});
     else { int s = std::max((f.start + minutes) / 5 * 5, (now + app::Game::kGunDelay + 4) / 5 * 5); f.end += s - f.start, f.start = s; }
+    f.his = true, f.by = -1;                                    // the hour is his now
     setGuns(g, l, fire_);
 }
 
@@ -513,7 +514,7 @@ void Ui::drag(app::Game& g, Spot to) {
     if (grip_ == Fire) {
         auto l = guns(g);
         if (fire_ < 0 || fire_ >= int(l.size())) return;
-        l[size_t(fire_)].x = int32_t(to.x - g.scene.x), l[size_t(fire_)].y = int32_t(to.y - g.scene.y);
+        l[size_t(fire_)].x = int32_t(to.x - g.scene.x), l[size_t(fire_)].y = int32_t(to.y - g.scene.y), l[size_t(fire_)].his = true, l[size_t(fire_)].by = -1;
         setGuns(g, l, fire_);
         return;
     }

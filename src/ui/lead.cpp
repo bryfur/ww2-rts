@@ -247,7 +247,9 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 for (int n : h.battalions) been |= b.battalions[size_t(n)].taken > l.from || b.battalions[size_t(n)].stopped > l.from;
                 if (!been) return;
                 const auto o = b.everybody(l.hq, 0, l.aim[0]);
-                const int many = int(o.tasks.size());
+                std::vector<int> asked;                         // battalions: each has an attack, and of a division that holds the way back as well
+                for (auto& [n, t] : o.tasks) if (std::find(asked.begin(), asked.end(), n) == asked.end()) asked.push_back(n);
+                const int many = int(asked.size());
                 if (many < (attacks ? 3 : 1)) return;
                 static const char* const word[] = {"No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"};
                 const std::string few = many <= 12 ? word[many] : std::to_string(many);
@@ -264,7 +266,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 const bool two = !l.where[1].empty();
                 bool fresh = true;                              // only if it is true of every one of them
                 l.asks.clear();
-                for (auto& [n, t] : o.tasks) {
+                for (int n : asked) {
                     const auto& m = b.battalions[size_t(n)];
                     l.asks.push_back(n), fresh &= m.taken < 0 && m.stopped < 0;
                     for (int i : m.companies) fresh &= !b.companies[size_t(i)].held;

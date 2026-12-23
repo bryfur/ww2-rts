@@ -522,6 +522,36 @@ public:
         Free                                                    // it stands ready
     };
     Duty duty(int battalion) const;
+    // All that is said to the player of a staff, and what he could tell it now: outlook.cpp. The interface puts it into words and reckons nothing of it for itself, and test_orderwalk looks whether it comes true.
+    struct Outlook {
+        bool leads = false, attacks = false, stands = false;    // its staff gives orders; it attacks, or it holds; at any cost
+        int quiet = -1;                                         // none of it attacks before this minute; -1: nothing was broken off
+        std::vector<int> hand;                                  // whom he can send now, those he keeps too
+        struct Kept { int battalion; Duty duty; };
+        std::vector<Kept> kept;                                 // whom he keeps, as long as there is somebody left, and what it is at
+        std::vector<int> back;                                  // who would go if he said: back a line
+        bool stepping = false;                                  // some of it are on the way back to the next line, or are to go
+    };
+    Outlook outlook(int headquarters) const;
+    struct Shoot {                                              // fire on one place
+        std::vector<int> guns;                                  // batteries that will fire there: in reach, laid by then, with shells for it
+        int late = 0;                                           // in reach too, but moving, pinned, or not laid in time
+        int minutes = 0;                                        // of fire each of them has left
+        int near = -1;                                          // a company of ours that lies too near: then nobody fires
+        int others = 0;                                         // places on which the same batteries have been laid for these minutes too: they turn between them
+        bool can() const { return near < 0 && !guns.empty(); }
+    };
+    Shoot shoot(Side side, int32_t x, int32_t y, int start, int end) const;
+    struct Happening {
+        enum Kind : uint8_t { Attack, Next, Forming, Shaking, Coming, UnderFire } kind = Attack;       // Next: it has its hour; Forming: that is past, and it is not ready
+        int at = -1;                                            // the hour it was given; -1: it goes on now
+        std::vector<int> who;                                   // battalions of one staff; the first is the one it is about
+        int company = -1;                                       // the foremost, or the one it is about
+        int32_t x = 0, y = 0;                                   // the place it goes against, or where the enemy is: metres
+        int metres = 0, coming = 0;                             // to there; companies of theirs that come
+    };
+    std::vector<Happening> happenings(const std::vector<int>& battalions) const;
+    static constexpr int kLay = 15;                             // minutes until a battery that has halted fires at what others see. Ours
     bool told(int battalion) const;                             // an order of his is not done yet
     bool plans(int battalion) const;                            // may its staff plan with it?
     // Who stands in hand: the free ones, and of a line before which nobody has been seen for two hours one battalion of three; his: those he keeps as well. What there is for them to do; and the order for it.
@@ -598,7 +628,7 @@ private:
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: 1 it is held, or orders or a word are on their way; 2 it attacks
     // Where shells are wanted this minute; from `asked_` on, by order. Worked out as the minute begins, and kept until it ends.
-    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; bool firm = false; };       // share: attacking companies, hundredths
+    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; uint8_t firm = 0; };       // firm: 2 by the player's word, 1 by a staff's for good; batteries go by the greater       // share: attacking companies, hundredths
     std::vector<Fire> wanted_;
     int asked_ = 0;
     // Scratch space, worked out from the state above. Copies of a battle start without it.
@@ -712,6 +742,7 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    void homes(int index);                                      // whoever is out before the line comes back into the one that holds now
     void reserves(int index), barrage(int index), busy(int index);               // reserve.cpp
     void byHand(int battalion);
     Option everybodyAt(int index, int32_t x, int32_t y, const std::vector<int>& only, int32_t* place) const;

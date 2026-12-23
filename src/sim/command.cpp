@@ -274,7 +274,7 @@ void Battle::command() {
     std::sort(wanted_.begin(), wanted_.end(), [](const Fire& a, const Fire& b) { return std::tie(a.x, a.y, a.side) < std::tie(b.x, b.y, b.side); });
     asked_ = int(wanted_.size());
     auto clear = [&](const FireTask& f) { return !nearby(f.x * 10, f.y * 10, 3000, 3000, [&](int, const Quick& q) { return q.side == uint8_t(f.side) && !(q.flags & fGone); }); };
-    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) wanted_.push_back({f.side, f.x, f.y, 250, f.smoke, 0, f.his || f.firm});
+    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) wanted_.push_back({f.side, f.x, f.y, 250, f.smoke, 0, uint8_t(f.his ? 2 : f.firm)});
 }
 
 // Where a battery without a target of its own should fire: what it was told to first, then what the attacks need.
@@ -285,10 +285,12 @@ const Battle::Fire* Battle::planned(const Company& a) const {
     for (int told = 1; told >= 0; --told) {
         const size_t from = told ? size_t(asked_) : 0, to = told ? wanted_.size() : size_t(asked_);
         uint32_t n = 0;
-        for (size_t k = from; k < to; ++k) n += reach(wanted_[k]);
+        uint8_t firm = 0;                                       // the player's word comes before a staff's, and a place named before whatever a staff has thought of for idle guns
+        for (size_t k = from; k < to; ++k) if (reach(wanted_[k])) firm = std::max(firm, wanted_[k].firm);
+        for (size_t k = from; k < to; ++k) n += reach(wanted_[k]) && wanted_[k].firm == firm;
         if (!n) continue;
         uint32_t pick = (a.id + uint32_t(since() / 10)) % n;       // shift after ten minutes
-        for (size_t k = from; k < to; ++k) if (reach(wanted_[k]) && !pick--) return &wanted_[k];
+        for (size_t k = from; k < to; ++k) if (reach(wanted_[k]) && wanted_[k].firm == firm && !pick--) return &wanted_[k];
     }
     return nullptr;
 }

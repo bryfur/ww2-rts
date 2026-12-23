@@ -548,7 +548,7 @@ private:
     bool leadOn_ = true;                                        // he wants to be asked
     // fight.cpp: the strip at the foot of a battle
     struct Moment {                                             // something that happens, or is about to
-        enum Kind { Attack, Next, Shaking, Broken, Coming, Raid, Fire } kind;
+        enum Kind { Attack, Next, Forming, Shaking, Broken, Coming, Raid, Fire } kind;
         int at = -1;                                            // the minute; -1: now
         std::string text;
         Spot place;                                             // where to look, on the map
@@ -556,7 +556,7 @@ private:
         int32_t x = 0, y = 0;                                   // where the enemy is, or the place it goes against: metres of the ground
         int weight = 0;
         uint64_t key = 0;                                       // the same matter from minute to minute
-        int more = 0, coming = 0;                               // battalions that go with it; companies of theirs that come
+        int more = 0, coming = 0, metres = 0;                               // battalions that go with it; companies of theirs that come
         std::vector<int> who = {};                              // the battalions it is about
         bool open = false;                                      // of one that has run: nobody of ours stands near there
     };
@@ -572,9 +572,8 @@ private:
     };
     struct Watching {
         int table = -1, tick = -1, hq = -1;                     // hq: the staff he speaks to
-        std::vector<int> hand, kept;                            // who stands in hand there; whom he keeps for himself
-        double left = -1;                                       // since when he has been away from the field, on the map
-        bool behind = false;                                    // it has a line behind this one
+        sim::Battle::Outlook look;                              // all that is said of it below the lines: src/sim/outlook.cpp
+        int left = -1;                                          // the minute he left the field for the map
         std::vector<Moment> all;                                // those that go on first, then by the hour
         struct Ran { int tick, company; Spot at; };
         std::vector<Ran> ran;                                   // ours that have run, and where they stood
@@ -601,9 +600,8 @@ private:
     void fightAway(app::Game&);
     void fightReset(const app::Game&);                          // another battle, another war, or this one as it was before: nothing of what the strip knows holds
     std::string place(const app::Game&, int32_t x, int32_t y) const, name_(const app::Game&, int battalion) const;
-    struct Reach { int batteries = 0, minutes = 0, ours = -1; };
     std::string shoots(const app::Game&, int minutes) const;   // what is left after this shoot, and what a night brings
-    Reach reach(const app::Game&, int32_t x, int32_t y) const;
+    sim::Battle::Shoot shootAt(const app::Game&, int32_t x, int32_t y) const;     // twenty minutes on this place, if he says so now
     bool gunsOn(app::Game&, int32_t x, int32_t y), sendReserve(app::Game&, int32_t x, int32_t y);
     // calls.cpp
     void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);

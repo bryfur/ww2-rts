@@ -1,6 +1,6 @@
 // Governments in the real war: when they went to war, asked for land or gave way, over many wars, beside history. Theatre's rules, no window.
-//   govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY] [--country NAME] [--papers]
-// --old: without governments, by the dates of timeline.tsv and answers.tsv. --log: one war told. --why DAY: every sum on that day of it.
+//   govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY] [--country NAME] [--papers] [--mute]
+// --mute: no government proposes anything to another. --old: without governments, by the dates of timeline.tsv and answers.tsv. --log: one war told. --why DAY: every sum on that day of it.
 // --west DAY: the player attacks in the west so many days after the start (without it Germany only does what it began with).
 #include "campaign.hpp"
 #include "chancellery.hpp"
@@ -17,12 +17,12 @@ int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start, country;
     int runs = 1, days = 100, threads = 5, leaning = 100, why = -1, west = -1;
     uint64_t seed = 1;
-    bool log = false, old = false, papers = false;
+    bool log = false, old = false, papers = false, mute = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto value = [&] { return std::string(i + 1 < argc ? argv[++i] : "0"); };
         if (a == "--runs") runs = std::atoi(value().c_str()); else if (a == "--days") days = std::atoi(value().c_str()); else if (a == "--threads") threads = std::max(1, std::atoi(value().c_str()));
-        else if (a == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10); else if (a == "--start") start = value(); else if (a == "--country") country = value(); else if (a == "--papers") papers = true; else if (a == "--old") old = true;
+        else if (a == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10); else if (a == "--start") start = value(); else if (a == "--country") country = value(); else if (a == "--papers") papers = true; else if (a == "--mute") mute = true; else if (a == "--old") old = true;
         else if (a == "--leaning") leaning = std::atoi(value().c_str()); else if (a == "--log") log = true; else if (a == "--why") why = std::atoi(value().c_str()), log = true; else if (a == "--west") west = std::atoi(value().c_str());
         else return fprintf(stderr, "govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY] [--country NAME] [--papers]\n"), 2;
     }
@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
             Campaign c = first;
             c.seed = seed + uint64_t(r);
             c.cabinets.states.leaning = leaning;
-            if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);
+            if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed), c.cabinets.states.mute = mute;
             std::map<std::string, int> mine;
             uint64_t foes[kNations] = {};
             size_t told = 0;
@@ -81,6 +81,8 @@ int main(int argc, char** argv) {
                 }
                 for (auto& x : c.acts) if (x.by >= 0) {
                     const std::string& who = c.cabinets.data->powers[size_t(x.by)].id;
+                    if (x.what == states::What::Side) mine.try_emplace("allies " + who + "-" + (x.about >= 0 ? c.cabinets.data->powers[size_t(x.about)].id : ""), c.since());
+                    if (x.what == states::What::Peace) mine.try_emplace("peace alone " + who + "-" + (x.about >= 0 ? c.cabinets.data->powers[size_t(x.about)].id : ""), c.since());
                     if (x.what == states::What::Truce) mine.try_emplace("armistice " + who, c.since());
                     if (x.what == states::What::LayDown) mine.try_emplace("lays down arms " + who, c.since());
                     if (x.what == states::What::Plea) mine.try_emplace("asks for terms " + who, c.since());

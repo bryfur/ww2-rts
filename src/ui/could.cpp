@@ -15,6 +15,8 @@ void Ui::coulds(app::Game& g) {
     if (!g.war || g.war->hour / 24 == couldDay_ || std::any_of(g.answers.begin(), g.answers.end(), [](auto& a) { return a.id.starts_with("begin:"); })) return;
     couldDay_ = g.war->hour / 24, could_ = campaign::could(*g.war);
     std::stable_sort(could_.begin(), could_.end(), [](auto& a, auto& b) { return a.days < b.days; });
+    for (size_t i = 0; i < could_.size() && !couldWant_.empty(); ++i) if (could_[i].id == couldWant_) couldAt_ = int(i);
+    couldWant_.clear();
     couldAt_ = std::clamp(couldAt_, -1, std::max(0, int(could_.size()) - 1));
 }
 

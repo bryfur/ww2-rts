@@ -140,7 +140,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
-    skies_ = waters_ = tonight_ = couldOpen_ = false, works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    skies_ = waters_ = tonight_ = couldOpen_ = false, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
@@ -297,7 +297,7 @@ void Ui::warUpdate(app::Game& g) {
     }
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
-    decisions(g);
+    decisions(g), landsHear(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
     weeksTell(g);
     slips_.tend(around(g));                                     // before anybody lays another

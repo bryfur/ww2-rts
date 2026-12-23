@@ -353,6 +353,14 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (m.star >= 0 && !m.answers[size_t(m.star)].effects.empty()) { error = "effects.tsv: " + m.id + ": what history chose is in the world already, it has no effect"; return false; }
         if (m.answers.size() < 2 || real + 1 < int(m.answers.size())) { error = "effects.tsv: " + m.id + " has answers that change nothing"; return false; }        // one of them may be to leave things as they are
     }
+    if (!open("grounds.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const std::string kind = t.at(i, "kind");
+        Data::Ground g{d.power(t.at(i, "power")), d.power(t.at(i, "about")), t.number(i, "size"), kind == "wants", {}, t.at(i, "text")};
+        if (g.power < 0 || g.about < 0 || g.text.empty() || (kind != "wants" && kind != "ground")) return fail(i, "kind, power, about whom or text");
+        if (!t.at(i, "while").empty() && !facts(i, t.at(i, "while"), g.needs)) return false;
+        d.grounds.push_back(g);
+    }
     if (!open("leaders.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Data::Leader l{d.power(t.at(i, "power")), 0, INT32_MAX, t.at(i, "who")};

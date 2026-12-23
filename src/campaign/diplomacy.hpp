@@ -15,6 +15,19 @@ struct CountryPage {
     std::vector<Part> parts;
 };
 CountryPage country(const Campaign& c, uint8_t nation);
+// What he can do with it today, with the price and the likely answer before he signs. An act of "What we could do" that is about this country stands here too, and leads there.
+struct Deed {
+    std::string id, title, price;
+    std::string answer;                                         // "Probably no", and why, line by line; empty where nobody is asked
+    std::vector<CountryPage::Line> why;
+    std::string closed;                                         // why not today: "" it can be done
+    bool asks = false, could = false;                           // could: it is one of campaign::could()
+};
+std::vector<Deed> deeds(const Campaign& c, uint8_t nation);
+bool undertake(Campaign& c, uint8_t nation, const std::string& id, std::string* why = nullptr);
+// What others have answered him today, for a slip.
+struct Heard { int id; uint8_t nation; bool yes; std::string text, why; };
+std::vector<Heard> heard(const Campaign& c);
 std::vector<states::Tie> ties(const Campaign& c, uint8_t nation);                // [country]: how each of them stands to this one, as everybody can see it
 const char* words(states::Bond b);                              // "allied"
 }  // namespace campaign

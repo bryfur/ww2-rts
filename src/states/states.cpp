@@ -186,6 +186,8 @@ Sum States::sum(int p, int q, const Crisis& c, int deed, const uint8_t* stands, 
     s.fear = fear(p, by, with);
     s.trouble = trouble(p);
     for (int o = 0; o < int(data->powers.size()); ++o) if ((last_.side[p].foes & bit(o)) && o != by && !last_.side[o].beaten) s.trouble += last_.side[o].day30 * 2 >= last_.side[p].day30 ? 200 : 100;        // another war
+    if (k.target >= 0 && p != k.target && warned(p, by, k.target)) s.word += 80;        // it has said so before everybody
+    for (auto& t : treaties_) if (t.kind == 0 && ((t.a == p && t.b == by) || (t.a == by && t.b == p)) && p != k.target) s.word -= 60;       // and signed not to attack him
     if (!quiet) s.temper = spread(p, 1, 0, 70) + spread(p, 2, q * 4096 + (c.opened & 4095), 40);
     return s;
 }
@@ -242,7 +244,9 @@ int States::risk(int by, int q, bool asking) const {
     expect(q, c, asking, first, stands, firms);
     int worst = 0;
     for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != data->questions[size_t(q)].target && stake(p, q) > 0 && !last_.side[p].beaten && !(last_.side[p].foes & bit(by))) {
+        if (p == player && on && now.limit == 2) continue;      // it has said that it stays out of it
         int firm = firms[p];
+        if (const int t = data->questions[size_t(q)].target; t >= 0 && warned(p, by, t)) firm = std::max(firm, kWar + 50 - 70 * hollow_[p]);       // it has said what it will do; how much that counts hangs on what it did after the last one
         if (on && now.stand[p] >= CallsUp) firm = std::max(firm, now.stand[p] >= Mobilises ? kWar + 50 : kWar - 50);
         const int64_t weight = std::min<int64_t>(1000, int64_t(seen(by, p)) * 1000 / std::max(1, seen(by, by)));
         worst = std::max(worst, int(std::clamp(firm - 500, 0, 400) * weight / 1000));
@@ -537,6 +541,7 @@ Urge States::urge(int r) const {
         }
         const bool war = std::any_of(a.needs.begin(), a.needs.end(), [](const Fact& f) { return f.kind == Fact::War || f.kind == Fact::AtWar || f.kind == Fact::Beaten || f.kind == Fact::Losing; });
         if (me.foes && !war) u.burden += 250;
+        if (t >= 0) for (auto& w : treaties_) if (w.kind == 0 && ((w.a == a.power && w.b == t) || (w.b == a.power && w.a == t))) u.burden += 200 * data->powers[size_t(a.power)].bold / 10 / (1 + 2 * broken_[a.power]);        // its own signature stands against it: for whoever has broken one it counts for little
     }
     if (a.what == Row::Vouch) {                                 // it gives its word out of alarm, a step beyond that when he who is to have it is being asked for something
         for (int o = 0; o < n; ++o) if (o != a.power && o != a.about[0] && !last_.side[o].beaten) u.want = std::max(u.want, int(alarm_[a.power][o]) * 12 / 10);
@@ -692,6 +697,7 @@ std::vector<Act> States::morning(const View& v) {
     if (calendar::dateOf(v.day).day == 1) for (int p = 0; p < n; ++p) for (int o = 0; o < n; ++o) if (alarm_[p][o] > calm(p, o)) alarm_[p][o] = int16_t(std::max(calm(p, o), alarm_[p][o] - 5));      // half a point a month
     for (size_t q = 0; q < crises_.size(); ++q) go(int(q));
     ends();
+    dealing();
     for (size_t r = 0; r < data->acts.size(); ++r) row(int(r));
     matters();
     return std::move(out_);
@@ -1157,7 +1163,7 @@ template <class A> void States::visit(A& a) {
         if (length > 10000) { a.ok = false; return; }
         x.text.resize(length), a.raw(x.text.data(), length);
         x.by = int8_t(small[0]), x.about = int8_t(small[1]), x.what = What(small[2]);
-        a.ok &= x.what <= What::Offensive && (x.what == What::Decree || x.row < int(data->acts.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
+        a.ok &= x.what <= What::Side && (x.what == What::Decree || x.row < int(data->acts.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
     }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held), one(a, last_.border), one(a, last_.seen);

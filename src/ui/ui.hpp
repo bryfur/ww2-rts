@@ -245,7 +245,7 @@ private:
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage, LandPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
     Account account_;                                          // of the war he fights, or the last one he fought
@@ -758,6 +758,14 @@ private:
     int landHands_ = -1;
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
     campaign::CountryPage landPage_;
+    std::vector<campaign::Deed> deeds_;                         // what he can do with it
+    int deed_ = -1;                                             // the one he looks at
+    std::string deedSaid_;                                      // what came of the last
+    bool landAll_ = false;                                      // the list shows those too with whom it has nothing
+    int wireLand_ = 0;                                          // whose page the slip leads to
+    std::string couldWant_;                                     // which one lies open when "What we could do" is opened from a page
+    std::set<int> landHeard_;                                   // answers he has had a slip for
+    void landsHear(app::Game&);
     std::vector<states::Tie> ties_;                             // [country]
     int menu_ = NoPage;
     bool begun_ = true, countries_ = false;                    // a war is under way behind the menu; the left paper shows countries

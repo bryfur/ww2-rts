@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 't'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'w'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -262,6 +262,14 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 7;
         a.number(mark);
         a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.against, r.row, r.hour, r.place, r.begun); });
+    }
+    // What governments have proposed to one another and signed, src/states/dealings.cpp: only if there is something. It begins with a 10; 8 is allies over the sea, 9 the general staffs.
+    bool dealt = cabinets && cabinets.states.dealt();
+    if constexpr (A::reading) { dealt = a.ok && a.p != a.end && *a.p == 10; if (dealt && !cabinets) a.ok = false; if (cabinets && !dealt) cabinets.states.forgetDealings(); }
+    if (dealt && a.ok) {
+        uint8_t mark = 10;
+        a.number(mark), cabinets.states.visitDealings(a);
+        if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundDealings();
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;

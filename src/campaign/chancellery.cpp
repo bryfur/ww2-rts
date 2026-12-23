@@ -201,7 +201,8 @@ std::vector<Memo> memos(const Campaign& c) {
     const auto asks = c.asks();
     const auto choices = c.cabinets.states.choices();
     const auto before = c.cabinets.states.before();
-    if (asks.empty() && choices.empty() && before.matter < 0) return out;
+    const auto& talks = c.cabinets.states.talks();
+    if (asks.empty() && choices.empty() && before.matter < 0 && std::none_of(talks.begin(), talks.end(), [&](auto& t) { return !t.said && t.deal.to == c.cabinets.power[c.player]; })) return out;
     const Desk k{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], c.view()};
     for (auto& a : asks) out.push_back(paper(c, k, a));
     if (before.matter >= 0) {                                   // the question of the quarter: data/countries/<ID>/questions.tsv
@@ -212,6 +213,24 @@ std::vector<Memo> memos(const Campaign& c) {
         // What comes without him is not marked as history's: it is what his government would do. Where nothing was decided, that is an answer of its own.
         m.standing = q.star;
         if (q.star < 0) m.standing = int(m.answers.size()), m.answers.push_back({"Leave it as it is", "Nothing changes for now, and nobody asks again."});
+        if (!Campaign::playerDecides) m.answers.clear();
+        out.push_back(std::move(m));
+    }
+    for (auto& t : talks) if (!t.said && t.deal.to == k.me) {   // another government proposes something
+        Memo m;
+        const std::string him = k.the(t.deal.by), what = k.s.titleOf(t.deal);
+        m.id = "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due), m.due = t.due * 24, m.standing = 1;
+        m.title = upper(him) + " asks: " + what;
+        std::string why;
+        int n = 0;
+        for (auto& x : k.s.reasons(t.deal)) if (n++ < 3) why += " " + x.text + ".";
+        m.text = upper(him) + " asks us for " + what + "." + why;
+        const auto own = k.s.weigh(t.deal, true);
+        m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + (own.yes() ? " would agree." : " would not.");
+        n = 0;
+        for (auto& x : own.terms) if ((x.weight > 0) == own.yes() && n++ < 2) m.text += " " + x.text + ".";
+        m.answers = {{"Agree", k.s.costOf(t.deal)}, {"Say no", "Nothing is signed. It will not ask the same again for some months."}};
+        if (t.deal.kind == states::Deal::Alliance || t.deal.kind == states::Deal::AskWord) if (!k.s.pact(k.me, t.deal.by)) m.answers.push_back({"Offer a pact not to attack each other instead", "It answers within some days. We would not have to fight for it."});
         if (!Campaign::playerDecides) m.answers.clear();
         out.push_back(std::move(m));
     }
@@ -400,6 +419,16 @@ bool sign(Campaign& c, const std::string& id, int answer) {
     if (const auto b = c.cabinets.states.before(); b.matter >= 0 && "matter:" + d.matters[size_t(b.matter)].id + ":" + std::to_string(b.due) == id) {
         c.cabinets.states.settle(b.matter, answer < int(d.matters[size_t(b.matter)].answers.size()) ? answer : -1);
         return true;
+    }
+    if (id.starts_with("deal:")) {
+        for (auto& t : c.cabinets.states.talks()) if (!t.said && t.deal.to == c.cabinets.power[c.player] && "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due) == id) {
+            const states::Deal d = t.deal;
+            c.cabinets.states.show(c.view());
+            if (!c.cabinets.states.reply(t.id, answer == 0)) return false;
+            if (answer == 2) c.cabinets.states.propose({states::Deal::Pact, d.to, d.by});
+            return true;
+        }
+        return false;
     }
     for (auto& a : c.asks()) if ("act:" + d.acts[size_t(a.row)].id + ":" + std::to_string(a.due) == id) {
         if (d.acts[size_t(a.row)].what == states::Row::Choose) {

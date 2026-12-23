@@ -49,6 +49,20 @@ void Campaign::peace(uint8_t a, uint8_t b) {
     rebuild();
 }
 
+// Troops of the one on the land of the other go home, and may cross it for a month to get there.
+void Campaign::shut(uint8_t a, uint8_t b) {
+    allow(a, b, true), allow(b, a, true), guests.push_back({hour + 24 * 30, a, b});
+    for (Unit& u : units) if ((u.nation == a || u.nation == b) && !u.gone_() && u.inField() && law[size_t(u.cell)] == (u.nation == a ? b : a)) u.assault = -1, u.path.clear(), u.nextTarget = -1, goHome(u);
+    rebuild();
+}
+void Campaign::peaceAlone(uint8_t a, uint8_t b) {
+    peace(a, b);
+    for (auto [me, him] : {std::pair{a, b}, {b, a}}) for (size_t o = 1; o < nations.size(); ++o) if (o != me && o != him && friends(me, uint8_t(o)) && enemies(him, uint8_t(o)) && !enemies(me, uint8_t(o)) && cabinets.power[o] >= 0 && !nations[o].fallen) {
+        nations[me].friends &= ~(1ull << o), nations[o].friends &= ~(1ull << me);
+        shut(me, uint8_t(o));
+    }
+}
+
 // Sent home: neither killed nor taken.
 void Campaign::disband(Unit& u) {
     u.men = 0, u.tanks = u.broken = u.guns = 0, u.lost = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;

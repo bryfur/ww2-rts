@@ -9,9 +9,9 @@
 namespace ui {
 using namespace campaign;
 using states::Bond;
-// One colour for each bond, on the map and in the list: blue for whoever is with it, red for whoever is against it, and nothing in between. The country itself is dark.
-static constexpr uint32_t kBond[] = {rgb(0xb9b3a2), rgb(0x2456b8), rgb(0x6fa3dc), rgb(0x79b08a), rgb(0xe0b84a), rgb(0xd9772b), rgb(0xa92a22)};
-static constexpr uint32_t kSelf = rgb(0x35302a);
+// One colour for each bond, on the map and in the list: blue for whoever is with it, red for whoever is against it, and nothing in between. The country itself is the paper it is drawn on.
+static constexpr uint32_t kBond[] = {rgb(0xb9b3a2), rgb(0x2456b8), rgb(0x6fa3dc), rgb(0x79b08a), rgb(0xe0b84a), rgb(0xd9772b), rgb(0xa92a22), rgb(0x8d86b8)};
+static constexpr uint32_t kSelf = rgb(0xf3ead2);
 constexpr float kEdge = 12;
 
 int Ui::landOf(const app::Game& g) const { return countries_ && papers_ && g.war ? land_ : 0; }
@@ -28,7 +28,7 @@ bool Ui::landAt(app::View& v, app::Game& g, float x, float y, int& country) cons
 void Ui::openLand(app::Game& g, int country) {
     if (!g.war || country < 0 || size_t(country) >= g.war->nations.size()) return;
     if (!countries_) countries_ = true, skies_ = waters_ = false;
-    land_ = country, landTop_ = 0, landsAt_ = -1, sound::play(sound::Cue::Paper);
+    land_ = country, landTop_ = 0, landsAt_ = deed_ = -1, deedSaid_.clear(), sound::play(sound::Cue::Paper);
     g.report("country " + (country ? g.war->nations[size_t(country)].name : std::string("none")));
 }
 
@@ -52,7 +52,7 @@ void Ui::landsTell(app::Game& g) {
     const int who = land_ ? land_ : g.nation;
     if (landsAt_ == c.hour && landsFor_ == who) return;
     landsAt_ = c.hour, landsFor_ = who, ties_ = ties(c, uint8_t(who));
-    if (land_) landPage_ = country(c, uint8_t(land_));
+    if (land_) landPage_ = country(c, uint8_t(land_)), deeds_ = deeds(c, uint8_t(land_)), deed_ = deed_ < int(deeds_.size()) ? deed_ : -1;
     g.lands.assign(c.nations.size(), rgb(0xb9b3a2));
     for (size_t i = 0; i < ties_.size(); ++i) if (!c.nations[i].name.empty()) g.lands[i] = int(i) == who ? kSelf : kBond[int(ties_[i].bond)];
 }
@@ -80,12 +80,19 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     const float s = p.s, l = std::max(1.0f, s), x = r.x0 + 12 * s;
     const int who = landsFor_ > 0 ? landsFor_ : g.nation;
     std::vector<std::pair<int, int>> rows;                      // order, country
-    static const int order[] = {6, 2, 3, 4, 5, 1, 0};           // of the bonds: war first, then who is against it, who is with it, the rest
+    static const int order[] = {7, 3, 4, 5, 6, 1, 0, 2};           // of the bonds: war first, then who is against it, who is with it, the rest
     for (size_t i = 1; i < c.nations.size(); ++i) {
         if (int(i) == who || c.nations[i].name.empty() || c.nations[i].start <= 0) continue;
         rows.push_back({order[size_t(i) < ties_.size() ? int(ties_[i].bond) : 0], int(i)});
     }
     std::stable_sort(rows.begin(), rows.end(), [&](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : c.nations[size_t(a.second)].start > c.nations[size_t(b.second)].start; });
+    // Those with whom it has nothing stand below, and only when he wants to see them; those at its border always.
+    std::set<int> beside;
+    for (int q : c.ground->landCells) if (c.law[size_t(q)] == who) for (int e : {0, 2, 4, 6}) if (const int o = c.ground->step(q, e); o >= 0 && c.law[size_t(o)] && c.law[size_t(o)] != who) beside.insert(c.law[size_t(o)]);
+    const auto none = std::stable_partition(rows.begin(), rows.end(), [&](auto& a) { return a.first < 7 || beside.count(a.second) > 0 || a.second == g.nation || a.second == land_; });
+    const int more = int(rows.end() - none);
+    if (!landAll_) rows.erase(none, rows.end());
+    if (more) rows.push_back({8, 0});
     rows.insert(rows.begin(), {-1, who});
     float y = r.y0 + 38 * s;
     const int room = std::max(1, int((r.y1 - 4 * s - y) / (22 * s) + 0.01f));
@@ -98,11 +105,19 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     rows.erase(rows.begin(), rows.begin() + countryTop_);
     for (auto [kind, i] : rows) {
         if (y + 22 * s > r.y1 - 3 * s) break;
+        if (kind == 8) {
+            const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 22 * s};
+            if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+            p.sign(x + 17 * s, y + 15.5f * s, landAll_ ? "Fewer" : say("%d others without a tie", more), 13, kFaint);
+            hots_.push_back({row, [this] { landAll_ = !landAll_, countryTop_ = 0, sound::play(sound::Cue::Paper); }, [this](int d) { countryTop_ -= d * 3; }, "country:more"});
+            continue;
+        }
         const Nation& n = c.nations[size_t(i)];
         const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 22 * s};
         if (i == land_) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         const Bond bond = size_t(i) < ties_.size() ? ties_[size_t(i)].bond : Bond::None;
         p.t.box(x, y + 6 * s, x + 10 * s, y + 16 * s, i == who ? kSelf : kBond[int(bond)]);
+        if (i == who) p.t.frame(x, y + 6 * s, x + 10 * s, y + 16 * s, l, kInk);
         p.sign(x + 17 * s, y + 15.5f * s, n.name, 13.5f), p.type(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
         hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
         y += 22 * s;
@@ -110,49 +125,98 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     }
 }
 
-// The page of one country, at the place of the diary.
+// What others have answered him: a slip that leads to the page.
+void Ui::landsHear(app::Game& g) {
+    if (!g.war || !g.front) return;
+    for (auto& h : heard(*g.war)) if (landHeard_.insert(h.id).second) {
+        call(g, h.text + ".", h.why, {}, LandPage), wireLand_ = h.nation, landsAt_ = -1;
+        news_.push_back({g.war->hour, h.text + ". " + h.why, h.yes ? 1 : 2, 2, false, {}, h.nation}), g.report("answer: " + h.text), sound::play(sound::Cue::Telephone);
+    }
+}
+
+// The page of one country, at the place of the diary: what is known of it, and below what one can do; or one of those deeds, with its price and the likely answer.
 void Ui::landSheet(Paint& p, app::Game& g) {
     if (!landOf(g) || landPage_.nation != land_) return;
     const CountryPage& page = landPage_;
-    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), y0 = (x0 < p.v.w / 2 + 325 * s ? 70 : 6) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
-    struct Row { std::string head, text; int tone; float high; };
+    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < p.v.w / 2 + 325 * s ? 70 : 6) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
+    const bool own = land_ == g.nation, one = deed_ >= 0 && deed_ < int(deeds_.size());
+    struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; };
     std::vector<Row> rows;
-    for (auto& part : page.parts) {
+    auto part = [&](const std::string& head, const std::string& text, int tone, bool& first) { bool lead = true; for (auto& t : p.wrap(text, 13, e - col - 10 * s)) rows.push_back({first ? head : "", t, lead ? tone : 0, 16 * s}), first = lead = false; };
+    if (one) {
+        const Deed& d = deeds_[size_t(deed_)];
         bool first = true;
-        for (auto& line : part.lines) { bool lead = true; for (auto& t : p.wrap(line.text, 13, e - col - 10 * s)) rows.push_back({first ? part.head : "", t, lead ? line.tone : 0, 16 * s}), first = lead = false; }
-        if (!rows.empty()) rows.back().high += 8 * s;
+        if (d.asks) {
+            part("Its answer", d.answer + ".", 0, first);
+            for (auto& k : d.why) part("", k.text, k.tone, first);
+            rows.back().high += 8 * s, first = true;
+        }
+        if (!d.price.empty()) part(d.asks ? "If yes" : "The price", d.price, 0, first), rows.back().high += 8 * s;
+        if (!d.closed.empty()) first = true, part("Not today", d.closed, 0, first);
+    } else {
+        for (auto& q : page.parts) { bool first = true; for (auto& line : q.lines) part(q.head, line.text, line.tone, first); if (!rows.empty()) rows.back().high += 8 * s; }
+        if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
+        for (size_t i = 0; i < deeds_.size(); ++i) {
+            const Deed& d = deeds_[i];
+            rows.push_back({"", d.title, 0, 21 * s, int(i), !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
+        }
     }
-    const bool own = land_ == g.nation;
-    const auto tie = own ? std::vector<std::string>{"So the others see us."} : p.wrap(page.tie.why + ".", 13, e - x);
-    const auto who = page.leader.empty() ? std::vector<std::string>{} : p.wrap(page.leader, 12, e - x);
+    const auto tie = one ? p.wrap(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.wrap(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"So the others see us."} : p.wrap(page.tie.why + ".", 13, e - x);
+    const auto who = page.leader.empty() || one ? std::vector<std::string>{} : p.wrap(page.leader, 12, e - x);
     const float head = (46 + 15 * float(who.size()) + 17 * float(tie.size())) * s, foot = 46 * s;
     float body = 0;
     for (auto& r : rows) body += r.high;
-    const float h = std::min(p.v.h - 62 * s - y0, head + body + foot + 10 * s), bottom = y0 + h - foot;
+    const float h = std::min(p.v.h - 62 * s - top, head + body + foot + 10 * s), bottom = top + h - foot;
     const Laid laid = lay(p, 32);
-    p.sheet({x0, y0, x1, y0 + h}, 32);
-    hots_.push_back({{x0, y0, x1, y0 + h}, {}, [this](int d) { landTop_ -= d * 2; }, "land:page"});
-    p.type(x, y0 + 28 * s, page.name, 19);
+    p.sheet({x0, top, x1, top + h}, 32);
+    hots_.push_back({{x0, top, x1, top + h}, {}, [this](int d) { landTop_ -= d * 2; }, "land:page"});
+    p.type(x, top + 28 * s, page.name, 19);
     if (!own) {
-        const float a = p.sign(e, y0 + 27 * s, words(page.tie.bond), 13.5f, kInk, Right);
-        p.t.box(e - a - 17 * s, y0 + 17 * s, e - a - 6 * s, y0 + 28 * s, kBond[int(page.tie.bond)]);
+        const float a = p.sign(e, top + 27 * s, words(page.tie.bond), 13.5f, kInk, Right);
+        p.t.box(e - a - 17 * s, top + 17 * s, e - a - 6 * s, top + 28 * s, kBond[int(page.tie.bond)]);
     }
-    float y = y0 + 44 * s;
+    float y = top + 44 * s;
     for (auto& t : who) p.sign(x, y, t, 12, kFaint), y += 15 * s;
     y += 2 * s;
-    for (auto& t : tie) p.type(x, y, t, 13, kBlue), y += 17 * s;
+    for (auto& t : tie) p.type(x, y, t, one ? 14.5f : 13, one ? kInk : kBlue), y += 17 * s;
     y -= 8 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.6f)), y += 8 * s;
     int last = int(rows.size());
     for (float f = 0; last > 0 && (f += rows[size_t(last) - 1].high) <= bottom - y + 1;) --last;
     landTop_ = std::clamp(landTop_, 0, last);
     for (size_t i = size_t(landTop_); i < rows.size() && y + rows[i].high <= bottom + 9 * s; y += rows[i].high, ++i) {
         const Row& r = rows[i];
+        if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }
+        if (r.deed >= 0) {
+            const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
+            if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+            std::string t = r.text;
+            const float a = r.small.empty() ? 0 : p.sign(e, y + 14 * s, r.small, 12, kFaint, Right) + 12 * s;
+            while (t.size() > 8 && p.t.width(t, {13 * s, 0, 0, 0, Text::Typewriter}) > e - x - a) chop(t);
+            p.type(x, y + 14.5f * s, t, 13, kBlue);
+            hots_.push_back({row, [this, k = r.deed] {
+                if (deeds_[size_t(k)].could) couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, couldAt_ = 0, couldWant_ = deeds_[size_t(k)].id;
+                else deed_ = k, landTop_ = 0;
+                deedSaid_.clear(), sound::play(sound::Cue::Paper);
+            }, [this](int d) { landTop_ -= d * 2; }, "land:" + deeds_[size_t(r.deed)].id});
+            continue;
+        }
         if (!r.head.empty()) p.sign(x, y + 13 * s, r.head, 12, kFaint);
         if (r.tone) p.t.box(col, y + 5 * s, col + 4 * s, y + 12 * s, r.tone > 0 ? kBlue : kRed);
         p.type(col + 10 * s, y + 13 * s, r.text, 13);
     }
-    if (landTop_ < last) p.sign(x, bottom + 10 * s, "more below", 12, kFaint);
-    const float by = y0 + h - 34 * s;
+    if (landTop_ < last) p.sign((x + e) / 2 + 12 * s, bottom + 28 * s, "more below", 12, kFaint, Centre);
+    const float by = top + h - 34 * s;
+    if (one) {
+        const Deed& d = deeds_[size_t(deed_)];
+        button(p, {x, by, x + 110 * s, by + 24 * s}, d.asks ? "Ask" : "Do it", 0, false, !d.closed.empty() ? std::function<void()>{} : [this, &g, id = d.id, title = d.title, asks = d.asks] {
+            std::string why;
+            const bool ok = undertake(*g.war, uint8_t(land_), id, &why);
+            deedSaid_ = !ok ? why : asks ? "Asked. The answer comes in some days." : "Done: " + title + ".";
+            g.report((ok ? "deed " : "no deed ") + id), deed_ = -1, landsAt_ = -1, landTop_ = 0, sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
+        }, kRed, "land:do");
+        button(p, {e - 90 * s, by, e, by + 24 * s}, "Back", 0, false, [this] { deed_ = -1, landTop_ = 0, sound::play(sound::Cue::Slide); }, kInk, "land:back");
+        return;
+    }
     if (!own && page.power >= 0 && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
         button(p, {x, by, x + 110 * s, by + 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this] { attack_ = land_; }, kRed, "land:war");
     button(p, {e - 90 * s, by, e, by + 24 * s}, "Put away", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");

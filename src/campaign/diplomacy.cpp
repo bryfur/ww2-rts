@@ -1,4 +1,5 @@
 #include "diplomacy.hpp"
+#include "chancellery.hpp"
 #include "calendar.hpp"
 #include <algorithm>
 
@@ -33,7 +34,7 @@ std::string armyOf(const Campaign& c, const states::States& s, uint8_t n, int po
 }  // namespace
 
 const char* words(Bond b) {
-    static const char* const w[] = {"no tie", "allied", "guaranteed", "friendly", "wary", "hostile", "at war"};
+    static const char* const w[] = {"no tie", "allied", "guaranteed", "friendly", "wary", "hostile", "at war", "bound"};
     return w[int(b)];
 }
 
@@ -46,10 +47,14 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         const int p = me >= 0 ? c.cabinets.power[i] : -1;
         states::Tie& t = out[i];
         if (p >= 0 && !c.nations[i].fallen && !c.nations[nation].fallen) t = s.tie(me, p);
-        // The troops of two countries stand together, or against each other, whatever was signed: a dependency, a partner, a war without a government.
-        if (c.enemies(nation, uint8_t(i))) t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"};
-        else if (c.friends(nation, uint8_t(i)) && t.bond != Bond::Allied) t = {Bond::Allied, "Their troops stand on one side"};
-        else if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It keeps out of all this";
+        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
+        if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It keeps out of all this";
+        // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
+        if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed) continue;
+        const std::string x = me >= 0 ? s.the(me) : c.nations[nation].name, y = p >= 0 ? s.the(p) : c.nations[i].name;
+        if (p < 0) { const bool his = c.nations[i].start > c.nations[nation].start || (me < 0 && c.cabinets && c.cabinets.power[i] >= 0); t = {Bond::Held, upper(his ? x : y) + " goes with " + (his ? y : x)}; continue; }
+        for (size_t q = 0; q < c.cabinets.data->table; ++q) if (const auto& k = s.crisis(int(q)); k.stage >= states::States::Settled && k.stage <= states::States::Taken) for (auto [who, whom] : {std::pair{me, p}, {p, me}}) if (k.claimant == who && c.cabinets.data->questions[q].target == whom && c.cabinets.data->questions[q].gives.empty()) t = {Bond::Held, upper(s.the(who)) + " has taken " + s.the(whom)};
+        for (auto [who, whom] : {std::pair{me, p}, {p, me}}) if (const auto& l = c.cabinets.data->powers[size_t(who)].leans; t.bond != Bond::Held && !l.empty() && l[0] == whom && s.view().side[whom].day30 > 5 * s.view().side[who].day30) t = {Bond::Held, upper(s.the(who)) + " goes with " + s.the(whom)};
     }
     return out;
 }
@@ -90,7 +95,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
     }
     if (!gone) {
         std::vector<Line> l;
-        std::vector<std::string> said;
+        std::vector<std::string> said, known;
         for (auto& w : s.wishes(p)) {
             const auto& q = d.questions[size_t(w.question)];
             const auto& k = s.crisis(w.question);
@@ -99,14 +104,16 @@ CountryPage country(const Campaign& c, uint8_t n) {
             else if (w.aloud) l.push_back({it + (own ? " have let our" : " has let its") + " claim rest: " + low(q.title) + "."});
             else said.push_back(low(q.title));
         }
+        for (auto& g : d.grounds) if (g.wants && g.power == p && s.holds(g.needs)) { bool there = false; for (auto& x : s.wishes(p)) there |= low(d.questions[size_t(x.question)].title) == low(g.text); if (!there) known.push_back(g.text); }
+        if (!known.empty()) l.push_back({(own ? "We call for " : "It calls for ") + listed(known) + "."});
         if (!said.empty() && n != c.player) l.push_back({"It is said to want " + listed(said) + " (a guess)."});
         else if (!said.empty()) l.push_back({"The others think that we want " + listed(said) + "."});
         if (l.empty() && n != c.player) l.push_back({"Nothing that we know of."});
         part(own ? "We want" : "Wants", l), l.clear();
         for (int k = 0; k < 2; ++k) if (const int o = s.dreads(p, k); o >= 0) {
-            std::string why;
-            for (auto& x : s.regards(p, o)) if (x.weight < 0) { why = ". " + x.text; break; }
-            l.push_back({upper(s.the(o)) + why + "."});
+            std::string why = s.tie(p, o).bond == Bond::Friendly ? (own ? ", though a pact binds us to it" : ", though a pact binds it to " + (o == me ? std::string("us") : s.the(o))) : "";
+            for (auto& x : s.regards(p, o)) if (x.weight < 0) { why += ". " + x.text; break; }
+            l.push_back({upper(s.us(o)) + why + "."});
         }
         if (l.empty()) l.push_back({"Nobody in particular."});
         part(own ? "We fear" : "Fears", l), l.clear();
@@ -115,6 +122,9 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (!firm.empty()) l.push_back({has + (own ? " given our word to " : " given its word to ") + listed(firm) + "."});
         if (!loose.empty()) l.push_back({"Looser treaties with " + listed(loose) + "."});
         if (!pact.empty()) l.push_back({(own ? std::string("We are bound") : std::string("Bound")) + " by a pact not to act against " + listed(pact) + "."});
+        std::vector<std::string> quiet;
+        for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten && s.pact(p, o)) quiet.push_back(s.us(o));
+        if (!quiet.empty()) l.push_back({(own ? "We have signed" : "Has signed") + std::string(" not to attack ") + listed(quiet) + (quiet.size() == 1 ? ", nor " + std::string(own ? "it us." : "to be attacked by it.") : ", nor they " + std::string(own ? "us." : "it."))});
         if (l.empty()) l.push_back({has + " promised nobody anything."});
         part(own ? "Our word" : "Its word", l), l.clear();
         std::vector<std::string> fights;
@@ -125,5 +135,79 @@ CountryPage country(const Campaign& c, uint8_t n) {
     }
     part("Army", {{armyOf(c, s, n, p)}});
     return page;
+}
+
+// ---- What he can do ------------------------------------------------------------------------------------------------------------------
+namespace {
+std::string idOf(const states::Deal& d) { return "deal:" + std::to_string(int(d.kind)) + ":" + std::to_string(d.about) + ":" + std::to_string(d.question); }
+std::string titleOf(const states::States& s, const states::Deal& d) {
+    using D = states::Deal;
+    const std::string o = d.about >= 0 ? s.the(d.about) : "anybody";
+    switch (d.kind) {
+    case D::Vouch: return "Give it our word against " + o;
+    case D::AskWord: return "Ask for its word against " + o;
+    case D::Alliance: return "Offer an alliance";
+    case D::Pact: return "Offer a pact not to attack each other";
+    case D::Passage: return "Ask for passage for our troops";
+    case D::Join: return "Ask it to go to war with " + o;
+    case D::Peace: return "Offer peace, each behind its border";
+    case D::Leave: return "Stay out of it: " + low(s.data->questions[size_t(d.question)].title);
+    case D::Warn: return "Warn it: hands off " + o;
+    case D::Renounce: return "Take back what we have signed";
+    default: return "";
+    }
+}
+}  // namespace
+std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
+    std::vector<Deed> out;
+    if (!Campaign::playerDecides || !c.cabinets || !c.player || n == c.player || c.cabinets.power[c.player] < 0 || c.cabinets.power[n] < 0) return out;
+    const states::States s = asSeen(c);
+    const int me = c.cabinets.power[c.player], p = c.cabinets.power[n];
+    for (auto& d : s.deals(me, p)) {
+        Deed x;
+        x.id = idOf(d), x.title = titleOf(s, d), x.price = s.costOf(d), x.closed = s.asked(d);
+        x.asks = !(d.kind == states::Deal::Vouch || d.kind >= states::Deal::Leave);
+        if (x.asks) {
+            const states::Answered a = s.weigh(d, true);
+            static const char* const yes[] = {"It could go either way, rather yes", "Probably yes", "It will say yes"}, * const no[] = {"It could go either way, rather no", "Probably no", "It will say no"};
+            x.answer = (a.yes() ? yes : no)[a.sure];
+            for (auto& t : a.terms) if (x.why.size() < 5 && std::abs(t.weight) >= 30) x.why.push_back({t.text + ".", t.weight > 0 ? 1 : -1});
+        }
+        out.push_back(std::move(x));
+    }
+    // Acts of our own that are about this country.
+    const auto& d = *c.cabinets.data;
+    const auto all = could(c);
+    for (auto& k : all) for (const char* what : {"more:", "place:"}) if (const std::string his = what + d.powers[size_t(p)].id; k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
+    for (auto& k : all) if (k.id.starts_with("do:")) if (const int r = d.row(k.id.substr(3)); r >= 0) {
+        const auto& a = d.acts[size_t(r)];
+        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && a.about[0] == p;
+        if (a.what == states::Row::Claim) for (int q : a.about) about |= d.questions[size_t(q)].target == p;
+        for (auto& e : a.effects) about |= (e.kind == states::Effect::Word || e.kind == states::Effect::Press) && e.a == p;
+        if (about) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }
+    }
+    return out;
+}
+bool undertake(Campaign& c, uint8_t n, const std::string& id, std::string* why) {
+    auto no = [&](std::string w) { if (why) *why = std::move(w); return false; };
+    if (!Campaign::playerDecides || !c.cabinets || !c.player || c.cabinets.power[c.player] < 0 || c.cabinets.power[n] < 0) return no("The government decides this.");
+    states::States& s = c.cabinets.states;
+    s.player = c.cabinets.power[c.player], s.show(c.view());
+    for (auto& d : s.deals(s.player, c.cabinets.power[n])) if (idOf(d) == id) {
+        if (const std::string w = s.asked(d); !w.empty()) return no(w);
+        return s.propose(d) || no("It cannot be done any more.");
+    }
+    return no("It cannot be done any more: something has changed.");
+}
+std::vector<Heard> heard(const Campaign& c) {
+    std::vector<Heard> out;
+    if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
+    const auto& s = c.cabinets.states;
+    for (auto& t : s.talks()) if (t.deal.by == s.player && (t.said == 1 || t.said == 2) && t.due == s.view().day && c.cabinets.nation[size_t(t.deal.to)]) {
+        Heard h{t.id, c.cabinets.nation[size_t(t.deal.to)], t.said == 1, s.The(t.deal.to) + (t.said == 1 ? " says yes: " : " says no: ") + s.titleOf(t.deal), ""};
+        for (auto& x : s.weigh(t.deal, true).terms) if ((x.weight > 0) == (t.said == 1)) { h.why = x.text + "."; break; }
+        out.push_back(h);
+    }
+    return out;
 }
 }  // namespace campaign

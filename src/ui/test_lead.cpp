@@ -62,7 +62,8 @@ int main(int n, char** a) {
                 c.step(), war->fights->hour(c);
                 std::unordered_map<int, Sighting> seen;
                 for (auto& k : c.sightings(c.player)) seen[k.unit] = k;
-                const auto all = ui::foresee(c, c.player, seen, was);
+                auto all = ui::foresee(c, c.player, seen, was);
+                ui::dropIdle(all, c, c.player);
                 was.clear();
                 for (auto& u : c.units) was.push_back(u.assault);
                 foreseen += !all.empty();
@@ -109,6 +110,7 @@ int main(int n, char** a) {
         printf("%-13s %.1f calls in %d days; %d came to nothing; a shot in %d, after %.0f min on the average, within the hour in %d; an attack in %d, after %.0f min; %.0f men lost; something to choose from in %d of %d hours\n", country, double(calls) / runs, days, empty, shots, shot / std::max(1, shots), quarter, attacks,
             attack / std::max(1, attacks), lost / n_, foreseen, runs * days * 24);
         if (calls > runs * (days / 1.6 + 1)) printf("BAD  too many calls\n"), ++faults;
+        if (empty) printf("BAD  he was called to where no battle opened\n"), ++faults;
         if (calls && attacks * 2 < calls) printf("BAD  one would be led to an empty field\n"), ++faults;
     }
     return printf("%d faults\n", faults), faults != 0;

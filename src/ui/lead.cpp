@@ -104,6 +104,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
     if (leadSeen_ != c.hour) {
         auto all = foresee(c, g.nation, seen_, leadWas_);
         std::erase_if(all, [&](const Meeting& m) { const auto* f = battle(g, m.unit); return f && f->hour < c.hour - 1; });       // where every fight is a battle: one that has gone on for long is nothing new
+        if (!c.companies) dropIdle(all, c, g.nation);
         leadWas_.clear(), leadSeen_ = c.hour;
         for (auto& u : c.units) leadWas_.push_back(u.assault);
         const bool free = l.stage == Leading::Quiet && leadOn_ && c.war(g.nation) && !g.paused && !fronts() && !modal() && !g.sheet && (c.companies ? aloft_ : !g.now());        // not away from a battle he is at

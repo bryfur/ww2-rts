@@ -92,8 +92,8 @@ Decided decided(const Battle& b, Side his, bool won) {
         if (m.side != his || m.companies.empty() || !line(b.companies[size_t(m.companies[0])])) continue;
         ++foot, idle += way[n].first < 0, in += way[n].first >= 0;
         if (way[n].first < 0) continue;
-        int planned = -1;                                       // the hour its first attack had been given
-        for (const Task& t : m.plan) if (t.mission == Mission::Attack && t.start <= way[n].first && (planned < 0 || t.start < planned)) planned = t.start;
+        int planned = -1;                                       // the hour that attack had been given
+        for (const Task& t : m.plan) if (t.mission == Mission::Attack && t.start <= way[n].first && t.start > planned) planned = t.start;
         if (planned >= 0 && way[n].first - planned > late) late = way[n].first - planned, who = int(n);
     }
     if (attacker && !won) {

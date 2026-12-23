@@ -1,0 +1,27 @@
+# start: --country Poland
+# As Poland: he is called to a division that is attacked, takes the command, and the slip says how it stands.
+wait 2
+key 4
+key space
+expect war held: Germany invades.*
+wait 1
+key space
+meet @lead:yes
+shot pol1
+click @lead:yes
+expect lead: there
+wait 16
+shot pol2
+clear
+try @takeover
+wait 1
+pace 300
+meet @lead:good
+wait 3
+shot pol3
+click @lead:good
+meet @lead:good
+wait 3
+shot pol4
+click @lead:back
+wait 2

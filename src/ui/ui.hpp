@@ -27,6 +27,11 @@ std::string office(const app::Game&, const char* key, const char* other);       
 std::string the(const std::string& name);                       // "the Netherlands"
 std::string thousands(int64_t n);                               // 12,345
 
+// hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
+enum class Sign { Flag, Aircraft, Anchor, Works, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers };
+void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
+constexpr float kHud = 46;
+
 class Ui : public app::Layer {
 public:
     void init(app::View&, app::Game&) override;
@@ -329,6 +334,9 @@ private:
     void diarySheet(Paint&, app::Game&);
     void eventsPage(Paint&, app::Game&);                       // which events hold the clock
     void telegram(Paint&, app::Game&);
+    // hud.cpp: a button for every page, and for what the map shows
+    struct Button { Sign sign; std::string word, hint, name, why, count; SDL_Keycode key = 0; bool live = true, on = false; std::function<void()> click = {}; };      // why: it cannot be pressed; count: a number at its corner
+    void hudButton(Paint&, app::Game&, Rect, const Button&), hudBar(Paint&, app::Game&), hudViews(Paint&, app::Game&);
     bool pageIcon(Paint&, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name);
     void holdRow(Paint&, float& y, const char* what, int& level, const std::string& name);
     void planSheet(Paint&, app::Game&);

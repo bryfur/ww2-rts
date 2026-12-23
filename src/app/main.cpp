@@ -57,7 +57,7 @@ private:
     void render(float dt, bool text);
     void hud(float w, float h);
     void events(bool& quit);
-    void event(const SDL_Event& e, bool& quit);
+    void event(const SDL_Event& e, bool& quit, bool usual = false);     // usual: the key is named as the program knows it, not as it lies on the player's board
     void move(double dt);
     void go(double dt);
     void zoom(double factor, double sx, double sy);
@@ -207,6 +207,13 @@ void App::zoom(double factor, double sx, double sy) {
 }
 
 void App::move(double dt) {
+    for (SDL_Keycode k : std::exchange(game_.press, {})) for (const bool down : {true, false}) {        // a button on the table that stands for a key
+        SDL_Event e{};
+        bool quit = false;                                      // none of them leaves the game
+        e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
+        event(e, quit, true);
+    }
+    game_.landsShown = terrain_.tint > 0;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;
@@ -249,9 +256,9 @@ void App::go(double dt) {
 void App::events(bool& quit) {
     for (SDL_Event e; SDL_PollEvent(&e);) event(e, quit);
 }
-void App::event(const SDL_Event& given, bool& quit) {
+void App::event(const SDL_Event& given, bool& quit, bool usual) {
     SDL_Event e = given;
-    if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !game_.asksKey) e.key.key = game_.keys.known(e.key.key);
+    if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !game_.asksKey && !usual) e.key.key = game_.keys.known(e.key.key);
     double aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
     int ww = int(gpu_.target.width), wh = int(gpu_.target.height);
     if (window_) SDL_GetWindowSize(window_, &ww, &wh);

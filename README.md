@@ -11,6 +11,7 @@ Now: the map, and the Battle of Mokra on it.
 
 | Input | Does |
 |---|---|
+| The row of buttons at top left | Every page: army, air, navy, economy, other countries, aims, choices, tonight, report, menu; at a battle its orders and the way back. Bottom right: supply, country colours, plans, papers. The pointer says the key |
 | Wheel | Zoom towards the pointer |
 | Right drag, WASD, arrows | Move the map; Shift is faster |
 | Middle drag, Q and E (held), R and F | Turn and tilt |

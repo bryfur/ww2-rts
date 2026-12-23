@@ -55,7 +55,8 @@ void Ui::layout(app::View& v, app::Game& g) {
         for (size_t b = 0; b < g.now()->battalions.size(); ++b) if (ownBattalion(g, int(b))) ++of[g.now()->battalions[b].hq];
         for (auto& [h, n] : of) tall += float((n + kAcross - 1) / kAcross) * kTile + (staffs > 1 ? kHead : 0);
     }
-    force_ = {e, e, e + w, e + (80 + std::min(tall, std::max(kTile * 3, v.h * 0.60f / s - 90))) * s};
+    const float top = (kHud + 6) * s;                           // under the buttons
+    force_ = {e, top, e + w, top + (80 + std::min(tall, std::max(kTile * 3, v.h * 0.60f / s - 90 - kHud))) * s};
     diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
 }
 
@@ -450,7 +451,7 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
         p.t.line(x, y, x, y - 4.5f * s, 1.4f * s, ink), p.t.line(x, y, x + 3.2f * s, y + 1.5f * s, 1.4f * s, ink);
     } else if (icon == 3) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
-        p.t.box(x - 5 * s, y - 7 * s, x - 3.4f * s, y + 7 * s, ink), p.t.box(x - 3.4f * s, y - 6.5f * s, x + 6 * s, y + 0.5f * s, alpha(ink, 0.8f));
+        glyph(p, x, y, Sign::Flag, ink, ground);
     } else if (icon == 5) {                                     // an anchor
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.t.line(x, y - 4 * s, x, y + 6.5f * s, 1.8f * s, ink), p.t.box(x - 3.5f * s, y - 3 * s, x + 3.5f * s, y - 1.4f * s, ink), p.t.disc(x, y - 5.5f * s, 2.2f * s, ground, ink);

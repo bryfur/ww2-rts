@@ -906,7 +906,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     }
     drawOthers(p, g);
     if (g.now()) drawBridges(p, g), drawGrips(p, g), drawSelection(p, g);
-    clockSheet(p, g), traySheet(p, g);
+    clockSheet(p, g), traySheet(p, g), hudBar(p, g), hudViews(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;
         bridgeSlip(p, g), telegram(p, g);

@@ -498,6 +498,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
     drawOthers(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
     clockSheet(p, g), traySheet(p, g), couldSlip(p, g), telegram(p, g);
+    hudBar(p, g), hudViews(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
@@ -565,25 +566,23 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     }
     const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 22 * s;
     const float line = !countries_ && !skies_ && !waters_ && aimsLine(g) ? step + 2 * s : 0;      // his aims, above the first army
-    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - 46 * s - line) / step));
+    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - (46 + kHud - 6) * s - line) / step));
     if (rows.size() > most) rows.resize(most);
     float tall = float(rows.size()) * step + line;
     if (countries_) {                                           // as long as the list, as far as there is room
         int n = 0;
         for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
-        tall = std::min(float(n) * 22 * s, std::floor((p.v.h - 200 * s) / (22 * s)) * 22 * s);
+        tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
     if (waters_ && !countries_) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * step;
     if (skies_ && !countries_) tall = float(std::min(airRows(g).size(), most)) * step;
-    army_ = {e, e, e + kWide * s, e + 46 * s + tall};
+    const float top = (kHud + 6) * s;                           // under the buttons: hud.cpp
+    army_ = {e, top, e + kWide * s, top + 46 * s + tall};
     const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, {}});
     const float x = army_.x0 + 12 * s;
     p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : waters_ ? "At sea" : c.nations[g.nation].name, 16);
-    pageIcon(p, army_.x1 - 22 * s, army_.y0 + 21 * s, 3, countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; }, "countries");
-    if (std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; })) pageIcon(p, army_.x1 - 46 * s, army_.y0 + 21 * s, 4, skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); }, "skies");
-    if (c.sea) pageIcon(p, army_.x1 - 70 * s, army_.y0 + 21 * s, 5, waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); }, "waters");
     p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     if (!skies_ && !waters_) hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, x + 130 * s, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
     if (countries_) return countriesPage(p, g, army_);

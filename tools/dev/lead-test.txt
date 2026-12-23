@@ -1,0 +1,40 @@
+# start: --front
+# "Lead it?": a slip when a division of his is about to fight, yes down to its men before the attack, back again; and no.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:yes
+expect lead\? .*
+shot lead1
+click @lead:yes
+expect lead: yes
+wait 1.2
+shot lead2
+expect lead: there
+wait 12
+shot lead3
+expect lead: .*First to go.*
+shot lead4
+# The attack itself, then the end of it: the staff has led, and one click takes him back.
+wait 40
+shot lead5
+click @handover
+expect lead: over\. .*
+wait 1
+shot lead6
+click @lead:back
+wait 4
+shot lead7
+# Within a day nobody calls again; then the next one, which he leaves to them. France's declaration of war stops the clock in between.
+no @lead:yes
+through 70:00
+key space
+meet @lead:no
+click @lead:no
+expect lead: no
+no @lead:yes

@@ -218,7 +218,19 @@ bool Campaign::lineTo(int from, int to, uint8_t n, std::vector<int32_t>& path) c
     return false;
 }
 
-Reply Campaign::entrain(int i, int cell) {
+std::vector<int32_t> Campaign::lines(uint8_t n) const {
+    const Ground& g = *ground;
+    std::vector<int32_t> part(g.size(), 0), queue;
+    auto open = [&](int c) { return g.rail[size_t(c)] && track[size_t(c)] >= 100 && passes(n, owner[size_t(c)]) && (!war(n) || threat_[n].empty() || !threat_[n][size_t(c)]); };      // as lineTo()
+    int32_t id = 0;
+    for (int c0 : g.landCells) if (!part[size_t(c0)] && open(c0)) {
+        part[size_t(c0)] = ++id, queue.assign(1, c0);
+        for (size_t i = 0; i < queue.size(); ++i) for (int d = 0; d < 8; ++d) if (g.rail[size_t(queue[i])] >> d & 1) if (const int q = g.step(queue[i], d); q >= 0 && !part[size_t(q)] && open(q)) part[size_t(q)] = id, queue.push_back(q);
+    }
+    return part;
+}
+
+Reply Campaign::entrain(int i, int cell, const std::vector<int32_t>* lines) {
     Reply r;
     auto no = [&](Answer a) { r.answer = a; return r; };
     if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return no(Answer::Gone);
@@ -242,7 +254,7 @@ Reply Campaign::entrain(int i, int cell) {
     const std::vector<int> from = stations(u.cell, 3), to = stations(cell, 6);
     int a = -1, b = -1;
     std::vector<int32_t> p;
-    for (size_t k = 0; k < from.size() && b < 0; ++k) for (size_t m = 0; m < to.size() && b < 0; ++m) if (from[k] != to[m] && lineTo(from[k], to[m], u.nation, p)) a = from[k], b = to[m];
+    for (size_t k = 0; k < from.size() && b < 0; ++k) for (size_t m = 0; m < to.size() && b < 0; ++m) if (from[k] != to[m] && (!lines || ((*lines)[size_t(from[k])] && (*lines)[size_t(from[k])] == (*lines)[size_t(to[m])])) && lineTo(from[k], to[m], u.nation, p)) a = from[k], b = to[m];
     if (b < 0) return no(Answer::NoRail);
     const Unit was = u;
     u.nextTarget = -1, u.target = b, u.assault = -1, u.next = -1, u.gone = 0, u.mission = Mission::Reserve, u.train = Rail::Marching;

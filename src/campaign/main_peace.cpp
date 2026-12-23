@@ -1,10 +1,12 @@
 // A start before the war on the real map, run without a window: what the files say that the program cannot use, how the army and the economy go on
 // month by month, who goes to war, how long a day takes, and whether a saved peace goes on the same. Germany's staff decides; nobody plays.
-//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books]
+//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books] [--west DATE]
 // --papers shows what the own government lays on the player's desk; --answer gives the same answer to all of it (1 the first), otherwise nobody
 // answers; --told: he is told and not asked. --armies: every quarter who has how many
 // divisions, and what he could have thirty days after an order;
+// --west DATE: that morning Germany goes to war with Belgium, the Netherlands and Luxembourg; nobody else begins the campaign of 1940 here.
 // --why: how much the own government wants what. --country: who plays; --books: what the economy made, month by month.
+// --slow SECONDS: which day took longer than that, and where the time of the next one goes: addresses for addr2line -Cfe out/peace.
 #include "campaign.hpp"
 #include "chancellery.hpp"
 #include "nation/compare.hpp"
@@ -12,14 +14,46 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <map>
 #include <numeric>
 #include <set>
+#if __has_include(<execinfo.h>)
+#include <csignal>
+#include <execinfo.h>
+#include <sys/time.h>
+#include <unistd.h>
+#endif
 using namespace campaign;
+
+namespace {
+// A look at the stack a hundred times a second of computing. Only for whoever asks with --slow.
+constexpr int kLooks = 6000, kDeep = 24;
+void* stacks[kLooks][kDeep];
+int deep[kLooks], looks = 0;
+#if __has_include(<execinfo.h>)
+void look(int) { if (looks < kLooks) deep[looks] = backtrace(stacks[looks], kDeep), ++looks; }
+void watch(bool on) {
+    void* warm[4];
+    backtrace(warm, 4);                                         // loads what it needs before a signal does
+    struct sigaction a = {};
+    a.sa_handler = look, a.sa_flags = SA_RESTART;
+    sigaction(SIGPROF, &a, nullptr);
+    itimerval t = {};
+    t.it_interval.tv_usec = t.it_value.tv_usec = on ? 10000 : 0;
+    setitimer(ITIMER_PROF, &t, nullptr);
+    if (on) { looks = 0; return; }
+    for (int i = 0; i < looks; ++i) { printf("stack"); fflush(stdout); char** s = backtrace_symbols(stacks[i], deep[i]); for (int k = 2; s && k < deep[i]; ++k) if (const char* o = std::strchr(s[k], '+')) printf(" %.*s", int(std::strcspn(o, ")")), o); printf("\n"); free(s); }
+}
+#else
+void watch(bool) {}
+#endif
+}  // namespace
 
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01", country;
-    int until = calendar::dayOf(1936, 7, 1), notes = 12;
+    int until = calendar::dayOf(1936, 7, 1), notes = 12, west = -1;
+    double slow = 0;
     uint64_t seed = 1;
     bool events = false, list = false, papers = false, armies = false, why = false, books = false;
     int reply = 0;
@@ -37,9 +71,11 @@ int main(int argc, char** argv) {
         else if (a == "--why") why = true;
         else if (a == "--country") country = value();
         else if (a == "--books") books = true;
+        else if (a == "--slow") slow = std::atof(value().c_str());
+        else if (a == "--west") { if (!calendar::read(value().c_str(), west)) return fprintf(stderr, "bad date\n"), 2; }
         else if (a == "--answer") reply = std::atoi(value().c_str());
         else if (a == "--told") Campaign::playerDecides = false;
-        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books]\n"), 2;
+        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books] [--west DATE]\n"), 2;
     }
     map::World world;
     std::string error;
@@ -61,11 +97,18 @@ int main(int argc, char** argv) {
         for (auto& u : x.units) if (u.nation == x.player) { ++state[int(u.state)]; if (!u.gone_()) ++all, men += u.men, full += u.start, linked += u.formation >= 0; }
         int wars = 0;
         for (auto& n : x.nations) wars += n.foes != 0;
-        const auto& e = x.home.economy;
-        printf("%-18s %d of Germany's on the map (%d in the economy, which has %d), %lld of %lld men; states", dateOf(x.hour / 24).c_str(), all, linked, x.home ? e.now().divisions : 0, static_cast<long long>(men), static_cast<long long>(full));
-        static const char* const name[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on a train", "destroyed", "captured", "interned", "disbanded"};
+        const Country& own = x.books(x.player) ? *x.books(x.player) : x.home;
+        const auto& e = own.economy;
+        printf("%-18s %d of the player's on the map (%d in his economy, which has %d), %lld of %lld men; states", dateOf(x.hour / 24).c_str(), all, linked, x.home ? e.now().divisions : 0, static_cast<long long>(men), static_cast<long long>(full));
+        static const char* const name[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on a train", "on a ship", "destroyed", "captured", "interned", "disbanded"};
         for (auto& [s, n] : state) printf(" %s %d", name[s], n);
         printf("; at war %d countries; %s\n", wars, x.home ? e.peace() ? "peace" : "MOBILISED" : "");
+        if (books) for (auto& n : x.nations) if (n.foes || x.books(uint8_t(&n - x.nations.data()))) {      // the armies in the field, and what they shoot with
+            int64_t men = 0, full = 0, guns = 0, tanks = 0, fed = 0;
+            int div = 0;
+            for (auto& u : x.units) if (u.nation == &n - x.nations.data() && !u.gone_()) ++div, men += u.men, full += u.start, guns += u.guns, tanks += u.tanks, fed += u.ammo;
+            if (div) printf("army %s %s: %d, men %lld of %lld, guns %lld, tanks %lld, shells %lld, dead %d\n", n.name.c_str(), dateOf(x.hour / 24).c_str(), div, static_cast<long long>(men), static_cast<long long>(full), static_cast<long long>(guns), static_cast<long long>(tanks), static_cast<long long>(fed / div), n.dead);
+        }
         if (!armies || calendar::dateOf(x.hour / 24).month % 3 != 1) return;
         std::map<int, std::pair<int, int>> most;                // on the map now, and thirty days after an order as the governments reckon it
         for (auto& u : x.units) if (!u.gone_()) ++most[u.nation].first;
@@ -82,9 +125,15 @@ int main(int argc, char** argv) {
         }
     };
     one(c);
-    if (list) for (auto& u : c.units) if (u.nation == c.player) printf("  %-10s %-45s %6d/%d men %3d tanks, formation %d, %s\n", u.id.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.formation, c.types[size_t(u.type)].id.c_str());
+    auto roll = [&] { for (auto& u : c.units) if (u.nation == c.player) printf("  %-10s %-45s %6d/%d men %3d tanks, formation %d, %s\n", u.id.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.formation, c.types[size_t(u.type)].id.c_str()); };
+    if (list) roll();
     std::set<std::string> seen;
     double longest = 0;
+    auto march = [&](Campaign& x) {
+        if (x.hour != west * 24) return;
+        auto id = [&](const char* name) { for (size_t i = 0; i < x.nations.size(); ++i) if (x.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+        for (const char* n : {"Belgium", "Netherlands", "Luxembourg"}) x.declare(id("Germany"), id(n));
+    };
     auto desk = [&](Campaign& x, bool aloud) {
         if (x.hour % 24 != 7 || (!papers && !reply)) return;
         const auto t = std::chrono::steady_clock::now();
@@ -107,23 +156,35 @@ int main(int argc, char** argv) {
     auto begun = std::chrono::steady_clock::now();
     int days = 0;
     while (c.hour < until * 24) {
-        c.step(), desk(c, true);
+        const clock_t before = clock();                             // of computing: others may be busy on this machine
+        static double today = 0;
+        static bool watched = false;
+        march(c), c.step(), desk(c, true);
+        if (slow > 0 && (today += double(clock() - before) / CLOCKS_PER_SEC, c.hour % 24 == 0)) {
+            if (watched) return watch(false), 0;
+            if (today > slow) printf("the day before %s took %.1f s\n", dateOf(c.hour / 24).c_str(), today), fflush(stdout), watched = true, watch(true);
+            today = 0;
+        }
         if (c.hour == mid * 24) { if (!half.ground) half = c; }
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; events || e.weight >= 3 || e.what == Event::War) printf("  %s %02d:00  %s: %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
         if (c.hour % 24 == 0) if (++days; calendar::dateOf(c.hour / 24).day == 1) one(c);
     }
-    if (books) for (auto& m : c.home.economy.months()) {
-        printf("books %s", nation::monthName(m.month).c_str());
-        for (const char* k : {"steel", "ammo", "tanks", "aircraft", "kind.submarine", "stock.petrol", "service.army", "divisions"}) { double v = 0; nation::value(c.home.economy, m, k, v); printf("  %s %.1f", k, v); }
-        printf("\n");
-    }
+    if (list) roll();
+    auto ledger = [&](const Country& k) {
+        for (auto& m : k.economy.months()) {
+            printf("books %s %s", c.nations[k.nation].name.c_str(), nation::monthName(m.month).c_str());
+            for (const char* w : {"steel", "ammo", "tanks", "aircraft", "kind.submarine", "stock.petrol", "service.army", "divisions"}) { double v = 0; nation::value(k.economy, m, w, v); printf("  %s %.1f", w, v); }
+            printf("\n");
+        }
+    };
+    if (books) { ledger(c.home); for (auto& k : c.lands) ledger(k); }
     const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count();
     printf("%d days in %.1f s: %.0f ms a day\n", days, took, took * 1000 / std::max(1, days));
     if (papers) printf("%zu papers; the longest took %.1f ms to write\n", seen.size(), longest);
     // The same from the middle on, out of a file.
     Campaign again = half;
     const bool read = again.load(half.save());
-    while (read && again.hour < until * 24) again.step(), desk(again, false);
+    while (read && again.hour < until * 24) march(again), again.step(), desk(again, false);
     const bool same = read && again.hash() == c.hash();
     printf("%s\n", same ? "ok    saved in the middle it goes on the same" : read ? "FAIL  saved in the middle it goes another way" : "FAIL  a saved peace is not read");
     return !same;

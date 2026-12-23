@@ -14,7 +14,7 @@
 
 // Bytes `from` up to `to` of a file into memory at `into`. The page's own thread fetches, since the game leaves it free: a worker that waits
 // for the network itself never comes back to its browser's loop, and the answers it has read are never let go. Then `done` is 1 and `all` the
-// size of the whole file, or -1.
+// size of the whole file, or -1. The files lie beside the page, wherever on its server that is: /map/x is asked for as map/x.
 EM_JS(void, ww2_ask_piece, (const char* name, double from, double to, uint8_t* at, std::atomic<int>* flag, double* size), {
         const path = UTF8ToString(name), into = at >>> 0, done = flag >>> 2, all = size >>> 3;
         const end = n => { HEAPF64[all] = n; Atomics.store(HEAP32, done, 1); Atomics.notify(HEAP32, done); };
@@ -26,7 +26,7 @@ EM_JS(void, ww2_ask_piece, (const char* name, double from, double to, uint8_t* a
             } catch (e) { end(-1); }
             return;
         }
-        fetch(path, { headers: { Range: "bytes=" + from + "-" + (to - 1) } }).then(async r => {
+        fetch(path[0] == "/" ? path.slice(1) : path, { headers: { Range: "bytes=" + from + "-" + (to - 1) } }).then(async r => {
             if (r.status != 206) { if (r.body) r.body.cancel(); return end(-1); }
             const b = new Uint8Array(await r.arrayBuffer());
             if (b.length > to - from) return end(-1);

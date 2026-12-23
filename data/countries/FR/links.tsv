@@ -15,6 +15,15 @@ type	French light chasseur division	seriesa
 type	French light infantry division, June 1940	seriesb
 type	French fortress sector	fortress
 type	French fortress division	fortress
+type	French infantry division, 1936	infantry
+type	French motorised infantry division, 1936	motor
+type	French alpine division, 1936	infantry
+type	French North African division, 1936	infantry
+type	French colonial division, 1936	infantry
+type	French African division, 1936	infantry
+type	French cavalry division, 1936	cavalry
+type	French light mechanised division, 1936	dlm
+type	French fortified region, 1936	fortress
 region	north	Lille 3.06 50.63; Lens 2.83 50.43; Valenciennes 3.52 50.36
 region	lorraine	Longwy 5.76 49.52; Thionville 6.17 49.36; Nancy 6.18 48.69; Metz 6.18 49.12
 region	alsace	Mulhouse 7.34 47.75; Pechelbronn 7.85 48.93

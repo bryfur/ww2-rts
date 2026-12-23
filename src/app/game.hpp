@@ -140,11 +140,17 @@ public:
     // Called whenever before() and now() have moved on, with both; and once more when a minute has been completed. What lies
     // between them is only about to be shown: whoever tells the player of it tells what before() knows, which he has seen.
     std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onBeat, onMinute;
+    // While the clock runs on to the next event (Pace::run): after every step of it, in the order in which the layers were made, however many there are
+    // between two pictures. Whoever may have a question for the player lays it on his desk here, and whoever sets `paused` stops it in that very hour.
+    std::vector<std::function<void()>> onRun;
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.
     sim::Side player = sim::Side::Germany;                      // on which side of the battles his country and its friends stand: the first is Germany's, whoever he is
     bool order(int company, sim::Order o, double mapX, double mapY);
+    // Bridges of the battle on the table: engineers go and lay charges, they are fired, the bridge is to stand. false: it cannot be done.
+    enum class Demolition { Charge, Fire, Spare, Unspare };
+    bool demolish(size_t bridge, Demolition what, int company = -1);
     void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
     // A new plan for a battalion, which takes command of all its companies again. It arrives after planDelay() minutes.
@@ -159,9 +165,12 @@ public:
     static constexpr int kGunDelay = 10;                        // minutes to lay the guns on something new. Invented
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
 
+    // Buttons that do what a key does: main.cpp sends these as if they had been pressed, by their usual names (keys.hpp).
+    std::vector<SDL_Keycode> press;
+    bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
-    void lookAt(double mapX, double mapY, double dist = 0) { look = {true, mapX, mapY, dist}; }
-    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
+    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist; }
+    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
@@ -245,11 +254,14 @@ public:
     int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
     struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
     std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
+    std::vector<std::pair<int, int>> elsewhere;                 // Campaign::wings on the airfields near by, and how many of its aircraft are not shown there for want of room
     std::vector<Thing> things;                                  // within some kilometres of the camera; filled anew every frame by the campaign layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
+    std::string refused;                                        // why what he wanted to begin cannot be done; "" when it is begun
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
+    bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
     bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.

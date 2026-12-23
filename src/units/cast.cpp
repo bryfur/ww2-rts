@@ -1,8 +1,11 @@
 #include "cast.hpp"
 #include "packed.hpp"
 #include "looks.hpp"
+#include <algorithm>
 #include <cstring>
+#include <fstream>
 #include <map>
+#include <sstream>
 #include <string>
 
 namespace units {
@@ -231,6 +234,16 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
         for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, i % 3 == 1 ? officer : wire, i % 3 == 1 ? "MapRead" : i % 6 == 2 ? "Phone" : "StandEasy");
         return;
     }
+    if (service == "office") {                                  // a staff in a house: two at the door, and by day a few who come and go. The origin is a step before the door
+        const uint16_t staff = lookOf("staff officer", country, day), officer = staff ? staff : lookOf("officer", country, day), driver = lookOf("driver in uniform", country, day);
+        put(armed, 0, 0, 1.7f, 0, "Sentry"), put(armed, 0, 0, -1.7f, 0, "Sentry");
+        if (men > 0) put(body, driver, 2.2f, -6.8f, kPi / 2, "StandEasy");           // the rider beside his motorcycle
+        if (men > 0) put(body, driver, 3.0f, 7.0f, -kPi / 2, "StandEasy");           // and the general's driver
+        if (men > 1) put(body, officer, 5.0f, -1.6f, kPi / 2, "Talk"), put(body, officer, 5.0f, -0.5f, -kPi / 2, "StandEasy");
+        if (men > 0) put(body, officer, 2.6f, 2.8f, 0, "MapRead");
+        if (men > 1) put(body, officer, 9.5f, 3.0f, kPi / 2, "Talk"), put(body, lookOf("signaller", country, day), 9.5f, 4.1f, -kPi / 2, "StandEasy");
+        return;
+    }
     if (service == "gate") {                                    // two at the posts, one who walks up and down in thought, the sergeant of the guard with whoever wants in
         put(armed, 0, 5.5f, 4.2f, 0, "Sentry"), put(armed, 0, 5.5f, -4.2f, 0, "Sentry");
         put(body, lookOf("leader", country, day), 1.5f, -6.5f, kPi / 2, "Talk"), put(body, 0, 1.5f, -5.4f, -kPi / 2, "StandEasy"), put(armed, 0, -3, 5, kPi, "Sentry");
@@ -325,11 +338,51 @@ static Mules mulesOf(const Kit& t, const std::string& country) {
     if (country != "Italy" || t.men < 45 || has(t.name, "bicycle")) return {};
     return {t.branch == Branch::Rifle ? 4 : t.branch == Branch::MachineGun ? 10 : 0, false, false};
 }
+// How armoured trains are made up: data/units/trains.tsv. The first line whose name is in the train's, whose nation is his and all of whose wagons
+// there are models of; empty if there is none, and then it is the one built here.
+struct Coach { Model like; uint16_t look; bool turned; float length; };
+// "Śmiały" and "Smialy" are one train: the opening battle writes names without marks.
+static std::string unmarked(std::string s) {
+    static const char* const pairs[][2] = {{"ą", "a"}, {"ć", "c"}, {"ę", "e"}, {"ł", "l"}, {"ń", "n"}, {"ó", "o"}, {"ś", "s"}, {"ź", "z"}, {"ż", "z"}, {"Ć", "C"}, {"Ł", "L"}, {"Ó", "O"}, {"Ś", "S"}, {"Ź", "Z"}, {"Ż", "Z"}};
+    for (auto& p : pairs) for (size_t at; (at = s.find(p[0])) != std::string::npos;) s.replace(at, 2, p[1]);
+    return s;
+}
+static std::vector<Coach> coachesOf(const std::string& train, const std::string& country) {
+    struct Line { std::string name, nation, wagons; };
+    static const std::vector<Line> lines = [] {
+        std::vector<Line> all;
+        std::ifstream in("data/units/trains.tsv");
+        bool head = true;
+        for (std::string l; std::getline(in, l);) {
+            if (l.empty() || l[0] == '#') continue;
+            if (head) { head = false; continue; }
+            std::istringstream cells(l);
+            Line one;
+            if (std::getline(cells, one.name, '\t') && std::getline(cells, one.nation, '\t') && std::getline(cells, one.wagons, '\t')) all.push_back(one);
+        }
+        return all;
+    }();
+    for (auto& l : lines) {
+        if (l.nation != country || unmarked(train).find(unmarked(l.name)) == std::string::npos) continue;
+        std::vector<Coach> out;
+        std::istringstream wagons(l.wagons);
+        bool all = true;
+        for (std::string n; wagons >> n;) {
+            const bool turned = n[0] == '-';
+            if (turned) n.erase(0, 1);
+            Coach c{has(n, "Guns") ? TrainGuns : has(n, "Engine") ? TrainEngine : has(n, "Assault") || has(n, "Men") ? TrainAssault : TrainFlat, 0, turned, 0};
+            all &= wagonNamed && wagonNamed(n, c.look, c.length), c.length += 0.1f, out.push_back(c);
+        }
+        if (all && !out.empty()) return out;
+    }
+    return {};
+}
 static Cast put(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
-    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "gate" || t.service == "drill" || t.service == "stables" || t.service == "garage" || t.service == "range" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
+    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "gate" || t.service == "office" || t.service == "drill" || t.service == "stables" || t.service == "garage" || t.service == "range" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
+    for (const char* in : {"gate", "office", "drill", "stables", "garage", "range"}) c.housed |= t.service == in;
     c.nameless = c.escort || c.works || (c.unarmed && t.service != "wounded");
     Maker k{c, seed};
     c.nation = t.nation;
@@ -353,18 +406,33 @@ static Cast put(const Kit& t, uint32_t seed) {
     if (t.branch == Branch::Train) {
         c.travel = Travel::Rail, c.room = 40;
         // Guns at both ends, the engine in the middle, flat wagons in front and behind. The engine and flats count for nothing.
-        const Model m[] = {TrainFlat, TrainGuns, TrainAssault, TrainEngine, TrainAssault, TrainGuns, TrainFlat};
-        const float len[] = {8.8f, 10.8f, 9.6f, 10.4f, 9.6f, 10.8f, 8.8f};
-        float s = 34.4f;
+        std::vector<Coach> wagons = coachesOf(t.special, country);
+        if (wagons.empty()) wagons = {{TrainFlat, 0, false, 8.8f}, {TrainGuns, 0, false, 10.8f}, {TrainAssault, 0, false, 9.6f}, {TrainEngine, 0, false, 10.4f}, {TrainAssault, 0, false, 9.6f}, {TrainGuns, 0, false, 10.8f}, {TrainFlat, 0, false, 8.8f}};
+        // What the battle can lose must be there: a wagon that trains.tsv does not have goes behind the engine, turned, of the same model.
+        for (size_t kind = 0; kind < 2 && kind < t.vehicles.size(); ++kind) {
+            const Model like = kind ? TrainAssault : TrainGuns;
+            const auto first = std::find_if(wagons.begin(), wagons.end(), [&](const Coach& w) { return w.like == like; });
+            if (first == wagons.end()) continue;
+            Coach more = *first;
+            more.turned = true;
+            for (auto n = std::count_if(wagons.begin(), wagons.end(), [&](const Coach& w) { return w.like == like; }); n < t.vehicles[kind].count; ++n) {
+                const auto engine = std::find_if(wagons.begin(), wagons.end(), [](const Coach& w) { return w.like == TrainEngine; });
+                wagons.insert(engine == wagons.end() ? wagons.end() : engine + 1, more);
+            }
+        }
+        float s = 0;
+        for (auto& w : wagons) s += w.length / 2;
         int wagon[2] = {};                                      // artillery wagons, assault wagons
-        for (int i = 0; i < 7; ++i) {
-            const bool counts = m[i] == TrainGuns || m[i] == TrainAssault;
-            const int kind = m[i] == TrainAssault && t.vehicles.size() > 1;
-            s -= len[i] / 2;
-            Item it{counts ? Item::Fighting : Item::Transport, m[i], m[i]};
+        for (auto& w : wagons) {
+            // As many of each kind count as the battle knows; one more is there to be looked at.
+            const int kind = w.like == TrainAssault && t.vehicles.size() > 1;
+            const bool counts = (w.like == TrainGuns || w.like == TrainAssault) && (t.vehicles.empty() || wagon[kind] < t.vehicles[size_t(kind)].count);
+            s -= w.length / 2;
+            Item it{counts ? Item::Fighting : Item::Transport, w.like, w.like};
+            it.look = w.look, it.turned = w.turned;
             it.group = int8_t(counts ? kind : -1), it.index = int16_t(counts ? wagon[kind]++ : 0);
             for (Spot& p : it.at) p = {s, 0};
-            k.add(it), s -= len[i] / 2;
+            k.add(it), s -= w.length / 2;
         }
         return c;
     }

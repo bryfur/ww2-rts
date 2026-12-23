@@ -22,6 +22,8 @@ inline uint32_t mix32(int32_t x, int32_t y, uint32_t s) {
     h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u;
     return h ^ h >> 15;
 }
+// The number of a place, metres: works are known by where they were built. sim::placeId() is the same, and the test of garrisons compares them.
+inline uint64_t placeId(double x, double y) { return uint64_t(uint32_t(int32_t(std::lround(x)))) << 32 | uint32_t(int32_t(std::lround(y))); }
 inline float unit32(uint32_t h) { return float(h >> 8) * (1.0f / 16777216.0f); }
 
 // Sizes by layout, metres: side of a block of fields, width of a field (least, most), length (least, most). Ours.

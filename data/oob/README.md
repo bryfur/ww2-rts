@@ -31,7 +31,7 @@ ready on 1 September; outline: later).
 | `tanks_1940-05-10.tsv` | Tanks by model in every division and tank battalion of 10 May 1940 |
 | `measure.tsv` | What the war was on its great days: divisions, men, guns, tanks, aircraft, and what each campaign had cost by its end, with the span in the literature. For holding the campaign against, never a target it steers to |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
-| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
+| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France, Britain, Italy, Spain; 401 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
 | `air_units.tsv` | Air forces of Germany, Poland, Slovakia, the Soviet Union, France, Britain, Italy and Spain: unit, base, aircraft, strength, serviceable |
 | `air_moves.tsv` | British squadrons that went to France in September 1939 |
@@ -69,6 +69,7 @@ ready on 1 September; outline: later).
 | `growth_1936_1939.tsv` | What the armies took to grow, 99 steps with an id: men, officers, arms, months, law, and the cause in `needs` |
 | `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
 | `officers.tsv`, `purge_1937.tsv` | Officers and sergeants of the armies and what the schools gave; the Soviet purge by rank |
+| `purge_effect.tsv` | What the purge took from the skill of the Soviet staffs, step by step: the steps from the dismissals by year, the size ours |
 | `forts_years.tsv` | The fortified lines by date: planned, finished, begun; the Czechoslovak works zone by zone |
 | `units_1938-10-01.tsv`, `positions_1938-10-01.tsv`, `positions_forts_1938-10-01.tsv`, `division_types_1938.tsv`, `armies_1938.tsv` | Germany, Czechoslovakia and France on 1 October 1938. See "1938" |
 | `company_types_1938.tsv`, `company_layout_1938.tsv` | The companies of the Czechoslovak formations |
@@ -100,6 +101,10 @@ ready on 1 September; outline: later).
 
 - **Navies**: `group` and `base` say where a ship belonged and lay at the outbreak of war, not where it was at sea. Names of nations are those of
   the map: Canada's, Australia's and New Zealand's ships are under the United Kingdom, with a note. American destroyers of 1940 have state `foreign`.
+- **British corps troops**, September 1939: medium regiments, field regiments outside the divisions and machine-gun battalions stand where they lay (nafziger, 939BIBA), under the command of their district: there was no corps yet. Regulars are ready on 20 September, the Territorials' first line on 15 January and the second line on 15 April 1940: ours,
+  set by the divisions that went with them. That half of a medium regiment had 60-pounders is ours. Left out: heavy and coast regiments, anti-aircraft brigades, survey and searchlight regiments, yeomanry on horses. They stay at home until a corps in France has them; no such corps is in the start of 1939.
+- **Italian and Spanish corps troops**, September 1939. Italy: the eleven corps artillery regiments with two groups of 105/28 and two of 149/13 each, as the page of the 12th has it, and six battalions of tankettes; our `units.tsv` has no Italian corps, so they stand under armies, and under which is ours. Spain: one regiment of artillery and one of cavalry to each of the
+  ten corps, three artillery regiments and four tank regiments of the general reserve (eswiki, for 1940); their guns, tanks and numbers are ours. Each corps had a mixed regiment of infantry too: what was in it was not found.
 - **Corps troops** stand at the headquarters of their parent, because no source says where each battalion was. A few battalions that the
   charts lend to a division are listed under the corps.
 - **SS units** of September 1939 stand in the lists like any other unit that was there. A `regiment` or `battalion` in `units.tsv` is part of
@@ -220,7 +225,7 @@ the losses of German divisions from 1 September to the end.
 ## Positions
 
 `positions.tsv` has a row for each regiment (or group of them, or a battalion) with its place, the way it faces in degrees clockwise from north, the width of its front and what it was to do: `attack`
-and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling` (still being called up or leaving trains), `garrison`. `prepared` is what it found dug: `none`, `field` (trenches), `obstacles`
+and `march` towards `target`, `hold` or `screen` a line, `works` (mans its stretch of the fortified line: the game lays such a garrison along its own works, the first regiment at the end where the row has it, and takes the row as `hold` only where the sector has no line of works), `reserve`, `assembling` (still being called up or leaving trains), `garrison`. `prepared` is what it found dug: `none`, `field` (trenches), `obstacles`
 (wire, ditches, mines), `bunkers`. `job` and `regiment`, `battalion` count as `company_layout.tsv` does: the first line regiment of a division is 1.
 
 - `km_from_unit` is the distance to the unit's place in `units.tsv`. More than some 12 km means one of two things: a part really was detached (the 55th Regiment at Leszno, the 7th Mounted Rifles at Oborniki), or
@@ -228,6 +233,9 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
 - Polish places come from the articles on the units and are mostly sure to a village. For the Germans the sources name the division's sector and first objectives; which regiment stood left or right is ours
   wherever the note says so, and those regiments are set side by side at the division's place.
 
+- **France, 1 September 1939.** The regiments of the fortified line hold the sub-sectors that the pages of the sectors give them (frwiki, `sectors_1939-09.tsv`), called up from 22 to 27 August. The spot is the middle of the piece of line, 1.5 km behind it: ours. In the Alps the battalions stand at the staff or the village of their quarter; which of
+  the Dauphiné belong together is ours. Of the divisions that covered the call-up nothing is said by regiment, because no source that we read has it. Divisions still being called up: the garrison of a standing regiment, and for a reserve regiment the town of the centre that formed it (their pages); about half of the reserve regiments have none and are left out.
+- **Britain, 3 September 1939.** Brigades by nafziger (939BIBA), who copies the army's list of that day: headquarters of the brigade. The second-line brigades had none yet: town of their first battalion. The division is `garrison`; nobody marches before he is sent. The 5th Division had two brigades, 176th Brigade is not in the list.
 - In 1940 two more missions occur: `landing` (from ships) and `airborne`; the place is where they came down or ashore. Times are German summer time unless the note says otherwise; clocks in Denmark and Norway were an hour behind.
 - On 30 November 1939 the Finnish divisions are in the main line and the covering groups in front of it. Which Soviet division took which road on the Isthmus is ours; north of Ladoga there was one road for each.
 - On 10 May 1940 the Allied armies of the north have mission `march`: `place` is where they waited, `target` the middle of their sector on the Dyle, the Meuse or the Scheldt (plan D and Breda), which cavalry reached
@@ -278,7 +286,24 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
 
 ## 1936
 
-Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
+- **Companies of 1936.** Division types of `division_types_1936.tsv` have rows in `company_layout.tsv` and `structure.tsv` country by country; a type without them fights with Polish and German companies (`src/campaign/deploy.cpp`, `standIn`), and `out/test_deploy` names those.
+  The program makes battalions out of the rows of one role: as many as the rarest company of the role says. Companies of two kinds of battalion therefore need roles of their own, and a row may be split in two of the same company to say how many battalions there are.
+  Weapons and companies whose name ends in ", 1936" are those of the year. What a source gives stands in the source column; the men, horses and vehicles of a company are ours, chosen so that the division comes to its strength.
+  - France: the fortress battalion (four mixed companies, a rifle company, a company of heavy weapons) and the regiments of the light mechanised division are frwiki's; the squadron of 15 AMR 33 and the eight squadrons of Schneider P 16 enwiki's. The machine-gun company with a 37 mm gun of 1916 and two mortars is from memory.
+    The White-Laffly stands for the older White cars too; 126 were rebuilt, our divisions have 240 at full strength. The 25 mm gun was accepted in 1934: how many had reached the troops by January 1936 was not found, the four in a regiment are ours and may be too many.
+  - United Kingdom: twelve battalions, a cavalry regiment and three field brigades of four six-gun batteries to a division are the 1st Division's of 1937 (bmh) and Evans's (britart); hence 72 guns instead of the 54 we had, and 16,500 men instead of 14,000. The men with the colours stayed as they were, their share was lowered.
+    The battalion is the one of a newspaper of 1934 that a search engine quoted: headquarters wing, a machine-gun company of twelve Vickers, three rifle companies with eight Lewis guns each. Each field brigade has one battery of 4.5-inch howitzers; Evans says that two were as common by then. The light brigade of 3.7-inch howitzers is left out.
+    How the tank brigade's companies were mixed of Medium and light tanks is ours. The 72 guns of the anti-aircraft division no longer count as field guns.
+  - Germany: the 13th company still has its six light and two medium Minenwerfer by the table of 1 November 1934 (tacnote); infantry guns came in their place from 1935 on, regiment by regiment, and how far that was in January 1936 is not known to us. Nine MG 13 in a rifle company: min37. Twelve MG 08 in a machine-gun company, no mortars and no
+    50 mm mortar yet: from memory. Four companies of 17 Panzer I in a battalion are ours, chosen to come near the 290 tanks of the type. The army's own charts of 1935 and October 1936 are on wwii.germandocsinrussia.org (nodes 825 and 912); that site forbids programs to fetch its pictures, so somebody has to look at them by hand.
+  - Soviet Union: the rifle division is the establishment 04/620 of 31 December 1935, one day before the start, as ruwiki prints it: 13,060 men, regiments of 2,485, 44 guns beside the 18 of the regiments. Peace-time divisions held a fraction of it. Left out: its 84 tankettes, its 18 mortars of 82 mm and its twelve 37 mm anti-aircraft guns, which by our
+    memory had not reached the troops (76 mm guns stand for the last). Mixed and territorial divisions get no tank battalion and no reconnaissance battalion: ours. Mechanised corps and brigades: numbers of tanks by the establishment, companies ours. Mountain division: ours.
+  - Italy: three battalions of three rifle companies and a machine-gun company, and a battery of 65/17 guns to a regiment (treccani, 1938). Nine light machine guns in a company come to enwiki's 27 in a battalion; eight heavy ones in a machine-gun company are ours, and so is that no Brixia mortars had come yet. The motorised type is built of the
+    companies of 1939; no division has it on that day.
+  - Spain: the regiment's weapons by the establishment of 1934 (elgran, a forum after a book): 48 light and 24 heavy machine guns, 48 mortars of 50 mm, three of 81 mm and three guns for three battalions, of which two stood; the third lay in the arms store. Two artillery regiments to a division, 48 guns instead of our 36, and the armoured car group
+    of 28 cars: bellu36. Banderas and tabores of three rifle companies and one of machine guns: bellu36; how many of each stood in each half of Morocco is ours. The 70 mm infantry gun fights as the 75 mm one.
+
+Files of their own beside those of 1939, read by the start of 1936. `tools/oob/check.py` checks them with borders of 1936 laid on the map of 1939 (`LAND_1936`).
 
 - **Ids** are those of `units.tsv` where the formation is the same, so a division keeps its id through the years; formations of peace that vanished have new ones (`ger_g1`, `pol_ok1`, `hun_v1`, `fin_p1`). A motorised German division of 1939 (`ger_d2m`)
   is `ger_d2` in 1936. `raising.tsv` uses the ids of 1939 and gives parents in those of 1936.
@@ -292,7 +317,7 @@ Files of their own beside those of 1939; no program reads them yet. `tools/oob/c
   Empty `needs`: law or under way on 1 January 1936. Sure in these files: German divisions, regiments and air groups with day, place and parents; Polish reserve divisions; British second line. **Ours:** the months of single units, the cause of a single
   air group, the split of men between two steps, the parents marked so (Italian, Turkish, Finnish, Yugoslav, most new Soviet divisions of 1939), French regions of the reserve divisions partly (`low`).
 - **`reserves_1936-01-01.tsv`.** The Soviet war plan is the archive's (Nelzin), with its numbers; eight standing divisions of it cannot be found under a number of 1936 and are missing. French, Belgian, Dutch and Finnish divisions are those of 1939 set back.
-  Germany, Poland, Czechoslovakia, Yugoslavia, Romania, Hungary: how many is known roughly (`armies_1936.tsv`), which and where is ours. Not there: Italy, Britain (had none), and small armies whose peace formations are their war formations.
+  Germany, Poland, Czechoslovakia, Yugoslavia, Romania, Hungary: how many is known roughly (`armies_1936.tsv`), which and where is ours. Not there: Italy, Britain (had none: the second line of the Territorials was thought of only in March 1939), and small armies whose peace formations are their war formations.
 - **Spain.** Foreign units: day, place and kind are sure, strength at the start is ours or from memory where the note says so. The mixed brigades and divisions of the two Spanish armies are not there by name.
 - **Air units.** `strength` is what a unit of its kind should have, not a count. Germany: base, commander and aircraft of every group and squadron from the unit histories of ww2.dk. Poland: the squadrons of each regiment, sure.
   Britain: squadrons and aircraft from Wikipedia, a dozen stations from memory (`medium`, `low`). France: fighter, bomber and most reconnaissance groups from the pages of the aircraft types; observation and Africa in sums. Czechoslovakia: `low`, by the numbers
@@ -317,7 +342,7 @@ The morning of 1 October 1938 as it would have been without Munich, for a test o
 ## Missing
 
 - Small craft of the countries named under "The sea"; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
-- Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
+- Corps troops of the neutrals but Spain, Italy's machine-gun battalions, army artillery and frontier guard, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
 - Every division type has its companies and structure now. Those of Turkey, Spain, Sweden, Switzerland, Ireland and the Baltic states are ours, after the usual pattern of three
   regiments; so are the companies' men, horses and vehicles of most smaller nations. The Hungarian, Romanian, Bulgarian and Yugoslav ones are those of 1941.

@@ -1,0 +1,76 @@
+# What history made, a month.
+series	from	to	per_month	unit	source	confidence	note
+steel	1936-01	1936-01	561.0	kt	NBER_STEEL	medium	
+steel	1936-02	1936-02	538.0	kt	NBER_STEEL	medium	
+steel	1936-03	1936-03	575.0	kt	NBER_STEEL	medium	
+steel	1936-04	1936-04	571.0	kt	NBER_STEEL	medium	
+steel	1936-05	1936-05	609.0	kt	NBER_STEEL	medium	
+steel	1936-06	1936-06	503.0	kt	NBER_STEEL	medium	
+steel	1936-07	1936-07	542.0	kt	NBER_STEEL	medium	
+steel	1936-08	1936-08	460.0	kt	NBER_STEEL	medium	
+steel	1936-09	1936-09	545.0	kt	NBER_STEEL	medium	
+steel	1936-10	1936-10	627.0	kt	NBER_STEEL	medium	
+steel	1936-11	1936-11	579.0	kt	NBER_STEEL	medium	
+steel	1936-12	1936-12	591.0	kt	NBER_STEEL	medium	
+steel	1937-01	1937-01	608.0	kt	NBER_STEEL	medium	
+steel	1937-02	1937-02	624.0	kt	NBER_STEEL	medium	
+steel	1937-03	1937-03	679.0	kt	NBER_STEEL	medium	
+steel	1937-04	1937-04	684.0	kt	NBER_STEEL	medium	
+steel	1937-05	1937-05	651.0	kt	NBER_STEEL	medium	
+steel	1937-06	1937-06	685.0	kt	NBER_STEEL	medium	
+steel	1937-07	1937-07	685.0	kt	NBER_STEEL	medium	
+steel	1937-08	1937-08	559.0	kt	NBER_STEEL	medium	
+steel	1937-09	1937-09	672.0	kt	NBER_STEEL	medium	
+steel	1937-10	1937-10	705.0	kt	NBER_STEEL	medium	
+steel	1937-11	1937-11	673.0	kt	NBER_STEEL	medium	
+steel	1937-12	1937-12	676.0	kt	NBER_STEEL	medium	
+steel	1938-01	1938-01	623.0	kt	NBER_STEEL	medium	
+steel	1938-02	1938-02	562.0	kt	NBER_STEEL	medium	
+steel	1938-03	1938-03	564.0	kt	NBER_STEEL	medium	
+steel	1938-04	1938-04	500.0	kt	NBER_STEEL	medium	
+steel	1938-05	1938-05	501.0	kt	NBER_STEEL	medium	
+steel	1938-06	1938-06	480.0	kt	NBER_STEEL	medium	
+steel	1938-07	1938-07	436.0	kt	NBER_STEEL	medium	
+steel	1938-08	1938-08	419.0	kt	NBER_STEEL	medium	
+steel	1938-09	1938-09	470.0	kt	NBER_STEEL	medium	
+steel	1938-10	1938-10	511.0	kt	NBER_STEEL	medium	
+steel	1938-11	1938-11	534.0	kt	NBER_STEEL	medium	
+steel	1938-12	1938-12	576.0	kt	NBER_STEEL	medium	
+steel	1939-01	1939-01	593.0	kt	NBER_STEEL	medium	
+steel	1939-02	1939-02	573.0	kt	NBER_STEEL	medium	
+steel	1939-03	1939-03	666.0	kt	NBER_STEEL	medium	
+steel	1939-04	1939-04	625.0	kt	NBER_STEEL	medium	
+steel	1939-05	1939-05	743.0	kt	NBER_STEEL	medium	
+steel	1939-06	1939-06	763.0	kt	NBER_STEEL	medium	
+steel	1939-07	1939-07	742.0	kt	NBER_STEEL	medium	
+made.coal	1936-01	1936-12	3847.58	kt	BGS	medium	
+made.aluminium	1936-01	1936-12	2.48	kt	BGS	medium	
+imports	1936-01	1936-12	323.43	MRM	ASF51	medium	
+exports	1936-01	1936-12	196.78	MRM	ASF51	medium	
+tanks	1936-01	1936-12	24.14	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+aircraft	1936-01	1936-12	64.29	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+ammo	1936-01	1936-12	1.09	kt	ours	medium	
+made.coal	1937-01	1937-12	3777.83	kt	BGS	medium	
+made.aluminium	1937-01	1937-12	2.88	kt	BGS	medium	
+imports	1937-01	1937-12	357.25	MRM	ASF51	medium	
+exports	1937-01	1937-12	201.74	MRM	ASF51	medium	
+tanks	1937-01	1937-12	47.63	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+aircraft	1937-01	1937-12	69.29	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+ammo	1937-01	1937-12	1.51	kt	ours	medium	
+made.coal	1938-01	1938-12	3963.58	kt	BGS	medium	
+made.aluminium	1938-01	1938-12	3.77	kt	BGS	medium	
+imports	1938-01	1938-12	276.16	MRM	ASF51	medium	
+exports	1938-01	1938-12	183.39	MRM	ASF51	medium	
+tanks	1938-01	1938-12	52.9	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+aircraft	1938-01	1938-12	95.21	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+ammo	1938-01	1938-12	2.54	kt	ours	medium	
+tanks	1939-01	1939-08	84.61	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+aircraft	1939-01	1939-08	251.38	pieces	SENAT_SECRET	medium	Between the source's months ours; trainers ours
+ammo	1939-01	1939-08	5.96	kt	ours	medium	
+exchange	1936-09	1936-09	8270	MRM	BMS41	medium	By the weight of the franc of that month
+exchange	1936-12	1936-12	7450	MRM	BMS41	medium	By the weight of the franc of that month
+exchange	1937-12	1937-12	6385	MRM	BMS41	medium	By the weight of the franc of that month
+exchange	1938-12	1938-12	6075	MRM	BMS41	medium	By the weight of the franc of that month
+exchange	1939-08	1939-08	6440	MRM	BMS41	medium	By the weight of the franc of that month
+service.army	1938-06	1938-06	0.56	million	OOB	medium	
+service.army	1939-08	1939-08	0.63	million	LON_ARMS40	medium	

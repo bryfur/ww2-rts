@@ -1,0 +1,29 @@
+# Models that Britain can build or buy. Columns as in data/nation/designs.tsv. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on 1 September 1939.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+no4	Lee-Enfield	rifle	guns	1900-01	75	24	0	0	0	0	900000	500000	ours	
+bren	Bren and Vickers	mg	guns	1935-01	420	110	0	0	0	0	12000	22000	ours	About 30,000 Brens had been made
+mortar3	3 inch and 2 inch mortars	mortar	guns	1935-01	620	225	0	0	0	0	800	3200	ours	
+pdr2	2 pounder	at_gun	guns	1937-01	9500	4200	0	0	0	0	300	650	ours	held.guns.antitank: 950
+pdr25	25 pounder and old 18 pounders	field_gun	guns	1939-01	16400	10500	0	0	0	0	370	1100	ours	held.guns.field: 1,470
+medium	Medium and heavy guns	heavy_howitzer	guns	1917-01	42000	32000	0	0	0	0	300	400	ours	
+siege	Heavy and coast guns	siege_gun	guns	1917-01	90000	65000	0	0	0	0	50	300	ours	
+bofors	40 mm Bofors	flak_light	guns	1938-01	24000	9000	0	0	0	0	0	253	COLLIER	253 ready on 1 September 1939
+aa37	3.7 inch gun	flak_heavy	guns	1938-01	45000	36000	0	0	0	0	0	695	COLLIER	695 ready, 425 of them modern
+mk6	Light Tank Mark VI	light_tank	tanks	1936-01	42000	9000	0	60	0	0	360	640	POSTAN	1,002
+cruiser	Cruiser tanks	medium_tank	tanks	1938-01	105000	30000	0	200	0	300	10	69	POSTAN	79; price ours, by weight
+matilda	Matilda and Valentine	support_tank	tanks	1938-01	140000	40000	0	60	0	300	10	57	POSTAN	67
+carrier	Bren carriers and armoured cars	carrier	tanks	1936-01	13000	5500	0	40	0	0	200	2200	ours	
+quad	Gun tractors	tractor	trucks	1938-01	18000	6500	0	250	0	0	200	2500	ours	
+bedford	Lorries and trucks	truck	trucks	1930-01	7000	3600	0	140	0	0	5000	45000	ours	The army took civil lorries as well
+hurricane	Hurricane and Spitfire	fighter	planes	1938-01	90000	7800	3000	60	0	300	300	620	RICHARDS	39 fighter squadrons at home; the reserve ours. Price as the Bf 109
+curtiss	Curtiss Mohawk and Tomahawk	fighter	planes	1940-07	110000	7800	3000	60	0	0	0	0	ours	Bought in the United States: not made here
+wellington	Wellington, Whitley and Hampden	bomber	planes	1938-01	330000	24000	13500	260	0	200	120	330	ours	Price ours, beside the He 111
+blenheim	Blenheim and Battle	bomber	planes	1937-01	170000	13000	7000	150	0	0	500	620	ours	
+hudson	Hudson and other American bombers	bomber	planes	1939-06	260000	18000	10000	180	0	0	20	50	ours	Bought in the United States: not made here
+bombay	Transports	transport_plane	planes	1930-01	150000	11000	6000	150	0	0	0	60	ours	
+trainer	Trainers, naval and other aircraft	other_plane	planes	1935-01	52000	4500	1800	40	0	0	900	2200	ours	Reconnaissance, coastal and naval aircraft among them
+tclass	Submarine	submarine	ships	1930-01	4200000	2000000	9000	2500	13	0	0	58	OOB	Price ours
+escort	Warships and merchant ships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	250	ours	A destroyer's price, as in Germany; merchant ships and repairs in the same measure
+loco	Locomotive	locomotive	rail	1930-01	170000	130000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	6000	9500	0	0	0	0	0	0	borrowed	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods

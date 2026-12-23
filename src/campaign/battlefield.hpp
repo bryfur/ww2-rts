@@ -25,7 +25,7 @@ struct Row { std::string type, company, role; int count = 0; };                 
 struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; int type = -1; int march = 0, lorries = 0; };        // march: metres a minute; lorries: those that carry it and pull its guns, 0 on foot and with horses. type: sim::types, if the battle knows it
 struct Support { std::string type; int kind = 0, count = 0; };                 // of a division type, by structure.tsv: an index into Layout::kinds
 // Where a part of a division really stood on 1 September 1939 at 04:45: positions.tsv. Regiment and battalion count as company_layout.tsv does; 0: not said.
-struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; cell: where the war has the division then
+struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false, works = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; works: mans its stretch of the fortified line; cell: where the war has the division then
 // Where a battalion, or a division's guns or engineers, live in peace: the garrison town of its regiment (positions_1936-01-01.tsv), or its division's. `place`: the how manieth barracks of that town.
 struct Piece { std::string model; double forward = 0, left = 0, turn = 0; };       // of a plan of data/map/barracks.tsv: metres from the middle of its square, the gate ahead; radians
 struct Quarter { std::string job; int number = 0; double x = 0, y = 0; int place = 0; };        // job as in Part; number: of its kind in the division; map metres
@@ -37,7 +37,7 @@ struct Works { struct At { double x, y, faceX, faceY; int stands = 0; Built when
     int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
     std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
-    struct Ring { double x, y, reach; int stands, posts; Built when = {}; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
+    struct Ring { double x, y, reach; int stands, posts; Built when = {}; std::vector<Works::At> all; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company; all: each of them
     std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
     std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty; for all: quartersOf()
     std::map<std::pair<int, int>, int> yards;                   // [town, to three kilometres]: how many barracks those have there
@@ -87,6 +87,9 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campa
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.
 bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, int day, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
+// The works on a piece of ground, map metres, as the war has left them: for a battle there. By whoever holds the land.
+std::vector<sim::Bunker> works(const Layout& l, const campaign::Campaign& c, double x, double y, double wide, double high);
+sim::Bunker bunker(const Works::At& a, const campaign::Campaign& c, double x, double y, sim::Side side);      // one of them, on ground that begins at (x, y)
 // At any time, also in the middle. The divisions' men behind the line are counted in.
 campaign::Outcome settle(const campaign::Campaign& c, const Tie& t, const sim::Battle& b);
 

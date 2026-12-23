@@ -1,0 +1,234 @@
+// "Lead it?" Every few days of the war a slip: one of his divisions is about to fight somewhere worth seeing. Yes takes him from the map of Europe down to its men some ten
+// minutes before its attack, and brings him back when he has seen what came of it; no, or nothing, and the staff does as it would have done. Going there gives nobody an order:
+// the staff leads on, and whoever he chooses obeys him. docs/orders.md, section 6. When it asks: foresee.hpp.
+#include "ui.hpp"
+#include "foresee.hpp"
+#include "sound/cue.hpp"
+
+namespace ui {
+using namespace campaign;
+namespace {
+constexpr int kGap = 44, kAfterYes = 24, kAfterNo = 68;         // hours of the war between two slips. Ours
+constexpr double kLand = 330, kAbove = 4200, kRun = 900, kSlow = 10, kFollow = 15;         // metres of camera distance, in the end and while the clock runs on; game seconds a second on the way to the hour, and while he flies; seconds the map goes with the company
+std::string foes(const Sighting* s) {
+    if (!s || !s->known) return "an enemy we know little of";
+    static const char* const kind[] = {"infantry", "cavalry", "mountain troops", "motorised troops", "tanks", "a garrison"};
+    return kind[int(s->kind)];
+}
+std::string whole(const std::string& n) { return n.substr(0, n.find(" (")); }       // without what stands in brackets
+std::string at(const std::string& place) { return (place.find(" of ") == std::string::npos ? "at " : "") + place; }
+}  // namespace
+
+// From one place and height to another as one would look: up first if it is far, and down again, the land passing at one pace (van Wijk and Nuij, 2003).
+void Ui::Flight::go(Spot from, double high, Spot to, double low, double now) {
+    a = from, b = to, w0 = high, w1 = low, begun = now, on = true;
+    far = std::hypot(b.x - a.x, b.y - a.y);
+    if (far > 0.01 * w1) {
+        const double p = kBend * kBend, q = p * p * far * far, b0 = (w1 * w1 - w0 * w0 + q) / (2 * w0 * p * far), b1 = (w1 * w1 - w0 * w0 - q) / (2 * w1 * p * far);
+        r0 = std::log(-b0 + std::sqrt(b0 * b0 + 1)), all = (std::log(-b1 + std::sqrt(b1 * b1 + 1)) - r0) / kBend;
+    } else r0 = 0, all = std::fabs(std::log(w1 / w0)) / kBend;
+    lasts = std::clamp(all * 0.6, 1.2, 6.0);
+}
+void Ui::Flight::where(double now, Spot& at, double& high) const {
+    const double t = std::clamp((now - begun) / lasts, 0.0, 1.0), s = all * t * t * (3 - 2 * t);
+    if (far > 0.01 * w1) {
+        const double p = kBend * kBend, u = w0 / p * (std::cosh(r0) * std::tanh(kBend * s + r0) - std::sinh(r0)) / far;
+        at = {a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u}, high = w0 * std::cosh(r0) / std::cosh(kBend * s + r0);
+    } else at = b, high = w0 * std::exp((w1 < w0 ? -1 : 1) * kBend * s);
+    if (t >= 1) at = b, high = w1;
+}
+
+// Whether that company of the battle on the table belongs to the division he was called to.
+static bool of(const app::Game& g, size_t i, int unit) { return !g.stands.empty() && i < g.stands[0].ids.size() && g.stands[0].ids[i] >= 0 && g.stands[0].ids[i] / app::Stand::kIds == unit; }
+
+// The next attack of ours in the battle on the table, by its staff's orders: the battalion, or -1.
+static int nextAttack(const app::Game& g, int unit, int& start) {
+    const sim::Battle& b = *g.now();
+    int best = -1;
+    bool his = false;
+    for (size_t n = 0; n < b.battalions.size(); ++n) if (b.battalions[n].side == g.player && !b.battalions[n].companies.empty()) for (auto& t : b.battalions[n].plan) if (t.mission == sim::Mission::Attack && t.start >= b.tick) {
+        const bool own = of(g, size_t(b.battalions[n].companies[0]), unit);
+        if (best < 0 || (own && !his) || (own == his && t.start < start)) best = int(n), start = t.start, his = own;
+    }
+    return best;
+}
+// Where to look: at the company nearest to the enemy in the battalion that goes first; else at whoever of the division stands nearest to one we see, or to where he is reported.
+Spot Ui::leadPlace(const app::Game& g, int& who) const {
+    const sim::Battle& b = *g.now();
+    int start = 0;
+    const int first = nextAttack(g, lead_.meeting.unit, start);
+    Spot to = spot(g, lead_.meeting.cell);
+    if (const auto* k = sighted(lead_.meeting.foe); k && lead_.meeting.attacked) to = spot(g, k->cell);
+    if (first >= 0) for (auto& t : b.battalions[size_t(first)].plan) if (t.mission == sim::Mission::Attack && t.start == start) to = {g.scene.x + t.x, g.scene.y + t.y};
+    Spot best = to;
+    double least = 1e18;
+    for (const bool strict : {true, false}) {
+        for (size_t i = 0; i < b.companies.size(); ++i) {
+            const auto& c = b.companies[i];
+            const auto kind = sim::types[c.type].branch;
+            if (c.gone() || c.side != g.player || !of(g, i, lead_.meeting.unit) || kind == sim::Branch::Artillery || kind == sim::Branch::Train || c.men < 40) continue;
+            if (strict && first >= 0 && c.battalion != first) continue;
+            const Spot s = where(g, int(i));
+            double d = std::hypot(s.x - to.x, s.y - to.y);
+            if (first < 0) for (auto& e : b.companies) if (e.side != g.player && !e.gone() && e.seen >= 600) d = std::min(d, std::hypot(s.x - g.scene.x - e.x / 10.0, s.y - g.scene.y - e.y / 10.0));
+            if (d < least) least = d, best = s, who = int(i);
+        }
+        if (least < 1e17) break;
+    }
+    return best;
+}
+bool Ui::leadYes(app::View& v, app::Game& g) {
+    if (lead_.stage != Leading::Asked) return false;
+    const Unit& u = g.war->units[size_t(lead_.meeting.unit)];
+    if (backDist_ <= 0) back_ = {v.camera.x, v.camera.y}, backDist_ = v.camera.dist;       // Z brings him back from anywhere
+    lead_.stage = Leading::Called, lead_.hands = g.look.hands, lead_.sent = g.look.sent, lead_.since = time_, lead_.men = u.men, lead_.tanks = u.tanks + u.broken, lead_.table = table(g), leadGap_ = kAfterYes;
+    if (const auto* f = battle(g, lead_.meeting.unit)) g.focus = picked_ = f->key, pickedAt_ = spot(g, f->cell);
+    else g.takeOver = lead_.meeting.unit;                       // by the theatre's rules there is a battle where he asks for one
+    lead_.flight.go({v.camera.x, v.camera.y}, v.camera.dist, spot(g, u.cell), 26000, time_);
+    g.paused = false, g.pace.run = kSlow, sound::play(sound::Cue::Slide), g.report("lead: yes");
+    return true;
+}
+void Ui::leadNo(app::Game& g) {
+    lead_.stage = Leading::Quiet, leadGap_ = kAfterNo;
+    g.report("lead: no");
+}
+
+// Once a frame, after everybody else has said where to look.
+void Ui::leadWatch(app::View& v, app::Game& g) {
+    const Campaign& c = *g.war;
+    if (leadWar_ != g.wars) leadWar_ = g.wars, lead_ = {}, leadHour_ = c.hour - kGap / 2, leadGap_ = kGap, leadWas_.clear(), leadSeen_ = -1;
+    Leading& l = lead_;
+    if (leadSeen_ != c.hour) {
+        auto all = foresee(c, g.nation, seen_, leadWas_);
+        std::erase_if(all, [&](const Meeting& m) { const auto* f = battle(g, m.unit); return f && f->hour < c.hour - 1; });       // where every fight is a battle: one that has gone on for long is nothing new
+        leadWas_.clear(), leadSeen_ = c.hour;
+        for (auto& u : c.units) leadWas_.push_back(u.assault);
+        const bool free = l.stage == Leading::Quiet && leadOn_ && c.war(g.nation) && !g.paused && !fronts() && !modal() && !g.sheet && (c.companies ? aloft_ : !g.now());        // not away from a battle he is at
+        if (const Meeting* m = free ? worthACall(all, c.hour, leadHour_, all.empty() || !all[0].his ? leadGap_ : std::min(leadGap_, kGap / 2)) : nullptr) {
+            const std::string who = whole(c.units[size_t(m->unit)].name), place = at(c.place(m->cell)), foe = foes(sighted(m->foe));
+            l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour;
+            l.place = place, l.who = who;
+            l.say = m->attacked ? who + " expects an attack " + place + " at any time, by " + foe + "." : who + " attacks " + foe + " " + place + " in about two hours.";
+            l.below = m->his ? "It is on the way you drew." : "The staff can manage it. Or you see for yourself.";
+            if (onFrom_ >= 0) stopRun(g, "a battle to see");
+            if (run_.on) endDays(g, "", -1, true);              // or it would be gone in a blink, and count as a no
+            wire_.clear();                                      // one slip at a time; what comes later lies above it and stays
+            g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead? " + l.say);
+        }
+    }
+    if (l.stage == Leading::Quiet) return;
+    const int unit = l.meeting.unit;
+    if (l.stage == Leading::Asked && ((c.hour > leadHour_ + 2 && time_ - l.since > 15) || c.units[size_t(unit)].gone_())) { leadNo(g); return; }
+    // The flight. The wheel or the keys end it: main.cpp takes the wish away then. So does whatever sends him elsewhere by hand: Z, a line of the diary.
+    if (l.stage != Leading::Asked && l.stage != Leading::Over && (g.look.sent != l.sent || (l.stage == Leading::There && l.flown && g.look.wanted && std::hypot(g.look.x - l.eye.x, g.look.y - l.eye.y) > 1))) {      // a battle that opens moves the map as well: on the way only what he did himself counts
+        l.sent = g.look.sent;
+        l.free = true, l.flight.on = l.flown = false;
+        if (l.stage != Leading::There) {                        // on the way he has thought better of it
+            if (g.takeOver == unit) g.takeOver = -1;
+            g.pace.run = 0, l.stage = Leading::Quiet, g.report("lead: turned back");
+            return;
+        }
+    }
+    if (l.stage != Leading::Asked && l.stage != Leading::Over && !l.free && g.look.hands != l.hands) l.free = true, l.flight.on = l.flown = false;      // the wheel or the keys: the map is his
+    if (l.flight.on) {
+        if (l.flown && !g.look.wanted && (std::fabs(std::log(v.camera.dist / l.high)) > 0.6 || std::hypot(v.camera.x - l.eye.x, v.camera.y - l.eye.y) > 0.6 * v.camera.dist)) l.flight.on = l.flown = false, l.free = true;
+        else {
+            l.flight.where(time_, l.eye, l.high), l.flown = true;
+            g.lookAt(l.eye.x, l.eye.y, l.high);
+            if (time_ > l.flight.begun + l.flight.lasts) l.flight.on = l.flown = false;
+        }
+    } else if (!l.free && l.company >= 0 && (l.stage == Leading::Coming || (l.stage == Leading::There && time_ - l.since < kFollow)) && g.now() && table(g) == l.table && size_t(l.company) < g.now()->companies.size() && !g.now()->companies[size_t(l.company)].gone()) {
+        // Then it goes with the company, until he takes it.
+        if (l.flown && !g.look.wanted && std::hypot(v.camera.x - l.eye.x, v.camera.y - l.eye.y) > 0.5 * v.camera.dist) l.free = true;
+        else l.eye = where(g, l.company), l.flown = true, pickedAt_ = l.eye, g.lookAt(l.eye.x, l.eye.y, l.stage == Leading::Coming ? kAbove : kLand);
+    }
+    if (l.stage == Leading::Called || l.stage == Leading::Coming || (l.stage == Leading::There && time_ - l.since < 1)) briefing_ = false;      // the battle's paper would lie over what he has come to see
+    if (l.stage == Leading::Called) {
+        const bool here = g.now() && table(g) >= 0 && table(g) != l.table && std::any_of(g.stands[0].ids.begin(), g.stands[0].ids.end(), [&](int id) { return id >= 0 && id / app::Stand::kIds == unit; });
+        if (here || (g.now() && table(g) == l.table && battle(g, unit) && battle(g, unit)->key == l.table)) {
+            l.stage = Leading::Coming, l.table = table(g), l.from = g.minutes(), l.since = time_, landing_ = -1;
+            pickedAt_ = leadPlace(g, l.company);
+            if (!l.free) l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, pickedAt_, kAbove, time_);
+            g.pace.run = kRun, g.report("lead: there");
+        } else if (time_ - l.since > 8 && g.takeOver < 0 && !g.loading) {
+            g.pace.run = 0, l.stage = Leading::Over, l.since = time_, l.say = "Nobody stood " + l.place + ": the report was old, and " + l.who + " goes on.", l.below.clear(), leadGap_ = kGap;
+            g.report("lead: nobody there");
+        }
+        return;
+    }
+    if (l.stage == Leading::Coming || l.stage == Leading::There) {
+        const bool lies = g.now() && table(g) == l.table;
+        const auto* f = battle(g, unit);
+        if (c.companies ? !f || f->key != l.table : !lies) {    // it is over, or over for this division
+            const Unit& u = c.units[size_t(unit)];
+            const int men = std::max(0, l.men - u.men), tanks = std::max(0, l.tanks - u.tanks - u.broken);
+            const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]);
+            if (l.handed) l.say = l.who + " goes on " + l.place + " under its staff.";
+            else if (u.gone_()) l.say = l.who + " is no more: it was lost " + l.place + ".";
+            else l.say = "The fight " + l.place + " is over for " + l.who + ". The place is " + (ours ? "ours." : "still theirs.");
+            l.below = u.gone_() ? "" : men < 10 && !tanks ? "Hardly a man was lost." : "It has lost " + thousands(men) + " of " + thousands(l.men) + " men" + (tanks ? " and " + std::to_string(tanks) + (tanks == 1 ? " tank" : " tanks") : "") + ".";
+            if (l.prisoners >= 10) l.below += " " + thousands(l.prisoners) + " prisoners were brought in.";
+            if (l.stage == Leading::Coming) g.pace.run = 0;
+            l.stage = Leading::Over, l.since = time_, l.flight.on = false, sound::play(sound::Cue::Typewriter), g.report("lead: over. " + l.say + " " + l.below);
+            return;
+        }
+        if (!lies) return;                                      // he looks at another one
+        const sim::Battle& b = *g.before();
+        int taken = 0;
+        bool touch = false;
+        auto close = [](const sim::Company& q) { const auto k = sim::types[q.type].branch; return !q.gone() && k != sim::Branch::Artillery && k != sim::Branch::AntiAir && k != sim::Branch::Train; };        // the guns begin long before
+        for (size_t i = 0; i < b.companies.size(); ++i) if (const auto& q = b.companies[i]; q.side != g.player) taken += q.captured; else touch |= close(q) && of(g, i, unit) && (q.fired || q.suppression > 250 || q.state == sim::State::Routed);
+        l.prisoners = std::max(l.prisoners, taken);
+        if (l.stage == Leading::There) return;
+        // On to ten minutes before the first of ours go; not into a fight that has begun; and not for ever, if nobody goes.
+        int start = -1;
+        const int first = nextAttack(g, unit, start);
+        for (size_t i = 0; i < b.companies.size() && !touch; ++i) if (const auto& e = b.companies[i]; e.side != g.player && close(e) && e.seen >= 600)
+            for (size_t k = 0; k < b.companies.size() && !touch; ++k) if (const auto& q = b.companies[k]; q.side == g.player && close(q) && of(g, k, unit)) touch = std::hypot(e.x - q.x, e.y - q.y) < 12000;
+        const bool his = g.pace.run <= 0;                       // he has set the clock himself meanwhile
+        if (!his && !touch && g.minutes() < l.from + 300 && (first < 0 || g.minutes() < start - 10)) { g.pace.run = kRun; return; }
+        if (l.flight.on) { if (!his) g.pace.run = kSlow; return; }              // from up there the map's own pace would be hours
+        g.pace.run = 0;
+        l.stage = Leading::There, l.since = time_;
+        if (const Spot at_ = leadPlace(g, l.company); !l.free) l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, at_, kLand, time_), pickedAt_ = at_;
+        l.say = first >= 0 && start - g.minutes() < 60 ? "First to go: " + Words::bare(g, g.now()->battalions[size_t(first)]) + ", at " + clock(start) + "." : touch ? "They are in touch with the enemy." : "Nobody has begun yet.";
+        l.below = first >= 0 ? "The staff leads, and whoever you choose obeys you. N runs on to the attack, Z goes back." : "The staff leads, and whoever you choose obeys you. Z goes back to the map.";
+        g.report("lead: " + l.say);
+    }
+}
+
+// The slip under the clock, in the place of the calls.
+void Ui::leadSlip(Paint& p, app::Game& g) {
+    if (!g.war || !begun_) return;
+    leadWatch(p.v, g);
+    Leading& l = lead_;
+    const bool asks = l.stage == Leading::Asked, over_ = l.stage == Leading::Over, there = l.stage == Leading::There && time_ - l.since < 14;
+    if (l.say.empty() || !(asks || there || (over_ && time_ - l.since < 60)) || modal()) { if (over_ && time_ - l.since >= 60) l.stage = Leading::Quiet; return; }
+    const float s = p.s, room = std::max(300 * s, p.v.w - 2 * (army_.x1 + 60 * s) - 44 * s);
+    const auto head = p.wrap(l.say, 14, room), under = l.below.empty() ? std::vector<std::string>{} : p.wrap(l.below, 13, room);
+    float w = asks ? 400 * s : over_ ? 330 * s : 0;
+    for (auto& q : head) w = std::max(w, p.t.width(q, {14 * s, 0, 0, 0, Text::Typewriter}));
+    for (auto& q : under) w = std::max(w, p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}));
+    w += 34 * s;
+    const float x = std::floor(p.v.w / 2 - w / 2), top = (wire_.empty() ? 50 : 118) * s;
+    const Rect r{x, top, x + w, top + (18 + 17 * float(head.size() + under.size()) + (there ? 0 : 36)) * s};
+    const Laid laid = lay(p, 31);
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 31);
+    p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kBlue);
+    hots_.push_back({r, {}, {}, "lead"});
+    float y = top + 18 * s;
+    for (auto& q : head) p.type(x + 16 * s, y, q, 14), y += 17 * s;
+    for (auto& q : under) p.sign(x + 16 * s, y, q, 13, kBlue), y += 17 * s;
+    if (there) return;
+    y -= 4 * s;
+    auto at_ = [&](float from, float wide) { return Rect{x + (16 + from) * s, y, x + (16 + from + wide) * s, y + 24 * s}; };
+    if (asks) {
+        button(p, at_(0, 124), "Take me there", 0, true, [this, &g] { leadYes(*view_, g); }, kBlue, "lead:yes");
+        button(p, at_(132, 124), "Leave it to them", 0, false, [this, &g] { sound::play(sound::Cue::Slide), leadNo(g); }, kInk, "lead:no");
+        button(p, at_(272, 108), "Do not ask", 0, false, [this, &g] { leadOn_ = false, leadNo(g), writeSettings(g); }, kFaint, "lead:never");
+    } else {
+        if (backDist_ > 0) button(p, at_(0, 164), "Back to where I was", 0, true, [this, &g] { lead_.stage = Leading::Quiet, goBack(g); }, kBlue, "lead:back");
+        button(p, at_(backDist_ > 0 ? 172 : 0, 90), "Good", 0, false, [this] { lead_.stage = Leading::Quiet; }, kInk, "lead:good");
+    }
+}
+}  // namespace ui

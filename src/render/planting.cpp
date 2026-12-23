@@ -35,6 +35,9 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
         if (k >= map::Lot && k <= map::Villa && houses_[k][r].empty()) add(pack, std::string(info.name) + "_Polish", houses_[k][r]);      // until each region has its own
         found += houses_[k][r].size();
     }
+    for (size_t r = 0; r < world.regions.size() && r < 64; ++r) { ruins_[r].clear(); for (auto& s : world.regions[r].stems) if (ruins_[r].empty()) add(pack, "Bunker_" + s + "_Ruin", ruins_[r]); }
+    // Until the pack has broken bunkers another shell of concrete stands for them, at half its size.
+    if (const int m = pack.find("ControlTower_Ruin_1"); m >= 0) for (auto& r : ruins_) if (r.empty()) r = {uint32_t(m)}, fit_[size_t(m)] = 0.5f;
     marks_.clear();
     for (auto& m : world.landmarks) marks_.push_back(m.bridge ? -1 : pack.find(m.model));
     fixtures_.clear();
@@ -69,6 +72,7 @@ int Planting::modelOf(const map::Thing& t, int many, float& fit) const {
     fit = 1;
     if (t.kind == map::Fixture) return t.region < fixtures_.size() ? fixtures_[t.region] : -1;
     if (t.kind == map::Monument) return t.variant < marks_.size() ? marks_[t.variant] : -1;
+    if (t.kind == map::Bunker && t.state & 1) if (const auto& of = ruins_[std::min<uint32_t>(t.region, 63)]; !of.empty()) { const uint32_t m = pick(of, uint32_t(t.variant) << 16); fit = fit_[m]; return int(m); }
     const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many < 4 * kMany ? Small_ : many >= kMany ? Wood : Field];
     if (of.empty()) return -1;
     const uint32_t m = pick(of, uint32_t(t.variant) << 16 | uint32_t(t.x & 0xff) << 8 | (t.y & 0xff));

@@ -120,6 +120,7 @@ COLUMNS = {
     "forts_years": "nation line section lat lon lat2 lon2 date class planned finished begun workers note source confidence",
     "officers": "nation date kind officers ncos men schools_a_year source confidence note",
     "mobilise": "nation start wave days divisions men_from source confidence note",
+    "purge_effect": "from until staffs source confidence note",
     "purge_1937": "rank in_1936 shot died_in_prison suicides came_back victims source confidence note",
     "spain_armies": "side date men volunteers formations aircraft tanks guns source confidence note",
     "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost needs source confidence note",
@@ -368,6 +369,7 @@ def check(m):
                 d["guns"] += int(v)
         d["cars" if r["branch"] == "ArmouredCar" else "tanks"] = sum(int(v) for k, v in re.findall(r"([^:,]+):(\d+)", r["vehicles"]) if not k.endswith("carrier"))
         brings[n] = d
+    types.update({r["type"]: r for r in table("division_types_1936", True)})
     layout = {}
     for r in table("company_layout", True):
         w = f"layout of {r['type']}, {r['company_type']}"
@@ -526,7 +528,7 @@ def check_attached(m, units, day=""):
                 errors.append(f"{w}: companies {x!r}")
                 continue
             q = COMPANIES[n]
-            if not r["type"].startswith({"Germany": "German", "Poland": "Polish", "France": "French", "Soviet Union": "Soviet"}.get(q["nation"], "?")):
+            if not r["type"].startswith({"Germany": "German", "Poland": "Polish", "France": "French", "Soviet Union": "Soviet", "United Kingdom": "British", "Italy": "Italian", "Spain": "Spanish"}.get(q["nation"], "?")):
                 errors.append(f"{w}: {n} is of {q['nation']}")
             for arm, text in (("tanks", q["vehicles"] if q["branch"] in ("Tank", "Tankette", "ArmouredCar") else ""), ("guns", ",".join(g for g in q["weapons"].split(",") if g[:1].isdigit() and "mm mortars" not in g))):
                 made[arm] = made.get(arm, 0) + int(c) * sum(int(g.rsplit(":", 1)[1]) for g in text.split(",") if g)
@@ -1028,7 +1030,7 @@ def check_growth(units, units36):
             if k in last and last[k][0] < r["date"] and last[k][1] > v["finished"][1]:
                 errors.append(f"{w}: fewer finished than on {last[k][0]}")
             last[k] = r["date"], v["finished"][0]
-    for name, spans in (("officers", (("officers", 5e5), ("ncos", 5e5), ("men", 6e6), ("schools_a_year", 1.2e5))), ("mobilise", (("days", 250), ("divisions", 130)))):
+    for name, spans in (("officers", (("officers", 5e5), ("ncos", 5e5), ("men", 6e6), ("schools_a_year", 1.2e5))), ("mobilise", (("days", 400), ("divisions", 130)))):
         for r in table(name):
             w = f"{name}, {r['nation']} {r.get('date', r.get('start'))}"
             date(r, "date" if name == "officers" else "start", w)
@@ -1057,6 +1059,13 @@ def check_growth(units, units36):
         number(r, "lat", w, 35, 44), number(r, "lon", w, -10, 5)
         words(r, w, to="government rebels", confidence=" ".join(CONFIDENCE))
         sources_known(r, keys, w)
+    last = ""
+    for r in table("purge_effect"):
+        w = f"purge_effect {r['from']}"
+        date(r, "from", w), date(r, "until", w), number(r, "staffs", w, 0, 100), sources_known(r, keys, w)
+        if not last < r["from"] < r["until"]:
+            errors.append(f"{w}: the days do not follow one another")
+        last = r["until"]
     for r in table("purge_1937"):
         if sum(float(r[k]) for k in ("shot", "died_in_prison", "suicides", "came_back")) != float(r["victims"]):
             errors.append(f"purge, {r['rank']}: {r['victims']} victims are not the sum")
@@ -1597,7 +1606,7 @@ def words(row, where, **allowed):
             errors.append(f"{where}: {k} is {row[k]!r}")
 
 
-BOX = {"1936-01-01": (25, 72, -30, 60), "1938-10-01": (33, 56, -9, 25), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 57.5, -6, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+BOX = {"west": (42, 59, -6, 9), "1936-01-01": (25, 72, -30, 60), "1938-10-01": (33, 56, -9, 25), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 57.5, -6, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
 
 
 def inside(row, where, day="", lat="lat", lon="lon"):
@@ -1670,13 +1679,14 @@ def check_positions(units, keys, day=""):
         if r["unit"] not in where:
             errors.append(f"{w}: no such unit")
             continue
-        inside(r, w, day), inside(r, w, day, "target_lat", "target_lon")
+        box = day or ("west" if where[r["unit"]]["nation"] in ("France", "United Kingdom") else "")
+        inside(r, w, box), inside(r, w, box, "target_lat", "target_lon")
         number(r, "facing", w, 0, 359) if r["facing"] else None
         number(r, "width_km", w, 0, 170) if r["width_km"] else None
         for k in ("regiment", "battalion"):
             if r[k] and not re.fullmatch("[1-6]", r[k]):
                 errors.append(f"{w}: {k} is {r[k]!r}")
-        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison landing airborne", prepared="none field obstacles bunkers",
+        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison landing airborne works", prepared="none field obstacles bunkers",
               job=" line tanks guns scouts anti_tank engineers services", confidence=" ".join(CONFIDENCE))
         u = where[r["unit"]]
         d = km(float(r["lat"]), float(r["lon"]), float(u["lat"]), float(u["lon"]))

@@ -1,6 +1,6 @@
 # A war economy for each playable country
 
-Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France at war from September 1939, for its player** (`tools/nation/country_FR.py`, `data/countries/FR/economy`, `data/countries/economies.tsv`).
+Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France and Britain at war from September 1939, and France in peace from January 1936, for their player** (`tools/nation/country_FR.py`, `country_GB.py`, `data/countries/<ID>/economy`, `data/countries/economies.tsv`).
 
 **One engine, not two.** Step A is `nation::Economy`, the engine of Germany, on a small folder of data. A script makes that folder out of `accounts.tsv` and Germany's: what the accounts give (steel, coal, oil, currency, men, floors, stocks) takes the place of
 Germany's figure; what they do not give (steel in a rifle, months to build a plant, hands to a tonne) is physics or borrowed, and every borrowed row says `borrowed`. Step B replaces borrowed rows by the country's own, one table after another. So nothing built for A is thrown away, and
@@ -44,4 +44,42 @@ of its capital, by the capitals of its neighbours. `Economy::trades()`: it buys 
 
 **France, what is put in and what comes out.** Fitted to `accounts.tsv`: the shares of steel and floor, the floors and the workers of the first day. So that tanks, shells and aircraft of September 1939 to May 1940 are within a quarter of history says nothing about the engine. That output triples by May comes from workers who
 come back into the works month by month; history had that, and more shells in March than the books can follow. What counts (`test_economy`): without tankers half the petrol is gone by June, without Lorraine half the steel, and tanks put before all else are a tenth more.
-Weak: 90 of 160 rows of `start.tsv` are borrowed; stocks of oil and steel, field guns and shells before the war are ours.
+Weak: of 206 rows of `start.tsv` some 90 are borrowed and 97 ours or worked out by us (the report says so: `weak` in names.tsv); stocks of oil and steel, field guns and shells before the war are ours.
+
+**Britain, what is put in and what comes out.** Fitted to `accounts.tsv` and `accounts_more.tsv`: the shares of steel and floor, the floors and workers of the first day, and the part of the food that is paid in dollars (`free_food`), so that the gold is nearly gone by the end of 1940. 75 of 85 of these figures are within
+20 per cent, which says nothing about the engine; the great summer of aircraft of 1940 is a third too low even so. Lend-Lease comes by its date (row `invisibles_free`) and not by what Britain or America does. What counts (`test_economy`): without tankers the petrol goes, without its greatest steel region the steel,
+tanks before all else are more tanks, and people eat what comes in month by month. Weak: the yards know submarines only, so the ships Britain builds are steel without a number; 86 of 206 rows of `start.tsv` are borrowed.
+
+**France from 1 January 1936.** Put in, not found: the steel of each month (curve `market`, what the home market orders of the works), and the gold of the Bank (curve `invisibles_free`). Fitted: steel and floor by branch, so that tanks and aircraft of the years are there. Nothing of that says anything about the engine. New rules, for every country that has the rows:
+- `market`: before a war the works make what is ordered; the state's arms come on top. Credits for arms in 1936 lift the works a little out of the slump of 1938.
+- `week`, hours at the works (36 to 66, 48 is the measure): a bench stands still when its man goes home, of an hour less a fifth is made up (ours); mines and furnaces take more men instead, as long as there are men without work. An hour at home counts for civil life. Forty hours to the end instead of the decrees of November 1938: an eighth fewer aircraft in 1939.
+- `money`, what a unit of the money is worth in gold, thousandths of the first day: dearer than history's it sells less and drives gold out (`flight`), cheaper it brings both back and prices rise. A franc that is not devalued at all leaves next to nothing of the gold by September 1939. The measures are ours. The pages count in the francs of the month.
+Weak: shells in store of 1936 are found by nobody and are ours; the three armies' bookkeeping (what is spent, what is owed) is coarse; 104 of 263 rows are borrowed.
+
+**What the player's answers do to a dial.** A dial has a value that would hold by itself (history's of that day, or that of his own plan) and what his answers make of it until a day: `decree()` a value of its own, `tilt()` so many per cent of what holds without it, two of them one on top of the other. When the day comes nothing is written back. What he moves
+on the page and signs ends the answers to these dials. `week` and `money` are the government's: they follow history also for one who has his own plan. `dial()` tells both values.
+
+**A start in peace and its war.** Once war has come, on whatever day, the country takes the decisions of its own war from that day on (`Files::called`: ../choices_history.tsv), has the curves of trade of its war, and what the row `war_shifts` says of its floor: France worked one shift in peace (ours, 1.45). Beside the start of 1939, November 1939 to May 1940,
+a France begun in 1936 makes 4 per cent more steel, a fifth to a third fewer shells, as many tanks, up to two fifths more aircraft in winter; it has 7 per cent less gold. The shares of `war_shifts` and of the market of September 1939 were chosen while looking at that comparison.
+
+## How a country is added
+
+Done: Germany (1936, 1939), France (1936, 1939), Britain (1939). Next in this order: Britain 1936, Italy, the Soviet Union, Spain 1939 (Spain of 1936 cannot be begun). An hour or two each.
+
+1. **Read** `data/countries/<ID>/accounts.tsv` and `accounts_more.tsv` (keys in `ACCOUNTS.md`; read by a second person), `record.tsv`, `UNPROVED.md`. Nothing is guessed: what is not there is `ours` and says so.
+2. **Write** `tools/nation/country_<ID>.py` after `country_GB.py` (at war) or `country_FR36.py` (in peace); `country.py` has the pieces. It writes `data/countries/<ID>/economy/`, for a start in peace the folder `1936-01-01` below it. Never edit the written files. The order in which it pays to work: models with prices, what was made by month,
+   first day (stocks, works, floor, men), routes with their `sea` (data/oob/sea_routes.tsv; another country's name would tell him of its losses), curves, kinds of division, cohorts, decisions, history, names, record.
+3. **Fit** steel and floor: `out/economy --data data/countries/<ID>/economy [--start 1936-01-01] --fit`, then without `--fit` for the comparison. Set floors and workers of the first day so that most branches are within a fifth. A fit is a fit and counts among no marks. Look at `--series steel,ration,comfort,stock.coal,exchange,idle` to the end of the span: hunger, empty
+   stocks and a purse that overflows are the usual faults, and one can hide another (Britain's gold fitted until its hunger was mended).
+4. **Map**: `data/countries/<ID>/links.tsv` (kinds of division of data/oob, also those of 1936, and towns of each region; no hyphen in a town's name), a line in `economies.tsv` with `player`, the last column of `choose.tsv`.
+5. **Test**: add the ID to the loops in `test_economy.cpp` and `test_govern.cpp`, a script like `tools/dev/britain-test.txt`. A start in peace also runs into the war and is laid beside the start of 1939 (test "France's war out of 1936"). Read the whole report of a month in peace and in war as the player would: no sentence of another country's.
+6. **For everybody**: `always` in `economies.tsv`, by itself, with eight pairs of seeds: `out/peace --start 1939-09-01 --west 1940-05-10 --until 1940-09-01 --seed N --books`, `WW2_GAME` names a folder with another `data/`. Nobody attacks in the west without `--west`.
+
+**Traps.** A borrowed row that is physics and not size must not be scaled (ore in a tonne of steel). A curve keeps its last value for ever. A start in peace needs what holds in its war (`war.*` rows, `war_shifts`). `week` and `money` stand on no page. Names of files changed on one machine reach the other after some seconds. A slow day: `out/peace --slow 5` prints
+where the time of the next day goes.
+
+**What each still needs of the engine.** Britain: kinds of ship in place of `Warship` (agreed with navy: capital, cruiser, destroyer, escort, boat, merchant; a column `class` in designs.tsv, `finished()`, `yards()`; by the list come only ships laid down before the start), and its routes at the level of peace: they hold the imports of the war years, and navy's convoys now take the
+shortage of autumn 1939 off a second time (a third of its petrol in September). Lend-Lease as an act. Soviet Union: works of a region that move at the price of months; its camps are in no sum, the report says from the record what they carried. Italy: coal by sea, from 1940 by rail from Germany. Spain: debts, oil at one seller's pleasure, accounts by `side`.
+
+**Decisions first (the owner, 22 December).** Rather two or three questions a month whose result is seen soon than more rows. Proposal for Britain 1936, not agreed: fighters or bombers this quarter (seen: squadrons in three months); a shadow factory now or aircraft now; ship or division, what the yards and the Treasury give up for it; guns against aircraft for London or for the army;
+what is bought for dollars this month: machine tools, oil, aircraft; how fast the Territorials get weapons. Each is a `tilt()` for some months with its price beside it, and the page then shows by how much the month came out otherwise.

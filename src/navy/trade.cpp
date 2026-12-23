@@ -3,6 +3,7 @@
 #include "calendar.hpp"
 #include "map/weather.hpp"
 #include "navy.hpp"
+#include <bit>
 #include <cmath>
 
 namespace navy {
@@ -21,11 +22,13 @@ const char* words(Stop s) {
 // Convoys. Every so many departures of a route leave in one hour instead, in columns, as soon as convoys are ordered: those already on
 // their way finish it alone.
 double Navy::sails(const Convoy& c) const {
+    if (c.route == kTroops) { for (auto& v : voyages) if (v.id == c.number) return v.sails; return 1e9; }
     const Route& r = book->routes[size_t(c.route)];
     return (double(c.number) + part(mix(uint32_t(c.route) * 2 + c.back, 77))) * r.many() * kMonth / std::max(1, r.ships);
 }
 Pose Navy::station(const Convoy& c, double way, double port) const {
-    const Route& r = book->routes[size_t(c.route)];
+    const Route& r = line(c);
+    if (r.way.size() < 2) return {};
     const double at = c.back ? r.length - way : way;
     size_t i = size_t(std::upper_bound(r.along.begin(), r.along.end(), at) - r.along.begin());
     i = std::clamp<size_t>(i, 1, r.way.size() - 1);
@@ -46,11 +49,12 @@ Pose Navy::station(const Convoy& c, double way, double port) const {
     const double t = k / l, side = (c.back ? -port : port) * w;
     Pose o;
     o.x = p.first + (q.first - p.first) * t - std::sin(a) * side, o.y = p.second + (q.second - p.second) * t + std::cos(a) * side;
-    o.heading = float(c.back ? std::remainder(a + 3.141592653589793, 6.283185307179586) : a), o.speed = float(pace(c.route));
+    o.heading = float(c.back ? std::remainder(a + 3.141592653589793, 6.283185307179586) : a), o.speed = float(pace(c));
     return o;
 }
 bool Navy::guarded(const Convoy& c, double hours) const {
-    const Route& r = book->routes[size_t(c.route)];
+    const Route& r = line(c);
+    if (r.way.size() < 2) return false;
     const double way = made(c, hours), off = r.home != c.back ? r.length - way : way;       // from the end where the escorts lie
     return way > -3000 && way < r.length - 3000 && off < r.escorted;
 }
@@ -131,6 +135,7 @@ void Navy::merchants(Point p, double reach, double second, std::vector<Merchant>
             }
         }
     }
+    for (auto& v : voyages) if (v.leg != Voyage::Gathering) for (int i = 0; i < v.ships; ++i) if (!(v.sunk >> i & 1)) if (const Merchant m = steamer(v, i, hours); std::hypot(m.x - p.x, m.y - p.y) <= reach) out.push_back(m);
 }
 
 bool Navy::does(uint8_t nation, Conduct c) const {
@@ -178,15 +183,17 @@ Point Navy::hunting(const Shore& s, uint8_t nation, Point from) const {
 
 int Navy::flow(const std::string& id) const {
     if (book) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) if (book->routes[k].id == id) {
-        const Traffic& t = traffic[k];
-        const int sails = t.why == uint8_t(Stop::Ice) ? 1000 : t.open;
-        return t.passed > 0 ? int(int64_t(sails) * std::max(0, t.passed - t.sunk) / t.passed) : sails;
+        auto share = [&](size_t i) { const Traffic& t = traffic[i]; const int sails = t.why == uint8_t(Stop::Ice) ? 1000 : t.open; return t.passed > 0 ? int64_t(sails) * std::max(0, t.passed - t.sunk) / t.passed : int64_t(sails); };
+        int64_t all = share(k) * book->routes[k].ships, ships_ = book->routes[k].ships;
+        for (size_t i = k + 1; i < book->routes.size(); ++i) if (book->routes[i].id == id + "~") all += share(i) * book->routes[i].ships, ships_ += book->routes[i].ships;       // who sails there alone
+        return ships_ > 0 ? int(all / ships_) : int(share(k));
     }
     return -1;
 }
 
 bool Navy::prey(const Shore& s, uint8_t hunter, const Merchant& m) const {
     if (s.enemies(hunter, m.flag)) return true;
+    if (m.route >= int(book->routes.size())) return false;
     // A neutral bound for the enemy counts as his from the first weeks on, more and more; one that has nothing to do with him is let go.
     const Route& r = book->routes[size_t(m.route)];
     bool enemy = false;
@@ -196,68 +203,151 @@ bool Navy::prey(const Shore& s, uint8_t hunter, const Merchant& m) const {
 }
 
 void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who, int squadron) {
-    gone.push_back({m.route, m.number, hour, m.back}), ++traffic[size_t(m.route)].sunk;
+    if (m.route == kTroops) hit(m, c);
+    else gone.push_back({m.route, m.number, hour, m.back}), ++traffic[size_t(m.route)].sunk;
     losses.push_back({hour, m.flag, by, Kind::Merchant, m.tons, -1, uint8_t(c)});
+    // Her wireless says where it happened, and by what.
+    if (squadron >= 0 && squadrons[size_t(squadron)].kind == Kind::Submarine) for (size_t n = 1; n < known.size(); ++n) if (known[n].size() > size_t(squadron) && (foes_[by] >> n & 1)) { Sight& f = known[n][size_t(squadron)]; f.hour = hour, f.at = {int32_t(m.x), int32_t(m.y)}, f.ships = 1, f.kind = uint8_t(Kind::Submarine), f.flags = 0; }
     const Point at{int32_t(m.x), int32_t(m.y)};
     blows.push_back({c == Cause::Mine ? Blow::Mine : c == Cause::Torpedo ? Blow::Torpedoed : Blow::Hit, int16_t(second), -1, at});
     static const std::array<std::pair<const char*, const char*>, 16> peoples = {{{"United Kingdom", "British"}, {"Germany", "German"}, {"Norway", "Norwegian"}, {"Sweden", "Swedish"}, {"Denmark", "Danish"}, {"Netherlands", "Dutch"}, {"France", "French"}, {"Finland", "Finnish"}, {"Poland", "Polish"}, {"Greece", "Greek"}, {"Belgium", "Belgian"}, {"Italy", "Italian"}, {"Soviet Union", "Soviet"}, {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Spain", "Spanish"}}};
     std::string flag = m.flag ? book->nations[m.flag] : "";
     for (auto& [a, b] : peoples) if (flag == a) flag = b;
+    if (m.route == kTroops) {
+        for (auto& v : voyages) if (v.id == m.convoy) tell(second, at, m.flag, by, 2, "A steamer with troops of " + v.what.name + " is " + (c == Cause::Mine ? "lost on a mine " : "sunk by " + who + " ") + place(at), squadron);
+        return;
+    }
     tell(second, at, by, m.flag, 0, "A " + flag + (flag.empty() ? "" : " ") + "ship of " + std::to_string(m.tons / 100 * 100) + " tons " + (m.convoy >= 0 ? "in convoy " : "") + "is " + (c == Cause::Mine ? "lost on a mine " : "sunk by " + who + " ") + place(at), squadron);
 }
 
-int32_t Navy::convoyNear(Point at, double reach, std::string* name) const {
+std::vector<Navy::Sailing> Navy::convoys() const {
+    std::vector<Sailing> out;
+    for (int k = 0; k < int(book->routes.size()) && k < int(traffic.size()); ++k) {
+        const Route& r = book->routes[size_t(k)];
+        const int32_t since = traffic[size_t(k)].convoys;
+        if (since < 0 || !traffic[size_t(k)].open || r.ships <= 0) continue;
+        const double every = r.many() * kMonth / r.ships, whole = r.length / pace({k, 0, false}) / 3600;
+        for (bool back : {false, true}) for (int64_t n = int64_t((hour - whole) / every) - 2; n <= int64_t(hour / every) + 1; ++n) {
+            const Convoy c{k, n, back};
+            const double way = made(c, hour);
+            if (n < 0 || sails(c) < since || way < 0 || way > r.length || (r.leaves > 0 && r.home == back && way > r.leaves)) continue;
+            Sailing v;
+            v.name = r.names[back] + " to " + r.names[!back], v.at = station(c, way, 0), v.code = code(c), v.nations[0] = r.nations[0], v.nations[1] = r.nations[1];
+            for (int i = 0; i < r.many(); ++i) v.ships += int(mix(uint32_t(k) * 977 + back, uint32_t(n * r.many() + i)) % 1000) < traffic[size_t(k)].open;
+            for (auto& g : gone) v.ships -= g.route == k && g.back == back && g.number / r.many() == n;
+            for (auto& q : squadrons) if (q.sea() && q.task.order == Order::Escort && q.task.squadron == v.code) v.escorts += fit(q);
+            if (v.ships > 0) out.push_back(std::move(v));
+        }
+    }
+    for (auto& y : voyages) if (y.leg == Voyage::Sailing) {
+        const Convoy c{kTroops, y.id, false};
+        Sailing v;
+        v.name = y.what.name, v.at = station(c, std::clamp(made(c, hour), 0.0, y.line.length), 0), v.code = code(c), v.nations[0] = y.what.nation, v.ships = y.ships - std::popcount(y.sunk);
+        for (auto& q : squadrons) if (q.sea() && q.task.order == Order::Escort && q.task.squadron == v.code) v.escorts += fit(q);
+        out.push_back(std::move(v));
+    }
+    return out;
+}
+bool Navy::ours(const Shore& s, uint8_t nation, const Convoy& c) const {
+    if (c.route == kTroops) { for (auto& v : voyages) if (v.id == c.number) return s.allied(nation, v.what.nation); return false; }
+    if (c.route < 0 || c.route >= int(book->routes.size())) return false;
+    for (uint8_t o : book->routes[size_t(c.route)].nations) if (o && s.allied(nation, o)) return true;
+    return false;
+}
+int32_t Navy::convoyNear(Point at, double reach, uint64_t friends, std::string* name) const {
     std::vector<Merchant> near;
     merchants(at, reach, 0, near);
     const Merchant* best = nullptr;
-    for (auto& m : near) if (m.convoy >= 0 && (!best || std::hypot(m.x - at.x, m.y - at.y) < std::hypot(best->x - at.x, best->y - at.y))) best = &m;
+    auto known_ = [&](const Merchant& m) {                      // only his own side's: where the enemy's are nobody has told him
+        if (m.route == kTroops) { for (auto& v : voyages) if (v.id == m.convoy) return bool(friends >> v.what.nation & 1); return false; }
+        const auto& n = book->routes[size_t(m.route)].nations;
+        return (n[0] && (friends >> n[0] & 1)) || (n[1] && (friends >> n[1] & 1));
+    };
+    for (auto& m : near) if (m.convoy >= 0 && known_(m) && (!best || std::hypot(m.x - at.x, m.y - at.y) < std::hypot(best->x - at.x, best->y - at.y))) best = &m;
     if (!best) return 0;
+    if (best->route == kTroops) { if (name) for (auto& v : voyages) if (v.id == best->convoy) *name = "the troopships of " + v.what.name; return code({kTroops, best->convoy, false}); }
     if (name) *name = "the convoy from " + book->routes[size_t(best->route)].names[best->back] + " to " + book->routes[size_t(best->route)].names[!best->back];
     return code({best->route, best->convoy, best->back});
 }
 std::string Navy::convoyed(const Squadron& q) const {
     if (q.task.order != Order::Escort || q.task.squadron >= -1) return "";
     const Convoy c = convoy(q.task.squadron);
+    if (c.route == kTroops) { for (auto& v : voyages) if (v.id == c.number) return "the troopships of " + v.what.name; return ""; }
     const Route& r = book->routes[size_t(c.route)];
     return "a convoy from " + r.names[c.back] + " to " + r.names[!c.back];
 }
 
+double Navy::overland(const Shore& s, uint8_t nation, Point a, Point b) const {
+    const int n = int(apart(a, b) / 40000);
+    double d = 0;
+    for (int i = 1; i < n; ++i) {
+        const Point p{int32_t(a.x + (double(b.x) - a.x) * i / n), int32_t(a.y + (double(b.y) - a.y) * i / n)};
+        if (!book->water.sea(book->water.at(p))) if (const uint8_t o = s.owner(p); o && !s.lets(nation, o)) d += 40000;
+    }
+    return d;
+}
+
+double Navy::farther(int port, Point p, uint64_t shut) const {
+    const int w = book->water.nearest({int32_t(std::lround(p.x / 40000.0) * 40000), int32_t(std::lround(p.y / 40000.0) * 40000)}, 12);
+    if (w < 0) return 1e9;
+    const auto [i, fresh] = far_.try_emplace({port, w, shut}, 1e9);
+    if (!fresh) return i->second;
+    const Port& e = book->ports[size_t(port)];
+    Water::Ship a;
+    a.shut = shut;
+    const auto way = book->water.way(e.lane.empty() ? e.at : e.lane.front(), book->water.middle(w), a);
+    if (way.size() < 2) return i->second;
+    double d = 0;
+    for (size_t k = 0; k + 1 < way.size(); ++k) d += apart(way[k], way[k + 1]);
+    return i->second = d;
+}
+
 void Navy::escorts(const Shore& s) {
-    // The convoys proper first; colliers and the like have what is left.
+    // Finds one more squadron for a convoy that needs it: ours, idle, sound, the nearest; sloops and old destroyers before the fleet's.
+    auto send = [&](const Convoy& c, const uint8_t (&nations)[2], int most, double near) {
+        int has = 0;
+        for (auto& q : squadrons) has += q.task.order == Order::Escort && q.task.squadron == code(c);
+        if (has >= most) return;
+        const Route& r = line(c);
+        const Pose m = station(c, std::clamp(made(c, hour + 8), 0.0, r.length), 0);
+        const Point meet{int32_t(m.x), int32_t(m.y)};
+        int best = -1;
+        double far = has ? near : 480000;
+        std::vector<std::pair<double, int>> some;               // by the straight line
+        for (int j = 0; j < int(squadrons.size()); ++j) {
+            const Squadron& q = squadrons[size_t(j)];
+            if (q.held || q.port < 0 || q.task.order != Order::Stay || q.nextIn >= 0 || hour < q.rest || !(q.kind == Kind::Escort || q.kind == Kind::Destroyer || q.kind == Kind::TorpedoBoat) || !fit(q) || knots(q, true) < 14) continue;
+            bool ours = false;
+            for (uint8_t o : nations) ours |= o && s.war(q.nation) && s.allied(q.nation, o);
+            if (!ours || miles(q) < 900) continue;
+            bool sound = true;
+            for (int i : q.ships) sound &= !ships[size_t(i)].fit() || (ships[size_t(i)].hull > 800 && ships[size_t(i)].engine > 750);
+            if (const double d = apart(book->ports[size_t(q.port)].at, meet) + (q.kind == Kind::Escort ? 0 : knots(q, true) > 35 ? 180000 : 60000); sound && d < far) some.push_back({d, j});
+        }
+        std::sort(some.begin(), some.end());
+        for (auto& [d, j] : some) if (d < far) {                // a straight line from Glasgow to the Forth is short, the way by sea leads round Scotland
+            const Squadron& q = squadrons[size_t(j)];
+            const double extra = d - apart(book->ports[size_t(q.port)].at, meet), way = extra + farther(q.port, meet, shut(s, q.nation));
+            if (way < far) far = way, best = j;
+        }
+        if (best < 0) return;
+        Squadron& q = squadrons[size_t(best)];
+        q.task = {}, q.task.order = Order::Escort, q.task.squadron = code(c), q.why = int16_t(Why::Trade), q.task.from = has;
+    };
+    // Troops before all else; then the convoys proper; colliers and the like have what is left.
+    for (auto& v : voyages) if (v.leg == Voyage::Sailing || (v.leg == Voyage::Loading && v.sails - hour <= 12)) { const uint8_t n[2] = {v.what.nation, 0}; send({kTroops, v.id, false}, n, 2, 400000); }
     for (int turn = 0; turn < 2 * int(book->routes.size()); ++turn) {
         const int k = turn % int(book->routes.size());
         const Route& r = book->routes[size_t(k)];
         if ((r.kind == Route::Convoy || r.kind == Route::Ocean) != (turn < int(book->routes.size()))) continue;
         const int32_t since = traffic[size_t(k)].convoys;
         if (since < 0 || !traffic[size_t(k)].open) continue;
-        const double every = r.many() * kMonth / std::max(1, r.ships), whole = r.length / pace(k) / 3600;
+        const double every = r.many() * kMonth / std::max(1, r.ships), whole = r.length / pace({k, 0, false}) / 3600;
         for (bool back : {false, true}) for (int64_t n = int64_t((hour - whole) / every) - 1; n <= int64_t((hour + 12) / every) + 1; ++n) {
             const Convoy c{k, n, back};
             if (n < 0 || sails(c) < since) continue;
             // They are sent when it is about to leave, or will soon be where they go out to meet it.
-            const bool sets = guarded(c, hour + 10) && (!guarded(c, hour) || made(c, hour) < 60000);
-            if (!sets) continue;
-            int has = 0;
-            for (auto& q : squadrons) has += q.task.order == Order::Escort && q.task.squadron == code(c);
-            if (has >= 2) continue;
-            const Pose m = station(c, std::clamp(made(c, hour + 8), 0.0, r.length), 0);
-            const Point meet{int32_t(m.x), int32_t(m.y)};
-            int best = -1;
-            double far = has ? 120000 : 480000;
-            for (int j = 0; j < int(squadrons.size()); ++j) {
-                const Squadron& q = squadrons[size_t(j)];
-                if (q.held || q.port < 0 || q.task.order != Order::Stay || q.nextIn >= 0 || hour < q.rest || !(q.kind == Kind::Escort || q.kind == Kind::Destroyer || q.kind == Kind::TorpedoBoat) || !fit(q) || knots(q, true) < 14) continue;
-                bool ours = false;
-                for (uint8_t o : r.nations) ours |= o && s.war(q.nation) && s.allied(q.nation, o);
-                if (!ours || miles(q) < 900) continue;
-                bool sound = true;
-                for (int i : q.ships) sound &= !ships[size_t(i)].fit() || (ships[size_t(i)].hull > 800 && ships[size_t(i)].engine > 750);
-                // Sloops and old destroyers before the fleet's; and none that has just come in.
-                if (const double d = apart(book->ports[size_t(q.port)].at, meet) + (q.kind == Kind::Escort ? 0 : knots(q, true) > 35 ? 180000 : 60000); sound && d < far) far = d, best = j;
-            }
-            if (best < 0) continue;
-            Squadron& q = squadrons[size_t(best)];
-            q.task = {}, q.task.order = Order::Escort, q.task.squadron = code(c), q.why = int16_t(Why::Trade), q.task.from = has;
+            if (guarded(c, hour + 10) && (!guarded(c, hour) || made(c, hour) < 60000)) send(c, r.nations, 2, 120000);
         }
     }
 }
@@ -266,9 +356,12 @@ bool Navy::shepherd(const Shore& s, int k) {
     Squadron& q = squadrons[size_t(k)];
     if (q.task.order != Order::Escort || q.task.squadron >= -1) return false;
     const Convoy c = convoy(q.task.squadron);
-    const bool there = c.route < int(book->routes.size()) && traffic[size_t(c.route)].convoys >= 0 && traffic[size_t(c.route)].open;
-    if (!there || (!guarded(c, hour) && !guarded(c, hour + 12)) || (q.sea() && guarded(c, hour) && !guarded(c, hour + 1))) { q.task = {}, q.why = int16_t(Why::Home); if (q.sea()) sail(s, k); return false; }
-    const Route& r = book->routes[size_t(c.route)];
+    const bool there = c.route == kTroops ? line(c).way.size() > 1 : c.route < int(book->routes.size()) && traffic[size_t(c.route)].convoys >= 0 && traffic[size_t(c.route)].open;
+    // Who has been ordered to it by hand goes out to where its escort begins, however far that is; the staffs send somebody when it is near.
+    bool soon = guarded(c, hour) || guarded(c, hour + 12);
+    for (int h = 2; q.held && !soon && h <= 62; h += 4) soon = guarded(c, hour + h);
+    if (!there || !soon || (q.sea() && guarded(c, hour) && !guarded(c, hour + 1))) { q.task = {}, q.why = int16_t(Why::Home); if (q.sea()) sail(s, k); return false; }
+    const Route& r = line(c);
     // The first ones go ahead of it, the others on its side towards the enemy's coast, or what is taken for it.
     const double side = q.task.from ? (r.columns * 0.5 * kColumns + 900) : 0, ahead = q.task.from ? -600 : 1500;
     auto place = [&](double hours) { return station(c, std::clamp(made(c, hours) + ahead, 0.0, r.length), side); };
@@ -381,12 +474,16 @@ void Navy::submarines(const Shore& s) {
             const Convoy c{m.route, m.convoy, m.back};
             if (std::find(told.begin(), told.end(), code(c)) != told.end()) continue;
             told.push_back(code(c));
-            const Route& r = book->routes[size_t(c.route)];
-            const double middle = r.many() / r.columns * kAstern * 0.5;
+            const Route& r = line(c);
+            const double middle = size(c) / std::max<int>(1, r.columns) * kAstern * 0.5;
             const Pose now = station(c, std::clamp(made(c, hour + 0.5) - middle, 0.0, r.length), 0), was = station(c, std::clamp(made(c, hour - 0.5) - middle, 0.0, r.length), 0);
             if (std::hypot(now.x - p.x, now.y - p.y) > many || std::hypot(was.x - p.x, was.y - p.y) <= many || !prey(s, q.nation, m)) continue;
             int by = 0;                                         // ships that watch over it
             for (auto& e : squadrons) if (e.sea() && e.task.order == Order::Escort && e.task.squadron == code(c) && std::hypot(along(e, e.gone).x - now.x, along(e, e.gone).y - now.y) < 20000) by += fit(e);
+            // Who has sunk a ship or was seen is on the Admiralty's chart, and convoys are led round the place for some days. Half of them get clear [ours].
+            uint8_t whose = 0;
+            for (uint8_t n : r.nations) if (n && s.enemies(q.nation, n)) whose = n;
+            if (const auto& files = known[whose]; size_t(k) < files.size() && files[size_t(k)].hour >= 0 && hour - files[size_t(k)].hour < 96 && apart(files[size_t(k)].at, here) < 200000 && chance(k, 129, m.convoy) < 0.5f) continue;
             if (ocean) tell(second, here, q.nation, m.flag, 0, a_.name + " sights a convoy " + place(here), k, boat, true);
             if (chance(k, 121, m.convoy + m.route * 7) > kConvoy * (under ? kCoast / kOpen : 1) * (1 - std::min(0.6f, 0.12f * float(by)))) continue;
             // From one place two of its ships can be fired at, seldom more, before it is past.
@@ -427,7 +524,7 @@ void Navy::prowl(const Shore& s) {
         const Route& r = book->routes[std::min(book->routes.size() - 1, size_t(chance(g.group, 140) * float(book->routes.size())))];
         if (r.way.size() < 2) continue;
         const Point p = r.way[std::min(r.way.size() - 1, size_t(chance(g.group, 141) * float(r.way.size())))];
-        if (apart(p, g.at) > g.reach * 1000.0 || dark(p, 1800) || sight(p, hour) < 8000) continue;
+        if (apart(p, g.at) > g.reach * 1000.0 || dark(p, 1800) || sight(p, hour) < 8000 || overland(s, g.nation, g.at, p) > kDeep) continue;
         near.clear(), merchants(p, 30000, 1800, near);
         int left = std::min<int>(g.planes, 9);
         for (const Merchant& m : near) {
@@ -440,16 +537,17 @@ void Navy::prowl(const Shore& s) {
 }
 
 void Navy::trade(const Shore& s) {
+    for (int n = 0; n < kNations; ++n) { foes_[size_t(n)] = s.foes[size_t(n)]; for (int o = 0; o < kNations; ++o) if (s.foes[size_t(o)] >> n & 1) foes_[size_t(n)] |= 1ull << o; }
     if (book->routes.empty()) return;
     // Every morning what the day has cost the merchant navy of each country, and what its submarines and mines report.
     if (hour % 24 == 7) {
-        std::array<std::pair<int, int>, kNations> lost{}, taken{};
+        std::array<std::pair<int, int>, kNations> lost{}, taken{}, bombed{};
         for (size_t i = losses.size(); i-- > 0 && losses[i].hour >= hour - 24;) if (const Loss& l = losses[i]; l.kind == Kind::Merchant) {
             ++lost[l.nation].first, lost[l.nation].second += l.tons;
-            if (l.by && l.cause != uint8_t(Cause::Mine)) ++taken[l.by].first, taken[l.by].second += l.tons;
+            if (l.by && l.cause != uint8_t(Cause::Mine)) { auto& t = (l.cause == uint8_t(Cause::Bombs) ? bombed : taken)[l.by]; ++t.first, t.second += l.tons; }
         }
-        auto say = [&](int n, const std::pair<int, int>& v, const char* what) { if (v.first) tell(0, {}, uint8_t(n), 0, 1, what + std::to_string(v.first) + (v.first > 1 ? " ships, " : " ship, ") + std::to_string((v.second + 50) / 100 * 100) + " tons, since yesterday", -1, -1, true); };
-        for (int n = 1; n < kNations; ++n) say(n, lost[size_t(n)], "Lost of our merchant navy: "), say(n, taken[size_t(n)], "Our submarines and raiders report sunk: ");
+        auto say = [&](int n, const std::pair<int, int>& v, const char* what) { if (v.first) tell(0, kNowhere, uint8_t(n), 0, 1, what + std::to_string(v.first) + (v.first > 1 ? " ships, " : " ship, ") + std::to_string((v.second + 50) / 100 * 100) + " tons, since yesterday", -1, -1, true); };
+        for (int n = 1; n < kNations; ++n) say(n, lost[size_t(n)], "Lost of our merchant navy: "), say(n, taken[size_t(n)], "Our submarines and raiders report sunk: "), say(n, bombed[size_t(n)], "Our aircraft report sunk at sea: ");
     }
     if (hour % 24 == 0 || hour == s.first()) {
         std::erase_if(gone, [&](const Gone& g) { return hour - g.hour > 24 * 40; });
@@ -489,8 +587,9 @@ void Navy::trade(const Shore& s) {
                 else if (t.convoys < 0) t.convoys = std::max(since, hour);
             }
             // At first ships wait for orders and for convoys: "merchant shipping traffic is at a low level", B.d.U. early in September 1939, "it will rise again about the
-            // beginning of October". How low is ours.
-            if (r.convoys >= 0) for (uint8_t n : r.nations) if (n && n < shared_.size() && s.war(n) && shared_[n].war >= 0 && hour - shared_[n].war < 28 * 24 && open == 1000) stop(600, Stop::Danger);
+            // beginning of October". Britain's imports were 2.8 million tons in September 1939, 3.1, 3.5, 3.7 and 3.8 in January, of some 4.6 in peace (Hancock and Gowing, British War
+            // Economy, chapter 4): so 600 of 1000 at first and two more each day, to 900, on the ocean; along the coast four weeks of it. Fitted to those five months.
+            if (r.convoys >= 0) for (uint8_t n : r.nations) if (n && n < shared_.size() && s.war(n) && shared_[n].war >= 0) stop(r.kind == Route::Ocean ? std::min(900, 600 + (hour - shared_[n].war) / 12) : hour - shared_[n].war < 28 * 24 ? 600 : 1000, Stop::Danger);
             // Many losses, and owners and crews stay at home for a while.
             if (t.passed > 40 && t.sunk * 100 > t.passed * 12) stop(500, Stop::Danger);
             t.passed += r.ships * open / 1000 * 2 / 30, t.open = int16_t(open), t.why = uint8_t(why);
@@ -513,15 +612,17 @@ void Navy::trade(const Shore& s) {
             const double over = 0.7 * std::min(1.0, l / 7000);
             // A contact mine is struck by a hull of 16 m and what drags at it; a magnetic one on the bottom goes off some ten metres to either side as well. Ours, from the size of ships.
             const double strikes = 1 - std::pow(1 - std::min(0.5, (f.magnetic ? 36 : 20) / l), int(f.left));
-            // A danger that is known is marked and gone round. The few that stray into it are ours, by the fields of autumn 1939 of which it is told what each of them sank:
+            // A danger that is known is marked and gone round; what cannot be swept for months has buoys and a channel of its own after some days. The few that stray into it are ours, by the fields of autumn 1939 of which it is told what each of them sank:
             // submarines' fields of about nine mines one ship in the mean, none to four; destroyers' of 60 to 290 between two and thirteen (naval-history.net). See out/navy, which prints them.
-            if (chance(m.number, 127, int(i)) > over * strikes * (!known ? 1 : f.magnetic ? 0.04 : 0.02)) continue;
+            if (chance(m.number, 127, int(i)) > over * strikes * (!known ? 1 : !f.magnetic ? 0.02 : hour - f.found < 72 ? 0.04 : 0.004)) continue;
             f.left = int16_t(f.left - 1), ++f.sunk;
-            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n;       // then they know, or think of a torpedo
+            if (f.magnetic && magnetic_ < 0) magnetic_ = hour;
+            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n, f.found = f.found < 0 ? hour : f.found;       // then they know, or think of a torpedo
             sink(m, f.nation, Cause::Mine, int(chance(m.number, 129, int(i)) * 3500), "");
         }
     }
     prowl(s);
+    voyaging(s);
     // Raiders beyond the map. Graf Spee took nine ships in three months, Deutschland two in two. Who is the weaker on the ocean raids, and the other's squadrons on the stations
     // of the Atlantic look for him: found in one of two hundred days by the ten or so that were there at the start, so by more of them sooner. Ours.
     auto atlantic = [&](int port) { const Port& p = book->ports[size_t(port)]; return p.station && p.at.x < 0; };

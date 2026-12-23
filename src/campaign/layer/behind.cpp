@@ -36,7 +36,7 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     if (!chart_) return;
     const bool hour = hour_ != c.hour;
     hour_ = c.hour;
-    g.things.clear();
+    g.things.clear(), g.elsewhere.clear();
     if (v.camera.dist > kNear) {                                // nobody could be seen
         std::lock_guard lock(mutex_);
         wanted_ = -1, ready_.clear(), stand_ = {}, x_ = 1e18;
@@ -65,6 +65,7 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     if (leapt_ || serving_) g.loading = true;                   // those shown are of another place
     if (stand_.now) g.stands.push_back(stand_);
     if (camps_) {
+        g.elsewhere = camps_->elsewhere;
         auto close = [&](deploy::Point p) { return std::fabs(p.x - v.camera.x) < kThings && std::fabs(p.y - v.camera.y) < kThings; };
         for (auto& t : camps_->things) if (close(t.at)) g.things.push_back({t.id, t.at.x, t.at.y, t.yaw, 0, 0, 0, t.name, t.nation});
         deploy::Flown f;

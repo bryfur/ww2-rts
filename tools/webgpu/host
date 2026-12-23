@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Put the browser build of this tree where others can play it: tools/webgpu/host MAPSET [--models PACK] [--to DIR]     (on the machine that serves it, after tools/dev/build-web)
+Makes DIR/<commit>/ with the page, data/, map/ and files.json, and turns DIR/current.caddy to it. The great files of the map are hard links and take no room; an old release stays
+until somebody deletes it, so whoever is playing goes on. DIR/Caddyfile says how it is served: the headers threads need, ranges, and everything under a release's own name kept by
+the browser for good, since it never changes. In front of it stands whatever has the certificate: WebGPU and shared memory exist only over https."""
+import argparse, json, os, pathlib, shutil, subprocess
+
+root = pathlib.Path(__file__).resolve().parents[2]
+a = argparse.ArgumentParser()
+a.add_argument("map", type=pathlib.Path)
+a.add_argument("--models", type=pathlib.Path, default=root / "out/assets/models.pack")
+a.add_argument("--to", type=pathlib.Path, default=pathlib.Path.home() / "ww2-web")
+a = a.parse_args()
+
+PIECES = ["europe.map", "europe.net"]                           # read by ranges
+WHOLE = ["europe.squares", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"]
+LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "europe.net.index.less": "europe.net"}       # tools/webgpu/less
+
+git = lambda *w: subprocess.run(["git", "-C", str(root), *w], capture_output=True, text=True, check=True).stdout.strip()
+name = git("log", "-1", "--format=%h") + "-" + a.map.name
+new, done = a.to / (name + ".new"), a.to / name
+if done.exists(): raise SystemExit(f"{done} is there already")
+if new.exists(): shutil.rmtree(new)
+(new / "map").mkdir(parents=True)
+for f in (root / "out/web").iterdir(): shutil.copy2(f, new / f.name)
+shutil.copytree(root / "data", new / "data")
+
+def take(f, to):
+    try: os.link(f, to)
+    except OSError: shutil.copy2(f, to)
+less = {k for k, of in LESS.items() if (a.map / "less" / k).is_file() and (a.map / "less" / k).stat().st_mtime >= (a.map / of).stat().st_mtime}
+for n in PIECES: take(a.map / n, new / "map" / n)
+for n in less: take(a.map / "less" / n, new / "map" / n)
+for n in WHOLE:
+    if n not in {LESS[k] for k in less} and (a.map / n).is_file(): take(a.map / n, new / "map" / n)
+shutil.copy2(a.models, new / "map" / "models.pack")
+some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file()]
+some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.name not in PIECES + ["models.pack", "europe.sky.parts"]]
+(new / "files.json").write_text(json.dumps(some))
+new.rename(done)
+
+(a.to / "Caddyfile").write_text("""{
+	admin off
+	auto_https off
+}
+:8080 {
+	root * /srv
+	header {
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		Cross-Origin-Resource-Policy same-origin
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	import /srv/current.caddy
+	@release path_regexp ^/[0-9a-f]+-map[0-9a-z]+/.
+	header @release Cache-Control "public, max-age=31536000, immutable"
+	@inside path *.caddy /Caddyfile
+	respond @inside 404
+	encode zstd gzip
+	file_server
+}
+""")
+(a.to / "current.caddy").write_text(f"redir / /{name}/ 302\n")
+print(f"{done}: {sum(f.stat().st_size for f in done.rglob('*') if f.is_file() and f.name not in PIECES) / 1e6:.0f} MB beside the map; {len(some)} small files, {sum(f['size'] for f in some) / 1e6:.0f} MB")

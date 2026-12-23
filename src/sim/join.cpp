@@ -53,6 +53,7 @@ bool Battle::move(Ground to, int32_t dx, int32_t dy) {
     for (Torn& t : torn) t.x += dx / Torn::kCell, t.y += dy / Torn::kCell;
     bursts.clear(), blown.clear();
     for (Bridge& b : bridges) b.x += dx, b.y += dy;
+    for (Bunker& b : bunkers) b.x += dx, b.y += dy;
     span();
     for (Event& e : events) if (e.x || e.y) e.x += dx, e.y += dy;
     for (Volley& v : volleys) if (v.spread) v.x += dx, v.y += dy;
@@ -107,6 +108,13 @@ bool Battle::absorb(Battle&& o) {
     if (rail.empty()) rail = std::move(o.rail);
     addTorn(torn, o.torn, 0, 0);
     add(o.bridges), span();
+    // The same work may be on the ground of both; two companies cannot have it.
+    for (Bunker& b : o.bunkers) on(b.holder, nc);
+    std::vector<int> in;
+    for (auto* v : {&bunkers, &o.bunkers}) for (const Bunker& b : *v) if (b.holder >= 0) in.push_back(b.holder);
+    add(o.bunkers);
+    std::sort(in.begin(), in.end()), in.erase(std::unique(in.begin(), in.end()), in.end());
+    for (const int i : in) house(i);
     for (size_t k = 0; k < std::size(tally); ++k) for (int s = 0; s < 2; ++s) tally[k].men[s] += o.tally[k].men[s], tally[k].machines[s] += o.tally[k].machines[s];
     for (size_t k = 0; k < std::size(besides); ++k) for (int d = 0; d < 2; ++d) besides[k].men[d] += o.besides[k].men[d], besides[k].machines[d] += o.besides[k].machines[d];
     changed();

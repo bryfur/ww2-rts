@@ -44,6 +44,7 @@ const Table& table() { static const Table t; return t; }
 std::vector<bool> made;                                         // by look: is there a model; empty: nobody has said
 }  // namespace
 
+bool (*wagonNamed)(const std::string&, uint16_t&, float&) = nullptr;
 uint16_t lookOf(const std::string& name, const std::string& nation, int day) {
     for (auto& l : table().lines) if (day >= l.from && day < l.until && name.find(l.part) != std::string::npos && (l.nation == "*" || nation.empty() || l.nation == nation) && (made.empty() || made[l.look])) return l.look;
     return 0;

@@ -121,7 +121,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         const double reach = v.camera.dist * 1.3 + 12e3;
         for (size_t i = 0; i < c.units.size(); ++i) {
             const campaign::Unit& u = c.units[i];
-            if (u.gone_() || u.cell < 0 || u.been.empty() || u.train == campaign::Rail::Riding) continue;
+            if (u.gone_() || u.cell < 0 || u.been.empty() || u.train == campaign::Rail::Riding || u.state == campaign::State::OnShip) continue;
             double x = gr.mapX(u.cell), y = gr.mapY(u.cell);
             if (u.next >= 0) x += (gr.mapX(u.next) - x) * u.gone / 1000, y += (gr.mapY(u.next) - y) * u.gone / 1000;
             double d = std::hypot(x - v.camera.x, y - v.camera.y);
@@ -171,7 +171,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
     const size_t wanted = next.size();
     for (auto& o : shows_) if (std::none_of(next.begin(), next.end(), [&](auto& q) { return q->unit == o->unit; })) {        // stays a little, in case he comes back
         const campaign::Unit& u = c.units[size_t(o->unit)];
-        if ((o->unwanted += v.dt) < 6 && !u.gone_() && o->away == fights(o->unit) && u.type == o->type && next.size() < std::max(wanted, kMost) + 8) next.push_back(o);
+        if ((o->unwanted += v.dt) < 6 && !u.gone_() && u.state != campaign::State::OnShip && o->away == fights(o->unit) && u.type == o->type && next.size() < std::max(wanted, kMost) + 8) next.push_back(o);
     }
     fought_.clear();
     for (auto& s : g.stands) if (s.fought) fought_.push_back(s);

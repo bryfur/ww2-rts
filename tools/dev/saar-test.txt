@@ -1,3 +1,4 @@
+# start: --front
 # As France: on the morning of 4 September he sends three divisions against the enemy at Saarbrücken. The staff says what it thinks of it, and they attack all the same. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war

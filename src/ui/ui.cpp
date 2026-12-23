@@ -17,6 +17,7 @@ void Ui::init(app::View& v, app::Game& g) {
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
+    g.onRun.push_back([this, &g] { everyHour(g); });
 }
 
 bool Ui::own(const app::Game& g, int i) {
@@ -162,7 +163,7 @@ void Ui::reset(app::View& v, app::Game& g) {
     }
     notes_.clear(), drafts_.clear(), first_.clear(), g.selected.clear(), known_.clear(), briefed_ = false;
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra", scroll_ = forceTop_ = 0;
+    spanAt_ = spanSent_ = -1, heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra" || (g.war && idOf(*g.war, g.nation) != "DE"), scroll_ = forceTop_ = 0;
     wire_.clear(), idle_.clear(), battle_ = key, briefing_ = false;
     tableSize_ = g.now() ? g.now()->companies.size() : 0, tableName_ = g.place, selection_.clear();
     if (!g.now()) return;
@@ -571,7 +572,8 @@ void Ui::watch(app::Game& g) {
         heardTick_ = e.tick;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {
@@ -581,9 +583,13 @@ void Ui::watch(app::Game& g) {
             if (own(g, e.company)) {
                 std::string text = e.text;                      // whose it is stands above the order of battle
                 if (text.starts_with(c.name)) text.replace(0, c.name.size(), Words::bare(g, c));
-                note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
+                const bool laid = text.find("at a bridge") != std::string::npos;
+                if (laid) text += ", " + words_.near(g, e.x, e.y);
+                if (laid) note(e.tick, text, 0, {g.scene.x + e.x, g.scene.y + e.y});
+                else note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
             }
-            else if (c.side != g.player && c.seen >= 600 && !late_) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
+            // Of the enemy's only what one can see, and that begins with his name: not what he does at a bridge.
+            else if (c.side != g.player && c.seen >= 600 && !late_ && e.text.starts_with(c.name) && e.text.find("at a bridge") == std::string::npos) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(c.name.size()), 1, at);
             continue;
         }
         const Battalion& n = b.battalions[size_t(e.battalion)];
@@ -673,6 +679,7 @@ void Ui::update(app::View& v, app::Game& g) {
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
 bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     view_ = &v;
+    if (stayHand(g, e)) return true;
     SDL_Window* w = SDL_GetWindowFromEvent(&e);
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
     switch (e.type) {
@@ -684,8 +691,8 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
-        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
-        return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
+        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine)) paintOn(v, g, at); else to_ = at; }
+        return drawing_ || (mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0);
     }
     case SDL_EVENT_MOUSE_BUTTON_DOWN: return mine_ = down(e.button.x * k, e.button.y * k, e.button.button, v, g);
     case SDL_EVENT_MOUSE_BUTTON_UP: return up(e.button.x * k, e.button.y * k, e.button.button, e.button.clicks, v, g);
@@ -740,6 +747,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         rightDown_ = false;
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
+        if (bridgeOrder(g, x, y)) return true;
         Spot at;
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];
@@ -770,6 +778,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (!boxing_) return onPaper_;
     boxing_ = false;
     bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
+    if (!moved_ && bridgeOpen(x, y)) return true;
     if (!moved_) {
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];
@@ -805,7 +814,12 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         return k != SDLK_F11;
     }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
+    if (end_) return k != SDLK_F11;                             // nothing goes on under the account: a war that began there would change it
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
+    if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
+    if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
+    if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
+    if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); return true; }
     if (k == SDLK_F8 && g.war && !modal() && begun_) { tonight_ = true, sound::play(sound::Cue::Paper); return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -886,16 +900,16 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     if (aloft_) {
-        warOverlay(p, g), lessonSlip(p, g), leaving(p);
+        warOverlay(p, g), lessonSlip(p, g), leadSlip(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }
     drawOthers(p, g);
-    if (g.now()) drawGrips(p, g), drawSelection(p, g);
-    clockSheet(p, g), traySheet(p, g);
+    if (g.now()) drawBridges(p, g), drawGrips(p, g), drawSelection(p, g);
+    clockSheet(p, g), traySheet(p, g), hudBar(p, g), hudViews(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;
-        telegram(p, g);
+        bridgeSlip(p, g), telegram(p, g);
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
             if (briefing_) briefSheet(p, g);
@@ -904,7 +918,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        lessonSlip(p, g), tag(p, g);
+        lessonSlip(p, g), leadSlip(p, g), tag(p, g);
         modals(p, g);
     }
     leaving(p);
@@ -952,6 +966,10 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (q.ok && free(q.x, q.y)) put("unit:" + c.name, q.x, q.y);
     }
     for (auto& k : words_.places) if (Pixel q = p.at({k.x, k.y}); q.ok && free(q.x, q.y)) put("place:" + k.name, q.x, q.y);
+    for (auto& k : spans_) if (const float x = (k.r.x0 + k.r.x1) / 2, y = (k.r.y0 + k.r.y1) / 2; free(x, y) && k.bridge < g.now()->bridges.size()) {
+        put(say("span:%zu", k.bridge), x, y);
+        put("span:" + words_.near(g, g.now()->bridges[k.bridge].x, g.now()->bridges[k.bridge].y), x, y);
+    }
     const auto fires = guns(g);
     if (artillery(g) && fire_ >= 0 && fire_ < int(fires.size()))
         if (Pixel q = p.at({g.scene.x + fires[size_t(fire_)].x, g.scene.y + fires[size_t(fire_)].y}); q.ok && free(q.x, q.y)) put("grip:fire", q.x, q.y);

@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
     if (!load(folder, f, error, start)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
     for (auto& h : held) { Policy p; if (!set(p, *f.data, h.first, h.second)) { std::fprintf(stderr, "unknown decision %s; --keys lists them\n", h.first.c_str()); return 2; } }
     if (keys) { for (auto& k : list(f.start, *f.data)) std::printf("%s\t%lld\n", k.first.c_str(), static_cast<long long>(k.second)); return 0; }
-    if (look) return fit(folder, f) ? 0 : 1;
+    if (look) return fit(std::ifstream(folder + "/" + start + "/choices_history.tsv") ? folder + "/" + start : folder, f) ? 0 : 1;
     if (wait < 1 << 30) {                                       // what trade and markets brought until then they go on bringing: the curves of the last month of peace
         std::erase_if(f.events, [&](auto& c) { return c.day >= wait; }), std::erase_if(f.choices, [&](auto& c) { return c.day >= wait; });
         const int infantry = f.data->type("infantry");

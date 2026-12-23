@@ -2,6 +2,7 @@
 // it does not matter who looked before, and that a battle finds them where they were seen. Needs the map: WW2_DATA or ~/ww2-data.
 //   test_deploy [--days N] [--every N] [--watch NAME] [--from DAY]
 #include "deploy.hpp"
+#include "fights.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <chrono>
@@ -272,6 +273,41 @@ int main(int argc, char** argv) {
         }
         check(gap < 2, "metres between where the battle left them and where they are seen after it", gap);
         check(leap <= 2001, "the longest step in the five hours after it, metres a minute", leap);
+    }
+    {   // The armies of 1 January 1936 have companies of their own year, and fight with them.
+        Campaign w;
+        battlefield::Layout then;
+        std::vector<std::string> n;
+        if (!readStart(files, world, ground, w, error, n, "1936-01-01") || !battlefield::readLayout(files.oob, w, then, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        std::map<std::string, int> lent;
+        for (size_t i = 0; i < w.units.size(); ++i) if (n.clear(), deploy::unfold(then, w, int(i), n); !n.empty()) ++lent[w.types[size_t(w.units[i].type)].id];
+        int own = 0;
+        for (auto& [name, k] : lent) for (auto* done : {"French", "British", "German", "Soviet", "Italian", "Spanish"}) own += name.rfind(done, 0) == 0;
+        printf("       1936: stand-ins for %zu types:", lent.size());
+        for (auto& [name, k] : lent) printf(" %s (%d);", name.c_str(), k);
+        puts("");
+        check(!own, "types of 1936 that fight with another army's companies though they have their own", own);
+        uint8_t by = 0, him = 0;
+        for (size_t i = 0; i < w.nations.size(); ++i) if (w.nations[i].name == "France") by = uint8_t(i); else if (w.nations[i].name == "Germany") him = uint8_t(i);
+        w.cabinets = {}, w.callUp(by, 9), w.callUp(him, 9);
+        Turn t;
+        t.hour = w.hour + 24 * 20, t.nation = by, t.against = him, t.what = Turn::Enter, t.text = "Attacks", t.choice = 1;
+        w.timeline.push_back(t);
+        std::vector<battlefield::Clash> met;
+        for (int h = 0; h < 24 * 40 && met.empty(); ++h) w.step(), met = battlefield::clashes(w, him);
+        check(!met.empty(), "hours after 1 January 1936 when France, sent into Germany, meets somebody", w.since());
+        if (!met.empty()) {
+            battlefield::Fights f(world, then);
+            const bool led = f.lead(w, met[0].attackers[0], w.hour * 60) > 0;
+            for (int h = 0; led && h < 3; ++h) f.until(w.hour * 60 + 60, 2), w.step(), f.hour(w);
+            std::map<std::string, int> there;
+            if (led && !f.list.empty()) for (auto& q : f.list[0].battle->companies) ++there[sim::types[q.type].name];
+            int early = 0;
+            printf("       in that battle:");
+            for (auto& [name, k] : there) printf(" %s (%d);", name.c_str(), k), early += name.find(", 1936") != std::string::npos ? k : 0;
+            puts("");
+            check(early > 5, "companies of 1936 in it", early);
+        }
     }
     check(c.hash() == before, "looking changes nothing");
     puts(faults ? "FAILED" : "passed");

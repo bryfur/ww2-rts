@@ -44,7 +44,10 @@ bool Campaign::caused(const std::string& needs) const {
     }
     if (what == "lost") {                                       // all of them destroyed, or under half their men
         std::istringstream ids(who);
-        for (std::string id; ids >> id;) for (auto& u : units) if (u.id == id && !u.gone_() && u.men * 2 >= u.start) return false;
+        for (std::string id; ids >> id;) {                      // one that has not been raised yet, or that this war does not know, nobody has lost
+            const auto u = std::find_if(units.begin(), units.end(), [&](const Unit& q) { return q.id == id; });
+            if (u == units.end() || (!u->gone_() && u->men * 2 >= u->start)) return false;
+        }
         return true;
     }
     return true;
@@ -156,6 +159,7 @@ void Campaign::arrivals() {
         const uint8_t there = owner[size_t(p.cell)];
         const bool sea = u.nation != there;                     // at home it goes by rail, two days ahead
         if (hour / 24 != p.hour / 24 - (sea ? 0 : 2)) continue;
+        if ((this->sea && this->sea.voyage(p.unit)) || waitsFor(p.unit) >= 0 || std::find(crossed_.begin(), crossed_.end(), p.unit) != crossed_.end()) continue;       // somebody sends it, or has sent it, by ship
         if (!u.inField() || u.state == State::Away || u.held || !war(u.nation) || !friends(u.nation, there) || nations[there].fallen || (!sea && hostileNear(u.cell, u.nation))) continue;
         if (!sea) {
             if (u.state == State::Mobilising) { if (int c = room(p.cell, u.nation); c >= 0) put(p.unit, c), u.target = c; }         // it forms up where it is needed

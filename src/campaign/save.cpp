@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'Q'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'j'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -102,6 +102,9 @@ template <class A> void Campaign::visit(A& a) {
     if (ships != bool(sea)) a.ok = false;                       // begun with navies, or without
     if (sea && a.ok) {
         std::vector<uint8_t> bytes;
+        a.list(voyageTo_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
+        a.list(waits_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
+        a.list(crossed_, [&](int32_t& v) { all(v); });
         if (!A::reading) bytes = sea.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !sea.load(bytes)) a.ok = false;
@@ -126,7 +129,7 @@ template <class A> void Campaign::visit(A& a) {
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.shut, p.hour, p.cell, p.next, p.gone); });
         a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
     });
-    a.runs2(changed), a.runs2(joined), a.list(grown, [&](int32_t& d) { a.number(d); });
+    a.runs2(changed), a.runs2(joined), a.list(grown, [&](int32_t& d) { a.number(d); }), a.list(hurried, [&](int16_t& d) { a.number(d); });
     a.words(left);
     a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
     a.list(airHqs, [&](AirHq& q) { a.text(q.id), a.text(q.name), a.text(q.commander), all(q.nation, q.parent, q.held, q.order.what, q.order.hq, q.order.cell); });
@@ -140,7 +143,8 @@ template <class A> void Campaign::visit(A& a) {
     a.list(guests, [&](Guest& g) { all(g.until, g.a, g.b); });
     a.list(deployments, [&](Deployment& d) { all(d.hour, d.nation, d.against), a.list(d.hqs, [&](int32_t& h) { a.number(h); }), a.list(d.place, [&](int32_t& c) { a.number(c); }); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
-    a.list(bridges, [&](Bridge& b) { all(b.id, b.cell, b.state, b.nation, b.mender, b.rail, b.dud, b.battle, b.length, b.delay, b.sure, b.work, b.since, b.fuse); });
+    a.list(bridges, [&](Bridge& b) { all(b.id, b.cell, b.state, b.nation, b.mender, b.rail, b.dud, b.battle, b.length, b.delay, b.sure, b.work, b.since, b.fuse, b.told); });
+    a.list(worn, [&](Worn& w) { all(w.id, w.x, w.y, w.since, w.stands, w.wire, w.mines, w.state); });
     a.list(shelled, [&](Shelled& t) {                           // packed: most cells saw a few shells of one kind
         std::vector<Shelled::Spot> spots;
         if (!A::reading) spots = *t.spots;                      // what was there before loading is not to shine through
@@ -211,6 +215,12 @@ bool Campaign::sound() const {
     for (auto& m : airMoves) ok &= m.wing >= 0 && size_t(m.wing) < wings.size() && on(m.cell);
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;
+    if (sea) {
+        for (auto& v : sea.voyages) ok &= v.what.cargo >= 0 && size_t(v.what.cargo) < units.size() && units[size_t(v.what.cargo)].nation == v.what.nation;
+        for (auto& l : sea.landed) ok &= l.cargo >= 0 && size_t(l.cargo) < units.size();
+    }
+    for (auto* pairs : {&voyageTo_, &waits_}) for (auto& [u, c] : *pairs) ok &= u >= 0 && size_t(u) < units.size() && on(c) && ground->land[size_t(c)];
+    for (int32_t u : crossed_) ok &= u >= 0 && size_t(u) < units.size();
     ok &= holders.empty() || holders.size() == 256;
     for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
@@ -222,6 +232,7 @@ bool Campaign::sound() const {
     }
     for (auto& k : claims) ok &= cell(k.cell) && k.nation < kNations;
     for (size_t i = 0; i < bridges.size(); ++i) ok &= on(bridges[i].cell) && bridges[i].state < Bridge::kStates && bridges[i].nation < kNations && bridges[i].mender < kNations && bridges[i].length >= 0 && (!i || bridges[i - 1].id < bridges[i].id);
+    for (size_t i = 0; i < worn.size(); ++i) ok &= worn[i].state < Worn::kStates && worn[i].stands > 0 && worn[i].stands <= 5000 && worn[i].wire >= 0 && worn[i].wire <= 1000 && worn[i].mines >= 0 && worn[i].mines <= 1000 && (!i || worn[i - 1].id < worn[i].id);
     for (size_t i = 0; i < shelled.size(); ++i) {
         const auto& t = *shelled[i].spots;
         ok &= on(shelled[i].cell) && (!i || shelled[i - 1].cell < shelled[i].cell);

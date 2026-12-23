@@ -184,12 +184,17 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     uint8_t whose[2] = {};
     for (auto& m : f.members) if (!whose[size_t(m.side)]) whose[size_t(m.side)] = c.units[size_t(m.unit)].nation;
     c.giveBack(f.battle->bridges, f.scene.x, f.scene.y, whose[0], whose[1], over);
-    if (over) return;
+    if (over) return c.wear(f.battle->bunkers);
     const auto camp = camps(c);
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
     c.lend(now, camp);
-    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.spared &= b.by == now[i].by, b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
+    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.spared >> int(b.by) & 1 ? -1 : b.fuse < 0 ? now[i].fuse : b.fuse;
+    // What the war has told the player of a bridge his side in the battle knows: one answer for diary, picture, slip and staffs.
+    int his = -1;
+    for (auto& m : f.members) if (his < 0 && c.player && c.friends(c.player, c.units[size_t(m.unit)].nation)) his = int(m.side);
+    if (his >= 0) for (auto& b : f.battle->bridges) if (b.state == sim::Bridge::Blown && !(b.known >> his & 1))
+        for (auto& w : c.bridges) if (w.id == b.id && w.state == Campaign::Bridge::Blown && c.knows(w, c.player)) b.known = uint8_t(b.known | 1 << his);
 }
 
 // The zones of the air war a battle lies in, and which of the theatre's sides one of its two is.
@@ -421,6 +426,7 @@ bool Fights::stage(const Campaign& c, Fight& f, const std::vector<int>& cells, c
     if (f.battle) f.battle->move(stage.ground, int32_t(std::lround(f.scene.x - at.x)), int32_t(std::lround(f.scene.y - at.y)));
     else f.battle = std::make_shared<sim::Battle>(), f.battle->ground = stage.ground;
     c.lend(stage.bridges, camps(c)), f.battle->add(stage.bridges), f.battle->span();
+    f.battle->add(battlefield::works(layout_, c, at.x, at.y, f.battle->ground.w * f.battle->ground.cell, f.battle->ground.h * f.battle->ground.cell));
     f.scene = at, f.battle->scene = f.tie.scene = name, f.tie.x = at.x, f.tie.y = at.y;
     return true;
 }

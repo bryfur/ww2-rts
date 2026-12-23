@@ -133,13 +133,20 @@ Decided decided(const Battle& b, Side his, bool won) {
     return d;
 }
 
+bool holds(const Battle& b, Side side, int32_t x, int32_t y) {
+    int at[2] = {}, near[2] = {};
+    for (const Company& c : b.companies) if (line(c) && c.men * 3 > c.start && (c.state == State::Ready || c.state == State::Stalled)) {
+        const float d = std::hypot(float(c.x) / 10 - float(x), float(c.y) / 10 - float(y));
+        at[c.side != side] += d < 900, near[c.side != side] += d < 2000;
+    }
+    return at[0] >= 1 && at[1] <= 1 && near[0] >= 5 && near[1] * 4 <= near[0];
+}
+
 Decided standing(const Battle& b, Side his, int since) {
     const Headquarters* h = nullptr;                            // the staff whose goal it is about: one that attacks before one that holds
     for (const Headquarters& q : b.headquarters) if (q.side == his && (!h || (q.mission == Mission::Attack && h->mission != Mission::Attack))) h = &q;
     if (!h) return {};
-    int at[2] = {};
-    for (const Company& c : b.companies) if (line(c) && c.men * 3 > c.start && (c.state == State::Ready || c.state == State::Stalled) && std::hypot(float(c.x) / 10 - float(h->goalX), float(c.y) / 10 - float(h->goalY)) < 900) ++at[c.side != his];
-    const bool attacks = h->mission == Mission::Attack, ours = attacks ? at[0] >= 3 && !at[1] : at[1] < 3 || at[0] > 0;
+    const bool attacks = h->mission == Mission::Attack, ours = attacks ? holds(b, his, h->goalX, h->goalY) : !holds(b, his == Side::Germany ? Side::Poland : Side::Germany, h->goalX, h->goalY);
     int turns = attacks == ours ? Decided::Place : 0, at_ = -1;                 // taken, or lost
     bool theirs = false;
     for (const Event& e : b.events) if (e.tick > since && e.battalion < 0 && e.side >= 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away"))) { turns |= Decided::Line, at_ = e.tick, theirs = e.side != int(his); break; }

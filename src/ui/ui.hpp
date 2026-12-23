@@ -461,6 +461,10 @@ private:
         int hands = 0, sent = 0;                                // Game::look.hands and .sent when he said yes
         std::shared_ptr<sim::Battle> fought;                    // the battle as it was last seen: what decided it is read from it when it is over
         int told = 0, asked = -1;                               // sim::Decided::Turn: what he has been told of already; the minute it was last looked at
+        int threw = 0, threwAt = -10000, hq = -1;               // times he was asked whether all are to go in, and the minute he was asked last; his division's staff in this battle
+        std::vector<int> thrown;                                // the battalions he sent, as long as he has not heard what became of them
+        int lost[2] = {};                                       // men of both sides, when he sent them
+        bool offer = false;                                     // the slip asks that
         bool open = false;                                      // the slip says how it stands, and the battle goes on
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;

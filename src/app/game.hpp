@@ -157,6 +157,7 @@ public:
     bool plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> cues = {});
     int planDelay(int battalion, const std::vector<sim::Task>& p) const;       // p: all its lines, those with a cue last
     // The guns' plan, whole: every fire of ours that is still to come or going on. Nothing new starts for kGunDelay minutes.
+    bool throwIn(int hq);                                       // everybody of this division who has not been in: sim::Battle::everybody()
     void guns(std::vector<sim::FireTask> fires);
     // The staff above the battalions. Off by default: its planning still makes the game stutter. With it on, before
     // startMokra(), it lays its options before the player (Headquarters::options), and adopt() takes one.

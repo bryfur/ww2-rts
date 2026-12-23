@@ -107,6 +107,8 @@ private:
     void enlist(campaign::Campaign& c, Job& job, const std::vector<int>& units);
     void build(const campaign::Campaign& c, Job& job);
     std::vector<Job> jobs_;
+    void decide(const campaign::Campaign&, Fight&), carry(campaign::Campaign&);
+    std::vector<std::pair<int, int>> won_;                      // division, square: decided in this hour's booking, carried out when the beaten one has left
     std::atomic<size_t> next_{0}, done_{0};
     std::vector<std::thread> pool_;                             // making fields
     // Hands for until(): asleep between calls, for a game asks for a minute at a time.

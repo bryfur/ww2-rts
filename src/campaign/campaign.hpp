@@ -630,6 +630,7 @@ public:
     void close(const Outcome& o);
     // How it stands in the middle: losses, spirit and places are booked, and the divisions stay in their battle.
     void book(const Outcome& o, bool back = false);
+    void moveIn(int unit, int cell);                            // whoever has won the square on the field takes it, if nobody of the other is left on it
     void giveWay(int unit);                                     // beaten, and out of its battle: back to the best square behind it, or it lays down its arms
     bool behindWalls(const Unit& u) const;
     int heart(const Unit& u) const;                             // the most cohesion it can have: less in a country being overrun, and shut in

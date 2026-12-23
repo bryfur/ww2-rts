@@ -44,6 +44,12 @@ bool Game::adopt(int hq, size_t option) {
     now_->adopt(hq, now_->headquarters[size_t(hq)].options[option]);
     return true;
 }
+bool Game::throwIn(int hq) {
+    if (settle) settle();
+    if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || now_->headquarters[size_t(hq)].side != player || !now_->throwIn(hq)) return false;
+    report("all in: " + now_->headquarters[size_t(hq)].name);
+    return true;
+}
 void Game::guns(std::vector<sim::FireTask> fires) {
     if (settle) settle();
     if (!now_) return;

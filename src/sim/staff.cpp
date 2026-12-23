@@ -706,6 +706,71 @@ void Battle::carryOut(int index, const Option& o) {
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
 }
 
+Option Battle::everybody(int index) const {
+    const Headquarters& h = headquarters[size_t(index)];
+    const bool holds = h.mission == Mission::Hold;
+    Option o;
+    struct Man { int n; float x, y; bool tanks; };
+    std::vector<Man> all;
+    float cx = 0, cy = 0;
+    for (int n : h.battalions) {
+        const Battalion& b = battalions[size_t(n)];
+        const Branch k = branchOf(*this, b);
+        if (b.held || !(k == Branch::Tank || foot(k)) || (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300)) continue;
+        bool busy = false;
+        for (size_t q = size_t(std::max(0, b.task)); q < b.plan.size(); ++q) busy |= b.plan[q].mission == Mission::Attack && (int(q) > b.task || b.phase < 3);
+        if (holds && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission != Mission::Reserve) busy = true;        // who is in the line stays in it
+        if (busy) continue;
+        float x = 0, y = 0;
+        int fit = 0;
+        for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c) && !c.held && c.cohesion > 640 && share(c) > 0.4f) x += float(c.x) / 10, y += float(c.y) / 10, ++fit;
+        if (fit < 2) continue;
+        all.push_back({n, x / float(fit), y / float(fit), k == Branch::Tank}), cx += all.back().x, cy += all.back().y;
+    }
+    if (all.empty()) return o;
+    cx /= float(all.size()), cy /= float(all.size());
+    const float gx = float(h.goalX), gy = float(h.goalY);
+    float tx = 0, ty = 0, least = holds ? 2200.0f : 9000.0f;
+    std::vector<std::pair<float, float>> foes;
+    for (int j : work_.known) if (const Company& e = companies[size_t(j)]; e.side != h.side && e.knownTick >= 0 && tick - e.knownTick < 90 && !e.gone()) foes.push_back({float(e.knownX) / 10, float(e.knownY) / 10});
+    std::sort(foes.begin(), foes.end());
+    for (auto [x, y] : foes) if (const float d = holds ? std::hypot(x - gx, y - gy) : 0.5f * std::hypot(x - gx, y - gy) + std::hypot(x - cx, y - cy); d < least) least = d, tx = x, ty = y;
+    if (least >= (holds ? 2200.0f : 9000.0f)) return o;
+    std::erase_if(all, [&](const Man& m) { return std::hypot(m.x - tx, m.y - ty) > 6000; });
+    if (holds && all.size() > 2) std::stable_sort(all.begin(), all.end(), [&](const Man& p, const Man& q) { return std::hypot(p.x - tx, p.y - ty) < std::hypot(q.x - tx, q.y - ty); }), all.resize(2);
+    if (all.empty()) return o;
+    const float l = std::hypot(tx - cx, ty - cy) + 1, ux = (tx - cx) / l, uy = (ty - cy) / l;
+    std::stable_sort(all.begin(), all.end(), [&](const Man& p, const Man& q) { return -(p.x - cx) * uy + (p.y - cy) * ux < -(q.x - cx) * uy + (q.y - cy) * ux; });
+    float way = 0;
+    int men = 0, k = 0;
+    for (const Man& m : all) way = std::max(way, std::hypot(m.x - (tx - ux * 1200), m.y - (ty - uy * 1200)) / (m.tanks ? 140.0f : 75.0f)), men += !m.tanks;
+    const int T = tick + 40 + int(way);                         // twenty-five minutes until they know, as with any order of the player's, and the way
+    if (T % 1440 > weather.dusk - 30 || T % 1440 < weather.dawn - 10) return o;
+    const int abreast = std::clamp(men, 1, 3);
+    for (const Man& m : all) {
+        const int row = m.tanks ? 0 : k / abreast;
+        const float side = m.tanks ? 0 : (float(k % abreast) - float(abreast - 1) / 2) * 550, back = 1200 + 500 * float(row);
+        if (!m.tanks) ++k;
+        const int s = T + (m.tanks ? 10 : row * 25);
+        o.tasks.push_back({m.n, Task{s, Mission::Attack, int32_t(tx - uy * side), int32_t(ty + ux * side), int32_t(tx - ux * back - uy * side), int32_t(ty - uy * back + ux * side), m.tanks ? 1200 : 700, s + 120, false, index, m.tanks ? 0 : 2 * dear(*this, battalions[size_t(m.n)]), true}});
+    }
+    for (auto [x, y] : foes) if (std::hypot(x - tx, y - ty) < 900) o.fires.push_back({h.side, T - 15, T + 15, int32_t(x), int32_t(y)});
+    o.name = holds ? "the reserve is thrown in" : "everybody goes in", o.start = T;
+    return o;
+}
+bool Battle::throwIn(int index) {
+    const Option o = everybody(index);
+    if (o.tasks.empty()) return false;
+    Headquarters& h = headquarters[size_t(index)];
+    h.study = {}, h.options.clear();
+    if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching;
+    const std::vector<FireTask> was = fires;
+    carryOut(index, o);
+    fires = was, fires.insert(fires.end(), o.fires.begin(), o.fires.end());          // what the staff had laid on for others stands
+    h.look = tick + 25;
+    return true;
+}
+
 // British planning times of 1942, for quick barrages by guns that were in place: 60 to 80 minutes for a regiment's, two hours for a
 // division's. That all armies needed the same, and in 1939 already, is ours.
 int Battle::firePlan(const Headquarters& h) const {

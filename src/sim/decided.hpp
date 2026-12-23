@@ -13,6 +13,8 @@ struct Decided {
 };
 // `won`: his side has what it fought for. For the end of the battle, or for how it stands.
 Decided decided(const Battle& b, Side his, bool won);
+// This side stands on the place and five companies of it within two kilometres, where the other has at most one to four, and one straggler at the place itself.
+bool holds(const Battle& b, Side side, int32_t x, int32_t y);
 // The same while it goes on: `since` is the minute he came. `won` it finds by itself, from who has the place his staff was told to take or to keep.
 Decided standing(const Battle& b, Side his, int since);
 }  // namespace sim

@@ -195,15 +195,57 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         if (l.stage == Leading::There) {                        // has anything been settled: their line given up, the place taken or lost, the day over?
             if (b.tick == l.asked || time_ - l.since < 14) return;
             l.asked = b.tick;
+            // What came of the blow he ordered: when the last of them has taken its place or been thrown back.
+            if (!l.thrown.empty()) {
+                int took = 0, back = 0, last = 0, men[2] = {};
+                for (int n : l.thrown) {
+                    const auto& m = b.battalions[size_t(n)];
+                    if (m.taken > l.threwAt && m.taken >= m.stopped) ++took, last = std::max(last, m.taken);
+                    else if (m.stopped > l.threwAt) ++back, last = std::max(last, m.stopped);
+                }
+                if (took + back < int(l.thrown.size()) && b.tick < l.threwAt + 240) return;
+                for (auto& q : b.companies) men[q.side != g.player] += q.start - q.men;
+                const int all = int(l.thrown.size()), ours = std::max(0, men[0] - l.lost[0]), theirs = std::max(0, men[1] - l.lost[1]);
+                l.say = took == all ? (all == 1 ? "It got through" : all == 2 ? "Both got through" : "All " + std::to_string(all) + " got through") + (" by " + clock(last)) + "." : !took && back ? "Your blow was thrown back by " + clock(last) + "." : std::to_string(took) + " of your " + std::to_string(all) + " battalions got through" + (back ? ", " + std::to_string(back) + (back == 1 ? " was" : " were") + " thrown back." : "; the others met nobody or are still on the way.");
+                l.below = "It cost " + (ours < 10 ? "hardly a man" : thousands(ours)) + ", and them about " + thousands(theirs < 100 ? theirs / 10 * 10 : theirs / 50 * 50) + ".";
+                l.thrown.clear(), l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
+                if (onFrom_ >= 0) stopRun(g, "the blow is over");
+                g.pace.hold(60, 20), sound::play(sound::Cue::Typewriter), g.report("lead: the blow. " + l.say + " " + l.below);
+                return;
+            }
             const auto d = sim::standing(b, g.player, int(l.from));
             const int now = d.turns & ~l.told, what = now & sim::Decided::Place ? sim::Decided::Place : now & sim::Decided::Line ? sim::Decided::Line : now & sim::Decided::Dusk;
-            if (!what || d.ours + d.theirs < 20) return;
+            if (!what || d.ours + d.theirs < 20) {
+                // The first attack is over and most stand behind: do all go in at once? Of a division that holds: he is at the door, and there is a reserve.
+                l.hq = -1;
+                for (size_t h = 0; h < b.headquarters.size() && l.hq < 0; ++h) if (const auto& q = b.headquarters[h]; q.side == g.player && q.automatic) for (int n : q.battalions) if (!b.battalions[size_t(n)].companies.empty() && of(g, size_t(b.battalions[size_t(n)].companies[0]), unit)) { l.hq = int(h); break; }
+                if (l.hq < 0 || l.threw >= 3 || b.tick - l.threwAt < 150 || (d.turns & sim::Decided::Place && d.placeOurs)) return;
+                const auto& h = b.headquarters[size_t(l.hq)];
+                const bool attacks = h.mission == sim::Mission::Attack;
+                bool been = !attacks;
+                for (int n : h.battalions) been |= b.battalions[size_t(n)].taken > l.from || b.battalions[size_t(n)].stopped > l.from;
+                if (!been) return;
+                const auto o = b.everybody(l.hq);
+                const int many = int(o.tasks.size());
+                if (many < (attacks ? 3 : 1)) return;
+                static const char* const word[] = {"No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"};
+                const std::string few = many <= 12 ? word[many] : std::to_string(many);
+                double gx = 0, gy = 0;                          // the middle of the places they would go for
+                for (auto& [n, t] : o.tasks) gx += double(t.x) / many, gy += double(t.y) / many;
+                const std::string goes = ", " + words_.near(g, int32_t(gx), int32_t(gy));
+                l.say = attacks ? few + " battalions of " + l.who + " have not been in. Shall they all go in at once" + goes + "?" : "They are at the door. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Shall " + (many == 1 ? "it" : "they") + " throw them back" + goes + "?";
+                l.below = "The guns first, the men at " + clock(o.start) + ". Then nobody is left behind them." + (attacks ? " The staff would send them two at a time." : " The staff keeps them back.");
+                ++l.threw, l.threwAt = b.tick, l.stage = Leading::Over, l.open = l.offer = true, l.since = time_;
+                if (onFrom_ >= 0) stopRun(g, "a decision");
+                g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead: all in? " + l.say + " " + l.below);
+                return;
+            }
             l.told |= what | (what == sim::Decided::Place ? sim::Decided::Line : 0);
             if (what == sim::Decided::Place) l.say = d.placeOurs ? "The place is ours: " + l.who + " has taken it." : "The place is lost: they are in it.";
             else if (what == sim::Decided::Line) l.say = d.lineTheirs ? "They gave up their line at " + clock(d.lineAt) + " and go back." : "Our staff gave up the line at " + clock(d.lineAt) + " and goes back to the next.";
             else l.say = std::string("The day is over. The place is ") + (d.placeOurs ? "ours." : d.metres >= 700 ? [&] { char far[64]; std::snprintf(far, sizeof far, "still theirs, %.1f km before our foremost.", d.metres / 1000.0); return std::string(far); }() : "in dispute.");
-            l.below = "So far " + thousands(d.ours) + " of ours are lost, about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50) + " of theirs." + (d.say.empty() ? "" : " " + d.say);
-            l.stage = Leading::Over, l.open = true, l.since = time_;
+            l.below = "So far " + thousands(d.ours) + " of ours are lost, " + (d.theirs < 10 ? "hardly any" : "about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50)) + " of theirs." + (d.say.empty() ? "" : " " + d.say);
+            l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
             if (int one = -1; !l.free) if (const Spot at_ = leadPlace(g, one); one >= 0) l.company = one, l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, at_, kLand, time_), pickedAt_ = at_;        // the fight has moved on: he sees where it is now
             if (onFrom_ >= 0) stopRun(g, "something is decided");
             g.pace.hold(60, 20), sound::play(sound::Cue::Typewriter), g.report("lead: so far. " + l.say + " " + l.below);
@@ -256,6 +298,18 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
         button(p, at_(0, 124), "Take me there", 0, true, [this, &g] { leadYes(*view_, g); }, kBlue, "lead:yes");
         button(p, at_(132, 124), "Leave it to them", 0, false, [this, &g] { sound::play(sound::Cue::Slide), leadNo(g); }, kInk, "lead:no");
         button(p, at_(272, 108), "Do not ask", 0, false, [this, &g] { leadOn_ = false, leadNo(g), writeSettings(g); }, kFaint, "lead:never");
+    } else if (l.open && l.offer) {
+        button(p, at_(0, 124), "Send them in", 0, true, [this, &g, stay] {
+            Leading& q = lead_;
+            const auto o = g.now() ? g.now()->everybody(q.hq) : sim::Option{};
+            if (g.throwIn(q.hq)) {
+                for (auto& [n, t] : o.tasks) q.thrown.push_back(n);
+                q.threwAt = g.now()->tick, q.lost[0] = q.lost[1] = 0;
+                for (auto& c : g.now()->companies) q.lost[c.side != g.player] += c.start - c.men;
+            }
+            sound::play(sound::Cue::Slide), stay();
+        }, kBlue, "lead:allin");
+        button(p, at_(132, 150), "The staff decides", 0, false, stay, kInk, "lead:staff");
     } else {
         // While it goes on, going back gives it to its staff; else it would be fought by nobody.
         if (backDist_ > 0) button(p, at_(0, 164), l.open ? "Leave it to them now" : "Back to where I was", 0, !l.open, [this, &g] { if (lead_.open && !g.war->companies) g.handOver = true; lead_.stage = Leading::Quiet, lead_.open = false, goBack(g); }, kBlue, "lead:back");

@@ -44,7 +44,7 @@ shot peacede3
 click @button:Garrison
 expect garrison signed
 key 4
-key space
+go
 until 340:00 later
 shot peacede4
 key Home

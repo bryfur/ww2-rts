@@ -28,6 +28,7 @@ public:
         if (rest_ = 20; !locked && times_ > most) most_ = most, held_ = seconds;
         return true;
     }
+    void release() { held_ = 0; }                               // it has been answered, or he has gone away from it
     // Once a frame. dist: the camera's, or where the zoom is going if that is nearer, so that slowing leads the glide.
     void step(double dt, double dist) {
         choose(dist);

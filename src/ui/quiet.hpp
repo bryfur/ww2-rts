@@ -3,12 +3,22 @@
 // picture are in quiet.cpp. The papers on his desk are watched there too: Game::papers.
 #pragma once
 #include "campaign/campaign.hpp"
+#include "slips.hpp"
 #include <algorithm>
 #include <map>
 #include <set>
 #include <string>
 
 namespace ui {
+// Of what patrols and raids bring home (src/campaign/quiet.cpp) by its words: a few men by night, who lies opposite, or an attack that gathers.
+inline Matter fromTheLine(const std::string& t) {
+    auto has = [&](const char* w) { return t.find(w) != std::string::npos; };
+    if (has("many of them have come up opposite") || has("An attack may come") || has("They expect to attack")) return Matter::Gathering;
+    if (t.starts_with("A raid on the ") || t.starts_with("They came over by night")) return Matter::Raid;
+    if (has(" is no longer in its place") || has(": a thin place in their line")) return Matter::PatrolNews;
+    return Matter::QuietFront;                                  // his own raid is back, or an army asks what to do
+}
+
 class Quiet {
 public:
     enum Kind : uint8_t { None, War, Attacked, Lost, Town, Asked, Arrived, Finished, Ready, Falls, Raid, kKinds };
@@ -34,7 +44,9 @@ public:
             if (!c.hears(me_, e)) continue;
             const bool mine = e.nation == me_, foe = c.enemies(me_, e.nation);
             const bool word = e.what == Event::Note || e.what == Event::War || e.what == Event::Demand;        // what governments say and do; ships and towns only when all of Europe talks of them
-            great_ |= e.weight >= 3 || (e.weight == 2 && word && (e.other == me_ || near_ >> e.nation & 1));
+            // How a stranger orders his army; and what he has signed himself two weeks ago, now that it is done.
+            const bool arms = e.what == Event::Note && c.cabinets && std::any_of(c.cabinets.data->acts.begin(), c.cabinets.data->acts.end(), [&](auto& r) { return e.nation == me_ ? !r.text.empty() && e.text == r.text : r.army && r.text == e.text; });
+            great_ |= e.weight >= 3 || (e.weight == 2 && word && (!arms || heed(Matter::StrangersArmy) != Heed::Noted) && (e.other == me_ || near_ >> e.nation & 1));
             if (e.what == Event::War || e.what == Event::Demand) say(War, e.text, e.cell);
             else if (e.what == Event::Fallen) say(Falls, c.nations[e.nation].name + " gives up", e.cell);
             else if (e.what == Event::TownFalls && foe && e.other == me_) say(Town, e.text, e.cell);
@@ -42,7 +54,7 @@ public:
             else if (e.what == Event::Note && e.unit >= 0 && c.displaced(c.units[size_t(e.unit)]) && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me_ && u.bound >= 0; })) say(Finished, "All you have moved have their new garrisons", e.cell);
             else if (e.what == Event::Lost || e.what == Event::Interned) say(Lost, e.text, e.cell);
             else if (e.what == Event::Asks) say(Asked, e.text, e.cell);
-            else if (e.what == Event::Line && (e.weight > 1 || e.cell < 0)) say(Asked, e.text, e.cell);          // quiet.cpp: a raid is back, patrols have found something, or an army asks what to do
+            else if (e.what == Event::Line && (e.weight > 1 || e.cell < 0) && heed(fromTheLine(e.text)) != Heed::Noted) say(Asked, e.text, e.cell);          // quiet.cpp: a raid is back, patrols have found something, or an army asks what to do
             else if (e.what == Event::Stuck) say(Finished, e.text, e.cell);
             else if (e.what == Event::Done && ((e.hq >= 0 && c.hqs[size_t(e.hq)].held) || (e.unit >= 0 && c.units[size_t(e.unit)].held))) say(Finished, e.text, e.cell);
             else if ((e.what == Event::Arrives || e.what == Event::Done) && e.unit >= 0 && size_t(e.unit) >= ours_.size() && c.units[size_t(e.unit)].nation == me_) ready_.push_back(e.unit);
@@ -79,6 +91,7 @@ public:
         std::erase_if(fought_, [&](auto& f) { return c.hour - f.second >= 24; });
         // When an army is called up a division is ready every few hours: they are told together, the first at once and the next no sooner than three days after.
         std::erase_if(ready_, [&](int i) { return c.units[size_t(i)].gone_(); });
+        if (heed(Matter::DivisionReady) == Heed::Noted) ready_.clear();
         if (!ready_.empty() && c.hour - readyAt_ >= 72) {
             const auto& u = c.units[size_t(ready_[0])];
             if (say(Ready, ready_.size() == 1 ? u.name + " is ready" : ready_.size() == 2 ? u.name + " and " + c.units[size_t(ready_[1])].name + " are ready" : u.name + " and " + std::to_string(ready_.size() - 1) + " more are ready", u.cell); best.kind == Ready) readyAt_ = c.hour, ready_.clear();

@@ -13,7 +13,7 @@ using namespace sim;
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
     warBegin(g);
-    taught_ = g.trace, moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
+    taught_ = stripTaught_ = g.trace && !std::getenv("WW2_LEARN"), moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
     if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
@@ -635,6 +635,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (g.books == 1) g.books = 0, worksOpen(g);
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
+    if (!g.paused) clockRan_ += v.dt;
     const bool was = aloft_;
     if (!atTable(g, v.camera) || g.formations.empty()) apart_ = false;
     aloft_ = g.war && (apart_ || !atTable(g, v.camera));
@@ -643,6 +644,7 @@ void Ui::update(app::View& v, app::Game& g) {
     over_ = free ? otherAt(v, g, mx_, my_) : Other{};
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
+    if (!was && aloft_) g.pace.release();                       // what slowed the clock down there is no reason up here
     warUpdate(g), watchRun(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
     focus(v, g);
@@ -904,6 +906,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     ++frame_;
     under_ = 0;                                                 // weeksSlip() says how far down the other slips begin; at a battle there is no such strip
     hots_.clear();
+    if (g.trace) g.said.clear(), Paint::said = &g.said;
     if (!fronts()) scaleBar(p);
     layout(v, g);
     g.veiled = fronts();

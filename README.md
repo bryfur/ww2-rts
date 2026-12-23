@@ -78,6 +78,8 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/choose-test.txt  # every country from the front page, in both starts
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paint-test.txt  # orders painted over the map: goal line, arrow, line, undo, saved in pencil
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/strike-test.txt # an attack out of a front: who goes, how hard, when, Stop, why it has stopped; strikes-test: three armies; strikefr-test: France
+    WW2_LEARN=1 WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/lesson-test.txt # the lesson: a front, an attack, Start; lessonfr-test: in the peace of 1936
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/evening-test.txt # what waits comes in the evening together, and nobody asks twice; pencil-test: an order not sent is said
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/border-test.txt # as France: a line along a neutral border, and one goal line for two armies
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/neutral-test.txt # others go to war: told once, and not again when the war is opened from a file
     WW2_LAST_DAY=1939-09-06 out/ww2 --front --play tools/dev/account-test.txt   # the record of what was done opens on the last day, though the war goes on

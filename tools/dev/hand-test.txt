@@ -32,7 +32,7 @@ no @sea:paper
 click @waters
 no @harbour:*
 # The war begins; an army from the list, a division of it, on the map with the button, and an order with the right one.
-key space
+go
 until 5:20
 key space
 key Home

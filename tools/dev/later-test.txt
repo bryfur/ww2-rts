@@ -7,7 +7,7 @@ wait 3
 click @decide:yes
 wait 1
 key 4
-key space
+go
 meet @lead:no
 click @lead:no
 through 72:00

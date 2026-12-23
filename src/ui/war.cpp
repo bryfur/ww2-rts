@@ -144,6 +144,7 @@ void Ui::warBegin(app::Game& g) {
     if (g.squadron >= 0) g.squadron = -1;
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
+    wentOn_.clear(), evening_.anew(), told_.clear(), toStaffs_ = always_ = false, warStop_ = lullAt_ = -1000, poolSince_ = -1, newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
     aimsBegin(g);
@@ -179,23 +180,23 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
-    bool told = false;                                          // a slip, and the clock goes on
+    bool told = false, great = false;                           // a slip, and the clock goes on; or it stands: slips.hpp
     switch (e.what) {
     case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && !c.war(me) && idOf(c, me) != "DE"; break;       // wars among others go into the diary only, but whoever is at peace himself is told
-    case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; break;
+    case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }); break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
         if (e.nation != me && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
         break;
     case Event::FallsBack: case Event::Stuck: n.mark = 2; break;
-    case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"); break;
+    case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"), great = heed(Matter::CountryFalls) == Heed::Stops && !(idOf(c, me) == "DE" && whose == "Poland"); break;        // that one has a sheet of its own
     case Event::Done:                                           // an army where he sent it: always a slip, whatever he has set for the rest
         n.mark = 1, kind = OrderDone;
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
     case Event::Line:                                           // lull.cpp: what patrols and raids bring has a slip of its own; the week of each army stands on the sheet of quiet fronts
         if (e.cell < 0 || e.nation != me) return;               // an ally's patrols are his business
-        n.weight = std::max<int>(e.weight, 1);
+        n.weight = e.weight;                                    // the week of each army stands on the sheet of quiet fronts, and here for whoever looks closely
         break;
     case Event::Front: n.mark = 2, told = true; break;          // campaign/front.cpp: a hole, a pocket, or no front any more
     case Event::Asks:
@@ -257,6 +258,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     if (e.what == Event::Note && e.cell < 0 && e.nation != me && !whose.empty() && t.find(whose) == std::string::npos && t.find(people(whose)) == std::string::npos) t = whose + ": " + t;       // whose law it is
     n.text = why.empty() ? t : t + ". " + why;
+    n.text = plain(n.text), n.small = e.weight == 0 && (e.what == Event::Line || e.what == Event::Sea || e.what == Event::Raid || e.what == Event::FallsBack);
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
@@ -264,14 +266,19 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Line && fresh) lullHear(g, e);         // what he had not read then lies in the file: desk.cpp
     if (n.mark == 2 && n.weight > 1 && aloft_ && fresh) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && fresh) typed();
-    if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
+    if (great && fresh && !g.paused) hush(g), call(g, t, why, n.at), sound::play(sound::Cue::Telephone), g.report("war held: " + t);
+    else if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
     else if (told && fresh) call(g, t, why, n.at), sound::play(sound::Cue::Telegram), g.report("slip: " + t);
 }
 
+void Ui::hush(app::Game& g) { if (!g.paused) newsAt_ = g.minutes(); g.paused = true; }
 void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at, const std::string& why) {
-    const int hold = warHolds_[k];
+    // The report of each morning is under its button from the fourth on: a slip a day says nothing any more. And of several who declare war on the same day the first stops the clock.
+    if (k == MorningReport && !warHolds_[k] && mornings_.size() > 4) { g.report("slip: " + text); return; }
+    const int hold = k == WarDeclared && warHolds_[k] == 2 && g.war->hour < warStop_ + 24 ? 1 : warHolds_[k];
     if (g.paused && k != MorningReport) return;
-    if (hold == 2) g.paused = true;
+    if (k == WarDeclared && hold == 2) warStop_ = g.war->hour;
+    if (hold == 2) hush(g);
     else if (hold == 1 && g.pace.hold(60)) {}                   // a minute a second for a moment, and on
     else if (k != MorningReport && k != StaffAsks) return;
     call(g, text, k == StaffAsks && asking_ >= 0 ? "It goes on with its own plan until you answer." : why, at, k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing);
@@ -566,7 +573,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
     }
     groupMarks(p, g), drawOthers(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
-    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), telegram(p, g);
+    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), pencilSlip(p, g), telegram(p, g);
     hudBar(p, g), hudViews(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
@@ -883,7 +890,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (dist > 2.6e6 ? 2 : 1) || (dist < 1.2e6 && close)) shown.push_back(&n);
+        if (n.weight >= (dist > 2.6e6 ? 2 : 1) || (dist < (n.small ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
     const float room = r.y1 - r.y0 - 50 * s, wide = r.x1 - 12 * s - rule - 8 * s;

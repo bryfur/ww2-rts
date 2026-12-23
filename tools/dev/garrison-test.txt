@@ -13,7 +13,7 @@ try @tonight:away
 wait 0.3
 look 3.0:48.3 900000
 wait 0.5
-key space
+go
 wait 1
 click @army:4th_Field_Army
 wait 0.3

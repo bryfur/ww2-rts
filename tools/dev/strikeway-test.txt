@@ -23,7 +23,7 @@ key Return
 expect directive 10th Army: Hold the front from .*, wherever it moves
 wait 0.3
 key 4
-key space
+go
 orders 24:00 wait
 click @army:10th_Army
 wait 0.3

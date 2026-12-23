@@ -79,7 +79,7 @@ wait 0.4
 meet @button:Dissolve
 shot ownarmy6
 key 4
-key space
+go
 through 60:00
 try @ask:later
 wait 0.3

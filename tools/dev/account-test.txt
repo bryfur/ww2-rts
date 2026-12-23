@@ -10,7 +10,7 @@ wait 1
 click @decide:yes
 wait 0.3
 key 4
-key space
+go
 through 100:00
 refuse the long account
 refuse war over

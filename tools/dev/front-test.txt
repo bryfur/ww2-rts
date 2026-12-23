@@ -64,7 +64,7 @@ expect directive 1st Army: Hold the front from .*, wherever it moves
 expect directive 2nd Army: Hold the front from .*, wherever it moves
 wait 0.4
 key 4
-key space
+go
 days 360:00
 look 4.2:50.0 620000
 wait 0.5

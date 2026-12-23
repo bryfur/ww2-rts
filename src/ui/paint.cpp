@@ -15,9 +15,11 @@ void chop(std::string& s) {
 }
 std::string clock(double m) { int t = int(m); return say("%02d:%02d", t / 60 % 24, t % 60); }
 
+std::vector<app::Game::Target>* Paint::said = nullptr;
 static float put(Text& t, float x, float y, std::string_view w, const Text::Style& st, Align a) {
     float n = t.width(w, st);
     t.add(a == Left ? x : a == Centre ? x - n / 2 : x - n, y, w, st);
+    if (Paint::said) Paint::said->push_back({std::string(w), a == Left ? x : a == Centre ? x - n / 2 : x - n, y});
     return n;
 }
 float Paint::type(float x, float y, std::string_view w, float size, uint32_t c, Align a, uint32_t halo) { return put(t, x, y, w, {size * s, c, halo, 0, Text::Typewriter}, a); }

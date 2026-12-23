@@ -183,6 +183,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         why = Answer::NoWay, sea = x.no;
     }
     if (sent) sound::play(sound::Cue::Pencil);
+    if (!asked && m != Mission::Attack && !c.war(g.nation)) { refusal_ = "They have been called up: Z, X and C lead an army, M a division", refusedAt_ = -1; return; }
     if (asked > sent) refusal_ = capital(sea.empty() ? campaign::words(why) : sea) + (sent ? say(" for %d", asked - sent) : ""), refusedAt_ = -1;
 }
 void Ui::haltDivisions(app::Game& g) {

@@ -53,12 +53,14 @@ std::string Ui::doing(const app::Game& g, const Unit& u) const {
     std::string s;
     if (const std::string s_ = app::crossingNow(g, int(&u - c.units.data())); !s_.empty()) return s_;
     if (u.nation == g.nation && !c.war(u.nation) && c.cadre(u) && (u.home || (u.train == Rail::None && u.next < 0 && u.path.empty()))) {        // in peace: station.cpp
+        bool border_ = false;                                   // or a line inside the country
+        for (int h = u.hq, n = 0; h >= 0 && n < 8; h = c.hqs[size_t(h)].parent, ++n) border_ |= c.painted(c.hqs[size_t(h)]) && c.hqs[size_t(h)].running.against;
         const std::string home_ = u.district >= 0 && u.bound < 0 ? " Its own garrison is " + c.place(u.district) + "." : "", called = u.ready < Campaign::kNever ? " Its reservists come by " + dateOf(u.ready / 24) + "." : "";
         if (u.exercise == Unit::Going && u.home) return "In garrison " + here + ". Leaves for its manoeuvre on " + dateOf(u.leaves / 24) + ".";
         if (u.exercise != Unit::NoExercise) return u.exercise == Unit::AtIt ? "On manoeuvre " + here + " until " + dateOf(u.leaves / 24) + "." : "On its way to its manoeuvre, " + c.place(u.bound) + ".";
         if (u.bound >= 0 && u.home) return "In garrison " + here + ". Leaves for " + c.place(u.bound) + " on " + dateOf(u.leaves / 24) + "." + called;
         if (u.bound >= 0) return "On its way to a new garrison, " + c.place(u.bound) + "." + called;
-        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "Behind the front of peace, " : "Covers the border, " : "Stands ") + here + ", with the men of peace." + home_ + called;
+        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "In reserve behind its army's line, " : border_ ? "Covers the border, " : "Holds its line, " : "Stands ") + here + ", with the men of peace." + home_ + called;
     }
     if (u.state == State::Mobilising) return "Mobilising " + here + (u.ready > c.hour ? ", ready on " + dateOf(u.ready / 24) : "") + ".";
     if (u.state == State::Routed) s = "In flight " + here + ".";
@@ -431,7 +433,7 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
         if (c.airHqs[size_t(h)].held) c.releaseAir(h), g.report("air " + c.airHqs[size_t(h)].name + ": released");
         return true;
     }
-    if (lodge_.open) { lodge_ = {}; return true; }
+    if (lodge_.open) { closeLodge(g); return true; }
     auto let = [&](int h) { if (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared) c.releaseHq(h), pencils_.erase(h), any = true, g.report("directive " + c.hqs[size_t(h)].name + ": released"); };
     for (int k : g.formations) if (k >= kStaff && commanded(g, k)) {
         let(k - kStaff);
@@ -439,7 +441,7 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
     }
     if (c.waits) for (int k : g.formations) if (k >= kStaff && commanded(g, k) && waitsOrRuns(g, k - kStaff)) c.trust(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": to its staff");
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
-        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) c.release(i), any = true, g.report("division " + c.units[size_t(i)].name + ": released");
+        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) if (const Reply r = c.release(i); !r) refusal_ = capital(r.answer == Answer::Neutral ? "its old garrison is no longer ours" : campaign::words(r.answer)), refusedAt_ = -1, any = true; else any = true, g.report("division " + c.units[size_t(i)].name + ": released");
     return any;
 }
 // Home: first to where the war is, and from there to all of Europe.
@@ -464,7 +466,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_HOME: return toFront(g);
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false, live_ = {};
-        else if (lodge_.open) lodge_ = {};
+        else if (lodge_.open) closeLodge(g);
         else if (course_ >= 0) course_ = -1;
         else if (dropHand(g)) {}
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }

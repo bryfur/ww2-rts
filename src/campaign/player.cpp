@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district", "by treaty no soldiers may be there", "it has had its manoeuvre this year"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district", "by treaty no soldiers may be there", "it has had its manoeuvre this year", "say where it shall attack"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -109,13 +109,21 @@ Reply Campaign::byRail(int i, int cell) {
     if (r && units[size_t(i)].post >= 0) units[size_t(i)].held = true;
     return r;
 }
-void Campaign::release(int i) {
-    if (i < 0 || size_t(i) >= units.size()) return;
+Reply Campaign::release(int i) {
+    Reply yes;
+    if (i < 0 || size_t(i) >= units.size()) return yes.answer = Answer::Gone, yes;
     Unit& u = units[size_t(i)];
-    if (!war(u.nation) && displaced(u)) { station(i, u.district >= 0 ? u.district : u.camp), u.held = false; return; }          // back to its old garrison
-    if (u.fresh >= 0 && ends(u.hq) >= 0) { give({i}, ends(u.hq)); return; }            // a new one: to its army, and by train
+    if (!war(u.nation) && displaced(u)) {                       // back to its old garrison
+        const int home_ = u.district >= 0 ? u.district : u.camp;
+        const Reply r = station(i, home_);
+        if (r) u.held = false;
+        else if (r.answer == Answer::OnTrain && passes(u.nation, owner[size_t(home_)])) { u.bound = home_, u.exercise = Unit::NoExercise, u.held = u.lodged = false, u.leaves = hour; return yes; }        // it turns round where it gets off
+        return r;
+    }
+    if (u.fresh >= 0 && ends(u.hq) >= 0) { give({i}, ends(u.hq)); return yes; }            // a new one: to its army, and by train
     u.fresh = -1, u.held = u.told = u.nextTold = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
     for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2) hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour + 1);
+    return yes;
 }
 
 Progress Campaign::progress(int i) const {
@@ -150,6 +158,11 @@ Reply Campaign::consider(int h, const Directive& d) const {
     bool anyone = false;
     for (int i : under_[size_t(h)]) anyone |= units[size_t(i)].inField();
     if (!anyone) return no(Answer::NoForces);
+    // In peace a plan needs a place, and a front is not given up for an order that has no meaning before the war.
+    if (!war(q.nation) && q.nation == player && q.level <= 2 && !(q.nation < eve_.size() && eve_[q.nation])) {
+        if (d.stance == Stance::Attack && d.objective < 0) return no(Answer::Where);
+        if (d.stance != Stance::Attack && d.stance != Stance::Hold && painted(q)) return no(Answer::NotNow);
+    }
     std::vector<int32_t> all = d.axis;
     all.insert(all.end(), d.line.begin(), d.line.end());
     if (d.objective >= 0) all.push_back(d.objective);
@@ -186,7 +199,7 @@ Reply Campaign::direct(int h, const Directive& d) {
     }
     Hq& q = hqs[size_t(h)];
     if (d.stance == Stance::Attack && d.objective >= 0 && !war(q.nation) && q.nation == player && !against(q.nation, owner[size_t(d.objective)]) && !friends(q.nation, owner[size_t(d.objective)])) {
-        q.prepared = true, q.plan_ = d;                         // what it does until then stays as it is: a front it holds, above all
+        q.prepared = true, q.planSince = -1, q.plan_ = d;                         // what it does until then stays as it is: a front it holds, above all
         return r;
     }
     if (d.stance == Stance::Attack || !d.against) q.prepared = false;           // a front to hold is no change of the plan

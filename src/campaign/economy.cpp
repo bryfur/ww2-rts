@@ -329,7 +329,7 @@ Reply Campaign::considerRest(int i) const {
     const Unit& u = units[size_t(i)];
     const Country* k = books(u.nation);
     if (!k || u.formation < 0 || (player && !friends(player, u.nation))) return no(Answer::Foreign);
-    if (u.state == State::Mobilising) return no(Answer::Mobilising);
+    if (u.state == State::Mobilising || (u.afoot && !war(u.nation))) return no(Answer::Mobilising);         // out in peace with the men of peace it is no more ready than in its barracks
     if (u.state == State::Away || u.assault >= 0) return no(Answer::InBattle);
     if (u.train != Rail::None) return no(Answer::OnTrain);
     if (k->economy.formations()[size_t(u.formation)].stage != Formation::Field) return no(Answer::NotNow);

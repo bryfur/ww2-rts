@@ -275,7 +275,10 @@ void Campaign::man(const std::vector<int>& staffs) {
             if (!route(there, to, true) || there.path.empty() || there.path.front() != to) { u.post = -1, u.spare = false; continue; }
         }
         if (t.kind == Type::Fortress) { u.post = g.apart(u.cell, line[nearest(u.cell)]) <= 1 ? u.cell : -1, u.spare = false; continue; }
-        if (cadre_) setOut(i), u.bound = -1, stirred_ = true;
+        if (me == player && !war(me) && (cadre_ || u.bound >= 0 || u.exercise != Unit::NoExercise)) {        // whatever else it was about is over
+            if (cadre_) setOut(i), stirred_ = true;
+            u.bound = -1, u.leaves = 0, u.exercise = Unit::NoExercise;
+        }
         all.push_back({i, h});
     }
     if (all.empty()) return;

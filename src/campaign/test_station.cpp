@@ -121,6 +121,14 @@ int main(int argc, char** argv) {
             hours(a, (calendar::dayOf(1936, 4, 15) - a.hour / 24) * 24);
             check(a.considerStation(one, cologne) && a.consider(k, d), "and both when Germany has marched in", 1);
         }
+        {   // What the general staff gathers is no massing of his, whoever else he has moved before. Finding 185.
+            Campaign a = c;
+            int n = 0;
+            std::vector<int32_t> edge;
+            for (int q : g.landCells) if (a.owner[size_t(q)] == me && edge.size() < 1) for (int d = 0; d < 8; ++d) if (const int o = g.step(q, d); o >= 0 && g.land[size_t(o)] && a.owner[size_t(o)] && !a.friends(me, a.owner[size_t(o)])) { edge.push_back(q); break; }
+            if (!edge.empty()) for (int i : all) if (i != one) { Unit& u = a.units[size_t(i)]; u.state = State::Ready, u.home = false, u.cell = u.target = edge[0], ++n; }
+            check(a.witnesses({}).empty(), "divisions another hand has put at a border are not his doing: divisions there", n);
+        }
         {   // What history does later finds it: a year and a half, and nobody is lost who was not lost at home.
             Campaign a = quiet, b = quiet;
             for (size_t k = 0; k < all.size(); k += 2) a.station(all[k], c.units[size_t(all[(k + 1) % all.size()])].cell, int(k) * 3);
@@ -196,6 +204,67 @@ int main(int argc, char** argv) {
             int out = 0;
             for (auto& u : a.units) if (u.nation == me && !u.gone_()) { out += u.afoot || (u.home && u.state == State::Mobilising && g.apart(u.cell, u.camp) > 5); if (talk && (u.afoot || (u.home && u.state == State::Mobilising && g.apart(u.cell, u.camp) > 1))) printf("        still out: %s at %s, home %s, train %d, path %zu\n", u.name.c_str(), a.place(u.cell).c_str(), a.place(u.camp).c_str(), int(u.train), u.path.size()); }
             check(!out, "let go, everybody is in his garrison again: still out", out);
+        }
+        {   // Released long after the stand-down, and at once after it. Findings 183 and 184.
+            for (const int wait : {70, 3}) {
+                Campaign a = c;
+                a.callUp(me, 9), hours(a, 30 * 24);
+                a.standDown(me), hours(a, wait * 24);
+                for (int h : staffs) a.releaseHq(h);
+                hours(a, 40 * 24);
+                int out = 0, whole = 0;
+                for (int i : all) if (const Unit& u = a.units[size_t(i)]; !u.gone_() && u.camp >= 0) out += u.afoot || g.apart(u.cell, u.camp) > 5, whole += u.men > u.peace;
+                check(!out && !whole && a.called(me) < 0, "let go " + std::to_string(wait) + " days after the stand-down, all are at home with the men of peace: not so", out + whole);
+            }
+        }
+        {   // A new garrison signed, then a front, then let go: home, and not a garrison in the trench. Finding 183.
+            Campaign a = quiet;
+            const auto mine = under(a, staffs[0]);
+            int who = -1;
+            for (int i : mine) if (field(a, i) && a.considerStation(i, to)) { who = i; break; }
+            if (who >= 0) {
+                const int was = a.units[size_t(who)].camp;
+                a.station(who, to), hours(a, 30), a.direct(staffs[0], hold), hours(a, 60 * 24), a.releaseHq(staffs[0]), hours(a, 25 * 24);
+                const Unit& u = a.units[size_t(who)];
+                check(!u.afoot && u.home && (g.apart(u.cell, was) <= 1 || g.apart(u.cell, to) <= 1), "sent off, then laid on a front, then let go: it has a roof", g.apart(u.cell, was));
+            }
+        }
+        {   // An attack without a place is no plan, and the front stays. Finding 190.
+            Campaign a = c;
+            Directive e;
+            e.stance = Stance::Attack;
+            const Reply r = a.direct(staffs[0], e);
+            hours(a, 48);
+            check(r.answer == Answer::Where && a.painted(a.hqs[size_t(staffs[0])]) && a.hqs[size_t(staffs[0])].prepared, "an attack without a place is refused in peace; front and plan stay", 1);
+            int turns = 0;
+            for (int h : staffs) for (int i : under(a, h)) turns += a.units[size_t(i)].afoot && a.considerRest(i);
+            check(!turns, "and none of the covering troops can be taken for turning: divisions", turns);
+        }
+        if (c.cabinets && c.cabinets.power[him] >= 0) {         // Whom he has called up himself stays when ours go. Finding 186.
+            Campaign a = c;
+            hours(a, 30 * 24);
+            a.callUp(him, 0);
+            hours(a, 20 * 24);
+            for (auto& k : a.covers) if (k.nation == him) k.on = true, k.size = 90;           // as if he had answered with those he had
+            for (int h : staffs) a.releaseHq(h);
+            hours(a, 45 * 24);
+            bool on = false;
+            for (auto& k : a.covers) on |= k.nation == him && k.on;
+            check(a.called(him) == 0 && !on, "ours leave, and those he called up for something else stay under arms", a.called(him));
+        }
+        {   // He has been at war with somebody else for months: our attack still waits for our men. Finding 187.
+            Campaign a = c;
+            Turn t;
+            t.hour = a.hour / 24 * 24 + 24, t.nation = me, t.against = him, t.what = Turn::Enter, t.text = "Attacks", t.choice = 1;
+            a.timeline.push_back(t), hours(a, 30), a.nations[him].warSince = a.hour - 200 * 24;
+            float share = 0;
+            for (int h = 0; h < 30 * 24; ++h) {
+                int64_t whole = 0, up = 0;
+                for (int i : under(a, staffs[0])) if (const Unit& u = a.units[size_t(i)]; !u.held && a.types[size_t(u.type)].kind != Type::Fortress && !a.types[size_t(u.type)].local) whole += u.start, up += u.state == State::Ready && !u.afoot ? u.start : 0;
+                if (!a.hqs[size_t(staffs[0])].prepared) break;
+                share = whole ? float(up) / float(whole) : 0, hours(a, 1);
+            }
+            check(!a.hqs[size_t(staffs[0])].prepared && share > 0.3f, "against one long at war it waits for our own men too: share of them", share);
         }
         for (const bool his : {false, true}) {                  // The war, begun by one and by the other, with armies that wait for him.
             Campaign a = c;

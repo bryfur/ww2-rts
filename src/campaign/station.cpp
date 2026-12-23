@@ -5,6 +5,7 @@
 #include "campaign.hpp"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace campaign {
 namespace {
@@ -165,6 +166,7 @@ void Campaign::settle(int i) {
         if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " has its garrison " + (walls ? "" : "in tents and requisitioned houses ") + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + " now", true).unit = i;
     } else if (u.camp >= 0 && ground->apart(u.cell, u.camp) <= 1 && u.cell != u.camp) put(i, u.camp);
     u.next = u.assault = -1, u.path.clear(), u.target = u.cell, u.nextTarget = -1, u.leaves = 0, u.exercise = Unit::NoExercise;
+    if (u.afoot && u.ready >= kNever && u.peace > 0) u.men = std::min(u.men, u.peace);          // at home the last reservist is discharged
     if (u.afoot) u.afoot = false, u.state = State::Mobilising, u.home = true, u.mission = Mission::Stand, u.dug = 0;         // and if they have been called meanwhile, they are waiting there
 }
 
@@ -175,7 +177,11 @@ void Campaign::stationed() {
         const int i = int(k);
         if (u.gone_() || (!u.afoot && u.bound < 0)) continue;
         if (u.afoot && (u.state == State::Mobilising || u.home)) { u.afoot = false, u.leaves = 0; continue; }          // it is being turned into something else, or sent on leave
-        if (u.afoot && u.ready >= kNever && u.men > u.peace && hour >= u.leaves && !war(u.nation)) u.men = u.peace;       // sent home two weeks ago: terms.cpp
+        const bool posted = u.post >= 0 || u.spare;
+        if (u.afoot && u.ready >= kNever && u.leaves && hour >= u.leaves && u.bound < 0 && u.exercise == Unit::NoExercise && !war(u.nation) && (posted || u.men > u.peace)) {       // the reservists of a crisis leave two weeks after it: terms.cpp
+            u.men = std::min(u.men, u.peace);
+            if (posted) u.leaves = 0;                           // whatever it sets out for later has an hour of its own
+        }
         // War: nobody moves house. Whoever is on the way gets off where he is wanted, and those who are due come to him there.
         const bool stands = u.train == Rail::None && u.inField() && u.state != State::Away;
         if (u.afoot && stands && hour >= u.ready && (u.post >= 0 || u.spare || u.exercise == Unit::AtIt || war(u.nation))) { u.exercise = Unit::NoExercise, u.men = std::max(u.men, std::min(u.start, u.men + std::max(0, u.start - u.peace))), u.afoot = false, u.leaves = 0; continue; }
@@ -211,7 +217,7 @@ std::vector<uint8_t> Campaign::landOf(uint8_t n, const std::vector<int32_t>& fro
     for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int q = ground->step(queue[k], d); q >= 0 && !out[size_t(q)] && ground->land[size_t(q)] && passes(n, owner[size_t(q)])) out[size_t(q)] = 1, queue.push_back(q);
     return out;
 }
-float Campaign::battalions(const std::vector<int>& staffs, int upTo, const std::vector<int32_t>& line) const {
+float Campaign::battalions(const std::vector<int>& staffs, int upTo, const std::vector<int32_t>& line, bool now) const {
     const std::vector<uint8_t> land = line.empty() || staffs.empty() ? std::vector<uint8_t>{} : landOf(hqs[size_t(staffs[0])].nation, line);
     float n = 0;
     std::vector<uint8_t> in(units.size());
@@ -219,7 +225,7 @@ float Campaign::battalions(const std::vector<int>& staffs, int upTo, const std::
     for (size_t i = 0; i < units.size(); ++i) if (in[i]) {
         const Unit& u = units[i];
         const Type& t = types[size_t(u.type)];
-        if (!u.inField() || u.held || t.local || u.dismissed) continue;
+        if (!u.inField() || u.held || t.local || u.dismissed || (now && u.lodged)) continue;
         const float all = t.battalions > 0 ? float(t.battalions) : float(u.start) / 900;
         n += u.wave >= 0 && u.wave <= upTo ? all : all * float(u.men) / float(std::max(1, u.start));
     }
@@ -235,13 +241,20 @@ std::vector<Campaign::Witness> Campaign::witnesses(const std::vector<std::pair<i
     if (!player) return out;
     uint64_t beside = 0;
     for (int c : ground->landCells) if (owner[size_t(c)] == player) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && ground->land[size_t(q)] && owner[size_t(q)]) beside |= 1ull << owner[size_t(q)];
+    // Only whom he has put somewhere himself: what the general staff gathers for a claim is his government's doing, and States counts that in its own way.
+    std::vector<uint8_t> his(units.size());
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == player) his[i] = u.afoot || u.district >= 0 || u.post >= 0 || u.spare || u.held;
+    for (auto& d : deployments) if (d.nation == player) for (int32_t h : d.hqs) if (size_t(h) < under_.size()) for (int i : under_[size_t(h)]) his[size_t(i)] = 0;
+    for (auto& [who, cell] : more) if (who >= 0 && size_t(who) < his.size()) his[size_t(who)] = 1;
+    std::vector<int> waves_(kNations);
+    for (auto& w : waves) ++waves_[w.nation];
     std::vector<int16_t> deep;
     for (int o = 1; o < kNations; ++o) if ((beside >> o & 1) && o != player && !friends(player, uint8_t(o)) && !enemies(player, uint8_t(o)) && !nations[size_t(o)].fallen) {
         borderWith(player, 1ull << o, deep);
         int64_t now = 0, then = 0;
         for (size_t i = 0; i < units.size(); ++i) {
             const Unit& u = units[i];
-            if (u.nation != player || u.gone_()) continue;
+            if (!his[i] || u.gone_()) continue;
             const int from = u.district >= 0 ? u.district : u.camp >= 0 ? u.camp : u.cell;
             if (deep[size_t(from)] >= 0) continue;
             const bool there = u.inField() && u.train == Rail::None && deep[size_t(u.cell)] >= 0;
@@ -252,7 +265,7 @@ std::vector<Campaign::Witness> Campaign::witnesses(const std::vector<std::pair<i
         Witness w;
         w.nation = uint8_t(o), w.now = int(now * 10 / kMen), w.then = int(then * 10 / kMen);
         const int p = cabinets ? cabinets.power[o] : -1;
-        w.covers = p >= 0 && !war(uint8_t(o)) && w.then >= kAnswer && view().side[p].day30 >= 20 && w.then * kShare >= view().side[p].day30;
+        w.covers = p >= 0 && !war(uint8_t(o)) && waves_[size_t(o)] > 1 && w.then >= kAnswer && view().side[p].day30 >= 20 && w.then * kShare >= view().side[p].day30;
         if (w.then >= kSeen || w.now >= kSeen) out.push_back(w);
     }
     return out;
@@ -282,18 +295,23 @@ void Campaign::noticed() {
 void Campaign::answerMass(Cover& k) {
     const uint8_t n = k.nation;
     if (war(n) || nations[n].fallen) { k.on = false; return; }
+    // Has its government called men up for a crisis of its own? Those it sends home itself when that is over.
+    bool engaged = false;
+    if (const int p = cabinets.power[n]; p >= 0) for (size_t q = 0; q < cabinets.data->questions.size(); ++q) if (const auto& c = cabinets.states.crisis(int(q)); c.stage > states::States::Quiet && c.stage < states::States::Settled) engaged |= c.did[p] >= 2 || (c.claimant == p && c.called);
     if (!k.on) {
         if (k.gone >= 0) { k.since = -1; return; }
         if (k.since < 0 || hour < k.since + kLooks) return;
-        k.on = true;
-        if (called(n) < 0) callUp(n, 0);
-        say(Event::Note, n, -1, 2, nations[n].name + " has seen our divisions at its border and calls up its covering troops").other = player;
+        k.on = true, k.called = false;
+        say(Event::Note, n, -1, 2, nations[n].name + (called(n) < 0 ? " has seen our divisions at its border and calls up its covering troops" : " has seen our divisions at its border and moves troops up to it").other = player;
     } else if (k.gone >= 0 && hour > k.gone + kCalm) {
         k.on = false, k.since = -1;
-        if (called(n) == 0) standDown(n);
+        const bool mine = std::exchange(k.called, false);
+        if (!mine || called(n) != 0 || engaged) return;         // whom its government has called up for something else stays for that
+        standDown(n);
         say(Event::Note, n, -1, 1, nations[n].name + " sends the divisions at our border home again").other = player;
         return;
     }
+    if (called(n) < 0) callUp(n, 0), k.called = true;           // also when somebody else has sent them home while we still stand there
     // As many as he sees, spread along that border: those of his that are under arms, the nearest first.
     std::vector<int32_t> line;
     for (auto& p : border(n, 1ull << player).pieces) line.insert(line.end(), p.begin(), p.end());
@@ -322,16 +340,17 @@ void Campaign::begins() {
         const uint8_t o = owner[size_t(q.plan_.objective)];
         if (!war(q.nation)) continue;
         if (friends(q.nation, o) || nations[o].fallen) { q.prepared = false; continue; }       // somebody else has been quicker
-        if (!enemies(q.nation, o)) continue;                    // another war
+        if (!enemies(q.nation, o)) { q.planSince = -1; continue; }                // another war
+        if (q.planSince < 0) q.planSince = hour;
         if (waits && q.asked < 0) q.asked = hour;               // it knows what to do: no question
         int64_t all = 0, up = 0;
         for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; !u.held && types[size_t(u.type)].kind != Type::Fortress && !types[size_t(u.type)].local) all += u.start, up += u.state == State::Ready && !u.afoot ? u.start : 0;
-        if (!up || (up * 100 < all * kFull && hour < nations[o].warSince + kPatience)) continue;
+        if (!up || (up * 100 < all * kFull && hour < q.planSince + kPatience)) continue;
         const Directive d = q.plan_;
         q.prepared = false;
-        const std::string name = q.name;
+        const std::string name = q.name + (up * 100 < all * kFull ? " waits no longer for its reservists and" : " has its men and");
         const Reply r = direct(int(h), d);
-        say(Event::Front, q.nation, d.objective, 2, r ? name + " has its men and begins the attack you prepared, on " + place(d.objective) : name + " cannot begin the attack you prepared on " + place(d.objective) + ": " + words(r.answer), true).hq = int32_t(h);
+        say(Event::Front, q.nation, d.objective, 2, r ? name + " begins the attack you prepared, on " + place(d.objective) : hqs[h].name + " cannot begin the attack you prepared on " + place(d.objective) + ": " + words(r.answer), true).hq = int32_t(h);
     }
 }
 }  // namespace campaign

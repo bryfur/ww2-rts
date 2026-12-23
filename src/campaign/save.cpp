@@ -179,12 +179,12 @@ template <class A> void Campaign::visit(A& a) {
     if constexpr (A::reading) {
         peace_ = a.ok && a.p != a.end && *a.p == 2, covers.clear();
         for (auto& u : units) u.afoot = u.lodged = u.tents = false, u.district = u.bound = -1, u.leaves = 0, u.exercise = Unit::NoExercise, u.drilled = 0;
-        for (auto& h : hqs) h.prepared = false, h.plan_ = {};
+        for (auto& h : hqs) h.prepared = false, h.plan_ = {}, h.planSince = -1;
     }
     if (peace_) {
         uint8_t mark = 2;
         a.number(mark);
-        a.list(covers, [&](Cover& k) { all(k.nation, k.on, k.size, k.since, k.gone, k.seen); });
+        a.list(covers, [&](Cover& k) { all(k.nation, k.on, k.called, k.size, k.since, k.gone, k.seen); });
         std::vector<int32_t> out, plans;
         for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.afoot || u.lodged || u.tents || u.leaves || u.drilled || u.exercise || u.district >= 0 || u.bound >= 0) out.push_back(int32_t(i));
         for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].prepared) plans.push_back(int32_t(i));
@@ -194,7 +194,7 @@ template <class A> void Campaign::visit(A& a) {
             if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; }
             Directive& d = hqs[size_t(i)].plan_;
             auto cells = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
-            hqs[size_t(i)].prepared = true, all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
+            hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
         });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.

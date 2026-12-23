@@ -118,6 +118,7 @@ bool Ui::undo() {
     return true;
 }
 void Ui::paintBegin(app::View& v, app::Game& g, Spot at) {
+    closeLodge(g);
     drawing_ = true, stroke_ = {}, stroke_.points = {at}, from_ = to_ = at;
     live_ = meaning(g, stroke_.points, v.camera.dist * Camera::pixel(v.h));
 }

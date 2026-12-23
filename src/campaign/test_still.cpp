@@ -166,13 +166,15 @@ int main(int argc, char** argv) {
     check(are[1].made > 2.5 * are[0].made && are[1].made > 3 * are[2].made, "who digs has works after six weeks, thousandths", are[1].made);
     check(are[2].skill > are[0].skill + 25 && are[1].skill < are[0].skill + 10, "who trains knows more", are[2].skill - are[0].skill);
     check(are[2].away > 100 && are[1].away < 1, "and has men behind the line for it, thousandths", are[2].away);
-    check(are[3].named > 1.15 * are[0].named, "who patrols knows more of them by name: divisions", are[3].named);
+    check(are[3].named > are[0].named + 2, "who patrols knows more of them by name: divisions", are[3].named);
     check(are[3].lost > are[0].lost + 100, "and pays for it: men more than who does nothing", are[3].lost - are[0].lost);
     check(are[4].weary < are[0].weary / 2 && are[3].weary > are[0].weary, "who rests is fresh, who patrols is tired: thousandths", are[3].weary);
     int chose = 0;
     for (int h : armies(after[0], de)) chose += after[0].hqs[size_t(h)].duty != Duty::Usual;
     check(chose >= 3, "the enemy's staffs do the same by their own judgement: armies", chose);
-    int words_ = 0;
+    int came = 0, words_ = 0;
+    for (auto& e : after[1].events) came += e.what == Event::Line && e.nation == fr && (e.text.find("They came over") != std::string::npos || e.text.find("A raid on") != std::string::npos);
+    check(came >= 2, "and they raid him too: raids in six weeks", came);
     for (auto& e : after[1].events) words_ += e.what == Event::Line && e.text.find("digs: field works") != std::string::npos;
     check(words_ >= 10, "once a week a sentence for each army", words_);
     {                                                           // a raid

@@ -858,7 +858,7 @@ private:
     // quiet.cpp
     void calmly();                                              // hourly
     void school(int unit, bool winter);
-    void judge(int hq);
+    void judge(int hq), sally(int hq);
     void week(int hq);
     void finds(int hq);
     void raid(const Foray& f);

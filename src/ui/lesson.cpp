@@ -56,7 +56,7 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     case 8: say_ = "Turn the wheel back until you see the armies, and click one. Its orders are written like those of a battalion."; ring = "army:10th_Army"; break;
     default: say_ = "That is all there is to it. The rest is your war."; break;
     }
-    const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = 104 * s;
+    const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = 104 * s + under_;
     const auto lines = p.wrap(say_, 14, w - 32 * s);
     const bool ask = step_ == 0, last = step_ == kSteps - 1;
     const float h = (22 + float(lines.size()) * 18 + 32) * s;

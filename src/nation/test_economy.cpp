@@ -854,6 +854,43 @@ int main(int, char** argv) {
         const int x = c2.start(pick("Infantry division"));
         c2.stop(x);
         check(c2.works().empty() && c2.trained() + c2.field() == men, id + ": a division stopped at once costs nobody");
+        // Stopped after three weeks the weapons are in the depots again, as many as if it had never been begun.
+        Economy with = e, without = e;
+        const int gone = with.start(pick("Armoured division"));
+        for (int i = 0; i < 21; ++i) with.day(last), without.day(last);
+        with.stop(gone);
+        int64_t depot = 0, plain = 0, all2 = 0, plain2 = 0;
+        for (int i = 0; i < int(g.data->designs.size()); ++i) if (const Kind k = g.data->designs[size_t(i)].kind; k >= FieldGun && k <= Truck) depot += with.depot(i), plain += without.depot(i), all2 += with.depot(i) + with.fielded(i), plain2 += without.depot(i) + without.fielded(i);
+        check(std::llabs(depot - plain) <= 40000 + plain / 50 && std::llabs(all2 - plain2) < 20000 + plain2 / 2000, id + say(": weapons in the depots after a division was stopped: %.0f, without it %.0f", double(depot) / 1000, double(plain) / 1000));
+        // Shells are not laid by twice.
+        Economy s2 = e;
+        const Work lay = pick("Shells laid by");
+        const int s1 = s2.start(lay);
+        check(s2.start(lay) == s1 && s2.running() == 1 && s2.works()[0].amount == lay.amount * 2, id + ": a second order of shells makes the first longer");
+        // What is turned into something smaller hands back what is over.
+        for (size_t i = 0; i < e.formations().size(); ++i) if (const auto into = turnsInto(*g.data, e.formations()[i].type, day); e.formations()[i].stage == Formation::Field && !into.empty()) {
+            Economy t = e;
+            t.refit(int(i), 1000);
+            auto count = [&](const Economy& x) { int64_t n = 0; for (int k = 0; k < int(g.data->designs.size()); ++k) n += x.depot(k) + x.fielded(k); return n; };
+            const int64_t people = t.trained() + t.formations()[i].men, pieces = count(t);
+            Work w;
+            w.kind = Work::Turn, w.what = into[0], w.formation = int(i);
+            const Work& r2 = (t.start(w), t.works().back());
+            const Formation& now2 = t.formations()[i];
+            const Pattern& to = g.data->patterns[size_t(now2.pattern)];
+            bool over = false;
+            for (int k = 0; k < kKinds; ++k) over |= now2.have[k] > int64_t(to.need[k]) * 1000;
+            check(r2.kind == Work::Turn && now2.men <= t.full(to) && !over && t.trained() + now2.men == people && count(t) == pieces, id + ": a " + noun(*g.data, e.formations()[i].type) + " turned into a " + noun(*g.data, into[0]) + " keeps no more than it needs, and nothing is lost");
+        }
+        // Struck off, new workshops free the place, and what goes first is nothing any more; nor does an old plan bring it back.
+        Economy f2 = e;
+        const int shop = f2.start(pick("New workshops"));
+        const Policy old = f2.policy;
+        for (int i = 0; i < 45; ++i) f2.day(last);
+        f2.stop(shop);
+        check(f2.running() == 0 && f2.start(pick("Tanks")) > 0, id + ": struck off, the works free his place");
+        f2.stop(f2.works().back().id), f2.sign(old);
+        check(std::all_of(std::begin(f2.policy.first), std::end(f2.policy.first), [](int v) { return v == 0; }), id + ": and nothing goes first any more");
         Economy d2 = e;
         for (int i = 0; i < kPlaces; ++i) check(d2.start(pick("Infantry division")) > 0, id + ": five at a time");
         check(d2.start(pick("Shells laid by")) < 0, id + ": and no sixth");
@@ -863,6 +900,30 @@ int main(int, char** argv) {
         Economy q = e, r = e;
         for (int i = 0; i < 60; ++i) q.day(last), r.day(last);
         check(q.hash() == r.hash() && q.save() == r.save(), id + ": without programmes nothing changes");
+    }
+
+    // On the first day nobody has asked for anything yet. What is reckoned with then is history's demand, and nearer to what comes than nothing at all.
+    for (const char* land : {"DE", "FR", "GB"}) {
+        const std::string id = land;
+        Files g;
+        check(load(id == "DE" ? folder : folder + "/../countries/" + id + "/economy", g, error), id + ": files for the first day");
+        Economy e;
+        e.policy = g.start, e.begin(g.data);
+        for (auto& w : wants(e)) for (auto& k : w.of) if (k.kind == Work::Store) {
+            const int one = e.start(k);
+            const int reckoned = foresee(g, e, true, 365, soon(g, e, {}, 0)).day(one), nothing = foresee(g, e, true, 365, Demand{}).day(one);
+            Economy real = e;
+            Replay replay(g);
+            while (real.today() < e.today() + 365 && real.works()[0].done < 0) { const Demand d = replay.day(real); real.day(d); }
+            const int day = real.works()[0].done < 0 ? e.today() + 365 : real.works()[0].done, a = std::abs((reckoned < 0 ? e.today() + 365 : reckoned) - day), b = std::abs((nothing < 0 ? e.today() + 365 : nothing) - day);
+            std::printf("%s, first day: %s after %d days; reckoned %d, with fronts that ask for nothing %d\n", land, title(*g.data, k).c_str(), day - e.today(), reckoned < 0 ? -1 : reckoned - e.today(), nothing < 0 ? -1 : nothing - e.today());
+            check(a <= b, id + ": on the first day the fronts are reckoned with");
+        }
+        const auto all = soon(g, e, {}, 0), none = soon(g, e, {}, 60);
+        int64_t x = 0, y = 0;
+        for (auto& f2 : all.front().front) for (int64_t s : f2.shells) x += s;
+        for (auto& f2 : none.front().front) for (int64_t s : f2.shells) y += s;
+        check((x > 0 || id != "DE") && y == 0 && none.size() == 1, id + ": later what the fronts ask for themselves is all there is");
     }
 
     // The quiet months: every question has a price for every answer that is offered, the standing one changes nothing, the others do, and what came of them is told once their day has come.

@@ -894,6 +894,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
     view_ = &v;
     ++frame_;
+    under_ = 0;                                                 // weeksSlip() says how far down the other slips begin; at a battle there is no such strip
     hots_.clear();
     if (!fronts()) scaleBar(p);
     layout(v, g);

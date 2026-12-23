@@ -17,7 +17,11 @@ struct Outlook {
     int comfort = 0, armed = 0;                                 // in the last month, thousandths
     int day(int id) const { for (auto& w : works) if (w.id == id) return w.day; return -1; }
 };
-Outlook foresee(const Files& f, const Economy& e, bool following, int days, const Demand& daily);
+Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily);        // of each day; the last goes on
+inline Outlook foresee(const Files& f, const Economy& e, bool following, int days, const Demand& daily) { return foresee(f, e, following, days, std::vector<Demand>{daily}); }
+// What the fronts will ask for in a day. Their own running mean begins at nothing with the war; in its first weeks what is missing of it is what those
+// days asked for in history, half a year on. days: since the war began.
+std::vector<Demand> soon(const Files& f, const Economy& e, const Demand& lately, int days);
 // One line, or two: what the first has that the second has not. `but`: the programme it is about. "" when nothing shows.
 std::string takes(const Economy& e, const Outlook& without, const Outlook& with, int but);
 int itself(const Economy& e, const Outlook& without, const Work& w);      // the day on which the same would be there with nothing put first; -1: not by then, or it does not come by itself

@@ -210,7 +210,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     for (auto& q : head) w = std::max(w, p.t.width(q, {14 * s, 0, 0, 0, Text::Typewriter}));
     for (auto& q : under) w = std::max(w, p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}));
     w += 34 * s;
-    const float x = std::floor(p.v.w / 2 - w / 2), top = (wire_.empty() ? 50 : 118) * s;
+    const float x = std::floor(p.v.w / 2 - w / 2), top = (wire_.empty() ? 50 : 118) * s + under_;
     const Rect r{x, top, x + w, top + (18 + 17 * float(head.size() + under.size()) + (there ? 0 : 36)) * s};
     const Laid laid = lay(p, 31);
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 31);

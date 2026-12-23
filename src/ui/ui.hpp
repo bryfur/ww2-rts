@@ -304,7 +304,12 @@ private:
     // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
     struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
     std::vector<Date_> weeks_;                                  // of this day, by date
-    int weeksAt_ = -1, weeksWar_ = -1, weekShown_ = -1;
+    int weeksAt_ = -1, weeksWar_ = -1;                          // the day the forecast is of
+    nation::Outlook weeksAhead_;
+    size_t weeksSeen_ = 0;                                      // hour, papers and orders of the last time the dates were gathered
+    mutable std::vector<nation::Demand> early_;                              // nation::soon() of a day
+    mutable int earlyDay_ = -1;
+    static std::string townOf(const app::Game&, const nation::Work&);           // "" when it is lost
     std::map<int, int> finished_;                               // [Work::id]: the day it was finished, as far as he has been told
     void weeks(app::Game&), weeksSlip(Paint&, app::Game&), weeksTell(app::Game&);
     float under_ = 0;                                           // height of that strip: what else hangs under the clock hangs below it

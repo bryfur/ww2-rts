@@ -19,7 +19,8 @@ wait 1.2
 mousemove @ask:course:1
 wait 0.4
 shot wait2
-click @ask:course:1
+# The disc on the map is the same answer.
+click @ask:mark:1
 expect answer: 10th Army: Drive on Radomsko, in .*
 wait 1
 click @ask:army:3rd_Army
@@ -45,8 +46,18 @@ wait 0.4
 meet @orders:10th_Army
 shot wait4
 click @orders:away
+# The papers are put away, and come back with the first slip. The army that waits is given to its staff with L.
+click @army:3rd_Army
+key l
+expect directive 3rd Army: to its staff
+key Escape
 key 3
+key Tab
 key space
+meet @pool:later
+shot wait8
+click @pool:later
+no @pool:later
 orders 96:00 first
 # Saved and opened they still wait, and what they were told runs on.
 key Escape

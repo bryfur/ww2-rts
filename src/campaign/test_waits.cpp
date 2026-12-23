@@ -117,11 +117,56 @@ int main(int argc, char** argv) {
         Campaign d = begin("France");
         d.waits = true;
         while (d.pool().size() < 4 && d.since() < 30 * 24) d.step();
+        Campaign e = d;                                         // the switch turned off instead
+        int far = 0, moved = 0;
+        std::vector<int> away;
+        for (int i : e.pool()) if (const Unit& u = e.units[size_t(i)]; u.hq >= 0) { int a = u.hq; while (a >= 0 && e.hqs[size_t(a)].level < 2) a = e.hqs[size_t(a)].parent; if (a >= 0 && e.hqs[size_t(a)].level == 2 && e.hqs[size_t(a)].cell >= 0 && e.ground->apart(u.cell, e.hqs[size_t(a)].cell) > 10) away.push_back(i), ++far; }
+        e.setWaits(false);
+        for (int i : away) moved += e.units[size_t(i)].train != Rail::None || e.units[size_t(i)].nextTarget >= 0;
+        check(far == moved && e.pool().empty(), "the switch turned off, new divisions far from their army are sent to it", moved);
         const auto list = d.pool();
         int group = -1, army = -1;
         for (size_t h = 0; h < d.hqs.size(); ++h) if (d.hqs[h].nation == d.player) { if (d.hqs[h].level == 3 && group < 0) for (auto& k : d.hqs) if (k.parent == int(h) && k.level == 2 && k.cell >= 0) group = int(h); if (d.hqs[h].level == 2 && d.hqs[h].cell >= 0 && army < 0) army = int(h); }
         const int half = d.give({list.begin(), list.begin() + 2}, army), rest = group >= 0 ? d.give({list.begin() + 2, list.end()}, group) : 0;
         check(half == 2 && d.pool().empty() == (rest == int(list.size()) - 2) && d.units[size_t(list[0])].hq == army && !d.units[size_t(list[0])].held, "divisions given to an army and to an army group are theirs", half + rest);
+    }
+    {   // An answer holds: a rest lasts three days, a corps that asks carries out what it is told, and a painted order that is held up can go on.
+        Campaign c = germany;
+        c.waits = true;
+        c.step(), c.step();
+        int tenth = -1, corps = -1, eighth = -1;
+        for (int h : armies(c)) if (c.hqs[size_t(h)].name.rfind("10th", 0) == 0) tenth = h; else if (c.hqs[size_t(h)].name.rfind("8th", 0) == 0) eighth = h;
+        Hq::Option rest;
+        rest.name = "Halt, rest and refill", rest.plan = Hq::Halt, rest.objective = c.hqs[size_t(eighth)].cell;
+        c.approve(eighth, rest);
+        int early = 0;
+        for (int i = 0; i < 70; ++i) c.step(), early += c.hqs[size_t(eighth)].wants != Hq::Nothing;
+        for (int i = 0; i < 20; ++i) c.step();
+        check(!early && c.hqs[size_t(eighth)].wants == Hq::Rested, "an army told to rest does so for three days before it asks again: hours it asked too early", early);
+        for (size_t h = 0; h < c.hqs.size() && corps < 0; ++h) if (c.hqs[h].parent == tenth && c.hqs[h].level == 1 && std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.hq == int(h) && u.inField(); }) >= 2) corps = int(h);
+        auto offer = c.propose({corps});
+        check(!offer[corps].empty(), "a corps has courses of its own", double(offer[corps].size()));
+        Directive d;                                            // an order for the corps alone, to a place it can reach
+        d.stance = Stance::Attack, d.objective = offer[corps][0].objective;
+        for (auto& o : offer[corps]) if (o.plan == Hq::Drive) d.objective = o.objective;
+        c.direct(corps, d);
+        int there = -1;
+        for (int i = 0; i < 24 * 12 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
+        check(there > 0 && c.apart(corps) && c.idles(tenth), "a corps he leads is there and asks; its army still waits: hour", there);
+        const auto next = c.propose({corps});
+        const bool any = !next.empty();
+        if (any) c.approve(corps, next.begin()->second[0]);
+        for (int i = 0; i < 30; ++i) c.step();
+        int marching = 0;
+        for (auto& u : c.units) marching += u.hq == corps && u.inField() && (u.mission == Mission::Attack || u.nextMission == Mission::Attack);
+        check(any && c.hqs[size_t(corps)].leave == Hq::ByCourse && marching > 0, "and carries out the course it is told next: divisions on their way", marching);
+        // Straight for Warsaw with one army alone, painted: it is held up, says so, and "go on" leaves the order what it was.
+        for (auto& t : c.ground->cities) if (t.name == "Warszawa") d.objective = t.cell;
+        d.left.clear(), d.right.clear(), d.axis.clear();
+        c.direct(eighth, d);
+        int asked = 0, kept = 0;
+        for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(eighth)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(eighth), c.step(); kept += c.hqs[size_t(eighth)].runs && c.hqs[size_t(eighth)].held && c.hqs[size_t(eighth)].running.objective == d.objective && c.hqs[size_t(eighth)].wants == Hq::Nothing; } }
+        check(asked > 0 && kept == asked && asked <= 6, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
     }
     for (const char* who : {"France", "Germany"}) {              // a war that nobody has written a plan for, out of the peace of 1936
         Campaign c = begin(who, "1936-01-01");

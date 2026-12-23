@@ -260,6 +260,7 @@ private:
     std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
     std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
     void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
+    bool waitsOrRuns(const app::Game&, int hq) const;          // an army without his order that is not led by its staff either: it waits, or is on a course
     int waitingFor(const app::Game&) const;                    // how many matters wait for his word
     std::vector<int> forgotten(const app::Game&) const;        // divisions he has sent somewhere, there for a day or more
     bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false, askRan_ = false;         // the setting, for wars from now on; the slips; the clock ran when one came
@@ -360,7 +361,7 @@ private:
     void eventsPage(Paint&, app::Game&);                       // which events hold the clock
     void telegram(Paint&, app::Game&);
     // hud.cpp: a button for every page, and for what the map shows
-    struct Button { Sign sign; std::string word, hint, name, why, count; SDL_Keycode key = 0; bool live = true, on = false; std::function<void()> click = {}; };      // why: it cannot be pressed; count: a number at its corner
+    struct Button { Sign sign; std::string word, hint, name, why, count; SDL_Keycode key = 0; bool live = true, on = false; std::function<void()> click = {}; float size = 10; };      // why: it cannot be pressed; count: a number at its corner
     void hudButton(Paint&, app::Game&, Rect, const Button&), hudBar(Paint&, app::Game&), hudViews(Paint&, app::Game&);
     bool pageIcon(Paint&, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name);
     void holdRow(Paint&, float& y, const char* what, int& level, const std::string& name);

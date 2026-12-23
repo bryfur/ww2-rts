@@ -178,8 +178,11 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
     case Event::Asks:
-        if (c.waits && e.weight == 0) return;                   // it only waits: the slip says so
-        if (c.waits) { if (t.find(" has reached ") != std::string::npos) n.mark = 1, g.report("slip: " + t); break; }        // orders.cpp lays it before him
+        if (c.waits && (e.weight == 0 || (e.hq >= 0 && c.hqs[size_t(e.hq)].wants != Hq::Nothing))) {      // orders.cpp lays it before him; whatever else asks does so as ever
+            if (!e.weight) return;                   // it only waits: the slip says so
+            if (t.find(" has reached ") != std::string::npos) n.mark = 1, g.report("slip: " + t);
+            break;
+        }
         kind = StaffAsks, asking_ = e.hq;
         break;
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
@@ -416,6 +419,7 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
         return true;
     }
     for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.hqs[size_t(k - kStaff)].held) c.releaseHq(k - kStaff), pencils_.erase(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": released");
+    if (c.waits) for (int k : g.formations) if (k >= kStaff && commanded(g, k) && waitsOrRuns(g, k - kStaff)) c.trust(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": to its staff");
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
         if (commanded(g, i) && c.units[size_t(i)].held) c.release(i), any = true, g.report("division " + c.units[size_t(i)].name + ": released");
     return any;
@@ -749,7 +753,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     const bool led = !one && g.formations.size() == 1 && first >= kStaff;
     if (led) {                                                  // a headquarters gets its orders on the slip opposite
-        const bool mine = c.hqs[size_t(first - kStaff)].held || held;
+        const bool mine = c.hqs[size_t(first - kStaff)].held || held || waitsOrRuns(g, first - kStaff);
         button(p, {r - 80 * s, y0 + h - 34 * s, r, y0 + h - 11 * s}, "Release", 'l', false, mine ? std::function<void()>([this, &g] { letGo(g); }) : std::function<void()>{}, kBlue);
         return;
     }

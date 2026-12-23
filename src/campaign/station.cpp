@@ -33,8 +33,8 @@ int Campaign::behind(const Unit& u, int cell) const {
 }
 
 std::vector<uint8_t> Campaign::forbidden(uint8_t n) const {
-    std::vector<uint8_t> out;
-    if (!cabinets || cabinets.power[n] < 0 || ground->area.size() != ground->size()) return out;
+    std::vector<uint8_t> out;                                   // in a war no treaty keeps anybody from his own border
+    if (war(n) || !cabinets || cabinets.power[n] < 0 || ground->area.size() != ground->size()) return out;
     for (size_t q = 0; q < cabinets.data->table; ++q) if (const auto& k = cabinets.data->questions[q]; k.claimant == cabinets.power[n] && k.target < 0 && k.form == states::Question::March) {
         states::Facts held;
         std::string wrong;
@@ -55,7 +55,7 @@ Reply Campaign::considerStation(int i, int cell) const {
     if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     if (cell != u.cell && t.kind == Type::Fortress) return no(Answer::Fortress);
     if (cell != u.cell && t.local) return no(Answer::Local);
-    if (!cadre(u) && u.state != State::Ready) return no(Answer::Mobilising);
+    if ((!cadre(u) && u.state != State::Ready) || turning(u)) return no(Answer::Mobilising);
     if (!passes(u.nation, owner[size_t(cell)])) return no(Answer::Neutral);
     if (const auto shut = forbidden(u.nation); cell != u.cell && cell != u.camp && cell != u.district && !shut.empty() && std::find(shut.begin(), shut.end(), ground->area[size_t(cell)]) != shut.end()) return no(Answer::Treaty);
     r.arrives = std::max<int>(1, (nations[u.nation].planHours + 1) / 2);
@@ -77,6 +77,7 @@ Reply Campaign::considerStation(int i, int cell) const {
         if (to >= 0 && from >= 0) {
             std::reverse(line.begin(), line.end());
             r.way = std::move(line), r.way.push_back(cell);
+            r.rail = true;
             return r.march = int(to + from) + trainsFor(u) + int(r.way.size()) * 8 / 26, r;             // half of them to load, half to empty: two trains an hour
         }
     }
@@ -110,7 +111,7 @@ void Campaign::live(int i, Life how, int cell, int at) {
     case Life::ToGarrison:                                      // his order: `cell` is where it lives from its arrival on, and `at` the hour it sets out. A front its army holds does without it
         if (u.train == Rail::Marching) u.train = Rail::None, u.path.clear();
         u.post = -1, u.spare = false, u.held = false, u.lodged = false;
-        for (int h = u.hq, n = 0; h >= 0 && n < 8; h = hqs[size_t(h)].parent, ++n) u.lodged |= painted(hqs[size_t(h)]);
+        for (int h = u.hq, n = 0; h >= 0 && n < 8; h = hqs[size_t(h)].parent, ++n) u.lodged |= ordered(hqs[size_t(h)]);
         if (u.train == Rail::None) u.nextTarget = -1;
         if (barracks_ && cell == u.camp && cell == u.cell) { u.bound = -1, u.leaves = 0; break; }                   // it stays where it is
         u.bound = cell, u.leaves = at;
@@ -197,6 +198,7 @@ void Campaign::stationed() {
         const bool long_ = u.leaves && hour > u.leaves + 40 * 24;             // by then everybody has come home somehow, on lorries or by ordinary trains
         if (posted) continue;
         const int to = u.bound >= 0 ? u.bound : u.camp;
+        if (!u.leaves && u.bound < 0 && (u.next >= 0 || !u.path.empty())) { u.leaves = hour, travel(i, to < 0 ? u.cell : to); continue; }           // it was marching to a post that is no longer its own: it turns round
         if (!long_ && (u.next >= 0 || !u.path.empty())) {       // on foot. With a long way before it, it asks for a train again every morning
             if (hour % 24 == 6 && to >= 0 && ground->apart(u.cell, to) > 2 * kWalk) entrain(i, to);
             continue;
@@ -275,6 +277,7 @@ std::vector<Campaign::Witness> Campaign::witnesses(const std::vector<std::pair<i
 // Every morning. It raises the alarm of that government, which arms the faster and is the firmer in a crisis with us, and is forgotten slowly: src/states.
 void Campaign::noticed() {
     if (!player || !cabinets || cabinets.power[player] < 0) return;
+    if (war(player)) return;                                    // whoever has covered his border against us does not disarm beside a war of ours: all stays as it was
     const std::vector<Witness> all = witnesses({});
     for (Cover& k : covers) k.size = 0;
     for (auto& w : all) {
@@ -355,7 +358,7 @@ void Campaign::begins() {
         if (!war(q.nation)) continue;
         if (friends(q.nation, o) || nations[o].fallen) {          // its covering troops, or somebody else, have been quicker
             q.prepared = false;
-            say(Event::Front, q.nation, q.plan_.objective, 1, place(q.plan_.objective) + " is ours already: the attack that " + q.name + " had prepared is not needed", true).hq = int32_t(h);
+            say(Event::Front, q.nation, q.plan_.objective, 1, (friends(q.nation, o) ? place(q.plan_.objective) + " is ours already: the attack that " + q.name + " had prepared is not needed" : nations[o].name + " fights no longer: the attack that " + q.name + " had prepared on " + place(q.plan_.objective) + " is not needed"), true).hq = int32_t(h);
             continue;
         }
         if (!enemies(q.nation, o)) { q.planSince = -1; continue; }                // another war

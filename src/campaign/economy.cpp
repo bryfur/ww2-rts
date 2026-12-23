@@ -322,6 +322,10 @@ bool Campaign::resting(int i) const {
     const Country* k = books(u.nation);
     return k && !u.gone_() && u.state == State::Mobilising && !u.home && u.formation >= 0 && k->economy.formations()[size_t(u.formation)].stage == Formation::Refit;
 }
+bool Campaign::turning(const Unit& u) const {
+    const Country* k = books(u.nation);
+    return k && u.formation >= 0 && k->economy.formations()[size_t(u.formation)].stage == Formation::Refit;
+}
 Reply Campaign::considerRest(int i) const {
     Reply r;
     auto no = [&](Answer a) { r.answer = a; return r; };
@@ -386,8 +390,8 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
         if (u.men > old && old > 0) u.experience = int16_t((int64_t(u.experience) * old + int64_t(std::min<int>(u.experience, kFresh)) * (u.men - old)) / u.men);
         u.cohesion = 1000, u.fatigue = 0, nations[u.nation].start += u.start - before;
         const int i = int(&u - units.data());
-        if (his && u.peace > 0 && u.home && u.ready >= kNever && !war(u.nation)) {         // he turned it in a crisis that is over: it is one of peace again, and goes home
-            u.state = State::Mobilising, u.men = std::min(u.men, u.peace);
+        if (his && u.peace > 0 && u.ready >= kNever && !war(u.nation)) {         // he turned it in a crisis that is over: it is one of peace again, and goes home
+            u.state = State::Mobilising, u.home = true, u.men = std::min(u.men, u.peace);
             if (u.camp >= 0 && ground->apart(u.cell, u.camp) > 1) live(i, Life::SetsOut);
             return true;
         }

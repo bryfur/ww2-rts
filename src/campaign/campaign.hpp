@@ -369,6 +369,7 @@ struct Reply {                                                  // to an order, 
     // What the staff thinks of an attack. It is carried out all the same.
     int foe = 0, lose = 0;                                      // men known to stand there; men of ours it reckons to lose in the first day of it. 0: no idea
     bool works = false;                                         // they have works
+    bool rail = false;                                          // it goes by train: considerStation()
     Reason lack = Reason::None;                                 // what the division is short of
     std::vector<int32_t> way;                                   // squares, from the unit to the target
     operator bool() const { return answer == Answer::Yes; }
@@ -598,6 +599,10 @@ public:
     FrontView front(int hq) const;                              // of all armies that hold the same one; empty if this one holds none
     uint64_t whom(uint8_t nation, const Directive& d) const;    // before whom that front stands today: between two places of a border whoever is there, the enemy too
     Answer idle(int hq, const Directive& d) const;              // player.cpp: in peace, an order that leads nowhere or would take a front away for nothing
+    bool ownFront(const Unit& u, int hq) const;                 // some staff between it and that one holds a front of its own: its post is that staff's to give and to take
+    bool ownStrike(const Unit& u, int hq) const;                // the same of an attack: a corps between them has one of its own
+    bool ordered(const Hq& q) const;                            // it holds a front or a line, or the order to is on its way
+    bool turning(const Unit& u) const;                          // economy.cpp: being made into another kind, or made up again
     bool painted(const Hq& q) const;                            // in peace a line he has drawn is manned too
     // strike.cpp: an attack out of such a front.
     bool striking(const Hq& q) const;

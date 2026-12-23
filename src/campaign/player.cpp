@@ -221,7 +221,7 @@ Reply Campaign::direct(int h, const Directive& given) {
         return r;
     }
     if (d.stance == Stance::Attack || !d.against) q.prepared = false;           // a front to hold is no change of the plan
-    if (!war(q.nation) && q.nation == player) for (int i : under_[size_t(h)]) live(i, Life::Joins);
+    if (!war(q.nation) && q.nation == player) for (int i : under_[size_t(h)]) if (!ownFront(units[size_t(i)], h)) live(i, Life::Joins);
     if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
     q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
     if (d.against) q.options.clear();
@@ -269,12 +269,12 @@ void Campaign::arriveOrder(int h) {
     }
     const bool out = q.order.stance == Stance::Attack && q.order.against;
     drop(q);
-    if (!out && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) units[size_t(i)].goes = false;
+    if (!out && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) if (!ownStrike(units[size_t(i)], h)) units[size_t(i)].goes = false;
     // Another front, or none: the posts of the old one are given up. But where the new one runs along the old, whoever stands on it stays in his trench.
     if (size_t(h) < under_.size()) {
         std::vector<int32_t> line;
         if (q.runs && painted(q) && (q.order.stance == Stance::Hold || out) && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
-        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.post >= 0 || u.spare) {
+        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, h)) {
             const int most = u.spare ? 8 : 1;
             if (std::none_of(line.begin(), line.end(), [&](int32_t c) { return ground->apart(c, u.post) <= most; })) u.post = -1, u.spare = false;
         }
@@ -300,7 +300,7 @@ void Campaign::releaseHq(int h) {
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) under |= k == h, led |= hqs[size_t(k)].level <= 2 && hqs[size_t(k)].held;
         if (under && !led) u.told = u.nextTold = false;
     }
-    for (Unit& u : units) if (u.post >= 0 || u.goes) {
+    for (Unit& u : units) if (u.post >= 0 || u.spare || u.goes) {
         bool holds = false;
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]) || striking(hqs[size_t(k)]);
         if (!holds) u.post = -1, u.spare = u.goes = false;

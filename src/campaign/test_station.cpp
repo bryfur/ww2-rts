@@ -206,6 +206,29 @@ void country(const Campaign& begun, const Who w) {
             check(!u.afoot && u.home && (g.apart(u.cell, was) <= 1 || g.apart(u.cell, to) <= 1), "sent off, then laid on a front, then let go: it has a roof", g.apart(u.cell, was));
         }
     }
+    {   // Garrison and front signed in one breath, the clock standing: the one he gave a garrison goes there. Finding 222.
+        Campaign a = quiet;
+        int who = -1;
+        for (int i : under(a, staffs[0])) if (field(a, i) && a.considerStation(i, to)) { who = i; break; }
+        if (who >= 0 && a.direct(staffs[0], hold)) {
+            a.station(who, to), hours(a, 14 * 24);
+            const Unit& u = a.units[size_t(who)];
+            check(u.lodged && u.post < 0 && u.home && g.apart(u.camp, to) <= 5 && a.painted(a.hqs[size_t(staffs[0])]), "a garrison signed while the front is on its way holds", g.apart(u.camp, to));
+        }
+    }
+    {   // One turned into another kind in a crisis that is over before that is done: one of peace, on the front or at home. Finding 221.
+        Campaign a = c;
+        a.callUp(me, 9), hours(a, 30 * 24);
+        const auto can = a.turnable(me);
+        int who = -1;
+        for (auto& w_ : can) for (int h : staffs) for (int i : under(a, h)) if (who < 0 && a.units[size_t(i)].formation == w_.formation && (a.units[size_t(i)].post >= 0 || a.units[size_t(i)].spare) && a.build(me, w_) >= 0) who = i;
+        if (who >= 0) {
+            hours(a, 48), a.standDown(me), hours(a, 100 * 24);
+            for (int d = 0; d < 60 && a.called(me) >= 0; ++d) hours(a, 24);
+            const Unit& u = a.units[size_t(who)];
+            check(a.called(me) < 0 && u.ready == Campaign::kNever && u.men <= u.peace, "turned in a crisis and done after it, a division counts as one of peace: men", u.men);
+        }
+    }
     {   // An attack without a place is no plan, and the front stays. Finding 190.
         Campaign a = c;
         Directive e;
@@ -237,6 +260,18 @@ void country(const Campaign& begun, const Who w) {
         bool on = false;
         for (auto& o : a.covers) on |= o.nation == him && o.on;
         check(a.called(him) == 0 && !on && b.called(him) < 0, "ours leave: whom he called up against them goes home, whom he called up for something else stays", a.called(him));
+    }
+    if (c.cabinets && c.cabinets.power[him] >= 0) {             // We go to war with a third one: he does not disarm beside it. Finding 219.
+        Campaign a = c;
+        uint8_t third = 0;
+        for (int o = 1; o < kNations; ++o) if (a.nations[size_t(o)].name == "Portugal") third = uint8_t(o);
+        Campaign::Cover k;
+        k.nation = him, k.on = k.called = true, k.size = 90, k.since = k.seen = k.last = a.hour - 10 * 24;
+        std::erase_if(a.covers, [&](auto& o) { return o.nation == him; });
+        a.covers.push_back(k), a.callUp(him, 0);
+        a.nations[me].foes |= 1ull << third, a.nations[third].foes |= 1ull << me, a.nations[me].warSince = a.nations[third].warSince = a.hour;
+        hours(a, 26 * 24);
+        check(third && a.called(him) >= 0, "beside a war of ours with somebody else he keeps his border covered", a.called(him));
     }
     {   // He has been at war with somebody else for months: our attack still waits for our men. Finding 187.
         Campaign a = c;
@@ -272,6 +307,28 @@ void country(const Campaign& begun, const Who w) {
         for (auto& u : a.units) if (u.nation == me && u.afoot && !u.gone_()) { ++stay; if (talk) tell("        without its men: %s at %s, post %d, bound %d, train %d, state %d, ready in %d h\n", u.name.c_str(), a.place(u.cell).c_str(), u.post, u.bound, int(u.train), int(u.state), u.ready - a.hour); }
         if (talk) tell("        waits %d, asked %d, still out %d\n", waits, asked, stay);
         check(waits && began > 48 && !asked && !stay, std::string(his ? "we attack" : "he attacks") + ": called up first, then what was prepared begins by itself: days", began / 24.0);
+    }
+    for (const bool front : {true, false}) {                    // Prepared by an army without a front. In the war he gives it one, or tells it to wait: what he says last counts.
+        Campaign a = c;
+        const int h = staffs[0];
+        const Directive plan_ = a.hqs[size_t(h)].plan_, line_ = a.hqs[size_t(h)].order;
+        a.setWaits(true), a.releaseHq(h);
+        const bool kept = bool(a.direct(h, plan_)) && a.hqs[size_t(h)].prepared;
+        Turn t;
+        t.hour = a.hour / 24 * 24 + 24, t.nation = me, t.against = him, t.what = Turn::Enter, t.text = "Attacks", t.choice = 1;
+        a.timeline.push_back(t);
+        hours(a, 48);
+        if (front) a.direct(h, line_); else a.stay(h);
+        bool out = false, any = false;
+        int hold = 0;
+        for (int k = 0; k < 30 * 24 && !out && a.war(me); ++k) {
+            hours(a, 1);
+            const Hq& q = a.hqs[size_t(h)];
+            any |= q.runs && q.running.stance == Stance::Attack;
+            if (a.striking(q) && q.running.against && q.menThen) { out = true; for (int i : under(a, h)) hold += a.units[size_t(i)].post >= 0; }
+        }
+        if (front) check(kept && out && hold > 0, "a front signed in the war stays manned when the prepared attack begins: divisions that hold it", hold);
+        else check(kept && !any && !a.hqs[size_t(h)].prepared, "told to wait after all, it does not begin what was prepared", any);
     }
 }
 

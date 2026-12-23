@@ -19,6 +19,7 @@ a.add_argument("--map", default=os.environ.get("WW2_DATA", str(pathlib.Path.home
 a.add_argument("--quiet-first", action="store_true", help="no sound before a click or a key, as in a browser as delivered")
 a.add_argument("--nvidia", action="store_true", help="what an NVIDIA card on Linux needs without a screen")
 a.add_argument("--line", type=float, default=0, help="as if over the internet: megabits a second")
+a.add_argument("--url", help="a server that runs already, instead of one of our own: https://...")
 a.add_argument("--patience", type=float, default=180)
 a = a.parse_args()
 a.out.mkdir(parents=True, exist_ok=True)
@@ -27,7 +28,7 @@ browser = os.environ.get("CHROMIUM") or sorted(glob.glob(str(pathlib.Path.home()
 flags = ["--enable-unsafe-webgpu", "--mute-audio"] + ([] if a.quiet_first else ["--autoplay-policy=no-user-gesture-required"])
 flags += ["--use-webgpu-adapter=swiftshader"] if a.software else ["--use-angle=vulkan", "--ignore-gpu-blocklist"] + ([] if a.nvidia else ["--enable-features=Vulkan"])
 import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # so that the browser and the server end with us
-server = subprocess.Popen([sys.executable, here / "serve.py", "--port", str(a.port), "--map", a.map, "--line", str(a.line), *(["--models", os.environ["WW2_MODELS"]] if "WW2_MODELS" in os.environ else [])], stdout=subprocess.DEVNULL)
+server = None if a.url else subprocess.Popen([sys.executable, here / "serve.py", "--port", str(a.port), "--map", a.map, "--line", str(a.line), *(["--models", os.environ["WW2_MODELS"]] if "WW2_MODELS" in os.environ else [])], stdout=subprocess.DEVNULL)
 bad, said = [], []
 t0 = time.time()
 def hear(m):
@@ -62,14 +63,14 @@ try:
         page.on("response", lambda r: r.status >= 400 and print(f"{r.status} {r.url}"))
         page.on("pageerror", lambda e: hear(type("M", (), {"text": "Uncaught " + str(e)})))
         page.on("crash", lambda *_: bad.append("the page crashed"))
-        url = f"http://127.0.0.1:{a.port}/" + ("?" + urllib.parse.quote(a.args) if a.args else "")
+        url = (a.url or f"http://127.0.0.1:{a.port}/") + ("?" + urllib.parse.quote(a.args) if a.args else "")
         def start():
             said.clear()
             page.goto(url)
             until = time.time() + a.patience
             while not any(s.startswith("shown") for s in said) and not bad and time.time() < until: page.wait_for_timeout(200)
             if not any(s.startswith("shown") for s in said): bad.append("the game did not start: " + page.inner_text("#word"))
-        for _ in range(50):
+        for _ in range(0 if a.url else 50):
             try: page.request.get(f"http://127.0.0.1:{a.port}/index.html"); break
             except Exception: time.sleep(0.1)
         start()
@@ -113,6 +114,6 @@ try:
         page.screenshot(path=str(a.out / "last.png"))
         c.close()
 finally:
-    server.terminate()
+    if server: server.terminate()
 for b in bad[:5]: print("BAD:", b[:600])
 sys.exit(bool(bad))

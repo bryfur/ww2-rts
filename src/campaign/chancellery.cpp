@@ -405,7 +405,7 @@ std::vector<Could> could(const Campaign& c) {
         const std::string him = c.city(ally), id = std::to_string(n);
         const Overseas* f = c.force(ally, c.player);
         int there = 0, way = f ? int(f->bound.size()) : 0;
-        for (auto& u : c.units) there += !u.gone_() && u.nation == ally && c.expedition(u.hq) >= 0 && c.types[size_t(u.type)].men >= 9000;
+        for (auto& u : c.units) if (u.nation == ally && c.types[size_t(u.type)].men >= 9000) if (const int k = c.guest(u); k >= 0) there += c.overseas[size_t(k)].host == c.player;
         if (c.mayBeg(ally, Overseas::More)) {
             Could x;
             x.id = "more:" + id, x.days = 2, x.title = "Ask " + him + " for more divisions";

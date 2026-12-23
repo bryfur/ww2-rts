@@ -131,7 +131,11 @@ public:
                 if (i.clip >= 0 && i.fade > 0) o.pose2 = v.models.step(int(p.skeletons[p.models[size_t(i.model)].skeleton].clip), 0), o.recoil = uint8_t(i.fade * 255);        // half way to its first movement
                 const float far = std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z);
                 v.models.add(o, far);
-                if (i.held >= 0) o.model = uint32_t(i.held), v.models.add(o, far);
+                if (i.held >= 0) {
+                    o.model = uint32_t(i.held);
+                    if (p.models[o.model].skeleton == 0xffff) o.pose = render::Models::rides(0, 0, 0, 0);       // a bicycle has no step of the man's movement, it would nod and sink by it
+                    v.models.add(o, far);
+                }
                 if (i.crew >= 0) serve(v, i, o);
             }
         }

@@ -167,7 +167,7 @@ def mg34():
 
 
 def ckm30():
-    g = Model('PolishHmg', stuffs(mats.POLISH), crew=4)
+    g = Model('PolishHmg', stuffs(mats.POLISH), crew=4); g.materials['wood'] = lambda: mats.mat.wood((.40, .35, .265), dust=.75, mud=.55)
     Z = .54
     h = g.part('hull')
     h.lathe([(0, .055), (.03, .06), (.05, .05), (.05, .035), (.14, .035)], 10, 'paint', at(0, 0, Z - .20, ry=-90))
@@ -177,15 +177,15 @@ def ckm30():
     e = g.part('gun', (0, 0, Z), 'hull', arc=[-10, 20])
     with e.at(at(0, 0, Z)): browning(e)
     g.place('muzzle', (.83, 0, Z + .045), parent='gun')
-    h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.05, 0, 0, rz=8)); h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.16, .14, 0, rz=14))
-    h.sweep([(-.05, .16, Z), (-.05, .22, Z - .08), (-.05, .27, .30), (-.05, .29, .19)], .012, 'canvas', 4)
+    belt_chest(h, -.05, .29, 8, 'wood', .25, .10, .19); h.box(-.12, .12, .24, .34, 0, .19, 'wood', .006, at(-.16, .14, 0, rz=14))
+    belt(h, [(-.05, .06, Z + .01), (-.05, .14, Z), (-.05, .21, Z - .08), (-.05, .27, .30), (-.05, .29, .18)])
     h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.46, .24, 0, ry=-90)); h.sweep([(.10, .0, Z), (.22, .16, .30), (.40, .22, .22), (.46, .24, .22)], .011, 'rubber', 4)     # water can and hose
     crew(g, (-.72, .05, 0), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 
 def maxim():
-    g = Model('SovietHmg', stuffs(mats.SOVIET), crew=4)
+    g = Model('SovietHmg', stuffs(mats.SOVIET, grease=(-.25, .46, .30)), crew=4)
     R, Z = .20, .46
     h = g.part('hull')
     h.tube((.02, -.22, R), (.02, .22, R), .018, 'steel', n=6)
@@ -201,8 +201,8 @@ def maxim():
     e.lathe([(0, .028), (.03, .028)], 8, 'steel', at(.30, 0, Z + .05, ry=-90))
     g.place('muzzle', (.73, 0, Z), parent='gun')
     wheels(g, lambda w: wood_wheel(w, R, .035, 'wheel', 8, .035, .09, felloe=.03, spoke=.022, n=14), .25, R)
-    h.box(-.13, .13, .32, .44, 0, .20, 'paint2', .006, at(-.08, 0, 0, rz=6)); h.sweep([(-.05, .05, Z), (-.05, .24, Z - .04), (-.07, .34, .28), (-.07, .38, .20)], .014, 'canvas', 4)
-    crew(g, (-.80, .0, 0), (-.30, .66, -80), (-1.5, -.75, 0), (-2.4, .9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
+    belt_chest(h, -.09, -.40, 174); belt(h, [(-.09, -.05, Z + .005), (-.09, -.13, Z - .005), (-.09, -.24, Z - .07), (-.09, -.35, .30), (-.09, -.385, .19)])       # a Maxim is fed from the right: from memory for this one; of the MG 08, the same gun, modernfirearms.net says so
+    crew(g, (-.80, .0, 0), (-.02, -.72, 80), (-1.5, .75, 0), (-2.4, -.9, 0), clips=('HmgFire', 'HmgFeed', 'Hug', 'Observe'))
     return g.build()
 
 

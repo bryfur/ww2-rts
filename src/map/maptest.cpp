@@ -265,7 +265,7 @@ int main(int argc, char** argv) {
     }
     {   // How people build: known places against data/map/regions.tsv.
         struct { double lon, lat; const char* of; } spot[] = {{18.9, 50.97, "central Poland"}, {20.0, 49.3, "Carpathians"}, {24.0, 52.7, "eastern Poland"}, {25.3, 50.75, "Galicia and Volhynia"}, {17.0, 52.4, "Pomerelia and Posen"},
-            {20.5, 53.8, "East Prussia"}, {17.0, 51.1, "Silesia, German"}, {-0.6, 49.1, "Normandy and Picardy"}, {30.5, 50.4, "Ukraine"}, {37.6, 55.7, "Russia"}, {7.75, 46.02, "Alps"}, {14.4, 50.1, "central Germany and Bohemia"}, {12.5, 41.9, "Mediterranean"}};
+            {20.5, 53.8, "East Prussia"}, {17.0, 51.1, "Silesia, German"}, {-0.6, 49.1, "Normandy and Picardy"}, {30.5, 50.4, "Ukraine"}, {37.6, 55.7, "Russia"}, {7.75, 46.02, "Alps"}, {14.4, 50.1, "central Germany and Bohemia"}, {12.5, 41.9, "Italy"}, {-3.7, 40.4, "Spain and Portugal"}, {-1.5, 52.6, "Britain and Ireland"}};
         for (auto& q : spot) { double x, y; project(q.lon, q.lat, x, y); const int r = w.region(x, y); const std::string n = w.regions.empty() ? "no regions" : w.regions[size_t(r)].name; check(n == q.of, (std::string("houses of ") + q.of + (n == q.of ? "" : ", not " + n)).c_str(), r); }
     }
     if (w.landSide) {

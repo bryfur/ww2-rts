@@ -68,9 +68,15 @@ def manor(l, v=0):                                                      # dwor: 
     s = Mesh(page); Q = Roof(d + 5, w, 0, 26, ('gable', 'gable'), .35, .3, .10); q = House(s, max(1, l), d + 5, w, 0, *a, 1.0); q.base = 0; q.walls('l', roof=Q); Q.crisp(s, *rf, l); m.put(s, math.pi / 2, (0, -D / 2 - d + (d + 5) / 2, z + .5))
     for x in (-L * .22, L * .22): chimney(m, l, x, .12 * D, R.under(x, .12 * D) - .3, R.ridge + .9, .9, .7, 'plaster', 1.0)
     m.shadow(rays=30 if l < 2 else 16); return m
+def tinroof(m, l, R, z0, z1):                                           # sheet iron in narrow gores, a standing seam between every two
+    n = (24, 18, 12, 6)[l]; g = random.Random(4); A = [6.2832 * (k + .5) / n for k in range(n + 1)]; p = lambda a, q, up=0: (q * R * math.cos(a), q * R * math.sin(a), z0 + (z1 - z0) * (1 - q) + up)
+    for k in range(n):
+        a, b = A[k], A[k + 1]; c = g.uniform(.86, 1.10); t = (.60 * c, .62 * c, .60 * c) if g.random() > .2 else (.66 * c, .52 * c, .42 * c); T = [p(a, 1), p(b, 1), p(0, 0)]; m.poly(T, 'flat' if l < 3 else 'sheet', tuple(v * .27 for v in t) if l < 3 else t, .5, plain=l > 2)
+        if l == 0: s = (-math.sin(a) * .035, math.cos(a) * .035, 0); q = [add(p(a, 1.0), s, -1), add(p(a, 1.0), s), add(p(a, .06), s, .5), add(p(a, .06), s, -.5)]; m.poly([add(v, (0, 0, .07)) for v in q], 'flat', (.10, .10, .095)); m.poly([q[0], q[1], add(q[1], (0, 0, .07)), add(q[0], (0, 0, .07))], 'flat', (.09, .09, .085)); m.poly([q[1], q[2], add(q[2], (0, 0, .07)), add(q[1], (0, 0, .07))], 'flat', (.065, .065, .06)); m.poly([q[3], q[0], add(q[0], (0, 0, .07)), add(q[3], (0, 0, .07))], 'flat', (.12, .12, .115))
+    if l < 2: [m.poly([p(A[k], 1), p(A[k], 1, -.16), p(A[k + 1], 1, -.16), p(A[k + 1], 1)][::-1], 'flat', (.10, .10, .095)) or m.poly([p(A[k + 1], 1, -.1), p(A[k], 1, -.1), p(A[k], .72, -.75), p(A[k + 1], .72, -.75)], 'boards', .5) for k in range(n)]
 def watertower(l, v=0):                                                 # railway: a brick shaft and a wider tank house
     m = Mesh(1); m.coarse = l > 1; n = 8 if v else 12; h, r = [(11.0, 3.2), (13.0, 3.4)][v]; lathe(m, l, 0, 0, [(r + .15, -1.5), (r + .1, .6), (r, h)], n, 'brick', .98, 0, math.pi / n, v == 0)
-    lathe(m, l, 0, 0, [(r, h), (r + 1.0, h + 1.1)], n, 'brick', .85, 0, math.pi / n, False); lathe(m, l, 0, 0, [(r + 1.0, h + 1.1), (r + 1.0, h + 5.4)], n, ['boards', 'brick'][v], [.85, 1.0][v], 0, math.pi / n, v == 0); lathe(m, l, 0, 0, [(r + 1.4, h + 5.3), (0, h + 7.6)], n, ['felt', 'slate'][v], .95, .5, math.pi / n, False)
+    lathe(m, l, 0, 0, [(r, h), (r + 1.0, h + 1.1)], n, 'brick', .85, 0, math.pi / n, False); n = n if v else 24; lathe(m, l, 0, 0, [(r + 1.0, h + 1.1), (r + 1.0, h + 5.4)], n, ['boards', 'brick'][v], [.85, 1.0][v], 0, math.pi / n, v == 0); lathe(m, l, 0, 0, [(r + 1.4, h + 5.3), (0, h + 7.6)], n, 'slate', .95, .5, math.pi / n, False) if v else tinroof(m, l, r + 1.4, h + 5.3, h + 7.6)
     if l < 2:
         lathe(m, l, 0, 0, [(.5, h + 7.2), (.5, h + 8.2), (0, h + 8.8)], 8, 'sheet', .8)
         for a in range(4):
@@ -110,7 +116,25 @@ def townhall(l, v=0):
     [chimney(m, l, cx, 1.2, R.under(cx, 1.2) - .3, R.ridge + .8, .7, .55) for cx in (-L * .28, L * .18)]; h.plinth(.6); m.shadow(rays=30 if l < 2 else 16); return m
 def table(**k): return lambda l: dwelling(l, **k)
 CR = (1.03, .99, .88)
+def arcaded(l, _=None):
+    """Arcaded house of a rich farmer in the delta of the Vistula: Zulawki, 18th century, changed in 1825 (zabytek.pl, National Heritage Institute): 19 x 11 m, arcade 7.5 x 5.8 m in the middle of the long front, of two storeys on six posts, its gable
+    roof across the great one, plastered foot, wood above, gables with upright boards, pantiles. Guessed: heights, pitches, windows, the timber frame of the upper room."""
+    m = Mesh(0); m.coarse = l > 1; r = random.Random(41); L, D, H, yb = 19.0, 11.0, 3.1, 2.4; k = dict(plain=l > 2); R = Roof(L, D, H, 46, over=.5, overg=.35, thick=.08, cy=yb); h = House(m, l, L, D, H, 'logs', 1.0, 0, cy=yb); h.walls(roof=R, gable='boards', gtint=.92); h.plinth(.45, mat='plaster', tint=(.95, .94, .9)); openings(h, 'f', 's s . . . . s s', 3, .95); openings(h, 'b', 'w w d w w w', 3, .95); openings(h, 'l', 's s s', 3, .95); openings(h, 'r', 's s s', 3, .95); R.crisp(m, 'pan', .96, l)
+    w, d, y1 = 7.5, 5.8, yb - D / 2; y0 = y1 - d; z0, z1 = 2.75, 4.95; t = math.tan(math.radians(44)); zr = z1 + t * (w / 2); back = lambda z: yb - (R.ridge - z) / math.tan(math.radians(46)) + .25; n = 6 if l < 2 else 3
+    for a in (((-w / 2, y0), (w / 2, y0)), ((w / 2, y0), (w / 2, y1)), ((-w / 2, y1), (-w / 2, y0))): q = [(x, y + (back(z) - y1) * (z == z1 and y == y1), z) for x, y, z in ((*a[0], z0), (*a[1], z0), (*a[1], z1), (*a[0], z1))]; m.poly(q, 'limed', (1.0, .98, .92), 0, **k)
+    m.poly([(-w / 2, y0, z1), (w / 2, y0, z1), (0, y0, zr)], 'boards', .92, 0, **k); m.poly([(-w / 2, y1, z0), (w / 2, y1, z0), (w / 2, y0, z0), (-w / 2, y0, z0)], 'boards', .55, **k)
+    e = .45
+    for s in (-1, 1): q = [(s * (w / 2 + e), y0 - .35, z1 - e * t), (0, y0 - .35, zr), (0, back(zr), zr), (s * (w / 2 + e), back(z1 - e * t), z1 - e * t)]; m.poly([(x, y, z + .1) for x, y, z in (q if s < 0 else q[::-1])], 'pan', .94, .5, (0, 1, 0), **k)
+    if l < 3:
+        for i in range(6): x = -w / 2 + .15 + (w - .3) * i / 5; m.box(x - .15, y0, -.3, x + .15, y0 + .3, z0, 'boards', .72, top=False, grain=True) if l < 2 or i % 2 == 0 or i == 5 else None
+        for x in np.linspace(-w / 2, w / 2, n + 1): m.box(x - .09, y0 - .03, z0, x + .09, y0, z1, 'boards', .55, top=False, grain=True)
+        for z in (z0, (z0 + z1) / 2, z1 - .18): m.box(-w / 2, y0 - .03, z, w / 2, y0, z + .18, 'boards', .55)
+        for x in (-2.6, 0, 2.6): m.cell((x - .45, y0 - .06, z0 + .75), (1, 0, 0), (0, 0, 1), .9, 1.05, 'window6')
+        h.cell('f', 0, .1, 1.2, 2.2, 'doorp', 2); [h.cell('f', u, .95, .95, 1.15, 'window6', 2) for u in (-2.2, 2.2)]
+        for x in (-4.4, 4.4): chimney(m, l, x, yb + .4, R.under(x, yb + .4) - .3, R.ridge + 1.0, .6, .6, 'brick', .95)
+    m.shadow(rays=30 if l < 2 else 12); return m
 MODELS = {
+ 'Manor_Prussian_1': (arcaded, None), 'Manor_Prussian_2': (manor, 0), 'Manor_Prussian_3': (manor, 1),
  'Windmill_post_1': (postmill, 0), 'Windmill_post_2': (postmill, 1), 'Windmill_tower_1': (towermill, 0), 'Windmill_tower_2': (towermill, 1), 'Windmill_tower_3': (towermill, 2), 'Watermill_1': (watermill, None),
  'Manor_Polish_1': (manor, 0), 'Manor_Polish_2': (manor, 1), 'Watertower_1': (watertower, 0), 'Watertower_2': (watertower, 1), 'Signalbox_1': (signalbox, None), 'Station_Polish_1': (station, 0), 'Station_Prussian_1': (station, 1), 'Station_Log_1': (station, 2),
  'Townhall_Polish_1': (townhall, 0), 'Townhall_German_1': (townhall, 1), 'Townhall_Prussian_1': (townhall, 2),

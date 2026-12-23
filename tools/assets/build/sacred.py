@@ -109,6 +109,14 @@ def church(l, page=1, wall=('brick', 1.0), roof=('plain', .92), nave=(18, 9.5, 8
         elif kind == 'helm': lathe(m, l, x, y, [(p * w * .56, h + q * high / 3.4) for p, q in HELM], 8 if l == 0 else 8, mat, ti, .5, math.pi / 8, False); top_cross(m, l, x, y, h + high)
         elif kind == 'onion': lathe(m, l, x, y, [(p * w * .48, h + q * high / 2.6) for p, q in ONION], 12, mat, ti, .5); top_cross(m, l, x, y, h + high)
         elif kind == 'saddle': s = Mesh(page); Q = Roof(w, w, 0, math.degrees(math.atan(high / (w / 2))), ('gable', 'gable'), .25, .1, .1); q = House(s, l, w, w, 0, tm, tt); q.base = 0; q.l = max(l, 1); q.walls('lr', roof=Q); Q.crisp(s, mat, ti, l); m.put(s, math.pi / 2 if o and o[0] else 0, (x, y, h)); top_cross(m, l, x, y, h + high, 1.1)
+        elif kind == 'battle':                                          # an English tower: a parapet with merlons, a low lead roof behind it, a pole
+            m.poly([(x - w / 2, y - w / 2, h + .15), (x + w / 2, y - w / 2, h + .15), (x + w / 2, y + w / 2, h + .15), (x - w / 2, y + w / 2, h + .15)], 'sheet' if page else 'boards', .8, plain=l > 2); n = (4, 3, 0, 0)[l]
+            if l < 3:
+                for sg in (-1, 1): m.box(x - w / 2 - .06, y + sg * (w / 2 - .12) - .18, h, x + w / 2 + .06, y + sg * (w / 2 - .12) + .18, h + .55, tm, tt); m.box(x + sg * (w / 2 - .12) - .18, y - w / 2, h, x + sg * (w / 2 - .12) + .18, y + w / 2, h + .55, tm, tt)
+            for i in range(n):
+                q = -w / 2 + w * (i + .5) / n; e = w / n * .27
+                for sg in (-1, 1): m.box(x + q - e, y + sg * (w / 2 - .12) - .18, h + .55, x + q + e, y + sg * (w / 2 - .12) + .18, h + 1.15, tm, tt); m.box(x + sg * (w / 2 - .12) - .18, y + q - e, h + .55, x + sg * (w / 2 - .12) + .18, y + q + e, h + 1.15, tm, tt)
+            if l < 2: m.beam((x, y, h), (x, y, h + high), .08, .08, 'plaster' if page else 'boards', .9, ends=False)
         if d.get('pinnacles') and l < 2:
             for a in (-1, 1):
                 for b in (-1, 1): px, py = x + a * (w / 2 - .2), y + b * (w / 2 - .2); m.box(px - .35, py - .35, h - .2, px + .35, py + .35, h + 1.3, tm, tt, top=False); spire(m, max(l, 1), px, py, .35, h + 1.3, h + 3.6, mat, ti, 4)

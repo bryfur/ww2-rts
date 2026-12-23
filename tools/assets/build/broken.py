@@ -7,7 +7,7 @@ import sys, os, importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__
 from works import *
 import ruins
 CHAR, SOOT, PLANK = (.022, .019, .017), .30, (1.0, .9, .72)
-STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement')
+STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman', 'Russian', 'British', 'Norman', 'Mediterranean'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement', 'Shed')
 import kit
 class Blind:                                                            # windows without glass or frames: black holes
     def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: None if name.startswith('shutter') else old(m, o, al, up, w, h, 'dark', .5)
@@ -15,7 +15,7 @@ class Blind:                                                            # window
 def living(names=None):
     """{name: its four meshes}, from the modules that make them."""
     out = {}
-    for k in ('farm_pl', 'farm_east', 'farm_west', 'towns', 'yard'):
+    for k in ('farm_pl', 'farm_east', 'farm_west', 'farm_rest', 'towns', 'yard', 'west'):
         M = importlib.import_module(k); keep = M.model, folk_model(M); grab = lambda name, levels, *a, **q: list(levels); M.model = grab; old = keep[1]
         if old: old.model = grab
         try: out |= {n: v for n, v in M.build(names).items() if n.split('_')[0] in KINDS and n.split('_')[1] in STEMS and len(n.split('_')) == 3}
@@ -119,6 +119,9 @@ def piece(l, kind):
     if l > 1 and kind in ('straw', 'stone'): m.tri = m.tri[::2] if l == 2 else m.tri[:20]
     if l > 1 and kind == 'branch': m.tri = m.tri[:22]
     return m
+def trim(m, most):                                                       # still too many: the smallest pieces go
+    if m.count() > most: size = lambda t: -dot(*(cross(sub(t[1][0], t[0][0]), sub(t[2][0], t[0][0])),) * 2); m.tri = sorted(m.tri, key=size)[:most]
+    return m
 STATES = {'Holed': holed, 'Half': half, 'Burning': burning, 'Ruin': ruined}
 SMALL = {f'Fence_{k}_Flat_1': (lambda l, k=k: flat(l, k)) for k in ('board', 'picket', 'rail', 'wattle')} | {'Wall_Flat_1': lambda l: flat(l, 'wall')} | {f'Debris_{k}_1': (lambda l, k=k: piece(l, k)) for k in ('beam', 'board', 'straw', 'tile', 'brick', 'stone', 'branch')}
 def build(only=None):
@@ -138,7 +141,7 @@ def build(only=None):
                     m = Mesh(L[l].page); m.coarse = l > 1; m.tri = list((dead[n] if k == 'Ruin' else L)[l].tri); f(m, l, s, n, seed)
                     if m.count() <= (4500, 1500, 300, 60)[l]: break
                     s.big *= 1.4
-                s.big = big; M.append(m)
+                s.big = big; M.append(trim(m, (4500, 1500, 300, 60)[l]))
             out[w] = model(w, M, thin=1, kind='broken')
     return out | {n: model(n, [f(l) for l in range(4)], thin=1, kind='small') for n, f in SMALL.items() if not only or n in only}
 if __name__ == '__main__': start(); export('broken', build().values(), 'broken')

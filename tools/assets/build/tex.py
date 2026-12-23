@@ -136,8 +136,13 @@ def sheet(h, w, seed=90, col=(.40, .41, .41), rust=.5, seam=.62):               
     return shade(c, 1 - .35 * np.exp(-((g - 2) / 1.2) ** 2) + .12 * np.exp(-(g / 1.5) ** 2)), np.full((h, w), .6)
 def felt(h, w, seed=95):                                                # tarred roofing felt, laid in rolls a metre wide
     y, x = grid(h, w); n = round(h / (1.0 * PPM)); b = h / n; g = np.minimum(y / b % 1, 1 - y / b % 1) * b
-    c = lerp((.20, .20, .20), (.36, .355, .34), noise(h, w, seed, 150, (.7, 1), 1.7))
-    return shade(c, 1 - .3 * np.exp(-(g / 1.8) ** 2)), np.full((h, w), .85)
+    c = lerp((.215, .213, .21), (.345, .34, .325), np.clip(.5 + (noise(h, w, seed, 34, (1, 1), 1.2) - .5) * .9 + (noise(h, w, seed + 1, 5, (1, 1), .8) - .5) * .5, 0, 1)); r = np.random.default_rng(seed + 2)      # nothing wide in it: whatever is wide shows as a band down the whole roof
+    c = shade(c, 1 - .10 * step(.55, .75, noise(h, w, seed + 3, 30, (.12, 1), 1.3)))                            # tar that ran down
+    X = np.cumsum(r.uniform(3.5, 7.5, 40)) * PPM
+    for q in X[X < w - 4 * PPM]: c = shade(c, 1 - .34 * np.exp(-((x - q) / 1.8) ** 2) + .07 * ((x > q) & (x < q + .10 * PPM)))        # where one roll ends and the next begins
+    for q in range(max(2, round(w / PPM / 8))):                                                             # patches, newer and blacker, or gone grey
+        a, b, u, v = r.uniform(.1, w / PPM - 1.2) * PPM, r.uniform(.05, .45) * h, r.uniform(.35, .95) * PPM, r.uniform(.3, .5) * h; e = np.minimum(np.minimum(x - a, a + u - x), np.minimum(y - b, b + v - y)); c = shade(c, 1 + (r.uniform(.12, .22) if q % 3 == 0 else -r.uniform(.14, .30)) * step(-1, 1, e) - .22 * np.exp(-(e / 1.5) ** 2))
+    return shade(c, 1 - .38 * np.exp(-((g - 1) / 1.6) ** 2)), np.full((h, w), .93)
 def dirt(h, w, seed=97): return lerp((.33, .285, .22), (.50, .445, .35), noise(h, w, seed, 30, (1, 1), .9) * .6 + noise(h, w, seed + 1, 8, (1, 1), .8) * .4), np.full((h, w), .97)
 
 PAN = ((.37, .215, .165), (.585, .37, .28))

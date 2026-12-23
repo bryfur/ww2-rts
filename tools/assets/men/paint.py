@@ -19,15 +19,18 @@ def chart(name, w, h):
 
 
 def layout():
-    """Lays the charts out in rows, the highest first."""
-    x = y = row = 0
+    """Lays the charts out in rows, the highest first, each in the first row that has room for it."""
+    rows, low = [], 0                           # a row: [its top, how far it is filled]
     for name in sorted(C, key=lambda k: (-C[k].h, -C[k].w, k)):
         c = C[name]
-        if x + c.w > ATLAS:
-            x, y, row = 0, y + row + 4, 0
-        c.x, c.y = x, y
-        x, row = x + c.w + 4, max(row, c.h)
-    assert y + row <= ATLAS, f'the picture is full: {y + row} rows'
+        row = next((r for r in rows if r[1] + c.w <= ATLAS), None)
+        if row is None:
+            row = [low, 0]
+            rows.append(row)
+            low += c.h + 4
+        c.x, c.y = row[1], row[0]
+        row[1] += c.w + 4
+    assert low - 4 <= ATLAS, f'the picture is full: {low - 4} rows'
 
 
 # ---- Noise and light ----
@@ -329,6 +332,19 @@ def _(ch):
     return stuff(ch, 51, 5, 0.12, 0.05)
 
 
+@chart('kerchief', 512, 256)
+def _(ch):                                      # a printed kerchief: small sprigs, and a border of two lines along its edge, which is below
+    out = stuff(ch, 57, 5, 0.12, 0.05)
+    h, w = out.shape[:2]
+    x, y = np.meshgrid((np.arange(w) + 0.5) / w * 22, 1 - (np.arange(h) + 0.5) / h)
+    b = y * 13
+    r, a = np.hypot((x + 0.5 * (np.floor(b) % 2)) % 1 - 0.5, b % 1 - 0.5), np.arctan2(b % 1 - 0.5, (x + 0.5 * (np.floor(b) % 2)) % 1 - 0.5)
+    k = smooth(0.30, 0.24, r / (0.86 + 0.14 * np.cos(5 * a))) * smooth(0.05, 0.09, r) * (y > 0.17)      # five petals
+    line = np.maximum(smooth(0.012, 0.006, np.abs(y - 0.055)), smooth(0.020, 0.012, np.abs(y - 0.110)))
+    out[..., :3] *= (0.90 + 0.55 * np.maximum(k, line))[..., None]
+    return np.clip(out, 0, 1)
+
+
 @chart('canvas', 256, 256)
 def _(ch):
     out = stuff(ch, 52, 6, 0.14, 0.07)
@@ -610,7 +626,7 @@ def _(ch):                                      # a collar with a dark pointed p
 
 
 # ---- Civil clothes ----
-def open_jacket(ch, seed, vest=False, tie=True):
+def open_jacket(ch, seed, vest=False, tie='#3b3530', shirt_is='#c9c4b4', pockets=None, buttons=(1.06, 1.13, 1.20), metal='#3a332c'):
     """A man's jacket or waistcoat, open at the breast: shirt, tie, lapels."""
     c = Cloth(ch, CHEST_W, *UPPER_Z, seed=seed)
     drape(c, seed, amount=0.8)
@@ -620,12 +636,19 @@ def open_jacket(ch, seed, vest=False, tie=True):
     if not vest:
         lap = np.abs(np.abs(c.x) - v - 0.040 * np.clip((c.z - 1.20) / 0.20, 0, 1))
         c.dark *= 1 - 0.30 * np.exp(-(lap / 0.003) ** 2) * (c.z > 1.21)
-        c.patch(0.110, 1.275, 1.290, 0.090, 1.6), c.patch(0, 0.9, 0.91, 0.01, 0)
-    c.stain(shirt, srgb('#c9c4b4'))
+        if pockets:                             # an army's: two breast pockets with flaps
+            wide, low, high = pockets
+            for s in (-1, 1):
+                c.patch(s * 0.112, low, high, wide, 2.0), c.fold(s * 0.112, low, s * 0.112, high - 0.03, 2.0, 0.009, False)
+                c.patch(s * 0.112, high - 0.040, high + 0.010, wide + 0.006, 2.6, 0.010), c.button(s * 0.112, high - 0.028, colour=metal)
+        else:
+            c.patch(0.110, 1.275, 1.290, 0.090, 1.6)
+        c.patch(0, 0.9, 0.91, 0.01, 0)
+    c.stain(shirt, srgb(shirt_is))
     if tie:
-        c.stain(smooth(0.002, -0.002, np.abs(c.x) - 0.018 + 0.05 * np.clip(1.46 - c.z, 0, 0.1)) * shirt * (c.z < 1.475), srgb('#3b3530'))
-    for z in (1.06, 1.13, 1.20) if not vest else (1.05, 1.10, 1.15, 1.20):
-        c.button(0.012, z, 0.008, '#3a332c')
+        c.stain(smooth(0.002, -0.002, np.abs(c.x) - 0.018 + 0.05 * np.clip(1.46 - c.z, 0, 0.1)) * shirt * (c.z < 1.475), srgb(tie))
+    for z in buttons if not vest else (1.05, 1.10, 1.15, 1.20):
+        c.button(0.012, z, 0.008, metal)
     c.seam(0.012, 1.02, 0.012, 1.20, 1.6)
     return c
 
@@ -637,7 +660,22 @@ def _(ch):
 
 @chart('vest_upper', 768, 512)
 def _(ch):                                      # a waistcoat over the shirt, no tie
-    return open_jacket(ch, 122, True, False).finish()
+    return open_jacket(ch, 122, True, None).finish()
+
+
+@chart('italian_upper', 768, 512)
+def _(ch):                                      # the Italian tunic: open, shirt and tie of its own grey green, two breast pockets, three buttons
+    return open_jacket(ch, 141, tie='#565c4f', shirt_is='#7d8272', pockets=(0.105, 1.150, 1.275), metal='#77735f').finish()
+
+
+@chart('blackshirt_upper', 640, 256)
+def _(ch):                                      # the same tunic over a black shirt
+    return open_jacket(ch, 143, tie='#1c1b1b', shirt_is='#292828', pockets=(0.105, 1.150, 1.275), metal='#77735f').finish()
+
+
+@chart('officer_upper', 768, 320)
+def _(ch):                                      # the officers' open tunic of the west: khaki shirt and tie, two breast pockets
+    return open_jacket(ch, 142, tie='#5d5138', shirt_is='#998d6b', pockets=(0.110, 1.150, 1.290), metal='#8a7747').finish()
 
 
 @chart('suit_skirt', 768, 320)

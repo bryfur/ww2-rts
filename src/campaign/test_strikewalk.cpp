@@ -84,7 +84,7 @@ struct Walk {
             for (int k = int(h); k >= 0 && up < 9; k = c.hqs[size_t(k)].parent) ++up;
             if (up > 8) return fault(c, int(h), "stands above itself");
             if (const Hq& q = c.hqs[h]; q.nation == c.player && q.was != Hq::kNever && q.was == q.parent) return fault(c, int(h), "would go back to where it is");
-            if (const Hq& q = c.hqs[h]; q.own && q.cell < 0 && (q.held || q.runs || q.phase || q.ended || q.prepared || q.wants != Hq::Nothing)) return fault(c, int(h), "is dissolved, and has an order or a question");
+            if (const Hq& q = c.hqs[h]; q.own && q.cell < 0 && c.empty(int(h)) && (q.held || q.runs || q.phase || q.ended || q.prepared || q.wants != Hq::Nothing)) return fault(c, int(h), "is dissolved, and has an order or a question");
         }
         for (const Unit& u : c.units) if (u.nation == c.player && !u.gone_()) {
             bool front_ = false, line = false;

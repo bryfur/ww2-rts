@@ -208,10 +208,10 @@ ground is its own again. A demonstration that has cost one man in 200 goes no fu
 | Germans dead and wounded, Poland and west together | 91,100 | 49,300 | |
 | First Germans before Warsaw; Warsaw taken; Poland's end, days | 7.5; 24.9; 30.8 | 8.1; 25.2; 30.9 | 8; 28; 36 |
 | Poland's dead and wounded; prisoners | 211,300; 611,600 | 211,500; 606,600 | |
-| 6 wars, five German armies ordered into France on day 40: French dead and wounded; prisoners in 160 days | 46,300; 42,500 | 46,500; 154,900 | |
-| the same: Germans dead and wounded; squares of France they hold | 103,000; 1,590 | 90,500; 3,990 | |
+| 6 wars, five German armies ordered into France on day 40: French dead and wounded; prisoners in 160 days | 46,300; 42,500 | 46,500; 154,900; with armies that no longer want to go to London: 143,700; 413,700 | |
+| the same: Germans dead and wounded; squares of France they hold | 103,000; 1,590 | 90,500; 3,990; with that: 220,900; 3,780 | |
 
-France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. The wars with an order into France are too few and too different to say more than that such an order still opens a campaign.
+France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. Such an order still opens a campaign, and since no army has a goal over the sea any more it goes on to its end. When Germany comes by itself: prewar.md, 5.6a.
 
 ## Agreement with the company battle
 

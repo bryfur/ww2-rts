@@ -128,7 +128,7 @@ void Battle::run(Battalion& b, int index) {
         if (arrived >= whole - 1 || tick - b.since > 60) {
             // Nobody is believed there any more: he has gone, or never was. Then it is no assault, and one walks in, ready to meet him.
             if (t.by >= 0 && !expected(b, t.x, t.y)) {
-                Task walk{tick, Mission::Reserve, t.x, t.y, 0, 0, t.width, 0, true, t.by};
+                Task walk{tick, Mission::Reserve, t.x, t.y, 0, 0, t.width, t.his ? tick + 180 : 0, true, t.by, 0, false, t.his};
                 b.plan[size_t(b.task)] = walk, b.phase = Holding, b.since = tick, b.tries = 1, b.heart = std::max(1, int(heart));
                 say(b.name + " finds the way free and marches", index), place(b, walk.x, walk.y, walk.width, Order::Move, 3, true);
                 break;
@@ -156,7 +156,12 @@ void Battle::run(Battalion& b, int index) {
         const bool dear = t.limit && (b.began - men) * 100 > b.began * t.limit;       // not worth more
         if (fit * 2 < whole || tick > until || dear) {
             b.phase = PullingBack, b.since = tick;
-            if (t.by >= 0) while (int(b.plan.size()) > b.task + 1 && b.plan.back().by == t.by) b.plan.pop_back();      // what was to follow had this place for its beginning
+            if (t.by >= 0) {
+                Task home;                                      // but its own stretch of the line it goes back to all the same, and at once
+                if (int(b.plan.size()) > b.task + 1 && (b.plan.back().home || (keen && b.plan.back().mission == Mission::Withdraw))) home = b.plan.back(), home.home = true, home.start = std::min(home.start, tick + 45);
+                while (int(b.plan.size()) > b.task + 1 && b.plan.back().by == t.by) b.plan.pop_back();      // what was to follow had this place for its beginning
+                if (home.home) b.plan.push_back(home);
+            }
             say(b.name + (tick > until ? " breaks off" : " is stopped and pulls back"), index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }
@@ -231,6 +236,7 @@ void Battle::command() {
     w.awake.assign(n, 0), wanted_.clear();
     for (int i : w.active) if (companies[size_t(i)].battalion >= 0) w.awake[size_t(companies[size_t(i)].battalion)] = 1;
     for (size_t i = 0; i < headquarters.size(); ++i) if (headquarters[i].automatic && tick >= headquarters[i].look) staff(int(i));
+    if (keen) for (size_t i = 0; i < headquarters.size(); ++i) if (headquarters[i].automatic) reserves(int(i));
     for (size_t i = 0; i < n; ++i) {
         if (!w.awake[i] && tick < battalions[i].wake) continue;
         Battalion& b = battalions[i];
@@ -268,7 +274,7 @@ void Battle::command() {
     std::sort(wanted_.begin(), wanted_.end(), [](const Fire& a, const Fire& b) { return std::tie(a.x, a.y, a.side) < std::tie(b.x, b.y, b.side); });
     asked_ = int(wanted_.size());
     auto clear = [&](const FireTask& f) { return !nearby(f.x * 10, f.y * 10, 3000, 3000, [&](int, const Quick& q) { return q.side == uint8_t(f.side) && !(q.flags & fGone); }); };
-    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) wanted_.push_back({f.side, f.x, f.y, 250, f.smoke, 0});
+    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) wanted_.push_back({f.side, f.x, f.y, 250, f.smoke, 0, uint8_t(f.his ? 2 : f.firm)});
 }
 
 // Where a battery without a target of its own should fire: what it was told to first, then what the attacks need.
@@ -279,10 +285,12 @@ const Battle::Fire* Battle::planned(const Company& a) const {
     for (int told = 1; told >= 0; --told) {
         const size_t from = told ? size_t(asked_) : 0, to = told ? wanted_.size() : size_t(asked_);
         uint32_t n = 0;
-        for (size_t k = from; k < to; ++k) n += reach(wanted_[k]);
+        uint8_t firm = 0;                                       // the player's word comes before a staff's, and a place named before whatever a staff has thought of for idle guns
+        for (size_t k = from; k < to; ++k) if (reach(wanted_[k])) firm = std::max(firm, wanted_[k].firm);
+        for (size_t k = from; k < to; ++k) n += reach(wanted_[k]) && wanted_[k].firm == firm;
         if (!n) continue;
         uint32_t pick = (a.id + uint32_t(since() / 10)) % n;       // shift after ten minutes
-        for (size_t k = from; k < to; ++k) if (reach(wanted_[k]) && !pick--) return &wanted_[k];
+        for (size_t k = from; k < to; ++k) if (reach(wanted_[k]) && wanted_[k].firm == firm && !pick--) return &wanted_[k];
     }
     return nullptr;
 }

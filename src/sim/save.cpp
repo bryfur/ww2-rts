@@ -9,9 +9,9 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges; 15, a question mark: works that belong to their place; 16, an at sign: when batteries halted and men were found, attacks without a fire plan
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges; 15, a question mark: works that belong to their place; 16, an at sign: when batteries halted and men were found, attacks without a fire plan; 17, an A: what the player has said to a staff, batteries found by their fire
 
-constexpr int kVersion = 16;
+constexpr int kVersion = 17;
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -44,14 +44,15 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     auto way = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
     auto indices = [&](std::vector<int>& v) { a.list(v, [&](int& c) { a.number(c); }); };
-    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); if (a.version >= 16) a.number(t.called); };
+    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); if (a.version >= 16) a.number(t.called); if (a.version >= 17) all(t.his, t.home); };
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
-    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
+    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); if (a.version >= 17) all(f.by, f.his, f.firm); }); };
     auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); if (a.version >= 10) all(s.picked, s.sentX, s.sentY); }); };
 
     a.text(scene), all(tick, seed, without);
     if (a.version >= 4) a.number(begins);
+    if (a.version >= 17) a.number(keen);
     a.list(companies, [&](Company& c) {
         a.text(c.name);
         all(c.id, c.type, c.battalion, c.side, c.x, c.y, c.faceX, c.faceY, c.men, c.start, c.reserve, c.captured, c.kills, c.suppression, c.cohesion, c.fatigue, c.experience, c.dug, c.seen);
@@ -65,6 +66,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         if (a.version >= 13) a.number(c.bridge);
         if (a.version >= 14) all(c.work, c.worksX, c.worksY);
         if (a.version >= 16) all(c.found, c.halted);
+        if (a.version >= 17) a.number(c.loud);
     });
     a.list(battalions, [&](Battalion& b) {
         a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);
@@ -85,6 +87,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         if (a.version >= 3) a.number(h.rest);
         if (a.version >= 16) a.number(h.gunners);
         if (a.version >= 7) all(h.wish, h.counted, h.morning, h.judged);
+        if (a.version >= 17) all(h.stands, h.calm, h.quick), indices(h.kept);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);
@@ -114,7 +117,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     a.list(events, [&](Event& e) { all(e.tick, e.battalion, e.company, e.side, e.x, e.y), a.text(e.text); });
     if (a.version >= 2) {
         all(beat, beats, asked_);
-        a.list(wanted_, [&](Fire& f) { all(f.side, f.x, f.y, f.spread, f.smoke, f.share); });
+        a.list(wanted_, [&](Fire& f) { all(f.side, f.x, f.y, f.spread, f.smoke, f.share); if (a.version >= 17) a.number(f.firm); });
         a.list(volleys, [&](Volley& v) { all(v.shooter, v.target, v.weapon, v.men, v.noise, v.flank, v.left, v.x, v.y, v.spread); });
         a.list(landing, [&](Hit& t) { all(t.shooter, t.target, t.weapon, t.kind, t.wrecked, t.crew, t.in); });
     }
@@ -137,7 +140,7 @@ bool Battle::sound() const {
     auto in = [](int v, int lo, int n) { return v >= lo && v < n; };
     auto side = [](Side s) { return uint8_t(s) <= 1; };
     auto task = [](const Task& t) { return uint8_t(t.mission) <= uint8_t(Mission::Withdraw); };
-    auto fire = [&](const FireTask& f) { return side(f.side); };
+    auto fire = [&](const FireTask& f) { return side(f.side) && in(f.by, -1, nh); };
     bool ok = tick >= 0 && in(beats, 1, 61) && in(beat, 0, beats) && in(asked_, 0, int(wanted_.size()) + 1);
     for (const Volley& v : volleys) ok &= in(v.shooter, 0, nc) && in(v.target, -1, nc) && in(v.weapon, 0, weaponCount()) && in(v.left, 1, beats + 1) && v.men >= 0 && v.noise >= 0;
     for (const Outside& g : outside) ok &= side(g.side) && in(g.weapon, 0, weaponCount()) && g.rounds >= 0 && g.guns >= 0 && g.spread >= 0;
@@ -159,6 +162,7 @@ bool Battle::sound() const {
         ok &= side(h.side) && task({0, h.mission, 0, 0, 0, 0, 0, 0}) && uint8_t(h.step) <= Headquarters::Leaving && h.line >= 0;
         ok &= !(h.step == Headquarters::Weighing && !h.study.base && (h.plays || h.asks)) && !(h.step == Headquarters::Telling && h.options.empty()) && !(h.study.map && (!h.study.before || !in(h.study.option, 0, int(h.options.size()))));
         for (int n : h.battalions) ok &= in(n, 0, nb);
+        for (int n : h.kept) ok &= in(n, 0, nb);
         for (const Guess& g : h.guesses) ok &= in(g.type, 0, nt);
         for (const Option& o : h.options) { for (auto& [n, t] : o.tasks) ok &= in(n, 0, nb) && task(t); for (auto& f : o.fires) ok &= fire(f); }
         for (auto* p : {h.study.before.get(), static_cast<const Battle*>(h.study.map.get())}) if (p) ok &= p->companies.size() >= companies.size() && p->battalions.size() >= battalions.size();

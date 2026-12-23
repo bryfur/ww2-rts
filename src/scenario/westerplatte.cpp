@@ -54,7 +54,8 @@ bool westerplatte(map::World& world, Battle& b, Scene& scene, const Options& opt
             for (auto& a : arms) if (std::string_view(weapons[t.group[g].weapon].name).find(a.weapon) != std::string_view::npos) c.arms[g] = int16_t(a.count);
         }
         if (stands) shelter(c, stands, posts);
-        if (c.side == P) c.wire = int16_t(wire), c.mines = int16_t(mines);
+        // A company in the field has two loads more with its column; what lay in a depot that was to hold out alone we have found nowhere. Five is ours, chosen because they fought on to the 7th.
+        if (c.side == P) c.wire = int16_t(wire), c.mines = int16_t(mines), c.reserve = 5000;
         return i;
     };
     constexpr int kConcrete = 57, kLogs = 40, kBrick = 28;
@@ -78,7 +79,6 @@ bool westerplatte(map::World& world, Battle& b, Scene& scene, const Options& opt
     post(front, crew, "Przystan", 54.4062, 18.6690, 17, {{"rifle", 12}, {"heavy", 1}, {"light", 2}}, 650, 800, kLogs, 2);
     post(reserve, crew, "Barracks", 54.4066, 18.6717, 25, {{"rifle", 20}, {"heavy", 1}, {"light", 3}}, 600, 900, kConcrete, 2);
     post(reserve, "Polish reserve anti-tank platoon", "37 mm guns", 54.4060, 18.6740, 10, {{"rifle", 6}, {"37 mm", 2}}, 650, 800);
-    b.companies.back().reserve = 2000;
     post(reserve, "horse artillery battery", "75 mm gun", 54.4075, 18.6690, 8, {{"75 mm", 1}}, 650, 600);
     post(reserve, "Polish machine-gun company", "Mortars", 54.4068, 18.6712, 18, {{"81 mm", 4}, {"rifles", 8}, {"heavy", 0}}, 650, 800);
     f.plan(ring, {f.task(at(1, 4, 45), Mission::Hold, 54.4065, 18.6735, 700)});

@@ -493,6 +493,10 @@ struct Cabinets {
 
 class Campaign {
 public:
+    struct Loads { int food, ammo, fuel; };
+    Loads loads(const Unit& u, float points) const;             // how `points` that arrive by road are shared by what is lacking: thousandths
+    float road(const Unit& u) const;                            // what arrives at a division in six hours
+    int shellsIn(const Unit& u, int ammo, int hours) const;     // thousandths of its shells that its columns would bring in so many hours if it had `ammo` left
     std::shared_ptr<const Ground> ground;
     std::vector<Type> types;                                    // never changes either
     std::vector<Passage> passages;                              // nor these two: what is still to come

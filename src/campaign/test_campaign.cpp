@@ -415,6 +415,30 @@ int main(int, char** argv) {
         for (int i = 0; i < 48; ++i) a.step();
         check(!a.hqs[0].held && a.hqs[0].stance == Stance::Attack, "released, the staff attacks again", 1);
     }
+    {   // A place inside a front is taken when he has stood on it for a day, though the enemy lies in the next square: it was told as "held up before" it for weeks.
+        for (const bool course : {true, false}) {
+            Campaign a = war();
+            a.player = 1, a.setWaits(true);
+            for (auto& u : a.units) if (u.nation == 2) u.cell = u.cell / 90 * 90 + 49, u.held = true, u.mission = Mission::Hold, u.dug = 1000;        // four squares behind the border, and they stay
+            for (int k = 0; k < 2; ++k) { const int i = add(a, 2, 49, 25, 1000); a.units[size_t(i)].hq = 1, a.units[size_t(i)].held = true, a.units[size_t(i)].mission = Mission::Hold; }
+            const int goal = 25 * 90 + 48;
+            for (int i = 0; i < 12; ++i) a.step();
+            bool went = false;
+            if (course) { for (Hq::Option o : a.weigh(0)) if (!went && o.plan == Hq::Drive) { o.objective = goal; for (auto& w : o.arrows) w.to = goal; a.approve(0, o), went = true; } }
+            else { Directive d; d.stance = Stance::Attack, d.objective = goal, went = bool(a.direct(0, d)); }
+            int first = -1, told = -1, stuck = 0, about = 0;
+            for (int i = 0; i < 24 * 8 && told < 0; ++i) {
+                a.step();
+                if (first < 0) for (auto& u : a.units) if (u.nation == 1 && u.cell == goal) first = a.hour;
+                stuck += a.hqs[0].wants == Hq::HeldUp;
+                if (a.hqs[0].wants == Hq::Reached) told = a.hour;
+            }
+            for (auto& u : a.units) about += u.nation == 2 && !u.gone_() && a.ground->apart(u.cell, goal) == 1;
+            check(about > 0, "the enemy lies in the next square: divisions", about);
+            check(went && first >= 0 && told >= 0 && told <= first + 48, std::string(course ? "a course" : "an order") == "a course" ? "a course into a front: hours from standing there to being told so" : "an order into a front: hours from standing there to being told so", told - first);
+            check(!stuck, "and never that it is held up before it", stuck);
+        }
+    }
     {   // What is known: never the whole, never live.
         Campaign a = war();
         a.player = 1, a.begin();

@@ -171,13 +171,18 @@ void Campaign::onward(int h) {
         come(h, why, std::move(said));
         await(h);
     };
-    if (goal >= 0 && !enemies(me, owner[size_t(goal)]) && (order || expected(me, goal, 2) <= 0)) {
+    int near = 999, stuck[9] = {}, all = 0, cut = 0;
+    if (goal >= 0) for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.state != State::Mobilising) near = std::min(near, ground->apart(u.cell, goal)), ++stuck[size_t(u.reason)], ++all, cut += u.cut >= 24;
+    if (near < q.near) q.near = near, q.nearAt = hour;
+    // A place is taken when it is ours and nobody of theirs is about, or when one of his has stood on it for a day: before a front somebody is always about.
+    const bool about = goal >= 0 && expected(me, goal, 2) > 0;
+    if (goal >= 0 && !enemies(me, owner[size_t(goal)]) && (order || !about || (q.chosen.plan == Hq::Drive && near == 0 && q.near == 0 && hour >= q.nearAt + 24))) {
         std::string s = q.name + " has reached " + aim(q, goal);
         if (q.due >= 0) {
             const int early = (std::abs(q.due - hour) + 12) / 24;
             s += !early ? ", as its staff thought" : ", " + days(early) + (q.due > hour ? " before its staff thought" : " later than its staff thought");
         }
-        return over(Hq::Reached, s + "." + losses(q.cost));
+        return over(Hq::Reached, s + "." + (about && !order ? " The enemy is still close by." : "") + losses(q.cost));
     }
     if (!order && hour >= q.chosenUntil && !faces(h)) return stay(h), await(h);                      // nobody left before it: nothing to ask
     // On a front where it only stands guard his word is carried out, and then it holds again: no question every five days.
@@ -186,13 +191,9 @@ void Campaign::onward(int h) {
         return stay(h), await(h);
     }
     if (!order && hour >= q.chosenUntil) return over(Hq::Rested, q.name + (q.chosen.plan == Hq::Halt ? " is rested and has filled up." : q.chosen.plan == Hq::Broad ? " has pressed on along its front for five days." + losses(q.cost) : " has not carried it through: " + q.chosen.name + "." + losses(q.cost)));
-    if (goal < 0) return;
-    int near = 999, stuck[9] = {}, all = 0, cut = 0;
-    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.state != State::Mobilising) near = std::min(near, ground->apart(u.cell, goal)), ++stuck[size_t(u.reason)], ++all, cut += u.cut >= 24;
-    if (near < q.near) q.near = near, q.nearAt = hour;
-    if (!all) return;
+    if (goal < 0 || !all) return;
     if (cut * 4 >= all && q.wants == Hq::Nothing && hour > q.asked + 48) return come(h, Hq::Pressed, q.name + " has gone far ahead: " + count(cut) + " of its " + count(all) + " divisions " + (cut == 1 ? "is" : "are") + " cut off." + losses(q.cost));
-    if (hour - q.nearAt >= 72 && q.wants == Hq::Nothing) {
+    if ((near > 0 || q.chosen.plan != Hq::Drive) && hour - q.nearAt >= 72 && q.wants == Hq::Nothing) {
         size_t most = 0;
         for (size_t k = 1; k < std::size(stuck); ++k) if (stuck[k] && (!most || stuck[k] > stuck[most])) most = k;
         std::string s = q.name + " is held up " + (near <= 1 ? "before " : std::to_string(near * 8) + " km from ") + aim(q, goal) + ": no nearer for three days.";

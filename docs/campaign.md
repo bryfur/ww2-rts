@@ -305,7 +305,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - What the staff has to say of a front is `Event::Front` and not `Asks`: there is nothing to answer.
 - The reserve comes from up to 250 km; nobody goes in who is not rested. A hole is told once a day at most. Whoever has no way there by land (Africa) is left alone.
 
-**Measured, one war each, no more:** Poland's two armies after ten days 108,000 men (own staffs 117,000), Germans dead 19,000 (24,000), Poland 4,101 squares (3,970); they march half as much again, for they fall back with the front instead of being passed. France: 423,000 men left (464,000), Germans dead 95,000 (60,000), the front manned as before.
+**Measured, one war each, no more:** Poland's two armies after ten days 108,000 men (own staffs 117,000), Germans dead 19,000 (24,000), Poland 4,101 squares (3,970); they march half as much again, for they fall back with the front instead of being passed. France: 423,000 men left (464,000), Germans dead 95,000 (60,000), the front manned as before. With trains to a front in war (23 December, 03:00, again one war each): Poland 92,000 and 4,038 squares, France 435,000. One war cannot tell whether the trains cost Poland those 16,000.
 
 **Not there yet**
 - Two groups with different stretches that overlap: both man the common part. A click on a front that is held joins that one.
@@ -373,7 +373,7 @@ France, 23 divisions taken in March out of all armies; the Germans come on 20 Ju
 
 So a reserve that is put somewhere and forgotten is worth nothing. Led to a real breach it held Paris in the one war that had a breach; thrown every second day at whoever was foremost in the war without one, it cost France 430,000 men more and gained nothing. Two wars prove no more than that both can happen.
 
-**Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule, `test_peacewalk` goes through all of it at random (its last two walks), plays `ownarmy`, `ownpost`, `ownpeace`.
+**Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule and walks at random through a war of three countries (`--walk SEED STEPS`), `test_peacewalk` does so in peace (its last two walks); plays `ownarmy`, `ownpost`, `ownpeace`, `ownslips`.
 
 **Slips** (`src/ui/slips.hpp`, `test_slips`). Every slip that stops the clock lies on one table, `Ui::slips_`. How to move one there:
 1. Give it a name in the enum beside `slips_` in ui.hpp (`kGarrison, kGroup, kQuestion, kNewDivisions`).

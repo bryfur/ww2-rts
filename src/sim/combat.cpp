@@ -16,6 +16,7 @@ enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCr
 // How far a weapon's hits on tanks fall off with distance.
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
 float reach(float d) { return std::exp(-(d - 500) / 480); }
+constexpr int kLoud = 15;                                       // minutes a battery fires from one place until their guns know where it stands: by sound and flash. Ours
 constexpr int kLay = 15, kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
 }  // namespace
@@ -161,6 +162,13 @@ void Battle::look() {
         if (t.fired && t.target >= 0 && seen < 450) {
             const Quick& q = w.quick[size_t(t.target)];
             if (std::abs(q.x - t.x) < 15000 && std::abs(q.y - t.y) < 15000) seen = std::min(450, int(t.seen) + 100), w.spotted[k] = std::max<int16_t>(w.spotted[k], 1);
+        }
+        // Whoever fires long from one place is found, if they have guns that reach him to listen and to answer: both sides, in the battles a player has asked for.
+        if (keen && types[t.type].branch == Branch::Artillery) {
+            t.loud = t.moving ? int8_t(0) : int8_t(std::clamp(int(t.loud) + (t.fired ? 1 : -1), 0, 2 * kLoud));
+            if (t.loud >= kLoud && std::any_of(companies.begin(), companies.end(), [&](const Company& e) {
+                    return e.side != t.side && effective(e) && !e.moving && e.arms[0] > 0 && types[e.type].branch == Branch::Artillery && std::hypot(float(e.x - t.x), float(e.y - t.y)) < 10 * float(weapons[types[e.type].group[0].weapon].range); }))
+                seen = std::max(seen, 640), w.spotted[k] = std::max<int16_t>(w.spotted[k], 1);
         }
         if (t.seen < 600 && seen >= 600) t.found = tick;
         t.seen = int16_t(std::clamp(seen, 0, 1000));

@@ -9,7 +9,7 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges; 15, a question mark: works that belong to their place; 16, an at sign: when batteries halted and men were found, attacks without a fire plan
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges; 15, a question mark: works that belong to their place; 16, an at sign: when batteries halted and men were found, attacks without a fire plan; 17, an A: what the player has said to a staff, batteries found by their fire
 
 constexpr int kVersion = 17;
 
@@ -66,6 +66,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         if (a.version >= 13) a.number(c.bridge);
         if (a.version >= 14) all(c.work, c.worksX, c.worksY);
         if (a.version >= 16) all(c.found, c.halted);
+        if (a.version >= 17) a.number(c.loud);
     });
     a.list(battalions, [&](Battalion& b) {
         a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);

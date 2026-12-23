@@ -14,10 +14,10 @@ using namespace campaign;
 // The same fight a dozen times left to its staff, and a dozen times led by a plain man at the table: does his hand matter? Seven hours of each, the other side under its staff both times.
 struct Fare { int held = 0, runs = 0, begun = 0, decided = 0; double own = 0, his = 0, first = 0, worth = 0, from = 0, to = 0; };
 // What he may do about it, each as the interface offers it. Staff: nothing. Hand: scenario::Hand, who leads everybody himself. AllIn, Beside: whoever has not been in goes at once, twice at most, at the first or
-// the second place. Keep: half of those who have not been in stay in hand. Half: the nearer half goes in at once, the rest stays in his hand and goes when the line breaks or they lie stopped. Guns: every battery in reach on the nearest of the enemy, twenty minutes, once in two hours. Stand: at any cost. Back: to the next line,
+// the second place. Keep: half of those who have not been in stay in hand. Half: the nearer half goes in at once, the rest stays in his hand and goes when the line breaks or they lie stopped. Guns: every battery in reach on the nearest of the enemy, twenty minutes, once in two hours. Always: one place after another, as long as there are shells. Stand: at any cost. Back: to the next line,
 // when two of his companies have run within the hour. Off: broken off for three hours, when the first attack has been thrown back.
-enum Way { Staff, Led, AllIn, Beside, Keep, Half, Guns, Stand, Back, Off, kWays };
-static const char* const wayName[] = {"left to the staff", "led by a player", "all thrown in", "all, beside him", "half kept back", "half in, half kept", "guns where he is", "held at any cost", "back a line", "broken off"};
+enum Way { Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Stand, Back, Off, kWays };
+static const char* const wayName[] = {"left to the staff", "led by a player", "all thrown in", "all, beside him", "half kept back", "half in, half kept", "guns where he is", "guns all the time", "held at any cost", "back a line", "broken off"};
 static int hours_ = 7;
 static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum) {
     for (int k = 0; k < seeds; ++k) {
@@ -51,7 +51,7 @@ static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum
                 last = b.tick;
             }
             if (led == Half && !(b.tick % 5) && !h.kept.empty()) if (const auto c = b.chance(hq, h.kept); c.kind) b.seize(hq, c);
-            if (led == Guns && b.tick - last >= 120) {
+            if ((led == Guns || led == Always) && b.tick - last >= (led == Guns ? 120 : 20)) {
                 const sim::Company* mark = nullptr;
                 float near = 1e9f;
                 for (auto& e : b.companies) if (e.side != h.side && !e.gone() && e.knownTick >= 0 && b.tick - e.knownTick < 60) for (int n : h.battalions) for (int i : b.battalions[size_t(n)].companies) if (const float d = std::hypot(float(b.companies[size_t(i)].x - e.x), float(b.companies[size_t(i)].y - e.y)); !b.companies[size_t(i)].gone() && d > 4000 && d < near) near = d, mark = &e;
@@ -125,7 +125,7 @@ int main(int n, char** a) {
                     for (auto& q : f->tie.shares) if (q.unit == m->unit && q.troop < 0) hq = q.hq;
                     if (hq >= 0) {
                         const bool attacks = f->battle->headquarters[size_t(hq)].mission == sim::Mission::Attack;
-                        for (int w : {Staff, Led, AllIn, Beside, Keep, Half, Guns, Stand, Back, Off}) {
+                        for (int w : {Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Stand, Back, Off}) {
                             if (attacks ? w == Stand || w == Back : w == Beside || w == Off) continue;
                             Fare q;
                             fare(*f->battle, hq, led, w, q);

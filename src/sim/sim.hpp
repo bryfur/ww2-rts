@@ -342,6 +342,7 @@ struct Company {
     int16_t worksX = 0, worksY = 0;                             // where its works look, thousandths; 0 0: all round
     uint64_t work = 0;                                          // of engineers: the work the player has sent them to blow up, by Bunker::id; 0: none
     uint64_t bridge = 0;                                        // of engineers: the bridge at which the player has sent them to lay charges, by Bridge::id; 0: none
+    int8_t loud = 0;                                            // of a battery, in keen battles: minutes it has fired from this place, less those it was silent: who fires long is found by ear and by its flashes
     int found = -10000, halted = -10000;                        // the minute the enemy last made out where it is; the minute it last moved
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }

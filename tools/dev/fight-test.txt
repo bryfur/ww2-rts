@@ -1,6 +1,6 @@
 # start: WW2_LED=1 --front
-# Led to an attack: the strip at the foot says what happens and what comes. N runs on to it and the map goes there; before the attack goes in he is asked, and has the guns fire forty minutes longer; he
-# lays guns on a place, sends a battalion in, breaks off, and lets them go on again. A question he does not answer lapses, and the next one comes.
+# Led to an attack: the strip at the foot says what happens and what comes. N runs on to it and the map goes there; he keeps in his hand whom the staff would send;
+# he lays guns on a place, sends a battalion in, breaks off, and lets them go on again. A question he does not answer lapses, and the next one comes.
 wait 1
 click @menu:New_war
 click @choose:begin
@@ -28,12 +28,7 @@ expect called back
 wait 1
 shot fight6
 pace 300
-meet @fight:later
-wait 1
 shot fight3
-clear
-click @fight:later
-expect postponed: \d\d:\d\d
 clear
 meet @fight:look
 expect lapsed: .*

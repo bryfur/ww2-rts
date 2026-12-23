@@ -188,6 +188,7 @@ void Battle::adopt(int index, const Option& plan) {
     if (chosen.name == "fall back to the next line") ++h.line;
     carryOut(index, chosen);
     h.options.clear(), h.study = {};
+    if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching, h.look = std::max(h.look, tick + 25);      // whatever it was weighing or about to say is out of date
 }
 
 void Battle::take(int index, bool player) {

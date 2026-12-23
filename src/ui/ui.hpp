@@ -566,6 +566,7 @@ private:
         int company = -1, until = 0;
         double since = 0;
         std::vector<Choice> choices;
+        std::function<bool(const sim::Battle&)> holds;          // is it still about something? If not it goes without a word
     };
     struct Watching {
         int table = -1, tick = -1, hq = -1;                     // hq: the staff he speaks to
@@ -584,6 +585,8 @@ private:
         double since = 0, quiet = 0, last = 0, high = 0;
         Quest quest;
         int asked = -1000, looked = -1, offered = -1000;        // minutes
+        int later = -1;                                         // he has put off the attack on this place until then
+        int32_t laterX = 0, laterY = 0;
         std::set<std::pair<int, int>> told;
         std::map<int, int> came;
     } watching_;

@@ -1526,6 +1526,12 @@ static void hands() {
         check((q.state == State::Withdrawing) == !stands, stands ? "told to hold at any cost a company lies where others slip back" : "a company with little heart slips back");
         check(b.nextLine(0).tasks.size() == 2, "there is a line behind for the two in front");
     }
+    // Back a line while the staff has other orders on their way down: his count, and nothing is left of the others.
+    b = held(true, true);
+    b.headquarters[0].options = {b.nextLine(0)}, b.headquarters[0].step = Headquarters::Telling, b.headquarters[0].look = b.tick + 1;
+    b.adopt(0, b.nextLine(0));
+    for (int k = 0; k < 40; ++k) b.step();
+    check(b.headquarters[0].line == 1, "back a line, once, whatever the staff was about to say");
     // Broken off, and put off.
     b = held(false, true);
     Headquarters g = b.headquarters[0];
@@ -1539,6 +1545,8 @@ static void hands() {
     int attacks = 0;
     for (int k = 0; k < 170; ++k) { b.step(); for (auto& t : b.battalions[0].plan) attacks += t.mission == Mission::Attack && t.start > b.tick; }
     check(!attacks, "nobody attacks before the hour that was said");
+    b = held(true, true), b.headquarters[0].quick = b.tick + 500, b.headquarters[0].calm = b.tick + 200, shake(b), b.step(), shake(b), b.step();
+    check(b.chance(0, {3}).kind == Chance::None, "nor goes at them while they lie stopped, once it is broken off");
 
     // A crowd is a mark for every gun.
     b = held(true, true);
@@ -1548,6 +1556,18 @@ static void hands() {
     for (int k = 0; k < 6; ++k) b.add("German rifle company", "m", 0, 4600 + 60 * k, 7600, 500, 0);
     for (int k = 0; k < 25; ++k) { for (Company& q : b.companies) if (q.side == Side::Germany) q.seen = 900, q.knownX = q.x, q.knownY = q.y, q.knownTick = b.tick, q.knownAs = q.type; b.changed(), b.step(); }
     check(says(b, " stand thick") >= 1 && !b.fires.empty() && std::hypot(b.fires[0].x - 4750, b.fires[0].y - 7600) < 500, "five companies in one place draw every gun in reach");
+    // Who fires on from one place is found by their guns; a few minutes tell nobody anything.
+    b = held(true, true);
+    for (int n : {0, 1}) { b.battalions.push_back(b.battalions[size_t(n)]), b.battalions.back().companies.clear(), b.battalions.back().plan = {{b.tick, Mission::Support, n ? 10500 : 1500, 9000, 0, 0, 900, 0}}, b.battalions.back().triggers.clear(); }
+    b.add("105 mm battery", "theirs", 4, 1500, 9000, 500, 0);
+    const int loud = b.add("horse artillery battery", "ours", 5, 7500, 9000, 500, 0);
+    int early = 0, most = 0;
+    for (int k = 0; k < 60; ++k) {
+        if (k == 20) b.fires.push_back({Side::Poland, b.tick, b.tick + 40, 2500, 7000});
+        b.step();
+        (k < 30 ? early : most) = std::max<int>(k < 30 ? early : most, b.companies[size_t(loud)].seen);
+    }
+    check(early < 600 && most >= 600, "a battery that fires for half an hour from one place is found, one that has just begun is not");
     // And all of it is saved.
     b.stand(0, true), b.keep(0, {3}), b.headquarters[0].calm = 700;
     Battle o;

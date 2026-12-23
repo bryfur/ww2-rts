@@ -112,7 +112,7 @@ Chance Battle::chance(int index, const std::vector<int>& who) const {
         if (by.empty()) continue;
         std::stable_sort(by.begin(), by.end(), [&](const Man& a, const Man& b) { return std::hypot(a.x - e.x, a.y - e.y) < std::hypot(b.x - e.x, b.y - e.y); });
         if (gap) if (const float d = std::hypot(by[0].x - e.x, by[0].y - e.y); d < least) least = d, hole = &e, block = {by[0]};
-        if (!gap && shaken * 2 < all) continue;                 // he stands, and ours stand before him: that is for the staff to think about
+        if (!gap && (shaken * 2 < all || h.calm > tick)) continue;                 // he stands, and ours stand before him: that is for the staff to think about
         float mine = 0;
         size_t k = 0;
         while (k < by.size() && k < 3 && mine < kOdds * w) mine += by[k++].w;

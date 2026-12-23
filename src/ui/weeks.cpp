@@ -16,15 +16,18 @@ constexpr int kWeeks = 8;
 void Ui::weeks(app::Game& g) {
     const campaign::Campaign& c = *g.war;
     const int today = c.hour / 24, end = today + kWeeks * 7;
+    // The forecast is made once a day and when he changes something; papers and orders are looked at again whenever there is another one, or an hour has gone by.
+    const bool anew = weeksAt_ != today || weeksWar_ != g.wars;
     weeksAt_ = today, weeksWar_ = g.wars;
     weeks_.clear();
     auto add = [&](Date_ d) { if (d.day >= today && (d.day < end || d.great)) weeks_.push_back(std::move(d)); };          // his own also when they are far away: they stand at the end of the line
     auto spotOf = [&](int cell) { return cell >= 0 ? Spot{c.ground->mapX(cell), c.ground->mapY(cell)} : Spot{}; };
     if (const campaign::Country* k = booksOf(g)) {
         const nation::Data& d = *k->files->data;
-        const nation::Outlook o = ahead(*k, k->economy, k->economy.running() ? 240 : kWeeks * 7);
+        if (anew) weeksAhead_ = ahead(*k, k->economy, k->economy.running() ? 240 : kWeeks * 7);
+        const nation::Outlook& o = weeksAhead_;
         for (auto& w : k->economy.works()) if (w.done < 0) if (const int day = o.day(w.id); day >= 0)
-            add({day, w.kind <= Work::Turn ? Sign::Troops : Sign::Works, nation::title(d, w) + (w.kind <= Work::Turn ? " is ready" + (c.townAt(w.place).empty() ? "" : " at " + c.townAt(w.place)) : w.kind == Work::Store ? "" : w.kind == Work::Floor ? " stands" : " are delivered"), {}, "", true, true});
+            add({day, w.kind <= Work::Turn ? Sign::Troops : Sign::Works, nation::title(d, w) + (w.kind <= Work::Turn ? " is ready" + (townOf(g, w).empty() ? "" : " at " + townOf(g, w)) : w.kind == Work::Store ? "" : w.kind == Work::Floor ? " stands" : " are delivered"), {}, "", true, true});
         // Of the plan's own divisions the days are the economy's, for those that are formed at home; so many of a kind in a week are one line.
         std::map<std::pair<int, int>, std::pair<int, int>> many;                // [week, type]: how many, the first day
         if (k->raises) for (auto& r : o.ready) if (!r.work) if (r.day < end) { auto& m = many[{(r.day - today) / 7, r.type}]; if (!m.first++) m.second = r.day; }
@@ -79,15 +82,22 @@ void Ui::weeksTell(app::Game& g) {
         news_.push_back({g.war->hour, what + " " + came, 0, 2, false, {}});
         call(g, what, came, {}, BuildingPage), sound::play(sound::Cue::Telegram), g.report("came of it: " + what + " " + came);
     }
+    if (!finished_.count(0)) {                                  // of a file that has just been opened he knows what is old
+        finished_[0] = 0;
+        for (auto& w : k->economy.works()) if (w.done >= 0 && g.war->hour / 24 - w.done > 2) finished_[w.id] = w.done;
+    }
     for (auto& w : k->economy.works()) if (w.done >= 0 && !finished_.count(w.id)) {
+        const campaign::Unit* unit = nullptr;
+        for (auto& u : g.war->units) if (w.formation >= 0 && u.nation == g.nation && u.formation == w.formation && u.cell >= 0 && !u.gone_()) unit = &u;
+        if (w.kind <= Work::Turn && !unit) continue;             // no place for it yet: it is told of when it stands somewhere
         finished_[w.id] = w.done;
-        if (g.war->hour / 24 - w.done > 2) continue;             // read in a file, long ago
+        if (w.promised == Work::kStruck) continue;
         const nation::Data& d = *k->files->data;
-        const std::string name = nation::title(d, w), town = g.war->townAt(w.place);
-        std::string what = name + (w.kind == Work::Raise ? " is ready" + (town.empty() ? "" : " at " + town) : w.kind == Work::Turn ? " is ready" : w.kind == Work::Store ? ": done" : w.kind == Work::Floor ? ": the last machine runs" : " are delivered"), under;
+        const std::string name = nation::title(d, w), town = unit ? near(g, g.war->ground->mapX(unit->cell), g.war->ground->mapY(unit->cell)) : "";
+        std::string what = name + (w.kind == Work::Raise ? " is ready" + (town.empty() ? "" : town[0] >= '0' && town[0] <= '9' ? ", " + town : " at " + town) : w.kind == Work::Turn ? " is ready" : w.kind == Work::Store ? ": done" : w.kind == Work::Floor ? ": the last machine runs" : " are delivered"), under;
         if (w.promised > 0) { const int late = w.done - w.promised; under = "Begun on " + nation::dayWords(w.begun) + ", reckoned for " + nation::dayWords(w.promised) + (std::abs(late) < 2 ? ": to the day." : late > 0 ? say(": %d days late.", late) : say(": %d days early.", -late)); }
         Spot at{};
-        if (w.formation >= 0) for (auto& u : g.war->units) if (u.nation == g.nation && u.formation == w.formation && u.cell >= 0) at = {g.war->ground->mapX(u.cell), g.war->ground->mapY(u.cell)};
+        if (unit) at = {g.war->ground->mapX(unit->cell), g.war->ground->mapY(unit->cell)};
         news_.push_back({g.war->hour, what, 1, 2, at.x != 0, at});
         call(g, what, under, at, at.x != 0 ? Nothing : BuildingPage), sound::play(sound::Cue::Telegram);
         g.report("finished: " + what + ". " + under);
@@ -98,7 +108,10 @@ void Ui::weeksTell(app::Game& g) {
 void Ui::weeksSlip(Paint& p, app::Game& g) {
     under_ = 0;
     if (!papers_ || !g.front || !begun_ || modal() || !g.war || tool_ != Tool::None || drawing_) return;       // with the pencil in hand the map is wanted, not one more paper on it
-    if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars) weeks(g);
+    size_t seen = size_t(g.war->hour) * 1000003;
+    for (auto& q : g.papers) seen = (seen ^ std::hash<std::string>()(q.id)) * 1099511628211ull;
+    for (size_t i = 0; i < g.war->hqs.size(); ++i) if (auto& q = g.war->hqs[i]; q.nation == g.nation && q.orderIn > 0) seen = (seen ^ (i * 512 + size_t(q.orderIn))) * 1099511628211ull;
+    if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars || seen != weeksSeen_) weeks(g), weeksSeen_ = seen;
     const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 45 * s, h = 43 * s;
     const Rect r{x, y, x + w, y + h};
     under_ = h - 2 * s;

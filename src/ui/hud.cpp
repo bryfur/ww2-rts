@@ -100,7 +100,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         if (c.calms) {                                          // not before there is one
             const auto quiet = lulls(g);
             const auto ask = std::count_if(quiet.begin(), quiet.end(), [&](int h) { return c.hqs[size_t(h)].wish != campaign::Hq::Content; });
-            if (!quiet.empty()) add(Sign::Spade, "Lull", "Quiet fronts: dig, train, patrol, rest, and raids", "hud:lull", 0, true, "", lull_, [this, &g] { if (lull_) lullClose(g); else lull_ = true, lullTop_ = 0, raidAt_ = -1, g.formations.clear(); sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
+            if (!quiet.empty()) add(Sign::Spade, "Lull", "Quiet fronts: dig, train, patrol, rest, and raids", "hud:lull", 0, true, "", lullLies(g), [this, &g] { lullOpen(g), sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
         }
         add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "it has none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
         add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });

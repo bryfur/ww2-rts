@@ -48,8 +48,8 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     }
     h *= wheels ? 1 / road : 1 / std::sqrt(std::sqrt(road));           // men and horses mind bad roads less
     if (hostile) h *= wheels ? 1.7f : 1.08f;                                                            // blown culverts, felled trees, caution
-    if (hostile && enemies(u.nation, law[size_t(to)]) && fort(to) > 20) h += float(fort(to)) * 0.4f * (u.nose ? 1 - 0.5f * float(u.nose) / 1000 : 1.0f);      // bunkers have crews of their own
-    if (hostile && !earth.empty()) h += float(made(to, o)) * 0.025f * (1 - 0.5f * float(u.nose) / 1000);         // quiet.cpp: wire, mines and barriers, manned or not; half of it for whoever has scouted the ways through
+    if (hostile && enemies(u.nation, law[size_t(to)]) && fort(to) > 20) h += float(fort(to)) * 0.4f * (u.nose ? 1 - 0.5f * float(knows(u, to)) / 1000 : 1.0f);      // bunkers have crews of their own
+    if (hostile && !earth.empty()) h += float(made(to, o)) * 0.025f * (1 - 0.5f * float(knows(u, to)) / 1000);         // quiet.cpp: wire, mines and barriers, manned or not; half of it for whoever has scouted the ways through
     if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
     else if (g.river[size_t(from)] >> d & 1) h += hostile ? (wheels ? 2.5f : 1.5f) : 0.5f;
     return h;

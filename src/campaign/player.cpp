@@ -214,6 +214,7 @@ Reply Campaign::direct(int h, const Directive& d) {
     }
     if (d.stance == Stance::Attack || !d.against) q.prepared = false;           // a front to hold is no change of the plan
     if (!war(q.nation) && q.nation == player) for (int i : under_[size_t(h)]) if (!ownFront(units[size_t(i)], h)) live(i, Life::Joins);
+    if (d.stance == Stance::Attack && war(q.nation)) if (const int a = ends(h); a >= 0 && calms) lapse(a), hqs[size_t(a)].stirred = hour;         // quiet.cpp: that front is quiet no longer
     if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
     q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
     if (d.against) q.options.clear();
@@ -273,6 +274,7 @@ void Campaign::releaseHq(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
+    if (q.held) lapse(h);
     q.held = q.asks = q.runs = q.prepared = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
     if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0), passed(h);       // whoever is given back to his staff is led by it
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
@@ -304,6 +306,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
     if (waits && q.nation == player && o.plan == Hq::Line) return stay(h), r;             // to hold is no course that ends
     if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up
         if (q.held) releaseHq(h);
+        if (calms && o.plan != Hq::Halt) lapse(h), q.stirred = hour;
         const int time = o.plan == Hq::Broad ? 5 : o.plan == Hq::Halt ? 3 : o.days;
         q.leave = Hq::ByCourse, q.asked = std::max(q.asked, hour), q.chosen = o, q.until = hour, q.plan = Hq::None, begun(q, time);
         if (o.plan == Hq::Strike || o.plan == Hq::FallBack) q.hold = hour - 48;

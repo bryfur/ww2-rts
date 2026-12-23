@@ -66,7 +66,7 @@ void Campaign::look() {
             nose.assign(g.size(), -1);
             for (const Unit& u : units) if (friends(uint8_t(n), u.nation) && u.inField() && u.state != State::Mobilising) for (int y = -3; y <= 3; ++y) for (int x = -3; x <= 3; ++x) {
                 const int qx = g.x(u.cell) + x, qy = g.y(u.cell) + y;
-                if (qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) nose[size_t(qy * g.w + qx)] = std::max(nose[size_t(qy * g.w + qx)], still(u) ? u.nose : int16_t(2000));       // whoever marches or fights sees what he meets
+                if (qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) nose[size_t(qy * g.w + qx)] = std::max(nose[size_t(qy * g.w + qx)], still(u) ? int16_t(knows(u, u.cell)) : int16_t(2000));       // whoever marches or fights sees what he meets
             }
         }
         for (size_t i = 0; i < units.size(); ++i) {

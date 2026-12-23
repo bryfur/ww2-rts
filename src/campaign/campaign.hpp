@@ -183,7 +183,8 @@ struct Unit {                                                   // a division, o
     // On a front on which nothing moves: quiet.cpp. Saved in a part of their own, and only where Campaign::calms is set.
     int16_t weary = 0;                                          // of the line, the waiting and the work, thousandths: half of it is off the most cohesion it can have
     int16_t away = 0;                                           // of its men, thousandths: behind the line, at school or on leave; back within a day when it is attacked
-    int16_t nose = 0;                                           // how well its patrols know what lies opposite, thousandths
+    int16_t nose = 0;                                           // how well its patrols know what lies opposite, thousandths; ask knows(), for it is worth something only near the place where they learnt it
+    int32_t nosed = -1;                                         // that place: where the division lay
     int32_t raided = -1, foray = -1;                            // the hour somebody last raided it; the hour of its own last raid
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
@@ -276,6 +277,10 @@ struct Hq {
     int32_t dutySince = -1, stirred = -1, wished = -1, warned = -1, shown = -1, thin = -1;  // hours: when that began; it last moved or fought; it asked last; it reported an attack being prepared; a thin place in his line, and which square that was
     struct Week { int32_t hour = -1, lost = 0; int16_t made = 0, skill = 0, heart = 0, named = 0; } week;       // as it was when it last reported; lost: men on patrols and raids since
     std::string word;                                           // what came of the last week, one sentence
+    uint64_t foes = 0;                                          // of its country when it was last looked at: another war is another front
+    int32_t chance = -1, chanceAt = -1; int16_t chanceIs = 0;
+    int16_t stood = 0; int32_t stoodAt = -1;                    // how many of their divisions really stood opposite, and when that was counted
+     // the attack it last asked for while it had a duty or was told to wait: where, when, and how it stood, per cent
 };
 
 // What a nation knows of a foreign division. Only sightings() should be shown to a player: it hides what is not known.
@@ -718,11 +723,20 @@ public:
     struct Calm { int divisions = 0, faced = 0, away = 0, made = 0, skill = 0, heart = 0, weary = 0, nose = 0, foes = 0, named = 0; bool quiet = false; };        // means of its divisions, thousandths; foes: divisions known within 24 km of them; named: of these known by name
     Calm calm(int hq) const;
     bool still(const Unit& u) const;                            // it lies where it is, and nobody attacks
+    int knows(const Unit& u, int cell) const { return u.nose > 0 && u.nosed >= 0 && ground->apart(u.nosed, cell) <= 2 ? u.nose : 0; }
+    float opened(int cell, uint8_t defender) const;             // how much of what the defenders of a square have dug and built is of no use to them against those who attack it now, 0 to 0.5
+    struct Pace { float works = 0, better = 0; };               // of an army in a week, if it does this: thousandths of works, per cent better in a fight
+    Pace pace(int hq, Duty d) const;
+    float building(const Unit& u, int cell, Duty d) const, learning(const Unit& u, Duty d) const;        // a day
+    void lapse(int hq, bool front = false);                     // what was said for quiet weeks is over: he has let the army go, or it attacks. front: and what is before it is another
+    bool news(int hq, int cell, int percent);                   // whether an army that has something to do, or was told to wait, may ask him for that attack: only if something has changed
     bool faced(const Unit& u) const;                            // in the line: land of his within two squares of it
     Duty dutyOf(const Unit& u) const;
     // A raid by night at an enemy square beside one of ours: a company, or a battalion with guns (big). The result comes the next morning.
     struct Foray { int32_t unit = -1, cell = -1, hour = 0; bool big = false; };
     std::vector<Foray> forays;                                  // ordered, not yet gone
+    struct Signs { int days = -1, whom = 0; explicit operator bool() const { return days >= 0; } };         // of an attack, as it really is: days until it begins, on whom
+    Signs looming(int cell, uint8_t nation) const;              // the truth: never for an interface
     struct Venture { Answer answer = Answer::NoForces; int32_t unit = -1, cell = -1, hour = 0; int odds = 0, men = 0, lose = 0; bool nobody = false; explicit operator bool() const { return answer == Answer::Yes; } };      // odds per cent; men who go; whom it may cost; nobody: none is known there
     Venture considerForay(int cell, bool big, uint8_t nation = 0) const;
     Venture foray(int cell, bool big);
@@ -857,12 +871,11 @@ private:
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
     // quiet.cpp
     void calmly();                                              // hourly
-    void school(int unit, bool winter);
+    void school(int unit);
     void judge(int hq), sally(int hq);
     void week(int hq);
     void finds(int hq);
     void raid(const Foray& f);
-    int looming(int cell, uint8_t nation, int* whom = nullptr) const;       // days until an attack that is being prepared against it near there, the truth; -1: none
     float chances(const Unit& u, int cell, const Unit* foe, bool big) const;
     bool dim(int by, const Unit& u, int look, Report& r, const std::vector<int16_t>& nose, int unit);        // what is seen of a division that lies still; false: the usual rules hold
     void retreat(int index, int from);

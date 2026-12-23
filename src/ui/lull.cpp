@@ -35,10 +35,24 @@ std::vector<int> Ui::lulls(const app::Game& g) const {
     return out;
 }
 
+// Whether the sheet lies there to be seen, and not only open under something else.
+bool Ui::lullLies(const app::Game& g) const { return lull_ && raidAt_ < 0 && tool_ != Tool::Raid && papers_ && g.formations.empty() && !modal() && !ask_ && !pool_ && openAir(g) < 0 && openSea(g) < 0; }
+// Those he has had before him go on as they are. Whoever still asks and stood further down comes next.
 void Ui::lullClose(app::Game& g) {
-    for (int h : lulls(g)) g.war->nod(h);                       // seen: they go on as they are
-    if (lull_ && lullRan_) g.paused = false;
+    if (lullLies(g)) for (int h : lullShown_) g.war->nod(h);
+    lullShown_.clear(), lullTop_ = 0;
+    if (!lull_) return;
+    const auto all = lulls(g);
+    if (std::any_of(all.begin(), all.end(), [&](int h) { return g.war->hqs[size_t(h)].wish != Hq::Content; })) return;
+    if (lullRan_) g.paused = false;
     lull_ = lullRan_ = false;
+}
+// The button: brings it to the top; only what is seen can be put away.
+void Ui::lullOpen(app::Game& g) {
+    if (lullLies(g)) { lullRan_ = lullRan_ && g.paused, lullClose(g); return; }
+    if (ask_ || pool_) { refusal_ = ask_ ? "First your armies: a course, or wait here" : "First the new divisions", refusedAt_ = -1; return; }
+    lull_ = true, lullTop_ = 0, raidAt_ = -1, airHq_ = -1, tool_ = Tool::None, papers_ = true, g.formations.clear();
+    if (g.squadron >= 0) chooseSea(g, -1);
 }
 void Ui::lullTell(app::Game& g, int hq, Duty d) {
     Campaign& c = *g.war;
@@ -57,33 +71,34 @@ void Ui::lullHour(app::Game& g) {
     const Campaign& c = *g.war;
     if (lullSeen_ == c.hour || !begun_) return;
     lullSeen_ = c.hour;
-    std::erase_if(found_, [&](auto& f) { return c.hour - f.hour > 6 * 24 || c.hour < f.hour || (f.cell >= 0 && !c.enemies(g.nation, c.owner[size_t(f.cell)]) && !f.warned); });
+    std::erase_if(found_, [&](auto& f) { return c.hour - f.hour > 6 * 24 || c.hour < f.hour || (f.thin && !c.enemies(g.nation, c.owner[size_t(f.cell)])); });
     if (raidAt_ >= 0 && !c.considerForay(raidAt_, false)) raidAt_ = -1;
     if (!c.calms || fronts()) { lull_ = false; return; }
     const auto all = lulls(g);
-    if (all.empty()) { if (lull_) lullClose(g); return; }
+    if (all.empty()) { if (lull_ && lullRan_) g.paused = false; lull_ = lullRan_ = false; return; }
     if (lull_ || !aloft_ || !g.front || modal() || ask_ || pool_ || drawing_ || tool_ != Tool::None || raidAt_ >= 0 || lodge_.open || !pencils_.empty() || lead_.stage != Leading::Quiet) return;
     const auto n = std::count_if(all.begin(), all.end(), [&](int h) { return c.hqs[size_t(h)].wish != Hq::Content; });
     if (!n) return;
-    lull_ = true, lullTop_ = 0, lullRan_ = !g.paused && !run_.on, g.paused = true, g.formations.clear(), papers_ = true, airHq_ = -1;
+    lull_ = true, lullTop_ = 0, lullRan_ = !g.paused && !run_.on, g.paused = true, ++rings_, wire_.clear(), g.formations.clear(), papers_ = true, airHq_ = -1;
     if (g.squadron >= 0) chooseSea(g, -1);
     sound::play(sound::Cue::Paper), g.report(say("lull: %d armies ask", int(n)));
 }
 void Ui::lullHear(app::Game& g, const Event& e) {
     if (e.weight < 2) return;
     const bool warned = e.hq >= 0 && g.war->hqs[size_t(e.hq)].warned == e.hour;
-    found_.push_back({e.hour, e.cell, e.hq, warned, e.text}), sound::play(warned ? sound::Cue::Telephone : sound::Cue::Telegram), g.report("found: " + e.text);
+    found_.push_back({e.hour, e.cell, e.hq, warned, e.hq >= 0 && e.cell >= 0 && g.war->hqs[size_t(e.hq)].shown == e.hour && g.war->hqs[size_t(e.hq)].thin == e.cell, e.text}), sound::play(warned ? sound::Cue::Telephone : sound::Cue::Telegram), g.report("found: " + e.text);
 }
 
 // ---- The sheet -------------------------------------------------------------------------------------------------------------
 void Ui::lullSheet(Paint& p, app::Game& g) {
-    if (!lull_ || raidAt_ >= 0 || tool_ == Tool::Raid || !g.formations.empty() || modal() || ask_ || pool_) return;
+    if (!lullLies(g)) return;
     const Campaign& c = *g.war;
     const auto all = lulls(g);
     if (all.empty()) return;
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s, row = 21 * s;
     const int most = 5, top = std::clamp(lullTop_, 0, std::max(0, int(all.size()) - most)), n = std::min(most, int(all.size()));
     lullTop_ = top;
+    for (int i = top; i < top + n; ++i) lullShown_.insert(all[size_t(i)]);
     std::vector<std::vector<std::string>> says;
     std::vector<Campaign::Calm> are;
     float h = (44 + 30 + 40) * s;
@@ -92,9 +107,9 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         const auto k = calmOf(g, all[size_t(i)]);
         std::string t = q.word;
         if (q.wish == Hq::Idle) t = "Its front is quiet. Nobody has told it what to do.";
-        else if (q.wish == Hq::Worn) t = "Its men have had enough of the line: rest, or they lose heart.";
+        else if (q.wish == Hq::Worn) t = k.faced ? "Its men have had enough of the line: rest, or they lose heart." : "Its men are tired of the work: rest, or they lose heart.";
         else if (q.wish == Hq::Finished) t = q.duty == Duty::Dig ? "There is hardly anything left to build here." : q.duty == Duty::Train ? "It knows what can be learnt behind a front." : "It is rested.";
-        else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : q.duty == Duty::Dig ? "Some 8 % more works each week, half of it in the frost of January and February." : q.duty == Duty::Train ? say("Its divisions will fight some %.1f %% better each week; less, the more they know.", float(std::max(0, 700 - k.skill)) * (k.faced * 2 > k.divisions ? 5.6f : 8.4f) / float(500 + k.skill)) : q.duty == Duty::Patrol ? "In two weeks it knows most of those who lie opposite." : say("Rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());
+        else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : q.duty == Duty::Dig ? say("Some %.0f %% more works each week%s.", std::max(1.0f, c.pace(all[size_t(i)], Duty::Dig).works / 10), calendar::dateOf(c.hour / 24).month <= 2 ? " while the ground is frozen" : "") : q.duty == Duty::Train ? say("Its divisions will fight some %.1f %% better each week; less, the more they know.", c.pace(all[size_t(i)], Duty::Train).better) : q.duty == Duty::Patrol ? "In two weeks it knows most of those who lie opposite." : say("Rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());
         are.push_back(k), says.push_back(p.wrap(t, 12, inner));
         h += (20 + 14 + 24 + 14 * float(says.back().size()) + 9) * s;
     }
@@ -115,7 +130,7 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         const float cw = (r - x0 - 9 * s) / 4;
         for (int d = 1; d < 5; ++d) {
             const Rect k{x0 + float(d - 1) * (cw + 3 * s), y, x0 + float(d - 1) * (cw + 3 * s) + cw, y + row};
-            const bool on = hq >= 0 && int(now) == d, live = d != int(Duty::Patrol) || patrol;
+            const bool on = hq >= 0 && int(now) == d, live = d != int(Duty::Patrol) || patrol || on;
             button(p, k, kWord[d], 0, on, live ? std::function<void()>([this, &g, hq, d, on] { lullTell(g, hq, on ? Duty::Usual : Duty(d)); }) : std::function<void()>{}, kBlue, hq < 0 ? say("lull:all:%s", kWord[d]) : "lull:" + c.hqs[size_t(hq)].name + ":" + kWord[d]);
             if (over(k)) hint_ = live ? on ? "Once more: as its staff likes" : kDoes[d] : "Nobody of theirs lies before it";
         }
@@ -162,10 +177,11 @@ void Ui::raidSign(app::Game& g, bool big) {
     if (!v) { refusal_ = "It cannot go tonight", refusedAt_ = -1; return; }
     const std::string who = bare(g.war->units[size_t(v.unit)].name);
     sound::play(sound::Cue::Stamp), news_.push_back({g.war->hour, who + " raids tonight, " + g.war->place(v.cell) + ".", 0, 1, true, spot(g, v.cell)}), g.report("raid ordered: " + who + (big ? ", a battalion" : ", a company"));
-    if (lullRan_) lullClose(g);
+    const auto all = lulls(g);                                  // it answers for nobody: whoever still asks is asked about when the slip has gone
+    if (lull_ && lullRan_ && std::none_of(all.begin(), all.end(), [&](int h) { return g.war->hqs[size_t(h)].wish != Hq::Content; })) g.paused = lull_ = lullRan_ = false;
 }
 void Ui::raidSheet(Paint& p, app::Game& g) {
-    if (raidAt_ < 0 || modal() || ask_ || pool_) return;
+    if (raidAt_ < 0 || !g.formations.empty() || modal() || ask_ || pool_ || openAir(g) >= 0 || openSea(g) >= 0) return;
     const Campaign& c = *g.war;
     const Campaign::Venture small = c.considerForay(raidAt_, false), big = c.considerForay(raidAt_, true);
     if (!small || small.cell != raidAt_) { if (!small) { raidAt_ = -1; return; } }

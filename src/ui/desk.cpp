@@ -22,7 +22,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
-    found_.clear(), lull_ = false, raidAt_ = lullSeen_ = -1;
+    found_.clear(), lullShown_.clear(), lull_ = lullRan_ = false, raidAt_ = lullSeen_ = -1, lullTop_ = 0;
     if (!o.file) { if (g.front && g.war) { g.war->setCalm(true); if (!std::getenv("WW2_LED")) g.war->setWaits(waitOn_); } return; }       // WW2_LED: for scripts about something else
     if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
@@ -38,6 +38,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "pencil" || what == "painted") readPencil(w, what == "painted");
             if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
             if (what == "west") w >> westFrom_;
+            if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "aim" && g.war) book_.load(line, *g.war);
             if (what == "aimseen") for (std::string id; w >> id;) aimsSeen_.insert(id);
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
@@ -59,6 +60,7 @@ void Ui::save(app::Game& g, savefile::File& f) {
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
     if (westFrom_ >= 0) o << "west " << westFrom_ << "\n";
     for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
+    for (auto& q : found_) o << "found " << q.hour << ' ' << q.cell << ' ' << q.hq << ' ' << q.warned << ' ' << q.thin << ' ' << q.text << "\n";         // from the line, and not read yet
     o << book_.save();                                          // his own aims: here and not with the war, which must not know of them
     if (!aimsSeen_.empty()) { o << "aimseen"; for (auto& id : aimsSeen_) o << ' ' << id; o << "\n"; }
     const std::string s = o.str();

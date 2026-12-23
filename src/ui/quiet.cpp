@@ -12,6 +12,8 @@ static std::string days(int hours) { return hours < 24 ? hours < 2 ? "An hour ha
 void Ui::runDays(app::Game& g) {
     const Campaign& c = *g.war;
     if (ask_ || pool_) { refusal_ = ask_ ? "First your armies: a course, or wait here" : "First the new divisions", refusedAt_ = -1, g.report("next: first " + std::string(ask_ ? "the armies" : "the divisions")); return; }
+    if (const auto all = lulls(g); lull_ && std::any_of(all.begin(), all.end(), [&](int h) { return c.hqs[size_t(h)].wish != Hq::Content; })) { refusal_ = "First your quiet fronts", refusedAt_ = -1, g.report("next: first the quiet fronts"); return; }
+    if (lull_) lull_ = false;                                   // he had it open by himself
     // What must be answered within the hour comes first. Everything else that lies open he knows of, and it stops the clock a day before its time and once more in the last hour.
     for (auto& q : g.papers) if (q.kind == app::Paper::Question && !q.quiet && q.due - c.hour <= 1) {      // quiet: he has begun it himself, and it stops no clock
         call(g, q.from + ": " + q.title, "It waits for your answer before the clock can run on.", {}, DeskPaper), wirePaper_ = q.id;
@@ -47,7 +49,7 @@ void Ui::everyHour(app::Game& g) {
     run_.seen = c.hour;
     const size_t heard = news_.size();
     warUpdate(g);                                               // the news, and the desk
-    if (ask_ || pool_) return endDays(g, "", -1, true);          // orders.cpp has laid it before him
+    if (ask_ || pool_ || lull_) return endDays(g, "", -1, true); // orders.cpp or lull.cpp has laid it before him
     const Quiet::Why why = quiet_.hour(c);
     int weight = 0;
     const News* great = nullptr;

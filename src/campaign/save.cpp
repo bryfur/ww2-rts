@@ -201,16 +201,16 @@ template <class A> void Campaign::visit(A& a) {
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
-        for (auto& u : units) u.weary = u.away = u.nose = 0, u.raided = u.foray = -1;
-        for (auto& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear();
+        for (auto& u : units) u.weary = u.away = u.nose = 0, u.nosed = u.raided = u.foray = -1;
+        for (auto& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear(), h.foes = 0, h.chance = h.chanceAt = h.stoodAt = -1, h.chanceIs = 0;
     }
     if (still_) {
         uint8_t mark = 5;
         a.number(mark);
         a.list(earth, [&](Earth& e) { all(e.cell, e.nation, e.made); });
         a.list(forays, [&](Foray& f) { all(f.unit, f.cell, f.hour, f.big); });
-        for (Unit& u : units) all(u.weary, u.away, u.nose, u.raided, u.foray);
-        for (Hq& h : hqs) all(h.duty, h.ordered, h.wish, h.dutySince, h.stirred, h.wished, h.warned, h.shown, h.thin, h.week.hour, h.week.lost, h.week.made, h.week.skill, h.week.heart, h.week.named), a.text(h.word);
+        for (Unit& u : units) all(u.weary, u.away, u.nose, u.nosed, u.raided, u.foray);
+        for (Hq& h : hqs) all(h.duty, h.ordered, h.wish, h.dutySince, h.stirred, h.wished, h.warned, h.shown, h.thin, h.week.hour, h.week.lost, h.week.made, h.week.skill, h.week.heart, h.week.named, h.foes, h.chance, h.chanceAt, h.chanceIs, h.stood, h.stoodAt), a.text(h.word);
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -245,8 +245,8 @@ bool Campaign::sound() const {
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
     for (auto& u : units) ok &= cell(u.district) && cell(u.bound);
-    for (auto& u : units) ok &= u.weary >= 0 && u.weary <= 1000 && u.away >= 0 && u.away <= 1000 && u.nose >= 0 && u.nose <= 1000;
-    for (auto& h : hqs) ok &= cell(h.thin) && h.duty < Duty::kDuties && h.wish < Hq::kWishes;
+    for (auto& u : units) ok &= cell(u.nosed) && u.weary >= 0 && u.weary <= 1000 && u.away >= 0 && u.away <= 1000 && u.nose >= 0 && u.nose <= 1000;
+    for (auto& h : hqs) ok &= cell(h.thin) && cell(h.chance) && h.duty < Duty::kDuties && h.wish < Hq::kWishes;
     for (size_t i = 0; i < earth.size(); ++i) ok &= on(earth[i].cell) && earth[i].nation < kNations && earth[i].made >= 0 && earth[i].made <= 1000 && (!i || earth[i - 1].cell < earth[i].cell);
     for (auto& f : forays) ok &= f.unit >= 0 && size_t(f.unit) < units.size() && on(f.cell);
     for (auto& k : covers) ok &= k.nation > 0 && k.nation < kNations && k.size >= 0;

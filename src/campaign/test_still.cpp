@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <string>
 using namespace campaign;
 
@@ -48,6 +49,41 @@ int main(int argc, char** argv) {
             for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Line) printf("  %s %02d:00 [%d] %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.weight, e.text.c_str());
             if (n % 14 == 13) { printf("%s\n", dateOf(c.hour / 24).c_str()), show(c, c.player); for (int k = 1; k < kNations; ++k) if (c.enemies(c.player, uint8_t(k))) show(c, uint8_t(k)); fflush(stdout); }
         }
+        return 0;
+    }
+    if (mode == "--alarms") {                                   // COUNTRY DAYS SEEDS: every warning of an attack, and whether one came there in the time it spoke of, and half as long again
+        const int days = argc > 3 ? atoi(argv[3]) : 90, seeds = argc > 4 ? atoi(argv[4]) : 3;
+        int right = 0, all = 0, mute = 0, attacks = 0;
+        for (int seed = 1; seed <= seeds; ++seed) {
+            Campaign c = begin(argc > 2 ? argv[2] : "France");
+            c.seed = uint64_t(seed);
+            if (std::getenv("PLAIN")) c.setCalm(false), c.setWaits(false);        // the war without any of it
+            struct Told { int hour, cell, until; bool came; std::string text; Campaign::Signs was; };
+            std::vector<Told> told;
+            std::map<int, int> last;                            // [square of ours]: the hour it was last attacked
+            size_t heard = 0;
+            for (int n = 0; n < days * 24; ++n) {
+                c.step();
+                if (std::getenv("FIGHTS")) for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == Event::War || c.events[k].what == Event::Fallen) printf("    %s: %s\n", dateOf(c.hour / 24).c_str(), c.events[k].text.substr(0, 100).c_str());
+                if (n % 360 == 7 && std::getenv("FIGHTS")) for (auto& d : c.deployments) { printf("    %s: %s for %s:", dateOf(c.hour / 24).c_str(), c.nations[d.nation].name.c_str(), dateOf(d.hour / 24).c_str()); for (size_t k = 0; k < d.hqs.size(); ++k) printf(" %s at %s,", c.hqs[size_t(d.hqs[k])].name.c_str(), c.place(d.place[k]).c_str()); printf("\n"); }
+                if (n % 24 == 7) for (int h : armies(c, c.player)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty::Patrol), c.nod(h);
+                for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Line && e.nation == c.player && e.text.find("have come up") != std::string::npos) printf("    %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str()); else if (e.what == Event::Line && e.nation == c.player && e.text.find("hear lorries") != std::string::npos) {
+                    const int in = e.text.find("within days") != std::string::npos ? 4 : e.text.find("a week or so") != std::string::npos ? 10 : e.text.find("two weeks") != std::string::npos ? 18 : 28;
+                    told.push_back({e.hour, e.cell, e.hour + in * 36, false, e.text, c.looming(e.cell, c.player)});
+                }
+                for (auto& u : c.units) if (u.assault >= 0 && c.enemies(c.player, u.nation)) for (int j : c.at(u.assault)) if (const Unit& v = c.units[size_t(j)]; v.nation == c.player) {
+                    for (auto& t : told) t.came |= c.hour <= t.until && c.ground->apart(t.cell, v.cell) <= 8;
+                    if (auto it = last.find(u.assault); it == last.end() || c.hour - it->second > 14 * 24) {        // an attack on a place that had been quiet for two weeks: had anybody spoken of it?
+                        if (std::none_of(last.begin(), last.end(), [&](auto& q) { return c.hour - q.second <= 14 * 24 && c.ground->apart(q.first, u.assault) <= 8; }))
+                            ++attacks, mute += std::none_of(told.begin(), told.end(), [&](auto& t) { return c.ground->apart(t.cell, u.assault) <= 8 && c.hour <= t.until; }), printf("    attack at %s, %s\n", c.place(u.assault).c_str(), dateOf(c.hour / 24).c_str());
+                    }
+                    last[u.assault] = c.hour;
+                }
+            }
+            for (auto& t : told) ++all, right += t.came, printf("  %d %s %-5s (signs then: days %d) %s\n", seed, dateOf(t.hour / 24).c_str(), t.came ? "TRUE" : "false", t.was.days, t.text.substr(0, 90).c_str());
+            fflush(stdout);
+        }
+        printf("%d warnings, %d of them true; %d attacks on a front quiet for two weeks, %d of them without a word before\n", all, right, attacks, mute);
         return 0;
     }
     if (mode == "--same") {
@@ -245,6 +281,61 @@ int main(int argc, char** argv) {
         auto old = a.save();
         old[7] = 'l';
         check(!b.load(old), "a file of the version before is refused", 1);
+    }
+    {                                                           // findings 303 to 323: each of these failed before
+        Campaign c = after[3];
+        int a = -1, one = -1;
+        for (size_t i = 0; i < c.units.size() && one < 0; ++i) if (const Unit& u = c.units[i]; u.nation == fr && c.still(u) && c.faced(u) && u.nose > 800 && c.ends(u.hq) >= 0 && c.hqs[size_t(c.ends(u.hq))].ordered) one = int(i), a = c.ends(u.hq);
+        const int from = c.units[size_t(one)].cell;
+        int far = -1;
+        for (int q : c.ground->landCells) if (c.ground->apart(q, from) == 6) { far = q; break; }
+        check(c.knows(c.units[size_t(one)], from) > 800 && c.knows(c.units[size_t(one)], far) == 0, "what its patrols know is worth nothing at another place", c.knows(c.units[size_t(one)], far));
+        Campaign d = c;
+        check(d.news(a, from, 60) && !d.news(a, from, 65) && d.news(a, from, 80) && d.news(a, far, 60), "it may ask him for the same attack again only if its chances are better, or for another place", 1);
+        d = c, d.trust(a);
+        check(!d.hqs[size_t(a)].ordered && d.hqs[size_t(a)].duty == Duty::Usual && d.hqs[size_t(a)].wish == Hq::Content, "an army he lets go is no longer about what he told it to do with the weeks", 1);
+        d = c, d.hqs[size_t(a)].wish = Hq::Idle;
+        Directive o;
+        o.stance = Stance::Attack;
+        for (int s = 1; s < 4 && o.objective < 0; ++s) for (int k = 0; k < 8 && o.objective < 0; ++k) { const int q = (c.ground->y(from) + kDy[k] * s) * c.ground->w + c.ground->x(from) + kDx[k] * s; if (c.ground->land[size_t(q)] && c.owner[size_t(q)] == de) o.objective = q; }
+        check(bool(d.direct(a, o)) && d.hqs[size_t(a)].wish == Hq::Content && !d.calm(a).quiet, "an army that has been told to attack does not ask what to do with a quiet front", o.objective);
+        int foe = -1;
+        for (size_t i = 0; i < c.units.size() && foe < 0; ++i) if (const Unit& v = c.units[i]; v.nation == de && c.still(v) && c.at(v.cell).size() == 1 && c.considerForay(v.cell, true) && c.considerForay(v.cell, true).cell == v.cell) foe = int(i);
+        const int there = c.units[size_t(foe)].cell, odds = c.considerForay(there, true).odds;
+        d = c, d.foray(there, true);
+        if (const auto v = d.considerForay(there, true)) check(v.cell != there || v.odds < odds, "a second raid on the same place in the same night is told as what it is: odds", v.odds);
+        bool sound = true;
+        int won = 0;
+        for (uint64_t seed = 1; seed <= 12; ++seed) {           // a handful of men, and a battalion comes over
+            d = c, d.seed = seed, d.units[size_t(foe)].men = 40, d.units[size_t(foe)].start = 215, d.foray(there, true), run(d, 2);
+            for (auto& v : d.units) sound &= v.men >= 0;
+            Campaign e = c;
+            sound &= e.load(d.save()), won += d.units[size_t(foe)].gone_();
+        }
+        check(sound && won, "a raid on a few men leaves nobody less than none, and the war can be saved; gone for good: times", won);
+        d = c, d.foray(there, false);
+        for (int k = 1; k < kNations; ++k) if (d.enemies(fr, uint8_t(k))) d.peace(fr, uint8_t(k));
+        run(d, 3);
+        bool clean = d.forays.empty();
+        for (auto& h : d.hqs) if (h.nation == fr) clean &= h.duty == Duty::Usual && !h.ordered && h.wish == Hq::Content && h.week.hour < 0 && h.stirred < 0;
+        check(clean, "with the war its quiet weeks are over", clean);
+        d.declare(fr, de), run(d, 2);
+        int quiet = 0;
+        for (int h : armies(d, fr)) quiet += d.calm(h).quiet;
+        check(d.war(fr) && !quiet, "and no front is quiet on the first mornings of the next war", quiet);
+    }
+    for (int how = 0; how < 2; ++how) {                         // his armies in the west while he fights elsewhere: they do not come with the same attack every few days
+        Campaign c = begin("Germany");
+        std::map<int, int> asks;
+        size_t heard = 0;
+        for (int n = 0; n < 80; ++n) {
+            run(c, 1);
+            for (int h : armies(c, c.player)) { Hq& q = c.hqs[size_t(h)]; if (q.wants != Hq::Nothing) { if (q.wants == Hq::Pressed) c.goOn(h); else c.stay(h); } if (how && q.wish != Hq::Content) c.tell(h, Duty::Dig), c.nod(h); }
+            for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Asks && e.nation == c.player && e.hq >= 0 && e.text.find("could strike") != std::string::npos) ++asks[e.hq];
+        }
+        int most = 0;
+        for (auto& [h, n] : asks) if (const std::string& name = c.hqs[size_t(h)].name; name == "1st Army" || name == "5th Army" || name == "7th Army") most = std::max(most, n);
+        check(most <= 5, how ? "an army in the west that digs does not ask for the same attack again and again: most in eighty days" : "nor does one that was only told to wait", most);
     }
     return failures;
 }

@@ -289,8 +289,11 @@ private:
     mutable int calmsAt_ = -1, calmsWar_ = -1;
     void lullHour(app::Game&), lullHear(app::Game&, const campaign::Event&), lullClose(app::Game&), lullTell(app::Game&, int hq, campaign::Duty);          // hq -1: all of them
     void lullSheet(Paint&, app::Game&), raidSheet(Paint&, app::Game&), foundSheet(Paint&, app::Game&), drawLull(Paint&, app::Game&);
+    bool lullLies(const app::Game&) const;
+    void lullOpen(app::Game&);
+    std::set<int> lullShown_;                                   // armies he has had before him since the sheet came
     void raidPoint(app::Game&, Spot), raidSign(app::Game&, bool big);
-    struct Found { int hour = 0, cell = -1, hq = -1; bool warned = false; std::string text; };
+    struct Found { int hour = 0, cell = -1, hq = -1; bool warned = false, thin = false; std::string text; };       // thin: a thin place in their line: no news once it is no longer theirs
     std::vector<Found> found_;                                  // what patrols and raids have brought, until he has read it; the newest last
     bool lull_ = false, lullRan_ = false;                       // the sheet lies there; the clock ran when it came by itself
     int lullTop_ = 0, raidAt_ = -1, lullSeen_ = -1;             // the square a raid is weighed for; the last hour looked at

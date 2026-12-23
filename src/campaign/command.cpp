@@ -626,7 +626,7 @@ void Campaign::defend(int index) {
         if (wish != Hq::Line) q.chosen = {};                    // done once
     } else if (his || (waits && me == player && !q.runs && q.leave == Hq::ByCourse)) {      // or it is still about what he has told it
         const std::string name = q.options.front().name;
-        if (his && wish != Hq::Line && hour > q.asked + (wish == Hq::Strike ? q.stance == Stance::Hold ? 120 : 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
+        if (his && wish != Hq::Line && (wish == Hq::FallBack || hour <= q.asked + 72 || news(index, at_, q.options.front().chance)) && hour > q.asked + (wish == Hq::Strike ? q.stance == Stance::Hold ? 120 : 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
         wish = Hq::Line;
     } else if (q.asks && wish != Hq::Line) {
         if (hour > q.hold + 12 || q.plan == Hq::None) say(Event::Asks, me, q.cell, 2, q.name + " asks for a decision: " + q.options.front().name, true).hq = index, q.hold = hour;

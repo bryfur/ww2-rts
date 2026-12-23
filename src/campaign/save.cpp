@@ -174,21 +174,21 @@ template <class A> void Campaign::visit(A& a) {
     }
     // The player's army in peace, station.cpp: only if he has moved somebody or somebody has seen it. It begins with a 2, where what follows it begins with a 1.
     bool peace_ = !covers.empty();
-    for (auto& u : units) peace_ |= u.afoot || u.drilled || u.lodged || u.tents || u.district >= 0 || u.bound >= 0;
+    for (auto& u : units) peace_ |= u.afoot || u.parts || u.lodged || u.tents || u.district >= 0 || u.bound >= 0;
     for (auto& h : hqs) peace_ |= h.prepared;
     if constexpr (A::reading) {
         peace_ = a.ok && a.p != a.end && *a.p == 2, covers.clear();
-        for (auto& u : units) u.afoot = u.lodged = u.tents = false, u.district = u.bound = -1, u.leaves = 0, u.exercise = Unit::NoExercise, u.drilled = 0;
+        for (auto& u : units) u.afoot = u.lodged = u.tents = false, u.district = u.bound = -1, u.leaves = u.parts = 0;
         for (auto& h : hqs) h.prepared = false, h.plan_ = {}, h.planSince = -1;
     }
     if (peace_) {
         uint8_t mark = 2;
         a.number(mark);
-        a.list(covers, [&](Cover& k) { all(k.nation, k.on, k.called, k.size, k.since, k.gone, k.seen); });
+        a.list(covers, [&](Cover& k) { all(k.nation, k.on, k.called, k.size, k.since, k.gone, k.seen, k.last); });
         std::vector<int32_t> out, plans;
-        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.afoot || u.lodged || u.tents || u.leaves || u.drilled || u.exercise || u.district >= 0 || u.bound >= 0) out.push_back(int32_t(i));
+        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.afoot || u.lodged || u.tents || u.leaves || u.parts || u.district >= 0 || u.bound >= 0) out.push_back(int32_t(i));
         for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].prepared) plans.push_back(int32_t(i));
-        a.list(out, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } Unit& u = units[size_t(i)]; all(u.afoot, u.lodged, u.tents, u.district, u.bound, u.leaves, u.exercise, u.drilled); });
+        a.list(out, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } Unit& u = units[size_t(i)]; all(u.afoot, u.lodged, u.tents, u.district, u.bound, u.leaves, u.parts); });
         a.list(plans, [&](int32_t& i) {
             a.number(i);
             if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; }
@@ -243,7 +243,7 @@ bool Campaign::sound() const {
         ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && staff(u.origin) && cells(u.path);
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
-    for (auto& u : units) ok &= cell(u.district) && cell(u.bound) && u.exercise < Unit::kExercises;
+    for (auto& u : units) ok &= cell(u.district) && cell(u.bound);
     for (auto& k : covers) ok &= k.nation > 0 && k.nation < kNations && k.size >= 0;
     for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {

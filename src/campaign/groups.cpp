@@ -67,7 +67,7 @@ void Campaign::emptied(int h) {
 
 // Under another staff its place on the old front, its part of the old order and his pin on it are over. assign() goes through here too: whatever else ties a division to the
 // task of its army is to be cleared here, and nowhere else.
-void Campaign::loosen(Unit& u) { u.post = -1, u.spare = u.lodged = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1; }
+void Campaign::loosen(Unit& u) { u.post = -1, u.spare = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1, live(int(&u - units.data()), Life::Joins); }
 
 // So far that the railway is quicker, a day and more for loading and unloading included, and nobody has set out yet: three days on foot, a day and a half on wheels.
 bool Campaign::longWay(const Unit& u, int cell) const {

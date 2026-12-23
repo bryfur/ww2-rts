@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district", "by treaty no soldiers may be there", "it has had its manoeuvre this year", "say where it shall attack"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district", "by treaty no soldiers may be there", "say where", "that is our own land"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -116,8 +116,7 @@ Reply Campaign::release(int i) {
     if (!war(u.nation) && displaced(u)) {                       // back to its old garrison
         const int home_ = u.district >= 0 ? u.district : u.camp;
         const Reply r = station(i, home_);
-        if (r) u.held = false;
-        else if (r.answer == Answer::OnTrain && passes(u.nation, owner[size_t(home_)])) { u.bound = home_, u.exercise = Unit::NoExercise, u.held = u.lodged = false, u.leaves = hour; return yes; }        // it turns round where it gets off
+        if (r.answer == Answer::OnTrain && passes(u.nation, owner[size_t(home_)])) { live(i, Life::ToGarrison, home_, hour); return yes; }        // it turns round where it gets off
         return r;
     }
     if (u.fresh >= 0 && ends(u.hq) >= 0) { give({i}, ends(u.hq)); return yes; }            // a new one: to its army, and by train
@@ -149,6 +148,21 @@ Progress Campaign::progress(int i) const {
 }
 
 // ---- Headquarters --------------------------------------------------------------------------------------------
+// The one test of an order in peace, before the eve of a war: does it lead anywhere, and does it leave a front that is held, or a plan, for nothing?
+Answer Campaign::idle(int h, const Directive& d) const {
+    const Hq& q = hqs[size_t(h)];
+    if (q.nation != player || war(q.nation) || (q.nation < eve_.size() && eve_[q.nation])) return Answer::Yes;
+    if (q.level > 2) {                                          // a group: what its armies say, if none of them can
+        Answer last = Answer::NoForces;
+        for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h && hqs[k].level <= 2) { if (const Reply r = consider(int(k), d)) return Answer::Yes; else if (r.answer != Answer::NoForces) last = r.answer; }
+        return last;
+    }
+    if (d.stance == Stance::Attack) return d.objective < 0 ? Answer::Where : size_t(d.objective) < owner.size() && friends(q.nation, owner[size_t(d.objective)]) ? Answer::Ours : Answer::Yes;
+    const bool keeps = painted(q) || q.prepared || (q.held && q.orderIn >= 0);
+    if (d.stance == Stance::Hold) return keeps && !d.against && d.line.empty() ? Answer::Where : Answer::Yes;
+    return keeps ? Answer::NotNow : Answer::Yes;
+}
+
 Reply Campaign::consider(int h, const Directive& d) const {
     Reply r;
     auto no = [&](Answer a) { r.answer = a; return r; };
@@ -158,11 +172,7 @@ Reply Campaign::consider(int h, const Directive& d) const {
     bool anyone = false;
     for (int i : under_[size_t(h)]) anyone |= units[size_t(i)].inField();
     if (!anyone) return no(Answer::NoForces);
-    // In peace a plan needs a place, and a front is not given up for an order that has no meaning before the war.
-    if (!war(q.nation) && q.nation == player && q.level <= 2 && !(q.nation < eve_.size() && eve_[q.nation])) {
-        if (d.stance == Stance::Attack && d.objective < 0) return no(Answer::Where);
-        if (d.stance != Stance::Attack && d.stance != Stance::Hold && painted(q)) return no(Answer::NotNow);
-    }
+    if (const Answer a = idle(h, d); a != Answer::Yes) return no(a);
     std::vector<int32_t> all = d.axis;
     all.insert(all.end(), d.line.begin(), d.line.end());
     if (d.objective >= 0) all.push_back(d.objective);
@@ -203,7 +213,7 @@ Reply Campaign::direct(int h, const Directive& d) {
         return r;
     }
     if (d.stance == Stance::Attack || !d.against) q.prepared = false;           // a front to hold is no change of the plan
-    if (!war(q.nation)) for (int i : under_[size_t(h)]) units[size_t(i)].lodged = false;       // all together again
+    if (!war(q.nation) && q.nation == player) for (int i : under_[size_t(h)]) live(i, Life::Joins);
     if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
     q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
     if (d.against) q.options.clear();

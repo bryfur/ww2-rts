@@ -171,7 +171,7 @@ void Campaign::callUp(uint8_t nation, int upTo) {
 void Campaign::standDown(uint8_t nation) {
     for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.wave >= 0 && u.state != State::Away) {
         if (u.afoot) { u.ready = kNever; continue; }            // covering troops of his, who stay
-        if (u.peace > 0 && (u.post >= 0 || u.spare)) { u.ready = kNever, u.afoot = true, u.leaves = hour + 24 * 14; continue; }        // on a front of his: the reservists go home, the others stay. station.cpp
+        if (u.peace > 0 && u.state != State::Mobilising && (u.post >= 0 || u.spare)) { live(int(&u - units.data()), Life::StoodDown, -1, hour + 24 * 14); continue; }        // on a front of his: the reservists go home, the others stay. station.cpp
         if (u.state == State::Mobilising) { if (!u.peace) disperse(u); else u.ready = kNever, u.home = true, u.men = std::min(u.men, u.peace); continue; }
         // It marches back to its garrison town; on the way its reservists go home.
         u.dismissed = hour + 24 * 14;
@@ -188,6 +188,7 @@ void Campaign::barracks() {
             continue;
         }
         if (!u.peace) { disperse(u); continue; }
+        if (u.nation == player && u.camp >= 0 && u.cell != u.camp && u.inField() && passes(u.nation, owner[size_t(u.camp)])) put(int(&u - units.data()), u.camp), u.target = u.camp;        // after six weeks everybody has come home somehow
         u.dismissed = 0, u.ready = kNever, u.state = State::Mobilising, u.home = true, u.men = std::min(u.men, u.peace), u.dug = 0, u.mission = Mission::Stand, u.path.clear();
     }
 }

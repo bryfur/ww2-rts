@@ -11,6 +11,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
 | `rail-africa.lin` | 6,841 km of railway in Morocco, Algeria and Tunisia about 1939, good to a kilometre; Libya lies south of the map's land | `rail_africa.py` | Natural Earth, public domain |
+| `rail-missing.lin` | 14,916 km of trunk railway of 1936 that the dated railways lack, most of it in France and Spain, good to a kilometre | `rail_missing.py` from `data/map/rail_missing.tsv` | Natural Earth, public domain |
 | `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
@@ -182,6 +183,7 @@ The folder `~/ww2-data/out` on fpga holds only small files of the first set of 2
     python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
     python3 tools/map/rail_africa.py --src S --out O             # before net
+    python3 tools/map/rail_missing.py --src S --out O            # 3 minutes; after vectors.py, and before net too if the lines are to have beds and bridges
     out/squares --data O                                          # last: after every change of the .map, .net, .vec or .lin files
 
 `net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
@@ -205,7 +207,7 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
 | People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |
 | Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
 | Places and their names in other languages | GeoNames | CC BY 4.0 |
-| Seas, coarse rivers, cities | Natural Earth | Public domain |
+| Seas, coarse rivers, cities, the railways of `rail-africa.lin` and `rail-missing.lin` | Natural Earth | Public domain |
 | People of German towns, 17 May 1939 | Wirtschaft und Statistik 1940, Sonderbeilage 17, with 1940/2 and 1939/17-18 (statistischebibliothek.de) | Figures, free |
 | People of Soviet towns, 17 January 1939 | demoscope.ru, rus_pop_39_3; Narodnoe khozyaistvo SSSR v 1970 g. (istmat.org) | Figures, free |
 | Depths of the sea | GEBCO_2020 grid, through NOAA CoastWatch's ERDDAP server | Public domain; asks to be named |
@@ -238,6 +240,30 @@ The run is started by `hist44/night.sh` at 04:30 UTC on 23 December (23:30 at br
     rsync -a fpga:ww2-data/map44/ ~/ww2-map44/                       # bryan-cc; everything but the net, rail-gaps, squares and sea is there already
 
 and the same to bryan-ld. `~/ww2-map44-look` on bryan-cc is map44 with the roads of map43, for looking only. When map44 is proven, `work42b/` and `map42/` can go; `work44/` is what `europe.map` can be put together from.
+
+## Railways: map45, and what the campaign makes of them (23 December 2026)
+
+`map45` is map44 with `rail-missing.lin`, and `europe.squares` and `europe.sea` made anew because the map's sum is another. Everything else is a hard link to map44: never write into those files.
+Of the folder on fpga only these three are new; on another machine `cp -al ww2-map44 ww2-map45`, delete `europe.squares` and `europe.sea` there, and fetch the three.
+
+**On the squares** (`layRails()` in `src/campaign/ground.cpp`): the net is one of land squares. A line that runs through a square with more than 70 % of water is carried to the land square next to it by way
+of land of the same country, or along the line itself; where a spit lies before a lagoon, round it over squares that touch by land. Two shores are joined only where the map draws a line from one to the
+other, and `vectors.py`, `rail_africa.py` and `rail_missing.py` draw no ferries. `out/test_rail` looks at fourteen waters (Messina, the Great Belt, the Bosporus, the Sound, Kerch, the Channel, ...), at pairs of
+towns that must hang together, and at every town of over 100,000 people; `--nets` lists the nets of every country, and says why each exception is one.
+**Ferries that carried trains are left out**: Messina, the Great Belt, Sassnitz - Trelleborg, Warnemünde - Gedser, Copenhagen - Malmö, Krasnovodsk - Baku, Dover - Dunkirk (1936). A division for Zealand or Sicily gets off at the
+harbour. In the game each would be a link with a capacity of its own that a ship can close; not begun.
+
+**The holes of the source.** OpenHistoricalMap has hardly anything dated in the middle and south of Spain, in the Massif Central, Burgundy, the Franche-Comté, the Palatinate and the Rhine gorge.
+`data/map/rail_missing.tsv` names 123 lines by their towns; where a dated line runs within 3 km it is kept, else Natural Earth's is taken. Doubts: the years are from general knowledge but for
+the few with a source, all of them well before 1936; the course is Natural Earth's of the late twentieth century, good to a kilometre, so a curve or a by-pass may be of later. The lines have no
+bed, no bridges and no level crossings yet: those are in `europe.net`, and need the road run (25 to 45 minutes) with this file in the folder. Until then they are lines on the map and on the ground.
+Left out because they came later: all high-speed lines; Madrid - Aranda - Burgos (1968), Zamora - Ourense - Santiago (1957-58), Ferrol - Gijón (1972), Cuenca - Utiel (1947), Santiago - La Coruña (1943);
+Kazan - Ulyanovsk - Syzran - Saratov - Stalingrad (1942), Astrakhan - Kizlyar (1942), Adler - Sukhumi - Ochamchire (after 1938), Guryev - Kandagach (building from 1936 on; no source found for its opening), Kerch - Krymskaya and Kherson - Dzhankoi (1944);
+Belgrade - Bar, Banja Luka - Doboj, Knin - Bihać, Niš - Priština; Bucharest - Roşiori - Craiova; Sofia - Karlovo - Burgas; Warsaw's trunk line to the south, Skierniewice - Łuków; Seinäjoki - Tampere direct; Grong - Bodø;
+Narlı - Gaziantep (its station is of the 1950s), Erzincan - Erzurum (October 1939), Elazığ - Van; Albania's (1947); all of Iran's but Tabriz - Julfa.
+**Known to be wrong still:** a line that runs in its own country along the border, through squares of which the neighbour has more, is cut in peace: Vigo - Orense along the Miño (Vigo has a net of 18 squares), Lörrach by Basel;
+the southern net of Bosnia's narrow gauge about Trebinje (55 squares) hangs on nothing in Yugoslavia. Every gauge counts as the same: a train goes through from Paris to Madrid and from Warsaw to Moscow where it may cross at all.
+The dates are those of 1 September 1939 for every start: the Storstrøm bridge (1937) and the Oddesund bridge (1938) stand in January 1936 too.
 
 ## What the map lacks where France, Britain, the Soviet Union, Italy and Spain are played
 

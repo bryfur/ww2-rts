@@ -1,4 +1,4 @@
-// The railways of the real map, square by square (ground.cpp): what hangs together, and that no two shores are joined
+// The railways of the real map, square by square (ground.cpp): what hangs together, which town has no station, and that no two shores are joined
 // which no bridge or dam joined. Needs the map: WW2_DATA.   test_rail [--nets] [--dump FILE]
 #include "campaign.hpp"
 #include "map/world.hpp"
@@ -88,8 +88,8 @@ int main(int argc, char** argv) {
     }
 
     const std::pair<Spot, Spot> kJoined[] = {
-        {{"Paris", 2.35, 48.86}, {"Marseille", 5.38, 43.30}}, {{"Paris", 2.35, 48.86}, {"Nice", 7.26, 43.70}}, {{"Paris", 2.35, 48.86}, {"Lyon", 4.85, 45.75}}, 
-        {{"Rome", 12.50, 41.90}, {"Turin", 7.68, 45.07}},
+        {{"Paris", 2.35, 48.86}, {"Marseille", 5.38, 43.30}}, {{"Paris", 2.35, 48.86}, {"Nice", 7.26, 43.70}}, {{"Paris", 2.35, 48.86}, {"Lyon", 4.85, 45.75}}, {{"Paris", 2.35, 48.86}, {"Dijon", 5.03, 47.32}},
+        {{"Madrid", -3.70, 40.42}, {"Barcelona", 2.17, 41.39}}, {{"Madrid", -3.70, 40.42}, {"Seville", -5.99, 37.39}}, {{"Rome", 12.50, 41.90}, {"Reggio", 15.65, 38.11}}, {{"Rome", 12.50, 41.90}, {"Turin", 7.68, 45.07}},
         {{"London", -0.12, 51.51}, {"Aberdeen", -2.10, 57.15}}, {{"Moscow", 37.62, 55.75}, {"Baku", 49.87, 40.38}}, {{"Moscow", 37.62, 55.75}, {"Sevastopol", 33.53, 44.60}}, {{"Moscow", 37.62, 55.75}, {"Leningrad", 30.32, 59.94}}};
     for (auto& [a, b] : kJoined) check(joined(g, own, a, b), std::string(a.name) + " and " + b.name + " hang together by rail, without leaving the country");
 
@@ -109,6 +109,40 @@ int main(int argc, char** argv) {
         check(u.empty() || v.empty() || u[0] != v[0], std::string("no train crosses ") + s.name + (u.empty() || v.empty() ? " (no line at one of its shores)" : ""));
     }
 
+    // Every town of more than 100,000 people has a station of its country's main net in its square or beside it.
+    struct Except { const char *town, *why; };                  // each with its reason; whoever is joined after all is a fault here too, so that the list stays true
+    const Except kExcept[] = {{"København", "Zealand: trains cross the Great Belt by ferry"}, {"Palermo", "Sicily: by ferry from Villa San Giovanni"}, {"Catania", "Sicily"}, {"Messina", "Sicily"}, {"Cagliari", "Sardinia"}, {"Belfast", "Ireland"},
+        {"Palma de Mallorca", "an island"}, {"Son Rapinya", "an island"}, {"Königsberg", "East Prussia: through the Corridor, over Polish land"}, {"Danzig", "the Free City: every line out of it crosses Polish land"},
+        {"Esenyurt", "European Turkey: over the Bosporus by ferry"}, {"Ashkhabad", "the Transcaspian line: over the Caspian by ferry, or by Tashkent, off the map"}, {"Guryev", "its line to Kandagach was being built from 1936 on"},
+        {"Gaziantep", "its railway came in 1953 and later"}, {"Şahinbey", "Gaziantep"}, {"Antalya", "never had a railway"}, {"Kepez", "Antalya"}, {"Tangier", "a zone of its own"}, {"Tetuán", "Spanish Morocco: a narrow line to Ceuta, on no map we have"}, {"Villa Alhucemas", "Spanish Morocco: no railway"}};
+    // Whole countries. The people there are of today's figures, halved, and most of these lines lie beyond the map's edge.
+    const Except kLands[] = {{"Iran", "in January 1936 only Tabriz had a railway that led out; the Transiranian ran from 1938 on"}, {"Iraq", "its lines begin south of the map but for the one to Kirkuk"}, {"Syria", "its lines end at Homs, Tripoli and Nusaybin"}};
+    const double kAfrica = 37.6;                                // France's Algeria: a net of its own, over the sea; no town of France itself lies so far south
+    std::vector<uint8_t> met(sizeof kExcept / sizeof *kExcept);
+    int towns = 0, without = 0, named = 0;
+    for (auto& t : g.cities) if (t.people >= 100) {
+        ++towns;
+        double lon, lat;
+        map::unproject(g.mapX(t.cell), g.mapY(t.cell), lon, lat);
+        const auto v = at(g, own, t.cell, t.country);
+        const std::string& land = name[t.country];
+        const Except* e = nullptr;
+        for (size_t k = 0; k < met.size(); ++k) if (t.name == kExcept[k].town) e = &kExcept[k], met[k] = 1;
+        for (auto& k : kLands) if (land == k.town) e = &k;
+        const char* why = e ? e->why : land == "France" && lat < kAfrica ? "Algeria: over the sea" : nullptr;
+        if (std::find(v.begin(), v.end(), main[t.country]) != v.end()) {
+            // Beside Messina's square lies one of Calabria's.
+            if (e && e >= kExcept && e < kExcept + met.size() && std::string(why) != "Sicily") printf("      %s (%s) is joined and named as an exception\n", t.name.c_str(), land.c_str()), ++without;
+            continue;
+        }
+        if (why) { if (talk) printf("      %s (%s), %d,000 people: %s\n", t.name.c_str(), land.c_str(), t.people, why); ++named; continue; }
+        ++without;
+        int net = 0;
+        for (int32_t k : v) net = std::max(net, own.size[size_t(k)]);
+        printf("      %s (%s), %d,000 people, %.2f %.2f: %s\n", t.name.c_str(), name[t.country].c_str(), t.people, lon, lat, net ? ("its net has only " + std::to_string(net) + " squares").c_str() : "no station");
+    }
+    check(!without, "all " + std::to_string(towns) + " towns of more than 100,000 people have a station of their country's main net, but " + std::to_string(named) + " named with their reason: " + std::to_string(without) + " others have not");
+    for (size_t k = 0; k < met.size(); ++k) if (!met[k]) check(false, std::string(kExcept[k].town) + " is named as an exception and is no town of the map");
     printf(failures ? "%d FAILED\n" : "all is well\n", failures);
     return failures != 0;
 }

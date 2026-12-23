@@ -13,7 +13,7 @@ a.add_argument("--to", type=pathlib.Path, default=pathlib.Path.home() / "ww2-web
 a = a.parse_args()
 
 PIECES = ["europe.map", "europe.net"]                           # read by ranges
-WHOLE = ["europe.squares", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"]
+WHOLE = ["europe.squares", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin"]
 LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "europe.net.index.less": "europe.net"}       # tools/webgpu/less
 
 git = lambda *w: subprocess.run(["git", "-C", str(root), *w], capture_output=True, text=True, check=True).stdout.strip()

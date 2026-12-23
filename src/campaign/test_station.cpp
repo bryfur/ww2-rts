@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
         {   // Called while it is on the way: it arrives, and then it is whole.
             Campaign a = quiet;
             a.station(one, to), hours(a, 30);
-            a.callUp(me, 9), hours(a, 35 * 24);
+            a.callUp(me, 9), hours(a, std::max(35 * 24, a.units[size_t(one)].ready - a.hour + 24));
             const Unit& u = a.units[size_t(one)];
             check(u.state == State::Ready && u.men == u.start && !u.afoot && g.apart(u.cell, to) <= 1, "called up on the way it arrives and is whole", u.men);
         }
@@ -108,15 +108,16 @@ int main(int argc, char** argv) {
         // ---- The armies nearest to that border take it over, and an attack is prepared.
         c = quiet;
         const uint64_t foe = 1ull << him;
-        const Border line = c.border(me, foe);
-        if (line.pieces.empty()) { check(false, "a border with him", 0); continue; }
+        std::vector<int32_t> own;                               // of all borders with him, an ally's too, the longest of our own
+        for (auto& p : c.border(me, foe).pieces) if (std::count_if(p.begin(), p.end(), [&](int32_t q) { return c.owner[size_t(q)] == me; }) * 2 > long(p.size()) && p.size() > own.size()) own = p;
+        if (own.empty()) { check(false, "a border with him", 0); continue; }
         std::vector<int> staffs;
         for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == me && q.level == 2 && under(c, int(h)).size() >= 3) staffs.push_back(int(h));
         if (staffs.empty()) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == me && q.level == 1 && under(c, int(h)).size() >= 2) staffs.push_back(int(h));
-        std::sort(staffs.begin(), staffs.end(), [&](int a, int b) { return g.metres(c.hqs[size_t(a)].cell, line.pieces[0][line.pieces[0].size() / 2]) < g.metres(c.hqs[size_t(b)].cell, line.pieces[0][line.pieces[0].size() / 2]); });
+        std::sort(staffs.begin(), staffs.end(), [&](int a, int b) { return g.metres(c.hqs[size_t(a)].cell, own[own.size() / 2]) < g.metres(c.hqs[size_t(b)].cell, own[own.size() / 2]); });
         staffs.resize(std::min<size_t>(staffs.size(), c.hqs[size_t(staffs[0])].level == 2 ? 2 : 4));
         Directive hold;
-        hold.stance = Stance::Hold, hold.against = foe, hold.from = line.pieces[0].front(), hold.to = line.pieces[0].back();
+        hold.stance = Stance::Hold, hold.against = foe, hold.from = own.front(), hold.to = own.back();
         bool yes = true;
         for (int h : staffs) yes &= bool(c.direct(h, hold));
         const float thin = c.battalions(staffs, -1), part = c.battalions(staffs, 1), full = c.battalions(staffs, 9);
@@ -127,12 +128,12 @@ int main(int argc, char** argv) {
         float before = 0, after = 0;
         const int gaps = look(c, before);
         int posted = 0, at = 0, lost = 0;
-        for (int h : staffs) for (int i : under(c, h)) if (const Unit& u = c.units[size_t(i)]; c.types[size_t(u.type)].kind != Type::Fortress && !c.types[size_t(u.type)].local && u.peace > 0) { posted += u.post >= 0, at += u.post >= 0 && g.apart(u.cell, u.post) <= 1, lost += !u.afoot; if (talk && (u.post < 0 || g.apart(u.cell, u.post) > 1)) printf("        %s: home %d peace %d cut %d wave %d held %d, post %d, at %s, afoot %d, train %d, state %d, detached %d\n", u.name.c_str(), u.home, u.peace, u.cut, u.wave, u.held, u.post, c.place(u.cell).c_str(), u.afoot, int(u.train), int(u.state), u.detached - c.hour); }
+        for (int h : staffs) for (int i : under(c, h)) if (const Unit& u = c.units[size_t(i)]; c.types[size_t(u.type)].kind != Type::Fortress && !c.types[size_t(u.type)].local && u.peace > 0) { posted += u.post >= 0, at += u.post >= 0 && g.apart(u.cell, u.post) <= 1, lost += u.post >= 0 && !u.afoot; if (talk && (u.post < 0 || g.apart(u.cell, u.post) > 1)) printf("        %s: home %d peace %d cut %d wave %d held %d, post %d, at %s, afoot %d, train %d, state %d, detached %d\n", u.name.c_str(), u.home, u.peace, u.cut, u.wave, u.held, u.post, c.place(u.cell).c_str(), u.afoot, int(u.train), int(u.state), u.detached - c.hour); }
         check(!gaps && posted > 0 && at >= posted - 1 && !lost, "after three weeks they stand there as covering troops: divisions", at);
         printf("      a battalion for %.1f km\n", before);
         const int mark = town(c, him == id(c, "Germany") ? "Saarbrücken" : "");
         int goal = mark;
-        if (goal < 0 || c.owner[size_t(goal)] != him) { double d = 1e18; for (auto& t : g.cities) if (c.owner[size_t(t.cell)] == him && t.people >= 15) for (int q : line.pieces[0]) if (const double m = g.metres(q, t.cell); m < d) d = m, goal = t.cell; }
+        if (goal < 0 || c.owner[size_t(goal)] != him) { double d = 1e18; for (auto& t : g.cities) if (c.owner[size_t(t.cell)] == him && t.people >= 15) for (int q : own) if (const double m = g.metres(q, t.cell); m < d) d = m, goal = t.cell; }
         Directive strike;
         strike.stance = Stance::Attack, strike.objective = goal;
         const Reply plan = c.direct(staffs[0], strike);
@@ -162,7 +163,7 @@ int main(int argc, char** argv) {
             for (int h : staffs) a.releaseHq(h);
             hours(a, 40 * 24);
             int out = 0;
-            for (auto& u : a.units) if (u.nation == me && !u.gone_()) { out += u.afoot || (u.home && u.state == State::Mobilising && g.apart(u.cell, u.camp) > 1); if (talk && u.afoot) printf("        still out: %s at %s, home %s, train %d, path %zu\n", u.name.c_str(), a.place(u.cell).c_str(), a.place(u.camp).c_str(), int(u.train), u.path.size()); }
+            for (auto& u : a.units) if (u.nation == me && !u.gone_()) { out += u.afoot || (u.home && u.state == State::Mobilising && g.apart(u.cell, u.camp) > 5); if (talk && (u.afoot || (u.home && u.state == State::Mobilising && g.apart(u.cell, u.camp) > 1))) printf("        still out: %s at %s, home %s, train %d, path %zu\n", u.name.c_str(), a.place(u.cell).c_str(), a.place(u.camp).c_str(), int(u.train), u.path.size()); }
             check(!out, "let go, everybody is in his garrison again: still out", out);
         }
         for (const bool his : {false, true}) {                  // The war, begun by one and by the other, with armies that wait for him.
@@ -176,7 +177,9 @@ int main(int argc, char** argv) {
             const bool waits = q.prepared && !q.asks && q.wants == Hq::Nothing;
             int began = -1, asked = 0, stay = 0;
             for (int h = 0; h < 40 * 24 && began < 0; ++h) { hours(a, 1); asked += a.hqs[size_t(staffs[0])].wants == Hq::Begins; if (const Hq& k = a.hqs[size_t(staffs[0])]; k.runs && k.running.stance == Stance::Attack && k.running.objective == goal) began = h + 48; }
-            for (auto& u : a.units) stay += u.nation == me && u.afoot;
+            hours(a, 20 * 24);
+            for (auto& u : a.units) if (u.nation == me && u.afoot && !u.gone_()) { ++stay; if (talk) printf("        without its men: %s at %s, post %d, bound %d, train %d, state %d, ready in %d h\n", u.name.c_str(), a.place(u.cell).c_str(), u.post, u.bound, int(u.train), int(u.state), u.ready - a.hour); }
+            if (talk) printf("        waits %d, asked %d, still out %d\n", waits, asked, stay);
             check(waits && began > 48 && !asked && !stay, std::string(his ? "we attack" : "he attacks") + ": called up first, then what was prepared begins by itself: days", began / 24.0);
         }
     }

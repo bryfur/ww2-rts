@@ -1,0 +1,48 @@
+# start: --front
+# An army in peace (docs/campaign.md, "His army in peace"). France, January 1936: a division gets another garrison, an army goes to the German border and lies there thin, an
+# attack is prepared; months go by; called up in a crisis the front thickens. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key Escape
+# One division: from Rennes to Nancy, with the right button.
+look 3.0:48.3 900000
+wait 0.5
+shot peace0
+click @army:2nd_Field_Army
+wait 0.4
+shot peace1
+key m
+wait 0.2
+click 760 330
+expect garrison: [0-9]+ divisions to
+meet @button:Garrison
+shot peace2
+click @button:Drop
+no @button:Garrison
+# The army along the German border.
+key z
+wait 0.2
+look 6.8:48.9 620000
+wait 0.5
+stroke 6.2:49.45 7.4:49.15 8.1:48.95 held
+wait 0.3
+shot peace3
+lift
+expect painted: front, [0-9]+ km, a battalion for [0-9.]+ km
+meet @button:Start
+shot peace4
+click @button:Start
+expect directive
+# And what it is to do when the war comes.
+key x
+click 760 250
+wait 0.3
+shot peace5

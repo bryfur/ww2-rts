@@ -18,7 +18,7 @@ constexpr int kAnswer = 60;                                     // and with six,
 constexpr int kShare = 5;                                       // a fifth of what he could have himself in thirty days, he covers his border. Both together
 constexpr int kLooks = 7 * 24, kCalm = 21 * 24;                 // for so long; and he sends his people home after so long without
 constexpr int kMen = 15000;                                     // as states.cpp counts a division
-constexpr int kFull = 75, kPatience = 25 * 24;                  // per cent of a prepared attack's divisions that have their men; after so many hours of war it begins without the rest
+constexpr int kFull = 55, kPatience = 25 * 24;                  // per cent of a prepared attack's divisions that have their men; after so many hours of war it begins without the rest
 }  // namespace
 
 bool Campaign::barracksAt(int cell) const {
@@ -211,7 +211,7 @@ std::vector<Campaign::Witness> Campaign::witnesses(const std::vector<std::pair<i
         Witness w;
         w.nation = uint8_t(o), w.now = int(now * 10 / kMen), w.then = int(then * 10 / kMen);
         const int p = cabinets ? cabinets.power[o] : -1;
-        w.covers = p >= 0 && !war(uint8_t(o)) && w.then >= kAnswer && w.then * kShare >= view().side[p].day30;
+        w.covers = p >= 0 && !war(uint8_t(o)) && w.then >= kAnswer && view().side[p].day30 >= 20 && w.then * kShare >= view().side[p].day30;
         if (w.then >= kSeen || w.now >= kSeen) out.push_back(w);
     }
     return out;

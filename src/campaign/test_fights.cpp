@@ -218,7 +218,12 @@ int main(int, char** argv) {
             most = std::max(most, f.list.size());
         }
         check(g.hash(b) == f.hash(a) && most == 1, "and goes on the same for seven hours, the only one of the war", double(most));
-        f.give(a, id);
+        a.player = b.player = uint8_t(germany);
+        f.give(a, id), g.give(b, id);
+        std::string word[2];
+        for (auto [w, k] : {std::pair<Campaign*, int>{&a, 0}, {&b, 1}}) for (auto& e : w->events) if (e.what == Event::Fought && e.nation == germany && e.text.rfind("The battle ", 0) == 0) word[k] = e.text;
+        printf("      %s\n", word[0].c_str());
+        check((word[0].find("the place is ours. ") != std::string::npos || word[0].find("they hold the place. ") != std::string::npos) && word[0].back() == '.' && word[0] == word[1], "he is told whose the place is, what it cost and what decided it, the same after loading", 1);
         size_t there = 0;
         for (auto& t : torn) {
             const double x = at.x + (t.x + 0.5) * 64, y = at.y + (t.y + 0.5) * 64;

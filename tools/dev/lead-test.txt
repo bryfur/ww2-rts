@@ -7,7 +7,7 @@ wait 3
 click @decide:yes
 wait 1
 key 4
-key space
+go
 meet @lead:yes
 expect lead\? .*
 shot lead1

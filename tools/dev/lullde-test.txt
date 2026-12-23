@@ -1,5 +1,5 @@
 # start: --front
-# Germany 1939, the armies in the west while Poland is fought: they ask what to do, are told by one click, and once a week each says what came of it.
+# Germany 1939, the armies in the west while Poland is fought: nobody stops him for them there, but the button has them; they are told by one click, and once a week each says what came of it.
 wait 1
 click @menu:New_war
 click @choose:DE
@@ -8,10 +8,10 @@ wait 1
 click @decide:yes
 wait 0.5
 key 4
-key space
-orders 124:00 wait
-key 3
-key space
+go
+orders 172:00 wait
+wait 0.3
+click @hud:lull
 meet @lull:done
 wait 1
 shot lullde1

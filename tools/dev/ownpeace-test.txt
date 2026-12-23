@@ -45,7 +45,7 @@ expect painted: front
 key Return
 expect directive
 key 4
-key space
+go
 until 300:00 later
 wait 0.4
 shot ownpeace5

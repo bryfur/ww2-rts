@@ -366,12 +366,19 @@ void Ui::drawWar(Paint& p, app::Game& g) {
             const Hq& q = c.hqs[h];
             const bool mine = std::any_of(hand.begin(), hand.end(), [&](auto& k) { return k.hq == int(h); });
             if (int(h) != open && (pencils_.count(int(h)) || (mine && hand.size() > 1 && q.held))) { drawDirective(p, g, int(h), directive(g, int(h)), mine ? 2 : 1, !pencils_.count(int(h)) && q.orderIn < 0); continue; }
+            // His own arrow, whole, for as long as it holds.
+            if (int(h) != open && q.nation == g.nation && q.held && q.level <= 2 && !under(g, int(h)).empty()) if (const Directive d = directive(g, int(h)); d.stance == Stance::Attack && d.objective >= 0) { drawDirective(p, g, int(h), d, 1, q.orderIn < 0 && c.war(g.nation)); continue; }
             if (int(h) == open || !c.friends(g.nation, q.nation) || !c.war(q.nation) || c.nations[q.nation].fallen || q.level > 2) continue;
             if (dist > 1.3e6 && q.level != 2) continue;         // from high up, armies only; lower down the corps and what has none
             if (dist <= 1.3e6 && q.level == 2) { bool corps = false; for (auto& k : c.hqs) corps |= k.parent == int(h); if (corps && open != int(h)) continue; }
             const Directive d = directive(g, int(h));
             const bool pointed = g.pointed == kStaff + int(h);
             if (d.stance == Stance::Attack || q.held) drawDirective(p, g, int(h), d, pointed ? 1 : plans_ == 1 ? 1 : 0, !pencils_.count(int(h)));
+        }
+        // A course he has chosen for an army is an order of his as well: from the moment he has answered, one arrow to where it is to go.
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; c.waits && q.nation == g.nation && q.leave == Hq::ByCourse && !q.held && q.chosen.objective >= 0 && int(h) != open && !(ask_ && askAt_ == int(h)) && !pencils_.count(int(h))) {
+            Directive d;
+            d.stance = Stance::Attack, d.objective = q.chosen.objective, drawDirective(p, g, int(h), d, 1, c.war(g.nation));
         }
         if (open >= 0 && course_ >= 0 && courseOf_ == open) {   // the option looked at: one arrow for each corps
             for (auto& a : courseCopy_.arrows) {

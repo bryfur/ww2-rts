@@ -11,7 +11,7 @@ try @read:away
 wait 0.3
 try @tonight:away
 key 4
-key space
+go
 until 1500:00 later
 key space
 wait 0.3
@@ -34,7 +34,7 @@ shot could3
 click @could:away
 wait 0.3
 key 4
-key space
+go
 until 2200:00 later
 expect chancellery: over
 shot could4

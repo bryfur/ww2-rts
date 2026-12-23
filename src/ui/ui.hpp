@@ -109,7 +109,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
     struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -284,6 +284,7 @@ private:
     aims::Book book_;
     std::vector<aims::Offer> aimOffers_;                       // of this hour
     std::set<std::string> aimsSeen_;                           // those he has had before him
+    bool sources_ = false;                                      // record.cpp: the pages that are read show where it is told
     bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
     int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with
 
@@ -301,6 +302,25 @@ private:
     std::vector<int> forgotten(const app::Game&) const;        // divisions he has sent somewhere, there for a day or more
     bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false;         // the setting, for wars from now on; the slips; the page
     int askAt_ = -1, askOver_ = -1, askHour_ = -1000, poolHour_ = -1000, poolMany_ = 0, ordersTop_ = 0;
+    // What he has answered is not asked again until something has changed that he can name; and what waits comes in the evening, all of it together: slips.hpp
+    struct WentOn { int goal = -1, hour = 0, cost = 0; std::string said; bool chance = false; };
+    std::map<int, WentOn> wentOn_;                              // [army]: he has said "Go on" when it was held up before that place, or saw that chance
+    void settle(app::Game&);
+    Evening evening_;
+    double clockRan_ = 0;                                        // seconds the clock has run at this table
+    std::vector<std::pair<int, int>> told_;                     // [army, square]: what he has answered since the slip came
+    void seeOrders(app::Game&);                                 // the map goes to where his arrows are
+    bool toStaffs_ = false, always_ = false;                    // new divisions go where the staffs want them from now on; the tick on the slip
+    int warStop_ = -1000;                                       // the hour a declaration of war last stopped the clock
+    int poolSince_ = -1;                                        // the hour the first of those that wait was ready
+    void sendPencils(app::Game&), pencilSlip(Paint&, app::Game&);
+    double newsAt_ = -1;                                        // the minute at which news stopped the clock that ran: a slip that comes with it may start it again
+    void hush(app::Game&);                                      // news stops the clock
+    double leadRan_ = -1e9, leadWait_ = 0;                      // lead.cpp: seconds of the clock when a battle was last offered, and until the next may be
+    std::map<int, campaign::Duty> dutyOf_;                      // lull.cpp: [army]: what he has last told it to do with quiet weeks
+    bool paperRan_ = false;                                     // the clock ran when a paper was laid on the table
+    double paperAt_ = -1;                                       // and the minute
+    void paperDone(app::Game&);
     std::set<std::pair<int, int>> askLater_;                    // [army, the hour it asked]: seen, and put off
     std::map<int, std::vector<campaign::Hq::Option>> courses_;
     int coursesAt_ = -1;
@@ -319,7 +339,7 @@ private:
     struct Found { int hour = 0, cell = -1, hq = -1; bool warned = false, thin = false; std::string text; };       // thin: a thin place in their line: no news once it is no longer theirs
     std::vector<Found> found_;                                  // what patrols and raids have brought, until he has read it; the newest last
     bool lull_ = false, lullCame_ = false;                      // the sheet lies on the table of slips; it came by itself, and goes when nobody asks any more
-    int lullTop_ = 0, raidAt_ = -1, lullSeen_ = -1;             // the square a raid is weighed for; the last hour looked at
+    int lullTop_ = 0, raidAt_ = -1, lullSeen_ = -1, lullAt_ = -1000;             // the square a raid is weighed for; the last hour looked at
 
     // groups.cpp: armies of his own, J; pins and hollow posts; who stands idle
     struct Band { enum : int { New = -1, Home = -2, Dissolve = -3 }; bool open = false, back = false; int to = New, name = 0, hour = -1; std::vector<int> hand, all, near; std::vector<std::string> names; } band_;       // to: one of those, or the army they are to join; near: those it offers; back: some have an old staff to go back to
@@ -572,11 +592,15 @@ private:
     void teach(app::Game&, int step);                          // -1: that is enough
     bool learnt(const app::Game&) const;
     void lessonSlip(Paint&, app::Game&);
-    static constexpr int kSteps = 10;
-    int step_ = -1;
-    bool taught_ = false;
-    int approved_ = 0, ran_ = 0, seenApproved_ = 0, seenOn_ = 0;      // plans signed, and N pressed, so far
-    double stepAt_ = 0, seenX_ = 0, seenY_ = 0, seenDist_ = 0, seenMinute_ = 0;
+    int pupil(const app::Game&) const;                         // the army it is shown with
+    bool lessonDue(const app::Game&) const, teaching(const app::Game&) const;                                      // whoever asks waits until he has been shown how to answer
+    bool strikes(const app::Game&) const;
+    void stripSlip(Paint&, app::Game&);                        // the strip of a battle, once
+    int step_ = -1, pupil_ = -1;
+    bool taught_ = false, stripTaught_ = false, clockTaught_ = false, struck_ = false;
+    double stripAt_ = -1;
+    int approved_ = 0, ran_ = 0, seenOn_ = 0;      // plans signed, and N pressed, so far
+    double stepAt_ = 0, seenMinute_ = 0;
     // lead.cpp: a battle worth seeing, and the way down to it and back
     struct Flight { Spot a{}, b{}; double w0 = 1, w1 = 1, far = 0, r0 = 0, all = 0, begun = 0, lasts = 1; bool on = false; static constexpr double kBend = 1.3; void go(Spot, double, Spot, double, double now), where(double now, Spot&, double& high) const; };
     struct Leading {

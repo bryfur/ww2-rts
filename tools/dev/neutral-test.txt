@@ -11,7 +11,7 @@ click @read:away
 wait 0.3
 try @tonight:away
 key 4
-key space
+go
 until 96:00 later
 expect slip: Germany invades Poland
 expect slip: .*declares war on Germany

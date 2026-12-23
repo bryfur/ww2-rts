@@ -11,7 +11,7 @@ try @read:away
 wait 0.3
 try @tonight:away
 key 4
-key space
+go
 until 3040:00 later
 expect chancellery: The strikes
 wait 0.5

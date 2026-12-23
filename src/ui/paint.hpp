@@ -24,6 +24,7 @@ struct Paint {
     float dark = 0;                                             // 0 by day, 1 at night: the pencil needs a paler ground under it then
     float drawn = 1;                                            // how much of every stroke the pencil has done yet
     explicit Paint(app::View& view);
+    static std::vector<app::Game::Target>* said;                // where all that is written is noted down, for scripts
 
     float type(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // typewriter
     float sign(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // drawing office

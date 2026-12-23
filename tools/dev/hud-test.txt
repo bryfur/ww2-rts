@@ -68,7 +68,7 @@ no @menu:Save
 # At a battle: its orders, the plans, and back to the map.
 click @hud:army
 key 4
-key space
+go
 meet @lead:yes
 click @lead:yes
 expect lead: there

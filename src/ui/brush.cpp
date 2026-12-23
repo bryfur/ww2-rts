@@ -186,6 +186,35 @@ bool Ui::signHand(app::Game& g) {
     if (!why.empty()) refusal_ = capital(why), refusedAt_ = -1;
     return true;
 }
+// Everything that lies in pencil, whoever is in hand. One that cannot go is said so, and stays.
+void Ui::sendPencils(app::Game& g) {
+    const auto hand = g.formations;
+    std::vector<int> armies, groups;
+    for (auto& [h, d] : pencils_) (g.war->hqs[size_t(h)].level > 2 ? groups : armies).push_back(kStaff + h);
+    for (int k : groups) g.formations = {k}, sign(g);
+    if (!armies.empty()) g.formations = armies, signHand(g);
+    g.formations = hand;
+}
+// He has let the clock run, and an order of his still lies in pencil: said at once, with Start beside it, until it is sent or rubbed out.
+void Ui::pencilSlip(Paint& p, app::Game& g) {
+    if (pencils_.empty() || g.paused || !aloft_ || modal() || run_.on || drawing_ || tool_ != Tool::None || ((ask_ || pool_ || lull_) && g.formations.empty()) || slips_.his() || !g.front) return;
+    std::string who;
+    size_t n = 0;
+    for (auto& [h, d] : pencils_) if (++n <= 3) who += (n == 1 ? "" : n == pencils_.size() ? " and " : ", ") + bare(g.war->hqs[size_t(h)].name);
+    if (n > 3) who = say("%zu armies", n);
+    const std::string t = "Not sent yet: " + (n == 1 ? who + ", " : "") + (n == 1 ? sentence(g, pencils_.begin()->second) : "the orders for " + who + ".");
+    const float s = p.s, w = 420 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s + under_;
+    const auto lines = p.wrap(t, 13.5f, w - 30 * s);
+    const Rect r{x, y, x + w, y + (17 * float(lines.size()) + 42) * s};
+    const Laid laid = lay(p, 52);
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 52), p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kBlue);
+    hots_.push_back({r, {}, {}, "pencil"});
+    float ty = y + 18 * s;
+    for (auto& q : lines) p.type(x + 16 * s, ty, q, 13.5f), ty += 17 * s;
+    button(p, {x + 16 * s, ty - 6 * s, x + 126 * s, ty + 17 * s}, "Start", 0, false, [this, &g] { sendPencils(g); }, kRed, "pencil:start");
+    button(p, {x + 134 * s, ty - 6 * s, x + 244 * s, ty + 17 * s}, "Rub it out", 0, false, [this] { remember(), pencils_.clear(), sound::play(sound::Cue::Slide); }, kInk, "pencil:drop");
+    under_ += r.y1 - r.y0 + 6 * s;                              // what else hangs under the clock hangs below it
+}
 std::string Ui::stretch(const app::Game& g, const Painted& p) const {
     double from = 1e18, to = 0;                                 // of a stroke whose other pieces have been given something else, only what is left
     for (auto& k : p.parts) from = std::min(from, k.from), to = std::max(to, k.to);

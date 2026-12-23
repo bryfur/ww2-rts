@@ -36,7 +36,7 @@ click @menu:Save
 expect saved war
 click @menu:Carry_on
 key 4
-key space
+go
 until 06:30
 expect battle Mokra joined
 wait 1
@@ -108,7 +108,7 @@ click @country:Belgium
 wait 2
 click @button:Declare_war
 expect declare Belgium
-key space
+go
 until 10:00
 wait 1
 key space

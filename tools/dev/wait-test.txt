@@ -53,7 +53,12 @@ expect directive 3rd Army: to its staff
 key Escape
 key 3
 key Tab
-key space
+orders 43:00 first
+# On the evening all that waits comes together: the army that is there, and at the same moment the new divisions.
+go
+meet @ask:course:1
+wait 0.5
+click @ask:course:1
 meet @pool:later
 shot wait8
 click @pool:later

@@ -100,7 +100,7 @@ no @button:Start
 # They set out, and one of them says when it is there.
 key Escape
 key 4
-key space
+go
 through 200:00
 expect slip: .*Army has reached
 shot paint7

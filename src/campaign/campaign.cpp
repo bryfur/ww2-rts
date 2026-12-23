@@ -138,7 +138,7 @@ void Campaign::put(int i, int cell) {
 }
 
 void Campaign::step() {
-    rebuild();
+    rebuild(), believe();                                       // all that is not saved is worked out here, for a war read from a file as for one that goes on: raids at four change what is known, and air() at five read what had been believed before them
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();

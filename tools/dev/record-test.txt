@@ -19,7 +19,7 @@ click @holds
 click @warhold:0
 click @holds
 key 4
-key space
+go
 until 724:00
 # Poland may give up before: then the clock stands and the end of the campaign lies on the table. If not, this only stops the clock.
 key Return

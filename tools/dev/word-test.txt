@@ -11,7 +11,7 @@ try @read:away
 wait 0.3
 try @tonight:away
 key 2
-key space
+go
 until 6:30
 expect chancellery: War for Poland
 wait 0.5
@@ -21,7 +21,7 @@ click @answer:1
 click @decide:yes
 expect paper order:.*stand
 key 4
-key space
+go
 until 60:00
 expect war held: We declare war on Germany
 shot word2
@@ -39,14 +39,14 @@ try @read:away
 wait 0.3
 try @tonight:away
 key 2
-key space
+go
 until 6:30
 expect chancellery: War for Poland
 wait 0.5
 click @answer:3
 click @decide:yes
 key 4
-key space
+go
 until 60:00
 refuse United Kingdom declares war
 shot word3

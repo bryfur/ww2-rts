@@ -1,0 +1,51 @@
+# start: --front
+# One moment of decision instead of many: what an army has to ask waits for the evening, and those that stand guard do not ask at all; an army that he has told to go on goes on; new
+# divisions go where the staffs want them from now on, with the way back on the page of his orders.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 3
+click @decide:yes
+meet @ask:all
+click @ask:course:1
+wait 0.5
+click @ask:course:1
+wait 0.5
+click @ask:course:1
+wait 0.5
+click @ask:course:1
+wait 0.5
+click @ask:course:1
+wait 1
+expect answer: 14th Army
+key 3
+go
+meet @pool:always
+click @pool:always
+wait 0.2
+shot evening1
+click @pool:staffs
+expect given: 4 to the staffs
+wait 0.5
+click @hud:orders
+meet @orders:tostaffs
+wait 0.3
+shot evening2
+click @orders:away
+wait 0.3
+go
+expect war held: France declares war on Germany
+wait 0.5
+go
+expect guards: .*1st Army.* hold their line, as planned
+expect given: .* to the staffs, as he said
+expect staffs ask: [2-5], .*Army, .*Army
+wait 1
+shot evening3
+orders 400:00 plan
+expect goes on, as he said|staffs ask
+click @hud:orders
+click @orders:tostaffs
+wait 0.3
+no @orders:tostaffs

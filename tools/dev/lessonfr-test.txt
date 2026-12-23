@@ -1,0 +1,36 @@
+# start: WW2_LEARN=1 --front
+# The same as France in January 1936: one page after the other and never two, then the lesson: a front in peace and the clock. The attack waits for a war, and nothing is asked for meanwhile.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+wait 3
+meet @read:away
+no @lesson:yes
+click @read:sources
+wait 0.3
+shot lessonfr1
+click @read:away
+wait 1
+no @lesson:yes
+click @tonight:away
+meet @lesson:yes
+click @lesson:yes
+wait 1
+click @army:2nd_Field_Army
+expect lesson: 2
+wait 1
+click @brush:front
+stroke 6.3:49.5 7.0:49.15 8.2:48.96
+expect painted: front
+expect lesson: 3
+wait 1
+click @button:Approve
+expect directive 2nd Field Army: Hold the front
+expect lesson: 6
+wait 1
+key space
+expect lesson: 8
+wait 1
+no @lesson:no
+shot lessonfr2

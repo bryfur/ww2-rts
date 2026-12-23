@@ -17,7 +17,7 @@ static std::string named(const app::Game& g, int does) {
     return n && *n ? n : "(no key)";
 }
 // Whether its attack would begin at all: there is a war, or he has ordered one for this morning.
-static bool strikes(const app::Game& g) { return g.war->war(g.nation) || (idOf(*g.war, g.nation) == "DE" && !g.start.starts_with("1936") && g.war->hour <= g.war->start + 24); }
+bool Ui::strikes(const app::Game& g) const { return g.war->war(g.nation) || (!decided_.empty() && g.war->hour <= g.war->start + 24); }
 
 void Ui::teach(app::Game& g, int step) {
     if (step == Pick) pupil_ = pupil(g);

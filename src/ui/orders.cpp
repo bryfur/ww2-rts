@@ -96,6 +96,12 @@ void Ui::settle(app::Game& g) {
             // He has said it goes on. That holds for ten days, unless it has cost one man in thirty since then.
             if (same && c.hour < w.hour + 10 * 24 && (q.cost - w.cost) * 30 < men) { g.report("goes on, as he said: " + q.name), c.goOn(h); continue; }
         }
+        // Its task is done and nobody is left before it: nothing to ask. He is told that it waits.
+        if ((q.wants == Hq::Reached || q.wants == Hq::Rested) && !q.phase && !q.ended && !c.nears(h)) {
+            const std::string t = bare(q.name) + " has nobody before it any more, and waits.";
+            news_.push_back({c.hour, t, 1, 1, true, base(g, h).at}), g.report("waits, for nobody is left: " + q.name), c.stay(h);
+            continue;
+        }
         if (q.wants == Hq::Begins && q.stance == Stance::Hold && attacks) guards.push_back(bare(q.name)), at = base(g, h).at, c.stay(h);
     }
     if (guards.empty()) return;
@@ -260,7 +266,8 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     int men = 0, n = 0;
     float shells = 0, petrol = 0;
     for (int i : under(g, askAt_)) if (const Unit& u = c.units[size_t(i)]; u.inField()) men += u.men, shells += float(u.ammo), petrol += float(u.fuel), ++n;
-    const std::string has = say("%d divisions, ", n) + thousands((men + 500) / 1000 * 1000) + say(" men. Shells %d %%, petrol %d %%.", int(shells / float(std::max(1, n)) / 10), int(petrol / float(std::max(1, n)) / 10));
+    const int full[] = {int(shells / float(std::max(1, n)) / 10), int(petrol / float(std::max(1, n)) / 10)};
+    const std::string has = say("%d division%s, ", n, n == 1 ? "" : "s") + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
     const auto said = p.wrap(q.said.empty() ? c.war(g.nation) ? "It waits for your orders." : "It marches in the morning. Where to?" : plain(q.said), 13.5f, inner);
     std::vector<std::vector<std::string>> facts;
     float rows = 0;
@@ -299,7 +306,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     }
     y += 14 * s;
     for (auto& t : said) p.type(x, y, t, 13.5f, q.wants == Hq::Pressed || q.wants == Hq::HeldUp ? kRed : kInk), y += 17 * s;
-    p.sign(x, y, has, 12.5f, kFaint), y += 10 * s;
+    p.sign(x, y, has, 12.5f, full[0] < 50 || full[1] < 50 ? kRed : kFaint), y += 10 * s;
     if (runs) {
         const Rect on{x, y, r, y + 23 * s};
         button(p, on, "Go on", 0, true, [this, &g, a = askAt_] { askAnswer(g, a, 3); }, kBlue, "ask:on");
@@ -345,6 +352,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     const Rect ok{x, y, r - 64 * s, y + 28 * s};
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed);
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Take the staff's plan for all", 13.5f, kRed, Centre);
+    if (over(ok)) hint_ = "They ask no more until their staffs' plans are carried out";
     // Whoever is still about an order or a course of his goes on with it.
     hots_.push_back({ok, [this, &g, list] { for (int a : list) { const Hq& k = g.war->hqs[size_t(a)]; askAnswer(g, a, k.runs || k.leave == Hq::ByCourse ? 3 : 1); } }, {}, "ask:all"});
 }
@@ -419,7 +427,7 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
     }
     y += 8 * s;
     const Rect tick{x, y, r, y + 20 * s};                       // the way back is on the page "Your orders"
-    if (over(tick)) p.t.box(tick.x0 - 4 * s, tick.y0, tick.x1, tick.y1, alpha(kInk, 0.06f)), hint_ = "The button below then holds for all that come. \"Orders\" has the way back";
+    if (over(tick)) p.t.box(tick.x0 - 4 * s, tick.y0, tick.x1, tick.y1, alpha(kInk, 0.06f)), hint_ = "The way back: Orders";
     p.t.frame(x, y + 4 * s, x + 11 * s, y + 15 * s, l, kInk);
     if (always_) p.cross(x + 5.5f * s, y + 9.5f * s, 5 * s, 2 * s, kBlue);
     p.sign(x + 18 * s, y + 14.5f * s, "The staffs decide from now on", 13, always_ ? kBlue : kInk);

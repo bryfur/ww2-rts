@@ -16,7 +16,7 @@ namespace ui {
 //   Waits   with the evening's reports, all that waits together: class Evening
 //   Noted   in the diary or under its button. It stops nothing, "run on" neither
 enum class Heed : unsigned char { Noted, Waits, Stops };
-enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, Gathering, ArmyAsks, HeldUp, NewDivisions, QuietFront, Raid, PatrolNews, DivisionReady, StrangersArmy, kAll };
+enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, Gathering, ArmyAsks, HeldUp, NewDivisions, QuietFront, Raid, PatrolNews, DivisionReady, StrangersArmy, AllyComes, AllyLeaves, kAll };
 constexpr Heed kHeed[] = {
     Heed::Stops,        // WarOnUs        somebody declares war on us, or we on him
     Heed::Stops,        // StatePaper     a paper for his signature
@@ -33,16 +33,18 @@ constexpr Heed kHeed[] = {
     Heed::Noted,        // PatrolNews     who lies opposite
     Heed::Noted,        // DivisionReady  "run on" goes past it; the slip of the new divisions tells it
     Heed::Noted,        // StrangersArmy  how a neighbour orders his army in peace
+    Heed::Noted,        // AllyComes      what an ally sends, and each corps that has landed
+    Heed::Stops,        // AllyLeaves     and that he takes them home: an event of weight 3
 };
 static_assert(sizeof kHeed == size_t(Matter::kAll));
 constexpr Heed heed(Matter m) { return kHeed[size_t(m)]; }
 
 // When what waits may come: in the evening, when armies report, for the next morning. No sooner than so many seconds of the running clock after the last time, however fast
-// the days go by, and no later than two days after the first of them has asked.
+// the days go by, and no later than a day and a half after the first of them has asked.
 class Evening {
 public:
-    static constexpr int kHour = 20, kLongest = 48;             // of the day; hours
-    static constexpr double kBreath = 24;                       // seconds at the table
+    static constexpr int kHour = 20, kLongest = 36;             // of the day; hours
+    static constexpr double kBreath = 20;                       // seconds at the table
     static bool between(int from, int to) { return (to + 24 - kHour) / 24 > (from + 24 - kHour) / 24; }        // an evening lies after the first and not after the second
     bool due(int asked, int now, double ran) const { return between(asked, now) && (ran - last_ >= kBreath || now - asked >= kLongest); }
     void came(double ran) { last_ = ran; }

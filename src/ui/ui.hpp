@@ -590,6 +590,7 @@ private:
     void lessonSlip(Paint&, app::Game&);
     int pupil(const app::Game&) const;                         // the army it is shown with
     bool lessonDue(const app::Game&) const, teaching(const app::Game&) const;                                      // whoever asks waits until he has been shown how to answer
+    bool strikes(const app::Game&) const;
     void stripSlip(Paint&, app::Game&);                        // the strip of a battle, once
     int step_ = -1, pupil_ = -1;
     bool taught_ = false, stripTaught_ = false, clockTaught_ = false, struck_ = false;

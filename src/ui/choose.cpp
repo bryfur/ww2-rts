@@ -53,9 +53,14 @@ void Ui::overOwn(app::Game& g) const {
     if (g.nation && g.war && g.war->nations[g.nation].name != "Germany") {
         // Where the middle of them is, whatever stands far off in Africa or on an island; somewhat to the right, for the papers lie at the left.
         std::vector<double> xs, ys;
-        for (auto& u : g.war->units) if (u.nation == g.nation && u.cell >= 0 && !u.gone_()) { const Spot s = spot(g, u.cell); xs.push_back(s.x), ys.push_back(s.y); }
-        if (!xs.empty()) {
+        auto gather = [&](double x, double y, double within) {
+            xs.clear(), ys.clear();
+            for (auto& u : g.war->units) if (u.nation == g.nation && u.cell >= 0 && !u.gone_()) if (const Spot s = spot(g, u.cell); std::hypot(s.x - x, s.y - y) < within) xs.push_back(s.x), ys.push_back(s.y);
             std::sort(xs.begin(), xs.end()), std::sort(ys.begin(), ys.end());
+        };
+        gather(0, 0, 1e9);
+        if (!xs.empty()) if (const double x = xs[xs.size() / 2], y = ys[ys.size() / 2]; true) gather(x, y, 8e5);
+        if (!xs.empty()) {
             const size_t n = xs.size();
             const double wide = std::max((xs[n * 9 / 10] - xs[n / 10]) * 1.4, (ys[n * 9 / 10] - ys[n / 10]) * 2.1), far = std::clamp(wide, 1.0e6, 2.6e6);
             g.lookAt(xs[n / 2] - far * 0.04, ys[n / 2], far);

@@ -320,7 +320,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. Save mark WW2CAMQj.
+- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`) are saved and nobody reads them; `own` and `settled` belong to groups.cpp.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## Armies of his own (`groups.cpp`, `src/ui/groups.cpp`; step 4 of docs/orders.md)
@@ -347,7 +347,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 | Those twelve in one army, straight for Warsaw | 16, 16, 32, 16 | 17, 20, 27, 15 | 47,000, 35,000, 52,000, 31,000 |
 | 10th Army as it was, straight for Warsaw | 72, 88, 48, 56 | 23, 31, 22, 24 | 65,000, 72,000, 64,000, 68,000 |
 
-The new staff costs a day at the start; the first of them is before Warsaw no sooner, but they are there together. By companies, one war in the window: on the evening of 9 September XIV Corps stands at Warsaw's southern edge at the end of a corridor, Kraków still holds; by the staffs' plans nobody of theirs is nearer than Skierniewice.
+The new staff costs a day at the start; the first of them is before Warsaw no sooner, but they are there together. By companies, one war in the window: on the evening of 9 September XIV Corps stands at Warsaw's southern edge at the end of a corridor; by the staffs' plans the front south-west of Warsaw has just reached Skierniewice, and a single division has slipped past to the east of the city.
 
 **A reserve army makes no difference that can be seen**, four wars: Poland, five divisions of Army Poznań in one army at the border where 10th Army comes, or south-west of Warsaw: Warsaw falls on day 23 to 28 with and without, men left after a fortnight 450,000 to 556,000 in both. Five divisions of forty do not hold a front that is broken in four places, and by rail half of them are there on the fifth day.
 

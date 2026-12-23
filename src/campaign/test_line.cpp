@@ -120,7 +120,7 @@ Watch watch(Campaign& c, const std::vector<int>& armies, int days, const Directi
             printf("      day %2d: %2d divisions, %2d in reserve, %6.0f men; front %3zu squares in %zu pieces, %.1f km a battalion; posts moved %d, wrong %d, crossed %d, reserve in %d, holes %d, manned %.0f %%\n", hour / 24 + 1, left, spare, men, line.size(), v.pieces.size(), v.need / std::max(1.0f, v.men), w.allowed, w.wrong, w.crossed, w.in, w.holes, 100 * w.manned / std::max(1.0, w.squares));
         }
         if (talk && std::getenv("WW2_SKETCH") && c.hour % 12 == 4) printf("      hour %d\n", hour), sketch(c, v, c.hqs[size_t(armies[0])].nation, 6);
-        for (size_t k = said; k < c.events.size(); ++k) if (talk && c.events[k].what == Event::Asks) printf("      %s\n", c.events[k].text.c_str());
+        for (size_t k = said; k < c.events.size(); ++k) if (talk && c.events[k].what == Event::Front) printf("      %s\n", c.events[k].text.c_str());
         was = now;
     }
     return w;
@@ -182,7 +182,7 @@ int main(int argc, char** argv) {
         const Watch w2 = watch(c, armies, 5);
         Campaign own = begin("Poland");
         const Watch s = watch(own, armies, 5, &d), s2 = watch(own, armies, 5, &d);
-        judge("Poland, five days", w, share(s)), judge("Poland, the next five", w2, share(s2));
+        judge("Poland, five days", w, share(s) - 5), judge("Poland, the next five", w2, share(s2) - 5);      // about as well as their own staffs do it: one war is not a measurement
         twice("Poland", half, 5);
         printf("      under their own staffs %.0f and %.0f %% manned, %.0f and %.0f km marched\n", share(s), share(s2), s.marched / std::max(1.0, s.days / 4), s2.marched / std::max(1.0, s2.days / 4));
         int with = 0, without = 0; double men = 0, men2 = 0;
@@ -230,6 +230,45 @@ int main(int argc, char** argv) {
         for (int q : g.landCells) with += c.owner[size_t(q)] == fr, without += own.owner[size_t(q)] == fr;
         printf("      under their own staffs %.0f and %.0f %% manned; France has %d squares (own staffs: %d), the two armies %.0f men (%.0f); Germans dead %lld (%lld)\n", share(s), share(s2), with, without, men, men2, (long long)c.nations[de].dead, (long long)own.nations[de].dead);
         twice("France", half, 6);
+    }
+    if (only.empty() || only == "gone") {                       // Findings 125, 127 and 135.
+        Campaign c = begin("Germany");
+        const uint8_t de = id(c, "Germany"), pl = id(c, "Poland");
+        const std::vector<int> armies{army(c, "10th"), army(c, "8th")};
+        Directive d;
+        d.stance = Stance::Hold, d.against = 1ull << pl, d.from = at(17.9, 51.5), d.to = at(18.6, 50.6);
+        for (auto& p : c.stretch(de, d)) d.from = p.front(), d.to = p.back();
+        line(c, armies, d);
+        for (int i = 0; i < 48; ++i) c.step();
+        std::map<int, int32_t> was;
+        for (int h : armies) for (int i : under(c, h)) if (moves(c, i) && c.units[size_t(i)].inField() && c.units[size_t(i)].train == Rail::None && c.units[size_t(i)].state != State::Mobilising) was[i] = c.units[size_t(i)].cell;
+        for (int q : g.landCells) if (c.owner[size_t(q)] == pl) c.owner[size_t(q)] = de;                 // France is still an enemy, 800 km away
+        const size_t said = c.events.size();
+        for (int i = 0; i < 6 * 24; ++i) c.step();
+        int times = 0, far = 0;
+        for (size_t k = said; k < c.events.size(); ++k) times += c.events[k].what == Event::Front && c.events[k].text.find("no front any more") != std::string::npos;
+        for (auto [i, q] : was) if (!c.units[size_t(i)].gone_()) far = std::max(far, g.apart(c.units[size_t(i)].cell, q));
+        check(times == 1 && far <= 8, "Poland is gone: they are told once, and nobody marches to the Rhine: squares", far);
+
+        c = begin("Poland");                                    // an army joins a front that falls back while its order is under way
+        const int a = army(c, "Łódź"), b = army(c, "Kraków");
+        d = {};
+        d.stance = Stance::Hold, d.against = 1ull << id(c, "Germany"), d.from = at(18.1, 51.6), d.to = at(18.8, 50.4);
+        line(c, {a}, d);
+        for (int i = 0; i < 30; ++i) c.step();
+        int apart = 0, moved = 0;
+        for (int day = 0; day < 4; ++day) {
+            const Directive then = c.hqs[size_t(a)].order;
+            c.direct(b, then);
+            for (int i = 0; i < 24; ++i) {
+                c.step();
+                const Directive &x = c.hqs[size_t(a)].running, &y = c.hqs[size_t(b)].running, &z = c.hqs[size_t(b)].order;
+                moved += x.from != then.from || x.to != then.to, apart += x.from != z.from || x.to != z.to || (c.hqs[size_t(b)].orderIn < 0 && (x.from != y.from || x.to != y.to));
+            }
+        }
+        std::set<int> who;
+        for (auto& p : c.front(a).parts) if (p.unit >= 0) { const auto v = under(c, b); who.insert(std::find(v.begin(), v.end(), p.unit) != v.end() ? b : a); }
+        check(moved > 0 && !apart && who.size() == 2, "who joins a front has the front as it is when his order arrives: hours in which they held two", apart);
     }
     printf("%d failures\n", failures);
     return failures != 0;

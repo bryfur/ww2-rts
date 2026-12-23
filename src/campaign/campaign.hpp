@@ -321,7 +321,7 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
@@ -554,6 +554,7 @@ public:
     Reply order(int unit, Mission m, int cell);
     void release(int unit);
     // By rail. lines: of lines(its nation), for whoever asks for many at once; a search that finds no way goes over the whole network.
+    Reply byRail(int unit, int cell);                           // by the player's order: it stays there, whatever its staff holds
     Reply entrain(int unit, int cell, const std::vector<int32_t>* lines = nullptr);
     std::vector<int32_t> lines(uint8_t nation) const;           // [square]: which of the networks that nation can run trains on, 0: none. As things stand now
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
@@ -571,6 +572,7 @@ public:
     FrontView front(int hq) const;                              // of all armies that hold the same one; empty if this one holds none
     uint64_t whom(uint8_t nation, const Directive& d) const;    // before whom that front stands today: between two places of a border whoever is there, the enemy too
     bool painted(const Hq& q) const;
+    bool mans(int hq, const Unit& u) const;                     // a division of that staff's front: not one of a corps he leads himself, nor one that is away from it
     // player.cpp: a new army of the player's, empty. Its index, or -1. What follows from the list of staffs is made anew at once.
     int raise(uint8_t nation, const std::string& name, int cell);
     Answer assign(int unit, int hq);                            // a division under another staff of its country
@@ -790,6 +792,7 @@ private:
     void peacetime(uint8_t by, uint8_t of);
     void pact();
     void fronts();
+    void leaveFront(const std::vector<int>& staffs);            // it is gone
     void man(const std::vector<int>& staffs);
     FrontView shared(const std::vector<int>& staffs) const;
     void drill(int unit);

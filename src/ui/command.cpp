@@ -136,6 +136,7 @@ bool Ui::sign(app::Game& g) {
     Reply r;
     std::string what;
     if (auto it = pencils_.find(h); it != pencils_.end()) {
+        catchUp(g, h, it->second);
         r = c.direct(h, it->second), what = sentence(g, it->second);
         if (r) pencils_.erase(it), undo_.clear();
     } else if (course_ >= 0 && courseOf_ == h) {
@@ -164,7 +165,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         int to = cell;
         if (cell >= 0 && m != Mission::Attack && !rail) for (int d = asked / 3; d > 0 && to == cell; d = 0) if (const int n = c.ground->step(cell, (asked / 3 - 1) % 8); n >= 0 && c.ground->land[size_t(n)]) to = n;
         ++asked;
-        const Reply r = rail ? c.entrain(k, to) : c.order(k, m, to);
+        const Reply r = rail ? c.byRail(k, to) : c.order(k, m, to);
         if (!r && r.answer == Answer::NoWay && to >= 0) { over.push_back(k); continue; }       // over the sea, then, all together
         if (!r) { why = r.answer; continue; }
         if (c.sea) c.stopVoyage(k);                             // it was on its way to a harbour, or waited for ships: that is over with the new order
@@ -433,7 +434,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     const Directive d = directive(g, h);
     const float s = p.s, line = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     const auto& all = options(g, h);
-    const size_t show = std::min<size_t>(all.size(), 5);
+    const size_t show = d.against || q.order.against ? 0 : std::min<size_t>(all.size(), 5);       // who holds a front has nothing to propose
     if (course_ >= int(show)) course_ = -1;
     const Painted* drawn = paintedFor(g, h);
     const auto words = p.wrap(drawn && drawn->kind == Stroke::Goal && drawn->parts.size() == 1 ? stretch(g, *drawn) : sentence(g, d), 13.5f, inner);

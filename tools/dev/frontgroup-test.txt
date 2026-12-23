@@ -1,0 +1,29 @@
+# start: --front
+# An army group is given a front: its armies hold it, the slip afterwards names them, and Release lets them all go (finding 138). For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key Escape
+look 4.2:50.0 620000
+wait 0.5
+click @army:Army_Group_1
+wait 0.3
+key z
+stroke 2.6:51.05 3.3:50.4 4.3:49.97 5.4:49.6
+expect painted: front, [0-9]+ armies
+clear
+key Return
+expect directive 1st Army: Hold the front from
+wait 0.5
+shot group1
+meet @order:1st_Army
+key l
+expect directive 1st Army: released
+expect directive 2nd Army: released

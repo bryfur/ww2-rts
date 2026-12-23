@@ -38,6 +38,26 @@ click 640 360
 expect painted: front, 2 armies
 meet @button:Start
 shot front2
+# Saved with its pencil and opened again.
+click 460 560
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+look 4.2:50.0 620000
+wait 0.5
+click @army:1st_Army
+keydown shift
+click @army:2nd_Army
+keyup shift
+meet @button:Start
 clear
 click @button:Start
 expect directive 1st Army: Hold the front from .*, wherever it moves
@@ -52,3 +72,40 @@ shot front3
 look 3.4:50.4 260000
 wait 0.5
 shot front4
+# Two divisions of the line are taken out by hand: their neighbours take over, the reserve goes in, and nobody else marches.
+key Escape
+click @division:1st_Motorised_Infantry_Division
+keydown shift
+click @division:51st_Infantry_Division
+keyup shift
+wait 0.3
+shot front5
+key m
+click 420 560
+wait 0.5
+key 4
+key space
+days 480:00
+key Escape
+click @army:1st_Army
+keydown shift
+click @army:2nd_Army
+keyup shift
+wait 0.5
+shot front6
+# One of the two alone, let go and brought back with a click on the front: it joins it as it is, and the slip offers no plans of its staff.
+key Escape
+click @army:2nd_Army
+wait 0.3
+key l
+expect directive 2nd Army: released
+look 4.2:50.0 620000
+wait 0.5
+key z
+click 640 360
+expect painted: front, [0-9]+ km
+meet @button:Approve
+no @course:1
+clear
+key Return
+expect directive 2nd Army: Hold the front from Dunkerque

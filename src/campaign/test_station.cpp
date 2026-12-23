@@ -261,6 +261,18 @@ void country(const Campaign& begun, const Who w) {
         for (auto& o : a.covers) on |= o.nation == him && o.on;
         check(a.called(him) == 0 && !on && b.called(him) < 0, "ours leave: whom he called up against them goes home, whom he called up for something else stays", a.called(him));
     }
+    if (c.cabinets && c.cabinets.power[him] >= 0) {             // We go to war with a third one: he does not disarm beside it. Finding 219.
+        Campaign a = c;
+        uint8_t third = 0;
+        for (int o = 1; o < kNations; ++o) if (a.nations[size_t(o)].name == "Portugal") third = uint8_t(o);
+        Campaign::Cover k;
+        k.nation = him, k.on = k.called = true, k.size = 90, k.since = k.seen = k.last = a.hour - 10 * 24;
+        std::erase_if(a.covers, [&](auto& o) { return o.nation == him; });
+        a.covers.push_back(k), a.callUp(him, 0);
+        a.nations[me].foes |= 1ull << third, a.nations[third].foes |= 1ull << me, a.nations[me].warSince = a.nations[third].warSince = a.hour;
+        hours(a, 26 * 24);
+        check(third && a.called(him) >= 0, "beside a war of ours with somebody else he keeps his border covered", a.called(him));
+    }
     {   // He has been at war with somebody else for months: our attack still waits for our men. Finding 187.
         Campaign a = c;
         a.setWaits(true);

@@ -190,7 +190,8 @@ FrontView Campaign::shared(const std::vector<int>& staffs) const {
             }
             const float km = begin <= end ? (until[size_t(end) + 1] - until[size_t(begin)]) * 8 : 0.0f;          // as much as so many of open country
             v.need += km, v.men += here[k].men;
-            v.parts.push_back({here[k].unit, int(p), std::min(begin, int(line.size()) - 1), end, km / here[k].men, here[k].men});
+            const int from = std::min(begin, int(line.size()) - 1);
+            v.parts.push_back({here[k].unit, int(p), from, begin <= end ? end : from - 1, km / here[k].men, here[k].men});          // two on the last square: the second answers for none
             begin = std::max(begin, end + 1);
         }
     }

@@ -69,6 +69,11 @@ void Campaign::emptied(int h) {
 // task of its army is to be cleared here, and nowhere else.
 void Campaign::loosen(Unit& u) { u.post = -1, u.spare = u.lodged = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1; }
 
+// So far that the railway is quicker, a day and more for loading and unloading included, and nobody has set out yet: three days on foot, a day and a half on wheels.
+bool Campaign::longWay(const Unit& u, int cell) const {
+    return u.state == State::Ready && u.train == Rail::None && u.next < 0 && u.path.empty() && u.assault < 0 && u.target != cell && !hostileNear(u.cell, u.nation) && ground->apart(u.cell, cell) * 8 > (types[size_t(u.type)].motorised ? 200 : 80);
+}
+
 // The one place where a division, or a corps, goes from one staff to another. rebuild() afterwards.
 void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& corps, int to) {
     std::vector<int> old;                                       // armies, corps by themselves too, that give somebody up

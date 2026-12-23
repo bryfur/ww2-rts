@@ -457,7 +457,7 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
     }
     if (c.waits) for (int k : g.formations) if (k >= kStaff && commanded(g, k) && waitsOrRuns(g, k - kStaff)) c.trust(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": to its staff");
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
-        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) if (const Reply r = c.release(i); !r) refusal_ = capital(r.answer == Answer::Neutral ? "its old garrison is no longer ours" : campaign::words(r.answer)), refusedAt_ = -1, any = true; else any = true, g.report("division " + c.units[size_t(i)].name + ": released");
+        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) { if (const Reply r = c.release(i); !r) refusal_ = capital(r.answer == Answer::Neutral ? "its old garrison is no longer ours" : campaign::words(r.answer)), refusedAt_ = -1, any = true; else any = true, g.report("division " + c.units[size_t(i)].name + ": released"); }
     return any;
 }
 // Home: first to where the war is, and from there to all of Europe.
@@ -604,9 +604,9 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     }
     bool alone = false;
     auto child = [&](int parent, int level, int depth, auto&& self) -> void {
-        for (size_t i = 0; i < c.hqs.size(); ++i) {
+        for (bool his : {true, false}) for (size_t i = 0; i < c.hqs.size(); ++i) {        // his own armies first
             const Hq& q = c.hqs[i];
-            if (q.nation != g.nation || q.parent != parent || q.level < level) continue;
+            if (q.own != his || q.nation != g.nation || q.parent != parent || q.level < level) continue;
             const size_t at = rows.size();
             rows.push_back({int(i), depth});
             if (under(g, int(i)).empty()) { rows.resize(at); continue; }                         // dissolved, or not formed yet
@@ -621,11 +621,14 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     }
     const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 22 * s;
     const float line = !countries_ && !skies_ && !waters_ && aimsLine(g) ? step + 2 * s : 0;      // his aims, above the first army
-    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - (46 + kHud - 6) * s - line) / step));
-    if (rows.size() > most) rows.resize(most);
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
-    float tall = float(rows.size()) * step + line + (idle ? float(idle) * step + 18 * s : 0);
+    const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
+    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - (46 + kHud - 6) * s - line - below) / step)), all_ = rows.size();
+    armyTop_ = std::clamp(armyTop_, 0, all_ > most ? int(all_ - most) : 0);                            // more than there is room for: the wheel
+    rows.erase(rows.begin(), rows.begin() + armyTop_);
+    if (rows.size() > most) rows.resize(most);
+    float tall = float(rows.size()) * step + line + below;
     if (countries_) {                                           // as long as the list, as far as there is room
         int n = 0;
         for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
@@ -637,7 +640,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     army_ = {e, top, e + kWide * s, top + 46 * s + tall};
     const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
-    hots_.push_back({army_, {}, {}});
+    hots_.push_back({army_, {}, [this](int d) { armyTop_ -= d; }});
     const float x = army_.x0 + 12 * s;
     p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : waters_ ? "At sea" : c.nations[g.nation].name, 16);
     p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
@@ -681,8 +684,12 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             g.formations = {kStaff + h};
             if (again) { const Spot m = middle(g, under(g, h)); if (m.x != 0) g.lookAt(m.x, m.y, view > 1.2e6 ? 700e3 : 0); }
             sound::play(sound::Cue::Paper);
-        }, {}, "army:" + q.name});
+        }, [this](int d) { armyTop_ -= d; }, "army:" + q.name});
         y += step;
+    }
+    if (all_ > most) for (bool up : {true, false}) if (up ? armyTop_ > 0 : armyTop_ + int(most) < int(all_)) {        // a small arrow where there are more
+        const float ax = army_.x1 - 7 * s, ay = up ? army_.y0 + 40 * s + line : y - 6 * s, dy = (up ? -3.5f : 3.5f) * s;
+        p.t.line(ax - 4 * s, ay, ax, ay + dy, 1.6f * s, kFaint), p.t.line(ax, ay + dy, ax + 4 * s, ay, 1.6f * s, kFaint);
     }
     if (!idle) return;
     p.t.box(x, y + 3 * s, army_.x1 - 12 * s, y + 3 * s + l, kRule), p.sign(x, y + 15 * s, "Stand idle where you sent them", 11.5f, kFaint), y += 18 * s;
@@ -722,7 +729,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
             for (int h = one->hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].level < 3) small += (small.empty() ? "" : ", ") + c.hqs[size_t(h)].name;
             if (one->nation != g.nation) small = c.nations[one->nation].name;
             words = p.wrap(doing(g, *one), 13.5f, inner), held = one->held;
-            if (one->nation == g.nation && one->held && one->post >= 0 && c.ground->apart(one->cell, one->post) > 1) for (auto& q : p.wrap("Its place in the front " + at(near(g, c.ground->mapX(one->post), c.ground->mapY(one->post))) + " waits for it: L sends it back.", 13.5f, inner)) words.push_back(q);
+            if (one->nation == g.nation && one->held && one->post >= 0 && c.ground->apart(one->cell, one->post) > 1) for (auto& q : p.wrap("You took it out of the front " + at(near(g, c.ground->mapX(one->post), c.ground->mapY(one->post))) + ". L sends it back there, or to where the front is by then.", 13.5f, inner)) words.push_back(q);
             if (one->nation == g.nation && one->origin >= 0) for (auto& q : p.wrap("It came from " + bare(c.hqs[size_t(one->origin)].name) + ".", 13.5f, inner)) words.push_back(q);
             if (unfought(g, first)) for (auto& q : p.wrap("In touch with the enemy; not fought company by company.", 13.5f, inner)) words.push_back(q);
             if (const std::string who = standing(g, first); !who.empty()) for (auto& q : p.wrap(who, 13.5f, inner)) words.push_back(q);

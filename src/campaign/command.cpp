@@ -511,6 +511,7 @@ void Campaign::deploy(int index, const std::vector<int32_t>& line, Mission m, in
         int a = line[i], b = line[std::min(i + 1, line.size() - 1)];
         double t = line.size() > 1 ? (f - reach[i]) / (reach[i + 1] - reach[i]) : 0;
         int c = landing(int(std::lround(g.y(a) + (g.y(b) - g.y(a)) * t)) * g.w + int(std::lround(g.x(a) + (g.x(b) - g.x(a)) * t)), units[size_t(list[k].second)].nation);
+        if (hqs[size_t(index)].runs && units[size_t(list[k].second)].nation == player && c >= 0 && longWay(units[size_t(list[k].second)], c) && entrain(list[k].second, c)) continue;       // his order, far behind the front: the trains run for it
         send(units[size_t(list[k].second)], m, c, delay);
     }
 }
@@ -561,7 +562,12 @@ void Campaign::defend(int index) {
             q.plan = q.stance == Stance::Withdraw ? Hq::FallBack : q.stance == Stance::Halt ? Hq::Halt : Hq::Line, q.hold = hour;
             if (!q.running.line.empty() && q.stance != Stance::Delay) deploy(index, q.running.line, Mission::Withdraw, delay);
             else for (int i : mine) send(units[size_t(i)], Mission::Hold, units[size_t(i)].cell, delay);
-        } else for (int i : mine) if (Unit& u = units[size_t(i)]; (u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) send(u, Mission::Hold, u.cell, delay);
+        } else for (int i : mine) if (Unit& u = units[size_t(i)]; (u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) {
+            // Off a train that came no further, or late: the rest of the way to the line on foot.
+            int32_t to = u.cell;
+            if (u.mission == Mission::Reserve && q.stance == Stance::Hold) for (int32_t c : q.running.line) if (to == u.cell || g.metres(c, u.cell) < g.metres(to, u.cell)) to = c;
+            send(u, Mission::Hold, to != u.cell && g.apart(to, u.cell) > 3 ? to : u.cell, delay);
+        }
         if (q.stance != Stance::Delay || q.running.line.empty() || q.plan == Hq::FallBack) return;
         if ((shaken + turned) * 100 > field * 35 && hour > q.hold + 12) {
             q.plan = Hq::FallBack, q.objective = q.running.line.front(), q.hold = hour;

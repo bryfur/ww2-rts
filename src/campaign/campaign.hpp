@@ -792,6 +792,7 @@ private:
     void restore(const std::vector<int>& corps, const std::vector<int>& divisions);
     void emptied(int hq);
     void loosen(Unit& u);
+    bool longWay(const Unit& u, int cell) const;
     bool regrouped_ = false;                                    // he has put somebody under another staff: worked out by rebuild()
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp

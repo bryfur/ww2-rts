@@ -295,7 +295,7 @@ private:
     const std::vector<Stood>& stoodIdle(const app::Game&);
     std::vector<Stood> stoodThere_;
     std::vector<HollowPost> posts_;
-    int stoodAt_ = -1;
+    int stoodAt_ = -1, armyTop_ = 0;                            // the first row on the paper of the armies
     int32_t stoodOf_ = -1;
 
     // could.cpp: what he could begin by himself, U

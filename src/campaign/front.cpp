@@ -472,6 +472,7 @@ void Campaign::man(const std::vector<int>& staffs) {
             if (going >= kTrains) continue;                     // six hours from now
             if (entrain(m.unit, u.post)) { ++going; continue; }
         }
+        if (war(me) && longWay(u, u.post) && entrain(m.unit, u.post)) continue;           // and in war for whoever has days to walk: a reserve army on foot comes when it is over
         send(u, what, u.post, u.target == u.post || u.told ? 2 : settling(hqs[size_t(m.staff)], (nations[me].planHours + 1) / 2), true);
     }
     // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.

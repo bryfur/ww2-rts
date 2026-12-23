@@ -334,7 +334,7 @@ void Campaign::endStrike(int h, Hq::End why) {
         releaseHq(h), q.leave = Hq::Unsaid, come(h, Hq::Reached, q.name + " has stopped: there is no enemy " + (place(goal)[0] >= 'a' ? "" : "at ") + place(goal) + " any more.");
         return await(h);
     }
-    q.ended = why;
+    q.ended = why, q.stopped = false;
     const int delay = (nations[q.nation].planHours + 1) / 4;
     int near = 999;
     for (int i : goers(h)) if (Unit& u = units[size_t(i)]; u.inField() && !u.held) { near = std::min(near, ground->apart(u.cell, goal)); if (why != Hq::AtGoal) send(u, Mission::Hold, u.cell, delay, true); }

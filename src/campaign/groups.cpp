@@ -144,6 +144,10 @@ int Campaign::found(const std::vector<int>& list, const std::string& name) {
     if (h < 0) return -1;
     hqs[size_t(h)].parent = int16_t(group >= 0 ? group : -1);
     hqs[size_t(h)].settled = hour + kSettles;
+    // Led by its staff it does what the armies did it was taken from: an army of divisions that were to attack does not sit down.
+    int attack_ = 0;
+    for (int i : all) if (const int a = ends(units[size_t(i)].hq); a >= 0) attack_ += hqs[size_t(a)].stance == Stance::Attack ? 1 : -1;
+    if (attack_ > 0) hqs[size_t(h)].stance = Stance::Attack;
     hqs[size_t(h)].asked = hour;                                // he knows that it has no order yet
     hand(r.divisions, r.corps, h);
     say(Event::Note, player, cell, 1, hqs[size_t(h)].name + " is formed of " + std::to_string(all.size()) + (all.size() == 1 ? " division" : " divisions"), true).hq = h;

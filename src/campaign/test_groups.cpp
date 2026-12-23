@@ -102,8 +102,8 @@ int main(int argc, char** argv) {
             Campaign c = first;
             c.seed = first.seed + uint64_t(seed);
             for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == fr && c.hqs[h].level == 2) c.trust(int(h));
-            int army = -1, many = 0, came = -1, end = -1, deep = 999;
-            for (int n = 0; n < 400 * 24 && end < 0; ++n) {
+            int army = -1, many = 0, came = -1, end = -1, city = -1, lost = 0, there = -1;
+            for (int n = 0; n < 400 * 24 && end < 0 && !(came >= 0 && n > (came + 60) * 24); ++n) {
                 c.step();
                 if (c.pool().size()) c.give(c.pool(), -1);
                 if (n == 200 * 24 && how == 1) {                // March: of every army one division in five that has no enemy near
@@ -114,15 +114,15 @@ int main(int argc, char** argv) {
                     d.stance = Stance::Hold, d.line = {c.ground->step(c.ground->step(c.ground->step(reims, 4), 4), 4), c.ground->step(c.ground->step(c.ground->step(reims, 0), 0), 0)};
                     if (!c.direct(army, d)) printf("not told\n");
                 }
-                int near = 999;
-                for (auto& u : c.units) if (u.nation == de && u.inField() && u.state == State::Ready) near = std::min(near, c.ground->apart(u.cell, paris));
-                deep = std::min(deep, near);
+                for (auto& u : c.units) if (there < 0 && u.nation == de && u.inField() && c.ground->apart(u.cell, paris) <= 2) there = n / 24;
+                if (city < 0 && c.owner[size_t(paris)] == de) city = n / 24;
                 if (came < 0) for (auto& u : c.units) if (u.nation == de && u.inField() && c.law[size_t(u.cell)] == fr) { came = n / 24; break; }
                 if (c.nations[fr].fallen) end = n / 24;
             }
             int men = 0;
             for (auto& u : c.units) if (u.nation == fr && !u.gone_()) men += u.men;
-            printf("seed %d %-26s %d divisions; Germans in France %s, France's end %s, nearest to Paris %d km; French men left %d, German dead and wounded %d, tanks %d\n", seed, how ? "a reserve army at Reims" : "staffs' plans", many, came < 0 ? "never" : dateOf(first.hour / 24 + came).c_str(), end < 0 ? "not by October" : dateOf(first.hour / 24 + end).c_str(), deep * 8, men, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
+            for (int q : c.ground->landCells) lost += c.law[size_t(q)] == fr && c.owner[size_t(q)] == de;
+            printf("seed %d %-26s %d divisions; Germans in France %s; days from then: before Paris %d, in it %d, France's end %d; two months later %d squares of France lost, French men left %d, German dead and wounded %d, tanks %d\n", seed, how ? "a reserve army at Reims" : "staffs' plans", many, came < 0 ? "never" : dateOf(first.hour / 24 + came).c_str(), there < 0 ? -1 : there - came, city < 0 ? -1 : city - came, end < 0 ? -1 : end - came, lost, men, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
         }
         return 0;
     }
@@ -213,6 +213,19 @@ int main(int argc, char** argv) {
         for (auto& u : c.units) marked += u.origin >= 0;
         for (auto& q : c.hqs) marked += q.was != Hq::kNever || (q.own && (q.held || q.cell >= 0));
         check(!marked && again(c, 3), "and nothing is left of it but an empty line in the list", marked);
+    }
+    {   // Given to its staff: divisions that were to attack go on attacking, and their army has no legs of history's to go by.
+        Campaign c = begin("Germany", "1939-09-01");
+        const int tenth = staff(c, "10th Army");
+        std::vector<int> mine;
+        for (int i : below(c, tenth)) if (c.types[size_t(c.units[size_t(i)].type)].motorised) mine.push_back(i);
+        const int army = c.found(mine, "Panzer Group");
+        c.trust(army);
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2 && int(h) != army) c.trust(int(h));
+        hours(c, 8 * 24);
+        int in = 0;
+        for (int i : mine) in += c.law[size_t(c.units[size_t(i)].cell)] == id(c, "Poland");
+        check(mine.size() > 4 && in * 4 >= int(mine.size()) * 3 && c.hqs[size_t(army)].plan != Hq::Line, "by its staff's plan the new army of fast divisions attacks: of them in Poland after eight days", in);
     }
     {   // One division after another taken from an army until it has none: its order ends, nobody is sent to it, it asks nothing; and they come back.
         Campaign c = begin("Germany", "1939-09-01");

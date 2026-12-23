@@ -60,7 +60,16 @@ expect turn back
 key space
 through 420:00
 clear
+# The armies on quiet fronts have asked meanwhile, and that takes the division out of his hand.
+try @lull:done
+wait 0.3
+click @army:Aldershot_Command
+wait 0.5
+click @member:1st_Infantry_Division
+look 0.0:50.4 420000
+wait 1
 click @button:Move
+wait 0.3
 click 632 588
 expect division 1st Infantry Division: By sea to
 key space

@@ -9,7 +9,7 @@ click @decide:yes
 wait 0.5
 key 4
 key space
-orders 300:00 wait
+orders 124:00 wait
 key 3
 key space
 meet @lull:done

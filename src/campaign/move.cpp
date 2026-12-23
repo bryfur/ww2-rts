@@ -230,16 +230,8 @@ std::vector<int32_t> Campaign::lines(uint8_t n) const {
     return part;
 }
 
-Reply Campaign::entrain(int i, int cell, const std::vector<int32_t>* lines) {
-    Reply r;
-    auto no = [&](Answer a) { r.answer = a; return r; };
-    if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return no(Answer::Gone);
-    if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
-    Unit& u = units[size_t(i)];
+Answer Campaign::train(const Unit& u, int cell, const std::vector<int32_t>* lines, int& a, int& b, std::vector<int32_t>& p) const {
     const Ground& g = *ground;
-    if (u.state == State::Mobilising) return no(Answer::Mobilising);
-    if (u.state == State::Away) return no(Answer::InBattle);
-    if (u.train != Rail::None) return no(Answer::OnTrain);
     // The nearest station that can load it, and the nearest to where it is going; or the next one, where that lies on a line of its own.
     auto stations = [&](int c, size_t most) {
         std::vector<int> all;
@@ -252,10 +244,22 @@ Reply Campaign::entrain(int i, int cell, const std::vector<int32_t>* lines) {
         return all;
     };
     const std::vector<int> from = stations(u.cell, 3), to = stations(cell, 6);
+    a = b = -1;
+    for (size_t k = 0; k < from.size() && b < 0; ++k) for (size_t m = 0; m < to.size() && b < 0; ++m) if (from[k] != to[m] && (!lines || ((*lines)[size_t(from[k])] && (*lines)[size_t(from[k])] == (*lines)[size_t(to[m])])) && lineTo(from[k], to[m], u.nation, p)) a = from[k], b = to[m];
+    return b < 0 ? Answer::NoRail : Answer::Yes;
+}
+Reply Campaign::entrain(int i, int cell, const std::vector<int32_t>* lines) {
+    Reply r;
+    auto no = [&](Answer a) { r.answer = a; return r; };
+    if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return no(Answer::Gone);
+    if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
+    Unit& u = units[size_t(i)];
+    if (u.state == State::Mobilising) return no(Answer::Mobilising);
+    if (u.state == State::Away) return no(Answer::InBattle);
+    if (u.train != Rail::None) return no(Answer::OnTrain);
     int a = -1, b = -1;
     std::vector<int32_t> p;
-    for (size_t k = 0; k < from.size() && b < 0; ++k) for (size_t m = 0; m < to.size() && b < 0; ++m) if (from[k] != to[m] && (!lines || ((*lines)[size_t(from[k])] && (*lines)[size_t(from[k])] == (*lines)[size_t(to[m])])) && lineTo(from[k], to[m], u.nation, p)) a = from[k], b = to[m];
-    if (b < 0) return no(Answer::NoRail);
+    if (const Answer no_ = train(u, cell, lines, a, b, p); no_ != Answer::Yes) return no(no_);
     const Unit was = u;
     u.nextTarget = -1, u.target = b, u.assault = -1, u.next = -1, u.gone = 0, u.mission = Mission::Reserve, u.train = Rail::Marching;
     if (a != u.cell && !route(u, a, true)) { u = was; return no(Answer::NoWay); }
@@ -264,11 +268,15 @@ Reply Campaign::entrain(int i, int cell, const std::vector<int32_t>* lines) {
     return r;
 }
 
+// A full infantry division filled 60 to 70 trains; one with the men of peace so many fewer.
+int Campaign::trainsFor(const Unit& u) const {
+    const Type& t = types[size_t(u.type)];
+    const int all = std::max(6, (t.men + t.horses) / 330 + t.trucks / 40 + t.tanks / 10);
+    return cadre(u) ? std::max(6, all * u.men / std::max(1, u.start)) : all;
+}
 void Campaign::ride(Unit& u) {
     const int i = int(&u - units.data());
-    const Type& t = types[size_t(u.type)];
-    // A full infantry division filled 60 to 70 trains; one ramp loads about two an hour.
-    const int load = std::max(6, (t.men + t.horses) / 330 + t.trucks / 40 + t.tanks / 10);
+    const int load = trainsFor(u);                              // one ramp loads about two an hour
     switch (u.train) {
         case Rail::Marching:
             if (!ground->rail[size_t(u.cell)] || track[size_t(u.cell)] < 100) { u.train = Rail::None; return; }

@@ -184,7 +184,7 @@ void Ui::drawFronts(Paint& p, app::Game& g) {
     auto held = [&](int h) { return std::any_of(hand.begin(), hand.end(), [&](auto& w) { return w.hq == h; }); };
     auto alike = [](const Directive& a, const Directive& b) { return a.against == b.against && a.from == b.from && a.to == b.to; };
     std::vector<int> done;
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.painted(c.hqs[h])) {
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.painted(c.hqs[h]) && c.hqs[h].running.against) {
         const Directive& d = c.hqs[h].running;
         if (std::any_of(done.begin(), done.end(), [&](int k) { return alike(c.hqs[size_t(k)].running, d); })) continue;
         done.push_back(int(h));

@@ -17,7 +17,7 @@ states::View Campaign::view() const {
     v.day = hour / 24;
     std::vector<int64_t> soon(kNations), all(kNations);
     for (auto& u : units) if (!u.gone_()) {
-        const int64_t m = u.state == State::Mobilising ? std::max(u.men, u.start * 9 / 10) : u.men;
+        const int64_t m = u.state == State::Mobilising || u.afoot ? std::max(u.men, u.start * 9 / 10) : u.men;
         // Who has not been called could still be there in thirty days, if his wave can.
         bool can = u.ready <= hour + 30 * 24;
         if (u.ready >= kNever && u.wave >= 0) { int w = 0; for (auto& q : waves) if (q.nation == u.nation && w++ == u.wave) can = q.last <= 60; }
@@ -27,6 +27,7 @@ states::View Campaign::view() const {
     }
     int whole[kNations] = {}, taken[kNations] = {};
     for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
+    for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
     for (size_t p = 0; p < k.nation.size(); ++p) {
         const uint8_t n = k.nation[p];
         states::Side& s = v.side[p];

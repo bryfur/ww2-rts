@@ -172,6 +172,12 @@ struct Unit {                                                   // a division, o
     std::vector<int32_t> path;                                  // squares, next last
     std::vector<Post> been;                                     // the last at the back; empty only before the first record()
     std::vector<Place> stood;                                   // at the end of its last battle, until it has settled down after it or marched away
+    // In peace, once the player has moved it: station.cpp. Saved in a part of their own, and only if there is anything of it.
+    bool afoot = false;                                         // out of its barracks with the men it has in peace: on the way to another garrison, or on a front. Its reservists come to it when they are called
+    bool lodged = false;                                        // he has given it a garrison of its own while its army held a front: that leaves it there
+    bool tents = false;                                         // no barracks where its garrison is now
+    int32_t district = -1;                                      // where its garrison was before he moved it, and its reservists live; -1: it is there
+    int32_t bound = -1, leaves = 0;                             // the garrison it is to have, and the hour it sets out
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
 };
@@ -250,6 +256,9 @@ struct Hq {
     int32_t since = -1, due = -1, cost = 0;                     // of the task: the hour it began, the hour its staff promised, men lost since
     int32_t near = 999, nearAt = -1;                            // the closest it has come to its goal, in squares, and when
     std::string said;                                           // what it has to say to him, one or two sentences
+    // An attack he has signed in peace on somebody's land: station.cpp. It begins with that war, once most of its divisions have their men.
+    bool prepared = false;
+    Directive plan_;
 };
 
 // What a nation knows of a foreign division. Only sightings() should be shown to a player: it hides what is not known.
@@ -341,7 +350,7 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, OnShip, Worn, Empty, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, OnShip, Worn, Empty, Local, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
@@ -564,6 +573,7 @@ public:
     // By rail. lines: of lines(its nation), for whoever asks for many at once; a search that finds no way goes over the whole network.
     Reply byRail(int unit, int cell);                           // by the player's order: it stays there, whatever its staff holds
     Reply entrain(int unit, int cell, const std::vector<int32_t>* lines = nullptr);
+    Answer train(const Unit& u, int cell, const std::vector<int32_t>* lines, int& from, int& to, std::vector<int32_t>& way) const;       // from which station to which
     std::vector<int32_t> lines(uint8_t nation) const;           // [square]: which of the networks that nation can run trains on, 0: none. As things stand now
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
     // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
@@ -579,7 +589,7 @@ public:
     std::vector<std::vector<int32_t>> stretch(uint8_t nation, const Directive& d) const;
     FrontView front(int hq) const;                              // of all armies that hold the same one; empty if this one holds none
     uint64_t whom(uint8_t nation, const Directive& d) const;    // before whom that front stands today: between two places of a border whoever is there, the enemy too
-    bool painted(const Hq& q) const;
+    bool painted(const Hq& q) const;                            // in peace a line he has drawn is manned too
     bool mans(int hq, const Unit& u) const;                     // a division of that staff's front: not one of a corps he leads himself, nor one that is away from it
     // player.cpp: a new army of the player's, empty. Its index, or -1. What follows from the list of staffs is made anew at once.
     int raise(uint8_t nation, const std::string& name, int cell);
@@ -638,6 +648,23 @@ public:
     Reply approve(int hq, const Hq::Option& o);                 // one of Hq::options, as it is or with other squares in it
     void releaseHq(int hq);                                     // back to its staff and what that had in mind
     std::vector<Hq::Option> weigh(int hq) const;                // the options as they are now
+    // ---- His army in peace (station.cpp). Nothing of it is there, nor in the save, before he has moved somebody.
+    // Another garrison for a division: as it is, by rail if it is far, and from then on its reservists come to it there. considerStation() says how long.
+    bool cadre(const Unit& u) const { return u.peace > 0 && ((u.home && u.state == State::Mobilising) || u.afoot); }        // has only the men of peace
+    Reply considerStation(int unit, int cell) const;
+    Reply station(int unit, int cell, int wait = 0);            // wait: hours before it sets out
+    std::vector<int32_t> lodgings(const std::vector<int>& units, int cell) const;            // a square for each of them about that place, garrison towns first; -1: none
+    bool barracksAt(int cell) const;                            // some division of peace has or had its garrison there
+    bool displaced(const Unit& u) const { return u.district >= 0 || u.bound >= 0; }
+    int trainsFor(const Unit& u) const;                         // as ride() loads it
+    int wagons(const Unit& u) const { return 600 * std::max(1, u.men) / std::max(1, u.start); }        // a day under way, as the economy counts them
+    int behind(const Unit& u, int cell) const;                  // hours its reservists would need to a place, later than at home
+    float battalions(const std::vector<int>& staffs, int upTo) const;      // fit to fight, when all up to that wave have been called up; -1: as they are
+    // Who would see so many divisions at his border: those that come from elsewhere, tenths of divisions there now and with these (unit, square) too.
+    struct Witness { uint8_t nation = 0; int now = 0, then = 0; bool covers = false; };        // covers: enough for him to call up his covering troops
+    std::vector<Witness> witnesses(const std::vector<std::pair<int, int32_t>>& more) const;
+    struct Cover { uint8_t nation = 0; bool on = false; int32_t size = 0, since = -1, gone = -1; };          // what a neighbour sees of it: tenths of divisions; since when that is enough, and since when no more; he has answered it
+    std::vector<Cover> covers;
     // The player's armies wait for him (waits.cpp): without a word of his an army of his country holds what it has, and asks once when it has something to ask. Only a
     // game with a player sets it; wars without one are what they were, and so are everybody else's armies. Orders of his (direct, approve) count as ever.
     bool waits = false;                                         // set by setWaits() alone
@@ -721,6 +748,15 @@ public:
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
 
 private:
+    // station.cpp
+    void stationed();                                           // hourly, if anybody is out
+    void setOut(int unit);                                      // out of its barracks
+    void travel(int unit, int cell);
+    void settle(int unit);
+    void noticed();                                             // daily: what the neighbours see
+    void answerMass(Cover& k);
+    void begins();                                              // attacks prepared in peace
+    bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp
     void rebuild();
     void history();
@@ -834,6 +870,7 @@ private:
     void peacetime(uint8_t by, uint8_t of);
     void pact();
     void fronts();
+    bool comes(const Unit& u) const;
     void leaveFront(const std::vector<int>& staffs);            // it is gone
     void man(const std::vector<int>& staffs);
     FrontView shared(const std::vector<int>& staffs) const;

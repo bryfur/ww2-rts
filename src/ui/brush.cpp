@@ -173,8 +173,8 @@ bool Ui::signHand(app::Game& g) {
         if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are signed.";
         const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
         if (sent.size() > 1 && front) what = sentence(g, orders[0].second);
-        const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return !o.second.against; }));        // a front is manned at once, in peace too
-        if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with the war." : " The attack begins with the war.";
+        const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return o.second.stance == Stance::Attack; }));        // a front is manned at once, in peace too
+        if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with that war." : " The attack begins with the war.";
         news_.push_back({c.hour, who + ": " + what, 0, 1, true, {at.x / double(sent.size()), at.y / double(sent.size())}});
     }
     if (!why.empty()) refusal_ = capital(why), refusedAt_ = -1;
@@ -302,8 +302,10 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     for (size_t i = 0; i < who.size(); ++i) { const Share* now = live(who[i].hq); const Directive d = now ? now->order : directive(g, who[i].hq); if (!i) held = d; front &= d.stance == Stance::Hold && d.against && d.against == held.against && d.from == held.from && d.to == held.to; }
     if (!one) for (auto& k : who) { const Painted* q = paintedFor(g, k.hq); all &= q && (!one || q == one), one = q ? q : one; pencil |= pencils_.count(k.hq) > 0; }
     const auto words = p.wrap(front ? sentence(g, held) : all && one && one->kind != Stroke::Arrow ? stretch(g, *one) : pencil ? "Each has its own order." : "Draw with X where they shall attack, with C a line, with Z the front they shall hold.", 13.5f, w - 24 * s);
-    const size_t most = size_t(std::max(1.0f, (p.v.h * 0.62f / s - 116 - float(words.size()) * 16) / 35)), show = std::min(who.size(), most);
-    const float h = (52 + float(words.size()) * 16 + 12 + float(show) * 35 + (show < who.size() ? 18 : 0) + 42) * s;
+    std::vector<std::string> thin;                              // in peace: how many men that is, and who sees it
+    if (front) { std::vector<int> staffs; for (auto& k : who) staffs.push_back(k.hq); for (auto& t : thinness(g, staffs, held)) for (auto& q : p.wrap(t, 12.5f, w - 24 * s)) thin.push_back(q); }
+    const size_t most = size_t(std::max(1.0f, (p.v.h * 0.62f / s - 116 - float(words.size() + thin.size()) * 16) / 35)), show = std::min(who.size(), most);
+    const float h = (52 + float(words.size()) * 16 + float(thin.size()) * 15 + 12 + float(show) * 35 + (show < who.size() ? 18 : 0) + 42) * s;
     slip_ = {x1 - w, y1 - h, x1, y1};
     const Laid laid = lay(p, 6);
     p.sheet(slip_, 6);
@@ -313,6 +315,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 52 * s;
     for (auto& t : words) p.type(x, y, t, 13.5f, pencil ? kBlue : kInk), y += 16 * s;
+    for (auto& t : thin) p.sign(x, y, t, 12.5f, kFaint), y += 15 * s;
     y += 4 * s;
     for (size_t i = 0; i < show; ++i) {
         const Hq& q = c.hqs[size_t(who[i].hq)];
@@ -325,8 +328,8 @@ void Ui::handSheet(Paint& p, app::Game& g) {
             const Reply a = c.consider(who[i].hq, d);
             if (!a) then = campaign::words(a.answer), bad = true;
             else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "with its staff in " + hours(a.arrives);
-            if (a && !c.war(g.nation) && !d.against) then = "it begins with the war";
-        } else then = q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.against ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
+            if (a && !c.war(g.nation) && d.stance == Stance::Attack) then = "it begins with that war";
+        } else then = q.prepared ? q.held ? "holds, and for the war: " + c.place(q.plan_.objective) : "prepared, it begins with that war" : q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
         p.t.box(x, y - 9 * s, r, y - 9 * s + l, kRule);
         const Rect row{slip_.x0 + 5 * s, y - 8 * s, x1 - 5 * s, y + 25 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));

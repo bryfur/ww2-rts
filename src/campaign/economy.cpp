@@ -157,7 +157,8 @@ void Campaign::account(Country& home) {
             u.ready = hour + 24 * std::max(4, e.daysLeft(u.formation));
             continue;
         }
-        if (u.home) { away += u.start - u.men; continue; }      // on leave: nobody is missing, and nothing is burnt
+        if (u.state == State::OnTrain && cadre(u)) d.front[f].trains += wagons(u);
+        if (u.home || u.afoot) { away += u.start - u.men; continue; }      // on leave: nobody is missing, and nothing is burnt
         d.front[f].men += u.start - u.men;
         load[f] += shellLoad(t) / 2, tankful[f] += fuelLoad(t) / 2;
         if (u.state == State::OnTrain) d.front[f].trains += 600;
@@ -223,7 +224,7 @@ void Campaign::account(Country& home) {
     }
     if (s.cadre > named) {
         int64_t all = 0;
-        auto gives = [&](const Unit& u) { return u.nation == home.nation && u.formation >= 0 && u.inField() && u.state == State::Ready && u.experience >= 450 && u.men * 10 > u.start * 7; };
+        auto gives = [&](const Unit& u) { return u.nation == home.nation && u.formation >= 0 && u.inField() && u.state == State::Ready && u.experience >= 450 && u.men * 10 > u.start * 7 && !u.afoot; };
         for (auto& u : units) if (gives(u)) all += u.men;
         for (auto& u : units) if (gives(u)) {
             const int64_t n = std::min<int64_t>(u.men / 20, (s.cadre - named) * u.men / all);
@@ -270,7 +271,7 @@ void Campaign::account(Country& home) {
             continue;
         }
         const Type& t = types[size_t(u.type)];
-        if (!quiet || u.cut || u.home || u.state == State::Mobilising) continue;
+        if (!quiet || u.cut || u.home || u.afoot || u.state == State::Mobilising) continue;
         const int wantTanks = t.tanks * u.start / std::max(1, t.men) - u.tanks - u.broken, wantGuns = t.guns * u.start / std::max(1, t.men) - u.guns;
         const int newTanks = int(std::clamp<int64_t>(std::min<int64_t>(wantTanks, home.tanks / 1000), 0, t.tanks / 10 + 1)), newGuns = int(std::clamp<int64_t>(std::min<int64_t>(wantGuns, home.guns / 1000), 0, t.guns / 10 + 1));
         u.tanks = int16_t(u.tanks + newTanks), u.guns = int16_t(u.guns + newGuns);

@@ -32,6 +32,7 @@ Directive Ui::directive(const app::Game& g, int hq) const {
     if (auto it = pencils_.find(hq); it != pencils_.end()) return it->second;
     const Hq& q = g.war->hqs[size_t(hq)];
     if (q.held) return q.order;
+    if (q.prepared) return q.plan_;                             // of peace, for the war it waits for
     Directive d;
     d.stance = q.stance;
     if (q.plan == Hq::Drive || q.plan == Hq::Trap || q.plan == Hq::Broad || q.plan == Hq::Strike) d.stance = Stance::Attack, d.objective = q.objective;
@@ -135,10 +136,13 @@ bool Ui::sign(app::Game& g) {
     Campaign& c = *g.war;
     Reply r;
     std::string what;
+    bool begins = false;                                        // with the war, and not before
     if (auto it = pencils_.find(h); it != pencils_.end()) {
+        const bool attack = it->second.stance == Stance::Attack;
         catchUp(g, h, it->second);
         r = c.direct(h, it->second), what = sentence(g, it->second);
         if (r) pencils_.erase(it), undo_.clear();
+        begins = !c.war(g.nation) && attack;
     } else if (course_ >= 0 && courseOf_ == h) {
         r = c.approve(h, courseCopy_), what = courseCopy_.name + ".";
         if (r) course_ = -1;
@@ -146,7 +150,7 @@ bool Ui::sign(app::Game& g) {
     if (!r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1; return true; }
     sound::play(sound::Cue::Stamp);
     const Base b = base(g, h);
-    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (c.war(g.nation) || c.hqs[size_t(h)].order.against ? "" : " It begins with the war."), 0, 1, true, b.at});
+    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins with that war." : ""), 0, 1, true, b.at});
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }
@@ -154,6 +158,7 @@ bool Ui::sign(app::Game& g) {
 // ---- Divisions -----------------------------------------------------------------------------------------------------
 void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
     Campaign& c = *g.war;
+    if (m != Mission::Attack && lodge(g, at)) return;           // in peace: another garrison, on a slip of its own
     const int cell = c.ground->cellAt(at.x, at.y);
     int sent = 0, asked = 0;
     std::string sea;
@@ -330,7 +335,7 @@ void Ui::drawDivisions(Paint& p, app::Game& g) {
         const Unit& u = c.units[i];
         if (u.nation != g.nation || u.gone_() || u.cell < 0) continue;
         const bool chosen = std::find(g.formations.begin(), g.formations.end(), int(i)) != g.formations.end();
-        if (!chosen && !u.held) continue;
+        if (!chosen && !u.held && u.bound < 0) continue;
         const Spot from = spot(g, u.cell);
         auto way = [&](int to, Mission m, bool coming) {
             if (to < 0 || to == u.cell) return;
@@ -342,6 +347,7 @@ void Ui::drawDivisions(Paint& p, app::Game& g) {
             if (chosen && attack) p.stroke(p.ring(o, 6e3, 6e3), 1.6f * s, 1.6f * s, {alpha(kBlue, a), alpha(kHalo, 0.6f), 1.2f * s, 0, false});
             if (chosen && coming) { const Pixel q = p.at(o); label(p, {{q.x, q.y + 26 * s, q.ok}, {q.x, q.y - 18 * s, q.ok}}, clock((c.hour + u.nextIn) * 60.0), kBlue, true); }
         };
+        if (u.bound >= 0) { way(u.bound, Mission::Reserve, false); continue; }          // to another garrison
         way(u.target, u.mission, false), way(u.nextTarget, u.nextMission, true);
     }
 }
@@ -378,7 +384,8 @@ void Ui::drawWar(Paint& p, app::Game& g) {
             p.drawn = 1;
         }
     }
-    drawCourses(p, g), drawDivisions(p, g);
+    for (size_t h = 0; h < c.hqs.size() && plans_ != 2 && !skies_; ++h) if (const Hq& q = c.hqs[h]; q.prepared && q.held && !pencils_.count(int(h)) && q.nation == g.nation) drawDirective(p, g, int(h), q.plan_, 1, false);         // behind its front, for the war
+    drawCourses(p, g), drawDivisions(p, g), drawLodge(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));
         if (q.ok) for (float w : {4.5f, 2.2f}) p.cross(q.x, q.y, 7 * p.s, w * p.s, alpha(w > 3 ? kHalo : kRed, k.hours > 0 ? 0.45f : 1));
@@ -440,6 +447,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     const auto words = p.wrap(drawn && drawn->kind == Stroke::Goal && drawn->parts.size() == 1 ? stretch(g, *drawn) : sentence(g, d), 13.5f, inner);
     // What the player should know before he signs, or while the order travels.
     std::string note;
+    const bool attack = d.stance == Stance::Attack;
     bool bad = false;
     if (changed) {
         const Reply r = c.consider(h, d);
@@ -448,13 +456,15 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
             note = "With its staff in " + hours(r.arrives) + ".";
             if (r.march > 0) note += " " + capital(hours(r.march)) + " on the march.";
             if (r.odds > 0) note += " " + capital(odds(r.odds)) + ".";
-            if (!c.war(g.nation) && !d.against) note += " It begins with the war.";
+            if (!c.war(g.nation) && attack) note += " It begins with that war, once most of its men are there.";
         }
     } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
     else if (q.chosen.plan != Hq::None && c.hour < q.chosenUntil) note = "Approved: " + q.chosen.name + ".";       // it goes on until that is done, four days at most
-    else note = q.held ? c.war(g.nation) || d.against ? "By your order." : "By your order, when the war comes." : c.rests(h) && c.war(g.nation) ? "It waits for your orders." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    else note = q.prepared && !q.held ? "Prepared: it begins with that war." : q.held ? c.war(g.nation) || !attack ? "By your order." : "By your order, when the war comes." : c.rests(h) && c.war(g.nation) ? "It waits for your orders." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    for (auto& t : thinness(g, {h}, d)) note += " " + t;
+    if (q.prepared && q.held && !changed) note += " Prepared for the war: " + sentence(g, q.plan_);
     const auto notes = p.wrap(note, 12.5f, inner);
-    const bool attack = d.stance == Stance::Attack, lines = lined(d.stance);
+    const bool lines = lined(d.stance);
     const float h1 = (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + 26 + 38) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - h1, x1, y1};

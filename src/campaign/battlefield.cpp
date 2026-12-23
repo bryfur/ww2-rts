@@ -82,7 +82,7 @@ std::vector<std::pair<const char*, int>> needs(const campaign::Type& t) {
 
 std::vector<Quarter> quartersOf(const Layout& l, const Campaign& c, int unit) {
     const campaign::Unit& u = c.units[size_t(unit)];
-    if (const auto it = l.quarters.find(u.id); it != l.quarters.end()) return it->second;
+    if (const auto it = l.quarters.find(u.id); it != l.quarters.end() && u.district < 0) return it->second;         // while it lives there
     const int at = u.camp >= 0 ? u.camp : u.cell;
     if (at < 0) return {};
     const double x = c.ground->mapX(at), y = c.ground->mapY(at);

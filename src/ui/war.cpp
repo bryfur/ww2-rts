@@ -308,7 +308,7 @@ int Ui::counterAt(const app::Game& g, float x, float y) const {
     return -1;
 }
 bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
-    if (tool_ == Tool::WarAttack || tool_ == Tool::WarLine) {   // with a tool in hand both buttons paint
+    if (tool_ == Tool::WarAttack || tool_ == Tool::WarLine || tool_ == Tool::WarFront) {   // with a tool in hand both buttons paint
         Spot at;
         if (!drawing_ && v.pick(x, y, at.x, at.y)) paintBegin(g, at);
         return true;
@@ -345,6 +345,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
             if (cell < 0) { refusal_ = "No land there", refusedAt_ = -1; return true; }
             remember();
             Directive& d = pencil(g, h);
+            d.against = 0, d.from = d.to = -1;                  // another order than the front it held
             if (enemy) { const double wide = width(g, d); d.stance = Stance::Attack, d.objective = cell, d.axis.clear(), d.line.clear(), bounds(g, h, d, wide); }
             else {
                 const Base b = base(g, h);
@@ -452,6 +453,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         return true;
     case SDLK_RETURN: if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true; return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
     case SDLK_X: if (inHand(g).empty()) return false; tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; return true;
+    case SDLK_Z: if ((mod_ & SDL_KMOD_SHIFT) || inHand(g).empty()) return false; tool_ = tool_ == Tool::WarFront ? Tool::None : Tool::WarFront; return true;       // Shift: back to where he was
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
     case SDLK_M: case SDLK_T: case SDLK_H: {
         bool any = false;

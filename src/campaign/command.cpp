@@ -35,6 +35,7 @@ void Campaign::command() {
         Hq& q = hqs[h];
         if (q.orderIn > 0) --q.orderIn;
         if (q.orderIn == 0) arriveOrder(int(h));
+        if (painted(q)) continue;                               // a front the player has given it: front.cpp, also in peace
         if (!war(q.nation) || q.level > 2 || nations[q.nation].fallen) continue;
         if (q.level == 1 && !q.runs) {                          // a corps under an army is that army's business, unless the player took it
             bool army = false;
@@ -55,6 +56,7 @@ void Campaign::command() {
         else if (course ? q.chosen.plan == Hq::Drive || q.chosen.plan == Hq::Trap || q.chosen.plan == Hq::Broad || q.chosen.plan == Hq::Halt : q.stance == Stance::Attack || q.stance == Stance::Demonstrate) attack(int(h));
         else defend(int(h));
     }
+    fronts();
     if (hour % 24 == 2) reserves();
     if (hour % 6 == 5) guards();
     deliver();                                                  // orders without delay, on the first morning
@@ -747,6 +749,7 @@ void Campaign::drill(int i) {
         for (int d = 0; d < 8 && !leaving; ++d) {
             int c = g.step(u.cell, d);
             if (c < 0 || fear_[u.nation][size_t(c)] <= 0 || cost(u, u.cell, d) < 0) continue;
+            if (!attacking && u.post >= 0) continue;            // at a post it holds; the counter-attack is for others
             if (!attacking && enemies(u.nation, law[size_t(c)])) continue;                 // holding does not mean crossing the border
             if (attacking && u.target >= 0 && g.apart(c, u.target) > g.apart(u.cell, u.target) + 1 && c != u.assault) continue;       // behind it: somebody else's
             float with = 0;

@@ -96,7 +96,7 @@ Reply Campaign::order(int i, Mission m, int cell) {
     if (!r) return r;
     Unit& u = units[size_t(i)];
     if (u.train == Rail::Marching) u.train = Rail::None, u.path.clear();
-    u.held = true;
+    u.held = true, u.fresh = -1;
     u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives), u.nextTold = true;
     return r;
 }
@@ -109,7 +109,7 @@ Reply Campaign::byRail(int i, int cell) {
 void Campaign::release(int i) {
     if (i < 0 || size_t(i) >= units.size()) return;
     Unit& u = units[size_t(i)];
-    u.held = u.told = u.nextTold = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
+    u.fresh = -1, u.held = u.told = u.nextTold = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
     for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2) hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour + 1);
 }
 
@@ -178,13 +178,15 @@ Reply Campaign::direct(int h, const Directive& d) {
     }
     Hq& q = hqs[size_t(h)];
     if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
-    q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {}, q.options.clear();
+    q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
+    if (d.against) q.options.clear();
     // A front of his takes it out of what his country was gathering elsewhere.
     if (d.against) for (auto& a : deployments) for (size_t k = a.hqs.size(); k-- > 0;) if (a.hqs[k] == h) {
         a.hqs.erase(a.hqs.begin() + long(k));
         if (k < a.place.size()) a.place.erase(a.place.begin() + long(k));
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.train == Rail::None) u.detached = 0;
     }
+    if (waits && q.nation == player) q.leave = Hq::Unsaid, q.asked = std::max(q.asked, hour), begun(q, r.march ? (r.arrives + r.march + 23) / 24 : 0);
     return r;
 }
 
@@ -235,6 +237,7 @@ void Campaign::releaseHq(int h) {
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
     q.held = q.asks = q.runs = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
+    if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0);        // whoever is given back to his staff is led by it
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
     for (Unit& u : units) if (!u.held && (u.told || u.nextTold)) {
         bool under = false, led = false;
@@ -261,6 +264,14 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
         if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
     }
     Hq& q = hqs[size_t(h)];
+    if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up
+        if (q.held) releaseHq(h);
+        const int time = o.plan == Hq::Broad ? 5 : o.plan == Hq::Halt ? 3 : o.days;
+        q.leave = Hq::ByCourse, q.asked = std::max(q.asked, hour), q.chosen = o, q.until = hour, q.plan = Hq::None, begun(q, time);
+        if (o.plan == Hq::Strike || o.plan == Hq::FallBack) q.hold = hour - 48;
+        q.chosenUntil = hour + 24 * (o.plan == Hq::Broad || o.plan == Hq::Halt ? time : o.plan == Hq::Trap ? std::max(6, o.days * 2) : 40);
+        return r;
+    }
     q.chosen = o, q.chosenUntil = hour + 96, q.until = hour;    // a plan is good for four days at most, then the staff asks again
     return r;
 }

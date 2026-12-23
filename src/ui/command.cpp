@@ -378,7 +378,7 @@ void Ui::drawWar(Paint& p, app::Game& g) {
             p.drawn = 1;
         }
     }
-    drawDivisions(p, g);
+    drawCourses(p, g), drawDivisions(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));
         if (q.ok) for (float w : {4.5f, 2.2f}) p.cross(q.x, q.y, 7 * p.s, w * p.s, alpha(w > 3 ? kHalo : kRed, k.hours > 0 ? 0.45f : 1));

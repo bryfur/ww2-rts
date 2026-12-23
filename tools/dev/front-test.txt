@@ -73,20 +73,22 @@ look 3.4:50.4 260000
 wait 0.5
 shot front4
 # Two divisions of the line are taken out by hand: their neighbours take over, the reserve goes in, and nobody else marches.
-key Escape
+try @pool:later
+click 330 660
+wait 0.3
 click @division:1st_Motorised_Infantry_Division
-keydown shift
-click @division:51st_Infantry_Division
-keyup shift
 wait 0.3
 shot front5
 key m
 click 420 560
+expect division 1st Motorised Infantry Division: go to
 wait 0.5
 key 4
 key space
 days 480:00
-key Escape
+try @pool:later
+click 330 660
+wait 0.3
 click @army:1st_Army
 keydown shift
 click @army:2nd_Army
@@ -94,7 +96,9 @@ keyup shift
 wait 0.5
 shot front6
 # One of the two alone, let go and brought back with a click on the front: it joins it as it is, and the slip offers no plans of its staff.
-key Escape
+try @pool:later
+click 330 660
+wait 0.3
 click @army:2nd_Army
 wait 0.3
 key l

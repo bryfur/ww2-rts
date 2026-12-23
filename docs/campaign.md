@@ -280,7 +280,7 @@ program: refused, and what is running stays as it is.
 
 **In war**
 - A front between two places (`from`, `to`; what the interface always sets) runs before whoever is there: `whom()` adds everybody we fight to `against`. The Belgian border is held against Germans who have come through Belgium, and stays where it is when Belgium becomes an ally. The two places go with the front, in `running` and in every `order` that names the same one, also of an army that is still to join. They keep to their side: forward and back count a third (`aside()`), or a deep advance would pull both to one flank.
-- When both places would have to jump more than twenty squares (`kLost`), or there is no such border any more, the front is over: `leaveFront()` halts them and says so once. Without that an army marched from fallen Poland to the Rhine.
+- When both places would have to jump more than twenty squares (`kLost`), or there is no such border any more, the front is over: `leaveFront()` halts them and says so once; where the player's armies wait for him they ask for new orders. Without that an army marched from fallen Poland to the Rhine.
 - Who has lost his post takes the nearest free place, at most six squares along the front and never past a neighbour who has kept his; with no room he becomes a reserve there. Who was thrown out of it (cohesion under 600) gathers himself where he stopped before he goes back.
 - A finger of conquered land one square wide is no front (`finger` in `border()`): without that whole armies gave up their trenches on both sides of a column's road.
 - Whoever is shut in keeps his post for a day (`joined`), and is told of; then `drill()` has him, as everybody else. The line closes before him.

@@ -127,6 +127,7 @@ void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
     skies_ = waters_ = tonight_ = couldOpen_ = false, couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
+    ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
     aimsBegin(g);
@@ -176,8 +177,12 @@ void Ui::hear(app::Game& g, const Event& e) {
         n.mark = 1, kind = OrderDone;
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
-    case Event::Asks: kind = StaffAsks, asking_ = e.hq; break;
     case Event::Front: n.mark = 2, told = true; break;          // campaign/front.cpp: a hole, a pocket, or no front any more
+    case Event::Asks:
+        if (c.waits && e.weight == 0) return;                   // it only waits: the slip says so
+        if (c.waits) { if (t.find(" has reached ") != std::string::npos) n.mark = 1, g.report("slip: " + t); break; }        // orders.cpp lays it before him
+        kind = StaffAsks, asking_ = e.hq;
+        break;
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
     }
@@ -269,6 +274,7 @@ void Ui::warUpdate(app::Game& g) {
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
     decisions(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
+    staffsAsk(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
@@ -515,7 +521,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         if (single < 0 && hand.size() == 1) handSheet(p, g);
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
-        brushStrip(p, g);
+        brushStrip(p, g), askSheet(p, g), poolSheet(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
         if (aims_) aimsSheet(p, g);
@@ -538,6 +544,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (day_) daySheet(p, g);
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
+    if (ordersOpen_) ordersPage(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
     if (menu_) menuSheet(p, g);

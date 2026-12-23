@@ -250,6 +250,16 @@ int main(int argc, char** argv) {
         for (auto [i, q] : was) if (!c.units[size_t(i)].gone_()) far = std::max(far, g.apart(c.units[size_t(i)].cell, q));
         check(times == 1 && far <= 8, "Poland is gone: they are told once, and nobody marches to the Rhine: squares", far);
 
+        c = begin("Germany"), c.setWaits(true);                 // and where his armies wait for him, they ask
+        line(c, armies, d);
+        for (int i = 0; i < 48; ++i) c.step();
+        const bool holds = c.hqs[size_t(armies[0])].runs;
+        for (int q : g.landCells) if (c.owner[size_t(q)] == pl) c.owner[size_t(q)] = de;
+        for (int i = 0; i < 24; ++i) c.step();
+        int ask = 0;
+        for (int h : armies) ask += c.idles(h) && c.hqs[size_t(h)].said.find("no front any more") != std::string::npos;
+        check(holds && ask == 2, "where his armies wait for his orders, they ask for new ones: armies", ask);
+
         c = begin("Poland");                                    // an army joins a front that falls back while its order is under way
         const int a = army(c, "Łódź"), b = army(c, "Kraków");
         d = {};

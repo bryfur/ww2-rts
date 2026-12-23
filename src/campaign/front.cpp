@@ -206,12 +206,19 @@ void Campaign::leaveFront(const std::vector<int>& staffs) {
             u.post = -1, u.spare = false;
             if (!u.held && u.inField() && u.train == Rail::None && u.state != State::Mobilising) send(u, Mission::Hold, u.cell, 2, true);
         }
+        if (waits && q.nation == player) {                      // waits.cpp: it has no word of his any more, and asks for one. What he has signed meanwhile stays on the wire
+            if (q.orderIn >= 0) { q.runs = false; continue; }
+            releaseHq(staffs[k]), q.leave = Hq::Unsaid;
+            come(staffs[k], Hq::Reached, q.name + " has no front any more, and waits for your orders.");
+            continue;
+        }
         Directive d;
         d.stance = Stance::Halt;
         if (q.orderIn < 0) q.order = d;
         q.running = d, q.stance = Stance::Halt, q.plan = Hq::None, q.objective = -1, q.until = hour;
     }
     const Hq& q = hqs[size_t(staffs[0])];
+    if (waits && q.nation == player) return;
     say(Event::Front, q.nation, q.cell, 2, "There is no front any more for " + who + (staffs.size() > 1 ? ": they halt" : ": it halts"), true).hq = staffs[0];
 }
 

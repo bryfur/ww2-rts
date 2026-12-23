@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
                 Day& x = table[size_t(r)][size_t(d)];
                 if (capital >= 0) land = c.landOf(him, {capital});
                 for (auto& u : c.units) if (u.nation == us && !u.gone_() && c.types[size_t(u.type)].men >= 9000) {
-                    if (u.state == State::OnShip) ++x.sea; else if (land[size_t(u.cell)] && !land.empty() && c.law[size_t(u.cell)] != us) { ++x.there; if (c.hostileNear(u.cell, us)) ++x.fighting; }
+                    if (u.state == State::OnShip) ++x.sea; else if (c.expedition(u.hq) >= 0) { ++x.there; if (c.hostileNear(u.cell, us)) ++x.fighting; }
                 }
                 for (auto& w : c.wings) if (w.nation == us && w.planes > 0 && !land.empty() && land[size_t(w.cell)]) x.planes += w.planes;
                 if (why && d % why == 0) {

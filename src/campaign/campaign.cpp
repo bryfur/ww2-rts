@@ -372,7 +372,7 @@ void Campaign::rest() {
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
-        if (hour % 24 == 23 && at_war && !touched && u.state != State::Mobilising && u.cut == 0 && u.supply > 400 && u.men < u.start) {
+        if (hour % 24 == 23 && at_war && !touched && u.state != State::Mobilising && u.state != State::OnShip && u.cut == 0 && u.supply > 400 && u.men < u.start) {
             int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
             if (Country* k = books(u.nation)) {                 // those the depots of his front have sent
                 auto& d = k->depot[k->frontOf(u.cell)];

@@ -2,6 +2,7 @@
 // diary with what matters at the height one looks from, the books of losses, the report every morning, and the end.
 #include "ui.hpp"
 #include "sound/cue.hpp"
+#include <cstdlib>
 #include <utility>
 #include <SDL3/SDL.h>
 
@@ -206,6 +207,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         }
         kind = StaffAsks, asking_ = e.hq;
         break;
+    case Event::Arrives: told = e.other == me && e.nation != me && ours && e.weight >= 2; break;       // an ally's troops: that they come, the first ashore, and that they go. allies.cpp
     case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
@@ -1204,6 +1206,16 @@ void Ui::warTag(Paint& p, app::Game& g) {
         }
     }
     else if (tool_ == Tool::Air && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
+    else if (tool_ == Tool::Stretch && inside_ && !hot(mx_, my_)) {
+        Spot at;
+        const int cell = p.v.pick(mx_, my_, at.x, at.y) ? g.war->ground->cellAt(at.x, at.y) : -1;
+        if (cell != stretchCell_) {
+            stretchCell_ = cell;
+            const auto ends = g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
+            stretchSays_ = ends.empty() ? "Point at our border or our front" : "From " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]);
+        }
+        a = stretchSays_;
+    }
     else if (const int on = g.pointed < 0 ? -1 : counterAt(g, mx_, my_); on >= 0) {
         const Campaign& c = *g.war;
         const auto& k = g.counters[size_t(on)];

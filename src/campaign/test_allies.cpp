@@ -27,6 +27,7 @@ struct Walk {
     void remember(const Campaign& c) {
         was.resize(c.units.size());
         for (size_t i = 0; i < c.units.size(); ++i) { const auto* v = c.sea.voyage(int(i)); const auto& n = c.nations[c.units[i].nation]; was[i] = {c.units[i].state, c.units[i].men, int64_t(n.dead) + n.prisoners, v ? v->lostMen : 0, v ? v->taken : 0, v != nullptr}; }
+        for (auto& l : c.sea.landed) if (l.cargo >= 0 && size_t(l.cargo) < was.size()) was[size_t(l.cargo)].lost = l.lostMen, was[size_t(l.cargo)].taken = l.taken;       // the ships are in, and it goes ashore in the next hour
     }
     void hourly(const Campaign& c) {
         std::set<int> cargo;
@@ -80,16 +81,17 @@ struct Walk {
             const uint8_t foe = de;
             c.nations[gb].friends |= 1ull << fr, c.nations[fr].friends |= 1ull << gb;
             for (uint8_t n : {gb, fr}) c.declare(n, foe);
+            for (auto& u : c.units) if ((u.nation == gb || u.nation == fr) && !u.gone_() && u.wave < 2 && u.state == State::Mobilising) u.ready = c.hour + 24 * (3 + roll(20));          // called up in time: a test has none
         };
-        if (made) for (int k = 0; k < 24 * 3; ++k) c.step();
-        if (made) war();
+        if (made) { for (int k = 0; k < 24 * 3; ++k) c.step(); war(); }
         std::set<int> abroad;                                   // garrisons of peace
         for (size_t i = 0; i < c.units.size(); ++i) if (c.law[size_t(c.units[i].cell)] != c.units[i].nation) abroad.insert(int(i));
         size_t heard = c.events.size();
         int peaceSince = -1, waiting = -1;                      // since when a request has had no answer
         bool allowed = false;
+        std::vector<int> stray;
         for (int day = 0; day < days && bad < 6; ++day) {
-            if (day == 12) for (auto& f : c.overseas) if (f.since >= 0) f.since -= 90 * 24;            // the depots of three months: a test has no time for them
+            for (auto& f : c.overseas) if (f.begun() && c.hour - f.since < 60 * 24) f.since -= 150 * 24;            // the depots of five months: a test has no time for them
             std::string did;
             const uint8_t ally = me == fr ? gb : fr;
             const int what = roll(60);
@@ -105,22 +107,22 @@ struct Walk {
                 Campaign b = c;
                 if (!b.load(c.save()) || b.hash() != c.hash()) fail(c, "saved and read it is another war");
                 c = std::move(b), ++saves;
-            } else if (what < 18) {                             // somebody has met them: as Navy::hit() books it
-                for (auto& v : c.sea.voyages) if (v.leg == navy::Voyage::Sailing && roll(2)) {
-                    ++sunk;
-                    for (int k = 0; k < v.ships; ++k) if (roll(3) && !(v.sunk >> k & 1)) { const int men = v.what.men / v.ships; v.sunk |= 1ull << k, v.lostMen += men * 3 / 10, v.taken += roll(2) ? men / 5 : 0, v.lostTanks += v.what.tanks / v.ships; }
-                }
             }
-            else if (what == 18 && day > 40) { if (const uint8_t n = roll(2) ? fr : gb; n != me && !c.nations[n].fallen) c.stops(n, false, false, "It lays down its arms"), ++falls; }
+            if (what == 18 && day > 40) { if (const uint8_t n = roll(2) ? fr : gb; n != me && !c.nations[n].fallen) c.stops(n, false, false, "It lays down its arms"), ++falls; }
             else if (what == 19 && day > 30) { for (int a = 1; a < kNations; ++a) for (int b = a + 1; b < kNations; ++b) if (c.enemies(uint8_t(a), uint8_t(b))) c.peace(uint8_t(a), uint8_t(b)); ++peaces; }
-            else if (what == 20 && made && !c.war(gb) && !c.nations[gb].fallen && !c.nations[fr].fallen) war();
-            else if (what == 21) {                              // the enemy on the coast across the water, or in the country itself
+            else if (what >= 20 && what < 32 && !c.war(gb) && !c.war(fr) && !c.nations[de].fallen && !c.nations[gb].fallen && !c.nations[fr].fallen) war();
+            else if (what == 32) {                              // the enemy on the coast across the water, or in the country itself
                 std::vector<int> foes;
                 for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.state == State::Ready && u.train == Rail::None && c.enemies(gb, u.nation) && !c.sea.voyage(int(i))) foes.push_back(int(i));
                 const int at = c.seat(roll(2) ? gb : fr);
                 if (!foes.empty() && at >= 0) for (int k = 0; k < 4; ++k) { Unit& u = c.units[size_t(foes[size_t(roll(int(foes.size())))])]; if (const int q = at + (roll(9) - 4) * g.w + roll(9) - 4; q >= 0 && size_t(q) < g.size() && g.land[size_t(q)] && c.at(q).empty()) u.cell = u.target = q, u.path.clear(), u.next = u.assault = -1, u.post = -1, u.mission = Mission::Hold; }
-            } else if (what < 26) for (auto& f : std::vector<Overseas>(c.overseas)) if (f.nation == me && f.wants > 0) { const bool yes = roll(3); if (c.agree(f.host, yes) && yes) ++agreed, allowed = true; }
+            }
+            if (roll(4) == 0) for (auto& f : std::vector<Overseas>(c.overseas)) if (f.nation == me && f.wants > 0) { const bool yes = roll(3); if (c.agree(f.host, yes) && yes) ++agreed, allowed = true; }
             for (int h = 0; h < 24; ++h) {
+                if (roll(60) == 0) for (auto& v : c.sea.voyages) if (v.leg == navy::Voyage::Sailing && roll(2)) {       // somebody has met them: as Navy::hit() books it
+                    ++sunk;
+                    for (int k = 0; k < v.ships; ++k) if (roll(3) && !(v.sunk >> k & 1)) { const int men = v.what.men / v.ships; v.sunk |= 1ull << k, v.lostMen += men * 3 / 10, v.taken += roll(2) ? men / 5 : 0, v.lostTanks += v.what.tanks / v.ships; }
+                }
                 remember(c), c.step(), hourly(c);
                 for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Word && e.other == me) ++words, waiting = -1; else if (e.what == Event::Arrives && e.weight == 3) ++homes, waiting = -1; else if (e.what == Event::Fallen) waiting = -1;
             }
@@ -131,6 +133,16 @@ struct Walk {
             if (still) waiting = -1;
             if (!allowed) for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_() && u.state == State::OnShip) fail(c, "%s goes over the sea without his word", u.name.c_str());
             daily(c, abroad, peaceSince);
+            if (std::getenv("WW2_TRACE") && day % 5 == 0) { const auto w = c.weighAlly(gb, fr); tell("      %s  word %d need %d want %d there %d coming %d home %d keep %d raw %d harbours %d base %d more %d: %s\n", dateOf(c.hour / 24).c_str(), w.word, w.need, w.want, w.there, w.coming, w.home, w.keep, w.raw, w.harbours, w.base, w.more, ::campaign::words(w.why)); }
+            // Who has come there and is nobody's any more: neither with the force, nor on the way, nor going home.
+            stray.resize(c.units.size());
+            for (size_t i = 0; i < c.units.size(); ++i) {
+                const Unit& u = c.units[i];
+                const uint8_t land = u.gone_() || !u.inField() ? uint8_t(0) : c.law[size_t(u.cell)];
+                const bool lost = (u.nation == gb || u.nation == fr) && land && land != u.nation && c.cabinets.power[u.nation] >= 0 && c.cabinets.power[land] >= 0 && c.passes(u.nation, land) && !abroad.count(int(i)) && c.seat(u.nation) >= 0 && !g.byLand(u.cell, c.seat(u.nation)) && c.expedition(u.hq) < 0 && !c.sea.voyage(int(i)) && c.waitsFor(int(i)) < 0;
+                stray[i] = lost ? stray[i] + 1 : 0;
+                if (stray[i] == 20) fail(c, "%s stands %s since twenty days, and belongs to nobody there", u.name.c_str(), c.place(u.cell).c_str());
+            }
         }
         // And peace at the end of every walk.
         for (int a = 1; a < kNations; ++a) for (int b = a + 1; b < kNations; ++b) if (c.enemies(uint8_t(a), uint8_t(b))) c.peace(uint8_t(a), uint8_t(b));

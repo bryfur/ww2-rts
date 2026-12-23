@@ -490,14 +490,16 @@ struct Overseas {
     enum Why : uint8_t { Sends, Peace, ByLand, Enough, Harbours, Keeps, Untrained, Ships, Dangerous, Lost, kWhys };       // why nobody else goes just now
     uint8_t nation = 0, host = 0;
     int32_t hq = -1;                                            // its staff there; -1: nobody has landed yet
-    int32_t since = -1, saidAt = -100000;                       // hour it was resolved; when it last said why no more come
+    static constexpr int32_t kNot = -1000000;
+    int32_t since = kNot, saidAt = -100000;                     // hour it was resolved, kNot: nothing yet but words; when it last said why no more come
+    bool begun() const { return since > kNot; }
     Why why = Sends, told = Sends;
     uint64_t against = 0;                                       // the stretch they hold, as Directive has it
     int32_t from = -1, to = -1, place = -1, quay = -1, chosen = -1000000;      // place: where they are wanted; the harbour they come by, and the hour it was chosen
     int16_t many = 0;                                           // divisions it was measured for
     bool asked = false;                                         // the ally has pointed at it
     bool leaves = false, over = false;                          // on the way home, since `left`; nothing left to do
-    int32_t left = -1, strikes = -1;                            // the hour a blow of its staff's own began
+    int32_t left = -1, strikes = -1, goal = -1;                 // the hour a blow of its staff's own began; the square an army of the ally attacks beside them, when they go with it
     // What the ally has asked of it, and what it has said. One request at a time; the same one again within kAgain days has the same answer, unless his front has broken since.
     enum Plea : uint8_t { Nothing, More, Place, kPleas };
     uint8_t plea = Nothing;                                     // lies there, and is answered in the hour `due`
@@ -957,6 +959,9 @@ private:
     int quayOf(navy::Point p) const;
     bool chooseQuay(Overseas& f, int unit);
     int homeQuay(uint8_t nation, int unit) const;
+    void keepWord(Overseas& f);
+    float landed(const Overseas& f) const;
+    int beside(const Overseas& f) const;
     // station.cpp
     void stationed();                                           // hourly, if anybody is out
     // The one place that says what a division of his is in peace, and where it belongs: nobody else sets afoot, lodged, tents, district, bound, leaves or parts.

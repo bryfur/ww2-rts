@@ -73,10 +73,17 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     bool coast = false;
     for (int c : g.landCells) if (toUs[size_t(c)] && enemies(n, owner[size_t(c)])) { coast = true; if (mine[size_t(c)]) land = 1; for (int d = 0; d < 8 && !land; ++d) if (const int q = g.step(c, d); q >= 0 && mine[size_t(q)]) land = 1; }
     double foe = 0, ours = 0;
+    // Where a front runs or could: what hangs together with his capital over his friends' land and the enemy's. Whoever stands elsewhere would have to come over the water, or through a neutral country.
+    std::vector<uint8_t> front(g.size());
+    {
+        std::vector<int32_t> queue{int32_t(his)};
+        front[size_t(his)] = 1;
+        for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int q = g.step(queue[k], d); q >= 0 && !front[size_t(q)] && g.land[size_t(q)] && (friends(host, owner[size_t(q)]) || (foes >> owner[size_t(q)] & 1))) front[size_t(q)] = 1, queue.push_back(q);
+    }
     std::vector<uint8_t> there = landOf(host, {his});
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !u.gone_() && u.state != State::Mobilising) {
         const Type& t = types[size_t(u.type)];
-        if (foes >> u.nation & 1) { if (!u.inField()) continue; foe += potential(u) * (!g.byLand(u.cell, his) ? closeBy[size_t(u.cell)] ? 0.3 : 0.0 : toHim[size_t(u.cell)] ? 1.0 : 0.4); across += toUs[size_t(u.cell)] ? size(t) : 0; continue; }
+        if (foes >> u.nation & 1) { if (!u.inField()) continue; foe += potential(u) * (!front[size_t(u.cell)] ? closeBy[size_t(u.cell)] ? 0.3 : 0.0 : toHim[size_t(u.cell)] ? 1.0 : 0.4); across += toUs[size_t(u.cell)] ? size(t) : 0; continue; }
         if (u.nation == n) continue;
         if (u.inField() && there[size_t(u.cell)] && friends(host, u.nation)) ours += potential(u);
     }
@@ -111,7 +118,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     for (auto& l : list) w.fit.push_back(l.second);
     // What the harbours that hang together with his capital can feed.
     for (auto& p : sea.book->ports) if (!p.station && p.size >= 2 && !p.lane.empty()) if (const int c = quayOf(p.at); c >= 0 && there[size_t(c)] && friends(host, owner[size_t(c)])) w.harbours = int16_t(w.harbours + p.size * kFeeds);
-    const int days = old && old->since >= 0 ? (hour - old->since) / 24 : 0;
+    const int days = old && old->begun() ? (hour - old->since) / 24 : 0;
     const int soon = std::clamp((days - kFirst) / kBase, 0, kReady);
     w.base = int16_t((soon + (soon == kReady ? std::min(3000, (days - kFirst - kReady * kBase) / kSlow) : 0)) * 10 + (w.pressed && days > kFirst ? kBare : 0));
     const int have = w.there + w.coming;
@@ -172,7 +179,8 @@ void Campaign::leaveStretch(Overseas& f) {
 // ---- Its staffs -------------------------------------------------------------------------------------------------------
 int Campaign::forceStaff(Overseas& f) {
     if (f.hq >= 0) return f.hq;
-    const std::string name = people(nations[f.nation].name) + " Expeditionary Force";
+    std::string name = people(nations[f.nation].name) + " Expeditionary Force";
+    for (auto& o : overseas) if (&o != &f && o.nation == f.nation && o.hq >= 0 && hqs[size_t(o.hq)].name == name && !under_[size_t(o.hq)].empty()) name = people(nations[f.nation].name) + " Force in " + the(nations[f.host].name);
     for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == f.nation && hqs[h].level == 2 && hqs[h].name == name && under_[h].empty() && expedition(int(h)) < 0) f.hq = int32_t(h);
     if (f.hq < 0) {
         Hq q;
@@ -207,23 +215,26 @@ void Campaign::allies() {
     if (!sea || !sends || hour % 6 != 2) return;
     if (hour % 24 == 8) resolveAllies();
     for (size_t k = 0; k < overseas.size(); ++k) if (overseas[k].plea && hour >= overseas[k].due) answerAlly(overseas[k]);
-    for (size_t k = 0; k < overseas.size(); ++k) { ashoreThere(overseas[k]); leadThere(overseas[k]); }
+    for (size_t k = 0; k < overseas.size(); ++k) { ashoreThere(overseas[k]); leadThere(overseas[k]); keepWord(overseas[k]); }
     std::erase_if(overseas, [&](const Overseas& f) { return f.over && f.bound.empty() && (f.hq < 0 || under_[size_t(f.hq)].empty()); });
 }
 
 // Who begins, who sends more, and who is told why not.
 void Campaign::resolveAllies() {
-    for (int i : at_war_) if (const auto n = uint8_t(i); !nations[n].fallen) for (int o : at_war_) {
+    for (int i : at_war_) if (const auto n = uint8_t(i); !nations[n].fallen) {
+    std::vector<std::pair<int, int>> hosts;                     // whoever needs it most, by our word, is asked about first
+    for (int o : at_war_) if (o != i && friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && !(cabinets ? cabinets.power[n] < 0 || cabinets.power[size_t(o)] < 0 : nations[n].start < 100000 || nations[size_t(o)].start < 100000)) { const Weighed w = weighAlly(n, uint8_t(o)); if (w.why != Overseas::ByLand && w.why != Overseas::Peace) hosts.push_back({-w.want, o}); }
+    std::stable_sort(hosts.begin(), hosts.end());
+    for (auto [first, o] : hosts) {
         const auto host = uint8_t(o);
-        if (host == n || !friends(n, host) || nations[host].fallen || (cabinets ? cabinets.power[n] < 0 || cabinets.power[host] < 0 : nations[n].start < 100000 || nations[host].start < 100000)) continue;
         size_t k = 0;
         while (k < overseas.size() && !(overseas[k].nation == n && overseas[k].host == host)) ++k;
-        const bool fresh = k == overseas.size() || overseas[k].since < 0;      // nothing sent yet, though there may have been words
+        const bool fresh = k == overseas.size() || !overseas[k].begun();      // nothing sent yet, though there may have been words
         if (fresh && hour / 24 % 3) continue;                   // whether to begin at all it asks every third day
         if (!fresh && (overseas[k].over || overseas[k].leaves)) continue;
         const Weighed w = weighAlly(n, host);
         // To an ally whose land hangs together with another's where they are already, those go who are there.
-        if (fresh && std::any_of(overseas.begin(), overseas.end(), [&](const Overseas& o_) { return o_.nation == n && o_.host != host && o_.since >= 0 && !o_.over && seat(o_.host) >= 0 && seat(host) >= 0 && landOf(n, {seat(host)})[size_t(seat(o_.host))]; })) continue;
+        if (fresh && std::any_of(overseas.begin(), overseas.end(), [&](const Overseas& o_) { return o_.nation == n && o_.host != host && o_.begun() && !o_.over && seat(o_.host) >= 0 && seat(host) >= 0 && landOf(n, {seat(host)})[size_t(seat(o_.host))]; })) continue;
         if (fresh && w.why != Overseas::Sends && w.why != Overseas::Untrained) continue;
         if (fresh) {
             Overseas f = k < overseas.size() ? overseas[k] : Overseas{};
@@ -247,7 +258,7 @@ void Campaign::resolveAllies() {
         }
         if (n == player) askPlayer(overseas[k], w);
         sendMore(overseas[k], w);
-    }
+    } }
 }
 
 // The harbour they come by: any of the ally's from which the front can be reached, by what the admirals say of the way there, and only then by how far it is. The British of 1939 went to Cherbourg.
@@ -287,11 +298,6 @@ void Campaign::sendMore(Overseas& f, const Weighed& w) {
         if (f.promised > 0) --f.promised;
     }
     if (went) why = Overseas::Sends;
-    // A word that was given and cannot be kept is not passed over.
-    if (f.promised > 0 && (hour > f.by || w.lost)) {
-        auto& e = say(Event::Word, f.nation, f.place, 2, city(f.nation) + " cannot keep its word: " + std::to_string(f.promised) + (f.promised == 1 ? " division that was promised does not come: " : " divisions that were promised do not come: ") + words(why == Overseas::Sends ? Overseas::Ships : why), true);
-        e.other = f.host, f.extra = int16_t(std::max(0, f.extra - f.promised * 10)), f.promised = 0, f.by = -1;
-    }
     if (f.nation == player) return;
     // Said when it matters: that nobody else is to come, and why, once there are some; the same reason not twice.
     f.why = why;
@@ -342,7 +348,7 @@ std::vector<int32_t> Campaign::around(uint8_t ally, int cell) const {
     const auto pieces = border(ally, whom_).pieces;
     double best = 60e3;                                         // he has to point at a border
     size_t p = 0, k = 0;
-    for (size_t a = 0; a < pieces.size(); ++a) for (size_t b = 0; b < pieces[a].size(); ++b) if (const double m = g.metres(pieces[a][b], cell); m < best) best = m, p = a, k = b;
+    for (size_t a = 0; a < pieces.size(); ++a) for (size_t b = 0; b < pieces[a].size(); ++b) if (owner[size_t(pieces[a][b])] == player) if (const double m = g.metres(pieces[a][b], cell); m < best) best = m, p = a, k = b;
     if (best >= 60e3) return {};
     const auto& l = pieces[p];
     const size_t len = size_t(std::clamp(std::max<int>(1, f->many) * 2, 2, 24)), a = k >= len / 2 ? k - len / 2 : 0, b = std::min(l.size() - 1, a + len);
@@ -408,11 +414,32 @@ void Campaign::askPlayer(Overseas& f, const Weighed& w) {
 }
 bool Campaign::agree(uint8_t host, bool yes) {
     for (Overseas& f : overseas) if (f.nation == player && f.host == host && f.wants > 0) {
-        if (yes) { f.agreed = f.wants; if (f.since < 0) f.since = hour; }
+        if (yes) { f.agreed = f.wants; if (!f.begun()) f.since = hour; }
         f.wants = 0;
         return true;
     }
     return false;
+}
+
+// A word that was given and cannot be kept is not passed over.
+void Campaign::keepWord(Overseas& f) {
+    if (f.promised <= 0) return;
+    const int his = seat(f.host);
+    const bool lost = his < 0 || !friends(f.host, owner[size_t(his)]);
+    if (hour <= f.by && !lost) return;
+    say(Event::Word, f.nation, f.place, 2, city(f.nation) + " cannot keep its word: " + std::to_string(f.promised) + (f.promised == 1 ? " division that was promised does not come: " : " divisions that were promised do not come: ") + words(lost ? Overseas::Lost : f.why == Overseas::Sends ? Overseas::Ships : f.why), true).other = f.host;
+    f.extra = int16_t(std::max(0, f.extra - f.promised * 10)), f.promised = 0, f.by = -1;
+}
+
+// What of their supplies the harbours let through that hang together with where they stand: all of it, or so much as those are large enough for. Without any they live on what the ally can spare.
+float Campaign::landed(const Overseas& f) const {
+    if (f.hq < 0 || !sea || hqs[size_t(f.hq)].cell < 0) return 1;
+    int need = 0, quays = 0;
+    for (int i : under_[size_t(f.hq)]) if (const Unit& u = units[size_t(i)]; !u.gone_() && u.state != State::OnShip) need += size(types[size_t(u.type)]);
+    if (!need) return 1;
+    const std::vector<uint8_t> there = landOf(f.nation, {hqs[size_t(f.hq)].cell});
+    for (auto& p : sea.book->ports) if (!p.station && p.size >= 2 && !p.lane.empty()) if (const int c = quayOf(p.at); c >= 0 && there[size_t(c)] && friends(f.nation, owner[size_t(c)])) quays += p.size * kFeeds;
+    return std::clamp(float(quays) / float(need), 0.25f, 1.0f);
 }
 
 // Whoever has landed there comes under the staff; whoever has turned back is at home again and may be chosen another day.
@@ -483,6 +510,17 @@ void Campaign::leadThere(Overseas& f) {
     many = std::max(1, many / 10);
     // A blow of its staff's own: while that lasts it is led like any army that holds. defend() finds it by the same odds.
     if (f.strikes >= 0) { if (hour < f.strikes + kStrikes && (q.plan == Hq::Strike || q.plan == Hq::Drive || q.plan == Hq::Broad || hour < f.strikes + 12)) return; f.strikes = -1, manStretch(f); return; }
+    // An army of the ally's attacks beside them: they go with it as long as it goes, if they are strong enough.
+    if (const int goal = beside(f); goal >= 0) {
+        if (f.goal != goal) {
+            leaveStretch(f);
+            Hq& k = hqs[size_t(f.hq)];
+            k.stance = Stance::Attack, k.legs = {{place(goal), goal, -1}}, k.leg = 0, f.goal = goal, f.strikes = -1;
+            say(Event::Strikes, n, goal, 1, "The " + k.name + " attacks beside the " + people(nations[f.host].name) + ", towards " + place(goal), true).other = f.host;
+        }
+        return;
+    }
+    if (f.goal >= 0) { f.goal = -1, manStretch(f); return; }
     if (painted(q) && hour > nations[n].warSince + 16) {
         for (auto& s : seen_[n]) if (!enemies(n, law[size_t(s.first)]) && fort(s.first) <= 30) {
             float with = 0;
@@ -517,6 +555,23 @@ int Campaign::homeQuay(uint8_t n, int unit) const {
     int to = -1;
     for (auto& [far, c] : all) if (const auto r = considerVoyage(unit, c); !r.way.empty()) if (const double v = far + r.men * 3e3; v < best) best = v, to = c;
     return to >= 0 ? to : home;
+}
+
+// The goal of an attack that an army of the ally's makes within 100 km of them, and that they can join: -1 none.
+int Campaign::beside(const Overseas& f) const {
+    const Hq& q = hqs[size_t(f.hq)];
+    if (q.cell < 0) return -1;
+    float own = 0, heart = 0;
+    int count = 0;
+    for (int i : under_[size_t(f.hq)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.train == Rail::None && ground->apart(u.cell, q.cell) <= 14) own += power(u, true), heart += float(u.cohesion), ++count;
+    if (count < 2 || heart / float(count) < 600) return -1;
+    int best = -1;
+    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& o = hqs[h]; o.nation == f.host && o.level <= 2 && o.cell >= 0 && ground->apart(o.cell, q.cell) <= 12 && !under_[h].empty()) {
+        const int goal = o.phase == Hq::Goes ? o.running.objective : !o.phase && o.stance == Stance::Attack && o.plan == Hq::Drive ? o.objective : -1;
+        if (goal < 0 || !enemies(f.nation, owner[size_t(goal)]) || ground->apart(goal, q.cell) > 25 || own < 1.3f * expected(f.nation, q.cell, 6)) continue;
+        if (best < 0 || goal == f.goal || (best != f.goal && ground->apart(goal, q.cell) < ground->apart(best, q.cell))) best = goal;
+    }
+    return best;
 }
 
 // By ship from the nearest harbour they can reach. While they wait for ships they hold where they are; whoever finds none in peace has come home somehow in the end.

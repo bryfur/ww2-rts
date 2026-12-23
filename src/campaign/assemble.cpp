@@ -41,7 +41,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
     std::vector<std::pair<int, int32_t>> all;
     for (size_t h = 0; h < hqs.size(); ++h) {
         const Hq& q = hqs[h];
-        if (q.nation != n || q.held || q.cell < 0 || q.level > 2 || (planned && (q.stance != Stance::Attack || expected(n, q.cell, 15) > 0)) || under_[h].empty()) continue;
+        if (q.nation != n || q.held || q.cell < 0 || q.level > 2 || expedition(int(h)) >= 0 || (planned && (q.stance != Stance::Attack || expected(n, q.cell, 15) > 0)) || under_[h].empty()) continue;
         bool army = false, quiet = true;                        // a corps goes with its army
         for (int p = q.parent; p >= 0; p = hqs[size_t(p)].parent) army |= hqs[size_t(p)].level == 2;
         if (q.level == 1 && army) continue;
@@ -320,7 +320,7 @@ void Campaign::deploy(Deployment& d, int& today) {
             if (deep < (t.motorised ? 3 : 1) || full[size_t(c)] >= 3 || !g.land[size_t(c)]) continue;                // fast troops farther back: they have to come through the others
             if (const double m = g.metres(c, place) + (g.rail[size_t(c)] ? 0 : 6000); m < far) far = m, best = c;
         }
-        if (best < 0) continue;
+        if (best < 0 || !g.byLand(u.cell, best)) continue;      // over the sea they go by allies.cpp
         if (g.apart(u.cell, best) > 8) {
             if (today >= kLoad) continue;
             if (net.empty()) net = lines(d.nation);

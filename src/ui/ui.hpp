@@ -342,6 +342,8 @@ private:
     void coulds(app::Game&);
     void couldSlip(Paint&, app::Game&);
     std::string pointing_;                                      // what he has to point at a place for: a Could::id
+    int stretchCell_ = -2;                                      // where the pencil points, and what that is
+    std::string stretchSays_;
     void stretchPoint(app::Game& g, Spot at);
     void couldSheet(Paint&, app::Game&);
     std::vector<campaign::Could> could_;

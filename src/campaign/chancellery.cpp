@@ -216,7 +216,7 @@ static Memo plea(const Campaign& c, const Overseas& f) {
         if (r.lands) yes += ", the first ashore about " + std::to_string((r.lands + 23) / 24) + " days after it is called to the quay";
         yes += ". " + (r.men ? "The admirals reckon to lose " + std::to_string(r.men) + " men of a thousand on the way" : std::string("The admirals expect no losses on the way"));
     }
-    if (f.since < 0) yes += ". First come the depots: the first division sails in some three weeks";
+    if (!f.begun()) yes += ". First come the depots: the first division sails in some three weeks";
     m.answers = {{names.size() == 1 ? "Send it" : "Send them", yes + ". They hold a stretch of the front there, and are yours to order about like any others."}, {"Not now", "Nobody sails. " + him + " asks again in two months, or when its front breaks."}};
     return m;
 }

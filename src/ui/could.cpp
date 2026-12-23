@@ -84,7 +84,7 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.type(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
         button(p, {mid, y0 + h - 44 * s, mid + 108 * s, y0 + h - 18 * s}, k.point ? "Show where" : "Begin", 0, false, [this, &g, id = k.id, title = k.title, point = k.point] {
-            if (point) { pointing_ = id, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
+            if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
             g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Begun: " + title + ".", sound::play(sound::Cue::Stamp);
         }, kRed, "could:begin");
         if (!g.refused.empty()) p.sign(mid + 118 * s, y0 + h - 27 * s, g.refused, 13, kRed);

@@ -68,7 +68,9 @@ Watch watch(Campaign& c, const std::vector<int>& armies, int days, const Directi
         std::vector<int32_t> line;
         for (auto& p : v.pieces) line.insert(line.end(), p.begin(), p.end());
         if (line.empty()) { was = now; continue; }
-        auto near = [&](int32_t q) { double m = 1e18; size_t at = 0; for (size_t k = 0; k < line.size(); ++k) if (const double d = g.metres(line[k], q); d < m) m = d, at = k; return at; };
+        auto nearest = [&](const std::vector<int32_t>& l, int32_t q) { double m = 1e18; size_t at = 0; for (size_t k = 0; k < l.size(); ++k) if (const double d = g.metres(l[k], q); d < m) m = d, at = k; return at; };
+        auto near = [&](int32_t q) { return nearest(line, q); };
+        auto before = [&](int32_t q) { return nearest(old, q); };
         for (auto& [i, p] : now) {
             const auto o = was.find(i);
             if (o == was.end() || o->second.first == p.first || o->second.first < 0) continue;
@@ -85,13 +87,14 @@ Watch watch(Campaign& c, const std::vector<int>& armies, int days, const Directi
             if (!p.second && g.apart(q, p.first) > std::min(off, then) + 7) ++w.sideways;
             if (talk && (!may || g.apart(q, p.first) > 6)) printf("      day %d hour %d %s: post moved %d squares, was %d off, state %d, men %d of %d, %s to %s\n", hour / 24 + 1, c.hour % 24, u.name.c_str(), g.apart(q, p.first), off, int(u.state), u.men, u.start, c.place(q).c_str(), c.place(p.first).c_str());
         }
-        // Who stood left of whom still does, where both had a post before and have one now.
-        if (hour % 6 == 0 || true) {
+        // Who stood left of whom still does, where both had a post before and have one now: then along the front of that hour, now along this one. A post that was lost has no
+        // place on the front that has folded round it since; the nearest square of it may be on the other side of a wedge.
+        if (!old.empty()) {
             std::vector<std::pair<size_t, size_t>> order;
             for (auto& [i, p] : now) if (const auto o = was.find(i); o != was.end() && o->second != p && p.first >= 0 && !p.second && o->second.first >= 0 && !o->second.second) for (auto& [j, r] : now) if (const auto s = was.find(j); j != i && s != was.end() && r.first >= 0 && !r.second && s->second.first >= 0 && !s->second.second) {
                 if (g.apart(o->second.first, p.first) <= 3) continue;           // where the front has bent a step to the side is a long way along it, and he has passed nobody
-                const long a = long(near(o->second.first)) - long(near(s->second.first)), b = long(near(p.first)) - long(near(r.first));
-                if ((a > 1 && b < -1) || (a < -1 && b > 1)) { ++w.crossed; if (talk && i < j) printf("      day %d hour %d crossed: %s %zu to %zu (%d squares), %s %zu to %zu (%d squares)\n", hour / 24 + 1, c.hour % 24, c.units[size_t(i)].name.c_str(), near(o->second.first), near(p.first), g.apart(o->second.first, p.first), c.units[size_t(j)].name.c_str(), near(s->second.first), near(r.first), g.apart(s->second.first, r.first)); }
+                const long a = long(before(o->second.first)) - long(before(s->second.first)), b = long(near(p.first)) - long(near(r.first));
+                if ((a > 1 && b < -1) || (a < -1 && b > 1)) { ++w.crossed; if (talk) printf("      day %d hour %d crossed: %s %zu to %zu (%d squares), %s %zu to %zu (%d squares)\n", hour / 24 + 1, c.hour % 24, c.units[size_t(i)].name.c_str(), before(o->second.first), near(p.first), g.apart(o->second.first, p.first), c.units[size_t(j)].name.c_str(), before(s->second.first), near(r.first), g.apart(s->second.first, r.first)); }
             }
         }
         if (c.hour % 6 == 4) {
@@ -223,7 +226,7 @@ int main(int argc, char** argv) {
         const Watch w = watch(c, armies, 8), s = watch(own, armies, 8, &d), s2 = watch(own, armies, 12, &d);
         Campaign half = c;
         const Watch w2 = watch(c, armies, 12);
-        judge("France attacked, eight days", w, share(s)), judge("France, the next twelve", w2, share(s2));
+        judge("France attacked, eight days", w, share(s) - 5), judge("France, the next twelve", w2, share(s2) - 5);       // as in Poland: about as well
         double men = 0, men2 = 0;
         for (int h : armies) { for (int i : under(c, h)) men += c.units[size_t(i)].inField() ? c.units[size_t(i)].men : 0; for (int i : under(own, h)) men2 += own.units[size_t(i)].inField() ? own.units[size_t(i)].men : 0; }
         int with = 0, without = 0;

@@ -261,7 +261,28 @@ Left out because they came later: all high-speed lines; Madrid - Aranda - Burgos
 Kazan - Ulyanovsk - Syzran - Saratov - Stalingrad (1942), Astrakhan - Kizlyar (1942), Adler - Sukhumi - Ochamchire (after 1938), Guryev - Kandagach (building from 1936 on; no source found for its opening), Kerch - Krymskaya and Kherson - Dzhankoi (1944);
 Belgrade - Bar, Banja Luka - Doboj, Knin - Bihać, Niš - Priština; Bucharest - Roşiori - Craiova; Sofia - Karlovo - Burgas; Warsaw's trunk line to the south, Skierniewice - Łuków; Seinäjoki - Tampere direct; Grong - Bodø;
 Narlı - Gaziantep (its station is of the 1950s), Erzincan - Erzurum (October 1939), Elazığ - Van; Albania's (1947); all of Iran's but Tabriz - Julfa.
-**Known to be wrong still:** a line that runs in its own country along the border, through squares of which the neighbour has more, is cut in peace: Vigo - Orense along the Miño (Vigo has a net of 18 squares), Lörrach by Basel;
+**What it did to the war** (23 December 2026; `before` is map44 with the lines cut at the shore, `after` this map and code; the same seeds, nobody a player):
+
+| | before | after |
+|---|---|---|
+| 8 wars of 63 days: first Germans before Warsaw, day | 7.6 | 7.6 |
+| Warsaw taken, day (single wars) | 25.9 (22.8 to 29.0) | 25.0 (17.2 to 27.9) |
+| Poland's end, day | 31.0 | 30.9 |
+| Poland's dead and wounded; prisoners | 217,600; 604,100 | 212,700; 612,200 |
+| Germany's dead and wounded | 51,800 | 58,600 |
+| France's dead and wounded | 4,200 | 9,800 |
+| Divisions gone by rail, Germany; France; Poland | 54; 39; 5 | 59; 47; 5 |
+| Trains for them, Germany; France; Poland | 4,017; 3,098; 365 | 4,404; 3,762; 365 |
+| Division-days short of supply, Poland; France; Germany | 258; 33; 12 | 253; 0; 12 |
+| 6 wars of 160 days in which five German armies are ordered into France on day 40: French dead and wounded; prisoners | 29,300; 58,800 | 46,300; 42,500 |
+| the same: Germans dead and wounded; squares of France they hold | 79,100; 3,630 | 103,000; 1,590 |
+| 16 wars of 120 days: wars with a great battle in the west by December (over 40,000 French lost) | 1 | 5 |
+
+Poland is the same war. **The west is not, and is out of its historical range oftener than before:** France and Germany lost some thousands of men each on the Saar in the autumn of 1939, here in 5 of 16 wars 45,000 to 240,000 French, prisoners included.
+The Saar and the Palatinate had no railway on the old map. Now both sides are supplied there, the French stay in Saarbrücken, and the German 1st Army strikes back at it week after week. The railways are right; what is wrong is
+that nobody in the west holds back. That belongs to the staffs (`command.cpp`), not to a number here.
+
+**Known to be wrong still:** a line that runs in its own country along the border, through squares of which the neighbour has more, is cut in peace: Vigo - Orense along the Miño (Vigo has a net of 18 squares), Lörrach by Basel. (Tried: to give each kilometre to the country that owns it, as at the shore. The border is known to a kilometre only and jumps across such a river, so the line fell to pieces. It would have to be decided for each line as a whole.) And
 the southern net of Bosnia's narrow gauge about Trebinje (55 squares) hangs on nothing in Yugoslavia. Every gauge counts as the same: a train goes through from Paris to Madrid and from Warsaw to Moscow where it may cross at all.
 The dates are those of 1 September 1939 for every start: the Storstrøm bridge (1937) and the Oddesund bridge (1938) stand in January 1936 too.
 
